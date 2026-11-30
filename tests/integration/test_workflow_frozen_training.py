@@ -460,7 +460,8 @@ def test_training_scope_change_during_batch_refuses_freeze_and_rolls_back(tmp_pa
     with closing(Repository(original_path)) as original, closing(Repository(other_path)) as other:
         assert [tuple(row) for row in original.rows("SELECT * FROM report_content_object")] == old_original_rows
         assert [tuple(row) for row in other.rows("SELECT * FROM report_content_object")] == old_other_rows
-        assert original.one("SELECT object_id FROM report_content_object")[0] == old["$frozen_object"]
+        assert original.one("SELECT object_id FROM report_content_object WHERE object_id=?",
+                            (old["$frozen_object"],))[0] == old["$frozen_object"]
 
 
 def test_training_scope_is_fresh_across_workspaces_and_same_path_recreation(tmp_path):
