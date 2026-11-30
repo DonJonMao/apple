@@ -45,7 +45,7 @@ def initialize_navigation():
         select_destination(st.session_state["main_workspace"])
     # Streamlit otherwise removes the hidden subpage widgets on navigation.
     for key in list(st.session_state):
-        if key in {"body_section", "training_section", "body_period", "analysis_window_days", "body_long_days", "body_custom_dates", "body_use_custom_dates", "review_question", "review_section", "review_period", "review_report_period", "review_action_id", "overview_period_choice", "settings_section"} or key.startswith("body_metric:"):
+        if key in {"body_section", "training_section", "body_period", "analysis_window_days", "body_long_days", "body_custom_dates", "body_use_custom_dates", "review_question", "review_section", "review_period", "review_report_period", "review_action_id", "overview_period_choice", "settings_section"} or key.startswith(("body_metric:", "report_display_count:")):
             st.session_state[key] = st.session_state[key]
 
 
