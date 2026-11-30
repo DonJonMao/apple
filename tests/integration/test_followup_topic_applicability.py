@@ -109,7 +109,13 @@ def test_existing_body_facts_do_not_invent_a_previously_selected_goal(tmp_path):
             period='week', knowledge_root=tmp_path / 'missing')
         assert '先前选择的动作和目标尺度' not in report['markdown']
         final_steps = report['markdown'].split('## 下期关注\n', 1)[1]
-        assert '同来源实际记录日期与测量条件' in final_steps
+        assert all(text in final_steps for text in ('体重', '同来源日期', '完整日覆盖', '测量条件'))
+        from healthzip.workflows.report_objects import read_multi_period
+        multi = read_multi_period(repo, report)
+        weight = next(series for series in multi['body'] if series['metric'] == 'body_mass_kg')
+        assert multi['focus_fact']['kind'] == 'body_record'
+        assert multi['focus_fact']['fact_id'] == weight['series_id']
+        assert weight['series_id'] in final_steps
         assert '不创建任务' in final_steps
         event = next(q for q in report['questions'] if q['id'] == 'E')
         from healthzip.workflows.report_objects import read_question
