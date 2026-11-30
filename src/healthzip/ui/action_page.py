@@ -1,9 +1,8 @@
-"""Plain-language action definitions and actual execution feedback."""
+"""Read-only access to historical action definitions and saved observations."""
 from __future__ import annotations
 
 import json
-from datetime import datetime, timedelta
-from uuid import uuid4
+from datetime import datetime
 from zoneinfo import ZoneInfo
 
 import streamlit as st
@@ -14,11 +13,6 @@ from healthzip.workflows.actions import (
     followup,
     format_outcome_value,
     list_actions,
-    outcome_options,
-    proposed_definition,
-    requires_updated_definition,
-    save_feedback,
-    select_action,
 )
 
 
@@ -37,34 +31,6 @@ def render_definition(definition):
     if definition["early_review"]:
         st.info("计划复评早于完整观察窗口结束，到期会显示阶段观察，不提前判定成功。")
     st.caption("计划开始与实际开始分别保存；未反馈时实际执行保持未知。")
-
-
-def select_action_ui(repo, question, sources, *, supersedes_action_id=None):
-    steps = question.get("steps") or []
-    if not steps:
-        return
-    with st.expander("选择行动并安排复评"):
-        action = st.selectbox("本次选择", steps, key="review_action_choice:" + question["id"])
-        options = outcome_options(question, action)
-        primary_index = st.selectbox("主要看什么", range(len(options)),
-            format_func=lambda i: options[i]["label"], key="review_action_primary:" + question["id"] + ":" + action)
-        zone = ZoneInfo(question["window"]["timezone"])
-        today = datetime.now(zone).date()
-        start_day = st.date_input("计划开始日期", value=today + timedelta(days=1),
-            min_value=today, key="review_action_start:" + question["id"])
-        due = st.date_input("计划复评日期", value=today + timedelta(days=7),
-            min_value=today + timedelta(days=1), key="review_action_due:" + question["id"])
-        now = datetime.now(zone)
-        planned = max(datetime.combine(start_day, datetime.min.time(), zone), now)
-        due_at = datetime.combine(due, datetime.min.time().replace(hour=12), zone)
-        definition = proposed_definition(question, action, due_at.isoformat(), selected_at=now.isoformat(),
-            planned_start=planned.isoformat(), primary=options[primary_index], source_filter=sources)
-        render_definition(definition)
-        if st.button("保存这项行动", key="review_action_save:" + question["id"]):
-            select_action(repo, question, action, due_at.isoformat(), selected_at=now.isoformat(),
-                planned_start=planned.isoformat(), primary=options[primary_index], source_filter=sources,
-                supersedes_action_id=supersedes_action_id)
-            st.success("已保存行动和主要观察定义，可在“行动复评”记录实际执行并查看后续观察。")
 
 
 _SUPPORT_RELATION = {"unknown": "未知", "before_start": "全部位于开始前", "crosses_start": "跨越开始时点",
@@ -174,7 +140,7 @@ def _actual_time(value, zone):
 def render_actions(repo):
     actions = list_actions(repo)
     if not actions:
-        st.info("还没有已选择的行动。可在问题分析中选择一项，并填写计划复评日期。")
+        st.info("没有旧行动历史。周报和月报可直接生成。")
         return
     labels = {row["action_id"]: row["selected_at"][:10] + " · " + row["action_text"] for row in actions}
     if st.session_state.get("review_action_id") not in labels:
@@ -199,10 +165,6 @@ def render_actions(repo):
     with st.expander("计划、比较口径与选择时的观察"):
         render_definition(definition)
         st.write(baseline["observation"])
-    if requires_updated_definition(definition):
-        st.info("这项历史行动未区分来源估计等观察单位。原定义与已保存复评保持；可以沿用原基线创建关联的新行动，重新安排固定后续窗口。")
-        select_action_ui(repo, {**baseline, "steps": [action["action_text"]]},
-                         json.loads(action["source_filter_json"]), supersedes_action_id=identity)
     state_key = "action_followup:" + str(repo.path.resolve()) + ":" + identity
     if st.button("查看后续同口径观察"):
         st.session_state[state_key] = followup(repo, identity)
@@ -236,22 +198,4 @@ def render_actions(repo):
                 for item in review["recorded_context"]:
                     st.write(item["date"] + " · " + describe_subjective(item))
         st.caption(review["limitation"])
-    with st.form("action_feedback:" + identity):
-        options = {k: v for k, v in EXECUTION.items() if k != "unreported"}
-        status = st.selectbox("实际执行情况", list(options), format_func=options.get, index=None)
-        actual_start = st.text_input("实际开始时间（可选）", value=execution.get("started_at") or "", placeholder="年-月-日 时:分（按分析时区）")
-        actual_end = st.text_input("实际结束时间（可选）", value=execution.get("ended_at") or "", placeholder="未结束或不确定时留空")
-        st.caption("只有实际知道时填写；留空不会把选择时间当作执行开始。")
-        notes = st.text_area("实际感受或未执行原因（可选）", value=action.get("notes") or "")
-        if st.form_submit_button("保存执行与复评"):
-            if status is None:
-                st.info("请选择真实执行情况。")
-            else:
-                try:
-                    save_feedback(repo, identity, status, notes, result, event_id=uuid4().hex,
-                        actual_start=_actual_time(actual_start, zone), actual_end=_actual_time(actual_end, zone))
-                except ValueError as exc:
-                    st.error(str(exc))
-                else:
-                    st.session_state.pop(state_key, None)
-                    st.success("执行情况和本次观察已追加保存；旧复评保持原版本。")
+    st.caption("此处保留旧行动及已保存的执行记录；新复盘直接使用后续真实数据。")

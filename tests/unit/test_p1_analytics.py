@@ -82,6 +82,11 @@ def test_p1_strength_quality_setup_and_persistence(db_path):
     assert setup["reason_codes"] == ["confirmed_plan_and_condition_required"]
     assert len(setup["recent_sets"]) == 3
 
+    # The setup above uses only prior days. On Monday they all precede this
+    # calendar week, so add a current-day observation for the separate legacy
+    # weekly-report assertion rather than expecting last Sunday in this week.
+    if today.weekday() == 0:
+        _save_set(repo, today, 64)
     report = period_report(repo, "week", today.isoformat())
     assert report["card"]["status"] == "provisional"
     assert report["recommendations"]

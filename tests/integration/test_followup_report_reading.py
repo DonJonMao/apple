@@ -119,7 +119,7 @@ def test_report_rechecks_evidence_after_method_version_change_without_rewriting_
         monkeypatch.setattr(module, version_field, "synthetic-new-evidence-method")
         stages.clear()
         revised = create_report(repo, args, period="week", knowledge_root=tmp_path / "missing", progress=stages.append)
-        assert "分析本期实际问题与行动" in stages
+        assert "分析本期实际问题与适用说明" in stages
         assert "复用已核对的报告内容" not in stages
         assert revised["report_id"] not in {first["report_id"], repeated["report_id"]}
         assert revised["reading_view"] == first["reading_view"]

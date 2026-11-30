@@ -17,14 +17,14 @@ from healthzip.analytics.cache import cached
 from healthzip.analytics.v13 import persist
 from healthzip.knowledge.revisions import knowledge_authority_clock
 from healthzip.science.contracts import canonical_hash
-from healthzip.training.current import knowledge_signature, objective_comparison
+from healthzip.training.current import knowledge_signature
 from healthzip.training.service import TrainingService
 
 from .dependencies import input_version
 from .evidence import report_evidence
 from .presentation import display, metric_lines
 from .report_inputs import period_facts, shared_report_inputs
-from .reports import markdown, period_questions, review_analysis
+from .reports import markdown, period_questions
 from .storage import load_run, report_context
 
 TRAINING = tuple(f"STR-{i:02}" for i in range(1, 16)) + ("STR-23", "STR-29")
@@ -35,7 +35,7 @@ BODY = ("STATE-SLEEP-MAIN", "STATE-SLEEP-24H", "STATE-SLEEP-COVERAGE", "STATE-SL
         "ENERGY-RECORD-COVERAGE", "ENERGY-IDENTIFIABILITY")
 
 
-REPORT_VERSION = "joint-period-report-3.0.2"
+REPORT_VERSION = "joint-period-report-4.0.0"
 
 
 def _fast_json_compatible(value):
@@ -95,10 +95,13 @@ class _UncachedReport(Exception):
         self.content = content
 
 
-def create_report(repo, analysis, *, period, knowledge_root=".local/knowledge", progress=None, include_details=False):
+def create_report(repo, analysis, *, period, knowledge_root=".local/knowledge", progress=None, include_details=False, display_count=None):
     """Freeze a fresh version per explicit request; share its verified content."""
     if period not in {"week", "month"}:
         raise ValueError("calendar_week_or_month_required")
+    display_count = display_count if display_count is not None else (8 if period == "week" else 6)
+    if isinstance(display_count, bool) or not isinstance(display_count, int) or not 2 <= display_count <= (52 if period == "week" else 24):
+        raise ValueError("report_display_count_out_of_range")
     TrainingService(repo)
     # Finish lazy schemas before taking the authority token. Missing stores
     # remain missing; an unavailable store is handled locally by retrieval.
@@ -122,10 +125,12 @@ def create_report(repo, analysis, *, period, knowledge_root=".local/knowledge", 
     from healthzip.analytics.body_questions import VERSION as QUESTION_VERSION
     from healthzip.knowledge.metric_retrieval import RETRIEVAL_VERSION
     from healthzip.knowledge.topics import ANSWER_NEEDS_VERSION
-    key = {"version": REPORT_VERSION, "period": period, "selection": fields, "inputs": before,
+
+    from .multi_period import VERSION as MULTI_PERIOD_VERSION
+    key = {"version": REPORT_VERSION, "period": period, "display_count": display_count, "selection": fields, "inputs": before,
            "knowledge": knowledge_before, "cycle_enabled": cycle_enabled,
            "question_algorithm": QUESTION_VERSION, "question_guidance": GUIDANCE_VERSION,
-           "evidence_retrieval": RETRIEVAL_VERSION, "question_answer_needs": ANSWER_NEEDS_VERSION}
+           "evidence_retrieval": RETRIEVAL_VERSION, "question_answer_needs": ANSWER_NEEDS_VERSION, "multi_period_algorithm": MULTI_PERIOD_VERSION}
     built = False
 
     def assemble():
@@ -133,7 +138,7 @@ def create_report(repo, analysis, *, period, knowledge_root=".local/knowledge", 
         built = True
         with shared_report_inputs(repo), report_evidence(knowledge_root):
             payload, text, temporarily_unavailable = _assemble(
-                repo, analysis, period, knowledge_root, before, knowledge_before, notify, cycle_enabled)
+                repo, analysis, period, knowledge_root, before, knowledge_before, notify, cycle_enabled, display_count)
         from .report_objects import save_content
         payload_json = json.dumps(save_content(repo, payload), ensure_ascii=False)
         digest = hashlib.sha256(payload_json.encode())
@@ -179,54 +184,33 @@ def create_report(repo, analysis, *, period, knowledge_root=".local/knowledge", 
     return {**payload, "markdown": text}
 
 
-def _assemble(repo, analysis, period, knowledge_root, before, knowledge_before, notify, cycle_enabled):
+def _assemble(repo, analysis, period, knowledge_root, before, knowledge_before, notify, cycle_enabled, display_count):
     context_id = (analysis.get("selection_context") or {}).get("workflow_context_id")
     notify("读取本期事实")
     selected_context = dict(analysis.get("selection_context") or {})
     if "source_filter" in analysis:
         selected_context["source_filter"] = list(analysis["source_filter"] or ())
     current = period_facts(repo, cutoff_time=analysis["cutoff_time"], timezone_name=analysis["timezone"],
-        period=period, context=selected_context, retrospective=analysis.get("retrospective", False))
+        period=period, context=selected_context, retrospective=False)
     declaration = report_context(repo, context_id, current["cutoff_time"], "retrospective" if current["retrospective"] else "prospective")
-    # Explicit current bounds: W4's two earlier complete periods are a separate
-    # comparison below and cannot replace current training or body facts.
-    notify("分析本期实际问题与行动")
-    sources = selected_context.get("source_filter") or ()
-    questions = period_questions(repo, current, period=period, knowledge_root=knowledge_root, source_filter=sources,
-                                 cycle_enabled=cycle_enabled)
-    notify("核对本期训练与知识依据")
-    applicable = [q["id"] for q in questions if q["id"] in {"W2", "W3", "W5"} and q["report_status"] == "available"]
-    runs = review_analysis(repo, current, include_background=True, knowledge_root=knowledge_root,
-                          include_session_background=True, background_workflows=applicable)
-    notify("比较前两个完整周期")
-    historical = review_analysis(repo, current, period=period, knowledge_root=knowledge_root)
-    # Keep the canonical period snapshot addressable by existing analysis
-    # consumers even when no extra selection context required a persisted run.
+    notify("分析本期实际问题与适用说明")
+    questions = period_questions(repo, current, period=period, knowledge_root=knowledge_root,
+        source_filter=selected_context.get("source_filter") or (), cycle_enabled=cycle_enabled)
+    notify("比较多期实际记录")
+    from .multi_period import build_multi_period
+    multi_period = build_multi_period(repo, current, period=period, display_count=display_count)
     notify("整理可追溯报告")
     current_analysis_id = persist(repo, current)
-    instances = {}
-    for run in runs:
-        for ctx in run["supplements"].get("training_session_contexts", []):
-            for row in ctx["actual_records"]:
-                instance = repo.conn.execute("SELECT session_exercise_id FROM strength_set WHERE set_uuid=?", (row["set_uuid"],)).fetchone()
-                if instance and instance[0]:
-                    instances.setdefault(instance[0], set()).add(row["set_uuid"])
-    comparisons = []
-    for identity, set_ids in sorted(instances.items()):
-        comparison = objective_comparison(repo, identity, cutoff_time=current["cutoff_time"])
-        comparisons.append({**comparison, "rows": [r for r in comparison["rows"] if r["set_uuid"] in set_ids],
-            "scope": "only_actual_set_ids_visible_in_current_report_period"})
     payload = {"version": REPORT_VERSION, "period": period, "cutoff_time": current["cutoff_time"],
-        "current": current, "questions": questions, "analysis_run_id": current_analysis_id, "declaration": declaration, "workflow_run_ids": [r["run_id"] for r in runs],
-        "historical_run_ids": [r["run_id"] for r in historical], "objective_comparisons": comparisons,
-        "period_identity": "current_partial_local_calendar_period", "input_revision": before,
+        "current": current, "questions": questions, "multi_period": multi_period,
+        "analysis_run_id": current_analysis_id, "declaration": declaration,
+        "workflow_run_ids": [], "historical_run_ids": [], "objective_comparisons": [],
+        "period_identity": "local_calendar_multi_period_as_of", "input_revision": before,
         "knowledge_signature": knowledge_before[0], "knowledge_signature_algorithm": knowledge_before[1]}
     from healthzip.knowledge.claim_status import frozen_claim_references
-    payload["current_claim_refs"] = frozen_claim_references(questions=questions, runs=(*runs, *historical))
-    temporary_failures = any(run.get("knowledge", {}).get("status") == "service_failure"
-                             for run in (*runs, *historical))
-    temporary_failures |= any(q.get("evidence", {}).get("status") == "service_failure" for q in questions)
-    return payload, render_report(repo, payload, runs=runs), temporary_failures
+    payload["current_claim_refs"] = frozen_claim_references(questions=questions, runs=())
+    temporary_failures = any(q.get("evidence", {}).get("status") == "service_failure" for q in questions)
+    return payload, render_report(repo, payload), temporary_failures
 
 
 def load_report(repo, report_id, *, include_details=False):
@@ -331,7 +315,7 @@ def render_legacy_report(repo, report):
     return "\n".join(lines)
 
 
-def render_report(repo, report, *, runs=None):
+def render_question_report(repo, report, *, runs=None):
     """Readable questions and actions; complete frozen details stay addressable."""
     if "questions" not in report:
         return render_legacy_report(repo, report)
@@ -520,4 +504,195 @@ def render_report(repo, report, *, runs=None):
               "每题的完整观测、来源记录、日期、分组、行动定义与已选资料保存在冻结结果，可按问题浏览或另行下载完整审计包。",
               "相同内容对象由报告引用复用；再次生成是新的报告版本。后续修订、删除或撤销不会改写此历史正文。",
               "历史说明不代表当前有效建议；当前建议需重新核对资料与适用条件。"]
+    return "\n".join(lines)
+
+
+REPORT_SECTIONS = ("本期主要发现", "力量训练怎样变化", "身体状态怎样变化", "共同观察与反例", "下期关注")
+
+
+def _source_lines(questions):
+    """Render reviewed uses and their exact versions without inventing advice."""
+    from healthzip.knowledge.topics import answer_evidence
+    lines, shown = [], set()
+    for question in questions:
+        for item in answer_evidence(question):
+            identity = (item["claim_id"], item["version"])
+            if identity in shown:
+                continue
+            shown.add(identity)
+            lines += ["", "适用说明：" + item["statement"]]
+            lines.extend("- " + limit for limit in item.get("limitations", []))
+            citations = {}
+            for citation in item.get("citations", []):
+                key = (citation.get("source_id"), citation.get("version"))
+                if key not in citations:
+                    citations[key] = citation
+            for citation in citations.values():
+                location = citation.get("section") or "定位见冻结明细"
+                locator = citation.get("locator") or {}
+                if isinstance(locator, dict) and locator.get("page") is not None:
+                    location += f" · 第{locator['page']}页"
+                lines.append(f"- 来源：[{citation['title']}]({citation['url']}) · {location}")
+        evidence = question.get("evidence") or {}
+        if evidence.get("restricted_items"):
+            lines.append("部分主张或必要前提存在分歧，仅限制相关解释和建议；独立说明仍保留。")
+        status = evidence.get("status")
+        if status in {"not_configured", "service_failure", "no_applicable_sources"}:
+            lines.append({"not_configured": "本题资料库尚未配置；实际记录与比较保留。",
+                "service_failure": "本题资料服务暂不可用；实际记录与比较保留。",
+                "no_applicable_sources": "未取得本题适用的已审核说明；原因与个人阈值保持未知。"}[status])
+    return lines
+
+
+def _association_lines(association):
+    lines = []
+    for group in association.get("groups", []):
+        identity = group.get("identity") or {}
+        label = " / ".join(str(identity.get(k) or "未记录") for k in ("source", "device"))
+        dates = " 至 ".join(identity.get("date_range", []))
+        lines.append(f"{label}；{dates}；实际配对 {identity.get('paired_dates', len(group.get('pairs', [])))} 天。")
+        if group.get("status") == "estimated":
+            interval = group.get("interval", [])
+            text = f"观察性条件关联 {group['coefficient']:+.2f} ms/小时"
+            if len(interval) == 2:
+                text += f"，区间 [{interval[0]:.2f}, {interval[1]:.2f}]"
+            lines.append(text + "。只调整经过时间；训练、压力和感染等生活因素未全部控制，不能据此归因。")
+        else:
+            lines.append("本组目前不能估计关联：" + str(group.get("reason") or "现有记录不满足模型条件") + "。")
+    history = association.get("exploratory_history")
+    if history:
+        lines += ["", str(history.get("label") or "同一截止前预设历史范围的探索性关联")]
+        scope = history.get("scope") or {}
+        lines.append(f"历史分析范围 {scope.get('start', '未提供')} 至 {scope.get('end', '未提供')}；本期覆盖单独保留。")
+        lines += _association_lines({"groups": history.get("groups", [])})
+    return lines
+
+
+def _series_lines(series, empty):
+    from healthzip.analytics.display_format import format_measurement
+    from healthzip.workflows.presentation import condition_label
+
+    if not series:
+        return [empty]
+    lines = []
+    for item in series[:12]:
+        lines += ["", "### " + str(item.get("title") or item.get("exercise") or "实际记录"), "",
+                  str(item.get("summary") or "该组保留实际日期与原值；现有条件不足以描述多期方向。")]
+        from healthzip.science.contracts import instant
+        stages = (item.get("trajectory") or {}).get("stages") or []
+        cutoff = max((period.get("observed_end") or period["end"] for period in item.get("periods", [])), key=instant, default=None)
+        if stages:
+            ranges = []
+            for stage in stages:
+                end = min((stage["end"], cutoff), key=instant) if cutoff else stage["end"]
+                ranges.append(f"{stage['title']} {stage['start'][:10]}—{end[:10]}（{stage.get('effective_periods', 0)} 个有效周期）")
+            lines.append("阶段按预设日历边界分段（结束不含）：" + "；".join(ranges) + "。")
+        previous_period = (item.get("comparison") or {}).get("previous_period") or {}
+        if previous_period:
+            end = previous_period.get("fair_end") or previous_period.get("observed_end") or previous_period.get("end")
+            if end:
+                lines.append("上期可比范围（相同已过长度，结束不含）：" + previous_period["start"][:10] + "—" + end[:10] + "。")
+        if item.get("metric") and (item.get("comparison") or {}).get("current") is not None:
+            value = format_measurement(item["comparison"]["current"], item.get("unit"), kind=item["metric"])
+            lines.append("本期同来源有效日代表值：" + value + "。")
+        if item.get("source"):
+            identity = item.get("source_identity") or []
+            lines.append("来源：" + " / ".join(str(value or "未记录") for value in identity) + "。")
+        points = item.get("points") or []
+        if points:
+            lines.append(f"观察单位：{'同一动作、原组位的实际训练场次' if item.get('exercise') else '同来源实际有效日或发布点'}；共 {len(points)} 个实际点。最近实际记录：")
+            strength = bool(item.get("exercise"))
+            lines += ["", "| 日期 | 实际负荷 | 次数 | RIR |" if strength else "| 日期 | 记录值 |",
+                "| --- | --- | --- | --- |" if strength else "| --- | --- |"]
+            for point in points[-8:]:
+                if strength:
+                    load = point.get("recorded_load", point.get("load", item.get("load")))
+                    unit = point.get("recorded_unit", "kg")
+                    rir = point.get("rir")
+                    lines.append(f"| {point['date']} | {load if load is not None else '未填'} {unit} | {point.get('value', '未填')} | {rir if rir is not None else '未填'} |")
+                else:
+                    value = format_measurement(point.get("value"), item.get("unit"), kind=item.get("metric"))
+                    lines.append(f"| {point['date']} | {value} |")
+            if len(points) > 8:
+                lines.append("全部实际点保留于趋势图和按需读取的冻结明细。")
+        lines.extend("- " + (condition_label(str(text)) if str(text).isascii() and "_" in str(text) else str(text)) for text in item.get("limitations", []))
+    if len(series) > 12:
+        lines.append(f"另有 {len(series) - 12} 条独立轨迹，可在多期比较明细按动作或来源查看；不将它们合成为全身分数。")
+    return lines
+
+
+def _calendar_coverage_lines(multi):
+    lines = ["", "各期实际覆盖与训练机会：", "", "| 日历范围 | 可观察天数 | 完成场次 / 工作组 | 相同已过长度的场次 / 工作组 |", "| --- | --- | --- | --- |"]
+    for period in multi.get("periods", []):
+        training = period.get("training") or {}
+        state = "完整" if period.get("complete") else "部分"
+        span = f"{period['start'][:10]}—{period['observed_end'][:10]}（{state}）"
+        days = f"{period.get('observable_days', 0)} / 日历 {period.get('calendar_days', 0)} 天"
+        completed = f"{training.get('completed_sessions', 0)} 场 / {training.get('completed_work_sets', 0)} 组"
+        fair = f"{period.get('fair_observable_days', 0)} 天：{training.get('fair_completed_sessions', 0)} 场 / {training.get('fair_completed_work_sets', 0)} 组"
+        lines.append(f"| {span} | {days} | {completed} | {fair} |")
+    dates = sorted({day for period in multi.get("periods", []) for day in period.get("training", {}).get("actual_training_dates", [])})
+    lines += ["", "实际完成组的训练日期：" + ("、".join(dates) if dates else "当前范围未记录") + "。",
+        "训练频率以完成场次 / 可观察日数保留于明细；已开始的场次另计。没有记录的日期不能推断为休息，也不能确定实际训练机会。"]
+    return lines
+
+
+def render_report(repo, report, *, runs=None):
+    """Fixed five-section reading from the same frozen facts as the frontend."""
+    if "multi_period" not in report:
+        return render_question_report(repo, report, runs=runs)
+    from healthzip.analytics.display_format import local_timestamp
+
+    current, multi = report["current"], report["multi_period"]
+    zone = current["timezone"]
+    window = multi.get("window") or {}
+    questions = report.get("questions", [])
+    lines = ["# 身体与力量联合" + ("周报" if report["period"] == "week" else "月报"), "",
+        f"本期 {local_timestamp(current['window_start'], zone)} 至 {local_timestamp(current['cutoff_time'], zone)}（结束时刻不含，{zone}）。",
+        f"显示近 {window.get('display_count', 8 if report['period'] == 'week' else 6)} 个日历{'周' if report['period'] == 'week' else '月'}，含本期；"
+        f"实际范围 {local_timestamp(window.get('start', current['window_start']), zone)} 至 {local_timestamp(window.get('end', current['window_end']), zone)}。",
+        "本期是否完整及各期可观察天数按所列日期判断；缺记录不填零，变化不自动归因于训练。", "",
+        "## " + REPORT_SECTIONS[0], ""]
+    findings = multi.get("findings") or ["本期可比记录不足；以下保留已有的实际日期、数值与覆盖。"]
+    lines.extend("- " + str(text) for text in findings)
+    declaration = report.get("declaration") or {}
+    if declaration.get("status"):
+        lines.append(declaration["limitation"])
+    lines += _calendar_coverage_lines(multi)
+    lines += ["", "## " + REPORT_SECTIONS[1], ""]
+    lines += _series_lines(multi.get("strength") or [], "当前范围内没有可唯一配对的完成训练；已开始的场次和草稿不计实际完成量。")
+    lines.extend("- " + str(item.get("summary") or item) for item in multi.get("load_transitions", []))
+    lines += _source_lines([q for q in questions if q["id"] == "W1" and q.get("report_status") == "available"])
+    lines += ["", "## " + REPORT_SECTIONS[2], ""]
+    lines += _series_lines(multi.get("body") or [], "当前范围内没有同来源、同指标的有效身体记录；缺测不推断身体状态。")
+    lines += _source_lines([q for q in questions if q["id"] in {"W4", "W5", "W7"} and q.get("report_status") == "available"])
+    if (current.get("selection_context") or {}).get("sleep_selection"):
+        lines += ["睡眠口径区别：人工声明的主睡眠片段保留在专项快照；本报告的身体多期比较按同来源记录事件结束日期，使用底层有效日值。两者分别阅读，不把最近午睡改称前一整晚。"]
+    lines += ["", "## " + REPORT_SECTIONS[3], ""]
+    context = multi.get("context") or {}
+    observations = context.get("summary") or context.get("statements") or context.get("observations") or []
+    if isinstance(observations, str):
+        observations = [observations]
+    lines += ["- " + str(text) for text in observations]
+    if not observations:
+        lines.append("现有共同记录不足以区分动作、顺序和同期状态的反复线索；可先核对实际场次和记录时间。")
+    lines.append(f"共保留 {context.get('observed_sessions', 0)} 场训练的实际背景，其中 {context.get('paired_sessions_with_sleep', 0)} 场匹配同日且练前已结束的记录睡眠事件。")
+    lines.append("同日共同出现、实际发生在训练前和训练前已经可见分别核对；记录睡眠事件可能是午睡，不自动称为前一整晚。")
+    for coverage in context.get("source_coverage", []):
+        source = " / ".join(str(value or "未记录") for value in coverage.get("source_identity", []))
+        lines.append(f"- {source}：同日记录覆盖 {coverage.get('matched_sessions', 0)} / {coverage.get('session_denominator', 0)} 场；未匹配 {coverage.get('unmatched_sessions', 0)} 场；其中 {coverage.get('known_before_training_samples', 0)} 条样本在练前已知。")
+    for question in questions:
+        if question["id"] not in {"W2", "W3", "W6", "W8", "E"} or question.get("report_status") not in {"available", "background_only"}:
+            continue
+        lines += ["", "### " + question["title"], "", question["observation"]]
+        lines += _association_lines(question.get("association") or {})
+        lines.extend("- " + str(text) for text in question.get("limitations", []))
+    lines += _source_lines([q for q in questions if q["id"] in {"W2", "W3", "W6", "W8", "E"} and q.get("report_status") == "available"])
+    lines += ["", "## " + REPORT_SECTIONS[4], "", str(multi.get("focus") or "下次查看同条件记录的实际值与日期，确认目前观察是否再次出现。")]
+    lines.extend("- " + str(text) for text in multi.get("limitations", []))
+    lines += ["", "后续周报和月报直接使用新增实际数据；这条关注不创建任务，也不要求打卡。",
+        "", f"冻结格式 `{report['version']}`；多期算法 `{multi.get('version', '未提供')}`；事实快照 `{report['analysis_run_id']}`。",
+        "原始组、来源修订、完整问题与适用依据保存在冻结明细；再次生成另存独立版本，后续更正不会改写此正文。"]
+    if declaration.get("status"):
+        lines.append(f"原适用声明 `{declaration['context_id']}`；受限原因 `{declaration['reason']}`。")
     return "\n".join(lines)

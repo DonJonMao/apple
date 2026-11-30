@@ -18,6 +18,8 @@ WORKFLOW_FORMAT = "workflow-training-references-1"
 def report_findings(payload):
     """Use recorded primary facts, including useful context-only observations."""
     from healthzip.analytics.health_context import joint_observations
+    if payload.get("multi_period"):
+        return payload["multi_period"].get("findings", [])
     current = payload["current"]
     context = current.get("joint_health_context") or {}
     dates = context.get("dates_by_metric", {})
@@ -35,6 +37,11 @@ def reading_view(payload):
         sleep_comparison_metric,
         stream_labels,
     )
+    if payload.get("multi_period"):
+        multi = compact_multi_period(payload["multi_period"])
+        return {"version": "report-reading-view-3", "window": multi.get("window", {}),
+            "findings": multi.get("findings", []), "multi_period": multi, "charts": [],
+            "global_metric_count": len(payload["current"].get("metrics", {}))}
     current = payload["current"]
     if not all(k in current for k in ("window_start", "window_end", "cutoff_time", "timezone")):
         return {"version": "report-reading-view-2", "window": {}, "findings": [], "charts": [],
@@ -72,6 +79,42 @@ def reading_view(payload):
         "global_metric_count": len(current.get("metrics", {})),
         "joint_fact_id": observations["context"].get("fact_id")}
 
+
+
+def compact_multi_period(multi):
+    """Ordinary reading carries trends; raw rows require an explicit detail read."""
+    result = {key: value for key, value in multi.items() if key in {
+        "version", "window", "periods", "findings", "coverage", "limitations", "focus", "fact_id", "load_transitions"}}
+    from collections import Counter
+    coverage = multi.get("coverage") or {}
+    result["coverage"] = {key: value for key, value in coverage.items() if key not in {"excluded_body_records", "conflicted_set_refs"}}
+    excluded = coverage.get("excluded_body_records") or []
+    result["coverage"]["excluded_body_record_count"] = len(excluded)
+    result["coverage"]["excluded_body_reasons"] = dict(Counter(str(item.get("reason") or "未分类") if isinstance(item, dict) else str(item) for item in excluded))
+    result["coverage"]["conflicted_set_count"] = len(coverage.get("conflicted_set_refs") or [])
+    for kind in ("strength", "body"):
+        source = multi.get(kind) or []
+        result[kind + "_series_count"] = len(source)
+        result[kind] = []
+        for series in source[:12]:
+            preview = {key: value for key, value in series.items() if key in {
+                "title", "summary", "series_id", "unit", "exercise", "position", "comparison", "trajectory", "limitations", "metric", "source", "source_identity"}}
+            comparison = preview.get("comparison")
+            if comparison:
+                preview["comparison"] = {**comparison, "reference": {key: value for key, value in (comparison.get("reference") or {}).items() if key != "record_refs"}}
+            preview["points"] = [{key: value for key, value in point.items() if key in {
+                "date", "value", "rir", "load", "load_value", "reps", "period", "session_id", "fact_id"}}
+                for point in series.get("points", [])]
+            result[kind].append(preview)
+    context = multi.get("context") or {}
+    result["context"] = {key: value for key, value in context.items() if key in {
+        "summary", "statements", "observations", "limitations", "paired_count", "unmatched_count"}}
+    return result
+
+
+def read_multi_period(repo, report):
+    reference = report.get("multi_period_details_ref")
+    return read_object(repo, reference) if reference else report.get("multi_period", {})
 
 def _save_training(repo, ordinary, *, include_preview=True, allow_nan=True):
     # Isolate the batch without committing or discarding the caller's earlier
@@ -218,8 +261,15 @@ def save_content(repo, payload):
             preview["ordinary_training"] = ordinary_objects[id(question["ordinary_training"])][1]
         question_previews.append(preview)
     content["questions"] = questions
+    multi_reference = None
+    if payload.get("multi_period"):
+        multi_reference = save_object(repo, "report-multi-period", payload["multi_period"])
+        content["multi_period"] = multi_reference
     identity = save_object(repo, FORMAT, content)["$frozen_object"]
     small = {k: v for k, v in payload.items() if k not in {"current", "questions", "objective_comparisons"}}
+    if multi_reference:
+        small["multi_period"] = compact_multi_period(payload["multi_period"])
+        small["multi_period_details_ref"] = multi_reference
     small.update(questions=question_previews, reading_view=reading_view(payload))
     reading = save_object(repo, "report-reading-view", small)["$frozen_object"]
     repo.conn.commit()
@@ -243,6 +293,8 @@ def read_content(repo, manifest):
         if identity not in resolved:
             resolved[identity] = read_object(repo, reference, fast_compatible=fast_compatible)
         return resolved[identity]
+    if isinstance(content.get("multi_period"), dict) and "$frozen_object" in content["multi_period"]:
+        content["multi_period"] = resolve(content["multi_period"])
     content["questions"] = [resolve(q) if "$frozen_object" in q else q for q in content.get("questions", [])]
     for question in content.get("questions", []):
         ordinary = question.get("ordinary_training") or {}

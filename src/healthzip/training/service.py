@@ -16,6 +16,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Callable, Optional
 from uuid import NAMESPACE_URL, uuid4, uuid5
+from zoneinfo import ZoneInfo
 
 from healthzip.copying import isolated_copy
 
@@ -990,6 +991,65 @@ class TrainingService:
             event_id=event_id,
             occurred_at=started_at,
         )
+
+    def copy_session(
+        self, source_session_id, *, timezone_name="Asia/Shanghai", allow_active=False,
+        started_at=None, event_id=None,
+    ) -> dict:
+        """Copy one explicitly selected session into independent draft rows.
+
+        A single existing session event freezes the source identity and all
+        inserted children. Its stable request ID makes retries safe even after
+        the source changes or the browser loses the acknowledgement.
+        """
+        event_id = event_id or str(uuid4())
+        identity = _uuid(event_id, "session")
+        zone = ZoneInfo(timezone_name)
+        payload = {"source_session_id": source_session_id, "timezone_name": timezone_name,
+                   "allow_active": allow_active, "started_at": started_at}
+
+        def apply(current, eid, now):
+            source = self.get_session(source_session_id)
+            if source.get("deleted_at"):
+                raise TrainingError("来源训练已删除，请先撤销删除")
+            if not allow_active and self.list_sessions(active_only=True):
+                raise TrainingError("已有进行中的训练，请选择继续今天这场或另开一场副本")
+            local_start = datetime.fromisoformat(timestamp(started_at or now)).astimezone(zone)
+            source_ref = {"session_id": source["id"], "session_uuid": source["session_uuid"],
+                          "revision": source["revision"], "name": source["name"],
+                          "started_at": source["started_at"], "copied_at": now, "sets": []}
+            cursor = self.conn.execute(
+                "INSERT INTO strength_session(fingerprint,session_date,started_at,name,source,notes,"
+                "session_uuid,user_id,revision,session_status,plan_snapshot_json,recorded_at,available_at) "
+                "VALUES(?,?,?,?,?,?,?,?,1,'in_progress',?,?,?)",
+                ("v13:" + identity, local_start.date().isoformat(), local_start.isoformat(),
+                 source["name"], "manual_v13", "", identity, self.user_id,
+                 json_text({"copy_source": source_ref}), now, now),
+            )
+            sid = cursor.lastrowid
+            for position, item in enumerate(x for x in source["exercises"]
+                    if not x.get("deleted_at") and not x.get("replaced_by_instance_id")):
+                instance_id = _uuid(eid, f"exercise:{position}")
+                self._insert_exercise(sid, instance_id, item["catalog_id"], item["condition"],
+                    item.get("planned") or {}, position, item["definition_version"],
+                    exercise_snapshot=item["exercise"], bound_at=now)
+                for number, row in enumerate(r for r in item["sets"] if not r.get("deleted_at")):
+                    set_id = _uuid(eid, f"set:{position}:{number}")
+                    # These are editable suggestions, never prior effort,
+                    # personal body mass, quality, timestamps or completed work.
+                    fields = ("load_value", "load_unit", "reps", "duration_s", "distance_m",
+                              "set_type", "added_load_kg", "assistance_value")
+                    actual = {key: row[key] for key in fields if row.get(key) is not None}
+                    self._insert_set(instance_id, set_id, actual, row.get("planned") or {}, now)
+                    source_ref["sets"].append({"set_uuid": set_id,
+                        "source_set_uuid": row["set_uuid"], "source_revision": row["revision"],
+                        "source_instance_id": item["id"]})
+            self.conn.execute("UPDATE strength_session SET plan_snapshot_json=? WHERE id=?",
+                (json_text({"copy_source": source_ref}), sid))
+            return self.get_session(sid)
+
+        return self._mutate("copy_session", "session", identity, payload, apply,
+                            event_id=event_id, occurred_at=started_at)
 
     def _insert_exercise(
         self,

@@ -849,6 +849,7 @@ def analyze_questions(
     period=None,
     previous=None,
     cycle_enabled=None,
+    legacy_actions=False,
 ):
     from .body_questions import question_views
 
@@ -863,4 +864,5 @@ def analyze_questions(
         period=period,
         previous=previous,
         cycle_enabled=cycle_enabled,
+        legacy_actions=legacy_actions,
     )

@@ -39,14 +39,16 @@ def test_frozen_joint_report_has_current_body_and_training_not_only_old_periods(
     masses = report["current"]["metrics"]["BODY-MASS-DAILY"]
     assert {p["value"] for values in masses["value"].values() for p in values} == {81}
     assert "81" in report["markdown"] and "kg" in report["markdown"] and "Synthetic scale" in report["markdown"]
-    current_runs = [load_run(repo, identity) for identity in report["workflow_run_ids"]]
-    joins = [ctx for run in current_runs for ctx in run["supplements"].get("training_session_contexts", [])]
+    assert report["workflow_run_ids"] == []
+    contexts = report["multi_period"]["context"]["sessions"]
     if training:
-        relevant = next(ctx for ctx in joins if ctx["session_id"] == session["id"])
-        assert relevant["actual_records"][0]["reps"] == 9
-        assert relevant["actual_records"][0]["rir"] == 2
-        before = relevant["metrics"]["BODY-MASS-DAILY"]
-        assert {p["value"] for values in before["value"].values() for p in values} == {81}
+        relevant = contexts[str(session["id"])]
+        actual = next(row for row in report["multi_period"]["raw_training_records"]
+                      if row["session_id"] == session["id"] and row["completion_state"] == "completed")
+        assert actual["reps"] == 9 and actual["rir"] == 2
+        assert any(series["metric"] == "body_mass_kg" and
+                   any(point["value"] == 81 for point in series["points"])
+                   for series in report["multi_period"]["body"])
         # Readable reports summarize dates; the complete time and original body
         # context remain frozen in their referenced workflow and audit export.
         assert relevant["training_started_at"][:10] in report["markdown"]
@@ -54,8 +56,9 @@ def test_frozen_joint_report_has_current_body_and_training_not_only_old_periods(
         bundle = audit_bundle(repo, report["report_id"])
         assert relevant["training_started_at"] in json.dumps(bundle)
     else:
-        assert not joins
-        assert "本期尚无可建立时间对应的训练记录" in report["markdown"]
+        assert not contexts
+        assert report["multi_period"]["periods"][-1]["training"]["completed_work_sets"] == 0
+        assert "草稿不计实际完成量" in report["markdown"]
     HELP["mass_sample"](repo, measured, 82)
     assert load_report(repo, report["report_id"], include_details=True) == report
     later = create_report(repo, analyze(repo), period=period, include_details=True)
@@ -173,9 +176,15 @@ def test_real_report_buttons_after_retirement(tmp_path, monkeypatch, entry, reti
     if entry == "分析":
         text = captured["下载周期复核报告"]
         payload = json.loads(captured["下载本周期完整结果"])
-        assert payload["workflow_reviews"]
+        assert payload["workflow_reviews"] == []
+        report = payload["joint_report"]
     else:
         text = (tmp_path / "reports/latest.md").read_text()
+        from healthzip.workflows.period_report import load_report
+        identity = repo.one("SELECT report_id FROM joint_period_report ORDER BY created_at DESC LIMIT 1")[0]
+        report = load_report(repo, identity, include_details=True)
+    assert report["declaration"]["context_id"] == selected
+    assert report["declaration"]["reason"] == "workflow_context_withdrawn_or_superseded"
     assert selected in text and "workflow_context_withdrawn_or_superseded" in text
     assert "依赖该声明的解释需重新确认" in text
     # Compact prose need not repeat frozen details to reach an arbitrary length.

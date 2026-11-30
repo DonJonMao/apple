@@ -156,13 +156,17 @@ def test_real_template_region_free_record_next_training_and_joint_reports(tmp_pa
         assert downloads["下载周期复核报告"] == report["markdown"]
         assert report["markdown"].strip() in [m.value.strip() for m in app.markdown]
         assert "7.0 小时睡眠" in report["markdown"] and "Synthetic watch" in report["markdown"]
-        assert "本期主要变化" in report["markdown"] and "下一步" in report["markdown"]
+        assert "本期主要发现" in report["markdown"] and "下期关注" in report["markdown"]
         assert {p["value"] for rows in report["current"]["metrics"]["STATE-SDNN"]["value"].values() for p in rows} == {41}
-        joins = [ctx for identity in report["workflow_run_ids"] for ctx in load_run(repo, identity)["supplements"].get("training_session_contexts", [])]
-        join = next(c for c in joins if c["session_id"] == session["id"])
-        assert join["actual_records"][0]["reps"] == 11
-        assert join["metrics"]["STATE-SLEEP-24H"]["value"]["observed_minutes"] == 420
-        assert any(c["rows"][0]["advice_id"] == frozen["advice_id"] for c in report["objective_comparisons"])
+        assert report["workflow_run_ids"] == []
+        copied_actual = next(r for r in report["multi_period"]["raw_training_records"]
+                             if r["set_uuid"] == actual["set_uuid"])
+        assert copied_actual["reps"] == 11 and copied_actual["rir"] == 2
+        join = report["multi_period"]["context"]["sessions"][str(session["id"])]
+        assert any(e["value"] == 420 for source in join["sleep"] for e in source["events"])
+        # Ordinary training advice still links to its exact pre-start freeze;
+        # the new report consumes actual facts without rebuilding that workflow.
+        assert objective_comparison(repo, selected["id"])["rows"][0]["advice_id"] == frozen["advice_id"]
         exported = audit_bundle(repo, report["report_id"])
         assert reconstruct_report(exported) == report
         for identity in report["workflow_run_ids"]:
@@ -203,7 +207,9 @@ def test_old_report_link_keeps_current_actuals_out_of_old_snapshot(tmp_path, mon
     actual = FLOW["finish"](svc, svc.get_session_exercise(selected["id"])["sets"][0])
     assert objective_comparison(repo, selected["id"])["rows"][0]["advice_id"] == advice["advice_id"]
     report = create_report(repo, analyze(repo), period=period, include_details=True)
-    assert any(r["set_uuid"] == actual["set_uuid"] for c in report["objective_comparisons"] for r in c["rows"])
+    assert any(r["set_uuid"] == actual["set_uuid"] and r["reps"] == actual["reps"]
+               for r in report["multi_period"]["raw_training_records"])
+    assert not report["objective_comparisons"] and not report["workflow_run_ids"]
     assert "\n".join(markdown([old], repo=repo)) == old_text and load_run(repo, old["run_id"]) == old
     repo.close()
 
@@ -235,8 +241,9 @@ def test_late_body_changes_new_report_without_entering_original_advice(tmp_path,
     after_report = create_report(repo, analyze(repo), period="week", include_details=True)
     assert before_report["current"]["metrics"]["STATE-SDNN"]["value"] is None
     assert after_report["current"]["metrics"]["STATE-SDNN"]["value"]
-    joins = [c for identity in after_report["workflow_run_ids"] for c in load_run(repo, identity)["supplements"].get("training_session_contexts", [])]
-    assert next(c for c in joins if c["session_id"] == instance["session_id"])["metrics"]["STATE-SDNN"]["value"] is None
+    context = after_report["multi_period"]["context"]["sessions"][str(instance["session_id"])]
+    sdnn = [p for p in context["physiology"] if p["metric"] == "hrv_sdnn_ms"]
+    assert sdnn and all(p["known_before_training"] is False for p in sdnn)
     assert load_report(repo, before_report["report_id"], include_details=True) == before_report
     assert json.loads(repo.one("SELECT payload_json FROM current_training_advice WHERE advice_id=?", (before["advice_id"],))[0]) == before
     repo.close()
@@ -404,10 +411,11 @@ def test_joint_report_body_values_sources_complete_days_and_new_task_page(tmp_pa
     metrics = report["current"]["metrics"]
     energy = metrics["ENERGY-DEVICE-TOTAL"]["value"][0]
     assert (energy["complete_days"], energy["device_total_kcal"], energy["valid_day_mean_kcal_day"]) == (4, 8000, 2000)
-    energy_run = next(load_run(repo, identity) for identity in report["workflow_run_ids"] if load_run(repo, identity)["workflow_id"] == "W5")
-    coverage = energy_run["supplements"]["energy_coverage"][0]
-    assert coverage["complete_days"] == 4 and coverage["mean_kcal_per_complete_day"] == 2000
-    assert coverage["window_days"] == (7 if period == "week" else (datetime.fromisoformat(bounds["window_end"])-start).days)
+    assert not report["workflow_run_ids"]
+    # Paired device energy keeps its canonical complete-day denominator in the
+    # frozen 77-metric analysis; the new report does not run a second W5 model.
+    assert energy["complete_days"] == 4 and energy["valid_day_mean_kcal_day"] == 2000
+    assert len(metrics) == 77
     assert metrics["ENERGY-IDENTIFIABILITY"]["data_status"] == "not_identifiable"
     for mid, number in (("STATE-RHR", 61), ("STATE-SDNN", 41), ("BODY-MASS-DAILY", 81)):
         points = [p for rows in metrics[mid]["value"].values() for p in rows]
@@ -419,13 +427,11 @@ def test_joint_report_body_values_sources_complete_days_and_new_task_page(tmp_pa
     task = next(t for t in report["current"]["strength_tasks"] if t["exercise_id"] == current["catalog_id"])
     assert task["input_data_hash"] and task["inventory_identity"] == "actual_records_no_reference_inferred"
     assert task["metrics"]["STR-11"]["value"] is None
-    joins = [c for identity in report["workflow_run_ids"] for c in load_run(repo, identity)["supplements"].get("training_session_contexts", [])]
-    join = next(c for c in joins if c["session_id"] == current["session_id"])
-    assert join["actual_records"][0]["set_uuid"] == actual["set_uuid"]
-    assert join["metrics"]["STATE-SLEEP-24H"]["value"]["observed_minutes"] == 420
-    assert join["metrics"]["STATE-SLEEP-COVERAGE"]["value"] is not None
-    for text in ("Synthetic watch", "Synthetic source", "完整日平均 2,000.0 kcal/日", "缺日不填零",
-                 "42.0 mL/(kg·min)", "下一步", "期间日代表值中位数", "完整能量日覆盖 4/" + str(coverage["window_days"])):
+    join = report["multi_period"]["context"]["sessions"][str(current["session_id"])]
+    assert any(actual["set_uuid"] in pair["record_refs"]
+               for pair in report["multi_period"]["context"]["pairs"])
+    assert any(e["value"] == 420 for source in join["sleep"] for e in source["events"])
+    for text in ("Synthetic watch", "Synthetic source", "42.0 mL/(kg·min)", "下期关注"):
         assert text in report["markdown"]
     energy_question = next(q for q in report["questions"] if q["id"] == "W5")
     for kind, expected in (("active_energy_kcal", 500), ("basal_energy_kcal", 1500)):
@@ -433,8 +439,11 @@ def test_joint_report_body_values_sources_complete_days_and_new_task_page(tmp_pa
         assert row["value"] == row["comparison"]["current"]["value"] == expected
         assert row["comparison"]["current"]["recorded_days"] == 4
         assert len(row["source_record_ids"]) == 4
-        line = next(line for line in report["markdown"].splitlines() if line.startswith("- " + row["title"] + "："))
-        assert "期间日代表值中位数" in line and "4/" in line
+        series = next(s for s in report["multi_period"]["body"] if s["metric"] == kind)
+        assert series["periods"][-1]["recorded_days"] == 4
+        assert series["periods"][-1]["value"] == expected
+        assert series["source"] == row["source"]
+        assert series["title"] in report["markdown"]
     # Scientific supplements and every actual source remain exact in the audit;
     # the short reading body no longer repeats all support/counterexample JSON.
     exported = audit_bundle(repo, report["report_id"])
@@ -464,11 +473,9 @@ def test_joint_report_without_current_actuals_keeps_manual_feedback_separate(tmp
     body(repo)
     report = create_report(repo, analyze(repo, timezone_name="UTC"), period=period, include_details=True)
     assert not report["objective_comparisons"]
-    assert "本期尚无可建立时间对应的训练记录" in report["markdown"]
-    historical = [load_run(repo, identity) for identity in report["historical_run_ids"]]
-    task = next(r for r in historical if r["task_selection"])
-    followup = task["supplements"]["partial_current_period"]["followup"]
-    assert [r["recommendation_id"] for r in followup["STR-27"]["value"]] == [old_candidate["candidate_id"]]
-    assert followup["STR-28"]["value"]["adoption_denominator"] == 1
+    assert report["multi_period"]["periods"][-1]["training"]["completed_work_sets"] == 0
+    assert report["historical_run_ids"] == [] and report["workflow_run_ids"] == []
+    assert old_candidate["candidate_id"] not in report["markdown"]
+    assert "上次行动观察" not in report["markdown"]
     assert [dict(r) for r in repo.rows("SELECT * FROM training_recommendation_feedback")] == saved_feedback
     repo.close()

@@ -452,8 +452,17 @@ def _dispatch(svc, action, p, state, event_id):
         if not title and not p.get("template_id"):
             title = datetime.now(ZoneInfo(state.get("timezone_name", "Asia/Shanghai"))).strftime("%m月%d日 %H:%M 训练")
         result = svc.start_session(title, template_id=p.get("template_id") or None,
+            started_at=datetime.now(ZoneInfo(state.get("timezone_name", "Asia/Shanghai"))).isoformat(),
             event_id=event_id)
         state["session_id"] = result["session_uuid"]
+        return result
+    if action == "copy_session":
+        result = svc.copy_session(p["source_session_id"],
+            timezone_name=state.get("timezone_name", "Asia/Shanghai"),
+            allow_active=p.get("allow_active") is True, event_id=event_id)
+        state["session_id"] = result["session_uuid"]
+        state["selected_date"] = result["session_date"]
+        state["month"] = result["session_date"][:7]
         return result
     if action == "add_exercises":
         return _add_exercises(svc, p, event_id)
@@ -616,6 +625,9 @@ def handle_command(repo, command, state):
             data = saved.get("data", {})
             if data.get("session_uuid"):
                 state["session_id"] = data["session_uuid"]
+                if action == "copy_session":
+                    state["selected_date"] = data["session_date"]
+                    state["month"] = data["session_date"][:7]
             elif data.get("session_id"):
                 state["session_id"] = svc._session(data["session_id"])["session_uuid"]
             state["calendar_dirty"] = True

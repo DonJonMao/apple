@@ -204,6 +204,7 @@ def test_joint_report_retirement_blocks_dependent_claim_but_keeps_independent_ac
     from healthzip.knowledge.domains import configuration
     from healthzip.training.current import current_advice
     from healthzip.workflows.period_report import create_report, load_report
+    from healthzip.workflows.reports import review_analysis
     from healthzip.workflows.storage import withdraw_context
 
     helpers = runpy.run_path(str(Path(__file__).parents[1] / "integration/test_current_training_acceptance.py"))
@@ -227,17 +228,35 @@ def test_joint_report_retirement_blocks_dependent_claim_but_keeps_independent_ac
     monkeypatch.setattr(healthzip.knowledge, "KnowledgeWorkbench", lambda root: KnowledgeWorkbench(root, environment_kind="synthetic_test"))
     selected = save_context(repo, {"population": "adults"})
     snapshot = analyze(repo, context={"workflow_context_id": selected})
-    before = create_report(repo, snapshot, period="month", include_details=True)
-    before_queries = [q for identity in before["workflow_run_ids"] for q in load_run(repo, identity)["knowledge"]["queries"]]
+    knowledge_root = tmp_path / ".local/knowledge"
+    before = create_report(repo, snapshot, period="month", include_details=True,
+                           knowledge_root=knowledge_root)
+    # The default report no longer creates legacy numerical-method workflows.
+    # Their conditional permissions remain covered through the explicit
+    # advanced review entry, with the same selected declaration and real facts.
+    legacy_before = review_analysis(repo, snapshot, include_background=True,
+                                    knowledge_root=knowledge_root)
+    before_queries = [q for run in legacy_before for q in run["knowledge"]["queries"]]
     assert any(q["metric_id"] == "STR-10" and q.get("permissions", {}).get("source_explanation") for q in before_queries)
+    independent_before = run_workflow(repo, WorkflowRequest("W4", context_id=selected,
+        cutoff_time=snapshot["cutoff_time"], result_metric_id="STATE-RHR", context_policy="preserve_facts"), knowledge_root=knowledge_root)
+    independent_query_before = next(q for q in independent_before["knowledge"]["queries"]
+                                    if q["metric_id"] == "STATE-RHR")
+    assert independent_query_before["permissions"]["source_explanation"] is True
     if retirement == "withdrawn":
         withdraw_context(repo, selected)
     else:
         save_context(repo, {"population": "trained_adults"}, replaces_context_id=selected)
-    current = create_report(repo, snapshot, period="month", include_details=True)
-    queries = [q for identity in current["workflow_run_ids"] for q in load_run(repo, identity)["knowledge"]["queries"]]
+    current = create_report(repo, snapshot, period="month", include_details=True,
+                            knowledge_root=knowledge_root)
+    legacy_current = review_analysis(repo, snapshot, include_background=True,
+                                     knowledge_root=knowledge_root)
+    queries = [q for run in legacy_current for q in run["knowledge"]["queries"]]
+    assert any(q["metric_id"] == "STR-10" for q in queries)
     assert all(not q.get("permissions", {}).get("source_explanation") for q in queries if q["metric_id"] == "STR-10")
-    independent = next(q for q in queries if q["metric_id"] == "STATE-RHR")
+    independent_current = run_workflow(repo, WorkflowRequest("W4", context_id=selected,
+        cutoff_time=snapshot["cutoff_time"], result_metric_id="STATE-RHR", context_policy="preserve_facts"), knowledge_root=knowledge_root)
+    independent = next(q for q in independent_current["knowledge"]["queries"] if q["metric_id"] == "STATE-RHR")
     assert any(c["claim_id"] == "independent-rhr-observation" for c in independent["claims"])
     # A matched independent claim still cannot waive the existing RHR profile's
     # population requirement. Preserve that restriction, while independently
@@ -248,6 +267,12 @@ def test_joint_report_retirement_blocks_dependent_claim_but_keeps_independent_ac
     assert any(o["load"] == 34 for g in automatic["groups"] for o in g["options"])
     assert current["declaration"]["context_id"] == selected and current["declaration"]["status"] == "restricted_requires_reconfirmation"
     assert "依赖该声明的解释需重新确认" in current["markdown"] and "61" in current["markdown"]
+    for report in (before, current):
+        assert report["workflow_run_ids"] == [] and report["historical_run_ids"] == []
+        assert not next(q for q in report["questions"] if q["id"] == "W4")["action_reviews"]
+        assert "上次行动观察" not in report["markdown"]
+    assert all(load_run(repo, run["run_id"]) == run for run in legacy_before)
+    assert load_run(repo, independent_before["run_id"]) == independent_before
     assert load_report(repo, before["report_id"], include_details=True) == before
     assert not svc.list_recommendations()
     repo.close()

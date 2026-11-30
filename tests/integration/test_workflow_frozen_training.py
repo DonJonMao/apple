@@ -163,14 +163,53 @@ def test_legacy_inline_run_and_old_bytes_survive_new_results_and_source_revision
         assert all(row in after_objects for row in before_objects)
 
 
+def test_new_report_audit_restores_all_multi_period_inputs_without_legacy_workflows(tmp_path):
+    path = tmp_path / "new-audit.sqlite3"
+    identities = records(path)
+    with closing(Repository(path)) as repo:
+        report = create_report(repo, {"cutoff_time": CUTOFF, "timezone": "Asia/Shanghai"},
+                               period="week", knowledge_root=tmp_path / "missing", include_details=True)
+        bundle = audit_bundle(repo, report["report_id"])
+        assert bundle["format"] == "healthzip-frozen-audit-2"
+        assert bundle["workflow_runs"] == {} and report["workflow_run_ids"] == []
+        assert repo.one("SELECT count(*) FROM workflow_run")[0] == 0
+        assert {row["set_uuid"] for row in report["multi_period"]["raw_training_records"]} == set(identities)
+        assert {ref for series in report["multi_period"]["strength"] for point in series["points"]
+                for ref in point["record_refs"]} == set(identities)
+        export = tmp_path / "new-audit.json"
+        export.write_text(json.dumps(bundle, ensure_ascii=False))
+    path.rename(tmp_path / "new-database-not-at-its-former-path.sqlite3")
+    restored = reconstruct_report(json.loads(export.read_text()))
+    assert restored == report
+    assert len(restored["current"]["metrics"]) == 77
+
+
 def test_audit_actual_file_restores_each_workflow_without_database_or_current_records(tmp_path):
-    from healthzip.workflows.report_objects import reconstruct_workflow
+    from healthzip.workflows.report_objects import reconstruct_workflow, save_content
 
     path = tmp_path / "audit.sqlite3"
     records(path)
     with closing(Repository(path)) as repo:
-        report = create_report(repo, {"cutoff_time": CUTOFF, "timezone": "Asia/Shanghai"},
-                               period="week", knowledge_root=tmp_path / "missing", include_details=True)
+        current_report = create_report(repo, {"cutoff_time": CUTOFF, "timezone": "Asia/Shanghai"},
+                                       period="week", knowledge_root=tmp_path / "missing", include_details=True)
+        assert current_report["workflow_run_ids"] == []
+        runs = [run_workflow(repo, request(wid), knowledge_root=tmp_path / "missing")
+                for wid in ("W4", "W2", "W5")]
+        # Seed the previously supported report representation with real,
+        # explicitly requested legacy runs. New default reports never create
+        # these dependencies; both old storage and new audits must still work.
+        legacy_payload = {key: deepcopy(value) for key, value in current_report.items()
+            if key not in {"multi_period", "report_id", "created_at", "content_signature",
+                           "freeze_request_id", "report_id_signature_algorithm", "markdown"}}
+        legacy_payload.update(version="joint-period-report-3.0.2",
+                              workflow_run_ids=[run["run_id"] for run in runs])
+        legacy_id = "synthetic-existing-workflow-report"
+        manifest = {**save_content(repo, legacy_payload), "report_id": legacy_id}
+        repo.conn.execute("INSERT INTO joint_period_report VALUES(?,?,?,?,?)",
+            (legacy_id, "local", CUTOFF, json.dumps(manifest), "原有普通训练历史报告（合成冻结正文）"))
+        repo.conn.commit()
+        report = load_report(repo, legacy_id, include_details=True)
+        assert load_report(repo, current_report["report_id"], include_details=True) == current_report
         bundle = audit_bundle(repo, report["report_id"])
         assert bundle["format"] == "healthzip-frozen-audit-3"
         expected = {identity: load_run(repo, identity) for identity in bundle["workflow_runs"]}

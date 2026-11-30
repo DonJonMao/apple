@@ -33,6 +33,8 @@ from .question_context import (
 
 VERSION = "body-questions-1.5"
 GUIDANCE_VERSION = "question-guidance-1.2"
+PRODUCT_CONTEXT_VERSION = "question-period-context-2"
+ASSOCIATION_HISTORY_WEEKS = 8  # Predeclared product scope; not a medical threshold.
 
 QUESTIONS = {
     "W1": ("同动作的完成表现怎样变化？", ("body_mass_kg", "sleep_stage")),
@@ -192,6 +194,13 @@ def sleep_training_pairs(episodes, sessions, *, start, end):
 def sleep_sdnn_associations(episodes, points, *, timezone_name):
     zone = ZoneInfo(timezone_name)
     pairs, unmatched = defaultdict(list), []
+    raw_sdnn = [{"date": day["date"], "source": stream[0], "device": stream[1],
+                 "protocol": stream[2], "source_version": stream[3],
+                 "value": observation["value"], "unit": "ms",
+                 "source_record_id": observation["source_record_id"],
+                 "start": observation["start"], "end": observation["end"]}
+                for stream, days in points.items() for day in days
+                for observation in day.get("observations", [])]
     by_day = defaultdict(list)
     for e in episodes:
         by_day[e["date"]].append(e)
@@ -248,12 +257,18 @@ def sleep_sdnn_associations(episodes, points, *, timezone_name):
                         for name, definition in o.get("conditions", {}).items()})
                     slots[(instant(o["start"]).astimezone(zone).hour // 6, condition_signature)].append(o)
                 for (slot, condition_signature), obs in slots.items():
-                    pairs[(stream, sleep_source, slot, condition_signature)].append(
+                    definition = ("declared_main_sleep" if ep.get("classification") == "main"
+                                  and ep.get("episode_complete") else "observed_sleep_event")
+                    pairs[(stream, sleep_source, slot, condition_signature, definition)].append(
                         {
                             "date": day["date"],
                             "value": median(o["value"] for o in obs),
                             "sleep_hours": ep["value"] / 60,
+                            "sleep_start": ep["event_start"],
                             "sleep_end": ep["event_end"],
+                            "sleep_classification": ep.get("classification", "unclassified"),
+                            "sleep_episode_complete": ep.get("episode_complete", False),
+                            "sleep_source_record_ids": ep.get("source_record_ids", []),
                             "sdnn_first": min(o["start"] for o in obs),
                             "sdnn_last": max(o["end"] for o in obs),
                             "episode_id": eid,
@@ -266,8 +281,15 @@ def sleep_sdnn_associations(episodes, points, *, timezone_name):
                     )
     fits = []
     for key, series in sorted(pairs.items(), key=lambda item: str(item[0])):
-        model = fit_daily(series, "ms", factor="sleep_hours")
-        stream, sleep_source, slot, condition_signature = key
+        stream, sleep_source, slot, condition_signature, sleep_definition = key
+        if str(stream[2]).startswith("context:"):
+            model = {"status": "descriptive_only", "reason": "SDNN 记录协议未知，已知情境不能代替协议；仅保留实际配对。",
+                     "interval": None}
+        elif not sleep_source[1] or not sleep_source[2]:
+            model = {"status": "descriptive_only", "reason": "睡眠来源的设备或记录协议未知，仅保留实际配对。",
+                     "interval": None}
+        else:
+            model = fit_daily(series, "ms", factor="sleep_hours")
         local_times = [instant(t[edge]).astimezone(zone)
                        for p in series for t in p["sampling_times"] for edge in ("start", "end")]
         conditions = defaultdict(list)
@@ -284,6 +306,7 @@ def sleep_sdnn_associations(episodes, points, *, timezone_name):
             "sleep_source": {"source": sleep_source[0], "device": sleep_source[1],
                              "protocol": sleep_source[2], "source_version": sleep_source[3]},
             "known_conditions": dict(conditions), "timezone": timezone_name,
+            "sleep_definition": sleep_definition,
             "time_band": {"start_hour": slot * 6, "end_hour": (slot + 1) * 6,
                           "basis": "product_six_hour_start_time_bucket_not_equivalent_physiology"},
             "actual_local_time_range": [min(t.strftime("%H:%M:%S") for t in local_times),
@@ -317,7 +340,25 @@ def sleep_sdnn_associations(episodes, points, *, timezone_name):
             "status": "descriptive_only",
             "reason": "缺少同条件且先后时间明确的可比睡眠与 SDNN 记录。",
         }
-    return {**main, "groups": fits, "unmatched": unmatched}
+    return {**main, "groups": fits, "unmatched": unmatched,
+            "raw_sdnn_observations": raw_sdnn,
+            "raw_sleep_events": [{name: e.get(name) for name in (
+                "date", "episode_id", "event_start", "event_end", "value", "unit", "protocol",
+                "classification", "episode_complete", "source_record_ids")} for e in episodes],
+            "coverage": {
+                "observation_unit": "same_condition_daily_sdnn_after_recorded_sleep_event",
+                "sleep_sources": [{"identity": list(key), "recorded_dates": sorted({e["date"] for e in episodes if tuple(e["protocol"]) == key}),
+                                   "episodes": sum(tuple(e["protocol"]) == key for e in episodes)}
+                                  for key in sorted({tuple(e["protocol"]) for e in episodes}, key=str)],
+                "sdnn_sources": [{"identity": list(key), "recorded_dates": [p["date"] for p in days],
+                                  "samples": sum(len(p.get("observations", [])) for p in days)}
+                                 for key, days in sorted(points.items(), key=lambda item: str(item[0]))],
+                "paired_dates": sorted({p["date"] for g in fits for p in g["pairs"]}),
+                "paired_observations": sum(len(g["pairs"]) for g in fits),
+                "unmatched_observations": len(unmatched),
+                "unmatched_reasons": dict(Counter(p["reason"] for p in unmatched)),
+            },
+            "model_scope_limitation": "模型只调整经过时间，未完整控制实际训练、压力、感染及其他生活因素；不是个人预测或训练处方。"}
 
 
 def _training(repo, start, end, cutoff):
@@ -348,10 +389,12 @@ def _training(repo, start, end, cutoff):
 
 def _strength_rows(sets):
     groups = defaultdict(list)
+    identities = {}
     for s in sets:
         if s.get("reps") is None or s.get("load_value") is None:
             continue
         identity = daily_identity(s)
+        identities[id(s)] = identity
         condition = identity["condition_key"] if not identity["reason_codes"] else s.get("set_uuid") or s.get("id")
         groups[
             (
@@ -368,7 +411,7 @@ def _strength_rows(sets):
     for key, items in groups.items():
         ordered = sorted(items, key=lambda i: instant(i["ended_at"]))
         first, last = ordered[0], ordered[-1]
-        identity = daily_identity(last)
+        identity = identities[id(last)]
         limitations = list(identity["reason_codes"])
         if key[2] is None or not key[6]:
             limitations.append("set_position_or_type_unknown")
@@ -621,7 +664,7 @@ def _topic_status(qid, series, sessions, sets, contexts, workouts, goal, actions
 def _render_question(qid, series, sessions, sets, subjective, episodes, workouts, window,
                      *, event_sessions=None, event_sets=None, goal_context=None, action_reviews=None,
                      ordinary_training=None, comparison_series=None, comparison_bounds=None, strength_rows=None,
-                     cycle_enabled=False):
+                     cycle_enabled=False, legacy_actions=False):
     def local_day(at):
         return instant(at).astimezone(ZoneInfo(window.timezone)).date().isoformat()
 
@@ -633,7 +676,7 @@ def _render_question(qid, series, sessions, sets, subjective, episodes, workouts
             "W1": "所选期间尚无可见的实际训练记录，可在训练入口记录动作与完成组。",
             "W2": "所选期间尚无训练、睡眠、心率或主观状态记录。",
             "W3": "所选期间尚无相关运动或心肺观测，一般心率背景不能代替运动表现。",
-            "W4": "所选期间尚无目标、行动或相关表现记录。",
+            "W4": "所选期间尚无相关训练、体重或静息心率记录，可直接查看已有日期与来源。",
             "W5": "所选期间尚无体重、体组成或相关能量记录。",
             "W6": "所选期间尚无相关睡眠或生理记录，不能建立睡眠与 SDNN 对照。",
             "W7": "所选期间尚无活动量或步态记录，不能判断步数或步速的变化。",
@@ -738,20 +781,25 @@ def _render_question(qid, series, sessions, sets, subjective, episodes, workouts
             next_step.append("；".join(checks) + "。")
     if qid == "W6":
         association = sleep_sdnn_associations(
-            episodes, series.get("hrv_sdnn_ms", {}), timezone_name=window.timezone
+            [e for e in episodes if instant(window.start) <= instant(e["event_end"]) < instant(window.end)],
+            series.get("hrv_sdnn_ms", {}), timezone_name=window.timezone
         )
         if association["status"] == "estimated":
             facts.insert(
                 0,
-                f"在 {association['n']} 个可比日期，控制时间趋势后，每增加一小时已记录睡眠，随后 SDNN 的模型条件均值相差 {association['coefficient']:+.2f} ms",
+                f"在 {association['n']} 个可比日期，仅调整经过时间后，每增加一小时已记录睡眠事件，随后 SDNN 的模型条件均值相差 {association['coefficient']:+.2f} ms",
             )
         else:
             facts.extend(_describe_metric(r) for r in rows if r["metric"] == "sleep_stage")
         if len(association["groups"]) > 1:
             facts.insert(0, f"共有 {len(association['groups'])} 组不同来源、测量条件或采样时段的配对观察，分别查看各组结果")
+        if association["status"] != "estimated":
+            coverage = association["coverage"]
+            facts.insert(0, f"本期睡眠结束后同日 SDNN 有 {len(coverage['paired_dates'])} 个已配对日期；{coverage['unmatched_observations']} 条观察未匹配，保留原值与原因")
         next_step.append("下次保持测量时段和姿势，复查看睡眠结束后相同条件下的 SDNN。")
         caveats.append("作息、呼吸和训练可共同影响两项记录；这里估计条件关联。")
         caveats.append("相邻变化只描述实际记录，不是独立支持票数；SDNN 升降不自动代表恢复好坏，睡眠更长不自动代表质量更好。")
+        caveats.append(association["model_scope_limitation"])
     if qid == "W7":
         facts.extend(
             _describe_metric(r) for r in rows if r["metric"] in {"steps", "walking_speed_m_s"}
@@ -895,7 +943,7 @@ def _render_question(qid, series, sessions, sets, subjective, episodes, workouts
             if qid == "E"
             else "仅关联实际日志，不按日历推测相位。"
         )
-    if qid == "W4":
+    if qid == "W4" and legacy_actions:
         facts.extend(_describe_metric(r) for r in rows if r["type"] == "metric")
         if goal_context and goal_context.get("goal"):
             facts.insert(0, f"本次截止时可见目标：{goal_context['title']}；未设独立数值目标时只能复查同口径轨迹")
@@ -921,6 +969,13 @@ def _render_question(qid, series, sessions, sets, subjective, episodes, workouts
             else:
                 observed = "、".join(names) or "已有指标"
                 next_step.append(f"在{observed}明细中核对本期与前期的来源、日期覆盖和测量条件；如需行动复评，先明确要观察的结果与时间窗。")
+    elif qid == "W4":
+        facts.extend(_describe_metric(r) for r in rows if r["type"] == "metric")
+        if topic["has_training"]:
+            next_step.append("在训练历史中核对同动作、器械与组位的负荷、次数和已填 RIR；未填条件保持未知。")
+        if any(r["type"] == "metric" for r in rows):
+            names = "、".join(dict.fromkeys(r["title"] for r in rows if r["type"] == "metric"))
+            next_step.append(f"在{names}明细中按实际日期核对本期与前期的来源、覆盖和测量条件。")
     if qid == "W1":
         next_step.append(
             "维持已能完成的同条件负荷，或按本人目标选择下一次次数，并复查同组位的实际完成量。"
@@ -979,7 +1034,7 @@ def _render_question(qid, series, sessions, sets, subjective, episodes, workouts
 
 def question_views(
     repo, *, window_start, window_end, cutoff_time, timezone_name, source_filter, question_ids,
-    period=None, previous=None, cycle_enabled=None,
+    period=None, previous=None, cycle_enabled=None, legacy_actions=False,
 ):
     if cycle_enabled is None:
         from healthzip.ui.preferences import load_preferences
@@ -992,6 +1047,11 @@ def question_views(
         instant(cutoff_time),
     )
     window = Window(start.isoformat(), end.isoformat(), cutoff.isoformat(), timezone_name)
+    association_start = (end.astimezone(ZoneInfo(timezone_name)) -
+                         timedelta(weeks=ASSOCIATION_HISTORY_WEEKS))
+    association_window = (Window(association_start.isoformat(), end.isoformat(),
+                                 cutoff.isoformat(), timezone_name)
+                          if "W6" in ids and period in {"week", "month"} else None)
     if previous is None and period in {"week", "month"}:
         local_start, local_end = start.astimezone(ZoneInfo(timezone_name)), end.astimezone(ZoneInfo(timezone_name))
         prior_start = local_start - timedelta(days=7) if period == "week" else (local_start - timedelta(days=1)).replace(day=1)
@@ -1001,7 +1061,8 @@ def question_views(
     lower = min(start, instant(bounds["previous"]["start"]))
     comparison_window = Window(lower.isoformat(), end.isoformat(), cutoff.isoformat(), timezone_name)
     sources = tuple(sorted(source_filter or ()))
-    goal, actions, action_signature = visible_goal_actions(repo, start, end, cutoff) if "W4" in ids else (None, [], None)
+    goal, actions, action_signature = (visible_goal_actions(repo, start, end, cutoff)
+                                      if legacy_actions and "W4" in ids else (None, [], None))
     dependency_fields = set(fields) | action_metric_dependencies(actions)
     # Frozen actions can consume a field outside W4's usual body-mass/RHR view.
     # Include supporting sleep observations and all alternate representations.
@@ -1036,6 +1097,12 @@ def question_views(
             if scientific_fields
             else []
         )
+        # Read only the extra SDNN dates needed by the predeclared exploratory
+        # scope. The report-period comparisons keep their existing boundaries.
+        if association_window is not None and association_start < lower:
+            health += [row for row in _rows(repo, "health_sample", ["hrv_sdnn_ms"],
+                       association_start, lower, cutoff.isoformat(), sources)
+                       if instant(row["event_end"]) < lower]
         workout_hrs = {}
         for w in workouts:
             a, b = max(start, instant(w["event_start"])), min(end, instant(w["event_end"]))
@@ -1066,7 +1133,8 @@ def question_views(
             grouped[r.get("canonical_type")].append(r)
         grouped["workout_heart_rate_bpm"] = list(workout_hrs.values())
         support_window = Window(
-            (lower - timedelta(hours=24)).isoformat(),
+            (min(lower, association_start) - timedelta(hours=24)).isoformat()
+            if association_window is not None else (lower - timedelta(hours=24)).isoformat(),
             min(cutoff, end + timedelta(hours=48)).isoformat(),
             cutoff.isoformat(),
             timezone_name,
@@ -1102,7 +1170,9 @@ def question_views(
         comparison_series = {k: _points(k, grouped[k], comparison_window, [], episodes) for k in fields}
         series = {k: {stream: [p for p in values if start <= instant(p.get("allocation_at", p["observed_at"])) < end]
                       for stream, values in streams.items()} for k, streams in comparison_series.items()}
-        sessions, sets = _training(repo, start, end, cutoff.isoformat())
+        training_needed = any(q in {"W1", "W2", "W4", "W5", "W8", "E"} for q in ids)
+        sessions, sets = (_training(repo, start, end, cutoff.isoformat())
+                          if training_needed else ([], []))
         from healthzip.workflows.longitudinal import ordinary_review
         ordinary_training = ordinary_review(sets, window.as_dict()) if any(q in {"W1", "W2", "W4", "W5"} for q in ids) else None
         strength_rows = _strength_rows(sets) if ordinary_training is not None else []
@@ -1111,16 +1181,50 @@ def question_views(
             event_sessions, event_sets = _training(repo, start - timedelta(hours=24), min(end + timedelta(hours=24), cutoff), cutoff.isoformat())
         subjective = _rows(repo, "subjective_log", None, start, end, cutoff.isoformat(), ())
         goal_context, action_reviews = action_observations(repo, goal, actions, end=end,
-            cutoff=cutoff, timezone_name=timezone_name, version=VERSION) if "W4" in ids else (None, [])
+            cutoff=cutoff, timezone_name=timezone_name, version=VERSION) if legacy_actions and "W4" in ids else (None, [])
         views = [
             _render_question(q, series, sessions, sets, subjective, episodes, workouts, window,
                 event_sessions=event_sessions, event_sets=event_sets, goal_context=goal_context,
                 action_reviews=action_reviews, ordinary_training=ordinary_training,
                 comparison_series=comparison_series, comparison_bounds=bounds, strength_rows=strength_rows,
-                cycle_enabled=cycle_enabled)
+                cycle_enabled=cycle_enabled, legacy_actions=legacy_actions)
             for q in ids
         ]
         for v in views:
+            if v["id"] == "W6" and association_window is not None:
+                period_association = v.get("association") or sleep_sdnn_associations(
+                    [], series.get("hrv_sdnn_ms", {}), timezone_name=timezone_name)
+                period_association["report_period"] = {
+                    "scope": window.as_dict(),
+                    "coverage": period_association["coverage"],
+                    "status": "conditional_association" if any(
+                        g["status"] == "estimated" for g in period_association["groups"])
+                    else "common_observation_only",
+                    "minimum_comparable_dates_for_model": 10,
+                    "minimum_is_software_condition_not_medical_threshold": True,
+                }
+                historical_points = _points("hrv_sdnn_ms", [row for row in grouped["hrv_sdnn_ms"]
+                    if association_start <= instant(row["event_end"]) < end],
+                                             association_window, [], episodes)
+                historical_episodes = [e for e in episodes if association_start <=
+                                       instant(e["event_end"]) < end]
+                history = sleep_sdnn_associations(historical_episodes, historical_points,
+                                                  timezone_name=timezone_name)
+                counts = [g["identity"]["paired_dates"] for g in history["groups"]]
+                history["scope"] = {**association_window.as_dict(),
+                                    "preset_weeks": ASSOCIATION_HISTORY_WEEKS,
+                                    "selection": "predeclared_rolling_local_calendar_weeks_ending_at_report_end"}
+                history["label"] = (f"近 {ASSOCIATION_HISTORY_WEEKS} 周探索性关联；" +
+                                    ("各条件组实际 " + "、".join(map(str, counts)) + " 个配对日"
+                                     if counts else "尚无同条件配对日"))
+                period_association["exploratory_history"] = history
+                v["association"] = period_association
+                if any(g["status"] == "estimated" for g in history["groups"]):
+                    v["historical_analysis_status"] = "exploratory_conditional_association"
+                v["limitations"] += [
+                    "本期共同观察与近 8 周探索性关联分别计数；模型至少需要 10 个可比日期并通过诊断，这是软件适用条件。",
+                    history["model_scope_limitation"],
+                ]
             if v["id"] == "W1":
                 v["evidence_observations"] = evidence_observations(sets, window.as_dict(),
                     cutoff_time=cutoff.isoformat(), source_filter=sources)
@@ -1128,6 +1232,7 @@ def question_views(
                 v["evidence_context_version"] = EVIDENCE_CONTEXT_VERSION
             v["analysis_version"] = VERSION
             v["guidance_version"] = GUIDANCE_VERSION
+            v["product_context_version"] = PRODUCT_CONTEXT_VERSION
             v["source_filter"] = list(sources)
             v["comparison_bounds"] = bounds
             v["period"] = period
@@ -1143,6 +1248,7 @@ def question_views(
         {"ids": ids, "window": window.as_dict(), "sources": sources, "cutoff": cutoff.isoformat(),
          "guidance_version": GUIDANCE_VERSION,
          "question_evidence_context_version": EVIDENCE_CONTEXT_VERSION,
+         "product_context_version": PRODUCT_CONTEXT_VERSION, "legacy_actions": bool(legacy_actions),
          "visible_goal_actions": action_signature, "comparison_bounds": bounds, "period": period,
          "cycle_enabled": bool(cycle_enabled)},
         compute,

@@ -7,6 +7,7 @@ from healthzip.analytics.cache import clear
 from healthzip.analytics.v13 import analyze, snapshot
 from healthzip.db.repository import Repository
 from healthzip.science import evaluate
+from healthzip.science.contracts import instant
 from healthzip.science.engine import evaluate_subset
 from healthzip.workflows.contracts import scientific_identity
 from healthzip.workflows.period_report import (
@@ -16,7 +17,6 @@ from healthzip.workflows.period_report import (
     load_report,
 )
 from healthzip.workflows.report_inputs import period_facts, shared_report_inputs
-from healthzip.workflows.storage import load_run
 from tests.health_change_fixture import CUTOFF, create_health_change_fixture
 
 
@@ -102,14 +102,25 @@ def test_report_batch_preserves_all_global_metrics_and_each_actual_task(tmp_path
             assert task["input_data_hash"] == expected_tasks[key]["input_data_hash"]
             assert scientific_identity(task["metrics"]["STR-11"]) == scientific_identity(expected_tasks[key]["metrics"]["STR-11"])
             assert task["task_metrics_scope"] == "requested_only"
-        runs = [load_run(repo, key) for key in report["workflow_run_ids"]]
-        inventory = [run for run in runs if run["request"].get("ordinary_inventory")]
-        assert len(inventory) == 1
-        assert {task["task_id"] for task in inventory[0]["task_selection"]["inventory_tasks"]} == set(expected_tasks)
-        assert inventory[0]["nodes"][2]["long_term_review_trigger"] is False
+        # New reports use the shared calendar facts directly, without creating
+        # an otherwise unused legacy workflow inventory. The canonical 77
+        # metrics and every independent actual task above remain exact.
+        assert report["workflow_run_ids"] == []
         source_ids = {source for task in actual_tasks.values() for source in task["source_record_ids"]}
-        actual_ids = {row["id"] for ctx in inventory[0]["supplements"]["training_session_contexts"] for row in ctx["actual_records"]}
+        start, end = (instant(report["current"][key]) for key in ("window_start", "window_end"))
+        actual_ids = {"strength_set:" + str(row["set_uuid"])
+                      for row in report["multi_period"]["raw_training_records"]
+                      if row["completion_state"] == "completed" and start <= instant(row["ended_at"]) < end}
         assert actual_ids == source_ids
+        grouped_refs = {"strength_set:" + ref for series in report["multi_period"]["strength"]
+                        for point in series["points"] for ref in point["record_refs"]
+                        if start <= instant(point["occurred_at"]) < end}
+        assert grouped_refs == source_ids
+        from healthzip.training.service import TrainingService
+        expected_history = TrainingService(repo).history_as_of(cutoff_time=CUTOFF,
+            window_start=report["multi_period"]["window"]["start"], window_end=CUTOFF,
+            include_incomplete=True)
+        assert report["multi_period"]["raw_training_records"] == expected_history
 
 
 def test_hot_report_is_new_freeze_and_source_correction_invalidates_content(tmp_path):

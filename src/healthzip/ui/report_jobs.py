@@ -17,9 +17,9 @@ def report_progress(key):
         return _PROGRESS.get(key, "任务正在排队")
 
 
-def submit_report(database, *, cutoff_time, timezone_name, period, context_id, revision, attempt=0):
+def submit_report(database, *, cutoff_time, timezone_name, period, context_id, revision, attempt=0, display_count=None):
     key = "period-report:" + _digest({"database": str(database), "cutoff": cutoff_time, "zone": timezone_name,
-        "period": period, "context_id": context_id, "revision": revision, "attempt": attempt,
+        "period": period, "display_count": display_count, "context_id": context_id, "revision": revision, "attempt": attempt,
         "knowledge": knowledge_clock(".local/knowledge")})
 
     def progress(stage):
@@ -37,7 +37,7 @@ def submit_report(database, *, cutoff_time, timezone_name, period, context_id, r
             progress("读取本期事实")
             context = {"workflow_context_id": context_id} if context_id else None
             analysis = {"cutoff_time": cutoff_time, "timezone": timezone_name, "selection_context": context or {}}
-            result = create_report(repo, analysis, period=period, progress=progress)
+            result = create_report(repo, analysis, period=period, progress=progress, display_count=display_count)
             result["job_elapsed_seconds"] = perf_counter()-started
             progress("已保存，可以查看和下载")
             return result

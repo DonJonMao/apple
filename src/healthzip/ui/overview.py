@@ -148,14 +148,6 @@ def render_overview(repo, *, timezone_name="Asia/Shanghai", **_unused):
                   type="primary", on_click=open_workspace, args=("力量",))
     if cards:
         st.caption("下次记录尽量沿用同一来源和测量条件，让前后变化更容易比较。")
-    from healthzip.workflows.actions import list_actions
-    active_actions = [action for action in list_actions(repo) if action.get("status") not in {"executed", "stopped"}]
-    if active_actions:
-        action = active_actions[0]
-        with st.container(border=True):
-            st.write("当前行动 · " + action["action_text"])
-            st.caption("计划复评 " + datetime.fromisoformat(action["review_due"]).astimezone(zone).date().isoformat())
-            st.button("查看执行与后续观察", on_click=_open_action, args=(action["action_id"],))
     left, right = st.columns(2)
     left.button("查看身体主题", on_click=open_workspace, args=("身体",), use_container_width=True)
     right.button("导入与同步", on_click=open_workspace, args=("导入与同步",), use_container_width=True)
@@ -168,7 +160,7 @@ def render_overview(repo, *, timezone_name="Asia/Shanghai", **_unused):
                 open_recorded_session(repo, row["session_uuid"])
                 st.rerun()
         st.button("查看训练历史", on_click=open_workspace, args=("训练",), key="overview_history")
-    st.button("周月复盘与行动复评", on_click=open_workspace, args=("复盘",), key="overview_review")
+    st.button("周月复盘", on_click=open_workspace, args=("复盘",), key="overview_review")
     with st.expander("分析依据与范围"):
         for note in item.get("limitations", []):
             st.caption(note)

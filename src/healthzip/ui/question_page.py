@@ -1,4 +1,4 @@
-"""Question-specific local comparisons and user-selected follow-up actions."""
+"""Question-specific local comparisons and recorded context."""
 from __future__ import annotations
 
 from datetime import datetime
@@ -24,23 +24,8 @@ def render_questions(repo, *, timezone_name):
                                label_visibility="collapsed")
     from healthzip.analytics.alternate_observations import alternate_dependencies
     fields = set(QUESTIONS[question_id][1])
-    action_revision = None
-    if question_id == "W4":
-        from healthzip.analytics.question_context import (
-            action_metric_dependencies,
-            visible_goal_actions,
-        )
-        from healthzip.science.contracts import instant
-        # A newly saved goal or feedback must advance a relative view's cutoff
-        # immediately; an explicit historical range keeps its original cutoff.
-        _, actions, action_revision = visible_goal_actions(repo, instant(scope["actual_start"]),
-                                                           instant(scope["actual_end"]), instant(scope["actual_end"]))
-        fields.update(action_metric_dependencies(actions))
-        if actions:
-            fields.add("sleep_stage")
     alternate = [dep for kind in fields for dep in alternate_dependencies(kind)]
     clock = cached(repo, "question-view-clock-1", {"question": question_id, "zone": timezone_name,
-        "action_revision": action_revision,
         "period": st.session_state["body_period"], "days": scope["window_days"], "start": scope["window_start"],
         "end": scope["cutoff_time"], "day": datetime.fromisoformat(scope["actual_end"]).astimezone(ZoneInfo(timezone_name)).date().isoformat()},
         lambda: (scope["actual_start"], scope["actual_end"]), max_age_seconds=WORKSPACE_CACHE_SECONDS,
@@ -55,7 +40,6 @@ def render_questions(repo, *, timezone_name):
     if source:
         question = analyze_questions(repo, source_filter=[source], **args)[0]
     render_question(question, repo=repo)
-    _select_action(repo, question, [source] if source else [])
     from healthzip.ui.topic_sources import render_topic_sources
     render_topic_sources(question_id, computed_question=question)
 
@@ -75,7 +59,7 @@ def _visible_cycle_records(repo, scope, timezone_name):
 def render_question(question, *, repo):
     if question.get("fact_id"):
         st.markdown('<span data-hz-question="' + question["fact_id"] + '" style="display:none"></span>', unsafe_allow_html=True)
-    titles = {"W1": "同动作完成表现", "W2": "训练与随后状态", "W3": "心肺与实际运动", "W4": "长期目标与行动",
+    titles = {"W1": "同动作完成表现", "W2": "训练与随后状态", "W3": "心肺与实际运动", "W4": "长期变化与训练目标",
               "W5": "体重与绝对表现", "W6": "睡眠与 SDNN", "W7": "活动量与行动能力", "W8": "周期与症状记录", "E": "设备事件"}
     st.markdown("### " + titles.get(question["id"], question["title"]))
     window = question["window"]
@@ -87,7 +71,7 @@ def render_question(question, *, repo):
         st.write(question["observation"])
     if question.get("ordinary_training"):
         render_ordinary_training(question["ordinary_training"], show_summary=False, namespace="question:" + question["id"])
-    _render_goal_actions(question)
+    _render_goal(question)
     if association:
         _association(association)
         with st.expander("本次观察与生活记录"):
@@ -164,8 +148,10 @@ def render_question(question, *, repo):
             st.write(step)
 
 
-def _association(association):
+def _association(association, namespace="period"):
     import plotly.graph_objects as go
+    if association.get("model_scope_limitation"):
+        st.caption(association["model_scope_limitation"])
     groups = association.get("groups", [])
     if not groups:
         st.caption(association.get("reason", "当前记录仅支持描述性比较。"))
@@ -205,7 +191,7 @@ def _association(association):
                 text=[row["date"] for row in pairs], mode="markers", name="真实配对",
                 hovertemplate="%{text}<br>睡眠 %{x:.2f} 小时<br>SDNN %{y:.2f} ms<extra></extra>"))
             fig.update_layout(height=270, xaxis_title="测量前已观察睡眠（小时）", yaxis_title="同条件 SDNN 日代表值（ms）")
-            st.plotly_chart(fig, use_container_width=True, key="question_association:" + str(index), config={"displayModeBar": False})
+            st.plotly_chart(fig, use_container_width=True, key="question_association:" + namespace + ":" + str(index), config={"displayModeBar": False})
             st.caption("图为原始配对散点，未扣除时间等因素；不是调整后的拟合效果图。")
         with st.expander("本组配对日期与适用性 " + str(index + 1)):
             if identity:
@@ -213,6 +199,8 @@ def _association(association):
                 st.caption(f"按测量开始时间 {band['start_hour']:02d}:00–{band['end_hour']:02d}:00 分组是产品展示方法；"
                            "同一 6 小时时段不代表生理测量条件完全相同。")
                 st.write("睡眠来源：", identity["sleep_source"]["source"])
+                st.caption("睡眠口径：" + ("已确认的主睡眠" if identity.get("sleep_definition") == "declared_main_sleep"
+                    else "记录睡眠事件；可能是午睡，不自动称为前一整晚"))
                 st.write("协议身份：", identity["protocol"])
                 st.write("来源版本：", identity.get("source_version") or "未记录")
                 st.caption("分组身份：" + group["group_id"])
@@ -226,9 +214,36 @@ def _association(association):
                               for row in group["neutral_observations"]], hide_index=True)
             from healthzip.ui.body_workspace import render_diagnostics
             render_diagnostics(group.get("diagnostics", {}))
+    raw = association.get("raw_sdnn_observations") or []
+    if raw and (not groups or association.get("unmatched")):
+        st.write("尚未配对的条件下，保留实际 SDNN 记录")
+        fig = go.Figure()
+        identities = sorted({(str(row.get("source") or "来源未知"), str(row.get("device") or "设备未知")) for row in raw})
+        for source, device in identities:
+            records = [row for row in raw if str(row.get("source") or "来源未知") == source and str(row.get("device") or "设备未知") == device]
+            fig.add_trace(go.Scatter(x=[row.get("end") or row.get("date") for row in records], y=[row.get("value") for row in records],
+                mode="markers", name=source + " / " + device))
+        fig.update_layout(height=250, yaxis_title="实际 SDNN（ms）", xaxis_title="实际测量时刻")
+        st.plotly_chart(fig, use_container_width=True, key="question_association_raw:" + namespace, config={"displayModeBar": False})
+        with st.expander("原始 SDNN 与记录睡眠事件"):
+            st.dataframe(raw, hide_index=True)
+            if association.get("raw_sleep_events"):
+                st.dataframe(association["raw_sleep_events"], hide_index=True)
+        st.caption("不同来源分开显示；图中点是记录原值，不代表测量条件已匹配或关联模型通过。")
     if association.get("unmatched"):
         with st.expander("未能配对的记录"):
-            st.dataframe([{ "日期": row.get("date"), "原因": row.get("reason")} for row in association["unmatched"]], hide_index=True)
+            st.dataframe([{ "日期": row.get("date"), "实际SDNN": row.get("value"), "来源记录": row.get("source_record_id"), "原因": row.get("reason")} for row in association["unmatched"]], hide_index=True)
+
+    history = association.get("exploratory_history")
+    if history:
+        st.write(history.get("label") or "同一截止前预设历史范围的探索性关联")
+        scope = history.get("scope") or {}
+        st.caption(str(scope.get("start", "")) + " — " + str(scope.get("end", ""))
+            + "；本期自身覆盖和配对数在上方单独保留。")
+        _association({"groups": history.get("groups", []), "unmatched": history.get("unmatched", []),
+            "model_scope_limitation": history.get("model_scope_limitation"),
+            "raw_sdnn_observations": history.get("raw_sdnn_observations", []),
+            "raw_sleep_events": history.get("raw_sleep_events", [])}, namespace=namespace + ":history")
 
 
 def _open_training(repo, session_id):
@@ -293,11 +308,6 @@ def render_ordinary_training(review, *, show_summary=True, namespace="ordinary")
             st.caption(note)
 
 
-def _select_action(repo, question, sources):
-    from healthzip.ui.action_page import select_action_ui
-    select_action_ui(repo, question, sources)
-
-
 def render_actions(repo):
     from healthzip.ui.action_page import render_actions as render
     render(repo)
@@ -358,7 +368,7 @@ def _render_event_performance(rows):
                 st.write(observation)
 
 
-def _render_goal_actions(question):
+def _render_goal(question):
     goal = question.get("goal_context")
     if goal:
         st.write("当前目标 · " + goal.get("title", "尚未选择"))
@@ -368,36 +378,3 @@ def _render_goal_actions(question):
             st.caption(goal["quantitative_target_status"])
         if goal.get("limitation"):
             st.caption(goal["limitation"])
-    reviews = question.get("action_reviews") or []
-    if not reviews:
-        return
-    statuses = {"executed": "已执行", "partial": "部分执行", "not_executed": "未执行", "stopped": "已停止"}
-    with st.expander("已选行动、实际执行与预设观察", expanded=True):
-        for review in reviews:
-            st.write(review.get("summary") or review["action_text"])
-            if review.get("prespecified_question"):
-                st.caption("选择时的观察问题：" + review["prespecified_question"])
-            if review.get("method_matches") is False:
-                st.caption("当前问题方法已有更新；原观察仍冻结保存，前后对照需同时核对计算方法。")
-            if review.get("view_timezone_matches") is False:
-                st.caption("行动前后观察沿用选择时的分析时区，与当前页面时区不同。")
-            st.caption("执行反馈：" + statuses.get(review.get("execution_status"), "尚未反馈")
-                       + " · 计划复评 " + str(review.get("review_due", "")))
-            if review.get("notes"):
-                st.write("已记录反馈：" + review["notes"])
-            for key, label in (("baseline_window", "选择时观察范围"), ("followup_window", "后续观察范围")):
-                window = review.get(key)
-                if window and window.get("start") and window.get("end"):
-                    st.caption(label + "：" + local_window_label(window["start"], window["end"],
-                               window.get("timezone", question["window"]["timezone"])))
-            observations = review.get("observations") or []
-            if observations:
-                labels = {"title": "观察项目", "source": "来源", "unit": "单位", "baseline_value": "选择时数值",
-                          "current_value": "后续数值", "difference": "差值", "baseline_date": "选择时观测日期",
-                          "current_date": "后续观测日期", "first_value": "选择时数值", "value": "后续数值",
-                          "first_date": "选择时观测日期", "date": "后续观测日期", "load": "实际比较重量",
-                          "load_unit": "重量单位", "position": "组位", "reason": "可比性说明"}
-                display = [{label: item.get(key) for key, label in labels.items() if key in item} for item in observations]
-                st.dataframe([item for item in display if item], hide_index=True)
-            if review.get("limitation"):
-                st.caption(review["limitation"])

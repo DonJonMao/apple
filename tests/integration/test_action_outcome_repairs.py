@@ -216,7 +216,7 @@ def test_training_baseline_and_followup_use_all_fixed_comparable_groups(tmp_path
     repo.close()
 
 
-def test_action_w4_frozen_report_exact_result_identity_and_revision(tmp_path):
+def test_legacy_action_read_and_new_action_free_report_keep_frozen_identity(tmp_path):
     from healthzip.analytics.cache import clear
     from healthzip.workflows.period_report import create_report, load_report
 
@@ -227,31 +227,31 @@ def test_action_w4_frozen_report_exact_result_identity_and_revision(tmp_path):
         actual_start="2026-08-11T09:00:00Z", recorded_at="2026-08-12T09:00:00Z")
     direct = followup(repo, identity, cutoff_time=STOP)["review"]
     questions = analyze_questions(repo, window_start=SELECTED, window_end=STOP, cutoff_time=STOP,
-        timezone_name="UTC", question_ids=["W4"], period="week")
+        timezone_name="UTC", question_ids=["W4"], period="week", legacy_actions=True)
     assert questions[0]["action_reviews"] == [direct]
     first = create_report(repo, {"cutoff_time": STOP, "timezone": "UTC"},
         period="week", knowledge_root=tmp_path / "no-private-knowledge", include_details=True)
-    frozen = next(q for q in first["questions"] if q["id"] == "W4")["action_reviews"]
-    assert frozen == [direct]
-    assert direct["summary"] in first["markdown"]
-    assert frozen[0]["primary_observations"][0]["baseline_source_record_ids"] == direct["primary_observations"][0]["baseline_source_record_ids"]
+    assert not next(q for q in first["questions"] if q["id"] == "W4")["action_reviews"]
+    assert direct["summary"] not in first["markdown"]
     saved_json = repo.one("SELECT payload_json FROM joint_period_report WHERE report_id=?", (first["report_id"],))[0]
     save_feedback(repo, identity, "executed", "仅执行反馈改变，健康数据未修改", None,
                   event_id="feedback-only", recorded_at="2026-08-13T09:00:00Z")
     feedback_report = create_report(repo, {"cutoff_time": STOP, "timezone": "UTC"},
         period="week", knowledge_root=tmp_path / "no-private-knowledge", include_details=True)
-    feedback_review = next(q for q in feedback_report["questions"] if q["id"] == "W4")["action_reviews"][0]
+    feedback_review = followup(repo, identity, cutoff_time=STOP)["review"]
     assert feedback_review["execution_status"] == "executed"
     assert feedback_review["evaluation_id"] != direct["evaluation_id"]
-    assert feedback_report["content_signature"] != first["content_signature"]
+    assert not next(q for q in feedback_report["questions"] if q["id"] == "W4")["action_reviews"]
+    assert feedback_report["multi_period"]["findings"] == first["multi_period"]["findings"]
     assert load_report(repo, first["report_id"], include_details=True) == first
     sample(repo, 4, 10, 190, available="2026-08-13T10:00:00Z")
     clear()
     changed = create_report(repo, {"cutoff_time": STOP, "timezone": "UTC"},
         period="week", knowledge_root=tmp_path / "no-private-knowledge", include_details=True)
-    current = next(q for q in changed["questions"] if q["id"] == "W4")["action_reviews"][0]
+    current = followup(repo, identity, cutoff_time=STOP)["review"]
     assert current["primary_observations"][0]["value"] == 66
     assert current["evaluation_id"] != direct["evaluation_id"]
+    assert changed["multi_period"]["fact_id"] != first["multi_period"]["fact_id"]
     assert load_report(repo, first["report_id"], include_details=True) == first
     assert repo.one("SELECT payload_json FROM joint_period_report WHERE report_id=?", (first["report_id"],))[0] == saved_json
     repo.close()
@@ -294,7 +294,7 @@ def test_first_primary_measurement_invalidates_w4_even_if_baseline_had_none(tmp_
     q = baseline(repo, qid="W6")
     identity = choose(repo, q)
     kwargs = dict(window_start=SELECTED, window_end=STOP, cutoff_time=STOP,
-                  timezone_name="UTC", question_ids=["W4"])
+                  timezone_name="UTC", question_ids=["W4"], legacy_actions=True)
     before = analyze_questions(repo, **kwargs)[0]
     assert before["action_reviews"][0]["primary_observations"] == []
     sample(repo, 1, 11, 44, metric="hrv_sdnn_ms")

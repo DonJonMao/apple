@@ -219,8 +219,17 @@ def test_same_estimate_points_reach_detail_question_action_and_frozen_report(tmp
         report = create_report(repo, {"cutoff_time": STOP, "timezone": "UTC"},
                                period="week", knowledge_root=tmp_path / "public-knowledge-empty")
         saved = read_question(repo, next(q for q in report["questions"] if q["id"] == "W4"))
-        assert saved["action_reviews"][0] == review
-        assert review["summary"] in report["markdown"]
+        assert not saved["action_reviews"]
+        assert review["summary"] not in report["markdown"]
+        independent = read_question(repo, next(q for q in report["questions"] if q["id"] == "W7"))
+        estimate_row = next(r for r in independent["rows"] if r.get("metric") == "six_minute_walk_m")
+        assert estimate_row["source_record_ids"] == outcome["source_record_ids"]
+        report_support = estimate_row["estimate_observations"][0]["estimate_support"]
+        action_support = outcome["current"]["estimate_observations"][0]["estimate_support"]
+        assert {k: v for k, v in report_support.items() if k != "overlaps_prior_window"} == {k: v for k, v in action_support.items() if k != "overlaps_prior_window"}
+        # Weekly predecessor and the old action baseline have different bounds.
+        assert report_support["overlaps_prior_window"] is False
+        assert action_support["overlaps_prior_window"] is True
         before = json.dumps(saved, sort_keys=True)
         # A later visible revision of the original source record changes only
         # new evaluations; previous cutoffs and the frozen object remain intact.

@@ -20,7 +20,8 @@ SELECTED = "2026-11-15T00:00:00+08:00"
 
 def ask(repo, qid, **kw):
     return analyze_questions(repo, question_ids=[qid], **{
-        "window_start": START, "window_end": CUTOFF, "cutoff_time": CUTOFF, **kw})[0]
+        "window_start": START, "window_end": CUTOFF, "cutoff_time": CUTOFF,
+        "legacy_actions": True, **kw})[0]
 
 
 def add_record(repo, table, identity, at, **values):

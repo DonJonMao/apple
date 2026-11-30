@@ -287,13 +287,19 @@ def test_report_version_invalidates_old_cache_and_preserves_frozen_bytes(tmp_pat
         stages.clear()
         revised = period_report.create_report(repo, args, progress=stages.append, **options)
         assert "复用已核对的报告内容" not in stages
-        assert "分析本期实际问题与行动" in stages
+        assert "分析本期实际问题与适用说明" in stages
         assert revised["version"] == current_version
         assert revised["content_signature"] != old["content_signature"]
-        chart = next(chart for chart in revised["reading_view"]["charts"] if chart["metric_id"] == "STATE-RHR")
-        labels = [stream["display_label"] for stream in chart["comparison"]["streams"]]
+        series = [item for item in revised["reading_view"]["multi_period"]["body"]
+                  if item["metric"] == "resting_heart_rate_bpm"]
+        assert len(series) == 6
+        labels = [review_page.multi_series_label(item) for item in series]
         assert len(set(labels)) == 6
-        assert all(label in revised["markdown"] for label in labels)
+        assert len({tuple(item["source_identity"]) for item in series}) == 6
+        assert all([point["value"] for point in item["points"]] == [64, 66] for item in series)
+        assert all(item["source"] == SOURCE and item["source_identity"][1] == DEVICE for item in series)
+        assert PROTOCOL_A in revised["markdown"] and PROTOCOL_B in revised["markdown"]
+        assert "synthetic-v1" in revised["markdown"] and "synthetic-v2" in revised["markdown"]
         assert period_report.load_report(repo, old["report_id"]) == old
         assert tuple(repo.one(
             "SELECT payload_json,markdown FROM joint_period_report WHERE report_id=?",

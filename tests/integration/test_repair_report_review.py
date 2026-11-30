@@ -161,21 +161,22 @@ def _import_xml(repo, tmp_path, records):
     assert import_apple_zip(path, repo).status == "completed"
 
 
-def test_retrospective_snapshot_and_asof_question_explicitly_keep_different_visibility(tmp_path):
+def test_new_fixed_report_uses_one_asof_cutoff_even_from_retrospective_analysis(tmp_path):
     repo = Repository(tmp_path / "retrospective.sqlite")
     _import_xml(repo, tmp_path, ['<Record type="HKQuantityTypeIdentifierRestingHeartRate" value="60" unit="count/min" '
         'sourceName="Synthetic late import" startDate="2026-08-11 08:00:00 +0000" endDate="2026-08-11 08:00:00 +0000"/>'])
     # This current imported record was not visible at the August analysis cutoff.
     assert repo.one("SELECT available_at FROM source_revision WHERE table_name='health_sample'")[0] > CUTOFF
     report = make_report(repo, tmp_path, retrospective=True)
-    values = [p["value"] for series in report["current"]["metrics"]["STATE-RHR"]["value"].values() for p in series]
-    assert values == [60]
+    values = [p["value"] for series in (report["current"]["metrics"]["STATE-RHR"]["value"] or {}).values() for p in series]
+    assert values == []
     w4 = next(q for q in report["questions"] if q["id"] == "W4")
     assert not [r for r in w4["rows"] if r.get("metric") == "resting_heart_rate_bpm"]
-    assert w4["report_comparison_context"]["canonical_retrospective"]
+    assert not w4["report_comparison_context"]["canonical_retrospective"]
     assert w4["analysis_identity"]["visibility_mode"] == "as_of"
-    assert all(text in report["markdown"] for text in
-               ("当前修订回看历史", "截止后才导入", "不作为同一可见性口径比较"))
+    assert report["current"]["retrospective"] is False
+    assert report["multi_period"]["window"]["visibility"] == "as_of_available_at"
+    assert not report["multi_period"]["body"]
     clear()
     assert load_report(repo, report["report_id"], include_details=True) == report
     repo.close()

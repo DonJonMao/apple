@@ -137,16 +137,20 @@ def _history(repo):
 
 def render_review(repo, *, timezone_name="Asia/Shanghai"):
     st.subheader("复盘")
-    section = st.radio("复盘内容", ["周月复盘", "问题分析", "行动复评", "报告"], horizontal=True, key="review_section")
+    if st.session_state.get("review_section") == "行动复评":
+        st.caption("旧行动历史 · 保留原定义和已保存记录")
+        if st.button("返回周月复盘", key="close_legacy_action"):
+            st.session_state["review_section"] = "周月复盘"
+            st.rerun()
+        from healthzip.ui.action_page import render_actions
+        render_actions(repo)
+        return
+    section = st.radio("复盘内容", ["周月复盘", "问题分析", "报告"], horizontal=True, key="review_section")
     if section == "问题分析":
         from healthzip.ui.question_page import render_questions
         render_questions(repo, timezone_name=timezone_name)
         if st.toggle("打开专项分析与已有训练建议", key="review_advanced"):
             render_legacy_review(repo, timezone_name=timezone_name)
-        return
-    if section == "行动复评":
-        from healthzip.ui.question_page import render_actions
-        render_actions(repo)
         return
     opened_key = "opened_report:" + str(repo.path.resolve())
     if st.session_state.get(opened_key):
@@ -159,6 +163,12 @@ def render_review(repo, *, timezone_name="Asia/Shanghai"):
     if section == "报告" and st.toggle("导出自定义分析窗口", key="review_custom_export"):
         render_legacy_review(repo, timezone_name=timezone_name, section="报告", show_history=False)
     _history(repo)
+    with st.expander("旧行动历史"):
+        st.button("读取旧行动历史", key="open_legacy_actions", on_click=_open_legacy_actions)
+
+
+def _open_legacy_actions():
+    st.session_state["review_section"] = "行动复评"
 
 
 def _render_period_preview(repo, timezone_name, section):
@@ -168,7 +178,12 @@ def _render_period_preview(repo, timezone_name, section):
     from healthzip.workflows.dependencies import input_version
     label = st.radio("复盘范围", ["本周", "本月"], horizontal=True, key="review_period")
     period = "week" if label == "本周" else "month"
-    slot = "period_report_job:" + str(repo.path.resolve()) + ":" + timezone_name + ":" + period
+    default_count = 8 if period == "week" else 6
+    with st.popover("比较范围"):
+        display_count = int(st.number_input("显示日历周数" if period == "week" else "显示日历月数",
+            min_value=2, max_value=52 if period == "week" else 24, value=default_count,
+            key="report_display_count:" + period))
+    slot = "period_report_job:" + str(repo.path.resolve()) + ":" + timezone_name + ":" + period + ":" + str(display_count)
     job = st.session_state.get(slot)
     status = poll_report(job["key"]) if job else None
     completed = status and status["status"] == "ready"
@@ -189,14 +204,14 @@ def _render_period_preview(repo, timezone_name, section):
     elif not cards and not completed:
         st.info("本期还没有可用于复盘的记录。可以直接记录训练或导入健康数据。")
     if not completed:
-        st.caption("生成复盘后，这份阅读内容会补充训练背景、解释、行动与冻结依据。")
+        st.caption("生成复盘后，这份阅读内容会补充多期变化、训练背景、适用说明与冻结依据。")
     pending = status and status["status"] == "pending"
     context_id = st.session_state.get("analysis_contexts", {}).get(str(repo.path.resolve()))
     if st.button("生成当前周期复盘", type="primary", disabled=bool(pending), key="generate_period_report"):
         revision = input_version(repo, context_id)
         attempt = job.get("attempt", 0)+1 if job else 0
         key = submit_report(str(repo.path.resolve()), cutoff_time=item["window"]["end"], timezone_name=timezone_name,
-                            period=period, context_id=context_id, revision=revision, attempt=attempt)
+                            period=period, context_id=context_id, revision=revision, attempt=attempt, display_count=display_count)
         from healthzip.ui.health_explanation import knowledge_clock
         st.session_state[slot] = {"key": key, "revision": revision, "attempt": attempt,
                                   "knowledge": knowledge_clock(".local/knowledge")}
@@ -233,10 +248,10 @@ def _render_report_progress(slot, database, context_id):
     from healthzip.ui.health_explanation import knowledge_clock
     if job.get("knowledge") != knowledge_clock(".local/knowledge"):
         st.caption("资料或用途审核已有更新。以下内容保留为历史复盘，新解释请重新生成并核对当前依据。")
-    current_sources = _render_readable_report(report, "completed:" + report["report_id"])
-    st.caption(f"完整本地复盘已保存，用时 {report['job_elapsed_seconds']:.2f} 秒。")
     from contextlib import closing
     with closing(Repository(database)) as details_repo:
+        current_sources = _render_readable_report(report, "completed:" + report["report_id"], repo=details_repo)
+        st.caption(f"完整本地复盘已保存，用时 {report['job_elapsed_seconds']:.2f} 秒。")
         _render_frozen_details(details_repo, report, "completed:" + report["report_id"], current_sources=current_sources)
     st.download_button("下载身体与力量联合报告", report["markdown"], file_name=f"healthzip-{report['period']}.md", mime="text/markdown")
 
@@ -276,6 +291,21 @@ def _render_readable_report(report, key, *, repo=None):
     if not reading:
         current_sources = _render_report_source_status(report, repo=repo)
         _render_full_text(report["markdown"], key)
+        return current_sources
+    if reading.get("version") == "report-reading-view-3":
+        sections = report_sections(report["markdown"])
+        opening = next((body for title, body in sections if title == "报告开头"), "")
+        header = [line for line in opening.splitlines() if line.strip()]
+        st.caption(" · ".join(line.lstrip("# ") for line in header[:2]))
+        first = next((body for title, body in sections if title == "本期主要发现"), "")
+        st.markdown(first)
+        _render_multi_period_chart(reading.get("multi_period", {}), key, repo=repo, report=report)
+        current_sources = _render_report_source_status(report, repo=repo)
+        for title, body in sections:
+            if title not in {"报告开头", "本期主要发现"}:
+                st.markdown(body)
+        with st.expander("报告范围与阅读口径"):
+            st.markdown(opening)
         return current_sources
     sections = report_sections(report["markdown"])
     opening = next((body for title, body in sections if title == "报告开头"), "")
@@ -321,6 +351,127 @@ def _render_readable_report(report, key, *, repo=None):
     return current_sources
 
 
+
+
+def multi_series_label(series):
+    title = str(series.get("title") or series.get("exercise") or "实际记录")
+    identity = series.get("source_identity")
+    if identity:
+        title += " · " + " / ".join(str(value or "未记录") for value in identity)
+    return title
+
+def _render_multi_period_chart(multi, key, *, repo=None, report=None):
+    """Actual points, without interpolating missing weeks or picking best sets."""
+    choices = [(kind, item) for kind in ("strength", "body") for item in multi.get(kind, []) if item.get("points")]
+    if not choices:
+        return
+    selected = st.selectbox("查看实际训练与身体趋势", range(len(choices)),
+        format_func=lambda i: multi_series_label(choices[i][1]),
+        key="multi_period_chart:" + key)
+    kind, series = choices[selected]
+    st.caption("当前查看：" + multi_series_label(series))
+    points = series["points"]
+    valid = [point for point in points if point.get("value") is not None]
+    if not valid:
+        return
+    import plotly.graph_objects as go
+    fig = go.Figure(go.Scatter(x=[point["date"] for point in valid], y=[point["value"] for point in valid],
+        mode="lines+markers", connectgaps=False, marker={"color": "#38BFA3", "size": 7},
+        customdata=[str(point.get("rir") if point.get("rir") is not None else "未填") for point in valid],
+        hovertemplate="%{x}<br>%{y}<br>RIR %{customdata}<extra></extra>" if kind == "strength" else "%{x}<br>%{y}<extra></extra>"))
+    from healthzip.analytics.display_format import display_unit
+    fig.update_layout(height=240, margin={"l": 8, "r": 8, "t": 12, "b": 32},
+        yaxis_title=display_unit(series.get("unit")) or ("实际次数" if kind == "strength" else None),
+        xaxis_title=None, clickmode="event+select", dragmode="pan")
+    selection = st.plotly_chart(fig, use_container_width=True, config={"displayModeBar": False},
+        key="multi_period_plot:" + key + ":" + series.get("series_id", str(selected)),
+        on_select="rerun", selection_mode="points")
+    st.caption("每个点对应实际记录日期；同周多场分别保留。点选一个训练点，直接查看这场训练冻结保存的全部组。")
+    if kind == "strength" and repo is not None and report is not None:
+        point = selected_training_point(series, selection)
+        selected_key = "opened_report_point:" + str(repo.path.resolve()) + ":" + report["report_id"] + ":" + series.get("series_id", str(selected))
+        if point is not None:
+            st.session_state[selected_key] = valid.index(point)
+        else:
+            point = training_point_at_index(series, st.session_state.get(selected_key))
+        if point is not None:
+            from healthzip.workflows.report_objects import read_multi_period
+            frozen = read_multi_period(repo, report)
+            rows = frozen_session_sets(frozen, point)
+            _render_selected_training_sets({**point, "timezone": multi.get("window", {}).get("timezone", "Asia/Shanghai")}, rows, report["report_id"])
+
+
+
+def selected_training_point(series, event):
+    """Resolve only the server's plotted point; client IDs/values are ignored."""
+    from collections.abc import Mapping
+    if not isinstance(event, Mapping):
+        return None
+    selection = event.get("selection") or {}
+    if not isinstance(selection, Mapping):
+        return None
+    points = selection.get("points") or []
+    if len(points) != 1 or not isinstance(points[0], Mapping):
+        return None
+    selected = points[0]
+    index = selected.get("point_index")
+    curve = selected.get("curve_number", 0)
+    if type(index) is not int or type(curve) is not int or curve != 0:
+        return None
+    return training_point_at_index(series, index)
+
+
+def training_point_at_index(series, index):
+    """Remember only an index; redraws resolve it against this frozen series."""
+    if type(index) is not int:
+        return None
+    visible = [point for point in series.get("points", []) if point.get("value") is not None]
+    if not 0 <= index < len(visible):
+        return None
+    point = visible[index]
+    return point if point.get("session_id") is not None else None
+
+
+def frozen_session_sets(multi, point):
+    """A report point opens every original group in that frozen session."""
+    session_id = str(point["session_id"])
+    return [row for row in multi.get("raw_training_records", []) if str(row.get("session_id")) == session_id]
+
+
+def _render_selected_training_sets(point, rows, report_id):
+    from html import escape
+
+    from healthzip.analytics.display_format import local_timestamp
+
+    session_id = str(point["session_id"])
+    references = ",".join(str(row.get("set_uuid") or row.get("id")) for row in rows)
+    st.markdown('<span hidden data-hz-selected-session-id="' + escape(session_id, quote=True)
+        + '" data-hz-selected-report-id="' + escape(report_id, quote=True)
+        + '" data-hz-selected-set-ids="' + escape(references, quote=True) + '"></span>', unsafe_allow_html=True)
+    st.write(point["date"] + f" · 这场训练的全部 {len(rows)} 组（报告生成时的记录）")
+    if not rows:
+        st.caption("这份旧报告未保存对应场次的原始组，保留原图点和原正文，不读取当前记录代替。")
+        return
+    states = {"completed": "已完成", "draft": "草稿", "in_progress": "进行中", "aborted": "中断", "skipped": "跳过"}
+    def number(value):
+        if value is None:
+            return "未填"
+        return f"{value:g}" if type(value) in (int, float) else str(value)
+    for row in rows:
+        reference = str(row.get("set_uuid") or row.get("id"))
+        with st.container(border=True):
+            st.markdown('<span hidden data-hz-selected-set-id="' + escape(reference, quote=True) + '"></span>', unsafe_allow_html=True)
+            st.write(str(row.get("exercise_name") or row.get("exercise_id") or "实际动作")
+                + " · 第 " + number(row.get("set_number")) + " 组")
+            st.markdown("**" + number(row.get("load_value")) + " " + str(row.get("load_unit") or "单位未填")
+                + " × " + number(row.get("reps")) + " 次 · RIR " + number(row.get("rir")) + "**")
+            at = local_timestamp(row.get("ended_at"), point.get("timezone") or "Asia/Shanghai") if row.get("ended_at") else "完成时间未记录"
+            st.caption(str(states.get(row.get("completion_state"), row.get("completion_state") or "状态未记录"))
+                + " · " + at + " · " + str(point.get("timezone") or "Asia/Shanghai"))
+    with st.expander("这些组的冻结身份与来源"):
+        st.caption("来自所选报告的不可变内容；后来修订不会替换这里的原始值。")
+        st.json([{key: row.get(key) for key in ("set_uuid", "revision", "session_id", "session_exercise_id", "source_method", "started_at", "ended_at", "condition")} for row in rows], expanded=False)
+
 def _render_report_source_status(report, *, repo=None):
     from healthzip.workflows.reports import current_report_source_status
     current = current_report_source_status(report, repo=repo)
@@ -340,6 +491,39 @@ def _render_report_source_status(report, *, repo=None):
 def _render_frozen_details(repo, report, key, *, current_sources=None):
     if current_sources is None:
         current_sources = _render_report_source_status(report, repo=repo)
+    if report.get("multi_period_details_ref") or report.get("multi_period"):
+        with st.expander("多期比较的原始记录与覆盖"):
+            detail_key = "read_multi_period:" + key
+            if st.button("读取多期比较明细", key=detail_key):
+                st.session_state[detail_key + ":requested"] = True
+            if st.session_state.get(detail_key + ":requested"):
+                from healthzip.workflows.report_objects import read_multi_period
+                multi = read_multi_period(repo, report)
+                st.write("各日历期与相同已过长度的覆盖")
+                st.dataframe(multi.get("periods", []), hide_index=True)
+                choices = [(kind, item) for kind in ("strength", "body") for item in multi.get(kind, [])]
+                if choices:
+                    selected = st.selectbox("动作或身体指标", range(len(choices)),
+                        format_func=lambda i: multi_series_label(choices[i][1]),
+                        key="multi_period_detail_series:" + key)
+                    series = choices[selected][1]
+                    st.write(series.get("summary", ""))
+                    st.dataframe(series.get("points", []), hide_index=True)
+                    with st.expander("本轨迹的来源与计算身份"):
+                        st.json(series, expanded=False)
+                with st.expander("共同记录、未匹配与反例"):
+                    context = multi.get("context", {})
+                    st.caption("同日发生、实际发生在练前、练前已经可见是不同条件；未知保持未知。")
+                    st.write(f"实际 {context.get('observed_sessions', 0)} 场；其中 {context.get('paired_sessions_with_sleep', 0)} 场有同日且练前已结束的记录睡眠事件。")
+                    if context.get("source_coverage"):
+                        st.dataframe(context["source_coverage"], hide_index=True)
+                    sessions = context.get("sessions") or {}
+                    if sessions:
+                        selected = st.selectbox("核对某场训练前后的实际记录", list(sessions),
+                            format_func=lambda sid: sessions[sid]["date"] + " · 场次 " + sid,
+                            key="multi_context_session:" + key)
+                        st.json(sessions[selected], expanded=True)
+                    st.json({name: value for name, value in context.items() if name != "sessions"}, expanded=False)
     questions = report.get("questions", [])
     if questions:
         with st.expander("按问题查看冻结记录与依据"):

@@ -108,7 +108,11 @@ def test_existing_body_facts_do_not_invent_a_previously_selected_goal(tmp_path):
         report = create_report(repo, {'cutoff_time': END, 'timezone': 'Asia/Shanghai'},
             period='week', knowledge_root=tmp_path / 'missing')
         assert '先前选择的动作和目标尺度' not in report['markdown']
-        final_steps = report['markdown'].split('## 下一步\n', 1)[1].split('## 冻结依据', 1)[0]
-        assert final_steps.strip().splitlines()[0].startswith('- 核对 2024-09-10 合成来源')
-        assert 'health_sample:2' in final_steps
+        final_steps = report['markdown'].split('## 下期关注\n', 1)[1]
+        assert '同来源实际记录日期与测量条件' in final_steps
+        assert '不创建任务' in final_steps
+        event = next(q for q in report['questions'] if q['id'] == 'E')
+        from healthzip.workflows.report_objects import read_question
+        event = read_question(repo, event)
+        assert any('health_sample:2' in row.get('source_record_ids', []) for row in event['rows'])
         assert load_report(repo, report['report_id'])['markdown'] == report['markdown']

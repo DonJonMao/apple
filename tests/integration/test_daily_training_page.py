@@ -139,7 +139,7 @@ def test_real_app_ordinary_all_groups_free_record_next_training_and_reports(tmp_
         assert not app.exception and not app.error
         exported = downloads["下载身体与力量联合报告"]
         assert "Synthetic watch" in exported and "7.0 小时睡眠" in exported
-        assert "## 下一步" in exported
+        assert "## 下期关注" in exported and "上次行动观察" not in exported
         saved = json.loads(repo.one("SELECT payload_json FROM joint_period_report ORDER BY created_at DESC LIMIT 1")[0])
         frozen = load_report(repo, saved["report_id"], include_details=True)
         assert frozen["markdown"] == exported
