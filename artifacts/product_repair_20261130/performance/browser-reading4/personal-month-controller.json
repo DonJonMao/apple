@@ -1,0 +1,46 @@
+{
+  "scale": "personal",
+  "period": "month",
+  "first_attempt": true,
+  "tested_commit": "095e23ef54f9457190ec5ca9310b556171b7ba88",
+  "source_root": "/home/sn_maozhifang/.cache/healthzip-product-repair-20261130/final-095e23e",
+  "source_before": {
+    "files_checked": 586,
+    "changed": [],
+    "expected_manifest_sha256": "7cf36d9761576b24767bf6decfc57f77e986090aa55680d258fe8ff80d1ca2c6"
+  },
+  "preceding_failed_week_receipt": "/home/sn_maozhifang/apple/artifacts/product_repair_20261130/performance/browser-reading4/personal-controller.json",
+  "command": [
+    "/home/sn_maozhifang/apple/.venv/bin/python",
+    "/home/sn_maozhifang/.cache/healthzip-product-repair-20261130/final-095e23e/tools/product_repair_browser_benchmark.py",
+    "--database",
+    "/tmp/healthzip-repair-personal/synthetic-two-year.sqlite3",
+    "--shared-knowledge-root",
+    "/home/sn_maozhifang/.cache/healthzip-product-repair-20261130/public-knowledge",
+    "--source-root",
+    "/home/sn_maozhifang/.cache/healthzip-product-repair-20261130/final-095e23e",
+    "--output",
+    "/home/sn_maozhifang/apple/artifacts/product_repair_20261130/performance/browser-reading4/browser-personal-month",
+    "--period",
+    "month",
+    "--cutoff",
+    "2026-11-22T00:00:00+08:00",
+    "--warm",
+    "30",
+    "--download-interval-ms",
+    "1100",
+    "--concurrent-load",
+    "first independent personal-month after personal-week actual terminal failure; other reading4 scale browsers/backend or final acceptance active; shared host and retained OS cache"
+  ],
+  "output": "/home/sn_maozhifang/apple/artifacts/product_repair_20261130/performance/browser-reading4/browser-personal-month",
+  "started_unix": 1796025440.588883,
+  "complete": true,
+  "pid": 96475,
+  "exit_code": 0,
+  "wall_seconds": 213.2814977169037,
+  "source_after": {
+    "files_checked": 586,
+    "changed": [],
+    "expected_manifest_sha256": "7cf36d9761576b24767bf6decfc57f77e986090aa55680d258fe8ff80d1ca2c6"
+  }
+}

@@ -1,0 +1,122 @@
+{
+  "scale": "1m",
+  "tested_commit": "095e23ef54f9457190ec5ca9310b556171b7ba88",
+  "source_root": "/home/sn_maozhifang/.cache/healthzip-product-repair-20261130/final-095e23e",
+  "source_before": {
+    "files_checked": 586,
+    "changed": [],
+    "expected_manifest_sha256": "7cf36d9761576b24767bf6decfc57f77e986090aa55680d258fe8ff80d1ca2c6"
+  },
+  "database": "/tmp/healthzip-product-benchmark/synthetic-1000000.sqlite3",
+  "download_operation_interval_ms": 1100,
+  "download_interval_excluded_from_latency": true,
+  "concurrent_load": "three reading4 browser scale controllers in parallel with formal reading4 backend benchmarks and final regression or acceptance on shared host; OS cache retained",
+  "runs": [
+    {
+      "period": "week",
+      "output": "/home/sn_maozhifang/apple/artifacts/product_repair_20261130/performance/browser-reading4/browser-1m-week",
+      "command": [
+        "/home/sn_maozhifang/apple/.venv/bin/python",
+        "/home/sn_maozhifang/.cache/healthzip-product-repair-20261130/final-095e23e/tools/product_repair_browser_benchmark.py",
+        "--database",
+        "/tmp/healthzip-product-benchmark/synthetic-1000000.sqlite3",
+        "--shared-knowledge-root",
+        "/home/sn_maozhifang/.cache/healthzip-product-repair-20261130/public-knowledge",
+        "--source-root",
+        "/home/sn_maozhifang/.cache/healthzip-product-repair-20261130/final-095e23e",
+        "--output",
+        "/home/sn_maozhifang/apple/artifacts/product_repair_20261130/performance/browser-reading4/browser-1m-week",
+        "--period",
+        "week",
+        "--cutoff",
+        "2026-11-22T00:00:00+08:00",
+        "--warm",
+        "30",
+        "--download-interval-ms",
+        "1100",
+        "--concurrent-load",
+        "three reading4 browser scale controllers in parallel with formal reading4 backend benchmarks and final regression or acceptance on shared host; OS cache retained"
+      ],
+      "started_unix": 1796024735.713435,
+      "host_load_before": [
+        16.7744140625,
+        18.08447265625,
+        20.7802734375
+      ],
+      "pid": 49812,
+      "exit_code": 0,
+      "wall_seconds": 389.7567894458771,
+      "host_load_after": [
+        18.931640625,
+        21.50390625,
+        21.94482421875
+      ]
+    },
+    {
+      "period": "month",
+      "output": "/home/sn_maozhifang/apple/artifacts/product_repair_20261130/performance/browser-reading4/browser-1m-month",
+      "command": [
+        "/home/sn_maozhifang/apple/.venv/bin/python",
+        "/home/sn_maozhifang/.cache/healthzip-product-repair-20261130/final-095e23e/tools/product_repair_browser_benchmark.py",
+        "--database",
+        "/tmp/healthzip-product-benchmark/synthetic-1000000.sqlite3",
+        "--shared-knowledge-root",
+        "/home/sn_maozhifang/.cache/healthzip-product-repair-20261130/public-knowledge",
+        "--source-root",
+        "/home/sn_maozhifang/.cache/healthzip-product-repair-20261130/final-095e23e",
+        "--output",
+        "/home/sn_maozhifang/apple/artifacts/product_repair_20261130/performance/browser-reading4/browser-1m-month",
+        "--period",
+        "month",
+        "--cutoff",
+        "2026-11-22T00:00:00+08:00",
+        "--warm",
+        "30",
+        "--download-interval-ms",
+        "1100",
+        "--concurrent-load",
+        "three reading4 browser scale controllers in parallel with formal reading4 backend benchmarks and final regression or acceptance on shared host; OS cache retained"
+      ],
+      "started_unix": 1796025125.5604289,
+      "host_load_before": [
+        18.931640625,
+        21.50390625,
+        21.94482421875
+      ],
+      "pid": 73150,
+      "exit_code": 0,
+      "wall_seconds": 564.0502667427063,
+      "host_load_after": [
+        17.18212890625,
+        20.9033203125,
+        21.58154296875
+      ]
+    }
+  ],
+  "complete": true,
+  "source_before_week": {
+    "files_checked": 586,
+    "changed": [],
+    "expected_manifest_sha256": "7cf36d9761576b24767bf6decfc57f77e986090aa55680d258fe8ff80d1ca2c6"
+  },
+  "source_after_week": {
+    "files_checked": 586,
+    "changed": [],
+    "expected_manifest_sha256": "7cf36d9761576b24767bf6decfc57f77e986090aa55680d258fe8ff80d1ca2c6"
+  },
+  "source_before_month": {
+    "files_checked": 586,
+    "changed": [],
+    "expected_manifest_sha256": "7cf36d9761576b24767bf6decfc57f77e986090aa55680d258fe8ff80d1ca2c6"
+  },
+  "source_after_month": {
+    "files_checked": 586,
+    "changed": [],
+    "expected_manifest_sha256": "7cf36d9761576b24767bf6decfc57f77e986090aa55680d258fe8ff80d1ca2c6"
+  },
+  "source_after": {
+    "files_checked": 586,
+    "changed": [],
+    "expected_manifest_sha256": "7cf36d9761576b24767bf6decfc57f77e986090aa55680d258fe8ff80d1ca2c6"
+  }
+}

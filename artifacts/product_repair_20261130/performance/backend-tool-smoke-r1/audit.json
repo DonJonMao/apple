@@ -1,0 +1,103 @@
+{
+  "complete": true,
+  "phase": "audit",
+  "synthetic_fixture": "synthetic-product-repair-backend-smoke-20261130",
+  "source_manifest": "audit-source.json",
+  "source_root": "/home/sn_maozhifang/.cache/healthzip-product-repair-20261130/backend-smoke-source-r1",
+  "expected_commit": null,
+  "samples": [
+    {
+      "label": "export",
+      "seconds": 0.09541863203048706,
+      "process_peak_rss_kib": 54420,
+      "stages": [
+        {
+          "stage": "assemble_frozen_objects",
+          "elapsed_s": 1.862645149230957e-06
+        },
+        {
+          "stage": "serialize_and_write",
+          "elapsed_s": 0.05265659838914871
+        }
+      ],
+      "export_bytes": 1826251,
+      "object_counts": {
+        "content_objects": 62,
+        "workflow_runs": 0,
+        "analysis_objects": 1
+      }
+    },
+    {
+      "label": "offline_reconstruction",
+      "seconds": 0.058752790093421936,
+      "process_peak_rss_kib": 55780
+    },
+    {
+      "label": "offline_workflow_verification",
+      "seconds": 0.07285178452730179,
+      "process_peak_rss_kib": 65696
+    }
+  ],
+  "cutoff": "2026-11-29T23:00:00+08:00",
+  "period": "week",
+  "timezone": "Asia/Shanghai",
+  "os_cache": "retained",
+  "initial_host_load": [
+    26.47119140625,
+    26.7939453125,
+    23.27294921875
+  ],
+  "concurrent_load": "smoke only; fixed development snapshot on shared host; root and browser work may overlap",
+  "smoke_only": true,
+  "hash_encoding": "stdlib json.dumps(ensure_ascii=False), UTF-8; outside service timers",
+  "full_reading_responses_retained": "only generation first response, no per-sample view copies",
+  "cold_definition": "fresh worker after imports, Repository init and cache clear; full service call; excludes OS-cache clearing",
+  "interface": "backend service; browser transfer, render and click latency measured separately",
+  "report_id": "13fd0dc68600600e43c27277705b772bddf1bd8a6339a3017e7b1d88407f0fbf",
+  "referenced_unique_bytes": {
+    "content": 1463323,
+    "workflow": 0,
+    "analysis": 323540,
+    "total": 1786863
+  },
+  "offline_reconstruction_exact": true,
+  "offline_workflow_reconstruction_exact": true,
+  "offline_workflow_verification": {
+    "count": 0,
+    "run_ids": [],
+    "scope": "independent actual exported-file reread and reconstruction of all current/historical workflows"
+  },
+  "integrity": {
+    "global_metrics": 77,
+    "task_count": 3,
+    "all_period_source_groups_preserved": 3,
+    "unknown_condition_records_kept_separate": 0,
+    "source_group_ids_sha256": "84d9b3f1aa6220d83e50c0b40b692e7d3db1ae5e959b9da687276af548e6a5a0"
+  },
+  "raw_dependencies": {
+    "complete": true,
+    "global_metric_count": 77,
+    "exact_frozen_training_vs_asof": true,
+    "raw_training_records": 9,
+    "exact_frozen_body_vs_asof": true,
+    "raw_body_records": 39,
+    "every_completed_repetition_record_in_strength_series": true,
+    "strength_point_refs": 9,
+    "source_refs_sha256": "5d310f59689a391446d6328dfbcf4ccccf38c8800dd3f55583f3293a4d1c17c4",
+    "multi_period_fact_id": "89fcdec2d02ade8073b41cf4a96d616b2e55933e2e6a71f8503ed23db443dd79"
+  },
+  "audit_path": "/home/sn_maozhifang/.cache/healthzip-product-repair-20261130/backend-week-f_vy6rw2/audit.json",
+  "audit_file_signature": {
+    "audit.json": {
+      "bytes": 1826251,
+      "sha256": "19e55c20c4b555dbbfad59689ee82220c99334be9e97479fca31e766a05a2b61"
+    }
+  },
+  "audit_contains_public_fulltext_kept_in_cache_not_git": true,
+  "source_changed": false,
+  "final_host_load": [
+    26.47119140625,
+    26.7939453125,
+    23.27294921875
+  ]
+}

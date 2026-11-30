@@ -1,0 +1,210 @@
+{
+  "phase": "audit",
+  "command": [
+    "/home/sn_maozhifang/apple/.venv/bin/python",
+    "/home/sn_maozhifang/.cache/healthzip-product-repair-20261130/final-90de32e/tools/product_repair_backend_benchmark.py",
+    "--worker-phase",
+    "audit",
+    "--database",
+    "/home/sn_maozhifang/.cache/healthzip-product-repair-20261130/backend-week-4tgll0zw/synthetic.sqlite3",
+    "--knowledge-root",
+    "/home/sn_maozhifang/.cache/healthzip-product-repair-20261130/backend-final-knowledge-personal",
+    "--output",
+    "/home/sn_maozhifang/apple/artifacts/product_repair_20261130/performance/backend-final/personal-week",
+    "--cutoff",
+    "2026-11-22T00:00:00+08:00",
+    "--period",
+    "week",
+    "--warm",
+    "30",
+    "--cache-root",
+    "/home/sn_maozhifang/.cache/healthzip-product-repair-20261130",
+    "--concurrent-load",
+    "three scales concurrent, week then month within each; full pytest and actual browser may overlap on shared host",
+    "--expected-commit",
+    "90de32e3df36b5aec2f30d1798ac9583f9e542a5",
+    "--expected-source-manifest",
+    "/home/sn_maozhifang/apple/artifacts/product_repair_20261130/validation/source-manifest.json"
+  ],
+  "exit_code": 0,
+  "wall_seconds": 1.6094062104821205,
+  "peak_tree_rss_kib": 112800.0,
+  "samples": [
+    {
+      "seconds": 0.001445680856704712,
+      "rss_kib": 8.0,
+      "cpu_seconds": 0.0,
+      "process_count": 1,
+      "host_load": [
+        28.4130859375,
+        26.19580078125,
+        24.0390625
+      ]
+    },
+    {
+      "seconds": 0.10190380364656448,
+      "rss_kib": 19760.0,
+      "cpu_seconds": 0.09,
+      "process_count": 1,
+      "host_load": [
+        28.4130859375,
+        26.19580078125,
+        24.0390625
+      ]
+    },
+    {
+      "seconds": 0.2023908942937851,
+      "rss_kib": 34348.0,
+      "cpu_seconds": 0.18,
+      "process_count": 1,
+      "host_load": [
+        28.4130859375,
+        26.19580078125,
+        24.0390625
+      ]
+    },
+    {
+      "seconds": 0.30287741124629974,
+      "rss_kib": 35308.0,
+      "cpu_seconds": 0.29,
+      "process_count": 1,
+      "host_load": [
+        28.4130859375,
+        26.19580078125,
+        24.0390625
+      ]
+    },
+    {
+      "seconds": 0.4033919721841812,
+      "rss_kib": 47532.0,
+      "cpu_seconds": 0.39,
+      "process_count": 1,
+      "host_load": [
+        28.4130859375,
+        26.19580078125,
+        24.0390625
+      ]
+    },
+    {
+      "seconds": 0.5038940012454987,
+      "rss_kib": 59936.0,
+      "cpu_seconds": 0.49,
+      "process_count": 1,
+      "host_load": [
+        28.4130859375,
+        26.19580078125,
+        24.0390625
+      ]
+    },
+    {
+      "seconds": 0.6043862029910088,
+      "rss_kib": 71616.0,
+      "cpu_seconds": 0.59,
+      "process_count": 1,
+      "host_load": [
+        28.4130859375,
+        26.19580078125,
+        24.0390625
+      ]
+    },
+    {
+      "seconds": 0.7049451768398285,
+      "rss_kib": 89656.0,
+      "cpu_seconds": 0.69,
+      "process_count": 1,
+      "host_load": [
+        28.4130859375,
+        26.19580078125,
+        24.0390625
+      ]
+    },
+    {
+      "seconds": 0.8054655641317368,
+      "rss_kib": 84052.0,
+      "cpu_seconds": 0.79,
+      "process_count": 1,
+      "host_load": [
+        28.4130859375,
+        26.19580078125,
+        24.0390625
+      ]
+    },
+    {
+      "seconds": 0.9059627056121826,
+      "rss_kib": 61260.0,
+      "cpu_seconds": 0.89,
+      "process_count": 1,
+      "host_load": [
+        28.4130859375,
+        26.19580078125,
+        24.0390625
+      ]
+    },
+    {
+      "seconds": 1.0064711272716522,
+      "rss_kib": 94384.0,
+      "cpu_seconds": 0.99,
+      "process_count": 1,
+      "host_load": [
+        28.4130859375,
+        26.19580078125,
+        24.0390625
+      ]
+    },
+    {
+      "seconds": 1.1069698333740234,
+      "rss_kib": 112800.0,
+      "cpu_seconds": 1.09,
+      "process_count": 1,
+      "host_load": [
+        28.4130859375,
+        26.19580078125,
+        24.0390625
+      ]
+    },
+    {
+      "seconds": 1.2075125351548195,
+      "rss_kib": 79156.0,
+      "cpu_seconds": 1.19,
+      "process_count": 1,
+      "host_load": [
+        28.4130859375,
+        26.19580078125,
+        24.0390625
+      ]
+    },
+    {
+      "seconds": 1.3080401718616486,
+      "rss_kib": 82584.0,
+      "cpu_seconds": 1.29,
+      "process_count": 1,
+      "host_load": [
+        28.4130859375,
+        26.19580078125,
+        24.0390625
+      ]
+    },
+    {
+      "seconds": 1.408543013036251,
+      "rss_kib": 87368.0,
+      "cpu_seconds": 1.4,
+      "process_count": 1,
+      "host_load": [
+        28.4130859375,
+        26.19580078125,
+        24.0390625
+      ]
+    },
+    {
+      "seconds": 1.509119763970375,
+      "rss_kib": 79852.0,
+      "cpu_seconds": 1.5,
+      "process_count": 1,
+      "host_load": [
+        28.4130859375,
+        26.19580078125,
+        24.0390625
+      ]
+    }
+  ]
+}

@@ -1,0 +1,118 @@
+{
+  "complete": true,
+  "data": "synthetic_only",
+  "scope": "body_facts stage only, no full generation or browser claim",
+  "instrumentation": "unprofiled perf_counter, five alternating paired calls after exact warmup; serialization/assertions outside timer",
+  "driver_sha256": "70d94811e08de0f3a24d9b167542c34cbc455377aa423ba91be857df811623a7",
+  "function_sha256": {
+    "before_body_facts": "4b62c074da40387da72295165db452f7a9bd0ec32db04935d9ba92bca473bc2e",
+    "after_body_facts": "9c4cac87004fd160c2f4e38eb07f6ae059cebefa414cc51ed7fee047108d2c7a",
+    "before_points": "441ccc5b9dc717f8d982f097586463e9450ae407a69968d5d1667bcfeee7ac43",
+    "after_points": "765e2b90497611d9ca6033e1d447572f6191d95303614c14bce88a60c5e76f95",
+    "before_daily_summary": "0db8285291338f77a930c6f8945c3fbe2124c010b83b0ad528cfece5837d4dfc",
+    "after_daily_summary": "2e5bfdd0b4f08bdcddbf80b393a37ec62d95316aef45c8534dfa77d6ed1e6a81",
+    "shared_trajectory": "e0a9c6aec529b30060b7ba6c74aa5ac1a34ce53f8f7e5e5954a2654ad9ea40e4",
+    "shared_period_text": "283c25a62963e0becd5e556bcee353d2e733345d4ad925dc25f8718c837bd797"
+  },
+  "versions_unchanged_by_optimization": {
+    "body_metrics": "typed-body-facts-1.4",
+    "multi_period": "calendar-multi-period-1.1"
+  },
+  "functional_cases": [
+    {
+      "case": "real_three_week_sleep_inside_outside_and_complete_partial",
+      "period": "week",
+      "all_fields_exact": true,
+      "raw_unchanged": true,
+      "sha256": "a991152eb6d4e7619e067321e0eacef348e1c8de9a566ecbe297b442db7bc11d"
+    },
+    {
+      "case": "real_three_week_sleep_inside_outside_and_complete_partial",
+      "period": "month",
+      "all_fields_exact": true,
+      "raw_unchanged": true,
+      "sha256": "fc9c4c8901ccdc6b5ac061d9afda050f2ba10949fbd5780ca1a48c9a33ebb951"
+    },
+    {
+      "case": "dst_midnight_allocation_repeated_and_overlapping_estimate_support",
+      "period": "week",
+      "all_fields_exact": true,
+      "sha256": "9cba57ce30d98119aee598af143e6999d3eb182d2cea69f2fecda5ea42fc989f"
+    },
+    {
+      "case": "dst_midnight_allocation_repeated_and_overlapping_estimate_support",
+      "period": "month",
+      "all_fields_exact": true,
+      "sha256": "b7e49863f6e228c4517e3e3d7acef2a33c1df7fe79fb9ba7b5532394056f04b5"
+    }
+  ],
+  "paired_samples": [
+    {
+      "pair": 1,
+      "order": [
+        "before",
+        "after"
+      ],
+      "before_seconds": 4.379022620618343,
+      "after_seconds": 2.6694066524505615
+    },
+    {
+      "pair": 2,
+      "order": [
+        "after",
+        "before"
+      ],
+      "after_seconds": 2.677193358540535,
+      "before_seconds": 4.354070648550987
+    },
+    {
+      "pair": 3,
+      "order": [
+        "before",
+        "after"
+      ],
+      "before_seconds": 4.3804496973752975,
+      "after_seconds": 2.4610200375318527
+    },
+    {
+      "pair": 4,
+      "order": [
+        "after",
+        "before"
+      ],
+      "after_seconds": 2.4401391968131065,
+      "before_seconds": 4.130775183439255
+    },
+    {
+      "pair": 5,
+      "order": [
+        "before",
+        "after"
+      ],
+      "before_seconds": 4.031323380768299,
+      "after_seconds": 2.390720121562481
+    }
+  ],
+  "pressure_input": {
+    "source": "/tmp/healthzip-product-benchmark/synthetic-100000.sqlite3",
+    "source_sha256": "77cc0ee8247a1ea97d51dafdeaf5168824b86d14e9a88529727cd83d12fa56f1",
+    "health_records": 100001,
+    "training_sets": 10000,
+    "selected_body_rows": 33513,
+    "input_sha256": "a1809ecd61ab7061dd215f735df2ac46d5ea76dea1c635f1c95083385671e2d5",
+    "same_original_distribution_and_unknown_conditions": true
+  },
+  "single_full_output": {
+    "path": "/home/sn_maozhifang/apple/artifacts/product_repair_20261130/body-conditions/body-stage-single-full-output.json.gz",
+    "sha256_uncompressed": "e048e4fe7bd9c0b584250d72140c0e818bf3d7437981e3d27e0c200188feb6b9",
+    "uncompressed_bytes": 41446694,
+    "all_fields_exact": true,
+    "body_series": 8,
+    "episodes": 283,
+    "exclusions": 0
+  },
+  "original_fixture_bytes_unchanged": true,
+  "raw_input_all_fields_unchanged": true,
+  "before_median_seconds": 4.354070648550987,
+  "after_median_seconds": 2.4610200375318527
+}

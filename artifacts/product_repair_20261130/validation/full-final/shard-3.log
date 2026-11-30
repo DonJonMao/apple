@@ -1,0 +1,44 @@
+........................................................................ [  8%]
+........................................................................ [ 17%]
+........................................................................ [ 25%]
+........................................................................ [ 34%]
+........................................................................ [ 42%]
+....................................................F................... [ 51%]
+........................................................................ [ 59%]
+........................................................................ [ 68%]
+........................................................................ [ 77%]
+........................................................................ [ 85%]
+........................................................................ [ 94%]
+.................................................                        [100%]
+=================================== FAILURES ===================================
+_________ test_stream_import_persists_supported_data_and_is_idempotent _________
+
+fixture_zip = PosixPath('/home/sn_maozhifang/.cache/healthzip-product-repair-20261130/pytest-final-shard-3/fixtures/synthetic_apple_health_export.zip')
+db_path = PosixPath('/home/sn_maozhifang/.cache/healthzip-product-repair-20261130/pytest-final-temp-3/cases/test_stream_import_persists_su0/health.sqlite3')
+
+    def test_stream_import_persists_supported_data_and_is_idempotent(fixture_zip, db_path):
+        repo = Repository(db_path)
+>       first = import_apple_zip(fixture_zip, repo, include_cycle=True)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/integration/test_import_and_analysis.py:11: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/healthzip/importers/apple_xml.py:373: in import_apple_zip
+    inspection = inspect_zip(path, limits)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/home/sn_maozhifang/.cache/healthzip-product-repair-20261130/pytest-final-shard-3/fixtures/synthetic_apple_health_export.zip')
+limits = ImportLimits(max_members=10000, max_member_uncompressed_bytes=2000000000, max_total_uncompressed_bytes=4000000000, max_compression_ratio=1000.0, batch_size=500)
+
+    def inspect_zip(path: Union[str, Path], limits: Optional[ImportLimits] = None) -> ZipInspection:
+        limits = limits or ImportLimits()
+        path = Path(path)
+        if not path.is_file():
+>           raise FileNotFoundError(path)
+E           FileNotFoundError: /home/sn_maozhifang/.cache/healthzip-product-repair-20261130/pytest-final-shard-3/fixtures/synthetic_apple_health_export.zip
+
+src/healthzip/importers/apple_zip.py:136: FileNotFoundError
+=========================== short test summary info ============================
+FAILED tests/integration/test_import_and_analysis.py::test_stream_import_persists_supported_data_and_is_idempotent
+1 failed, 840 passed in 217.37s (0:03:37)

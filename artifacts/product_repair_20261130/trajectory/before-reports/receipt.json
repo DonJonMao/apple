@@ -1,0 +1,3372 @@
+{
+  "complete": true,
+  "phase": "before",
+  "synthetic_only": true,
+  "scope": "normal Repository report service, saved/full reopen and frozen Markdown; browser is separately verified",
+  "knowledge": "no available library for these numeric counterexamples; local fallback; no external model",
+  "source_root": "/home/sn_maozhifang/.cache/healthzip-product-repair-20261130/baseline-3d57a70",
+  "source_hashes": {
+    "src/healthzip/workflows/multi_period.py": "55d52cdb86eae5dac45fd197d4d52ff36280449284f2a6ae713bb89236017e6a",
+    "src/healthzip/workflows/period_report.py": "9ca25584ff05d1f336a62ba3fc379f3817e8219ed603443f854d1961d7af8ca3",
+    "src/healthzip/workflows/report_objects.py": "7a61d368851c85f28ef11794bfa894047d45d9f242001db4d27312e0c01486ee"
+  },
+  "cases": [
+    {
+      "case": "week-same-level",
+      "values": [
+        13,
+        13,
+        13,
+        13,
+        13,
+        13
+      ],
+      "missing_period_indices": [],
+      "period": "week",
+      "report_id": "4e8ce6fc2fd4b9cacb65de62629f97eb442d7fd6e50ae43a89399192c101463e",
+      "report_version": "joint-period-report-4.0.0",
+      "fields": {
+        "cutoff_time": "2026-11-29T23:00:00+08:00",
+        "timezone": "Asia/Shanghai",
+        "period": "week",
+        "data": "synthetic_only",
+        "sessions": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "training_dates": [
+          "2026-10-25",
+          "2026-11-01",
+          "2026-11-08",
+          "2026-11-15",
+          "2026-11-22",
+          "2026-11-29"
+        ]
+      },
+      "full_reopen_sha256": "f059c76593d803266dd2a832d5948498ce855dd0ca114ac617d9d6846043d13e",
+      "markdown_sha256": "0f75813d659b16fd89fb14832836a717fb7ae563f43d9c586f1716aa3ff418ae",
+      "markdown_file": "week-same-level.md",
+      "findings": [
+        "上斜史密斯卧推（单边片重 30 kg，原第 1 组）在已记录的 6 个周期中保持同一水平，各期代表值范围 13 次–13 次。上期 13 → 本期 13 次（+0），仍在本期之前的记录范围内。本期只有 1 场可比训练，这个值只代表该场，不能概括整期水平。",
+        "上斜史密斯卧推（单边片重 30 kg，原第 2 组）在已记录的 6 个周期中保持同一水平，各期代表值范围 12 次–12 次。上期 12 → 本期 12 次（+0），仍在本期之前的记录范围内。本期只有 1 场可比训练，这个值只代表该场，不能概括整期水平。",
+        "日静息心率在已记录的 6 个周期中保持同一水平，各期代表值范围 53.0 bpm–53.0 bpm。上期 53.0 bpm → 本期 53.0 bpm（+0.0 bpm），仍在本期之前的记录范围内。本期仅覆盖 2 个实际记录日，不代表其余日期。"
+      ],
+      "original_frozen_report_exact": false,
+      "series": [
+        {
+          "kind": "strength_repetitions",
+          "expected_after_code": "level",
+          "actual_code": "level",
+          "conclusion": "上斜史密斯卧推（单边片重 30 kg，原第 1 组）在已记录的 6 个周期中保持同一水平，各期代表值范围 13 次–13 次。上期 13 → 本期 13 次（+0），仍在本期之前的记录范围内。本期只有 1 场可比训练，这个值只代表该场，不能概括整期水平。",
+          "trajectory": {
+            "code": "level",
+            "effective_periods": 6,
+            "limitations": [
+              "方向仅描述这些记录；不代表超出测量误差、生理改善或统计显著。"
+            ],
+            "ordered_runs": [],
+            "rule": "ordered_calendar_medians_fixed_halves_and_all_adjacent_sign_runs",
+            "stages": [
+              {
+                "direction": "level",
+                "effective_periods": 2,
+                "end": "2026-11-02T00:00:00+08:00",
+                "median": 13.0,
+                "start": "2026-10-05T00:00:00+08:00",
+                "title": "早段",
+                "values": [
+                  13.0,
+                  13.0
+                ]
+              },
+              {
+                "direction": "level",
+                "effective_periods": 4,
+                "end": "2026-11-30T00:00:00+08:00",
+                "median": 13.0,
+                "start": "2026-11-02T00:00:00+08:00",
+                "title": "近段",
+                "values": [
+                  13.0,
+                  13.0,
+                  13.0,
+                  13.0
+                ]
+              }
+            ],
+            "summary": "上斜史密斯卧推（单边片重 30 kg，原第 1 组）在已记录的 6 个周期中保持同一水平，各期代表值范围 13 次–13 次。"
+          },
+          "comparison": {
+            "current": 13.0,
+            "current_period": {
+              "end": "2026-11-29T23:00:00+08:00",
+              "start": "2026-11-23T00:00:00+08:00"
+            },
+            "difference": 0.0,
+            "position": "within_prior_range",
+            "previous": 13.0,
+            "previous_period": {
+              "end": "2026-11-22T23:00:00+08:00",
+              "start": "2026-11-16T00:00:00+08:00"
+            },
+            "previous_scope": "same_elapsed_local_calendar_length_capped_at_prior_end",
+            "reference": {
+              "end_exclusive": "2026-11-23T00:00:00+08:00",
+              "max": 13.0,
+              "min": 13.0,
+              "n": 5,
+              "record_refs": [
+                "29181e73-beca-54ce-b469-25775e90be3a",
+                "4776a746-af7d-54ab-ad35-d0a16ba7ed43",
+                "1278ef7c-1032-5d62-9dfb-03abe4f97854",
+                "d4eae068-3c27-5f1f-b255-da3f97c094a2",
+                "1a92ebec-3fa8-5a36-91c0-2369f5b89e38"
+              ],
+              "start": "2026-10-25",
+              "value": 13.0
+            }
+          }
+        },
+        {
+          "kind": "resting_heart_rate_bpm",
+          "expected_after_code": "level",
+          "actual_code": "level",
+          "conclusion": "日静息心率在已记录的 6 个周期中保持同一水平，各期代表值范围 53.0 bpm–53.0 bpm。上期 53.0 bpm → 本期 53.0 bpm（+0.0 bpm），仍在本期之前的记录范围内。本期仅覆盖 2 个实际记录日，不代表其余日期。",
+          "trajectory": {
+            "code": "level",
+            "effective_periods": 6,
+            "limitations": [
+              "方向仅描述这些记录；不代表超出测量误差、生理改善或统计显著。"
+            ],
+            "ordered_runs": [],
+            "rule": "ordered_calendar_medians_fixed_halves_and_all_adjacent_sign_runs",
+            "stages": [
+              {
+                "direction": "level",
+                "effective_periods": 2,
+                "end": "2026-11-02T00:00:00+08:00",
+                "median": 53.0,
+                "start": "2026-10-05T00:00:00+08:00",
+                "title": "早段",
+                "values": [
+                  53.0,
+                  53.0
+                ]
+              },
+              {
+                "direction": "level",
+                "effective_periods": 4,
+                "end": "2026-11-30T00:00:00+08:00",
+                "median": 53.0,
+                "start": "2026-11-02T00:00:00+08:00",
+                "title": "近段",
+                "values": [
+                  53.0,
+                  53.0,
+                  53.0,
+                  53.0
+                ]
+              }
+            ],
+            "summary": "日静息心率在已记录的 6 个周期中保持同一水平，各期代表值范围 53.0 bpm–53.0 bpm。"
+          },
+          "comparison": {
+            "current": 53.0,
+            "current_period": {
+              "end": "2026-11-29T23:00:00+08:00",
+              "start": "2026-11-23T00:00:00+08:00"
+            },
+            "difference": 0.0,
+            "position": "within_prior_range",
+            "previous": 53.0,
+            "previous_period": {
+              "end": "2026-11-22T23:00:00+08:00",
+              "start": "2026-11-16T00:00:00+08:00"
+            },
+            "previous_scope": "same_elapsed_local_calendar_length_capped_at_prior_end",
+            "reference": {
+              "end_exclusive": "2026-11-23T00:00:00+08:00",
+              "max": 53.0,
+              "min": 53.0,
+              "n": 15,
+              "record_refs": [
+                "health_sample:3",
+                "health_sample:2",
+                "health_sample:1",
+                "health_sample:13",
+                "health_sample:12",
+                "health_sample:11",
+                "health_sample:23",
+                "health_sample:22",
+                "health_sample:21",
+                "health_sample:33",
+                "health_sample:32",
+                "health_sample:31",
+                "health_sample:43",
+                "health_sample:42",
+                "health_sample:41"
+              ],
+              "start": "2026-10-23",
+              "value": 53.0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "case": "week-first-drop",
+      "values": [
+        13,
+        13,
+        13,
+        13,
+        13,
+        12
+      ],
+      "missing_period_indices": [],
+      "period": "week",
+      "report_id": "eefd21b8290a7b40cf483f416f27aa56f93c21282b4bc52794780654b1741588",
+      "report_version": "joint-period-report-4.0.0",
+      "fields": {
+        "cutoff_time": "2026-11-29T23:00:00+08:00",
+        "timezone": "Asia/Shanghai",
+        "period": "week",
+        "data": "synthetic_only",
+        "sessions": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "training_dates": [
+          "2026-10-25",
+          "2026-11-01",
+          "2026-11-08",
+          "2026-11-15",
+          "2026-11-22",
+          "2026-11-29"
+        ]
+      },
+      "full_reopen_sha256": "16725ca58e322597036a8abbe53038abd482e8a14338da96cf3f0d96fa1a151b",
+      "markdown_sha256": "4c60a6425d0b30015a2bcc68edf876e91ba82bf6f12d1c2418542fd5798f0a1c",
+      "markdown_file": "week-first-drop.md",
+      "findings": [
+        "上斜史密斯卧推（单边片重 30 kg，原第 1 组）在已记录的 6 个周期中逐次回落，各期代表值范围 12 次–13 次。上期 13 → 本期 12 次（-1），低于本期之前的记录范围。本期只有 1 场可比训练，这个值只代表该场，不能概括整期水平。",
+        "上斜史密斯卧推（单边片重 30 kg，原第 2 组）在已记录的 6 个周期中逐次回落，各期代表值范围 11 次–12 次。上期 12 → 本期 11 次（-1），低于本期之前的记录范围。本期只有 1 场可比训练，这个值只代表该场，不能概括整期水平。",
+        "日静息心率在已记录的 6 个周期中逐次回落，各期代表值范围 52.0 bpm–53.0 bpm。上期 53.0 bpm → 本期 52.0 bpm（−1.0 bpm），低于本期之前的记录范围。本期仅覆盖 2 个实际记录日，不代表其余日期。"
+      ],
+      "original_frozen_report_exact": false,
+      "series": [
+        {
+          "kind": "strength_repetitions",
+          "expected_after_code": "single_fall",
+          "actual_code": "falling",
+          "conclusion": "上斜史密斯卧推（单边片重 30 kg，原第 1 组）在已记录的 6 个周期中逐次回落，各期代表值范围 12 次–13 次。上期 13 → 本期 12 次（-1），低于本期之前的记录范围。本期只有 1 场可比训练，这个值只代表该场，不能概括整期水平。",
+          "trajectory": {
+            "code": "falling",
+            "effective_periods": 6,
+            "limitations": [
+              "方向仅描述这些记录；不代表超出测量误差、生理改善或统计显著。"
+            ],
+            "ordered_runs": [
+              {
+                "changes": 1,
+                "direction": "falling",
+                "end": "2026-11-23T00:00:00+08:00",
+                "first_value": 13.0,
+                "last_value": 12.0,
+                "start": "2026-11-16T00:00:00+08:00"
+              }
+            ],
+            "rule": "ordered_calendar_medians_fixed_halves_and_all_adjacent_sign_runs",
+            "stages": [
+              {
+                "direction": "level",
+                "effective_periods": 2,
+                "end": "2026-11-02T00:00:00+08:00",
+                "median": 13.0,
+                "start": "2026-10-05T00:00:00+08:00",
+                "title": "早段",
+                "values": [
+                  13.0,
+                  13.0
+                ]
+              },
+              {
+                "direction": "falling",
+                "effective_periods": 4,
+                "end": "2026-11-30T00:00:00+08:00",
+                "median": 13.0,
+                "start": "2026-11-02T00:00:00+08:00",
+                "title": "近段",
+                "values": [
+                  13.0,
+                  13.0,
+                  13.0,
+                  12.0
+                ]
+              }
+            ],
+            "summary": "上斜史密斯卧推（单边片重 30 kg，原第 1 组）在已记录的 6 个周期中逐次回落，各期代表值范围 12 次–13 次。"
+          },
+          "comparison": {
+            "current": 12.0,
+            "current_period": {
+              "end": "2026-11-29T23:00:00+08:00",
+              "start": "2026-11-23T00:00:00+08:00"
+            },
+            "difference": -1.0,
+            "position": "below_prior_range",
+            "previous": 13.0,
+            "previous_period": {
+              "end": "2026-11-22T23:00:00+08:00",
+              "start": "2026-11-16T00:00:00+08:00"
+            },
+            "previous_scope": "same_elapsed_local_calendar_length_capped_at_prior_end",
+            "reference": {
+              "end_exclusive": "2026-11-23T00:00:00+08:00",
+              "max": 13.0,
+              "min": 13.0,
+              "n": 5,
+              "record_refs": [
+                "4ec4d665-063e-5d4b-819d-74003b539597",
+                "e140ea4e-c629-54b9-a4a1-b0994431affb",
+                "14c39c41-6c00-5bc2-9300-924b4762240e",
+                "e28e8505-220c-5248-8e66-6970e2bdded0",
+                "27b0dc81-61bf-59db-ab2d-3542b3b018f3"
+              ],
+              "start": "2026-10-25",
+              "value": 13.0
+            }
+          }
+        },
+        {
+          "kind": "resting_heart_rate_bpm",
+          "expected_after_code": "single_fall",
+          "actual_code": "falling",
+          "conclusion": "日静息心率在已记录的 6 个周期中逐次回落，各期代表值范围 52.0 bpm–53.0 bpm。上期 53.0 bpm → 本期 52.0 bpm（−1.0 bpm），低于本期之前的记录范围。本期仅覆盖 2 个实际记录日，不代表其余日期。",
+          "trajectory": {
+            "code": "falling",
+            "effective_periods": 6,
+            "limitations": [
+              "方向仅描述这些记录；不代表超出测量误差、生理改善或统计显著。"
+            ],
+            "ordered_runs": [
+              {
+                "changes": 1,
+                "direction": "falling",
+                "end": "2026-11-23T00:00:00+08:00",
+                "first_value": 53.0,
+                "last_value": 52.0,
+                "start": "2026-11-16T00:00:00+08:00"
+              }
+            ],
+            "rule": "ordered_calendar_medians_fixed_halves_and_all_adjacent_sign_runs",
+            "stages": [
+              {
+                "direction": "level",
+                "effective_periods": 2,
+                "end": "2026-11-02T00:00:00+08:00",
+                "median": 53.0,
+                "start": "2026-10-05T00:00:00+08:00",
+                "title": "早段",
+                "values": [
+                  53.0,
+                  53.0
+                ]
+              },
+              {
+                "direction": "falling",
+                "effective_periods": 4,
+                "end": "2026-11-30T00:00:00+08:00",
+                "median": 53.0,
+                "start": "2026-11-02T00:00:00+08:00",
+                "title": "近段",
+                "values": [
+                  53.0,
+                  53.0,
+                  53.0,
+                  52.0
+                ]
+              }
+            ],
+            "summary": "日静息心率在已记录的 6 个周期中逐次回落，各期代表值范围 52.0 bpm–53.0 bpm。"
+          },
+          "comparison": {
+            "current": 52.0,
+            "current_period": {
+              "end": "2026-11-29T23:00:00+08:00",
+              "start": "2026-11-23T00:00:00+08:00"
+            },
+            "difference": -1.0,
+            "position": "below_prior_range",
+            "previous": 53.0,
+            "previous_period": {
+              "end": "2026-11-22T23:00:00+08:00",
+              "start": "2026-11-16T00:00:00+08:00"
+            },
+            "previous_scope": "same_elapsed_local_calendar_length_capped_at_prior_end",
+            "reference": {
+              "end_exclusive": "2026-11-23T00:00:00+08:00",
+              "max": 53.0,
+              "min": 53.0,
+              "n": 15,
+              "record_refs": [
+                "health_sample:3",
+                "health_sample:2",
+                "health_sample:1",
+                "health_sample:13",
+                "health_sample:12",
+                "health_sample:11",
+                "health_sample:23",
+                "health_sample:22",
+                "health_sample:21",
+                "health_sample:33",
+                "health_sample:32",
+                "health_sample:31",
+                "health_sample:43",
+                "health_sample:42",
+                "health_sample:41"
+              ],
+              "start": "2026-10-23",
+              "value": 53.0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "case": "week-one-rise-flat",
+      "values": [
+        10,
+        10,
+        10,
+        11,
+        11,
+        11
+      ],
+      "missing_period_indices": [],
+      "period": "week",
+      "report_id": "b550e2e4352aac0751fdfce89adbf9440511fe4153701ed6d89c1a53fa4ed4db",
+      "report_version": "joint-period-report-4.0.0",
+      "fields": {
+        "cutoff_time": "2026-11-29T23:00:00+08:00",
+        "timezone": "Asia/Shanghai",
+        "period": "week",
+        "data": "synthetic_only",
+        "sessions": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "training_dates": [
+          "2026-10-25",
+          "2026-11-01",
+          "2026-11-08",
+          "2026-11-15",
+          "2026-11-22",
+          "2026-11-29"
+        ]
+      },
+      "full_reopen_sha256": "b94802c579907408af82521705456a0ecad48664b807791cbb0399cbec6f2d41",
+      "markdown_sha256": "8aa3d7fbe15f650b0e7beef14d091b892d5c4ccbc3dfd93f6f5e8b1215c80272",
+      "markdown_file": "week-one-rise-flat.md",
+      "findings": [
+        "上斜史密斯卧推（单边片重 30 kg，原第 1 组）在已记录的 6 个周期中逐次抬升，各期代表值范围 10 次–11 次。上期 11 → 本期 11 次（+0），仍在本期之前的记录范围内。本期只有 1 场可比训练，这个值只代表该场，不能概括整期水平。",
+        "上斜史密斯卧推（单边片重 30 kg，原第 2 组）在已记录的 6 个周期中逐次抬升，各期代表值范围 9 次–10 次。上期 10 → 本期 10 次（+0），仍在本期之前的记录范围内。本期只有 1 场可比训练，这个值只代表该场，不能概括整期水平。",
+        "日静息心率在已记录的 6 个周期中逐次抬升，各期代表值范围 50.0 bpm–51.0 bpm。上期 51.0 bpm → 本期 51.0 bpm（+0.0 bpm），仍在本期之前的记录范围内。本期仅覆盖 2 个实际记录日，不代表其余日期。"
+      ],
+      "original_frozen_report_exact": false,
+      "series": [
+        {
+          "kind": "strength_repetitions",
+          "expected_after_code": "single_rise",
+          "actual_code": "rising",
+          "conclusion": "上斜史密斯卧推（单边片重 30 kg，原第 1 组）在已记录的 6 个周期中逐次抬升，各期代表值范围 10 次–11 次。上期 11 → 本期 11 次（+0），仍在本期之前的记录范围内。本期只有 1 场可比训练，这个值只代表该场，不能概括整期水平。",
+          "trajectory": {
+            "code": "rising",
+            "effective_periods": 6,
+            "limitations": [
+              "方向仅描述这些记录；不代表超出测量误差、生理改善或统计显著。"
+            ],
+            "ordered_runs": [
+              {
+                "changes": 1,
+                "direction": "rising",
+                "end": "2026-11-09T00:00:00+08:00",
+                "first_value": 10.0,
+                "last_value": 11.0,
+                "start": "2026-11-02T00:00:00+08:00"
+              }
+            ],
+            "rule": "ordered_calendar_medians_fixed_halves_and_all_adjacent_sign_runs",
+            "stages": [
+              {
+                "direction": "level",
+                "effective_periods": 2,
+                "end": "2026-11-02T00:00:00+08:00",
+                "median": 10.0,
+                "start": "2026-10-05T00:00:00+08:00",
+                "title": "早段",
+                "values": [
+                  10.0,
+                  10.0
+                ]
+              },
+              {
+                "direction": "rising",
+                "effective_periods": 4,
+                "end": "2026-11-30T00:00:00+08:00",
+                "median": 11.0,
+                "start": "2026-11-02T00:00:00+08:00",
+                "title": "近段",
+                "values": [
+                  10.0,
+                  11.0,
+                  11.0,
+                  11.0
+                ]
+              }
+            ],
+            "summary": "上斜史密斯卧推（单边片重 30 kg，原第 1 组）在已记录的 6 个周期中逐次抬升，各期代表值范围 10 次–11 次。"
+          },
+          "comparison": {
+            "current": 11.0,
+            "current_period": {
+              "end": "2026-11-29T23:00:00+08:00",
+              "start": "2026-11-23T00:00:00+08:00"
+            },
+            "difference": 0.0,
+            "position": "within_prior_range",
+            "previous": 11.0,
+            "previous_period": {
+              "end": "2026-11-22T23:00:00+08:00",
+              "start": "2026-11-16T00:00:00+08:00"
+            },
+            "previous_scope": "same_elapsed_local_calendar_length_capped_at_prior_end",
+            "reference": {
+              "end_exclusive": "2026-11-23T00:00:00+08:00",
+              "max": 11.0,
+              "min": 10.0,
+              "n": 5,
+              "record_refs": [
+                "69aec682-3a6e-509f-a96c-a59cf909f82c",
+                "745d9ffd-9410-50ad-a2b7-3deca8710ea2",
+                "26ad8098-0509-557f-9690-53db0e5a9d36",
+                "4cfb9545-45ce-582f-852c-429d2407e364",
+                "b6de264f-2e13-5034-9f12-c27ab415c958"
+              ],
+              "start": "2026-10-25",
+              "value": 10.0
+            }
+          }
+        },
+        {
+          "kind": "resting_heart_rate_bpm",
+          "expected_after_code": "single_rise",
+          "actual_code": "rising",
+          "conclusion": "日静息心率在已记录的 6 个周期中逐次抬升，各期代表值范围 50.0 bpm–51.0 bpm。上期 51.0 bpm → 本期 51.0 bpm（+0.0 bpm），仍在本期之前的记录范围内。本期仅覆盖 2 个实际记录日，不代表其余日期。",
+          "trajectory": {
+            "code": "rising",
+            "effective_periods": 6,
+            "limitations": [
+              "方向仅描述这些记录；不代表超出测量误差、生理改善或统计显著。"
+            ],
+            "ordered_runs": [
+              {
+                "changes": 1,
+                "direction": "rising",
+                "end": "2026-11-09T00:00:00+08:00",
+                "first_value": 50.0,
+                "last_value": 51.0,
+                "start": "2026-11-02T00:00:00+08:00"
+              }
+            ],
+            "rule": "ordered_calendar_medians_fixed_halves_and_all_adjacent_sign_runs",
+            "stages": [
+              {
+                "direction": "level",
+                "effective_periods": 2,
+                "end": "2026-11-02T00:00:00+08:00",
+                "median": 50.0,
+                "start": "2026-10-05T00:00:00+08:00",
+                "title": "早段",
+                "values": [
+                  50.0,
+                  50.0
+                ]
+              },
+              {
+                "direction": "rising",
+                "effective_periods": 4,
+                "end": "2026-11-30T00:00:00+08:00",
+                "median": 51.0,
+                "start": "2026-11-02T00:00:00+08:00",
+                "title": "近段",
+                "values": [
+                  50.0,
+                  51.0,
+                  51.0,
+                  51.0
+                ]
+              }
+            ],
+            "summary": "日静息心率在已记录的 6 个周期中逐次抬升，各期代表值范围 50.0 bpm–51.0 bpm。"
+          },
+          "comparison": {
+            "current": 51.0,
+            "current_period": {
+              "end": "2026-11-29T23:00:00+08:00",
+              "start": "2026-11-23T00:00:00+08:00"
+            },
+            "difference": 0.0,
+            "position": "within_prior_range",
+            "previous": 51.0,
+            "previous_period": {
+              "end": "2026-11-22T23:00:00+08:00",
+              "start": "2026-11-16T00:00:00+08:00"
+            },
+            "previous_scope": "same_elapsed_local_calendar_length_capped_at_prior_end",
+            "reference": {
+              "end_exclusive": "2026-11-23T00:00:00+08:00",
+              "max": 51.0,
+              "min": 50.0,
+              "n": 15,
+              "record_refs": [
+                "health_sample:3",
+                "health_sample:2",
+                "health_sample:1",
+                "health_sample:13",
+                "health_sample:12",
+                "health_sample:11",
+                "health_sample:23",
+                "health_sample:22",
+                "health_sample:21",
+                "health_sample:33",
+                "health_sample:32",
+                "health_sample:31",
+                "health_sample:43",
+                "health_sample:42",
+                "health_sample:41"
+              ],
+              "start": "2026-10-23",
+              "value": 50.0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "case": "week-strict-fall",
+      "values": [
+        15,
+        14,
+        13,
+        12,
+        11,
+        10
+      ],
+      "missing_period_indices": [],
+      "period": "week",
+      "report_id": "999027f4f089a99da8ab8775bd659b4e4db7b49e4e5ed9a745ac4357ebaf681e",
+      "report_version": "joint-period-report-4.0.0",
+      "fields": {
+        "cutoff_time": "2026-11-29T23:00:00+08:00",
+        "timezone": "Asia/Shanghai",
+        "period": "week",
+        "data": "synthetic_only",
+        "sessions": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "training_dates": [
+          "2026-10-25",
+          "2026-11-01",
+          "2026-11-08",
+          "2026-11-15",
+          "2026-11-22",
+          "2026-11-29"
+        ]
+      },
+      "full_reopen_sha256": "b87e199e21453f263291b75c4f3abf1ac427f1633de962263645fc1209073372",
+      "markdown_sha256": "f8995fe3dd9af1c93ebb23be520c3a7747ba0f280413ae798689e2218863e7eb",
+      "markdown_file": "week-strict-fall.md",
+      "findings": [
+        "上斜史密斯卧推（单边片重 30 kg，原第 1 组）在已记录的 6 个周期中逐次回落，各期代表值范围 10 次–15 次。上期 11 → 本期 10 次（-1），低于本期之前的记录范围。本期只有 1 场可比训练，这个值只代表该场，不能概括整期水平。",
+        "上斜史密斯卧推（单边片重 30 kg，原第 2 组）在已记录的 6 个周期中逐次回落，各期代表值范围 9 次–14 次。上期 10 → 本期 9 次（-1），低于本期之前的记录范围。本期只有 1 场可比训练，这个值只代表该场，不能概括整期水平。",
+        "日静息心率在已记录的 6 个周期中逐次回落，各期代表值范围 50.0 bpm–55.0 bpm。上期 51.0 bpm → 本期 50.0 bpm（−1.0 bpm），低于本期之前的记录范围。本期仅覆盖 2 个实际记录日，不代表其余日期。"
+      ],
+      "original_frozen_report_exact": false,
+      "series": [
+        {
+          "kind": "strength_repetitions",
+          "expected_after_code": "falling",
+          "actual_code": "falling",
+          "conclusion": "上斜史密斯卧推（单边片重 30 kg，原第 1 组）在已记录的 6 个周期中逐次回落，各期代表值范围 10 次–15 次。上期 11 → 本期 10 次（-1），低于本期之前的记录范围。本期只有 1 场可比训练，这个值只代表该场，不能概括整期水平。",
+          "trajectory": {
+            "code": "falling",
+            "effective_periods": 6,
+            "limitations": [
+              "方向仅描述这些记录；不代表超出测量误差、生理改善或统计显著。"
+            ],
+            "ordered_runs": [
+              {
+                "changes": 5,
+                "direction": "falling",
+                "end": "2026-11-23T00:00:00+08:00",
+                "first_value": 15.0,
+                "last_value": 10.0,
+                "start": "2026-10-19T00:00:00+08:00"
+              }
+            ],
+            "rule": "ordered_calendar_medians_fixed_halves_and_all_adjacent_sign_runs",
+            "stages": [
+              {
+                "direction": "falling",
+                "effective_periods": 2,
+                "end": "2026-11-02T00:00:00+08:00",
+                "median": 14.5,
+                "start": "2026-10-05T00:00:00+08:00",
+                "title": "早段",
+                "values": [
+                  15.0,
+                  14.0
+                ]
+              },
+              {
+                "direction": "falling",
+                "effective_periods": 4,
+                "end": "2026-11-30T00:00:00+08:00",
+                "median": 11.5,
+                "start": "2026-11-02T00:00:00+08:00",
+                "title": "近段",
+                "values": [
+                  13.0,
+                  12.0,
+                  11.0,
+                  10.0
+                ]
+              }
+            ],
+            "summary": "上斜史密斯卧推（单边片重 30 kg，原第 1 组）在已记录的 6 个周期中逐次回落，各期代表值范围 10 次–15 次。"
+          },
+          "comparison": {
+            "current": 10.0,
+            "current_period": {
+              "end": "2026-11-29T23:00:00+08:00",
+              "start": "2026-11-23T00:00:00+08:00"
+            },
+            "difference": -1.0,
+            "position": "below_prior_range",
+            "previous": 11.0,
+            "previous_period": {
+              "end": "2026-11-22T23:00:00+08:00",
+              "start": "2026-11-16T00:00:00+08:00"
+            },
+            "previous_scope": "same_elapsed_local_calendar_length_capped_at_prior_end",
+            "reference": {
+              "end_exclusive": "2026-11-23T00:00:00+08:00",
+              "max": 15.0,
+              "min": 11.0,
+              "n": 5,
+              "record_refs": [
+                "0b0f4034-e7e6-5756-90ee-8b33d7680253",
+                "4ca9def3-1a35-50e0-af4a-e98e7eb779dc",
+                "189c19e0-07cf-5fbd-adcf-60056b5a73c0",
+                "2c78ade7-0ace-57af-ab54-90b45da0223f",
+                "700cacef-fad0-5827-bc09-8be528ba7791"
+              ],
+              "start": "2026-10-25",
+              "value": 13.0
+            }
+          }
+        },
+        {
+          "kind": "resting_heart_rate_bpm",
+          "expected_after_code": "falling",
+          "actual_code": "falling",
+          "conclusion": "日静息心率在已记录的 6 个周期中逐次回落，各期代表值范围 50.0 bpm–55.0 bpm。上期 51.0 bpm → 本期 50.0 bpm（−1.0 bpm），低于本期之前的记录范围。本期仅覆盖 2 个实际记录日，不代表其余日期。",
+          "trajectory": {
+            "code": "falling",
+            "effective_periods": 6,
+            "limitations": [
+              "方向仅描述这些记录；不代表超出测量误差、生理改善或统计显著。"
+            ],
+            "ordered_runs": [
+              {
+                "changes": 5,
+                "direction": "falling",
+                "end": "2026-11-23T00:00:00+08:00",
+                "first_value": 55.0,
+                "last_value": 50.0,
+                "start": "2026-10-19T00:00:00+08:00"
+              }
+            ],
+            "rule": "ordered_calendar_medians_fixed_halves_and_all_adjacent_sign_runs",
+            "stages": [
+              {
+                "direction": "falling",
+                "effective_periods": 2,
+                "end": "2026-11-02T00:00:00+08:00",
+                "median": 54.5,
+                "start": "2026-10-05T00:00:00+08:00",
+                "title": "早段",
+                "values": [
+                  55.0,
+                  54.0
+                ]
+              },
+              {
+                "direction": "falling",
+                "effective_periods": 4,
+                "end": "2026-11-30T00:00:00+08:00",
+                "median": 51.5,
+                "start": "2026-11-02T00:00:00+08:00",
+                "title": "近段",
+                "values": [
+                  53.0,
+                  52.0,
+                  51.0,
+                  50.0
+                ]
+              }
+            ],
+            "summary": "日静息心率在已记录的 6 个周期中逐次回落，各期代表值范围 50.0 bpm–55.0 bpm。"
+          },
+          "comparison": {
+            "current": 50.0,
+            "current_period": {
+              "end": "2026-11-29T23:00:00+08:00",
+              "start": "2026-11-23T00:00:00+08:00"
+            },
+            "difference": -1.0,
+            "position": "below_prior_range",
+            "previous": 51.0,
+            "previous_period": {
+              "end": "2026-11-22T23:00:00+08:00",
+              "start": "2026-11-16T00:00:00+08:00"
+            },
+            "previous_scope": "same_elapsed_local_calendar_length_capped_at_prior_end",
+            "reference": {
+              "end_exclusive": "2026-11-23T00:00:00+08:00",
+              "max": 55.0,
+              "min": 51.0,
+              "n": 15,
+              "record_refs": [
+                "health_sample:3",
+                "health_sample:2",
+                "health_sample:1",
+                "health_sample:13",
+                "health_sample:12",
+                "health_sample:11",
+                "health_sample:23",
+                "health_sample:22",
+                "health_sample:21",
+                "health_sample:33",
+                "health_sample:32",
+                "health_sample:31",
+                "health_sample:43",
+                "health_sample:42",
+                "health_sample:41"
+              ],
+              "start": "2026-10-23",
+              "value": 53.0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "case": "week-stepped-fall",
+      "values": [
+        13,
+        13,
+        12,
+        12,
+        11,
+        10
+      ],
+      "missing_period_indices": [],
+      "period": "week",
+      "report_id": "f3c06ce8863ad5197fe2a3120c28582d2f812a94e1f88a0cf21b4a9a4f0ad8fc",
+      "report_version": "joint-period-report-4.0.0",
+      "fields": {
+        "cutoff_time": "2026-11-29T23:00:00+08:00",
+        "timezone": "Asia/Shanghai",
+        "period": "week",
+        "data": "synthetic_only",
+        "sessions": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "training_dates": [
+          "2026-10-25",
+          "2026-11-01",
+          "2026-11-08",
+          "2026-11-15",
+          "2026-11-22",
+          "2026-11-29"
+        ]
+      },
+      "full_reopen_sha256": "9ebd24bcfb57b894a88adaf877a22f254ccc18f83d6e14e3ee01aa787eea0d59",
+      "markdown_sha256": "238fb72f038125a86487d5bb3f9f9bd19ec5b6f8c527724e6b051e3226a1d525",
+      "markdown_file": "week-stepped-fall.md",
+      "findings": [
+        "上斜史密斯卧推（单边片重 30 kg，原第 1 组）在已记录的 6 个周期中逐次回落，各期代表值范围 10 次–13 次。上期 11 → 本期 10 次（-1），低于本期之前的记录范围。本期只有 1 场可比训练，这个值只代表该场，不能概括整期水平。",
+        "上斜史密斯卧推（单边片重 30 kg，原第 2 组）在已记录的 6 个周期中逐次回落，各期代表值范围 9 次–12 次。上期 10 → 本期 9 次（-1），低于本期之前的记录范围。本期只有 1 场可比训练，这个值只代表该场，不能概括整期水平。",
+        "日静息心率在已记录的 6 个周期中逐次回落，各期代表值范围 50.0 bpm–53.0 bpm。上期 51.0 bpm → 本期 50.0 bpm（−1.0 bpm），低于本期之前的记录范围。本期仅覆盖 2 个实际记录日，不代表其余日期。"
+      ],
+      "original_frozen_report_exact": false,
+      "series": [
+        {
+          "kind": "strength_repetitions",
+          "expected_after_code": "stepwise_falling",
+          "actual_code": "falling",
+          "conclusion": "上斜史密斯卧推（单边片重 30 kg，原第 1 组）在已记录的 6 个周期中逐次回落，各期代表值范围 10 次–13 次。上期 11 → 本期 10 次（-1），低于本期之前的记录范围。本期只有 1 场可比训练，这个值只代表该场，不能概括整期水平。",
+          "trajectory": {
+            "code": "falling",
+            "effective_periods": 6,
+            "limitations": [
+              "方向仅描述这些记录；不代表超出测量误差、生理改善或统计显著。"
+            ],
+            "ordered_runs": [
+              {
+                "changes": 3,
+                "direction": "falling",
+                "end": "2026-11-23T00:00:00+08:00",
+                "first_value": 13.0,
+                "last_value": 10.0,
+                "start": "2026-10-26T00:00:00+08:00"
+              }
+            ],
+            "rule": "ordered_calendar_medians_fixed_halves_and_all_adjacent_sign_runs",
+            "stages": [
+              {
+                "direction": "level",
+                "effective_periods": 2,
+                "end": "2026-11-02T00:00:00+08:00",
+                "median": 13.0,
+                "start": "2026-10-05T00:00:00+08:00",
+                "title": "早段",
+                "values": [
+                  13.0,
+                  13.0
+                ]
+              },
+              {
+                "direction": "falling",
+                "effective_periods": 4,
+                "end": "2026-11-30T00:00:00+08:00",
+                "median": 11.5,
+                "start": "2026-11-02T00:00:00+08:00",
+                "title": "近段",
+                "values": [
+                  12.0,
+                  12.0,
+                  11.0,
+                  10.0
+                ]
+              }
+            ],
+            "summary": "上斜史密斯卧推（单边片重 30 kg，原第 1 组）在已记录的 6 个周期中逐次回落，各期代表值范围 10 次–13 次。"
+          },
+          "comparison": {
+            "current": 10.0,
+            "current_period": {
+              "end": "2026-11-29T23:00:00+08:00",
+              "start": "2026-11-23T00:00:00+08:00"
+            },
+            "difference": -1.0,
+            "position": "below_prior_range",
+            "previous": 11.0,
+            "previous_period": {
+              "end": "2026-11-22T23:00:00+08:00",
+              "start": "2026-11-16T00:00:00+08:00"
+            },
+            "previous_scope": "same_elapsed_local_calendar_length_capped_at_prior_end",
+            "reference": {
+              "end_exclusive": "2026-11-23T00:00:00+08:00",
+              "max": 13.0,
+              "min": 11.0,
+              "n": 5,
+              "record_refs": [
+                "70b55bb4-b27c-50ad-9a26-50b56fda1368",
+                "b776db70-da45-53d9-843a-c2cda0e8fa6b",
+                "f3fa66bc-1674-5634-9236-a1e22ec40311",
+                "2cdd8ada-a2fd-5a3b-a666-39313bd0e706",
+                "172ee32e-2579-5d28-9cdb-d321eb36225c"
+              ],
+              "start": "2026-10-25",
+              "value": 12.0
+            }
+          }
+        },
+        {
+          "kind": "resting_heart_rate_bpm",
+          "expected_after_code": "stepwise_falling",
+          "actual_code": "falling",
+          "conclusion": "日静息心率在已记录的 6 个周期中逐次回落，各期代表值范围 50.0 bpm–53.0 bpm。上期 51.0 bpm → 本期 50.0 bpm（−1.0 bpm），低于本期之前的记录范围。本期仅覆盖 2 个实际记录日，不代表其余日期。",
+          "trajectory": {
+            "code": "falling",
+            "effective_periods": 6,
+            "limitations": [
+              "方向仅描述这些记录；不代表超出测量误差、生理改善或统计显著。"
+            ],
+            "ordered_runs": [
+              {
+                "changes": 3,
+                "direction": "falling",
+                "end": "2026-11-23T00:00:00+08:00",
+                "first_value": 53.0,
+                "last_value": 50.0,
+                "start": "2026-10-26T00:00:00+08:00"
+              }
+            ],
+            "rule": "ordered_calendar_medians_fixed_halves_and_all_adjacent_sign_runs",
+            "stages": [
+              {
+                "direction": "level",
+                "effective_periods": 2,
+                "end": "2026-11-02T00:00:00+08:00",
+                "median": 53.0,
+                "start": "2026-10-05T00:00:00+08:00",
+                "title": "早段",
+                "values": [
+                  53.0,
+                  53.0
+                ]
+              },
+              {
+                "direction": "falling",
+                "effective_periods": 4,
+                "end": "2026-11-30T00:00:00+08:00",
+                "median": 51.5,
+                "start": "2026-11-02T00:00:00+08:00",
+                "title": "近段",
+                "values": [
+                  52.0,
+                  52.0,
+                  51.0,
+                  50.0
+                ]
+              }
+            ],
+            "summary": "日静息心率在已记录的 6 个周期中逐次回落，各期代表值范围 50.0 bpm–53.0 bpm。"
+          },
+          "comparison": {
+            "current": 50.0,
+            "current_period": {
+              "end": "2026-11-29T23:00:00+08:00",
+              "start": "2026-11-23T00:00:00+08:00"
+            },
+            "difference": -1.0,
+            "position": "below_prior_range",
+            "previous": 51.0,
+            "previous_period": {
+              "end": "2026-11-22T23:00:00+08:00",
+              "start": "2026-11-16T00:00:00+08:00"
+            },
+            "previous_scope": "same_elapsed_local_calendar_length_capped_at_prior_end",
+            "reference": {
+              "end_exclusive": "2026-11-23T00:00:00+08:00",
+              "max": 53.0,
+              "min": 51.0,
+              "n": 15,
+              "record_refs": [
+                "health_sample:3",
+                "health_sample:2",
+                "health_sample:1",
+                "health_sample:13",
+                "health_sample:12",
+                "health_sample:11",
+                "health_sample:23",
+                "health_sample:22",
+                "health_sample:21",
+                "health_sample:33",
+                "health_sample:32",
+                "health_sample:31",
+                "health_sample:43",
+                "health_sample:42",
+                "health_sample:41"
+              ],
+              "start": "2026-10-23",
+              "value": 52.0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "case": "week-fluctuating",
+      "values": [
+        10,
+        11,
+        10,
+        11,
+        11,
+        10
+      ],
+      "missing_period_indices": [],
+      "period": "week",
+      "report_id": "9c77b0ad3840b81c69f8d2138afd2ee4ce7856737a6a9bc5075714def19f4760",
+      "report_version": "joint-period-report-4.0.0",
+      "fields": {
+        "cutoff_time": "2026-11-29T23:00:00+08:00",
+        "timezone": "Asia/Shanghai",
+        "period": "week",
+        "data": "synthetic_only",
+        "sessions": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "training_dates": [
+          "2026-10-25",
+          "2026-11-01",
+          "2026-11-08",
+          "2026-11-15",
+          "2026-11-22",
+          "2026-11-29"
+        ]
+      },
+      "full_reopen_sha256": "6d82d7740415b68d38fa5125a9e5fa7f70dadf507b764db4fe8b7eacc449c08e",
+      "markdown_sha256": "8680de0e02836d6aa3aeade831923c7088ff56d9774dcee58481a31052563432",
+      "markdown_file": "week-fluctuating.md",
+      "findings": [
+        "上斜史密斯卧推（单边片重 30 kg，原第 1 组）在 10 次–11 次 之间反复波动，单次升降不能概括为持续变化。上期 11 → 本期 10 次（-1），仍在本期之前的记录范围内。本期只有 1 场可比训练，这个值只代表该场，不能概括整期水平。",
+        "上斜史密斯卧推（单边片重 30 kg，原第 2 组）在 9 次–10 次 之间反复波动，单次升降不能概括为持续变化。上期 10 → 本期 9 次（-1），仍在本期之前的记录范围内。本期只有 1 场可比训练，这个值只代表该场，不能概括整期水平。",
+        "日静息心率在 50.0 bpm–51.0 bpm 之间反复波动，单次升降不能概括为持续变化。上期 51.0 bpm → 本期 50.0 bpm（−1.0 bpm），仍在本期之前的记录范围内。本期仅覆盖 2 个实际记录日，不代表其余日期。"
+      ],
+      "original_frozen_report_exact": false,
+      "series": [
+        {
+          "kind": "strength_repetitions",
+          "expected_after_code": "fluctuating",
+          "actual_code": "fluctuating",
+          "conclusion": "上斜史密斯卧推（单边片重 30 kg，原第 1 组）在 10 次–11 次 之间反复波动，单次升降不能概括为持续变化。上期 11 → 本期 10 次（-1），仍在本期之前的记录范围内。本期只有 1 场可比训练，这个值只代表该场，不能概括整期水平。",
+          "trajectory": {
+            "code": "fluctuating",
+            "effective_periods": 6,
+            "limitations": [
+              "方向仅描述这些记录；不代表超出测量误差、生理改善或统计显著。"
+            ],
+            "ordered_runs": [
+              {
+                "changes": 1,
+                "direction": "rising",
+                "end": "2026-10-26T00:00:00+08:00",
+                "first_value": 10.0,
+                "last_value": 11.0,
+                "start": "2026-10-19T00:00:00+08:00"
+              },
+              {
+                "changes": 1,
+                "direction": "falling",
+                "end": "2026-11-02T00:00:00+08:00",
+                "first_value": 11.0,
+                "last_value": 10.0,
+                "start": "2026-10-26T00:00:00+08:00"
+              },
+              {
+                "changes": 1,
+                "direction": "rising",
+                "end": "2026-11-09T00:00:00+08:00",
+                "first_value": 10.0,
+                "last_value": 11.0,
+                "start": "2026-11-02T00:00:00+08:00"
+              },
+              {
+                "changes": 1,
+                "direction": "falling",
+                "end": "2026-11-23T00:00:00+08:00",
+                "first_value": 11.0,
+                "last_value": 10.0,
+                "start": "2026-11-16T00:00:00+08:00"
+              }
+            ],
+            "rule": "ordered_calendar_medians_fixed_halves_and_all_adjacent_sign_runs",
+            "stages": [
+              {
+                "direction": "rising",
+                "effective_periods": 2,
+                "end": "2026-11-02T00:00:00+08:00",
+                "median": 10.5,
+                "start": "2026-10-05T00:00:00+08:00",
+                "title": "早段",
+                "values": [
+                  10.0,
+                  11.0
+                ]
+              },
+              {
+                "direction": "fluctuating",
+                "effective_periods": 4,
+                "end": "2026-11-30T00:00:00+08:00",
+                "median": 10.5,
+                "start": "2026-11-02T00:00:00+08:00",
+                "title": "近段",
+                "values": [
+                  10.0,
+                  11.0,
+                  11.0,
+                  10.0
+                ]
+              }
+            ],
+            "summary": "上斜史密斯卧推（单边片重 30 kg，原第 1 组）在 10 次–11 次 之间反复波动，单次升降不能概括为持续变化。"
+          },
+          "comparison": {
+            "current": 10.0,
+            "current_period": {
+              "end": "2026-11-29T23:00:00+08:00",
+              "start": "2026-11-23T00:00:00+08:00"
+            },
+            "difference": -1.0,
+            "position": "within_prior_range",
+            "previous": 11.0,
+            "previous_period": {
+              "end": "2026-11-22T23:00:00+08:00",
+              "start": "2026-11-16T00:00:00+08:00"
+            },
+            "previous_scope": "same_elapsed_local_calendar_length_capped_at_prior_end",
+            "reference": {
+              "end_exclusive": "2026-11-23T00:00:00+08:00",
+              "max": 11.0,
+              "min": 10.0,
+              "n": 5,
+              "record_refs": [
+                "89bdfe7a-154a-580c-ba70-2f594fe495eb",
+                "dd75f19d-4d67-5db6-a5bd-b383018ba6c5",
+                "09728069-a81f-56ab-86cc-ecf312a41925",
+                "5fcccded-88f6-5b39-a74c-aca547d40150",
+                "ec6d1289-a755-541b-9238-ce06ec59f766"
+              ],
+              "start": "2026-10-25",
+              "value": 11.0
+            }
+          }
+        },
+        {
+          "kind": "resting_heart_rate_bpm",
+          "expected_after_code": "fluctuating",
+          "actual_code": "fluctuating",
+          "conclusion": "日静息心率在 50.0 bpm–51.0 bpm 之间反复波动，单次升降不能概括为持续变化。上期 51.0 bpm → 本期 50.0 bpm（−1.0 bpm），仍在本期之前的记录范围内。本期仅覆盖 2 个实际记录日，不代表其余日期。",
+          "trajectory": {
+            "code": "fluctuating",
+            "effective_periods": 6,
+            "limitations": [
+              "方向仅描述这些记录；不代表超出测量误差、生理改善或统计显著。"
+            ],
+            "ordered_runs": [
+              {
+                "changes": 1,
+                "direction": "rising",
+                "end": "2026-10-26T00:00:00+08:00",
+                "first_value": 50.0,
+                "last_value": 51.0,
+                "start": "2026-10-19T00:00:00+08:00"
+              },
+              {
+                "changes": 1,
+                "direction": "falling",
+                "end": "2026-11-02T00:00:00+08:00",
+                "first_value": 51.0,
+                "last_value": 50.0,
+                "start": "2026-10-26T00:00:00+08:00"
+              },
+              {
+                "changes": 1,
+                "direction": "rising",
+                "end": "2026-11-09T00:00:00+08:00",
+                "first_value": 50.0,
+                "last_value": 51.0,
+                "start": "2026-11-02T00:00:00+08:00"
+              },
+              {
+                "changes": 1,
+                "direction": "falling",
+                "end": "2026-11-23T00:00:00+08:00",
+                "first_value": 51.0,
+                "last_value": 50.0,
+                "start": "2026-11-16T00:00:00+08:00"
+              }
+            ],
+            "rule": "ordered_calendar_medians_fixed_halves_and_all_adjacent_sign_runs",
+            "stages": [
+              {
+                "direction": "rising",
+                "effective_periods": 2,
+                "end": "2026-11-02T00:00:00+08:00",
+                "median": 50.5,
+                "start": "2026-10-05T00:00:00+08:00",
+                "title": "早段",
+                "values": [
+                  50.0,
+                  51.0
+                ]
+              },
+              {
+                "direction": "fluctuating",
+                "effective_periods": 4,
+                "end": "2026-11-30T00:00:00+08:00",
+                "median": 50.5,
+                "start": "2026-11-02T00:00:00+08:00",
+                "title": "近段",
+                "values": [
+                  50.0,
+                  51.0,
+                  51.0,
+                  50.0
+                ]
+              }
+            ],
+            "summary": "日静息心率在 50.0 bpm–51.0 bpm 之间反复波动，单次升降不能概括为持续变化。"
+          },
+          "comparison": {
+            "current": 50.0,
+            "current_period": {
+              "end": "2026-11-29T23:00:00+08:00",
+              "start": "2026-11-23T00:00:00+08:00"
+            },
+            "difference": -1.0,
+            "position": "within_prior_range",
+            "previous": 51.0,
+            "previous_period": {
+              "end": "2026-11-22T23:00:00+08:00",
+              "start": "2026-11-16T00:00:00+08:00"
+            },
+            "previous_scope": "same_elapsed_local_calendar_length_capped_at_prior_end",
+            "reference": {
+              "end_exclusive": "2026-11-23T00:00:00+08:00",
+              "max": 51.0,
+              "min": 50.0,
+              "n": 15,
+              "record_refs": [
+                "health_sample:3",
+                "health_sample:2",
+                "health_sample:1",
+                "health_sample:13",
+                "health_sample:12",
+                "health_sample:11",
+                "health_sample:23",
+                "health_sample:22",
+                "health_sample:21",
+                "health_sample:33",
+                "health_sample:32",
+                "health_sample:31",
+                "health_sample:43",
+                "health_sample:42",
+                "health_sample:41"
+              ],
+              "start": "2026-10-23",
+              "value": 51.0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "case": "week-missing-weeks",
+      "values": [
+        13,
+        0,
+        0,
+        0,
+        0,
+        12
+      ],
+      "missing_period_indices": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "period": "week",
+      "report_id": "01875047a48d63b7ff6933696b53b98ef519a8e36698ba5c0d43f0000b1bf939",
+      "report_version": "joint-period-report-4.0.0",
+      "fields": {
+        "cutoff_time": "2026-11-29T23:00:00+08:00",
+        "timezone": "Asia/Shanghai",
+        "period": "week",
+        "data": "synthetic_only",
+        "sessions": [
+          1,
+          2
+        ],
+        "training_dates": [
+          "2026-10-25",
+          "2026-11-29"
+        ]
+      },
+      "full_reopen_sha256": "b2fec70d38d8c7b6bb96c35f6e7c96a0d816b9cb970f9fd5b96dd7a864db1d44",
+      "markdown_sha256": "af7766f305c86c71a450450119d2c0840bd3da253879b2ca4cfdcc97ac766a39",
+      "markdown_file": "week-missing-weeks.md",
+      "findings": [
+        "上斜史密斯卧推（单边片重 30 kg，原第 1 组）仅有 2 个有效周期，按实际日期查看，尚不足以概括多期走势。本期或上期没有可比记录，环比留空。本期只有 1 场可比训练，这个值只代表该场，不能概括整期水平。",
+        "上斜史密斯卧推（单边片重 30 kg，原第 2 组）仅有 2 个有效周期，按实际日期查看，尚不足以概括多期走势。本期或上期没有可比记录，环比留空。本期只有 1 场可比训练，这个值只代表该场，不能概括整期水平。",
+        "日静息心率仅有 2 个有效周期，按实际日期查看，尚不足以概括多期走势。本期或上期没有可比记录，环比留空。本期仅覆盖 2 个实际记录日，不代表其余日期。"
+      ],
+      "original_frozen_report_exact": false,
+      "series": [
+        {
+          "kind": "strength_repetitions",
+          "expected_after_code": "gapped",
+          "actual_code": "sparse",
+          "conclusion": "上斜史密斯卧推（单边片重 30 kg，原第 1 组）仅有 2 个有效周期，按实际日期查看，尚不足以概括多期走势。本期或上期没有可比记录，环比留空。本期只有 1 场可比训练，这个值只代表该场，不能概括整期水平。",
+          "trajectory": {
+            "code": "sparse",
+            "effective_periods": 2,
+            "limitations": [
+              "方向仅描述这些记录；不代表超出测量误差、生理改善或统计显著。"
+            ],
+            "ordered_runs": [
+              {
+                "changes": 1,
+                "direction": "falling",
+                "end": "2026-11-23T00:00:00+08:00",
+                "first_value": 13.0,
+                "last_value": 12.0,
+                "start": "2026-10-19T00:00:00+08:00"
+              }
+            ],
+            "rule": "ordered_calendar_medians_fixed_halves_and_all_adjacent_sign_runs",
+            "stages": [
+              {
+                "direction": "insufficient",
+                "effective_periods": 1,
+                "end": "2026-11-02T00:00:00+08:00",
+                "median": 13.0,
+                "start": "2026-10-05T00:00:00+08:00",
+                "title": "早段",
+                "values": [
+                  13.0
+                ]
+              },
+              {
+                "direction": "insufficient",
+                "effective_periods": 1,
+                "end": "2026-11-30T00:00:00+08:00",
+                "median": 12.0,
+                "start": "2026-11-02T00:00:00+08:00",
+                "title": "近段",
+                "values": [
+                  12.0
+                ]
+              }
+            ],
+            "summary": "上斜史密斯卧推（单边片重 30 kg，原第 1 组）仅有 2 个有效周期，按实际日期查看，尚不足以概括多期走势。"
+          },
+          "comparison": {
+            "current": 12.0,
+            "current_period": {
+              "end": "2026-11-29T23:00:00+08:00",
+              "start": "2026-11-23T00:00:00+08:00"
+            },
+            "difference": null,
+            "position": "below_prior_range",
+            "previous": null,
+            "previous_period": {
+              "end": "2026-11-22T23:00:00+08:00",
+              "start": "2026-11-16T00:00:00+08:00"
+            },
+            "previous_scope": "same_elapsed_local_calendar_length_capped_at_prior_end",
+            "reference": {
+              "end_exclusive": "2026-11-23T00:00:00+08:00",
+              "max": 13.0,
+              "min": 13.0,
+              "n": 1,
+              "record_refs": [
+                "45c7c347-3151-5276-9446-7cfbc9d2a4fb"
+              ],
+              "start": "2026-10-25",
+              "value": 13.0
+            }
+          }
+        },
+        {
+          "kind": "resting_heart_rate_bpm",
+          "expected_after_code": "gapped",
+          "actual_code": "sparse",
+          "conclusion": "日静息心率仅有 2 个有效周期，按实际日期查看，尚不足以概括多期走势。本期或上期没有可比记录，环比留空。本期仅覆盖 2 个实际记录日，不代表其余日期。",
+          "trajectory": {
+            "code": "sparse",
+            "effective_periods": 2,
+            "limitations": [
+              "方向仅描述这些记录；不代表超出测量误差、生理改善或统计显著。"
+            ],
+            "ordered_runs": [
+              {
+                "changes": 1,
+                "direction": "falling",
+                "end": "2026-11-23T00:00:00+08:00",
+                "first_value": 53.0,
+                "last_value": 52.0,
+                "start": "2026-10-19T00:00:00+08:00"
+              }
+            ],
+            "rule": "ordered_calendar_medians_fixed_halves_and_all_adjacent_sign_runs",
+            "stages": [
+              {
+                "direction": "insufficient",
+                "effective_periods": 1,
+                "end": "2026-11-02T00:00:00+08:00",
+                "median": 53.0,
+                "start": "2026-10-05T00:00:00+08:00",
+                "title": "早段",
+                "values": [
+                  53.0
+                ]
+              },
+              {
+                "direction": "insufficient",
+                "effective_periods": 1,
+                "end": "2026-11-30T00:00:00+08:00",
+                "median": 52.0,
+                "start": "2026-11-02T00:00:00+08:00",
+                "title": "近段",
+                "values": [
+                  52.0
+                ]
+              }
+            ],
+            "summary": "日静息心率仅有 2 个有效周期，按实际日期查看，尚不足以概括多期走势。"
+          },
+          "comparison": {
+            "current": 52.0,
+            "current_period": {
+              "end": "2026-11-29T23:00:00+08:00",
+              "start": "2026-11-23T00:00:00+08:00"
+            },
+            "difference": null,
+            "position": "below_prior_range",
+            "previous": null,
+            "previous_period": {
+              "end": "2026-11-22T23:00:00+08:00",
+              "start": "2026-11-16T00:00:00+08:00"
+            },
+            "previous_scope": "same_elapsed_local_calendar_length_capped_at_prior_end",
+            "reference": {
+              "end_exclusive": "2026-11-23T00:00:00+08:00",
+              "max": 53.0,
+              "min": 53.0,
+              "n": 3,
+              "record_refs": [
+                "health_sample:3",
+                "health_sample:2",
+                "health_sample:1"
+              ],
+              "start": "2026-10-23",
+              "value": 53.0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "case": "month-same-level",
+      "values": [
+        13,
+        13,
+        13,
+        13,
+        13,
+        13
+      ],
+      "missing_period_indices": [],
+      "period": "month",
+      "report_id": "9977d48b02de1f314f43339f12c38f59267cfa781ef53b3dd6a4e55d14b5706a",
+      "report_version": "joint-period-report-4.0.0",
+      "fields": {
+        "cutoff_time": "2026-11-29T23:00:00+08:00",
+        "timezone": "Asia/Shanghai",
+        "period": "month",
+        "data": "synthetic_only",
+        "sessions": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18
+        ],
+        "training_dates": [
+          "2026-06-06",
+          "2026-06-15",
+          "2026-06-24",
+          "2026-07-06",
+          "2026-07-15",
+          "2026-07-24",
+          "2026-08-06",
+          "2026-08-15",
+          "2026-08-24",
+          "2026-09-06",
+          "2026-09-15",
+          "2026-09-24",
+          "2026-10-06",
+          "2026-10-15",
+          "2026-10-24",
+          "2026-11-06",
+          "2026-11-15",
+          "2026-11-24"
+        ]
+      },
+      "full_reopen_sha256": "d34d30e490a0917264f5703bdbf9440e1f2816dbe360ec8d49b36b0d66f00b4d",
+      "markdown_sha256": "fbbb1537648d45793f84193165d9ea2ac37a765d280b2bf63b290091494246b7",
+      "markdown_file": "month-same-level.md",
+      "findings": [
+        "上斜史密斯卧推（单边片重 30 kg，原第 1 组）在已记录的 6 个周期中保持同一水平，各期代表值范围 13 次–13 次。上期 13 → 本期 13 次（+0），仍在本期之前的记录范围内。",
+        "上斜史密斯卧推（单边片重 30 kg，原第 2 组）在已记录的 6 个周期中保持同一水平，各期代表值范围 12 次–12 次。上期 12 → 本期 12 次（+0），仍在本期之前的记录范围内。",
+        "日静息心率在已记录的 6 个周期中保持同一水平，各期代表值范围 53.0 bpm–53.0 bpm。上期 53.0 bpm → 本期 53.0 bpm（+0.0 bpm），仍在本期之前的记录范围内。本期仅覆盖 3 个实际记录日，不代表其余日期。"
+      ],
+      "original_frozen_report_exact": false,
+      "series": [
+        {
+          "kind": "strength_repetitions",
+          "expected_after_code": "level",
+          "actual_code": "level",
+          "conclusion": "上斜史密斯卧推（单边片重 30 kg，原第 1 组）在已记录的 6 个周期中保持同一水平，各期代表值范围 13 次–13 次。上期 13 → 本期 13 次（+0），仍在本期之前的记录范围内。",
+          "trajectory": {
+            "code": "level",
+            "effective_periods": 6,
+            "limitations": [
+              "方向仅描述这些记录；不代表超出测量误差、生理改善或统计显著。"
+            ],
+            "ordered_runs": [],
+            "rule": "ordered_calendar_medians_fixed_halves_and_all_adjacent_sign_runs",
+            "stages": [
+              {
+                "direction": "level",
+                "effective_periods": 3,
+                "end": "2026-09-01T00:00:00+08:00",
+                "median": 13.0,
+                "start": "2026-06-01T00:00:00+08:00",
+                "title": "早段",
+                "values": [
+                  13.0,
+                  13.0,
+                  13.0
+                ]
+              },
+              {
+                "direction": "level",
+                "effective_periods": 3,
+                "end": "2026-12-01T00:00:00+08:00",
+                "median": 13.0,
+                "start": "2026-09-01T00:00:00+08:00",
+                "title": "近段",
+                "values": [
+                  13.0,
+                  13.0,
+                  13.0
+                ]
+              }
+            ],
+            "summary": "上斜史密斯卧推（单边片重 30 kg，原第 1 组）在已记录的 6 个周期中保持同一水平，各期代表值范围 13 次–13 次。"
+          },
+          "comparison": {
+            "current": 13.0,
+            "current_period": {
+              "end": "2026-11-29T23:00:00+08:00",
+              "start": "2026-11-01T00:00:00+08:00"
+            },
+            "difference": 0.0,
+            "position": "within_prior_range",
+            "previous": 13.0,
+            "previous_period": {
+              "end": "2026-10-29T23:00:00+08:00",
+              "start": "2026-10-01T00:00:00+08:00"
+            },
+            "previous_scope": "same_elapsed_local_calendar_length_capped_at_prior_end",
+            "reference": {
+              "end_exclusive": "2026-11-01T00:00:00+08:00",
+              "max": 14.0,
+              "min": 13.0,
+              "n": 15,
+              "record_refs": [
+                "96f37c60-5605-5f5a-b093-d796b97dda8a",
+                "57025488-2707-545b-a11d-a981180074ec",
+                "9c3143a2-49ee-5b9e-9b3e-ca2fda3fb609",
+                "1393b00a-f1c1-58b6-939d-b03a81cd6105",
+                "6bf3bf65-41cf-5112-8c6f-3ac8ff006cc2",
+                "72f640e9-c5d1-5c12-b04d-a26e70916d89",
+                "14010e0e-dd3d-5899-82d6-94fa792dca2a",
+                "2371efc9-ec5b-5288-bc07-23a1557a0763",
+                "0f86e95c-68a0-5a48-8bd7-a188e252ddd7",
+                "9b9e8c66-3bd2-5c5d-a063-081996689aa6",
+                "836f6817-e2ff-584c-b8a5-5e7e40d8e924",
+                "9f0b75f9-d615-5655-851a-26de8a9db59e",
+                "f1b6d03b-11e9-5f4d-b4af-23e5a43f39e6",
+                "1cdf6d88-6e3c-5f0e-ae6b-c40de6cb626a",
+                "3003c027-ea4e-5522-aa4b-52b10eea2ce9"
+              ],
+              "start": "2026-06-06",
+              "value": 13.0
+            }
+          }
+        },
+        {
+          "kind": "resting_heart_rate_bpm",
+          "expected_after_code": "level",
+          "actual_code": "level",
+          "conclusion": "日静息心率在已记录的 6 个周期中保持同一水平，各期代表值范围 53.0 bpm–53.0 bpm。上期 53.0 bpm → 本期 53.0 bpm（+0.0 bpm），仍在本期之前的记录范围内。本期仅覆盖 3 个实际记录日，不代表其余日期。",
+          "trajectory": {
+            "code": "level",
+            "effective_periods": 6,
+            "limitations": [
+              "方向仅描述这些记录；不代表超出测量误差、生理改善或统计显著。"
+            ],
+            "ordered_runs": [],
+            "rule": "ordered_calendar_medians_fixed_halves_and_all_adjacent_sign_runs",
+            "stages": [
+              {
+                "direction": "level",
+                "effective_periods": 3,
+                "end": "2026-09-01T00:00:00+08:00",
+                "median": 53.0,
+                "start": "2026-06-01T00:00:00+08:00",
+                "title": "早段",
+                "values": [
+                  53.0,
+                  53.0,
+                  53.0
+                ]
+              },
+              {
+                "direction": "level",
+                "effective_periods": 3,
+                "end": "2026-12-01T00:00:00+08:00",
+                "median": 53.0,
+                "start": "2026-09-01T00:00:00+08:00",
+                "title": "近段",
+                "values": [
+                  53.0,
+                  53.0,
+                  53.0
+                ]
+              }
+            ],
+            "summary": "日静息心率在已记录的 6 个周期中保持同一水平，各期代表值范围 53.0 bpm–53.0 bpm。"
+          },
+          "comparison": {
+            "current": 53.0,
+            "current_period": {
+              "end": "2026-11-29T23:00:00+08:00",
+              "start": "2026-11-01T00:00:00+08:00"
+            },
+            "difference": 0.0,
+            "position": "within_prior_range",
+            "previous": 53.0,
+            "previous_period": {
+              "end": "2026-10-29T23:00:00+08:00",
+              "start": "2026-10-01T00:00:00+08:00"
+            },
+            "previous_scope": "same_elapsed_local_calendar_length_capped_at_prior_end",
+            "reference": {
+              "end_exclusive": "2026-11-01T00:00:00+08:00",
+              "max": 53.0,
+              "min": 53.0,
+              "n": 15,
+              "record_refs": [
+                "health_sample:3",
+                "health_sample:2",
+                "health_sample:1",
+                "health_sample:13",
+                "health_sample:12",
+                "health_sample:11",
+                "health_sample:23",
+                "health_sample:22",
+                "health_sample:21",
+                "health_sample:33",
+                "health_sample:32",
+                "health_sample:31",
+                "health_sample:43",
+                "health_sample:42",
+                "health_sample:41"
+              ],
+              "start": "2026-06-04",
+              "value": 53.0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "case": "month-first-drop",
+      "values": [
+        13,
+        13,
+        13,
+        13,
+        13,
+        12
+      ],
+      "missing_period_indices": [],
+      "period": "month",
+      "report_id": "9a5e65e31790fb15bb0e51932d7ccfbda16557b81944461ccdb1d12d97310c28",
+      "report_version": "joint-period-report-4.0.0",
+      "fields": {
+        "cutoff_time": "2026-11-29T23:00:00+08:00",
+        "timezone": "Asia/Shanghai",
+        "period": "month",
+        "data": "synthetic_only",
+        "sessions": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18
+        ],
+        "training_dates": [
+          "2026-06-06",
+          "2026-06-15",
+          "2026-06-24",
+          "2026-07-06",
+          "2026-07-15",
+          "2026-07-24",
+          "2026-08-06",
+          "2026-08-15",
+          "2026-08-24",
+          "2026-09-06",
+          "2026-09-15",
+          "2026-09-24",
+          "2026-10-06",
+          "2026-10-15",
+          "2026-10-24",
+          "2026-11-06",
+          "2026-11-15",
+          "2026-11-24"
+        ]
+      },
+      "full_reopen_sha256": "7780c7bb27f2e2376020c3782b948d5d596a23acf31b9ac8524f1997ade582b3",
+      "markdown_sha256": "13fd3fd31a98201a6a8a7397e42e4ab5e551f9728cc5f618adebcba111597909",
+      "markdown_file": "month-first-drop.md",
+      "findings": [
+        "上斜史密斯卧推（单边片重 30 kg，原第 1 组）在已记录的 6 个周期中逐次回落，各期代表值范围 12 次–13 次。上期 13 → 本期 12 次（-1），低于本期之前的记录范围。",
+        "上斜史密斯卧推（单边片重 30 kg，原第 2 组）在已记录的 6 个周期中逐次回落，各期代表值范围 11 次–12 次。上期 12 → 本期 11 次（-1），低于本期之前的记录范围。",
+        "日静息心率在已记录的 6 个周期中逐次回落，各期代表值范围 52.0 bpm–53.0 bpm。上期 53.0 bpm → 本期 52.0 bpm（−1.0 bpm），低于本期之前的记录范围。本期仅覆盖 3 个实际记录日，不代表其余日期。"
+      ],
+      "original_frozen_report_exact": false,
+      "series": [
+        {
+          "kind": "strength_repetitions",
+          "expected_after_code": "single_fall",
+          "actual_code": "falling",
+          "conclusion": "上斜史密斯卧推（单边片重 30 kg，原第 1 组）在已记录的 6 个周期中逐次回落，各期代表值范围 12 次–13 次。上期 13 → 本期 12 次（-1），低于本期之前的记录范围。",
+          "trajectory": {
+            "code": "falling",
+            "effective_periods": 6,
+            "limitations": [
+              "方向仅描述这些记录；不代表超出测量误差、生理改善或统计显著。"
+            ],
+            "ordered_runs": [
+              {
+                "changes": 1,
+                "direction": "falling",
+                "end": "2026-11-01T00:00:00+08:00",
+                "first_value": 13.0,
+                "last_value": 12.0,
+                "start": "2026-10-01T00:00:00+08:00"
+              }
+            ],
+            "rule": "ordered_calendar_medians_fixed_halves_and_all_adjacent_sign_runs",
+            "stages": [
+              {
+                "direction": "level",
+                "effective_periods": 3,
+                "end": "2026-09-01T00:00:00+08:00",
+                "median": 13.0,
+                "start": "2026-06-01T00:00:00+08:00",
+                "title": "早段",
+                "values": [
+                  13.0,
+                  13.0,
+                  13.0
+                ]
+              },
+              {
+                "direction": "falling",
+                "effective_periods": 3,
+                "end": "2026-12-01T00:00:00+08:00",
+                "median": 13.0,
+                "start": "2026-09-01T00:00:00+08:00",
+                "title": "近段",
+                "values": [
+                  13.0,
+                  13.0,
+                  12.0
+                ]
+              }
+            ],
+            "summary": "上斜史密斯卧推（单边片重 30 kg，原第 1 组）在已记录的 6 个周期中逐次回落，各期代表值范围 12 次–13 次。"
+          },
+          "comparison": {
+            "current": 12.0,
+            "current_period": {
+              "end": "2026-11-29T23:00:00+08:00",
+              "start": "2026-11-01T00:00:00+08:00"
+            },
+            "difference": -1.0,
+            "position": "below_prior_range",
+            "previous": 13.0,
+            "previous_period": {
+              "end": "2026-10-29T23:00:00+08:00",
+              "start": "2026-10-01T00:00:00+08:00"
+            },
+            "previous_scope": "same_elapsed_local_calendar_length_capped_at_prior_end",
+            "reference": {
+              "end_exclusive": "2026-11-01T00:00:00+08:00",
+              "max": 14.0,
+              "min": 13.0,
+              "n": 15,
+              "record_refs": [
+                "cfcbc18e-7b9c-54ad-ac08-5c1e71d039b2",
+                "748b660e-ab56-5c81-a55b-c09dc63ff5f8",
+                "80beaf9e-3c62-54af-9b76-f1c25f6f2b32",
+                "14654ed8-68fa-596c-8990-6dcc653378c0",
+                "94cb533c-4d91-57c6-ab04-f89c78f42d5a",
+                "32f810d1-b01d-5dd2-963b-64007c67b7a6",
+                "2f32e1a5-8bef-50ac-a07e-90357c164012",
+                "280649e3-4929-53b9-ad92-aa25ca68a9e4",
+                "a871ea90-4ede-5f1a-b21a-8641ee7d5ebb",
+                "a3c0a51e-4163-5eb3-b042-2251b816490c",
+                "79116671-2d3a-53b4-8d32-d5219b718277",
+                "55ae6f03-cd63-5095-afa3-d9662e15a4e5",
+                "d8809e96-9b56-5f64-bacf-c559ec59a5b6",
+                "2f4d8e8e-d15e-5f14-9833-4dcb2da0fb4b",
+                "e9112072-adf4-572f-b2fd-a793217deed2"
+              ],
+              "start": "2026-06-06",
+              "value": 13.0
+            }
+          }
+        },
+        {
+          "kind": "resting_heart_rate_bpm",
+          "expected_after_code": "single_fall",
+          "actual_code": "falling",
+          "conclusion": "日静息心率在已记录的 6 个周期中逐次回落，各期代表值范围 52.0 bpm–53.0 bpm。上期 53.0 bpm → 本期 52.0 bpm（−1.0 bpm），低于本期之前的记录范围。本期仅覆盖 3 个实际记录日，不代表其余日期。",
+          "trajectory": {
+            "code": "falling",
+            "effective_periods": 6,
+            "limitations": [
+              "方向仅描述这些记录；不代表超出测量误差、生理改善或统计显著。"
+            ],
+            "ordered_runs": [
+              {
+                "changes": 1,
+                "direction": "falling",
+                "end": "2026-11-01T00:00:00+08:00",
+                "first_value": 53.0,
+                "last_value": 52.0,
+                "start": "2026-10-01T00:00:00+08:00"
+              }
+            ],
+            "rule": "ordered_calendar_medians_fixed_halves_and_all_adjacent_sign_runs",
+            "stages": [
+              {
+                "direction": "level",
+                "effective_periods": 3,
+                "end": "2026-09-01T00:00:00+08:00",
+                "median": 53.0,
+                "start": "2026-06-01T00:00:00+08:00",
+                "title": "早段",
+                "values": [
+                  53.0,
+                  53.0,
+                  53.0
+                ]
+              },
+              {
+                "direction": "falling",
+                "effective_periods": 3,
+                "end": "2026-12-01T00:00:00+08:00",
+                "median": 53.0,
+                "start": "2026-09-01T00:00:00+08:00",
+                "title": "近段",
+                "values": [
+                  53.0,
+                  53.0,
+                  52.0
+                ]
+              }
+            ],
+            "summary": "日静息心率在已记录的 6 个周期中逐次回落，各期代表值范围 52.0 bpm–53.0 bpm。"
+          },
+          "comparison": {
+            "current": 52.0,
+            "current_period": {
+              "end": "2026-11-29T23:00:00+08:00",
+              "start": "2026-11-01T00:00:00+08:00"
+            },
+            "difference": -1.0,
+            "position": "below_prior_range",
+            "previous": 53.0,
+            "previous_period": {
+              "end": "2026-10-29T23:00:00+08:00",
+              "start": "2026-10-01T00:00:00+08:00"
+            },
+            "previous_scope": "same_elapsed_local_calendar_length_capped_at_prior_end",
+            "reference": {
+              "end_exclusive": "2026-11-01T00:00:00+08:00",
+              "max": 53.0,
+              "min": 53.0,
+              "n": 15,
+              "record_refs": [
+                "health_sample:3",
+                "health_sample:2",
+                "health_sample:1",
+                "health_sample:13",
+                "health_sample:12",
+                "health_sample:11",
+                "health_sample:23",
+                "health_sample:22",
+                "health_sample:21",
+                "health_sample:33",
+                "health_sample:32",
+                "health_sample:31",
+                "health_sample:43",
+                "health_sample:42",
+                "health_sample:41"
+              ],
+              "start": "2026-06-04",
+              "value": 53.0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "case": "month-one-rise-flat",
+      "values": [
+        10,
+        10,
+        10,
+        11,
+        11,
+        11
+      ],
+      "missing_period_indices": [],
+      "period": "month",
+      "report_id": "4a20eefb7d3f258afcfe425cb7aea8741078c818d58477c864ba4b4a7123078b",
+      "report_version": "joint-period-report-4.0.0",
+      "fields": {
+        "cutoff_time": "2026-11-29T23:00:00+08:00",
+        "timezone": "Asia/Shanghai",
+        "period": "month",
+        "data": "synthetic_only",
+        "sessions": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18
+        ],
+        "training_dates": [
+          "2026-06-06",
+          "2026-06-15",
+          "2026-06-24",
+          "2026-07-06",
+          "2026-07-15",
+          "2026-07-24",
+          "2026-08-06",
+          "2026-08-15",
+          "2026-08-24",
+          "2026-09-06",
+          "2026-09-15",
+          "2026-09-24",
+          "2026-10-06",
+          "2026-10-15",
+          "2026-10-24",
+          "2026-11-06",
+          "2026-11-15",
+          "2026-11-24"
+        ]
+      },
+      "full_reopen_sha256": "7171b6fad03cf08a6ac02fe1fcdaf8150a3ba6238fc7e4624a3c6a0aba6ccaa6",
+      "markdown_sha256": "f0ba1033de240ed8cef5c5f6919f09447bf05a832dcd78e96af4036cafe58769",
+      "markdown_file": "month-one-rise-flat.md",
+      "findings": [
+        "上斜史密斯卧推（单边片重 30 kg，原第 1 组）在已记录的 6 个周期中逐次抬升，各期代表值范围 10 次–11 次。上期 11 → 本期 11 次（+0），仍在本期之前的记录范围内。",
+        "上斜史密斯卧推（单边片重 30 kg，原第 2 组）在已记录的 6 个周期中逐次抬升，各期代表值范围 9 次–10 次。上期 10 → 本期 10 次（+0），仍在本期之前的记录范围内。",
+        "日静息心率在已记录的 6 个周期中逐次抬升，各期代表值范围 50.0 bpm–51.0 bpm。上期 51.0 bpm → 本期 51.0 bpm（+0.0 bpm），仍在本期之前的记录范围内。本期仅覆盖 3 个实际记录日，不代表其余日期。"
+      ],
+      "original_frozen_report_exact": false,
+      "series": [
+        {
+          "kind": "strength_repetitions",
+          "expected_after_code": "single_rise",
+          "actual_code": "rising",
+          "conclusion": "上斜史密斯卧推（单边片重 30 kg，原第 1 组）在已记录的 6 个周期中逐次抬升，各期代表值范围 10 次–11 次。上期 11 → 本期 11 次（+0），仍在本期之前的记录范围内。",
+          "trajectory": {
+            "code": "rising",
+            "effective_periods": 6,
+            "limitations": [
+              "方向仅描述这些记录；不代表超出测量误差、生理改善或统计显著。"
+            ],
+            "ordered_runs": [
+              {
+                "changes": 1,
+                "direction": "rising",
+                "end": "2026-09-01T00:00:00+08:00",
+                "first_value": 10.0,
+                "last_value": 11.0,
+                "start": "2026-08-01T00:00:00+08:00"
+              }
+            ],
+            "rule": "ordered_calendar_medians_fixed_halves_and_all_adjacent_sign_runs",
+            "stages": [
+              {
+                "direction": "level",
+                "effective_periods": 3,
+                "end": "2026-09-01T00:00:00+08:00",
+                "median": 10.0,
+                "start": "2026-06-01T00:00:00+08:00",
+                "title": "早段",
+                "values": [
+                  10.0,
+                  10.0,
+                  10.0
+                ]
+              },
+              {
+                "direction": "level",
+                "effective_periods": 3,
+                "end": "2026-12-01T00:00:00+08:00",
+                "median": 11.0,
+                "start": "2026-09-01T00:00:00+08:00",
+                "title": "近段",
+                "values": [
+                  11.0,
+                  11.0,
+                  11.0
+                ]
+              }
+            ],
+            "summary": "上斜史密斯卧推（单边片重 30 kg，原第 1 组）在已记录的 6 个周期中逐次抬升，各期代表值范围 10 次–11 次。"
+          },
+          "comparison": {
+            "current": 11.0,
+            "current_period": {
+              "end": "2026-11-29T23:00:00+08:00",
+              "start": "2026-11-01T00:00:00+08:00"
+            },
+            "difference": 0.0,
+            "position": "within_prior_range",
+            "previous": 11.0,
+            "previous_period": {
+              "end": "2026-10-29T23:00:00+08:00",
+              "start": "2026-10-01T00:00:00+08:00"
+            },
+            "previous_scope": "same_elapsed_local_calendar_length_capped_at_prior_end",
+            "reference": {
+              "end_exclusive": "2026-11-01T00:00:00+08:00",
+              "max": 12.0,
+              "min": 10.0,
+              "n": 15,
+              "record_refs": [
+                "51521e1f-5a3f-51e1-b52f-5ce266ae8a48",
+                "a17475a9-4419-5967-af0f-a641f6de57cf",
+                "e0362c6c-9629-5e76-b7ce-e66fadd73623",
+                "f6c59bab-1fa3-59ca-9e3c-70fb6d5d36ef",
+                "47f6ee4e-8973-5d2f-ae5a-a66e7e9cfcd7",
+                "3e4ad185-d3ad-56e3-aa9e-d700774f26d2",
+                "66ba0650-5f29-587e-b24e-018a088585b8",
+                "e52ac5a4-d3f1-5b7b-8422-37aaba3f8e29",
+                "bf6e5fbf-f5b0-58d4-8997-bab26ea20435",
+                "dbd435ba-3dbb-56b9-b0c5-5d7509485806",
+                "9af5815b-e9c6-5ccd-930d-49bb105379a3",
+                "bc0f85c5-92cb-58bb-8146-c1cb47e6e26b",
+                "d51817f8-cec2-53f0-ac08-170c1231e264",
+                "3c6de79b-2694-53dd-84f5-5cf300ebe443",
+                "fa15cea7-d5e4-587c-876c-0fcc90ebe756"
+              ],
+              "start": "2026-06-06",
+              "value": 11.0
+            }
+          }
+        },
+        {
+          "kind": "resting_heart_rate_bpm",
+          "expected_after_code": "single_rise",
+          "actual_code": "rising",
+          "conclusion": "日静息心率在已记录的 6 个周期中逐次抬升，各期代表值范围 50.0 bpm–51.0 bpm。上期 51.0 bpm → 本期 51.0 bpm（+0.0 bpm），仍在本期之前的记录范围内。本期仅覆盖 3 个实际记录日，不代表其余日期。",
+          "trajectory": {
+            "code": "rising",
+            "effective_periods": 6,
+            "limitations": [
+              "方向仅描述这些记录；不代表超出测量误差、生理改善或统计显著。"
+            ],
+            "ordered_runs": [
+              {
+                "changes": 1,
+                "direction": "rising",
+                "end": "2026-09-01T00:00:00+08:00",
+                "first_value": 50.0,
+                "last_value": 51.0,
+                "start": "2026-08-01T00:00:00+08:00"
+              }
+            ],
+            "rule": "ordered_calendar_medians_fixed_halves_and_all_adjacent_sign_runs",
+            "stages": [
+              {
+                "direction": "level",
+                "effective_periods": 3,
+                "end": "2026-09-01T00:00:00+08:00",
+                "median": 50.0,
+                "start": "2026-06-01T00:00:00+08:00",
+                "title": "早段",
+                "values": [
+                  50.0,
+                  50.0,
+                  50.0
+                ]
+              },
+              {
+                "direction": "level",
+                "effective_periods": 3,
+                "end": "2026-12-01T00:00:00+08:00",
+                "median": 51.0,
+                "start": "2026-09-01T00:00:00+08:00",
+                "title": "近段",
+                "values": [
+                  51.0,
+                  51.0,
+                  51.0
+                ]
+              }
+            ],
+            "summary": "日静息心率在已记录的 6 个周期中逐次抬升，各期代表值范围 50.0 bpm–51.0 bpm。"
+          },
+          "comparison": {
+            "current": 51.0,
+            "current_period": {
+              "end": "2026-11-29T23:00:00+08:00",
+              "start": "2026-11-01T00:00:00+08:00"
+            },
+            "difference": 0.0,
+            "position": "within_prior_range",
+            "previous": 51.0,
+            "previous_period": {
+              "end": "2026-10-29T23:00:00+08:00",
+              "start": "2026-10-01T00:00:00+08:00"
+            },
+            "previous_scope": "same_elapsed_local_calendar_length_capped_at_prior_end",
+            "reference": {
+              "end_exclusive": "2026-11-01T00:00:00+08:00",
+              "max": 51.0,
+              "min": 50.0,
+              "n": 15,
+              "record_refs": [
+                "health_sample:3",
+                "health_sample:2",
+                "health_sample:1",
+                "health_sample:13",
+                "health_sample:12",
+                "health_sample:11",
+                "health_sample:23",
+                "health_sample:22",
+                "health_sample:21",
+                "health_sample:33",
+                "health_sample:32",
+                "health_sample:31",
+                "health_sample:43",
+                "health_sample:42",
+                "health_sample:41"
+              ],
+              "start": "2026-06-04",
+              "value": 50.0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "case": "month-strict-fall",
+      "values": [
+        15,
+        14,
+        13,
+        12,
+        11,
+        10
+      ],
+      "missing_period_indices": [],
+      "period": "month",
+      "report_id": "613e9f469810ca023a880be9c801f40978221615b2af71077b6a624c65bf8f5f",
+      "report_version": "joint-period-report-4.0.0",
+      "fields": {
+        "cutoff_time": "2026-11-29T23:00:00+08:00",
+        "timezone": "Asia/Shanghai",
+        "period": "month",
+        "data": "synthetic_only",
+        "sessions": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18
+        ],
+        "training_dates": [
+          "2026-06-06",
+          "2026-06-15",
+          "2026-06-24",
+          "2026-07-06",
+          "2026-07-15",
+          "2026-07-24",
+          "2026-08-06",
+          "2026-08-15",
+          "2026-08-24",
+          "2026-09-06",
+          "2026-09-15",
+          "2026-09-24",
+          "2026-10-06",
+          "2026-10-15",
+          "2026-10-24",
+          "2026-11-06",
+          "2026-11-15",
+          "2026-11-24"
+        ]
+      },
+      "full_reopen_sha256": "7586ec7848266b6625b977360d21c891c545f7fbeb84edd60b057e23eefd9e7d",
+      "markdown_sha256": "6a415642fba0897b180c2646043dbeb34e10268474115369c4452fa5f7336979",
+      "markdown_file": "month-strict-fall.md",
+      "findings": [
+        "上斜史密斯卧推（单边片重 30 kg，原第 1 组）在已记录的 6 个周期中逐次回落，各期代表值范围 10 次–15 次。上期 11 → 本期 10 次（-1），低于本期之前的记录范围。",
+        "上斜史密斯卧推（单边片重 30 kg，原第 2 组）在已记录的 6 个周期中逐次回落，各期代表值范围 9 次–14 次。上期 10 → 本期 9 次（-1），低于本期之前的记录范围。",
+        "日静息心率在已记录的 6 个周期中逐次回落，各期代表值范围 50.0 bpm–55.0 bpm。上期 51.0 bpm → 本期 50.0 bpm（−1.0 bpm），低于本期之前的记录范围。本期仅覆盖 3 个实际记录日，不代表其余日期。"
+      ],
+      "original_frozen_report_exact": false,
+      "series": [
+        {
+          "kind": "strength_repetitions",
+          "expected_after_code": "falling",
+          "actual_code": "falling",
+          "conclusion": "上斜史密斯卧推（单边片重 30 kg，原第 1 组）在已记录的 6 个周期中逐次回落，各期代表值范围 10 次–15 次。上期 11 → 本期 10 次（-1），低于本期之前的记录范围。",
+          "trajectory": {
+            "code": "falling",
+            "effective_periods": 6,
+            "limitations": [
+              "方向仅描述这些记录；不代表超出测量误差、生理改善或统计显著。"
+            ],
+            "ordered_runs": [
+              {
+                "changes": 5,
+                "direction": "falling",
+                "end": "2026-11-01T00:00:00+08:00",
+                "first_value": 15.0,
+                "last_value": 10.0,
+                "start": "2026-06-01T00:00:00+08:00"
+              }
+            ],
+            "rule": "ordered_calendar_medians_fixed_halves_and_all_adjacent_sign_runs",
+            "stages": [
+              {
+                "direction": "falling",
+                "effective_periods": 3,
+                "end": "2026-09-01T00:00:00+08:00",
+                "median": 14.0,
+                "start": "2026-06-01T00:00:00+08:00",
+                "title": "早段",
+                "values": [
+                  15.0,
+                  14.0,
+                  13.0
+                ]
+              },
+              {
+                "direction": "falling",
+                "effective_periods": 3,
+                "end": "2026-12-01T00:00:00+08:00",
+                "median": 11.0,
+                "start": "2026-09-01T00:00:00+08:00",
+                "title": "近段",
+                "values": [
+                  12.0,
+                  11.0,
+                  10.0
+                ]
+              }
+            ],
+            "summary": "上斜史密斯卧推（单边片重 30 kg，原第 1 组）在已记录的 6 个周期中逐次回落，各期代表值范围 10 次–15 次。"
+          },
+          "comparison": {
+            "current": 10.0,
+            "current_period": {
+              "end": "2026-11-29T23:00:00+08:00",
+              "start": "2026-11-01T00:00:00+08:00"
+            },
+            "difference": -1.0,
+            "position": "below_prior_range",
+            "previous": 11.0,
+            "previous_period": {
+              "end": "2026-10-29T23:00:00+08:00",
+              "start": "2026-10-01T00:00:00+08:00"
+            },
+            "previous_scope": "same_elapsed_local_calendar_length_capped_at_prior_end",
+            "reference": {
+              "end_exclusive": "2026-11-01T00:00:00+08:00",
+              "max": 16.0,
+              "min": 11.0,
+              "n": 15,
+              "record_refs": [
+                "b581c056-d8bf-56ba-9e84-d1c8d53372b1",
+                "e848b439-552f-5258-91f4-0509a2548a29",
+                "751af132-dfa5-58b9-983e-90353563aa66",
+                "feef577f-d387-5979-9236-7e6834ad6e91",
+                "0d8b8f2e-b265-5c84-883d-f955f6e2b7ca",
+                "a74d1e08-d640-59dc-9140-774caf4f6e04",
+                "ff4c0579-fad6-51fe-88d9-f9cb7d421303",
+                "8ca060c9-672d-5491-a6e2-41ac0a0dd09a",
+                "9a168657-0f9d-5a57-a0b8-029eb8a82276",
+                "53175af5-024c-5bef-97c2-6961faa714eb",
+                "14a4673d-28e1-596e-97ad-0e6b0d069410",
+                "12518133-6357-54ef-971f-b954ec2d0db2",
+                "bbabda65-8711-5ebc-aff1-8309b91445e4",
+                "70b028d8-66f1-5e73-8571-186d893e34c7",
+                "7060294d-f2e7-5992-97ba-0be6f2d0c054"
+              ],
+              "start": "2026-06-06",
+              "value": 13.0
+            }
+          }
+        },
+        {
+          "kind": "resting_heart_rate_bpm",
+          "expected_after_code": "falling",
+          "actual_code": "falling",
+          "conclusion": "日静息心率在已记录的 6 个周期中逐次回落，各期代表值范围 50.0 bpm–55.0 bpm。上期 51.0 bpm → 本期 50.0 bpm（−1.0 bpm），低于本期之前的记录范围。本期仅覆盖 3 个实际记录日，不代表其余日期。",
+          "trajectory": {
+            "code": "falling",
+            "effective_periods": 6,
+            "limitations": [
+              "方向仅描述这些记录；不代表超出测量误差、生理改善或统计显著。"
+            ],
+            "ordered_runs": [
+              {
+                "changes": 5,
+                "direction": "falling",
+                "end": "2026-11-01T00:00:00+08:00",
+                "first_value": 55.0,
+                "last_value": 50.0,
+                "start": "2026-06-01T00:00:00+08:00"
+              }
+            ],
+            "rule": "ordered_calendar_medians_fixed_halves_and_all_adjacent_sign_runs",
+            "stages": [
+              {
+                "direction": "falling",
+                "effective_periods": 3,
+                "end": "2026-09-01T00:00:00+08:00",
+                "median": 54.0,
+                "start": "2026-06-01T00:00:00+08:00",
+                "title": "早段",
+                "values": [
+                  55.0,
+                  54.0,
+                  53.0
+                ]
+              },
+              {
+                "direction": "falling",
+                "effective_periods": 3,
+                "end": "2026-12-01T00:00:00+08:00",
+                "median": 51.0,
+                "start": "2026-09-01T00:00:00+08:00",
+                "title": "近段",
+                "values": [
+                  52.0,
+                  51.0,
+                  50.0
+                ]
+              }
+            ],
+            "summary": "日静息心率在已记录的 6 个周期中逐次回落，各期代表值范围 50.0 bpm–55.0 bpm。"
+          },
+          "comparison": {
+            "current": 50.0,
+            "current_period": {
+              "end": "2026-11-29T23:00:00+08:00",
+              "start": "2026-11-01T00:00:00+08:00"
+            },
+            "difference": -1.0,
+            "position": "below_prior_range",
+            "previous": 51.0,
+            "previous_period": {
+              "end": "2026-10-29T23:00:00+08:00",
+              "start": "2026-10-01T00:00:00+08:00"
+            },
+            "previous_scope": "same_elapsed_local_calendar_length_capped_at_prior_end",
+            "reference": {
+              "end_exclusive": "2026-11-01T00:00:00+08:00",
+              "max": 55.0,
+              "min": 51.0,
+              "n": 15,
+              "record_refs": [
+                "health_sample:3",
+                "health_sample:2",
+                "health_sample:1",
+                "health_sample:13",
+                "health_sample:12",
+                "health_sample:11",
+                "health_sample:23",
+                "health_sample:22",
+                "health_sample:21",
+                "health_sample:33",
+                "health_sample:32",
+                "health_sample:31",
+                "health_sample:43",
+                "health_sample:42",
+                "health_sample:41"
+              ],
+              "start": "2026-06-04",
+              "value": 53.0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "case": "month-stepped-fall",
+      "values": [
+        13,
+        13,
+        12,
+        12,
+        11,
+        10
+      ],
+      "missing_period_indices": [],
+      "period": "month",
+      "report_id": "d99bcfae92e67bd298c90be8b556a0cb00de841f239702190fa11be5bf54940a",
+      "report_version": "joint-period-report-4.0.0",
+      "fields": {
+        "cutoff_time": "2026-11-29T23:00:00+08:00",
+        "timezone": "Asia/Shanghai",
+        "period": "month",
+        "data": "synthetic_only",
+        "sessions": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18
+        ],
+        "training_dates": [
+          "2026-06-06",
+          "2026-06-15",
+          "2026-06-24",
+          "2026-07-06",
+          "2026-07-15",
+          "2026-07-24",
+          "2026-08-06",
+          "2026-08-15",
+          "2026-08-24",
+          "2026-09-06",
+          "2026-09-15",
+          "2026-09-24",
+          "2026-10-06",
+          "2026-10-15",
+          "2026-10-24",
+          "2026-11-06",
+          "2026-11-15",
+          "2026-11-24"
+        ]
+      },
+      "full_reopen_sha256": "9ab0dad9f67d311e8df1d8881891cf586526390760954e9b9856cd4e2c116b10",
+      "markdown_sha256": "3742cd52f2153c569456d0c06fa955eb22601d86fe4c446236e287f180af1f23",
+      "markdown_file": "month-stepped-fall.md",
+      "findings": [
+        "上斜史密斯卧推（单边片重 30 kg，原第 1 组）在已记录的 6 个周期中逐次回落，各期代表值范围 10 次–13 次。上期 11 → 本期 10 次（-1），低于本期之前的记录范围。",
+        "上斜史密斯卧推（单边片重 30 kg，原第 2 组）在已记录的 6 个周期中逐次回落，各期代表值范围 9 次–12 次。上期 10 → 本期 9 次（-1），低于本期之前的记录范围。",
+        "日静息心率在已记录的 6 个周期中逐次回落，各期代表值范围 50.0 bpm–53.0 bpm。上期 51.0 bpm → 本期 50.0 bpm（−1.0 bpm），低于本期之前的记录范围。本期仅覆盖 3 个实际记录日，不代表其余日期。"
+      ],
+      "original_frozen_report_exact": false,
+      "series": [
+        {
+          "kind": "strength_repetitions",
+          "expected_after_code": "stepwise_falling",
+          "actual_code": "falling",
+          "conclusion": "上斜史密斯卧推（单边片重 30 kg，原第 1 组）在已记录的 6 个周期中逐次回落，各期代表值范围 10 次–13 次。上期 11 → 本期 10 次（-1），低于本期之前的记录范围。",
+          "trajectory": {
+            "code": "falling",
+            "effective_periods": 6,
+            "limitations": [
+              "方向仅描述这些记录；不代表超出测量误差、生理改善或统计显著。"
+            ],
+            "ordered_runs": [
+              {
+                "changes": 3,
+                "direction": "falling",
+                "end": "2026-11-01T00:00:00+08:00",
+                "first_value": 13.0,
+                "last_value": 10.0,
+                "start": "2026-07-01T00:00:00+08:00"
+              }
+            ],
+            "rule": "ordered_calendar_medians_fixed_halves_and_all_adjacent_sign_runs",
+            "stages": [
+              {
+                "direction": "falling",
+                "effective_periods": 3,
+                "end": "2026-09-01T00:00:00+08:00",
+                "median": 13.0,
+                "start": "2026-06-01T00:00:00+08:00",
+                "title": "早段",
+                "values": [
+                  13.0,
+                  13.0,
+                  12.0
+                ]
+              },
+              {
+                "direction": "falling",
+                "effective_periods": 3,
+                "end": "2026-12-01T00:00:00+08:00",
+                "median": 11.0,
+                "start": "2026-09-01T00:00:00+08:00",
+                "title": "近段",
+                "values": [
+                  12.0,
+                  11.0,
+                  10.0
+                ]
+              }
+            ],
+            "summary": "上斜史密斯卧推（单边片重 30 kg，原第 1 组）在已记录的 6 个周期中逐次回落，各期代表值范围 10 次–13 次。"
+          },
+          "comparison": {
+            "current": 10.0,
+            "current_period": {
+              "end": "2026-11-29T23:00:00+08:00",
+              "start": "2026-11-01T00:00:00+08:00"
+            },
+            "difference": -1.0,
+            "position": "below_prior_range",
+            "previous": 11.0,
+            "previous_period": {
+              "end": "2026-10-29T23:00:00+08:00",
+              "start": "2026-10-01T00:00:00+08:00"
+            },
+            "previous_scope": "same_elapsed_local_calendar_length_capped_at_prior_end",
+            "reference": {
+              "end_exclusive": "2026-11-01T00:00:00+08:00",
+              "max": 14.0,
+              "min": 11.0,
+              "n": 15,
+              "record_refs": [
+                "1dd9ec18-5c40-50d7-bb80-1fa4d1bb2b7a",
+                "248e2d85-24d6-5a06-86f1-3590c8712515",
+                "aacd3656-8463-58d5-97a6-10e70ec81ea8",
+                "e96a95ae-47f9-511a-81dd-f696306825e6",
+                "08447cd5-df54-548c-8bba-d59c13e594bb",
+                "bfcb9b3e-fdca-5e8a-802a-eb15f28cf9f9",
+                "06f91bf7-867f-597d-a580-238900a212f2",
+                "f1750a4f-a62c-51dc-b4d5-40bdfda80563",
+                "4282e66d-3bc9-516a-a83b-938c698c96a6",
+                "fc090672-b15d-5e3f-8eac-a801b3963e18",
+                "22c1ca4f-e48d-5ad8-a09a-b6f45863e71e",
+                "bdbc7798-8e7f-5b4e-9d71-f21b5aea8187",
+                "2ccdc58b-1678-5c34-a1d8-2287855cafee",
+                "20fc3ebe-10a9-5dc2-8c72-9a5d12bfe228",
+                "d9f26beb-0170-59d5-ae55-41ad775217f2"
+              ],
+              "start": "2026-06-06",
+              "value": 13.0
+            }
+          }
+        },
+        {
+          "kind": "resting_heart_rate_bpm",
+          "expected_after_code": "stepwise_falling",
+          "actual_code": "falling",
+          "conclusion": "日静息心率在已记录的 6 个周期中逐次回落，各期代表值范围 50.0 bpm–53.0 bpm。上期 51.0 bpm → 本期 50.0 bpm（−1.0 bpm），低于本期之前的记录范围。本期仅覆盖 3 个实际记录日，不代表其余日期。",
+          "trajectory": {
+            "code": "falling",
+            "effective_periods": 6,
+            "limitations": [
+              "方向仅描述这些记录；不代表超出测量误差、生理改善或统计显著。"
+            ],
+            "ordered_runs": [
+              {
+                "changes": 3,
+                "direction": "falling",
+                "end": "2026-11-01T00:00:00+08:00",
+                "first_value": 53.0,
+                "last_value": 50.0,
+                "start": "2026-07-01T00:00:00+08:00"
+              }
+            ],
+            "rule": "ordered_calendar_medians_fixed_halves_and_all_adjacent_sign_runs",
+            "stages": [
+              {
+                "direction": "falling",
+                "effective_periods": 3,
+                "end": "2026-09-01T00:00:00+08:00",
+                "median": 53.0,
+                "start": "2026-06-01T00:00:00+08:00",
+                "title": "早段",
+                "values": [
+                  53.0,
+                  53.0,
+                  52.0
+                ]
+              },
+              {
+                "direction": "falling",
+                "effective_periods": 3,
+                "end": "2026-12-01T00:00:00+08:00",
+                "median": 51.0,
+                "start": "2026-09-01T00:00:00+08:00",
+                "title": "近段",
+                "values": [
+                  52.0,
+                  51.0,
+                  50.0
+                ]
+              }
+            ],
+            "summary": "日静息心率在已记录的 6 个周期中逐次回落，各期代表值范围 50.0 bpm–53.0 bpm。"
+          },
+          "comparison": {
+            "current": 50.0,
+            "current_period": {
+              "end": "2026-11-29T23:00:00+08:00",
+              "start": "2026-11-01T00:00:00+08:00"
+            },
+            "difference": -1.0,
+            "position": "below_prior_range",
+            "previous": 51.0,
+            "previous_period": {
+              "end": "2026-10-29T23:00:00+08:00",
+              "start": "2026-10-01T00:00:00+08:00"
+            },
+            "previous_scope": "same_elapsed_local_calendar_length_capped_at_prior_end",
+            "reference": {
+              "end_exclusive": "2026-11-01T00:00:00+08:00",
+              "max": 53.0,
+              "min": 51.0,
+              "n": 15,
+              "record_refs": [
+                "health_sample:3",
+                "health_sample:2",
+                "health_sample:1",
+                "health_sample:13",
+                "health_sample:12",
+                "health_sample:11",
+                "health_sample:23",
+                "health_sample:22",
+                "health_sample:21",
+                "health_sample:33",
+                "health_sample:32",
+                "health_sample:31",
+                "health_sample:43",
+                "health_sample:42",
+                "health_sample:41"
+              ],
+              "start": "2026-06-04",
+              "value": 52.0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "case": "month-fluctuating",
+      "values": [
+        10,
+        11,
+        10,
+        11,
+        11,
+        10
+      ],
+      "missing_period_indices": [],
+      "period": "month",
+      "report_id": "09b1e46d118ad40806531368efdfc16bb2e7b1ab29f62c5e0adbf9ee784b662b",
+      "report_version": "joint-period-report-4.0.0",
+      "fields": {
+        "cutoff_time": "2026-11-29T23:00:00+08:00",
+        "timezone": "Asia/Shanghai",
+        "period": "month",
+        "data": "synthetic_only",
+        "sessions": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18
+        ],
+        "training_dates": [
+          "2026-06-06",
+          "2026-06-15",
+          "2026-06-24",
+          "2026-07-06",
+          "2026-07-15",
+          "2026-07-24",
+          "2026-08-06",
+          "2026-08-15",
+          "2026-08-24",
+          "2026-09-06",
+          "2026-09-15",
+          "2026-09-24",
+          "2026-10-06",
+          "2026-10-15",
+          "2026-10-24",
+          "2026-11-06",
+          "2026-11-15",
+          "2026-11-24"
+        ]
+      },
+      "full_reopen_sha256": "98175ca37e097acc7679add70507119b332431d8c4685007c3b3a5ad41e11c12",
+      "markdown_sha256": "57c5aa50281930068f686db5aeba09eb7f68adc2a8035cdf4cb02f1c7d683983",
+      "markdown_file": "month-fluctuating.md",
+      "findings": [
+        "上斜史密斯卧推（单边片重 30 kg，原第 1 组）在 10 次–11 次 之间反复波动，单次升降不能概括为持续变化。上期 11 → 本期 10 次（-1），仍在本期之前的记录范围内。",
+        "上斜史密斯卧推（单边片重 30 kg，原第 2 组）在 9 次–10 次 之间反复波动，单次升降不能概括为持续变化。上期 10 → 本期 9 次（-1），仍在本期之前的记录范围内。",
+        "日静息心率在 50.0 bpm–51.0 bpm 之间反复波动，单次升降不能概括为持续变化。上期 51.0 bpm → 本期 50.0 bpm（−1.0 bpm），仍在本期之前的记录范围内。本期仅覆盖 3 个实际记录日，不代表其余日期。"
+      ],
+      "original_frozen_report_exact": false,
+      "series": [
+        {
+          "kind": "strength_repetitions",
+          "expected_after_code": "fluctuating",
+          "actual_code": "fluctuating",
+          "conclusion": "上斜史密斯卧推（单边片重 30 kg，原第 1 组）在 10 次–11 次 之间反复波动，单次升降不能概括为持续变化。上期 11 → 本期 10 次（-1），仍在本期之前的记录范围内。",
+          "trajectory": {
+            "code": "fluctuating",
+            "effective_periods": 6,
+            "limitations": [
+              "方向仅描述这些记录；不代表超出测量误差、生理改善或统计显著。"
+            ],
+            "ordered_runs": [
+              {
+                "changes": 1,
+                "direction": "rising",
+                "end": "2026-07-01T00:00:00+08:00",
+                "first_value": 10.0,
+                "last_value": 11.0,
+                "start": "2026-06-01T00:00:00+08:00"
+              },
+              {
+                "changes": 1,
+                "direction": "falling",
+                "end": "2026-08-01T00:00:00+08:00",
+                "first_value": 11.0,
+                "last_value": 10.0,
+                "start": "2026-07-01T00:00:00+08:00"
+              },
+              {
+                "changes": 1,
+                "direction": "rising",
+                "end": "2026-09-01T00:00:00+08:00",
+                "first_value": 10.0,
+                "last_value": 11.0,
+                "start": "2026-08-01T00:00:00+08:00"
+              },
+              {
+                "changes": 1,
+                "direction": "falling",
+                "end": "2026-11-01T00:00:00+08:00",
+                "first_value": 11.0,
+                "last_value": 10.0,
+                "start": "2026-10-01T00:00:00+08:00"
+              }
+            ],
+            "rule": "ordered_calendar_medians_fixed_halves_and_all_adjacent_sign_runs",
+            "stages": [
+              {
+                "direction": "fluctuating",
+                "effective_periods": 3,
+                "end": "2026-09-01T00:00:00+08:00",
+                "median": 10.0,
+                "start": "2026-06-01T00:00:00+08:00",
+                "title": "早段",
+                "values": [
+                  10.0,
+                  11.0,
+                  10.0
+                ]
+              },
+              {
+                "direction": "falling",
+                "effective_periods": 3,
+                "end": "2026-12-01T00:00:00+08:00",
+                "median": 11.0,
+                "start": "2026-09-01T00:00:00+08:00",
+                "title": "近段",
+                "values": [
+                  11.0,
+                  11.0,
+                  10.0
+                ]
+              }
+            ],
+            "summary": "上斜史密斯卧推（单边片重 30 kg，原第 1 组）在 10 次–11 次 之间反复波动，单次升降不能概括为持续变化。"
+          },
+          "comparison": {
+            "current": 10.0,
+            "current_period": {
+              "end": "2026-11-29T23:00:00+08:00",
+              "start": "2026-11-01T00:00:00+08:00"
+            },
+            "difference": -1.0,
+            "position": "within_prior_range",
+            "previous": 11.0,
+            "previous_period": {
+              "end": "2026-10-29T23:00:00+08:00",
+              "start": "2026-10-01T00:00:00+08:00"
+            },
+            "previous_scope": "same_elapsed_local_calendar_length_capped_at_prior_end",
+            "reference": {
+              "end_exclusive": "2026-11-01T00:00:00+08:00",
+              "max": 12.0,
+              "min": 10.0,
+              "n": 15,
+              "record_refs": [
+                "4a41e217-b97c-52a2-86a8-1415ea437e31",
+                "df746203-ab93-5c76-869f-508aa74c0318",
+                "eef14e82-dc75-5767-b81f-a497fd87fe14",
+                "cf156cef-9243-53db-a54e-efb817f279c2",
+                "eef93631-49bd-51b3-bb11-054b693a17d0",
+                "cebac768-60f4-518d-87b9-196d8cc3a1ca",
+                "9844ce65-438d-5e62-bc53-31d8ea4ed100",
+                "b4fcea47-3bd3-5479-b41f-7dcf5d54faac",
+                "dcead48e-0a71-5085-a27c-a380882b0c3c",
+                "833a286a-3882-5bc9-ab89-57e801addad3",
+                "e1be1c63-e16f-59c7-9f68-ba89d8a5fd62",
+                "0ffd6aaa-f1d8-5ef4-9fb2-3ea42a79962d",
+                "f1513cd0-a4dd-5a82-9715-18daaf185717",
+                "ecbb53bf-8635-5095-a7aa-02cfac549bf5",
+                "6235f2a2-7385-5846-8b2a-763bb82e945f"
+              ],
+              "start": "2026-06-06",
+              "value": 11.0
+            }
+          }
+        },
+        {
+          "kind": "resting_heart_rate_bpm",
+          "expected_after_code": "fluctuating",
+          "actual_code": "fluctuating",
+          "conclusion": "日静息心率在 50.0 bpm–51.0 bpm 之间反复波动，单次升降不能概括为持续变化。上期 51.0 bpm → 本期 50.0 bpm（−1.0 bpm），仍在本期之前的记录范围内。本期仅覆盖 3 个实际记录日，不代表其余日期。",
+          "trajectory": {
+            "code": "fluctuating",
+            "effective_periods": 6,
+            "limitations": [
+              "方向仅描述这些记录；不代表超出测量误差、生理改善或统计显著。"
+            ],
+            "ordered_runs": [
+              {
+                "changes": 1,
+                "direction": "rising",
+                "end": "2026-07-01T00:00:00+08:00",
+                "first_value": 50.0,
+                "last_value": 51.0,
+                "start": "2026-06-01T00:00:00+08:00"
+              },
+              {
+                "changes": 1,
+                "direction": "falling",
+                "end": "2026-08-01T00:00:00+08:00",
+                "first_value": 51.0,
+                "last_value": 50.0,
+                "start": "2026-07-01T00:00:00+08:00"
+              },
+              {
+                "changes": 1,
+                "direction": "rising",
+                "end": "2026-09-01T00:00:00+08:00",
+                "first_value": 50.0,
+                "last_value": 51.0,
+                "start": "2026-08-01T00:00:00+08:00"
+              },
+              {
+                "changes": 1,
+                "direction": "falling",
+                "end": "2026-11-01T00:00:00+08:00",
+                "first_value": 51.0,
+                "last_value": 50.0,
+                "start": "2026-10-01T00:00:00+08:00"
+              }
+            ],
+            "rule": "ordered_calendar_medians_fixed_halves_and_all_adjacent_sign_runs",
+            "stages": [
+              {
+                "direction": "fluctuating",
+                "effective_periods": 3,
+                "end": "2026-09-01T00:00:00+08:00",
+                "median": 50.0,
+                "start": "2026-06-01T00:00:00+08:00",
+                "title": "早段",
+                "values": [
+                  50.0,
+                  51.0,
+                  50.0
+                ]
+              },
+              {
+                "direction": "falling",
+                "effective_periods": 3,
+                "end": "2026-12-01T00:00:00+08:00",
+                "median": 51.0,
+                "start": "2026-09-01T00:00:00+08:00",
+                "title": "近段",
+                "values": [
+                  51.0,
+                  51.0,
+                  50.0
+                ]
+              }
+            ],
+            "summary": "日静息心率在 50.0 bpm–51.0 bpm 之间反复波动，单次升降不能概括为持续变化。"
+          },
+          "comparison": {
+            "current": 50.0,
+            "current_period": {
+              "end": "2026-11-29T23:00:00+08:00",
+              "start": "2026-11-01T00:00:00+08:00"
+            },
+            "difference": -1.0,
+            "position": "within_prior_range",
+            "previous": 51.0,
+            "previous_period": {
+              "end": "2026-10-29T23:00:00+08:00",
+              "start": "2026-10-01T00:00:00+08:00"
+            },
+            "previous_scope": "same_elapsed_local_calendar_length_capped_at_prior_end",
+            "reference": {
+              "end_exclusive": "2026-11-01T00:00:00+08:00",
+              "max": 51.0,
+              "min": 50.0,
+              "n": 15,
+              "record_refs": [
+                "health_sample:3",
+                "health_sample:2",
+                "health_sample:1",
+                "health_sample:13",
+                "health_sample:12",
+                "health_sample:11",
+                "health_sample:23",
+                "health_sample:22",
+                "health_sample:21",
+                "health_sample:33",
+                "health_sample:32",
+                "health_sample:31",
+                "health_sample:43",
+                "health_sample:42",
+                "health_sample:41"
+              ],
+              "start": "2026-06-04",
+              "value": 51.0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "case": "month-missing-weeks",
+      "values": [
+        13,
+        0,
+        0,
+        0,
+        0,
+        12
+      ],
+      "missing_period_indices": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "period": "month",
+      "report_id": "a8f4b189cc4da88ae808cfe9816d6a1c1b7abc2c4b50b6037aa4ca73ed143cfe",
+      "report_version": "joint-period-report-4.0.0",
+      "fields": {
+        "cutoff_time": "2026-11-29T23:00:00+08:00",
+        "timezone": "Asia/Shanghai",
+        "period": "month",
+        "data": "synthetic_only",
+        "sessions": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "training_dates": [
+          "2026-06-06",
+          "2026-06-15",
+          "2026-06-24",
+          "2026-11-06",
+          "2026-11-15",
+          "2026-11-24"
+        ]
+      },
+      "full_reopen_sha256": "77a7a2ea11bfa8a3b8b0a9ce0cd96db1211463ac6c52846be3e88588e145ec6b",
+      "markdown_sha256": "721b9e4058ff1ce1c2007cd2fb84999d39c6f3da4bc221917c535b098a9c5e09",
+      "markdown_file": "month-missing-weeks.md",
+      "findings": [
+        "上斜史密斯卧推（单边片重 30 kg，原第 1 组）仅有 2 个有效周期，按实际日期查看，尚不足以概括多期走势。本期或上期没有可比记录，环比留空。",
+        "上斜史密斯卧推（单边片重 30 kg，原第 2 组）仅有 2 个有效周期，按实际日期查看，尚不足以概括多期走势。本期或上期没有可比记录，环比留空。",
+        "日静息心率仅有 2 个有效周期，按实际日期查看，尚不足以概括多期走势。本期或上期没有可比记录，环比留空。本期仅覆盖 3 个实际记录日，不代表其余日期。"
+      ],
+      "original_frozen_report_exact": false,
+      "series": [
+        {
+          "kind": "strength_repetitions",
+          "expected_after_code": "gapped",
+          "actual_code": "sparse",
+          "conclusion": "上斜史密斯卧推（单边片重 30 kg，原第 1 组）仅有 2 个有效周期，按实际日期查看，尚不足以概括多期走势。本期或上期没有可比记录，环比留空。",
+          "trajectory": {
+            "code": "sparse",
+            "effective_periods": 2,
+            "limitations": [
+              "方向仅描述这些记录；不代表超出测量误差、生理改善或统计显著。"
+            ],
+            "ordered_runs": [
+              {
+                "changes": 1,
+                "direction": "falling",
+                "end": "2026-11-01T00:00:00+08:00",
+                "first_value": 13.0,
+                "last_value": 12.0,
+                "start": "2026-06-01T00:00:00+08:00"
+              }
+            ],
+            "rule": "ordered_calendar_medians_fixed_halves_and_all_adjacent_sign_runs",
+            "stages": [
+              {
+                "direction": "insufficient",
+                "effective_periods": 1,
+                "end": "2026-09-01T00:00:00+08:00",
+                "median": 13.0,
+                "start": "2026-06-01T00:00:00+08:00",
+                "title": "早段",
+                "values": [
+                  13.0
+                ]
+              },
+              {
+                "direction": "insufficient",
+                "effective_periods": 1,
+                "end": "2026-12-01T00:00:00+08:00",
+                "median": 12.0,
+                "start": "2026-09-01T00:00:00+08:00",
+                "title": "近段",
+                "values": [
+                  12.0
+                ]
+              }
+            ],
+            "summary": "上斜史密斯卧推（单边片重 30 kg，原第 1 组）仅有 2 个有效周期，按实际日期查看，尚不足以概括多期走势。"
+          },
+          "comparison": {
+            "current": 12.0,
+            "current_period": {
+              "end": "2026-11-29T23:00:00+08:00",
+              "start": "2026-11-01T00:00:00+08:00"
+            },
+            "difference": null,
+            "position": "below_prior_range",
+            "previous": null,
+            "previous_period": {
+              "end": "2026-10-29T23:00:00+08:00",
+              "start": "2026-10-01T00:00:00+08:00"
+            },
+            "previous_scope": "same_elapsed_local_calendar_length_capped_at_prior_end",
+            "reference": {
+              "end_exclusive": "2026-11-01T00:00:00+08:00",
+              "max": 14.0,
+              "min": 13.0,
+              "n": 3,
+              "record_refs": [
+                "b0d935a3-d632-56cb-adcd-28c4633a56aa",
+                "d1ce6e88-ceb6-58f1-94b8-39f0a721227f",
+                "63fb24e0-0681-5f0a-a755-b1184cb3cc1d"
+              ],
+              "start": "2026-06-06",
+              "value": 13.0
+            }
+          }
+        },
+        {
+          "kind": "resting_heart_rate_bpm",
+          "expected_after_code": "gapped",
+          "actual_code": "sparse",
+          "conclusion": "日静息心率仅有 2 个有效周期，按实际日期查看，尚不足以概括多期走势。本期或上期没有可比记录，环比留空。本期仅覆盖 3 个实际记录日，不代表其余日期。",
+          "trajectory": {
+            "code": "sparse",
+            "effective_periods": 2,
+            "limitations": [
+              "方向仅描述这些记录；不代表超出测量误差、生理改善或统计显著。"
+            ],
+            "ordered_runs": [
+              {
+                "changes": 1,
+                "direction": "falling",
+                "end": "2026-11-01T00:00:00+08:00",
+                "first_value": 53.0,
+                "last_value": 52.0,
+                "start": "2026-06-01T00:00:00+08:00"
+              }
+            ],
+            "rule": "ordered_calendar_medians_fixed_halves_and_all_adjacent_sign_runs",
+            "stages": [
+              {
+                "direction": "insufficient",
+                "effective_periods": 1,
+                "end": "2026-09-01T00:00:00+08:00",
+                "median": 53.0,
+                "start": "2026-06-01T00:00:00+08:00",
+                "title": "早段",
+                "values": [
+                  53.0
+                ]
+              },
+              {
+                "direction": "insufficient",
+                "effective_periods": 1,
+                "end": "2026-12-01T00:00:00+08:00",
+                "median": 52.0,
+                "start": "2026-09-01T00:00:00+08:00",
+                "title": "近段",
+                "values": [
+                  52.0
+                ]
+              }
+            ],
+            "summary": "日静息心率仅有 2 个有效周期，按实际日期查看，尚不足以概括多期走势。"
+          },
+          "comparison": {
+            "current": 52.0,
+            "current_period": {
+              "end": "2026-11-29T23:00:00+08:00",
+              "start": "2026-11-01T00:00:00+08:00"
+            },
+            "difference": null,
+            "position": "below_prior_range",
+            "previous": null,
+            "previous_period": {
+              "end": "2026-10-29T23:00:00+08:00",
+              "start": "2026-10-01T00:00:00+08:00"
+            },
+            "previous_scope": "same_elapsed_local_calendar_length_capped_at_prior_end",
+            "reference": {
+              "end_exclusive": "2026-11-01T00:00:00+08:00",
+              "max": 53.0,
+              "min": 53.0,
+              "n": 3,
+              "record_refs": [
+                "health_sample:3",
+                "health_sample:2",
+                "health_sample:1"
+              ],
+              "start": "2026-06-04",
+              "value": 53.0
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "source_changes": []
+}

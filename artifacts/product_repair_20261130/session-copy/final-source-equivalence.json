@@ -1,0 +1,31 @@
+{
+  "tested_commit": "095e23ef54f9457190ec5ca9310b556171b7ba88",
+  "complete": true,
+  "scope": "Actual observed copy service/bridge/component and ordinary copy driver only; final full regression separately checks all586source files",
+  "checks": [
+    {
+      "receipt": "artifacts/product_repair_20261130/session-copy/after-browser-final/browser.json",
+      "observed_files": 4,
+      "before_after_exact": true,
+      "all_files_match_final_commit": true,
+      "files": {
+        "src/healthzip/training/service.py": "7f4e1fafe7462b6179889df5b7dcda24d7ff89aedcb80373e88b8a5b5755151b",
+        "src/healthzip/ui/training_bridge.py": "493a11b167f9b64f07625dd7a022b228b41c8e9138ac6db56dce17c33b9f71fa",
+        "src/healthzip/ui/strength_component/workbench.js": "28d2dfe8296145aeb466d94f31ed7c15ade133e05ccc24c4491598393b1e9cfa",
+        "src/healthzip/ui/strength_component/workbench.css": "6452f152417a953726514d883d36041add512986bcd830b7f50d4a138c1dddd9"
+      }
+    },
+    {
+      "receipt": "artifacts/product_repair_20261130/session-copy/ordinary-browser-r1/browser.json",
+      "observed_files": 4,
+      "before_after_exact": true,
+      "all_files_match_final_commit": true,
+      "files": {
+        "src/healthzip/ui/strength_component/workbench.js": "28d2dfe8296145aeb466d94f31ed7c15ade133e05ccc24c4491598393b1e9cfa",
+        "src/healthzip/ui/training_bridge.py": "493a11b167f9b64f07625dd7a022b228b41c8e9138ac6db56dce17c33b9f71fa",
+        "src/healthzip/training/service.py": "7f4e1fafe7462b6179889df5b7dcda24d7ff89aedcb80373e88b8a5b5755151b",
+        "tools/session_copy_browser.py": "b4fcf5c65512ace6eaf6186708abc77c816f877869ce16c674fd73bd944a709d"
+      }
+    }
+  ]
+}

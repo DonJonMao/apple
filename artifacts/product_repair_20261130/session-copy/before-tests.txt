@@ -1,0 +1,173 @@
+FFFF                                                                     [100%]
+=================================== FAILURES ===================================
+________ test_special_groups_new_internal_ids_forward_parent_and_replay ________
+
+tmp_path = PosixPath('/home/sn_maozhifang/apple/.local/session-relations-before/test_special_groups_new_intern0')
+
+    def test_special_groups_new_internal_ids_forward_parent_and_replay(tmp_path):
+        with closing(Repository(tmp_path / "synthetic-relations.sqlite3")) as repo:
+            service = TrainingService(repo)
+            source = special_session(service)
+            # Cross-exercise parent appears later in visible exercise ordering.
+            source = service.reorder_exercises(source["id"],
+                [i["id"] for i in source["exercises"]][::-1], base_revision=source["revision"])
+            original = service.get_session(source["id"])
+            request = {"id": str(uuid4()), "action": "copy_session", "payload": {"source_session_id": source["id"]}}
+            copied = handle_command(repo, request, {})
+            assert copied["status"] == "saved", copied
+>           check_relations(original, copied["data"])
+
+tests/integration/test_session_copy_relations.py:66: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+source = {'id': 1, 'fingerprint': 'v13:32656505-a412-5bc4-bc48-84afbab7edbe', 'session_date': '2026-11-24', 'started_at': '2026-11-24T09:00:00+08:00', ...}
+copied = {'status': 'saved', 'id': 2, 'fingerprint': 'v13:5f746e18-337e-5b82-83dd-149b41de7fc7', 'session_date': '2026-11-30', ...}
+
+    def check_relations(source, copied):
+        source_rows = [r for i in source["exercises"] if not i.get("replaced_by_instance_id")
+                       for r in i["sets"] if not r.get("deleted_at")]
+        rows = copied["sets"]
+        mapping = {r["source_set_uuid"]: r["set_uuid"] for r in copied["plan_snapshot"]["copy_source"]["sets"]}
+        actual = {r["set_uuid"]: r for r in rows}
+        groups = {}
+        for old in source_rows:
+            new = actual[mapping[old["set_uuid"]]]
+>           assert new["relation_kind"] == old["relation_kind"]
+E           AssertionError: assert None == 'superset'
+
+tests/integration/test_session_copy_relations.py:43: AssertionError
+______ test_legal_missing_parent_keeps_only_visible_arrangements[deleted] ______
+
+tmp_path = PosixPath('/home/sn_maozhifang/apple/.local/session-relations-before/test_legal_missing_parent_keep0')
+parent_change = 'deleted'
+
+    @pytest.mark.parametrize("parent_change", ["deleted", "replaced"])
+    def test_legal_missing_parent_keeps_only_visible_arrangements(tmp_path, parent_change):
+        with closing(Repository(tmp_path / (parent_change + ".sqlite3"))) as repo:
+            service = TrainingService(repo)
+            source = special_session(service)
+            root = source["exercises"][0]["sets"][0]
+            if parent_change == "deleted":
+                service.delete_set(root["set_uuid"], base_revision=root["revision"])
+            else:
+                session = service._session(source["id"])
+                service.update_session(source["id"], {"session_status": "in_progress", "ended_at": None}, base_revision=session["revision"])
+                original = service.get_session_exercise(root["session_exercise_id"])
+                service.replace_exercise(original["id"], "psa.ex.barbell_bench_press", {},
+                    reason="合成器械替换", base_revision=original["revision"])
+            original = service.get_session(source["id"])
+            copied = service.copy_session(source["id"], allow_active=True)
+>           check_relations(original, copied)
+
+tests/integration/test_session_copy_relations.py:87: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+source = {'id': 1, 'fingerprint': 'v13:e583621f-996b-57ae-ac27-fbd31ec5861d', 'session_date': '2026-11-24', 'started_at': '2026-11-24T09:00:00+08:00', ...}
+copied = {'status': 'saved', 'id': 2, 'fingerprint': 'v13:6f223532-b862-5f44-95a6-4751a2e29071', 'session_date': '2026-11-30', ...}
+
+    def check_relations(source, copied):
+        source_rows = [r for i in source["exercises"] if not i.get("replaced_by_instance_id")
+                       for r in i["sets"] if not r.get("deleted_at")]
+        rows = copied["sets"]
+        mapping = {r["source_set_uuid"]: r["set_uuid"] for r in copied["plan_snapshot"]["copy_source"]["sets"]}
+        actual = {r["set_uuid"]: r for r in rows}
+        groups = {}
+        for old in source_rows:
+            new = actual[mapping[old["set_uuid"]]]
+>           assert new["relation_kind"] == old["relation_kind"]
+E           AssertionError: assert None == 'drop'
+
+tests/integration/test_session_copy_relations.py:43: AssertionError
+_____ test_legal_missing_parent_keeps_only_visible_arrangements[replaced] ______
+
+tmp_path = PosixPath('/home/sn_maozhifang/apple/.local/session-relations-before/test_legal_missing_parent_keep1')
+parent_change = 'replaced'
+
+    @pytest.mark.parametrize("parent_change", ["deleted", "replaced"])
+    def test_legal_missing_parent_keeps_only_visible_arrangements(tmp_path, parent_change):
+        with closing(Repository(tmp_path / (parent_change + ".sqlite3"))) as repo:
+            service = TrainingService(repo)
+            source = special_session(service)
+            root = source["exercises"][0]["sets"][0]
+            if parent_change == "deleted":
+                service.delete_set(root["set_uuid"], base_revision=root["revision"])
+            else:
+                session = service._session(source["id"])
+                service.update_session(source["id"], {"session_status": "in_progress", "ended_at": None}, base_revision=session["revision"])
+                original = service.get_session_exercise(root["session_exercise_id"])
+                service.replace_exercise(original["id"], "psa.ex.barbell_bench_press", {},
+                    reason="合成器械替换", base_revision=original["revision"])
+            original = service.get_session(source["id"])
+            copied = service.copy_session(source["id"], allow_active=True)
+>           check_relations(original, copied)
+
+tests/integration/test_session_copy_relations.py:87: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+source = {'id': 1, 'fingerprint': 'v13:f383f7ee-bd08-505a-abee-f449fc38feae', 'session_date': '2026-11-24', 'started_at': '2026-11-24T09:00:00+08:00', ...}
+copied = {'status': 'saved', 'id': 2, 'fingerprint': 'v13:f697655b-6944-574b-9551-58f0d67e4a50', 'session_date': '2026-11-30', ...}
+
+    def check_relations(source, copied):
+        source_rows = [r for i in source["exercises"] if not i.get("replaced_by_instance_id")
+                       for r in i["sets"] if not r.get("deleted_at")]
+        rows = copied["sets"]
+        mapping = {r["source_set_uuid"]: r["set_uuid"] for r in copied["plan_snapshot"]["copy_source"]["sets"]}
+        actual = {r["set_uuid"]: r for r in rows}
+        groups = {}
+        for old in source_rows:
+            new = actual[mapping[old["set_uuid"]]]
+>           assert new["relation_kind"] == old["relation_kind"]
+E           AssertionError: assert None == 'superset'
+
+tests/integration/test_session_copy_relations.py:43: AssertionError
+_________ test_relation_mapping_is_atomic_and_safe_after_failed_retry __________
+
+tmp_path = PosixPath('/home/sn_maozhifang/apple/.local/session-relations-before/test_relation_mapping_is_atomi0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xffff95b55690>
+
+    def test_relation_mapping_is_atomic_and_safe_after_failed_retry(tmp_path, monkeypatch):
+        with closing(Repository(tmp_path / "atomic-relations.sqlite3")) as repo:
+            service = TrainingService(repo)
+            source = special_session(service)
+            original_insert = TrainingService._insert_set
+            request = {"id": str(uuid4()), "action": "copy_session", "payload": {"source_session_id": source["id"]}}
+            counter = 0
+            def failing(self, *args, **kwargs):
+                nonlocal counter
+                counter += 1
+                if counter == 3:
+                    raise TrainingError("合成半途失败")
+                return original_insert(self, *args, **kwargs)
+            with monkeypatch.context() as m:
+                m.setattr(TrainingService, "_insert_set", failing)
+                assert handle_command(repo, request, {})["status"] == "error"
+            assert len(service.list_sessions()) == 1
+            result = handle_command(repo, request, {})
+            assert result["status"] == "saved"
+>           check_relations(source, result["data"])
+
+tests/integration/test_session_copy_relations.py:113: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+source = {'id': 1, 'fingerprint': 'v13:099b2683-5506-5c03-8193-48ea5dbb99d6', 'session_date': '2026-11-24', 'started_at': '2026-11-24T09:00:00+08:00', ...}
+copied = {'status': 'saved', 'id': 2, 'fingerprint': 'v13:b48d6084-9ab4-5fc8-b846-54356a9c3a96', 'session_date': '2026-11-30', ...}
+
+    def check_relations(source, copied):
+        source_rows = [r for i in source["exercises"] if not i.get("replaced_by_instance_id")
+                       for r in i["sets"] if not r.get("deleted_at")]
+        rows = copied["sets"]
+        mapping = {r["source_set_uuid"]: r["set_uuid"] for r in copied["plan_snapshot"]["copy_source"]["sets"]}
+        actual = {r["set_uuid"]: r for r in rows}
+        groups = {}
+        for old in source_rows:
+            new = actual[mapping[old["set_uuid"]]]
+>           assert new["relation_kind"] == old["relation_kind"]
+E           AssertionError: assert None == 'superset'
+
+tests/integration/test_session_copy_relations.py:43: AssertionError
+=========================== short test summary info ============================
+FAILED tests/integration/test_session_copy_relations.py::test_special_groups_new_internal_ids_forward_parent_and_replay
+FAILED tests/integration/test_session_copy_relations.py::test_legal_missing_parent_keeps_only_visible_arrangements[deleted]
+FAILED tests/integration/test_session_copy_relations.py::test_legal_missing_parent_keeps_only_visible_arrangements[replaced]
+FAILED tests/integration/test_session_copy_relations.py::test_relation_mapping_is_atomic_and_safe_after_failed_retry
+4 failed in 0.86s

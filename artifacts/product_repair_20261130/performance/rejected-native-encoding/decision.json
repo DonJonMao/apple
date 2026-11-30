@@ -1,0 +1,14 @@
+{
+  "decision": "rejected_and_removed_from_product",
+  "reason": "Equivalent complete output and identical object bytes, but five paired freeze-stage samples were slower; sparse regex prefilter also too slow.",
+  "median_before_s": 11.524754479527473,
+  "median_candidate_s": 21.88935738801956,
+  "source_archive": {
+    "report_objects.py": "74224389b86b2dbbb4984cc2e0e5c48a3406fdbdbcae607d9b9c54bf07068cd7",
+    "test_report_encoded_compatibility.py": "dae783128394ea602a1d0f657e6bccb9e9a88ce3c23051a0ffe1c39b0ffe6edd"
+  },
+  "correctness_receipt": "../equivalence-r1.txt",
+  "performance_receipt": "../freeze-paired-r1.json",
+  "prefilter_receipt": "../sparse-json-prefilter-diagnostic.json",
+  "counts": "91 combined tests were an intermediate candidate run, not final regression and not added to final count"
+}

@@ -1,0 +1,15 @@
+..............F......................................................... [ 58%]
+....................................................                     [100%]
+=================================== FAILURES ===================================
+______ test_sleep_correction_and_later_availability_obey_cutoff_and_cache ______
+tests/integration/test_product_body_conditions.py:111: in test_sleep_correction_and_later_availability_obey_cutoff_and_cache
+    assert read(early) == original
+E   AssertionError: assert {'metric_id':...0+00:00', ...} == {'metric_id':...0+00:00', ...}
+E     
+E     Omitting 26 identical items, use -vv to show
+E     Differing items:
+E     {'computed_at': '2026-11-30T06:24:59.548676+00:00'} != {'computed_at': '2026-11-30T06:24:59.542564+00:00'}
+E     Use -v to get more diff
+=========================== short test summary info ============================
+FAILED tests/integration/test_product_body_conditions.py::test_sleep_correction_and_later_availability_obey_cutoff_and_cache
+1 failed, 123 passed in 19.05s

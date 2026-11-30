@@ -1,0 +1,58 @@
+{
+  "scale": "1m",
+  "tested_commit": "90de32e3df36b5aec2f30d1798ac9583f9e542a5",
+  "source_root": "/home/sn_maozhifang/.cache/healthzip-product-repair-20261130/final-90de32e",
+  "source_before": {
+    "files_checked": 584,
+    "changed": [],
+    "expected_manifest_sha256": "387fc3ccdc71e86ea6ed5fdc9dd139f81b5712241a11c2edf13f1418ab1e36c6"
+  },
+  "database": "/tmp/healthzip-product-benchmark/synthetic-1000000.sqlite3",
+  "concurrent_load": "three browser scale controllers in parallel with formal backend benchmarks and full regression tests on shared host; OS cache retained",
+  "runs": [
+    {
+      "period": "week",
+      "output": "/home/sn_maozhifang/apple/artifacts/product_repair_20261130/performance/browser-final/browser-1m-week",
+      "command": [
+        "/home/sn_maozhifang/apple/.venv/bin/python",
+        "/home/sn_maozhifang/.cache/healthzip-product-repair-20261130/final-90de32e/tools/product_repair_browser_benchmark.py",
+        "--database",
+        "/tmp/healthzip-product-benchmark/synthetic-1000000.sqlite3",
+        "--shared-knowledge-root",
+        "/home/sn_maozhifang/.cache/healthzip-product-repair-20261130/public-knowledge",
+        "--source-root",
+        "/home/sn_maozhifang/.cache/healthzip-product-repair-20261130/final-90de32e",
+        "--output",
+        "/home/sn_maozhifang/apple/artifacts/product_repair_20261130/performance/browser-final/browser-1m-week",
+        "--period",
+        "week",
+        "--cutoff",
+        "2026-11-22T00:00:00+08:00",
+        "--warm",
+        "30",
+        "--concurrent-load",
+        "three browser scale controllers in parallel with formal backend benchmarks and full regression tests on shared host; OS cache retained"
+      ],
+      "started_unix": 1796022106.7745695,
+      "host_load_before": [
+        27.32373046875,
+        25.7666015625,
+        23.81396484375
+      ],
+      "pid": 4091359,
+      "exit_code": 1,
+      "wall_seconds": 282.81099915504456,
+      "host_load_after": [
+        46.03271484375,
+        33.625,
+        27.310546875
+      ]
+    }
+  ],
+  "complete": false,
+  "source_before_week": {
+    "files_checked": 584,
+    "changed": [],
+    "expected_manifest_sha256": "387fc3ccdc71e86ea6ed5fdc9dd139f81b5712241a11c2edf13f1418ab1e36c6"
+  }
+}

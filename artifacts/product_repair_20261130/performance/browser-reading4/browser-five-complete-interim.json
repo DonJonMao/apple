@@ -1,0 +1,1678 @@
+{
+  "complete": false,
+  "runs": [
+    {
+      "scale": "personal",
+      "period": "month",
+      "run": "browser-personal-month",
+      "correctness_complete": true,
+      "source_manifest_sha256": "4eeddcf45e1519219b3c495370ecd21498836ee9a77c754eb45c10ebc86b1b69",
+      "os_cache_cleared": false,
+      "concurrent_load": "first independent personal-month after personal-week actual terminal failure; other reading4 scale browsers/backend or final acceptance active; shared host and retained OS cache",
+      "initial_host_load": [
+        24.22998046875,
+        22.23681640625,
+        21.9384765625
+      ],
+      "phases": {
+        "generation": {
+          "cold_sample_count": 1,
+          "warm_sample_count": 30,
+          "cold_interactive_ms": 7856.5,
+          "warm_interactive_p95_ms": 1616,
+          "budgets": {
+            "cold_interactive_within_budget": true,
+            "warm_30_p95_within_budget": true,
+            "cold_limit_ms": 15000,
+            "warm_limit_ms": 3000
+          },
+          "download": {
+            "cold_sample_count": 1,
+            "warm_sample_count": 30,
+            "report_id": "3b4cd237c892e7f30a769a6196f5bde0e496bb03d25777d2b727e17a7945a838",
+            "bytes": 45936,
+            "sha256": "af7f8d2d099eee2578eff63a674cb82f8748777f858d6fca7d68a884c28ab627",
+            "timing": "actual download click through save_as completion; byte/SHA verification outside download timer; independent of report latency",
+            "body_artifact": "generation-report.md",
+            "budget": "none specified",
+            "operation_interval_ms": 1100,
+            "interval_outside_timing": true,
+            "sample_count": 31,
+            "cold_seconds": 0.057104602456092834,
+            "warm": {
+              "n": 30,
+              "p50_seconds": 0.047799184918403625,
+              "p95_seconds": 0.052334263920784,
+              "quantile_method": "nearest-rank"
+            }
+          },
+          "actual_frozen_chart_points_verified": true,
+          "native_point_selection": {
+            "report_id": "3b4cd237c892e7f30a769a6196f5bde0e496bb03d25777d2b727e17a7945a838",
+            "session_id": "177",
+            "selected_series_id": "8e5f74233de692029addaca39db1567f3c5e7efe91be785271fed84fdfe22f4f",
+            "actual_plotted_values": {
+              "x": [
+                "2026-07-31"
+              ],
+              "y": [
+                10
+              ]
+            },
+            "visible_plotly_widget_key": "st-key-multi_period_plot-completed-3b4cd237c892e7f30a769a6196f5bde0e496bb03d25777d2b727e17a7945a838-8e5f74233de692029addaca39db1567f3c5e7efe91be785271fed84fdfe22f4f",
+            "expected_last_point_index": 0,
+            "actual_native_point_events": [
+              {
+                "kind": "plotly_selected",
+                "points": [
+                  {
+                    "point_index": 0,
+                    "x": "2026-07-31",
+                    "y": 10
+                  }
+                ]
+              },
+              {
+                "kind": "plotly_click",
+                "points": [
+                  {
+                    "point_index": 0,
+                    "x": "2026-07-31",
+                    "y": 10
+                  }
+                ]
+              }
+            ],
+            "selected_set_count": 8,
+            "selected_set_ids": [
+              "93a86571-1fff-5b74-ad2e-b5dd39207105",
+              "f098f297-769b-574f-8283-048dbc6f91cf",
+              "7b64f5a5-b3a2-515f-9f7e-817241cfbb9b",
+              "bc837993-122d-59cf-856f-717f6068f681",
+              "60b90a1f-40cc-5e72-85fa-a60c163ced27",
+              "be185d59-b755-5f0d-8e93-cd0de4a14dd4",
+              "2e154702-0e2c-50ec-8a14-fd468869237b",
+              "9b7f4813-65ab-560e-a3f0-9be942009e2d"
+            ],
+            "input": "actual mouse click at SVG plot marker",
+            "content_ref": "262b68c638dbfcf1947e4e2e1cc53b91f8144e63426d233bdba3fe677ae02e22"
+          },
+          "existing_frozen_reports_unchanged": true
+        },
+        "reopen": {
+          "cold_sample_count": 1,
+          "warm_sample_count": 30,
+          "cold_interactive_ms": 734.4000015258789,
+          "warm_interactive_p95_ms": 630.6999969482422,
+          "budgets": {
+            "cold_interactive_within_budget": true,
+            "warm_30_p95_within_budget": true,
+            "cold_limit_ms": 3000,
+            "warm_limit_ms": 1000
+          },
+          "download": {
+            "cold_sample_count": 1,
+            "warm_sample_count": 30,
+            "report_id": "3b4cd237c892e7f30a769a6196f5bde0e496bb03d25777d2b727e17a7945a838",
+            "bytes": 45936,
+            "sha256": "af7f8d2d099eee2578eff63a674cb82f8748777f858d6fca7d68a884c28ab627",
+            "timing": "actual download click through save_as completion; byte/SHA verification outside download timer; independent of report latency",
+            "body_artifact": "reopen-report.md",
+            "budget": "none specified",
+            "operation_interval_ms": 1100,
+            "interval_outside_timing": true,
+            "sample_count": 31,
+            "cold_seconds": 0.04828834533691406,
+            "warm": {
+              "n": 30,
+              "p50_seconds": 0.03836926072835922,
+              "p95_seconds": 0.04953450709581375,
+              "quantile_method": "nearest-rank"
+            }
+          },
+          "actual_frozen_chart_points_verified": true,
+          "native_point_selection": {
+            "report_id": "3b4cd237c892e7f30a769a6196f5bde0e496bb03d25777d2b727e17a7945a838",
+            "session_id": "177",
+            "selected_series_id": "8e5f74233de692029addaca39db1567f3c5e7efe91be785271fed84fdfe22f4f",
+            "actual_plotted_values": {
+              "x": [
+                "2026-07-31"
+              ],
+              "y": [
+                10
+              ]
+            },
+            "visible_plotly_widget_key": "st-key-multi_period_plot-history-3b4cd237c892e7f30a769a6196f5bde0e496bb03d25777d2b727e17a7945a838-8e5f74233de692029addaca39db1567f3c5e7efe91be785271fed84fdfe22f4f",
+            "expected_last_point_index": 0,
+            "actual_native_point_events": [
+              {
+                "kind": "plotly_selected",
+                "points": [
+                  {
+                    "point_index": 0,
+                    "x": "2026-07-31",
+                    "y": 10
+                  }
+                ]
+              },
+              {
+                "kind": "plotly_click",
+                "points": [
+                  {
+                    "point_index": 0,
+                    "x": "2026-07-31",
+                    "y": 10
+                  }
+                ]
+              }
+            ],
+            "selected_set_count": 8,
+            "selected_set_ids": [
+              "93a86571-1fff-5b74-ad2e-b5dd39207105",
+              "f098f297-769b-574f-8283-048dbc6f91cf",
+              "7b64f5a5-b3a2-515f-9f7e-817241cfbb9b",
+              "bc837993-122d-59cf-856f-717f6068f681",
+              "60b90a1f-40cc-5e72-85fa-a60c163ced27",
+              "be185d59-b755-5f0d-8e93-cd0de4a14dd4",
+              "2e154702-0e2c-50ec-8a14-fd468869237b",
+              "9b7f4813-65ab-560e-a3f0-9be942009e2d"
+            ],
+            "input": "actual mouse click at SVG plot marker",
+            "content_ref": "262b68c638dbfcf1947e4e2e1cc53b91f8144e63426d233bdba3fe677ae02e22"
+          },
+          "existing_frozen_reports_unchanged": true
+        }
+      }
+    },
+    {
+      "scale": "100k",
+      "period": "week",
+      "run": "browser-100k-week",
+      "correctness_complete": true,
+      "source_manifest_sha256": "4eeddcf45e1519219b3c495370ecd21498836ee9a77c754eb45c10ebc86b1b69",
+      "os_cache_cleared": false,
+      "concurrent_load": "three reading4 browser scale controllers in parallel with formal reading4 backend benchmarks and final regression or acceptance on shared host; OS cache retained",
+      "initial_host_load": [
+        16.7744140625,
+        18.08447265625,
+        20.7802734375
+      ],
+      "phases": {
+        "generation": {
+          "cold_sample_count": 1,
+          "warm_sample_count": 30,
+          "cold_interactive_ms": 78893,
+          "warm_interactive_p95_ms": 1563.8999938964844,
+          "budgets": {
+            "cold_interactive_within_budget": false,
+            "warm_30_p95_within_budget": true,
+            "cold_limit_ms": 15000,
+            "warm_limit_ms": 3000
+          },
+          "download": {
+            "cold_sample_count": 1,
+            "warm_sample_count": 30,
+            "report_id": "277006bb094ca3513cf31e66438c1924e9fee991241cd14d1c95a7e89aed45db",
+            "bytes": 43490,
+            "sha256": "37072fc55b608e1c2709edcaa38d2aee1763dd97b1b53dbe82d5e5d96fac832c",
+            "timing": "actual download click through save_as completion; byte/SHA verification outside download timer; independent of report latency",
+            "body_artifact": "generation-report.md",
+            "budget": "none specified",
+            "operation_interval_ms": 1100,
+            "interval_outside_timing": true,
+            "sample_count": 31,
+            "cold_seconds": 0.06688562035560608,
+            "warm": {
+              "n": 30,
+              "p50_seconds": 0.05072566121816635,
+              "p95_seconds": 0.052303247153759,
+              "quantile_method": "nearest-rank"
+            }
+          },
+          "actual_frozen_chart_points_verified": true,
+          "native_point_selection": {
+            "report_id": "277006bb094ca3513cf31e66438c1924e9fee991241cd14d1c95a7e89aed45db",
+            "session_id": "58",
+            "selected_series_id": "209bb2be50cb06f4c407136d739594cb2475365fc4adde43500851dc9d1b06a7",
+            "actual_plotted_values": {
+              "x": [
+                "2026-11-20"
+              ],
+              "y": [
+                8
+              ]
+            },
+            "visible_plotly_widget_key": "st-key-multi_period_plot-completed-277006bb094ca3513cf31e66438c1924e9fee991241cd14d1c95a7e89aed45db-209bb2be50cb06f4c407136d739594cb2475365fc4adde43500851dc9d1b06a7",
+            "expected_last_point_index": 0,
+            "actual_native_point_events": [
+              {
+                "kind": "plotly_selected",
+                "points": [
+                  {
+                    "point_index": 0,
+                    "x": "2026-11-20",
+                    "y": 8
+                  }
+                ]
+              },
+              {
+                "kind": "plotly_click",
+                "points": [
+                  {
+                    "point_index": 0,
+                    "x": "2026-11-20",
+                    "y": 8
+                  }
+                ]
+              }
+            ],
+            "selected_set_count": 100,
+            "selected_set_ids": [
+              "0338341d-d655-5460-a54f-e3e05de60bac",
+              "08f24029-df77-5e24-b7c2-c265a1cfb1cf",
+              "0a77ec1c-1272-52b3-ae6e-36e32a1b8367",
+              "0e5675c8-4b58-54db-b726-cc998b541f89",
+              "14954483-b3bf-5f4c-9c48-8d12ce08a3b8",
+              "14afc28f-26ad-5363-9f75-e615d71e9a54",
+              "163d488e-e48c-5b73-b855-f5f26d7d6731",
+              "16ede8b6-9874-58dc-8d51-a94c099b7aa9",
+              "17834128-b62f-55c0-b195-49dd1d70e1bf",
+              "1a6552b2-d650-58ff-b1cc-7aec384bc882",
+              "1b9512ea-ef18-555d-a80b-c513356d4bb8",
+              "1bcfe2c7-5351-5411-bd9b-aba3041cdc41",
+              "207aed49-403a-5a1f-a8b1-5925d3b5b70f",
+              "20bccac8-31cc-5af2-852d-4486897eedf2",
+              "22bb78aa-c322-5a3a-a527-25ac27009e66",
+              "2484e39c-3527-50f7-a362-d3bd3c2891b8",
+              "253ef290-b150-5228-a97a-a136321167f6",
+              "262b345c-18fa-5f9f-b611-331275e3446a",
+              "2a773877-c33a-55e1-b48f-25cbad8a3425",
+              "2d4a3b3a-01ec-5f00-bafa-707ba7a29e39",
+              "30e408c3-2f89-5036-9588-aa3eccf81f17",
+              "34a31c4d-9054-5151-beeb-a89c6db025f2",
+              "34cb62db-d16c-54e9-94cf-f745d5a69d53",
+              "3630d384-c5ce-5bbc-92a3-388584d5356c",
+              "3c0e3863-406b-5b78-ab81-ea91c1f2b201",
+              "3ea2d4f9-d4cc-5d55-8758-fac1c37dce2b",
+              "4371a483-a56c-55e2-bd6d-73cce901d631",
+              "4755583d-7db5-5204-8ee9-4718d311441d",
+              "47c994e9-108d-5864-a19c-b505d81a20ae",
+              "4c80a4d7-1c01-5d2f-8461-6fea90632e68",
+              "4cf1dee3-7ae7-5447-b6e5-0349fb6b4b5a",
+              "4e5ec4fc-c5fd-5bb0-996c-d69df57581f6",
+              "4f0578a0-69cb-5889-b509-1ad870dac5db",
+              "56722edd-b4aa-54c6-8bd2-7f3d6fe2114c",
+              "5b23c625-4953-5010-9c58-8a1248297408",
+              "5bca7fd6-9105-5828-9705-743bebd98f9b",
+              "5be76b22-b231-56ac-b61d-49a170d88461",
+              "5ccfe43d-bc17-5b61-9e28-acae39679456",
+              "5cea29c6-69dd-587b-b167-70030bb033cc",
+              "690669a8-90f9-56d0-bf9a-3b19b218ade8",
+              "6944c5b2-c39b-5ba7-8c7d-9c5693d71cce",
+              "6babdcc9-2b91-5cc8-8e1e-a8dac4f178b1",
+              "75203634-5385-5e38-986e-2cb0a4d6ee1b",
+              "78a514bc-64b7-503c-ba0d-56e963cdaf05",
+              "7b21b3df-389d-55eb-9d24-83a148317318",
+              "7c19901f-c8be-5a45-8ddb-c566edf49a9e",
+              "7cbd99cf-a5da-54bd-8884-1fced057c3e0",
+              "843c87be-e1fb-5862-a1b6-eb762ab0f4ad",
+              "89abfeaa-64a4-539a-9285-2033b5d0a3d5",
+              "8a0eb180-7dbd-5737-a382-fcd63ec0049a",
+              "8a56c7f4-4d4f-5d2f-b2c7-27d292dfb09e",
+              "8d2e644b-514f-58d1-a79d-0cf9f36d8030",
+              "8d3dc5d5-d936-5d89-9920-f8626520bbcf",
+              "8dead8bb-f0c8-5cb4-9fc5-136a7ba1be7a",
+              "8e56707a-8055-5e60-8805-7c66a98130e1",
+              "8f8e1944-ee4e-5e83-8ea7-ece025f3db89",
+              "96f46a7c-2824-5950-8796-9680f13dd82c",
+              "981370f6-fccb-5f14-a9ba-edd5848726a2",
+              "9941fb7b-67a3-59d1-b7ee-3eef2488cb4f",
+              "998a40e7-d580-5ac3-8d75-fedf686cec62",
+              "a39eb857-8480-5509-8c26-f625552dc706",
+              "a4085b74-c294-5ef1-9edd-6ca30ead0203",
+              "a5ae7ecc-b9b3-5013-956e-4b7c73598a6c",
+              "aace6d68-0938-5c71-83e5-e72614b8e5d0",
+              "ad029b39-4e2a-5b15-99dc-8bf98673236d",
+              "b1e3ec80-91d8-5f63-9c18-6f502679fc91",
+              "b3e7a40e-ee68-5fcd-80ad-81d3738cdd9f",
+              "ba4eab5d-6a97-5934-a983-26e683d547eb",
+              "be4cff30-e08f-58ee-b4b8-7e9f7308ab35",
+              "be80a303-3c05-5c4d-98f8-6239680a3f1b",
+              "bed94864-df62-5be5-86a9-c5b3b2b3b677",
+              "c0142b6b-85ba-58b8-9fc7-e1d8ecfd9ef0",
+              "c1d50517-3ea4-5402-aec5-6979e9cd8189",
+              "c1f8f373-17df-5518-b708-f3a8ee1a737e",
+              "c3b46d31-59b9-5a49-a4ee-fcd8d42db5fc",
+              "c416c9c3-9d91-5ad4-90d3-eac3e3f7db3a",
+              "c83c80de-e6ec-59c7-8cbe-918d3c9fcdbb",
+              "d07e9bb5-360a-5517-bf10-958aade537f2",
+              "d169e89e-5e2a-51e5-8bae-a6cdce95e091",
+              "d1de5f55-245d-5e4c-9ffa-5b3977d5e3a6",
+              "d5f8541c-907d-5344-87a8-612d150b309d",
+              "d9205639-c772-5559-a965-f0292a2b9dd6",
+              "d989e9b0-fd8f-57c8-aeb3-bab00b0ef063",
+              "d9b50b8f-59a8-5978-ad38-0f75d3e3fa26",
+              "db345ade-3f48-5f75-9fae-c92edde0c8d9",
+              "de680bd7-1506-5031-803d-1c487fb32e48",
+              "df0daa6c-9c78-57b1-af74-decb266a5ea5",
+              "df88c42d-88ab-5a5d-a10e-f5c087bed985",
+              "dfc25593-eebd-559f-85cf-38a6764c0c3a",
+              "e4fbc98d-0c48-5018-9e77-6bac4d825ce5",
+              "e514139f-4092-5876-9f85-f5b6c6d43d89",
+              "e6f8a5bb-e61f-576d-914f-3679a1efacd2",
+              "e824ac08-a43a-5da7-a04e-886dfe9b4592",
+              "eaad4e3f-3bd6-5636-8400-0becc8e0212a",
+              "eaccaedb-9d0f-5173-b390-30cc66d9b03d",
+              "eb9baa4e-657f-5a6e-abc2-f3e3c1a48106",
+              "ec5ef820-3253-5b00-86d7-c51bddd0ab85",
+              "f2bcf128-4b07-5ea3-96ec-fcd71a063b78",
+              "f33ae62e-f841-58e5-bbd2-40883ee973b6",
+              "f82041e1-2216-52c7-a4af-7991283d39e2"
+            ],
+            "input": "actual mouse click at SVG plot marker",
+            "content_ref": "76958e9d37da1150ee4bb74e9d827d5910eacb7a15a42f71400bc2ce11a5d0e5"
+          },
+          "existing_frozen_reports_unchanged": true
+        },
+        "reopen": {
+          "cold_sample_count": 1,
+          "warm_sample_count": 30,
+          "cold_interactive_ms": 638.1999969482422,
+          "warm_interactive_p95_ms": 565.3000030517578,
+          "budgets": {
+            "cold_interactive_within_budget": true,
+            "warm_30_p95_within_budget": true,
+            "cold_limit_ms": 3000,
+            "warm_limit_ms": 1000
+          },
+          "download": {
+            "cold_sample_count": 1,
+            "warm_sample_count": 30,
+            "report_id": "277006bb094ca3513cf31e66438c1924e9fee991241cd14d1c95a7e89aed45db",
+            "bytes": 43490,
+            "sha256": "37072fc55b608e1c2709edcaa38d2aee1763dd97b1b53dbe82d5e5d96fac832c",
+            "timing": "actual download click through save_as completion; byte/SHA verification outside download timer; independent of report latency",
+            "body_artifact": "reopen-report.md",
+            "budget": "none specified",
+            "operation_interval_ms": 1100,
+            "interval_outside_timing": true,
+            "sample_count": 31,
+            "cold_seconds": 0.054808102548122406,
+            "warm": {
+              "n": 30,
+              "p50_seconds": 0.043524667620658875,
+              "p95_seconds": 0.05006229877471924,
+              "quantile_method": "nearest-rank"
+            }
+          },
+          "actual_frozen_chart_points_verified": true,
+          "native_point_selection": {
+            "report_id": "277006bb094ca3513cf31e66438c1924e9fee991241cd14d1c95a7e89aed45db",
+            "session_id": "58",
+            "selected_series_id": "209bb2be50cb06f4c407136d739594cb2475365fc4adde43500851dc9d1b06a7",
+            "actual_plotted_values": {
+              "x": [
+                "2026-11-20"
+              ],
+              "y": [
+                8
+              ]
+            },
+            "visible_plotly_widget_key": "st-key-multi_period_plot-history-277006bb094ca3513cf31e66438c1924e9fee991241cd14d1c95a7e89aed45db-209bb2be50cb06f4c407136d739594cb2475365fc4adde43500851dc9d1b06a7",
+            "expected_last_point_index": 0,
+            "actual_native_point_events": [
+              {
+                "kind": "plotly_selected",
+                "points": [
+                  {
+                    "point_index": 0,
+                    "x": "2026-11-20",
+                    "y": 8
+                  }
+                ]
+              },
+              {
+                "kind": "plotly_click",
+                "points": [
+                  {
+                    "point_index": 0,
+                    "x": "2026-11-20",
+                    "y": 8
+                  }
+                ]
+              }
+            ],
+            "selected_set_count": 100,
+            "selected_set_ids": [
+              "0338341d-d655-5460-a54f-e3e05de60bac",
+              "08f24029-df77-5e24-b7c2-c265a1cfb1cf",
+              "0a77ec1c-1272-52b3-ae6e-36e32a1b8367",
+              "0e5675c8-4b58-54db-b726-cc998b541f89",
+              "14954483-b3bf-5f4c-9c48-8d12ce08a3b8",
+              "14afc28f-26ad-5363-9f75-e615d71e9a54",
+              "163d488e-e48c-5b73-b855-f5f26d7d6731",
+              "16ede8b6-9874-58dc-8d51-a94c099b7aa9",
+              "17834128-b62f-55c0-b195-49dd1d70e1bf",
+              "1a6552b2-d650-58ff-b1cc-7aec384bc882",
+              "1b9512ea-ef18-555d-a80b-c513356d4bb8",
+              "1bcfe2c7-5351-5411-bd9b-aba3041cdc41",
+              "207aed49-403a-5a1f-a8b1-5925d3b5b70f",
+              "20bccac8-31cc-5af2-852d-4486897eedf2",
+              "22bb78aa-c322-5a3a-a527-25ac27009e66",
+              "2484e39c-3527-50f7-a362-d3bd3c2891b8",
+              "253ef290-b150-5228-a97a-a136321167f6",
+              "262b345c-18fa-5f9f-b611-331275e3446a",
+              "2a773877-c33a-55e1-b48f-25cbad8a3425",
+              "2d4a3b3a-01ec-5f00-bafa-707ba7a29e39",
+              "30e408c3-2f89-5036-9588-aa3eccf81f17",
+              "34a31c4d-9054-5151-beeb-a89c6db025f2",
+              "34cb62db-d16c-54e9-94cf-f745d5a69d53",
+              "3630d384-c5ce-5bbc-92a3-388584d5356c",
+              "3c0e3863-406b-5b78-ab81-ea91c1f2b201",
+              "3ea2d4f9-d4cc-5d55-8758-fac1c37dce2b",
+              "4371a483-a56c-55e2-bd6d-73cce901d631",
+              "4755583d-7db5-5204-8ee9-4718d311441d",
+              "47c994e9-108d-5864-a19c-b505d81a20ae",
+              "4c80a4d7-1c01-5d2f-8461-6fea90632e68",
+              "4cf1dee3-7ae7-5447-b6e5-0349fb6b4b5a",
+              "4e5ec4fc-c5fd-5bb0-996c-d69df57581f6",
+              "4f0578a0-69cb-5889-b509-1ad870dac5db",
+              "56722edd-b4aa-54c6-8bd2-7f3d6fe2114c",
+              "5b23c625-4953-5010-9c58-8a1248297408",
+              "5bca7fd6-9105-5828-9705-743bebd98f9b",
+              "5be76b22-b231-56ac-b61d-49a170d88461",
+              "5ccfe43d-bc17-5b61-9e28-acae39679456",
+              "5cea29c6-69dd-587b-b167-70030bb033cc",
+              "690669a8-90f9-56d0-bf9a-3b19b218ade8",
+              "6944c5b2-c39b-5ba7-8c7d-9c5693d71cce",
+              "6babdcc9-2b91-5cc8-8e1e-a8dac4f178b1",
+              "75203634-5385-5e38-986e-2cb0a4d6ee1b",
+              "78a514bc-64b7-503c-ba0d-56e963cdaf05",
+              "7b21b3df-389d-55eb-9d24-83a148317318",
+              "7c19901f-c8be-5a45-8ddb-c566edf49a9e",
+              "7cbd99cf-a5da-54bd-8884-1fced057c3e0",
+              "843c87be-e1fb-5862-a1b6-eb762ab0f4ad",
+              "89abfeaa-64a4-539a-9285-2033b5d0a3d5",
+              "8a0eb180-7dbd-5737-a382-fcd63ec0049a",
+              "8a56c7f4-4d4f-5d2f-b2c7-27d292dfb09e",
+              "8d2e644b-514f-58d1-a79d-0cf9f36d8030",
+              "8d3dc5d5-d936-5d89-9920-f8626520bbcf",
+              "8dead8bb-f0c8-5cb4-9fc5-136a7ba1be7a",
+              "8e56707a-8055-5e60-8805-7c66a98130e1",
+              "8f8e1944-ee4e-5e83-8ea7-ece025f3db89",
+              "96f46a7c-2824-5950-8796-9680f13dd82c",
+              "981370f6-fccb-5f14-a9ba-edd5848726a2",
+              "9941fb7b-67a3-59d1-b7ee-3eef2488cb4f",
+              "998a40e7-d580-5ac3-8d75-fedf686cec62",
+              "a39eb857-8480-5509-8c26-f625552dc706",
+              "a4085b74-c294-5ef1-9edd-6ca30ead0203",
+              "a5ae7ecc-b9b3-5013-956e-4b7c73598a6c",
+              "aace6d68-0938-5c71-83e5-e72614b8e5d0",
+              "ad029b39-4e2a-5b15-99dc-8bf98673236d",
+              "b1e3ec80-91d8-5f63-9c18-6f502679fc91",
+              "b3e7a40e-ee68-5fcd-80ad-81d3738cdd9f",
+              "ba4eab5d-6a97-5934-a983-26e683d547eb",
+              "be4cff30-e08f-58ee-b4b8-7e9f7308ab35",
+              "be80a303-3c05-5c4d-98f8-6239680a3f1b",
+              "bed94864-df62-5be5-86a9-c5b3b2b3b677",
+              "c0142b6b-85ba-58b8-9fc7-e1d8ecfd9ef0",
+              "c1d50517-3ea4-5402-aec5-6979e9cd8189",
+              "c1f8f373-17df-5518-b708-f3a8ee1a737e",
+              "c3b46d31-59b9-5a49-a4ee-fcd8d42db5fc",
+              "c416c9c3-9d91-5ad4-90d3-eac3e3f7db3a",
+              "c83c80de-e6ec-59c7-8cbe-918d3c9fcdbb",
+              "d07e9bb5-360a-5517-bf10-958aade537f2",
+              "d169e89e-5e2a-51e5-8bae-a6cdce95e091",
+              "d1de5f55-245d-5e4c-9ffa-5b3977d5e3a6",
+              "d5f8541c-907d-5344-87a8-612d150b309d",
+              "d9205639-c772-5559-a965-f0292a2b9dd6",
+              "d989e9b0-fd8f-57c8-aeb3-bab00b0ef063",
+              "d9b50b8f-59a8-5978-ad38-0f75d3e3fa26",
+              "db345ade-3f48-5f75-9fae-c92edde0c8d9",
+              "de680bd7-1506-5031-803d-1c487fb32e48",
+              "df0daa6c-9c78-57b1-af74-decb266a5ea5",
+              "df88c42d-88ab-5a5d-a10e-f5c087bed985",
+              "dfc25593-eebd-559f-85cf-38a6764c0c3a",
+              "e4fbc98d-0c48-5018-9e77-6bac4d825ce5",
+              "e514139f-4092-5876-9f85-f5b6c6d43d89",
+              "e6f8a5bb-e61f-576d-914f-3679a1efacd2",
+              "e824ac08-a43a-5da7-a04e-886dfe9b4592",
+              "eaad4e3f-3bd6-5636-8400-0becc8e0212a",
+              "eaccaedb-9d0f-5173-b390-30cc66d9b03d",
+              "eb9baa4e-657f-5a6e-abc2-f3e3c1a48106",
+              "ec5ef820-3253-5b00-86d7-c51bddd0ab85",
+              "f2bcf128-4b07-5ea3-96ec-fcd71a063b78",
+              "f33ae62e-f841-58e5-bbd2-40883ee973b6",
+              "f82041e1-2216-52c7-a4af-7991283d39e2"
+            ],
+            "input": "actual mouse click at SVG plot marker",
+            "content_ref": "76958e9d37da1150ee4bb74e9d827d5910eacb7a15a42f71400bc2ce11a5d0e5"
+          },
+          "existing_frozen_reports_unchanged": true
+        }
+      }
+    },
+    {
+      "scale": "100k",
+      "period": "month",
+      "run": "browser-100k-month",
+      "correctness_complete": true,
+      "source_manifest_sha256": "4eeddcf45e1519219b3c495370ecd21498836ee9a77c754eb45c10ebc86b1b69",
+      "os_cache_cleared": false,
+      "concurrent_load": "three reading4 browser scale controllers in parallel with formal reading4 backend benchmarks and final regression or acceptance on shared host; OS cache retained",
+      "initial_host_load": [
+        20.12158203125,
+        22.4365234375,
+        22.26123046875
+      ],
+      "phases": {
+        "generation": {
+          "cold_sample_count": 1,
+          "warm_sample_count": 30,
+          "cold_interactive_ms": 81848,
+          "warm_interactive_p95_ms": 1959.599998474121,
+          "budgets": {
+            "cold_interactive_within_budget": false,
+            "warm_30_p95_within_budget": true,
+            "cold_limit_ms": 15000,
+            "warm_limit_ms": 3000
+          },
+          "download": {
+            "cold_sample_count": 1,
+            "warm_sample_count": 30,
+            "report_id": "74045dd1d51bca607d13f1d65da74b9a6461653879dc42af5ffc67edb1593120",
+            "bytes": 43314,
+            "sha256": "c4d80a9fe4f0b13563ab93c81845f8044c31b0295100ecba79028b9c803cccfa",
+            "timing": "actual download click through save_as completion; byte/SHA verification outside download timer; independent of report latency",
+            "body_artifact": "generation-report.md",
+            "budget": "none specified",
+            "operation_interval_ms": 1100,
+            "interval_outside_timing": true,
+            "sample_count": 31,
+            "cold_seconds": 0.047841861844062805,
+            "warm": {
+              "n": 30,
+              "p50_seconds": 0.05051557719707489,
+              "p95_seconds": 0.05242748558521271,
+              "quantile_method": "nearest-rank"
+            }
+          },
+          "actual_frozen_chart_points_verified": true,
+          "native_point_selection": {
+            "report_id": "74045dd1d51bca607d13f1d65da74b9a6461653879dc42af5ffc67edb1593120",
+            "session_id": "58",
+            "selected_series_id": "209bb2be50cb06f4c407136d739594cb2475365fc4adde43500851dc9d1b06a7",
+            "actual_plotted_values": {
+              "x": [
+                "2026-11-20"
+              ],
+              "y": [
+                8
+              ]
+            },
+            "visible_plotly_widget_key": "st-key-multi_period_plot-completed-74045dd1d51bca607d13f1d65da74b9a6461653879dc42af5ffc67edb1593120-209bb2be50cb06f4c407136d739594cb2475365fc4adde43500851dc9d1b06a7",
+            "expected_last_point_index": 0,
+            "actual_native_point_events": [
+              {
+                "kind": "plotly_selected",
+                "points": [
+                  {
+                    "point_index": 0,
+                    "x": "2026-11-20",
+                    "y": 8
+                  }
+                ]
+              },
+              {
+                "kind": "plotly_click",
+                "points": [
+                  {
+                    "point_index": 0,
+                    "x": "2026-11-20",
+                    "y": 8
+                  }
+                ]
+              }
+            ],
+            "selected_set_count": 100,
+            "selected_set_ids": [
+              "0338341d-d655-5460-a54f-e3e05de60bac",
+              "08f24029-df77-5e24-b7c2-c265a1cfb1cf",
+              "0a77ec1c-1272-52b3-ae6e-36e32a1b8367",
+              "0e5675c8-4b58-54db-b726-cc998b541f89",
+              "14954483-b3bf-5f4c-9c48-8d12ce08a3b8",
+              "14afc28f-26ad-5363-9f75-e615d71e9a54",
+              "163d488e-e48c-5b73-b855-f5f26d7d6731",
+              "16ede8b6-9874-58dc-8d51-a94c099b7aa9",
+              "17834128-b62f-55c0-b195-49dd1d70e1bf",
+              "1a6552b2-d650-58ff-b1cc-7aec384bc882",
+              "1b9512ea-ef18-555d-a80b-c513356d4bb8",
+              "1bcfe2c7-5351-5411-bd9b-aba3041cdc41",
+              "207aed49-403a-5a1f-a8b1-5925d3b5b70f",
+              "20bccac8-31cc-5af2-852d-4486897eedf2",
+              "22bb78aa-c322-5a3a-a527-25ac27009e66",
+              "2484e39c-3527-50f7-a362-d3bd3c2891b8",
+              "253ef290-b150-5228-a97a-a136321167f6",
+              "262b345c-18fa-5f9f-b611-331275e3446a",
+              "2a773877-c33a-55e1-b48f-25cbad8a3425",
+              "2d4a3b3a-01ec-5f00-bafa-707ba7a29e39",
+              "30e408c3-2f89-5036-9588-aa3eccf81f17",
+              "34a31c4d-9054-5151-beeb-a89c6db025f2",
+              "34cb62db-d16c-54e9-94cf-f745d5a69d53",
+              "3630d384-c5ce-5bbc-92a3-388584d5356c",
+              "3c0e3863-406b-5b78-ab81-ea91c1f2b201",
+              "3ea2d4f9-d4cc-5d55-8758-fac1c37dce2b",
+              "4371a483-a56c-55e2-bd6d-73cce901d631",
+              "4755583d-7db5-5204-8ee9-4718d311441d",
+              "47c994e9-108d-5864-a19c-b505d81a20ae",
+              "4c80a4d7-1c01-5d2f-8461-6fea90632e68",
+              "4cf1dee3-7ae7-5447-b6e5-0349fb6b4b5a",
+              "4e5ec4fc-c5fd-5bb0-996c-d69df57581f6",
+              "4f0578a0-69cb-5889-b509-1ad870dac5db",
+              "56722edd-b4aa-54c6-8bd2-7f3d6fe2114c",
+              "5b23c625-4953-5010-9c58-8a1248297408",
+              "5bca7fd6-9105-5828-9705-743bebd98f9b",
+              "5be76b22-b231-56ac-b61d-49a170d88461",
+              "5ccfe43d-bc17-5b61-9e28-acae39679456",
+              "5cea29c6-69dd-587b-b167-70030bb033cc",
+              "690669a8-90f9-56d0-bf9a-3b19b218ade8",
+              "6944c5b2-c39b-5ba7-8c7d-9c5693d71cce",
+              "6babdcc9-2b91-5cc8-8e1e-a8dac4f178b1",
+              "75203634-5385-5e38-986e-2cb0a4d6ee1b",
+              "78a514bc-64b7-503c-ba0d-56e963cdaf05",
+              "7b21b3df-389d-55eb-9d24-83a148317318",
+              "7c19901f-c8be-5a45-8ddb-c566edf49a9e",
+              "7cbd99cf-a5da-54bd-8884-1fced057c3e0",
+              "843c87be-e1fb-5862-a1b6-eb762ab0f4ad",
+              "89abfeaa-64a4-539a-9285-2033b5d0a3d5",
+              "8a0eb180-7dbd-5737-a382-fcd63ec0049a",
+              "8a56c7f4-4d4f-5d2f-b2c7-27d292dfb09e",
+              "8d2e644b-514f-58d1-a79d-0cf9f36d8030",
+              "8d3dc5d5-d936-5d89-9920-f8626520bbcf",
+              "8dead8bb-f0c8-5cb4-9fc5-136a7ba1be7a",
+              "8e56707a-8055-5e60-8805-7c66a98130e1",
+              "8f8e1944-ee4e-5e83-8ea7-ece025f3db89",
+              "96f46a7c-2824-5950-8796-9680f13dd82c",
+              "981370f6-fccb-5f14-a9ba-edd5848726a2",
+              "9941fb7b-67a3-59d1-b7ee-3eef2488cb4f",
+              "998a40e7-d580-5ac3-8d75-fedf686cec62",
+              "a39eb857-8480-5509-8c26-f625552dc706",
+              "a4085b74-c294-5ef1-9edd-6ca30ead0203",
+              "a5ae7ecc-b9b3-5013-956e-4b7c73598a6c",
+              "aace6d68-0938-5c71-83e5-e72614b8e5d0",
+              "ad029b39-4e2a-5b15-99dc-8bf98673236d",
+              "b1e3ec80-91d8-5f63-9c18-6f502679fc91",
+              "b3e7a40e-ee68-5fcd-80ad-81d3738cdd9f",
+              "ba4eab5d-6a97-5934-a983-26e683d547eb",
+              "be4cff30-e08f-58ee-b4b8-7e9f7308ab35",
+              "be80a303-3c05-5c4d-98f8-6239680a3f1b",
+              "bed94864-df62-5be5-86a9-c5b3b2b3b677",
+              "c0142b6b-85ba-58b8-9fc7-e1d8ecfd9ef0",
+              "c1d50517-3ea4-5402-aec5-6979e9cd8189",
+              "c1f8f373-17df-5518-b708-f3a8ee1a737e",
+              "c3b46d31-59b9-5a49-a4ee-fcd8d42db5fc",
+              "c416c9c3-9d91-5ad4-90d3-eac3e3f7db3a",
+              "c83c80de-e6ec-59c7-8cbe-918d3c9fcdbb",
+              "d07e9bb5-360a-5517-bf10-958aade537f2",
+              "d169e89e-5e2a-51e5-8bae-a6cdce95e091",
+              "d1de5f55-245d-5e4c-9ffa-5b3977d5e3a6",
+              "d5f8541c-907d-5344-87a8-612d150b309d",
+              "d9205639-c772-5559-a965-f0292a2b9dd6",
+              "d989e9b0-fd8f-57c8-aeb3-bab00b0ef063",
+              "d9b50b8f-59a8-5978-ad38-0f75d3e3fa26",
+              "db345ade-3f48-5f75-9fae-c92edde0c8d9",
+              "de680bd7-1506-5031-803d-1c487fb32e48",
+              "df0daa6c-9c78-57b1-af74-decb266a5ea5",
+              "df88c42d-88ab-5a5d-a10e-f5c087bed985",
+              "dfc25593-eebd-559f-85cf-38a6764c0c3a",
+              "e4fbc98d-0c48-5018-9e77-6bac4d825ce5",
+              "e514139f-4092-5876-9f85-f5b6c6d43d89",
+              "e6f8a5bb-e61f-576d-914f-3679a1efacd2",
+              "e824ac08-a43a-5da7-a04e-886dfe9b4592",
+              "eaad4e3f-3bd6-5636-8400-0becc8e0212a",
+              "eaccaedb-9d0f-5173-b390-30cc66d9b03d",
+              "eb9baa4e-657f-5a6e-abc2-f3e3c1a48106",
+              "ec5ef820-3253-5b00-86d7-c51bddd0ab85",
+              "f2bcf128-4b07-5ea3-96ec-fcd71a063b78",
+              "f33ae62e-f841-58e5-bbd2-40883ee973b6",
+              "f82041e1-2216-52c7-a4af-7991283d39e2"
+            ],
+            "input": "actual mouse click at SVG plot marker",
+            "content_ref": "1cab58124ea354392624808cb013e5c4626ce31631d9de8ab9536650cd722e3d"
+          },
+          "existing_frozen_reports_unchanged": true
+        },
+        "reopen": {
+          "cold_sample_count": 1,
+          "warm_sample_count": 30,
+          "cold_interactive_ms": 693.0999984741211,
+          "warm_interactive_p95_ms": 587.5999984741211,
+          "budgets": {
+            "cold_interactive_within_budget": true,
+            "warm_30_p95_within_budget": true,
+            "cold_limit_ms": 3000,
+            "warm_limit_ms": 1000
+          },
+          "download": {
+            "cold_sample_count": 1,
+            "warm_sample_count": 30,
+            "report_id": "74045dd1d51bca607d13f1d65da74b9a6461653879dc42af5ffc67edb1593120",
+            "bytes": 43314,
+            "sha256": "c4d80a9fe4f0b13563ab93c81845f8044c31b0295100ecba79028b9c803cccfa",
+            "timing": "actual download click through save_as completion; byte/SHA verification outside download timer; independent of report latency",
+            "body_artifact": "reopen-report.md",
+            "budget": "none specified",
+            "operation_interval_ms": 1100,
+            "interval_outside_timing": true,
+            "sample_count": 31,
+            "cold_seconds": 0.03971803933382034,
+            "warm": {
+              "n": 30,
+              "p50_seconds": 0.04447382688522339,
+              "p95_seconds": 0.05109044164419174,
+              "quantile_method": "nearest-rank"
+            }
+          },
+          "actual_frozen_chart_points_verified": true,
+          "native_point_selection": {
+            "report_id": "74045dd1d51bca607d13f1d65da74b9a6461653879dc42af5ffc67edb1593120",
+            "session_id": "58",
+            "selected_series_id": "209bb2be50cb06f4c407136d739594cb2475365fc4adde43500851dc9d1b06a7",
+            "actual_plotted_values": {
+              "x": [
+                "2026-11-20"
+              ],
+              "y": [
+                8
+              ]
+            },
+            "visible_plotly_widget_key": "st-key-multi_period_plot-history-74045dd1d51bca607d13f1d65da74b9a6461653879dc42af5ffc67edb1593120-209bb2be50cb06f4c407136d739594cb2475365fc4adde43500851dc9d1b06a7",
+            "expected_last_point_index": 0,
+            "actual_native_point_events": [
+              {
+                "kind": "plotly_selected",
+                "points": [
+                  {
+                    "point_index": 0,
+                    "x": "2026-11-20",
+                    "y": 8
+                  }
+                ]
+              },
+              {
+                "kind": "plotly_click",
+                "points": [
+                  {
+                    "point_index": 0,
+                    "x": "2026-11-20",
+                    "y": 8
+                  }
+                ]
+              }
+            ],
+            "selected_set_count": 100,
+            "selected_set_ids": [
+              "0338341d-d655-5460-a54f-e3e05de60bac",
+              "08f24029-df77-5e24-b7c2-c265a1cfb1cf",
+              "0a77ec1c-1272-52b3-ae6e-36e32a1b8367",
+              "0e5675c8-4b58-54db-b726-cc998b541f89",
+              "14954483-b3bf-5f4c-9c48-8d12ce08a3b8",
+              "14afc28f-26ad-5363-9f75-e615d71e9a54",
+              "163d488e-e48c-5b73-b855-f5f26d7d6731",
+              "16ede8b6-9874-58dc-8d51-a94c099b7aa9",
+              "17834128-b62f-55c0-b195-49dd1d70e1bf",
+              "1a6552b2-d650-58ff-b1cc-7aec384bc882",
+              "1b9512ea-ef18-555d-a80b-c513356d4bb8",
+              "1bcfe2c7-5351-5411-bd9b-aba3041cdc41",
+              "207aed49-403a-5a1f-a8b1-5925d3b5b70f",
+              "20bccac8-31cc-5af2-852d-4486897eedf2",
+              "22bb78aa-c322-5a3a-a527-25ac27009e66",
+              "2484e39c-3527-50f7-a362-d3bd3c2891b8",
+              "253ef290-b150-5228-a97a-a136321167f6",
+              "262b345c-18fa-5f9f-b611-331275e3446a",
+              "2a773877-c33a-55e1-b48f-25cbad8a3425",
+              "2d4a3b3a-01ec-5f00-bafa-707ba7a29e39",
+              "30e408c3-2f89-5036-9588-aa3eccf81f17",
+              "34a31c4d-9054-5151-beeb-a89c6db025f2",
+              "34cb62db-d16c-54e9-94cf-f745d5a69d53",
+              "3630d384-c5ce-5bbc-92a3-388584d5356c",
+              "3c0e3863-406b-5b78-ab81-ea91c1f2b201",
+              "3ea2d4f9-d4cc-5d55-8758-fac1c37dce2b",
+              "4371a483-a56c-55e2-bd6d-73cce901d631",
+              "4755583d-7db5-5204-8ee9-4718d311441d",
+              "47c994e9-108d-5864-a19c-b505d81a20ae",
+              "4c80a4d7-1c01-5d2f-8461-6fea90632e68",
+              "4cf1dee3-7ae7-5447-b6e5-0349fb6b4b5a",
+              "4e5ec4fc-c5fd-5bb0-996c-d69df57581f6",
+              "4f0578a0-69cb-5889-b509-1ad870dac5db",
+              "56722edd-b4aa-54c6-8bd2-7f3d6fe2114c",
+              "5b23c625-4953-5010-9c58-8a1248297408",
+              "5bca7fd6-9105-5828-9705-743bebd98f9b",
+              "5be76b22-b231-56ac-b61d-49a170d88461",
+              "5ccfe43d-bc17-5b61-9e28-acae39679456",
+              "5cea29c6-69dd-587b-b167-70030bb033cc",
+              "690669a8-90f9-56d0-bf9a-3b19b218ade8",
+              "6944c5b2-c39b-5ba7-8c7d-9c5693d71cce",
+              "6babdcc9-2b91-5cc8-8e1e-a8dac4f178b1",
+              "75203634-5385-5e38-986e-2cb0a4d6ee1b",
+              "78a514bc-64b7-503c-ba0d-56e963cdaf05",
+              "7b21b3df-389d-55eb-9d24-83a148317318",
+              "7c19901f-c8be-5a45-8ddb-c566edf49a9e",
+              "7cbd99cf-a5da-54bd-8884-1fced057c3e0",
+              "843c87be-e1fb-5862-a1b6-eb762ab0f4ad",
+              "89abfeaa-64a4-539a-9285-2033b5d0a3d5",
+              "8a0eb180-7dbd-5737-a382-fcd63ec0049a",
+              "8a56c7f4-4d4f-5d2f-b2c7-27d292dfb09e",
+              "8d2e644b-514f-58d1-a79d-0cf9f36d8030",
+              "8d3dc5d5-d936-5d89-9920-f8626520bbcf",
+              "8dead8bb-f0c8-5cb4-9fc5-136a7ba1be7a",
+              "8e56707a-8055-5e60-8805-7c66a98130e1",
+              "8f8e1944-ee4e-5e83-8ea7-ece025f3db89",
+              "96f46a7c-2824-5950-8796-9680f13dd82c",
+              "981370f6-fccb-5f14-a9ba-edd5848726a2",
+              "9941fb7b-67a3-59d1-b7ee-3eef2488cb4f",
+              "998a40e7-d580-5ac3-8d75-fedf686cec62",
+              "a39eb857-8480-5509-8c26-f625552dc706",
+              "a4085b74-c294-5ef1-9edd-6ca30ead0203",
+              "a5ae7ecc-b9b3-5013-956e-4b7c73598a6c",
+              "aace6d68-0938-5c71-83e5-e72614b8e5d0",
+              "ad029b39-4e2a-5b15-99dc-8bf98673236d",
+              "b1e3ec80-91d8-5f63-9c18-6f502679fc91",
+              "b3e7a40e-ee68-5fcd-80ad-81d3738cdd9f",
+              "ba4eab5d-6a97-5934-a983-26e683d547eb",
+              "be4cff30-e08f-58ee-b4b8-7e9f7308ab35",
+              "be80a303-3c05-5c4d-98f8-6239680a3f1b",
+              "bed94864-df62-5be5-86a9-c5b3b2b3b677",
+              "c0142b6b-85ba-58b8-9fc7-e1d8ecfd9ef0",
+              "c1d50517-3ea4-5402-aec5-6979e9cd8189",
+              "c1f8f373-17df-5518-b708-f3a8ee1a737e",
+              "c3b46d31-59b9-5a49-a4ee-fcd8d42db5fc",
+              "c416c9c3-9d91-5ad4-90d3-eac3e3f7db3a",
+              "c83c80de-e6ec-59c7-8cbe-918d3c9fcdbb",
+              "d07e9bb5-360a-5517-bf10-958aade537f2",
+              "d169e89e-5e2a-51e5-8bae-a6cdce95e091",
+              "d1de5f55-245d-5e4c-9ffa-5b3977d5e3a6",
+              "d5f8541c-907d-5344-87a8-612d150b309d",
+              "d9205639-c772-5559-a965-f0292a2b9dd6",
+              "d989e9b0-fd8f-57c8-aeb3-bab00b0ef063",
+              "d9b50b8f-59a8-5978-ad38-0f75d3e3fa26",
+              "db345ade-3f48-5f75-9fae-c92edde0c8d9",
+              "de680bd7-1506-5031-803d-1c487fb32e48",
+              "df0daa6c-9c78-57b1-af74-decb266a5ea5",
+              "df88c42d-88ab-5a5d-a10e-f5c087bed985",
+              "dfc25593-eebd-559f-85cf-38a6764c0c3a",
+              "e4fbc98d-0c48-5018-9e77-6bac4d825ce5",
+              "e514139f-4092-5876-9f85-f5b6c6d43d89",
+              "e6f8a5bb-e61f-576d-914f-3679a1efacd2",
+              "e824ac08-a43a-5da7-a04e-886dfe9b4592",
+              "eaad4e3f-3bd6-5636-8400-0becc8e0212a",
+              "eaccaedb-9d0f-5173-b390-30cc66d9b03d",
+              "eb9baa4e-657f-5a6e-abc2-f3e3c1a48106",
+              "ec5ef820-3253-5b00-86d7-c51bddd0ab85",
+              "f2bcf128-4b07-5ea3-96ec-fcd71a063b78",
+              "f33ae62e-f841-58e5-bbd2-40883ee973b6",
+              "f82041e1-2216-52c7-a4af-7991283d39e2"
+            ],
+            "input": "actual mouse click at SVG plot marker",
+            "content_ref": "1cab58124ea354392624808cb013e5c4626ce31631d9de8ab9536650cd722e3d"
+          },
+          "existing_frozen_reports_unchanged": true
+        }
+      }
+    },
+    {
+      "scale": "1m",
+      "period": "week",
+      "run": "browser-1m-week",
+      "correctness_complete": true,
+      "source_manifest_sha256": "4eeddcf45e1519219b3c495370ecd21498836ee9a77c754eb45c10ebc86b1b69",
+      "os_cache_cleared": false,
+      "concurrent_load": "three reading4 browser scale controllers in parallel with formal reading4 backend benchmarks and final regression or acceptance on shared host; OS cache retained",
+      "initial_host_load": [
+        16.7744140625,
+        18.08447265625,
+        20.7802734375
+      ],
+      "phases": {
+        "generation": {
+          "cold_sample_count": 1,
+          "warm_sample_count": 30,
+          "cold_interactive_ms": 125921.19999694824,
+          "warm_interactive_p95_ms": 1569.5,
+          "budgets": {
+            "cold_interactive_within_budget": false,
+            "warm_30_p95_within_budget": true,
+            "cold_limit_ms": 15000,
+            "warm_limit_ms": 3000
+          },
+          "download": {
+            "cold_sample_count": 1,
+            "warm_sample_count": 30,
+            "report_id": "cf762894b66231922b40bd858f4b1083bea8a6cf2ae1f7478f98f8355863d8d9",
+            "bytes": 45286,
+            "sha256": "5ec97db4733902794b416e052d4390f63a8c9f0824171606af5c5c066d8fdc46",
+            "timing": "actual download click through save_as completion; byte/SHA verification outside download timer; independent of report latency",
+            "body_artifact": "generation-report.md",
+            "budget": "none specified",
+            "operation_interval_ms": 1100,
+            "interval_outside_timing": true,
+            "sample_count": 31,
+            "cold_seconds": 0.057459376752376556,
+            "warm": {
+              "n": 30,
+              "p50_seconds": 0.04988808184862137,
+              "p95_seconds": 0.052068449556827545,
+              "quantile_method": "nearest-rank"
+            }
+          },
+          "actual_frozen_chart_points_verified": true,
+          "native_point_selection": {
+            "report_id": "cf762894b66231922b40bd858f4b1083bea8a6cf2ae1f7478f98f8355863d8d9",
+            "session_id": "16",
+            "selected_series_id": "724227cf97de4e1ba05fe693f929942e56a1792c2eab1c1353709a73c446f0d3",
+            "actual_plotted_values": {
+              "x": [
+                "2026-11-20"
+              ],
+              "y": [
+                8
+              ]
+            },
+            "visible_plotly_widget_key": "st-key-multi_period_plot-completed-cf762894b66231922b40bd858f4b1083bea8a6cf2ae1f7478f98f8355863d8d9-724227cf97de4e1ba05fe693f929942e56a1792c2eab1c1353709a73c446f0d3",
+            "expected_last_point_index": 0,
+            "actual_native_point_events": [
+              {
+                "kind": "plotly_selected",
+                "points": [
+                  {
+                    "point_index": 0,
+                    "x": "2026-11-20",
+                    "y": 8
+                  }
+                ]
+              },
+              {
+                "kind": "plotly_click",
+                "points": [
+                  {
+                    "point_index": 0,
+                    "x": "2026-11-20",
+                    "y": 8
+                  }
+                ]
+              }
+            ],
+            "selected_set_count": 100,
+            "selected_set_ids": [
+              "06e994c1-6043-59bc-8df8-9dab5eac5d4e",
+              "087bcbe4-302e-5c54-9f77-28bd37d8a986",
+              "08e6b813-98b1-55fb-974c-d821a482fcb1",
+              "096bb50d-a39b-53de-82aa-52d2f757542c",
+              "0bc266ff-fbd8-583d-8aa0-d911d9abd167",
+              "0be3efe5-6d08-5764-b713-4361bc2857df",
+              "0c1a369b-f215-592a-a42c-4e63d4233fed",
+              "12dec807-9d63-5551-af38-6630f397ee4d",
+              "1591c5e1-30da-5ada-bfd4-a39cb7262d3e",
+              "1656cebc-0441-5f97-a67a-6e075a0e4d19",
+              "1d8bcfff-6fe5-5682-bc60-57dd9f2b45ac",
+              "1e5dcdb2-432a-54f0-8698-6d56c1983394",
+              "1f6a2ec4-de34-5959-9239-289fa629b107",
+              "20a68f3c-5f6e-5fe0-92c4-3462bd4f318c",
+              "21006e04-0be1-5ce5-8baa-3170058436ba",
+              "2707a350-bc86-5bf5-83f6-e5bfe9dce670",
+              "31723323-fe56-581f-b0aa-cd61ece136da",
+              "3559385a-2c63-5f28-9fb2-c8051053cbc4",
+              "359d9143-f6fa-58cd-9462-f90ed06167a6",
+              "3799fb1b-84bd-5818-ae39-c8224befc1bc",
+              "39679718-72f6-583b-803f-9edb85b23663",
+              "3a0a6a59-1820-5b4e-80f3-90cc24fd2fb6",
+              "3be462b4-37ef-57b3-85d6-cf94af0c4c08",
+              "3f6c5f0b-fe99-59c7-a366-58cb485cffd1",
+              "3f869f06-f666-5a30-b876-e034333b597a",
+              "43bc2cd8-b0f9-5023-96c6-b72d66892695",
+              "444bdcb8-4a57-5480-b06a-7605277b519a",
+              "46291c54-531c-5b30-b142-b5a8579b7242",
+              "463faae5-7d40-5aed-ba7f-b468bfbfbe3b",
+              "47ef7cd6-6466-5fd5-8404-d07e06efe49d",
+              "487ffe4f-aa03-566f-9102-0f71323afbb7",
+              "494c69f1-a5d6-53d1-bc2a-6f45ba88c3d9",
+              "4b965d48-6bb7-5481-8496-f9c16cb6549d",
+              "4c591ca2-521b-5d35-ac00-7f0dedba00ff",
+              "4e844a21-e3f9-5171-9f51-72c2d2c4b3d4",
+              "4f87ec4e-3666-5387-b83c-792c11c92ff6",
+              "5161bfe3-0959-5968-afed-4042c82c39af",
+              "541a1307-dfb5-5a01-af4a-a7107640d628",
+              "563ae25f-23d3-5823-985e-c3b2fedcbd6b",
+              "57f13b1e-c042-5216-add4-80b778ab1ab9",
+              "58c6c1f4-b1b5-52e9-b480-48a8ee298056",
+              "59cae1f1-d4f9-5596-a8ae-921cc76071fe",
+              "5d1a602b-488d-5135-a0e0-9445fe9fe113",
+              "5d95e4bf-0f9c-5ec0-a8ba-b5883548fd7f",
+              "60808561-aafd-5b5c-8030-c6e23b2299e9",
+              "627c75bf-aa13-5660-9050-0962042ea701",
+              "63c95b07-5e83-5c0c-9abd-be3e27588260",
+              "669158ed-65d4-5880-bf83-1416d13a48e2",
+              "6ad7de17-a37f-5c9c-a5b4-7e40d9adbb05",
+              "6d3bed55-3142-5347-8bf0-eb714d88791d",
+              "6f79f907-5346-50dc-b30a-d8a97b87083b",
+              "6fddcc7c-508c-54fa-ac8d-a3b241d0e72d",
+              "7048938e-e405-5785-bf85-2d0bce96c9c9",
+              "7178a6bd-a08e-59cb-965e-884060578553",
+              "75365e7d-8d52-55a9-8b28-0ee9ee408074",
+              "779897fa-22b3-541a-b14a-d0e010929595",
+              "7955bc3e-90c2-59e3-8562-1b4490eaa075",
+              "7d86741d-5d02-5770-bebd-fcf77bb8f3ae",
+              "7e1a4dbb-342b-507e-b8e3-6abdcb1d42e8",
+              "7e6658c2-4f60-56a1-a5ae-4d6f0fc39d7d",
+              "7ea310e7-876f-5365-bb60-02eca5ad0dfd",
+              "81a2c3a5-e7cc-5b88-8257-825f91cc48f4",
+              "8440b60d-0f49-58f4-96e0-2c3a81138a5e",
+              "84b63036-c921-5ffa-bf66-65b45a1e3974",
+              "8f6da24d-3c20-5303-b064-afb4c3c5c831",
+              "91847645-f80a-5dae-9156-1046dd9b884c",
+              "9594ede4-0bdb-51fc-8185-608ebf5efa32",
+              "960bd2ed-ea7a-50be-b55f-4347311d7bc2",
+              "98745735-b888-5d2a-ad63-160d65de3f5d",
+              "9ba491ce-f90f-5375-af02-21056add0009",
+              "b020427b-921a-53f7-870a-29e83f69bbcd",
+              "b52d4a18-21c5-51f7-a059-92e80938718f",
+              "c090fb2c-4436-5b8a-a4b9-38c6297c124c",
+              "c1790b8a-d36e-568f-9d42-595745a1cf81",
+              "c343a6a3-d92a-5c4d-810a-bfc54efeb50e",
+              "c3536856-e62b-598c-86bc-4e48eac0cbea",
+              "c6276bc7-6ecd-5d71-9278-0de6adb7ad18",
+              "c653e4f7-2874-53dc-bddb-270864ae5673",
+              "c97c2038-66d2-5c94-a5c0-b1e2d5d26a7d",
+              "ca5be794-79aa-5bcc-98ff-531c3e9c5079",
+              "cc7c777a-29eb-5cc8-beaa-95d1c4764c7f",
+              "cc7ea0f7-60bd-5197-97cd-086b8b5b1e61",
+              "ccf64b96-d06f-571b-b515-fd4fdf80b191",
+              "ceea6b70-e6e8-57da-be18-2990aaa55852",
+              "d04af9ba-e4d0-5b9e-9c60-7317e2fd7b8c",
+              "d3263a80-3711-5280-8092-f14c6b95489a",
+              "d36ecf30-afd3-5a74-b6ff-ef4a36ab8ddd",
+              "d37ccc8e-76f9-5da2-aadd-75d7d37336b1",
+              "d3f9f940-0f40-538d-9492-da3f2138e396",
+              "dca5f24d-c345-51d5-8bb0-a83c3baa526e",
+              "de730d26-6cb9-58c3-af90-39f6e5a3e917",
+              "e15b462c-75db-5aec-b690-bc5033433f3b",
+              "e4a3a141-3ff6-5e78-937e-84f2c17d9fca",
+              "e6677007-cea5-5669-a461-0e2ecdd3ad7e",
+              "eee03741-3e03-5116-9f13-0e6f9811b693",
+              "f14dd400-33dc-5cf7-9ef1-058e6689b5ca",
+              "f2e9e6ce-579d-5789-99a2-4892f152e90e",
+              "f48b0134-3d9d-5183-9cc7-203d6dbda510",
+              "fb761356-3e95-552e-8df2-7b55f3f93ecc",
+              "fecaeafd-bd38-587f-8638-1e8da9f48518"
+            ],
+            "input": "actual mouse click at SVG plot marker",
+            "content_ref": "0e5065aa32080b3d677aef463ed5a8d2622212646eaf2701138c2685bc3909a9"
+          },
+          "existing_frozen_reports_unchanged": true
+        },
+        "reopen": {
+          "cold_sample_count": 1,
+          "warm_sample_count": 30,
+          "cold_interactive_ms": 676.6000061035156,
+          "warm_interactive_p95_ms": 599.4000015258789,
+          "budgets": {
+            "cold_interactive_within_budget": true,
+            "warm_30_p95_within_budget": true,
+            "cold_limit_ms": 3000,
+            "warm_limit_ms": 1000
+          },
+          "download": {
+            "cold_sample_count": 1,
+            "warm_sample_count": 30,
+            "report_id": "cf762894b66231922b40bd858f4b1083bea8a6cf2ae1f7478f98f8355863d8d9",
+            "bytes": 45286,
+            "sha256": "5ec97db4733902794b416e052d4390f63a8c9f0824171606af5c5c066d8fdc46",
+            "timing": "actual download click through save_as completion; byte/SHA verification outside download timer; independent of report latency",
+            "body_artifact": "reopen-report.md",
+            "budget": "none specified",
+            "operation_interval_ms": 1100,
+            "interval_outside_timing": true,
+            "sample_count": 31,
+            "cold_seconds": 0.04904593527317047,
+            "warm": {
+              "n": 30,
+              "p50_seconds": 0.042483411729335785,
+              "p95_seconds": 0.048155777156353,
+              "quantile_method": "nearest-rank"
+            }
+          },
+          "actual_frozen_chart_points_verified": true,
+          "native_point_selection": {
+            "report_id": "cf762894b66231922b40bd858f4b1083bea8a6cf2ae1f7478f98f8355863d8d9",
+            "session_id": "16",
+            "selected_series_id": "724227cf97de4e1ba05fe693f929942e56a1792c2eab1c1353709a73c446f0d3",
+            "actual_plotted_values": {
+              "x": [
+                "2026-11-20"
+              ],
+              "y": [
+                8
+              ]
+            },
+            "visible_plotly_widget_key": "st-key-multi_period_plot-history-cf762894b66231922b40bd858f4b1083bea8a6cf2ae1f7478f98f8355863d8d9-724227cf97de4e1ba05fe693f929942e56a1792c2eab1c1353709a73c446f0d3",
+            "expected_last_point_index": 0,
+            "actual_native_point_events": [
+              {
+                "kind": "plotly_selected",
+                "points": [
+                  {
+                    "point_index": 0,
+                    "x": "2026-11-20",
+                    "y": 8
+                  }
+                ]
+              },
+              {
+                "kind": "plotly_click",
+                "points": [
+                  {
+                    "point_index": 0,
+                    "x": "2026-11-20",
+                    "y": 8
+                  }
+                ]
+              }
+            ],
+            "selected_set_count": 100,
+            "selected_set_ids": [
+              "06e994c1-6043-59bc-8df8-9dab5eac5d4e",
+              "087bcbe4-302e-5c54-9f77-28bd37d8a986",
+              "08e6b813-98b1-55fb-974c-d821a482fcb1",
+              "096bb50d-a39b-53de-82aa-52d2f757542c",
+              "0bc266ff-fbd8-583d-8aa0-d911d9abd167",
+              "0be3efe5-6d08-5764-b713-4361bc2857df",
+              "0c1a369b-f215-592a-a42c-4e63d4233fed",
+              "12dec807-9d63-5551-af38-6630f397ee4d",
+              "1591c5e1-30da-5ada-bfd4-a39cb7262d3e",
+              "1656cebc-0441-5f97-a67a-6e075a0e4d19",
+              "1d8bcfff-6fe5-5682-bc60-57dd9f2b45ac",
+              "1e5dcdb2-432a-54f0-8698-6d56c1983394",
+              "1f6a2ec4-de34-5959-9239-289fa629b107",
+              "20a68f3c-5f6e-5fe0-92c4-3462bd4f318c",
+              "21006e04-0be1-5ce5-8baa-3170058436ba",
+              "2707a350-bc86-5bf5-83f6-e5bfe9dce670",
+              "31723323-fe56-581f-b0aa-cd61ece136da",
+              "3559385a-2c63-5f28-9fb2-c8051053cbc4",
+              "359d9143-f6fa-58cd-9462-f90ed06167a6",
+              "3799fb1b-84bd-5818-ae39-c8224befc1bc",
+              "39679718-72f6-583b-803f-9edb85b23663",
+              "3a0a6a59-1820-5b4e-80f3-90cc24fd2fb6",
+              "3be462b4-37ef-57b3-85d6-cf94af0c4c08",
+              "3f6c5f0b-fe99-59c7-a366-58cb485cffd1",
+              "3f869f06-f666-5a30-b876-e034333b597a",
+              "43bc2cd8-b0f9-5023-96c6-b72d66892695",
+              "444bdcb8-4a57-5480-b06a-7605277b519a",
+              "46291c54-531c-5b30-b142-b5a8579b7242",
+              "463faae5-7d40-5aed-ba7f-b468bfbfbe3b",
+              "47ef7cd6-6466-5fd5-8404-d07e06efe49d",
+              "487ffe4f-aa03-566f-9102-0f71323afbb7",
+              "494c69f1-a5d6-53d1-bc2a-6f45ba88c3d9",
+              "4b965d48-6bb7-5481-8496-f9c16cb6549d",
+              "4c591ca2-521b-5d35-ac00-7f0dedba00ff",
+              "4e844a21-e3f9-5171-9f51-72c2d2c4b3d4",
+              "4f87ec4e-3666-5387-b83c-792c11c92ff6",
+              "5161bfe3-0959-5968-afed-4042c82c39af",
+              "541a1307-dfb5-5a01-af4a-a7107640d628",
+              "563ae25f-23d3-5823-985e-c3b2fedcbd6b",
+              "57f13b1e-c042-5216-add4-80b778ab1ab9",
+              "58c6c1f4-b1b5-52e9-b480-48a8ee298056",
+              "59cae1f1-d4f9-5596-a8ae-921cc76071fe",
+              "5d1a602b-488d-5135-a0e0-9445fe9fe113",
+              "5d95e4bf-0f9c-5ec0-a8ba-b5883548fd7f",
+              "60808561-aafd-5b5c-8030-c6e23b2299e9",
+              "627c75bf-aa13-5660-9050-0962042ea701",
+              "63c95b07-5e83-5c0c-9abd-be3e27588260",
+              "669158ed-65d4-5880-bf83-1416d13a48e2",
+              "6ad7de17-a37f-5c9c-a5b4-7e40d9adbb05",
+              "6d3bed55-3142-5347-8bf0-eb714d88791d",
+              "6f79f907-5346-50dc-b30a-d8a97b87083b",
+              "6fddcc7c-508c-54fa-ac8d-a3b241d0e72d",
+              "7048938e-e405-5785-bf85-2d0bce96c9c9",
+              "7178a6bd-a08e-59cb-965e-884060578553",
+              "75365e7d-8d52-55a9-8b28-0ee9ee408074",
+              "779897fa-22b3-541a-b14a-d0e010929595",
+              "7955bc3e-90c2-59e3-8562-1b4490eaa075",
+              "7d86741d-5d02-5770-bebd-fcf77bb8f3ae",
+              "7e1a4dbb-342b-507e-b8e3-6abdcb1d42e8",
+              "7e6658c2-4f60-56a1-a5ae-4d6f0fc39d7d",
+              "7ea310e7-876f-5365-bb60-02eca5ad0dfd",
+              "81a2c3a5-e7cc-5b88-8257-825f91cc48f4",
+              "8440b60d-0f49-58f4-96e0-2c3a81138a5e",
+              "84b63036-c921-5ffa-bf66-65b45a1e3974",
+              "8f6da24d-3c20-5303-b064-afb4c3c5c831",
+              "91847645-f80a-5dae-9156-1046dd9b884c",
+              "9594ede4-0bdb-51fc-8185-608ebf5efa32",
+              "960bd2ed-ea7a-50be-b55f-4347311d7bc2",
+              "98745735-b888-5d2a-ad63-160d65de3f5d",
+              "9ba491ce-f90f-5375-af02-21056add0009",
+              "b020427b-921a-53f7-870a-29e83f69bbcd",
+              "b52d4a18-21c5-51f7-a059-92e80938718f",
+              "c090fb2c-4436-5b8a-a4b9-38c6297c124c",
+              "c1790b8a-d36e-568f-9d42-595745a1cf81",
+              "c343a6a3-d92a-5c4d-810a-bfc54efeb50e",
+              "c3536856-e62b-598c-86bc-4e48eac0cbea",
+              "c6276bc7-6ecd-5d71-9278-0de6adb7ad18",
+              "c653e4f7-2874-53dc-bddb-270864ae5673",
+              "c97c2038-66d2-5c94-a5c0-b1e2d5d26a7d",
+              "ca5be794-79aa-5bcc-98ff-531c3e9c5079",
+              "cc7c777a-29eb-5cc8-beaa-95d1c4764c7f",
+              "cc7ea0f7-60bd-5197-97cd-086b8b5b1e61",
+              "ccf64b96-d06f-571b-b515-fd4fdf80b191",
+              "ceea6b70-e6e8-57da-be18-2990aaa55852",
+              "d04af9ba-e4d0-5b9e-9c60-7317e2fd7b8c",
+              "d3263a80-3711-5280-8092-f14c6b95489a",
+              "d36ecf30-afd3-5a74-b6ff-ef4a36ab8ddd",
+              "d37ccc8e-76f9-5da2-aadd-75d7d37336b1",
+              "d3f9f940-0f40-538d-9492-da3f2138e396",
+              "dca5f24d-c345-51d5-8bb0-a83c3baa526e",
+              "de730d26-6cb9-58c3-af90-39f6e5a3e917",
+              "e15b462c-75db-5aec-b690-bc5033433f3b",
+              "e4a3a141-3ff6-5e78-937e-84f2c17d9fca",
+              "e6677007-cea5-5669-a461-0e2ecdd3ad7e",
+              "eee03741-3e03-5116-9f13-0e6f9811b693",
+              "f14dd400-33dc-5cf7-9ef1-058e6689b5ca",
+              "f2e9e6ce-579d-5789-99a2-4892f152e90e",
+              "f48b0134-3d9d-5183-9cc7-203d6dbda510",
+              "fb761356-3e95-552e-8df2-7b55f3f93ecc",
+              "fecaeafd-bd38-587f-8638-1e8da9f48518"
+            ],
+            "input": "actual mouse click at SVG plot marker",
+            "content_ref": "0e5065aa32080b3d677aef463ed5a8d2622212646eaf2701138c2685bc3909a9"
+          },
+          "existing_frozen_reports_unchanged": true
+        }
+      }
+    },
+    {
+      "scale": "1m",
+      "period": "month",
+      "run": "browser-1m-month",
+      "correctness_complete": true,
+      "source_manifest_sha256": "4eeddcf45e1519219b3c495370ecd21498836ee9a77c754eb45c10ebc86b1b69",
+      "os_cache_cleared": false,
+      "concurrent_load": "three reading4 browser scale controllers in parallel with formal reading4 backend benchmarks and final regression or acceptance on shared host; OS cache retained",
+      "initial_host_load": [
+        18.931640625,
+        21.50390625,
+        21.94482421875
+      ],
+      "phases": {
+        "generation": {
+          "cold_sample_count": 1,
+          "warm_sample_count": 30,
+          "cold_interactive_ms": 224061.70000457764,
+          "warm_interactive_p95_ms": 2407.2000045776367,
+          "budgets": {
+            "cold_interactive_within_budget": false,
+            "warm_30_p95_within_budget": true,
+            "cold_limit_ms": 15000,
+            "warm_limit_ms": 3000
+          },
+          "download": {
+            "cold_sample_count": 1,
+            "warm_sample_count": 30,
+            "report_id": "4b1a70d4403d0aa5a823ffb5836521deaded8289d80e5638ff616a793228eb41",
+            "bytes": 45494,
+            "sha256": "63e172f7f20e47233165a1c6589d41ac576d15c5afa47ff8aae224521a2c0228",
+            "timing": "actual download click through save_as completion; byte/SHA verification outside download timer; independent of report latency",
+            "body_artifact": "generation-report.md",
+            "budget": "none specified",
+            "operation_interval_ms": 1100,
+            "interval_outside_timing": true,
+            "sample_count": 31,
+            "cold_seconds": 0.04655023664236069,
+            "warm": {
+              "n": 30,
+              "p50_seconds": 0.04919491708278656,
+              "p95_seconds": 0.051256485283374786,
+              "quantile_method": "nearest-rank"
+            }
+          },
+          "actual_frozen_chart_points_verified": true,
+          "native_point_selection": {
+            "report_id": "4b1a70d4403d0aa5a823ffb5836521deaded8289d80e5638ff616a793228eb41",
+            "session_id": "16",
+            "selected_series_id": "724227cf97de4e1ba05fe693f929942e56a1792c2eab1c1353709a73c446f0d3",
+            "actual_plotted_values": {
+              "x": [
+                "2026-11-20"
+              ],
+              "y": [
+                8
+              ]
+            },
+            "visible_plotly_widget_key": "st-key-multi_period_plot-completed-4b1a70d4403d0aa5a823ffb5836521deaded8289d80e5638ff616a793228eb41-724227cf97de4e1ba05fe693f929942e56a1792c2eab1c1353709a73c446f0d3",
+            "expected_last_point_index": 0,
+            "actual_native_point_events": [
+              {
+                "kind": "plotly_selected",
+                "points": [
+                  {
+                    "point_index": 0,
+                    "x": "2026-11-20",
+                    "y": 8
+                  }
+                ]
+              },
+              {
+                "kind": "plotly_click",
+                "points": [
+                  {
+                    "point_index": 0,
+                    "x": "2026-11-20",
+                    "y": 8
+                  }
+                ]
+              }
+            ],
+            "selected_set_count": 100,
+            "selected_set_ids": [
+              "06e994c1-6043-59bc-8df8-9dab5eac5d4e",
+              "087bcbe4-302e-5c54-9f77-28bd37d8a986",
+              "08e6b813-98b1-55fb-974c-d821a482fcb1",
+              "096bb50d-a39b-53de-82aa-52d2f757542c",
+              "0bc266ff-fbd8-583d-8aa0-d911d9abd167",
+              "0be3efe5-6d08-5764-b713-4361bc2857df",
+              "0c1a369b-f215-592a-a42c-4e63d4233fed",
+              "12dec807-9d63-5551-af38-6630f397ee4d",
+              "1591c5e1-30da-5ada-bfd4-a39cb7262d3e",
+              "1656cebc-0441-5f97-a67a-6e075a0e4d19",
+              "1d8bcfff-6fe5-5682-bc60-57dd9f2b45ac",
+              "1e5dcdb2-432a-54f0-8698-6d56c1983394",
+              "1f6a2ec4-de34-5959-9239-289fa629b107",
+              "20a68f3c-5f6e-5fe0-92c4-3462bd4f318c",
+              "21006e04-0be1-5ce5-8baa-3170058436ba",
+              "2707a350-bc86-5bf5-83f6-e5bfe9dce670",
+              "31723323-fe56-581f-b0aa-cd61ece136da",
+              "3559385a-2c63-5f28-9fb2-c8051053cbc4",
+              "359d9143-f6fa-58cd-9462-f90ed06167a6",
+              "3799fb1b-84bd-5818-ae39-c8224befc1bc",
+              "39679718-72f6-583b-803f-9edb85b23663",
+              "3a0a6a59-1820-5b4e-80f3-90cc24fd2fb6",
+              "3be462b4-37ef-57b3-85d6-cf94af0c4c08",
+              "3f6c5f0b-fe99-59c7-a366-58cb485cffd1",
+              "3f869f06-f666-5a30-b876-e034333b597a",
+              "43bc2cd8-b0f9-5023-96c6-b72d66892695",
+              "444bdcb8-4a57-5480-b06a-7605277b519a",
+              "46291c54-531c-5b30-b142-b5a8579b7242",
+              "463faae5-7d40-5aed-ba7f-b468bfbfbe3b",
+              "47ef7cd6-6466-5fd5-8404-d07e06efe49d",
+              "487ffe4f-aa03-566f-9102-0f71323afbb7",
+              "494c69f1-a5d6-53d1-bc2a-6f45ba88c3d9",
+              "4b965d48-6bb7-5481-8496-f9c16cb6549d",
+              "4c591ca2-521b-5d35-ac00-7f0dedba00ff",
+              "4e844a21-e3f9-5171-9f51-72c2d2c4b3d4",
+              "4f87ec4e-3666-5387-b83c-792c11c92ff6",
+              "5161bfe3-0959-5968-afed-4042c82c39af",
+              "541a1307-dfb5-5a01-af4a-a7107640d628",
+              "563ae25f-23d3-5823-985e-c3b2fedcbd6b",
+              "57f13b1e-c042-5216-add4-80b778ab1ab9",
+              "58c6c1f4-b1b5-52e9-b480-48a8ee298056",
+              "59cae1f1-d4f9-5596-a8ae-921cc76071fe",
+              "5d1a602b-488d-5135-a0e0-9445fe9fe113",
+              "5d95e4bf-0f9c-5ec0-a8ba-b5883548fd7f",
+              "60808561-aafd-5b5c-8030-c6e23b2299e9",
+              "627c75bf-aa13-5660-9050-0962042ea701",
+              "63c95b07-5e83-5c0c-9abd-be3e27588260",
+              "669158ed-65d4-5880-bf83-1416d13a48e2",
+              "6ad7de17-a37f-5c9c-a5b4-7e40d9adbb05",
+              "6d3bed55-3142-5347-8bf0-eb714d88791d",
+              "6f79f907-5346-50dc-b30a-d8a97b87083b",
+              "6fddcc7c-508c-54fa-ac8d-a3b241d0e72d",
+              "7048938e-e405-5785-bf85-2d0bce96c9c9",
+              "7178a6bd-a08e-59cb-965e-884060578553",
+              "75365e7d-8d52-55a9-8b28-0ee9ee408074",
+              "779897fa-22b3-541a-b14a-d0e010929595",
+              "7955bc3e-90c2-59e3-8562-1b4490eaa075",
+              "7d86741d-5d02-5770-bebd-fcf77bb8f3ae",
+              "7e1a4dbb-342b-507e-b8e3-6abdcb1d42e8",
+              "7e6658c2-4f60-56a1-a5ae-4d6f0fc39d7d",
+              "7ea310e7-876f-5365-bb60-02eca5ad0dfd",
+              "81a2c3a5-e7cc-5b88-8257-825f91cc48f4",
+              "8440b60d-0f49-58f4-96e0-2c3a81138a5e",
+              "84b63036-c921-5ffa-bf66-65b45a1e3974",
+              "8f6da24d-3c20-5303-b064-afb4c3c5c831",
+              "91847645-f80a-5dae-9156-1046dd9b884c",
+              "9594ede4-0bdb-51fc-8185-608ebf5efa32",
+              "960bd2ed-ea7a-50be-b55f-4347311d7bc2",
+              "98745735-b888-5d2a-ad63-160d65de3f5d",
+              "9ba491ce-f90f-5375-af02-21056add0009",
+              "b020427b-921a-53f7-870a-29e83f69bbcd",
+              "b52d4a18-21c5-51f7-a059-92e80938718f",
+              "c090fb2c-4436-5b8a-a4b9-38c6297c124c",
+              "c1790b8a-d36e-568f-9d42-595745a1cf81",
+              "c343a6a3-d92a-5c4d-810a-bfc54efeb50e",
+              "c3536856-e62b-598c-86bc-4e48eac0cbea",
+              "c6276bc7-6ecd-5d71-9278-0de6adb7ad18",
+              "c653e4f7-2874-53dc-bddb-270864ae5673",
+              "c97c2038-66d2-5c94-a5c0-b1e2d5d26a7d",
+              "ca5be794-79aa-5bcc-98ff-531c3e9c5079",
+              "cc7c777a-29eb-5cc8-beaa-95d1c4764c7f",
+              "cc7ea0f7-60bd-5197-97cd-086b8b5b1e61",
+              "ccf64b96-d06f-571b-b515-fd4fdf80b191",
+              "ceea6b70-e6e8-57da-be18-2990aaa55852",
+              "d04af9ba-e4d0-5b9e-9c60-7317e2fd7b8c",
+              "d3263a80-3711-5280-8092-f14c6b95489a",
+              "d36ecf30-afd3-5a74-b6ff-ef4a36ab8ddd",
+              "d37ccc8e-76f9-5da2-aadd-75d7d37336b1",
+              "d3f9f940-0f40-538d-9492-da3f2138e396",
+              "dca5f24d-c345-51d5-8bb0-a83c3baa526e",
+              "de730d26-6cb9-58c3-af90-39f6e5a3e917",
+              "e15b462c-75db-5aec-b690-bc5033433f3b",
+              "e4a3a141-3ff6-5e78-937e-84f2c17d9fca",
+              "e6677007-cea5-5669-a461-0e2ecdd3ad7e",
+              "eee03741-3e03-5116-9f13-0e6f9811b693",
+              "f14dd400-33dc-5cf7-9ef1-058e6689b5ca",
+              "f2e9e6ce-579d-5789-99a2-4892f152e90e",
+              "f48b0134-3d9d-5183-9cc7-203d6dbda510",
+              "fb761356-3e95-552e-8df2-7b55f3f93ecc",
+              "fecaeafd-bd38-587f-8638-1e8da9f48518"
+            ],
+            "input": "actual mouse click at SVG plot marker",
+            "content_ref": "10d227ff92b9c2c6d973e424b652aac11ff8bdc7c1a966bf60a1956129b718a7"
+          },
+          "existing_frozen_reports_unchanged": true
+        },
+        "reopen": {
+          "cold_sample_count": 1,
+          "warm_sample_count": 30,
+          "cold_interactive_ms": 737.6999969482422,
+          "warm_interactive_p95_ms": 707.7000045776367,
+          "budgets": {
+            "cold_interactive_within_budget": true,
+            "warm_30_p95_within_budget": true,
+            "cold_limit_ms": 3000,
+            "warm_limit_ms": 1000
+          },
+          "download": {
+            "cold_sample_count": 1,
+            "warm_sample_count": 30,
+            "report_id": "4b1a70d4403d0aa5a823ffb5836521deaded8289d80e5638ff616a793228eb41",
+            "bytes": 45494,
+            "sha256": "63e172f7f20e47233165a1c6589d41ac576d15c5afa47ff8aae224521a2c0228",
+            "timing": "actual download click through save_as completion; byte/SHA verification outside download timer; independent of report latency",
+            "body_artifact": "reopen-report.md",
+            "budget": "none specified",
+            "operation_interval_ms": 1100,
+            "interval_outside_timing": true,
+            "sample_count": 31,
+            "cold_seconds": 0.05644664913415909,
+            "warm": {
+              "n": 30,
+              "p50_seconds": 0.03888221085071564,
+              "p95_seconds": 0.048240795731544495,
+              "quantile_method": "nearest-rank"
+            }
+          },
+          "actual_frozen_chart_points_verified": true,
+          "native_point_selection": {
+            "report_id": "4b1a70d4403d0aa5a823ffb5836521deaded8289d80e5638ff616a793228eb41",
+            "session_id": "16",
+            "selected_series_id": "724227cf97de4e1ba05fe693f929942e56a1792c2eab1c1353709a73c446f0d3",
+            "actual_plotted_values": {
+              "x": [
+                "2026-11-20"
+              ],
+              "y": [
+                8
+              ]
+            },
+            "visible_plotly_widget_key": "st-key-multi_period_plot-history-4b1a70d4403d0aa5a823ffb5836521deaded8289d80e5638ff616a793228eb41-724227cf97de4e1ba05fe693f929942e56a1792c2eab1c1353709a73c446f0d3",
+            "expected_last_point_index": 0,
+            "actual_native_point_events": [
+              {
+                "kind": "plotly_selected",
+                "points": [
+                  {
+                    "point_index": 0,
+                    "x": "2026-11-20",
+                    "y": 8
+                  }
+                ]
+              },
+              {
+                "kind": "plotly_click",
+                "points": [
+                  {
+                    "point_index": 0,
+                    "x": "2026-11-20",
+                    "y": 8
+                  }
+                ]
+              }
+            ],
+            "selected_set_count": 100,
+            "selected_set_ids": [
+              "06e994c1-6043-59bc-8df8-9dab5eac5d4e",
+              "087bcbe4-302e-5c54-9f77-28bd37d8a986",
+              "08e6b813-98b1-55fb-974c-d821a482fcb1",
+              "096bb50d-a39b-53de-82aa-52d2f757542c",
+              "0bc266ff-fbd8-583d-8aa0-d911d9abd167",
+              "0be3efe5-6d08-5764-b713-4361bc2857df",
+              "0c1a369b-f215-592a-a42c-4e63d4233fed",
+              "12dec807-9d63-5551-af38-6630f397ee4d",
+              "1591c5e1-30da-5ada-bfd4-a39cb7262d3e",
+              "1656cebc-0441-5f97-a67a-6e075a0e4d19",
+              "1d8bcfff-6fe5-5682-bc60-57dd9f2b45ac",
+              "1e5dcdb2-432a-54f0-8698-6d56c1983394",
+              "1f6a2ec4-de34-5959-9239-289fa629b107",
+              "20a68f3c-5f6e-5fe0-92c4-3462bd4f318c",
+              "21006e04-0be1-5ce5-8baa-3170058436ba",
+              "2707a350-bc86-5bf5-83f6-e5bfe9dce670",
+              "31723323-fe56-581f-b0aa-cd61ece136da",
+              "3559385a-2c63-5f28-9fb2-c8051053cbc4",
+              "359d9143-f6fa-58cd-9462-f90ed06167a6",
+              "3799fb1b-84bd-5818-ae39-c8224befc1bc",
+              "39679718-72f6-583b-803f-9edb85b23663",
+              "3a0a6a59-1820-5b4e-80f3-90cc24fd2fb6",
+              "3be462b4-37ef-57b3-85d6-cf94af0c4c08",
+              "3f6c5f0b-fe99-59c7-a366-58cb485cffd1",
+              "3f869f06-f666-5a30-b876-e034333b597a",
+              "43bc2cd8-b0f9-5023-96c6-b72d66892695",
+              "444bdcb8-4a57-5480-b06a-7605277b519a",
+              "46291c54-531c-5b30-b142-b5a8579b7242",
+              "463faae5-7d40-5aed-ba7f-b468bfbfbe3b",
+              "47ef7cd6-6466-5fd5-8404-d07e06efe49d",
+              "487ffe4f-aa03-566f-9102-0f71323afbb7",
+              "494c69f1-a5d6-53d1-bc2a-6f45ba88c3d9",
+              "4b965d48-6bb7-5481-8496-f9c16cb6549d",
+              "4c591ca2-521b-5d35-ac00-7f0dedba00ff",
+              "4e844a21-e3f9-5171-9f51-72c2d2c4b3d4",
+              "4f87ec4e-3666-5387-b83c-792c11c92ff6",
+              "5161bfe3-0959-5968-afed-4042c82c39af",
+              "541a1307-dfb5-5a01-af4a-a7107640d628",
+              "563ae25f-23d3-5823-985e-c3b2fedcbd6b",
+              "57f13b1e-c042-5216-add4-80b778ab1ab9",
+              "58c6c1f4-b1b5-52e9-b480-48a8ee298056",
+              "59cae1f1-d4f9-5596-a8ae-921cc76071fe",
+              "5d1a602b-488d-5135-a0e0-9445fe9fe113",
+              "5d95e4bf-0f9c-5ec0-a8ba-b5883548fd7f",
+              "60808561-aafd-5b5c-8030-c6e23b2299e9",
+              "627c75bf-aa13-5660-9050-0962042ea701",
+              "63c95b07-5e83-5c0c-9abd-be3e27588260",
+              "669158ed-65d4-5880-bf83-1416d13a48e2",
+              "6ad7de17-a37f-5c9c-a5b4-7e40d9adbb05",
+              "6d3bed55-3142-5347-8bf0-eb714d88791d",
+              "6f79f907-5346-50dc-b30a-d8a97b87083b",
+              "6fddcc7c-508c-54fa-ac8d-a3b241d0e72d",
+              "7048938e-e405-5785-bf85-2d0bce96c9c9",
+              "7178a6bd-a08e-59cb-965e-884060578553",
+              "75365e7d-8d52-55a9-8b28-0ee9ee408074",
+              "779897fa-22b3-541a-b14a-d0e010929595",
+              "7955bc3e-90c2-59e3-8562-1b4490eaa075",
+              "7d86741d-5d02-5770-bebd-fcf77bb8f3ae",
+              "7e1a4dbb-342b-507e-b8e3-6abdcb1d42e8",
+              "7e6658c2-4f60-56a1-a5ae-4d6f0fc39d7d",
+              "7ea310e7-876f-5365-bb60-02eca5ad0dfd",
+              "81a2c3a5-e7cc-5b88-8257-825f91cc48f4",
+              "8440b60d-0f49-58f4-96e0-2c3a81138a5e",
+              "84b63036-c921-5ffa-bf66-65b45a1e3974",
+              "8f6da24d-3c20-5303-b064-afb4c3c5c831",
+              "91847645-f80a-5dae-9156-1046dd9b884c",
+              "9594ede4-0bdb-51fc-8185-608ebf5efa32",
+              "960bd2ed-ea7a-50be-b55f-4347311d7bc2",
+              "98745735-b888-5d2a-ad63-160d65de3f5d",
+              "9ba491ce-f90f-5375-af02-21056add0009",
+              "b020427b-921a-53f7-870a-29e83f69bbcd",
+              "b52d4a18-21c5-51f7-a059-92e80938718f",
+              "c090fb2c-4436-5b8a-a4b9-38c6297c124c",
+              "c1790b8a-d36e-568f-9d42-595745a1cf81",
+              "c343a6a3-d92a-5c4d-810a-bfc54efeb50e",
+              "c3536856-e62b-598c-86bc-4e48eac0cbea",
+              "c6276bc7-6ecd-5d71-9278-0de6adb7ad18",
+              "c653e4f7-2874-53dc-bddb-270864ae5673",
+              "c97c2038-66d2-5c94-a5c0-b1e2d5d26a7d",
+              "ca5be794-79aa-5bcc-98ff-531c3e9c5079",
+              "cc7c777a-29eb-5cc8-beaa-95d1c4764c7f",
+              "cc7ea0f7-60bd-5197-97cd-086b8b5b1e61",
+              "ccf64b96-d06f-571b-b515-fd4fdf80b191",
+              "ceea6b70-e6e8-57da-be18-2990aaa55852",
+              "d04af9ba-e4d0-5b9e-9c60-7317e2fd7b8c",
+              "d3263a80-3711-5280-8092-f14c6b95489a",
+              "d36ecf30-afd3-5a74-b6ff-ef4a36ab8ddd",
+              "d37ccc8e-76f9-5da2-aadd-75d7d37336b1",
+              "d3f9f940-0f40-538d-9492-da3f2138e396",
+              "dca5f24d-c345-51d5-8bb0-a83c3baa526e",
+              "de730d26-6cb9-58c3-af90-39f6e5a3e917",
+              "e15b462c-75db-5aec-b690-bc5033433f3b",
+              "e4a3a141-3ff6-5e78-937e-84f2c17d9fca",
+              "e6677007-cea5-5669-a461-0e2ecdd3ad7e",
+              "eee03741-3e03-5116-9f13-0e6f9811b693",
+              "f14dd400-33dc-5cf7-9ef1-058e6689b5ca",
+              "f2e9e6ce-579d-5789-99a2-4892f152e90e",
+              "f48b0134-3d9d-5183-9cc7-203d6dbda510",
+              "fb761356-3e95-552e-8df2-7b55f3f93ecc",
+              "fecaeafd-bd38-587f-8638-1e8da9f48518"
+            ],
+            "input": "actual mouse click at SVG plot marker",
+            "content_ref": "10d227ff92b9c2c6d973e424b652aac11ff8bdc7c1a966bf60a1956129b718a7"
+          },
+          "existing_frozen_reports_unchanged": true
+        }
+      }
+    }
+  ],
+  "errors": [
+    {
+      "run": "browser-personal-week",
+      "reason": "missing_measurement_artifacts"
+    }
+  ],
+  "scope": "Original synthetic two-year/100001/1000001 fixtures; independent processes; one cold + 30 warm generation/open samples each; separate one cold + 30 warm actual downloads per generated/history page; actual DOM report identity, plotted values, native marker clicks, download bytes and frozen history preservation; Chromium, shared host, retained OS cache.",
+  "interim_only": true,
+  "known_missing_acceptance": {
+    "run": "browser-personal-week",
+    "original_failure": "generation job failed or expired UI warning, fifth new report identity did not arrive; original wait600000ms ended; exact Future exception was not preserved",
+    "valid_samples_preserved": 4,
+    "failed_generation_is_not_a_success_latency": true,
+    "no_personal_week_warm30_p95_claim": true,
+    "raw_attempt_directory": "browser-personal-week",
+    "diagnostic_owner": "report_product; bounded31 Future-state reproduction before any fresh complete rerun"
+  }
+}

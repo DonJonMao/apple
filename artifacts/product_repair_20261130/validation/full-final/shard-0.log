@@ -1,0 +1,39 @@
+........................................................................ [ 10%]
+........................................................................ [ 20%]
+........................................................................ [ 31%]
+........................................................................ [ 41%]
+........................................................................ [ 51%]
+........................................................................ [ 62%]
+........................................................................ [ 72%]
+....................................................................F... [ 82%]
+........................................................................ [ 93%]
+..............................................                           [100%]
+=================================== FAILURES ===================================
+____________________ test_repository_templates_are_accepted ____________________
+
+tmp_path = PosixPath('/home/sn_maozhifang/.cache/healthzip-product-repair-20261130/pytest-final-temp-0/cases/test_repository_templates_are_0')
+
+    def test_repository_templates_are_accepted(tmp_path):
+        root = __import__("pathlib").Path(__file__).resolve().parents[2]
+        repo = Repository(tmp_path / "templates.sqlite3")
+>       strength = import_strength_csv(root / "templates/strength_sets_template.csv", repo)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/integration/test_csv_import.py:35: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/healthzip/importers/csv_importers.py:42: in import_strength_csv
+    rows, fields = _read(path)
+                   ^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/home/sn_maozhifang/.cache/healthzip-product-repair-20261130/pytest-final-shard-0/templates/strength_sets_template.csv')
+
+    def _read(path: Union[str, Path]) -> tuple[list[dict[str, str]], list[str]]:
+>       with open(path, "r", encoding="utf-8-sig", newline="") as fh:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/home/sn_maozhifang/.cache/healthzip-product-repair-20261130/pytest-final-shard-0/templates/strength_sets_template.csv'
+
+src/healthzip/importers/csv_importers.py:18: FileNotFoundError
+=========================== short test summary info ============================
+FAILED tests/integration/test_csv_import.py::test_repository_templates_are_accepted
+1 failed, 693 passed in 218.07s (0:03:38)

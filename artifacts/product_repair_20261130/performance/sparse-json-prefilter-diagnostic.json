@@ -1,0 +1,165 @@
+{
+  "diagnostic_only": true,
+  "read_only_database": true,
+  "connection": "mode=ro&immutable=1; existing WAL verified empty",
+  "profile_path": "/home/sn_maozhifang/apple/artifacts/product_repair_20261130/performance/baseline-100k-month/profile.json",
+  "profile_sha256": "958732781899cb15f154b03845faff49eee9d0594233eb767062371fd2c44426",
+  "profile_report_id": "12808c53ba95e3d6081de00599d9316163a02b25695ce826e4d5cb65aba6ccbf",
+  "synthetic_fixture": "synthetic-100000",
+  "database_before": {
+    "path": "/home/sn_maozhifang/.cache/healthzip-product-repair-20261130/profile-46ekudu3/synthetic.sqlite3",
+    "size_bytes": 715431936,
+    "mtime_ns": 1796020912244008508,
+    "inode": 3514345899,
+    "sha256": "4bf74f483d1b7ee6acde50f16fd4479a44be1e785e8a05e8b163fdc0142d14ff"
+  },
+  "source_before": {
+    "path": "/home/sn_maozhifang/apple/src/healthzip/workflows/report_objects.py",
+    "size_bytes": 25009,
+    "mtime_ns": 1796020572887313359,
+    "inode": 849909035,
+    "sha256": "74224389b86b2dbbb4984cc2e0e5c48a3406fdbdbcae607d9b9c54bf07068cd7"
+  },
+  "exact_current_function_sha256": "c97764595900a0d72b31874f6056d3ac75702ab5fb8c0e43b3350a811017afe8",
+  "candidate_pattern": "[\\[,:]\\s*(?:NaN|-?Infinity|-?[0-9]{19,})(?=\\s*[,}\\]])",
+  "root_scalar_pattern": "^\\s*(?:NaN|-?Infinity|-?[0-9]{19,})\\s*$",
+  "host_load_before": [
+    19.01171875,
+    20.734375,
+    19.3095703125
+  ],
+  "samples": [
+    {
+      "table": "analysis_run",
+      "rowid": 1,
+      "character_count": 66419147,
+      "utf8_bytes": 67953054,
+      "payload_sha256": "c3cb533636d2df65258c4669b325363820f0ad45da14035d5ddbf8dd3a4902eb",
+      "container_type": "{",
+      "candidate_search_seconds": [
+        1.2382786720991135,
+        1.2372997030615807,
+        1.240870863199234
+      ],
+      "candidate_search_median_seconds": 1.2382786720991135,
+      "candidate_match_count": 0,
+      "candidate_count_seconds": 1.2999198362231255,
+      "root_scalar_candidate": false,
+      "root_scalar_check_seconds": 1.4193356037139893e-05,
+      "first_match_offset": null,
+      "first_match_excerpt": null,
+      "no_candidate_compatible": true,
+      "current_slow_path_required": false
+    },
+    {
+      "table": "report_content_object",
+      "rowid": 10074,
+      "character_count": 167098773,
+      "utf8_bytes": 170083130,
+      "payload_sha256": "c431e416e8a27a9375536fada36cf2ecfe7c07acc1c61b9f3789868ab743242c",
+      "container_type": "{",
+      "candidate_search_seconds": [
+        4.001859612762928,
+        3.9975888803601265,
+        3.930650018155575
+      ],
+      "candidate_search_median_seconds": 3.9975888803601265,
+      "candidate_match_count": 0,
+      "candidate_count_seconds": 3.986331097781658,
+      "root_scalar_candidate": false,
+      "root_scalar_check_seconds": 1.7307698726654053e-05,
+      "first_match_offset": null,
+      "first_match_excerpt": null,
+      "no_candidate_compatible": true,
+      "current_slow_path_required": false
+    },
+    {
+      "table": "report_content_object",
+      "rowid": 10014,
+      "character_count": 13334954,
+      "utf8_bytes": 13462749,
+      "payload_sha256": "2d00ef4a826c8ecb15e2a642ebfba7d65c906aa0b1b60256274139aef8502e34",
+      "container_type": "{",
+      "candidate_search_seconds": [
+        0.28811997920274734,
+        0.28771235793828964,
+        0.2875087484717369
+      ],
+      "candidate_search_median_seconds": 0.28771235793828964,
+      "candidate_match_count": 0,
+      "candidate_count_seconds": 0.29178808629512787,
+      "root_scalar_candidate": false,
+      "root_scalar_check_seconds": 1.5169382095336914e-05,
+      "first_match_offset": null,
+      "first_match_excerpt": null,
+      "no_candidate_compatible": true,
+      "current_slow_path_required": false
+    },
+    {
+      "table": "report_content_object",
+      "rowid": 10027,
+      "character_count": 9579530,
+      "utf8_bytes": 9705829,
+      "payload_sha256": "908cba9e8679fa03f9bd40bf98319c63f456cf7691d9345d9d3ee0c56f3e1c59",
+      "container_type": "{",
+      "candidate_search_seconds": [
+        0.19964806735515594,
+        0.19787633419036865,
+        0.19745106250047684
+      ],
+      "candidate_search_median_seconds": 0.19787633419036865,
+      "candidate_match_count": 0,
+      "candidate_count_seconds": 0.20104099810123444,
+      "root_scalar_candidate": false,
+      "root_scalar_check_seconds": 1.3262033462524414e-05,
+      "first_match_offset": null,
+      "first_match_excerpt": null,
+      "no_candidate_compatible": true,
+      "current_slow_path_required": false
+    }
+  ],
+  "largest_character_lengths": {
+    "analysis_run": [
+      [
+        1,
+        66419147
+      ]
+    ],
+    "report_content_object": [
+      [
+        10074,
+        167098773
+      ],
+      [
+        10014,
+        13334954
+      ],
+      [
+        10027,
+        9579530
+      ]
+    ]
+  },
+  "database_after": {
+    "path": "/home/sn_maozhifang/.cache/healthzip-product-repair-20261130/profile-46ekudu3/synthetic.sqlite3",
+    "size_bytes": 715431936,
+    "mtime_ns": 1796020912244008508,
+    "inode": 3514345899,
+    "sha256": "4bf74f483d1b7ee6acde50f16fd4479a44be1e785e8a05e8b163fdc0142d14ff"
+  },
+  "database_identity_unchanged": true,
+  "source_after": {
+    "path": "/home/sn_maozhifang/apple/src/healthzip/workflows/report_objects.py",
+    "size_bytes": 25009,
+    "mtime_ns": 1796020572887313359,
+    "inode": 849909035,
+    "sha256": "74224389b86b2dbbb4984cc2e0e5c48a3406fdbdbcae607d9b9c54bf07068cd7"
+  },
+  "source_identity_unchanged": true,
+  "host_load_after": [
+    17.4775390625,
+    20.23974609375,
+    19.18310546875
+  ],
+  "complete": true
+}

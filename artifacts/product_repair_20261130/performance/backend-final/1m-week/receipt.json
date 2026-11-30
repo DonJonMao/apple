@@ -1,0 +1,280 @@
+{
+  "complete": true,
+  "data": "synthetic_only",
+  "smoke_only": false,
+  "fixture": "synthetic-1000000",
+  "source": "/tmp/healthzip-product-benchmark/synthetic-1000000.sqlite3",
+  "source_root": "/home/sn_maozhifang/.cache/healthzip-product-repair-20261130/final-90de32e",
+  "expected_commit": "90de32e3df36b5aec2f30d1798ac9583f9e542a5",
+  "workspace": "/home/sn_maozhifang/.cache/healthzip-product-repair-20261130/backend-week-eve5c83m",
+  "before_raw_tables": {
+    "health_sample": {
+      "rows": 1000001,
+      "sha256": "82a15f05f13101ef15cf93f68a009a9d412f5e008f07323310b9563fa3c4e1c6"
+    },
+    "source_revision": {
+      "rows": 1000001,
+      "sha256": "59f35f77e9a7b23f476c116481a32700f58616a52266172932cd6389b75dd603"
+    },
+    "strength_session": {
+      "rows": 100,
+      "sha256": "671368564dddcbb4c4c0e13997fb6d53c014094c22f54b41c8f7500280b3afce"
+    },
+    "strength_set": {
+      "rows": 10000,
+      "sha256": "3c657e9a6ac18a3ba1d34eb4cd33d7f82a2e6c93b40c30249ca29f67dbc3d3e5"
+    },
+    "training_event": {
+      "rows": 10300,
+      "sha256": "22d779195b1d5c47da70bdffbaa2db98f71f154439ddfbf84ac704852c445ba0"
+    },
+    "training_session_exercise": {
+      "rows": 100,
+      "sha256": "88e59bf017f7bb89df9f629e5937921c112dfb23bf711654aed5b623266301b4"
+    },
+    "subjective_log": {
+      "rows": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "body_measurement": {
+      "rows": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "phases": [
+    {
+      "phase": "generation",
+      "command": [
+        "/home/sn_maozhifang/apple/.venv/bin/python",
+        "/home/sn_maozhifang/.cache/healthzip-product-repair-20261130/final-90de32e/tools/product_repair_backend_benchmark.py",
+        "--worker-phase",
+        "generation",
+        "--database",
+        "/home/sn_maozhifang/.cache/healthzip-product-repair-20261130/backend-week-eve5c83m/synthetic.sqlite3",
+        "--knowledge-root",
+        "/home/sn_maozhifang/.cache/healthzip-product-repair-20261130/backend-final-knowledge-1m",
+        "--output",
+        "/home/sn_maozhifang/apple/artifacts/product_repair_20261130/performance/backend-final/1m-week",
+        "--cutoff",
+        "2026-11-22T00:00:00+08:00",
+        "--period",
+        "week",
+        "--warm",
+        "30",
+        "--cache-root",
+        "/home/sn_maozhifang/.cache/healthzip-product-repair-20261130",
+        "--concurrent-load",
+        "three scales concurrent, week then month within each; full pytest and actual browser may overlap on shared host",
+        "--expected-commit",
+        "90de32e3df36b5aec2f30d1798ac9583f9e542a5",
+        "--expected-source-manifest",
+        "/home/sn_maozhifang/apple/artifacts/product_repair_20261130/validation/source-manifest.json"
+      ],
+      "exit_code": 0,
+      "wall_seconds": 178.6915806531906,
+      "peak_tree_rss_kib": 3602340.0
+    },
+    {
+      "phase": "read",
+      "command": [
+        "/home/sn_maozhifang/apple/.venv/bin/python",
+        "/home/sn_maozhifang/.cache/healthzip-product-repair-20261130/final-90de32e/tools/product_repair_backend_benchmark.py",
+        "--worker-phase",
+        "read",
+        "--database",
+        "/home/sn_maozhifang/.cache/healthzip-product-repair-20261130/backend-week-eve5c83m/synthetic.sqlite3",
+        "--knowledge-root",
+        "/home/sn_maozhifang/.cache/healthzip-product-repair-20261130/backend-final-knowledge-1m",
+        "--output",
+        "/home/sn_maozhifang/apple/artifacts/product_repair_20261130/performance/backend-final/1m-week",
+        "--cutoff",
+        "2026-11-22T00:00:00+08:00",
+        "--period",
+        "week",
+        "--warm",
+        "30",
+        "--cache-root",
+        "/home/sn_maozhifang/.cache/healthzip-product-repair-20261130",
+        "--concurrent-load",
+        "three scales concurrent, week then month within each; full pytest and actual browser may overlap on shared host",
+        "--expected-commit",
+        "90de32e3df36b5aec2f30d1798ac9583f9e542a5",
+        "--expected-source-manifest",
+        "/home/sn_maozhifang/apple/artifacts/product_repair_20261130/validation/source-manifest.json"
+      ],
+      "exit_code": 0,
+      "wall_seconds": 41.201758936047554,
+      "peak_tree_rss_kib": 260744.0
+    },
+    {
+      "phase": "audit",
+      "command": [
+        "/home/sn_maozhifang/apple/.venv/bin/python",
+        "/home/sn_maozhifang/.cache/healthzip-product-repair-20261130/final-90de32e/tools/product_repair_backend_benchmark.py",
+        "--worker-phase",
+        "audit",
+        "--database",
+        "/home/sn_maozhifang/.cache/healthzip-product-repair-20261130/backend-week-eve5c83m/synthetic.sqlite3",
+        "--knowledge-root",
+        "/home/sn_maozhifang/.cache/healthzip-product-repair-20261130/backend-final-knowledge-1m",
+        "--output",
+        "/home/sn_maozhifang/apple/artifacts/product_repair_20261130/performance/backend-final/1m-week",
+        "--cutoff",
+        "2026-11-22T00:00:00+08:00",
+        "--period",
+        "week",
+        "--warm",
+        "30",
+        "--cache-root",
+        "/home/sn_maozhifang/.cache/healthzip-product-repair-20261130",
+        "--concurrent-load",
+        "three scales concurrent, week then month within each; full pytest and actual browser may overlap on shared host",
+        "--expected-commit",
+        "90de32e3df36b5aec2f30d1798ac9583f9e542a5",
+        "--expected-source-manifest",
+        "/home/sn_maozhifang/apple/artifacts/product_repair_20261130/validation/source-manifest.json"
+      ],
+      "exit_code": 0,
+      "wall_seconds": 125.85666132718325,
+      "peak_tree_rss_kib": 4933840.0
+    }
+  ],
+  "warm_samples_requested": 30,
+  "original_files_before": {
+    "synthetic-1000000.sqlite3": {
+      "bytes": 1889054720,
+      "sha256": "3f951dde9a9e2f6668fb54ae4d2379ed3e2065c9edac4cd6142072ec8baedf84"
+    },
+    "synthetic-1000000.sqlite3-wal": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "shared_knowledge_root": "/home/sn_maozhifang/.cache/healthzip-product-repair-20261130/backend-final-knowledge-1m",
+  "shared_knowledge_authority_before": [
+    "knowledge-authority-revision-1",
+    "/home/sn_maozhifang/.cache/healthzip-product-repair-20261130/backend-final-knowledge-1m",
+    [
+      "sources",
+      [
+        66306,
+        1325825775
+      ],
+      [
+        "12a653badbd04d1eb5d9b7e20e03f281",
+        2614,
+        "knowledge-authority-revision-1",
+        "3c55acdd19225c5976d02f245f353b0a89b7fc5303dd7bf9969f3b896bcfbd00"
+      ],
+      "3c55acdd19225c5976d02f245f353b0a89b7fc5303dd7bf9969f3b896bcfbd00",
+      "9c3642db419fdeef20c43e876432bd93ce1cb54828a7775ee4bafd91933f6e80"
+    ],
+    [
+      "theories",
+      [
+        66306,
+        1325825776
+      ],
+      [
+        "c7d18e340bc34863b5cf66803b27ace4",
+        428,
+        "knowledge-authority-revision-1",
+        "9fd7ef4d304d545004794ac953986953e6907fd0f1bdbe8bb9271475f68132b7"
+      ],
+      "9fd7ef4d304d545004794ac953986953e6907fd0f1bdbe8bb9271475f68132b7",
+      "b8a66399afbb7aa3d11cea225541548c148b537b2b57cc5a7fb9c0592519b4e1"
+    ]
+  ],
+  "platform": "Linux-5.15.0-25-generic-aarch64-with-glibc2.35",
+  "cpu_count": 192,
+  "memory": "MemTotal:       2109313276 kB",
+  "concurrent_load": "three scales concurrent, week then month within each; full pytest and actual browser may overlap on shared host",
+  "os_cache_cleared": false,
+  "physical_device": "shared host",
+  "remote_model": "not configured",
+  "started_at_utc": "2026-11-30T07:02:55.448720+00:00",
+  "expected_source_manifest": "/home/sn_maozhifang/apple/artifacts/product_repair_20261130/validation/source-manifest.json",
+  "shared_knowledge_authority_after": [
+    "knowledge-authority-revision-1",
+    "/home/sn_maozhifang/.cache/healthzip-product-repair-20261130/backend-final-knowledge-1m",
+    [
+      "sources",
+      [
+        66306,
+        1325825775
+      ],
+      [
+        "12a653badbd04d1eb5d9b7e20e03f281",
+        2614,
+        "knowledge-authority-revision-1",
+        "3c55acdd19225c5976d02f245f353b0a89b7fc5303dd7bf9969f3b896bcfbd00"
+      ],
+      "3c55acdd19225c5976d02f245f353b0a89b7fc5303dd7bf9969f3b896bcfbd00",
+      "9c3642db419fdeef20c43e876432bd93ce1cb54828a7775ee4bafd91933f6e80"
+    ],
+    [
+      "theories",
+      [
+        66306,
+        1325825776
+      ],
+      [
+        "c7d18e340bc34863b5cf66803b27ace4",
+        428,
+        "knowledge-authority-revision-1",
+        "9fd7ef4d304d545004794ac953986953e6907fd0f1bdbe8bb9271475f68132b7"
+      ],
+      "9fd7ef4d304d545004794ac953986953e6907fd0f1bdbe8bb9271475f68132b7",
+      "b8a66399afbb7aa3d11cea225541548c148b537b2b57cc5a7fb9c0592519b4e1"
+    ]
+  ],
+  "shared_knowledge_authority_unchanged": true,
+  "after_raw_tables": {
+    "health_sample": {
+      "rows": 1000001,
+      "sha256": "82a15f05f13101ef15cf93f68a009a9d412f5e008f07323310b9563fa3c4e1c6"
+    },
+    "source_revision": {
+      "rows": 1000001,
+      "sha256": "59f35f77e9a7b23f476c116481a32700f58616a52266172932cd6389b75dd603"
+    },
+    "strength_session": {
+      "rows": 100,
+      "sha256": "671368564dddcbb4c4c0e13997fb6d53c014094c22f54b41c8f7500280b3afce"
+    },
+    "strength_set": {
+      "rows": 10000,
+      "sha256": "3c657e9a6ac18a3ba1d34eb4cd33d7f82a2e6c93b40c30249ca29f67dbc3d3e5"
+    },
+    "training_event": {
+      "rows": 10300,
+      "sha256": "22d779195b1d5c47da70bdffbaa2db98f71f154439ddfbf84ac704852c445ba0"
+    },
+    "training_session_exercise": {
+      "rows": 100,
+      "sha256": "88e59bf017f7bb89df9f629e5937921c112dfb23bf711654aed5b623266301b4"
+    },
+    "subjective_log": {
+      "rows": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "body_measurement": {
+      "rows": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "original_files_after": {
+    "synthetic-1000000.sqlite3": {
+      "bytes": 1889054720,
+      "sha256": "3f951dde9a9e2f6668fb54ae4d2379ed3e2065c9edac4cd6142072ec8baedf84"
+    },
+    "synthetic-1000000.sqlite3-wal": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "raw_source_tables_unchanged": true,
+  "original_fixture_files_unchanged": true,
+  "source_unchanged_across_all_phases": true,
+  "finished_at_utc": "2026-11-30T07:09:20.682722+00:00"
+}

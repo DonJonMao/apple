@@ -1,0 +1,50 @@
+{
+  "synthetic_only": true,
+  "baseline_commit": "3d57a70cfe3cbed23902a2d0046810c0a680c0c9",
+  "pytest": {
+    "command": "TMPDIR=<isolated> SQLITE_TMPDIR=<isolated> .venv/bin/pytest -q tests/training tests/integration/test_session_copy_relations.py tests/integration/test_session_copy.py tests/integration/test_training_bridge.py --basetemp=<isolated>/session-copy-tests-final",
+    "passed": 255,
+    "failed": 0,
+    "duration_seconds": 47.26
+  },
+  "ruff": {
+    "command": ".venv/bin/ruff check src/healthzip/training/service.py tests/integration/test_session_copy_relations.py tools/product_repair_session_copy_browser.py",
+    "passed": true
+  },
+  "javascript": {
+    "syntax_check": "node --check src/healthzip/ui/strength_component/workbench.js",
+    "syntax_passed": true,
+    "calendar_key_tests": 3,
+    "picker_event_tests": 3,
+    "failed": 0
+  },
+  "browser_runs": {
+    "baseline_reproduction": {
+      "path": "before-browser-final/browser.json",
+      "complete": true,
+      "browser_errors": [],
+      "source_stable": true
+    },
+    "special_groups_acceptance": {
+      "path": "after-browser-final/browser.json",
+      "complete": true,
+      "browser_errors": [],
+      "source_stable": true
+    },
+    "ordinary_copy_regression": {
+      "path": "ordinary-browser-r1/browser.json",
+      "complete": true,
+      "browser_errors": [],
+      "source_stable": true
+    }
+  },
+  "owned_source_sha256": {
+    "src/healthzip/training/service.py": "7f4e1fafe7462b6179889df5b7dcda24d7ff89aedcb80373e88b8a5b5755151b",
+    "src/healthzip/ui/strength_component/workbench.js": "28d2dfe8296145aeb466d94f31ed7c15ade133e05ccc24c4491598393b1e9cfa",
+    "tools/product_repair_session_copy_browser.py": "5126d2f77a47a2ba8287e0186d5c608244247156d02f2ee5b561c5a55ad82fb5",
+    "tests/integration/test_session_copy_relations.py": "93adc423fcbd7b422d4f83f737ba74380979d3de3a117bba3e09a1b5d5f3ae4b"
+  },
+  "physical_phone_tested": false,
+  "existing_service_restarted": false,
+  "published": false
+}

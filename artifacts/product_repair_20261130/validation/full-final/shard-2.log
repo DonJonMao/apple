@@ -1,0 +1,63 @@
+........................................................................ [ 13%]
+........................................................................ [ 27%]
+........................................................................ [ 40%]
+........................................................................ [ 54%]
+..............................................................F......... [ 67%]
+.......F................................................................ [ 81%]
+........................................................................ [ 94%]
+.............................                                            [100%]
+=================================== FAILURES ===================================
+_______________ test_zip_inspection_finds_arbitrary_export_path ________________
+
+fixture_zip = PosixPath('/home/sn_maozhifang/.cache/healthzip-product-repair-20261130/pytest-final-shard-2/fixtures/synthetic_apple_health_export.zip')
+
+    def test_zip_inspection_finds_arbitrary_export_path(fixture_zip):
+>       info = inspect_zip(fixture_zip)
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/test_zip_safety.py:17: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/home/sn_maozhifang/.cache/healthzip-product-repair-20261130/pytest-final-shard-2/fixtures/synthetic_apple_health_export.zip')
+limits = ImportLimits(max_members=10000, max_member_uncompressed_bytes=2000000000, max_total_uncompressed_bytes=4000000000, max_compression_ratio=1000.0, batch_size=500)
+
+    def inspect_zip(path: Union[str, Path], limits: Optional[ImportLimits] = None) -> ZipInspection:
+        limits = limits or ImportLimits()
+        path = Path(path)
+        if not path.is_file():
+>           raise FileNotFoundError(path)
+E           FileNotFoundError: /home/sn_maozhifang/.cache/healthzip-product-repair-20261130/pytest-final-shard-2/fixtures/synthetic_apple_health_export.zip
+
+src/healthzip/importers/apple_zip.py:136: FileNotFoundError
+______ test_existing_body_facts_do_not_invent_a_previously_selected_goal _______
+
+tmp_path = PosixPath('/home/sn_maozhifang/.cache/healthzip-product-repair-20261130/pytest-final-temp-2/cases/test_existing_body_facts_do_no0')
+
+    def test_existing_body_facts_do_not_invent_a_previously_selected_goal(tmp_path):
+        with closing(Repository(tmp_path / 'synthetic.sqlite3')) as repo:
+            record(repo, 'body_mass_kg', 72, unit='kg')
+            record(repo, 'high_hr_event', 1, identity=2)
+            view = questions(repo)['W4']
+            assert view['topic_status']['has_primary_records']
+            assert not view['topic_status']['has_goal']
+            assert not view['action_reviews']
+            assert '先前选择' not in ' '.join(view['steps'])
+            assert any('体重' in step and '来源' in step for step in view['steps'])
+            report = create_report(repo, {'cutoff_time': END, 'timezone': 'Asia/Shanghai'},
+                period='week', knowledge_root=tmp_path / 'missing')
+            assert '先前选择的动作和目标尺度' not in report['markdown']
+            final_steps = report['markdown'].split('## 下期关注\n', 1)[1]
+>           assert '同来源实际记录日期与测量条件' in final_steps
+E           AssertionError: assert '同来源实际记录日期与测量条件' in '\n下期核对体重的同来源日期、完整日覆盖与测量条件。\n本项对应上述记录事实 `d5641378d89cf7df599cab24cdbdf84d45a02fdc23559801ae514a5df515de56`；页面可直接打开这些冻结...`ee486774e9d84f7bd5353697790df8b55c5068eb2d97d074ba5d77af66400511`。\n原始组、来源修订、完整问题与适用依据保存在冻结明细；再次生成另存独立版本，后续更正不会改写此正文。'
+
+tests/integration/test_followup_topic_applicability.py:112: AssertionError
+=============================== warnings summary ===============================
+tests/integration/test_current_training_three_repairs.py::test_real_app_ordinary_plan_update_and_deleted_history
+  tests/integration/test_current_training_three_repairs.py:232: PytestWarning: record_property is incompatible with junit_family 'xunit2' (use 'legacy' or 'xunit1')
+    def test_real_app_ordinary_plan_update_and_deleted_history(tmp_path, monkeypatch, record_property):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/unit/test_zip_safety.py::test_zip_inspection_finds_arbitrary_export_path
+FAILED tests/integration/test_followup_topic_applicability.py::test_existing_body_facts_do_not_invent_a_previously_selected_goal
+2 failed, 531 passed, 1 warning in 219.91s (0:03:39)

@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="37" time="10.605" timestamp="2026-11-30T14:24:31.797039+08:00" hostname="SNXA-ZS-POD1-3203-0G23-GPU-KunTaiA924-30"><testcase classname="tests.integration.test_product_repair_trajectory" name="test_every_adjacent_observation_including_equal_values_has_auditable_wording[strength-plateau_then_one_drop]" time="0.002" /><testcase classname="tests.integration.test_product_repair_trajectory" name="test_every_adjacent_observation_including_equal_values_has_auditable_wording[strength-one_level_change_then_plateau]" time="0.002" /><testcase classname="tests.integration.test_product_repair_trajectory" name="test_every_adjacent_observation_including_equal_values_has_auditable_wording[strength-every_adjacent_period_falls]" time="0.001" /><testcase classname="tests.integration.test_product_repair_trajectory" name="test_every_adjacent_observation_including_equal_values_has_auditable_wording[strength-fall_in_steps_with_equal_transitions]" time="0.001" /><testcase classname="tests.integration.test_product_repair_trajectory" name="test_every_adjacent_observation_including_equal_values_has_auditable_wording[strength-fluctuation]" time="0.001" /><testcase classname="tests.integration.test_product_repair_trajectory" name="test_every_adjacent_observation_including_equal_values_has_auditable_wording[rhr-plateau_then_one_drop]" time="0.001" /><testcase classname="tests.integration.test_product_repair_trajectory" name="test_every_adjacent_observation_including_equal_values_has_auditable_wording[rhr-one_level_change_then_plateau]" time="0.001" /><testcase classname="tests.integration.test_product_repair_trajectory" name="test_every_adjacent_observation_including_equal_values_has_auditable_wording[rhr-every_adjacent_period_falls]" time="0.001" /><testcase classname="tests.integration.test_product_repair_trajectory" name="test_every_adjacent_observation_including_equal_values_has_auditable_wording[rhr-fall_in_steps_with_equal_transitions]" time="0.001" /><testcase classname="tests.integration.test_product_repair_trajectory" name="test_every_adjacent_observation_including_equal_values_has_auditable_wording[rhr-fluctuation]" time="0.001" /><testcase classname="tests.integration.test_product_repair_trajectory" name="test_missing_calendar_weeks_are_not_silently_joined_into_continuous_change" time="0.001" /><testcase classname="tests.integration.test_product_repair_trajectory" name="test_real_repository_training_and_daily_rhr_share_exact_transition_classification[plateau_then_one_drop-week]" time="0.264" /><testcase classname="tests.integration.test_product_repair_trajectory" name="test_real_repository_training_and_daily_rhr_share_exact_transition_classification[plateau_then_one_drop-month]" time="0.466" /><testcase classname="tests.integration.test_product_repair_trajectory" name="test_real_repository_training_and_daily_rhr_share_exact_transition_classification[one_level_change_then_plateau-week]" time="0.237" /><testcase classname="tests.integration.test_product_repair_trajectory" name="test_real_repository_training_and_daily_rhr_share_exact_transition_classification[one_level_change_then_plateau-month]" time="0.462" /><testcase classname="tests.integration.test_product_repair_trajectory" name="test_real_repository_training_and_daily_rhr_share_exact_transition_classification[every_adjacent_period_falls-week]" time="0.238" /><testcase classname="tests.integration.test_product_repair_trajectory" name="test_real_repository_training_and_daily_rhr_share_exact_transition_classification[every_adjacent_period_falls-month]" time="0.471" /><testcase classname="tests.integration.test_product_repair_trajectory" name="test_real_repository_training_and_daily_rhr_share_exact_transition_classification[fall_in_steps_with_equal_transitions-week]" time="0.238" /><testcase classname="tests.integration.test_product_repair_trajectory" name="test_real_repository_training_and_daily_rhr_share_exact_transition_classification[fall_in_steps_with_equal_transitions-month]" time="0.466" /><testcase classname="tests.integration.test_product_repair_trajectory" name="test_real_repository_training_and_daily_rhr_share_exact_transition_classification[fluctuation-week]" time="0.240" /><testcase classname="tests.integration.test_product_repair_trajectory" name="test_real_repository_training_and_daily_rhr_share_exact_transition_classification[fluctuation-month]" time="0.494" /><testcase classname="tests.integration.test_product_repair_trajectory" name="test_one_observed_period_only_describes_the_recorded_period" time="0.001" /><testcase classname="tests.integration.test_multi_period_product" name="test_same_latest_delta_has_three_different_recorded_trajectories[week]" time="0.835" /><testcase classname="tests.integration.test_multi_period_product" name="test_same_latest_delta_has_three_different_recorded_trajectories[month]" time="1.758" /><testcase classname="tests.integration.test_multi_period_product" name="test_body_same_rhr_difference_distinguishes_old_range_from_accumulating_rise" time="0.555"><failure message="AssertionError: assert ['turning', '..._fluctuation'] == ['fluctuating..._fluctuation']&#10;  &#10;  At index 0 diff: 'turning' != 'fluctuating'&#10;  Use -v to get more diff">tmp_path = PosixPath('/home/sn_maozhifang/.cache/healthzip-product-repair-20261130/pytest-of-sn_maozhifang/pytest-2/test_body_same_rhr_difference_0')
+
+    def test_body_same_rhr_difference_distinguishes_old_range_from_accumulating_rise(tmp_path):
+        conclusions = []
+        for name, values in (("range", [64, 64, 64, 64, 64, 64, 60, 64]),
+                             ("rise", [52, 54, 56, 58, 60, 62, 60, 64])):
+            path = tmp_path / (name + ".sqlite3")
+            fields = make_trajectory(path, body_values=values)
+            heart = next(s for s in facts(path, fields)["body"] if s["metric"] == "resting_heart_rate_bpm")
+            assert heart["comparison"]["difference"] == 4
+            conclusions.append(heart["trajectory"]["code"])
+&gt;       assert conclusions == ["fluctuating", "rise_with_fluctuation"]
+E       AssertionError: assert ['turning', '..._fluctuation'] == ['fluctuating..._fluctuation']
+E         
+E         At index 0 diff: 'turning' != 'fluctuating'
+E         Use -v to get more diff
+
+tests/integration/test_multi_period_product.py:53: AssertionError</failure></testcase><testcase classname="tests.integration.test_multi_period_product" name="test_reversal_keeps_both_predeclared_calendar_segments" time="0.284" /><testcase classname="tests.integration.test_multi_period_product" name="test_turn_away_from_midpoint_still_describes_both_actual_runs[values0]" time="0.298" /><testcase classname="tests.integration.test_multi_period_product" name="test_turn_away_from_midpoint_still_describes_both_actual_runs[values1]" time="0.280" /><testcase classname="tests.integration.test_multi_period_product" name="test_low_frequency_missing_weeks_and_all_sets_stay_actual" time="0.180" /><testcase classname="tests.integration.test_multi_period_product" name="test_load_increase_lower_reps_stays_a_transition_not_decline" time="0.179" /><testcase classname="tests.integration.test_multi_period_product" name="test_missing_rir_and_unknown_conditions_preserve_observations" time="0.189" /><testcase classname="tests.integration.test_multi_period_product" name="test_month_is_from_underlying_days_and_single_low_session_is_not_month_level" time="0.504" /><testcase classname="tests.integration.test_multi_period_product" name="test_one_low_monthly_session_does_not_stand_for_the_whole_month" time="0.427" /><testcase classname="tests.integration.test_multi_period_product" name="test_fifth_week_asof_and_frozen_report_do_not_gain_sixth_week" time="0.448"><failure message="AttributeError: 'NoneType' object has no attribute 'get'">tmp_path = PosixPath('/home/sn_maozhifang/.cache/healthzip-product-repair-20261130/pytest-of-sn_maozhifang/pytest-2/test_fifth_week_asof_and_froze0')
+
+    def test_fifth_week_asof_and_frozen_report_do_not_gain_sixth_week(tmp_path):
+        path = tmp_path / "asof.sqlite3"
+        fields = make_trajectory(path, [5, 6, 7, 8, 9, 10, 11, 10])
+        fifth_cutoff = "2026-11-08T23:00:00+08:00"
+        fifth_fields = {**fields, "cutoff_time": fifth_cutoff}
+        original = facts(path, fifth_fields)
+        first = next(s for s in original["strength"] if s["position"] == 1)
+        assert [p["value"] for p in first["points"]] == [5, 6, 7, 8, 9]
+        with closing(Repository(path)) as repo:
+            from healthzip.workflows.period_report import create_report
+&gt;           frozen = create_report(repo, fifth_fields, period="week", knowledge_root=tmp_path / "missing")
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/integration/test_multi_period_product.py:162: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/healthzip/workflows/period_report.py:153: in create_report
+    payload_json, text, content_signature, fast_compatible = cached(repo, "full-calendar-report", key, assemble,
+src/healthzip/analytics/cache.py:80: in cached
+    value = compute()
+            ^^^^^^^^^
+src/healthzip/workflows/period_report.py:140: in assemble
+    payload, text, temporarily_unavailable = _assemble(
+src/healthzip/workflows/period_report.py:213: in _assemble
+    return payload, render_report(repo, payload), temporary_failures
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/healthzip/workflows/period_report.py:721: in render_report
+    lines += _series_lines(multi.get("body") or [], "当前范围内没有同来源、同指标的有效身体记录；缺测不推断身体状态。", source_bindings)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+series = [{'series_id': '97e977cb29125ad437bb7c90d2fcac9c5f1a22b0b390c30de66f225131d69c91', 'metric': 'resting_heart_rate_bpm', 'title': '日静息心率', 'unit': 'count/min', ...}]
+empty = '当前范围内没有同来源、同指标的有效身体记录；缺测不推断身体状态。', source_bindings = {}
+
+    def _series_lines(series, empty, source_bindings=None):
+        from healthzip.analytics.display_format import format_measurement
+        from healthzip.workflows.presentation import condition_label
+    
+        from .report_reading import rir_label
+    
+        if not series:
+            return [empty]
+        lines = []
+        for item in series[:12]:
+            lines += ["", "### " + str(item.get("title") or item.get("exercise") or "实际记录"), "",
+                      str(item.get("summary") or "该组保留实际日期与原值；现有条件不足以描述多期方向。")]
+            from healthzip.science.contracts import instant
+            stages = (item.get("trajectory") or {}).get("stages") or []
+            cutoff = max((period.get("observed_end") or period["end"] for period in item.get("periods", [])), key=instant, default=None)
+            if stages:
+                ranges = []
+                for stage in stages:
+                    end = min((stage["end"], cutoff), key=instant) if cutoff else stage["end"]
+                    ranges.append(f"{stage['title']} {stage['start'][:10]}—{end[:10]}（{stage.get('effective_periods', 0)} 个有效周期）")
+                lines.append("阶段按预设日历边界分段（结束不含）：" + "；".join(ranges) + "。")
+            previous_period = (item.get("comparison") or {}).get("previous_period") or {}
+            if previous_period:
+                end = previous_period.get("fair_end") or previous_period.get("observed_end") or previous_period.get("end")
+                if end:
+                    lines.append("上期可比范围（相同已过长度，结束不含）：" + previous_period["start"] + "—" + end + "。")
+            if item.get("metric") and (item.get("comparison") or {}).get("current") is not None:
+                value = format_measurement(item["comparison"]["current"], item.get("unit"), kind=item["metric"])
+                lines.append("本期同来源有效日代表值：" + value + "。")
+            if item.get("source"):
+                identity = item.get("source_identity") or []
+                lines.append("来源：" + " / ".join(str(value or "未记录") for value in identity) + "。")
+&gt;           if item.get("measurement_condition", {}).get("label"):
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AttributeError: 'NoneType' object has no attribute 'get'
+
+src/healthzip/workflows/period_report.py:646: AttributeError</failure></testcase><testcase classname="tests.integration.test_multi_period_product" name="test_future_corrections_deletion_and_source_date_move_cannot_rewrite_asof" time="0.410" /><testcase classname="tests.integration.test_multi_period_product" name="test_partial_calendar_fair_counts_dst_and_month_lengths" time="0.002" /><testcase classname="tests.integration.test_multi_period_product" name="test_source_filter_applies_to_all_periods_and_default_window_counts" time="0.314" /></testsuite></testsuites>

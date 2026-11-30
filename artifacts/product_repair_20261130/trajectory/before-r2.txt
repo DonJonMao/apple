@@ -1,0 +1,536 @@
+FFFFFFFFFFFFFFFFFFFFFFFFFFF                                              [100%]
+=================================== FAILURES ===================================
+_ test_every_adjacent_observation_including_equal_values_has_auditable_wording[strength-same_level_throughout] _
+
+values = [13, 13, 13, 13, 13, 13], code = 'level', counts = (0, 0, 5)
+words = ['6', '均为', '13', '持平'], name = 'same_level_throughout', body = False
+
+    @pytest.mark.parametrize("values,code,counts,words,name", CASES, ids=[c[-1] for c in CASES])
+    @pytest.mark.parametrize("body", [False, True], ids=["strength", "rhr"])
+    def test_every_adjacent_observation_including_equal_values_has_auditable_wording(values, code, counts, words, name, body):
+        result = describe_trajectory(periods(values), label="日静息心率" if body else "上斜史密斯卧推首组", unit="bpm" if body else "次")
+        assert result["code"] == code
+        expected = dict(zip(("rising", "falling", "level"), counts))
+>       assert result["transition_counts"] == expected
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'transition_counts'
+
+../.cache/healthzip-product-repair-20261130/baseline-3d57a70/tests/integration/test_product_repair_trajectory.py:41: KeyError
+_ test_every_adjacent_observation_including_equal_values_has_auditable_wording[strength-plateau_then_one_drop] _
+
+values = [13, 13, 13, 13, 13, 12], code = 'single_fall', counts = (0, 1, 4)
+words = ['前 5', '首次', '13', '12'], name = 'plateau_then_one_drop', body = False
+
+    @pytest.mark.parametrize("values,code,counts,words,name", CASES, ids=[c[-1] for c in CASES])
+    @pytest.mark.parametrize("body", [False, True], ids=["strength", "rhr"])
+    def test_every_adjacent_observation_including_equal_values_has_auditable_wording(values, code, counts, words, name, body):
+        result = describe_trajectory(periods(values), label="日静息心率" if body else "上斜史密斯卧推首组", unit="bpm" if body else "次")
+>       assert result["code"] == code
+E       AssertionError: assert 'falling' == 'single_fall'
+E         
+E         - single_fall
+E         + falling
+
+../.cache/healthzip-product-repair-20261130/baseline-3d57a70/tests/integration/test_product_repair_trajectory.py:39: AssertionError
+_ test_every_adjacent_observation_including_equal_values_has_auditable_wording[strength-one_level_change_then_plateau] _
+
+values = [10, 10, 10, 11, 11, 11], code = 'single_rise', counts = (1, 0, 4)
+words = ['一次', '3', '10', '11'], name = 'one_level_change_then_plateau'
+body = False
+
+    @pytest.mark.parametrize("values,code,counts,words,name", CASES, ids=[c[-1] for c in CASES])
+    @pytest.mark.parametrize("body", [False, True], ids=["strength", "rhr"])
+    def test_every_adjacent_observation_including_equal_values_has_auditable_wording(values, code, counts, words, name, body):
+        result = describe_trajectory(periods(values), label="日静息心率" if body else "上斜史密斯卧推首组", unit="bpm" if body else "次")
+>       assert result["code"] == code
+E       AssertionError: assert 'rising' == 'single_rise'
+E         
+E         - single_rise
+E         + rising
+
+../.cache/healthzip-product-repair-20261130/baseline-3d57a70/tests/integration/test_product_repair_trajectory.py:39: AssertionError
+_ test_every_adjacent_observation_including_equal_values_has_auditable_wording[strength-every_adjacent_period_falls] _
+
+values = [15, 14, 13, 12, 11, 10], code = 'falling', counts = (0, 5, 0)
+words = ['5', '下降'], name = 'every_adjacent_period_falls', body = False
+
+    @pytest.mark.parametrize("values,code,counts,words,name", CASES, ids=[c[-1] for c in CASES])
+    @pytest.mark.parametrize("body", [False, True], ids=["strength", "rhr"])
+    def test_every_adjacent_observation_including_equal_values_has_auditable_wording(values, code, counts, words, name, body):
+        result = describe_trajectory(periods(values), label="日静息心率" if body else "上斜史密斯卧推首组", unit="bpm" if body else "次")
+        assert result["code"] == code
+        expected = dict(zip(("rising", "falling", "level"), counts))
+>       assert result["transition_counts"] == expected
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'transition_counts'
+
+../.cache/healthzip-product-repair-20261130/baseline-3d57a70/tests/integration/test_product_repair_trajectory.py:41: KeyError
+_ test_every_adjacent_observation_including_equal_values_has_auditable_wording[strength-fall_in_steps_with_equal_transitions] _
+
+values = [13, 13, 12, 12, 11, 10], code = 'stepwise_falling', counts = (0, 3, 2)
+words = ['3', '下降', '2', '持平'], name = 'fall_in_steps_with_equal_transitions'
+body = False
+
+    @pytest.mark.parametrize("values,code,counts,words,name", CASES, ids=[c[-1] for c in CASES])
+    @pytest.mark.parametrize("body", [False, True], ids=["strength", "rhr"])
+    def test_every_adjacent_observation_including_equal_values_has_auditable_wording(values, code, counts, words, name, body):
+        result = describe_trajectory(periods(values), label="日静息心率" if body else "上斜史密斯卧推首组", unit="bpm" if body else "次")
+>       assert result["code"] == code
+E       AssertionError: assert 'falling' == 'stepwise_falling'
+E         
+E         - stepwise_falling
+E         + falling
+
+../.cache/healthzip-product-repair-20261130/baseline-3d57a70/tests/integration/test_product_repair_trajectory.py:39: AssertionError
+_ test_every_adjacent_observation_including_equal_values_has_auditable_wording[strength-fluctuation] _
+
+values = [10, 11, 10, 11, 11, 10], code = 'fluctuating', counts = (2, 2, 1)
+words = ['波动', '10', '11'], name = 'fluctuation', body = False
+
+    @pytest.mark.parametrize("values,code,counts,words,name", CASES, ids=[c[-1] for c in CASES])
+    @pytest.mark.parametrize("body", [False, True], ids=["strength", "rhr"])
+    def test_every_adjacent_observation_including_equal_values_has_auditable_wording(values, code, counts, words, name, body):
+        result = describe_trajectory(periods(values), label="日静息心率" if body else "上斜史密斯卧推首组", unit="bpm" if body else "次")
+        assert result["code"] == code
+        expected = dict(zip(("rising", "falling", "level"), counts))
+>       assert result["transition_counts"] == expected
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'transition_counts'
+
+../.cache/healthzip-product-repair-20261130/baseline-3d57a70/tests/integration/test_product_repair_trajectory.py:41: KeyError
+_ test_every_adjacent_observation_including_equal_values_has_auditable_wording[rhr-same_level_throughout] _
+
+values = [13, 13, 13, 13, 13, 13], code = 'level', counts = (0, 0, 5)
+words = ['6', '均为', '13', '持平'], name = 'same_level_throughout', body = True
+
+    @pytest.mark.parametrize("values,code,counts,words,name", CASES, ids=[c[-1] for c in CASES])
+    @pytest.mark.parametrize("body", [False, True], ids=["strength", "rhr"])
+    def test_every_adjacent_observation_including_equal_values_has_auditable_wording(values, code, counts, words, name, body):
+        result = describe_trajectory(periods(values), label="日静息心率" if body else "上斜史密斯卧推首组", unit="bpm" if body else "次")
+        assert result["code"] == code
+        expected = dict(zip(("rising", "falling", "level"), counts))
+>       assert result["transition_counts"] == expected
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'transition_counts'
+
+../.cache/healthzip-product-repair-20261130/baseline-3d57a70/tests/integration/test_product_repair_trajectory.py:41: KeyError
+_ test_every_adjacent_observation_including_equal_values_has_auditable_wording[rhr-plateau_then_one_drop] _
+
+values = [13, 13, 13, 13, 13, 12], code = 'single_fall', counts = (0, 1, 4)
+words = ['前 5', '首次', '13', '12'], name = 'plateau_then_one_drop', body = True
+
+    @pytest.mark.parametrize("values,code,counts,words,name", CASES, ids=[c[-1] for c in CASES])
+    @pytest.mark.parametrize("body", [False, True], ids=["strength", "rhr"])
+    def test_every_adjacent_observation_including_equal_values_has_auditable_wording(values, code, counts, words, name, body):
+        result = describe_trajectory(periods(values), label="日静息心率" if body else "上斜史密斯卧推首组", unit="bpm" if body else "次")
+>       assert result["code"] == code
+E       AssertionError: assert 'falling' == 'single_fall'
+E         
+E         - single_fall
+E         + falling
+
+../.cache/healthzip-product-repair-20261130/baseline-3d57a70/tests/integration/test_product_repair_trajectory.py:39: AssertionError
+_ test_every_adjacent_observation_including_equal_values_has_auditable_wording[rhr-one_level_change_then_plateau] _
+
+values = [10, 10, 10, 11, 11, 11], code = 'single_rise', counts = (1, 0, 4)
+words = ['一次', '3', '10', '11'], name = 'one_level_change_then_plateau'
+body = True
+
+    @pytest.mark.parametrize("values,code,counts,words,name", CASES, ids=[c[-1] for c in CASES])
+    @pytest.mark.parametrize("body", [False, True], ids=["strength", "rhr"])
+    def test_every_adjacent_observation_including_equal_values_has_auditable_wording(values, code, counts, words, name, body):
+        result = describe_trajectory(periods(values), label="日静息心率" if body else "上斜史密斯卧推首组", unit="bpm" if body else "次")
+>       assert result["code"] == code
+E       AssertionError: assert 'rising' == 'single_rise'
+E         
+E         - single_rise
+E         + rising
+
+../.cache/healthzip-product-repair-20261130/baseline-3d57a70/tests/integration/test_product_repair_trajectory.py:39: AssertionError
+_ test_every_adjacent_observation_including_equal_values_has_auditable_wording[rhr-every_adjacent_period_falls] _
+
+values = [15, 14, 13, 12, 11, 10], code = 'falling', counts = (0, 5, 0)
+words = ['5', '下降'], name = 'every_adjacent_period_falls', body = True
+
+    @pytest.mark.parametrize("values,code,counts,words,name", CASES, ids=[c[-1] for c in CASES])
+    @pytest.mark.parametrize("body", [False, True], ids=["strength", "rhr"])
+    def test_every_adjacent_observation_including_equal_values_has_auditable_wording(values, code, counts, words, name, body):
+        result = describe_trajectory(periods(values), label="日静息心率" if body else "上斜史密斯卧推首组", unit="bpm" if body else "次")
+        assert result["code"] == code
+        expected = dict(zip(("rising", "falling", "level"), counts))
+>       assert result["transition_counts"] == expected
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'transition_counts'
+
+../.cache/healthzip-product-repair-20261130/baseline-3d57a70/tests/integration/test_product_repair_trajectory.py:41: KeyError
+_ test_every_adjacent_observation_including_equal_values_has_auditable_wording[rhr-fall_in_steps_with_equal_transitions] _
+
+values = [13, 13, 12, 12, 11, 10], code = 'stepwise_falling', counts = (0, 3, 2)
+words = ['3', '下降', '2', '持平'], name = 'fall_in_steps_with_equal_transitions'
+body = True
+
+    @pytest.mark.parametrize("values,code,counts,words,name", CASES, ids=[c[-1] for c in CASES])
+    @pytest.mark.parametrize("body", [False, True], ids=["strength", "rhr"])
+    def test_every_adjacent_observation_including_equal_values_has_auditable_wording(values, code, counts, words, name, body):
+        result = describe_trajectory(periods(values), label="日静息心率" if body else "上斜史密斯卧推首组", unit="bpm" if body else "次")
+>       assert result["code"] == code
+E       AssertionError: assert 'falling' == 'stepwise_falling'
+E         
+E         - stepwise_falling
+E         + falling
+
+../.cache/healthzip-product-repair-20261130/baseline-3d57a70/tests/integration/test_product_repair_trajectory.py:39: AssertionError
+_ test_every_adjacent_observation_including_equal_values_has_auditable_wording[rhr-fluctuation] _
+
+values = [10, 11, 10, 11, 11, 10], code = 'fluctuating', counts = (2, 2, 1)
+words = ['波动', '10', '11'], name = 'fluctuation', body = True
+
+    @pytest.mark.parametrize("values,code,counts,words,name", CASES, ids=[c[-1] for c in CASES])
+    @pytest.mark.parametrize("body", [False, True], ids=["strength", "rhr"])
+    def test_every_adjacent_observation_including_equal_values_has_auditable_wording(values, code, counts, words, name, body):
+        result = describe_trajectory(periods(values), label="日静息心率" if body else "上斜史密斯卧推首组", unit="bpm" if body else "次")
+        assert result["code"] == code
+        expected = dict(zip(("rising", "falling", "level"), counts))
+>       assert result["transition_counts"] == expected
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'transition_counts'
+
+../.cache/healthzip-product-repair-20261130/baseline-3d57a70/tests/integration/test_product_repair_trajectory.py:41: KeyError
+__ test_missing_calendar_weeks_are_not_silently_joined_into_continuous_change __
+
+    def test_missing_calendar_weeks_are_not_silently_joined_into_continuous_change():
+        result = describe_trajectory(periods([13, None, None, None, None, 12]), label="上斜史密斯卧推首组", unit="次")
+>       assert result["code"] == "gapped"
+E       AssertionError: assert 'sparse' == 'gapped'
+E         
+E         - gapped
+E         + sparse
+
+../.cache/healthzip-product-repair-20261130/baseline-3d57a70/tests/integration/test_product_repair_trajectory.py:55: AssertionError
+_ test_real_repository_training_and_daily_rhr_share_exact_transition_classification[same_level_throughout-week] _
+
+tmp_path = PosixPath('/home/sn_maozhifang/.cache/healthzip-product-repair-20261130/pytest-of-sn_maozhifang/pytest-7/test_real_repository_training_0')
+period = 'week', values = [13, 13, 13, 13, 13, 13], code = 'level'
+counts = (0, 0, 5), words = ['6', '均为', '13', '持平']
+name = 'same_level_throughout'
+
+    @pytest.mark.parametrize("period", ["week", "month"])
+    @pytest.mark.parametrize("values,code,counts,words,name", CASES, ids=[c[-1] for c in CASES])
+    def test_real_repository_training_and_daily_rhr_share_exact_transition_classification(tmp_path, period, values, code, counts, words, name):
+        database = tmp_path / "counterexample.sqlite3"
+        fields = make_trajectory(database, values, body_values=values, period=period)
+        with closing(Repository(database)) as repo:
+            facts = build_multi_period(repo, fields, period=period)
+        strength = next(s for s in facts["strength"] if s["position"] == 1)
+        body = next(s for s in facts["body"] if s["metric"] == "resting_heart_rate_bpm")
+        for series in (strength, body):
+            assert series["trajectory"]["code"] == code
+>           assert series["trajectory"]["transition_counts"] == dict(zip(("rising", "falling", "level"), counts))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           KeyError: 'transition_counts'
+
+../.cache/healthzip-product-repair-20261130/baseline-3d57a70/tests/integration/test_product_repair_trajectory.py:77: KeyError
+_ test_real_repository_training_and_daily_rhr_share_exact_transition_classification[same_level_throughout-month] _
+
+tmp_path = PosixPath('/home/sn_maozhifang/.cache/healthzip-product-repair-20261130/pytest-of-sn_maozhifang/pytest-7/test_real_repository_training_1')
+period = 'month', values = [13, 13, 13, 13, 13, 13], code = 'level'
+counts = (0, 0, 5), words = ['6', '均为', '13', '持平']
+name = 'same_level_throughout'
+
+    @pytest.mark.parametrize("period", ["week", "month"])
+    @pytest.mark.parametrize("values,code,counts,words,name", CASES, ids=[c[-1] for c in CASES])
+    def test_real_repository_training_and_daily_rhr_share_exact_transition_classification(tmp_path, period, values, code, counts, words, name):
+        database = tmp_path / "counterexample.sqlite3"
+        fields = make_trajectory(database, values, body_values=values, period=period)
+        with closing(Repository(database)) as repo:
+            facts = build_multi_period(repo, fields, period=period)
+        strength = next(s for s in facts["strength"] if s["position"] == 1)
+        body = next(s for s in facts["body"] if s["metric"] == "resting_heart_rate_bpm")
+        for series in (strength, body):
+            assert series["trajectory"]["code"] == code
+>           assert series["trajectory"]["transition_counts"] == dict(zip(("rising", "falling", "level"), counts))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           KeyError: 'transition_counts'
+
+../.cache/healthzip-product-repair-20261130/baseline-3d57a70/tests/integration/test_product_repair_trajectory.py:77: KeyError
+_ test_real_repository_training_and_daily_rhr_share_exact_transition_classification[plateau_then_one_drop-week] _
+
+tmp_path = PosixPath('/home/sn_maozhifang/.cache/healthzip-product-repair-20261130/pytest-of-sn_maozhifang/pytest-7/test_real_repository_training_2')
+period = 'week', values = [13, 13, 13, 13, 13, 12], code = 'single_fall'
+counts = (0, 1, 4), words = ['前 5', '首次', '13', '12']
+name = 'plateau_then_one_drop'
+
+    @pytest.mark.parametrize("period", ["week", "month"])
+    @pytest.mark.parametrize("values,code,counts,words,name", CASES, ids=[c[-1] for c in CASES])
+    def test_real_repository_training_and_daily_rhr_share_exact_transition_classification(tmp_path, period, values, code, counts, words, name):
+        database = tmp_path / "counterexample.sqlite3"
+        fields = make_trajectory(database, values, body_values=values, period=period)
+        with closing(Repository(database)) as repo:
+            facts = build_multi_period(repo, fields, period=period)
+        strength = next(s for s in facts["strength"] if s["position"] == 1)
+        body = next(s for s in facts["body"] if s["metric"] == "resting_heart_rate_bpm")
+        for series in (strength, body):
+>           assert series["trajectory"]["code"] == code
+E           AssertionError: assert 'falling' == 'single_fall'
+E             
+E             - single_fall
+E             + falling
+
+../.cache/healthzip-product-repair-20261130/baseline-3d57a70/tests/integration/test_product_repair_trajectory.py:76: AssertionError
+_ test_real_repository_training_and_daily_rhr_share_exact_transition_classification[plateau_then_one_drop-month] _
+
+tmp_path = PosixPath('/home/sn_maozhifang/.cache/healthzip-product-repair-20261130/pytest-of-sn_maozhifang/pytest-7/test_real_repository_training_3')
+period = 'month', values = [13, 13, 13, 13, 13, 12], code = 'single_fall'
+counts = (0, 1, 4), words = ['前 5', '首次', '13', '12']
+name = 'plateau_then_one_drop'
+
+    @pytest.mark.parametrize("period", ["week", "month"])
+    @pytest.mark.parametrize("values,code,counts,words,name", CASES, ids=[c[-1] for c in CASES])
+    def test_real_repository_training_and_daily_rhr_share_exact_transition_classification(tmp_path, period, values, code, counts, words, name):
+        database = tmp_path / "counterexample.sqlite3"
+        fields = make_trajectory(database, values, body_values=values, period=period)
+        with closing(Repository(database)) as repo:
+            facts = build_multi_period(repo, fields, period=period)
+        strength = next(s for s in facts["strength"] if s["position"] == 1)
+        body = next(s for s in facts["body"] if s["metric"] == "resting_heart_rate_bpm")
+        for series in (strength, body):
+>           assert series["trajectory"]["code"] == code
+E           AssertionError: assert 'falling' == 'single_fall'
+E             
+E             - single_fall
+E             + falling
+
+../.cache/healthzip-product-repair-20261130/baseline-3d57a70/tests/integration/test_product_repair_trajectory.py:76: AssertionError
+_ test_real_repository_training_and_daily_rhr_share_exact_transition_classification[one_level_change_then_plateau-week] _
+
+tmp_path = PosixPath('/home/sn_maozhifang/.cache/healthzip-product-repair-20261130/pytest-of-sn_maozhifang/pytest-7/test_real_repository_training_4')
+period = 'week', values = [10, 10, 10, 11, 11, 11], code = 'single_rise'
+counts = (1, 0, 4), words = ['一次', '3', '10', '11']
+name = 'one_level_change_then_plateau'
+
+    @pytest.mark.parametrize("period", ["week", "month"])
+    @pytest.mark.parametrize("values,code,counts,words,name", CASES, ids=[c[-1] for c in CASES])
+    def test_real_repository_training_and_daily_rhr_share_exact_transition_classification(tmp_path, period, values, code, counts, words, name):
+        database = tmp_path / "counterexample.sqlite3"
+        fields = make_trajectory(database, values, body_values=values, period=period)
+        with closing(Repository(database)) as repo:
+            facts = build_multi_period(repo, fields, period=period)
+        strength = next(s for s in facts["strength"] if s["position"] == 1)
+        body = next(s for s in facts["body"] if s["metric"] == "resting_heart_rate_bpm")
+        for series in (strength, body):
+>           assert series["trajectory"]["code"] == code
+E           AssertionError: assert 'rising' == 'single_rise'
+E             
+E             - single_rise
+E             + rising
+
+../.cache/healthzip-product-repair-20261130/baseline-3d57a70/tests/integration/test_product_repair_trajectory.py:76: AssertionError
+_ test_real_repository_training_and_daily_rhr_share_exact_transition_classification[one_level_change_then_plateau-month] _
+
+tmp_path = PosixPath('/home/sn_maozhifang/.cache/healthzip-product-repair-20261130/pytest-of-sn_maozhifang/pytest-7/test_real_repository_training_5')
+period = 'month', values = [10, 10, 10, 11, 11, 11], code = 'single_rise'
+counts = (1, 0, 4), words = ['一次', '3', '10', '11']
+name = 'one_level_change_then_plateau'
+
+    @pytest.mark.parametrize("period", ["week", "month"])
+    @pytest.mark.parametrize("values,code,counts,words,name", CASES, ids=[c[-1] for c in CASES])
+    def test_real_repository_training_and_daily_rhr_share_exact_transition_classification(tmp_path, period, values, code, counts, words, name):
+        database = tmp_path / "counterexample.sqlite3"
+        fields = make_trajectory(database, values, body_values=values, period=period)
+        with closing(Repository(database)) as repo:
+            facts = build_multi_period(repo, fields, period=period)
+        strength = next(s for s in facts["strength"] if s["position"] == 1)
+        body = next(s for s in facts["body"] if s["metric"] == "resting_heart_rate_bpm")
+        for series in (strength, body):
+>           assert series["trajectory"]["code"] == code
+E           AssertionError: assert 'rising' == 'single_rise'
+E             
+E             - single_rise
+E             + rising
+
+../.cache/healthzip-product-repair-20261130/baseline-3d57a70/tests/integration/test_product_repair_trajectory.py:76: AssertionError
+_ test_real_repository_training_and_daily_rhr_share_exact_transition_classification[every_adjacent_period_falls-week] _
+
+tmp_path = PosixPath('/home/sn_maozhifang/.cache/healthzip-product-repair-20261130/pytest-of-sn_maozhifang/pytest-7/test_real_repository_training_6')
+period = 'week', values = [15, 14, 13, 12, 11, 10], code = 'falling'
+counts = (0, 5, 0), words = ['5', '下降'], name = 'every_adjacent_period_falls'
+
+    @pytest.mark.parametrize("period", ["week", "month"])
+    @pytest.mark.parametrize("values,code,counts,words,name", CASES, ids=[c[-1] for c in CASES])
+    def test_real_repository_training_and_daily_rhr_share_exact_transition_classification(tmp_path, period, values, code, counts, words, name):
+        database = tmp_path / "counterexample.sqlite3"
+        fields = make_trajectory(database, values, body_values=values, period=period)
+        with closing(Repository(database)) as repo:
+            facts = build_multi_period(repo, fields, period=period)
+        strength = next(s for s in facts["strength"] if s["position"] == 1)
+        body = next(s for s in facts["body"] if s["metric"] == "resting_heart_rate_bpm")
+        for series in (strength, body):
+            assert series["trajectory"]["code"] == code
+>           assert series["trajectory"]["transition_counts"] == dict(zip(("rising", "falling", "level"), counts))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           KeyError: 'transition_counts'
+
+../.cache/healthzip-product-repair-20261130/baseline-3d57a70/tests/integration/test_product_repair_trajectory.py:77: KeyError
+_ test_real_repository_training_and_daily_rhr_share_exact_transition_classification[every_adjacent_period_falls-month] _
+
+tmp_path = PosixPath('/home/sn_maozhifang/.cache/healthzip-product-repair-20261130/pytest-of-sn_maozhifang/pytest-7/test_real_repository_training_7')
+period = 'month', values = [15, 14, 13, 12, 11, 10], code = 'falling'
+counts = (0, 5, 0), words = ['5', '下降'], name = 'every_adjacent_period_falls'
+
+    @pytest.mark.parametrize("period", ["week", "month"])
+    @pytest.mark.parametrize("values,code,counts,words,name", CASES, ids=[c[-1] for c in CASES])
+    def test_real_repository_training_and_daily_rhr_share_exact_transition_classification(tmp_path, period, values, code, counts, words, name):
+        database = tmp_path / "counterexample.sqlite3"
+        fields = make_trajectory(database, values, body_values=values, period=period)
+        with closing(Repository(database)) as repo:
+            facts = build_multi_period(repo, fields, period=period)
+        strength = next(s for s in facts["strength"] if s["position"] == 1)
+        body = next(s for s in facts["body"] if s["metric"] == "resting_heart_rate_bpm")
+        for series in (strength, body):
+            assert series["trajectory"]["code"] == code
+>           assert series["trajectory"]["transition_counts"] == dict(zip(("rising", "falling", "level"), counts))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           KeyError: 'transition_counts'
+
+../.cache/healthzip-product-repair-20261130/baseline-3d57a70/tests/integration/test_product_repair_trajectory.py:77: KeyError
+_ test_real_repository_training_and_daily_rhr_share_exact_transition_classification[fall_in_steps_with_equal_transitions-week] _
+
+tmp_path = PosixPath('/home/sn_maozhifang/.cache/healthzip-product-repair-20261130/pytest-of-sn_maozhifang/pytest-7/test_real_repository_training_8')
+period = 'week', values = [13, 13, 12, 12, 11, 10], code = 'stepwise_falling'
+counts = (0, 3, 2), words = ['3', '下降', '2', '持平']
+name = 'fall_in_steps_with_equal_transitions'
+
+    @pytest.mark.parametrize("period", ["week", "month"])
+    @pytest.mark.parametrize("values,code,counts,words,name", CASES, ids=[c[-1] for c in CASES])
+    def test_real_repository_training_and_daily_rhr_share_exact_transition_classification(tmp_path, period, values, code, counts, words, name):
+        database = tmp_path / "counterexample.sqlite3"
+        fields = make_trajectory(database, values, body_values=values, period=period)
+        with closing(Repository(database)) as repo:
+            facts = build_multi_period(repo, fields, period=period)
+        strength = next(s for s in facts["strength"] if s["position"] == 1)
+        body = next(s for s in facts["body"] if s["metric"] == "resting_heart_rate_bpm")
+        for series in (strength, body):
+>           assert series["trajectory"]["code"] == code
+E           AssertionError: assert 'falling' == 'stepwise_falling'
+E             
+E             - stepwise_falling
+E             + falling
+
+../.cache/healthzip-product-repair-20261130/baseline-3d57a70/tests/integration/test_product_repair_trajectory.py:76: AssertionError
+_ test_real_repository_training_and_daily_rhr_share_exact_transition_classification[fall_in_steps_with_equal_transitions-month] _
+
+tmp_path = PosixPath('/home/sn_maozhifang/.cache/healthzip-product-repair-20261130/pytest-of-sn_maozhifang/pytest-7/test_real_repository_training_9')
+period = 'month', values = [13, 13, 12, 12, 11, 10], code = 'stepwise_falling'
+counts = (0, 3, 2), words = ['3', '下降', '2', '持平']
+name = 'fall_in_steps_with_equal_transitions'
+
+    @pytest.mark.parametrize("period", ["week", "month"])
+    @pytest.mark.parametrize("values,code,counts,words,name", CASES, ids=[c[-1] for c in CASES])
+    def test_real_repository_training_and_daily_rhr_share_exact_transition_classification(tmp_path, period, values, code, counts, words, name):
+        database = tmp_path / "counterexample.sqlite3"
+        fields = make_trajectory(database, values, body_values=values, period=period)
+        with closing(Repository(database)) as repo:
+            facts = build_multi_period(repo, fields, period=period)
+        strength = next(s for s in facts["strength"] if s["position"] == 1)
+        body = next(s for s in facts["body"] if s["metric"] == "resting_heart_rate_bpm")
+        for series in (strength, body):
+>           assert series["trajectory"]["code"] == code
+E           AssertionError: assert 'falling' == 'stepwise_falling'
+E             
+E             - stepwise_falling
+E             + falling
+
+../.cache/healthzip-product-repair-20261130/baseline-3d57a70/tests/integration/test_product_repair_trajectory.py:76: AssertionError
+_ test_real_repository_training_and_daily_rhr_share_exact_transition_classification[fluctuation-week] _
+
+tmp_path = PosixPath('/home/sn_maozhifang/.cache/healthzip-product-repair-20261130/pytest-of-sn_maozhifang/pytest-7/test_real_repository_training_10')
+period = 'week', values = [10, 11, 10, 11, 11, 10], code = 'fluctuating'
+counts = (2, 2, 1), words = ['波动', '10', '11'], name = 'fluctuation'
+
+    @pytest.mark.parametrize("period", ["week", "month"])
+    @pytest.mark.parametrize("values,code,counts,words,name", CASES, ids=[c[-1] for c in CASES])
+    def test_real_repository_training_and_daily_rhr_share_exact_transition_classification(tmp_path, period, values, code, counts, words, name):
+        database = tmp_path / "counterexample.sqlite3"
+        fields = make_trajectory(database, values, body_values=values, period=period)
+        with closing(Repository(database)) as repo:
+            facts = build_multi_period(repo, fields, period=period)
+        strength = next(s for s in facts["strength"] if s["position"] == 1)
+        body = next(s for s in facts["body"] if s["metric"] == "resting_heart_rate_bpm")
+        for series in (strength, body):
+            assert series["trajectory"]["code"] == code
+>           assert series["trajectory"]["transition_counts"] == dict(zip(("rising", "falling", "level"), counts))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           KeyError: 'transition_counts'
+
+../.cache/healthzip-product-repair-20261130/baseline-3d57a70/tests/integration/test_product_repair_trajectory.py:77: KeyError
+_ test_real_repository_training_and_daily_rhr_share_exact_transition_classification[fluctuation-month] _
+
+tmp_path = PosixPath('/home/sn_maozhifang/.cache/healthzip-product-repair-20261130/pytest-of-sn_maozhifang/pytest-7/test_real_repository_training_11')
+period = 'month', values = [10, 11, 10, 11, 11, 10], code = 'fluctuating'
+counts = (2, 2, 1), words = ['波动', '10', '11'], name = 'fluctuation'
+
+    @pytest.mark.parametrize("period", ["week", "month"])
+    @pytest.mark.parametrize("values,code,counts,words,name", CASES, ids=[c[-1] for c in CASES])
+    def test_real_repository_training_and_daily_rhr_share_exact_transition_classification(tmp_path, period, values, code, counts, words, name):
+        database = tmp_path / "counterexample.sqlite3"
+        fields = make_trajectory(database, values, body_values=values, period=period)
+        with closing(Repository(database)) as repo:
+            facts = build_multi_period(repo, fields, period=period)
+        strength = next(s for s in facts["strength"] if s["position"] == 1)
+        body = next(s for s in facts["body"] if s["metric"] == "resting_heart_rate_bpm")
+        for series in (strength, body):
+            assert series["trajectory"]["code"] == code
+>           assert series["trajectory"]["transition_counts"] == dict(zip(("rising", "falling", "level"), counts))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           KeyError: 'transition_counts'
+
+../.cache/healthzip-product-repair-20261130/baseline-3d57a70/tests/integration/test_product_repair_trajectory.py:77: KeyError
+_________ test_one_observed_period_only_describes_the_recorded_period __________
+
+    def test_one_observed_period_only_describes_the_recorded_period():
+        result = describe_trajectory(periods([None, None, 12]), label="卧推", unit="次")
+        assert result["code"] == "sparse"
+>       assert result["effective_periods"] == 1 and result["adjacent_comparisons"] == []
+                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'adjacent_comparisons'
+
+../.cache/healthzip-product-repair-20261130/baseline-3d57a70/tests/integration/test_product_repair_trajectory.py:85: KeyError
+____ test_a_plateau_inside_a_turn_cannot_be_called_strict_successive_rises _____
+
+    def test_a_plateau_inside_a_turn_cannot_be_called_strict_successive_rises():
+        result = describe_trajectory(periods([10, 11, 11, 12, 11, 10]), label="卧推", unit="次")
+        assert result["code"] == "turning"
+>       assert result["transition_counts"] == {"rising": 2, "falling": 2, "level": 1}
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'transition_counts'
+
+../.cache/healthzip-product-repair-20261130/baseline-3d57a70/tests/integration/test_product_repair_trajectory.py:92: KeyError
+=========================== short test summary info ============================
+FAILED ../.cache/healthzip-product-repair-20261130/baseline-3d57a70/tests/integration/test_product_repair_trajectory.py::test_every_adjacent_observation_including_equal_values_has_auditable_wording[strength-same_level_throughout]
+FAILED ../.cache/healthzip-product-repair-20261130/baseline-3d57a70/tests/integration/test_product_repair_trajectory.py::test_every_adjacent_observation_including_equal_values_has_auditable_wording[strength-plateau_then_one_drop]
+FAILED ../.cache/healthzip-product-repair-20261130/baseline-3d57a70/tests/integration/test_product_repair_trajectory.py::test_every_adjacent_observation_including_equal_values_has_auditable_wording[strength-one_level_change_then_plateau]
+FAILED ../.cache/healthzip-product-repair-20261130/baseline-3d57a70/tests/integration/test_product_repair_trajectory.py::test_every_adjacent_observation_including_equal_values_has_auditable_wording[strength-every_adjacent_period_falls]
+FAILED ../.cache/healthzip-product-repair-20261130/baseline-3d57a70/tests/integration/test_product_repair_trajectory.py::test_every_adjacent_observation_including_equal_values_has_auditable_wording[strength-fall_in_steps_with_equal_transitions]
+FAILED ../.cache/healthzip-product-repair-20261130/baseline-3d57a70/tests/integration/test_product_repair_trajectory.py::test_every_adjacent_observation_including_equal_values_has_auditable_wording[strength-fluctuation]
+FAILED ../.cache/healthzip-product-repair-20261130/baseline-3d57a70/tests/integration/test_product_repair_trajectory.py::test_every_adjacent_observation_including_equal_values_has_auditable_wording[rhr-same_level_throughout]
+FAILED ../.cache/healthzip-product-repair-20261130/baseline-3d57a70/tests/integration/test_product_repair_trajectory.py::test_every_adjacent_observation_including_equal_values_has_auditable_wording[rhr-plateau_then_one_drop]
+FAILED ../.cache/healthzip-product-repair-20261130/baseline-3d57a70/tests/integration/test_product_repair_trajectory.py::test_every_adjacent_observation_including_equal_values_has_auditable_wording[rhr-one_level_change_then_plateau]
+FAILED ../.cache/healthzip-product-repair-20261130/baseline-3d57a70/tests/integration/test_product_repair_trajectory.py::test_every_adjacent_observation_including_equal_values_has_auditable_wording[rhr-every_adjacent_period_falls]
+FAILED ../.cache/healthzip-product-repair-20261130/baseline-3d57a70/tests/integration/test_product_repair_trajectory.py::test_every_adjacent_observation_including_equal_values_has_auditable_wording[rhr-fall_in_steps_with_equal_transitions]
+FAILED ../.cache/healthzip-product-repair-20261130/baseline-3d57a70/tests/integration/test_product_repair_trajectory.py::test_every_adjacent_observation_including_equal_values_has_auditable_wording[rhr-fluctuation]
+FAILED ../.cache/healthzip-product-repair-20261130/baseline-3d57a70/tests/integration/test_product_repair_trajectory.py::test_missing_calendar_weeks_are_not_silently_joined_into_continuous_change
+FAILED ../.cache/healthzip-product-repair-20261130/baseline-3d57a70/tests/integration/test_product_repair_trajectory.py::test_real_repository_training_and_daily_rhr_share_exact_transition_classification[same_level_throughout-week]
+FAILED ../.cache/healthzip-product-repair-20261130/baseline-3d57a70/tests/integration/test_product_repair_trajectory.py::test_real_repository_training_and_daily_rhr_share_exact_transition_classification[same_level_throughout-month]
+FAILED ../.cache/healthzip-product-repair-20261130/baseline-3d57a70/tests/integration/test_product_repair_trajectory.py::test_real_repository_training_and_daily_rhr_share_exact_transition_classification[plateau_then_one_drop-week]
+FAILED ../.cache/healthzip-product-repair-20261130/baseline-3d57a70/tests/integration/test_product_repair_trajectory.py::test_real_repository_training_and_daily_rhr_share_exact_transition_classification[plateau_then_one_drop-month]
+FAILED ../.cache/healthzip-product-repair-20261130/baseline-3d57a70/tests/integration/test_product_repair_trajectory.py::test_real_repository_training_and_daily_rhr_share_exact_transition_classification[one_level_change_then_plateau-week]
+FAILED ../.cache/healthzip-product-repair-20261130/baseline-3d57a70/tests/integration/test_product_repair_trajectory.py::test_real_repository_training_and_daily_rhr_share_exact_transition_classification[one_level_change_then_plateau-month]
+FAILED ../.cache/healthzip-product-repair-20261130/baseline-3d57a70/tests/integration/test_product_repair_trajectory.py::test_real_repository_training_and_daily_rhr_share_exact_transition_classification[every_adjacent_period_falls-week]
+FAILED ../.cache/healthzip-product-repair-20261130/baseline-3d57a70/tests/integration/test_product_repair_trajectory.py::test_real_repository_training_and_daily_rhr_share_exact_transition_classification[every_adjacent_period_falls-month]
+FAILED ../.cache/healthzip-product-repair-20261130/baseline-3d57a70/tests/integration/test_product_repair_trajectory.py::test_real_repository_training_and_daily_rhr_share_exact_transition_classification[fall_in_steps_with_equal_transitions-week]
+FAILED ../.cache/healthzip-product-repair-20261130/baseline-3d57a70/tests/integration/test_product_repair_trajectory.py::test_real_repository_training_and_daily_rhr_share_exact_transition_classification[fall_in_steps_with_equal_transitions-month]
+FAILED ../.cache/healthzip-product-repair-20261130/baseline-3d57a70/tests/integration/test_product_repair_trajectory.py::test_real_repository_training_and_daily_rhr_share_exact_transition_classification[fluctuation-week]
+FAILED ../.cache/healthzip-product-repair-20261130/baseline-3d57a70/tests/integration/test_product_repair_trajectory.py::test_real_repository_training_and_daily_rhr_share_exact_transition_classification[fluctuation-month]
+FAILED ../.cache/healthzip-product-repair-20261130/baseline-3d57a70/tests/integration/test_product_repair_trajectory.py::test_one_observed_period_only_describes_the_recorded_period
+FAILED ../.cache/healthzip-product-repair-20261130/baseline-3d57a70/tests/integration/test_product_repair_trajectory.py::test_a_plateau_inside_a_turn_cannot_be_called_strict_successive_rises
+27 failed in 4.79s

@@ -1,0 +1,54 @@
+Initial live pytest chunk: FF
+FFFFFF                                                                 [100%]
+=================================== FAILURES ===================================
+_ test_actual_detail_and_report_share_sleep_condition_identity[week-respiratory_rate_bpm] _
+tests/integration/test_product_body_conditions.py:23: in test_actual_detail_and_report_share_sleep_condition_identity
+    assert len(streams) == 2
+E   AssertionError: assert 1 == 2
+E    +  where 1 = len([{'series_id': 'fbe9f5bbaa9f9d9318347324fef653b34646f2577b5f22d1152807cdf9f4de0f', 'metric': 'respiratory_rate_bpm', 'title': '呼吸率', 'unit': 'count/min', ...}])
+_ test_actual_detail_and_report_share_sleep_condition_identity[week-oxygen_saturation_fraction] _
+tests/integration/test_product_body_conditions.py:23: in test_actual_detail_and_report_share_sleep_condition_identity
+    assert len(streams) == 2
+E   AssertionError: assert 1 == 2
+E    +  where 1 = len([{'series_id': 'c6d239abf8b8b60a0847a0187f5093cb4231407baa85d17eff3aab6f46d9b58c', 'metric': 'oxygen_saturation_fraction', 'title': '血氧饱和度', 'unit': 'fraction', ...}])
+_ test_actual_detail_and_report_share_sleep_condition_identity[week-sleeping_wrist_temperature_c] _
+tests/integration/test_product_body_conditions.py:23: in test_actual_detail_and_report_share_sleep_condition_identity
+    assert len(streams) == 2
+E   AssertionError: assert 1 == 2
+E    +  where 1 = len([{'series_id': '7f822ac4bc82c86f2bfd7646422918bb17122b0159e82e08e554f31ae1019157', 'metric': 'sleeping_wrist_temperature_c', 'title': '睡眠腕温', 'unit': 'degC', ...}])
+_ test_actual_detail_and_report_share_sleep_condition_identity[month-respiratory_rate_bpm] _
+tests/integration/test_product_body_conditions.py:23: in test_actual_detail_and_report_share_sleep_condition_identity
+    assert len(streams) == 2
+E   AssertionError: assert 1 == 2
+E    +  where 1 = len([{'series_id': 'fbe9f5bbaa9f9d9318347324fef653b34646f2577b5f22d1152807cdf9f4de0f', 'metric': 'respiratory_rate_bpm', 'title': '呼吸率', 'unit': 'count/min', ...}])
+_ test_actual_detail_and_report_share_sleep_condition_identity[month-oxygen_saturation_fraction] _
+tests/integration/test_product_body_conditions.py:23: in test_actual_detail_and_report_share_sleep_condition_identity
+    assert len(streams) == 2
+E   AssertionError: assert 1 == 2
+E    +  where 1 = len([{'series_id': 'c6d239abf8b8b60a0847a0187f5093cb4231407baa85d17eff3aab6f46d9b58c', 'metric': 'oxygen_saturation_fraction', 'title': '血氧饱和度', 'unit': 'fraction', ...}])
+_ test_actual_detail_and_report_share_sleep_condition_identity[month-sleeping_wrist_temperature_c] _
+tests/integration/test_product_body_conditions.py:23: in test_actual_detail_and_report_share_sleep_condition_identity
+    assert len(streams) == 2
+E   AssertionError: assert 1 == 2
+E    +  where 1 = len([{'series_id': '7f822ac4bc82c86f2bfd7646422918bb17122b0159e82e08e554f31ae1019157', 'metric': 'sleeping_wrist_temperature_c', 'title': '睡眠腕温', 'unit': 'degC', ...}])
+________ test_two_complete_days_and_one_partial_day_are_explicit[week] _________
+tests/integration/test_product_body_conditions.py:49: in test_two_complete_days_and_one_partial_day_are_explicit
+    assert series["coverage"]["complete_recorded_days"] == 2
+           ^^^^^^^^^^^^^^^^^^
+E   KeyError: 'coverage'
+________ test_two_complete_days_and_one_partial_day_are_explicit[month] ________
+tests/integration/test_product_body_conditions.py:49: in test_two_complete_days_and_one_partial_day_are_explicit
+    assert series["coverage"]["complete_recorded_days"] == 2
+           ^^^^^^^^^^^^^^^^^^
+E   KeyError: 'coverage'
+=========================== short test summary info ============================
+FAILED tests/integration/test_product_body_conditions.py::test_actual_detail_and_report_share_sleep_condition_identity[week-respiratory_rate_bpm]
+FAILED tests/integration/test_product_body_conditions.py::test_actual_detail_and_report_share_sleep_condition_identity[week-oxygen_saturation_fraction]
+FAILED tests/integration/test_product_body_conditions.py::test_actual_detail_and_report_share_sleep_condition_identity[week-sleeping_wrist_temperature_c]
+FAILED tests/integration/test_product_body_conditions.py::test_actual_detail_and_report_share_sleep_condition_identity[month-respiratory_rate_bpm]
+FAILED tests/integration/test_product_body_conditions.py::test_actual_detail_and_report_share_sleep_condition_identity[month-oxygen_saturation_fraction]
+FAILED tests/integration/test_product_body_conditions.py::test_actual_detail_and_report_share_sleep_condition_identity[month-sleeping_wrist_temperature_c]
+FAILED tests/integration/test_product_body_conditions.py::test_two_complete_days_and_one_partial_day_are_explicit[week]
+FAILED tests/integration/test_product_body_conditions.py::test_two_complete_days_and_one_partial_day_are_explicit[month]
+8 failed in 1.21s
+

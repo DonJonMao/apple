@@ -1,0 +1,48 @@
+{
+  "scale": "personal",
+  "period": "week",
+  "rerun": "r2",
+  "tested_commit": "095e23ef54f9457190ec5ca9310b556171b7ba88",
+  "source_root": "/home/sn_maozhifang/.cache/healthzip-product-repair-20261130/final-095e23e",
+  "source_before": {
+    "files_checked": 586,
+    "changed": [],
+    "expected_manifest_sha256": "7cf36d9761576b24767bf6decfc57f77e986090aa55680d258fe8ff80d1ca2c6"
+  },
+  "original_failed_week_receipt": "/home/sn_maozhifang/apple/artifacts/product_repair_20261130/performance/browser-reading4/personal-controller.json",
+  "bounded_diagnostic_receipt": "/home/sn_maozhifang/apple/artifacts/product_repair_20261130/performance/browser-reading4/personal-job-diagnostic/shared-r1/receipt.json",
+  "failure_scope": "original UI showed job failed/expired, exact Future exception not persisted, specific cause unconfirmed; no source or driver fix and no samples combined",
+  "command": [
+    "/home/sn_maozhifang/apple/.venv/bin/python",
+    "/home/sn_maozhifang/.cache/healthzip-product-repair-20261130/final-095e23e/tools/product_repair_browser_benchmark.py",
+    "--database",
+    "/tmp/healthzip-repair-personal/synthetic-two-year.sqlite3",
+    "--shared-knowledge-root",
+    "/home/sn_maozhifang/.cache/healthzip-product-repair-20261130/public-knowledge",
+    "--source-root",
+    "/home/sn_maozhifang/.cache/healthzip-product-repair-20261130/final-095e23e",
+    "--output",
+    "/home/sn_maozhifang/apple/artifacts/product_repair_20261130/performance/browser-reading4/browser-personal-week-r2",
+    "--period",
+    "week",
+    "--cutoff",
+    "2026-11-22T00:00:00+08:00",
+    "--warm",
+    "30",
+    "--download-interval-ms",
+    "1100",
+    "--concurrent-load",
+    "fresh complete personal-week rerun after bounded31 Future diagnostic did not reproduce original failed/expired; formal backend completed, independent body acceptance/final validation may overlap; shared host and retained OS cache; original failed samples not combined"
+  ],
+  "output": "/home/sn_maozhifang/apple/artifacts/product_repair_20261130/performance/browser-reading4/browser-personal-week-r2",
+  "started_unix": 1796025966.8039627,
+  "complete": true,
+  "pid": 129116,
+  "exit_code": 0,
+  "wall_seconds": 207.91351175308228,
+  "source_after": {
+    "files_checked": 586,
+    "changed": [],
+    "expected_manifest_sha256": "7cf36d9761576b24767bf6decfc57f77e986090aa55680d258fe8ff80d1ca2c6"
+  }
+}

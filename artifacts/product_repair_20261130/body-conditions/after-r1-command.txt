@@ -1,0 +1,7 @@
+Traceback (most recent call last):
+  File "/home/sn_maozhifang/apple/artifacts/product_repair_20261130/body-conditions/freeze_validation.py", line 83, in <module>
+    main()
+  File "/home/sn_maozhifang/apple/artifacts/product_repair_20261130/body-conditions/freeze_validation.py", line 32, in main
+    initial_rows = [tuple(r) for r in repo.query("SELECT * FROM source_revision ORDER BY id")]
+                                      ^^^^^^^^^^
+AttributeError: 'Repository' object has no attribute 'query'

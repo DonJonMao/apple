@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>特殊组整场复制 · 本轮定向修复</title>
+<style>body{font:17px/1.7 system-ui,sans-serif;background:#0c1218;color:#ecf2f5;max-width:1100px;margin:32px auto;padding:0 20px}a{color:#60d4c1}video,img{max-width:100%;border:1px solid #46525c;border-radius:10px}figure{margin:24px 0}figcaption{color:#b3c0cb}code{overflow-wrap:anywhere}li{margin:8px 0}</style>
+<h1>特殊组整场复制</h1>
+<p>隔离合成记录，2026-11-30。审查基线 3d57a70；本页为本轮未发布源码的实际 Chromium 验收。未做实体手机或人体效度验证，未重启现有服务。</p>
+<p>修前：跨动作超级组与同动作递减链的四条组间关系全部丢失。修后：保留可见安排，换成新组、新动作和新关系身份；父组引用仅指向副本中正确的组。副本为零完成草稿，RIR 0、2、≥4 和未填的历史实绩全部清空。</p>
+<ul>
+<li><a href="before-browser-final/browser.json">修前浏览器回执</a> · <a href="before-browser-final/special-session-copy.webm">修前视频</a> · <a href="before-browser-final/copied-draft.json">修前副本原始字段</a></li>
+<li><a href="after-browser-final/browser.json">修后浏览器回执</a> · <a href="after-browser-final/copied-draft.json">修后副本原始字段</a></li>
+<li><a href="ordinary-browser-r1/browser.json">普通整场复制防回归</a> · <a href="ordinary-browser-r1/session-copy-demo.webm">普通复制视频</a></li>
+<li><a href="validation.json">测试与静态检查摘要</a> · <a href="../../../docs/product_repair_session_copy.md">修复说明</a></li>
+</ul>
+<h2>真实操作</h2>
+<p>从日历打开原场 → 双击复制 → 真实丢回执 → 同请求重试 → 刷新 → 更改第二组 → 删除副本夹胸组 → 结束副本 → 检查原场逐字段不变 → 检查跨日未结束场次的实际日期和“继续这场训练”。</p>
+<video controls preload="metadata" src="after-browser-final/special-session-copy.webm"></video>
+<figure><img src="after-browser-final/02a-copied-relations-desktop.png" alt="副本全部四组，超级组和递减链的新关系"><figcaption>副本全部四组，零完成、RIR 为空；页面显示超级组与递减链的正确前序组。</figcaption></figure>
+<figure><img src="after-browser-final/02b-drop-chain-mobile.png" alt="手机递减组链"><figcaption>手机页面：第二组接第一组，第三组接第二组。</figcaption></figure>
+<figure><img src="after-browser-final/02c-cross-exercise-superset-mobile.png" alt="手机跨动作超级组"><figcaption>手机页面：夹胸超级组接副本内上斜史密斯卧推第一组。</figcaption></figure>
+<figure><img src="after-browser-final/04-continue-prior-day.png" alt="跨日继续训练选项"><figcaption>历史跨日未结束场次显示实际开始日期，使用“继续这场训练”。</figcaption></figure>
+</html>

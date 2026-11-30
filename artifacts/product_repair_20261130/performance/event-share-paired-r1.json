@@ -1,0 +1,49 @@
+{
+  "complete": true,
+  "synthetic_only": true,
+  "scope": "same complete event graph in one request; clone policy stage only, not full report latency",
+  "source_hashes": {
+    "src/healthzip/training/service.py": "7f4e1fafe7462b6179889df5b7dcda24d7ff89aedcb80373e88b8a5b5755151b",
+    "src/healthzip/workflows/multi_period.py": "4630aaf892a65855ed2e70298bdbfe6d37148381aebd49ac3448d51ec22bf658"
+  },
+  "samples": [
+    {
+      "index": 0,
+      "before_seconds": 3.9533910900354385,
+      "after_seconds": 0.5474786758422852,
+      "same_complete_graph": true
+    },
+    {
+      "index": 1,
+      "after_seconds": 0.5466558784246445,
+      "before_seconds": 4.3660944402217865,
+      "same_complete_graph": true
+    },
+    {
+      "index": 2,
+      "before_seconds": 4.479876473546028,
+      "after_seconds": 0.5535664558410645,
+      "same_complete_graph": true
+    },
+    {
+      "index": 3,
+      "after_seconds": 0.5572224259376526,
+      "before_seconds": 3.899621181190014,
+      "same_complete_graph": true
+    },
+    {
+      "index": 4,
+      "before_seconds": 4.403194636106491,
+      "after_seconds": 0.5517133250832558,
+      "same_complete_graph": true
+    }
+  ],
+  "os_cache": "retained",
+  "concurrent_load": "shared host; independent validation may overlap",
+  "event_count": 10300,
+  "decoded_json_bytes": 374953394,
+  "exact_graph_sha256": "9605ac71acf1347bf2b65a7f71db258d2974a1665b27928ca415181a8cc18157",
+  "original_graph_unchanged": true,
+  "median_before_s": 4.3660944402217865,
+  "median_after_s": 0.5517133250832558
+}

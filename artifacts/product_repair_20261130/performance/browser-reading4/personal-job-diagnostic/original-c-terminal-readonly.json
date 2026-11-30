@@ -1,0 +1,42 @@
+{
+  "source_commit": "095e23ef54f9457190ec5ca9310b556171b7ba88",
+  "original_terminal": true,
+  "original_week_exit_code": 1,
+  "wait_failure": "Page.wait_for_function: Timeout 600000ms exceeded.",
+  "completed_samples": 4,
+  "saved_report_count": 4,
+  "latest_saved_report": [
+    "104b24dc96acf22c98e7cae6ce8d068a534b48ea5dc74c1737c580b7b1c8c4ac",
+    "2026-11-30T07:45:52.313214+00:00"
+  ],
+  "ui_failed_or_expired_warning": true,
+  "ui_report_markers": [],
+  "generate_button_disabled": false,
+  "observed_product_state": "failed_or_expired",
+  "specific_future_exception_persisted": false,
+  "root_cause": "unconfirmed; original Future exception was not persisted before process termination",
+  "driver_wait_is_generation_latency": false,
+  "separate_diagnostic": {
+    "official_latency_samples": false,
+    "requested_generations": 31,
+    "completed_generations": 31,
+    "future_events": {
+      "compute_completed": 31,
+      "compute_started": 31,
+      "future_returned": 31,
+      "installed": 1,
+      "poll_transition": 62,
+      "submit_requested": 31,
+      "submit_returned": 31
+    },
+    "compute_failures": [],
+    "source_before_mismatches": [],
+    "source_after_mismatches": []
+  },
+  "inference_limits": [
+    "Original UI evidence rules out describing this as a continuously pending 600-second generation.",
+    "Original UI alone cannot distinguish failed Future from absent/expired job registry entry.",
+    "The separate 31-generation shared-root run did not reproduce an exception; it neither confirms SQLite locking nor proves the original root cause fixed.",
+    "The original four valid samples and failed run remain separate from any subsequent complete formal rerun."
+  ]
+}

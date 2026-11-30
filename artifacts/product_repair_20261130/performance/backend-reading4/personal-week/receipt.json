@@ -1,0 +1,280 @@
+{
+  "complete": true,
+  "data": "synthetic_only",
+  "smoke_only": false,
+  "fixture": "synthetic-personal-two-years-27112026",
+  "source": "/tmp/healthzip-repair-personal/synthetic-two-year.sqlite3",
+  "source_root": "/home/sn_maozhifang/.cache/healthzip-product-repair-20261130/final-095e23e",
+  "expected_commit": "095e23ef54f9457190ec5ca9310b556171b7ba88",
+  "workspace": "/home/sn_maozhifang/.cache/healthzip-product-repair-20261130/backend-week-76d_dzn6",
+  "before_raw_tables": {
+    "health_sample": {
+      "rows": 11680,
+      "sha256": "94b0b422d006fb32d768679d75e054f08bfc909f5aa8442a6f808793d752fd34"
+    },
+    "source_revision": {
+      "rows": 11680,
+      "sha256": "5ff5b3ddec948029f9001b7a41633c6c9eb24900a1d3066b0733ddfbbc7200e5"
+    },
+    "strength_session": {
+      "rows": 209,
+      "sha256": "e5ae62cb10ddcfb4db05a14118b7cc050fcf296bfb27e64e28f55be60d3cab70"
+    },
+    "strength_set": {
+      "rows": 1672,
+      "sha256": "4dc2aa3136b9fc929497384873915ead1cf6245f96724291f910c49c1dda50dd"
+    },
+    "training_event": {
+      "rows": 2509,
+      "sha256": "983d9e9a8fd5d61d10da07765886dfc1e8a336f214a2903748bf2df05f668b53"
+    },
+    "training_session_exercise": {
+      "rows": 418,
+      "sha256": "794d27a0b193a2b0a8f2b9a0cb25644d93dd31851777fa9c4cdacc17c21c4c79"
+    },
+    "subjective_log": {
+      "rows": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "body_measurement": {
+      "rows": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "phases": [
+    {
+      "phase": "generation",
+      "command": [
+        "/home/sn_maozhifang/apple/.venv/bin/python",
+        "/home/sn_maozhifang/.cache/healthzip-product-repair-20261130/final-095e23e/tools/product_repair_backend_benchmark.py",
+        "--worker-phase",
+        "generation",
+        "--database",
+        "/home/sn_maozhifang/.cache/healthzip-product-repair-20261130/backend-week-76d_dzn6/synthetic.sqlite3",
+        "--knowledge-root",
+        "/home/sn_maozhifang/.cache/healthzip-product-repair-20261130/backend-reading4-knowledge-personal",
+        "--output",
+        "/home/sn_maozhifang/apple/artifacts/product_repair_20261130/performance/backend-reading4/personal-week",
+        "--cutoff",
+        "2026-11-22T00:00:00+08:00",
+        "--period",
+        "week",
+        "--warm",
+        "30",
+        "--cache-root",
+        "/home/sn_maozhifang/.cache/healthzip-product-repair-20261130",
+        "--concurrent-load",
+        "three scales concurrent, week then month within each; full pytest and actual browser may overlap on shared host",
+        "--expected-commit",
+        "095e23ef54f9457190ec5ca9310b556171b7ba88",
+        "--expected-source-manifest",
+        "/home/sn_maozhifang/apple/artifacts/product_repair_20261130/validation/reading4/source-manifest.json"
+      ],
+      "exit_code": 0,
+      "wall_seconds": 8.168916322290897,
+      "peak_tree_rss_kib": 163744.0
+    },
+    {
+      "phase": "read",
+      "command": [
+        "/home/sn_maozhifang/apple/.venv/bin/python",
+        "/home/sn_maozhifang/.cache/healthzip-product-repair-20261130/final-095e23e/tools/product_repair_backend_benchmark.py",
+        "--worker-phase",
+        "read",
+        "--database",
+        "/home/sn_maozhifang/.cache/healthzip-product-repair-20261130/backend-week-76d_dzn6/synthetic.sqlite3",
+        "--knowledge-root",
+        "/home/sn_maozhifang/.cache/healthzip-product-repair-20261130/backend-reading4-knowledge-personal",
+        "--output",
+        "/home/sn_maozhifang/apple/artifacts/product_repair_20261130/performance/backend-reading4/personal-week",
+        "--cutoff",
+        "2026-11-22T00:00:00+08:00",
+        "--period",
+        "week",
+        "--warm",
+        "30",
+        "--cache-root",
+        "/home/sn_maozhifang/.cache/healthzip-product-repair-20261130",
+        "--concurrent-load",
+        "three scales concurrent, week then month within each; full pytest and actual browser may overlap on shared host",
+        "--expected-commit",
+        "095e23ef54f9457190ec5ca9310b556171b7ba88",
+        "--expected-source-manifest",
+        "/home/sn_maozhifang/apple/artifacts/product_repair_20261130/validation/reading4/source-manifest.json"
+      ],
+      "exit_code": 0,
+      "wall_seconds": 1.9109598249197006,
+      "peak_tree_rss_kib": 48368.0
+    },
+    {
+      "phase": "audit",
+      "command": [
+        "/home/sn_maozhifang/apple/.venv/bin/python",
+        "/home/sn_maozhifang/.cache/healthzip-product-repair-20261130/final-095e23e/tools/product_repair_backend_benchmark.py",
+        "--worker-phase",
+        "audit",
+        "--database",
+        "/home/sn_maozhifang/.cache/healthzip-product-repair-20261130/backend-week-76d_dzn6/synthetic.sqlite3",
+        "--knowledge-root",
+        "/home/sn_maozhifang/.cache/healthzip-product-repair-20261130/backend-reading4-knowledge-personal",
+        "--output",
+        "/home/sn_maozhifang/apple/artifacts/product_repair_20261130/performance/backend-reading4/personal-week",
+        "--cutoff",
+        "2026-11-22T00:00:00+08:00",
+        "--period",
+        "week",
+        "--warm",
+        "30",
+        "--cache-root",
+        "/home/sn_maozhifang/.cache/healthzip-product-repair-20261130",
+        "--concurrent-load",
+        "three scales concurrent, week then month within each; full pytest and actual browser may overlap on shared host",
+        "--expected-commit",
+        "095e23ef54f9457190ec5ca9310b556171b7ba88",
+        "--expected-source-manifest",
+        "/home/sn_maozhifang/apple/artifacts/product_repair_20261130/validation/reading4/source-manifest.json"
+      ],
+      "exit_code": 0,
+      "wall_seconds": 1.5081631615757942,
+      "peak_tree_rss_kib": 109444.0
+    }
+  ],
+  "warm_samples_requested": 30,
+  "original_files_before": {
+    "synthetic-two-year.sqlite3": {
+      "bytes": 77053952,
+      "sha256": "9b70fc35344021eaab937f277b5e3de9b100203bdfb7820a99f5b71d731b518a"
+    },
+    "synthetic-two-year.sqlite3-wal": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "shared_knowledge_root": "/home/sn_maozhifang/.cache/healthzip-product-repair-20261130/backend-reading4-knowledge-personal",
+  "shared_knowledge_authority_before": [
+    "knowledge-authority-revision-1",
+    "/home/sn_maozhifang/.cache/healthzip-product-repair-20261130/backend-reading4-knowledge-personal",
+    [
+      "sources",
+      [
+        66306,
+        1348033109
+      ],
+      [
+        "12a653badbd04d1eb5d9b7e20e03f281",
+        2614,
+        "knowledge-authority-revision-1",
+        "3c55acdd19225c5976d02f245f353b0a89b7fc5303dd7bf9969f3b896bcfbd00"
+      ],
+      "3c55acdd19225c5976d02f245f353b0a89b7fc5303dd7bf9969f3b896bcfbd00",
+      "9c3642db419fdeef20c43e876432bd93ce1cb54828a7775ee4bafd91933f6e80"
+    ],
+    [
+      "theories",
+      [
+        66306,
+        1348033110
+      ],
+      [
+        "c7d18e340bc34863b5cf66803b27ace4",
+        428,
+        "knowledge-authority-revision-1",
+        "9fd7ef4d304d545004794ac953986953e6907fd0f1bdbe8bb9271475f68132b7"
+      ],
+      "9fd7ef4d304d545004794ac953986953e6907fd0f1bdbe8bb9271475f68132b7",
+      "b8a66399afbb7aa3d11cea225541548c148b537b2b57cc5a7fb9c0592519b4e1"
+    ]
+  ],
+  "platform": "Linux-5.15.0-25-generic-aarch64-with-glibc2.35",
+  "cpu_count": 192,
+  "memory": "MemTotal:       2109313276 kB",
+  "concurrent_load": "three scales concurrent, week then month within each; full pytest and actual browser may overlap on shared host",
+  "os_cache_cleared": false,
+  "physical_device": "shared host",
+  "remote_model": "not configured",
+  "started_at_utc": "2026-11-30T07:46:12.389135+00:00",
+  "expected_source_manifest": "/home/sn_maozhifang/apple/artifacts/product_repair_20261130/validation/reading4/source-manifest.json",
+  "shared_knowledge_authority_after": [
+    "knowledge-authority-revision-1",
+    "/home/sn_maozhifang/.cache/healthzip-product-repair-20261130/backend-reading4-knowledge-personal",
+    [
+      "sources",
+      [
+        66306,
+        1348033109
+      ],
+      [
+        "12a653badbd04d1eb5d9b7e20e03f281",
+        2614,
+        "knowledge-authority-revision-1",
+        "3c55acdd19225c5976d02f245f353b0a89b7fc5303dd7bf9969f3b896bcfbd00"
+      ],
+      "3c55acdd19225c5976d02f245f353b0a89b7fc5303dd7bf9969f3b896bcfbd00",
+      "9c3642db419fdeef20c43e876432bd93ce1cb54828a7775ee4bafd91933f6e80"
+    ],
+    [
+      "theories",
+      [
+        66306,
+        1348033110
+      ],
+      [
+        "c7d18e340bc34863b5cf66803b27ace4",
+        428,
+        "knowledge-authority-revision-1",
+        "9fd7ef4d304d545004794ac953986953e6907fd0f1bdbe8bb9271475f68132b7"
+      ],
+      "9fd7ef4d304d545004794ac953986953e6907fd0f1bdbe8bb9271475f68132b7",
+      "b8a66399afbb7aa3d11cea225541548c148b537b2b57cc5a7fb9c0592519b4e1"
+    ]
+  ],
+  "shared_knowledge_authority_unchanged": true,
+  "after_raw_tables": {
+    "health_sample": {
+      "rows": 11680,
+      "sha256": "94b0b422d006fb32d768679d75e054f08bfc909f5aa8442a6f808793d752fd34"
+    },
+    "source_revision": {
+      "rows": 11680,
+      "sha256": "5ff5b3ddec948029f9001b7a41633c6c9eb24900a1d3066b0733ddfbbc7200e5"
+    },
+    "strength_session": {
+      "rows": 209,
+      "sha256": "e5ae62cb10ddcfb4db05a14118b7cc050fcf296bfb27e64e28f55be60d3cab70"
+    },
+    "strength_set": {
+      "rows": 1672,
+      "sha256": "4dc2aa3136b9fc929497384873915ead1cf6245f96724291f910c49c1dda50dd"
+    },
+    "training_event": {
+      "rows": 2509,
+      "sha256": "983d9e9a8fd5d61d10da07765886dfc1e8a336f214a2903748bf2df05f668b53"
+    },
+    "training_session_exercise": {
+      "rows": 418,
+      "sha256": "794d27a0b193a2b0a8f2b9a0cb25644d93dd31851777fa9c4cdacc17c21c4c79"
+    },
+    "subjective_log": {
+      "rows": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "body_measurement": {
+      "rows": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "original_files_after": {
+    "synthetic-two-year.sqlite3": {
+      "bytes": 77053952,
+      "sha256": "9b70fc35344021eaab937f277b5e3de9b100203bdfb7820a99f5b71d731b518a"
+    },
+    "synthetic-two-year.sqlite3-wal": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "raw_source_tables_unchanged": true,
+  "original_fixture_files_unchanged": true,
+  "source_unchanged_across_all_phases": true,
+  "finished_at_utc": "2026-11-30T07:46:25.515226+00:00"
+}

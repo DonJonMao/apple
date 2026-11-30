@@ -1,0 +1,2896 @@
+{
+  "synthetic_only": true,
+  "stage": "after",
+  "scenarios": {
+    "week": {
+      "database": "/tmp/healthzip-repair-report-product-baseline/week.sqlite3",
+      "fields": {
+        "cutoff_time": "2026-11-29T23:00:00+08:00",
+        "timezone": "Asia/Shanghai",
+        "period": "week",
+        "data": "synthetic_only",
+        "sessions": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "training_dates": [
+          "2026-10-11",
+          "2026-10-18",
+          "2026-10-25",
+          "2026-11-01",
+          "2026-11-08",
+          "2026-11-15",
+          "2026-11-22",
+          "2026-11-29"
+        ]
+      },
+      "period": "week",
+      "before_id": "9af6c717c3b357fff4f01c62228024410d27636a23fac19a5587a4824708829c"
+    },
+    "month": {
+      "database": "/tmp/healthzip-repair-report-product-baseline/month.sqlite3",
+      "fields": {
+        "cutoff_time": "2026-11-29T23:00:00+08:00",
+        "timezone": "Asia/Shanghai",
+        "period": "month",
+        "data": "synthetic_only",
+        "sessions": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24
+        ],
+        "training_dates": [
+          "2026-04-06",
+          "2026-04-15",
+          "2026-04-24",
+          "2026-05-06",
+          "2026-05-15",
+          "2026-05-24",
+          "2026-06-06",
+          "2026-06-15",
+          "2026-06-24",
+          "2026-07-06",
+          "2026-07-15",
+          "2026-07-24",
+          "2026-08-06",
+          "2026-08-15",
+          "2026-08-24",
+          "2026-09-06",
+          "2026-09-15",
+          "2026-09-24",
+          "2026-10-06",
+          "2026-10-15",
+          "2026-10-24",
+          "2026-11-06",
+          "2026-11-15",
+          "2026-11-24"
+        ]
+      },
+      "period": "month",
+      "before_id": "64d0c7825f50d81d6fa9742a2ee5c07163fe9676071c01294ee7683f615565e7"
+    },
+    "clue": {
+      "database": "/tmp/healthzip-repair-report-product-baseline/clue.sqlite3",
+      "fields": {
+        "cutoff_time": "2026-11-29T23:00:00+08:00",
+        "timezone": "Asia/Shanghai"
+      },
+      "period": "week",
+      "before_id": "2a5e0728a8361cb0ef7cd2a1d33b7e1f805f4b9d6ca5d3f1cc054dbf98e1ca2f"
+    }
+  },
+  "knowledge_root": "/home/sn_maozhifang/.cache/healthzip-product-repair-20261130/public-knowledge",
+  "results": {
+    "week": {
+      "report_id": "1df9b5520dcc21ec6d4a3e7c73a4f06b44ca6e94956bd1961ebcb4db3e375331",
+      "version": "joint-period-report-4.1.1",
+      "algorithm": "calendar-multi-period-1.1",
+      "findings": [
+        "上斜史密斯卧推的 3 个可比原组位次数均减少。代表原第 1 组：单边 30 kg，RIR 2；本期 10 次（较上期-1），记录 1 场。近 4 期中位数 10 次，高于前 4 期 6.5 次。",
+        "日静息心率在已记录的 8 个有效周期中逐次抬升，共有 7 次相邻上升、0 次持平；59.0 bpm → 66.0 bpm。上期 65.0 bpm → 本期 66.0 bpm（+1.0 bpm），高于本期之前的记录范围。本期 2 个完整记录日用于比较，另有 1 个部分日已有记录；部分日原值保留，不进入完整日比较。"
+      ],
+      "focus": "下次上斜史密斯卧推时，核对相同负荷与原组位的次数和实际 RIR；现有共同记录不足以提出更具体的线索。",
+      "focus_fact": {
+        "fact_id": "609a1439429a030d38bdd5a4a0b264476deda6f54f544a447b9cee79b7e7610e",
+        "kind": "training_record",
+        "record_refs": [
+          "65f8ecaf-5e34-5c69-a13b-7e9e3c48a678",
+          "16db7663-f09a-5b02-a656-dccdf179e383",
+          "99a2febf-9e75-5d99-b8a1-1a66da87f25d",
+          "8da21042-d117-5ab0-a5ee-f81338699e5e",
+          "e0cde663-4630-5ca8-aab3-25196d428e4c",
+          "6bb71b8f-e608-5d8d-a365-082d84b03836",
+          "f5ab6557-ab9c-5ecd-a6ec-a92dab78d34e",
+          "e0569b40-0e8c-5fa6-b65b-c9526c2deb72"
+        ],
+        "series_ids": [
+          "609a1439429a030d38bdd5a4a0b264476deda6f54f544a447b9cee79b7e7610e"
+        ],
+        "session_ids": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ]
+      },
+      "clues": [
+        {
+          "action_key": "571a42b0e8e898743c70f2202058163387f39269ad98e76ee0a519da106cda81",
+          "contrast_count": 7,
+          "contrasts": [
+            {
+              "current": [
+                "16db7663-f09a-5b02-a656-dccdf179e383"
+              ],
+              "date": "2026-10-18",
+              "exercise_order_before": 0,
+              "exercise_order_now": 0,
+              "previous": [
+                "65f8ecaf-5e34-5c69-a13b-7e9e3c48a678"
+              ],
+              "previous_date": "2026-10-11",
+              "previous_session_id": 1,
+              "prior_work_exercises_before": [],
+              "prior_work_exercises_now": [],
+              "prior_work_sets_before": 0,
+              "prior_work_sets_now": 0,
+              "reps_change": 1.0,
+              "rir_before": 2.0,
+              "rir_before_label": "2",
+              "rir_before_present": true,
+              "rir_change_bounds": {
+                "lower": 0.0,
+                "upper": 0.0
+              },
+              "rir_comparison": "exact",
+              "rir_now": 2.0,
+              "rir_now_label": "2",
+              "rir_now_present": true,
+              "session_id": 2
+            },
+            {
+              "current": [
+                "99a2febf-9e75-5d99-b8a1-1a66da87f25d"
+              ],
+              "date": "2026-10-25",
+              "exercise_order_before": 0,
+              "exercise_order_now": 0,
+              "previous": [
+                "16db7663-f09a-5b02-a656-dccdf179e383"
+              ],
+              "previous_date": "2026-10-18",
+              "previous_session_id": 2,
+              "prior_work_exercises_before": [],
+              "prior_work_exercises_now": [],
+              "prior_work_sets_before": 0,
+              "prior_work_sets_now": 0,
+              "reps_change": 1.0,
+              "rir_before": 2.0,
+              "rir_before_label": "2",
+              "rir_before_present": true,
+              "rir_change_bounds": {
+                "lower": 0.0,
+                "upper": 0.0
+              },
+              "rir_comparison": "exact",
+              "rir_now": 2.0,
+              "rir_now_label": "2",
+              "rir_now_present": true,
+              "session_id": 3
+            },
+            {
+              "current": [
+                "8da21042-d117-5ab0-a5ee-f81338699e5e"
+              ],
+              "date": "2026-11-01",
+              "exercise_order_before": 0,
+              "exercise_order_now": 0,
+              "previous": [
+                "99a2febf-9e75-5d99-b8a1-1a66da87f25d"
+              ],
+              "previous_date": "2026-10-25",
+              "previous_session_id": 3,
+              "prior_work_exercises_before": [],
+              "prior_work_exercises_now": [],
+              "prior_work_sets_before": 0,
+              "prior_work_sets_now": 0,
+              "reps_change": 1.0,
+              "rir_before": 2.0,
+              "rir_before_label": "2",
+              "rir_before_present": true,
+              "rir_change_bounds": {
+                "lower": 0.0,
+                "upper": 0.0
+              },
+              "rir_comparison": "exact",
+              "rir_now": 2.0,
+              "rir_now_label": "2",
+              "rir_now_present": true,
+              "session_id": 4
+            },
+            {
+              "current": [
+                "e0cde663-4630-5ca8-aab3-25196d428e4c"
+              ],
+              "date": "2026-11-08",
+              "exercise_order_before": 0,
+              "exercise_order_now": 0,
+              "previous": [
+                "8da21042-d117-5ab0-a5ee-f81338699e5e"
+              ],
+              "previous_date": "2026-11-01",
+              "previous_session_id": 4,
+              "prior_work_exercises_before": [],
+              "prior_work_exercises_now": [],
+              "prior_work_sets_before": 0,
+              "prior_work_sets_now": 0,
+              "reps_change": 1.0,
+              "rir_before": 2.0,
+              "rir_before_label": "2",
+              "rir_before_present": true,
+              "rir_change_bounds": {
+                "lower": 0.0,
+                "upper": 0.0
+              },
+              "rir_comparison": "exact",
+              "rir_now": 2.0,
+              "rir_now_label": "2",
+              "rir_now_present": true,
+              "session_id": 5
+            },
+            {
+              "current": [
+                "6bb71b8f-e608-5d8d-a365-082d84b03836"
+              ],
+              "date": "2026-11-15",
+              "exercise_order_before": 0,
+              "exercise_order_now": 0,
+              "previous": [
+                "e0cde663-4630-5ca8-aab3-25196d428e4c"
+              ],
+              "previous_date": "2026-11-08",
+              "previous_session_id": 5,
+              "prior_work_exercises_before": [],
+              "prior_work_exercises_now": [],
+              "prior_work_sets_before": 0,
+              "prior_work_sets_now": 0,
+              "reps_change": 1.0,
+              "rir_before": 2.0,
+              "rir_before_label": "2",
+              "rir_before_present": true,
+              "rir_change_bounds": {
+                "lower": 0.0,
+                "upper": 0.0
+              },
+              "rir_comparison": "exact",
+              "rir_now": 2.0,
+              "rir_now_label": "2",
+              "rir_now_present": true,
+              "session_id": 6
+            },
+            {
+              "current": [
+                "f5ab6557-ab9c-5ecd-a6ec-a92dab78d34e"
+              ],
+              "date": "2026-11-22",
+              "exercise_order_before": 0,
+              "exercise_order_now": 0,
+              "previous": [
+                "6bb71b8f-e608-5d8d-a365-082d84b03836"
+              ],
+              "previous_date": "2026-11-15",
+              "previous_session_id": 6,
+              "prior_work_exercises_before": [],
+              "prior_work_exercises_now": [],
+              "prior_work_sets_before": 0,
+              "prior_work_sets_now": 0,
+              "reps_change": 1.0,
+              "rir_before": 2.0,
+              "rir_before_label": "2",
+              "rir_before_present": true,
+              "rir_change_bounds": {
+                "lower": 0.0,
+                "upper": 0.0
+              },
+              "rir_comparison": "exact",
+              "rir_now": 2.0,
+              "rir_now_label": "2",
+              "rir_now_present": true,
+              "session_id": 7
+            },
+            {
+              "current": [
+                "e0569b40-0e8c-5fa6-b65b-c9526c2deb72"
+              ],
+              "date": "2026-11-29",
+              "exercise_order_before": 0,
+              "exercise_order_now": 0,
+              "previous": [
+                "f5ab6557-ab9c-5ecd-a6ec-a92dab78d34e"
+              ],
+              "previous_date": "2026-11-22",
+              "previous_session_id": 7,
+              "prior_work_exercises_before": [],
+              "prior_work_exercises_now": [],
+              "prior_work_sets_before": 0,
+              "prior_work_sets_now": 0,
+              "reps_change": -1.0,
+              "rir_before": 2.0,
+              "rir_before_label": "2",
+              "rir_before_present": true,
+              "rir_change_bounds": {
+                "lower": 0.0,
+                "upper": 0.0
+              },
+              "rir_comparison": "exact",
+              "rir_now": 2.0,
+              "rir_now_label": "2",
+              "rir_now_present": true,
+              "session_id": 8
+            }
+          ],
+          "counterexample_count": 0,
+          "counterexample_dates": [],
+          "exercise": "上斜史密斯卧推",
+          "extra_prior_work_count": 0,
+          "fact_id": "399ac1bbcc61c41b73189fa0b943da825d3d9edaa541fb44b0db8a723414ff07",
+          "lower_count": 1,
+          "missing_rir_contrasts": 0,
+          "position": 1,
+          "series_id": "609a1439429a030d38bdd5a4a0b264476deda6f54f544a447b9cee79b7e7610e",
+          "summary": "上斜史密斯卧推的 7 对相邻同任务场次中，1 次次数较低；其中 0 次此前完成工作组更多，另有 0 次此前组数更多但次数未降低。记录线索不能确定原因。",
+          "support_dates": [],
+          "title": "上斜史密斯卧推（单边片重 30 kg，原第 1 组）"
+        },
+        {
+          "action_key": "571a42b0e8e898743c70f2202058163387f39269ad98e76ee0a519da106cda81",
+          "contrast_count": 7,
+          "contrasts": [
+            {
+              "current": [
+                "b7718b59-c164-5a86-aa1f-313a808f3ee8"
+              ],
+              "date": "2026-10-18",
+              "exercise_order_before": 0,
+              "exercise_order_now": 0,
+              "previous": [
+                "59f14073-f9a9-5455-a204-2ebacb490d7c"
+              ],
+              "previous_date": "2026-10-11",
+              "previous_session_id": 1,
+              "prior_work_exercises_before": [
+                "上斜史密斯卧推"
+              ],
+              "prior_work_exercises_now": [
+                "上斜史密斯卧推"
+              ],
+              "prior_work_sets_before": 1,
+              "prior_work_sets_now": 1,
+              "reps_change": 1.0,
+              "rir_before": 2.0,
+              "rir_before_label": "2",
+              "rir_before_present": true,
+              "rir_change_bounds": {
+                "lower": 0.0,
+                "upper": 0.0
+              },
+              "rir_comparison": "exact",
+              "rir_now": 2.0,
+              "rir_now_label": "2",
+              "rir_now_present": true,
+              "session_id": 2
+            },
+            {
+              "current": [
+                "c0a6cb82-30dd-5599-a9d1-85e21cb2ae32"
+              ],
+              "date": "2026-10-25",
+              "exercise_order_before": 0,
+              "exercise_order_now": 0,
+              "previous": [
+                "b7718b59-c164-5a86-aa1f-313a808f3ee8"
+              ],
+              "previous_date": "2026-10-18",
+              "previous_session_id": 2,
+              "prior_work_exercises_before": [
+                "上斜史密斯卧推"
+              ],
+              "prior_work_exercises_now": [
+                "上斜史密斯卧推"
+              ],
+              "prior_work_sets_before": 1,
+              "prior_work_sets_now": 1,
+              "reps_change": 1.0,
+              "rir_before": 2.0,
+              "rir_before_label": "2",
+              "rir_before_present": true,
+              "rir_change_bounds": {
+                "lower": 0.0,
+                "upper": 0.0
+              },
+              "rir_comparison": "exact",
+              "rir_now": 2.0,
+              "rir_now_label": "2",
+              "rir_now_present": true,
+              "session_id": 3
+            },
+            {
+              "current": [
+                "155245b7-79a3-5a47-b045-91eb994c43f6"
+              ],
+              "date": "2026-11-01",
+              "exercise_order_before": 0,
+              "exercise_order_now": 0,
+              "previous": [
+                "c0a6cb82-30dd-5599-a9d1-85e21cb2ae32"
+              ],
+              "previous_date": "2026-10-25",
+              "previous_session_id": 3,
+              "prior_work_exercises_before": [
+                "上斜史密斯卧推"
+              ],
+              "prior_work_exercises_now": [
+                "上斜史密斯卧推"
+              ],
+              "prior_work_sets_before": 1,
+              "prior_work_sets_now": 1,
+              "reps_change": 1.0,
+              "rir_before": 2.0,
+              "rir_before_label": "2",
+              "rir_before_present": true,
+              "rir_change_bounds": {
+                "lower": 0.0,
+                "upper": 0.0
+              },
+              "rir_comparison": "exact",
+              "rir_now": 2.0,
+              "rir_now_label": "2",
+              "rir_now_present": true,
+              "session_id": 4
+            },
+            {
+              "current": [
+                "4e2e4675-6f71-505f-971c-ef2a1c609776"
+              ],
+              "date": "2026-11-08",
+              "exercise_order_before": 0,
+              "exercise_order_now": 0,
+              "previous": [
+                "155245b7-79a3-5a47-b045-91eb994c43f6"
+              ],
+              "previous_date": "2026-11-01",
+              "previous_session_id": 4,
+              "prior_work_exercises_before": [
+                "上斜史密斯卧推"
+              ],
+              "prior_work_exercises_now": [
+                "上斜史密斯卧推"
+              ],
+              "prior_work_sets_before": 1,
+              "prior_work_sets_now": 1,
+              "reps_change": 1.0,
+              "rir_before": 2.0,
+              "rir_before_label": "2",
+              "rir_before_present": true,
+              "rir_change_bounds": {
+                "lower": 0.0,
+                "upper": 0.0
+              },
+              "rir_comparison": "exact",
+              "rir_now": 2.0,
+              "rir_now_label": "2",
+              "rir_now_present": true,
+              "session_id": 5
+            },
+            {
+              "current": [
+                "f3ecc009-ff06-5c39-9f92-2ab9938c1846"
+              ],
+              "date": "2026-11-15",
+              "exercise_order_before": 0,
+              "exercise_order_now": 0,
+              "previous": [
+                "4e2e4675-6f71-505f-971c-ef2a1c609776"
+              ],
+              "previous_date": "2026-11-08",
+              "previous_session_id": 5,
+              "prior_work_exercises_before": [
+                "上斜史密斯卧推"
+              ],
+              "prior_work_exercises_now": [
+                "上斜史密斯卧推"
+              ],
+              "prior_work_sets_before": 1,
+              "prior_work_sets_now": 1,
+              "reps_change": 1.0,
+              "rir_before": 2.0,
+              "rir_before_label": "2",
+              "rir_before_present": true,
+              "rir_change_bounds": {
+                "lower": 0.0,
+                "upper": 0.0
+              },
+              "rir_comparison": "exact",
+              "rir_now": 2.0,
+              "rir_now_label": "2",
+              "rir_now_present": true,
+              "session_id": 6
+            },
+            {
+              "current": [
+                "ce064b2a-c4c8-5c04-bcda-dad48991a6ca"
+              ],
+              "date": "2026-11-22",
+              "exercise_order_before": 0,
+              "exercise_order_now": 0,
+              "previous": [
+                "f3ecc009-ff06-5c39-9f92-2ab9938c1846"
+              ],
+              "previous_date": "2026-11-15",
+              "previous_session_id": 6,
+              "prior_work_exercises_before": [
+                "上斜史密斯卧推"
+              ],
+              "prior_work_exercises_now": [
+                "上斜史密斯卧推"
+              ],
+              "prior_work_sets_before": 1,
+              "prior_work_sets_now": 1,
+              "reps_change": 1.0,
+              "rir_before": 2.0,
+              "rir_before_label": "2",
+              "rir_before_present": true,
+              "rir_change_bounds": {
+                "lower": 0.0,
+                "upper": 0.0
+              },
+              "rir_comparison": "exact",
+              "rir_now": 2.0,
+              "rir_now_label": "2",
+              "rir_now_present": true,
+              "session_id": 7
+            },
+            {
+              "current": [
+                "40c9be0a-fae8-5af1-9aae-74346fbfc49b"
+              ],
+              "date": "2026-11-29",
+              "exercise_order_before": 0,
+              "exercise_order_now": 0,
+              "previous": [
+                "ce064b2a-c4c8-5c04-bcda-dad48991a6ca"
+              ],
+              "previous_date": "2026-11-22",
+              "previous_session_id": 7,
+              "prior_work_exercises_before": [
+                "上斜史密斯卧推"
+              ],
+              "prior_work_exercises_now": [
+                "上斜史密斯卧推"
+              ],
+              "prior_work_sets_before": 1,
+              "prior_work_sets_now": 1,
+              "reps_change": -1.0,
+              "rir_before": 2.0,
+              "rir_before_label": "2",
+              "rir_before_present": true,
+              "rir_change_bounds": {
+                "lower": 0.0,
+                "upper": 0.0
+              },
+              "rir_comparison": "exact",
+              "rir_now": 2.0,
+              "rir_now_label": "2",
+              "rir_now_present": true,
+              "session_id": 8
+            }
+          ],
+          "counterexample_count": 0,
+          "counterexample_dates": [],
+          "exercise": "上斜史密斯卧推",
+          "extra_prior_work_count": 0,
+          "fact_id": "975105a95933b859d8e3ce87de00c3d57909e088c1226e69b161746d4270fe9c",
+          "lower_count": 1,
+          "missing_rir_contrasts": 0,
+          "position": 2,
+          "series_id": "5c1306de18482966c24cac9be6236071e5dc20d9d60c00c72ff18d3f697bdfd6",
+          "summary": "上斜史密斯卧推的 7 对相邻同任务场次中，1 次次数较低；其中 0 次此前完成工作组更多，另有 0 次此前组数更多但次数未降低。记录线索不能确定原因。",
+          "support_dates": [],
+          "title": "上斜史密斯卧推（单边片重 30 kg，原第 2 组）"
+        },
+        {
+          "action_key": "571a42b0e8e898743c70f2202058163387f39269ad98e76ee0a519da106cda81",
+          "contrast_count": 7,
+          "contrasts": [
+            {
+              "current": [
+                "d943d864-26e1-5fe9-bb2c-afe94e45cbc5"
+              ],
+              "date": "2026-10-18",
+              "exercise_order_before": 0,
+              "exercise_order_now": 0,
+              "previous": [
+                "6e9a634f-1b04-5e9b-a83f-ecea20e6e248"
+              ],
+              "previous_date": "2026-10-11",
+              "previous_session_id": 1,
+              "prior_work_exercises_before": [
+                "上斜史密斯卧推"
+              ],
+              "prior_work_exercises_now": [
+                "上斜史密斯卧推"
+              ],
+              "prior_work_sets_before": 2,
+              "prior_work_sets_now": 2,
+              "reps_change": 1.0,
+              "rir_before": 2.0,
+              "rir_before_label": "2",
+              "rir_before_present": true,
+              "rir_change_bounds": {
+                "lower": 0.0,
+                "upper": 0.0
+              },
+              "rir_comparison": "exact",
+              "rir_now": 2.0,
+              "rir_now_label": "2",
+              "rir_now_present": true,
+              "session_id": 2
+            },
+            {
+              "current": [
+                "96f12346-7a57-5400-b420-fabcca0ab7d0"
+              ],
+              "date": "2026-10-25",
+              "exercise_order_before": 0,
+              "exercise_order_now": 0,
+              "previous": [
+                "d943d864-26e1-5fe9-bb2c-afe94e45cbc5"
+              ],
+              "previous_date": "2026-10-18",
+              "previous_session_id": 2,
+              "prior_work_exercises_before": [
+                "上斜史密斯卧推"
+              ],
+              "prior_work_exercises_now": [
+                "上斜史密斯卧推"
+              ],
+              "prior_work_sets_before": 2,
+              "prior_work_sets_now": 2,
+              "reps_change": 1.0,
+              "rir_before": 2.0,
+              "rir_before_label": "2",
+              "rir_before_present": true,
+              "rir_change_bounds": {
+                "lower": 0.0,
+                "upper": 0.0
+              },
+              "rir_comparison": "exact",
+              "rir_now": 2.0,
+              "rir_now_label": "2",
+              "rir_now_present": true,
+              "session_id": 3
+            },
+            {
+              "current": [
+                "4fdd7906-1cc9-5973-9fa2-2eb6217e93f8"
+              ],
+              "date": "2026-11-01",
+              "exercise_order_before": 0,
+              "exercise_order_now": 0,
+              "previous": [
+                "96f12346-7a57-5400-b420-fabcca0ab7d0"
+              ],
+              "previous_date": "2026-10-25",
+              "previous_session_id": 3,
+              "prior_work_exercises_before": [
+                "上斜史密斯卧推"
+              ],
+              "prior_work_exercises_now": [
+                "上斜史密斯卧推"
+              ],
+              "prior_work_sets_before": 2,
+              "prior_work_sets_now": 2,
+              "reps_change": 1.0,
+              "rir_before": 2.0,
+              "rir_before_label": "2",
+              "rir_before_present": true,
+              "rir_change_bounds": {
+                "lower": 0.0,
+                "upper": 0.0
+              },
+              "rir_comparison": "exact",
+              "rir_now": 2.0,
+              "rir_now_label": "2",
+              "rir_now_present": true,
+              "session_id": 4
+            },
+            {
+              "current": [
+                "9f8c0d79-bfde-5fe3-be16-b740fa529c49"
+              ],
+              "date": "2026-11-08",
+              "exercise_order_before": 0,
+              "exercise_order_now": 0,
+              "previous": [
+                "4fdd7906-1cc9-5973-9fa2-2eb6217e93f8"
+              ],
+              "previous_date": "2026-11-01",
+              "previous_session_id": 4,
+              "prior_work_exercises_before": [
+                "上斜史密斯卧推"
+              ],
+              "prior_work_exercises_now": [
+                "上斜史密斯卧推"
+              ],
+              "prior_work_sets_before": 2,
+              "prior_work_sets_now": 2,
+              "reps_change": 1.0,
+              "rir_before": 2.0,
+              "rir_before_label": "2",
+              "rir_before_present": true,
+              "rir_change_bounds": {
+                "lower": 0.0,
+                "upper": 0.0
+              },
+              "rir_comparison": "exact",
+              "rir_now": 2.0,
+              "rir_now_label": "2",
+              "rir_now_present": true,
+              "session_id": 5
+            },
+            {
+              "current": [
+                "e19202b4-cbde-59ee-a202-12de960419c9"
+              ],
+              "date": "2026-11-15",
+              "exercise_order_before": 0,
+              "exercise_order_now": 0,
+              "previous": [
+                "9f8c0d79-bfde-5fe3-be16-b740fa529c49"
+              ],
+              "previous_date": "2026-11-08",
+              "previous_session_id": 5,
+              "prior_work_exercises_before": [
+                "上斜史密斯卧推"
+              ],
+              "prior_work_exercises_now": [
+                "上斜史密斯卧推"
+              ],
+              "prior_work_sets_before": 2,
+              "prior_work_sets_now": 2,
+              "reps_change": 1.0,
+              "rir_before": 2.0,
+              "rir_before_label": "2",
+              "rir_before_present": true,
+              "rir_change_bounds": {
+                "lower": 0.0,
+                "upper": 0.0
+              },
+              "rir_comparison": "exact",
+              "rir_now": 2.0,
+              "rir_now_label": "2",
+              "rir_now_present": true,
+              "session_id": 6
+            },
+            {
+              "current": [
+                "fce5456e-3b1f-5a9a-8bdb-e8296a094d45"
+              ],
+              "date": "2026-11-22",
+              "exercise_order_before": 0,
+              "exercise_order_now": 0,
+              "previous": [
+                "e19202b4-cbde-59ee-a202-12de960419c9"
+              ],
+              "previous_date": "2026-11-15",
+              "previous_session_id": 6,
+              "prior_work_exercises_before": [
+                "上斜史密斯卧推"
+              ],
+              "prior_work_exercises_now": [
+                "上斜史密斯卧推"
+              ],
+              "prior_work_sets_before": 2,
+              "prior_work_sets_now": 2,
+              "reps_change": 1.0,
+              "rir_before": 2.0,
+              "rir_before_label": "2",
+              "rir_before_present": true,
+              "rir_change_bounds": {
+                "lower": 0.0,
+                "upper": 0.0
+              },
+              "rir_comparison": "exact",
+              "rir_now": 2.0,
+              "rir_now_label": "2",
+              "rir_now_present": true,
+              "session_id": 7
+            },
+            {
+              "current": [
+                "bd3a420b-729e-549b-9086-59f7d642a716"
+              ],
+              "date": "2026-11-29",
+              "exercise_order_before": 0,
+              "exercise_order_now": 0,
+              "previous": [
+                "fce5456e-3b1f-5a9a-8bdb-e8296a094d45"
+              ],
+              "previous_date": "2026-11-22",
+              "previous_session_id": 7,
+              "prior_work_exercises_before": [
+                "上斜史密斯卧推"
+              ],
+              "prior_work_exercises_now": [
+                "上斜史密斯卧推"
+              ],
+              "prior_work_sets_before": 2,
+              "prior_work_sets_now": 2,
+              "reps_change": -1.0,
+              "rir_before": 2.0,
+              "rir_before_label": "2",
+              "rir_before_present": true,
+              "rir_change_bounds": {
+                "lower": 0.0,
+                "upper": 0.0
+              },
+              "rir_comparison": "exact",
+              "rir_now": 2.0,
+              "rir_now_label": "2",
+              "rir_now_present": true,
+              "session_id": 8
+            }
+          ],
+          "counterexample_count": 0,
+          "counterexample_dates": [],
+          "exercise": "上斜史密斯卧推",
+          "extra_prior_work_count": 0,
+          "fact_id": "c4a21db9d6c6039e5eb93dbaf15f7d75b4104201b60bf2552805b4c773282b23",
+          "lower_count": 1,
+          "missing_rir_contrasts": 0,
+          "position": 3,
+          "series_id": "6f7584b790380551a5be357e2317667ccb2e043d004b3a96a0b8787a11f4c511",
+          "summary": "上斜史密斯卧推的 7 对相邻同任务场次中，1 次次数较低；其中 0 次此前完成工作组更多，另有 0 次此前组数更多但次数未降低。记录线索不能确定原因。",
+          "support_dates": [],
+          "title": "上斜史密斯卧推（单边片重 30 kg，原第 3 组）"
+        }
+      ],
+      "reopened_exact": true,
+      "old_frozen_exact": true,
+      "knowledge_signature": "d87529de56cb3786e946beda0339ff18e78f32a9f02c5ed1db97452c0b078bd9",
+      "input_revision": {
+        "advice_profile_version": "0",
+        "catalog_data_version": "0",
+        "review_action_version": "0",
+        "source_data_version": "24",
+        "training_data_version": "48"
+      },
+      "same_input_revision_as_before": true,
+      "body_coverage": [
+        {
+          "title": "日静息心率",
+          "coverage": {
+            "comparison_basis": "complete_local_days",
+            "complete_recorded_dates": [
+              "2026-11-27",
+              "2026-11-28"
+            ],
+            "complete_recorded_days": 2,
+            "observed_recorded_days": 3,
+            "partial_recorded_dates": [
+              "2026-11-29"
+            ],
+            "partial_recorded_days": 1
+          }
+        }
+      ]
+    },
+    "month": {
+      "report_id": "b0b4883a0e8ee3bb30296d21c6edccc4874583cf56c339911bce9ef07a471e6d",
+      "version": "joint-period-report-4.1.1",
+      "algorithm": "calendar-multi-period-1.1",
+      "findings": [
+        "上斜史密斯卧推的 3 个可比原组位次数均减少。代表原第 1 组：单边 30 kg，本期场次代表值 10 次 / 3 场（较上期-1）；最近实际 2026-11-24 为 10 次、RIR 2。近 3 期中位数 10 次，高于前 3 期 8 次。",
+        "日静息心率在已记录的 6 个有效周期中逐次抬升，共有 5 次相邻上升、0 次持平；61.0 bpm → 66.0 bpm。上期 65.0 bpm → 本期 66.0 bpm（+1.0 bpm），高于本期之前的记录范围。本期仅有 3 个完整记录日用于比较，不代表其余日期。"
+      ],
+      "focus": "下次上斜史密斯卧推时，核对相同负荷与原组位的次数和实际 RIR；现有共同记录不足以提出更具体的线索。",
+      "focus_fact": {
+        "fact_id": "609a1439429a030d38bdd5a4a0b264476deda6f54f544a447b9cee79b7e7610e",
+        "kind": "training_record",
+        "record_refs": [
+          "04e1f555-50a2-5c7b-983b-494910d81252",
+          "27a28bd9-f6ff-56a5-a1ba-b9b56c2ea244",
+          "d4a211c3-9088-59f8-b73a-6720410043ef",
+          "4c99acd6-8ff6-5cf9-88b0-53abbdb1b9eb",
+          "6e7595e7-e4a4-5532-83d0-f0223d25d070",
+          "34974b35-6539-5f6e-b183-faa27939b97e",
+          "bef2ec37-23e8-52b5-ad06-fc6f23e06ac6",
+          "2ae43efd-1d4d-5d16-99b2-21f942cb4af5",
+          "9e02d8c9-90ed-50e7-885c-c22d6b9ed216",
+          "6b88ea8e-1ccd-542d-b06d-c9bb0bdec773",
+          "bf0b0fea-595b-51e6-96dc-c6444af1520b",
+          "cd1f5a6f-d45c-51a4-8764-b31d39a6e034",
+          "6d85ce59-4416-5f7b-b9df-61f4a2c2a3c0",
+          "d50abb08-8571-57f1-88f0-ecf5ba4a4d93",
+          "8d5b62c0-f198-5fed-bc8c-83ab7b5fe620",
+          "5f4d7743-194f-5ed8-9c98-9572bbf007f0",
+          "2d48ff8d-a18d-5f50-950a-cf91ad8a0e76",
+          "3a96442b-03be-5326-8d74-16272cd4fd3b"
+        ],
+        "series_ids": [
+          "609a1439429a030d38bdd5a4a0b264476deda6f54f544a447b9cee79b7e7610e"
+        ],
+        "session_ids": [
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24
+        ]
+      },
+      "clues": [
+        {
+          "action_key": "571a42b0e8e898743c70f2202058163387f39269ad98e76ee0a519da106cda81",
+          "contrast_count": 17,
+          "contrasts": [
+            {
+              "current": [
+                "27a28bd9-f6ff-56a5-a1ba-b9b56c2ea244"
+              ],
+              "date": "2026-06-15",
+              "exercise_order_before": 0,
+              "exercise_order_now": 0,
+              "previous": [
+                "04e1f555-50a2-5c7b-983b-494910d81252"
+              ],
+              "previous_date": "2026-06-06",
+              "previous_session_id": 7,
+              "prior_work_exercises_before": [],
+              "prior_work_exercises_now": [],
+              "prior_work_sets_before": 0,
+              "prior_work_sets_now": 0,
+              "reps_change": 1.0,
+              "rir_before": 2.0,
+              "rir_before_label": "2",
+              "rir_before_present": true,
+              "rir_change_bounds": {
+                "lower": 0.0,
+                "upper": 0.0
+              },
+              "rir_comparison": "exact",
+              "rir_now": 2.0,
+              "rir_now_label": "2",
+              "rir_now_present": true,
+              "session_id": 8
+            },
+            {
+              "current": [
+                "d4a211c3-9088-59f8-b73a-6720410043ef"
+              ],
+              "date": "2026-06-24",
+              "exercise_order_before": 0,
+              "exercise_order_now": 0,
+              "previous": [
+                "27a28bd9-f6ff-56a5-a1ba-b9b56c2ea244"
+              ],
+              "previous_date": "2026-06-15",
+              "previous_session_id": 8,
+              "prior_work_exercises_before": [],
+              "prior_work_exercises_now": [],
+              "prior_work_sets_before": 0,
+              "prior_work_sets_now": 0,
+              "reps_change": -1.0,
+              "rir_before": 2.0,
+              "rir_before_label": "2",
+              "rir_before_present": true,
+              "rir_change_bounds": {
+                "lower": 0.0,
+                "upper": 0.0
+              },
+              "rir_comparison": "exact",
+              "rir_now": 2.0,
+              "rir_now_label": "2",
+              "rir_now_present": true,
+              "session_id": 9
+            },
+            {
+              "current": [
+                "4c99acd6-8ff6-5cf9-88b0-53abbdb1b9eb"
+              ],
+              "date": "2026-07-06",
+              "exercise_order_before": 0,
+              "exercise_order_now": 0,
+              "previous": [
+                "d4a211c3-9088-59f8-b73a-6720410043ef"
+              ],
+              "previous_date": "2026-06-24",
+              "previous_session_id": 9,
+              "prior_work_exercises_before": [],
+              "prior_work_exercises_now": [],
+              "prior_work_sets_before": 0,
+              "prior_work_sets_now": 0,
+              "reps_change": 1.0,
+              "rir_before": 2.0,
+              "rir_before_label": "2",
+              "rir_before_present": true,
+              "rir_change_bounds": {
+                "lower": 0.0,
+                "upper": 0.0
+              },
+              "rir_comparison": "exact",
+              "rir_now": 2.0,
+              "rir_now_label": "2",
+              "rir_now_present": true,
+              "session_id": 10
+            },
+            {
+              "current": [
+                "6e7595e7-e4a4-5532-83d0-f0223d25d070"
+              ],
+              "date": "2026-07-15",
+              "exercise_order_before": 0,
+              "exercise_order_now": 0,
+              "previous": [
+                "4c99acd6-8ff6-5cf9-88b0-53abbdb1b9eb"
+              ],
+              "previous_date": "2026-07-06",
+              "previous_session_id": 10,
+              "prior_work_exercises_before": [],
+              "prior_work_exercises_now": [],
+              "prior_work_sets_before": 0,
+              "prior_work_sets_now": 0,
+              "reps_change": 1.0,
+              "rir_before": 2.0,
+              "rir_before_label": "2",
+              "rir_before_present": true,
+              "rir_change_bounds": {
+                "lower": 0.0,
+                "upper": 0.0
+              },
+              "rir_comparison": "exact",
+              "rir_now": 2.0,
+              "rir_now_label": "2",
+              "rir_now_present": true,
+              "session_id": 11
+            },
+            {
+              "current": [
+                "34974b35-6539-5f6e-b183-faa27939b97e"
+              ],
+              "date": "2026-07-24",
+              "exercise_order_before": 0,
+              "exercise_order_now": 0,
+              "previous": [
+                "6e7595e7-e4a4-5532-83d0-f0223d25d070"
+              ],
+              "previous_date": "2026-07-15",
+              "previous_session_id": 11,
+              "prior_work_exercises_before": [],
+              "prior_work_exercises_now": [],
+              "prior_work_sets_before": 0,
+              "prior_work_sets_now": 0,
+              "reps_change": -1.0,
+              "rir_before": 2.0,
+              "rir_before_label": "2",
+              "rir_before_present": true,
+              "rir_change_bounds": {
+                "lower": 0.0,
+                "upper": 0.0
+              },
+              "rir_comparison": "exact",
+              "rir_now": 2.0,
+              "rir_now_label": "2",
+              "rir_now_present": true,
+              "session_id": 12
+            },
+            {
+              "current": [
+                "bef2ec37-23e8-52b5-ad06-fc6f23e06ac6"
+              ],
+              "date": "2026-08-06",
+              "exercise_order_before": 0,
+              "exercise_order_now": 0,
+              "previous": [
+                "34974b35-6539-5f6e-b183-faa27939b97e"
+              ],
+              "previous_date": "2026-07-24",
+              "previous_session_id": 12,
+              "prior_work_exercises_before": [],
+              "prior_work_exercises_now": [],
+              "prior_work_sets_before": 0,
+              "prior_work_sets_now": 0,
+              "reps_change": 1.0,
+              "rir_before": 2.0,
+              "rir_before_label": "2",
+              "rir_before_present": true,
+              "rir_change_bounds": {
+                "lower": 0.0,
+                "upper": 0.0
+              },
+              "rir_comparison": "exact",
+              "rir_now": 2.0,
+              "rir_now_label": "2",
+              "rir_now_present": true,
+              "session_id": 13
+            },
+            {
+              "current": [
+                "2ae43efd-1d4d-5d16-99b2-21f942cb4af5"
+              ],
+              "date": "2026-08-15",
+              "exercise_order_before": 0,
+              "exercise_order_now": 0,
+              "previous": [
+                "bef2ec37-23e8-52b5-ad06-fc6f23e06ac6"
+              ],
+              "previous_date": "2026-08-06",
+              "previous_session_id": 13,
+              "prior_work_exercises_before": [],
+              "prior_work_exercises_now": [],
+              "prior_work_sets_before": 0,
+              "prior_work_sets_now": 0,
+              "reps_change": 1.0,
+              "rir_before": 2.0,
+              "rir_before_label": "2",
+              "rir_before_present": true,
+              "rir_change_bounds": {
+                "lower": 0.0,
+                "upper": 0.0
+              },
+              "rir_comparison": "exact",
+              "rir_now": 2.0,
+              "rir_now_label": "2",
+              "rir_now_present": true,
+              "session_id": 14
+            },
+            {
+              "current": [
+                "9e02d8c9-90ed-50e7-885c-c22d6b9ed216"
+              ],
+              "date": "2026-08-24",
+              "exercise_order_before": 0,
+              "exercise_order_now": 0,
+              "previous": [
+                "2ae43efd-1d4d-5d16-99b2-21f942cb4af5"
+              ],
+              "previous_date": "2026-08-15",
+              "previous_session_id": 14,
+              "prior_work_exercises_before": [],
+              "prior_work_exercises_now": [],
+              "prior_work_sets_before": 0,
+              "prior_work_sets_now": 0,
+              "reps_change": -1.0,
+              "rir_before": 2.0,
+              "rir_before_label": "2",
+              "rir_before_present": true,
+              "rir_change_bounds": {
+                "lower": 0.0,
+                "upper": 0.0
+              },
+              "rir_comparison": "exact",
+              "rir_now": 2.0,
+              "rir_now_label": "2",
+              "rir_now_present": true,
+              "session_id": 15
+            },
+            {
+              "current": [
+                "6b88ea8e-1ccd-542d-b06d-c9bb0bdec773"
+              ],
+              "date": "2026-09-06",
+              "exercise_order_before": 0,
+              "exercise_order_now": 0,
+              "previous": [
+                "9e02d8c9-90ed-50e7-885c-c22d6b9ed216"
+              ],
+              "previous_date": "2026-08-24",
+              "previous_session_id": 15,
+              "prior_work_exercises_before": [],
+              "prior_work_exercises_now": [],
+              "prior_work_sets_before": 0,
+              "prior_work_sets_now": 0,
+              "reps_change": 1.0,
+              "rir_before": 2.0,
+              "rir_before_label": "2",
+              "rir_before_present": true,
+              "rir_change_bounds": {
+                "lower": 0.0,
+                "upper": 0.0
+              },
+              "rir_comparison": "exact",
+              "rir_now": 2.0,
+              "rir_now_label": "2",
+              "rir_now_present": true,
+              "session_id": 16
+            },
+            {
+              "current": [
+                "bf0b0fea-595b-51e6-96dc-c6444af1520b"
+              ],
+              "date": "2026-09-15",
+              "exercise_order_before": 0,
+              "exercise_order_now": 0,
+              "previous": [
+                "6b88ea8e-1ccd-542d-b06d-c9bb0bdec773"
+              ],
+              "previous_date": "2026-09-06",
+              "previous_session_id": 16,
+              "prior_work_exercises_before": [],
+              "prior_work_exercises_now": [],
+              "prior_work_sets_before": 0,
+              "prior_work_sets_now": 0,
+              "reps_change": 1.0,
+              "rir_before": 2.0,
+              "rir_before_label": "2",
+              "rir_before_present": true,
+              "rir_change_bounds": {
+                "lower": 0.0,
+                "upper": 0.0
+              },
+              "rir_comparison": "exact",
+              "rir_now": 2.0,
+              "rir_now_label": "2",
+              "rir_now_present": true,
+              "session_id": 17
+            },
+            {
+              "current": [
+                "cd1f5a6f-d45c-51a4-8764-b31d39a6e034"
+              ],
+              "date": "2026-09-24",
+              "exercise_order_before": 0,
+              "exercise_order_now": 0,
+              "previous": [
+                "bf0b0fea-595b-51e6-96dc-c6444af1520b"
+              ],
+              "previous_date": "2026-09-15",
+              "previous_session_id": 17,
+              "prior_work_exercises_before": [],
+              "prior_work_exercises_now": [],
+              "prior_work_sets_before": 0,
+              "prior_work_sets_now": 0,
+              "reps_change": -1.0,
+              "rir_before": 2.0,
+              "rir_before_label": "2",
+              "rir_before_present": true,
+              "rir_change_bounds": {
+                "lower": 0.0,
+                "upper": 0.0
+              },
+              "rir_comparison": "exact",
+              "rir_now": 2.0,
+              "rir_now_label": "2",
+              "rir_now_present": true,
+              "session_id": 18
+            },
+            {
+              "current": [
+                "6d85ce59-4416-5f7b-b9df-61f4a2c2a3c0"
+              ],
+              "date": "2026-10-06",
+              "exercise_order_before": 0,
+              "exercise_order_now": 0,
+              "previous": [
+                "cd1f5a6f-d45c-51a4-8764-b31d39a6e034"
+              ],
+              "previous_date": "2026-09-24",
+              "previous_session_id": 18,
+              "prior_work_exercises_before": [],
+              "prior_work_exercises_now": [],
+              "prior_work_sets_before": 0,
+              "prior_work_sets_now": 0,
+              "reps_change": 1.0,
+              "rir_before": 2.0,
+              "rir_before_label": "2",
+              "rir_before_present": true,
+              "rir_change_bounds": {
+                "lower": 0.0,
+                "upper": 0.0
+              },
+              "rir_comparison": "exact",
+              "rir_now": 2.0,
+              "rir_now_label": "2",
+              "rir_now_present": true,
+              "session_id": 19
+            },
+            {
+              "current": [
+                "d50abb08-8571-57f1-88f0-ecf5ba4a4d93"
+              ],
+              "date": "2026-10-15",
+              "exercise_order_before": 0,
+              "exercise_order_now": 0,
+              "previous": [
+                "6d85ce59-4416-5f7b-b9df-61f4a2c2a3c0"
+              ],
+              "previous_date": "2026-10-06",
+              "previous_session_id": 19,
+              "prior_work_exercises_before": [],
+              "prior_work_exercises_now": [],
+              "prior_work_sets_before": 0,
+              "prior_work_sets_now": 0,
+              "reps_change": 1.0,
+              "rir_before": 2.0,
+              "rir_before_label": "2",
+              "rir_before_present": true,
+              "rir_change_bounds": {
+                "lower": 0.0,
+                "upper": 0.0
+              },
+              "rir_comparison": "exact",
+              "rir_now": 2.0,
+              "rir_now_label": "2",
+              "rir_now_present": true,
+              "session_id": 20
+            },
+            {
+              "current": [
+                "8d5b62c0-f198-5fed-bc8c-83ab7b5fe620"
+              ],
+              "date": "2026-10-24",
+              "exercise_order_before": 0,
+              "exercise_order_now": 0,
+              "previous": [
+                "d50abb08-8571-57f1-88f0-ecf5ba4a4d93"
+              ],
+              "previous_date": "2026-10-15",
+              "previous_session_id": 20,
+              "prior_work_exercises_before": [],
+              "prior_work_exercises_now": [],
+              "prior_work_sets_before": 0,
+              "prior_work_sets_now": 0,
+              "reps_change": -1.0,
+              "rir_before": 2.0,
+              "rir_before_label": "2",
+              "rir_before_present": true,
+              "rir_change_bounds": {
+                "lower": 0.0,
+                "upper": 0.0
+              },
+              "rir_comparison": "exact",
+              "rir_now": 2.0,
+              "rir_now_label": "2",
+              "rir_now_present": true,
+              "session_id": 21
+            },
+            {
+              "current": [
+                "5f4d7743-194f-5ed8-9c98-9572bbf007f0"
+              ],
+              "date": "2026-11-06",
+              "exercise_order_before": 0,
+              "exercise_order_now": 0,
+              "previous": [
+                "8d5b62c0-f198-5fed-bc8c-83ab7b5fe620"
+              ],
+              "previous_date": "2026-10-24",
+              "previous_session_id": 21,
+              "prior_work_exercises_before": [],
+              "prior_work_exercises_now": [],
+              "prior_work_sets_before": 0,
+              "prior_work_sets_now": 0,
+              "reps_change": -1.0,
+              "rir_before": 2.0,
+              "rir_before_label": "2",
+              "rir_before_present": true,
+              "rir_change_bounds": {
+                "lower": 0.0,
+                "upper": 0.0
+              },
+              "rir_comparison": "exact",
+              "rir_now": 2.0,
+              "rir_now_label": "2",
+              "rir_now_present": true,
+              "session_id": 22
+            },
+            {
+              "current": [
+                "2d48ff8d-a18d-5f50-950a-cf91ad8a0e76"
+              ],
+              "date": "2026-11-15",
+              "exercise_order_before": 0,
+              "exercise_order_now": 0,
+              "previous": [
+                "5f4d7743-194f-5ed8-9c98-9572bbf007f0"
+              ],
+              "previous_date": "2026-11-06",
+              "previous_session_id": 22,
+              "prior_work_exercises_before": [],
+              "prior_work_exercises_now": [],
+              "prior_work_sets_before": 0,
+              "prior_work_sets_now": 0,
+              "reps_change": 1.0,
+              "rir_before": 2.0,
+              "rir_before_label": "2",
+              "rir_before_present": true,
+              "rir_change_bounds": {
+                "lower": 0.0,
+                "upper": 0.0
+              },
+              "rir_comparison": "exact",
+              "rir_now": 2.0,
+              "rir_now_label": "2",
+              "rir_now_present": true,
+              "session_id": 23
+            },
+            {
+              "current": [
+                "3a96442b-03be-5326-8d74-16272cd4fd3b"
+              ],
+              "date": "2026-11-24",
+              "exercise_order_before": 0,
+              "exercise_order_now": 0,
+              "previous": [
+                "2d48ff8d-a18d-5f50-950a-cf91ad8a0e76"
+              ],
+              "previous_date": "2026-11-15",
+              "previous_session_id": 23,
+              "prior_work_exercises_before": [],
+              "prior_work_exercises_now": [],
+              "prior_work_sets_before": 0,
+              "prior_work_sets_now": 0,
+              "reps_change": -1.0,
+              "rir_before": 2.0,
+              "rir_before_label": "2",
+              "rir_before_present": true,
+              "rir_change_bounds": {
+                "lower": 0.0,
+                "upper": 0.0
+              },
+              "rir_comparison": "exact",
+              "rir_now": 2.0,
+              "rir_now_label": "2",
+              "rir_now_present": true,
+              "session_id": 24
+            }
+          ],
+          "counterexample_count": 0,
+          "counterexample_dates": [],
+          "exercise": "上斜史密斯卧推",
+          "extra_prior_work_count": 0,
+          "fact_id": "5fcbcd95ce052aea18e2cd9d7b5fba1c5173995746dca667411fbd82cdf41ed2",
+          "lower_count": 7,
+          "missing_rir_contrasts": 0,
+          "position": 1,
+          "series_id": "609a1439429a030d38bdd5a4a0b264476deda6f54f544a447b9cee79b7e7610e",
+          "summary": "上斜史密斯卧推的 17 对相邻同任务场次中，7 次次数较低；其中 0 次此前完成工作组更多，另有 0 次此前组数更多但次数未降低。记录线索不能确定原因。",
+          "support_dates": [],
+          "title": "上斜史密斯卧推（单边片重 30 kg，原第 1 组）"
+        },
+        {
+          "action_key": "571a42b0e8e898743c70f2202058163387f39269ad98e76ee0a519da106cda81",
+          "contrast_count": 17,
+          "contrasts": [
+            {
+              "current": [
+                "6a592f0f-943f-59b1-8d86-bbdc2fb8f052"
+              ],
+              "date": "2026-06-15",
+              "exercise_order_before": 0,
+              "exercise_order_now": 0,
+              "previous": [
+                "cfa00463-8c68-596b-8507-1892d09c2a50"
+              ],
+              "previous_date": "2026-06-06",
+              "previous_session_id": 7,
+              "prior_work_exercises_before": [
+                "上斜史密斯卧推"
+              ],
+              "prior_work_exercises_now": [
+                "上斜史密斯卧推"
+              ],
+              "prior_work_sets_before": 1,
+              "prior_work_sets_now": 1,
+              "reps_change": 1.0,
+              "rir_before": 2.0,
+              "rir_before_label": "2",
+              "rir_before_present": true,
+              "rir_change_bounds": {
+                "lower": 0.0,
+                "upper": 0.0
+              },
+              "rir_comparison": "exact",
+              "rir_now": 2.0,
+              "rir_now_label": "2",
+              "rir_now_present": true,
+              "session_id": 8
+            },
+            {
+              "current": [
+                "9ee79b56-bb64-5265-a787-61ed0a8011e5"
+              ],
+              "date": "2026-06-24",
+              "exercise_order_before": 0,
+              "exercise_order_now": 0,
+              "previous": [
+                "6a592f0f-943f-59b1-8d86-bbdc2fb8f052"
+              ],
+              "previous_date": "2026-06-15",
+              "previous_session_id": 8,
+              "prior_work_exercises_before": [
+                "上斜史密斯卧推"
+              ],
+              "prior_work_exercises_now": [
+                "上斜史密斯卧推"
+              ],
+              "prior_work_sets_before": 1,
+              "prior_work_sets_now": 1,
+              "reps_change": -1.0,
+              "rir_before": 2.0,
+              "rir_before_label": "2",
+              "rir_before_present": true,
+              "rir_change_bounds": {
+                "lower": 0.0,
+                "upper": 0.0
+              },
+              "rir_comparison": "exact",
+              "rir_now": 2.0,
+              "rir_now_label": "2",
+              "rir_now_present": true,
+              "session_id": 9
+            },
+            {
+              "current": [
+                "b8453532-a5d5-531f-b775-b7e4ca9c4f3b"
+              ],
+              "date": "2026-07-06",
+              "exercise_order_before": 0,
+              "exercise_order_now": 0,
+              "previous": [
+                "9ee79b56-bb64-5265-a787-61ed0a8011e5"
+              ],
+              "previous_date": "2026-06-24",
+              "previous_session_id": 9,
+              "prior_work_exercises_before": [
+                "上斜史密斯卧推"
+              ],
+              "prior_work_exercises_now": [
+                "上斜史密斯卧推"
+              ],
+              "prior_work_sets_before": 1,
+              "prior_work_sets_now": 1,
+              "reps_change": 1.0,
+              "rir_before": 2.0,
+              "rir_before_label": "2",
+              "rir_before_present": true,
+              "rir_change_bounds": {
+                "lower": 0.0,
+                "upper": 0.0
+              },
+              "rir_comparison": "exact",
+              "rir_now": 2.0,
+              "rir_now_label": "2",
+              "rir_now_present": true,
+              "session_id": 10
+            },
+            {
+              "current": [
+                "2108d9c3-5154-572c-8939-c839a039778b"
+              ],
+              "date": "2026-07-15",
+              "exercise_order_before": 0,
+              "exercise_order_now": 0,
+              "previous": [
+                "b8453532-a5d5-531f-b775-b7e4ca9c4f3b"
+              ],
+              "previous_date": "2026-07-06",
+              "previous_session_id": 10,
+              "prior_work_exercises_before": [
+                "上斜史密斯卧推"
+              ],
+              "prior_work_exercises_now": [
+                "上斜史密斯卧推"
+              ],
+              "prior_work_sets_before": 1,
+              "prior_work_sets_now": 1,
+              "reps_change": 1.0,
+              "rir_before": 2.0,
+              "rir_before_label": "2",
+              "rir_before_present": true,
+              "rir_change_bounds": {
+                "lower": 0.0,
+                "upper": 0.0
+              },
+              "rir_comparison": "exact",
+              "rir_now": 2.0,
+              "rir_now_label": "2",
+              "rir_now_present": true,
+              "session_id": 11
+            },
+            {
+              "current": [
+                "94a3c7d9-cc7e-55e2-b121-32d303b14940"
+              ],
+              "date": "2026-07-24",
+              "exercise_order_before": 0,
+              "exercise_order_now": 0,
+              "previous": [
+                "2108d9c3-5154-572c-8939-c839a039778b"
+              ],
+              "previous_date": "2026-07-15",
+              "previous_session_id": 11,
+              "prior_work_exercises_before": [
+                "上斜史密斯卧推"
+              ],
+              "prior_work_exercises_now": [
+                "上斜史密斯卧推"
+              ],
+              "prior_work_sets_before": 1,
+              "prior_work_sets_now": 1,
+              "reps_change": -1.0,
+              "rir_before": 2.0,
+              "rir_before_label": "2",
+              "rir_before_present": true,
+              "rir_change_bounds": {
+                "lower": 0.0,
+                "upper": 0.0
+              },
+              "rir_comparison": "exact",
+              "rir_now": 2.0,
+              "rir_now_label": "2",
+              "rir_now_present": true,
+              "session_id": 12
+            },
+            {
+              "current": [
+                "012338f9-cd9d-565d-b9d8-bf063da42e3f"
+              ],
+              "date": "2026-08-06",
+              "exercise_order_before": 0,
+              "exercise_order_now": 0,
+              "previous": [
+                "94a3c7d9-cc7e-55e2-b121-32d303b14940"
+              ],
+              "previous_date": "2026-07-24",
+              "previous_session_id": 12,
+              "prior_work_exercises_before": [
+                "上斜史密斯卧推"
+              ],
+              "prior_work_exercises_now": [
+                "上斜史密斯卧推"
+              ],
+              "prior_work_sets_before": 1,
+              "prior_work_sets_now": 1,
+              "reps_change": 1.0,
+              "rir_before": 2.0,
+              "rir_before_label": "2",
+              "rir_before_present": true,
+              "rir_change_bounds": {
+                "lower": 0.0,
+                "upper": 0.0
+              },
+              "rir_comparison": "exact",
+              "rir_now": 2.0,
+              "rir_now_label": "2",
+              "rir_now_present": true,
+              "session_id": 13
+            },
+            {
+              "current": [
+                "16dd56ed-7be1-59a2-9683-bd8f00d00a20"
+              ],
+              "date": "2026-08-15",
+              "exercise_order_before": 0,
+              "exercise_order_now": 0,
+              "previous": [
+                "012338f9-cd9d-565d-b9d8-bf063da42e3f"
+              ],
+              "previous_date": "2026-08-06",
+              "previous_session_id": 13,
+              "prior_work_exercises_before": [
+                "上斜史密斯卧推"
+              ],
+              "prior_work_exercises_now": [
+                "上斜史密斯卧推"
+              ],
+              "prior_work_sets_before": 1,
+              "prior_work_sets_now": 1,
+              "reps_change": 1.0,
+              "rir_before": 2.0,
+              "rir_before_label": "2",
+              "rir_before_present": true,
+              "rir_change_bounds": {
+                "lower": 0.0,
+                "upper": 0.0
+              },
+              "rir_comparison": "exact",
+              "rir_now": 2.0,
+              "rir_now_label": "2",
+              "rir_now_present": true,
+              "session_id": 14
+            },
+            {
+              "current": [
+                "08ab1f14-dd67-5b78-832a-40ef57db364f"
+              ],
+              "date": "2026-08-24",
+              "exercise_order_before": 0,
+              "exercise_order_now": 0,
+              "previous": [
+                "16dd56ed-7be1-59a2-9683-bd8f00d00a20"
+              ],
+              "previous_date": "2026-08-15",
+              "previous_session_id": 14,
+              "prior_work_exercises_before": [
+                "上斜史密斯卧推"
+              ],
+              "prior_work_exercises_now": [
+                "上斜史密斯卧推"
+              ],
+              "prior_work_sets_before": 1,
+              "prior_work_sets_now": 1,
+              "reps_change": -1.0,
+              "rir_before": 2.0,
+              "rir_before_label": "2",
+              "rir_before_present": true,
+              "rir_change_bounds": {
+                "lower": 0.0,
+                "upper": 0.0
+              },
+              "rir_comparison": "exact",
+              "rir_now": 2.0,
+              "rir_now_label": "2",
+              "rir_now_present": true,
+              "session_id": 15
+            },
+            {
+              "current": [
+                "05f595a0-53b6-5cfe-9e60-e6e6ba200b2d"
+              ],
+              "date": "2026-09-06",
+              "exercise_order_before": 0,
+              "exercise_order_now": 0,
+              "previous": [
+                "08ab1f14-dd67-5b78-832a-40ef57db364f"
+              ],
+              "previous_date": "2026-08-24",
+              "previous_session_id": 15,
+              "prior_work_exercises_before": [
+                "上斜史密斯卧推"
+              ],
+              "prior_work_exercises_now": [
+                "上斜史密斯卧推"
+              ],
+              "prior_work_sets_before": 1,
+              "prior_work_sets_now": 1,
+              "reps_change": 1.0,
+              "rir_before": 2.0,
+              "rir_before_label": "2",
+              "rir_before_present": true,
+              "rir_change_bounds": {
+                "lower": 0.0,
+                "upper": 0.0
+              },
+              "rir_comparison": "exact",
+              "rir_now": 2.0,
+              "rir_now_label": "2",
+              "rir_now_present": true,
+              "session_id": 16
+            },
+            {
+              "current": [
+                "ac221aaa-c061-546b-9dc1-281821eba856"
+              ],
+              "date": "2026-09-15",
+              "exercise_order_before": 0,
+              "exercise_order_now": 0,
+              "previous": [
+                "05f595a0-53b6-5cfe-9e60-e6e6ba200b2d"
+              ],
+              "previous_date": "2026-09-06",
+              "previous_session_id": 16,
+              "prior_work_exercises_before": [
+                "上斜史密斯卧推"
+              ],
+              "prior_work_exercises_now": [
+                "上斜史密斯卧推"
+              ],
+              "prior_work_sets_before": 1,
+              "prior_work_sets_now": 1,
+              "reps_change": 1.0,
+              "rir_before": 2.0,
+              "rir_before_label": "2",
+              "rir_before_present": true,
+              "rir_change_bounds": {
+                "lower": 0.0,
+                "upper": 0.0
+              },
+              "rir_comparison": "exact",
+              "rir_now": 2.0,
+              "rir_now_label": "2",
+              "rir_now_present": true,
+              "session_id": 17
+            },
+            {
+              "current": [
+                "fab8c8c4-f8c0-5c70-88b1-f94c7cd10e39"
+              ],
+              "date": "2026-09-24",
+              "exercise_order_before": 0,
+              "exercise_order_now": 0,
+              "previous": [
+                "ac221aaa-c061-546b-9dc1-281821eba856"
+              ],
+              "previous_date": "2026-09-15",
+              "previous_session_id": 17,
+              "prior_work_exercises_before": [
+                "上斜史密斯卧推"
+              ],
+              "prior_work_exercises_now": [
+                "上斜史密斯卧推"
+              ],
+              "prior_work_sets_before": 1,
+              "prior_work_sets_now": 1,
+              "reps_change": -1.0,
+              "rir_before": 2.0,
+              "rir_before_label": "2",
+              "rir_before_present": true,
+              "rir_change_bounds": {
+                "lower": 0.0,
+                "upper": 0.0
+              },
+              "rir_comparison": "exact",
+              "rir_now": 2.0,
+              "rir_now_label": "2",
+              "rir_now_present": true,
+              "session_id": 18
+            },
+            {
+              "current": [
+                "f23a4157-4cd8-557f-b2b5-edf2dbbc18e2"
+              ],
+              "date": "2026-10-06",
+              "exercise_order_before": 0,
+              "exercise_order_now": 0,
+              "previous": [
+                "fab8c8c4-f8c0-5c70-88b1-f94c7cd10e39"
+              ],
+              "previous_date": "2026-09-24",
+              "previous_session_id": 18,
+              "prior_work_exercises_before": [
+                "上斜史密斯卧推"
+              ],
+              "prior_work_exercises_now": [
+                "上斜史密斯卧推"
+              ],
+              "prior_work_sets_before": 1,
+              "prior_work_sets_now": 1,
+              "reps_change": 1.0,
+              "rir_before": 2.0,
+              "rir_before_label": "2",
+              "rir_before_present": true,
+              "rir_change_bounds": {
+                "lower": 0.0,
+                "upper": 0.0
+              },
+              "rir_comparison": "exact",
+              "rir_now": 2.0,
+              "rir_now_label": "2",
+              "rir_now_present": true,
+              "session_id": 19
+            },
+            {
+              "current": [
+                "c21b6246-6bf8-53fa-8feb-b9ae28e3dbd6"
+              ],
+              "date": "2026-10-15",
+              "exercise_order_before": 0,
+              "exercise_order_now": 0,
+              "previous": [
+                "f23a4157-4cd8-557f-b2b5-edf2dbbc18e2"
+              ],
+              "previous_date": "2026-10-06",
+              "previous_session_id": 19,
+              "prior_work_exercises_before": [
+                "上斜史密斯卧推"
+              ],
+              "prior_work_exercises_now": [
+                "上斜史密斯卧推"
+              ],
+              "prior_work_sets_before": 1,
+              "prior_work_sets_now": 1,
+              "reps_change": 1.0,
+              "rir_before": 2.0,
+              "rir_before_label": "2",
+              "rir_before_present": true,
+              "rir_change_bounds": {
+                "lower": 0.0,
+                "upper": 0.0
+              },
+              "rir_comparison": "exact",
+              "rir_now": 2.0,
+              "rir_now_label": "2",
+              "rir_now_present": true,
+              "session_id": 20
+            },
+            {
+              "current": [
+                "3cdb9a98-0849-5a19-a552-75ac7078234d"
+              ],
+              "date": "2026-10-24",
+              "exercise_order_before": 0,
+              "exercise_order_now": 0,
+              "previous": [
+                "c21b6246-6bf8-53fa-8feb-b9ae28e3dbd6"
+              ],
+              "previous_date": "2026-10-15",
+              "previous_session_id": 20,
+              "prior_work_exercises_before": [
+                "上斜史密斯卧推"
+              ],
+              "prior_work_exercises_now": [
+                "上斜史密斯卧推"
+              ],
+              "prior_work_sets_before": 1,
+              "prior_work_sets_now": 1,
+              "reps_change": -1.0,
+              "rir_before": 2.0,
+              "rir_before_label": "2",
+              "rir_before_present": true,
+              "rir_change_bounds": {
+                "lower": 0.0,
+                "upper": 0.0
+              },
+              "rir_comparison": "exact",
+              "rir_now": 2.0,
+              "rir_now_label": "2",
+              "rir_now_present": true,
+              "session_id": 21
+            },
+            {
+              "current": [
+                "4dd01676-4b0f-5f5c-aeb0-5b5649ecb44e"
+              ],
+              "date": "2026-11-06",
+              "exercise_order_before": 0,
+              "exercise_order_now": 0,
+              "previous": [
+                "3cdb9a98-0849-5a19-a552-75ac7078234d"
+              ],
+              "previous_date": "2026-10-24",
+              "previous_session_id": 21,
+              "prior_work_exercises_before": [
+                "上斜史密斯卧推"
+              ],
+              "prior_work_exercises_now": [
+                "上斜史密斯卧推"
+              ],
+              "prior_work_sets_before": 1,
+              "prior_work_sets_now": 1,
+              "reps_change": -1.0,
+              "rir_before": 2.0,
+              "rir_before_label": "2",
+              "rir_before_present": true,
+              "rir_change_bounds": {
+                "lower": 0.0,
+                "upper": 0.0
+              },
+              "rir_comparison": "exact",
+              "rir_now": 2.0,
+              "rir_now_label": "2",
+              "rir_now_present": true,
+              "session_id": 22
+            },
+            {
+              "current": [
+                "6b5cf261-6812-5fcc-b93d-c1e89bd8a14c"
+              ],
+              "date": "2026-11-15",
+              "exercise_order_before": 0,
+              "exercise_order_now": 0,
+              "previous": [
+                "4dd01676-4b0f-5f5c-aeb0-5b5649ecb44e"
+              ],
+              "previous_date": "2026-11-06",
+              "previous_session_id": 22,
+              "prior_work_exercises_before": [
+                "上斜史密斯卧推"
+              ],
+              "prior_work_exercises_now": [
+                "上斜史密斯卧推"
+              ],
+              "prior_work_sets_before": 1,
+              "prior_work_sets_now": 1,
+              "reps_change": 1.0,
+              "rir_before": 2.0,
+              "rir_before_label": "2",
+              "rir_before_present": true,
+              "rir_change_bounds": {
+                "lower": 0.0,
+                "upper": 0.0
+              },
+              "rir_comparison": "exact",
+              "rir_now": 2.0,
+              "rir_now_label": "2",
+              "rir_now_present": true,
+              "session_id": 23
+            },
+            {
+              "current": [
+                "e7b63c61-f331-57fb-b492-9d26f9237d5d"
+              ],
+              "date": "2026-11-24",
+              "exercise_order_before": 0,
+              "exercise_order_now": 0,
+              "previous": [
+                "6b5cf261-6812-5fcc-b93d-c1e89bd8a14c"
+              ],
+              "previous_date": "2026-11-15",
+              "previous_session_id": 23,
+              "prior_work_exercises_before": [
+                "上斜史密斯卧推"
+              ],
+              "prior_work_exercises_now": [
+                "上斜史密斯卧推"
+              ],
+              "prior_work_sets_before": 1,
+              "prior_work_sets_now": 1,
+              "reps_change": -1.0,
+              "rir_before": 2.0,
+              "rir_before_label": "2",
+              "rir_before_present": true,
+              "rir_change_bounds": {
+                "lower": 0.0,
+                "upper": 0.0
+              },
+              "rir_comparison": "exact",
+              "rir_now": 2.0,
+              "rir_now_label": "2",
+              "rir_now_present": true,
+              "session_id": 24
+            }
+          ],
+          "counterexample_count": 0,
+          "counterexample_dates": [],
+          "exercise": "上斜史密斯卧推",
+          "extra_prior_work_count": 0,
+          "fact_id": "006d9d3424cd0e815325d428e98d1f275806c4c5c7158daff853a042e7a9a43c",
+          "lower_count": 7,
+          "missing_rir_contrasts": 0,
+          "position": 2,
+          "series_id": "5c1306de18482966c24cac9be6236071e5dc20d9d60c00c72ff18d3f697bdfd6",
+          "summary": "上斜史密斯卧推的 17 对相邻同任务场次中，7 次次数较低；其中 0 次此前完成工作组更多，另有 0 次此前组数更多但次数未降低。记录线索不能确定原因。",
+          "support_dates": [],
+          "title": "上斜史密斯卧推（单边片重 30 kg，原第 2 组）"
+        },
+        {
+          "action_key": "571a42b0e8e898743c70f2202058163387f39269ad98e76ee0a519da106cda81",
+          "contrast_count": 17,
+          "contrasts": [
+            {
+              "current": [
+                "a9ee4acd-bad9-559a-b402-cbb9ce77b244"
+              ],
+              "date": "2026-06-15",
+              "exercise_order_before": 0,
+              "exercise_order_now": 0,
+              "previous": [
+                "684387d1-8347-58d8-a733-72bd75fd7830"
+              ],
+              "previous_date": "2026-06-06",
+              "previous_session_id": 7,
+              "prior_work_exercises_before": [
+                "上斜史密斯卧推"
+              ],
+              "prior_work_exercises_now": [
+                "上斜史密斯卧推"
+              ],
+              "prior_work_sets_before": 2,
+              "prior_work_sets_now": 2,
+              "reps_change": 1.0,
+              "rir_before": 2.0,
+              "rir_before_label": "2",
+              "rir_before_present": true,
+              "rir_change_bounds": {
+                "lower": 0.0,
+                "upper": 0.0
+              },
+              "rir_comparison": "exact",
+              "rir_now": 2.0,
+              "rir_now_label": "2",
+              "rir_now_present": true,
+              "session_id": 8
+            },
+            {
+              "current": [
+                "6713bf1e-2e1a-5425-b376-d12b9c8a0c03"
+              ],
+              "date": "2026-06-24",
+              "exercise_order_before": 0,
+              "exercise_order_now": 0,
+              "previous": [
+                "a9ee4acd-bad9-559a-b402-cbb9ce77b244"
+              ],
+              "previous_date": "2026-06-15",
+              "previous_session_id": 8,
+              "prior_work_exercises_before": [
+                "上斜史密斯卧推"
+              ],
+              "prior_work_exercises_now": [
+                "上斜史密斯卧推"
+              ],
+              "prior_work_sets_before": 2,
+              "prior_work_sets_now": 2,
+              "reps_change": -1.0,
+              "rir_before": 2.0,
+              "rir_before_label": "2",
+              "rir_before_present": true,
+              "rir_change_bounds": {
+                "lower": 0.0,
+                "upper": 0.0
+              },
+              "rir_comparison": "exact",
+              "rir_now": 2.0,
+              "rir_now_label": "2",
+              "rir_now_present": true,
+              "session_id": 9
+            },
+            {
+              "current": [
+                "5b9e1a96-3c06-52b5-8ba5-402a4c96f41c"
+              ],
+              "date": "2026-07-06",
+              "exercise_order_before": 0,
+              "exercise_order_now": 0,
+              "previous": [
+                "6713bf1e-2e1a-5425-b376-d12b9c8a0c03"
+              ],
+              "previous_date": "2026-06-24",
+              "previous_session_id": 9,
+              "prior_work_exercises_before": [
+                "上斜史密斯卧推"
+              ],
+              "prior_work_exercises_now": [
+                "上斜史密斯卧推"
+              ],
+              "prior_work_sets_before": 2,
+              "prior_work_sets_now": 2,
+              "reps_change": 1.0,
+              "rir_before": 2.0,
+              "rir_before_label": "2",
+              "rir_before_present": true,
+              "rir_change_bounds": {
+                "lower": 0.0,
+                "upper": 0.0
+              },
+              "rir_comparison": "exact",
+              "rir_now": 2.0,
+              "rir_now_label": "2",
+              "rir_now_present": true,
+              "session_id": 10
+            },
+            {
+              "current": [
+                "fb8367d6-7c9f-594f-9e63-58f2d49f3c72"
+              ],
+              "date": "2026-07-15",
+              "exercise_order_before": 0,
+              "exercise_order_now": 0,
+              "previous": [
+                "5b9e1a96-3c06-52b5-8ba5-402a4c96f41c"
+              ],
+              "previous_date": "2026-07-06",
+              "previous_session_id": 10,
+              "prior_work_exercises_before": [
+                "上斜史密斯卧推"
+              ],
+              "prior_work_exercises_now": [
+                "上斜史密斯卧推"
+              ],
+              "prior_work_sets_before": 2,
+              "prior_work_sets_now": 2,
+              "reps_change": 1.0,
+              "rir_before": 2.0,
+              "rir_before_label": "2",
+              "rir_before_present": true,
+              "rir_change_bounds": {
+                "lower": 0.0,
+                "upper": 0.0
+              },
+              "rir_comparison": "exact",
+              "rir_now": 2.0,
+              "rir_now_label": "2",
+              "rir_now_present": true,
+              "session_id": 11
+            },
+            {
+              "current": [
+                "37f4eb97-1d7b-5761-bb18-7d18450a32cb"
+              ],
+              "date": "2026-07-24",
+              "exercise_order_before": 0,
+              "exercise_order_now": 0,
+              "previous": [
+                "fb8367d6-7c9f-594f-9e63-58f2d49f3c72"
+              ],
+              "previous_date": "2026-07-15",
+              "previous_session_id": 11,
+              "prior_work_exercises_before": [
+                "上斜史密斯卧推"
+              ],
+              "prior_work_exercises_now": [
+                "上斜史密斯卧推"
+              ],
+              "prior_work_sets_before": 2,
+              "prior_work_sets_now": 2,
+              "reps_change": -1.0,
+              "rir_before": 2.0,
+              "rir_before_label": "2",
+              "rir_before_present": true,
+              "rir_change_bounds": {
+                "lower": 0.0,
+                "upper": 0.0
+              },
+              "rir_comparison": "exact",
+              "rir_now": 2.0,
+              "rir_now_label": "2",
+              "rir_now_present": true,
+              "session_id": 12
+            },
+            {
+              "current": [
+                "0a406735-60c2-5928-86ff-71fee044dfe4"
+              ],
+              "date": "2026-08-06",
+              "exercise_order_before": 0,
+              "exercise_order_now": 0,
+              "previous": [
+                "37f4eb97-1d7b-5761-bb18-7d18450a32cb"
+              ],
+              "previous_date": "2026-07-24",
+              "previous_session_id": 12,
+              "prior_work_exercises_before": [
+                "上斜史密斯卧推"
+              ],
+              "prior_work_exercises_now": [
+                "上斜史密斯卧推"
+              ],
+              "prior_work_sets_before": 2,
+              "prior_work_sets_now": 2,
+              "reps_change": 1.0,
+              "rir_before": 2.0,
+              "rir_before_label": "2",
+              "rir_before_present": true,
+              "rir_change_bounds": {
+                "lower": 0.0,
+                "upper": 0.0
+              },
+              "rir_comparison": "exact",
+              "rir_now": 2.0,
+              "rir_now_label": "2",
+              "rir_now_present": true,
+              "session_id": 13
+            },
+            {
+              "current": [
+                "e2269c7f-7c0f-5de4-9458-ee99f8b68c98"
+              ],
+              "date": "2026-08-15",
+              "exercise_order_before": 0,
+              "exercise_order_now": 0,
+              "previous": [
+                "0a406735-60c2-5928-86ff-71fee044dfe4"
+              ],
+              "previous_date": "2026-08-06",
+              "previous_session_id": 13,
+              "prior_work_exercises_before": [
+                "上斜史密斯卧推"
+              ],
+              "prior_work_exercises_now": [
+                "上斜史密斯卧推"
+              ],
+              "prior_work_sets_before": 2,
+              "prior_work_sets_now": 2,
+              "reps_change": 1.0,
+              "rir_before": 2.0,
+              "rir_before_label": "2",
+              "rir_before_present": true,
+              "rir_change_bounds": {
+                "lower": 0.0,
+                "upper": 0.0
+              },
+              "rir_comparison": "exact",
+              "rir_now": 2.0,
+              "rir_now_label": "2",
+              "rir_now_present": true,
+              "session_id": 14
+            },
+            {
+              "current": [
+                "21ab09db-4aea-5320-9c35-e8204aa3f26e"
+              ],
+              "date": "2026-08-24",
+              "exercise_order_before": 0,
+              "exercise_order_now": 0,
+              "previous": [
+                "e2269c7f-7c0f-5de4-9458-ee99f8b68c98"
+              ],
+              "previous_date": "2026-08-15",
+              "previous_session_id": 14,
+              "prior_work_exercises_before": [
+                "上斜史密斯卧推"
+              ],
+              "prior_work_exercises_now": [
+                "上斜史密斯卧推"
+              ],
+              "prior_work_sets_before": 2,
+              "prior_work_sets_now": 2,
+              "reps_change": -1.0,
+              "rir_before": 2.0,
+              "rir_before_label": "2",
+              "rir_before_present": true,
+              "rir_change_bounds": {
+                "lower": 0.0,
+                "upper": 0.0
+              },
+              "rir_comparison": "exact",
+              "rir_now": 2.0,
+              "rir_now_label": "2",
+              "rir_now_present": true,
+              "session_id": 15
+            },
+            {
+              "current": [
+                "87a7dc83-13b4-54ec-a781-1168ee23fa75"
+              ],
+              "date": "2026-09-06",
+              "exercise_order_before": 0,
+              "exercise_order_now": 0,
+              "previous": [
+                "21ab09db-4aea-5320-9c35-e8204aa3f26e"
+              ],
+              "previous_date": "2026-08-24",
+              "previous_session_id": 15,
+              "prior_work_exercises_before": [
+                "上斜史密斯卧推"
+              ],
+              "prior_work_exercises_now": [
+                "上斜史密斯卧推"
+              ],
+              "prior_work_sets_before": 2,
+              "prior_work_sets_now": 2,
+              "reps_change": 1.0,
+              "rir_before": 2.0,
+              "rir_before_label": "2",
+              "rir_before_present": true,
+              "rir_change_bounds": {
+                "lower": 0.0,
+                "upper": 0.0
+              },
+              "rir_comparison": "exact",
+              "rir_now": 2.0,
+              "rir_now_label": "2",
+              "rir_now_present": true,
+              "session_id": 16
+            },
+            {
+              "current": [
+                "ac62ba2a-0a5b-56bd-b1a2-7a34e8432506"
+              ],
+              "date": "2026-09-15",
+              "exercise_order_before": 0,
+              "exercise_order_now": 0,
+              "previous": [
+                "87a7dc83-13b4-54ec-a781-1168ee23fa75"
+              ],
+              "previous_date": "2026-09-06",
+              "previous_session_id": 16,
+              "prior_work_exercises_before": [
+                "上斜史密斯卧推"
+              ],
+              "prior_work_exercises_now": [
+                "上斜史密斯卧推"
+              ],
+              "prior_work_sets_before": 2,
+              "prior_work_sets_now": 2,
+              "reps_change": 1.0,
+              "rir_before": 2.0,
+              "rir_before_label": "2",
+              "rir_before_present": true,
+              "rir_change_bounds": {
+                "lower": 0.0,
+                "upper": 0.0
+              },
+              "rir_comparison": "exact",
+              "rir_now": 2.0,
+              "rir_now_label": "2",
+              "rir_now_present": true,
+              "session_id": 17
+            },
+            {
+              "current": [
+                "45172632-1f63-5dc1-807f-37731c1d98d8"
+              ],
+              "date": "2026-09-24",
+              "exercise_order_before": 0,
+              "exercise_order_now": 0,
+              "previous": [
+                "ac62ba2a-0a5b-56bd-b1a2-7a34e8432506"
+              ],
+              "previous_date": "2026-09-15",
+              "previous_session_id": 17,
+              "prior_work_exercises_before": [
+                "上斜史密斯卧推"
+              ],
+              "prior_work_exercises_now": [
+                "上斜史密斯卧推"
+              ],
+              "prior_work_sets_before": 2,
+              "prior_work_sets_now": 2,
+              "reps_change": -1.0,
+              "rir_before": 2.0,
+              "rir_before_label": "2",
+              "rir_before_present": true,
+              "rir_change_bounds": {
+                "lower": 0.0,
+                "upper": 0.0
+              },
+              "rir_comparison": "exact",
+              "rir_now": 2.0,
+              "rir_now_label": "2",
+              "rir_now_present": true,
+              "session_id": 18
+            },
+            {
+              "current": [
+                "0f33b20e-7bbf-5707-bd1e-88f36d214801"
+              ],
+              "date": "2026-10-06",
+              "exercise_order_before": 0,
+              "exercise_order_now": 0,
+              "previous": [
+                "45172632-1f63-5dc1-807f-37731c1d98d8"
+              ],
+              "previous_date": "2026-09-24",
+              "previous_session_id": 18,
+              "prior_work_exercises_before": [
+                "上斜史密斯卧推"
+              ],
+              "prior_work_exercises_now": [
+                "上斜史密斯卧推"
+              ],
+              "prior_work_sets_before": 2,
+              "prior_work_sets_now": 2,
+              "reps_change": 1.0,
+              "rir_before": 2.0,
+              "rir_before_label": "2",
+              "rir_before_present": true,
+              "rir_change_bounds": {
+                "lower": 0.0,
+                "upper": 0.0
+              },
+              "rir_comparison": "exact",
+              "rir_now": 2.0,
+              "rir_now_label": "2",
+              "rir_now_present": true,
+              "session_id": 19
+            },
+            {
+              "current": [
+                "a8c93317-14ac-5256-8fb4-800d4d7bf210"
+              ],
+              "date": "2026-10-15",
+              "exercise_order_before": 0,
+              "exercise_order_now": 0,
+              "previous": [
+                "0f33b20e-7bbf-5707-bd1e-88f36d214801"
+              ],
+              "previous_date": "2026-10-06",
+              "previous_session_id": 19,
+              "prior_work_exercises_before": [
+                "上斜史密斯卧推"
+              ],
+              "prior_work_exercises_now": [
+                "上斜史密斯卧推"
+              ],
+              "prior_work_sets_before": 2,
+              "prior_work_sets_now": 2,
+              "reps_change": 1.0,
+              "rir_before": 2.0,
+              "rir_before_label": "2",
+              "rir_before_present": true,
+              "rir_change_bounds": {
+                "lower": 0.0,
+                "upper": 0.0
+              },
+              "rir_comparison": "exact",
+              "rir_now": 2.0,
+              "rir_now_label": "2",
+              "rir_now_present": true,
+              "session_id": 20
+            },
+            {
+              "current": [
+                "c8ba0c13-d626-5273-8f63-bf95faae8576"
+              ],
+              "date": "2026-10-24",
+              "exercise_order_before": 0,
+              "exercise_order_now": 0,
+              "previous": [
+                "a8c93317-14ac-5256-8fb4-800d4d7bf210"
+              ],
+              "previous_date": "2026-10-15",
+              "previous_session_id": 20,
+              "prior_work_exercises_before": [
+                "上斜史密斯卧推"
+              ],
+              "prior_work_exercises_now": [
+                "上斜史密斯卧推"
+              ],
+              "prior_work_sets_before": 2,
+              "prior_work_sets_now": 2,
+              "reps_change": -1.0,
+              "rir_before": 2.0,
+              "rir_before_label": "2",
+              "rir_before_present": true,
+              "rir_change_bounds": {
+                "lower": 0.0,
+                "upper": 0.0
+              },
+              "rir_comparison": "exact",
+              "rir_now": 2.0,
+              "rir_now_label": "2",
+              "rir_now_present": true,
+              "session_id": 21
+            },
+            {
+              "current": [
+                "c2f98ce1-17a3-527c-bb38-c2aa426a82e4"
+              ],
+              "date": "2026-11-06",
+              "exercise_order_before": 0,
+              "exercise_order_now": 0,
+              "previous": [
+                "c8ba0c13-d626-5273-8f63-bf95faae8576"
+              ],
+              "previous_date": "2026-10-24",
+              "previous_session_id": 21,
+              "prior_work_exercises_before": [
+                "上斜史密斯卧推"
+              ],
+              "prior_work_exercises_now": [
+                "上斜史密斯卧推"
+              ],
+              "prior_work_sets_before": 2,
+              "prior_work_sets_now": 2,
+              "reps_change": -1.0,
+              "rir_before": 2.0,
+              "rir_before_label": "2",
+              "rir_before_present": true,
+              "rir_change_bounds": {
+                "lower": 0.0,
+                "upper": 0.0
+              },
+              "rir_comparison": "exact",
+              "rir_now": 2.0,
+              "rir_now_label": "2",
+              "rir_now_present": true,
+              "session_id": 22
+            },
+            {
+              "current": [
+                "ea5f58c4-e63a-5a0f-91a4-ab177e3e16a7"
+              ],
+              "date": "2026-11-15",
+              "exercise_order_before": 0,
+              "exercise_order_now": 0,
+              "previous": [
+                "c2f98ce1-17a3-527c-bb38-c2aa426a82e4"
+              ],
+              "previous_date": "2026-11-06",
+              "previous_session_id": 22,
+              "prior_work_exercises_before": [
+                "上斜史密斯卧推"
+              ],
+              "prior_work_exercises_now": [
+                "上斜史密斯卧推"
+              ],
+              "prior_work_sets_before": 2,
+              "prior_work_sets_now": 2,
+              "reps_change": 1.0,
+              "rir_before": 2.0,
+              "rir_before_label": "2",
+              "rir_before_present": true,
+              "rir_change_bounds": {
+                "lower": 0.0,
+                "upper": 0.0
+              },
+              "rir_comparison": "exact",
+              "rir_now": 2.0,
+              "rir_now_label": "2",
+              "rir_now_present": true,
+              "session_id": 23
+            },
+            {
+              "current": [
+                "27cedf6e-edb5-5b7b-93fc-2a2016e1418c"
+              ],
+              "date": "2026-11-24",
+              "exercise_order_before": 0,
+              "exercise_order_now": 0,
+              "previous": [
+                "ea5f58c4-e63a-5a0f-91a4-ab177e3e16a7"
+              ],
+              "previous_date": "2026-11-15",
+              "previous_session_id": 23,
+              "prior_work_exercises_before": [
+                "上斜史密斯卧推"
+              ],
+              "prior_work_exercises_now": [
+                "上斜史密斯卧推"
+              ],
+              "prior_work_sets_before": 2,
+              "prior_work_sets_now": 2,
+              "reps_change": -1.0,
+              "rir_before": 2.0,
+              "rir_before_label": "2",
+              "rir_before_present": true,
+              "rir_change_bounds": {
+                "lower": 0.0,
+                "upper": 0.0
+              },
+              "rir_comparison": "exact",
+              "rir_now": 2.0,
+              "rir_now_label": "2",
+              "rir_now_present": true,
+              "session_id": 24
+            }
+          ],
+          "counterexample_count": 0,
+          "counterexample_dates": [],
+          "exercise": "上斜史密斯卧推",
+          "extra_prior_work_count": 0,
+          "fact_id": "3acaa66402da3e808cf1d17422bc5ffd65254073b8ed78d1c0e4657a4a256d33",
+          "lower_count": 7,
+          "missing_rir_contrasts": 0,
+          "position": 3,
+          "series_id": "6f7584b790380551a5be357e2317667ccb2e043d004b3a96a0b8787a11f4c511",
+          "summary": "上斜史密斯卧推的 17 对相邻同任务场次中，7 次次数较低；其中 0 次此前完成工作组更多，另有 0 次此前组数更多但次数未降低。记录线索不能确定原因。",
+          "support_dates": [],
+          "title": "上斜史密斯卧推（单边片重 30 kg，原第 3 组）"
+        }
+      ],
+      "reopened_exact": true,
+      "old_frozen_exact": true,
+      "knowledge_signature": "d87529de56cb3786e946beda0339ff18e78f32a9f02c5ed1db97452c0b078bd9",
+      "input_revision": {
+        "advice_profile_version": "0",
+        "catalog_data_version": "0",
+        "review_action_version": "0",
+        "source_data_version": "24",
+        "training_data_version": "144"
+      },
+      "same_input_revision_as_before": true,
+      "body_coverage": [
+        {
+          "title": "日静息心率",
+          "coverage": {
+            "comparison_basis": "complete_local_days",
+            "complete_recorded_dates": [
+              "2026-11-04",
+              "2026-11-05",
+              "2026-11-06"
+            ],
+            "complete_recorded_days": 3,
+            "observed_recorded_days": 3,
+            "partial_recorded_dates": [],
+            "partial_recorded_days": 0
+          }
+        }
+      ]
+    },
+    "clue": {
+      "report_id": "6868cd6e525b283160ed579403cc51d3d1454bcd0d3701a8b79c38924c5425b4",
+      "version": "joint-period-report-4.1.1",
+      "algorithm": "calendar-multi-period-1.1",
+      "findings": [
+        "上斜史密斯卧推。代表原第 1 组：单边 30 kg，RIR 2；本期 10 次（较上期0），记录 1 场。完整实际日期、相邻变化和覆盖见逐组记录。",
+        "绳索夹胸。代表原第 1 组：器械刻度 15 kg，RIR 2；本期 8 次（较上期-2），记录 1 场。完整实际日期、相邻变化和覆盖见逐组记录。"
+      ],
+      "focus": "下次绳索夹胸时，核对相同负荷、原组位的次数、实际 RIR 及该组开始前全场已完成的工作组（含本动作较早组）。已有 3 对相邻场次，2 次此前组数更多且次数较低，另有 1 次此前组数更多但次数未降。",
+      "focus_fact": {
+        "exercise": "绳索夹胸",
+        "fact_id": "e247c48b08770705e7ce6de32d3a78d20b2434f008ddab34f874c873758c430a",
+        "kind": "joint_observation",
+        "record_refs": [
+          "e0922d52-3c0c-5a83-9d2f-821aa37b888d",
+          "a41f9bdc-a5e2-5e06-bf29-cb0af22db462",
+          "5e7d7f36-c43f-5804-80e4-60c071b7070a",
+          "05157d8d-53e6-512a-af28-5ee56a8a22e3"
+        ],
+        "series_ids": [
+          "47f5aad64af97d36fcd1612f2a6aeaceacd696930a2eec0871cda707c27389a3"
+        ],
+        "session_ids": [
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      "clues": [
+        {
+          "action_key": "5b527dcdb6864ea896f6664d25447d1f71b49624dc36ea00e5296e9f84401ed6",
+          "contrast_count": 3,
+          "contrasts": [
+            {
+              "current": [
+                "a41f9bdc-a5e2-5e06-bf29-cb0af22db462"
+              ],
+              "date": "2026-11-14",
+              "exercise_order_before": 1,
+              "exercise_order_now": 1,
+              "previous": [
+                "e0922d52-3c0c-5a83-9d2f-821aa37b888d"
+              ],
+              "previous_date": "2026-11-07",
+              "previous_session_id": 1,
+              "prior_work_exercises_before": [
+                "上斜史密斯卧推"
+              ],
+              "prior_work_exercises_now": [
+                "上斜史密斯卧推"
+              ],
+              "prior_work_sets_before": 2,
+              "prior_work_sets_now": 4,
+              "reps_change": -2.0,
+              "rir_before": 2.0,
+              "rir_before_label": "2",
+              "rir_before_present": true,
+              "rir_change_bounds": {
+                "lower": 0.0,
+                "upper": 0.0
+              },
+              "rir_comparison": "exact",
+              "rir_now": 2.0,
+              "rir_now_label": "2",
+              "rir_now_present": true,
+              "session_id": 2
+            },
+            {
+              "current": [
+                "5e7d7f36-c43f-5804-80e4-60c071b7070a"
+              ],
+              "date": "2026-11-21",
+              "exercise_order_before": 1,
+              "exercise_order_now": 1,
+              "previous": [
+                "a41f9bdc-a5e2-5e06-bf29-cb0af22db462"
+              ],
+              "previous_date": "2026-11-14",
+              "previous_session_id": 2,
+              "prior_work_exercises_before": [
+                "上斜史密斯卧推"
+              ],
+              "prior_work_exercises_now": [
+                "上斜史密斯卧推"
+              ],
+              "prior_work_sets_before": 4,
+              "prior_work_sets_now": 6,
+              "reps_change": 2.0,
+              "rir_before": 2.0,
+              "rir_before_label": "2",
+              "rir_before_present": true,
+              "rir_change_bounds": {
+                "lower": 0.0,
+                "upper": 0.0
+              },
+              "rir_comparison": "exact",
+              "rir_now": 2.0,
+              "rir_now_label": "2",
+              "rir_now_present": true,
+              "session_id": 3
+            },
+            {
+              "current": [
+                "05157d8d-53e6-512a-af28-5ee56a8a22e3"
+              ],
+              "date": "2026-11-28",
+              "exercise_order_before": 1,
+              "exercise_order_now": 1,
+              "previous": [
+                "5e7d7f36-c43f-5804-80e4-60c071b7070a"
+              ],
+              "previous_date": "2026-11-21",
+              "previous_session_id": 3,
+              "prior_work_exercises_before": [
+                "上斜史密斯卧推"
+              ],
+              "prior_work_exercises_now": [
+                "上斜史密斯卧推"
+              ],
+              "prior_work_sets_before": 6,
+              "prior_work_sets_now": 8,
+              "reps_change": -2.0,
+              "rir_before": 2.0,
+              "rir_before_label": "2",
+              "rir_before_present": true,
+              "rir_change_bounds": {
+                "lower": 0.0,
+                "upper": 0.0
+              },
+              "rir_comparison": "exact",
+              "rir_now": 2.0,
+              "rir_now_label": "2",
+              "rir_now_present": true,
+              "session_id": 4
+            }
+          ],
+          "counterexample_count": 1,
+          "counterexample_dates": [
+            "2026-11-21"
+          ],
+          "exercise": "绳索夹胸",
+          "extra_prior_work_count": 2,
+          "fact_id": "ecbd3ea6cc55746b3b69144219811bccd225b27b87e36774de40211568022fd7",
+          "lower_count": 2,
+          "missing_rir_contrasts": 0,
+          "position": 1,
+          "series_id": "47f5aad64af97d36fcd1612f2a6aeaceacd696930a2eec0871cda707c27389a3",
+          "summary": "绳索夹胸的 3 对相邻同任务场次中，2 次次数较低；其中 2 次此前完成工作组更多，另有 1 次此前组数更多但次数未降低。记录线索不能确定原因。",
+          "support_dates": [
+            "2026-11-14",
+            "2026-11-28"
+          ],
+          "title": "绳索夹胸（machine_setting 15 kg，原第 1 组）"
+        }
+      ],
+      "reopened_exact": true,
+      "old_frozen_exact": true,
+      "knowledge_signature": "d87529de56cb3786e946beda0339ff18e78f32a9f02c5ed1db97452c0b078bd9",
+      "input_revision": {
+        "advice_profile_version": "0",
+        "catalog_data_version": "0",
+        "review_action_version": "0",
+        "source_data_version": "0",
+        "training_data_version": "40"
+      },
+      "same_input_revision_as_before": true,
+      "body_coverage": []
+    }
+  }
+}

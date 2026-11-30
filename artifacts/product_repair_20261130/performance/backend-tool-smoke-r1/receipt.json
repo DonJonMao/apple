@@ -1,0 +1,277 @@
+{
+  "complete": true,
+  "data": "synthetic_only",
+  "smoke_only": true,
+  "fixture": "synthetic-product-repair-backend-smoke-20261130",
+  "source": "/home/sn_maozhifang/.cache/healthzip-product-repair-20261130/backend-smoke-input-r1.sqlite3",
+  "source_root": "/home/sn_maozhifang/.cache/healthzip-product-repair-20261130/backend-smoke-source-r1",
+  "expected_commit": null,
+  "workspace": "/home/sn_maozhifang/.cache/healthzip-product-repair-20261130/backend-week-f_vy6rw2",
+  "before_raw_tables": {
+    "health_sample": {
+      "rows": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "source_revision": {
+      "rows": 39,
+      "sha256": "3427ede6f41102e9272ea81253094398394bde86a2eba2f61f02c4a6651be9f6"
+    },
+    "strength_session": {
+      "rows": 3,
+      "sha256": "302b7f643fee192dd170afe3cd1c495e4e1cc28d4effc48eb35f8f910959650d"
+    },
+    "strength_set": {
+      "rows": 9,
+      "sha256": "09f3eee254909b3620619348fb145998f0cad25d0ff2dbacbc4314da03fb387a"
+    },
+    "training_event": {
+      "rows": 19,
+      "sha256": "54a10e2788a513a2b034c2d103d234b0c646ef1e22f0c1e6245df49b73660a53"
+    },
+    "training_session_exercise": {
+      "rows": 3,
+      "sha256": "538534f87cdd3135394d3e1072332d884151d1c1e432c72aacbfe7500ca8fc88"
+    },
+    "subjective_log": {
+      "rows": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "body_measurement": {
+      "rows": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "phases": [
+    {
+      "phase": "generation",
+      "command": [
+        "/home/sn_maozhifang/apple/.venv/bin/python",
+        "/home/sn_maozhifang/.cache/healthzip-product-repair-20261130/backend-smoke-source-r1/tools/product_repair_backend_benchmark.py",
+        "--worker-phase",
+        "generation",
+        "--database",
+        "/home/sn_maozhifang/.cache/healthzip-product-repair-20261130/backend-week-f_vy6rw2/synthetic.sqlite3",
+        "--knowledge-root",
+        "/home/sn_maozhifang/.cache/healthzip-product-repair-20261130/public-knowledge",
+        "--output",
+        "/home/sn_maozhifang/apple/artifacts/product_repair_20261130/performance/backend-tool-smoke-r1",
+        "--cutoff",
+        "2026-11-29T23:00:00+08:00",
+        "--period",
+        "week",
+        "--warm",
+        "2",
+        "--cache-root",
+        "/home/sn_maozhifang/.cache/healthzip-product-repair-20261130",
+        "--concurrent-load",
+        "smoke only; fixed development snapshot on shared host; root and browser work may overlap",
+        "--smoke",
+        "--expected-source-manifest",
+        "/home/sn_maozhifang/.cache/healthzip-product-repair-20261130/backend-smoke-source-r1/expected-source-manifest.json"
+      ],
+      "exit_code": 0,
+      "wall_seconds": 4.925044775009155,
+      "peak_tree_rss_kib": 58136.0
+    },
+    {
+      "phase": "read",
+      "command": [
+        "/home/sn_maozhifang/apple/.venv/bin/python",
+        "/home/sn_maozhifang/.cache/healthzip-product-repair-20261130/backend-smoke-source-r1/tools/product_repair_backend_benchmark.py",
+        "--worker-phase",
+        "read",
+        "--database",
+        "/home/sn_maozhifang/.cache/healthzip-product-repair-20261130/backend-week-f_vy6rw2/synthetic.sqlite3",
+        "--knowledge-root",
+        "/home/sn_maozhifang/.cache/healthzip-product-repair-20261130/public-knowledge",
+        "--output",
+        "/home/sn_maozhifang/apple/artifacts/product_repair_20261130/performance/backend-tool-smoke-r1",
+        "--cutoff",
+        "2026-11-29T23:00:00+08:00",
+        "--period",
+        "week",
+        "--warm",
+        "2",
+        "--cache-root",
+        "/home/sn_maozhifang/.cache/healthzip-product-repair-20261130",
+        "--concurrent-load",
+        "smoke only; fixed development snapshot on shared host; root and browser work may overlap",
+        "--smoke",
+        "--expected-source-manifest",
+        "/home/sn_maozhifang/.cache/healthzip-product-repair-20261130/backend-smoke-source-r1/expected-source-manifest.json"
+      ],
+      "exit_code": 0,
+      "wall_seconds": 0.6039564460515976,
+      "peak_tree_rss_kib": 43716.0
+    },
+    {
+      "phase": "audit",
+      "command": [
+        "/home/sn_maozhifang/apple/.venv/bin/python",
+        "/home/sn_maozhifang/.cache/healthzip-product-repair-20261130/backend-smoke-source-r1/tools/product_repair_backend_benchmark.py",
+        "--worker-phase",
+        "audit",
+        "--database",
+        "/home/sn_maozhifang/.cache/healthzip-product-repair-20261130/backend-week-f_vy6rw2/synthetic.sqlite3",
+        "--knowledge-root",
+        "/home/sn_maozhifang/.cache/healthzip-product-repair-20261130/public-knowledge",
+        "--output",
+        "/home/sn_maozhifang/apple/artifacts/product_repair_20261130/performance/backend-tool-smoke-r1",
+        "--cutoff",
+        "2026-11-29T23:00:00+08:00",
+        "--period",
+        "week",
+        "--warm",
+        "2",
+        "--cache-root",
+        "/home/sn_maozhifang/.cache/healthzip-product-repair-20261130",
+        "--concurrent-load",
+        "smoke only; fixed development snapshot on shared host; root and browser work may overlap",
+        "--smoke",
+        "--expected-source-manifest",
+        "/home/sn_maozhifang/.cache/healthzip-product-repair-20261130/backend-smoke-source-r1/expected-source-manifest.json"
+      ],
+      "exit_code": 0,
+      "wall_seconds": 0.8046351745724678,
+      "peak_tree_rss_kib": 63644.0
+    }
+  ],
+  "warm_samples_requested": 2,
+  "original_files_before": {
+    "backend-smoke-input-r1.sqlite3": {
+      "bytes": 1191936,
+      "sha256": "80c1d67f419c5fb2898a01ae04e563ac83d722e780a46dff0fb8ce62bd9cb00d"
+    },
+    "backend-smoke-input-r1.sqlite3-wal": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "shared_knowledge_root": "/home/sn_maozhifang/.cache/healthzip-product-repair-20261130/public-knowledge",
+  "shared_knowledge_authority_before": [
+    "knowledge-authority-revision-1",
+    "/home/sn_maozhifang/.cache/healthzip-product-repair-20261130/public-knowledge",
+    [
+      "sources",
+      [
+        66306,
+        1170199486
+      ],
+      [
+        "12a653badbd04d1eb5d9b7e20e03f281",
+        2614,
+        "knowledge-authority-revision-1",
+        "3c55acdd19225c5976d02f245f353b0a89b7fc5303dd7bf9969f3b896bcfbd00"
+      ],
+      "3c55acdd19225c5976d02f245f353b0a89b7fc5303dd7bf9969f3b896bcfbd00",
+      "9c3642db419fdeef20c43e876432bd93ce1cb54828a7775ee4bafd91933f6e80"
+    ],
+    [
+      "theories",
+      [
+        66306,
+        1170199487
+      ],
+      [
+        "c7d18e340bc34863b5cf66803b27ace4",
+        428,
+        "knowledge-authority-revision-1",
+        "9fd7ef4d304d545004794ac953986953e6907fd0f1bdbe8bb9271475f68132b7"
+      ],
+      "9fd7ef4d304d545004794ac953986953e6907fd0f1bdbe8bb9271475f68132b7",
+      "b8a66399afbb7aa3d11cea225541548c148b537b2b57cc5a7fb9c0592519b4e1"
+    ]
+  ],
+  "platform": "Linux-5.15.0-25-generic-aarch64-with-glibc2.35",
+  "cpu_count": 192,
+  "memory": "MemTotal:       2109313276 kB",
+  "concurrent_load": "smoke only; fixed development snapshot on shared host; root and browser work may overlap",
+  "os_cache_cleared": false,
+  "physical_device": "shared host",
+  "remote_model": "not configured",
+  "started_at_utc": "2026-11-30T06:56:12.302363+00:00",
+  "expected_source_manifest": "/home/sn_maozhifang/.cache/healthzip-product-repair-20261130/backend-smoke-source-r1/expected-source-manifest.json",
+  "shared_knowledge_authority_after": [
+    "knowledge-authority-revision-1",
+    "/home/sn_maozhifang/.cache/healthzip-product-repair-20261130/public-knowledge",
+    [
+      "sources",
+      [
+        66306,
+        1170199486
+      ],
+      [
+        "12a653badbd04d1eb5d9b7e20e03f281",
+        2614,
+        "knowledge-authority-revision-1",
+        "3c55acdd19225c5976d02f245f353b0a89b7fc5303dd7bf9969f3b896bcfbd00"
+      ],
+      "3c55acdd19225c5976d02f245f353b0a89b7fc5303dd7bf9969f3b896bcfbd00",
+      "9c3642db419fdeef20c43e876432bd93ce1cb54828a7775ee4bafd91933f6e80"
+    ],
+    [
+      "theories",
+      [
+        66306,
+        1170199487
+      ],
+      [
+        "c7d18e340bc34863b5cf66803b27ace4",
+        428,
+        "knowledge-authority-revision-1",
+        "9fd7ef4d304d545004794ac953986953e6907fd0f1bdbe8bb9271475f68132b7"
+      ],
+      "9fd7ef4d304d545004794ac953986953e6907fd0f1bdbe8bb9271475f68132b7",
+      "b8a66399afbb7aa3d11cea225541548c148b537b2b57cc5a7fb9c0592519b4e1"
+    ]
+  ],
+  "shared_knowledge_authority_unchanged": true,
+  "after_raw_tables": {
+    "health_sample": {
+      "rows": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "source_revision": {
+      "rows": 39,
+      "sha256": "3427ede6f41102e9272ea81253094398394bde86a2eba2f61f02c4a6651be9f6"
+    },
+    "strength_session": {
+      "rows": 3,
+      "sha256": "302b7f643fee192dd170afe3cd1c495e4e1cc28d4effc48eb35f8f910959650d"
+    },
+    "strength_set": {
+      "rows": 9,
+      "sha256": "09f3eee254909b3620619348fb145998f0cad25d0ff2dbacbc4314da03fb387a"
+    },
+    "training_event": {
+      "rows": 19,
+      "sha256": "54a10e2788a513a2b034c2d103d234b0c646ef1e22f0c1e6245df49b73660a53"
+    },
+    "training_session_exercise": {
+      "rows": 3,
+      "sha256": "538534f87cdd3135394d3e1072332d884151d1c1e432c72aacbfe7500ca8fc88"
+    },
+    "subjective_log": {
+      "rows": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "body_measurement": {
+      "rows": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "original_files_after": {
+    "backend-smoke-input-r1.sqlite3": {
+      "bytes": 1191936,
+      "sha256": "80c1d67f419c5fb2898a01ae04e563ac83d722e780a46dff0fb8ce62bd9cb00d"
+    },
+    "backend-smoke-input-r1.sqlite3-wal": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "raw_source_tables_unchanged": true,
+  "original_fixture_files_unchanged": true,
+  "source_unchanged_across_all_phases": true,
+  "finished_at_utc": "2026-11-30T06:56:19.084666+00:00"
+}

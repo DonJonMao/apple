@@ -1,0 +1,51 @@
+--- /home/sn_maozhifang/.cache/healthzip-product-repair-20261130/final-90de32e/tools/product_repair_browser_benchmark.py
++++ /home/sn_maozhifang/apple/artifacts/product_repair_20261130/performance/browser-final/driver-repair/product_repair_browser_benchmark_adapter.py
+@@ -21,7 +21,7 @@
+ 
+ from playwright.sync_api import sync_playwright
+ 
+-ROOT = Path(__file__).resolve().parents[1]
++ROOT = Path('/home/sn_maozhifang/.cache/healthzip-product-repair-20261130/final-90de32e')
+ sys.path.insert(0, str(ROOT / "tests/training"))
+ from followup_history_interaction import PAINTED, prepare  # noqa: E402
+ from followup_page_benchmark import summarize  # noqa: E402
+@@ -69,9 +69,17 @@
+     # the same exercise and load. Resolve the actual visible plotted identity
+     # against frozen values rather than assuming its index remains zero.
+     plotted = page.locator(".js-plotly-plot").evaluate("e=>({x:Array.from(e.data[0].x),y:Array.from(e.data[0].y)})")
++    widget = page.locator(".js-plotly-plot").evaluate("""e=>{for(let node=e;node;node=node.parentElement){
++        const key=[...node.classList].find(value=>value.startsWith('st-key-multi_period_plot-'));
++        if(key){const match=key.match(/-([a-f0-9]{64})$/);if(match)return {key,series_id:match[1]};}}
++        throw new Error('No frozen Plotly series identity on current chart');}""")
++    assert report_id in widget["key"], "chart widget must belong to the current frozen report"
+     series = next((series for series in reading.get("multi_period", {}).get("strength", [])
+-                   if {"x": [p["date"] for p in series.get("points", []) if p.get("value") is not None],
+-                       "y": [p["value"] for p in series.get("points", []) if p.get("value") is not None]} == plotted), None)
++                   if series["series_id"] == widget["series_id"]), None)
++    assert series is not None, "visible widget series must exist in this frozen report"
++    expected_plot = {"x": [p["date"] for p in series["points"] if p.get("value") is not None],
++                     "y": [p["value"] for p in series["points"] if p.get("value") is not None]}
++    assert plotted == expected_plot, "all actual plotted values must match this exact frozen series"
+     if series is None:
+         raise AssertionError("acceptance fixture must retain a selectable actual training series")
+     expected_point = [p for p in series["points"] if p.get("value") is not None][-1]
+@@ -82,6 +90,9 @@
+     assert original
+     box = marker.bounding_box()
+     assert box and box["width"] > 0 and box["height"] > 0
++    page.locator(".js-plotly-plot").evaluate("""e=>{window.__nativePointEvents=[];
++        for(const kind of ['plotly_click','plotly_selected'])e.on(kind,value=>window.__nativePointEvents.push({
++            kind,points:(value?.points??[]).map(p=>({point_index:p.pointIndex,x:p.x,y:p.y}))}));}""")
+     page.mouse.click(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
+     page.wait_for_function("s=>{const e=document.querySelector('[data-hz-selected-session-id]');return e&&e.dataset.hzSelectedSessionId===s.session&&e.dataset.hzSelectedReportId===s.report}",
+         arg={"session": str(expected_point["session_id"]), "report": report_id}, timeout=60000)
+@@ -90,6 +101,9 @@
+     page.get_by_test_id("stStatusWidget").wait_for(state="hidden", timeout=30000)
+     return {"report_id": report_id, "session_id": str(expected_point["session_id"]),
+             "selected_series_id": series["series_id"], "actual_plotted_values": plotted,
++            "visible_plotly_widget_key": widget["key"],
++            "expected_last_point_index": len(expected_plot["x"]) - 1,
++            "actual_native_point_events": page.evaluate("window.__nativePointEvents"),
+             "selected_set_count": len(shown), "selected_set_ids": shown,
+             "input": "actual mouse click at SVG plot marker", "content_ref": stored["content_ref"]}
+ 

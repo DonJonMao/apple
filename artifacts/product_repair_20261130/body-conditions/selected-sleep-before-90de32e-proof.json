@@ -1,0 +1,20 @@
+{
+  "complete": true,
+  "data": "synthetic_only",
+  "source_commit": "90de32e3df36b5aec2f30d1798ac9583f9e542a5",
+  "module": "/home/sn_maozhifang/.cache/healthzip-product-repair-20261130/final-90de32e/src/healthzip/ui/body_workspace.py",
+  "source_sha256": "947f77433991fa1545b7728b7d3d677c8f436d3aaf664d75a00ab302f151f4c4",
+  "baseline_failure_reproduced": true,
+  "exception_type": "KeyError",
+  "exception_message": "'id'",
+  "exception_trace": [
+    "File \"/home/sn_maozhifang/.cache/healthzip-product-repair-20261130/tmpof7pjdu7/03484db1d6d3077204b661bff0bd187d\", line 10, in <module>\n    _metric_chart(s,'min','sleep-real',kind='sleep_stage')",
+    "File \"/home/sn_maozhifang/.cache/healthzip-product-repair-20261130/final-90de32e/src/healthzip/ui/body_workspace.py\", line 357, in _metric_chart\n    refs = \",\".join(str(o[\"id\"]) for o in shown[index].get(\"observations\", []))\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+    "File \"/home/sn_maozhifang/.cache/healthzip-product-repair-20261130/final-90de32e/src/healthzip/ui/body_workspace.py\", line 357, in <genexpr>\n    refs = \",\".join(str(o[\"id\"]) for o in shown[index].get(\"observations\", []))\n                        ~^^^^^^"
+  ],
+  "method": "standalone AppTest with outer and script-level frozen90 import path assertions",
+  "prior_trials": {
+    "pytest_passed": "conftest forces current src, not a valid historical source run",
+    "strict_expected_exception_trial": "correctly reached90 KeyError id, outer assertion used UI element.type instead of exception proto.type"
+  }
+}

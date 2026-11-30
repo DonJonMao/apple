@@ -1,0 +1,66 @@
+{
+  "scale": "1m",
+  "rerun": "r2",
+  "tested_product_commit": "90de32e3df36b5aec2f30d1798ac9583f9e542a5",
+  "source_root": "/home/sn_maozhifang/.cache/healthzip-product-repair-20261130/final-90de32e",
+  "source_before": {
+    "files_checked": 584,
+    "changed": [],
+    "expected_manifest_sha256": "387fc3ccdc71e86ea6ed5fdc9dd139f81b5712241a11c2edf13f1418ab1e36c6",
+    "adapter_sha256": "a0aaa7d12e815da749cbb51f5068079916538ef32ddee3a6c45a007136d9a67f",
+    "original_driver_sha256": "a4fd7754313548b267716d1b72a5648d6a46cc96a98bf75b2c96e394bd2bce8e"
+  },
+  "database": "/tmp/healthzip-product-benchmark/synthetic-1000000.sqlite3",
+  "adapter_manifest": "/home/sn_maozhifang/apple/artifacts/product_repair_20261130/performance/browser-final/driver-repair/adapter-manifest.json",
+  "preserved_failed_output": "/home/sn_maozhifang/apple/artifacts/product_repair_20261130/performance/browser-final/browser-1m-week",
+  "approval": "root reviewed narrow.diff and manifest and authorized fresh complete rerun after original controller terminal exit1",
+  "concurrent_load": "two adapter browser scale controllers in parallel with remaining formal backend benchmarks and full-regression followup on shared host; personal browser completed; OS cache retained",
+  "runs": [
+    {
+      "period": "week",
+      "output": "/home/sn_maozhifang/apple/artifacts/product_repair_20261130/performance/browser-final/browser-1m-week-r2",
+      "command": [
+        "/home/sn_maozhifang/apple/.venv/bin/python",
+        "/home/sn_maozhifang/apple/artifacts/product_repair_20261130/performance/browser-final/driver-repair/product_repair_browser_benchmark_adapter.py",
+        "--database",
+        "/tmp/healthzip-product-benchmark/synthetic-1000000.sqlite3",
+        "--shared-knowledge-root",
+        "/home/sn_maozhifang/.cache/healthzip-product-repair-20261130/public-knowledge",
+        "--source-root",
+        "/home/sn_maozhifang/.cache/healthzip-product-repair-20261130/final-90de32e",
+        "--output",
+        "/home/sn_maozhifang/apple/artifacts/product_repair_20261130/performance/browser-final/browser-1m-week-r2",
+        "--period",
+        "week",
+        "--cutoff",
+        "2026-11-22T00:00:00+08:00",
+        "--warm",
+        "30",
+        "--concurrent-load",
+        "two adapter browser scale controllers in parallel with remaining formal backend benchmarks and full-regression followup on shared host; personal browser completed; OS cache retained"
+      ],
+      "started_unix": 1796022615.0038686,
+      "host_load_before": [
+        19.09228515625,
+        27.046875,
+        26.14013671875
+      ],
+      "pid": 4126113,
+      "exit_code": 1,
+      "wall_seconds": 321.75245928764343,
+      "host_load_after": [
+        34.2958984375,
+        29.7265625,
+        27.3408203125
+      ]
+    }
+  ],
+  "complete": false,
+  "source_before_week": {
+    "files_checked": 584,
+    "changed": [],
+    "expected_manifest_sha256": "387fc3ccdc71e86ea6ed5fdc9dd139f81b5712241a11c2edf13f1418ab1e36c6",
+    "adapter_sha256": "a0aaa7d12e815da749cbb51f5068079916538ef32ddee3a6c45a007136d9a67f",
+    "original_driver_sha256": "a4fd7754313548b267716d1b72a5648d6a46cc96a98bf75b2c96e394bd2bce8e"
+  }
+}
