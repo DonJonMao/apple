@@ -1,0 +1,160 @@
+"""Reading labels preserve the exact meaning of frozen observations."""
+from collections import defaultdict
+
+from healthzip.science.contracts import canonical_hash, instant
+
+
+def number(value):
+    return f"{value:g}" if type(value) in (int, float) else str(value)
+
+
+def rir_bounds(point):
+    interval = point.get("rir_interval") or {}
+    if interval:
+        return interval.get("lower"), interval.get("upper")
+    value = point.get("rir")
+    if point.get("rir_qualifier") == "at_least":
+        return value, None
+    return value, value
+
+
+def rir_present(point):
+    return any(value is not None for value in rir_bounds(point))
+
+
+def rir_label(point):
+    low, high = rir_bounds(point)
+    if low is not None and low == high:
+        return number(low)
+    if low is not None and high is None:
+        return "≥" + number(low)
+    if low is None and high is not None:
+        return "≤" + number(high)
+    if low is not None and high is not None:
+        return number(low) + "–" + number(high)
+    return "未填"
+
+
+def action_key(series):
+    return canonical_hash([series.get("exercise_id"), series.get("condition_key"),
+        series.get("load_basis"), series.get("load"), series.get("set_type")])
+
+
+def _strength_context(item):
+    trajectory = item.get("trajectory") or {}
+    code = trajectory.get("code")
+    calendar = item.get("periods", [])
+    periods = [period for period in calendar if period.get("value") is not None]
+    counts = trajectory.get("transition_counts") or {}
+    if not periods:
+        return "条件或实际记录不足，方向未知。"
+    values = [period["value"] for period in periods]
+    if code in {"single_fall", "single_rise"}:
+        prefix = next((i for i, value in enumerate(values) if value != values[0]), len(values))
+        tail = len(values) - prefix
+        if tail == 1:
+            current = bool(calendar) and calendar[-1].get("value") is not None
+            dates = sorted({str(record.get("date") or record.get("occurred_at") or "")[:10]
+                for record in periods[-1].get("records", [])} - {""})
+            date = dates[-1] if dates else periods[-1].get("start", "")[:10]
+            when = "本期" if current else f"最近有记录的 {date} 对应期"
+            text = f"前 {prefix} 期均 {number(values[0])} 次，{when}首次{'少' if code == 'single_fall' else '多'} {number(abs(values[-1]-values[0]))} 次；未见反复{'下降' if code == 'single_fall' else '上升'}。"
+            return text if current else text + "本期缺少可比记录。"
+        return f"只改变一次至 {number(values[-1])} 次，此后 {tail} 期同值。"
+    stages = trajectory.get("stages") or []
+    if len(stages) == 2 and all(stage.get("median") is not None for stage in stages) and code not in {"gapped", "sparse"}:
+        a, b = stages
+        relation = "高于" if b["median"] > a["median"] else "低于" if b["median"] < a["median"] else "等于"
+        result = f"近 {b['effective_periods']} 期中位数 {number(b['median'])} 次，{relation}前 {a['effective_periods']} 期 {number(a['median'])} 次。"
+        if code in {"stepwise_rising", "stepwise_falling"}:
+            result += f"其中 {counts.get('level', 0)} 次持平，变化分步发生。"
+        return result
+    if code == "gapped":
+        return "中间存在缺期，只比较有记录的日期，不推断连续走势。"
+    return "完整实际日期、相邻变化和覆盖见逐组记录。"
+
+
+def _current_comparable_points(item):
+    periods = item.get("periods") or []
+    if not periods:
+        return []
+    period = periods[-1]
+    start, end = period["start"], period.get("observed_end") or period["end"]
+    return [point for point in item.get("points", []) if point.get("comparison_eligible")
+        and (instant(start) <= instant(point["occurred_at"]) < instant(end) if point.get("occurred_at")
+            else start[:10] <= point["date"] <= end[:10])]
+
+
+def strength_findings(series):
+    """Pool presentation only; original set trajectories remain independent."""
+    groups = defaultdict(list)
+    for item in series:
+        groups[action_key(item)].append(item)
+    findings = []
+    for items in groups.values():
+        items.sort(key=lambda item: (item.get("position") or 0, item["series_id"]))
+        first = items[0]
+        changes = [(item.get("comparison") or {}).get("difference") for item in items]
+        signs = {0 if value == 0 else 1 if value > 0 else -1 for value in changes if value is not None}
+        if len(signs) > 1:
+            detail = "；".join(f"原第 {item['position']} 组" + (
+                f"比上期{'增加' if change > 0 else '减少' if change < 0 else '持平'} {number(abs(change))} 次"
+                if change is not None else "缺少上期可比记录") for item, change in zip(items, changes))
+            prefix = first["exercise"] + "各组变化分化：" + detail + "。"
+        elif len(items) > 1 and len(signs) == 1 and all(value is not None for value in changes):
+            direction = {1: "增加", -1: "减少", 0: "持平"}[next(iter(signs))]
+            prefix = f"{first['exercise']}的 {len(items)} 个可比原组位次数均{direction}。"
+        else:
+            prefix = first["exercise"] + "。"
+        latest = _current_comparable_points(first)[-1:]
+        comparison = first.get("comparison") or {}
+        current = comparison.get("current")
+        change = comparison.get("difference")
+        basis = {"plates_per_side_kg": "单边", "external_total_kg": "合计外重", "assistance_setting": "辅助负荷",
+            "per_dumbbell_kg": "每只", "machine_setting": "器械刻度"}.get(first.get("load_basis"), first.get("load_basis") or "负荷口径未知")
+        load_value = latest[0].get("recorded_load") if latest else None
+        load_unit = latest[0].get("recorded_unit") if latest else None
+        if load_value is None and latest:
+            load_value, load_unit = latest[0].get("load", first.get("load")), latest[0].get("unit")
+        load = f"{basis} {number(load_value)} {load_unit or '单位未记录'}，" if load_value is not None else ""
+        delta = f"（较上期{'+' if change > 0 else ''}{number(change)}）" if change is not None else "（缺少上期配对）"
+        count = (first.get("periods") or [{}])[-1].get("session_count", 0)
+        if latest and current is not None:
+            if count == 1:
+                actual = f"代表原第 {first['position']} 组：{load}RIR {rir_label(latest[0])}；本期 {number(current)} 次{delta}，记录 1 场。"
+            else:
+                actual = (f"代表原第 {first['position']} 组：{load}本期场次代表值 {number(current)} 次 / {count} 场{delta}；"
+                    f"最近实际 {latest[0]['date']} 为 {number(latest[0]['value'])} 次、RIR {rir_label(latest[0])}。")
+        else:
+            actual = "本期缺少可唯一比较的原组；实际日期与原值仍保留。"
+        findings.append(prefix + actual + _strength_context(first))
+    return findings
+
+
+def focus_from_facts(strength, body, context):
+    clues = context.get("grouped_clues") or context.get("clues") or []
+    relevant = sorted([clue for clue in clues if clue.get("extra_prior_work_count", 0) > 0], key=lambda clue: (-clue.get("extra_prior_work_count", 0),
+        -clue.get("counterexample_count", 0), -clue.get("contrast_count", 0),
+        tuple(sorted(clue.get("series_ids") or [clue.get("series_id", "")])),
+        tuple(sorted(ref for pair in clue["contrasts"] for field in ("previous", "current") for ref in pair[field]))))
+    if relevant:
+        clue = relevant[0]
+        contrasts = clue["contrasts"]
+        text = (f"下次{clue['exercise']}时，核对相同负荷、原组位的次数、实际 RIR 及该组开始前全场已完成的工作组（含本动作较早组）。"
+            f"已有 {clue['contrast_count']} 对相邻场次，{clue['extra_prior_work_count']} 次此前组数更多且次数较低，"
+            f"另有 {clue['counterexample_count']} 次此前组数更多但次数未降。")
+        return text, {"fact_id": clue["fact_id"], "kind": "joint_observation", "exercise": clue["exercise"],
+            "series_ids": clue.get("series_ids", [clue["series_id"]]),
+            "record_refs": list(dict.fromkeys(ref for pair in contrasts for name in ("previous", "current") for ref in pair[name])),
+            "session_ids": list(dict.fromkeys(sid for pair in contrasts for sid in (pair["previous_session_id"], pair["session_id"]))) }
+    if strength:
+        item = sorted(strength, key=lambda item: (item.get("position") != 1, item["series_id"]))[0]
+        return f"下次{item['exercise']}时，核对相同负荷与原组位的次数和实际 RIR；现有共同记录不足以提出更具体的线索。", {
+            "fact_id": item["series_id"], "kind": "training_record", "series_ids": [item["series_id"]],
+            "record_refs": [ref for point in item["points"] for ref in point["record_refs"]],
+            "session_ids": list(dict.fromkeys(point["session_id"] for point in item["points"]))}
+    if body:
+        item = body[0]
+        return f"下期核对{item['title']}的同来源日期、完整日覆盖与测量条件。", {
+            "fact_id": item["series_id"], "kind": "body_record", "series_ids": [item["series_id"]], "session_ids": []}
+    return "下期先核对当前范围与已导入记录日期，补充缺少的实际记录。", {"kind": "coverage_gap", "session_ids": []}

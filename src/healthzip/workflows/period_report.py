@@ -35,7 +35,7 @@ BODY = ("STATE-SLEEP-MAIN", "STATE-SLEEP-24H", "STATE-SLEEP-COVERAGE", "STATE-SL
         "ENERGY-RECORD-COVERAGE", "ENERGY-IDENTIFIABILITY")
 
 
-REPORT_VERSION = "joint-period-report-4.0.0"
+REPORT_VERSION = "joint-period-report-4.1.1"
 
 
 def _fast_json_compatible(value):
@@ -209,6 +209,10 @@ def _assemble(repo, analysis, period, knowledge_root, before, knowledge_before, 
         "knowledge_signature": knowledge_before[0], "knowledge_signature_algorithm": knowledge_before[1]}
     from healthzip.knowledge.claim_status import frozen_claim_references
     payload["current_claim_refs"] = frozen_claim_references(questions=questions, runs=())
+    attached, help_items = _report_source_bindings(payload)
+    payload["reading_evidence_bindings"] = [{"fact_id": fact_id, "claim_id": item["claim_id"], "version": item["version"]}
+        for fact_id, items in attached.items() for item in items]
+    payload["reading_evidence_help"] = [{key: item[key] for key in ("question_id", "claim_id", "version")} for item in help_items]
     temporary_failures = any(q.get("evidence", {}).get("status") == "service_failure" for q in questions)
     return payload, render_report(repo, payload), temporary_failures
 
@@ -568,15 +572,63 @@ def _association_lines(association):
     return lines
 
 
-def _series_lines(series, empty):
+def _report_source_bindings(report):
+    """Attach reviewed uses to actual facts; broad background stays in details.
+
+    This is a display selection after retrieval's authority, population, protocol
+    and usage checks. It cannot grant a new permission or drop frozen evidence.
+    """
+    from healthzip.knowledge.topics import answer_evidence
+    multi = report["multi_period"]
+    result, help_items, shown = {}, [], set()
+    uses = {
+        "direct_recorded_rir_definition": "strength", "direct_recorded_rir_prediction_limits": "strength",
+        "population_repetition_load_model_limits": "strength", "record_actual_measurement_context": "resting_heart_rate_bpm",
+        "training_response_interpretation_limits": "hrv_sdnn_ms", "within_window_missingness_not_absent_days": "hrv_sdnn_ms",
+    }
+    claims = {
+        "FOLLOWUP-SETS-NOT-STIMULUS": "strength", "V15-CLAIM-LOAD-REPETITION-COMPARISON-IDENTITY": "strength",
+        "MASTER-PROGRESSION-GOAL": "strength", "FOLLOWUP-RHR-WEAR-COMPARABILITY": "resting_heart_rate_bpm",
+        "FOLLOWUP-SDNN-PERFORMANCE-CONTEXT": "hrv_sdnn_ms", "MASTER-SLEEP-DIARY-FOLLOWUP": "sleep_stage",
+        "HC-CARTER-HRV-USE": "hrv_sdnn_ms",
+    }
+    for question in report.get("questions", []):
+        for item in answer_evidence(question):
+            identity = item["claim_id"], item["version"]
+            if identity in shown:
+                continue
+            shown.add(identity)
+            targets = {uses.get((binding.get("target_claim") or {}).get("scope", {}).get("use"))
+                for binding in item.get("answer_bindings", []) if binding.get("answer_complete") is True
+                and binding.get("target_coverage_complete") is True}
+            targets.add(claims.get(item["claim_id"]))
+            targets.discard(None)
+            candidates = [series for kind in ("strength", "body") for series in multi.get(kind, [])
+                if (kind == "strength" and "strength" in targets) or series.get("metric") in targets]
+            if candidates:
+                # One concrete fact anchors a method, while every original claim
+                # and all independently relevant methods remain in frozen detail.
+                target = candidates[0]
+                result.setdefault(target["series_id"], []).append(item)
+            else:
+                help_items.append({"question_id": question["id"], **item})
+    return result, help_items
+
+
+def _series_lines(series, empty, source_bindings=None):
     from healthzip.analytics.display_format import format_measurement
     from healthzip.workflows.presentation import condition_label
+
+    from .report_reading import rir_label
 
     if not series:
         return [empty]
     lines = []
     for item in series[:12]:
-        lines += ["", "### " + str(item.get("title") or item.get("exercise") or "实际记录"), "",
+        title = str(item.get("title") or item.get("exercise") or "实际记录")
+        if (item.get("measurement_condition") or {}).get("label"):
+            title += " · " + item["measurement_condition"]["label"]
+        lines += ["", "### " + title, "",
                   str(item.get("summary") or "该组保留实际日期与原值；现有条件不足以描述多期方向。")]
         from healthzip.science.contracts import instant
         stages = (item.get("trajectory") or {}).get("stages") or []
@@ -591,31 +643,40 @@ def _series_lines(series, empty):
         if previous_period:
             end = previous_period.get("fair_end") or previous_period.get("observed_end") or previous_period.get("end")
             if end:
-                lines.append("上期可比范围（相同已过长度，结束不含）：" + previous_period["start"][:10] + "—" + end[:10] + "。")
+                lines.append("上期可比范围（相同已过长度，结束不含）：" + previous_period["start"] + "—" + end + "。")
         if item.get("metric") and (item.get("comparison") or {}).get("current") is not None:
             value = format_measurement(item["comparison"]["current"], item.get("unit"), kind=item["metric"])
             lines.append("本期同来源有效日代表值：" + value + "。")
         if item.get("source"):
             identity = item.get("source_identity") or []
             lines.append("来源：" + " / ".join(str(value or "未记录") for value in identity) + "。")
+        if (item.get("measurement_condition") or {}).get("label"):
+            lines.append("测量条件：" + item["measurement_condition"]["label"] + "。")
+        coverage = item.get("coverage") or (item.get("periods") or [{}])[-1].get("coverage") or {}
+        if coverage:
+            lines.append(f"本期 {coverage.get('complete_recorded_days', 0)} 个完整记录日用于比较，另有 {coverage.get('partial_recorded_days', 0)} 个部分日已有记录；部分日不计入完整日代表值。")
         points = item.get("points") or []
         if points:
-            lines.append(f"观察单位：{'同一动作、原组位的实际训练场次' if item.get('exercise') else '同来源实际有效日或发布点'}；共 {len(points)} 个实际点。最近实际记录：")
+            lines.append(f"观察单位：{'同一动作、原组位的实际训练场次' if item.get('exercise') else '同来源实际测量、事件或发布点；完整日等权统计另列'}；共 {len(points)} 个实际点。最近实际记录：")
             strength = bool(item.get("exercise"))
-            lines += ["", "| 日期 | 实际负荷 | 次数 | RIR |" if strength else "| 日期 | 记录值 |",
-                "| --- | --- | --- | --- |" if strength else "| --- | --- |"]
+            lines += ["", "| 日期 | 实际负荷 | 次数 | RIR |" if strength else "| 日期 | 记录值 | 日覆盖 |",
+                "| --- | --- | --- | --- |" if strength else "| --- | --- | --- |"]
             for point in points[-8:]:
                 if strength:
                     load = point.get("recorded_load", point.get("load", item.get("load")))
                     unit = point.get("recorded_unit", "kg")
-                    rir = point.get("rir")
-                    lines.append(f"| {point['date']} | {load if load is not None else '未填'} {unit} | {point.get('value', '未填')} | {rir if rir is not None else '未填'} |")
+                    lines.append(f"| {point['date']} | {load if load is not None else '未填'} {unit} | {point.get('value', '未填')} | {rir_label(point)} |")
                 else:
                     value = format_measurement(point.get("value"), item.get("unit"), kind=item.get("metric"))
-                    lines.append(f"| {point['date']} | {value} |")
+                    day = "完整日，用于比较" if point.get("complete_day") is True else "部分日，不计完整日比较" if point.get("complete_day") is False else "覆盖见冻结明细"
+                    lines.append(f"| {point['date']} | {value} | {day} |")
             if len(points) > 8:
                 lines.append("全部实际点保留于趋势图和按需读取的冻结明细。")
         lines.extend("- " + (condition_label(str(text)) if str(text).isascii() and "_" in str(text) else str(text)) for text in item.get("limitations", []))
+        items = (source_bindings or {}).get(item.get("series_id"), [])
+        if items:
+            lines.append("本项记录的适用方法说明（不据群体资料推断个人原因或精确误差）：")
+            lines += _source_lines([{"evidence": {"items": items}}])
     if len(series) > 12:
         lines.append(f"另有 {len(series) - 12} 条独立轨迹，可在多期比较明细按动作或来源查看；不将它们合成为全身分数。")
     return lines
@@ -626,7 +687,7 @@ def _calendar_coverage_lines(multi):
     for period in multi.get("periods", []):
         training = period.get("training") or {}
         state = "完整" if period.get("complete") else "部分"
-        span = f"{period['start'][:10]}—{period['observed_end'][:10]}（{state}）"
+        span = f"{period['start']}—{period['observed_end']}（{state}，结束不含）"
         days = f"{period.get('observable_days', 0)} / 日历 {period.get('calendar_days', 0)} 天"
         completed = f"{training.get('completed_sessions', 0)} 场 / {training.get('completed_work_sets', 0)} 组"
         fair = f"{period.get('fair_observable_days', 0)} 天：{training.get('fair_completed_sessions', 0)} 场 / {training.get('fair_completed_work_sets', 0)} 组"
@@ -647,6 +708,7 @@ def render_report(repo, report, *, runs=None):
     zone = current["timezone"]
     window = multi.get("window") or {}
     questions = report.get("questions", [])
+    source_bindings, help_items = _report_source_bindings(report)
     lines = ["# 身体与力量联合" + ("周报" if report["period"] == "week" else "月报"), "",
         f"本期 {local_timestamp(current['window_start'], zone)} 至 {local_timestamp(current['cutoff_time'], zone)}（结束时刻不含，{zone}）。",
         f"显示近 {window.get('display_count', 8 if report['period'] == 'week' else 6)} 个日历{'周' if report['period'] == 'week' else '月'}，含本期；"
@@ -660,12 +722,14 @@ def render_report(repo, report, *, runs=None):
         lines.append(declaration["limitation"])
     lines += _calendar_coverage_lines(multi)
     lines += ["", "## " + REPORT_SECTIONS[1], ""]
-    lines += _series_lines(multi.get("strength") or [], "当前范围内没有可唯一配对的完成训练；已开始的场次和草稿不计实际完成量。")
+    lines += _series_lines(multi.get("strength") or [], "当前范围内没有可唯一配对的完成训练；已开始的场次和草稿不计实际完成量。", source_bindings)
     lines.extend("- " + str(item.get("summary") or item) for item in multi.get("load_transitions", []))
-    lines += _source_lines([q for q in questions if q["id"] == "W1" and q.get("report_status") == "available"])
     lines += ["", "## " + REPORT_SECTIONS[2], ""]
-    lines += _series_lines(multi.get("body") or [], "当前范围内没有同来源、同指标的有效身体记录；缺测不推断身体状态。")
-    lines += _source_lines([q for q in questions if q["id"] in {"W4", "W5", "W7"} and q.get("report_status") == "available"])
+    lines += _series_lines(multi.get("body") or [], "当前范围内没有同来源、同指标的有效身体记录；缺测不推断身体状态。", source_bindings)
+    present_metrics = {item.get("metric") for item in multi.get("body", [])}
+    missing = [title for metric, title in (("sleep_stage", "可配对的睡眠事件"), ("hrv_sdnn_ms", "同条件 SDNN")) if metric not in present_metrics]
+    if missing:
+        lines.append("尚缺" + "、".join(missing) + "；已测身体日值和力量轨迹仍可分别阅读，无法由缺项解释表现变化。")
     if (current.get("selection_context") or {}).get("sleep_selection"):
         lines += ["睡眠口径区别：人工声明的主睡眠片段保留在专项快照；本报告的身体多期比较按同来源记录事件结束日期，使用底层有效日值。两者分别阅读，不把最近午睡改称前一整晚。"]
     lines += ["", "## " + REPORT_SECTIONS[3], ""]
@@ -677,6 +741,14 @@ def render_report(repo, report, *, runs=None):
     if not observations:
         lines.append("现有共同记录不足以区分动作、顺序和同期状态的反复线索；可先核对实际场次和记录时间。")
     lines.append(f"共保留 {context.get('observed_sessions', 0)} 场训练的实际背景，其中 {context.get('paired_sessions_with_sleep', 0)} 场匹配同日且练前已结束的记录睡眠事件。")
+    lines.append(f"睡眠未匹配 {context.get('observed_sessions', 0) - context.get('paired_sessions_with_sleep', 0)} 场；未匹配不表示没有睡眠。")
+    for clue in context.get("grouped_clues", context.get("clues", [])):
+        support = "、".join(clue.get("support_dates", [])) or "无"
+        counter = "、".join(clue.get("counterexample_dates", [])) or "无"
+        pairs = clue.get("contrasts", [])
+        effort = "；".join(f"{pair['previous_date']}→{pair['date']}：RIR {pair.get('rir_before_label', pair.get('rir_before'))}→{pair.get('rir_now_label', pair.get('rir_now'))}"
+            + ("（仅有边界，无法精确比较）" if pair.get("rir_comparison") == "bounded_cannot_compare_exactly" else "") for pair in pairs)
+        lines.append(f"- {clue['exercise']}支持日期：{support}；反例日期：{counter}；{clue.get('missing_rir_contrasts', 0)} 对缺 RIR。{effort}。事实 `{clue.get('fact_id', clue['series_id'])}`。")
     lines.append("同日共同出现、实际发生在训练前和训练前已经可见分别核对；记录睡眠事件可能是午睡，不自动称为前一整晚。")
     for coverage in context.get("source_coverage", []):
         source = " / ".join(str(value or "未记录") for value in coverage.get("source_identity", []))
@@ -687,8 +759,17 @@ def render_report(repo, report, *, runs=None):
         lines += ["", "### " + question["title"], "", question["observation"]]
         lines += _association_lines(question.get("association") or {})
         lines.extend("- " + str(text) for text in question.get("limitations", []))
-    lines += _source_lines([q for q in questions if q["id"] in {"W2", "W3", "W6", "W8", "E"} and q.get("report_status") == "available"])
+        # Each question keeps its own observation and applicability. Sources for
+        # measured facts were attached above rather than copied by W number.
+    if help_items:
+        lines.append(f"另有 {len(help_items)} 项一般测量方法说明保留在按问题读取的冻结明细，未附到不适用的当前指标。")
+    evidence_states = {q.get("evidence", {}).get("status") for q in questions}
+    if evidence_states & {"not_configured", "service_failure", "no_applicable_sources", "conflicting", "partial_conflict"}:
+        lines.append("部分问题未取得当前适用且可用的已审核资料；实际记录、比较及缺失配对仍保留。撤销、冲突与未命中原因见冻结依据，不能据此补推个人原因。")
     lines += ["", "## " + REPORT_SECTIONS[4], "", str(multi.get("focus") or "下次查看同条件记录的实际值与日期，确认目前观察是否再次出现。")]
+    focus_fact = multi.get("focus_fact") or {}
+    if focus_fact.get("fact_id"):
+        lines.append("本项对应上述记录事实 `" + focus_fact["fact_id"] + "`；页面可直接打开这些冻结场次，原组引用保留于明细。")
     lines.extend("- " + str(text) for text in multi.get("limitations", []))
     lines += ["", "后续周报和月报直接使用新增实际数据；这条关注不创建任务，也不要求打卡。",
         "", f"冻结格式 `{report['version']}`；多期算法 `{multi.get('version', '未提供')}`；事实快照 `{report['analysis_run_id']}`。",

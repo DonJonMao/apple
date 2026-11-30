@@ -84,7 +84,7 @@ def reading_view(payload):
 def compact_multi_period(multi):
     """Ordinary reading carries trends; raw rows require an explicit detail read."""
     result = {key: value for key, value in multi.items() if key in {
-        "version", "window", "periods", "findings", "coverage", "limitations", "focus", "fact_id", "load_transitions"}}
+        "version", "window", "periods", "findings", "coverage", "limitations", "focus", "focus_fact", "fact_id", "load_transitions"}}
     from collections import Counter
     coverage = multi.get("coverage") or {}
     result["coverage"] = {key: value for key, value in coverage.items() if key not in {"excluded_body_records", "conflicted_set_refs"}}
@@ -98,12 +98,12 @@ def compact_multi_period(multi):
         result[kind] = []
         for series in source[:12]:
             preview = {key: value for key, value in series.items() if key in {
-                "title", "summary", "series_id", "unit", "exercise", "position", "comparison", "trajectory", "limitations", "metric", "source", "source_identity"}}
+                "title", "summary", "series_id", "unit", "exercise", "position", "comparison", "trajectory", "limitations", "metric", "source", "source_identity", "coverage", "measurement_condition"}}
             comparison = preview.get("comparison")
             if comparison:
                 preview["comparison"] = {**comparison, "reference": {key: value for key, value in (comparison.get("reference") or {}).items() if key != "record_refs"}}
             preview["points"] = [{key: value for key, value in point.items() if key in {
-                "date", "value", "rir", "load", "load_value", "reps", "period", "session_id", "fact_id"}}
+                "date", "value", "rir", "rir_interval", "rir_qualifier", "load", "load_value", "reps", "period", "session_id", "fact_id", "complete_day", "day_status"}}
                 for point in series.get("points", [])]
             result[kind].append(preview)
     context = multi.get("context") or {}
@@ -224,10 +224,8 @@ def read_object(repo, reference, *, fast_compatible=False):
 
 def save_content(repo, payload):
     from .period_report import _fast_json_compatible
-    # Validate the complete public content once, before it becomes immutable.
-    # This flag covers the canonical analysis and every referenced object, not
-    # just the small manifest. Older or integer/float edge-case content keeps
-    # the standard parser without losing original precision or nonfinite values.
+    # Validate the full graph once. An equivalent encoded-byte check was
+    # measured on the complete workload and rejected because it was slower.
     fast_compatible = _fast_json_compatible(payload)
     # The canonical analysis already has an immutable persisted identity. Do not
     # serialize another copy in each report or in the content object.

@@ -199,6 +199,11 @@ def render_metric(repo, kind, scope, timezone_name, *, selected_source=None, mod
         change = stream.get("absolute_change")
         if not model_only:
             st.write(source_name(stream.get("source")))
+            condition = stream.get("measurement_condition")
+            if condition:
+                st.caption(condition["label"])
+                if not condition.get("sleep_overlap"):
+                    st.caption("没有匹配到记录的睡眠区间，不能据此断定清醒。")
             value = current.get("value")
             if isinstance(value, (int, float)):
                 delta = ("较前期 " + format_measurement(change, unit, kind=kind, signed=True)
@@ -335,8 +340,36 @@ def _metric_chart(stream, unit, key, *, timezone_name="Asia/Shanghai", kind=None
     figure.update_xaxes(type="date", tickformat="%m-%d")
     if len(moments) <= 5:
         figure.update_xaxes(tickmode="array", tickvals=moments, ticktext=[value[:16].replace("T", " ") for value in moments])
-    figure.update_layout(height=270, yaxis_title=display_unit(unit, kind), margin={"l": 12, "r": 12, "t": 16, "b": 32})
-    st.plotly_chart(figure, use_container_width=True, config={"displayModeBar": False}, key="body_metric:" + key)
+    figure.update_layout(height=270, yaxis_title=display_unit(unit, kind), margin={"l": 12, "r": 12, "t": 16, "b": 32},
+        clickmode="event+select", dragmode="pan")
+    selection = st.plotly_chart(figure, use_container_width=True, config={"displayModeBar": False},
+        key="body_metric_plot:" + key, on_select="rerun", selection_mode="points")
+    selected = (selection.get("selection") or {}).get("points") or []
+    selected_key = "opened_body_point:" + key + ":" + str(stream.get("fact_id", ""))
+    if len(selected) == 1 and selected[0].get("curve_number", 0) == 0:
+        index = selected[0].get("point_index")
+        if type(index) is int and 0 <= index < len(shown):
+            st.session_state[selected_key] = index
+    index = st.session_state.get(selected_key)
+    if type(index) is int and 0 <= index < len(shown):
+        from html import escape
+
+        refs = ",".join(str(o["id"]) for o in shown[index].get("observations", []))
+        st.markdown('<span hidden data-hz-body-selected-record-ids="' + escape(refs, quote=True) + '"></span>', unsafe_allow_html=True)
+        st.write("所选点的实际来源记录")
+        st.write(_point_time(shown[index]) + " · " + format_measurement(shown[index]["value"], unit, kind=kind))
+        condition = stream.get("measurement_condition")
+        if condition:
+            st.caption(condition["label"])
+        records = []
+        for observation in shown[index].get("observations", []):
+            match = observation.get("sleep_interval_match") or {}
+            records.append({"来源记录": observation["id"], "实际开始": observation.get("event_start"),
+                "实际结束": observation.get("event_end"), "原值": observation.get("raw_value"),
+                "原单位": observation.get("raw_unit"), "测量条件": match.get("label", "原记录条件"),
+                "睡眠事件引用": observation.get("sleep_episode_ids"),
+                "睡眠来源与冲突": match.get("episodes", [])})
+        st.dataframe(records, hide_index=True)
 
 
 def _model_summary(trend, unit, *, kind=None):

@@ -228,9 +228,12 @@ def test_real_create_retrieve_freeze_reopen_audit_and_current_annotation(library
         q = next(q for q in report["questions"] if q["id"] == "W4")
         item = next(i for i in q["evidence"]["items"] if i["claim_id"] == "action")
         assert q["fact_id"] and q["rows"] and q["steps"]
-        assert item["statement"] in report["markdown"]
-        assert item["limitations"][0] in report["markdown"]
-        assert item["citations"][0]["url"] in report["markdown"]
+        # A broad W4 permission alone does not attach this synthetic action
+        # claim to an unrelated RHR fact. Full frozen question evidence remains.
+        assert item["statement"] not in report["markdown"]
+        assert item in q["evidence"]["items"]
+        assert item["limitations"] and item["citations"]
+        assert {"question_id": "W4", "claim_id": "action", "version": "1"} in report["reading_evidence_help"]
         assert load_report(repo, report["report_id"], include_details=True) == report
         assert reconstruct_report(json.loads(json.dumps(audit_bundle(repo, report["report_id"])))) == report
         compact = load_report(repo, report["report_id"])

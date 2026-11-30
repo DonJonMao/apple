@@ -298,12 +298,23 @@ def _render_readable_report(report, key, *, repo=None):
         header = [line for line in opening.splitlines() if line.strip()]
         st.caption(" · ".join(line.lstrip("# ") for line in header[:2]))
         first = next((body for title, body in sections if title == "本期主要发现"), "")
-        st.markdown(first)
+        findings, _, coverage = first.partition("各期实际覆盖与训练机会：")
+        st.markdown(findings)
         _render_multi_period_chart(reading.get("multi_period", {}), key, repo=repo, report=report)
         current_sources = _render_report_source_status(report, repo=repo)
         for title, body in sections:
             if title not in {"报告开头", "本期主要发现"}:
-                st.markdown(body)
+                if title == "力量训练怎样变化":
+                    st.markdown("## " + title)
+                    with st.expander("展开各原组位、实际 RIR、日期与比较依据"):
+                        st.markdown(body.removeprefix("## " + title))
+                else:
+                    st.markdown(body)
+                if title == "下期关注" and repo is not None:
+                    _render_focus_records(repo, report, key)
+        if coverage:
+            with st.expander("各期实际覆盖与训练机会"):
+                st.markdown(coverage)
         with st.expander("报告范围与阅读口径"):
             st.markdown(opening)
         return current_sources
@@ -358,10 +369,15 @@ def multi_series_label(series):
     identity = series.get("source_identity")
     if identity:
         title += " · " + " / ".join(str(value or "未记录") for value in identity)
+    condition = (series.get("measurement_condition") or {}).get("label")
+    if condition:
+        title += " · " + condition
     return title
 
 def _render_multi_period_chart(multi, key, *, repo=None, report=None):
     """Actual points, without interpolating missing weeks or picking best sets."""
+    from healthzip.analytics.display_format import display_unit, display_value
+    from healthzip.workflows.report_reading import rir_label
     choices = [(kind, item) for kind in ("strength", "body") for item in multi.get(kind, []) if item.get("points")]
     if not choices:
         return
@@ -375,18 +391,19 @@ def _render_multi_period_chart(multi, key, *, repo=None, report=None):
     if not valid:
         return
     import plotly.graph_objects as go
-    fig = go.Figure(go.Scatter(x=[point["date"] for point in valid], y=[point["value"] for point in valid],
+    fig = go.Figure(go.Scatter(x=[point["date"] for point in valid],
+        y=[display_value(point["value"], series.get("unit"), series.get("metric")) for point in valid],
         mode="lines+markers", connectgaps=False, marker={"color": "#38BFA3", "size": 7},
-        customdata=[str(point.get("rir") if point.get("rir") is not None else "未填") for point in valid],
+        customdata=[rir_label(point) for point in valid],
         hovertemplate="%{x}<br>%{y}<br>RIR %{customdata}<extra></extra>" if kind == "strength" else "%{x}<br>%{y}<extra></extra>"))
-    from healthzip.analytics.display_format import display_unit
     fig.update_layout(height=240, margin={"l": 8, "r": 8, "t": 12, "b": 32},
-        yaxis_title=display_unit(series.get("unit")) or ("实际次数" if kind == "strength" else None),
+        yaxis_title=display_unit(series.get("unit"), series.get("metric")) or ("实际次数" if kind == "strength" else None),
         xaxis_title=None, clickmode="event+select", dragmode="pan")
     selection = st.plotly_chart(fig, use_container_width=True, config={"displayModeBar": False},
         key="multi_period_plot:" + key + ":" + series.get("series_id", str(selected)),
         on_select="rerun", selection_mode="points")
-    st.caption("每个点对应实际记录日期；同周多场分别保留。点选一个训练点，直接查看这场训练冻结保存的全部组。")
+    st.caption("每个点对应实际记录日期；同周多场分别保留。点选一个训练点，直接查看这场训练冻结保存的全部组。" if kind == "strength"
+        else "每个点保留实际样本或来源发布点；点选后核对本报告冻结的原值、测量时间与匹配睡眠区间。")
     if kind == "strength" and repo is not None and report is not None:
         point = selected_training_point(series, selection)
         selected_key = "opened_report_point:" + str(repo.path.resolve()) + ":" + report["report_id"] + ":" + series.get("series_id", str(selected))
@@ -399,6 +416,55 @@ def _render_multi_period_chart(multi, key, *, repo=None, report=None):
             frozen = read_multi_period(repo, report)
             rows = frozen_session_sets(frozen, point)
             _render_selected_training_sets({**point, "timezone": multi.get("window", {}).get("timezone", "Asia/Shanghai")}, rows, report["report_id"])
+    elif kind == "body" and repo is not None and report is not None:
+        index = selected_body_point_index(valid, selection)
+        selected_key = "opened_report_body_point:" + str(repo.path.resolve()) + ":" + report["report_id"] + ":" + series["series_id"]
+        if index is not None:
+            st.session_state[selected_key] = index
+        index = st.session_state.get(selected_key)
+        if type(index) is int and 0 <= index < len(valid):
+            from healthzip.workflows.report_objects import read_multi_period
+            frozen = read_multi_period(repo, report)
+            original = next((item for item in frozen.get("body", []) if item["series_id"] == series["series_id"]), {})
+            points = [point for point in original.get("points", []) if point.get("value") is not None]
+            if index < len(points):
+                point = points[index]
+                from html import escape
+
+                from healthzip.science.contracts import canonical_hash
+                fact = point.get("fact_id") or canonical_hash([series["series_id"], point])
+                refs = ",".join(str(ref) for ref in point.get("record_refs", []))
+                st.markdown('<span hidden data-hz-body-point-fact-id="' + escape(fact, quote=True)
+                    + '" data-hz-body-point-record-refs="' + escape(refs, quote=True) + '"></span>', unsafe_allow_html=True)
+                st.write(point["date"] + " · 本报告冻结保存的身体原记录")
+                st.caption("完整日，用于比较" if point.get("complete_day") else "部分日或来源发布点；是否参与比较见本组覆盖。")
+                from healthzip.analytics.display_format import format_measurement
+                for observation in point.get("observations", []):
+                    with st.container(border=True):
+                        st.write("原记录 " + str(observation.get("id") or "引用未单列"))
+                        st.markdown("**" + format_measurement(observation.get("value"), observation.get("unit"), kind=series.get("metric")) + "**")
+                        st.caption("测量 " + str(observation.get("event_start") or observation.get("start") or "时间未记录")
+                            + " 至 " + str(observation.get("event_end") or observation.get("end") or "时间未记录"))
+                        st.write("来源：" + str(observation.get("source") or "未记录") + " / " + str(observation.get("device") or "设备未记录"))
+                        match = observation.get("sleep_interval_match") or {}
+                        if match:
+                            st.write(match.get("label") or "睡眠区间条件见原字段")
+                            st.caption(f"实际匹配 {len(observation.get('sleep_episode_ids') or [])} 个记录睡眠事件；区间、来源冲突和原引用见下方完整依据。")
+                with st.expander("本点原记录、实际睡眠区间与来源冲突"):
+                    st.json(point, expanded=True)
+
+
+def selected_body_point_index(points, event):
+    from collections.abc import Mapping
+    if not isinstance(event, Mapping) or not isinstance(event.get("selection"), Mapping):
+        return None
+    chosen = event["selection"].get("points") or []
+    if len(chosen) != 1 or not isinstance(chosen[0], Mapping):
+        return None
+    index, curve = chosen[0].get("point_index"), chosen[0].get("curve_number", 0)
+    if type(index) is int and type(curve) is int and curve == 0 and 0 <= index < len(points):
+        return index
+    return None
 
 
 
@@ -438,10 +504,34 @@ def frozen_session_sets(multi, point):
     return [row for row in multi.get("raw_training_records", []) if str(row.get("session_id")) == session_id]
 
 
+def _render_focus_records(repo, report, key):
+    """Open the same frozen fact that selected the report's follow-up question."""
+    focus = (report.get("multi_period") or {}).get("focus_fact") or {}
+    if not focus.get("session_ids"):
+        return
+    from html import escape
+    st.markdown('<span hidden data-hz-focus-fact-id="' + escape(focus.get("fact_id", ""), quote=True) + '"></span>', unsafe_allow_html=True)
+    opened = "focus_records:" + key
+    if st.button("核对这条发现的原场次", key="open_focus_records:" + key):
+        st.session_state[opened] = True
+    if st.session_state.get(opened):
+        from healthzip.workflows.report_objects import read_multi_period
+        frozen = read_multi_period(repo, report)
+        sessions = (frozen.get("context") or {}).get("sessions") or {}
+        ids = [str(sid) for sid in focus["session_ids"]]
+        selected = st.selectbox("这条发现的实际场次", ids,
+            format_func=lambda sid: sessions.get(sid, {}).get("date", "日期未记录") + " · 场次 " + sid,
+            key="focus_session:" + key)
+        point = {"session_id": selected, "date": sessions.get(selected, {}).get("date", "日期未记录"),
+            "timezone": frozen.get("window", {}).get("timezone", "Asia/Shanghai")}
+        _render_selected_training_sets(point, frozen_session_sets(frozen, point), report["report_id"])
+
+
 def _render_selected_training_sets(point, rows, report_id):
     from html import escape
 
     from healthzip.analytics.display_format import local_timestamp
+    from healthzip.workflows.report_reading import rir_label
 
     session_id = str(point["session_id"])
     references = ",".join(str(row.get("set_uuid") or row.get("id")) for row in rows)
@@ -464,7 +554,7 @@ def _render_selected_training_sets(point, rows, report_id):
             st.write(str(row.get("exercise_name") or row.get("exercise_id") or "实际动作")
                 + " · 第 " + number(row.get("set_number")) + " 组")
             st.markdown("**" + number(row.get("load_value")) + " " + str(row.get("load_unit") or "单位未填")
-                + " × " + number(row.get("reps")) + " 次 · RIR " + number(row.get("rir")) + "**")
+                + " × " + number(row.get("reps")) + " 次 · RIR " + rir_label(row) + "**")
             at = local_timestamp(row.get("ended_at"), point.get("timezone") or "Asia/Shanghai") if row.get("ended_at") else "完成时间未记录"
             st.caption(str(states.get(row.get("completion_state"), row.get("completion_state") or "状态未记录"))
                 + " · " + at + " · " + str(point.get("timezone") or "Asia/Shanghai"))
@@ -570,6 +660,9 @@ def _render_frozen_details(repo, report, key, *, current_sources=None):
                     st.caption("；".join(item.get("limitations", [])))
                     for source in item.get("citations", []):
                         st.markdown(f"[{source['title']}]({source['url']})")
+                with st.expander("测量方法、适用条件、冲突及未命中的完整依据"):
+                    st.caption("一般 HRV、睡眠和其他未直接解释当前事实的方法在此保留；撤销或冲突不获得新的使用权限。")
+                    st.json(question.get("evidence", {}), expanded=False)
                 st.caption("事实身份：" + question.get("fact_id", "旧版本未单列"))
     _audit_download(repo, report, key)
 

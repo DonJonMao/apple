@@ -27,7 +27,50 @@ from healthzip.science.state import (
 from .alternate_observations import alternate_dependencies, alternate_rows
 from .cache import cached
 
-VERSION = "typed-body-facts-1.3"
+VERSION = "typed-body-facts-1.4"
+NIGHT_SAMPLE_METRICS = frozenset({
+    "oxygen_saturation_fraction", "respiratory_rate_bpm", "sleeping_wrist_temperature_c",
+})
+
+
+def bind_recorded_sleep_intervals(rows, episodes):
+    """Bind actual half-open asleep intervals without changing raw revisions.
+
+    These are recorded intervals, not evidence that an unmatched sample was
+    awake. Each source episode and its conflicts stay separately traceable.
+    Callers select visible sleep revisions with their same source scope first.
+    """
+    intervals = [(instant(i["start"]), instant(i["end"]), episode)
+                 for episode in episodes for i in episode["intervals"]]
+    prepared = []
+    for row in rows:
+        if row.get("canonical_type") not in NIGHT_SAMPLE_METRICS:
+            prepared.append(row)
+            continue
+        at = instant(row["event_end"])
+        matched = {e["episode_id"]: e for a, b, e in intervals if a <= at < b}
+        prepared.append({**row, "sleep_episode_ids": list(matched),
+            "sleep_interval_match": {
+                "status": "matched_recorded_sleep_interval" if matched else "no_matching_recorded_sleep_interval",
+                "label": "记录睡眠区间内" if matched else "没有匹配到记录的睡眠区间",
+                "interval_closure": "[start,end)",
+                "episodes": [{"episode_id": e["episode_id"], "source_identity": e["protocol"],
+                    "source_record_ids": e["source_record_ids"], "source_conflicts": e["source_conflicts"],
+                    "conflicts": e["conflicts"]} for e in matched.values()],
+                "unmatched_does_not_establish_awake": True,
+            }})
+    return prepared
+
+
+def recorded_sleep_condition(points):
+    observations = [o for point in points for o in point.get("observations", [])]
+    matches = [o["sleep_interval_match"] for o in observations if o.get("sleep_interval_match")]
+    if not matches:
+        return None
+    overlap = bool(observations[0].get("sleep_episode_ids"))
+    return {"sleep_overlap": overlap, "label": matches[0]["label"],
+        "sleep_episode_ids": sorted({eid for o in observations for eid in o.get("sleep_episode_ids", [])}),
+        "unmatched_does_not_establish_awake": True}
 
 
 def _rows(repo, table, types, start, end, cutoff, sources):
@@ -114,6 +157,7 @@ def _observation(row, value, metadata, unit):
         "measurement_context": metadata.get("measurement_context"),
         "workout_ids": row.get("workout_ids"),
         "sleep_episode_ids": row.get("sleep_episode_ids"),
+        "sleep_interval_match": row.get("sleep_interval_match"),
         "representation": metadata.get("representation", row.get("record_kind")),
         "event_time_precision": metadata.get("event_time_precision", "instant"),
         "log_status": metadata.get("log_status"),
@@ -243,9 +287,10 @@ def _points(key, rows, window, excluded, episodes):
             if r["id"] not in used
         )
         return points
+    window_start, window_end = instant(window.start), instant(window.end)
     if kind == "sleep":
         for ep in episodes:
-            if not instant(window.start) <= instant(ep["event_end"]) < instant(window.end):
+            if not window_start <= instant(ep["event_end"]) < window_end:
                 continue
             known = sum(ep["stage_minutes"].values())
             observation = {
@@ -278,7 +323,7 @@ def _points(key, rows, window, excluded, episodes):
             if end > start and kind in {"sum", "stand", "sound"}
             else end
         )
-        if not instant(window.start) <= allocation < instant(window.end):
+        if not window_start <= allocation < window_end:
             continue
         meta = _metadata(r)
         stream = list(physiology_stream_key(r))
@@ -498,13 +543,10 @@ def _daily_summary(points, bounds, cutoff, unit, kind):
     if kind == "estimate":
         return estimate_period_summary(points, bounds, cutoff, unit)
     # Date-equal period comparisons; within-date raw observations remain viewable.
+    start, stop = instant(bounds["start"]), min(instant(bounds["end"]), instant(cutoff))
     grouped = defaultdict(list)
     for p in points:
-        if (
-            instant(bounds["start"])
-            <= instant(p.get("allocation_at", p["observed_at"]))
-            < min(instant(bounds["end"]), instant(cutoff))
-        ):
+        if start <= instant(p.get("allocation_at", p["observed_at"])) < stop:
             grouped[p["date"]].append(p)
     daily = []
     for day, items in grouped.items():
@@ -518,6 +560,15 @@ def _daily_summary(points, bounds, cutoff, unit, kind):
             }
         )
     summary = period_statistics(daily, bounds, cutoff, unit)
+    partial_dates = sorted({p["date"] for p in summary["partial_daily_points"]})
+    summary.update(complete_recorded_days=summary["recorded_days"],
+        partial_recorded_days=len(partial_dates),
+        observed_recorded_days=summary["recorded_days"] + len(partial_dates))
+    summary["coverage"] = {"complete_recorded_days": summary["complete_recorded_days"],
+        "partial_recorded_days": summary["partial_recorded_days"],
+        "observed_recorded_days": summary["observed_recorded_days"],
+        "complete_recorded_dates": list(summary["dates"]), "partial_recorded_dates": partial_dates,
+        "comparison_basis": "complete_local_days"}
     summary["calendar_coverage_proves_measurement_coverage"] = False
     summary["sample_count"] = summary["raw_record_count"]
     if kind in {"sum", "intake", "stand", "event"}:
@@ -675,7 +726,7 @@ def analyze_body_metric(
                 rows
                 if field == "sleep_stage"
                 else _rows(
-                    repo, "health_sample", ["sleep_stage"], lower, upper, cutoff.isoformat(), ()
+                    repo, "health_sample", ["sleep_stage"], lower, upper, cutoff.isoformat(), sources
                 )
             )
             episodes = observed_sleep_episodes(sleeps, full)
@@ -683,15 +734,7 @@ def analyze_body_metric(
                 current_episodes = [e for e in episodes if start <= instant(e["event_end"]) < upper]
                 regularity = sleep_regularity(sleeps, current_episodes, window)
             else:
-                intervals = [
-                    (instant(i["start"]), instant(i["end"]), e["episode_id"])
-                    for e in episodes
-                    for i in e["intervals"]
-                ]
-                for r in rows:
-                    r["sleep_episode_ids"] = [
-                        eid for a, b, eid in intervals if a <= instant(r["event_end"]) < b
-                    ]
+                rows = bind_recorded_sleep_intervals(rows, episodes)
         excluded = []
         streams = _points(canonical_type, rows, full, excluded, episodes)
         output = []
@@ -749,6 +792,7 @@ def analyze_body_metric(
                     "device": s[1],
                     "protocol": s[2],
                     "source_version": s[3],
+                    "measurement_condition": recorded_sleep_condition(points),
                     "comparison_identity": comparison_identity,
                     "points": current_points,
                     **summaries,

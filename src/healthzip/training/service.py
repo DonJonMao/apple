@@ -1013,11 +1013,36 @@ class TrainingService:
             if source.get("deleted_at"):
                 raise TrainingError("来源训练已删除，请先撤销删除")
             if not allow_active and self.list_sessions(active_only=True):
-                raise TrainingError("已有进行中的训练，请选择继续今天这场或另开一场副本")
+                raise TrainingError("已有进行中的训练，请选择继续这场训练或另开一场副本")
             local_start = datetime.fromisoformat(timestamp(started_at or now)).astimezone(zone)
+            items = [item for item in source["exercises"]
+                     if not item.get("deleted_at") and not item.get("replaced_by_instance_id")]
+            # Allocate the entire visible graph before inserting any child. A
+            # cross-exercise parent may occur after its child in exercise order.
+            set_ids = {row["set_uuid"]: _uuid(eid, f"set:{position}:{number}")
+                for position, item in enumerate(items)
+                for number, row in enumerate(r for r in item["sets"] if not r.get("deleted_at"))}
+            groups, adjustments = {}, []
+
+            def copy_arrangement(value):
+                if isinstance(value, list):
+                    return [copy_arrangement(child) for child in value]
+                if not isinstance(value, dict):
+                    return value
+                result = {key: copy_arrangement(child) for key, child in value.items()}
+                if value.get("relation_group_id"):
+                    original = str(value["relation_group_id"])
+                    result["relation_group_id"] = groups.setdefault(original,
+                        _uuid(eid, "relation:" + original))
+                if value.get("parent_set_uuid"):
+                    result["parent_set_uuid"] = set_ids.get(value["parent_set_uuid"])
+                return result
+
             source_ref = {"session_id": source["id"], "session_uuid": source["session_uuid"],
                           "revision": source["revision"], "name": source["name"],
-                          "started_at": source["started_at"], "copied_at": now, "sets": []}
+                          "started_at": source["started_at"], "copied_at": now, "sets": [],
+                          "copy_semantics_version": "whole-session-draft-arrangements-2",
+                          "relation_adjustments": adjustments}
             cursor = self.conn.execute(
                 "INSERT INTO strength_session(fingerprint,session_date,started_at,name,source,notes,"
                 "session_uuid,user_id,revision,session_status,plan_snapshot_json,recorded_at,available_at) "
@@ -1027,23 +1052,41 @@ class TrainingService:
                  json_text({"copy_source": source_ref}), now, now),
             )
             sid = cursor.lastrowid
-            for position, item in enumerate(x for x in source["exercises"]
-                    if not x.get("deleted_at") and not x.get("replaced_by_instance_id")):
+            for position, item in enumerate(items):
                 instance_id = _uuid(eid, f"exercise:{position}")
                 self._insert_exercise(sid, instance_id, item["catalog_id"], item["condition"],
-                    item.get("planned") or {}, position, item["definition_version"],
+                    copy_arrangement(item.get("planned") or {}), position, item["definition_version"],
                     exercise_snapshot=item["exercise"], bound_at=now)
-                for number, row in enumerate(r for r in item["sets"] if not r.get("deleted_at")):
-                    set_id = _uuid(eid, f"set:{position}:{number}")
+                for row in (r for r in item["sets"] if not r.get("deleted_at")):
+                    set_id = set_ids[row["set_uuid"]]
                     # These are editable suggestions, never prior effort,
                     # personal body mass, quality, timestamps or completed work.
                     fields = ("load_value", "load_unit", "reps", "duration_s", "distance_m",
                               "set_type", "added_load_kg", "assistance_value")
                     actual = {key: row[key] for key in fields if row.get(key) is not None}
-                    self._insert_set(instance_id, set_id, actual, row.get("planned") or {}, now)
+                    # Relations describe the arrangement, not completed effort.
+                    # A current row overrides its original target arrangement.
+                    relation = row if row.get("relation_kind") else row.get("planned") or {}
+                    structure = {key: relation.get(key) for key in
+                        ("relation_kind", "relation_group_id", "parent_set_uuid")}
+                    actual.update(copy_arrangement(structure))
+                    parent = structure.get("parent_set_uuid")
+                    if parent and parent not in set_ids:
+                        # Deleted/replaced parents are not recreated or guessed.
+                        # The surviving visible group remains an arrangement
+                        # with an explicitly absent predecessor in this copy.
+                        adjustments.append({"source_set_uuid": row["set_uuid"],
+                            "source_parent_set_uuid": parent,
+                            "reason": "parent_not_in_current_visible_copy"})
+                    planned = copy_arrangement(row.get("planned") or {})
+                    if any(key in planned for key in structure):
+                        planned.update(copy_arrangement(structure))
+                    self._insert_set(instance_id, set_id, actual, planned, now)
                     source_ref["sets"].append({"set_uuid": set_id,
                         "source_set_uuid": row["set_uuid"], "source_revision": row["revision"],
                         "source_instance_id": item["id"]})
+            source_ref["relation_groups"] = [{"source_group_id": old, "group_id": new}
+                                               for old, new in groups.items()]
             self.conn.execute("UPDATE strength_session SET plan_snapshot_json=? WHERE id=?",
                 (json_text({"copy_source": source_ref}), sid))
             return self.get_session(sid)
