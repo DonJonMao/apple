@@ -140,3 +140,26 @@ def test_normal_body_navigation_can_rerun_after_plotly_registers_selection_state
     assert len(app.get("plotly_chart")) == 2
     app.run(timeout=30)
     assert not app.exception
+
+
+def test_selected_real_sleep_episode_uses_original_source_refs_without_sample_id(tmp_path):
+    database = tmp_path / "synthetic-sleep-point.sqlite3"
+    with closing(Repository(database)) as repo:
+        revision(repo, 1, "sleep_stage", "asleepcore", "2026-11-28T07:00:00+08:00",
+            start="2026-11-27T23:00:00+08:00", unit="category", source=SOURCE)
+        repo.conn.commit()
+    script = ("import streamlit as st\n"
+        "from healthzip.db.repository import Repository\n"
+        "from healthzip.analytics.body_metrics import analyze_body_metric\n"
+        "from healthzip.ui.body_workspace import _metric_chart\n"
+        f"repo=Repository({str(database)!r})\n"
+        "stream=analyze_body_metric(repo,'sleep_stage',window_start='2026-11-23T00:00:00+08:00',"
+        f"window_end={CUTOFF!r},cutoff_time={CUTOFF!r})['value']['streams'][0]\n"
+        "assert 'id' not in stream['points'][0]['observations'][0]\n"
+        "st.session_state['opened_body_point:sleep-real:'+stream['fact_id']]=0\n"
+        "_metric_chart(stream,'min','sleep-real',kind='sleep_stage')\nrepo.close()\n")
+    app = AppTest.from_string(script).run(timeout=30)
+    assert not app.exception
+    assert app.dataframe[0].value.iloc[0]["来源记录"] == "health_sample:1"
+    assert str(app.dataframe[0].value.iloc[0]["睡眠事件引用"][0]).startswith("observed-sleep:")
+    assert any('data-hz-body-selected-record-ids="health_sample:1"' in str(item.value) for item in app.markdown)

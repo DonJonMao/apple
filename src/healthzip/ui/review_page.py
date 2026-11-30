@@ -292,7 +292,7 @@ def _render_readable_report(report, key, *, repo=None):
         current_sources = _render_report_source_status(report, repo=repo)
         _render_full_text(report["markdown"], key)
         return current_sources
-    if reading.get("version") == "report-reading-view-3":
+    if reading.get("version") in {"report-reading-view-3", "report-reading-view-4"}:
         sections = report_sections(report["markdown"])
         opening = next((body for title, body in sections if title == "报告开头"), "")
         header = [line for line in opening.splitlines() if line.strip()]
@@ -402,8 +402,12 @@ def _render_multi_period_chart(multi, key, *, repo=None, report=None):
     selection = st.plotly_chart(fig, use_container_width=True, config={"displayModeBar": False},
         key="multi_period_plot:" + key + ":" + series.get("series_id", str(selected)),
         on_select="rerun", selection_mode="points")
-    st.caption("每个点对应实际记录日期；同周多场分别保留。点选一个训练点，直接查看这场训练冻结保存的全部组。" if kind == "strength"
-        else "每个点保留实际样本或来源发布点；点选后核对本报告冻结的原值、测量时间与匹配睡眠区间。")
+    if kind == "strength":
+        st.caption("每个点对应实际记录日期；同周多场分别保留。点选一个训练点，直接查看这场训练冻结保存的全部组。")
+    elif series.get("point_projection") == "frozen-body-daily-values-1":
+        st.caption("图中为冻结日代表值，完整日与部分日分别保留；事件使用原有日计数。点击可看当日全部原样本、事件与测量条件，片段数不代表独立测量数。")
+    else:
+        st.caption("每个点保留实际样本或来源发布点；点选后核对本报告冻结的原值、测量时间与匹配睡眠区间。")
     if kind == "strength" and repo is not None and report is not None:
         point = selected_training_point(series, selection)
         selected_key = "opened_report_point:" + str(repo.path.resolve()) + ":" + report["report_id"] + ":" + series.get("series_id", str(selected))
@@ -425,33 +429,86 @@ def _render_multi_period_chart(multi, key, *, repo=None, report=None):
         if type(index) is int and 0 <= index < len(valid):
             from healthzip.workflows.report_objects import read_multi_period
             frozen = read_multi_period(repo, report)
-            original = next((item for item in frozen.get("body", []) if item["series_id"] == series["series_id"]), {})
-            points = [point for point in original.get("points", []) if point.get("value") is not None]
-            if index < len(points):
-                point = points[index]
+            detail = frozen_body_point_details(frozen, series, index)
+            if detail is not None:
+                point = detail["point"]
                 from html import escape
 
                 from healthzip.science.contracts import canonical_hash
                 fact = point.get("fact_id") or canonical_hash([series["series_id"], point])
-                refs = ",".join(str(ref) for ref in point.get("record_refs", []))
+                refs = ",".join(detail["record_refs"])
                 st.markdown('<span hidden data-hz-body-point-fact-id="' + escape(fact, quote=True)
-                    + '" data-hz-body-point-record-refs="' + escape(refs, quote=True) + '"></span>', unsafe_allow_html=True)
-                st.write(point["date"] + " · 本报告冻结保存的身体原记录")
-                st.caption("完整日，用于比较" if point.get("complete_day") else "部分日或来源发布点；是否参与比较见本组覆盖。")
+                    + '" data-hz-body-point-record-refs="' + escape(refs, quote=True)
+                    + '" data-hz-body-point-original-count="' + str(len(detail["original_points"])) + '"></span>', unsafe_allow_html=True)
+                st.write(point["date"] + (" · 本报告冻结保存的当日全部身体原记录" if detail["daily"] else " · 本报告冻结保存的身体原记录"))
+                st.caption(body_point_coverage_label(detail))
                 from healthzip.analytics.display_format import format_measurement
-                for observation in point.get("observations", []):
+                observations = detail["observations"]
+                st.caption(body_point_records_label(detail))
+                page = int(st.number_input("当日原记录页", min_value=1, max_value=(len(observations)+49)//50,
+                    key=selected_key + ":page:" + str(index))) if len(observations) > 50 else 1
+                for observation in observations[(page-1)*50:page*50]:
                     with st.container(border=True):
-                        st.write("原记录 " + str(observation.get("id") or "引用未单列"))
+                        st.write(("记录睡眠事件 " if observation.get("episode_id") else "原记录 ")
+                            + str(observation.get("id") or observation.get("episode_id") or "引用见完整依据"))
                         st.markdown("**" + format_measurement(observation.get("value"), observation.get("unit"), kind=series.get("metric")) + "**")
                         st.caption("测量 " + str(observation.get("event_start") or observation.get("start") or "时间未记录")
                             + " 至 " + str(observation.get("event_end") or observation.get("end") or "时间未记录"))
-                        st.write("来源：" + str(observation.get("source") or "未记录") + " / " + str(observation.get("device") or "设备未记录"))
+                        protocol = observation.get("protocol") or []
+                        st.write("来源：" + str(observation.get("source") or (protocol[0] if protocol else None) or "未记录")
+                            + " / " + str(observation.get("device") or (protocol[1] if len(protocol) > 1 else None) or "设备未记录"))
                         match = observation.get("sleep_interval_match") or {}
                         if match:
                             st.write(match.get("label") or "睡眠区间条件见原字段")
                             st.caption(f"实际匹配 {len(observation.get('sleep_episode_ids') or [])} 个记录睡眠事件；区间、来源冲突和原引用见下方完整依据。")
                 with st.expander("本点原记录、实际睡眠区间与来源冲突"):
-                    st.json(point, expanded=True)
+                    st.json(detail, expanded=True)
+
+
+def frozen_body_point_details(multi, preview, index):
+    """Resolve new daily previews by frozen series/date; legacy keeps raw indexes."""
+    from healthzip.workflows.report_objects import DAILY_PROJECTION, PUBLICATION_PROJECTION
+    visible = [point for point in preview.get("points", []) if point.get("value") is not None]
+    if type(index) is not int or not 0 <= index < len(visible):
+        return None
+    original = next((item for item in multi.get("body", []) if item.get("series_id") == preview.get("series_id")), None)
+    if original is None:
+        return None
+    selected = visible[index]
+    projection = preview.get("point_projection")
+    if projection == DAILY_PROJECTION:
+        originals = [point for point in original.get("points", []) if point.get("date") == selected.get("date")]
+    elif projection in {None, PUBLICATION_PROJECTION}:
+        raw = [point for point in original.get("points", []) if point.get("value") is not None]
+        originals = raw[index:index+1]
+    else:
+        return None
+    if not originals:
+        return None
+    return {"point": selected if projection == DAILY_PROJECTION else originals[0], "daily": projection == DAILY_PROJECTION,
+        "kind": original.get("kind"),
+        "series_id": original["series_id"], "original_points": originals,
+        "record_refs": list(dict.fromkeys(str(ref) for point in originals for ref in point.get("record_refs", []))),
+        "observations": [observation for point in originals for observation in (point.get("observations") or point.get("episodes") or [])]}
+
+
+def body_point_coverage_label(detail):
+    if detail.get("kind") == "estimate":
+        return "来源发布点；支持窗口保留于原记录，重复或重叠窗口不等同新增独立测量。"
+    complete = detail["point"].get("complete_day")
+    if complete is True:
+        return "完整日，用于比较。"
+    if complete is False:
+        return "部分日，已有记录保留，不进入完整日比较。"
+    return "完整日标记未单列，参与比较情况见本组冻结覆盖。"
+
+
+def body_point_records_label(detail):
+    count = len(detail["observations"])
+    prefix = f"保留 {len(detail['original_points'])} 个原值点"
+    if count:
+        return prefix + f"、{count} 条原观测或记录事件；原始样本/片段数 {detail['point'].get('n', '见明细')}，不推断独立测量次数。"
+    return prefix + "；原记录、睡眠事件与来源引用保留于完整依据，未据缺少单列字段推断事件数。"
 
 
 def selected_body_point_index(points, event):

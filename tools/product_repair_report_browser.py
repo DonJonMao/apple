@@ -142,18 +142,54 @@ def run_case(browser, name, period, knowledge, output):
                 matched = next(item for item in respiratory if item["measurement_condition"]["sleep_overlap"])
                 assert all(point["value"] == 12 for point in matched["points"])
                 assert [p["value"] for p in matched["periods"] if p["value"] is not None] == [12, 12, 12]
+                with closing(Repository(database)) as repo:
+                    reading = load_report(repo, identity)["reading_view"]
+                daily = reading.get("version") == "report-reading-view-4"
+                if daily:
+                    # Independent expected values come from already-frozen
+                    # period statistics, never the compact projection function.
+                    expected_points = sorted([point for period in matched["periods"]
+                        for field in ("daily_points", "partial_daily_points") for point in period.get(field, [])], key=lambda p: p["date"])
+                    assert [(p["date"], p["value"], p["n"]) for p in expected_points] == [
+                        ("2026-11-09", 12, 1), ("2026-11-16", 12, 2), ("2026-11-23", 12, 1)]
+                    selected_index = 1
+                    originals = [point for point in matched["points"] if point["date"] == "2026-11-16"]
+                    assert len(originals) == 2
+                else:
+                    expected_points, selected_index = matched["points"], 0
+                    originals = matched["points"][:1]
+                expected_refs = list(dict.fromkeys(ref for point in originals for ref in point["record_refs"]))
+                expected_observations = [obs for point in originals for obs in point["observations"]]
+                expected_sleep = {ref for obs in expected_observations for ref in obs["sleep_episode_ids"]}
                 choose(page, "查看实际训练与身体趋势", multi_series_label(matched))
-                expected = {"x": [point["date"] for point in matched["points"]], "y": [point["value"] for point in matched["points"]]}
+                expected = {"x": [point["date"] for point in expected_points], "y": [point["value"] for point in expected_points]}
                 page.wait_for_function("v=>{const e=document.querySelector('.js-plotly-plot');return e&&JSON.stringify({x:Array.from(e.data[0].x),y:Array.from(e.data[0].y)})===JSON.stringify(v)}", arg=expected, timeout=30000)
                 settled(page)
-                point_click(page, 0)
+                point_click(page, selected_index)
                 page.locator("[data-hz-body-point-fact-id]").wait_for(state="attached", timeout=30000)
-                assert page.locator("[data-hz-body-point-fact-id]").get_attribute("data-hz-body-point-record-refs").split(",") == matched["points"][0]["record_refs"]
+                assert page.locator("[data-hz-body-point-fact-id]").get_attribute("data-hz-body-point-record-refs").split(",") == expected_refs
+                for observation in expected_observations:
+                    page.get_by_text("原记录 " + observation["id"], exact=True).wait_for(timeout=30000)
+                    assert observation["event_start"] in page.get_by_test_id("stMain").inner_text()
                 page.get_by_text("本点原记录、实际睡眠区间与来源冲突", exact=True).click()
+                for sleep in expected_sleep:
+                    page.get_by_text(sleep, exact=False).first.wait_for(timeout=30000)
+                settled(page)
                 page.screenshot(path=str(output / "body-original-sleep-interval.png"))
-                receipt["body_point"] = matched["points"][0]
+                receipt["body_point"] = {"projection": "daily" if daily else "legacy_raw", "selected_index": selected_index,
+                    "expected_refs": expected_refs, "expected_original_observations": expected_observations}
                 assert "2 个完整记录日用于比较，另有 1 个部分日已有记录" in report["markdown"]
                 receipt["checks"].append("body_native_point_opens_frozen_sleep_identity_and_partial_day_denominator")
+                if daily:
+                    # A genuinely later correction cannot replace an old day's
+                    # frozen values. The existing report remains the UI target.
+                    with closing(Repository(database)) as repo:
+                        record_id = int(expected_refs[0].rsplit(":", 1)[1])
+                        raw = json.loads(repo.one("SELECT payload_json FROM source_revision WHERE table_name='health_sample' AND record_id=?", (record_id,))[0])
+                        raw.update(normalized_value=999, raw_value="999")
+                        repo.conn.execute("INSERT INTO source_revision(table_name,record_id,available_at,payload_json,temporal_provenance) VALUES('health_sample',?,?,?,'synthetic_later_reading_probe')",
+                            (record_id, "2026-11-30T00:00:00+08:00", json.dumps(raw)))
+                        repo.conn.commit()
             # Opening history is a distinct UI path and reuses the exact frozen body.
             page.get_by_text("已保存的复盘", exact=True).click()
             page.get_by_role("button", name="打开这份复盘", exact=True).click()
@@ -162,6 +198,15 @@ def run_case(browser, name, period, knowledge, output):
             with page.expect_download() as reopened:
                 page.get_by_role("button", name="下载这份复盘", exact=True).click()
             assert Path(reopened.value.path()).read_bytes() == downloaded_bytes
+            if name == "body" and daily:
+                choose(page, "查看实际训练与身体趋势", multi_series_label(matched))
+                page.wait_for_function("v=>{const e=document.querySelector('.js-plotly-plot');return e&&JSON.stringify({x:Array.from(e.data[0].x),y:Array.from(e.data[0].y)})===JSON.stringify(v)}", arg=expected, timeout=30000)
+                point_click(page, selected_index)
+                page.wait_for_function("refs=>document.querySelector('[data-hz-body-point-fact-id]')?.dataset.hzBodyPointRecordRefs===refs", arg=",".join(expected_refs), timeout=30000)
+                for observation in expected_observations:
+                    card = page.get_by_text("原记录 " + observation["id"], exact=True).locator("xpath=ancestor::*[@data-testid='stVerticalBlock'][1]")
+                    assert "12.0 次/分" in card.inner_text() and "999" not in card.inner_text()
+                receipt["checks"].append("daily_middle_point_all_two_originals_stay12_after_later999_revision_and_history_reopen")
             receipt["checks"].append("normal_history_reopen_and_download_exact")
             receipt["download_sha256"] = hashlib.sha256(downloaded_bytes).hexdigest()
             assert not receipt["errors"]

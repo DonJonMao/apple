@@ -35,7 +35,7 @@ BODY = ("STATE-SLEEP-MAIN", "STATE-SLEEP-24H", "STATE-SLEEP-COVERAGE", "STATE-SL
         "ENERGY-RECORD-COVERAGE", "ENERGY-IDENTIFIABILITY")
 
 
-REPORT_VERSION = "joint-period-report-4.1.1"
+REPORT_VERSION = "joint-period-report-4.2.0"
 
 
 def _fast_json_compatible(value):
@@ -659,6 +659,9 @@ def _series_lines(series, empty, source_bindings=None):
         if points:
             lines.append(f"观察单位：{'同一动作、原组位的实际训练场次' if item.get('exercise') else '同来源实际测量、事件或发布点；完整日等权统计另列'}；共 {len(points)} 个实际点。最近实际记录：")
             strength = bool(item.get("exercise"))
+            if not strength:
+                lines.append("页面曲线使用冻结日代表值，点选可看当日全部原测量或事件；完整日与部分日分开标记。"
+                    if item.get("kind") != "estimate" else "页面曲线保留实际来源发布点及各自支持窗口，不按日合并为新增独立测量。")
             lines += ["", "| 日期 | 实际负荷 | 次数 | RIR |" if strength else "| 日期 | 记录值 | 日覆盖 |",
                 "| --- | --- | --- | --- |" if strength else "| --- | --- | --- |"]
             for point in points[-8:]:
@@ -671,7 +674,8 @@ def _series_lines(series, empty, source_bindings=None):
                     day = "完整日，用于比较" if point.get("complete_day") is True else "部分日，不计完整日比较" if point.get("complete_day") is False else "覆盖见冻结明细"
                     lines.append(f"| {point['date']} | {value} | {day} |")
             if len(points) > 8:
-                lines.append("全部实际点保留于趋势图和按需读取的冻结明细。")
+                lines.append("全部实际点保留于趋势图和按需读取的冻结明细。" if strength else
+                    "全部原测量、事件或发布点保留于按需读取的冻结明细；日代表值不替代原样本。")
         lines.extend("- " + (condition_label(str(text)) if str(text).isascii() and "_" in str(text) else str(text)) for text in item.get("limitations", []))
         items = (source_bindings or {}).get(item.get("series_id"), [])
         if items:

@@ -13,6 +13,9 @@ from datetime import datetime, timezone
 LEGACY_FORMAT = "frozen-report-references-1"
 FORMAT = "frozen-report-references-2"
 WORKFLOW_FORMAT = "workflow-training-references-1"
+READING_VERSION = "report-reading-view-4"
+DAILY_PROJECTION = "frozen-body-daily-values-1"
+PUBLICATION_PROJECTION = "frozen-body-publications-1"
 
 
 def report_findings(payload):
@@ -30,7 +33,7 @@ def report_findings(payload):
     return list(dict.fromkeys(observations))[:3] or ["本期尚无可对齐的完整日身体比较；以下保留已记录事实与局部结果。"]
 
 
-def reading_view(payload):
+def reading_view(payload, *, multi_preview=None):
     """Explicit small frozen reading projection, not a recomputed analysis."""
     from healthzip.analytics.health_context import (
         joint_observations,
@@ -38,8 +41,8 @@ def reading_view(payload):
         stream_labels,
     )
     if payload.get("multi_period"):
-        multi = compact_multi_period(payload["multi_period"])
-        return {"version": "report-reading-view-3", "window": multi.get("window", {}),
+        multi = multi_preview if multi_preview is not None else compact_multi_period(payload["multi_period"])
+        return {"version": READING_VERSION, "window": multi.get("window", {}),
             "findings": multi.get("findings", []), "multi_period": multi, "charts": [],
             "global_metric_count": len(payload["current"].get("metrics", {}))}
     current = payload["current"]
@@ -81,6 +84,31 @@ def reading_view(payload):
 
 
 
+def _body_reading_points(multi, series):
+    """Project existing frozen day facts without recomputing or pooling streams."""
+    from healthzip.science.contracts import canonical_hash
+    if series.get("kind") == "estimate":
+        points = []
+        for original in series.get("points", []):
+            point = {key: value for key, value in original.items() if key in {
+                "date", "value", "n", "sample_count", "fact_id", "observed_at", "estimate_support", "source_record_ids", "record_refs", "complete_day", "day_status"}}
+            observation = (original.get("observations") or [{}])[0]
+            point.update({key: observation[key] for key in ("published_at", "timestamp_meaning") if key in observation})
+            point.setdefault("fact_id", canonical_hash([PUBLICATION_PROJECTION, multi.get("fact_id"), series["series_id"], point]))
+            points.append(point)
+        return PUBLICATION_PROJECTION, points
+    points = []
+    for period in series.get("periods", []):
+        for field, complete in (("daily_points", True), ("partial_daily_points", False)):
+            for original in period.get(field, []):
+                point = {key: value for key, value in original.items() if key in {"date", "value", "n", "fact_id"}}
+                point.update(complete_day=complete, day_status="complete_local_day" if complete else "partial_local_day")
+                point.setdefault("fact_id", canonical_hash([DAILY_PROJECTION, multi.get("fact_id"), series["series_id"], point]))
+                points.append(point)
+    points.sort(key=lambda point: point["date"])
+    return DAILY_PROJECTION, points
+
+
 def compact_multi_period(multi):
     """Ordinary reading carries trends; raw rows require an explicit detail read."""
     result = {key: value for key, value in multi.items() if key in {
@@ -102,9 +130,15 @@ def compact_multi_period(multi):
             comparison = preview.get("comparison")
             if comparison:
                 preview["comparison"] = {**comparison, "reference": {key: value for key, value in (comparison.get("reference") or {}).items() if key != "record_refs"}}
-            preview["points"] = [{key: value for key, value in point.items() if key in {
-                "date", "value", "rir", "rir_interval", "rir_qualifier", "load", "load_value", "reps", "period", "session_id", "fact_id", "complete_day", "day_status"}}
-                for point in series.get("points", [])]
+            if kind == "body":
+                preview["kind"] = series.get("kind")
+                preview["point_projection"], preview["points"] = _body_reading_points(multi, series)
+                preview["raw_point_count"] = len(series.get("points", []))
+                preview["observation_unit"] = "source_publication" if series.get("kind") == "estimate" else "frozen_local_day_value"
+            else:
+                preview["points"] = [{key: value for key, value in point.items() if key in {
+                    "date", "value", "rir", "rir_interval", "rir_qualifier", "load", "load_value", "reps", "period", "session_id", "fact_id", "complete_day", "day_status"}}
+                    for point in series.get("points", [])]
             result[kind].append(preview)
     context = multi.get("context") or {}
     result["context"] = {key: value for key, value in context.items() if key in {
@@ -268,7 +302,7 @@ def save_content(repo, payload):
     if multi_reference:
         small["multi_period"] = compact_multi_period(payload["multi_period"])
         small["multi_period_details_ref"] = multi_reference
-    small.update(questions=question_previews, reading_view=reading_view(payload))
+    small.update(questions=question_previews, reading_view=reading_view(payload, multi_preview=small.get("multi_period") if multi_reference else None))
     reading = save_object(repo, "report-reading-view", small)["$frozen_object"]
     repo.conn.commit()
     return {"storage_format": FORMAT, "content_ref": identity,

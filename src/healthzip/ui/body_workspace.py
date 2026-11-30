@@ -354,7 +354,11 @@ def _metric_chart(stream, unit, key, *, timezone_name="Asia/Shanghai", kind=None
     if type(index) is int and 0 <= index < len(shown):
         from html import escape
 
-        refs = ",".join(str(o["id"]) for o in shown[index].get("observations", []))
+        def observation_refs(observation):
+            if observation.get("id") is not None:
+                return [observation["id"]]
+            return observation.get("source_record_ids") or ([observation["episode_id"]] if observation.get("episode_id") else [])
+        refs = ",".join(str(ref) for observation in shown[index].get("observations", []) for ref in observation_refs(observation))
         st.markdown('<span hidden data-hz-body-selected-record-ids="' + escape(refs, quote=True) + '"></span>', unsafe_allow_html=True)
         st.write("所选点的实际来源记录")
         st.write(_point_time(shown[index]) + " · " + format_measurement(shown[index]["value"], unit, kind=kind))
@@ -364,10 +368,10 @@ def _metric_chart(stream, unit, key, *, timezone_name="Asia/Shanghai", kind=None
         records = []
         for observation in shown[index].get("observations", []):
             match = observation.get("sleep_interval_match") or {}
-            records.append({"来源记录": observation["id"], "实际开始": observation.get("event_start"),
+            records.append({"来源记录": " / ".join(str(ref) for ref in observation_refs(observation)), "实际开始": observation.get("event_start"),
                 "实际结束": observation.get("event_end"), "原值": observation.get("raw_value"),
                 "原单位": observation.get("raw_unit"), "测量条件": match.get("label", "原记录条件"),
-                "睡眠事件引用": observation.get("sleep_episode_ids"),
+                "睡眠事件引用": observation.get("sleep_episode_ids") or ([observation["episode_id"]] if observation.get("episode_id") else None),
                 "睡眠来源与冲突": match.get("episodes", [])})
         st.dataframe(records, hide_index=True)
 

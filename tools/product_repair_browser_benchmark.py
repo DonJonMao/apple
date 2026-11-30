@@ -69,9 +69,17 @@ def check_native_point(page, database, report_id):
     # the same exercise and load. Resolve the actual visible plotted identity
     # against frozen values rather than assuming its index remains zero.
     plotted = page.locator(".js-plotly-plot").evaluate("e=>({x:Array.from(e.data[0].x),y:Array.from(e.data[0].y)})")
+    widget = page.locator(".js-plotly-plot").evaluate("""e=>{for(let node=e;node;node=node.parentElement){
+        const key=[...node.classList].find(value=>value.startsWith('st-key-multi_period_plot-'));
+        if(key){const match=key.match(/-([a-f0-9]{64})$/);if(match)return {key,series_id:match[1]};}}
+        throw new Error('No frozen Plotly series identity on current chart');}""")
+    assert report_id in widget["key"], "chart widget must belong to the current frozen report"
     series = next((series for series in reading.get("multi_period", {}).get("strength", [])
-                   if {"x": [p["date"] for p in series.get("points", []) if p.get("value") is not None],
-                       "y": [p["value"] for p in series.get("points", []) if p.get("value") is not None]} == plotted), None)
+                   if series["series_id"] == widget["series_id"]), None)
+    assert series is not None, "visible widget series must exist in this frozen report"
+    expected_plot = {"x": [p["date"] for p in series["points"] if p.get("value") is not None],
+                     "y": [p["value"] for p in series["points"] if p.get("value") is not None]}
+    assert plotted == expected_plot, "all actual plotted values must match this exact frozen series"
     if series is None:
         raise AssertionError("acceptance fixture must retain a selectable actual training series")
     expected_point = [p for p in series["points"] if p.get("value") is not None][-1]
@@ -82,6 +90,9 @@ def check_native_point(page, database, report_id):
     assert original
     box = marker.bounding_box()
     assert box and box["width"] > 0 and box["height"] > 0
+    page.locator(".js-plotly-plot").evaluate("""e=>{window.__nativePointEvents=[];
+        for(const kind of ['plotly_click','plotly_selected'])e.on(kind,value=>window.__nativePointEvents.push({
+            kind,points:(value?.points??[]).map(p=>({point_index:p.pointIndex,x:p.x,y:p.y}))}));}""")
     page.mouse.click(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
     page.wait_for_function("s=>{const e=document.querySelector('[data-hz-selected-session-id]');return e&&e.dataset.hzSelectedSessionId===s.session&&e.dataset.hzSelectedReportId===s.report}",
         arg={"session": str(expected_point["session_id"]), "report": report_id}, timeout=60000)
@@ -90,6 +101,9 @@ def check_native_point(page, database, report_id):
     page.get_by_test_id("stStatusWidget").wait_for(state="hidden", timeout=30000)
     return {"report_id": report_id, "session_id": str(expected_point["session_id"]),
             "selected_series_id": series["series_id"], "actual_plotted_values": plotted,
+            "visible_plotly_widget_key": widget["key"],
+            "expected_last_point_index": len(expected_plot["x"]) - 1,
+            "actual_native_point_events": page.evaluate("window.__nativePointEvents"),
             "selected_set_count": len(shown), "selected_set_ids": shown,
             "input": "actual mouse click at SVG plot marker", "content_ref": stored["content_ref"]}
 
@@ -186,7 +200,7 @@ def phase(args, folder, database, phase_name):
             page.wait_for_function("s=>document.querySelector('[data-hz-report-id]')?.dataset.hzReportId===s.id&&document.querySelector('[data-testid=stMain]')?.innerText.includes(s.finding)",
                                    arg={"id": report_id, "finding": findings[0].replace("**", "")}, timeout=30000)
             first = elapsed()
-            if reading.get("version") == "report-reading-view-3":
+            if reading.get("version") in {"report-reading-view-3", "report-reading-view-4"}:
                 multi = reading["multi_period"]
                 series = next(series for kind in ("strength", "body") for series in multi.get(kind, []) if series.get("points"))
                 points = [point for point in series["points"] if point.get("value") is not None]
@@ -303,7 +317,12 @@ def phase(args, folder, database, phase_name):
                 "report_id": report_id, "samples": [], "bytes": len(expected_bytes), "sha256": expected_sha,
                 "timing": "actual download click through save_as completion; byte/SHA verification outside download timer; independent of report latency",
                 "body_artifact": f"{phase_name}-report.md", "budget": "none specified"}
+            result["download"].update(operation_interval_ms=args.download_interval_ms, interval_outside_timing=True)
             for download_index in range(31):
+                preparation_started = time.perf_counter()
+                if download_index:
+                    page.wait_for_timeout(args.download_interval_ms)
+                preparation_seconds = time.perf_counter() - preparation_started
                 assert page.locator("[data-hz-report-id]").get_attribute("data-hz-report-id") == report_id
                 download_started = time.perf_counter()
                 with page.expect_download() as download:
@@ -315,7 +334,8 @@ def phase(args, folder, database, phase_name):
                 assert page.locator("[data-hz-report-id]").get_attribute("data-hz-report-id") == report_id
                 result["download"]["samples"].append({"label": "cold" if download_index == 0 else f"warm-{download_index:02}",
                     "seconds": download_seconds, "bytes": len(text), "sha256": expected_sha,
-                    "report_id": report_id, "frozen_markdown_bytes_exact": True})
+                    "report_id": report_id, "frozen_markdown_bytes_exact": True,
+                    "inter_click_preparation_seconds": preparation_seconds})
                 if download_index == 0:
                     (args.output / f"{phase_name}-report.md").write_bytes(text)
                 write(output, result)
@@ -428,6 +448,8 @@ def main():
     parser.add_argument("--cutoff", default="2026-11-22T00:00:00+08:00")
     parser.add_argument("--period", choices=["week", "month"], default="week")
     parser.add_argument("--warm", type=int, default=30)
+    parser.add_argument("--download-interval-ms", type=int, default=1100,
+        help="Disclosed user-operation interval outside click-to-file timing; no retry of canceled downloads")
     parser.add_argument("--history-only", action="store_true", help="Reopen existing frozen reports without generating new versions")
     parser.add_argument("--concurrent-load", required=True)
     parser.add_argument("--smoke", action="store_true", help="Tiny marked synthetic driver trial; never an official performance gate")
@@ -436,6 +458,8 @@ def main():
         parser.error("provide --knowledge-root or --shared-knowledge-root")
     if args.warm < 1:
         parser.error("warm must be at least 1 so history tests can alternate two distinct reports")
+    if args.download_interval_ms < 0:
+        parser.error("download interval must be nonnegative")
     if args.smoke:
         with closing(sqlite3.connect(args.database)) as connection:
             assert connection.execute("SELECT file_sha256 FROM import_batch").fetchall() == [("synthetic-product-repair-smoke",)]
@@ -453,7 +477,8 @@ def main():
     write(args.output / "measured-source-manifest.json", measured)
     result = {"synthetic_only": True, "platform": platform.platform(), "logical_cpu": os.cpu_count(),
               "concurrent_load": args.concurrent_load, "source_root": str(args.source_root),
-              "initial_host_load": os.getloadavg(), "period": args.period, "physical_safari": "not tested", "report_product": "joint-period-report-4.1.0", "os_cache_cleared": False,
+              "initial_host_load": os.getloadavg(), "period": args.period, "physical_safari": "not tested", "report_product": "joint-period-report-4.2.0", "os_cache_cleared": False,
+              "download_operation_interval_ms": args.download_interval_ms,
               "smoke_driver_trial_only": args.smoke,
               "clock": "actual DOM generate/open click to new frozen report identity, main finding, real chart and interactive UI",
               "phases": []}
