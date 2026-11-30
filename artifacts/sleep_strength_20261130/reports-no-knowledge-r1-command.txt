@@ -1,0 +1,21 @@
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/sn_maozhifang/apple/tools/sleep_strength_acceptance.py", line 104, in <module>
+    run(args.output, args.knowledge_root, args.require_mainline)
+  File "/home/sn_maozhifang/apple/tools/sleep_strength_acceptance.py", line 59, in run
+    report = create_report(repo, fields, period=period, knowledge_root=knowledge_root, include_details=True)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/sn_maozhifang/apple/src/healthzip/workflows/period_report.py", line 153, in create_report
+    payload_json, text, content_signature, fast_compatible = cached(repo, "full-calendar-report", key, assemble,
+                                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/sn_maozhifang/apple/src/healthzip/analytics/cache.py", line 80, in cached
+    value = compute()
+            ^^^^^^^^^
+  File "/home/sn_maozhifang/apple/src/healthzip/workflows/period_report.py", line 140, in assemble
+    payload, text, temporarily_unavailable = _assemble(
+                                             ^^^^^^^^^^
+  File "/home/sn_maozhifang/apple/src/healthzip/workflows/period_report.py", line 200, in _assemble
+    questions = period_questions(repo, current, period=period, knowledge_root=knowledge_root,
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: period_questions() got an unexpected keyword argument 'sleep_strength'

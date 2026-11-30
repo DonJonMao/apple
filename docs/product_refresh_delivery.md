@@ -1,5 +1,65 @@
 # 2026-11-30：训练整场复制与多期周月复盘
 
+## 2026-11-30 续项：身体—力量、知识适用性和统一阅读（问题 1、4、7）
+
+本续项从实际 `4d2f5eae17b1eb5d9a5bab62ead699852907bf5f` 开始，分支仍为 `feat/healthzip-product-redesign`。实际主分支 `origin/main` 和 merge-base 均为 `351822c01f90d849a12c9140c178d18791cfd9bf`。开始时无已跟踪修改，五份未跟踪用户 PDF 保留；私人数据库和旧服务不用于验收，不部署、重启、推送或合并。机器可读身份及与主分支的代码差异见 [initial-state.json](../artifacts/sleep_strength_20261130/initial-state.json) 和 [差异清单](../artifacts/sleep_strength_20261130/merge-base-code-diff.txt)。下文原交付及失败记录保留。
+
+2026-11-30 后续交付：用户追加授权提交并推送至现有功能分支。发布前再次核对607份受验输入与5份用户PDF的哈希不变，远端分支仍位于上述起始HEAD。仅纳入本轮源码、文档和可公开的合成验收工件；所有数据库、运行目录、用户PDF和忽略的日志留在本地。本文及冻结回执中的“未推送”描述属于原验收时点，后续GitHub交付不改写那些历史回执；本次仍不部署、重启生产服务或合并分支。
+
+Phase 0 已完成实际入口审计及修改前冻结：`HEAD` 的源码、测试、工具另存隔离副本，以独立合成库执行原入口。指定四个集成测试文件共 **69 passed**，详见 [修改前结果](../artifacts/sleep_strength_20261130/baseline-regression.txt) 和 [JUnit](../artifacts/sleep_strength_20261130/baseline-regression.xml)。阶段顺序为 0 审计和基线、1 可复算描述、2 知识适用性、3 产品与冻结、4 回归和交付；各阶段的软件结果与独立专业审核分开登记。
+
+| 原始数据 → 算法／规则 → 知识 → 冻结 → 页面 | 可重用实现及测试 | 确认缺失行为 | 本轮修改位置 |
+| --- | --- | --- | --- |
+| 训练事件／健康修订 → 原场次及条件身份 → 测量用途 → 原对象 → 力量历史 | `TrainingService`、`ordinary_review`、`source_revision`；时态／训练事件测试 | 正常组件只显示最近一场，遗漏已返回的上上次及身体快照 | `training/current.py`、力量组件及契约测试 |
+| 前置主睡眠／原工作组 → 28 日同协议个人参考及原组位次数 → 暴露和结局适用性 → MetricResult／完整报告对象 → 共同观察 | 睡眠区间并集、`period_statistics`、`strength_facts`、`test_product_body_conditions` | 无睡眠—次数预声明比较的逐场分母、分组原值、中位数差及反例 | `analytics/sleep_strength.py`、`workflows/multi_period.py` |
+| W1／W6 问题 → 确定性结果 → 已审核子主张及原文定位 → 原依据／当前状态 → 说明展开 | `question_sources`、审核／许可／冲突收据、`test_followup_report_evidence` | 急性睡眠研究与个人三周次数的适用性未分项核对 | `knowledge/sleep_strength.py` 及原问题证据流程 |
+| 本期／多期事实 → 同一计算定义 → 同一用途 → 正文／小阅读／完整对象 → 周月及下载 | `create_report`、`compact_multi_period`、按需明细、异步作业；`test_report_daily_reading_projection`、`test_product_repair_trajectory` | 新主线尚未进入正文、阅读投影及可点击原记录 | `period_report.py`、`report_objects.py`、复盘页面 |
+
+本轮验收工件位于 `artifacts/sleep_strength_20261130/`。阶段 1–4 的实际结果、逐文件变化、来源用途及待审清单在本节续记；合成正确性不授予人体因果或新训练处方权限。
+
+Phase 1 的明确观察窗为 `2026-11-01 00:00`—`2026-11-22 23:00 Asia/Shanghai`，报告多期显示窗可能更早，但只有六场实际训练进入主线分母。六场为 11/3、6、10、13、17、20 的18:00，单边30kg、原首工作组、实际RIR2。前28夜通过正常JSON入口导入，睡眠身份、事件起止、声明及可见时间独立；期待标签不传入分类函数。较短组 `[9,8,10]` 与典型组 `[10,11,10]` 的中位数为9/10次，差−1次，11/17睡355分钟仍做10次。反向三周 `[10,10,10]` 中两夜较短也均10次，不解释为睡眠造成停滞。[修改前四份正文](../artifacts/sleep_strength_20261130/baseline-reports/receipt.json)保留主线缺失；[无知识服务的四份正文与独立复算](../artifacts/sleep_strength_20261130/reports-no-knowledge-r2/receipt.json)证明事实照常可答。逐夜前置参考及手算分位数见 [纵向方法](master_science.md)。
+
+Phase 2 沿既有检索、审核、权限和冲突机制添加一个固定公共问题 `SLEEP-STRENGTH`，不发送个人记录或额外调用模型。最初将新用途加入W6发生预算回归，原回执保留；最终将新问题单列，原W6的命中主张、限制、冲突及答复状态精确不变。新问题的睡眠测量、急性研究暴露、目标力量结局三个子主张由缺失到完整来源说明，实际7个唯一原文段，沿用6段检索加6段本地补充预算。[原文定位、用途与前后收据](../artifacts/sleep_strength_20261130/knowledge/final/source-context.json)、[旧行保护](../artifacts/sleep_strength_20261130/knowledge/final/preservation.json)。个人配对由原始数据自证；来源上下文完整仍不授予个人因果或数值处方。
+
+原文为 Craven 等2022，DOI `10.1007/s40279-022-01706-y` 的既有CC-BY版本，精确版本 `R4:fulltext:89f5d4c3f1608f83a09b:jats-owned-text-1.4.1`。核对摘要纳入标准（段2）、任务分类表1（段22）、力量结果（段55）和表5（段56）：急性24小时睡眠干预及其对照不能等同个人历史分位；单次最大力与多次力量耐力不同；上肢18个结局的−1.63%、95%区间[−3.30,0.04]不能套用总体效应解释个人三周次数。另复用既有睡眠事件与覆盖主张的三个原文段。新增用途为 **AI辅助内容／适用性审核**，独立专业审核待核，无新增数值候选权限。完整原文留本地，只发布合法定位、哈希及已获准说明。
+
+Phase 3 的正常入口为「力量→开始训练→添加动作→上斜史密斯卧推→历史／建议」与「复盘→周月复盘→生成当前周期复盘」。训练组件展示最近两场及更早历史、实际RIR/边界、签发时冻结的身体值与自身签发时刻；训练中更新单列。周／月各有本期及多期观察范围，点选一句观察后才读取其完整冻结原组、睡眠修订、个人参考与证据收据。普通正文从计算对象直接生成；完整原文定位和审核元数据仅入依据／审计投影。零时长本期不借用前一天；图中缺日／缺期断线，来源估计只显示实际发布点。
+
+逐字段落点没有只挑睡眠：正常流式ZIP合成导入761条、0错误，原57项正常事实入口均回归。逐项页面、单位、聚合、问题、真实报告系列和具体限制见 [57项实际落点](../artifacts/sleep_strength_20261130/field-locations-r2/field-locations.json)。该核对暴露并修复了运动心率仅在单指标页可见、报告遗漏的问题；复用真实Workout半开区间及显式运动情境，不把所有心率改名为运动心率。其他指标保持现有适合的描述／模型／规则层级，未引入新训练算法。
+
+[血氧干扰前后对照](../artifacts/sleep_strength_20261130/oxygen-decision-comparison.json)在修改前源码和本轮源码各走相同正常训练入口。注入与原规则无关的SpO₂后，整份决策组逐字段相等；跨源码的选项、候选负荷、次数、原组位、可操作性及理由也相同，实际有可操作的34kg×8、RIR2选项，并非空候选相等。建议仍按原身份冻结，没有重复签发副作用。
+
+本轮来源追加只在独立公共库备份验证，默认 `.local/knowledge` 与运行中的8501服务保留。以后发布时，已验证的幂等安装命令为 `.venv/bin/python -m tools.sleep_strength_knowledge --root <公共资料库副本> --output <新收据目录> --apply`；工具核对现存原文版本／哈希／权限，不获取新网络资料。正常入口完整验证使用该独立资料库与合成健康库，不要求用户新建计划或执行行动反馈。
+
+逐文件变化：`analytics/sleep_strength.py`定义预声明比较及分母；`science/state.py`核对主睡眠声明、精度及未知历史可见性；`body_metrics.py`复用运动心率筛选；`workflows/multi_period.py`统一多期／本期事实与原协议；`knowledge/topics.py`、`knowledge/sleep_strength.py`及`workflows/reports.py`贯通知识问题与收据；`knowledge/frozen_reading.py`按当前权限只读投影原文；`period_report.py`生成正文；`report_objects.py`存小阅读及完整对象；`training/current.py`保存签发阶段；`ui/training_bridge.py`和力量组件呈现历史与身体，并用资料权威修订而非检索日志判断过期；`ui/review_page.py`按需打开原事实及缺测轨迹。新增验收、检索回放和浏览器工具均在`tools/sleep_strength_*`，不另建报告存储或分析数据库。
+
+Phase 4 的最终功能结果：四份正常服务报告均完成独立分位数／中位数复算、原对象重开和完整审计离线还原，[最终正文与收据](../artifacts/sleep_strength_20261130/reports-final/receipt.json)保留各自观察窗及本期分母。真实Chromium在最终源码上完成周报5项、月报及训练8项，共 **13/13**，零JavaScript错误，源码前后哈希完全相同；[浏览器原回执](../artifacts/sleep_strength_20261130/product-browser-r8/results.json)、[训练签发身体页面](../artifacts/sleep_strength_20261130/product-browser-r8/training-issued-body.png)、[点选11/17原组与睡眠](../artifacts/sleep_strength_20261130/product-browser-r8/week-selected-training-and-sleep.png)。后来的999次更正不会替换旧报告10次或旧下载。新增来源撤销／许可UI实测区分科学状态与展示权利：科学撤销保留历史；当前原文权限拒绝时隐藏原文并停止提供包含该原文的完整审计原包，存储对象、原包及普通正文下载均不重写。
+
+可直接阅读冻结下载原字节：[六场周报](../artifacts/sleep_strength_20261130/reports-final/six-session-week.download.md)、[六场月报](../artifacts/sleep_strength_20261130/reports-final/six-session-month.download.md)、[三周均10次周报](../artifacts/sleep_strength_20261130/reports-final/three-identical-week.download.md)、[对应月报](../artifacts/sleep_strength_20261130/reports-final/three-identical-month.download.md)。[逐份下载哈希](../artifacts/sleep_strength_20261130/reports-final/frozen-downloads.json)与冻结正文及报告收据一致；同目录不含`.download`的阅读文件额外带一个结尾换行，单独标明，不把其文件字节冒充冻结下载。
+
+| 问题 | 已实现并运行 | 仅描述／保留既有接口 | 独立审核／人体效度待核 |
+| --- | --- | --- | --- |
+| 1 身体与力量纵向分析 | 同条件原组位睡眠配对、每夜个人参考、全部分组及原值、反例、本期／多期分母；57指标实际落点 | 实际次数没有经核验个体关联方法，保留可复算描述；问题2、3、5、6沿原算法 | 主睡眠声明的真实设备可得性、测量误差与目标幅度、个人因果和时间外效度 |
+| 4 科学知识进入分析 | 固定公共问题、3项来源子主张、S0–S6实际收据、许可／冲突／撤销和当前阅读限制 | 沿用原LLM授权与事实核验；本轮外部模型调用0。原21题共同条件词项回放未改善，不冒充远程E | 7段精确原文的专业用途审核、独立专业答案Gold和未标注语义裁决 |
+| 7 三入口统一呈现 | 最近两场与签发身体值、训练中身份、异步周月、本期／多期、原句点选、小阅读与完整冻结、同正文下载 | 不新增打卡、通知或综合分数；老报告按原载荷阅读及下载 | 真机Safari、软键盘、实体设备及普通个人硬件性能；未做新性能达标声明 |
+
+[23份待审材料](../artifacts/sleep_strength_20261130/independent-review-material/reviewer-material.json)隐藏已有期待标签，含21个已暴露开发任务和2个合成个人描述，另附[未签名审核表](../artifacts/sleep_strength_20261130/independent-review-material/unsigned-review-form.json)与单列AI／软件键。它是提供给独立人员的材料，**新增独立分母仍为0**；没有代理或模型为自己签署专业审核。原15题E的35.33%／14.44%、已暴露85.33%／72.22%和本轮21题共同条件词项52.456%／37.745%各自保留，[历史复算](../artifacts/sleep_strength_20261130/knowledge/historical-e-recomputed.json)、[本轮共同条件逐题结果](../artifacts/sleep_strength_20261130/knowledge/common-condition-comparison.json)。本轮词项可答最小合同2/14，12题过度拒答，正确拒答7/7，越权数值授权0；未重跑远程E，不能宣称其召回或答案质量提高。
+
+核心复现命令（均为独立合成库／公共资料库副本）：
+
+```bash
+TMPDIR=/home/sn_maozhifang/healthzip-goal-validation-20261130/tmp .venv/bin/python -m tools.sleep_strength_acceptance --output <新输出目录> --knowledge-root <已安装公共库副本> --require-mainline
+TMPDIR=/home/sn_maozhifang/healthzip-goal-validation-20261130/tmp .venv/bin/python -m tools.sleep_strength_acceptance --output <新字段目录> --field-locations
+LD_LIBRARY_PATH=/tmp/healthzip-browser-libs/extracted/usr/lib/aarch64-linux-gnu PLAYWRIGHT_BROWSERS_PATH=/tmp/healthzip-browser-bin .venv/bin/python -m tools.sleep_strength_product_browser --knowledge-root <已安装公共库副本> --output <新浏览器目录> --temp-root /home/sn_maozhifang/healthzip-sleep-strength-validation/browser-tmp
+TMPDIR=/home/sn_maozhifang/healthzip-goal-validation-20261130/tmp .venv/bin/python -m pytest -q --junitxml=<新验证目录>/full.xml
+.venv/bin/ruff check src app.py tests tools/sleep_strength_*.py
+node --test tests/training/strength_picker_events_check.cjs tests/training/strength_calendar_keys_check.cjs
+```
+
+浏览器早期缺运行库、驱动等待及磁盘失败均保留；仅本轮8个新建合成临时目录移至`/home`，[迁移清单](../artifacts/sleep_strength_20261130/browser-temp-relocation.json)可查，没有删除用户或历史工件。两次在最终复核发现实质缺口后中止的全仓初跑、首次报告边界失败及W6预算回归也保留。第三次全仓发现旧测试通过`training_bridge.Path`依赖已移除的未使用导入，尚未进入业务断言；测试改为直接导入`pathlib.Path`，全部原断言保留，[失败](../artifacts/sleep_strength_20261130/bridge-failure.txt)与[该文件26项复核](../artifacts/sleep_strength_20261130/bridge-final.txt)分别留存。上述中间运行不累加为最终通过数。
+
+最终全仓为 **2,788 passed、0 failed、0 errors、0 skipped**；204个文件分为4个独立进程／临时库／缓存，每个收集用例与文件均只执行一次。各分片为831、705、554、698项，pytest墙钟分别268.26、141.07、253.53、176.87秒；没有将分片时间相加充作端到端延迟。仅1条既有`record_property`与JUnit xunit2不兼容警告，原样保留。**607份实现、测试、资源、工具及配置输入运行前后SHA-256一致**，并与最终浏览器受验源码一致；5份用户PDF原哈希保留，实际分支／HEAD未变。[最终汇总与逐分片引用](../artifacts/sleep_strength_20261130/final-validation.json)、[完整分配](../artifacts/sleep_strength_20261130/final-shards.json)、[运行前输入](../artifacts/sleep_strength_20261130/full-r4-inputs-before.json)、[运行后输入](../artifacts/sleep_strength_20261130/full-r4-inputs-after.json)、[Ruff](../artifacts/sleep_strength_20261130/ruff-final-after-fixture.txt)、[JavaScript 7项](../artifacts/sleep_strength_20261130/js-final.txt)。变化仍留在本地工作区，未提交、部署、推送、合并或重启生产服务；独立专业审核及人体有效性仍按上表待核。
+
 在 `feat/healthzip-product-redesign` 的 `4937b230c48ffe24ac2cfaae92696a6d35e360be` 上实施，父提交 `84721cc159b589608ffce2866c891b6dfb73d843`。开始时没有已跟踪修改；原五份未跟踪 PDF、私人数据库与运行中的 8501 服务保留。初始状态见 [initial-state.json](../artifacts/product_20261130/initial-state.json)。仅隔离合成健康库与公共文献副本用于本次验收；没有调用外部健康模型或部署。
 
 ## 四个直接阅读的交付入口

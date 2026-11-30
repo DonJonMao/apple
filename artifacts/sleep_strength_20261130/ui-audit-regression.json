@@ -1,0 +1,17 @@
+{
+  "synthetic_only": true,
+  "first_run": {
+    "passed": 30,
+    "failed": 1,
+    "error": "sqlite3.OperationalError: no such table: metric_retrieval_audit",
+    "test": "test_ordinary_advice_audits_do_not_expire_their_own_result_but_authority_changes_do",
+    "cause": "Synthetic progression fixture had no compatible frozen metric release, so production retrieval correctly returned before writing metric audit.",
+    "fix": "Freeze synthetic-current-authority via existing freeze_index before calling real advice; keep assertions requiring actual audit growth and correct stale state."
+  },
+  "verified_run": {
+    "passed": 31,
+    "failed": 0,
+    "seconds": 45.77,
+    "command": ".venv/bin/python -m pytest -q tests/integration/test_longitudinal_training_reading.py tests/knowledge/test_authority_revisions.py tests/integration/test_training_redesign.py tests/integration/test_current_training_acceptance.py"
+  }
+}

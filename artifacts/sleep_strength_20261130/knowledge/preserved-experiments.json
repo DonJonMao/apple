@@ -1,0 +1,18 @@
+{
+  "experiments": [
+    {
+      "identity": "initial-installer-r1",
+      "status": "failed",
+      "exception": "ValueError: immutable_retrieval_unit_assignment",
+      "cause": "Attempted provisional domain registration for an already immutable retained retrieval unit. Fixed by preserving its existing assignment; no prior source row changed."
+    },
+    {
+      "identity": "w6-needs-r3",
+      "status": "regression_retained",
+      "receipt": "review-r3/source-context.json",
+      "cause": "Using the W6 budget for the new question displaced the existing HRV missingness answer. Final new SLEEP-STRENGTH topic uses its own fixed bounded query; original W6 exact semantic output preserved."
+    }
+  ],
+  "source_test_failures_deleted": false,
+  "original_history_modified": false
+}

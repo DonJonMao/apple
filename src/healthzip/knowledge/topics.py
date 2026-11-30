@@ -25,6 +25,7 @@ GROUPS = {
     'activity': ('K3', '活动量与活动机会', 'activity participation duration opportunity intensity physical activity'),
     'walking': ('K3', '行走能力与测量任务', 'walking gait mobility speed six minute walk test protocol activity'),
     'strength': ('K4', '同动作负荷和次数比较', 'resistance exercise load repetitions comparable task effort performance'),
+    'sleep_strength': ('K4', '训练前睡眠与同条件实际次数', 'acute sleep loss controlled sleep duration exposure upper body strength endurance recorded repetitions task limits'),
     'body': ('K5', '体重与身体组成', 'body mass scale bioelectrical impedance lean body mass conditions'),
     'energy': ('K5', '能量计量与估计', 'energy intake expenditure energy balance device error free living'),
     'environment': ('K6', '环境暴露与覆盖', 'sound exposure equivalent continuous A weighted noise daylight duration'),
@@ -45,14 +46,38 @@ FIELDS = {
 }
 TOPICS = {'BODY-OBS-' + field: group for group, fields in FIELDS.items() for field in fields.split()}
 TOPICS.update(W1='strength', W2='hrv', W3='fitness', W4='comparison', W5='body', W6='sleep',
-              W7='walking', W8='cycle', E='events')
+              W7='walking', W8='cycle', E='events', **{'SLEEP-STRENGTH': 'sleep_strength'})
 PURPOSES = ['measurement', 'comparison', 'mechanism_or_exception', 'action_or_reassessment']
 VERSION = 'review-question-use-2026-11-22.1'
 
 # Substantive public answer targets, separate from the immutable metric-use
 # profile. A purpose tag alone does not establish that this question is answered.
-ANSWER_NEEDS_VERSION = 'public-topic-answer-needs-3'
+ANSWER_NEEDS_VERSION = 'public-topic-answer-needs-4'
 ANSWER_NEEDS = {
+    'recorded_sleep_measurement_scope': {
+        'topics': ['SLEEP-STRENGTH'], 'purposes': ['measurement', 'comparison'],
+        'question': '记录到的睡眠时长较短，是否已经证明实际睡眠较短？',
+        'query': 'sleep episode duration device coverage missing recording measurement comparability',
+        'target_claim': {'proposition': '比较记录睡眠时长时须核对设备、时段和覆盖，部分缺失记录不能视作清醒或没有睡眠。',
+                         'scope': {'use': 'recorded_sleep_measurement_limits',
+                                   'individual_accuracy': 'not_established'}},
+    },
+    'acute_sleep_exposure_scope': {
+        'topics': ['SLEEP-STRENGTH'], 'purposes': ['measurement', 'comparison'],
+        'question': '急性睡眠丢失研究的暴露，是否等同于本人某夜比平时短？',
+        'query': 'acute sleep loss controlled normal sleep twenty four hours restriction measurement protocol',
+        'target_claim': {'proposition': '急性睡眠丢失研究使用明确的干预及对照睡眠口径，个人相对较短的设备主睡眠不能自动等同该实验暴露。',
+                         'scope': {'use': 'acute_sleep_exposure_transfer_limits',
+                                   'personal_sleep_threshold': 'not_established'}},
+    },
+    'acute_sleep_task_outcome_scope': {
+        'topics': ['SLEEP-STRENGTH'], 'purposes': ['comparison', 'mechanism_or_exception'],
+        'question': '急性睡眠研究的总体力量结果，能否解释本人三周的上肢工作组次数？',
+        'query': 'acute sleep loss strength upper body strength endurance repetitions task subgroup',
+        'target_claim': {'proposition': '急性睡眠综述区分单次最大力量与多次力量耐力，上肢亚组与总体结果不同；不能将总体效应解释为个人三周工作组次数的原因。',
+                         'scope': {'use': 'acute_sleep_task_outcome_transfer_limits',
+                                   'personal_cause': 'not_established'}},
+    },
     'direct_rir_definition': {
         'topics': ['W1'], 'purposes': ['measurement'],
         'required_context': {'metric_evidence.direct_rir_only': True},

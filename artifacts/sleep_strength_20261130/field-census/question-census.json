@@ -1,0 +1,1556 @@
+{
+  "fixture": {
+    "data": "synthetic_only",
+    "records_inserted": 761,
+    "records_seen": 761,
+    "import_errors": 0,
+    "range_start": "2026-07-20T00:00:00+08:00",
+    "cutoff": "2026-11-22T00:00:00+08:00",
+    "rng_seed": 629,
+    "rhr_slope_per_day": -0.023,
+    "conditional_sdnn_per_sleep_hour": 3.1
+  },
+  "questions": [
+    {
+      "id": "W1",
+      "title": "同动作的完成表现怎样变化？",
+      "observation": "杠铃平板卧推第 1 组，1 条实际记录；2026-11-17 40 kg × 8 次；条件尚不能唯一对齐，先查看实际轨迹。2026-11-20 已记录疲劳 7、本人备注 合成自报：近期训练后疲劳。杠铃平板卧推第 1 组，1 条实际记录；2026-11-05 40 kg × 8 次；条件尚不能唯一对齐，先查看实际轨迹。杠铃平板卧推第 1 组，1 条实际记录；2026-11-12 40 kg × 8 次；条件尚不能唯一对齐，先查看实际轨迹。",
+      "steps": [
+        "维持已能完成的同条件负荷，或按本人目标选择下一次次数，并复查同组位的实际完成量。"
+      ],
+      "support": [],
+      "counterevidence": [],
+      "limitations": [],
+      "analysis_version": "body-questions-1.5",
+      "row_types": {
+        "metric": 3,
+        "set_pair": 4,
+        "strength": 12,
+        "subjective": 1
+      },
+      "association_groups": [],
+      "matched_examples": [],
+      "unmatched_dates": 0
+    },
+    {
+      "id": "W2",
+      "title": "哪些训练之后有睡眠或疲劳记录？",
+      "observation": "杠铃平板卧推第 1 组，1 条实际记录；2026-11-17 40 kg × 8 次；条件尚不能唯一对齐，先查看实际轨迹。2026-11-20 已记录疲劳 7、本人备注 合成自报：近期训练后疲劳。杠铃平板卧推第 1 组，1 条实际记录；2026-11-05 40 kg × 8 次；条件尚不能唯一对齐，先查看实际轨迹。杠铃平板卧推第 1 组，1 条实际记录；2026-11-12 40 kg × 8 次；条件尚不能唯一对齐，先查看实际轨迹。",
+      "steps": [
+        "在训练历史中核对同动作、器械与组位的实际负荷和次数；在睡眠明细核对已记录睡眠的日期、时长和来源；按实际日期对照已填写的疲劳，不将同期记录自动当作训练后的反应。"
+      ],
+      "support": [],
+      "counterevidence": [],
+      "limitations": [],
+      "analysis_version": "body-questions-1.5",
+      "row_types": {
+        "metric": 6,
+        "set_pair": 4,
+        "strength": 12,
+        "subjective": 1
+      },
+      "association_groups": [],
+      "matched_examples": [],
+      "unmatched_dates": 0
+    },
+    {
+      "id": "W3",
+      "title": "同类运动与心肺估计是否一致？",
+      "observation": "步行平均心率（合成长时段手表 / 合成设备 S）本期完整记录日中位数 89.0 bpm。2026-11-20 已记录疲劳 7、本人备注 合成自报：近期训练后疲劳。一分钟心率恢复（合成长时段手表 / 合成设备 S）本期末次来源估计 18 次；1 条来源记录，0 条明确提供发布时间；支持窗口不作为独立每日测量。来源报告 VO₂max（合成长时段手表 / 合成设备 S）本期末次来源估计 42.0 mL/(kg·min)；1 条来源记录，0 条明确提供发布时间；支持窗口不作为独立每日测量。",
+      "steps": [
+        "在相近路线、运动类型及负荷下复查实际时长、步行心率或恢复记录。"
+      ],
+      "support": [],
+      "counterevidence": [],
+      "limitations": [
+        "VO₂max、运动能量与部分估计可能共享心率输入，不能独立投票。",
+        "同距离对照仍需核对路线、努力程度和测量协议；采样心率中位数不是整场时间加权心率。",
+        "低频估计保留每次发布的支持窗口与版本；重叠窗口不是独立测试，版本报告上限处的相同数值不能判断能力停滞。"
+      ],
+      "analysis_version": "body-questions-1.5",
+      "row_types": {
+        "metric": 10,
+        "workout": 1,
+        "subjective": 1
+      },
+      "association_groups": [],
+      "matched_examples": [],
+      "unmatched_dates": 0
+    },
+    {
+      "id": "W4",
+      "title": "所选期间的可比表现和身体轨迹如何？",
+      "observation": "杠铃平板卧推第 1 组，1 条实际记录；2026-11-17 40 kg × 8 次；条件尚不能唯一对齐，先查看实际轨迹。2026-11-20 已记录疲劳 7、本人备注 合成自报：近期训练后疲劳。杠铃平板卧推第 1 组，1 条实际记录；2026-11-05 40 kg × 8 次；条件尚不能唯一对齐，先查看实际轨迹。杠铃平板卧推第 1 组，1 条实际记录；2026-11-12 40 kg × 8 次；条件尚不能唯一对齐，先查看实际轨迹。",
+      "steps": [
+        "在训练历史中核对同动作、器械与组位的负荷、次数和已填 RIR；未填条件保持未知。",
+        "在体重、日静息心率明细中按实际日期核对本期与前期的来源、覆盖和测量条件。"
+      ],
+      "support": [],
+      "counterevidence": [],
+      "limitations": [],
+      "analysis_version": "body-questions-1.5",
+      "row_types": {
+        "metric": 3,
+        "strength": 12,
+        "subjective": 1
+      },
+      "association_groups": [],
+      "matched_examples": [],
+      "unmatched_dates": 0
+    },
+    {
+      "id": "W5",
+      "title": "体重与绝对表现如何变化？",
+      "observation": "体重（合成体重秤 / 合成设备 S）本期完整记录日中位数 69.4 kg；实际记录轨迹 2026-07-20 70.1 kg → 2026-11-21 68.7 kg。2026-11-20 已记录疲劳 7、本人备注 合成自报：近期训练后疲劳。实际外部重量 40 kg × 8 次，同时段此前称重 68.749 kg，记录负荷/体重 0.582。杠铃平板卧推第 1 组，1 条实际记录；2026-11-17 40 kg × 8 次；条件尚不能唯一对齐，先查看实际轨迹。",
+      "steps": [
+        "下次在相同条件称重，并对照同动作绝对重量与次数。"
+      ],
+      "support": [],
+      "counterevidence": [],
+      "limitations": [
+        "比值受体重这个分母影响；不完整的饮食日志不能推出全天能量缺口。"
+      ],
+      "analysis_version": "body-questions-1.5",
+      "row_types": {
+        "metric": 12,
+        "strength": 12,
+        "relative_load": 12,
+        "subjective": 1
+      },
+      "association_groups": [],
+      "matched_examples": [],
+      "unmatched_dates": 0
+    },
+    {
+      "id": "W6",
+      "title": "睡眠时长与随后同条件 SDNN 有怎样的关系？",
+      "observation": "本期睡眠结束后同日 SDNN 有 120 个已配对日期；0 条观察未匹配，保留原值与原因。2026-11-20 已记录疲劳 7、本人备注 合成自报：近期训练后疲劳。共有 2 组不同来源、测量条件或采样时段的配对观察，分别查看各组结果。2026-11-20训练开始前记录了 6.0 小时睡眠。",
+      "steps": [
+        "下次保持测量时段和姿势，复查看睡眠结束后相同条件下的 SDNN。"
+      ],
+      "support": [],
+      "counterevidence": [],
+      "limitations": [
+        "作息、呼吸和训练可共同影响两项记录；这里估计条件关联。",
+        "相邻变化只描述实际记录，不是独立支持票数；SDNN 升降不自动代表恢复好坏，睡眠更长不自动代表质量更好。",
+        "模型只调整经过时间，未完整控制实际训练、压力、感染及其他生活因素；不是个人预测或训练处方。"
+      ],
+      "analysis_version": "body-questions-1.5",
+      "row_types": {
+        "metric": 11,
+        "subjective": 1
+      },
+      "association_groups": [
+        {
+          "status": "descriptive_only",
+          "reason": "SDNN 记录协议未知，已知情境不能代替协议；仅保留实际配对。",
+          "interval": null,
+          "stream": "(('合成手表', 'synthetic-watch', 'context:{\"sampling_mode\": \"background\"}', 'synthetic-v1'), ('合成手表', 'synthetic-watch', None, 'synthetic-v1'), 1, '4929ee74a548fcb82e7facdc087762a924ce6dda84d2f25a3f92fb03e4fe062e', 'observed_sleep_event')",
+          "group_id": "c4a67fcc9100dc1b493c1adaed3531dec20bf8c9716b03cf86f4fcc01f1f84c6",
+          "identity": {
+            "source": "合成手表",
+            "device": "synthetic-watch",
+            "protocol": "context:{\"sampling_mode\": \"background\"}",
+            "source_version": "synthetic-v1",
+            "measurement_signature": "4929ee74a548fcb82e7facdc087762a924ce6dda84d2f25a3f92fb03e4fe062e",
+            "sleep_source": {
+              "source": "合成手表",
+              "device": "synthetic-watch",
+              "protocol": null,
+              "source_version": "synthetic-v1"
+            },
+            "known_conditions": {
+              "sampling_mode": [
+                "background"
+              ]
+            },
+            "timezone": "Asia/Shanghai",
+            "sleep_definition": "observed_sleep_event",
+            "time_band": {
+              "start_hour": 6,
+              "end_hour": 12,
+              "basis": "product_six_hour_start_time_bucket_not_equivalent_physiology"
+            },
+            "actual_local_time_range": [
+              "08:00:00",
+              "08:19:00"
+            ],
+            "date_range": [
+              "2026-10-18",
+              "2026-11-21"
+            ],
+            "paired_dates": 35,
+            "paired_observations": 35,
+            "sdnn_sample_count": 54
+          },
+          "direction": "not_estimable",
+          "neutral_observations": [
+            {
+              "from_date": "2026-10-18",
+              "to_date": "2026-10-19",
+              "sleep_hours_change": 0.0,
+              "sdnn_ms_change": 0.0,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            },
+            {
+              "from_date": "2026-10-19",
+              "to_date": "2026-10-20",
+              "sleep_hours_change": 0.0,
+              "sdnn_ms_change": 0.0,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            },
+            {
+              "from_date": "2026-10-20",
+              "to_date": "2026-10-21",
+              "sleep_hours_change": 0.0,
+              "sdnn_ms_change": 0.0,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            },
+            {
+              "from_date": "2026-10-21",
+              "to_date": "2026-10-22",
+              "sleep_hours_change": 0.0,
+              "sdnn_ms_change": 0.0,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            },
+            {
+              "from_date": "2026-10-22",
+              "to_date": "2026-10-23",
+              "sleep_hours_change": 0.0,
+              "sdnn_ms_change": 0.0,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            },
+            {
+              "from_date": "2026-10-23",
+              "to_date": "2026-10-24",
+              "sleep_hours_change": 0.0,
+              "sdnn_ms_change": 0.0,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            },
+            {
+              "from_date": "2026-10-24",
+              "to_date": "2026-10-25",
+              "sleep_hours_change": 0.0,
+              "sdnn_ms_change": 0.0,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            },
+            {
+              "from_date": "2026-10-25",
+              "to_date": "2026-10-26",
+              "sleep_hours_change": 0.0,
+              "sdnn_ms_change": 0.0,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            },
+            {
+              "from_date": "2026-10-26",
+              "to_date": "2026-10-27",
+              "sleep_hours_change": 0.0,
+              "sdnn_ms_change": 0.0,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            },
+            {
+              "from_date": "2026-10-27",
+              "to_date": "2026-10-28",
+              "sleep_hours_change": 0.0,
+              "sdnn_ms_change": 0.0,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            },
+            {
+              "from_date": "2026-10-28",
+              "to_date": "2026-10-29",
+              "sleep_hours_change": 0.0,
+              "sdnn_ms_change": 0.0,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            },
+            {
+              "from_date": "2026-10-29",
+              "to_date": "2026-10-30",
+              "sleep_hours_change": 0.0,
+              "sdnn_ms_change": 0.0,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            },
+            {
+              "from_date": "2026-10-30",
+              "to_date": "2026-10-31",
+              "sleep_hours_change": 0.0,
+              "sdnn_ms_change": 0.0,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            },
+            {
+              "from_date": "2026-10-31",
+              "to_date": "2026-11-01",
+              "sleep_hours_change": 0.0,
+              "sdnn_ms_change": 0.0,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            },
+            {
+              "from_date": "2026-11-01",
+              "to_date": "2026-11-02",
+              "sleep_hours_change": 0.0,
+              "sdnn_ms_change": 0.0,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            },
+            {
+              "from_date": "2026-11-02",
+              "to_date": "2026-11-03",
+              "sleep_hours_change": 0.0,
+              "sdnn_ms_change": 0.0,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            },
+            {
+              "from_date": "2026-11-03",
+              "to_date": "2026-11-04",
+              "sleep_hours_change": 0.0,
+              "sdnn_ms_change": 0.0,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            },
+            {
+              "from_date": "2026-11-04",
+              "to_date": "2026-11-05",
+              "sleep_hours_change": 0.0,
+              "sdnn_ms_change": 0.0,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            },
+            {
+              "from_date": "2026-11-05",
+              "to_date": "2026-11-06",
+              "sleep_hours_change": 0.0,
+              "sdnn_ms_change": 0.0,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            },
+            {
+              "from_date": "2026-11-06",
+              "to_date": "2026-11-07",
+              "sleep_hours_change": 0.0,
+              "sdnn_ms_change": 0.0,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            },
+            {
+              "from_date": "2026-11-07",
+              "to_date": "2026-11-08",
+              "sleep_hours_change": 0.0,
+              "sdnn_ms_change": 0.0,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            },
+            {
+              "from_date": "2026-11-08",
+              "to_date": "2026-11-09",
+              "sleep_hours_change": 0.0,
+              "sdnn_ms_change": 0.0,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            },
+            {
+              "from_date": "2026-11-09",
+              "to_date": "2026-11-10",
+              "sleep_hours_change": 0.0,
+              "sdnn_ms_change": 0.0,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            },
+            {
+              "from_date": "2026-11-10",
+              "to_date": "2026-11-11",
+              "sleep_hours_change": 0.0,
+              "sdnn_ms_change": 0.0,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            },
+            {
+              "from_date": "2026-11-11",
+              "to_date": "2026-11-12",
+              "sleep_hours_change": 0.0,
+              "sdnn_ms_change": 0.0,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            },
+            {
+              "from_date": "2026-11-12",
+              "to_date": "2026-11-13",
+              "sleep_hours_change": 0.0,
+              "sdnn_ms_change": 0.0,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            },
+            {
+              "from_date": "2026-11-13",
+              "to_date": "2026-11-14",
+              "sleep_hours_change": 0.0,
+              "sdnn_ms_change": 0.0,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            },
+            {
+              "from_date": "2026-11-14",
+              "to_date": "2026-11-15",
+              "sleep_hours_change": -2.0,
+              "sdnn_ms_change": -15.0,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            },
+            {
+              "from_date": "2026-11-15",
+              "to_date": "2026-11-16",
+              "sleep_hours_change": 0.0,
+              "sdnn_ms_change": 0.0,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            },
+            {
+              "from_date": "2026-11-16",
+              "to_date": "2026-11-17",
+              "sleep_hours_change": 0.0,
+              "sdnn_ms_change": 0.0,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            },
+            {
+              "from_date": "2026-11-17",
+              "to_date": "2026-11-18",
+              "sleep_hours_change": 0.0,
+              "sdnn_ms_change": 0.0,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            },
+            {
+              "from_date": "2026-11-18",
+              "to_date": "2026-11-19",
+              "sleep_hours_change": 0.0,
+              "sdnn_ms_change": 0.0,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            },
+            {
+              "from_date": "2026-11-19",
+              "to_date": "2026-11-20",
+              "sleep_hours_change": 0.0,
+              "sdnn_ms_change": 0.0,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            },
+            {
+              "from_date": "2026-11-20",
+              "to_date": "2026-11-21",
+              "sleep_hours_change": 0.0,
+              "sdnn_ms_change": 0.0,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            }
+          ],
+          "hypothesis": {
+            "status": "exploratory_no_prespecified_direction"
+          }
+        },
+        {
+          "status": "estimated",
+          "version": "calendar-gap-ar1-reml-profile-1.1",
+          "slope_per_day": 0.017743280540846618,
+          "interval": [
+            2.737885321955197,
+            3.10209460975911
+          ],
+          "estimated_change": 2.2001667870649806,
+          "unit": "ms",
+          "factor": "sleep_hours",
+          "reason": null,
+          "rho": 0.5942462028283151,
+          "n": 118,
+          "coefficient": 2.9207462561398403,
+          "effect_unit": "ms/小时睡眠",
+          "interval_kind": "approximate_95pct_profiled_correlation_conditional_mean_coefficient",
+          "range": [
+            "2026-07-20",
+            "2026-11-21"
+          ],
+          "diagnostics": {
+            "records": 118,
+            "elapsed_days": 124,
+            "max_gap_days": 2,
+            "adjacent_pairs": 110,
+            "rho": 0.5942462028283151,
+            "example_gap_transitions": {
+              "1": 0.5942462028283151,
+              "2": 0.353128549575871
+            },
+            "max_leave_one_innovation_change": 0.031466731557403205,
+            "max_leverage": 0.12796961170931614,
+            "residual_sd": 0.45465305275002305,
+            "scope": [
+              "2026-07-20",
+              "2026-11-21"
+            ],
+            "quadratic_residual_fraction": 0.009686395722364403,
+            "midperiod_step_residual_fraction": 0.03621571537877514,
+            "residual_lag_order_corr": 0.07216897394526288,
+            "spread_trend_p": 0.6110328892004616
+          },
+          "fitted_points": [
+            {
+              "date": "2026-07-20",
+              "value": 40.04566564950116
+            },
+            {
+              "date": "2026-11-21",
+              "value": 42.24583243656614
+            }
+          ],
+          "residual_assumptions": "分段内线性条件均值、平稳一阶日误差与近似同方差。",
+          "stream": "(('合成长时段手表', '合成设备 S', '固定晨间', 'fixture-2'), ('合成长时段手表', '合成设备 S', '固定晨间', 'fixture-2'), 1, '0cdddf3c27b08d9ee00ec418db147cf145550a6af84c9724e98becd7cfa033cd', 'observed_sleep_event')",
+          "group_id": "6b1accc959ac1f11389b168469fed29bea74f12681d7ea1a28455b6970ea7dd5",
+          "identity": {
+            "source": "合成长时段手表",
+            "device": "合成设备 S",
+            "protocol": "固定晨间",
+            "source_version": "fixture-2",
+            "measurement_signature": "0cdddf3c27b08d9ee00ec418db147cf145550a6af84c9724e98becd7cfa033cd",
+            "sleep_source": {
+              "source": "合成长时段手表",
+              "device": "合成设备 S",
+              "protocol": "固定晨间",
+              "source_version": "fixture-2"
+            },
+            "known_conditions": {},
+            "timezone": "Asia/Shanghai",
+            "sleep_definition": "observed_sleep_event",
+            "time_band": {
+              "start_hour": 6,
+              "end_hour": 12,
+              "basis": "product_six_hour_start_time_bucket_not_equivalent_physiology"
+            },
+            "actual_local_time_range": [
+              "07:00:00",
+              "07:00:00"
+            ],
+            "date_range": [
+              "2026-07-20",
+              "2026-11-21"
+            ],
+            "paired_dates": 118,
+            "paired_observations": 118,
+            "sdnn_sample_count": 118
+          },
+          "direction": "positive",
+          "neutral_observations": [
+            {
+              "from_date": "2026-07-20",
+              "to_date": "2026-07-21",
+              "sleep_hours_change": 0.5,
+              "sdnn_ms_change": 0.9909999999999997,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            },
+            {
+              "from_date": "2026-07-21",
+              "to_date": "2026-07-22",
+              "sleep_hours_change": -0.20000000000000018,
+              "sdnn_ms_change": -0.2809999999999988,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            },
+            {
+              "from_date": "2026-07-22",
+              "to_date": "2026-07-23",
+              "sleep_hours_change": -0.2666666666666666,
+              "sdnn_ms_change": -1.0350000000000037,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            },
+            {
+              "from_date": "2026-07-23",
+              "to_date": "2026-07-25",
+              "sleep_hours_change": 0.666666666666667,
+              "sdnn_ms_change": 2.6300000000000026,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            },
+            {
+              "from_date": "2026-07-25",
+              "to_date": "2026-07-26",
+              "sleep_hours_change": 0.2666666666666666,
+              "sdnn_ms_change": 0.6739999999999995,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            },
+            {
+              "from_date": "2026-07-26",
+              "to_date": "2026-07-27",
+              "sleep_hours_change": -0.21666666666666679,
+              "sdnn_ms_change": -0.804000000000002,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            },
+            {
+              "from_date": "2026-07-27",
+              "to_date": "2026-07-28",
+              "sleep_hours_change": -0.2666666666666666,
+              "sdnn_ms_change": -0.5339999999999989,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            },
+            {
+              "from_date": "2026-07-28",
+              "to_date": "2026-07-29",
+              "sleep_hours_change": 0.40000000000000036,
+              "sdnn_ms_change": 1.3879999999999981,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            },
+            {
+              "from_date": "2026-07-29",
+              "to_date": "2026-07-30",
+              "sleep_hours_change": 0.016666666666666607,
+              "sdnn_ms_change": -0.3549999999999969,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            },
+            {
+              "from_date": "2026-07-30",
+              "to_date": "2026-07-31",
+              "sleep_hours_change": -0.11666666666666714,
+              "sdnn_ms_change": -0.36299999999999955,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            },
+            {
+              "from_date": "2026-07-31",
+              "to_date": "2026-08-01",
+              "sleep_hours_change": 0.18333333333333357,
+              "sdnn_ms_change": 1.0429999999999993,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            },
+            {
+              "from_date": "2026-08-01",
+              "to_date": "2026-08-02",
+              "sleep_hours_change": -0.9833333333333334,
+              "sdnn_ms_change": -3.2319999999999993,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            },
+            {
+              "from_date": "2026-08-02",
+              "to_date": "2026-08-03",
+              "sleep_hours_change": 0.33333333333333304,
+              "sdnn_ms_change": 1.6829999999999998,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            },
+            {
+              "from_date": "2026-08-03",
+              "to_date": "2026-08-04",
+              "sleep_hours_change": 0.2333333333333334,
+              "sdnn_ms_change": 1.0150000000000006,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            },
+            {
+              "from_date": "2026-08-04",
+              "to_date": "2026-08-05",
+              "sleep_hours_change": -0.2666666666666666,
+              "sdnn_ms_change": -0.9610000000000056,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            },
+            {
+              "from_date": "2026-08-05",
+              "to_date": "2026-08-06",
+              "sleep_hours_change": -0.33333333333333304,
+              "sdnn_ms_change": -1.5229999999999961,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            },
+            {
+              "from_date": "2026-08-06",
+              "to_date": "2026-08-07",
+              "sleep_hours_change": 0.666666666666667,
+              "sdnn_ms_change": 2.128,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            },
+            {
+              "from_date": "2026-08-07",
+              "to_date": "2026-08-08",
+              "sleep_hours_change": -0.2833333333333341,
+              "sdnn_ms_change": -0.8939999999999984,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            },
+            {
+              "from_date": "2026-08-08",
+              "to_date": "2026-08-09",
+              "sleep_hours_change": 0.08333333333333393,
+              "sdnn_ms_change": 0.5829999999999984,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            },
+            {
+              "from_date": "2026-08-09",
+              "to_date": "2026-08-10",
+              "sleep_hours_change": 0.13333333333333286,
+              "sdnn_ms_change": -0.30400000000000205,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            },
+            {
+              "from_date": "2026-08-10",
+              "to_date": "2026-08-11",
+              "sleep_hours_change": -0.14999999999999947,
+              "sdnn_ms_change": -0.6859999999999999,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            },
+            {
+              "from_date": "2026-08-11",
+              "to_date": "2026-08-13",
+              "sleep_hours_change": 0.39999999999999947,
+              "sdnn_ms_change": 0.7779999999999987,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            },
+            {
+              "from_date": "2026-08-13",
+              "to_date": "2026-08-14",
+              "sleep_hours_change": -0.5,
+              "sdnn_ms_change": -1.8230000000000004,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            },
+            {
+              "from_date": "2026-08-14",
+              "to_date": "2026-08-15",
+              "sleep_hours_change": -0.2833333333333332,
+              "sdnn_ms_change": 0.2560000000000002,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            },
+            {
+              "from_date": "2026-08-15",
+              "to_date": "2026-08-16",
+              "sleep_hours_change": 0.7666666666666666,
+              "sdnn_ms_change": 2.286999999999999,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            },
+            {
+              "from_date": "2026-08-16",
+              "to_date": "2026-08-17",
+              "sleep_hours_change": -0.34999999999999964,
+              "sdnn_ms_change": -0.7019999999999982,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            },
+            {
+              "from_date": "2026-08-17",
+              "to_date": "2026-08-18",
+              "sleep_hours_change": 0.4833333333333334,
+              "sdnn_ms_change": 1.0489999999999995,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            },
+            {
+              "from_date": "2026-08-18",
+              "to_date": "2026-08-19",
+              "sleep_hours_change": -0.8833333333333337,
+              "sdnn_ms_change": -2.567999999999998,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            },
+            {
+              "from_date": "2026-08-19",
+              "to_date": "2026-08-20",
+              "sleep_hours_change": 0.9333333333333336,
+              "sdnn_ms_change": 3.110999999999997,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            },
+            {
+              "from_date": "2026-08-20",
+              "to_date": "2026-08-21",
+              "sleep_hours_change": -1.0166666666666666,
+              "sdnn_ms_change": -2.7379999999999995,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            },
+            {
+              "from_date": "2026-08-21",
+              "to_date": "2026-08-22",
+              "sleep_hours_change": 0.09999999999999964,
+              "sdnn_ms_change": 0.31700000000000017,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            },
+            {
+              "from_date": "2026-08-22",
+              "to_date": "2026-08-23",
+              "sleep_hours_change": 0.916666666666667,
+              "sdnn_ms_change": 2.7820000000000036,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            },
+            {
+              "from_date": "2026-08-23",
+              "to_date": "2026-08-24",
+              "sleep_hours_change": -0.583333333333333,
+              "sdnn_ms_change": -2.6060000000000016,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            },
+            {
+              "from_date": "2026-08-24",
+              "to_date": "2026-08-25",
+              "sleep_hours_change": 0.5166666666666666,
+              "sdnn_ms_change": 1.6439999999999984,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            },
+            {
+              "from_date": "2026-08-25",
+              "to_date": "2026-08-26",
+              "sleep_hours_change": -0.4833333333333334,
+              "sdnn_ms_change": -1.0779999999999959,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            },
+            {
+              "from_date": "2026-08-26",
+              "to_date": "2026-08-27",
+              "sleep_hours_change": 0.5166666666666666,
+              "sdnn_ms_change": 1.9849999999999994,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            },
+            {
+              "from_date": "2026-08-27",
+              "to_date": "2026-08-28",
+              "sleep_hours_change": -0.06666666666666643,
+              "sdnn_ms_change": 0.2749999999999986,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            },
+            {
+              "from_date": "2026-08-28",
+              "to_date": "2026-08-29",
+              "sleep_hours_change": -0.2666666666666675,
+              "sdnn_ms_change": -1.1679999999999993,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            },
+            {
+              "from_date": "2026-08-29",
+              "to_date": "2026-08-30",
+              "sleep_hours_change": -0.583333333333333,
+              "sdnn_ms_change": -1.6820000000000022,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            },
+            {
+              "from_date": "2026-08-30",
+              "to_date": "2026-09-01",
+              "sleep_hours_change": 0.8500000000000005,
+              "sdnn_ms_change": 2.3220000000000027,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            },
+            {
+              "from_date": "2026-09-01",
+              "to_date": "2026-09-02",
+              "sleep_hours_change": -0.3333333333333339,
+              "sdnn_ms_change": -0.6170000000000044,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            },
+            {
+              "from_date": "2026-09-02",
+              "to_date": "2026-09-03",
+              "sleep_hours_change": 0.25,
+              "sdnn_ms_change": 0.6780000000000044,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            },
+            {
+              "from_date": "2026-09-03",
+              "to_date": "2026-09-04",
+              "sleep_hours_change": -0.7333333333333334,
+              "sdnn_ms_change": -2.6159999999999997,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            },
+            {
+              "from_date": "2026-09-04",
+              "to_date": "2026-09-05",
+              "sleep_hours_change": 0.5333333333333332,
+              "sdnn_ms_change": 1.4570000000000007,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            },
+            {
+              "from_date": "2026-09-05",
+              "to_date": "2026-09-06",
+              "sleep_hours_change": -0.04999999999999982,
+              "sdnn_ms_change": -0.04100000000000392,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            },
+            {
+              "from_date": "2026-09-06",
+              "to_date": "2026-09-07",
+              "sleep_hours_change": 0.2666666666666666,
+              "sdnn_ms_change": 0.8860000000000028,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            },
+            {
+              "from_date": "2026-09-07",
+              "to_date": "2026-09-08",
+              "sleep_hours_change": -0.2666666666666666,
+              "sdnn_ms_change": -1.2730000000000032,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            },
+            {
+              "from_date": "2026-09-08",
+              "to_date": "2026-09-09",
+              "sleep_hours_change": 0.06666666666666643,
+              "sdnn_ms_change": 0.347999999999999,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            },
+            {
+              "from_date": "2026-09-09",
+              "to_date": "2026-09-10",
+              "sleep_hours_change": -0.16666666666666607,
+              "sdnn_ms_change": -0.5790000000000006,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            },
+            {
+              "from_date": "2026-09-10",
+              "to_date": "2026-09-11",
+              "sleep_hours_change": 0.4833333333333334,
+              "sdnn_ms_change": 1.0670000000000002,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            },
+            {
+              "from_date": "2026-09-11",
+              "to_date": "2026-09-12",
+              "sleep_hours_change": -0.43333333333333357,
+              "sdnn_ms_change": -1.0259999999999962,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            },
+            {
+              "from_date": "2026-09-12",
+              "to_date": "2026-09-13",
+              "sleep_hours_change": -0.16666666666666696,
+              "sdnn_ms_change": -0.19899999999999807,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            },
+            {
+              "from_date": "2026-09-13",
+              "to_date": "2026-09-14",
+              "sleep_hours_change": 0.43333333333333357,
+              "sdnn_ms_change": 2.009999999999998,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            },
+            {
+              "from_date": "2026-09-14",
+              "to_date": "2026-09-15",
+              "sleep_hours_change": -0.5999999999999996,
+              "sdnn_ms_change": -2.142000000000003,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            },
+            {
+              "from_date": "2026-09-15",
+              "to_date": "2026-09-16",
+              "sleep_hours_change": 0.39999999999999947,
+              "sdnn_ms_change": 1.0590000000000046,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            },
+            {
+              "from_date": "2026-09-16",
+              "to_date": "2026-09-17",
+              "sleep_hours_change": -0.583333333333333,
+              "sdnn_ms_change": -1.6480000000000032,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            },
+            {
+              "from_date": "2026-09-17",
+              "to_date": "2026-09-18",
+              "sleep_hours_change": 0.15000000000000036,
+              "sdnn_ms_change": -0.11200000000000188,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            },
+            {
+              "from_date": "2026-09-18",
+              "to_date": "2026-09-20",
+              "sleep_hours_change": 0.14999999999999947,
+              "sdnn_ms_change": 0.5280000000000058,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            },
+            {
+              "from_date": "2026-09-20",
+              "to_date": "2026-09-21",
+              "sleep_hours_change": 0.2333333333333334,
+              "sdnn_ms_change": 1.436,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            },
+            {
+              "from_date": "2026-09-21",
+              "to_date": "2026-09-22",
+              "sleep_hours_change": -0.08333333333333304,
+              "sdnn_ms_change": 0.19299999999999784,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            },
+            {
+              "from_date": "2026-09-22",
+              "to_date": "2026-09-23",
+              "sleep_hours_change": -0.18333333333333357,
+              "sdnn_ms_change": -0.6540000000000035,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            },
+            {
+              "from_date": "2026-09-23",
+              "to_date": "2026-09-24",
+              "sleep_hours_change": 0.18333333333333357,
+              "sdnn_ms_change": 0.9340000000000046,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            },
+            {
+              "from_date": "2026-09-24",
+              "to_date": "2026-09-25",
+              "sleep_hours_change": 0.18333333333333268,
+              "sdnn_ms_change": -0.45700000000000074,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            },
+            {
+              "from_date": "2026-09-25",
+              "to_date": "2026-09-26",
+              "sleep_hours_change": 0.41666666666666696,
+              "sdnn_ms_change": 1.4230000000000018,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            },
+            {
+              "from_date": "2026-09-26",
+              "to_date": "2026-09-27",
+              "sleep_hours_change": -1.0333333333333332,
+              "sdnn_ms_change": -2.4720000000000013,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            },
+            {
+              "from_date": "2026-09-27",
+              "to_date": "2026-09-28",
+              "sleep_hours_change": 0.38333333333333375,
+              "sdnn_ms_change": 1.0229999999999961,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            },
+            {
+              "from_date": "2026-09-28",
+              "to_date": "2026-09-29",
+              "sleep_hours_change": 0.033333333333333215,
+              "sdnn_ms_change": -0.07199999999999562,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            },
+            {
+              "from_date": "2026-09-29",
+              "to_date": "2026-09-30",
+              "sleep_hours_change": 0.21666666666666679,
+              "sdnn_ms_change": 0.7160000000000011,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            },
+            {
+              "from_date": "2026-09-30",
+              "to_date": "2026-10-01",
+              "sleep_hours_change": -0.6000000000000005,
+              "sdnn_ms_change": -2.0630000000000024,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            },
+            {
+              "from_date": "2026-10-01",
+              "to_date": "2026-10-02",
+              "sleep_hours_change": 1.0,
+              "sdnn_ms_change": 2.6580000000000013,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            },
+            {
+              "from_date": "2026-10-02",
+              "to_date": "2026-10-03",
+              "sleep_hours_change": -0.4833333333333334,
+              "sdnn_ms_change": -1.0960000000000036,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            },
+            {
+              "from_date": "2026-10-03",
+              "to_date": "2026-10-04",
+              "sleep_hours_change": -0.16666666666666607,
+              "sdnn_ms_change": -0.009000000000000341,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            },
+            {
+              "from_date": "2026-10-04",
+              "to_date": "2026-10-05",
+              "sleep_hours_change": 0.1999999999999993,
+              "sdnn_ms_change": -0.1490000000000009,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            },
+            {
+              "from_date": "2026-10-05",
+              "to_date": "2026-10-06",
+              "sleep_hours_change": 0.13333333333333375,
+              "sdnn_ms_change": 0.9380000000000024,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            },
+            {
+              "from_date": "2026-10-06",
+              "to_date": "2026-10-07",
+              "sleep_hours_change": -0.2999999999999998,
+              "sdnn_ms_change": -0.7980000000000018,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            },
+            {
+              "from_date": "2026-10-07",
+              "to_date": "2026-10-09",
+              "sleep_hours_change": 0.016666666666666607,
+              "sdnn_ms_change": 0.03100000000000591,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            },
+            {
+              "from_date": "2026-10-09",
+              "to_date": "2026-10-10",
+              "sleep_hours_change": -0.4500000000000002,
+              "sdnn_ms_change": -1.0260000000000034,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            },
+            {
+              "from_date": "2026-10-10",
+              "to_date": "2026-10-11",
+              "sleep_hours_change": 0.8833333333333329,
+              "sdnn_ms_change": 2.3220000000000027,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            },
+            {
+              "from_date": "2026-10-11",
+              "to_date": "2026-10-12",
+              "sleep_hours_change": -0.5,
+              "sdnn_ms_change": -1.2950000000000017,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            },
+            {
+              "from_date": "2026-10-12",
+              "to_date": "2026-10-13",
+              "sleep_hours_change": -0.1999999999999993,
+              "sdnn_ms_change": -0.3640000000000043,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            },
+            {
+              "from_date": "2026-10-13",
+              "to_date": "2026-10-14",
+              "sleep_hours_change": 0.8666666666666663,
+              "sdnn_ms_change": 1.669000000000004,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            },
+            {
+              "from_date": "2026-10-14",
+              "to_date": "2026-10-15",
+              "sleep_hours_change": -0.16666666666666696,
+              "sdnn_ms_change": -0.6069999999999993,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            },
+            {
+              "from_date": "2026-10-15",
+              "to_date": "2026-10-16",
+              "sleep_hours_change": -0.4833333333333325,
+              "sdnn_ms_change": -0.5840000000000032,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            },
+            {
+              "from_date": "2026-10-16",
+              "to_date": "2026-10-17",
+              "sleep_hours_change": -0.06666666666666732,
+              "sdnn_ms_change": -0.48100000000000165,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            },
+            {
+              "from_date": "2026-10-17",
+              "to_date": "2026-10-18",
+              "sleep_hours_change": 0.016666666666666607,
+              "sdnn_ms_change": 0.12600000000000477,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            },
+            {
+              "from_date": "2026-10-18",
+              "to_date": "2026-10-19",
+              "sleep_hours_change": 0.15000000000000036,
+              "sdnn_ms_change": 0.22500000000000142,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            },
+            {
+              "from_date": "2026-10-19",
+              "to_date": "2026-10-20",
+              "sleep_hours_change": 0.18333333333333357,
+              "sdnn_ms_change": 0.7209999999999965,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            },
+            {
+              "from_date": "2026-10-20",
+              "to_date": "2026-10-21",
+              "sleep_hours_change": -0.2333333333333334,
+              "sdnn_ms_change": -1.266999999999996,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            },
+            {
+              "from_date": "2026-10-21",
+              "to_date": "2026-10-22",
+              "sleep_hours_change": 0.14999999999999947,
+              "sdnn_ms_change": 1.3119999999999976,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            },
+            {
+              "from_date": "2026-10-22",
+              "to_date": "2026-10-23",
+              "sleep_hours_change": -0.583333333333333,
+              "sdnn_ms_change": -1.6739999999999995,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            },
+            {
+              "from_date": "2026-10-23",
+              "to_date": "2026-10-24",
+              "sleep_hours_change": 0.9833333333333334,
+              "sdnn_ms_change": 3.1799999999999997,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            },
+            {
+              "from_date": "2026-10-24",
+              "to_date": "2026-10-25",
+              "sleep_hours_change": -0.15000000000000036,
+              "sdnn_ms_change": -0.7060000000000031,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            },
+            {
+              "from_date": "2026-10-25",
+              "to_date": "2026-10-26",
+              "sleep_hours_change": -0.5166666666666666,
+              "sdnn_ms_change": -1.4799999999999969,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            },
+            {
+              "from_date": "2026-10-26",
+              "to_date": "2026-10-28",
+              "sleep_hours_change": -0.033333333333333215,
+              "sdnn_ms_change": 0.015999999999998238,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            },
+            {
+              "from_date": "2026-10-28",
+              "to_date": "2026-10-29",
+              "sleep_hours_change": -0.2333333333333334,
+              "sdnn_ms_change": -1.0919999999999987,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            },
+            {
+              "from_date": "2026-10-29",
+              "to_date": "2026-10-30",
+              "sleep_hours_change": 0.5,
+              "sdnn_ms_change": 1.506999999999998,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            },
+            {
+              "from_date": "2026-10-30",
+              "to_date": "2026-10-31",
+              "sleep_hours_change": 0.0,
+              "sdnn_ms_change": -0.0049999999999954525,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            },
+            {
+              "from_date": "2026-10-31",
+              "to_date": "2026-11-01",
+              "sleep_hours_change": -0.2666666666666666,
+              "sdnn_ms_change": -1.304000000000002,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            },
+            {
+              "from_date": "2026-11-01",
+              "to_date": "2026-11-02",
+              "sleep_hours_change": 0.4500000000000002,
+              "sdnn_ms_change": 1.7049999999999983,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            },
+            {
+              "from_date": "2026-11-02",
+              "to_date": "2026-11-03",
+              "sleep_hours_change": -0.2333333333333334,
+              "sdnn_ms_change": -0.625,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            },
+            {
+              "from_date": "2026-11-03",
+              "to_date": "2026-11-04",
+              "sleep_hours_change": -0.33333333333333304,
+              "sdnn_ms_change": -0.48400000000000176,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            },
+            {
+              "from_date": "2026-11-04",
+              "to_date": "2026-11-05",
+              "sleep_hours_change": 0.5999999999999996,
+              "sdnn_ms_change": 1.767000000000003,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            },
+            {
+              "from_date": "2026-11-05",
+              "to_date": "2026-11-06",
+              "sleep_hours_change": 0.2833333333333332,
+              "sdnn_ms_change": 0.820999999999998,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            },
+            {
+              "from_date": "2026-11-06",
+              "to_date": "2026-11-07",
+              "sleep_hours_change": -0.7999999999999998,
+              "sdnn_ms_change": -3.077999999999996,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            },
+            {
+              "from_date": "2026-11-07",
+              "to_date": "2026-11-08",
+              "sleep_hours_change": 0.033333333333333215,
+              "sdnn_ms_change": -0.24200000000000443,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            },
+            {
+              "from_date": "2026-11-08",
+              "to_date": "2026-11-09",
+              "sleep_hours_change": 0.15000000000000036,
+              "sdnn_ms_change": 0.6280000000000001,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            },
+            {
+              "from_date": "2026-11-09",
+              "to_date": "2026-11-10",
+              "sleep_hours_change": 0.2833333333333332,
+              "sdnn_ms_change": 0.6000000000000014,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            },
+            {
+              "from_date": "2026-11-10",
+              "to_date": "2026-11-11",
+              "sleep_hours_change": -0.43333333333333357,
+              "sdnn_ms_change": -1.2989999999999995,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            },
+            {
+              "from_date": "2026-11-11",
+              "to_date": "2026-11-12",
+              "sleep_hours_change": 0.4500000000000002,
+              "sdnn_ms_change": 1.9949999999999974,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            },
+            {
+              "from_date": "2026-11-12",
+              "to_date": "2026-11-13",
+              "sleep_hours_change": -0.2833333333333332,
+              "sdnn_ms_change": 0.12700000000000244,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            },
+            {
+              "from_date": "2026-11-13",
+              "to_date": "2026-11-14",
+              "sleep_hours_change": -0.36666666666666714,
+              "sdnn_ms_change": -0.8900000000000006,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            },
+            {
+              "from_date": "2026-11-14",
+              "to_date": "2026-11-16",
+              "sleep_hours_change": 0.2833333333333332,
+              "sdnn_ms_change": 0.16599999999999682,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            },
+            {
+              "from_date": "2026-11-16",
+              "to_date": "2026-11-17",
+              "sleep_hours_change": -0.18333333333333268,
+              "sdnn_ms_change": -0.9529999999999959,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            },
+            {
+              "from_date": "2026-11-17",
+              "to_date": "2026-11-18",
+              "sleep_hours_change": 0.583333333333333,
+              "sdnn_ms_change": 1.0459999999999994,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            },
+            {
+              "from_date": "2026-11-18",
+              "to_date": "2026-11-19",
+              "sleep_hours_change": -0.2666666666666666,
+              "sdnn_ms_change": -0.634999999999998,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            },
+            {
+              "from_date": "2026-11-19",
+              "to_date": "2026-11-20",
+              "sleep_hours_change": 0.4666666666666668,
+              "sdnn_ms_change": 1.7789999999999964,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            },
+            {
+              "from_date": "2026-11-20",
+              "to_date": "2026-11-21",
+              "sleep_hours_change": -0.833333333333333,
+              "sdnn_ms_change": -1.9519999999999982,
+              "identity": "adjacent_description_not_independent_hypothesis_evidence"
+            }
+          ],
+          "hypothesis": {
+            "status": "exploratory_no_prespecified_direction"
+          }
+        }
+      ],
+      "matched_examples": [
+        {
+          "date": "2026-07-20",
+          "value": 38.563,
+          "sleep_hours": 6.516666666666667,
+          "sleep_start": "2026-07-19T15:29:00+00:00",
+          "sleep_end": "2026-07-19T22:00:00+00:00",
+          "sleep_classification": "unclassified",
+          "sleep_episode_complete": false,
+          "sleep_source_record_ids": [
+            "health_sample:1"
+          ],
+          "sdnn_first": "2026-07-19T23:00:00Z",
+          "sdnn_last": "2026-07-19T23:00:00Z",
+          "episode_id": "observed-sleep:5be7f8fd6b1d0389cfc9f1fdca515c51012ebb01dfb4b562f1baaa1d0fd2a29d",
+          "source_record_ids": [
+            "health_sample:3"
+          ],
+          "sampling_times": [
+            {
+              "start": "2026-07-19T23:00:00Z",
+              "end": "2026-07-19T23:00:00Z",
+              "conditions": {
+                "sampling_mode": {
+                  "value": null,
+                  "source": "unknown"
+                },
+                "measurement_context": {
+                  "value": null,
+                  "source": "unknown"
+                },
+                "breathing_context": {
+                  "value": null,
+                  "source": "unknown"
+                },
+                "posture": {
+                  "value": null,
+                  "source": "unknown"
+                },
+                "respiration": {
+                  "value": null,
+                  "source": "unknown"
+                },
+                "activity_context": {
+                  "value": null,
+                  "source": "unknown"
+                },
+                "recording_duration_seconds": {
+                  "value": null,
+                  "source": "unknown"
+                },
+                "os_version": {
+                  "value": null,
+                  "source": "unknown"
+                },
+                "algorithm_version": {
+                  "value": null,
+                  "source": "unknown"
+                },
+                "metric_identity": {
+                  "value": null,
+                  "source": "unknown"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "date": "2026-07-21",
+          "value": 39.554,
+          "sleep_hours": 7.016666666666667,
+          "sleep_start": "2026-07-20T14:59:00+00:00",
+          "sleep_end": "2026-07-20T22:00:00+00:00",
+          "sleep_classification": "unclassified",
+          "sleep_episode_complete": false,
+          "sleep_source_record_ids": [
+            "health_sample:7"
+          ],
+          "sdnn_first": "2026-07-20T23:00:00Z",
+          "sdnn_last": "2026-07-20T23:00:00Z",
+          "episode_id": "observed-sleep:ad1bca937f49649b43c12dfd5ea24dad39228bd8ea1a9fdf3a8d78a01707d440",
+          "source_record_ids": [
+            "health_sample:9"
+          ],
+          "sampling_times": [
+            {
+              "start": "2026-07-20T23:00:00Z",
+              "end": "2026-07-20T23:00:00Z",
+              "conditions": {
+                "sampling_mode": {
+                  "value": null,
+                  "source": "unknown"
+                },
+                "measurement_context": {
+                  "value": null,
+                  "source": "unknown"
+                },
+                "breathing_context": {
+                  "value": null,
+                  "source": "unknown"
+                },
+                "posture": {
+                  "value": null,
+                  "source": "unknown"
+                },
+                "respiration": {
+                  "value": null,
+                  "source": "unknown"
+                },
+                "activity_context": {
+                  "value": null,
+                  "source": "unknown"
+                },
+                "recording_duration_seconds": {
+                  "value": null,
+                  "source": "unknown"
+                },
+                "os_version": {
+                  "value": null,
+                  "source": "unknown"
+                },
+                "algorithm_version": {
+                  "value": null,
+                  "source": "unknown"
+                },
+                "metric_identity": {
+                  "value": null,
+                  "source": "unknown"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "unmatched_dates": 0
+    },
+    {
+      "id": "W7",
+      "title": "走得少了，还是相近条件下走得慢了？",
+      "observation": "步数（合成长时段手表 / 合成设备 S）本期完整记录日中位数 2,000 次；实际记录轨迹 2026-07-20 3,000 次 → 2026-11-21 2,000 次。2026-11-20 已记录疲劳 7、本人备注 合成自报：近期训练后疲劳。步行速度（合成 iPhone / 合成设备 S）本期完整记录日中位数 1.20 m/s；实际记录轨迹 2026-07-20 1.20 m/s → 2026-11-21 1.20 m/s。",
+      "steps": [
+        "下次相同路线、携带位置与近似速度下，核对步态记录，并单独复查当天的活动量。"
+      ],
+      "support": [
+        "2026-07-20 至 2026-11-21，共同记录日的步数下降 1000 步。"
+      ],
+      "counterevidence": [
+        "相同两天记录步速从 1.2 到 1.2 m/s，未随步数降低。"
+      ],
+      "limitations": [
+        "记录量随活动机会改变。舒适步速属于另一项观察；没有速度分层时只描述各自轨迹。",
+        "低频估计保留每次发布的支持窗口与版本；重叠窗口不是独立测试，版本报告上限处的相同数值不能判断能力停滞。"
+      ],
+      "analysis_version": "body-questions-1.5",
+      "row_types": {
+        "metric": 16,
+        "aligned_activity_and_speed": 1,
+        "subjective": 1
+      },
+      "association_groups": [],
+      "matched_examples": [],
+      "unmatched_dates": 0
+    },
+    {
+      "id": "W8",
+      "title": "已记录的周期或症状与哪些训练相邻？",
+      "observation": "本期已记录 6 条，最近一次是 2026-11-20 的经期流量日志。2026-11-20 已记录疲劳 7、本人备注 合成自报：近期训练后疲劳。2026-11-20已记录的主观状态与2026-11-20实际训练相邻：记录开始在训练结束之后；训练保留 4 个已完成组。",
+      "steps": [
+        "回顾已记录周期事件当天的训练与症状，自主决定是否调整舒适度和安排。"
+      ],
+      "support": [],
+      "counterevidence": [],
+      "limitations": [
+        "仅关联实际日志，不按日历推测相位。"
+      ],
+      "analysis_version": "body-questions-1.5",
+      "row_types": {
+        "event": 6,
+        "event_training": 7,
+        "subjective": 1
+      },
+      "association_groups": [],
+      "matched_examples": [],
+      "unmatched_dates": 0
+    },
+    {
+      "id": "E",
+      "title": "本期设备报告了哪些事件？",
+      "observation": "本期已记录 8 条，最近一次是 2026-11-20 的已记录跌倒次数。2026-11-20 已记录疲劳 7、本人备注 合成自报：近期训练后疲劳。2026-11-20已记录的主观状态与2026-11-20实际训练相邻：记录开始在训练结束之后；训练保留 4 个已完成组。",
+      "steps": [
+        "核对 2026-11-20 合成长时段手表 的已记录跌倒次数原记录及对应设备说明（记录 health_sample:722）。",
+        "核对 2026-11-20 合成长时段手表 的睡眠呼吸暂停通知原记录及对应设备说明（记录 health_sample:748）。",
+        "核对 2026-11-20 合成长时段手表 的高心率通知原记录及对应设备说明（记录 health_sample:749）。"
+      ],
+      "support": [],
+      "counterevidence": [],
+      "limitations": [
+        "没有可见通知时，设备功能、开启状态及风险仍可能未知。"
+      ],
+      "analysis_version": "body-questions-1.5",
+      "row_types": {
+        "event": 8,
+        "event_training": 9,
+        "subjective": 1
+      },
+      "association_groups": [],
+      "matched_examples": [],
+      "unmatched_dates": 0
+    }
+  ]
+}

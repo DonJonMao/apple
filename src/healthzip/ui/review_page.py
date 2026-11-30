@@ -310,6 +310,8 @@ def _render_readable_report(report, key, *, repo=None):
                         st.markdown(body.removeprefix("## " + title))
                 else:
                     st.markdown(body)
+                if title == "共同观察与反例" and repo is not None:
+                    _render_sleep_strength_observations(repo, report, reading.get("multi_period", {}), key)
                 if title == "下期关注" and repo is not None:
                     _render_focus_records(repo, report, key)
         if coverage:
@@ -374,6 +376,28 @@ def multi_series_label(series):
         title += " · " + condition
     return title
 
+def report_line_points(series):
+    """Keep missing days/periods visible without changing selectable raw points."""
+    from datetime import date, timedelta
+
+    points = [point for point in series.get("points", []) if point.get("value") is not None]
+    if not points or series.get("kind") == "estimate":
+        return []
+    observed = {point["date"][:10] for point in points}
+    first, last = min(observed), max(observed)
+    missing = set()
+    if series.get("metric"):
+        day, end = date.fromisoformat(first), date.fromisoformat(last)
+        while day <= end:
+            if day.isoformat() not in observed:
+                missing.add(day.isoformat())
+            day += timedelta(days=1)
+    else:
+        missing.update(period["start"][:10] for period in series.get("periods", [])
+            if period.get("value") is None and first < period["start"][:10] < last)
+    return sorted([*points, *({"date": day, "value": None} for day in missing)], key=lambda point: point["date"])
+
+
 def _render_multi_period_chart(multi, key, *, repo=None, report=None):
     """Actual points, without interpolating missing weeks or picking best sets."""
     from healthzip.analytics.display_format import display_unit, display_value
@@ -393,12 +417,19 @@ def _render_multi_period_chart(multi, key, *, repo=None, report=None):
     import plotly.graph_objects as go
     fig = go.Figure(go.Scatter(x=[point["date"] for point in valid],
         y=[display_value(point["value"], series.get("unit"), series.get("metric")) for point in valid],
-        mode="lines+markers", connectgaps=False, marker={"color": "#38BFA3", "size": 7},
+        mode="markers", connectgaps=False, marker={"color": "#38BFA3", "size": 7},
         customdata=[rir_label(point) for point in valid],
         hovertemplate="%{x}<br>%{y}<br>RIR %{customdata}<extra></extra>" if kind == "strength" else "%{x}<br>%{y}<extra></extra>"))
+    line_points = report_line_points(series)
+    if line_points:
+        fig.add_trace(go.Scatter(x=[point["date"] for point in line_points],
+            y=[display_value(point["value"], series.get("unit"), series.get("metric"))
+               if point["value"] is not None else None for point in line_points],
+            mode="lines", connectgaps=False, line={"color": "#38BFA3"},
+            hoverinfo="skip", showlegend=False))
     fig.update_layout(height=240, margin={"l": 8, "r": 8, "t": 12, "b": 32},
         yaxis_title=display_unit(series.get("unit"), series.get("metric")) or ("实际次数" if kind == "strength" else None),
-        xaxis_title=None, clickmode="event+select", dragmode="pan")
+        xaxis_title=None, clickmode="event+select", dragmode="pan", showlegend=False)
     selection = st.plotly_chart(fig, use_container_width=True, config={"displayModeBar": False},
         key="multi_period_plot:" + key + ":" + series.get("series_id", str(selected)),
         on_select="rerun", selection_mode="points")
@@ -561,6 +592,85 @@ def frozen_session_sets(multi, point):
     return [row for row in multi.get("raw_training_records", []) if str(row.get("session_id")) == session_id]
 
 
+def _render_sleep_strength_observations(repo, report, multi, key):
+    """A sentence opens its original sets, sleep revisions and evidence receipt."""
+    choices = [(name, title) for name, title in (
+        ("sleep_strength", "显示范围内的观察"), ("sleep_strength_current", "仅本期观察"))
+        if ((multi.get(name) or {}).get("value") or {}).get("groups")]
+    if not choices:
+        return
+    selected = st.selectbox("核对睡眠与次数观察的范围", range(len(choices)),
+        format_func=lambda index: choices[index][1], key="sleep_strength_scope:" + key)
+    metric_key, _ = choices[selected]
+    preview = multi[metric_key]
+    bounds = preview.get("window") or {}
+    st.caption("观察窗 " + str(bounds.get("start", "")) + " 至 " + str(bounds.get("end", ""))
+        + "；点选一句观察，核对这份报告冻结的原组与睡眠记录。")
+    requested = "sleep_strength_opened:" + key + ":" + metric_key
+    for group in (preview.get("value") or {}).get("groups", []):
+        fact_id = group["fact_id"]
+        if st.button(group.get("summary") or group.get("title") or "核对观察",
+                     key="sleep_strength_fact:" + key + ":" + metric_key + ":" + fact_id):
+            st.session_state[requested] = fact_id
+        if st.session_state.get(requested) != fact_id:
+            continue
+        from healthzip.workflows.report_objects import read_multi_period
+        from healthzip.workflows.report_reading import rir_label
+
+        frozen = read_multi_period(repo, report)
+        detail = next((item for item in ((frozen.get(metric_key) or {}).get("value") or {}).get("groups", [])
+            if item.get("fact_id") == fact_id), None)
+        if detail is None:
+            st.caption("这份历史载荷未保存这条观察的完整记录；保留原正文，不读取当前数据库补造。")
+            continue
+        sleep_count = (f"不同主睡眠夜 {detail.get('distinct_sleep_nights', 0)} 夜"
+            if detail.get("sleep_definition") == "main" else
+            f"不同未分类睡眠观测事件 {detail.get('distinct_sleep_events', 0)} 个；未确认主睡眠")
+        st.caption(f"候选 {detail.get('candidate_session_count', 0)} 场；实际配对 {detail.get('paired_session_count', 0)} 场；{sleep_count}。")
+        rows = detail.get("rows") or []
+        if rows:
+            table = []
+            for row in rows:
+                reference = row.get("reference") or {}
+                table.append({"训练日期": row["date"], "场次": str(row["session_id"]),
+                    "睡眠分钟": row["sleep_minutes"], "个人前置参考分钟": reference.get("value"),
+                    "与参考差分钟": reference.get("difference_from_median_minutes"),
+                    "实际次数": row["reps"], "RIR": rir_label(row),
+                    "练前可见": "已可见" if row.get("known_before_training") is True
+                        else "当时不可见，回顾补录" if row.get("known_before_training") is False else "未知"})
+            st.dataframe(table, hide_index=True)
+            chosen = st.selectbox("这条观察中的实际训练与睡眠", range(len(rows)),
+                format_func=lambda index: rows[index]["date"] + " · 场次 " + str(rows[index]["session_id"]),
+                key="sleep_strength_session:" + key + ":" + metric_key + ":" + fact_id)
+            row = rows[chosen]
+            point = {"date": row["date"], "session_id": row["session_id"],
+                "timezone": bounds.get("timezone") or "Asia/Shanghai"}
+            _render_selected_training_sets(point, frozen_session_sets(frozen, point), report["report_id"])
+            st.write(f"对应睡眠：{row['sleep_minutes']:g} min；{row.get('sleep_start', '起时未知')} 至 {row.get('sleep_end', '结束未知')}。")
+            st.caption("睡眠原记录：" + "、".join(str(identity) for identity in row.get("sleep_source_record_ids", [])))
+            with st.expander("这条睡眠的修订、前置参考与训练条件"):
+                st.json(row, expanded=False)
+        for limitation in detail.get("limitations", []):
+            st.caption(limitation)
+        with st.expander("配对、排除、反例和科学依据核对"):
+            st.json({name: detail.get(name) for name in ("fact_id", "groups", "median_difference",
+                "exclusions", "counterexamples", "limitations")}, expanded=False)
+            receipt = (report.get("sleep_strength_evidence") or {}).get(metric_key)
+            if receipt:
+                _render_frozen_evidence(repo, receipt)
+
+
+def _render_frozen_evidence(repo, evidence):
+    from healthzip.knowledge.frozen_reading import frozen_reading_projection
+    from healthzip.workflows.report_objects import read_object
+
+    projection = frozen_reading_projection(evidence,
+        resolve_span=lambda reference: read_object(repo, reference))
+    if not projection["raw_content_allowed"]:
+        st.caption("当前来源许可限制原文展示；保留来源身份和合法定位，原冻结内容未改写。")
+    st.json(projection["value"], expanded=False)
+
+
 def _render_focus_records(repo, report, key):
     """Open the same frozen fact that selected the report's follow-up question."""
     focus = (report.get("multi_period") or {}).get("focus_fact") or {}
@@ -719,7 +829,7 @@ def _render_frozen_details(repo, report, key, *, current_sources=None):
                         st.markdown(f"[{source['title']}]({source['url']})")
                 with st.expander("测量方法、适用条件、冲突及未命中的完整依据"):
                     st.caption("一般 HRV、睡眠和其他未直接解释当前事实的方法在此保留；撤销或冲突不获得新的使用权限。")
-                    st.json(question.get("evidence", {}), expanded=False)
+                    _render_frozen_evidence(repo, question.get("evidence", {}))
                 st.caption("事实身份：" + question.get("fact_id", "旧版本未单列"))
     _audit_download(repo, report, key)
 
@@ -729,5 +839,13 @@ def _audit_download(repo, report, key):
         from healthzip.workflows.report_objects import audit_bundle
         st.session_state["audit:" + key] = json.dumps(audit_bundle(repo, report["report_id"]), ensure_ascii=False)
     if "audit:" + key in st.session_state:
-        st.download_button("下载完整审计包", st.session_state["audit:" + key],
-                           file_name="healthzip-frozen-audit.json", mime="application/json", key="download_audit:" + key)
+        from healthzip.knowledge.frozen_reading import frozen_reading_projection
+        original = st.session_state["audit:" + key]
+        bundle = json.loads(original)
+        projection = frozen_reading_projection(bundle,
+            resolve_span=lambda reference: bundle["content_objects"][reference["$frozen_object"]])
+        if projection["raw_content_allowed"]:
+            st.download_button("下载完整审计包", original,
+                               file_name="healthzip-frozen-audit.json", mime="application/json", key="download_audit:" + key)
+        else:
+            st.caption("完整审计包包含当前许可不允许再展示的原文，暂不能下载该原包；冻结对象与普通正文下载保留原值。")

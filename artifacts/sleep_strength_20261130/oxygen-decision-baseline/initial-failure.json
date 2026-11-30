@@ -1,0 +1,6 @@
+{
+  "attempt": "initial",
+  "status": "failed_while_publishing_source_hashes_after_business_checks",
+  "error": "FileNotFoundError: tools/sleep_strength_oxygen_acceptance.py (existing fixture changed cwd)",
+  "resolution": "r2 and r3 resolve source_root before fixture invocation; r3 additionally verifies before/after source hashes. Original isolated fixture retained."
+}

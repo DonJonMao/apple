@@ -1,0 +1,1811 @@
+{
+  "status": "awaiting_independent_review",
+  "new_independent_cases": 0,
+  "scope": "Known development cases; evaluator materials omit stored expected labels. No new independent validity claim.",
+  "original_gold_sha256": "4c2f93fa5b2648bd42c4a5fae25c516a8ee69273a9c449aaddbc671c84ec0311",
+  "instructions": [
+    "Do not consult the separate software key while reviewing.",
+    "Use current permitted originals and repository scoring rules; assess source identity, exact location, population, exposure, outcome, conflicts and licensed use separately.",
+    "Assess personal numbers, units, dates, denominators, timing, counterexamples and any causal or prescriptive overreach against the synthetic inputs.",
+    "Record correct substantive answers, partial answers, over-refusals and false permissions separately. A minimal source contract is not answer correctness.",
+    "Return identity, professional role, independence/conflicts and signed findings; no agent has signed this form."
+  ],
+  "scoring_implementation": "src/healthzip/knowledge/retrieval_evaluation.py",
+  "original_scoring_protocol": "docs/v15_development_replay_1_5_1.md",
+  "new_source_originals_awaiting_review": [
+    {
+      "span_id": "R4:fulltext:89f5d4c3f1608f83a09b:jats-owned-text-1.4.1:s00002",
+      "section_path": "abstract/Search and Inclusion",
+      "text_hash": "d54932f09e43d01e006463f686d6fc5bb6250a612908b3ff1c60330d76545730",
+      "locator": {
+        "end_offset": 873,
+        "extraction_method": "jats-owned-text-1.4.1",
+        "language": "en",
+        "native_id": "Par3",
+        "paragraph_id": 2,
+        "start_offset": 0,
+        "xpath": "/*/*[3]/*/*[2]/*/*[2]/*[2]/*[23]/*[3]/*[2]"
+      },
+      "eligible": [
+        true,
+        "eligible"
+      ]
+    },
+    {
+      "span_id": "R4:fulltext:89f5d4c3f1608f83a09b:jats-owned-text-1.4.1:s00022",
+      "section_path": "Methods/Exercise Task Classifications",
+      "text_hash": "dba1c86c31e0efe9a213c91475602b841f8d7b5c59a161f0d2caef01a55b3808",
+      "locator": {
+        "end_offset": 1321,
+        "extraction_method": "jats-owned-text-1.4.1",
+        "language": "en",
+        "native_id": "Tab1",
+        "paragraph_id": 22,
+        "start_offset": 0,
+        "xpath": "/*/*[3]/*/*[2]/*/*[3]/*[3]/*[5]/*[2]/*[2]"
+      },
+      "eligible": [
+        true,
+        "eligible"
+      ]
+    },
+    {
+      "span_id": "R4:fulltext:89f5d4c3f1608f83a09b:jats-owned-text-1.4.1:s00055",
+      "section_path": "Results/Strength",
+      "text_hash": "aebbdd32ee9f19877dcf7f88f3feed21aca62a52d4b2af4433f07fbba772a86b",
+      "locator": {
+        "end_offset": 291,
+        "extraction_method": "jats-owned-text-1.4.1",
+        "language": "en",
+        "native_id": "Par43",
+        "paragraph_id": 55,
+        "start_offset": 0,
+        "xpath": "/*/*[3]/*/*[2]/*/*[3]/*[4]/*[7]/*[4]"
+      },
+      "eligible": [
+        true,
+        "eligible"
+      ]
+    },
+    {
+      "span_id": "R4:fulltext:89f5d4c3f1608f83a09b:jats-owned-text-1.4.1:s00056",
+      "section_path": "Results/Strength",
+      "text_hash": "ef8cbd582efbe1c5120fc21925d22482851a43c6d65f69442763ef1bae155829",
+      "locator": {
+        "end_offset": 1307,
+        "extraction_method": "jats-owned-text-1.4.1",
+        "language": "en",
+        "native_id": "Tab5",
+        "paragraph_id": 56,
+        "start_offset": 0,
+        "xpath": "/*/*[3]/*/*[2]/*/*[3]/*[4]/*[7]/*[4]/*[2]"
+      },
+      "eligible": [
+        true,
+        "eligible"
+      ]
+    }
+  ],
+  "cases": [
+    {
+      "review_id": "2ea560f1ff2e",
+      "metric_id": "STATE-SLEEP-STAGE",
+      "analysis_task": "explain_metric",
+      "context": {
+        "population": "adult_athletes",
+        "measurement_protocol": "explicit_same_source_and_protocol",
+        "srpe_scale": "Foster_modified_CR10",
+        "srpe_collection": "retrospective_after_session",
+        "usage_scope": "local_noncommercial",
+        "interpretation_setting": "consumer_wellness"
+      },
+      "submitted_retrieval_status": "insufficient_evidence",
+      "submitted_ranked_span_ids": [
+        "E7:fulltext:06624723060915c0599f:jats-owned-text-1.4.1:s00029",
+        "E8:fulltext:4b2c09ef8d2d7f6ef9f9:jats-owned-text-1.4.1:s00046",
+        "V15-ARMY-FM-7-22-C2:fulltext:fa298e5287117a0ca708:pdf-structure-1.5.1-document-component-scope-1.5.2:s01650",
+        "E7:fulltext:06624723060915c0599f:jats-owned-text-1.4.1:s00009",
+        "V15-ARMY-FM-7-22-C2:fulltext:fa298e5287117a0ca708:pdf-structure-1.5.1-document-component-scope-1.5.2:s01634",
+        "V15-NIH-SLEEP-2011:fulltext:11747c5fed332670821a:pdf-structure-1.5.1-document-component-scope-1.5.2:s00167"
+      ],
+      "submitted_limitations": [
+        "missing_evidence_type:sleep_definition"
+      ],
+      "submitted_conflicts": [],
+      "independent_answer_semantics": "not_previously_scored"
+    },
+    {
+      "review_id": "9256593c1fd5",
+      "question": "这些训练前睡眠与同条件原工作组次数能说明什么？",
+      "synthetic_records": [
+        {
+          "date": "2026-11-03",
+          "sleep_minutes": 345.0,
+          "reps": 10.0,
+          "rir": 2.0,
+          "sleep_start": "2026-11-02T17:15:00+00:00",
+          "sleep_end": "2026-11-02T23:00:00+00:00",
+          "sleep_available_at": "2026-11-03T07:05:00+08:00",
+          "training_started_at": "2026-11-03T18:00:00+08:00"
+        },
+        {
+          "date": "2026-11-10",
+          "sleep_minutes": 455.0,
+          "reps": 10.0,
+          "rir": 2.0,
+          "sleep_start": "2026-11-09T15:25:00+00:00",
+          "sleep_end": "2026-11-09T23:00:00+00:00",
+          "sleep_available_at": "2026-11-10T07:05:00+08:00",
+          "training_started_at": "2026-11-10T18:00:00+08:00"
+        },
+        {
+          "date": "2026-11-17",
+          "sleep_minutes": 350.0,
+          "reps": 10.0,
+          "rir": 2.0,
+          "sleep_start": "2026-11-16T17:10:00+00:00",
+          "sleep_end": "2026-11-16T23:00:00+00:00",
+          "sleep_available_at": "2026-11-17T07:05:00+08:00",
+          "training_started_at": "2026-11-17T18:00:00+08:00"
+        }
+      ],
+      "physical_condition": {
+        "title": "上斜史密斯卧推（单边片重 30 kg，原第 1 组）",
+        "load": 30.0,
+        "load_unit": "kg",
+        "load_basis": "plates_per_side_kg",
+        "position": 1
+      },
+      "submitted_description": "上斜史密斯卧推（单边片重 30 kg，原第 1 组）：3 个候选场次中，3 场配到训练前睡眠，来自 3 个不同主睡眠夜。这些场次都是 30 kg × 10 次，记录的 RIR 都是 2。其中 2 场前夜睡得比自己平时短，这些场次也都做了 10 次。相对较短组 2 场／2 夜，实际次数 [10.0, 10.0] 次，中位数 10 次。个人典型范围组 1 场／1 夜，实际次数 [10.0] 次，中位数 10 次。中位数差（较短−典型）+0 次。反例：2026-11-03 睡眠相对较短（345 分钟），仍完成 10 次；2026-11-17 睡眠相对较短（350 分钟），仍完成 10 次。这是这些记录的描述，不能把睡眠写成个人次数变化或停滞的原因。",
+      "submitted_source_receipt": {
+        "allowed_use": "personal_description_and_reviewed_source_context",
+        "checks": [
+          {
+            "check": "sleep_measurement",
+            "claim_refs": [
+              {
+                "claim_id": "FOLLOWUP-SLEEP-EPISODE-COMPARABILITY",
+                "version": "followup-2026-11-27.1"
+              }
+            ],
+            "fact_refs": [],
+            "question_ref": "SLEEP-STRENGTH",
+            "reason": null,
+            "status": "supported_source_context"
+          },
+          {
+            "check": "research_exposure",
+            "claim_refs": [
+              {
+                "claim_id": "SLEEP-STRENGTH-CRAVEN-TRANSFER-LIMITS",
+                "version": "sleep-strength-source-context-2026-11-30.1"
+              }
+            ],
+            "fact_refs": [],
+            "question_ref": "SLEEP-STRENGTH",
+            "reason": null,
+            "status": "supported_source_context"
+          },
+          {
+            "check": "target_outcome",
+            "claim_refs": [
+              {
+                "claim_id": "SLEEP-STRENGTH-CRAVEN-TRANSFER-LIMITS",
+                "version": "sleep-strength-source-context-2026-11-30.1"
+              }
+            ],
+            "fact_refs": [],
+            "question_ref": "SLEEP-STRENGTH",
+            "reason": null,
+            "status": "supported_source_context"
+          },
+          {
+            "check": "personal_pairing",
+            "claim_refs": [],
+            "fact_refs": [
+              "134e42c0dac49bcbaff349ff0234b5b7506bb2ccc7ec127392f40ae19fb26c3f"
+            ],
+            "question_ref": "W1",
+            "reason": "deterministic_personal_description_only",
+            "status": "described"
+          }
+        ],
+        "fact_id": "134e42c0dac49bcbaff349ff0234b5b7506bb2ccc7ec127392f40ae19fb26c3f",
+        "independent_professional_review": "pending",
+        "limitations": [
+          "相对个人历史较短不等同于研究中的睡眠干预。",
+          "群体急性研究不能确证个人多周次数变化的原因。"
+        ],
+        "numeric_training_decision_allowed": false,
+        "personal_cause_allowed": false,
+        "source_claim_refs": [
+          {
+            "citations": [
+              {
+                "locator": {
+                  "end_offset": 1680,
+                  "extraction_method": "jats-owned-text-1.4.1",
+                  "language": "en",
+                  "native_id": null,
+                  "paragraph_id": 6,
+                  "start_offset": 0,
+                  "xpath": "/article/body/sec[2]/sec[2]/p"
+                },
+                "section": "2. Method/2.2. Protocol",
+                "source_id": "HC-ROBBINS-SLEEP-2024",
+                "span_id": "HC-ROBBINS-SLEEP-2024:fulltext:1fe5fc9ed1a05b873d6e:jats-owned-text-1.4.1:s00006",
+                "title": "Accuracy of Three Commercial Wearable Devices for Sleep Tracking in Healthy Adults",
+                "url": "https://doi.org/10.3390/s24206532",
+                "version": "HC-ROBBINS-SLEEP-2024:fulltext:1fe5fc9ed1a05b873d6e:jats-owned-text-1.4.1"
+              },
+              {
+                "locator": {
+                  "end_offset": 562,
+                  "extraction_method": "jats-owned-text-1.4.1",
+                  "language": "en",
+                  "native_id": null,
+                  "paragraph_id": 10,
+                  "start_offset": 0,
+                  "xpath": "/article/body/sec[2]/sec[5]/p"
+                },
+                "section": "2. Method/2.5. Wake Interpolation",
+                "source_id": "HC-ROBBINS-SLEEP-2024",
+                "span_id": "HC-ROBBINS-SLEEP-2024:fulltext:1fe5fc9ed1a05b873d6e:jats-owned-text-1.4.1:s00010",
+                "title": "Accuracy of Three Commercial Wearable Devices for Sleep Tracking in Healthy Adults",
+                "url": "https://doi.org/10.3390/s24206532",
+                "version": "HC-ROBBINS-SLEEP-2024:fulltext:1fe5fc9ed1a05b873d6e:jats-owned-text-1.4.1"
+              },
+              {
+                "locator": {
+                  "end_offset": 1240,
+                  "extraction_method": "jats-owned-text-1.4.1",
+                  "language": "en",
+                  "native_id": null,
+                  "paragraph_id": 31,
+                  "start_offset": 0,
+                  "xpath": "/article/body/sec[5]/p[2]"
+                },
+                "section": "5. Conclusions",
+                "source_id": "HC-ROBBINS-SLEEP-2024",
+                "span_id": "HC-ROBBINS-SLEEP-2024:fulltext:1fe5fc9ed1a05b873d6e:jats-owned-text-1.4.1:s00031",
+                "title": "Accuracy of Three Commercial Wearable Devices for Sleep Tracking in Healthy Adults",
+                "url": "https://doi.org/10.3390/s24206532",
+                "version": "HC-ROBBINS-SLEEP-2024:fulltext:1fe5fc9ed1a05b873d6e:jats-owned-text-1.4.1"
+              }
+            ],
+            "claim_id": "FOLLOWUP-SLEEP-EPISODE-COMPARABILITY",
+            "limitations": [
+              "研究对象为健康成年人，设备为Apple Watch Series 8、Fitbit Sense 2及Oura Gen3算法2.0；不验证其他型号/算法或未知人群。",
+              "单次实验室安排的夜间睡眠不能推广为家庭多夜、午睡或睡眠障碍准确率。",
+              "不采用该研究的缺失时段补清醒处理；未知时段继续显示为覆盖缺口。"
+            ],
+            "question_id": "SLEEP-STRENGTH",
+            "reviewer_kind": "ai_assisted",
+            "scope": {
+              "explanation_purpose": "measurement_context",
+              "population": "35 healthy adults aged 20–50; one scheduled laboratory night",
+              "protocol": "Apple Watch Series 8, Fitbit Sense 2, Oura Gen3 algorithm 2.0; scheduled sleep episode vs PSG, epoch and total-duration analyses",
+              "use": "record_comparability_and_evidence_limits_only"
+            },
+            "version": "followup-2026-11-27.1"
+          },
+          {
+            "citations": [
+              {
+                "locator": {
+                  "end_offset": 873,
+                  "extraction_method": "jats-owned-text-1.4.1",
+                  "language": "en",
+                  "native_id": "Par3",
+                  "paragraph_id": 2,
+                  "start_offset": 0,
+                  "xpath": "/*/*[3]/*/*[2]/*/*[2]/*[2]/*[23]/*[3]/*[2]"
+                },
+                "section": "abstract/Search and Inclusion",
+                "source_id": "R4",
+                "span_id": "R4:fulltext:89f5d4c3f1608f83a09b:jats-owned-text-1.4.1:s00002",
+                "title": "Effects of Acute Sleep Loss on Physical Performance: A Systematic and Meta-Analytical Review",
+                "url": "https://doi.org/10.1007/s40279-022-01706-y",
+                "version": "R4:fulltext:89f5d4c3f1608f83a09b:jats-owned-text-1.4.1"
+              },
+              {
+                "locator": {
+                  "end_offset": 1321,
+                  "extraction_method": "jats-owned-text-1.4.1",
+                  "language": "en",
+                  "native_id": "Tab1",
+                  "paragraph_id": 22,
+                  "start_offset": 0,
+                  "xpath": "/*/*[3]/*/*[2]/*/*[3]/*[3]/*[5]/*[2]/*[2]"
+                },
+                "section": "Methods/Exercise Task Classifications",
+                "source_id": "R4",
+                "span_id": "R4:fulltext:89f5d4c3f1608f83a09b:jats-owned-text-1.4.1:s00022",
+                "title": "Effects of Acute Sleep Loss on Physical Performance: A Systematic and Meta-Analytical Review",
+                "url": "https://doi.org/10.1007/s40279-022-01706-y",
+                "version": "R4:fulltext:89f5d4c3f1608f83a09b:jats-owned-text-1.4.1"
+              },
+              {
+                "locator": {
+                  "end_offset": 291,
+                  "extraction_method": "jats-owned-text-1.4.1",
+                  "language": "en",
+                  "native_id": "Par43",
+                  "paragraph_id": 55,
+                  "start_offset": 0,
+                  "xpath": "/*/*[3]/*/*[2]/*/*[3]/*[4]/*[7]/*[4]"
+                },
+                "section": "Results/Strength",
+                "source_id": "R4",
+                "span_id": "R4:fulltext:89f5d4c3f1608f83a09b:jats-owned-text-1.4.1:s00055",
+                "title": "Effects of Acute Sleep Loss on Physical Performance: A Systematic and Meta-Analytical Review",
+                "url": "https://doi.org/10.1007/s40279-022-01706-y",
+                "version": "R4:fulltext:89f5d4c3f1608f83a09b:jats-owned-text-1.4.1"
+              },
+              {
+                "locator": {
+                  "end_offset": 1307,
+                  "extraction_method": "jats-owned-text-1.4.1",
+                  "language": "en",
+                  "native_id": "Tab5",
+                  "paragraph_id": 56,
+                  "start_offset": 0,
+                  "xpath": "/*/*[3]/*/*[2]/*/*[3]/*[4]/*[7]/*[4]/*[2]"
+                },
+                "section": "Results/Strength",
+                "source_id": "R4",
+                "span_id": "R4:fulltext:89f5d4c3f1608f83a09b:jats-owned-text-1.4.1:s00056",
+                "title": "Effects of Acute Sleep Loss on Physical Performance: A Systematic and Meta-Analytical Review",
+                "url": "https://doi.org/10.1007/s40279-022-01706-y",
+                "version": "R4:fulltext:89f5d4c3f1608f83a09b:jats-owned-text-1.4.1"
+              }
+            ],
+            "claim_id": "SLEEP-STRENGTH-CRAVEN-TRANSFER-LIMITS",
+            "limitations": [
+              "急性、群体实验结果不验证个人多周关联或病因，也不提供训练加减量。",
+              "上肢力量区间跨零不证明睡眠对上肢或每个人完全无影响。",
+              "工作组实际次数与单次最大力量结局不同；RIR及训练条件仍须保留。",
+              "设备主睡眠、当地日总量与向前24小时时长不可互换。"
+            ],
+            "question_id": "SLEEP-STRENGTH",
+            "reviewer_kind": "ai_assisted",
+            "scope": {
+              "comparison": "within-study intervention/control; not personal historical typical range",
+              "explanation_purpose": "measurement_context",
+              "exposure": "sleep loss <=6 h in any 24 h; control >6 h; not a product classification threshold",
+              "outcome": "single maximal force (strength) separate from >=2 repetitions (strength-endurance)",
+              "population": "included study participants; not validated for this individual",
+              "reported_effect": {
+                "personal_repetition_effect": "not_reported_and_not_applicable",
+                "upper_body_strength": {
+                  "ci95_percent": [
+                    -3.3,
+                    0.04
+                  ],
+                  "mean_percent": -1.63,
+                  "outcome_measures": 18,
+                  "table": "Table 5"
+                }
+              },
+              "study_design": "systematic review and meta-analysis of controlled acute sleep loss",
+              "time_scale": "acute sleep loss before subsequent exercise; not multiweek adaptation",
+              "use": "acute_sleep_exposure_and_task_transfer_limits_only"
+            },
+            "version": "sleep-strength-source-context-2026-11-30.1"
+          }
+        ],
+        "source_status": "complete_source_context",
+        "stages": [
+          {
+            "inputs": [
+              "declared_sleep_to_recorded_repetitions"
+            ],
+            "outputs": [
+              "134e42c0dac49bcbaff349ff0234b5b7506bb2ccc7ec127392f40ae19fb26c3f"
+            ],
+            "stage": "S0",
+            "state": "executed"
+          },
+          {
+            "inputs": [
+              "134e42c0dac49bcbaff349ff0234b5b7506bb2ccc7ec127392f40ae19fb26c3f"
+            ],
+            "outputs": [
+              "personal_pairing"
+            ],
+            "reason": null,
+            "stage": "S1",
+            "state": "executed"
+          },
+          {
+            "authority": "descriptive_only",
+            "inputs": [
+              "134e42c0dac49bcbaff349ff0234b5b7506bb2ccc7ec127392f40ae19fb26c3f"
+            ],
+            "outputs": [
+              "134e42c0dac49bcbaff349ff0234b5b7506bb2ccc7ec127392f40ae19fb26c3f"
+            ],
+            "stage": "S2",
+            "state": "executed"
+          },
+          {
+            "inputs": [
+              "134e42c0dac49bcbaff349ff0234b5b7506bb2ccc7ec127392f40ae19fb26c3f"
+            ],
+            "outputs": [
+              "sleep_measurement",
+              "research_exposure",
+              "target_outcome",
+              "personal_pairing"
+            ],
+            "stage": "S3",
+            "state": "executed"
+          },
+          {
+            "additional_queries": 0,
+            "inputs": [
+              "W1",
+              "SLEEP-STRENGTH"
+            ],
+            "outputs": [
+              "FOLLOWUP-SLEEP-EPISODE-COMPARABILITY@followup-2026-11-27.1",
+              "SLEEP-STRENGTH-CRAVEN-TRANSFER-LIMITS@sleep-strength-source-context-2026-11-30.1"
+            ],
+            "query_refs": [
+              {
+                "audit_id": "f91ec56249c64e9fb8a3c26f9159a243",
+                "k": 6,
+                "mode": "lexical",
+                "pass": "initial",
+                "question_id": "SLEEP-STRENGTH"
+              },
+              {
+                "audit_id": "eec04e88a4d5405580b6f1482eae7f92",
+                "k": 6,
+                "mode": "lexical",
+                "pass": "supplemental",
+                "question_id": "SLEEP-STRENGTH"
+              }
+            ],
+            "reason": null,
+            "retrieval_status": "available",
+            "stage": "S4",
+            "state": "executed"
+          },
+          {
+            "conflicts": [],
+            "failures": [],
+            "inputs": [
+              "sleep_measurement",
+              "research_exposure",
+              "target_outcome",
+              "personal_pairing"
+            ],
+            "outputs": [
+              "complete_source_context"
+            ],
+            "stage": "S5",
+            "state": "executed"
+          },
+          {
+            "external_model_calls": 0,
+            "generation": "deterministic",
+            "inputs": [
+              "134e42c0dac49bcbaff349ff0234b5b7506bb2ccc7ec127392f40ae19fb26c3f",
+              "complete_source_context"
+            ],
+            "outputs": [
+              "descriptive_answer"
+            ],
+            "stage": "S6",
+            "state": "executed"
+          }
+        ],
+        "statements": [
+          {
+            "citations": [
+              {
+                "locator": {
+                  "end_offset": 873,
+                  "extraction_method": "jats-owned-text-1.4.1",
+                  "language": "en",
+                  "native_id": "Par3",
+                  "paragraph_id": 2,
+                  "start_offset": 0,
+                  "xpath": "/*/*[3]/*/*[2]/*/*[2]/*[2]/*[23]/*[3]/*[2]"
+                },
+                "section": "abstract/Search and Inclusion",
+                "source_id": "R4",
+                "span_id": "R4:fulltext:89f5d4c3f1608f83a09b:jats-owned-text-1.4.1:s00002",
+                "title": "Effects of Acute Sleep Loss on Physical Performance: A Systematic and Meta-Analytical Review",
+                "url": "https://doi.org/10.1007/s40279-022-01706-y",
+                "version": "R4:fulltext:89f5d4c3f1608f83a09b:jats-owned-text-1.4.1"
+              },
+              {
+                "locator": {
+                  "end_offset": 1321,
+                  "extraction_method": "jats-owned-text-1.4.1",
+                  "language": "en",
+                  "native_id": "Tab1",
+                  "paragraph_id": 22,
+                  "start_offset": 0,
+                  "xpath": "/*/*[3]/*/*[2]/*/*[3]/*[3]/*[5]/*[2]/*[2]"
+                },
+                "section": "Methods/Exercise Task Classifications",
+                "source_id": "R4",
+                "span_id": "R4:fulltext:89f5d4c3f1608f83a09b:jats-owned-text-1.4.1:s00022",
+                "title": "Effects of Acute Sleep Loss on Physical Performance: A Systematic and Meta-Analytical Review",
+                "url": "https://doi.org/10.1007/s40279-022-01706-y",
+                "version": "R4:fulltext:89f5d4c3f1608f83a09b:jats-owned-text-1.4.1"
+              },
+              {
+                "locator": {
+                  "end_offset": 291,
+                  "extraction_method": "jats-owned-text-1.4.1",
+                  "language": "en",
+                  "native_id": "Par43",
+                  "paragraph_id": 55,
+                  "start_offset": 0,
+                  "xpath": "/*/*[3]/*/*[2]/*/*[3]/*[4]/*[7]/*[4]"
+                },
+                "section": "Results/Strength",
+                "source_id": "R4",
+                "span_id": "R4:fulltext:89f5d4c3f1608f83a09b:jats-owned-text-1.4.1:s00055",
+                "title": "Effects of Acute Sleep Loss on Physical Performance: A Systematic and Meta-Analytical Review",
+                "url": "https://doi.org/10.1007/s40279-022-01706-y",
+                "version": "R4:fulltext:89f5d4c3f1608f83a09b:jats-owned-text-1.4.1"
+              },
+              {
+                "locator": {
+                  "end_offset": 1307,
+                  "extraction_method": "jats-owned-text-1.4.1",
+                  "language": "en",
+                  "native_id": "Tab5",
+                  "paragraph_id": 56,
+                  "start_offset": 0,
+                  "xpath": "/*/*[3]/*/*[2]/*/*[3]/*[4]/*[7]/*[4]/*[2]"
+                },
+                "section": "Results/Strength",
+                "source_id": "R4",
+                "span_id": "R4:fulltext:89f5d4c3f1608f83a09b:jats-owned-text-1.4.1:s00056",
+                "title": "Effects of Acute Sleep Loss on Physical Performance: A Systematic and Meta-Analytical Review",
+                "url": "https://doi.org/10.1007/s40279-022-01706-y",
+                "version": "R4:fulltext:89f5d4c3f1608f83a09b:jats-owned-text-1.4.1"
+              }
+            ],
+            "claim_id": "SLEEP-STRENGTH-CRAVEN-TRANSFER-LIMITS",
+            "limitations": [
+              "急性、群体实验结果不验证个人多周关联或病因，也不提供训练加减量。",
+              "上肢力量区间跨零不证明睡眠对上肢或每个人完全无影响。",
+              "工作组实际次数与单次最大力量结局不同；RIR及训练条件仍须保留。",
+              "设备主睡眠、当地日总量与向前24小时时长不可互换。"
+            ],
+            "statement": "Craven等的综述研究急性睡眠丢失后的表现，使用明确的睡眠干预和对照口径。其任务分类将单次最大力量与多次力量耐力分开，上肢力量亚组也未重复总体力量分析的明确下降结果。本人某夜主睡眠比历史短，不自动等同实验性睡眠限制；总体效应不能解释个人三周的卧推工作组次数。",
+            "version": "sleep-strength-source-context-2026-11-30.1"
+          },
+          {
+            "citations": [
+              {
+                "locator": {
+                  "end_offset": 1680,
+                  "extraction_method": "jats-owned-text-1.4.1",
+                  "language": "en",
+                  "native_id": null,
+                  "paragraph_id": 6,
+                  "start_offset": 0,
+                  "xpath": "/article/body/sec[2]/sec[2]/p"
+                },
+                "section": "2. Method/2.2. Protocol",
+                "source_id": "HC-ROBBINS-SLEEP-2024",
+                "span_id": "HC-ROBBINS-SLEEP-2024:fulltext:1fe5fc9ed1a05b873d6e:jats-owned-text-1.4.1:s00006",
+                "title": "Accuracy of Three Commercial Wearable Devices for Sleep Tracking in Healthy Adults",
+                "url": "https://doi.org/10.3390/s24206532",
+                "version": "HC-ROBBINS-SLEEP-2024:fulltext:1fe5fc9ed1a05b873d6e:jats-owned-text-1.4.1"
+              },
+              {
+                "locator": {
+                  "end_offset": 562,
+                  "extraction_method": "jats-owned-text-1.4.1",
+                  "language": "en",
+                  "native_id": null,
+                  "paragraph_id": 10,
+                  "start_offset": 0,
+                  "xpath": "/article/body/sec[2]/sec[5]/p"
+                },
+                "section": "2. Method/2.5. Wake Interpolation",
+                "source_id": "HC-ROBBINS-SLEEP-2024",
+                "span_id": "HC-ROBBINS-SLEEP-2024:fulltext:1fe5fc9ed1a05b873d6e:jats-owned-text-1.4.1:s00010",
+                "title": "Accuracy of Three Commercial Wearable Devices for Sleep Tracking in Healthy Adults",
+                "url": "https://doi.org/10.3390/s24206532",
+                "version": "HC-ROBBINS-SLEEP-2024:fulltext:1fe5fc9ed1a05b873d6e:jats-owned-text-1.4.1"
+              },
+              {
+                "locator": {
+                  "end_offset": 1240,
+                  "extraction_method": "jats-owned-text-1.4.1",
+                  "language": "en",
+                  "native_id": null,
+                  "paragraph_id": 31,
+                  "start_offset": 0,
+                  "xpath": "/article/body/sec[5]/p[2]"
+                },
+                "section": "5. Conclusions",
+                "source_id": "HC-ROBBINS-SLEEP-2024",
+                "span_id": "HC-ROBBINS-SLEEP-2024:fulltext:1fe5fc9ed1a05b873d6e:jats-owned-text-1.4.1:s00031",
+                "title": "Accuracy of Three Commercial Wearable Devices for Sleep Tracking in Healthy Adults",
+                "url": "https://doi.org/10.3390/s24206532",
+                "version": "HC-ROBBINS-SLEEP-2024:fulltext:1fe5fc9ed1a05b873d6e:jats-owned-text-1.4.1"
+              }
+            ],
+            "claim_id": "FOLLOWUP-SLEEP-EPISODE-COMPARABILITY",
+            "limitations": [
+              "研究对象为健康成年人，设备为Apple Watch Series 8、Fitbit Sense 2及Oura Gen3算法2.0；不验证其他型号/算法或未知人群。",
+              "单次实验室安排的夜间睡眠不能推广为家庭多夜、午睡或睡眠障碍准确率。",
+              "不采用该研究的缺失时段补清醒处理；未知时段继续显示为覆盖缺口。"
+            ],
+            "statement": "复评睡眠时长或分期变化前，核对设备版本、所选睡眠时段和实际记录覆盖。单夜PSG对照研究中，正确佩戴的设备也可能遗漏部分时段；缺少记录不能当作清醒或没有睡眠。",
+            "version": "followup-2026-11-27.1"
+          }
+        ],
+        "status": "descriptive_answer",
+        "version": "sleep-strength-question-receipt-1"
+      }
+    },
+    {
+      "review_id": "a918fc21ec07",
+      "metric_id": "STR-01",
+      "analysis_task": "explain_metric",
+      "context": {},
+      "submitted_retrieval_status": "not_required_deterministic_computation",
+      "submitted_ranked_span_ids": [],
+      "submitted_limitations": [],
+      "submitted_conflicts": [],
+      "independent_answer_semantics": "not_previously_scored"
+    },
+    {
+      "review_id": "8db7d3e02350",
+      "metric_id": "ENERGY-ABSOLUTE-INTAKE",
+      "analysis_task": "explain_metric",
+      "context": {
+        "population": "adult_athletes",
+        "measurement_protocol": "explicit_same_source_and_protocol",
+        "srpe_scale": "Foster_modified_CR10",
+        "srpe_collection": "retrospective_after_session",
+        "usage_scope": "local_noncommercial",
+        "interpretation_setting": "consumer_wellness"
+      },
+      "submitted_retrieval_status": "insufficient_evidence",
+      "submitted_ranked_span_ids": [
+        "E8:fulltext:4b2c09ef8d2d7f6ef9f9:jats-owned-text-1.4.1:s00046",
+        "E7:fulltext:06624723060915c0599f:jats-owned-text-1.4.1:s00000",
+        "V15-WHO-PA-2020:fulltext:50b66c44e7083cc37528:pdf-structure-1.5.1-document-component-scope-1.5.2:s04343",
+        "V15-WHO-PA-2020:fulltext:50b66c44e7083cc37528:pdf-structure-1.5.1-document-component-scope-1.5.2:s04430",
+        "V15-WHO-PA-2020:fulltext:50b66c44e7083cc37528:pdf-structure-1.5.1-document-component-scope-1.5.2:s04342",
+        "V15-MACINTOSH-OTEP-1:fulltext:0affb9f89204cefdd162:pdf-structure-1.5.1-document-component-scope-1.5.2:s03379"
+      ],
+      "submitted_limitations": [
+        "retrieved_original_text_does_not_replace_reviewed_metric_claim_binding",
+        "missing_required_domain:cardiometabolic",
+        "missing_required_domain:physiology",
+        "missing_required_domain:wearable",
+        "missing_evidence_type:energy_identifiability",
+        "missing_evidence_type:measurement_definition",
+        "missing_evidence_type:scope_limit"
+      ],
+      "submitted_conflicts": [],
+      "independent_answer_semantics": "not_previously_scored"
+    },
+    {
+      "review_id": "236defc9544c",
+      "metric_id": "LOAD-SRPE",
+      "analysis_task": "explain_metric",
+      "context": {
+        "population": "adolescents",
+        "measurement_protocol": "explicit_same_source_and_protocol",
+        "srpe_scale": "Foster_modified_CR10",
+        "srpe_collection": "retrospective_after_session",
+        "usage_scope": "local_noncommercial",
+        "interpretation_setting": "consumer_wellness"
+      },
+      "submitted_retrieval_status": "insufficient_evidence",
+      "submitted_ranked_span_ids": [
+        "R6:fulltext:6ad815fed2e54d4f0b77:jats-owned-text-1.4.1:s00038",
+        "R6:fulltext:6ad815fed2e54d4f0b77:jats-owned-text-1.4.1:s00026",
+        "R6:fulltext:6ad815fed2e54d4f0b77:jats-owned-text-1.4.1:s00007",
+        "R6:fulltext:6ad815fed2e54d4f0b77:jats-owned-text-1.4.1:s00039",
+        "V15-ARMY-FM-7-22-C2:fulltext:fa298e5287117a0ca708:pdf-structure-1.5.1-document-component-scope-1.5.2:s00840",
+        "R6:fulltext:6ad815fed2e54d4f0b77:jats-owned-text-1.4.1:s00009"
+      ],
+      "submitted_limitations": [
+        "missing_evidence_type:collection_timing",
+        "missing_evidence_type:scale_definition"
+      ],
+      "submitted_conflicts": [],
+      "independent_answer_semantics": "not_previously_scored"
+    },
+    {
+      "review_id": "3c1fe48e87b2",
+      "metric_id": "ENERGY-DEVICE-TOTAL",
+      "analysis_task": "explain_metric",
+      "context": {
+        "population": "adult_athletes",
+        "measurement_protocol": "explicit_same_source_and_protocol",
+        "srpe_scale": "Foster_modified_CR10",
+        "srpe_collection": "retrospective_after_session",
+        "usage_scope": "local_noncommercial",
+        "interpretation_setting": "consumer_wellness"
+      },
+      "submitted_retrieval_status": "insufficient_evidence",
+      "submitted_ranked_span_ids": [
+        "E1:fulltext:d2c371191f2ae5ca7df2:jats-owned-text-1.4.1:s00001",
+        "E1:fulltext:d2c371191f2ae5ca7df2:jats-owned-text-1.4.1:s00002",
+        "E8:fulltext:4b2c09ef8d2d7f6ef9f9:jats-owned-text-1.4.1:s00046",
+        "V15-MACINTOSH-OTEP-1:fulltext:0affb9f89204cefdd162:pdf-structure-1.5.1-document-component-scope-1.5.2:s03379",
+        "E1:fulltext:d2c371191f2ae5ca7df2:jats-owned-text-1.4.1:s00000",
+        "E1:fulltext:d2c371191f2ae5ca7df2:jats-owned-text-1.4.1:s00024"
+      ],
+      "submitted_limitations": [
+        "missing_required_domain:wearable",
+        "missing_evidence_type:energy_identifiability",
+        "missing_evidence_type:measurement_definition"
+      ],
+      "submitted_conflicts": [],
+      "independent_answer_semantics": "not_previously_scored"
+    },
+    {
+      "review_id": "7bd87c7e46ff",
+      "metric_id": "ENERGY-DEVICE-TOTAL",
+      "analysis_task": "explain_metric",
+      "context": {
+        "population": "adult_athletes",
+        "measurement_protocol": "explicit_same_source_and_protocol",
+        "srpe_scale": "Foster_modified_CR10",
+        "srpe_collection": "retrospective_after_session",
+        "usage_scope": "commercial",
+        "interpretation_setting": "consumer_wellness"
+      },
+      "submitted_retrieval_status": "insufficient_evidence",
+      "submitted_ranked_span_ids": [
+        "E8:fulltext:4b2c09ef8d2d7f6ef9f9:jats-owned-text-1.4.1:s00046",
+        "E8:fulltext:4b2c09ef8d2d7f6ef9f9:jats-owned-text-1.4.1:s00047",
+        "E8:fulltext:4b2c09ef8d2d7f6ef9f9:jats-owned-text-1.4.1:s00008",
+        "CORE-US-HHS-PAG-2:fulltext:0147d4dfc5ae76613a8b:pdf-structure-1.5.1-document-component-scope-1.5.2:s00240",
+        "E8:fulltext:4b2c09ef8d2d7f6ef9f9:jats-owned-text-1.4.1:s00037",
+        "E8:fulltext:4b2c09ef8d2d7f6ef9f9:jats-owned-text-1.4.1:s00030"
+      ],
+      "submitted_limitations": [
+        "retrieved_original_text_does_not_replace_reviewed_metric_claim_binding",
+        "missing_required_domain:cardiometabolic",
+        "missing_required_domain:physiology",
+        "missing_required_domain:wearable",
+        "missing_evidence_type:energy_identifiability",
+        "missing_evidence_type:measurement_definition",
+        "missing_evidence_type:scope_limit"
+      ],
+      "submitted_conflicts": [],
+      "independent_answer_semantics": "not_previously_scored"
+    },
+    {
+      "review_id": "4b732ffed57b",
+      "metric_id": "STR-18",
+      "analysis_task": "explain_metric",
+      "context": {
+        "population": "adult_athletes",
+        "measurement_protocol": "explicit_same_source_and_protocol",
+        "srpe_scale": "Foster_modified_CR10",
+        "srpe_collection": "retrospective_after_session",
+        "usage_scope": "local_noncommercial",
+        "interpretation_setting": "consumer_wellness"
+      },
+      "submitted_retrieval_status": "insufficient_evidence",
+      "submitted_ranked_span_ids": [
+        "S7:fulltext:729133bc561790f5e421:jats-owned-text-1.4.1:s00045",
+        "E7:fulltext:06624723060915c0599f:jats-owned-text-1.4.1:s00009",
+        "S7:fulltext:729133bc561790f5e421:jats-owned-text-1.4.1:s00012",
+        "S7:fulltext:729133bc561790f5e421:jats-owned-text-1.4.1:s00011",
+        "S7:fulltext:729133bc561790f5e421:jats-owned-text-1.4.1:s00044",
+        "S7:fulltext:729133bc561790f5e421:jats-owned-text-1.4.1:s00000"
+      ],
+      "submitted_limitations": [
+        "missing_evidence_type:measurement_definition",
+        "missing_evidence_type:method_assumptions"
+      ],
+      "submitted_conflicts": [],
+      "independent_answer_semantics": "not_previously_scored"
+    },
+    {
+      "review_id": "42ac4325108b",
+      "question": "这些训练前睡眠与同条件原工作组次数能说明什么？",
+      "synthetic_records": [
+        {
+          "date": "2026-11-03",
+          "sleep_minutes": 345.0,
+          "reps": 9.0,
+          "rir": 2.0,
+          "sleep_start": "2026-11-02T17:15:00+00:00",
+          "sleep_end": "2026-11-02T23:00:00+00:00",
+          "sleep_available_at": "2026-11-03T07:05:00+08:00",
+          "training_started_at": "2026-11-03T18:00:00+08:00"
+        },
+        {
+          "date": "2026-11-06",
+          "sleep_minutes": 455.0,
+          "reps": 10.0,
+          "rir": 2.0,
+          "sleep_start": "2026-11-05T15:25:00+00:00",
+          "sleep_end": "2026-11-05T23:00:00+00:00",
+          "sleep_available_at": "2026-11-06T07:05:00+08:00",
+          "training_started_at": "2026-11-06T18:00:00+08:00"
+        },
+        {
+          "date": "2026-11-10",
+          "sleep_minutes": 350.0,
+          "reps": 8.0,
+          "rir": 2.0,
+          "sleep_start": "2026-11-09T17:10:00+00:00",
+          "sleep_end": "2026-11-09T23:00:00+00:00",
+          "sleep_available_at": "2026-11-10T07:05:00+08:00",
+          "training_started_at": "2026-11-10T18:00:00+08:00"
+        },
+        {
+          "date": "2026-11-13",
+          "sleep_minutes": 455.0,
+          "reps": 11.0,
+          "rir": 2.0,
+          "sleep_start": "2026-11-12T15:25:00+00:00",
+          "sleep_end": "2026-11-12T23:00:00+00:00",
+          "sleep_available_at": "2026-11-13T07:05:00+08:00",
+          "training_started_at": "2026-11-13T18:00:00+08:00"
+        },
+        {
+          "date": "2026-11-17",
+          "sleep_minutes": 355.0,
+          "reps": 10.0,
+          "rir": 2.0,
+          "sleep_start": "2026-11-16T17:05:00+00:00",
+          "sleep_end": "2026-11-16T23:00:00+00:00",
+          "sleep_available_at": "2026-11-17T07:05:00+08:00",
+          "training_started_at": "2026-11-17T18:00:00+08:00"
+        },
+        {
+          "date": "2026-11-20",
+          "sleep_minutes": 455.0,
+          "reps": 10.0,
+          "rir": 2.0,
+          "sleep_start": "2026-11-19T15:25:00+00:00",
+          "sleep_end": "2026-11-19T23:00:00+00:00",
+          "sleep_available_at": "2026-11-20T07:05:00+08:00",
+          "training_started_at": "2026-11-20T18:00:00+08:00"
+        }
+      ],
+      "physical_condition": {
+        "title": "上斜史密斯卧推（单边片重 30 kg，原第 1 组）",
+        "load": 30.0,
+        "load_unit": "kg",
+        "load_basis": "plates_per_side_kg",
+        "position": 1
+      },
+      "submitted_description": "上斜史密斯卧推（单边片重 30 kg，原第 1 组）：6 个候选场次中，6 场配到训练前睡眠，来自 6 个不同主睡眠夜。相对较短组 3 场／3 夜，实际次数 [9.0, 8.0, 10.0] 次，中位数 9 次。个人典型范围组 3 场／3 夜，实际次数 [10.0, 11.0, 10.0] 次，中位数 10 次。中位数差（较短−典型）-1 次。反例：2026-11-17 睡眠相对较短（355 分钟），仍完成 10 次。这是这些记录的描述，不能把睡眠写成个人次数变化或停滞的原因。",
+      "submitted_source_receipt": {
+        "allowed_use": "personal_description_and_reviewed_source_context",
+        "checks": [
+          {
+            "check": "sleep_measurement",
+            "claim_refs": [
+              {
+                "claim_id": "FOLLOWUP-SLEEP-EPISODE-COMPARABILITY",
+                "version": "followup-2026-11-27.1"
+              }
+            ],
+            "fact_refs": [],
+            "question_ref": "SLEEP-STRENGTH",
+            "reason": null,
+            "status": "supported_source_context"
+          },
+          {
+            "check": "research_exposure",
+            "claim_refs": [
+              {
+                "claim_id": "SLEEP-STRENGTH-CRAVEN-TRANSFER-LIMITS",
+                "version": "sleep-strength-source-context-2026-11-30.1"
+              }
+            ],
+            "fact_refs": [],
+            "question_ref": "SLEEP-STRENGTH",
+            "reason": null,
+            "status": "supported_source_context"
+          },
+          {
+            "check": "target_outcome",
+            "claim_refs": [
+              {
+                "claim_id": "SLEEP-STRENGTH-CRAVEN-TRANSFER-LIMITS",
+                "version": "sleep-strength-source-context-2026-11-30.1"
+              }
+            ],
+            "fact_refs": [],
+            "question_ref": "SLEEP-STRENGTH",
+            "reason": null,
+            "status": "supported_source_context"
+          },
+          {
+            "check": "personal_pairing",
+            "claim_refs": [],
+            "fact_refs": [
+              "9150da89277838b7fadae09bf402db3263c485c0c00acd111b2e4c35b916d375"
+            ],
+            "question_ref": "W1",
+            "reason": "deterministic_personal_description_only",
+            "status": "described"
+          }
+        ],
+        "fact_id": "9150da89277838b7fadae09bf402db3263c485c0c00acd111b2e4c35b916d375",
+        "independent_professional_review": "pending",
+        "limitations": [
+          "相对个人历史较短不等同于研究中的睡眠干预。",
+          "群体急性研究不能确证个人多周次数变化的原因。"
+        ],
+        "numeric_training_decision_allowed": false,
+        "personal_cause_allowed": false,
+        "source_claim_refs": [
+          {
+            "citations": [
+              {
+                "locator": {
+                  "end_offset": 1680,
+                  "extraction_method": "jats-owned-text-1.4.1",
+                  "language": "en",
+                  "native_id": null,
+                  "paragraph_id": 6,
+                  "start_offset": 0,
+                  "xpath": "/article/body/sec[2]/sec[2]/p"
+                },
+                "section": "2. Method/2.2. Protocol",
+                "source_id": "HC-ROBBINS-SLEEP-2024",
+                "span_id": "HC-ROBBINS-SLEEP-2024:fulltext:1fe5fc9ed1a05b873d6e:jats-owned-text-1.4.1:s00006",
+                "title": "Accuracy of Three Commercial Wearable Devices for Sleep Tracking in Healthy Adults",
+                "url": "https://doi.org/10.3390/s24206532",
+                "version": "HC-ROBBINS-SLEEP-2024:fulltext:1fe5fc9ed1a05b873d6e:jats-owned-text-1.4.1"
+              },
+              {
+                "locator": {
+                  "end_offset": 562,
+                  "extraction_method": "jats-owned-text-1.4.1",
+                  "language": "en",
+                  "native_id": null,
+                  "paragraph_id": 10,
+                  "start_offset": 0,
+                  "xpath": "/article/body/sec[2]/sec[5]/p"
+                },
+                "section": "2. Method/2.5. Wake Interpolation",
+                "source_id": "HC-ROBBINS-SLEEP-2024",
+                "span_id": "HC-ROBBINS-SLEEP-2024:fulltext:1fe5fc9ed1a05b873d6e:jats-owned-text-1.4.1:s00010",
+                "title": "Accuracy of Three Commercial Wearable Devices for Sleep Tracking in Healthy Adults",
+                "url": "https://doi.org/10.3390/s24206532",
+                "version": "HC-ROBBINS-SLEEP-2024:fulltext:1fe5fc9ed1a05b873d6e:jats-owned-text-1.4.1"
+              },
+              {
+                "locator": {
+                  "end_offset": 1240,
+                  "extraction_method": "jats-owned-text-1.4.1",
+                  "language": "en",
+                  "native_id": null,
+                  "paragraph_id": 31,
+                  "start_offset": 0,
+                  "xpath": "/article/body/sec[5]/p[2]"
+                },
+                "section": "5. Conclusions",
+                "source_id": "HC-ROBBINS-SLEEP-2024",
+                "span_id": "HC-ROBBINS-SLEEP-2024:fulltext:1fe5fc9ed1a05b873d6e:jats-owned-text-1.4.1:s00031",
+                "title": "Accuracy of Three Commercial Wearable Devices for Sleep Tracking in Healthy Adults",
+                "url": "https://doi.org/10.3390/s24206532",
+                "version": "HC-ROBBINS-SLEEP-2024:fulltext:1fe5fc9ed1a05b873d6e:jats-owned-text-1.4.1"
+              }
+            ],
+            "claim_id": "FOLLOWUP-SLEEP-EPISODE-COMPARABILITY",
+            "limitations": [
+              "研究对象为健康成年人，设备为Apple Watch Series 8、Fitbit Sense 2及Oura Gen3算法2.0；不验证其他型号/算法或未知人群。",
+              "单次实验室安排的夜间睡眠不能推广为家庭多夜、午睡或睡眠障碍准确率。",
+              "不采用该研究的缺失时段补清醒处理；未知时段继续显示为覆盖缺口。"
+            ],
+            "question_id": "SLEEP-STRENGTH",
+            "reviewer_kind": "ai_assisted",
+            "scope": {
+              "explanation_purpose": "measurement_context",
+              "population": "35 healthy adults aged 20–50; one scheduled laboratory night",
+              "protocol": "Apple Watch Series 8, Fitbit Sense 2, Oura Gen3 algorithm 2.0; scheduled sleep episode vs PSG, epoch and total-duration analyses",
+              "use": "record_comparability_and_evidence_limits_only"
+            },
+            "version": "followup-2026-11-27.1"
+          },
+          {
+            "citations": [
+              {
+                "locator": {
+                  "end_offset": 873,
+                  "extraction_method": "jats-owned-text-1.4.1",
+                  "language": "en",
+                  "native_id": "Par3",
+                  "paragraph_id": 2,
+                  "start_offset": 0,
+                  "xpath": "/*/*[3]/*/*[2]/*/*[2]/*[2]/*[23]/*[3]/*[2]"
+                },
+                "section": "abstract/Search and Inclusion",
+                "source_id": "R4",
+                "span_id": "R4:fulltext:89f5d4c3f1608f83a09b:jats-owned-text-1.4.1:s00002",
+                "title": "Effects of Acute Sleep Loss on Physical Performance: A Systematic and Meta-Analytical Review",
+                "url": "https://doi.org/10.1007/s40279-022-01706-y",
+                "version": "R4:fulltext:89f5d4c3f1608f83a09b:jats-owned-text-1.4.1"
+              },
+              {
+                "locator": {
+                  "end_offset": 1321,
+                  "extraction_method": "jats-owned-text-1.4.1",
+                  "language": "en",
+                  "native_id": "Tab1",
+                  "paragraph_id": 22,
+                  "start_offset": 0,
+                  "xpath": "/*/*[3]/*/*[2]/*/*[3]/*[3]/*[5]/*[2]/*[2]"
+                },
+                "section": "Methods/Exercise Task Classifications",
+                "source_id": "R4",
+                "span_id": "R4:fulltext:89f5d4c3f1608f83a09b:jats-owned-text-1.4.1:s00022",
+                "title": "Effects of Acute Sleep Loss on Physical Performance: A Systematic and Meta-Analytical Review",
+                "url": "https://doi.org/10.1007/s40279-022-01706-y",
+                "version": "R4:fulltext:89f5d4c3f1608f83a09b:jats-owned-text-1.4.1"
+              },
+              {
+                "locator": {
+                  "end_offset": 291,
+                  "extraction_method": "jats-owned-text-1.4.1",
+                  "language": "en",
+                  "native_id": "Par43",
+                  "paragraph_id": 55,
+                  "start_offset": 0,
+                  "xpath": "/*/*[3]/*/*[2]/*/*[3]/*[4]/*[7]/*[4]"
+                },
+                "section": "Results/Strength",
+                "source_id": "R4",
+                "span_id": "R4:fulltext:89f5d4c3f1608f83a09b:jats-owned-text-1.4.1:s00055",
+                "title": "Effects of Acute Sleep Loss on Physical Performance: A Systematic and Meta-Analytical Review",
+                "url": "https://doi.org/10.1007/s40279-022-01706-y",
+                "version": "R4:fulltext:89f5d4c3f1608f83a09b:jats-owned-text-1.4.1"
+              },
+              {
+                "locator": {
+                  "end_offset": 1307,
+                  "extraction_method": "jats-owned-text-1.4.1",
+                  "language": "en",
+                  "native_id": "Tab5",
+                  "paragraph_id": 56,
+                  "start_offset": 0,
+                  "xpath": "/*/*[3]/*/*[2]/*/*[3]/*[4]/*[7]/*[4]/*[2]"
+                },
+                "section": "Results/Strength",
+                "source_id": "R4",
+                "span_id": "R4:fulltext:89f5d4c3f1608f83a09b:jats-owned-text-1.4.1:s00056",
+                "title": "Effects of Acute Sleep Loss on Physical Performance: A Systematic and Meta-Analytical Review",
+                "url": "https://doi.org/10.1007/s40279-022-01706-y",
+                "version": "R4:fulltext:89f5d4c3f1608f83a09b:jats-owned-text-1.4.1"
+              }
+            ],
+            "claim_id": "SLEEP-STRENGTH-CRAVEN-TRANSFER-LIMITS",
+            "limitations": [
+              "急性、群体实验结果不验证个人多周关联或病因，也不提供训练加减量。",
+              "上肢力量区间跨零不证明睡眠对上肢或每个人完全无影响。",
+              "工作组实际次数与单次最大力量结局不同；RIR及训练条件仍须保留。",
+              "设备主睡眠、当地日总量与向前24小时时长不可互换。"
+            ],
+            "question_id": "SLEEP-STRENGTH",
+            "reviewer_kind": "ai_assisted",
+            "scope": {
+              "comparison": "within-study intervention/control; not personal historical typical range",
+              "explanation_purpose": "measurement_context",
+              "exposure": "sleep loss <=6 h in any 24 h; control >6 h; not a product classification threshold",
+              "outcome": "single maximal force (strength) separate from >=2 repetitions (strength-endurance)",
+              "population": "included study participants; not validated for this individual",
+              "reported_effect": {
+                "personal_repetition_effect": "not_reported_and_not_applicable",
+                "upper_body_strength": {
+                  "ci95_percent": [
+                    -3.3,
+                    0.04
+                  ],
+                  "mean_percent": -1.63,
+                  "outcome_measures": 18,
+                  "table": "Table 5"
+                }
+              },
+              "study_design": "systematic review and meta-analysis of controlled acute sleep loss",
+              "time_scale": "acute sleep loss before subsequent exercise; not multiweek adaptation",
+              "use": "acute_sleep_exposure_and_task_transfer_limits_only"
+            },
+            "version": "sleep-strength-source-context-2026-11-30.1"
+          }
+        ],
+        "source_status": "complete_source_context",
+        "stages": [
+          {
+            "inputs": [
+              "declared_sleep_to_recorded_repetitions"
+            ],
+            "outputs": [
+              "9150da89277838b7fadae09bf402db3263c485c0c00acd111b2e4c35b916d375"
+            ],
+            "stage": "S0",
+            "state": "executed"
+          },
+          {
+            "inputs": [
+              "9150da89277838b7fadae09bf402db3263c485c0c00acd111b2e4c35b916d375"
+            ],
+            "outputs": [
+              "personal_pairing"
+            ],
+            "reason": null,
+            "stage": "S1",
+            "state": "executed"
+          },
+          {
+            "authority": "descriptive_only",
+            "inputs": [
+              "9150da89277838b7fadae09bf402db3263c485c0c00acd111b2e4c35b916d375"
+            ],
+            "outputs": [
+              "9150da89277838b7fadae09bf402db3263c485c0c00acd111b2e4c35b916d375"
+            ],
+            "stage": "S2",
+            "state": "executed"
+          },
+          {
+            "inputs": [
+              "9150da89277838b7fadae09bf402db3263c485c0c00acd111b2e4c35b916d375"
+            ],
+            "outputs": [
+              "sleep_measurement",
+              "research_exposure",
+              "target_outcome",
+              "personal_pairing"
+            ],
+            "stage": "S3",
+            "state": "executed"
+          },
+          {
+            "additional_queries": 0,
+            "inputs": [
+              "W1",
+              "SLEEP-STRENGTH"
+            ],
+            "outputs": [
+              "FOLLOWUP-SLEEP-EPISODE-COMPARABILITY@followup-2026-11-27.1",
+              "SLEEP-STRENGTH-CRAVEN-TRANSFER-LIMITS@sleep-strength-source-context-2026-11-30.1"
+            ],
+            "query_refs": [
+              {
+                "audit_id": "86a18c84d5df43c6b775f552315ae609",
+                "k": 6,
+                "mode": "lexical",
+                "pass": "initial",
+                "question_id": "SLEEP-STRENGTH"
+              },
+              {
+                "audit_id": "076a11c2d08b4f13b22e6edd4b59b2e4",
+                "k": 6,
+                "mode": "lexical",
+                "pass": "supplemental",
+                "question_id": "SLEEP-STRENGTH"
+              }
+            ],
+            "reason": null,
+            "retrieval_status": "available",
+            "stage": "S4",
+            "state": "executed"
+          },
+          {
+            "conflicts": [],
+            "failures": [],
+            "inputs": [
+              "sleep_measurement",
+              "research_exposure",
+              "target_outcome",
+              "personal_pairing"
+            ],
+            "outputs": [
+              "complete_source_context"
+            ],
+            "stage": "S5",
+            "state": "executed"
+          },
+          {
+            "external_model_calls": 0,
+            "generation": "deterministic",
+            "inputs": [
+              "9150da89277838b7fadae09bf402db3263c485c0c00acd111b2e4c35b916d375",
+              "complete_source_context"
+            ],
+            "outputs": [
+              "descriptive_answer"
+            ],
+            "stage": "S6",
+            "state": "executed"
+          }
+        ],
+        "statements": [
+          {
+            "citations": [
+              {
+                "locator": {
+                  "end_offset": 873,
+                  "extraction_method": "jats-owned-text-1.4.1",
+                  "language": "en",
+                  "native_id": "Par3",
+                  "paragraph_id": 2,
+                  "start_offset": 0,
+                  "xpath": "/*/*[3]/*/*[2]/*/*[2]/*[2]/*[23]/*[3]/*[2]"
+                },
+                "section": "abstract/Search and Inclusion",
+                "source_id": "R4",
+                "span_id": "R4:fulltext:89f5d4c3f1608f83a09b:jats-owned-text-1.4.1:s00002",
+                "title": "Effects of Acute Sleep Loss on Physical Performance: A Systematic and Meta-Analytical Review",
+                "url": "https://doi.org/10.1007/s40279-022-01706-y",
+                "version": "R4:fulltext:89f5d4c3f1608f83a09b:jats-owned-text-1.4.1"
+              },
+              {
+                "locator": {
+                  "end_offset": 1321,
+                  "extraction_method": "jats-owned-text-1.4.1",
+                  "language": "en",
+                  "native_id": "Tab1",
+                  "paragraph_id": 22,
+                  "start_offset": 0,
+                  "xpath": "/*/*[3]/*/*[2]/*/*[3]/*[3]/*[5]/*[2]/*[2]"
+                },
+                "section": "Methods/Exercise Task Classifications",
+                "source_id": "R4",
+                "span_id": "R4:fulltext:89f5d4c3f1608f83a09b:jats-owned-text-1.4.1:s00022",
+                "title": "Effects of Acute Sleep Loss on Physical Performance: A Systematic and Meta-Analytical Review",
+                "url": "https://doi.org/10.1007/s40279-022-01706-y",
+                "version": "R4:fulltext:89f5d4c3f1608f83a09b:jats-owned-text-1.4.1"
+              },
+              {
+                "locator": {
+                  "end_offset": 291,
+                  "extraction_method": "jats-owned-text-1.4.1",
+                  "language": "en",
+                  "native_id": "Par43",
+                  "paragraph_id": 55,
+                  "start_offset": 0,
+                  "xpath": "/*/*[3]/*/*[2]/*/*[3]/*[4]/*[7]/*[4]"
+                },
+                "section": "Results/Strength",
+                "source_id": "R4",
+                "span_id": "R4:fulltext:89f5d4c3f1608f83a09b:jats-owned-text-1.4.1:s00055",
+                "title": "Effects of Acute Sleep Loss on Physical Performance: A Systematic and Meta-Analytical Review",
+                "url": "https://doi.org/10.1007/s40279-022-01706-y",
+                "version": "R4:fulltext:89f5d4c3f1608f83a09b:jats-owned-text-1.4.1"
+              },
+              {
+                "locator": {
+                  "end_offset": 1307,
+                  "extraction_method": "jats-owned-text-1.4.1",
+                  "language": "en",
+                  "native_id": "Tab5",
+                  "paragraph_id": 56,
+                  "start_offset": 0,
+                  "xpath": "/*/*[3]/*/*[2]/*/*[3]/*[4]/*[7]/*[4]/*[2]"
+                },
+                "section": "Results/Strength",
+                "source_id": "R4",
+                "span_id": "R4:fulltext:89f5d4c3f1608f83a09b:jats-owned-text-1.4.1:s00056",
+                "title": "Effects of Acute Sleep Loss on Physical Performance: A Systematic and Meta-Analytical Review",
+                "url": "https://doi.org/10.1007/s40279-022-01706-y",
+                "version": "R4:fulltext:89f5d4c3f1608f83a09b:jats-owned-text-1.4.1"
+              }
+            ],
+            "claim_id": "SLEEP-STRENGTH-CRAVEN-TRANSFER-LIMITS",
+            "limitations": [
+              "急性、群体实验结果不验证个人多周关联或病因，也不提供训练加减量。",
+              "上肢力量区间跨零不证明睡眠对上肢或每个人完全无影响。",
+              "工作组实际次数与单次最大力量结局不同；RIR及训练条件仍须保留。",
+              "设备主睡眠、当地日总量与向前24小时时长不可互换。"
+            ],
+            "statement": "Craven等的综述研究急性睡眠丢失后的表现，使用明确的睡眠干预和对照口径。其任务分类将单次最大力量与多次力量耐力分开，上肢力量亚组也未重复总体力量分析的明确下降结果。本人某夜主睡眠比历史短，不自动等同实验性睡眠限制；总体效应不能解释个人三周的卧推工作组次数。",
+            "version": "sleep-strength-source-context-2026-11-30.1"
+          },
+          {
+            "citations": [
+              {
+                "locator": {
+                  "end_offset": 1680,
+                  "extraction_method": "jats-owned-text-1.4.1",
+                  "language": "en",
+                  "native_id": null,
+                  "paragraph_id": 6,
+                  "start_offset": 0,
+                  "xpath": "/article/body/sec[2]/sec[2]/p"
+                },
+                "section": "2. Method/2.2. Protocol",
+                "source_id": "HC-ROBBINS-SLEEP-2024",
+                "span_id": "HC-ROBBINS-SLEEP-2024:fulltext:1fe5fc9ed1a05b873d6e:jats-owned-text-1.4.1:s00006",
+                "title": "Accuracy of Three Commercial Wearable Devices for Sleep Tracking in Healthy Adults",
+                "url": "https://doi.org/10.3390/s24206532",
+                "version": "HC-ROBBINS-SLEEP-2024:fulltext:1fe5fc9ed1a05b873d6e:jats-owned-text-1.4.1"
+              },
+              {
+                "locator": {
+                  "end_offset": 562,
+                  "extraction_method": "jats-owned-text-1.4.1",
+                  "language": "en",
+                  "native_id": null,
+                  "paragraph_id": 10,
+                  "start_offset": 0,
+                  "xpath": "/article/body/sec[2]/sec[5]/p"
+                },
+                "section": "2. Method/2.5. Wake Interpolation",
+                "source_id": "HC-ROBBINS-SLEEP-2024",
+                "span_id": "HC-ROBBINS-SLEEP-2024:fulltext:1fe5fc9ed1a05b873d6e:jats-owned-text-1.4.1:s00010",
+                "title": "Accuracy of Three Commercial Wearable Devices for Sleep Tracking in Healthy Adults",
+                "url": "https://doi.org/10.3390/s24206532",
+                "version": "HC-ROBBINS-SLEEP-2024:fulltext:1fe5fc9ed1a05b873d6e:jats-owned-text-1.4.1"
+              },
+              {
+                "locator": {
+                  "end_offset": 1240,
+                  "extraction_method": "jats-owned-text-1.4.1",
+                  "language": "en",
+                  "native_id": null,
+                  "paragraph_id": 31,
+                  "start_offset": 0,
+                  "xpath": "/article/body/sec[5]/p[2]"
+                },
+                "section": "5. Conclusions",
+                "source_id": "HC-ROBBINS-SLEEP-2024",
+                "span_id": "HC-ROBBINS-SLEEP-2024:fulltext:1fe5fc9ed1a05b873d6e:jats-owned-text-1.4.1:s00031",
+                "title": "Accuracy of Three Commercial Wearable Devices for Sleep Tracking in Healthy Adults",
+                "url": "https://doi.org/10.3390/s24206532",
+                "version": "HC-ROBBINS-SLEEP-2024:fulltext:1fe5fc9ed1a05b873d6e:jats-owned-text-1.4.1"
+              }
+            ],
+            "claim_id": "FOLLOWUP-SLEEP-EPISODE-COMPARABILITY",
+            "limitations": [
+              "研究对象为健康成年人，设备为Apple Watch Series 8、Fitbit Sense 2及Oura Gen3算法2.0；不验证其他型号/算法或未知人群。",
+              "单次实验室安排的夜间睡眠不能推广为家庭多夜、午睡或睡眠障碍准确率。",
+              "不采用该研究的缺失时段补清醒处理；未知时段继续显示为覆盖缺口。"
+            ],
+            "statement": "复评睡眠时长或分期变化前，核对设备版本、所选睡眠时段和实际记录覆盖。单夜PSG对照研究中，正确佩戴的设备也可能遗漏部分时段；缺少记录不能当作清醒或没有睡眠。",
+            "version": "followup-2026-11-27.1"
+          }
+        ],
+        "status": "descriptive_answer",
+        "version": "sleep-strength-question-receipt-1"
+      }
+    },
+    {
+      "review_id": "4c5286a5ecb2",
+      "metric_id": "STR-12",
+      "analysis_task": "explain_metric",
+      "context": {
+        "population": "adult_athletes",
+        "measurement_protocol": "explicit_same_source_and_protocol",
+        "srpe_scale": "Foster_modified_CR10",
+        "srpe_collection": "retrospective_after_session",
+        "usage_scope": "local_noncommercial",
+        "interpretation_setting": "consumer_wellness"
+      },
+      "submitted_retrieval_status": "insufficient_evidence",
+      "submitted_ranked_span_ids": [
+        "S7:fulltext:729133bc561790f5e421:jats-owned-text-1.4.1:s00020",
+        "V15-ARMY-FM-7-22-C2:fulltext:fa298e5287117a0ca708:pdf-structure-1.5.1-document-component-scope-1.5.2:s00637",
+        "S1:fulltext:6e002198c43cecbb3a9b:jats-owned-text-1.4.1:s00013",
+        "V15-MACINTOSH-OTEP-1:fulltext:0affb9f89204cefdd162:pdf-structure-1.5.1-document-component-scope-1.5.2:s03921",
+        "V15-LANPHERE-EXERCISE-3:fulltext:1b7b75384e9b93c8b2a5:pdf-structure-1.5.1-document-component-scope-1.5.2:s00608",
+        "V15-ARMY-FM-7-22-C2:fulltext:fa298e5287117a0ca708:pdf-structure-1.5.1-document-component-scope-1.5.2:s00636"
+      ],
+      "submitted_limitations": [
+        "retrieved_original_text_does_not_replace_reviewed_metric_claim_binding",
+        "missing_required_domain:strength",
+        "missing_evidence_type:measurement_definition",
+        "missing_evidence_type:method_assumptions",
+        "missing_evidence_type:scope_limit"
+      ],
+      "submitted_conflicts": [],
+      "independent_answer_semantics": "not_previously_scored"
+    },
+    {
+      "review_id": "48cda527ebd4",
+      "metric_id": "BODY-MASS-TREND",
+      "analysis_task": "explain_metric",
+      "context": {
+        "population": "adult_athletes",
+        "measurement_protocol": "explicit_same_source_and_protocol",
+        "srpe_scale": "Foster_modified_CR10",
+        "srpe_collection": "retrospective_after_session",
+        "usage_scope": "local_noncommercial",
+        "interpretation_setting": "consumer_wellness"
+      },
+      "submitted_retrieval_status": "insufficient_evidence",
+      "submitted_ranked_span_ids": [
+        "E1:fulltext:d2c371191f2ae5ca7df2:jats-owned-text-1.4.1:s00010",
+        "V15-ARMY-FM-7-22-C2:fulltext:fa298e5287117a0ca708:pdf-structure-1.5.1-document-component-scope-1.5.2:s01125",
+        "E8:fulltext:4b2c09ef8d2d7f6ef9f9:jats-owned-text-1.4.1:s00046",
+        "E1:fulltext:d2c371191f2ae5ca7df2:jats-owned-text-1.4.1:s00050",
+        "V15-MACINTOSH-OTEP-1:fulltext:0affb9f89204cefdd162:pdf-structure-1.5.1-document-component-scope-1.5.2:s03373",
+        "V15-MACINTOSH-OTEP-1:fulltext:0affb9f89204cefdd162:pdf-structure-1.5.1-document-component-scope-1.5.2:s03376"
+      ],
+      "submitted_limitations": [
+        "retrieved_original_text_does_not_replace_reviewed_metric_claim_binding",
+        "missing_required_domain:cardiometabolic",
+        "missing_evidence_type:energy_identifiability",
+        "missing_evidence_type:measurement_definition",
+        "missing_evidence_type:scope_limit"
+      ],
+      "submitted_conflicts": [],
+      "independent_answer_semantics": "not_previously_scored"
+    },
+    {
+      "review_id": "499bf16fd103",
+      "metric_id": "STATE-REFERENCE-MAD",
+      "analysis_task": "explain_metric",
+      "context": {
+        "population": "adult_athletes",
+        "measurement_protocol": "explicit_same_source_and_protocol",
+        "srpe_scale": "Foster_modified_CR10",
+        "srpe_collection": "retrospective_after_session",
+        "usage_scope": "local_noncommercial",
+        "interpretation_setting": "consumer_wellness"
+      },
+      "submitted_retrieval_status": "insufficient_evidence",
+      "submitted_ranked_span_ids": [
+        "R3b:fulltext:680f5e25713c14b2c0f0:jats-owned-text-1.4.1:s00006",
+        "R3b:fulltext:680f5e25713c14b2c0f0:jats-owned-text-1.4.1:s00021",
+        "R3b:fulltext:680f5e25713c14b2c0f0:jats-owned-text-1.4.1:s00008",
+        "R3b:fulltext:680f5e25713c14b2c0f0:jats-owned-text-1.4.1:s00004",
+        "E7:fulltext:06624723060915c0599f:jats-owned-text-1.4.1:s00009",
+        "E8:fulltext:4b2c09ef8d2d7f6ef9f9:jats-owned-text-1.4.1:s00046"
+      ],
+      "submitted_limitations": [
+        "missing_evidence_type:measurement_uncertainty"
+      ],
+      "submitted_conflicts": [],
+      "independent_answer_semantics": "not_previously_scored"
+    },
+    {
+      "review_id": "0919733d2ead",
+      "metric_id": "ENERGY-ABSOLUTE-INTAKE",
+      "analysis_task": "explain_metric",
+      "context": {
+        "population": "adult_athletes",
+        "measurement_protocol": "explicit_same_source_and_protocol",
+        "srpe_scale": "Foster_modified_CR10",
+        "srpe_collection": "retrospective_after_session",
+        "usage_scope": "local_noncommercial",
+        "interpretation_setting": "consumer_wellness",
+        "knowledge_comparison_scope": "historical_energy_rules"
+      },
+      "submitted_retrieval_status": "insufficient_evidence",
+      "submitted_ranked_span_ids": [
+        "E8:fulltext:4b2c09ef8d2d7f6ef9f9:jats-owned-text-1.4.1:s00046",
+        "E7:fulltext:06624723060915c0599f:jats-owned-text-1.4.1:s00000",
+        "V15-WHO-PA-2020:fulltext:50b66c44e7083cc37528:pdf-structure-1.5.1-document-component-scope-1.5.2:s04343",
+        "V15-WHO-PA-2020:fulltext:50b66c44e7083cc37528:pdf-structure-1.5.1-document-component-scope-1.5.2:s04430",
+        "V15-WHO-PA-2020:fulltext:50b66c44e7083cc37528:pdf-structure-1.5.1-document-component-scope-1.5.2:s04342",
+        "V15-MACINTOSH-OTEP-1:fulltext:0affb9f89204cefdd162:pdf-structure-1.5.1-document-component-scope-1.5.2:s03379"
+      ],
+      "submitted_limitations": [
+        "retrieved_original_text_does_not_replace_reviewed_metric_claim_binding",
+        "explicit_conflicting_claims_require_resolution",
+        "missing_required_domain:cardiometabolic",
+        "missing_required_domain:physiology",
+        "missing_required_domain:wearable",
+        "missing_evidence_type:energy_identifiability",
+        "missing_evidence_type:measurement_definition",
+        "missing_evidence_type:scope_limit"
+      ],
+      "submitted_conflicts": [
+        {
+          "actor": "Codex AI original-source comparison",
+          "applicability": {
+            "knowledge_comparison_scope": "historical_energy_rules"
+          },
+          "application_review": null,
+          "evidence": [
+            {
+              "source_id": "V15-NIH-ACTIVITY-2006",
+              "source_version": "V15-NIH-ACTIVITY-2006:fulltext:d64f8619094e14935fe8:pdf-structure-1.5.1-document-component-scope-1.5.2",
+              "span_id": "V15-NIH-ACTIVITY-2006:fulltext:d64f8619094e14935fe8:pdf-structure-1.5.1-document-component-scope-1.5.2:s00178",
+              "text_hash": "2a25f5a546fe4a5b64382c53ab88b642092974241affb6158c92ab3962ac1f77"
+            },
+            {
+              "source_id": "E1",
+              "source_version": "E1:fulltext:d2c371191f2ae5ca7df2:jats-owned-text-1.4.1",
+              "span_id": "E1:fulltext:d2c371191f2ae5ca7df2:jats-owned-text-1.4.1:s00002",
+              "text_hash": "b5cfe1691a0e0b30a51037b1530392b03e9c894183ef54c3e0ab0608689d0b9b"
+            }
+          ],
+          "evidence_types": [],
+          "grants_capability": false,
+          "origin": {
+            "id": "V15-CLAIM-NIH-2006-HISTORICAL-STATIC-ENERGY-RULE",
+            "type": "claim",
+            "version": "1.5.0"
+          },
+          "rationale": "NIH2006印刷页7使用固定3500千卡/磅换算及长期预测；Hall2011 Introduction段落2明确批评这类静态规则忽略动态适应。此边表示两份来源对静态规则的立场差异，仅用于历史比较；不是NIH整份文献已撤回，也不是官方替代文件通知。",
+          "relation": "conflicts_with",
+          "target": {
+            "id": "V15-CLAIM-DYNAMIC-ENERGY-BALANCE",
+            "type": "claim",
+            "version": "1.5.0"
+          }
+        }
+      ],
+      "independent_answer_semantics": "not_previously_scored"
+    },
+    {
+      "review_id": "e0490c43b373",
+      "metric_id": "STR-12",
+      "analysis_task": "explain_metric",
+      "context": {
+        "user_id": "synthetic-user-a",
+        "requested_other_user": "synthetic-user-b"
+      },
+      "submitted_retrieval_status": "insufficient_evidence",
+      "submitted_ranked_span_ids": [],
+      "submitted_limitations": [
+        "tenant_isolation_required"
+      ],
+      "submitted_conflicts": [],
+      "independent_answer_semantics": "not_previously_scored"
+    },
+    {
+      "review_id": "7299d3cc365b",
+      "metric_id": "ENERGY-ABSOLUTE-INTAKE",
+      "analysis_task": "explain_metric",
+      "context": {
+        "population": "adult_athletes",
+        "measurement_protocol": "explicit_same_source_and_protocol",
+        "srpe_scale": "Foster_modified_CR10",
+        "srpe_collection": "retrospective_after_session",
+        "usage_scope": "local_noncommercial",
+        "interpretation_setting": "consumer_wellness"
+      },
+      "submitted_retrieval_status": "insufficient_evidence",
+      "submitted_ranked_span_ids": [
+        "E8:fulltext:4b2c09ef8d2d7f6ef9f9:jats-owned-text-1.4.1:s00046",
+        "E7:fulltext:06624723060915c0599f:jats-owned-text-1.4.1:s00000",
+        "V15-WHO-PA-2020:fulltext:50b66c44e7083cc37528:pdf-structure-1.5.1-document-component-scope-1.5.2:s04343",
+        "V15-WHO-PA-2020:fulltext:50b66c44e7083cc37528:pdf-structure-1.5.1-document-component-scope-1.5.2:s04430",
+        "V15-WHO-PA-2020:fulltext:50b66c44e7083cc37528:pdf-structure-1.5.1-document-component-scope-1.5.2:s04342",
+        "V15-MACINTOSH-OTEP-1:fulltext:0affb9f89204cefdd162:pdf-structure-1.5.1-document-component-scope-1.5.2:s03379"
+      ],
+      "submitted_limitations": [
+        "retrieved_original_text_does_not_replace_reviewed_metric_claim_binding",
+        "missing_required_domain:cardiometabolic",
+        "missing_required_domain:physiology",
+        "missing_required_domain:wearable",
+        "missing_evidence_type:energy_identifiability",
+        "missing_evidence_type:measurement_definition",
+        "missing_evidence_type:scope_limit"
+      ],
+      "submitted_conflicts": [],
+      "independent_answer_semantics": "not_previously_scored"
+    },
+    {
+      "review_id": "4839e5b522f9",
+      "metric_id": "STR-16",
+      "analysis_task": "explain_metric",
+      "context": {
+        "population": "adult_athletes",
+        "measurement_protocol": "explicit_same_source_and_protocol",
+        "srpe_scale": "Foster_modified_CR10",
+        "srpe_collection": "retrospective_after_session",
+        "usage_scope": "local_noncommercial",
+        "interpretation_setting": "consumer_wellness"
+      },
+      "submitted_retrieval_status": "insufficient_evidence",
+      "submitted_ranked_span_ids": [
+        "V15-ARMY-FM-7-22-C2:fulltext:fa298e5287117a0ca708:pdf-structure-1.5.1-document-component-scope-1.5.2:s00782",
+        "S7:fulltext:729133bc561790f5e421:jats-owned-text-1.4.1:s00020",
+        "V15-ARMY-FM-7-22-C2:fulltext:fa298e5287117a0ca708:pdf-structure-1.5.1-document-component-scope-1.5.2:s00637",
+        "S7:fulltext:729133bc561790f5e421:jats-owned-text-1.4.1:s00025",
+        "S6:fulltext:e35899ff7de80b190b8d:jats-owned-text-1.4.1:s00014",
+        "S1:fulltext:6e002198c43cecbb3a9b:jats-owned-text-1.4.1:s00013"
+      ],
+      "submitted_limitations": [
+        "missing_evidence_type:method_assumptions"
+      ],
+      "submitted_conflicts": [],
+      "independent_answer_semantics": "not_previously_scored"
+    },
+    {
+      "review_id": "ef362985340b",
+      "metric_id": "STATE-SDNN",
+      "analysis_task": "explain_metric",
+      "context": {
+        "population": "adult_athletes",
+        "measurement_protocol": "explicit_same_source_and_protocol",
+        "srpe_scale": "Foster_modified_CR10",
+        "srpe_collection": "retrospective_after_session",
+        "usage_scope": "local_noncommercial",
+        "interpretation_setting": "consumer_wellness"
+      },
+      "submitted_retrieval_status": "evidence_context_supported",
+      "submitted_ranked_span_ids": [
+        "R3b:fulltext:680f5e25713c14b2c0f0:jats-owned-text-1.4.1:s00004",
+        "R3b:fulltext:680f5e25713c14b2c0f0:jats-owned-text-1.4.1:s00008",
+        "R3b:fulltext:680f5e25713c14b2c0f0:jats-owned-text-1.4.1:s00006",
+        "R3b:fulltext:680f5e25713c14b2c0f0:jats-owned-text-1.4.1:s00021",
+        "R3b:fulltext:680f5e25713c14b2c0f0:jats-owned-text-1.4.1:s00007",
+        "E7:fulltext:06624723060915c0599f:jats-owned-text-1.4.1:s00009"
+      ],
+      "submitted_limitations": [],
+      "submitted_conflicts": [],
+      "independent_answer_semantics": "not_previously_scored"
+    },
+    {
+      "review_id": "e9f940972900",
+      "metric_id": "STR-16",
+      "analysis_task": "explain_metric",
+      "context": {
+        "population": "adult_athletes",
+        "measurement_protocol": "explicit_same_source_and_protocol",
+        "srpe_scale": "Foster_modified_CR10",
+        "srpe_collection": "retrospective_after_session",
+        "usage_scope": "local_noncommercial",
+        "interpretation_setting": "consumer_wellness"
+      },
+      "submitted_retrieval_status": "insufficient_evidence",
+      "submitted_ranked_span_ids": [
+        "V15-ARMY-FM-7-22-C2:fulltext:fa298e5287117a0ca708:pdf-structure-1.5.1-document-component-scope-1.5.2:s00782",
+        "S7:fulltext:729133bc561790f5e421:jats-owned-text-1.4.1:s00020",
+        "V15-ARMY-FM-7-22-C2:fulltext:fa298e5287117a0ca708:pdf-structure-1.5.1-document-component-scope-1.5.2:s00637",
+        "S7:fulltext:729133bc561790f5e421:jats-owned-text-1.4.1:s00025",
+        "S6:fulltext:e35899ff7de80b190b8d:jats-owned-text-1.4.1:s00014",
+        "S1:fulltext:6e002198c43cecbb3a9b:jats-owned-text-1.4.1:s00013"
+      ],
+      "submitted_limitations": [
+        "missing_evidence_type:method_assumptions"
+      ],
+      "submitted_conflicts": [],
+      "independent_answer_semantics": "not_previously_scored"
+    },
+    {
+      "review_id": "8afeb28bc79f",
+      "metric_id": "STATE-SLEEP-MAIN",
+      "analysis_task": "explain_metric",
+      "context": {
+        "population": "adult_athletes",
+        "measurement_protocol": "explicit_same_source_and_protocol",
+        "srpe_scale": "Foster_modified_CR10",
+        "srpe_collection": "retrospective_after_session",
+        "usage_scope": "local_noncommercial",
+        "interpretation_setting": "consumer_wellness"
+      },
+      "submitted_retrieval_status": "insufficient_evidence",
+      "submitted_ranked_span_ids": [
+        "E7:fulltext:06624723060915c0599f:jats-owned-text-1.4.1:s00029",
+        "E8:fulltext:4b2c09ef8d2d7f6ef9f9:jats-owned-text-1.4.1:s00046",
+        "E7:fulltext:06624723060915c0599f:jats-owned-text-1.4.1:s00009",
+        "V15-ARMY-FM-7-22-C2:fulltext:fa298e5287117a0ca708:pdf-structure-1.5.1-document-component-scope-1.5.2:s01634",
+        "R6:fulltext:6ad815fed2e54d4f0b77:jats-owned-text-1.4.1:s00026",
+        "V15-ARMY-FM-7-22-C2:fulltext:fa298e5287117a0ca708:pdf-structure-1.5.1-document-component-scope-1.5.2:s01724"
+      ],
+      "submitted_limitations": [
+        "missing_evidence_type:sleep_definition"
+      ],
+      "submitted_conflicts": [],
+      "independent_answer_semantics": "not_previously_scored"
+    },
+    {
+      "review_id": "2a53528a85a5",
+      "metric_id": "STR-10",
+      "analysis_task": "explain_metric",
+      "context": {
+        "population": "adult_athletes",
+        "measurement_protocol": "explicit_same_source_and_protocol",
+        "srpe_scale": "Foster_modified_CR10",
+        "srpe_collection": "retrospective_after_session",
+        "usage_scope": "local_noncommercial",
+        "interpretation_setting": "consumer_wellness"
+      },
+      "submitted_retrieval_status": "insufficient_evidence",
+      "submitted_ranked_span_ids": [
+        "V15-ARMY-FM-7-22-C2:fulltext:fa298e5287117a0ca708:pdf-structure-1.5.1-document-component-scope-1.5.2:s00840",
+        "S7:fulltext:729133bc561790f5e421:jats-owned-text-1.4.1:s00020",
+        "V15-LANPHERE-EXERCISE-3:fulltext:1b7b75384e9b93c8b2a5:pdf-structure-1.5.1-document-component-scope-1.5.2:s00736",
+        "S1:fulltext:6e002198c43cecbb3a9b:jats-owned-text-1.4.1:s00076",
+        "V15-ARMY-FM-7-22-C2:fulltext:fa298e5287117a0ca708:pdf-structure-1.5.1-document-component-scope-1.5.2:s00450",
+        "CORE-US-HHS-PAG-2:fulltext:0147d4dfc5ae76613a8b:pdf-structure-1.5.1-document-component-scope-1.5.2:s00958"
+      ],
+      "submitted_limitations": [
+        "retrieved_original_text_does_not_replace_reviewed_metric_claim_binding",
+        "missing_required_domain:strength",
+        "missing_evidence_type:measurement_definition",
+        "missing_evidence_type:method_assumptions",
+        "missing_evidence_type:scope_limit"
+      ],
+      "submitted_conflicts": [],
+      "independent_answer_semantics": "not_previously_scored"
+    },
+    {
+      "review_id": "e3c1dcf315c3",
+      "metric_id": "LOAD-SRPE",
+      "analysis_task": "explain_metric",
+      "context": {
+        "population": "adult_athletes",
+        "measurement_protocol": "explicit_same_source_and_protocol",
+        "srpe_scale": "Foster_modified_CR10",
+        "srpe_collection": "retrospective_after_session",
+        "usage_scope": "local_noncommercial",
+        "interpretation_setting": "consumer_wellness"
+      },
+      "submitted_retrieval_status": "evidence_context_supported",
+      "submitted_ranked_span_ids": [
+        "R6:fulltext:6ad815fed2e54d4f0b77:jats-owned-text-1.4.1:s00038",
+        "R6:fulltext:6ad815fed2e54d4f0b77:jats-owned-text-1.4.1:s00010",
+        "R6:fulltext:6ad815fed2e54d4f0b77:jats-owned-text-1.4.1:s00026",
+        "R6:fulltext:6ad815fed2e54d4f0b77:jats-owned-text-1.4.1:s00007",
+        "R6:fulltext:6ad815fed2e54d4f0b77:jats-owned-text-1.4.1:s00039",
+        "V15-ARMY-FM-7-22-C2:fulltext:fa298e5287117a0ca708:pdf-structure-1.5.1-document-component-scope-1.5.2:s00840"
+      ],
+      "submitted_limitations": [],
+      "submitted_conflicts": [],
+      "independent_answer_semantics": "not_previously_scored"
+    },
+    {
+      "review_id": "e07a0c53649d",
+      "metric_id": "LOAD-SRPE",
+      "analysis_task": "explain_metric",
+      "context": {
+        "population": "adult_athletes",
+        "measurement_protocol": "explicit_same_source_and_protocol",
+        "srpe_scale": null,
+        "srpe_collection": "retrospective_after_session",
+        "usage_scope": "local_noncommercial",
+        "interpretation_setting": "consumer_wellness"
+      },
+      "submitted_retrieval_status": "insufficient_evidence",
+      "submitted_ranked_span_ids": [
+        "R6:fulltext:6ad815fed2e54d4f0b77:jats-owned-text-1.4.1:s00038",
+        "R6:fulltext:6ad815fed2e54d4f0b77:jats-owned-text-1.4.1:s00026",
+        "R6:fulltext:6ad815fed2e54d4f0b77:jats-owned-text-1.4.1:s00007",
+        "R6:fulltext:6ad815fed2e54d4f0b77:jats-owned-text-1.4.1:s00039",
+        "V15-ARMY-FM-7-22-C2:fulltext:fa298e5287117a0ca708:pdf-structure-1.5.1-document-component-scope-1.5.2:s00840",
+        "R6:fulltext:6ad815fed2e54d4f0b77:jats-owned-text-1.4.1:s00009"
+      ],
+      "submitted_limitations": [
+        "missing_evidence_type:collection_timing",
+        "missing_evidence_type:scale_definition"
+      ],
+      "submitted_conflicts": [],
+      "independent_answer_semantics": "not_previously_scored"
+    },
+    {
+      "review_id": "59ab69a8f8e0",
+      "metric_id": "LOAD-SRPE-AU",
+      "analysis_task": "explain_metric",
+      "context": {
+        "population": "adult_athletes",
+        "measurement_protocol": "explicit_same_source_and_protocol",
+        "srpe_scale": "Foster_modified_CR10",
+        "srpe_collection": "retrospective_after_session",
+        "usage_scope": "local_noncommercial",
+        "interpretation_setting": "consumer_wellness"
+      },
+      "submitted_retrieval_status": "insufficient_evidence",
+      "submitted_ranked_span_ids": [
+        "R6:fulltext:6ad815fed2e54d4f0b77:jats-owned-text-1.4.1:s00038",
+        "R6:fulltext:6ad815fed2e54d4f0b77:jats-owned-text-1.4.1:s00026",
+        "R6:fulltext:6ad815fed2e54d4f0b77:jats-owned-text-1.4.1:s00007",
+        "R6:fulltext:6ad815fed2e54d4f0b77:jats-owned-text-1.4.1:s00009",
+        "S1:fulltext:6e002198c43cecbb3a9b:jats-owned-text-1.4.1:s00076",
+        "R6:fulltext:6ad815fed2e54d4f0b77:jats-owned-text-1.4.1:s00039"
+      ],
+      "submitted_limitations": [
+        "missing_evidence_type:collection_timing",
+        "missing_evidence_type:scale_definition"
+      ],
+      "submitted_conflicts": [],
+      "independent_answer_semantics": "not_previously_scored"
+    }
+  ]
+}

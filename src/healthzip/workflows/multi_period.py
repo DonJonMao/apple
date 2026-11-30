@@ -17,6 +17,7 @@ from healthzip.analytics.body_metrics import (
     _rows,
     bind_recorded_sleep_intervals,
     recorded_sleep_condition,
+    workout_heart_rows,
 )
 from healthzip.science.body_catalog import METRIC_CATALOG
 from healthzip.science.contracts import Window, canonical_hash, instant
@@ -25,7 +26,7 @@ from healthzip.training.service import TrainingService
 
 from .longitudinal import ordinary_review
 
-VERSION = "calendar-multi-period-1.1"
+VERSION = "calendar-multi-period-1.2"
 
 
 def _shift(start, period, count):
@@ -310,7 +311,10 @@ def strength_facts(rows, events, windows, cutoff_time):
     for group in ordinary["series"]:
         by_load = defaultdict(list)
         for p in group["points"]:
-            point = {**p, **context.get(p["record_id"], {}), "occurred_at": p["date"],
+            raw_point = raw_by_ref.get(p["record_id"], {})
+            point = {**p, **{key: raw_point.get(key) for key in ("rpe", "rpe_scale", "effort_protocol",
+                "condition", "revision", "stop_reason", "quality_status")},
+                **context.get(p["record_id"], {}), "occurred_at": p["date"],
                 "date": instant(p["date"]).astimezone(ZoneInfo(windows[0]["timezone"])).date().isoformat(),
                 "value": p["reps"], "record_refs": [p["record_id"]],
                 "comparison_eligible": p["record_id"] not in group["unpaired_record_ids"]}
@@ -358,7 +362,7 @@ def strength_facts(rows, events, windows, cutoff_time):
     return output, transitions
 
 
-def body_facts(rows, windows, cutoff_time):
+def body_facts(rows, windows, cutoff_time, *, workouts=()):
     bounds = Window(windows[0]["start"], cutoff_time, cutoff_time, windows[0]["timezone"])
     first, last = instant(bounds.start), instant(bounds.end)
     period_starts = [instant(p["start"]) for p in windows]
@@ -368,6 +372,7 @@ def body_facts(rows, windows, cutoff_time):
     grouped = defaultdict(list)
     for row in bind_recorded_sleep_intervals(rows, episodes):
         grouped[row.get("canonical_type")].append(row)
+    grouped["workout_heart_rate_bpm"].extend(workout_heart_rows(rows, workouts))
     for key, items in grouped.items():
         if key not in METRIC_CATALOG:
             continue
@@ -593,7 +598,9 @@ def build_multi_period(repo, current, *, period, display_count=None):
     rows = []
     for table in ("health_sample", "body_measurement"):
         rows.extend(_rows(repo, table, tuple(METRIC_CATALOG), start - timedelta(days=2), end, cutoff, sources))
-    body, episodes, exclusions = body_facts(rows, windows, cutoff)
+    workouts = (_rows(repo, "workout", None, start - timedelta(days=2), end, cutoff, ())
+        if any(r.get("canonical_type") == "heart_rate_bpm" for r in rows) else [])
+    body, episodes, exclusions = body_facts(rows, windows, cutoff, workouts=workouts)
     service = TrainingService(repo)
     # These request-local event snapshots are consumed read-only. History makes
     # independent row headers; the source scope ends before the report escapes.
@@ -628,6 +635,13 @@ def build_multi_period(repo, current, *, period, display_count=None):
     from healthzip.db.temporal_schema import samples_as_of
     subjective = samples_as_of(repo, cutoff, "subjective_log", window_start=start.isoformat(), window_end=cutoff)
     context = common_context(strength, episodes, subjective, current["timezone"], body=body, sessions=sessions)
+    from healthzip.analytics.sleep_strength import build_sleep_strength
+    sleep_args = {"sessions": sessions, "window_end": cutoff, "cutoff_time": cutoff,
+        "timezone_name": current["timezone"], "source_filter": sources}
+    sleep_strength = build_sleep_strength(repo, strength, window_start=windows[0]["start"], **sleep_args)
+    elapsed_current = instant(windows[-1]["start"]) < instant(cutoff)
+    sleep_strength_current = (build_sleep_strength(repo, strength, window_start=windows[-1]["start"], **sleep_args)
+        if elapsed_current else None)
     priority = {"resting_heart_rate_bpm": 0, "hrv_sdnn_ms": 1, "sleep_stage": 2, "body_mass_kg": 3}
     body.sort(key=lambda s: (priority.get(s["metric"], 10), s["title"], str(s["source_identity"])))
     strength.sort(key=lambda s: (s["position"] != 1, not s["condition_known"], s["exercise"], str(s["load"])))
@@ -647,13 +661,17 @@ def build_multi_period(repo, current, *, period, display_count=None):
         "reference_end": windows[-1]["start"], "source_filter": list(sources),
         "visibility": "retrospective" if current.get("retrospective") else "as_of_available_at"},
         "periods": windows, "findings": findings, "strength": strength, "body": body,
-        "context": context, "focus": focus, "focus_fact": focus_fact, "load_transitions": transitions,
+        "context": context, "sleep_strength": sleep_strength, "sleep_strength_current": sleep_strength_current,
+        "sleep_strength_current_scope": {"start": windows[-1]["start"], "end": cutoff,
+            "status": "elapsed_observation_window" if elapsed_current else "no_elapsed_current_period"},
+        "focus": focus, "focus_fact": focus_fact, "load_transitions": transitions,
         "coverage": {"effective_training_periods": sum(p["training"]["completed_work_sets"] > 0 for p in windows),
             "actual_completed_sessions": sum(p["training"]["completed_sessions"] for p in windows),
             "started_sessions": sum(p["training"]["started_sessions"] for p in windows),
             "body_sources": len({tuple(s["source_identity"]) for s in body}),
             "excluded_body_records": exclusions, "conflicted_set_refs": [r["set_uuid"] for r in history if r.get("conflicted")]},
         "raw_training_records": history, "raw_body_records": rows, "raw_subjective_records": subjective,
+        "raw_workout_records": workouts,
         "limitations": ["显示范围是产品选择，不是医学最低观察期；缺周不补零。",
             "本期前的个人参照严格排除本期；同一截止之后的资料不参与历史判断。",
             "次数、负荷、RIR 与身体指标分别解释，不合成全身力量分数或个人精确 1RM。",

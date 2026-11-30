@@ -3,6 +3,7 @@
 import hashlib
 import json
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
 from uuid import uuid4
 
 import pytest
@@ -322,7 +323,7 @@ def test_advice_dependencies_mark_frozen_panel_stale_without_recalculation(workb
     elif change == "settings":
         save_equipment_loads(repo, instance["id"], [20, 22.5], load_unit="kg")
     else:
-        folder = bridge.Path(".local/knowledge")
+        folder = Path(".local/knowledge")
         folder.mkdir(parents=True)
         (folder / "theories.sqlite3").write_bytes(b"synthetic generation marker")
     import healthzip.training.current as current

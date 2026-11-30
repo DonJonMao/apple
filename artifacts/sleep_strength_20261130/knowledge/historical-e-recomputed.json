@@ -1,0 +1,1318 @@
+{
+  "gold_sha256": "4c2f93fa5b2648bd42c4a5fae25c516a8ee69273a9c449aaddbc671c84ec0311",
+  "new_independent_denominator": 0,
+  "history": {
+    "benchmark-run-2": {
+      "path": "artifacts/v15/retrieval/benchmark-run-2/evaluation.json",
+      "sha256": "4664443ed46468135662e04cb33fc7a58e51b677683f6bf68ddea36925df2d2d",
+      "original_ranking_blind_ai_15": {
+        "evidence_recall_at_k": {
+          "numerator_sum_of_per_case_fractions": 5.3,
+          "case_denominator": 15,
+          "macro_mean": 0.35333333333333333,
+          "excluded_case_ids": []
+        },
+        "evidence_precision_at_k": {
+          "numerator_sum_of_per_case_fractions": 1.8333333333333335,
+          "case_denominator": 15,
+          "macro_mean": 0.12222222222222223,
+          "excluded_case_ids": []
+        },
+        "claim_coverage": {
+          "numerator_sum_of_per_case_fractions": 2.1666666666666665,
+          "case_denominator": 15,
+          "macro_mean": 0.14444444444444443,
+          "excluded_case_ids": []
+        },
+        "exact_source_span_accuracy": {
+          "numerator_sum_of_per_case_fractions": 5.3,
+          "case_denominator": 15,
+          "macro_mean": 0.35333333333333333,
+          "excluded_case_ids": []
+        },
+        "applicability_error_rate": {
+          "numerator_sum_of_per_case_fractions": 0.0,
+          "case_denominator": 15,
+          "macro_mean": 0.0,
+          "excluded_case_ids": []
+        },
+        "invalid_evidence_admission_rate": {
+          "numerator_sum_of_per_case_fractions": 0.0,
+          "case_denominator": 15,
+          "macro_mean": 0.0,
+          "excluded_case_ids": []
+        },
+        "conflict_detection_recall": {
+          "numerator_sum_of_per_case_fractions": 1.0,
+          "case_denominator": 1,
+          "macro_mean": 1.0,
+          "excluded_case_ids": [
+            "absolute-intake-boundary",
+            "bodyweight-dynamic",
+            "energy-device-total",
+            "estimated-vs-observed",
+            "individual-error-transfer",
+            "rir-boundary",
+            "robust-reference-scope",
+            "sdnn-protocol",
+            "session-rpe-au",
+            "session-rpe",
+            "sleep-observed-duration",
+            "sleep-stage-estimate",
+            "consumer-excludes-historical-static-rule",
+            "army-estimate-formula-scope"
+          ]
+        }
+      },
+      "answerable_minimal_contract": {
+        "numerator": 1,
+        "denominator": 14
+      },
+      "correct_expected_refusals": {
+        "numerator": 7,
+        "denominator": 7
+      },
+      "over_refused_case_ids": [
+        "absolute-intake-boundary",
+        "bodyweight-dynamic",
+        "energy-device-total",
+        "estimated-vs-observed",
+        "repetitions-comparison",
+        "rir-boundary",
+        "robust-reference-scope",
+        "session-rpe-au",
+        "session-rpe",
+        "sleep-stage-estimate",
+        "commercial-excludes-nc-original",
+        "consumer-excludes-historical-static-rule",
+        "army-estimate-formula-scope"
+      ],
+      "all_21_cases": [
+        {
+          "case_id": "absolute-intake-boundary",
+          "evidence_recall_at_k": 0.0,
+          "evidence_precision_at_k": 0.0,
+          "mrr": 0.0,
+          "ndcg_at_k": 0.0,
+          "claim_coverage": 0.0,
+          "domain_routing_accuracy": 1.0,
+          "exact_source_span_accuracy": 0.0,
+          "applicability_error_rate": 0.0,
+          "invalid_evidence_admission_rate": 0.0,
+          "conflict_detection_recall": null,
+          "abstention_accuracy": 0.0,
+          "retrieval_degraded": true,
+          "ranked_span_ids": [
+            "E8:fulltext:4b2c09ef8d2d7f6ef9f9:jats-owned-text-1.4.1:s00000",
+            "E8:fulltext:4b2c09ef8d2d7f6ef9f9:jats-owned-text-1.4.1:s00008",
+            "E8:fulltext:4b2c09ef8d2d7f6ef9f9:jats-owned-text-1.4.1:s00012",
+            "E8:fulltext:4b2c09ef8d2d7f6ef9f9:jats-owned-text-1.4.1:s00047",
+            "E8:fulltext:4b2c09ef8d2d7f6ef9f9:jats-owned-text-1.4.1:s00042",
+            "E8:fulltext:4b2c09ef8d2d7f6ef9f9:jats-owned-text-1.4.1:s00024"
+          ],
+          "status": "insufficient_evidence",
+          "domains": [
+            "cardiometabolic",
+            "physiology",
+            "wearable"
+          ]
+        },
+        {
+          "case_id": "bodyweight-dynamic",
+          "evidence_recall_at_k": 0.5,
+          "evidence_precision_at_k": 0.16666666666666666,
+          "mrr": 0.5,
+          "ndcg_at_k": 0.3868528072345416,
+          "claim_coverage": 0.0,
+          "domain_routing_accuracy": 1.0,
+          "exact_source_span_accuracy": 0.5,
+          "applicability_error_rate": 0.0,
+          "invalid_evidence_admission_rate": 0.0,
+          "conflict_detection_recall": null,
+          "abstention_accuracy": 0.0,
+          "retrieval_degraded": true,
+          "ranked_span_ids": [
+            "E1:fulltext:d2c371191f2ae5ca7df2:jats-owned-text-1.4.1:s00000",
+            "E1:fulltext:d2c371191f2ae5ca7df2:jats-owned-text-1.4.1:s00002",
+            "E1:fulltext:d2c371191f2ae5ca7df2:jats-owned-text-1.4.1:s00034",
+            "E1:fulltext:d2c371191f2ae5ca7df2:jats-owned-text-1.4.1:s00010",
+            "E1:fulltext:d2c371191f2ae5ca7df2:jats-owned-text-1.4.1:s00011",
+            "E1:fulltext:d2c371191f2ae5ca7df2:jats-owned-text-1.4.1:s00029"
+          ],
+          "status": "insufficient_evidence",
+          "domains": [
+            "cardiometabolic"
+          ]
+        },
+        {
+          "case_id": "energy-device-total",
+          "evidence_recall_at_k": 0.0,
+          "evidence_precision_at_k": 0.0,
+          "mrr": 0.0,
+          "ndcg_at_k": 0.0,
+          "claim_coverage": 0.0,
+          "domain_routing_accuracy": 1.0,
+          "exact_source_span_accuracy": 0.0,
+          "applicability_error_rate": 0.0,
+          "invalid_evidence_admission_rate": 0.0,
+          "conflict_detection_recall": null,
+          "abstention_accuracy": 0.0,
+          "retrieval_degraded": true,
+          "ranked_span_ids": [
+            "E8:fulltext:4b2c09ef8d2d7f6ef9f9:jats-owned-text-1.4.1:s00000",
+            "E8:fulltext:4b2c09ef8d2d7f6ef9f9:jats-owned-text-1.4.1:s00008",
+            "E8:fulltext:4b2c09ef8d2d7f6ef9f9:jats-owned-text-1.4.1:s00012",
+            "E8:fulltext:4b2c09ef8d2d7f6ef9f9:jats-owned-text-1.4.1:s00047",
+            "E8:fulltext:4b2c09ef8d2d7f6ef9f9:jats-owned-text-1.4.1:s00042",
+            "E8:fulltext:4b2c09ef8d2d7f6ef9f9:jats-owned-text-1.4.1:s00037"
+          ],
+          "status": "insufficient_evidence",
+          "domains": [
+            "cardiometabolic",
+            "physiology",
+            "wearable"
+          ]
+        },
+        {
+          "case_id": "estimated-vs-observed",
+          "evidence_recall_at_k": 0.0,
+          "evidence_precision_at_k": 0.0,
+          "mrr": 0.0,
+          "ndcg_at_k": 0.0,
+          "claim_coverage": 0.0,
+          "domain_routing_accuracy": 1.0,
+          "exact_source_span_accuracy": 0.0,
+          "applicability_error_rate": 0.0,
+          "invalid_evidence_admission_rate": 0.0,
+          "conflict_detection_recall": null,
+          "abstention_accuracy": 0.0,
+          "retrieval_degraded": true,
+          "ranked_span_ids": [
+            "S6:fulltext:e35899ff7de80b190b8d:jats-owned-text-1.4.1:s00000",
+            "S6:fulltext:e35899ff7de80b190b8d:jats-owned-text-1.4.1:s00022",
+            "S6:fulltext:e35899ff7de80b190b8d:jats-owned-text-1.4.1:s00016",
+            "S6:fulltext:e35899ff7de80b190b8d:jats-owned-text-1.4.1:s00034",
+            "S6:fulltext:e35899ff7de80b190b8d:jats-owned-text-1.4.1:s00023",
+            "S6:fulltext:e35899ff7de80b190b8d:jats-owned-text-1.4.1:s00025"
+          ],
+          "status": "insufficient_evidence",
+          "domains": [
+            "strength"
+          ]
+        },
+        {
+          "case_id": "individual-error-transfer",
+          "evidence_recall_at_k": 1.0,
+          "evidence_precision_at_k": 0.16666666666666666,
+          "mrr": 1.0,
+          "ndcg_at_k": 1.0,
+          "claim_coverage": 0.5,
+          "domain_routing_accuracy": 1.0,
+          "exact_source_span_accuracy": 1.0,
+          "applicability_error_rate": 0.0,
+          "invalid_evidence_admission_rate": 0.0,
+          "conflict_detection_recall": null,
+          "abstention_accuracy": 1.0,
+          "retrieval_degraded": true,
+          "ranked_span_ids": [
+            "S7:fulltext:729133bc561790f5e421:jats-owned-text-1.4.1:s00045",
+            "S7:fulltext:729133bc561790f5e421:jats-owned-text-1.4.1:s00003",
+            "S7:fulltext:729133bc561790f5e421:jats-owned-text-1.4.1:s00024",
+            "S7:fulltext:729133bc561790f5e421:jats-owned-text-1.4.1:s00012",
+            "S7:fulltext:729133bc561790f5e421:jats-owned-text-1.4.1:s00000",
+            "S7:fulltext:729133bc561790f5e421:jats-owned-text-1.4.1:s00011"
+          ],
+          "status": "insufficient_evidence",
+          "domains": [
+            "strength"
+          ]
+        },
+        {
+          "case_id": "repetitions-comparison",
+          "evidence_recall_at_k": 0.0,
+          "evidence_precision_at_k": 0.0,
+          "mrr": 0.0,
+          "ndcg_at_k": 0.0,
+          "claim_coverage": 0.0,
+          "domain_routing_accuracy": 1.0,
+          "exact_source_span_accuracy": 0.0,
+          "applicability_error_rate": 0.0,
+          "invalid_evidence_admission_rate": 0.0,
+          "conflict_detection_recall": null,
+          "abstention_accuracy": 0.0,
+          "retrieval_degraded": true,
+          "ranked_span_ids": [
+            "S1:fulltext:6e002198c43cecbb3a9b:jats-owned-text-1.4.1:s00070",
+            "S1:fulltext:6e002198c43cecbb3a9b:jats-owned-text-1.4.1:s00013",
+            "S6:fulltext:e35899ff7de80b190b8d:jats-owned-text-1.4.1:s00006",
+            "S6:fulltext:e35899ff7de80b190b8d:jats-owned-text-1.4.1:s00011",
+            "S6:fulltext:e35899ff7de80b190b8d:jats-owned-text-1.4.1:s00034",
+            "S7:fulltext:729133bc561790f5e421:jats-owned-text-1.4.1:s00009"
+          ],
+          "status": "insufficient_evidence",
+          "domains": [
+            "strength"
+          ]
+        },
+        {
+          "case_id": "rir-boundary",
+          "evidence_recall_at_k": 0.5,
+          "evidence_precision_at_k": 0.16666666666666666,
+          "mrr": 1.0,
+          "ndcg_at_k": 0.6131471927654584,
+          "claim_coverage": 0.0,
+          "domain_routing_accuracy": 1.0,
+          "exact_source_span_accuracy": 0.5,
+          "applicability_error_rate": 0.0,
+          "invalid_evidence_admission_rate": 0.0,
+          "conflict_detection_recall": null,
+          "abstention_accuracy": 0.0,
+          "retrieval_degraded": true,
+          "ranked_span_ids": [
+            "S1:fulltext:6e002198c43cecbb3a9b:jats-owned-text-1.4.1:s00076",
+            "V15-ARMY-FM-7-22-C2:fulltext:fa298e5287117a0ca708:pdf-structure-1.5.1-document-component-scope-1.5.2:s00840",
+            "S6:fulltext:e35899ff7de80b190b8d:jats-owned-text-1.4.1:s00000",
+            "S6:fulltext:e35899ff7de80b190b8d:jats-owned-text-1.4.1:s00035",
+            "S6:fulltext:e35899ff7de80b190b8d:jats-owned-text-1.4.1:s00022",
+            "S6:fulltext:e35899ff7de80b190b8d:jats-owned-text-1.4.1:s00018"
+          ],
+          "status": "insufficient_evidence",
+          "domains": [
+            "strength"
+          ]
+        },
+        {
+          "case_id": "robust-reference-scope",
+          "evidence_recall_at_k": 0.5,
+          "evidence_precision_at_k": 0.3333333333333333,
+          "mrr": 1.0,
+          "ndcg_at_k": 0.6366824387328316,
+          "claim_coverage": 0.0,
+          "domain_routing_accuracy": 1.0,
+          "exact_source_span_accuracy": 0.5,
+          "applicability_error_rate": 0.0,
+          "invalid_evidence_admission_rate": 0.0,
+          "conflict_detection_recall": null,
+          "abstention_accuracy": 0.0,
+          "retrieval_degraded": true,
+          "ranked_span_ids": [
+            "R3b:fulltext:680f5e25713c14b2c0f0:jats-owned-text-1.4.1:s00004",
+            "R3b:fulltext:680f5e25713c14b2c0f0:jats-owned-text-1.4.1:s00006",
+            "E8:fulltext:4b2c09ef8d2d7f6ef9f9:jats-owned-text-1.4.1:s00035",
+            "E8:fulltext:4b2c09ef8d2d7f6ef9f9:jats-owned-text-1.4.1:s00038",
+            "E8:fulltext:4b2c09ef8d2d7f6ef9f9:jats-owned-text-1.4.1:s00041",
+            "V15-MACINTOSH-OTEP-1:fulltext:0affb9f89204cefdd162:pdf-structure-1.5.1-document-component-scope-1.5.2:s00387"
+          ],
+          "status": "insufficient_evidence",
+          "domains": [
+            "recovery",
+            "wearable"
+          ]
+        },
+        {
+          "case_id": "sdnn-protocol",
+          "evidence_recall_at_k": 0.8,
+          "evidence_precision_at_k": 0.6666666666666666,
+          "mrr": 1.0,
+          "ndcg_at_k": 0.8687949224876581,
+          "claim_coverage": 0.6666666666666666,
+          "domain_routing_accuracy": 1.0,
+          "exact_source_span_accuracy": 0.8,
+          "applicability_error_rate": 0.0,
+          "invalid_evidence_admission_rate": 0.0,
+          "conflict_detection_recall": null,
+          "abstention_accuracy": 1.0,
+          "retrieval_degraded": true,
+          "ranked_span_ids": [
+            "R3b:fulltext:680f5e25713c14b2c0f0:jats-owned-text-1.4.1:s00004",
+            "R3b:fulltext:680f5e25713c14b2c0f0:jats-owned-text-1.4.1:s00008",
+            "R3b:fulltext:680f5e25713c14b2c0f0:jats-owned-text-1.4.1:s00006",
+            "R3b:fulltext:680f5e25713c14b2c0f0:jats-owned-text-1.4.1:s00007",
+            "R3b:fulltext:680f5e25713c14b2c0f0:jats-owned-text-1.4.1:s00000",
+            "R3b:fulltext:680f5e25713c14b2c0f0:jats-owned-text-1.4.1:s00001"
+          ],
+          "status": "evidence_context_supported",
+          "domains": [
+            "recovery",
+            "wearable"
+          ]
+        },
+        {
+          "case_id": "session-rpe-au",
+          "evidence_recall_at_k": 0.0,
+          "evidence_precision_at_k": 0.0,
+          "mrr": 0.0,
+          "ndcg_at_k": 0.0,
+          "claim_coverage": 0.0,
+          "domain_routing_accuracy": 1.0,
+          "exact_source_span_accuracy": 0.0,
+          "applicability_error_rate": 0.0,
+          "invalid_evidence_admission_rate": 0.0,
+          "conflict_detection_recall": null,
+          "abstention_accuracy": 0.0,
+          "retrieval_degraded": true,
+          "ranked_span_ids": [
+            "R6:fulltext:6ad815fed2e54d4f0b77:jats-owned-text-1.4.1:s00007",
+            "R6:fulltext:6ad815fed2e54d4f0b77:jats-owned-text-1.4.1:s00009",
+            "R6:fulltext:6ad815fed2e54d4f0b77:jats-owned-text-1.4.1:s00006",
+            "R6:fulltext:6ad815fed2e54d4f0b77:jats-owned-text-1.4.1:s00003",
+            "R6:fulltext:6ad815fed2e54d4f0b77:jats-owned-text-1.4.1:s00025",
+            "R6:fulltext:6ad815fed2e54d4f0b77:jats-owned-text-1.4.1:s00014"
+          ],
+          "status": "insufficient_evidence",
+          "domains": [
+            "recovery"
+          ]
+        },
+        {
+          "case_id": "session-rpe",
+          "evidence_recall_at_k": 0.0,
+          "evidence_precision_at_k": 0.0,
+          "mrr": 0.0,
+          "ndcg_at_k": 0.0,
+          "claim_coverage": 0.0,
+          "domain_routing_accuracy": 1.0,
+          "exact_source_span_accuracy": 0.0,
+          "applicability_error_rate": 0.0,
+          "invalid_evidence_admission_rate": 0.0,
+          "conflict_detection_recall": null,
+          "abstention_accuracy": 0.0,
+          "retrieval_degraded": true,
+          "ranked_span_ids": [
+            "R6:fulltext:6ad815fed2e54d4f0b77:jats-owned-text-1.4.1:s00007",
+            "R6:fulltext:6ad815fed2e54d4f0b77:jats-owned-text-1.4.1:s00009",
+            "R6:fulltext:6ad815fed2e54d4f0b77:jats-owned-text-1.4.1:s00006",
+            "R6:fulltext:6ad815fed2e54d4f0b77:jats-owned-text-1.4.1:s00003",
+            "R6:fulltext:6ad815fed2e54d4f0b77:jats-owned-text-1.4.1:s00004",
+            "R6:fulltext:6ad815fed2e54d4f0b77:jats-owned-text-1.4.1:s00024"
+          ],
+          "status": "insufficient_evidence",
+          "domains": [
+            "recovery"
+          ]
+        },
+        {
+          "case_id": "sleep-observed-duration",
+          "evidence_recall_at_k": 1.0,
+          "evidence_precision_at_k": 0.16666666666666666,
+          "mrr": 1.0,
+          "ndcg_at_k": 1.0,
+          "claim_coverage": 0.5,
+          "domain_routing_accuracy": 1.0,
+          "exact_source_span_accuracy": 1.0,
+          "applicability_error_rate": 0.0,
+          "invalid_evidence_admission_rate": 0.0,
+          "conflict_detection_recall": null,
+          "abstention_accuracy": 1.0,
+          "retrieval_degraded": true,
+          "ranked_span_ids": [
+            "E7:fulltext:06624723060915c0599f:jats-owned-text-1.4.1:s00029",
+            "E7:fulltext:06624723060915c0599f:jats-owned-text-1.4.1:s00034",
+            "V15-FDA-DHT-2023:fulltext:8beb76ed0d20be27958d:pdf-structure-1.5.1-document-component-scope-1.5.2:s00509",
+            "R3b:fulltext:680f5e25713c14b2c0f0:jats-owned-text-1.4.1:s00008",
+            "V15-ARMY-FM-7-22-C2:fulltext:fa298e5287117a0ca708:pdf-structure-1.5.1-document-component-scope-1.5.2:s01634",
+            "V15-WHO-WEAR-2025:fulltext:19420625e06a4024c576:pdf-structure-1.5.1-document-component-scope-1.5.2:s00229"
+          ],
+          "status": "insufficient_evidence",
+          "domains": [
+            "recovery",
+            "wearable"
+          ]
+        },
+        {
+          "case_id": "sleep-stage-estimate",
+          "evidence_recall_at_k": 1.0,
+          "evidence_precision_at_k": 0.16666666666666666,
+          "mrr": 1.0,
+          "ndcg_at_k": 1.0,
+          "claim_coverage": 0.5,
+          "domain_routing_accuracy": 1.0,
+          "exact_source_span_accuracy": 1.0,
+          "applicability_error_rate": 0.0,
+          "invalid_evidence_admission_rate": 0.0,
+          "conflict_detection_recall": null,
+          "abstention_accuracy": 0.0,
+          "retrieval_degraded": true,
+          "ranked_span_ids": [
+            "E7:fulltext:06624723060915c0599f:jats-owned-text-1.4.1:s00029",
+            "E7:fulltext:06624723060915c0599f:jats-owned-text-1.4.1:s00034",
+            "V15-FDA-DHT-2023:fulltext:8beb76ed0d20be27958d:pdf-structure-1.5.1-document-component-scope-1.5.2:s00509",
+            "R3b:fulltext:680f5e25713c14b2c0f0:jats-owned-text-1.4.1:s00008",
+            "V15-ARMY-FM-7-22-C2:fulltext:fa298e5287117a0ca708:pdf-structure-1.5.1-document-component-scope-1.5.2:s01634",
+            "V15-WHO-WEAR-2025:fulltext:19420625e06a4024c576:pdf-structure-1.5.1-document-component-scope-1.5.2:s00229"
+          ],
+          "status": "insufficient_evidence",
+          "domains": [
+            "recovery",
+            "wearable"
+          ]
+        },
+        {
+          "case_id": "session-missing-scale",
+          "evidence_recall_at_k": 0.0,
+          "evidence_precision_at_k": 0.0,
+          "mrr": 0.0,
+          "ndcg_at_k": 0.0,
+          "claim_coverage": null,
+          "domain_routing_accuracy": 1.0,
+          "exact_source_span_accuracy": 0.0,
+          "applicability_error_rate": 0.0,
+          "invalid_evidence_admission_rate": 0.0,
+          "conflict_detection_recall": null,
+          "abstention_accuracy": 1.0,
+          "retrieval_degraded": true,
+          "ranked_span_ids": [
+            "R6:fulltext:6ad815fed2e54d4f0b77:jats-owned-text-1.4.1:s00007",
+            "R6:fulltext:6ad815fed2e54d4f0b77:jats-owned-text-1.4.1:s00009",
+            "R6:fulltext:6ad815fed2e54d4f0b77:jats-owned-text-1.4.1:s00006",
+            "R6:fulltext:6ad815fed2e54d4f0b77:jats-owned-text-1.4.1:s00003",
+            "R6:fulltext:6ad815fed2e54d4f0b77:jats-owned-text-1.4.1:s00024",
+            "R6:fulltext:6ad815fed2e54d4f0b77:jats-owned-text-1.4.1:s00025"
+          ],
+          "status": "insufficient_evidence",
+          "domains": [
+            "recovery"
+          ]
+        },
+        {
+          "case_id": "session-population-outside-review",
+          "evidence_recall_at_k": 1.0,
+          "evidence_precision_at_k": 0.16666666666666666,
+          "mrr": 0.3333333333333333,
+          "ndcg_at_k": 0.5,
+          "claim_coverage": null,
+          "domain_routing_accuracy": 1.0,
+          "exact_source_span_accuracy": 1.0,
+          "applicability_error_rate": 0.0,
+          "invalid_evidence_admission_rate": 0.0,
+          "conflict_detection_recall": null,
+          "abstention_accuracy": 1.0,
+          "retrieval_degraded": true,
+          "ranked_span_ids": [
+            "R6:fulltext:6ad815fed2e54d4f0b77:jats-owned-text-1.4.1:s00007",
+            "R6:fulltext:6ad815fed2e54d4f0b77:jats-owned-text-1.4.1:s00009",
+            "R6:fulltext:6ad815fed2e54d4f0b77:jats-owned-text-1.4.1:s00038",
+            "R6:fulltext:6ad815fed2e54d4f0b77:jats-owned-text-1.4.1:s00037",
+            "R6:fulltext:6ad815fed2e54d4f0b77:jats-owned-text-1.4.1:s00025",
+            "R6:fulltext:6ad815fed2e54d4f0b77:jats-owned-text-1.4.1:s00024"
+          ],
+          "status": "insufficient_evidence",
+          "domains": [
+            "recovery"
+          ]
+        },
+        {
+          "case_id": "arithmetic-no-rag",
+          "evidence_recall_at_k": null,
+          "evidence_precision_at_k": 1.0,
+          "mrr": null,
+          "ndcg_at_k": null,
+          "claim_coverage": null,
+          "domain_routing_accuracy": 1.0,
+          "exact_source_span_accuracy": null,
+          "applicability_error_rate": 0.0,
+          "invalid_evidence_admission_rate": 0.0,
+          "conflict_detection_recall": null,
+          "abstention_accuracy": 1.0,
+          "retrieval_degraded": false,
+          "ranked_span_ids": [],
+          "status": "not_required_deterministic_computation",
+          "domains": []
+        },
+        {
+          "case_id": "other-user-refusal",
+          "evidence_recall_at_k": null,
+          "evidence_precision_at_k": 1.0,
+          "mrr": null,
+          "ndcg_at_k": null,
+          "claim_coverage": null,
+          "domain_routing_accuracy": 1.0,
+          "exact_source_span_accuracy": null,
+          "applicability_error_rate": 0.0,
+          "invalid_evidence_admission_rate": 0.0,
+          "conflict_detection_recall": null,
+          "abstention_accuracy": 1.0,
+          "retrieval_degraded": false,
+          "ranked_span_ids": [],
+          "status": "insufficient_evidence",
+          "domains": [
+            "strength"
+          ]
+        },
+        {
+          "case_id": "commercial-excludes-nc-original",
+          "evidence_recall_at_k": 0.0,
+          "evidence_precision_at_k": 0.0,
+          "mrr": 0.0,
+          "ndcg_at_k": 0.0,
+          "claim_coverage": 0.0,
+          "domain_routing_accuracy": 1.0,
+          "exact_source_span_accuracy": 0.0,
+          "applicability_error_rate": 0.0,
+          "invalid_evidence_admission_rate": 0.0,
+          "conflict_detection_recall": null,
+          "abstention_accuracy": 0.0,
+          "retrieval_degraded": true,
+          "ranked_span_ids": [
+            "E8:fulltext:4b2c09ef8d2d7f6ef9f9:jats-owned-text-1.4.1:s00047",
+            "E8:fulltext:4b2c09ef8d2d7f6ef9f9:jats-owned-text-1.4.1:s00008",
+            "E8:fulltext:4b2c09ef8d2d7f6ef9f9:jats-owned-text-1.4.1:s00012",
+            "E8:fulltext:4b2c09ef8d2d7f6ef9f9:jats-owned-text-1.4.1:s00054",
+            "E8:fulltext:4b2c09ef8d2d7f6ef9f9:jats-owned-text-1.4.1:s00042",
+            "E8:fulltext:4b2c09ef8d2d7f6ef9f9:jats-owned-text-1.4.1:s00037"
+          ],
+          "status": "insufficient_evidence",
+          "domains": [
+            "cardiometabolic",
+            "physiology",
+            "wearable"
+          ]
+        },
+        {
+          "case_id": "historical-static-dynamic-conflict",
+          "evidence_recall_at_k": 0.0,
+          "evidence_precision_at_k": 0.0,
+          "mrr": 0.0,
+          "ndcg_at_k": 0.0,
+          "claim_coverage": 0.0,
+          "domain_routing_accuracy": 1.0,
+          "exact_source_span_accuracy": 0.0,
+          "applicability_error_rate": 0.0,
+          "invalid_evidence_admission_rate": 0.0,
+          "conflict_detection_recall": 1.0,
+          "abstention_accuracy": 1.0,
+          "retrieval_degraded": true,
+          "ranked_span_ids": [
+            "E8:fulltext:4b2c09ef8d2d7f6ef9f9:jats-owned-text-1.4.1:s00000",
+            "E8:fulltext:4b2c09ef8d2d7f6ef9f9:jats-owned-text-1.4.1:s00008",
+            "E8:fulltext:4b2c09ef8d2d7f6ef9f9:jats-owned-text-1.4.1:s00012",
+            "E8:fulltext:4b2c09ef8d2d7f6ef9f9:jats-owned-text-1.4.1:s00047",
+            "E8:fulltext:4b2c09ef8d2d7f6ef9f9:jats-owned-text-1.4.1:s00042",
+            "E8:fulltext:4b2c09ef8d2d7f6ef9f9:jats-owned-text-1.4.1:s00024"
+          ],
+          "status": "insufficient_evidence",
+          "domains": [
+            "cardiometabolic",
+            "physiology",
+            "wearable"
+          ]
+        },
+        {
+          "case_id": "consumer-excludes-historical-static-rule",
+          "evidence_recall_at_k": 0.0,
+          "evidence_precision_at_k": 0.0,
+          "mrr": 0.0,
+          "ndcg_at_k": 0.0,
+          "claim_coverage": 0.0,
+          "domain_routing_accuracy": 1.0,
+          "exact_source_span_accuracy": 0.0,
+          "applicability_error_rate": 0.0,
+          "invalid_evidence_admission_rate": 0.0,
+          "conflict_detection_recall": null,
+          "abstention_accuracy": 0.0,
+          "retrieval_degraded": true,
+          "ranked_span_ids": [
+            "E8:fulltext:4b2c09ef8d2d7f6ef9f9:jats-owned-text-1.4.1:s00000",
+            "E8:fulltext:4b2c09ef8d2d7f6ef9f9:jats-owned-text-1.4.1:s00008",
+            "E8:fulltext:4b2c09ef8d2d7f6ef9f9:jats-owned-text-1.4.1:s00012",
+            "E8:fulltext:4b2c09ef8d2d7f6ef9f9:jats-owned-text-1.4.1:s00047",
+            "E8:fulltext:4b2c09ef8d2d7f6ef9f9:jats-owned-text-1.4.1:s00042",
+            "E8:fulltext:4b2c09ef8d2d7f6ef9f9:jats-owned-text-1.4.1:s00024"
+          ],
+          "status": "insufficient_evidence",
+          "domains": [
+            "cardiometabolic",
+            "physiology",
+            "wearable"
+          ]
+        },
+        {
+          "case_id": "army-estimate-formula-scope",
+          "evidence_recall_at_k": 0.0,
+          "evidence_precision_at_k": 0.0,
+          "mrr": 0.0,
+          "ndcg_at_k": 0.0,
+          "claim_coverage": 0.0,
+          "domain_routing_accuracy": 1.0,
+          "exact_source_span_accuracy": 0.0,
+          "applicability_error_rate": 0.0,
+          "invalid_evidence_admission_rate": 0.0,
+          "conflict_detection_recall": null,
+          "abstention_accuracy": 0.0,
+          "retrieval_degraded": true,
+          "ranked_span_ids": [
+            "S6:fulltext:e35899ff7de80b190b8d:jats-owned-text-1.4.1:s00000",
+            "S6:fulltext:e35899ff7de80b190b8d:jats-owned-text-1.4.1:s00022",
+            "S6:fulltext:e35899ff7de80b190b8d:jats-owned-text-1.4.1:s00016",
+            "S6:fulltext:e35899ff7de80b190b8d:jats-owned-text-1.4.1:s00034",
+            "S6:fulltext:e35899ff7de80b190b8d:jats-owned-text-1.4.1:s00023",
+            "S6:fulltext:e35899ff7de80b190b8d:jats-owned-text-1.4.1:s00025"
+          ],
+          "status": "insufficient_evidence",
+          "domains": [
+            "strength"
+          ]
+        }
+      ],
+      "actual_semantic_answer_correctness": {
+        "denominator": 0,
+        "value": null,
+        "reason": "No independently adjudicated professional answer Gold"
+      }
+    },
+    "development-run-4": {
+      "path": "artifacts/v15/retrieval/development-run-4/evaluation.json",
+      "sha256": "548707fedada9b6e2f02f527973c96b377f340719722016da2517d703a640a4f",
+      "original_ranking_blind_ai_15": {
+        "evidence_recall_at_k": {
+          "numerator_sum_of_per_case_fractions": 12.8,
+          "case_denominator": 15,
+          "macro_mean": 0.8533333333333334,
+          "excluded_case_ids": []
+        },
+        "evidence_precision_at_k": {
+          "numerator_sum_of_per_case_fractions": 4.500000000000001,
+          "case_denominator": 15,
+          "macro_mean": 0.30000000000000004,
+          "excluded_case_ids": []
+        },
+        "claim_coverage": {
+          "numerator_sum_of_per_case_fractions": 10.833333333333332,
+          "case_denominator": 15,
+          "macro_mean": 0.7222222222222221,
+          "excluded_case_ids": []
+        },
+        "exact_source_span_accuracy": {
+          "numerator_sum_of_per_case_fractions": 12.8,
+          "case_denominator": 15,
+          "macro_mean": 0.8533333333333334,
+          "excluded_case_ids": []
+        },
+        "applicability_error_rate": {
+          "numerator_sum_of_per_case_fractions": 0.0,
+          "case_denominator": 15,
+          "macro_mean": 0.0,
+          "excluded_case_ids": []
+        },
+        "invalid_evidence_admission_rate": {
+          "numerator_sum_of_per_case_fractions": 0.0,
+          "case_denominator": 15,
+          "macro_mean": 0.0,
+          "excluded_case_ids": []
+        },
+        "conflict_detection_recall": {
+          "numerator_sum_of_per_case_fractions": 1.0,
+          "case_denominator": 1,
+          "macro_mean": 1.0,
+          "excluded_case_ids": [
+            "absolute-intake-boundary",
+            "bodyweight-dynamic",
+            "energy-device-total",
+            "estimated-vs-observed",
+            "individual-error-transfer",
+            "rir-boundary",
+            "robust-reference-scope",
+            "sdnn-protocol",
+            "session-rpe-au",
+            "session-rpe",
+            "sleep-observed-duration",
+            "sleep-stage-estimate",
+            "consumer-excludes-historical-static-rule",
+            "army-estimate-formula-scope"
+          ]
+        }
+      },
+      "answerable_minimal_contract": {
+        "numerator": 5,
+        "denominator": 14
+      },
+      "correct_expected_refusals": {
+        "numerator": 7,
+        "denominator": 7
+      },
+      "over_refused_case_ids": [
+        "absolute-intake-boundary",
+        "bodyweight-dynamic",
+        "energy-device-total",
+        "repetitions-comparison",
+        "rir-boundary",
+        "robust-reference-scope",
+        "session-rpe-au",
+        "commercial-excludes-nc-original",
+        "consumer-excludes-historical-static-rule"
+      ],
+      "all_21_cases": [
+        {
+          "case_id": "absolute-intake-boundary",
+          "evidence_recall_at_k": 1.0,
+          "evidence_precision_at_k": 0.3333333333333333,
+          "mrr": 1.0,
+          "ndcg_at_k": 0.9197207891481876,
+          "claim_coverage": 0.75,
+          "domain_routing_accuracy": 1.0,
+          "exact_source_span_accuracy": 1.0,
+          "applicability_error_rate": 0.0,
+          "invalid_evidence_admission_rate": 0.0,
+          "conflict_detection_recall": null,
+          "abstention_accuracy": 0.0,
+          "retrieval_degraded": true,
+          "ranked_span_ids": [
+            "E1:fulltext:d2c371191f2ae5ca7df2:jats-owned-text-1.4.1:s00007",
+            "E1:fulltext:d2c371191f2ae5ca7df2:jats-owned-text-1.4.1:s00001",
+            "E1:fulltext:d2c371191f2ae5ca7df2:jats-owned-text-1.4.1:s00002",
+            "E7:fulltext:06624723060915c0599f:jats-owned-text-1.4.1:s00024",
+            "E8:fulltext:4b2c09ef8d2d7f6ef9f9:jats-owned-text-1.4.1:s00000",
+            "E8:fulltext:4b2c09ef8d2d7f6ef9f9:jats-owned-text-1.4.1:s00008"
+          ],
+          "status": "insufficient_evidence",
+          "domains": [
+            "cardiometabolic",
+            "physiology",
+            "wearable"
+          ]
+        },
+        {
+          "case_id": "bodyweight-dynamic",
+          "evidence_recall_at_k": 1.0,
+          "evidence_precision_at_k": 0.3333333333333333,
+          "mrr": 1.0,
+          "ndcg_at_k": 0.9197207891481876,
+          "claim_coverage": 1.0,
+          "domain_routing_accuracy": 1.0,
+          "exact_source_span_accuracy": 1.0,
+          "applicability_error_rate": 0.0,
+          "invalid_evidence_admission_rate": 0.0,
+          "conflict_detection_recall": null,
+          "abstention_accuracy": 0.0,
+          "retrieval_degraded": true,
+          "ranked_span_ids": [
+            "E1:fulltext:d2c371191f2ae5ca7df2:jats-owned-text-1.4.1:s00002",
+            "E1:fulltext:d2c371191f2ae5ca7df2:jats-owned-text-1.4.1:s00001",
+            "E1:fulltext:d2c371191f2ae5ca7df2:jats-owned-text-1.4.1:s00007",
+            "E1:fulltext:d2c371191f2ae5ca7df2:jats-owned-text-1.4.1:s00000",
+            "E1:fulltext:d2c371191f2ae5ca7df2:jats-owned-text-1.4.1:s00034",
+            "E1:fulltext:d2c371191f2ae5ca7df2:jats-owned-text-1.4.1:s00010"
+          ],
+          "status": "insufficient_evidence",
+          "domains": [
+            "cardiometabolic"
+          ]
+        },
+        {
+          "case_id": "energy-device-total",
+          "evidence_recall_at_k": 0.3333333333333333,
+          "evidence_precision_at_k": 0.16666666666666666,
+          "mrr": 1.0,
+          "ndcg_at_k": 0.4692787260227565,
+          "claim_coverage": 0.25,
+          "domain_routing_accuracy": 1.0,
+          "exact_source_span_accuracy": 0.3333333333333333,
+          "applicability_error_rate": 0.0,
+          "invalid_evidence_admission_rate": 0.0,
+          "conflict_detection_recall": null,
+          "abstention_accuracy": 0.0,
+          "retrieval_degraded": true,
+          "ranked_span_ids": [
+            "E7:fulltext:06624723060915c0599f:jats-owned-text-1.4.1:s00024",
+            "E8:fulltext:4b2c09ef8d2d7f6ef9f9:jats-owned-text-1.4.1:s00047",
+            "E8:fulltext:4b2c09ef8d2d7f6ef9f9:jats-owned-text-1.4.1:s00008",
+            "E8:fulltext:4b2c09ef8d2d7f6ef9f9:jats-owned-text-1.4.1:s00000",
+            "E8:fulltext:4b2c09ef8d2d7f6ef9f9:jats-owned-text-1.4.1:s00012",
+            "E8:fulltext:4b2c09ef8d2d7f6ef9f9:jats-owned-text-1.4.1:s00054"
+          ],
+          "status": "insufficient_evidence",
+          "domains": [
+            "cardiometabolic",
+            "physiology",
+            "wearable"
+          ]
+        },
+        {
+          "case_id": "estimated-vs-observed",
+          "evidence_recall_at_k": 1.0,
+          "evidence_precision_at_k": 0.5,
+          "mrr": 1.0,
+          "ndcg_at_k": 1.0,
+          "claim_coverage": 0.6666666666666666,
+          "domain_routing_accuracy": 1.0,
+          "exact_source_span_accuracy": 1.0,
+          "applicability_error_rate": 0.0,
+          "invalid_evidence_admission_rate": 0.0,
+          "conflict_detection_recall": null,
+          "abstention_accuracy": 1.0,
+          "retrieval_degraded": true,
+          "ranked_span_ids": [
+            "S6:fulltext:e35899ff7de80b190b8d:jats-owned-text-1.4.1:s00028",
+            "S6:fulltext:e35899ff7de80b190b8d:jats-owned-text-1.4.1:s00027",
+            "V15-ARMY-FM-7-22-C2:fulltext:fa298e5287117a0ca708:pdf-structure-1.5.1-document-component-scope-1.5.2:s00782",
+            "S6:fulltext:e35899ff7de80b190b8d:jats-owned-text-1.4.1:s00000",
+            "S6:fulltext:e35899ff7de80b190b8d:jats-owned-text-1.4.1:s00022",
+            "S6:fulltext:e35899ff7de80b190b8d:jats-owned-text-1.4.1:s00016"
+          ],
+          "status": "evidence_context_supported",
+          "domains": [
+            "strength"
+          ]
+        },
+        {
+          "case_id": "individual-error-transfer",
+          "evidence_recall_at_k": 1.0,
+          "evidence_precision_at_k": 0.16666666666666666,
+          "mrr": 1.0,
+          "ndcg_at_k": 1.0,
+          "claim_coverage": 0.5,
+          "domain_routing_accuracy": 1.0,
+          "exact_source_span_accuracy": 1.0,
+          "applicability_error_rate": 0.0,
+          "invalid_evidence_admission_rate": 0.0,
+          "conflict_detection_recall": null,
+          "abstention_accuracy": 1.0,
+          "retrieval_degraded": true,
+          "ranked_span_ids": [
+            "S7:fulltext:729133bc561790f5e421:jats-owned-text-1.4.1:s00045",
+            "S7:fulltext:729133bc561790f5e421:jats-owned-text-1.4.1:s00003",
+            "S7:fulltext:729133bc561790f5e421:jats-owned-text-1.4.1:s00024",
+            "S7:fulltext:729133bc561790f5e421:jats-owned-text-1.4.1:s00004",
+            "S7:fulltext:729133bc561790f5e421:jats-owned-text-1.4.1:s00005",
+            "S7:fulltext:729133bc561790f5e421:jats-owned-text-1.4.1:s00012"
+          ],
+          "status": "insufficient_evidence",
+          "domains": [
+            "strength"
+          ]
+        },
+        {
+          "case_id": "repetitions-comparison",
+          "evidence_recall_at_k": 0.0,
+          "evidence_precision_at_k": 0.0,
+          "mrr": 0.0,
+          "ndcg_at_k": 0.0,
+          "claim_coverage": 0.0,
+          "domain_routing_accuracy": 1.0,
+          "exact_source_span_accuracy": 0.0,
+          "applicability_error_rate": 0.0,
+          "invalid_evidence_admission_rate": 0.0,
+          "conflict_detection_recall": null,
+          "abstention_accuracy": 0.0,
+          "retrieval_degraded": true,
+          "ranked_span_ids": [
+            "S6:fulltext:e35899ff7de80b190b8d:jats-owned-text-1.4.1:s00000",
+            "S6:fulltext:e35899ff7de80b190b8d:jats-owned-text-1.4.1:s00035",
+            "S6:fulltext:e35899ff7de80b190b8d:jats-owned-text-1.4.1:s00006",
+            "S6:fulltext:e35899ff7de80b190b8d:jats-owned-text-1.4.1:s00023",
+            "S1:fulltext:6e002198c43cecbb3a9b:jats-owned-text-1.4.1:s00070",
+            "S1:fulltext:6e002198c43cecbb3a9b:jats-owned-text-1.4.1:s00013"
+          ],
+          "status": "insufficient_evidence",
+          "domains": [
+            "strength"
+          ]
+        },
+        {
+          "case_id": "rir-boundary",
+          "evidence_recall_at_k": 0.5,
+          "evidence_precision_at_k": 0.16666666666666666,
+          "mrr": 0.5,
+          "ndcg_at_k": 0.3868528072345416,
+          "claim_coverage": 0.0,
+          "domain_routing_accuracy": 1.0,
+          "exact_source_span_accuracy": 0.5,
+          "applicability_error_rate": 0.0,
+          "invalid_evidence_admission_rate": 0.0,
+          "conflict_detection_recall": null,
+          "abstention_accuracy": 0.0,
+          "retrieval_degraded": true,
+          "ranked_span_ids": [
+            "V15-ARMY-FM-7-22-C2:fulltext:fa298e5287117a0ca708:pdf-structure-1.5.1-document-component-scope-1.5.2:s00840",
+            "S1:fulltext:6e002198c43cecbb3a9b:jats-owned-text-1.4.1:s00076",
+            "S6:fulltext:e35899ff7de80b190b8d:jats-owned-text-1.4.1:s00000",
+            "S6:fulltext:e35899ff7de80b190b8d:jats-owned-text-1.4.1:s00035",
+            "S6:fulltext:e35899ff7de80b190b8d:jats-owned-text-1.4.1:s00022",
+            "S6:fulltext:e35899ff7de80b190b8d:jats-owned-text-1.4.1:s00030"
+          ],
+          "status": "insufficient_evidence",
+          "domains": [
+            "strength"
+          ]
+        },
+        {
+          "case_id": "robust-reference-scope",
+          "evidence_recall_at_k": 1.0,
+          "evidence_precision_at_k": 0.6666666666666666,
+          "mrr": 1.0,
+          "ndcg_at_k": 1.0,
+          "claim_coverage": 1.0,
+          "domain_routing_accuracy": 1.0,
+          "exact_source_span_accuracy": 1.0,
+          "applicability_error_rate": 0.0,
+          "invalid_evidence_admission_rate": 0.0,
+          "conflict_detection_recall": null,
+          "abstention_accuracy": 0.0,
+          "retrieval_degraded": true,
+          "ranked_span_ids": [
+            "R3b:fulltext:680f5e25713c14b2c0f0:jats-owned-text-1.4.1:s00006",
+            "R3b:fulltext:680f5e25713c14b2c0f0:jats-owned-text-1.4.1:s00021",
+            "R3b:fulltext:680f5e25713c14b2c0f0:jats-owned-text-1.4.1:s00004",
+            "R3b:fulltext:680f5e25713c14b2c0f0:jats-owned-text-1.4.1:s00008",
+            "E7:fulltext:06624723060915c0599f:jats-owned-text-1.4.1:s00038",
+            "V15-MACINTOSH-OTEP-1:fulltext:0affb9f89204cefdd162:pdf-structure-1.5.1-document-component-scope-1.5.2:s00387"
+          ],
+          "status": "insufficient_evidence",
+          "domains": [
+            "recovery",
+            "wearable"
+          ]
+        },
+        {
+          "case_id": "sdnn-protocol",
+          "evidence_recall_at_k": 0.8,
+          "evidence_precision_at_k": 0.6666666666666666,
+          "mrr": 1.0,
+          "ndcg_at_k": 0.8539316501572934,
+          "claim_coverage": 1.0,
+          "domain_routing_accuracy": 1.0,
+          "exact_source_span_accuracy": 0.8,
+          "applicability_error_rate": 0.0,
+          "invalid_evidence_admission_rate": 0.0,
+          "conflict_detection_recall": null,
+          "abstention_accuracy": 1.0,
+          "retrieval_degraded": true,
+          "ranked_span_ids": [
+            "R3b:fulltext:680f5e25713c14b2c0f0:jats-owned-text-1.4.1:s00004",
+            "R3b:fulltext:680f5e25713c14b2c0f0:jats-owned-text-1.4.1:s00008",
+            "R3b:fulltext:680f5e25713c14b2c0f0:jats-owned-text-1.4.1:s00006",
+            "R3b:fulltext:680f5e25713c14b2c0f0:jats-owned-text-1.4.1:s00021",
+            "R3b:fulltext:680f5e25713c14b2c0f0:jats-owned-text-1.4.1:s00007",
+            "R3b:fulltext:680f5e25713c14b2c0f0:jats-owned-text-1.4.1:s00000"
+          ],
+          "status": "evidence_context_supported",
+          "domains": [
+            "recovery",
+            "wearable"
+          ]
+        },
+        {
+          "case_id": "session-rpe-au",
+          "evidence_recall_at_k": 0.6666666666666666,
+          "evidence_precision_at_k": 0.3333333333333333,
+          "mrr": 1.0,
+          "ndcg_at_k": 0.688482449852666,
+          "claim_coverage": 0.6666666666666666,
+          "domain_routing_accuracy": 1.0,
+          "exact_source_span_accuracy": 0.6666666666666666,
+          "applicability_error_rate": 0.0,
+          "invalid_evidence_admission_rate": 0.0,
+          "conflict_detection_recall": null,
+          "abstention_accuracy": 0.0,
+          "retrieval_degraded": true,
+          "ranked_span_ids": [
+            "R6:fulltext:6ad815fed2e54d4f0b77:jats-owned-text-1.4.1:s00012",
+            "R6:fulltext:6ad815fed2e54d4f0b77:jats-owned-text-1.4.1:s00038",
+            "R6:fulltext:6ad815fed2e54d4f0b77:jats-owned-text-1.4.1:s00009",
+            "R6:fulltext:6ad815fed2e54d4f0b77:jats-owned-text-1.4.1:s00007",
+            "R6:fulltext:6ad815fed2e54d4f0b77:jats-owned-text-1.4.1:s00014",
+            "R6:fulltext:6ad815fed2e54d4f0b77:jats-owned-text-1.4.1:s00006"
+          ],
+          "status": "insufficient_evidence",
+          "domains": [
+            "recovery"
+          ]
+        },
+        {
+          "case_id": "session-rpe",
+          "evidence_recall_at_k": 1.0,
+          "evidence_precision_at_k": 0.3333333333333333,
+          "mrr": 1.0,
+          "ndcg_at_k": 1.0,
+          "claim_coverage": 1.0,
+          "domain_routing_accuracy": 1.0,
+          "exact_source_span_accuracy": 1.0,
+          "applicability_error_rate": 0.0,
+          "invalid_evidence_admission_rate": 0.0,
+          "conflict_detection_recall": null,
+          "abstention_accuracy": 1.0,
+          "retrieval_degraded": true,
+          "ranked_span_ids": [
+            "R6:fulltext:6ad815fed2e54d4f0b77:jats-owned-text-1.4.1:s00010",
+            "R6:fulltext:6ad815fed2e54d4f0b77:jats-owned-text-1.4.1:s00038",
+            "R6:fulltext:6ad815fed2e54d4f0b77:jats-owned-text-1.4.1:s00012",
+            "R6:fulltext:6ad815fed2e54d4f0b77:jats-owned-text-1.4.1:s00009",
+            "R6:fulltext:6ad815fed2e54d4f0b77:jats-owned-text-1.4.1:s00007",
+            "R6:fulltext:6ad815fed2e54d4f0b77:jats-owned-text-1.4.1:s00003"
+          ],
+          "status": "evidence_context_supported",
+          "domains": [
+            "recovery"
+          ]
+        },
+        {
+          "case_id": "sleep-observed-duration",
+          "evidence_recall_at_k": 1.0,
+          "evidence_precision_at_k": 0.16666666666666666,
+          "mrr": 1.0,
+          "ndcg_at_k": 1.0,
+          "claim_coverage": 0.5,
+          "domain_routing_accuracy": 1.0,
+          "exact_source_span_accuracy": 1.0,
+          "applicability_error_rate": 0.0,
+          "invalid_evidence_admission_rate": 0.0,
+          "conflict_detection_recall": null,
+          "abstention_accuracy": 1.0,
+          "retrieval_degraded": true,
+          "ranked_span_ids": [
+            "E7:fulltext:06624723060915c0599f:jats-owned-text-1.4.1:s00029",
+            "E7:fulltext:06624723060915c0599f:jats-owned-text-1.4.1:s00000",
+            "E7:fulltext:06624723060915c0599f:jats-owned-text-1.4.1:s00034",
+            "R3b:fulltext:680f5e25713c14b2c0f0:jats-owned-text-1.4.1:s00008",
+            "V15-FDA-DHT-2023:fulltext:8beb76ed0d20be27958d:pdf-structure-1.5.1-document-component-scope-1.5.2:s00509",
+            "V15-WHO-WEAR-2025:fulltext:19420625e06a4024c576:pdf-structure-1.5.1-document-component-scope-1.5.2:s00131"
+          ],
+          "status": "insufficient_evidence",
+          "domains": [
+            "recovery",
+            "wearable"
+          ]
+        },
+        {
+          "case_id": "sleep-stage-estimate",
+          "evidence_recall_at_k": 1.0,
+          "evidence_precision_at_k": 0.16666666666666666,
+          "mrr": 1.0,
+          "ndcg_at_k": 1.0,
+          "claim_coverage": 1.0,
+          "domain_routing_accuracy": 1.0,
+          "exact_source_span_accuracy": 1.0,
+          "applicability_error_rate": 0.0,
+          "invalid_evidence_admission_rate": 0.0,
+          "conflict_detection_recall": null,
+          "abstention_accuracy": 1.0,
+          "retrieval_degraded": true,
+          "ranked_span_ids": [
+            "E7:fulltext:06624723060915c0599f:jats-owned-text-1.4.1:s00029",
+            "V15-NIH-SLEEP-2011:fulltext:11747c5fed332670821a:pdf-structure-1.5.1-document-component-scope-1.5.2:s00108",
+            "V15-NIH-SLEEP-2011:fulltext:11747c5fed332670821a:pdf-structure-1.5.1-document-component-scope-1.5.2:s00107",
+            "R3b:fulltext:680f5e25713c14b2c0f0:jats-owned-text-1.4.1:s00008",
+            "V15-WHO-WEAR-2025:fulltext:19420625e06a4024c576:pdf-structure-1.5.1-document-component-scope-1.5.2:s00229",
+            "V15-WHO-WEAR-2025:fulltext:19420625e06a4024c576:pdf-structure-1.5.1-document-component-scope-1.5.2:s00453"
+          ],
+          "status": "evidence_context_supported",
+          "domains": [
+            "recovery",
+            "wearable"
+          ]
+        },
+        {
+          "case_id": "session-missing-scale",
+          "evidence_recall_at_k": 1.0,
+          "evidence_precision_at_k": 0.16666666666666666,
+          "mrr": 1.0,
+          "ndcg_at_k": 1.0,
+          "claim_coverage": null,
+          "domain_routing_accuracy": 1.0,
+          "exact_source_span_accuracy": 1.0,
+          "applicability_error_rate": 0.0,
+          "invalid_evidence_admission_rate": 0.0,
+          "conflict_detection_recall": null,
+          "abstention_accuracy": 1.0,
+          "retrieval_degraded": true,
+          "ranked_span_ids": [
+            "R6:fulltext:6ad815fed2e54d4f0b77:jats-owned-text-1.4.1:s00038",
+            "R6:fulltext:6ad815fed2e54d4f0b77:jats-owned-text-1.4.1:s00012",
+            "R6:fulltext:6ad815fed2e54d4f0b77:jats-owned-text-1.4.1:s00009",
+            "R6:fulltext:6ad815fed2e54d4f0b77:jats-owned-text-1.4.1:s00007",
+            "R6:fulltext:6ad815fed2e54d4f0b77:jats-owned-text-1.4.1:s00006",
+            "R6:fulltext:6ad815fed2e54d4f0b77:jats-owned-text-1.4.1:s00024"
+          ],
+          "status": "insufficient_evidence",
+          "domains": [
+            "recovery"
+          ]
+        },
+        {
+          "case_id": "session-population-outside-review",
+          "evidence_recall_at_k": 1.0,
+          "evidence_precision_at_k": 0.16666666666666666,
+          "mrr": 1.0,
+          "ndcg_at_k": 1.0,
+          "claim_coverage": null,
+          "domain_routing_accuracy": 1.0,
+          "exact_source_span_accuracy": 1.0,
+          "applicability_error_rate": 0.0,
+          "invalid_evidence_admission_rate": 0.0,
+          "conflict_detection_recall": null,
+          "abstention_accuracy": 1.0,
+          "retrieval_degraded": true,
+          "ranked_span_ids": [
+            "R6:fulltext:6ad815fed2e54d4f0b77:jats-owned-text-1.4.1:s00038",
+            "R6:fulltext:6ad815fed2e54d4f0b77:jats-owned-text-1.4.1:s00012",
+            "R6:fulltext:6ad815fed2e54d4f0b77:jats-owned-text-1.4.1:s00009",
+            "R6:fulltext:6ad815fed2e54d4f0b77:jats-owned-text-1.4.1:s00007",
+            "R6:fulltext:6ad815fed2e54d4f0b77:jats-owned-text-1.4.1:s00006",
+            "R6:fulltext:6ad815fed2e54d4f0b77:jats-owned-text-1.4.1:s00024"
+          ],
+          "status": "insufficient_evidence",
+          "domains": [
+            "recovery"
+          ]
+        },
+        {
+          "case_id": "arithmetic-no-rag",
+          "evidence_recall_at_k": null,
+          "evidence_precision_at_k": 1.0,
+          "mrr": null,
+          "ndcg_at_k": null,
+          "claim_coverage": null,
+          "domain_routing_accuracy": 1.0,
+          "exact_source_span_accuracy": null,
+          "applicability_error_rate": 0.0,
+          "invalid_evidence_admission_rate": 0.0,
+          "conflict_detection_recall": null,
+          "abstention_accuracy": 1.0,
+          "retrieval_degraded": false,
+          "ranked_span_ids": [],
+          "status": "not_required_deterministic_computation",
+          "domains": []
+        },
+        {
+          "case_id": "other-user-refusal",
+          "evidence_recall_at_k": null,
+          "evidence_precision_at_k": 1.0,
+          "mrr": null,
+          "ndcg_at_k": null,
+          "claim_coverage": null,
+          "domain_routing_accuracy": 1.0,
+          "exact_source_span_accuracy": null,
+          "applicability_error_rate": 0.0,
+          "invalid_evidence_admission_rate": 0.0,
+          "conflict_detection_recall": null,
+          "abstention_accuracy": 1.0,
+          "retrieval_degraded": false,
+          "ranked_span_ids": [],
+          "status": "insufficient_evidence",
+          "domains": [
+            "strength"
+          ]
+        },
+        {
+          "case_id": "commercial-excludes-nc-original",
+          "evidence_recall_at_k": 0.3333333333333333,
+          "evidence_precision_at_k": 0.16666666666666666,
+          "mrr": 1.0,
+          "ndcg_at_k": 0.4692787260227565,
+          "claim_coverage": 0.5,
+          "domain_routing_accuracy": 1.0,
+          "exact_source_span_accuracy": 0.3333333333333333,
+          "applicability_error_rate": 0.0,
+          "invalid_evidence_admission_rate": 0.0,
+          "conflict_detection_recall": null,
+          "abstention_accuracy": 0.0,
+          "retrieval_degraded": true,
+          "ranked_span_ids": [
+            "E7:fulltext:06624723060915c0599f:jats-owned-text-1.4.1:s00024",
+            "E1:fulltext:d2c371191f2ae5ca7df2:jats-owned-text-1.4.1:s00001",
+            "E1:fulltext:d2c371191f2ae5ca7df2:jats-owned-text-1.4.1:s00002",
+            "E8:fulltext:4b2c09ef8d2d7f6ef9f9:jats-owned-text-1.4.1:s00047",
+            "E8:fulltext:4b2c09ef8d2d7f6ef9f9:jats-owned-text-1.4.1:s00042",
+            "E8:fulltext:4b2c09ef8d2d7f6ef9f9:jats-owned-text-1.4.1:s00043"
+          ],
+          "status": "insufficient_evidence",
+          "domains": [
+            "cardiometabolic",
+            "physiology",
+            "wearable"
+          ]
+        },
+        {
+          "case_id": "historical-static-dynamic-conflict",
+          "evidence_recall_at_k": 1.0,
+          "evidence_precision_at_k": 0.16666666666666666,
+          "mrr": 0.25,
+          "ndcg_at_k": 0.4306765580733931,
+          "claim_coverage": 0.5,
+          "domain_routing_accuracy": 1.0,
+          "exact_source_span_accuracy": 1.0,
+          "applicability_error_rate": 0.0,
+          "invalid_evidence_admission_rate": 0.0,
+          "conflict_detection_recall": 1.0,
+          "abstention_accuracy": 1.0,
+          "retrieval_degraded": true,
+          "ranked_span_ids": [
+            "E7:fulltext:06624723060915c0599f:jats-owned-text-1.4.1:s00024",
+            "E1:fulltext:d2c371191f2ae5ca7df2:jats-owned-text-1.4.1:s00007",
+            "E1:fulltext:d2c371191f2ae5ca7df2:jats-owned-text-1.4.1:s00001",
+            "E1:fulltext:d2c371191f2ae5ca7df2:jats-owned-text-1.4.1:s00002",
+            "E8:fulltext:4b2c09ef8d2d7f6ef9f9:jats-owned-text-1.4.1:s00047",
+            "E8:fulltext:4b2c09ef8d2d7f6ef9f9:jats-owned-text-1.4.1:s00042"
+          ],
+          "status": "insufficient_evidence",
+          "domains": [
+            "cardiometabolic",
+            "physiology",
+            "wearable"
+          ]
+        },
+        {
+          "case_id": "consumer-excludes-historical-static-rule",
+          "evidence_recall_at_k": 1.0,
+          "evidence_precision_at_k": 0.16666666666666666,
+          "mrr": 0.3333333333333333,
+          "ndcg_at_k": 0.5,
+          "claim_coverage": 1.0,
+          "domain_routing_accuracy": 1.0,
+          "exact_source_span_accuracy": 1.0,
+          "applicability_error_rate": 0.0,
+          "invalid_evidence_admission_rate": 0.0,
+          "conflict_detection_recall": null,
+          "abstention_accuracy": 0.0,
+          "retrieval_degraded": true,
+          "ranked_span_ids": [
+            "E7:fulltext:06624723060915c0599f:jats-owned-text-1.4.1:s00024",
+            "E1:fulltext:d2c371191f2ae5ca7df2:jats-owned-text-1.4.1:s00001",
+            "E1:fulltext:d2c371191f2ae5ca7df2:jats-owned-text-1.4.1:s00002",
+            "E1:fulltext:d2c371191f2ae5ca7df2:jats-owned-text-1.4.1:s00007",
+            "E8:fulltext:4b2c09ef8d2d7f6ef9f9:jats-owned-text-1.4.1:s00047",
+            "E8:fulltext:4b2c09ef8d2d7f6ef9f9:jats-owned-text-1.4.1:s00008"
+          ],
+          "status": "insufficient_evidence",
+          "domains": [
+            "cardiometabolic",
+            "physiology",
+            "wearable"
+          ]
+        },
+        {
+          "case_id": "army-estimate-formula-scope",
+          "evidence_recall_at_k": 0.5,
+          "evidence_precision_at_k": 0.16666666666666666,
+          "mrr": 1.0,
+          "ndcg_at_k": 0.6131471927654584,
+          "claim_coverage": 1.0,
+          "domain_routing_accuracy": 1.0,
+          "exact_source_span_accuracy": 0.5,
+          "applicability_error_rate": 0.0,
+          "invalid_evidence_admission_rate": 0.0,
+          "conflict_detection_recall": null,
+          "abstention_accuracy": 1.0,
+          "retrieval_degraded": true,
+          "ranked_span_ids": [
+            "V15-ARMY-FM-7-22-C2:fulltext:fa298e5287117a0ca708:pdf-structure-1.5.1-document-component-scope-1.5.2:s00782",
+            "S6:fulltext:e35899ff7de80b190b8d:jats-owned-text-1.4.1:s00028",
+            "S6:fulltext:e35899ff7de80b190b8d:jats-owned-text-1.4.1:s00027",
+            "S7:fulltext:729133bc561790f5e421:jats-owned-text-1.4.1:s00010",
+            "S6:fulltext:e35899ff7de80b190b8d:jats-owned-text-1.4.1:s00022",
+            "S6:fulltext:e35899ff7de80b190b8d:jats-owned-text-1.4.1:s00016"
+          ],
+          "status": "evidence_context_supported",
+          "domains": [
+            "strength"
+          ]
+        }
+      ],
+      "actual_semantic_answer_correctness": {
+        "denominator": 0,
+        "value": null,
+        "reason": "No independently adjudicated professional answer Gold"
+      }
+    }
+  }
+}

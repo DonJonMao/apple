@@ -1,0 +1,11 @@
+{
+  "status": "interrupted_after_required_product_changes",
+  "reason": "All-field audit exposed missing workout heart rate; browser exposed advice invalidated by its own retrieval audit. Preserve partial r1 and validate final source afresh.",
+  "changed_source_files": [
+    "src/healthzip/analytics/body_metrics.py",
+    "src/healthzip/analytics/sleep_strength.py",
+    "src/healthzip/ui/training_bridge.py",
+    "src/healthzip/workflows/multi_period.py"
+  ],
+  "first_log": "full-regression-r1.txt"
+}

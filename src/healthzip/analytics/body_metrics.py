@@ -27,7 +27,7 @@ from healthzip.science.state import (
 from .alternate_observations import alternate_dependencies, alternate_rows
 from .cache import cached
 
-VERSION = "typed-body-facts-1.4"
+VERSION = "typed-body-facts-1.5"
 NIGHT_SAMPLE_METRICS = frozenset({
     "oxygen_saturation_fraction", "respiratory_rate_bpm", "sleeping_wrist_temperature_c",
 })
@@ -71,6 +71,23 @@ def recorded_sleep_condition(points):
     return {"sleep_overlap": overlap, "label": matches[0]["label"],
         "sleep_episode_ids": sorted({eid for o in observations for eid in o.get("sleep_episode_ids", [])}),
         "unmatched_does_not_establish_awake": True}
+
+
+def workout_heart_rows(rows, workouts):
+    """Reuse actual half-open Workout support or explicit source context.
+
+    Original heart-rate rows keep their identity and canonical type. This is a
+    reading projection and never relabels all heart samples as exercise data.
+    """
+    output = []
+    for row in rows:
+        if row.get("canonical_type") != "heart_rate_bpm":
+            continue
+        refs = [w["id"] for w in workouts if instant(w["event_start"])
+            <= instant(row["event_end"]) < instant(w["event_end"])]
+        if refs or record_conditions(row)["activity_context"]["value"] == "workout":
+            output.append({**row, "workout_ids": refs})
+    return output
 
 
 def _rows(repo, table, types, start, end, cutoff, sources):
@@ -704,20 +721,7 @@ def analyze_body_metric(
         )
         if canonical_type == "workout_heart_rate_bpm":
             workouts = _rows(repo, "workout", None, lower, upper, cutoff.isoformat(), ())
-            for r in rows:
-                r["workout_ids"] = [
-                    w["id"]
-                    for w in workouts
-                    if instant(w["event_start"])
-                    <= instant(r["event_end"])
-                    < instant(w["event_end"])
-                ]
-            rows = [
-                r
-                for r in rows
-                if r["workout_ids"]
-                or record_conditions(r)["activity_context"]["value"] == "workout"
-            ]
+            rows = workout_heart_rows(rows, workouts)
         episodes = []
         regularity = {}
         full = Window(lower.isoformat(), upper.isoformat(), cutoff.isoformat(), timezone_name)

@@ -51,7 +51,7 @@ def test_daily_median_resolves_all_same_date_raw_values_and_full_reconstruction(
         assert [p["value"] for p in selected["observations"]] == [70, 110]
         assert selected["record_refs"] == ["health_sample:4", "health_sample:5"]
         report = create_report(repo, FIELDS, period="week", knowledge_root=tmp_path / "missing")
-        assert report["version"] == "joint-period-report-4.2.0"
+        assert report["version"] == "joint-period-report-4.3.0"
         assert report["reading_view"]["version"] == "report-reading-view-4"
         full = load_report(repo, report["report_id"], include_details=True)
         assert full["multi_period"] == saved

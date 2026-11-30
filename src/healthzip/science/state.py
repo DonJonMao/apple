@@ -17,7 +17,7 @@ ASLEEP = {"asleep", "asleepunspecified", "asleepcore", "asleepdeep", "asleeprem"
 
 
 PHYSIOLOGY_VERSION = "daily-physiology-2.0.0"
-SLEEP_VERSION = "sleep-connected-observations-2.0.0"
+SLEEP_VERSION = "sleep-connected-observations-2.1.0"
 
 
 def record_conditions(row):
@@ -138,12 +138,46 @@ def subtract_intervals(intervals, excluded):
     return result
 
 
+def _recorded_episode_declaration(entries, first, last):
+    """An explicit source session may identify main sleep; duration never does.
+
+    Canonical JSON already preserves these fields in metadata. A declaration
+    must cover exactly this connected event and agree across every component.
+    Completeness is the source's declaration, not independent device validity.
+    """
+    declarations = []
+    for _, _, row in entries:
+        try:
+            metadata = json.loads(row.get("metadata_json") or "{}")
+            if row.get("event_time_precision", metadata.get("event_time_precision", "instant")) != "instant":
+                return None
+            declaration = metadata.get("sleep_episode")
+            if not isinstance(declaration, dict):
+                return None
+            if (not declaration.get("id") or declaration.get("origin") not in {"source_session", "user_declared"}
+                    or declaration.get("classification") not in {"main", "nap", "unclassified"}
+                    or not isinstance(declaration.get("complete"), bool)
+                    or instant(declaration.get("start")) != first or instant(declaration.get("end")) != last):
+                return None
+            declared = declaration.get("declared_at")
+            available = row.get("available_at") or row.get("ingested_at")
+            if not declared or not available or not last <= instant(declared) <= instant(available):
+                return None
+            declarations.append(declaration)
+        except (ValueError, TypeError, AttributeError):
+            return None
+    if declarations and all(d == declarations[0] for d in declarations):
+        return declarations[0]
+    return None
+
+
 def observed_sleep_episodes(rows, window):
     """Connected observed intervals stay intact across midnight and DST.
 
-    Contiguous asleep/awake annotations identify only an observed event, never a
-    proven complete night, actual wake-up, main sleep or nap. Separate sources
-    are returned separately; no cross-source interval mosaic is constructed.
+    Contiguous asleep/awake annotations alone identify only an observed event.
+    Main/nap and completeness require exact explicit source declarations;
+    none establishes an independently validated actual wake-up. Sources are
+    returned separately; no cross-source interval mosaic is constructed.
     """
     streams = defaultdict(list)
     for row in rows:
@@ -194,19 +228,35 @@ def observed_sleep_episodes(rows, window):
             staged = seconds([interval for values in stages.values() for interval in values])
             total = seconds(selected)
             ids = [row.get("_source_id", row.get("id")) for _, _, row in entries]
+            declaration = _recorded_episode_declaration(entries, first, last)
+            precisions = []
+            for _, _, row in entries:
+                try:
+                    metadata = json.loads(row.get("metadata_json") or "{}")
+                    precisions.append(row.get("event_time_precision", metadata.get("event_time_precision", "instant")))
+                except (ValueError, TypeError, AttributeError):
+                    precisions.append("unknown")
             episodes.append({"episode_id": "observed-sleep:" + canonical_hash([key, first, last, ids]),
                 "statistics_version": SLEEP_VERSION, "date": day, "protocol": list(key), "source_id": str(key),
                 "event_start": first.isoformat(), "event_end": last.isoformat(), "observed_start": first.isoformat(),
                 "observed_end": last.isoformat(), "actual_wake_time": None, "end_uncertainty": "recording_may_have_stopped",
-                "classification": "unclassified", "episode_complete": False, "value": total / 60, "unit": "min",
+                "classification": declaration["classification"] if declaration else "unclassified",
+                "episode_complete": declaration["complete"] if declaration else False,
+                "declaration": declaration, "completeness_basis": "explicit_source_declaration_not_independent_validation" if declaration else "unknown",
+                "event_time_precision": "instant" if all(p == "instant" for p in precisions) else "unknown_or_calendar_day",
+                "historical_visibility_unknown": any("unknown" in str(row.get("temporal_provenance", "")) for _, _, row in entries),
+                "value": total / 60, "unit": "min",
                 "stage_minutes": {name: seconds(values) / 60 for name, values in stages.items()},
                 "stage_coverage": staged / total if total else None, "stage_denominator_minutes": total / 60,
                 "unknown_stage_minutes": (total-staged) / 60, "conflicts": conflicts,
                 "arbitration": "single_stream_union_asleep_minus_explicit_awake;ambiguous_stages_unassigned",
                 "intervals": [{"start": a.isoformat(), "end": b.isoformat()} for a, b in selected],
                 "source_record_ids": ids, "n": len(entries),
+                "source_revisions": [{"record_ref": row.get("_source_id", row.get("id")),
+                    "source_record_id": row.get("source_record_id"), "available_at": row.get("available_at"),
+                    "revision_sha256": canonical_hash(row)} for _, _, row in entries],
                 "available_at": max((row.get("available_at") or row.get("ingested_at") for _, _, row in entries
-                                     if row.get("available_at") or row.get("ingested_at")), default=None)})
+                                     if row.get("available_at") or row.get("ingested_at")), default=None, key=instant)})
     for episode in episodes:
         episode["source_conflicts"] = [{"source_id": other["source_id"], "episode_id": other["episode_id"]}
             for other in episodes if episode["source_id"] != other["source_id"]

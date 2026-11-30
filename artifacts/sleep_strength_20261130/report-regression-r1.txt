@@ -1,0 +1,48 @@
+....F................................................................... [ 97%]
+..                                                                       [100%]
+=================================== FAILURES ===================================
+______ test_calendar_boundary_has_no_invented_current_observation_window _______
+
+tmp_path = PosixPath('/home/sn_maozhifang/healthzip-goal-validation-20261130/tmp/pytest-of-sn_maozhifang/pytest-1/test_calendar_boundary_has_no_0')
+
+    def test_calendar_boundary_has_no_invented_current_observation_window(tmp_path):
+        path = tmp_path / "synthetic.sqlite3"
+        fields = make_sleep_strength(path)
+        fields["cutoff_time"] = "2026-11-23T00:00:00+08:00"
+        with closing(Repository(path)) as repo:
+>           report = create_report(repo, fields, period="week", knowledge_root=tmp_path / "missing")
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/integration/test_sleep_strength_report.py:68: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/healthzip/workflows/period_report.py:153: in create_report
+    payload_json, text, content_signature, fast_compatible = cached(repo, "full-calendar-report", key, assemble,
+src/healthzip/analytics/cache.py:80: in cached
+    value = compute()
+            ^^^^^^^^^
+src/healthzip/workflows/period_report.py:140: in assemble
+    payload, text, temporarily_unavailable = _assemble(
+src/healthzip/workflows/period_report.py:200: in _assemble
+    questions = period_questions(repo, current, period=period, knowledge_root=knowledge_root,
+src/healthzip/workflows/reports.py:138: in period_questions
+    questions = analyze_questions(repo, window_start=current["window_start"], window_end=current["window_end"],
+src/healthzip/analytics/body_metrics.py:900: in analyze_questions
+    return question_views(
+src/healthzip/analytics/body_questions.py:1049: in question_views
+    window = Window(start.isoformat(), end.isoformat(), cutoff.isoformat(), timezone_name)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<string>:7: in __init__
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = Window(start='2026-11-22T16:00:00+00:00', end='2026-11-22T16:00:00+00:00', cutoff_time='2026-11-22T16:00:00+00:00', timezone='Asia/Shanghai')
+
+    def __post_init__(self) -> None:
+        if instant(self.start) >= instant(self.end):
+>           raise ValueError("window_must_have_positive_duration")
+E           ValueError: window_must_have_positive_duration
+
+src/healthzip/science/contracts.py:95: ValueError
+=========================== short test summary info ============================
+FAILED tests/integration/test_sleep_strength_report.py::test_calendar_boundary_has_no_invented_current_observation_window
+1 failed, 73 passed in 18.44s

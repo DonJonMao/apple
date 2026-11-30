@@ -1,0 +1,2233 @@
+{
+  "fixture": {
+    "data": "synthetic_only",
+    "records_inserted": 761,
+    "records_seen": 761,
+    "import_errors": 0,
+    "range_start": "2026-07-20T00:00:00+08:00",
+    "cutoff": "2026-11-22T00:00:00+08:00",
+    "rng_seed": 629,
+    "rhr_slope_per_day": -0.023,
+    "conditional_sdnn_per_sleep_hour": 3.1
+  },
+  "fields": {
+    "heart_rate_bpm": {
+      "title": "普通心率",
+      "theme": "心率",
+      "question": "W3",
+      "unit": "count/min",
+      "statistic": "samples",
+      "visible_rows": 36,
+      "used_rows": 36,
+      "status": "observed",
+      "capabilities": {
+        "generated_by_device": "originating_source_report_available_device_eligibility_unverified",
+        "exported": "observed_in_import",
+        "parse": "implemented",
+        "calculate": "observed",
+        "interpret": "descriptive_only",
+        "display": "supported"
+      },
+      "scope": {
+        "window_start": "2026-07-20T00:00:00+08:00",
+        "window_end": "2026-11-22T00:00:00+08:00",
+        "cutoff_time": "2026-11-22T00:00:00+08:00"
+      },
+      "streams": [
+        {
+          "source": "合成长时段手表",
+          "count": 1,
+          "window_days": 125,
+          "recorded_days": 1,
+          "period_value": 83.0,
+          "recorded_total": null,
+          "absolute_change": null,
+          "first_observed": "2026-11-19T18:10:00Z",
+          "last_observed": "2026-11-19T18:10:00Z",
+          "model_status": "descriptive_only",
+          "fact_id": "body:e490bca6f7205ceee9170ae7f1ea074cfd1bb4237f483ac46bfd76c03cd7517b"
+        },
+        {
+          "source": "合成手表",
+          "count": 35,
+          "window_days": 125,
+          "recorded_days": 35,
+          "period_value": 80.0,
+          "recorded_total": null,
+          "absolute_change": null,
+          "first_observed": "2026-10-18T08:00:00+08:00",
+          "last_observed": "2026-11-21T08:00:00+08:00",
+          "model_status": "descriptive_only",
+          "fact_id": "body:9905e55575638d6bfea6dd813046801f7bebae0f246e890a7a5658cf446a30a1"
+        }
+      ]
+    },
+    "workout_heart_rate_bpm": {
+      "title": "运动心率",
+      "theme": "有氧",
+      "question": "W3",
+      "unit": "count/min",
+      "statistic": "samples",
+      "visible_rows": 1,
+      "used_rows": 1,
+      "status": "observed",
+      "capabilities": {
+        "generated_by_device": "originating_source_report_available_device_eligibility_unverified",
+        "exported": "observed_in_import",
+        "parse": "implemented",
+        "calculate": "observed",
+        "interpret": "descriptive_only",
+        "display": "supported"
+      },
+      "scope": {
+        "window_start": "2026-07-20T00:00:00+08:00",
+        "window_end": "2026-11-22T00:00:00+08:00",
+        "cutoff_time": "2026-11-22T00:00:00+08:00"
+      },
+      "streams": [
+        {
+          "source": "合成长时段手表",
+          "count": 1,
+          "window_days": 125,
+          "recorded_days": 1,
+          "period_value": 83.0,
+          "recorded_total": null,
+          "absolute_change": null,
+          "first_observed": "2026-11-19T18:10:00Z",
+          "last_observed": "2026-11-19T18:10:00Z",
+          "model_status": "descriptive_only",
+          "fact_id": "body:0f52f20fb341634c218a5648bab7db0ebe50d1fe3a9649342fc47dae06fff823"
+        }
+      ]
+    },
+    "resting_heart_rate_bpm": {
+      "title": "日静息心率",
+      "theme": "心率",
+      "question": "W3",
+      "unit": "count/min",
+      "statistic": "daily",
+      "visible_rows": 153,
+      "used_rows": 153,
+      "status": "observed",
+      "capabilities": {
+        "generated_by_device": "originating_source_report_available_device_eligibility_unverified",
+        "exported": "observed_in_import",
+        "parse": "implemented",
+        "calculate": "observed",
+        "interpret": "descriptive_only",
+        "display": "supported"
+      },
+      "scope": {
+        "window_start": "2026-07-20T00:00:00+08:00",
+        "window_end": "2026-11-22T00:00:00+08:00",
+        "cutoff_time": "2026-11-22T00:00:00+08:00"
+      },
+      "streams": [
+        {
+          "source": "合成长时段手表",
+          "count": 118,
+          "window_days": 125,
+          "recorded_days": 118,
+          "period_value": 63.6505,
+          "recorded_total": null,
+          "absolute_change": null,
+          "first_observed": "2026-07-19T23:00:00Z",
+          "last_observed": "2026-11-20T23:00:00Z",
+          "model_status": "estimated",
+          "fact_id": "body:f3fc689a49227f5a953678e17aab99eaf28a3ea77c194b5ca360abbe6371d48c"
+        },
+        {
+          "source": "合成手表",
+          "count": 35,
+          "window_days": 125,
+          "recorded_days": 35,
+          "period_value": 59.0,
+          "recorded_total": null,
+          "absolute_change": null,
+          "first_observed": "2026-10-18T08:00:00+08:00",
+          "last_observed": "2026-11-21T08:00:00+08:00",
+          "model_status": "descriptive_only",
+          "fact_id": "body:e506c9ff16cbd92769d353de113b1baa566ae423d15d07a4b22be9e2c4dda08d"
+        }
+      ]
+    },
+    "hrv_sdnn_ms": {
+      "title": "心率变异性 SDNN",
+      "theme": "心率",
+      "question": "W3",
+      "unit": "ms",
+      "statistic": "daily",
+      "visible_rows": 172,
+      "used_rows": 172,
+      "status": "observed",
+      "capabilities": {
+        "generated_by_device": "originating_source_report_available_device_eligibility_unverified",
+        "exported": "observed_in_import",
+        "parse": "implemented",
+        "calculate": "observed",
+        "interpret": "descriptive_only",
+        "display": "supported"
+      },
+      "scope": {
+        "window_start": "2026-07-20T00:00:00+08:00",
+        "window_end": "2026-11-22T00:00:00+08:00",
+        "cutoff_time": "2026-11-22T00:00:00+08:00"
+      },
+      "streams": [
+        {
+          "source": "合成长时段手表",
+          "count": 118,
+          "window_days": 125,
+          "recorded_days": 118,
+          "period_value": 41.295,
+          "recorded_total": null,
+          "absolute_change": null,
+          "first_observed": "2026-07-19T23:00:00Z",
+          "last_observed": "2026-11-20T23:00:00Z",
+          "model_status": "estimated",
+          "fact_id": "body:c7f609e01684be5f17f8d3b569f897709d75890d1fdeca6e6a25bd59a034ce07"
+        },
+        {
+          "source": "合成手表",
+          "count": 35,
+          "window_days": 125,
+          "recorded_days": 35,
+          "period_value": 45.0,
+          "recorded_total": null,
+          "absolute_change": null,
+          "first_observed": "2026-10-18T08:00:00+08:00",
+          "last_observed": "2026-11-21T08:19:00+08:00",
+          "model_status": "descriptive_only",
+          "fact_id": "body:dd08c1a72c7c0a6c617bba19d7b153fd4820200e5125b31de4542255fcbaf0bc"
+        }
+      ]
+    },
+    "walking_heart_rate_bpm": {
+      "title": "步行平均心率",
+      "theme": "有氧",
+      "question": "W3",
+      "unit": "count/min",
+      "statistic": "daily",
+      "visible_rows": 1,
+      "used_rows": 1,
+      "status": "observed",
+      "capabilities": {
+        "generated_by_device": "originating_source_report_available_device_eligibility_unverified",
+        "exported": "observed_in_import",
+        "parse": "implemented",
+        "calculate": "observed",
+        "interpret": "descriptive_only",
+        "display": "supported"
+      },
+      "scope": {
+        "window_start": "2026-07-20T00:00:00+08:00",
+        "window_end": "2026-11-22T00:00:00+08:00",
+        "cutoff_time": "2026-11-22T00:00:00+08:00"
+      },
+      "streams": [
+        {
+          "source": "合成长时段手表",
+          "count": 1,
+          "window_days": 125,
+          "recorded_days": 1,
+          "period_value": 89.0,
+          "recorded_total": null,
+          "absolute_change": null,
+          "first_observed": "2026-11-19T18:10:00Z",
+          "last_observed": "2026-11-19T18:10:00Z",
+          "model_status": "descriptive_only",
+          "fact_id": "body:c74983d63a26904467b089380b46668501171be104ad9fa90c1713dcf17dd7d8"
+        }
+      ]
+    },
+    "heart_rate_recovery_1m": {
+      "title": "一分钟心率恢复",
+      "theme": "有氧",
+      "question": "W3",
+      "unit": "count",
+      "statistic": "estimate",
+      "visible_rows": 1,
+      "used_rows": 1,
+      "status": "observed",
+      "capabilities": {
+        "generated_by_device": "originating_source_report_available_device_eligibility_unverified",
+        "exported": "observed_in_import",
+        "parse": "implemented",
+        "calculate": "observed",
+        "interpret": "descriptive_only",
+        "display": "supported"
+      },
+      "scope": {
+        "window_start": "2026-07-20T00:00:00+08:00",
+        "window_end": "2026-11-22T00:00:00+08:00",
+        "cutoff_time": "2026-11-22T00:00:00+08:00"
+      },
+      "streams": [
+        {
+          "source": "合成长时段手表",
+          "count": 1,
+          "window_days": 125,
+          "recorded_days": 1,
+          "period_value": 18.0,
+          "recorded_total": null,
+          "absolute_change": null,
+          "first_observed": "2026-11-19T18:10:00Z",
+          "last_observed": "2026-11-19T18:10:00Z",
+          "model_status": "descriptive_only",
+          "fact_id": "body:c580789eceb5b702bac5d06481723c6759f9220f49f20dd8e621b314a21f9e5b"
+        }
+      ]
+    },
+    "vo2_max_ml_kg_min": {
+      "title": "来源报告 VO₂max",
+      "theme": "有氧",
+      "question": "W3",
+      "unit": "mL/(kg·min)",
+      "statistic": "estimate",
+      "visible_rows": 1,
+      "used_rows": 1,
+      "status": "observed",
+      "capabilities": {
+        "generated_by_device": "originating_source_report_available_device_eligibility_unverified",
+        "exported": "observed_in_import",
+        "parse": "implemented",
+        "calculate": "observed",
+        "interpret": "descriptive_only",
+        "display": "supported"
+      },
+      "scope": {
+        "window_start": "2026-07-20T00:00:00+08:00",
+        "window_end": "2026-11-22T00:00:00+08:00",
+        "cutoff_time": "2026-11-22T00:00:00+08:00"
+      },
+      "streams": [
+        {
+          "source": "合成长时段手表",
+          "count": 1,
+          "window_days": 125,
+          "recorded_days": 1,
+          "period_value": 42.0,
+          "recorded_total": null,
+          "absolute_change": null,
+          "first_observed": "2026-11-19T18:10:00Z",
+          "last_observed": "2026-11-19T18:10:00Z",
+          "model_status": "descriptive_only",
+          "fact_id": "body:43bc71f594c4605b11bf33f26fa27801a00272c0c70331ada47ef532bf998236"
+        }
+      ]
+    },
+    "sleep_stage": {
+      "title": "睡眠事件、时长与分期",
+      "theme": "睡眠",
+      "question": "W6",
+      "unit": "min",
+      "statistic": "sleep",
+      "visible_rows": 221,
+      "used_rows": 221,
+      "status": "observed",
+      "capabilities": {
+        "generated_by_device": "originating_source_report_available_device_eligibility_unverified",
+        "exported": "observed_in_import",
+        "parse": "implemented",
+        "calculate": "observed",
+        "interpret": "descriptive_only",
+        "display": "supported"
+      },
+      "scope": {
+        "window_start": "2026-07-20T00:00:00+08:00",
+        "window_end": "2026-11-22T00:00:00+08:00",
+        "cutoff_time": "2026-11-22T00:00:00+08:00"
+      },
+      "streams": [
+        {
+          "source": "合成长时段手表",
+          "count": 118,
+          "window_days": 125,
+          "recorded_days": 118,
+          "period_value": 419.5,
+          "recorded_total": null,
+          "absolute_change": null,
+          "first_observed": "2026-07-19T22:00:00+00:00",
+          "last_observed": "2026-11-20T22:00:00+00:00",
+          "model_status": "estimated",
+          "fact_id": "body:1478b4e3cc8381c56c703367ffdfbc689b3e1d95c3758c399ad5fca6959e9604"
+        },
+        {
+          "source": "合成手表",
+          "count": 35,
+          "window_days": 125,
+          "recorded_days": 35,
+          "period_value": 480.0,
+          "recorded_total": null,
+          "absolute_change": null,
+          "first_observed": "2026-10-17T21:00:00+00:00",
+          "last_observed": "2026-11-20T21:00:00+00:00",
+          "model_status": "descriptive_only",
+          "fact_id": "body:1f83e709af0cbe7fd7bf7036e9e6161c5bf62aeef2720ddedb2014d5c97a547d"
+        }
+      ]
+    },
+    "respiratory_rate_bpm": {
+      "title": "呼吸率",
+      "theme": "夜间生理",
+      "question": "W6",
+      "unit": "count/min",
+      "statistic": "samples",
+      "visible_rows": 1,
+      "used_rows": 1,
+      "status": "observed",
+      "capabilities": {
+        "generated_by_device": "originating_source_report_available_device_eligibility_unverified",
+        "exported": "observed_in_import",
+        "parse": "implemented",
+        "calculate": "observed",
+        "interpret": "descriptive_only",
+        "display": "supported"
+      },
+      "scope": {
+        "window_start": "2026-07-20T00:00:00+08:00",
+        "window_end": "2026-11-22T00:00:00+08:00",
+        "cutoff_time": "2026-11-22T00:00:00+08:00"
+      },
+      "streams": [
+        {
+          "source": "合成长时段手表",
+          "count": 1,
+          "window_days": 125,
+          "recorded_days": 1,
+          "period_value": 15.0,
+          "recorded_total": null,
+          "absolute_change": null,
+          "first_observed": "2026-11-19T18:10:00Z",
+          "last_observed": "2026-11-19T18:10:00Z",
+          "model_status": "descriptive_only",
+          "fact_id": "body:26e242902937e98fd09f7117f08831803c4c179495bd373795bbcabada35b0e5"
+        }
+      ]
+    },
+    "oxygen_saturation_fraction": {
+      "title": "血氧饱和度",
+      "theme": "夜间生理",
+      "question": "W6",
+      "unit": "fraction",
+      "statistic": "samples",
+      "visible_rows": 1,
+      "used_rows": 1,
+      "status": "observed",
+      "capabilities": {
+        "generated_by_device": "originating_source_report_available_device_eligibility_unverified",
+        "exported": "observed_in_import",
+        "parse": "implemented",
+        "calculate": "observed",
+        "interpret": "descriptive_only",
+        "display": "supported"
+      },
+      "scope": {
+        "window_start": "2026-07-20T00:00:00+08:00",
+        "window_end": "2026-11-22T00:00:00+08:00",
+        "cutoff_time": "2026-11-22T00:00:00+08:00"
+      },
+      "streams": [
+        {
+          "source": "合成长时段手表",
+          "count": 1,
+          "window_days": 125,
+          "recorded_days": 1,
+          "period_value": 0.97,
+          "recorded_total": null,
+          "absolute_change": null,
+          "first_observed": "2026-11-19T18:10:00Z",
+          "last_observed": "2026-11-19T18:10:00Z",
+          "model_status": "descriptive_only",
+          "fact_id": "body:0770e007e05df2bc63b0fbfa2e2eda821155f2876b947af032110f930b1e9a35"
+        }
+      ]
+    },
+    "sleeping_wrist_temperature_c": {
+      "title": "睡眠腕温",
+      "theme": "夜间生理",
+      "question": "W6",
+      "unit": "degC",
+      "statistic": "daily",
+      "visible_rows": 1,
+      "used_rows": 1,
+      "status": "observed",
+      "capabilities": {
+        "generated_by_device": "originating_source_report_available_device_eligibility_unverified",
+        "exported": "observed_in_import",
+        "parse": "implemented",
+        "calculate": "observed",
+        "interpret": "descriptive_only",
+        "display": "supported"
+      },
+      "scope": {
+        "window_start": "2026-07-20T00:00:00+08:00",
+        "window_end": "2026-11-22T00:00:00+08:00",
+        "cutoff_time": "2026-11-22T00:00:00+08:00"
+      },
+      "streams": [
+        {
+          "source": "合成长时段手表",
+          "count": 1,
+          "window_days": 125,
+          "recorded_days": 1,
+          "period_value": 35.6,
+          "recorded_total": null,
+          "absolute_change": null,
+          "first_observed": "2026-11-19T18:10:00Z",
+          "last_observed": "2026-11-19T18:10:00Z",
+          "model_status": "descriptive_only",
+          "fact_id": "body:bab2ef0940589da2297637e2c1f2218c8123328c21de093881f7ff98996c4874"
+        }
+      ]
+    },
+    "sleep_breathing_disturbances": {
+      "title": "睡眠呼吸紊乱",
+      "theme": "夜间生理",
+      "question": "W6",
+      "unit": "count/hr",
+      "statistic": "estimate",
+      "visible_rows": 1,
+      "used_rows": 1,
+      "status": "observed",
+      "capabilities": {
+        "generated_by_device": "originating_source_report_available_device_eligibility_unverified",
+        "exported": "observed_in_import",
+        "parse": "implemented",
+        "calculate": "observed",
+        "interpret": "descriptive_only",
+        "display": "supported"
+      },
+      "scope": {
+        "window_start": "2026-07-20T00:00:00+08:00",
+        "window_end": "2026-11-22T00:00:00+08:00",
+        "cutoff_time": "2026-11-22T00:00:00+08:00"
+      },
+      "streams": [
+        {
+          "source": "合成长时段手表",
+          "count": 1,
+          "window_days": 125,
+          "recorded_days": 1,
+          "period_value": 3.0,
+          "recorded_total": null,
+          "absolute_change": null,
+          "first_observed": "2026-11-19T18:10:00Z",
+          "last_observed": "2026-11-19T18:10:00Z",
+          "model_status": "descriptive_only",
+          "fact_id": "body:32c0b2d27871e0b56f84a1568e3c58733d1b4ba24023c766ee65e8be88922704"
+        }
+      ]
+    },
+    "steps": {
+      "title": "步数",
+      "theme": "活动与行动能力",
+      "question": "W7",
+      "unit": "count",
+      "statistic": "sum",
+      "visible_rows": 118,
+      "used_rows": 118,
+      "status": "observed",
+      "capabilities": {
+        "generated_by_device": "originating_source_report_available_device_eligibility_unverified",
+        "exported": "observed_in_import",
+        "parse": "implemented",
+        "calculate": "observed",
+        "interpret": "descriptive_only",
+        "display": "supported"
+      },
+      "scope": {
+        "window_start": "2026-07-20T00:00:00+08:00",
+        "window_end": "2026-11-22T00:00:00+08:00",
+        "cutoff_time": "2026-11-22T00:00:00+08:00"
+      },
+      "streams": [
+        {
+          "source": "合成长时段手表",
+          "count": 118,
+          "window_days": 125,
+          "recorded_days": 118,
+          "period_value": 2000.0,
+          "recorded_total": 294000.0,
+          "absolute_change": null,
+          "first_observed": "2026-07-20T03:00:00Z",
+          "last_observed": "2026-11-21T03:00:00Z",
+          "model_status": "descriptive_only",
+          "fact_id": "body:0738fa8b45fa1e2da69e46db325a8e17785e4c7e80a5b1dfc183962383420a5a"
+        }
+      ]
+    },
+    "distance_walking_running_m": {
+      "title": "步行和跑步距离",
+      "theme": "活动与行动能力",
+      "question": "W7",
+      "unit": "m",
+      "statistic": "sum",
+      "visible_rows": 1,
+      "used_rows": 1,
+      "status": "observed",
+      "capabilities": {
+        "generated_by_device": "originating_source_report_available_device_eligibility_unverified",
+        "exported": "observed_in_import",
+        "parse": "implemented",
+        "calculate": "observed",
+        "interpret": "descriptive_only",
+        "display": "supported"
+      },
+      "scope": {
+        "window_start": "2026-07-20T00:00:00+08:00",
+        "window_end": "2026-11-22T00:00:00+08:00",
+        "cutoff_time": "2026-11-22T00:00:00+08:00"
+      },
+      "streams": [
+        {
+          "source": "合成长时段手表",
+          "count": 1,
+          "window_days": 125,
+          "recorded_days": 1,
+          "period_value": 1200.0,
+          "recorded_total": 1200.0,
+          "absolute_change": null,
+          "first_observed": "2026-11-19T18:10:00Z",
+          "last_observed": "2026-11-19T18:10:00Z",
+          "model_status": "descriptive_only",
+          "fact_id": "body:0fcaca750c65b35ae46462dca9ba367d8e5b3c1268b0f4b97ccb14a351bfcf02"
+        }
+      ]
+    },
+    "distance_cycling_m": {
+      "title": "骑行距离",
+      "theme": "活动与行动能力",
+      "question": "W7",
+      "unit": "m",
+      "statistic": "sum",
+      "visible_rows": 1,
+      "used_rows": 1,
+      "status": "observed",
+      "capabilities": {
+        "generated_by_device": "originating_source_report_available_device_eligibility_unverified",
+        "exported": "observed_in_import",
+        "parse": "implemented",
+        "calculate": "observed",
+        "interpret": "descriptive_only",
+        "display": "supported"
+      },
+      "scope": {
+        "window_start": "2026-07-20T00:00:00+08:00",
+        "window_end": "2026-11-22T00:00:00+08:00",
+        "cutoff_time": "2026-11-22T00:00:00+08:00"
+      },
+      "streams": [
+        {
+          "source": "合成长时段手表",
+          "count": 1,
+          "window_days": 125,
+          "recorded_days": 1,
+          "period_value": 2500.0,
+          "recorded_total": 2500.0,
+          "absolute_change": null,
+          "first_observed": "2026-11-19T18:10:00Z",
+          "last_observed": "2026-11-19T18:10:00Z",
+          "model_status": "descriptive_only",
+          "fact_id": "body:02dc4c75fe4850bf0c85e3eea2e5e0e713662d03865b3171d6fbbc321e0bba96"
+        }
+      ]
+    },
+    "exercise_minutes": {
+      "title": "运动分钟",
+      "theme": "活动与行动能力",
+      "question": "W7",
+      "unit": "min",
+      "statistic": "sum",
+      "visible_rows": 1,
+      "used_rows": 1,
+      "status": "observed",
+      "capabilities": {
+        "generated_by_device": "originating_source_report_available_device_eligibility_unverified",
+        "exported": "observed_in_import",
+        "parse": "implemented",
+        "calculate": "observed",
+        "interpret": "descriptive_only",
+        "display": "supported"
+      },
+      "scope": {
+        "window_start": "2026-07-20T00:00:00+08:00",
+        "window_end": "2026-11-22T00:00:00+08:00",
+        "cutoff_time": "2026-11-22T00:00:00+08:00"
+      },
+      "streams": [
+        {
+          "source": "合成长时段手表",
+          "count": 1,
+          "window_days": 125,
+          "recorded_days": 1,
+          "period_value": 24.0,
+          "recorded_total": 24.0,
+          "absolute_change": null,
+          "first_observed": "2026-11-19T18:10:00Z",
+          "last_observed": "2026-11-19T18:10:00Z",
+          "model_status": "descriptive_only",
+          "fact_id": "body:952cbe73744401212c3a8d9d0557cfcd27c3c3ba9c2091700ca3abf053b76046"
+        }
+      ]
+    },
+    "stand_hour": {
+      "title": "站立小时",
+      "theme": "活动与行动能力",
+      "question": "W7",
+      "unit": "h",
+      "statistic": "stand",
+      "visible_rows": 1,
+      "used_rows": 1,
+      "status": "observed",
+      "capabilities": {
+        "generated_by_device": "originating_source_report_available_device_eligibility_unverified",
+        "exported": "observed_in_import",
+        "parse": "implemented",
+        "calculate": "observed",
+        "interpret": "descriptive_only",
+        "display": "supported"
+      },
+      "scope": {
+        "window_start": "2026-07-20T00:00:00+08:00",
+        "window_end": "2026-11-22T00:00:00+08:00",
+        "cutoff_time": "2026-11-22T00:00:00+08:00"
+      },
+      "streams": [
+        {
+          "source": "合成长时段手表",
+          "count": 1,
+          "window_days": 125,
+          "recorded_days": 1,
+          "period_value": 1,
+          "recorded_total": 1,
+          "absolute_change": null,
+          "first_observed": "2026-11-19T19:00:00Z",
+          "last_observed": "2026-11-19T19:00:00Z",
+          "model_status": "descriptive_only",
+          "fact_id": "body:b16c84a722baef3816498e3ffa1ee8fc112ec599d690f6a1c9702ca372191780"
+        }
+      ]
+    },
+    "stand_minutes": {
+      "title": "站立分钟",
+      "theme": "活动与行动能力",
+      "question": "W7",
+      "unit": "min",
+      "statistic": "sum",
+      "visible_rows": 1,
+      "used_rows": 1,
+      "status": "observed",
+      "capabilities": {
+        "generated_by_device": "originating_source_report_available_device_eligibility_unverified",
+        "exported": "observed_in_import",
+        "parse": "implemented",
+        "calculate": "observed",
+        "interpret": "descriptive_only",
+        "display": "supported"
+      },
+      "scope": {
+        "window_start": "2026-07-20T00:00:00+08:00",
+        "window_end": "2026-11-22T00:00:00+08:00",
+        "cutoff_time": "2026-11-22T00:00:00+08:00"
+      },
+      "streams": [
+        {
+          "source": "合成长时段手表",
+          "count": 1,
+          "window_days": 125,
+          "recorded_days": 1,
+          "period_value": 7.0,
+          "recorded_total": 7.0,
+          "absolute_change": null,
+          "first_observed": "2026-11-19T18:10:00Z",
+          "last_observed": "2026-11-19T18:10:00Z",
+          "model_status": "descriptive_only",
+          "fact_id": "body:b371de31cf8740199f9b4facb8a6c99de89203e576dfe74bbb48040370b7c674"
+        }
+      ]
+    },
+    "flights_climbed": {
+      "title": "爬楼层数",
+      "theme": "活动与行动能力",
+      "question": "W7",
+      "unit": "count",
+      "statistic": "sum",
+      "visible_rows": 1,
+      "used_rows": 1,
+      "status": "observed",
+      "capabilities": {
+        "generated_by_device": "originating_source_report_available_device_eligibility_unverified",
+        "exported": "observed_in_import",
+        "parse": "implemented",
+        "calculate": "observed",
+        "interpret": "descriptive_only",
+        "display": "supported"
+      },
+      "scope": {
+        "window_start": "2026-07-20T00:00:00+08:00",
+        "window_end": "2026-11-22T00:00:00+08:00",
+        "cutoff_time": "2026-11-22T00:00:00+08:00"
+      },
+      "streams": [
+        {
+          "source": "合成长时段手表",
+          "count": 1,
+          "window_days": 125,
+          "recorded_days": 1,
+          "period_value": 3.0,
+          "recorded_total": 3.0,
+          "absolute_change": null,
+          "first_observed": "2026-11-19T18:10:00Z",
+          "last_observed": "2026-11-19T18:10:00Z",
+          "model_status": "descriptive_only",
+          "fact_id": "body:6aa2ff54fce6ba977571e9a50d6b0855b9bc5b144f0ac7e77d380e3249496e72"
+        }
+      ]
+    },
+    "physical_effort_met": {
+      "title": "活动强度 MET",
+      "theme": "活动与行动能力",
+      "question": "W7",
+      "unit": "MET",
+      "statistic": "samples",
+      "visible_rows": 1,
+      "used_rows": 1,
+      "status": "observed",
+      "capabilities": {
+        "generated_by_device": "originating_source_report_available_device_eligibility_unverified",
+        "exported": "observed_in_import",
+        "parse": "implemented",
+        "calculate": "observed",
+        "interpret": "descriptive_only",
+        "display": "supported"
+      },
+      "scope": {
+        "window_start": "2026-07-20T00:00:00+08:00",
+        "window_end": "2026-11-22T00:00:00+08:00",
+        "cutoff_time": "2026-11-22T00:00:00+08:00"
+      },
+      "streams": [
+        {
+          "source": "合成长时段手表",
+          "count": 1,
+          "window_days": 125,
+          "recorded_days": 1,
+          "period_value": 3.2,
+          "recorded_total": null,
+          "absolute_change": null,
+          "first_observed": "2026-11-19T18:10:00Z",
+          "last_observed": "2026-11-19T18:10:00Z",
+          "model_status": "descriptive_only",
+          "fact_id": "body:d243ddb31a1ab082d77dd8ddfe6262d4a258dcb1e1bbc41222a99ac52ba9eb87"
+        }
+      ]
+    },
+    "six_minute_walk_m": {
+      "title": "六分钟步行距离",
+      "theme": "活动与行动能力",
+      "question": "W7",
+      "unit": "m",
+      "statistic": "estimate",
+      "visible_rows": 2,
+      "used_rows": 2,
+      "status": "observed",
+      "capabilities": {
+        "generated_by_device": "originating_source_report_available_device_eligibility_unverified",
+        "exported": "observed_in_import",
+        "parse": "implemented",
+        "calculate": "observed",
+        "interpret": "descriptive_only",
+        "display": "supported"
+      },
+      "scope": {
+        "window_start": "2026-07-20T00:00:00+08:00",
+        "window_end": "2026-11-22T00:00:00+08:00",
+        "cutoff_time": "2026-11-22T00:00:00+08:00"
+      },
+      "streams": [
+        {
+          "source": "合成长时段手表",
+          "count": 2,
+          "window_days": 125,
+          "recorded_days": 2,
+          "period_value": 500.0,
+          "recorded_total": null,
+          "absolute_change": null,
+          "first_observed": "2026-11-12T18:00:00Z",
+          "last_observed": "2026-11-19T18:10:00Z",
+          "model_status": "descriptive_only",
+          "fact_id": "body:8ff44cb3d524994058a5ab6febdbf8c2659bd755c6c40ad5568dae01ac5145d9"
+        }
+      ]
+    },
+    "stair_ascent_m_s": {
+      "title": "上楼速度",
+      "theme": "活动与行动能力",
+      "question": "W7",
+      "unit": "m/s",
+      "statistic": "samples",
+      "visible_rows": 1,
+      "used_rows": 1,
+      "status": "observed",
+      "capabilities": {
+        "generated_by_device": "originating_source_report_available_device_eligibility_unverified",
+        "exported": "observed_in_import",
+        "parse": "implemented",
+        "calculate": "observed",
+        "interpret": "descriptive_only",
+        "display": "supported"
+      },
+      "scope": {
+        "window_start": "2026-07-20T00:00:00+08:00",
+        "window_end": "2026-11-22T00:00:00+08:00",
+        "cutoff_time": "2026-11-22T00:00:00+08:00"
+      },
+      "streams": [
+        {
+          "source": "合成长时段手表",
+          "count": 1,
+          "window_days": 125,
+          "recorded_days": 1,
+          "period_value": 0.4,
+          "recorded_total": null,
+          "absolute_change": null,
+          "first_observed": "2026-11-19T18:10:00Z",
+          "last_observed": "2026-11-19T18:10:00Z",
+          "model_status": "descriptive_only",
+          "fact_id": "body:375fd7fd5060872e8aa2bd1608f5d77741195ce77b2632e4e0be866cd3325a05"
+        }
+      ]
+    },
+    "stair_descent_m_s": {
+      "title": "下楼速度",
+      "theme": "活动与行动能力",
+      "question": "W7",
+      "unit": "m/s",
+      "statistic": "samples",
+      "visible_rows": 1,
+      "used_rows": 1,
+      "status": "observed",
+      "capabilities": {
+        "generated_by_device": "originating_source_report_available_device_eligibility_unverified",
+        "exported": "observed_in_import",
+        "parse": "implemented",
+        "calculate": "observed",
+        "interpret": "descriptive_only",
+        "display": "supported"
+      },
+      "scope": {
+        "window_start": "2026-07-20T00:00:00+08:00",
+        "window_end": "2026-11-22T00:00:00+08:00",
+        "cutoff_time": "2026-11-22T00:00:00+08:00"
+      },
+      "streams": [
+        {
+          "source": "合成长时段手表",
+          "count": 1,
+          "window_days": 125,
+          "recorded_days": 1,
+          "period_value": 0.5,
+          "recorded_total": null,
+          "absolute_change": null,
+          "first_observed": "2026-11-19T18:10:00Z",
+          "last_observed": "2026-11-19T18:10:00Z",
+          "model_status": "descriptive_only",
+          "fact_id": "body:ccbdc9024321a132f8ae7d09c1735f805ac5815c88d50263bd6285b5398079b8"
+        }
+      ]
+    },
+    "walking_speed_m_s": {
+      "title": "步行速度",
+      "theme": "活动与行动能力",
+      "question": "W7",
+      "unit": "m/s",
+      "statistic": "samples",
+      "visible_rows": 118,
+      "used_rows": 118,
+      "status": "observed",
+      "capabilities": {
+        "generated_by_device": "originating_source_report_available_device_eligibility_unverified",
+        "exported": "observed_in_import",
+        "parse": "implemented",
+        "calculate": "observed",
+        "interpret": "descriptive_only",
+        "display": "supported"
+      },
+      "scope": {
+        "window_start": "2026-07-20T00:00:00+08:00",
+        "window_end": "2026-11-22T00:00:00+08:00",
+        "cutoff_time": "2026-11-22T00:00:00+08:00"
+      },
+      "streams": [
+        {
+          "source": "合成 iPhone",
+          "count": 118,
+          "window_days": 125,
+          "recorded_days": 118,
+          "period_value": 1.2,
+          "recorded_total": null,
+          "absolute_change": null,
+          "first_observed": "2026-07-20T02:00:00Z",
+          "last_observed": "2026-11-21T02:00:00Z",
+          "model_status": "descriptive_only",
+          "fact_id": "body:928ee13d9d02c2a44601253dc7cbf4c9ff282e1959d8aaff6b3549c12aba0df5"
+        }
+      ]
+    },
+    "walking_step_length_m": {
+      "title": "步长",
+      "theme": "活动与行动能力",
+      "question": "W7",
+      "unit": "m",
+      "statistic": "samples",
+      "visible_rows": 1,
+      "used_rows": 1,
+      "status": "observed",
+      "capabilities": {
+        "generated_by_device": "originating_source_report_available_device_eligibility_unverified",
+        "exported": "observed_in_import",
+        "parse": "implemented",
+        "calculate": "observed",
+        "interpret": "descriptive_only",
+        "display": "supported"
+      },
+      "scope": {
+        "window_start": "2026-07-20T00:00:00+08:00",
+        "window_end": "2026-11-22T00:00:00+08:00",
+        "cutoff_time": "2026-11-22T00:00:00+08:00"
+      },
+      "streams": [
+        {
+          "source": "合成长时段手表",
+          "count": 1,
+          "window_days": 125,
+          "recorded_days": 1,
+          "period_value": 0.64,
+          "recorded_total": null,
+          "absolute_change": null,
+          "first_observed": "2026-11-19T18:10:00Z",
+          "last_observed": "2026-11-19T18:10:00Z",
+          "model_status": "descriptive_only",
+          "fact_id": "body:5c5e8945c5beabd58666344dae0fe066b433bfbda3ce719d155193cf9411d9da"
+        }
+      ]
+    },
+    "walking_double_support_fraction": {
+      "title": "双支撑时间比例",
+      "theme": "活动与行动能力",
+      "question": "W7",
+      "unit": "fraction",
+      "statistic": "samples",
+      "visible_rows": 1,
+      "used_rows": 1,
+      "status": "observed",
+      "capabilities": {
+        "generated_by_device": "originating_source_report_available_device_eligibility_unverified",
+        "exported": "observed_in_import",
+        "parse": "implemented",
+        "calculate": "observed",
+        "interpret": "descriptive_only",
+        "display": "supported"
+      },
+      "scope": {
+        "window_start": "2026-07-20T00:00:00+08:00",
+        "window_end": "2026-11-22T00:00:00+08:00",
+        "cutoff_time": "2026-11-22T00:00:00+08:00"
+      },
+      "streams": [
+        {
+          "source": "合成长时段手表",
+          "count": 1,
+          "window_days": 125,
+          "recorded_days": 1,
+          "period_value": 0.26,
+          "recorded_total": null,
+          "absolute_change": null,
+          "first_observed": "2026-11-19T18:10:00Z",
+          "last_observed": "2026-11-19T18:10:00Z",
+          "model_status": "descriptive_only",
+          "fact_id": "body:587b85907938f42fa8c7fbf4dd8f6b29064e783190587870d457f2ca04550a0f"
+        }
+      ]
+    },
+    "walking_asymmetry_fraction": {
+      "title": "步态不对称比例",
+      "theme": "活动与行动能力",
+      "question": "W7",
+      "unit": "fraction",
+      "statistic": "samples",
+      "visible_rows": 1,
+      "used_rows": 1,
+      "status": "observed",
+      "capabilities": {
+        "generated_by_device": "originating_source_report_available_device_eligibility_unverified",
+        "exported": "observed_in_import",
+        "parse": "implemented",
+        "calculate": "observed",
+        "interpret": "descriptive_only",
+        "display": "supported"
+      },
+      "scope": {
+        "window_start": "2026-07-20T00:00:00+08:00",
+        "window_end": "2026-11-22T00:00:00+08:00",
+        "cutoff_time": "2026-11-22T00:00:00+08:00"
+      },
+      "streams": [
+        {
+          "source": "合成长时段手表",
+          "count": 1,
+          "window_days": 125,
+          "recorded_days": 1,
+          "period_value": 0.03,
+          "recorded_total": null,
+          "absolute_change": null,
+          "first_observed": "2026-11-19T18:10:00Z",
+          "last_observed": "2026-11-19T18:10:00Z",
+          "model_status": "descriptive_only",
+          "fact_id": "body:c4608efece001711d8d55e326b4e7f4a017aa4278e6094c3fcc2828820e21891"
+        }
+      ]
+    },
+    "walking_steadiness_fraction": {
+      "title": "步行稳定性",
+      "theme": "活动与行动能力",
+      "question": "W7",
+      "unit": "fraction",
+      "statistic": "estimate",
+      "visible_rows": 1,
+      "used_rows": 1,
+      "status": "observed",
+      "capabilities": {
+        "generated_by_device": "originating_source_report_available_device_eligibility_unverified",
+        "exported": "observed_in_import",
+        "parse": "implemented",
+        "calculate": "observed",
+        "interpret": "descriptive_only",
+        "display": "supported"
+      },
+      "scope": {
+        "window_start": "2026-07-20T00:00:00+08:00",
+        "window_end": "2026-11-22T00:00:00+08:00",
+        "cutoff_time": "2026-11-22T00:00:00+08:00"
+      },
+      "streams": [
+        {
+          "source": "合成长时段手表",
+          "count": 1,
+          "window_days": 125,
+          "recorded_days": 1,
+          "period_value": 0.8,
+          "recorded_total": null,
+          "absolute_change": null,
+          "first_observed": "2026-11-19T18:10:00Z",
+          "last_observed": "2026-11-19T18:10:00Z",
+          "model_status": "descriptive_only",
+          "fact_id": "body:88b953a8b879494d844c46483483701b8c4f41258463ad34246d3ae38ffe8b84"
+        }
+      ]
+    },
+    "body_mass_kg": {
+      "title": "体重",
+      "theme": "体重",
+      "question": "W5",
+      "unit": "kg",
+      "statistic": "daily",
+      "visible_rows": 118,
+      "used_rows": 118,
+      "status": "observed",
+      "capabilities": {
+        "generated_by_device": "originating_source_report_available_device_eligibility_unverified",
+        "exported": "observed_in_import",
+        "parse": "implemented",
+        "calculate": "observed",
+        "interpret": "descriptive_only",
+        "display": "supported"
+      },
+      "scope": {
+        "window_start": "2026-07-20T00:00:00+08:00",
+        "window_end": "2026-11-22T00:00:00+08:00",
+        "cutoff_time": "2026-11-22T00:00:00+08:00"
+      },
+      "streams": [
+        {
+          "source": "合成体重秤",
+          "count": 118,
+          "window_days": 125,
+          "recorded_days": 118,
+          "period_value": 69.397,
+          "recorded_total": null,
+          "absolute_change": null,
+          "first_observed": "2026-07-19T22:05:00Z",
+          "last_observed": "2026-11-20T22:05:00Z",
+          "model_status": "estimated",
+          "fact_id": "body:073f54e15dedfc8980465f9c64af4c00fae2a37280f3e3c971d4a8dd197840d4"
+        }
+      ]
+    },
+    "height_cm": {
+      "title": "身高",
+      "theme": "体重",
+      "question": "W5",
+      "unit": "cm",
+      "statistic": "samples",
+      "visible_rows": 1,
+      "used_rows": 1,
+      "status": "observed",
+      "capabilities": {
+        "generated_by_device": "originating_source_report_available_device_eligibility_unverified",
+        "exported": "observed_in_import",
+        "parse": "implemented",
+        "calculate": "observed",
+        "interpret": "descriptive_only",
+        "display": "supported"
+      },
+      "scope": {
+        "window_start": "2026-07-20T00:00:00+08:00",
+        "window_end": "2026-11-22T00:00:00+08:00",
+        "cutoff_time": "2026-11-22T00:00:00+08:00"
+      },
+      "streams": [
+        {
+          "source": "合成长时段手表",
+          "count": 1,
+          "window_days": 125,
+          "recorded_days": 1,
+          "period_value": 172.0,
+          "recorded_total": null,
+          "absolute_change": null,
+          "first_observed": "2026-11-19T18:10:00Z",
+          "last_observed": "2026-11-19T18:10:00Z",
+          "model_status": "descriptive_only",
+          "fact_id": "body:3fa038d4a7cde424beb4dfabbc4fa4d9481e1bab24de23a30d37b298609a7d42"
+        }
+      ]
+    },
+    "body_fat_fraction": {
+      "title": "体脂比例",
+      "theme": "体重",
+      "question": "W5",
+      "unit": "fraction",
+      "statistic": "samples",
+      "visible_rows": 1,
+      "used_rows": 1,
+      "status": "observed",
+      "capabilities": {
+        "generated_by_device": "originating_source_report_available_device_eligibility_unverified",
+        "exported": "observed_in_import",
+        "parse": "implemented",
+        "calculate": "observed",
+        "interpret": "descriptive_only",
+        "display": "supported"
+      },
+      "scope": {
+        "window_start": "2026-07-20T00:00:00+08:00",
+        "window_end": "2026-11-22T00:00:00+08:00",
+        "cutoff_time": "2026-11-22T00:00:00+08:00"
+      },
+      "streams": [
+        {
+          "source": "合成长时段手表",
+          "count": 1,
+          "window_days": 125,
+          "recorded_days": 1,
+          "period_value": 0.2,
+          "recorded_total": null,
+          "absolute_change": null,
+          "first_observed": "2026-11-19T18:10:00Z",
+          "last_observed": "2026-11-19T18:10:00Z",
+          "model_status": "descriptive_only",
+          "fact_id": "body:58506c9ecfdc4a8094fad71424b4bd7fb1e3800b9b1c0d9bf1750a10bd4d6ac3"
+        }
+      ]
+    },
+    "lean_body_mass_kg": {
+      "title": "瘦体重",
+      "theme": "体重",
+      "question": "W5",
+      "unit": "kg",
+      "statistic": "samples",
+      "visible_rows": 1,
+      "used_rows": 1,
+      "status": "observed",
+      "capabilities": {
+        "generated_by_device": "originating_source_report_available_device_eligibility_unverified",
+        "exported": "observed_in_import",
+        "parse": "implemented",
+        "calculate": "observed",
+        "interpret": "descriptive_only",
+        "display": "supported"
+      },
+      "scope": {
+        "window_start": "2026-07-20T00:00:00+08:00",
+        "window_end": "2026-11-22T00:00:00+08:00",
+        "cutoff_time": "2026-11-22T00:00:00+08:00"
+      },
+      "streams": [
+        {
+          "source": "合成长时段手表",
+          "count": 1,
+          "window_days": 125,
+          "recorded_days": 1,
+          "period_value": 55.0,
+          "recorded_total": null,
+          "absolute_change": null,
+          "first_observed": "2026-11-19T18:10:00Z",
+          "last_observed": "2026-11-19T18:10:00Z",
+          "model_status": "descriptive_only",
+          "fact_id": "body:90733db9197637eabbcce5bdd669ae195d62d488e130f4e919c019358ae2910d"
+        }
+      ]
+    },
+    "active_energy_kcal": {
+      "title": "活动能量",
+      "theme": "体重",
+      "question": "W5",
+      "unit": "kcal",
+      "statistic": "sum",
+      "visible_rows": 1,
+      "used_rows": 1,
+      "status": "observed",
+      "capabilities": {
+        "generated_by_device": "originating_source_report_available_device_eligibility_unverified",
+        "exported": "observed_in_import",
+        "parse": "implemented",
+        "calculate": "observed",
+        "interpret": "descriptive_only",
+        "display": "supported"
+      },
+      "scope": {
+        "window_start": "2026-07-20T00:00:00+08:00",
+        "window_end": "2026-11-22T00:00:00+08:00",
+        "cutoff_time": "2026-11-22T00:00:00+08:00"
+      },
+      "streams": [
+        {
+          "source": "合成长时段手表",
+          "count": 1,
+          "window_days": 125,
+          "recorded_days": 1,
+          "period_value": 230.0,
+          "recorded_total": 230.0,
+          "absolute_change": null,
+          "first_observed": "2026-11-19T18:10:00Z",
+          "last_observed": "2026-11-19T18:10:00Z",
+          "model_status": "descriptive_only",
+          "fact_id": "body:65d050d54311b74e831124f62c7a7f23a5e9bfb64e7c740020e74d75944f2674"
+        }
+      ]
+    },
+    "basal_energy_kcal": {
+      "title": "静息能量",
+      "theme": "体重",
+      "question": "W5",
+      "unit": "kcal",
+      "statistic": "sum",
+      "visible_rows": 1,
+      "used_rows": 1,
+      "status": "observed",
+      "capabilities": {
+        "generated_by_device": "originating_source_report_available_device_eligibility_unverified",
+        "exported": "observed_in_import",
+        "parse": "implemented",
+        "calculate": "observed",
+        "interpret": "descriptive_only",
+        "display": "supported"
+      },
+      "scope": {
+        "window_start": "2026-07-20T00:00:00+08:00",
+        "window_end": "2026-11-22T00:00:00+08:00",
+        "cutoff_time": "2026-11-22T00:00:00+08:00"
+      },
+      "streams": [
+        {
+          "source": "合成长时段手表",
+          "count": 1,
+          "window_days": 125,
+          "recorded_days": 1,
+          "period_value": 600.0,
+          "recorded_total": 600.0,
+          "absolute_change": null,
+          "first_observed": "2026-11-19T18:10:00Z",
+          "last_observed": "2026-11-19T18:10:00Z",
+          "model_status": "descriptive_only",
+          "fact_id": "body:3d63a2f404f95c4c639b43861ae247054d4ac9d029c31cb1e6be2a8ae9c2d86c"
+        }
+      ]
+    },
+    "dietary_energy_kcal": {
+      "title": "已记录饮食能量",
+      "theme": "体重",
+      "question": "W5",
+      "unit": "kcal",
+      "statistic": "intake",
+      "visible_rows": 1,
+      "used_rows": 1,
+      "status": "observed",
+      "capabilities": {
+        "generated_by_device": "originating_source_report_available_device_eligibility_unverified",
+        "exported": "observed_in_import",
+        "parse": "implemented",
+        "calculate": "observed",
+        "interpret": "descriptive_only",
+        "display": "supported"
+      },
+      "scope": {
+        "window_start": "2026-07-20T00:00:00+08:00",
+        "window_end": "2026-11-22T00:00:00+08:00",
+        "cutoff_time": "2026-11-22T00:00:00+08:00"
+      },
+      "streams": [
+        {
+          "source": "合成长时段手表",
+          "count": 1,
+          "window_days": 125,
+          "recorded_days": 1,
+          "period_value": 350.0,
+          "recorded_total": 350.0,
+          "absolute_change": null,
+          "first_observed": "2026-11-19T18:10:00Z",
+          "last_observed": "2026-11-19T18:10:00Z",
+          "model_status": "descriptive_only",
+          "fact_id": "body:f267b7649159ae7c7714d9b2ea16fc067390160fa58004ba6f2c73beb91c0fec"
+        }
+      ]
+    },
+    "dietary_protein_g": {
+      "title": "已记录蛋白质",
+      "theme": "体重",
+      "question": "W5",
+      "unit": "g",
+      "statistic": "intake",
+      "visible_rows": 1,
+      "used_rows": 1,
+      "status": "observed",
+      "capabilities": {
+        "generated_by_device": "originating_source_report_available_device_eligibility_unverified",
+        "exported": "observed_in_import",
+        "parse": "implemented",
+        "calculate": "observed",
+        "interpret": "descriptive_only",
+        "display": "supported"
+      },
+      "scope": {
+        "window_start": "2026-07-20T00:00:00+08:00",
+        "window_end": "2026-11-22T00:00:00+08:00",
+        "cutoff_time": "2026-11-22T00:00:00+08:00"
+      },
+      "streams": [
+        {
+          "source": "合成长时段手表",
+          "count": 1,
+          "window_days": 125,
+          "recorded_days": 1,
+          "period_value": 22.0,
+          "recorded_total": 22.0,
+          "absolute_change": null,
+          "first_observed": "2026-11-19T18:10:00Z",
+          "last_observed": "2026-11-19T18:10:00Z",
+          "model_status": "descriptive_only",
+          "fact_id": "body:cd0ed7ce8294abc0dc7f7a41f62a48a54d748841c0cb14d3b0c48ceb24b6d940"
+        }
+      ]
+    },
+    "dietary_carbohydrates_g": {
+      "title": "已记录碳水化合物",
+      "theme": "体重",
+      "question": "W5",
+      "unit": "g",
+      "statistic": "intake",
+      "visible_rows": 1,
+      "used_rows": 1,
+      "status": "observed",
+      "capabilities": {
+        "generated_by_device": "originating_source_report_available_device_eligibility_unverified",
+        "exported": "observed_in_import",
+        "parse": "implemented",
+        "calculate": "observed",
+        "interpret": "descriptive_only",
+        "display": "supported"
+      },
+      "scope": {
+        "window_start": "2026-07-20T00:00:00+08:00",
+        "window_end": "2026-11-22T00:00:00+08:00",
+        "cutoff_time": "2026-11-22T00:00:00+08:00"
+      },
+      "streams": [
+        {
+          "source": "合成长时段手表",
+          "count": 1,
+          "window_days": 125,
+          "recorded_days": 1,
+          "period_value": 36.0,
+          "recorded_total": 36.0,
+          "absolute_change": null,
+          "first_observed": "2026-11-19T18:10:00Z",
+          "last_observed": "2026-11-19T18:10:00Z",
+          "model_status": "descriptive_only",
+          "fact_id": "body:2f247d0c1dcb9ed98eed1ae40316d65107a0d668b50119df2ff7b638da68924c"
+        }
+      ]
+    },
+    "dietary_fat_g": {
+      "title": "已记录脂肪",
+      "theme": "体重",
+      "question": "W5",
+      "unit": "g",
+      "statistic": "intake",
+      "visible_rows": 1,
+      "used_rows": 1,
+      "status": "observed",
+      "capabilities": {
+        "generated_by_device": "originating_source_report_available_device_eligibility_unverified",
+        "exported": "observed_in_import",
+        "parse": "implemented",
+        "calculate": "observed",
+        "interpret": "descriptive_only",
+        "display": "supported"
+      },
+      "scope": {
+        "window_start": "2026-07-20T00:00:00+08:00",
+        "window_end": "2026-11-22T00:00:00+08:00",
+        "cutoff_time": "2026-11-22T00:00:00+08:00"
+      },
+      "streams": [
+        {
+          "source": "合成长时段手表",
+          "count": 1,
+          "window_days": 125,
+          "recorded_days": 1,
+          "period_value": 12.0,
+          "recorded_total": 12.0,
+          "absolute_change": null,
+          "first_observed": "2026-11-19T18:10:00Z",
+          "last_observed": "2026-11-19T18:10:00Z",
+          "model_status": "descriptive_only",
+          "fact_id": "body:70219673c4e1ce59de53541dce6e6adc38e46c862f84f4adab901dc2266099d6"
+        }
+      ]
+    },
+    "dietary_water_ml": {
+      "title": "已记录饮水",
+      "theme": "体重",
+      "question": "W5",
+      "unit": "mL",
+      "statistic": "intake",
+      "visible_rows": 1,
+      "used_rows": 1,
+      "status": "observed",
+      "capabilities": {
+        "generated_by_device": "originating_source_report_available_device_eligibility_unverified",
+        "exported": "observed_in_import",
+        "parse": "implemented",
+        "calculate": "observed",
+        "interpret": "descriptive_only",
+        "display": "supported"
+      },
+      "scope": {
+        "window_start": "2026-07-20T00:00:00+08:00",
+        "window_end": "2026-11-22T00:00:00+08:00",
+        "cutoff_time": "2026-11-22T00:00:00+08:00"
+      },
+      "streams": [
+        {
+          "source": "合成长时段手表",
+          "count": 1,
+          "window_days": 125,
+          "recorded_days": 1,
+          "period_value": 260.0,
+          "recorded_total": 260.0,
+          "absolute_change": null,
+          "first_observed": "2026-11-19T18:10:00Z",
+          "last_observed": "2026-11-19T18:10:00Z",
+          "model_status": "descriptive_only",
+          "fact_id": "body:ec2a2756883c41112466b25626e9187ed91e5051b2e10cdfc72c63c256be7c27"
+        }
+      ]
+    },
+    "dietary_caffeine_mg": {
+      "title": "已记录咖啡因",
+      "theme": "体重",
+      "question": "W5",
+      "unit": "mg",
+      "statistic": "intake",
+      "visible_rows": 1,
+      "used_rows": 1,
+      "status": "observed",
+      "capabilities": {
+        "generated_by_device": "originating_source_report_available_device_eligibility_unverified",
+        "exported": "observed_in_import",
+        "parse": "implemented",
+        "calculate": "observed",
+        "interpret": "descriptive_only",
+        "display": "supported"
+      },
+      "scope": {
+        "window_start": "2026-07-20T00:00:00+08:00",
+        "window_end": "2026-11-22T00:00:00+08:00",
+        "cutoff_time": "2026-11-22T00:00:00+08:00"
+      },
+      "streams": [
+        {
+          "source": "合成长时段手表",
+          "count": 1,
+          "window_days": 125,
+          "recorded_days": 1,
+          "period_value": 80.0,
+          "recorded_total": 80.0,
+          "absolute_change": null,
+          "first_observed": "2026-11-19T18:10:00Z",
+          "last_observed": "2026-11-19T18:10:00Z",
+          "model_status": "descriptive_only",
+          "fact_id": "body:d8835a9ecc0b31fcf1aa58226bec23fa029a94c2da058f522061331dda6e5cb6"
+        }
+      ]
+    },
+    "daylight_minutes": {
+      "title": "日照时长",
+      "theme": "环境",
+      "question": "W6",
+      "unit": "min",
+      "statistic": "sum",
+      "visible_rows": 1,
+      "used_rows": 1,
+      "status": "observed",
+      "capabilities": {
+        "generated_by_device": "originating_source_report_available_device_eligibility_unverified",
+        "exported": "observed_in_import",
+        "parse": "implemented",
+        "calculate": "observed",
+        "interpret": "descriptive_only",
+        "display": "supported"
+      },
+      "scope": {
+        "window_start": "2026-07-20T00:00:00+08:00",
+        "window_end": "2026-11-22T00:00:00+08:00",
+        "cutoff_time": "2026-11-22T00:00:00+08:00"
+      },
+      "streams": [
+        {
+          "source": "合成长时段手表",
+          "count": 1,
+          "window_days": 125,
+          "recorded_days": 1,
+          "period_value": 18.0,
+          "recorded_total": 18.0,
+          "absolute_change": null,
+          "first_observed": "2026-11-19T18:10:00Z",
+          "last_observed": "2026-11-19T18:10:00Z",
+          "model_status": "descriptive_only",
+          "fact_id": "body:a0fa14dbdb47b2d9516547932be7053e185216628c08dc8fc0c1725581ca01f9"
+        }
+      ]
+    },
+    "environmental_audio_dba": {
+      "title": "环境声音暴露",
+      "theme": "环境",
+      "question": "W6",
+      "unit": "dBASPL",
+      "statistic": "sound",
+      "visible_rows": 2,
+      "used_rows": 2,
+      "status": "observed",
+      "capabilities": {
+        "generated_by_device": "originating_source_report_available_device_eligibility_unverified",
+        "exported": "observed_in_import",
+        "parse": "implemented",
+        "calculate": "observed",
+        "interpret": "descriptive_only",
+        "display": "supported"
+      },
+      "scope": {
+        "window_start": "2026-07-20T00:00:00+08:00",
+        "window_end": "2026-11-22T00:00:00+08:00",
+        "cutoff_time": "2026-11-22T00:00:00+08:00"
+      },
+      "streams": [
+        {
+          "source": "合成长时段手表",
+          "count": 1,
+          "window_days": 125,
+          "recorded_days": 1,
+          "period_value": 77.40362689494243,
+          "recorded_total": null,
+          "absolute_change": null,
+          "first_observed": "2026-11-19T18:20:00Z",
+          "last_observed": "2026-11-19T18:20:00Z",
+          "model_status": "descriptive_only",
+          "fact_id": "body:7bfad27953d5f145192cbf085eb454a02e96f84cd6daa07c26ac3667a55be45d"
+        }
+      ]
+    },
+    "headphone_audio_dba": {
+      "title": "耳机声音暴露",
+      "theme": "环境",
+      "question": "W6",
+      "unit": "dBASPL",
+      "statistic": "sound",
+      "visible_rows": 1,
+      "used_rows": 1,
+      "status": "observed",
+      "capabilities": {
+        "generated_by_device": "originating_source_report_available_device_eligibility_unverified",
+        "exported": "observed_in_import",
+        "parse": "implemented",
+        "calculate": "observed",
+        "interpret": "descriptive_only",
+        "display": "supported"
+      },
+      "scope": {
+        "window_start": "2026-07-20T00:00:00+08:00",
+        "window_end": "2026-11-22T00:00:00+08:00",
+        "cutoff_time": "2026-11-22T00:00:00+08:00"
+      },
+      "streams": [
+        {
+          "source": "合成长时段手表",
+          "count": 1,
+          "window_days": 125,
+          "recorded_days": 1,
+          "period_value": 73.0,
+          "recorded_total": null,
+          "absolute_change": null,
+          "first_observed": "2026-11-19T18:10:00Z",
+          "last_observed": "2026-11-19T18:10:00Z",
+          "model_status": "descriptive_only",
+          "fact_id": "body:c8fdfca29b941336b2abe867d66fb01fd43bddb04faec6958db61848d91a7679"
+        }
+      ]
+    },
+    "menstrual_flow": {
+      "title": "经期流量日志",
+      "theme": "周期与症状",
+      "question": "W8",
+      "unit": "次",
+      "statistic": "event",
+      "visible_rows": 1,
+      "used_rows": 1,
+      "status": "observed",
+      "capabilities": {
+        "generated_by_device": "originating_source_report_available_device_eligibility_unverified",
+        "exported": "observed_in_import",
+        "parse": "implemented",
+        "calculate": "observed",
+        "interpret": "descriptive_only",
+        "display": "supported"
+      },
+      "scope": {
+        "window_start": "2026-07-20T00:00:00+08:00",
+        "window_end": "2026-11-22T00:00:00+08:00",
+        "cutoff_time": "2026-11-22T00:00:00+08:00"
+      },
+      "streams": [
+        {
+          "source": "合成长时段手表",
+          "count": 1,
+          "window_days": 125,
+          "recorded_days": 1,
+          "period_value": 1,
+          "recorded_total": 1,
+          "absolute_change": null,
+          "first_observed": "2026-11-19T18:00:00Z",
+          "last_observed": "2026-11-19T18:00:00Z",
+          "model_status": "descriptive_only",
+          "fact_id": "body:f3ca158bfe156e7a9c301faeb229a7cb997d04809cb50c425c1f8324322cef86"
+        }
+      ]
+    },
+    "intermenstrual_bleeding": {
+      "title": "经间出血记录",
+      "theme": "周期与症状",
+      "question": "W8",
+      "unit": "次",
+      "statistic": "event",
+      "visible_rows": 1,
+      "used_rows": 1,
+      "status": "observed",
+      "capabilities": {
+        "generated_by_device": "originating_source_report_available_device_eligibility_unverified",
+        "exported": "observed_in_import",
+        "parse": "implemented",
+        "calculate": "observed",
+        "interpret": "descriptive_only",
+        "display": "supported"
+      },
+      "scope": {
+        "window_start": "2026-07-20T00:00:00+08:00",
+        "window_end": "2026-11-22T00:00:00+08:00",
+        "cutoff_time": "2026-11-22T00:00:00+08:00"
+      },
+      "streams": [
+        {
+          "source": "合成长时段手表",
+          "count": 1,
+          "window_days": 125,
+          "recorded_days": 1,
+          "period_value": 1,
+          "recorded_total": 1,
+          "absolute_change": null,
+          "first_observed": "2026-11-19T18:00:00Z",
+          "last_observed": "2026-11-19T18:00:00Z",
+          "model_status": "descriptive_only",
+          "fact_id": "body:c42af6ca608c1955ce2c61d9c53ba031619aa307d8b251c0cc82ca390d5500a8"
+        }
+      ]
+    },
+    "cervical_mucus_quality": {
+      "title": "宫颈黏液记录",
+      "theme": "周期与症状",
+      "question": "W8",
+      "unit": "次",
+      "statistic": "event",
+      "visible_rows": 1,
+      "used_rows": 1,
+      "status": "observed",
+      "capabilities": {
+        "generated_by_device": "originating_source_report_available_device_eligibility_unverified",
+        "exported": "observed_in_import",
+        "parse": "implemented",
+        "calculate": "observed",
+        "interpret": "descriptive_only",
+        "display": "supported"
+      },
+      "scope": {
+        "window_start": "2026-07-20T00:00:00+08:00",
+        "window_end": "2026-11-22T00:00:00+08:00",
+        "cutoff_time": "2026-11-22T00:00:00+08:00"
+      },
+      "streams": [
+        {
+          "source": "合成长时段手表",
+          "count": 1,
+          "window_days": 125,
+          "recorded_days": 1,
+          "period_value": 1,
+          "recorded_total": 1,
+          "absolute_change": null,
+          "first_observed": "2026-11-19T18:00:00Z",
+          "last_observed": "2026-11-19T18:00:00Z",
+          "model_status": "descriptive_only",
+          "fact_id": "body:f39a656c079586627a5aa7308a238b89c23714f85bdc5f207ac02c975ce874ce"
+        }
+      ]
+    },
+    "ovulation_test_result": {
+      "title": "排卵测试记录",
+      "theme": "周期与症状",
+      "question": "W8",
+      "unit": "次",
+      "statistic": "event",
+      "visible_rows": 1,
+      "used_rows": 1,
+      "status": "observed",
+      "capabilities": {
+        "generated_by_device": "originating_source_report_available_device_eligibility_unverified",
+        "exported": "observed_in_import",
+        "parse": "implemented",
+        "calculate": "observed",
+        "interpret": "descriptive_only",
+        "display": "supported"
+      },
+      "scope": {
+        "window_start": "2026-07-20T00:00:00+08:00",
+        "window_end": "2026-11-22T00:00:00+08:00",
+        "cutoff_time": "2026-11-22T00:00:00+08:00"
+      },
+      "streams": [
+        {
+          "source": "合成长时段手表",
+          "count": 1,
+          "window_days": 125,
+          "recorded_days": 1,
+          "period_value": 1,
+          "recorded_total": 1,
+          "absolute_change": null,
+          "first_observed": "2026-11-19T18:00:00Z",
+          "last_observed": "2026-11-19T18:00:00Z",
+          "model_status": "descriptive_only",
+          "fact_id": "body:c2502f60c856d4faf09abe0dcb9db6efe8df7d22eb06f2644fa3428d24f05ebe"
+        }
+      ]
+    },
+    "menstrual_cramps": {
+      "title": "经期腹痛日志（既有来源字段）",
+      "theme": "周期与症状",
+      "question": "W8",
+      "unit": "次",
+      "statistic": "event",
+      "visible_rows": 1,
+      "used_rows": 1,
+      "status": "observed",
+      "capabilities": {
+        "generated_by_device": "originating_source_report_available_device_eligibility_unverified",
+        "exported": "observed_in_import",
+        "parse": "implemented",
+        "calculate": "observed",
+        "interpret": "descriptive_only",
+        "display": "supported"
+      },
+      "scope": {
+        "window_start": "2026-07-20T00:00:00+08:00",
+        "window_end": "2026-11-22T00:00:00+08:00",
+        "cutoff_time": "2026-11-22T00:00:00+08:00"
+      },
+      "streams": [
+        {
+          "source": "合成长时段手表",
+          "count": 1,
+          "window_days": 125,
+          "recorded_days": 1,
+          "period_value": 1,
+          "recorded_total": 1,
+          "absolute_change": null,
+          "first_observed": "2026-11-19T18:00:00Z",
+          "last_observed": "2026-11-19T18:00:00Z",
+          "model_status": "descriptive_only",
+          "fact_id": "body:12a80462e86841cc72916a5d3a3284f0b55dce19f7870a27b41b03c6989853ad"
+        }
+      ]
+    },
+    "abdominal_cramps": {
+      "title": "腹痛或腹部痉挛日志",
+      "theme": "周期与症状",
+      "question": "W8",
+      "unit": "次",
+      "statistic": "event",
+      "visible_rows": 1,
+      "used_rows": 1,
+      "status": "observed",
+      "capabilities": {
+        "generated_by_device": "originating_source_report_available_device_eligibility_unverified",
+        "exported": "observed_in_import",
+        "parse": "implemented",
+        "calculate": "observed",
+        "interpret": "descriptive_only",
+        "display": "supported"
+      },
+      "scope": {
+        "window_start": "2026-07-20T00:00:00+08:00",
+        "window_end": "2026-11-22T00:00:00+08:00",
+        "cutoff_time": "2026-11-22T00:00:00+08:00"
+      },
+      "streams": [
+        {
+          "source": "合成长时段手表",
+          "count": 1,
+          "window_days": 125,
+          "recorded_days": 1,
+          "period_value": 1,
+          "recorded_total": 1,
+          "absolute_change": null,
+          "first_observed": "2026-11-19T18:00:00Z",
+          "last_observed": "2026-11-19T18:00:00Z",
+          "model_status": "descriptive_only",
+          "fact_id": "body:308416b982e39003761884b0a7b94951ab38fc753d7bd13519da335b125273c5"
+        }
+      ]
+    },
+    "number_of_times_fallen": {
+      "title": "已记录跌倒次数",
+      "theme": "健康与安全事件",
+      "question": "E",
+      "unit": "count",
+      "statistic": "sum",
+      "visible_rows": 1,
+      "used_rows": 1,
+      "status": "observed",
+      "capabilities": {
+        "generated_by_device": "originating_source_report_available_device_eligibility_unverified",
+        "exported": "observed_in_import",
+        "parse": "implemented",
+        "calculate": "observed",
+        "interpret": "descriptive_only",
+        "display": "supported"
+      },
+      "scope": {
+        "window_start": "2026-07-20T00:00:00+08:00",
+        "window_end": "2026-11-22T00:00:00+08:00",
+        "cutoff_time": "2026-11-22T00:00:00+08:00"
+      },
+      "streams": [
+        {
+          "source": "合成长时段手表",
+          "count": 1,
+          "window_days": 125,
+          "recorded_days": 1,
+          "period_value": 1.0,
+          "recorded_total": 1.0,
+          "absolute_change": null,
+          "first_observed": "2026-11-19T18:10:00Z",
+          "last_observed": "2026-11-19T18:10:00Z",
+          "model_status": "descriptive_only",
+          "fact_id": "body:b2a6df0f49efad2a409b8e4f96ce2093b60f011c3da85e2ad10c111bbd1cdc3b"
+        }
+      ]
+    },
+    "sleep_apnea_event": {
+      "title": "睡眠呼吸暂停通知",
+      "theme": "健康与安全事件",
+      "question": "E",
+      "unit": "次",
+      "statistic": "event",
+      "visible_rows": 1,
+      "used_rows": 1,
+      "status": "observed",
+      "capabilities": {
+        "generated_by_device": "originating_source_report_available_device_eligibility_unverified",
+        "exported": "observed_in_import",
+        "parse": "implemented",
+        "calculate": "observed",
+        "interpret": "descriptive_only",
+        "display": "supported"
+      },
+      "scope": {
+        "window_start": "2026-07-20T00:00:00+08:00",
+        "window_end": "2026-11-22T00:00:00+08:00",
+        "cutoff_time": "2026-11-22T00:00:00+08:00"
+      },
+      "streams": [
+        {
+          "source": "合成长时段手表",
+          "count": 1,
+          "window_days": 125,
+          "recorded_days": 1,
+          "period_value": 1,
+          "recorded_total": 1,
+          "absolute_change": null,
+          "first_observed": "2026-11-19T18:00:00Z",
+          "last_observed": "2026-11-19T18:00:00Z",
+          "model_status": "descriptive_only",
+          "fact_id": "body:a4f877e283829f606ef2f3301ce40254b4ffd63746ef5815c5e6b6395ed8d20e"
+        }
+      ]
+    },
+    "high_hr_event": {
+      "title": "高心率通知",
+      "theme": "健康与安全事件",
+      "question": "E",
+      "unit": "次",
+      "statistic": "event",
+      "visible_rows": 1,
+      "used_rows": 1,
+      "status": "observed",
+      "capabilities": {
+        "generated_by_device": "originating_source_report_available_device_eligibility_unverified",
+        "exported": "observed_in_import",
+        "parse": "implemented",
+        "calculate": "observed",
+        "interpret": "descriptive_only",
+        "display": "supported"
+      },
+      "scope": {
+        "window_start": "2026-07-20T00:00:00+08:00",
+        "window_end": "2026-11-22T00:00:00+08:00",
+        "cutoff_time": "2026-11-22T00:00:00+08:00"
+      },
+      "streams": [
+        {
+          "source": "合成长时段手表",
+          "count": 1,
+          "window_days": 125,
+          "recorded_days": 1,
+          "period_value": 1,
+          "recorded_total": 1,
+          "absolute_change": null,
+          "first_observed": "2026-11-19T18:00:00Z",
+          "last_observed": "2026-11-19T18:00:00Z",
+          "model_status": "descriptive_only",
+          "fact_id": "body:7369559ecd7f991b93bcea689ed3bab10cd96776af178702f46d99f99522af7a"
+        }
+      ]
+    },
+    "low_hr_event": {
+      "title": "低心率通知",
+      "theme": "健康与安全事件",
+      "question": "E",
+      "unit": "次",
+      "statistic": "event",
+      "visible_rows": 1,
+      "used_rows": 1,
+      "status": "observed",
+      "capabilities": {
+        "generated_by_device": "originating_source_report_available_device_eligibility_unverified",
+        "exported": "observed_in_import",
+        "parse": "implemented",
+        "calculate": "observed",
+        "interpret": "descriptive_only",
+        "display": "supported"
+      },
+      "scope": {
+        "window_start": "2026-07-20T00:00:00+08:00",
+        "window_end": "2026-11-22T00:00:00+08:00",
+        "cutoff_time": "2026-11-22T00:00:00+08:00"
+      },
+      "streams": [
+        {
+          "source": "合成长时段手表",
+          "count": 1,
+          "window_days": 125,
+          "recorded_days": 1,
+          "period_value": 1,
+          "recorded_total": 1,
+          "absolute_change": null,
+          "first_observed": "2026-11-19T18:00:00Z",
+          "last_observed": "2026-11-19T18:00:00Z",
+          "model_status": "descriptive_only",
+          "fact_id": "body:7c3c7ece5e506e4d4e73ca809531fb92ed0b2bcf12bf8d1af9183f9ae8879cbf"
+        }
+      ]
+    },
+    "irregular_rhythm_event": {
+      "title": "心律不齐通知",
+      "theme": "健康与安全事件",
+      "question": "E",
+      "unit": "次",
+      "statistic": "event",
+      "visible_rows": 1,
+      "used_rows": 1,
+      "status": "observed",
+      "capabilities": {
+        "generated_by_device": "originating_source_report_available_device_eligibility_unverified",
+        "exported": "observed_in_import",
+        "parse": "implemented",
+        "calculate": "observed",
+        "interpret": "descriptive_only",
+        "display": "supported"
+      },
+      "scope": {
+        "window_start": "2026-07-20T00:00:00+08:00",
+        "window_end": "2026-11-22T00:00:00+08:00",
+        "cutoff_time": "2026-11-22T00:00:00+08:00"
+      },
+      "streams": [
+        {
+          "source": "合成长时段手表",
+          "count": 1,
+          "window_days": 125,
+          "recorded_days": 1,
+          "period_value": 1,
+          "recorded_total": 1,
+          "absolute_change": null,
+          "first_observed": "2026-11-19T18:00:00Z",
+          "last_observed": "2026-11-19T18:00:00Z",
+          "model_status": "descriptive_only",
+          "fact_id": "body:1bddfa4bb27d6f3f69a917201bbac7775b7d5bf28cac8f81dee9a2c398527a50"
+        }
+      ]
+    },
+    "walking_steadiness_event": {
+      "title": "步行稳定性通知",
+      "theme": "健康与安全事件",
+      "question": "E",
+      "unit": "次",
+      "statistic": "event",
+      "visible_rows": 1,
+      "used_rows": 1,
+      "status": "observed",
+      "capabilities": {
+        "generated_by_device": "originating_source_report_available_device_eligibility_unverified",
+        "exported": "observed_in_import",
+        "parse": "implemented",
+        "calculate": "observed",
+        "interpret": "descriptive_only",
+        "display": "supported"
+      },
+      "scope": {
+        "window_start": "2026-07-20T00:00:00+08:00",
+        "window_end": "2026-11-22T00:00:00+08:00",
+        "cutoff_time": "2026-11-22T00:00:00+08:00"
+      },
+      "streams": [
+        {
+          "source": "合成长时段手表",
+          "count": 1,
+          "window_days": 125,
+          "recorded_days": 1,
+          "period_value": 1,
+          "recorded_total": 1,
+          "absolute_change": null,
+          "first_observed": "2026-11-19T18:00:00Z",
+          "last_observed": "2026-11-19T18:00:00Z",
+          "model_status": "descriptive_only",
+          "fact_id": "body:d5c91c712d828a7153590c97c023f0c95a7c5e975c3947e5fd94223d639ecf60"
+        }
+      ]
+    },
+    "environmental_audio_event": {
+      "title": "环境声音通知",
+      "theme": "健康与安全事件",
+      "question": "E",
+      "unit": "次",
+      "statistic": "event",
+      "visible_rows": 1,
+      "used_rows": 1,
+      "status": "observed",
+      "capabilities": {
+        "generated_by_device": "originating_source_report_available_device_eligibility_unverified",
+        "exported": "observed_in_import",
+        "parse": "implemented",
+        "calculate": "observed",
+        "interpret": "descriptive_only",
+        "display": "supported"
+      },
+      "scope": {
+        "window_start": "2026-07-20T00:00:00+08:00",
+        "window_end": "2026-11-22T00:00:00+08:00",
+        "cutoff_time": "2026-11-22T00:00:00+08:00"
+      },
+      "streams": [
+        {
+          "source": "合成长时段手表",
+          "count": 1,
+          "window_days": 125,
+          "recorded_days": 1,
+          "period_value": 1,
+          "recorded_total": 1,
+          "absolute_change": null,
+          "first_observed": "2026-11-19T18:00:00Z",
+          "last_observed": "2026-11-19T18:00:00Z",
+          "model_status": "descriptive_only",
+          "fact_id": "body:cfea7e8e738c2bff363b4cdfef59e84c2ced5d83cd773b6b7cc3c7d7dab48427"
+        }
+      ]
+    },
+    "headphone_audio_event": {
+      "title": "耳机声音通知",
+      "theme": "健康与安全事件",
+      "question": "E",
+      "unit": "次",
+      "statistic": "event",
+      "visible_rows": 1,
+      "used_rows": 1,
+      "status": "observed",
+      "capabilities": {
+        "generated_by_device": "originating_source_report_available_device_eligibility_unverified",
+        "exported": "observed_in_import",
+        "parse": "implemented",
+        "calculate": "observed",
+        "interpret": "descriptive_only",
+        "display": "supported"
+      },
+      "scope": {
+        "window_start": "2026-07-20T00:00:00+08:00",
+        "window_end": "2026-11-22T00:00:00+08:00",
+        "cutoff_time": "2026-11-22T00:00:00+08:00"
+      },
+      "streams": [
+        {
+          "source": "合成长时段手表",
+          "count": 1,
+          "window_days": 125,
+          "recorded_days": 1,
+          "period_value": 1,
+          "recorded_total": 1,
+          "absolute_change": null,
+          "first_observed": "2026-11-19T18:00:00Z",
+          "last_observed": "2026-11-19T18:00:00Z",
+          "model_status": "descriptive_only",
+          "fact_id": "body:e5bccdea698abc0e569dda522a44bd9090c02d5f94062ee86f89907d95d97291"
+        }
+      ]
+    }
+  }
+}

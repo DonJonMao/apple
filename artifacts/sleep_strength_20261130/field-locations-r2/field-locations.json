@@ -1,0 +1,1545 @@
+{
+  "synthetic_only": true,
+  "import": {
+    "data": "synthetic_only",
+    "records_inserted": 761,
+    "records_seen": 761,
+    "import_errors": 0,
+    "range_start": "2026-07-20T00:00:00+08:00",
+    "cutoff": "2026-11-22T00:00:00+08:00",
+    "rng_seed": 629,
+    "rhr_slope_per_day": -0.023,
+    "conditional_sdnn_per_sleep_hour": 3.1
+  },
+  "report_id": "c193ffed1f351f73ea1b94bd8dc6aded72e975d24b006dfc432816a2662fafdd",
+  "field_count": 57,
+  "missing_report_fields": [],
+  "fields": [
+    {
+      "metric": "heart_rate_bpm",
+      "title": "普通心率",
+      "unit": "count/min",
+      "page_entry": "身体 → 切换主题或指标 → 心率 → 普通心率",
+      "aggregation": "samples",
+      "question": "W3",
+      "report_entry": "复盘 → 周月复盘 → 全部轨迹 → 普通心率",
+      "actual_report_series": [
+        {
+          "series_id": "e038e56a15c7ae333db3ceeaed36353071cf0853f9b851015754d1b1bd21e7ac",
+          "source_identity": [
+            "合成手表",
+            "synthetic-watch",
+            null,
+            "synthetic-v1"
+          ],
+          "recorded_points": 35,
+          "description": "普通心率仅有 2 个有效周期，按实际日期查看，尚不足以概括多期走势。2026-10-18 80.0 bpm → 2026-11-01 80.0 bpm。上期 80.5 bpm → 本期 80.0 bpm（−0.5 bpm），仍在本期之前的记录范围内。"
+        },
+        {
+          "series_id": "83592f2b03960ab5d93b53f065fa4b87f3a677300021103c1799eaedff8c6708",
+          "source_identity": [
+            "合成长时段手表",
+            "合成设备 S",
+            "fixed synthetic protocol",
+            "fixture-2"
+          ],
+          "recorded_points": 1,
+          "description": "普通心率仅有 1 个有效周期，按实际日期查看，尚不足以概括多期走势。本期或上期没有可比记录，环比留空。本期仅有 1 个完整记录日用于比较，不代表其余日期。"
+        }
+      ],
+      "source_method_limit": "机会性测量只描述已记录样本。",
+      "new_sleep_strength_exposure": false,
+      "new_training_rule_permission": false,
+      "independent_device_or_human_validity": "not_established_by_synthetic_import"
+    },
+    {
+      "metric": "workout_heart_rate_bpm",
+      "title": "运动心率",
+      "unit": "count/min",
+      "page_entry": "身体 → 切换主题或指标 → 有氧 → 运动心率",
+      "aggregation": "samples",
+      "question": "W3",
+      "report_entry": "复盘 → 周月复盘 → 全部轨迹 → 运动心率",
+      "actual_report_series": [
+        {
+          "series_id": "84d52652575757672d02d934e64dbbdfd493593ee78910792fe90f56e00d446e",
+          "source_identity": [
+            "合成长时段手表",
+            "合成设备 S",
+            "fixed synthetic protocol",
+            "fixture-2"
+          ],
+          "recorded_points": 1,
+          "description": "运动心率仅有 1 个有效周期，按实际日期查看，尚不足以概括多期走势。本期或上期没有可比记录，环比留空。本期仅有 1 个完整记录日用于比较，不代表其余日期。"
+        }
+      ],
+      "source_method_limit": "按实际运动区间关联；同负荷和运动类型才可比较。",
+      "new_sleep_strength_exposure": false,
+      "new_training_rule_permission": false,
+      "independent_device_or_human_validity": "not_established_by_synthetic_import"
+    },
+    {
+      "metric": "resting_heart_rate_bpm",
+      "title": "日静息心率",
+      "unit": "count/min",
+      "page_entry": "身体 → 切换主题或指标 → 心率 → 日静息心率",
+      "aggregation": "daily",
+      "question": "W3",
+      "report_entry": "复盘 → 周月复盘 → 全部轨迹 → 日静息心率",
+      "actual_report_series": [
+        {
+          "series_id": "83c63b4f6f15d10a8dc365187e3bce8e8f4780f926753c3cd3ecd0e5d0ed9e07",
+          "source_identity": [
+            "合成手表",
+            "synthetic-watch",
+            null,
+            "synthetic-v1"
+          ],
+          "recorded_points": 35,
+          "description": "日静息心率仅有 2 个有效周期，按实际日期查看，尚不足以概括多期走势。2026-10-18 59.0 bpm → 2026-11-01 59.0 bpm。上期 59.0 bpm → 本期 59.0 bpm（+0.0 bpm），仍在本期之前的记录范围内。"
+        },
+        {
+          "series_id": "80c0671c3e8ffee60c3d639c785ab729005eedf5dafea81d638ab5f04219ff45",
+          "source_identity": [
+            "合成长时段手表",
+            "合成设备 S",
+            "固定晨间",
+            "fixture-2"
+          ],
+          "recorded_points": 118,
+          "description": "日静息心率在已记录的 5 个有效周期中逐次回落，共有 4 次相邻下降、0 次持平；64.6 bpm → 62.0 bpm。上期 63.1 bpm → 本期 62.0 bpm（−1.1 bpm），仍在本期之前的记录范围内。本期仅有 20 个完整记录日用于比较，不代表其余日期。"
+        }
+      ],
+      "source_method_limit": "设备报告的日静息字段，与普通心率分开。",
+      "new_sleep_strength_exposure": false,
+      "new_training_rule_permission": false,
+      "independent_device_or_human_validity": "not_established_by_synthetic_import"
+    },
+    {
+      "metric": "hrv_sdnn_ms",
+      "title": "心率变异性 SDNN",
+      "unit": "ms",
+      "page_entry": "身体 → 切换主题或指标 → 心率 → 心率变异性 SDNN",
+      "aggregation": "daily",
+      "question": "W3",
+      "report_entry": "复盘 → 周月复盘 → 全部轨迹 → 心率变异性 SDNN",
+      "actual_report_series": [
+        {
+          "series_id": "6bf30b547a8b0309d7015cfa010957c55207f081476ffa88e1c0d042756eb44b",
+          "source_identity": [
+            "合成手表",
+            "synthetic-watch",
+            "context:{\"sampling_mode\": \"background\"}",
+            "synthetic-v1"
+          ],
+          "recorded_points": 35,
+          "description": "心率变异性 SDNN仅有 2 个有效周期，按实际日期查看，尚不足以概括多期走势。2026-10-18 45.0 ms → 2026-11-01 45.0 ms。上期 45.0 ms → 本期 45.0 ms（+0.0 ms），仍在本期之前的记录范围内。"
+        },
+        {
+          "series_id": "4f7507316c96abd511a52762a4f3874084f70245bd9f1975765930826cd85df0",
+          "source_identity": [
+            "合成长时段手表",
+            "合成设备 S",
+            "固定晨间",
+            "fixture-2"
+          ],
+          "recorded_points": 118,
+          "description": "心率变异性 SDNN分两段看：2026-07-20—2026-08-01 40.7 ms → 40.4 ms，逐次回落；2026-08-01—2026-11-01 40.4 ms → 41.8 ms，逐次抬升。这是实际记录中的转向，不能据此确认长期恢复或衰退。上期 41.5 ms → 本期 41.8 ms（+0.3 ms），仍在本期之前的记录范围内。本期仅有 20 个完整记录日用于比较，不代表其余日期。"
+        }
+      ],
+      "source_method_limit": "日代表值等权；记录时段和测量条件会影响比较。",
+      "new_sleep_strength_exposure": false,
+      "new_training_rule_permission": false,
+      "independent_device_or_human_validity": "not_established_by_synthetic_import"
+    },
+    {
+      "metric": "walking_heart_rate_bpm",
+      "title": "步行平均心率",
+      "unit": "count/min",
+      "page_entry": "身体 → 切换主题或指标 → 有氧 → 步行平均心率",
+      "aggregation": "daily",
+      "question": "W3",
+      "report_entry": "复盘 → 周月复盘 → 全部轨迹 → 步行平均心率",
+      "actual_report_series": [
+        {
+          "series_id": "0f984d8d453b27c94e3b189cb8a7b854dd57a90fc533ba276169396404ebd008",
+          "source_identity": [
+            "合成长时段手表",
+            "合成设备 S",
+            "fixed synthetic protocol",
+            "fixture-2"
+          ],
+          "recorded_points": 1,
+          "description": "步行平均心率仅有 1 个有效周期，按实际日期查看，尚不足以概括多期走势。本期或上期没有可比记录，环比留空。本期仅有 1 个完整记录日用于比较，不代表其余日期。"
+        }
+      ],
+      "source_method_limit": "步速、路线与负荷会影响步行心率。",
+      "new_sleep_strength_exposure": false,
+      "new_training_rule_permission": false,
+      "independent_device_or_human_validity": "not_established_by_synthetic_import"
+    },
+    {
+      "metric": "heart_rate_recovery_1m",
+      "title": "一分钟心率恢复",
+      "unit": "count",
+      "page_entry": "身体 → 切换主题或指标 → 有氧 → 一分钟心率恢复",
+      "aggregation": "estimate",
+      "question": "W3",
+      "report_entry": "复盘 → 周月复盘 → 全部轨迹 → 一分钟心率恢复",
+      "actual_report_series": [
+        {
+          "series_id": "bfcf08a5cc74a9a17bf765aa0c45acb0e6df5eadf9bffab917c23b502b041e08",
+          "source_identity": [
+            "合成长时段手表",
+            "合成设备 S",
+            "fixed synthetic protocol",
+            "fixture-2"
+          ],
+          "recorded_points": 1,
+          "description": "一分钟心率恢复保留实际发布/记录点及支持窗口；重复或重叠窗口不构成新增独立测量。本期或上期没有可比记录，环比留空。"
+        }
+      ],
+      "source_method_limit": "恢复协议和运动负荷影响来源报告值的比较。",
+      "new_sleep_strength_exposure": false,
+      "new_training_rule_permission": false,
+      "independent_device_or_human_validity": "not_established_by_synthetic_import"
+    },
+    {
+      "metric": "vo2_max_ml_kg_min",
+      "title": "来源报告 VO₂max",
+      "unit": "mL/(kg·min)",
+      "page_entry": "身体 → 切换主题或指标 → 有氧 → 来源报告 VO₂max",
+      "aggregation": "estimate",
+      "question": "W3",
+      "report_entry": "复盘 → 周月复盘 → 全部轨迹 → 来源报告 VO₂max",
+      "actual_report_series": [
+        {
+          "series_id": "dad7d6d937b07e938bb7b707e72c89aeaf023d2b85c3076a64001ff7ca4b6c86",
+          "source_identity": [
+            "合成长时段手表",
+            "合成设备 S",
+            "fixed synthetic protocol",
+            "fixture-2"
+          ],
+          "recorded_points": 1,
+          "description": "来源报告 VO₂max保留实际发布/记录点及支持窗口；重复或重叠窗口不构成新增独立测量。本期或上期没有可比记录，环比留空。"
+        }
+      ],
+      "source_method_limit": "展示来源估计点，需结合运动条件与绝对表现。",
+      "new_sleep_strength_exposure": false,
+      "new_training_rule_permission": false,
+      "independent_device_or_human_validity": "not_established_by_synthetic_import"
+    },
+    {
+      "metric": "sleep_stage",
+      "title": "睡眠事件、时长与分期",
+      "unit": "min",
+      "page_entry": "身体 → 切换主题或指标 → 睡眠 → 睡眠事件、时长与分期",
+      "aggregation": "sleep",
+      "question": "W6",
+      "report_entry": "复盘 → 周月复盘 → 全部轨迹 → 睡眠事件、时长与分期",
+      "actual_report_series": [
+        {
+          "series_id": "c8e4fecc3474c4cc62d8c7631df7a3765b5e71db4c58a3689f9a9ba2187f0aa0",
+          "source_identity": [
+            "合成手表",
+            "synthetic-watch",
+            null,
+            "synthetic-v1"
+          ],
+          "recorded_points": 35,
+          "description": "睡眠事件、时长与分期仅有 2 个有效周期，按实际日期查看，尚不足以概括多期走势。2026-10-18 8.0 小时 → 2026-11-01 8.0 小时。上期 8.0 小时 → 本期 8.0 小时（+0.0 小时），仍在本期之前的记录范围内。"
+        },
+        {
+          "series_id": "9b1c7e8214d4bbdebb5a32779bda905cf02a88f617663514670001a72f3078ef",
+          "source_identity": [
+            "合成长时段手表",
+            "合成设备 S",
+            "固定晨间",
+            "fixture-2"
+          ],
+          "recorded_points": 118,
+          "description": "睡眠事件、时长与分期早段逐次回落，近段有波动；近段中位数 6.9 小时 低于早段 7.1 小时。上期 6.9 小时 → 本期 6.9 小时（+0.0 小时），仍在本期之前的记录范围内。本期仅有 20 个完整记录日用于比较，不代表其余日期。"
+        }
+      ],
+      "source_method_limit": "按同一来源的实际区间并集和结束日期归属。",
+      "new_sleep_strength_exposure": true,
+      "new_training_rule_permission": false,
+      "independent_device_or_human_validity": "not_established_by_synthetic_import"
+    },
+    {
+      "metric": "respiratory_rate_bpm",
+      "title": "呼吸率",
+      "unit": "count/min",
+      "page_entry": "身体 → 切换主题或指标 → 夜间生理 → 呼吸率",
+      "aggregation": "samples",
+      "question": "W6",
+      "report_entry": "复盘 → 周月复盘 → 全部轨迹 → 呼吸率",
+      "actual_report_series": [
+        {
+          "series_id": "55d08c5e976430090510d1c3ea947534670db0658a144ec82e91dcbb8bc6f7a5",
+          "source_identity": [
+            "合成长时段手表",
+            "合成设备 S",
+            "[\"fixed synthetic protocol\", {\"sleep_overlap\": true}]",
+            "fixture-2"
+          ],
+          "recorded_points": 1,
+          "description": "呼吸率仅有 1 个有效周期，按实际日期查看，尚不足以概括多期走势。本期或上期没有可比记录，环比留空。本期仅有 1 个完整记录日用于比较，不代表其余日期。"
+        }
+      ],
+      "source_method_limit": "用睡眠时段和测量情境区分稀疏样本。",
+      "new_sleep_strength_exposure": false,
+      "new_training_rule_permission": false,
+      "independent_device_or_human_validity": "not_established_by_synthetic_import"
+    },
+    {
+      "metric": "oxygen_saturation_fraction",
+      "title": "血氧饱和度",
+      "unit": "fraction",
+      "page_entry": "身体 → 切换主题或指标 → 夜间生理 → 血氧饱和度",
+      "aggregation": "samples",
+      "question": "W6",
+      "report_entry": "复盘 → 周月复盘 → 全部轨迹 → 血氧饱和度",
+      "actual_report_series": [
+        {
+          "series_id": "8ec025902d65e6bd59aaa20319a1858267ae299047dc1641cd9cd0c0ba5c0e23",
+          "source_identity": [
+            "合成长时段手表",
+            "合成设备 S",
+            "[\"fixed synthetic protocol\", {\"sleep_overlap\": true}]",
+            "fixture-2"
+          ],
+          "recorded_points": 1,
+          "description": "血氧饱和度仅有 1 个有效周期，按实际日期查看，尚不足以概括多期走势。本期或上期没有可比记录，环比留空。本期仅有 1 个完整记录日用于比较，不代表其余日期。"
+        }
+      ],
+      "source_method_limit": "零散血氧样本只能描述测量时刻。",
+      "new_sleep_strength_exposure": false,
+      "new_training_rule_permission": false,
+      "independent_device_or_human_validity": "not_established_by_synthetic_import"
+    },
+    {
+      "metric": "sleeping_wrist_temperature_c",
+      "title": "睡眠腕温",
+      "unit": "degC",
+      "page_entry": "身体 → 切换主题或指标 → 夜间生理 → 睡眠腕温",
+      "aggregation": "daily",
+      "question": "W6",
+      "report_entry": "复盘 → 周月复盘 → 全部轨迹 → 睡眠腕温",
+      "actual_report_series": [
+        {
+          "series_id": "36d4a840ae290bc6674e8d25178a7619300803aa1d6bcfe0d1ef4ef16df1c01c",
+          "source_identity": [
+            "合成长时段手表",
+            "合成设备 S",
+            "[\"fixed synthetic protocol\", {\"sleep_overlap\": true}]",
+            "fixture-2"
+          ],
+          "recorded_points": 1,
+          "description": "睡眠腕温仅有 1 个有效周期，按实际日期查看，尚不足以概括多期走势。本期或上期没有可比记录，环比留空。本期仅有 1 个完整记录日用于比较，不代表其余日期。"
+        }
+      ],
+      "source_method_limit": "绝对腕部温度与相对设备基线的偏差分开。",
+      "new_sleep_strength_exposure": false,
+      "new_training_rule_permission": false,
+      "independent_device_or_human_validity": "not_established_by_synthetic_import"
+    },
+    {
+      "metric": "sleep_breathing_disturbances",
+      "title": "睡眠呼吸紊乱",
+      "unit": "count/hr",
+      "page_entry": "身体 → 切换主题或指标 → 夜间生理 → 睡眠呼吸紊乱",
+      "aggregation": "estimate",
+      "question": "W6",
+      "report_entry": "复盘 → 周月复盘 → 全部轨迹 → 睡眠呼吸紊乱",
+      "actual_report_series": [
+        {
+          "series_id": "b8b027d039123d7c4c73f863312aebae73e1033abb883e6126bc57777619371a",
+          "source_identity": [
+            "合成长时段手表",
+            "合成设备 S",
+            "fixed synthetic protocol",
+            "fixture-2"
+          ],
+          "recorded_points": 1,
+          "description": "睡眠呼吸紊乱保留实际发布/记录点及支持窗口；重复或重叠窗口不构成新增独立测量。本期或上期没有可比记录，环比留空。"
+        }
+      ],
+      "source_method_limit": "来源报告每小时结果；通知另列，临床 AHI 需另行测量。",
+      "new_sleep_strength_exposure": false,
+      "new_training_rule_permission": false,
+      "independent_device_or_human_validity": "not_established_by_synthetic_import"
+    },
+    {
+      "metric": "steps",
+      "title": "步数",
+      "unit": "count",
+      "page_entry": "身体 → 切换主题或指标 → 活动与行动能力 → 步数",
+      "aggregation": "sum",
+      "question": "W7",
+      "report_entry": "复盘 → 周月复盘 → 全部轨迹 → 步数",
+      "actual_report_series": [
+        {
+          "series_id": "253c9d11d0490ed4f051ddceef20ad2a82ea28a03a7857329f6fd6a7d8cfa6d8",
+          "source_identity": [
+            "合成长时段手表",
+            "合成设备 S",
+            "固定晨间",
+            "fixture-2"
+          ],
+          "recorded_points": 118,
+          "description": "步数从 3,000 次 降到 2,000 次 一次；此前 3 个有效周期保持原值，换到新水平后连续 2 个有记录的日历期均为 2,000 次。只观察到 1 次相邻下降，其余 3 次持平，没有观察到反复下降。上期 2,000 次 → 本期 2,000 次（+0 次），仍在本期之前的记录范围内。本期仅有 20 个完整记录日用于比较，不代表其余日期。"
+        }
+      ],
+      "source_method_limit": "按同一来源的增量记录累计，记录天数不等于全天佩戴。",
+      "new_sleep_strength_exposure": false,
+      "new_training_rule_permission": false,
+      "independent_device_or_human_validity": "not_established_by_synthetic_import"
+    },
+    {
+      "metric": "distance_walking_running_m",
+      "title": "步行和跑步距离",
+      "unit": "m",
+      "page_entry": "身体 → 切换主题或指标 → 活动与行动能力 → 步行和跑步距离",
+      "aggregation": "sum",
+      "question": "W7",
+      "report_entry": "复盘 → 周月复盘 → 全部轨迹 → 步行和跑步距离",
+      "actual_report_series": [
+        {
+          "series_id": "39c2e5c2bcc5f43afe84ee12e00644654007e9976bea98d1cdd3a5b8e4e86b11",
+          "source_identity": [
+            "合成长时段手表",
+            "合成设备 S",
+            "fixed synthetic protocol",
+            "fixture-2"
+          ],
+          "recorded_points": 1,
+          "description": "步行和跑步距离仅有 1 个有效周期，按实际日期查看，尚不足以概括多期走势。本期或上期没有可比记录，环比留空。本期仅有 1 个完整记录日用于比较，不代表其余日期。"
+        }
+      ],
+      "source_method_limit": "只累计同来源样本，运动摘要与活动环独立保留。",
+      "new_sleep_strength_exposure": false,
+      "new_training_rule_permission": false,
+      "independent_device_or_human_validity": "not_established_by_synthetic_import"
+    },
+    {
+      "metric": "distance_cycling_m",
+      "title": "骑行距离",
+      "unit": "m",
+      "page_entry": "身体 → 切换主题或指标 → 活动与行动能力 → 骑行距离",
+      "aggregation": "sum",
+      "question": "W7",
+      "report_entry": "复盘 → 周月复盘 → 全部轨迹 → 骑行距离",
+      "actual_report_series": [
+        {
+          "series_id": "420823ec81e42833cf8dcfc43915336704014a548e08f890f2c14e12154d7a3a",
+          "source_identity": [
+            "合成长时段手表",
+            "合成设备 S",
+            "fixed synthetic protocol",
+            "fixture-2"
+          ],
+          "recorded_points": 1,
+          "description": "骑行距离仅有 1 个有效周期，按实际日期查看，尚不足以概括多期走势。本期或上期没有可比记录，环比留空。本期仅有 1 个完整记录日用于比较，不代表其余日期。"
+        }
+      ],
+      "source_method_limit": "骑行记录取决于活动机会。",
+      "new_sleep_strength_exposure": false,
+      "new_training_rule_permission": false,
+      "independent_device_or_human_validity": "not_established_by_synthetic_import"
+    },
+    {
+      "metric": "exercise_minutes",
+      "title": "运动分钟",
+      "unit": "min",
+      "page_entry": "身体 → 切换主题或指标 → 活动与行动能力 → 运动分钟",
+      "aggregation": "sum",
+      "question": "W7",
+      "report_entry": "复盘 → 周月复盘 → 全部轨迹 → 运动分钟",
+      "actual_report_series": [
+        {
+          "series_id": "9b5400371fe0c3cef9c78d96421c5cd2ebfeb362f5bfeba045295af31b7efe94",
+          "source_identity": [
+            "合成长时段手表",
+            "合成设备 S",
+            "fixed synthetic protocol",
+            "fixture-2"
+          ],
+          "recorded_points": 1,
+          "description": "运动分钟仅有 1 个有效周期，按实际日期查看，尚不足以概括多期走势。本期或上期没有可比记录，环比留空。本期仅有 1 个完整记录日用于比较，不代表其余日期。"
+        }
+      ],
+      "source_method_limit": "设备估计的运动分钟依据来源定义。",
+      "new_sleep_strength_exposure": false,
+      "new_training_rule_permission": false,
+      "independent_device_or_human_validity": "not_established_by_synthetic_import"
+    },
+    {
+      "metric": "stand_hour",
+      "title": "站立小时",
+      "unit": "h",
+      "page_entry": "身体 → 切换主题或指标 → 活动与行动能力 → 站立小时",
+      "aggregation": "stand",
+      "question": "W7",
+      "report_entry": "复盘 → 周月复盘 → 全部轨迹 → 站立小时",
+      "actual_report_series": [
+        {
+          "series_id": "67f7e9470398e745b18501f2e2032a770df4c5233aced3799a59f77dd936efbd",
+          "source_identity": [
+            "合成长时段手表",
+            "合成设备 S",
+            "固定晨间",
+            "fixture-2"
+          ],
+          "recorded_points": 1,
+          "description": "站立小时仅有 1 个有效周期，按实际日期查看，尚不足以概括多期走势。本期或上期没有可比记录，环比留空。本期仅有 1 个完整记录日用于比较，不代表其余日期。"
+        }
+      ],
+      "source_method_limit": "统计有达到站立条件记录的小时，未达标的记录另存。",
+      "new_sleep_strength_exposure": false,
+      "new_training_rule_permission": false,
+      "independent_device_or_human_validity": "not_established_by_synthetic_import"
+    },
+    {
+      "metric": "stand_minutes",
+      "title": "站立分钟",
+      "unit": "min",
+      "page_entry": "身体 → 切换主题或指标 → 活动与行动能力 → 站立分钟",
+      "aggregation": "sum",
+      "question": "W7",
+      "report_entry": "复盘 → 周月复盘 → 全部轨迹 → 站立分钟",
+      "actual_report_series": [
+        {
+          "series_id": "0cbebb5a922a2fc5bffe7e6a6561001b735e7846bb177877b02f66321a4d9143",
+          "source_identity": [
+            "合成长时段手表",
+            "合成设备 S",
+            "fixed synthetic protocol",
+            "fixture-2"
+          ],
+          "recorded_points": 1,
+          "description": "站立分钟仅有 1 个有效周期，按实际日期查看，尚不足以概括多期走势。本期或上期没有可比记录，环比留空。本期仅有 1 个完整记录日用于比较，不代表其余日期。"
+        }
+      ],
+      "source_method_limit": "站立时长与达标小时各自汇总。",
+      "new_sleep_strength_exposure": false,
+      "new_training_rule_permission": false,
+      "independent_device_or_human_validity": "not_established_by_synthetic_import"
+    },
+    {
+      "metric": "flights_climbed",
+      "title": "爬楼层数",
+      "unit": "count",
+      "page_entry": "身体 → 切换主题或指标 → 活动与行动能力 → 爬楼层数",
+      "aggregation": "sum",
+      "question": "W7",
+      "report_entry": "复盘 → 周月复盘 → 全部轨迹 → 爬楼层数",
+      "actual_report_series": [
+        {
+          "series_id": "1020efc9a0815506f2d84dd6a38b425f481bd64789daa179178b8aa05c6b4448",
+          "source_identity": [
+            "合成长时段手表",
+            "合成设备 S",
+            "fixed synthetic protocol",
+            "fixture-2"
+          ],
+          "recorded_points": 1,
+          "description": "爬楼层数仅有 1 个有效周期，按实际日期查看，尚不足以概括多期走势。本期或上期没有可比记录，环比留空。本期仅有 1 个完整记录日用于比较，不代表其余日期。"
+        }
+      ],
+      "source_method_limit": "爬楼记录同时受楼梯机会影响。",
+      "new_sleep_strength_exposure": false,
+      "new_training_rule_permission": false,
+      "independent_device_or_human_validity": "not_established_by_synthetic_import"
+    },
+    {
+      "metric": "physical_effort_met",
+      "title": "活动强度 MET",
+      "unit": "MET",
+      "page_entry": "身体 → 切换主题或指标 → 活动与行动能力 → 活动强度 MET",
+      "aggregation": "samples",
+      "question": "W7",
+      "report_entry": "复盘 → 周月复盘 → 全部轨迹 → 活动强度 MET",
+      "actual_report_series": [
+        {
+          "series_id": "c08366184dba69aa8a4f586c16f690850ea740571e3f0442e9fb5b44c1dae458",
+          "source_identity": [
+            "合成长时段手表",
+            "合成设备 S",
+            "fixed synthetic protocol",
+            "fixture-2"
+          ],
+          "recorded_points": 1,
+          "description": "活动强度 MET仅有 1 个有效周期，按实际日期查看，尚不足以概括多期走势。本期或上期没有可比记录，环比留空。本期仅有 1 个完整记录日用于比较，不代表其余日期。"
+        }
+      ],
+      "source_method_limit": "MET 是来源估计的活动强度，主观 RPE/RIR 单独记录。",
+      "new_sleep_strength_exposure": false,
+      "new_training_rule_permission": false,
+      "independent_device_or_human_validity": "not_established_by_synthetic_import"
+    },
+    {
+      "metric": "six_minute_walk_m",
+      "title": "六分钟步行距离",
+      "unit": "m",
+      "page_entry": "身体 → 切换主题或指标 → 活动与行动能力 → 六分钟步行距离",
+      "aggregation": "estimate",
+      "question": "W7",
+      "report_entry": "复盘 → 周月复盘 → 全部轨迹 → 六分钟步行距离",
+      "actual_report_series": [
+        {
+          "series_id": "62f46d20bd25a290b115b7c51b6e0ea661afa1a45f93bc81d58b19151facea31",
+          "source_identity": [
+            "合成长时段手表",
+            "合成设备 S",
+            "[\"fixed synthetic protocol\", {\"algorithm_version\": \"Apple-6MWD-2021\", \"method\": \"passive_estimate\"}]",
+            "fixture-2"
+          ],
+          "recorded_points": 2,
+          "description": "六分钟步行距离保留实际发布/记录点及支持窗口；重复或重叠窗口不构成新增独立测量。本期或上期没有可比记录，环比留空。"
+        }
+      ],
+      "source_method_limit": "估计与实际测试按来源方法分开；重复发布和重叠支持窗口不能作为独立测试。",
+      "new_sleep_strength_exposure": false,
+      "new_training_rule_permission": false,
+      "independent_device_or_human_validity": "not_established_by_synthetic_import"
+    },
+    {
+      "metric": "stair_ascent_m_s",
+      "title": "上楼速度",
+      "unit": "m/s",
+      "page_entry": "身体 → 切换主题或指标 → 活动与行动能力 → 上楼速度",
+      "aggregation": "samples",
+      "question": "W7",
+      "report_entry": "复盘 → 周月复盘 → 全部轨迹 → 上楼速度",
+      "actual_report_series": [
+        {
+          "series_id": "c4c1541f7250ac0d771790814434e5eeadfec35aab9eafb371d94c17f1b9ed5f",
+          "source_identity": [
+            "合成长时段手表",
+            "合成设备 S",
+            "fixed synthetic protocol",
+            "fixture-2"
+          ],
+          "recorded_points": 1,
+          "description": "上楼速度仅有 1 个有效周期，按实际日期查看，尚不足以概括多期走势。本期或上期没有可比记录，环比留空。本期仅有 1 个完整记录日用于比较，不代表其余日期。"
+        }
+      ],
+      "source_method_limit": "只比较上楼方向和相似楼梯条件。",
+      "new_sleep_strength_exposure": false,
+      "new_training_rule_permission": false,
+      "independent_device_or_human_validity": "not_established_by_synthetic_import"
+    },
+    {
+      "metric": "stair_descent_m_s",
+      "title": "下楼速度",
+      "unit": "m/s",
+      "page_entry": "身体 → 切换主题或指标 → 活动与行动能力 → 下楼速度",
+      "aggregation": "samples",
+      "question": "W7",
+      "report_entry": "复盘 → 周月复盘 → 全部轨迹 → 下楼速度",
+      "actual_report_series": [
+        {
+          "series_id": "a333421fcc5f0e3726ab830d6bbceacc5ed1ab4f98321a082b897df7a0c35999",
+          "source_identity": [
+            "合成长时段手表",
+            "合成设备 S",
+            "fixed synthetic protocol",
+            "fixture-2"
+          ],
+          "recorded_points": 1,
+          "description": "下楼速度仅有 1 个有效周期，按实际日期查看，尚不足以概括多期走势。本期或上期没有可比记录，环比留空。本期仅有 1 个完整记录日用于比较，不代表其余日期。"
+        }
+      ],
+      "source_method_limit": "只比较下楼方向和相似楼梯条件。",
+      "new_sleep_strength_exposure": false,
+      "new_training_rule_permission": false,
+      "independent_device_or_human_validity": "not_established_by_synthetic_import"
+    },
+    {
+      "metric": "walking_speed_m_s",
+      "title": "步行速度",
+      "unit": "m/s",
+      "page_entry": "身体 → 切换主题或指标 → 活动与行动能力 → 步行速度",
+      "aggregation": "samples",
+      "question": "W7",
+      "report_entry": "复盘 → 周月复盘 → 全部轨迹 → 步行速度",
+      "actual_report_series": [
+        {
+          "series_id": "3a72953610aef5c4d6a879e9585db54d94506842011ad6db347ed5e2b204ba2a",
+          "source_identity": [
+            "合成 iPhone",
+            "合成设备 S",
+            "[null, {\"carrying_position\": \"front_pocket\", \"route\": \"route A\"}]",
+            "fixture-2"
+          ],
+          "recorded_points": 118,
+          "description": "步行速度已记录的 5 个有效周期代表值均为 1.20 m/s，4 次相邻比较全部持平。上期 1.20 m/s → 本期 1.20 m/s（+0.00 m/s），仍在本期之前的记录范围内。本期仅有 20 个完整记录日用于比较，不代表其余日期。"
+        }
+      ],
+      "source_method_limit": "测量受手机携带位置与行走情境影响。",
+      "new_sleep_strength_exposure": false,
+      "new_training_rule_permission": false,
+      "independent_device_or_human_validity": "not_established_by_synthetic_import"
+    },
+    {
+      "metric": "walking_step_length_m",
+      "title": "步长",
+      "unit": "m",
+      "page_entry": "身体 → 切换主题或指标 → 活动与行动能力 → 步长",
+      "aggregation": "samples",
+      "question": "W7",
+      "report_entry": "复盘 → 周月复盘 → 全部轨迹 → 步长",
+      "actual_report_series": [
+        {
+          "series_id": "ed632a705bb4ff638466bf2b1403182e86b8ff9e874b4462d7ae7c385ec11fdc",
+          "source_identity": [
+            "合成长时段手表",
+            "合成设备 S",
+            "fixed synthetic protocol",
+            "fixture-2"
+          ],
+          "recorded_points": 1,
+          "description": "步长仅有 1 个有效周期，按实际日期查看，尚不足以概括多期走势。本期或上期没有可比记录，环比留空。本期仅有 1 个完整记录日用于比较，不代表其余日期。"
+        }
+      ],
+      "source_method_limit": "结合实际步速和携带位置比较。",
+      "new_sleep_strength_exposure": false,
+      "new_training_rule_permission": false,
+      "independent_device_or_human_validity": "not_established_by_synthetic_import"
+    },
+    {
+      "metric": "walking_double_support_fraction",
+      "title": "双支撑时间比例",
+      "unit": "fraction",
+      "page_entry": "身体 → 切换主题或指标 → 活动与行动能力 → 双支撑时间比例",
+      "aggregation": "samples",
+      "question": "W7",
+      "report_entry": "复盘 → 周月复盘 → 全部轨迹 → 双支撑时间比例",
+      "actual_report_series": [
+        {
+          "series_id": "87ccc699cb4a4370dc1c8cf69a053a2e1df0a4c69793c3487232a8f38d8da38f",
+          "source_identity": [
+            "合成长时段手表",
+            "合成设备 S",
+            "fixed synthetic protocol",
+            "fixture-2"
+          ],
+          "recorded_points": 1,
+          "description": "双支撑时间比例仅有 1 个有效周期，按实际日期查看，尚不足以概括多期走势。本期或上期没有可比记录，环比留空。本期仅有 1 个完整记录日用于比较，不代表其余日期。"
+        }
+      ],
+      "source_method_limit": "比较同条件下的双支撑时间占比。",
+      "new_sleep_strength_exposure": false,
+      "new_training_rule_permission": false,
+      "independent_device_or_human_validity": "not_established_by_synthetic_import"
+    },
+    {
+      "metric": "walking_asymmetry_fraction",
+      "title": "步态不对称比例",
+      "unit": "fraction",
+      "page_entry": "身体 → 切换主题或指标 → 活动与行动能力 → 步态不对称比例",
+      "aggregation": "samples",
+      "question": "W7",
+      "report_entry": "复盘 → 周月复盘 → 全部轨迹 → 步态不对称比例",
+      "actual_report_series": [
+        {
+          "series_id": "ec4c3be5d3487383173019320f841bff7042cba70b1a9e384a750129cac65d02",
+          "source_identity": [
+            "合成长时段手表",
+            "合成设备 S",
+            "fixed synthetic protocol",
+            "fixture-2"
+          ],
+          "recorded_points": 1,
+          "description": "步态不对称比例仅有 1 个有效周期，按实际日期查看，尚不足以概括多期走势。本期或上期没有可比记录，环比留空。本期仅有 1 个完整记录日用于比较，不代表其余日期。"
+        }
+      ],
+      "source_method_limit": "来源记录出现不对称步态的时间比例。",
+      "new_sleep_strength_exposure": false,
+      "new_training_rule_permission": false,
+      "independent_device_or_human_validity": "not_established_by_synthetic_import"
+    },
+    {
+      "metric": "walking_steadiness_fraction",
+      "title": "步行稳定性",
+      "unit": "fraction",
+      "page_entry": "身体 → 切换主题或指标 → 活动与行动能力 → 步行稳定性",
+      "aggregation": "estimate",
+      "question": "W7",
+      "report_entry": "复盘 → 周月复盘 → 全部轨迹 → 步行稳定性",
+      "actual_report_series": [
+        {
+          "series_id": "d25ad6ba80d4937ee3bbdcd1c7b5aebf6067b47d0a289e100c042574dfb3d3ff",
+          "source_identity": [
+            "合成长时段手表",
+            "合成设备 S",
+            "fixed synthetic protocol",
+            "fixture-2"
+          ],
+          "recorded_points": 1,
+          "description": "步行稳定性保留实际发布/记录点及支持窗口；重复或重叠窗口不构成新增独立测量。本期或上期没有可比记录，环比留空。"
+        }
+      ],
+      "source_method_limit": "来源报告结果和稳定性通知分别保留。",
+      "new_sleep_strength_exposure": false,
+      "new_training_rule_permission": false,
+      "independent_device_or_human_validity": "not_established_by_synthetic_import"
+    },
+    {
+      "metric": "body_mass_kg",
+      "title": "体重",
+      "unit": "kg",
+      "page_entry": "身体 → 切换主题或指标 → 体重 → 体重",
+      "aggregation": "daily",
+      "question": "W5",
+      "report_entry": "复盘 → 周月复盘 → 全部轨迹 → 体重",
+      "actual_report_series": [
+        {
+          "series_id": "0331e3f0deadd7f1eb76144a0fb22a39ec32c919a0b2f35e370e59022329c784",
+          "source_identity": [
+            "合成体重秤",
+            "合成设备 S",
+            "固定晨间",
+            "fixture-2"
+          ],
+          "recorded_points": 118,
+          "description": "体重在已记录的 5 个有效周期中逐次回落，共有 4 次相邻下降、0 次持平；69.9 kg → 68.8 kg。上期 69.2 kg → 本期 68.8 kg（−0.3 kg），仍在本期之前的记录范围内。本期仅有 20 个完整记录日用于比较，不代表其余日期。"
+        }
+      ],
+      "source_method_limit": "同一测量条件的日代表值，保留每次称重日期。",
+      "new_sleep_strength_exposure": false,
+      "new_training_rule_permission": false,
+      "independent_device_or_human_validity": "not_established_by_synthetic_import"
+    },
+    {
+      "metric": "height_cm",
+      "title": "身高",
+      "unit": "cm",
+      "page_entry": "身体 → 切换主题或指标 → 体重 → 身高",
+      "aggregation": "samples",
+      "question": "W5",
+      "report_entry": "复盘 → 周月复盘 → 全部轨迹 → 身高",
+      "actual_report_series": [
+        {
+          "series_id": "f51746263b882e60fe05cc8a6610fd7fdcab539c53cff02bfb818c774aeb272c",
+          "source_identity": [
+            "合成长时段手表",
+            "合成设备 S",
+            "fixed synthetic protocol",
+            "fixture-2"
+          ],
+          "recorded_points": 1,
+          "description": "身高仅有 1 个有效周期，按实际日期查看，尚不足以概括多期走势。本期或上期没有可比记录，环比留空。本期仅有 1 个完整记录日用于比较，不代表其余日期。"
+        }
+      ],
+      "source_method_limit": "记录日期与来源保留，用于依赖身高的计算。",
+      "new_sleep_strength_exposure": false,
+      "new_training_rule_permission": false,
+      "independent_device_or_human_validity": "not_established_by_synthetic_import"
+    },
+    {
+      "metric": "body_fat_fraction",
+      "title": "体脂比例",
+      "unit": "fraction",
+      "page_entry": "身体 → 切换主题或指标 → 体重 → 体脂比例",
+      "aggregation": "samples",
+      "question": "W5",
+      "report_entry": "复盘 → 周月复盘 → 全部轨迹 → 体脂比例",
+      "actual_report_series": [
+        {
+          "series_id": "90787502b5c28a6d0d5b8744c64981335cf31aee43c785099f49bc2e0bf17d9c",
+          "source_identity": [
+            "合成长时段手表",
+            "合成设备 S",
+            "fixed synthetic protocol",
+            "fixture-2"
+          ],
+          "recorded_points": 1,
+          "description": "体脂比例仅有 1 个有效周期，按实际日期查看，尚不足以概括多期走势。本期或上期没有可比记录，环比留空。本期仅有 1 个完整记录日用于比较，不代表其余日期。"
+        }
+      ],
+      "source_method_limit": "分仪器和方法比较，短期变化不能拆成肌肉增减。",
+      "new_sleep_strength_exposure": false,
+      "new_training_rule_permission": false,
+      "independent_device_or_human_validity": "not_established_by_synthetic_import"
+    },
+    {
+      "metric": "lean_body_mass_kg",
+      "title": "瘦体重",
+      "unit": "kg",
+      "page_entry": "身体 → 切换主题或指标 → 体重 → 瘦体重",
+      "aggregation": "samples",
+      "question": "W5",
+      "report_entry": "复盘 → 周月复盘 → 全部轨迹 → 瘦体重",
+      "actual_report_series": [
+        {
+          "series_id": "77a3eabeaaef30a2df051aca7947f9d30ddefbd60ccbe627993b7e701536d8cc",
+          "source_identity": [
+            "合成长时段手表",
+            "合成设备 S",
+            "fixed synthetic protocol",
+            "fixture-2"
+          ],
+          "recorded_points": 1,
+          "description": "瘦体重仅有 1 个有效周期，按实际日期查看，尚不足以概括多期走势。本期或上期没有可比记录，环比留空。本期仅有 1 个完整记录日用于比较，不代表其余日期。"
+        }
+      ],
+      "source_method_limit": "瘦体重包含水分及其他非脂肪组织。",
+      "new_sleep_strength_exposure": false,
+      "new_training_rule_permission": false,
+      "independent_device_or_human_validity": "not_established_by_synthetic_import"
+    },
+    {
+      "metric": "active_energy_kcal",
+      "title": "活动能量",
+      "unit": "kcal",
+      "page_entry": "身体 → 切换主题或指标 → 体重 → 活动能量",
+      "aggregation": "sum",
+      "question": "W5",
+      "report_entry": "复盘 → 周月复盘 → 全部轨迹 → 活动能量",
+      "actual_report_series": [
+        {
+          "series_id": "13ed427fde750ce1b68e499a6d424913db9254a1da8b869c953a4984564bb9a0",
+          "source_identity": [
+            "合成长时段手表",
+            "合成设备 S",
+            "fixed synthetic protocol",
+            "fixture-2"
+          ],
+          "recorded_points": 1,
+          "description": "活动能量仅有 1 个有效周期，按实际日期查看，尚不足以概括多期走势。本期或上期没有可比记录，环比留空。本期仅有 1 个完整记录日用于比较，不代表其余日期。"
+        }
+      ],
+      "source_method_limit": "设备报告的能量受算法、活动及记录覆盖影响。",
+      "new_sleep_strength_exposure": false,
+      "new_training_rule_permission": false,
+      "independent_device_or_human_validity": "not_established_by_synthetic_import"
+    },
+    {
+      "metric": "basal_energy_kcal",
+      "title": "静息能量",
+      "unit": "kcal",
+      "page_entry": "身体 → 切换主题或指标 → 体重 → 静息能量",
+      "aggregation": "sum",
+      "question": "W5",
+      "report_entry": "复盘 → 周月复盘 → 全部轨迹 → 静息能量",
+      "actual_report_series": [
+        {
+          "series_id": "1c0787fd90d00f9477bf08bed11f1863c355f1b839a20afbcf1a5f7047ba28b4",
+          "source_identity": [
+            "合成长时段手表",
+            "合成设备 S",
+            "fixed synthetic protocol",
+            "fixture-2"
+          ],
+          "recorded_points": 1,
+          "description": "静息能量仅有 1 个有效周期，按实际日期查看，尚不足以概括多期走势。本期或上期没有可比记录，环比留空。本期仅有 1 个完整记录日用于比较，不代表其余日期。"
+        }
+      ],
+      "source_method_limit": "设备对静息能量的估计与实际代谢测量分开。",
+      "new_sleep_strength_exposure": false,
+      "new_training_rule_permission": false,
+      "independent_device_or_human_validity": "not_established_by_synthetic_import"
+    },
+    {
+      "metric": "dietary_energy_kcal",
+      "title": "已记录饮食能量",
+      "unit": "kcal",
+      "page_entry": "身体 → 切换主题或指标 → 体重 → 已记录饮食能量",
+      "aggregation": "intake",
+      "question": "W5",
+      "report_entry": "复盘 → 周月复盘 → 全部轨迹 → 已记录饮食能量",
+      "actual_report_series": [
+        {
+          "series_id": "3ccd3ef61ba520af2f8b315a7e25f050315ac7d49faa7dfc129b85cced8bac06",
+          "source_identity": [
+            "合成长时段手表",
+            "合成设备 S",
+            "fixed synthetic protocol",
+            "fixture-2"
+          ],
+          "recorded_points": 1,
+          "description": "已记录饮食能量仅有 1 个有效周期，按实际日期查看，尚不足以概括多期走势。本期或上期没有可比记录，环比留空。本期仅有 1 个完整记录日用于比较，不代表其余日期。"
+        }
+      ],
+      "source_method_limit": "仅计已记录摄入，部分餐次不能估全天缺口。",
+      "new_sleep_strength_exposure": false,
+      "new_training_rule_permission": false,
+      "independent_device_or_human_validity": "not_established_by_synthetic_import"
+    },
+    {
+      "metric": "dietary_protein_g",
+      "title": "已记录蛋白质",
+      "unit": "g",
+      "page_entry": "身体 → 切换主题或指标 → 体重 → 已记录蛋白质",
+      "aggregation": "intake",
+      "question": "W5",
+      "report_entry": "复盘 → 周月复盘 → 全部轨迹 → 已记录蛋白质",
+      "actual_report_series": [
+        {
+          "series_id": "c70a3470496b1c768337f558538e936bcb98a3955f52144e49eb12b0854b12fe",
+          "source_identity": [
+            "合成长时段手表",
+            "合成设备 S",
+            "fixed synthetic protocol",
+            "fixture-2"
+          ],
+          "recorded_points": 1,
+          "description": "已记录蛋白质仅有 1 个有效周期，按实际日期查看，尚不足以概括多期走势。本期或上期没有可比记录，环比留空。本期仅有 1 个完整记录日用于比较，不代表其余日期。"
+        }
+      ],
+      "source_method_limit": "只描述已记录份量。",
+      "new_sleep_strength_exposure": false,
+      "new_training_rule_permission": false,
+      "independent_device_or_human_validity": "not_established_by_synthetic_import"
+    },
+    {
+      "metric": "dietary_carbohydrates_g",
+      "title": "已记录碳水化合物",
+      "unit": "g",
+      "page_entry": "身体 → 切换主题或指标 → 体重 → 已记录碳水化合物",
+      "aggregation": "intake",
+      "question": "W5",
+      "report_entry": "复盘 → 周月复盘 → 全部轨迹 → 已记录碳水化合物",
+      "actual_report_series": [
+        {
+          "series_id": "b8d16dcc5a8ecc7542afeabb71c30db15fe8402ff2a5b20cb46792308c4e5ee7",
+          "source_identity": [
+            "合成长时段手表",
+            "合成设备 S",
+            "fixed synthetic protocol",
+            "fixture-2"
+          ],
+          "recorded_points": 1,
+          "description": "已记录碳水化合物仅有 1 个有效周期，按实际日期查看，尚不足以概括多期走势。本期或上期没有可比记录，环比留空。本期仅有 1 个完整记录日用于比较，不代表其余日期。"
+        }
+      ],
+      "source_method_limit": "只描述已记录份量。",
+      "new_sleep_strength_exposure": false,
+      "new_training_rule_permission": false,
+      "independent_device_or_human_validity": "not_established_by_synthetic_import"
+    },
+    {
+      "metric": "dietary_fat_g",
+      "title": "已记录脂肪",
+      "unit": "g",
+      "page_entry": "身体 → 切换主题或指标 → 体重 → 已记录脂肪",
+      "aggregation": "intake",
+      "question": "W5",
+      "report_entry": "复盘 → 周月复盘 → 全部轨迹 → 已记录脂肪",
+      "actual_report_series": [
+        {
+          "series_id": "cf7e33e5922ae94b6abeab994e607b7cd173868b646c68035a408934db606f88",
+          "source_identity": [
+            "合成长时段手表",
+            "合成设备 S",
+            "fixed synthetic protocol",
+            "fixture-2"
+          ],
+          "recorded_points": 1,
+          "description": "已记录脂肪仅有 1 个有效周期，按实际日期查看，尚不足以概括多期走势。本期或上期没有可比记录，环比留空。本期仅有 1 个完整记录日用于比较，不代表其余日期。"
+        }
+      ],
+      "source_method_limit": "只描述已记录份量。",
+      "new_sleep_strength_exposure": false,
+      "new_training_rule_permission": false,
+      "independent_device_or_human_validity": "not_established_by_synthetic_import"
+    },
+    {
+      "metric": "dietary_water_ml",
+      "title": "已记录饮水",
+      "unit": "mL",
+      "page_entry": "身体 → 切换主题或指标 → 体重 → 已记录饮水",
+      "aggregation": "intake",
+      "question": "W5",
+      "report_entry": "复盘 → 周月复盘 → 全部轨迹 → 已记录饮水",
+      "actual_report_series": [
+        {
+          "series_id": "2b1df0aa693cf6161939f620940a37da403ca47adc21abfceda9d58e780fdbab",
+          "source_identity": [
+            "合成长时段手表",
+            "合成设备 S",
+            "fixed synthetic protocol",
+            "fixture-2"
+          ],
+          "recorded_points": 1,
+          "description": "已记录饮水仅有 1 个有效周期，按实际日期查看，尚不足以概括多期走势。本期或上期没有可比记录，环比留空。本期仅有 1 个完整记录日用于比较，不代表其余日期。"
+        }
+      ],
+      "source_method_limit": "未记饮水保持未知。",
+      "new_sleep_strength_exposure": false,
+      "new_training_rule_permission": false,
+      "independent_device_or_human_validity": "not_established_by_synthetic_import"
+    },
+    {
+      "metric": "dietary_caffeine_mg",
+      "title": "已记录咖啡因",
+      "unit": "mg",
+      "page_entry": "身体 → 切换主题或指标 → 体重 → 已记录咖啡因",
+      "aggregation": "intake",
+      "question": "W5",
+      "report_entry": "复盘 → 周月复盘 → 全部轨迹 → 已记录咖啡因",
+      "actual_report_series": [
+        {
+          "series_id": "1e793ecf073824c9c709f3a1dfd68ac5d624636f1bd4b0d529b986c4777ff5dd",
+          "source_identity": [
+            "合成长时段手表",
+            "合成设备 S",
+            "fixed synthetic protocol",
+            "fixture-2"
+          ],
+          "recorded_points": 1,
+          "description": "已记录咖啡因仅有 1 个有效周期，按实际日期查看，尚不足以概括多期走势。本期或上期没有可比记录，环比留空。本期仅有 1 个完整记录日用于比较，不代表其余日期。"
+        }
+      ],
+      "source_method_limit": "保留实际摄入时点和记录量。",
+      "new_sleep_strength_exposure": false,
+      "new_training_rule_permission": false,
+      "independent_device_or_human_validity": "not_established_by_synthetic_import"
+    },
+    {
+      "metric": "daylight_minutes",
+      "title": "日照时长",
+      "unit": "min",
+      "page_entry": "身体 → 切换主题或指标 → 环境 → 日照时长",
+      "aggregation": "sum",
+      "question": "W6",
+      "report_entry": "复盘 → 周月复盘 → 全部轨迹 → 日照时长",
+      "actual_report_series": [
+        {
+          "series_id": "6f6f5698cd068d2c1ad0954811e9007186272e995f1ccd6e2ad3d392cd659631",
+          "source_identity": [
+            "合成长时段手表",
+            "合成设备 S",
+            "fixed synthetic protocol",
+            "fixture-2"
+          ],
+          "recorded_points": 1,
+          "description": "日照时长仅有 1 个有效周期，按实际日期查看，尚不足以概括多期走势。本期或上期没有可比记录，环比留空。本期仅有 1 个完整记录日用于比较，不代表其余日期。"
+        }
+      ],
+      "source_method_limit": "手腕记录的时长和时点与眼部光剂量有别。",
+      "new_sleep_strength_exposure": false,
+      "new_training_rule_permission": false,
+      "independent_device_or_human_validity": "not_established_by_synthetic_import"
+    },
+    {
+      "metric": "environmental_audio_dba",
+      "title": "环境声音暴露",
+      "unit": "dBASPL",
+      "page_entry": "身体 → 切换主题或指标 → 环境 → 环境声音暴露",
+      "aggregation": "sound",
+      "question": "W6",
+      "report_entry": "复盘 → 周月复盘 → 全部轨迹 → 环境声音暴露",
+      "actual_report_series": [
+        {
+          "series_id": "f97bd8394638c01cc43db05134d3a412f87666956ae617d17f09eca76da481b4",
+          "source_identity": [
+            "合成长时段手表",
+            "合成设备 S",
+            "fixed synthetic protocol",
+            "fixture-2"
+          ],
+          "recorded_points": 1,
+          "description": "环境声音暴露仅有 1 个有效周期，按实际日期查看，尚不足以概括多期走势。本期或上期没有可比记录，环比留空。本期仅有 1 个完整记录日用于比较，不代表其余日期。"
+        }
+      ],
+      "source_method_limit": "按声能和时长汇总，未覆盖区间保持未知。",
+      "new_sleep_strength_exposure": false,
+      "new_training_rule_permission": false,
+      "independent_device_or_human_validity": "not_established_by_synthetic_import"
+    },
+    {
+      "metric": "headphone_audio_dba",
+      "title": "耳机声音暴露",
+      "unit": "dBASPL",
+      "page_entry": "身体 → 切换主题或指标 → 环境 → 耳机声音暴露",
+      "aggregation": "sound",
+      "question": "W6",
+      "report_entry": "复盘 → 周月复盘 → 全部轨迹 → 耳机声音暴露",
+      "actual_report_series": [
+        {
+          "series_id": "eb91cd7b0dfbf5fa724f4598f5a794cb7222c61cc3ac720f0f507a9f5d94ed39",
+          "source_identity": [
+            "合成长时段手表",
+            "合成设备 S",
+            "fixed synthetic protocol",
+            "fixture-2"
+          ],
+          "recorded_points": 1,
+          "description": "耳机声音暴露仅有 1 个有效周期，按实际日期查看，尚不足以概括多期走势。本期或上期没有可比记录，环比留空。本期仅有 1 个完整记录日用于比较，不代表其余日期。"
+        }
+      ],
+      "source_method_limit": "耳机与环境声音分别计算等效连续 A 声级。",
+      "new_sleep_strength_exposure": false,
+      "new_training_rule_permission": false,
+      "independent_device_or_human_validity": "not_established_by_synthetic_import"
+    },
+    {
+      "metric": "menstrual_flow",
+      "title": "经期流量日志",
+      "unit": "category",
+      "page_entry": "身体 → 切换主题或指标 → 周期与症状 → 经期流量日志",
+      "aggregation": "event",
+      "question": "W8",
+      "report_entry": "复盘 → 周月复盘 → 全部轨迹 → 经期流量日志",
+      "actual_report_series": [
+        {
+          "series_id": "3b7e2523c0459e3a68153a01a1035a73b1b4bc093c94c57efbba683b1e0179c6",
+          "source_identity": [
+            "合成长时段手表",
+            "合成设备 S",
+            "固定晨间",
+            "fixture-2"
+          ],
+          "recorded_points": 1,
+          "description": "经期流量日志仅有 1 个有效周期，按实际日期查看，尚不足以概括多期走势。本期或上期没有可比记录，环比留空。本期仅有 1 个完整记录日用于比较，不代表其余日期。"
+        }
+      ],
+      "source_method_limit": "只展示主动记录的类别与日期。",
+      "new_sleep_strength_exposure": false,
+      "new_training_rule_permission": false,
+      "independent_device_or_human_validity": "not_established_by_synthetic_import"
+    },
+    {
+      "metric": "intermenstrual_bleeding",
+      "title": "经间出血记录",
+      "unit": "category",
+      "page_entry": "身体 → 切换主题或指标 → 周期与症状 → 经间出血记录",
+      "aggregation": "event",
+      "question": "W8",
+      "report_entry": "复盘 → 周月复盘 → 全部轨迹 → 经间出血记录",
+      "actual_report_series": [
+        {
+          "series_id": "1a9a64072c9afb09b45d83b7890c79091dc58e2d70b1551b27ee67f15ad0de9c",
+          "source_identity": [
+            "合成长时段手表",
+            "合成设备 S",
+            "固定晨间",
+            "fixture-2"
+          ],
+          "recorded_points": 1,
+          "description": "经间出血记录仅有 1 个有效周期，按实际日期查看，尚不足以概括多期走势。本期或上期没有可比记录，环比留空。本期仅有 1 个完整记录日用于比较，不代表其余日期。"
+        }
+      ],
+      "source_method_limit": "呈现已报告的发生时间。",
+      "new_sleep_strength_exposure": false,
+      "new_training_rule_permission": false,
+      "independent_device_or_human_validity": "not_established_by_synthetic_import"
+    },
+    {
+      "metric": "cervical_mucus_quality",
+      "title": "宫颈黏液记录",
+      "unit": "category",
+      "page_entry": "身体 → 切换主题或指标 → 周期与症状 → 宫颈黏液记录",
+      "aggregation": "event",
+      "question": "W8",
+      "report_entry": "复盘 → 周月复盘 → 全部轨迹 → 宫颈黏液记录",
+      "actual_report_series": [
+        {
+          "series_id": "f95f3f3f6eea338b14731168dc48aa3a2a1a77f6feb9f677026605ef60b4d811",
+          "source_identity": [
+            "合成长时段手表",
+            "合成设备 S",
+            "固定晨间",
+            "fixture-2"
+          ],
+          "recorded_points": 1,
+          "description": "宫颈黏液记录仅有 1 个有效周期，按实际日期查看，尚不足以概括多期走势。本期或上期没有可比记录，环比留空。本期仅有 1 个完整记录日用于比较，不代表其余日期。"
+        }
+      ],
+      "source_method_limit": "保留观察类别，不推算周期相位。",
+      "new_sleep_strength_exposure": false,
+      "new_training_rule_permission": false,
+      "independent_device_or_human_validity": "not_established_by_synthetic_import"
+    },
+    {
+      "metric": "ovulation_test_result",
+      "title": "排卵测试记录",
+      "unit": "category",
+      "page_entry": "身体 → 切换主题或指标 → 周期与症状 → 排卵测试记录",
+      "aggregation": "event",
+      "question": "W8",
+      "report_entry": "复盘 → 周月复盘 → 全部轨迹 → 排卵测试记录",
+      "actual_report_series": [
+        {
+          "series_id": "92a6e851cdc8565768596830539b55bac173b4880bb2fb0c194758a1003ec6aa",
+          "source_identity": [
+            "合成长时段手表",
+            "合成设备 S",
+            "固定晨间",
+            "fixture-2"
+          ],
+          "recorded_points": 1,
+          "description": "排卵测试记录仅有 1 个有效周期，按实际日期查看，尚不足以概括多期走势。本期或上期没有可比记录，环比留空。本期仅有 1 个完整记录日用于比较，不代表其余日期。"
+        }
+      ],
+      "source_method_limit": "呈现来源报告的测试结果。",
+      "new_sleep_strength_exposure": false,
+      "new_training_rule_permission": false,
+      "independent_device_or_human_validity": "not_established_by_synthetic_import"
+    },
+    {
+      "metric": "menstrual_cramps",
+      "title": "经期腹痛日志（既有来源字段）",
+      "unit": "category",
+      "page_entry": "身体 → 切换主题或指标 → 周期与症状 → 经期腹痛日志（既有来源字段）",
+      "aggregation": "event",
+      "question": "W8",
+      "report_entry": "复盘 → 周月复盘 → 全部轨迹 → 经期腹痛日志（既有来源字段）",
+      "actual_report_series": [
+        {
+          "series_id": "b6a21006ec0830246bde612349f019692bcf3acf9f06c6dd61a03a54cba0fb53",
+          "source_identity": [
+            "合成长时段手表",
+            "合成设备 S",
+            "固定晨间",
+            "fixture-2"
+          ],
+          "recorded_points": 1,
+          "description": "经期腹痛日志（既有来源字段）仅有 1 个有效周期，按实际日期查看，尚不足以概括多期走势。本期或上期没有可比记录，环比留空。本期仅有 1 个完整记录日用于比较，不代表其余日期。"
+        }
+      ],
+      "source_method_limit": "本字段的 Apple 官方定义未确认；只保留来源实际日志。",
+      "new_sleep_strength_exposure": false,
+      "new_training_rule_permission": false,
+      "independent_device_or_human_validity": "not_established_by_synthetic_import"
+    },
+    {
+      "metric": "abdominal_cramps",
+      "title": "腹痛或腹部痉挛日志",
+      "unit": "category",
+      "page_entry": "身体 → 切换主题或指标 → 周期与症状 → 腹痛或腹部痉挛日志",
+      "aggregation": "event",
+      "question": "W8",
+      "report_entry": "复盘 → 周月复盘 → 全部轨迹 → 腹痛或腹部痉挛日志",
+      "actual_report_series": [
+        {
+          "series_id": "0bab973b5722596986110999ee6ada16a13ef99a16d904544b7e4fa91e66fd49",
+          "source_identity": [
+            "合成长时段手表",
+            "合成设备 S",
+            "固定晨间",
+            "fixture-2"
+          ],
+          "recorded_points": 1,
+          "description": "腹痛或腹部痉挛日志仅有 1 个有效周期，按实际日期查看，尚不足以概括多期走势。本期或上期没有可比记录，环比留空。本期仅有 1 个完整记录日用于比较，不代表其余日期。"
+        }
+      ],
+      "source_method_limit": "实际记录症状，不由腹痛推断经期或原因。",
+      "new_sleep_strength_exposure": false,
+      "new_training_rule_permission": false,
+      "independent_device_or_human_validity": "not_established_by_synthetic_import"
+    },
+    {
+      "metric": "number_of_times_fallen",
+      "title": "已记录跌倒次数",
+      "unit": "count",
+      "page_entry": "身体 → 切换主题或指标 → 健康与安全事件 → 已记录跌倒次数",
+      "aggregation": "sum",
+      "question": "E",
+      "report_entry": "复盘 → 周月复盘 → 全部轨迹 → 已记录跌倒次数",
+      "actual_report_series": [
+        {
+          "series_id": "61522038a5920e3bf4efeebcba46ebe2a94fb7122b0bd0c10c1fcd24d60d0070",
+          "source_identity": [
+            "合成长时段手表",
+            "合成设备 S",
+            "fixed synthetic protocol",
+            "fixture-2"
+          ],
+          "recorded_points": 1,
+          "description": "已记录跌倒次数仅有 1 个有效周期，按实际日期查看，尚不足以概括多期走势。本期或上期没有可比记录，环比留空。本期仅有 1 个完整记录日用于比较，不代表其余日期。"
+        }
+      ],
+      "source_method_limit": "记录可能晚于事件；本人忽略的提示不写入，缺记录不能排除跌倒。",
+      "new_sleep_strength_exposure": false,
+      "new_training_rule_permission": false,
+      "independent_device_or_human_validity": "not_established_by_synthetic_import"
+    },
+    {
+      "metric": "sleep_apnea_event",
+      "title": "睡眠呼吸暂停通知",
+      "unit": "category",
+      "page_entry": "身体 → 切换主题或指标 → 健康与安全事件 → 睡眠呼吸暂停通知",
+      "aggregation": "event",
+      "question": "E",
+      "report_entry": "复盘 → 周月复盘 → 全部轨迹 → 睡眠呼吸暂停通知",
+      "actual_report_series": [
+        {
+          "series_id": "15799370a1eaf571be129e98f8ade7f610dd54320bfef5c6df2423c0005856d9",
+          "source_identity": [
+            "合成长时段手表",
+            "合成设备 S",
+            "固定晨间",
+            "fixture-2"
+          ],
+          "recorded_points": 1,
+          "description": "睡眠呼吸暂停通知仅有 1 个有效周期，按实际日期查看，尚不足以概括多期走势。本期或上期没有可比记录，环比留空。本期仅有 1 个完整记录日用于比较，不代表其余日期。"
+        }
+      ],
+      "source_method_limit": "设备通知与睡眠呼吸紊乱值分别回顾。",
+      "new_sleep_strength_exposure": false,
+      "new_training_rule_permission": false,
+      "independent_device_or_human_validity": "not_established_by_synthetic_import"
+    },
+    {
+      "metric": "high_hr_event",
+      "title": "高心率通知",
+      "unit": "category",
+      "page_entry": "身体 → 切换主题或指标 → 健康与安全事件 → 高心率通知",
+      "aggregation": "event",
+      "question": "E",
+      "report_entry": "复盘 → 周月复盘 → 全部轨迹 → 高心率通知",
+      "actual_report_series": [
+        {
+          "series_id": "0c539aadd575597f079b51c83d23b9904b5ef356cf84700ba3ed3531336ce388",
+          "source_identity": [
+            "合成长时段手表",
+            "合成设备 S",
+            "固定晨间",
+            "fixture-2"
+          ],
+          "recorded_points": 1,
+          "description": "高心率通知仅有 1 个有效周期，按实际日期查看，尚不足以概括多期走势。本期或上期没有可比记录，环比留空。本期仅有 1 个完整记录日用于比较，不代表其余日期。"
+        }
+      ],
+      "source_method_limit": "仅展示已生成并实际导入的通知。",
+      "new_sleep_strength_exposure": false,
+      "new_training_rule_permission": false,
+      "independent_device_or_human_validity": "not_established_by_synthetic_import"
+    },
+    {
+      "metric": "low_hr_event",
+      "title": "低心率通知",
+      "unit": "category",
+      "page_entry": "身体 → 切换主题或指标 → 健康与安全事件 → 低心率通知",
+      "aggregation": "event",
+      "question": "E",
+      "report_entry": "复盘 → 周月复盘 → 全部轨迹 → 低心率通知",
+      "actual_report_series": [
+        {
+          "series_id": "3e3a81f06a388773759527a968941577ad38ace84c252fd819433d097c097da2",
+          "source_identity": [
+            "合成长时段手表",
+            "合成设备 S",
+            "固定晨间",
+            "fixture-2"
+          ],
+          "recorded_points": 1,
+          "description": "低心率通知仅有 1 个有效周期，按实际日期查看，尚不足以概括多期走势。本期或上期没有可比记录，环比留空。本期仅有 1 个完整记录日用于比较，不代表其余日期。"
+        }
+      ],
+      "source_method_limit": "只记录通知时间与来源。",
+      "new_sleep_strength_exposure": false,
+      "new_training_rule_permission": false,
+      "independent_device_or_human_validity": "not_established_by_synthetic_import"
+    },
+    {
+      "metric": "irregular_rhythm_event",
+      "title": "心律不齐通知",
+      "unit": "category",
+      "page_entry": "身体 → 切换主题或指标 → 健康与安全事件 → 心律不齐通知",
+      "aggregation": "event",
+      "question": "E",
+      "report_entry": "复盘 → 周月复盘 → 全部轨迹 → 心律不齐通知",
+      "actual_report_series": [
+        {
+          "series_id": "2bf8511540fd06dc2e19b23e628799f9f7a0824a1c3b02e8edbc6e8877f7c7fe",
+          "source_identity": [
+            "合成长时段手表",
+            "合成设备 S",
+            "固定晨间",
+            "fixture-2"
+          ],
+          "recorded_points": 1,
+          "description": "心律不齐通知仅有 1 个有效周期，按实际日期查看，尚不足以概括多期走势。本期或上期没有可比记录，环比留空。本期仅有 1 个完整记录日用于比较，不代表其余日期。"
+        }
+      ],
+      "source_method_limit": "通知不构成临床诊断。",
+      "new_sleep_strength_exposure": false,
+      "new_training_rule_permission": false,
+      "independent_device_or_human_validity": "not_established_by_synthetic_import"
+    },
+    {
+      "metric": "walking_steadiness_event",
+      "title": "步行稳定性通知",
+      "unit": "category",
+      "page_entry": "身体 → 切换主题或指标 → 健康与安全事件 → 步行稳定性通知",
+      "aggregation": "event",
+      "question": "E",
+      "report_entry": "复盘 → 周月复盘 → 全部轨迹 → 步行稳定性通知",
+      "actual_report_series": [
+        {
+          "series_id": "52d07025d176081d8185d59578082d923d0ebb95b05b70c250e5d7e52e214ed8",
+          "source_identity": [
+            "合成长时段手表",
+            "合成设备 S",
+            "固定晨间",
+            "fixture-2"
+          ],
+          "recorded_points": 1,
+          "description": "步行稳定性通知仅有 1 个有效周期，按实际日期查看，尚不足以概括多期走势。本期或上期没有可比记录，环比留空。本期仅有 1 个完整记录日用于比较，不代表其余日期。"
+        }
+      ],
+      "source_method_limit": "保留设备报告的事件类别。",
+      "new_sleep_strength_exposure": false,
+      "new_training_rule_permission": false,
+      "independent_device_or_human_validity": "not_established_by_synthetic_import"
+    },
+    {
+      "metric": "environmental_audio_event",
+      "title": "环境声音通知",
+      "unit": "category",
+      "page_entry": "身体 → 切换主题或指标 → 健康与安全事件 → 环境声音通知",
+      "aggregation": "event",
+      "question": "E",
+      "report_entry": "复盘 → 周月复盘 → 全部轨迹 → 环境声音通知",
+      "actual_report_series": [
+        {
+          "series_id": "a2b0978bc56a2b98e5db3e401daa8049c25c9931c1be571b315d0aa26cc4368a",
+          "source_identity": [
+            "合成长时段手表",
+            "合成设备 S",
+            "固定晨间",
+            "fixture-2"
+          ],
+          "recorded_points": 1,
+          "description": "环境声音通知仅有 1 个有效周期，按实际日期查看，尚不足以概括多期走势。本期或上期没有可比记录，环比留空。本期仅有 1 个完整记录日用于比较，不代表其余日期。"
+        }
+      ],
+      "source_method_limit": "事件与连续暴露的计算分开。",
+      "new_sleep_strength_exposure": false,
+      "new_training_rule_permission": false,
+      "independent_device_or_human_validity": "not_established_by_synthetic_import"
+    },
+    {
+      "metric": "headphone_audio_event",
+      "title": "耳机声音通知",
+      "unit": "category",
+      "page_entry": "身体 → 切换主题或指标 → 健康与安全事件 → 耳机声音通知",
+      "aggregation": "event",
+      "question": "E",
+      "report_entry": "复盘 → 周月复盘 → 全部轨迹 → 耳机声音通知",
+      "actual_report_series": [
+        {
+          "series_id": "9a0da5ba94223c05c9c9d4eb339009f1c4e03837150c38e6da4e02b1e56a8ff2",
+          "source_identity": [
+            "合成长时段手表",
+            "合成设备 S",
+            "固定晨间",
+            "fixture-2"
+          ],
+          "recorded_points": 1,
+          "description": "耳机声音通知仅有 1 个有效周期，按实际日期查看，尚不足以概括多期走势。本期或上期没有可比记录，环比留空。本期仅有 1 个完整记录日用于比较，不代表其余日期。"
+        }
+      ],
+      "source_method_limit": "实际通知与覆盖时长分别回顾。",
+      "new_sleep_strength_exposure": false,
+      "new_training_rule_permission": false,
+      "independent_device_or_human_validity": "not_established_by_synthetic_import"
+    }
+  ]
+}

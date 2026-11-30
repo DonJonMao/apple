@@ -35,7 +35,7 @@ BODY = ("STATE-SLEEP-MAIN", "STATE-SLEEP-24H", "STATE-SLEEP-COVERAGE", "STATE-SL
         "ENERGY-RECORD-COVERAGE", "ENERGY-IDENTIFIABILITY")
 
 
-REPORT_VERSION = "joint-period-report-4.2.0"
+REPORT_VERSION = "joint-period-report-4.3.0"
 
 
 def _fast_json_compatible(value):
@@ -193,16 +193,24 @@ def _assemble(repo, analysis, period, knowledge_root, before, knowledge_before, 
     current = period_facts(repo, cutoff_time=analysis["cutoff_time"], timezone_name=analysis["timezone"],
         period=period, context=selected_context, retrospective=False)
     declaration = report_context(repo, context_id, current["cutoff_time"], "retrospective" if current["retrospective"] else "prospective")
-    notify("分析本期实际问题与适用说明")
-    questions = period_questions(repo, current, period=period, knowledge_root=knowledge_root,
-        source_filter=selected_context.get("source_filter") or (), cycle_enabled=cycle_enabled)
     notify("比较多期实际记录")
     from .multi_period import build_multi_period
     multi_period = build_multi_period(repo, current, period=period, display_count=display_count)
+    notify("分析本期实际问题与适用说明")
+    questions = period_questions(repo, current, period=period, knowledge_root=knowledge_root,
+        source_filter=selected_context.get("source_filter") or (), cycle_enabled=cycle_enabled)
+    from .reports import append_sleep_strength_question
+    append_sleep_strength_question(questions, multi_period["sleep_strength"], knowledge_root)
+    from healthzip.knowledge.sleep_strength import sleep_strength_receipt
+    # Scientific facts retain their identity independently of library changes.
+    # The report freezes the exact source-use receipts alongside those facts.
+    sleep_evidence = {key: sleep_strength_receipt(multi_period[key], questions)
+        for key in ("sleep_strength", "sleep_strength_current")}
     notify("整理可追溯报告")
     current_analysis_id = persist(repo, current)
     payload = {"version": REPORT_VERSION, "period": period, "cutoff_time": current["cutoff_time"],
         "current": current, "questions": questions, "multi_period": multi_period,
+        "sleep_strength_evidence": sleep_evidence,
         "analysis_run_id": current_analysis_id, "declaration": declaration,
         "workflow_run_ids": [], "historical_run_ids": [], "objective_comparisons": [],
         "period_identity": "local_calendar_multi_period_as_of", "input_revision": before,
@@ -702,6 +710,56 @@ def _calendar_coverage_lines(multi):
     return lines
 
 
+def _sleep_strength_lines(multi, receipts):
+    """Render the predeclared comparison, preserving period denominators."""
+    from .report_reading import rir_label
+    lines = []
+    for key, title in (("sleep_strength_current", "本期睡眠与同条件次数"),
+                       ("sleep_strength", "显示范围内的睡眠与同条件次数")):
+        metric = multi.get(key) or {}
+        groups = (metric.get("value") or {}).get("groups") or []
+        if not groups:
+            continue
+        bounds = metric.get("window") or {}
+        lines += ["", "### " + title, "",
+            f"观察窗 {bounds.get('start', '')} 至 {bounds.get('end', '')}（结束不含）；本期和多期分母分别计算。"]
+        for group in groups:
+            lines += ["", group["summary"], ""]
+            if group.get("rows"):
+                lines += ["|训练日期|练前睡眠|个人前置参考中位数／差|实际次数／RIR|当时可见性|",
+                    "|---|---|---|---|---|"]
+                for row in group["rows"]:
+                    reference = row.get("reference") or {}
+                    baseline, delta = reference.get("value"), reference.get("difference_from_median_minutes")
+                    baseline_text = f"{baseline:g} min／{delta:+g} min" if baseline is not None and delta is not None else "参考缺测"
+                    visible = "练前已可见" if row.get("known_before_training") is True else "当时不可见；回顾补录" if row.get("known_before_training") is False else "可见时点未知"
+                    lines.append(f"|{row['date']}|{row['sleep_minutes']:g} min|{baseline_text}|{row['reps']:g} 次／{rir_label(row)}|{visible}|")
+            lines.extend("- " + limit for limit in group.get("limitations", []))
+    receipt = receipts.get("sleep_strength") or {}
+    statements = receipt.get("statements") or []
+    if statements:
+        lines += ["", "### 对应科学说明", ""]
+        for statement in statements:
+            lines.append("- " + (statement.get("statement", "") if isinstance(statement, dict) else str(statement)))
+    seen = set()
+    for ref in receipt.get("source_claim_refs", []):
+        for citation in ref.get("citations", []):
+            url = citation.get("url")
+            locator = citation.get("locator") or {}
+            section = citation.get("section") or citation.get("section_path") or "原文定位见依据"
+            native = locator.get("native_id") if isinstance(locator, dict) else None
+            location = section + (f"（{native}）" if native else "")
+            identity = (citation.get("source_id"), url, location)
+            if identity not in seen:
+                seen.add(identity)
+                title = citation.get("title") or citation.get("source_id") or "来源说明"
+                lines.append(f"- 来源：{title}，{location}，{url or ''}。用途与限制见对应依据。")
+    if any((metric.get("value") or {}).get("groups") for metric in
+           (multi.get("sleep_strength") or {}, multi.get("sleep_strength_current") or {})):
+        lines += ["个人相对较短的睡眠与研究中的急性睡眠干预分别核对；以上次数差不证明个人因果，也不改变现有训练选项。"]
+    return lines
+
+
 def render_report(repo, report, *, runs=None):
     """Fixed five-section reading from the same frozen facts as the frontend."""
     if "multi_period" not in report:
@@ -737,6 +795,7 @@ def render_report(repo, report, *, runs=None):
     if (current.get("selection_context") or {}).get("sleep_selection"):
         lines += ["睡眠口径区别：人工声明的主睡眠片段保留在专项快照；本报告的身体多期比较按同来源记录事件结束日期，使用底层有效日值。两者分别阅读，不把最近午睡改称前一整晚。"]
     lines += ["", "## " + REPORT_SECTIONS[3], ""]
+    lines += _sleep_strength_lines(multi, report.get("sleep_strength_evidence") or {})
     context = multi.get("context") or {}
     observations = context.get("summary") or context.get("statements") or context.get("observations") or []
     if isinstance(observations, str):

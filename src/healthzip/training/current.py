@@ -23,7 +23,7 @@ from healthzip.training.service import TrainingError, TrainingService
 from healthzip.workflows import WorkflowRequest, run_workflow
 from healthzip.workflows.dependencies import input_version
 
-VERSION = "current-training-2.0.0"
+VERSION = "current-training-2.1.0"
 STRATEGIES = ("double_progression", "heavier_lower_reps", "repetition_progression")
 _KNOWLEDGE_SIGNATURES = OrderedDict()
 _KNOWLEDGE_SIGNATURE_LOCK = RLock()
@@ -315,7 +315,13 @@ def current_advice(repo, instance_id, *, context_id=None, window_days=30, baseli
                     authorities.get(strategy, {"principles": [], "excluded": [{"reason": "local_knowledge_store_missing"}]}),
                     advice["context"], target_set_uuid=selected["set_uuid"])
                     for record in history["records"] or [None] for strategy in STRATEGIES]})
+    started_records = [row for row in advice["context"]["current_session_observations"]
+        if row.get("started_at") or row.get("ended_at")
+        or row.get("completion_state") in {"in_progress", "completed", "aborted", "failed"}]
     payload = {"advice_id": canonical_hash([instance_id, signature]), "version": VERSION, "created_at": cutoff,
+        "issued_at": cutoff,
+        "issuance_phase": "in_training_update" if started_records else "before_first_recorded_set",
+        "issuance_started_record_ids": [row["set_uuid"] for row in started_records],
         "generation_origin": "automatic_training", "user_choice": None, "input_hash": signature,
         "session_id": instance["session_id"], "session_uuid": advice["session"]["session_uuid"],
         "session_exercise_id": instance_id, "task_id": advice["context"]["task_id"], "condition": instance["condition"],

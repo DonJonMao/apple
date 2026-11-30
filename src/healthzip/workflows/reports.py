@@ -134,9 +134,23 @@ def period_questions(repo, current, *, period, knowledge_root, source_filter=(),
     enabled = bool(load_preferences(repo.path).get("cycle_enabled")) if cycle_enabled is None else cycle_enabled
     # Include real cycle records as-of, not a guessed phase. Empty optional
     # results retain a distinct status but do not occupy the readable body.
-    questions = analyze_questions(repo, window_start=current["window_start"], window_end=current["window_end"],
-        cutoff_time=current["cutoff_time"], timezone_name=current["timezone"], source_filter=source_filter,
-        question_ids=list(QUESTIONS), period=period, cycle_enabled=enabled)
+    from healthzip.science.contracts import canonical_hash, instant
+    observed_end = min(instant(current["window_end"]), instant(current["cutoff_time"]))
+    if instant(current["window_start"]) == observed_end:
+        # At a local calendar boundary there is no elapsed current period.
+        # Preserve its actual empty scope instead of borrowing a prior day.
+        bounds = {"start": current["window_start"], "end": observed_end.isoformat(),
+            "timezone": current["timezone"], "closure": "[start,end)"}
+        questions = [{"id": identity, "title": specification[0], "window": bounds,
+            "fact_id": canonical_hash([identity, bounds, "no_elapsed_current_period"]),
+            "topic_status": "no_elapsed_current_period", "report_status": "insufficient",
+            "observation": "本期刚开始，尚无经过的观察时间；多期已有记录另列。",
+            "rows": [], "steps": [], "limitations": ["未借用上期数据补作本期记录。"]}
+            for identity, specification in QUESTIONS.items()]
+    else:
+        questions = analyze_questions(repo, window_start=current["window_start"], window_end=current["window_end"],
+            cutoff_time=current["cutoff_time"], timezone_name=current["timezone"], source_filter=source_filter,
+            question_ids=list(QUESTIONS), period=period, cycle_enabled=enabled)
     w, opening_failure = None, None
     try:
         if all((Path(knowledge_root) / name).is_file() for name in ("sources.sqlite3", "theories.sqlite3")):
@@ -168,6 +182,45 @@ def period_questions(repo, current, *, period, knowledge_root, source_filter=(),
     finally:
         if w is not None:
             w.close()
+    return questions
+
+
+def append_sleep_strength_question(questions, sleep_strength, knowledge_root):
+    """One fixed public task for the declared longitudinal comparison.
+
+    Keep W6's sleep/SDNN question and its complete-group budget intact. Personal
+    values and dates stay in the local frozen facts, never in this public query.
+    """
+    import sqlite3
+    from pathlib import Path
+
+    from healthzip.knowledge import KnowledgeWorkbench
+    from healthzip.knowledge.topics import question_sources
+
+    if any(q.get("id") == "SLEEP-STRENGTH" for q in questions):
+        return questions
+    if not any(row.get("paired_session_count", 0) > 0
+               for row in ((sleep_strength or {}).get("value") or {}).get("groups", [])):
+        return questions
+    question = {"id": "SLEEP-STRENGTH", "title": "训练前睡眠与同条件实际次数",
+        "report_status": "available", "observation": "比较训练前睡眠与同条件原工作组的实际次数；数字见冻结比较事实。",
+        "rows": [], "steps": [], "evidence_scope": "sleep_strength_display_window",
+        "evidence_fact_refs": [sleep_strength.get("fact_id")],
+        "analysis_identity": {"visibility_mode": "as_of", "source_query": "fixed_public_sleep_strength"}}
+    w = None
+    try:
+        if not all((Path(knowledge_root) / name).is_file() for name in ("sources.sqlite3", "theories.sqlite3")):
+            question["evidence"] = {"status": "not_configured", "items": [], "reason": "local_knowledge_store_missing"}
+        else:
+            w = KnowledgeWorkbench(knowledge_root)
+            question["evidence"] = question_sources(w, "SLEEP-STRENGTH", include_evidence=True,
+                required_purposes=["measurement", "comparison", "mechanism_or_exception"])
+    except (OSError, sqlite3.Error, ValueError) as exc:
+        question["evidence"] = {"status": "service_failure", "items": [], "reason": type(exc).__name__}
+    finally:
+        if w is not None:
+            w.close()
+    questions.append(question)
     return questions
 
 

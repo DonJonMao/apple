@@ -1,0 +1,22 @@
+E731 Do not assign a `lambda` expression, use a `def`
+  --> src/healthzip/knowledge/frozen_reading.py:35:9
+   |
+33 |             and isinstance(value.get('content_objects'), dict)):
+34 |         objects = value['content_objects']
+35 |         resolve_span = lambda ref: objects[ref['$frozen_object']]
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+36 |     conn, failure, checked, blocked, memo = None, None, set(), {}, {}
+37 |     path = Path(root) / 'sources.sqlite3'
+   |
+help: Rewrite `resolve_span` as a `def`
+   |
+34 |         objects = value['content_objects']
+   -         resolve_span = lambda ref: objects[ref['$frozen_object']]
+35 +         def resolve_span(ref):
+36 +             return objects[ref['$frozen_object']]
+37 |     conn, failure, checked, blocked, memo = None, None, set(), {}, {}
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+Found 1 error.
+1 unsafe fix available with `--fix --unsafe-fixes`.

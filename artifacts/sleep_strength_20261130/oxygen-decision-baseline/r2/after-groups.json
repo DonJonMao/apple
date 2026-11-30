@@ -1,0 +1,747 @@
+[
+  {
+    "set_uuid": "6dcfe29f-bfb5-5e78-9633-9ebfc4d89d16",
+    "original_target": {
+      "set_uuid": "6dcfe29f-bfb5-5e78-9633-9ebfc4d89d16",
+      "revision": 1,
+      "completion_state": "draft",
+      "target": {
+        "reps_max": 12,
+        "reps_min": 8,
+        "rir": 2
+      }
+    },
+    "options": [
+      {
+        "strategy": "double_progression",
+        "metric": {
+          "business_rule_id": "DAILY-SET-OPTION",
+          "algorithm_version": "daily-set-options-1.0.0",
+          "data_status": "partial",
+          "value": {
+            "candidate": "continue_user_plan_or_collect_reference",
+            "next_load": null
+          },
+          "reason_codes": [
+            "plan_upper_target_or_effort_or_quality_not_met"
+          ],
+          "candidate_applicability": {
+            "applicable": true,
+            "status": "eligible",
+            "reason_codes": [],
+            "reference_record_ids": [
+              "df963b6e-a45b-569b-ac28-c3ed70427374"
+            ],
+            "current_session_record_ids": [
+              "df963b6e-a45b-569b-ac28-c3ed70427374"
+            ],
+            "checks": [
+              {
+                "group": "reference",
+                "record_id": "df963b6e-a45b-569b-ac28-c3ed70427374",
+                "applicable": true,
+                "reason_codes": [],
+                "observations": {
+                  "quality": "acceptable",
+                  "stop_reason": "target_rir_stop",
+                  "pain_flag": false,
+                  "symptom_flags": null
+                }
+              },
+              {
+                "group": "current_session",
+                "record_id": "df963b6e-a45b-569b-ac28-c3ed70427374",
+                "applicable": true,
+                "reason_codes": [],
+                "observations": {
+                  "quality": "acceptable",
+                  "stop_reason": "target_rir_stop",
+                  "pain_flag": false,
+                  "symptom_flags": null
+                }
+              }
+            ]
+          }
+        },
+        "load": null,
+        "load_unit": null,
+        "reps": null,
+        "rir": null,
+        "basis": {
+          "rules": [
+            {
+              "theory_id": "TC-progression-load-repetition-options",
+              "review_status": "approved",
+              "version": "0.1.0",
+              "reviewer": "SYNTHETIC qualified reviewer role for software acceptance only",
+              "reviewed_at": "2026-11-30T14:22:53.074121+00:00",
+              "capability": "progression_candidate",
+              "evidence_spans": [
+                {
+                  "source_id": "S5",
+                  "source_version_id": "S5:fulltext:327001cbabb6d9520917",
+                  "span_id": "S5:fulltext:327001cbabb6d9520917:s00000"
+                }
+              ],
+              "rights_verified": true,
+              "scope_matches": true,
+              "applicability": {
+                "required": {
+                  "load_basis": "plates_per_side_kg"
+                },
+                "scope": "synthetic software acceptance only"
+              },
+              "implementation_tests": [
+                "<run_path>::test_visible_candidate_task_end_to_end"
+              ],
+              "permitted_actions": [
+                "double_progression",
+                "heavier_lower_reps"
+              ],
+              "limits": [
+                "Candidate is a user-selectable experiment; no guaranteed individual effect or automatic execution."
+              ]
+            }
+          ],
+          "source_set_id": "df963b6e-a45b-569b-ac28-c3ed70427374",
+          "source_observation": {
+            "set_uuid": "df963b6e-a45b-569b-ac28-c3ed70427374",
+            "session_id": 6,
+            "session_exercise_id": "49ddeae1-1179-5b8c-b796-900410274fc6",
+            "set_number": 1,
+            "set_type": "work",
+            "completion_state": "completed",
+            "started_at": "2026-11-24T14:22:54.273892+00:00",
+            "ended_at": "2026-11-24T14:23:24.273892+00:00",
+            "available_at": "2026-11-24T14:23:24.273892+00:00",
+            "revision": 3,
+            "deleted_at": null,
+            "exercise_name": "上斜史密斯卧推",
+            "load_value": "30",
+            "load_unit": "kg",
+            "load_basis": "plates_per_side_kg",
+            "reps": 10,
+            "rir": 2.0,
+            "rir_interval": null,
+            "rir_qualifier": null,
+            "quality_status": "acceptable",
+            "pain_flag": false,
+            "stop_reason": "target_rir_stop",
+            "conflicted": false,
+            "condition": {
+              "comparability_status": "user_confirmed",
+              "condition_key": "3032786b3525e621031be343c031547f26c907ca0103f8a42c4fc378bfc9440f",
+              "definition_version": 1,
+              "equipment_instance_id": "cab28d49-d5f7-598d-8ca2-eb5e3413d5cc",
+              "exercise_id": "psa.ex.smith_incline_press",
+              "load_basis": "plates_per_side_kg",
+              "load_basis_confirmed": true,
+              "measurement_mode": "repetitions",
+              "missing_comparability_fields": [],
+              "reference_protocol": {
+                "effort_protocol": "rir-2",
+                "protocol_id": "synthetic-reference",
+                "reference_policy_id": "first-work-set",
+                "rest_protocol": "180-sec",
+                "tempo": "controlled",
+                "version": "1"
+              },
+              "repetition_semantics": "simultaneous",
+              "rom_protocol": "user-full",
+              "settings": {
+                "position": "fixed"
+              },
+              "settings_confirmed": true,
+              "side": "both",
+              "symmetric_loading": true,
+              "user_id": "local"
+            },
+            "daily_comparability": {
+              "comparable": true,
+              "reason_codes": [],
+              "daily_identity": {
+                "version": "daily-exercise-history-1.0.0",
+                "condition_key": "bf373d6265462f85abe5bd3d798b77ff1261a24cffff5f1860030c1785e15bcd",
+                "reason_codes": []
+              },
+              "current_daily_identity": {
+                "version": "daily-exercise-history-1.0.0",
+                "condition_key": "bf373d6265462f85abe5bd3d798b77ff1261a24cffff5f1860030c1785e15bcd",
+                "reason_codes": []
+              },
+              "strict_task_id": "96269892bfd717acee67c9bf059da96291bed75585563dd3303f922fa9425099",
+              "current_strict_task_id": "d3ec45ec54715faebe5ab71b9fee516f25c586c6a6a912fd0533ed834ce77af7"
+            }
+          },
+          "source_set_ids": [
+            "df963b6e-a45b-569b-ac28-c3ed70427374"
+          ],
+          "calculation_record_ids": [
+            "df963b6e-a45b-569b-ac28-c3ed70427374"
+          ],
+          "other_record_uses": [],
+          "latest_session": {
+            "id": 6,
+            "session_uuid": "ca556b8f-bcf6-58e4-9a11-31804c03604d",
+            "session_status": "completed",
+            "revision": 2,
+            "started_at": "2026-11-24T14:22:53.273892+00:00",
+            "ended_at": "2026-11-24T14:23:24.273892+00:00",
+            "available_at": "2026-11-24T14:23:24.273892+00:00",
+            "deleted_at": null,
+            "status": "completed",
+            "latest_known_time_only": false,
+            "occurred_at": "2026-11-24T14:23:24.273892+00:00",
+            "days_since": 5.999641545150463,
+            "recorded_set_uuids": [
+              "df963b6e-a45b-569b-ac28-c3ed70427374"
+            ]
+          },
+          "scope": "one_optional_set_trial_not_all_sets",
+          "target_set_uuid": "6dcfe29f-bfb5-5e78-9633-9ebfc4d89d16",
+          "weight_origin": "匹配行动规则许可的实际器械档位",
+          "repetitions_origin": "沿用用户计划次数下限",
+          "rir_origin": "用户计划 RIR；未指定时保持未知",
+          "plan": {
+            "reps_max": 12,
+            "reps_min": 8,
+            "rir": 2
+          },
+          "available_loads": [
+            30.0,
+            34.0,
+            38.0
+          ]
+        },
+        "limitations": [
+          "仅为此目标组的可选试验；各历史组分别核对，不能推出全场统一加重。",
+          "历史表现是观察，不等于今天能力；未使用间隔衰减或安全重量公式。",
+          "可自由保持或调整并记录；不推断采纳、拒绝或效果。"
+        ],
+        "excluded_rules": [
+          {
+            "theory_id": "TC-measurement-load-comparability",
+            "version": "0.1.0",
+            "reason": "theory_draft",
+            "required_context": {}
+          },
+          {
+            "theory_id": "TC-personalization-prediction-not-causation",
+            "version": "0.1.0",
+            "reason": "theory_draft",
+            "required_context": {}
+          },
+          {
+            "theory_id": "TC-plateau-capacity-observability",
+            "version": "0.1.0",
+            "reason": "theory_draft",
+            "required_context": {}
+          },
+          {
+            "theory_id": "TC-strength-rir-semantics",
+            "version": "0.1.0",
+            "reason": "theory_draft",
+            "required_context": {}
+          },
+          {
+            "theory_id": "TC-strength-volume-dose",
+            "version": "0.1.0",
+            "reason": "theory_draft",
+            "required_context": {}
+          }
+        ]
+      },
+      {
+        "strategy": "heavier_lower_reps",
+        "metric": {
+          "business_rule_id": "DAILY-SET-OPTION",
+          "algorithm_version": "daily-set-options-1.0.0",
+          "data_status": "valid",
+          "value": {
+            "candidates": [
+              "heavier_lower_reps"
+            ],
+            "reviewed_principle_ids": [
+              "TC-progression-load-repetition-options"
+            ],
+            "action_authority": [
+              {
+                "action": "heavier_lower_reps",
+                "rule_versions": [
+                  {
+                    "id": "TC-progression-load-repetition-options",
+                    "version": "0.1.0"
+                  }
+                ]
+              }
+            ],
+            "task_trial": {
+              "load_value": 34.0,
+              "load_basis": "plates_per_side_kg",
+              "load_unit": "kg",
+              "reps_target": 8,
+              "changes": {
+                "entered_change": 4.0,
+                "plate_total_change_kg": 8.0,
+                "total_load_change_kg": null,
+                "total_load_change_percent": null,
+                "direction": "not_inferred",
+                "reason_codes": []
+              },
+              "expected_success": null,
+              "exit_options": [
+                "stop",
+                "revise_target",
+                "end_exercise"
+              ],
+              "reason": "user_allowed_task_trial_not_capacity_guarantee",
+              "target_rir_range": {
+                "min": 2.0,
+                "max": 2.0
+              },
+              "effort_target_status": "user_specified",
+              "source_set_id": "df963b6e-a45b-569b-ac28-c3ed70427374"
+            },
+            "verification_task": "Record this optional target set, actual load, reps, RIR, quality and stop reason; stop or revise if unsuitable",
+            "personal_optimum": null
+          },
+          "reason_codes": [
+            "trial_not_causal_effect_estimate"
+          ],
+          "candidate_applicability": {
+            "applicable": true,
+            "status": "eligible",
+            "reason_codes": [],
+            "reference_record_ids": [
+              "df963b6e-a45b-569b-ac28-c3ed70427374"
+            ],
+            "current_session_record_ids": [
+              "df963b6e-a45b-569b-ac28-c3ed70427374"
+            ],
+            "checks": [
+              {
+                "group": "reference",
+                "record_id": "df963b6e-a45b-569b-ac28-c3ed70427374",
+                "applicable": true,
+                "reason_codes": [],
+                "observations": {
+                  "quality": "acceptable",
+                  "stop_reason": "target_rir_stop",
+                  "pain_flag": false,
+                  "symptom_flags": null
+                }
+              },
+              {
+                "group": "current_session",
+                "record_id": "df963b6e-a45b-569b-ac28-c3ed70427374",
+                "applicable": true,
+                "reason_codes": [],
+                "observations": {
+                  "quality": "acceptable",
+                  "stop_reason": "target_rir_stop",
+                  "pain_flag": false,
+                  "symptom_flags": null
+                }
+              }
+            ]
+          }
+        },
+        "load": 34.0,
+        "load_unit": "kg",
+        "reps": 8,
+        "rir": 2,
+        "basis": {
+          "rules": [
+            {
+              "theory_id": "TC-progression-load-repetition-options",
+              "review_status": "approved",
+              "version": "0.1.0",
+              "reviewer": "SYNTHETIC qualified reviewer role for software acceptance only",
+              "reviewed_at": "2026-11-30T14:22:53.074121+00:00",
+              "capability": "progression_candidate",
+              "evidence_spans": [
+                {
+                  "source_id": "S5",
+                  "source_version_id": "S5:fulltext:327001cbabb6d9520917",
+                  "span_id": "S5:fulltext:327001cbabb6d9520917:s00000"
+                }
+              ],
+              "rights_verified": true,
+              "scope_matches": true,
+              "applicability": {
+                "required": {
+                  "load_basis": "plates_per_side_kg"
+                },
+                "scope": "synthetic software acceptance only"
+              },
+              "implementation_tests": [
+                "<run_path>::test_visible_candidate_task_end_to_end"
+              ],
+              "permitted_actions": [
+                "double_progression",
+                "heavier_lower_reps"
+              ],
+              "limits": [
+                "Candidate is a user-selectable experiment; no guaranteed individual effect or automatic execution."
+              ]
+            }
+          ],
+          "source_set_id": "df963b6e-a45b-569b-ac28-c3ed70427374",
+          "source_observation": {
+            "set_uuid": "df963b6e-a45b-569b-ac28-c3ed70427374",
+            "session_id": 6,
+            "session_exercise_id": "49ddeae1-1179-5b8c-b796-900410274fc6",
+            "set_number": 1,
+            "set_type": "work",
+            "completion_state": "completed",
+            "started_at": "2026-11-24T14:22:54.273892+00:00",
+            "ended_at": "2026-11-24T14:23:24.273892+00:00",
+            "available_at": "2026-11-24T14:23:24.273892+00:00",
+            "revision": 3,
+            "deleted_at": null,
+            "exercise_name": "上斜史密斯卧推",
+            "load_value": "30",
+            "load_unit": "kg",
+            "load_basis": "plates_per_side_kg",
+            "reps": 10,
+            "rir": 2.0,
+            "rir_interval": null,
+            "rir_qualifier": null,
+            "quality_status": "acceptable",
+            "pain_flag": false,
+            "stop_reason": "target_rir_stop",
+            "conflicted": false,
+            "condition": {
+              "comparability_status": "user_confirmed",
+              "condition_key": "3032786b3525e621031be343c031547f26c907ca0103f8a42c4fc378bfc9440f",
+              "definition_version": 1,
+              "equipment_instance_id": "cab28d49-d5f7-598d-8ca2-eb5e3413d5cc",
+              "exercise_id": "psa.ex.smith_incline_press",
+              "load_basis": "plates_per_side_kg",
+              "load_basis_confirmed": true,
+              "measurement_mode": "repetitions",
+              "missing_comparability_fields": [],
+              "reference_protocol": {
+                "effort_protocol": "rir-2",
+                "protocol_id": "synthetic-reference",
+                "reference_policy_id": "first-work-set",
+                "rest_protocol": "180-sec",
+                "tempo": "controlled",
+                "version": "1"
+              },
+              "repetition_semantics": "simultaneous",
+              "rom_protocol": "user-full",
+              "settings": {
+                "position": "fixed"
+              },
+              "settings_confirmed": true,
+              "side": "both",
+              "symmetric_loading": true,
+              "user_id": "local"
+            },
+            "daily_comparability": {
+              "comparable": true,
+              "reason_codes": [],
+              "daily_identity": {
+                "version": "daily-exercise-history-1.0.0",
+                "condition_key": "bf373d6265462f85abe5bd3d798b77ff1261a24cffff5f1860030c1785e15bcd",
+                "reason_codes": []
+              },
+              "current_daily_identity": {
+                "version": "daily-exercise-history-1.0.0",
+                "condition_key": "bf373d6265462f85abe5bd3d798b77ff1261a24cffff5f1860030c1785e15bcd",
+                "reason_codes": []
+              },
+              "strict_task_id": "96269892bfd717acee67c9bf059da96291bed75585563dd3303f922fa9425099",
+              "current_strict_task_id": "d3ec45ec54715faebe5ab71b9fee516f25c586c6a6a912fd0533ed834ce77af7"
+            }
+          },
+          "source_set_ids": [
+            "df963b6e-a45b-569b-ac28-c3ed70427374"
+          ],
+          "calculation_record_ids": [
+            "df963b6e-a45b-569b-ac28-c3ed70427374"
+          ],
+          "other_record_uses": [],
+          "latest_session": {
+            "id": 6,
+            "session_uuid": "ca556b8f-bcf6-58e4-9a11-31804c03604d",
+            "session_status": "completed",
+            "revision": 2,
+            "started_at": "2026-11-24T14:22:53.273892+00:00",
+            "ended_at": "2026-11-24T14:23:24.273892+00:00",
+            "available_at": "2026-11-24T14:23:24.273892+00:00",
+            "deleted_at": null,
+            "status": "completed",
+            "latest_known_time_only": false,
+            "occurred_at": "2026-11-24T14:23:24.273892+00:00",
+            "days_since": 5.999641545150463,
+            "recorded_set_uuids": [
+              "df963b6e-a45b-569b-ac28-c3ed70427374"
+            ]
+          },
+          "scope": "one_optional_set_trial_not_all_sets",
+          "target_set_uuid": "6dcfe29f-bfb5-5e78-9633-9ebfc4d89d16",
+          "weight_origin": "匹配行动规则许可的实际器械档位",
+          "repetitions_origin": "沿用用户计划次数下限",
+          "rir_origin": "用户计划 RIR；未指定时保持未知",
+          "plan": {
+            "reps_max": 12,
+            "reps_min": 8,
+            "rir": 2
+          },
+          "available_loads": [
+            30.0,
+            34.0,
+            38.0
+          ]
+        },
+        "limitations": [
+          "仅为此目标组的可选试验；各历史组分别核对，不能推出全场统一加重。",
+          "历史表现是观察，不等于今天能力；未使用间隔衰减或安全重量公式。",
+          "可自由保持或调整并记录；不推断采纳、拒绝或效果。"
+        ],
+        "excluded_rules": [
+          {
+            "theory_id": "TC-measurement-load-comparability",
+            "version": "0.1.0",
+            "reason": "theory_draft",
+            "required_context": {}
+          },
+          {
+            "theory_id": "TC-personalization-prediction-not-causation",
+            "version": "0.1.0",
+            "reason": "theory_draft",
+            "required_context": {}
+          },
+          {
+            "theory_id": "TC-plateau-capacity-observability",
+            "version": "0.1.0",
+            "reason": "theory_draft",
+            "required_context": {}
+          },
+          {
+            "theory_id": "TC-strength-rir-semantics",
+            "version": "0.1.0",
+            "reason": "theory_draft",
+            "required_context": {}
+          },
+          {
+            "theory_id": "TC-strength-volume-dose",
+            "version": "0.1.0",
+            "reason": "theory_draft",
+            "required_context": {}
+          }
+        ]
+      },
+      {
+        "strategy": "repetition_progression",
+        "metric": {
+          "business_rule_id": "DAILY-SET-OPTION",
+          "algorithm_version": "daily-set-options-1.0.0",
+          "data_status": "partial",
+          "value": {
+            "candidates": [
+              "maintain_and_collect_reference"
+            ],
+            "task_trial": null,
+            "quantified_change": null
+          },
+          "reason_codes": [
+            "specific_reviewed_rule_action_permission_required"
+          ],
+          "candidate_applicability": {
+            "applicable": true,
+            "status": "eligible",
+            "reason_codes": [],
+            "reference_record_ids": [
+              "df963b6e-a45b-569b-ac28-c3ed70427374"
+            ],
+            "current_session_record_ids": [
+              "df963b6e-a45b-569b-ac28-c3ed70427374"
+            ],
+            "checks": [
+              {
+                "group": "reference",
+                "record_id": "df963b6e-a45b-569b-ac28-c3ed70427374",
+                "applicable": true,
+                "reason_codes": [],
+                "observations": {
+                  "quality": "acceptable",
+                  "stop_reason": "target_rir_stop",
+                  "pain_flag": false,
+                  "symptom_flags": null
+                }
+              },
+              {
+                "group": "current_session",
+                "record_id": "df963b6e-a45b-569b-ac28-c3ed70427374",
+                "applicable": true,
+                "reason_codes": [],
+                "observations": {
+                  "quality": "acceptable",
+                  "stop_reason": "target_rir_stop",
+                  "pain_flag": false,
+                  "symptom_flags": null
+                }
+              }
+            ]
+          }
+        },
+        "load": null,
+        "load_unit": null,
+        "reps": null,
+        "rir": null,
+        "basis": {
+          "rules": [],
+          "source_set_id": "df963b6e-a45b-569b-ac28-c3ed70427374",
+          "source_observation": {
+            "set_uuid": "df963b6e-a45b-569b-ac28-c3ed70427374",
+            "session_id": 6,
+            "session_exercise_id": "49ddeae1-1179-5b8c-b796-900410274fc6",
+            "set_number": 1,
+            "set_type": "work",
+            "completion_state": "completed",
+            "started_at": "2026-11-24T14:22:54.273892+00:00",
+            "ended_at": "2026-11-24T14:23:24.273892+00:00",
+            "available_at": "2026-11-24T14:23:24.273892+00:00",
+            "revision": 3,
+            "deleted_at": null,
+            "exercise_name": "上斜史密斯卧推",
+            "load_value": "30",
+            "load_unit": "kg",
+            "load_basis": "plates_per_side_kg",
+            "reps": 10,
+            "rir": 2.0,
+            "rir_interval": null,
+            "rir_qualifier": null,
+            "quality_status": "acceptable",
+            "pain_flag": false,
+            "stop_reason": "target_rir_stop",
+            "conflicted": false,
+            "condition": {
+              "comparability_status": "user_confirmed",
+              "condition_key": "3032786b3525e621031be343c031547f26c907ca0103f8a42c4fc378bfc9440f",
+              "definition_version": 1,
+              "equipment_instance_id": "cab28d49-d5f7-598d-8ca2-eb5e3413d5cc",
+              "exercise_id": "psa.ex.smith_incline_press",
+              "load_basis": "plates_per_side_kg",
+              "load_basis_confirmed": true,
+              "measurement_mode": "repetitions",
+              "missing_comparability_fields": [],
+              "reference_protocol": {
+                "effort_protocol": "rir-2",
+                "protocol_id": "synthetic-reference",
+                "reference_policy_id": "first-work-set",
+                "rest_protocol": "180-sec",
+                "tempo": "controlled",
+                "version": "1"
+              },
+              "repetition_semantics": "simultaneous",
+              "rom_protocol": "user-full",
+              "settings": {
+                "position": "fixed"
+              },
+              "settings_confirmed": true,
+              "side": "both",
+              "symmetric_loading": true,
+              "user_id": "local"
+            },
+            "daily_comparability": {
+              "comparable": true,
+              "reason_codes": [],
+              "daily_identity": {
+                "version": "daily-exercise-history-1.0.0",
+                "condition_key": "bf373d6265462f85abe5bd3d798b77ff1261a24cffff5f1860030c1785e15bcd",
+                "reason_codes": []
+              },
+              "current_daily_identity": {
+                "version": "daily-exercise-history-1.0.0",
+                "condition_key": "bf373d6265462f85abe5bd3d798b77ff1261a24cffff5f1860030c1785e15bcd",
+                "reason_codes": []
+              },
+              "strict_task_id": "96269892bfd717acee67c9bf059da96291bed75585563dd3303f922fa9425099",
+              "current_strict_task_id": "d3ec45ec54715faebe5ab71b9fee516f25c586c6a6a912fd0533ed834ce77af7"
+            }
+          },
+          "source_set_ids": [
+            "df963b6e-a45b-569b-ac28-c3ed70427374"
+          ],
+          "calculation_record_ids": [
+            "df963b6e-a45b-569b-ac28-c3ed70427374"
+          ],
+          "other_record_uses": [],
+          "latest_session": {
+            "id": 6,
+            "session_uuid": "ca556b8f-bcf6-58e4-9a11-31804c03604d",
+            "session_status": "completed",
+            "revision": 2,
+            "started_at": "2026-11-24T14:22:53.273892+00:00",
+            "ended_at": "2026-11-24T14:23:24.273892+00:00",
+            "available_at": "2026-11-24T14:23:24.273892+00:00",
+            "deleted_at": null,
+            "status": "completed",
+            "latest_known_time_only": false,
+            "occurred_at": "2026-11-24T14:23:24.273892+00:00",
+            "days_since": 5.999641545150463,
+            "recorded_set_uuids": [
+              "df963b6e-a45b-569b-ac28-c3ed70427374"
+            ]
+          },
+          "scope": "one_optional_set_trial_not_all_sets",
+          "target_set_uuid": "6dcfe29f-bfb5-5e78-9633-9ebfc4d89d16",
+          "weight_origin": "该普通实际组的记录负荷",
+          "repetitions_origin": "沿用用户计划次数上限",
+          "rir_origin": "用户计划 RIR；未指定时保持未知",
+          "plan": {
+            "reps_max": 12,
+            "reps_min": 8,
+            "rir": 2
+          },
+          "available_loads": [
+            30.0,
+            34.0,
+            38.0
+          ]
+        },
+        "limitations": [
+          "仅为此目标组的可选试验；各历史组分别核对，不能推出全场统一加重。",
+          "历史表现是观察，不等于今天能力；未使用间隔衰减或安全重量公式。",
+          "可自由保持或调整并记录；不推断采纳、拒绝或效果。"
+        ],
+        "excluded_rules": [
+          {
+            "theory_id": "TC-measurement-load-comparability",
+            "version": "0.1.0",
+            "reason": "theory_draft",
+            "required_context": {}
+          },
+          {
+            "theory_id": "TC-personalization-prediction-not-causation",
+            "version": "0.1.0",
+            "reason": "theory_draft",
+            "required_context": {}
+          },
+          {
+            "theory_id": "TC-plateau-capacity-observability",
+            "version": "0.1.0",
+            "reason": "theory_draft",
+            "required_context": {}
+          },
+          {
+            "theory_id": "TC-strength-rir-semantics",
+            "version": "0.1.0",
+            "reason": "theory_draft",
+            "required_context": {}
+          },
+          {
+            "theory_id": "TC-strength-volume-dose",
+            "version": "0.1.0",
+            "reason": "theory_draft",
+            "required_context": {}
+          }
+        ]
+      }
+    ]
+  }
+]

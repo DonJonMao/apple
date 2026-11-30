@@ -1,0 +1,38 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_advice_dependencies_mark_frozen_panel_stale_without_recalculation[knowledge] _
+
+workbench = (<healthzip.db.repository.Repository object at 0xffffa22d8ad0>, <healthzip.training.service.TrainingService object at ...print': 'v13:4347553f-b4fb-5726-84c3-e2e01c5adbe0', 'session_date': '2026-11-30', ...}, ...}, 'month': '2026-11', ...})
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xffffa22d8a90>
+change = 'knowledge'
+
+    @pytest.mark.parametrize("change", ["source", "profile", "settings", "knowledge"])
+    def test_advice_dependencies_mark_frozen_panel_stale_without_recalculation(workbench, monkeypatch, change):
+        import healthzip.ui.training_bridge as bridge
+        from healthzip.training.current import save_equipment_loads
+    
+        repo, svc, state = workbench
+        _, instance, _ = start(workbench)
+        build_snapshot(repo, state)
+        frozen = {"instance_id": instance["id"], "advice_id": "synthetic-frozen", "groups": [],
+                  "created_at": datetime.now(timezone.utc).isoformat()}
+        state["advice"] = frozen
+        state["advice_dependencies"] = bridge._advice_dependencies(svc, state, instance["id"])
+        before = build_snapshot(repo, state)
+        assert not before["advice"]["stale"]
+        if change in {"source", "profile"}:
+            key = "source_data_version" if change == "source" else "advice_profile_version"
+            repo.conn.execute("INSERT INTO schema_meta(key,value) VALUES(?,?) "
+                              "ON CONFLICT(key) DO UPDATE SET value=CAST(value AS INTEGER)+1", (key, "1"))
+            repo.conn.commit()
+        elif change == "settings":
+            save_equipment_loads(repo, instance["id"], [20, 22.5], load_unit="kg")
+        else:
+>           folder = bridge.Path(".local/knowledge")
+                     ^^^^^^^^^^^
+E           AttributeError: module 'healthzip.ui.training_bridge' has no attribute 'Path'
+
+/home/sn_maozhifang/apple/tests/integration/test_training_bridge.py:325: AttributeError
+=========================== short test summary info ============================
+FAILED tests/integration/test_training_bridge.py::test_advice_dependencies_mark_frozen_panel_stale_without_recalculation[knowledge]
+1 failed in 0.64s

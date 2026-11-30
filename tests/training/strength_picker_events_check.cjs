@@ -69,6 +69,7 @@ function harness() {
   function openPicker() { click('open-catalog'); acknowledge('catalog', snapshot.catalog); }
   render(); click('workbench');
   return { click, input, state, commands, acknowledge, openPicker, snapshot,
+    html: () => app.innerHTML,
     flushTimers: () => { const callbacks = [...timers.values()]; timers.clear(); callbacks.forEach(fn => fn()); },
     search: value => appEvents.input({ target: { dataset: { search: 'catalog' }, value } }),
   };
@@ -81,6 +82,33 @@ function assertDraft(h) {
   assert.equal(draft.base_revision, 1);
 }
 function fillDraft(h) { h.input('load_value', '32.5'); h.input('reps', '8'); h.input('rir', '0'); }
+
+test('ordinary history keeps previous conditions and effort boundaries while advice shows signed body facts', () => {
+  const h = harness();
+  h.click('history', 'original-instance');
+  h.snapshot.history = {instance_id: 'original-instance', latest_session: {
+    occurred_at: '2026-11-17T18:00:00+08:00', session_status: 'completed'},
+    records: [{load_value: 30, load_unit: 'kg', reps: 10, rir: 0,
+      completion_state: 'completed', daily_comparability: {comparable: true}}],
+    older_sessions: [{session_id: 'earlier', occurred_at: '2026-11-10T18:00:00+08:00', status: 'completed',
+      records: [{load_value: 30, load_unit: 'kg', reps: 9, rir: 5, rir_qualifier: 'at_least',
+        completion_state: 'completed', daily_comparability: {comparable: true}}]}]};
+  h.acknowledge('history');
+  assert.match(h.html(), /更早一次条件相符的训练/);
+  assert.match(h.html(), /30 kg × 9 次 · RIR ≥5/);
+  assert.match(h.html(), /30 kg × 10 次 · RIR 0/);
+  assert.match(h.html(), /更早的全部同动作场次（1 场）/);
+  h.click('history-back'); h.click('advice', 'original-instance');
+  h.snapshot.advice = {instance_id: 'original-instance', issuance_phase: 'in_training_update',
+    created_at: '2026-11-20T18:05:00+08:00', issued_at: '2026-11-20T18:05:00+08:00',
+    groups: [], body_reading: [{title: '向前 24 小时已观察睡眠', unit: 'min', valid_n: 1, total_n: 1,
+      source_record_ids: ['health_sample:synthetic-1'], observations: [{value: 420, at: null,
+        description: '区间并集；不能当作已确认的完整主睡眠'}]}]};
+  h.acknowledge('advice');
+  assert.match(h.html(), /训练中更新/);
+  assert.match(h.html(), /420 min/);
+  assert.match(h.html(), /health_sample:synthetic-1/);
+});
 
 test('one selection returns to training, expands the acknowledged action and preserves inputs', () => {
   const h = harness(); fillDraft(h); h.openPicker();

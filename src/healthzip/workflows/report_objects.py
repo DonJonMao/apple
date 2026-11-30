@@ -112,7 +112,7 @@ def _body_reading_points(multi, series):
 def compact_multi_period(multi):
     """Ordinary reading carries trends; raw rows require an explicit detail read."""
     result = {key: value for key, value in multi.items() if key in {
-        "version", "window", "periods", "findings", "coverage", "limitations", "focus", "focus_fact", "fact_id", "load_transitions"}}
+        "version", "window", "periods", "findings", "coverage", "limitations", "focus", "focus_fact", "fact_id", "load_transitions", "sleep_strength_current_scope"}}
     from collections import Counter
     coverage = multi.get("coverage") or {}
     result["coverage"] = {key: value for key, value in coverage.items() if key not in {"excluded_body_records", "conflicted_set_refs"}}
@@ -143,7 +143,26 @@ def compact_multi_period(multi):
     context = multi.get("context") or {}
     result["context"] = {key: value for key, value in context.items() if key in {
         "summary", "statements", "observations", "limitations", "paired_count", "unmatched_count"}}
+    for key in ("sleep_strength", "sleep_strength_current"):
+        if key in multi:
+            result[key] = compact_sleep_strength(multi[key]) if multi[key] is not None else None
     return result
+
+
+def compact_sleep_strength(metric):
+    """Keep every comparison identity; defer original nights and sets to detail."""
+    value = metric.get("value") or {}
+    preview = {key: item for key, item in metric.items() if key in {
+        "metric_id", "algorithm_version", "method_version", "fact_id", "window", "cutoff_time",
+        "unit", "data_status", "evidence_status", "valid_n", "total_n", "n_sessions",
+        "count_domain", "reason_codes", "assumptions", "limitations", "knowledge_receipt"}}
+    preview["value"] = {key: item for key, item in value.items() if key in {"summary", "contract"}}
+    preview["value"]["groups"] = [{key: item for key, item in group.items() if key in {
+        "fact_id", "series_id", "title", "exercise", "position", "load", "load_basis", "unit",
+        "summary", "candidate_session_count", "paired_session_count", "distinct_sleep_nights",
+        "distinct_sleep_events", "sleep_definition", "median_difference", "limitations"}} for group in value.get("groups", [])]
+    preview["detail_projection"] = "comparison_identities_without_original_rows"
+    return preview
 
 
 def read_multi_period(repo, report):

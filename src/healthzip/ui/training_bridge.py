@@ -16,7 +16,6 @@ import sqlite3
 from copy import deepcopy
 from datetime import date, datetime, timezone
 from functools import lru_cache
-from pathlib import Path
 from uuid import NAMESPACE_URL, uuid5
 from zoneinfo import ZoneInfo
 
@@ -218,22 +217,14 @@ def calendar_sessions(svc, month, timezone_name="Asia/Shanghai"):
 
 
 def _knowledge_clock(root=".local/knowledge"):
-    """Conservative UI invalidation only; scientific authority stays in core.
+    """Authority changes invalidate advice; its own retrieval audit cannot.
 
-    File generations are cheap to inspect and include committed WAL changes.
-    An unrelated public-library audit may also mark the panel stale. Reopening
-    explicitly invokes current_advice and its full authoritative checks.
+    The shared read-only clock retains its conservative file/WAL fallback for
+    old libraries without complete revision tracking.
     """
-    result = []
-    for name in ("sources.sqlite3", "theories.sqlite3"):
-        for suffix in ("", "-wal"):
-            path = Path(root) / (name + suffix)
-            try:
-                stat = path.stat()
-                result.append((name + suffix, stat.st_mtime_ns, stat.st_size, stat.st_ino))
-            except OSError:
-                result.append((name + suffix, None))
-    return result
+    from healthzip.knowledge.revisions import knowledge_authority_clock
+
+    return knowledge_authority_clock(root)
 
 
 def _advice_dependencies(svc, state, instance_id):
@@ -281,6 +272,39 @@ def _catalog_version(svc):
         ensure_ascii=False).encode()).hexdigest()
 
 
+def advice_body_reading(advice):
+    """Small display projection of signed body facts; never query newer records."""
+    metrics = (advice.get("body") or {}).get("metrics") or {}
+    cards = []
+    for mid, title in (("STATE-SLEEP-24H", "向前 24 小时已观察睡眠"),
+            ("STATE-RHR", "日静息心率"), ("STATE-SDNN", "心率变异性 SDNN"),
+            ("BODY-MASS-DAILY", "体重"), ("STATE-FATIGUE", "疲劳自评"),
+            ("STATE-SORENESS", "酸痛自评"), ("STATE-PAIN", "疼痛自评")):
+        metric = metrics.get(mid)
+        if not metric:
+            continue
+        value = metric.get("value")
+        observations = []
+        if mid == "STATE-SLEEP-24H" and value:
+            observations.append({"value": value["observed_minutes"],
+                "at": None, "description": "区间并集；不能当作已确认的完整主睡眠"})
+        elif mid in {"STATE-RHR", "STATE-SDNN", "BODY-MASS-DAILY"} and value:
+            for points in value.values():
+                if points:
+                    point = points[-1]
+                    observations.append({"value": point["value"], "at": point["date"],
+                        "description": " / ".join(str(p) if p is not None else "未知" for p in point["protocol"])})
+        elif value:
+            for point in value.get("observations", []):
+                observations.append({"value": point["value"], "at": point.get("observed_at"),
+                    "description": " · ".join(str(point[k]) for k in ("scale_version", "muscle", "side") if point.get(k))})
+        cards.append({"metric_id": mid, "title": title, "unit": metric.get("unit"),
+            "observations": observations, "valid_n": metric.get("valid_n"),
+            "total_n": metric.get("total_n"), "window": metric.get("window"),
+            "cutoff_time": metric.get("cutoff_time"), "source_record_ids": metric.get("source_record_ids", [])})
+    return cards
+
+
 def build_snapshot(repo, state, timezone_name="Asia/Shanghai"):
     """Build only the current requested inventory; advice/history are explicit."""
     svc = TrainingService(repo, initialize=False)
@@ -326,7 +350,8 @@ def build_snapshot(repo, state, timezone_name="Asia/Shanghai"):
         except (ValueError, KeyError, OSError, sqlite3.Error):
             state["advice_stale"] = True
         advice = {**advice, "stale": bool(state.get("advice_stale")),
-            "stale_message": "记录或依据已更新，请重新核对；以下保留原冻结时点" if state.get("advice_stale") else None}
+            "stale_message": "记录或依据已更新，请重新核对；以下保留原冻结时点" if state.get("advice_stale") else None,
+            "body_reading": advice_body_reading(advice)}
     return {
         "db_scope": _scope(repo, svc.user_id), "user_id": svc.user_id,
         "timezone": timezone_name, "timezone_name": timezone_name, "now": now.isoformat(),

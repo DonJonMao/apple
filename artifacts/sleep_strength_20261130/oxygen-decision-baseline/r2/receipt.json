@@ -1,0 +1,461 @@
+{
+  "label": "baseline",
+  "data_kind": "synthetic_only",
+  "external_model_calls": 0,
+  "import": {
+    "batch_id": 1,
+    "source": "synthetic-oxygen-exporter",
+    "status": "completed",
+    "records_seen": 40,
+    "new": 40,
+    "duplicate": 0,
+    "updated": 0,
+    "deleted": 0,
+    "invalid": 0,
+    "errors": [],
+    "date_min": "2026-11-30",
+    "date_max": "2026-11-30"
+  },
+  "full_groups_equal": true,
+  "issued_identity_equal": true,
+  "issued_count_before": 1,
+  "issued_count_after": 1,
+  "projection_contract": "all_options_load_reps_rir_original_position_actionability_reasons_rule_versions_targets_limits",
+  "semantic_groups": [
+    {
+      "original_position": 1,
+      "target_revision": 1,
+      "completion_state": "draft",
+      "target": {
+        "reps_max": 12,
+        "reps_min": 8,
+        "rir": 2
+      },
+      "options": [
+        {
+          "strategy": "double_progression",
+          "load": null,
+          "load_unit": null,
+          "reps": null,
+          "rir": null,
+          "limitations": [
+            "仅为此目标组的可选试验；各历史组分别核对，不能推出全场统一加重。",
+            "历史表现是观察，不等于今天能力；未使用间隔衰减或安全重量公式。",
+            "可自由保持或调整并记录；不推断采纳、拒绝或效果。"
+          ],
+          "excluded_rules": [
+            {
+              "theory_id": "TC-measurement-load-comparability",
+              "version": "0.1.0",
+              "reason": "theory_draft",
+              "required_context": {}
+            },
+            {
+              "theory_id": "TC-personalization-prediction-not-causation",
+              "version": "0.1.0",
+              "reason": "theory_draft",
+              "required_context": {}
+            },
+            {
+              "theory_id": "TC-plateau-capacity-observability",
+              "version": "0.1.0",
+              "reason": "theory_draft",
+              "required_context": {}
+            },
+            {
+              "theory_id": "TC-strength-rir-semantics",
+              "version": "0.1.0",
+              "reason": "theory_draft",
+              "required_context": {}
+            },
+            {
+              "theory_id": "TC-strength-volume-dose",
+              "version": "0.1.0",
+              "reason": "theory_draft",
+              "required_context": {}
+            }
+          ],
+          "metric": {
+            "business_rule_id": "DAILY-SET-OPTION",
+            "algorithm_version": "daily-set-options-1.0.0",
+            "data_status": "partial",
+            "reason_codes": [
+              "plan_upper_target_or_effort_or_quality_not_met"
+            ],
+            "value": {
+              "candidate": "continue_user_plan_or_collect_reference",
+              "next_load": null
+            },
+            "candidate_applicability": {
+              "applicable": true,
+              "status": "eligible",
+              "reason_codes": [],
+              "checks": [
+                {
+                  "group": "reference",
+                  "applicable": true,
+                  "reason_codes": [],
+                  "observations": {
+                    "quality": "acceptable",
+                    "stop_reason": "target_rir_stop",
+                    "pain_flag": false,
+                    "symptom_flags": null
+                  }
+                },
+                {
+                  "group": "current_session",
+                  "applicable": true,
+                  "reason_codes": [],
+                  "observations": {
+                    "quality": "acceptable",
+                    "stop_reason": "target_rir_stop",
+                    "pain_flag": false,
+                    "symptom_flags": null
+                  }
+                }
+              ]
+            }
+          },
+          "actionable": false,
+          "basis": {
+            "weight_origin": "匹配行动规则许可的实际器械档位",
+            "repetitions_origin": "沿用用户计划次数下限",
+            "rir_origin": "用户计划 RIR；未指定时保持未知",
+            "plan": {
+              "reps_max": 12,
+              "reps_min": 8,
+              "rir": 2
+            },
+            "available_loads": [
+              30.0,
+              34.0,
+              38.0
+            ],
+            "scope": "one_optional_set_trial_not_all_sets",
+            "rules": [
+              {
+                "theory_id": "TC-progression-load-repetition-options",
+                "version": "0.1.0",
+                "review_status": "approved",
+                "reviewer": "SYNTHETIC qualified reviewer role for software acceptance only",
+                "capability": "progression_candidate",
+                "evidence_spans": [
+                  {
+                    "source_id": "S5",
+                    "source_version_id": "S5:fulltext:327001cbabb6d9520917",
+                    "span_id": "S5:fulltext:327001cbabb6d9520917:s00000"
+                  }
+                ],
+                "rights_verified": true,
+                "scope_matches": true,
+                "applicability": {
+                  "required": {
+                    "load_basis": "plates_per_side_kg"
+                  },
+                  "scope": "synthetic software acceptance only"
+                },
+                "permitted_actions": [
+                  "double_progression",
+                  "heavier_lower_reps"
+                ],
+                "limits": [
+                  "Candidate is a user-selectable experiment; no guaranteed individual effect or automatic execution."
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "strategy": "heavier_lower_reps",
+          "load": 34.0,
+          "load_unit": "kg",
+          "reps": 8,
+          "rir": 2,
+          "limitations": [
+            "仅为此目标组的可选试验；各历史组分别核对，不能推出全场统一加重。",
+            "历史表现是观察，不等于今天能力；未使用间隔衰减或安全重量公式。",
+            "可自由保持或调整并记录；不推断采纳、拒绝或效果。"
+          ],
+          "excluded_rules": [
+            {
+              "theory_id": "TC-measurement-load-comparability",
+              "version": "0.1.0",
+              "reason": "theory_draft",
+              "required_context": {}
+            },
+            {
+              "theory_id": "TC-personalization-prediction-not-causation",
+              "version": "0.1.0",
+              "reason": "theory_draft",
+              "required_context": {}
+            },
+            {
+              "theory_id": "TC-plateau-capacity-observability",
+              "version": "0.1.0",
+              "reason": "theory_draft",
+              "required_context": {}
+            },
+            {
+              "theory_id": "TC-strength-rir-semantics",
+              "version": "0.1.0",
+              "reason": "theory_draft",
+              "required_context": {}
+            },
+            {
+              "theory_id": "TC-strength-volume-dose",
+              "version": "0.1.0",
+              "reason": "theory_draft",
+              "required_context": {}
+            }
+          ],
+          "metric": {
+            "business_rule_id": "DAILY-SET-OPTION",
+            "algorithm_version": "daily-set-options-1.0.0",
+            "data_status": "valid",
+            "reason_codes": [
+              "trial_not_causal_effect_estimate"
+            ],
+            "value": {
+              "candidates": [
+                "heavier_lower_reps"
+              ],
+              "reviewed_principle_ids": [
+                "TC-progression-load-repetition-options"
+              ],
+              "action_authority": [
+                {
+                  "action": "heavier_lower_reps",
+                  "rule_versions": [
+                    {
+                      "id": "TC-progression-load-repetition-options",
+                      "version": "0.1.0"
+                    }
+                  ]
+                }
+              ],
+              "task_trial": {
+                "load_value": 34.0,
+                "load_basis": "plates_per_side_kg",
+                "load_unit": "kg",
+                "reps_target": 8,
+                "changes": {
+                  "entered_change": 4.0,
+                  "plate_total_change_kg": 8.0,
+                  "total_load_change_kg": null,
+                  "total_load_change_percent": null,
+                  "direction": "not_inferred",
+                  "reason_codes": []
+                },
+                "expected_success": null,
+                "exit_options": [
+                  "stop",
+                  "revise_target",
+                  "end_exercise"
+                ],
+                "reason": "user_allowed_task_trial_not_capacity_guarantee",
+                "target_rir_range": {
+                  "min": 2.0,
+                  "max": 2.0
+                },
+                "effort_target_status": "user_specified"
+              },
+              "verification_task": "Record this optional target set, actual load, reps, RIR, quality and stop reason; stop or revise if unsuitable",
+              "personal_optimum": null
+            },
+            "candidate_applicability": {
+              "applicable": true,
+              "status": "eligible",
+              "reason_codes": [],
+              "checks": [
+                {
+                  "group": "reference",
+                  "applicable": true,
+                  "reason_codes": [],
+                  "observations": {
+                    "quality": "acceptable",
+                    "stop_reason": "target_rir_stop",
+                    "pain_flag": false,
+                    "symptom_flags": null
+                  }
+                },
+                {
+                  "group": "current_session",
+                  "applicable": true,
+                  "reason_codes": [],
+                  "observations": {
+                    "quality": "acceptable",
+                    "stop_reason": "target_rir_stop",
+                    "pain_flag": false,
+                    "symptom_flags": null
+                  }
+                }
+              ]
+            }
+          },
+          "actionable": true,
+          "basis": {
+            "weight_origin": "匹配行动规则许可的实际器械档位",
+            "repetitions_origin": "沿用用户计划次数下限",
+            "rir_origin": "用户计划 RIR；未指定时保持未知",
+            "plan": {
+              "reps_max": 12,
+              "reps_min": 8,
+              "rir": 2
+            },
+            "available_loads": [
+              30.0,
+              34.0,
+              38.0
+            ],
+            "scope": "one_optional_set_trial_not_all_sets",
+            "rules": [
+              {
+                "theory_id": "TC-progression-load-repetition-options",
+                "version": "0.1.0",
+                "review_status": "approved",
+                "reviewer": "SYNTHETIC qualified reviewer role for software acceptance only",
+                "capability": "progression_candidate",
+                "evidence_spans": [
+                  {
+                    "source_id": "S5",
+                    "source_version_id": "S5:fulltext:327001cbabb6d9520917",
+                    "span_id": "S5:fulltext:327001cbabb6d9520917:s00000"
+                  }
+                ],
+                "rights_verified": true,
+                "scope_matches": true,
+                "applicability": {
+                  "required": {
+                    "load_basis": "plates_per_side_kg"
+                  },
+                  "scope": "synthetic software acceptance only"
+                },
+                "permitted_actions": [
+                  "double_progression",
+                  "heavier_lower_reps"
+                ],
+                "limits": [
+                  "Candidate is a user-selectable experiment; no guaranteed individual effect or automatic execution."
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "strategy": "repetition_progression",
+          "load": null,
+          "load_unit": null,
+          "reps": null,
+          "rir": null,
+          "limitations": [
+            "仅为此目标组的可选试验；各历史组分别核对，不能推出全场统一加重。",
+            "历史表现是观察，不等于今天能力；未使用间隔衰减或安全重量公式。",
+            "可自由保持或调整并记录；不推断采纳、拒绝或效果。"
+          ],
+          "excluded_rules": [
+            {
+              "theory_id": "TC-measurement-load-comparability",
+              "version": "0.1.0",
+              "reason": "theory_draft",
+              "required_context": {}
+            },
+            {
+              "theory_id": "TC-personalization-prediction-not-causation",
+              "version": "0.1.0",
+              "reason": "theory_draft",
+              "required_context": {}
+            },
+            {
+              "theory_id": "TC-plateau-capacity-observability",
+              "version": "0.1.0",
+              "reason": "theory_draft",
+              "required_context": {}
+            },
+            {
+              "theory_id": "TC-strength-rir-semantics",
+              "version": "0.1.0",
+              "reason": "theory_draft",
+              "required_context": {}
+            },
+            {
+              "theory_id": "TC-strength-volume-dose",
+              "version": "0.1.0",
+              "reason": "theory_draft",
+              "required_context": {}
+            }
+          ],
+          "metric": {
+            "business_rule_id": "DAILY-SET-OPTION",
+            "algorithm_version": "daily-set-options-1.0.0",
+            "data_status": "partial",
+            "reason_codes": [
+              "specific_reviewed_rule_action_permission_required"
+            ],
+            "value": {
+              "candidates": [
+                "maintain_and_collect_reference"
+              ],
+              "task_trial": null,
+              "quantified_change": null
+            },
+            "candidate_applicability": {
+              "applicable": true,
+              "status": "eligible",
+              "reason_codes": [],
+              "checks": [
+                {
+                  "group": "reference",
+                  "applicable": true,
+                  "reason_codes": [],
+                  "observations": {
+                    "quality": "acceptable",
+                    "stop_reason": "target_rir_stop",
+                    "pain_flag": false,
+                    "symptom_flags": null
+                  }
+                },
+                {
+                  "group": "current_session",
+                  "applicable": true,
+                  "reason_codes": [],
+                  "observations": {
+                    "quality": "acceptable",
+                    "stop_reason": "target_rir_stop",
+                    "pain_flag": false,
+                    "symptom_flags": null
+                  }
+                }
+              ]
+            }
+          },
+          "actionable": false,
+          "basis": {
+            "weight_origin": "该普通实际组的记录负荷",
+            "repetitions_origin": "沿用用户计划次数上限",
+            "rir_origin": "用户计划 RIR；未指定时保持未知",
+            "plan": {
+              "reps_max": 12,
+              "reps_min": 8,
+              "rir": 2
+            },
+            "available_loads": [
+              30.0,
+              34.0,
+              38.0
+            ],
+            "scope": "one_optional_set_trial_not_all_sets",
+            "rules": []
+          }
+        }
+      ]
+    }
+  ],
+  "source_hashes": {
+    "tools/sleep_strength_oxygen_acceptance.py": "93522c6b8e419420a36861f27ed21ca485793a59dd4eb6aa45d58728ac6819e7",
+    "src/healthzip/training/current.py": "8bc8bb179576001cf24459b90c50483051d85f8b10e308e6bfcdd5f3ed08176d",
+    "src/healthzip/training/daily_decisions.py": "f8a9d6aee0f744b485dfe675bec4f494f515d2749cf0e5be3a99bd22c7f75f66",
+    "tests/integration/test_current_training_flow.py": "3f7be67e7841ae3b7468a615db9c73e7522531d4152373fb07776636c3a015d9"
+  },
+  "authority_scope": "SYNTHETIC reviewer identity from existing fixture; no production scientific approval",
+  "comparison_scope": "within_database_full_groups_equal; cross_source_compare_semantic_groups_actual_fixture_UUID_and_creation_times_differ"
+}

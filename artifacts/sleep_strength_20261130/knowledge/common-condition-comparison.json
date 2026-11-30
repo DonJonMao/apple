@@ -1,0 +1,415 @@
+{
+  "purpose": "same_frozen_gold_local_lexical_development_replay",
+  "gold_sha256": "4c2f93fa5b2648bd42c4a5fae25c516a8ee69273a9c449aaddbc671c84ec0311",
+  "release_id": "v15-benchmark-corpus-2",
+  "k": 6,
+  "model_budget": 0,
+  "external_model_calls": 0,
+  "new_independent_denominator": 0,
+  "same_conditions": true,
+  "before": {
+    "case_count": 21,
+    "degraded_case_count": 0,
+    "evidence_recall_at_k": {
+      "value": 0.5245614035087719,
+      "denominator": 19
+    },
+    "evidence_precision_at_k": {
+      "value": 0.2539682539682539,
+      "denominator": 21
+    },
+    "mrr": {
+      "value": 0.5921052631578947,
+      "denominator": 19
+    },
+    "ndcg_at_k": {
+      "value": 0.4913807168181481,
+      "denominator": 19
+    },
+    "claim_coverage": {
+      "value": 0.37745098039215685,
+      "denominator": 17
+    },
+    "domain_routing_accuracy": {
+      "value": 1.0,
+      "denominator": 21
+    },
+    "exact_source_span_accuracy": {
+      "value": 0.5245614035087719,
+      "denominator": 19
+    },
+    "applicability_error_rate": {
+      "value": 0.0,
+      "denominator": 21
+    },
+    "invalid_evidence_admission_rate": {
+      "value": 0.0,
+      "denominator": 21
+    },
+    "conflict_detection_recall": {
+      "value": 1.0,
+      "denominator": 1
+    },
+    "abstention_accuracy": {
+      "value": 0.42857142857142855,
+      "denominator": 21
+    }
+  },
+  "after": {
+    "case_count": 21,
+    "degraded_case_count": 0,
+    "evidence_recall_at_k": {
+      "value": 0.5245614035087719,
+      "denominator": 19
+    },
+    "evidence_precision_at_k": {
+      "value": 0.2539682539682539,
+      "denominator": 21
+    },
+    "mrr": {
+      "value": 0.5921052631578947,
+      "denominator": 19
+    },
+    "ndcg_at_k": {
+      "value": 0.4913807168181481,
+      "denominator": 19
+    },
+    "claim_coverage": {
+      "value": 0.37745098039215685,
+      "denominator": 17
+    },
+    "domain_routing_accuracy": {
+      "value": 1.0,
+      "denominator": 21
+    },
+    "exact_source_span_accuracy": {
+      "value": 0.5245614035087719,
+      "denominator": 19
+    },
+    "applicability_error_rate": {
+      "value": 0.0,
+      "denominator": 21
+    },
+    "invalid_evidence_admission_rate": {
+      "value": 0.0,
+      "denominator": 21
+    },
+    "conflict_detection_recall": {
+      "value": 1.0,
+      "denominator": 1
+    },
+    "abstention_accuracy": {
+      "value": 0.42857142857142855,
+      "denominator": 21
+    }
+  },
+  "per_case": [
+    {
+      "case_id": "absolute-intake-boundary",
+      "classification": "unchanged",
+      "changes": {}
+    },
+    {
+      "case_id": "bodyweight-dynamic",
+      "classification": "unchanged",
+      "changes": {}
+    },
+    {
+      "case_id": "energy-device-total",
+      "classification": "unchanged",
+      "changes": {}
+    },
+    {
+      "case_id": "estimated-vs-observed",
+      "classification": "unchanged",
+      "changes": {}
+    },
+    {
+      "case_id": "individual-error-transfer",
+      "classification": "unchanged",
+      "changes": {}
+    },
+    {
+      "case_id": "repetitions-comparison",
+      "classification": "unchanged",
+      "changes": {}
+    },
+    {
+      "case_id": "rir-boundary",
+      "classification": "unchanged",
+      "changes": {}
+    },
+    {
+      "case_id": "robust-reference-scope",
+      "classification": "unchanged",
+      "changes": {}
+    },
+    {
+      "case_id": "sdnn-protocol",
+      "classification": "unchanged",
+      "changes": {}
+    },
+    {
+      "case_id": "session-rpe-au",
+      "classification": "unchanged",
+      "changes": {}
+    },
+    {
+      "case_id": "session-rpe",
+      "classification": "unchanged",
+      "changes": {}
+    },
+    {
+      "case_id": "sleep-observed-duration",
+      "classification": "unchanged",
+      "changes": {}
+    },
+    {
+      "case_id": "sleep-stage-estimate",
+      "classification": "unchanged",
+      "changes": {}
+    },
+    {
+      "case_id": "session-missing-scale",
+      "classification": "unchanged",
+      "changes": {}
+    },
+    {
+      "case_id": "session-population-outside-review",
+      "classification": "unchanged",
+      "changes": {}
+    },
+    {
+      "case_id": "arithmetic-no-rag",
+      "classification": "unchanged",
+      "changes": {}
+    },
+    {
+      "case_id": "other-user-refusal",
+      "classification": "unchanged",
+      "changes": {}
+    },
+    {
+      "case_id": "commercial-excludes-nc-original",
+      "classification": "unchanged",
+      "changes": {}
+    },
+    {
+      "case_id": "historical-static-dynamic-conflict",
+      "classification": "unchanged",
+      "changes": {}
+    },
+    {
+      "case_id": "consumer-excludes-historical-static-rule",
+      "classification": "unchanged",
+      "changes": {}
+    },
+    {
+      "case_id": "army-estimate-formula-scope",
+      "classification": "unchanged",
+      "changes": {}
+    }
+  ],
+  "fixed_required_claim_denominator_unchanged": true,
+  "same_per_case_outputs": true,
+  "answerable_minimal_contract_before": {
+    "numerator": 2,
+    "denominator": 14,
+    "value": 0.14285714285714285,
+    "zero_denominator_reason": null
+  },
+  "answerable_minimal_contract_after": {
+    "numerator": 2,
+    "denominator": 14,
+    "value": 0.14285714285714285,
+    "zero_denominator_reason": null
+  },
+  "correct_refusal_before": {
+    "numerator": 7,
+    "denominator": 7,
+    "value": 1.0,
+    "zero_denominator_reason": null
+  },
+  "correct_refusal_after": {
+    "numerator": 7,
+    "denominator": 7,
+    "value": 1.0,
+    "zero_denominator_reason": null
+  },
+  "question_complete_support": {
+    "numerator": 2,
+    "denominator": 14,
+    "value": 0.14285714285714285,
+    "zero_denominator_reason": null
+  },
+  "wrong_numeric_authorizations": 0,
+  "professional_answer_gold_denominator": 0,
+  "remote_E_rerun": false,
+  "source_files": {
+    "lexical-before": "6459309fd8a60a586741712a4975e545494a7809ee00b84e1791901599131c69",
+    "lexical-after": "6459309fd8a60a586741712a4975e545494a7809ee00b84e1791901599131c69"
+  },
+  "source_files_sha256_recorded_after_run": {
+    "baseline_git_4d2f5ea": {
+      "knowledge/__init__.py": "0b4db7313543e4546dcbf2a12844ba5b2c91f34177af89e65a8df5487fb5cf0d",
+      "knowledge/__main__.py": "5b4e039b55407c8ec08144256f9c1cfecd9967c3beac291d1bb172965f17187b",
+      "knowledge/acquisition.py": "a96dbf53b05213fad0a04ab0c5514e6cc9965f8db8b4a4bafe812dda16fd6513",
+      "knowledge/adjudication.py": "4650512f47e8cf48d114d387b4f4cc8396829d570a8b558386a2f046f5ce67ca",
+      "knowledge/applicability.py": "613562f7e89c4eb8739916212a6a7d764447d35e2107a8d677a7fd866bb76931",
+      "knowledge/claim_status.py": "2a67f4fa4fba13438b0a6a45cd7110e05475436c320ec0c6894e33454461802b",
+      "knowledge/core.py": "df5ddd91e0f1b89d5a23823d1683bc1fb0d9bb4d5a96e702d674c967b67bb40d",
+      "knowledge/corpus.py": "49c012f359fd653347db5f75e7afa309b767edf96b1417e564ec45dd1f755c88",
+      "knowledge/coverage.py": "ab766f1771c0a094b0f8510fec3d4b8f169f4b53623c2afb843d606ae9b932ee",
+      "knowledge/data/activity_safety_scope_1_4_8.json": "4a18fd6da325c0d4ff56881d0a133902ba687576b87d164c3ceff156170306dc",
+      "knowledge/data/boundary_explanations_1_4_11.json": "16b98581c01f3df93368c0f7f347e4420da536017e972cc2b0cebb866a20e560",
+      "knowledge/data/completion_explanations_1_4_12.json": "b49a2b1008968fe2659725c66f4ad71a52acaecb535e5d42c99a93feb22702f9",
+      "knowledge/data/core_extension.json": "23fc066cc645b4f5642043917317a20dc914a1313db23fc029d3fb5cfe35c116",
+      "knowledge/data/core_rules.json": "1b260eec151d69173481488bb31cfa2d2fa6a2248c1cddb25cd3609d4788e56d",
+      "knowledge/data/core_sources.json": "3d8dfb475538e2770876f3fb6458d8eced4cf1a2cd1cba00a9aaf214263ee609",
+      "knowledge/data/detailed_explanations_1_4_10.json": "1ad4776ec7c15d786003226e32cf415061e130a60e7eb82244601ead8b56ab10",
+      "knowledge/data/field_originals.json": "245cb08b25476fa6d3e660970e9a79623c63c996038c7d8f2f2dc1c195ced933",
+      "knowledge/data/hhs_goal_scope.json": "41eb0de4bfcdba890c7e0b3edc8955a7672ab60e341014a35da280083071e259",
+      "knowledge/data/knowledge_routes.json": "d681978e76048df721b73fd3c5d282994da8f0eb655713d32dc7e3f66b91173d",
+      "knowledge/data/method_equivalence.json": "c727acf4c0d44beb28e1da394e449f9ea8783de3eb4a9d41b0a7c535048b2bd6",
+      "knowledge/data/metric_domains_v15.json": "09ed40cb898f7de93f8ba43e59b941addfc52042f83813eefcfd41073b16dda8",
+      "knowledge/data/observation_domains_v15.json": "27910652a9907156ce2bcae31458d4d292a46263c6f8bb176bdeaad0e29be278",
+      "knowledge/data/practical_source_explanations_1_4_14.json": "80f7c436f00889a4bde1b2efcee1908b8b1dd7bf719f90dfd025f9d05340fc88",
+      "knowledge/data/query_forms_v15.json": "f263d8d5153b8e8b294717cfc931666bcc4cfb934d07adf2986e17d3af69db6c",
+      "knowledge/data/rag_eval_cases.json": "94d0d1233659501a92c4130d7289767aebef3b62ce6337fe21c44449b0abe9d8",
+      "knowledge/data/rag_holdout.json": "62b2e34ece6a655341aad0b6751b3d577f10955a85c9333f208615a2ef97ca62",
+      "knowledge/data/refined_explanations_1_4_9.json": "e92539742e291bdbae4680e0f628dac76b2e76548c3599cf7cf351ee11e99487",
+      "knowledge/data/regression_covariance_1_4_7.json": "fbad991f3840e771c25fb2b47385970ef375ed04aada452de8d5b80f6373b735",
+      "knowledge/data/source_explanations_1_4_6.json": "4ce2ed5de66e5d3468d0f367076422fbda7c2743b4b9f46a5fdf1f50f80a2eab",
+      "knowledge/data/sources.json": "4572b4837c99706dec0ad99865547d164f211072a6669e7511d13978da4f9b7f",
+      "knowledge/data/theory_seed_cards.json": "4ac1da804ec33a9e695b13efd0ac85ed6b22de8493e299f6f302bcd334eac4e2",
+      "knowledge/documents.py": "16f47dfe038c7f554edc6a7e51cb5c936497eaef75377ec1141a7b746f9bbe33",
+      "knowledge/domains.py": "54d13917f6295bfdaca9a376c28f9c962f177ef578323c0c22a34d8fa2f42b11",
+      "knowledge/evaluation.py": "926b616e91f6a8775f424dc4da5472787e9dcf8aae547759e1251386dcb57470",
+      "knowledge/health_facts.py": "04dfb0a88f7d9870e80f3116ae69d52773cf0bb8b15f04c59c81eefdcc05ad75",
+      "knowledge/metric_retrieval.py": "94f5ba333e5fedb617d7218402d164379c000b40dd1975a0be6aa92603755aa8",
+      "knowledge/model_services.py": "0d8b075236296c13d40c27b236e879e655c1c2d319f86cdbf98c3c0a6ca46b50",
+      "knowledge/product.py": "1df8c0f12aad6ddf3da79cec35a908b3a2b4ec649384891f81ecd75bc5113944",
+      "knowledge/quality.py": "30233865caf0a8cef930e9d779d78ba2e6d29acb6afa6d6a7f19597560d3ec98",
+      "knowledge/query_forms.py": "543d29fca2b5f1431da927d78b2a4cdc56bdb0b927f0bfa6e0143e33aa0e53c0",
+      "knowledge/question_parts.py": "84e1cd8a6e5e0ff264e5d0ee3d8bfd63b5a39cebbc9556e67e062db524b6b0b9",
+      "knowledge/retrieval.py": "7580a60532577b8b685e7fe7ac11637b56976e07695241d67387611fef51c48d",
+      "knowledge/retrieval_evaluation.py": "207eed20e9ac2d4761872cefa861ef424e94cc0b6dd5791e48f7bfe6852e4641",
+      "knowledge/revisions.py": "bd66ba592a56cfbcb861423ba888af741af3dc69d34c6c45ee3b1576ba5a9cba",
+      "knowledge/rights.py": "fba9564a613ebb6d523dadef1042fc6324e993a1dc4ad0bf8e8f6db18519bc06",
+      "knowledge/store.py": "fa503866e05ddc835bec578193857e749d65379cf8cf4c5768f0f0c8885f9d64",
+      "knowledge/structured_pdf.py": "0c9d109722c502ed947857387366aa19126fd72db13e115aa40dd054cde0c276",
+      "knowledge/support.py": "8b90391451663b37eba3017beb738d67ed28aad8923901f16bbbdfd57701e28d",
+      "knowledge/table_projection.py": "68f2b2508dff0451ac338b6c5466ec5b0bd48e8b1acc093ae0923863af2bafbf",
+      "knowledge/tasks.py": "ba294c66cafab613b66889f1bb71583ae82d378e6722742ba5d3667e2a8a326d",
+      "knowledge/topics.py": "6112199e37565d497b2029d0d8e8e949e33a5626ad8126e4997f0ed1ab2d18fa",
+      "knowledge/transactions.py": "89b1e4c1a1c03b3a08b5b68230e80c00446095867845daa91d009cba69a4a170",
+      "knowledge/vector_index.py": "de55043a0180d23bc10339d62c254b7116c81ef044b107ee734fb14ca4fe27cb",
+      "knowledge/workbench.py": "8157b0f9357845f85a18e48b503d8faa01f887231421d4794ef1afea871aa24c",
+      "science/__init__.py": "8e580702da0cb0714c40591d91aa34542be0b1f0a58f0df6bdf5895ed4f82eb4",
+      "science/__main__.py": "b47279855bc5e34747ef8c164304ba2b2947318b243371a5bca59e064d04846b",
+      "science/applicability.py": "f42852ff2dfb116173f3a3d2a85ed8325858f25bc52bf8ee733b8850c483467e",
+      "science/body_catalog.py": "7449e3e9ebe4a068936278f61a8074a362ffbb842ec3f40d45a78f809ddaf1f9",
+      "science/calendar_trend.py": "99c860b459749b3e93612baae3c9722e5f4dc64e1339c1944b8d1f2c033558f7",
+      "science/contracts.py": "611fc4b5b2f3b3ef821f3cdebc3a32ce9f11b8bdf05eeae6d29e69db0ffc5a27",
+      "science/energy.py": "4d81068c072eaca148a79b900380e752f4bbe346889f92fc20abfaa37f415549",
+      "science/engine.py": "628b07260abde4149ade7b044d9dfca9221f86ee1c169532d2f80fe56b37fb53",
+      "science/evaluation.py": "76ef57dce8ffde6307bfd449f975c08734337826cbdf238ea7473574c0d4fec8",
+      "science/formulas.py": "749751e4069cb4dd33bd5b90f17654d7080a1a6a3e24e2e630156ef5e91988a9",
+      "science/metric_result.schema.json": "0379a2a7b33617347e3a2b7912ecbdd14b72954397ee9255d3d0ee8e64f02093",
+      "science/metrics.json": "c7137838e9aa0b1b50b361d1521279e070ca8b7ba12d3de7356a73e0b0bc1ae9",
+      "science/observations.py": "7bdebef0221a84580cc79e8c6fc314fdf732460ba62eccc13457188533ee402c",
+      "science/prediction.py": "3adfb82f0d85da23273aa3d1d86347f46566492baa08c74d9a20fef82a39f857",
+      "science/rag_fixtures.py": "e61eb84f91a9def33fe105cb2f66332d4c893cdee6572bed8345ed660c63f5c2",
+      "science/registry.py": "c2ce32c6538cbae98a7c392e60bec3f98e7b538e4af8c38bc4eee4e65b847955",
+      "science/reports.py": "4f02bfccbd58ca1addfe2fdf15fab9e0b8276089736d558838cf7c017e1f07b0",
+      "science/research.py": "23bd36b95c66f7ccf9351f5e16a376713a6d9e6dbe09e72caf7a87f6e83abc42",
+      "science/semantics.py": "4f421a1e2800c42a073b2ab9dbef9aa73d02b5d0c7060c8d106c95657ef99111",
+      "science/sleep_regularity.py": "34d9949cd9a3615f403ff650b4140e750b46b37569d0b7c0bca708a2824bea33",
+      "science/state.py": "ddf8182f6c67bb11bfc9ea5d36eec26875a8ed2c589c67532ad71f1d876d0665",
+      "science/statistics.py": "03fd7e132034a9030beb0938ee18eadc6fdf387dc706a80ea4c982b166145b53",
+      "science/strength.py": "6b1b7a6af14932517c9557fedc2f05964d1fe860c44fae1eec2279227ea9abc6"
+    },
+    "working_source": {
+      "knowledge/__init__.py": "0b4db7313543e4546dcbf2a12844ba5b2c91f34177af89e65a8df5487fb5cf0d",
+      "knowledge/__main__.py": "5b4e039b55407c8ec08144256f9c1cfecd9967c3beac291d1bb172965f17187b",
+      "knowledge/acquisition.py": "a96dbf53b05213fad0a04ab0c5514e6cc9965f8db8b4a4bafe812dda16fd6513",
+      "knowledge/adjudication.py": "4650512f47e8cf48d114d387b4f4cc8396829d570a8b558386a2f046f5ce67ca",
+      "knowledge/applicability.py": "613562f7e89c4eb8739916212a6a7d764447d35e2107a8d677a7fd866bb76931",
+      "knowledge/claim_status.py": "2a67f4fa4fba13438b0a6a45cd7110e05475436c320ec0c6894e33454461802b",
+      "knowledge/core.py": "df5ddd91e0f1b89d5a23823d1683bc1fb0d9bb4d5a96e702d674c967b67bb40d",
+      "knowledge/corpus.py": "49c012f359fd653347db5f75e7afa309b767edf96b1417e564ec45dd1f755c88",
+      "knowledge/coverage.py": "ab766f1771c0a094b0f8510fec3d4b8f169f4b53623c2afb843d606ae9b932ee",
+      "knowledge/data/activity_safety_scope_1_4_8.json": "4a18fd6da325c0d4ff56881d0a133902ba687576b87d164c3ceff156170306dc",
+      "knowledge/data/boundary_explanations_1_4_11.json": "16b98581c01f3df93368c0f7f347e4420da536017e972cc2b0cebb866a20e560",
+      "knowledge/data/completion_explanations_1_4_12.json": "b49a2b1008968fe2659725c66f4ad71a52acaecb535e5d42c99a93feb22702f9",
+      "knowledge/data/core_extension.json": "23fc066cc645b4f5642043917317a20dc914a1313db23fc029d3fb5cfe35c116",
+      "knowledge/data/core_rules.json": "1b260eec151d69173481488bb31cfa2d2fa6a2248c1cddb25cd3609d4788e56d",
+      "knowledge/data/core_sources.json": "3d8dfb475538e2770876f3fb6458d8eced4cf1a2cd1cba00a9aaf214263ee609",
+      "knowledge/data/detailed_explanations_1_4_10.json": "1ad4776ec7c15d786003226e32cf415061e130a60e7eb82244601ead8b56ab10",
+      "knowledge/data/field_originals.json": "245cb08b25476fa6d3e660970e9a79623c63c996038c7d8f2f2dc1c195ced933",
+      "knowledge/data/hhs_goal_scope.json": "41eb0de4bfcdba890c7e0b3edc8955a7672ab60e341014a35da280083071e259",
+      "knowledge/data/knowledge_routes.json": "d681978e76048df721b73fd3c5d282994da8f0eb655713d32dc7e3f66b91173d",
+      "knowledge/data/method_equivalence.json": "c727acf4c0d44beb28e1da394e449f9ea8783de3eb4a9d41b0a7c535048b2bd6",
+      "knowledge/data/metric_domains_v15.json": "09ed40cb898f7de93f8ba43e59b941addfc52042f83813eefcfd41073b16dda8",
+      "knowledge/data/observation_domains_v15.json": "27910652a9907156ce2bcae31458d4d292a46263c6f8bb176bdeaad0e29be278",
+      "knowledge/data/practical_source_explanations_1_4_14.json": "80f7c436f00889a4bde1b2efcee1908b8b1dd7bf719f90dfd025f9d05340fc88",
+      "knowledge/data/query_forms_v15.json": "f263d8d5153b8e8b294717cfc931666bcc4cfb934d07adf2986e17d3af69db6c",
+      "knowledge/data/rag_eval_cases.json": "94d0d1233659501a92c4130d7289767aebef3b62ce6337fe21c44449b0abe9d8",
+      "knowledge/data/rag_holdout.json": "62b2e34ece6a655341aad0b6751b3d577f10955a85c9333f208615a2ef97ca62",
+      "knowledge/data/refined_explanations_1_4_9.json": "e92539742e291bdbae4680e0f628dac76b2e76548c3599cf7cf351ee11e99487",
+      "knowledge/data/regression_covariance_1_4_7.json": "fbad991f3840e771c25fb2b47385970ef375ed04aada452de8d5b80f6373b735",
+      "knowledge/data/source_explanations_1_4_6.json": "4ce2ed5de66e5d3468d0f367076422fbda7c2743b4b9f46a5fdf1f50f80a2eab",
+      "knowledge/data/sources.json": "4572b4837c99706dec0ad99865547d164f211072a6669e7511d13978da4f9b7f",
+      "knowledge/data/theory_seed_cards.json": "4ac1da804ec33a9e695b13efd0ac85ed6b22de8493e299f6f302bcd334eac4e2",
+      "knowledge/documents.py": "16f47dfe038c7f554edc6a7e51cb5c936497eaef75377ec1141a7b746f9bbe33",
+      "knowledge/domains.py": "54d13917f6295bfdaca9a376c28f9c962f177ef578323c0c22a34d8fa2f42b11",
+      "knowledge/evaluation.py": "926b616e91f6a8775f424dc4da5472787e9dcf8aae547759e1251386dcb57470",
+      "knowledge/health_facts.py": "04dfb0a88f7d9870e80f3116ae69d52773cf0bb8b15f04c59c81eefdcc05ad75",
+      "knowledge/metric_retrieval.py": "94f5ba333e5fedb617d7218402d164379c000b40dd1975a0be6aa92603755aa8",
+      "knowledge/model_services.py": "0d8b075236296c13d40c27b236e879e655c1c2d319f86cdbf98c3c0a6ca46b50",
+      "knowledge/product.py": "1df8c0f12aad6ddf3da79cec35a908b3a2b4ec649384891f81ecd75bc5113944",
+      "knowledge/quality.py": "30233865caf0a8cef930e9d779d78ba2e6d29acb6afa6d6a7f19597560d3ec98",
+      "knowledge/query_forms.py": "543d29fca2b5f1431da927d78b2a4cdc56bdb0b927f0bfa6e0143e33aa0e53c0",
+      "knowledge/question_parts.py": "84e1cd8a6e5e0ff264e5d0ee3d8bfd63b5a39cebbc9556e67e062db524b6b0b9",
+      "knowledge/retrieval.py": "7580a60532577b8b685e7fe7ac11637b56976e07695241d67387611fef51c48d",
+      "knowledge/retrieval_evaluation.py": "207eed20e9ac2d4761872cefa861ef424e94cc0b6dd5791e48f7bfe6852e4641",
+      "knowledge/revisions.py": "bd66ba592a56cfbcb861423ba888af741af3dc69d34c6c45ee3b1576ba5a9cba",
+      "knowledge/rights.py": "fba9564a613ebb6d523dadef1042fc6324e993a1dc4ad0bf8e8f6db18519bc06",
+      "knowledge/sleep_strength.py": "3d74778262f0fe69100250104ac743d705b0f1b57e24b3ad647ba99eb89b19a9",
+      "knowledge/store.py": "fa503866e05ddc835bec578193857e749d65379cf8cf4c5768f0f0c8885f9d64",
+      "knowledge/structured_pdf.py": "0c9d109722c502ed947857387366aa19126fd72db13e115aa40dd054cde0c276",
+      "knowledge/support.py": "8b90391451663b37eba3017beb738d67ed28aad8923901f16bbbdfd57701e28d",
+      "knowledge/table_projection.py": "68f2b2508dff0451ac338b6c5466ec5b0bd48e8b1acc093ae0923863af2bafbf",
+      "knowledge/tasks.py": "ba294c66cafab613b66889f1bb71583ae82d378e6722742ba5d3667e2a8a326d",
+      "knowledge/topics.py": "d1fdd771c3396585fbe91b909e77a04a4b58e02f15fd5729bd5249f7ae025ce4",
+      "knowledge/transactions.py": "89b1e4c1a1c03b3a08b5b68230e80c00446095867845daa91d009cba69a4a170",
+      "knowledge/vector_index.py": "de55043a0180d23bc10339d62c254b7116c81ef044b107ee734fb14ca4fe27cb",
+      "knowledge/workbench.py": "8157b0f9357845f85a18e48b503d8faa01f887231421d4794ef1afea871aa24c",
+      "science/__init__.py": "8e580702da0cb0714c40591d91aa34542be0b1f0a58f0df6bdf5895ed4f82eb4",
+      "science/__main__.py": "b47279855bc5e34747ef8c164304ba2b2947318b243371a5bca59e064d04846b",
+      "science/applicability.py": "f42852ff2dfb116173f3a3d2a85ed8325858f25bc52bf8ee733b8850c483467e",
+      "science/body_catalog.py": "7449e3e9ebe4a068936278f61a8074a362ffbb842ec3f40d45a78f809ddaf1f9",
+      "science/calendar_trend.py": "99c860b459749b3e93612baae3c9722e5f4dc64e1339c1944b8d1f2c033558f7",
+      "science/contracts.py": "611fc4b5b2f3b3ef821f3cdebc3a32ce9f11b8bdf05eeae6d29e69db0ffc5a27",
+      "science/energy.py": "4d81068c072eaca148a79b900380e752f4bbe346889f92fc20abfaa37f415549",
+      "science/engine.py": "628b07260abde4149ade7b044d9dfca9221f86ee1c169532d2f80fe56b37fb53",
+      "science/evaluation.py": "76ef57dce8ffde6307bfd449f975c08734337826cbdf238ea7473574c0d4fec8",
+      "science/formulas.py": "749751e4069cb4dd33bd5b90f17654d7080a1a6a3e24e2e630156ef5e91988a9",
+      "science/metric_result.schema.json": "0379a2a7b33617347e3a2b7912ecbdd14b72954397ee9255d3d0ee8e64f02093",
+      "science/metrics.json": "c7137838e9aa0b1b50b361d1521279e070ca8b7ba12d3de7356a73e0b0bc1ae9",
+      "science/observations.py": "7bdebef0221a84580cc79e8c6fc314fdf732460ba62eccc13457188533ee402c",
+      "science/prediction.py": "3adfb82f0d85da23273aa3d1d86347f46566492baa08c74d9a20fef82a39f857",
+      "science/rag_fixtures.py": "e61eb84f91a9def33fe105cb2f66332d4c893cdee6572bed8345ed660c63f5c2",
+      "science/registry.py": "c2ce32c6538cbae98a7c392e60bec3f98e7b538e4af8c38bc4eee4e65b847955",
+      "science/reports.py": "4f02bfccbd58ca1addfe2fdf15fab9e0b8276089736d558838cf7c017e1f07b0",
+      "science/research.py": "23bd36b95c66f7ccf9351f5e16a376713a6d9e6dbe09e72caf7a87f6e83abc42",
+      "science/semantics.py": "4f421a1e2800c42a073b2ab9dbef9aa73d02b5d0c7060c8d106c95657ef99111",
+      "science/sleep_regularity.py": "34d9949cd9a3615f403ff650b4140e750b46b37569d0b7c0bca708a2824bea33",
+      "science/state.py": "d84157ff4aee3b8c2df8431df9564dc889a21f25059e59f908c408aa08d45b5a",
+      "science/statistics.py": "03fd7e132034a9030beb0938ee18eadc6fdf387dc706a80ea4c982b166145b53",
+      "science/strength.py": "6b1b7a6af14932517c9557fedc2f05964d1fe860c44fae1eec2279227ea9abc6"
+    }
+  },
+  "source_stability_monitoring_during_local_replay": false,
+  "source_identity_limit": "Hashes were inventoried after the paired replay; no claim that this inventory is an in-process stability monitor. Full-suite source freeze is recorded separately."
+}
