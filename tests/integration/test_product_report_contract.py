@@ -208,3 +208,30 @@ def test_empty_native_redraw_reuses_only_the_validated_original_point_index():
     assert training_point_at_index(series, None) is None
     assert training_point_at_index(series, True) is None
     assert training_point_at_index(series, 999) is None
+
+
+@pytest.mark.parametrize("period_label,period,count", [("本周", "week", 6), ("本月", "month", 4)])
+def test_custom_report_display_range_survives_real_page_navigation(tmp_path, monkeypatch, period_label, period, count):
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[2]
+    monkeypatch.chdir(tmp_path)
+    database = tmp_path / "synthetic.sqlite3"
+    Repository(database).close()
+    script = ("import runpy\nimport streamlit as st\n"
+        f"st.session_state.setdefault('database_path',{str(database)!r})\n"
+        "st.session_state.setdefault('main_workspace','复盘')\n"
+        f"runpy.run_path({str(root / 'app.py')!r},run_name='__main__')\n")
+    app = AppTest.from_string(script).run(timeout=30)
+    assert not app.exception
+    if period_label != "本周":
+        app.radio(key="review_period").set_value(period_label).run(timeout=30)
+    app.number_input(key="report_display_count:" + period).set_value(count).run(timeout=30)
+    assert not app.exception
+    assert app.number_input(key="report_display_count:" + period).value == count
+    app.radio(key="main_workspace").set_value("总览").run(timeout=30)
+    assert not app.exception
+    app.radio(key="main_workspace").set_value("复盘").run(timeout=30)
+    assert not app.exception
+    assert app.radio(key="review_period").value == period_label
+    assert app.number_input(key="report_display_count:" + period).value == count
