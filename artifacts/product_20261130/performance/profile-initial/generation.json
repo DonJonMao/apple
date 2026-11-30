@@ -1,0 +1,156 @@
+{
+  "diagnostic_only": true,
+  "instrumentation": "cProfile enabled; no P95 claim",
+  "source_root": "/tmp/healthzip-product-refresh-profile/current-source",
+  "source_manifest": "generation-source-manifest.json",
+  "profiler_sha256": "50759ee3f96f3dff8784ce7c386c0b104f08d34d34d3cbac96622a65d42796cb",
+  "archive_identity": {
+    "baseline": "4937b230c48ffe24ac2cfaae92696a6d35e360be",
+    "state": "current-source",
+    "uncommitted_implementation": true
+  },
+  "synthetic_fixture": "synthetic-100000",
+  "cutoff": "2026-11-22T00:00:00+08:00",
+  "phase": "generation",
+  "concurrent_load": "isolated diagnostic process; repository tests/browser may overlap; shared host OS cache retained",
+  "audit_serialization": "string",
+  "platform": "Linux-5.15.0-25-generic-aarch64-with-glibc2.35",
+  "logical_cpu": 192,
+  "memory": "MemTotal:       2109313276 kB",
+  "python": "3.11.7",
+  "initial_host_load": [
+    23.77880859375,
+    19.90380859375,
+    17.01513671875
+  ],
+  "os_file_cache": "retained",
+  "remote_model": "not used",
+  "runs": [
+    {
+      "label": "cold-generation",
+      "seconds": 118.24960131198168,
+      "stages": [
+        {
+          "stage": "读取本期事实",
+          "elapsed_s": 0.1742721125483513
+        },
+        {
+          "stage": "分析本期实际问题与适用说明",
+          "elapsed_s": 35.55495443940163
+        },
+        {
+          "stage": "比较多期实际记录",
+          "elapsed_s": 60.02341953665018
+        },
+        {
+          "stage": "整理可追溯报告",
+          "elapsed_s": 100.04466796666384
+        },
+        {
+          "stage": "保存冻结版本",
+          "elapsed_s": 118.2443316578865
+        }
+      ],
+      "repo_one_json_reads": {
+        "queries": 1,
+        "json_bytes": 1366903,
+        "tables": {
+          "report_content_object": 1366903
+        }
+      },
+      "process_peak_rss_kib": 1851368,
+      "report_id": "8dbfbe5001a3854549f566d072ef86412d4808ebf2980b72ebf3653859d1657d",
+      "markdown_utf8_bytes": 24993,
+      "public_top_level_keys": [
+        "analysis_run_id",
+        "current_claim_refs",
+        "cutoff_time",
+        "declaration",
+        "historical_run_ids",
+        "input_revision",
+        "knowledge_signature",
+        "knowledge_signature_algorithm",
+        "multi_period",
+        "multi_period_details_ref",
+        "period",
+        "period_identity",
+        "questions",
+        "reading_view",
+        "version",
+        "workflow_run_ids",
+        "created_at",
+        "content_signature",
+        "freeze_request_id",
+        "report_id_signature_algorithm",
+        "report_id",
+        "markdown"
+      ]
+    },
+    {
+      "label": "hot-generation",
+      "seconds": 0.0397900715470314,
+      "stages": [
+        {
+          "stage": "复用已核对的报告内容",
+          "elapsed_s": 0.014064401388168335
+        },
+        {
+          "stage": "保存冻结版本",
+          "elapsed_s": 0.034630268812179565
+        }
+      ],
+      "repo_one_json_reads": {
+        "queries": 1,
+        "json_bytes": 1366903,
+        "tables": {
+          "report_content_object": 1366903
+        }
+      },
+      "process_peak_rss_kib": 1851368,
+      "report_id": "829199ca7b46ecca46b4444f5f78a31284c06ca1d9e76e76076d69d09c29894f",
+      "markdown_utf8_bytes": 24993,
+      "public_top_level_keys": [
+        "analysis_run_id",
+        "current_claim_refs",
+        "cutoff_time",
+        "declaration",
+        "historical_run_ids",
+        "input_revision",
+        "knowledge_signature",
+        "knowledge_signature_algorithm",
+        "multi_period",
+        "multi_period_details_ref",
+        "period",
+        "period_identity",
+        "questions",
+        "reading_view",
+        "version",
+        "workflow_run_ids",
+        "created_at",
+        "content_signature",
+        "freeze_request_id",
+        "report_id_signature_algorithm",
+        "report_id",
+        "markdown"
+      ]
+    }
+  ],
+  "sizes": {
+    "health_sample": 100001,
+    "source_revision": 100001,
+    "strength_session": 100,
+    "strength_set": 10000,
+    "training_event": 10300
+  },
+  "distinct_explicit_report_ids": [
+    "8dbfbe5001a3854549f566d072ef86412d4808ebf2980b72ebf3653859d1657d",
+    "829199ca7b46ecca46b4444f5f78a31284c06ca1d9e76e76076d69d09c29894f"
+  ],
+  "complete": true,
+  "final_host_load": [
+    22.02978515625,
+    20.61083984375,
+    17.62744140625
+  ],
+  "source_changes_during_run": []
+}

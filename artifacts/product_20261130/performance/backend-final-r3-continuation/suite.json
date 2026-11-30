@@ -1,0 +1,56 @@
+{
+  "output_complete": false,
+  "data": "synthetic_only",
+  "method": "Six complete backend scenarios; previous successful cold/hot measurements kept with explicit UI-only source equivalence. No backend computation changed after r3 start. Missing100k-week reader/audit measured on final UI source.",
+  "runs": [
+    {
+      "scale": "personal",
+      "period": "week",
+      "output": "artifacts/product_20261130/performance/backend-final-r3/personal-week",
+      "exit_code": 0,
+      "source_scope": "unchanged measured backend; later UI-only source delta disclosed"
+    },
+    {
+      "scale": "personal",
+      "period": "month",
+      "output": "artifacts/product_20261130/performance/backend-final-r3/personal-month",
+      "exit_code": 0,
+      "source_scope": "unchanged measured backend; later UI-only source delta disclosed"
+    },
+    {
+      "scale": "100k",
+      "period": "week",
+      "output": "artifacts/product_20261130/performance/backend-final-r3-continuation/100k-week",
+      "original_generation_output": "artifacts/product_20261130/performance/backend-final-r3/100k-week",
+      "exit_code": 0,
+      "source_scope": "all backend files exact; original full-source gate failed only UI; final-source read/audit separately measured"
+    },
+    {
+      "scale": "100k",
+      "period": "month",
+      "output": "artifacts/product_20261130/performance/backend-final-r3-continuation/100k-month",
+      "exit_code": 1,
+      "command": [
+        "/home/sn_maozhifang/apple/.venv/bin/python",
+        "tools/followup_report_benchmark.py",
+        "--synthetic",
+        "/tmp/healthzip-product-benchmark/synthetic-100000.sqlite3",
+        "--shared-knowledge-root",
+        "/home/sn_maozhifang/.cache/healthzip-product-validation-20261130/public-knowledge",
+        "--output",
+        "artifacts/product_20261130/performance/backend-final-r3-continuation/100k-month",
+        "--cutoff",
+        "2026-11-22T00:00:00+08:00",
+        "--period",
+        "month",
+        "--warm",
+        "30",
+        "--concurrent-load",
+        "isolated final pytest/browser acceptance may overlap on shared host"
+      ],
+      "source_scope": "one unchanged full final source across all phases"
+    }
+  ],
+  "public_knowledge": "/home/sn_maozhifang/.cache/healthzip-product-validation-20261130/public-knowledge",
+  "source_gate_failure_retained": "artifacts/product_20261130/performance/backend-final-r3/100k-week/generation-command.txt"
+}

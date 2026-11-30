@@ -1,0 +1,156 @@
+{
+  "actual_public_original": "/home/sn_maozhifang/apple/.local/knowledge",
+  "temporary_public_backup": "/home/sn_maozhifang/.cache/healthzip-product-validation-20261130/public-knowledge",
+  "source_authority_before": [
+    "knowledge-authority-revision-1",
+    "/home/sn_maozhifang/apple/.local/knowledge",
+    [
+      "sources",
+      [
+        66306,
+        1173221187
+      ],
+      [
+        "12a653badbd04d1eb5d9b7e20e03f281",
+        2614,
+        "knowledge-authority-revision-1",
+        "3c55acdd19225c5976d02f245f353b0a89b7fc5303dd7bf9969f3b896bcfbd00"
+      ],
+      "3c55acdd19225c5976d02f245f353b0a89b7fc5303dd7bf9969f3b896bcfbd00",
+      "9c3642db419fdeef20c43e876432bd93ce1cb54828a7775ee4bafd91933f6e80"
+    ],
+    [
+      "theories",
+      [
+        66306,
+        1173221191
+      ],
+      [
+        "c7d18e340bc34863b5cf66803b27ace4",
+        428,
+        "knowledge-authority-revision-1",
+        "9fd7ef4d304d545004794ac953986953e6907fd0f1bdbe8bb9271475f68132b7"
+      ],
+      "9fd7ef4d304d545004794ac953986953e6907fd0f1bdbe8bb9271475f68132b7",
+      "b8a66399afbb7aa3d11cea225541548c148b537b2b57cc5a7fb9c0592519b4e1"
+    ]
+  ],
+  "backup_prepared_authority": [
+    "knowledge-authority-revision-1",
+    "/home/sn_maozhifang/.cache/healthzip-product-validation-20261130/public-knowledge",
+    [
+      "sources",
+      [
+        66306,
+        3304029153
+      ],
+      [
+        "12a653badbd04d1eb5d9b7e20e03f281",
+        2614,
+        "knowledge-authority-revision-1",
+        "3c55acdd19225c5976d02f245f353b0a89b7fc5303dd7bf9969f3b896bcfbd00"
+      ],
+      "3c55acdd19225c5976d02f245f353b0a89b7fc5303dd7bf9969f3b896bcfbd00",
+      "9c3642db419fdeef20c43e876432bd93ce1cb54828a7775ee4bafd91933f6e80"
+    ],
+    [
+      "theories",
+      [
+        66306,
+        916860415
+      ],
+      [
+        "c7d18e340bc34863b5cf66803b27ace4",
+        428,
+        "knowledge-authority-revision-1",
+        "9fd7ef4d304d545004794ac953986953e6907fd0f1bdbe8bb9271475f68132b7"
+      ],
+      "9fd7ef4d304d545004794ac953986953e6907fd0f1bdbe8bb9271475f68132b7",
+      "b8a66399afbb7aa3d11cea225541548c148b537b2b57cc5a7fb9c0592519b4e1"
+    ]
+  ],
+  "public_backup_provenance": "SQLite backup from actual public library before r1; both authorities reverified exact before r2; no private health library opened",
+  "private_health_database_read": false,
+  "output_complete": false,
+  "runs": [
+    {
+      "scale": "personal",
+      "period": "week",
+      "output": "artifacts/product_20261130/performance/backend-final-r2/personal-week",
+      "command": [
+        "/home/sn_maozhifang/apple/.venv/bin/python",
+        "tools/followup_report_benchmark.py",
+        "--synthetic",
+        "/tmp/healthzip-repair-personal/synthetic-two-year.sqlite3",
+        "--shared-knowledge-root",
+        "/home/sn_maozhifang/.cache/healthzip-product-validation-20261130/public-knowledge",
+        "--output",
+        "artifacts/product_20261130/performance/backend-final-r2/personal-week",
+        "--cutoff",
+        "2026-11-22T00:00:00+08:00",
+        "--period",
+        "week",
+        "--warm",
+        "30",
+        "--concurrent-load",
+        "final pytest and isolated browser acceptance may run concurrently"
+      ],
+      "exit_code": 0,
+      "controller_log": "artifacts/product_20261130/performance/backend-final-r2/personal-week-controller.txt"
+    },
+    {
+      "scale": "personal",
+      "period": "month",
+      "output": "artifacts/product_20261130/performance/backend-final-r2/personal-month",
+      "command": [
+        "/home/sn_maozhifang/apple/.venv/bin/python",
+        "tools/followup_report_benchmark.py",
+        "--synthetic",
+        "/tmp/healthzip-repair-personal/synthetic-two-year.sqlite3",
+        "--shared-knowledge-root",
+        "/home/sn_maozhifang/.cache/healthzip-product-validation-20261130/public-knowledge",
+        "--output",
+        "artifacts/product_20261130/performance/backend-final-r2/personal-month",
+        "--cutoff",
+        "2026-11-22T00:00:00+08:00",
+        "--period",
+        "month",
+        "--warm",
+        "30",
+        "--concurrent-load",
+        "final pytest and isolated browser acceptance may run concurrently"
+      ],
+      "exit_code": 0,
+      "controller_log": "artifacts/product_20261130/performance/backend-final-r2/personal-month-controller.txt"
+    },
+    {
+      "scale": "100k",
+      "period": "week",
+      "output": "artifacts/product_20261130/performance/backend-final-r2/100k-week",
+      "command": [
+        "/home/sn_maozhifang/apple/.venv/bin/python",
+        "tools/followup_report_benchmark.py",
+        "--synthetic",
+        "/tmp/healthzip-product-benchmark/synthetic-100000.sqlite3",
+        "--shared-knowledge-root",
+        "/home/sn_maozhifang/.cache/healthzip-product-validation-20261130/public-knowledge",
+        "--output",
+        "artifacts/product_20261130/performance/backend-final-r2/100k-week",
+        "--cutoff",
+        "2026-11-22T00:00:00+08:00",
+        "--period",
+        "week",
+        "--warm",
+        "30",
+        "--concurrent-load",
+        "final pytest and isolated browser acceptance may run concurrently"
+      ],
+      "exit_code": 1,
+      "controller_log": "artifacts/product_20261130/performance/backend-final-r2/100k-week-controller.txt"
+    }
+  ],
+  "temporary_directory": "/home/sn_maozhifang/.cache/healthzip-product-validation-20261130",
+  "os_cache": "retained on shared host; no cache drop",
+  "concurrent_work": "final pytest and isolated browser acceptance may run concurrently",
+  "provisional_previous_suite": "../backend-final/interruption.json"
+}

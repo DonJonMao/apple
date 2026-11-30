@@ -1,0 +1,10 @@
+F.                                                                       [100%]
+=================================== FAILURES ===================================
+________________ test_p1_strength_quality_setup_and_persistence ________________
+tests/unit/test_p1_analytics.py:87: in test_p1_strength_quality_setup_and_persistence
+    assert len(setup["recent_sets"]) == 3
+E   AssertionError: assert 2 == 3
+E    +  where 2 = len([{'id': 1, 'fingerprint': '6d1ed1cc47963e82d55827a95eafd7adc8f6252f21c0d2f7e7cbfa16ce64e1aa', 'session_id': 1, 'set_da...': 'af2395b919925c30b7374c728e0dc4698eb364023d12fb877ecd32b0f10a268b', 'session_id': 2, 'set_date': '2026-11-23', ...}])
+=========================== short test summary info ============================
+FAILED tests/unit/test_p1_analytics.py::test_p1_strength_quality_setup_and_persistence
+1 failed, 1 passed in 0.73s

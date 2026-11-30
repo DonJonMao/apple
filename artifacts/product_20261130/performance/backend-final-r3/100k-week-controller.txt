@@ -1,0 +1,7 @@
+Traceback (most recent call last):
+  File "/home/sn_maozhifang/apple/tools/followup_report_benchmark.py", line 391, in <module>
+    worker(arguments) if arguments.worker_phase else controller(arguments)
+                                                     ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/sn_maozhifang/apple/tools/followup_report_benchmark.py", line 361, in controller
+    raise RuntimeError(f"{phase} failed; preserve {args.output / (phase + '-command.txt')}")
+RuntimeError: generation failed; preserve artifacts/product_20261130/performance/backend-final-r3/100k-week/generation-command.txt

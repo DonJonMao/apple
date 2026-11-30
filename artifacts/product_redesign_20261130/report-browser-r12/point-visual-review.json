@@ -1,0 +1,19 @@
+{
+  "reviewer": "AI assistant; direct image inspection",
+  "images": [
+    {
+      "path": "artifacts/product_redesign_20261130/report-browser-r12/week-clicked-point-all-sets-390.png",
+      "sha256": "d03eb17c3dc86804b60a15642d72caca4181c1e3a140dd72b22178a0bab9f40c"
+    },
+    {
+      "path": "artifacts/product_redesign_20261130/report-browser-r12/month-clicked-point-all-sets-390.png",
+      "sha256": "c9eff23cf6735c224b061f2699a64404646d280bbf436a19f3e39b100c20f4e1"
+    }
+  ],
+  "observations": [
+    "Weekly native clicked point shows the correct originaldate, all3groups heading, and firstrow30kg/5reps/RIR2; the remaining rows are below the captured viewport.",
+    "Monthly native clicked point shows correct originaldate, all3groups heading, and firstrow30kg/7reps/RIR2; the remaining rows are below the captured viewport.",
+    "Observed390px limitation: seven-column Markdown table wraps headers/exercise names into narrow vertical lines. No document overflow was measured, but this screenshot does not demonstrate a compact or complete3row phone detail view. Exact all3row values were independently verified by browser DOM assertions."
+  ],
+  "scope": "These two point-detail views only. Real mouse interaction, exact per-cell/source-ID assertions, later-live-correction preservation and six widths are separately verified by browser.json. Chromium is not physical iPhone/Safari."
+}

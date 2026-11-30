@@ -1,0 +1,283 @@
+{
+  "complete": true,
+  "runs": [
+    {
+      "scale": "personal",
+      "period": "week",
+      "run": "browser-personal-week-r2",
+      "correctness_complete": true,
+      "source_manifest_sha256": "b54879edd9f0f45b1fd1eea5fc8966893dcd3a91c16a1310b222e4a6f976c99a",
+      "os_cache_cleared": false,
+      "concurrent_load": "Three browser fixture scales measured concurrently; final full pytest and backend audit validation may overlap; functional pending-navigation acceptance may overlap; shared host; OS cache retained",
+      "initial_host_load": [
+        20.984375,
+        21.501953125,
+        22.13623046875
+      ],
+      "phases": {
+        "generation": {
+          "cold_sample_count": 1,
+          "warm_sample_count": 30,
+          "cold_interactive_ms": 6910.799995422363,
+          "warm_interactive_p95_ms": 1606.5,
+          "budgets": {
+            "cold_interactive_within_budget": true,
+            "warm_30_p95_within_budget": true,
+            "cold_limit_ms": 15000,
+            "warm_limit_ms": 3000
+          },
+          "layout_pass": true,
+          "actual_frozen_chart_points_verified": true,
+          "download_frozen_markdown_exact": true
+        },
+        "reopen": {
+          "cold_sample_count": 1,
+          "warm_sample_count": 30,
+          "cold_interactive_ms": 761.4000015258789,
+          "warm_interactive_p95_ms": 529.5,
+          "budgets": {
+            "cold_interactive_within_budget": true,
+            "warm_30_p95_within_budget": true,
+            "cold_limit_ms": 3000,
+            "warm_limit_ms": 1000
+          },
+          "layout_pass": true,
+          "actual_frozen_chart_points_verified": true,
+          "download_frozen_markdown_exact": true
+        }
+      }
+    },
+    {
+      "scale": "100k",
+      "period": "week",
+      "run": "browser-100k-week-r2",
+      "correctness_complete": true,
+      "source_manifest_sha256": "b54879edd9f0f45b1fd1eea5fc8966893dcd3a91c16a1310b222e4a6f976c99a",
+      "os_cache_cleared": false,
+      "concurrent_load": "Three browser fixture scales measured concurrently; final full pytest and backend audit validation may overlap; functional pending-navigation acceptance may overlap; shared host; OS cache retained",
+      "initial_host_load": [
+        20.984375,
+        21.501953125,
+        22.13623046875
+      ],
+      "phases": {
+        "generation": {
+          "cold_sample_count": 1,
+          "warm_sample_count": 30,
+          "cold_interactive_ms": 80873.59999847412,
+          "warm_interactive_p95_ms": 1594.1999969482422,
+          "budgets": {
+            "cold_interactive_within_budget": false,
+            "warm_30_p95_within_budget": true,
+            "cold_limit_ms": 15000,
+            "warm_limit_ms": 3000
+          },
+          "layout_pass": true,
+          "actual_frozen_chart_points_verified": true,
+          "download_frozen_markdown_exact": true
+        },
+        "reopen": {
+          "cold_sample_count": 1,
+          "warm_sample_count": 30,
+          "cold_interactive_ms": 734.6999969482422,
+          "warm_interactive_p95_ms": 614.7999954223633,
+          "budgets": {
+            "cold_interactive_within_budget": true,
+            "warm_30_p95_within_budget": true,
+            "cold_limit_ms": 3000,
+            "warm_limit_ms": 1000
+          },
+          "layout_pass": true,
+          "actual_frozen_chart_points_verified": true,
+          "download_frozen_markdown_exact": true
+        }
+      }
+    },
+    {
+      "scale": "1m",
+      "period": "week",
+      "run": "browser-1m-week-r1",
+      "correctness_complete": true,
+      "source_manifest_sha256": "b54879edd9f0f45b1fd1eea5fc8966893dcd3a91c16a1310b222e4a6f976c99a",
+      "os_cache_cleared": false,
+      "concurrent_load": "Three browser fixture scales measured concurrently; final full pytest and backend audit validation may overlap; functional pending-navigation acceptance may overlap; shared host; OS cache retained",
+      "initial_host_load": [
+        20.984375,
+        21.501953125,
+        22.13623046875
+      ],
+      "phases": {
+        "generation": {
+          "cold_sample_count": 1,
+          "warm_sample_count": 30,
+          "cold_interactive_ms": 129964.89999389648,
+          "warm_interactive_p95_ms": 1739.400001525879,
+          "budgets": {
+            "cold_interactive_within_budget": false,
+            "warm_30_p95_within_budget": true,
+            "cold_limit_ms": 15000,
+            "warm_limit_ms": 3000
+          },
+          "layout_pass": true,
+          "actual_frozen_chart_points_verified": true,
+          "download_frozen_markdown_exact": true
+        },
+        "reopen": {
+          "cold_sample_count": 1,
+          "warm_sample_count": 30,
+          "cold_interactive_ms": 949.5999984741211,
+          "warm_interactive_p95_ms": 822.0999984741211,
+          "budgets": {
+            "cold_interactive_within_budget": true,
+            "warm_30_p95_within_budget": true,
+            "cold_limit_ms": 3000,
+            "warm_limit_ms": 1000
+          },
+          "layout_pass": true,
+          "actual_frozen_chart_points_verified": true,
+          "download_frozen_markdown_exact": true
+        }
+      }
+    },
+    {
+      "scale": "personal",
+      "period": "month",
+      "run": "browser-personal-month-r1",
+      "correctness_complete": true,
+      "source_manifest_sha256": "b54879edd9f0f45b1fd1eea5fc8966893dcd3a91c16a1310b222e4a6f976c99a",
+      "os_cache_cleared": false,
+      "concurrent_load": "Three browser fixture scales measured concurrently; final full pytest and backend audit validation may overlap; functional pending-navigation acceptance may overlap; shared host; OS cache retained",
+      "initial_host_load": [
+        28.3232421875,
+        24.41455078125,
+        23.1455078125
+      ],
+      "phases": {
+        "generation": {
+          "cold_sample_count": 1,
+          "warm_sample_count": 30,
+          "cold_interactive_ms": 8816.400001525879,
+          "warm_interactive_p95_ms": 1675.5,
+          "budgets": {
+            "cold_interactive_within_budget": true,
+            "warm_30_p95_within_budget": true,
+            "cold_limit_ms": 15000,
+            "warm_limit_ms": 3000
+          },
+          "layout_pass": true,
+          "actual_frozen_chart_points_verified": true,
+          "download_frozen_markdown_exact": true
+        },
+        "reopen": {
+          "cold_sample_count": 1,
+          "warm_sample_count": 30,
+          "cold_interactive_ms": 781,
+          "warm_interactive_p95_ms": 575.5,
+          "budgets": {
+            "cold_interactive_within_budget": true,
+            "warm_30_p95_within_budget": true,
+            "cold_limit_ms": 3000,
+            "warm_limit_ms": 1000
+          },
+          "layout_pass": true,
+          "actual_frozen_chart_points_verified": true,
+          "download_frozen_markdown_exact": true
+        }
+      }
+    },
+    {
+      "scale": "100k",
+      "period": "month",
+      "run": "browser-100k-month-r1",
+      "correctness_complete": true,
+      "source_manifest_sha256": "b54879edd9f0f45b1fd1eea5fc8966893dcd3a91c16a1310b222e4a6f976c99a",
+      "os_cache_cleared": false,
+      "concurrent_load": "Three browser fixture scales measured concurrently; final full pytest and backend audit validation may overlap; functional pending-navigation acceptance may overlap; shared host; OS cache retained",
+      "initial_host_load": [
+        26.77685546875,
+        24.919921875,
+        23.43994140625
+      ],
+      "phases": {
+        "generation": {
+          "cold_sample_count": 1,
+          "warm_sample_count": 30,
+          "cold_interactive_ms": 80869.90000152588,
+          "warm_interactive_p95_ms": 1582.6999969482422,
+          "budgets": {
+            "cold_interactive_within_budget": false,
+            "warm_30_p95_within_budget": true,
+            "cold_limit_ms": 15000,
+            "warm_limit_ms": 3000
+          },
+          "layout_pass": true,
+          "actual_frozen_chart_points_verified": true,
+          "download_frozen_markdown_exact": true
+        },
+        "reopen": {
+          "cold_sample_count": 1,
+          "warm_sample_count": 30,
+          "cold_interactive_ms": 796.1999969482422,
+          "warm_interactive_p95_ms": 601.5,
+          "budgets": {
+            "cold_interactive_within_budget": true,
+            "warm_30_p95_within_budget": true,
+            "cold_limit_ms": 3000,
+            "warm_limit_ms": 1000
+          },
+          "layout_pass": true,
+          "actual_frozen_chart_points_verified": true,
+          "download_frozen_markdown_exact": true
+        }
+      }
+    },
+    {
+      "scale": "1m",
+      "period": "month",
+      "run": "browser-1m-month-r1",
+      "correctness_complete": true,
+      "source_manifest_sha256": "b54879edd9f0f45b1fd1eea5fc8966893dcd3a91c16a1310b222e4a6f976c99a",
+      "os_cache_cleared": false,
+      "concurrent_load": "Three browser fixture scales measured concurrently; final full pytest and backend audit validation may overlap; functional pending-navigation acceptance may overlap; shared host; OS cache retained",
+      "initial_host_load": [
+        29.42578125,
+        25.95703125,
+        23.896484375
+      ],
+      "phases": {
+        "generation": {
+          "cold_sample_count": 1,
+          "warm_sample_count": 30,
+          "cold_interactive_ms": 242159.10000610352,
+          "warm_interactive_p95_ms": 3483.5,
+          "budgets": {
+            "cold_interactive_within_budget": false,
+            "warm_30_p95_within_budget": false,
+            "cold_limit_ms": 15000,
+            "warm_limit_ms": 3000
+          },
+          "layout_pass": true,
+          "actual_frozen_chart_points_verified": true,
+          "download_frozen_markdown_exact": true
+        },
+        "reopen": {
+          "cold_sample_count": 1,
+          "warm_sample_count": 30,
+          "cold_interactive_ms": 1469,
+          "warm_interactive_p95_ms": 1560.7999954223633,
+          "budgets": {
+            "cold_interactive_within_budget": true,
+            "warm_30_p95_within_budget": false,
+            "cold_limit_ms": 3000,
+            "warm_limit_ms": 1000
+          },
+          "layout_pass": true,
+          "actual_frozen_chart_points_verified": true,
+          "download_frozen_markdown_exact": true
+        }
+      }
+    }
+  ],
+  "errors": [],
+  "scope": "Original synthetic two-year/100001/1000001 health fixtures with unchanged time distribution and unknown training conditions; isolated product app; actual DOM identity/point/download checks; Chromium only; shared host and retained OS cache."
+}

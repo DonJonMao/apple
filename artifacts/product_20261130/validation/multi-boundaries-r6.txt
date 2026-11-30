@@ -1,0 +1,15 @@
+...F...........................F                                         [100%]
+=================================== FAILURES ===================================
+____________ test_reversal_keeps_both_predeclared_calendar_segments ____________
+tests/integration/test_multi_period_product.py:62: in test_reversal_keeps_both_predeclared_calendar_segments
+    assert "早段" in first["summary"] and "近段" in first["summary"]
+E   AssertionError: assert ('早段' in '上斜史密斯卧推（单边片重 30 kg，原第 1 组）分两段看：2026-10-05—2026-11-02 14 次 → 10 次，逐次回落；2026-11-02—2026-11-23 10 次 → 13 次，逐次抬升。这是实际记录中的转向，不能据此确认长期恢复或衰退。上期 12 → 本期 13 次（+1），仍在本期之前的记录范围内。本期只有 1 场可比训练，这个值只代表该场，不能概括整期水平。')
+______ test_existing_body_facts_do_not_invent_a_previously_selected_goal _______
+tests/integration/test_followup_topic_applicability.py:111: in test_existing_body_facts_do_not_invent_a_previously_selected_goal
+    final_steps = report['markdown'].split('## 下期关注\n', 1)[1]
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   IndexError: list index out of range
+=========================== short test summary info ============================
+FAILED tests/integration/test_multi_period_product.py::test_reversal_keeps_both_predeclared_calendar_segments
+FAILED tests/integration/test_followup_topic_applicability.py::test_existing_body_facts_do_not_invent_a_previously_selected_goal
+2 failed, 30 passed in 14.47s

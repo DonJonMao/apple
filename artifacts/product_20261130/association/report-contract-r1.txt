@@ -1,0 +1,46 @@
+....F.                                                                   [100%]
+=================================== FAILURES ===================================
+_____ test_report_batch_preserves_all_global_metrics_and_each_actual_task ______
+
+tmp_path = PosixPath('/tmp/pytest-of-sn_maozhifang/pytest-1159/test_report_batch_preserves_al0')
+
+    def test_report_batch_preserves_all_global_metrics_and_each_actual_task(tmp_path):
+        path = tmp_path / "synthetic.sqlite3"
+        create_health_change_fixture(path)
+        clear()
+        with closing(Repository(path)) as repo:
+            expected = analyze(repo, cutoff_time=CUTOFF, period="week", use_cache=False)
+            report = create_report(repo, {"cutoff_time": CUTOFF, "timezone": "Asia/Shanghai"},
+                                   period="week", knowledge_root=tmp_path / "empty-knowledge", include_details=True)
+            assert len(report["current"]["metrics"]) == 77
+            assert scientific_identity(report["current"]["metrics"]) == scientific_identity(expected["metrics"])
+            expected_tasks = {task["task_id"]: task for task in expected["strength_tasks"]}
+            actual_tasks = {task["task_id"]: task for task in report["current"]["strength_tasks"]}
+            assert set(actual_tasks) == set(expected_tasks)
+            for key, task in actual_tasks.items():
+                assert task["source_record_ids"] == expected_tasks[key]["source_record_ids"]
+                assert task["input_data_hash"] == expected_tasks[key]["input_data_hash"]
+                assert scientific_identity(task["metrics"]["STR-11"]) == scientific_identity(expected_tasks[key]["metrics"]["STR-11"])
+                assert task["task_metrics_scope"] == "requested_only"
+            # New reports use the shared calendar facts directly, without creating
+            # an otherwise unused legacy workflow inventory. The canonical 77
+            # metrics and every independent actual task above remain exact.
+            assert report["workflow_run_ids"] == []
+            source_ids = {source for task in actual_tasks.values() for source in task["source_record_ids"]}
+            actual_ids = {"strength_set:" + str(row["set_uuid"])
+                          for row in report["multi_period"]["raw_training_records"]
+                          if row["completion_state"] == "completed"}
+>           assert actual_ids == source_ids
+E           AssertionError: assert {'strength_se...532b3fe', ...} == {'strength_se...87bed99', ...}
+E             
+E             Extra items in the left set:
+E             'strength_set:b5917130-9465-5e83-b2be-27ff2f5a4964'
+E             'strength_set:609fddfd-d872-5447-82fc-aa2a7eb59538'
+E             'strength_set:223cb83a-f00f-5644-8f0d-beb3ad4948df'
+E             'strength_set:a1f73cf1-3ed1-53fb-974f-97184aeefc07'
+E             Use -v to get more diff
+
+tests/integration/test_master_report_performance_contract.py:112: AssertionError
+=========================== short test summary info ============================
+FAILED tests/integration/test_master_report_performance_contract.py::test_report_batch_preserves_all_global_metrics_and_each_actual_task
+1 failed, 5 passed in 4.00s

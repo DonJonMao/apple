@@ -1,0 +1,41 @@
+.....F.................................................................. [ 66%]
+....................................                                     [100%]
+=================================== FAILURES ===================================
+___ test_recent_sleep_event_not_renamed_whole_night_and_main_scope_separate ____
+
+    def test_recent_sleep_event_not_renamed_whole_night_and_main_scope_separate():
+        episodes, points = association_inputs(4.3, n=24)
+        stream, days = next(iter(points.items()))
+        nap = copy.deepcopy(episodes[0])
+        nap.update(event_start=days[0]["observations"][0]["start"], value=30,
+                   episode_id="synthetic-nap", classification="nap")
+        nap["event_start"] = (instant(nap["event_start"]) - timedelta(minutes=45)).isoformat()
+        nap["event_end"] = (instant(nap["event_start"]) + timedelta(minutes=30)).isoformat()
+        # The most recently ended event is a recorded nap, never a whole night.
+        result = sleep_sdnn_associations(episodes + [nap], {stream: days}, timezone_name="Asia/Shanghai")
+        pair = result["groups"][0]["pairs"][0]
+        assert pair["episode_id"] == "synthetic-nap" and pair["sleep_hours"] == .5
+        assert pair["sleep_classification"] == "nap" and not pair["sleep_episode_complete"]
+        declared = [{**e, "classification": "main", "episode_complete": True} for e in episodes]
+        # Declarations are explicit synthetic inputs; ordinary inferred events keep
+        # their original identity and do not acquire a main-sleep definition.
+        result = sleep_sdnn_associations(declared[:12] + episodes[12:], points,
+                                         timezone_name="Asia/Shanghai")
+>       assert {g["identity"]["sleep_definition"] for g in result["groups"]} == {
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            "declared_main_sleep", "observed_sleep_event"}
+
+tests/science/test_product_period_context.py:157: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+.0 = <list_iterator object at 0xffffb1d878e0>
+
+>   assert {g["identity"]["sleep_definition"] for g in result["groups"]} == {
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        "declared_main_sleep", "observed_sleep_event"}
+E   TypeError: unhashable type: 'dict'
+
+tests/science/test_product_period_context.py:157: TypeError
+=========================== short test summary info ============================
+FAILED tests/science/test_product_period_context.py::test_recent_sleep_event_not_renamed_whole_night_and_main_scope_separate
+1 failed, 107 passed in 9.61s

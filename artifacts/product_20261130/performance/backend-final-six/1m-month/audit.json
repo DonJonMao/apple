@@ -1,0 +1,114 @@
+{
+  "phase": "audit",
+  "synthetic_fixture": "synthetic-1000000",
+  "source_manifest": "audit-source.json",
+  "samples": [
+    {
+      "label": "export",
+      "seconds": 57.492939345538616,
+      "process_peak_rss_kib": 6144608,
+      "stages": [
+        {
+          "stage": "assemble_frozen_objects",
+          "elapsed_s": 1.8477439880371094e-6
+        },
+        {
+          "stage": "serialize_and_write",
+          "elapsed_s": 37.79997606575489
+        }
+      ],
+      "export_bytes": 1054090521,
+      "object_counts": {
+        "content_objects": 10076,
+        "workflow_runs": 0,
+        "analysis_objects": 1
+      }
+    },
+    {
+      "label": "offline_reconstruction",
+      "seconds": 72.74870600551367,
+      "process_peak_rss_kib": 7685696
+    },
+    {
+      "label": "offline_workflow_verification",
+      "seconds": 46.144213795661926,
+      "process_peak_rss_kib": 10685692
+    }
+  ],
+  "cutoff": "2026-11-22T00:00:00+08:00",
+  "period": "month",
+  "timezone": "Asia/Shanghai",
+  "interface": "backend complete service call; browser timings are separate",
+  "initial_host_load": [
+    19.7822265625,
+    20.6484375,
+    20.28369140625
+  ],
+  "concurrent_load": "shared host OS cache retained; final browser/pytest or publication scans may overlap",
+  "instrumentation": "perf_counter only; no cProfile",
+  "os_cache": "retained",
+  "report_id": "4acfe5f2c510a348505324a0e99ae56a53455f1e7928bf5c336d298077b2de6d",
+  "referenced_unique_bytes": {
+    "content": 937589440,
+    "workflow": 0,
+    "analysis": 115750178,
+    "total": 1053339618
+  },
+  "offline_reconstruction_exact": true,
+  "offline_workflow_reconstruction_exact": true,
+  "offline_workflow_verification": {
+    "count": 0,
+    "run_ids": [],
+    "scope": "actual audit file reread, offline reconstruction of every current/historical workflow, and comparison with its frozen public load_run result",
+    "timing": "separate from the original report-only offline_reconstruction sample"
+  },
+  "integrity": {
+    "global_metrics": 77,
+    "task_count": 10000,
+    "all_period_source_groups_preserved": 10000,
+    "unknown_condition_records_kept_separate": 10000,
+    "source_group_ids_sha256": "4d87e3ac66a830e41d3bf0e98b5ad9dfdcea783409c3a258ad872c811e945d88",
+    "all_raw_tables_after": {
+      "health_sample": {
+        "rows": 1000001,
+        "sha256": "82a15f05f13101ef15cf93f68a009a9d412f5e008f07323310b9563fa3c4e1c6"
+      },
+      "source_revision": {
+        "rows": 1000001,
+        "sha256": "59f35f77e9a7b23f476c116481a32700f58616a52266172932cd6389b75dd603"
+      },
+      "strength_session": {
+        "rows": 100,
+        "sha256": "671368564dddcbb4c4c0e13997fb6d53c014094c22f54b41c8f7500280b3afce"
+      },
+      "strength_set": {
+        "rows": 10000,
+        "sha256": "3c657e9a6ac18a3ba1d34eb4cd33d7f82a2e6c93b40c30249ca29f67dbc3d3e5"
+      },
+      "training_event": {
+        "rows": 10300,
+        "sha256": "22d779195b1d5c47da70bdffbaa2db98f71f154439ddfbf84ac704852c445ba0"
+      },
+      "training_session_exercise": {
+        "rows": 100,
+        "sha256": "88e59bf017f7bb89df9f629e5937921c112dfb23bf711654aed5b623266301b4"
+      },
+      "subjective_log": {
+        "rows": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "body_measurement": {
+        "rows": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    }
+  },
+  "audit_path": "/home/sn_maozhifang/.cache/healthzip-product-validation-20261130/healthzip-followup-report-vf3kbk4e/audit.json",
+  "complete": true,
+  "final_host_load": [
+    17.79736328125,
+    18.69189453125,
+    19.51806640625
+  ],
+  "source_changed": false
+}

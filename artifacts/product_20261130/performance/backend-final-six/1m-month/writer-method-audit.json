@@ -1,0 +1,22 @@
+{
+  "version": "benchmark-artifact-writer-lossless-1",
+  "bootstrap_path": "/home/sn_maozhifang/apple/artifacts/product_20261130/performance/artifact-writer/fast_driver.py",
+  "bootstrap_sha256": "b28e97392bd5c8d138c570545503be933384f1c8b025e2ff22a1154b320c0be0",
+  "unchanged_base_benchmark_sha256": "a06c2f9e06a723154c855e6970979ddd092abcc9a01c911a5d7bcf52f5bbbab7",
+  "orjson_version": "3.13.0",
+  "overrides": [
+    "benchmark artifact write() only",
+    "manifest includes this bootstrap",
+    "controller worker path points to this same bootstrap"
+  ],
+  "unchanged": [
+    "all production files",
+    "worker/controller operation order",
+    "perf_counter boundaries",
+    "one cold and 30 complete warm samples",
+    "all reading_view values",
+    "original synthetic fixture"
+  ],
+  "compatibility": "_fast_json_compatible eligibility plus stdlib fallback; no artifact fields trimmed",
+  "timing_scope": "serialization occurs after measured calls; small cold-stage progress writes remain inside existing progress timing"
+}

@@ -1,0 +1,36 @@
+........................................................................ [ 10%]
+........................................................................ [ 20%]
+........................................................................ [ 31%]
+........................................................................ [ 41%]
+..........................F............................................. [ 52%]
+........................................................................ [ 62%]
+........................................................................ [ 72%]
+........................................................................ [ 83%]
+........................................................................ [ 93%]
+............................................                             [100%]
+=================================== FAILURES ===================================
+_ test_audit_actual_file_restores_each_workflow_without_database_or_current_records _
+
+tmp_path = PosixPath('/home/sn_maozhifang/.cache/healthzip-product-validation-20261130/pytest-of-sn_maozhifang/pytest-8/test_audit_actual_file_restore0')
+
+    def test_audit_actual_file_restores_each_workflow_without_database_or_current_records(tmp_path):
+        from healthzip.workflows.report_objects import reconstruct_workflow
+    
+        path = tmp_path / "audit.sqlite3"
+        records(path)
+        with closing(Repository(path)) as repo:
+            report = create_report(repo, {"cutoff_time": CUTOFF, "timezone": "Asia/Shanghai"},
+                                   period="week", knowledge_root=tmp_path / "missing", include_details=True)
+            bundle = audit_bundle(repo, report["report_id"])
+>           assert bundle["format"] == "healthzip-frozen-audit-3"
+E           AssertionError: assert 'healthzip-frozen-audit-2' == 'healthzip-frozen-audit-3'
+E             
+E             - healthzip-frozen-audit-3
+E             ?                        ^
+E             + healthzip-frozen-audit-2
+E             ?                        ^
+
+tests/integration/test_workflow_frozen_training.py:175: AssertionError
+=========================== short test summary info ============================
+FAILED tests/integration/test_workflow_frozen_training.py::test_audit_actual_file_restores_each_workflow_without_database_or_current_records
+1 failed, 691 passed in 231.09s (0:03:51)

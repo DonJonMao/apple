@@ -1,0 +1,138 @@
+...........FF                                                            [100%]
+=================================== FAILURES ===================================
+_ test_joint_report_retirement_blocks_dependent_claim_but_keeps_independent_action_authority[withdrawn] _
+
+tmp_path = PosixPath('/home/sn_maozhifang/.cache/healthzip-product-validation-20261130/pytest-of-sn_maozhifang/pytest-11/test_joint_report_retirement_b0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xffff7ef56390>
+retirement = 'withdrawn'
+
+    @pytest.mark.parametrize("retirement", ["withdrawn", "superseded"])
+    def test_joint_report_retirement_blocks_dependent_claim_but_keeps_independent_action_authority(tmp_path, monkeypatch, retirement):
+        from test_v15_retrieval import REVIEW
+    
+        import healthzip.knowledge
+        from healthzip.analytics.v13 import analyze
+        from healthzip.knowledge import domains
+        from healthzip.knowledge.domains import configuration
+        from healthzip.training.current import current_advice
+        from healthzip.workflows.period_report import create_report, load_report
+        from healthzip.workflows.reports import review_analysis
+        from healthzip.workflows.storage import withdraw_context
+    
+        helpers = runpy.run_path(str(Path(__file__).parents[1] / "integration/test_current_training_acceptance.py"))
+        repo, svc, instance, _, _ = helpers["FLOW"]["fixture"](tmp_path, monkeypatch)
+        helpers["body"](repo)
+        recorded = helpers["HELP"]["add_current"](svc, instance)
+        helpers["FLOW"]["finish"](svc, svc.get_session_exercise(recorded["id"])["sets"][0])
+        workbench = KnowledgeWorkbench(tmp_path / ".local/knowledge", environment_kind="synthetic_test")
+        for mid, identity, conditions in (
+            ("STR-10", "dependent-population-rir", [{"field": "population", "op": "eq", "value": "adults", "origin": "measurement_contract"}]),
+            ("STATE-RHR", "independent-rhr-observation", []),
+        ):
+            _, span = add(workbench, identity=identity, mid=mid, assigned=configuration()["profiles"][mid]["required_domains"], conditions=conditions, bind=False,
+                text="Synthetic fixture: repetitions in reserve RIR direct recorded effort; resting heart rate RHR measurement protocol uncertainty and scope limitations. No individual causal claim or candidate authority.")
+            domains.link(workbench, origin={"type": "claim", "id": identity, "version": "1"}, relation="defines",
+                target={"type": "metric", "id": mid, "version": "metric-domains-1.5.0"}, span_ids=[span],
+                applicability={}, actor="Synthetic test", rationale="Only the claim's explicit conditions are required",
+                evidence_types=configuration()["profiles"][mid]["required_evidence_types"], review=REVIEW)
+        metric_retrieval.freeze_index(workbench, "synthetic-retired-joint")
+        workbench.close()
+        monkeypatch.setattr(healthzip.knowledge, "KnowledgeWorkbench", lambda root: KnowledgeWorkbench(root, environment_kind="synthetic_test"))
+        selected = save_context(repo, {"population": "adults"})
+        snapshot = analyze(repo, context={"workflow_context_id": selected})
+        knowledge_root = tmp_path / ".local/knowledge"
+        before = create_report(repo, snapshot, period="month", include_details=True,
+                               knowledge_root=knowledge_root)
+        # The default report no longer creates legacy numerical-method workflows.
+        # Their conditional permissions remain covered through the explicit
+        # advanced review entry, with the same selected declaration and real facts.
+        legacy_before = review_analysis(repo, snapshot, include_background=True,
+                                        knowledge_root=knowledge_root)
+        before_queries = [q for run in legacy_before for q in run["knowledge"]["queries"]]
+        assert any(q["metric_id"] == "STR-10" and q.get("permissions", {}).get("source_explanation") for q in before_queries)
+        if retirement == "withdrawn":
+            withdraw_context(repo, selected)
+        else:
+            save_context(repo, {"population": "trained_adults"}, replaces_context_id=selected)
+        current = create_report(repo, snapshot, period="month", include_details=True,
+                                knowledge_root=knowledge_root)
+        legacy_current = review_analysis(repo, snapshot, include_background=True,
+                                         knowledge_root=knowledge_root)
+        queries = [q for run in legacy_current for q in run["knowledge"]["queries"]]
+        assert any(q["metric_id"] == "STR-10" for q in queries)
+        assert all(not q.get("permissions", {}).get("source_explanation") for q in queries if q["metric_id"] == "STR-10")
+>       independent = next(q for q in queries if q["metric_id"] == "STATE-RHR")
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       StopIteration
+
+/home/sn_maozhifang/apple/tests/knowledge/test_analysis_workflow_evidence.py:252: StopIteration
+_ test_joint_report_retirement_blocks_dependent_claim_but_keeps_independent_action_authority[superseded] _
+
+tmp_path = PosixPath('/home/sn_maozhifang/.cache/healthzip-product-validation-20261130/pytest-of-sn_maozhifang/pytest-11/test_joint_report_retirement_b1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xfffd982128d0>
+retirement = 'superseded'
+
+    @pytest.mark.parametrize("retirement", ["withdrawn", "superseded"])
+    def test_joint_report_retirement_blocks_dependent_claim_but_keeps_independent_action_authority(tmp_path, monkeypatch, retirement):
+        from test_v15_retrieval import REVIEW
+    
+        import healthzip.knowledge
+        from healthzip.analytics.v13 import analyze
+        from healthzip.knowledge import domains
+        from healthzip.knowledge.domains import configuration
+        from healthzip.training.current import current_advice
+        from healthzip.workflows.period_report import create_report, load_report
+        from healthzip.workflows.reports import review_analysis
+        from healthzip.workflows.storage import withdraw_context
+    
+        helpers = runpy.run_path(str(Path(__file__).parents[1] / "integration/test_current_training_acceptance.py"))
+        repo, svc, instance, _, _ = helpers["FLOW"]["fixture"](tmp_path, monkeypatch)
+        helpers["body"](repo)
+        recorded = helpers["HELP"]["add_current"](svc, instance)
+        helpers["FLOW"]["finish"](svc, svc.get_session_exercise(recorded["id"])["sets"][0])
+        workbench = KnowledgeWorkbench(tmp_path / ".local/knowledge", environment_kind="synthetic_test")
+        for mid, identity, conditions in (
+            ("STR-10", "dependent-population-rir", [{"field": "population", "op": "eq", "value": "adults", "origin": "measurement_contract"}]),
+            ("STATE-RHR", "independent-rhr-observation", []),
+        ):
+            _, span = add(workbench, identity=identity, mid=mid, assigned=configuration()["profiles"][mid]["required_domains"], conditions=conditions, bind=False,
+                text="Synthetic fixture: repetitions in reserve RIR direct recorded effort; resting heart rate RHR measurement protocol uncertainty and scope limitations. No individual causal claim or candidate authority.")
+            domains.link(workbench, origin={"type": "claim", "id": identity, "version": "1"}, relation="defines",
+                target={"type": "metric", "id": mid, "version": "metric-domains-1.5.0"}, span_ids=[span],
+                applicability={}, actor="Synthetic test", rationale="Only the claim's explicit conditions are required",
+                evidence_types=configuration()["profiles"][mid]["required_evidence_types"], review=REVIEW)
+        metric_retrieval.freeze_index(workbench, "synthetic-retired-joint")
+        workbench.close()
+        monkeypatch.setattr(healthzip.knowledge, "KnowledgeWorkbench", lambda root: KnowledgeWorkbench(root, environment_kind="synthetic_test"))
+        selected = save_context(repo, {"population": "adults"})
+        snapshot = analyze(repo, context={"workflow_context_id": selected})
+        knowledge_root = tmp_path / ".local/knowledge"
+        before = create_report(repo, snapshot, period="month", include_details=True,
+                               knowledge_root=knowledge_root)
+        # The default report no longer creates legacy numerical-method workflows.
+        # Their conditional permissions remain covered through the explicit
+        # advanced review entry, with the same selected declaration and real facts.
+        legacy_before = review_analysis(repo, snapshot, include_background=True,
+                                        knowledge_root=knowledge_root)
+        before_queries = [q for run in legacy_before for q in run["knowledge"]["queries"]]
+        assert any(q["metric_id"] == "STR-10" and q.get("permissions", {}).get("source_explanation") for q in before_queries)
+        if retirement == "withdrawn":
+            withdraw_context(repo, selected)
+        else:
+            save_context(repo, {"population": "trained_adults"}, replaces_context_id=selected)
+        current = create_report(repo, snapshot, period="month", include_details=True,
+                                knowledge_root=knowledge_root)
+        legacy_current = review_analysis(repo, snapshot, include_background=True,
+                                         knowledge_root=knowledge_root)
+        queries = [q for run in legacy_current for q in run["knowledge"]["queries"]]
+        assert any(q["metric_id"] == "STR-10" for q in queries)
+        assert all(not q.get("permissions", {}).get("source_explanation") for q in queries if q["metric_id"] == "STR-10")
+>       independent = next(q for q in queries if q["metric_id"] == "STATE-RHR")
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       StopIteration
+
+/home/sn_maozhifang/apple/tests/knowledge/test_analysis_workflow_evidence.py:252: StopIteration
+=========================== short test summary info ============================
+FAILED tests/knowledge/test_analysis_workflow_evidence.py::test_joint_report_retirement_blocks_dependent_claim_but_keeps_independent_action_authority[withdrawn]
+FAILED tests/knowledge/test_analysis_workflow_evidence.py::test_joint_report_retirement_blocks_dependent_claim_but_keeps_independent_action_authority[superseded]
+2 failed, 11 passed in 27.38s

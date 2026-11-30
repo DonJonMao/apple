@@ -1,0 +1,18 @@
+Traceback (most recent call last):
+  File "/home/sn_maozhifang/apple/tools/product_report_browser.py", line 204, in <module>
+    main()
+  File "/home/sn_maozhifang/apple/tools/product_report_browser.py", line 194, in main
+    results = [check_period(period, knowledge, args.output) for period in ("week", "month")]
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/sn_maozhifang/apple/tools/product_report_browser.py", line 194, in <listcomp>
+    results = [check_period(period, knowledge, args.output) for period in ("week", "month")]
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/sn_maozhifang/apple/tools/product_report_browser.py", line 123, in check_period
+    first_id, first = settle(default_count)
+                      ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/sn_maozhifang/apple/tools/product_report_browser.py", line 119, in settle
+    "readable_path": str(artifact.relative_to(ROOT))})
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/sn_maozhifang/anaconda3/lib/python3.11/pathlib.py", line 730, in relative_to
+    raise ValueError("{!r} is not in the subpath of {!r}"
+ValueError: 'artifacts/product_redesign_20261130/report-browser-r1/week-8-report.md' is not in the subpath of '/home/sn_maozhifang/apple' OR one path is relative and the other is absolute.

@@ -1,0 +1,26 @@
+{
+  "command": [
+    ".venv/bin/pytest",
+    "-q",
+    "tests/integration/test_multi_period_boundaries.py",
+    "--basetemp=.local/multi-period-boundary-tests-r5",
+    "--junitxml=artifacts/product_20261130/validation/multi-boundaries-independent-r1.xml"
+  ],
+  "exit_code": 0,
+  "source_before": {
+    "src/healthzip/workflows/multi_period.py": "15a90c5392933de628f4c634557794e921105db50caa247c6f639356cd80b93a",
+    "src/healthzip/training/service.py": "fee6264a82cfbe9de863f899ebde937b023e6df110a76ec4b3887995e776ef1a",
+    "src/healthzip/analytics/body_metrics.py": "e18d967718e8afcfb4bda920efd1771ee1a896598e5c2ec68927e607ffc6d64b",
+    "tests/integration/test_multi_period_boundaries.py": "3fde30533dbcbbafe0d23d4a2655dd5de9deaddcfeb2d2667863b742dba0626e"
+  },
+  "source_after": {
+    "src/healthzip/workflows/multi_period.py": "15a90c5392933de628f4c634557794e921105db50caa247c6f639356cd80b93a",
+    "src/healthzip/training/service.py": "fee6264a82cfbe9de863f899ebde937b023e6df110a76ec4b3887995e776ef1a",
+    "src/healthzip/analytics/body_metrics.py": "e18d967718e8afcfb4bda920efd1771ee1a896598e5c2ec68927e607ffc6d64b",
+    "tests/integration/test_multi_period_boundaries.py": "3fde30533dbcbbafe0d23d4a2655dd5de9deaddcfeb2d2667863b742dba0626e"
+  },
+  "source_changed": false,
+  "synthetic_only": true,
+  "environment": "full /tmp avoided using TMPDIR and SQLITE_TMPDIR on /home",
+  "scope": "independent DST/sleep/source/estimates/ambiguity/draft-only/cross-period/asof/knowledge-before-training software verification"
+}

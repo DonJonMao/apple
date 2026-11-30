@@ -1,0 +1,7 @@
+Initial driver fixture failed before application/browser launch.
+Observed tool result: exit_code 1.
+TrainingService.add_exercise -> _condition -> get_exercise:
+healthzip.training.semantics.TrainingError: 找不到此动作
+Cause: validation fixture used non-shipped exercise catalog IDs.
+Corrected driver to use psa.ex.cable_chest_fly and psa.ex.cable_triceps_pushdown.
+This attempt is not product failure or passing evidence; before-r2 is the completed baseline reproduction.

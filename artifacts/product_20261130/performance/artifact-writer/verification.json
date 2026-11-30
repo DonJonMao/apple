@@ -1,0 +1,38 @@
+{
+  "status": "passed",
+  "actual_completed_or_gate_failed_31_sample_generation_input": "artifacts/product_20261130/performance/backend-final-r3/100k-week/generation.json",
+  "all31_full_reading_views_preserved": true,
+  "decoded_values_exact": true,
+  "stdlib_edge_fallback_exact_bytes": true,
+  "signed_zero_preserved": true,
+  "fixture_changed": false,
+  "production_or_tools_modified": false,
+  "orjson_artifact_only_seconds": 0.5283810421824455,
+  "stdlib_artifact_only_seconds": 2.332116238772869,
+  "not_a_product_latency_measurement": true,
+  "original_file_sha256": "8e019398a3b7a82e2def861f57d5d2e6fa0271d53605b6af29ca077f6636f1de",
+  "optimized_encoded_sha256": "8e019398a3b7a82e2def861f57d5d2e6fa0271d53605b6af29ca077f6636f1de",
+  "standard_encoded_sha256": "8e019398a3b7a82e2def861f57d5d2e6fa0271d53605b6af29ca077f6636f1de",
+  "method": {
+    "version": "benchmark-artifact-writer-lossless-1",
+    "bootstrap_path": "/home/sn_maozhifang/apple/artifacts/product_20261130/performance/artifact-writer/fast_driver.py",
+    "bootstrap_sha256": "4b27ba1ff04a1749af80c53a4e833d11066adc708e7b0af23dac7dac03cdc27b",
+    "unchanged_base_benchmark_sha256": "a06c2f9e06a723154c855e6970979ddd092abcc9a01c911a5d7bcf52f5bbbab7",
+    "orjson_version": "3.13.0",
+    "overrides": [
+      "benchmark artifact write() only",
+      "manifest includes this bootstrap",
+      "controller worker path points to this same bootstrap"
+    ],
+    "unchanged": [
+      "all production files",
+      "worker/controller operation order",
+      "perf_counter boundaries",
+      "one cold and30 complete warm samples",
+      "all reading_view values",
+      "original synthetic fixture"
+    ],
+    "compatibility": "_fast_json_compatible eligibility plus stdlib fallback; no artifact fields trimmed",
+    "timing_scope": "serialization occurs after measured calls; small cold-stage progress writes remain inside existing progress timing"
+  }
+}

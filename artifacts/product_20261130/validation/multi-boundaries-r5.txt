@@ -1,0 +1,240 @@
+FFFFFFFFFF.F....FFFF.F...                                                [100%]
+=================================== FAILURES ===================================
+____ test_same_latest_delta_has_three_different_recorded_trajectories[week] ____
+tests/integration/test_multi_period_product.py:28: in test_same_latest_delta_has_three_different_recorded_trajectories
+    fields = make_trajectory(path, values, period=period)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/product_refresh_fixture.py:71: in make_trajectory
+    session, _ = training_session(service, day, repetitions, extra_sets=extra_sets)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/product_refresh_fixture.py:38: in training_session
+    session = service.start_session("胸 A", started_at=at.isoformat())
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/healthzip/training/service.py:985: in start_session
+    return self._mutate(
+src/healthzip/training/service.py:318: in _mutate
+    self.conn.execute(
+E   sqlite3.OperationalError: database or disk is full
+___ test_same_latest_delta_has_three_different_recorded_trajectories[month] ____
+tests/integration/test_multi_period_product.py:28: in test_same_latest_delta_has_three_different_recorded_trajectories
+    fields = make_trajectory(path, values, period=period)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/product_refresh_fixture.py:71: in make_trajectory
+    session, _ = training_session(service, day, repetitions, extra_sets=extra_sets)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/product_refresh_fixture.py:38: in training_session
+    session = service.start_session("胸 A", started_at=at.isoformat())
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/healthzip/training/service.py:985: in start_session
+    return self._mutate(
+src/healthzip/training/service.py:318: in _mutate
+    self.conn.execute(
+E   sqlite3.OperationalError: database or disk is full
+_ test_body_same_rhr_difference_distinguishes_old_range_from_accumulating_rise _
+tests/integration/test_multi_period_product.py:49: in test_body_same_rhr_difference_distinguishes_old_range_from_accumulating_rise
+    fields = make_trajectory(path, body_values=values)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/product_refresh_fixture.py:71: in make_trajectory
+    session, _ = training_session(service, day, repetitions, extra_sets=extra_sets)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/product_refresh_fixture.py:38: in training_session
+    session = service.start_session("胸 A", started_at=at.isoformat())
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/healthzip/training/service.py:985: in start_session
+    return self._mutate(
+src/healthzip/training/service.py:318: in _mutate
+    self.conn.execute(
+E   sqlite3.OperationalError: database or disk is full
+____________ test_reversal_keeps_both_predeclared_calendar_segments ____________
+tests/integration/test_multi_period_product.py:58: in test_reversal_keeps_both_predeclared_calendar_segments
+    fields = make_trajectory(path, [14, 13, 12, 11, 10, 11, 12, 13])
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/product_refresh_fixture.py:71: in make_trajectory
+    session, _ = training_session(service, day, repetitions, extra_sets=extra_sets)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/product_refresh_fixture.py:38: in training_session
+    session = service.start_session("胸 A", started_at=at.isoformat())
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/healthzip/training/service.py:985: in start_session
+    return self._mutate(
+src/healthzip/training/service.py:318: in _mutate
+    self.conn.execute(
+E   sqlite3.OperationalError: database or disk is full
+__________ test_low_frequency_missing_weeks_and_all_sets_stay_actual ___________
+tests/integration/test_multi_period_product.py:67: in test_low_frequency_missing_weeks_and_all_sets_stay_actual
+    fields = make_trajectory(path, missing=(1, 2, 3, 4, 5))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/product_refresh_fixture.py:71: in make_trajectory
+    session, _ = training_session(service, day, repetitions, extra_sets=extra_sets)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/product_refresh_fixture.py:38: in training_session
+    session = service.start_session("胸 A", started_at=at.isoformat())
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/healthzip/training/service.py:985: in start_session
+    return self._mutate(
+src/healthzip/training/service.py:318: in _mutate
+    self.conn.execute(
+E   sqlite3.OperationalError: database or disk is full
+_________ test_load_increase_lower_reps_stays_a_transition_not_decline _________
+tests/integration/test_multi_period_product.py:80: in test_load_increase_lower_reps_stays_a_transition_not_decline
+    fields = make_trajectory(path, [10, 10])
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/product_refresh_fixture.py:71: in make_trajectory
+    session, _ = training_session(service, day, repetitions, extra_sets=extra_sets)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/product_refresh_fixture.py:38: in training_session
+    session = service.start_session("胸 A", started_at=at.isoformat())
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/healthzip/training/service.py:985: in start_session
+    return self._mutate(
+src/healthzip/training/service.py:318: in _mutate
+    self.conn.execute(
+E   sqlite3.OperationalError: database or disk is full
+________ test_missing_rir_and_unknown_conditions_preserve_observations _________
+tests/integration/test_multi_period_product.py:95: in test_missing_rir_and_unknown_conditions_preserve_observations
+    fields = make_trajectory(path, [10, 9])
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/product_refresh_fixture.py:71: in make_trajectory
+    session, _ = training_session(service, day, repetitions, extra_sets=extra_sets)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/product_refresh_fixture.py:38: in training_session
+    session = service.start_session("胸 A", started_at=at.isoformat())
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/healthzip/training/service.py:985: in start_session
+    return self._mutate(
+src/healthzip/training/service.py:318: in _mutate
+    self.conn.execute(
+E   sqlite3.OperationalError: database or disk is full
+_ test_month_is_from_underlying_days_and_single_low_session_is_not_month_level _
+tests/integration/test_multi_period_product.py:108: in test_month_is_from_underlying_days_and_single_low_session_is_not_month_level
+    fields = make_trajectory(path, [10, 11, 12, 13, 14, 15], period="month")
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/product_refresh_fixture.py:71: in make_trajectory
+    session, _ = training_session(service, day, repetitions, extra_sets=extra_sets)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/product_refresh_fixture.py:38: in training_session
+    session = service.start_session("胸 A", started_at=at.isoformat())
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/healthzip/training/service.py:985: in start_session
+    return self._mutate(
+src/healthzip/training/service.py:318: in _mutate
+    self.conn.execute(
+E   sqlite3.OperationalError: database or disk is full
+________ test_fifth_week_asof_and_frozen_report_do_not_gain_sixth_week _________
+tests/integration/test_multi_period_product.py:130: in test_fifth_week_asof_and_frozen_report_do_not_gain_sixth_week
+    fields = make_trajectory(path, [5, 6, 7, 8, 9, 10, 11, 10])
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/product_refresh_fixture.py:71: in make_trajectory
+    session, _ = training_session(service, day, repetitions, extra_sets=extra_sets)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/product_refresh_fixture.py:38: in training_session
+    session = service.start_session("胸 A", started_at=at.isoformat())
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/healthzip/training/service.py:985: in start_session
+    return self._mutate(
+src/healthzip/training/service.py:318: in _mutate
+    self.conn.execute(
+E   sqlite3.OperationalError: database or disk is full
+__ test_future_corrections_deletion_and_source_date_move_cannot_rewrite_asof ___
+tests/integration/test_multi_period_product.py:152: in test_future_corrections_deletion_and_source_date_move_cannot_rewrite_asof
+    fields = make_trajectory(path)
+             ^^^^^^^^^^^^^^^^^^^^^
+tests/product_refresh_fixture.py:71: in make_trajectory
+    session, _ = training_session(service, day, repetitions, extra_sets=extra_sets)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/product_refresh_fixture.py:38: in training_session
+    session = service.start_session("胸 A", started_at=at.isoformat())
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/healthzip/training/service.py:985: in start_session
+    return self._mutate(
+src/healthzip/training/service.py:318: in _mutate
+    self.conn.execute(
+E   sqlite3.OperationalError: database or disk is full
+_____ test_source_filter_applies_to_all_periods_and_default_window_counts ______
+tests/integration/test_multi_period_product.py:179: in test_source_filter_applies_to_all_periods_and_default_window_counts
+    fields = make_trajectory(path)
+             ^^^^^^^^^^^^^^^^^^^^^
+tests/product_refresh_fixture.py:71: in make_trajectory
+    session, _ = training_session(service, day, repetitions, extra_sets=extra_sets)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/product_refresh_fixture.py:38: in training_session
+    session = service.start_session("胸 A", started_at=at.isoformat())
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/healthzip/training/service.py:985: in start_session
+    return self._mutate(
+src/healthzip/training/service.py:318: in _mutate
+    self.conn.execute(
+E   sqlite3.OperationalError: database or disk is full
+_ test_duplicate_same_task_position_in_one_session_cannot_enter_longitudinal_pairs _
+tests/integration/test_multi_period_boundaries.py:110: in test_duplicate_same_task_position_in_one_session_cannot_enter_longitudinal_pairs
+    training_session(service, datetime.fromisoformat("2026-11-10T17:00:00+08:00"), 9, extra_sets=False)
+tests/product_refresh_fixture.py:38: in training_session
+    session = service.start_session("胸 A", started_at=at.isoformat())
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/healthzip/training/service.py:985: in start_session
+    return self._mutate(
+src/healthzip/training/service.py:318: in _mutate
+    self.conn.execute(
+E   sqlite3.OperationalError: database or disk is full
+____ test_ended_copy_with_only_drafts_does_not_become_a_completed_training _____
+tests/integration/test_multi_period_boundaries.py:136: in test_ended_copy_with_only_drafts_does_not_become_a_completed_training
+    source, _ = training_session(service, datetime.fromisoformat("2026-11-17T17:00:00+08:00"), 10)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/product_refresh_fixture.py:38: in training_session
+    session = service.start_session("胸 A", started_at=at.isoformat())
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/healthzip/training/service.py:985: in start_session
+    return self._mutate(
+src/healthzip/training/service.py:318: in _mutate
+    self.conn.execute(
+E   sqlite3.OperationalError: database or disk is full
+_____ test_completion_after_calendar_boundary_is_attributed_to_actual_end ______
+tests/integration/test_multi_period_boundaries.py:155: in test_completion_after_calendar_boundary_is_attributed_to_actual_end
+    session = service.start_session("周日开始周一结束", started_at="2026-11-22T23:45:00+08:00")
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/healthzip/training/service.py:985: in start_session
+    return self._mutate(
+src/healthzip/training/service.py:318: in _mutate
+    self.conn.execute(
+E   sqlite3.OperationalError: database or disk is full
+___ test_device_filter_is_applied_to_every_calendar_period_and_sleep_context ___
+tests/integration/test_multi_period_boundaries.py:172: in test_device_filter_is_applied_to_every_calendar_period_and_sleep_context
+    training_session(service, datetime.fromisoformat("2026-11-24T17:00:00+08:00"), 10, extra_sets=False)
+tests/product_refresh_fixture.py:38: in training_session
+    session = service.start_session("胸 A", started_at=at.isoformat())
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/healthzip/training/service.py:985: in start_session
+    return self._mutate(
+src/healthzip/training/service.py:318: in _mutate
+    self.conn.execute(
+E   sqlite3.OperationalError: database or disk is full
+_____ test_recorded_before_training_is_distinct_from_known_before_training _____
+tests/integration/test_multi_period_boundaries.py:206: in test_recorded_before_training_is_distinct_from_known_before_training
+    session, sets = training_session(service, datetime.fromisoformat("2026-11-24T17:00:00+08:00"), 10)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/product_refresh_fixture.py:38: in training_session
+    session = service.start_session("胸 A", started_at=at.isoformat())
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/healthzip/training/service.py:985: in start_session
+    return self._mutate(
+src/healthzip/training/service.py:318: in _mutate
+    self.conn.execute(
+E   sqlite3.OperationalError: database or disk is full
+=========================== short test summary info ============================
+FAILED tests/integration/test_multi_period_product.py::test_same_latest_delta_has_three_different_recorded_trajectories[week]
+FAILED tests/integration/test_multi_period_product.py::test_same_latest_delta_has_three_different_recorded_trajectories[month]
+FAILED tests/integration/test_multi_period_product.py::test_body_same_rhr_difference_distinguishes_old_range_from_accumulating_rise
+FAILED tests/integration/test_multi_period_product.py::test_reversal_keeps_both_predeclared_calendar_segments
+FAILED tests/integration/test_multi_period_product.py::test_low_frequency_missing_weeks_and_all_sets_stay_actual
+FAILED tests/integration/test_multi_period_product.py::test_load_increase_lower_reps_stays_a_transition_not_decline
+FAILED tests/integration/test_multi_period_product.py::test_missing_rir_and_unknown_conditions_preserve_observations
+FAILED tests/integration/test_multi_period_product.py::test_month_is_from_underlying_days_and_single_low_session_is_not_month_level
+FAILED tests/integration/test_multi_period_product.py::test_fifth_week_asof_and_frozen_report_do_not_gain_sixth_week
+FAILED tests/integration/test_multi_period_product.py::test_future_corrections_deletion_and_source_date_move_cannot_rewrite_asof
+FAILED tests/integration/test_multi_period_product.py::test_source_filter_applies_to_all_periods_and_default_window_counts
+FAILED tests/integration/test_multi_period_boundaries.py::test_duplicate_same_task_position_in_one_session_cannot_enter_longitudinal_pairs
+FAILED tests/integration/test_multi_period_boundaries.py::test_ended_copy_with_only_drafts_does_not_become_a_completed_training
+FAILED tests/integration/test_multi_period_boundaries.py::test_completion_after_calendar_boundary_is_attributed_to_actual_end
+FAILED tests/integration/test_multi_period_boundaries.py::test_device_filter_is_applied_to_every_calendar_period_and_sleep_context
+FAILED tests/integration/test_multi_period_boundaries.py::test_recorded_before_training_is_distinct_from_known_before_training
+16 failed, 9 passed in 10.11s

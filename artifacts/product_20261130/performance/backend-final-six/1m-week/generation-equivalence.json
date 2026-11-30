@@ -1,0 +1,90 @@
+{
+  "original_output": "artifacts/product_20261130/performance/backend-million-final-r3/1m-week/generation.json",
+  "original_process_exit_code": 1,
+  "original_full_source_gate": "failed_and_retained",
+  "scoped_backend_dependency_gate": "passed",
+  "changed_files": [
+    {
+      "path": "src/healthzip/ui/navigation.py",
+      "before_sha256": "628a03a324814e3351e692e0aab39c0b7d271fe41151c87698e147ba4cc0038d",
+      "final_sha256": "7e637ffcc105be7357ee9a7a1d7bf281f47d7315c94911a12f93ee8a5d62fb8a"
+    }
+  ],
+  "all_other_recorded_files_exact": true,
+  "complete_output_independently_verified": true,
+  "new_explicit_report_ids": [
+    "75a5684ba073fc6da733f42b2131ff8e1be99bda46cbcb7e6a224cd5987d1234",
+    "84394fb5280f45476d3d79f4dd420d2ecc15910b7475068d9b0b242df5c11558",
+    "1ef36d2eb49882a21b8557f3a7069e2e2c7357f8f75c6b21cba5e254dc60252a",
+    "405312bb3bd01bee5fb978aad546cfa8b096874143236800efefa213c41f5a6d",
+    "02afe6d532d4788d05296e5d5f109429452dcbf449a51c1db2a5c3f29ee9be6f",
+    "4040a47b23ec719755660a147388919220042c27d0a55640299ae5ca4a97363e",
+    "bdd5230267c08d10e5699dd3ca920b6c9af51b629c2b0b09468bbef3c85c194f",
+    "05ed4c74bd9e3f104368fbb9b89c5835dd5b317739d6bf46d6aeac13f22d296c",
+    "747d81dcad66bfe10417227caf0dae5535660b240c7e976de7ab343fc7e356e4",
+    "aea31755e5e307034e7528c0c44565fbafacdfc06106f854797c86cd7be503a2",
+    "608ee7cb30c5bf51997b1818e9e5c6f7b9ea2164c908ae32c354a18f91f78724",
+    "a07ff00db0e9cd16a3c173c66f67db6d3bb965cc98adf31a367b2e9e810ae288",
+    "b4e7c915f7343ba51d05c3a211607a454d6584b157a2373856f3f360c85aab0d",
+    "a66e6a611a519391b58464199c6333d49da478b94ef27fcbe74f4d25ad635291",
+    "e441c9326833db57c09bc8192a1ba53b1eed96230fab9b84245c22bd451d8b79",
+    "fcd1921d720230b8d1001a32121f43d889a3d15bf147db3927fcf3ad7837798c",
+    "27fee3066b86c238cd8cb411325c7f657a9082276e8ee5a95e32b97a221b3e85",
+    "94b78c9ab80f1970625f9631509dd89486067a804d294b0c705f3e32f095ff1f",
+    "1c33248301768da7a4a0731ba1ee9f07224ff4862abae6010430dd3450872c33",
+    "6a9eb64ab05ca7dc3c6f15c69bb6b96cf54c18ac7788f1d9b5ec2eb236008c7d",
+    "b63bb113b765474cfc2013efb2abf0861924d6cd59cee9deba281b48b4ec2d79",
+    "587732a652ec59caecd3e70b0c2b1b684eb27840c6b3dba4d4724fd45d299e3c",
+    "ef08d7b35401f1316ad895f74debc0929793b8f18a19a0a05b14c7b28bcea895",
+    "f9dcf3c8d97509003f0ef5606d826f4f12fe2b4e7fb1ce620a4c6199993870e2",
+    "bc757cb183a415aeca594ea14d24b628f9b4f3ca55849ed95bd3b87e9ddf9c46",
+    "2e836282b01587c35fe51848c582615c759a86e0964ca6f1f5cc6bcb42f39d1c",
+    "9b593e354391fa3e76056c69dc25c13952737dedf855434e6c136b446828e66c",
+    "5492eff485abe2fbca44d08e6b5a13ecf95649ee4132c80eddaa9588ffb351b2",
+    "ab72a18be7f0d17b563cf13f1334b791e899f58b771c82c96665b63f5ecaef48",
+    "217477eab1dde9cc595921b868b5728a8d62d891bce0f658ea6d1a12b643b898",
+    "870fe973c180c353345c6f2b1891d5a8f94740436459000c56198c33f7480ac8"
+  ],
+  "immutable_content_refs": 1,
+  "cold_count": 1,
+  "warm": {
+    "n": 30,
+    "p50_s": 0.12248017638921738,
+    "p95_s": 0.13669583201408386,
+    "method": "nearest-rank"
+  },
+  "cold_seconds": 123.07212213426828,
+  "cold_stages": [
+    {
+      "stage": "读取本期事实",
+      "elapsed_s": 0.02455836534500122
+    },
+    {
+      "stage": "分析本期实际问题与适用说明",
+      "elapsed_s": 32.53974527865648
+    },
+    {
+      "stage": "比较多期实际记录",
+      "elapsed_s": 52.649872452020645
+    },
+    {
+      "stage": "整理可追溯报告",
+      "elapsed_s": 92.9283648878336
+    },
+    {
+      "stage": "保存冻结版本",
+      "elapsed_s": 123.0656967908144
+    }
+  ],
+  "method": "warm calls reuse immutable content but freeze 30 distinct report versions",
+  "scope": "backend computations, Markdown, freezing and readers; new UI interaction has independent browser evidence",
+  "resume_driver": {
+    "path": "/home/sn_maozhifang/apple/artifacts/product_20261130/performance/artifact-writer/resume_final_ui.py",
+    "sha256": "7f81b651ba25a3b83c483767586a02cf9d1d70677f2fd359ad5644032fdbb9a4",
+    "allowed_UI_changes": [
+      "src/healthzip/ui/navigation.py",
+      "src/healthzip/ui/review_page.py"
+    ],
+    "original_helper_sha256": "ccca7b4d33876d0268ce234d454296ef48d0f02b3dba90a4333e10cb2f7991e6"
+  }
+}

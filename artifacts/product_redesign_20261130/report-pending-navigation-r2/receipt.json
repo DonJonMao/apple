@@ -1,0 +1,96 @@
+{
+  "source_commit": "c307da5b2c22edefb29095d107d8a5cf156aca78",
+  "synthetic_only": true,
+  "original_fixture": "/tmp/healthzip-product-benchmark/synthetic-100000.sqlite3",
+  "isolated_workspace": "/home/sn_maozhifang/apple/.local/product-20261130/tmp/healthzip-pending-navigation-ubn9tsy8",
+  "counts": {
+    "health_sample_count": 100001,
+    "training_set_count": 10000,
+    "full_report_count_before": 0
+  },
+  "scope": "Functional actual-navigation acceptance only; not formal latency measurement",
+  "wrapper_sha256": "d2eb09097da0ee8ada03702687100b54678c97d234e203a4fb2d1ca1b9a4f197",
+  "checks": [
+    "actual_future_running_pending_no_completed_report",
+    "actual_navigation_to_overview_same_live_pending_future",
+    "actual_return_same_pending_job_without_second_submit",
+    "same_future_completed_to_exactly_one_new_frozen_report",
+    "actual_findings_and_exact_frozen_download_after_return"
+  ],
+  "before_navigation": {
+    "workspace": "review",
+    "pid": 3201821,
+    "observed_monotonic": 47004007.89126988,
+    "jobs": [
+      {
+        "slot": "period_report_job:/home/sn_maozhifang/apple/.local/product-20261130/tmp/healthzip-pending-navigation-ubn9tsy8/.local/healthzip.sqlite3:Asia/Shanghai:week:8",
+        "key": "period-report:258c0a23574dea04cbb21d73d7afa4ff05eea1c503ddbe67cfbbaffb6052048e",
+        "status": "pending",
+        "future_present": true,
+        "future_running": true,
+        "future_done": false,
+        "created_monotonic": 47004007.79515661,
+        "stage": "读取本期事实",
+        "report_id": null
+      }
+    ]
+  },
+  "while_on_overview": {
+    "workspace": "overview",
+    "pid": 3201821,
+    "observed_monotonic": 47004008.16155941,
+    "jobs": [
+      {
+        "slot": "period_report_job:/home/sn_maozhifang/apple/.local/product-20261130/tmp/healthzip-pending-navigation-ubn9tsy8/.local/healthzip.sqlite3:Asia/Shanghai:week:8",
+        "key": "period-report:258c0a23574dea04cbb21d73d7afa4ff05eea1c503ddbe67cfbbaffb6052048e",
+        "status": "pending",
+        "future_present": true,
+        "future_running": true,
+        "future_done": false,
+        "created_monotonic": 47004007.79515661,
+        "stage": "读取本期事实",
+        "report_id": null
+      }
+    ]
+  },
+  "after_return": {
+    "workspace": "review",
+    "pid": 3201821,
+    "observed_monotonic": 47004008.528125346,
+    "jobs": [
+      {
+        "slot": "period_report_job:/home/sn_maozhifang/apple/.local/product-20261130/tmp/healthzip-pending-navigation-ubn9tsy8/.local/healthzip.sqlite3:Asia/Shanghai:week:8",
+        "key": "period-report:258c0a23574dea04cbb21d73d7afa4ff05eea1c503ddbe67cfbbaffb6052048e",
+        "status": "pending",
+        "future_present": true,
+        "future_running": true,
+        "future_done": false,
+        "created_monotonic": 47004007.79515661,
+        "stage": "读取本期事实",
+        "report_id": null
+      }
+    ]
+  },
+  "status": "passed",
+  "completed": {
+    "workspace": "review",
+    "pid": 3201821,
+    "observed_monotonic": 47004075.651752144,
+    "jobs": [
+      {
+        "slot": "period_report_job:/home/sn_maozhifang/apple/.local/product-20261130/tmp/healthzip-pending-navigation-ubn9tsy8/.local/healthzip.sqlite3:Asia/Shanghai:week:8",
+        "key": "period-report:258c0a23574dea04cbb21d73d7afa4ff05eea1c503ddbe67cfbbaffb6052048e",
+        "status": "ready",
+        "future_present": true,
+        "future_running": false,
+        "future_done": true,
+        "created_monotonic": 47004007.79515661,
+        "stage": "已保存，可以查看和下载",
+        "report_id": "0b0cc614e1f1db74c8370e75c607a95303b35153c9e1c0bbdb881ab7e5b85d1a"
+      }
+    ]
+  },
+  "report_id": "0b0cc614e1f1db74c8370e75c607a95303b35153c9e1c0bbdb881ab7e5b85d1a",
+  "download_sha256": "41c14c5faf005adbb799b62af7972e7bf214db56cd06e4fc92f0d8e6010c147d",
+  "source_changed": false
+}

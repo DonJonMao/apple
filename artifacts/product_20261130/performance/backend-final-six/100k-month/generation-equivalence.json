@@ -1,0 +1,95 @@
+{
+  "original_output": "artifacts/product_20261130/performance/backend-final-r3-continuation/100k-month/generation.json",
+  "original_process_exit_code": 1,
+  "original_full_source_gate": "failed_and_retained",
+  "scoped_backend_dependency_gate": "passed",
+  "changed_files": [
+    {
+      "path": "src/healthzip/ui/navigation.py",
+      "before_sha256": "628a03a324814e3351e692e0aab39c0b7d271fe41151c87698e147ba4cc0038d",
+      "final_sha256": "7e637ffcc105be7357ee9a7a1d7bf281f47d7315c94911a12f93ee8a5d62fb8a"
+    },
+    {
+      "path": "src/healthzip/ui/review_page.py",
+      "before_sha256": "54063918f53e2a135fdcc20fc3930b7b16eb4f1c11ee453d741e0508b7b153a3",
+      "final_sha256": "113264dd1973436178c966a2c5520a5c5907d9735e1d3cc2a0efb05b48df0595"
+    }
+  ],
+  "all_other_recorded_files_exact": true,
+  "complete_output_independently_verified": true,
+  "new_explicit_report_ids": [
+    "e00e2efa49c150cb4f4a63b9405794ad666ad1a313424e0b33ba8a00ea12cb81",
+    "3e2a954a1c50938d0b5a14c99a4d0b48e0ebd8351953ea46ee139dbb83ae8721",
+    "3497eaa2aa5354b2943ad43f8d62ca3ae60b2396a63409cd32b46a1f9ce0fd97",
+    "13e8819091d46d6b89ce4f78fbb90039da9b5c2eb41dbeeb7ab33633c7801873",
+    "2c886e04dd76ff5acc4777f917af19e4654b4df1729027607a2e1516efacbf2f",
+    "40a63911640b40d7a144d5227d6ea9e8726aa1e79f8871992d262f8d262fa27d",
+    "835eef5917fb70d60fcccf7ffd7f19775374528d9042db82aa25211f9a0cb61e",
+    "a457d59687fc988be3c569205241198cb59c72b21a55ce9df412b08dc836864a",
+    "909ec5b37f22f55fc915f56d4dc1ad3aabe21a2a5ec384e2794c7cc96c6c020f",
+    "e472f1fdaa5ecdb32a9d224f020b39579d31e870bafafe84a86ab897c7d78ee5",
+    "6b4bcd33242333356e6202796f24ea54ceecc190a92d22731240191b7160593a",
+    "85f2f80925633b657a666346985f891f87c611f16b7e3df0ada486f2deffacad",
+    "24af62551f65b30edff453f0a4cd284bd2559db0aea1e243fc5e2db685517f9a",
+    "080adb14ac26d21136e51cd9b293269302d55ef59e485ae3a3d6de84d2b9ba15",
+    "c24011a9e3e7cd2cddcbfabfe112f7c68a35be0de730f584c70599059890cf7a",
+    "7986fe63fa56168008f9487a44a45b6dc6b0adb51bb99fcd2a95bb8557559e42",
+    "29ac0c84981f7e3c720bf41a20df6c4ffb5ca24f28dcd90e0048f8b9249e2d5e",
+    "4699b96afd8410c7716ddd7985102e61b9d44056861724312606fe45d0910b63",
+    "19d9c0333002582fd72c793cfaf7c04df224279e77b8b54bd660b30146ef1393",
+    "23d5394da1c652ad84ad41206f9ca4a187c292b4d67440b7c558a761889b0f57",
+    "6b1aafd1a12ccca86bac069b6f8d56674bd9fc06c946292ee12bda5ee880cac3",
+    "0ea0b7dba163ecf0bbb05e08b5d2192d3292818b02172894a3d7f60a512d6d47",
+    "2811fccc8f4bccd76e43d08a381818f4df55c1fa759230b8ec9a385e6a76630e",
+    "7f35fa563957054eb5128bb8c03879a8620295460f8f594820bb0e6600d22afc",
+    "87a3e9b4308f34d497f2881a2b50ba9ed8f83741c50dbf94a81fc7af1025396f",
+    "31d6e89c951de10cd3b1f05869691b8e249dddd57d2236e47a144f49f5fca037",
+    "a1525faf658176abd6dde77493e648aed102dfd67b412e26b9ef15a98e5ed03b",
+    "0624f72db15d77942e9b4ca032b6468bb734e9a9ee0c74e85eb0d0593f89ac61",
+    "455dd82751b26ba753797b61485051e1efbd158a38de9bdcf0cd5c84fc17877d",
+    "5fcd953a270c5ea9200448039052ab8b08493492a90ca4be92562b0ae7ae2468",
+    "1b8c5df5057f34dc2fd7f10f6034a453983dd90bb682292d4c2fbc2a493f4939"
+  ],
+  "immutable_content_refs": 1,
+  "cold_count": 1,
+  "warm": {
+    "n": 30,
+    "p50_s": 0.055533260107040405,
+    "p95_s": 0.05858202278614044,
+    "method": "nearest-rank"
+  },
+  "cold_seconds": 89.8338713645935,
+  "cold_stages": [
+    {
+      "stage": "读取本期事实",
+      "elapsed_s": 0.02496420592069626
+    },
+    {
+      "stage": "分析本期实际问题与适用说明",
+      "elapsed_s": 29.955721147358418
+    },
+    {
+      "stage": "比较多期实际记录",
+      "elapsed_s": 48.80173485726118
+    },
+    {
+      "stage": "整理可追溯报告",
+      "elapsed_s": 71.65191458910704
+    },
+    {
+      "stage": "保存冻结版本",
+      "elapsed_s": 89.82868995517492
+    }
+  ],
+  "method": "warm calls reuse immutable content but freeze 30 distinct report versions",
+  "scope": "backend computations, Markdown, freezing and readers; new UI interaction has independent browser evidence",
+  "resume_driver": {
+    "path": "/home/sn_maozhifang/apple/artifacts/product_20261130/performance/artifact-writer/resume_final_ui.py",
+    "sha256": "7f81b651ba25a3b83c483767586a02cf9d1d70677f2fd359ad5644032fdbb9a4",
+    "allowed_UI_changes": [
+      "src/healthzip/ui/navigation.py",
+      "src/healthzip/ui/review_page.py"
+    ],
+    "original_helper_sha256": "ccca7b4d33876d0268ce234d454296ef48d0f02b3dba90a4333e10cb2f7991e6"
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "period": "week",
+  "synthetic_fixture": {
+    "cutoff_time": "2026-11-29T23:00:00+08:00",
+    "timezone": "Asia/Shanghai",
+    "period": "week",
+    "data": "synthetic_only",
+    "sessions": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "training_dates": [
+      "2026-10-11",
+      "2026-10-18",
+      "2026-10-25",
+      "2026-11-01",
+      "2026-11-08",
+      "2026-11-15",
+      "2026-11-22",
+      "2026-11-29"
+    ]
+  },
+  "workspace": "/tmp/healthzip-product-report-week-wk48sh2p",
+  "checks": [
+    "default_period_range_and_removed_action_tab",
+    "generated_week_8_actual_records_chart_download"
+  ],
+  "reports": [
+    {
+      "report_id": "44955832739873d98a855ca33c9eb6b88d254866a6768cef75d51d8c885f5509",
+      "display_count": 8,
+      "version": "joint-period-report-4.0.0",
+      "template_sections": [
+        "本期主要发现",
+        "力量训练怎样变化",
+        "身体状态怎样变化",
+        "共同观察与反例",
+        "下期关注"
+      ],
+      "findings": [
+        "上斜史密斯卧推（单边片重 30 kg，原第 1 组）早段逐次抬升，近段有波动；近段中位数 10 次 高于早段 6.5 次。上期 11 → 本期 10 次（-1），仍在本期之前的记录范围内。本期只有 1 场可比训练，这个值只代表该场，不能概括整期水平。",
+        "上斜史密斯卧推（单边片重 30 kg，原第 2 组）早段逐次抬升，近段有波动；近段中位数 9 次 高于早段 5.5 次。上期 10 → 本期 9 次（-1），仍在本期之前的记录范围内。本期只有 1 场可比训练，这个值只代表该场，不能概括整期水平。",
+        "日静息心率在已记录的 8 个周期中逐次抬升，各期代表值范围 59–66 count/min。上期 65 → 本期 66 count/min（+1），高于本期之前的记录范围。本期仅覆盖 2 个实际记录日，不代表其余日期。"
+      ],
+      "actual_chart": {
+        "x": [
+          "2026-10-11",
+          "2026-10-18",
+          "2026-10-25",
+          "2026-11-01",
+          "2026-11-08",
+          "2026-11-15",
+          "2026-11-22",
+          "2026-11-29"
+        ],
+        "y": [
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          10
+        ]
+      },
+      "download_bytes": 14740,
+      "download_sha256": "d271f624aabae3e27daa2c110c4b94abea0d8390f52e332c16b31a84f7dc6570",
+      "download_matches_frozen_markdown": true,
+      "first_generation_complete_seconds": 3.6963759884238243,
+      "readable_path": "artifacts/product_redesign_20261130/report-browser-r2/week-8-report.md"
+    }
+  ],
+  "status": "failed",
+  "failure": "AssertionError()"
+}

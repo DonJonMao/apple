@@ -1,0 +1,97 @@
+{
+  "scope": "already_decoded_strength_rows_only_not_report_latency",
+  "fixture": "/tmp/healthzip-product-benchmark/synthetic-100000.sqlite3",
+  "synthetic_marker": "synthetic-100000",
+  "input_completed_sets": 10000,
+  "original_unknown_conditions_preserved": true,
+  "unprofiled_pair_count": 5,
+  "samples_seconds": {
+    "baseline": [
+      1.0791817530989647,
+      1.0931955128908157,
+      1.1206369325518608,
+      1.1120922192931175,
+      0.8704148679971695
+    ],
+    "current": [
+      0.8331563696265221,
+      0.5657128170132637,
+      0.5681004971265793,
+      0.8151771947741508,
+      0.8136118650436401
+    ]
+  },
+  "median_seconds": {
+    "baseline": 1.0931955128908157,
+    "current": 0.8136118650436401
+  },
+  "exact_equal_grouping": true,
+  "outputs": {
+    "baseline": {
+      "rows": 10000,
+      "hash": "bb644646b4e862e85e5e268bcb4bb4422b888717658612630a820fe1dc090470",
+      "source_references": 10000
+    },
+    "current": {
+      "rows": 10000,
+      "hash": "bb644646b4e862e85e5e268bcb4bb4422b888717658612630a820fe1dc090470",
+      "source_references": 10000
+    }
+  },
+  "profile_diagnostic": {
+    "baseline": [
+      {
+        "file": "/home/sn_maozhifang/apple/src/healthzip/training/daily_history.py",
+        "line": 19,
+        "function": "daily_identity",
+        "primitive_calls": 20000,
+        "calls": 20000,
+        "self_seconds": 0.119128195,
+        "cumulative_seconds": 1.866671055
+      },
+      {
+        "file": "/tmp/healthzip-product-4937b23-association/src/healthzip/analytics/body_questions.py",
+        "line": 349,
+        "function": "_strength_rows",
+        "primitive_calls": 1,
+        "calls": 1,
+        "self_seconds": 0.23517872,
+        "cumulative_seconds": 2.3922575680000002
+      }
+    ],
+    "current": [
+      {
+        "file": "/home/sn_maozhifang/apple/src/healthzip/analytics/body_questions.py",
+        "line": 390,
+        "function": "_strength_rows",
+        "primitive_calls": 1,
+        "calls": 1,
+        "self_seconds": 0.221952652,
+        "cumulative_seconds": 1.579808587
+      },
+      {
+        "file": "/home/sn_maozhifang/apple/src/healthzip/training/daily_history.py",
+        "line": 19,
+        "function": "daily_identity",
+        "primitive_calls": 10000,
+        "calls": 10000,
+        "self_seconds": 0.057039048,
+        "cumulative_seconds": 0.7892613850000001
+      }
+    ]
+  },
+  "shared_host_load": [
+    21.11572265625,
+    20.875,
+    18.1357421875
+  ],
+  "os_cache": "retained",
+  "concurrent_work": "other product agents and their functional tests may be active",
+  "baseline_source": {
+    "commit": "4937b230c48ffe24ac2cfaae92696a6d35e360be",
+    "sha256": "e9ee6e31530d831e7fa625a89062d9c03b75c2d3804fc814b3b44302e6c4709d"
+  },
+  "current_source": {
+    "body_questions_sha256": "edcdec3a9a20b65db2effa14b766da8b61e13e1dac431bb1860552f7d0cb216b"
+  }
+}

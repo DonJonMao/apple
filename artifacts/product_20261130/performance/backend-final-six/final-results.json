@@ -1,0 +1,1239 @@
+{
+  "complete": true,
+  "data": "synthetic_only",
+  "method": "derived from all six complete raw sample sets without dropping outliers",
+  "suite": "artifacts/product_20261130/performance/backend-final-six/suite.json",
+  "derived_by_sha256": "68f944faf83a1bfadd3d8776247efbc66586dfd511ecf86f16024402b65efde6",
+  "runs": [
+    {
+      "scale": "personal",
+      "period": "week",
+      "output": "artifacts/product_20261130/performance/backend-final-r3/personal-week",
+      "generation_raw": "artifacts/product_20261130/performance/backend-final-r3/personal-week/generation.json",
+      "source_scope": "unchanged measured backend; later frontend-only source deltas explicitly mapped",
+      "original_full_source_gate_failed_and_retained": false,
+      "generation": {
+        "cold_n": 1,
+        "cold_s": 5.2731556966900826,
+        "warm_n": 30,
+        "warm_p95_s": 0.024016909301280975,
+        "warm_max_s": 0.05071718990802765,
+        "warm_seconds_in_original_order": [
+          0.019079923629760742,
+          0.019116424024105072,
+          0.01893555372953415,
+          0.019216731190681458,
+          0.019407734274864197,
+          0.01949436217546463,
+          0.019144482910633087,
+          0.02001606673002243,
+          0.019959822297096252,
+          0.020176298916339874,
+          0.01992213726043701,
+          0.05071718990802765,
+          0.02025633305311203,
+          0.020602315664291382,
+          0.020266428589820862,
+          0.020572759211063385,
+          0.020455949008464813,
+          0.020655013620853424,
+          0.020474903285503387,
+          0.02132045477628708,
+          0.021714933216571808,
+          0.021769709885120392,
+          0.02168087661266327,
+          0.02181413024663925,
+          0.02129300683736801,
+          0.022188305854797363,
+          0.024016909301280975,
+          0.022591106593608856,
+          0.022401973605155945,
+          0.022534772753715515
+        ]
+      },
+      "reading": {
+        "cold_n": 1,
+        "cold_s": 0.006862208247184753,
+        "warm_n": 30,
+        "warm_p95_s": 0.004497997462749481,
+        "warm_max_s": 0.01133710891008377,
+        "warm_seconds_in_original_order": [
+          0.004497997462749481,
+          0.0037897899746894836,
+          0.003951556980609894,
+          0.0040935128927230835,
+          0.004084140062332153,
+          0.003814585506916046,
+          0.004116706550121307,
+          0.0038156285881996155,
+          0.0040663257241249084,
+          0.003797382116317749,
+          0.004013612866401672,
+          0.01133710891008377,
+          0.004071421921253204,
+          0.0038554593920707703,
+          0.003908239305019379,
+          0.0039056017994880676,
+          0.0038624852895736694,
+          0.0038385391235351562,
+          0.00378456711769104,
+          0.0037589967250823975,
+          0.0037728771567344666,
+          0.003896363079547882,
+          0.003831818699836731,
+          0.003873877227306366,
+          0.0038927868008613586,
+          0.003828957676887512,
+          0.003825828433036804,
+          0.003768026828765869,
+          0.0037513822317123413,
+          0.0037655532360076904
+        ]
+      },
+      "audit_export_n": 1,
+      "audit_export_s": 0.2809590995311737,
+      "offline_reconstruction_n": 1,
+      "offline_reconstruction_s": 0.21485409140586853,
+      "audit_export_bytes": 5711662,
+      "generation_explicit_versions": 31,
+      "immutable_content_refs": 1,
+      "markdown_utf8_bytes": 36741,
+      "raw_source_tables": {
+        "health_sample": {
+          "rows": 11680,
+          "sha256": "94b0b422d006fb32d768679d75e054f08bfc909f5aa8442a6f808793d752fd34"
+        },
+        "source_revision": {
+          "rows": 11680,
+          "sha256": "5ff5b3ddec948029f9001b7a41633c6c9eb24900a1d3066b0733ddfbbc7200e5"
+        },
+        "strength_session": {
+          "rows": 209,
+          "sha256": "e5ae62cb10ddcfb4db05a14118b7cc050fcf296bfb27e64e28f55be60d3cab70"
+        },
+        "strength_set": {
+          "rows": 1672,
+          "sha256": "4dc2aa3136b9fc929497384873915ead1cf6245f96724291f910c49c1dda50dd"
+        },
+        "training_event": {
+          "rows": 2509,
+          "sha256": "983d9e9a8fd5d61d10da07765886dfc1e8a336f214a2903748bf2df05f668b53"
+        },
+        "training_session_exercise": {
+          "rows": 418,
+          "sha256": "794d27a0b193a2b0a8f2b9a0cb25644d93dd31851777fa9c4cdacc17c21c4c79"
+        },
+        "subjective_log": {
+          "rows": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "body_measurement": {
+          "rows": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "raw_dependency_checks": {
+        "fixture": "synthetic-personal-two-years-27112026",
+        "period": "week",
+        "source_identity_scope": "unchanged_full_measured_source",
+        "report_id": "16b64bf3c2c426720ac888154d79742498e321c44f177c9be6ffee379d453cbb",
+        "global_metric_count": 77,
+        "exact_frozen_training_vs_asof": true,
+        "raw_training_records": 128,
+        "exact_frozen_body_vs_asof": true,
+        "raw_body_records": 912,
+        "every_completed_repetition_record_in_strength_series": true,
+        "strength_point_refs": 128,
+        "source_refs_sha256": "2de09234b7dfcb360eedc9eb05f9b81b9f09203ae24b7df99bac13f0802b1e58",
+        "exact_actual_export_reconstruction": true,
+        "multi_period_fact_id": "2e7d0278ca0400f2f5e4ca8543815810305b9122550a3368cba148aef1988a3d",
+        "markdown_sha256": "f420691aebf68a10fad6fc39e42372b2a07eac1772892f1382e9102aff5cb6d0"
+      },
+      "cold_stage_durations": [
+        {
+          "stage": "读取本期事实",
+          "start_boundary_s": 0.03127256780862808,
+          "duration_s": 0.2275749295949936
+        },
+        {
+          "stage": "分析本期实际问题与适用说明",
+          "start_boundary_s": 0.2588474974036217,
+          "duration_s": 4.240438848733902
+        },
+        {
+          "stage": "比较多期实际记录",
+          "start_boundary_s": 4.499286346137524,
+          "duration_s": 0.4555176720023155
+        },
+        {
+          "stage": "整理可追溯报告",
+          "start_boundary_s": 4.954804018139839,
+          "duration_s": 0.3142804801464081
+        },
+        {
+          "stage": "保存冻结版本",
+          "start_boundary_s": 5.269084498286247,
+          "duration_s": 0.004071198403835297
+        }
+      ],
+      "unattributed_start_overhead_s": 0.03127256780862808,
+      "phase_process_status": {
+        "generation": {
+          "phase": "generation",
+          "exit_code": 0,
+          "wall_seconds": 22.401045985519886,
+          "peak_tree_rss_kib": 174928.0
+        },
+        "read": {
+          "phase": "read",
+          "exit_code": 0,
+          "wall_seconds": 0.6034248247742653,
+          "peak_tree_rss_kib": 42612.0
+        },
+        "audit": {
+          "phase": "audit",
+          "exit_code": 0,
+          "wall_seconds": 2.1217337399721146,
+          "peak_tree_rss_kib": 116376.0
+        }
+      },
+      "peak_tree_rss_mib": {
+        "generation": 170.828125,
+        "read": 41.61328125,
+        "audit": 113.6484375
+      },
+      "artifact_writer": "original_stdlib_evidence_writer",
+      "budgets": {
+        "cold_generation_le_15s": true,
+        "warm_generation_30_p95_le_3s": true,
+        "cold_read_le_3s": true,
+        "warm_read_30_p95_le_1s": true
+      }
+    },
+    {
+      "scale": "personal",
+      "period": "month",
+      "output": "artifacts/product_20261130/performance/backend-final-r3/personal-month",
+      "generation_raw": "artifacts/product_20261130/performance/backend-final-r3/personal-month/generation.json",
+      "source_scope": "unchanged measured backend; later frontend-only source deltas explicitly mapped",
+      "original_full_source_gate_failed_and_retained": false,
+      "generation": {
+        "cold_n": 1,
+        "cold_s": 6.993207387626171,
+        "warm_n": 30,
+        "warm_p95_s": 0.05883387476205826,
+        "warm_max_s": 0.07727505266666412,
+        "warm_seconds_in_original_order": [
+          0.024075955152511597,
+          0.02458459883928299,
+          0.022374257445335388,
+          0.022545412182807922,
+          0.023548252880573273,
+          0.02391040325164795,
+          0.05883387476205826,
+          0.024188846349716187,
+          0.024309799075126648,
+          0.024201318621635437,
+          0.024681277573108673,
+          0.02469658851623535,
+          0.02604600042104721,
+          0.026192903518676758,
+          0.026653632521629333,
+          0.026187285780906677,
+          0.025225140154361725,
+          0.025152161717414856,
+          0.026325426995754242,
+          0.025978699326515198,
+          0.026421085000038147,
+          0.025815770030021667,
+          0.07727505266666412,
+          0.026318952441215515,
+          0.023817434906959534,
+          0.025177136063575745,
+          0.02448888123035431,
+          0.026082664728164673,
+          0.026180729269981384,
+          0.02614857256412506
+        ]
+      },
+      "reading": {
+        "cold_n": 1,
+        "cold_s": 0.009754389524459839,
+        "warm_n": 30,
+        "warm_p95_s": 0.012867793440818787,
+        "warm_max_s": 0.013279251754283905,
+        "warm_seconds_in_original_order": [
+          0.005733706057071686,
+          0.005286477506160736,
+          0.005258835852146149,
+          0.0052365586161613464,
+          0.005188450217247009,
+          0.013279251754283905,
+          0.0058525726199150085,
+          0.00566527247428894,
+          0.005687437951564789,
+          0.005612760782241821,
+          0.005477569997310638,
+          0.005159914493560791,
+          0.005311310291290283,
+          0.005293488502502441,
+          0.005305267870426178,
+          0.005326852202415466,
+          0.005297482013702393,
+          0.012749284505844116,
+          0.006009802222251892,
+          0.005826152861118317,
+          0.005754381418228149,
+          0.005836017429828644,
+          0.00526776909828186,
+          0.005198374390602112,
+          0.00535786896944046,
+          0.005345635116100311,
+          0.005420617759227753,
+          0.005409173667430878,
+          0.005434788763523102,
+          0.012867793440818787
+        ]
+      },
+      "audit_export_n": 1,
+      "audit_export_s": 0.6991331949830055,
+      "offline_reconstruction_n": 1,
+      "offline_reconstruction_s": 0.5522763952612877,
+      "audit_export_bytes": 13390267,
+      "generation_explicit_versions": 31,
+      "immutable_content_refs": 1,
+      "markdown_utf8_bytes": 35072,
+      "raw_source_tables": {
+        "health_sample": {
+          "rows": 11680,
+          "sha256": "94b0b422d006fb32d768679d75e054f08bfc909f5aa8442a6f808793d752fd34"
+        },
+        "source_revision": {
+          "rows": 11680,
+          "sha256": "5ff5b3ddec948029f9001b7a41633c6c9eb24900a1d3066b0733ddfbbc7200e5"
+        },
+        "strength_session": {
+          "rows": 209,
+          "sha256": "e5ae62cb10ddcfb4db05a14118b7cc050fcf296bfb27e64e28f55be60d3cab70"
+        },
+        "strength_set": {
+          "rows": 1672,
+          "sha256": "4dc2aa3136b9fc929497384873915ead1cf6245f96724291f910c49c1dda50dd"
+        },
+        "training_event": {
+          "rows": 2509,
+          "sha256": "983d9e9a8fd5d61d10da07765886dfc1e8a336f214a2903748bf2df05f668b53"
+        },
+        "training_session_exercise": {
+          "rows": 418,
+          "sha256": "794d27a0b193a2b0a8f2b9a0cb25644d93dd31851777fa9c4cdacc17c21c4c79"
+        },
+        "subjective_log": {
+          "rows": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "body_measurement": {
+          "rows": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "raw_dependency_checks": {
+        "fixture": "synthetic-personal-two-years-27112026",
+        "period": "month",
+        "source_identity_scope": "unchanged_full_measured_source",
+        "report_id": "dedea764abf6922824d0762c09624a1b1ccfbd5c6812890292b2ddee43a13bcd",
+        "global_metric_count": 77,
+        "exact_frozen_training_vs_asof": true,
+        "raw_training_records": 400,
+        "exact_frozen_body_vs_asof": true,
+        "raw_body_records": 2816,
+        "every_completed_repetition_record_in_strength_series": true,
+        "strength_point_refs": 400,
+        "source_refs_sha256": "71e387ac88a4639d5ddaf3a86e91d29c4f17fe40eec1dc4c8967aa04edbebfc3",
+        "exact_actual_export_reconstruction": true,
+        "multi_period_fact_id": "79479ad8b6f08bca4119604e3300235bee661693757dc8a5ac6325551500757a",
+        "markdown_sha256": "7968052fa3a955573f204895006b6dd371eb26c76bf3cf0bd97ab960cd0fac38"
+      },
+      "cold_stage_durations": [
+        {
+          "stage": "读取本期事实",
+          "start_boundary_s": 0.03310205042362213,
+          "duration_s": 0.3883153200149536
+        },
+        {
+          "stage": "分析本期实际问题与适用说明",
+          "start_boundary_s": 0.42141737043857574,
+          "duration_s": 4.318607926368713
+        },
+        {
+          "stage": "比较多期实际记录",
+          "start_boundary_s": 4.740025296807289,
+          "duration_s": 1.459208108484745
+        },
+        {
+          "stage": "整理可追溯报告",
+          "start_boundary_s": 6.199233405292034,
+          "duration_s": 0.7895675897598267
+        },
+        {
+          "stage": "保存冻结版本",
+          "start_boundary_s": 6.988800995051861,
+          "duration_s": 0.004406392574310303
+        }
+      ],
+      "unattributed_start_overhead_s": 0.03310205042362213,
+      "phase_process_status": {
+        "generation": {
+          "phase": "generation",
+          "exit_code": 0,
+          "wall_seconds": 43.29383688420057,
+          "peak_tree_rss_kib": 293284.0
+        },
+        "read": {
+          "phase": "read",
+          "exit_code": 0,
+          "wall_seconds": 0.6037144958972931,
+          "peak_tree_rss_kib": 44932.0
+        },
+        "audit": {
+          "phase": "audit",
+          "exit_code": 0,
+          "wall_seconds": 3.318158730864525,
+          "peak_tree_rss_kib": 220180.0
+        }
+      },
+      "peak_tree_rss_mib": {
+        "generation": 286.41015625,
+        "read": 43.87890625,
+        "audit": 215.01953125
+      },
+      "artifact_writer": "original_stdlib_evidence_writer",
+      "budgets": {
+        "cold_generation_le_15s": true,
+        "warm_generation_30_p95_le_3s": true,
+        "cold_read_le_3s": true,
+        "warm_read_30_p95_le_1s": true
+      }
+    },
+    {
+      "scale": "100k",
+      "period": "week",
+      "output": "artifacts/product_20261130/performance/backend-final-r3-continuation/100k-week",
+      "generation_raw": "artifacts/product_20261130/performance/backend-final-r3/100k-week/generation.json",
+      "source_scope": "retained original UI-only generation guard failure; independently verified output and final-source reader/audit",
+      "original_full_source_gate_failed_and_retained": true,
+      "generation": {
+        "cold_n": 1,
+        "cold_s": 73.60129664838314,
+        "warm_n": 30,
+        "warm_p95_s": 0.03383013606071472,
+        "warm_max_s": 0.0338558629155159,
+        "warm_seconds_in_original_order": [
+          0.030414551496505737,
+          0.031964659690856934,
+          0.032841943204402924,
+          0.032170072197914124,
+          0.03194189816713333,
+          0.03253360092639923,
+          0.033210501074790955,
+          0.03329526633024216,
+          0.03256123512983322,
+          0.03330180048942566,
+          0.03290688991546631,
+          0.0328993946313858,
+          0.03314428776502609,
+          0.03300922363996506,
+          0.032527558505535126,
+          0.03302086144685745,
+          0.03293660283088684,
+          0.033269479870796204,
+          0.03322777897119522,
+          0.03339847922325134,
+          0.03383013606071472,
+          0.03354334831237793,
+          0.033713094890117645,
+          0.0338558629155159,
+          0.02738543599843979,
+          0.027290672063827515,
+          0.02751299738883972,
+          0.027323171496391296,
+          0.032458558678627014,
+          0.027478113770484924
+        ]
+      },
+      "reading": {
+        "cold_n": 1,
+        "cold_s": 0.016551733016967773,
+        "warm_n": 30,
+        "warm_p95_s": 0.01995725929737091,
+        "warm_max_s": 0.021381258964538574,
+        "warm_seconds_in_original_order": [
+          0.01151198148727417,
+          0.01995725929737091,
+          0.011136151850223541,
+          0.010829754173755646,
+          0.010668545961380005,
+          0.010804235935211182,
+          0.010606877505779266,
+          0.018836267292499542,
+          0.010857723653316498,
+          0.0109468474984169,
+          0.01059141755104065,
+          0.010789968073368073,
+          0.01918337494134903,
+          0.0110006183385849,
+          0.01114695519208908,
+          0.010982312262058258,
+          0.010820470750331879,
+          0.019346430897712708,
+          0.011083945631980896,
+          0.01079065352678299,
+          0.011158816516399384,
+          0.010722510516643524,
+          0.010637015104293823,
+          0.018807068467140198,
+          0.011036410927772522,
+          0.01171046495437622,
+          0.014707222580909729,
+          0.011339746415615082,
+          0.021381258964538574,
+          0.01302899420261383
+        ]
+      },
+      "audit_export_n": 1,
+      "audit_export_s": 16.104761958122253,
+      "offline_reconstruction_n": 1,
+      "offline_reconstruction_s": 17.10478364676237,
+      "audit_export_bytes": 265995759,
+      "generation_explicit_versions": 31,
+      "immutable_content_refs": 1,
+      "markdown_utf8_bytes": 42381,
+      "raw_source_tables": {
+        "health_sample": {
+          "rows": 100001,
+          "sha256": "93a1014acf734ba627334897867e5a89c312f0b0f749cf129d7e5d207d6be095"
+        },
+        "source_revision": {
+          "rows": 100001,
+          "sha256": "67d3ae15eb82a0d95805d419f4fc8c6e0adb9ab44d0351345123915976d3c72e"
+        },
+        "strength_session": {
+          "rows": 100,
+          "sha256": "e17e150a3ee9bb5d78b29e942c685a5e1469475531a7fdfd9b3cc6857c649ef6"
+        },
+        "strength_set": {
+          "rows": 10000,
+          "sha256": "71be01ed0a781d7ba5b39c772ec925e9fb294736490f5a05d887a6f0a4b52f80"
+        },
+        "training_event": {
+          "rows": 10300,
+          "sha256": "de3a27351381a63f1ab438272044de8e280d2dae4fa3724672fe93d11f1e97ed"
+        },
+        "training_session_exercise": {
+          "rows": 100,
+          "sha256": "d4320c90ff207711d692a5adbb4facad7fdcf4a94ae9e64ce4834b6c63d8f8a2"
+        },
+        "subjective_log": {
+          "rows": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "body_measurement": {
+          "rows": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "raw_dependency_checks": {
+        "fixture": "synthetic-100000",
+        "period": "week",
+        "source_identity_scope": "backend_exact_UI_only_delta_original_gate_failed_final_reader_audit_measured",
+        "report_id": "7018a5694db33ca39719f2b5358414952663cb5e4ff1ecf1ca2e568551afea96",
+        "global_metric_count": 77,
+        "exact_frozen_training_vs_asof": true,
+        "raw_training_records": 10000,
+        "exact_frozen_body_vs_asof": true,
+        "raw_body_records": 10693,
+        "every_completed_repetition_record_in_strength_series": true,
+        "strength_point_refs": 10000,
+        "source_refs_sha256": "6b11ecc58585847e22a7e93755298809d8e2609c12bf9616a3f0f937fcaef2a1",
+        "exact_actual_export_reconstruction": true,
+        "multi_period_fact_id": "dac9e6f7b9864e088c39c5a7e49f9bae4cc56792aa0e1b65ae677d0bad7c0c46",
+        "markdown_sha256": "f3d7baef099ed19aca29cef406f8141153bb4bb5b69442c07dd7e104c656e4af"
+      },
+      "cold_stage_durations": [
+        {
+          "stage": "读取本期事实",
+          "start_boundary_s": 0.027068935334682465,
+          "duration_s": 24.51411923766136
+        },
+        {
+          "stage": "分析本期实际问题与适用说明",
+          "start_boundary_s": 24.541188172996044,
+          "duration_s": 16.665302380919456
+        },
+        {
+          "stage": "比较多期实际记录",
+          "start_boundary_s": 41.2064905539155,
+          "duration_s": 18.07663945108652
+        },
+        {
+          "stage": "整理可追溯报告",
+          "start_boundary_s": 59.28313000500202,
+          "duration_s": 14.313802763819695
+        },
+        {
+          "stage": "保存冻结版本",
+          "start_boundary_s": 73.59693276882172,
+          "duration_s": 0.004363879561424255
+        }
+      ],
+      "unattributed_start_overhead_s": 0.027068935334682465,
+      "phase_process_status": {
+        "generation": {
+          "phase": "generation",
+          "exit_code": 1,
+          "wall_seconds": 156.43469546735287,
+          "peak_tree_rss_kib": 1865176.0
+        },
+        "read": {
+          "phase": "read",
+          "exit_code": 0,
+          "wall_seconds": 0.9059960916638374,
+          "peak_tree_rss_kib": 51000.0
+        },
+        "audit": {
+          "phase": "audit",
+          "exit_code": 0,
+          "wall_seconds": 63.899801559746265,
+          "peak_tree_rss_kib": 2672484.0
+        }
+      },
+      "peak_tree_rss_mib": {
+        "generation": 1821.4609375,
+        "read": 49.8046875,
+        "audit": 2609.84765625
+      },
+      "artifact_writer": "original_stdlib_evidence_writer",
+      "budgets": {
+        "cold_generation_le_15s": false,
+        "warm_generation_30_p95_le_3s": true,
+        "cold_read_le_3s": true,
+        "warm_read_30_p95_le_1s": true
+      }
+    },
+    {
+      "scale": "100k",
+      "period": "month",
+      "output": "artifacts/product_20261130/performance/backend-final-six/100k-month",
+      "generation_raw": "artifacts/product_20261130/performance/backend-final-r3-continuation/100k-month/generation.json",
+      "source_scope": "original UI-only source guard failure retained; exact backend/output verification, final-source reader/audit",
+      "original_full_source_gate_failed_and_retained": true,
+      "generation": {
+        "cold_n": 1,
+        "cold_s": 89.8338713645935,
+        "warm_n": 30,
+        "warm_p95_s": 0.05858202278614044,
+        "warm_max_s": 0.05924350023269653,
+        "warm_seconds_in_original_order": [
+          0.056117698550224304,
+          0.05367229878902435,
+          0.054001107811927795,
+          0.05305009335279465,
+          0.05392774939537048,
+          0.055533260107040405,
+          0.05294813960790634,
+          0.05248648673295975,
+          0.052351780235767365,
+          0.05613310635089874,
+          0.054797641932964325,
+          0.056516245007514954,
+          0.05858202278614044,
+          0.057761237025260925,
+          0.05843861401081085,
+          0.057919375598430634,
+          0.05574258416891098,
+          0.05354044586420059,
+          0.05309577286243439,
+          0.05779726058244705,
+          0.05811934918165207,
+          0.0572202205657959,
+          0.05797940492630005,
+          0.05397816002368927,
+          0.05924350023269653,
+          0.057909511029720306,
+          0.052485689520835876,
+          0.05335494875907898,
+          0.0495758131146431,
+          0.056084126234054565
+        ]
+      },
+      "reading": {
+        "cold_n": 1,
+        "cold_s": 0.05094628036022186,
+        "warm_n": 30,
+        "warm_p95_s": 0.03464163839817047,
+        "warm_max_s": 0.036506399512290955,
+        "warm_seconds_in_original_order": [
+          0.03126256912946701,
+          0.028326034545898438,
+          0.028254084289073944,
+          0.036506399512290955,
+          0.027890890836715698,
+          0.027762040495872498,
+          0.026317238807678223,
+          0.03464163839817047,
+          0.02593512088060379,
+          0.025499261915683746,
+          0.025599956512451172,
+          0.03407438099384308,
+          0.02581837773323059,
+          0.02542904019355774,
+          0.02541922777891159,
+          0.03436332941055298,
+          0.026029713451862335,
+          0.025815248489379883,
+          0.025620505213737488,
+          0.034373074769973755,
+          0.026157096028327942,
+          0.025573164224624634,
+          0.025743775069713593,
+          0.03438413888216019,
+          0.025910235941410065,
+          0.025568567216396332,
+          0.02557152509689331,
+          0.033909834921360016,
+          0.025801867246627808,
+          0.0256517231464386
+        ]
+      },
+      "audit_export_n": 1,
+      "audit_export_s": 17.134960778057575,
+      "offline_reconstruction_n": 1,
+      "offline_reconstruction_s": 18.759810991585255,
+      "audit_export_bytes": 313285136,
+      "generation_explicit_versions": 31,
+      "immutable_content_refs": 1,
+      "markdown_utf8_bytes": 42208,
+      "raw_source_tables": {
+        "health_sample": {
+          "rows": 100001,
+          "sha256": "93a1014acf734ba627334897867e5a89c312f0b0f749cf129d7e5d207d6be095"
+        },
+        "source_revision": {
+          "rows": 100001,
+          "sha256": "67d3ae15eb82a0d95805d419f4fc8c6e0adb9ab44d0351345123915976d3c72e"
+        },
+        "strength_session": {
+          "rows": 100,
+          "sha256": "e17e150a3ee9bb5d78b29e942c685a5e1469475531a7fdfd9b3cc6857c649ef6"
+        },
+        "strength_set": {
+          "rows": 10000,
+          "sha256": "71be01ed0a781d7ba5b39c772ec925e9fb294736490f5a05d887a6f0a4b52f80"
+        },
+        "training_event": {
+          "rows": 10300,
+          "sha256": "de3a27351381a63f1ab438272044de8e280d2dae4fa3724672fe93d11f1e97ed"
+        },
+        "training_session_exercise": {
+          "rows": 100,
+          "sha256": "d4320c90ff207711d692a5adbb4facad7fdcf4a94ae9e64ce4834b6c63d8f8a2"
+        },
+        "subjective_log": {
+          "rows": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "body_measurement": {
+          "rows": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "raw_dependency_checks": {
+        "fixture": "synthetic-100000",
+        "period": "month",
+        "source_identity_scope": "backend_exact_UI_only_delta_original_gate_failed_final_reader_audit_measured",
+        "report_id": "1b8c5df5057f34dc2fd7f10f6034a453983dd90bb682292d4c2fbc2a493f4939",
+        "global_metric_count": 77,
+        "exact_frozen_training_vs_asof": true,
+        "raw_training_records": 10000,
+        "exact_frozen_body_vs_asof": true,
+        "raw_body_records": 33513,
+        "every_completed_repetition_record_in_strength_series": true,
+        "strength_point_refs": 10000,
+        "source_refs_sha256": "6b11ecc58585847e22a7e93755298809d8e2609c12bf9616a3f0f937fcaef2a1",
+        "exact_actual_export_reconstruction": true,
+        "multi_period_fact_id": "7c49dd7c46bf0d5cf9e024ba7c0c4823a7b3970fd1d1eba47d12dfec09bb0862",
+        "markdown_sha256": "7e27df5b9a6f994cab1e4554142c2942883872d9157c1dafa1d7c787dc5272f3"
+      },
+      "cold_stage_durations": [
+        {
+          "stage": "读取本期事实",
+          "start_boundary_s": 0.02496420592069626,
+          "duration_s": 29.93075694143772
+        },
+        {
+          "stage": "分析本期实际问题与适用说明",
+          "start_boundary_s": 29.955721147358418,
+          "duration_s": 18.846013709902763
+        },
+        {
+          "stage": "比较多期实际记录",
+          "start_boundary_s": 48.80173485726118,
+          "duration_s": 22.850179731845856
+        },
+        {
+          "stage": "整理可追溯报告",
+          "start_boundary_s": 71.65191458910704,
+          "duration_s": 18.176775366067886
+        },
+        {
+          "stage": "保存冻结版本",
+          "start_boundary_s": 89.82868995517492,
+          "duration_s": 0.005181409418582916
+        }
+      ],
+      "unattributed_start_overhead_s": 0.02496420592069626,
+      "phase_process_status": {
+        "generation": {
+          "phase": "generation",
+          "exit_code": 1,
+          "wall_seconds": 336.10522646456957,
+          "peak_tree_rss_kib": 2216564.0
+        },
+        "read": {
+          "phase": "read",
+          "exit_code": 0,
+          "wall_seconds": 1.520196944475174,
+          "peak_tree_rss_kib": 71520.0
+        },
+        "audit": {
+          "phase": "audit",
+          "exit_code": 0,
+          "wall_seconds": 70.61541772633791,
+          "peak_tree_rss_kib": 3166684.0
+        }
+      },
+      "peak_tree_rss_mib": {
+        "generation": 2164.61328125,
+        "read": 69.84375,
+        "audit": 3092.46484375
+      },
+      "artifact_writer": "original_stdlib_evidence_writer",
+      "budgets": {
+        "cold_generation_le_15s": false,
+        "warm_generation_30_p95_le_3s": true,
+        "cold_read_le_3s": true,
+        "warm_read_30_p95_le_1s": true
+      }
+    },
+    {
+      "scale": "1m",
+      "period": "week",
+      "output": "artifacts/product_20261130/performance/backend-final-six/1m-week",
+      "generation_raw": "artifacts/product_20261130/performance/backend-million-final-r3/1m-week/generation.json",
+      "source_scope": "original UI-only source guard failure retained; exact backend/output verification, final-source reader/audit",
+      "original_full_source_gate_failed_and_retained": true,
+      "generation": {
+        "cold_n": 1,
+        "cold_s": 123.07212213426828,
+        "warm_n": 30,
+        "warm_p95_s": 0.13669583201408386,
+        "warm_max_s": 0.13795056194067,
+        "warm_seconds_in_original_order": [
+          0.12178640067577362,
+          0.11885681748390198,
+          0.12641999125480652,
+          0.12307190895080566,
+          0.12326022237539291,
+          0.12464413791894913,
+          0.11269641667604446,
+          0.11332491040229797,
+          0.11336970329284668,
+          0.11376210302114487,
+          0.113728828728199,
+          0.12529093772172928,
+          0.1146564930677414,
+          0.11383915692567825,
+          0.12734171003103256,
+          0.11051177233457565,
+          0.12320470064878464,
+          0.12024236470460892,
+          0.12590670585632324,
+          0.12009015679359436,
+          0.1314610093832016,
+          0.117339588701725,
+          0.12248017638921738,
+          0.12985921651124954,
+          0.13551616668701172,
+          0.13669583201408386,
+          0.12786125391721725,
+          0.1171790286898613,
+          0.1307119056582451,
+          0.13795056194067
+        ]
+      },
+      "reading": {
+        "cold_n": 1,
+        "cold_s": 0.12276458740234375,
+        "warm_n": 30,
+        "warm_p95_s": 0.12010741978883743,
+        "warm_max_s": 0.1228126659989357,
+        "warm_seconds_in_original_order": [
+          0.10116108506917953,
+          0.10463344305753708,
+          0.11671451479196548,
+          0.10450056195259094,
+          0.10318196564912796,
+          0.10177076607942581,
+          0.11340155452489853,
+          0.1001444086432457,
+          0.10065155476331711,
+          0.0995679646730423,
+          0.10947717726230621,
+          0.09885649383068085,
+          0.10300961136817932,
+          0.09929626435041428,
+          0.111518993973732,
+          0.09758514910936356,
+          0.09799233078956604,
+          0.09692777693271637,
+          0.1228126659989357,
+          0.11066234856843948,
+          0.10415694862604141,
+          0.1090649738907814,
+          0.12010741978883743,
+          0.10297918319702148,
+          0.10407952964305878,
+          0.09415507316589355,
+          0.10566618293523788,
+          0.09349589794874191,
+          0.09319723397493362,
+          0.09140398353338242
+        ]
+      },
+      "audit_export_n": 1,
+      "audit_export_s": 28.408258765935898,
+      "offline_reconstruction_n": 1,
+      "offline_reconstruction_s": 33.974644392728806,
+      "audit_export_bytes": 506693466,
+      "generation_explicit_versions": 31,
+      "immutable_content_refs": 1,
+      "markdown_utf8_bytes": 44170,
+      "raw_source_tables": {
+        "health_sample": {
+          "rows": 1000001,
+          "sha256": "82a15f05f13101ef15cf93f68a009a9d412f5e008f07323310b9563fa3c4e1c6"
+        },
+        "source_revision": {
+          "rows": 1000001,
+          "sha256": "59f35f77e9a7b23f476c116481a32700f58616a52266172932cd6389b75dd603"
+        },
+        "strength_session": {
+          "rows": 100,
+          "sha256": "671368564dddcbb4c4c0e13997fb6d53c014094c22f54b41c8f7500280b3afce"
+        },
+        "strength_set": {
+          "rows": 10000,
+          "sha256": "3c657e9a6ac18a3ba1d34eb4cd33d7f82a2e6c93b40c30249ca29f67dbc3d3e5"
+        },
+        "training_event": {
+          "rows": 10300,
+          "sha256": "22d779195b1d5c47da70bdffbaa2db98f71f154439ddfbf84ac704852c445ba0"
+        },
+        "training_session_exercise": {
+          "rows": 100,
+          "sha256": "88e59bf017f7bb89df9f629e5937921c112dfb23bf711654aed5b623266301b4"
+        },
+        "subjective_log": {
+          "rows": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "body_measurement": {
+          "rows": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "raw_dependency_checks": {
+        "fixture": "synthetic-1000000",
+        "period": "week",
+        "source_identity_scope": "backend_exact_UI_only_delta_original_gate_failed_final_reader_audit_measured",
+        "report_id": "870fe973c180c353345c6f2b1891d5a8f94740436459000c56198c33f7480ac8",
+        "global_metric_count": 77,
+        "exact_frozen_training_vs_asof": true,
+        "raw_training_records": 10000,
+        "exact_frozen_body_vs_asof": true,
+        "raw_body_records": 106910,
+        "every_completed_repetition_record_in_strength_series": true,
+        "strength_point_refs": 10000,
+        "source_refs_sha256": "8aafa7267884cc6c8c6a1731b08b13cef9c1e9c1a7d09c7e8626192564b73dd2",
+        "exact_actual_export_reconstruction": true,
+        "multi_period_fact_id": "a8bcb6b5ddcfadb2bb532abd8b62fcd21314238034d52d74eb129258dc95b18c",
+        "markdown_sha256": "cc1665fe719d1167607c2adef2397ee7cad1e19870f841a74ddf65b754077085"
+      },
+      "cold_stage_durations": [
+        {
+          "stage": "读取本期事实",
+          "start_boundary_s": 0.02455836534500122,
+          "duration_s": 32.51518691331148
+        },
+        {
+          "stage": "分析本期实际问题与适用说明",
+          "start_boundary_s": 32.53974527865648,
+          "duration_s": 20.110127173364162
+        },
+        {
+          "stage": "比较多期实际记录",
+          "start_boundary_s": 52.649872452020645,
+          "duration_s": 40.27849243581295
+        },
+        {
+          "stage": "整理可追溯报告",
+          "start_boundary_s": 92.9283648878336,
+          "duration_s": 30.137331902980804
+        },
+        {
+          "stage": "保存冻结版本",
+          "start_boundary_s": 123.0656967908144,
+          "duration_s": 0.006425343453884125
+        }
+      ],
+      "unattributed_start_overhead_s": 0.02455836534500122,
+      "phase_process_status": {
+        "generation": {
+          "phase": "generation",
+          "exit_code": 1,
+          "wall_seconds": 830.5297090932727,
+          "peak_tree_rss_kib": 3539740.0
+        },
+        "read": {
+          "phase": "read",
+          "exit_code": 0,
+          "wall_seconds": 4.524693265557289,
+          "peak_tree_rss_kib": 128332.0
+        },
+        "audit": {
+          "phase": "audit",
+          "exit_code": 0,
+          "wall_seconds": 147.5513013973832,
+          "peak_tree_rss_kib": 5165264.0
+        }
+      },
+      "peak_tree_rss_mib": {
+        "generation": 3456.77734375,
+        "read": 125.32421875,
+        "audit": 5044.203125
+      },
+      "artifact_writer": "original_stdlib_evidence_writer",
+      "budgets": {
+        "cold_generation_le_15s": false,
+        "warm_generation_30_p95_le_3s": true,
+        "cold_read_le_3s": true,
+        "warm_read_30_p95_le_1s": true
+      }
+    },
+    {
+      "scale": "1m",
+      "period": "month",
+      "output": "artifacts/product_20261130/performance/backend-final-six/1m-month",
+      "generation_raw": "artifacts/product_20261130/performance/backend-final-six/1m-month/generation.json",
+      "source_scope": "one unchanged final product source; explicit lossless artifact writer bootstrap",
+      "original_full_source_gate_failed_and_retained": false,
+      "generation": {
+        "cold_n": 1,
+        "cold_s": 242.18859411776066,
+        "warm_n": 30,
+        "warm_p95_s": 0.39921778440475464,
+        "warm_max_s": 0.8672080636024475,
+        "warm_seconds_in_original_order": [
+          0.318653903901577,
+          0.328836053609848,
+          0.3404044732451439,
+          0.2979594096541405,
+          0.36634132266044617,
+          0.3513845056295395,
+          0.3640214204788208,
+          0.38534945249557495,
+          0.38068245351314545,
+          0.3766319006681442,
+          0.3304779604077339,
+          0.36758018285036087,
+          0.8672080636024475,
+          0.38308973610401154,
+          0.37985239923000336,
+          0.39921778440475464,
+          0.38259147107601166,
+          0.37162649631500244,
+          0.3595455214381218,
+          0.3670937791466713,
+          0.3525386303663254,
+          0.35598839819431305,
+          0.3707480803132057,
+          0.3625728711485863,
+          0.36357420682907104,
+          0.35063738375902176,
+          0.3756517544388771,
+          0.31705109775066376,
+          0.3764356002211571,
+          0.36700917035341263
+        ]
+      },
+      "reading": {
+        "cold_n": 1,
+        "cold_s": 0.39270006120204926,
+        "warm_n": 30,
+        "warm_p95_s": 0.3666933700442314,
+        "warm_max_s": 0.36920785158872604,
+        "warm_seconds_in_original_order": [
+          0.355045884847641,
+          0.3536834940314293,
+          0.36920785158872604,
+          0.3512841612100601,
+          0.34977252781391144,
+          0.3463764488697052,
+          0.3666933700442314,
+          0.3462410569190979,
+          0.3466508314013481,
+          0.34789108484983444,
+          0.36363939940929413,
+          0.3438115417957306,
+          0.34144890308380127,
+          0.3408443108201027,
+          0.3591107279062271,
+          0.33962805569171906,
+          0.3392113298177719,
+          0.3383060321211815,
+          0.3571449965238571,
+          0.33509498834609985,
+          0.33665647357702255,
+          0.33370141685009,
+          0.3531832918524742,
+          0.3354607969522476,
+          0.3319855034351349,
+          0.3317044600844383,
+          0.34870201349258423,
+          0.32919038087129593,
+          0.3249450996518135,
+          0.323679655790329
+        ]
+      },
+      "audit_export_n": 1,
+      "audit_export_s": 57.492939345538616,
+      "offline_reconstruction_n": 1,
+      "offline_reconstruction_s": 72.74870600551367,
+      "audit_export_bytes": 1054090521,
+      "generation_explicit_versions": 31,
+      "immutable_content_refs": 1,
+      "markdown_utf8_bytes": 44022,
+      "raw_source_tables": {
+        "health_sample": {
+          "rows": 1000001,
+          "sha256": "82a15f05f13101ef15cf93f68a009a9d412f5e008f07323310b9563fa3c4e1c6"
+        },
+        "source_revision": {
+          "rows": 1000001,
+          "sha256": "59f35f77e9a7b23f476c116481a32700f58616a52266172932cd6389b75dd603"
+        },
+        "strength_session": {
+          "rows": 100,
+          "sha256": "671368564dddcbb4c4c0e13997fb6d53c014094c22f54b41c8f7500280b3afce"
+        },
+        "strength_set": {
+          "rows": 10000,
+          "sha256": "3c657e9a6ac18a3ba1d34eb4cd33d7f82a2e6c93b40c30249ca29f67dbc3d3e5"
+        },
+        "training_event": {
+          "rows": 10300,
+          "sha256": "22d779195b1d5c47da70bdffbaa2db98f71f154439ddfbf84ac704852c445ba0"
+        },
+        "training_session_exercise": {
+          "rows": 100,
+          "sha256": "88e59bf017f7bb89df9f629e5937921c112dfb23bf711654aed5b623266301b4"
+        },
+        "subjective_log": {
+          "rows": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "body_measurement": {
+          "rows": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "raw_dependency_checks": {
+        "fixture": "synthetic-1000000",
+        "period": "month",
+        "source_identity_scope": "unchanged_full_measured_source",
+        "report_id": "4acfe5f2c510a348505324a0e99ae56a53455f1e7928bf5c336d298077b2de6d",
+        "global_metric_count": 77,
+        "exact_frozen_training_vs_asof": true,
+        "raw_training_records": 10000,
+        "exact_frozen_body_vs_asof": true,
+        "raw_body_records": 335129,
+        "every_completed_repetition_record_in_strength_series": true,
+        "strength_point_refs": 10000,
+        "source_refs_sha256": "8aafa7267884cc6c8c6a1731b08b13cef9c1e9c1a7d09c7e8626192564b73dd2",
+        "exact_actual_export_reconstruction": true,
+        "multi_period_fact_id": "331aa44a0c9645b4ea2721acdf53d55fd69e237b6fc51ca0a32790a54f613560",
+        "markdown_sha256": "2718533ac2d5e1017ef199fc616500b2fb9cbbc929ff5675ced99bac3df8bbac"
+      },
+      "cold_stage_durations": [
+        {
+          "stage": "读取本期事实",
+          "start_boundary_s": 0.024464890360832214,
+          "duration_s": 49.10338580608368
+        },
+        {
+          "stage": "分析本期实际问题与适用说明",
+          "start_boundary_s": 49.12785069644451,
+          "duration_s": 25.148957461118698
+        },
+        {
+          "stage": "比较多期实际记录",
+          "start_boundary_s": 74.27680815756321,
+          "duration_s": 101.99858617782593
+        },
+        {
+          "stage": "整理可追溯报告",
+          "start_boundary_s": 176.27539433538914,
+          "duration_s": 65.90787293761969
+        },
+        {
+          "stage": "保存冻结版本",
+          "start_boundary_s": 242.18326727300882,
+          "duration_s": 0.005326844751834869
+        }
+      ],
+      "unattributed_start_overhead_s": 0.024464890360832214,
+      "phase_process_status": {
+        "generation": {
+          "phase": "generation",
+          "exit_code": 0,
+          "wall_seconds": 2481.8799978122115,
+          "peak_tree_rss_kib": 7346552.0
+        },
+        "read": {
+          "phase": "read",
+          "exit_code": 0,
+          "wall_seconds": 13.968570224940777,
+          "peak_tree_rss_kib": 294932.0
+        },
+        "audit": {
+          "phase": "audit",
+          "exit_code": 0,
+          "wall_seconds": 253.56763349473476,
+          "peak_tree_rss_kib": 10662196.0
+        }
+      },
+      "peak_tree_rss_mib": {
+        "generation": 7174.3671875,
+        "read": 288.01953125,
+        "audit": 10412.30078125
+      },
+      "artifact_writer": "external_orjson_compatible_evidence_writer",
+      "budgets": {
+        "cold_generation_le_15s": false,
+        "warm_generation_30_p95_le_3s": true,
+        "cold_read_le_3s": true,
+        "warm_read_30_p95_le_1s": true
+      }
+    }
+  ]
+}

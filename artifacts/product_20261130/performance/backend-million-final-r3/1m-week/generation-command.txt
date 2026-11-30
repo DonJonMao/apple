@@ -1,0 +1,43 @@
+cold {'stage': '读取本期事实', 'elapsed_s': 0.02455836534500122}
+cold {'stage': '分析本期实际问题与适用说明', 'elapsed_s': 32.53974527865648}
+cold {'stage': '比较多期实际记录', 'elapsed_s': 52.649872452020645}
+cold {'stage': '整理可追溯报告', 'elapsed_s': 92.9283648878336}
+cold {'stage': '保存冻结版本', 'elapsed_s': 123.0656967908144}
+cold 123.07212213426828
+warm-01 0.12178640067577362
+warm-02 0.11885681748390198
+warm-03 0.12641999125480652
+warm-04 0.12307190895080566
+warm-05 0.12326022237539291
+warm-06 0.12464413791894913
+warm-07 0.11269641667604446
+warm-08 0.11332491040229797
+warm-09 0.11336970329284668
+warm-10 0.11376210302114487
+warm-11 0.113728828728199
+warm-12 0.12529093772172928
+warm-13 0.1146564930677414
+warm-14 0.11383915692567825
+warm-15 0.12734171003103256
+warm-16 0.11051177233457565
+warm-17 0.12320470064878464
+warm-18 0.12024236470460892
+warm-19 0.12590670585632324
+warm-20 0.12009015679359436
+warm-21 0.1314610093832016
+warm-22 0.117339588701725
+warm-23 0.12248017638921738
+warm-24 0.12985921651124954
+warm-25 0.13551616668701172
+warm-26 0.13669583201408386
+warm-27 0.12786125391721725
+warm-28 0.1171790286898613
+warm-29 0.1307119056582451
+warm-30 0.13795056194067
+Traceback (most recent call last):
+  File "/home/sn_maozhifang/apple/tools/followup_report_benchmark.py", line 391, in <module>
+    worker(arguments) if arguments.worker_phase else controller(arguments)
+    ^^^^^^^^^^^^^^^^^
+  File "/home/sn_maozhifang/apple/tools/followup_report_benchmark.py", line 296, in worker
+    assert not result["source_changed"], "product source changed during performance run"
+AssertionError: product source changed during performance run

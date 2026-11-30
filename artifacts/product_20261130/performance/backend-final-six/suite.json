@@ -1,0 +1,88 @@
+{
+  "output_complete": true,
+  "data": "synthetic_only",
+  "product_code_commit": "edebf08",
+  "unchanged_backend_algorithm_commit": "c307da5",
+  "runs": [
+    {
+      "scale": "personal",
+      "period": "week",
+      "output": "artifacts/product_20261130/performance/backend-final-r3/personal-week",
+      "exit_code": 0,
+      "source_scope": "unchanged measured backend; later frontend-only source deltas explicitly mapped"
+    },
+    {
+      "scale": "personal",
+      "period": "month",
+      "output": "artifacts/product_20261130/performance/backend-final-r3/personal-month",
+      "exit_code": 0,
+      "source_scope": "unchanged measured backend; later frontend-only source deltas explicitly mapped"
+    },
+    {
+      "scale": "100k",
+      "period": "week",
+      "output": "artifacts/product_20261130/performance/backend-final-r3-continuation/100k-week",
+      "exit_code": 0,
+      "source_scope": "retained original UI-only generation guard failure; independently verified output and final-source reader/audit"
+    },
+    {
+      "scale": "100k",
+      "period": "month",
+      "output": "artifacts/product_20261130/performance/backend-final-six/100k-month",
+      "original_generation_output": "artifacts/product_20261130/performance/backend-final-r3-continuation/100k-month",
+      "command": [
+        "/home/sn_maozhifang/apple/.venv/bin/python",
+        "artifacts/product_20261130/performance/artifact-writer/resume_final_ui.py",
+        "--scenario",
+        "artifacts/product_20261130/performance/backend-final-r3-continuation/100k-month",
+        "--output",
+        "artifacts/product_20261130/performance/backend-final-six/100k-month"
+      ],
+      "exit_code": 0,
+      "source_scope": "original UI-only source guard failure retained; exact backend/output verification, final-source reader/audit"
+    },
+    {
+      "scale": "1m",
+      "period": "week",
+      "output": "artifacts/product_20261130/performance/backend-final-six/1m-week",
+      "original_generation_output": "artifacts/product_20261130/performance/backend-million-final-r3/1m-week",
+      "command": [
+        "/home/sn_maozhifang/apple/.venv/bin/python",
+        "artifacts/product_20261130/performance/artifact-writer/resume_final_ui.py",
+        "--scenario",
+        "artifacts/product_20261130/performance/backend-million-final-r3/1m-week",
+        "--output",
+        "artifacts/product_20261130/performance/backend-final-six/1m-week"
+      ],
+      "exit_code": 0,
+      "source_scope": "original UI-only source guard failure retained; exact backend/output verification, final-source reader/audit"
+    },
+    {
+      "scale": "1m",
+      "period": "month",
+      "output": "artifacts/product_20261130/performance/backend-final-six/1m-month",
+      "command": [
+        "/home/sn_maozhifang/apple/.venv/bin/python",
+        "artifacts/product_20261130/performance/artifact-writer/fast_driver.py",
+        "--synthetic",
+        "/tmp/healthzip-product-benchmark/synthetic-1000000.sqlite3",
+        "--shared-knowledge-root",
+        "/home/sn_maozhifang/.cache/healthzip-product-validation-20261130/public-knowledge",
+        "--output",
+        "artifacts/product_20261130/performance/backend-final-six/1m-month",
+        "--cutoff",
+        "2026-11-22T00:00:00+08:00",
+        "--period",
+        "month",
+        "--warm",
+        "30",
+        "--concurrent-load",
+        "shared host OS cache retained; final browser/pytest or publication scans may overlap"
+      ],
+      "exit_code": 0,
+      "source_scope": "one unchanged final product source; explicit lossless artifact writer bootstrap"
+    }
+  ],
+  "original_source_gate_failures_retained": true,
+  "method": "Original complete31-call samples retained where only frontend files changed; independently verified dependency equality and actual outputs, final-source read/audit continuation. Lastmillion-month uses explicit evidence-only fast artifact writer preserving all samples/timers."
+}

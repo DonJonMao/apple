@@ -1,0 +1,135 @@
+..............F............F......FF.............                        [100%]
+=================================== FAILURES ===================================
+___ test_first_primary_measurement_invalidates_w4_even_if_baseline_had_none ____
+
+tmp_path = PosixPath('/tmp/pytest-of-sn_maozhifang/pytest-1152/test_first_primary_measurement0')
+
+    def test_first_primary_measurement_invalidates_w4_even_if_baseline_had_none(tmp_path):
+        repo = Repository(tmp_path / "first-measurement.sqlite")
+        # A real sleep observation makes this a relevant W6 context while the
+        # action's primary SDNN measurement still has no baseline observations.
+        sleep = {"id": 10, "canonical_type": "sleep_stage", "source_name": "Synthetic A",
+                 "device": "synthetic-device", "source_version": "1", "record_status": "active",
+                 "start_utc": "2026-08-01T22:00:00Z", "end_utc": "2026-08-02T06:00:00Z",
+                 "category_value": "HKCategoryValueSleepAnalysisAsleepUnspecified",
+                 "metadata_json": json.dumps({"protocol_id": "declared-protocol"})}
+        repo.conn.execute("INSERT INTO source_revision(table_name,record_id,available_at,payload_json,temporal_provenance) VALUES('health_sample',10,?,?,'synthetic')",
+                          (sleep["end_utc"], json.dumps(sleep)))
+        repo.conn.commit()
+        q = baseline(repo, qid="W6")
+        identity = choose(repo, q)
+        kwargs = dict(window_start=SELECTED, window_end=STOP, cutoff_time=STOP,
+                      timezone_name="UTC", question_ids=["W4"])
+        before = analyze_questions(repo, **kwargs)[0]
+>       assert before["action_reviews"][0]["primary_observations"] == []
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       IndexError: list index out of range
+
+tests/integration/test_action_outcome_repairs.py:299: IndexError
+___ test_same_estimate_points_reach_detail_question_action_and_frozen_report ___
+
+tmp_path = PosixPath('/tmp/pytest-of-sn_maozhifang/pytest-1152/test_same_estimate_points_reac0')
+
+    def test_same_estimate_points_reach_detail_question_action_and_frozen_report(tmp_path):
+        from healthzip.analytics.cache import clear
+        from healthzip.workflows.period_report import create_report, load_report
+        from healthzip.workflows.report_objects import read_question
+    
+        with closing(Repository(tmp_path / "consumers.sqlite")) as repo:
+            estimate(repo, 1, "2026-09-06T09:00:00Z", 420,
+                     support=("2026-08-09T00:00:00Z", "2026-09-06T00:00:00Z"))
+            identity, _ = choose(repo)
+            estimate(repo, 2, "2026-09-16T09:00:00Z", 445,
+                     support=("2026-08-20T00:00:00Z", "2026-09-16T00:00:00Z"))
+            args = dict(window_start=SELECTED, window_end=STOP, cutoff_time=STOP,
+                        timezone_name="UTC", previous={"start": START, "end": END})
+            detail = analyze_body_metric(repo, "six_minute_walk_m", **args)["value"]["streams"][0]
+            question = analyze_questions(repo, question_ids=["W7"], **args)[0]
+            row = next(r for r in question["rows"] if r.get("metric") == "six_minute_walk_m")
+            review = followup(repo, identity, cutoff_time=STOP)["review"]
+            outcome = review["primary_observations"][0]
+            assert row["statistic_kind"] == "source_estimate_points"
+            assert (row["value"], row["first_value"], row["difference"]) == (445, 420, 25)
+            assert row["comparison"]["current"] == detail["current"]
+            assert row["source_record_ids"] == outcome["source_record_ids"] == ["health_sample:2"]
+            assert row["estimate_observations"][0]["estimate_support"] == outcome["current"]["estimate_observations"][0]["estimate_support"]
+            report = create_report(repo, {"cutoff_time": STOP, "timezone": "UTC"},
+                                   period="week", knowledge_root=tmp_path / "public-knowledge-empty")
+            saved = read_question(repo, next(q for q in report["questions"] if q["id"] == "W4"))
+            assert not saved["action_reviews"]
+            assert review["summary"] not in report["markdown"]
+            independent = read_question(repo, next(q for q in report["questions"] if q["id"] == "W7"))
+            estimate_row = next(r for r in independent["rows"] if r.get("metric") == "six_minute_walk_m")
+            assert estimate_row["source_record_ids"] == outcome["source_record_ids"]
+>           assert estimate_row["estimate_observations"][0]["estimate_support"] == outcome["current"]["estimate_observations"][0]["estimate_support"]
+E           AssertionError: assert {'algorithm_v...n': None, ...} == {'start': '20...': False, ...}
+E             
+E             Omitting 10 identical items, use -vv to show
+E             Differing items:
+E             {'overlaps_prior_window': False} != {'overlaps_prior_window': True}
+E             Use -v to get more diff
+
+tests/integration/test_followup_action_observation_units.py:227: AssertionError
+_ test_retrospective_snapshot_and_asof_question_explicitly_keep_different_visibility _
+
+tmp_path = PosixPath('/tmp/pytest-of-sn_maozhifang/pytest-1152/test_retrospective_snapshot_an0')
+
+    def test_retrospective_snapshot_and_asof_question_explicitly_keep_different_visibility(tmp_path):
+        repo = Repository(tmp_path / "retrospective.sqlite")
+        _import_xml(repo, tmp_path, ['<Record type="HKQuantityTypeIdentifierRestingHeartRate" value="60" unit="count/min" '
+            'sourceName="Synthetic late import" startDate="2026-08-11 08:00:00 +0000" endDate="2026-08-11 08:00:00 +0000"/>'])
+        # This current imported record was not visible at the August analysis cutoff.
+        assert repo.one("SELECT available_at FROM source_revision WHERE table_name='health_sample'")[0] > CUTOFF
+        report = make_report(repo, tmp_path, retrospective=True)
+        values = [p["value"] for series in report["current"]["metrics"]["STATE-RHR"]["value"].values() for p in series]
+        assert values == [60]
+        w4 = next(q for q in report["questions"] if q["id"] == "W4")
+        assert not [r for r in w4["rows"] if r.get("metric") == "resting_heart_rate_bpm"]
+        assert w4["report_comparison_context"]["canonical_retrospective"]
+        assert w4["analysis_identity"]["visibility_mode"] == "as_of"
+>       assert all(text in report["markdown"] for text in
+                   ("当前修订回看历史", "截止后才导入", "不作为同一可见性口径比较"))
+E       assert False
+E        +  where False = all(<generator object test_retrospective_snapshot_and_asof_question_explicitly_keep_different_visibility.<locals>.<genexpr> at 0xffff8589fe60>)
+
+tests/integration/test_repair_report_review.py:177: AssertionError
+_ test_declared_sleep_keeps_300_minutes_and_period_450_minutes_with_explicit_identity _
+
+tmp_path = PosixPath('/tmp/pytest-of-sn_maozhifang/pytest-1152/test_declared_sleep_keeps_300_0')
+
+    def test_declared_sleep_keeps_300_minutes_and_period_450_minutes_with_explicit_identity(tmp_path):
+        from healthzip.analytics.sleep_selection import declare_episode
+        repo = Repository(tmp_path / "declared-sleep.sqlite")
+        raw = [("A", "2026-08-10 22:00:00 +0000", "2026-08-11 03:00:00 +0000"),
+               ("A", "2026-08-11 22:00:00 +0000", "2026-08-12 08:00:00 +0000"),
+               ("B", "2026-08-11 22:00:00 +0000", "2026-08-12 05:00:00 +0000")]
+        _import_xml(repo, tmp_path, [f'<Record type="HKCategoryTypeIdentifierSleepAnalysis" value="HKCategoryValueSleepAnalysisAsleepCore" '
+            f'sourceName="{source}" device="synthetic" sourceVersion="1" startDate="{start}" endDate="{end}">'
+            '<MetadataEntry key="protocol_id" value="fixed"/></Record>' for source, start, end in raw])
+        repo.conn.execute("UPDATE source_revision SET available_at='2026-08-12T09:00:00Z'")
+        repo.conn.commit()
+        original = analyze(repo, cutoff_time=CUTOFF, timezone_name="UTC", period="week")
+        options = original["sleep_options"]
+        source = next(s for s in options["streams"] if s["source_name"] == "A")
+        episode = declare_episode(options, source["stream_id"], start="2026-08-10T22:00:00Z", end="2026-08-11T03:00:00Z",
+            attribution_date="2026-08-11", declared_at="2026-08-12T10:00:00Z")
+        selection = {"stream_id": source["stream_id"], "episodes": [episode], "main_episode_id": episode["id"]}
+        frozen_selection = deepcopy(selection)
+        report = make_report(repo, tmp_path, selection_context={"sleep_selection": selection})
+        assert report["current"]["sleep_selection"]["accepted"]
+        assert report["current"]["metrics"]["STATE-SLEEP-MAIN"]["value"]["observed_minutes"] == 300
+        w6 = next(q for q in report["questions"] if q["id"] == "W6")
+        observed = {r["source"]: r["value"] for r in w6["rows"] if r.get("metric") == "sleep_stage"}
+        assert observed == {"A": 450, "B": 420}
+        assert w6["report_comparison_context"]["declared_sleep_present"]
+        assert w6["report_comparison_context"]["difference_is_explicit"]
+>       assert "睡眠口径区别" in report["markdown"] and "人工声明" in report["markdown"]
+E       AssertionError: assert ('睡眠口径区别' in '# 身体与力量联合周报\n\n本期 2026-08-10 00:00 至 2026-08-14 00:00（结束时刻不含，UTC）。\n显示近 8 个日历周，含本期；实际范围 2026-06-22 00:00 至 2026-08-14...`7e30bb3417e66a2e0c1415f912cb252f7b53f5a04d33265059a2524ed6fe469b`。\n原始组、来源修订、完整问题与适用依据保存在冻结明细；再次生成另存独立版本，后续更正不会改写此正文。')
+
+tests/integration/test_repair_report_review.py:210: AssertionError
+=========================== short test summary info ============================
+FAILED tests/integration/test_action_outcome_repairs.py::test_first_primary_measurement_invalidates_w4_even_if_baseline_had_none
+FAILED tests/integration/test_followup_action_observation_units.py::test_same_estimate_points_reach_detail_question_action_and_frozen_report
+FAILED tests/integration/test_repair_report_review.py::test_retrospective_snapshot_and_asof_question_explicitly_keep_different_visibility
+FAILED tests/integration/test_repair_report_review.py::test_declared_sleep_keeps_300_minutes_and_period_450_minutes_with_explicit_identity
+4 failed, 45 passed in 9.69s

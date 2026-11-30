@@ -1,0 +1,32 @@
+{
+  "all_controllers_finished": false,
+  "data": "synthetic_only",
+  "backend_math_unchanged_after_r3": true,
+  "runs": [
+    {
+      "scale": "1m",
+      "period": "week",
+      "output": "artifacts/product_20261130/performance/backend-million-final-r3/1m-week",
+      "command": [
+        "/home/sn_maozhifang/apple/.venv/bin/python",
+        "tools/followup_report_benchmark.py",
+        "--synthetic",
+        "/tmp/healthzip-product-benchmark/synthetic-1000000.sqlite3",
+        "--shared-knowledge-root",
+        "/home/sn_maozhifang/.cache/healthzip-product-validation-20261130/public-knowledge",
+        "--output",
+        "artifacts/product_20261130/performance/backend-million-final-r3/1m-week",
+        "--cutoff",
+        "2026-11-22T00:00:00+08:00",
+        "--period",
+        "week",
+        "--warm",
+        "30",
+        "--concurrent-load",
+        "isolated final pytest/browser acceptance may overlap; shared host and OS cache retained"
+      ],
+      "exit_code": 1
+    }
+  ],
+  "UI_source_guard_failures_are_not_success": true
+}

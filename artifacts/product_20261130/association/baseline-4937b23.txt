@@ -1,0 +1,139 @@
+FFFF.F.                                                                  [100%]
+=================================== FAILURES ===================================
+_______ test_week_keeps_three_period_pairs_and_fits_predeclared_history ________
+
+tmp_path = PosixPath('/tmp/pytest-of-sn_maozhifang/pytest-1154/test_week_keeps_three_period_p0')
+
+    def test_week_keeps_three_period_pairs_and_fits_predeclared_history(tmp_path):
+        with closing(Repository(tmp_path / "synthetic-association.sqlite3")) as repo:
+            write_pairs(repo)
+            question = analyze_questions(repo, question_ids=["W6"], period="week",
+                window_start="2024-04-15T00:00:00+08:00", window_end="2024-04-18T00:00:00+08:00",
+                cutoff_time="2024-04-18T00:00:00+08:00", source_filter=["独立设备甲"])[0]
+            association = question["association"]
+            assert association["status"] == "descriptive_only"
+            assert association["groups"][0]["identity"]["paired_dates"] == 3
+            assert [p["date"] for p in association["groups"][0]["pairs"]] == [
+                "2024-04-15", "2024-04-16", "2024-04-17"]
+>           assert association["report_period"]["status"] == "common_observation_only"
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           KeyError: 'report_period'
+
+/home/sn_maozhifang/apple/tests/science/test_product_period_context.py:58: KeyError
+_____________ test_w6_only_never_loads_training_or_action_history ______________
+
+tmp_path = PosixPath('/tmp/pytest-of-sn_maozhifang/pytest-1154/test_w6_only_never_loads_train0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xfffdad4e5750>
+
+    def test_w6_only_never_loads_training_or_action_history(tmp_path, monkeypatch):
+        from healthzip.analytics import body_questions
+    
+        def forbidden(*args, **kwargs):
+            raise AssertionError("unrelated history read")
+    
+        for name in ("_training", "visible_goal_actions", "action_observations"):
+            monkeypatch.setattr(body_questions, name, forbidden)
+        with closing(Repository(tmp_path / "synthetic-narrow.sqlite3")) as repo:
+            write_pairs(repo)
+>           result = analyze_questions(repo, question_ids=["W6"], period="week",
+                window_start="2024-04-15T00:00:00+08:00", window_end="2024-04-18T00:00:00+08:00",
+                cutoff_time="2024-04-18T00:00:00+08:00")[0]
+
+/home/sn_maozhifang/apple/tests/science/test_product_period_context.py:82: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/healthzip/analytics/body_metrics.py:855: in analyze_questions
+    return question_views(
+src/healthzip/analytics/body_questions.py:1140: in question_views
+    return cached(
+src/healthzip/analytics/cache.py:80: in cached
+    value = compute()
+            ^^^^^^^^^
+src/healthzip/analytics/body_questions.py:1105: in compute
+    sessions, sets = _training(repo, start, end, cutoff.isoformat())
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+args = (<healthzip.db.repository.Repository object at 0xfffdad4e5e10>, datetime.datetime(2024, 4, 14, 16, 0, tzinfo=datetime.timezone.utc), datetime.datetime(2024, 4, 17, 16, 0, tzinfo=datetime.timezone.utc), '2024-04-17T16:00:00+00:00')
+kwargs = {}
+
+    def forbidden(*args, **kwargs):
+>       raise AssertionError("unrelated history read")
+E       AssertionError: unrelated history read
+
+/home/sn_maozhifang/apple/tests/science/test_product_period_context.py:76: AssertionError
+____________ test_w4_default_has_no_goal_action_dependency_or_write ____________
+
+tmp_path = PosixPath('/tmp/pytest-of-sn_maozhifang/pytest-1154/test_w4_default_has_no_goal_ac0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xfffdad2c48d0>
+
+    def test_w4_default_has_no_goal_action_dependency_or_write(tmp_path, monkeypatch):
+        from healthzip.analytics import body_questions
+    
+        def forbidden(*args, **kwargs):
+            raise AssertionError("removed product action read")
+    
+        monkeypatch.setattr(body_questions, "visible_goal_actions", forbidden)
+        monkeypatch.setattr(body_questions, "action_observations", forbidden)
+        with closing(Repository(tmp_path / "synthetic-no-action.sqlite3")) as repo:
+            before = repo.conn.total_changes
+>           question = analyze_questions(repo, question_ids=["W4"],
+                window_start="2024-04-15T00:00:00+08:00", window_end="2024-04-18T00:00:00+08:00",
+                cutoff_time="2024-04-18T00:00:00+08:00")[0]
+
+/home/sn_maozhifang/apple/tests/science/test_product_period_context.py:98: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/healthzip/analytics/body_metrics.py:855: in analyze_questions
+    return question_views(
+src/healthzip/analytics/body_questions.py:1004: in question_views
+    goal, actions, action_signature = visible_goal_actions(repo, start, end, cutoff) if "W4" in ids else (None, [], None)
+                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+args = (<healthzip.db.repository.Repository object at 0xfffdad2c51d0>, datetime.datetime(2024, 4, 14, 16, 0, tzinfo=datetime....2024, 4, 17, 16, 0, tzinfo=datetime.timezone.utc), datetime.datetime(2024, 4, 17, 16, 0, tzinfo=datetime.timezone.utc))
+kwargs = {}
+
+    def forbidden(*args, **kwargs):
+>       raise AssertionError("removed product action read")
+E       AssertionError: removed product action read
+
+/home/sn_maozhifang/apple/tests/science/test_product_period_context.py:92: AssertionError
+__ test_unknown_protocol_and_multisource_conflict_downgrade_with_raw_records ___
+
+    def test_unknown_protocol_and_multisource_conflict_downgrade_with_raw_records():
+        episodes, points = association_inputs(4.3, n=24)
+        stream, days = next(iter(points.items()))
+        unknown = (stream[0], stream[1], "context:posture-only", stream[3])
+        result = sleep_sdnn_associations(episodes, {unknown: days}, timezone_name="Asia/Shanghai")
+>       assert result["groups"][0]["status"] == "descriptive_only"
+E       AssertionError: assert 'estimated' == 'descriptive_only'
+E         
+E         - descriptive_only
+E         + estimated
+
+/home/sn_maozhifang/apple/tests/science/test_product_period_context.py:111: AssertionError
+___ test_recent_sleep_event_not_renamed_whole_night_and_main_scope_separate ____
+
+    def test_recent_sleep_event_not_renamed_whole_night_and_main_scope_separate():
+        episodes, points = association_inputs(4.3, n=24)
+        stream, days = next(iter(points.items()))
+        nap = copy.deepcopy(episodes[0])
+        nap.update(event_start=days[0]["observations"][0]["start"], value=30,
+                   episode_id="synthetic-nap", classification="nap")
+        nap["event_start"] = (instant(nap["event_start"]) - timedelta(minutes=45)).isoformat()
+        nap["event_end"] = (instant(nap["event_start"]) + timedelta(minutes=30)).isoformat()
+        # The most recently ended event is a recorded nap, never a whole night.
+        result = sleep_sdnn_associations(episodes + [nap], {stream: days}, timezone_name="Asia/Shanghai")
+        pair = result["groups"][0]["pairs"][0]
+        assert pair["episode_id"] == "synthetic-nap" and pair["sleep_hours"] == .5
+>       assert pair["sleep_classification"] == "nap" and not pair["sleep_episode_complete"]
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'sleep_classification'
+
+/home/sn_maozhifang/apple/tests/science/test_product_period_context.py:151: KeyError
+=========================== short test summary info ============================
+FAILED ../../home/sn_maozhifang/apple/tests/science/test_product_period_context.py::test_week_keeps_three_period_pairs_and_fits_predeclared_history
+FAILED ../../home/sn_maozhifang/apple/tests/science/test_product_period_context.py::test_w6_only_never_loads_training_or_action_history
+FAILED ../../home/sn_maozhifang/apple/tests/science/test_product_period_context.py::test_w4_default_has_no_goal_action_dependency_or_write
+FAILED ../../home/sn_maozhifang/apple/tests/science/test_product_period_context.py::test_unknown_protocol_and_multisource_conflict_downgrade_with_raw_records
+FAILED ../../home/sn_maozhifang/apple/tests/science/test_product_period_context.py::test_recent_sleep_event_not_renamed_whole_night_and_main_scope_separate
+5 failed, 2 passed in 2.09s

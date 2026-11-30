@@ -1,0 +1,81 @@
+{
+  "original_output": "artifacts/product_20261130/performance/backend-final-r3/100k-week/generation.json",
+  "original_process_exit_code": 1,
+  "original_full_source_gate": "failed_and_retained",
+  "scoped_backend_dependency_gate": "passed",
+  "changed_files": [
+    {
+      "path": "src/healthzip/ui/review_page.py",
+      "before_sha256": "95b7a5e1a977e584c868170f54b38ec8445e8c142b7be5acb76432be50746ebe",
+      "final_sha256": "54063918f53e2a135fdcc20fc3930b7b16eb4f1c11ee453d741e0508b7b153a3"
+    }
+  ],
+  "all_other_recorded_files_exact": true,
+  "complete_output_independently_verified": true,
+  "new_explicit_report_ids": [
+    "b371dc91e327f29226f931e3e182080232c4ef9ab6b2d0078bbfd1743844b9d3",
+    "88a3dc329fed689de10e1b7cccc358ada67ad1bf9a1e8d0bc6893678aff089e4",
+    "fcd1f1708a11fb0caaae79aa2757acb6ce89509cfc75c2cad1a4500c71591ebc",
+    "ddc569c05f6ed38af1dcb6e52f3a54131b1e7287350dbff32822248fda7111bd",
+    "05912423ef4afe6dd9e5decdc41f691c98e216f169b34d666ed8594e95e390ce",
+    "8997f8be98d12f62b4840bce89c0b122a7bd30f0c887df9eb6e17a29b9e08fd4",
+    "f8653f8c3bde24ab280a58054dc6574591b9ede6b50f1eedf7ea7920e77d9c78",
+    "9efe8c58f11dae102aa3abec5f75497817315125c58ed63b5c842b3952f6af39",
+    "bb5e17b48c2a74a6b65b4c00734e80e840f1f036a00779f6494d0621db6cfd10",
+    "a342dbbafe3512166fa022556170d519df7f8af13162dde1f6f0ddce93cb644f",
+    "969a944c5c2d0369f28f4d40e86facb8d0c471aebe9754ecffb68c5940a5d5eb",
+    "0ac7476bfe888729ab56138dbbf1ac90282c433d3381706d02d97d49a96ab353",
+    "06bc8e39d17651a153183dd59915d2f957d5dece74f67d15a37cb5f9c32eb91b",
+    "2084747d68aabba0680ffda38e92e53f09dc7e923b142c1a2efb1d90c38fdfc0",
+    "4a3a3be6e01d46f813e19e2014d7be2af8882eebc61beeeec9c068fb02bb08a0",
+    "d638b484a8d2e959fe31868766e447690edf246158c17fb6e24403ee2ff4ba55",
+    "bfdfa46dc64b989d16f010d6926930c95022fdd485ce595bbfe488326b61e1b4",
+    "1dc7c0dac0c12b0f358977462fd274b0b4b6cf5abe3e7c466c2408cf0e058efd",
+    "32f1be7fdba926758a01e5a474b6c60bdaa63b670839322209ae825fecbf0a88",
+    "17f3cc922c182b91b787781abfad9a2d7697597ba56ff8b805b299a06b7a8e75",
+    "201895672535df59bccbfd1b83bbc162d5e6ffb6c6fec2cce7afc6a82472bf5d",
+    "594526617738ae29be04ee3fdebceaeb5b6069d6fa30079cbdff7c8ad38fb680",
+    "9f87e5c9a2d8b95343ee4dc74ca9636a9fa9c698f2baad7e6bdefca8699dde83",
+    "260ca92ea5ebe3eba4a7f3db5106ca340c972d68dab066abd71586ce76ca2651",
+    "326cddf7d8435a3b599cc17b542f3f1993fd7134dade1e340a9226e1f406ca20",
+    "e612dda2e650d4211f4637e99c75fa9472e98eb116098292b42229709a6d5c35",
+    "729bf821cfcdd56577fdde405283bb50abb7f2022b95f5dbd9289d796623a34d",
+    "49fbba3c2e1e84e4ca34d6f1d786f98483f0d5116171cb836d3437d75208aef5",
+    "976ac51675be014350053e6b301e9fb2188753be9014ffc12c22cfbae2af4a9a",
+    "ab25d260005c33f58e2d6d1f7f56a458a63bea5e326c5d1e2fde1e9399ae4735",
+    "7018a5694db33ca39719f2b5358414952663cb5e4ff1ecf1ca2e568551afea96"
+  ],
+  "immutable_content_refs": 1,
+  "cold_count": 1,
+  "warm": {
+    "n": 30,
+    "p50_s": 0.0328993946313858,
+    "p95_s": 0.03383013606071472,
+    "method": "nearest-rank"
+  },
+  "cold_seconds": 73.60129664838314,
+  "cold_stages": [
+    {
+      "stage": "读取本期事实",
+      "elapsed_s": 0.027068935334682465
+    },
+    {
+      "stage": "分析本期实际问题与适用说明",
+      "elapsed_s": 24.541188172996044
+    },
+    {
+      "stage": "比较多期实际记录",
+      "elapsed_s": 41.2064905539155
+    },
+    {
+      "stage": "整理可追溯报告",
+      "elapsed_s": 59.28313000500202
+    },
+    {
+      "stage": "保存冻结版本",
+      "elapsed_s": 73.59693276882172
+    }
+  ],
+  "method": "warm calls reuse immutable content but freeze 30 distinct report versions",
+  "scope": "backend computations, Markdown, freezing and readers; new UI interaction has independent browser evidence"
+}

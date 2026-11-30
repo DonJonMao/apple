@@ -1,0 +1,10 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_______ test_selected_session_keeps_prior_group_outside_display_boundary _______
+tests/integration/test_multi_period_boundaries.py:182: in test_selected_session_keeps_prior_group_outside_display_boundary
+    assert len(data["raw_training_records"]) == 2
+E   AssertionError: assert 1 == 2
+E    +  where 1 = len([{'added_load_kg': None, 'assistance_value': None, 'available_at': '2026-11-16T01:00:00+08:00', 'body_mass_kg': None, ...}])
+=========================== short test summary info ============================
+FAILED tests/integration/test_multi_period_boundaries.py::test_selected_session_keeps_prior_group_outside_display_boundary
+1 failed in 0.40s

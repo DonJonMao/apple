@@ -1,0 +1,12 @@
+export {'stage': 'assemble_frozen_objects', 'elapsed_s': 2.421438694000244e-06}
+export {'stage': 'serialize_and_write', 'elapsed_s': 9.271300584077835}
+export 14.924337938427925
+offline_reconstruction 16.11488351225853
+offline_workflow_verification 12.837669350206852
+Traceback (most recent call last):
+  File "/home/sn_maozhifang/apple/tools/followup_report_benchmark.py", line 391, in <module>
+    worker(arguments) if arguments.worker_phase else controller(arguments)
+    ^^^^^^^^^^^^^^^^^
+  File "/home/sn_maozhifang/apple/tools/followup_report_benchmark.py", line 296, in worker
+    assert not result["source_changed"], "product source changed during performance run"
+AssertionError: product source changed during performance run

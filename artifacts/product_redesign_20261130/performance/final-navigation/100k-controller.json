@@ -1,0 +1,62 @@
+[
+  {
+    "scale": "100k",
+    "period": "week",
+    "exit_code": 0,
+    "output": "artifacts/product_redesign_20261130/performance/final-navigation/browser-100k-week-r2",
+    "resource": "artifacts/product_redesign_20261130/performance/final-navigation/browser-100k-week-r2-resource.json",
+    "command": [
+      "/home/sn_maozhifang/apple/.venv/bin/python",
+      "tools/repair_measure_run.py",
+      "--output",
+      "artifacts/product_redesign_20261130/performance/final-navigation/browser-100k-week-r2-resource.json",
+      "--",
+      "/home/sn_maozhifang/apple/.venv/bin/python",
+      "tools/product_report_browser_benchmark.py",
+      "--database",
+      "/tmp/healthzip-product-benchmark/synthetic-100000.sqlite3",
+      "--shared-knowledge-root",
+      "/home/sn_maozhifang/apple/.local/product-20261130/tmp/healthzip-product-public-knowledge-5f4ns9i9",
+      "--output",
+      "artifacts/product_redesign_20261130/performance/final-navigation/browser-100k-week-r2",
+      "--cutoff",
+      "2026-11-22T00:00:00+08:00",
+      "--warm",
+      "30",
+      "--period",
+      "week",
+      "--concurrent-load",
+      "Three browser fixture scales measured concurrently; final full pytest and backend audit validation may overlap; functional pending-navigation acceptance may overlap; shared host; OS cache retained"
+    ]
+  },
+  {
+    "scale": "100k",
+    "period": "month",
+    "exit_code": 0,
+    "output": "artifacts/product_redesign_20261130/performance/final-navigation/browser-100k-month-r1",
+    "resource": "artifacts/product_redesign_20261130/performance/final-navigation/browser-100k-month-r1-resource.json",
+    "command": [
+      "/home/sn_maozhifang/apple/.venv/bin/python",
+      "tools/repair_measure_run.py",
+      "--output",
+      "artifacts/product_redesign_20261130/performance/final-navigation/browser-100k-month-r1-resource.json",
+      "--",
+      "/home/sn_maozhifang/apple/.venv/bin/python",
+      "tools/product_report_browser_benchmark.py",
+      "--database",
+      "/tmp/healthzip-product-benchmark/synthetic-100000.sqlite3",
+      "--shared-knowledge-root",
+      "/home/sn_maozhifang/apple/.local/product-20261130/tmp/healthzip-product-public-knowledge-5f4ns9i9",
+      "--output",
+      "artifacts/product_redesign_20261130/performance/final-navigation/browser-100k-month-r1",
+      "--cutoff",
+      "2026-11-22T00:00:00+08:00",
+      "--warm",
+      "30",
+      "--period",
+      "month",
+      "--concurrent-load",
+      "Three browser fixture scales measured concurrently; final full pytest and backend audit validation may overlap; functional pending-navigation acceptance may overlap; shared host; OS cache retained"
+    ]
+  }
+]

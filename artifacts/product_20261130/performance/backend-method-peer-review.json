@@ -1,0 +1,657 @@
+{
+  "reviewed_at_utc": "2026-11-30T02:13:49.197967+00:00",
+  "reviewer": "independent AI peer /root/session_copy",
+  "code_commit": "4a43b978e7c0cc40fbe84f7ae70f85dc1933fb47",
+  "review_scope": "read-only method/source/output review; only this new review artifact written; no new performance run",
+  "product_or_existing_artifacts_modified": false,
+  "method": {
+    "cold_sample_count_per_completed_phase": 1,
+    "cold_definition": "first measured complete backend service call in a fresh worker after imports, source-manifest capture, cache clear and Repository initialization; excludes worker startup, fixture backup and Repository initialization",
+    "os_cache": "retained; no OS cache clearing",
+    "warm_definition": "30 same-input calls reuse verified immutable content and each persist an independent new report ID; not 30 full recomputations",
+    "percentile": "nearest rank ceil(n*0.95)-1 over exactly warm-01..warm-30; independently recalculated for available complete30 groups",
+    "generation_completion": "create_report returns after report persisted, then driver verifies saved Markdown and manifest plus unique new IDs outside service timer",
+    "reading": "independent worker; ordinary reading and warm30; one-question-W6 is extra and excluded from30 distribution",
+    "rss": "process_peak_rss_kib is cumulative process high-water mark; sampled process-tree RSS includes benchmark driver, retained per-sample reading_view copies and artifact serialization; not isolated product-only memory",
+    "stage_times": "elapsed_s is cumulative from measured-call entry at each progress boundary; phase durations require differences between boundaries, with final remainder separately retained",
+    "controller_wall_time": "includes imports/setup, validation and repeated serialization/rewrite of increasingly large sample JSON outside service timers; not interchangeable with cold or sum of service-call times",
+    "browser_scope": "backend equivalence does not prove UI interaction, mobile layout or browser click latency"
+  },
+  "reviewed_code_sha256": {
+    "tools/followup_report_benchmark.py": "a06c2f9e06a723154c855e6970979ddd092abcc9a01c911a5d7bcf52f5bbbab7",
+    "tools/product_backend_resume.py": "ccca7b4d33876d0268ce234d454296ef48d0f02b3dba90a4333e10cb2f7991e6",
+    "tools/product_backend_audit_checks.py": "09ba28b527361b21fd1974e50a31aee5c0fa3734ed0dc887fd25787ad4903238"
+  },
+  "scenarios": [
+    {
+      "scenario": "personal-week",
+      "folder": "artifacts/product_20261130/performance/backend-final-r3/personal-week",
+      "manifests": {
+        "source-manifest.json": {
+          "file_count": 249,
+          "current_changed_files": [
+            "src/healthzip/ui/review_page.py"
+          ],
+          "all_non_ui_recorded_files_exact": true,
+          "sha256": "9e5231f266068d1d24b6a9f8afd52f1e9fb019a573e7b5f28895876892528f0f"
+        },
+        "generation-source.json": {
+          "file_count": 249,
+          "current_changed_files": [
+            "src/healthzip/ui/review_page.py"
+          ],
+          "all_non_ui_recorded_files_exact": true,
+          "sha256": "9e5231f266068d1d24b6a9f8afd52f1e9fb019a573e7b5f28895876892528f0f"
+        },
+        "read-source.json": {
+          "file_count": 249,
+          "current_changed_files": [
+            "src/healthzip/ui/review_page.py"
+          ],
+          "all_non_ui_recorded_files_exact": true,
+          "sha256": "9e5231f266068d1d24b6a9f8afd52f1e9fb019a573e7b5f28895876892528f0f"
+        },
+        "audit-source.json": {
+          "file_count": 249,
+          "current_changed_files": [
+            "src/healthzip/ui/review_page.py"
+          ],
+          "all_non_ui_recorded_files_exact": true,
+          "sha256": "9e5231f266068d1d24b6a9f8afd52f1e9fb019a573e7b5f28895876892528f0f"
+        }
+      },
+      "phases": {
+        "generation": {
+          "phase_complete": true,
+          "sample_count": 31,
+          "source_changed": false,
+          "samples_by_label": [
+            "cold",
+            "warm-01",
+            "warm-02",
+            "warm-03",
+            "warm-04",
+            "warm-05",
+            "warm-06",
+            "warm-07",
+            "warm-08",
+            "warm-09",
+            "warm-10",
+            "warm-11",
+            "warm-12",
+            "warm-13",
+            "warm-14",
+            "warm-15",
+            "warm-16",
+            "warm-17",
+            "warm-18",
+            "warm-19",
+            "warm-20",
+            "warm-21",
+            "warm-22",
+            "warm-23",
+            "warm-24",
+            "warm-25",
+            "warm-26",
+            "warm-27",
+            "warm-28",
+            "warm-29",
+            "warm-30"
+          ],
+          "cold_seconds": 5.2731556966900826,
+          "warm_observed_count": 30,
+          "independent_warm_p95_seconds": 0.024016909301280975,
+          "reported_p95_exact": true,
+          "unique_report_ids": 31,
+          "immutable_content_ref_count": 1,
+          "all31_actual_frozen_sqlite_outputs_independently_checked": true
+        },
+        "read": {
+          "phase_complete": true,
+          "sample_count": 32,
+          "source_changed": false,
+          "samples_by_label": [
+            "cold",
+            "warm-01",
+            "warm-02",
+            "warm-03",
+            "warm-04",
+            "warm-05",
+            "warm-06",
+            "warm-07",
+            "warm-08",
+            "warm-09",
+            "warm-10",
+            "warm-11",
+            "warm-12",
+            "warm-13",
+            "warm-14",
+            "warm-15",
+            "warm-16",
+            "warm-17",
+            "warm-18",
+            "warm-19",
+            "warm-20",
+            "warm-21",
+            "warm-22",
+            "warm-23",
+            "warm-24",
+            "warm-25",
+            "warm-26",
+            "warm-27",
+            "warm-28",
+            "warm-29",
+            "warm-30",
+            "one-question-W6"
+          ],
+          "cold_seconds": 0.006862208247184753,
+          "warm_observed_count": 30,
+          "independent_warm_p95_seconds": 0.004497997462749481,
+          "reported_p95_exact": true
+        },
+        "audit": {
+          "phase_complete": true,
+          "sample_count": 3,
+          "source_changed": false,
+          "samples_by_label": [
+            "export",
+            "offline_reconstruction",
+            "offline_workflow_verification"
+          ]
+        }
+      },
+      "receipt_complete": true,
+      "phase_process_exit_codes": {
+        "generation": 0,
+        "read": 0,
+        "audit": 0
+      }
+    },
+    {
+      "scenario": "personal-month",
+      "folder": "artifacts/product_20261130/performance/backend-final-r3/personal-month",
+      "manifests": {
+        "source-manifest.json": {
+          "file_count": 249,
+          "current_changed_files": [
+            "src/healthzip/ui/review_page.py"
+          ],
+          "all_non_ui_recorded_files_exact": true,
+          "sha256": "9e5231f266068d1d24b6a9f8afd52f1e9fb019a573e7b5f28895876892528f0f"
+        },
+        "generation-source.json": {
+          "file_count": 249,
+          "current_changed_files": [
+            "src/healthzip/ui/review_page.py"
+          ],
+          "all_non_ui_recorded_files_exact": true,
+          "sha256": "9e5231f266068d1d24b6a9f8afd52f1e9fb019a573e7b5f28895876892528f0f"
+        },
+        "read-source.json": {
+          "file_count": 249,
+          "current_changed_files": [
+            "src/healthzip/ui/review_page.py"
+          ],
+          "all_non_ui_recorded_files_exact": true,
+          "sha256": "9e5231f266068d1d24b6a9f8afd52f1e9fb019a573e7b5f28895876892528f0f"
+        },
+        "audit-source.json": {
+          "file_count": 249,
+          "current_changed_files": [
+            "src/healthzip/ui/review_page.py"
+          ],
+          "all_non_ui_recorded_files_exact": true,
+          "sha256": "9e5231f266068d1d24b6a9f8afd52f1e9fb019a573e7b5f28895876892528f0f"
+        }
+      },
+      "phases": {
+        "generation": {
+          "phase_complete": true,
+          "sample_count": 31,
+          "source_changed": false,
+          "samples_by_label": [
+            "cold",
+            "warm-01",
+            "warm-02",
+            "warm-03",
+            "warm-04",
+            "warm-05",
+            "warm-06",
+            "warm-07",
+            "warm-08",
+            "warm-09",
+            "warm-10",
+            "warm-11",
+            "warm-12",
+            "warm-13",
+            "warm-14",
+            "warm-15",
+            "warm-16",
+            "warm-17",
+            "warm-18",
+            "warm-19",
+            "warm-20",
+            "warm-21",
+            "warm-22",
+            "warm-23",
+            "warm-24",
+            "warm-25",
+            "warm-26",
+            "warm-27",
+            "warm-28",
+            "warm-29",
+            "warm-30"
+          ],
+          "cold_seconds": 6.993207387626171,
+          "warm_observed_count": 30,
+          "independent_warm_p95_seconds": 0.05883387476205826,
+          "reported_p95_exact": true,
+          "unique_report_ids": 31,
+          "immutable_content_ref_count": 1,
+          "all31_actual_frozen_sqlite_outputs_independently_checked": true
+        },
+        "read": {
+          "phase_complete": true,
+          "sample_count": 32,
+          "source_changed": false,
+          "samples_by_label": [
+            "cold",
+            "warm-01",
+            "warm-02",
+            "warm-03",
+            "warm-04",
+            "warm-05",
+            "warm-06",
+            "warm-07",
+            "warm-08",
+            "warm-09",
+            "warm-10",
+            "warm-11",
+            "warm-12",
+            "warm-13",
+            "warm-14",
+            "warm-15",
+            "warm-16",
+            "warm-17",
+            "warm-18",
+            "warm-19",
+            "warm-20",
+            "warm-21",
+            "warm-22",
+            "warm-23",
+            "warm-24",
+            "warm-25",
+            "warm-26",
+            "warm-27",
+            "warm-28",
+            "warm-29",
+            "warm-30",
+            "one-question-W6"
+          ],
+          "cold_seconds": 0.009754389524459839,
+          "warm_observed_count": 30,
+          "independent_warm_p95_seconds": 0.012867793440818787,
+          "reported_p95_exact": true
+        },
+        "audit": {
+          "phase_complete": true,
+          "sample_count": 3,
+          "source_changed": false,
+          "samples_by_label": [
+            "export",
+            "offline_reconstruction",
+            "offline_workflow_verification"
+          ]
+        }
+      },
+      "receipt_complete": true,
+      "phase_process_exit_codes": {
+        "generation": 0,
+        "read": 0,
+        "audit": 0
+      }
+    },
+    {
+      "scenario": "100k-week",
+      "folder": "artifacts/product_20261130/performance/backend-final-r3/100k-week",
+      "manifests": {
+        "source-manifest.json": {
+          "file_count": 249,
+          "current_changed_files": [
+            "src/healthzip/ui/review_page.py"
+          ],
+          "all_non_ui_recorded_files_exact": true,
+          "sha256": "9e5231f266068d1d24b6a9f8afd52f1e9fb019a573e7b5f28895876892528f0f"
+        },
+        "generation-source.json": {
+          "file_count": 249,
+          "current_changed_files": [
+            "src/healthzip/ui/review_page.py"
+          ],
+          "all_non_ui_recorded_files_exact": true,
+          "sha256": "9e5231f266068d1d24b6a9f8afd52f1e9fb019a573e7b5f28895876892528f0f"
+        }
+      },
+      "phases": {
+        "generation": {
+          "phase_complete": false,
+          "sample_count": 31,
+          "source_changed": null,
+          "samples_by_label": [
+            "cold",
+            "warm-01",
+            "warm-02",
+            "warm-03",
+            "warm-04",
+            "warm-05",
+            "warm-06",
+            "warm-07",
+            "warm-08",
+            "warm-09",
+            "warm-10",
+            "warm-11",
+            "warm-12",
+            "warm-13",
+            "warm-14",
+            "warm-15",
+            "warm-16",
+            "warm-17",
+            "warm-18",
+            "warm-19",
+            "warm-20",
+            "warm-21",
+            "warm-22",
+            "warm-23",
+            "warm-24",
+            "warm-25",
+            "warm-26",
+            "warm-27",
+            "warm-28",
+            "warm-29",
+            "warm-30"
+          ],
+          "cold_seconds": 73.60129664838314,
+          "warm_observed_count": 30,
+          "independent_warm_p95_seconds": 0.03383013606071472,
+          "reported_p95_exact": null,
+          "unique_report_ids": 31,
+          "immutable_content_ref_count": 1,
+          "all31_actual_frozen_sqlite_outputs_independently_checked": true
+        }
+      },
+      "receipt_complete": false,
+      "phase_process_exit_codes": {
+        "generation": 1
+      }
+    },
+    {
+      "scenario": "100k-week-continuation",
+      "folder": "artifacts/product_20261130/performance/backend-final-r3-continuation/100k-week",
+      "manifests": {
+        "source-manifest.json": {
+          "file_count": 249,
+          "current_changed_files": [
+            "src/healthzip/ui/review_page.py"
+          ],
+          "all_non_ui_recorded_files_exact": true,
+          "sha256": "d4d3af7e913ca3dc6428bb2cb65d93bf5cada46b41ee0a613aa82ddea155ec1d"
+        },
+        "read-source.json": {
+          "file_count": 249,
+          "current_changed_files": [
+            "src/healthzip/ui/review_page.py"
+          ],
+          "all_non_ui_recorded_files_exact": true,
+          "sha256": "d4d3af7e913ca3dc6428bb2cb65d93bf5cada46b41ee0a613aa82ddea155ec1d"
+        },
+        "audit-source.json": {
+          "file_count": 249,
+          "current_changed_files": [
+            "src/healthzip/ui/review_page.py"
+          ],
+          "all_non_ui_recorded_files_exact": true,
+          "sha256": "d4d3af7e913ca3dc6428bb2cb65d93bf5cada46b41ee0a613aa82ddea155ec1d"
+        }
+      },
+      "phases": {
+        "read": {
+          "phase_complete": true,
+          "sample_count": 32,
+          "source_changed": false,
+          "samples_by_label": [
+            "cold",
+            "warm-01",
+            "warm-02",
+            "warm-03",
+            "warm-04",
+            "warm-05",
+            "warm-06",
+            "warm-07",
+            "warm-08",
+            "warm-09",
+            "warm-10",
+            "warm-11",
+            "warm-12",
+            "warm-13",
+            "warm-14",
+            "warm-15",
+            "warm-16",
+            "warm-17",
+            "warm-18",
+            "warm-19",
+            "warm-20",
+            "warm-21",
+            "warm-22",
+            "warm-23",
+            "warm-24",
+            "warm-25",
+            "warm-26",
+            "warm-27",
+            "warm-28",
+            "warm-29",
+            "warm-30",
+            "one-question-W6"
+          ],
+          "cold_seconds": 0.016551733016967773,
+          "warm_observed_count": 30,
+          "independent_warm_p95_seconds": 0.01995725929737091,
+          "reported_p95_exact": true
+        },
+        "audit": {
+          "phase_complete": true,
+          "sample_count": 3,
+          "source_changed": false,
+          "samples_by_label": [
+            "export",
+            "offline_reconstruction",
+            "offline_workflow_verification"
+          ]
+        }
+      },
+      "receipt_complete": true,
+      "phase_process_exit_codes": {
+        "read": 0,
+        "audit": 0
+      },
+      "generation_continuation": {
+        "original_full_source_gate": "failed_and_retained",
+        "scoped_backend_dependency_gate": "passed",
+        "complete_output_independently_verified": true,
+        "all_other_recorded_files_exact": true,
+        "cold_count": 1,
+        "warm": {
+          "n": 30,
+          "p50_s": 0.0328993946313858,
+          "p95_s": 0.03383013606071472,
+          "method": "nearest-rank"
+        },
+        "method": "warm calls reuse immutable content but freeze 30 distinct report versions",
+        "changed_files": [
+          {
+            "path": "src/healthzip/ui/review_page.py",
+            "before_sha256": "95b7a5e1a977e584c868170f54b38ec8445e8c142b7be5acb76432be50746ebe",
+            "final_sha256": "54063918f53e2a135fdcc20fc3930b7b16eb4f1c11ee453d741e0508b7b153a3"
+          }
+        ]
+      },
+      "can_claim_complete_scoped_backend_path": true
+    },
+    {
+      "scenario": "100k-month-pending-continuation",
+      "folder": "artifacts/product_20261130/performance/backend-final-r3-continuation/100k-month",
+      "manifests": {
+        "source-manifest.json": {
+          "file_count": 249,
+          "current_changed_files": [
+            "src/healthzip/ui/review_page.py"
+          ],
+          "all_non_ui_recorded_files_exact": true,
+          "sha256": "d4d3af7e913ca3dc6428bb2cb65d93bf5cada46b41ee0a613aa82ddea155ec1d"
+        },
+        "generation-source.json": {
+          "file_count": 249,
+          "current_changed_files": [
+            "src/healthzip/ui/review_page.py"
+          ],
+          "all_non_ui_recorded_files_exact": true,
+          "sha256": "d4d3af7e913ca3dc6428bb2cb65d93bf5cada46b41ee0a613aa82ddea155ec1d"
+        }
+      },
+      "phases": {
+        "generation": {
+          "phase_complete": false,
+          "sample_count": 31,
+          "source_changed": null,
+          "samples_by_label": [
+            "cold",
+            "warm-01",
+            "warm-02",
+            "warm-03",
+            "warm-04",
+            "warm-05",
+            "warm-06",
+            "warm-07",
+            "warm-08",
+            "warm-09",
+            "warm-10",
+            "warm-11",
+            "warm-12",
+            "warm-13",
+            "warm-14",
+            "warm-15",
+            "warm-16",
+            "warm-17",
+            "warm-18",
+            "warm-19",
+            "warm-20",
+            "warm-21",
+            "warm-22",
+            "warm-23",
+            "warm-24",
+            "warm-25",
+            "warm-26",
+            "warm-27",
+            "warm-28",
+            "warm-29",
+            "warm-30"
+          ],
+          "cold_seconds": 89.8338713645935,
+          "warm_observed_count": 30,
+          "independent_warm_p95_seconds": 0.05858202278614044,
+          "reported_p95_exact": null,
+          "unique_report_ids": 31,
+          "immutable_content_ref_count": 1,
+          "all31_actual_frozen_sqlite_outputs_independently_checked": true
+        }
+      },
+      "receipt_complete": false,
+      "phase_process_exit_codes": {
+        "generation": 1
+      }
+    },
+    {
+      "scenario": "1m-week-in-progress",
+      "folder": "artifacts/product_20261130/performance/backend-million-final-r3/1m-week",
+      "manifests": {
+        "source-manifest.json": {
+          "file_count": 249,
+          "current_changed_files": [],
+          "all_non_ui_recorded_files_exact": true,
+          "sha256": "09a1241f0cf9b2db405da98ecb229d5666bc9f1bcdf7250ddf9dcd910a07c4ce"
+        },
+        "generation-source.json": {
+          "file_count": 249,
+          "current_changed_files": [],
+          "all_non_ui_recorded_files_exact": true,
+          "sha256": "09a1241f0cf9b2db405da98ecb229d5666bc9f1bcdf7250ddf9dcd910a07c4ce"
+        }
+      },
+      "phases": {
+        "generation": {
+          "phase_complete": false,
+          "sample_count": 23,
+          "source_changed": null,
+          "samples_by_label": [
+            "cold",
+            "warm-01",
+            "warm-02",
+            "warm-03",
+            "warm-04",
+            "warm-05",
+            "warm-06",
+            "warm-07",
+            "warm-08",
+            "warm-09",
+            "warm-10",
+            "warm-11",
+            "warm-12",
+            "warm-13",
+            "warm-14",
+            "warm-15",
+            "warm-16",
+            "warm-17",
+            "warm-18",
+            "warm-19",
+            "warm-20",
+            "warm-21",
+            "warm-22"
+          ],
+          "cold_seconds": 123.07212213426828,
+          "warm_observed_count": 22
+        }
+      },
+      "receipt_complete": false,
+      "phase_process_exit_codes": {}
+    }
+  ],
+  "risks": [
+    {
+      "scope": "source identity",
+      "note": "personal week/month and100k generation/continuation have only review_page.py delta to c307da5. This supports exact backend computation/Markdown/freezing/reader code scope, not whole-source identity or new UI behavior. Original full-source failures must remain failures."
+    },
+    {
+      "scope": "unfinished scenarios",
+      "note": "This is a time-stamped review snapshot.100k-month requires its own checked continuation, and1m-week/1m-month need terminal complete phase receipts plus30warm samples before final whole-scenario claims. Never infer completion from partial generation samples or from this review."
+    },
+    {
+      "scope": "correctness vs performance",
+      "note": "Complete reports and independent frozen versions do not establish15s cold budget.100k-week cold73.60129664838314s and currently observed1m-week cold123.07212213426828s exceed15s; no rounded pass."
+    },
+    {
+      "scope": "factual verification boundary",
+      "note": "This peer checked actual frozen report manifests/Markdown bytes and source scopes. Raw-table preservation and full offline raw-reference equivalence rely on separate completed audit receipts/checkers; this review did not rerun expensive raw-table hashes during active million measurements."
+    },
+    {
+      "scope": "driver overhead",
+      "note": "Repeated large JSON rewriting makes controller wall time much longer and retains31reading_view objects. Preserve original bytes; do not compress/replace active evidence or report controller wall/RSS as pure service latency/memory."
+    }
+  ],
+  "summary": "Methods and source-scope disclosures are sound within the explicit boundaries; no evidence supports promoting failed source gates or in-progress scenarios to complete. Existing samples support same-input immutable-content reuse with independent explicit report versions.",
+  "product_code_commit": "c307da5b2c22edefb29095d107d8a5cf156aca78",
+  "observed_git_head": "4a43b978e7c0cc40fbe84f7ae70f85dc1933fb47",
+  "committed_changes_since_product_code_commit": [
+    "tests/integration/test_workflow_frozen_training.py"
+  ],
+  "product_runtime_code_equal_to_c307da5": true,
+  "git_head_note": "During review HEAD advanced to4a43b97, changing only query-order-independent test assertion; product runtime code remains exactlyc307da5. Source-manifest comparisons above remain authoritative."
+}

@@ -1,0 +1,24 @@
+import runpy,importlib,json,os,time
+from pathlib import Path
+from datetime import datetime
+import streamlit as st
+class RequestClock(datetime):
+ @classmethod
+ def now(cls,tz=None):
+  value=datetime.fromisoformat('2026-11-22T00:00:00+08:00')
+  return value.astimezone(tz) if tz else value.replace(tzinfo=None)
+for module in ('healthzip.analytics.workspaces','healthzip.analytics.workspace_summary'):
+ importlib.import_module(module).datetime=RequestClock
+st.session_state.setdefault('review_period','本周')
+runpy.run_path('/home/sn_maozhifang/apple/app.py',run_name='__main__')
+from healthzip.ui.health_explanation import _JOBS,_LOCK
+from healthzip.ui.report_jobs import poll_report,report_progress
+state={'workspace':st.query_params.get('workspace'),'pid':os.getpid(),'observed_monotonic':time.monotonic(),'jobs':[]}
+for slot,value in list(st.session_state.items()):
+ if str(slot).startswith('period_report_job:') and isinstance(value,dict) and value.get('key'):
+  key=value['key'];status=poll_report(key)
+  with _LOCK:
+   entry=_JOBS.get(key)
+  future=entry[1] if entry else None
+  state['jobs'].append({'slot':slot,'key':key,'status':status['status'],'future_present':future is not None,'future_running':future.running() if future else False,'future_done':future.done() if future else None,'created_monotonic':entry[0] if entry else None,'stage':report_progress(key),'report_id':status.get('result',{}).get('report_id')})
+Path('/home/sn_maozhifang/apple/.local/product-20261130/tmp/healthzip-pending-navigation-ubn9tsy8/authoritative-job-state.json').write_text(json.dumps(state,ensure_ascii=False,indent=2)+'\n')

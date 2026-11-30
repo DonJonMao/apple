@@ -1,0 +1,2661 @@
+{
+  "synthetic_only": true,
+  "fixture": {
+    "source": {
+      "id": 2,
+      "fingerprint": "v13:042d4346-ab5d-5859-aec5-24ed716c0718",
+      "session_date": "2026-11-24",
+      "started_at": "2026-11-24T09:00:00.364073+08:00",
+      "name": "胸 A",
+      "source": "manual_v13",
+      "notes": "",
+      "import_batch_id": null,
+      "session_uuid": "042d4346-ab5d-5859-aec5-24ed716c0718",
+      "user_id": "local",
+      "revision": 2,
+      "session_status": "completed",
+      "template_id": null,
+      "template_version": null,
+      "plan_snapshot_json": null,
+      "ended_at": "2026-11-24T09:50:00.364073+08:00",
+      "recorded_at": "2026-11-30T01:26:19.513992+00:00",
+      "available_at": "2026-11-30T01:26:19.547673+00:00",
+      "feedback_json": "{}",
+      "session_rpe": null,
+      "session_rpe_scale": null,
+      "session_rpe_collected_at": null,
+      "duration_seconds": null,
+      "duration_protocol": null,
+      "deleted_at": null,
+      "plan_snapshot": null,
+      "feedback": {},
+      "exercises": [
+        {
+          "id": "36b98c56-1b64-58f6-9d62-e73181e71b48",
+          "session_id": 2,
+          "user_id": "local",
+          "position": 0,
+          "catalog_id": "psa.ex.smith_incline_press",
+          "definition_version": 1,
+          "condition_json": "{\"comparability_status\":\"comparability_unknown\",\"condition_key\":null,\"definition_version\":1,\"exercise_id\":\"psa.ex.smith_incline_press\",\"load_basis\":\"plates_per_side_kg\",\"load_basis_confirmed\":true,\"measurement_mode\":\"repetitions\",\"missing_comparability_fields\":[\"equipment_instance_id\",\"side\",\"repetition_semantics\",\"rom_protocol\",\"mechanically_relevant_settings\"],\"user_id\":\"local\"}",
+          "condition_key": null,
+          "comparability_status": "comparability_unknown",
+          "planned_json": "{}",
+          "replaced_from_exercise_id": null,
+          "replacement_reason": null,
+          "revision": 1,
+          "deleted_at": null,
+          "replaced_by_instance_id": null,
+          "definition_snapshot_json": "{\"active\":true,\"aliases_zh\":[\"史密斯上斜卧推\"],\"comparability_dimensions\":[\"exercise_definition_version\",\"equipment_instance_id\",\"load_basis\",\"laterality_and_rep_semantics\",\"rom_protocol\",\"mechanically_relevant_settings\",\"bar_mass_or_counterbalance_known\",\"rail_angle\",\"bench_or_foot_setup\",\"bench_angle\"],\"contraction_or_task_type\":\"dynamic\",\"custom\":false,\"default_load_basis\":\"plates_per_side_kg\",\"definition_version\":1,\"display_regions\":[\"chest\"],\"e1rm_policy\":\"not_authorized_by_catalog; route through measurement eligibility contract\",\"equipment_type\":\"smith\",\"exercise_id\":\"psa.ex.smith_incline_press\",\"history_display_policy\":\"preserve raw records; compare only within reviewed or explicit user-confirmed measurement conditions\",\"laterality\":\"bilateral\",\"load_basis_must_be_user_confirmed\":true,\"load_fields\":[\"load_value\",\"load_unit\",\"load_basis\"],\"media\":[],\"movement_patterns\":[\"horizontal_push\"],\"muscle_participation_proposals\":[{\"muscle_id\":\"pectoralis_major\",\"proposed_role\":\"direct\",\"quantitative_use_allowed\":false,\"review_status\":\"unreviewed\",\"source_ids\":[]},{\"muscle_id\":\"triceps_brachii\",\"proposed_role\":\"indirect\",\"quantitative_use_allowed\":false,\"review_status\":\"unreviewed\",\"source_ids\":[]},{\"muscle_id\":\"anterior_deltoid\",\"proposed_role\":\"indirect\",\"quantitative_use_allowed\":false,\"review_status\":\"unreviewed\",\"source_ids\":[]}],\"name\":\"上斜史密斯卧推\",\"name_zh\":\"上斜史密斯卧推\",\"optional_actual_fields\":[\"rir\",\"rpe_with_scale\",\"stop_reason\",\"quality_note\",\"pain_flag\",\"actual_rest_s\"],\"owner_id\":\"public\",\"recording_mode\":\"repetitions\",\"required_actual_fields\":[\"reps\",\"completion_state\"],\"revision\":1,\"scientific_review\":{\"reviewed_at\":null,\"reviewer\":null,\"source_ids\":[],\"status\":\"unreviewed\"},\"technique_cues\":[]}",
+          "condition": {
+            "comparability_status": "comparability_unknown",
+            "condition_key": null,
+            "definition_version": 1,
+            "exercise_id": "psa.ex.smith_incline_press",
+            "load_basis": "plates_per_side_kg",
+            "load_basis_confirmed": true,
+            "measurement_mode": "repetitions",
+            "missing_comparability_fields": [
+              "equipment_instance_id",
+              "side",
+              "repetition_semantics",
+              "rom_protocol",
+              "mechanically_relevant_settings"
+            ],
+            "user_id": "local"
+          },
+          "planned": {},
+          "definition_snapshot": {
+            "active": true,
+            "aliases_zh": [
+              "史密斯上斜卧推"
+            ],
+            "comparability_dimensions": [
+              "exercise_definition_version",
+              "equipment_instance_id",
+              "load_basis",
+              "laterality_and_rep_semantics",
+              "rom_protocol",
+              "mechanically_relevant_settings",
+              "bar_mass_or_counterbalance_known",
+              "rail_angle",
+              "bench_or_foot_setup",
+              "bench_angle"
+            ],
+            "contraction_or_task_type": "dynamic",
+            "custom": false,
+            "default_load_basis": "plates_per_side_kg",
+            "definition_version": 1,
+            "display_regions": [
+              "chest"
+            ],
+            "e1rm_policy": "not_authorized_by_catalog; route through measurement eligibility contract",
+            "equipment_type": "smith",
+            "exercise_id": "psa.ex.smith_incline_press",
+            "history_display_policy": "preserve raw records; compare only within reviewed or explicit user-confirmed measurement conditions",
+            "laterality": "bilateral",
+            "load_basis_must_be_user_confirmed": true,
+            "load_fields": [
+              "load_value",
+              "load_unit",
+              "load_basis"
+            ],
+            "media": [],
+            "movement_patterns": [
+              "horizontal_push"
+            ],
+            "muscle_participation_proposals": [
+              {
+                "muscle_id": "pectoralis_major",
+                "proposed_role": "direct",
+                "quantitative_use_allowed": false,
+                "review_status": "unreviewed",
+                "source_ids": []
+              },
+              {
+                "muscle_id": "triceps_brachii",
+                "proposed_role": "indirect",
+                "quantitative_use_allowed": false,
+                "review_status": "unreviewed",
+                "source_ids": []
+              },
+              {
+                "muscle_id": "anterior_deltoid",
+                "proposed_role": "indirect",
+                "quantitative_use_allowed": false,
+                "review_status": "unreviewed",
+                "source_ids": []
+              }
+            ],
+            "name": "上斜史密斯卧推",
+            "name_zh": "上斜史密斯卧推",
+            "optional_actual_fields": [
+              "rir",
+              "rpe_with_scale",
+              "stop_reason",
+              "quality_note",
+              "pain_flag",
+              "actual_rest_s"
+            ],
+            "owner_id": "public",
+            "recording_mode": "repetitions",
+            "required_actual_fields": [
+              "reps",
+              "completion_state"
+            ],
+            "revision": 1,
+            "scientific_review": {
+              "reviewed_at": null,
+              "reviewer": null,
+              "source_ids": [],
+              "status": "unreviewed"
+            },
+            "technique_cues": []
+          },
+          "reviewed_anatomy_snapshot": null,
+          "exercise": {
+            "active": true,
+            "aliases_zh": [
+              "史密斯上斜卧推"
+            ],
+            "comparability_dimensions": [
+              "exercise_definition_version",
+              "equipment_instance_id",
+              "load_basis",
+              "laterality_and_rep_semantics",
+              "rom_protocol",
+              "mechanically_relevant_settings",
+              "bar_mass_or_counterbalance_known",
+              "rail_angle",
+              "bench_or_foot_setup",
+              "bench_angle"
+            ],
+            "contraction_or_task_type": "dynamic",
+            "custom": false,
+            "default_load_basis": "plates_per_side_kg",
+            "definition_version": 1,
+            "display_regions": [
+              "chest"
+            ],
+            "e1rm_policy": "not_authorized_by_catalog; route through measurement eligibility contract",
+            "equipment_type": "smith",
+            "exercise_id": "psa.ex.smith_incline_press",
+            "history_display_policy": "preserve raw records; compare only within reviewed or explicit user-confirmed measurement conditions",
+            "laterality": "bilateral",
+            "load_basis_must_be_user_confirmed": true,
+            "load_fields": [
+              "load_value",
+              "load_unit",
+              "load_basis"
+            ],
+            "media": [],
+            "movement_patterns": [
+              "horizontal_push"
+            ],
+            "muscle_participation_proposals": [
+              {
+                "muscle_id": "pectoralis_major",
+                "proposed_role": "direct",
+                "quantitative_use_allowed": false,
+                "review_status": "unreviewed",
+                "source_ids": []
+              },
+              {
+                "muscle_id": "triceps_brachii",
+                "proposed_role": "indirect",
+                "quantitative_use_allowed": false,
+                "review_status": "unreviewed",
+                "source_ids": []
+              },
+              {
+                "muscle_id": "anterior_deltoid",
+                "proposed_role": "indirect",
+                "quantitative_use_allowed": false,
+                "review_status": "unreviewed",
+                "source_ids": []
+              }
+            ],
+            "name": "上斜史密斯卧推",
+            "name_zh": "上斜史密斯卧推",
+            "optional_actual_fields": [
+              "rir",
+              "rpe_with_scale",
+              "stop_reason",
+              "quality_note",
+              "pain_flag",
+              "actual_rest_s"
+            ],
+            "owner_id": "public",
+            "recording_mode": "repetitions",
+            "required_actual_fields": [
+              "reps",
+              "completion_state"
+            ],
+            "revision": 1,
+            "scientific_review": {
+              "reviewed_at": null,
+              "reviewer": null,
+              "source_ids": [],
+              "status": "unreviewed"
+            },
+            "technique_cues": []
+          },
+          "catalog_active": true,
+          "sets": [
+            {
+              "id": 1,
+              "fingerprint": "v13:b7454e50-c01b-5757-bc9e-0cddc655331b",
+              "session_id": 2,
+              "set_date": "2026-11-24",
+              "started_at": null,
+              "exercise_id": "psa.ex.smith_incline_press",
+              "exercise_name": "上斜史密斯卧推",
+              "equipment": "smith",
+              "variation": null,
+              "side": null,
+              "set_number": 1,
+              "weight_kg": 30.0,
+              "reps": 10,
+              "rir": 2.0,
+              "rpe": null,
+              "warmup": 0,
+              "range_of_motion": null,
+              "notes": null,
+              "import_batch_id": null,
+              "set_uuid": "b7454e50-c01b-5757-bc9e-0cddc655331b",
+              "user_id": "local",
+              "revision": 1,
+              "catalog_id": "psa.ex.smith_incline_press",
+              "definition_version": 1,
+              "catalog_mapping_status": "user_confirmed",
+              "session_exercise_id": "36b98c56-1b64-58f6-9d62-e73181e71b48",
+              "condition_json": "{\"comparability_status\":\"comparability_unknown\",\"condition_key\":null,\"definition_version\":1,\"exercise_id\":\"psa.ex.smith_incline_press\",\"load_basis\":\"plates_per_side_kg\",\"load_basis_confirmed\":true,\"measurement_mode\":\"repetitions\",\"missing_comparability_fields\":[\"equipment_instance_id\",\"side\",\"repetition_semantics\",\"rom_protocol\",\"mechanically_relevant_settings\"],\"user_id\":\"local\"}",
+              "condition_key": null,
+              "comparability_status": "comparability_unknown",
+              "planned_json": "{}",
+              "completion_state": "completed",
+              "set_type": "work",
+              "load_value": "30",
+              "load_unit": "kg",
+              "load_basis": "plates_per_side_kg",
+              "legacy_raw_value": null,
+              "body_mass_kg": null,
+              "added_load_kg": null,
+              "assistance_value": null,
+              "duration_s": null,
+              "distance_m": null,
+              "rir_qualifier": null,
+              "rpe_scale": null,
+              "stop_reason": null,
+              "repetition_semantics": null,
+              "rest_actual_s": null,
+              "rest_derivation_json": "{\"algorithm_version\":\"adjacent_endpoints_v2\",\"current_started_at\":null,\"previous_ended_at\":null,\"previous_set_uuid\":null,\"reason\":\"missing_current_start\"}",
+              "rest_recorded_s": null,
+              "rest_recorded_method": null,
+              "ended_at": "2026-11-24T09:01:00.364073+08:00",
+              "recorded_at": "2026-11-30T01:26:19.519118+00:00",
+              "available_at": "2026-11-30T01:26:19.519118+00:00",
+              "source_method": "manual",
+              "source_record_id": null,
+              "pain_flag": null,
+              "quality_note": null,
+              "quality_status": null,
+              "relation_kind": null,
+              "relation_group_id": null,
+              "parent_set_uuid": null,
+              "reference_set": null,
+              "reference_declared_at": null,
+              "reference_selection_json": null,
+              "deleted_at": null,
+              "condition": {
+                "comparability_status": "comparability_unknown",
+                "condition_key": null,
+                "definition_version": 1,
+                "exercise_id": "psa.ex.smith_incline_press",
+                "load_basis": "plates_per_side_kg",
+                "load_basis_confirmed": true,
+                "measurement_mode": "repetitions",
+                "missing_comparability_fields": [
+                  "equipment_instance_id",
+                  "side",
+                  "repetition_semantics",
+                  "rom_protocol",
+                  "mechanically_relevant_settings"
+                ],
+                "user_id": "local"
+              },
+              "planned": {},
+              "rest_derivation": {
+                "algorithm_version": "adjacent_endpoints_v2",
+                "current_started_at": null,
+                "previous_ended_at": null,
+                "previous_set_uuid": null,
+                "reason": "missing_current_start"
+              },
+              "reference_selection": null,
+              "reviewed_anatomy_snapshot": null
+            },
+            {
+              "id": 2,
+              "fingerprint": "v13:8fb2a2a1-9a41-5a72-892f-6befafd42910",
+              "session_id": 2,
+              "set_date": "2026-11-24",
+              "started_at": null,
+              "exercise_id": "psa.ex.smith_incline_press",
+              "exercise_name": "上斜史密斯卧推",
+              "equipment": "smith",
+              "variation": null,
+              "side": null,
+              "set_number": 2,
+              "weight_kg": 30.0,
+              "reps": 9,
+              "rir": 2.0,
+              "rpe": null,
+              "warmup": 0,
+              "range_of_motion": null,
+              "notes": null,
+              "import_batch_id": null,
+              "set_uuid": "8fb2a2a1-9a41-5a72-892f-6befafd42910",
+              "user_id": "local",
+              "revision": 1,
+              "catalog_id": "psa.ex.smith_incline_press",
+              "definition_version": 1,
+              "catalog_mapping_status": "user_confirmed",
+              "session_exercise_id": "36b98c56-1b64-58f6-9d62-e73181e71b48",
+              "condition_json": "{\"comparability_status\":\"comparability_unknown\",\"condition_key\":null,\"definition_version\":1,\"exercise_id\":\"psa.ex.smith_incline_press\",\"load_basis\":\"plates_per_side_kg\",\"load_basis_confirmed\":true,\"measurement_mode\":\"repetitions\",\"missing_comparability_fields\":[\"equipment_instance_id\",\"side\",\"repetition_semantics\",\"rom_protocol\",\"mechanically_relevant_settings\"],\"user_id\":\"local\"}",
+              "condition_key": null,
+              "comparability_status": "comparability_unknown",
+              "planned_json": "{}",
+              "completion_state": "completed",
+              "set_type": "work",
+              "load_value": "30",
+              "load_unit": "kg",
+              "load_basis": "plates_per_side_kg",
+              "legacy_raw_value": null,
+              "body_mass_kg": null,
+              "added_load_kg": null,
+              "assistance_value": null,
+              "duration_s": null,
+              "distance_m": null,
+              "rir_qualifier": null,
+              "rpe_scale": null,
+              "stop_reason": null,
+              "repetition_semantics": null,
+              "rest_actual_s": null,
+              "rest_derivation_json": "{\"algorithm_version\":\"adjacent_endpoints_v2\",\"current_started_at\":null,\"previous_ended_at\":null,\"previous_set_uuid\":null,\"reason\":\"missing_current_start\"}",
+              "rest_recorded_s": null,
+              "rest_recorded_method": null,
+              "ended_at": "2026-11-24T09:02:00.364073+08:00",
+              "recorded_at": "2026-11-30T01:26:19.522510+00:00",
+              "available_at": "2026-11-30T01:26:19.522510+00:00",
+              "source_method": "manual",
+              "source_record_id": null,
+              "pain_flag": null,
+              "quality_note": null,
+              "quality_status": null,
+              "relation_kind": null,
+              "relation_group_id": null,
+              "parent_set_uuid": null,
+              "reference_set": null,
+              "reference_declared_at": null,
+              "reference_selection_json": null,
+              "deleted_at": null,
+              "condition": {
+                "comparability_status": "comparability_unknown",
+                "condition_key": null,
+                "definition_version": 1,
+                "exercise_id": "psa.ex.smith_incline_press",
+                "load_basis": "plates_per_side_kg",
+                "load_basis_confirmed": true,
+                "measurement_mode": "repetitions",
+                "missing_comparability_fields": [
+                  "equipment_instance_id",
+                  "side",
+                  "repetition_semantics",
+                  "rom_protocol",
+                  "mechanically_relevant_settings"
+                ],
+                "user_id": "local"
+              },
+              "planned": {},
+              "rest_derivation": {
+                "algorithm_version": "adjacent_endpoints_v2",
+                "current_started_at": null,
+                "previous_ended_at": null,
+                "previous_set_uuid": null,
+                "reason": "missing_current_start"
+              },
+              "reference_selection": null,
+              "reviewed_anatomy_snapshot": null
+            },
+            {
+              "id": 3,
+              "fingerprint": "v13:5b693f64-86b2-5d5b-b374-ad80b1bcbf8f",
+              "session_id": 2,
+              "set_date": "2026-11-24",
+              "started_at": null,
+              "exercise_id": "psa.ex.smith_incline_press",
+              "exercise_name": "上斜史密斯卧推",
+              "equipment": "smith",
+              "variation": null,
+              "side": null,
+              "set_number": 3,
+              "weight_kg": 30.0,
+              "reps": 8,
+              "rir": 2.0,
+              "rpe": null,
+              "warmup": 0,
+              "range_of_motion": null,
+              "notes": null,
+              "import_batch_id": null,
+              "set_uuid": "5b693f64-86b2-5d5b-b374-ad80b1bcbf8f",
+              "user_id": "local",
+              "revision": 1,
+              "catalog_id": "psa.ex.smith_incline_press",
+              "definition_version": 1,
+              "catalog_mapping_status": "user_confirmed",
+              "session_exercise_id": "36b98c56-1b64-58f6-9d62-e73181e71b48",
+              "condition_json": "{\"comparability_status\":\"comparability_unknown\",\"condition_key\":null,\"definition_version\":1,\"exercise_id\":\"psa.ex.smith_incline_press\",\"load_basis\":\"plates_per_side_kg\",\"load_basis_confirmed\":true,\"measurement_mode\":\"repetitions\",\"missing_comparability_fields\":[\"equipment_instance_id\",\"side\",\"repetition_semantics\",\"rom_protocol\",\"mechanically_relevant_settings\"],\"user_id\":\"local\"}",
+              "condition_key": null,
+              "comparability_status": "comparability_unknown",
+              "planned_json": "{}",
+              "completion_state": "completed",
+              "set_type": "work",
+              "load_value": "30",
+              "load_unit": "kg",
+              "load_basis": "plates_per_side_kg",
+              "legacy_raw_value": null,
+              "body_mass_kg": null,
+              "added_load_kg": null,
+              "assistance_value": null,
+              "duration_s": null,
+              "distance_m": null,
+              "rir_qualifier": null,
+              "rpe_scale": null,
+              "stop_reason": null,
+              "repetition_semantics": null,
+              "rest_actual_s": null,
+              "rest_derivation_json": "{\"algorithm_version\":\"adjacent_endpoints_v2\",\"current_started_at\":null,\"previous_ended_at\":null,\"previous_set_uuid\":null,\"reason\":\"missing_current_start\"}",
+              "rest_recorded_s": null,
+              "rest_recorded_method": null,
+              "ended_at": "2026-11-24T09:03:00.364073+08:00",
+              "recorded_at": "2026-11-30T01:26:19.525791+00:00",
+              "available_at": "2026-11-30T01:26:19.525791+00:00",
+              "source_method": "manual",
+              "source_record_id": null,
+              "pain_flag": null,
+              "quality_note": null,
+              "quality_status": null,
+              "relation_kind": null,
+              "relation_group_id": null,
+              "parent_set_uuid": null,
+              "reference_set": null,
+              "reference_declared_at": null,
+              "reference_selection_json": null,
+              "deleted_at": null,
+              "condition": {
+                "comparability_status": "comparability_unknown",
+                "condition_key": null,
+                "definition_version": 1,
+                "exercise_id": "psa.ex.smith_incline_press",
+                "load_basis": "plates_per_side_kg",
+                "load_basis_confirmed": true,
+                "measurement_mode": "repetitions",
+                "missing_comparability_fields": [
+                  "equipment_instance_id",
+                  "side",
+                  "repetition_semantics",
+                  "rom_protocol",
+                  "mechanically_relevant_settings"
+                ],
+                "user_id": "local"
+              },
+              "planned": {},
+              "rest_derivation": {
+                "algorithm_version": "adjacent_endpoints_v2",
+                "current_started_at": null,
+                "previous_ended_at": null,
+                "previous_set_uuid": null,
+                "reason": "missing_current_start"
+              },
+              "reference_selection": null,
+              "reviewed_anatomy_snapshot": null
+            }
+          ]
+        },
+        {
+          "id": "dc2a94e1-1c21-5b12-bae8-70c353f09b4c",
+          "session_id": 2,
+          "user_id": "local",
+          "position": 1,
+          "catalog_id": "psa.ex.cable_chest_fly",
+          "definition_version": 1,
+          "condition_json": "{\"comparability_status\":\"comparability_unknown\",\"condition_key\":null,\"definition_version\":1,\"exercise_id\":\"psa.ex.cable_chest_fly\",\"load_basis\":\"plates_per_side_kg\",\"load_basis_confirmed\":true,\"measurement_mode\":\"repetitions\",\"missing_comparability_fields\":[\"equipment_instance_id\",\"side\",\"repetition_semantics\",\"rom_protocol\",\"mechanically_relevant_settings\"],\"user_id\":\"local\"}",
+          "condition_key": null,
+          "comparability_status": "comparability_unknown",
+          "planned_json": "{}",
+          "replaced_from_exercise_id": null,
+          "replacement_reason": null,
+          "revision": 1,
+          "deleted_at": null,
+          "replaced_by_instance_id": null,
+          "definition_snapshot_json": "{\"active\":true,\"aliases_zh\":[\"龙门架夹胸\"],\"comparability_dimensions\":[\"exercise_definition_version\",\"equipment_instance_id\",\"load_basis\",\"laterality_and_rep_semantics\",\"rom_protocol\",\"mechanically_relevant_settings\",\"pulley_configuration\",\"attachment\",\"cable_height\"],\"contraction_or_task_type\":\"dynamic\",\"custom\":false,\"default_load_basis\":\"machine_setting\",\"definition_version\":1,\"display_regions\":[\"chest\"],\"e1rm_policy\":\"not_authorized_by_catalog; route through measurement eligibility contract\",\"equipment_type\":\"cable\",\"exercise_id\":\"psa.ex.cable_chest_fly\",\"history_display_policy\":\"preserve raw records; compare only within reviewed or explicit user-confirmed measurement conditions\",\"laterality\":\"bilateral\",\"load_basis_must_be_user_confirmed\":true,\"load_fields\":[\"load_value\",\"load_unit\",\"load_basis\"],\"media\":[],\"movement_patterns\":[\"shoulder_adduction\"],\"muscle_participation_proposals\":[{\"muscle_id\":\"pectoralis_major\",\"proposed_role\":\"direct\",\"quantitative_use_allowed\":false,\"review_status\":\"unreviewed\",\"source_ids\":[]}],\"name\":\"绳索夹胸\",\"name_zh\":\"绳索夹胸\",\"optional_actual_fields\":[\"rir\",\"rpe_with_scale\",\"stop_reason\",\"quality_note\",\"pain_flag\",\"actual_rest_s\"],\"owner_id\":\"public\",\"recording_mode\":\"repetitions\",\"required_actual_fields\":[\"reps\",\"completion_state\"],\"revision\":1,\"scientific_review\":{\"reviewed_at\":null,\"reviewer\":null,\"source_ids\":[],\"status\":\"unreviewed\"},\"technique_cues\":[]}",
+          "condition": {
+            "comparability_status": "comparability_unknown",
+            "condition_key": null,
+            "definition_version": 1,
+            "exercise_id": "psa.ex.cable_chest_fly",
+            "load_basis": "plates_per_side_kg",
+            "load_basis_confirmed": true,
+            "measurement_mode": "repetitions",
+            "missing_comparability_fields": [
+              "equipment_instance_id",
+              "side",
+              "repetition_semantics",
+              "rom_protocol",
+              "mechanically_relevant_settings"
+            ],
+            "user_id": "local"
+          },
+          "planned": {},
+          "definition_snapshot": {
+            "active": true,
+            "aliases_zh": [
+              "龙门架夹胸"
+            ],
+            "comparability_dimensions": [
+              "exercise_definition_version",
+              "equipment_instance_id",
+              "load_basis",
+              "laterality_and_rep_semantics",
+              "rom_protocol",
+              "mechanically_relevant_settings",
+              "pulley_configuration",
+              "attachment",
+              "cable_height"
+            ],
+            "contraction_or_task_type": "dynamic",
+            "custom": false,
+            "default_load_basis": "machine_setting",
+            "definition_version": 1,
+            "display_regions": [
+              "chest"
+            ],
+            "e1rm_policy": "not_authorized_by_catalog; route through measurement eligibility contract",
+            "equipment_type": "cable",
+            "exercise_id": "psa.ex.cable_chest_fly",
+            "history_display_policy": "preserve raw records; compare only within reviewed or explicit user-confirmed measurement conditions",
+            "laterality": "bilateral",
+            "load_basis_must_be_user_confirmed": true,
+            "load_fields": [
+              "load_value",
+              "load_unit",
+              "load_basis"
+            ],
+            "media": [],
+            "movement_patterns": [
+              "shoulder_adduction"
+            ],
+            "muscle_participation_proposals": [
+              {
+                "muscle_id": "pectoralis_major",
+                "proposed_role": "direct",
+                "quantitative_use_allowed": false,
+                "review_status": "unreviewed",
+                "source_ids": []
+              }
+            ],
+            "name": "绳索夹胸",
+            "name_zh": "绳索夹胸",
+            "optional_actual_fields": [
+              "rir",
+              "rpe_with_scale",
+              "stop_reason",
+              "quality_note",
+              "pain_flag",
+              "actual_rest_s"
+            ],
+            "owner_id": "public",
+            "recording_mode": "repetitions",
+            "required_actual_fields": [
+              "reps",
+              "completion_state"
+            ],
+            "revision": 1,
+            "scientific_review": {
+              "reviewed_at": null,
+              "reviewer": null,
+              "source_ids": [],
+              "status": "unreviewed"
+            },
+            "technique_cues": []
+          },
+          "reviewed_anatomy_snapshot": null,
+          "exercise": {
+            "active": true,
+            "aliases_zh": [
+              "龙门架夹胸"
+            ],
+            "comparability_dimensions": [
+              "exercise_definition_version",
+              "equipment_instance_id",
+              "load_basis",
+              "laterality_and_rep_semantics",
+              "rom_protocol",
+              "mechanically_relevant_settings",
+              "pulley_configuration",
+              "attachment",
+              "cable_height"
+            ],
+            "contraction_or_task_type": "dynamic",
+            "custom": false,
+            "default_load_basis": "machine_setting",
+            "definition_version": 1,
+            "display_regions": [
+              "chest"
+            ],
+            "e1rm_policy": "not_authorized_by_catalog; route through measurement eligibility contract",
+            "equipment_type": "cable",
+            "exercise_id": "psa.ex.cable_chest_fly",
+            "history_display_policy": "preserve raw records; compare only within reviewed or explicit user-confirmed measurement conditions",
+            "laterality": "bilateral",
+            "load_basis_must_be_user_confirmed": true,
+            "load_fields": [
+              "load_value",
+              "load_unit",
+              "load_basis"
+            ],
+            "media": [],
+            "movement_patterns": [
+              "shoulder_adduction"
+            ],
+            "muscle_participation_proposals": [
+              {
+                "muscle_id": "pectoralis_major",
+                "proposed_role": "direct",
+                "quantitative_use_allowed": false,
+                "review_status": "unreviewed",
+                "source_ids": []
+              }
+            ],
+            "name": "绳索夹胸",
+            "name_zh": "绳索夹胸",
+            "optional_actual_fields": [
+              "rir",
+              "rpe_with_scale",
+              "stop_reason",
+              "quality_note",
+              "pain_flag",
+              "actual_rest_s"
+            ],
+            "owner_id": "public",
+            "recording_mode": "repetitions",
+            "required_actual_fields": [
+              "reps",
+              "completion_state"
+            ],
+            "revision": 1,
+            "scientific_review": {
+              "reviewed_at": null,
+              "reviewer": null,
+              "source_ids": [],
+              "status": "unreviewed"
+            },
+            "technique_cues": []
+          },
+          "catalog_active": true,
+          "sets": [
+            {
+              "id": 4,
+              "fingerprint": "v13:b6ea04e5-fdd8-53e8-ac04-a15c583a73cb",
+              "session_id": 2,
+              "set_date": "2026-11-24",
+              "started_at": null,
+              "exercise_id": "psa.ex.cable_chest_fly",
+              "exercise_name": "绳索夹胸",
+              "equipment": "cable",
+              "variation": null,
+              "side": null,
+              "set_number": 1,
+              "weight_kg": 30.0,
+              "reps": 12,
+              "rir": 2.0,
+              "rpe": null,
+              "warmup": 0,
+              "range_of_motion": null,
+              "notes": null,
+              "import_batch_id": null,
+              "set_uuid": "b6ea04e5-fdd8-53e8-ac04-a15c583a73cb",
+              "user_id": "local",
+              "revision": 1,
+              "catalog_id": "psa.ex.cable_chest_fly",
+              "definition_version": 1,
+              "catalog_mapping_status": "user_confirmed",
+              "session_exercise_id": "dc2a94e1-1c21-5b12-bae8-70c353f09b4c",
+              "condition_json": "{\"comparability_status\":\"comparability_unknown\",\"condition_key\":null,\"definition_version\":1,\"exercise_id\":\"psa.ex.cable_chest_fly\",\"load_basis\":\"plates_per_side_kg\",\"load_basis_confirmed\":true,\"measurement_mode\":\"repetitions\",\"missing_comparability_fields\":[\"equipment_instance_id\",\"side\",\"repetition_semantics\",\"rom_protocol\",\"mechanically_relevant_settings\"],\"user_id\":\"local\"}",
+              "condition_key": null,
+              "comparability_status": "comparability_unknown",
+              "planned_json": "{}",
+              "completion_state": "completed",
+              "set_type": "work",
+              "load_value": "30",
+              "load_unit": "kg",
+              "load_basis": "plates_per_side_kg",
+              "legacy_raw_value": null,
+              "body_mass_kg": null,
+              "added_load_kg": null,
+              "assistance_value": null,
+              "duration_s": null,
+              "distance_m": null,
+              "rir_qualifier": null,
+              "rpe_scale": null,
+              "stop_reason": null,
+              "repetition_semantics": null,
+              "rest_actual_s": null,
+              "rest_derivation_json": "{\"algorithm_version\":\"adjacent_endpoints_v2\",\"current_started_at\":null,\"previous_ended_at\":null,\"previous_set_uuid\":null,\"reason\":\"missing_current_start\"}",
+              "rest_recorded_s": null,
+              "rest_recorded_method": null,
+              "ended_at": "2026-11-24T09:01:00.364073+08:00",
+              "recorded_at": "2026-11-30T01:26:19.531461+00:00",
+              "available_at": "2026-11-30T01:26:19.531461+00:00",
+              "source_method": "manual",
+              "source_record_id": null,
+              "pain_flag": null,
+              "quality_note": null,
+              "quality_status": null,
+              "relation_kind": null,
+              "relation_group_id": null,
+              "parent_set_uuid": null,
+              "reference_set": null,
+              "reference_declared_at": null,
+              "reference_selection_json": null,
+              "deleted_at": null,
+              "condition": {
+                "comparability_status": "comparability_unknown",
+                "condition_key": null,
+                "definition_version": 1,
+                "exercise_id": "psa.ex.cable_chest_fly",
+                "load_basis": "plates_per_side_kg",
+                "load_basis_confirmed": true,
+                "measurement_mode": "repetitions",
+                "missing_comparability_fields": [
+                  "equipment_instance_id",
+                  "side",
+                  "repetition_semantics",
+                  "rom_protocol",
+                  "mechanically_relevant_settings"
+                ],
+                "user_id": "local"
+              },
+              "planned": {},
+              "rest_derivation": {
+                "algorithm_version": "adjacent_endpoints_v2",
+                "current_started_at": null,
+                "previous_ended_at": null,
+                "previous_set_uuid": null,
+                "reason": "missing_current_start"
+              },
+              "reference_selection": null,
+              "reviewed_anatomy_snapshot": null
+            },
+            {
+              "id": 5,
+              "fingerprint": "v13:167295cd-a63a-5e37-9ed8-5d9e24b534e9",
+              "session_id": 2,
+              "set_date": "2026-11-24",
+              "started_at": null,
+              "exercise_id": "psa.ex.cable_chest_fly",
+              "exercise_name": "绳索夹胸",
+              "equipment": "cable",
+              "variation": null,
+              "side": null,
+              "set_number": 2,
+              "weight_kg": 30.0,
+              "reps": 11,
+              "rir": 2.0,
+              "rpe": null,
+              "warmup": 0,
+              "range_of_motion": null,
+              "notes": null,
+              "import_batch_id": null,
+              "set_uuid": "167295cd-a63a-5e37-9ed8-5d9e24b534e9",
+              "user_id": "local",
+              "revision": 1,
+              "catalog_id": "psa.ex.cable_chest_fly",
+              "definition_version": 1,
+              "catalog_mapping_status": "user_confirmed",
+              "session_exercise_id": "dc2a94e1-1c21-5b12-bae8-70c353f09b4c",
+              "condition_json": "{\"comparability_status\":\"comparability_unknown\",\"condition_key\":null,\"definition_version\":1,\"exercise_id\":\"psa.ex.cable_chest_fly\",\"load_basis\":\"plates_per_side_kg\",\"load_basis_confirmed\":true,\"measurement_mode\":\"repetitions\",\"missing_comparability_fields\":[\"equipment_instance_id\",\"side\",\"repetition_semantics\",\"rom_protocol\",\"mechanically_relevant_settings\"],\"user_id\":\"local\"}",
+              "condition_key": null,
+              "comparability_status": "comparability_unknown",
+              "planned_json": "{}",
+              "completion_state": "completed",
+              "set_type": "work",
+              "load_value": "30",
+              "load_unit": "kg",
+              "load_basis": "plates_per_side_kg",
+              "legacy_raw_value": null,
+              "body_mass_kg": null,
+              "added_load_kg": null,
+              "assistance_value": null,
+              "duration_s": null,
+              "distance_m": null,
+              "rir_qualifier": null,
+              "rpe_scale": null,
+              "stop_reason": null,
+              "repetition_semantics": null,
+              "rest_actual_s": null,
+              "rest_derivation_json": "{\"algorithm_version\":\"adjacent_endpoints_v2\",\"current_started_at\":null,\"previous_ended_at\":null,\"previous_set_uuid\":null,\"reason\":\"missing_current_start\"}",
+              "rest_recorded_s": null,
+              "rest_recorded_method": null,
+              "ended_at": "2026-11-24T09:02:00.364073+08:00",
+              "recorded_at": "2026-11-30T01:26:19.534742+00:00",
+              "available_at": "2026-11-30T01:26:19.534742+00:00",
+              "source_method": "manual",
+              "source_record_id": null,
+              "pain_flag": null,
+              "quality_note": null,
+              "quality_status": null,
+              "relation_kind": null,
+              "relation_group_id": null,
+              "parent_set_uuid": null,
+              "reference_set": null,
+              "reference_declared_at": null,
+              "reference_selection_json": null,
+              "deleted_at": null,
+              "condition": {
+                "comparability_status": "comparability_unknown",
+                "condition_key": null,
+                "definition_version": 1,
+                "exercise_id": "psa.ex.cable_chest_fly",
+                "load_basis": "plates_per_side_kg",
+                "load_basis_confirmed": true,
+                "measurement_mode": "repetitions",
+                "missing_comparability_fields": [
+                  "equipment_instance_id",
+                  "side",
+                  "repetition_semantics",
+                  "rom_protocol",
+                  "mechanically_relevant_settings"
+                ],
+                "user_id": "local"
+              },
+              "planned": {},
+              "rest_derivation": {
+                "algorithm_version": "adjacent_endpoints_v2",
+                "current_started_at": null,
+                "previous_ended_at": null,
+                "previous_set_uuid": null,
+                "reason": "missing_current_start"
+              },
+              "reference_selection": null,
+              "reviewed_anatomy_snapshot": null
+            }
+          ]
+        },
+        {
+          "id": "61a5814d-887d-5b09-8eed-39dff1aa0392",
+          "session_id": 2,
+          "user_id": "local",
+          "position": 2,
+          "catalog_id": "psa.ex.cable_triceps_pushdown",
+          "definition_version": 1,
+          "condition_json": "{\"comparability_status\":\"comparability_unknown\",\"condition_key\":null,\"definition_version\":1,\"exercise_id\":\"psa.ex.cable_triceps_pushdown\",\"load_basis\":\"plates_per_side_kg\",\"load_basis_confirmed\":true,\"measurement_mode\":\"repetitions\",\"missing_comparability_fields\":[\"equipment_instance_id\",\"side\",\"repetition_semantics\",\"rom_protocol\",\"mechanically_relevant_settings\"],\"user_id\":\"local\"}",
+          "condition_key": null,
+          "comparability_status": "comparability_unknown",
+          "planned_json": "{}",
+          "replaced_from_exercise_id": null,
+          "replacement_reason": null,
+          "revision": 1,
+          "deleted_at": null,
+          "replaced_by_instance_id": null,
+          "definition_snapshot_json": "{\"active\":true,\"aliases_zh\":[\"三头下压\",\"绳索下压\"],\"comparability_dimensions\":[\"exercise_definition_version\",\"equipment_instance_id\",\"load_basis\",\"laterality_and_rep_semantics\",\"rom_protocol\",\"mechanically_relevant_settings\",\"pulley_configuration\",\"attachment\",\"cable_height\"],\"contraction_or_task_type\":\"dynamic\",\"custom\":false,\"default_load_basis\":\"machine_setting\",\"definition_version\":1,\"display_regions\":[\"arms\"],\"e1rm_policy\":\"not_authorized_by_catalog; route through measurement eligibility contract\",\"equipment_type\":\"cable\",\"exercise_id\":\"psa.ex.cable_triceps_pushdown\",\"history_display_policy\":\"preserve raw records; compare only within reviewed or explicit user-confirmed measurement conditions\",\"laterality\":\"bilateral\",\"load_basis_must_be_user_confirmed\":true,\"load_fields\":[\"load_value\",\"load_unit\",\"load_basis\"],\"media\":[],\"movement_patterns\":[\"elbow_extension\"],\"muscle_participation_proposals\":[{\"muscle_id\":\"triceps_brachii\",\"proposed_role\":\"direct\",\"quantitative_use_allowed\":false,\"review_status\":\"unreviewed\",\"source_ids\":[]}],\"name\":\"绳索肱三头下压\",\"name_zh\":\"绳索肱三头下压\",\"optional_actual_fields\":[\"rir\",\"rpe_with_scale\",\"stop_reason\",\"quality_note\",\"pain_flag\",\"actual_rest_s\"],\"owner_id\":\"public\",\"recording_mode\":\"repetitions\",\"required_actual_fields\":[\"reps\",\"completion_state\"],\"revision\":1,\"scientific_review\":{\"reviewed_at\":null,\"reviewer\":null,\"source_ids\":[],\"status\":\"unreviewed\"},\"technique_cues\":[]}",
+          "condition": {
+            "comparability_status": "comparability_unknown",
+            "condition_key": null,
+            "definition_version": 1,
+            "exercise_id": "psa.ex.cable_triceps_pushdown",
+            "load_basis": "plates_per_side_kg",
+            "load_basis_confirmed": true,
+            "measurement_mode": "repetitions",
+            "missing_comparability_fields": [
+              "equipment_instance_id",
+              "side",
+              "repetition_semantics",
+              "rom_protocol",
+              "mechanically_relevant_settings"
+            ],
+            "user_id": "local"
+          },
+          "planned": {},
+          "definition_snapshot": {
+            "active": true,
+            "aliases_zh": [
+              "三头下压",
+              "绳索下压"
+            ],
+            "comparability_dimensions": [
+              "exercise_definition_version",
+              "equipment_instance_id",
+              "load_basis",
+              "laterality_and_rep_semantics",
+              "rom_protocol",
+              "mechanically_relevant_settings",
+              "pulley_configuration",
+              "attachment",
+              "cable_height"
+            ],
+            "contraction_or_task_type": "dynamic",
+            "custom": false,
+            "default_load_basis": "machine_setting",
+            "definition_version": 1,
+            "display_regions": [
+              "arms"
+            ],
+            "e1rm_policy": "not_authorized_by_catalog; route through measurement eligibility contract",
+            "equipment_type": "cable",
+            "exercise_id": "psa.ex.cable_triceps_pushdown",
+            "history_display_policy": "preserve raw records; compare only within reviewed or explicit user-confirmed measurement conditions",
+            "laterality": "bilateral",
+            "load_basis_must_be_user_confirmed": true,
+            "load_fields": [
+              "load_value",
+              "load_unit",
+              "load_basis"
+            ],
+            "media": [],
+            "movement_patterns": [
+              "elbow_extension"
+            ],
+            "muscle_participation_proposals": [
+              {
+                "muscle_id": "triceps_brachii",
+                "proposed_role": "direct",
+                "quantitative_use_allowed": false,
+                "review_status": "unreviewed",
+                "source_ids": []
+              }
+            ],
+            "name": "绳索肱三头下压",
+            "name_zh": "绳索肱三头下压",
+            "optional_actual_fields": [
+              "rir",
+              "rpe_with_scale",
+              "stop_reason",
+              "quality_note",
+              "pain_flag",
+              "actual_rest_s"
+            ],
+            "owner_id": "public",
+            "recording_mode": "repetitions",
+            "required_actual_fields": [
+              "reps",
+              "completion_state"
+            ],
+            "revision": 1,
+            "scientific_review": {
+              "reviewed_at": null,
+              "reviewer": null,
+              "source_ids": [],
+              "status": "unreviewed"
+            },
+            "technique_cues": []
+          },
+          "reviewed_anatomy_snapshot": null,
+          "exercise": {
+            "active": true,
+            "aliases_zh": [
+              "三头下压",
+              "绳索下压"
+            ],
+            "comparability_dimensions": [
+              "exercise_definition_version",
+              "equipment_instance_id",
+              "load_basis",
+              "laterality_and_rep_semantics",
+              "rom_protocol",
+              "mechanically_relevant_settings",
+              "pulley_configuration",
+              "attachment",
+              "cable_height"
+            ],
+            "contraction_or_task_type": "dynamic",
+            "custom": false,
+            "default_load_basis": "machine_setting",
+            "definition_version": 1,
+            "display_regions": [
+              "arms"
+            ],
+            "e1rm_policy": "not_authorized_by_catalog; route through measurement eligibility contract",
+            "equipment_type": "cable",
+            "exercise_id": "psa.ex.cable_triceps_pushdown",
+            "history_display_policy": "preserve raw records; compare only within reviewed or explicit user-confirmed measurement conditions",
+            "laterality": "bilateral",
+            "load_basis_must_be_user_confirmed": true,
+            "load_fields": [
+              "load_value",
+              "load_unit",
+              "load_basis"
+            ],
+            "media": [],
+            "movement_patterns": [
+              "elbow_extension"
+            ],
+            "muscle_participation_proposals": [
+              {
+                "muscle_id": "triceps_brachii",
+                "proposed_role": "direct",
+                "quantitative_use_allowed": false,
+                "review_status": "unreviewed",
+                "source_ids": []
+              }
+            ],
+            "name": "绳索肱三头下压",
+            "name_zh": "绳索肱三头下压",
+            "optional_actual_fields": [
+              "rir",
+              "rpe_with_scale",
+              "stop_reason",
+              "quality_note",
+              "pain_flag",
+              "actual_rest_s"
+            ],
+            "owner_id": "public",
+            "recording_mode": "repetitions",
+            "required_actual_fields": [
+              "reps",
+              "completion_state"
+            ],
+            "revision": 1,
+            "scientific_review": {
+              "reviewed_at": null,
+              "reviewer": null,
+              "source_ids": [],
+              "status": "unreviewed"
+            },
+            "technique_cues": []
+          },
+          "catalog_active": true,
+          "sets": [
+            {
+              "id": 6,
+              "fingerprint": "v13:6b8d5539-3bb8-5141-bb09-bc2d87d17afb",
+              "session_id": 2,
+              "set_date": "2026-11-24",
+              "started_at": null,
+              "exercise_id": "psa.ex.cable_triceps_pushdown",
+              "exercise_name": "绳索肱三头下压",
+              "equipment": "cable",
+              "variation": null,
+              "side": null,
+              "set_number": 1,
+              "weight_kg": 30.0,
+              "reps": 12,
+              "rir": 2.0,
+              "rpe": null,
+              "warmup": 0,
+              "range_of_motion": null,
+              "notes": null,
+              "import_batch_id": null,
+              "set_uuid": "6b8d5539-3bb8-5141-bb09-bc2d87d17afb",
+              "user_id": "local",
+              "revision": 1,
+              "catalog_id": "psa.ex.cable_triceps_pushdown",
+              "definition_version": 1,
+              "catalog_mapping_status": "user_confirmed",
+              "session_exercise_id": "61a5814d-887d-5b09-8eed-39dff1aa0392",
+              "condition_json": "{\"comparability_status\":\"comparability_unknown\",\"condition_key\":null,\"definition_version\":1,\"exercise_id\":\"psa.ex.cable_triceps_pushdown\",\"load_basis\":\"plates_per_side_kg\",\"load_basis_confirmed\":true,\"measurement_mode\":\"repetitions\",\"missing_comparability_fields\":[\"equipment_instance_id\",\"side\",\"repetition_semantics\",\"rom_protocol\",\"mechanically_relevant_settings\"],\"user_id\":\"local\"}",
+              "condition_key": null,
+              "comparability_status": "comparability_unknown",
+              "planned_json": "{}",
+              "completion_state": "completed",
+              "set_type": "work",
+              "load_value": "30",
+              "load_unit": "kg",
+              "load_basis": "plates_per_side_kg",
+              "legacy_raw_value": null,
+              "body_mass_kg": null,
+              "added_load_kg": null,
+              "assistance_value": null,
+              "duration_s": null,
+              "distance_m": null,
+              "rir_qualifier": null,
+              "rpe_scale": null,
+              "stop_reason": null,
+              "repetition_semantics": null,
+              "rest_actual_s": null,
+              "rest_derivation_json": "{\"algorithm_version\":\"adjacent_endpoints_v2\",\"current_started_at\":null,\"previous_ended_at\":null,\"previous_set_uuid\":null,\"reason\":\"missing_current_start\"}",
+              "rest_recorded_s": null,
+              "rest_recorded_method": null,
+              "ended_at": "2026-11-24T09:01:00.364073+08:00",
+              "recorded_at": "2026-11-30T01:26:19.540449+00:00",
+              "available_at": "2026-11-30T01:26:19.540449+00:00",
+              "source_method": "manual",
+              "source_record_id": null,
+              "pain_flag": null,
+              "quality_note": null,
+              "quality_status": null,
+              "relation_kind": null,
+              "relation_group_id": null,
+              "parent_set_uuid": null,
+              "reference_set": null,
+              "reference_declared_at": null,
+              "reference_selection_json": null,
+              "deleted_at": null,
+              "condition": {
+                "comparability_status": "comparability_unknown",
+                "condition_key": null,
+                "definition_version": 1,
+                "exercise_id": "psa.ex.cable_triceps_pushdown",
+                "load_basis": "plates_per_side_kg",
+                "load_basis_confirmed": true,
+                "measurement_mode": "repetitions",
+                "missing_comparability_fields": [
+                  "equipment_instance_id",
+                  "side",
+                  "repetition_semantics",
+                  "rom_protocol",
+                  "mechanically_relevant_settings"
+                ],
+                "user_id": "local"
+              },
+              "planned": {},
+              "rest_derivation": {
+                "algorithm_version": "adjacent_endpoints_v2",
+                "current_started_at": null,
+                "previous_ended_at": null,
+                "previous_set_uuid": null,
+                "reason": "missing_current_start"
+              },
+              "reference_selection": null,
+              "reviewed_anatomy_snapshot": null
+            },
+            {
+              "id": 7,
+              "fingerprint": "v13:50eef8b8-059a-5064-b332-2d59eff60146",
+              "session_id": 2,
+              "set_date": "2026-11-24",
+              "started_at": null,
+              "exercise_id": "psa.ex.cable_triceps_pushdown",
+              "exercise_name": "绳索肱三头下压",
+              "equipment": "cable",
+              "variation": null,
+              "side": null,
+              "set_number": 2,
+              "weight_kg": 30.0,
+              "reps": 10,
+              "rir": 2.0,
+              "rpe": null,
+              "warmup": 0,
+              "range_of_motion": null,
+              "notes": null,
+              "import_batch_id": null,
+              "set_uuid": "50eef8b8-059a-5064-b332-2d59eff60146",
+              "user_id": "local",
+              "revision": 1,
+              "catalog_id": "psa.ex.cable_triceps_pushdown",
+              "definition_version": 1,
+              "catalog_mapping_status": "user_confirmed",
+              "session_exercise_id": "61a5814d-887d-5b09-8eed-39dff1aa0392",
+              "condition_json": "{\"comparability_status\":\"comparability_unknown\",\"condition_key\":null,\"definition_version\":1,\"exercise_id\":\"psa.ex.cable_triceps_pushdown\",\"load_basis\":\"plates_per_side_kg\",\"load_basis_confirmed\":true,\"measurement_mode\":\"repetitions\",\"missing_comparability_fields\":[\"equipment_instance_id\",\"side\",\"repetition_semantics\",\"rom_protocol\",\"mechanically_relevant_settings\"],\"user_id\":\"local\"}",
+              "condition_key": null,
+              "comparability_status": "comparability_unknown",
+              "planned_json": "{}",
+              "completion_state": "completed",
+              "set_type": "work",
+              "load_value": "30",
+              "load_unit": "kg",
+              "load_basis": "plates_per_side_kg",
+              "legacy_raw_value": null,
+              "body_mass_kg": null,
+              "added_load_kg": null,
+              "assistance_value": null,
+              "duration_s": null,
+              "distance_m": null,
+              "rir_qualifier": null,
+              "rpe_scale": null,
+              "stop_reason": null,
+              "repetition_semantics": null,
+              "rest_actual_s": null,
+              "rest_derivation_json": "{\"algorithm_version\":\"adjacent_endpoints_v2\",\"current_started_at\":null,\"previous_ended_at\":null,\"previous_set_uuid\":null,\"reason\":\"missing_current_start\"}",
+              "rest_recorded_s": null,
+              "rest_recorded_method": null,
+              "ended_at": "2026-11-24T09:02:00.364073+08:00",
+              "recorded_at": "2026-11-30T01:26:19.544070+00:00",
+              "available_at": "2026-11-30T01:26:19.544070+00:00",
+              "source_method": "manual",
+              "source_record_id": null,
+              "pain_flag": null,
+              "quality_note": null,
+              "quality_status": null,
+              "relation_kind": null,
+              "relation_group_id": null,
+              "parent_set_uuid": null,
+              "reference_set": null,
+              "reference_declared_at": null,
+              "reference_selection_json": null,
+              "deleted_at": null,
+              "condition": {
+                "comparability_status": "comparability_unknown",
+                "condition_key": null,
+                "definition_version": 1,
+                "exercise_id": "psa.ex.cable_triceps_pushdown",
+                "load_basis": "plates_per_side_kg",
+                "load_basis_confirmed": true,
+                "measurement_mode": "repetitions",
+                "missing_comparability_fields": [
+                  "equipment_instance_id",
+                  "side",
+                  "repetition_semantics",
+                  "rom_protocol",
+                  "mechanically_relevant_settings"
+                ],
+                "user_id": "local"
+              },
+              "planned": {},
+              "rest_derivation": {
+                "algorithm_version": "adjacent_endpoints_v2",
+                "current_started_at": null,
+                "previous_ended_at": null,
+                "previous_set_uuid": null,
+                "reason": "missing_current_start"
+              },
+              "reference_selection": null,
+              "reviewed_anatomy_snapshot": null
+            }
+          ]
+        }
+      ],
+      "sets": [
+        {
+          "id": 1,
+          "fingerprint": "v13:b7454e50-c01b-5757-bc9e-0cddc655331b",
+          "session_id": 2,
+          "set_date": "2026-11-24",
+          "started_at": null,
+          "exercise_id": "psa.ex.smith_incline_press",
+          "exercise_name": "上斜史密斯卧推",
+          "equipment": "smith",
+          "variation": null,
+          "side": null,
+          "set_number": 1,
+          "weight_kg": 30.0,
+          "reps": 10,
+          "rir": 2.0,
+          "rpe": null,
+          "warmup": 0,
+          "range_of_motion": null,
+          "notes": null,
+          "import_batch_id": null,
+          "set_uuid": "b7454e50-c01b-5757-bc9e-0cddc655331b",
+          "user_id": "local",
+          "revision": 1,
+          "catalog_id": "psa.ex.smith_incline_press",
+          "definition_version": 1,
+          "catalog_mapping_status": "user_confirmed",
+          "session_exercise_id": "36b98c56-1b64-58f6-9d62-e73181e71b48",
+          "condition_json": "{\"comparability_status\":\"comparability_unknown\",\"condition_key\":null,\"definition_version\":1,\"exercise_id\":\"psa.ex.smith_incline_press\",\"load_basis\":\"plates_per_side_kg\",\"load_basis_confirmed\":true,\"measurement_mode\":\"repetitions\",\"missing_comparability_fields\":[\"equipment_instance_id\",\"side\",\"repetition_semantics\",\"rom_protocol\",\"mechanically_relevant_settings\"],\"user_id\":\"local\"}",
+          "condition_key": null,
+          "comparability_status": "comparability_unknown",
+          "planned_json": "{}",
+          "completion_state": "completed",
+          "set_type": "work",
+          "load_value": "30",
+          "load_unit": "kg",
+          "load_basis": "plates_per_side_kg",
+          "legacy_raw_value": null,
+          "body_mass_kg": null,
+          "added_load_kg": null,
+          "assistance_value": null,
+          "duration_s": null,
+          "distance_m": null,
+          "rir_qualifier": null,
+          "rpe_scale": null,
+          "stop_reason": null,
+          "repetition_semantics": null,
+          "rest_actual_s": null,
+          "rest_derivation_json": "{\"algorithm_version\":\"adjacent_endpoints_v2\",\"current_started_at\":null,\"previous_ended_at\":null,\"previous_set_uuid\":null,\"reason\":\"missing_current_start\"}",
+          "rest_recorded_s": null,
+          "rest_recorded_method": null,
+          "ended_at": "2026-11-24T09:01:00.364073+08:00",
+          "recorded_at": "2026-11-30T01:26:19.519118+00:00",
+          "available_at": "2026-11-30T01:26:19.519118+00:00",
+          "source_method": "manual",
+          "source_record_id": null,
+          "pain_flag": null,
+          "quality_note": null,
+          "quality_status": null,
+          "relation_kind": null,
+          "relation_group_id": null,
+          "parent_set_uuid": null,
+          "reference_set": null,
+          "reference_declared_at": null,
+          "reference_selection_json": null,
+          "deleted_at": null,
+          "condition": {
+            "comparability_status": "comparability_unknown",
+            "condition_key": null,
+            "definition_version": 1,
+            "exercise_id": "psa.ex.smith_incline_press",
+            "load_basis": "plates_per_side_kg",
+            "load_basis_confirmed": true,
+            "measurement_mode": "repetitions",
+            "missing_comparability_fields": [
+              "equipment_instance_id",
+              "side",
+              "repetition_semantics",
+              "rom_protocol",
+              "mechanically_relevant_settings"
+            ],
+            "user_id": "local"
+          },
+          "planned": {},
+          "rest_derivation": {
+            "algorithm_version": "adjacent_endpoints_v2",
+            "current_started_at": null,
+            "previous_ended_at": null,
+            "previous_set_uuid": null,
+            "reason": "missing_current_start"
+          },
+          "reference_selection": null,
+          "reviewed_anatomy_snapshot": null
+        },
+        {
+          "id": 4,
+          "fingerprint": "v13:b6ea04e5-fdd8-53e8-ac04-a15c583a73cb",
+          "session_id": 2,
+          "set_date": "2026-11-24",
+          "started_at": null,
+          "exercise_id": "psa.ex.cable_chest_fly",
+          "exercise_name": "绳索夹胸",
+          "equipment": "cable",
+          "variation": null,
+          "side": null,
+          "set_number": 1,
+          "weight_kg": 30.0,
+          "reps": 12,
+          "rir": 2.0,
+          "rpe": null,
+          "warmup": 0,
+          "range_of_motion": null,
+          "notes": null,
+          "import_batch_id": null,
+          "set_uuid": "b6ea04e5-fdd8-53e8-ac04-a15c583a73cb",
+          "user_id": "local",
+          "revision": 1,
+          "catalog_id": "psa.ex.cable_chest_fly",
+          "definition_version": 1,
+          "catalog_mapping_status": "user_confirmed",
+          "session_exercise_id": "dc2a94e1-1c21-5b12-bae8-70c353f09b4c",
+          "condition_json": "{\"comparability_status\":\"comparability_unknown\",\"condition_key\":null,\"definition_version\":1,\"exercise_id\":\"psa.ex.cable_chest_fly\",\"load_basis\":\"plates_per_side_kg\",\"load_basis_confirmed\":true,\"measurement_mode\":\"repetitions\",\"missing_comparability_fields\":[\"equipment_instance_id\",\"side\",\"repetition_semantics\",\"rom_protocol\",\"mechanically_relevant_settings\"],\"user_id\":\"local\"}",
+          "condition_key": null,
+          "comparability_status": "comparability_unknown",
+          "planned_json": "{}",
+          "completion_state": "completed",
+          "set_type": "work",
+          "load_value": "30",
+          "load_unit": "kg",
+          "load_basis": "plates_per_side_kg",
+          "legacy_raw_value": null,
+          "body_mass_kg": null,
+          "added_load_kg": null,
+          "assistance_value": null,
+          "duration_s": null,
+          "distance_m": null,
+          "rir_qualifier": null,
+          "rpe_scale": null,
+          "stop_reason": null,
+          "repetition_semantics": null,
+          "rest_actual_s": null,
+          "rest_derivation_json": "{\"algorithm_version\":\"adjacent_endpoints_v2\",\"current_started_at\":null,\"previous_ended_at\":null,\"previous_set_uuid\":null,\"reason\":\"missing_current_start\"}",
+          "rest_recorded_s": null,
+          "rest_recorded_method": null,
+          "ended_at": "2026-11-24T09:01:00.364073+08:00",
+          "recorded_at": "2026-11-30T01:26:19.531461+00:00",
+          "available_at": "2026-11-30T01:26:19.531461+00:00",
+          "source_method": "manual",
+          "source_record_id": null,
+          "pain_flag": null,
+          "quality_note": null,
+          "quality_status": null,
+          "relation_kind": null,
+          "relation_group_id": null,
+          "parent_set_uuid": null,
+          "reference_set": null,
+          "reference_declared_at": null,
+          "reference_selection_json": null,
+          "deleted_at": null,
+          "condition": {
+            "comparability_status": "comparability_unknown",
+            "condition_key": null,
+            "definition_version": 1,
+            "exercise_id": "psa.ex.cable_chest_fly",
+            "load_basis": "plates_per_side_kg",
+            "load_basis_confirmed": true,
+            "measurement_mode": "repetitions",
+            "missing_comparability_fields": [
+              "equipment_instance_id",
+              "side",
+              "repetition_semantics",
+              "rom_protocol",
+              "mechanically_relevant_settings"
+            ],
+            "user_id": "local"
+          },
+          "planned": {},
+          "rest_derivation": {
+            "algorithm_version": "adjacent_endpoints_v2",
+            "current_started_at": null,
+            "previous_ended_at": null,
+            "previous_set_uuid": null,
+            "reason": "missing_current_start"
+          },
+          "reference_selection": null,
+          "reviewed_anatomy_snapshot": null
+        },
+        {
+          "id": 6,
+          "fingerprint": "v13:6b8d5539-3bb8-5141-bb09-bc2d87d17afb",
+          "session_id": 2,
+          "set_date": "2026-11-24",
+          "started_at": null,
+          "exercise_id": "psa.ex.cable_triceps_pushdown",
+          "exercise_name": "绳索肱三头下压",
+          "equipment": "cable",
+          "variation": null,
+          "side": null,
+          "set_number": 1,
+          "weight_kg": 30.0,
+          "reps": 12,
+          "rir": 2.0,
+          "rpe": null,
+          "warmup": 0,
+          "range_of_motion": null,
+          "notes": null,
+          "import_batch_id": null,
+          "set_uuid": "6b8d5539-3bb8-5141-bb09-bc2d87d17afb",
+          "user_id": "local",
+          "revision": 1,
+          "catalog_id": "psa.ex.cable_triceps_pushdown",
+          "definition_version": 1,
+          "catalog_mapping_status": "user_confirmed",
+          "session_exercise_id": "61a5814d-887d-5b09-8eed-39dff1aa0392",
+          "condition_json": "{\"comparability_status\":\"comparability_unknown\",\"condition_key\":null,\"definition_version\":1,\"exercise_id\":\"psa.ex.cable_triceps_pushdown\",\"load_basis\":\"plates_per_side_kg\",\"load_basis_confirmed\":true,\"measurement_mode\":\"repetitions\",\"missing_comparability_fields\":[\"equipment_instance_id\",\"side\",\"repetition_semantics\",\"rom_protocol\",\"mechanically_relevant_settings\"],\"user_id\":\"local\"}",
+          "condition_key": null,
+          "comparability_status": "comparability_unknown",
+          "planned_json": "{}",
+          "completion_state": "completed",
+          "set_type": "work",
+          "load_value": "30",
+          "load_unit": "kg",
+          "load_basis": "plates_per_side_kg",
+          "legacy_raw_value": null,
+          "body_mass_kg": null,
+          "added_load_kg": null,
+          "assistance_value": null,
+          "duration_s": null,
+          "distance_m": null,
+          "rir_qualifier": null,
+          "rpe_scale": null,
+          "stop_reason": null,
+          "repetition_semantics": null,
+          "rest_actual_s": null,
+          "rest_derivation_json": "{\"algorithm_version\":\"adjacent_endpoints_v2\",\"current_started_at\":null,\"previous_ended_at\":null,\"previous_set_uuid\":null,\"reason\":\"missing_current_start\"}",
+          "rest_recorded_s": null,
+          "rest_recorded_method": null,
+          "ended_at": "2026-11-24T09:01:00.364073+08:00",
+          "recorded_at": "2026-11-30T01:26:19.540449+00:00",
+          "available_at": "2026-11-30T01:26:19.540449+00:00",
+          "source_method": "manual",
+          "source_record_id": null,
+          "pain_flag": null,
+          "quality_note": null,
+          "quality_status": null,
+          "relation_kind": null,
+          "relation_group_id": null,
+          "parent_set_uuid": null,
+          "reference_set": null,
+          "reference_declared_at": null,
+          "reference_selection_json": null,
+          "deleted_at": null,
+          "condition": {
+            "comparability_status": "comparability_unknown",
+            "condition_key": null,
+            "definition_version": 1,
+            "exercise_id": "psa.ex.cable_triceps_pushdown",
+            "load_basis": "plates_per_side_kg",
+            "load_basis_confirmed": true,
+            "measurement_mode": "repetitions",
+            "missing_comparability_fields": [
+              "equipment_instance_id",
+              "side",
+              "repetition_semantics",
+              "rom_protocol",
+              "mechanically_relevant_settings"
+            ],
+            "user_id": "local"
+          },
+          "planned": {},
+          "rest_derivation": {
+            "algorithm_version": "adjacent_endpoints_v2",
+            "current_started_at": null,
+            "previous_ended_at": null,
+            "previous_set_uuid": null,
+            "reason": "missing_current_start"
+          },
+          "reference_selection": null,
+          "reviewed_anatomy_snapshot": null
+        },
+        {
+          "id": 2,
+          "fingerprint": "v13:8fb2a2a1-9a41-5a72-892f-6befafd42910",
+          "session_id": 2,
+          "set_date": "2026-11-24",
+          "started_at": null,
+          "exercise_id": "psa.ex.smith_incline_press",
+          "exercise_name": "上斜史密斯卧推",
+          "equipment": "smith",
+          "variation": null,
+          "side": null,
+          "set_number": 2,
+          "weight_kg": 30.0,
+          "reps": 9,
+          "rir": 2.0,
+          "rpe": null,
+          "warmup": 0,
+          "range_of_motion": null,
+          "notes": null,
+          "import_batch_id": null,
+          "set_uuid": "8fb2a2a1-9a41-5a72-892f-6befafd42910",
+          "user_id": "local",
+          "revision": 1,
+          "catalog_id": "psa.ex.smith_incline_press",
+          "definition_version": 1,
+          "catalog_mapping_status": "user_confirmed",
+          "session_exercise_id": "36b98c56-1b64-58f6-9d62-e73181e71b48",
+          "condition_json": "{\"comparability_status\":\"comparability_unknown\",\"condition_key\":null,\"definition_version\":1,\"exercise_id\":\"psa.ex.smith_incline_press\",\"load_basis\":\"plates_per_side_kg\",\"load_basis_confirmed\":true,\"measurement_mode\":\"repetitions\",\"missing_comparability_fields\":[\"equipment_instance_id\",\"side\",\"repetition_semantics\",\"rom_protocol\",\"mechanically_relevant_settings\"],\"user_id\":\"local\"}",
+          "condition_key": null,
+          "comparability_status": "comparability_unknown",
+          "planned_json": "{}",
+          "completion_state": "completed",
+          "set_type": "work",
+          "load_value": "30",
+          "load_unit": "kg",
+          "load_basis": "plates_per_side_kg",
+          "legacy_raw_value": null,
+          "body_mass_kg": null,
+          "added_load_kg": null,
+          "assistance_value": null,
+          "duration_s": null,
+          "distance_m": null,
+          "rir_qualifier": null,
+          "rpe_scale": null,
+          "stop_reason": null,
+          "repetition_semantics": null,
+          "rest_actual_s": null,
+          "rest_derivation_json": "{\"algorithm_version\":\"adjacent_endpoints_v2\",\"current_started_at\":null,\"previous_ended_at\":null,\"previous_set_uuid\":null,\"reason\":\"missing_current_start\"}",
+          "rest_recorded_s": null,
+          "rest_recorded_method": null,
+          "ended_at": "2026-11-24T09:02:00.364073+08:00",
+          "recorded_at": "2026-11-30T01:26:19.522510+00:00",
+          "available_at": "2026-11-30T01:26:19.522510+00:00",
+          "source_method": "manual",
+          "source_record_id": null,
+          "pain_flag": null,
+          "quality_note": null,
+          "quality_status": null,
+          "relation_kind": null,
+          "relation_group_id": null,
+          "parent_set_uuid": null,
+          "reference_set": null,
+          "reference_declared_at": null,
+          "reference_selection_json": null,
+          "deleted_at": null,
+          "condition": {
+            "comparability_status": "comparability_unknown",
+            "condition_key": null,
+            "definition_version": 1,
+            "exercise_id": "psa.ex.smith_incline_press",
+            "load_basis": "plates_per_side_kg",
+            "load_basis_confirmed": true,
+            "measurement_mode": "repetitions",
+            "missing_comparability_fields": [
+              "equipment_instance_id",
+              "side",
+              "repetition_semantics",
+              "rom_protocol",
+              "mechanically_relevant_settings"
+            ],
+            "user_id": "local"
+          },
+          "planned": {},
+          "rest_derivation": {
+            "algorithm_version": "adjacent_endpoints_v2",
+            "current_started_at": null,
+            "previous_ended_at": null,
+            "previous_set_uuid": null,
+            "reason": "missing_current_start"
+          },
+          "reference_selection": null,
+          "reviewed_anatomy_snapshot": null
+        },
+        {
+          "id": 5,
+          "fingerprint": "v13:167295cd-a63a-5e37-9ed8-5d9e24b534e9",
+          "session_id": 2,
+          "set_date": "2026-11-24",
+          "started_at": null,
+          "exercise_id": "psa.ex.cable_chest_fly",
+          "exercise_name": "绳索夹胸",
+          "equipment": "cable",
+          "variation": null,
+          "side": null,
+          "set_number": 2,
+          "weight_kg": 30.0,
+          "reps": 11,
+          "rir": 2.0,
+          "rpe": null,
+          "warmup": 0,
+          "range_of_motion": null,
+          "notes": null,
+          "import_batch_id": null,
+          "set_uuid": "167295cd-a63a-5e37-9ed8-5d9e24b534e9",
+          "user_id": "local",
+          "revision": 1,
+          "catalog_id": "psa.ex.cable_chest_fly",
+          "definition_version": 1,
+          "catalog_mapping_status": "user_confirmed",
+          "session_exercise_id": "dc2a94e1-1c21-5b12-bae8-70c353f09b4c",
+          "condition_json": "{\"comparability_status\":\"comparability_unknown\",\"condition_key\":null,\"definition_version\":1,\"exercise_id\":\"psa.ex.cable_chest_fly\",\"load_basis\":\"plates_per_side_kg\",\"load_basis_confirmed\":true,\"measurement_mode\":\"repetitions\",\"missing_comparability_fields\":[\"equipment_instance_id\",\"side\",\"repetition_semantics\",\"rom_protocol\",\"mechanically_relevant_settings\"],\"user_id\":\"local\"}",
+          "condition_key": null,
+          "comparability_status": "comparability_unknown",
+          "planned_json": "{}",
+          "completion_state": "completed",
+          "set_type": "work",
+          "load_value": "30",
+          "load_unit": "kg",
+          "load_basis": "plates_per_side_kg",
+          "legacy_raw_value": null,
+          "body_mass_kg": null,
+          "added_load_kg": null,
+          "assistance_value": null,
+          "duration_s": null,
+          "distance_m": null,
+          "rir_qualifier": null,
+          "rpe_scale": null,
+          "stop_reason": null,
+          "repetition_semantics": null,
+          "rest_actual_s": null,
+          "rest_derivation_json": "{\"algorithm_version\":\"adjacent_endpoints_v2\",\"current_started_at\":null,\"previous_ended_at\":null,\"previous_set_uuid\":null,\"reason\":\"missing_current_start\"}",
+          "rest_recorded_s": null,
+          "rest_recorded_method": null,
+          "ended_at": "2026-11-24T09:02:00.364073+08:00",
+          "recorded_at": "2026-11-30T01:26:19.534742+00:00",
+          "available_at": "2026-11-30T01:26:19.534742+00:00",
+          "source_method": "manual",
+          "source_record_id": null,
+          "pain_flag": null,
+          "quality_note": null,
+          "quality_status": null,
+          "relation_kind": null,
+          "relation_group_id": null,
+          "parent_set_uuid": null,
+          "reference_set": null,
+          "reference_declared_at": null,
+          "reference_selection_json": null,
+          "deleted_at": null,
+          "condition": {
+            "comparability_status": "comparability_unknown",
+            "condition_key": null,
+            "definition_version": 1,
+            "exercise_id": "psa.ex.cable_chest_fly",
+            "load_basis": "plates_per_side_kg",
+            "load_basis_confirmed": true,
+            "measurement_mode": "repetitions",
+            "missing_comparability_fields": [
+              "equipment_instance_id",
+              "side",
+              "repetition_semantics",
+              "rom_protocol",
+              "mechanically_relevant_settings"
+            ],
+            "user_id": "local"
+          },
+          "planned": {},
+          "rest_derivation": {
+            "algorithm_version": "adjacent_endpoints_v2",
+            "current_started_at": null,
+            "previous_ended_at": null,
+            "previous_set_uuid": null,
+            "reason": "missing_current_start"
+          },
+          "reference_selection": null,
+          "reviewed_anatomy_snapshot": null
+        },
+        {
+          "id": 7,
+          "fingerprint": "v13:50eef8b8-059a-5064-b332-2d59eff60146",
+          "session_id": 2,
+          "set_date": "2026-11-24",
+          "started_at": null,
+          "exercise_id": "psa.ex.cable_triceps_pushdown",
+          "exercise_name": "绳索肱三头下压",
+          "equipment": "cable",
+          "variation": null,
+          "side": null,
+          "set_number": 2,
+          "weight_kg": 30.0,
+          "reps": 10,
+          "rir": 2.0,
+          "rpe": null,
+          "warmup": 0,
+          "range_of_motion": null,
+          "notes": null,
+          "import_batch_id": null,
+          "set_uuid": "50eef8b8-059a-5064-b332-2d59eff60146",
+          "user_id": "local",
+          "revision": 1,
+          "catalog_id": "psa.ex.cable_triceps_pushdown",
+          "definition_version": 1,
+          "catalog_mapping_status": "user_confirmed",
+          "session_exercise_id": "61a5814d-887d-5b09-8eed-39dff1aa0392",
+          "condition_json": "{\"comparability_status\":\"comparability_unknown\",\"condition_key\":null,\"definition_version\":1,\"exercise_id\":\"psa.ex.cable_triceps_pushdown\",\"load_basis\":\"plates_per_side_kg\",\"load_basis_confirmed\":true,\"measurement_mode\":\"repetitions\",\"missing_comparability_fields\":[\"equipment_instance_id\",\"side\",\"repetition_semantics\",\"rom_protocol\",\"mechanically_relevant_settings\"],\"user_id\":\"local\"}",
+          "condition_key": null,
+          "comparability_status": "comparability_unknown",
+          "planned_json": "{}",
+          "completion_state": "completed",
+          "set_type": "work",
+          "load_value": "30",
+          "load_unit": "kg",
+          "load_basis": "plates_per_side_kg",
+          "legacy_raw_value": null,
+          "body_mass_kg": null,
+          "added_load_kg": null,
+          "assistance_value": null,
+          "duration_s": null,
+          "distance_m": null,
+          "rir_qualifier": null,
+          "rpe_scale": null,
+          "stop_reason": null,
+          "repetition_semantics": null,
+          "rest_actual_s": null,
+          "rest_derivation_json": "{\"algorithm_version\":\"adjacent_endpoints_v2\",\"current_started_at\":null,\"previous_ended_at\":null,\"previous_set_uuid\":null,\"reason\":\"missing_current_start\"}",
+          "rest_recorded_s": null,
+          "rest_recorded_method": null,
+          "ended_at": "2026-11-24T09:02:00.364073+08:00",
+          "recorded_at": "2026-11-30T01:26:19.544070+00:00",
+          "available_at": "2026-11-30T01:26:19.544070+00:00",
+          "source_method": "manual",
+          "source_record_id": null,
+          "pain_flag": null,
+          "quality_note": null,
+          "quality_status": null,
+          "relation_kind": null,
+          "relation_group_id": null,
+          "parent_set_uuid": null,
+          "reference_set": null,
+          "reference_declared_at": null,
+          "reference_selection_json": null,
+          "deleted_at": null,
+          "condition": {
+            "comparability_status": "comparability_unknown",
+            "condition_key": null,
+            "definition_version": 1,
+            "exercise_id": "psa.ex.cable_triceps_pushdown",
+            "load_basis": "plates_per_side_kg",
+            "load_basis_confirmed": true,
+            "measurement_mode": "repetitions",
+            "missing_comparability_fields": [
+              "equipment_instance_id",
+              "side",
+              "repetition_semantics",
+              "rom_protocol",
+              "mechanically_relevant_settings"
+            ],
+            "user_id": "local"
+          },
+          "planned": {},
+          "rest_derivation": {
+            "algorithm_version": "adjacent_endpoints_v2",
+            "current_started_at": null,
+            "previous_ended_at": null,
+            "previous_set_uuid": null,
+            "reason": "missing_current_start"
+          },
+          "reference_selection": null,
+          "reviewed_anatomy_snapshot": null
+        },
+        {
+          "id": 3,
+          "fingerprint": "v13:5b693f64-86b2-5d5b-b374-ad80b1bcbf8f",
+          "session_id": 2,
+          "set_date": "2026-11-24",
+          "started_at": null,
+          "exercise_id": "psa.ex.smith_incline_press",
+          "exercise_name": "上斜史密斯卧推",
+          "equipment": "smith",
+          "variation": null,
+          "side": null,
+          "set_number": 3,
+          "weight_kg": 30.0,
+          "reps": 8,
+          "rir": 2.0,
+          "rpe": null,
+          "warmup": 0,
+          "range_of_motion": null,
+          "notes": null,
+          "import_batch_id": null,
+          "set_uuid": "5b693f64-86b2-5d5b-b374-ad80b1bcbf8f",
+          "user_id": "local",
+          "revision": 1,
+          "catalog_id": "psa.ex.smith_incline_press",
+          "definition_version": 1,
+          "catalog_mapping_status": "user_confirmed",
+          "session_exercise_id": "36b98c56-1b64-58f6-9d62-e73181e71b48",
+          "condition_json": "{\"comparability_status\":\"comparability_unknown\",\"condition_key\":null,\"definition_version\":1,\"exercise_id\":\"psa.ex.smith_incline_press\",\"load_basis\":\"plates_per_side_kg\",\"load_basis_confirmed\":true,\"measurement_mode\":\"repetitions\",\"missing_comparability_fields\":[\"equipment_instance_id\",\"side\",\"repetition_semantics\",\"rom_protocol\",\"mechanically_relevant_settings\"],\"user_id\":\"local\"}",
+          "condition_key": null,
+          "comparability_status": "comparability_unknown",
+          "planned_json": "{}",
+          "completion_state": "completed",
+          "set_type": "work",
+          "load_value": "30",
+          "load_unit": "kg",
+          "load_basis": "plates_per_side_kg",
+          "legacy_raw_value": null,
+          "body_mass_kg": null,
+          "added_load_kg": null,
+          "assistance_value": null,
+          "duration_s": null,
+          "distance_m": null,
+          "rir_qualifier": null,
+          "rpe_scale": null,
+          "stop_reason": null,
+          "repetition_semantics": null,
+          "rest_actual_s": null,
+          "rest_derivation_json": "{\"algorithm_version\":\"adjacent_endpoints_v2\",\"current_started_at\":null,\"previous_ended_at\":null,\"previous_set_uuid\":null,\"reason\":\"missing_current_start\"}",
+          "rest_recorded_s": null,
+          "rest_recorded_method": null,
+          "ended_at": "2026-11-24T09:03:00.364073+08:00",
+          "recorded_at": "2026-11-30T01:26:19.525791+00:00",
+          "available_at": "2026-11-30T01:26:19.525791+00:00",
+          "source_method": "manual",
+          "source_record_id": null,
+          "pain_flag": null,
+          "quality_note": null,
+          "quality_status": null,
+          "relation_kind": null,
+          "relation_group_id": null,
+          "parent_set_uuid": null,
+          "reference_set": null,
+          "reference_declared_at": null,
+          "reference_selection_json": null,
+          "deleted_at": null,
+          "condition": {
+            "comparability_status": "comparability_unknown",
+            "condition_key": null,
+            "definition_version": 1,
+            "exercise_id": "psa.ex.smith_incline_press",
+            "load_basis": "plates_per_side_kg",
+            "load_basis_confirmed": true,
+            "measurement_mode": "repetitions",
+            "missing_comparability_fields": [
+              "equipment_instance_id",
+              "side",
+              "repetition_semantics",
+              "rom_protocol",
+              "mechanically_relevant_settings"
+            ],
+            "user_id": "local"
+          },
+          "planned": {},
+          "rest_derivation": {
+            "algorithm_version": "adjacent_endpoints_v2",
+            "current_started_at": null,
+            "previous_ended_at": null,
+            "previous_set_uuid": null,
+            "reason": "missing_current_start"
+          },
+          "reference_selection": null,
+          "reviewed_anatomy_snapshot": null
+        }
+      ],
+      "completed_sets": 7,
+      "rest_timer": null
+    },
+    "decoy_id": 1,
+    "date": "2026-11-24",
+    "today": "2026-11-30"
+  },
+  "completed": true,
+  "failure": null,
+  "results": {
+    "copy_timeout_same_id_retry": {
+      "status": "passed",
+      "command_id": "071771a8-4d68-4fe3-8d84-108e7ca8cd48",
+      "copied_sessions": 1
+    },
+    "one_click_double_delivery_single_draft_session": {
+      "status": "passed",
+      "session_id": 3,
+      "local_date": "2026-11-30",
+      "completed_sets": 0,
+      "expected_reps": [
+        [
+          10,
+          9,
+          8
+        ],
+        [
+          12,
+          11
+        ],
+        [
+          12,
+          10
+        ]
+      ]
+    },
+    "edit_second_set_refresh_and_complete": {
+      "status": "passed",
+      "old_reps": 9,
+      "today_reps": 10,
+      "rir": 2,
+      "source_unchanged": true,
+      "completed_sets": 1,
+      "draft_refresh": true
+    },
+    "continue_existing_without_merging": {
+      "status": "passed",
+      "session_id": 3
+    },
+    "separate_copy_preserves_original_draft": {
+      "status": "passed",
+      "original_active_id": 3,
+      "separate_id": 4
+    },
+    "geometry_copied-session": {
+      "status": "passed",
+      "measurements": [
+        {
+          "width": 288,
+          "viewport": 288,
+          "height": 2849,
+          "content": 2844.78125,
+          "scroll": [
+            {
+              "height": 2845,
+              "content": 2845,
+              "overflow": "visible"
+            },
+            {
+              "height": 2618,
+              "content": 2618,
+              "overflow": "visible"
+            }
+          ],
+          "inputs": [
+            {
+              "font": 16,
+              "right": 116.328125
+            },
+            {
+              "font": 16,
+              "right": 195.65625
+            },
+            {
+              "font": 16,
+              "right": 275
+            },
+            {
+              "font": 16,
+              "right": 116.328125
+            },
+            {
+              "font": 16,
+              "right": 195.65625
+            },
+            {
+              "font": 16,
+              "right": 275
+            },
+            {
+              "font": 16,
+              "right": 116.328125
+            },
+            {
+              "font": 16,
+              "right": 195.65625
+            },
+            {
+              "font": 16,
+              "right": 275
+            },
+            {
+              "font": 16,
+              "right": 116.328125
+            },
+            {
+              "font": 16,
+              "right": 195.65625
+            },
+            {
+              "font": 16,
+              "right": 275
+            },
+            {
+              "font": 16,
+              "right": 116.328125
+            },
+            {
+              "font": 16,
+              "right": 195.65625
+            },
+            {
+              "font": 16,
+              "right": 275
+            },
+            {
+              "font": 16,
+              "right": 116.328125
+            },
+            {
+              "font": 16,
+              "right": 195.65625
+            },
+            {
+              "font": 16,
+              "right": 275
+            },
+            {
+              "font": 16,
+              "right": 116.328125
+            },
+            {
+              "font": 16,
+              "right": 195.65625
+            },
+            {
+              "font": 16,
+              "right": 275
+            }
+          ],
+          "icons": [
+            {
+              "w": 20,
+              "h": 20
+            }
+          ]
+        },
+        {
+          "width": 343,
+          "viewport": 343,
+          "height": 2772,
+          "content": 2767.28125,
+          "scroll": [
+            {
+              "height": 2767,
+              "content": 2767,
+              "overflow": "visible"
+            },
+            {
+              "height": 2558,
+              "content": 2558,
+              "overflow": "visible"
+            }
+          ],
+          "inputs": [
+            {
+              "font": 16,
+              "right": 134.65625
+            },
+            {
+              "font": 16,
+              "right": 232.328125
+            },
+            {
+              "font": 16,
+              "right": 329.984375
+            },
+            {
+              "font": 16,
+              "right": 134.65625
+            },
+            {
+              "font": 16,
+              "right": 232.328125
+            },
+            {
+              "font": 16,
+              "right": 329.984375
+            },
+            {
+              "font": 16,
+              "right": 134.65625
+            },
+            {
+              "font": 16,
+              "right": 232.328125
+            },
+            {
+              "font": 16,
+              "right": 329.984375
+            },
+            {
+              "font": 16,
+              "right": 134.65625
+            },
+            {
+              "font": 16,
+              "right": 232.328125
+            },
+            {
+              "font": 16,
+              "right": 329.984375
+            },
+            {
+              "font": 16,
+              "right": 134.65625
+            },
+            {
+              "font": 16,
+              "right": 232.328125
+            },
+            {
+              "font": 16,
+              "right": 329.984375
+            },
+            {
+              "font": 16,
+              "right": 134.65625
+            },
+            {
+              "font": 16,
+              "right": 232.328125
+            },
+            {
+              "font": 16,
+              "right": 329.984375
+            },
+            {
+              "font": 16,
+              "right": 134.65625
+            },
+            {
+              "font": 16,
+              "right": 232.328125
+            },
+            {
+              "font": 16,
+              "right": 329.984375
+            }
+          ],
+          "icons": [
+            {
+              "w": 20,
+              "h": 20
+            }
+          ]
+        },
+        {
+          "width": 358,
+          "viewport": 358,
+          "height": 2783,
+          "content": 2778.671875,
+          "scroll": [
+            {
+              "height": 2779,
+              "content": 2779,
+              "overflow": "visible"
+            },
+            {
+              "height": 2567,
+              "content": 2567,
+              "overflow": "visible"
+            }
+          ],
+          "inputs": [
+            {
+              "font": 16,
+              "right": 139.65625
+            },
+            {
+              "font": 16,
+              "right": 242.328125
+            },
+            {
+              "font": 16,
+              "right": 344.984375
+            },
+            {
+              "font": 16,
+              "right": 139.65625
+            },
+            {
+              "font": 16,
+              "right": 242.328125
+            },
+            {
+              "font": 16,
+              "right": 344.984375
+            },
+            {
+              "font": 16,
+              "right": 139.65625
+            },
+            {
+              "font": 16,
+              "right": 242.328125
+            },
+            {
+              "font": 16,
+              "right": 344.984375
+            },
+            {
+              "font": 16,
+              "right": 139.65625
+            },
+            {
+              "font": 16,
+              "right": 242.328125
+            },
+            {
+              "font": 16,
+              "right": 344.984375
+            },
+            {
+              "font": 16,
+              "right": 139.65625
+            },
+            {
+              "font": 16,
+              "right": 242.328125
+            },
+            {
+              "font": 16,
+              "right": 344.984375
+            },
+            {
+              "font": 16,
+              "right": 139.65625
+            },
+            {
+              "font": 16,
+              "right": 242.328125
+            },
+            {
+              "font": 16,
+              "right": 344.984375
+            },
+            {
+              "font": 16,
+              "right": 139.65625
+            },
+            {
+              "font": 16,
+              "right": 242.328125
+            },
+            {
+              "font": 16,
+              "right": 344.984375
+            }
+          ],
+          "icons": [
+            {
+              "w": 20,
+              "h": 20
+            }
+          ]
+        },
+        {
+          "width": 398,
+          "viewport": 398,
+          "height": 2651,
+          "content": 2646.671875,
+          "scroll": [
+            {
+              "height": 2647,
+              "content": 2647,
+              "overflow": "visible"
+            },
+            {
+              "height": 2435,
+              "content": 2435,
+              "overflow": "visible"
+            }
+          ],
+          "inputs": [
+            {
+              "font": 16,
+              "right": 153
+            },
+            {
+              "font": 16,
+              "right": 269
+            },
+            {
+              "font": 16,
+              "right": 385
+            },
+            {
+              "font": 16,
+              "right": 153
+            },
+            {
+              "font": 16,
+              "right": 269
+            },
+            {
+              "font": 16,
+              "right": 385
+            },
+            {
+              "font": 16,
+              "right": 153
+            },
+            {
+              "font": 16,
+              "right": 269
+            },
+            {
+              "font": 16,
+              "right": 385
+            },
+            {
+              "font": 16,
+              "right": 153
+            },
+            {
+              "font": 16,
+              "right": 269
+            },
+            {
+              "font": 16,
+              "right": 385
+            },
+            {
+              "font": 16,
+              "right": 153
+            },
+            {
+              "font": 16,
+              "right": 269
+            },
+            {
+              "font": 16,
+              "right": 385
+            },
+            {
+              "font": 16,
+              "right": 153
+            },
+            {
+              "font": 16,
+              "right": 269
+            },
+            {
+              "font": 16,
+              "right": 385
+            },
+            {
+              "font": 16,
+              "right": 153
+            },
+            {
+              "font": 16,
+              "right": 269
+            },
+            {
+              "font": 16,
+              "right": 385
+            }
+          ],
+          "icons": [
+            {
+              "w": 20,
+              "h": 20
+            }
+          ]
+        },
+        {
+          "width": 720,
+          "viewport": 720,
+          "height": 2139,
+          "content": 2134.671875,
+          "scroll": [
+            {
+              "height": 2135,
+              "content": 2135,
+              "overflow": "visible"
+            },
+            {
+              "height": 1975,
+              "content": 1975,
+              "overflow": "visible"
+            }
+          ],
+          "inputs": [
+            {
+              "font": 16,
+              "right": 294.859375
+            },
+            {
+              "font": 16,
+              "right": 495.375
+            },
+            {
+              "font": 16,
+              "right": 656.984375
+            },
+            {
+              "font": 16,
+              "right": 294.859375
+            },
+            {
+              "font": 16,
+              "right": 495.375
+            },
+            {
+              "font": 16,
+              "right": 656.984375
+            },
+            {
+              "font": 16,
+              "right": 294.859375
+            },
+            {
+              "font": 16,
+              "right": 495.375
+            },
+            {
+              "font": 16,
+              "right": 656.984375
+            },
+            {
+              "font": 16,
+              "right": 294.859375
+            },
+            {
+              "font": 16,
+              "right": 495.375
+            },
+            {
+              "font": 16,
+              "right": 656.984375
+            },
+            {
+              "font": 16,
+              "right": 294.859375
+            },
+            {
+              "font": 16,
+              "right": 495.375
+            },
+            {
+              "font": 16,
+              "right": 656.984375
+            },
+            {
+              "font": 16,
+              "right": 294.859375
+            },
+            {
+              "font": 16,
+              "right": 495.375
+            },
+            {
+              "font": 16,
+              "right": 656.984375
+            },
+            {
+              "font": 16,
+              "right": 294.859375
+            },
+            {
+              "font": 16,
+              "right": 495.375
+            },
+            {
+              "font": 16,
+              "right": 656.984375
+            }
+          ],
+          "icons": [
+            {
+              "w": 20,
+              "h": 20
+            }
+          ]
+        },
+        {
+          "width": 1248,
+          "viewport": 1248,
+          "height": 2163,
+          "content": 2158.671875,
+          "scroll": [
+            {
+              "height": 2159,
+              "content": 2159,
+              "overflow": "visible"
+            },
+            {
+              "height": 1999,
+              "content": 1999,
+              "overflow": "visible"
+            }
+          ],
+          "inputs": [
+            {
+              "font": 16,
+              "right": 508.703125
+            },
+            {
+              "font": 16,
+              "right": 863.5625
+            },
+            {
+              "font": 16,
+              "right": 1167
+            },
+            {
+              "font": 16,
+              "right": 508.703125
+            },
+            {
+              "font": 16,
+              "right": 863.5625
+            },
+            {
+              "font": 16,
+              "right": 1167
+            },
+            {
+              "font": 16,
+              "right": 508.703125
+            },
+            {
+              "font": 16,
+              "right": 863.5625
+            },
+            {
+              "font": 16,
+              "right": 1167
+            },
+            {
+              "font": 16,
+              "right": 508.703125
+            },
+            {
+              "font": 16,
+              "right": 863.5625
+            },
+            {
+              "font": 16,
+              "right": 1167
+            },
+            {
+              "font": 16,
+              "right": 508.703125
+            },
+            {
+              "font": 16,
+              "right": 863.5625
+            },
+            {
+              "font": 16,
+              "right": 1167
+            },
+            {
+              "font": 16,
+              "right": 508.703125
+            },
+            {
+              "font": 16,
+              "right": 863.5625
+            },
+            {
+              "font": 16,
+              "right": 1167
+            },
+            {
+              "font": 16,
+              "right": 508.703125
+            },
+            {
+              "font": 16,
+              "right": 863.5625
+            },
+            {
+              "font": 16,
+              "right": 1167
+            }
+          ],
+          "icons": [
+            {
+              "w": 20,
+              "h": 20
+            }
+          ]
+        }
+      ]
+    },
+    "end_session_preserves_drafts_and_actual_facts": {
+      "status": "passed",
+      "ended_id": 4,
+      "completed_sets": 0
+    }
+  },
+  "browser_errors": [],
+  "source_before": {
+    "src/healthzip/ui/strength_component/workbench.js": "4324b1b6d3a424911377a9ff987a9d075e7ed985d65fb68b479ef015ec1f32b8",
+    "src/healthzip/ui/training_bridge.py": "493a11b167f9b64f07625dd7a022b228b41c8e9138ac6db56dce17c33b9f71fa",
+    "src/healthzip/training/service.py": "fee6264a82cfbe9de863f899ebde937b023e6df110a76ec4b3887995e776ef1a",
+    "tools/session_copy_browser.py": "b4fcf5c65512ace6eaf6186708abc77c816f877869ce16c674fd73bd944a709d"
+  },
+  "source_after": {
+    "src/healthzip/ui/strength_component/workbench.js": "4324b1b6d3a424911377a9ff987a9d075e7ed985d65fb68b479ef015ec1f32b8",
+    "src/healthzip/ui/training_bridge.py": "493a11b167f9b64f07625dd7a022b228b41c8e9138ac6db56dce17c33b9f71fa",
+    "src/healthzip/training/service.py": "fee6264a82cfbe9de863f899ebde937b023e6df110a76ec4b3887995e776ef1a",
+    "tools/session_copy_browser.py": "b4fcf5c65512ace6eaf6186708abc77c816f877869ce16c674fd73bd944a709d"
+  },
+  "physical_safari_tested": false
+}

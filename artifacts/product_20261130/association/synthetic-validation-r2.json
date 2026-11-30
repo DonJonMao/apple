@@ -1,0 +1,406 @@
+{
+  "verification_scope": "simulation_only",
+  "verified": "指定合成记录中的条件关联方向、时间混淆及资料不足时的降级；不是独立支持票数。",
+  "not_validated": [
+    "人体效度",
+    "当前设备的个人误差",
+    "个人预测误差",
+    "训练处方"
+  ],
+  "privacy": "合成记录；未读私人数据库；无网络/外部模型。",
+  "model": "SDNN 与经过时间、已记录睡眠事件时长；按实际日间隔处理残差相关。",
+  "unadjusted_factors": [
+    "实际训练",
+    "压力",
+    "感染",
+    "其他未观测生活因素"
+  ],
+  "python": "3.11.7",
+  "source_sha256": {
+    "src/healthzip/analytics/body_questions.py": "edcdec3a9a20b65db2effa14b766da8b61e13e1dac431bb1860552f7d0cb216b",
+    "src/healthzip/analytics/body_metrics.py": "e18d967718e8afcfb4bda920efd1771ee1a896598e5c2ec68927e607ffc6d64b",
+    "src/healthzip/science/calendar_trend.py": "99c860b459749b3e93612baae3c9722e5f4dc64e1339c1944b8d1f2c033558f7",
+    "tests/science/test_product_period_context.py": "8bbec96a0ab3a881c2e994f48078a39a28a8d44b5c0804caba03192e126dd207",
+    "tests/science/test_repair_association_training.py": "66e89caead228f5c0a5dce93b25cc1dfba33bd6fdd59097ddca1981c6e760f85",
+    "tools/product_association_validation.py": "5260250e5066c1d177e5f4e44606cbe3489bbb2478651df48d2bdf34d5238727"
+  },
+  "scenarios": {
+    "positive": {
+      "known_synthetic_coefficient": 4.3,
+      "status": "estimated",
+      "groups": [
+        {
+          "status": "estimated",
+          "direction": "positive",
+          "coefficient_ms_per_sleep_hour": 4.470302316629396,
+          "interval": [
+            4.200502617378887,
+            4.737719976889695
+          ],
+          "reason": null,
+          "paired_dates": 132,
+          "scope": [
+            "2024-02-03",
+            "2024-06-13"
+          ],
+          "identity": {
+            "source": "独立设备甲",
+            "device": "设备 独立设备甲",
+            "protocol": "晨起坐姿",
+            "source_version": "test-3",
+            "measurement_signature": "7df4dfd6052adb0aea235ab671d65dd8f11167564731a687380e1792e56f1e94",
+            "sleep_source": {
+              "source": "独立设备甲",
+              "device": "设备 独立设备甲",
+              "protocol": "晨起坐姿",
+              "source_version": "test-3"
+            },
+            "known_conditions": {
+              "sampling_mode": [
+                "active"
+              ],
+              "posture": [
+                "seated"
+              ]
+            },
+            "timezone": "Asia/Shanghai",
+            "sleep_definition": "observed_sleep_event",
+            "time_band": {
+              "start_hour": 6,
+              "end_hour": 12,
+              "basis": "product_six_hour_start_time_bucket_not_equivalent_physiology"
+            },
+            "actual_local_time_range": [
+              "07:40:00",
+              "07:44:00"
+            ],
+            "date_range": [
+              "2024-02-03",
+              "2024-06-13"
+            ],
+            "paired_dates": 132,
+            "paired_observations": 132,
+            "sdnn_sample_count": 132
+          },
+          "max_gap_days": 1
+        }
+      ],
+      "unmatched_count": 0,
+      "unmatched_reasons": {}
+    },
+    "negative": {
+      "known_synthetic_coefficient": -3.7,
+      "status": "estimated",
+      "groups": [
+        {
+          "status": "estimated",
+          "direction": "negative",
+          "coefficient_ms_per_sleep_hour": -3.5296976833675946,
+          "interval": [
+            -3.7994973826211162,
+            -3.2622800231104936
+          ],
+          "reason": null,
+          "paired_dates": 132,
+          "scope": [
+            "2024-02-03",
+            "2024-06-13"
+          ],
+          "identity": {
+            "source": "独立设备甲",
+            "device": "设备 独立设备甲",
+            "protocol": "晨起坐姿",
+            "source_version": "test-3",
+            "measurement_signature": "7df4dfd6052adb0aea235ab671d65dd8f11167564731a687380e1792e56f1e94",
+            "sleep_source": {
+              "source": "独立设备甲",
+              "device": "设备 独立设备甲",
+              "protocol": "晨起坐姿",
+              "source_version": "test-3"
+            },
+            "known_conditions": {
+              "sampling_mode": [
+                "active"
+              ],
+              "posture": [
+                "seated"
+              ]
+            },
+            "timezone": "Asia/Shanghai",
+            "sleep_definition": "observed_sleep_event",
+            "time_band": {
+              "start_hour": 6,
+              "end_hour": 12,
+              "basis": "product_six_hour_start_time_bucket_not_equivalent_physiology"
+            },
+            "actual_local_time_range": [
+              "07:40:00",
+              "07:44:00"
+            ],
+            "date_range": [
+              "2024-02-03",
+              "2024-06-13"
+            ],
+            "paired_dates": 132,
+            "paired_observations": 132,
+            "sdnn_sample_count": 132
+          },
+          "max_gap_days": 1
+        }
+      ],
+      "unmatched_count": 0,
+      "unmatched_reasons": {}
+    },
+    "zero": {
+      "known_synthetic_coefficient": 0,
+      "status": "estimated",
+      "groups": [
+        {
+          "status": "estimated",
+          "direction": "uncertain",
+          "coefficient_ms_per_sleep_hour": 0.17030231663257592,
+          "interval": [
+            -0.0994973826211085,
+            0.43771997689078657
+          ],
+          "reason": null,
+          "paired_dates": 132,
+          "scope": [
+            "2024-02-03",
+            "2024-06-13"
+          ],
+          "identity": {
+            "source": "独立设备甲",
+            "device": "设备 独立设备甲",
+            "protocol": "晨起坐姿",
+            "source_version": "test-3",
+            "measurement_signature": "7df4dfd6052adb0aea235ab671d65dd8f11167564731a687380e1792e56f1e94",
+            "sleep_source": {
+              "source": "独立设备甲",
+              "device": "设备 独立设备甲",
+              "protocol": "晨起坐姿",
+              "source_version": "test-3"
+            },
+            "known_conditions": {
+              "sampling_mode": [
+                "active"
+              ],
+              "posture": [
+                "seated"
+              ]
+            },
+            "timezone": "Asia/Shanghai",
+            "sleep_definition": "observed_sleep_event",
+            "time_band": {
+              "start_hour": 6,
+              "end_hour": 12,
+              "basis": "product_six_hour_start_time_bucket_not_equivalent_physiology"
+            },
+            "actual_local_time_range": [
+              "07:40:00",
+              "07:44:00"
+            ],
+            "date_range": [
+              "2024-02-03",
+              "2024-06-13"
+            ],
+            "paired_dates": 132,
+            "paired_observations": 132,
+            "sdnn_sample_count": 132
+          },
+          "max_gap_days": 1
+        }
+      ],
+      "unmatched_count": 0,
+      "unmatched_reasons": {}
+    },
+    "time_confounding": {
+      "status": "descriptive_only",
+      "groups": [
+        {
+          "status": "descriptive_only",
+          "direction": "not_estimable",
+          "coefficient_ms_per_sleep_hour": null,
+          "interval": null,
+          "reason": "前后时段因素水平没有重叠，无法区分因素与时间。",
+          "paired_dates": 132,
+          "scope": [
+            "2024-02-03",
+            "2024-06-13"
+          ],
+          "identity": {
+            "source": "独立设备甲",
+            "device": "设备 独立设备甲",
+            "protocol": "晨起坐姿",
+            "source_version": "test-3",
+            "measurement_signature": "7df4dfd6052adb0aea235ab671d65dd8f11167564731a687380e1792e56f1e94",
+            "sleep_source": {
+              "source": "独立设备甲",
+              "device": "设备 独立设备甲",
+              "protocol": "晨起坐姿",
+              "source_version": "test-3"
+            },
+            "known_conditions": {
+              "sampling_mode": [
+                "active"
+              ],
+              "posture": [
+                "seated"
+              ]
+            },
+            "timezone": "Asia/Shanghai",
+            "sleep_definition": "observed_sleep_event",
+            "time_band": {
+              "start_hour": 6,
+              "end_hour": 12,
+              "basis": "product_six_hour_start_time_bucket_not_equivalent_physiology"
+            },
+            "actual_local_time_range": [
+              "07:40:00",
+              "07:44:00"
+            ],
+            "date_range": [
+              "2024-02-03",
+              "2024-06-13"
+            ],
+            "paired_dates": 132,
+            "paired_observations": 132,
+            "sdnn_sample_count": 132
+          },
+          "max_gap_days": null
+        }
+      ],
+      "unmatched_count": 0,
+      "unmatched_reasons": {}
+    },
+    "structured_missingness": {
+      "status": "estimated",
+      "groups": [
+        {
+          "status": "estimated",
+          "direction": "negative",
+          "coefficient_ms_per_sleep_hour": -3.600929761731029,
+          "interval": [
+            -3.9239602788933325,
+            -3.281978546731122
+          ],
+          "reason": null,
+          "paired_dates": 102,
+          "scope": [
+            "2024-02-03",
+            "2024-06-13"
+          ],
+          "identity": {
+            "source": "独立设备甲",
+            "device": "设备 独立设备甲",
+            "protocol": "晨起坐姿",
+            "source_version": "test-3",
+            "measurement_signature": "7df4dfd6052adb0aea235ab671d65dd8f11167564731a687380e1792e56f1e94",
+            "sleep_source": {
+              "source": "独立设备甲",
+              "device": "设备 独立设备甲",
+              "protocol": "晨起坐姿",
+              "source_version": "test-3"
+            },
+            "known_conditions": {
+              "sampling_mode": [
+                "active"
+              ],
+              "posture": [
+                "seated"
+              ]
+            },
+            "timezone": "Asia/Shanghai",
+            "sleep_definition": "observed_sleep_event",
+            "time_band": {
+              "start_hour": 6,
+              "end_hour": 12,
+              "basis": "product_six_hour_start_time_bucket_not_equivalent_physiology"
+            },
+            "actual_local_time_range": [
+              "07:40:00",
+              "07:44:00"
+            ],
+            "date_range": [
+              "2024-02-03",
+              "2024-06-13"
+            ],
+            "paired_dates": 102,
+            "paired_observations": 102,
+            "sdnn_sample_count": 102
+          },
+          "max_gap_days": 4
+        }
+      ],
+      "unmatched_count": 0,
+      "unmatched_reasons": {}
+    },
+    "unknown_protocol": {
+      "status": "descriptive_only",
+      "groups": [
+        {
+          "status": "descriptive_only",
+          "direction": "not_estimable",
+          "coefficient_ms_per_sleep_hour": null,
+          "interval": null,
+          "reason": "SDNN 记录协议未知，已知情境不能代替协议；仅保留实际配对。",
+          "paired_dates": 102,
+          "scope": [
+            "2024-02-03",
+            "2024-06-13"
+          ],
+          "identity": {
+            "source": "独立设备甲",
+            "device": "设备 独立设备甲",
+            "protocol": "context:posture-only",
+            "source_version": "test-3",
+            "measurement_signature": "7df4dfd6052adb0aea235ab671d65dd8f11167564731a687380e1792e56f1e94",
+            "sleep_source": {
+              "source": "独立设备甲",
+              "device": "设备 独立设备甲",
+              "protocol": "晨起坐姿",
+              "source_version": "test-3"
+            },
+            "known_conditions": {
+              "sampling_mode": [
+                "active"
+              ],
+              "posture": [
+                "seated"
+              ]
+            },
+            "timezone": "Asia/Shanghai",
+            "sleep_definition": "observed_sleep_event",
+            "time_band": {
+              "start_hour": 6,
+              "end_hour": 12,
+              "basis": "product_six_hour_start_time_bucket_not_equivalent_physiology"
+            },
+            "actual_local_time_range": [
+              "07:40:00",
+              "07:44:00"
+            ],
+            "date_range": [
+              "2024-02-03",
+              "2024-06-13"
+            ],
+            "paired_dates": 102,
+            "paired_observations": 102,
+            "sdnn_sample_count": 102
+          },
+          "max_gap_days": null
+        }
+      ],
+      "unmatched_count": 0,
+      "unmatched_reasons": {}
+    },
+    "multiple_sleep_sources": {
+      "status": "descriptive_only",
+      "groups": [],
+      "unmatched_count": 132,
+      "unmatched_reasons": {
+        "可选睡眠来源不唯一": 132
+      }
+    }
+  }
+}

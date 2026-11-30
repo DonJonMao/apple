@@ -1,0 +1,36 @@
+{
+  "source_commit": "c307da5b2c22edefb29095d107d8a5cf156aca78",
+  "synthetic_only": true,
+  "original_fixture": "/tmp/healthzip-product-benchmark/synthetic-100000.sqlite3",
+  "isolated_workspace": "/home/sn_maozhifang/apple/.local/product-20261130/tmp/healthzip-pending-navigation-2prz4bnb",
+  "counts": {
+    "health_sample_count": 100001,
+    "training_set_count": 10000,
+    "full_report_count_before": 0
+  },
+  "scope": "Functional real-navigation acceptance only; timing is not formal latency measurement",
+  "wrapper_sha256": "996b7bce0f098ba0755b172af76e690f1905fcf6a657fc3ddc14bf8fbe810d97",
+  "checks": [
+    "actual_running_future_pending_and_no_completed_report"
+  ],
+  "before_navigation": {
+    "workspace": "review",
+    "pid": 3191294,
+    "observed_monotonic": 47003882.51290384,
+    "jobs": [
+      {
+        "slot": "period_report_job:/home/sn_maozhifang/apple/.local/product-20261130/tmp/healthzip-pending-navigation-2prz4bnb/.local/healthzip.sqlite3:Asia/Shanghai:week:8",
+        "key": "period-report:9c3db4071979e62b75069b963a2bd59e652158d2e8dfed225adb1733ec5ccfe4",
+        "status": "pending",
+        "future_present": true,
+        "future_running": true,
+        "future_done": false,
+        "created_monotonic": 47003882.41002066,
+        "stage": "读取本期事实",
+        "report_id": null
+      }
+    ]
+  },
+  "status": "failed",
+  "failure": "TimeoutError('Locator.check: Timeout 30000ms exceeded.\\nCall log:\\n  - waiting for get_by_role(\"radio\", name=\"总览\", exact=True)\\n    - locator resolved to <input title=\"\" value=\"0\" type=\"radio\" tabindex=\"-1\" data-react-aria-pressable=\"true\" name=\"react-aria3726872490-:r16:\"/>\\n  - attempting click action\\n    - waiting for element to be visible, enabled and stable\\n    - element is visible, enabled and stable\\n    - scrolling into view if needed\\n    - done scrolling\\n    - <p>总览</p> from <div class=\"st-emotion-cache-19nzcwv ex50key3\">…</div> subtree intercepts pointer events\\n  - retrying click action\\n    - waiting for element to be visible, enabled and stable\\n    - element is visible, enabled and stable\\n    - scrolling into view if needed\\n    - done scrolling\\n    - <div height=\"auto\" direction=\"column\" data-testid=\"stVerticalBlock\" class=\"stVerticalBlock st-emotion-cache-1a7fwqm e399r293\">…</div> intercepts pointer events\\n  - retrying click action\\n    - waiting 20ms\\n    - waiting for element to be visible, enabled and stable\\n    - element is visible, enabled and stable\\n    - scrolling into view if needed\\n    - done scrolling\\n    - <label data-rac=\"\" data-testid=\"stRadioOption\" data-react-aria-pressable=\"true\" class=\"st-emotion-cache-v3hjfx ex50key2\">…</label> intercepts pointer events\\n  2 × retrying click action\\n      - waiting 100ms\\n      - waiting for element to be visible, enabled and stable\\n      - element is visible, enabled and stable\\n      - scrolling into view if needed\\n      - done scrolling\\n      - <p>总览</p> from <div class=\"st-emotion-cache-19nzcwv ex50key3\">…</div> subtree intercepts pointer events\\n  14 × retrying click action\\n       - waiting 500ms\\n       - waiting for element to be visible, enabled and stable\\n       - element is visible, enabled and stable\\n       - scrolling into view if needed\\n       - done scrolling\\n       - <div height=\"auto\" direction=\"column\" data-testid=\"stVerticalBlock\" class=\"stVerticalBlock st-emotion-cache-1a7fwqm e399r293\">…</div> intercepts pointer events\\n     - retrying click action\\n       - waiting 500ms\\n       - waiting for element to be visible, enabled and stable\\n       - element is visible, enabled and stable\\n       - scrolling into view if needed\\n       - done scrolling\\n       - <label data-rac=\"\" data-testid=\"stRadioOption\" data-react-aria-pressable=\"true\" class=\"st-emotion-cache-v3hjfx ex50key2\">…</label> intercepts pointer events\\n     - retrying click action\\n       - waiting 500ms\\n       - waiting for element to be visible, enabled and stable\\n       - element is visible, enabled and stable\\n       - scrolling into view if needed\\n       - done scrolling\\n       - <p>总览</p> from <div class=\"st-emotion-cache-19nzcwv ex50key3\">…</div> subtree intercepts pointer events\\n     - retrying click action\\n       - waiting 500ms\\n       - waiting for element to be visible, enabled and stable\\n       - element is visible, enabled and stable\\n       - scrolling into view if needed\\n       - done scrolling\\n       - <p>总览</p> from <div class=\"st-emotion-cache-19nzcwv ex50key3\">…</div> subtree intercepts pointer events\\n  - retrying click action\\n    - waiting 500ms\\n    - waiting for element to be visible, enabled and stable\\n    - element is visible, enabled and stable\\n    - scrolling into view if needed\\n    - done scrolling\\n    - <div height=\"auto\" direction=\"column\" data-testid=\"stVerticalBlock\" class=\"stVerticalBlock st-emotion-cache-1a7fwqm e399r293\">…</div> intercepts pointer events\\n  - retrying click action\\n    - waiting 500ms\\n')"
+}

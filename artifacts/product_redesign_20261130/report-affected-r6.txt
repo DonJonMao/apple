@@ -1,0 +1,3135 @@
+...........................................................FFEEEEEEEEEEE [ 87%]
+EEEEEEEEEE                                                               [100%]
+==================================== ERRORS ====================================
+_ ERROR at setup of test_initializing_empty_training_clock_does_not_mark_a_fresh_report_stale _
+
+self = PosixPath('/tmp/pytest-of-sn_maozhifang/pytest-1169/test_initializing_empty_traini19')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           OSError: [Errno 28] No space left on device: '/tmp/pytest-of-sn_maozhifang/pytest-1169/test_initializing_empty_traini19'
+
+../anaconda3/lib/python3.11/pathlib.py:1116: OSError
+
+The above exception was the direct cause of the following exception:
+
+cls = <class '_pytest.runner.CallInfo'>
+func = <function call_and_report.<locals>.<lambda> at 0xffff9cacce00>
+when = 'setup'
+reraise = (<class '_pytest.outcomes.Exit'>, <class 'KeyboardInterrupt'>)
+
+    @classmethod
+    def from_call(
+        cls,
+        func: Callable[[], TResult],
+        when: Literal["collect", "setup", "call", "teardown"],
+        reraise: type[BaseException] | tuple[type[BaseException], ...] | None = None,
+    ) -> CallInfo[TResult]:
+        """Call func, wrapping the result in a CallInfo.
+    
+        :param func:
+            The function to call. Called without arguments.
+        :type func: Callable[[], _pytest.runner.TResult]
+        :param when:
+            The phase in which the function is called.
+        :param reraise:
+            Exception or exceptions that shall propagate if raised by the
+            function, instead of being wrapped in the CallInfo.
+        """
+        excinfo = None
+        instant = timing.Instant()
+        try:
+>           result: TResult | None = func()
+                                     ^^^^^^
+
+.venv/lib/python3.11/site-packages/_pytest/runner.py:361: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+.venv/lib/python3.11/site-packages/_pytest/runner.py:250: in <lambda>
+    lambda: runtest_hook(item=item, **kwds),
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/pluggy/_caller.py:197: in __call__
+    return self._hookexec(
+.venv/lib/python3.11/site-packages/pluggy/_manager.py:183: in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/_pytest/logging.py:871: in pytest_runtest_setup
+    yield
+.venv/lib/python3.11/site-packages/_pytest/capture.py:901: in pytest_runtest_setup
+    return (yield)
+            ^^^^^
+.venv/lib/python3.11/site-packages/_pytest/runner.py:170: in pytest_runtest_setup
+    item.session._setupstate.setup(item)
+.venv/lib/python3.11/site-packages/_pytest/runner.py:536: in setup
+    col.setup()
+.venv/lib/python3.11/site-packages/_pytest/python.py:1801: in setup
+    self._request._fillfixtures()
+.venv/lib/python3.11/site-packages/_pytest/fixtures.py:877: in _fillfixtures
+    item.funcargs[argname] = self.getfixturevalue(argname)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/_pytest/fixtures.py:701: in getfixturevalue
+    fixturedef = self._get_active_fixturedef(argname)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/_pytest/fixtures.py:797: in _get_active_fixturedef
+    fixturedef.execute(request=subrequest)
+.venv/lib/python3.11/site-packages/_pytest/fixtures.py:1301: in execute
+    result: FixtureValue = ihook.pytest_fixture_setup(
+.venv/lib/python3.11/site-packages/pluggy/_caller.py:197: in __call__
+    return self._hookexec(
+.venv/lib/python3.11/site-packages/pluggy/_manager.py:183: in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/pluggy/_execution.py:64: in run_old_style_hookwrapper
+    return result.get_result()
+           ^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/pluggy/_execution.py:49: in run_old_style_hookwrapper
+    res = yield
+          ^^^^^
+.venv/lib/python3.11/site-packages/_pytest/setuponly.py:36: in pytest_fixture_setup
+    return (yield)
+            ^^^^^
+.venv/lib/python3.11/site-packages/_pytest/fixtures.py:1407: in pytest_fixture_setup
+    result = call_fixture_func(fixturefunc, request, kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/_pytest/fixtures.py:1067: in call_fixture_func
+    fixture_result = next(generator)
+                     ^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/_pytest/tmpdir.py:338: in tmp_path
+    path = _mk_tmp(request, tmp_path_factory)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/_pytest/tmpdir.py:325: in _mk_tmp
+    return factory.mktemp(name, numbered=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/_pytest/tmpdir.py:143: in mktemp
+    p = self._make_counted_dir(basename)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0xffffa175a050>, _basetemp=PosixPath('/tmp/pytest-of-sn_maozhifang/pytest-1169'), _retention_count=3, _retention_policy='all')
+prefix = 'test_initializing_empty_traini'
+
+    def _make_counted_dir(self, prefix: str) -> Path:
+        """Create ``<prefix><n>`` in basetemp, using a per-prefix counter.
+    
+        Counting starts at 0 without listing basetemp, as basetemp is created
+        by this factory. mkdir decides uniqueness:
+        names it fails on are skipped, a run of 10 failures makes basetemp be
+        listed once to jump past it, and 20 failures raise OSError.
+        """
+        root = self.getbasetemp()
+        key = prefix.lower()
+        number = self._next_number.get(key, 0)
+        collisions = 0
+        while True:
+            path = root.joinpath(f"{prefix}{number}")
+            try:
+                path.mkdir(mode=0o700)
+            except OSError as e:
+                # Usually FileExistsError; on Windows also PermissionError for
+                # a name that is still being deleted.
+                collisions += 1
+                if collisions == 10:
+                    listed = max(
+                        map(parse_num, find_suffixes(root, prefix)), default=-1
+                    )
+                    number = max(number, listed) + 1
+                elif collisions == 20:
+>                   raise OSError(
+                        f"could not create numbered dir with prefix {prefix} in {root}"
+                        f" after {collisions} tries"
+                    ) from e
+E                   OSError: could not create numbered dir with prefix test_initializing_empty_traini in /tmp/pytest-of-sn_maozhifang/pytest-1169 after 20 tries
+
+.venv/lib/python3.11/site-packages/_pytest/tmpdir.py:173: OSError
+_ ERROR at setup of test_none_selection_context_retains_normal_empty_context_contract _
+
+self = PosixPath('/tmp/pytest-of-sn_maozhifang/pytest-1169/test_none_selection_context_re19')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           OSError: [Errno 28] No space left on device: '/tmp/pytest-of-sn_maozhifang/pytest-1169/test_none_selection_context_re19'
+
+../anaconda3/lib/python3.11/pathlib.py:1116: OSError
+
+The above exception was the direct cause of the following exception:
+
+cls = <class '_pytest.runner.CallInfo'>
+func = <function call_and_report.<locals>.<lambda> at 0xfffdb9c71080>
+when = 'setup'
+reraise = (<class '_pytest.outcomes.Exit'>, <class 'KeyboardInterrupt'>)
+
+    @classmethod
+    def from_call(
+        cls,
+        func: Callable[[], TResult],
+        when: Literal["collect", "setup", "call", "teardown"],
+        reraise: type[BaseException] | tuple[type[BaseException], ...] | None = None,
+    ) -> CallInfo[TResult]:
+        """Call func, wrapping the result in a CallInfo.
+    
+        :param func:
+            The function to call. Called without arguments.
+        :type func: Callable[[], _pytest.runner.TResult]
+        :param when:
+            The phase in which the function is called.
+        :param reraise:
+            Exception or exceptions that shall propagate if raised by the
+            function, instead of being wrapped in the CallInfo.
+        """
+        excinfo = None
+        instant = timing.Instant()
+        try:
+>           result: TResult | None = func()
+                                     ^^^^^^
+
+.venv/lib/python3.11/site-packages/_pytest/runner.py:361: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+.venv/lib/python3.11/site-packages/_pytest/runner.py:250: in <lambda>
+    lambda: runtest_hook(item=item, **kwds),
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/pluggy/_caller.py:197: in __call__
+    return self._hookexec(
+.venv/lib/python3.11/site-packages/pluggy/_manager.py:183: in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/_pytest/logging.py:871: in pytest_runtest_setup
+    yield
+.venv/lib/python3.11/site-packages/_pytest/capture.py:901: in pytest_runtest_setup
+    return (yield)
+            ^^^^^
+.venv/lib/python3.11/site-packages/_pytest/runner.py:170: in pytest_runtest_setup
+    item.session._setupstate.setup(item)
+.venv/lib/python3.11/site-packages/_pytest/runner.py:536: in setup
+    col.setup()
+.venv/lib/python3.11/site-packages/_pytest/python.py:1801: in setup
+    self._request._fillfixtures()
+.venv/lib/python3.11/site-packages/_pytest/fixtures.py:877: in _fillfixtures
+    item.funcargs[argname] = self.getfixturevalue(argname)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/_pytest/fixtures.py:701: in getfixturevalue
+    fixturedef = self._get_active_fixturedef(argname)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/_pytest/fixtures.py:797: in _get_active_fixturedef
+    fixturedef.execute(request=subrequest)
+.venv/lib/python3.11/site-packages/_pytest/fixtures.py:1301: in execute
+    result: FixtureValue = ihook.pytest_fixture_setup(
+.venv/lib/python3.11/site-packages/pluggy/_caller.py:197: in __call__
+    return self._hookexec(
+.venv/lib/python3.11/site-packages/pluggy/_manager.py:183: in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/pluggy/_execution.py:64: in run_old_style_hookwrapper
+    return result.get_result()
+           ^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/pluggy/_execution.py:49: in run_old_style_hookwrapper
+    res = yield
+          ^^^^^
+.venv/lib/python3.11/site-packages/_pytest/setuponly.py:36: in pytest_fixture_setup
+    return (yield)
+            ^^^^^
+.venv/lib/python3.11/site-packages/_pytest/fixtures.py:1407: in pytest_fixture_setup
+    result = call_fixture_func(fixturefunc, request, kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/_pytest/fixtures.py:1067: in call_fixture_func
+    fixture_result = next(generator)
+                     ^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/_pytest/tmpdir.py:338: in tmp_path
+    path = _mk_tmp(request, tmp_path_factory)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/_pytest/tmpdir.py:325: in _mk_tmp
+    return factory.mktemp(name, numbered=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/_pytest/tmpdir.py:143: in mktemp
+    p = self._make_counted_dir(basename)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0xffffa175a050>, _basetemp=PosixPath('/tmp/pytest-of-sn_maozhifang/pytest-1169'), _retention_count=3, _retention_policy='all')
+prefix = 'test_none_selection_context_re'
+
+    def _make_counted_dir(self, prefix: str) -> Path:
+        """Create ``<prefix><n>`` in basetemp, using a per-prefix counter.
+    
+        Counting starts at 0 without listing basetemp, as basetemp is created
+        by this factory. mkdir decides uniqueness:
+        names it fails on are skipped, a run of 10 failures makes basetemp be
+        listed once to jump past it, and 20 failures raise OSError.
+        """
+        root = self.getbasetemp()
+        key = prefix.lower()
+        number = self._next_number.get(key, 0)
+        collisions = 0
+        while True:
+            path = root.joinpath(f"{prefix}{number}")
+            try:
+                path.mkdir(mode=0o700)
+            except OSError as e:
+                # Usually FileExistsError; on Windows also PermissionError for
+                # a name that is still being deleted.
+                collisions += 1
+                if collisions == 10:
+                    listed = max(
+                        map(parse_num, find_suffixes(root, prefix)), default=-1
+                    )
+                    number = max(number, listed) + 1
+                elif collisions == 20:
+>                   raise OSError(
+                        f"could not create numbered dir with prefix {prefix} in {root}"
+                        f" after {collisions} tries"
+                    ) from e
+E                   OSError: could not create numbered dir with prefix test_none_selection_context_re in /tmp/pytest-of-sn_maozhifang/pytest-1169 after 20 tries
+
+.venv/lib/python3.11/site-packages/_pytest/tmpdir.py:173: OSError
+_ ERROR at setup of test_explicit_empty_source_filter_clears_a_prior_selected_source_everywhere _
+
+self = PosixPath('/tmp/pytest-of-sn_maozhifang/pytest-1169/test_explicit_empty_source_fil19')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           OSError: [Errno 28] No space left on device: '/tmp/pytest-of-sn_maozhifang/pytest-1169/test_explicit_empty_source_fil19'
+
+../anaconda3/lib/python3.11/pathlib.py:1116: OSError
+
+The above exception was the direct cause of the following exception:
+
+cls = <class '_pytest.runner.CallInfo'>
+func = <function call_and_report.<locals>.<lambda> at 0xffffa091d9e0>
+when = 'setup'
+reraise = (<class '_pytest.outcomes.Exit'>, <class 'KeyboardInterrupt'>)
+
+    @classmethod
+    def from_call(
+        cls,
+        func: Callable[[], TResult],
+        when: Literal["collect", "setup", "call", "teardown"],
+        reraise: type[BaseException] | tuple[type[BaseException], ...] | None = None,
+    ) -> CallInfo[TResult]:
+        """Call func, wrapping the result in a CallInfo.
+    
+        :param func:
+            The function to call. Called without arguments.
+        :type func: Callable[[], _pytest.runner.TResult]
+        :param when:
+            The phase in which the function is called.
+        :param reraise:
+            Exception or exceptions that shall propagate if raised by the
+            function, instead of being wrapped in the CallInfo.
+        """
+        excinfo = None
+        instant = timing.Instant()
+        try:
+>           result: TResult | None = func()
+                                     ^^^^^^
+
+.venv/lib/python3.11/site-packages/_pytest/runner.py:361: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+.venv/lib/python3.11/site-packages/_pytest/runner.py:250: in <lambda>
+    lambda: runtest_hook(item=item, **kwds),
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/pluggy/_caller.py:197: in __call__
+    return self._hookexec(
+.venv/lib/python3.11/site-packages/pluggy/_manager.py:183: in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/_pytest/logging.py:871: in pytest_runtest_setup
+    yield
+.venv/lib/python3.11/site-packages/_pytest/capture.py:901: in pytest_runtest_setup
+    return (yield)
+            ^^^^^
+.venv/lib/python3.11/site-packages/_pytest/runner.py:170: in pytest_runtest_setup
+    item.session._setupstate.setup(item)
+.venv/lib/python3.11/site-packages/_pytest/runner.py:536: in setup
+    col.setup()
+.venv/lib/python3.11/site-packages/_pytest/python.py:1801: in setup
+    self._request._fillfixtures()
+.venv/lib/python3.11/site-packages/_pytest/fixtures.py:877: in _fillfixtures
+    item.funcargs[argname] = self.getfixturevalue(argname)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/_pytest/fixtures.py:701: in getfixturevalue
+    fixturedef = self._get_active_fixturedef(argname)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/_pytest/fixtures.py:797: in _get_active_fixturedef
+    fixturedef.execute(request=subrequest)
+.venv/lib/python3.11/site-packages/_pytest/fixtures.py:1301: in execute
+    result: FixtureValue = ihook.pytest_fixture_setup(
+.venv/lib/python3.11/site-packages/pluggy/_caller.py:197: in __call__
+    return self._hookexec(
+.venv/lib/python3.11/site-packages/pluggy/_manager.py:183: in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/pluggy/_execution.py:64: in run_old_style_hookwrapper
+    return result.get_result()
+           ^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/pluggy/_execution.py:49: in run_old_style_hookwrapper
+    res = yield
+          ^^^^^
+.venv/lib/python3.11/site-packages/_pytest/setuponly.py:36: in pytest_fixture_setup
+    return (yield)
+            ^^^^^
+.venv/lib/python3.11/site-packages/_pytest/fixtures.py:1407: in pytest_fixture_setup
+    result = call_fixture_func(fixturefunc, request, kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/_pytest/fixtures.py:1067: in call_fixture_func
+    fixture_result = next(generator)
+                     ^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/_pytest/tmpdir.py:338: in tmp_path
+    path = _mk_tmp(request, tmp_path_factory)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/_pytest/tmpdir.py:325: in _mk_tmp
+    return factory.mktemp(name, numbered=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/_pytest/tmpdir.py:143: in mktemp
+    p = self._make_counted_dir(basename)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0xffffa175a050>, _basetemp=PosixPath('/tmp/pytest-of-sn_maozhifang/pytest-1169'), _retention_count=3, _retention_policy='all')
+prefix = 'test_explicit_empty_source_fil'
+
+    def _make_counted_dir(self, prefix: str) -> Path:
+        """Create ``<prefix><n>`` in basetemp, using a per-prefix counter.
+    
+        Counting starts at 0 without listing basetemp, as basetemp is created
+        by this factory. mkdir decides uniqueness:
+        names it fails on are skipped, a run of 10 failures makes basetemp be
+        listed once to jump past it, and 20 failures raise OSError.
+        """
+        root = self.getbasetemp()
+        key = prefix.lower()
+        number = self._next_number.get(key, 0)
+        collisions = 0
+        while True:
+            path = root.joinpath(f"{prefix}{number}")
+            try:
+                path.mkdir(mode=0o700)
+            except OSError as e:
+                # Usually FileExistsError; on Windows also PermissionError for
+                # a name that is still being deleted.
+                collisions += 1
+                if collisions == 10:
+                    listed = max(
+                        map(parse_num, find_suffixes(root, prefix)), default=-1
+                    )
+                    number = max(number, listed) + 1
+                elif collisions == 20:
+>                   raise OSError(
+                        f"could not create numbered dir with prefix {prefix} in {root}"
+                        f" after {collisions} tries"
+                    ) from e
+E                   OSError: could not create numbered dir with prefix test_explicit_empty_source_fil in /tmp/pytest-of-sn_maozhifang/pytest-1169 after 20 tries
+
+.venv/lib/python3.11/site-packages/_pytest/tmpdir.py:173: OSError
+_ ERROR at setup of test_first_report_initializes_existing_knowledge_before_freezing_its_clock _
+
+self = PosixPath('/tmp/pytest-of-sn_maozhifang/pytest-1169/test_first_report_initializes_19')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           OSError: [Errno 28] No space left on device: '/tmp/pytest-of-sn_maozhifang/pytest-1169/test_first_report_initializes_19'
+
+../anaconda3/lib/python3.11/pathlib.py:1116: OSError
+
+The above exception was the direct cause of the following exception:
+
+cls = <class '_pytest.runner.CallInfo'>
+func = <function call_and_report.<locals>.<lambda> at 0xfffdb9c73c40>
+when = 'setup'
+reraise = (<class '_pytest.outcomes.Exit'>, <class 'KeyboardInterrupt'>)
+
+    @classmethod
+    def from_call(
+        cls,
+        func: Callable[[], TResult],
+        when: Literal["collect", "setup", "call", "teardown"],
+        reraise: type[BaseException] | tuple[type[BaseException], ...] | None = None,
+    ) -> CallInfo[TResult]:
+        """Call func, wrapping the result in a CallInfo.
+    
+        :param func:
+            The function to call. Called without arguments.
+        :type func: Callable[[], _pytest.runner.TResult]
+        :param when:
+            The phase in which the function is called.
+        :param reraise:
+            Exception or exceptions that shall propagate if raised by the
+            function, instead of being wrapped in the CallInfo.
+        """
+        excinfo = None
+        instant = timing.Instant()
+        try:
+>           result: TResult | None = func()
+                                     ^^^^^^
+
+.venv/lib/python3.11/site-packages/_pytest/runner.py:361: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+.venv/lib/python3.11/site-packages/_pytest/runner.py:250: in <lambda>
+    lambda: runtest_hook(item=item, **kwds),
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/pluggy/_caller.py:197: in __call__
+    return self._hookexec(
+.venv/lib/python3.11/site-packages/pluggy/_manager.py:183: in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/_pytest/logging.py:871: in pytest_runtest_setup
+    yield
+.venv/lib/python3.11/site-packages/_pytest/capture.py:901: in pytest_runtest_setup
+    return (yield)
+            ^^^^^
+.venv/lib/python3.11/site-packages/_pytest/runner.py:170: in pytest_runtest_setup
+    item.session._setupstate.setup(item)
+.venv/lib/python3.11/site-packages/_pytest/runner.py:536: in setup
+    col.setup()
+.venv/lib/python3.11/site-packages/_pytest/python.py:1801: in setup
+    self._request._fillfixtures()
+.venv/lib/python3.11/site-packages/_pytest/fixtures.py:877: in _fillfixtures
+    item.funcargs[argname] = self.getfixturevalue(argname)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/_pytest/fixtures.py:701: in getfixturevalue
+    fixturedef = self._get_active_fixturedef(argname)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/_pytest/fixtures.py:797: in _get_active_fixturedef
+    fixturedef.execute(request=subrequest)
+.venv/lib/python3.11/site-packages/_pytest/fixtures.py:1301: in execute
+    result: FixtureValue = ihook.pytest_fixture_setup(
+.venv/lib/python3.11/site-packages/pluggy/_caller.py:197: in __call__
+    return self._hookexec(
+.venv/lib/python3.11/site-packages/pluggy/_manager.py:183: in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/pluggy/_execution.py:64: in run_old_style_hookwrapper
+    return result.get_result()
+           ^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/pluggy/_execution.py:49: in run_old_style_hookwrapper
+    res = yield
+          ^^^^^
+.venv/lib/python3.11/site-packages/_pytest/setuponly.py:36: in pytest_fixture_setup
+    return (yield)
+            ^^^^^
+.venv/lib/python3.11/site-packages/_pytest/fixtures.py:1407: in pytest_fixture_setup
+    result = call_fixture_func(fixturefunc, request, kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/_pytest/fixtures.py:1067: in call_fixture_func
+    fixture_result = next(generator)
+                     ^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/_pytest/tmpdir.py:338: in tmp_path
+    path = _mk_tmp(request, tmp_path_factory)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/_pytest/tmpdir.py:325: in _mk_tmp
+    return factory.mktemp(name, numbered=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/_pytest/tmpdir.py:143: in mktemp
+    p = self._make_counted_dir(basename)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0xffffa175a050>, _basetemp=PosixPath('/tmp/pytest-of-sn_maozhifang/pytest-1169'), _retention_count=3, _retention_policy='all')
+prefix = 'test_first_report_initializes_'
+
+    def _make_counted_dir(self, prefix: str) -> Path:
+        """Create ``<prefix><n>`` in basetemp, using a per-prefix counter.
+    
+        Counting starts at 0 without listing basetemp, as basetemp is created
+        by this factory. mkdir decides uniqueness:
+        names it fails on are skipped, a run of 10 failures makes basetemp be
+        listed once to jump past it, and 20 failures raise OSError.
+        """
+        root = self.getbasetemp()
+        key = prefix.lower()
+        number = self._next_number.get(key, 0)
+        collisions = 0
+        while True:
+            path = root.joinpath(f"{prefix}{number}")
+            try:
+                path.mkdir(mode=0o700)
+            except OSError as e:
+                # Usually FileExistsError; on Windows also PermissionError for
+                # a name that is still being deleted.
+                collisions += 1
+                if collisions == 10:
+                    listed = max(
+                        map(parse_num, find_suffixes(root, prefix)), default=-1
+                    )
+                    number = max(number, listed) + 1
+                elif collisions == 20:
+>                   raise OSError(
+                        f"could not create numbered dir with prefix {prefix} in {root}"
+                        f" after {collisions} tries"
+                    ) from e
+E                   OSError: could not create numbered dir with prefix test_first_report_initializes_ in /tmp/pytest-of-sn_maozhifang/pytest-1169 after 20 tries
+
+.venv/lib/python3.11/site-packages/_pytest/tmpdir.py:173: OSError
+_ ERROR at setup of test_revocation_updates_new_report_but_keeps_frozen_full_text_and_export _
+
+self = PosixPath('/tmp/pytest-of-sn_maozhifang/pytest-1169/test_revocation_updates_new_re19')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           OSError: [Errno 28] No space left on device: '/tmp/pytest-of-sn_maozhifang/pytest-1169/test_revocation_updates_new_re19'
+
+../anaconda3/lib/python3.11/pathlib.py:1116: OSError
+
+The above exception was the direct cause of the following exception:
+
+cls = <class '_pytest.runner.CallInfo'>
+func = <function call_and_report.<locals>.<lambda> at 0xfffdb9df7ba0>
+when = 'setup'
+reraise = (<class '_pytest.outcomes.Exit'>, <class 'KeyboardInterrupt'>)
+
+    @classmethod
+    def from_call(
+        cls,
+        func: Callable[[], TResult],
+        when: Literal["collect", "setup", "call", "teardown"],
+        reraise: type[BaseException] | tuple[type[BaseException], ...] | None = None,
+    ) -> CallInfo[TResult]:
+        """Call func, wrapping the result in a CallInfo.
+    
+        :param func:
+            The function to call. Called without arguments.
+        :type func: Callable[[], _pytest.runner.TResult]
+        :param when:
+            The phase in which the function is called.
+        :param reraise:
+            Exception or exceptions that shall propagate if raised by the
+            function, instead of being wrapped in the CallInfo.
+        """
+        excinfo = None
+        instant = timing.Instant()
+        try:
+>           result: TResult | None = func()
+                                     ^^^^^^
+
+.venv/lib/python3.11/site-packages/_pytest/runner.py:361: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+.venv/lib/python3.11/site-packages/_pytest/runner.py:250: in <lambda>
+    lambda: runtest_hook(item=item, **kwds),
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/pluggy/_caller.py:197: in __call__
+    return self._hookexec(
+.venv/lib/python3.11/site-packages/pluggy/_manager.py:183: in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/_pytest/logging.py:871: in pytest_runtest_setup
+    yield
+.venv/lib/python3.11/site-packages/_pytest/capture.py:901: in pytest_runtest_setup
+    return (yield)
+            ^^^^^
+.venv/lib/python3.11/site-packages/_pytest/runner.py:170: in pytest_runtest_setup
+    item.session._setupstate.setup(item)
+.venv/lib/python3.11/site-packages/_pytest/runner.py:536: in setup
+    col.setup()
+.venv/lib/python3.11/site-packages/_pytest/python.py:1801: in setup
+    self._request._fillfixtures()
+.venv/lib/python3.11/site-packages/_pytest/fixtures.py:877: in _fillfixtures
+    item.funcargs[argname] = self.getfixturevalue(argname)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/_pytest/fixtures.py:701: in getfixturevalue
+    fixturedef = self._get_active_fixturedef(argname)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/_pytest/fixtures.py:797: in _get_active_fixturedef
+    fixturedef.execute(request=subrequest)
+.venv/lib/python3.11/site-packages/_pytest/fixtures.py:1301: in execute
+    result: FixtureValue = ihook.pytest_fixture_setup(
+.venv/lib/python3.11/site-packages/pluggy/_caller.py:197: in __call__
+    return self._hookexec(
+.venv/lib/python3.11/site-packages/pluggy/_manager.py:183: in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/pluggy/_execution.py:64: in run_old_style_hookwrapper
+    return result.get_result()
+           ^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/pluggy/_execution.py:49: in run_old_style_hookwrapper
+    res = yield
+          ^^^^^
+.venv/lib/python3.11/site-packages/_pytest/setuponly.py:36: in pytest_fixture_setup
+    return (yield)
+            ^^^^^
+.venv/lib/python3.11/site-packages/_pytest/fixtures.py:1407: in pytest_fixture_setup
+    result = call_fixture_func(fixturefunc, request, kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/_pytest/fixtures.py:1067: in call_fixture_func
+    fixture_result = next(generator)
+                     ^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/_pytest/tmpdir.py:338: in tmp_path
+    path = _mk_tmp(request, tmp_path_factory)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/_pytest/tmpdir.py:325: in _mk_tmp
+    return factory.mktemp(name, numbered=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/_pytest/tmpdir.py:143: in mktemp
+    p = self._make_counted_dir(basename)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0xffffa175a050>, _basetemp=PosixPath('/tmp/pytest-of-sn_maozhifang/pytest-1169'), _retention_count=3, _retention_policy='all')
+prefix = 'test_revocation_updates_new_re'
+
+    def _make_counted_dir(self, prefix: str) -> Path:
+        """Create ``<prefix><n>`` in basetemp, using a per-prefix counter.
+    
+        Counting starts at 0 without listing basetemp, as basetemp is created
+        by this factory. mkdir decides uniqueness:
+        names it fails on are skipped, a run of 10 failures makes basetemp be
+        listed once to jump past it, and 20 failures raise OSError.
+        """
+        root = self.getbasetemp()
+        key = prefix.lower()
+        number = self._next_number.get(key, 0)
+        collisions = 0
+        while True:
+            path = root.joinpath(f"{prefix}{number}")
+            try:
+                path.mkdir(mode=0o700)
+            except OSError as e:
+                # Usually FileExistsError; on Windows also PermissionError for
+                # a name that is still being deleted.
+                collisions += 1
+                if collisions == 10:
+                    listed = max(
+                        map(parse_num, find_suffixes(root, prefix)), default=-1
+                    )
+                    number = max(number, listed) + 1
+                elif collisions == 20:
+>                   raise OSError(
+                        f"could not create numbered dir with prefix {prefix} in {root}"
+                        f" after {collisions} tries"
+                    ) from e
+E                   OSError: could not create numbered dir with prefix test_revocation_updates_new_re in /tmp/pytest-of-sn_maozhifang/pytest-1169 after 20 tries
+
+.venv/lib/python3.11/site-packages/_pytest/tmpdir.py:173: OSError
+_ ERROR at setup of test_question_evidence_store_open_failure_preserves_available_local_facts _
+
+self = PosixPath('/tmp/pytest-of-sn_maozhifang/pytest-1169/test_question_evidence_store_o19')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           OSError: [Errno 28] No space left on device: '/tmp/pytest-of-sn_maozhifang/pytest-1169/test_question_evidence_store_o19'
+
+../anaconda3/lib/python3.11/pathlib.py:1116: OSError
+
+The above exception was the direct cause of the following exception:
+
+cls = <class '_pytest.runner.CallInfo'>
+func = <function call_and_report.<locals>.<lambda> at 0xfffdb8641260>
+when = 'setup'
+reraise = (<class '_pytest.outcomes.Exit'>, <class 'KeyboardInterrupt'>)
+
+    @classmethod
+    def from_call(
+        cls,
+        func: Callable[[], TResult],
+        when: Literal["collect", "setup", "call", "teardown"],
+        reraise: type[BaseException] | tuple[type[BaseException], ...] | None = None,
+    ) -> CallInfo[TResult]:
+        """Call func, wrapping the result in a CallInfo.
+    
+        :param func:
+            The function to call. Called without arguments.
+        :type func: Callable[[], _pytest.runner.TResult]
+        :param when:
+            The phase in which the function is called.
+        :param reraise:
+            Exception or exceptions that shall propagate if raised by the
+            function, instead of being wrapped in the CallInfo.
+        """
+        excinfo = None
+        instant = timing.Instant()
+        try:
+>           result: TResult | None = func()
+                                     ^^^^^^
+
+.venv/lib/python3.11/site-packages/_pytest/runner.py:361: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+.venv/lib/python3.11/site-packages/_pytest/runner.py:250: in <lambda>
+    lambda: runtest_hook(item=item, **kwds),
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/pluggy/_caller.py:197: in __call__
+    return self._hookexec(
+.venv/lib/python3.11/site-packages/pluggy/_manager.py:183: in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/_pytest/logging.py:871: in pytest_runtest_setup
+    yield
+.venv/lib/python3.11/site-packages/_pytest/capture.py:901: in pytest_runtest_setup
+    return (yield)
+            ^^^^^
+.venv/lib/python3.11/site-packages/_pytest/runner.py:170: in pytest_runtest_setup
+    item.session._setupstate.setup(item)
+.venv/lib/python3.11/site-packages/_pytest/runner.py:536: in setup
+    col.setup()
+.venv/lib/python3.11/site-packages/_pytest/python.py:1801: in setup
+    self._request._fillfixtures()
+.venv/lib/python3.11/site-packages/_pytest/fixtures.py:877: in _fillfixtures
+    item.funcargs[argname] = self.getfixturevalue(argname)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/_pytest/fixtures.py:701: in getfixturevalue
+    fixturedef = self._get_active_fixturedef(argname)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/_pytest/fixtures.py:797: in _get_active_fixturedef
+    fixturedef.execute(request=subrequest)
+.venv/lib/python3.11/site-packages/_pytest/fixtures.py:1301: in execute
+    result: FixtureValue = ihook.pytest_fixture_setup(
+.venv/lib/python3.11/site-packages/pluggy/_caller.py:197: in __call__
+    return self._hookexec(
+.venv/lib/python3.11/site-packages/pluggy/_manager.py:183: in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/pluggy/_execution.py:64: in run_old_style_hookwrapper
+    return result.get_result()
+           ^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/pluggy/_execution.py:49: in run_old_style_hookwrapper
+    res = yield
+          ^^^^^
+.venv/lib/python3.11/site-packages/_pytest/setuponly.py:36: in pytest_fixture_setup
+    return (yield)
+            ^^^^^
+.venv/lib/python3.11/site-packages/_pytest/fixtures.py:1407: in pytest_fixture_setup
+    result = call_fixture_func(fixturefunc, request, kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/_pytest/fixtures.py:1067: in call_fixture_func
+    fixture_result = next(generator)
+                     ^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/_pytest/tmpdir.py:338: in tmp_path
+    path = _mk_tmp(request, tmp_path_factory)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/_pytest/tmpdir.py:325: in _mk_tmp
+    return factory.mktemp(name, numbered=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/_pytest/tmpdir.py:143: in mktemp
+    p = self._make_counted_dir(basename)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0xffffa175a050>, _basetemp=PosixPath('/tmp/pytest-of-sn_maozhifang/pytest-1169'), _retention_count=3, _retention_policy='all')
+prefix = 'test_question_evidence_store_o'
+
+    def _make_counted_dir(self, prefix: str) -> Path:
+        """Create ``<prefix><n>`` in basetemp, using a per-prefix counter.
+    
+        Counting starts at 0 without listing basetemp, as basetemp is created
+        by this factory. mkdir decides uniqueness:
+        names it fails on are skipped, a run of 10 failures makes basetemp be
+        listed once to jump past it, and 20 failures raise OSError.
+        """
+        root = self.getbasetemp()
+        key = prefix.lower()
+        number = self._next_number.get(key, 0)
+        collisions = 0
+        while True:
+            path = root.joinpath(f"{prefix}{number}")
+            try:
+                path.mkdir(mode=0o700)
+            except OSError as e:
+                # Usually FileExistsError; on Windows also PermissionError for
+                # a name that is still being deleted.
+                collisions += 1
+                if collisions == 10:
+                    listed = max(
+                        map(parse_num, find_suffixes(root, prefix)), default=-1
+                    )
+                    number = max(number, listed) + 1
+                elif collisions == 20:
+>                   raise OSError(
+                        f"could not create numbered dir with prefix {prefix} in {root}"
+                        f" after {collisions} tries"
+                    ) from e
+E                   OSError: could not create numbered dir with prefix test_question_evidence_store_o in /tmp/pytest-of-sn_maozhifang/pytest-1169 after 20 tries
+
+.venv/lib/python3.11/site-packages/_pytest/tmpdir.py:173: OSError
+_ ERROR at setup of test_new_fixed_report_uses_one_asof_cutoff_even_from_retrospective_analysis _
+
+self = PosixPath('/tmp/pytest-of-sn_maozhifang/pytest-1169/test_new_fixed_report_uses_one19')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           OSError: [Errno 28] No space left on device: '/tmp/pytest-of-sn_maozhifang/pytest-1169/test_new_fixed_report_uses_one19'
+
+../anaconda3/lib/python3.11/pathlib.py:1116: OSError
+
+The above exception was the direct cause of the following exception:
+
+cls = <class '_pytest.runner.CallInfo'>
+func = <function call_and_report.<locals>.<lambda> at 0xfffdb9c73c40>
+when = 'setup'
+reraise = (<class '_pytest.outcomes.Exit'>, <class 'KeyboardInterrupt'>)
+
+    @classmethod
+    def from_call(
+        cls,
+        func: Callable[[], TResult],
+        when: Literal["collect", "setup", "call", "teardown"],
+        reraise: type[BaseException] | tuple[type[BaseException], ...] | None = None,
+    ) -> CallInfo[TResult]:
+        """Call func, wrapping the result in a CallInfo.
+    
+        :param func:
+            The function to call. Called without arguments.
+        :type func: Callable[[], _pytest.runner.TResult]
+        :param when:
+            The phase in which the function is called.
+        :param reraise:
+            Exception or exceptions that shall propagate if raised by the
+            function, instead of being wrapped in the CallInfo.
+        """
+        excinfo = None
+        instant = timing.Instant()
+        try:
+>           result: TResult | None = func()
+                                     ^^^^^^
+
+.venv/lib/python3.11/site-packages/_pytest/runner.py:361: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+.venv/lib/python3.11/site-packages/_pytest/runner.py:250: in <lambda>
+    lambda: runtest_hook(item=item, **kwds),
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/pluggy/_caller.py:197: in __call__
+    return self._hookexec(
+.venv/lib/python3.11/site-packages/pluggy/_manager.py:183: in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/_pytest/logging.py:871: in pytest_runtest_setup
+    yield
+.venv/lib/python3.11/site-packages/_pytest/capture.py:901: in pytest_runtest_setup
+    return (yield)
+            ^^^^^
+.venv/lib/python3.11/site-packages/_pytest/runner.py:170: in pytest_runtest_setup
+    item.session._setupstate.setup(item)
+.venv/lib/python3.11/site-packages/_pytest/runner.py:536: in setup
+    col.setup()
+.venv/lib/python3.11/site-packages/_pytest/python.py:1801: in setup
+    self._request._fillfixtures()
+.venv/lib/python3.11/site-packages/_pytest/fixtures.py:877: in _fillfixtures
+    item.funcargs[argname] = self.getfixturevalue(argname)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/_pytest/fixtures.py:701: in getfixturevalue
+    fixturedef = self._get_active_fixturedef(argname)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/_pytest/fixtures.py:797: in _get_active_fixturedef
+    fixturedef.execute(request=subrequest)
+.venv/lib/python3.11/site-packages/_pytest/fixtures.py:1301: in execute
+    result: FixtureValue = ihook.pytest_fixture_setup(
+.venv/lib/python3.11/site-packages/pluggy/_caller.py:197: in __call__
+    return self._hookexec(
+.venv/lib/python3.11/site-packages/pluggy/_manager.py:183: in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/pluggy/_execution.py:64: in run_old_style_hookwrapper
+    return result.get_result()
+           ^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/pluggy/_execution.py:49: in run_old_style_hookwrapper
+    res = yield
+          ^^^^^
+.venv/lib/python3.11/site-packages/_pytest/setuponly.py:36: in pytest_fixture_setup
+    return (yield)
+            ^^^^^
+.venv/lib/python3.11/site-packages/_pytest/fixtures.py:1407: in pytest_fixture_setup
+    result = call_fixture_func(fixturefunc, request, kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/_pytest/fixtures.py:1067: in call_fixture_func
+    fixture_result = next(generator)
+                     ^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/_pytest/tmpdir.py:338: in tmp_path
+    path = _mk_tmp(request, tmp_path_factory)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/_pytest/tmpdir.py:325: in _mk_tmp
+    return factory.mktemp(name, numbered=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/_pytest/tmpdir.py:143: in mktemp
+    p = self._make_counted_dir(basename)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0xffffa175a050>, _basetemp=PosixPath('/tmp/pytest-of-sn_maozhifang/pytest-1169'), _retention_count=3, _retention_policy='all')
+prefix = 'test_new_fixed_report_uses_one'
+
+    def _make_counted_dir(self, prefix: str) -> Path:
+        """Create ``<prefix><n>`` in basetemp, using a per-prefix counter.
+    
+        Counting starts at 0 without listing basetemp, as basetemp is created
+        by this factory. mkdir decides uniqueness:
+        names it fails on are skipped, a run of 10 failures makes basetemp be
+        listed once to jump past it, and 20 failures raise OSError.
+        """
+        root = self.getbasetemp()
+        key = prefix.lower()
+        number = self._next_number.get(key, 0)
+        collisions = 0
+        while True:
+            path = root.joinpath(f"{prefix}{number}")
+            try:
+                path.mkdir(mode=0o700)
+            except OSError as e:
+                # Usually FileExistsError; on Windows also PermissionError for
+                # a name that is still being deleted.
+                collisions += 1
+                if collisions == 10:
+                    listed = max(
+                        map(parse_num, find_suffixes(root, prefix)), default=-1
+                    )
+                    number = max(number, listed) + 1
+                elif collisions == 20:
+>                   raise OSError(
+                        f"could not create numbered dir with prefix {prefix} in {root}"
+                        f" after {collisions} tries"
+                    ) from e
+E                   OSError: could not create numbered dir with prefix test_new_fixed_report_uses_one in /tmp/pytest-of-sn_maozhifang/pytest-1169 after 20 tries
+
+.venv/lib/python3.11/site-packages/_pytest/tmpdir.py:173: OSError
+_ ERROR at setup of test_declared_sleep_keeps_300_minutes_and_period_450_minutes_with_explicit_identity _
+
+self = PosixPath('/tmp/pytest-of-sn_maozhifang/pytest-1169/test_declared_sleep_keeps_300_19')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           OSError: [Errno 28] No space left on device: '/tmp/pytest-of-sn_maozhifang/pytest-1169/test_declared_sleep_keeps_300_19'
+
+../anaconda3/lib/python3.11/pathlib.py:1116: OSError
+
+The above exception was the direct cause of the following exception:
+
+cls = <class '_pytest.runner.CallInfo'>
+func = <function call_and_report.<locals>.<lambda> at 0xffffa091d9e0>
+when = 'setup'
+reraise = (<class '_pytest.outcomes.Exit'>, <class 'KeyboardInterrupt'>)
+
+    @classmethod
+    def from_call(
+        cls,
+        func: Callable[[], TResult],
+        when: Literal["collect", "setup", "call", "teardown"],
+        reraise: type[BaseException] | tuple[type[BaseException], ...] | None = None,
+    ) -> CallInfo[TResult]:
+        """Call func, wrapping the result in a CallInfo.
+    
+        :param func:
+            The function to call. Called without arguments.
+        :type func: Callable[[], _pytest.runner.TResult]
+        :param when:
+            The phase in which the function is called.
+        :param reraise:
+            Exception or exceptions that shall propagate if raised by the
+            function, instead of being wrapped in the CallInfo.
+        """
+        excinfo = None
+        instant = timing.Instant()
+        try:
+>           result: TResult | None = func()
+                                     ^^^^^^
+
+.venv/lib/python3.11/site-packages/_pytest/runner.py:361: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+.venv/lib/python3.11/site-packages/_pytest/runner.py:250: in <lambda>
+    lambda: runtest_hook(item=item, **kwds),
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/pluggy/_caller.py:197: in __call__
+    return self._hookexec(
+.venv/lib/python3.11/site-packages/pluggy/_manager.py:183: in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/_pytest/logging.py:871: in pytest_runtest_setup
+    yield
+.venv/lib/python3.11/site-packages/_pytest/capture.py:901: in pytest_runtest_setup
+    return (yield)
+            ^^^^^
+.venv/lib/python3.11/site-packages/_pytest/runner.py:170: in pytest_runtest_setup
+    item.session._setupstate.setup(item)
+.venv/lib/python3.11/site-packages/_pytest/runner.py:536: in setup
+    col.setup()
+.venv/lib/python3.11/site-packages/_pytest/python.py:1801: in setup
+    self._request._fillfixtures()
+.venv/lib/python3.11/site-packages/_pytest/fixtures.py:877: in _fillfixtures
+    item.funcargs[argname] = self.getfixturevalue(argname)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/_pytest/fixtures.py:701: in getfixturevalue
+    fixturedef = self._get_active_fixturedef(argname)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/_pytest/fixtures.py:797: in _get_active_fixturedef
+    fixturedef.execute(request=subrequest)
+.venv/lib/python3.11/site-packages/_pytest/fixtures.py:1301: in execute
+    result: FixtureValue = ihook.pytest_fixture_setup(
+.venv/lib/python3.11/site-packages/pluggy/_caller.py:197: in __call__
+    return self._hookexec(
+.venv/lib/python3.11/site-packages/pluggy/_manager.py:183: in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/pluggy/_execution.py:64: in run_old_style_hookwrapper
+    return result.get_result()
+           ^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/pluggy/_execution.py:49: in run_old_style_hookwrapper
+    res = yield
+          ^^^^^
+.venv/lib/python3.11/site-packages/_pytest/setuponly.py:36: in pytest_fixture_setup
+    return (yield)
+            ^^^^^
+.venv/lib/python3.11/site-packages/_pytest/fixtures.py:1407: in pytest_fixture_setup
+    result = call_fixture_func(fixturefunc, request, kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/_pytest/fixtures.py:1067: in call_fixture_func
+    fixture_result = next(generator)
+                     ^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/_pytest/tmpdir.py:338: in tmp_path
+    path = _mk_tmp(request, tmp_path_factory)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/_pytest/tmpdir.py:325: in _mk_tmp
+    return factory.mktemp(name, numbered=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/_pytest/tmpdir.py:143: in mktemp
+    p = self._make_counted_dir(basename)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0xffffa175a050>, _basetemp=PosixPath('/tmp/pytest-of-sn_maozhifang/pytest-1169'), _retention_count=3, _retention_policy='all')
+prefix = 'test_declared_sleep_keeps_300_'
+
+    def _make_counted_dir(self, prefix: str) -> Path:
+        """Create ``<prefix><n>`` in basetemp, using a per-prefix counter.
+    
+        Counting starts at 0 without listing basetemp, as basetemp is created
+        by this factory. mkdir decides uniqueness:
+        names it fails on are skipped, a run of 10 failures makes basetemp be
+        listed once to jump past it, and 20 failures raise OSError.
+        """
+        root = self.getbasetemp()
+        key = prefix.lower()
+        number = self._next_number.get(key, 0)
+        collisions = 0
+        while True:
+            path = root.joinpath(f"{prefix}{number}")
+            try:
+                path.mkdir(mode=0o700)
+            except OSError as e:
+                # Usually FileExistsError; on Windows also PermissionError for
+                # a name that is still being deleted.
+                collisions += 1
+                if collisions == 10:
+                    listed = max(
+                        map(parse_num, find_suffixes(root, prefix)), default=-1
+                    )
+                    number = max(number, listed) + 1
+                elif collisions == 20:
+>                   raise OSError(
+                        f"could not create numbered dir with prefix {prefix} in {root}"
+                        f" after {collisions} tries"
+                    ) from e
+E                   OSError: could not create numbered dir with prefix test_declared_sleep_keeps_300_ in /tmp/pytest-of-sn_maozhifang/pytest-1169 after 20 tries
+
+.venv/lib/python3.11/site-packages/_pytest/tmpdir.py:173: OSError
+_ ERROR at setup of test_history_page_marks_current_revocation_without_rewriting_old_text _
+
+self = PosixPath('/tmp/pytest-of-sn_maozhifang/pytest-1169/test_history_page_marks_curren19')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           OSError: [Errno 28] No space left on device: '/tmp/pytest-of-sn_maozhifang/pytest-1169/test_history_page_marks_curren19'
+
+../anaconda3/lib/python3.11/pathlib.py:1116: OSError
+
+The above exception was the direct cause of the following exception:
+
+cls = <class '_pytest.runner.CallInfo'>
+func = <function call_and_report.<locals>.<lambda> at 0xfffdb8641800>
+when = 'setup'
+reraise = (<class '_pytest.outcomes.Exit'>, <class 'KeyboardInterrupt'>)
+
+    @classmethod
+    def from_call(
+        cls,
+        func: Callable[[], TResult],
+        when: Literal["collect", "setup", "call", "teardown"],
+        reraise: type[BaseException] | tuple[type[BaseException], ...] | None = None,
+    ) -> CallInfo[TResult]:
+        """Call func, wrapping the result in a CallInfo.
+    
+        :param func:
+            The function to call. Called without arguments.
+        :type func: Callable[[], _pytest.runner.TResult]
+        :param when:
+            The phase in which the function is called.
+        :param reraise:
+            Exception or exceptions that shall propagate if raised by the
+            function, instead of being wrapped in the CallInfo.
+        """
+        excinfo = None
+        instant = timing.Instant()
+        try:
+>           result: TResult | None = func()
+                                     ^^^^^^
+
+.venv/lib/python3.11/site-packages/_pytest/runner.py:361: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+.venv/lib/python3.11/site-packages/_pytest/runner.py:250: in <lambda>
+    lambda: runtest_hook(item=item, **kwds),
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/pluggy/_caller.py:197: in __call__
+    return self._hookexec(
+.venv/lib/python3.11/site-packages/pluggy/_manager.py:183: in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/_pytest/logging.py:871: in pytest_runtest_setup
+    yield
+.venv/lib/python3.11/site-packages/_pytest/capture.py:901: in pytest_runtest_setup
+    return (yield)
+            ^^^^^
+.venv/lib/python3.11/site-packages/_pytest/runner.py:170: in pytest_runtest_setup
+    item.session._setupstate.setup(item)
+.venv/lib/python3.11/site-packages/_pytest/runner.py:536: in setup
+    col.setup()
+.venv/lib/python3.11/site-packages/_pytest/python.py:1801: in setup
+    self._request._fillfixtures()
+.venv/lib/python3.11/site-packages/_pytest/fixtures.py:877: in _fillfixtures
+    item.funcargs[argname] = self.getfixturevalue(argname)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/_pytest/fixtures.py:701: in getfixturevalue
+    fixturedef = self._get_active_fixturedef(argname)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/_pytest/fixtures.py:797: in _get_active_fixturedef
+    fixturedef.execute(request=subrequest)
+.venv/lib/python3.11/site-packages/_pytest/fixtures.py:1301: in execute
+    result: FixtureValue = ihook.pytest_fixture_setup(
+.venv/lib/python3.11/site-packages/pluggy/_caller.py:197: in __call__
+    return self._hookexec(
+.venv/lib/python3.11/site-packages/pluggy/_manager.py:183: in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/pluggy/_execution.py:64: in run_old_style_hookwrapper
+    return result.get_result()
+           ^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/pluggy/_execution.py:49: in run_old_style_hookwrapper
+    res = yield
+          ^^^^^
+.venv/lib/python3.11/site-packages/_pytest/setuponly.py:36: in pytest_fixture_setup
+    return (yield)
+            ^^^^^
+.venv/lib/python3.11/site-packages/_pytest/fixtures.py:1407: in pytest_fixture_setup
+    result = call_fixture_func(fixturefunc, request, kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/_pytest/fixtures.py:1067: in call_fixture_func
+    fixture_result = next(generator)
+                     ^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/_pytest/tmpdir.py:338: in tmp_path
+    path = _mk_tmp(request, tmp_path_factory)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/_pytest/tmpdir.py:325: in _mk_tmp
+    return factory.mktemp(name, numbered=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/_pytest/tmpdir.py:143: in mktemp
+    p = self._make_counted_dir(basename)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0xffffa175a050>, _basetemp=PosixPath('/tmp/pytest-of-sn_maozhifang/pytest-1169'), _retention_count=3, _retention_policy='all')
+prefix = 'test_history_page_marks_curren'
+
+    def _make_counted_dir(self, prefix: str) -> Path:
+        """Create ``<prefix><n>`` in basetemp, using a per-prefix counter.
+    
+        Counting starts at 0 without listing basetemp, as basetemp is created
+        by this factory. mkdir decides uniqueness:
+        names it fails on are skipped, a run of 10 failures makes basetemp be
+        listed once to jump past it, and 20 failures raise OSError.
+        """
+        root = self.getbasetemp()
+        key = prefix.lower()
+        number = self._next_number.get(key, 0)
+        collisions = 0
+        while True:
+            path = root.joinpath(f"{prefix}{number}")
+            try:
+                path.mkdir(mode=0o700)
+            except OSError as e:
+                # Usually FileExistsError; on Windows also PermissionError for
+                # a name that is still being deleted.
+                collisions += 1
+                if collisions == 10:
+                    listed = max(
+                        map(parse_num, find_suffixes(root, prefix)), default=-1
+                    )
+                    number = max(number, listed) + 1
+                elif collisions == 20:
+>                   raise OSError(
+                        f"could not create numbered dir with prefix {prefix} in {root}"
+                        f" after {collisions} tries"
+                    ) from e
+E                   OSError: could not create numbered dir with prefix test_history_page_marks_curren in /tmp/pytest-of-sn_maozhifang/pytest-1169 after 20 tries
+
+.venv/lib/python3.11/site-packages/_pytest/tmpdir.py:173: OSError
+_ ERROR at setup of test_referenced_decoder_preserves_stdlib_edges_in_each_object[unbounded-integers-current] _
+
+self = PosixPath('/tmp/pytest-of-sn_maozhifang/pytest-1169/test_referenced_decoder_preser19')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           OSError: [Errno 28] No space left on device: '/tmp/pytest-of-sn_maozhifang/pytest-1169/test_referenced_decoder_preser19'
+
+../anaconda3/lib/python3.11/pathlib.py:1116: OSError
+
+The above exception was the direct cause of the following exception:
+
+cls = <class '_pytest.runner.CallInfo'>
+func = <function call_and_report.<locals>.<lambda> at 0xfffdb985de40>
+when = 'setup'
+reraise = (<class '_pytest.outcomes.Exit'>, <class 'KeyboardInterrupt'>)
+
+    @classmethod
+    def from_call(
+        cls,
+        func: Callable[[], TResult],
+        when: Literal["collect", "setup", "call", "teardown"],
+        reraise: type[BaseException] | tuple[type[BaseException], ...] | None = None,
+    ) -> CallInfo[TResult]:
+        """Call func, wrapping the result in a CallInfo.
+    
+        :param func:
+            The function to call. Called without arguments.
+        :type func: Callable[[], _pytest.runner.TResult]
+        :param when:
+            The phase in which the function is called.
+        :param reraise:
+            Exception or exceptions that shall propagate if raised by the
+            function, instead of being wrapped in the CallInfo.
+        """
+        excinfo = None
+        instant = timing.Instant()
+        try:
+>           result: TResult | None = func()
+                                     ^^^^^^
+
+.venv/lib/python3.11/site-packages/_pytest/runner.py:361: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+.venv/lib/python3.11/site-packages/_pytest/runner.py:250: in <lambda>
+    lambda: runtest_hook(item=item, **kwds),
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/pluggy/_caller.py:197: in __call__
+    return self._hookexec(
+.venv/lib/python3.11/site-packages/pluggy/_manager.py:183: in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/_pytest/logging.py:871: in pytest_runtest_setup
+    yield
+.venv/lib/python3.11/site-packages/_pytest/capture.py:901: in pytest_runtest_setup
+    return (yield)
+            ^^^^^
+.venv/lib/python3.11/site-packages/_pytest/runner.py:170: in pytest_runtest_setup
+    item.session._setupstate.setup(item)
+.venv/lib/python3.11/site-packages/_pytest/runner.py:536: in setup
+    col.setup()
+.venv/lib/python3.11/site-packages/_pytest/python.py:1801: in setup
+    self._request._fillfixtures()
+.venv/lib/python3.11/site-packages/_pytest/fixtures.py:877: in _fillfixtures
+    item.funcargs[argname] = self.getfixturevalue(argname)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/_pytest/fixtures.py:701: in getfixturevalue
+    fixturedef = self._get_active_fixturedef(argname)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/_pytest/fixtures.py:797: in _get_active_fixturedef
+    fixturedef.execute(request=subrequest)
+.venv/lib/python3.11/site-packages/_pytest/fixtures.py:1301: in execute
+    result: FixtureValue = ihook.pytest_fixture_setup(
+.venv/lib/python3.11/site-packages/pluggy/_caller.py:197: in __call__
+    return self._hookexec(
+.venv/lib/python3.11/site-packages/pluggy/_manager.py:183: in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/pluggy/_execution.py:64: in run_old_style_hookwrapper
+    return result.get_result()
+           ^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/pluggy/_execution.py:49: in run_old_style_hookwrapper
+    res = yield
+          ^^^^^
+.venv/lib/python3.11/site-packages/_pytest/setuponly.py:36: in pytest_fixture_setup
+    return (yield)
+            ^^^^^
+.venv/lib/python3.11/site-packages/_pytest/fixtures.py:1407: in pytest_fixture_setup
+    result = call_fixture_func(fixturefunc, request, kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/_pytest/fixtures.py:1067: in call_fixture_func
+    fixture_result = next(generator)
+                     ^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/_pytest/tmpdir.py:338: in tmp_path
+    path = _mk_tmp(request, tmp_path_factory)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/_pytest/tmpdir.py:325: in _mk_tmp
+    return factory.mktemp(name, numbered=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/_pytest/tmpdir.py:143: in mktemp
+    p = self._make_counted_dir(basename)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0xffffa175a050>, _basetemp=PosixPath('/tmp/pytest-of-sn_maozhifang/pytest-1169'), _retention_count=3, _retention_policy='all')
+prefix = 'test_referenced_decoder_preser'
+
+    def _make_counted_dir(self, prefix: str) -> Path:
+        """Create ``<prefix><n>`` in basetemp, using a per-prefix counter.
+    
+        Counting starts at 0 without listing basetemp, as basetemp is created
+        by this factory. mkdir decides uniqueness:
+        names it fails on are skipped, a run of 10 failures makes basetemp be
+        listed once to jump past it, and 20 failures raise OSError.
+        """
+        root = self.getbasetemp()
+        key = prefix.lower()
+        number = self._next_number.get(key, 0)
+        collisions = 0
+        while True:
+            path = root.joinpath(f"{prefix}{number}")
+            try:
+                path.mkdir(mode=0o700)
+            except OSError as e:
+                # Usually FileExistsError; on Windows also PermissionError for
+                # a name that is still being deleted.
+                collisions += 1
+                if collisions == 10:
+                    listed = max(
+                        map(parse_num, find_suffixes(root, prefix)), default=-1
+                    )
+                    number = max(number, listed) + 1
+                elif collisions == 20:
+>                   raise OSError(
+                        f"could not create numbered dir with prefix {prefix} in {root}"
+                        f" after {collisions} tries"
+                    ) from e
+E                   OSError: could not create numbered dir with prefix test_referenced_decoder_preser in /tmp/pytest-of-sn_maozhifang/pytest-1169 after 20 tries
+
+.venv/lib/python3.11/site-packages/_pytest/tmpdir.py:173: OSError
+_ ERROR at setup of test_referenced_decoder_preserves_stdlib_edges_in_each_object[unbounded-integers-content] _
+
+self = PosixPath('/tmp/pytest-of-sn_maozhifang/pytest-1169/test_referenced_decoder_preser19')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           OSError: [Errno 28] No space left on device: '/tmp/pytest-of-sn_maozhifang/pytest-1169/test_referenced_decoder_preser19'
+
+../anaconda3/lib/python3.11/pathlib.py:1116: OSError
+
+The above exception was the direct cause of the following exception:
+
+cls = <class '_pytest.runner.CallInfo'>
+func = <function call_and_report.<locals>.<lambda> at 0xfffdb985fce0>
+when = 'setup'
+reraise = (<class '_pytest.outcomes.Exit'>, <class 'KeyboardInterrupt'>)
+
+    @classmethod
+    def from_call(
+        cls,
+        func: Callable[[], TResult],
+        when: Literal["collect", "setup", "call", "teardown"],
+        reraise: type[BaseException] | tuple[type[BaseException], ...] | None = None,
+    ) -> CallInfo[TResult]:
+        """Call func, wrapping the result in a CallInfo.
+    
+        :param func:
+            The function to call. Called without arguments.
+        :type func: Callable[[], _pytest.runner.TResult]
+        :param when:
+            The phase in which the function is called.
+        :param reraise:
+            Exception or exceptions that shall propagate if raised by the
+            function, instead of being wrapped in the CallInfo.
+        """
+        excinfo = None
+        instant = timing.Instant()
+        try:
+>           result: TResult | None = func()
+                                     ^^^^^^
+
+.venv/lib/python3.11/site-packages/_pytest/runner.py:361: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+.venv/lib/python3.11/site-packages/_pytest/runner.py:250: in <lambda>
+    lambda: runtest_hook(item=item, **kwds),
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/pluggy/_caller.py:197: in __call__
+    return self._hookexec(
+.venv/lib/python3.11/site-packages/pluggy/_manager.py:183: in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/_pytest/logging.py:871: in pytest_runtest_setup
+    yield
+.venv/lib/python3.11/site-packages/_pytest/capture.py:901: in pytest_runtest_setup
+    return (yield)
+            ^^^^^
+.venv/lib/python3.11/site-packages/_pytest/runner.py:170: in pytest_runtest_setup
+    item.session._setupstate.setup(item)
+.venv/lib/python3.11/site-packages/_pytest/runner.py:536: in setup
+    col.setup()
+.venv/lib/python3.11/site-packages/_pytest/python.py:1801: in setup
+    self._request._fillfixtures()
+.venv/lib/python3.11/site-packages/_pytest/fixtures.py:877: in _fillfixtures
+    item.funcargs[argname] = self.getfixturevalue(argname)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/_pytest/fixtures.py:701: in getfixturevalue
+    fixturedef = self._get_active_fixturedef(argname)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/_pytest/fixtures.py:797: in _get_active_fixturedef
+    fixturedef.execute(request=subrequest)
+.venv/lib/python3.11/site-packages/_pytest/fixtures.py:1301: in execute
+    result: FixtureValue = ihook.pytest_fixture_setup(
+.venv/lib/python3.11/site-packages/pluggy/_caller.py:197: in __call__
+    return self._hookexec(
+.venv/lib/python3.11/site-packages/pluggy/_manager.py:183: in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/pluggy/_execution.py:64: in run_old_style_hookwrapper
+    return result.get_result()
+           ^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/pluggy/_execution.py:49: in run_old_style_hookwrapper
+    res = yield
+          ^^^^^
+.venv/lib/python3.11/site-packages/_pytest/setuponly.py:36: in pytest_fixture_setup
+    return (yield)
+            ^^^^^
+.venv/lib/python3.11/site-packages/_pytest/fixtures.py:1407: in pytest_fixture_setup
+    result = call_fixture_func(fixturefunc, request, kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/_pytest/fixtures.py:1067: in call_fixture_func
+    fixture_result = next(generator)
+                     ^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/_pytest/tmpdir.py:338: in tmp_path
+    path = _mk_tmp(request, tmp_path_factory)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/_pytest/tmpdir.py:325: in _mk_tmp
+    return factory.mktemp(name, numbered=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/_pytest/tmpdir.py:143: in mktemp
+    p = self._make_counted_dir(basename)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0xffffa175a050>, _basetemp=PosixPath('/tmp/pytest-of-sn_maozhifang/pytest-1169'), _retention_count=3, _retention_policy='all')
+prefix = 'test_referenced_decoder_preser'
+
+    def _make_counted_dir(self, prefix: str) -> Path:
+        """Create ``<prefix><n>`` in basetemp, using a per-prefix counter.
+    
+        Counting starts at 0 without listing basetemp, as basetemp is created
+        by this factory. mkdir decides uniqueness:
+        names it fails on are skipped, a run of 10 failures makes basetemp be
+        listed once to jump past it, and 20 failures raise OSError.
+        """
+        root = self.getbasetemp()
+        key = prefix.lower()
+        number = self._next_number.get(key, 0)
+        collisions = 0
+        while True:
+            path = root.joinpath(f"{prefix}{number}")
+            try:
+                path.mkdir(mode=0o700)
+            except OSError as e:
+                # Usually FileExistsError; on Windows also PermissionError for
+                # a name that is still being deleted.
+                collisions += 1
+                if collisions == 10:
+                    listed = max(
+                        map(parse_num, find_suffixes(root, prefix)), default=-1
+                    )
+                    number = max(number, listed) + 1
+                elif collisions == 20:
+>                   raise OSError(
+                        f"could not create numbered dir with prefix {prefix} in {root}"
+                        f" after {collisions} tries"
+                    ) from e
+E                   OSError: could not create numbered dir with prefix test_referenced_decoder_preser in /tmp/pytest-of-sn_maozhifang/pytest-1169 after 20 tries
+
+.venv/lib/python3.11/site-packages/_pytest/tmpdir.py:173: OSError
+_ ERROR at setup of test_referenced_decoder_preserves_stdlib_edges_in_each_object[unbounded-integers-ordinary] _
+
+self = PosixPath('/tmp/pytest-of-sn_maozhifang/pytest-1169/test_referenced_decoder_preser19')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           OSError: [Errno 28] No space left on device: '/tmp/pytest-of-sn_maozhifang/pytest-1169/test_referenced_decoder_preser19'
+
+../anaconda3/lib/python3.11/pathlib.py:1116: OSError
+
+The above exception was the direct cause of the following exception:
+
+cls = <class '_pytest.runner.CallInfo'>
+func = <function call_and_report.<locals>.<lambda> at 0xfffdb8641800>
+when = 'setup'
+reraise = (<class '_pytest.outcomes.Exit'>, <class 'KeyboardInterrupt'>)
+
+    @classmethod
+    def from_call(
+        cls,
+        func: Callable[[], TResult],
+        when: Literal["collect", "setup", "call", "teardown"],
+        reraise: type[BaseException] | tuple[type[BaseException], ...] | None = None,
+    ) -> CallInfo[TResult]:
+        """Call func, wrapping the result in a CallInfo.
+    
+        :param func:
+            The function to call. Called without arguments.
+        :type func: Callable[[], _pytest.runner.TResult]
+        :param when:
+            The phase in which the function is called.
+        :param reraise:
+            Exception or exceptions that shall propagate if raised by the
+            function, instead of being wrapped in the CallInfo.
+        """
+        excinfo = None
+        instant = timing.Instant()
+        try:
+>           result: TResult | None = func()
+                                     ^^^^^^
+
+.venv/lib/python3.11/site-packages/_pytest/runner.py:361: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+.venv/lib/python3.11/site-packages/_pytest/runner.py:250: in <lambda>
+    lambda: runtest_hook(item=item, **kwds),
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/pluggy/_caller.py:197: in __call__
+    return self._hookexec(
+.venv/lib/python3.11/site-packages/pluggy/_manager.py:183: in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/_pytest/logging.py:871: in pytest_runtest_setup
+    yield
+.venv/lib/python3.11/site-packages/_pytest/capture.py:901: in pytest_runtest_setup
+    return (yield)
+            ^^^^^
+.venv/lib/python3.11/site-packages/_pytest/runner.py:170: in pytest_runtest_setup
+    item.session._setupstate.setup(item)
+.venv/lib/python3.11/site-packages/_pytest/runner.py:536: in setup
+    col.setup()
+.venv/lib/python3.11/site-packages/_pytest/python.py:1801: in setup
+    self._request._fillfixtures()
+.venv/lib/python3.11/site-packages/_pytest/fixtures.py:877: in _fillfixtures
+    item.funcargs[argname] = self.getfixturevalue(argname)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/_pytest/fixtures.py:701: in getfixturevalue
+    fixturedef = self._get_active_fixturedef(argname)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/_pytest/fixtures.py:797: in _get_active_fixturedef
+    fixturedef.execute(request=subrequest)
+.venv/lib/python3.11/site-packages/_pytest/fixtures.py:1301: in execute
+    result: FixtureValue = ihook.pytest_fixture_setup(
+.venv/lib/python3.11/site-packages/pluggy/_caller.py:197: in __call__
+    return self._hookexec(
+.venv/lib/python3.11/site-packages/pluggy/_manager.py:183: in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/pluggy/_execution.py:64: in run_old_style_hookwrapper
+    return result.get_result()
+           ^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/pluggy/_execution.py:49: in run_old_style_hookwrapper
+    res = yield
+          ^^^^^
+.venv/lib/python3.11/site-packages/_pytest/setuponly.py:36: in pytest_fixture_setup
+    return (yield)
+            ^^^^^
+.venv/lib/python3.11/site-packages/_pytest/fixtures.py:1407: in pytest_fixture_setup
+    result = call_fixture_func(fixturefunc, request, kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/_pytest/fixtures.py:1067: in call_fixture_func
+    fixture_result = next(generator)
+                     ^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/_pytest/tmpdir.py:338: in tmp_path
+    path = _mk_tmp(request, tmp_path_factory)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/_pytest/tmpdir.py:325: in _mk_tmp
+    return factory.mktemp(name, numbered=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/_pytest/tmpdir.py:143: in mktemp
+    p = self._make_counted_dir(basename)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0xffffa175a050>, _basetemp=PosixPath('/tmp/pytest-of-sn_maozhifang/pytest-1169'), _retention_count=3, _retention_policy='all')
+prefix = 'test_referenced_decoder_preser'
+
+    def _make_counted_dir(self, prefix: str) -> Path:
+        """Create ``<prefix><n>`` in basetemp, using a per-prefix counter.
+    
+        Counting starts at 0 without listing basetemp, as basetemp is created
+        by this factory. mkdir decides uniqueness:
+        names it fails on are skipped, a run of 10 failures makes basetemp be
+        listed once to jump past it, and 20 failures raise OSError.
+        """
+        root = self.getbasetemp()
+        key = prefix.lower()
+        number = self._next_number.get(key, 0)
+        collisions = 0
+        while True:
+            path = root.joinpath(f"{prefix}{number}")
+            try:
+                path.mkdir(mode=0o700)
+            except OSError as e:
+                # Usually FileExistsError; on Windows also PermissionError for
+                # a name that is still being deleted.
+                collisions += 1
+                if collisions == 10:
+                    listed = max(
+                        map(parse_num, find_suffixes(root, prefix)), default=-1
+                    )
+                    number = max(number, listed) + 1
+                elif collisions == 20:
+>                   raise OSError(
+                        f"could not create numbered dir with prefix {prefix} in {root}"
+                        f" after {collisions} tries"
+                    ) from e
+E                   OSError: could not create numbered dir with prefix test_referenced_decoder_preser in /tmp/pytest-of-sn_maozhifang/pytest-1169 after 20 tries
+
+.venv/lib/python3.11/site-packages/_pytest/tmpdir.py:173: OSError
+_ ERROR at setup of test_referenced_decoder_preserves_stdlib_edges_in_each_object[unbounded-integers-evidence] _
+
+self = PosixPath('/tmp/pytest-of-sn_maozhifang/pytest-1169/test_referenced_decoder_preser19')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           OSError: [Errno 28] No space left on device: '/tmp/pytest-of-sn_maozhifang/pytest-1169/test_referenced_decoder_preser19'
+
+../anaconda3/lib/python3.11/pathlib.py:1116: OSError
+
+The above exception was the direct cause of the following exception:
+
+cls = <class '_pytest.runner.CallInfo'>
+func = <function call_and_report.<locals>.<lambda> at 0xfffdb985dc60>
+when = 'setup'
+reraise = (<class '_pytest.outcomes.Exit'>, <class 'KeyboardInterrupt'>)
+
+    @classmethod
+    def from_call(
+        cls,
+        func: Callable[[], TResult],
+        when: Literal["collect", "setup", "call", "teardown"],
+        reraise: type[BaseException] | tuple[type[BaseException], ...] | None = None,
+    ) -> CallInfo[TResult]:
+        """Call func, wrapping the result in a CallInfo.
+    
+        :param func:
+            The function to call. Called without arguments.
+        :type func: Callable[[], _pytest.runner.TResult]
+        :param when:
+            The phase in which the function is called.
+        :param reraise:
+            Exception or exceptions that shall propagate if raised by the
+            function, instead of being wrapped in the CallInfo.
+        """
+        excinfo = None
+        instant = timing.Instant()
+        try:
+>           result: TResult | None = func()
+                                     ^^^^^^
+
+.venv/lib/python3.11/site-packages/_pytest/runner.py:361: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+.venv/lib/python3.11/site-packages/_pytest/runner.py:250: in <lambda>
+    lambda: runtest_hook(item=item, **kwds),
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/pluggy/_caller.py:197: in __call__
+    return self._hookexec(
+.venv/lib/python3.11/site-packages/pluggy/_manager.py:183: in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/_pytest/logging.py:871: in pytest_runtest_setup
+    yield
+.venv/lib/python3.11/site-packages/_pytest/capture.py:901: in pytest_runtest_setup
+    return (yield)
+            ^^^^^
+.venv/lib/python3.11/site-packages/_pytest/runner.py:170: in pytest_runtest_setup
+    item.session._setupstate.setup(item)
+.venv/lib/python3.11/site-packages/_pytest/runner.py:536: in setup
+    col.setup()
+.venv/lib/python3.11/site-packages/_pytest/python.py:1801: in setup
+    self._request._fillfixtures()
+.venv/lib/python3.11/site-packages/_pytest/fixtures.py:877: in _fillfixtures
+    item.funcargs[argname] = self.getfixturevalue(argname)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/_pytest/fixtures.py:701: in getfixturevalue
+    fixturedef = self._get_active_fixturedef(argname)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/_pytest/fixtures.py:797: in _get_active_fixturedef
+    fixturedef.execute(request=subrequest)
+.venv/lib/python3.11/site-packages/_pytest/fixtures.py:1301: in execute
+    result: FixtureValue = ihook.pytest_fixture_setup(
+.venv/lib/python3.11/site-packages/pluggy/_caller.py:197: in __call__
+    return self._hookexec(
+.venv/lib/python3.11/site-packages/pluggy/_manager.py:183: in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/pluggy/_execution.py:64: in run_old_style_hookwrapper
+    return result.get_result()
+           ^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/pluggy/_execution.py:49: in run_old_style_hookwrapper
+    res = yield
+          ^^^^^
+.venv/lib/python3.11/site-packages/_pytest/setuponly.py:36: in pytest_fixture_setup
+    return (yield)
+            ^^^^^
+.venv/lib/python3.11/site-packages/_pytest/fixtures.py:1407: in pytest_fixture_setup
+    result = call_fixture_func(fixturefunc, request, kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/_pytest/fixtures.py:1067: in call_fixture_func
+    fixture_result = next(generator)
+                     ^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/_pytest/tmpdir.py:338: in tmp_path
+    path = _mk_tmp(request, tmp_path_factory)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/_pytest/tmpdir.py:325: in _mk_tmp
+    return factory.mktemp(name, numbered=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/_pytest/tmpdir.py:143: in mktemp
+    p = self._make_counted_dir(basename)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0xffffa175a050>, _basetemp=PosixPath('/tmp/pytest-of-sn_maozhifang/pytest-1169'), _retention_count=3, _retention_policy='all')
+prefix = 'test_referenced_decoder_preser'
+
+    def _make_counted_dir(self, prefix: str) -> Path:
+        """Create ``<prefix><n>`` in basetemp, using a per-prefix counter.
+    
+        Counting starts at 0 without listing basetemp, as basetemp is created
+        by this factory. mkdir decides uniqueness:
+        names it fails on are skipped, a run of 10 failures makes basetemp be
+        listed once to jump past it, and 20 failures raise OSError.
+        """
+        root = self.getbasetemp()
+        key = prefix.lower()
+        number = self._next_number.get(key, 0)
+        collisions = 0
+        while True:
+            path = root.joinpath(f"{prefix}{number}")
+            try:
+                path.mkdir(mode=0o700)
+            except OSError as e:
+                # Usually FileExistsError; on Windows also PermissionError for
+                # a name that is still being deleted.
+                collisions += 1
+                if collisions == 10:
+                    listed = max(
+                        map(parse_num, find_suffixes(root, prefix)), default=-1
+                    )
+                    number = max(number, listed) + 1
+                elif collisions == 20:
+>                   raise OSError(
+                        f"could not create numbered dir with prefix {prefix} in {root}"
+                        f" after {collisions} tries"
+                    ) from e
+E                   OSError: could not create numbered dir with prefix test_referenced_decoder_preser in /tmp/pytest-of-sn_maozhifang/pytest-1169 after 20 tries
+
+.venv/lib/python3.11/site-packages/_pytest/tmpdir.py:173: OSError
+_ ERROR at setup of test_referenced_decoder_preserves_stdlib_edges_in_each_object[nonfinite-floats-current] _
+
+self = PosixPath('/tmp/pytest-of-sn_maozhifang/pytest-1169/test_referenced_decoder_preser19')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           OSError: [Errno 28] No space left on device: '/tmp/pytest-of-sn_maozhifang/pytest-1169/test_referenced_decoder_preser19'
+
+../anaconda3/lib/python3.11/pathlib.py:1116: OSError
+
+The above exception was the direct cause of the following exception:
+
+cls = <class '_pytest.runner.CallInfo'>
+func = <function call_and_report.<locals>.<lambda> at 0xfffdb985e8e0>
+when = 'setup'
+reraise = (<class '_pytest.outcomes.Exit'>, <class 'KeyboardInterrupt'>)
+
+    @classmethod
+    def from_call(
+        cls,
+        func: Callable[[], TResult],
+        when: Literal["collect", "setup", "call", "teardown"],
+        reraise: type[BaseException] | tuple[type[BaseException], ...] | None = None,
+    ) -> CallInfo[TResult]:
+        """Call func, wrapping the result in a CallInfo.
+    
+        :param func:
+            The function to call. Called without arguments.
+        :type func: Callable[[], _pytest.runner.TResult]
+        :param when:
+            The phase in which the function is called.
+        :param reraise:
+            Exception or exceptions that shall propagate if raised by the
+            function, instead of being wrapped in the CallInfo.
+        """
+        excinfo = None
+        instant = timing.Instant()
+        try:
+>           result: TResult | None = func()
+                                     ^^^^^^
+
+.venv/lib/python3.11/site-packages/_pytest/runner.py:361: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+.venv/lib/python3.11/site-packages/_pytest/runner.py:250: in <lambda>
+    lambda: runtest_hook(item=item, **kwds),
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/pluggy/_caller.py:197: in __call__
+    return self._hookexec(
+.venv/lib/python3.11/site-packages/pluggy/_manager.py:183: in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/_pytest/logging.py:871: in pytest_runtest_setup
+    yield
+.venv/lib/python3.11/site-packages/_pytest/capture.py:901: in pytest_runtest_setup
+    return (yield)
+            ^^^^^
+.venv/lib/python3.11/site-packages/_pytest/runner.py:170: in pytest_runtest_setup
+    item.session._setupstate.setup(item)
+.venv/lib/python3.11/site-packages/_pytest/runner.py:536: in setup
+    col.setup()
+.venv/lib/python3.11/site-packages/_pytest/python.py:1801: in setup
+    self._request._fillfixtures()
+.venv/lib/python3.11/site-packages/_pytest/fixtures.py:877: in _fillfixtures
+    item.funcargs[argname] = self.getfixturevalue(argname)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/_pytest/fixtures.py:701: in getfixturevalue
+    fixturedef = self._get_active_fixturedef(argname)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/_pytest/fixtures.py:797: in _get_active_fixturedef
+    fixturedef.execute(request=subrequest)
+.venv/lib/python3.11/site-packages/_pytest/fixtures.py:1301: in execute
+    result: FixtureValue = ihook.pytest_fixture_setup(
+.venv/lib/python3.11/site-packages/pluggy/_caller.py:197: in __call__
+    return self._hookexec(
+.venv/lib/python3.11/site-packages/pluggy/_manager.py:183: in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/pluggy/_execution.py:64: in run_old_style_hookwrapper
+    return result.get_result()
+           ^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/pluggy/_execution.py:49: in run_old_style_hookwrapper
+    res = yield
+          ^^^^^
+.venv/lib/python3.11/site-packages/_pytest/setuponly.py:36: in pytest_fixture_setup
+    return (yield)
+            ^^^^^
+.venv/lib/python3.11/site-packages/_pytest/fixtures.py:1407: in pytest_fixture_setup
+    result = call_fixture_func(fixturefunc, request, kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/_pytest/fixtures.py:1067: in call_fixture_func
+    fixture_result = next(generator)
+                     ^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/_pytest/tmpdir.py:338: in tmp_path
+    path = _mk_tmp(request, tmp_path_factory)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/_pytest/tmpdir.py:325: in _mk_tmp
+    return factory.mktemp(name, numbered=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/_pytest/tmpdir.py:143: in mktemp
+    p = self._make_counted_dir(basename)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0xffffa175a050>, _basetemp=PosixPath('/tmp/pytest-of-sn_maozhifang/pytest-1169'), _retention_count=3, _retention_policy='all')
+prefix = 'test_referenced_decoder_preser'
+
+    def _make_counted_dir(self, prefix: str) -> Path:
+        """Create ``<prefix><n>`` in basetemp, using a per-prefix counter.
+    
+        Counting starts at 0 without listing basetemp, as basetemp is created
+        by this factory. mkdir decides uniqueness:
+        names it fails on are skipped, a run of 10 failures makes basetemp be
+        listed once to jump past it, and 20 failures raise OSError.
+        """
+        root = self.getbasetemp()
+        key = prefix.lower()
+        number = self._next_number.get(key, 0)
+        collisions = 0
+        while True:
+            path = root.joinpath(f"{prefix}{number}")
+            try:
+                path.mkdir(mode=0o700)
+            except OSError as e:
+                # Usually FileExistsError; on Windows also PermissionError for
+                # a name that is still being deleted.
+                collisions += 1
+                if collisions == 10:
+                    listed = max(
+                        map(parse_num, find_suffixes(root, prefix)), default=-1
+                    )
+                    number = max(number, listed) + 1
+                elif collisions == 20:
+>                   raise OSError(
+                        f"could not create numbered dir with prefix {prefix} in {root}"
+                        f" after {collisions} tries"
+                    ) from e
+E                   OSError: could not create numbered dir with prefix test_referenced_decoder_preser in /tmp/pytest-of-sn_maozhifang/pytest-1169 after 20 tries
+
+.venv/lib/python3.11/site-packages/_pytest/tmpdir.py:173: OSError
+_ ERROR at setup of test_referenced_decoder_preserves_stdlib_edges_in_each_object[nonfinite-floats-content] _
+
+self = PosixPath('/tmp/pytest-of-sn_maozhifang/pytest-1169/test_referenced_decoder_preser19')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           OSError: [Errno 28] No space left on device: '/tmp/pytest-of-sn_maozhifang/pytest-1169/test_referenced_decoder_preser19'
+
+../anaconda3/lib/python3.11/pathlib.py:1116: OSError
+
+The above exception was the direct cause of the following exception:
+
+cls = <class '_pytest.runner.CallInfo'>
+func = <function call_and_report.<locals>.<lambda> at 0xfffdb985eb60>
+when = 'setup'
+reraise = (<class '_pytest.outcomes.Exit'>, <class 'KeyboardInterrupt'>)
+
+    @classmethod
+    def from_call(
+        cls,
+        func: Callable[[], TResult],
+        when: Literal["collect", "setup", "call", "teardown"],
+        reraise: type[BaseException] | tuple[type[BaseException], ...] | None = None,
+    ) -> CallInfo[TResult]:
+        """Call func, wrapping the result in a CallInfo.
+    
+        :param func:
+            The function to call. Called without arguments.
+        :type func: Callable[[], _pytest.runner.TResult]
+        :param when:
+            The phase in which the function is called.
+        :param reraise:
+            Exception or exceptions that shall propagate if raised by the
+            function, instead of being wrapped in the CallInfo.
+        """
+        excinfo = None
+        instant = timing.Instant()
+        try:
+>           result: TResult | None = func()
+                                     ^^^^^^
+
+.venv/lib/python3.11/site-packages/_pytest/runner.py:361: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+.venv/lib/python3.11/site-packages/_pytest/runner.py:250: in <lambda>
+    lambda: runtest_hook(item=item, **kwds),
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/pluggy/_caller.py:197: in __call__
+    return self._hookexec(
+.venv/lib/python3.11/site-packages/pluggy/_manager.py:183: in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/_pytest/logging.py:871: in pytest_runtest_setup
+    yield
+.venv/lib/python3.11/site-packages/_pytest/capture.py:901: in pytest_runtest_setup
+    return (yield)
+            ^^^^^
+.venv/lib/python3.11/site-packages/_pytest/runner.py:170: in pytest_runtest_setup
+    item.session._setupstate.setup(item)
+.venv/lib/python3.11/site-packages/_pytest/runner.py:536: in setup
+    col.setup()
+.venv/lib/python3.11/site-packages/_pytest/python.py:1801: in setup
+    self._request._fillfixtures()
+.venv/lib/python3.11/site-packages/_pytest/fixtures.py:877: in _fillfixtures
+    item.funcargs[argname] = self.getfixturevalue(argname)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/_pytest/fixtures.py:701: in getfixturevalue
+    fixturedef = self._get_active_fixturedef(argname)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/_pytest/fixtures.py:797: in _get_active_fixturedef
+    fixturedef.execute(request=subrequest)
+.venv/lib/python3.11/site-packages/_pytest/fixtures.py:1301: in execute
+    result: FixtureValue = ihook.pytest_fixture_setup(
+.venv/lib/python3.11/site-packages/pluggy/_caller.py:197: in __call__
+    return self._hookexec(
+.venv/lib/python3.11/site-packages/pluggy/_manager.py:183: in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/pluggy/_execution.py:64: in run_old_style_hookwrapper
+    return result.get_result()
+           ^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/pluggy/_execution.py:49: in run_old_style_hookwrapper
+    res = yield
+          ^^^^^
+.venv/lib/python3.11/site-packages/_pytest/setuponly.py:36: in pytest_fixture_setup
+    return (yield)
+            ^^^^^
+.venv/lib/python3.11/site-packages/_pytest/fixtures.py:1407: in pytest_fixture_setup
+    result = call_fixture_func(fixturefunc, request, kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/_pytest/fixtures.py:1067: in call_fixture_func
+    fixture_result = next(generator)
+                     ^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/_pytest/tmpdir.py:338: in tmp_path
+    path = _mk_tmp(request, tmp_path_factory)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/_pytest/tmpdir.py:325: in _mk_tmp
+    return factory.mktemp(name, numbered=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/_pytest/tmpdir.py:143: in mktemp
+    p = self._make_counted_dir(basename)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0xffffa175a050>, _basetemp=PosixPath('/tmp/pytest-of-sn_maozhifang/pytest-1169'), _retention_count=3, _retention_policy='all')
+prefix = 'test_referenced_decoder_preser'
+
+    def _make_counted_dir(self, prefix: str) -> Path:
+        """Create ``<prefix><n>`` in basetemp, using a per-prefix counter.
+    
+        Counting starts at 0 without listing basetemp, as basetemp is created
+        by this factory. mkdir decides uniqueness:
+        names it fails on are skipped, a run of 10 failures makes basetemp be
+        listed once to jump past it, and 20 failures raise OSError.
+        """
+        root = self.getbasetemp()
+        key = prefix.lower()
+        number = self._next_number.get(key, 0)
+        collisions = 0
+        while True:
+            path = root.joinpath(f"{prefix}{number}")
+            try:
+                path.mkdir(mode=0o700)
+            except OSError as e:
+                # Usually FileExistsError; on Windows also PermissionError for
+                # a name that is still being deleted.
+                collisions += 1
+                if collisions == 10:
+                    listed = max(
+                        map(parse_num, find_suffixes(root, prefix)), default=-1
+                    )
+                    number = max(number, listed) + 1
+                elif collisions == 20:
+>                   raise OSError(
+                        f"could not create numbered dir with prefix {prefix} in {root}"
+                        f" after {collisions} tries"
+                    ) from e
+E                   OSError: could not create numbered dir with prefix test_referenced_decoder_preser in /tmp/pytest-of-sn_maozhifang/pytest-1169 after 20 tries
+
+.venv/lib/python3.11/site-packages/_pytest/tmpdir.py:173: OSError
+_ ERROR at setup of test_referenced_decoder_preserves_stdlib_edges_in_each_object[nonfinite-floats-ordinary] _
+
+self = PosixPath('/tmp/pytest-of-sn_maozhifang/pytest-1169/test_referenced_decoder_preser19')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           OSError: [Errno 28] No space left on device: '/tmp/pytest-of-sn_maozhifang/pytest-1169/test_referenced_decoder_preser19'
+
+../anaconda3/lib/python3.11/pathlib.py:1116: OSError
+
+The above exception was the direct cause of the following exception:
+
+cls = <class '_pytest.runner.CallInfo'>
+func = <function call_and_report.<locals>.<lambda> at 0xfffdb985e160>
+when = 'setup'
+reraise = (<class '_pytest.outcomes.Exit'>, <class 'KeyboardInterrupt'>)
+
+    @classmethod
+    def from_call(
+        cls,
+        func: Callable[[], TResult],
+        when: Literal["collect", "setup", "call", "teardown"],
+        reraise: type[BaseException] | tuple[type[BaseException], ...] | None = None,
+    ) -> CallInfo[TResult]:
+        """Call func, wrapping the result in a CallInfo.
+    
+        :param func:
+            The function to call. Called without arguments.
+        :type func: Callable[[], _pytest.runner.TResult]
+        :param when:
+            The phase in which the function is called.
+        :param reraise:
+            Exception or exceptions that shall propagate if raised by the
+            function, instead of being wrapped in the CallInfo.
+        """
+        excinfo = None
+        instant = timing.Instant()
+        try:
+>           result: TResult | None = func()
+                                     ^^^^^^
+
+.venv/lib/python3.11/site-packages/_pytest/runner.py:361: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+.venv/lib/python3.11/site-packages/_pytest/runner.py:250: in <lambda>
+    lambda: runtest_hook(item=item, **kwds),
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/pluggy/_caller.py:197: in __call__
+    return self._hookexec(
+.venv/lib/python3.11/site-packages/pluggy/_manager.py:183: in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/_pytest/logging.py:871: in pytest_runtest_setup
+    yield
+.venv/lib/python3.11/site-packages/_pytest/capture.py:901: in pytest_runtest_setup
+    return (yield)
+            ^^^^^
+.venv/lib/python3.11/site-packages/_pytest/runner.py:170: in pytest_runtest_setup
+    item.session._setupstate.setup(item)
+.venv/lib/python3.11/site-packages/_pytest/runner.py:536: in setup
+    col.setup()
+.venv/lib/python3.11/site-packages/_pytest/python.py:1801: in setup
+    self._request._fillfixtures()
+.venv/lib/python3.11/site-packages/_pytest/fixtures.py:877: in _fillfixtures
+    item.funcargs[argname] = self.getfixturevalue(argname)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/_pytest/fixtures.py:701: in getfixturevalue
+    fixturedef = self._get_active_fixturedef(argname)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/_pytest/fixtures.py:797: in _get_active_fixturedef
+    fixturedef.execute(request=subrequest)
+.venv/lib/python3.11/site-packages/_pytest/fixtures.py:1301: in execute
+    result: FixtureValue = ihook.pytest_fixture_setup(
+.venv/lib/python3.11/site-packages/pluggy/_caller.py:197: in __call__
+    return self._hookexec(
+.venv/lib/python3.11/site-packages/pluggy/_manager.py:183: in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/pluggy/_execution.py:64: in run_old_style_hookwrapper
+    return result.get_result()
+           ^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/pluggy/_execution.py:49: in run_old_style_hookwrapper
+    res = yield
+          ^^^^^
+.venv/lib/python3.11/site-packages/_pytest/setuponly.py:36: in pytest_fixture_setup
+    return (yield)
+            ^^^^^
+.venv/lib/python3.11/site-packages/_pytest/fixtures.py:1407: in pytest_fixture_setup
+    result = call_fixture_func(fixturefunc, request, kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/_pytest/fixtures.py:1067: in call_fixture_func
+    fixture_result = next(generator)
+                     ^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/_pytest/tmpdir.py:338: in tmp_path
+    path = _mk_tmp(request, tmp_path_factory)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/_pytest/tmpdir.py:325: in _mk_tmp
+    return factory.mktemp(name, numbered=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/_pytest/tmpdir.py:143: in mktemp
+    p = self._make_counted_dir(basename)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0xffffa175a050>, _basetemp=PosixPath('/tmp/pytest-of-sn_maozhifang/pytest-1169'), _retention_count=3, _retention_policy='all')
+prefix = 'test_referenced_decoder_preser'
+
+    def _make_counted_dir(self, prefix: str) -> Path:
+        """Create ``<prefix><n>`` in basetemp, using a per-prefix counter.
+    
+        Counting starts at 0 without listing basetemp, as basetemp is created
+        by this factory. mkdir decides uniqueness:
+        names it fails on are skipped, a run of 10 failures makes basetemp be
+        listed once to jump past it, and 20 failures raise OSError.
+        """
+        root = self.getbasetemp()
+        key = prefix.lower()
+        number = self._next_number.get(key, 0)
+        collisions = 0
+        while True:
+            path = root.joinpath(f"{prefix}{number}")
+            try:
+                path.mkdir(mode=0o700)
+            except OSError as e:
+                # Usually FileExistsError; on Windows also PermissionError for
+                # a name that is still being deleted.
+                collisions += 1
+                if collisions == 10:
+                    listed = max(
+                        map(parse_num, find_suffixes(root, prefix)), default=-1
+                    )
+                    number = max(number, listed) + 1
+                elif collisions == 20:
+>                   raise OSError(
+                        f"could not create numbered dir with prefix {prefix} in {root}"
+                        f" after {collisions} tries"
+                    ) from e
+E                   OSError: could not create numbered dir with prefix test_referenced_decoder_preser in /tmp/pytest-of-sn_maozhifang/pytest-1169 after 20 tries
+
+.venv/lib/python3.11/site-packages/_pytest/tmpdir.py:173: OSError
+_ ERROR at setup of test_referenced_decoder_preserves_stdlib_edges_in_each_object[nonfinite-floats-evidence] _
+
+self = PosixPath('/tmp/pytest-of-sn_maozhifang/pytest-1169/test_referenced_decoder_preser19')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           OSError: [Errno 28] No space left on device: '/tmp/pytest-of-sn_maozhifang/pytest-1169/test_referenced_decoder_preser19'
+
+../anaconda3/lib/python3.11/pathlib.py:1116: OSError
+
+The above exception was the direct cause of the following exception:
+
+cls = <class '_pytest.runner.CallInfo'>
+func = <function call_and_report.<locals>.<lambda> at 0xfffdb985cd60>
+when = 'setup'
+reraise = (<class '_pytest.outcomes.Exit'>, <class 'KeyboardInterrupt'>)
+
+    @classmethod
+    def from_call(
+        cls,
+        func: Callable[[], TResult],
+        when: Literal["collect", "setup", "call", "teardown"],
+        reraise: type[BaseException] | tuple[type[BaseException], ...] | None = None,
+    ) -> CallInfo[TResult]:
+        """Call func, wrapping the result in a CallInfo.
+    
+        :param func:
+            The function to call. Called without arguments.
+        :type func: Callable[[], _pytest.runner.TResult]
+        :param when:
+            The phase in which the function is called.
+        :param reraise:
+            Exception or exceptions that shall propagate if raised by the
+            function, instead of being wrapped in the CallInfo.
+        """
+        excinfo = None
+        instant = timing.Instant()
+        try:
+>           result: TResult | None = func()
+                                     ^^^^^^
+
+.venv/lib/python3.11/site-packages/_pytest/runner.py:361: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+.venv/lib/python3.11/site-packages/_pytest/runner.py:250: in <lambda>
+    lambda: runtest_hook(item=item, **kwds),
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/pluggy/_caller.py:197: in __call__
+    return self._hookexec(
+.venv/lib/python3.11/site-packages/pluggy/_manager.py:183: in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/_pytest/logging.py:871: in pytest_runtest_setup
+    yield
+.venv/lib/python3.11/site-packages/_pytest/capture.py:901: in pytest_runtest_setup
+    return (yield)
+            ^^^^^
+.venv/lib/python3.11/site-packages/_pytest/runner.py:170: in pytest_runtest_setup
+    item.session._setupstate.setup(item)
+.venv/lib/python3.11/site-packages/_pytest/runner.py:536: in setup
+    col.setup()
+.venv/lib/python3.11/site-packages/_pytest/python.py:1801: in setup
+    self._request._fillfixtures()
+.venv/lib/python3.11/site-packages/_pytest/fixtures.py:877: in _fillfixtures
+    item.funcargs[argname] = self.getfixturevalue(argname)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/_pytest/fixtures.py:701: in getfixturevalue
+    fixturedef = self._get_active_fixturedef(argname)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/_pytest/fixtures.py:797: in _get_active_fixturedef
+    fixturedef.execute(request=subrequest)
+.venv/lib/python3.11/site-packages/_pytest/fixtures.py:1301: in execute
+    result: FixtureValue = ihook.pytest_fixture_setup(
+.venv/lib/python3.11/site-packages/pluggy/_caller.py:197: in __call__
+    return self._hookexec(
+.venv/lib/python3.11/site-packages/pluggy/_manager.py:183: in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/pluggy/_execution.py:64: in run_old_style_hookwrapper
+    return result.get_result()
+           ^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/pluggy/_execution.py:49: in run_old_style_hookwrapper
+    res = yield
+          ^^^^^
+.venv/lib/python3.11/site-packages/_pytest/setuponly.py:36: in pytest_fixture_setup
+    return (yield)
+            ^^^^^
+.venv/lib/python3.11/site-packages/_pytest/fixtures.py:1407: in pytest_fixture_setup
+    result = call_fixture_func(fixturefunc, request, kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/_pytest/fixtures.py:1067: in call_fixture_func
+    fixture_result = next(generator)
+                     ^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/_pytest/tmpdir.py:338: in tmp_path
+    path = _mk_tmp(request, tmp_path_factory)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/_pytest/tmpdir.py:325: in _mk_tmp
+    return factory.mktemp(name, numbered=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/_pytest/tmpdir.py:143: in mktemp
+    p = self._make_counted_dir(basename)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0xffffa175a050>, _basetemp=PosixPath('/tmp/pytest-of-sn_maozhifang/pytest-1169'), _retention_count=3, _retention_policy='all')
+prefix = 'test_referenced_decoder_preser'
+
+    def _make_counted_dir(self, prefix: str) -> Path:
+        """Create ``<prefix><n>`` in basetemp, using a per-prefix counter.
+    
+        Counting starts at 0 without listing basetemp, as basetemp is created
+        by this factory. mkdir decides uniqueness:
+        names it fails on are skipped, a run of 10 failures makes basetemp be
+        listed once to jump past it, and 20 failures raise OSError.
+        """
+        root = self.getbasetemp()
+        key = prefix.lower()
+        number = self._next_number.get(key, 0)
+        collisions = 0
+        while True:
+            path = root.joinpath(f"{prefix}{number}")
+            try:
+                path.mkdir(mode=0o700)
+            except OSError as e:
+                # Usually FileExistsError; on Windows also PermissionError for
+                # a name that is still being deleted.
+                collisions += 1
+                if collisions == 10:
+                    listed = max(
+                        map(parse_num, find_suffixes(root, prefix)), default=-1
+                    )
+                    number = max(number, listed) + 1
+                elif collisions == 20:
+>                   raise OSError(
+                        f"could not create numbered dir with prefix {prefix} in {root}"
+                        f" after {collisions} tries"
+                    ) from e
+E                   OSError: could not create numbered dir with prefix test_referenced_decoder_preser in /tmp/pytest-of-sn_maozhifang/pytest-1169 after 20 tries
+
+.venv/lib/python3.11/site-packages/_pytest/tmpdir.py:173: OSError
+_ ERROR at setup of test_safe_referenced_decoder_covers_all_objects_and_keeps_hint_internal _
+
+self = PosixPath('/tmp/pytest-of-sn_maozhifang/pytest-1169/test_safe_referenced_decoder_c19')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           OSError: [Errno 28] No space left on device: '/tmp/pytest-of-sn_maozhifang/pytest-1169/test_safe_referenced_decoder_c19'
+
+../anaconda3/lib/python3.11/pathlib.py:1116: OSError
+
+The above exception was the direct cause of the following exception:
+
+cls = <class '_pytest.runner.CallInfo'>
+func = <function call_and_report.<locals>.<lambda> at 0xfffdb985e480>
+when = 'setup'
+reraise = (<class '_pytest.outcomes.Exit'>, <class 'KeyboardInterrupt'>)
+
+    @classmethod
+    def from_call(
+        cls,
+        func: Callable[[], TResult],
+        when: Literal["collect", "setup", "call", "teardown"],
+        reraise: type[BaseException] | tuple[type[BaseException], ...] | None = None,
+    ) -> CallInfo[TResult]:
+        """Call func, wrapping the result in a CallInfo.
+    
+        :param func:
+            The function to call. Called without arguments.
+        :type func: Callable[[], _pytest.runner.TResult]
+        :param when:
+            The phase in which the function is called.
+        :param reraise:
+            Exception or exceptions that shall propagate if raised by the
+            function, instead of being wrapped in the CallInfo.
+        """
+        excinfo = None
+        instant = timing.Instant()
+        try:
+>           result: TResult | None = func()
+                                     ^^^^^^
+
+.venv/lib/python3.11/site-packages/_pytest/runner.py:361: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+.venv/lib/python3.11/site-packages/_pytest/runner.py:250: in <lambda>
+    lambda: runtest_hook(item=item, **kwds),
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/pluggy/_caller.py:197: in __call__
+    return self._hookexec(
+.venv/lib/python3.11/site-packages/pluggy/_manager.py:183: in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/_pytest/logging.py:871: in pytest_runtest_setup
+    yield
+.venv/lib/python3.11/site-packages/_pytest/capture.py:901: in pytest_runtest_setup
+    return (yield)
+            ^^^^^
+.venv/lib/python3.11/site-packages/_pytest/runner.py:170: in pytest_runtest_setup
+    item.session._setupstate.setup(item)
+.venv/lib/python3.11/site-packages/_pytest/runner.py:536: in setup
+    col.setup()
+.venv/lib/python3.11/site-packages/_pytest/python.py:1801: in setup
+    self._request._fillfixtures()
+.venv/lib/python3.11/site-packages/_pytest/fixtures.py:877: in _fillfixtures
+    item.funcargs[argname] = self.getfixturevalue(argname)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/_pytest/fixtures.py:701: in getfixturevalue
+    fixturedef = self._get_active_fixturedef(argname)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/_pytest/fixtures.py:797: in _get_active_fixturedef
+    fixturedef.execute(request=subrequest)
+.venv/lib/python3.11/site-packages/_pytest/fixtures.py:1301: in execute
+    result: FixtureValue = ihook.pytest_fixture_setup(
+.venv/lib/python3.11/site-packages/pluggy/_caller.py:197: in __call__
+    return self._hookexec(
+.venv/lib/python3.11/site-packages/pluggy/_manager.py:183: in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/pluggy/_execution.py:64: in run_old_style_hookwrapper
+    return result.get_result()
+           ^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/pluggy/_execution.py:49: in run_old_style_hookwrapper
+    res = yield
+          ^^^^^
+.venv/lib/python3.11/site-packages/_pytest/setuponly.py:36: in pytest_fixture_setup
+    return (yield)
+            ^^^^^
+.venv/lib/python3.11/site-packages/_pytest/fixtures.py:1407: in pytest_fixture_setup
+    result = call_fixture_func(fixturefunc, request, kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/_pytest/fixtures.py:1067: in call_fixture_func
+    fixture_result = next(generator)
+                     ^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/_pytest/tmpdir.py:338: in tmp_path
+    path = _mk_tmp(request, tmp_path_factory)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/_pytest/tmpdir.py:325: in _mk_tmp
+    return factory.mktemp(name, numbered=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/_pytest/tmpdir.py:143: in mktemp
+    p = self._make_counted_dir(basename)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0xffffa175a050>, _basetemp=PosixPath('/tmp/pytest-of-sn_maozhifang/pytest-1169'), _retention_count=3, _retention_policy='all')
+prefix = 'test_safe_referenced_decoder_c'
+
+    def _make_counted_dir(self, prefix: str) -> Path:
+        """Create ``<prefix><n>`` in basetemp, using a per-prefix counter.
+    
+        Counting starts at 0 without listing basetemp, as basetemp is created
+        by this factory. mkdir decides uniqueness:
+        names it fails on are skipped, a run of 10 failures makes basetemp be
+        listed once to jump past it, and 20 failures raise OSError.
+        """
+        root = self.getbasetemp()
+        key = prefix.lower()
+        number = self._next_number.get(key, 0)
+        collisions = 0
+        while True:
+            path = root.joinpath(f"{prefix}{number}")
+            try:
+                path.mkdir(mode=0o700)
+            except OSError as e:
+                # Usually FileExistsError; on Windows also PermissionError for
+                # a name that is still being deleted.
+                collisions += 1
+                if collisions == 10:
+                    listed = max(
+                        map(parse_num, find_suffixes(root, prefix)), default=-1
+                    )
+                    number = max(number, listed) + 1
+                elif collisions == 20:
+>                   raise OSError(
+                        f"could not create numbered dir with prefix {prefix} in {root}"
+                        f" after {collisions} tries"
+                    ) from e
+E                   OSError: could not create numbered dir with prefix test_safe_referenced_decoder_c in /tmp/pytest-of-sn_maozhifang/pytest-1169 after 20 tries
+
+.venv/lib/python3.11/site-packages/_pytest/tmpdir.py:173: OSError
+_ ERROR at setup of test_cycle_preference_changes_empty_report_without_changing_records_or_history _
+
+self = PosixPath('/tmp/pytest-of-sn_maozhifang/pytest-1169/test_cycle_preference_changes_19')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           OSError: [Errno 28] No space left on device: '/tmp/pytest-of-sn_maozhifang/pytest-1169/test_cycle_preference_changes_19'
+
+../anaconda3/lib/python3.11/pathlib.py:1116: OSError
+
+The above exception was the direct cause of the following exception:
+
+cls = <class '_pytest.runner.CallInfo'>
+func = <function call_and_report.<locals>.<lambda> at 0xfffdb985fce0>
+when = 'setup'
+reraise = (<class '_pytest.outcomes.Exit'>, <class 'KeyboardInterrupt'>)
+
+    @classmethod
+    def from_call(
+        cls,
+        func: Callable[[], TResult],
+        when: Literal["collect", "setup", "call", "teardown"],
+        reraise: type[BaseException] | tuple[type[BaseException], ...] | None = None,
+    ) -> CallInfo[TResult]:
+        """Call func, wrapping the result in a CallInfo.
+    
+        :param func:
+            The function to call. Called without arguments.
+        :type func: Callable[[], _pytest.runner.TResult]
+        :param when:
+            The phase in which the function is called.
+        :param reraise:
+            Exception or exceptions that shall propagate if raised by the
+            function, instead of being wrapped in the CallInfo.
+        """
+        excinfo = None
+        instant = timing.Instant()
+        try:
+>           result: TResult | None = func()
+                                     ^^^^^^
+
+.venv/lib/python3.11/site-packages/_pytest/runner.py:361: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+.venv/lib/python3.11/site-packages/_pytest/runner.py:250: in <lambda>
+    lambda: runtest_hook(item=item, **kwds),
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/pluggy/_caller.py:197: in __call__
+    return self._hookexec(
+.venv/lib/python3.11/site-packages/pluggy/_manager.py:183: in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/_pytest/logging.py:871: in pytest_runtest_setup
+    yield
+.venv/lib/python3.11/site-packages/_pytest/capture.py:901: in pytest_runtest_setup
+    return (yield)
+            ^^^^^
+.venv/lib/python3.11/site-packages/_pytest/runner.py:170: in pytest_runtest_setup
+    item.session._setupstate.setup(item)
+.venv/lib/python3.11/site-packages/_pytest/runner.py:536: in setup
+    col.setup()
+.venv/lib/python3.11/site-packages/_pytest/python.py:1801: in setup
+    self._request._fillfixtures()
+.venv/lib/python3.11/site-packages/_pytest/fixtures.py:877: in _fillfixtures
+    item.funcargs[argname] = self.getfixturevalue(argname)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/_pytest/fixtures.py:701: in getfixturevalue
+    fixturedef = self._get_active_fixturedef(argname)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/_pytest/fixtures.py:797: in _get_active_fixturedef
+    fixturedef.execute(request=subrequest)
+.venv/lib/python3.11/site-packages/_pytest/fixtures.py:1301: in execute
+    result: FixtureValue = ihook.pytest_fixture_setup(
+.venv/lib/python3.11/site-packages/pluggy/_caller.py:197: in __call__
+    return self._hookexec(
+.venv/lib/python3.11/site-packages/pluggy/_manager.py:183: in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/pluggy/_execution.py:64: in run_old_style_hookwrapper
+    return result.get_result()
+           ^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/pluggy/_execution.py:49: in run_old_style_hookwrapper
+    res = yield
+          ^^^^^
+.venv/lib/python3.11/site-packages/_pytest/setuponly.py:36: in pytest_fixture_setup
+    return (yield)
+            ^^^^^
+.venv/lib/python3.11/site-packages/_pytest/fixtures.py:1407: in pytest_fixture_setup
+    result = call_fixture_func(fixturefunc, request, kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/_pytest/fixtures.py:1067: in call_fixture_func
+    fixture_result = next(generator)
+                     ^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/_pytest/tmpdir.py:338: in tmp_path
+    path = _mk_tmp(request, tmp_path_factory)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/_pytest/tmpdir.py:325: in _mk_tmp
+    return factory.mktemp(name, numbered=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/_pytest/tmpdir.py:143: in mktemp
+    p = self._make_counted_dir(basename)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0xffffa175a050>, _basetemp=PosixPath('/tmp/pytest-of-sn_maozhifang/pytest-1169'), _retention_count=3, _retention_policy='all')
+prefix = 'test_cycle_preference_changes_'
+
+    def _make_counted_dir(self, prefix: str) -> Path:
+        """Create ``<prefix><n>`` in basetemp, using a per-prefix counter.
+    
+        Counting starts at 0 without listing basetemp, as basetemp is created
+        by this factory. mkdir decides uniqueness:
+        names it fails on are skipped, a run of 10 failures makes basetemp be
+        listed once to jump past it, and 20 failures raise OSError.
+        """
+        root = self.getbasetemp()
+        key = prefix.lower()
+        number = self._next_number.get(key, 0)
+        collisions = 0
+        while True:
+            path = root.joinpath(f"{prefix}{number}")
+            try:
+                path.mkdir(mode=0o700)
+            except OSError as e:
+                # Usually FileExistsError; on Windows also PermissionError for
+                # a name that is still being deleted.
+                collisions += 1
+                if collisions == 10:
+                    listed = max(
+                        map(parse_num, find_suffixes(root, prefix)), default=-1
+                    )
+                    number = max(number, listed) + 1
+                elif collisions == 20:
+>                   raise OSError(
+                        f"could not create numbered dir with prefix {prefix} in {root}"
+                        f" after {collisions} tries"
+                    ) from e
+E                   OSError: could not create numbered dir with prefix test_cycle_preference_changes_ in /tmp/pytest-of-sn_maozhifang/pytest-1169 after 20 tries
+
+.venv/lib/python3.11/site-packages/_pytest/tmpdir.py:173: OSError
+_ ERROR at setup of test_cycle_preference_change_during_freeze_rejects_stale_report_and_retry_updates _
+
+self = PosixPath('/tmp/pytest-of-sn_maozhifang/pytest-1169/test_cycle_preference_change_d19')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           OSError: [Errno 28] No space left on device: '/tmp/pytest-of-sn_maozhifang/pytest-1169/test_cycle_preference_change_d19'
+
+../anaconda3/lib/python3.11/pathlib.py:1116: OSError
+
+The above exception was the direct cause of the following exception:
+
+cls = <class '_pytest.runner.CallInfo'>
+func = <function call_and_report.<locals>.<lambda> at 0xfffdb985d3a0>
+when = 'setup'
+reraise = (<class '_pytest.outcomes.Exit'>, <class 'KeyboardInterrupt'>)
+
+    @classmethod
+    def from_call(
+        cls,
+        func: Callable[[], TResult],
+        when: Literal["collect", "setup", "call", "teardown"],
+        reraise: type[BaseException] | tuple[type[BaseException], ...] | None = None,
+    ) -> CallInfo[TResult]:
+        """Call func, wrapping the result in a CallInfo.
+    
+        :param func:
+            The function to call. Called without arguments.
+        :type func: Callable[[], _pytest.runner.TResult]
+        :param when:
+            The phase in which the function is called.
+        :param reraise:
+            Exception or exceptions that shall propagate if raised by the
+            function, instead of being wrapped in the CallInfo.
+        """
+        excinfo = None
+        instant = timing.Instant()
+        try:
+>           result: TResult | None = func()
+                                     ^^^^^^
+
+.venv/lib/python3.11/site-packages/_pytest/runner.py:361: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+.venv/lib/python3.11/site-packages/_pytest/runner.py:250: in <lambda>
+    lambda: runtest_hook(item=item, **kwds),
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/pluggy/_caller.py:197: in __call__
+    return self._hookexec(
+.venv/lib/python3.11/site-packages/pluggy/_manager.py:183: in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/_pytest/logging.py:871: in pytest_runtest_setup
+    yield
+.venv/lib/python3.11/site-packages/_pytest/capture.py:901: in pytest_runtest_setup
+    return (yield)
+            ^^^^^
+.venv/lib/python3.11/site-packages/_pytest/runner.py:170: in pytest_runtest_setup
+    item.session._setupstate.setup(item)
+.venv/lib/python3.11/site-packages/_pytest/runner.py:536: in setup
+    col.setup()
+.venv/lib/python3.11/site-packages/_pytest/python.py:1801: in setup
+    self._request._fillfixtures()
+.venv/lib/python3.11/site-packages/_pytest/fixtures.py:877: in _fillfixtures
+    item.funcargs[argname] = self.getfixturevalue(argname)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/_pytest/fixtures.py:701: in getfixturevalue
+    fixturedef = self._get_active_fixturedef(argname)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/_pytest/fixtures.py:797: in _get_active_fixturedef
+    fixturedef.execute(request=subrequest)
+.venv/lib/python3.11/site-packages/_pytest/fixtures.py:1301: in execute
+    result: FixtureValue = ihook.pytest_fixture_setup(
+.venv/lib/python3.11/site-packages/pluggy/_caller.py:197: in __call__
+    return self._hookexec(
+.venv/lib/python3.11/site-packages/pluggy/_manager.py:183: in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/pluggy/_execution.py:64: in run_old_style_hookwrapper
+    return result.get_result()
+           ^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/pluggy/_execution.py:49: in run_old_style_hookwrapper
+    res = yield
+          ^^^^^
+.venv/lib/python3.11/site-packages/_pytest/setuponly.py:36: in pytest_fixture_setup
+    return (yield)
+            ^^^^^
+.venv/lib/python3.11/site-packages/_pytest/fixtures.py:1407: in pytest_fixture_setup
+    result = call_fixture_func(fixturefunc, request, kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/_pytest/fixtures.py:1067: in call_fixture_func
+    fixture_result = next(generator)
+                     ^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/_pytest/tmpdir.py:338: in tmp_path
+    path = _mk_tmp(request, tmp_path_factory)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/_pytest/tmpdir.py:325: in _mk_tmp
+    return factory.mktemp(name, numbered=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/_pytest/tmpdir.py:143: in mktemp
+    p = self._make_counted_dir(basename)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0xffffa175a050>, _basetemp=PosixPath('/tmp/pytest-of-sn_maozhifang/pytest-1169'), _retention_count=3, _retention_policy='all')
+prefix = 'test_cycle_preference_change_d'
+
+    def _make_counted_dir(self, prefix: str) -> Path:
+        """Create ``<prefix><n>`` in basetemp, using a per-prefix counter.
+    
+        Counting starts at 0 without listing basetemp, as basetemp is created
+        by this factory. mkdir decides uniqueness:
+        names it fails on are skipped, a run of 10 failures makes basetemp be
+        listed once to jump past it, and 20 failures raise OSError.
+        """
+        root = self.getbasetemp()
+        key = prefix.lower()
+        number = self._next_number.get(key, 0)
+        collisions = 0
+        while True:
+            path = root.joinpath(f"{prefix}{number}")
+            try:
+                path.mkdir(mode=0o700)
+            except OSError as e:
+                # Usually FileExistsError; on Windows also PermissionError for
+                # a name that is still being deleted.
+                collisions += 1
+                if collisions == 10:
+                    listed = max(
+                        map(parse_num, find_suffixes(root, prefix)), default=-1
+                    )
+                    number = max(number, listed) + 1
+                elif collisions == 20:
+>                   raise OSError(
+                        f"could not create numbered dir with prefix {prefix} in {root}"
+                        f" after {collisions} tries"
+                    ) from e
+E                   OSError: could not create numbered dir with prefix test_cycle_preference_change_d in /tmp/pytest-of-sn_maozhifang/pytest-1169 after 20 tries
+
+.venv/lib/python3.11/site-packages/_pytest/tmpdir.py:173: OSError
+_ ERROR at setup of test_t05_actual_cycle_symptoms_and_training_are_identical_in_frozen_month_report _
+
+self = PosixPath('/tmp/pytest-of-sn_maozhifang/pytest-1169/test_t05_actual_cycle_symptoms19')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           OSError: [Errno 28] No space left on device: '/tmp/pytest-of-sn_maozhifang/pytest-1169/test_t05_actual_cycle_symptoms19'
+
+../anaconda3/lib/python3.11/pathlib.py:1116: OSError
+
+The above exception was the direct cause of the following exception:
+
+cls = <class '_pytest.runner.CallInfo'>
+func = <function call_and_report.<locals>.<lambda> at 0xfffdb985fd80>
+when = 'setup'
+reraise = (<class '_pytest.outcomes.Exit'>, <class 'KeyboardInterrupt'>)
+
+    @classmethod
+    def from_call(
+        cls,
+        func: Callable[[], TResult],
+        when: Literal["collect", "setup", "call", "teardown"],
+        reraise: type[BaseException] | tuple[type[BaseException], ...] | None = None,
+    ) -> CallInfo[TResult]:
+        """Call func, wrapping the result in a CallInfo.
+    
+        :param func:
+            The function to call. Called without arguments.
+        :type func: Callable[[], _pytest.runner.TResult]
+        :param when:
+            The phase in which the function is called.
+        :param reraise:
+            Exception or exceptions that shall propagate if raised by the
+            function, instead of being wrapped in the CallInfo.
+        """
+        excinfo = None
+        instant = timing.Instant()
+        try:
+>           result: TResult | None = func()
+                                     ^^^^^^
+
+.venv/lib/python3.11/site-packages/_pytest/runner.py:361: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+.venv/lib/python3.11/site-packages/_pytest/runner.py:250: in <lambda>
+    lambda: runtest_hook(item=item, **kwds),
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/pluggy/_caller.py:197: in __call__
+    return self._hookexec(
+.venv/lib/python3.11/site-packages/pluggy/_manager.py:183: in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/_pytest/logging.py:871: in pytest_runtest_setup
+    yield
+.venv/lib/python3.11/site-packages/_pytest/capture.py:901: in pytest_runtest_setup
+    return (yield)
+            ^^^^^
+.venv/lib/python3.11/site-packages/_pytest/runner.py:170: in pytest_runtest_setup
+    item.session._setupstate.setup(item)
+.venv/lib/python3.11/site-packages/_pytest/runner.py:536: in setup
+    col.setup()
+.venv/lib/python3.11/site-packages/_pytest/python.py:1801: in setup
+    self._request._fillfixtures()
+.venv/lib/python3.11/site-packages/_pytest/fixtures.py:877: in _fillfixtures
+    item.funcargs[argname] = self.getfixturevalue(argname)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/_pytest/fixtures.py:701: in getfixturevalue
+    fixturedef = self._get_active_fixturedef(argname)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/_pytest/fixtures.py:797: in _get_active_fixturedef
+    fixturedef.execute(request=subrequest)
+.venv/lib/python3.11/site-packages/_pytest/fixtures.py:1301: in execute
+    result: FixtureValue = ihook.pytest_fixture_setup(
+.venv/lib/python3.11/site-packages/pluggy/_caller.py:197: in __call__
+    return self._hookexec(
+.venv/lib/python3.11/site-packages/pluggy/_manager.py:183: in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/pluggy/_execution.py:64: in run_old_style_hookwrapper
+    return result.get_result()
+           ^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/pluggy/_execution.py:49: in run_old_style_hookwrapper
+    res = yield
+          ^^^^^
+.venv/lib/python3.11/site-packages/_pytest/setuponly.py:36: in pytest_fixture_setup
+    return (yield)
+            ^^^^^
+.venv/lib/python3.11/site-packages/_pytest/fixtures.py:1407: in pytest_fixture_setup
+    result = call_fixture_func(fixturefunc, request, kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/_pytest/fixtures.py:1067: in call_fixture_func
+    fixture_result = next(generator)
+                     ^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/_pytest/tmpdir.py:338: in tmp_path
+    path = _mk_tmp(request, tmp_path_factory)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/_pytest/tmpdir.py:325: in _mk_tmp
+    return factory.mktemp(name, numbered=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/_pytest/tmpdir.py:143: in mktemp
+    p = self._make_counted_dir(basename)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0xffffa175a050>, _basetemp=PosixPath('/tmp/pytest-of-sn_maozhifang/pytest-1169'), _retention_count=3, _retention_policy='all')
+prefix = 'test_t05_actual_cycle_symptoms'
+
+    def _make_counted_dir(self, prefix: str) -> Path:
+        """Create ``<prefix><n>`` in basetemp, using a per-prefix counter.
+    
+        Counting starts at 0 without listing basetemp, as basetemp is created
+        by this factory. mkdir decides uniqueness:
+        names it fails on are skipped, a run of 10 failures makes basetemp be
+        listed once to jump past it, and 20 failures raise OSError.
+        """
+        root = self.getbasetemp()
+        key = prefix.lower()
+        number = self._next_number.get(key, 0)
+        collisions = 0
+        while True:
+            path = root.joinpath(f"{prefix}{number}")
+            try:
+                path.mkdir(mode=0o700)
+            except OSError as e:
+                # Usually FileExistsError; on Windows also PermissionError for
+                # a name that is still being deleted.
+                collisions += 1
+                if collisions == 10:
+                    listed = max(
+                        map(parse_num, find_suffixes(root, prefix)), default=-1
+                    )
+                    number = max(number, listed) + 1
+                elif collisions == 20:
+>                   raise OSError(
+                        f"could not create numbered dir with prefix {prefix} in {root}"
+                        f" after {collisions} tries"
+                    ) from e
+E                   OSError: could not create numbered dir with prefix test_t05_actual_cycle_symptoms in /tmp/pytest-of-sn_maozhifang/pytest-1169 after 20 tries
+
+.venv/lib/python3.11/site-packages/_pytest/tmpdir.py:173: OSError
+=================================== FAILURES ===================================
+______ test_nonoverlapping_support_is_description_not_independent_effect _______
+
+tmp_path = PosixPath('/tmp/pytest-of-sn_maozhifang/pytest-1169/test_nonoverlapping_support_is0')
+
+    def test_nonoverlapping_support_is_description_not_independent_effect(tmp_path):
+>       with closing(Repository(tmp_path / "nonoverlap.sqlite")) as repo:
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/integration/test_followup_action_observation_units.py:181: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <healthzip.db.repository.Repository object at 0xffff9ca84a50>
+path = PosixPath('/tmp/pytest-of-sn_maozhifang/pytest-1169/test_nonoverlapping_support_is0/nonoverlap.sqlite')
+timeout = 30.0
+
+    def __init__(self, path: Union[str, Path], *, timeout: float = 30.0):
+        self.path = Path(path)
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        self.conn = sqlite3.connect(str(self.path), timeout=timeout)
+        self.conn.row_factory = sqlite3.Row
+        try:
+            from healthzip.training.history_candidates import register_history_functions
+    
+            self.conn.execute("PRAGMA foreign_keys=ON")
+            register_history_functions(self.conn)
+            current = self._schema_is_current()
+            if self.conn.execute("PRAGMA journal_mode").fetchone()[0].lower() != "wal":
+                self.conn.execute("PRAGMA journal_mode=WAL")
+            if current:
+                return
+            self.conn.execute("BEGIN IMMEDIATE")
+            # A concurrent opener may have completed the migration while this
+            # connection waited for the writer. Recheck under the acquired lock.
+            if not self._schema_is_current():
+                self._execute_schema(SCHEMA)
+                self._migrate_schema()
+                self.conn.execute(
+                    "INSERT OR REPLACE INTO schema_meta(key,value) VALUES('repository_migration_revision',?)",
+                    (str(REPOSITORY_MIGRATION_REVISION),),
+                )
+>           self.conn.commit()
+E           sqlite3.OperationalError: database or disk is full
+
+src/healthzip/db/repository.py:54: OperationalError
+___ test_same_estimate_points_reach_detail_question_action_and_frozen_report ___
+
+tmp_path = PosixPath('/tmp/pytest-of-sn_maozhifang/pytest-1169/test_same_estimate_points_reac0')
+
+    def test_same_estimate_points_reach_detail_question_action_and_frozen_report(tmp_path):
+        from healthzip.analytics.cache import clear
+        from healthzip.workflows.period_report import create_report, load_report
+        from healthzip.workflows.report_objects import read_question
+    
+>       with closing(Repository(tmp_path / "consumers.sqlite")) as repo:
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/integration/test_followup_action_observation_units.py:201: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <healthzip.db.repository.Repository object at 0xfffdb83d4190>
+path = PosixPath('/tmp/pytest-of-sn_maozhifang/pytest-1169/test_same_estimate_points_reac0/consumers.sqlite')
+timeout = 30.0
+
+    def __init__(self, path: Union[str, Path], *, timeout: float = 30.0):
+        self.path = Path(path)
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        self.conn = sqlite3.connect(str(self.path), timeout=timeout)
+        self.conn.row_factory = sqlite3.Row
+        try:
+            from healthzip.training.history_candidates import register_history_functions
+    
+            self.conn.execute("PRAGMA foreign_keys=ON")
+            register_history_functions(self.conn)
+            current = self._schema_is_current()
+            if self.conn.execute("PRAGMA journal_mode").fetchone()[0].lower() != "wal":
+                self.conn.execute("PRAGMA journal_mode=WAL")
+            if current:
+                return
+>           self.conn.execute("BEGIN IMMEDIATE")
+E           sqlite3.OperationalError: disk I/O error
+
+src/healthzip/db/repository.py:44: OperationalError
+=========================== short test summary info ============================
+FAILED tests/integration/test_followup_action_observation_units.py::test_nonoverlapping_support_is_description_not_independent_effect
+FAILED tests/integration/test_followup_action_observation_units.py::test_same_estimate_points_reach_detail_question_action_and_frozen_report
+ERROR tests/integration/test_repair_report_review.py::test_initializing_empty_training_clock_does_not_mark_a_fresh_report_stale
+ERROR tests/integration/test_repair_report_review.py::test_none_selection_context_retains_normal_empty_context_contract
+ERROR tests/integration/test_repair_report_review.py::test_explicit_empty_source_filter_clears_a_prior_selected_source_everywhere
+ERROR tests/integration/test_repair_report_review.py::test_first_report_initializes_existing_knowledge_before_freezing_its_clock
+ERROR tests/integration/test_repair_report_review.py::test_revocation_updates_new_report_but_keeps_frozen_full_text_and_export
+ERROR tests/integration/test_repair_report_review.py::test_question_evidence_store_open_failure_preserves_available_local_facts
+ERROR tests/integration/test_repair_report_review.py::test_new_fixed_report_uses_one_asof_cutoff_even_from_retrospective_analysis
+ERROR tests/integration/test_repair_report_review.py::test_declared_sleep_keeps_300_minutes_and_period_450_minutes_with_explicit_identity
+ERROR tests/integration/test_repair_report_review.py::test_history_page_marks_current_revocation_without_rewriting_old_text
+ERROR tests/integration/test_repair_report_review.py::test_referenced_decoder_preserves_stdlib_edges_in_each_object[unbounded-integers-current]
+ERROR tests/integration/test_repair_report_review.py::test_referenced_decoder_preserves_stdlib_edges_in_each_object[unbounded-integers-content]
+ERROR tests/integration/test_repair_report_review.py::test_referenced_decoder_preserves_stdlib_edges_in_each_object[unbounded-integers-ordinary]
+ERROR tests/integration/test_repair_report_review.py::test_referenced_decoder_preserves_stdlib_edges_in_each_object[unbounded-integers-evidence]
+ERROR tests/integration/test_repair_report_review.py::test_referenced_decoder_preserves_stdlib_edges_in_each_object[nonfinite-floats-current]
+ERROR tests/integration/test_repair_report_review.py::test_referenced_decoder_preserves_stdlib_edges_in_each_object[nonfinite-floats-content]
+ERROR tests/integration/test_repair_report_review.py::test_referenced_decoder_preserves_stdlib_edges_in_each_object[nonfinite-floats-ordinary]
+ERROR tests/integration/test_repair_report_review.py::test_referenced_decoder_preserves_stdlib_edges_in_each_object[nonfinite-floats-evidence]
+ERROR tests/integration/test_repair_report_review.py::test_safe_referenced_decoder_covers_all_objects_and_keeps_hint_internal
+ERROR tests/integration/test_repair_report_review.py::test_cycle_preference_changes_empty_report_without_changing_records_or_history
+ERROR tests/integration/test_repair_report_review.py::test_cycle_preference_change_during_freeze_rejects_stale_report_and_retry_updates
+ERROR tests/integration/test_repair_report_review.py::test_t05_actual_cycle_symptoms_and_training_are_identical_in_frozen_month_report
+2 failed, 59 passed, 21 errors in 22.90s

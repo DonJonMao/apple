@@ -1,0 +1,58 @@
+{
+  "phase": "audit",
+  "synthetic_fixture": "synthetic-100000",
+  "source_manifest": "audit-source.json",
+  "samples": [
+    {
+      "label": "export",
+      "seconds": 14.924337938427925,
+      "process_peak_rss_kib": 1731532,
+      "stages": [
+        {
+          "stage": "assemble_frozen_objects",
+          "elapsed_s": 2.421438694000244e-06
+        },
+        {
+          "stage": "serialize_and_write",
+          "elapsed_s": 9.271300584077835
+        }
+      ],
+      "export_bytes": 265995759,
+      "object_counts": {
+        "content_objects": 10076,
+        "workflow_runs": 0,
+        "analysis_objects": 1
+      }
+    },
+    {
+      "label": "offline_reconstruction",
+      "seconds": 16.11488351225853,
+      "process_peak_rss_kib": 1919876
+    },
+    {
+      "label": "offline_workflow_verification",
+      "seconds": 12.837669350206852,
+      "process_peak_rss_kib": 2697304
+    }
+  ],
+  "cutoff": "2026-11-22T00:00:00+08:00",
+  "period": "week",
+  "timezone": "Asia/Shanghai",
+  "interface": "backend complete service call; browser timings are separate",
+  "initial_host_load": [
+    22.26123046875,
+    21.74560546875,
+    20.05224609375
+  ],
+  "concurrent_load": "final pytest and isolated browser acceptance may run concurrently",
+  "instrumentation": "perf_counter only; no cProfile",
+  "os_cache": "retained",
+  "report_id": "bbfd079af8798b4ca5b59c78b696a9bcb091f1362df58ab45c2599515d1e5f2e",
+  "referenced_unique_bytes": {
+    "content": 200524035,
+    "workflow": 0,
+    "analysis": 64722478,
+    "total": 265246513
+  },
+  "offline_reconstruction_exact": true
+}
