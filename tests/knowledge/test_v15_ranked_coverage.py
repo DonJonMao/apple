@@ -153,7 +153,7 @@ def test_complete_claim_selected_within_same_span_budget(kb, monkeypatch):
     assert found["retrieval_audit"]["evidence_selection"]["span_budget"] == 3
 
 
-def test_incomplete_over_budget_or_unretrieved_groups_never_grant_authority(kb, monkeypatch):
+def test_incomplete_over_budget_groups_refuse_but_exact_bindings_recall_omitted_text(kb, monkeypatch):
     ids, group = add_group(kb)
     monkeypatch.setattr(metric_retrieval, "_lexical", lambda query, candidates: ids)
     answer = kb.retrieve_for_metric("STR-12", "strength", metric_result(),
@@ -163,7 +163,11 @@ def test_incomplete_over_budget_or_unretrieved_groups_never_grant_authority(kb, 
     monkeypatch.setattr(metric_retrieval, "_lexical", lambda query, candidates: [i for i in ids if i not in group])
     answer = kb.retrieve_for_metric("STR-12", "strength", metric_result(),
         {"measurement_protocol": "synthetic", "population": "adults"}, mode="lexical", k=3)
-    assert answer["status"] == "insufficient_evidence" and not answer["matched_claims"]
+    # The old assertion required a refusal even though the complete, legal
+    # exact metric binding exists. The repair recalls it in the same K budget.
+    assert answer["status"] == "evidence_context_supported"
+    assert {s["span_id"] for s in answer["evidence_spans"]} == set(group)
+    assert answer["retrieval_audit"]["binding_recall"]["added_anchor_ids"] == [group[0]]
 
 
 @pytest.mark.parametrize("dependency_state", ["verified", "revoked", "cycle", "unknown_applicability", "mismatched_applicability"])
@@ -209,3 +213,81 @@ def test_explicit_claim_dependency_is_complete_current_and_acyclic(kb, monkeypat
         assert found["status"] == "evidence_context_supported" and not found["matched_claims"][0]["required_claim_refs"]
     else:
         assert found["status"] == "insufficient_evidence" and not found["matched_claims"]
+
+
+def test_exact_metric_binding_recalls_complete_group_past_candidate_cutoff(kb, monkeypatch):
+    ids, group = add_group(kb, count=1)
+    # The ranked universe contains the reviewed original, but its anchor falls
+    # after twenty unrelated originals. The explicit binding remains usable.
+    vid = kb.lib.record_version('group-fixture', b'background retrieval decoys', 'fulltext', {}, {},
+        {'index_allowed': True, 'license_id': 'CC0'}, 'matched',
+        [{'text': f'Synthetic strength performance background {i}'} for i in range(25)], 'fixture')
+    vector_index.register_spans(kb, vid, ['strength'], assignment_status='content_checked')
+    decoys = [vid + ':s' + str(i).zfill(5) for i in range(25)]
+    monkeypatch.setattr(metric_retrieval, '_lexical', lambda query, candidates: decoys + ids)
+    found = kb.retrieve_for_metric('STR-12', 'strength', metric_result(),
+        {'measurement_protocol': 'synthetic', 'population': 'adults'}, mode='lexical', k=1)
+    assert [s['span_id'] for s in found['evidence_spans']] == group
+    assert found['status'] == 'evidence_context_supported'
+    audit = found['retrieval_audit']['binding_recall']
+    assert audit['candidate_budget'] == 20
+    assert audit['added_anchor_ids'] == group
+    assert audit['external_model_calls'] == 0
+
+
+def test_repeated_measurement_error_cannot_be_supported_by_generic_strength_types(kb):
+    from tests.knowledge.test_v15_retrieval import CONTEXT, add, result
+    add(kb, mid='STR-18')
+    found = kb.retrieve_for_metric('STR-18', 'strength', result('STR-18'), CONTEXT, mode='lexical')
+    assert found['status'] == 'insufficient_evidence'
+    assert 'missing_method_evidence_type:measurement_uncertainty' in found['limitations']
+    assert found['matched_claims']  # The general context stays available.
+    assert found['capability_permissions']['source_explanation'] is False
+
+
+def test_episode_interval_method_needs_protocol_beyond_general_sleep_stage_validity(kb):
+    from tests.knowledge.test_v15_retrieval import CONTEXT, add, result
+    add(kb, mid='STATE-SLEEP-MAIN', assigned=['recovery', 'wearable'])
+    found = kb.retrieve_for_metric('STATE-SLEEP-MAIN', 'explain_metric', result('STATE-SLEEP-MAIN'), CONTEXT,
+                                  mode='lexical')
+    assert found['status'] == 'insufficient_evidence'
+    assert 'missing_method_evidence_type:measurement_protocol' in found['limitations']
+    assert found['matched_claims']
+    assert found['capability_permissions']['source_explanation'] is False
+
+
+def test_remaining_k_preserves_additional_reviewed_parts_before_background(kb, monkeypatch):
+    from tests.knowledge.test_v15_retrieval import CONTEXT, add
+    ids, group = add_group(kb, count=1)
+    _, other = add(kb, identity='additional-reviewed-part')
+    monkeypatch.setattr(metric_retrieval, '_lexical', lambda query, candidates: ids)
+    found = kb.retrieve_for_metric('STR-12', 'strength', metric_result(), CONTEXT, mode='lexical', k=2)
+    assert {s['span_id'] for s in found['evidence_spans']} == {group[0], other}
+    assert {c['claim_id'] for c in found['matched_claims']} == {'group-definition', 'additional-reviewed-part'}
+    assert len(found['evidence_spans']) == 2
+    assert all(s['content'] == kb.lib.span(s['span_id'])['text'] for s in found['evidence_spans'])
+
+
+@pytest.mark.parametrize('mid,method_type,assigned', [
+    ('STR-18', 'measurement_uncertainty', ['strength']),
+    ('STATE-SLEEP-MAIN', 'measurement_protocol', ['recovery', 'wearable']),
+])
+def test_normal_review_binding_can_supply_canonical_method_contract(kb, mid, method_type, assigned):
+    from tests.knowledge.test_v15_retrieval import CONTEXT, REVIEW, add, result
+    _, sid = add(kb, identity='method-review', mid=mid, assigned=assigned)
+    metric_retrieval.freeze_index(kb, 'method-before')
+    before = kb.retrieve_for_metric(mid, 'explain_metric', result(mid), CONTEXT, 'method-before', mode='lexical')
+    assert before['status'] == 'insufficient_evidence'
+    domains.link(kb, origin={'type': 'claim', 'id': 'method-review', 'version': '1'}, relation='defines',
+        target={'type': 'metric', 'id': mid, 'version': domains.profile_version(mid)}, span_ids=[sid],
+        applicability={}, actor='Synthetic', rationale='Checked actual method protocol',
+        evidence_types=[method_type], review=REVIEW)
+    metric_retrieval.freeze_index(kb, 'method-after')
+    old = kb.retrieve_for_metric(mid, 'explain_metric', result(mid), CONTEXT, 'method-before', mode='lexical', k=1)
+    assert old['status'] == 'insufficient_evidence'
+    after = kb.retrieve_for_metric(mid, 'explain_metric', result(mid), CONTEXT, 'method-after', mode='lexical', k=1)
+    assert after['status'] == 'evidence_context_supported'
+    assert method_type in after['matched_claims'][0]['evidence_types']
+    assert after['retrieval_audit']['evidence_selection']['span_budget'] == 1
+    assert after['retrieval_audit']['computed_method_contract']['required_evidence_types'] == [method_type]
+    assert not after['capability_permissions']['candidate']

@@ -87,6 +87,10 @@ def reading_view(payload, *, multi_preview=None):
 def _body_reading_points(multi, series):
     """Project existing frozen day facts without recomputing or pooling streams."""
     from healthzip.science.contracts import canonical_hash
+    if "point_projection" in series or "periods" not in series:
+        # Historical inline content may already be a daily projection, or may
+        # retain raw points only. Neither can be projected from absent periods.
+        return series.get("point_projection"), deepcopy(series.get("points", []))
     if series.get("kind") == "estimate":
         points = []
         for original in series.get("points", []):
@@ -103,10 +107,44 @@ def _body_reading_points(multi, series):
             for original in period.get(field, []):
                 point = {key: value for key, value in original.items() if key in {"date", "value", "n", "fact_id"}}
                 point.update(complete_day=complete, day_status="complete_local_day" if complete else "partial_local_day")
+                if series.get("metric") == "sleep_stage":
+                    from healthzip.analytics.sleep_strength import _sleep_observation_text
+                    episodes = [observation for recorded in series.get("points", [])
+                        if recorded.get("date") == point["date"]
+                        for observation in recorded.get("observations", [])]
+                    point["sleep_observation_text"] = "；".join(
+                        _sleep_observation_text({**episode, "episode_complete": episode.get("episode_complete")})
+                        if episode.get("classification") == "main" else
+                        f"{'小睡' if episode.get('classification') == 'nap' else '未分类睡眠事件'}记录到 {episode['value']:g} 分钟"
+                        for episode in episodes) or "睡眠分类与完整性未单列，见冻结原记录"
                 point.setdefault("fact_id", canonical_hash([DAILY_PROJECTION, multi.get("fact_id"), series["series_id"], point]))
                 points.append(point)
     points.sort(key=lambda point: point["date"])
     return DAILY_PROJECTION, points
+
+
+def _series_preview(multi, kind, series):
+    """One frozen chart projection; raw rows stay behind the original reference."""
+    preview = {key: value for key, value in series.items() if key in {
+        "title", "summary", "series_id", "unit", "exercise", "position", "comparison", "trajectory", "limitations", "metric", "source", "source_identity", "coverage", "measurement_condition"}}
+    comparison = preview.get("comparison")
+    if comparison:
+        preview["comparison"] = {**comparison, "reference": {key: value for key, value in (comparison.get("reference") or {}).items() if key != "record_refs"}}
+    if kind == "body":
+        preview["kind"] = series.get("kind")
+        preview["point_projection"], preview["points"] = _body_reading_points(multi, series)
+        preview["raw_point_count"] = len(series.get("points", []))
+        preview["observation_unit"] = "source_publication" if series.get("kind") == "estimate" else "frozen_local_day_value"
+    else:
+        preview["periods"] = [{key: value for key, value in period.items() if key in {"start", "value"}}
+            for period in series.get("periods", [])]
+        condition = (series.get("points") or [{}])[0].get("condition") or {}
+        preview["equipment_label"] = (series.get("equipment_label") or condition.get("equipment_name")
+            or condition.get("equipment_instance_id"))
+        preview["points"] = [{key: value for key, value in point.items() if key in {
+            "date", "value", "rir", "rir_interval", "rir_qualifier", "load", "load_value", "reps", "period", "session_id", "fact_id", "complete_day", "day_status"}}
+            for point in series.get("points", [])]
+    return preview
 
 
 def compact_multi_period(multi):
@@ -125,21 +163,7 @@ def compact_multi_period(multi):
         result[kind + "_series_count"] = len(source)
         result[kind] = []
         for series in source[:12]:
-            preview = {key: value for key, value in series.items() if key in {
-                "title", "summary", "series_id", "unit", "exercise", "position", "comparison", "trajectory", "limitations", "metric", "source", "source_identity", "coverage", "measurement_condition"}}
-            comparison = preview.get("comparison")
-            if comparison:
-                preview["comparison"] = {**comparison, "reference": {key: value for key, value in (comparison.get("reference") or {}).items() if key != "record_refs"}}
-            if kind == "body":
-                preview["kind"] = series.get("kind")
-                preview["point_projection"], preview["points"] = _body_reading_points(multi, series)
-                preview["raw_point_count"] = len(series.get("points", []))
-                preview["observation_unit"] = "source_publication" if series.get("kind") == "estimate" else "frozen_local_day_value"
-            else:
-                preview["points"] = [{key: value for key, value in point.items() if key in {
-                    "date", "value", "rir", "rir_interval", "rir_qualifier", "load", "load_value", "reps", "period", "session_id", "fact_id", "complete_day", "day_status"}}
-                    for point in series.get("points", [])]
-            result[kind].append(preview)
+            result[kind].append(_series_preview(multi, kind, series))
     context = multi.get("context") or {}
     result["context"] = {key: value for key, value in context.items() if key in {
         "summary", "statements", "observations", "limitations", "paired_count", "unmatched_count"}}
@@ -160,7 +184,9 @@ def compact_sleep_strength(metric):
     preview["value"]["groups"] = [{key: item for key, item in group.items() if key in {
         "fact_id", "series_id", "title", "exercise", "position", "load", "load_basis", "unit",
         "summary", "candidate_session_count", "paired_session_count", "distinct_sleep_nights",
-        "distinct_sleep_events", "sleep_definition", "median_difference", "limitations"}} for group in value.get("groups", [])]
+        "distinct_sleep_events", "sleep_definition", "median_difference", "limitations",
+        "sleep_episode_complete", "complete_main_sleep_count", "partial_sleep_session_count",
+        "completeness_unknown_session_count"}} for group in value.get("groups", [])]
     preview["detail_projection"] = "comparison_identities_without_original_rows"
     return preview
 
@@ -168,6 +194,55 @@ def compact_sleep_strength(metric):
 def read_multi_period(repo, report):
     reference = report.get("multi_period_details_ref")
     return read_object(repo, reference) if reference else report.get("multi_period", {})
+
+def read_series_directory(repo, report):
+    """Load the complete saved catalog only after an ordinary user's request."""
+    reference = report.get("multi_period_directory_ref")
+    if reference:
+        return read_object(repo, reference)
+    # Old reports retain exactly what they froze. Never query today's records
+    # or persist a replacement for an incomplete historical directory.
+    multi = read_multi_period(repo, report)
+    entries = []
+    for kind in ("strength", "body"):
+        for series in multi.get(kind, []):
+            preview = _series_preview(multi, kind, series)
+            entries.append({"kind": kind, "series_id": series["series_id"],
+                "label": _series_directory_label(preview), "inline_series": preview})
+    return {"entries": entries, "scope": "saved_historical_content",
+        "limitation": "此历史报告仅能列出实际冻结保存的轨迹；未保存的条目不从当前数据库补造。"}
+
+
+def _series_directory_label(series):
+    title = str(series.get("title") or series.get("exercise") or "实际记录")
+    identity = series.get("source_identity")
+    if identity:
+        title += " · " + " / ".join(str(value or "未记录") for value in identity)
+    condition = (series.get("measurement_condition") or {}).get("label")
+    if condition:
+        title += " · " + condition
+    if series.get("equipment_label"):
+        title += " · 器械 " + str(series["equipment_label"])
+    return title
+
+
+def read_directory_series(repo, entry):
+    """Resolve a server-selected catalog member, not arbitrary client identities."""
+    if entry.get("reference"):
+        return read_object(repo, entry["reference"])
+    return entry["inline_series"]
+
+
+def _save_series_directory(repo, multi):
+    entries = []
+    for kind in ("strength", "body"):
+        for series in multi.get(kind, []):
+            preview = _series_preview(multi, kind, series)
+            entries.append({"kind": kind, "series_id": series["series_id"],
+                "label": _series_directory_label(preview),
+                "reference": save_object(repo, "report-series-reading", preview)})
+    return save_object(repo, "report-series-directory", {"entries": entries, "scope": "complete_frozen_report"})
+
 
 def _save_training(repo, ordinary, *, include_preview=True, allow_nan=True):
     # Isolate the batch without committing or discarding the caller's earlier
@@ -321,6 +396,7 @@ def save_content(repo, payload):
     if multi_reference:
         small["multi_period"] = compact_multi_period(payload["multi_period"])
         small["multi_period_details_ref"] = multi_reference
+        small["multi_period_directory_ref"] = _save_series_directory(repo, payload["multi_period"])
     small.update(questions=question_previews, reading_view=reading_view(payload, multi_preview=small.get("multi_period") if multi_reference else None))
     reading = save_object(repo, "report-reading-view", small)["$frozen_object"]
     repo.conn.commit()
@@ -369,9 +445,64 @@ def read_reading(repo, manifest):
     if manifest.get("reading_ref"):
         return read_object(repo, {"$frozen_object": manifest["reading_ref"]},
                            fast_compatible=manifest.get("content_decoder") == "orjson-compatible-1")
+    content = read_object(repo, {"$frozen_object": manifest["content_ref"]},
+                          fast_compatible=manifest.get("content_decoder") == "orjson-compatible-1")
+    multi_reference = content.get("multi_period")
+    if isinstance(multi_reference, dict) and set(multi_reference) == {"$frozen_object"}:
+        # Older manifests may have the complete immutable graph but no reading
+        # object. The header already references every original. Do not restore
+        # analyses, questions or the large multi-period object on open/refresh.
+        # The original Markdown remains the ordinary body; chart catalog/detail
+        # reads resolve this exact frozen reference only after a user's request.
+        small = {key: value for key, value in content.items() if key not in {"current_ref", "multi_period", "questions"}}
+        questions = _legacy_question_previews(repo, content.get("questions", []),
+            include_claim_metadata="current_claim_refs" not in content)
+        return {**small, "questions": questions, "multi_period": {},
+            "multi_period_details_ref": multi_reference,
+            "reading_view": {"version": READING_VERSION, "multi_period": {}, "findings": [], "window": {}, "charts": []},
+            "legacy_read_projection": "frozen-reference-header-only-1",
+            "legacy_read_requires_full_restore": False}
     # Old reports retain their frozen format. They are never silently rewritten.
     content = read_content(repo, manifest)
     return {**content, "legacy_read_requires_full_restore": True}
+
+
+def _legacy_question_previews(repo, questions, *, include_claim_metadata):
+    """Read only saved labels and rights identities, never original question rows."""
+    references = [question["$frozen_object"] for question in questions
+        if isinstance(question, dict) and set(question) == {"$frozen_object"}]
+    if not references:
+        return questions
+    encoded = json.dumps(list(dict.fromkeys(references)))
+    rows = repo.rows("SELECT object_id,json_extract(payload_json,'$.id') AS question_id,"
+        "json_extract(payload_json,'$.title') AS title,json_extract(payload_json,'$.observation') AS observation,"
+        "json_extract(payload_json,'$.report_status') AS report_status,"
+        "json_extract(payload_json,'$.evidence.applicability_context') AS applicability_context "
+        "FROM report_content_object WHERE user_id='local' AND object_id IN (SELECT value FROM json_each(?))", (encoded,))
+    if len(rows) != len(set(references)):
+        raise ValueError("frozen_report_content_missing")
+    previews = {row["object_id"]: {"id": row["question_id"], "title": row["title"] or "冻结问题",
+        "observation": row["observation"] or "", "report_status": row["report_status"],
+        "details_ref": {"$frozen_object": row["object_id"]},
+        "evidence": {"applicability_context": json.loads(row["applicability_context"] or "{}")}}
+        for row in rows}
+    if include_claim_metadata:
+        # Some early headers predate current_claim_refs. Retain just the claim
+        # identities, required premises and original applicability needed by the
+        # existing current-rights checker. Statements, spans and rows stay lazy.
+        for field in ("items", "restricted_items", "claim_reviews"):
+            claims = repo.rows("SELECT original.object_id,json_extract(item.value,'$.claim_id') AS claim_id,"
+                "COALESCE(json_extract(item.value,'$.version'),json_extract(item.value,'$.claim_version')) AS version,"
+                "json_extract(item.value,'$.required_claim_refs') AS required_claim_refs "
+                "FROM report_content_object AS original,json_each(original.payload_json,?) AS item "
+                "WHERE original.user_id='local' AND original.object_id IN (SELECT value FROM json_each(?))",
+                ("$.evidence." + field, encoded))
+            for claim in claims:
+                previews[claim["object_id"]]["evidence"].setdefault(field, []).append({
+                    "claim_id": claim["claim_id"], "version": claim["version"],
+                    "required_claim_refs": json.loads(claim["required_claim_refs"] or "[]")})
+    return [previews[question["$frozen_object"]] if isinstance(question, dict) and set(question) == {"$frozen_object"}
+        else question for question in questions]
 
 
 def read_question(repo, preview):

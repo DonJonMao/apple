@@ -46,7 +46,10 @@ def test_focus_uses_joint_fact_not_name_or_position_and_opens_frozen_sessions(tm
         assert (clue["contrast_count"], clue["extra_prior_work_count"], clue["counterexample_count"]) == (3, 2, 1)
         assert "夹胸" in multi["focus"] and "另有 1 次" in multi["focus"]
         assert multi["focus_fact"]["fact_id"] == clue["fact_id"]
-        assert clue["fact_id"] in report["markdown"]
+        # The readable sentence links through the frozen audit/focus object;
+        # its internal identity is no longer printed in ordinary downloads.
+        assert clue["fact_id"] not in report["markdown"]
+        assert "本项对应上述实际记录" in report["markdown"]
         assert "2026-11-14、2026-11-28" in report["markdown"] and "2026-11-21" in report["markdown"]
         altered = deepcopy(multi)
         altered["strength"].reverse()

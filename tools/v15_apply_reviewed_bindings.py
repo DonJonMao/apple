@@ -57,7 +57,7 @@ def apply_packet(root, packet_path, output, backup_dir):
                 profile = domains.configuration(include_observations=True)['profiles'].get(binding['metric_id'])
                 if profile is None:
                     raise ValueError('unknown_reviewed_metric_profile')
-                allowed = profile['required_evidence_types']
+                allowed = domains.metric_profile(binding['metric_id'])['required_evidence_types']
                 if not binding["evidence_types"] or not set(binding["evidence_types"]) <= set(allowed):
                     raise ValueError("binding_must_not_invent_profile_evidence_types")
         backup.mkdir(parents=True)

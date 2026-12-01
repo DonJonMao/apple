@@ -23,7 +23,7 @@ from healthzip.training.service import TrainingError, TrainingService
 from healthzip.workflows import WorkflowRequest, run_workflow
 from healthzip.workflows.dependencies import input_version
 
-VERSION = "current-training-2.1.0"
+VERSION = "current-training-2.1.1"
 STRATEGIES = ("double_progression", "heavier_lower_reps", "repetition_progression")
 _KNOWLEDGE_SIGNATURES = OrderedDict()
 _KNOWLEDGE_SIGNATURE_LOCK = RLock()
@@ -232,7 +232,13 @@ def current_advice(repo, instance_id, *, context_id=None, window_days=30, baseli
         outcome_series_id=None, baseline_record_ids=[r["set_uuid"] for r in history["records"]],
         history_purpose="daily_latest_session", history_match_version=history["match_version"])
     current_observations = {r["set_uuid"]: r for r in advice["context"]["current_session_observations"]}
+    session_started_records = []
     for observed in svc.history_as_of(cutoff_time=cutoff, include_incomplete=True):
+        if (observed.get("session_id") == instance["session_id"]
+                and (observed.get("completion_state") in {"completed", "aborted", "failed", "in_progress"}
+                     or observed.get("started_at") or observed.get("ended_at"))):
+            session_started_records.append({k: observed.get(k) for k in (
+                "set_uuid", "session_exercise_id", "started_at", "ended_at", "completion_state")})
         if (observed.get("session_id") == instance["session_id"]
                 and observed.get("catalog_id", observed.get("exercise_id")) == instance["catalog_id"]
                 and (observed.get("completion_state") in {"completed", "aborted", "failed", "in_progress"}
@@ -261,7 +267,8 @@ def current_advice(repo, instance_id, *, context_id=None, window_days=30, baseli
                        if k in {"profile_revision", "profile_provenance", "task_id", "protocol", "current_session_observations"}}
     signature = canonical_hash({"version": VERSION, "instance": instance, "session": _session_state(advice["session"]), "history": history_dependency,
         "body": background, "symptom_reports": symptom_reports,
-        "recent_training": recent_training, "context": current_context, "settings": settings, "context_id": context_id,
+        "recent_training": recent_training, "context": current_context,
+        "session_started_records": session_started_records, "settings": settings, "context_id": context_id,
         "context_revision": {k: v for k, v in revision.items() if k.startswith("context")},
         "window_days": window_days, "baseline_days": baseline_days, "timezone": timezone_name,
         # Rolling body windows are recomputed at their actual cutoff whenever
@@ -320,8 +327,14 @@ def current_advice(repo, instance_id, *, context_id=None, window_days=30, baseli
         or row.get("completion_state") in {"in_progress", "completed", "aborted", "failed"}]
     payload = {"advice_id": canonical_hash([instance_id, signature]), "version": VERSION, "created_at": cutoff,
         "issued_at": cutoff,
-        "issuance_phase": "in_training_update" if started_records else "before_first_recorded_set",
+        "issuance_phase": "in_training_update" if session_started_records else "before_first_recorded_set",
+        "selected_exercise_phase": "in_training_update" if started_records else "before_first_recorded_set",
         "issuance_started_record_ids": [row["set_uuid"] for row in started_records],
+        "issuance_session_started_record_ids": [row["set_uuid"] for row in session_started_records],
+        "issuance_context_text": (
+            f"本场训练已开始，{instance['exercise']['name']} 的首组尚未开始。"
+            if session_started_records and not started_records else
+            "本场训练和所选动作均已有开始记录。" if started_records else "本场尚无已开始的组记录。"),
         "generation_origin": "automatic_training", "user_choice": None, "input_hash": signature,
         "session_id": instance["session_id"], "session_uuid": advice["session"]["session_uuid"],
         "session_exercise_id": instance_id, "task_id": advice["context"]["task_id"], "condition": instance["condition"],

@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="4" skipped="0" tests="7" time="11.878" timestamp="2026-12-01T10:10:04.927322+08:00" hostname="SNXA-ZS-POD1-3203-0G23-GPU-KunTaiA924-30"><testcase classname="tests.integration.test_legacy_summary_calendar" name="test_old_summary_and_all_views_break_only_the_actual_missing_week[2026-11-22T23:00:00+08:00-True]" time="2.131"><failure message="assert [10.0, 10.0] == [10, None, 10]&#10;  &#10;  At index 1 diff: 10.0 != None&#10;  Right contains one more item: 10&#10;  Use -v to get more diff">tmp_path = PosixPath('/tmp/pytest-of-sn_maozhifang/pytest-1313/test_old_summary_and_all_views0')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0xffffa8d61ad0&gt;
+complete = True, cutoff = '2026-11-22T23:00:00+08:00'
+
+    @pytest.mark.parametrize("complete", [True, False])
+    @pytest.mark.parametrize("cutoff", ["2026-11-22T23:00:00+08:00", "2026-11-17T23:00:00+08:00"])
+    def test_old_summary_and_all_views_break_only_the_actual_missing_week(tmp_path, monkeypatch, complete, cutoff):
+        from healthzip.workflows import report_objects
+    
+        path, identity, original = legacy_report(tmp_path, complete=complete, cutoff=cutoff)
+        read = report_objects.read_object
+        reads = []
+        def counted(repo, reference, **kwargs):
+            reads.append(repo.one("SELECT kind FROM report_content_object WHERE object_id=?", (reference["$frozen_object"],))[0])
+            return read(repo, reference, **kwargs)
+        monkeypatch.setattr(report_objects, "read_object", counted)
+        app = AppTest.from_string(script(path, identity)).run(timeout=60)
+        app.run(timeout=60)
+        assert not app.exception
+        assert "report-multi-period" not in reads
+        traces = json.loads(app.get("plotly_chart")[0].proto.spec)["data"]
+        assert traces[0]["y"] == [10, 10]
+&gt;       assert traces[1]["y"] == [10, None, 10]
+E       assert [10.0, 10.0] == [10, None, 10]
+E         
+E         At index 1 diff: 10.0 != None
+E         Right contains one more item: 10
+E         Use -v to get more diff
+
+tests/integration/test_legacy_summary_calendar.py:65: AssertionError</failure></testcase><testcase classname="tests.integration.test_legacy_summary_calendar" name="test_old_summary_and_all_views_break_only_the_actual_missing_week[2026-11-22T23:00:00+08:00-False]" time="2.036"><failure message="assert [10.0, 10.0] == [10, None, 10]&#10;  &#10;  At index 1 diff: 10.0 != None&#10;  Right contains one more item: 10&#10;  Use -v to get more diff">tmp_path = PosixPath('/tmp/pytest-of-sn_maozhifang/pytest-1313/test_old_summary_and_all_views1')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0xffffa8711410&gt;
+complete = False, cutoff = '2026-11-22T23:00:00+08:00'
+
+    @pytest.mark.parametrize("complete", [True, False])
+    @pytest.mark.parametrize("cutoff", ["2026-11-22T23:00:00+08:00", "2026-11-17T23:00:00+08:00"])
+    def test_old_summary_and_all_views_break_only_the_actual_missing_week(tmp_path, monkeypatch, complete, cutoff):
+        from healthzip.workflows import report_objects
+    
+        path, identity, original = legacy_report(tmp_path, complete=complete, cutoff=cutoff)
+        read = report_objects.read_object
+        reads = []
+        def counted(repo, reference, **kwargs):
+            reads.append(repo.one("SELECT kind FROM report_content_object WHERE object_id=?", (reference["$frozen_object"],))[0])
+            return read(repo, reference, **kwargs)
+        monkeypatch.setattr(report_objects, "read_object", counted)
+        app = AppTest.from_string(script(path, identity)).run(timeout=60)
+        app.run(timeout=60)
+        assert not app.exception
+        assert "report-multi-period" not in reads
+        traces = json.loads(app.get("plotly_chart")[0].proto.spec)["data"]
+        assert traces[0]["y"] == [10, 10]
+&gt;       assert traces[1]["y"] == [10, None, 10]
+E       assert [10.0, 10.0] == [10, None, 10]
+E         
+E         At index 1 diff: 10.0 != None
+E         Right contains one more item: 10
+E         Use -v to get more diff
+
+tests/integration/test_legacy_summary_calendar.py:65: AssertionError</failure></testcase><testcase classname="tests.integration.test_legacy_summary_calendar" name="test_old_summary_and_all_views_break_only_the_actual_missing_week[2026-11-17T23:00:00+08:00-True]" time="1.934"><failure message="assert [10.0, 10.0] == [10, None, 10]&#10;  &#10;  At index 1 diff: 10.0 != None&#10;  Right contains one more item: 10&#10;  Use -v to get more diff">tmp_path = PosixPath('/tmp/pytest-of-sn_maozhifang/pytest-1313/test_old_summary_and_all_views2')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0xffffa87e7050&gt;
+complete = True, cutoff = '2026-11-17T23:00:00+08:00'
+
+    @pytest.mark.parametrize("complete", [True, False])
+    @pytest.mark.parametrize("cutoff", ["2026-11-22T23:00:00+08:00", "2026-11-17T23:00:00+08:00"])
+    def test_old_summary_and_all_views_break_only_the_actual_missing_week(tmp_path, monkeypatch, complete, cutoff):
+        from healthzip.workflows import report_objects
+    
+        path, identity, original = legacy_report(tmp_path, complete=complete, cutoff=cutoff)
+        read = report_objects.read_object
+        reads = []
+        def counted(repo, reference, **kwargs):
+            reads.append(repo.one("SELECT kind FROM report_content_object WHERE object_id=?", (reference["$frozen_object"],))[0])
+            return read(repo, reference, **kwargs)
+        monkeypatch.setattr(report_objects, "read_object", counted)
+        app = AppTest.from_string(script(path, identity)).run(timeout=60)
+        app.run(timeout=60)
+        assert not app.exception
+        assert "report-multi-period" not in reads
+        traces = json.loads(app.get("plotly_chart")[0].proto.spec)["data"]
+        assert traces[0]["y"] == [10, 10]
+&gt;       assert traces[1]["y"] == [10, None, 10]
+E       assert [10.0, 10.0] == [10, None, 10]
+E         
+E         At index 1 diff: 10.0 != None
+E         Right contains one more item: 10
+E         Use -v to get more diff
+
+tests/integration/test_legacy_summary_calendar.py:65: AssertionError</failure></testcase><testcase classname="tests.integration.test_legacy_summary_calendar" name="test_old_summary_and_all_views_break_only_the_actual_missing_week[2026-11-17T23:00:00+08:00-False]" time="1.999"><failure message="assert [10.0, 10.0] == [10, None, 10]&#10;  &#10;  At index 1 diff: 10.0 != None&#10;  Right contains one more item: 10&#10;  Use -v to get more diff">tmp_path = PosixPath('/tmp/pytest-of-sn_maozhifang/pytest-1313/test_old_summary_and_all_views3')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0xffffa83c9a10&gt;
+complete = False, cutoff = '2026-11-17T23:00:00+08:00'
+
+    @pytest.mark.parametrize("complete", [True, False])
+    @pytest.mark.parametrize("cutoff", ["2026-11-22T23:00:00+08:00", "2026-11-17T23:00:00+08:00"])
+    def test_old_summary_and_all_views_break_only_the_actual_missing_week(tmp_path, monkeypatch, complete, cutoff):
+        from healthzip.workflows import report_objects
+    
+        path, identity, original = legacy_report(tmp_path, complete=complete, cutoff=cutoff)
+        read = report_objects.read_object
+        reads = []
+        def counted(repo, reference, **kwargs):
+            reads.append(repo.one("SELECT kind FROM report_content_object WHERE object_id=?", (reference["$frozen_object"],))[0])
+            return read(repo, reference, **kwargs)
+        monkeypatch.setattr(report_objects, "read_object", counted)
+        app = AppTest.from_string(script(path, identity)).run(timeout=60)
+        app.run(timeout=60)
+        assert not app.exception
+        assert "report-multi-period" not in reads
+        traces = json.loads(app.get("plotly_chart")[0].proto.spec)["data"]
+        assert traces[0]["y"] == [10, 10]
+&gt;       assert traces[1]["y"] == [10, None, 10]
+E       assert [10.0, 10.0] == [10, None, 10]
+E         
+E         At index 1 diff: 10.0 != None
+E         Right contains one more item: 10
+E         Use -v to get more diff
+
+tests/integration/test_legacy_summary_calendar.py:65: AssertionError</failure></testcase><testcase classname="tests.integration.test_legacy_summary_calendar" name="test_original_series_periods_take_priority_over_calendar_fallback" time="0.965" /><testcase classname="tests.integration.test_legacy_summary_calendar" name="test_body_missing_days_and_estimate_publications_ignore_strength_calendar[daily]" time="0.963" /><testcase classname="tests.integration.test_legacy_summary_calendar" name="test_body_missing_days_and_estimate_publications_ignore_strength_calendar[estimate]" time="0.961" /></testsuite></testsuites>

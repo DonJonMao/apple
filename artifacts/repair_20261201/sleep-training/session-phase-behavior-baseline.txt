@@ -1,0 +1,24 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_first_selection_of_b_after_a_keeps_session_and_exercise_phases_separate _
+
+tmp_path = PosixPath('/tmp/pytest-of-sn_maozhifang/pytest-1294/test_first_selection_of_b_afte0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xffffb6754110>
+
+    def test_first_selection_of_b_after_a_keeps_session_and_exercise_phases_separate(tmp_path, monkeypatch):
+        repo, svc, a, first, _ = fixture(tmp_path, monkeypatch)
+        try:
+            finish(svc, first, load=38, reps=5)
+            b = svc.add_exercise(a["session_id"], "psa.ex.smith_squat", a["condition"])
+            target = svc.add_set(b["id"], planned={"reps_min": 6, "reps_max": 10, "rir": 3})
+            advice = current_advice(repo, b["id"])
+>           assert advice["issuance_phase"] == "in_training_update"
+E           AssertionError: assert 'before_first_recorded_set' == 'in_training_update'
+E             
+E             - in_training_update
+E             + before_first_recorded_set
+
+/home/sn_maozhifang/healthzip-repair-validation-20261201/baseline-source/tests/integration/test_current_training_session_phase.py:25: AssertionError
+=========================== short test summary info ============================
+FAILED tests/integration/test_current_training_session_phase.py::test_first_selection_of_b_after_a_keeps_session_and_exercise_phases_separate
+1 failed in 2.56s

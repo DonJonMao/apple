@@ -1,5 +1,9 @@
 # 2026-11-30：训练整场复制与多期周月复盘
 
+## 2026-12-01：R1–R6 修复续项
+
+本轮从 `f45c96d325a7449136261a54ee5f9dc1b4dec475` 修复问题 1／4／7 的既有行为。完整验收统一登记于 [R1–R6 验收](repair_20261201_acceptance.md)，包括真实导入与原 Goal 六场、完整性和签发时间、来源方向、原 21 题同条件回放、普通报告各类第 17 条轨迹、历史原值和实际下载。下列 11 月 30 日交付及其 2/14 回放是保留的历史结果，不代表本轮修后分数。
+
 ## 2026-11-30 续项：身体—力量、知识适用性和统一阅读（问题 1、4、7）
 
 本续项从实际 `4d2f5eae17b1eb5d9a5bab62ead699852907bf5f` 开始，分支仍为 `feat/healthzip-product-redesign`。实际主分支 `origin/main` 和 merge-base 均为 `351822c01f90d849a12c9140c178d18791cfd9bf`。开始时无已跟踪修改，五份未跟踪用户 PDF 保留；私人数据库和旧服务不用于验收，不部署、重启、推送或合并。机器可读身份及与主分支的代码差异见 [initial-state.json](../artifacts/sleep_strength_20261130/initial-state.json) 和 [差异清单](../artifacts/sleep_strength_20261130/merge-base-code-diff.txt)。下文原交付及失败记录保留。

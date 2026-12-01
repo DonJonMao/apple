@@ -1,0 +1,30 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+___________ test_frozen_compact_reading_retains_actual_missing_week ____________
+tests/integration/test_report_full_catalog.py:33: in test_frozen_compact_reading_retains_actual_missing_week
+    path, _, report = make_report(tmp_path)
+                      ^^^^^^^^^^^^^^^^^^^^^
+tests/integration/test_report_full_catalog.py:16: in make_report
+    fields = make_catalog(path)
+             ^^^^^^^^^^^^^^^^^^
+tests/report_catalog_fixture.py:18: in make_catalog
+    exercise = service.create_exercise(name, "load_reps", "smith", "plates_per_side_kg",
+src/healthzip/training/service.py:510: in create_exercise
+    raise TrainingError("请选择有效记录模式与负荷口径")
+E   healthzip.training.semantics.TrainingError: 请选择有效记录模式与负荷口径
+________ test_ordinary_page_offers_full_catalog_beyond_twelve_per_kind _________
+tests/integration/test_report_full_catalog.py:44: in test_ordinary_page_offers_full_catalog_beyond_twelve_per_kind
+    path, fields, report = make_report(tmp_path)
+                           ^^^^^^^^^^^^^^^^^^^^^
+tests/integration/test_report_full_catalog.py:16: in make_report
+    fields = make_catalog(path)
+             ^^^^^^^^^^^^^^^^^^
+tests/report_catalog_fixture.py:18: in make_catalog
+    exercise = service.create_exercise(name, "load_reps", "smith", "plates_per_side_kg",
+src/healthzip/training/service.py:510: in create_exercise
+    raise TrainingError("请选择有效记录模式与负荷口径")
+E   healthzip.training.semantics.TrainingError: 请选择有效记录模式与负荷口径
+=========================== short test summary info ============================
+FAILED tests/integration/test_report_full_catalog.py::test_frozen_compact_reading_retains_actual_missing_week
+FAILED tests/integration/test_report_full_catalog.py::test_ordinary_page_offers_full_catalog_beyond_twelve_per_kind
+2 failed in 1.30s

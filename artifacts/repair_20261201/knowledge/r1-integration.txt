@@ -1,0 +1,12 @@
+..................F....................                                  [100%]
+=================================== FAILURES ===================================
+_____________ test_rights_exclusion_is_bound_to_its_exact_subclaim _____________
+tests/knowledge/test_sleep_strength_receipt.py:210: in test_rights_exclusion_is_bound_to_its_exact_subclaim
+    assert checks['research_exposure']['status'] == 'no_usage_rights'
+E   AssertionError: assert 'no_applicable_claim' == 'no_usage_rights'
+E     
+E     - no_usage_rights
+E     + no_applicable_claim
+=========================== short test summary info ============================
+FAILED tests/knowledge/test_sleep_strength_receipt.py::test_rights_exclusion_is_bound_to_its_exact_subclaim
+1 failed, 38 passed in 9.63s

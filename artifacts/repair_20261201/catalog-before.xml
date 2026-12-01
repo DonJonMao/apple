@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="2" time="3.849" timestamp="2026-12-01T09:19:35.097145+08:00" hostname="SNXA-ZS-POD1-3203-0G23-GPU-KunTaiA924-30"><testcase classname="tests.integration.test_report_full_catalog" name="test_frozen_compact_reading_retains_actual_missing_week" time="0.901"><failure message="assert [10.0, 10.0] == [10, None, 10]&#10;  &#10;  At index 1 diff: 10.0 != None&#10;  Right contains one more item: 10&#10;  Use -v to get more diff">tests/integration/test_report_full_catalog.py:35: in test_frozen_compact_reading_retains_actual_missing_week
+    assert [point["value"] for point in report_line_points(series)] == [10, None, 10]
+E   assert [10.0, 10.0] == [10, None, 10]
+E     
+E     At index 1 diff: 10.0 != None
+E     Right contains one more item: 10
+E     Use -v to get more diff</failure></testcase><testcase classname="tests.integration.test_report_full_catalog" name="test_ordinary_page_offers_full_catalog_beyond_twelve_per_kind" time="2.020"><failure message="AssertionError: ordinary chart has no complete frozen catalog entrance&#10;assert None is not None">tests/integration/test_report_full_catalog.py:51: in test_ordinary_page_offers_full_catalog_beyond_twelve_per_kind
+    assert scope is not None, "ordinary chart has no complete frozen catalog entrance"
+E   AssertionError: ordinary chart has no complete frozen catalog entrance
+E   assert None is not None</failure></testcase></testsuite></testsuites>

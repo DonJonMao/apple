@@ -1,0 +1,12 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+____ test_exact_metric_binding_recalls_complete_group_past_candidate_cutoff ____
+tests/knowledge/test_v15_ranked_coverage.py:226: in test_exact_metric_binding_recalls_complete_group_past_candidate_cutoff
+    assert [s['span_id'] for s in found['evidence_spans']] == group
+E   AssertionError: assert ['group-fixtu...xture:s00000'] == ['group-fixtu...xture:s00000']
+E     
+E     At index 0 diff: 'group-fixture:fulltext:db7f16081bbced7765a1:fixture:s00000' != 'group-fixture:fulltext:0e5a8f60d8d23caf57b2:fixture:s00000'
+E     Use -v to get more diff
+=========================== short test summary info ============================
+FAILED tests/knowledge/test_v15_ranked_coverage.py::test_exact_metric_binding_recalls_complete_group_past_candidate_cutoff
+1 failed in 0.30s

@@ -1,0 +1,12 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_repeated_measurement_error_cannot_be_supported_by_generic_strength_types _
+tests/knowledge/test_v15_ranked_coverage.py:238: in test_repeated_measurement_error_cannot_be_supported_by_generic_strength_types
+    assert found['status'] == 'insufficient_evidence'
+E   AssertionError: assert 'evidence_context_supported' == 'insufficient_evidence'
+E     
+E     - insufficient_evidence
+E     + evidence_context_supported
+=========================== short test summary info ============================
+FAILED tests/knowledge/test_v15_ranked_coverage.py::test_repeated_measurement_error_cannot_be_supported_by_generic_strength_types
+1 failed in 0.30s

@@ -1,0 +1,54 @@
+{
+  "period": "week",
+  "width": 1440,
+  "synthetic_only": true,
+  "selected": [
+    {
+      "kind": "strength",
+      "ordinal": 17,
+      "series_id": "27555e031cf8ebdca20ea2fc7e5ac18ccfea77ffda90881666a71f6570dfc085",
+      "label": "轨迹动作17（单边片重 30 kg，原第 1 组） · 器械 synthetic-smith",
+      "expected_original": {
+        "date": "2026-11-17",
+        "set_uuid": "8419714e-3653-55d3-81b4-fd0b4584e1e9",
+        "session_id": 34,
+        "reps": 10
+      },
+      "plotted": [
+        {
+          "x": [
+            "2026-11-03",
+            "2026-11-17"
+          ],
+          "y": [
+            10,
+            10
+          ],
+          "mode": "markers"
+        },
+        {
+          "x": [
+            "2026-11-03",
+            "2026-11-09",
+            "2026-11-17"
+          ],
+          "y": [
+            10,
+            null,
+            10
+          ],
+          "mode": "lines"
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "default_object_reads": [
+    [
+      "report-reading-view",
+      294919
+    ]
+  ],
+  "completed": false,
+  "failure": "Locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for get_by_role(\"option\").filter(has_text=\"身体\").first\n"
+}

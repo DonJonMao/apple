@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="2" time="2.852" timestamp="2026-12-01T09:32:39.515356+08:00" hostname="SNXA-ZS-POD1-3203-0G23-GPU-KunTaiA924-30"><testcase classname="tests.integration.test_legacy_lazy_report" name="test_old_reference_open_and_refresh_skip_original_multi_questions_and_analysis[True]" time="0.919"><failure message="AssertionError: assert 'current' not in {'analysis_run_id': '59254d1a19a9ef5608b21fbde57ddba392b79a286c55a8082bbb68137f1a98b5', 'current_claim_refs': [], 'cutoff_time': '2026-11-22T23:00:00+08:00', 'declaration': {'context_id': None, 'recorded_at': None, 'values': {}}, ...}">tmp_path = PosixPath('/tmp/pytest-of-sn_maozhifang/pytest-1289/test_old_reference_open_and_re0')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0xffff8882bb10&gt;
+claim_refs = True
+
+    @pytest.mark.parametrize("claim_refs", [True, False])
+    def test_old_reference_open_and_refresh_skip_original_multi_questions_and_analysis(tmp_path, monkeypatch, claim_refs):
+        from healthzip.workflows import report_objects
+    
+        path = tmp_path / "old.sqlite3"
+        identity, stored, body = legacy_report(path, claim_refs=claim_refs)
+        actual = report_objects.read_object
+        reads = []
+        def counted(repo, reference, **kwargs):
+            reads.append(repo.one("SELECT kind FROM report_content_object WHERE object_id=?", (reference["$frozen_object"],))[0])
+            return actual(repo, reference, **kwargs)
+        monkeypatch.setattr(report_objects, "read_object", counted)
+        with closing(Repository(path)) as repo:
+            queries = []
+            repo.conn.set_trace_callback(queries.append)
+            loaded = load_report(repo, identity)
+            repo.conn.set_trace_callback(None)
+&gt;           assert "current" not in loaded
+E           AssertionError: assert 'current' not in {'analysis_run_id': '59254d1a19a9ef5608b21fbde57ddba392b79a286c55a8082bbb68137f1a98b5', 'current_claim_refs': [], 'cutoff_time': '2026-11-22T23:00:00+08:00', 'declaration': {'context_id': None, 'recorded_at': None, 'values': {}}, ...}
+
+tests/integration/test_legacy_lazy_report.py:69: AssertionError</failure></testcase><testcase classname="tests.integration.test_legacy_lazy_report" name="test_old_reference_open_and_refresh_skip_original_multi_questions_and_analysis[False]" time="0.970"><failure message="AssertionError: assert 'current' not in {'analysis_run_id': '9301442c4ed0c8ef125c2a8887a1e52c39db3bb0d9bbb9de37c7e9787ee4e896', 'cutoff_time': '2026-11-22T23:00:00+08:00', 'declaration': {'context_id': None, 'recorded_at': None, 'values': {}}, 'historical_run_ids': [], ...}">tmp_path = PosixPath('/tmp/pytest-of-sn_maozhifang/pytest-1289/test_old_reference_open_and_re1')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0xffff8804ab90&gt;
+claim_refs = False
+
+    @pytest.mark.parametrize("claim_refs", [True, False])
+    def test_old_reference_open_and_refresh_skip_original_multi_questions_and_analysis(tmp_path, monkeypatch, claim_refs):
+        from healthzip.workflows import report_objects
+    
+        path = tmp_path / "old.sqlite3"
+        identity, stored, body = legacy_report(path, claim_refs=claim_refs)
+        actual = report_objects.read_object
+        reads = []
+        def counted(repo, reference, **kwargs):
+            reads.append(repo.one("SELECT kind FROM report_content_object WHERE object_id=?", (reference["$frozen_object"],))[0])
+            return actual(repo, reference, **kwargs)
+        monkeypatch.setattr(report_objects, "read_object", counted)
+        with closing(Repository(path)) as repo:
+            queries = []
+            repo.conn.set_trace_callback(queries.append)
+            loaded = load_report(repo, identity)
+            repo.conn.set_trace_callback(None)
+&gt;           assert "current" not in loaded
+E           AssertionError: assert 'current' not in {'analysis_run_id': '9301442c4ed0c8ef125c2a8887a1e52c39db3bb0d9bbb9de37c7e9787ee4e896', 'cutoff_time': '2026-11-22T23:00:00+08:00', 'declaration': {'context_id': None, 'recorded_at': None, 'values': {}}, 'historical_run_ids': [], ...}
+
+tests/integration/test_legacy_lazy_report.py:69: AssertionError</failure></testcase></testsuite></testsuites>

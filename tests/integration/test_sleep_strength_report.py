@@ -21,7 +21,10 @@ def test_normal_frozen_report_answers_sleep_question_and_reconstructs(tmp_path, 
         compact = report["multi_period"]["sleep_strength"]["value"]["groups"]
         full = read_multi_period(repo, report)
         group, = full["sleep_strength"]["value"]["groups"]
-        expected = fields["manual_expected"]
+        expected = {"paired_sessions": 3 if flat else 6, "distinct_nights": 3 if flat else 6,
+            "shorter_reps": [10, 10] if flat else [9, 8, 10],
+            "typical_reps": [10] if flat else [10, 11, 10], "median_difference": 0 if flat else -1,
+            "counterexample_dates": ["2026-11-03", "2026-11-17"] if flat else ["2026-11-17"]}
         assert group["candidate_session_count"] == group["paired_session_count"] == expected["paired_sessions"]
         assert group["distinct_sleep_nights"] == expected["distinct_nights"]
         assert group["groups"]["shorter"]["reps"] == expected["shorter_reps"]

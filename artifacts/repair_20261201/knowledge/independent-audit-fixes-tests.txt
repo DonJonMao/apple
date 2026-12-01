@@ -1,0 +1,49 @@
+........................................................................ [ 19%]
+.........................................F.......FFFFFFF................ [ 38%]
+........................................................................ [ 57%]
+........................................................................ [ 77%]
+........................................................................ [ 96%]
+..............                                                           [100%]
+=================================== FAILURES ===================================
+___ test_content_gap_is_recalled_when_all_purpose_tags_were_already_present ____
+tests/knowledge/test_topic_answer_content.py:45: in test_content_gap_is_recalled_when_all_purpose_tags_were_already_present
+    assert NEED in audit['initial_missing_answers']
+E   AssertionError: assert 'hrv_direction_and_training_response' in ['hrv_metric_and_recording_identity', 'wearable_hrv_protocol_transfer', 'hrv_missing_observation_unit']
+___________ test_two_substantive_answers_share_one_supplement_budget ___________
+tests/knowledge/test_topic_answer_content.py:110: in test_two_substantive_answers_share_one_supplement_budget
+    assert audit['selected_unique_spans'] == audit['maximum_unique_spans'] == 4
+E   assert 2 == 4
+_ test_specific_measurement_answers_do_not_hide_behind_generic_purpose_coverage[hrv_missing_observation_unit] _
+tests/knowledge/test_topic_answer_content.py:130: in test_specific_measurement_answers_do_not_hide_behind_generic_purpose_coverage
+    assert need_id in audit['initial_missing_answers']
+E   AssertionError: assert 'hrv_missing_observation_unit' in ['hrv_metric_and_recording_identity', 'hrv_direction_and_training_response', 'wearable_hrv_protocol_transfer']
+_ test_specific_measurement_answers_do_not_hide_behind_generic_purpose_coverage[repetition_load_population_transfer] _
+tests/knowledge/test_topic_answer_content.py:130: in test_specific_measurement_answers_do_not_hide_behind_generic_purpose_coverage
+    assert need_id in audit['initial_missing_answers']
+E   AssertionError: assert 'repetition_load_population_transfer' in ['measured_estimated_1rm_reliability']
+_ test_specific_measurement_answers_do_not_hide_behind_generic_purpose_coverage[measured_estimated_1rm_reliability] _
+tests/knowledge/test_topic_answer_content.py:130: in test_specific_measurement_answers_do_not_hide_behind_generic_purpose_coverage
+    assert need_id in audit['initial_missing_answers']
+E   AssertionError: assert 'measured_estimated_1rm_reliability' in ['repetition_load_population_transfer']
+_ test_specific_measurement_answers_do_not_hide_behind_generic_purpose_coverage[watch_oxygen_agreement_scope] _
+tests/knowledge/test_topic_answer_content.py:130: in test_specific_measurement_answers_do_not_hide_behind_generic_purpose_coverage
+    assert need_id in audit['initial_missing_answers']
+E   AssertionError: assert 'watch_oxygen_agreement_scope' in []
+_ test_specific_measurement_answers_do_not_hide_behind_generic_purpose_coverage[watch_steps_validation_scope] _
+tests/knowledge/test_topic_answer_content.py:130: in test_specific_measurement_answers_do_not_hide_behind_generic_purpose_coverage
+    assert need_id in audit['initial_missing_answers']
+E   AssertionError: assert 'watch_steps_validation_scope' in []
+_ test_specific_measurement_answers_do_not_hide_behind_generic_purpose_coverage[watch_night_vital_validation_scope] _
+tests/knowledge/test_topic_answer_content.py:130: in test_specific_measurement_answers_do_not_hide_behind_generic_purpose_coverage
+    assert need_id in audit['initial_missing_answers']
+E   AssertionError: assert 'watch_night_vital_validation_scope' in []
+=========================== short test summary info ============================
+FAILED tests/knowledge/test_topic_answer_content.py::test_content_gap_is_recalled_when_all_purpose_tags_were_already_present
+FAILED tests/knowledge/test_topic_answer_content.py::test_two_substantive_answers_share_one_supplement_budget
+FAILED tests/knowledge/test_topic_answer_content.py::test_specific_measurement_answers_do_not_hide_behind_generic_purpose_coverage[hrv_missing_observation_unit]
+FAILED tests/knowledge/test_topic_answer_content.py::test_specific_measurement_answers_do_not_hide_behind_generic_purpose_coverage[repetition_load_population_transfer]
+FAILED tests/knowledge/test_topic_answer_content.py::test_specific_measurement_answers_do_not_hide_behind_generic_purpose_coverage[measured_estimated_1rm_reliability]
+FAILED tests/knowledge/test_topic_answer_content.py::test_specific_measurement_answers_do_not_hide_behind_generic_purpose_coverage[watch_oxygen_agreement_scope]
+FAILED tests/knowledge/test_topic_answer_content.py::test_specific_measurement_answers_do_not_hide_behind_generic_purpose_coverage[watch_steps_validation_scope]
+FAILED tests/knowledge/test_topic_answer_content.py::test_specific_measurement_answers_do_not_hide_behind_generic_purpose_coverage[watch_night_vital_validation_scope]
+8 failed, 366 passed in 86.18s (0:01:26)

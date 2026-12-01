@@ -54,7 +54,7 @@ def test_cross_midnight_sleep_uses_real_elapsed_time_across_dst(tmp_path, start,
     assert sleep["points"][0]["value"] == expected_minutes
     assert next(p for p in sleep["periods"] if p["recorded_days"])["value"] == expected_minutes
     observation = sleep["points"][0]["observations"][0]
-    assert observation["episode_complete"] is False
+    assert observation["episode_complete"] is None
     assert observation["actual_wake_time"] is None
     assert sleep["points"][0]["record_refs"] == ["health_sample:1"]
 

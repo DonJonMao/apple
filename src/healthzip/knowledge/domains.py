@@ -25,11 +25,30 @@ def configuration(*, include_observations=False):
     return config
 
 
+def method_evidence_types(metric_id):
+    """Method evidence already required by canonical scientific input contracts.
+
+    Use the same type set for registering legitimate new reviewed bindings,
+    allocating existing groups, and deciding whether the method is covered.
+    Frozen membership and its original routing configuration stay immutable.
+    """
+    from healthzip.science.contracts import definitions
+    fields = set(definitions(include_observations=True).get(metric_id, {}).get('input_fields', []))
+    required = {'measurement_uncertainty'} if 'reliability_protocol' in fields else set()
+    if {'start_at', 'end_at', 'episode_id'} <= fields:
+        required.add('measurement_protocol')
+    return required
+
+
 def metric_profile(metric_id):
     from .topics import TOPICS, profile
     if metric_id in TOPICS:
         return profile(metric_id)
-    return configuration(include_observations=True)['profiles'].get(metric_id)
+    base = configuration(include_observations=True)['profiles'].get(metric_id)
+    if base is None:
+        return None
+    return {**base, 'required_evidence_types': sorted(set(base['required_evidence_types']) |
+                                                     method_evidence_types(metric_id))}
 
 
 def profile_version(metric_id):

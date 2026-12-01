@@ -17,7 +17,7 @@ from .store import digest, dumps, now
 from .transactions import atomic
 
 MODES = {"lexical", "dense", "hybrid", "hybrid_rerank"}
-RETRIEVAL_VERSION = "metric-hybrid-1.6.0"
+RETRIEVAL_VERSION = "metric-hybrid-1.6.1"
 CANDIDATE_SCOPE_VERSION = "reviewed-metric-candidates-1.5.0"
 CANDIDATE_SCOPES = {"all", "reviewed_metric"}
 METRIC_EVIDENCE_CONTEXT_VERSION = "computed-evidence-context-1.5.0"
@@ -518,6 +518,59 @@ def _answers_fit_budget(groups, targets, context, budget):
     return fits(targets, frozenset())
 
 
+def _contract_plan(groups, profile, ranking, k, conflicts, context=None):
+    """Find whole reviewed groups covering the available contract within K.
+
+    This is evidence allocation, not new semantic or scientific authority.
+    Requirements absent from the legal applicable corpus remain absent; the
+    caller still checks the complete original contract after selection.
+    """
+    required = ({('type', x) for x in profile['required_evidence_types']} |
+                {('domain', x) for x in profile.get('required_domains', profile['primary_domains'])})
+    ranks = {identity: rank for rank, identity in enumerate(ranking)}
+    from .support import target_relations
+    targets = set(profile.get('required_answer_targets', []))
+    directions = {('answer', target, relation) for g in groups for target in targets
+                  for relation in target_relations(target, g.get('answer_bindings', []), context or {})}
+    required |= directions
+    options = []
+    for group in groups:
+        spans = frozenset(group['evidence_span_ids'])
+        coverage = (({('type', x) for x in group['evidence_types']} |
+                     {('domain', x) for x in group['domains']} |
+                     {('answer', target, relation) for target in targets
+                      for relation in target_relations(target, group.get('answer_bindings', []), context or {})}) & required)
+        if coverage and len(spans) <= k and not claim_conflicts(group, conflicts):
+            rank = min((ranks.get(x, len(ranking)) for x in group['direct_evidence_span_ids']))
+            options.append((group, spans, coverage, rank))
+    available = frozenset().union(*(o[2] for o in options))
+    best, best_key, visited = None, None, set()
+
+    def visit(remaining, spans, selected):
+        nonlocal best, best_key
+        if not remaining:
+            score = (len(spans), tuple(sorted(options[i][3] for i in selected)),
+                     tuple(sorted((options[i][0]['claim_id'], options[i][0]['claim_version']) for i in selected)))
+            if best_key is None or score < best_key:
+                best, best_key = selected, score
+            return
+        state = remaining, spans
+        if state in visited or best_key is not None and len(spans) > best_key[0]:
+            return
+        visited.add(state)
+        target = min(remaining, key=lambda t: sum(t in o[2] for o in options))
+        choices = sorted((i for i, o in enumerate(options) if target in o[2]),
+                         key=lambda i: (options[i][3], len(options[i][1]), options[i][0]['claim_id']))
+        for i in choices:
+            expanded = spans | options[i][1]
+            if len(expanded) <= k:
+                visit(remaining - options[i][2], expanded, (*selected, i))
+
+    if available:
+        visit(available, frozenset(), ())
+    return [options[i][0] for i in best] if best is not None else []
+
+
 def _select_evidence(w, metric_id, profile, claims, by_id, ranking, context, k, allowed_edges):
     """Allocate the same K spans to complete reviewed metric evidence groups.
 
@@ -529,12 +582,27 @@ def _select_evidence(w, metric_id, profile, claims, by_id, ranking, context, k, 
     groups, conflicts = _metric_claims(w, metric_id, claims, by_id, context, allowed_edges)
     ranks = {identity: rank for rank, identity in enumerate(ranking)}
     groups = [g for g in groups if set(g["direct_evidence_span_ids"]) & ranks.keys()]
+    from .support import target_relations
+    answer_targets_required = set(profile.get('required_answer_targets', []))
+    has_opposition = any({'supports', 'refutes'} <= {r for g in groups
+        for r in target_relations(target, g.get('answer_bindings', []), context)}
+        for target in answer_targets_required)
+    plan_profile = ({**profile, 'required_evidence_types': [], 'required_domains': []}
+                    if answer_targets_required else profile)
+    planned = (_contract_plan(groups, plan_profile, ranking, k, conflicts, context)
+               if not answer_targets_required or has_opposition else [])
+    planned_refs = {(g['claim_id'], g['claim_version']) for g in planned}
     chosen, allocations, rejected = [], [], []
     required_types = set(profile["required_evidence_types"])
     required_answers = set(profile.get('required_answer_targets', []))
     required_domains = set(profile.get("required_domains", profile["primary_domains"]))
-    types, covered_domains, covered_answers = set(), set(), set()
+    types, covered_domains, covered_answers, covered_directions = set(), set(), set(), set()
+    from .support import target_relations
     from .topics import answer_targets
+
+    def answer_directions(group):
+        return {(target, relation) for target in required_answers
+                for relation in target_relations(target, group.get('answer_bindings', []), context)}
     # Keep the ordinary purpose/rank selection until the remaining concrete
     # answers cannot fit in the fixed supplemental budget. This avoids using
     # the first six spans entirely on generic purposes when nine are needed
@@ -555,6 +623,8 @@ def _select_evidence(w, metric_id, profile, claims, by_id, ranking, context, k, 
             # premise. Preserve independent usable groups before allocating
             # space to disputed explanations in either bounded pass.
             bool(claim_conflicts(g, conflicts)),
+            (g['claim_id'], g['claim_version']) not in planned_refs,
+            not bool(has_opposition and answer_directions(g) - covered_directions),
             not bool(prioritize_answers and answer_targets(g.get('answer_bindings', []), context)
                      & (required_answers - covered_answers)),
             not (set(g["evidence_types"]) & (required_types - types)
@@ -576,6 +646,7 @@ def _select_evidence(w, metric_id, profile, claims, by_id, ranking, context, k, 
         disputed = bool(claim_conflicts(group, conflicts))
         if not disputed:
             covered_answers.update(answer_targets(group.get('answer_bindings', []), context))
+            covered_directions.update(answer_directions(group))
         allocations.append({**{key: group[key] for key in ("claim_id", "claim_version", "evidence_span_ids", "required_claim_refs")},
                             "locally_conflicted": disputed})
     for identity in ranking:
@@ -654,6 +725,9 @@ def _retrieve_for_metric(w, metric_id, analysis_task, metric_result, context=Non
             raise ValueError('invalid_public_question_purpose_needs')
         # This is a display need, not a change to the frozen reviewed-use profile.
         profile = {**profile, 'required_evidence_types': list(purpose_needs), 'bounded_missing_uses': True}
+    method_types = domains.method_evidence_types(metric_id) if not question_only else set()
+    if method_types:
+        profile = {**profile, 'required_evidence_types': sorted(set(profile['required_evidence_types']) | method_types)}
     profile_version = domains.profile_version(metric_id)
     if analysis_task != "explain_metric" and analysis_task not in profile["analysis_functions"]:
         raise ValueError("metric_not_declared_for_analysis_function")
@@ -781,6 +855,60 @@ def _retrieve_for_metric(w, metric_id, analysis_task, metric_result, context=Non
     by_id = {c["candidate_id"]: c for c in candidates}
     budget = config["fusion"]["candidate_budget"]
     final = fused[:budget]
+    if not question_only:
+        # Exact reviewed metric edges provide a local recall route when wording
+        # or a background-heavy top-twenty list hides an applicable group.
+        # Keep the candidate universe, K, model calls and candidate budget fixed.
+        groups, group_conflicts = _metric_claims(w, metric_id, claims, by_id, context, release.get('edge_ids'))
+        planned = _contract_plan(groups, profile, fused, k, group_conflicts, context)
+        planned_spans = {sid for g in planned for sid in g['evidence_span_ids']}
+        planned_refs = {(g['claim_id'], g['claim_version']) for g in planned}
+        source_ranks = {identity: rank for rank, identity in enumerate(fused)}
+        # The minimal type/domain contract is not the whole answer. Preserve
+        # other reviewed parts for this same metric before filling with generic
+        # background; complete groups and the original K remain mandatory.
+        for group in sorted(groups, key=lambda g: (
+                min(source_ranks.get(s, len(fused)) for s in g['direct_evidence_span_ids']),
+                g['claim_id'], g['claim_version'])):
+            expanded = planned_spans | set(group['evidence_span_ids'])
+            ref = group['claim_id'], group['claim_version']
+            if ref not in planned_refs and len(expanded) <= k and not claim_conflicts(group, group_conflicts):
+                planned.append(group)
+                planned_refs.add(ref)
+                planned_spans = expanded
+        anchors, planned_anchors = [], []
+        ranks = {identity: rank for rank, identity in enumerate(fused)}
+        for group in planned:
+            anchor = min(group['direct_evidence_span_ids'], key=lambda x: (ranks.get(x, len(fused)), x))
+            if anchor not in planned_anchors:
+                planned_anchors.append(anchor)
+            if not set(group['direct_evidence_span_ids']) & set(final) and anchor not in anchors:
+                anchors.append(anchor)
+        if anchors:
+            final = [*planned_anchors, *[x for x in final if x not in planned_anchors]][:budget]
+        audit['binding_recall'] = {'strategy': 'exact_reviewed_metric_contract_within_existing_budget',
+            'candidate_budget': budget, 'added_anchor_ids': anchors, 'external_model_calls': 0,
+            'planned_claim_refs': [{'claim_id': g['claim_id'], 'claim_version': g['claim_version']} for g in planned]}
+    if question_only and profile.get('required_answer_targets'):
+        from .support import target_relations
+        direction_groups, direction_conflicts = _metric_claims(w, metric_id, claims, by_id, context, release.get('edge_ids'))
+        opposed_targets = [target for target in profile['required_answer_targets']
+            if {'supports', 'refutes'} <= {r for g in direction_groups
+                for r in target_relations(target, g.get('answer_bindings', []), context)}]
+        if opposed_targets:
+            plan = _contract_plan(direction_groups, {**profile, 'required_evidence_types': [],
+                'required_domains': [], 'required_answer_targets': opposed_targets}, fused, k, direction_conflicts, context)
+            direction_anchors = []
+            ranks = {identity: rank for rank, identity in enumerate(fused)}
+            for group in plan:
+                anchor = min(group['direct_evidence_span_ids'], key=lambda x: (ranks.get(x, len(fused)), x))
+                if anchor not in direction_anchors:
+                    direction_anchors.append(anchor)
+            added = [x for x in direction_anchors if x not in final]
+            if added:
+                final = [*direction_anchors, *[x for x in final if x not in direction_anchors]][:budget]
+            audit['direction_recall'] = {'candidate_budget': budget, 'added_anchor_ids': added,
+                'strategy': 'opposite_exact_scoped_reviewed_bindings', 'extra_remote_calls': 0}
     if question_only and (purpose_needs or answer_needs):
         # Explicit reviewed topic bindings are a separate bounded recall path.
         # Do not let missing query words hide an already reviewed action group.
@@ -853,7 +981,15 @@ def _retrieve_for_metric(w, metric_id, analysis_task, metric_result, context=Non
     result["limitations"] += (["missing_required_domain:" + d for d in missing_domains]
                               + ["missing_evidence_type:" + t for t in missing_types]
                               + ["missing_applicability_context:" + key for key in missing_context])
-    supported = bool(matched) and not (conflicts or missing_domains or missing_types or missing_context)
+    # Repeated-measurement error has an existing, stronger science contract.
+    # A definition of measured 1RM plus population repetition variation does not
+    # describe TE/SEM. Preserve those general source parts without silently
+    # promoting their broad evidence-type labels into the method's authority.
+    missing_method_types = sorted(method_types - covered_types)
+    result['limitations'] += ['missing_method_evidence_type:' + t for t in missing_method_types]
+    audit['computed_method_contract'] = {'version': 'science-input-method-evidence-1',
+        'required_evidence_types': sorted(method_types), 'basis': 'canonical_science_input_fields'}
+    supported = bool(matched) and not (conflicts or missing_domains or missing_types or missing_context or missing_method_types)
     result["status"] = "evidence_context_supported" if supported else "insufficient_evidence"
     result["capability_permissions"]["source_explanation"] = supported
     audit.update(retrieval_degraded=bool(reasons), degradation_reasons=reasons,

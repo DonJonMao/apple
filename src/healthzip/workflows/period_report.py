@@ -35,7 +35,7 @@ BODY = ("STATE-SLEEP-MAIN", "STATE-SLEEP-24H", "STATE-SLEEP-COVERAGE", "STATE-SL
         "ENERGY-RECORD-COVERAGE", "ENERGY-IDENTIFIABILITY")
 
 
-REPORT_VERSION = "joint-period-report-4.3.0"
+REPORT_VERSION = "joint-period-report-4.4.0"
 
 
 def _fast_json_compatible(value):
@@ -382,7 +382,7 @@ def render_question_report(repo, report, *, runs=None):
         lines.append("本期尚无可建立时间对应的训练记录；已有身体事实仍可查看。")
     declaration = report.get("declaration", {})
     if declaration.get("status"):
-        lines += [declaration["limitation"], f"原声明 `{declaration['context_id']}`；受限原因 `{declaration['reason']}`。"]
+        lines.append(declaration["limitation"])
     rendered_claims, rendered_citations = {}, {}
     shown_training = set()
     for question in questions:
@@ -512,7 +512,6 @@ def render_question_report(repo, report, *, runs=None):
     steps = list(dict.fromkeys(step for q in preferred for step in q.get("steps", [])))
     lines += ["- " + step for step in steps[:3]] or ["继续记录实际值与测量条件，之后按相同口径复评。"]
     lines += ["", "## 冻结依据与明细", "",
-              f"报告格式 `{report['version']}`；事实快照 `{report['analysis_run_id']}`。",
               "每题的完整观测、来源记录、日期、分组、行动定义与已选资料保存在冻结结果，可按问题浏览或另行下载完整审计包。",
               "相同内容对象由报告引用复用；再次生成是新的报告版本。后续修订、删除或撤销不会改写此历史正文。",
               "历史说明不代表当前有效建议；当前建议需重新核对资料与适用条件。"]
@@ -623,6 +622,79 @@ def _report_source_bindings(report):
     return result, help_items
 
 
+def _strength_series_lines(series, source_bindings):
+    """One action table, preserving every original position in shown sessions."""
+    from healthzip.analytics.display_format import local_timestamp
+
+    from .presentation import condition_label
+    from .report_reading import number, rir_label, strength_findings, strength_groups
+
+    groups = strength_groups(series)
+    lines = []
+    for group_number, items in enumerate(groups[:12], 1):
+        first = items[0]
+        basis = {"plates_per_side_kg": "单边片重", "external_total_kg": "合计外重",
+            "per_dumbbell_kg": "每只哑铃", "per_hand_kg": "每只哑铃", "machine_setting": "器械刻度",
+            "assistance_setting": "辅助负荷", "added_load_kg": "附重"}.get(first.get("load_basis"), "负荷口径未确认")
+        rows = [(item, point) for item in items for point in item.get("points", [])]
+        sample = rows[0][1] if rows else {}
+        unit = sample.get("recorded_unit") or "单位未填"
+        load = sample.get("recorded_load", first.get("load"))
+        title = str(first.get("exercise") or "实际动作") + f"（{basis} {number(load) if load is not None else '未填'} {unit}）"
+        # An ordinal distinguishes independently frozen conditions without
+        # exposing an internal equipment/condition hash as ordinary prose.
+        if sum(other[0].get("exercise_id") == first.get("exercise_id") for other in groups) > 1:
+            title += f" · 独立条件 {group_number}"
+        lines += ["", "### " + title, "", strength_findings(items)[0]]
+        previous = (first.get("comparison") or {}).get("previous_period") or {}
+        end = previous.get("fair_end") or previous.get("observed_end") or previous.get("end")
+        if previous.get("start") and end:
+            lines.append("上期可比范围（相同已过长度，结束不含）：" + previous["start"] + "—" + end + "。")
+        sessions = list(dict.fromkeys(point.get("session_id") for _, point in sorted(rows,
+            key=lambda row: (row[1].get("occurred_at") or row[1]["date"], str(row[1].get("session_id"))))))
+        chosen = set(sessions[-8:])
+        shown = [(item, point) for item, point in rows if point.get("session_id") in chosen]
+        shown.sort(key=lambda row: (row[1].get("occurred_at") or row[1]["date"], str(row[1].get("session_id")),
+            row[0].get("position") or 0, str(row[1].get("session_exercise_id") or "")))
+        if shown:
+            by_day = {}
+            instances = {}
+            for _, point in shown:
+                daily = by_day.setdefault(point["date"], [])
+                if point.get("session_id") not in daily:
+                    daily.append(point.get("session_id"))
+                instance_order = instances.setdefault(point.get("session_id"), [])
+                if point.get("session_exercise_id") not in instance_order:
+                    instance_order.append(point.get("session_exercise_id"))
+            lines += [f"观察单位：同一动作各原组位的实际训练；共 {len(sessions)} 场、{len(rows)} 条原组记录。各组次数与 RIR 分别保留。",
+                "", "| 原组位 | 日期与场次开始 | 实际负荷 | 次数 | RIR |",
+                "| --- | --- | --- | --- | --- |"]
+            for item, point in shown:
+                date = point["date"]
+                if point.get("training_started_at"):
+                    zone = (item.get("periods") or [{}])[0].get("timezone", "Asia/Shanghai")
+                    date = local_timestamp(point["training_started_at"], zone)
+                daily = by_day[point["date"]]
+                if len(daily) > 1:
+                    date += f"（当日第 {daily.index(point.get('session_id')) + 1} 场）"
+                instance_order = instances[point.get("session_id")]
+                if len(instance_order) > 1:
+                    date += f" · 本动作第 {instance_order.index(point.get('session_exercise_id')) + 1} 次实例"
+                load = point.get("recorded_load", point.get("load", item.get("load")))
+                lines.append(f"| 原第 {item['position']} 组 | {date} | {number(load) if load is not None else '未填'} {point.get('recorded_unit') or '单位未填'} | {number(point.get('value'))} | {rir_label(point)} |")
+            lines.append("全部原组与各自条件保留于冻结明细；在全部轨迹选择该动作和原组位，点历史训练可核对原记录。")
+        for limit in dict.fromkeys(text for item in items for text in item.get("limitations", [])):
+            text = str(limit)
+            lines.append("- " + (condition_label(text) if text.isascii() and "_" in text else text))
+        evidence = [item for member in items for item in source_bindings.get(member.get("series_id"), [])]
+        if evidence:
+            lines.append("本项记录的适用方法说明（不据群体资料推断个人原因或精确误差）：")
+            lines += _source_lines([{"evidence": {"items": evidence}}])
+    if len(groups) > 12:
+        lines.append(f"另有 {len(groups) - 12} 个独立动作条件，可在全部轨迹按动作查找并核对各原组位。")
+    return lines
+
+
 def _series_lines(series, empty, source_bindings=None):
     from healthzip.analytics.display_format import format_measurement
     from healthzip.workflows.presentation import condition_label
@@ -631,6 +703,8 @@ def _series_lines(series, empty, source_bindings=None):
 
     if not series:
         return [empty]
+    if all(item.get("exercise") for item in series):
+        return _strength_series_lines(series, source_bindings or {})
     lines = []
     for item in series[:12]:
         title = str(item.get("title") or item.get("exercise") or "实际记录")
@@ -731,12 +805,18 @@ def _sleep_strength_lines(multi, receipts):
                 for row in group["rows"]:
                     reference = row.get("reference") or {}
                     baseline, delta = reference.get("value"), reference.get("difference_from_median_minutes")
-                    baseline_text = f"{baseline:g} min／{delta:+g} min" if baseline is not None and delta is not None else "参考缺测"
+                    baseline_text = f"{baseline:g} min" if baseline is not None else "参考缺测"
+                    if delta is not None and reference.get("comparison_scope", "complete_main_sleep") == "complete_main_sleep" and row.get("sleep_episode_complete", True) is True:
+                        baseline_text += f"／{delta:+g} min"
+                    if reference.get("coverage_text"):
+                        baseline_text += "；" + reference["coverage_text"]
                     visible = "练前已可见" if row.get("known_before_training") is True else "当时不可见；回顾补录" if row.get("known_before_training") is False else "可见时点未知"
-                    lines.append(f"|{row['date']}|{row['sleep_minutes']:g} min|{baseline_text}|{row['reps']:g} 次／{rir_label(row)}|{visible}|")
+                    sleep = row.get("sleep_observation_text") or f"{row['sleep_minutes']:g} min（完整性见原记录）"
+                    lines.append(f"|{row['date']}|{sleep}|{baseline_text}|{row['reps']:g} 次／{rir_label(row)}|{visible}|")
             lines.extend("- " + limit for limit in group.get("limitations", []))
     receipt = receipts.get("sleep_strength") or {}
     statements = receipt.get("statements") or []
+    lines.extend(receipt.get("direction_notes", []))
     if statements:
         lines += ["", "### 对应科学说明", ""]
         for statement in statements:
@@ -811,7 +891,7 @@ def render_report(repo, report, *, runs=None):
         pairs = clue.get("contrasts", [])
         effort = "；".join(f"{pair['previous_date']}→{pair['date']}：RIR {pair.get('rir_before_label', pair.get('rir_before'))}→{pair.get('rir_now_label', pair.get('rir_now'))}"
             + ("（仅有边界，无法精确比较）" if pair.get("rir_comparison") == "bounded_cannot_compare_exactly" else "") for pair in pairs)
-        lines.append(f"- {clue['exercise']}支持日期：{support}；反例日期：{counter}；{clue.get('missing_rir_contrasts', 0)} 对缺 RIR。{effort}。事实 `{clue.get('fact_id', clue['series_id'])}`。")
+        lines.append(f"- {clue['exercise']}支持日期：{support}；反例日期：{counter}；{clue.get('missing_rir_contrasts', 0)} 对缺 RIR。{effort}。")
     lines.append("同日共同出现、实际发生在训练前和训练前已经可见分别核对；记录睡眠事件可能是午睡，不自动称为前一整晚。")
     for coverage in context.get("source_coverage", []):
         source = " / ".join(str(value or "未记录") for value in coverage.get("source_identity", []))
@@ -832,11 +912,8 @@ def render_report(repo, report, *, runs=None):
     lines += ["", "## " + REPORT_SECTIONS[4], "", str(multi.get("focus") or "下次查看同条件记录的实际值与日期，确认目前观察是否再次出现。")]
     focus_fact = multi.get("focus_fact") or {}
     if focus_fact.get("fact_id"):
-        lines.append("本项对应上述记录事实 `" + focus_fact["fact_id"] + "`；页面可直接打开这些冻结场次，原组引用保留于明细。")
+        lines.append("本项对应上述实际记录；页面可直接打开这些冻结场次，原组引用保留于明细。")
     lines.extend("- " + str(text) for text in multi.get("limitations", []))
     lines += ["", "后续周报和月报直接使用新增实际数据；这条关注不创建任务，也不要求打卡。",
-        "", f"冻结格式 `{report['version']}`；多期算法 `{multi.get('version', '未提供')}`；事实快照 `{report['analysis_run_id']}`。",
         "原始组、来源修订、完整问题与适用依据保存在冻结明细；再次生成另存独立版本，后续更正不会改写此正文。"]
-    if declaration.get("status"):
-        lines.append(f"原适用声明 `{declaration['context_id']}`；受限原因 `{declaration['reason']}`。")
     return "\n".join(lines)

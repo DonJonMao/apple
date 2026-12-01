@@ -199,6 +199,101 @@ def answer_targets(bindings, context=None):
             and context_match(binding.get('required_context', {}), context or {})[0]}
 
 
+def _answer_exclusions(w, topic, requested, context, exclusions, allowed_edges=None):
+    """Attach rejection causes only through that proposition's reviewed edge.
+
+    A rights failure for an unrelated candidate cannot explain an absent answer.
+    This inspects binding metadata, never fetches excluded source text.
+    """
+    from .applicability import context_match
+    from .support import target_key
+
+    rejected = {(x.get('claim_id'), x.get('claim_version')): x['reason']
+                for x in exclusions if x.get('claim_id') and x.get('reason')}
+    result = {key: [] for key in requested}
+    for row in w.lib.theories.execute(
+            "SELECT edge_id,from_id,from_version,payload_json FROM knowledge_evidence_edge "
+            "WHERE from_type='claim' AND to_type='metric' AND to_id=? AND to_version=?",
+            (topic, profile_identity(topic))):
+        if allowed_edges is not None and row['edge_id'] not in allowed_edges:
+            continue
+        payload = json.loads(row['payload_json'])
+        if not (payload.get('application_review') or {}).get('application_checked'):
+            continue
+        # Revoked usage rights are a reason to withhold the original, but a
+        # replaced or changed edge is not a current binding for this target.
+        if not all((stored := w.lib.sources.execute('SELECT text_hash FROM span WHERE span_id=?',
+                    (ref['span_id'],)).fetchone()) and stored[0] == ref['text_hash']
+                   for ref in payload.get('evidence', [])):
+            continue
+        claim_row = w.lib.theories.execute('SELECT payload_json FROM source_claim WHERE claim_id=? AND version=?',
+            (row['from_id'], row['from_version'])).fetchone()
+        claim_context = json.loads(claim_row[0]).get('conditions', []) if claim_row else []
+        claim_matches, claim_reason = context_match(claim_context, context)
+        for binding in payload.get('answer_bindings', []):
+            target = target_key(binding['target_claim'])
+            for need, expected in requested.items():
+                if target != expected:
+                    continue
+                edge_matches, edge_reason = context_match(payload.get('applicability', {}), context)
+                matched, context_reason = context_match(binding.get('required_context', {}), context)
+                if not edge_matches:
+                    matched, context_reason = False, edge_reason
+                if not claim_matches:
+                    matched, context_reason = False, claim_reason
+                reason = rejected.get((row['from_id'], row['from_version'])) if matched else context_reason
+                if reason:
+                    result[need].append({'claim_id': row['from_id'], 'claim_version': row['from_version'],
+                        'reason': reason, 'target_claim': binding['target_claim'],
+                        'required_context': binding.get('required_context', {})})
+    return result
+
+
+def _direction_references(w, groups, requested, context):
+    """Current citation metadata for all legal exact-scope answer directions.
+
+    Complete groups stay within the ordinary original-text budget. A display
+    budget cannot erase a reviewed contrary relation; metadata freezes its
+    identity even when that group's original text does not fit on this pass.
+    """
+    from .core import _claim
+    from .metric_retrieval import _version_source_metadata
+    from .rights import usage_rejection
+    from .support import target_relations
+
+    result, citation_versions = {need: [] for need in requested}, {}
+    for group in groups:
+        directions = {need: target_relations(target, group.get('answer_bindings', []), context)
+                      for need, target in requested.items()}
+        if not any(directions.values()):
+            continue
+        try:
+            claim, review, _ = _claim(w, {'claim_id': group['claim_id'], 'version': group['claim_version']})
+            for required in group.get('required_claim_refs', []):
+                _claim(w, {'claim_id': required['claim_id'], 'version': required['claim_version']})
+            citations = []
+            for sid in group['evidence_span_ids']:
+                span = w.lib.span(sid, include_metadata=False)
+                if not span or usage_rejection(json.loads(span['rights_json']), context.get('usage_scope', 'local_noncommercial')):
+                    raise ValueError('current_usage_rejected')
+                source = w.lib.source(span['source_id'])['manifest']
+                metadata = _version_source_metadata(w, source, span['version_id'], citation_versions)
+                citations.append({'source_id': span['source_id'], 'version': span['version_id'],
+                    'title': metadata.get('title'), 'url': metadata.get('canonical_url'),
+                    'section': span['section_path'], 'locator': json.loads(span['locator_json']), 'span_id': sid})
+        except ValueError:
+            continue  # Current revocation/rights still wins after candidate scanning.
+        for need, relations in directions.items():
+            if relations:
+                result[need].append({'claim_id': group['claim_id'], 'version': group['claim_version'],
+                    'relations': relations, 'answer_bindings': group.get('answer_bindings', []),
+                    'required_claim_refs': group.get('required_claim_refs', []),
+                    'scope': claim['scope'], 'limitations': claim['limitations'],
+                    'reviewer_kind': review['reviewer_kind'], 'review_status': 'reviewed_current_at_retrieval',
+                    'source_use_status': 'permitted_at_retrieval', 'citations': citations})
+    return result
+
+
 def profile(topic):
     group = GROUPS[TOPICS[topic]]
     return {'query': group[1] + ' ' + topic, 'query_aliases': [group[2]],
@@ -322,10 +417,29 @@ def question_sources(w, topic, *, mode='lexical', k=6, context=None, release_id=
     covered = {p for c in items for p in c['purposes']}
     answered = {target for item in items for target in answer_targets(item.get('answer_bindings', []), context)}
     disputed_answers = {target for item in restricted for target in answer_targets(item.get('answer_bindings', []), context)}
+    answer_exclusions = _answer_exclusions(w, topic, requested_answers, context,
+        [*initial_audit.get('excluded', []), *(supplemental_audit or {}).get('excluded', [])],
+        initial_audit.get('release', {}).get('edge_ids'))
+    from .support import target_relations
+    direction_refs = _direction_references(w, initial_audit.get('metric_candidate_scope', {}).get('complete_group_refs', []),
+                                          requested_answers, context)
+    for refs in direction_refs.values():
+        for ref in refs:
+            reviews.setdefault((ref['claim_id'], ref['version']), {
+                'claim_id': ref['claim_id'], 'claim_version': ref['version'],
+                'review': {'reviewer_kind': ref['reviewer_kind']},
+                'required_claim_refs': ref.get('required_claim_refs', [])})
     audit = {**initial_audit, 'question_selection_version': 'bounded-topic-use-3',
              'required_purposes': needs, 'initial_missing_purposes': missing,
              'answer_needs_version': ANSWER_NEEDS_VERSION, 'initial_missing_answers': missing_answers,
              'answer_status': {key: {'question': ANSWER_NEEDS[key]['question'],
+                 'target_claim': ANSWER_NEEDS[key]['target_claim'],
+                 'relations': sorted({relation for item in items
+                     for relation in target_relations(target, item.get('answer_bindings', []), context)}),
+                 'excluded': answer_exclusions[key],
+                 'available_relations': sorted({r for ref in direction_refs[key] for r in ref['relations']}),
+                 'direction_conflict': {'supports', 'refutes'} <= {r for ref in direction_refs[key] for r in ref['relations']},
+                 'relation_refs': direction_refs[key],
                  'status': ('available' if target in answered else 'locally_conflicted' if target in disputed_answers
                             else 'complete_group_budget_or_rank' if target in available_answers else 'no_current_applicable_reviewed_answer')}
                  for key, target in requested_answers.items()},

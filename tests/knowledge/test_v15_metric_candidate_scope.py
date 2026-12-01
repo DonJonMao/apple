@@ -36,7 +36,13 @@ def test_reviewed_groups_are_ranked_before_unbound_background_can_consume_budget
     baseline = kb.retrieve_for_metric('STR-12', 'strength', metric_result(), CONTEXT, mode='lexical', k=3)
     scoped = kb.retrieve_for_metric('STR-12', 'strength', metric_result(), CONTEXT,
         mode='lexical', k=3, candidate_scope='reviewed_metric')
-    assert baseline['status'] == 'insufficient_evidence'
+    # Both scopes can now recall a legal exact metric binding inside the same K.
+    assert baseline['status'] == 'evidence_context_supported'
+    assert {s['span_id'] for s in baseline['evidence_spans']} == set(group)
+    assert len(baseline['evidence_spans']) == 3
+    assert all(s['content'] == kb.lib.span(s['span_id'])['text'] for s in baseline['evidence_spans'])
+    assert baseline['retrieval_audit']['binding_recall']['candidate_budget'] == 20
+    assert not baseline['capability_permissions']['candidate']
     assert {s['span_id'] for s in scoped['evidence_spans']} == set(group)
     assert scoped['status'] == 'evidence_context_supported'
     assert scoped['retrieval_audit']['evidence_selection']['span_budget'] == 3

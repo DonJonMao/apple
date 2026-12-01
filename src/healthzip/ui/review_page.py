@@ -367,16 +367,10 @@ def _render_readable_report(report, key, *, repo=None):
 
 
 def multi_series_label(series):
-    title = str(series.get("title") or series.get("exercise") or "实际记录")
-    identity = series.get("source_identity")
-    if identity:
-        title += " · " + " / ".join(str(value or "未记录") for value in identity)
-    condition = (series.get("measurement_condition") or {}).get("label")
-    if condition:
-        title += " · " + condition
-    return title
+    from healthzip.workflows.report_objects import _series_directory_label
+    return _series_directory_label(series)
 
-def report_line_points(series):
+def report_line_points(series, *, calendar_periods=()):
     """Keep missing days/periods visible without changing selectable raw points."""
     from datetime import date, timedelta
 
@@ -392,9 +386,20 @@ def report_line_points(series):
             if day.isoformat() not in observed:
                 missing.add(day.isoformat())
             day += timedelta(days=1)
-    else:
+    elif series.get("periods"):
         missing.update(period["start"][:10] for period in series.get("periods", [])
             if period.get("value") is None and first < period["start"][:10] < last)
+    else:
+        # Early compact strength previews omitted per-series periods but kept
+        # the report's frozen calendar. Break only calendar periods with no
+        # saved point for this trajectory; other actions' training totals do
+        # not establish its coverage. Use full calendar end dates so a point
+        # already observed on the current partial day remains inside its week.
+        for period in calendar_periods:
+            start, end = period.get("start"), period.get("end")
+            if (start and end and first < start[:10] < last
+                    and not any(start[:10] <= day < end[:10] for day in observed)):
+                missing.add(start[:10])
     return sorted([*points, *({"date": day, "value": None} for day in missing)], key=lambda point: point["date"])
 
 
@@ -403,13 +408,41 @@ def _render_multi_period_chart(multi, key, *, repo=None, report=None):
     from healthzip.analytics.display_format import display_unit, display_value
     from healthzip.workflows.report_reading import rir_label
     choices = [(kind, item) for kind in ("strength", "body") for item in multi.get(kind, []) if item.get("points")]
-    if not choices:
+    if not choices and (repo is None or report is None):
         return
-    selected = st.selectbox("查看实际训练与身体趋势", range(len(choices)),
-        format_func=lambda i: multi_series_label(choices[i][1]),
-        key="multi_period_chart:" + key)
-    kind, series = choices[selected]
+    scope = st.radio("轨迹范围", ["摘要轨迹", "全部轨迹"], horizontal=True,
+        key="multi_period_scope:" + key) if repo is not None and report is not None else "摘要轨迹"
+    if scope == "全部轨迹":
+        from healthzip.workflows.report_objects import read_directory_series, read_series_directory
+        directory_key = "report_series_directory:" + str(repo.path.resolve()) + ":" + report["report_id"]
+        if directory_key not in st.session_state:
+            st.session_state[directory_key] = read_series_directory(repo, report)
+        directory = st.session_state[directory_key]
+        if directory.get("limitation"):
+            st.caption(directory["limitation"])
+        category = st.selectbox("轨迹类别", ["力量", "身体"], key="multi_period_kind:" + key)
+        query = st.text_input("查找轨迹", key="multi_period_search:" + key).strip().casefold()
+        kind = {"力量": "strength", "身体": "body"}[category]
+        entries = sorted([entry for entry in directory["entries"] if entry["kind"] == kind
+            and query in entry["label"].casefold()], key=lambda entry: (entry["label"], entry["series_id"]))
+        st.caption(f"本报告冻结保存的{category}轨迹：{len([entry for entry in directory['entries'] if entry['kind'] == kind])} 条；当前匹配 {len(entries)} 条。")
+        if not entries:
+            return
+        selected = st.selectbox("查看实际训练与身体趋势", range(len(entries)),
+            format_func=lambda i: entries[i]["label"], key="multi_period_chart:" + key + ":all:" + category)
+        series = read_directory_series(repo, entries[selected])
+    else:
+        if not choices:
+            st.caption("摘要未列出可绘制轨迹，可切换全部轨迹核对实际冻结目录。")
+            return
+        selected = st.selectbox("查看实际训练与身体趋势", range(len(choices)),
+            format_func=lambda i: multi_series_label(choices[i][1]),
+            key="multi_period_chart:" + key)
+        kind, series = choices[selected]
     st.caption("当前查看：" + multi_series_label(series))
+    from html import escape
+    st.markdown('<span hidden data-hz-selected-series-id="' + escape(series.get("series_id", ""), quote=True)
+        + '" data-hz-selected-series-kind="' + kind + '"></span>', unsafe_allow_html=True)
     points = series["points"]
     valid = [point for point in points if point.get("value") is not None]
     if not valid:
@@ -418,9 +451,12 @@ def _render_multi_period_chart(multi, key, *, repo=None, report=None):
     fig = go.Figure(go.Scatter(x=[point["date"] for point in valid],
         y=[display_value(point["value"], series.get("unit"), series.get("metric")) for point in valid],
         mode="markers", connectgaps=False, marker={"color": "#38BFA3", "size": 7},
-        customdata=[rir_label(point) for point in valid],
-        hovertemplate="%{x}<br>%{y}<br>RIR %{customdata}<extra></extra>" if kind == "strength" else "%{x}<br>%{y}<extra></extra>"))
-    line_points = report_line_points(series)
+        customdata=[rir_label(point) if kind == "strength" else
+            point.get("sleep_observation_text", "睡眠分类与完整性未单列，见冻结原记录") for point in valid],
+        hovertemplate="%{x}<br>%{y}<br>RIR %{customdata}<extra></extra>" if kind == "strength" else
+            "%{x}<br>%{y}<br>%{customdata}<extra></extra>" if series.get("metric") == "sleep_stage" else
+            "%{x}<br>%{y}<extra></extra>"))
+    line_points = report_line_points(series, calendar_periods=multi.get("periods", []))
     if line_points:
         fig.add_trace(go.Scatter(x=[point["date"] for point in line_points],
             y=[display_value(point["value"], series.get("unit"), series.get("metric"))
@@ -450,7 +486,8 @@ def _render_multi_period_chart(multi, key, *, repo=None, report=None):
             from healthzip.workflows.report_objects import read_multi_period
             frozen = read_multi_period(repo, report)
             rows = frozen_session_sets(frozen, point)
-            _render_selected_training_sets({**point, "timezone": multi.get("window", {}).get("timezone", "Asia/Shanghai")}, rows, report["report_id"])
+            _render_selected_training_sets({**point, "timezone": (multi.get("window", {}).get("timezone")
+                or frozen.get("window", {}).get("timezone") or "Asia/Shanghai")}, rows, report["report_id"])
     elif kind == "body" and repo is not None and report is not None:
         index = selected_body_point_index(valid, selection)
         selected_key = "opened_report_body_point:" + str(repo.path.resolve()) + ":" + report["report_id"] + ":" + series["series_id"]
@@ -481,7 +518,8 @@ def _render_multi_period_chart(multi, key, *, repo=None, report=None):
                 for observation in observations[(page-1)*50:page*50]:
                     with st.container(border=True):
                         st.write(("记录睡眠事件 " if observation.get("episode_id") else "原记录 ")
-                            + str(observation.get("id") or observation.get("episode_id") or "引用见完整依据"))
+                            + str(observation.get("source_record_id") or observation.get("id")
+                                or observation.get("episode_id") or "引用见完整依据"))
                         st.markdown("**" + format_measurement(observation.get("value"), observation.get("unit"), kind=series.get("metric")) + "**")
                         st.caption("测量 " + str(observation.get("event_start") or observation.get("start") or "时间未记录")
                             + " 至 " + str(observation.get("event_end") or observation.get("end") or "时间未记录"))
@@ -623,7 +661,11 @@ def _render_sleep_strength_observations(repo, report, multi, key):
         if detail is None:
             st.caption("这份历史载荷未保存这条观察的完整记录；保留原正文，不读取当前数据库补造。")
             continue
-        sleep_count = (f"不同主睡眠夜 {detail.get('distinct_sleep_nights', 0)} 夜"
+        sleep_count = (f"不同完整主睡眠夜 {detail.get('complete_main_sleep_count', 0)} 夜；"
+            f"仅不完整主睡眠 {detail.get('partial_sleep_session_count', 0)} 场；"
+            f"完整性未知 {detail.get('completeness_unknown_session_count', 0)} 场"
+            if "complete_main_sleep_count" in detail else
+            f"不同主睡眠夜 {detail.get('distinct_sleep_nights', 0)} 夜（历史完整性见冻结原记录）"
             if detail.get("sleep_definition") == "main" else
             f"不同未分类睡眠观测事件 {detail.get('distinct_sleep_events', 0)} 个；未确认主睡眠")
         st.caption(f"候选 {detail.get('candidate_session_count', 0)} 场；实际配对 {detail.get('paired_session_count', 0)} 场；{sleep_count}。")
@@ -633,7 +675,9 @@ def _render_sleep_strength_observations(repo, report, multi, key):
             for row in rows:
                 reference = row.get("reference") or {}
                 table.append({"训练日期": row["date"], "场次": str(row["session_id"]),
-                    "睡眠分钟": row["sleep_minutes"], "个人前置参考分钟": reference.get("value"),
+                    "睡眠记录": row.get("sleep_observation_text") or f"记录到 {row['sleep_minutes']:g} 分钟；完整性见原记录",
+                    "参考覆盖": reference.get("coverage_text") or "历史覆盖见原记录",
+                    "个人前置参考分钟": reference.get("value"),
                     "与参考差分钟": reference.get("difference_from_median_minutes"),
                     "实际次数": row["reps"], "RIR": rir_label(row),
                     "练前可见": "已可见" if row.get("known_before_training") is True
@@ -647,6 +691,10 @@ def _render_sleep_strength_observations(repo, report, multi, key):
                 "timezone": bounds.get("timezone") or "Asia/Shanghai"}
             _render_selected_training_sets(point, frozen_session_sets(frozen, point), report["report_id"])
             st.write(f"对应睡眠：{row['sleep_minutes']:g} min；{row.get('sleep_start', '起时未知')} 至 {row.get('sleep_end', '结束未知')}。")
+            if row.get("sleep_observation_text"):
+                st.caption(row["sleep_observation_text"])
+            if (row.get("reference") or {}).get("coverage_text"):
+                st.caption(row["reference"]["coverage_text"])
             st.caption("睡眠原记录：" + "、".join(str(identity) for identity in row.get("sleep_source_record_ids", [])))
             with st.expander("这条睡眠的修订、前置参考与训练条件"):
                 st.json(row, expanded=False)
@@ -657,6 +705,19 @@ def _render_sleep_strength_observations(repo, report, multi, key):
                 "exclusions", "counterexamples", "limitations")}, expanded=False)
             receipt = (report.get("sleep_strength_evidence") or {}).get(metric_key)
             if receipt:
+                for note in receipt.get("direction_notes", []):
+                    st.write(note)
+                for statement in receipt.get("statements", []):
+                    st.write(statement.get("statement", ""))
+                for reference in receipt.get("source_claim_refs", []):
+                    for citation in reference.get("citations", []):
+                        locator = citation.get("locator") or {}
+                        place = citation.get("section") or ""
+                        if isinstance(locator, dict):
+                            place += (" · " + str(locator["native_id"]) if locator.get("native_id") else
+                                      " · 第 " + str(locator["page"]) + " 页" if locator.get("page") else "")
+                        st.caption("来源：" + str(citation.get("title") or citation.get("source_id") or "")
+                            + " · " + place + " · " + str(citation.get("url") or ""))
                 _render_frozen_evidence(repo, receipt)
 
 

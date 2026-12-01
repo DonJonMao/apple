@@ -30,6 +30,23 @@ def target_key(target):
     return dumps({"proposition": normalized_question(target["proposition"]), "scope": target["scope"]})
 
 
+def target_relations(target, bindings, context=None, *, require_complete=True):
+    """Directions for one exact scoped proposition, never lexical entailment.
+
+    A complete refutation answers its target just as a complete supporting
+    relation does. Unknown or mismatched applicability contributes no direction.
+    """
+    from .applicability import context_match
+
+    key = target_key(target) if isinstance(target, dict) else target
+    return sorted({binding['relation'] for binding in bindings
+        if binding.get('relation') in RELATIONS
+        and (not require_complete or (binding.get('answer_complete') is True
+             and binding.get('target_coverage_complete') is True))
+        and target_key(binding['target_claim']) == key
+        and context_match(binding.get('required_context', {}), context or {})[0]})
+
+
 def assess_support(question, context, candidates, *, required_parts=(), displayed=None):
     from .retrieval import _context_match
 

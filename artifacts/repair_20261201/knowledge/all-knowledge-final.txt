@@ -1,0 +1,17 @@
+........................................................................ [ 19%]
+........................................................................ [ 39%]
+..........................................F............................. [ 59%]
+........................................................................ [ 79%]
+........................................................................ [ 98%]
+....                                                                     [100%]
+=================================== FAILURES ===================================
+_ test_reviewed_groups_are_ranked_before_unbound_background_can_consume_budget _
+tests/knowledge/test_v15_metric_candidate_scope.py:39: in test_reviewed_groups_are_ranked_before_unbound_background_can_consume_budget
+    assert baseline['status'] == 'insufficient_evidence'
+E   AssertionError: assert 'evidence_context_supported' == 'insufficient_evidence'
+E     
+E     - insufficient_evidence
+E     + evidence_context_supported
+=========================== short test summary info ============================
+FAILED tests/knowledge/test_v15_metric_candidate_scope.py::test_reviewed_groups_are_ranked_before_unbound_background_can_consume_budget
+1 failed, 363 passed in 83.33s (0:01:23)

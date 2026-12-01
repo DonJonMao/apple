@@ -1,0 +1,9 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+______ test_existing_body_facts_do_not_invent_a_previously_selected_goal _______
+tests/integration/test_followup_topic_applicability.py:118: in test_existing_body_facts_do_not_invent_a_previously_selected_goal
+    assert weight['series_id'] in final_steps
+E   AssertionError: assert 'fb0bcd808350312565d69aacd9981172e64b6df63d8b2115b642aee3b72b380b' in '\n下期核对体重的同来源日期、完整日覆盖与测量条件。\n本项对应上述实际记录；页面可直接打开这些冻结场次，原组引用保留于明细。\n- 显示范围是产品选择，不是医学最低观察期；缺周不补零。\n- 本期前的个人参照严格排除本期；同一截止之...日历长度另列，完整期与部分期、月长和实际记录机会均保留。\n\n后续周报和月报直接使用新增实际数据；这条关注不创建任务，也不要求打卡。\n原始组、来源修订、完整问题与适用依据保存在冻结明细；再次生成另存独立版本，后续更正不会改写此正文。'
+=========================== short test summary info ============================
+FAILED tests/integration/test_followup_topic_applicability.py::test_existing_body_facts_do_not_invent_a_previously_selected_goal
+1 failed in 0.41s

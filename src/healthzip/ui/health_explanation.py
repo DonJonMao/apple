@@ -289,6 +289,12 @@ def _show_reviewed_result(result, extra_windows=None):
                 st.write(text)
         _show_measurement_explanations(item)
         if not allowed:
+            partials = item.get('partial_source_explanations', [])
+            if partials:
+                st.markdown("**可回答的来源部分**")
+                st.caption("以下仅覆盖列出的来源范围；完整证据仍不足，不能解释个人变化的原因。")
+                for part in partials:
+                    st.write(part['summary'])
             notes = _missing_evidence_notes(evidence)
             st.caption("；".join(notes) if notes else "现有依据尚不足以支持本期变化的解释。")
             if evidence.get("evidence_spans") or evidence.get("source_metadata"):

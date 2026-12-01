@@ -1,0 +1,73 @@
+{
+  "baseline_product_failures": {
+    "file": "catalog-before.txt",
+    "count": 2,
+    "causes": [
+      "actual frozen compact strength lost missing-week break",
+      "ordinary menu had no full frozen catalog entrance"
+    ]
+  },
+  "fixture_setup_error": {
+    "file": "catalog-fixture-error.txt",
+    "cause": "test writer initially used recording_mode load_reps; existing public API requires repetitions; corrected before true baseline"
+  },
+  "environment_errors": [
+    {
+      "attempt": "catalog-browser-r1",
+      "cause": "default Playwright requested absent headless shell 1254",
+      "resolution": "use existing explicitly selected executable"
+    },
+    {
+      "attempt": "catalog-browser-r2",
+      "cause": "Chromium1255 missing libatk-bridge-2.0.so.0",
+      "resolution": "existing 1248 headless shell and existing local dynamic-library directory"
+    }
+  ],
+  "harness_errors": [
+    {
+      "attempt": "catalog-browser-r3",
+      "cause": "Streamlit replaced menu DOM between explicit scroll and click",
+      "resolution": "locator retries actual menu clicks; wait server-selected series identity"
+    },
+    {
+      "attempt": "catalog-browser-r4",
+      "cause": "selected-label whitespace in DOM differed from exact raw string",
+      "resolution": "verify server frozen series identity instead of complete DOM label string"
+    },
+    {
+      "attempt": "catalog-browser-r6",
+      "cause": "expected 67 bpm but correct existing value format is 67.0 bpm",
+      "resolution": "assert actual correct value, unit and original record identity"
+    },
+    {
+      "attempt": "catalog-browser-r7",
+      "cause": "browser refresh resets session navigation",
+      "resolution": "reopen same saved report through normal saved-report controls"
+    },
+    {
+      "attempt": "catalog-browser-r8",
+      "cause": "point DOM replaced before explicit scroll",
+      "resolution": "wait frozen series identity and use locator pointer click"
+    },
+    {
+      "attempt": "catalog-browser-r9",
+      "cause": "transparent Plotly drag layer intentionally receives pointer events",
+      "resolution": "send real pointer at selected marker position through that layer"
+    }
+  ],
+  "completed_product_runs": [
+    "catalog-browser-r10/results.json",
+    "catalog-browser-final/results.json"
+  ],
+  "final_assertions": [
+    "separate strength 17 and body 17 catalogs",
+    "sorted ordinal 17 independently in each category",
+    "actual menu selection and real marker click",
+    "original date, displayed value and frozen identity",
+    "new default and browser refresh never restore full multi object",
+    "strength line [10,null,10] and two selectable markers",
+    "strength and body both corrected to 999 then refreshed old points retain 10 and 67",
+    "download exact frozen markdown bytes"
+  ],
+  "note": "Intermediate harness/environment failures are preserved but never counted as baseline product failures or passing acceptance."
+}

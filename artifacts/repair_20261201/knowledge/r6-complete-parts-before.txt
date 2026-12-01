@@ -1,0 +1,15 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+____ test_remaining_k_preserves_additional_reviewed_parts_before_background ____
+tests/knowledge/test_v15_ranked_coverage.py:265: in test_remaining_k_preserves_additional_reviewed_parts_before_background
+    assert {s['span_id'] for s in found['evidence_spans']} == {group[0], other}
+E   AssertionError: assert {'group-fixtu...xture:s00001'} == {'additional-...xture:s00000'}
+E     
+E     Extra items in the left set:
+E     'group-fixture:fulltext:0e5a8f60d8d23caf57b2:fixture:s00001'
+E     Extra items in the right set:
+E     'additional-reviewed-part:fulltext:98c3dd03a4df05483975:fixture-v15:s00000'
+E     Use -v to get more diff
+=========================== short test summary info ============================
+FAILED tests/knowledge/test_v15_ranked_coverage.py::test_remaining_k_preserves_additional_reviewed_parts_before_background
+1 failed in 0.34s

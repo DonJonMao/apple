@@ -1,0 +1,232 @@
+FFFF...                                                                  [100%]
+=================================== FAILURES ===================================
+_ test_old_summary_and_all_views_break_only_the_actual_missing_week[2026-11-22T23:00:00+08:00-True] _
+
+tmp_path = PosixPath('/tmp/pytest-of-sn_maozhifang/pytest-1313/test_old_summary_and_all_views0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xffffa8d61ad0>
+complete = True, cutoff = '2026-11-22T23:00:00+08:00'
+
+    @pytest.mark.parametrize("complete", [True, False])
+    @pytest.mark.parametrize("cutoff", ["2026-11-22T23:00:00+08:00", "2026-11-17T23:00:00+08:00"])
+    def test_old_summary_and_all_views_break_only_the_actual_missing_week(tmp_path, monkeypatch, complete, cutoff):
+        from healthzip.workflows import report_objects
+    
+        path, identity, original = legacy_report(tmp_path, complete=complete, cutoff=cutoff)
+        read = report_objects.read_object
+        reads = []
+        def counted(repo, reference, **kwargs):
+            reads.append(repo.one("SELECT kind FROM report_content_object WHERE object_id=?", (reference["$frozen_object"],))[0])
+            return read(repo, reference, **kwargs)
+        monkeypatch.setattr(report_objects, "read_object", counted)
+        app = AppTest.from_string(script(path, identity)).run(timeout=60)
+        app.run(timeout=60)
+        assert not app.exception
+        assert "report-multi-period" not in reads
+        traces = json.loads(app.get("plotly_chart")[0].proto.spec)["data"]
+        assert traces[0]["y"] == [10, 10]
+>       assert traces[1]["y"] == [10, None, 10]
+E       assert [10.0, 10.0] == [10, None, 10]
+E         
+E         At index 1 diff: 10.0 != None
+E         Right contains one more item: 10
+E         Use -v to get more diff
+
+tests/integration/test_legacy_summary_calendar.py:65: AssertionError
+----------------------------- Captured stderr call -----------------------------
+2026-12-01 10:10:06.714 WARNING streamlit.runtime.scriptrunner_utils.script_run_context: Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-01 10:10:07.791 Please replace `use_container_width` with `width`.
+
+`use_container_width` will be removed after 2025-12-31.
+
+For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'`.
+2026-12-01 10:10:07.879 Please replace `use_container_width` with `width`.
+
+`use_container_width` will be removed after 2025-12-31.
+
+For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'`.
+------------------------------ Captured log call -------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+WARNING  streamlit.deprecation_util:deprecation_util.py:81 Please replace `use_container_width` with `width`.
+
+`use_container_width` will be removed after 2025-12-31.
+
+For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'`.
+WARNING  streamlit.deprecation_util:deprecation_util.py:81 Please replace `use_container_width` with `width`.
+
+`use_container_width` will be removed after 2025-12-31.
+
+For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'`.
+_ test_old_summary_and_all_views_break_only_the_actual_missing_week[2026-11-22T23:00:00+08:00-False] _
+
+tmp_path = PosixPath('/tmp/pytest-of-sn_maozhifang/pytest-1313/test_old_summary_and_all_views1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xffffa8711410>
+complete = False, cutoff = '2026-11-22T23:00:00+08:00'
+
+    @pytest.mark.parametrize("complete", [True, False])
+    @pytest.mark.parametrize("cutoff", ["2026-11-22T23:00:00+08:00", "2026-11-17T23:00:00+08:00"])
+    def test_old_summary_and_all_views_break_only_the_actual_missing_week(tmp_path, monkeypatch, complete, cutoff):
+        from healthzip.workflows import report_objects
+    
+        path, identity, original = legacy_report(tmp_path, complete=complete, cutoff=cutoff)
+        read = report_objects.read_object
+        reads = []
+        def counted(repo, reference, **kwargs):
+            reads.append(repo.one("SELECT kind FROM report_content_object WHERE object_id=?", (reference["$frozen_object"],))[0])
+            return read(repo, reference, **kwargs)
+        monkeypatch.setattr(report_objects, "read_object", counted)
+        app = AppTest.from_string(script(path, identity)).run(timeout=60)
+        app.run(timeout=60)
+        assert not app.exception
+        assert "report-multi-period" not in reads
+        traces = json.loads(app.get("plotly_chart")[0].proto.spec)["data"]
+        assert traces[0]["y"] == [10, 10]
+>       assert traces[1]["y"] == [10, None, 10]
+E       assert [10.0, 10.0] == [10, None, 10]
+E         
+E         At index 1 diff: 10.0 != None
+E         Right contains one more item: 10
+E         Use -v to get more diff
+
+tests/integration/test_legacy_summary_calendar.py:65: AssertionError
+----------------------------- Captured stderr call -----------------------------
+2026-12-01 10:10:08.897 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-01 10:10:09.888 Please replace `use_container_width` with `width`.
+
+`use_container_width` will be removed after 2025-12-31.
+
+For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'`.
+2026-12-01 10:10:09.933 Please replace `use_container_width` with `width`.
+
+`use_container_width` will be removed after 2025-12-31.
+
+For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'`.
+------------------------------ Captured log call -------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+WARNING  streamlit.deprecation_util:deprecation_util.py:81 Please replace `use_container_width` with `width`.
+
+`use_container_width` will be removed after 2025-12-31.
+
+For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'`.
+WARNING  streamlit.deprecation_util:deprecation_util.py:81 Please replace `use_container_width` with `width`.
+
+`use_container_width` will be removed after 2025-12-31.
+
+For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'`.
+_ test_old_summary_and_all_views_break_only_the_actual_missing_week[2026-11-17T23:00:00+08:00-True] _
+
+tmp_path = PosixPath('/tmp/pytest-of-sn_maozhifang/pytest-1313/test_old_summary_and_all_views2')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xffffa87e7050>
+complete = True, cutoff = '2026-11-17T23:00:00+08:00'
+
+    @pytest.mark.parametrize("complete", [True, False])
+    @pytest.mark.parametrize("cutoff", ["2026-11-22T23:00:00+08:00", "2026-11-17T23:00:00+08:00"])
+    def test_old_summary_and_all_views_break_only_the_actual_missing_week(tmp_path, monkeypatch, complete, cutoff):
+        from healthzip.workflows import report_objects
+    
+        path, identity, original = legacy_report(tmp_path, complete=complete, cutoff=cutoff)
+        read = report_objects.read_object
+        reads = []
+        def counted(repo, reference, **kwargs):
+            reads.append(repo.one("SELECT kind FROM report_content_object WHERE object_id=?", (reference["$frozen_object"],))[0])
+            return read(repo, reference, **kwargs)
+        monkeypatch.setattr(report_objects, "read_object", counted)
+        app = AppTest.from_string(script(path, identity)).run(timeout=60)
+        app.run(timeout=60)
+        assert not app.exception
+        assert "report-multi-period" not in reads
+        traces = json.loads(app.get("plotly_chart")[0].proto.spec)["data"]
+        assert traces[0]["y"] == [10, 10]
+>       assert traces[1]["y"] == [10, None, 10]
+E       assert [10.0, 10.0] == [10, None, 10]
+E         
+E         At index 1 diff: 10.0 != None
+E         Right contains one more item: 10
+E         Use -v to get more diff
+
+tests/integration/test_legacy_summary_calendar.py:65: AssertionError
+----------------------------- Captured stderr call -----------------------------
+2026-12-01 10:10:10.866 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-01 10:10:11.834 Please replace `use_container_width` with `width`.
+
+`use_container_width` will be removed after 2025-12-31.
+
+For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'`.
+2026-12-01 10:10:11.876 Please replace `use_container_width` with `width`.
+
+`use_container_width` will be removed after 2025-12-31.
+
+For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'`.
+------------------------------ Captured log call -------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+WARNING  streamlit.deprecation_util:deprecation_util.py:81 Please replace `use_container_width` with `width`.
+
+`use_container_width` will be removed after 2025-12-31.
+
+For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'`.
+WARNING  streamlit.deprecation_util:deprecation_util.py:81 Please replace `use_container_width` with `width`.
+
+`use_container_width` will be removed after 2025-12-31.
+
+For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'`.
+_ test_old_summary_and_all_views_break_only_the_actual_missing_week[2026-11-17T23:00:00+08:00-False] _
+
+tmp_path = PosixPath('/tmp/pytest-of-sn_maozhifang/pytest-1313/test_old_summary_and_all_views3')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xffffa83c9a10>
+complete = False, cutoff = '2026-11-17T23:00:00+08:00'
+
+    @pytest.mark.parametrize("complete", [True, False])
+    @pytest.mark.parametrize("cutoff", ["2026-11-22T23:00:00+08:00", "2026-11-17T23:00:00+08:00"])
+    def test_old_summary_and_all_views_break_only_the_actual_missing_week(tmp_path, monkeypatch, complete, cutoff):
+        from healthzip.workflows import report_objects
+    
+        path, identity, original = legacy_report(tmp_path, complete=complete, cutoff=cutoff)
+        read = report_objects.read_object
+        reads = []
+        def counted(repo, reference, **kwargs):
+            reads.append(repo.one("SELECT kind FROM report_content_object WHERE object_id=?", (reference["$frozen_object"],))[0])
+            return read(repo, reference, **kwargs)
+        monkeypatch.setattr(report_objects, "read_object", counted)
+        app = AppTest.from_string(script(path, identity)).run(timeout=60)
+        app.run(timeout=60)
+        assert not app.exception
+        assert "report-multi-period" not in reads
+        traces = json.loads(app.get("plotly_chart")[0].proto.spec)["data"]
+        assert traces[0]["y"] == [10, 10]
+>       assert traces[1]["y"] == [10, None, 10]
+E       assert [10.0, 10.0] == [10, None, 10]
+E         
+E         At index 1 diff: 10.0 != None
+E         Right contains one more item: 10
+E         Use -v to get more diff
+
+tests/integration/test_legacy_summary_calendar.py:65: AssertionError
+----------------------------- Captured stderr call -----------------------------
+2026-12-01 10:10:12.868 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-01 10:10:13.840 Please replace `use_container_width` with `width`.
+
+`use_container_width` will be removed after 2025-12-31.
+
+For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'`.
+2026-12-01 10:10:13.884 Please replace `use_container_width` with `width`.
+
+`use_container_width` will be removed after 2025-12-31.
+
+For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'`.
+------------------------------ Captured log call -------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+WARNING  streamlit.deprecation_util:deprecation_util.py:81 Please replace `use_container_width` with `width`.
+
+`use_container_width` will be removed after 2025-12-31.
+
+For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'`.
+WARNING  streamlit.deprecation_util:deprecation_util.py:81 Please replace `use_container_width` with `width`.
+
+`use_container_width` will be removed after 2025-12-31.
+
+For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'`.
+=========================== short test summary info ============================
+FAILED tests/integration/test_legacy_summary_calendar.py::test_old_summary_and_all_views_break_only_the_actual_missing_week[2026-11-22T23:00:00+08:00-True]
+FAILED tests/integration/test_legacy_summary_calendar.py::test_old_summary_and_all_views_break_only_the_actual_missing_week[2026-11-22T23:00:00+08:00-False]
+FAILED tests/integration/test_legacy_summary_calendar.py::test_old_summary_and_all_views_break_only_the_actual_missing_week[2026-11-17T23:00:00+08:00-True]
+FAILED tests/integration/test_legacy_summary_calendar.py::test_old_summary_and_all_views_break_only_the_actual_missing_week[2026-11-17T23:00:00+08:00-False]
+4 failed, 3 passed in 12.04s

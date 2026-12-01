@@ -1,0 +1,70 @@
+{
+  "synthetic_only": true,
+  "entry": "create_report week -> load_report",
+  "source_status": "no_applicable_claim",
+  "personal_status": "described",
+  "checks": [
+    {
+      "check": "sleep_measurement",
+      "claim_refs": [],
+      "fact_refs": [],
+      "question_ref": "SLEEP-STRENGTH",
+      "reason": "no_current_applicable_reviewed_answer",
+      "relations": [],
+      "status": "no_applicable_claim",
+      "target_claim": {
+        "proposition": "比较记录睡眠时长时须核对设备、时段和覆盖，部分缺失记录不能视作清醒或没有睡眠。",
+        "scope": {
+          "individual_accuracy": "not_established",
+          "use": "recorded_sleep_measurement_limits"
+        }
+      }
+    },
+    {
+      "check": "research_exposure",
+      "claim_refs": [],
+      "fact_refs": [],
+      "question_ref": "SLEEP-STRENGTH",
+      "reason": "no_current_applicable_reviewed_answer",
+      "relations": [],
+      "status": "no_applicable_claim",
+      "target_claim": {
+        "proposition": "急性睡眠丢失研究使用明确的干预及对照睡眠口径，个人相对较短的设备主睡眠不能自动等同该实验暴露。",
+        "scope": {
+          "personal_sleep_threshold": "not_established",
+          "use": "acute_sleep_exposure_transfer_limits"
+        }
+      }
+    },
+    {
+      "check": "target_outcome",
+      "claim_refs": [],
+      "fact_refs": [],
+      "question_ref": "SLEEP-STRENGTH",
+      "reason": "no_current_applicable_reviewed_answer",
+      "relations": [],
+      "status": "no_applicable_claim",
+      "target_claim": {
+        "proposition": "急性睡眠综述区分单次最大力量与多次力量耐力，上肢亚组与总体结果不同；不能将总体效应解释为个人三周工作组次数的原因。",
+        "scope": {
+          "personal_cause": "not_established",
+          "use": "acute_sleep_task_outcome_transfer_limits"
+        }
+      }
+    },
+    {
+      "check": "personal_pairing",
+      "claim_refs": [],
+      "fact_refs": [
+        "67a8dcd94f4a39d18d219ebe199a66083c2df28a4fef8dc496b6f250f3cc65af"
+      ],
+      "question_ref": "W1",
+      "reason": "deterministic_personal_description_only",
+      "relations": [],
+      "status": "described",
+      "target_claim": null
+    }
+  ],
+  "personal_numbers_visible": true,
+  "originals_published": false
+}

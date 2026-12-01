@@ -134,7 +134,7 @@ def test_dst_elapsed_duration_and_absent_stages_are_not_missing_sleep():
     assert fact["value"] == 540
     assert fact["episodes"][0]["stage_minutes"] == {}
     assert fact["episodes"][0]["unknown_stage_minutes"] == 540
-    assert fact["episodes"][0]["episode_complete"] is False
+    assert fact["episodes"][0]["episode_complete"] is None
 
 
 def test_current_sdnn_zero_reference_does_not_produce_percentage_or_z():
@@ -194,7 +194,7 @@ def test_partial_overlapping_sleep_sources_never_form_composite_night():
     facts = calculate(rows, "REPORT-STATE-SUMMARY")["daily_facts"]
     assert sorted(point["value"] for point in facts) == [300, 300]
     assert all(point["episodes"][0]["source_conflicts"] for point in facts)
-    assert all(point["episodes"][0]["episode_complete"] is False for point in facts)
+    assert all(point["episodes"][0]["episode_complete"] is None for point in facts)
     assert not any(point["value"] == 540 for point in facts)
 
 

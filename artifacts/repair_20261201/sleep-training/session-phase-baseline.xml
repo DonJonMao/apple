@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="2.533" timestamp="2026-12-01T09:21:59.386061+08:00" hostname="SNXA-ZS-POD1-3203-0G23-GPU-KunTaiA924-30"><testcase classname="tests.integration.test_current_training_session_phase" name="test_first_selection_of_b_after_a_keeps_session_and_exercise_phases_separate" time="1.480"><failure message="AssertionError: assert 'before_first_recorded_set' == 'in_training_update'&#10;  &#10;  - in_training_update&#10;  + before_first_recorded_set">tmp_path = PosixPath('/tmp/pytest-of-sn_maozhifang/pytest-1262/test_first_selection_of_b_afte0')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0xffff854f2f90&gt;
+
+    def test_first_selection_of_b_after_a_keeps_session_and_exercise_phases_separate(tmp_path, monkeypatch):
+        repo, svc, a, first, _ = fixture(tmp_path, monkeypatch)
+        try:
+            finish(svc, first, load=38, reps=5)
+            b = svc.add_exercise(a["session_id"], "psa.ex.smith_squat", a["condition"])
+            target = svc.add_set(b["id"], planned={"reps_min": 6, "reps_max": 10, "rir": 3})
+            advice = current_advice(repo, b["id"])
+&gt;           assert advice["issuance_phase"] == "in_training_update"
+E           AssertionError: assert 'before_first_recorded_set' == 'in_training_update'
+E             
+E             - in_training_update
+E             + before_first_recorded_set
+
+/home/sn_maozhifang/apple/tests/integration/test_current_training_session_phase.py:16: AssertionError</failure></testcase></testsuite></testsuites>

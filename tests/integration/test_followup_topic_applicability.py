@@ -115,7 +115,10 @@ def test_existing_body_facts_do_not_invent_a_previously_selected_goal(tmp_path):
         weight = next(series for series in multi['body'] if series['metric'] == 'body_mass_kg')
         assert multi['focus_fact']['kind'] == 'body_record'
         assert multi['focus_fact']['fact_id'] == weight['series_id']
-        assert weight['series_id'] in final_steps
+        # R5 keeps this identity in the frozen audit, outside ordinary prose.
+        assert weight['series_id'] not in final_steps
+        from healthzip.workflows.report_objects import audit_bundle
+        assert weight['series_id'] in json.dumps(audit_bundle(repo, report['report_id']))
         assert '不创建任务' in final_steps
         event = next(q for q in report['questions'] if q['id'] == 'E')
         from healthzip.workflows.report_objects import read_question

@@ -1,0 +1,86 @@
+FFFF.                                                                    [100%]
+=================================== FAILURES ===================================
+__ test_original_positions_share_one_body_table_and_only_first_changes[week] ___
+
+tmp_path = PosixPath('/tmp/pytest-of-sn_maozhifang/pytest-1250/test_original_positions_share_0')
+period = 'week'
+
+    @pytest.mark.parametrize("period", ["week", "month"])
+    def test_original_positions_share_one_body_table_and_only_first_changes(tmp_path, period):
+        path = tmp_path / "original.sqlite3"
+        originals = original_sets(path, period=period)
+        with closing(Repository(path)) as repo:
+            report = create_report(repo, {"cutoff_time": "2026-11-29T23:00:00+08:00", "timezone": "Asia/Shanghai"},
+                period=period, knowledge_root=tmp_path / "missing", include_details=True)
+            section = report["markdown"].split("## 力量训练怎样变化", 1)[1].split("## 身体状态怎样变化", 1)[0]
+>           assert len([line for line in section.splitlines() if line.startswith("### ")]) == 1
+E           AssertionError: assert 3 == 1
+E            +  where 3 = len(['### 上斜史密斯卧推（单边片重 30 kg，原第 1 组）', '### 上斜史密斯卧推（单边片重 30 kg，原第 2 组）', '### 上斜史密斯卧推（单边片重 30 kg，原第 3 组）'])
+
+tests/integration/test_report_prose_20261201.py:60: AssertionError
+__ test_original_positions_share_one_body_table_and_only_first_changes[month] __
+
+tmp_path = PosixPath('/tmp/pytest-of-sn_maozhifang/pytest-1250/test_original_positions_share_1')
+period = 'month'
+
+    @pytest.mark.parametrize("period", ["week", "month"])
+    def test_original_positions_share_one_body_table_and_only_first_changes(tmp_path, period):
+        path = tmp_path / "original.sqlite3"
+        originals = original_sets(path, period=period)
+        with closing(Repository(path)) as repo:
+            report = create_report(repo, {"cutoff_time": "2026-11-29T23:00:00+08:00", "timezone": "Asia/Shanghai"},
+                period=period, knowledge_root=tmp_path / "missing", include_details=True)
+            section = report["markdown"].split("## 力量训练怎样变化", 1)[1].split("## 身体状态怎样变化", 1)[0]
+>           assert len([line for line in section.splitlines() if line.startswith("### ")]) == 1
+E           AssertionError: assert 3 == 1
+E            +  where 3 = len(['### 上斜史密斯卧推（单边片重 30 kg，原第 1 组）', '### 上斜史密斯卧推（单边片重 30 kg，原第 2 组）', '### 上斜史密斯卧推（单边片重 30 kg，原第 3 组）'])
+
+tests/integration/test_report_prose_20261201.py:60: AssertionError
+_ test_new_signed_body_and_reading_omit_internal_values_but_audit_keeps_them[week] _
+
+tmp_path = PosixPath('/tmp/pytest-of-sn_maozhifang/pytest-1250/test_new_signed_body_and_readi0')
+period = 'week'
+
+    @pytest.mark.parametrize("period", ["week", "month"])
+    def test_new_signed_body_and_reading_omit_internal_values_but_audit_keeps_them(tmp_path, period):
+        path = tmp_path / "ordinary.sqlite3"
+        original_sets(path, period=period)
+        with closing(Repository(path)) as repo:
+            report = create_report(repo, {"cutoff_time": "2026-11-29T23:00:00+08:00", "timezone": "Asia/Shanghai"},
+                period=period, knowledge_root=tmp_path / "missing", include_details=True)
+            body = repo.one("SELECT markdown FROM joint_period_report WHERE report_id=?", (report["report_id"],))[0]
+            internal = [report["version"], report["analysis_run_id"], report["multi_period"]["version"],
+                report["multi_period"]["fact_id"], report["multi_period"]["focus_fact"]["fact_id"],
+                *[item["series_id"] for item in report["multi_period"]["strength"]]]
+>           assert all(value not in body for value in internal)
+E           assert False
+E            +  where False = all(<generator object test_new_signed_body_and_reading_omit_internal_values_but_audit_keeps_them.<locals>.<genexpr> at 0xffff86287d80>)
+
+tests/integration/test_report_prose_20261201.py:85: AssertionError
+_ test_new_signed_body_and_reading_omit_internal_values_but_audit_keeps_them[month] _
+
+tmp_path = PosixPath('/tmp/pytest-of-sn_maozhifang/pytest-1250/test_new_signed_body_and_readi1')
+period = 'month'
+
+    @pytest.mark.parametrize("period", ["week", "month"])
+    def test_new_signed_body_and_reading_omit_internal_values_but_audit_keeps_them(tmp_path, period):
+        path = tmp_path / "ordinary.sqlite3"
+        original_sets(path, period=period)
+        with closing(Repository(path)) as repo:
+            report = create_report(repo, {"cutoff_time": "2026-11-29T23:00:00+08:00", "timezone": "Asia/Shanghai"},
+                period=period, knowledge_root=tmp_path / "missing", include_details=True)
+            body = repo.one("SELECT markdown FROM joint_period_report WHERE report_id=?", (report["report_id"],))[0]
+            internal = [report["version"], report["analysis_run_id"], report["multi_period"]["version"],
+                report["multi_period"]["fact_id"], report["multi_period"]["focus_fact"]["fact_id"],
+                *[item["series_id"] for item in report["multi_period"]["strength"]]]
+>           assert all(value not in body for value in internal)
+E           assert False
+E            +  where False = all(<generator object test_new_signed_body_and_reading_omit_internal_values_but_audit_keeps_them.<locals>.<genexpr> at 0xffff86287d80>)
+
+tests/integration/test_report_prose_20261201.py:85: AssertionError
+=========================== short test summary info ============================
+FAILED tests/integration/test_report_prose_20261201.py::test_original_positions_share_one_body_table_and_only_first_changes[week]
+FAILED tests/integration/test_report_prose_20261201.py::test_original_positions_share_one_body_table_and_only_first_changes[month]
+FAILED tests/integration/test_report_prose_20261201.py::test_new_signed_body_and_reading_omit_internal_values_but_audit_keeps_them[week]
+FAILED tests/integration/test_report_prose_20261201.py::test_new_signed_body_and_reading_omit_internal_values_but_audit_keeps_them[month]
+4 failed, 1 passed in 2.03s

@@ -1,0 +1,10 @@
+..F.                                                                     [100%]
+=================================== FAILURES ===================================
+___ test_default_and_refresh_read_only_small_projection_then_catalog_members ___
+tests/integration/test_report_full_catalog.py:73: in test_default_and_refresh_read_only_small_projection_then_catalog_members
+    kinds = {row[0]: row[1] for row in repo.conn.execute("SELECT object_id,object_kind FROM report_content_object")}
+                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   sqlite3.OperationalError: no such column: object_kind
+=========================== short test summary info ============================
+FAILED tests/integration/test_report_full_catalog.py::test_default_and_refresh_read_only_small_projection_then_catalog_members
+1 failed, 3 passed in 9.21s

@@ -1,6 +1,4 @@
 """Reading labels preserve the exact meaning of frozen observations."""
-from collections import defaultdict
-
 from healthzip.science.contracts import canonical_hash, instant
 
 
@@ -38,6 +36,28 @@ def rir_label(point):
 def action_key(series):
     return canonical_hash([series.get("exercise_id"), series.get("condition_key"),
         series.get("load_basis"), series.get("load"), series.get("set_type")])
+
+
+def strength_groups(series):
+    """Group reading rows only when their frozen physical identities agree.
+
+    Unknown conditions and ambiguous repeated instances retain their own table;
+    presentation must not imply a pairing rejected by ordinary_review.
+    """
+    groups = {}
+    for item in series:
+        safe = (item.get("condition_known") is True and bool(item.get("condition_key"))
+            and item.get("load") is not None and bool(item.get("load_basis"))
+            and bool(item.get("set_type"))
+            and all(point.get("comparison_eligible") is True for point in item.get("points", [])))
+        key = action_key(item) if safe else (action_key(item), item["series_id"])
+        members = groups.setdefault(key, [])
+        if any(member.get("position") == item.get("position") for member in members):
+            groups[(key, item["series_id"])] = [item]
+        else:
+            members.append(item)
+    return [sorted(items, key=lambda item: (item.get("position") or 0, item["series_id"]))
+        for items in groups.values()]
 
 
 def _strength_context(item):
@@ -87,16 +107,18 @@ def _current_comparable_points(item):
 
 def strength_findings(series):
     """Pool presentation only; original set trajectories remain independent."""
-    groups = defaultdict(list)
-    for item in series:
-        groups[action_key(item)].append(item)
     findings = []
-    for items in groups.values():
-        items.sort(key=lambda item: (item.get("position") or 0, item["series_id"]))
+    for items in strength_groups(series):
         first = items[0]
         changes = [(item.get("comparison") or {}).get("difference") for item in items]
         signs = {0 if value == 0 else 1 if value > 0 else -1 for value in changes if value is not None}
-        if len(signs) > 1:
+        changed = [(item, change) for item, change in zip(items, changes) if change not in (None, 0)]
+        if (len(items) > 1 and len(changed) == 1 and all(value is not None for value in changes)):
+            item, change = changed[0]
+            unchanged = "、".join(str(member["position"]) for member in items if member is not item)
+            prefix = (f"{first['exercise']}只有第 {item['position']} 组{'多' if change > 0 else '少'}了 {number(abs(change))} 次，"
+                f"第 {unchanged} 组持平。")
+        elif len(signs) > 1:
             detail = "；".join(f"原第 {item['position']} 组" + (
                 f"比上期{'增加' if change > 0 else '减少' if change < 0 else '持平'} {number(abs(change))} 次"
                 if change is not None else "缺少上期可比记录") for item, change in zip(items, changes))

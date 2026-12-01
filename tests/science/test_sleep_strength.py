@@ -56,7 +56,7 @@ def test_six_actual_sessions_have_six_nights_and_descriptive_counterexample(tmp_
     assert group["rows"][0]["sleep_classification"] == "main"
     assert all(r["known_before_training"] and r["rir"] == 2 for r in group["rows"])
     assert all(r["sleep_source_record_ids"] and r["record_refs"] and r["sleep_source_revisions"] for r in group["rows"])
-    assert "−典型）-1 次" in group["summary"]
+    assert "−已记录参考范围）-1 次" in group["summary"]
     assert "2026-11-17" in group["summary"]
     assert calculate(path, fields) == metric
 
@@ -70,7 +70,7 @@ def test_three_identical_repetition_outcomes_are_substantively_described(tmp_pat
     assert group["median_difference"] == 0
     assert len(group["adjacent_changes"]) == 2
     assert "这些场次都是 30 kg × 10 次，记录的 RIR 都是 2" in group["summary"]
-    assert "其中 2 场前夜睡得比自己平时短，这些场次也都做了 10 次" in group["summary"]
+    assert "其中 2 场前夜完整主睡眠比本人同口径已记录参考短，这些场次也都做了 10 次" in group["summary"]
     assert any("次数无变异" in limit for limit in group["limitations"])
 
 
@@ -204,7 +204,7 @@ def test_longer_sleep_group_remains_in_the_user_summary(tmp_path):
         import_sleep(repo, datetime.fromisoformat("2026-11-17T00:00:00+08:00"), 600)
     group = first(calculate(path, fields))
     assert group["groups"]["longer"]["session_count"] == 1
-    assert "高于个人典型范围组 1 场／1 夜，实际次数 [10.0] 次" in group["summary"]
+    assert "高于已记录参考四分位范围组 1 场／1 夜，实际次数 [10.0] 次" in group["summary"]
 
 
 @pytest.mark.parametrize("start,end,expected", [
@@ -234,4 +234,5 @@ def test_main_sleep_is_only_an_explicit_exact_source_declaration(tmp_path, chang
         "declared_at": "2026-11-03T06:59:00+08:00", "complete": "true"}[change]
     rows[0]["metadata_json"] = json.dumps(metadata)
     episode = observed_sleep_episodes(rows, Window(START, CUTOFF, CUTOFF, "Asia/Shanghai"))[0]
-    assert episode["classification"] == "unclassified" and episode["episode_complete"] is False
+    assert episode["classification"] == "unclassified" and episode["episode_complete"] is None
+    assert episode["completeness_basis"] == "unknown" and episode["declaration"] is None

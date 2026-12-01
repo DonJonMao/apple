@@ -1,0 +1,12 @@
+.....F..............................................                     [100%]
+=================================== FAILURES ===================================
+___ test_incomplete_over_budget_or_unretrieved_groups_never_grant_authority ____
+tests/knowledge/test_v15_ranked_coverage.py:166: in test_incomplete_over_budget_or_unretrieved_groups_never_grant_authority
+    assert answer["status"] == "insufficient_evidence" and not answer["matched_claims"]
+E   AssertionError: assert ('evidence_context_supported' == 'insufficient_evidence'
+E     
+E     - insufficient_evidence
+E     + evidence_context_supported)
+=========================== short test summary info ============================
+FAILED tests/knowledge/test_v15_ranked_coverage.py::test_incomplete_over_budget_or_unretrieved_groups_never_grant_authority
+1 failed, 51 passed in 4.09s

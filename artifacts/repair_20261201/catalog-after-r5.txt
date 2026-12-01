@@ -1,0 +1,14 @@
+....F.........                                                           [100%]
+=================================== FAILURES ===================================
+_ test_daily_median_resolves_all_same_date_raw_values_and_full_reconstruction __
+tests/integration/test_report_daily_reading_projection.py:57: in test_daily_median_resolves_all_same_date_raw_values_and_full_reconstruction
+    assert full["multi_period"] == saved
+E   AssertionError: assert {'body': [{'c...92966bf', ...} == {'version': '...完整日比较。'], ...}
+E     
+E     Omitting 20 identical items, use -vv to show
+E     Left contains 1 more item:
+E     {'reading_strength_groups': []}
+E     Use -v to get more diff
+=========================== short test summary info ============================
+FAILED tests/integration/test_report_daily_reading_projection.py::test_daily_median_resolves_all_same_date_raw_values_and_full_reconstruction
+1 failed, 13 passed in 11.89s

@@ -112,3 +112,25 @@ def test_observation_binding_uses_its_explicit_profile_without_bypassing_missing
     assert found['status'] == 'insufficient_evidence'
     assert 'missing_evidence_type:reported_vo2_interpretation_limits' in found['limitations']
     assert not found['capability_permissions']['candidate']
+
+
+@pytest.mark.parametrize('mid,method_type,assigned', [
+    ('STR-18', 'measurement_uncertainty', ['strength']),
+    ('STATE-SLEEP-MAIN', 'measurement_protocol', ['recovery', 'wearable']),
+])
+def test_normal_packet_installs_canonical_method_evidence_types(kb, tmp_path, mid, method_type, assigned):
+    from healthzip.science import evaluate
+    path, packet, sid = packet_fixture(kb, tmp_path)
+    packet['claims'][0]['domains'] = assigned
+    binding = packet['claims'][0]['bindings'][0]
+    binding.update(metric_id=mid, evidence_types=domains.metric_profile(mid)['required_evidence_types'])
+    path.write_text(json.dumps(packet))
+    receipt = apply_packet(kb.root, path, tmp_path / 'receipt.json', tmp_path / 'backup')
+    assert method_type in receipt['claims'][0]['bindings'][0]['evidence_types']
+    computed = evaluate(mid, [], cutoff_time='2026-11-17T00:00:00Z',
+        window_start='2026-11-01T00:00:00Z', window_end='2026-11-17T00:00:00Z')
+    result = kb.retrieve_for_metric(mid, 'explain_metric', computed,
+        {'population': 'adults', 'measurement_protocol': 'synthetic'}, mode='lexical', k=1)
+    assert result['status'] == 'evidence_context_supported'
+    assert result['evidence_spans'][0]['span_id'] == sid
+    assert not result['capability_permissions']['candidate']

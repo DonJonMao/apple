@@ -1,0 +1,40 @@
+.............FFF.F                                                       [100%]
+=================================== FAILURES ===================================
+_ test_exact_binding_direction_is_preserved_in_substantive_answer[refutes-refuted_source_context-\u6765\u6e90\u53cd\u9a73] _
+tests/knowledge/test_sleep_strength_receipt.py:162: in test_exact_binding_direction_is_preserved_in_substantive_answer
+    assert check['status'] == status
+E   AssertionError: assert 'supported_source_context' == 'refuted_source_context'
+E     
+E     - refuted_source_context
+E     ?  ---
+E     + supported_source_context
+E     ? +++++
+_ test_exact_binding_direction_is_preserved_in_substantive_answer[qualifies-qualified_source_context-\u6765\u6e90\u9650\u5b9a] _
+tests/knowledge/test_sleep_strength_receipt.py:162: in test_exact_binding_direction_is_preserved_in_substantive_answer
+    assert check['status'] == status
+E   AssertionError: assert 'supported_source_context' == 'qualified_source_context'
+E     
+E     - qualified_source_context
+E     ? ^ ^^^^^
+E     + supported_source_context
+E     ? ^ ^^^^^
+_____ test_opposite_exact_bindings_conflict_without_explicit_conflict_edge _____
+tests/knowledge/test_sleep_strength_receipt.py:175: in test_opposite_exact_bindings_conflict_without_explicit_conflict_edge
+    assert check['status'] == 'conflicting_evidence'
+E   AssertionError: assert 'supported_source_context' == 'conflicting_evidence'
+E     
+E     - conflicting_evidence
+E     + supported_source_context
+______ test_unrelated_usage_exclusion_does_not_explain_missing_subclaims _______
+tests/knowledge/test_sleep_strength_receipt.py:196: in test_unrelated_usage_exclusion_does_not_explain_missing_subclaims
+    assert result['source_status'] == 'no_applicable_claim'
+E   AssertionError: assert 'no_usage_rights' == 'no_applicable_claim'
+E     
+E     - no_applicable_claim
+E     + no_usage_rights
+=========================== short test summary info ============================
+FAILED tests/knowledge/test_sleep_strength_receipt.py::test_exact_binding_direction_is_preserved_in_substantive_answer[refutes-refuted_source_context-\u6765\u6e90\u53cd\u9a73]
+FAILED tests/knowledge/test_sleep_strength_receipt.py::test_exact_binding_direction_is_preserved_in_substantive_answer[qualifies-qualified_source_context-\u6765\u6e90\u9650\u5b9a]
+FAILED tests/knowledge/test_sleep_strength_receipt.py::test_opposite_exact_bindings_conflict_without_explicit_conflict_edge
+FAILED tests/knowledge/test_sleep_strength_receipt.py::test_unrelated_usage_exclusion_does_not_explain_missing_subclaims
+4 failed, 14 passed in 0.87s

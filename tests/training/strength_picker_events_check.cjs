@@ -100,12 +100,15 @@ test('ordinary history keeps previous conditions and effort boundaries while adv
   assert.match(h.html(), /更早的全部同动作场次（1 场）/);
   h.click('history-back'); h.click('advice', 'original-instance');
   h.snapshot.advice = {instance_id: 'original-instance', issuance_phase: 'in_training_update',
+    selected_exercise_phase: 'before_first_recorded_set',
+    issuance_context_text: '本场训练已开始，动作 B 的首组尚未开始。',
     created_at: '2026-11-20T18:05:00+08:00', issued_at: '2026-11-20T18:05:00+08:00',
     groups: [], body_reading: [{title: '向前 24 小时已观察睡眠', unit: 'min', valid_n: 1, total_n: 1,
       source_record_ids: ['health_sample:synthetic-1'], observations: [{value: 420, at: null,
         description: '区间并集；不能当作已确认的完整主睡眠'}]}]};
   h.acknowledge('advice');
   assert.match(h.html(), /训练中更新/);
+  assert.match(h.html(), /本场训练已开始，动作 B 的首组尚未开始/);
   assert.match(h.html(), /420 min/);
   assert.match(h.html(), /health_sample:synthetic-1/);
 });

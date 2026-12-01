@@ -156,7 +156,7 @@ def _recorded_episode_declaration(entries, first, last):
                 return None
             if (not declaration.get("id") or declaration.get("origin") not in {"source_session", "user_declared"}
                     or declaration.get("classification") not in {"main", "nap", "unclassified"}
-                    or not isinstance(declaration.get("complete"), bool)
+                    or ("complete" in declaration and not isinstance(declaration["complete"], bool))
                     or instant(declaration.get("start")) != first or instant(declaration.get("end")) != last):
                 return None
             declared = declaration.get("declared_at")
@@ -241,8 +241,10 @@ def observed_sleep_episodes(rows, window):
                 "event_start": first.isoformat(), "event_end": last.isoformat(), "observed_start": first.isoformat(),
                 "observed_end": last.isoformat(), "actual_wake_time": None, "end_uncertainty": "recording_may_have_stopped",
                 "classification": declaration["classification"] if declaration else "unclassified",
-                "episode_complete": declaration["complete"] if declaration else False,
-                "declaration": declaration, "completeness_basis": "explicit_source_declaration_not_independent_validation" if declaration else "unknown",
+                "episode_complete": declaration.get("complete") if declaration else None,
+                "declaration": declaration, "completeness_basis": (
+                    "explicit_source_declaration_not_independent_validation"
+                    if declaration and "complete" in declaration else "unknown"),
                 "event_time_precision": "instant" if all(p == "instant" for p in precisions) else "unknown_or_calendar_day",
                 "historical_visibility_unknown": any("unknown" in str(row.get("temporal_provenance", "")) for _, _, row in entries),
                 "value": total / 60, "unit": "min",

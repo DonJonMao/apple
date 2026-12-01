@@ -4,6 +4,7 @@ from __future__ import annotations
 from healthzip.ai.client import explain_analysis
 
 from .health_facts import comparison_cards, measurement_explanations, next_steps
+from .metric_retrieval import claim_conflicts
 from .store import dumps
 
 
@@ -16,11 +17,15 @@ def explain_metric(w, metric_id, analysis_task, metric_result, context=None, rel
     observations = comparison_cards(metric_result)
     measurement = measurement_explanations(evidence)
     cards = []
-    if evidence['capability_permissions']['source_explanation']:
+    partial = not evidence['capability_permissions']['source_explanation']
+    if evidence['matched_claims']:
         for claim in evidence['matched_claims']:
+            if claim_conflicts(claim, evidence.get('conflicts', [])):
+                continue
             cards.append({'id': 'claim:' + claim['claim_id'] + ':' + claim['claim_version'],
-                'title': '来源一般解释', 'status': 'reviewed_source_explanation',
-                'summary': '来源一般解释：' + ' '.join(claim['statements'])
+                'title': '可回答的来源部分' if partial else '来源一般解释',
+                'status': 'reviewed_partial_source_explanation' if partial else 'reviewed_source_explanation',
+                'summary': ('可回答的来源部分（完整证据仍不足）：' if partial else '来源一般解释：') + ' '.join(claim['statements'])
                     + ' 适用范围：' + dumps(claim['scope'])
                     + ''.join(' 依赖主张适用范围：' + dumps({'claim_id': dep['claim_id'], 'scope': dep['scope']})
                               for dep in claim.get('required_claims', [])),
@@ -32,8 +37,9 @@ def explain_metric(w, metric_id, analysis_task, metric_result, context=None, rel
         config=ai_config, allow_network=allow_explanation_network)
     if evidence['status'] == 'insufficient_evidence':
         explanation['limitations'] = list(dict.fromkeys([
-            *explanation['limitations'], '知识证据不足，当前只解释确定性计算结果。']))
+            *explanation['limitations'], '完整知识证据不足；已核对的来源部分与确定性计算分别保留，未覆盖部分仍不可回答。']))
     return {'metric_id': metric_id, 'analysis_task': analysis_task,
             'evidence_context': evidence, 'explanation': explanation,
             'deterministic_observations': observations, 'measurement_explanations': measurement,
-            'local_next_steps': next_steps(metric_result)}
+            'local_next_steps': next_steps(metric_result),
+            'partial_source_explanations': cards if partial else []}

@@ -16,7 +16,7 @@ CUTOFF = "2026-11-22T23:00:00+08:00"
 
 def import_sleep(repo, day, minutes, *, available_at=None, source="合成主睡眠手表", duplicate=False,
                  declaration=True, classification="main", time_precision="instant",
-                 namespace="synthetic-sleep-exporter", device="synthetic-watch"):
+                 namespace="synthetic-sleep-exporter", device="synthetic-watch", complete=True):
     end = day.replace(hour=7, minute=0, second=0, microsecond=0)
     start = end - timedelta(minutes=minutes)
     declared = end + timedelta(minutes=1)
@@ -26,8 +26,10 @@ def import_sleep(repo, day, minutes, *, available_at=None, source="合成主睡�
         "protocol_id": "synthetic-confirmed-main-v1", "event_time_precision": time_precision}
     if declaration:
         item["sleep_episode"] = {"id": "night-" + day.date().isoformat(), "start": start.isoformat(),
-            "end": end.isoformat(), "classification": classification, "complete": True,
+            "end": end.isoformat(), "classification": classification, "complete": complete,
             "origin": "source_session", "declared_at": declared.isoformat()}
+        if complete is None:
+            item["sleep_episode"].pop("complete")
     before = repo.one("SELECT COALESCE(MAX(revision_id),0) AS n FROM source_revision")["n"]
     payload = {"samples": [item]}
     imported = import_json_payload(payload, repo, source_name=namespace, source_kind="canonical")
@@ -63,10 +65,4 @@ def make_sleep_strength(path, *, flat=False, extra_sets=False, training_hour=18)
         sets.extend(p["set_uuid"] for p in actuals)
     repo.close()
     return {"cutoff_time": CUTOFF, "timezone": "Asia/Shanghai", "sessions": sessions,
-        "sets": sets, "window_start": START, "data": "synthetic_only",
-        "manual_expected": {"candidate_sessions": len(scenario), "paired_sessions": len(scenario),
-            "distinct_nights": len(scenario), "shorter_reps": [10, 10] if flat else [9, 8, 10],
-            "typical_reps": [10] if flat else [10, 11, 10],
-            "shorter_median": 10 if flat else 9, "typical_median": 10,
-            "median_difference": 0 if flat else -1,
-            "counterexample_dates": ["2026-11-03", "2026-11-17"] if flat else ["2026-11-17"]}}
+        "sets": sets, "window_start": START, "data": "synthetic_only"}

@@ -185,7 +185,7 @@ def test_real_report_buttons_after_retirement(tmp_path, monkeypatch, entry, reti
         report = load_report(repo, identity, include_details=True)
     assert report["declaration"]["context_id"] == selected
     assert report["declaration"]["reason"] == "workflow_context_withdrawn_or_superseded"
-    assert selected in text and "workflow_context_withdrawn_or_superseded" in text
+    assert selected not in text and "workflow_context_withdrawn_or_superseded" not in text
     assert "依赖该声明的解释需重新确认" in text
     # Compact prose need not repeat frozen details to reach an arbitrary length.
     assert repo.one("SELECT COUNT(*) FROM workflow_run")[0] >= len(before)

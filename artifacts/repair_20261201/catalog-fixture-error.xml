@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="2" time="1.316" timestamp="2026-12-01T09:19:19.685484+08:00" hostname="SNXA-ZS-POD1-3203-0G23-GPU-KunTaiA924-30"><testcase classname="tests.integration.test_report_full_catalog" name="test_frozen_compact_reading_retains_actual_missing_week" time="0.118"><failure message="healthzip.training.semantics.TrainingError: 请选择有效记录模式与负荷口径">tests/integration/test_report_full_catalog.py:33: in test_frozen_compact_reading_retains_actual_missing_week
+    path, _, report = make_report(tmp_path)
+                      ^^^^^^^^^^^^^^^^^^^^^
+tests/integration/test_report_full_catalog.py:16: in make_report
+    fields = make_catalog(path)
+             ^^^^^^^^^^^^^^^^^^
+tests/report_catalog_fixture.py:18: in make_catalog
+    exercise = service.create_exercise(name, "load_reps", "smith", "plates_per_side_kg",
+src/healthzip/training/service.py:510: in create_exercise
+    raise TrainingError("请选择有效记录模式与负荷口径")
+E   healthzip.training.semantics.TrainingError: 请选择有效记录模式与负荷口径</failure></testcase><testcase classname="tests.integration.test_report_full_catalog" name="test_ordinary_page_offers_full_catalog_beyond_twelve_per_kind" time="0.107"><failure message="healthzip.training.semantics.TrainingError: 请选择有效记录模式与负荷口径">tests/integration/test_report_full_catalog.py:44: in test_ordinary_page_offers_full_catalog_beyond_twelve_per_kind
+    path, fields, report = make_report(tmp_path)
+                           ^^^^^^^^^^^^^^^^^^^^^
+tests/integration/test_report_full_catalog.py:16: in make_report
+    fields = make_catalog(path)
+             ^^^^^^^^^^^^^^^^^^
+tests/report_catalog_fixture.py:18: in make_catalog
+    exercise = service.create_exercise(name, "load_reps", "smith", "plates_per_side_kg",
+src/healthzip/training/service.py:510: in create_exercise
+    raise TrainingError("请选择有效记录模式与负荷口径")
+E   healthzip.training.semantics.TrainingError: 请选择有效记录模式与负荷口径</failure></testcase></testsuite></testsuites>

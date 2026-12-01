@@ -645,7 +645,7 @@ def build_multi_period(repo, current, *, period, display_count=None):
     priority = {"resting_heart_rate_bpm": 0, "hrv_sdnn_ms": 1, "sleep_stage": 2, "body_mass_kg": 3}
     body.sort(key=lambda s: (priority.get(s["metric"], 10), s["title"], str(s["source_identity"])))
     strength.sort(key=lambda s: (s["position"] != 1, not s["condition_known"], s["exercise"], str(s["load"])))
-    from .report_reading import focus_from_facts, strength_findings
+    from .report_reading import action_key, focus_from_facts, strength_findings, strength_groups
     findings = strength_findings(strength) + [s["summary"] for s in body]
     if not findings:
         def subjective_date(row):
@@ -661,6 +661,11 @@ def build_multi_period(repo, current, *, period, display_count=None):
         "reference_end": windows[-1]["start"], "source_filter": list(sources),
         "visibility": "retrospective" if current.get("retrospective") else "as_of_available_at"},
         "periods": windows, "findings": findings, "strength": strength, "body": body,
+        # Reading sentences resolve to their original groups in the full audit;
+        # compact_multi_period deliberately keeps this mapping off the first view.
+        "reading_strength_groups": [{"statement": strength_findings(items)[0],
+            "action_key": action_key(items[0]), "series_ids": [item["series_id"] for item in items],
+            "positions": [item["position"] for item in items]} for items in strength_groups(strength)],
         "context": context, "sleep_strength": sleep_strength, "sleep_strength_current": sleep_strength_current,
         "sleep_strength_current_scope": {"start": windows[-1]["start"], "end": cutoff,
             "status": "elapsed_observation_window" if elapsed_current else "no_elapsed_current_period"},
