@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="4.197" timestamp="2026-12-01T12:06:30.246276+08:00" hostname="SNXA-ZS-POD1-3203-0G23-GPU-KunTaiA924-30"><testcase classname="tests.integration.test_final_sleep_zip" name="test_delayed_earlier_save_cannot_replace_a_later_effective_confirmation" time="3.921"><failure message="AssertionError: assert 'sleep-declar...bd2c7fe293d54' == 'sleep-declar...691a35ede3147'&#10;  &#10;  - sleep-declaration:09948c6ddcfe512dbe9c6b9c9f832cb15d9984b309d86db739b691a35ede3147&#10;  + sleep-declaration:5c2e0fd7ba1c41bfdedfdd27ee04da355d488667047c73be47cbd2c7fe293d54">tmp_path = PosixPath('/tmp/pytest-of-sn_maozhifang/pytest-1345/test_delayed_earlier_save_cann0')
+
+    def test_delayed_earlier_save_cannot_replace_a_later_effective_confirmation(tmp_path):
+        repo, source, _ = populated(tmp_path)
+        path = repo.path
+        repo.close()
+        later = save_night(declaration_app(path, clock="2026-11-17T18:12:00+08:00"), source)
+        # A second browser's older save finishes later; append order is not its
+        # actual confirmation time, so it cannot displace the 18:12 declaration.
+        earlier = save_night(declaration_app(path, clock="2026-11-17T18:11:00+08:00"), source)
+        with closing(Repository(path)) as repo:
+            current, = confirmations_as_of(repo, "2026-11-17T18:13:00+08:00", ZONE)
+&gt;           assert current["declaration"]["id"] == later["id"]
+E           AssertionError: assert 'sleep-declar...bd2c7fe293d54' == 'sleep-declar...691a35ede3147'
+E             
+E             - sleep-declaration:09948c6ddcfe512dbe9c6b9c9f832cb15d9984b309d86db739b691a35ede3147
+E             + sleep-declaration:5c2e0fd7ba1c41bfdedfdd27ee04da355d488667047c73be47cbd2c7fe293d54
+
+tests/integration/test_final_sleep_zip.py:256: AssertionError</failure></testcase></testsuite></testsuites>

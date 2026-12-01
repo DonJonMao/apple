@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 import json
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -208,9 +208,14 @@ def _render_period_preview(repo, timezone_name, section):
     pending = status and status["status"] == "pending"
     context_id = st.session_state.get("analysis_contexts", {}).get(str(repo.path.resolve()))
     if st.button("生成当前周期复盘", type="primary", disabled=bool(pending), key="generate_period_report"):
-        revision = input_version(repo, context_id)
+        from healthzip.analytics import workspaces
+
+        # Preview summaries may be reused for several minutes. An explicit new
+        # freeze uses the actual click clock, including newly saved declarations.
+        freeze_cutoff = workspaces.datetime.now(timezone.utc).isoformat()
+        revision = input_version(repo, context_id, include_sleep_selection=True)
         attempt = job.get("attempt", 0)+1 if job else 0
-        key = submit_report(str(repo.path.resolve()), cutoff_time=item["window"]["end"], timezone_name=timezone_name,
+        key = submit_report(str(repo.path.resolve()), cutoff_time=freeze_cutoff, timezone_name=timezone_name,
                             period=period, context_id=context_id, revision=revision, attempt=attempt, display_count=display_count)
         from healthzip.ui.health_explanation import knowledge_clock
         st.session_state[slot] = {"key": key, "revision": revision, "attempt": attempt,
@@ -240,7 +245,7 @@ def _render_report_progress(slot, database, context_id):
     report = status["result"]
     repo = Repository(database)
     try:
-        changed = input_version(repo, context_id) != job["revision"]
+        changed = input_version(repo, context_id, include_sleep_selection=True) != job["revision"]
     finally:
         repo.close()
     if changed:
@@ -508,10 +513,16 @@ def _render_multi_period_chart(multi, key, *, repo=None, report=None):
                 st.markdown('<span hidden data-hz-body-point-fact-id="' + escape(fact, quote=True)
                     + '" data-hz-body-point-record-refs="' + escape(refs, quote=True)
                     + '" data-hz-body-point-original-count="' + str(len(detail["original_points"])) + '"></span>', unsafe_allow_html=True)
-                st.write(point["date"] + (" · 本报告冻结保存的当日全部身体原记录" if detail["daily"] else " · 本报告冻结保存的身体原记录"))
+                if detail["record_detail_scope"] == "observations":
+                    description = "本报告冻结保存的当日全部身体原记录" if detail["daily"] else "本报告冻结保存的身体原记录"
+                else:
+                    description = "本报告冻结日代表值" if detail["daily"] else "本报告冻结点值"
+                st.write(point["date"] + " · " + description)
                 st.caption(body_point_coverage_label(detail))
                 from healthzip.analytics.display_format import format_measurement
                 observations = detail["observations"]
+                if not observations:
+                    st.markdown("**" + format_measurement(point.get("value"), series.get("unit"), kind=series.get("metric")) + "**")
                 st.caption(body_point_records_label(detail))
                 page = int(st.number_input("当日原记录页", min_value=1, max_value=(len(observations)+49)//50,
                     key=selected_key + ":page:" + str(index))) if len(observations) > 50 else 1
@@ -530,7 +541,9 @@ def _render_multi_period_chart(multi, key, *, repo=None, report=None):
                         if match:
                             st.write(match.get("label") or "睡眠区间条件见原字段")
                             st.caption(f"实际匹配 {len(observation.get('sleep_episode_ids') or [])} 个记录睡眠事件；区间、来源冲突和原引用见下方完整依据。")
-                with st.expander("本点原记录、实际睡眠区间与来源冲突"):
+                detail_title = ("本点原记录、实际睡眠区间与来源冲突" if observations else
+                    "本点已保存的日摘要、计数与引用" if detail["daily"] else "本点已保存的点值、计数与引用")
+                with st.expander(detail_title):
                     st.json(detail, expanded=True)
 
 
@@ -554,11 +567,16 @@ def frozen_body_point_details(multi, preview, index):
         return None
     if not originals:
         return None
-    return {"point": selected if projection == DAILY_PROJECTION else originals[0], "daily": projection == DAILY_PROJECTION,
-        "kind": original.get("kind"),
+    observations = [observation for point in originals for observation in (point.get("observations") or point.get("episodes") or [])]
+    references = list(dict.fromkeys(str(ref) for point in originals for ref in point.get("record_refs", [])))
+    from healthzip.science.body_catalog import METRIC_CATALOG
+    kind = original.get("kind") or METRIC_CATALOG.get(original.get("metric"), {}).get("kind")
+    return {"point": selected if projection == DAILY_PROJECTION else originals[0],
+        "daily": projection == DAILY_PROJECTION or kind == "daily" and not observations,
+        "kind": kind,
         "series_id": original["series_id"], "original_points": originals,
-        "record_refs": list(dict.fromkeys(str(ref) for point in originals for ref in point.get("record_refs", []))),
-        "observations": [observation for point in originals for observation in (point.get("observations") or point.get("episodes") or [])]}
+        "record_refs": references, "observations": observations,
+        "record_detail_scope": "observations" if observations else "references_only" if references else "summary_only"}
 
 
 def body_point_coverage_label(detail):
@@ -574,10 +592,15 @@ def body_point_coverage_label(detail):
 
 def body_point_records_label(detail):
     count = len(detail["observations"])
+    if not count:
+        description = "冻结日代表值" if detail.get("daily") else "冻结点值"
+        saved = detail["point"].get("n")
+        recorded = f"已保存计数 n={saved}" if saved is not None else "原样本计数未保存"
+        references = detail.get("record_refs") or []
+        available = f"另保存 {len(references)} 条引用" if references else "记录引用未保存"
+        return description + "；" + recorded + "；原样本未保存，" + available + "。不从当前数据库补造原样本。"
     prefix = f"保留 {len(detail['original_points'])} 个原值点"
-    if count:
-        return prefix + f"、{count} 条原观测或记录事件；原始样本/片段数 {detail['point'].get('n', '见明细')}，不推断独立测量次数。"
-    return prefix + "；原记录、睡眠事件与来源引用保留于完整依据，未据缺少单列字段推断事件数。"
+    return prefix + f"、{count} 条原观测或记录事件；原始样本/片段数 {detail['point'].get('n', '见明细')}，不推断独立测量次数。"
 
 
 def selected_body_point_index(points, event):
@@ -645,6 +668,11 @@ def _render_sleep_strength_observations(repo, report, multi, key):
     st.caption("观察窗 " + str(bounds.get("start", "")) + " 至 " + str(bounds.get("end", ""))
         + "；点选一句观察，核对这份报告冻结的原组与睡眠记录。")
     requested = "sleep_strength_opened:" + key + ":" + metric_key
+    from healthzip.workflows.report_reading import sleep_confirmation_label, sleep_declaration_label
+
+    zone = bounds.get("timezone") or "Asia/Shanghai"
+    for audit in (preview.get("value") or {}).get("sleep_declaration_audit", []):
+        st.caption(sleep_declaration_label(audit, zone))
     for group in (preview.get("value") or {}).get("groups", []):
         fact_id = group["fact_id"]
         if st.button(group.get("summary") or group.get("title") or "核对观察",
@@ -680,6 +708,8 @@ def _render_sleep_strength_observations(repo, report, multi, key):
                     "个人前置参考分钟": reference.get("value"),
                     "与参考差分钟": reference.get("difference_from_median_minutes"),
                     "实际次数": row["reps"], "RIR": rir_label(row),
+                    "用户确认": sleep_confirmation_label(row, zone),
+                    "前24小时已记录总量（分钟，同来源）": row.get("sleep_24h_observed_minutes"),
                     "练前可见": "已可见" if row.get("known_before_training") is True
                         else "当时不可见，回顾补录" if row.get("known_before_training") is False else "未知"})
             st.dataframe(table, hide_index=True)
@@ -693,6 +723,13 @@ def _render_sleep_strength_observations(repo, report, multi, key):
             st.write(f"对应睡眠：{row['sleep_minutes']:g} min；{row.get('sleep_start', '起时未知')} 至 {row.get('sleep_end', '结束未知')}。")
             if row.get("sleep_observation_text"):
                 st.caption(row["sleep_observation_text"])
+            if row.get("sleep_declaration"):
+                st.caption(sleep_confirmation_label(row, zone))
+            if row.get("sleep_24h_observed_minutes") is not None:
+                st.caption(f"前24小时已记录总量 {row['sleep_24h_observed_minutes']:g} 分钟（同来源）；与所选主睡眠片段分别计算。")
+            protocol = row.get("sleep_protocol") or []
+            if protocol:
+                st.caption("睡眠来源：" + " / ".join(str(value or "未记录") for value in protocol))
             if (row.get("reference") or {}).get("coverage_text"):
                 st.caption(row["reference"]["coverage_text"])
             st.caption("睡眠原记录：" + "、".join(str(identity) for identity in row.get("sleep_source_record_ids", [])))
@@ -709,6 +746,8 @@ def _render_sleep_strength_observations(repo, report, multi, key):
                     st.write(note)
                 for statement in receipt.get("statements", []):
                     st.write(statement.get("statement", ""))
+                for source in receipt.get("source_contexts", []):
+                    st.write("来源说明：" + source.get("statement", ""))
                 for reference in receipt.get("source_claim_refs", []):
                     for citation in reference.get("citations", []):
                         locator = citation.get("locator") or {}
@@ -781,7 +820,11 @@ def _render_selected_training_sets(point, rows, report_id):
             st.markdown('<span hidden data-hz-selected-set-id="' + escape(reference, quote=True) + '"></span>', unsafe_allow_html=True)
             st.write(str(row.get("exercise_name") or row.get("exercise_id") or "实际动作")
                 + " · 第 " + number(row.get("set_number")) + " 组")
-            st.markdown("**" + number(row.get("load_value")) + " " + str(row.get("load_unit") or "单位未填")
+            condition = row.get("condition") or {}
+            no_external = (row.get("load_basis", condition.get("load_basis")) == "bodyweight_no_external"
+                and row.get("load_basis_confirmed", condition.get("load_basis_confirmed")) is True)
+            load_text = "徒手／无外加负荷" if no_external else number(row.get("load_value")) + " " + str(row.get("load_unit") or "单位未填")
+            st.markdown("**" + load_text
                 + " × " + number(row.get("reps")) + " 次 · RIR " + rir_label(row) + "**")
             at = local_timestamp(row.get("ended_at"), point.get("timezone") or "Asia/Shanghai") if row.get("ended_at") else "完成时间未记录"
             st.caption(str(states.get(row.get("completion_state"), row.get("completion_state") or "状态未记录"))

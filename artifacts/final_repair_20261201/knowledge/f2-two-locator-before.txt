@@ -1,0 +1,13 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_______ test_same_claim_two_edges_keep_each_targets_own_original_locator _______
+tests/knowledge/test_final_sentence_bindings.py:212: in test_same_claim_two_edges_keep_each_targets_own_original_locator
+    assert {c['span_id'] for c in rows['supports']['citations']} == {spans[0]}
+E   AssertionError: assert {'two-locator...xture:s00001'} == {'two-locator...xture:s00000'}
+E     
+E     Extra items in the left set:
+E     'two-locator-source:fulltext:464a98ecb16640d594b3:two-locator-fixture:s00001'
+E     Use -v to get more diff
+=========================== short test summary info ============================
+FAILED tests/knowledge/test_final_sentence_bindings.py::test_same_claim_two_edges_keep_each_targets_own_original_locator
+1 failed in 0.30s

@@ -17,7 +17,7 @@ from .store import digest, dumps, now
 from .transactions import atomic
 
 MODES = {"lexical", "dense", "hybrid", "hybrid_rerank"}
-RETRIEVAL_VERSION = "metric-hybrid-1.6.1"
+RETRIEVAL_VERSION = "metric-hybrid-1.6.2"
 CANDIDATE_SCOPE_VERSION = "reviewed-metric-candidates-1.5.0"
 CANDIDATE_SCOPES = {"all", "reviewed_metric"}
 METRIC_EVIDENCE_CONTEXT_VERSION = "computed-evidence-context-1.5.0"
@@ -463,7 +463,8 @@ def _metric_claims(w, metric_id, claims, selected, context, allowed_edges=None):
                     "required_claims": prerequisites,
                     "metric_relation": row["relation"], "reviewer_kind": candidate["review"].get("reviewer_kind"),
                     "evidence_types": payload["evidence_types"],
-                    "answer_bindings": payload.get("answer_bindings", []),
+                    "answer_bindings": [{**binding, "citation_span_ids": sorted(edge_ids),
+                        "application_edge_ref": row["edge_id"]} for binding in payload.get("answer_bindings", [])],
                     "scope": candidate['scope'], "limitations": list(dict.fromkeys([
                         *candidate['limitations'], *(limit for dep in prerequisites for limit in dep['limitations'])])),
                     "domains": sorted({d for sid in required_ids for d in selected[sid]["domains"]}),
@@ -680,6 +681,68 @@ def _still_current(w, candidate, context):
     return False
 
 
+def _evidence_gaps(w, metric_id, profile, context, claims, excluded, release, missing_types, missing_context):
+    """Structured unmet knowledge requirements, separate from personal records.
+
+    Attribute a scope/rights failure only through a reviewed edge for this exact
+    metric and frozen release. Unrelated excluded reading cannot explain a gap.
+    No source prose, new retrieval or application authority is introduced.
+    """
+    known = set(claims) | {(e.get('claim_id'), e.get('claim_version')) for e in excluded if e.get('claim_id')}
+    rejected = {}
+    for item in excluded:
+        if item.get('claim_id'):
+            rejected.setdefault((item['claim_id'], item.get('claim_version')), []).append(item['reason'])
+    allowed = release.get('edge_ids')
+    gaps = []
+    for row in w.lib.theories.execute("SELECT * FROM knowledge_evidence_edge "
+            "WHERE from_type='claim' AND to_type='metric' AND to_id=? AND to_version=? ORDER BY edge_id",
+            (metric_id, domains.profile_version(metric_id))):
+        ref = row['from_id'], row['from_version']
+        if ref not in known or allowed is not None and row['edge_id'] not in allowed:
+            continue
+        edge = json.loads(row['payload_json'])
+        if not (edge.get('application_review') or {}).get('application_checked'):
+            continue
+        unmet_types = sorted(set(edge.get('evidence_types', [])) & set(missing_types))
+        stored = w.lib.theories.execute('SELECT payload_json FROM source_claim WHERE claim_id=? AND version=?', ref).fetchone()
+        conditions = json.loads(stored[0]).get('conditions', []) if stored else []
+        mismatch = None
+        for required in (conditions, edge.get('applicability', {})):
+            matched, reason = context_match(required, context)
+            if not matched:
+                mismatch = required, reason
+                break
+        identity = {'claim_id': ref[0], 'version': ref[1]}
+        if mismatch:
+            required, reason = mismatch
+            prefix, _, field = reason.partition(':')
+            if not unmet_types and field not in missing_context:
+                continue
+            gaps.append({'kind': 'applicability_mismatch' if prefix == 'scope_mismatch' else 'missing_context',
+                'field': field, 'reason': reason, 'required_context': required,
+                'claim_ref': identity, 'evidence_types': unmet_types, 'edge_ref': row['edge_id']})
+            continue
+        # A rejected duplicate definition cannot explain an unmet method. Only
+        # the still-missing uses of this exact reviewed edge can cause a gap.
+        if not unmet_types:
+            continue
+        for reason in rejected.get(ref, []):
+            if reason in {'noncommercial_scope_required', 'usage_scope_not_cleared', 'rights_not_cleared',
+                          'legacy_jats_scope_review_required'}:
+                gaps.append({'kind': 'usage_rights', 'reason': reason,
+                    'claim_ref': identity, 'edge_ref': row['edge_id'], 'usage_scope': context.get('usage_scope', 'local_noncommercial'),
+                    'evidence_types': unmet_types})
+            elif reason in {'claim_missing_or_not_current', 'withdrawn', 'corrected_pending_review',
+                            'parser_superseded_requires_explicit_claim_review'}:
+                gaps.append({'kind': 'reviewed_source_state', 'reason': reason,
+                    'claim_ref': identity, 'edge_ref': row['edge_id'], 'evidence_types': unmet_types})
+    gaps += [{'kind': 'missing_evidence_type', 'evidence_type': value,
+              'reason': 'no_selected_applicable_complete_reviewed_group'} for value in missing_types]
+    gaps += [{'kind': 'missing_context', 'field': value, 'reason': 'missing_applicability_context'} for value in missing_context]
+    return list({dumps(gap): gap for gap in gaps}.values())
+
+
 def _retrieve_for_metric(w, metric_id, analysis_task, metric_result, context=None, release_id=None, *,
                         mode="hybrid_rerank", k=6, services=None, query_form=None, candidate_scope="all",
                         purpose_needs=None, answer_needs=None, answer_priorities=None, computed_question=None):
@@ -763,7 +826,7 @@ def _retrieve_for_metric(w, metric_id, analysis_task, metric_result, context=Non
     result = {"query_id": digest(dumps(query_key).encode()),
         "task_id": analysis_task, "metric_id": metric_id, "requested_domains": requested, "retrieved_domains": [],
         "matched_claims": [], "evidence_spans": [], "applicability": [], "source_metadata": [], "limitations": [],
-        "conflicts": [], "capability_permissions": {"source_explanation": False, "candidate": False,
+        "conflicts": [], "evidence_gaps": [], "capability_permissions": {"source_explanation": False, "candidate": False,
             "candidate_authority": "existing_application_rule_service_only"},
         "retrieval_audit": {"version": RETRIEVAL_VERSION, "profile_version": profile_version,
             "rights_usage_policy_version": source_rights.USAGE_POLICY_VERSION,
@@ -786,7 +849,8 @@ def _retrieve_for_metric(w, metric_id, analysis_task, metric_result, context=Non
         result["status"] = "not_required_deterministic_computation"
         return _record_audit(w, result)
     if context.get("requested_other_user") and context.get("requested_other_user") != context.get("user_id"):
-        result.update(status="insufficient_evidence", limitations=["tenant_isolation_required"])
+        result.update(status="insufficient_evidence", limitations=["tenant_isolation_required"],
+            evidence_gaps=[{"kind": "access_scope", "reason": "tenant_isolation_required"}])
         return _record_audit(w, result)
     if query_form is not None and release_id is not None:
         if _release(w, release_id)[2].get('query_forms_sha256') != query_identity['registry_sha256']:
@@ -819,6 +883,10 @@ def _retrieve_for_metric(w, metric_id, analysis_task, metric_result, context=Non
         result.update(status="insufficient_evidence", limitations=[reason])
         if result['conflicts']:
             result['limitations'].append('explicit_conflicting_claims_require_resolution')
+        missing_context = [field for field in profile['applicability_context']
+            if not context_match([{'field': field, 'op': 'present', 'origin': 'product_scope'}], context)[0]]
+        result['evidence_gaps'] = _evidence_gaps(w, metric_id, profile, context, claims, excluded, release,
+            sorted(set(profile['required_evidence_types']) | method_types), missing_context)
         return _record_audit(w, result)
     lexical = _lexical(query, candidates)
     if question_only and len(lexical) < min(k, len(candidates)):
@@ -992,6 +1060,12 @@ def _retrieve_for_metric(w, metric_id, analysis_task, metric_result, context=Non
     supported = bool(matched) and not (conflicts or missing_domains or missing_types or missing_context or missing_method_types)
     result["status"] = "evidence_context_supported" if supported else "insufficient_evidence"
     result["capability_permissions"]["source_explanation"] = supported
+    if not supported:
+        result['evidence_gaps'] = _evidence_gaps(w, metric_id, profile, context, claims, excluded, release,
+                                                sorted(set(missing_types) | set(missing_method_types)), missing_context)
+        if conflicts:
+            result['evidence_gaps'].append({'kind': 'conflicting_evidence',
+                'reason': 'explicit_conflicting_claims_require_resolution'})
     audit.update(retrieval_degraded=bool(reasons), degradation_reasons=reasons,
         lexical_candidates=len(lexical), dense_candidates=len(dense), fusion_candidates=len(fused),
         reranked_candidates=len(reranked_ids),

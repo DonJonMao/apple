@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import sqlite3
+import tempfile
 from pathlib import Path
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
@@ -91,17 +92,29 @@ def render_settings():
     scope = str(Path(st.session_state["database_path"]).resolve())
     results = st.session_state.setdefault("workspace_import_results", {}).setdefault(scope, {})
     with st.form("apple_import"):
+        uploaded_archive = st.file_uploader("上传 Apple Health ZIP", type=["zip"], key="apple_import_upload")
         archive = st.text_input("Apple Health ZIP 路径", "")
+        st.caption("可上传导出压缩包或填写本机路径；上传文件优先使用，沿用同一流式导入。")
         include_cycle = st.checkbox("保留周期数据导入（可选）", value=False)
         submitted = st.form_submit_button("流式导入")
     if submitted:
         results.pop("import", None)
         try:
-            inspect_zip(archive)
             repo = Repository(st.session_state["database_path"])
             try:
                 with st.spinner("正在导入；保留原始来源与时间…"):
-                    results["import"] = import_apple_zip(archive, repo, include_cycle=include_cycle).as_dict()
+                    if uploaded_archive is not None:
+                        with tempfile.TemporaryDirectory(prefix="healthzip-upload-", dir=repo.path.parent) as folder:
+                            temporary = Path(folder) / "apple-health.zip"
+                            uploaded_archive.seek(0)
+                            with temporary.open("wb") as destination:
+                                while block := uploaded_archive.read(1024 * 1024):
+                                    destination.write(block)
+                            inspect_zip(temporary)
+                            results["import"] = import_apple_zip(temporary, repo, include_cycle=include_cycle).as_dict()
+                    else:
+                        inspect_zip(archive)
+                        results["import"] = import_apple_zip(archive, repo, include_cycle=include_cycle).as_dict()
             finally:
                 repo.close()
         except Exception as exc:

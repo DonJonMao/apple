@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="3" skipped="0" tests="4" time="4.559" timestamp="2026-12-01T11:48:02.989792+08:00" hostname="SNXA-ZS-POD1-3203-0G23-GPU-KunTaiA924-30"><testcase classname="tests.integration.test_final_sleep_zip" name="test_standard_zip_saved_main_flows_to_frozen_reports_and_preserves_old_cutoff[week]" time="2.824"><failure message="StopIteration">tmp_path = PosixPath('/tmp/pytest-of-sn_maozhifang/pytest-1316/test_standard_zip_saved_main_f0')
+period = 'week'
+
+    @pytest.mark.parametrize("period", ["week", "month"])
+    def test_standard_zip_saved_main_flows_to_frozen_reports_and_preserves_old_cutoff(tmp_path, period):
+        repo, source, sessions = populated(tmp_path)
+        fields = {"cutoff_time": BEFORE, "timezone": ZONE}
+        old = create_report(repo, fields, period=period, knowledge_root=tmp_path / "no-knowledge")
+        old_text = old["markdown"].encode()
+        old_full = json.dumps(read_multi_period(repo, old), sort_keys=True)
+        path = repo.path
+        repo.close()
+        app = declaration_app(path)
+        episode = save_night(app, source)
+        with closing(Repository(path)) as repo:
+            new = create_report(repo, {**fields, "cutoff_time": AFTER}, period=period, knowledge_root=tmp_path / "no-knowledge")
+            full = read_multi_period(repo, new)
+&gt;           group = next(g for g in full["sleep_strength"]["value"]["groups"] if g["sleep_definition"] == "main")
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           StopIteration
+
+tests/integration/test_final_sleep_zip.py:44: StopIteration</failure></testcase><testcase classname="tests.integration.test_final_sleep_zip" name="test_standard_zip_saved_main_flows_to_frozen_reports_and_preserves_old_cutoff[month]" time="1.505"><failure message="StopIteration">tmp_path = PosixPath('/tmp/pytest-of-sn_maozhifang/pytest-1316/test_standard_zip_saved_main_f1')
+period = 'month'
+
+    @pytest.mark.parametrize("period", ["week", "month"])
+    def test_standard_zip_saved_main_flows_to_frozen_reports_and_preserves_old_cutoff(tmp_path, period):
+        repo, source, sessions = populated(tmp_path)
+        fields = {"cutoff_time": BEFORE, "timezone": ZONE}
+        old = create_report(repo, fields, period=period, knowledge_root=tmp_path / "no-knowledge")
+        old_text = old["markdown"].encode()
+        old_full = json.dumps(read_multi_period(repo, old), sort_keys=True)
+        path = repo.path
+        repo.close()
+        app = declaration_app(path)
+        episode = save_night(app, source)
+        with closing(Repository(path)) as repo:
+            new = create_report(repo, {**fields, "cutoff_time": AFTER}, period=period, knowledge_root=tmp_path / "no-knowledge")
+            full = read_multi_period(repo, new)
+&gt;           group = next(g for g in full["sleep_strength"]["value"]["groups"] if g["sleep_definition"] == "main")
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           StopIteration
+
+tests/integration/test_final_sleep_zip.py:44: StopIteration</failure></testcase><testcase classname="tests.science.test_final_sparse_sleep_reference" name="test_two_night_sparse_reference_uses_q1_and_actual_shorter_count" time="0.002"><failure message="AssertionError: assert '低于这两晚参考的下四分位数 350 分钟' in '合成卧推：1 个候选场次中，1 场配到训练前睡眠，来自 1 个不同完整主睡眠夜。这些场次都是 30 kg × 10 次，记录的 RIR 都是 2。其中 1 场前夜完整主睡眠比本人同口径已记录参考短，这些场次也都做了 10 次。相对较短...11-16 500 分钟）；前28日：有效2日／28日。逐场睡眠分钟、实际次数和个人参考差值见明细；没有两组齐备的次数差。个人同口径已记录参考覆盖：前28日：有效2日／28日。这是这些记录的描述，不能把睡眠写成个人次数变化或停滞的原因。'">def test_two_night_sparse_reference_uses_q1_and_actual_shorter_count():
+        reference, summary = group_for(340)
+        assert reference["quartiles"] == [350, 400, 450] and reference["value"] == 400
+        assert reference["position"] == "shorter"
+&gt;       assert "低于这两晚参考的下四分位数 350 分钟" in summary
+E       AssertionError: assert '低于这两晚参考的下四分位数 350 分钟' in '合成卧推：1 个候选场次中，1 场配到训练前睡眠，来自 1 个不同完整主睡眠夜。这些场次都是 30 kg × 10 次，记录的 RIR 都是 2。其中 1 场前夜完整主睡眠比本人同口径已记录参考短，这些场次也都做了 10 次。相对较短...11-16 500 分钟）；前28日：有效2日／28日。逐场睡眠分钟、实际次数和个人参考差值见明细；没有两组齐备的次数差。个人同口径已记录参考覆盖：前28日：有效2日／28日。这是这些记录的描述，不能把睡眠写成个人次数变化或停滞的原因。'
+
+tests/science/test_final_sparse_sleep_reference.py:26: AssertionError</failure></testcase><testcase classname="tests.science.test_final_sparse_sleep_reference" name="test_q1_boundary_stays_in_the_closed_reference_range" time="0.002" /></testsuite></testsuites>

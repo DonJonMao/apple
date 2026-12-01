@@ -1,0 +1,94 @@
+{
+  "synthetic_only": true,
+  "case": "legal_definition_and_redundant_nc_definition_actual_method_and_scope_missing",
+  "expected_no_usage_gap": true,
+  "gaps": [
+    {
+      "kind": "usage_rights",
+      "reason": "noncommercial_scope_required",
+      "claim_ref": {
+        "claim_id": "restricted-redundant-definition",
+        "version": "1"
+      },
+      "edge_ref": "91c91d011577c6a3ec8910ddbce7cbe13d1e5cedce29ec4178cef7b7b3a46520",
+      "usage_scope": "commercial",
+      "evidence_types": [
+        "measurement_definition"
+      ]
+    },
+    {
+      "kind": "missing_evidence_type",
+      "evidence_type": "method_assumptions",
+      "reason": "no_selected_applicable_complete_reviewed_group"
+    },
+    {
+      "kind": "missing_evidence_type",
+      "evidence_type": "scope_limit",
+      "reason": "no_selected_applicable_complete_reviewed_group"
+    }
+  ],
+  "guidance": [
+    {
+      "kind": "usage_rights",
+      "message": "当前用途受来源使用许可限制；应核对此用途的许可或选择获准来源，增加训练记录不能解除许可限制。",
+      "basis": [
+        {
+          "kind": "usage_rights",
+          "reason": "noncommercial_scope_required",
+          "claim_ref": {
+            "claim_id": "restricted-redundant-definition",
+            "version": "1"
+          },
+          "edge_ref": "91c91d011577c6a3ec8910ddbce7cbe13d1e5cedce29ec4178cef7b7b3a46520",
+          "usage_scope": "commercial",
+          "evidence_types": [
+            "measurement_definition"
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "method_review",
+      "message": "尚缺适用于该问题的已审核方法依据；需要核对方法前提、测量协议或测量不确定性，增加训练记录不能代替方法审核。",
+      "basis": [
+        {
+          "kind": "missing_evidence_type",
+          "evidence_type": "method_assumptions",
+          "reason": "no_selected_applicable_complete_reviewed_group"
+        }
+      ]
+    },
+    {
+      "kind": "reviewed_evidence",
+      "message": "现有资料尚未覆盖该指标所需的全部用途审核；请补充与此用途匹配的依据，合法可答部分仍保留。",
+      "basis": [
+        {
+          "kind": "missing_evidence_type",
+          "evidence_type": "scope_limit",
+          "reason": "no_selected_applicable_complete_reviewed_group"
+        }
+      ]
+    },
+    {
+      "kind": "personal_records",
+      "message": "个人记录也不足；记录缺项与上述资料审核、适用范围或许可缺项相互独立。",
+      "basis": [
+        {
+          "data_status": "insufficient",
+          "reason_codes": [
+            "two_reference_observations_required"
+          ],
+          "valid_n": 0
+        }
+      ]
+    }
+  ],
+  "matched_claims": [
+    [
+      "legal-definition",
+      [
+        "measurement_definition"
+      ]
+    ]
+  ]
+}

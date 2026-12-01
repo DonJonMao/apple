@@ -28,7 +28,9 @@ def test_initializing_empty_training_clock_does_not_mark_a_fresh_report_stale(tm
     repo = Repository(tmp_path / "clocks.sqlite")
     before = input_version(repo, None)
     report = make_report(repo, tmp_path)
-    assert input_version(repo, None) == before == report["input_revision"]
+    assert input_version(repo, None) == before
+    assert input_version(repo, None, include_sleep_selection=True) == report["input_revision"]
+    assert report["input_revision"]["sleep_selection_version"] == "0"
     repo.close()
 
 
@@ -208,7 +210,9 @@ def test_declared_sleep_keeps_300_minutes_and_period_450_minutes_with_explicit_i
     assert observed == {"A": 450, "B": 420}
     assert w6["report_comparison_context"]["declared_sleep_present"]
     assert w6["report_comparison_context"]["difference_is_explicit"]
-    assert "睡眠口径区别" in report["markdown"] and "人工声明" in report["markdown"]
+    assert "睡眠口径区别" in report["markdown"] and "已明确保存且仍有效的逐夜主睡眠选择用于训练配对" in report["markdown"]
+    assert "所选片段、前24小时总量与当地日总量分别冻结和阅读" in report["markdown"]
+    assert report["current"]["sleep_selection"]["origin"] == "user_declared"
     assert selection == frozen_selection  # Never redefine the user's main episode.
     clear()
     assert load_report(repo, report["report_id"], include_details=True) == report

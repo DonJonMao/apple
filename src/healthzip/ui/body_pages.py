@@ -468,6 +468,14 @@ def _ordinary_heart(view):
 def render_sleep(view, *, repo=None, show_title=True):
     if show_title:
         st.subheader("睡眠")
+    if repo and st.toggle("选择并确认主睡眠", key="body_sleep_confirm_" + str(repo.path.resolve())):
+        from healthzip.analytics.v13 import analyze
+        from healthzip.ui.sleep_selection import render_sleep_selection
+        scope = view.get("workspace_scope", {})
+        analysis = analyze(repo, cutoff_time=scope.get("cutoff_time"), timezone_name=scope.get("timezone", "Asia/Shanghai"),
+            window_start=scope.get("window_start"), window_end=scope.get("window_end"),
+            context={"source_filter": scope.get("source_filter", [])})
+        render_sleep_selection(repo, analysis)
     if _sleep_scope_selection(view, repo):
         return
     rows = sleep_rows(view)

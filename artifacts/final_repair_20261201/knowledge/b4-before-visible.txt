@@ -1,0 +1,52 @@
+FFFFF                                                                    [100%]
+=================================== FAILURES ===================================
+_ test_definition_gap_points_to_definition_review_and_preserves_legal_part[STR-12-assigned0-types0] _
+tests/knowledge/test_missing_evidence_guidance.py:37: in test_definition_gap_points_to_definition_review_and_preserves_legal_part
+    assert '尚缺这项指标具体测量定义' in shown(item, monkeypatch)
+E   AssertionError: assert '尚缺这项指标具体测量定义' in '**依据查询结果**\n同负荷次数变化\n下一步：在相近记录条件下继续观察，并核对变化日期对应的训练与主观记录。\n**可回答的来源部分**\n可回答的来源部分（完整证据仍不足）：STR-12 同负荷次数变化. 在明确相同负荷和条件下...事实与可用依据。\n以下仅覆盖列出的来源范围；完整证据仍不足，不能解释个人变化的原因。\n现有资料尚未覆盖这项指标所需的全部依据\nSynthetic chapter\n原文可供核对；是否适用于本期数据仍取决于审核、测量条件与适用范围。'
+E    +  where '**依据查询结果**\n同负荷次数变化\n下一步：在相近记录条件下继续观察，并核对变化日期对应的训练与主观记录。\n**可回答的来源部分**\n可回答的来源部分（完整证据仍不足）：STR-12 同负荷次数变化. 在明确相同负荷和条件下...事实与可用依据。\n以下仅覆盖列出的来源范围；完整证据仍不足，不能解释个人变化的原因。\n现有资料尚未覆盖这项指标所需的全部依据\nSynthetic chapter\n原文可供核对；是否适用于本期数据仍取决于审核、测量条件与适用范围。' = shown({'metric_id': 'STR-12', 'analysis_task': 'explain_metric', 'evidence_context': {'query_id': '0020d00616b210606b042cb3f...'source': 'local_fallback', 'reason_code': 'network_disabled', 'evidence_ids': ['STR-12', 'claim:narrow:1'], ...}, ...}, <_pytest.monkeypatch.MonkeyPatch object at 0xffff83750690>)
+----------------------------- Captured stderr call -----------------------------
+2026-12-01 11:54:41.421 WARNING streamlit.runtime.scriptrunner_utils.script_run_context: Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call -------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+_ test_definition_gap_points_to_definition_review_and_preserves_legal_part[BODY-MASS-TREND-assigned1-types1] _
+tests/knowledge/test_missing_evidence_guidance.py:37: in test_definition_gap_points_to_definition_review_and_preserves_legal_part
+    assert '尚缺这项指标具体测量定义' in shown(item, monkeypatch)
+E   AssertionError: assert '尚缺这项指标具体测量定义' in '**依据查询结果**\n真实时间体重趋势\n下一步：在相近记录条件下继续观察，并核对变化日期对应的训练与主观记录。\n**可回答的来源部分**\n可回答的来源部分（完整证据仍不足）：BODY-MASS-TREND 真实时间体重趋势. ...事实与可用依据。\n以下仅覆盖列出的来源范围；完整证据仍不足，不能解释个人变化的原因。\n现有资料尚未覆盖这项指标所需的全部依据\nSynthetic chapter\n原文可供核对；是否适用于本期数据仍取决于审核、测量条件与适用范围。'
+E    +  where '**依据查询结果**\n真实时间体重趋势\n下一步：在相近记录条件下继续观察，并核对变化日期对应的训练与主观记录。\n**可回答的来源部分**\n可回答的来源部分（完整证据仍不足）：BODY-MASS-TREND 真实时间体重趋势. ...事实与可用依据。\n以下仅覆盖列出的来源范围；完整证据仍不足，不能解释个人变化的原因。\n现有资料尚未覆盖这项指标所需的全部依据\nSynthetic chapter\n原文可供核对；是否适用于本期数据仍取决于审核、测量条件与适用范围。' = shown({'metric_id': 'BODY-MASS-TREND', 'analysis_task': 'explain_metric', 'evidence_context': {'query_id': 'caa359b52888bcdd... 'local_fallback', 'reason_code': 'network_disabled', 'evidence_ids': ['BODY-MASS-TREND', 'claim:narrow:1'], ...}, ...}, <_pytest.monkeypatch.MonkeyPatch object at 0xffff81bc8bd0>)
+----------------------------- Captured stderr call -----------------------------
+2026-12-01 11:54:42.582 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call -------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+______ test_population_method_gap_does_not_suggest_more_training_records _______
+tests/knowledge/test_missing_evidence_guidance.py:56: in test_population_method_gap_does_not_suggest_more_training_records
+    assert '先补充连续记录后再比较' not in item['explanation']['summary']
+E   AssertionError: assert '先补充连续记录后再比较' not in '当前证据不足，先补充连续记录后再比较。'
+E     
+E     '先补充连续记录后再比较' is contained here:
+E       当前证据不足，先补充连续记录后再比较。
+_ test_usage_gap_is_from_matching_reviewed_source_and_is_not_solved_by_records _
+tests/knowledge/test_missing_evidence_guidance.py:78: in test_usage_gap_is_from_matching_reviewed_source_and_is_not_solved_by_records
+    assert '当前用途受来源使用许可限制' in shown(item, monkeypatch)
+E   AssertionError: assert '当前用途受来源使用许可限制' in '**依据查询结果**\n设备报告总能量\n下一步：在相近记录条件下继续观察，并核对变化日期对应的训练与主观记录。\n**可回答的来源部分**\n可回答的来源部分（完整证据仍不足）：ENERGY-DEVICE-TOTAL 设备报告总能量...事实与可用依据。\n以下仅覆盖列出的来源范围；完整证据仍不足，不能解释个人变化的原因。\n现有资料尚未覆盖这项指标所需的全部依据\nSynthetic chapter\n原文可供核对；是否适用于本期数据仍取决于审核、测量条件与适用范围。'
+E    +  where '**依据查询结果**\n设备报告总能量\n下一步：在相近记录条件下继续观察，并核对变化日期对应的训练与主观记录。\n**可回答的来源部分**\n可回答的来源部分（完整证据仍不足）：ENERGY-DEVICE-TOTAL 设备报告总能量...事实与可用依据。\n以下仅覆盖列出的来源范围；完整证据仍不足，不能解释个人变化的原因。\n现有资料尚未覆盖这项指标所需的全部依据\nSynthetic chapter\n原文可供核对；是否适用于本期数据仍取决于审核、测量条件与适用范围。' = shown({'metric_id': 'ENERGY-DEVICE-TOTAL', 'analysis_task': 'explain_metric', 'evidence_context': {'query_id': '037ba90762b1...ck', 'reason_code': 'network_disabled', 'evidence_ids': ['ENERGY-DEVICE-TOTAL', 'claim:legal-definition:1'], ...}, ...}, <_pytest.monkeypatch.MonkeyPatch object at 0xffff81bbdd50>)
+----------------------------- Captured stderr call -----------------------------
+2026-12-01 11:54:43.783 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call -------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+_ test_only_personal_records_missing_keeps_the_valid_record_collection_direction _
+tests/knowledge/test_missing_evidence_guidance.py:94: in test_only_personal_records_missing_keeps_the_valid_record_collection_direction
+    assert '个人记录不足' in shown(item, monkeypatch)
+E   AssertionError: assert '个人记录不足' in '**依据查询结果**\n**可能的解释**\n同负荷次数变化\n下一步：在相近记录条件下继续观察，并核对变化日期对应的训练与主观记录。\nSTR-12 同负荷次数变化. 在明确相同负荷和条件下，完成次数的变化。 两次原始次数差可直接报...以下是来源支持的一般解释，不能据此确认本次变化的原因。\n未开启解释联网授权，当前使用本地事实与可用依据。\nSynthetic chapter\nSynthetic\n原文可供核对；是否适用于本期数据仍取决于审核、测量条件与适用范围。'
+E    +  where '**依据查询结果**\n**可能的解释**\n同负荷次数变化\n下一步：在相近记录条件下继续观察，并核对变化日期对应的训练与主观记录。\nSTR-12 同负荷次数变化. 在明确相同负荷和条件下，完成次数的变化。 两次原始次数差可直接报...以下是来源支持的一般解释，不能据此确认本次变化的原因。\n未开启解释联网授权，当前使用本地事实与可用依据。\nSynthetic chapter\nSynthetic\n原文可供核对；是否适用于本期数据仍取决于审核、测量条件与适用范围。' = shown({'metric_id': 'STR-12', 'analysis_task': 'explain_metric', 'evidence_context': {'query_id': '0020d00616b210606b042cb3f... 'source': 'local_fallback', 'reason_code': 'network_disabled', 'evidence_ids': ['STR-12', 'claim:first:1'], ...}, ...}, <_pytest.monkeypatch.MonkeyPatch object at 0xffff81b5d990>)
+----------------------------- Captured stderr call -----------------------------
+2026-12-01 11:54:44.850 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call -------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+=========================== short test summary info ============================
+FAILED tests/knowledge/test_missing_evidence_guidance.py::test_definition_gap_points_to_definition_review_and_preserves_legal_part[STR-12-assigned0-types0]
+FAILED tests/knowledge/test_missing_evidence_guidance.py::test_definition_gap_points_to_definition_review_and_preserves_legal_part[BODY-MASS-TREND-assigned1-types1]
+FAILED tests/knowledge/test_missing_evidence_guidance.py::test_population_method_gap_does_not_suggest_more_training_records
+FAILED tests/knowledge/test_missing_evidence_guidance.py::test_usage_gap_is_from_matching_reviewed_source_and_is_not_solved_by_records
+FAILED tests/knowledge/test_missing_evidence_guidance.py::test_only_personal_records_missing_keeps_the_valid_record_collection_direction
+5 failed in 5.32s

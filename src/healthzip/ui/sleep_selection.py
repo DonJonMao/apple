@@ -26,7 +26,21 @@ def render_sleep_selection(repo, analysis):
     options = analysis.get("sleep_options", {})
     streams = {row["stream_id"]: row for row in options.get("streams", [])}
     with st.expander("声明睡眠片段与主睡眠"):
-        st.caption("逐晚明确边界、归属日期和记录来源。不会把最长片段或多晚总和自动叫作主睡眠；未覆盖时段保持未知。")
+        st.caption("逐晚明确边界、归属日期和记录来源。确认并保存的这段主睡眠将用于后续训练回顾；选择、浏览或添加草稿不会改变报告输入。主睡眠身份不证明整夜记录完整。")
+        from healthzip.db.sleep_selection import confirmations_as_of, withdraw_confirmation
+        confirmations = [item for item in confirmations_as_of(repo, _now().isoformat(), analysis["timezone"])
+                         if item["status"] == "confirmed"]
+        if confirmations:
+            with st.expander("已保存的逐晚主睡眠确认"):
+                st.dataframe([{"归属日期": item["attribution_date"], "确认保存时间": item["saved_at"],
+                    "片段起点": item["declaration"]["start"], "片段终点": item["declaration"]["end"]}
+                    for item in confirmations], hide_index=True)
+                night = st.selectbox("需要撤回确认的夜晚", [item["attribution_date"] for item in confirmations],
+                    index=None, key="analysis_sleep_withdraw_night", placeholder="选择一晚")
+                if st.button("撤回该晚已保存的主睡眠确认", key="analysis_sleep_withdraw", disabled=night is None):
+                    withdraw_confirmation(repo, night, analysis["timezone"], saved_at=_now().isoformat())
+                    st.success("该晚确认已撤回；只影响后续符合截止时间的新回顾，原冻结报告保留。")
+                    st.rerun()
         if not streams:
             if st.session_state.get("analysis_sleep_declarations"):
                 st.warning("当前窗口已没有可用睡眠来源，原草稿已失效；请重新选择窗口和来源后声明。")
@@ -102,17 +116,18 @@ def render_sleep_selection(repo, analysis):
             st.rerun()
         selection = {"stream_id": stream_id, "episodes": episodes, "main_episode_id": main_id}
         signature = canonical_hash({"base": analysis["data_hash"], "selection": selection})
-        st.caption("保存会按当前声明时间生成一份新分析，原快照保留。截止时点更新可能改变滚动窗口及周/月边界；若新窗口不含所选片段，将保留原结果并提示。声明不会被回填成过去当时已知。")
+        st.caption("保存生成新分析；所选主睡眠会替换该归属夜当前保存的确认，其他夜晚保留。主睡眠留空仅保存片段分析，不修改逐晚确认。清除草稿不会撤回已保存确认。声明不会回填成过去当时已知。")
         if st.button("保存声明并生成当前分析", key="analysis_sleep_submit", disabled=not episodes):
             from healthzip.analytics.v13 import analyze, persist
-            cutoff = max(instant(analysis["cutoff_time"]), _now()).isoformat()
+            saved_at = _now().isoformat()
+            cutoff = max(instant(analysis["cutoff_time"]), instant(saved_at)).isoformat()
             result = analyze(repo, window_days=analysis.get("window_days", 30), cutoff_time=cutoff,
                 timezone_name=analysis["timezone"], period=analysis.get("period"),
                 context={**analysis.get("selection_context", {}), "sleep_selection": selection})
             if not result["sleep_selection"]["accepted"]:
                 st.warning("本次声明尚不能生成新结果，原分析保留：" + "；".join(result["sleep_selection"]["reason_codes"]))
             else:
-                run_id = persist(repo, result)
+                run_id = persist(repo, result, sleep_confirmation_saved_at=saved_at)
                 from healthzip.ui.preferences import save_preferences
                 save_preferences(repo.path, sleep_analysis_id=run_id)
                 st.session_state["analysis_sleep_result"] = result

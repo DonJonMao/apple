@@ -1,0 +1,34 @@
+FFFFF                                                                    [100%]
+=================================== FAILURES ===================================
+_ test_definition_gap_points_to_definition_review_and_preserves_legal_part[STR-12-assigned0-types0] _
+tests/knowledge/test_missing_evidence_guidance.py:37: in test_definition_gap_points_to_definition_review_and_preserves_legal_part
+    gap = next(g for g in item['evidence_context']['evidence_gaps'] if g.get('evidence_type') == 'measurement_definition')
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'evidence_gaps'
+_ test_definition_gap_points_to_definition_review_and_preserves_legal_part[BODY-MASS-TREND-assigned1-types1] _
+tests/knowledge/test_missing_evidence_guidance.py:37: in test_definition_gap_points_to_definition_review_and_preserves_legal_part
+    gap = next(g for g in item['evidence_context']['evidence_gaps'] if g.get('evidence_type') == 'measurement_definition')
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'evidence_gaps'
+______ test_population_method_gap_does_not_suggest_more_training_records _______
+tests/knowledge/test_missing_evidence_guidance.py:55: in test_population_method_gap_does_not_suggest_more_training_records
+    gap = next(g for g in item['evidence_context']['evidence_gaps'] if g.get('field') == 'population')
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'evidence_gaps'
+_ test_usage_gap_is_from_matching_reviewed_source_and_is_not_solved_by_records _
+tests/knowledge/test_missing_evidence_guidance.py:76: in test_usage_gap_is_from_matching_reviewed_source_and_is_not_solved_by_records
+    gap = next(g for g in item['evidence_context']['evidence_gaps'] if g['kind'] == 'usage_rights')
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'evidence_gaps'
+_ test_only_personal_records_missing_keeps_the_valid_record_collection_direction _
+tests/knowledge/test_missing_evidence_guidance.py:92: in test_only_personal_records_missing_keeps_the_valid_record_collection_direction
+    assert not item['evidence_context']['evidence_gaps']
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'evidence_gaps'
+=========================== short test summary info ============================
+FAILED tests/knowledge/test_missing_evidence_guidance.py::test_definition_gap_points_to_definition_review_and_preserves_legal_part[STR-12-assigned0-types0]
+FAILED tests/knowledge/test_missing_evidence_guidance.py::test_definition_gap_points_to_definition_review_and_preserves_legal_part[BODY-MASS-TREND-assigned1-types1]
+FAILED tests/knowledge/test_missing_evidence_guidance.py::test_population_method_gap_does_not_suggest_more_training_records
+FAILED tests/knowledge/test_missing_evidence_guidance.py::test_usage_gap_is_from_matching_reviewed_source_and_is_not_solved_by_records
+FAILED tests/knowledge/test_missing_evidence_guidance.py::test_only_personal_records_missing_keeps_the_valid_record_collection_direction
+5 failed in 1.43s

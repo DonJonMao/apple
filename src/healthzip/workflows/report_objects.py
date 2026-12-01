@@ -181,6 +181,11 @@ def compact_sleep_strength(metric):
         "unit", "data_status", "evidence_status", "valid_n", "total_n", "n_sessions",
         "count_domain", "reason_codes", "assumptions", "limitations", "knowledge_receipt"}}
     preview["value"] = {key: item for key, item in value.items() if key in {"summary", "contract"}}
+    if "sleep_declaration_audit" in value:
+        preview["value"]["sleep_declaration_audit"] = [{key: item for key, item in audit.items()
+            if key in {"version", "selection_id", "analysis_run_id", "attribution_date", "timezone",
+                "saved_at", "status", "accepted", "reason_codes"}}
+            for audit in value["sleep_declaration_audit"]]
     preview["value"]["groups"] = [{key: item for key, item in group.items() if key in {
         "fact_id", "series_id", "title", "exercise", "position", "load", "load_basis", "unit",
         "summary", "candidate_session_count", "paired_session_count", "distinct_sleep_nights",

@@ -1,0 +1,41 @@
+FF.FF                                                                    [100%]
+=================================== FAILURES ===================================
+________ test_old_summary_count_is_not_an_original_sample_count[False] _________
+tests/integration/test_final_report_reading_boundaries.py:35: in test_old_summary_count_is_not_an_original_sample_count
+    assert "已保存计数 n=4" in label
+E   AssertionError: assert '已保存计数 n=4' in '保留 1 个原值点；原记录、睡眠事件与来源引用保留于完整依据，未据缺少单列字段推断事件数。'
+_________ test_old_summary_count_is_not_an_original_sample_count[True] _________
+tests/integration/test_final_report_reading_boundaries.py:35: in test_old_summary_count_is_not_an_original_sample_count
+    assert "已保存计数 n=4" in label
+E   AssertionError: assert '已保存计数 n=4' in '保留 1 个原值点；原记录、睡眠事件与来源引用保留于完整依据，未据缺少单列字段推断事件数。'
+_____ test_legacy_day_page_names_the_saved_summary_and_preserves_old_bytes _____
+tests/integration/test_final_report_reading_boundaries.py:75: in test_legacy_day_page_names_the_saved_summary_and_preserves_old_bytes
+    assert "冻结日代表值" in visible
+E   assert '冻结日代表值' in '旧复盘\n当前查看：日静息心率\n每个点保留实际样本或来源发布点；点选后核对本报告冻结的原值、测量时间与匹配睡眠区间。\n完整日标记未单列，参与比较情况见本组冻结覆盖。\n保留 1 个原值点；原记录、睡眠事件与来源引用保留于完整依据，...c9" data-hz-body-point-record-refs="" data-hz-body-point-original-count="1"></span>\n2026-11-17 · 本报告冻结保存的身体原记录\n# 旧复盘'
+----------------------------- Captured stderr call -----------------------------
+2026-12-01 11:49:54.691 WARNING streamlit.runtime.scriptrunner_utils.script_run_context: Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-01 11:49:55.678 Please replace `use_container_width` with `width`.
+
+`use_container_width` will be removed after 2025-12-31.
+
+For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'`.
+------------------------------ Captured log call -------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+WARNING  streamlit.deprecation_util:deprecation_util.py:81 Please replace `use_container_width` with `width`.
+
+`use_container_width` will be removed after 2025-12-31.
+
+For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'`.
+_ test_common_sleep_limits_print_once_without_merging_original_positions_or_windows _
+tests/integration/test_final_report_reading_boundaries.py:94: in test_common_sleep_limits_print_once_without_merging_original_positions_or_windows
+    assert section.count(limitation) == 1, (limitation, section.count(limitation))
+E   AssertionError: ('固定前24实际小时召回；优先唯一已声明主睡眠，否则仅唯一未分类观测事件；小睡不替代主睡眠。', 6)
+E   assert 6 == 1
+E    +  where 6 = <built-in method count of str object at 0x1a0e9590>('固定前24实际小时召回；优先唯一已声明主睡眠，否则仅唯一未分类观测事件；小睡不替代主睡眠。')
+E    +    where <built-in method count of str object at 0x1a0e9590> = '\n\n\n### 本期睡眠与同条件次数\n\n观察窗 2026-11-22T16:00:00+00:00 至 2026-11-29T15:00:00+00:00（结束不含）；本期和多期分母分别计算。\n\n上斜史密斯卧推（单边片重 ...缺少睡眠事件、时长与分期、心率变异性 SDNN，仅描述已有维度，不将缺项当作未发生或数值下降。\n部分问题未取得当前适用且可用的已审核资料；实际记录、比较及缺失配对仍保留。撤销、冲突与未命中原因见冻结依据，不能据此补推个人原因。\n\n'.count
+=========================== short test summary info ============================
+FAILED tests/integration/test_final_report_reading_boundaries.py::test_old_summary_count_is_not_an_original_sample_count[False]
+FAILED tests/integration/test_final_report_reading_boundaries.py::test_old_summary_count_is_not_an_original_sample_count[True]
+FAILED tests/integration/test_final_report_reading_boundaries.py::test_legacy_day_page_names_the_saved_summary_and_preserves_old_bytes
+FAILED tests/integration/test_final_report_reading_boundaries.py::test_common_sleep_limits_print_once_without_merging_original_positions_or_windows
+4 failed, 1 passed in 2.34s

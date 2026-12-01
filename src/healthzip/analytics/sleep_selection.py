@@ -77,6 +77,12 @@ def selected_sleep_metrics(records, window, selection):
                 raise ValueError("sleep_declaration_outside_analysis_window")
             if instant(item["end"]) > instant(window.cutoff_time):
                 raise ValueError("sleep_declaration_endpoint_after_cutoff")
+            if source is not None:
+                current_revisions = {row["record_id"]: row["revision_sha256"] for row in source["observations"]
+                    if row["start"] and instant(row["start"]) < instant(item["end"])
+                    and instant(row["end"]) > instant(item["start"])}
+                if current_revisions != item.get("source_revisions"):
+                    raise ValueError("sleep_source_revisions_changed_reconfirmation_required")
             current = declare_episode(options, selection.get("stream_id"), start=item["start"], end=item["end"],
                 attribution_date=item["attribution_date"], declared_at=item["declared_at"])
             if current["source_revisions"] != item.get("source_revisions") or current["id"] != item.get("id"):
@@ -115,3 +121,65 @@ def selected_sleep_metrics(records, window, selection):
             metric["reason_codes"] = list(dict.fromkeys(metric["reason_codes"] + audit["reason_codes"]))
         metrics[identity] = metric
     return metrics, audit
+
+
+def saved_main_sleep_episodes(repo, records, window, episodes):
+    """Apply only explicit, cutoff-visible saves; validate every source revision.
+
+    The scoped report adapter and the canonical analysis adapter add different
+    row headers. Recreate the canonical ``raw_id`` header before using the same
+    declaration validator; the underlying source payload stays unchanged.
+    """
+    from healthzip.db.sleep_selection import confirmations_as_of
+
+    canonical = [{**row, "raw_id": row.get("raw_id", int(str(row["id"]).split(":")[-1]))} for row in records]
+    visible = _observations(canonical, window)
+    output, audits = list(episodes), []
+    for confirmation in confirmations_as_of(repo, window.cutoff_time, window.timezone):
+        declaration = confirmation["declaration"]
+        if (instant(declaration["end"]) <= instant(window.start)
+                or instant(declaration["start"]) >= instant(window.end)):
+            continue
+        receipt = {**confirmation, "accepted": False, "reason_codes": []}
+        if confirmation["status"] == "withdrawn":
+            receipt["reason_codes"] = ["saved_main_sleep_confirmation_withdrawn"]
+            audits.append(receipt)
+            continue
+        selection = {"stream_id": declaration["stream_id"], "episodes": [declaration],
+                     "main_episode_id": declaration["id"]}
+        metrics, audit = selected_sleep_metrics(canonical, window, selection)
+        receipt.update(accepted=audit["accepted"], reason_codes=audit["reason_codes"])
+        audits.append(receipt)
+        if not audit["accepted"]:
+            continue
+        source = audit["source"]
+        source_rows = [row for row in visible if row["_source_id"] in declaration["source_revisions"]]
+        first, last = instant(declaration["start"]), instant(declaration["end"])
+        exact = next((episode for episode in output if episode["protocol"] == source["stream_key"]
+            and instant(episode["event_start"]) == first and instant(episode["event_end"]) == last
+            and set(episode["source_record_ids"]) == set(declaration["source_revisions"])
+            and episode["classification"] == "main" and episode["episode_complete"] is True), None)
+        output = [episode for episode in output if not (episode["protocol"] == source["stream_key"]
+            and instant(episode["event_start"]) < last and instant(episode["event_end"]) > first)]
+        metric = metrics["STATE-SLEEP-MAIN"]
+        value = metric["value"]
+        episode = exact or {"episode_id": "user-confirmed-sleep:" + confirmation["selection_id"],
+            "date": declaration["attribution_date"], "protocol": source["stream_key"], "source_id": str(tuple(source["stream_key"])),
+            "event_start": declaration["start"], "event_end": declaration["end"],
+            "observed_start": declaration["start"], "observed_end": declaration["end"],
+            "actual_wake_time": None, "end_uncertainty": "recording_may_have_stopped",
+            "classification": "main", "episode_complete": False, "declaration": declaration,
+            "completeness_basis": "user_confirmation_identifies_fragment_not_complete_night",
+            "event_time_precision": "instant", "historical_visibility_unknown": any(
+                "unknown" in str(row.get("temporal_provenance", "")) for row in source_rows),
+            "value": value["observed_minutes"], "unit": "min", "intervals": value.get("intervals", []),
+            "source_record_ids": list(declaration["source_revisions"]), "n": len(source_rows),
+            "source_revisions": [{"record_ref": row["_source_id"], "source_record_id": row.get("source_record_id"),
+                "available_at": row.get("available_at"), "revision_sha256": declaration["source_revisions"][row["_source_id"]]}
+                for row in source_rows],
+            "available_at": max((row["available_at"] for row in source_rows), key=instant),
+            "source_conflicts": [], "conflicts": [], "statistics_version": VERSION}
+        output.append({**episode, "user_confirmation": {**declaration,
+            "saved_at": confirmation["saved_at"], "analysis_run_id": confirmation["analysis_run_id"],
+            "selection_id": confirmation["selection_id"], "selection_version": confirmation["version"]}})
+    return sorted(output, key=lambda item: (instant(item["event_end"]), str(item["protocol"]))), audits

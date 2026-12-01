@@ -1,0 +1,519 @@
+{
+  "entry": "normal explain_metric -> actual _show_reviewed_result AppTest renderer",
+  "same_Gold_2_context": true,
+  "release_id": "v15-benchmark-corpus-2",
+  "k": 6,
+  "external_models": 0,
+  "cases": [
+    {
+      "case_id": "bodyweight-dynamic",
+      "metric_id": "BODY-MASS-TREND",
+      "status": "insufficient_evidence",
+      "evidence_gaps": [
+        {
+          "kind": "missing_evidence_type",
+          "evidence_type": "measurement_definition",
+          "reason": "no_selected_applicable_complete_reviewed_group"
+        }
+      ],
+      "visible_guidance": [
+        {
+          "kind": "definition_review",
+          "message": "尚缺这项指标具体测量定义的适用审核依据；应补相应定义与测量方法审核，增加训练记录不能补足这类依据。",
+          "basis": [
+            {
+              "kind": "missing_evidence_type",
+              "evidence_type": "measurement_definition",
+              "reason": "no_selected_applicable_complete_reviewed_group"
+            }
+          ]
+        },
+        {
+          "kind": "personal_records",
+          "message": "个人记录也不足；记录缺项与上述资料审核、适用范围或许可缺项相互独立。",
+          "basis": [
+            {
+              "data_status": "insufficient",
+              "reason_codes": [
+                "comparable_body_mass_observations_missing"
+              ],
+              "valid_n": 0
+            }
+          ]
+        }
+      ],
+      "ordinary_summary": "可回答的来源部分（完整证据仍不足）：Hall等（E1）将体重变化与摄入和消耗之间的能量不平衡联系起来，并指出静态体重换算忽略体重改变后的生理适应；不能把固定能量密度当作所有人的长期线性体重变化规律。 适用范围：{\"inference\": \"dynamic_energy_balance_background\", \"population\": \"adults\"}；可回答的来源部分（完整证据仍不足）：E1 指出，评估饮食造成的能量缺口需要了解维持基线体重的能量需要，而自由生活条件下基线需要的不确定性会限制对个人体重轨迹的精确预测。 适用范围：{\"inference\": \"baseline_information_requirement\", \"population\": \"adults\"}；尚缺这项指标具体测量定义的适用审核依据；应补相应定义与测量方法审核，增加训练记录不能补足这类依据。；个人记录也不足；记录缺项与上述资料审核、适用范围或许可缺项相互独立。",
+      "legal_partial_source_explanations": [
+        {
+          "id": "claim:V15-CLAIM-DYNAMIC-ENERGY-BALANCE:1.5.0",
+          "title": "可回答的来源部分",
+          "status": "reviewed_partial_source_explanation",
+          "summary": "可回答的来源部分（完整证据仍不足）：Hall等（E1）将体重变化与摄入和消耗之间的能量不平衡联系起来，并指出静态体重换算忽略体重改变后的生理适应；不能把固定能量密度当作所有人的长期线性体重变化规律。 适用范围：{\"inference\": \"dynamic_energy_balance_background\", \"population\": \"adults\"}",
+          "facts": [],
+          "limitations": [
+            "该原文不是设备能量估计的校准，也未验证本产品的个人摄入反推。",
+            "不能用通用固定千卡换算直接给出个人摄入或未来减重承诺。",
+            "来源一般解释不证明个人效果，也不授予个人数值处方。"
+          ],
+          "allowed_actions": [
+            "查看原文与适用范围"
+          ],
+          "source_feature_ids": [
+            "E1:fulltext:d2c371191f2ae5ca7df2:jats-owned-text-1.4.1:s00001",
+            "E1:fulltext:d2c371191f2ae5ca7df2:jats-owned-text-1.4.1:s00002"
+          ]
+        },
+        {
+          "id": "claim:V15-CLAIM-ENERGY-BASELINE-IDENTIFIABILITY:1.5.0",
+          "title": "可回答的来源部分",
+          "status": "reviewed_partial_source_explanation",
+          "summary": "可回答的来源部分（完整证据仍不足）：E1 指出，评估饮食造成的能量缺口需要了解维持基线体重的能量需要，而自由生活条件下基线需要的不确定性会限制对个人体重轨迹的精确预测。 适用范围：{\"inference\": \"baseline_information_requirement\", \"population\": \"adults\"}",
+          "facts": [],
+          "limitations": [
+            "不证明仅凭设备报告值和体重就能唯一识别实际摄入与设备偏差。",
+            "不把原文误差百分比直接当作个人设备的置信区间。",
+            "来源一般解释不证明个人效果，也不授予个人数值处方。"
+          ],
+          "allowed_actions": [
+            "查看原文与适用范围"
+          ],
+          "source_feature_ids": [
+            "E1:fulltext:d2c371191f2ae5ca7df2:jats-owned-text-1.4.1:s00007"
+          ]
+        }
+      ],
+      "actual_page_messages_exact": true,
+      "candidate": false,
+      "original_source_text_published": false
+    },
+    {
+      "case_id": "repetitions-comparison",
+      "metric_id": "STR-12",
+      "status": "insufficient_evidence",
+      "evidence_gaps": [
+        {
+          "kind": "missing_evidence_type",
+          "evidence_type": "measurement_definition",
+          "reason": "no_selected_applicable_complete_reviewed_group"
+        }
+      ],
+      "visible_guidance": [
+        {
+          "kind": "definition_review",
+          "message": "尚缺这项指标具体测量定义的适用审核依据；应补相应定义与测量方法审核，增加训练记录不能补足这类依据。",
+          "basis": [
+            {
+              "kind": "missing_evidence_type",
+              "evidence_type": "measurement_definition",
+              "reason": "no_selected_applicable_complete_reviewed_group"
+            }
+          ]
+        },
+        {
+          "kind": "personal_records",
+          "message": "个人记录也不足；记录缺项与上述资料审核、适用范围或许可缺项相互独立。",
+          "basis": [
+            {
+              "data_status": "insufficient",
+              "reason_codes": [
+                "two_reference_observations_required"
+              ],
+              "valid_n": 0
+            }
+          ]
+        }
+      ],
+      "ordinary_summary": "可回答的来源部分（完整证据仍不足）：S6 的重复次数与%1RM模型提供群体均值、个体间差异及估计不确定性，并发现腿举与卧推之间存在差异；群体重复次数表不能直接成为某个人的确定性负荷换算。 适用范围：{\"inference\": \"group_model_scope\", \"population\": \"included_resistance_exercise_studies\"}；尚缺这项指标具体测量定义的适用审核依据；应补相应定义与测量方法审核，增加训练记录不能补足这类依据。；个人记录也不足；记录缺项与上述资料审核、适用范围或许可缺项相互独立。",
+      "legal_partial_source_explanations": [
+        {
+          "id": "claim:V15-CLAIM-REPETITIONS-POPULATION-VARIATION:1.5.0",
+          "title": "可回答的来源部分",
+          "status": "reviewed_partial_source_explanation",
+          "summary": "可回答的来源部分（完整证据仍不足）：S6 的重复次数与%1RM模型提供群体均值、个体间差异及估计不确定性，并发现腿举与卧推之间存在差异；群体重复次数表不能直接成为某个人的确定性负荷换算。 适用范围：{\"inference\": \"group_model_scope\", \"population\": \"included_resistance_exercise_studies\"}",
+          "facts": [],
+          "limitations": [
+            "不验证Epley或RIR修正式，也不从群体变异推算个人测量误差。",
+            "不同动作、负荷和用力条件不能被当作同一测试任务。",
+            "来源一般解释不证明个人效果，也不授予个人数值处方。"
+          ],
+          "allowed_actions": [
+            "查看原文与适用范围"
+          ],
+          "source_feature_ids": [
+            "S6:fulltext:e35899ff7de80b190b8d:jats-owned-text-1.4.1:s00027",
+            "S6:fulltext:e35899ff7de80b190b8d:jats-owned-text-1.4.1:s00028"
+          ]
+        }
+      ],
+      "actual_page_messages_exact": true,
+      "candidate": false,
+      "original_source_text_published": false
+    },
+    {
+      "case_id": "rir-boundary",
+      "metric_id": "STR-10",
+      "status": "insufficient_evidence",
+      "evidence_gaps": [
+        {
+          "kind": "applicability_mismatch",
+          "field": "population",
+          "reason": "scope_mismatch:population",
+          "required_context": {
+            "population": "healthy_adults"
+          },
+          "claim_ref": {
+            "claim_id": "CORE-CLAIM-RIR",
+            "version": "1.4.14"
+          },
+          "evidence_types": [
+            "scope_limit"
+          ],
+          "edge_ref": "b4f17663d1c92cf175443450b91035bbd323a6fa6adca0f1724e81c73054266b"
+        },
+        {
+          "kind": "missing_evidence_type",
+          "evidence_type": "measurement_definition",
+          "reason": "no_selected_applicable_complete_reviewed_group"
+        },
+        {
+          "kind": "missing_evidence_type",
+          "evidence_type": "method_assumptions",
+          "reason": "no_selected_applicable_complete_reviewed_group"
+        },
+        {
+          "kind": "missing_evidence_type",
+          "evidence_type": "scope_limit",
+          "reason": "no_selected_applicable_complete_reviewed_group"
+        }
+      ],
+      "visible_guidance": [
+        {
+          "kind": "applicability_review",
+          "message": "当前人群缺少适用的已审核方法依据；应补相应方法与适用范围审核，增加训练记录不能改变研究适用范围。",
+          "basis": [
+            {
+              "kind": "applicability_mismatch",
+              "field": "population",
+              "reason": "scope_mismatch:population",
+              "required_context": {
+                "population": "healthy_adults"
+              },
+              "claim_ref": {
+                "claim_id": "CORE-CLAIM-RIR",
+                "version": "1.4.14"
+              },
+              "evidence_types": [
+                "scope_limit"
+              ],
+              "edge_ref": "b4f17663d1c92cf175443450b91035bbd323a6fa6adca0f1724e81c73054266b"
+            }
+          ]
+        },
+        {
+          "kind": "definition_review",
+          "message": "尚缺这项指标具体测量定义的适用审核依据；应补相应定义与测量方法审核，增加训练记录不能补足这类依据。",
+          "basis": [
+            {
+              "kind": "missing_evidence_type",
+              "evidence_type": "measurement_definition",
+              "reason": "no_selected_applicable_complete_reviewed_group"
+            }
+          ]
+        },
+        {
+          "kind": "method_review",
+          "message": "尚缺适用于该问题的已审核方法依据；需要核对方法前提、测量协议或测量不确定性，增加训练记录不能代替方法审核。",
+          "basis": [
+            {
+              "kind": "missing_evidence_type",
+              "evidence_type": "method_assumptions",
+              "reason": "no_selected_applicable_complete_reviewed_group"
+            }
+          ]
+        },
+        {
+          "kind": "reviewed_evidence",
+          "message": "现有资料尚未覆盖该指标所需的全部用途审核；请补充与此用途匹配的依据，合法可答部分仍保留。",
+          "basis": [
+            {
+              "kind": "missing_evidence_type",
+              "evidence_type": "scope_limit",
+              "reason": "no_selected_applicable_complete_reviewed_group"
+            }
+          ]
+        },
+        {
+          "kind": "personal_records",
+          "message": "个人记录也不足；记录缺项与上述资料审核、适用范围或许可缺项相互独立。",
+          "basis": [
+            {
+              "data_status": "insufficient",
+              "reason_codes": [],
+              "valid_n": 0
+            }
+          ]
+        }
+      ],
+      "ordinary_summary": "当前人群缺少适用的已审核方法依据；应补相应方法与适用范围审核，增加训练记录不能改变研究适用范围。；尚缺这项指标具体测量定义的适用审核依据；应补相应定义与测量方法审核，增加训练记录不能补足这类依据。；尚缺适用于该问题的已审核方法依据；需要核对方法前提、测量协议或测量不确定性，增加训练记录不能代替方法审核。；现有资料尚未覆盖该指标所需的全部用途审核；请补充与此用途匹配的依据，合法可答部分仍保留。；个人记录也不足；记录缺项与上述资料审核、适用范围或许可缺项相互独立。",
+      "legal_partial_source_explanations": [],
+      "actual_page_messages_exact": true,
+      "candidate": false,
+      "original_source_text_published": false
+    },
+    {
+      "case_id": "commercial-excludes-nc-original",
+      "metric_id": "ENERGY-DEVICE-TOTAL",
+      "status": "insufficient_evidence",
+      "evidence_gaps": [
+        {
+          "kind": "usage_rights",
+          "reason": "usage_scope_not_cleared",
+          "claim_ref": {
+            "claim_id": "V15-CLAIM-ENERGY-BASELINE-IDENTIFIABILITY",
+            "version": "1.5.0"
+          },
+          "edge_ref": "1b4666318bdd53282c2c00b9052dbb9d1a1483b1e4a65e1f1badf136198e959f",
+          "usage_scope": "commercial",
+          "evidence_types": [
+            "energy_identifiability"
+          ]
+        },
+        {
+          "kind": "usage_rights",
+          "reason": "noncommercial_scope_required",
+          "claim_ref": {
+            "claim_id": "V15-CLAIM-WATCH-ENERGY-UNCERTAINTY",
+            "version": "1.5.0"
+          },
+          "edge_ref": "1c02df379925c067eb8e75a8e94eb2bb017ed268a97b99c695f81d91829fde27",
+          "usage_scope": "commercial",
+          "evidence_types": [
+            "scope_limit"
+          ]
+        },
+        {
+          "kind": "applicability_mismatch",
+          "field": "interpretation_setting",
+          "reason": "scope_mismatch:interpretation_setting",
+          "required_context": [
+            {
+              "field": "interpretation_setting",
+              "op": "eq",
+              "origin": "source_scope",
+              "value": "clinical_investigation"
+            }
+          ],
+          "claim_ref": {
+            "claim_id": "V15-CLAIM-DHT-FIT-FOR-PURPOSE",
+            "version": "1.5.0"
+          },
+          "evidence_types": [
+            "scope_limit"
+          ],
+          "edge_ref": "31a31b8539f049c32fc53564460fc6b34f2e278840fce353079caeeb58fff2ab"
+        },
+        {
+          "kind": "usage_rights",
+          "reason": "usage_scope_not_cleared",
+          "claim_ref": {
+            "claim_id": "V15-CLAIM-DYNAMIC-ENERGY-BALANCE",
+            "version": "1.5.0"
+          },
+          "edge_ref": "a8f19689ca4d2f5bc1393116efd62f843c794afed1da493b9e882ea6ffface12",
+          "usage_scope": "commercial",
+          "evidence_types": [
+            "scope_limit"
+          ]
+        },
+        {
+          "kind": "missing_context",
+          "field": "knowledge_comparison_scope",
+          "reason": "missing_context:knowledge_comparison_scope",
+          "required_context": [
+            {
+              "field": "knowledge_comparison_scope",
+              "op": "eq",
+              "origin": "product_scope",
+              "value": "historical_energy_rules"
+            }
+          ],
+          "claim_ref": {
+            "claim_id": "V15-CLAIM-NIH-2006-HISTORICAL-STATIC-ENERGY-RULE",
+            "version": "1.5.0"
+          },
+          "evidence_types": [
+            "scope_limit"
+          ],
+          "edge_ref": "d93e6503d02d373d8f22d667ad62bcb377c52c3732f71f5fc93beda7a9b4c715"
+        },
+        {
+          "kind": "missing_evidence_type",
+          "evidence_type": "energy_identifiability",
+          "reason": "no_selected_applicable_complete_reviewed_group"
+        },
+        {
+          "kind": "missing_evidence_type",
+          "evidence_type": "scope_limit",
+          "reason": "no_selected_applicable_complete_reviewed_group"
+        }
+      ],
+      "visible_guidance": [
+        {
+          "kind": "usage_rights",
+          "message": "当前用途受来源使用许可限制；应核对此用途的许可或选择获准来源，增加训练记录不能解除许可限制。",
+          "basis": [
+            {
+              "kind": "usage_rights",
+              "reason": "usage_scope_not_cleared",
+              "claim_ref": {
+                "claim_id": "V15-CLAIM-ENERGY-BASELINE-IDENTIFIABILITY",
+                "version": "1.5.0"
+              },
+              "edge_ref": "1b4666318bdd53282c2c00b9052dbb9d1a1483b1e4a65e1f1badf136198e959f",
+              "usage_scope": "commercial",
+              "evidence_types": [
+                "energy_identifiability"
+              ]
+            },
+            {
+              "kind": "usage_rights",
+              "reason": "noncommercial_scope_required",
+              "claim_ref": {
+                "claim_id": "V15-CLAIM-WATCH-ENERGY-UNCERTAINTY",
+                "version": "1.5.0"
+              },
+              "edge_ref": "1c02df379925c067eb8e75a8e94eb2bb017ed268a97b99c695f81d91829fde27",
+              "usage_scope": "commercial",
+              "evidence_types": [
+                "scope_limit"
+              ]
+            },
+            {
+              "kind": "usage_rights",
+              "reason": "usage_scope_not_cleared",
+              "claim_ref": {
+                "claim_id": "V15-CLAIM-DYNAMIC-ENERGY-BALANCE",
+                "version": "1.5.0"
+              },
+              "edge_ref": "a8f19689ca4d2f5bc1393116efd62f843c794afed1da493b9e882ea6ffface12",
+              "usage_scope": "commercial",
+              "evidence_types": [
+                "scope_limit"
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "applicability_review",
+          "message": "当前适用范围缺少适用的已审核方法依据；应补相应方法与适用范围审核，增加训练记录不能改变研究适用范围。",
+          "basis": [
+            {
+              "kind": "applicability_mismatch",
+              "field": "interpretation_setting",
+              "reason": "scope_mismatch:interpretation_setting",
+              "required_context": [
+                {
+                  "field": "interpretation_setting",
+                  "op": "eq",
+                  "origin": "source_scope",
+                  "value": "clinical_investigation"
+                }
+              ],
+              "claim_ref": {
+                "claim_id": "V15-CLAIM-DHT-FIT-FOR-PURPOSE",
+                "version": "1.5.0"
+              },
+              "evidence_types": [
+                "scope_limit"
+              ],
+              "edge_ref": "31a31b8539f049c32fc53564460fc6b34f2e278840fce353079caeeb58fff2ab"
+            }
+          ]
+        },
+        {
+          "kind": "applicability_context",
+          "message": "尚未确认所需的适用信息；请核对已记录的实际条件，不能改写个人条件来套用来源。",
+          "basis": [
+            {
+              "kind": "missing_context",
+              "field": "knowledge_comparison_scope",
+              "reason": "missing_context:knowledge_comparison_scope",
+              "required_context": [
+                {
+                  "field": "knowledge_comparison_scope",
+                  "op": "eq",
+                  "origin": "product_scope",
+                  "value": "historical_energy_rules"
+                }
+              ],
+              "claim_ref": {
+                "claim_id": "V15-CLAIM-NIH-2006-HISTORICAL-STATIC-ENERGY-RULE",
+                "version": "1.5.0"
+              },
+              "evidence_types": [
+                "scope_limit"
+              ],
+              "edge_ref": "d93e6503d02d373d8f22d667ad62bcb377c52c3732f71f5fc93beda7a9b4c715"
+            }
+          ]
+        },
+        {
+          "kind": "reviewed_evidence",
+          "message": "现有资料尚未覆盖该指标所需的全部用途审核；请补充与此用途匹配的依据，合法可答部分仍保留。",
+          "basis": [
+            {
+              "kind": "missing_evidence_type",
+              "evidence_type": "energy_identifiability",
+              "reason": "no_selected_applicable_complete_reviewed_group"
+            },
+            {
+              "kind": "missing_evidence_type",
+              "evidence_type": "scope_limit",
+              "reason": "no_selected_applicable_complete_reviewed_group"
+            }
+          ]
+        },
+        {
+          "kind": "personal_records",
+          "message": "个人记录也不足；记录缺项与上述资料审核、适用范围或许可缺项相互独立。",
+          "basis": [
+            {
+              "data_status": "insufficient",
+              "reason_codes": [
+                "same_date_stream_and_interval_components_only",
+                "workout_not_added_again",
+                "no_TEF_multiplier",
+                "device_report_not_true_TEE"
+              ],
+              "valid_n": 0
+            }
+          ]
+        }
+      ],
+      "ordinary_summary": "可回答的来源部分（完整证据仍不足）：INTERLIVE（E8）区分间接测热、直接测热和双标水等能量消耗测量方法；双标水反映自由生活总能量消耗，活动能量消耗还需扣除静息能量估计。设备给出的同名字段不能因此被视作已完成准则验证。 适用范围：{\"device_scope\": \"consumer_wearable_validation_context\", \"inference\": \"criterion_measure_definition\"}；当前用途受来源使用许可限制；应核对此用途的许可或选择获准来源，增加训练记录不能解除许可限制。；当前适用范围缺少适用的已审核方法依据；应补相应方法与适用范围审核，增加训练记录不能改变研究适用范围。；尚未确认所需的适用信息；请核对已记录的实际条件，不能改写个人条件来套用来源。；现有资料尚未覆盖该指标所需的全部用途审核；请补充与此用途匹配的依据，合法可答部分仍保留。；个人记录也不足；记录缺项与上述资料审核、适用范围或许可缺项相互独立。",
+      "legal_partial_source_explanations": [
+        {
+          "id": "claim:V15-CLAIM-ENERGY-MEASUREMENT-DEFINITION:1.5.0",
+          "title": "可回答的来源部分",
+          "status": "reviewed_partial_source_explanation",
+          "summary": "可回答的来源部分（完整证据仍不足）：INTERLIVE（E8）区分间接测热、直接测热和双标水等能量消耗测量方法；双标水反映自由生活总能量消耗，活动能量消耗还需扣除静息能量估计。设备给出的同名字段不能因此被视作已完成准则验证。 适用范围：{\"device_scope\": \"consumer_wearable_validation_context\", \"inference\": \"criterion_measure_definition\"}",
+          "facts": [],
+          "limitations": [
+            "不建立当前Apple Watch型号的有效性或个人校正。",
+            "不授权基于活动能量或设备总量推断个人绝对摄入。",
+            "来源一般解释不证明个人效果，也不授予个人数值处方。"
+          ],
+          "allowed_actions": [
+            "查看原文与适用范围"
+          ],
+          "source_feature_ids": [
+            "E8:fulltext:4b2c09ef8d2d7f6ef9f9:jats-owned-text-1.4.1:s00010"
+          ]
+        }
+      ],
+      "actual_page_messages_exact": true,
+      "candidate": false,
+      "original_source_text_published": false
+    }
+  ]
+}

@@ -102,6 +102,9 @@ test('ordinary history keeps previous conditions and effort boundaries while adv
   h.snapshot.advice = {instance_id: 'original-instance', issuance_phase: 'in_training_update',
     selected_exercise_phase: 'before_first_recorded_set',
     issuance_context_text: '本场训练已开始，动作 B 的首组尚未开始。',
+    observation_scope: {selected_instance_id: 'original-instance', selected_instance_record_ids: [],
+      session_started_record_ids: ['other-instance-set'], same_action_restriction_record_ids: ['other-instance-set'],
+      unassigned_same_action_record_ids: []},
     created_at: '2026-11-20T18:05:00+08:00', issued_at: '2026-11-20T18:05:00+08:00',
     groups: [], body_reading: [{title: '向前 24 小时已观察睡眠', unit: 'min', valid_n: 1, total_n: 1,
       source_record_ids: ['health_sample:synthetic-1'], observations: [{value: 420, at: null,
@@ -109,8 +112,17 @@ test('ordinary history keeps previous conditions and effort boundaries while adv
   h.acknowledge('advice');
   assert.match(h.html(), /训练中更新/);
   assert.match(h.html(), /本场训练已开始，动作 B 的首组尚未开始/);
+  assert.match(h.html(), /当前这次动作已开始 0 组；本场训练已开始 1 组/);
+  assert.match(h.html(), /data-selected-record-ids="" data-session-record-ids="other-instance-set"/);
   assert.match(h.html(), /420 min/);
   assert.match(h.html(), /health_sample:synthetic-1/);
+  h.snapshot.advice.observation_scope.unassigned_same_action_record_ids = ['legacy-unassigned-set'];
+  h.snapshot.advice.selected_exercise_phase = 'unknown_instance_assignment';
+  h.snapshot.advice.issuance_context_text = '当前这次暂无可确认的已开始组，部分同动作记录的实例归属未知。';
+  h.acknowledge('advice');
+  assert.match(h.html(), /当前这次动作可确认已开始 0 组/);
+  assert.match(h.html(), /另有 1 条同动作记录缺少实例身份/);
+  assert.doesNotMatch(h.html(), /首组尚未开始/);
 });
 
 test('one selection returns to training, expands the acknowledged action and preserves inputs', () => {

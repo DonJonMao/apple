@@ -1,6 +1,21 @@
 -- Baseline tables. Repository._migrate_schema applies v2 and v1.3 additions atomically.
 PRAGMA foreign_keys=ON;
 CREATE TABLE IF NOT EXISTS schema_meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+-- Explicit confirmations are independent of browsing/analysis snapshots. The
+-- latest visible event applies to one local night, across source replacements.
+CREATE TABLE IF NOT EXISTS sleep_main_selection (
+    selection_seq INTEGER PRIMARY KEY,
+    selection_id TEXT NOT NULL UNIQUE,
+    attribution_date TEXT NOT NULL,
+    timezone TEXT NOT NULL,
+    saved_at TEXT NOT NULL,
+    status TEXT NOT NULL CHECK(status IN ('confirmed','withdrawn')),
+    analysis_run_id TEXT,
+    declaration_json TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS sleep_main_selection_night
+    ON sleep_main_selection(timezone,attribution_date,selection_seq DESC);
+INSERT OR IGNORE INTO schema_meta(key,value) VALUES('sleep_selection_version','0');
 INSERT OR IGNORE INTO schema_meta(key,value) VALUES ('schema_version','1');
 CREATE TABLE IF NOT EXISTS import_batch (
  id INTEGER PRIMARY KEY, file_sha256 TEXT NOT NULL, file_name TEXT, file_size_bytes INTEGER,

@@ -1,0 +1,17 @@
+........................................................................ [ 18%]
+........................................................................ [ 37%]
+........................................................................ [ 55%]
+..........F............................................................. [ 74%]
+........................................................................ [ 93%]
+..........................                                               [100%]
+=================================== FAILURES ===================================
+___ test_explicit_claim_dependency_is_complete_current_and_acyclic[verified] ___
+tests/knowledge/test_v15_ranked_coverage.py:208: in test_explicit_claim_dependency_is_complete_current_and_acyclic
+    product.explain_metric(kb, "STR-12", "strength", metric_result(), context, mode="lexical", k=2)
+src/healthzip/knowledge/product.py:89: in explain_metric
+    explanation['limitations'] = list(dict.fromkeys([*explanation['limitations'], *messages]))
+                                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'limitations'
+=========================== short test summary info ============================
+FAILED tests/knowledge/test_v15_ranked_coverage.py::test_explicit_claim_dependency_is_complete_current_and_acyclic[verified]
+1 failed, 385 passed in 96.82s (0:01:36)

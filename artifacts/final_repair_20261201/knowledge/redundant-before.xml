@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="2" time="1.199" timestamp="2026-12-01T12:16:54.158715+08:00" hostname="SNXA-ZS-POD1-3203-0G23-GPU-KunTaiA924-30"><testcase classname="tests.knowledge.test_missing_evidence_guidance" name="test_rejected_redundant_definition_does_not_explain_a_missing_method[rights]" time="0.163"><failure message="assert not True&#10; +  where True = any(&lt;generator object test_rejected_redundant_definition_does_not_explain_a_missing_method.&lt;locals&gt;.&lt;genexpr&gt; at 0xffffb442e740&gt;)">kb = &lt;healthzip.knowledge.workbench.KnowledgeWorkbench object at 0xffffb4435610&gt;
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0xffffb4450490&gt;
+rejection = 'rights'
+
+    @pytest.mark.parametrize('rejection', ['rights', 'population'])
+    def test_rejected_redundant_definition_does_not_explain_a_missing_method(kb, monkeypatch, rejection):
+        mid = 'STR-12'
+        _, legal = narrow(kb, mid, ['measurement_definition'], identity='legal-definition', assigned=['strength'])
+        conditions = ([{'field': 'population', 'op': 'eq', 'value': 'healthy_adults', 'origin': 'source_scope'}]
+            if rejection == 'population' else None)
+        version, _ = narrow(kb, mid, ['measurement_definition'], identity='redundant-definition',
+            assigned=['strength'], conditions=conditions)
+        if rejection == 'rights':
+            kb.lib.sources.execute('UPDATE version SET rights_json=? WHERE version_id=?',
+                (json.dumps({'index_allowed': True, 'license_id': 'CC-BY-NC-4.0'}), version))
+            kb.lib.sources.commit()
+        context = {**CONTEXT, 'usage_scope': 'commercial', 'population': 'adult_athletes'}
+        item = explain_metric(kb, mid, 'explain_metric', result(mid), context)
+        evidence = item['evidence_context']
+        missing = {gap['evidence_type'] for gap in evidence['evidence_gaps'] if gap['kind'] == 'missing_evidence_type'}
+        assert missing == {'method_assumptions', 'scope_limit'}
+&gt;       assert not any(gap['kind'] in {'usage_rights', 'applicability_mismatch'} for gap in evidence['evidence_gaps'])
+E       assert not True
+E        +  where True = any(&lt;generator object test_rejected_redundant_definition_does_not_explain_a_missing_method.&lt;locals&gt;.&lt;genexpr&gt; at 0xffffb442e740&gt;)
+
+tests/knowledge/test_missing_evidence_guidance.py:133: AssertionError</failure></testcase><testcase classname="tests.knowledge.test_missing_evidence_guidance" name="test_rejected_redundant_definition_does_not_explain_a_missing_method[population]" time="0.135"><failure message="assert not True&#10; +  where True = any(&lt;generator object test_rejected_redundant_definition_does_not_explain_a_missing_method.&lt;locals&gt;.&lt;genexpr&gt; at 0xffffb436adc0&gt;)">kb = &lt;healthzip.knowledge.workbench.KnowledgeWorkbench object at 0xffffb4181110&gt;
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0xffffb446ce50&gt;
+rejection = 'population'
+
+    @pytest.mark.parametrize('rejection', ['rights', 'population'])
+    def test_rejected_redundant_definition_does_not_explain_a_missing_method(kb, monkeypatch, rejection):
+        mid = 'STR-12'
+        _, legal = narrow(kb, mid, ['measurement_definition'], identity='legal-definition', assigned=['strength'])
+        conditions = ([{'field': 'population', 'op': 'eq', 'value': 'healthy_adults', 'origin': 'source_scope'}]
+            if rejection == 'population' else None)
+        version, _ = narrow(kb, mid, ['measurement_definition'], identity='redundant-definition',
+            assigned=['strength'], conditions=conditions)
+        if rejection == 'rights':
+            kb.lib.sources.execute('UPDATE version SET rights_json=? WHERE version_id=?',
+                (json.dumps({'index_allowed': True, 'license_id': 'CC-BY-NC-4.0'}), version))
+            kb.lib.sources.commit()
+        context = {**CONTEXT, 'usage_scope': 'commercial', 'population': 'adult_athletes'}
+        item = explain_metric(kb, mid, 'explain_metric', result(mid), context)
+        evidence = item['evidence_context']
+        missing = {gap['evidence_type'] for gap in evidence['evidence_gaps'] if gap['kind'] == 'missing_evidence_type'}
+        assert missing == {'method_assumptions', 'scope_limit'}
+&gt;       assert not any(gap['kind'] in {'usage_rights', 'applicability_mismatch'} for gap in evidence['evidence_gaps'])
+E       assert not True
+E        +  where True = any(&lt;generator object test_rejected_redundant_definition_does_not_explain_a_missing_method.&lt;locals&gt;.&lt;genexpr&gt; at 0xffffb436adc0&gt;)
+
+tests/knowledge/test_missing_evidence_guidance.py:133: AssertionError</failure></testcase></testsuite></testsuites>

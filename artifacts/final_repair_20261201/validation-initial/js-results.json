@@ -1,0 +1,19 @@
+[
+  {
+    "command": [
+      "node",
+      "--test",
+      "tests/training/strength_picker_events_check.cjs",
+      "tests/training/strength_calendar_keys_check.cjs"
+    ],
+    "exit_code": 0
+  },
+  {
+    "command": [
+      "node",
+      "--check",
+      "src/healthzip/ui/strength_component/workbench.js"
+    ],
+    "exit_code": 0
+  }
+]

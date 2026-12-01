@@ -1,0 +1,12 @@
+....F..........                                                          [100%]
+=================================== FAILURES ===================================
+_ test_common_sleep_limits_print_once_without_merging_original_positions_or_windows _
+tests/integration/test_final_report_reading_boundaries.py:94: in test_common_sleep_limits_print_once_without_merging_original_positions_or_windows
+    assert section.count(limitation) == 1, (limitation, section.count(limitation))
+E   AssertionError: ('固定前24实际小时召回；优先唯一已声明主睡眠，否则仅唯一未分类观测事件；小睡不替代主睡眠。', 6)
+E   assert 6 == 1
+E    +  where 6 = <built-in method count of str object at 0x2c452230>('固定前24实际小时召回；优先唯一已声明主睡眠，否则仅唯一未分类观测事件；小睡不替代主睡眠。')
+E    +    where <built-in method count of str object at 0x2c452230> = '\n\n\n### 本期睡眠与同条件次数\n\n观察窗 2026-11-22T16:00:00+00:00 至 2026-11-29T15:00:00+00:00（结束不含）；本期和多期分母分别计算。\n\n上斜史密斯卧推（单边片重 ...缺少睡眠事件、时长与分期、心率变异性 SDNN，仅描述已有维度，不将缺项当作未发生或数值下降。\n部分问题未取得当前适用且可用的已审核资料；实际记录、比较及缺失配对仍保留。撤销、冲突与未命中原因见冻结依据，不能据此补推个人原因。\n\n'.count
+=========================== short test summary info ============================
+FAILED tests/integration/test_final_report_reading_boundaries.py::test_common_sleep_limits_print_once_without_merging_original_positions_or_windows
+1 failed, 14 passed in 3.95s

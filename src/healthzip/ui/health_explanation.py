@@ -15,7 +15,7 @@ import streamlit as st
 
 from healthzip.ai.consent import NetworkConsent
 
-PROMPT_VERSION = "health-change-explanation-4"
+PROMPT_VERSION = "health-change-explanation-5"
 _EXECUTOR = ThreadPoolExecutor(max_workers=2, thread_name_prefix="healthzip-explanation")
 _JOBS: OrderedDict[str, tuple[float, Future]] = OrderedDict()
 _LOCK = threading.Lock()
@@ -190,6 +190,10 @@ def _reviewed_explanation(metrics, context, allow_network, root, *, mode="lexica
 
 
 def _missing_evidence_notes(evidence):
+    from healthzip.knowledge.product import evidence_requirement_messages
+    structured = evidence_requirement_messages(evidence)
+    if structured:
+        return [g['message'] for g in structured]
     labels = {"population": "适用人群", "measurement_protocol": "测量方法与协议",
               "srpe_scale": "整场感知强度量表", "srpe_collection": "整场评分采集时点"}
     notes = []
@@ -257,7 +261,7 @@ def _show_reviewed_result(result, extra_windows=None):
     if items and not any(item.get("explanation", {}).get("source") == "ai" for item in items):
         st.caption("本次展示本地检索依据，未生成模型回答。模型配置与联网授权可在设置中查看。")
     if not supported:
-        st.caption("当前缺少通过审核且适用的完整依据，暂不能判断变化原因。可在复盘中补充已确认的适用信息；记录与趋势继续保留。")
+        st.caption("当前缺少通过审核且适用的完整依据，暂不能判断变化原因。下面按实际缺项说明资料与个人记录各自的补充方向；记录与趋势继续保留。")
     else:
         st.markdown("**可能的解释**")
         st.caption("以下是来源支持的一般解释，不能据此确认本次变化的原因。")
@@ -288,6 +292,9 @@ def _show_reviewed_result(result, extra_windows=None):
             if text:
                 st.write(text)
         _show_measurement_explanations(item)
+        guidance = item.get('evidence_guidance', [])
+        for gap in guidance:
+            st.caption(gap['message'])
         if not allowed:
             partials = item.get('partial_source_explanations', [])
             if partials:
@@ -295,8 +302,9 @@ def _show_reviewed_result(result, extra_windows=None):
                 st.caption("以下仅覆盖列出的来源范围；完整证据仍不足，不能解释个人变化的原因。")
                 for part in partials:
                     st.write(part['summary'])
-            notes = _missing_evidence_notes(evidence)
-            st.caption("；".join(notes) if notes else "现有依据尚不足以支持本期变化的解释。")
+            if not guidance:
+                notes = _missing_evidence_notes(evidence)
+                st.caption("；".join(notes) if notes else "现有依据尚不足以支持本期变化的解释。")
             if evidence.get("evidence_spans") or evidence.get("source_metadata"):
                 _show_sources(evidence, supported=False)
             continue

@@ -1,0 +1,26 @@
+[
+  {
+    "command": [
+      ".venv/bin/ruff",
+      "check",
+      "src",
+      "app.py",
+      "tests",
+      "tools"
+    ],
+    "exit_code": 0
+  },
+  {
+    "command": [
+      "git",
+      "diff",
+      "--check",
+      "--",
+      "src",
+      "tests",
+      "tools",
+      "docs"
+    ],
+    "exit_code": 0
+  }
+]

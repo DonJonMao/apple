@@ -23,7 +23,7 @@ from healthzip.training.service import TrainingError, TrainingService
 from healthzip.workflows import WorkflowRequest, run_workflow
 from healthzip.workflows.dependencies import input_version
 
-VERSION = "current-training-2.1.1"
+VERSION = "current-training-2.1.2"
 STRATEGIES = ("double_progression", "heavier_lower_reps", "repetition_progression")
 _KNOWLEDGE_SIGNATURES = OrderedDict()
 _KNOWLEDGE_SIGNATURE_LOCK = RLock()
@@ -322,17 +322,36 @@ def current_advice(repo, instance_id, *, context_id=None, window_days=30, baseli
                     authorities.get(strategy, {"principles": [], "excluded": [{"reason": "local_knowledge_store_missing"}]}),
                     advice["context"], target_set_uuid=selected["set_uuid"])
                     for record in history["records"] or [None] for strategy in STRATEGIES]})
+    # Same-catalog observations above intentionally retain symptom and conflict
+    # restrictions. They are not the selected instance's completed performance.
     started_records = [row for row in advice["context"]["current_session_observations"]
-        if row.get("started_at") or row.get("ended_at")
-        or row.get("completion_state") in {"in_progress", "completed", "aborted", "failed"}]
+        if row.get("session_id") == instance["session_id"]
+        and row.get("session_exercise_id") == instance_id and not row.get("deleted_at")
+        and (row.get("started_at") or row.get("ended_at")
+             or row.get("completion_state") in {"in_progress", "completed", "aborted", "failed"})]
+    from healthzip.training.daily_decisions import observation
+    observation_scope = {"selected_instance_id": instance_id,
+        "selected_instance_record_ids": [row["set_uuid"] for row in started_records],
+        "session_started_record_ids": [row["set_uuid"] for row in session_started_records],
+        "same_action_restriction_record_ids": list(current_observations),
+        "unassigned_same_action_record_ids": [row["set_uuid"] for row in current_observations.values()
+            if not row.get("session_exercise_id")],
+        "same_action_use": "symptom_quality_conflict_checks_only_not_selected_instance_performance",
+        "selection_basis": "stable_session_instance_and_group_identity_as_of_issue"}
+    unknown_instance = bool(observation_scope["unassigned_same_action_record_ids"])
     payload = {"advice_id": canonical_hash([instance_id, signature]), "version": VERSION, "created_at": cutoff,
         "issued_at": cutoff,
         "issuance_phase": "in_training_update" if session_started_records else "before_first_recorded_set",
-        "selected_exercise_phase": "in_training_update" if started_records else "before_first_recorded_set",
+        "selected_exercise_phase": ("in_training_update" if started_records else
+            "unknown_instance_assignment" if unknown_instance else "before_first_recorded_set"),
         "issuance_started_record_ids": [row["set_uuid"] for row in started_records],
         "issuance_session_started_record_ids": [row["set_uuid"] for row in session_started_records],
+        "selected_instance_observations": [observation(row) for row in started_records],
+        "observation_scope": observation_scope,
         "issuance_context_text": (
-            f"本场训练已开始，{instance['exercise']['name']} 的首组尚未开始。"
+            f"本场训练已开始；当前这次{instance['exercise']['name']}尚无可确认的已开始组，部分同动作记录的实例归属未知。"
+            if unknown_instance and not started_records else
+            f"本场训练已开始，当前这次{instance['exercise']['name']}的首组尚未开始。"
             if session_started_records and not started_records else
             "本场训练和所选动作均已有开始记录。" if started_records else "本场尚无已开始的组记录。"),
         "generation_origin": "automatic_training", "user_choice": None, "input_hash": signature,

@@ -1,0 +1,67 @@
+........................................................................ [  9%]
+........................................................................ [ 19%]
+........................................................................ [ 28%]
+........................................................................ [ 38%]
+........................................................................ [ 48%]
+........................................................................ [ 57%]
+.......F......F......................................................... [ 67%]
+........................................................................ [ 77%]
+........................................................................ [ 86%]
+........................................................................ [ 96%]
+..........................                                               [100%]
+=================================== FAILURES ===================================
+__ test_initializing_empty_training_clock_does_not_mark_a_fresh_report_stale ___
+
+tmp_path = PosixPath('/tmp/pytest-of-sn_maozhifang/pytest-1356/test_initializing_empty_traini0')
+
+    def test_initializing_empty_training_clock_does_not_mark_a_fresh_report_stale(tmp_path):
+        repo = Repository(tmp_path / "clocks.sqlite")
+        before = input_version(repo, None)
+        report = make_report(repo, tmp_path)
+>       assert input_version(repo, None) == before == report["input_revision"]
+E       AssertionError: assert {'training_da...on': '0', ...} == {'advice_prof...on': '0', ...}
+E         
+E         Omitting 5 identical items, use -vv to show
+E         Right contains 1 more item:
+E         {'sleep_selection_version': '0'}
+E         Use -v to get more diff
+
+tests/integration/test_repair_report_review.py:31: AssertionError
+_ test_declared_sleep_keeps_300_minutes_and_period_450_minutes_with_explicit_identity _
+
+tmp_path = PosixPath('/tmp/pytest-of-sn_maozhifang/pytest-1356/test_declared_sleep_keeps_300_0')
+
+    def test_declared_sleep_keeps_300_minutes_and_period_450_minutes_with_explicit_identity(tmp_path):
+        from healthzip.analytics.sleep_selection import declare_episode
+        repo = Repository(tmp_path / "declared-sleep.sqlite")
+        raw = [("A", "2026-08-10 22:00:00 +0000", "2026-08-11 03:00:00 +0000"),
+               ("A", "2026-08-11 22:00:00 +0000", "2026-08-12 08:00:00 +0000"),
+               ("B", "2026-08-11 22:00:00 +0000", "2026-08-12 05:00:00 +0000")]
+        _import_xml(repo, tmp_path, [f'<Record type="HKCategoryTypeIdentifierSleepAnalysis" value="HKCategoryValueSleepAnalysisAsleepCore" '
+            f'sourceName="{source}" device="synthetic" sourceVersion="1" startDate="{start}" endDate="{end}">'
+            '<MetadataEntry key="protocol_id" value="fixed"/></Record>' for source, start, end in raw])
+        repo.conn.execute("UPDATE source_revision SET available_at='2026-08-12T09:00:00Z'")
+        repo.conn.commit()
+        original = analyze(repo, cutoff_time=CUTOFF, timezone_name="UTC", period="week")
+        options = original["sleep_options"]
+        source = next(s for s in options["streams"] if s["source_name"] == "A")
+        episode = declare_episode(options, source["stream_id"], start="2026-08-10T22:00:00Z", end="2026-08-11T03:00:00Z",
+            attribution_date="2026-08-11", declared_at="2026-08-12T10:00:00Z")
+        selection = {"stream_id": source["stream_id"], "episodes": [episode], "main_episode_id": episode["id"]}
+        frozen_selection = deepcopy(selection)
+        report = make_report(repo, tmp_path, selection_context={"sleep_selection": selection})
+        assert report["current"]["sleep_selection"]["accepted"]
+        assert report["current"]["metrics"]["STATE-SLEEP-MAIN"]["value"]["observed_minutes"] == 300
+        w6 = next(q for q in report["questions"] if q["id"] == "W6")
+        observed = {r["source"]: r["value"] for r in w6["rows"] if r.get("metric") == "sleep_stage"}
+        assert observed == {"A": 450, "B": 420}
+        assert w6["report_comparison_context"]["declared_sleep_present"]
+        assert w6["report_comparison_context"]["difference_is_explicit"]
+>       assert "睡眠口径区别" in report["markdown"] and "人工声明" in report["markdown"]
+E       AssertionError: assert ('睡眠口径区别' in '# 身体与力量联合周报\n\n本期 2026-08-10 00:00 至 2026-08-14 00:00（结束时刻不含，UTC）。\n显示近 8 个日历周，含本期；实际范围 2026-06-22 00:00 至 2026-08-14...日历长度另列，完整期与部分期、月长和实际记录机会均保留。\n\n后续周报和月报直接使用新增实际数据；这条关注不创建任务，也不要求打卡。\n原始组、来源修订、完整问题与适用依据保存在冻结明细；再次生成另存独立版本，后续更正不会改写此正文。' and '人工声明' in '# 身体与力量联合周报\n\n本期 2026-08-10 00:00 至 2026-08-14 00:00（结束时刻不含，UTC）。\n显示近 8 个日历周，含本期；实际范围 2026-06-22 00:00 至 2026-08-14...日历长度另列，完整期与部分期、月长和实际记录机会均保留。\n\n后续周报和月报直接使用新增实际数据；这条关注不创建任务，也不要求打卡。\n原始组、来源修订、完整问题与适用依据保存在冻结明细；再次生成另存独立版本，后续更正不会改写此正文。')
+
+tests/integration/test_repair_report_review.py:211: AssertionError
+=========================== short test summary info ============================
+FAILED tests/integration/test_repair_report_review.py::test_initializing_empty_training_clock_does_not_mark_a_fresh_report_stale
+FAILED tests/integration/test_repair_report_review.py::test_declared_sleep_keeps_300_minutes_and_period_450_minutes_with_explicit_identity
+2 failed, 744 passed in 274.77s (0:04:34)

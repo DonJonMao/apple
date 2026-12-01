@@ -429,7 +429,7 @@ def _analyze_uncached(repo, window_days=30, *, cutoff_time=None, timezone_name="
             "retrospective": retrospective}
 
 
-def persist(repo, result):
+def persist(repo, result, *, sleep_confirmation_saved_at=None):
     payload = json.dumps(result, ensure_ascii=False, sort_keys=True, default=str)
     run_id = hashlib.sha256(payload.encode()).hexdigest()
     # Finish connection initialization before the first analysis write, so
@@ -442,6 +442,9 @@ def persist(repo, result):
         repo.conn.execute("INSERT OR IGNORE INTO analysis_run(run_id,cutoff_time,computed_at,algorithm_version,data_hash,result_json) VALUES(?,?,?,?,?,?)",
                           (run_id, result["cutoff_time"], datetime.now(timezone.utc).isoformat(),
                            result["algorithm_version"], result["data_hash"], payload))
+        if sleep_confirmation_saved_at is not None:
+            from healthzip.db.sleep_selection import save_confirmation
+            save_confirmation(repo, result, run_id, saved_at=sleep_confirmation_saved_at)
         pending = service.pending_invalidations()
         if (pending and result["data_version"] == service.data_version()
                 and all(datetime.fromisoformat(x["created_at"].replace("Z", "+00:00"))

@@ -1,0 +1,56 @@
+AttributeError: partially initialized module 'pandas' has no attribute 'Series' (most likely due to a circular import)
+Traceback:
+File "/home/sn_maozhifang/healthzip-final-repair-validation-20261201/sleep-zip/standard-sleep-zip-uj45hiuk/app.py", line 29, in <module>
+    runpy.run_path('/home/sn_maozhifang/apple/app.py',run_name='__main__')
+File "<frozen runpy>", line 291, in run_path
+File "<frozen runpy>", line 98, in _run_module_code
+File "<frozen runpy>", line 88, in _run_code
+File "/home/sn_maozhifang/apple/app.py", line 18, in <module>
+    apply_theme()
+File "/home/sn_maozhifang/apple/src/healthzip/ui/theme.py", line 21, in apply_theme
+    pio.templates["healthzip"] = go.layout.Template(layout={
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+File "/home/sn_maozhifang/apple/.venv/lib/python3.11/site-packages/plotly/graph_objs/layout/_template.py", line 125, in __init__
+    self._set_property("layout", arg, layout)
+File "/home/sn_maozhifang/apple/.venv/lib/python3.11/site-packages/plotly/basedatatypes.py", line 4313, in _set_property
+    _set_property_provided_value(self, name, arg, provided)
+File "/home/sn_maozhifang/apple/.venv/lib/python3.11/site-packages/plotly/basedatatypes.py", line 398, in _set_property_provided_value
+    obj[name] = val
+    ~~~^^^^^^
+File "/home/sn_maozhifang/apple/.venv/lib/python3.11/site-packages/plotly/basedatatypes.py", line 4834, in __setitem__
+    self._set_compound_prop(prop, value)
+File "/home/sn_maozhifang/apple/.venv/lib/python3.11/site-packages/plotly/basedatatypes.py", line 5245, in _set_compound_prop
+    val = validator.validate_coerce(val, skip_invalid=self._skip_invalid)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+File "/home/sn_maozhifang/apple/.venv/lib/python3.11/site-packages/_plotly_utils/basevalidators.py", line 2461, in validate_coerce
+    v = self.data_class(v, skip_invalid=skip_invalid, _validate=_validate)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+File "/home/sn_maozhifang/apple/.venv/lib/python3.11/site-packages/plotly/graph_objs/_layout.py", line 3452, in __init__
+    self._set_property("colorway", arg, colorway)
+File "/home/sn_maozhifang/apple/.venv/lib/python3.11/site-packages/plotly/basedatatypes.py", line 4313, in _set_property
+    _set_property_provided_value(self, name, arg, provided)
+File "/home/sn_maozhifang/apple/.venv/lib/python3.11/site-packages/plotly/basedatatypes.py", line 398, in _set_property_provided_value
+    obj[name] = val
+    ~~~^^^^^^
+File "/home/sn_maozhifang/apple/.venv/lib/python3.11/site-packages/plotly/basedatatypes.py", line 5877, in __setitem__
+    super(BaseLayoutHierarchyType, self).__setitem__(prop, value)
+File "/home/sn_maozhifang/apple/.venv/lib/python3.11/site-packages/plotly/basedatatypes.py", line 4842, in __setitem__
+    self._set_prop(prop, value)
+File "/home/sn_maozhifang/apple/.venv/lib/python3.11/site-packages/plotly/basedatatypes.py", line 5181, in _set_prop
+    val = validator.validate_coerce(val)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+File "/home/sn_maozhifang/apple/.venv/lib/python3.11/site-packages/_plotly_utils/basevalidators.py", line 1512, in validate_coerce
+    v = to_scalar_or_list(v)
+        ^^^^^^^^^^^^^^^^^^^^
+File "/home/sn_maozhifang/apple/.venv/lib/python3.11/site-packages/_plotly_utils/basevalidators.py", line 54, in to_scalar_or_list
+    return [to_scalar_or_list(e) for e in v]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+File "/home/sn_maozhifang/apple/.venv/lib/python3.11/site-packages/_plotly_utils/basevalidators.py", line 54, in <listcomp>
+    return [to_scalar_or_list(e) for e in v]
+            ^^^^^^^^^^^^^^^^^^^^
+File "/home/sn_maozhifang/apple/.venv/lib/python3.11/site-packages/_plotly_utils/basevalidators.py", line 59, in to_scalar_or_list
+    elif pd and isinstance(v, (pd.Series, pd.Index)):
+                               ^^^^^^^^^
+Copy
+Ask Google
+Ask ChatGPT

@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="2" time="3.512" timestamp="2026-12-01T12:01:44.434168+08:00" hostname="SNXA-ZS-POD1-3203-0G23-GPU-KunTaiA924-30"><testcase classname="tests.integration.test_final_sleep_zip" name="test_explicit_report_generation_uses_click_clock_after_a_cached_preview[week]" time="2.004"><failure message="AssertionError: assert '2026-11-17T10:05:00+00:00' == '2026-11-17T10:11:00+00:00'&#10;  &#10;  - 2026-11-17T10:11:00+00:00&#10;  ?               ^^&#10;  + 2026-11-17T10:05:00+00:00&#10;  ?               ^^">tmp_path = PosixPath('/tmp/pytest-of-sn_maozhifang/pytest-1336/test_explicit_report_generatio0')
+period = 'week'
+
+    @pytest.mark.parametrize("period", ["week", "month"])
+    def test_explicit_report_generation_uses_click_clock_after_a_cached_preview(tmp_path, period):
+        from streamlit.testing.v1 import AppTest
+    
+        repo, _, _ = populated(tmp_path)
+        path = repo.path
+        repo.close()
+        script = (
+            "from datetime import datetime\nfrom unittest.mock import patch\nimport streamlit as st\n"
+            "from healthzip.db.repository import Repository\n"
+            "from healthzip.analytics.workspace_summary import workspace_summary\n"
+            "from healthzip.ui.review_page import _render_period_preview\n"
+            "class PreviewClock(datetime):\n @classmethod\n def now(cls,tz=None):\n"
+            "  value=datetime.fromisoformat('2026-11-17T18:05:00+08:00')\n"
+            "  return value.astimezone(tz) if tz else value.replace(tzinfo=None)\n"
+            "class ClickClock(datetime):\n @classmethod\n def now(cls,tz=None):\n"
+            "  value=datetime.fromisoformat('2026-11-17T18:11:00+08:00')\n"
+            "  return value.astimezone(tz) if tz else value.replace(tzinfo=None)\n"
+            "def capture(database,**kwargs):\n st.session_state['submitted_cutoff']=kwargs['cutoff_time']\n return 'isolated-submit-probe'\n"
+            f"st.session_state.setdefault('review_period',{'本周' if period == 'week' else '本月'!r})\n"
+            f"repo=Repository({str(path)!r})\n"
+            "with patch('healthzip.analytics.workspace_summary.datetime',PreviewClock), "
+            "patch('healthzip.analytics.workspaces.datetime',ClickClock), "
+            "patch('healthzip.ui.report_jobs.submit_report',side_effect=capture), "
+            "patch('healthzip.ui.report_jobs.poll_report',return_value={'status':'pending','elapsed_seconds':0}):\n"
+            " _render_period_preview(repo,'Asia/Shanghai','周月复盘')\nrepo.close()"
+        )
+        app = AppTest.from_string(script).run(timeout=30)
+        app.button(key="generate_period_report").click().run(timeout=30)
+        assert not app.exception
+&gt;       assert app.session_state["submitted_cutoff"] == "2026-11-17T10:11:00+00:00"
+E       AssertionError: assert '2026-11-17T10:05:00+00:00' == '2026-11-17T10:11:00+00:00'
+E         
+E         - 2026-11-17T10:11:00+00:00
+E         ?               ^^
+E         + 2026-11-17T10:05:00+00:00
+E         ?               ^^
+
+tests/integration/test_final_sleep_zip.py:314: AssertionError</failure></testcase><testcase classname="tests.integration.test_final_sleep_zip" name="test_explicit_report_generation_uses_click_clock_after_a_cached_preview[month]" time="1.159"><failure message="AssertionError: assert '2026-11-17T10:05:00+00:00' == '2026-11-17T10:11:00+00:00'&#10;  &#10;  - 2026-11-17T10:11:00+00:00&#10;  ?               ^^&#10;  + 2026-11-17T10:05:00+00:00&#10;  ?               ^^">tmp_path = PosixPath('/tmp/pytest-of-sn_maozhifang/pytest-1336/test_explicit_report_generatio1')
+period = 'month'
+
+    @pytest.mark.parametrize("period", ["week", "month"])
+    def test_explicit_report_generation_uses_click_clock_after_a_cached_preview(tmp_path, period):
+        from streamlit.testing.v1 import AppTest
+    
+        repo, _, _ = populated(tmp_path)
+        path = repo.path
+        repo.close()
+        script = (
+            "from datetime import datetime\nfrom unittest.mock import patch\nimport streamlit as st\n"
+            "from healthzip.db.repository import Repository\n"
+            "from healthzip.analytics.workspace_summary import workspace_summary\n"
+            "from healthzip.ui.review_page import _render_period_preview\n"
+            "class PreviewClock(datetime):\n @classmethod\n def now(cls,tz=None):\n"
+            "  value=datetime.fromisoformat('2026-11-17T18:05:00+08:00')\n"
+            "  return value.astimezone(tz) if tz else value.replace(tzinfo=None)\n"
+            "class ClickClock(datetime):\n @classmethod\n def now(cls,tz=None):\n"
+            "  value=datetime.fromisoformat('2026-11-17T18:11:00+08:00')\n"
+            "  return value.astimezone(tz) if tz else value.replace(tzinfo=None)\n"
+            "def capture(database,**kwargs):\n st.session_state['submitted_cutoff']=kwargs['cutoff_time']\n return 'isolated-submit-probe'\n"
+            f"st.session_state.setdefault('review_period',{'本周' if period == 'week' else '本月'!r})\n"
+            f"repo=Repository({str(path)!r})\n"
+            "with patch('healthzip.analytics.workspace_summary.datetime',PreviewClock), "
+            "patch('healthzip.analytics.workspaces.datetime',ClickClock), "
+            "patch('healthzip.ui.report_jobs.submit_report',side_effect=capture), "
+            "patch('healthzip.ui.report_jobs.poll_report',return_value={'status':'pending','elapsed_seconds':0}):\n"
+            " _render_period_preview(repo,'Asia/Shanghai','周月复盘')\nrepo.close()"
+        )
+        app = AppTest.from_string(script).run(timeout=30)
+        app.button(key="generate_period_report").click().run(timeout=30)
+        assert not app.exception
+&gt;       assert app.session_state["submitted_cutoff"] == "2026-11-17T10:11:00+00:00"
+E       AssertionError: assert '2026-11-17T10:05:00+00:00' == '2026-11-17T10:11:00+00:00'
+E         
+E         - 2026-11-17T10:11:00+00:00
+E         ?               ^^
+E         + 2026-11-17T10:05:00+00:00
+E         ?               ^^
+
+tests/integration/test_final_sleep_zip.py:314: AssertionError</failure></testcase></testsuite></testsuites>

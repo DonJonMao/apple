@@ -171,7 +171,13 @@ def test_current_conflict_scope_uses_frozen_context_not_assumed_population(libra
     edge(library, "method", "rival", "conflicts_with", [a, b], scope={"device": "A"})
     _, items = statuses(library, report)
     assert items["method"]["status"] == expected
-    assert items["method"]["applicability_context"] == context
+    frozen_context = items["method"]["applicability_context"]
+    assert {key: value for key, value in frozen_context.items() if key != "metric_evidence"} == context
+    assert "population" not in frozen_context
+    # The evaluated condition must survive freezing; it is not an assumed
+    # population or an arbitrary condition supplied by this caller.
+    assert frozen_context["metric_evidence"] == {
+        "version": "computed-evidence-context-1.5.0", "direct_rir_only": False}
 
 
 def test_conflict_on_another_version_does_not_restrict_the_frozen_version(library):

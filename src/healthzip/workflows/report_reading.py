@@ -33,6 +33,43 @@ def rir_label(point):
     return "未填"
 
 
+def sleep_confirmation_label(row, timezone_name):
+    """Keep the observation clock distinct from an explicit user's save."""
+    from healthzip.analytics.display_format import local_timestamp
+
+    declaration = row.get("sleep_declaration") or {}
+    if not declaration:
+        return "未保存人工确认；主睡眠身份见原来源"
+    timing = ("训练前确认" if row.get("sleep_confirmation_known_before_training") is True else
+        "事后确认" if row.get("sleep_confirmation_known_before_training") is False else "确认先后未知")
+    return timing + "；保存于 " + local_timestamp(declaration.get("saved_at"), timezone_name)
+
+
+def sleep_declaration_label(audit, timezone_name):
+    """Read the frozen validator receipt, without inferring status from prose."""
+    from healthzip.analytics.display_format import local_timestamp
+
+    prefix = str(audit.get("attribution_date") or "该晚") + " 主睡眠选择："
+    at = local_timestamp(audit.get("saved_at"), timezone_name)
+    if audit.get("status") == "withdrawn":
+        return prefix + "已撤回（保存于 " + at + "），本次未沿用该人工声明。"
+    if audit.get("accepted") is True:
+        return prefix + "已确认并保存于 " + at + "；仅确认所选片段身份，完整性另看来源证据。"
+    reasons = {
+        "sleep_source_revisions_changed_reconfirmation_required": "来源记录版本已变化",
+        "selected_sleep_source_unavailable": "所选来源当前不可用",
+        "selected_main_episode_unavailable": "所选主睡眠片段不可用",
+        "sleep_declaration_source_mismatch": "声明与所选来源不匹配",
+        "sleep_declaration_after_analysis_cutoff": "声明晚于本次回顾截止",
+        "sleep_declaration_outside_analysis_window": "所选片段超出本次分析范围",
+        "sleep_declaration_endpoint_after_cutoff": "片段结束晚于本次回顾截止",
+        "sleep_episode_declaration_required": "未保存可用片段声明",
+        "overlapping_sleep_declarations_not_independent_episodes": "声明片段重叠",
+    }
+    labels = list(dict.fromkeys(reasons[code] for code in audit.get("reason_codes", []) if code in reasons))
+    return prefix + "未沿用（原保存于 " + at + "）：" + "；".join(labels or ["当前声明校验未通过"]) + "，需重新确认。"
+
+
 def action_key(series):
     return canonical_hash([series.get("exercise_id"), series.get("condition_key"),
         series.get("load_basis"), series.get("load"), series.get("set_type")])
@@ -47,7 +84,8 @@ def strength_groups(series):
     groups = {}
     for item in series:
         safe = (item.get("condition_known") is True and bool(item.get("condition_key"))
-            and item.get("load") is not None and bool(item.get("load_basis"))
+            and (item.get("load") is not None or item.get("load_basis") == "bodyweight_no_external")
+            and bool(item.get("load_basis"))
             and bool(item.get("set_type"))
             and all(point.get("comparison_eligible") is True for point in item.get("points", [])))
         key = action_key(item) if safe else (action_key(item), item["series_id"])
@@ -138,7 +176,8 @@ def strength_findings(series):
         load_unit = latest[0].get("recorded_unit") if latest else None
         if load_value is None and latest:
             load_value, load_unit = latest[0].get("load", first.get("load")), latest[0].get("unit")
-        load = f"{basis} {number(load_value)} {load_unit or '单位未记录'}，" if load_value is not None else ""
+        load = ("徒手／无外加负荷，" if first.get("load_basis") == "bodyweight_no_external" else
+            f"{basis} {number(load_value)} {load_unit or '单位未记录'}，" if load_value is not None else "")
         delta = f"（较上期{'+' if change > 0 else ''}{number(change)}）" if change is not None else "（缺少上期配对）"
         count = (first.get("periods") or [{}])[-1].get("session_count", 0)
         if latest and current is not None:

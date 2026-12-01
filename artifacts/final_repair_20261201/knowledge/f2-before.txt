@@ -1,0 +1,29 @@
+FFF                                                                      [100%]
+=================================== FAILURES ===================================
+_ test_same_source_three_targets_keep_exact_sentences_conditions_and_identity __
+tests/knowledge/test_final_sentence_bindings.py:66: in test_same_source_three_targets_keep_exact_sentences_conditions_and_identity
+    assert_exact_sentence_rows(receipt, sid)
+tests/knowledge/test_final_sentence_bindings.py:45: in assert_exact_sentence_rows
+    assert len(rows) == 3
+E   AssertionError: assert 1 == 3
+E    +  where 1 = len([{'statement': '来源反驳、来源支持；对应命题：比较记录睡眠时长时须核对设备、时段和覆盖，部分缺失记录不能视作清醒或没有睡眠。；急性睡眠丢失研究使用明确的干预及对照睡眠口径，个人相对较短的设备主睡眠不能自动等同该实验暴露。...source_statement': 'Synthetic applicable explanation one-reviewed-source.', 'relations': ['refutes', 'supports'], ...}])
+__ test_contrary_source_changes_only_its_exact_target_and_order_is_equivalent __
+tests/knowledge/test_final_sentence_bindings.py:79: in test_contrary_source_changes_only_its_exact_target_and_order_is_equivalent
+    assert_exact_sentence_rows(receipt, sid)
+tests/knowledge/test_final_sentence_bindings.py:45: in assert_exact_sentence_rows
+    assert len(rows) == 3
+E   AssertionError: assert 1 == 3
+E    +  where 1 = len([{'statement': '同一命题存在相反证据；来源反驳、来源支持；对应命题：比较记录睡眠时长时须核对设备、时段和覆盖，部分缺失记录不能视作清醒或没有睡眠。；急性睡眠丢失研究使用明确的干预及对照睡眠口径，个人相对较短的设备主睡眠不...source_statement': 'Synthetic applicable explanation one-reviewed-source.', 'relations': ['refutes', 'supports'], ...}])
+_______ test_unmet_condition_does_not_erase_the_other_target_directions ________
+tests/knowledge/test_final_sentence_bindings.py:96: in test_unmet_condition_does_not_erase_the_other_target_directions
+    assert {(r['target_claim']['proposition'], r['relation']) for r in rows} == {
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/knowledge/test_final_sentence_bindings.py:96: in <setcomp>
+    assert {(r['target_claim']['proposition'], r['relation']) for r in rows} == {
+             ^^^^^^^^^^^^^^^^^
+E   KeyError: 'target_claim'
+=========================== short test summary info ============================
+FAILED tests/knowledge/test_final_sentence_bindings.py::test_same_source_three_targets_keep_exact_sentences_conditions_and_identity
+FAILED tests/knowledge/test_final_sentence_bindings.py::test_contrary_source_changes_only_its_exact_target_and_order_is_equivalent
+FAILED tests/knowledge/test_final_sentence_bindings.py::test_unmet_condition_does_not_erase_the_other_target_directions
+3 failed in 0.42s

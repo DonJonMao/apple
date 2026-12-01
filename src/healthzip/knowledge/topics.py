@@ -285,12 +285,16 @@ def _direction_references(w, groups, requested, context):
             continue  # Current revocation/rights still wins after candidate scanning.
         for need, relations in directions.items():
             if relations:
+                citation_ids = {sid for binding in group.get('answer_bindings', [])
+                    if target_relations(requested[need], [binding], context)
+                    for sid in binding.get('citation_span_ids', group['evidence_span_ids'])}
+                target_citations = [c for c in citations if c['span_id'] in citation_ids]
                 result[need].append({'claim_id': group['claim_id'], 'version': group['claim_version'],
                     'relations': relations, 'answer_bindings': group.get('answer_bindings', []),
                     'required_claim_refs': group.get('required_claim_refs', []),
                     'scope': claim['scope'], 'limitations': claim['limitations'],
                     'reviewer_kind': review['reviewer_kind'], 'review_status': 'reviewed_current_at_retrieval',
-                    'source_use_status': 'permitted_at_retrieval', 'citations': citations})
+                    'source_use_status': 'permitted_at_retrieval', 'citations': target_citations})
     return result
 
 
@@ -457,8 +461,7 @@ def question_sources(w, topic, *, mode='lexical', k=6, context=None, release_id=
             'retrieval': audit, 'scientific_authority': 'general_source_context'}
     if include_evidence:
         # Local frozen applicability only; never added to public retrieval queries.
-        frozen_context = context if computed_question is not None else {
-            key: value for key, value in context.items() if key not in {'metric_evidence', 'question_evidence'}}
+        frozen_context = context  # Retain evaluated, computed conditions for each frozen judgment.
         result['applicability_context'] = json.loads(json.dumps(frozen_context))
         result['evidence_spans'] = list(spans.values())
         result['claim_reviews'] = list(reviews.values())

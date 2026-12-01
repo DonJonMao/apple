@@ -12,11 +12,18 @@ from statistics import median
 from zoneinfo import ZoneInfo
 
 from healthzip.science.contracts import Window, canonical_hash, instant, result
-from healthzip.science.state import observed_sleep_episodes, period_statistics
+from healthzip.science.state import (
+    ASLEEP,
+    observed_sleep_episodes,
+    period_statistics,
+    seconds,
+    sleep_intervals,
+    subtract_intervals,
+)
 
 from .body_metrics import _rows
 
-VERSION = "pretraining-sleep-original-work-set-1.1"
+VERSION = "pretraining-sleep-original-work-set-1.2"
 RELATIONSHIP = "sleep_before_same_load_original_work_position_actual_repetitions"
 
 
@@ -54,6 +61,7 @@ def _reference(episode, episodes, timezone_name, baseline_days):
         position = "incomplete_main" if episode["episode_complete"] is False else "completeness_unknown"
     comparable = main_complete or episode["classification"] != "main"
     return {**summary, "baseline_days": baseline_days, "position": position,
+        "shorter_than_recorded_nights": sum(episode["value"] < point["value"] for point in points),
         "difference_from_median_minutes": episode["value"] - summary["value"] if comparable and summary["value"] is not None else None,
         "coverage_text": f"前{baseline_days}日：有效{summary['recorded_days']}日／{summary['window_days']}日",
         "comparison_scope": "complete_main_sleep" if main_complete else "observed_event_only" if comparable else "not_comparable",
@@ -65,11 +73,16 @@ def _reference(episode, episodes, timezone_name, baseline_days):
         "excludes_evaluated_episode_and_its_local_date": True}
 
 
-def _sleep_observation_text(episode):
+def _sleep_observation_text(episode, training_started_at=None):
     minutes = f"{episode['value']:g}"
     if episode["classification"] == "main":
         if episode["episode_complete"] is True:
             return f"已确认完整主睡眠 {minutes} 分钟"
+        confirmation = episode.get("user_confirmation")
+        if confirmation:
+            prefix = ("事后确认的主睡眠片段：" if training_started_at
+                and instant(confirmation["saved_at"]) > instant(training_started_at) else "用户确认的主睡眠片段：")
+            return prefix + f"所选主睡眠记录到 {minutes} 分钟，整夜时长未知（用户声明）"
         text = f"该次主睡眠记录到 {minutes} 分钟，整夜时长未知"
         return text + ("（完整性未知）" if episode["episode_complete"] is None else "")
     return f"未分类睡眠事件记录到 {minutes} 分钟，未确认主睡眠"
@@ -112,8 +125,15 @@ def _summary(group):
         elif not row["reference"].get("full_reference_window_observed") and row["reference"]["recorded_days"]:
             reference = row["reference"]
             values = "、".join(f"{point['date']} {point['value']:g} 分钟" for point in reference["daily_points"])
-            relation = "短于" if row["classification"] == "shorter" else "对照"
-            prefix += f"{row['date']} {relation}已记录的 {reference['recorded_days']} 次参考（{values}）；{reference['coverage_text']}。"
+            quartiles = reference.get("quartiles")
+            if row["classification"] == "shorter" and quartiles:
+                scope = "这两晚" if reference["recorded_days"] == 2 else f"这 {reference['recorded_days']} 晚"
+                relation = (f"低于{scope}参考的下四分位数 {quartiles[0]:g} 分钟；"
+                    f"短于 {reference['shorter_than_recorded_nights']}/{reference['recorded_days']} 晚；")
+            else:
+                relation = "对照"
+            prefix += (f"{row['date']} {relation}已记录的 {reference['recorded_days']} 次参考（{values}）；"
+                f"参考覆盖 {reference['recorded_days']}/{reference['window_days']} 天；{reference['coverage_text']}。")
     if short["session_count"] and typical["session_count"]:
         prefix += f"中位数差（较短−已记录参考范围）{group['median_difference']:+g} 次。"
     else:
@@ -142,7 +162,10 @@ def build_sleep_strength(repo, strength, sessions=(), *, window_start, window_en
     zone = ZoneInfo(timezone_name)
     lower = start.astimezone(zone).replace(hour=0, minute=0, second=0, microsecond=0) - timedelta(days=baseline_days + 2)
     raw = _rows(repo, "health_sample", ["sleep_stage"], lower, end, cutoff.isoformat(), source_filter)
-    episodes = observed_sleep_episodes(raw, Window(lower.isoformat(), end.isoformat(), cutoff.isoformat(), timezone_name))
+    sleep_window = Window(lower.isoformat(), end.isoformat(), cutoff.isoformat(), timezone_name)
+    episodes = observed_sleep_episodes(raw, sleep_window)
+    from .sleep_selection import saved_main_sleep_episodes
+    episodes, declaration_audit = saved_main_sleep_episodes(repo, raw, sleep_window, episodes)
     session_map = {str(s["id"]): s for s in sessions}
     output, all_exclusions, candidate_refs, paired_refs = [], [], {}, {}
     for series in strength:
@@ -212,6 +235,11 @@ def build_sleep_strength(repo, strength, sessions=(), *, window_start, window_en
                 reference = _reference(episode, episodes, timezone_name, baseline_days)
                 known = (instant(episode["available_at"]) <= started
                     if episode.get("available_at") and not episode.get("historical_visibility_unknown") else None)
+                confirmation = episode.get("user_confirmation")
+                intervals, _ = sleep_intervals(raw, started - timedelta(hours=24), started,
+                    {"primary_sleep_stream": protocol}, include_awake=True)
+                asleep = [(item["start"], item["end"]) for item in intervals if item["stage"] in ASLEEP]
+                awake = [(item["start"], item["end"]) for item in intervals if item["stage"] == "awake"]
                 row = {"record_refs": refs, "session_id": point["session_id"], "date": point.get("date"),
                     "training_started_at": at, "training_ended_at": session_map.get(str(point["session_id"]), {}).get("ended_at"),
                     "reps": point["value"], "rir": point.get("rir"), "rir_interval": point.get("rir_interval"),
@@ -223,8 +251,12 @@ def build_sleep_strength(repo, strength, sessions=(), *, window_start, window_en
                     "sleep_date": episode["date"], "sleep_start": episode["event_start"], "sleep_end": episode["event_end"],
                     "sleep_source_record_ids": episode["source_record_ids"], "sleep_source_revisions": episode.get("source_revisions", []),
                     "sleep_available_at": episode.get("available_at"), "known_before_training": known,
+                    "sleep_declaration": confirmation,
+                    "sleep_confirmation_known_before_training": (instant(confirmation["saved_at"]) <= started if confirmation else None),
+                    "sleep_24h_observed_minutes": seconds(subtract_intervals(asleep, awake)) / 60,
+                    "sleep_24h_source_record_ids": sorted({str(item["row"]["id"]) for item in intervals}),
                     "sleep_classification": episode["classification"], "sleep_episode_complete": episode["episode_complete"],
-                    "sleep_protocol": episode["protocol"], "sleep_observation_text": _sleep_observation_text(episode),
+                    "sleep_protocol": episode["protocol"], "sleep_observation_text": _sleep_observation_text(episode, at),
                     "reference": reference, "classification": reference["position"],
                     "exercise_position": point.get("exercise_position"), "prior_completed_work_sets": point.get("prior_completed_work_sets"),
                     "prior_set_refs": point.get("prior_set_refs", []), "rest_seconds": point.get("rest_seconds"),
@@ -278,6 +310,11 @@ def build_sleep_strength(repo, strength, sessions=(), *, window_start, window_en
                 limits.append("配对睡眠时长无变异，不能估计随睡眠变化的次数差。")
             if any(p["known_before_training"] is not True for p in rows):
                 limits.append("部分睡眠在训练前已发生但当时尚不可见或可见时间未知；只用于本截止的回顾。")
+            if any(p["sleep_confirmation_known_before_training"] is False for p in rows):
+                limits.append("主睡眠身份在训练后才明确保存；这是事后确认的主睡眠片段，不解释过去已签发的建议。")
+            stale = [item for item in declaration_audit if not item["accepted"] and item["status"] == "confirmed"]
+            if stale:
+                limits.append("已保存主睡眠的来源版本已变化或当前来源不可用，需重新确认；未沿用失效声明。")
             if any(p["rir"] is None for p in rows):
                 limits.append("RIR 缺失或只有边界时保留原协议，不能认定努力相同。")
             if any(p["sleep_classification"] == "main" and p["sleep_episode_complete"] is not True for p in rows):
@@ -321,7 +358,7 @@ def build_sleep_strength(repo, strength, sessions=(), *, window_start, window_en
         "not_a_training_decision_rule": True}
     value = {"version": VERSION, "contract": contract, "groups": output,
         "summary": [g["summary"] for g in output], "exclusions": all_exclusions,
-        "raw_sleep_records": raw, "sleep_episodes": episodes}
+        "raw_sleep_records": raw, "sleep_episodes": episodes, "sleep_declaration_audit": declaration_audit}
     metric = result("STR-12", window, value=value, unit="次", evidence_status="descriptive",
         data_status="valid" if paired_refs else "insufficient", records=list(candidate_refs.values()),
         valid_n=len(paired_refs), total_n=len(candidate_refs), count_domain="unique_original_work_set_records",

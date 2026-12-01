@@ -1,0 +1,88 @@
+........................................................................ [  9%]
+........................................................................ [ 19%]
+........................................................................ [ 29%]
+........................................................................ [ 38%]
+........................................................................ [ 48%]
+........................................................................ [ 58%]
+........................................................................ [ 68%]
+........................................................................ [ 77%]
+................FFF..................................................... [ 87%]
+........................................................................ [ 97%]
+...................                                                      [100%]
+=================================== FAILURES ===================================
+_ test_current_conflict_scope_uses_frozen_context_not_assumed_population[context0-conflicted] _
+
+library = <healthzip.knowledge.workbench.KnowledgeWorkbench object at 0xfffda69c4a90>
+context = {'device': 'A'}, expected = 'conflicted'
+
+    @pytest.mark.parametrize("context, expected", [({"device": "A"}, "conflicted"),
+        ({"device": "B"}, "verified"), ({}, "scope_unverified")])
+    def test_current_conflict_scope_uses_frozen_context_not_assumed_population(library, context, expected):
+        a = claim(library, "method", ["measurement", "comparison"])
+        b = claim(library, "rival", [], bind=False)
+        report = historical(question(library, context=context))
+        edge(library, "method", "rival", "conflicts_with", [a, b], scope={"device": "A"})
+        _, items = statuses(library, report)
+        assert items["method"]["status"] == expected
+>       assert items["method"]["applicability_context"] == context
+E       AssertionError: assert {'device': 'A...only': False}} == {'device': 'A'}
+E         
+E         Omitting 1 identical items, use -vv to show
+E         Left contains 1 more item:
+E         {'metric_evidence': {'direct_rir_only': False,
+E                              'version': 'computed-evidence-context-1.5.0'}}
+E         Use -v to get more diff
+
+tests/integration/test_followup_report_evidence.py:174: AssertionError
+_ test_current_conflict_scope_uses_frozen_context_not_assumed_population[context1-verified] _
+
+library = <healthzip.knowledge.workbench.KnowledgeWorkbench object at 0xfffda657b510>
+context = {'device': 'B'}, expected = 'verified'
+
+    @pytest.mark.parametrize("context, expected", [({"device": "A"}, "conflicted"),
+        ({"device": "B"}, "verified"), ({}, "scope_unverified")])
+    def test_current_conflict_scope_uses_frozen_context_not_assumed_population(library, context, expected):
+        a = claim(library, "method", ["measurement", "comparison"])
+        b = claim(library, "rival", [], bind=False)
+        report = historical(question(library, context=context))
+        edge(library, "method", "rival", "conflicts_with", [a, b], scope={"device": "A"})
+        _, items = statuses(library, report)
+        assert items["method"]["status"] == expected
+>       assert items["method"]["applicability_context"] == context
+E       AssertionError: assert {'device': 'B...only': False}} == {'device': 'B'}
+E         
+E         Omitting 1 identical items, use -vv to show
+E         Left contains 1 more item:
+E         {'metric_evidence': {'direct_rir_only': False,
+E                              'version': 'computed-evidence-context-1.5.0'}}
+E         Use -v to get more diff
+
+tests/integration/test_followup_report_evidence.py:174: AssertionError
+_ test_current_conflict_scope_uses_frozen_context_not_assumed_population[context2-scope_unverified] _
+
+library = <healthzip.knowledge.workbench.KnowledgeWorkbench object at 0xfffd6ef0b890>
+context = {}, expected = 'scope_unverified'
+
+    @pytest.mark.parametrize("context, expected", [({"device": "A"}, "conflicted"),
+        ({"device": "B"}, "verified"), ({}, "scope_unverified")])
+    def test_current_conflict_scope_uses_frozen_context_not_assumed_population(library, context, expected):
+        a = claim(library, "method", ["measurement", "comparison"])
+        b = claim(library, "rival", [], bind=False)
+        report = historical(question(library, context=context))
+        edge(library, "method", "rival", "conflicts_with", [a, b], scope={"device": "A"})
+        _, items = statuses(library, report)
+        assert items["method"]["status"] == expected
+>       assert items["method"]["applicability_context"] == context
+E       AssertionError: assert {'metric_evid...only': False}} == {}
+E         
+E         Left contains 1 more item:
+E         {'metric_evidence': {'direct_rir_only': False,
+E                              'version': 'computed-evidence-context-1.5.0'}}
+E         Use -v to get more diff
+
+tests/integration/test_followup_report_evidence.py:174: AssertionError
+=========================== short test summary info ============================
+FAILED tests/integration/test_followup_report_evidence.py::test_current_conflict_scope_uses_frozen_context_not_assumed_population[context0-conflicted]
+FAILED tests/integration/test_followup_report_evidence.py::test_current_conflict_scope_uses_frozen_context_not_assumed_population[context1-verified]
+FAILED tests/integration/test_followup_report_evidence.py::test_current_conflict_scope_uses_frozen_context_not_assumed_population[context2-scope_unverified]
+3 failed, 736 passed in 224.93s (0:03:44)

@@ -35,7 +35,7 @@ BODY = ("STATE-SLEEP-MAIN", "STATE-SLEEP-24H", "STATE-SLEEP-COVERAGE", "STATE-SL
         "ENERGY-RECORD-COVERAGE", "ENERGY-IDENTIFIABILITY")
 
 
-REPORT_VERSION = "joint-period-report-4.4.0"
+REPORT_VERSION = "joint-period-report-4.5.0"
 
 
 def _fast_json_compatible(value):
@@ -114,7 +114,7 @@ def create_report(repo, analysis, *, period, knowledge_root=".local/knowledge", 
         except (OSError, sqlite3.Error):
             pass
     context_id = (analysis.get("selection_context") or {}).get("workflow_context_id")
-    before = input_version(repo, context_id)
+    before = input_version(repo, context_id, include_sleep_selection=True)
     knowledge_before = _knowledge_identity(knowledge_root)
     from healthzip.ui.preferences import load_preferences
     cycle_enabled = bool(load_preferences(repo.path).get("cycle_enabled"))
@@ -172,7 +172,7 @@ def create_report(repo, analysis, *, period, knowledge_root=".local/knowledge", 
     notify("保存冻结版本")
     repo.conn.execute("BEGIN IMMEDIATE")
     try:
-        if (input_version(repo, context_id) != before or _knowledge_identity(knowledge_root) != knowledge_before
+        if (input_version(repo, context_id, include_sleep_selection=True) != before or _knowledge_identity(knowledge_root) != knowledge_before
                 or bool(load_preferences(repo.path).get("cycle_enabled")) != cycle_enabled):
             raise ValueError("concurrent_joint_report_inputs_changed_retry_required")
         repo.conn.execute("INSERT INTO joint_period_report VALUES(?,?,?,?,?)", (payload["report_id"], "local",
@@ -640,7 +640,9 @@ def _strength_series_lines(series, source_bindings):
         sample = rows[0][1] if rows else {}
         unit = sample.get("recorded_unit") or "单位未填"
         load = sample.get("recorded_load", first.get("load"))
-        title = str(first.get("exercise") or "实际动作") + f"（{basis} {number(load) if load is not None else '未填'} {unit}）"
+        load_description = ("徒手／无外加负荷" if first.get("load_basis") == "bodyweight_no_external" else
+            f"{basis} {number(load) if load is not None else '未填'} {unit}")
+        title = str(first.get("exercise") or "实际动作") + f"（{load_description}）"
         # An ordinal distinguishes independently frozen conditions without
         # exposing an internal equipment/condition hash as ordinary prose.
         if sum(other[0].get("exercise_id") == first.get("exercise_id") for other in groups) > 1:
@@ -681,7 +683,9 @@ def _strength_series_lines(series, source_bindings):
                 if len(instance_order) > 1:
                     date += f" · 本动作第 {instance_order.index(point.get('session_exercise_id')) + 1} 次实例"
                 load = point.get("recorded_load", point.get("load", item.get("load")))
-                lines.append(f"| 原第 {item['position']} 组 | {date} | {number(load) if load is not None else '未填'} {point.get('recorded_unit') or '单位未填'} | {number(point.get('value'))} | {rir_label(point)} |")
+                load_description = ("徒手／无外加负荷" if item.get("load_basis") == "bodyweight_no_external" else
+                    f"{number(load) if load is not None else '未填'} {point.get('recorded_unit') or '单位未填'}")
+                lines.append(f"| 原第 {item['position']} 组 | {date} | {load_description} | {number(point.get('value'))} | {rir_label(point)} |")
             lines.append("全部原组与各自条件保留于冻结明细；在全部轨迹选择该动作和原组位，点历史训练可核对原记录。")
         for limit in dict.fromkeys(text for item in items for text in item.get("limitations", [])):
             text = str(limit)
@@ -786,11 +790,17 @@ def _calendar_coverage_lines(multi):
 
 def _sleep_strength_lines(multi, receipts):
     """Render the predeclared comparison, preserving period denominators."""
-    from .report_reading import rir_label
+    from .report_reading import rir_label, sleep_confirmation_label, sleep_declaration_label
     lines = []
+    scoped_limits = {}
+    declarations = {}
     for key, title in (("sleep_strength_current", "本期睡眠与同条件次数"),
                        ("sleep_strength", "显示范围内的睡眠与同条件次数")):
         metric = multi.get(key) or {}
+        zone = (metric.get("window") or {}).get("timezone") or "Asia/Shanghai"
+        for audit in (metric.get("value") or {}).get("sleep_declaration_audit", []):
+            label = sleep_declaration_label(audit, zone)
+            declarations.setdefault(label, None)
         groups = (metric.get("value") or {}).get("groups") or []
         if not groups:
             continue
@@ -800,8 +810,8 @@ def _sleep_strength_lines(multi, receipts):
         for group in groups:
             lines += ["", group["summary"], ""]
             if group.get("rows"):
-                lines += ["|训练日期|练前睡眠|个人前置参考中位数／差|实际次数／RIR|当时可见性|",
-                    "|---|---|---|---|---|"]
+                lines += ["|训练日期|练前睡眠|个人前置参考中位数／差|实际次数／RIR|原观测与用户确认|前24小时已记录总量|",
+                    "|---|---|---|---|---|---|"]
                 for row in group["rows"]:
                     reference = row.get("reference") or {}
                     baseline, delta = reference.get("value"), reference.get("difference_from_median_minutes")
@@ -811,9 +821,36 @@ def _sleep_strength_lines(multi, receipts):
                     if reference.get("coverage_text"):
                         baseline_text += "；" + reference["coverage_text"]
                     visible = "练前已可见" if row.get("known_before_training") is True else "当时不可见；回顾补录" if row.get("known_before_training") is False else "可见时点未知"
+                    if row.get("sleep_declaration"):
+                        visible += "；" + sleep_confirmation_label(row, zone)
                     sleep = row.get("sleep_observation_text") or f"{row['sleep_minutes']:g} min（完整性见原记录）"
-                    lines.append(f"|{row['date']}|{sleep}|{baseline_text}|{row['reps']:g} 次／{rir_label(row)}|{visible}|")
-            lines.extend("- " + limit for limit in group.get("limitations", []))
+                    total = row.get("sleep_24h_observed_minutes")
+                    total_text = f"{total:g} 分钟（同来源，不等同主睡眠片段）" if total is not None else "历史未单列"
+                    lines.append(f"|{row['date']}|{sleep}|{baseline_text}|{row['reps']:g} 次／{rir_label(row)}|{visible}|{total_text}|")
+            # Pool presentation only when the exact limitation and its method,
+            # physical condition, source and sleep definition agree. Windows
+            # and positions remain named; no session denominators are added.
+            contract = (metric.get("value") or {}).get("contract") or {}
+            scope = json.dumps({"contract": {name: contract.get(name) for name in (
+                    "question_id", "exposure", "outcome", "direction", "lookback_elapsed_hours", "baseline_days",
+                    "reference_cutoff", "comparison_unit", "hypothesis", "not_a_training_decision_rule")},
+                "metric_id": metric.get("metric_id"), "algorithm_version": metric.get("algorithm_version"),
+                "method_version": metric.get("method_version"),
+                **{name: group.get(name) for name in ("relationship_id", "exercise", "condition_key",
+                    "load", "load_basis", "load_unit", "sleep_source_identity", "sleep_definition", "sleep_episode_complete")}},
+                ensure_ascii=False, sort_keys=True)
+            position = f"原第 {group['position']} 组" if group.get("position") is not None else group.get("title", "此记录组")
+            context = f"{title}：{position}"
+            for limit in group.get("limitations", []):
+                entry = scoped_limits.setdefault((str(limit), scope), [])
+                if context not in entry:
+                    entry.append(context)
+    if declarations:
+        lines += ["", "已保存的逐夜主睡眠选择："] + ["- " + label for label in declarations]
+    if scoped_limits:
+        lines += ["", "共同口径与适用限制（各窗口和原组分母仍分别保留）："]
+        for (limit, _), contexts in scoped_limits.items():
+            lines.append("- " + limit + " 适用：" + "；".join(contexts) + "。")
     receipt = receipts.get("sleep_strength") or {}
     statements = receipt.get("statements") or []
     lines.extend(receipt.get("direction_notes", []))
@@ -821,6 +858,9 @@ def _sleep_strength_lines(multi, receipts):
         lines += ["", "### 对应科学说明", ""]
         for statement in statements:
             lines.append("- " + (statement.get("statement", "") if isinstance(statement, dict) else str(statement)))
+    for source in receipt.get("source_contexts", []):
+        if source.get("statement"):
+            lines.append("来源说明：" + source["statement"])
     seen = set()
     for ref in receipt.get("source_claim_refs", []):
         for citation in ref.get("citations", []):
@@ -873,7 +913,7 @@ def render_report(repo, report, *, runs=None):
     if missing:
         lines.append("尚缺" + "、".join(missing) + "；已测身体日值和力量轨迹仍可分别阅读，无法由缺项解释表现变化。")
     if (current.get("selection_context") or {}).get("sleep_selection"):
-        lines += ["睡眠口径区别：人工声明的主睡眠片段保留在专项快照；本报告的身体多期比较按同来源记录事件结束日期，使用底层有效日值。两者分别阅读，不把最近午睡改称前一整晚。"]
+        lines += ["睡眠口径区别：已明确保存且仍有效的逐夜主睡眠选择用于训练配对；身体多期比较按同来源记录事件结束日期，使用底层有效日值。所选片段、前24小时总量与当地日总量分别冻结和阅读，不把午睡并作前一整晚。"]
     lines += ["", "## " + REPORT_SECTIONS[3], ""]
     lines += _sleep_strength_lines(multi, report.get("sleep_strength_evidence") or {})
     context = multi.get("context") or {}
