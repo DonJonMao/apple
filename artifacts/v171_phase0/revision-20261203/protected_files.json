@@ -1,0 +1,45 @@
+{
+  "audit_date": "2026-12-03",
+  "protected_paths": [
+    {
+      "path": ".local/",
+      "reason": "local SQLite databases, knowledge stores, caches, backups and private records; read-only audit scope"
+    },
+    {
+      "path": "src/",
+      "reason": "production code and schemas; no Phase 0 edits"
+    },
+    {
+      "path": "tests/",
+      "reason": "existing tests; no standards lowered"
+    },
+    {
+      "path": "docs/",
+      "reason": "historical reports and design records; only new v171_phase0_audit.md added"
+    },
+    {
+      "path": "资料/",
+      "reason": "user supplied PDFs; source files are not copied or committed"
+    },
+    {
+      "path": "HealthZIP v1.7.1 Phase 0 审计与实施准备.docx",
+      "reason": "user supplied task document; preserved and not committed"
+    },
+    {
+      "path": "reports/",
+      "reason": "historical/generated user reports; no writes"
+    }
+  ],
+  "prohibited_mutations": [
+    "git reset --hard",
+    "git clean",
+    "git stash",
+    "git checkout .",
+    "git restore .",
+    "database clearing",
+    "knowledge rebuild",
+    "historical report overwrite"
+  ],
+  "commit_push_note": "User explicitly requested a GitHub push. Only additive audit files are eligible for commit; production code/data remain protected.",
+  "revision": "revision-20261203"
+}

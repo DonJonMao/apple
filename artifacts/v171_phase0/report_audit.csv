@@ -1,0 +1,7 @@
+file,function,line,limit_expression,limit_type,affected_data,user_visible_effect,storage_affected,history_freeze_affected,recommended_action
+src/healthzip/ui/review_page.py,_history query,120,LIMIT 30,UI history cap,stored period reports visible in history list,only newest 30 entries in this view,no,no,add pagination/filter/search at UI layer; preserve storage
+src/healthzip/workflows/report_objects.py,compact_multi_period,165,source[:12],compact presentation cap,series in compact report,only first 12 series shown in compact view,no,no,make compact limit explicit and provide full view
+src/healthzip/workflows/period_report.py,render summary,513,steps[:3],summary cap,recommendation/step lines,only 3 steps in summary,no,no,link full audit/detail view
+src/healthzip/workflows/period_report.py,render groups,634,groups[:12],summary cap,group-level report rows,only 12 groups in body,no,no,retain full frozen payload and add paging
+src/healthzip/workflows/period_report.py,render series,713,series[:12],summary cap,metric series,only 12 series in body,no,no,full report route/search
+src/healthzip/ui/review_page.py,detail query,"527-529,907+",page_size=50,pagination page size,report detail rows,paged detail; not a storage loss,no,no,document page controls and verify search
