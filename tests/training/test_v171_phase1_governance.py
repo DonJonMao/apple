@@ -64,12 +64,13 @@ def test_unreviewed_candidate_and_non_anatomy_tags_never_count():
     proposed = mapping(status="proposed", rights="cleared_for_candidate")
     assert not mapping_is_countable(proposed, condition=CONDITION)
     assert count_exposure_sets([proposed], condition=CONDITION)["countable_set_count"] == 0
-    assert count_exposure_sets(
+    context_result = count_exposure_sets(
         [{"review_status": "approved", "rights_status": "approved_for_product",
           "participation_role": "context_only", "target_id": "muscle.pectoralis_major",
           "applicability_conditions": {}}],
         condition=CONDITION,
-    )["countable_set_count"] == 0
+    )
+    assert context_result["countable_set_count"] == 0 and context_result["unknown_targets"] == []
 
 
 def test_phase1_freeze_requires_rights_review_and_matching_conditions():

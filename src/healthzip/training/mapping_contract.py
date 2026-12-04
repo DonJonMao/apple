@@ -245,6 +245,8 @@ def count_exposure_sets(mappings: list[dict], *, condition: dict | None = None) 
     for mapping in mappings:
         target_id = mapping.get("target_id")
         if not mapping_is_countable(mapping, condition=condition):
+            if mapping.get("participation_role") == "context_only":
+                continue
             if target_id and target_id not in unknown:
                 unknown.append(target_id)
             continue
