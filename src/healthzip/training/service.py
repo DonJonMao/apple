@@ -734,6 +734,7 @@ class TrainingService:
                 exercise["definition_version"],
                 timestamp(),
                 preserve_time=has_frozen_time,
+                condition=condition,
             )
             if mapping is not None:
                 if not has_frozen_time:
@@ -1122,6 +1123,7 @@ class TrainingService:
             snapshot["definition_version"],
             bound_at or timestamp(),
             preserve_time=preserve_anatomy_time,
+            condition=snapshot,
         )
         assert_mapping_version(self.conn, self.user_id, frozen_mapping)
         if frozen_mapping is not None:

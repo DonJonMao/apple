@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "healthzip.exercise-muscle-participation.v1.0",
+  "type": "object",
+  "required": ["mapping_id", "mapping_version", "exercise_id", "exercise_definition_version", "target_id", "participation_role", "applicability_conditions", "evidence_refs", "evidence_type", "rights_status", "review_status", "reviewer_id", "reviewed_at", "effective_from", "effective_to"],
+  "properties": {
+    "mapping_schema_version": {"const": "exercise-muscle-participation-1.0.0"},
+    "mapping_id": {"type": "string", "minLength": 1},
+    "mapping_version": {"type": ["string", "integer"]},
+    "exercise_id": {"type": "string", "minLength": 1},
+    "exercise_definition_version": {"type": "integer", "minimum": 1},
+    "target_id": {"type": ["string", "null"]},
+    "participation_role": {"enum": ["direct", "indirect", "context_only", "unknown"]},
+    "applicability_conditions": {"type": "object"},
+    "evidence_refs": {"type": "array"},
+    "evidence_type": {"enum": ["anatomy", "exercise_biomechanics", "emg_context", "product_record", "proposal_only", "unknown"]},
+    "rights_status": {"enum": ["approved_for_product", "cleared_for_candidate", "candidate_only", "unresolved", "restricted"]},
+    "review_status": {"enum": ["proposed", "unreviewed", "in_review", "under_review", "approved", "rejected", "revoked", "expired"]},
+    "reviewer_id": {"type": ["string", "null"]},
+    "reviewed_at": {"type": ["string", "null"]},
+    "effective_from": {"type": ["string", "null"]},
+    "effective_to": {"type": ["string", "null"]}
+  },
+  "additionalProperties": true
+}

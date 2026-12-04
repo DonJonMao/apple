@@ -1,0 +1,59 @@
+{
+  "phase": "Phase 1",
+  "status": "COMPLETED_WITH_GATES",
+  "audit_date": "2026-12-03",
+  "base_commit": "932dc4f9aedcbda488d285b40da9d9dfe5b0d076",
+  "approved_mapping_count": 0,
+  "proposal_count": 93,
+  "formal_reviewed_mapping_count": 0,
+  "candidate_dossier_count": 52,
+  "candidate_exercise_count": 19,
+  "stable_muscle_target_count": 14,
+  "outcome_domain_count": 9,
+  "production_direct_indirect_counting_enabled": false,
+  "production_claims_or_rules_added": false,
+  "rights_unresolved_sources_blocked": true,
+  "m12_supplement_targeted_check": {
+    "official_page": "https://link.springer.com/article/10.1007/s40279-024-02006-3",
+    "file_name": "40279_2024_2006_MOESM1_ESM.docx",
+    "bytes": 65267,
+    "sha256": "498e1d49e488485fdaa28fc86f4da91ffdcc4f5df7e48d22b547dda972e7eecb",
+    "local_path": "/tmp only; not committed",
+    "content_scope": "Supplementary File 1 PRISMA checklist; File 2 %1RM estimation table; File 3 nested four-level mixed-effects/ELPD-LOO details; File 4 included-study reference list",
+    "covers_osm_1_to_4": true,
+    "production_authorization": false
+  },
+  "deliverables": [
+    "muscle_target_registry.json",
+    "outcome_domain_registry.json",
+    "mapping_contract.schema.json",
+    "candidate_mapping_dossiers.csv",
+    "rights_aware_evidence_matrix.csv",
+    "phase1_compatibility_matrix.csv"
+  ],
+  "gates": [
+    "manual scientific reviewer required before any approved mapping",
+    "rights, applicability and evidence gate required before production Claim or Rule",
+    "Phase 2 must return mapping_not_approved or insufficient_coverage with zero approved mappings"
+  ],
+  "production_database_modified": false,
+  "registry_versions": {
+    "muscle": "muscle-target-registry-1.0.0",
+    "outcome": "outcome-domain-registry-1.0.0",
+    "mapping": "exercise-muscle-participation-1.0.0"
+  },
+  "implementation_files": [
+    "src/healthzip/training/ontology.py",
+    "src/healthzip/training/mapping_contract.py",
+    "src/healthzip/training/anatomy.py",
+    "src/healthzip/training/service.py",
+    "src/healthzip/training/exchange.py",
+    "tests/training/test_v171_phase1_governance.py"
+  ],
+  "validation": {
+    "phase1_targeted_tests": "222 passed",
+    "full_pytest": "2909 passed, 1 failed (existing synthetic Apple import sleep-night assertion)",
+    "ruff": "passed for src app.py tests",
+    "failure_scope": "tests/integration/test_import_and_analysis.py::test_stream_import_persists_supported_data_and_is_idempotent; unrelated to Phase 1 files"
+  }
+}

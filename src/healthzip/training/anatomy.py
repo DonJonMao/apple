@@ -6,24 +6,49 @@ from datetime import datetime
 from .semantics import TrainingError, json_text, timestamp
 
 
-def freeze_mapping(mapping, exercise_id, definition_version, bound_at, *, preserve_time=False):
+def freeze_mapping(
+    mapping,
+    exercise_id,
+    definition_version,
+    bound_at,
+    *,
+    preserve_time=False,
+    condition=None,
+):
     if mapping is None:
         return None
     if not isinstance(mapping, dict):
         raise TrainingError("肌肉关系须提供完整审核快照")
     result = json.loads(json_text(mapping))
-    required = ("mapping_id", "version", "reviewer", "reviewed_at")
+    phase1_mapping = "mapping_schema_version" in result or "mapping_version" in result
+    if phase1_mapping:
+        from .mapping_contract import validate_candidate_mapping
+
+        result = validate_candidate_mapping(
+            result,
+            exercise_id,
+            definition_version,
+            condition=condition,
+            require_approval=True,
+        )
+        result["version"] = str(result["mapping_version"])
+        result["definition_version"] = result["exercise_definition_version"]
+        required = ("mapping_id", "version", "reviewer_id", "reviewed_at")
+    else:
+        required = ("mapping_id", "version", "reviewer", "reviewed_at")
     if result.get("review_status") != "approved" or any(not result.get(k) for k in required):
         raise TrainingError("肌肉关系缺少批准状态、版本或审阅记录；可不采用映射继续记录")
+    reviewer_field = "reviewer_id" if phase1_mapping else "reviewer"
     if any(
-        not isinstance(result[k], str) or not result[k].strip() for k in ("mapping_id", "reviewer")
+        not isinstance(result[k], str) or not result[k].strip()
+        for k in ("mapping_id", reviewer_field)
     ) or isinstance(result["version"], bool):
         raise TrainingError("肌肉关系审阅者、身份和版本格式不完整")
     if result.get("exercise_id") != exercise_id or str(result.get("definition_version")) != str(
         definition_version
     ):
         raise TrainingError("肌肉关系适用动作身份或定义版本不符")
-    if any(
+    if not phase1_mapping and any(
         not isinstance(result.get(role), list)
         or any(not isinstance(x, str) or not x.strip() for x in result[role])
         for role in ("direct", "indirect")
@@ -40,8 +65,13 @@ def freeze_mapping(mapping, exercise_id, definition_version, bound_at, *, preser
     frozen = timestamp(result.get("frozen_at")) if preserve_time else timestamp(bound_at)
     if preserve_time and not result.get("frozen_at"):
         raise TrainingError("历史肌肉关系缺少原冻结时间")
-    if (
-        not datetime.fromisoformat(reviewed)
+    effective = result.get("effective_from")
+    if phase1_mapping and effective:
+        effective = timestamp(effective)
+        if datetime.fromisoformat(effective) > datetime.fromisoformat(frozen):
+            raise TrainingError("映射有效时间晚于冻结时间")
+    if not (
+        datetime.fromisoformat(reviewed)
         <= datetime.fromisoformat(frozen)
         <= datetime.fromisoformat(timestamp(bound_at))
     ):

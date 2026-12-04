@@ -622,6 +622,7 @@ def import_training(repo, path, *, source_name="training_file") -> dict:
                                     instance["definition_version"],
                                     source_row["available_at"],
                                     preserve_time=True,
+                                    condition=source_condition,
                                 )
                         # Import into an ended session is a historical correction,
                         # represented explicitly, rather than reopening the UI session.

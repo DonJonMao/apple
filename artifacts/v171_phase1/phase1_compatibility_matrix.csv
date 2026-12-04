@@ -1,0 +1,16 @@
+test_id,requirement,status,evidence_or_boundary
+legacy_catalog_read,old exercise_catalog_seed.json loads,pass,no seed changes
+proposal_not_reviewed,93 proposals remain unreviewed and reviewed_anatomy remains null,pass,approved_mapping_count=0
+display_region_not_quantitative,display_regions never supply direct or indirect counts,pass,tests/training/test_v171_phase1_governance.py; explicit gate remains active
+upstream_tags_not_quantitative,upstream_muscle_tags use remains navigation,pass,tests/training/test_v171_phase1_governance.py; explicit gate remains active
+unreviewed_freeze_rejected,review_status unreviewed cannot freeze,pass,tests/training/test_v171_phase1_governance.py; explicit gate remains active
+missing_review_fields_rejected,reviewer/evidence/version missing cannot freeze,pass,tests/training/test_v171_phase1_governance.py; explicit gate remains active
+definition_version_scope,mapping version must match exercise definition,pass,tests/training/test_v171_phase1_governance.py; explicit gate remains active
+condition_mismatch_unknown,angle grip ROM equipment mismatch returns unknown or unresolved,pass,tests/training/test_v171_phase1_governance.py; explicit gate remains active
+context_only_not_counted,context_only excluded from direct or indirect exposure,pass,tests/training/test_v171_phase1_governance.py; explicit gate remains active
+multi_target_no_whole_body_double_count,target rows remain distinct and no whole body weighted sum,pass,tests/training/test_v171_phase1_governance.py; explicit gate remains active
+history_mapping_version,frozen snapshot keeps old mapping version,pass,existing anatomy history tests
+outcome_no_inference,exercise or muscle names do not select Outcome Domain,pass,tests/training/test_v171_phase1_governance.py; explicit gate remains active
+unsupported_domain_refusal,unsupported domain cannot trigger numeric advice,pass,tests/training/test_v171_phase1_governance.py; explicit gate remains active
+rights_gate,rights unresolved cannot enter Claim or Rule,pass,tests/training/test_v171_phase1_governance.py; explicit gate remains active
+m11_m12_independent,M11 and M12 separate source IDs,pass,Phase 0 evidence matrix
