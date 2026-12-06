@@ -1,0 +1,36 @@
+# 问题 2 与问题 3+5 的业务合同
+
+代码锚点固定在 `aebe5af9c4469651f4dbdbffe96e5dd479722005`。进场时 Git 索引已含独立的 Phase 1 修改，其中 `advice.py`、`training/service.py`、`training/ontology.py` 和 `training/current.py` 增加了实例目标传递与进阶授权核对。下文仅以提交中的运行接口判定实现状态。长期肌群综合与整场签发均为后续合同。 [报告审计](report_audit.csv) · [仓库状态](repository_state.json)
+
+## 问题 2 长期训练表现
+
+| 职责 | 可用接口、输入与输出 | 当前边界 | Phase 2 接口要求 |
+|---|---|---|---|
+| 可见训练事实与修订 | [`TrainingService.history_as_of`](../../../src/healthzip/training/service.py#L2553) 按事件和可见修订重放，记录稳定场次、动作实例、组 UUID、组位、实际状态、条件和冲突。`sessions_as_of` 提供场次身份。 | 真实出现时间、导入可见时间与删改分开。未知旧记录和冲突可保留为说明，不能静默纳入比较。 | 接收明确的事件范围、时区、cutoff 和范围修订。输出原始组及可见事件引用、排除理由和未知分母。 |
+| 动作级轨迹 | [`daily_identity`](../../../src/healthzip/training/daily_history.py#L19)、[`condition_snapshot`](../../../src/healthzip/training/semantics.py#L166)、[`ordinary_review`](../../../src/healthzip/workflows/longitudinal.py#L14) 使用定义版本、器械实例/设置、侧别、ROM、负荷口径、测量语义、组类别及原组位。保留原单位重量、标准化量、次数、RIR 区间、疼痛、质量、实际休息、修订。 | 日常物理身份刻意清除专项 `reference_protocol`，不同休息、动作顺序、节奏及努力协议可作为背景发生变化。相同物理身份仅支持描述性对照。缺 RIR 或同场重复条件/组位不能建立同努力或唯一配对。 | 复用物理身份与严格 `analysis_task` 的双重合同。显式标注按目的必须相同的器械、ROM、RIR/RPE、组位、实际休息、顺序和时间条件，分别输出观察值、可比性和限制。 |
+| 场次中顺序、休息及实际完成 | [`strength_facts`](../../../src/healthzip/workflows/multi_period.py#L303) 以原组位和同负荷构造次数序列，补入原 RPE、条件、修订。`_training_context` 重放动作顺序，计算组开始前实际完成的工作组。 | 完成趋势和练中背景是不同分母。原始事实可保留热身、未完成和疼痛组。已完成但记录非正有效次数、实际发生未知或冲突时仍需要独立暴露资格规则。 | 从截止可见、完成、未删、未冲突、有效工作组定义资格。保留未完成/失败/跳过/热身各自状态，将疼痛、质量、RIR 覆盖作为字段，计划不得计入完成分母。 |
+| 肌群暴露 | [`count_exposure_sets`](../../../src/healthzip/training/mapping_contract.py#L239) 接收映射列表、标记候选 direct/indirect/unknown，尚无运行调用。历史 `reviewed_anatomy` 支持版本快照。 | 该 helper 当前没有组记录/状态、时段、全合同校验及历史快照冲突输入。公共目录候选未批准，不能生成实际肌群量。现有 [`STR-05/06`](../../../src/healthzip/science/strength.py#L352) 可读旧直接/间接数组。对新单目标 Phase 1 冻结结构以 `frozen_mapping_review_or_evidence_incomplete` 拒绝。 | 输入合格工作组及截至当时适用的已审映射。保留原始 direct/indirect/unknown 相互关系、排除组、未知原因、映射版本和覆盖。训练频率显式输出按去重场次、按不同本地日期两口径，三个同日同场胸部动作算同一个日期及场次。仅已审直接组可生成最近直接刺激日期。 |
+| 多动作表现 | [`common_context`](../../../src/healthzip/workflows/multi_period.py#L431) 能报告同场多个动作各自较前次下降的描述线索和先前工作组的反例。各动作的 `series_id` 和出处独立。 | 一场共现与跨多场稳定方向的证据强度不同。没有按已审 Muscle Target、显式 Outcome Domain 归组的长期多动作综合。 | 仅从每个动作各自可信的方向标签汇总一致进步、稳定、分化、持续下降或资料不足。并列展示卧推、史密斯、夹胸等各自原单位和协议，保留每条分母、反例和不能合成的理由。 |
+| 可靠性及停滞 | [`typical_error`](../../../src/healthzip/science/statistics.py#L82) 要求配对测量设计、独立、相同任务/协议/单位。给出 TE、MDC95、均值差与样本数。`STR-18` 是 TE。`STR-19` 是描述斜率、`STR-20` 为区间、`STR-21` 为实际等效界值、`STR-22` 为分类、`STR-23` 为能力观察机会，均沿各自合同，[常规描述](../../../src/healthzip/workflows/longitudinal.py#L199) 分离。 | 未找到 Hopkins 或 Grgic 文献的具体协议误差输入成为常规轨迹的生产数据。ICC 属相对可靠性。绝对误差应看 TE/CV/LoA，系统偏倚应单列。高 ICC 无法证明个体微小变化。群体 1RM 测量误差不能套到 8–12 次工作组、RIR、史密斯、夹胸或不同 ROM。 | 优先按动作、器械、组位、协议、负荷和结果单位选择独立重复依据，有实际误差与预定等效界值后才启动严格研究判断。缺项时给“持续未见明确进步”“可能平台、需相容误差”“持续观察下降”或“数据不足”等描述，并附范围、缺项和反例。 |
+| 身体与训练的竞争性解释 | [`common_context`](../../../src/healthzip/workflows/multi_period.py#L431) 可对齐同场睡眠事件、RHR/SDNN、疲劳、先前工作组、顺序及 RIR。 [`build_sleep_strength`](../../../src/healthzip/analytics/sleep_strength.py#L148) 独立核对练前 24 小时实际睡眠、同来源、可见性、缺对及同条件同负荷原组位次数。 [`body_context`](../../../src/healthzip/workflows/longitudinal.py#L217) 输出练前睡眠、RHR、SDNN、自评、体重窗口。 | SpO₂、身体组成、来源报告 VO₂ 可各自形成事实。RMSSD 等其他协议无同一比较或恢复分数接口。没有同时处理肌群刺激、频率、休息和全部身体信号的干预/混杂控制。 | 保留平行原因假设及支持/反例。依次区分共现、时间有序的个人关联、重复个人关联及有设计的干预证据。不得用群体模型或观察关系签发个体因果或公斤调整。 |
+
+现有冻结参与信息由 [`_frozen_muscle_mapping`](../../../src/healthzip/science/strength.py#L116) 供 `STR-05/06` 消费。[映射审计](muscle_mapping_audit.csv) 记录新旧结构、有效期上界和未知分母边界。
+
+`joint_health_context` 以各自测量分母比较 RHR、SDNN 和睡眠，另列日期交集、训练场次及主观疲劳；它也进入旧报告阅读投影。`common_context` 的场次级生理关联范围限于 RHR、SDNN 和练前已结束的睡眠事件；`body_context` 单独提供体重、疲劳、酸痛和疼痛的时间上下文。SpO₂、身体组成和来源 VO₂ 的事实应保留各自来源、单位和可见时刻。跨信号的竞争性解释以及 RMSSD 的相容测量协议仍待定义。 [健康联合](../../../src/healthzip/analytics/health_context.py#L250) · [多期场次对齐](../../../src/healthzip/workflows/multi_period.py#L431) · [练前背景](../../../src/healthzip/workflows/longitudinal.py#L227)
+
+## 问题 3+5 整场训练前决策
+
+| 职责 | 现有实现和数据 | 新编排边界 |
+|---|---|---|
+| 请求身份 | [`current_advice`](../../../src/healthzip/training/current.py#L190) 接受单一 `session_exercise_id`，调用初始自取 UTC now。其 `advice_id` 由动作实例及输入签名派生，保存到 `current_training_advice`。`build_advice_context` 可接收调用者 cutoff，但终止于单实例。 | 新增整场请求，以 UUID、用户、状态版本、当前计划、显式目标、统一 cutoff 和授权版本定身份。一个 session 可录入多动作、跨导航区，成场级业务合同需支持零到多个显式目标及目标与动作/组位的绑定。 |
+| 公共快照 | [`build_advice_context`](../../../src/healthzip/advice.py#L116) 取 session as-of、指定实例、目标版本、专项参考、当时 profile。`current_advice` 补同动作日常史、身体与症状记录、器械档位、当前场次和同动作观察。动作顺序已在实例快照，但没有 session 目标肌群或 Outcome Domain 输入。 | 只捕获一次 cutoff，读取计划版本/顺序、目标、档位及测量协议、全场训练、身体和症状事件以及知识身份。每个动作共享相同可见性与快照，单独应用器械与动作权限。当前 live 档位、当前知识签名等还需在整场签发冻结同一身份。 |
+| 日常史、近期训练与业务权限 | [`select_daily_history`](../../../src/healthzip/training/daily_history.py#L91) 基于稳定动作 ID 先选择最新实际场次，保留每组并逐项筛可比性。不默选旧的较易配对记录。 [`_recent_related_training`](../../../src/healthzip/training/current.py#L155) 以 `display_regions` 交集筛跨动作训练背景，`body_action_scopes` 另用于症状适用性。 | 保留导航区作背景和现有症状范围，肌群定量暴露单独走已审映射。统一 cutoff 的历史事实和权限供原有逐组服务重复使用，动作名称和用户粗粒度目标均不自动生成解剖目标、训练适应目标或数值。 |
+| 数字及拒答 | [`daily_decisions.option` / `decisions`](../../../src/healthzip/training/daily_decisions.py#L58) 复用 `progression_candidate` 的策略门禁与单位，对每组规划及实际历史产生 `daily-*` 结果。`STR-25/26` 隔离预指定参考、专项协议和单组策略。历史报告只做同条件导航。 | 保留日常和专项各自事实、任务/规则/拒答。不得复制或抬升授权。每动作可显示只有事实或欠缺原因，整场摘要保留各逐组身份，原计划与实际依然独立。 |
+| 开始判定与训练中行为 | [`current_advice`](../../../src/healthzip/training/current.py#L234) 按簿记状态和时间判断整场开始，也分别记当前实例是否开始。签发区分 `before_first_recorded_set` 和 `in_training_update`。开始后仍可给未开始 draft 组生成新单动作建议。主界面选择与刷新显式发出单动作命令，旧工作台 [`render_current_training`](../../../src/healthzip/ui/current_training.py#L164) 在进入时调用。 | 始终对整场使用实际组开始作为冻结边界。捕获 cutoff 后有并发组开始就不能将结果登记为练前计划。只读返回既存预练版本。需定义首个已记录旧事实、暖身、终止组和记录时间未知时的资格，保留实际自由记录和正常修订。 |
+| 并发、缓存、原签发 | [`_validate_freeze`](../../../src/healthzip/training/current.py#L177) 在 `BEGIN IMMEDIATE` 下重验输入修订、场次/动作/目标状态和当前器械/知识。签发检测并发并拒绝重试。同签名重用旧版本。滚动身体窗口有数据时签名包含实际 cutoff。知识库签名复验和私库提交边界分别发生。 [`training_bridge`](../../../src/healthzip/ui/training_bridge.py#L342) 仅标 stale、不自动签新结果，后台工作线程使用独立连接。 | 复用读写拆分、重验、拒绝及缓存失效。先完整评估再原子写入整场 ID、cutoff、公共内容、逐动作签发和拒绝原因，禁止用循环调用会分别提交的当前入口冒充整场原子操作。重试幂等，首组开始后冻结版本不可替换。实际记录继续走既有状态机。 |
+
+当前结果状态为 `before_first_recorded_set` 或 `in_training_update`。需在整场冻结时记录用户、场次及其版本、动作计划集合及顺序、用户目标版本、cutoff、来源选择、公共事实修订、各动作应用规则和结果身份。首次实际组状态和权利版本分别复核。失败保留清晰原因及现有冻结对象引用。此边界允许沿用独立的实际记录事务。
+
+现有入口的接口身份及失败路径覆盖单动作签发、同一目录动作的多个实例、训练桥接、日常候选和历史报告导航。整场前置接口仍缺原子冻结对象、一次 cutoff 的公共读快照与明确目标绑定。 [签发阶段测试](../../../tests/integration/test_current_training_session_phase.py) · [同目录实例测试](../../../tests/integration/test_final_same_catalog_instances.py) · [训练桥接测试](../../../tests/integration/test_training_bridge.py) · [日常建议测试](../../../tests/integration/test_daily_advice_contract.py) · [报告导航测试](../../../tests/integration/test_daily_report_navigation.py)
+
+固定 HEAD 的隔离源码运行了 131 项定向测试，全部通过。范围包括上述入口、Phase 1 静态本体与映射合同，以及多期边界、睡眠—力量、完整轨迹目录和冻结日值阅读。合成映射边界的补充复核列入目录审计。 [本体与映射测试](../../../tests/training/test_v171_phase1_governance.py) · [多期边界测试](../../../tests/integration/test_multi_period_boundaries.py) · [睡眠—力量测试](../../../tests/integration/test_sleep_strength_report.py) · [完整目录测试](../../../tests/integration/test_report_full_catalog.py) · [冻结日值测试](../../../tests/integration/test_report_daily_reading_projection.py) · [目录审计](anatomy_catalog_audit.md)

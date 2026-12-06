@@ -1,0 +1,78 @@
+{
+  "audit_date": "2026-12-06",
+  "protected_paths": [
+    {
+      "path": ".local/healthzip.sqlite3",
+      "role": "Local health DB. SQL authorizer restricted to public training catalog tables, output only public projection."
+    },
+    {
+      "path": ".local/catalog/",
+      "role": "Public catalog snapshots, mirror, media, offline packages. Mirror read-only."
+    },
+    {
+      "path": ".local/knowledge/",
+      "role": "Source/Theory libraries and stored rights, retrieval state, caches and credentials. Read-only SQLite/metadata audit."
+    },
+    {
+      "path": ".local/backups/ and local backup directories",
+      "role": "User database and knowledge backups. Metadata verification only."
+    },
+    {
+      "path": "资料/",
+      "role": "User-supplied literature. Original PDF SHA-256 metadata and audit notes eligible for publication."
+    },
+    {
+      "path": "导出.zip and existing untracked user documents",
+      "role": "User originals retained locally."
+    },
+    {
+      "path": "output/, reports/ and preexisting audit artifacts",
+      "role": "Historical reports and audit records"
+    },
+    {
+      "path": "src/, tests/, app.py, specs/, existing docs/",
+      "role": "Code, schema, tests, guides, and prior audit records. Reviewed at pinned HEAD."
+    },
+    {
+      "path": "artifacts/v15/ and other preexisting evaluation artifacts",
+      "role": "Historical Gold, receipts, RAG configurations and study denominators"
+    },
+    {
+      "path": "artifacts/v171_phase0/revision-20261206/ and docs/v171_phase0_audit_revision-20261206.md",
+      "role": "Existing untracked Phase 0 draft preserved. Publication uses the independent -02 revision."
+    }
+  ],
+  "initial_presence": {
+    ".local/healthzip.sqlite3": true,
+    ".local/catalog/catalog.sqlite3": true,
+    ".local/knowledge/sources.sqlite3": true,
+    ".local/knowledge/theories.sqlite3": true,
+    "导出.zip": true,
+    "资料": true,
+    "docs": true,
+    "artifacts": true,
+    "output": true
+  },
+  "checked_preexisting_file_metadata": {
+    "fields": [
+      "mode",
+      "size",
+      "mtime_ns"
+    ],
+    "count": 59335,
+    "changed_by_top_level": {},
+    "local_database_caches_and_backups_metadata_changes": 0,
+    "original_literature_metadata_changes": 0,
+    "existing_phase0_metadata_changes": 0,
+    "scope": "Before/after metadata for .local, output, reports if present, uploads, prior Phase 0 revisions, original Apple export and task DOCX. No private filenames or content hashes are listed. Public/synthetic code fixtures run against an isolated export of audited HEAD."
+  },
+  "source_and_theory_connection": "sqlite3 URI mode=ro&immutable=1; PRAGMA query_only=ON; covered DBs had no pending WAL frames at inspection",
+  "publication_boundary": "New Phase 0 Markdown/CSV/JSON, original materials, local DB and files, old audit, and concurrent work preserved separately.",
+  "primary_worktree_preservation": {
+    "tracked_changes_already_staged": 24,
+    "additional_unstaged_tracked_paths": 1,
+    "checked_visible_unrelated_modified_or_untracked_files": 44,
+    "checked_visible_unrelated_content_changes": 0,
+    "existing_staged_patch_changed": false
+  }
+}

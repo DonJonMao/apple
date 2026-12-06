@@ -1,0 +1,177 @@
+{
+  "phase": "Phase 0",
+  "revision": "revision-20261206-02",
+  "audit_date": "2026-12-06",
+  "status": "PARTIAL",
+  "audit_head": "aebe5af9c4469651f4dbdbffe96e5dd479722005",
+  "design_baseline": "cbd0fd92164b7d8ef2f065ca3348a550f82ea86e",
+  "branch": "feat/healthzip-product-redesign",
+  "materials": {
+    "expected": 12,
+    "found": 12,
+    "identity_verified": 12,
+    "sha256_recorded": 12,
+    "prior_identical_corpus_file_matches": 0,
+    "existing_same_work_matches": [
+      "M03",
+      "M06",
+      "M07",
+      "M08",
+      "M11"
+    ],
+    "no_work_match_in_checked_sources": 7,
+    "general_reuse_terms_unresolved": [
+      "M08",
+      "M09"
+    ],
+    "new_production_use_approved": 0,
+    "m12_osm_user_upload": "not_present",
+    "m12_osm_official_copy": "all_four_verified",
+    "m12_osm_sha256": "498e1d49e488485fdaa28fc86f4da91ffdcc4f5df7e48d22b547dda972e7eecb",
+    "m12_osm_component_rights": "OSM 2 adaptation review unresolved"
+  },
+  "public_catalog": {
+    "active_public_exercises": 1004,
+    "public_definition_rows": 1962,
+    "seed_exercises": 46,
+    "seed_proposals": 93,
+    "formal_directory_mappings": 0,
+    "phase1_candidate_exercises": 19,
+    "phase1_candidate_mappings": 52,
+    "stable_anatomy_targets": 14,
+    "unknown_target_sentinel_count": 1,
+    "outcome_domains_registered": 9,
+    "production_goal_binding": false
+  },
+  "knowledge": {
+    "source_rows": 158,
+    "source_versions": 405,
+    "spans": 409389,
+    "claim_versions": 127,
+    "verified_claim_versions": 117,
+    "registered_metrics": 77,
+    "observation_extensions": 2,
+    "no_rag_metrics": 24,
+    "reviewed_metric_bindings": 33,
+    "local_noncommercial_complete_static_metric_bindings": 27,
+    "new_independent_gold_cases": 0,
+    "only_read_only_replay_with_synthetic_inputs": true,
+    "independent_expert_reviewed_claim_versions": 0,
+    "exact_edge_claim_span_frozen_report_release_metrics": 33,
+    "exact_edge_claim_span_frozen_report_release_observations": 2,
+    "synthetic_empty_context_retrieval_insufficient": 55,
+    "explicit_synthetic_context_probes": 6
+  },
+  "verification": {
+    "csv_encoding": "UTF-8 with BOM, LF",
+    "csv_validation": "Strict parser, rectangular rows, unique scoped keys, and Excel formula-prefix scan",
+    "json_validation": "Standard parser and cross-file identity/count checks",
+    "markdown_validation": "Link targets and line range bounds checked against audited HEAD",
+    "scope_validation": "Exact publication allowlist, additive paths, preserved original draft, 24 pre-existing staged paths excluded",
+    "ruff": {
+      "status": "passed",
+      "command": ".venv/bin/ruff check --no-cache src app.py tests"
+    },
+    "pytest_focused": [
+      {
+        "scope": "Phase 1 governance, anatomy history, daily advice/session states, full catalog reports, prose and synthetic Apple import",
+        "passed": 67,
+        "failed": 1
+      }
+    ],
+    "pytest_full": {
+      "status": "completed_with_existing_failure",
+      "execution": "Collected all distinct nodes at audited HEAD, distributed file groups over 10 isolated checkouts and temporary databases.",
+      "collected": 2910,
+      "passed": 2909,
+      "failed": 1,
+      "shards": [
+        {
+          "shard": 1,
+          "collected": 382,
+          "passed": 382,
+          "failed": 0
+        },
+        {
+          "shard": 2,
+          "collected": 274,
+          "passed": 274,
+          "failed": 0
+        },
+        {
+          "shard": 3,
+          "collected": 186,
+          "passed": 186,
+          "failed": 0
+        },
+        {
+          "shard": 4,
+          "collected": 322,
+          "passed": 322,
+          "failed": 0
+        },
+        {
+          "shard": 5,
+          "collected": 285,
+          "passed": 285,
+          "failed": 0
+        },
+        {
+          "shard": 6,
+          "collected": 297,
+          "passed": 297,
+          "failed": 0
+        },
+        {
+          "shard": 7,
+          "collected": 325,
+          "passed": 325,
+          "failed": 0
+        },
+        {
+          "shard": 8,
+          "collected": 221,
+          "passed": 220,
+          "failed": 1
+        },
+        {
+          "shard": 9,
+          "collected": 257,
+          "passed": 257,
+          "failed": 0
+        },
+        {
+          "shard": 10,
+          "collected": 361,
+          "passed": 361,
+          "failed": 0
+        }
+      ]
+    },
+    "known_baseline_assertion": {
+      "test": "tests/integration/test_import_and_analysis.py::test_stream_import_persists_supported_data_and_is_idempotent",
+      "status": "reproduced_in_focused_and_full_pinned_runs",
+      "assertion": "result[\"sleep\"][\"nights\"] is empty in synthetic import fixture",
+      "prior_receipt": "docs/v171_phase1_completion.md"
+    }
+  },
+  "open_items": [
+    "Document and component reuse permissions, protocol applicability and formal subject expert review.",
+    "Separate named incremental design document unavailable in checked paths. User-provided Phase 0 DOCX and repository design/acceptance files used.",
+    "Synthetic Apple import baseline sleep-night assertion still fails at the audited HEAD. Phase 0 contains audit documents only.",
+    "No approved public catalog mappings. Resolve validity and version compatibility before new muscle exposure counts.",
+    "No Outcome Domain session/exercise lifecycle or unified session cutoff and freeze at audited HEAD.",
+    "New current independent retrieval quality measure unavailable. The historical Gold remains the historical denominator."
+  ],
+  "scope": {
+    "production_code_modified_by_this_revision": false,
+    "production_databases_modified_by_this_revision": false,
+    "knowledge_review_or_release_modified_by_this_revision": false,
+    "historical_reports_or_gold_modified_by_this_revision": false,
+    "production_retrieval_config_modified_by_this_revision": false,
+    "other_concurrent_worktree_changes_excluded": true
+  },
+  "main_report": "docs/v171_phase0_audit_revision-20261206-02.md",
+  "artifact_directory": "artifacts/v171_phase0/revision-20261206-02",
+  "publication_rule": "Only this additive Phase 0 audit revision is eligible for the direct user-requested commit and fast-forward GitHub push."
+}

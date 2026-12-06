@@ -1,0 +1,251 @@
+{
+  "audit_date": "2026-12-06",
+  "revision": "revision-20261206-02",
+  "repository": "DonJonMao/apple",
+  "branch": "feat/healthzip-product-redesign",
+  "head": "aebe5af9c4469651f4dbdbffe96e5dd479722005",
+  "design_baseline": "cbd0fd92164b7d8ef2f065ca3348a550f82ea86e",
+  "head_matches_design_baseline": false,
+  "head_current_worktree_at_snapshot": "aebe5af9c4469651f4dbdbffe96e5dd479722005",
+  "origin": "https://github.com/DonJonMao/apple.git",
+  "origin_head_at_start": "aebe5af9c4469651f4dbdbffe96e5dd479722005",
+  "baseline_delta": [
+    {
+      "commit": "932dc4f9aedcbda488d285b40da9d9dfe5b0d076",
+      "subject": "docs: add HealthZIP v1.7.1 phase 0 audit"
+    },
+    {
+      "commit": "44f642e53dce14491007abecdeb8d7b7fd0be02a",
+      "subject": "feat: add HealthZIP v1.7.1 phase 1 governance"
+    },
+    {
+      "commit": "aebe5af9c4469651f4dbdbffe96e5dd479722005",
+      "subject": "test: tighten phase 1 mapping count gate"
+    }
+  ],
+  "changed_files_between_baseline_and_head": 62,
+  "concurrent_change_policy": "Code and line numbers reviewed at the starting committed HEAD. Tests use a separate clean export of that HEAD. The prior untracked draft and existing Phase 1 work in the primary worktree are excluded from this revision.",
+  "source_documents": [
+    {
+      "path": "AGENTS.md",
+      "exists_at_audit_head": true
+    },
+    {
+      "path": "README.md",
+      "exists_at_audit_head": true
+    },
+    {
+      "path": "DESIGN_SPEC.md",
+      "exists_at_audit_head": true
+    },
+    {
+      "path": "DECISIONS.md",
+      "exists_at_audit_head": true
+    },
+    {
+      "path": "IMPLEMENTATION_STATUS.md",
+      "exists_at_audit_head": true
+    },
+    {
+      "path": "CODEX_GOAL.md",
+      "exists_at_audit_head": true
+    },
+    {
+      "path": "docs/analysis_core_design.md",
+      "exists_at_audit_head": true
+    },
+    {
+      "path": "docs/analysis_core_acceptance.md",
+      "exists_at_audit_head": true
+    },
+    {
+      "path": "docs/master_science.md",
+      "exists_at_audit_head": true
+    },
+    {
+      "path": "docs/master_training.md",
+      "exists_at_audit_head": true
+    },
+    {
+      "path": "docs/master_knowledge.md",
+      "exists_at_audit_head": true
+    },
+    {
+      "path": "docs/daily_training_history.md",
+      "exists_at_audit_head": true
+    },
+    {
+      "path": "docs/current_training_flow.md",
+      "exists_at_audit_head": true
+    },
+    {
+      "path": "docs/product_period_report.md",
+      "exists_at_audit_head": true
+    },
+    {
+      "path": "docs/product_redesign_training.md",
+      "exists_at_audit_head": true
+    },
+    {
+      "path": "docs/v15_corpus_catalog.md",
+      "exists_at_audit_head": true
+    },
+    {
+      "path": "docs/v15_knowledge_architecture.md",
+      "exists_at_audit_head": true
+    },
+    {
+      "path": "docs/v15_method_evidence_and_rights.md",
+      "exists_at_audit_head": true
+    },
+    {
+      "path": "docs/v15_source_observations.md",
+      "exists_at_audit_head": true
+    },
+    {
+      "path": "docs/v15_reviewed_metric_scope.md",
+      "exists_at_audit_head": true
+    },
+    {
+      "path": "docs/final_repair_20261201_acceptance.md",
+      "exists_at_audit_head": true
+    },
+    {
+      "path": "docs/product_refresh_delivery.md",
+      "exists_at_audit_head": true
+    },
+    {
+      "path": "docs/product_redesign/delivery.md",
+      "exists_at_audit_head": true
+    }
+  ],
+  "code_review_entries": [
+    {
+      "path": "src/healthzip/training/anatomy.py",
+      "exists_at_audit_head": true
+    },
+    {
+      "path": "src/healthzip/training/semantics.py",
+      "exists_at_audit_head": true
+    },
+    {
+      "path": "src/healthzip/training/current.py",
+      "exists_at_audit_head": true
+    },
+    {
+      "path": "src/healthzip/training/daily_history.py",
+      "exists_at_audit_head": true
+    },
+    {
+      "path": "src/healthzip/training/daily_decisions.py",
+      "exists_at_audit_head": true
+    },
+    {
+      "path": "src/healthzip/training/service.py",
+      "exists_at_audit_head": true
+    },
+    {
+      "path": "src/healthzip/training/catalog.schema.json",
+      "exists_at_audit_head": true
+    },
+    {
+      "path": "src/healthzip/training/exercise_catalog_seed.json",
+      "exists_at_audit_head": true
+    },
+    {
+      "path": "src/healthzip/training/catalog_import.py",
+      "exists_at_audit_head": true
+    },
+    {
+      "path": "src/healthzip/training/mapping_contract.py",
+      "exists_at_audit_head": true
+    },
+    {
+      "path": "src/healthzip/training/ontology.py",
+      "exists_at_audit_head": true
+    },
+    {
+      "path": "src/healthzip/analytics/sleep_strength.py",
+      "exists_at_audit_head": true
+    },
+    {
+      "path": "src/healthzip/analytics/health_context.py",
+      "exists_at_audit_head": true
+    },
+    {
+      "path": "src/healthzip/workflows/multi_period.py",
+      "exists_at_audit_head": true
+    },
+    {
+      "path": "src/healthzip/workflows/longitudinal.py",
+      "exists_at_audit_head": true
+    },
+    {
+      "path": "src/healthzip/workflows/report_objects.py",
+      "exists_at_audit_head": true
+    },
+    {
+      "path": "src/healthzip/workflows/report_reading.py",
+      "exists_at_audit_head": true
+    },
+    {
+      "path": "src/healthzip/workflows/period_report.py",
+      "exists_at_audit_head": true
+    },
+    {
+      "path": "src/healthzip/knowledge/metric_retrieval.py",
+      "exists_at_audit_head": true
+    },
+    {
+      "path": "src/healthzip/knowledge/product.py",
+      "exists_at_audit_head": true
+    },
+    {
+      "path": "src/healthzip/knowledge/topics.py",
+      "exists_at_audit_head": true
+    },
+    {
+      "path": "src/healthzip/knowledge/store.py",
+      "exists_at_audit_head": true
+    },
+    {
+      "path": "src/healthzip/ui/current_training.py",
+      "exists_at_audit_head": true
+    },
+    {
+      "path": "src/healthzip/ui/training_workbench.py",
+      "exists_at_audit_head": true
+    },
+    {
+      "path": "src/healthzip/ui/review_page.py",
+      "exists_at_audit_head": true
+    }
+  ],
+  "separate_design_document": {
+    "status": "unavailable",
+    "name": "HealthZIP v1.7.1 增量升级设计文档",
+    "checked_paths": [
+      "repository tree and tracked history paths",
+      "资料/",
+      "materials/",
+      "references/",
+      "uploads/"
+    ],
+    "basis_used": "User-provided Phase 0 DOCX, design baseline and checked-in design and acceptance documents"
+  },
+  "public_catalog_snapshot": "wger.e9327e0394fd185d41d4b7f929e166a90730521f78b3c06207883d0a3f302414",
+  "production_scope": "Only new Phase 0 audit documents qualify for publishing, per direct user request.",
+  "primary_worktree_at_run_start": {
+    "staged_paths": 24,
+    "unstaged_tracked_paths": 1,
+    "unstaged_tracked_path_also_staged": true,
+    "other_untracked_document_paths": 9,
+    "prior_untracked_audit_draft_directory": "artifacts/v171_phase0/revision-20261206",
+    "prior_untracked_audit_draft_report": "docs/v171_phase0_audit_revision-20261206.md"
+  },
+  "task_document": {
+    "filename": "HealthZIP v1.7.1 Phase 0 审计与实施准备.docx",
+    "sha256": "d9c5f18f14f3e61f1240b381a6203b9bd143b6d96a01a0cc97426fbe2a8ede34",
+    "published": false
+  }
+}
