@@ -36,7 +36,7 @@ BODY = ("STATE-SLEEP-MAIN", "STATE-SLEEP-24H", "STATE-SLEEP-COVERAGE", "STATE-SL
         "ENERGY-RECORD-COVERAGE", "ENERGY-IDENTIFIABILITY")
 
 
-REPORT_VERSION = "joint-period-report-4.8.0"
+REPORT_VERSION = "joint-period-report-4.9.0"
 
 
 def _fast_json_compatible(value):
@@ -996,7 +996,12 @@ def _render_calendar_day(report):
     from healthzip.science.body_catalog import METRIC_CATALOG
     from healthzip.training.ontology import outcome_domain
 
-    from .report_reading import day_activity_label, number, session_timing_lines
+    from .report_reading import (
+        day_activity_label,
+        number,
+        pending_workout_label,
+        session_timing_lines,
+    )
 
     day = report["calendar_facts"]["days"][report["report_date"]]
     zone = day["window"]["timezone"]
@@ -1006,8 +1011,12 @@ def _render_calendar_day(report):
              f"完成工作组 {counts['work_set_count']} 组，来自 {counts['actual_session_count']} 场力量训练。"
              f"共记录完成热身组 {counts['warmup_set_count']} 组。"]
     activities = day.get("activities", [])
-    if activities:
-        lines += ["", f"运动记录 {len(activities)} 次。", *[f"- {day_activity_label(row)}" for row in activities]]
+    confirmed = [row for row in activities if not row.get("count_exclusion_reason")]
+    pending = [row for row in activities if row.get("count_exclusion_reason")]
+    if confirmed:
+        lines += ["", f"运动记录 {len(confirmed)} 次。", *[f"- {day_activity_label(row)}" for row in confirmed]]
+    if pending:
+        lines += ["", pending_workout_label(pending) + "。"]
     if not day["sessions"] and not activities:
         lines += ["", "当天没有可见训练记录。"]
     for index, session in enumerate(day["sessions"], 1):

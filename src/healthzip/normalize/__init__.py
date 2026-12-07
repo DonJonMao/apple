@@ -81,6 +81,10 @@ SLEEP_VALUES = {
     "HKCategoryValueSleepAnalysisAwake": "awake",
     "HKCategoryValueSleepAnalysisInBed": "in_bed",
 }
+STAND_HOUR_VALUES = {
+    "HKCategoryValueAppleStandHourStood": "stood", "stood": "stood", "0": "stood",
+    "HKCategoryValueAppleStandHourIdle": "idle", "idle": "idle", "1": "idle",
+}
 
 
 def canonical_type(raw_type: str) -> Optional[str]:

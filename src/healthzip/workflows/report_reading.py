@@ -20,6 +20,13 @@ def day_activity_label(row):
     return " · ".join(fields)
 
 
+def pending_workout_label(rows):
+    from healthzip.analytics.workouts import activity_name
+
+    kinds = "、".join(dict.fromkeys(activity_name(row.get("activity_type")) for row in rows))
+    return f"有疑似重复的{kinds}记录，次数待核对 · 原始条目 {len(rows)} 条"
+
+
 def rir_bounds(point):
     interval = point.get("rir_interval") or {}
     if interval:

@@ -18,7 +18,7 @@ EVIDENCE = {"descriptive": "保留原值", "insufficient": "比较依据不足",
             "insufficient_comparable_workouts": "可比运动记录不足"}
 LEGACY_LIMITATION = "历史报告仅能读取当时保存的原组或样本。未保存的条件、目标与原值不从当前记录补入。"
 DAY_LEGACY_LIMITATION = "该版训练日未保存完整的原始明细。"
-DAY_DIRECTORY_VERSION = 3
+DAY_DIRECTORY_VERSION = 4
 
 
 def _date_range(date_from, date_to):
@@ -295,6 +295,11 @@ def build_trajectory_directory(multi, save=None, *, daily_activities=()):
 
 
 def _day_body_series(day_date, records):
+    from healthzip.analytics.display_format import (
+        body_record_unit,
+        body_record_value,
+        is_body_category,
+    )
     from healthzip.science.body_catalog import METRIC_CATALOG
 
     series = {}
@@ -304,15 +309,15 @@ def _day_body_series(day_date, records):
         metric = row.get("canonical_type") or row.get("metric_type")
         source = [row.get("source_name") or row.get("source"), row.get("device") or row.get("device_id"),
                   row.get("source_version")]
-        unit = row.get("unit") or row.get("normalized_unit") or row.get("raw_unit")
+        unit = body_record_unit(row)
         title = (METRIC_CATALOG.get(metric) or {}).get("title") or "来源观测"
         identity = canonical_hash(["report-day-body-1", day_date, metric, source, unit])
         track = series.setdefault(identity, {"series_id": identity, "title": title,
             "metric": metric, "unit": unit, "source_identity": source if any(source) else None,
             "daily_original_records": True, "points": []})
-        value = row.get("value", row.get("normalized_value", row.get("raw_value")))
+        value = body_record_value(row, "value", "normalized_value")
         point = {"date": day_date, "record_id": ref, "occurred_at": row.get("event_end")}
-        if type(value) in (int, float):
+        if type(value) in (int, float) and not is_body_category(row):
             point["value"] = value
         track["points"].append(point)
     return list(series.values())
@@ -402,8 +407,7 @@ def _directory(repo, report_id, user_id):
         day = header.get("report_date")
         saved = ((header.get("calendar_facts") or {}).get("days") or {}).get(day)
         if saved:
-            # Previous daily directories omitted saved goals and body records.
-            # Re-project the original day without reading or writing live data.
+            # Project older indices from their own frozen day using current reading rules.
             frozen = read_object(repo, saved, user_id=user_id) if "$frozen_object" in saved else saved
             return build_day_trajectory_directory(frozen)
         if directory.get("version") == 2:

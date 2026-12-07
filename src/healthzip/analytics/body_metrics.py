@@ -10,7 +10,7 @@ from statistics import median
 from zoneinfo import ZoneInfo
 
 from healthzip.db.temporal_schema import samples_as_of
-from healthzip.normalize import quantity_value
+from healthzip.normalize import STAND_HOUR_VALUES, quantity_value
 from healthzip.science.body_catalog import METRIC_CATALOG
 from healthzip.science.calendar_trend import fit_daily
 from healthzip.science.contracts import Window, canonical_hash, instant, result
@@ -194,20 +194,18 @@ def _summarize_group(kind, observations, excluded):
     if kind == "event":
         return len(items)
     if kind == "stand":
-        stood = {"HKCategoryValueAppleStandHourStood", "stood", "0"}
-        idle = {"HKCategoryValueAppleStandHourIdle", "idle", "1"}
-        if any(x["category"] not in stood | idle for x in items):
+        if any(x["category"] not in STAND_HOUR_VALUES for x in items):
             excluded.extend(
                 {"id": x["id"], "reason": "unknown_stand_hour_category"}
                 for x in items
-                if x["category"] not in stood | idle
+                if x["category"] not in STAND_HOUR_VALUES
             )
             return None
         return len(
             {
                 instant(x["event_start"]).replace(minute=0, second=0, microsecond=0)
                 for x in items
-                if x["category"] in stood
+                if STAND_HOUR_VALUES[x["category"]] == "stood"
             }
         )
     if kind not in {"sum", "sound", "intake"}:

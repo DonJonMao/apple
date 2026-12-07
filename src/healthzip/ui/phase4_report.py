@@ -7,7 +7,11 @@ from urllib.parse import urlencode
 
 import streamlit as st
 
-from healthzip.analytics.display_format import format_measurement, local_timestamp
+from healthzip.analytics.display_format import (
+    body_record_reading,
+    format_measurement,
+    local_timestamp,
+)
 
 _LAYERS = ("概览", "肌群与动作", "身体", "证据", "完整轨迹", "审计")
 _LABELS = {"day": "训练日", "week": "周报", "month": "月报"}
@@ -141,7 +145,7 @@ def _finding_routes(repo, report, state, key):
 
 def _calendar_days(repo, report, state, key, *, body_only=False, standalone=False):
     from healthzip.workflows.calendar_facts import day_attention, read_report_day, report_day_dates
-    from healthzip.workflows.report_reading import day_activity_label, number
+    from healthzip.workflows.report_reading import day_activity_label, number, pending_workout_label
 
     dates = list(report_day_dates(report, repo=repo)) if state.get("legacy_days") else list(report_day_dates(report))
     requested = report.get("report_date") if standalone else st.query_params.get("day")
@@ -181,6 +185,7 @@ def _calendar_days(repo, report, state, key, *, body_only=False, standalone=Fals
     training = detail.get("training") or {}
     sessions = detail.get("sessions", [])
     activities = detail.get("activities", [])
+    activity_coverage_saved = detail.get("activity_counts") is not None
     count = training.get("actual_session_count", 0)
     sets = training.get("work_set_count", 0)
     st.write(f"实际力量训练 {count} 场 · 工作组 {sets} 组")
@@ -194,20 +199,32 @@ def _calendar_days(repo, report, state, key, *, body_only=False, standalone=Fals
             for point in detail.get("saved_strength_points", []):
                 if point.get("value") is not None:
                     st.write(f"冻结轨迹点 {number(point['value'])} 次 · 此版未保存原组明细")
-    elif not sessions and not activities:
+    elif not sessions and not activities and activity_coverage_saved:
         st.info("该日没有可见的训练记录。")
+    if not activity_coverage_saved:
+        st.caption("该版未保存疑似重复运动的明细。")
     for session in sessions:
         _day_session(repo, report, day, session, zone, key)
-    if activities:
-        st.write(f"运动记录 {len(activities)} 次")
-        for activity in activities:
+    confirmed = [row for row in activities if not row.get("count_exclusion_reason")]
+    pending = [row for row in activities if row.get("count_exclusion_reason")]
+    if confirmed:
+        st.write(f"运动记录 {len(confirmed)} 次")
+        for activity in confirmed:
             st.write(day_activity_label(activity))
+    if pending:
+        st.warning(pending_workout_label(pending))
+        for row in pending:
+            source = row.get("source_name") or "来源未记录"
+            with st.expander(f"核对运动原记录 · {source}"):
+                _marker(report_record_ref=row["record_id"], report_record_revision=row.get("source_revision_id"))
+                _activity_record(row, zone, {}, {})
     _exposure(detail.get("exposure") or {})
     if detail.get("recent_exposure"):
         with st.expander("近期已记录的肌群暴露"):
             _exposure(detail["recent_exposure"])
-    attention = (day_attention(training, sessions, activities) if detail.get("status") != "legacy_partial"
-                 else detail.get("attention", []))
+    attention = detail.get("attention", []) if detail.get("status") == "legacy_partial" else []
+    if detail.get("status") != "legacy_partial" and (activity_coverage_saved or sessions or activities):
+        attention = day_attention(training, sessions, activities)
     if attention:
         st.subheader("可关注事项")
         for item in attention:
@@ -243,14 +260,13 @@ def _body_rows(detail, key, zone):
 
 def _body_record(row, zone, label):
     at = row.get("event_end") or row.get("end_utc") or row.get("observed_at") or row.get("end")
-    value = row.get("value", row.get("normalized_value", row.get("raw_value")))
-    unit = row.get("unit") or row.get("normalized_unit") or row.get("raw_unit")
-    reading = format_measurement(value, unit) if isinstance(value, (int, float)) else (
-        str(value) if value is not None else "读数未记录")
+    reading, raw_category = body_record_reading(row)
     parts = [label, reading]
     if at:
         parts.append(local_timestamp(at, zone))
     st.write(" · ".join(parts))
+    if raw_category is not None:
+        st.caption(f"原始类别 {raw_category}")
     protocol = row.get("protocol") or []
     source = row.get("source_name") or row.get("source") or (protocol[0] if isinstance(protocol, (list, tuple)) and protocol else None)
     equipment = row.get("device") or row.get("device_id") or (protocol[1] if isinstance(protocol, (list, tuple)) and len(protocol) > 1 else None)
@@ -276,8 +292,10 @@ def _activity_record(row, zone, series, point):
             return f"{minutes}:{seconds:02d}/{unit.removeprefix('s/')}（{number(value)} {unit}）" if unit else number(value)
         return format_measurement(value, unit)
 
-    st.write(" · ".join(part for part in (activity_name(row.get("activity_type")),
-        local_timestamp(row["start_utc"], zone) if row.get("start_utc") else None) if part))
+    st.write(activity_name(row.get("activity_type")))
+    for field, label in (("start_utc", "开始时间"), ("end_utc", "结束时间")):
+        if row.get(field):
+            st.caption(f"{label} {local_timestamp(row[field], zone)}")
     endpoints = {"distance_m": ("距离", "m"), "duration_seconds": ("时长", "s"),
                  "pace": ("配速", row.get("pace_unit") or series.get("unit")), "speed_m_s": ("速度", "m/s")}
     endpoint = series.get("endpoint")
@@ -287,8 +305,12 @@ def _activity_record(row, zone, series, point):
     source = [str(row[field]) for field in ("source_name", "device", "source_version") if row.get(field)]
     if source:
         st.caption("来源 " + " · ".join(source))
+    if identity := row.get("source_record_id") or row.get("record_id"):
+        st.caption(f"原始运动记录 {identity}")
     if row.get("source_revision_id") is not None:
         st.caption(f"原始运动修订 {row['source_revision_id']}")
+    if row.get("count_exclusion_reason"):
+        st.caption("疑似重复 · 次数待核对")
     if row.get("raw_distance_value") is not None:
         st.caption(f"原始距离 {number(row['raw_distance_value'])} {row.get('raw_distance_unit') or '单位未记录'}")
     missing = {"workout_distance_missing_or_unit_unverified": "距离未记录或单位未确认。",

@@ -7,6 +7,7 @@ import pytest
 from healthzip.analytics.v13 import analyze, persist
 from healthzip.analytics.workouts import build_activity_profiles
 from healthzip.db.repository import Repository
+from healthzip.importers.apple_xml import import_apple_zip
 from healthzip.science.contracts import canonical_hash
 from healthzip.training.service import TrainingService
 from healthzip.workflows.calendar_facts import read_report_day
@@ -14,6 +15,7 @@ from healthzip.workflows.period_report import create_report, load_report
 from healthzip.workflows.report_catalog import trajectory_detail, trajectory_page
 from tests.integration.test_multi_period_boundaries import clock
 from tests.product_refresh_fixture import CONDITION, EXERCISE
+from tests.training import phase5_report_fixture as phase5
 
 START = "2026-11-01T00:00:00+00:00"
 CUTOFF = "2026-11-20T00:00:00+00:00"
@@ -336,3 +338,107 @@ def test_report_lists_cycling_and_walking_as_recorded_workouts(workspace, tmp_pa
     assert not read_report_day(repo, empty, empty_date)["activities"]
     assert "当天没有可见训练记录" in empty["markdown"]
     assert trajectory_page(repo, empty["report_id"], kind="activity")["total"] == 0
+
+
+@pytest.fixture
+def imported_phase5_workouts(tmp_path):
+    with closing(Repository(tmp_path / "synthetic-phase5.sqlite3")) as repo:
+        archive = tmp_path / "synthetic-phase5.zip"
+        phase5.import_fixture(repo, archive)
+        yield repo, archive
+
+
+def _phase5_daily(repo, archive, day, cutoff=phase5.CUTOFF):
+    report = create_report(repo, {"timezone": phase5.ZONE, "cutoff_time": cutoff}, period="day", report_date=day,
+                           knowledge_root=archive.parent / "no-knowledge")
+    return report, read_report_day(repo, report, day)
+
+
+def test_p5_f1_duplicate_workout_details_are_frozen_without_counting_or_progress(imported_phase5_workouts):
+    repo, archive = imported_phase5_workouts
+    report, day = _phase5_daily(repo, archive, phase5.DUPLICATE_DAY)
+    assert day["training"]["actual_session_count"] == 0
+    assert day["activity_counts"] == {"confirmed_count": 0, "pending_record_count": 2}
+    assert "有疑似重复的跑步记录，次数待核对 · 原始条目 2 条" in report["markdown"]
+    for text in ("当天没有可见训练记录", "当天未找到可用训练记录", "运动记录 2 次", "10 公里", "60 分钟"):
+        assert text not in report["markdown"]
+    assert all("未找到可用训练记录" not in message for message in day["attention"])
+    raw = {row["source_record_id"]: row for row in day["activities"]}
+    assert set(raw) == {"duplicate-watch", "duplicate-app"}
+    assert len({row["record_id"] for row in raw.values()}) == 2
+    assert len({row["source_revision_id"] for row in raw.values()}) == 2
+
+    records = trajectory_page(repo, report["report_id"], kind="activity", query="跑步")
+    track, = records["items"]
+    for identity, source in (("duplicate-watch", phase5.WATCH), ("duplicate-app", phase5.APP)):
+        observation = raw[identity]
+        assert observation["count_exclusion_reason"] == "suspected_duplicate_workout"
+        assert "suspected_duplicate_workout" in observation["reason_codes"]
+        assert (observation["distance_m"], observation["duration_seconds"]) == (5000, 1800)
+        assert observation["pace"] is observation["speed_m_s"] is None
+        assert observation["source_name"] == source
+        assert (observation["start_utc"], observation["end_utc"]) == (
+            f"{phase5.DUPLICATE_DAY}T01:00:00Z", f"{phase5.DUPLICATE_DAY}T01:30:00Z")
+        detail = trajectory_detail(repo, report["report_id"], track["series_id"], record_ref=observation["record_id"])
+        item, = detail["items"]
+        assert item["row"] == observation and item["date"] == phase5.DUPLICATE_DAY
+    duplicate_refs = {row["record_id"] for row in raw.values()}
+    for period in ("week", "month"):
+        periodic = create_report(repo, {"timezone": phase5.ZONE, "cutoff_time": phase5.CUTOFF}, period=period,
+                                 knowledge_root=archive.parent / "no-knowledge", include_details=True)
+        slice_ = read_report_day(repo, periodic, phase5.DUPLICATE_DAY)
+        assert (slice_["activity_counts"], slice_["activities"]) == (day["activity_counts"], day["activities"])
+        fact = periodic["multi_period"]["training_longitudinal_profile"]
+        excluded = {row["record_id"] for row in fact["exclusions"]["activity"]
+                    if row["reason"] == "suspected_duplicate_workout"}
+        assert duplicate_refs.issubset(excluded)
+        for profile in fact["non_strength_activity_profiles"]:
+            assert duplicate_refs.isdisjoint(row["record_id"] for row in profile["observations"])
+        assert trajectory_page(repo, periodic["report_id"], kind="activity", date_from=phase5.DUPLICATE_DAY,
+                               date_to=phase5.DUPLICATE_DAY)["total"] == 0
+
+
+def test_p5_f1_independent_counts_and_same_zip_import_is_idempotent(imported_phase5_workouts):
+    repo, archive = imported_phase5_workouts
+    revisions = repo.one("SELECT COUNT(*) FROM source_revision WHERE table_name='workout'")[0]
+    result = import_apple_zip(archive, repo)
+    assert result.status == "already_imported" and result.records_inserted == 0
+    assert repo.count("workout") == len(phase5.WORKOUTS)
+    assert repo.one("SELECT COUNT(*) FROM source_revision WHERE table_name='workout'")[0] == revisions
+
+    for date, accepted, pending, raw in ((phase5.EMPTY_DAY, 0, 0, set()),
+             (phase5.SINGLE_DAY, 1, 0, {"single-run"}), (phase5.DUPLICATE_DAY, 0, 2, {"duplicate-watch", "duplicate-app"}),
+             (phase5.MIXED_DAY, 1, 2, {"mixed-independent", "mixed-watch", "mixed-app"})):
+        report, day = _phase5_daily(repo, archive, date)
+        assert day["activity_counts"] == {"confirmed_count": accepted, "pending_record_count": pending}
+        assert {row["source_record_id"] for row in day["activities"]} == raw
+        assert ("当天没有可见训练记录" in report["markdown"]) == (not raw)
+        assert ("运动记录 1 次" in report["markdown"]) == bool(accepted)
+        assert ("次数待核对" in report["markdown"]) == bool(pending)
+        if date == phase5.MIXED_DAY:
+            accepted_row, = [row for row in day["activities"] if not row.get("count_exclusion_reason")]
+            assert accepted_row["source_record_id"] == "mixed-independent"
+            assert "跑步 · 20 分钟 · 3 公里" in report["markdown"]
+
+
+def test_p5_f1_late_source_and_midnight_completion_keep_early_report_frozen(imported_phase5_workouts):
+    repo, archive = imported_phase5_workouts
+    early, before = _phase5_daily(repo, archive, phase5.DUPLICATE_DAY, phase5.EARLY_CUTOFF)
+    assert before["activity_counts"] == {"confirmed_count": 1, "pending_record_count": 0}
+    first, = before["activities"]
+    assert first["source_record_id"] == "duplicate-watch" and not first.get("count_exclusion_reason")
+    assert "运动记录 1 次" in early["markdown"] and "次数待核对" not in early["markdown"]
+    late, after = _phase5_daily(repo, archive, phase5.DUPLICATE_DAY)
+    assert after["activity_counts"] == {"confirmed_count": 0, "pending_record_count": 2}
+    assert first["source_revision_id"] in {row["source_revision_id"] for row in after["activities"]}
+    assert early["report_id"] != late["report_id"] and early["analysis_run_id"] != late["analysis_run_id"]
+    reopened = load_report(repo, early["report_id"])
+    assert reopened["markdown"].encode() == early["markdown"].encode()
+    assert read_report_day(repo, reopened, phase5.DUPLICATE_DAY) == before
+
+    _, in_progress = _phase5_daily(repo, archive, phase5.MIDNIGHT_DAY, f"{phase5.MIDNIGHT_END}T00:19:59+08:00")
+    _, ended = _phase5_daily(repo, archive, phase5.MIDNIGHT_DAY, f"{phase5.MIDNIGHT_END}T00:20:00+08:00")
+    _, end_day = _phase5_daily(repo, archive, phase5.MIDNIGHT_END)
+    assert not in_progress["activities"] and not end_day["activities"]
+    assert [row["source_record_id"] for row in ended["activities"]] == ["midnight-run"]
+    assert ended["activity_counts"] == {"confirmed_count": 1, "pending_record_count": 0}

@@ -16,6 +16,7 @@ from healthzip.science.contracts import Window, canonical_hash, finite, instant
 
 ENERGY_TYPE = "HKQuantityTypeIdentifierActiveEnergyBurned"
 ACTIVITY_PROGRESS_VERSION = "workout-progress-1.0.0"
+SUSPECTED_DUPLICATE = "suspected_duplicate_workout"
 _PROGRESS_MODALITIES = ("running", "swimming", "elliptical")
 ACTIVITY_NAMES = {
     "AmericanFootball": "美式橄榄球", "Archery": "射箭", "AustralianFootball": "澳式足球",
@@ -355,23 +356,30 @@ def _completed_workouts(revisions, window, *, finished_by, source_filter, modali
             exclusions.append({"record_id": f"workout:{row['id']}", "reason": "workout_not_complete_in_window"})
             continue
         candidates[(modality, began, finished)].append(row)
-    accepted = []
-    for (modality, _, _), rows in sorted(candidates.items()):
-        if len(rows) > 1 or rows[0].get("suspected_duplicate"):
-            exclusions.extend({"record_id": f"workout:{row['id']}", "reason": "suspected_duplicate_workout"}
-                              for row in rows)
-            continue
-        accepted.append((modality, rows[0]))
-    return accepted, exclusions
+    return [(modality, rows) for (modality, _, _), rows in sorted(candidates.items())], exclusions
+
+
+def _suspected_duplicate(rows):
+    return len(rows) > 1 or rows[0].get("suspected_duplicate")
 
 
 def calendar_workouts(repo, *, cutoff_time, window_start, window_end, source_filter=(), revisions=None):
-    """Assign a completed Workout to its start window, even if it ends later."""
+    """Assign each completed source record to its start window with its count status."""
     window = Window(window_start, window_end, cutoff_time)
     if revisions is None:
         revisions = workout_revisions_as_of(repo, cutoff_time=cutoff_time, window_start=window_start, window_end=window_end)
     completed, _ = _completed_workouts(revisions, window, finished_by=instant(cutoff_time), source_filter=source_filter)
-    return [_workout_observation(row, modality) for modality, row in completed]
+    observations = []
+    for modality, rows in completed:
+        suspected = _suspected_duplicate(rows)
+        for row in rows:
+            observation = _workout_observation(row, modality)
+            if suspected:
+                observation.update(count_exclusion_reason=SUSPECTED_DUPLICATE, quality="partial", pace=None,
+                                   pace_unit=None, speed_m_s=None)
+                observation["reason_codes"].append(SUSPECTED_DUPLICATE)
+            observations.append(observation)
+    return observations
 
 
 def build_activity_profiles(repo, *, cutoff_time, window_start, window_end, source_filter=(), revisions=None):
@@ -383,8 +391,11 @@ def build_activity_profiles(repo, *, cutoff_time, window_start, window_end, sour
         finished_by=min(instant(window.end), instant(window.cutoff_time)), source_filter=source_filter,
         modalities=_PROGRESS_MODALITIES)
     groups = defaultdict(list)
-    for modality, row in completed:
-        groups[modality].append(_workout_observation(row, modality))
+    for modality, rows in completed:
+        if _suspected_duplicate(rows):
+            exclusions.extend({"record_id": f"workout:{row['id']}", "reason": SUSPECTED_DUPLICATE} for row in rows)
+            continue
+        groups[modality].append(_workout_observation(rows[0], modality))
     limitations = ["main_workout_revision_only", "recorded_not_tested_capacity", "no_cross_modality_load"]
     profiles = []
     for modality in _PROGRESS_MODALITIES:

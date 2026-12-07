@@ -55,6 +55,8 @@ def day_attention(training, sessions, activities):
         return ["当天保留已记录热身，工作组尚无合格完成事实。"]
     if sessions:
         return ["当天已有力量场次记录，已完成的工作组尚不可用。"]
+    if any(row.get("count_exclusion_reason") for row in activities):
+        return ["可核对运动原始记录的来源，疑似重复条目暂不计入已确认次数。"]
     if activities:
         return ["可按运动类型和来源核对当天的运动实绩。"]
     return ["当天未找到可用训练记录。"]
@@ -244,13 +246,15 @@ def build_calendar_facts(repo, service, *, windows, cutoff_time, timezone_name, 
         training = _counts(by_date[day])
         visible = daily_sessions[day]
         activities = activity_days[day]
+        pending = sum(bool(row.get("count_exclusion_reason")) for row in activities)
         days[day] = {"date": day, "window": window, "training": training, "sessions": visible,
             "exposure": _exposure(parent_days[day], labels, window, versions=exposure_versions),
             "body": {"status": "available" if body_days[day] or subjective_days[day] else "unavailable",
                      "records": body_days[day], "subjective_records": subjective_days[day],
                      "record_count": len(body_days[day]) + len(subjective_days[day]),
                      "reason_codes": [] if body_days[day] or subjective_days[day] else ["no_visible_measurements"]},
-            "activities": activities, "attention": day_attention(training, visible, activities)}
+            "activities": activities, "activity_counts": {"confirmed_count": len(activities) - pending,
+                "pending_record_count": pending}, "attention": day_attention(training, visible, activities)}
         if period == "day":
             recent_start = (datetime.fromisoformat(window["start"]) - timedelta(days=28)).isoformat()
             recent = [row for row in exposure_rows
