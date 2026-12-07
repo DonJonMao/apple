@@ -193,3 +193,7 @@ git diff --check
 ```
 
 修订版专项与相邻回归 95 项通过。全量在 12 份隔离源码快照按文件分片运行 `python -m pytest -q --tb=short --basetemp <临时目录> <分片测试文件>`，共 3,111 项，3,110 项通过。唯一失败仍为 `test_stream_import_persists_supported_data_and_is_idempotent` 第 27 行。基准与修订分别以同一应用环境单独重跑，均为 2 通过、1 失败，`sleep.nights` 为空。Ruff、工作台 JavaScript 语法和 Git 差异检查通过。原工作区共 859 个数据库及旁车、资料文件、归档和未跟踪文件的大小与纳秒修改时间核对一致。[全量分片回执](../artifacts/v171_phase4/reaudit/pytest-results.json)
+
+## 第二次复审收口
+
+Phase 4 已签收。独立修复提交 `c176e34c65c4fefd6aaa0af099e23aa9fcb2932c` 保存疑似重复 Workout 的可见原记录，将待核对条目从确认次数和表现指标中排除，并保留睡眠阶段及站立分类在原记录卡的文字。基准实际签发的日报仍按原身份及字节下载，显式重析取得完整明细。Chromium 在 1440 px 和 390 px 各连续完成两轮原五条、上一轮四项及两条新路径。历史真实导入用例的睡眠夜数失败在基准和候选上相同。[Phase 5 收口验证](v171_phase5_validation.md#phase-4-收口) · [两轮 Chromium 证据](../artifacts/v171_phase5/browser-matrix.json)

@@ -1,0 +1,27 @@
+{
+  "matrix_stage": {
+    "suite": "async",
+    "attempt": "adjacent",
+    "seconds": 24.93,
+    "exit": 1
+  },
+  "failed_width": 1440,
+  "browser": "158.0.8127.18",
+  "failure": "AttributeError: partially initialized module 'numpy' has no attribute 'isscalar' (most likely due to a circular import)",
+  "app_path": "app.py \u2192 apply_theme \u2192 Plotly template validator \u2192 to_scalar_or_list",
+  "dependency_versions": {
+    "numpy": "1.26.4",
+    "pandas": "2.1.4",
+    "plotly": "7.1.0",
+    "streamlit": "1.67.0"
+  },
+  "production_app_theme_dependencies_unchanged_from_baseline": true,
+  "baseline_dependency_probe": {
+    "command_environment": "same virtualenv with baseline src on PYTHONPATH",
+    "method": "gate NumPy import before its loader completes, call Plotly to_scalar_or_list while the module is present in sys.modules, then release the normal loader",
+    "same_exception": true,
+    "after_completed_import_control_passed": true
+  },
+  "correction_to_synthetic_harness": "finish installed NumPy and Pandas optional imports before overlapping Streamlit sessions",
+  "recovery_receipt": "browser-async.json"
+}

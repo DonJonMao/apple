@@ -1,0 +1,371 @@
+{
+  "generated_at": "2026-12-07T23:43:04+08:00",
+  "git_head": "c176e34c65c4fefd6aaa0af099e23aa9fcb2932c",
+  "gold": {
+    "v15_history": {
+      "gold_1": {
+        "identity": "v15-ranking-blind-ai-limited-pool-1",
+        "count": 18,
+        "sha256": "bfa3449ec2bd3a4525fde65f2fd1df66285fa7289b89a2e7a3d60c325c4a42a1",
+        "annotator": {
+          "kind": "AI",
+          "model_id": "deepseek-v4-flash",
+          "weight_revision": "unverified",
+          "same_model_as_reranker": true,
+          "ranking_visible": false,
+          "expert_validation": false
+        }
+      },
+      "gold_2": {
+        "identity": "v15-ranking-blind-ai-limited-pool-2",
+        "count": 21,
+        "sha256": "4c2f93fa5b2648bd42c4a5fae25c516a8ee69273a9c449aaddbc671c84ec0311",
+        "annotator": {
+          "kind": "AI",
+          "model_id": "deepseek-v4-flash",
+          "weight_revision": "unverified",
+          "same_model_as_reranker": true,
+          "ranking_visible": false,
+          "expert_validation": false
+        }
+      },
+      "gold_3": {
+        "identity": "v15-prospective-task-ai-limited-pool-3",
+        "count": 8,
+        "sha256": "4e8ab9049171a87aef3932105041761a7a9fe4adacb777f9b4f02abef4ec4267",
+        "annotator": {
+          "kind": "AI",
+          "model_id": "deepseek-v4-flash",
+          "weight_revision": "unverified",
+          "same_model_as_reranker": true,
+          "ranking_visible": false,
+          "expert_validation": false,
+          "packet_selection": "implementing_AI"
+        }
+      },
+      "gold_4": {
+        "identity": "v15-prospective-quer-source-family-4",
+        "count": 1,
+        "sha256": "ed48942c322d85cbcca04077778397c7fbf5e0e5997d985657f5b9ad9dae55c7",
+        "annotator": {
+          "kind": "AI",
+          "model_id": "deepseek-v4-flash",
+          "weight_revision": "unverified",
+          "same_model_as_reranker": true,
+          "ranking_visible": false,
+          "expert_validation": false
+        }
+      }
+    },
+    "gold_1_and_2_shared_case_ids": 18,
+    "v13_fixed_holdout": {
+      "count": 8,
+      "sha256": "62b2e34ece6a655341aad0b6751b3d577f10955a85c9333f208615a2ef97ca62",
+      "development_count": 30,
+      "shared_gold_source_ids": [],
+      "shared_case_ids": 0
+    },
+    "phase5_independently_annotated_cases": 0,
+    "state": "待独立标注",
+    "new_scores": null
+  },
+  "materials": {
+    "phase0_manifest_sha256": "e1599b62c33dc7264f4349a35da9839fcc24d1fa648cd7ea2270179c0ee335cd",
+    "original_works": [
+      "M01",
+      "M02",
+      "M03",
+      "M04",
+      "M05",
+      "M06",
+      "M07",
+      "M08",
+      "M09",
+      "M10",
+      "M11"
+    ],
+    "additional_works": [
+      "M12"
+    ],
+    "same_work_source_matches": [
+      "M03",
+      "M06",
+      "M07",
+      "M08",
+      "M11"
+    ],
+    "new_use_approvals": 0
+  },
+  "governance": {
+    "source_store_counts": {
+      "source": 158,
+      "version": 405,
+      "span": 409389,
+      "source_review": 9,
+      "scientific_notice": 0
+    },
+    "review_counts": {
+      "source_claim": [
+        {
+          "status": "needs_review",
+          "reviewer_kind": "ai_assisted",
+          "independent_expert_validation": 0,
+          "versions": 7
+        },
+        {
+          "status": "revoked",
+          "reviewer_kind": "ai_assisted",
+          "independent_expert_validation": 0,
+          "versions": 3
+        },
+        {
+          "status": "verified",
+          "reviewer_kind": "ai_assisted",
+          "independent_expert_validation": 0,
+          "versions": 117
+        }
+      ],
+      "application_rule": [
+        {
+          "status": "active",
+          "reviewer_kind": "ai_assisted",
+          "independent_expert_validation": 0,
+          "versions": 55
+        },
+        {
+          "status": "draft",
+          "reviewer_kind": null,
+          "independent_expert_validation": null,
+          "versions": 4
+        },
+        {
+          "status": "superseded",
+          "reviewer_kind": null,
+          "independent_expert_validation": null,
+          "versions": 17
+        },
+        {
+          "status": "superseded",
+          "reviewer_kind": "ai_assisted",
+          "independent_expert_validation": 0,
+          "versions": 21
+        }
+      ],
+      "theory": [
+        {
+          "status": "draft",
+          "reviewer_kind": null,
+          "independent_expert_validation": null,
+          "versions": 9
+        },
+        {
+          "status": "needs_review",
+          "reviewer_kind": "AI_assisted_explicit_source_reading_not_independent_expert",
+          "independent_expert_validation": 0,
+          "versions": 11
+        }
+      ]
+    },
+    "rule_capability_counts": [
+      {
+        "status": "active",
+        "capability": "description",
+        "versions": 3
+      },
+      {
+        "status": "active",
+        "capability": "plan_candidate",
+        "versions": 1
+      },
+      {
+        "status": "active",
+        "capability": "report",
+        "versions": 1
+      },
+      {
+        "status": "active",
+        "capability": "source_explanation",
+        "versions": 46
+      },
+      {
+        "status": "active",
+        "capability": "task_followup",
+        "versions": 1
+      },
+      {
+        "status": "active",
+        "capability": "trial_candidate",
+        "versions": 3
+      },
+      {
+        "status": "draft",
+        "capability": "model_conditional_inference",
+        "versions": 4
+      },
+      {
+        "status": "superseded",
+        "capability": "description",
+        "versions": 6
+      },
+      {
+        "status": "superseded",
+        "capability": "plan_candidate",
+        "versions": 3
+      },
+      {
+        "status": "superseded",
+        "capability": "report",
+        "versions": 2
+      },
+      {
+        "status": "superseded",
+        "capability": "source_explanation",
+        "versions": 13
+      },
+      {
+        "status": "superseded",
+        "capability": "task_followup",
+        "versions": 2
+      },
+      {
+        "status": "superseded",
+        "capability": "trial_candidate",
+        "versions": 9
+      },
+      {
+        "status": "superseded",
+        "capability": "trial_discussion",
+        "versions": 3
+      }
+    ],
+    "checked_public_claim_links": [
+      {
+        "claim": "V15-CLAIM-MEASURED-ONE-RM-RELIABILITY-SCOPE",
+        "claim_version": "1.5.0",
+        "status": "verified",
+        "review_date": "2026-11-16T16:53:02.314271+00:00",
+        "reviewer_kind": "ai_assisted",
+        "source_version": "S7:fulltext:729133bc561790f5e421:jats-owned-text-1.4.1",
+        "span": "S7:fulltext:729133bc561790f5e421:jats-owned-text-1.4.1:s00045",
+        "section_path": "Conclusion",
+        "license_id": "CC-BY",
+        "redistribution_allowed": true,
+        "fulltext_status": "eligible",
+        "commercial_scope_rejection": null
+      },
+      {
+        "claim": "MASTER-SLEEP-ORDER",
+        "claim_version": "1",
+        "status": "verified",
+        "review_date": "2026-11-22",
+        "reviewer_kind": "ai_assisted",
+        "source_version": "R4:fulltext:89f5d4c3f1608f83a09b:jats-owned-text-1.4.1",
+        "span": "R4:fulltext:89f5d4c3f1608f83a09b:jats-owned-text-1.4.1:s00067",
+        "section_path": "Discussion",
+        "license_id": "CC-BY",
+        "redistribution_allowed": true,
+        "fulltext_status": "eligible",
+        "commercial_scope_rejection": null
+      },
+      {
+        "claim": "MASTER-SLEEP-ORDER",
+        "claim_version": "1",
+        "status": "verified",
+        "review_date": "2026-11-22",
+        "reviewer_kind": "ai_assisted",
+        "source_version": "R4:fulltext:89f5d4c3f1608f83a09b:jats-owned-text-1.4.1",
+        "span": "R4:fulltext:89f5d4c3f1608f83a09b:jats-owned-text-1.4.1:s00071",
+        "section_path": "Discussion/Pattern of Sleep Loss",
+        "license_id": "CC-BY",
+        "redistribution_allowed": true,
+        "fulltext_status": "eligible",
+        "commercial_scope_rejection": null
+      },
+      {
+        "claim": "HC-CARTER-HRV-USE",
+        "claim_version": "1.0.0",
+        "status": "verified",
+        "review_date": "2026-11-22T02:07:01.675000+00:00",
+        "reviewer_kind": "ai_assisted",
+        "source_version": "HC-CARTER-HRV-2026:fulltext:810d757557b4bc75c8a2:jats-owned-text-1.4.1",
+        "span": "HC-CARTER-HRV-2026:fulltext:810d757557b4bc75c8a2:jats-owned-text-1.4.1:s00011",
+        "section_path": "INTRODUCTION/Question 2. What are the key methodological considerations for enhancing HRV reliability and utility?/Recording Conditions and Confounding/Contextual Variables.",
+        "license_id": "PMC-explicit-text-mining-notice",
+        "redistribution_allowed": false,
+        "fulltext_status": "eligible",
+        "commercial_scope_rejection": "usage_scope_not_cleared"
+      },
+      {
+        "claim": "HC-CARTER-HRV-USE",
+        "claim_version": "1.0.0",
+        "status": "verified",
+        "review_date": "2026-11-22T02:07:01.675000+00:00",
+        "reviewer_kind": "ai_assisted",
+        "source_version": "HC-CARTER-HRV-2026:fulltext:810d757557b4bc75c8a2:jats-owned-text-1.4.1",
+        "span": "HC-CARTER-HRV-2026:fulltext:810d757557b4bc75c8a2:jats-owned-text-1.4.1:s00013",
+        "section_path": "INTRODUCTION/Question 2. What are the key methodological considerations for enhancing HRV reliability and utility?/Recording Conditions and Confounding/Contextual Variables.",
+        "license_id": "PMC-explicit-text-mining-notice",
+        "redistribution_allowed": false,
+        "fulltext_status": "eligible",
+        "commercial_scope_rejection": "usage_scope_not_cleared"
+      },
+      {
+        "claim": "HC-CARTER-HRV-USE",
+        "claim_version": "1.0.0",
+        "status": "verified",
+        "review_date": "2026-11-22T02:07:01.675000+00:00",
+        "reviewer_kind": "ai_assisted",
+        "source_version": "HC-CARTER-HRV-2026:fulltext:810d757557b4bc75c8a2:jats-owned-text-1.4.1",
+        "span": "HC-CARTER-HRV-2026:fulltext:810d757557b4bc75c8a2:jats-owned-text-1.4.1:s00055",
+        "section_path": "INTRODUCTION/Question 10: Do most of today’s wearables provide rigorous and reliable HRV metrics?",
+        "license_id": "PMC-explicit-text-mining-notice",
+        "redistribution_allowed": false,
+        "fulltext_status": "eligible",
+        "commercial_scope_rejection": "usage_scope_not_cleared"
+      },
+      {
+        "claim": "FOLLOWUP-SDNN-VALIDATION-TRANSFER",
+        "claim_version": "followup-2026-11-27.1",
+        "status": "verified",
+        "review_date": "2026-11-27",
+        "reviewer_kind": "ai_assisted",
+        "source_version": "HC-CARTER-HRV-2026:fulltext:810d757557b4bc75c8a2:jats-owned-text-1.4.1",
+        "span": "HC-CARTER-HRV-2026:fulltext:810d757557b4bc75c8a2:jats-owned-text-1.4.1:s00010",
+        "section_path": "INTRODUCTION/Question 2. What are the key methodological considerations for enhancing HRV reliability and utility?/Signal Acquisition and Preprocessing.",
+        "license_id": "PMC-explicit-text-mining-notice",
+        "redistribution_allowed": false,
+        "fulltext_status": "eligible",
+        "commercial_scope_rejection": "usage_scope_not_cleared"
+      },
+      {
+        "claim": "FOLLOWUP-SDNN-VALIDATION-TRANSFER",
+        "claim_version": "followup-2026-11-27.1",
+        "status": "verified",
+        "review_date": "2026-11-27",
+        "reviewer_kind": "ai_assisted",
+        "source_version": "HC-CARTER-HRV-2026:fulltext:810d757557b4bc75c8a2:jats-owned-text-1.4.1",
+        "span": "HC-CARTER-HRV-2026:fulltext:810d757557b4bc75c8a2:jats-owned-text-1.4.1:s00053",
+        "section_path": "INTRODUCTION/Question 10: Do most of today’s wearables provide rigorous and reliable HRV metrics?",
+        "license_id": "PMC-explicit-text-mining-notice",
+        "redistribution_allowed": false,
+        "fulltext_status": "eligible",
+        "commercial_scope_rejection": "usage_scope_not_cleared"
+      },
+      {
+        "claim": "FOLLOWUP-SDNN-VALIDATION-TRANSFER",
+        "claim_version": "followup-2026-11-27.1",
+        "status": "verified",
+        "review_date": "2026-11-27",
+        "reviewer_kind": "ai_assisted",
+        "source_version": "HC-CARTER-HRV-2026:fulltext:810d757557b4bc75c8a2:jats-owned-text-1.4.1",
+        "span": "HC-CARTER-HRV-2026:fulltext:810d757557b4bc75c8a2:jats-owned-text-1.4.1:s00055",
+        "section_path": "INTRODUCTION/Question 10: Do most of today’s wearables provide rigorous and reliable HRV metrics?",
+        "license_id": "PMC-explicit-text-mining-notice",
+        "redistribution_allowed": false,
+        "fulltext_status": "eligible",
+        "commercial_scope_rejection": "usage_scope_not_cleared"
+      }
+    ],
+    "anatomy_governance_events": []
+  }
+}

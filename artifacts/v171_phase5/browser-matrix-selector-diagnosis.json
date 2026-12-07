@@ -1,0 +1,47 @@
+{
+  "diagnoses": [
+    {
+      "started_at": "2026-12-07T15:41:55.513905+00:00",
+      "runs": [
+        {
+          "suite": "original-five",
+          "attempt": "round-1",
+          "seconds": 21.556,
+          "exit": 1
+        }
+      ],
+      "complete": false,
+      "failure": {
+        "width": 1440,
+        "check": "phase4_audit_browser.check_candidates",
+        "assertion": "original plan and actual reading in session card text",
+        "observed_after_assertion": [
+          "当时签发的可选项",
+          "第 1 组 · 实际 62.5 kg × 7 次 · RIR 2",
+          "原计划 8–12 次"
+        ],
+        "diagnosis": "session heading and options appeared before the rest of the Streamlit card finished rendering",
+        "change": "wait for original plan and exact actual reading within the same session card before collecting text"
+      }
+    },
+    {
+      "started_at": "2026-12-07T15:43:26.092914+00:00",
+      "runs": [
+        {
+          "suite": "original-five",
+          "attempt": "round-1",
+          "seconds": 26.309,
+          "exit": 1
+        }
+      ],
+      "complete": false,
+      "failure": {
+        "width": 1440,
+        "check": "phase4_audit_browser.check_candidates",
+        "assertion": "first matching original-plan paragraph is visible",
+        "diagnosis": "an identical plan in the closed training-plan expander precedes the visible completed-row plan",
+        "change": "match the exact original-plan paragraph and restrict the query to visible elements"
+      }
+    }
+  ]
+}

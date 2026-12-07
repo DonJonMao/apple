@@ -1,0 +1,47 @@
+{
+  "protocol_version": "phase5-independent-annotation-template-1",
+  "state": "待独立标注",
+  "included_cases": 0,
+  "scores": null,
+  "strata": [
+    "动作定义版本、实际条件与肌群参与角色",
+    "同协议重测、比较资格与实际意义界限",
+    "练前身体关联、反向事实与缺失",
+    "原文版本、图表或附录范围与许可",
+    "当前撤权、证据不足或条件不匹配时的拒答"
+  ],
+  "case_template": {
+    "case_id": null,
+    "source_family_ids": [],
+    "query_forms": [],
+    "goal_and_task": null,
+    "population_protocol_and_units": null,
+    "input_snapshot_ref": null,
+    "event_and_availability_cutoff": null,
+    "allowed_usage_scope": null,
+    "prior_development_exposure": null,
+    "annotators": [],
+    "adjudicator": null,
+    "adjudication_record": null,
+    "expected_answer_or_refusal": null,
+    "required_evidence": [],
+    "accepted_equivalent_evidence": [],
+    "critical_contraindications_and_counterexamples": [],
+    "forbidden_conclusions_or_actions": []
+  },
+  "freeze_before_system_output": [
+    "案例与题意去重",
+    "两份独立标注及分歧裁决",
+    "每个必要证据的 DOI／版本／章段页／span 和权利范围",
+    "原始指标快照、系统版本、审核／许可快照和 K",
+    "评分脚本和分母规则及其哈希"
+  ],
+  "scoring": {
+    "identity": "每个独立案仅计一次。共享同一事实和预期的语言变体另作稳定性观察。",
+    "all_frozen_cases": ["完整命中", "必要证据遗漏", "实质错误", "正确拒答", "越权作答", "误拒", "尚未裁决"],
+    "answerable_cases": ["完整命中", "必要证据遗漏", "实质错误", "误拒"],
+    "refusal_cases": ["正确拒答", "越权作答"],
+    "citation_denominator": "至少一个冻结必需来源的案例数，按正确版本、有效使用范围及冻结证据组检查。",
+    "empty_denominator": "不适用。无独立标注时不运行排名或报告通过率。"
+  }
+}

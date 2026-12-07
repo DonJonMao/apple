@@ -1,0 +1,71 @@
+[
+  {
+    "case": "historical-import",
+    "version": "078e2874023e29ea95f0892a11b98a54b6b79b68",
+    "started_at_utc": "2026-12-07T15:55:47.476424+00:00",
+    "finished_at_utc": "2026-12-07T15:55:49.122873+00:00",
+    "pytest": [
+      "python",
+      "-m",
+      "pytest",
+      "-q",
+      "--tb=short",
+      "tests/integration/test_import_and_analysis.py"
+    ],
+    "exit_code": 1,
+    "output": "F..                                                                      [100%]\n=================================== FAILURES ===================================\n_________ test_stream_import_persists_supported_data_and_is_idempotent _________\ntests/integration/test_import_and_analysis.py:27: in test_stream_import_persists_supported_data_and_is_idempotent\n    assert result[\"sleep\"][\"nights\"]\nE   assert []\n=========================== short test summary info ============================\nFAILED tests/integration/test_import_and_analysis.py::test_stream_import_persists_supported_data_and_is_idempotent\n1 failed, 2 passed in 1.01s\n"
+  },
+  {
+    "case": "historical-import",
+    "version": "bfc5328b6f2a60204d79c32dc4a2054ed970d49f",
+    "started_at_utc": "2026-12-07T15:55:49.122934+00:00",
+    "finished_at_utc": "2026-12-07T15:55:50.744526+00:00",
+    "pytest": [
+      "python",
+      "-m",
+      "pytest",
+      "-q",
+      "--tb=short",
+      "tests/integration/test_import_and_analysis.py"
+    ],
+    "exit_code": 1,
+    "output": "F..                                                                      [100%]\n=================================== FAILURES ===================================\n_________ test_stream_import_persists_supported_data_and_is_idempotent _________\ntests/integration/test_import_and_analysis.py:27: in test_stream_import_persists_supported_data_and_is_idempotent\n    assert result[\"sleep\"][\"nights\"]\nE   assert []\n=========================== short test summary info ============================\nFAILED tests/integration/test_import_and_analysis.py::test_stream_import_persists_supported_data_and_is_idempotent\n1 failed, 2 passed in 1.01s\n"
+  },
+  {
+    "case": "cutoff-replacement-baseline",
+    "version": "078e2874023e29ea95f0892a11b98a54b6b79b68",
+    "started_at_utc": "2026-12-07T15:55:50.744583+00:00",
+    "finished_at_utc": "2026-12-07T15:55:51.963351+00:00",
+    "pytest": [
+      "python",
+      "-m",
+      "pytest",
+      "-q",
+      "--tb=short",
+      "/dev/shm/healthzip-p5-run/phase3_cutoff_probe.py::test_phase3_one_cutoff_excludes_inputs_inserted_between_three_actions"
+    ],
+    "exit_code": 1,
+    "output": "F                                                                        [100%]\n=================================== FAILURES ===================================\n____ test_phase3_one_cutoff_excludes_inputs_inserted_between_three_actions _____\n../healthzip-p5-run/phase3_cutoff_probe.py:137: in test_phase3_one_cutoff_excludes_inputs_inserted_between_three_actions\n    assert [action[\"history\"][\"records\"][0][\"reps\"] for action in next_review[\"actions\"]] == [12, 12, 12]\nE   assert [12, 12, 12, 12] == [12, 12, 12]\nE     \nE     Left contains one more item: 12\nE     Use -v to get more diff\n=========================== short test summary info ============================\nFAILED ../healthzip-p5-run/phase3_cutoff_probe.py::test_phase3_one_cutoff_excludes_inputs_inserted_between_three_actions\n1 failed in 0.63s\n"
+  },
+  {
+    "case": "F1-F2-S1",
+    "version": "bfc5328b6f2a60204d79c32dc4a2054ed970d49f",
+    "started_at_utc": "2026-12-07T15:55:51.963415+00:00",
+    "finished_at_utc": "2026-12-07T15:56:06.181398+00:00",
+    "pytest": [
+      "python",
+      "-m",
+      "pytest",
+      "-q",
+      "--tb=short",
+      "tests/training/test_v171_phase3_review_facts.py",
+      "tests/training/test_v171_phase5_review_acceptance.py",
+      "tests/training/test_v171_phase4_review_binding.py",
+      "tests/training/test_v171_phase4_day_facts_audit.py",
+      "tests/integration/test_v171_phase5_report_categories.py",
+      "tests/integration/test_v171_activity_progress.py"
+    ],
+    "exit_code": 0,
+    "output": "...........................................................              [100%]\n59 passed in 13.43s\n"
+  }
+]
