@@ -194,6 +194,13 @@ def phase(args, folder, database, phase_name):
         context.route("http**/*", lambda route: route.continue_() if route.request.url.startswith(base + "/") else route.abort())
         context.add_init_script("document.addEventListener('click',()=>{if(window.__reportArmed&&window.__reportClick==null)window.__reportClick=performance.now()},true)")
         page = context.new_page()
+        page.set_default_timeout(RENDER_TIMEOUT_MS)
+        generate = page.locator(".st-key-generate_period_report[data-stale=false]").get_by_role(
+            "button", name="生成当前周期复盘", exact=True)
+        return_to_current = page.locator(".st-key-close_saved_report[data-stale=false]").get_by_role(
+            "button", name="返回当前周期复盘", exact=True)
+        history_label = page.get_by_text("已保存的复盘", exact=True)
+        history_panel = history_label.locator("xpath=ancestor::details[1]")
         generated = []
 
         def arm():
@@ -219,6 +226,7 @@ def phase(args, folder, database, phase_name):
             page.wait_for_function("s=>document.querySelector('[data-hz-report-id]')?.dataset.hzReportId===s.id&&document.querySelector('[data-testid=stMain]')?.innerText.includes(s.finding)",
                                    arg={"id": report_id, "finding": findings[0].replace("**", "")}, timeout=RENDER_TIMEOUT_MS)
             first = elapsed()
+            result["active_observation"] = {"report_id": report_id, "first_fact_ms": first}
             if reading.get("version") in {"report-reading-view-3", "report-reading-view-4"}:
                 expected = frozen_plot_traces(reading)
                 assert all(finding in markdown for finding in reading["findings"])
@@ -245,6 +253,7 @@ def phase(args, folder, database, phase_name):
                      "modern": reading.get("version") in {"report-reading-view-3", "report-reading-view-4"}},
                 timeout=RENDER_TIMEOUT_MS)
             trend = elapsed()
+            result["active_observation"]["facts_and_trend_ms"] = trend
             page.get_by_test_id("stStatusWidget").wait_for(state="hidden", timeout=RENDER_TIMEOUT_MS)
             page.wait_for_function("()=>{const main=document.querySelector('[data-testid=stMain]');"
                 "const e=main?.querySelector('[data-hz-render]');return e&&e.dataset.workspace==='review'&&"
@@ -269,34 +278,35 @@ def phase(args, folder, database, phase_name):
                       "final_rerun_stale_nodes_removed": True,
                       "one_reading_path": True, "selected_period": stored["period"]}
             result["samples"].append(sample)
+            result.pop("active_observation", None)
             write(output, result)
             return report_id
 
         try:
             page.goto(base + "/?workspace=review")
-            page.get_by_role("button", name="生成当前周期复盘", exact=True).wait_for(timeout=90000)
+            generate.wait_for(timeout=90000)
             page.wait_for_function("()=>document.querySelector('[data-hz-render]')?.dataset.workspace==='review'", timeout=90000)
             page.get_by_test_id("stStatusWidget").wait_for(state="hidden", timeout=30000)
             for index in range(args.warm + 1):
                 if phase_name == "generation":
                     previous = generated[-1] if generated else None
                     arm()
-                    page.get_by_role("button", name="生成当前周期复盘", exact=True).click(timeout=RENDER_TIMEOUT_MS)
+                    generate.click()
                     identity = settle(previous=previous)
                     assert identity not in generated
                     generated.append(identity)
                 else:
                     if index:
                         previous_render = page.locator("[data-hz-render]").get_attribute("data-hz-render")
-                        page.get_by_role("button", name="返回当前周期复盘", exact=True).click()
-                        page.get_by_role("button", name="生成当前周期复盘", exact=True).wait_for()
-                        page.locator("[data-hz-report-id]").wait_for(state="detached", timeout=30000)
-                        page.wait_for_function("old=>{const e=document.querySelector('[data-hz-render]');return e&&e.dataset.workspace==='review'&&e.dataset.hzRender!==old}", arg=previous_render, timeout=30000)
-                        page.get_by_test_id("stStatusWidget").wait_for(state="hidden", timeout=30000)
-                    expander = page.get_by_text("已保存的复盘", exact=True)
-                    if not page.get_by_role("button", name="打开这份复盘", exact=True).is_visible():
-                        expander.click()
-                    chooser = page.get_by_role("combobox", name="历史复盘", exact=True)
+                        return_to_current.click()
+                        generate.wait_for()
+                        page.locator("[data-hz-report-id]").wait_for(state="detached")
+                        page.wait_for_function("old=>{const e=document.querySelector('[data-hz-render]');return e&&e.dataset.workspace==='review'&&e.dataset.hzRender!==old}", arg=previous_render)
+                        page.get_by_test_id("stStatusWidget").wait_for(state="hidden")
+                    open_history = history_panel.get_by_role("button", name="打开这份复盘", exact=True)
+                    if not open_history.is_visible():
+                        history_label.click()
+                    chooser = history_panel.get_by_role("combobox", name="历史复盘", exact=True)
                     from healthzip.db.repository import Repository
                     from healthzip.ui.review_page import report_history_labels
                     from healthzip.workflows.report_catalog import report_history_page
@@ -319,7 +329,7 @@ def phase(args, folder, database, phase_name):
                         "shown_label": chooser.input_value(), "selected_before": selected_before, "typed_query": query, "preparation": preparation, "render_before_open": page.locator("[data-hz-render]").get_attribute("data-hz-render")})
                     write(output, result)
                     arm()
-                    page.get_by_role("button", name="打开这份复盘", exact=True).click()
+                    open_history.click()
                     identity = settle(requested=requested)
                 if index in (0, args.warm):
                     page.screenshot(path=str(args.output / f"{phase_name}-{index:02}-1440.png"))
