@@ -31,7 +31,7 @@ def plan_revision(session):
     actions = [{"id": action["id"], "position": action["position"],
                 "catalog_id": action["catalog_id"], "definition_version": action["definition_version"],
                 "revision": action["revision"], "condition": action["condition"], "planned": action["planned"],
-                "targets": [{"set_uuid": row["set_uuid"], "set_number": row["set_number"],
+                "targets": [{"set_uuid": row["set_uuid"], "set_number": row["set_number"], "set_type": row.get("set_type"),
                              "planned": row["planned"]}
                             for row in action["sets"] if not row.get("deleted_at") and row.get("planned")]}
                for action in _active_actions(session)]
@@ -112,9 +112,39 @@ def _legacy_boundary(svc, session, at):
     return None
 
 
+def _review_available_at_boundary(cutoff_time, generated_at, boundary):
+    actual_times = [boundary[key] for key in ("started_at", "ended_at") if boundary.get(key)]
+    if boundary.get("set_uuid") and not actual_times:
+        return False
+    # Both what the review used and when it became available precede the
+    # earliest known bound. The ledger time cannot stand in for backdated work.
+    try:
+        limit = min(instant(value) for value in [boundary["recorded_at"], *actual_times])
+        return max(instant(cutoff_time), instant(generated_at)) <= limit
+    except ValueError:
+        return False
+
+
 def _boundary(svc, session, at):
-    saved = _saved(svc, _event_id(svc, _BOUNDARY, _identity(session)), action=_BOUNDARY)
-    return saved["boundary"] if saved else _legacy_boundary(svc, session, at)
+    identity = _identity(session)
+    saved = _saved(svc, _event_id(svc, _BOUNDARY, identity), action=_BOUNDARY)
+    if not saved:
+        return _legacy_boundary(svc, session, at)
+    boundary = saved["boundary"]
+    if not boundary.get("review_id"):
+        return boundary
+    # Older receipts could attach a review using only its ledger write time.
+    # Project the valid link from immutable timestamps and retain the raw receipt.
+    review_times = svc.conn.execute(
+        "SELECT json_extract(result_json,'$.review.cutoff_time') AS cutoff_time, "
+        "json_extract(result_json,'$.review.generated_at') AS generated_at "
+        "FROM training_event WHERE user_id=? AND event_id=? AND entity_type=? AND entity_id=? "
+        "AND action=? AND status='applied'",
+        (svc.user_id, boundary["review_id"], _KIND, identity, _ISSUE),
+    ).fetchone()
+    if review_times and _review_available_at_boundary(review_times["cutoff_time"], review_times["generated_at"], boundary):
+        return boundary
+    return {**boundary, "review_id": None}
 
 
 def require_review_open(svc, session_id):
@@ -124,9 +154,8 @@ def require_review_open(svc, session_id):
 
 
 def _history_revision(svc, session_id):
-    # Current-session draft saves, warmup completion and timers do not make a
-    # pretraining review stale. Other sessions' observations have their own
-    # invalidations and remain distinguishable from today's working draft.
+    # Other sessions have their own invalidations. This session's execution
+    # feeds the narrower candidate applicability dependency below.
     row = svc.conn.execute(
         "SELECT i.id FROM training_invalidation i WHERE i.user_id=? AND EXISTS(SELECT 1 FROM training_event "
         "WHERE training_event.event_id=i.event_id AND entity_type IN ('set','session','session_exercise') "
@@ -135,19 +164,46 @@ def _history_revision(svc, session_id):
     return row[0] if row else 0
 
 
-def _plan_source(svc, session_id, at):
+def _plan_source(events):
     # A plan can be revised without touching the parent session's available_at.
     # Group execution fields are excluded even when the row also has a plan.
-    for event in reversed(svc.events_as_of(cutoff_time=at, _session_ids=[session_id], _replay_only=True)):
+    for event in reversed(events):
         if event["status"] != "applied":
             continue
+        after = event.get("after") or {}
+        before = event.get("before") or {}
         if (event["entity_type"] in {"session", "session_exercise"}
                 or event["entity_type"] == "set" and (
                     event["action"] == "update_set_target"
                     or event["action"] in {"add_set", "delete_set", "undo_event"}
-                    and (event.get("after") or {}).get("planned"))):
+                    and after.get("planned")
+                    or event["action"] == "edit_set" and after.get("planned")
+                    and before.get("set_type") != after.get("set_type"))):
             return {key: event[key] for key in ("event_id", "recorded_at")}
     return None
+
+
+def _current_candidate_restrictions(svc, session_id, events, at, catalog_ids):
+    from healthzip.science.applicability import candidate_applicability
+
+    from .daily_decisions import session_review_conflicted_targets, session_review_observations
+
+    rows = svc.history_as_of(cutoff_time=at, include_incomplete=True, include_deleted=True, _events=events)
+    relevant = [row for row in rows if (row.get("catalog_id") or row.get("exercise_id")) in catalog_ids]
+    observations = {row["set_uuid"]: row for row in session_review_observations(relevant, session_id)}
+    checks = candidate_applicability(None, list(observations.values()))["checks"]
+    # An explicitly benign observation leaves the same eligibility. Keep only
+    # restrictions and unknowns that can prevent numerical writeback.
+    restrictions = []
+    for check in checks:
+        identity = check["record_id"]
+        row = observations[identity]
+        conflict = bool(row.get("conflicted"))
+        if check["applicable"] is not True or conflict:
+            restrictions.append([row.get("catalog_id") or row.get("exercise_id"), identity,
+                                 sorted(check["reason_codes"]), conflict])
+    return {"observations": sorted(restrictions),
+            "conflicted_targets": sorted(session_review_conflicted_targets(relevant, session_id))}
 
 
 def _dependency_state(svc, session, at, *, knowledge_root, context_id):
@@ -166,9 +222,12 @@ def _dependency_state(svc, session, at, *, knowledge_root, context_id):
     except (OSError, RuntimeError, sqlite3.Error):
         clock, knowledge = ["knowledge_authority_unavailable"], None
     personal = profile(svc.repo, user_id=svc.user_id, cutoff_time=at)
-    goals = [[action["id"], resolve_review_goals(session, action, personal, cutoff_time=at)]
-             for action in _active_actions(session)]
-    authority = {"plan_source": _plan_source(svc, session["id"], at),
+    actions = _active_actions(session)
+    goals = [[action["id"], resolve_review_goals(session, action, personal, cutoff_time=at)] for action in actions]
+    # Replay this session's applied ledger entries. During the first work save,
+    # the new actual row already exists but its event is not yet visible here.
+    events = svc.events_as_of(cutoff_time=at, _session_ids=[session["id"]], _share_report_readonly=True)
+    authority = {"plan_source": _plan_source(events),
                  "profile": versions.get("advice_profile_version"),
                  "catalog": versions.get("catalog_data_version"),
                  "review_actions": versions.get("review_action_version"),
@@ -176,6 +235,8 @@ def _dependency_state(svc, session, at, *, knowledge_root, context_id):
                  "mapping_revision": AnatomyReview(svc).revision(),
                  "equipment_settings": equipment_settings_signature(svc.repo, user_id=svc.user_id),
                  "outcome_eligibility": goals,
+                 "current_candidate_restrictions": _current_candidate_restrictions(
+                     svc, session["id"], events, at, {action["catalog_id"] for action in actions}),
                  "knowledge_authority_clock": json.loads(json.dumps(clock)),
                  "knowledge_signature": knowledge}
     return {"input_versions": versions, "authority": authority,
@@ -382,19 +443,17 @@ def record_work_boundary(svc, *, kind, action, result, source_event_id, recorded
     # Any already-observed work in a pre-Phase-3 session precludes attaching
     # a version to today's correction of that old work.
     latest = _latest_review(svc, session)
-    review_id = None
-    if latest:
-        current = svc.get_session(session_id)
-        opts = {"knowledge_root": latest["knowledge_root"], "context_id": latest.get("context_id")}
-        dependencies = _dependency_state(svc, current, recorded_at, **opts)
-        if (_usable(latest, plan_revision(current), dependencies, **opts)
-                and instant(latest["generated_at"]) <= instant(recorded_at)):
-            review_id = latest["review_id"]
     previous = None if latest else _legacy_event_boundary(svc, session, recorded_at)
     boundary = previous or {"kind": reason, "recorded_at": recorded_at, "event_id": source_event_id,
                             "set_uuid": result.get("set_uuid") if kind == "set" else None,
                             "started_at": result.get("started_at") if kind == "set" else None,
-                            "ended_at": result.get("ended_at"), "review_id": review_id}
+                            "ended_at": result.get("ended_at") if kind == "set" else None, "review_id": None}
+    if latest and _review_available_at_boundary(latest["cutoff_time"], latest["generated_at"], boundary):
+        current = svc.get_session(session_id)
+        opts = {"knowledge_root": latest["knowledge_root"], "context_id": latest.get("context_id")}
+        dependencies = _dependency_state(svc, current, recorded_at, **opts)
+        if _usable(latest, plan_revision(current), dependencies, **opts):
+            boundary["review_id"] = latest["review_id"]
 
     def apply(_, __, ___):
         return {"boundary": boundary}

@@ -572,7 +572,7 @@ def _apply_session_review_option(svc, payload, state, event_id):
             or choice.get("load_unit") is None or (choice.get("basis") or {}).get("target_set_uuid") != identity):
         raise TrainingError("该安排没有可写入的授权数值")
     row = svc.get_set(identity)
-    if (row.get("deleted_at") or row.get("started_at") or row.get("ended_at")
+    if (row.get("deleted_at") or row.get("started_at") or row.get("ended_at") or row.get("set_type") != "work"
             or row.get("completion_state") != "draft" or row["session_exercise_id"] != action["instance_id"]):
         raise TrainingError("这组已开始或不可编辑")
     plan = {**(row.get("planned") or {}), "load_value": choice["load"], "load_unit": choice["load_unit"],

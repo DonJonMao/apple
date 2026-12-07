@@ -1,11 +1,12 @@
 from contextlib import closing
 from datetime import datetime, timedelta, timezone
 
+import pytest
 from test_v171_phase1_governance import EXERCISE, candidate
 from test_v171_phase2_muscle_exposure import add, facts, instance, phase1_evidence, workspace
 
 from healthzip.db.repository import Repository
-from healthzip.training import current
+from healthzip.training import current, session_review
 from healthzip.training import service as service_module
 from healthzip.training.ontology import resolve_review_goals
 from healthzip.training.semantics import timestamp
@@ -17,7 +18,8 @@ from healthzip.training.session_review_facts import (
     build_session_review,
 )
 from healthzip.ui.training_bridge import _session_body_reading
-from tests.integration.test_multi_period_boundaries import revision
+from tests.integration.test_multi_period_boundaries import clock, revision
+from tests.sleep_strength_fixture import import_sleep
 
 CHEST = "muscle.pectoralis_major"
 BACK = "muscle.latissimus_dorsi"
@@ -153,7 +155,8 @@ def test_phase3_clues_keep_counterexamples_and_deduplicate_sessions():
 
     series = [{"series_id": f"series-{position}", "exercise": "Synthetic press", "exercise_id": EXERCISE,
               "condition_key": "fixture", "position": position, "title": "Synthetic press", "load": 60,
-              "load_basis": "external_total_kg", "condition_known": True, "points": points(position)}
+              "load_basis": "external_total_kg", "condition_known": True, "points": points(position),
+              "training_protocol": {"tempo": "controlled"}}
               for position in (1, 2, 3)]
     order = _order_clues(series, [], "UTC")
     assert len(order["support"]) == 1 and len(order["counterexamples"]) == 1
@@ -162,15 +165,79 @@ def test_phase3_clues_keep_counterexamples_and_deduplicate_sessions():
     assert order["missing_condition_sessions"] == {"exercise_position": 0, "prior_completed_work_sets": 0,
                                                    "rir": 3, "rest_seconds": 3}
     assert len(order["support"][0]["observations"][0]["current"]) == 3
-    sleep_rows = [{"session_id": sid, "sleep_classification": "main", "sleep_episode_complete": True,
-                   "sleep_confirmation_known_before_training": True, "known_before_training": known}
-                  for sid, known in ((1, True), (2, True), (2, True), (3, False))]
+    sleep_rows = [{"session_id": sid, "record_refs": [ref], "sleep_classification": "main",
+                   "sleep_episode_complete": True, "sleep_confirmation_known_before_training": True,
+                   "known_before_training": known} for sid, ref, known in (
+                      (1, "set-1-1", True), (2, "set-1-2", True), (2, "set-1-2", True),
+                      (3, "set-1-3", False), (4, "other-set", True))]
     sleep = _sleep_clues({"fact_id": "synthetic", "value": {"groups": [
         {"series_id": "series-1", "sleep_source_identity": ["synthetic"], "rows": sleep_rows},
     ]}}, series)
     assert sleep["distinct_sessions"] == 2
     assert [row["session_id"] for row in sleep["series"][0]["observations"]] == [1, 2]
     assert "不推断个人规律" in sleep["limitations"][0]
+
+
+@pytest.mark.parametrize("tempos", [("slow", "regular"), ("regular", "slow")])
+@pytest.mark.parametrize("slow_sleep", [True, False])
+def test_phase3_frozen_sleep_pairs_stay_with_each_actions_protocol(tmp_path, monkeypatch, tempos, slow_sleep):
+    cutoff = datetime.fromisoformat("2026-11-25T12:00:00+08:00")
+    knowledge = tmp_path / "no-knowledge"
+    observations = {"slow": (10, 7, 400 if slow_sleep else None), "regular": (17, 11, 480)}
+    monkeypatch.setattr(session_review, "timestamp",
+                        lambda value=None: timestamp(value) if value else cutoff.isoformat())
+    with closing(Repository(tmp_path / "protocol-sleep.sqlite3")) as repo:
+        service = TrainingService(repo)
+        with clock((cutoff - timedelta(days=20)).isoformat()):
+            equipment = service.create_equipment("Synthetic barbell", "barbell")
+        conditions = {tempo: {"equipment_instance_id": equipment["id"], "load_basis": "external_total_kg",
+                      "load_basis_confirmed": True, "settings_confirmed": True, "side": "bilateral",
+                      "repetition_semantics": "full_repetitions", "rom_protocol": "synthetic-full",
+                      "reference_protocol": {"protocol_id": "synthetic-bench", "version": "1",
+                          "reference_policy_id": "first_work_set", "effort_protocol": "rir-2",
+                          "rest_protocol": "user-180s", "tempo": tempo}} for tempo in tempos}
+        records = {}
+        for tempo, (day, reps, minutes) in observations.items():
+            at = cutoff.replace(day=day, hour=18)
+            if minutes is not None:
+                import_sleep(repo, at, minutes)
+            with clock((at + timedelta(hours=1)).isoformat()):
+                history = service.start_session(tempo, started_at=at.isoformat())
+                exercise = service.add_exercise(history["id"], EXERCISE, conditions[tempo])
+                row = service.add_set(exercise["id"], {
+                    "completion_state": "completed", "set_type": "work", "load_value": 60, "load_unit": "kg",
+                    "reps": reps, "rir": 2, "started_at": (at + timedelta(minutes=3)).isoformat(),
+                    "ended_at": (at + timedelta(minutes=4)).isoformat()})
+                service.end_session(history["id"], ended_at=(at + timedelta(minutes=30)).isoformat())
+            records[tempo] = (history["id"], row["set_uuid"], reps, minutes)
+
+        planned_at = (cutoff - timedelta(minutes=1)).isoformat()
+        with clock(planned_at):
+            plan = service.start_session("Synthetic two-tempo bench", started_at=planned_at)
+            exercise_ids = [service.add_exercise(plan["id"], EXERCISE, conditions[tempo])["id"] for tempo in tempos]
+        request = session_review.capture_request(repo, plan["id"], request_id="pair-by-tempo", knowledge_root=knowledge)
+        receipt = session_review.issue_review(repo, request)
+        assert receipt["status"] == "ready"
+        review_id = receipt["review"]["review_id"]
+
+    with closing(Repository(tmp_path / "protocol-sleep.sqlite3")) as reopened:
+        loaded = session_review.load_review(reopened, plan["id"], review_id)
+        assert [action["instance_id"] for action in loaded["actions"]] == exercise_ids
+        for tempo, action in zip(tempos, loaded["actions"], strict=True):
+            session_id, record_id, reps, minutes = records[tempo]
+            prior, = action["history"]["records"]
+            assert (prior["session_id"], prior["set_uuid"], prior["reps"]) == (session_id, record_id, reps)
+            clues = [clue for clue in action["clues"] if clue["kind"] == "prior_sleep_pairs"]
+            if minutes is None:
+                assert not clues
+                continue
+            clue, = clues
+            stream, = clue["series"]
+            sleep, = stream["observations"]
+            assert (sleep["session_id"], sleep["record_refs"], sleep["reps"], sleep["sleep_minutes"]) == (
+                session_id, [record_id], reps, minutes)
+            assert stream["training_protocol"] == action["condition"]["reference_protocol"]
+            assert sleep["sleep_episode_id"] and sleep["sleep_source_record_ids"] and sleep["sleep_source_revisions"]
 
 
 def test_phase3_body_reading_shows_timestamp_and_only_same_stream_baseline():

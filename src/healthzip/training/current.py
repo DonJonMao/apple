@@ -232,13 +232,14 @@ def _action_review_authorities(prepared, context, settings, refusals):
             for strategy in STRATEGIES}
 
 
-def _daily_groups(advice, history, settings, authorities, *, work_only=False):
+def _daily_groups(advice, history, settings, authorities, *, work_only=False, conflicted_targets=()):
     from healthzip.training.daily_decisions import option
 
     instance = advice["instance"]
     remaining = {s["set_uuid"] for s in instance["sets"] if s.get("completion_state") == "draft"
                  and not s.get("deleted_at") and not s.get("started_at") and not s.get("ended_at")
                  and (not work_only or s.get("set_type") == "work")
+                 and s["set_uuid"] not in conflicted_targets
                  and advice["session"].get("session_status") in {"draft", "in_progress", "paused"}}
     return [{"set_uuid": selected["set_uuid"], "original_target": selected,
              "options": [option(record, history, selected["target"], settings["available_loads"], strategy,
@@ -251,7 +252,11 @@ def _daily_groups(advice, history, settings, authorities, *, work_only=False):
 def evaluate_action_review(repo, session, instance, *, prepared, goals=None):
     """Evaluate daily options without consulting or creating single-action issuance."""
     from healthzip.science.semantics import analysis_task
-    from healthzip.training.daily_decisions import decisions
+    from healthzip.training.daily_decisions import (
+        decisions,
+        session_review_conflicted_targets,
+        session_review_observations,
+    )
     from healthzip.training.daily_history import select_session_review_history
 
     cutoff_time = prepared["cutoff_time"]
@@ -262,9 +267,9 @@ def evaluate_action_review(repo, session, instance, *, prepared, goals=None):
     domain = (goals or {}).get("outcome_selection") if goals is not None else effective["targets"].get("outcome_selection")
     goal_status = (goals or {}).get("outcome_status", "selected" if domain else "unspecified")
     personal = prepared["profile"]
-    observed = [row for row in prepared["history_by_exercise"].get(instance["catalog_id"], [])
-                if row["session_id"] == session["id"] and not row.get("deleted_at")
-                and (row.get("started_at") or row.get("ended_at"))]
+    local_rows = prepared["history_by_exercise"].get(instance["catalog_id"], [])
+    observed = session_review_observations(local_rows, session["id"])
+    conflicted_targets = session_review_conflicted_targets(local_rows, session["id"])
     historical_ids = {row["set_uuid"] for row in history["records"]}
     observed.extend(row for row in history["restriction_records"] if row["set_uuid"] not in historical_ids)
     context = {**personal["fields"], **instance["condition"], "as_of": cutoff_time,
@@ -289,7 +294,8 @@ def evaluate_action_review(repo, session, instance, *, prepared, goals=None):
     context["session_review_refusals"] = refusals
     authority = _action_review_authorities(prepared, context, settings, refusals)
     groups = _daily_groups({"session": session, "instance": instance, "context": context,
-                            "effective_targets": effective}, history, settings, authority, work_only=True)
+                            "effective_targets": effective}, history, settings, authority, work_only=True,
+                           conflicted_targets=conflicted_targets)
     # Rule evidence is attached to each applicable option. The strategy
     # receipt also retains the current authority version and refusal reasons.
     authority_receipts = {strategy: {k: result.get(k) for k in (

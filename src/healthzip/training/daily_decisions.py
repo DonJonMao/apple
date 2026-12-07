@@ -15,6 +15,19 @@ VERSION = "daily-set-options-1.0.0"
 STRATEGIES = ("double_progression", "heavier_lower_reps", "repetition_progression")
 
 
+def session_review_observations(rows, session_id):
+    """Select current-session observations from cutoff-visible history."""
+    return [row for row in rows if row["session_id"] == session_id and not row.get("deleted_at")
+            and (row.get("started_at") or row.get("ended_at"))]
+
+
+def session_review_conflicted_targets(rows, session_id):
+    """Return only draft work targets blocked by their own open conflict."""
+    return {row["set_uuid"] for row in rows if row["session_id"] == session_id and row.get("conflicted")
+            and row.get("planned") and row.get("set_type") == "work" and row.get("completion_state") == "draft"
+            and not (row.get("deleted_at") or row.get("started_at") or row.get("ended_at"))}
+
+
 def observation(record):
     row = flatten_record(record)
     return {k: row.get(k) for k in ("set_uuid", "session_id", "session_exercise_id", "set_number",

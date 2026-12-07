@@ -1,5 +1,6 @@
 """Session review receipts share the same transaction as ordinary recording."""
 
+import json
 import sqlite3
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
@@ -10,6 +11,7 @@ import pytest
 
 from healthzip.db.repository import Repository
 from healthzip.science.contracts import instant
+from healthzip.training import service as training_service
 from healthzip.training import session_review
 from healthzip.training.current import save_equipment_loads
 from healthzip.training.semantics import TrainingError, timestamp
@@ -66,7 +68,8 @@ def test_p3_07_draft_warmup_real_start_and_corrections_preserve_bound_version(wo
     assert planned["status"] == "not_generated" and planned["boundary"] is None
     request = _capture(workspace, session_id, "first", expected_plan_revision=planned["plan_revision"])
     report = issue_review(repo, request, build=_facts)["review"]
-    svc.add_set(action_id, {"set_type": "warmup", "completion_state": "completed", "reps": 5})
+    svc.add_set(action_id, {"set_type": "warmup", "completion_state": "completed", "reps": 5,
+                            "quality_status": "acceptable", "pain_flag": False, "stop_reason": "plan_target"})
     assert _read(workspace, session_id)["status"] == "ready"
     edited = svc.edit_set(row["set_uuid"], {"reps": 6}, base_revision=row["revision"])
     assert _read(workspace, session_id)["status"] == "ready"
@@ -110,6 +113,82 @@ def test_p3_07_no_valid_version_does_not_block_training_or_allow_after_the_fact_
     _complete(other, other_row)
     no_version = _read(workspace, other_id)
     assert no_version["status"] == "locked_without_review" and no_version["previous_review_id"] is None
+
+
+@pytest.mark.parametrize(("time_offsets", "expected_status"), [
+    ({"started_at": -31, "ended_at": -30}, "locked_without_review"),
+    ({"started_at": -30}, "locked_without_review"),
+    ({"ended_at": -30}, "locked_without_review"),
+    ({"ended_at": None}, "locked_without_review"),
+    ({}, "locked"),
+], ids=["backdated-completion", "backdated-start", "backdated-end-only", "unknown-time", "normal-completion"])
+def test_p3_07_first_work_cannot_link_a_review_published_after_known_actual_time(workspace, time_offsets, expected_status):
+    repo, _ = workspace
+    svc, session_id, _, row = _plan(repo)
+    review = issue_review(repo, _capture(workspace, session_id, "before-recording"), build=_facts)["review"]
+    generated = instant(review["generated_at"])
+    times = {field: (generated + timedelta(minutes=offset)).isoformat() if offset is not None else None
+             for field, offset in time_offsets.items()}
+    saved = svc.edit_set(row["set_uuid"], {"completion_state": "completed", "reps": 8, **times},
+                         base_revision=row["revision"])
+    assert saved["status"] == "saved"
+    state = _read(workspace, session_id)
+    assert state["status"] == expected_status
+    assert state["review"] == (review if expected_status == "locked" else None)
+    boundary = state["boundary"]
+    assert boundary["event_id"] == saved["event_id"]
+    assert {field: boundary[field] for field in ("started_at", "ended_at")} == {
+        field: saved[field] for field in ("started_at", "ended_at")}
+    assert instant(boundary["recorded_at"]) >= generated
+    assert state["previous_review_id"] == review["review_id"]
+    assert load_review(repo, session_id, review["review_id"]) == review
+
+
+def test_p3_09_before_work_cutoff_can_still_publish_too_late_to_bind(workspace, monkeypatch):
+    repo, _ = workspace
+    svc, session_id, _, row = _plan(repo)
+    request = _capture(workspace, session_id, "slow-review")
+    actual_start = instant(request["cutoff_time"]) + timedelta(minutes=1)
+    publication = actual_start + timedelta(minutes=2)
+    monkeypatch.setattr(training_service, "timestamp",
+                        lambda value=None: timestamp(value) if value is not None else publication.isoformat())
+    review = issue_review(repo, request, build=_facts)["review"]
+    assert instant(review["cutoff_time"]) < actual_start < instant(review["generated_at"])
+    recorded = svc.edit_set(row["set_uuid"], {"completion_state": "in_progress", "started_at": actual_start.isoformat()},
+                            base_revision=row["revision"])
+    assert recorded["status"] == "saved"
+    state = _read(workspace, session_id)
+    assert state["status"] == "locked_without_review" and state["review"] is None
+    assert state["boundary"]["kind"] == "recorded_work_set_start"
+    assert state["previous_review_id"] == review["review_id"]
+    assert load_review(repo, session_id, review["review_id"]) == review
+
+
+@pytest.mark.parametrize("backdated", [False, True], ids=["valid", "late"])
+def test_p3_09_legacy_bound_review_uses_saved_time_and_corrections_do_not_change_link(workspace, monkeypatch, backdated):
+    repo, root = workspace
+    svc, session_id, _, row = _plan(repo)
+    review = issue_review(repo, _capture(workspace, session_id, "legacy"), build=_facts)["review"]
+    early = (instant(review["generated_at"]) - timedelta(minutes=30)).isoformat()
+    with monkeypatch.context() as patch:
+        # Reproduce the past behavior of attaching a review by ledger time.
+        patch.setattr(session_review, "_review_available_at_boundary", lambda *_: True)
+        saved = svc.edit_set(row["set_uuid"], {"completion_state": "completed", "reps": 8,
+                             **({"ended_at": early} if backdated else {})}, base_revision=row["revision"])
+    sql = "SELECT result_json FROM training_event WHERE action='close_session_pretraining_review'"
+    raw = repo.one(sql)[0]
+    assert json.loads(raw)["boundary"]["review_id"] == review["review_id"]
+    state = _read(workspace, session_id)
+    assert state["status"] == ("locked_without_review" if backdated else "locked")
+    assert state["boundary"]["review_id"] == (None if backdated else review["review_id"])
+    assert svc.edit_set(row["set_uuid"], {"ended_at": timestamp() if backdated else early},
+                        base_revision=saved["revision"])["status"] == "saved"
+    with closing(Repository(repo.path)) as reopened:
+        assert _read((reopened, root), session_id) == state
+        assert load_review(reopened, session_id, review["review_id"]) == review
+        late = issue_review(reopened, _capture((reopened, root), session_id, "refresh", refresh=True), build=_facts)
+        assert late["status"] == "started" and late["review"] == state["review"]
+        assert reopened.one(sql)[0] == raw
 
 
 def test_p3_08_idempotent_requests_and_explicit_refresh_keep_both_versions(workspace):

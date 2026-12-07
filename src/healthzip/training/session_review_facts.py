@@ -87,7 +87,11 @@ def _phase2_series(service, history, events, instances, start, cutoff, timezone_
                 points = [{**point, "exercise_position": observed_position(point),
                            "prior_completed_work_sets": point["prior_completed_work_sets"]
                            if point.get("set_started_at") else None} for point in points]
-                selected[instance["id"]].append({**series, "points": points})
+                # The Phase 2 series ID intentionally describes physical conditions.
+                # Phase 3 keeps its exact protocol filter through sleep pairing.
+                scoped_id = canonical_hash([series["series_id"], protocol])
+                selected[instance["id"]].append({**series, "series_id": scoped_id,
+                                                 "training_protocol": protocol, "points": points})
     return selected
 
 
@@ -132,24 +136,34 @@ def _order_clues(series, sessions, timezone_name):
 def _sleep_clues(result, series):
     if result is None or not series:
         return None
-    ids = {item["series_id"] for item in series}
+    scopes = {}
+    for item in series:
+        scopes[item["series_id"]] = {
+            "training_protocol": item["training_protocol"],
+            "record_refs": {ref for point in item["points"] for ref in point["record_refs"]},
+        }
     receipts = defaultdict(dict)
     for group in (result.get("value") or {}).get("groups", []):
-        if group["series_id"] not in ids:
+        series_id = group["series_id"]
+        if series_id not in scopes:
             continue
-        identity = canonical_hash([group["series_id"], group["sleep_source_identity"]])
+        identity = canonical_hash([series_id, group["sleep_source_identity"]])
         for row in group["rows"]:
+            refs = row.get("record_refs")
+            if not refs or not scopes[series_id]["record_refs"].issuperset(refs):
+                continue
             if not (row["known_before_training"] is True and row["sleep_episode_complete"] is True
                     and row["sleep_classification"] == "main"
                     and row.get("sleep_confirmation_known_before_training") is not False):
                 continue
             # One row per historical training and source/position/load series.
-            receipts[identity][row["session_id"]] = {key: row.get(key) for key in (
+            receipts[(series_id, identity)][row["session_id"]] = {key: row.get(key) for key in (
                 "session_id", "date", "training_started_at", "record_refs", "reps", "rir", "sleep_episode_id",
                 "sleep_start", "sleep_end", "sleep_minutes", "sleep_available_at", "sleep_source_record_ids",
                 "sleep_source_revisions", "sleep_protocol", "rest_seconds", "exercise_position",
                 "prior_completed_work_sets")}
-    streams = [{"series_id": key, "observations": list(rows.values())} for key, rows in receipts.items()]
+    streams = [{"series_id": key, "training_protocol": scopes[series_id]["training_protocol"],
+                "observations": list(rows.values())} for (series_id, key), rows in receipts.items()]
     if not streams:
         return None
     distinct = len({sid for rows in receipts.values() for sid in rows})
