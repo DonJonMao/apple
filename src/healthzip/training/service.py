@@ -23,6 +23,7 @@ from healthzip.copying import isolated_copy
 from .history_candidates import latest_values_as_of, register_history_functions
 from .ontology import (
     OUTCOME_PLAN_FIELDS,
+    overlay_plan_goals,
     session_plan_goals,
     validate_plan_goals,
     validate_scoped_goals,
@@ -319,6 +320,14 @@ class TrainingService:
                     result = {**result, **self.get_set(result["id"])}
                 result = {"status": "saved", **result, "event_id": event_id}
                 after, status = result, "applied"
+                if (kind == "set" and action in {"add_set", "edit_set", "undo_event"}
+                        and result.get("completion_state") in {"completed", "in_progress", "aborted"}
+                        or kind == "session" and action == "update_session"
+                        and result.get("session_status") in {"completed", "aborted"}):
+                    from .session_review import record_work_boundary
+
+                    record_work_boundary(self, kind=kind, action=action, result=result,
+                                         source_event_id=event_id, recorded_at=recorded)
                 if invalidates:
                     self._invalidate(event_id, kind, str(identity), occurred)
             self.conn.execute(
@@ -2178,8 +2187,7 @@ class TrainingService:
         content = [{"set_uuid": row["set_uuid"], "target": row["target"]} for row in rows]
         explicit = [row["target"] for row in rows if row["target"]]
         original = instance.get("planned") or {}
-        goals = {**session_plan_goals(session or {}),
-                 **{key: original[key] for key in OUTCOME_PLAN_FIELDS if key in original}}
+        goals = overlay_plan_goals(session_plan_goals(session or {}), original)
         return {
             "session_exercise_id": instance["id"],
             "revision": hashlib.sha256(json_text({"sets": content, **goals} if goals else content).encode()).hexdigest(),

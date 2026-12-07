@@ -184,6 +184,9 @@ def review_claim(w, claim, review):
         raise ValueError("claim version immutable; create a new version")
     with w.lib.theories:
         w.lib.theories.execute("INSERT INTO source_claim VALUES(?,?,'verified',?,?)", (claim["claim_id"], claim["version"], dumps(claim), dumps(review)))
+        w.lib.theories.execute("INSERT INTO core_lifecycle(object_type,object_id,version,action,actor,rationale,created_at) "
+                              "VALUES('claim',?,?,'verified',?,?,?)",
+                              (claim["claim_id"], claim["version"], review["reviewer"], review["rationale"], now()))
     return {"claim_id": claim["claim_id"], "version": claim["version"], "status": "verified", "reviewer_kind": review["reviewer_kind"]}
 
 
@@ -235,6 +238,9 @@ def review_rule(w, rule, review):
             w.lib.theories.execute("INSERT INTO core_lifecycle(object_type,object_id,version,action,actor,rationale,created_at) VALUES('rule',?,?,'superseded',?,?,?)",
                 (rule["rule_id"], rule["supersedes"], review["reviewer"], "Explicit reviewed replacement: " + rule["rule_version"], now()))
         w.lib.theories.execute("INSERT OR REPLACE INTO application_rule VALUES(?,?,'active',?,?)", (rule["rule_id"], rule["rule_version"], dumps(rule), dumps(review)))
+        w.lib.theories.execute("INSERT INTO core_lifecycle(object_type,object_id,version,action,actor,rationale,created_at) "
+                              "VALUES('rule',?,?,'activated',?,?,?)",
+                              (rule["rule_id"], rule["rule_version"], review["reviewer"], review["rationale"], now()))
     return {"rule_id": rule["rule_id"], "version": rule["rule_version"], "status": "active", "policy": policy["version"]}
 
 

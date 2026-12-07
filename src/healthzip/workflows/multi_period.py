@@ -430,7 +430,8 @@ def body_facts(rows, windows, cutoff_time, *, workouts=()):
     return output, episodes, exclusions
 
 
-def common_context(strength, episodes, subjective, timezone_name, *, body=(), sessions=()):
+def common_context(strength, episodes, subjective, timezone_name, *, body=(), sessions=(),
+                   include_order_counterexamples=False):
     """Each actual session's background is frozen once, with per-set references."""
     from .longitudinal import _rir_difference
     from .report_reading import action_key, rir_label, rir_present
@@ -525,7 +526,7 @@ def common_context(strength, episodes, subjective, timezone_name, *, body=(), se
                  and p["prior_work_sets_now"] is not None and p["prior_work_sets_now"] > p["prior_work_sets_before"]]
         counter = [p for p in contrasts if p["reps_change"] >= 0 and p["prior_work_sets_before"] is not None
                    and p["prior_work_sets_now"] is not None and p["prior_work_sets_now"] > p["prior_work_sets_before"]]
-        if weak:
+        if weak or (include_order_counterexamples and contrasts):
             clues.append({"series_id": series["series_id"], "action_key": action_key(series),
                 "fact_id": canonical_hash(["joint-observation-2", series["series_id"],
                     [{key: value for key, value in pair.items() if key not in {"prior_work_exercises_before", "prior_work_exercises_now"}} for pair in contrasts]]),
@@ -553,6 +554,9 @@ def common_context(strength, episodes, subjective, timezone_name, *, body=(), se
         # Prior counts include earlier groups within the same action: constant
         # offsets do not change whether preceding work increased between sessions.
         normalized = [(a, b, c, None if d is None or e is None else e-d, f, g) for a, b, c, d, e, f, g in signature]
+        if include_order_counterexamples:
+            normalized = [(value, pair["exercise_order_before"], pair["exercise_order_now"])
+                          for value, pair in zip(normalized, clue["contrasts"])]
         grouped[(clue["action_key"], canonical_hash(normalized))].append(clue)
     grouped_clues = []
     for members in grouped.values():

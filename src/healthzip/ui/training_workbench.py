@@ -13,6 +13,7 @@ from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
 from pathlib import Path
 from threading import BoundedSemaphore
+from uuid import uuid4
 
 import streamlit as st
 import streamlit.components.v1 as components
@@ -29,6 +30,8 @@ _component = components.declare_component(
 # for knowledge retrieval, and a worker never reuses Streamlit's SQLite handle.
 _ADVICE_EXECUTOR = ThreadPoolExecutor(max_workers=2, thread_name_prefix="strength-advice")
 _ADVICE_SLOTS = BoundedSemaphore(4)
+_REVIEW_EXECUTOR = ThreadPoolExecutor(max_workers=2, thread_name_prefix="strength-session-review")
+_REVIEW_SLOTS = BoundedSemaphore(4)
 
 
 def _advice_worker(database, command, context):
@@ -75,11 +78,89 @@ def _start_advice(repo, command, state):
         context = {key: state.get(key) for key in ("context_id", "window_days", "timezone_name")}
         context["window_days"] = context.get("window_days") or 30
         context["timezone_name"] = context.get("timezone_name") or "Asia/Shanghai"
+        context["workbench_before_start"] = True
         state["advice_job"] = {"started": time.monotonic(), "instance_id": target,
             "future": _ADVICE_EXECUTOR.submit(_advice_worker, str(repo.path.resolve()), command, context)}
         state["advice_job_public"] = {"status": "running"}
         state.pop("advice", None)
     return {"id": command["id"], "action": "advice", "status": "saved", "data": {"queued": True}}
+
+
+def _review_worker(database, request):
+    from healthzip.training.session_review import issue_review
+
+    try:
+        with closing(Repository(database)) as repo:
+            return issue_review(repo, request)
+    finally:
+        _REVIEW_SLOTS.release()
+
+
+def _collect_session_review(state):
+    job = state.get("session_review_job")
+    if not job:
+        return
+    future = job["future"]
+    out = {"session_id": job["session_id"]}
+    if future.done():
+        try:
+            response = future.result()
+            out["status"] = response["status"]
+            out["message"] = {
+                "plan_changed": "计划已更新。可重新核对本场，或直接记录。",
+                "dependencies_changed": "相关记录或依据已更新。可重新核对本场。",
+                "started": "本场已开始训练，可继续记录。",
+            }.get(response["status"])
+        except Exception:
+            out.update(status="error", message="训练前回顾暂不可用，可继续记录。")
+        state["session_review_job_public"] = out
+        state.pop("session_review_job", None)
+    elif time.monotonic() - job["started"] > 20:
+        state["session_review_job_public"] = {**out, "status": "slow"}
+
+
+def _start_session_review(repo, command, state, session, review, *, refresh):
+    from healthzip.training.session_review import capture_request
+
+    identity = command.get("id")
+    payload = command.get("payload") or {}
+    ack = {"id": identity, "action": "session_review"}
+    if (not isinstance(identity, str) or not 1 <= len(identity) <= 128
+            or not session or not review or payload.get("session_id") != session["id"]):
+        return {**ack, "status": "error", "message": "该训练已切换，请重新查看。"}
+    job = state.get("session_review_job")
+    if job and job["session_id"] == session["id"] and job["request_id"] == identity:
+        return {**ack, "status": "saved"}
+    if job or not _REVIEW_SLOTS.acquire(blocking=False):
+        return {**ack, "status": "error", "message": "训练前回顾正在处理中，可继续记录。"}
+    try:
+        request = capture_request(repo, session["id"],
+            expected_plan_revision=payload.get("plan_revision"), request_id=identity, refresh=refresh,
+            context_id=state.get("context_id"), timezone_name=state.get("timezone_name") or "Asia/Shanghai",
+            window_days=int(state.get("window_days") or 30))
+        future = _REVIEW_EXECUTOR.submit(_review_worker, str(repo.path.resolve()), request)
+    except (ValueError, KeyError, OSError, RuntimeError, sqlite3.Error):
+        _REVIEW_SLOTS.release()
+        message = "暂未生成训练前回顾。可重新核对本场，或继续记录。"
+        state["session_review_job_public"] = {"session_id": session["id"], "status": "error", "message": message}
+        return {**ack, "status": "error", "message": message}
+    state["session_review_job"] = {"session_id": session["id"], "request_id": identity,
+                                   "future": future, "started": time.monotonic()}
+    state["session_review_job_public"] = {"session_id": session["id"], "status": "running"}
+    return {**ack, "status": "saved", "data": {"queued": True}}
+
+
+def _maybe_start_session_review(repo, state, snapshot):
+    session, view = snapshot.get("session"), snapshot.get("session_review")
+    if not session or not view or view.get("status") != "not_generated" or state.get("session_review_job"):
+        return
+    identity = session["id"]
+    previous = state.get("session_review_job_public") or {}
+    if previous.get("session_id") == identity:
+        return
+    command = {"id": str(uuid4()), "payload": {"session_id": identity, "plan_revision": view["plan_revision"]}}
+    _start_session_review(repo, command, state, session, view, refresh=False)
+    view["job"] = state.get("session_review_job_public")
 
 
 def _scope(repo):
@@ -89,8 +170,6 @@ def _scope(repo):
 
 def open_recorded_session(repo, session_uuid):
     """Open an existing session through the ordinary editable/history workbench."""
-    from uuid import uuid4
-
     state = st.session_state.setdefault("strength_workbench:" + _scope(repo), {})
     state["session_id"] = session_uuid
     state["open_record"] = str(uuid4())
@@ -112,6 +191,7 @@ def render_workbench(repo):
             st.error("这条训练记录暂时无法打开，请返回工作台重新选择；本地输入仍会保留。")
         return
     _collect_advice(state)
+    _collect_session_review(state)
     try:
         snapshot = build_snapshot(
             repo, state, timezone_name=st.session_state.get("analysis_timezone", "Asia/Shanghai")
@@ -121,6 +201,7 @@ def render_workbench(repo):
         if st.button("重新读取训练", key="strength_retry_load"):
             st.rerun()
         return
+    _maybe_start_session_review(repo, state, snapshot)
     command = _component(
         snapshot=snapshot, open_record=state.get("open_record"), receipt=state.get("receipt"), key="strength_component_" + scope,
         default=None,
@@ -145,6 +226,13 @@ def render_workbench(repo):
     elif command.get("action") == "advice_status":
         _collect_advice(state)
         state["receipt"] = {"id": command["id"], "action": "advice_status", "status": "saved"}
+    elif command.get("action") == "session_review":
+        state["receipt"] = _start_session_review(repo, command, state, snapshot.get("session"),
+                                                snapshot.get("session_review"), refresh=True)
+    elif command.get("action") == "session_review_status":
+        # The snapshot for this rerun already reports the job. Polls must not
+        # overwrite the last mutation receipt or interrupt actual recording.
+        return
     else:
         state["receipt"] = handle_command(repo, command, state)
     st.rerun()

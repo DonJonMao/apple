@@ -1,0 +1,252 @@
+"""Read-only training review facts for a single, caller-captured cutoff."""
+
+import json
+from collections import Counter, defaultdict
+from datetime import timedelta
+
+from healthzip.analytics.muscle_exposure import build_muscle_exposure
+from healthzip.analytics.sleep_strength import build_sleep_strength
+from healthzip.science.contracts import canonical_hash, instant
+from healthzip.workflows.multi_period import common_context, strength_facts
+
+from .daily_history import daily_identity
+from .ontology import muscle_target_registry, outcome_domain_registry, resolve_review_goals
+from .service import TrainingError, TrainingService
+
+
+def _valid_work(row, cutoff):
+    return (row.get("completion_state") == "completed" and row.get("set_type") == "work"
+            and not (row.get("conflicted") or row.get("deleted_at") or row.get("session_deleted_at"))
+            and row.get("ended_at") and instant(row["ended_at"]) <= cutoff
+            and row.get("available_at") and instant(row["available_at"]) <= cutoff)
+
+
+def _prior_training(history, session_id, cutoff, start):
+    sessions = {}
+    for row in history:
+        if (row.get("session_id") != session_id and _valid_work(row, cutoff)
+                and start <= instant(row["ended_at"]) < cutoff):
+            key = row["session_id"]
+            observation = {"session_id": key, "ended_at": row["ended_at"], "set_uuid": row["set_uuid"]}
+            if key not in sessions or instant(sessions[key]["ended_at"]) < instant(row["ended_at"]):
+                sessions[key] = observation
+    latest = max(sessions.values(), key=lambda entry: instant(entry["ended_at"]), default=None)
+    return {"window_start": start.isoformat(), "cutoff_time": cutoff.isoformat(), "session_count": len(sessions),
+            "latest": latest, "elapsed_hours": (cutoff - instant(latest["ended_at"])).total_seconds() / 3600
+            if latest else None}
+
+
+def _phase2_series(service, history, events, instances, start, cutoff, timezone_name):
+    bounds = {"start": start.isoformat(), "end": cutoff.isoformat(), "observed_end": cutoff.isoformat(),
+              "fair_end": cutoff.isoformat(), "timezone": timezone_name}
+    strength, _ = strength_facts(history, events, [bounds], cutoff.isoformat())
+    records = {row["set_uuid"]: row for row in history}
+    session_events, positions = defaultdict(list), {}
+    for event in events:
+        row = event.get("after")
+        if not isinstance(row, dict):
+            continue
+        if event["entity_type"] == "session":
+            session_events[row.get("id")].append(event)
+        elif event["entity_type"] == "session_exercise":
+            session_events[row.get("session_id")].append(event)
+
+    def observed_position(point):
+        row = records[point["record_refs"][0]]
+        start = row.get("started_at")
+        if not start:
+            return None
+        key = (row["session_id"], start)
+        if key not in positions:
+            try:
+                observed = service.session_as_of(key[0], cutoff_time=start, _events=session_events[key[0]])
+            except TrainingError:
+                positions[key] = {}
+            else:
+                positions[key] = {item["id"]: item["position"] for item in observed["exercises"]
+                                  if not item.get("deleted_at") and not item.get("replaced_by_instance_id")}
+        return positions[key].get(row.get("session_exercise_id"))
+    identities = defaultdict(list)
+    for instance in instances:
+        condition = instance["condition"]
+        identity = daily_identity(condition)
+        if identity["condition_key"] and not identity["reason_codes"]:
+            identities[(instance["catalog_id"], identity["condition_key"])].append(instance)
+    selected = defaultdict(list)
+    for series in strength:
+        if series["set_type"] != "work" or not series["condition_known"]:
+            continue
+        for instance in identities[(series["exercise_id"], series["condition_key"])]:
+            protocol = instance["condition"].get("reference_protocol") or {}
+            complete_protocol = all(protocol.get(key) for key in ("protocol_id", "version", "effort_protocol",
+                                                                   "tempo", "rest_protocol"))
+            points = [point for point in series["points"] if point["comparison_eligible"]
+                      and not point.get("pain_flag") and point.get("quality_status") != "restricted"
+                      and (point.get("condition") or {}).get("reference_protocol") == protocol] if complete_protocol else []
+            if points:
+                points = [{**point, "exercise_position": observed_position(point),
+                           "prior_completed_work_sets": point["prior_completed_work_sets"]
+                           if point.get("set_started_at") else None} for point in points]
+                selected[instance["id"]].append({**series, "points": points})
+    return selected
+
+
+def _order_clues(series, sessions, timezone_name):
+    context = common_context(series, (), (), timezone_name, sessions=sessions, include_order_counterexamples=True)
+    grouped = defaultdict(list)
+    for clue in context["grouped_clues"]:
+        for pair in clue["contrasts"]:
+            if pair["previous_session_id"] == pair["session_id"]:
+                continue
+            before, now = pair["prior_work_sets_before"], pair["prior_work_sets_now"]
+            earlier, later = pair["exercise_order_before"], pair["exercise_order_now"]
+            if not ((before is not None and now is not None and now > before) or
+                    (earlier is not None and later is not None and later > earlier)):
+                continue
+            grouped[pair["session_id"]].append(pair)
+    support, contrary, mixed = [], [], []
+    for observations in grouped.values():
+        differences = [pair["reps_change"] for pair in observations]
+        summary = {"session_id": observations[0]["session_id"], "date": observations[0]["date"],
+                   "previous_session_ids": list(dict.fromkeys(pair["previous_session_id"] for pair in observations)),
+                   "observations": observations}
+        if all(delta < 0 for delta in differences):
+            support.append(summary)
+        elif all(delta >= 0 for delta in differences):
+            contrary.append(summary)
+        else:
+            mixed.append(summary)
+    if not support and not contrary and not mixed:
+        return None
+    points = [point for item in series for point in item["points"]]
+    missing = {field: len({point["session_id"] for point in points if point.get(field) is None})
+               for field in ("exercise_position", "prior_completed_work_sets", "rir", "rest_seconds")}
+    return {"kind": "prior_work_order", "support": support, "counterexamples": contrary,
+            "mixed_observations": mixed, "distinct_comparison_sessions": len(grouped),
+            "observed_session_count": context["observed_sessions"], "missing_condition_sessions": missing,
+            "summary": f"同条件原组位对照中，{len(support)} 场动作位置靠后或前置工作组较多，且次数较少。"
+                       f"{len(contrary)} 场有类似顺序变化而次数未减少。",
+            "limitations": ["记录中的同向与反例用于回查。实际休息、努力和其他未记录条件可能不同。"]}
+
+
+def _sleep_clues(result, series):
+    if result is None or not series:
+        return None
+    ids = {item["series_id"] for item in series}
+    receipts = defaultdict(dict)
+    for group in (result.get("value") or {}).get("groups", []):
+        if group["series_id"] not in ids:
+            continue
+        identity = canonical_hash([group["series_id"], group["sleep_source_identity"]])
+        for row in group["rows"]:
+            if not (row["known_before_training"] is True and row["sleep_episode_complete"] is True
+                    and row["sleep_classification"] == "main"
+                    and row.get("sleep_confirmation_known_before_training") is not False):
+                continue
+            # One row per historical training and source/position/load series.
+            receipts[identity][row["session_id"]] = {key: row.get(key) for key in (
+                "session_id", "date", "training_started_at", "record_refs", "reps", "rir", "sleep_episode_id",
+                "sleep_start", "sleep_end", "sleep_minutes", "sleep_available_at", "sleep_source_record_ids",
+                "sleep_source_revisions", "sleep_protocol", "rest_seconds", "exercise_position",
+                "prior_completed_work_sets")}
+    streams = [{"series_id": key, "observations": list(rows.values())} for key, rows in receipts.items()]
+    if not streams:
+        return None
+    distinct = len({sid for rows in receipts.values() for sid in rows})
+    return {"kind": "prior_sleep_pairs", "fact_id": result["fact_id"], "series": streams,
+            "distinct_sessions": distinct, "summary": f"可回查 {distinct} 场训练的前置主睡眠和实际完成记录。",
+            "limitations": ["按单次观测呈现，保留设备和训练条件。样本覆盖不足时不推断个人规律。"]}
+
+
+def _approved_inventory(service, cutoff_time):
+    latest = {}
+    cutoff = instant(cutoff_time)
+    for row in service.conn.execute(
+        "SELECT entity_id, recorded_at, after_json FROM training_event "
+        "WHERE user_id=? AND entity_type='anatomy_mapping' AND status='applied' ORDER BY rowid DESC",
+        (service.user_id,),
+    ):
+        if row["entity_id"] not in latest and instant(row["recorded_at"]) <= cutoff:
+            latest[row["entity_id"]] = (json.loads(row["after_json"] or "{}").get("mapping") or {}).get("review_status")
+    return sum(value == "approved" for value in latest.values())
+
+
+def _muscle_coverage(service, evidence, goals, cutoff_time):
+    allowed = set(goals["muscle_target_ids"])
+    profiles = [row for row in evidence["profiles"] if row["target_scope"] == "exact"
+                and (not allowed or row["target_id"] in allowed)]
+    statuses = Counter(row["status"] for row in profiles)
+    available = statuses["available"] + statuses["partial"]
+    approvals = _approved_inventory(service, cutoff_time)
+    message = "近期已完成工作组的肌群计数按可核验映射范围展示。"
+    if not available:
+        message = ("肌群映射尚未审核，暂不能计算直接组和间接组" if not approvals else
+                   "近期记录的审核、许可或动作条件覆盖不足，暂不能计算直接组和间接组")
+    return {"status": "partial" if available and (statuses["partial"] or statuses["unavailable"]) else
+            "available" if available else "unavailable", "approved_mapping_count": approvals,
+            "message": message, "fact_id": evidence["fact_id"], "coverage": evidence["coverage"],
+            "reason_codes": evidence["reason_codes"], "mapping_versions": evidence["mapping_version_bindings"],
+            "targets": [{key: row[key] for key in ("target_id", "status", "direct_count", "indirect_count",
+                        "unknown_parent_set_ids", "context_only_parent_set_ids", "target_unresolved_parent_set_ids",
+                        "direct_parent_set_ids", "indirect_parent_set_ids", "reason_codes", "fact_id")}
+                        for row in profiles],
+            "direct_count": None, "indirect_count": None,
+            "count_scope": "per_target_only_recent_completed_work_parent_sets"}
+
+
+def build_session_review(repo, session, *, cutoff_time, dependencies, knowledge_root,
+                         timezone_name="Asia/Shanghai", window_days=30, context_id=None):
+    """Reuse read-only action rules and Phase 2 observation contracts once per session."""
+    from .current import evaluate_action_review, prepare_action_review
+
+    cutoff = instant(cutoff_time)
+    start = cutoff - timedelta(days=window_days)
+    service = TrainingService(repo, initialize=False)
+    knowledge = (dependencies.get("authority") or {}).get("knowledge_signature")
+    prepared = prepare_action_review(repo, cutoff_time=cutoff_time, knowledge_root=knowledge_root,
+                                     timezone_name=timezone_name, knowledge_signature_override=knowledge)
+    personal = prepared["profile"]
+    history = prepared["history"]
+    events = prepared["training_events"]
+    historical_sessions = [item for item in service.sessions_as_of(cutoff_time=cutoff_time, _events=events)
+                           if item["id"] != session["id"] and item["session_status"] == "completed"]
+    session_ids = {item["id"] for item in historical_sessions}
+    observed = [row for row in history if row.get("session_id") in session_ids and _valid_work(row, cutoff)]
+    instances = sorted((row for row in session["exercises"] if not row.get("deleted_at")
+                        and not row.get("replaced_by_instance_id")), key=lambda row: (row["position"], row["id"]))
+    goals = resolve_review_goals(session, None, personal, cutoff_time=cutoff_time)
+    scope = {"window_start": start.isoformat(), "window_end": cutoff_time, "cutoff_time": cutoff_time}
+    exposure = build_muscle_exposure(repo, **scope, knowledge_root=knowledge_root, history=observed)
+    series = _phase2_series(service, observed, events, instances, start, cutoff, timezone_name)
+    unique_series = {item["series_id"]: item for items in series.values() for item in items}
+    sleep = build_sleep_strength(repo, list(unique_series.values()), sessions=historical_sessions,
+                                 timezone_name=timezone_name, **scope) if unique_series else None
+    actions = []
+    for instance in instances:
+        action_goals = resolve_review_goals(session, instance, personal, cutoff_time=cutoff_time)
+        result = evaluate_action_review(repo, session, instance, prepared=prepared, goals=action_goals)
+        positions = {row["set_uuid"]: row.get("set_number") for row in instance["sets"]}
+        plan = [{**row, "set_number": positions.get(row["set_uuid"])} for row in result["effective_targets"]["sets"]]
+        comparable = series[instance["id"]]
+        clues = [clue for clue in (_order_clues(comparable, historical_sessions, timezone_name),
+                                    _sleep_clues(sleep, comparable)) if clue]
+        actions.append({**result, "instance_id": instance["id"], "exercise_id": instance["catalog_id"],
+                        "definition_version": instance["definition_version"], "position": instance["position"],
+                        "exercise_name": instance["exercise"]["name"], "condition": instance["condition"],
+                        "plan_recorded_at": instance.get("available_at") or instance.get("recorded_at"),
+                        "original_plan": plan, "goals": action_goals, "clues": clues,
+                        "recorded_plan_definition": instance.get("planned") or {}})
+    body = prepared["body"]
+    return {"actions": actions, "goals": goals, "cutoff_time": cutoff_time, "timezone": timezone_name,
+            "session_plan_snapshot": session.get("plan_snapshot"), "session_notes": session.get("notes"),
+            "session_name": session.get("name"), "plan_recorded_at": session.get("available_at") or session.get("recorded_at"),
+            "profile_provenance": personal.get("provenance") or {}, "context_id": context_id,
+            "body": body, "muscle_coverage": _muscle_coverage(service, exposure, goals, cutoff_time),
+            "recent_training": _prior_training(observed, session["id"], cutoff, start),
+            "target_registry_version": muscle_target_registry()["registry_version"],
+            "outcome_domain_registry_version": outcome_domain_registry()["registry_version"],
+            "source_bindings": {"body_fact_id": canonical_hash(body),
+                "history_set_ids": list(dict.fromkeys(row["set_uuid"] for action in actions
+                    for row in action["history"].get("records", []) if row.get("set_uuid"))),
+                "exposure_fact_id": exposure["fact_id"], "knowledge_signature": prepared.get("knowledge_signature")},
+            "input_dependencies": dependencies}

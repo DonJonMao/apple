@@ -17,18 +17,23 @@ def default_spec_dir() -> Path:
 
 
 class KnowledgeWorkbench:
-    def __init__(self, root, spec_dir=None, *, environment_kind="production"):
+    def __init__(self, root, spec_dir=None, *, environment_kind="production", readonly=False):
         self.root = Path(root)
         self.spec_dir = Path(spec_dir) if spec_dir else default_spec_dir()
-        self.lib = Libraries(self.root)
         if environment_kind not in {"production", "synthetic_test"}:
             raise ValueError("unknown knowledge environment")
         self.environment_kind = environment_kind
-        from .core import ensure_schema
-        ensure_schema(self)
-        from .revisions import ensure_knowledge_revisions
-        ensure_knowledge_revisions(self)
-        self.routes = json.loads((self.spec_dir / "knowledge_routes.json").read_text())
+        self.lib = Libraries(self.root, readonly=readonly)
+        try:
+            if not readonly:
+                from .core import ensure_schema
+                ensure_schema(self)
+                from .revisions import ensure_knowledge_revisions
+                ensure_knowledge_revisions(self)
+            self.routes = json.loads((self.spec_dir / "knowledge_routes.json").read_text())
+        except BaseException:
+            self.lib.close()
+            raise
 
     def seed_core(self):
         from .core import seed_core
@@ -185,7 +190,7 @@ class KnowledgeWorkbench:
     def release(self, release_id):
         return self.lib.release(release_id)
 
-    def reviewed_principles(self, route, context, release_id=None):
+    def reviewed_principles(self, route, context, release_id=None, *, cutoff_time=None):
         """Resolve current candidate capabilities from actual reviewed, usable dependencies.
 
         Generic explanation reviews never acquire action authority from their status alone.
@@ -237,6 +242,13 @@ class KnowledgeWorkbench:
         core, core_excluded = core_principles(self, route, context, release_id)
         principles.extend(core)
         excluded.extend(core_excluded)
+        if cutoff_time is not None:
+            from .authority_time import visible_principles
+
+            principles, unavailable = visible_principles(
+                self.lib, principles, cutoff_time, release_id, environment_kind=self.environment_kind,
+            )
+            excluded.extend(unavailable)
         return {'principles': principles, 'excluded': excluded, 'source_release': release_id,
                 'review_snapshot_sha256': digest(json.dumps(principles, sort_keys=True).encode())}
 

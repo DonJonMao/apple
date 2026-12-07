@@ -9,11 +9,13 @@ from __future__ import annotations
 from copy import deepcopy
 
 from healthzip.science.contracts import canonical_hash, instant
-from healthzip.science.semantics import analysis_task, flatten_record
+from healthzip.science.semantics import analysis_task, comparable, flatten_record
+from healthzip.science.strength import _completed
 
 from .semantics import condition_snapshot, timestamp
 
 MATCH_VERSION = "daily-exercise-history-1.0.0"
+SESSION_REVIEW_MATCH_VERSION = "session-review-exercise-history-1.0.0"
 
 
 def daily_identity(record):
@@ -232,3 +234,116 @@ def select_daily_history(service, instance, *, cutoff_time, history=None):
             "older_sessions": older,
             "selection": selection, "selection_hash": canonical_hash([stable_selection, rows, unranked, unresolved, older]),
             "comparable_set_uuids": [r["set_uuid"] for r in comparable]}
+
+
+def session_review_history_facts(service, *, cutoff_time):
+    """Read the lifetime history once for every action in a session review."""
+    events = service.events_as_of(cutoff_time=cutoff_time, _replay_only=True)
+    sessions, instances, raw = _replay(events)
+    history = service.history_as_of(cutoff_time=cutoff_time, include_incomplete=True,
+                                    include_deleted=True, include_source_events=True, _events=events)
+    # Canonical replay cannot place observations with no actual or parent time.
+    # Their presence rules out a first-record label and a unique latest basis.
+    replayed_ids = {row["set_uuid"] for row in history}
+    untimed = [row for identity, row in raw.items() if identity not in replayed_ids and _observed(row)
+               and not (row.get("started_at") or row.get("ended_at"))
+               and not sessions.get(row["session_id"], {}).get("started_at")]
+    by_exercise = {}
+    for row in history + untimed:
+        exercise_id = row.get("catalog_id") or row.get("exercise_id")
+        by_exercise.setdefault(exercise_id, []).append(row)
+    cutoff = instant(cutoff_time)
+    legacy = {row.get("catalog_id") or row.get("exercise_id") for row in service.legacy_records(include_deleted=True)
+              if (available := _time(row.get("available_at"))) is None or available <= cutoff}
+    return {"training_events": events, "history": history, "history_by_exercise": by_exercise,
+            "history_sessions": sessions, "historical_instances": instances, "legacy_exercise_ids": legacy}
+
+
+def _review_comparability(historical, planned):
+    physical = daily_comparability(historical, planned)
+    old, new = flatten_record(historical), flatten_record(planned)
+    fields = ("definition_version", "equipment_instance_id", "load_basis", "side", "rom_protocol",
+              "repetition_semantics", "settings", "measurement_mode", "reference_protocol")
+    physical["differences"] = [{"field": key, "historical": old.get(key), "planned": new.get(key)}
+                               for key in fields if old.get(key) != new.get(key)]
+    if not physical["comparable"]:
+        return physical
+    # Ordinary records need no research protocol. If either side actually
+    # declares one, its completeness and identity must be checked.
+    if not (old.get("reference_protocol") or new.get("reference_protocol")):
+        return physical
+    ok, reasons = comparable(old, {**new, "set_position": old.get("set_position")}, protocol=True)
+    return {**physical, "comparable": ok, "reason_codes": reasons}
+
+
+def select_session_review_history(instance, prepared):
+    """Prefer the latest comparable completed instance, then descriptive history."""
+    cutoff_time = prepared["cutoff_time"]
+    cutoff = instant(cutoff_time)
+    exercise_id = instance.get("catalog_id") or instance.get("exercise_id")
+    current = {**instance["condition"], "exercise_id": exercise_id,
+               "definition_version": instance["definition_version"]}
+    sessions = prepared["history_sessions"]
+    instances = prepared["historical_instances"]
+    groups, exclusions, unranked = {}, [], []
+    restrictions = []
+    for row in prepared["history_by_exercise"].get(exercise_id, []):
+        if row["session_id"] == instance["session_id"] or not _observed(row):
+            continue
+        historical = sessions.get(row["session_id"], {})
+        historical_instance = instances.get(row.get("session_exercise_id"), {})
+        ended, available = _time(row.get("ended_at")), _time(row.get("available_at"))
+        reason = (
+            "history_record_deleted" if row.get("deleted_at") or historical.get("deleted_at") or historical_instance.get("deleted_at")
+            else "history_record_conflicted" if row.get("conflicted")
+            else "history_record_incomplete" if row.get("completion_state") != "completed"
+            else "history_record_time_or_visibility_unknown" if not ended or not available or ended > cutoff or available > cutoff
+            else None
+        )
+        if reason != "history_record_deleted" and available and available <= cutoff:
+            restrictions.append(row)
+        if reason == "history_record_time_or_visibility_unknown":
+            unranked.append(row)
+        if reason:
+            exclusions.append({"set_uuid": row["set_uuid"], "reason": reason})
+            continue
+        comparison = _review_comparability(row, current)
+        if not _completed(flatten_record(row)):
+            comparison = {**comparison, "comparable": False,
+                          "reason_codes": [*comparison["reason_codes"], "completed_measurable_work_set_required"]}
+        groups.setdefault((row["session_id"], row.get("session_exercise_id")), []).append({
+            **row, "daily_comparability": comparison,
+        })
+    candidates = []
+    for (session_id, instance_id), records in groups.items():
+        records.sort(key=lambda row: (row.get("set_number") or 0, instant(row["ended_at"]), str(row["set_uuid"])))
+        occurred = max(instant(row["ended_at"]) for row in records)
+        matched = [row for row in records if row["daily_comparability"]["comparable"]]
+        candidates.append((bool(matched), occurred, str(session_id), str(instance_id), records, matched))
+    selected = max(candidates, key=lambda item: item[:4], default=None)
+    if selected:
+        matches, when, _, _, records, matched = selected
+        historical = sessions.get(records[0]["session_id"], {})
+        latest = {**{key: historical.get(key) for key in (
+            "id", "session_uuid", "session_status", "revision", "started_at", "ended_at", "available_at",
+        )}, "occurred_at": when.isoformat(), "days_since": (cutoff - when).total_seconds() / 86400,
+            "session_exercise_id": records[0].get("session_exercise_id"),
+            "recorded_set_uuids": [row["set_uuid"] for row in records]}
+        status = "history_available" if matches else "history_not_comparable"
+    else:
+        records, matched, latest = [], [], None
+        status = ("history_visibility_unknown" if exclusions or exercise_id in prepared["legacy_exercise_ids"]
+                  else "no_history")
+    # Preserve the latest same-action safety observations even if their
+    # conditions prevented selection as the user's historical comparison.
+    known_restrictions = [row for row in restrictions if _time(row.get("ended_at") or row.get("started_at"))]
+    latest_restriction = max(known_restrictions,
+                             key=lambda row: (instant(row.get("ended_at") or row["started_at"]), row["set_uuid"]),
+                             default=None)
+    restriction_records = [row for row in restrictions if not _time(row.get("ended_at") or row.get("started_at"))
+                           or latest_restriction and latest_restriction["session_id"] == row["session_id"]]
+    return {"match_version": SESSION_REVIEW_MATCH_VERSION, "status": status, "latest_session": latest,
+            "records": records, "comparable_set_uuids": [row["set_uuid"] for row in matched],
+            "reason_codes": sorted({r for row in records for r in row["daily_comparability"]["reason_codes"]}),
+            "unranked_records": unranked, "restriction_records": restriction_records,
+            "exclusions": exclusions, "cutoff_time": cutoff_time}

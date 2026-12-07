@@ -152,11 +152,12 @@ def test_real_page_saves_actuals_during_evidence_failure_and_recovers(tmp_path, 
         assert not app.exception and not app.error
         assert svc.get_set(target["set_uuid"])["reps"] == 11
         assert svc.get_set(target["set_uuid"])["reference_selection"] == designated
-    assert UI["send"](app, "advice", {"instance_id": instance["id"]})["status"] == "saved"
-    UI["legacy"](app, "recommendations", instance_id=instance["id"])
-    assert not app.exception and not app.error
+    old_browser = UI["send"](app, "advice", {"instance_id": instance["id"]})
+    assert old_browser["status"] == "error" and "本场已开始训练" in old_browser["message"]
+    assert repo.one("SELECT count(*) FROM current_training_advice")[0] == 0
+    legacy = current_advice(repo, instance["id"])
+    assert legacy["issuance_phase"] == "in_training_update"
     assert repo.one("SELECT count(*) FROM current_training_advice")[0] == 1
-    assert not any("本次建议待更新" in w.value for w in app.warning)
     assert objective_comparison(repo, instance["id"])["rows"][0]["status"] == "no_prior_applicable_advice"
     assert repo.one("SELECT count(*) FROM training_recommendation_feedback")[0] == 0
     repo.close()

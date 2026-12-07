@@ -22,7 +22,8 @@ DOMAIN_EVIDENCE_STATUSES = {
     "unspecified",
 }
 TARGET_SOURCES = {"user_explicit", "profile_explicit", "task_explicit", "unspecified"}
-OUTCOME_PLAN_FIELDS = ("outcome_selection", "muscle_target_ids")
+OUTCOME_FIELDS = ("outcome_selection", "outcome_selections")
+OUTCOME_PLAN_FIELDS = (*OUTCOME_FIELDS, "muscle_target_ids")
 NUMERIC_PROGRESSION_SCOPE = "existing_str_25_26_only"
 
 
@@ -103,8 +104,26 @@ def validate_outcome_selection(selection: dict, *, allow_numeric: bool = False) 
 def validate_plan_goals(plan: dict) -> dict:
     """Normalize only the supplied additions to the existing exercise plan."""
     result = {}
+    if all(field in plan for field in OUTCOME_FIELDS):
+        raise TrainingError("请使用一种结局目标声明格式")
     if "outcome_selection" in plan:
         result["outcome_selection"] = validate_outcome_selection(plan["outcome_selection"])
+    if "outcome_selections" in plan:
+        selections = plan["outcome_selections"]
+        if not isinstance(selections, list) or not selections:
+            raise TrainingError("多个结局目标须提供非空的独立声明列表")
+        normalized = []
+        for entry in selections:
+            selection = validate_outcome_selection(entry)
+            if "priority" in entry:
+                priority = entry["priority"]
+                if type(priority) is not int or priority < 1:
+                    raise TrainingError("结局目标的优先级须为正整数")
+                selection["priority"] = priority
+            normalized.append(selection)
+        if len({entry["domain_id"] for entry in normalized}) != len(normalized):
+            raise TrainingError("同一范围内结局域不能重复声明")
+        result["outcome_selections"] = normalized
     if "muscle_target_ids" in plan:
         targets = plan["muscle_target_ids"]
         if not isinstance(targets, list) or any(not isinstance(target, str) for target in targets):
@@ -127,12 +146,80 @@ def validate_scoped_goals(goals: dict | None) -> dict:
 def session_plan_goals(session: dict) -> dict:
     """Resolve explicitly declared defaults from a frozen session plan."""
     plan = session.get("plan_snapshot") or {}
-    return {**plan.get("template_goals", {}), **plan.get("session_goals", {})}
+    return overlay_plan_goals(plan.get("template_goals", {}), plan.get("session_goals", {}))
+
+
+def overlay_plan_goals(base: dict, override: dict) -> dict:
+    """Overlay the whole outcome dimension and the independent muscle dimension."""
+    goals = {k: base[k] for k in OUTCOME_PLAN_FIELDS if k in base}
+    if any(field in override for field in OUTCOME_FIELDS):
+        for field in OUTCOME_FIELDS:
+            goals.pop(field, None)
+    return {**goals, **{key: override[key] for key in OUTCOME_PLAN_FIELDS if key in override}}
+
+
+def resolve_review_goals(session: dict, instance: dict | None, personal: dict, *, cutoff_time: str) -> dict:
+    """Resolve a proposal's explicit target authority and preserve ambiguity for reading."""
+    snapshot = session.get("plan_snapshot") or {}
+    scopes = [("exercise", (instance or {}).get("planned") or {}),
+              ("session", snapshot.get("session_goals") or {}),
+              ("template", snapshot.get("template_goals") or {})]
+    outcome_scope, declaration = next(((scope, plan) for scope, plan in scopes
+                                       if any(field in plan for field in OUTCOME_FIELDS)), (None, {}))
+    muscle_scope, targets = next(((scope, plan["muscle_target_ids"]) for scope, plan in scopes
+                                  if "muscle_target_ids" in plan), (None, []))
+    if outcome_scope is None:
+        domain = {"strength": "maximal_strength", "hypertrophy": "hypertrophy"}.get(
+            (personal.get("fields") or {}).get("training_goal"))
+        if domain and personal.get("recorded_at") and personal.get("revision"):
+            outcome_scope = "profile"
+            declaration = {"outcome_selection": {"domain_id": domain, "target_source": "profile_explicit",
+                "revision": personal["revision"], "effective_from": personal["recorded_at"]}}
+    options, active = [], []
+    reasons = []
+    cutoff = datetime.fromisoformat(timestamp(cutoff_time))
+    try:
+        declared = validate_plan_goals(declaration)
+        options = [declared["outcome_selection"]] if "outcome_selection" in declared else declared.get("outcome_selections", [])
+        active = [item for item in options if datetime.fromisoformat(item["effective_from"]) <= cutoff
+                  and (item["effective_to"] is None or cutoff < datetime.fromisoformat(item["effective_to"]))]
+    except (TrainingError, TypeError):
+        reasons.append("outcome_selection_invalid")
+    selected = None
+    status = "unspecified"
+    if len(active) == 1:
+        selected = active[0]
+    elif len(active) > 1:
+        if all("priority" in item for item in active):
+            rank = min(item["priority"] for item in active)
+            preferred = [item for item in active if item["priority"] == rank]
+            selected = preferred[0] if len(preferred) == 1 else None
+        if selected is None:
+            status = "ambiguous"
+            reasons.append("outcome_assignment_ambiguous")
+    elif options:
+        status = "expired"
+        reasons.append("outcome_selection_outside_effective_time")
+    if selected and selected["domain_id"] != "unspecified":
+        status = "selected"
+    if status == "unspecified":
+        reasons.append("outcome_domain_unspecified")
+    ambiguous_targets = instance is not None and muscle_scope != "exercise" and len(targets) > 1
+    if ambiguous_targets:
+        reasons.append("target_assignment_ambiguous")
+    return {"outcome_selection": selected, "outcome_options": options, "outcome_status": status,
+            "outcome_scope": outcome_scope, "muscle_scope": muscle_scope,
+            "muscle_target_ids": list(targets) if not ambiguous_targets else [],
+            "possible_muscle_target_ids": list(targets) if ambiguous_targets else [],
+            "profile_revision": personal.get("revision"), "profile_recorded_at": personal.get("recorded_at"),
+            "reason_codes": reasons}
 
 
 def progression_domain_refusal(context: dict, *, as_of: str | None) -> str | None:
     """An explicit goal can narrow the existing progression authority."""
     if "outcome_selection" not in context:
+        if "outcome_selections" in context:
+            return "outcome_assignment_requires_session_review"
         return None  # Legacy plans retain their existing authority checks.
     try:
         selection = validate_outcome_selection(context["outcome_selection"])

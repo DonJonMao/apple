@@ -45,6 +45,8 @@
   const rowById = id => instances().flatMap(x=>sets(x)).find(x=>String(x.set_uuid)===String(id));
   const sessionNotes = s => s?.notes||s?.feedback?.notes||'';
   const displayName = inst => inst.exercise?.name||inst.exercise?.name_zh||inst.name||'未命名动作';
+  const reviewState = () => snap.session_review || {};
+  const reviewAction = id => reviewState().review?.actions?.find(item=>String(item.instance_id)===String(id));
   const identity = row => `${current()?.session_uuid||sid()}:${row.set_uuid}`;
   function draft(row){const key=identity(row);let d=ui.drafts[key];if(!d||(!d.dirty&&d.base_revision!==row.revision)){d={base_revision:row.revision,values:{},dirty:false};ui.drafts[key]=d;}return d;}
   function val(row,field){const d=draft(row);return Object.hasOwn(d.values,field)?d.values[field]:(row[field]??'');}
@@ -116,6 +118,7 @@
         notice={kind:'ok',text:p.options.keepNewInput?'提交的训练信息已保存；之后输入的内容仍待保存。':'训练信息已保存。'};
       }
       if(p.command.action==='save_set')notice={kind:'ok',text:p.options.keepNewInput?'提交的记录已保存；之后输入的内容仍待保存。':p.command.payload.complete?'本组实际记录已保存。':'草稿已保存，可稍后继续填写。'};
+      if(p.command.action==='apply_session_review_option')notice={kind:'ok',text:'已保存本组计划，实际记录仍可填写。'};
       if(p.command.action==='legacy')ui.legacyReturn=true;
       if(p.options.nextView&&!p.options.keepNewInput)ui.view=p.options.nextView;
       ui.lastError=null;ui.failedCommand=null;
@@ -134,7 +137,7 @@
   }
   function banners(){
     let html='';
-    if(pending){const stale=Date.now()-pending.started>10000;html+=`<div class="notice pending" role="status">${I('clock')}<span>${stale?'还未收到回执，输入保留在本机。可使用同一请求重试。':pending.command.action==='catalog'?'正在搜索动作…':pending.command.action==='add_exercises'?'正在添加动作，成功后返回训练…':'正在保存本次操作；其他组可继续填写…'}</span>${stale?button('retry','重试','quiet'):''}</div>`;}
+    if(pending?.command.action){const stale=Date.now()-pending.started>10000;html+=`<div class="notice pending" role="status">${I('clock')}<span>${stale?'还未收到回执，输入保留在本机。可使用同一请求重试。':pending.command.action==='catalog'?'正在搜索动作…':pending.command.action==='add_exercises'?'正在添加动作，成功后返回训练…':pending.command.action==='session_review'?'正在准备回顾…':'正在保存本次操作；其他组可继续填写…'}</span>${stale?button('retry','重试','quiet'):''}</div>`;}
     if(notice)html+=`<div class="notice ${notice.kind==='error'?'error':''}" role="${notice.kind==='error'?'alert':'status'}"><span>${esc(notice.text)}</span>${button('dismiss',I('close'),'icon','aria-label="关闭提示"')}</div>`;
     if(ui.failedCommand&&!ui.lastError?.conflicted)html+=`<div class="notice">${button('retry-failed','重试这项操作','secondary')}</div>`;
     if(ui.undo)html+=`<div class="notice"><span>记录已删除。</span>${button('undo',`${I('undo')}撤销删除`,'quiet')}</div>`;
@@ -152,13 +155,140 @@
   }
   function sessionCard(s){return `<article class="session-card" data-testid="session-card-${esc(s.id)}"><button class="session-card-open" data-action="open-session" data-id="${esc(s.id)}" aria-label="查看训练：${esc(s.name||'自由训练')}"><div class="row between"><h3>${esc(s.name||'自由训练')}</h3><span class="badge ${activeSession(s)?'green':''}">${stateNames[s.session_status]||'状态未知'}</span></div><p>${esc((s.exercise_names||[]).slice(0,3).join(' · ')||'尚未添加动作')}</p><div class="session-meta"><span>${s.started_at?date(s.started_at,true):'发生时间未知'}</span><span>${s.completed_sets||0} 组完成 · ${s.exercise_count||0} 个动作</span></div></button><div class="session-card-actions">${button('home-delete-session',`${I('trash')}删除训练`,'danger',`data-id="${esc(s.id)}" aria-label="删除训练：${esc(s.name||'自由训练')}" ${pending?'disabled':''}`)}</div></article>`;}
   function start(){const t=ui.start;return {top:`${back('home')}<div class="title"><h1>开始今天的训练</h1><div class="caption">${esc(snap.today||'')} · 使用真实当前时间</div></div>`,body:`<div class="stack"><button class="choice-card ${!t.template_id?'selected':''}" data-action="choose-free"><div class="row between"><h3>自由训练</h3>${!t.template_id?I('check'):I('dumbbell')}</div><p>先选动作，直接记录。无需模板或参考组。</p></button><div class="form-panel stack"><div><div class="subtle-title">今天准备练（可选）</div><div class="chips">${(snap.regions||[]).map(r=>button('start-region',r.name,'chip '+(t.region===r.id?'active':''),`data-id="${esc(r.id)}" aria-pressed="${t.region===r.id}"`)).join('')}</div></div></div><details class="form-panel" ${t.template_id?'open':''}><summary>使用已有计划</summary><label class="spaced">选择已保存的计划<select data-local="start.template_id" aria-label="已有计划"><option value="">不使用计划</option>${(snap.templates||[]).map(tpl=>`<option value="${esc(tpl.id)}" ${t.template_id===tpl.id?'selected':''}>${esc(tpl.name)}</option>`).join('')}</select></label>${!(snap.templates||[]).length?'<p class="helper">还没有模板，可以直接自由训练。</p>':''}</details><p class="helper">浏览历史日期不会改变这场新训练的开始时间。</p></div>`,footer:button('start-session',`${I('play')}${t.template_id?'开始计划训练':'开始自由训练'}`,'primary full',`data-testid="start-free-training" ${pending?'disabled':''}`)};}
+
+  function targetText(target={}) {
+    const min=target.reps_min??target.reps_max, max=target.reps_max;
+    const measure=min!=null?`${min}${max!=null&&max!==min?`–${max}`:''} 次`:
+      target.duration_s!=null?`${target.duration_s} 秒`:target.distance_m!=null?`${target.distance_m} 米`:'';
+    const load=target.load_value!=null?`${target.load_value} ${target.load_unit||'单位未知'}`:'';
+    return [load,measure].filter(Boolean).join(' × ') +
+      (target.rir!=null?`${load||measure?' · ':''}RIR ${target.rir}`:'');
+  }
+  function planReading(plan) {
+    const entries=(plan||[]).map((row,index)=>({...row,label:targetText(row.target||row.planned||{}),
+      number:row.set_number??index+1})).filter(row=>row.label);
+    if(!entries.length)return '<p class="helper">未填写组目标，可直接录入实际。</p>';
+    if(entries.length===plan.length&&entries.every(row=>row.label===entries[0].label))
+      return `<p>${esc(entries[0].label)} × ${entries.length} 组</p>`;
+    return entries.map(row=>`<p>第 ${esc(row.number)} 组 · ${esc(row.label)}</p>`).join('');
+  }
+  function reviewOptions(action) {
+    return (action?.groups||[]).flatMap((group,groupIndex)=>(group.options||[]).flatMap(
+      (option,optionIndex)=>option.load==null||option.reps==null?[]:[{group,groupIndex,option,optionIndex}]));
+  }
+  function historyLabel(history) {
+    if(history.status==='no_history'||history.status==='first_record')return '首次记录';
+    if(['history_not_comparable','conditions_differ','different_conditions'].includes(history.status))return '有历史，条件不同';
+    if(history.latest_session&&(history.records||[]).length)return '上次实际完成';
+    return '暂无可核对的历史参考';
+  }
+  function goalReading(goals,labels) {
+    if(!goals)return '';
+    const names=(goals.muscle_target_ids||[]).map(id=>labels?.muscles?.[id]||id);
+    const possible=(goals.possible_muscle_target_ids||[]).map(id=>labels?.muscles?.[id]||id);
+    const outcomes=(goals.outcome_options||[]).map(row=>labels?.outcomes?.[row.domain_id]||row.domain_id);
+    const selected=goals.outcome_selection,scopes={session:'场次',template:'模板',exercise:'动作',profile:'个人目标'};
+    return `<div class="review-evidence">
+      ${names.length?`<p>目标肌群 · ${esc(names.join('、'))}（${esc(scopes[goals.muscle_scope]||'')}）</p>`:''}
+      ${possible.length?`<p>动作的肌群目标待分配 · ${esc(possible.join('、'))}</p>`:''}
+      ${goals.outcome_status==='selected'?`<p>训练目标 · ${esc(labels?.outcomes?.[selected.domain_id]||selected.domain_id)}
+        （${esc(scopes[goals.outcome_scope]||'')} · ${date(selected.effective_from)}生效${selected.effective_to?'至 '+date(selected.effective_to):''}）</p>`:
+        `<p>${goals.outcome_status==='ambiguous'?'待分配训练目标':goals.outcome_status==='expired'?'训练目标超出有效期':'训练目标未指定'}${outcomes.length?' · '+esc(outcomes.join('、')):''}</p>`}
+    </div>`;
+  }
+  function muscleCoverageReading(coverage,labels) {
+    const counts=coverage?.coverage||{},total=counts.eligible_completed_work_parent_sets;
+    if(coverage?.status==='unavailable'||total==null)return '';
+    return `<details class="tight"><summary>肌群计数与映射范围</summary><div class="review-evidence">
+      <p>已审核映射覆盖 ${esc(counts.approved_mapped_parent_sets)} / ${esc(total)} 个近期已完成工作组</p>
+      <p>未映射 ${esc(counts.unmapped_parent_sets)} 组 · 条件待核对 ${esc(counts.condition_unresolved_parent_sets)} 组</p>
+      ${(coverage.targets||[]).map(row=>{const unknown=new Set([...(row.unknown_parent_set_ids||[]),...(row.target_unresolved_parent_set_ids||[])]).size;
+        return `<p><strong>${esc(labels?.muscles?.[row.target_id]||row.target_id)}</strong> · 直接 ${esc(row.direct_count??'未知')}
+          · 间接 ${esc(row.indirect_count??'未知')} · 已标记未知 ${unknown} · 仅作背景 ${(row.context_only_parent_set_ids||[]).length}${row.status==='partial'?' · 部分覆盖':''}</p>`;
+      }).join('')}
+    </div></details>`;
+  }
+  function reviewClues(action) {
+    const names={exercise_position:'动作位置',prior_completed_work_sets:'前置工作组',rir:'RIR',rest_seconds:'休息时长'};
+    const refs=values=>values?.length?`<p class="helper evidence-refs">原记录 · ${esc(values.join('、'))}</p>`:'';
+    function contrasts(groups,label){return (groups||[]).map(item=>`<p><strong>${label}</strong> · ${date(item.date)}</p>
+      ${(item.observations||[]).map(row=>`<p class="helper">对照 ${date(row.previous_date)} · 次数变化 ${row.reps_change>0?'+':''}${esc(row.reps_change)}
+        · 位置 ${esc(row.exercise_order_before??'未知')} → ${esc(row.exercise_order_now??'未知')}
+        · 前置工作组 ${esc(row.prior_work_sets_before??'未知')} → ${esc(row.prior_work_sets_now??'未知')}</p>
+        ${refs([...(row.previous||[]),...(row.current||[])])}`).join('')}`).join('');}
+    return (action?.clues||[]).map(clue=>`<details class="review-evidence tight">
+      <summary>${clue.kind==='prior_work_order'?'动作顺序与前置工作组':'前置主睡眠与历史训练'}</summary>
+      <p>${esc(clue.summary)}</p>
+      ${clue.kind==='prior_work_order'?`
+        <p class="helper">覆盖 ${esc(clue.distinct_comparison_sessions)} / ${esc(clue.observed_session_count)} 场可核对训练</p>
+        <p class="helper">缺失条件 · ${esc(Object.entries(clue.missing_condition_sessions||{}).map(([key,n])=>`${names[key]} ${n} 场`).join('、'))}</p>
+        ${contrasts(clue.support,'同向观察')}${contrasts(clue.counterexamples,'反例')}${contrasts(clue.mixed_observations,'同场结果不一致')}`:
+        (clue.series||[]).flatMap(group=>group.observations||[]).map(row=>`<p>${date(row.training_started_at||row.date)}训练 · ${row.reps==null?'次数未知':esc(row.reps)+' 次'} · RIR ${esc(row.rir??'未知')}</p>
+          <p class="helper">此前主睡眠 ${row.sleep_minutes==null?'时长未知':esc(row.sleep_minutes)+' 分钟'} · ${date(row.sleep_end,true)}结束</p>
+          ${Array.isArray(row.sleep_protocol)?`<p class="helper">睡眠来源与设备 · ${esc(row.sleep_protocol.filter(Boolean).join(' · '))}</p>`:''}
+          ${refs([...(row.record_refs||[]),...(row.sleep_source_record_ids||[])])}`).join('')}
+      ${(clue.limitations||[]).map(line=>`<p class="helper">${esc(line)}</p>`).join('')}
+    </details>`).join('');
+  }
+  function reviewCard(inst,rows,basis) {
+    const view=reviewState(),action=reviewAction(inst.id);
+    const history=action?.history||{},latest=history.latest_session;
+    const planned=(action?.original_plan||rows).map(row=>({...row,target:row.target||row.planned}));
+    return `<div class="review-columns" data-testid="review-action-${esc(inst.id)}">
+      <section data-testid="original-plan-${esc(inst.id)}"><h3>本次原计划</h3>${planReading(planned)}<small>${esc(basis)}</small></section>
+      <section data-testid="previous-actual-${esc(inst.id)}"><h3>${action?historyLabel(history):'上次实际完成'}</h3>
+        ${latest?`<p class="helper">${date(latest.occurred_at||latest.started_at)} · ${(history.records||[]).length} 个实际组</p>
+          ${(history.records||[]).map((row,index)=>{const r=row.observation||row;return `<p>第 ${esc(r.set_number??index+1)} 组 · ${observation(r)}</p>`;}).join('')}
+          ${button('review-history','查看历史组','quiet',`data-id="${esc(inst.id)}"`)}`:
+          `<p class="helper">${action?(historyLabel(history)==='首次记录'?'暂无该动作的个人训练记录。':'可打开动作历史查看原记录。'):
+            ['running','slow'].includes(view.job?.status)?'正在核对可比记录，可先填写实际。':'可打开动作历史查看原记录。'}</p>`}
+      </section>
+    </div>${reviewClues(action)}`;
+  }
+  function reviewSummary() {
+    const view=reviewState(),review=view.review,job=view.job,status=view.status;
+    if(!status)return '';
+    const loading=['running','slow'].includes(job?.status),frozen=status==='locked';
+    const message=loading?'正在核对整场回顾，可继续记录。':
+      status==='locked_without_review'?'本场未生成有效的训练前建议。':
+      status==='stale'?'计划或依据已更新，原回顾已过期。':
+      status==='unavailable'?'训练前回顾暂不可用，可继续记录。':job?.message;
+    const coverage=review?.muscle_coverage;
+    const coverageLine=coverage?.message||(coverage?.status==='unavailable'?
+      '肌群映射尚未审核，暂不能计算直接组和间接组':'');
+    const historical=view.historical_review;
+    const refreshable=['ready','stale','not_generated'].includes(status)&&view.plan_revision;
+    const recent=review?.recent_training;
+    return `<section class="form-panel session-review" data-testid="session-review" data-review-status="${esc(status)}"
+        data-review-id="${esc(review?.review_id||'')}">
+      <div class="row between wrap"><h2>训练前回顾</h2>
+        ${review?.cutoff_time?`<small>${frozen?'开练时版本':'记录截止'} · ${date(review.cutoff_time,true)}</small>`:''}
+      </div>
+      ${message?`<p class="helper" role="status">${esc(message)}</p>`:''}
+      ${coverageLine?`<p class="helper" data-testid="review-muscle-coverage">${esc(coverageLine)}</p>`:''}
+      ${muscleCoverageReading(coverage,review?.labels)}
+      ${recent?.latest?`<p class="helper">距上次已记录训练 ${esc(Math.round(recent.elapsed_hours))} 小时 · ${date(recent.latest.ended_at)}</p>`:''}
+      ${review?.goals&&(review.goals.outcome_status!=='unspecified'||review.goals.muscle_target_ids?.length)?
+        `<details class="tight"><summary>本场训练目标</summary>${goalReading(review.goals,review.labels)}</details>`:''}
+      ${review&&!(review.actions||[]).some(action=>reviewOptions(action).length)?
+        '<p class="helper" data-testid="review-no-candidate">目前没有获许可的调整，可沿用原计划或自由记录。</p>':''}
+      ${review?.body_reading?.length?`<details class="tight"><summary>训练前身体记录</summary>${bodyReading(review)}</details>`:''}
+      ${historical?`<details class="tight"><summary>查看旧回顾 · ${date(historical.cutoff_time,true)}</summary>
+        ${(historical.actions||[]).map(action=>`<h3>${esc(action.exercise_name)}</h3>${planReading(action.original_plan)}
+          <p class="helper">${esc(historyLabel(action.history||{}))}</p>
+          ${(action.history?.records||[]).map(row=>`<p>第 ${esc(row.set_number??'—')} 组 · ${observation(row)}</p>`).join('')}`).join('')}
+      </details>`:''}
+      ${refreshable&&!loading?button('refresh-advice',status==='ready'?'刷新本场回顾':'重新核对本场','quiet'):''}
+    </section>`;
+  }
+
   function workout(detail=false){const s=current();if(!s)return {top:`${back('home')}<h1>读取训练</h1>`,body:'<div class="empty">请选择一场训练，或回到首页开始。</div>'};
     const list=instances(), all=list.flatMap(sets),done=all.filter(x=>x.completion_state==='completed').length;
     if(!list.some(x=>String(x.id)===String(ui.expanded))&&list.length)ui.expanded=list[0].id;
-    return {top:`${back('home')}<div class="title">${detail?`<h1>${esc(s.name||'自由训练')}</h1>`:button('rename',esc(s.name||'自由训练')+' '+I('edit'),'session-name','aria-label="修改训练名称"')}<div class="caption"><span data-clock="session">${elapsed(s.started_at,s.ended_at)}</span> · ${done} 组完成 · ${list.length} 个动作</div></div>${detail?button('session-more',I('more'),'icon','aria-label="历史训练更多操作"'):button('open-finish','结束训练','end-button','data-testid="end-training"')}`,body:`${s.plan_snapshot?.copy_source?`<div class="readonly-note" data-testid="copied-source">沿用 ${esc(s.plan_snapshot.copy_source.name)} · ${date(s.plan_snapshot.copy_source.started_at)} 的逐组安排。${button('open-copy-source','查看上次训练','quiet',`data-id="${esc(s.plan_snapshot.copy_source.session_id)}"`)}<p class="helper">上次的实际 RIR 不带入今天；完成前不计入实际训练量。</p>${s.plan_snapshot.copy_source.relation_adjustments?.length?`<p class="helper">${s.plan_snapshot.copy_source.relation_adjustments.length} 条前序组引用已不在当前安排中，未带入副本；其余可见组间安排保留。</p>`:''}</div>`:''}${detail?`<div class="readonly-note">${stateNames[s.session_status]||'历史训练'} · ${date(s.started_at,true)}${s.deleted_at?' · 已删除':''}。实际记录保留原发生时间。</div>`:''}${detail&&!s.deleted_at?button('copy-session',`${I('copy')}复制到今天`,'primary full spaced',pending?'disabled':''):''}<div class="workout-summary"><span>${detail?'训练记录':'逐组记录本次实际'}</span><span>RIR 可留空，0 表示无剩余次数</span></div>${list.length?list.map(inst=>exerciseCard(inst,detail)).join(''):`<div class="empty">${I('dumbbell').replace('<svg','<svg class="empty-icon"')}<h3>准备好，开始第一组</h3><p>先添加今天想练的动作。新动作会准备一个空白草稿组。</p>${!detail?button('open-catalog',`${I('plus')}选择动作`,'primary'):''}</div>`}${sessionNotes(s)?`<div class="form-panel spaced"><h3>训练备注</h3><p class="helper">${esc(sessionNotes(s))}</p></div>`:''}`,footer:detail?`${button('home',`${I('calendar')}返回月历`,'secondary grow')}${button('session-more',I('more')+' 更多','quiet')}`:`${button('open-catalog',`${I('plus')}添加动作`,'primary','id="add-exercises-entry" data-testid="add-exercises"')}${button('notes',I('note')+'<span>训练备注</span>','icon-label')}${button('workout-more',I('more')+'<span>更多</span>','icon-label')}`,testid:detail?'training-detail':'training-workbench'};
+    return {top:`${back('home')}<div class="title">${detail?`<h1>${esc(s.name||'自由训练')}</h1>`:button('rename',esc(s.name||'自由训练')+' '+I('edit'),'session-name','aria-label="修改训练名称"')}<div class="caption"><span data-clock="session">${elapsed(s.started_at,s.ended_at)}</span> · ${done} 组完成 · ${list.length} 个动作</div></div>${detail?button('session-more',I('more'),'icon','aria-label="历史训练更多操作"'):button('open-finish','结束训练','end-button','data-testid="end-training"')}`,body:`${s.plan_snapshot?.copy_source?`<div class="readonly-note" data-testid="copied-source">沿用 ${esc(s.plan_snapshot.copy_source.name)} · ${date(s.plan_snapshot.copy_source.started_at)} 的逐组安排。${button('open-copy-source','查看上次训练','quiet',`data-id="${esc(s.plan_snapshot.copy_source.session_id)}"`)}<p class="helper">上次的实际 RIR 不带入今天；完成前不计入实际训练量。</p>${s.plan_snapshot.copy_source.relation_adjustments?.length?`<p class="helper">${s.plan_snapshot.copy_source.relation_adjustments.length} 条前序组引用已不在当前安排中，未带入副本；其余可见组间安排保留。</p>`:''}</div>`:''}${detail?`<div class="readonly-note">${stateNames[s.session_status]||'历史训练'} · ${date(s.started_at,true)}${s.deleted_at?' · 已删除':''}。实际记录保留原发生时间。</div>`:''}${detail&&!s.deleted_at?button('copy-session',`${I('copy')}复制到今天`,'primary full spaced',pending?'disabled':''):''}<div class="workout-summary"><span>${detail?'训练记录':'逐组记录本次实际'}</span><span>RIR 可留空，0 表示无剩余次数</span></div>${list.length?reviewSummary():''}${list.length?list.map(inst=>exerciseCard(inst,detail)).join(''):`<div class="empty">${I('dumbbell').replace('<svg','<svg class="empty-icon"')}<h3>准备好，开始第一组</h3><p>先添加今天想练的动作。新动作会准备一个空白草稿组。</p>${!detail?button('open-catalog',`${I('plus')}选择动作`,'primary'):''}</div>`}${sessionNotes(s)?`<div class="form-panel spaced"><h3>训练备注</h3><p class="helper">${esc(sessionNotes(s))}</p></div>`:''}`,footer:detail?`${button('home',`${I('calendar')}返回月历`,'secondary grow')}${button('session-more',I('more')+' 更多','quiet')}`:`${button('open-catalog',`${I('plus')}添加动作`,'primary','id="add-exercises-entry" data-testid="add-exercises"')}${button('notes',I('note')+'<span>训练备注</span>','icon-label')}${button('workout-more',I('more')+'<span>更多</span>','icon-label')}`,testid:detail?'training-detail':'training-workbench'};
   }
   function exerciseCard(inst,detail){const rows=sets(inst),done=countComplete(inst),open=!ui.collapsed?.[inst.id];const basis=inst.load_label||inst.condition?.load_label||({external_total_kg:'外部总重',plates_per_side_kg:'单边配重',per_dumbbell_kg:'每只哑铃',dumbbells_total_kg:'哑铃合计',single_implement_kg:'单件器械',machine_setting:'器械刻度',bodyweight_no_external:'自重',added_load_kg:'额外负重',assistance_setting:'助力大小',band_configuration:'弹力带设置'}[inst.condition?.load_basis]||'口径待确认');
-    return `<article class="exercise-card ${open?'expanded':''}" data-testid="exercise-card-${esc(inst.id)}" id="exercise-card-${esc(inst.id)}"><div class="exercise-header"><button class="card-toggle" data-action="toggle-card" data-id="${esc(inst.id)}" aria-expanded="${open}" aria-label="${esc(displayName(inst))}，${done}组完成，共${rows.length}组">${thumbnail(inst)}<span class="grow"><span class="exercise-name">${esc(displayName(inst))}</span><span class="exercise-caption"><span>${esc(inst.equipment_label||'器械待确认')} · ${esc(basis)}</span><span>${done} / ${rows.length} 组完成</span>${rows.some(r=>r.completion_state==='skipped')?`<span>${rows.filter(r=>r.completion_state==='skipped').length} 组跳过</span>`:''}${rows.some(r=>r.set_type==='warmup')?`<span>${rows.filter(r=>r.set_type==='warmup').length} 组热身</span>`:''}</span>${attribution(inst)}<span class="progress-dots">${rows.map(r=>`<i class="progress-dot ${esc(r.completion_state)}" title="${stateNames[r.completion_state]||'未知'}"></i>`).join('')}</span></span></button>${button('instance-more',I('more'),'icon',`data-id="${esc(inst.id)}" aria-label="${esc(displayName(inst))}设置"`)}</div>${open?`<div class="card-body" data-testid="expanded-exercise"><div class="measurement-caption">本次实际 · ${esc(basis)}${!inst.catalog_active?' · 目录已停用，保留历史定义':''}</div><div class="sets-header"><span>组</span><span>${loadLabel(inst)}</span><span>${measureLabel(inst)}</span><span>RIR</span><span>完成</span></div>${rows.map((r,i)=>setRow(r,inst,i,detail)).join('')||'<p class="helper">还没有组记录。</p>'}${!detail?button('add-set',`${I('plus')}添加组`,'add-row',`data-id="${esc(inst.id)}"`):''}<div class="card-actions">${button('progress','动作进展','quiet',`data-id="${esc(inst.catalog_id)}"`)}${button('history',`${I('history')}动作历史`,'quiet',`data-id="${esc(inst.id)}"`)}${inst.media?.length?button('media-details','媒体与许可信息','quiet',`data-id="${esc(inst.catalog_id)}"`):''}${!detail?button('advice','查看可选建议','quiet',`data-id="${esc(inst.id)}"`):button('comparison','历史建议与实际','quiet',`data-id="${esc(inst.id)}"`)}${!detail&&rows.length?button('copy-last','沿用上一组为草稿','quiet',`data-id="${esc(inst.id)}"`):''}</div>${!detail?`<div class="exercise-order">${button('move-up','上移','quiet',`data-id="${esc(inst.id)}" ${instances()[0]?.id===inst.id?'disabled':''}`)}${button('move-down','下移','quiet',`data-id="${esc(inst.id)}" ${instances().at(-1)?.id===inst.id?'disabled':''}`)}</div>`:''}</div>`:''}</article>`;
+    return `<article class="exercise-card ${open?'expanded':''}" data-testid="exercise-card-${esc(inst.id)}" id="exercise-card-${esc(inst.id)}"><div class="exercise-header"><button class="card-toggle" data-action="toggle-card" data-id="${esc(inst.id)}" aria-expanded="${open}" aria-label="${esc(displayName(inst))}，${done}组完成，共${rows.length}组">${thumbnail(inst)}<span class="grow"><span class="exercise-name">${esc(displayName(inst))}</span><span class="exercise-caption"><span>${esc(inst.equipment_label||'器械待确认')} · ${esc(basis)}</span><span>${done} / ${rows.length} 组完成</span>${rows.some(r=>r.completion_state==='skipped')?`<span>${rows.filter(r=>r.completion_state==='skipped').length} 组跳过</span>`:''}${rows.some(r=>r.set_type==='warmup')?`<span>${rows.filter(r=>r.set_type==='warmup').length} 组热身</span>`:''}</span>${attribution(inst)}<span class="progress-dots">${rows.map(r=>`<i class="progress-dot ${esc(r.completion_state)}" title="${stateNames[r.completion_state]||'未知'}"></i>`).join('')}</span></span></button>${button('instance-more',I('more'),'icon',`data-id="${esc(inst.id)}" aria-label="${esc(displayName(inst))}设置"`)}</div>${open?`<div class="card-body" data-testid="expanded-exercise">${reviewCard(inst,rows,basis)}<div class="measurement-caption">本次实际 · ${esc(basis)}${!inst.catalog_active?' · 目录已停用，保留历史定义':''}</div><div class="sets-header"><span>组</span><span>${loadLabel(inst)}</span><span>${measureLabel(inst)}</span><span>RIR</span><span>完成</span></div>${rows.map((r,i)=>setRow(r,inst,i,detail)).join('')||'<p class="helper">还没有组记录。</p>'}${!detail?button('add-set',`${I('plus')}添加组`,'add-row',`data-id="${esc(inst.id)}"`):''}<div class="card-actions">${button('progress','动作进展','quiet',`data-id="${esc(inst.catalog_id)}"`)}${button('history',`${I('history')}动作历史`,'quiet',`data-id="${esc(inst.id)}"`)}${inst.media?.length?button('media-details','媒体与许可信息','quiet',`data-id="${esc(inst.catalog_id)}"`):''}${!detail?button('advice','查看可选建议','quiet',`data-id="${esc(inst.id)}"`):button('comparison','历史建议与实际','quiet',`data-id="${esc(inst.id)}"`)}${!detail&&rows.length?button('copy-last','沿用上一组为草稿','quiet',`data-id="${esc(inst.id)}"`):''}</div>${!detail?`<div class="exercise-order">${button('move-up','上移','quiet',`data-id="${esc(inst.id)}" ${instances()[0]?.id===inst.id?'disabled':''}`)}${button('move-down','下移','quiet',`data-id="${esc(inst.id)}" ${instances().at(-1)?.id===inst.id?'disabled':''}`)}</div>`:''}</div>`:''}</article>`;
   }
   const setTypes = {work:'工作组', warmup:'热身组', assessment:'测试组', other:'其他组'};
   const stopReasons = {unknown:'未记录', plan_target:'达到目标', target_rir:'达到目标余力',
@@ -212,13 +342,7 @@
     const cards=result.body_reading||[];
     if(!cards.length)return '';
     const pain={reported:'有',denied:'明确没有',unknown:'不确定'};
-    return `<section class="form-panel spaced" data-testid="advice-body-records"><h3>签发时可见的身体记录</h3><p class="helper">保留记录日期与测量口径；较早记录不等于今天已测。向前 24 小时睡眠与主睡眠分开。</p>${cards.map(card=>`<div class="spaced"><strong>${esc(card.title)}</strong>${card.observations.length?card.observations.map(p=>`<p class="tight">${esc(pain[p.value]??p.value)} ${esc(card.unit||'')} ${p.at?' · 记录日期 '+esc(p.at):''}</p><p class="helper">${esc(p.description||'')}</p>`).join(''):'<p class="helper">没有可用记录；缺失不代表没有发生。</p>'}<details><summary>原记录与范围</summary><p class="helper">有效/总数 ${esc(card.valid_n??'未知')}/${esc(card.total_n??'未知')} · ${esc(card.window?.start||'')} 至 ${esc(card.window?.end||'')} · 截止 ${esc(card.cutoff_time||'')}</p><p class="helper">${esc((card.source_record_ids||[]).join('、'))}</p></details></div>`).join('')}</section>`;
-  }
-  function issuanceLabel(result){return result.issuance_phase==='in_training_update'?'训练中更新':result.issuance_phase==='before_first_recorded_set'?'首组开始前建议':'建议签发';}
-  function issuanceScopeReading(result){
-    const scope=result.observation_scope;if(!scope)return '';
-    const selected=scope.selected_instance_record_ids||[],session=scope.session_started_record_ids||[],unassigned=scope.unassigned_same_action_record_ids||[];
-    return `<section class="form-panel spaced" data-testid="advice-instance-scope" data-selected-instance-id="${esc(scope.selected_instance_id)}" data-selected-record-ids="${esc(selected.join(','))}" data-session-record-ids="${esc(session.join(','))}" data-restriction-record-ids="${esc((scope.same_action_restriction_record_ids||[]).join(','))}"><h3>本次动作与全场记录</h3><p>当前这次动作${unassigned.length?'可确认已开始':'已开始'} ${selected.length} 组；本场训练已开始 ${session.length} 组。</p><p class="helper">同动作其他实例的症状、质量与冲突仍按原规则核对，不算作当前这次动作的实做。</p>${unassigned.length?`<p class="helper">另有 ${unassigned.length} 条同动作记录缺少实例身份，未认作当前这次动作的实做。</p>`:''}</section>`;
+    return `<section class="form-panel spaced" data-testid="advice-body-records"><h3>截止时可见的身体记录</h3>${cards.map(card=>`<div class="spaced"><strong>${esc(card.title)}</strong>${card.observations.length?card.observations.map(p=>`<p class="tight">${esc(pain[p.value]??p.value)} ${esc(card.unit||'')} ${p.at?' · '+(p.at.includes('T')?date(p.at,true):esc(p.at)):''}</p><p class="helper">${esc(p.description||'')}</p>`).join(''):'<p class="helper">暂无可用读数。</p>'}<details><summary>原记录与范围</summary><p class="helper">有效/总数 ${esc(card.valid_n??'未知')}/${esc(card.total_n??'未知')} · ${esc(card.window?.start||'')} 至 ${esc(card.window?.end||'')} · 截止 ${esc(card.cutoff_time||'')}</p><p class="helper">${esc((card.source_record_ids||[]).join('、'))}</p></details></div>`).join('')}</section>`;
   }
   function history(){if(pending?.command.action==='history')return {top:`${back('history-back')}<h1>动作历史</h1>`,body:'<div class="loading">正在读取该动作的最近两次及更早训练记录…</div>'};const inst=instance(ui.historyInstance),raw=snap.history||{},result=raw.result||raw.history||raw,rows=result.records||[],latest=result.latest_session;return {top:`${back('history-back')}<div class="title"><h1>动作历史</h1><div class="caption">${esc(inst?displayName(inst):'最近一次真实训练')}</div></div>`,body:`<div class="readonly-note">上次实际仅作事实参考，不自动填入本次，也不代表今天的能力。</div>${latest?`<div class="history-card"><div class="row between"><h3>${date(latest.occurred_at||latest.started_at)}</h3><span class="badge">${stateNames[latest.session_status||latest.status]||'状态未知'}</span></div><p class="helper">该次训练的全部已记录组；记录完整性以实际采集为准。</p>${rows.map((record,i)=>{const r=record.observation||record;return `<div class="history-row"><span>${i+1}</span><div><div class="quantity">${observation(r)}</div><small>${esc(({external_total_kg:'外部总重',plates_per_side_kg:'单边配重',per_dumbbell_kg:'每只哑铃',machine_setting:'器械刻度',bodyweight_no_external:'自重',assistance_setting:'助力大小'})[r.load_basis||r.condition?.load_basis]||'口径待确认')} · ${stateNames[r.completion_state]||'状态未知'}${r.set_type==='warmup'?' · 热身组':''}${r.deleted_at?' · 已删除':''}${(r.pain_flag===true||r.pain_flag===1)?' · 有不适':''}${r.quality_status==='technique_limited'?' · 技术受限':''}</small></div>${!r.deleted_at&&activeSession(current())?button('copy-history',I('copy'),'icon',`data-id="${esc(r.set_uuid)}" aria-label="填入历史第${i+1}组为草稿"`):''}</div>`;}).join('')}</div>`:`<div class="empty"><h3>${result.status==='no_history'?'首次记录':'暂无可排序的同动作历史'}</h3><p>${result.status==='no_history'?'暂无该动作的个人训练记录，可以自由记录第一组。':'可能有时间、可见性或条件未知的记录；请查看详细说明。'}</p></div>`}${rows.some(r=>r.daily_comparability?.comparable===false)?'<p class="helper spaced">部分条件与本次不完全可比。保留原值，不把不同口径换算成统一重量。</p>':''}${earlierHistory(result)}${(result.unranked_records||[]).length?`<div class="form-panel spaced"><h3>时间未知的实际记录</h3>${result.unranked_records.map(r=>`<p class="helper">${observation(r)}</p>`).join('')}</div>`:''}<p class="helper spaced">复制仅生成新草稿，不复制实际 RIR、疼痛、质量、时间或完成身份。</p>${button('history-details','历史与比较详情','secondary full spaced')}`};}
   function effortLabel(r){
@@ -228,7 +352,80 @@
     return 'RIR 未填';
   }
   function observation(r){const quantity=r.reps!=null?`${esc(r.reps)} 次`:r.duration_s!=null?`${esc(r.duration_s)} 秒`:r.distance_m!=null?`${esc(r.distance_m)} 米`:'测量未记录';return `${r.load_value!=null?`${esc(r.load_value)} ${esc(r.load_unit||'单位未知')} × `:''}${quantity} · ${effortLabel(r)}`;}
-  function advice(){if(snap.advice_job?.status==='error')return {top:`${back('history-back')}<h1>可选建议</h1>`,body:`<div class="empty"><p>${esc(snap.advice_job.message||'建议暂不可用，实际记录仍可继续。')}</p>${button('refresh-advice','重试建议','secondary')}${button('history-back','返回继续记录','primary spaced')}</div>`};if(pending?.command.action==='advice'||['running','slow'].includes(snap.advice_job?.status))return {top:`${back('history-back')}<h1>系统可选建议</h1>`,body:`<div class="notice pending">${I('clock')}<span>${snap.advice_job?.status==='slow'?'建议核对耗时较长。':'正在核对记录、身体背景与已有规则。'}可返回继续记录，保存不受影响。</span></div>${button('history-back','返回继续记录','secondary')}`};const raw=snap.advice?.instance_id===ui.historyInstance?snap.advice:{},r=raw.result||raw.advice||raw,groups=r.groups||[];const options=(r.stale?[]:groups).flatMap((g,i)=>(g.options||[]).filter(o=>o.load!=null).map(o=>({...o,number:i+1})));return {top:`${back('history-back')}<div class="title"><h1>系统可选建议</h1><div class="caption">建议与本次实际输入分别保留</div></div>`,body:`<div class="readonly-note">这些是有依据时提供的可选安排，你可以自由记录实际训练。</div>${r.stale?`<div class="notice pending"><span>${esc(r.stale_message||'记录或依据已更新，请重新核对；原冻结结果保留。')}</span></div>${button('refresh-advice','重新核对建议','primary full spaced')}`:''}${options.map(o=>`<div class="form-panel spaced"><h3>待开始目标组 ${o.number}</h3><p class="tight">${esc(o.load)} ${esc(o.load_unit||'单位未知')} × ${esc(o.reps??'次数未指定')} 次 · 目标 RIR ${esc(o.rir??'未指定')}</p><p class="helper">${esc(o.basis?.weight_origin||'')} ${esc(o.basis?.repetitions_origin||'')} ${esc(o.basis?.rir_origin||'')}</p><p class="helper">仅适用于所列组，不自动扩展为整场处方。</p></div>`).join('')||'<div class="empty"><h3>当前没有获许可的数值选项</h3><p>仍可查看动作历史，继续原计划或自由记录。</p></div>'}${(r.unknown||[]).filter(x=>typeof x==='string'&&!/[a-z]+_[a-z]/i.test(x)).map(x=>`<p class="helper spaced">${esc(x)}</p>`).join('')}${bodyReading(r)}${issuanceScopeReading(r)}${r.issuance_context_text?`<p class="helper spaced" data-testid="advice-session-phase">${esc(r.issuance_context_text)}</p>`:''}${r.created_at?`<p class="source-note" data-testid="advice-issuance">${issuanceLabel(r)}：${date(r.issued_at||r.created_at,true)} · 数据截止：${date(r.created_at,true)}</p>`:''}${button('advice-details','完整理由、来源与适用缺项','secondary full spaced')}`};}
+  function comparisonReading(comparison) {
+    if(!comparison)return '';
+    const headings={definition_version:'动作定义版本',equipment_instance_id:'器械',load_basis:'负荷口径',
+      side:'侧别',rom_protocol:'动作幅度',repetition_semantics:'计次方式',settings:'器械设置',
+      measurement_mode:'测量方式',reference_protocol:'比较协议'};
+    const label=(field,value)=>value==null?'未知':field==='load_basis'?(loadBasisLabels[value]||value):
+      typeof value==='object'?JSON.stringify(value):String(value);
+    return `<details class="tight review-evidence"><summary>${comparison.comparable?'核对比较条件':'查看条件差异'}</summary>
+      <p class="helper">${comparison.comparable?'动作与器械条件相符。组位、负荷及努力程度仍需分别核对。':
+        '此组用于回查实际记录，不作为量化比较。'}</p>
+      ${(comparison.differences||[]).map(row=>`<p class="helper">${esc(headings[row.field]||row.field)} · 历史 ${esc(label(row.field,row.historical))}
+        · 本次 ${esc(label(row.field,row.planned))}</p>`).join('')}
+    </details>`;
+  }
+  function reviewHistory() {
+    const inst=instance(ui.historyInstance),history=reviewAction(ui.historyInstance)?.history||{},latest=history.latest_session;
+    const rows=history.records||[];
+    return {top:`${back('history-back')}<div class="title"><h1>上次实际完成</h1><div class="caption">${esc(inst?displayName(inst):'')}</div></div>`,
+      body:latest?`<div class="history-card" data-testid="review-history-reference" data-history-session-id="${esc(latest.id??latest.session_id)}">
+        <h3>${date(latest.occurred_at||latest.started_at)}</h3>
+        <p class="helper">${historyLabel(history)} · 训练前回顾所引用的原组</p>
+        ${rows.map((row,index)=>{const r=row.observation||row;return `<div class="history-row"
+          data-history-set-id="${esc(r.set_uuid)}"><span>${esc(r.set_number??index+1)}</span>
+          <div><div class="quantity">${observation(r)}</div><small>${date(r.ended_at||r.started_at||latest.occurred_at,true)}
+            · ${esc(loadBasisLabels[r.load_basis||r.condition?.load_basis]||'口径待确认')}</small>
+            ${comparisonReading(row.daily_comparability||r.daily_comparability)}</div></div>`;}).join('')}
+      </div>${button('history-back','返回继续记录','primary full spaced')}`:
+      `<div class="empty"><p>此版本暂无可回查的历史参考。</p>${button('history-back','返回继续记录','primary')}</div>`};
+  }
+  const loadBasisLabels={external_total_kg:'外部总重',plates_per_side_kg:'单边配重',per_dumbbell_kg:'每只哑铃',
+    dumbbells_total_kg:'哑铃合计',single_implement_kg:'单件器械',machine_setting:'器械刻度',
+    bodyweight_no_external:'自重',added_load_kg:'额外负重',assistance_setting:'助力大小',band_configuration:'弹力带设置'};
+  const optionLabels={double_progression:'双进阶',heavier_lower_reps:'较高负荷、较低次数',repetition_progression:'原负荷增加次数'};
+  function adviceRefusals(action) {
+    const labels={session_outcome_unspecified:'训练目标尚未指定',session_outcome_ambiguous:'动作目标尚未分配',
+      session_outcome_expired:'训练目标已超出有效期',no_comparable_completed_work_history:'暂无符合条件的已完成工作组',
+      confirmed_equipment_steps_required:'缺少已确认的器械档位',local_knowledge_store_missing:'此工作区没有可用的已审核规则',
+      knowledge_authority_unavailable:'暂时无法读取规则权限',latest_body_pain_report_requires_current_review:'已有不适记录需要核对',
+      body_pain_scope_or_status_requires_clarification:'不适范围或状态待确认'};
+    const optionReasons=(action?.groups||[]).flatMap(group=>(group.options||[]).flatMap(option=>
+      option.metric?.candidate_applicability?.reason_codes||[]));
+    const readings=[...new Set([...(action?.reason_codes||[]),...optionReasons])].map(key=>labels[key]).filter(Boolean);
+    return readings.length?`<details class="review-evidence tight"><summary>查看本动作的适用条件</summary>
+      ${readings.map(reason=>`<p class="helper">${esc(reason)}</p>`).join('')}</details>`:'';
+  }
+  function advice() {
+    const view=reviewState(),review=view.review,action=reviewAction(ui.historyInstance);
+    const mayApply=view.status==='ready',options=reviewOptions(action);
+    const mayRefresh=['ready','stale','not_generated'].includes(view.status)&&view.plan_revision&&
+      !['running','slow'].includes(view.job?.status);
+    return {top:`${back('history-back')}<div class="title"><h1>系统可选建议</h1><div class="caption">${esc(action?.exercise_name||'')}</div></div>`,
+      body:`${review?.cutoff_time?`<p class="helper">记录截止 · ${date(review.cutoff_time,true)}</p>`:''}
+      ${['running','slow'].includes(view.job?.status)?'<p class="helper" role="status">正在核对回顾，可返回继续记录。</p>':''}
+      ${view.status==='locked_without_review'?'<p class="helper">本场未生成有效的训练前建议。</p>':''}
+      ${view.status==='stale'?'<p class="helper">原回顾已过期，需重新核对。</p>':''}
+      ${action?.goals?`<details class="tight"><summary>本动作的目标与来源</summary>${goalReading(action.goals,review.labels)}</details>`:''}
+      ${options.map(({group,groupIndex,option,optionIndex})=>{const row=rowById(group.set_uuid),basis=option.basis||{};
+        const source=basis.source_observation||{},canWrite=mayApply&&row?.completion_state==='draft'&&!row.started_at&&!row.ended_at;
+        return `<div class="form-panel spaced"><h3>第 ${esc(row?.set_number??groupIndex+1)} 组 · ${esc(optionLabels[option.strategy]||'可选安排')}</h3>
+          <p>${esc(option.load)} ${esc(option.load_unit||'单位未知')} × ${esc(option.reps)} 次 · RIR ${esc(option.rir??'未指定')}</p>
+          <details class="tight"><summary>理由与适用范围</summary>
+            <p class="helper">${esc([basis.weight_origin,basis.repetitions_origin,basis.rir_origin].filter(Boolean).join('。'))}</p>
+            ${basis.source_set_id?`<p class="helper">参考组 · ${date(source.ended_at||source.started_at)} · ${observation(source)}</p>`:''}
+            ${(basis.rules||[]).map(rule=>`<p class="helper">${esc(rule.application_logic||rule.rule_id||'')} ${esc(rule.version||'')}</p>`).join('')}
+            ${(option.limitations||[]).map(limit=>`<p class="helper">${esc(limit)}</p>`).join('')}
+          </details>
+          ${canWrite?button('apply-review-option','确认写入本组计划','secondary tight',
+            `data-id="${esc(row.set_uuid)}" data-group-index="${groupIndex}" data-option-index="${optionIndex}"
+              data-control="${groupIndex}-${optionIndex}"`):''}
+        </div>`;
+      }).join('')||`<div class="empty"><h3>当前没有获许可的数值选项</h3><p>可沿用原计划或自由记录。</p>${adviceRefusals(action)}</div>`}
+      ${mayRefresh?button('refresh-advice','重新核对本场','quiet spaced'):''}
+      ${button('history-back','返回继续记录','primary full spaced')}`};
+  }
   function finish(){const s=current(),list=instances(),rows=list.flatMap(sets),completed=rows.filter(x=>x.completion_state==='completed').length,unfinished=rows.filter(x=>['draft','in_progress'].includes(x.completion_state)).length,f=ui.finish;return {top:`${back('workbench')}<div class="title"><h1>结束这次训练</h1><div class="caption">${esc(s?.name||'自由训练')}</div></div>`,body:`${sessionConflict('finish')}<div class="summary-grid" data-testid="finish-summary"><div class="summary-number"><strong>${completed}</strong><span>已完成组</span></div><div class="summary-number"><strong>${list.filter(x=>countComplete(x)>0).length}</strong><span>个已完成动作</span></div><div class="summary-number"><strong>${unfinished}</strong><span>未完成组</span></div></div><p class="helper">${unfinished?`${unfinished} 个未完成组未计入完成量。`:'已保存的实际记录会保留。'}</p><p class="helper">实际经过时间：${elapsed(s?.started_at,s?.ended_at)}${!completed?' · 没有完成组，本场不会计入完成训练次数。':''}</p><label class="spaced">未完成内容<select data-local="finish.draft_policy" aria-label="未完成草稿处理"><option value="save" ${(!f.draft_policy||f.draft_policy==='save')?'selected':''}>保存未完成草稿后结束</option><option value="local" ${f.draft_policy==='local'?'selected':''}>只计已完成；待同步输入保留本机</option><option value="discard" ${f.draft_policy==='discard'?'selected':''}>结束并放弃未完成组</option></select></label>${f.draft_policy==='discard'?`<p class="helper">确认后将移除 ${unfinished} 个未完成组。更改先保存到修订历史，保存失败会保留本机输入。</p>`:''}<div class="form-panel stack spaced"><label>训练备注（可选）<textarea data-local="finish.notes" ${pending?.command.action==='end_session'?'disabled':''} aria-label="结束训练备注" placeholder="今天的感受、未完成原因…">${esc(f.notes??sessionNotes(s))}</textarea></label><div class="form-grid"><label>整场 sRPE（可选）<input inputmode="decimal" type="text" data-local="finish.session_rpe" ${pending?.command.action==='end_session'?'disabled':''} value="${esc(f.session_rpe??'')}" placeholder="${f.rpe_scale==='borg6_20'?'6–20':f.rpe_scale==='rir_rpe10'?'1–10':'0–10'}" aria-label="整场sRPE"></label><label>实际时长（分钟，可选）<input inputmode="decimal" type="text" data-local="finish.duration_minutes" ${pending?.command.action==='end_session'?'disabled':''} value="${esc(f.duration_minutes??'')}" placeholder="留空保留未知" aria-label="整场实际时长"></label></div><label>评分量表<select data-local="finish.rpe_scale" ${pending?.command.action==='end_session'?'disabled':''} aria-label="整场评分量表">${Object.entries(sessionScales).map(([key,label])=>`<option value="${key}" ${(f.rpe_scale||'cr10')===key?'selected':''}>${label}</option>`).join('')}</select></label><p class="helper">整场主观用力与组 RIR 分开记录，均为可选。</p></div>`,footer:button('confirm-end',f.draft_policy==='discard'?`放弃 ${unfinished} 个未完成组并结束`:'确认结束训练','primary full',`data-testid="confirm-end-training" ${pending?'disabled':''}`)};}
   function sessionConflict(kind){const error=ui.formErrors?.[kind],reviewed=ui.formReview?.[kind];return `${error?.conflicted?`<div class="notice error"><span>${esc(error.message)}</span></div>${button('review-form-conflict','核对最新训练信息','secondary full',`data-id="${kind}"`)}`:''}${reviewed?`<div class="conflict-panel"><strong>已读取最新保存内容</strong><p>${kind==='rename'?'训练名称：'+esc(reviewed.name):kind==='notes'?'训练备注：'+esc(reviewed.notes||'空'):esc(reviewed.name)+' · 整场评分 '+esc(reviewed.session_rpe??'未知')+' · '+esc(sessionScales[reviewed.scale]||'量表未知')+' · 时长 '+esc(reviewed.duration!=null?reviewed.duration/60+' 分钟':'未知')}</p><p class="helper">本地输入保留在下方。请对照后决定是否用它更新最新记录。</p>${button('rebase-form','保留本地输入，使用当前训练版本','secondary full tight',`data-id="${kind}"`)}</div>`:''}`;}
   function formView(kind){const s=current(),name=kind==='rename'?'修改训练名称':kind==='notes'?'训练备注':kind==='rest'?'休息计时':kind==='copy-session-choice'?'选择今天的训练':'训练更多操作';let body='';
@@ -236,7 +433,7 @@
     if(kind==='notes')body=`<label>训练备注<textarea data-local="notes" aria-label="训练备注">${esc(ui.notes??sessionNotes(s))}</textarea></label><p class="helper">先保存备注再结束；未提交的输入会保留在本浏览器。</p>${button('save-notes','保存备注','primary full spaced')}`;
     if(kind==='rest'){const timer=s?.rest_timer;body=`<div class="form-panel"><h3>组间休息</h3><div class="rest-clock" data-clock="rest">${restTime(timer)}</div><label>目标秒数（留空为正计时）<input inputmode="decimal" data-local="restTarget" value="${esc(ui.restTarget??'')}" placeholder="未设置" aria-label="休息目标秒数"></label>${button('timer-start','开始新的休息计时','primary full spaced')}${timer?`<div class="row wrap spaced">${button('timer-pause','暂停计时')}${button('timer-resume','继续计时')}${button('timer-skip','结束本次休息')}</div><label class="spaced">延长秒数<input inputmode="decimal" data-local="restExtension" value="${esc(ui.restExtension??'')}" placeholder="填写秒数" aria-label="延长休息秒数"></label>${button('timer-extend','延长计时','secondary full spaced')}`:''}<p class="helper spaced">这里是计时提示，不会自动记录为实际组前休息，也不会补造组开始时间。</p></div>`;}
     if(kind==='workout-more')body=`<div class="menu-list">${menu('copy-session','复制到今天','另建独立草稿，保留本场记录')}${menu('rest','休息计时','按实际操作开始、暂停、延长或结束')}${menu('pre-state','训练前状态','可选的疲劳、酸痛与不适记录')}${menu('session-details','会话详情与历史建议','实际时间、另存模板、冻结结果')}${menu('management','训练管理','模板、动作维护、导入导出、历史冲突、离线记录器')}${menu('health-overview','返回健康总览','本次训练会保留，可稍后继续')}${activeSession(s)?menu('abort-training','中断并保留记录','明确结束本场，保留已保存事实'):''}${menu('delete-session','删除本场训练','通过真实修订删除，可撤销')}</div>`;
-    if(kind==='instance-more'){const inst=instance(ui.moreInstance);body=`<h2>${esc(inst?displayName(inst):'动作设置')}</h2><div class="menu-list spaced">${menu('instance-settings','动作条件与器械档位','负荷口径、器械、侧别、ROM、定义与顺序')}${menu('history-from-more','动作历史','最近两次及更早的全部已记录组')}${menu('advice-from-more','可选建议与依据','显式更新，输入不会被覆盖')}${menu('recommendations','建议、来源与原反馈','完整依据与原有可选反馈')}${menu('comparison-from-more','建议与实际对照','保留真实身份与原冻结结果')}</div>`;}
+    if(kind==='instance-more'){const inst=instance(ui.moreInstance);body=`<h2>${esc(inst?displayName(inst):'动作设置')}</h2><div class="menu-list spaced">${menu('instance-settings','动作条件与器械档位','负荷口径、器械、侧别、ROM、定义与顺序')}${menu('history-from-more','动作历史','最近两次及更早的全部已记录组')}${menu('advice-from-more','可选建议与依据','显式更新，输入不会被覆盖')}${menu('comparison-from-more','建议与实际对照','保留真实身份与原冻结结果')}</div>`;}
     if(kind==='session-more')body=`<div class="menu-list">${menu('session-details','会话详情与更正','时间、可选字段、另存模板与冻结结果')}${menu('delete-session','删除本场训练','真实删除，保留撤销入口')}${menu('management','历史与冲突管理','查看删除记录、撤销及历史修订')}</div>`;
     if(kind==='copy-session-choice'){const active=snap.active_sessions||[];body=`<div class="form-panel" data-testid="copy-session-options"><h2>已有进行中的训练</h2><p>继续记录现有训练，或把“${esc(ui.copySource?.name||s?.name)}”另开为独立副本。</p>${active.map(item=>button('continue-copy-active',`继续这场训练 · ${esc(item.name)}<small>${date(item.started_at,true)}</small>`,'secondary full spaced',`data-id="${esc(item.id)}"`)).join('')}${button('copy-session-separate','另开一场副本','primary full spaced',pending?'disabled':'')}<p class="helper spaced">已有草稿会保留。新旧场次的动作、组与实际记录分别保存。</p></div>`;}
     if(kind==='confirm-delete-set')body=`<div class="empty"><h3>删除这一组？</h3><p>删除会同步到实际训练记录与统计，可通过撤销恢复。</p>${button('confirm-delete-set','确认删除本组','danger full')}</div>`;
@@ -258,8 +455,10 @@
   function patchNode(old,next){
     if(old.nodeType!==next.nodeType||old.nodeName!==next.nodeName){old.replaceWith(next);return next;}
     if(old.nodeType===3){if(old.nodeValue!==next.nodeValue)old.nodeValue=next.nodeValue;return old;}
-    for(const attr of [...old.attributes])if(!next.hasAttribute(attr.name))old.removeAttribute(attr.name);
-    for(const attr of [...next.attributes])if(old.getAttribute(attr.name)!==attr.value)old.setAttribute(attr.name,attr.value);
+    // A network update must preserve disclosures the user opened or closed.
+    const localAttribute=name=>old.nodeName==='DETAILS'&&name==='open';
+    for(const attr of [...old.attributes])if(!localAttribute(attr.name)&&!next.hasAttribute(attr.name))old.removeAttribute(attr.name);
+    for(const attr of [...next.attributes])if(!localAttribute(attr.name)&&old.getAttribute(attr.name)!==attr.value)old.setAttribute(attr.name,attr.value);
     const previous=[...old.childNodes],keyed=new Map(previous.map(n=>[nodeKey(n),n]).filter(([key])=>key));let cursor=old.firstChild;
     for(const child of [...next.childNodes]){const key=nodeKey(child);let match=key?keyed.get(key):cursor&&!nodeKey(cursor)&&cursor.nodeName===child.nodeName?cursor:null;
       if(match){if(key)keyed.delete(key);if(match!==cursor)old.insertBefore(match,cursor);match=patchNode(match,child);cursor=match.nextSibling;}else{old.insertBefore(child,cursor);}
@@ -272,7 +471,7 @@
     if(!loaded)return;
     const focused=document.activeElement,focusKey=focused?.dataset?.set?{set:focused.dataset.set,field:focused.dataset.field}:null;
     const sameView=ui.renderedView===ui.view;ui.renderedView=ui.view;
-    let page;switch(ui.view){case'home':page=home();break;case'start':page=start();break;case'workbench':page=workout();break;case'detail':page=workout(true);break;case'catalog':page=catalog();break;case'history':page=history();break;case'advice':page=advice();break;case'finish':page=finish();break;default:page=formView(ui.view);}
+    let page;switch(ui.view){case'home':page=home();break;case'start':page=start();break;case'workbench':page=workout();break;case'detail':page=workout(true);break;case'catalog':page=catalog();break;case'history':page=history();break;case'review-history':page=reviewHistory();break;case'advice':page=advice();break;case'finish':page=finish();break;default:page=formView(ui.view);}
     app.dataset.lastReceiptId=receipt?.id||'';app.dataset.lastReceiptStatus=receipt?.status||'';app.dataset.pendingId=pending?.command.id||'';
     const markup=`<main class="shell" data-testid="${page.testid||ui.view}"><header class="topbar">${page.top||''}</header>${page.filters?`<div class="filters">${page.filters}</div>`:''}<section class="scroll ${!page.footer?'no-footer':''}" aria-label="${ui.view==='catalog'?'动作选择内容':'训练内容'}"><div data-testid="operation-status">${banners()}</div>${page.body||''}</section>${page.footer?`<footer class="footer">${page.footer}</footer>`:''}</main>`;
     if(sameView&&app.firstElementChild&&document.createElement){const template=document.createElement('template');template.innerHTML=markup;patchNode(app.firstElementChild,template.content.firstElementChild);}else app.innerHTML=markup;
@@ -348,11 +547,19 @@
     if(a==='confirm-delete-session'){const target=ui.deleteSession;if(target)begin('delete_session',{session_id:target.session_id,base_revision:target.base_revision});return;}
     if(a==='undo'){if(ui.undo)begin('undo',{event_id:ui.undo.event_id,base_revision:ui.undo.revision||1});return;}
     if(a==='history'||a==='history-from-more'){ui.historyInstance=id||ui.moreInstance;returnView=activeSession(s)?'workbench':'detail';ui.view='history';render();begin('history',{instance_id:ui.historyInstance});return;}
-    if(a==='advice'||a==='advice-from-more'){ui.historyInstance=id||ui.moreInstance;returnView='workbench';ui.view='advice';render();begin('advice',{instance_id:ui.historyInstance});return;}
-    if(a==='history-back'){navigate(returnView);return;}
+    if(a==='review-history'||a==='advice'||a==='advice-from-more'){ui.historyInstance=id||ui.moreInstance;returnView=activeSession(s)?'workbench':'detail';navigate(a==='review-history'?'review-history':'advice');return;}
+    if(a==='history-back'){navigate(s?(activeSession(s)?'workbench':'detail'):returnView);return;}
     if(a==='copy-history'){const inst=instance(ui.historyInstance);begin('copy_history',{instance_id:inst.id,base_revision:inst.revision,source_set_id:id});return;}
-    if(a==='refresh-advice'){begin('advice',{instance_id:ui.historyInstance});return;}
-    if(a==='history-details'||a==='advice-details'){legacy('recommendations',ui.historyInstance);return;}
+    if(a==='refresh-advice'){if(s&&reviewState().plan_revision)begin('session_review',{session_id:s.id,plan_revision:reviewState().plan_revision});return;}
+    if(a==='apply-review-option'){
+      const r=rowById(id),view=reviewState();
+      if(r&&view.status==='ready'&&view.review)begin('apply_session_review_option',{session_id:sid(),
+        instance_id:ui.historyInstance,review_id:view.review.review_id,plan_revision:view.plan_revision,
+        base_revision:r.revision,group_index:Number(el.dataset.groupIndex),option_index:Number(el.dataset.optionIndex)},
+        {nextView:'workbench'});
+      return;
+    }
+    if(a==='history-details'){legacy('comparison',ui.historyInstance);return;}
     if(a==='open-finish'){if(!ui.formDirty?.finish){ui.finish={notes:sessionNotes(s),session_rpe:s?.session_rpe??'',rpe_scale:s?.session_rpe_scale||'cr10',duration_minutes:s?.duration_seconds!=null?s.duration_seconds/60:''};ui.finishEdited={};}navigate('finish');return;}
     if(a==='confirm-end'){
       if(pending)return;
@@ -367,7 +574,6 @@
     if(a==='save-notes'){begin('update_session',{session_id:sid(),base_revision:ui.formRevisions?.notes||s.revision,changes:{notes:ui.notes??''}},{nextView:'workbench'});return;}
     if(a==='instance-more'){ui.moreInstance=id;navigate('instance-more');return;}
     if(a==='instance-settings'){legacy('instance_settings',ui.moreInstance);return;}
-    if(a==='recommendations'){legacy('recommendations',ui.moreInstance);return;}
     if(a==='comparison'||a==='comparison-from-more'){legacy('comparison',id||ui.moreInstance);return;}
     if(a==='pre-state'){legacy('pre_state');return;}
     if(a==='session-details'){legacy('session_details');return;}
@@ -384,7 +590,7 @@
     if(first){scope=next.db_scope;loaded=true;ui=initialUI();pending=null;notice=null;catalogLoadedAt=0;load();if(!ui.session_id&&sid())ui.session_id=sid();}
     if(current()){activateSessionForms(current());for(const item of current().exercises||[])for(const row of item.sets||[])if(row.deleted_at)delete ui.drafts[identity(row)];if(current().deleted_at&&ui.view!=='home'){ui.view='detail';notice={kind:'error',text:'本场训练已删除。可在历史管理中撤销，本地输入不会覆盖删除状态。'};}}
     if(receipt)finishReceipt(receipt);
-    if(!current()&&['workbench','detail','catalog','finish','history','advice','notes','rename','instance-more','workout-more','rest'].includes(ui.view)&&ui.session_id&&!pending){begin('session',{session_id:ui.session_id});return;}
+    if(!current()&&['workbench','detail','catalog','finish','history','review-history','advice','notes','rename','instance-more','workout-more','rest'].includes(ui.view)&&ui.session_id&&!pending){begin('session',{session_id:ui.session_id});return;}
     if(args.open_record && args.open_record!==ui.lastOpenedRecord && current()){
       ui.lastOpenedRecord=args.open_record;ui.session_id=sid();ui.legacyReturn=false;
       ui.view=activeSession(current())?'workbench':'detail';ui.scrollTo=null;
@@ -398,7 +604,8 @@
     const s=current();const sessionClock=app.querySelector('[data-clock="session"]');if(sessionClock&&s)sessionClock.textContent=elapsed(s.started_at,s.ended_at);
     const restClock=app.querySelector('[data-clock="rest"]');if(restClock)restClock.textContent=restTime(s?.rest_timer);
     if(ui.view==='catalog'&&!pending&&Date.now()-catalogLoadedAt>60000)queryCatalog(true);
-    if(ui.view==='advice'&&['running','slow'].includes(snap.advice_job?.status)&&!pending)begin('advice_status');
+    if(['workbench','detail','advice'].includes(ui.view)&&['running','slow'].includes(reviewState().job?.status)&&!pending)
+      st('streamlit:setComponentValue',{value:{id:uid(),action:'session_review_status',delivery:Date.now()}});
     if(pending&&Date.now()-pending.started>10000&&!app.querySelector('[data-action="retry"]'))render();
   },1000);
   st('streamlit:componentReady',{apiVersion:1});

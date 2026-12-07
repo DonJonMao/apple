@@ -14,7 +14,7 @@ from pathlib import Path
 from threading import RLock
 from zoneinfo import ZoneInfo
 
-from healthzip.advice import build_advice_context
+from healthzip.advice import build_advice_context, profile
 from healthzip.analytics.v13 import snapshot
 from healthzip.science.contracts import canonical_hash, instant
 from healthzip.science.engine import evaluate_subset
@@ -25,9 +25,11 @@ from healthzip.workflows import WorkflowRequest, run_workflow
 from healthzip.workflows.dependencies import input_version
 
 VERSION = "current-training-2.1.2"
+SESSION_ACTION_VERSION = "session-review-action-1.0.0"
 STRATEGIES = ("double_progression", "heavier_lower_reps", "repetition_progression")
 _KNOWLEDGE_SIGNATURES = OrderedDict()
 _KNOWLEDGE_SIGNATURE_LOCK = RLock()
+_READ_KNOWLEDGE_SIGNATURE = object()
 
 
 def _link_report(repo, advice_id, source_report_id):
@@ -139,6 +141,171 @@ def equipment_loads(repo, instance):
             "load_basis": instance["condition"].get("load_basis")}
 
 
+def equipment_settings_signature(repo, user_id="local"):
+    """The confirmed step inventory has its own receipts, outside data_version."""
+    return canonical_hash([tuple(row) for row in repo.conn.execute(
+        "SELECT setting_id,condition_hash,payload_json,created_at FROM training_advice_equipment "
+        "WHERE user_id=? ORDER BY rowid", (user_id,))])
+
+
+def _equipment_as_of(repo, instance, cutoff, user_id):
+    condition = instance["condition"]
+    identity = condition.get("equipment_instance_id")
+    equipment = repo.conn.execute(
+        "SELECT * FROM equipment_instance WHERE user_id=? AND id=?", (user_id, identity),
+    ).fetchone()
+    visible = equipment is not None and instant(equipment["created_at"]) <= cutoff
+    settings = {"available_loads": [], "load_unit": None, "provenance": None, "equipment_id": identity,
+                "load_basis": condition.get("load_basis"), "equipment": None, "availability_receipt": None}
+    if not visible:
+        return settings
+    equipment = dict(equipment)
+    config = json.loads(equipment.pop("configuration_json"))
+    settings["equipment"] = {**equipment, "configuration": config}
+    confirmed = [row for row in repo.conn.execute(
+        "SELECT setting_id,payload_json,created_at FROM training_advice_equipment WHERE user_id=? AND condition_hash=? "
+        "ORDER BY rowid", (user_id, canonical_hash(condition))) if instant(row["created_at"]) <= cutoff]
+    if confirmed:
+        latest = max(confirmed, key=lambda row: (instant(row["created_at"]), row["setting_id"]))
+        return {**settings, **json.loads(latest["payload_json"]),
+                "availability_receipt": {"setting_id": latest["setting_id"], "available_at": latest["created_at"]}}
+    if config.get("step_basis") == condition.get("load_basis") and config.get("step_source"):
+        settings.update(available_loads=config.get("available_loads", []), load_unit=config.get("step_unit"),
+                        provenance=config["step_source"],
+                        availability_receipt={"equipment_id": identity, "available_at": equipment["created_at"]})
+    return settings
+
+
+def prepare_action_review(repo, *, cutoff_time, knowledge_root=".local/knowledge", timezone_name="Asia/Shanghai",
+                          baseline_days=28, user_id="local", knowledge_signature_override=_READ_KNOWLEDGE_SIGNATURE):
+    """Read one cutoff-visible body, profile and training fact set per request."""
+    from healthzip.db.temporal_schema import samples_as_of
+    from healthzip.training.daily_decisions import latest_symptom_reports
+    from healthzip.training.daily_history import session_review_history_facts
+    from healthzip.workflows.longitudinal import body_context
+
+    cutoff_time = instant(cutoff_time).isoformat()
+    cutoff = instant(cutoff_time)
+    svc = TrainingService(repo, user_id=user_id, initialize=False)
+    knowledge = None if knowledge_signature_override is _READ_KNOWLEDGE_SIGNATURE else knowledge_signature_override
+    knowledge_reason = None
+    paths = [Path(knowledge_root) / name for name in ("sources.sqlite3", "theories.sqlite3")]
+    if not all(path.is_file() for path in paths):
+        knowledge_reason = "local_knowledge_store_missing"
+    elif knowledge_signature_override is _READ_KNOWLEDGE_SIGNATURE:
+        try:
+            knowledge = knowledge_signature(knowledge_root)
+        except (OSError, sqlite3.Error, RuntimeError):
+            knowledge_reason = "knowledge_authority_unavailable"
+    elif knowledge is None:
+        knowledge_reason = "knowledge_authority_unavailable"
+    symptom_reports = latest_symptom_reports([{**r, "id": "subjective_log:" + str(r["id"]),
+        "record_kind": "subjective_log"} for r in samples_as_of(repo, cutoff_time, "subjective_log")
+        if r.get("observed_at") and instant(r["observed_at"]) <= cutoff])
+    body = body_context(repo, cutoff_time, {"mode": "prospective", "timezone": timezone_name,
+                                           "baseline_days": baseline_days})
+    return {**session_review_history_facts(svc, cutoff_time=cutoff_time),
+            "cutoff_time": cutoff_time, "timezone": timezone_name, "user_id": user_id,
+            "body": body, "symptom_reports": symptom_reports, "knowledge_root": knowledge_root,
+            "knowledge_reason": knowledge_reason, "knowledge_signature": knowledge,
+            "profile": profile(repo, user_id, cutoff_time=cutoff_time)}
+
+
+def _action_review_authorities(prepared, context, settings, refusals):
+    reason = prepared["knowledge_reason"] or next(iter(refusals), None)
+    if not reason:
+        from healthzip.knowledge import KnowledgeWorkbench
+
+        try:
+            workbench = KnowledgeWorkbench(prepared["knowledge_root"], readonly=True)
+            try:
+                return {strategy: workbench.reviewed_principles(
+                    "progression", {**context, "strategy": strategy, "available_loads": settings["available_loads"]},
+                    cutoff_time=prepared["cutoff_time"],
+                ) for strategy in STRATEGIES}
+            finally:
+                workbench.close()
+        except (OSError, sqlite3.Error, ValueError, KeyError):
+            reason = "knowledge_authority_unavailable"
+    return {strategy: {"principles": [], "excluded": [{"reason": reason}],
+                       "source_release": None, "review_snapshot_sha256": None}
+            for strategy in STRATEGIES}
+
+
+def _daily_groups(advice, history, settings, authorities, *, work_only=False):
+    from healthzip.training.daily_decisions import option
+
+    instance = advice["instance"]
+    remaining = {s["set_uuid"] for s in instance["sets"] if s.get("completion_state") == "draft"
+                 and not s.get("deleted_at") and not s.get("started_at") and not s.get("ended_at")
+                 and (not work_only or s.get("set_type") == "work")
+                 and advice["session"].get("session_status") in {"draft", "in_progress", "paused"}}
+    return [{"set_uuid": selected["set_uuid"], "original_target": selected,
+             "options": [option(record, history, selected["target"], settings["available_loads"], strategy,
+                          authorities.get(strategy, {"principles": [], "excluded": [{"reason": "local_knowledge_store_missing"}]}),
+                          advice["context"], target_set_uuid=selected["set_uuid"])
+                         for record in history["records"] or [None] for strategy in STRATEGIES]}
+            for selected in advice["effective_targets"]["sets"] if selected["set_uuid"] in remaining]
+
+
+def evaluate_action_review(repo, session, instance, *, prepared, goals=None):
+    """Evaluate daily options without consulting or creating single-action issuance."""
+    from healthzip.science.semantics import analysis_task
+    from healthzip.training.daily_decisions import decisions
+    from healthzip.training.daily_history import select_session_review_history
+
+    cutoff_time = prepared["cutoff_time"]
+    effective = TrainingService.targets_from_instance(instance, session=session)
+    history = select_session_review_history(instance, prepared)
+    settings = _equipment_as_of(repo, instance, instant(cutoff_time), prepared["user_id"])
+    task = analysis_task({**instance["condition"], "set_number": None})
+    domain = (goals or {}).get("outcome_selection") if goals is not None else effective["targets"].get("outcome_selection")
+    goal_status = (goals or {}).get("outcome_status", "selected" if domain else "unspecified")
+    personal = prepared["profile"]
+    observed = [row for row in prepared["history_by_exercise"].get(instance["catalog_id"], [])
+                if row["session_id"] == session["id"] and not row.get("deleted_at")
+                and (row.get("started_at") or row.get("ended_at"))]
+    historical_ids = {row["set_uuid"] for row in history["records"]}
+    observed.extend(row for row in history["restriction_records"] if row["set_uuid"] not in historical_ids)
+    context = {**personal["fields"], **instance["condition"], "as_of": cutoff_time,
+               "timezone": prepared["timezone"], "task_id": task["task_id"], "protocol": task["protocol"],
+               "outcome_selection": domain, "training_goal": "strength" if (domain or {}).get("domain_id") == "maximal_strength" else None,
+               "profile_revision": personal["revision"], "profile_provenance": personal["provenance"],
+               "generation_origin": "automatic_training", "user_choice": None,
+               "body_context": prepared["body"], "body_observations": prepared["symptom_reports"],
+               "body_action_scopes": instance["exercise"].get("display_regions") or [],
+               "equipment_load_unit": settings["load_unit"], "current_session_observations": observed}
+    refusals = []
+    if goal_status != "selected":
+        refusals.append("session_outcome_" + goal_status)
+    elif refusal := progression_domain_refusal(context, as_of=cutoff_time):
+        refusals.append(refusal)
+    if history["status"] != "history_available":
+        refusals.append("no_comparable_completed_work_history")
+    if not settings["available_loads"] or not settings["load_unit"]:
+        refusals.append("confirmed_equipment_steps_required")
+    if prepared["knowledge_reason"]:
+        refusals.append(prepared["knowledge_reason"])
+    context["session_review_refusals"] = refusals
+    authority = _action_review_authorities(prepared, context, settings, refusals)
+    groups = _daily_groups({"session": session, "instance": instance, "context": context,
+                            "effective_targets": effective}, history, settings, authority, work_only=True)
+    # Rule evidence is attached to each applicable option. The strategy
+    # receipt also retains the current authority version and refusal reasons.
+    authority_receipts = {strategy: {k: result.get(k) for k in (
+        "source_release", "review_snapshot_sha256", "excluded",
+    )} for strategy, result in authority.items()}
+    result = {"version": SESSION_ACTION_VERSION, "cutoff_time": cutoff_time, "session_id": session["id"],
+              "session_exercise_id": instance["id"], "catalog_id": instance["catalog_id"],
+              "definition_version": instance["definition_version"], "condition": instance["condition"],
+              "task_id": task["task_id"], "protocol": task["protocol"], "target_version": effective["revision"],
+              "history": history, "daily_history": history, "effective_targets": effective, "groups": groups,
+              "daily_decisions": decisions(history, groups), "settings": settings, "rule_authority": authority_receipts,
+              "reason_codes": refusals, "knowledge_signature": prepared["knowledge_signature"],
+              "scope": "single_optional_draft_target_set_user_confirmation_required"}
+    return {**result, "action_signature": canonical_hash(result)}
+
+
 def _session_state(session):
     return {k: session.get(k) for k in ("id", "session_uuid", "revision", "session_status",
         "deleted_at", "started_at", "ended_at", "available_at")}
@@ -192,7 +359,8 @@ def _validate_freeze(repo, svc, advice, revision, context_id, settings, knowledg
 
 
 def current_advice(repo, instance_id, *, context_id=None, window_days=30, baseline_days=28,
-                   timezone_name="Asia/Shanghai", knowledge_root=".local/knowledge", source_report_id=None):
+                   timezone_name="Asia/Shanghai", knowledge_root=".local/knowledge", source_report_id=None,
+                   workbench_before_start=False):
     """Generate once per relevant input version; cached rerenders do no retrieval."""
     svc = TrainingService(repo)
     if repo.conn.in_transaction:
@@ -202,6 +370,10 @@ def current_advice(repo, instance_id, *, context_id=None, window_days=30, baseli
     # This lookup supplies only the immutable parent identity. All business
     # fields below come from the single cutoff-visible AdviceContext instance.
     identity = svc.get_session_exercise(instance_id)
+    if workbench_before_start:
+        from .session_review import require_review_open
+
+        require_review_open(svc, identity["session_id"])
     visible_session = svc.session_as_of(identity["session_id"], cutoff_time=cutoff, include_deleted=True)
     if visible_session.get("deleted_at") or visible_session.get("session_status") not in {"draft", "in_progress", "paused"}:
         raise ValueError("current_training_session_ended:" + str(visible_session.get("session_status")))
@@ -288,6 +460,8 @@ def current_advice(repo, instance_id, *, context_id=None, window_days=30, baseli
     if row:
         repo.conn.execute("BEGIN IMMEDIATE")
         try:
+            if workbench_before_start:
+                require_review_open(svc, identity["session_id"])
             _validate_freeze(repo, svc, advice, revision, context_id, settings, knowledge_root, knowledge)
             repo.conn.commit()
         except BaseException:
@@ -317,19 +491,8 @@ def current_advice(repo, instance_id, *, context_id=None, window_days=30, baseli
                     "strategy": strategy, "available_loads": settings["available_loads"]})
         finally:
             workbench.close()
-    from healthzip.training.daily_decisions import decisions, option
-    targets = advice["effective_targets"]["sets"]
-    remaining = {s["set_uuid"] for s in instance["sets"] if s.get("completion_state") == "draft"
-        and not s.get("deleted_at") and not s.get("started_at") and not s.get("ended_at")
-        and advice["session"].get("session_status") in {"draft", "in_progress", "paused"}}
-    groups = []
-    for selected in targets:
-        if selected["set_uuid"] in remaining:
-            groups.append({"set_uuid": selected["set_uuid"], "original_target": selected,
-                "options": [option(record, history, selected["target"], settings["available_loads"], strategy,
-                    authorities.get(strategy, {"principles": [], "excluded": [{"reason": "local_knowledge_store_missing"}]}),
-                    advice["context"], target_set_uuid=selected["set_uuid"])
-                    for record in history["records"] or [None] for strategy in STRATEGIES]})
+    from healthzip.training.daily_decisions import decisions
+    groups = _daily_groups(advice, history, settings, authorities)
     # Same-catalog observations above intentionally retain symptom and conflict
     # restrictions. They are not the selected instance's completed performance.
     started_records = [row for row in advice["context"]["current_session_observations"]
@@ -381,6 +544,8 @@ def current_advice(repo, instance_id, *, context_id=None, window_days=30, baseli
         current_targets=advice["effective_targets"], body_action_policy="facts_and_rule_applicability_only_no_state_to_load_mapping")
     repo.conn.execute("BEGIN IMMEDIATE")
     try:
+        if workbench_before_start:
+            require_review_open(svc, identity["session_id"])
         _validate_freeze(repo, svc, advice, revision, context_id, settings, knowledge_root, knowledge)
         repo.conn.execute("INSERT OR IGNORE INTO current_training_advice VALUES(?,?,?,?,?,?)",
             (payload["advice_id"], "local", instance_id, signature, cutoff, json.dumps(payload, ensure_ascii=False)))

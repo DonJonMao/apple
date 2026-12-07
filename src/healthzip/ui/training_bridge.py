@@ -22,6 +22,7 @@ from zoneinfo import ZoneInfo
 from healthzip.training.catalog_media import local_media, media_for
 from healthzip.training.catalog_terms import EQUIPMENT_LABELS
 from healthzip.training.daily_history import select_daily_history
+from healthzip.training.ontology import muscle_target_registry, outcome_domain_registry
 from healthzip.training.semantics import TrainingError, numeric, timestamp
 from healthzip.training.service import TrainingService
 
@@ -305,6 +306,78 @@ def advice_body_reading(advice):
     return cards
 
 
+def _session_body_reading(review):
+    from healthzip.analytics.display_format import format_measurement
+
+    metrics = (review.get("body") or {}).get("metrics") or {}
+    references = (metrics.get("STATE-REFERENCE-MEDIAN", {}).get("value") or {}).get("streams", [])
+    qualified = {row["stream"]: row for row in references if row.get("protocol_known")
+                 and all(row.get("protocol") or []) and row.get("baseline_daily_n", 0) >= 2
+                 and row.get("baseline_median") is not None and row.get("current_daily_value") is not None}
+    cards = advice_body_reading(review)
+    for card in cards:
+        key = card["metric_id"]
+        value = metrics[key].get("value")
+        if not value:
+            continue
+        if key == "STATE-SLEEP-24H":
+            streams = review["body"].get("sleep_streams", [])
+            card["observations"][0]["at"] = (value.get("intervals") or [{}])[-1].get("end")
+            if streams:
+                card["observations"][0]["description"] += " · " + " / ".join(
+                    str(field or "未记录") for row in streams for field in row)
+        elif key in {"STATE-RHR", "STATE-SDNN", "BODY-MASS-DAILY"}:
+            for observation, (stream, points) in zip(card["observations"], (
+                    (stream, points) for stream, points in value.items() if points)):
+                point = points[-1]
+                samples = point.get("observations", [])
+                times = sorted(sample["local_time"] for sample in samples if sample.get("local_time"))
+                if len(times) == 1:
+                    observation["at"] = times[0]
+                elif times:
+                    observation["description"] += f" · {len(times)} 次采样，{times[0]} 至 {times[-1]}"
+                reference = qualified.get(stream)
+                if reference and reference["current_date"] == point["date"]:
+                    center = format_measurement(reference["baseline_median"], card["unit"])
+                    observation["description"] += f" · 本人此前 {reference['baseline_daily_n']} 个记录日中位数 {center}"
+    return cards
+
+
+@lru_cache(maxsize=1)
+def _review_registry_labels():
+    return {
+        "muscles": {row["target_id"]: row["label_zh"] for row in muscle_target_registry()["entities"]},
+        "outcomes": {row["domain_id"]: row["label_zh"] for row in outcome_domain_registry()["domains"]},
+    }
+
+
+def _session_review_reading(repo, session, state):
+    """Project the persisted review without evaluating or issuing advice."""
+    from healthzip.training.session_review import load_review, review_state
+
+    saved = review_state(repo, session["id"], context_id=state.get("context_id"))
+    review = saved.get("review")
+    historical = load_review(repo, session["id"], saved["previous_review_id"]) if (
+        not review and saved.get("previous_review_id")) else None
+
+    def project(value):
+        if not value:
+            return None
+        actions = []
+        for action in value.get("actions", []):
+            history = action.get("history") or {}
+            action = {**action, "history": {key: history[key] for key in (
+                "status", "latest_session", "records", "limitations", "reason_codes",
+            ) if key in history}}
+            actions.append(action)
+        return {**value, "actions": actions, "body_reading": _session_body_reading(value),
+                "labels": _review_registry_labels()}
+
+    job = state.get("session_review_job_public") or {}
+    return {**saved, "review": project(review), "historical_review": project(historical),
+            "job": job if job.get("session_id") == session["id"] else None}
+
+
 def build_snapshot(repo, state, timezone_name="Asia/Shanghai"):
     """Build only the current requested inventory; advice/history are explicit."""
     svc = TrainingService(repo, initialize=False)
@@ -352,6 +425,12 @@ def build_snapshot(repo, state, timezone_name="Asia/Shanghai"):
         advice = {**advice, "stale": bool(state.get("advice_stale")),
             "stale_message": "记录或依据已更新，请重新核对；以下保留原冻结时点" if state.get("advice_stale") else None,
             "body_reading": advice_body_reading(advice)}
+    session_review = None
+    if session and not session.get("deleted_at") and any(not item.get("deleted_at") for item in session["exercises"]):
+        try:
+            session_review = _session_review_reading(repo, session, state)
+        except (ValueError, KeyError, OSError, sqlite3.Error):
+            session_review = {"status": "unavailable", "review": None}
     return {
         "db_scope": _scope(repo, svc.user_id), "user_id": svc.user_id,
         "timezone": timezone_name, "timezone_name": timezone_name, "now": now.isoformat(),
@@ -362,6 +441,7 @@ def build_snapshot(repo, state, timezone_name="Asia/Shanghai"):
         "regions": state["regions"], "equipment_types": state["equipment_types"],
         "catalog": state.get("catalog"), "history": state.get("history"),
         "advice": advice, "advice_job": state.get("advice_job_public"),
+        "session_review": session_review,
         "receipt": state.get("receipt"), "data_version": version,
     }
 
@@ -470,7 +550,39 @@ def _save_set(svc, payload, event_id):
     return svc.edit_set(current["set_uuid"], changes, base_revision=_revision(payload), event_id=event_id)
 
 
+def _apply_session_review_option(svc, payload, state, event_id):
+    """Resolve the option under the same write transaction as its plan edit."""
+    from healthzip.training.session_review import review_state
+
+    view = review_state(svc.repo, payload["session_id"], context_id=state.get("context_id"))
+    review = view.get("review") or {}
+    if (view.get("status") != "ready" or review.get("review_id") != payload.get("review_id")
+            or view.get("plan_revision") != payload.get("plan_revision")):
+        raise TrainingError("训练已开始或回顾已更新，请重新核对本次计划")
+    group_index, option_index = payload.get("group_index"), payload.get("option_index")
+    if any(type(index) is not int or index < 0 for index in (group_index, option_index)):
+        raise TrainingError("可选安排身份无效")
+    action = next((item for item in review.get("actions", []) if item["instance_id"] == payload["instance_id"]), None)
+    groups = action.get("groups", []) if action else []
+    group = groups[group_index] if group_index < len(groups) else {}
+    options = group.get("options", [])
+    choice = options[option_index] if option_index < len(options) else {}
+    identity = group.get("set_uuid")
+    if (not identity or choice.get("load") is None or choice.get("reps") is None
+            or choice.get("load_unit") is None or (choice.get("basis") or {}).get("target_set_uuid") != identity):
+        raise TrainingError("该安排没有可写入的授权数值")
+    row = svc.get_set(identity)
+    if (row.get("deleted_at") or row.get("started_at") or row.get("ended_at")
+            or row.get("completion_state") != "draft" or row["session_exercise_id"] != action["instance_id"]):
+        raise TrainingError("这组已开始或不可编辑")
+    plan = {**(row.get("planned") or {}), "load_value": choice["load"], "load_unit": choice["load_unit"],
+            "reps_min": choice["reps"], "reps_max": choice["reps"], "rir": choice.get("rir")}
+    return svc.update_set_target(identity, plan, base_revision=_revision(payload), event_id=event_id)
+
+
 def _dispatch(svc, action, p, state, event_id):
+    if action == "apply_session_review_option":
+        return _apply_session_review_option(svc, p, state, event_id)
     if action == "start_session":
         # Never accept a selected calendar date as today's occurrence time.
         title = str(p.get("name") or "")
@@ -632,10 +744,17 @@ def handle_command(repo, command, state):
         elif action == "advice":
             from healthzip.training.current import current_advice
 
+            before_start = state.get("workbench_before_start", False)
+            if before_start:
+                from healthzip.training.session_review import require_review_open
+
+                instance = svc.get_session_exercise(p["instance_id"])
+                require_review_open(svc, instance["session_id"])
             dependencies = _advice_dependencies(svc, state, p["instance_id"])
             data = state["advice"] = {**current_advice(repo, p["instance_id"],
                 context_id=state.get("context_id"), window_days=int(state.get("window_days", 30)),
-                timezone_name=state.get("timezone_name", "Asia/Shanghai")), "instance_id": p["instance_id"]}
+                timezone_name=state.get("timezone_name", "Asia/Shanghai"),
+                workbench_before_start=before_start), "instance_id": p["instance_id"]}
             state["advice_dependencies"] = dependencies
             state["advice_stale"] = dependencies != _advice_dependencies(svc, state, p["instance_id"])
         else:

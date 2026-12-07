@@ -71,7 +71,7 @@ def option(record, history, target, loads, strategy, authority, context, *, targ
         check.update(applicable=False, status="restricted")
     elif check["applicable"] is True and any(c["applicable"] is None for c in body_checks):
         check.update(applicable=None, status="unknown")
-    reasons = []
+    reasons = list(context.get("session_review_refusals", ()))
     if history.get("unranked_records"):
         reasons.append("history_occurrence_order_unknown")
     if row is None:

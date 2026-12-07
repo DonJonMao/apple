@@ -105,13 +105,21 @@ def identity(source: dict[str, Any]) -> str:
 
 
 class Libraries:
-    def __init__(self, root: Path, *, readonly_sources=False):
+    def __init__(self, root: Path, *, readonly_sources=False, readonly=False):
         self.root = Path(root)
-        if readonly_sources:
+        if readonly_sources or readonly:
             source = (self.root / "sources.sqlite3").resolve()
             self.sources = sqlite3.connect(source.as_uri() + "?mode=ro", uri=True)
             self.sources.row_factory = sqlite3.Row
             self.theories = None
+            if readonly:
+                try:
+                    theory = (self.root / "theories.sqlite3").resolve()
+                    self.theories = sqlite3.connect(theory.as_uri() + "?mode=ro", uri=True)
+                    self.theories.row_factory = sqlite3.Row
+                except BaseException:
+                    self.sources.close()
+                    raise
             return
         self.root.mkdir(parents=True, exist_ok=True)
         (self.root / "blobs").mkdir(exist_ok=True)

@@ -212,7 +212,7 @@ class BrowserCheck:
         self.page.get_by_role("radio", name="力量", exact=True).check(force=True)
         self.wait(lambda: self.testid("strength-home").is_visible(), "strength home")
 
-    def assert_widths(self, label):
+    def assert_widths(self, label, *, navigation=None):
         values = []
         for width in (320, 375, 390, 430, 1440):
             self.page.set_viewport_size({"width": width, "height": 900 if width > 600 else 844})
@@ -237,7 +237,8 @@ class BrowserCheck:
             })""")
             assert outer["document"] <= outer["viewport"], outer
             assert outer["body"] <= outer["viewport"], outer
-            strength_navigation = self.page.get_by_role("radio", name="力量", exact=True)
+            strength_navigation = (navigation(width) if navigation else
+                                   self.page.get_by_role("radio", name="力量", exact=True))
             assert strength_navigation.is_visible() and strength_navigation.is_enabled()
             values.append({"width": width, **dimensions, "outer_page": outer,
                            "main_strength_navigation_reachable": True})
