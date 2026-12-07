@@ -14,7 +14,7 @@ def build_training_longitudinal_profile(
     repo, *, cutoff_time, window_start, window_end, timezone_name="Asia/Shanghai",
     knowledge_root=None, source_filter=(), protocol_reliability=None,
     history=None, training_events=None, sessions=(), strength=(), sleep_strength=None, session_context=None,
-    include_goal_index=False,
+    include_goal_index=False, workout_revisions=None,
 ):
     """Build a bounded as-of fact from the existing private workspace ledgers."""
     from .muscle_exposure import build_muscle_exposure
@@ -50,7 +50,7 @@ def build_training_longitudinal_profile(
             reference_inventory=history, training_events=training_events, source_library=source_library,
             include_goal_index=include_goal_index,
         )
-    activity = build_activity_profiles(repo, **scope, source_filter=source_filter)
+    activity = build_activity_profiles(repo, **scope, source_filter=source_filter, revisions=workout_revisions)
     if not strength and performance["reference_observations"] and start < min(end, instant(cutoff_time)):
         from healthzip.workflows.multi_period import strength_facts
 

@@ -199,7 +199,7 @@ def _calendar_days(repo, report, state, key, *, body_only=False, standalone=Fals
     for session in sessions:
         _day_session(repo, report, day, session, zone, key)
     if activities:
-        st.write(f"有氧运动 {len(activities)} 次")
+        st.write(f"运动记录 {len(activities)} 次")
         for activity in activities:
             st.write(day_activity_label(activity))
     _exposure(detail.get("exposure") or {})
@@ -707,6 +707,10 @@ def _trajectory_records(repo, report, state, key, series_id):
                 _activity_record(row, zone, series, item.get("point") or {})
             else:
                 _body_record(row, zone, series.get("title") or "身体原记录")
+                if series.get("daily_original_records"):
+                    revision = row.get("source_revision_id")
+                    reference = f"原始身体记录 {item['record_ref']}"
+                    st.caption(reference + (f" · 修订 {revision}" if revision is not None else ""))
             if report.get("period") == "day" and row and not detail_args.get("record_ref"):
                 location = {"series": series_id, "record": item["record_ref"]}
                 if item.get("date"):

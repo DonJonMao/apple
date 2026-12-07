@@ -138,3 +138,58 @@ PYTHONPATH=src python tests/training/phase3_session_review_browser.py --output "
 上述专项及相邻回归 78 项通过。全量使用 `python -m pytest --collect-only -q` 收集 236 个文件，再按文件分 12 片，在各自的隔离源码快照运行 `python -m pytest -q --tb=short --basetemp <分片临时目录> <分片测试文件>`。共收集 3,106 项，3,105 项通过，1 项为已知睡眠导入失败，较审计基准增加 20 项回归。Ruff、JavaScript 语法与 Git 差异检查通过。[全量分片回执](../artifacts/v171_phase4/audit/pytest-results.json)
 
 要求的桌面与窄屏 Chromium、旧报告、下载正文及专项和全量回归均已执行。浏览器使用 Chromium 视口，实体手机与 Safari 未执行。剩余问题为上文的历史睡眠导入断言。原检出的数据库及旁车、资料文件、归档和未跟踪文件共核对 859 项，大小和纳秒修改时间一致。测试写入位于临时合成工作区，交付证据只包含合成记录和测试结果。
+
+## Phase 4 修复复审
+
+复审以 `2b411d2bee7a350461edc8bd56b4cf51b1950180` 为基准。新签发的报告使用 `joint-period-report-4.8.0`。R2、R3、R4 及原 R5 的 23 个工作组以原验收脚本回归。本轮补齐独立日报与冻结目录的四项覆盖。
+
+| 项目 | 基准结果 | 修订结果 |
+| --- | --- | --- |
+| R1 跨午夜跑步 | 上海 11 月 3 日 23:50 至 4 日 00:20 的跑步在两份日报均为零，周报可读。 | 日和周月的逐日清单都按 Workout 当地开始日归属，实际结束和修订可见性分别受报告截止约束。11 月 7 日 20:00 签发时，3 日页面及正文显示 1 次、5 公里、30 分钟，4 日为空。3 日下钻和周报使用同一原记录。尚未结束和结束后尚未导入的两组对照均为空。 |
+| R1 骑行和步行 | 两份日报均显示无训练。 | 骑行和步行分别显示 1 次、12 公里与 3 公里、各 30 分钟。日报从已完成且截止时可见的 Workout 读取原身份、来源、时长和距离。配速与速度按原适用范围留空。真正空日保留空态。 |
+| R5 训练结局筛选 | 动作概览显示最大力量，目录仅提供未指定。 | 日目录给原组索引已冻结的有效动作目标及来源、范围和版本。「最大力量」只返回对应原组。「未指定」只匹配无有效指定的对照组。修改当前目标后重开仍使用报告内的目标。 |
+| R5 身体原记录 | 58 bpm 日静息心率已冻结，日报完整轨迹显示空态。 | 身体原始读数进入日目录，可按指标搜索并打开。原记录卡显示读数、日期、来源、身份与修订。当前读数订正后，旧日报仍可核对冻结的 58 bpm。 |
+
+`analytics/workouts.py` 的日历清单使用有界 Workout 修订查询。日与周月日切片按相同规则归属，周月的表现序列继续按跑步、游泳和椭圆机的原有适用范围计算。日目录使用版本 3，过去签发的目录按已有冻结日对象只读补充目标和身体原记录。旧日报没有冻结的 Workout 不补入，需显式重新生成。
+
+### 复现与证据
+
+准备应用虚拟环境、Playwright 和 Chromium。浏览器本地回环地址在 `NO_PROXY` 与 `no_proxy` 中。`baseline_root` 指向 `2b411d2` 的独立检出，`revised_root` 指向修订检出，`validation_dir` 指向新建的合成工作区。
+
+```sh
+PYTHONPATH="$baseline_root/src:." python tests/training/phase4_reaudit_browser.py \
+  --baseline --app-root "$baseline_root" --output "$evidence_dir/baseline"
+PYTHONPATH=src:. python tests/training/phase4_reaudit_browser.py --output "$evidence_dir/revised"
+PYTHONPATH=src:. python tests/training/phase4_audit_browser.py --output "$evidence_dir/original-five"
+PYTHONPATH=src:. python tests/training/phase4_report_browser.py --output "$evidence_dir/phase4-adjacent"
+(cd "$baseline_root" && PYTHONPATH="src:.:tests/training:$revised_root/tests/training" \
+  python -m phase4_reaudit_legacy_check seed --workspace "$validation_dir")
+(cd "$revised_root" && PYTHONPATH=src:.:tests/training \
+  python -m phase4_reaudit_legacy_check check --workspace "$validation_dir" && \
+  PYTHONPATH=src:.:tests/training python -m phase4_reaudit_legacy_check browser --workspace "$validation_dir")
+```
+
+两种 Chromium 视口均复现基准问题并验证修订。浏览器先等待当前原记录卡出现对应的指标和值，再核对 Workout 身份、来源和日期。原五条主路径及周月下钻、返回和页码保留复跑通过。[复审基准](../artifacts/v171_phase4/reaudit/browser-baseline.json) · [复审修订](../artifacts/v171_phase4/reaudit/browser-revised.json) · [原五条主路径](../artifacts/v171_phase4/reaudit/browser-original-five.json) · [周月邻接验收](../artifacts/v171_phase4/reaudit/browser-phase4-adjacent.json)
+
+独立复用 `2b411d2` 的已签发日报和周报。将当前模板目标改为肌肥大，并为同一身体来源补录 62 bpm 修订后，旧目标筛选仍指向最大力量原组，旧身体轨迹仍读到 58 bpm 原修订。旧报告 ID、运行 ID、目录和日对象引用、审计包哈希及浏览器下载字节一致。只读检查新增报告对象和运行数均为零。显式重析签发新报告和 run，读到跨午夜跑步与已可见的 62 bpm 修订。[旧报告基准](../artifacts/v171_phase4/reaudit/legacy-seed.json) · [冻结回读](../artifacts/v171_phase4/reaudit/legacy-reopened.json) · [浏览器回读与下载](../artifacts/v171_phase4/reaudit/legacy-browser.json)
+
+```sh
+python -m pytest -q --tb=short \
+  tests/training/test_v171_phase4_day_facts_audit.py \
+  tests/training/test_v171_phase4_report_review_reading.py \
+  tests/training/test_v171_phase4_calendar_facts.py \
+  tests/training/test_v171_phase4_review_binding.py \
+  tests/integration/test_v171_phase4_catalog.py \
+  tests/integration/test_v171_activity_progress.py \
+  tests/integration/test_v171_phase4_report_jobs.py \
+  tests/integration/test_v171_phase3_action_review.py \
+  tests/integration/test_v171_phase3_workbench_review.py \
+  tests/integration/test_product_repair_backend_benchmark.py \
+  tests/integration/test_multi_period_boundaries.py \
+  tests/integration/test_workout_heart_report.py
+ruff check --no-cache src app.py tests
+node --check src/healthzip/ui/strength_component/workbench.js
+git diff --check
+```
+
+修订版专项与相邻回归 95 项通过。全量在 12 份隔离源码快照按文件分片运行 `python -m pytest -q --tb=short --basetemp <临时目录> <分片测试文件>`，共 3,111 项，3,110 项通过。唯一失败仍为 `test_stream_import_persists_supported_data_and_is_idempotent` 第 27 行。基准与修订分别以同一应用环境单独重跑，均为 2 通过、1 失败，`sleep.nights` 为空。Ruff、工作台 JavaScript 语法和 Git 差异检查通过。原工作区共 859 个数据库及旁车、资料文件、归档和未跟踪文件的大小与纳秒修改时间核对一致。[全量分片回执](../artifacts/v171_phase4/reaudit/pytest-results.json)

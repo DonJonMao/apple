@@ -56,7 +56,7 @@ def day_attention(training, sessions, activities):
     if sessions:
         return ["当天已有力量场次记录，已完成的工作组尚不可用。"]
     if activities:
-        return ["可按运动类型和来源核对当天的有氧实绩。"]
+        return ["可按运动类型和来源核对当天的运动实绩。"]
     return ["当天未找到可用训练记录。"]
 
 

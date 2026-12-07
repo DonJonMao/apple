@@ -36,7 +36,7 @@ BODY = ("STATE-SLEEP-MAIN", "STATE-SLEEP-24H", "STATE-SLEEP-COVERAGE", "STATE-SL
         "ENERGY-RECORD-COVERAGE", "ENERGY-IDENTIFIABILITY")
 
 
-REPORT_VERSION = "joint-period-report-4.7.0"
+REPORT_VERSION = "joint-period-report-4.8.0"
 
 
 def _fast_json_compatible(value):
@@ -307,7 +307,7 @@ def _day_facts(repo, current, window, selection, knowledge_root):
 
     from healthzip.analytics.body_metrics import _rows
     from healthzip.analytics.muscle_exposure import build_muscle_exposure
-    from healthzip.analytics.workouts import build_activity_profiles
+    from healthzip.analytics.workouts import calendar_workouts
     from healthzip.science.body_catalog import METRIC_CATALOG
 
     from .calendar_facts import build_calendar_facts
@@ -327,9 +327,8 @@ def _day_facts(repo, current, window, selection, knowledge_root):
         for table in ("health_sample", "body_measurement"):
             body.extend(_rows(repo, table, tuple(METRIC_CATALOG), start, end, cutoff, sources,
                               include_revision_ids=True))
-        activities = build_activity_profiles(repo, cutoff_time=cutoff, window_start=window["start"],
-                                             window_end=window["end"], source_filter=sources)
-        workouts = [row for profile in activities["profiles"] for row in profile["observations"]]
+        workouts = calendar_workouts(repo, cutoff_time=cutoff, window_start=window["start"],
+                                     window_end=window["end"], source_filter=sources)
         subjective = _rows(repo, "subjective_log", None, start, end, cutoff, (), include_revision_ids=True)
     return build_calendar_facts(repo, service, windows=[window], cutoff_time=cutoff, timezone_name=window["timezone"],
         period="day", history=history, events=events, sessions=service.sessions_as_of(cutoff_time=cutoff, _events=events),
@@ -1008,7 +1007,7 @@ def _render_calendar_day(report):
              f"共记录完成热身组 {counts['warmup_set_count']} 组。"]
     activities = day.get("activities", [])
     if activities:
-        lines += ["", f"有氧运动 {len(activities)} 次。", *[f"- {day_activity_label(row)}" for row in activities]]
+        lines += ["", f"运动记录 {len(activities)} 次。", *[f"- {day_activity_label(row)}" for row in activities]]
     if not day["sessions"] and not activities:
         lines += ["", "当天没有可见训练记录。"]
     for index, session in enumerate(day["sessions"], 1):

@@ -656,12 +656,16 @@ def build_multi_period(repo, current, *, period, display_count=None, knowledge_r
     sleep_strength_current = (build_sleep_strength(repo, strength, window_start=windows[-1]["start"], **sleep_args)
         if elapsed_current else None)
     from healthzip.analytics.training_progress import build_training_longitudinal_profile
+    from healthzip.analytics.workouts import calendar_workouts, workout_revisions_as_of
 
+    workout_window = {"cutoff_time": cutoff, "window_start": windows[0]["start"], "window_end": cutoff}
+    workout_revisions = workout_revisions_as_of(repo, **workout_window) if with_calendar_facts else None
     longitudinal = build_training_longitudinal_profile(
-        repo, cutoff_time=cutoff, window_start=windows[0]["start"], window_end=cutoff,
+        repo, **workout_window,
         timezone_name=current["timezone"], knowledge_root=knowledge_root, source_filter=sources,
         history=history, training_events=events, sessions=sessions, strength=strength,
         sleep_strength=sleep_strength, session_context=context, include_goal_index=True,
+        workout_revisions=workout_revisions,
     )
     priority = {"resting_heart_rate_bpm": 0, "hrv_sdnn_ms": 1, "sleep_stage": 2, "body_mass_kg": 3}
     body.sort(key=lambda s: (priority.get(s["metric"], 10), s["title"], str(s["source_identity"])))
@@ -713,7 +717,7 @@ def build_multi_period(repo, current, *, period, display_count=None, knowledge_r
     if with_calendar_facts:
         from .calendar_facts import build_calendar_facts
 
-        activity = [row for profile in longitudinal["non_strength_activity_profiles"] for row in profile["observations"]]
+        activity = calendar_workouts(repo, **workout_window, source_filter=sources, revisions=workout_revisions)
         payload["calendar_facts"] = build_calendar_facts(
             repo, service, windows=windows, cutoff_time=cutoff, timezone_name=current["timezone"], period=period,
             history=history, events=events, sessions=sessions, body=rows, workouts=activity, subjective=subjective,

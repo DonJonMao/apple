@@ -29,18 +29,20 @@ def workspace(tmp_path):
 
 
 def workout(workspace, day, *, modality="Running", duration=1800, distance=5, unit="km",
-            metadata=None, device="Synthetic meter A", source="Synthetic workout app", suffix="", provider_id=None):
+            metadata=None, device="Synthetic meter A", source="Synthetic workout app", suffix="", provider_id=None,
+            start=None, end=None, available="2026-11-19T00:00:00+00:00"):
     repo, batch = workspace
     identifier, inserted = repo.insert_workout(batch, {
         "fingerprint": f"{modality}-{day}-{suffix}", "activity_type": f"HKWorkoutActivityType{modality}",
-        "start_utc": f"2026-11-{day:02}T13:00:00+00:00", "end_utc": f"2026-11-{day:02}T14:00:00+00:00",
+        "start_utc": start or f"2026-11-{day:02}T13:00:00+00:00",
+        "end_utc": end or f"2026-11-{day:02}T14:00:00+00:00",
         "duration_seconds": duration, "distance_value": distance, "distance_unit": unit,
         "source_name": source, "source_version": "1", "device": device, "source_record_id": provider_id,
         "metadata_json": json.dumps({"HKIndoorWorkout": "0"} if metadata is None else metadata),
     })
     assert inserted
-    repo.conn.execute("UPDATE source_revision SET available_at='2026-11-19T00:00:00+00:00' "
-                      "WHERE table_name='workout' AND record_id=?", (identifier,))
+    repo.conn.execute("UPDATE source_revision SET available_at=? WHERE table_name='workout' AND record_id=?",
+                      (available, identifier))
     repo.conn.commit()
     return identifier
 
@@ -197,7 +199,7 @@ def test_audit_r1_reports_read_workout_endpoints_and_distinguish_activity_days(w
         frozen = facts(report)
         assert frozen["training"]["actual_session_count"] == strength_count
         assert [row["record_id"] for row in frozen["activities"]] == [f"workout:{identity}"]
-        assert f"{strength_count} 场力量训练" in report["markdown"] and "有氧运动 1 次" in report["markdown"]
+        assert f"{strength_count} 场力量训练" in report["markdown"] and "运动记录 1 次" in report["markdown"]
         assert "没有可见训练记录" not in report["markdown"] and "未找到可用训练记录" not in report["markdown"]
     assert "跑步 · 30 分钟 · 5 公里" in pure["markdown"]
     assert "跑步 · 30 分钟\n" in short["markdown"]
@@ -244,3 +246,93 @@ def test_audit_r1_reports_read_workout_endpoints_and_distinguish_activity_days(w
     assert facts(reopened)["activities"] == [original] and original["raw_distance_unit"] == "m"
     for report, series, detail in previous:
         assert trajectory_detail(repo, report, series, record_ref=ref) == detail
+
+
+def test_report_assigns_completed_cross_midnight_workout_to_its_start_day(workspace, tmp_path):
+    repo, _ = workspace
+    start_date, end_date = "2026-11-03", "2026-11-04"
+    identity = workout(workspace, 3, distance=5000, unit="m", provider_id="synthetic-midnight-run",
+                      start=start_date + "T23:50:00+08:00", end=end_date + "T00:20:00+08:00",
+                      available=end_date + "T09:00:00+08:00")
+    pending = workout(workspace, 5, start="2026-11-05T23:50:00+08:00", end="2026-11-06T00:20:00+08:00",
+                      available="2026-11-05T23:55:00+08:00")
+    crossed_week = workout(workspace, 1, start="2026-11-01T23:50:00+08:00", end="2026-11-02T00:20:00+08:00",
+                           available="2026-11-02T09:00:00+08:00")
+    cutoff = "2026-11-07T20:00:00+08:00"
+    selection = {"timezone": "Asia/Shanghai", "cutoff_time": cutoff}
+    knowledge = tmp_path / "no-knowledge"
+
+    def daily(day, at=cutoff):
+        report = create_report(repo, {**selection, "cutoff_time": at}, period="day", report_date=day,
+                               knowledge_root=knowledge)
+        return report, read_report_day(repo, report, day)["activities"]
+
+    start_report, starts = daily(start_date)
+    end_report, ends = daily(end_date)
+    week = create_report(repo, selection, period="week", display_count=2, knowledge_root=knowledge)
+    assert not ends and "当天没有可见训练记录" in end_report["markdown"]
+    assert read_report_day(repo, week, end_date)["activities"] == ends
+    assert read_report_day(repo, week, start_date)["activities"] == starts
+    running, = starts
+    assert running["record_id"] == f"workout:{identity}"
+    assert (running["distance_m"], running["duration_seconds"]) == (5000, 1800)
+    assert "运动记录 1 次" in start_report["markdown"] and "跑步 · 30 分钟 · 5 公里" in start_report["markdown"]
+    assert "当天没有可见训练记录" not in start_report["markdown"]
+    for report_id, query in ((start_report["report_id"], "跑步"), (week["report_id"], "跑步 · 距离")):
+        tracks = trajectory_page(repo, report_id, kind="activity", query=query, date_from=start_date,
+                                 date_to=start_date)["items"]
+        track, = tracks
+        detail = trajectory_detail(repo, report_id, track["series_id"], record_ref="synthetic-midnight-run")
+        row, = detail["items"]
+        assert (row["record_ref"], row["row"]["source_revision_id"], row["date"]) == (
+            running["record_id"], running["source_revision_id"], start_date)
+        assert row["row"]["distance_m"] == 5000 and row["row"]["duration_seconds"] == 1800
+
+    for date, at in ((start_date, end_date + "T08:59:59+08:00"), ("2026-11-05", "2026-11-06T00:19:59+08:00")):
+        early, activities = daily(date, at)
+        assert not activities and "当天没有可见训练记录" in early["markdown"]
+
+    # Availability and completion are inclusive at the report cutoff.
+    _, available = daily(start_date, end_date + "T09:00:00+08:00")
+    _, finished = daily("2026-11-05", "2026-11-06T00:20:00+08:00")
+    assert available == starts
+    assert [row["record_id"] for row in finished] == [f"workout:{pending}"]
+
+    _, sunday = daily("2026-11-01")
+    _, monday = daily("2026-11-02")
+    assert [row["record_id"] for row in sunday] == [f"workout:{crossed_week}"] and not monday
+    assert read_report_day(repo, week, "2026-11-01")["activities"] == sunday
+    assert read_report_day(repo, week, "2026-11-02")["activities"] == monday
+
+
+def test_report_lists_cycling_and_walking_as_recorded_workouts(workspace, tmp_path):
+    repo, _ = workspace
+    cycling = workout(workspace, 5, modality="Cycling", distance=12, provider_id="synthetic-cycle",
+                      available="2026-11-06T09:00:00+08:00")
+    walking = workout(workspace, 6, modality="Walking", distance=3, provider_id="synthetic-walk",
+                      available="2026-11-07T09:00:00+08:00")
+    selection = {"timezone": "Asia/Shanghai", "cutoff_time": "2026-11-07T20:00:00+08:00"}
+    knowledge = tmp_path / "no-knowledge"
+    week = create_report(repo, selection, period="week", display_count=2, knowledge_root=knowledge)
+    for day, identity, label, kilometres in (("05", cycling, "骑行", 12), ("06", walking, "步行", 3)):
+        date = f"2026-11-{day}"
+        report = create_report(repo, selection, period="day", report_date=date, knowledge_root=knowledge)
+        frozen = read_report_day(repo, report, date)
+        activity, = frozen["activities"]
+        assert (activity["record_id"], activity["distance_m"], activity["duration_seconds"]) == (
+            f"workout:{identity}", kilometres * 1000, 1800)
+        assert "运动记录 1 次" in report["markdown"] and f"{label} · 30 分钟 · {kilometres} 公里" in report["markdown"]
+        assert "当天没有可见训练记录" not in report["markdown"]
+        assert all(activity[key] is None for key in ("pace", "pace_unit", "speed_m_s"))
+        track, = trajectory_page(repo, report["report_id"], kind="activity", query=label)["items"]
+        row, = trajectory_detail(repo, report["report_id"], track["series_id"],
+                                record_ref=activity["source_record_id"])["items"]
+        assert row["record_ref"] == f"workout:{identity}" and row["row"] == activity and row["date"] == date
+        assert read_report_day(repo, week, date)["activities"] == [activity]
+    assert trajectory_page(repo, week["report_id"], kind="activity")["total"] == 0
+
+    empty_date = "2026-11-07"
+    empty = create_report(repo, selection, period="day", report_date=empty_date, knowledge_root=knowledge)
+    assert not read_report_day(repo, empty, empty_date)["activities"]
+    assert "当天没有可见训练记录" in empty["markdown"]
+    assert trajectory_page(repo, empty["report_id"], kind="activity")["total"] == 0

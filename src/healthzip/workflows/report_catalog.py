@@ -8,7 +8,7 @@ from zoneinfo import ZoneInfo
 
 from healthzip.science.contracts import canonical_hash, instant
 
-KINDS = {"strength": "力量", "body": "身体", "activity": "有氧"}
+KINDS = {"strength": "力量", "body": "身体", "activity": "运动"}
 PERFORMANCE = {"progressing_signal": "改善信号", "declining_signal": "下降信号",
                "no_clear_change": "未见明确变化", "possible_plateau_supported": "可能平台期（证据支持）",
                "insufficient_data": "覆盖不足", "possible_plateau_unconfirmed": "平台期未确认"}
@@ -18,6 +18,7 @@ EVIDENCE = {"descriptive": "保留原值", "insufficient": "比较依据不足",
             "insufficient_comparable_workouts": "可比运动记录不足"}
 LEGACY_LIMITATION = "历史报告仅能读取当时保存的原组或样本。未保存的条件、目标与原值不从当前记录补入。"
 DAY_LEGACY_LIMITATION = "该版训练日未保存完整的原始明细。"
+DAY_DIRECTORY_VERSION = 3
 
 
 def _date_range(date_from, date_to):
@@ -205,6 +206,9 @@ def _activity_series(multi, zone):
 
 def _original_rows(series, kind, raw_training, raw_body, body_revisions):
     rows = {}
+    point_fields = ("date", "value", "recorded_load", "recorded_unit", "reps", "rir", "rir_interval", "occurred_at")
+    if kind == "strength" and series.get("daily_original_records"):
+        point_fields += ("goal",)
     for point in series.get("points", []):
         refs = _record_refs(point)
         if kind == "strength":
@@ -227,8 +231,7 @@ def _original_rows(series, kind, raw_training, raw_body, body_revisions):
                 source_refs = list(dict.fromkeys([*source_refs, str(provider_id)]))
             rows.setdefault((ref, point.get("date"), session_id), {
                 "record_ref": ref, "date": point.get("date"), "session_id": session_id,
-                "point": {name: point[name] for name in ("date", "value", "recorded_load", "recorded_unit",
-                          "reps", "rir", "rir_interval", "occurred_at") if name in point},
+                "point": {name: point[name] for name in point_fields if name in point},
                 "source_record_refs": source_refs, "row": row,
             })
     if series.get("daily_original_records") and kind == "strength":
@@ -291,20 +294,47 @@ def build_trajectory_directory(multi, save=None, *, daily_activities=()):
             "limitation": None if save else LEGACY_LIMITATION}
 
 
+def _day_body_series(day_date, records):
+    from healthzip.science.body_catalog import METRIC_CATALOG
+
+    series = {}
+    for row in records:
+        if (ref := row.get("id")) is None:
+            continue
+        metric = row.get("canonical_type") or row.get("metric_type")
+        source = [row.get("source_name") or row.get("source"), row.get("device") or row.get("device_id"),
+                  row.get("source_version")]
+        unit = row.get("unit") or row.get("normalized_unit") or row.get("raw_unit")
+        title = (METRIC_CATALOG.get(metric) or {}).get("title") or "来源观测"
+        identity = canonical_hash(["report-day-body-1", day_date, metric, source, unit])
+        track = series.setdefault(identity, {"series_id": identity, "title": title,
+            "metric": metric, "unit": unit, "source_identity": source if any(source) else None,
+            "daily_original_records": True, "points": []})
+        value = row.get("value", row.get("normalized_value", row.get("raw_value")))
+        point = {"date": day_date, "record_id": ref, "occurred_at": row.get("event_end")}
+        if type(value) in (int, float):
+            point["value"] = value
+        track["points"].append(point)
+    return list(series.values())
+
+
 def build_day_trajectory_directory(day, save=None):
     """Index records from the frozen day without recomputing training comparisons."""
     from healthzip.analytics.workouts import activity_name
     from healthzip.science.semantics import analysis_task
 
     if day is None:
-        return {"version": 2, "entries": [], "scope": "saved_historical_content", "limitation": DAY_LEGACY_LIMITATION}
+        return {"version": DAY_DIRECTORY_VERSION, "entries": [], "scope": "saved_historical_content",
+                "limitation": DAY_LEGACY_LIMITATION}
     day_date = day["date"]
-    records, strength, activities = [], {}, {}
+    records, strength, activities, goal_bindings = [], {}, {}, {}
     for ordinal, session in enumerate(day.get("sessions", ()), 1):
         session_label = f"第 {ordinal} 场 {session.get('name') or '力量训练'}"
         groups = [*session.get("actions", ()), {"groups": session.get("unassigned_groups", ())}]
         for action in groups:
             exercise = action.get("name") or "动作名称未记录"
+            goals = action.get("goals") or {}
+            selection = goals.get("outcome_selection")
             for row in action.get("groups", ()):
                 if not row.get("set_uuid"):
                     continue
@@ -324,8 +354,12 @@ def build_day_trajectory_directory(day, save=None):
                 series = strength.setdefault(identity, {"series_id": identity, "title": " · ".join(labels),
                     "exercise": exercise, "exercise_id": action.get("exercise_id"), "protocol": protocol,
                     "daily_original_records": True, "session_id": session["session_id"], "set_type": role, "points": []})
-                series["points"].append({"date": day_date, "session_id": session["session_id"],
-                    "record_id": row["set_uuid"], "condition": condition})
+                point = {"date": day_date, "session_id": session["session_id"],
+                         "record_id": row["set_uuid"], "condition": condition}
+                if selection and selection.get("domain_id"):
+                    point["goal"] = {**selection, "outcome_scope": goals.get("outcome_scope")}
+                    goal_bindings[row["set_uuid"]] = point["goal"]
+                series["points"].append(point)
     for row in day.get("activities", ()):
         if not (ref := row.get("record_id")):
             continue
@@ -334,15 +368,18 @@ def build_day_trajectory_directory(day, save=None):
         series = activities.setdefault(identity, {"series_id": identity,
             "title": f"{activity_name(modality)} · 原始运动记录", "points": [], "evidence_status": "descriptive"})
         series["points"].append({"date": day_date, "record_id": ref, "observations": [row]})
+    body = (day.get("body") or {}).get("records", ())
     data = {"window": day.get("window"), "strength": list(strength.values()), "raw_training_records": records,
-        "training_longitudinal_profile": {"muscle_exposure_parent_sets": (day.get("exposure") or {}).get("parent_sets", [])}}
+        "body": _day_body_series(day_date, body), "raw_body_records": body,
+        "training_longitudinal_profile": {"goal_bindings": goal_bindings,
+            "muscle_exposure_parent_sets": (day.get("exposure") or {}).get("parent_sets", [])}}
     directory = build_trajectory_directory(data, save, daily_activities=list(activities.values()))
     work_ids = {row["set_uuid"] for row in records if row.get("set_type") == "work"}
     coverage = day.get("training") or {}
     incomplete = ("sessions" not in day or "activities" not in day
                   or any(ref not in work_ids for ref in coverage.get("work_set_ids", ()))
                   or coverage.get("work_set_count", 0) > len(work_ids))
-    return {**directory, "limitation": DAY_LEGACY_LIMITATION if incomplete else None}
+    return {**directory, "version": DAY_DIRECTORY_VERSION, "limitation": DAY_LEGACY_LIMITATION if incomplete else None}
 
 
 def _multi(repo, header, user_id):
@@ -356,17 +393,21 @@ def _directory(repo, report_id, user_id):
     from .report_objects import read_object
 
     header = _report_header(repo, report_id, user_id)
+    is_day = header.get("period") == "day"
     ref = header.get("trajectory_directory_ref") or header.get("multi_period_directory_ref")
-    if ref:
-        directory = read_object(repo, ref, user_id=user_id)
-        if directory.get("version") == 2:
-            return directory
-    if header.get("period") == "day":
+    directory = read_object(repo, ref, user_id=user_id) if ref else {}
+    if directory.get("version") == (DAY_DIRECTORY_VERSION if is_day else 2):
+        return directory
+    if is_day:
         day = header.get("report_date")
         saved = ((header.get("calendar_facts") or {}).get("days") or {}).get(day)
         if saved:
+            # Previous daily directories omitted saved goals and body records.
+            # Re-project the original day without reading or writing live data.
             frozen = read_object(repo, saved, user_id=user_id) if "$frozen_object" in saved else saved
             return build_day_trajectory_directory(frozen)
+        if directory.get("version") == 2:
+            return directory
         if not (header.get("multi_period_details_ref") or header.get("multi_period")):
             return build_day_trajectory_directory(None)
     return build_trajectory_directory(_multi(repo, header, user_id))

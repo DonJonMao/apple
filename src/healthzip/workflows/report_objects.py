@@ -135,7 +135,8 @@ def _series_preview(multi, kind, series):
         preview["kind"] = series.get("kind")
         preview["point_projection"], preview["points"] = _body_reading_points(multi, series)
         preview["raw_point_count"] = len(series.get("points", []))
-        preview["observation_unit"] = "source_publication" if series.get("kind") == "estimate" else "frozen_local_day_value"
+        preview["observation_unit"] = ("source_record" if series.get("daily_original_records") else
+            "source_publication" if series.get("kind") == "estimate" else "frozen_local_day_value")
     else:
         preview["periods"] = [{key: value for key, value in period.items() if key in {"start", "value"}}
             for period in series.get("periods", [])]

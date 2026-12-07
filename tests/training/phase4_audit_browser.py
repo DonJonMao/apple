@@ -201,6 +201,14 @@ def item_text(page, identity):
     return record_card(marker).inner_text()
 
 
+def value_card(page, reading, *, exact=True):
+    value = page.get_by_text(reading, exact=exact)
+    rows = page.locator("[data-hz-report-record-ref]")
+    card = page.get_by_test_id("stVerticalBlock").filter(has=rows).filter(has=value).last
+    expect(card.get_by_text(reading, exact=exact)).to_be_visible()
+    return card
+
+
 def check_running(page, fixture_data, baseline):
     identity = select_day(page, fixture_data["running_day"])
     visible = main_text(page)
@@ -214,7 +222,7 @@ def check_running(page, fixture_data, baseline):
         assert not re.search(absent, visible + body), evidence
         assert "力量" in visible and "力量" in body
         for read in (visible, body):
-            assert "跑步" in read and re.search(r"(?:跑步|有氧运动)\s*1\s*次", read), read
+            assert "跑步" in read and re.search(r"(?:跑步|有氧运动|运动记录)\s*1\s*次", read), read
             assert re.search(r"5 (?:公里|km)|5,?000(?:\.0+)? (?:米|m)", read), read
             assert re.search(r"30 (?:分钟|min)|1,?800 (?:秒|s)", read), read
         choose(page, "完整轨迹", name="报告阅读")
@@ -238,11 +246,13 @@ def check_workout_details(page, fixture_data, baseline):
             selector = re.compile(f"^跑步 · {title}")
             page.get_by_role("button", name=selector).click()
             expect(page.get_by_role("heading", name=selector)).to_be_visible()
-            text = item_text(page, fixture_data["workout_id"])
-            if baseline:
-                assert f"跑步 · {title} · 读数未记录" in text, text
-            else:
-                assert expected in text and RUN_SOURCE in text and fixture_data["running_day"] in text, text
+            reading = f"跑步 · {title} · 读数未记录" if baseline else expected
+            card = value_card(page, reading, exact=not baseline)
+            expect(card.locator("[data-hz-report-record-ref]")).to_have_attribute(
+                "data-hz-report-record-ref", fixture_data["workout_id"]
+            )
+            text = card.inner_text()
+            assert RUN_SOURCE in text and fixture_data["running_day"] in text, text
             found[title] = text
         return {"report": identity, "workout": fixture_data["workout_id"], "row_text": found}
 

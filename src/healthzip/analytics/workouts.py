@@ -256,15 +256,16 @@ def _workout_protocol(modality, meta):
 
 
 def _workout_observation(row, modality):
-    protocol = _workout_protocol(modality, _recorded_conditions(row))
+    protocol = _workout_protocol(modality, _recorded_conditions(row)) if modality in _PROGRESS_MODALITIES else {}
     duration = finite(row.get("duration_seconds"))
     duration = duration if duration is not None and duration > 0 else None
     raw_distance, unit = row.get("distance_value"), row.get("distance_unit")
     distance = _distance_m(raw_distance, unit)
     if type(raw_distance) is float and finite(raw_distance) is None:
         raw_distance = repr(raw_distance)
-    speed = finite(distance / duration) if distance and duration else None
-    pace = finite(duration / distance * (100 if modality == "swimming" else 1000)) if distance and duration else None
+    speed = finite(distance / duration) if distance and duration and modality == "running" else None
+    pace_unit = {"running": "s/km", "swimming": "s/100m"}.get(modality)
+    pace = finite(duration / distance * (100 if modality == "swimming" else 1000)) if distance and duration and pace_unit else None
     source, device = _recorded_text(row.get("source_name")), _recorded_text(row.get("device"))
     reasons = []
     if not source or not device:
@@ -291,9 +292,7 @@ def _workout_observation(row, modality):
             "temporal_provenance": row["temporal_provenance"], "activity_type": row["activity_type"],
             "duration_seconds": duration, "raw_distance_value": raw_distance,
             "raw_distance_unit": unit, "distance_m": distance,
-            "pace": pace if modality != "elliptical" else None,
-            "pace_unit": {"running": "s/km", "swimming": "s/100m"}.get(modality),
-            "speed_m_s": speed if modality == "running" else None, "protocol": protocol,
+            "pace": pace, "pace_unit": pace_unit, "speed_m_s": speed, "protocol": protocol,
             "quality": "partial" if reasons else "recorded", "reason_codes": reasons}
 
 
@@ -333,33 +332,59 @@ def _activity_series(modality, observations):
     return series
 
 
-def build_activity_profiles(repo, *, cutoff_time, window_start, window_end, source_filter=()):
-    """Project visible main Workout revisions into modality-specific facts."""
+def workout_revisions_as_of(repo, *, cutoff_time, window_start, window_end):
+    """Read the latest visible Workout revisions overlapping the requested window."""
     from healthzip.db.temporal_schema import samples_as_of
 
-    window = Window(window_start, window_end, cutoff_time)
-    start, end, cutoff = instant(window.start), instant(window.end), instant(window.cutoff_time)
+    return samples_as_of(repo, cutoff_time, "workout", window_start=window_start,
+                         window_end=window_end, include_revision_ids=True)
+
+
+def _completed_workouts(revisions, window, *, finished_by, source_filter, modalities=None):
+    start, end = instant(window.start), instant(window.end)
     candidates = defaultdict(list)
     exclusions = []
-    for row in samples_as_of(repo, cutoff_time, "workout", window_start=window_start,
-                             window_end=window_end, include_revision_ids=True):
+    for row in revisions:
         modality = str(row.get("activity_type") or "").removeprefix("HKWorkoutActivityType").lower()
-        if modality not in _PROGRESS_MODALITIES:
+        if modalities is not None and modality not in modalities:
             continue
         if source_filter and row.get("source_name") not in source_filter:
             continue
         began, finished = _instant(row.get("start_utc")), _instant(row.get("end_utc"))
-        if began is None or finished is None or finished <= began or not start <= began < end or finished > min(end, cutoff):
+        if began is None or finished is None or finished <= began or not start <= began < end or finished > finished_by:
             exclusions.append({"record_id": f"workout:{row['id']}", "reason": "workout_not_complete_in_window"})
             continue
         candidates[(modality, began, finished)].append(row)
-    groups = defaultdict(list)
+    accepted = []
     for (modality, _, _), rows in sorted(candidates.items()):
         if len(rows) > 1 or rows[0].get("suspected_duplicate"):
             exclusions.extend({"record_id": f"workout:{row['id']}", "reason": "suspected_duplicate_workout"}
                               for row in rows)
             continue
-        groups[modality].append(_workout_observation(rows[0], modality))
+        accepted.append((modality, rows[0]))
+    return accepted, exclusions
+
+
+def calendar_workouts(repo, *, cutoff_time, window_start, window_end, source_filter=(), revisions=None):
+    """Assign a completed Workout to its start window, even if it ends later."""
+    window = Window(window_start, window_end, cutoff_time)
+    if revisions is None:
+        revisions = workout_revisions_as_of(repo, cutoff_time=cutoff_time, window_start=window_start, window_end=window_end)
+    completed, _ = _completed_workouts(revisions, window, finished_by=instant(cutoff_time), source_filter=source_filter)
+    return [_workout_observation(row, modality) for modality, row in completed]
+
+
+def build_activity_profiles(repo, *, cutoff_time, window_start, window_end, source_filter=(), revisions=None):
+    """Project visible main Workout revisions into modality-specific facts."""
+    window = Window(window_start, window_end, cutoff_time)
+    if revisions is None:
+        revisions = workout_revisions_as_of(repo, cutoff_time=cutoff_time, window_start=window_start, window_end=window_end)
+    completed, exclusions = _completed_workouts(revisions, window,
+        finished_by=min(instant(window.end), instant(window.cutoff_time)), source_filter=source_filter,
+        modalities=_PROGRESS_MODALITIES)
+    groups = defaultdict(list)
+    for modality, row in completed:
+        groups[modality].append(_workout_observation(row, modality))
     limitations = ["main_workout_revision_only", "recorded_not_tested_capacity", "no_cross_modality_load"]
     profiles = []
     for modality in _PROGRESS_MODALITIES:

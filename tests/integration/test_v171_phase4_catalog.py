@@ -7,7 +7,7 @@ from healthzip.analytics.training_performance import build_performance_profiles
 from healthzip.db.repository import Repository
 from healthzip.science.contracts import Window
 from healthzip.training.service import TrainingService
-from healthzip.workflows import report_objects
+from healthzip.workflows import report_catalog, report_objects
 from healthzip.workflows.calendar_facts import read_report_day
 from healthzip.workflows.multi_period import calendar_windows, strength_facts
 from healthzip.workflows.period_report import create_report, load_report
@@ -19,7 +19,7 @@ from healthzip.workflows.report_catalog import (
     trajectory_page,
 )
 from healthzip.workflows.report_reading import strength_findings
-from tests.integration.test_multi_period_boundaries import clock
+from tests.integration.test_multi_period_boundaries import clock, revision
 from tests.product_refresh_fixture import CONDITION, EXERCISE
 
 
@@ -281,3 +281,110 @@ def test_audit_r5_day_original_groups_are_owned_frozen_and_complete(tmp_path, co
             assert absent["total"] == 0 and "未保存完整的原始明细" in absent["limitation"]
             with pytest.raises(ValueError, match="report_trajectory_not_found"):
                 trajectory_detail(repo, "summary-only-day", work_id, **member)
+
+
+def test_day_trajectory_outcomes_use_the_frozen_action_selection(tmp_path):
+    day = "2026-11-05"
+    at = f"{day}T18:00:00+08:00"
+    goal = {"domain_id": "maximal_strength", "target_source": "user_explicit", "revision": "1", "effective_from": at}
+    with closing(Repository(tmp_path / "synthetic-goal-trajectory.sqlite3")) as repo:
+        service = TrainingService(repo)
+        with clock(at):
+            service.create_equipment("合成史密斯", "smith", equipment_id="synthetic-smith")
+            session = service.start_session("合成已指定", session_goals={"outcome_selection": goal})
+            action = service.add_exercise(session["id"], EXERCISE, CONDITION)
+            actual = {"completion_state": "completed", "load_value": 60, "load_unit": "kg", "reps": 8, "ended_at": at}
+            specified = service.add_set(action["id"], actual)["set_uuid"]
+
+        def freeze(cutoff):
+            return create_report(repo, {"cutoff_time": cutoff, "timezone": "Asia/Shanghai"}, period="day",
+                                 report_date=day, knowledge_root=tmp_path / "no-knowledge")
+
+        def only_group(report, domain):
+            identity = report["report_id"]
+            track, = trajectory_page(repo, identity, outcome_domain=domain)["items"]
+            item, = trajectory_detail(repo, identity, track["series_id"])["items"]
+            return item
+
+        first = freeze(f"{day}T18:30:00+08:00")
+        first_id = first["report_id"]
+        scoped = trajectory_page(repo, first_id)
+        assert scoped["facets"]["outcome_domains"] == {"maximal_strength": "最大力量"}
+        assert trajectory_page(repo, first_id, outcome_domain="unspecified")["total"] == 0
+        item = only_group(first, "maximal_strength")
+        assert item["record_ref"] == specified
+        frozen_goal = read_report_day(repo, first, day)["sessions"][0]["actions"][0]["goals"]
+        assert item["point"]["goal"] == {**frozen_goal["outcome_selection"], "outcome_scope": "session"}
+        assert all(item["point"]["goal"][field] == value for field, value in goal.items())
+
+        with clock(f"{day}T19:00:00+08:00"):
+            unassigned = service.start_session("合成未指定")
+            unassigned_action = service.add_exercise(unassigned["id"], EXERCISE, CONDITION)
+            unknown = service.add_set(unassigned_action["id"], {**actual, "ended_at": f"{day}T19:01:00+08:00"})["set_uuid"]
+        mixed = freeze(f"{day}T19:30:00+08:00")
+        assert only_group(mixed, "maximal_strength")["record_ref"] == specified
+        assert only_group(mixed, "unspecified")["record_ref"] == unknown
+
+        with clock(f"{day}T20:00:00+08:00"):
+            replacement = service.replace_exercise(action["id"], EXERCISE, CONDITION,
+                reason="合成目标变更", targets={"outcome_selection": {**goal, "domain_id": "hypertrophy", "revision": "2"}},
+                base_revision=service.get_session_exercise(action["id"])["revision"])
+            changed = service.add_set(replacement["id"], {**actual, "ended_at": f"{day}T20:01:00+08:00"})["set_uuid"]
+        updated = freeze(f"{day}T20:30:00+08:00")
+        assert only_group(updated, "hypertrophy")["record_ref"] == changed
+        reopened = load_report(repo, first_id)
+        assert only_group(reopened, "maximal_strength") == item
+        assert trajectory_page(repo, first_id, outcome_domain="hypertrophy")["total"] == 0
+
+
+@pytest.mark.parametrize("legacy_directory", [False, True], ids=["new", "frozen-v2"])
+def test_body_only_day_trajectory_reads_the_frozen_record_and_revision(tmp_path, monkeypatch, legacy_directory):
+    day = "2026-11-06"
+    at = f"{day}T08:00:00+08:00"
+    with closing(Repository(tmp_path / "synthetic-body-trajectory.sqlite3")) as repo:
+        revision(repo, 58, "resting_heart_rate_bpm", 58, at, source="合成静息心率来源")
+        repo.conn.commit()
+
+        def freeze(date, cutoff):
+            return create_report(repo, {"cutoff_time": cutoff, "timezone": "Asia/Shanghai"}, period="day",
+                                 report_date=date, knowledge_root=tmp_path / "no-knowledge")
+
+        build = report_catalog.build_day_trajectory_directory
+
+        def old_directory(saved, save):
+            # Keep the saved calendar body intact and emulate the older, empty directory.
+            return {**build({**saved, "body": {}}, save), "version": 2}
+
+        with monkeypatch.context() as patch:
+            if legacy_directory:
+                patch.setattr(report_catalog, "build_day_trajectory_directory", old_directory)
+            report = freeze(day, "2026-11-07T20:00:00+08:00")
+        report_id = report["report_id"]
+        body, = read_report_day(repo, report, day)["body"]["records"]
+        original = report_objects.audit_bundle(repo, report_id)
+        open_page = trajectory_page(repo, report_id)
+        filtered_page = trajectory_page(repo, report_id, kind="body", query="日静息心率")
+        assert open_page["facets"]["kinds"] == {"body": "身体"}
+        assert open_page["items"] == filtered_page["items"]
+        track, = filtered_page["items"]
+        series_id = track["series_id"]
+        detail = trajectory_detail(repo, report_id, series_id, date=day, record_ref=body["id"])
+        item, = detail["items"]
+        assert (item["record_ref"], item["date"], item["point"]["value"]) == ("health_sample:58", day, 58)
+        assert item["row"] == body
+        assert body["source_revision_id"] and body["source_name"] == "合成静息心率来源"
+        empty = freeze("2026-11-05", "2026-11-07T20:00:00+08:00")
+        assert trajectory_page(repo, empty["report_id"])["total"] == 0
+        with pytest.raises(ValueError, match="report_trajectory_not_found"):
+            trajectory_detail(repo, empty["report_id"], series_id)
+
+        revision(repo, 58, "resting_heart_rate_bpm", 61, at, source="合成静息心率来源", available="2026-11-08T10:00:00+08:00")
+        repo.conn.commit()
+        new_report = freeze(day, "2026-11-08T20:00:00+08:00")
+        new_item, = trajectory_detail(repo, new_report["report_id"], series_id, record_ref=body["id"])["items"]
+        assert new_item["row"]["normalized_value"] == 61
+        assert new_item["row"]["source_revision_id"] != body["source_revision_id"]
+        run_count = repo.one("SELECT count(*) FROM analysis_run")[0]
+        assert trajectory_detail(repo, load_report(repo, report_id)["report_id"], series_id, date=day, record_ref=body["id"]) == detail
+        assert report_objects.audit_bundle(repo, report_id) == original
+        assert repo.one("SELECT count(*) FROM analysis_run")[0] == run_count
