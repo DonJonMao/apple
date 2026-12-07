@@ -105,8 +105,14 @@ def identity(source: dict[str, Any]) -> str:
 
 
 class Libraries:
-    def __init__(self, root: Path):
+    def __init__(self, root: Path, *, readonly_sources=False):
         self.root = Path(root)
+        if readonly_sources:
+            source = (self.root / "sources.sqlite3").resolve()
+            self.sources = sqlite3.connect(source.as_uri() + "?mode=ro", uri=True)
+            self.sources.row_factory = sqlite3.Row
+            self.theories = None
+            return
         self.root.mkdir(parents=True, exist_ok=True)
         (self.root / "blobs").mkdir(exist_ok=True)
         self.sources = sqlite3.connect(self.root / "sources.sqlite3")
@@ -141,7 +147,8 @@ class Libraries:
 
     def close(self) -> None:
         self.sources.close()
-        self.theories.close()
+        if self.theories is not None:
+            self.theories.close()
 
     def seed(self, manifest: dict, theories: dict) -> None:
         # Re-seeding cannot overwrite acquisition/review or turn draft seeds into active cards.

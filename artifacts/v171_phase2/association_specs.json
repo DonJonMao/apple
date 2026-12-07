@@ -1,0 +1,386 @@
+{
+  "version": "training-association-specs-1.0.0",
+  "scope": "exploratory_descriptive_personal_observations",
+  "evidence_levels": [
+    "co_occurrence",
+    "time_ordered_personal_association",
+    "repeated_independent_windows_personal_association",
+    "individual_effect_intervention_supported"
+  ],
+  "specs": [
+    {
+      "exposure_window": {
+        "lookback_elapsed_hours": 24,
+        "end_exclusive": "training_start"
+      },
+      "outcome_window": "report_window_half_open",
+      "temporal_order": "actual_episode_ends_strictly_before_training_start",
+      "measurement_protocol": "existing_STR-12_main_sleep_selection_and_personal_reference",
+      "source_device_constraints": "one_recorded_sleep_protocol_definition_and_completeness_state_per_stream",
+      "required_coverage": {
+        "minimum_distinct_paired_outcomes_for_descriptive_contrasts": 2
+      },
+      "confounders": [
+        "training_order",
+        "preceding_work_sets",
+        "rest",
+        "recorded_effort",
+        "pain_quality",
+        "time_trend",
+        "illness",
+        "medication",
+        "nutrition",
+        "stress"
+      ],
+      "missingness_policy": "preserve_null_and_exclusions_no_imputation",
+      "analysis_method": "reuse_STR-12_episode_pairs_and_filter_to_selected_reference_sets",
+      "allowed_interpretation": "recorded_values_coverage_timing_and_counterexamples",
+      "forbidden_interpretation": [
+        "causality",
+        "diagnosis",
+        "readiness_score",
+        "load_or_set_prescription"
+      ],
+      "status": "descriptive_only",
+      "relationship_id": "sleep_before_strength",
+      "exposure_metric_or_event": "recorded_sleep_episode",
+      "outcome_fact": "comparable_fixed_load_reference_actual_repetitions",
+      "reference_sources": [
+        {
+          "doi": "10.1136/bmj.h1793",
+          "url": "https://www.bmj.com/content/350/bmj.h1793.long",
+          "use": "Period effects, correlations and carryover require an appropriate individual study design."
+        }
+      ]
+    },
+    {
+      "exposure_window": {
+        "lookback_elapsed_hours": 24,
+        "end_exclusive": "training_start"
+      },
+      "outcome_window": "report_window_half_open",
+      "temporal_order": "sample_ends_strictly_before_training_and_revision_visible_by_training_start",
+      "measurement_protocol": {
+        "local_time_bin_minutes": 30,
+        "raw_measurement": true
+      },
+      "source_device_constraints": "exact_source_device_method_protocol_and_version",
+      "required_coverage": {
+        "minimum_distinct_paired_outcomes_for_descriptive_contrasts": 2
+      },
+      "confounders": [
+        "training_order",
+        "preceding_work_sets",
+        "rest",
+        "recorded_effort",
+        "pain_quality",
+        "time_trend",
+        "illness",
+        "medication",
+        "nutrition",
+        "stress"
+      ],
+      "missingness_policy": "preserve_null_and_exclusions_no_imputation",
+      "analysis_method": "latest_pretraining_sample_per_stream_and_session_descriptive_only",
+      "allowed_interpretation": "recorded_values_coverage_timing_and_counterexamples",
+      "forbidden_interpretation": [
+        "causality",
+        "diagnosis",
+        "readiness_score",
+        "load_or_set_prescription"
+      ],
+      "status": "descriptive_only",
+      "relationship_id": "resting_heart_rate_before_strength",
+      "exposure_metric_or_event": "resting_heart_rate_bpm",
+      "outcome_fact": "reference_observation_in_a_single_prespecified_comparable_strength_series",
+      "reference_sources": [
+        {
+          "doi": "10.1152/ajpheart.00041.2026",
+          "url": "https://doi.org/10.1152/ajpheart.00041.2026",
+          "use": "Context for distinct HRV statistics, acquisition protocols and device methods."
+        }
+      ]
+    },
+    {
+      "exposure_window": {
+        "lookback_elapsed_hours": 24,
+        "end_exclusive": "training_start"
+      },
+      "outcome_window": "report_window_half_open",
+      "temporal_order": "sample_ends_strictly_before_training_and_revision_visible_by_training_start",
+      "measurement_protocol": {
+        "local_time_bin_minutes": 30,
+        "raw_measurement": true
+      },
+      "source_device_constraints": "exact_source_device_method_protocol_and_version",
+      "required_coverage": {
+        "minimum_distinct_paired_outcomes_for_descriptive_contrasts": 2
+      },
+      "confounders": [
+        "training_order",
+        "preceding_work_sets",
+        "rest",
+        "recorded_effort",
+        "pain_quality",
+        "time_trend",
+        "illness",
+        "medication",
+        "nutrition",
+        "stress"
+      ],
+      "missingness_policy": "preserve_null_and_exclusions_no_imputation",
+      "analysis_method": "latest_pretraining_sample_per_stream_and_session_descriptive_only",
+      "allowed_interpretation": "recorded_values_coverage_timing_and_counterexamples",
+      "forbidden_interpretation": [
+        "causality",
+        "diagnosis",
+        "readiness_score",
+        "load_or_set_prescription"
+      ],
+      "status": "descriptive_only",
+      "relationship_id": "sdnn_before_strength",
+      "exposure_metric_or_event": "hrv_sdnn_ms",
+      "outcome_fact": "reference_observation_in_a_single_prespecified_comparable_strength_series",
+      "reference_sources": [
+        {
+          "doi": "10.1152/ajpheart.00041.2026",
+          "url": "https://doi.org/10.1152/ajpheart.00041.2026",
+          "use": "Context for distinct HRV statistics, acquisition protocols and device methods."
+        }
+      ]
+    },
+    {
+      "exposure_window": {
+        "lookback_elapsed_hours": 24,
+        "end_exclusive": "training_start"
+      },
+      "outcome_window": "report_window_half_open",
+      "temporal_order": "sample_ends_strictly_before_training_and_revision_visible_by_training_start",
+      "measurement_protocol": {
+        "local_time_bin_minutes": 30,
+        "raw_measurement": true
+      },
+      "source_device_constraints": "exact_source_device_method_protocol_and_version",
+      "required_coverage": {
+        "minimum_distinct_paired_outcomes_for_descriptive_contrasts": 2
+      },
+      "confounders": [
+        "training_order",
+        "preceding_work_sets",
+        "rest",
+        "recorded_effort",
+        "pain_quality",
+        "time_trend",
+        "illness",
+        "medication",
+        "nutrition",
+        "stress"
+      ],
+      "missingness_policy": "preserve_null_and_exclusions_no_imputation",
+      "analysis_method": "latest_pretraining_sample_per_stream_and_session_descriptive_only",
+      "allowed_interpretation": "recorded_values_coverage_timing_and_counterexamples",
+      "forbidden_interpretation": [
+        "causality",
+        "diagnosis",
+        "readiness_score",
+        "load_or_set_prescription"
+      ],
+      "status": "descriptive_only",
+      "relationship_id": "rmssd_before_strength",
+      "exposure_metric_or_event": "hrv_rmssd_ms",
+      "outcome_fact": "reference_observation_in_a_single_prespecified_comparable_strength_series",
+      "reference_sources": [
+        {
+          "doi": "10.1152/ajpheart.00041.2026",
+          "url": "https://doi.org/10.1152/ajpheart.00041.2026",
+          "use": "Context for distinct HRV statistics, acquisition protocols and device methods."
+        }
+      ]
+    },
+    {
+      "exposure_window": "report_window",
+      "outcome_window": "report_window_half_open",
+      "temporal_order": "sample_timestamp_inside_half_open_recorded_asleep_interval",
+      "measurement_protocol": "single_sample_with_sleep_episode_revision_provenance",
+      "source_device_constraints": "exact_source_device_method_protocol_and_version",
+      "required_coverage": {
+        "minimum_valid_samples_for_timepoint_description": 1
+      },
+      "confounders": [
+        "training_order",
+        "preceding_work_sets",
+        "rest",
+        "recorded_effort",
+        "pain_quality",
+        "time_trend",
+        "illness",
+        "medication",
+        "nutrition",
+        "stress"
+      ],
+      "missingness_policy": "preserve_null_and_exclusions_no_imputation",
+      "analysis_method": "existing_BODY-OBS_recorded_sleep_interval_binding_point_descriptions",
+      "allowed_interpretation": "discrete_recorded_measurement_timepoints_with_sleep_context",
+      "forbidden_interpretation": [
+        "causality",
+        "diagnosis",
+        "readiness_score",
+        "load_or_set_prescription",
+        "nightly_oxygenation_from_sparse_samples",
+        "sleep_apnea",
+        "hypoxemia"
+      ],
+      "status": "descriptive_only",
+      "relationship_id": "sleep_interval_spo2",
+      "exposure_metric_or_event": "oxygen_saturation_fraction",
+      "outcome_fact": "recorded_asleep_interval"
+    },
+    {
+      "exposure_window": "report_window",
+      "outcome_window": "report_window_half_open",
+      "temporal_order": "parallel_observation_only",
+      "measurement_protocol": {
+        "local_time_bin_minutes": 30,
+        "require_scale_identity": true
+      },
+      "source_device_constraints": "exact_source_device_method_protocol_and_version",
+      "required_coverage": {
+        "minimum_distinct_paired_outcomes_for_descriptive_contrasts": 2
+      },
+      "confounders": [
+        "training_order",
+        "preceding_work_sets",
+        "rest",
+        "recorded_effort",
+        "pain_quality",
+        "time_trend",
+        "illness",
+        "medication",
+        "nutrition",
+        "stress"
+      ],
+      "missingness_policy": "preserve_null_and_exclusions_no_imputation",
+      "analysis_method": "body_metric_change_layers_and_separate_training_trajectories",
+      "allowed_interpretation": "side_by_side_observations_with_separate_units_and_matched_repeatability_if_available",
+      "forbidden_interpretation": [
+        "causality",
+        "diagnosis",
+        "readiness_score",
+        "load_or_set_prescription"
+      ],
+      "status": "descriptive_only",
+      "relationship_id": "body_mass_alongside_strength",
+      "exposure_metric_or_event": "body_mass_kg",
+      "outcome_fact": "longitudinal_action_series",
+      "reference_sources": [
+        {
+          "doi": "10.1016/j.ajcnut.2026.101283",
+          "url": "https://ajcn.nutrition.org/article/S0002-9165%2826%2900092-4/fulltext",
+          "use": "Measurement conditions and method-specific comparability."
+        }
+      ]
+    },
+    {
+      "exposure_window": "report_window",
+      "outcome_window": "report_window_half_open",
+      "temporal_order": "parallel_observation_only",
+      "measurement_protocol": {
+        "local_time_bin_minutes": 30,
+        "accepted_methods": [
+          "bia",
+          "dxa",
+          "ct",
+          "ultrasound"
+        ]
+      },
+      "source_device_constraints": "exact_source_device_method_protocol_and_version",
+      "required_coverage": {
+        "minimum_distinct_paired_outcomes_for_descriptive_contrasts": 2
+      },
+      "confounders": [
+        "training_order",
+        "preceding_work_sets",
+        "rest",
+        "recorded_effort",
+        "pain_quality",
+        "time_trend",
+        "illness",
+        "medication",
+        "nutrition",
+        "stress"
+      ],
+      "missingness_policy": "preserve_null_and_exclusions_no_imputation",
+      "analysis_method": "body_metric_change_layers_and_separate_exposure_histories",
+      "allowed_interpretation": "recorded_values_coverage_timing_and_counterexamples",
+      "forbidden_interpretation": [
+        "causality",
+        "diagnosis",
+        "readiness_score",
+        "load_or_set_prescription",
+        "local_hypertrophy_from_whole_body_composition"
+      ],
+      "status": "descriptive_only",
+      "relationship_id": "body_composition_alongside_exposure",
+      "exposure_metric_or_event": [
+        "body_fat_fraction",
+        "lean_body_mass_kg"
+      ],
+      "outcome_fact": "completed_work_parent_sets_and_approved_muscle_exposure",
+      "reference_sources": [
+        {
+          "doi": "10.1016/j.ajcnut.2026.101283",
+          "url": "https://ajcn.nutrition.org/article/S0002-9165%2826%2900092-4/fulltext",
+          "use": "Measurement conditions and method-specific comparability."
+        }
+      ]
+    },
+    {
+      "exposure_window": "report_window",
+      "outcome_window": "report_window_half_open",
+      "temporal_order": "vo2_observed_and_available_before_aerobic_workout_to_pair",
+      "measurement_protocol": {
+        "accepted_methods": [
+          "laboratory_direct",
+          "portable_metabolic_analyzer",
+          "wearable_estimate"
+        ]
+      },
+      "source_device_constraints": "exact_source_device_method_protocol_and_version",
+      "required_coverage": {
+        "minimum_distinct_paired_outcomes_for_descriptive_contrasts": 2
+      },
+      "confounders": [
+        "training_order",
+        "preceding_work_sets",
+        "rest",
+        "recorded_effort",
+        "pain_quality",
+        "time_trend",
+        "illness",
+        "medication",
+        "nutrition",
+        "stress"
+      ],
+      "missingness_policy": "preserve_null_and_exclusions_no_imputation",
+      "analysis_method": "source_reported_vo2_and_temporally_ordered_comparable_cardio_observations",
+      "allowed_interpretation": "recorded_values_coverage_timing_and_counterexamples",
+      "forbidden_interpretation": [
+        "causality",
+        "diagnosis",
+        "readiness_score",
+        "load_or_set_prescription"
+      ],
+      "status": "descriptive_only",
+      "relationship_id": "reported_vo2_alongside_aerobic_activity",
+      "exposure_metric_or_event": "OBS-VO2-REPORTED",
+      "outcome_fact": "single_modality_aerobic_performance_series",
+      "reference_sources": [
+        {
+          "doi": "10.1186/s40798-026-01157-z",
+          "url": "https://link.springer.com/article/10.1186/s40798-026-01157-z",
+          "use": "Portable analyzer validity and reliability depends on the device, protocol and test conditions."
+        }
+      ]
+    }
+  ]
+}

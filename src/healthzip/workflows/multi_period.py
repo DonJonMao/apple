@@ -26,7 +26,7 @@ from healthzip.training.service import TrainingService
 
 from .longitudinal import ordinary_review
 
-VERSION = "calendar-multi-period-1.2"
+VERSION = "calendar-multi-period-1.3"
 
 
 def _shift(start, period, count):
@@ -238,12 +238,14 @@ def describe_trajectory(periods, *, label, unit, format_value=None):
 def _comparison(periods, points, current_start):
     prior_points = [p for p in points if p["date"] < current_start[:10]]
     current = periods[-1]
-    previous = periods[-2].get("fair") or periods[-2]
+    previous_bounds = periods[-2] if len(periods) > 1 else None
+    previous = (previous_bounds.get("fair") or previous_bounds) if previous_bounds else {}
     a, b = current.get("value"), previous.get("value")
     value = _stats(prior_points)
     return {"current": a, "previous": b,
         "current_period": {"start": periods[-1]["start"], "end": periods[-1]["observed_end"]},
-        "previous_period": {"start": periods[-2]["start"], "end": periods[-2]["fair_end"]},
+        "previous_period": {"start": previous_bounds["start"], "end": previous_bounds["fair_end"]}
+            if previous_bounds else None,
         "previous_scope": "same_elapsed_local_calendar_length_capped_at_prior_end",
         "difference": a - b if a is not None and b is not None else None,
         "reference": {**value, "end_exclusive": current_start,
@@ -591,7 +593,7 @@ def common_context(strength, episodes, subjective, timezone_name, *, body=(), se
             "RIR 缺失或不同不能确定努力相同；相邻对照未控制所有生活因素，不给个人疾病、损伤风险或原因排序。"]}
 
 
-def build_multi_period(repo, current, *, period, display_count=None):
+def build_multi_period(repo, current, *, period, display_count=None, knowledge_root=None):
     windows = calendar_windows(current["cutoff_time"], current["timezone"], period, display_count)
     start, end, cutoff = instant(windows[0]["start"]), instant(current["cutoff_time"]), current["cutoff_time"]
     sources = current.get("source_filter") or current.get("selection_context", {}).get("source_filter") or ()
@@ -610,7 +612,8 @@ def build_multi_period(repo, current, *, period, display_count=None):
     # all their visible revisions. Preserve whole selected sessions for point
     # drilldown and prior-work context, including groups before the display
     # boundary; ordinary_review and period counts still clip actual endpoints.
-    history = service.history_as_of(cutoff_time=cutoff, include_incomplete=True, _events=events)
+    history = service.history_as_of(cutoff_time=cutoff, include_incomplete=True,
+                                    include_source_events=True, _events=events)
     strength, transitions = strength_facts(history, events, windows, cutoff)
     sessions = service.sessions_as_of(cutoff_time=cutoff, _events=events)
     actual_session_ids = {r["session_id"] for r in history if r.get("completion_state") == "completed"
@@ -642,6 +645,14 @@ def build_multi_period(repo, current, *, period, display_count=None):
     elapsed_current = instant(windows[-1]["start"]) < instant(cutoff)
     sleep_strength_current = (build_sleep_strength(repo, strength, window_start=windows[-1]["start"], **sleep_args)
         if elapsed_current else None)
+    from healthzip.analytics.training_progress import build_training_longitudinal_profile
+
+    longitudinal = build_training_longitudinal_profile(
+        repo, cutoff_time=cutoff, window_start=windows[0]["start"], window_end=cutoff,
+        timezone_name=current["timezone"], knowledge_root=knowledge_root, source_filter=sources,
+        history=history, training_events=events, sessions=sessions, strength=strength,
+        sleep_strength=sleep_strength, session_context=context,
+    )
     priority = {"resting_heart_rate_bpm": 0, "hrv_sdnn_ms": 1, "sleep_stage": 2, "body_mass_kg": 3}
     body.sort(key=lambda s: (priority.get(s["metric"], 10), s["title"], str(s["source_identity"])))
     strength.sort(key=lambda s: (s["position"] != 1, not s["condition_known"], s["exercise"], str(s["load"])))
@@ -667,6 +678,7 @@ def build_multi_period(repo, current, *, period, display_count=None):
             "action_key": action_key(items[0]), "series_ids": [item["series_id"] for item in items],
             "positions": [item["position"] for item in items]} for items in strength_groups(strength)],
         "context": context, "sleep_strength": sleep_strength, "sleep_strength_current": sleep_strength_current,
+        "training_longitudinal_profile": longitudinal,
         "sleep_strength_current_scope": {"start": windows[-1]["start"], "end": cutoff,
             "status": "elapsed_observation_window" if elapsed_current else "no_elapsed_current_period"},
         "focus": focus, "focus_fact": focus_fact, "load_transitions": transitions,
@@ -675,7 +687,9 @@ def build_multi_period(repo, current, *, period, display_count=None):
             "started_sessions": sum(p["training"]["started_sessions"] for p in windows),
             "body_sources": len({tuple(s["source_identity"]) for s in body}),
             "excluded_body_records": exclusions, "conflicted_set_refs": [r["set_uuid"] for r in history if r.get("conflicted")]},
-        "raw_training_records": history, "raw_body_records": rows, "raw_subjective_records": subjective,
+        "raw_training_records": [{k: v for k, v in row.items() if k not in {
+            "source_training_event_id", "source_training_event_at"}} for row in history],
+        "raw_body_records": rows, "raw_subjective_records": subjective,
         "raw_workout_records": workouts,
         "limitations": ["显示范围是产品选择，不是医学最低观察期；缺周不补零。",
             "本期前的个人参照严格排除本期；同一截止之后的资料不参与历史判断。",

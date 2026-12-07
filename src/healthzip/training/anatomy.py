@@ -1,6 +1,7 @@
 """Freeze explicitly supplied anatomy review records without promoting source tags."""
 
 import json
+import sqlite3
 from datetime import datetime
 
 from .mapping_contract import (
@@ -23,20 +24,31 @@ class AnatomyReview:
     def __init__(self, service):
         self.service = service
 
-    def get(self, mapping, *, cutoff_time=None):
+    def get(self, mapping, *, cutoff_time=None, include_ledger_evidence=False):
         identity = mapping_identity(mapping)
         rows = self.service.conn.execute(
-            "SELECT recorded_at,after_json FROM training_event "
+            "SELECT event_id,action,recorded_at,after_json FROM training_event "
             "WHERE user_id=? AND entity_type=? AND entity_id=? AND status='applied' "
             "ORDER BY rowid DESC",
             (self.service.user_id, self.kind, identity),
         )
         cutoff = datetime.fromisoformat(timestamp(cutoff_time))
-        return next(
-            (json.loads(row["after_json"]) for row in rows
-             if datetime.fromisoformat(row["recorded_at"]) <= cutoff),
-            None,
-        )
+        event = next((row for row in rows if datetime.fromisoformat(row["recorded_at"]) <= cutoff), None)
+        if event is None:
+            return None
+        state = json.loads(event["after_json"])
+        if include_ledger_evidence:
+            state["ledger_event"] = {key: event[key] for key in ("event_id", "action", "recorded_at")}
+        return state
+
+    def revision(self):
+        """Cache token for current anatomy-derived views."""
+        return self.service.conn.execute(
+            "SELECT COALESCE(MAX(rowid),0) FROM training_event "
+            "WHERE user_id=? AND entity_type=? AND status='applied' "
+            "AND action IN ('review_anatomy_mapping','revoke_anatomy_mapping')",
+            (self.service.user_id, self.kind),
+        ).fetchone()[0]
 
     def propose(self, candidate, *, event_id=None):
         identity = mapping_identity(candidate)
@@ -138,6 +150,106 @@ def _check_source_rights(library, mapping):
         roles = library.source(ref["source_id"])["manifest"].get("corpus_roles", ["research"])
         if not {"core", "research"}.intersection(roles):
             raise TrainingError("目录或界面资料不能作为正式映射证据")
+
+
+def verify_exposure_mapping(review, mapping, *, condition, exercise_id, definition_version,
+                            event_time, cutoff_time, source_library, usage_scope,
+                            evidence_checks=None):
+    """Verify one Phase 1 mapping against its exact approval and observed set."""
+    from healthzip.science.contracts import canonical_hash, instant
+
+    def verdict(role, reason=None, *, target_id=None, binding=None):
+        return {"role": role, "reason": reason, "target_id": target_id, "binding": binding}
+
+    if mapping.get("mapping_schema_version") != MAPPING_SCHEMA_VERSION:
+        return verdict("unresolved", "mapping_schema_mismatch")
+    if mapping.get("review_status") != "approved":
+        return verdict("unresolved", "mapping_not_approved")
+    if not mapping.get("review_event_id"):
+        return verdict("unresolved", "mapping_review_event_missing")
+    if mapping.get("exercise_id") != exercise_id or mapping.get("exercise_definition_version") != definition_version:
+        return verdict("unresolved", "mapping_exercise_version_mismatch")
+    if not mapping.get("reviewer_id") or not mapping.get("reviewed_at"):
+        return verdict("unresolved", "mapping_review_metadata_missing")
+    if not mapping.get("evidence_refs"):
+        return verdict("unresolved", "mapping_evidence_missing")
+    if mapping.get("rights_status") != "approved_for_product":
+        return verdict("unresolved", "mapping_rights_not_cleared")
+    target = mapping.get("target_id")
+    if target is not None and (not isinstance(target, str) or target not in muscle_target_ids()):
+        return verdict("unresolved", "mapping_target_unregistered")
+    if condition and any(condition.get(key) not in (None, value) for key, value in (
+        ("exercise_id", exercise_id), ("definition_version", definition_version),
+    )):
+        return verdict("unresolved", "mapping_exercise_version_mismatch")
+    try:
+        checked = validate_candidate_mapping(mapping, exercise_id, definition_version, require_approval=True)
+        at = instant(event_time)
+        cutoff = instant(cutoff_time)
+        frozen = instant(checked.get("frozen_at"))
+    except (ValueError, TypeError, KeyError):
+        return verdict("unresolved", "mapping_review_or_time_invalid")
+    if not instant(checked["reviewed_at"]) <= frozen <= at <= cutoff:
+        return verdict("unresolved", "mapping_review_or_freeze_after_exposure")
+    if instant(checked["available_at"]) > frozen:
+        return verdict("unresolved", "mapping_approval_unavailable_at_freeze")
+    if instant(checked["effective_from"]) > frozen:
+        return verdict("unresolved", "mapping_not_effective_at_freeze")
+    if checked["effective_to"] and at >= instant(checked["effective_to"]):
+        return verdict("unresolved", "mapping_expired_before_exposure")
+
+    approval = review.get(mapping, cutoff_time=event_time, include_ledger_evidence=True)
+    if not approval:
+        return verdict("unresolved", "mapping_not_approved_at_exposure")
+    event = approval["ledger_event"]
+    if approval["mapping"]["review_status"] == "revoked":
+        return verdict("unresolved", "mapping_revoked_before_exposure")
+    if (event["action"] != "review_anatomy_mapping" or event["event_id"] != checked["review_event_id"]
+            or approval["event_id"] != event["event_id"]
+            or approval["mapping"]["review_status"] != "approved"):
+        return verdict("unresolved", "mapping_review_event_mismatch")
+    if instant(event["recorded_at"]) != instant(checked["available_at"]):
+        return verdict("unresolved", "mapping_approval_availability_mismatch")
+    content = {key: value for key, value in mapping.items() if key != "frozen_at"}
+    version_hash = canonical_hash(content)
+    if version_hash != canonical_hash(approval["mapping"]):
+        return verdict("unresolved", "mapping_content_hash_mismatch")
+
+    target = checked["target_id"]
+    if usage_scope not in USAGE_SCOPES or checked["usage_scope"] != usage_scope:
+        return verdict("unresolved", "mapping_usage_scope_mismatch", target_id=target)
+    match = resolve_mapping_applicability(checked, condition)
+    if match["status"] != "applicable":
+        return verdict(match["status"], match["reason"], target_id=target)
+    cache = evidence_checks if evidence_checks is not None else {}
+    if version_hash not in cache:
+        try:
+            _check_source_rights(source_library, checked)
+        except (ValueError, TypeError, KeyError, sqlite3.Error):
+            cache[version_hash] = False
+        else:
+            cache[version_hash] = True
+    if not cache[version_hash]:
+        return verdict("unresolved", "mapping_evidence_or_rights_unverifiable", target_id=target)
+
+    latest = review.get(mapping, cutoff_time=cutoff_time, include_ledger_evidence=True)
+    revoked = latest and latest["ledger_event"]["action"] == "revoke_anatomy_mapping"
+    revocation = latest["ledger_event"] if revoked else None
+    return verdict(checked["participation_role"], target_id=target, binding={
+        "mapping_id": checked["mapping_id"], "mapping_version": checked["mapping_version"],
+        "mapping_schema_version": MAPPING_SCHEMA_VERSION, "mapping_content_sha256": version_hash,
+        "snapshot_sha256": canonical_hash(mapping), "target_id": target,
+        "participation_role": checked["participation_role"],
+        "exercise_id": exercise_id, "exercise_definition_version": definition_version,
+        "evidence_refs": checked["evidence_refs"], "evidence_type": checked["evidence_type"],
+        "rights_status": checked["rights_status"], "usage_scope": usage_scope,
+        "reviewer_id": checked["reviewer_id"], "reviewed_at": checked["reviewed_at"],
+        "available_at": checked["available_at"], "frozen_at": checked["frozen_at"],
+        "effective_from": checked["effective_from"], "effective_to": checked["effective_to"],
+        "review_event_id": event["event_id"], "revoked_after_exposure": bool(revocation),
+        "revocation_event_id": revocation["event_id"] if revocation else None,
+        "revoked_at": revocation["recorded_at"] if revocation else None,
+    })
 
 
 def _review_revision(value):

@@ -140,7 +140,7 @@ def _migrate_scoped_queries(conn):
 
 def samples_as_of(repo, cutoff_time: str, table: str = "health_sample", *,
                   window_start=None, window_end=None, canonical_types=None, timings=None,
-                  include_deleted=False) -> list[dict]:
+                  include_deleted=False, include_revision_ids=False) -> list[dict]:
     """Read latest visible revisions of window candidates, then filter support.
 
     Candidate IDs may be found by any revision's support, but all their visible
@@ -210,6 +210,8 @@ def samples_as_of(repo, cutoff_time: str, table: str = "health_sample", *,
                 continue
         payload["available_at"] = row["available_at"]
         payload["temporal_provenance"] = row["temporal_provenance"]
+        if include_revision_ids:
+            payload["source_revision_id"] = row["revision_id"]
         output.append(payload)
     if timings is not None:
         timings["sqlite_query_ms"] = timings.get("sqlite_query_ms", 0) + (query_finished - query_started) * 1000

@@ -1,0 +1,183 @@
+{
+  "phase": "Phase 2",
+  "status": "COMPLETED_WITH_GATES",
+  "repository": "DonJonMao/apple",
+  "branch": "feat/healthzip-product-redesign",
+  "base_commit": "916ebdea25a8dd1c82ae2856bb172946abf5c426",
+  "phase1_status": "COMPLETED_WITH_GATES",
+  "phase1_proposal_count": 93,
+  "production_approved_mapping_count": 0,
+  "production_approval_verification": "Default local workspace, immutable read-only count of applied approvals with empty WAL.",
+  "production_exposure": {
+    "status": "unavailable",
+    "reason_code": "mapping_not_approved",
+    "direct_count": null,
+    "indirect_count": null,
+    "candidate_and_navigation_attribution": false,
+    "legacy_metric_ids": [
+      "STR-05",
+      "STR-06"
+    ]
+  },
+  "versions": {
+    "muscle_target_registry": "muscle-target-registry-1.1.0",
+    "outcome_domain_registry": "outcome-domain-registry-1.0.0",
+    "mapping_schema": "exercise-muscle-participation-1.0.0",
+    "muscle_exposure": "muscle-exposure-1.0.0",
+    "training_performance": "training-performance-1.0.0",
+    "training_body_associations": "training-body-associations-1.0.0",
+    "activity_progress": "workout-progress-1.0.0",
+    "longitudinal_profile": "training-longitudinal-profile-1.0.0"
+  },
+  "strength_measurement_modes": [
+    "repetitions",
+    "duration",
+    "distance"
+  ],
+  "activity_modalities": [
+    "running",
+    "swimming",
+    "elliptical"
+  ],
+  "production_measurement_authority": {
+    "local_muscle_adaptation": "not_measured",
+    "plateau": "requires a task-specific validated repeat-measurement and analysis contract",
+    "body_relationships": "exploratory descriptive records with interpretation and coverage gates",
+    "replicated_individual_association": "unverified",
+    "new_production_claims_or_rules": false
+  },
+  "report_paths": {
+    "completion": "docs/v171_phase2_completion.md",
+    "artifacts": "artifacts/v171_phase2/README.md",
+    "tests": "artifacts/v171_phase2/test_receipt.md"
+  },
+  "validation": {
+    "baseline_failure": {
+      "commit": "916ebdea25a8dd1c82ae2856bb172946abf5c426",
+      "test": "tests/integration/test_import_and_analysis.py::test_stream_import_persists_supported_data_and_is_idempotent",
+      "reproduced": true,
+      "assertion": "result[\"sleep\"][\"nights\"] returned an empty list"
+    },
+    "phase2_new_tests": {
+      "passed": 68,
+      "failed": 0
+    },
+    "focused_and_adjacent": {
+      "passed": 409,
+      "failed": 0,
+      "command_receipt": "artifacts/v171_phase2/test_receipt.md"
+    },
+    "full_pytest": {
+      "collected": 3012,
+      "passed": 3011,
+      "failed": 1,
+      "shards": [
+        {
+          "shard": 1,
+          "passed": 251,
+          "failed": 0
+        },
+        {
+          "shard": 2,
+          "passed": 251,
+          "failed": 0
+        },
+        {
+          "shard": 3,
+          "passed": 251,
+          "failed": 0
+        },
+        {
+          "shard": 4,
+          "passed": 251,
+          "failed": 0
+        },
+        {
+          "shard": 5,
+          "passed": 251,
+          "failed": 0
+        },
+        {
+          "shard": 6,
+          "passed": 251,
+          "failed": 0
+        },
+        {
+          "shard": 7,
+          "passed": 251,
+          "failed": 0
+        },
+        {
+          "shard": 8,
+          "passed": 251,
+          "failed": 0
+        },
+        {
+          "shard": 9,
+          "passed": 251,
+          "failed": 0
+        },
+        {
+          "shard": 10,
+          "passed": 250,
+          "failed": 1
+        },
+        {
+          "shard": 11,
+          "passed": 251,
+          "failed": 0
+        },
+        {
+          "shard": 12,
+          "passed": 251,
+          "failed": 0
+        }
+      ]
+    },
+    "ruff": "passed",
+    "git_diff_check": "passed",
+    "compatibility_matrix_rows": 39
+  },
+  "delivery_changed_files": [
+    "artifacts/v171_phase2/README.md",
+    "artifacts/v171_phase2/activity_performance_contract.md",
+    "artifacts/v171_phase2/association_specs.json",
+    "artifacts/v171_phase2/association_validation_matrix.csv",
+    "artifacts/v171_phase2/muscle_exposure_contract.md",
+    "artifacts/v171_phase2/performance_series_contract.md",
+    "artifacts/v171_phase2/phase2_compatibility_matrix.csv",
+    "artifacts/v171_phase2/phase2_completion.json",
+    "artifacts/v171_phase2/reliability_evidence_matrix.csv",
+    "artifacts/v171_phase2/targeted_delta.md",
+    "artifacts/v171_phase2/test_receipt.md",
+    "docs/v171_phase2_completion.md",
+    "src/healthzip/analytics/muscle_exposure.py",
+    "src/healthzip/analytics/training_associations.py",
+    "src/healthzip/analytics/training_performance.py",
+    "src/healthzip/analytics/training_progress.py",
+    "src/healthzip/analytics/v13.py",
+    "src/healthzip/analytics/workouts.py",
+    "src/healthzip/db/temporal_schema.py",
+    "src/healthzip/importers/incremental.py",
+    "src/healthzip/knowledge/store.py",
+    "src/healthzip/normalize/__init__.py",
+    "src/healthzip/science/association_specs.json",
+    "src/healthzip/science/strength.py",
+    "src/healthzip/training/anatomy.py",
+    "src/healthzip/training/service.py",
+    "src/healthzip/workflows/multi_period.py",
+    "src/healthzip/workflows/period_report.py",
+    "src/healthzip/workflows/report_objects.py",
+    "tests/integration/test_v171_activity_progress.py",
+    "tests/integration/test_v171_phase2_performance.py",
+    "tests/integration/test_v171_training_associations.py",
+    "tests/training/test_v171_phase2_muscle_exposure.py"
+  ],
+  "protection": {
+    "production_training_database_modified": false,
+    "source_or_theory_library_modified": false,
+    "local_materials_and_prior_audits_preserved": true,
+    "untracked_workspace_files_preserved": true,
+    "validation_database_scope": "isolated temporary SQLite"
+  }
+}

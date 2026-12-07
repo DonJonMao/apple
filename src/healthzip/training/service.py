@@ -2609,6 +2609,7 @@ class TrainingService:
         condition_key=None,
         include_incomplete: bool = False,
         include_deleted: bool = False,
+        include_source_events: bool = False,
         window_start=None,
         window_end=None,
         _events=None,
@@ -2625,6 +2626,14 @@ class TrainingService:
                                   window_end=window_end, _replay_only=True) if _events is None else _events
         state, sessions, conflicts = {}, {}, {}
         resolutions = {}
+
+        def save_observation(row, event):
+            state[row["set_uuid"]] = (
+                {**row, "source_training_event_id": event["event_id"],
+                 "source_training_event_at": event["recorded_at"]}
+                if include_source_events else row
+            )
+
         conflict_ids = [(event.get("result") or {}).get("conflict_id") for event in events
                         if event["status"] == "conflicted"]
         for conflict in self.conn.execute(
@@ -2647,14 +2656,14 @@ class TrainingService:
             if event["entity_type"] == "session" and row.get("id"):
                 sessions[row["id"]] = row
                 for child in row.get("sets", []):
-                    if child.get("set_uuid"):
-                        state.setdefault(child["set_uuid"], child)
+                    if child.get("set_uuid") and child["set_uuid"] not in state:
+                        save_observation(child, event)
             elif event["entity_type"] == "session_exercise":
                 for child in row.get("sets", []):
                     if child.get("set_uuid"):
-                        state[child["set_uuid"]] = child
+                        save_observation(child, event)
             elif event["entity_type"] == "set" and row.get("set_uuid"):
-                state[row["set_uuid"]] = row
+                save_observation(row, event)
                 # An independent correction or derived-rest revision does not
                 # resolve a saved user conflict. Only its explicit decision can.
                 for conflict_id in resolutions.get(event["event_id"], []):
@@ -3002,17 +3011,23 @@ class TrainingService:
             and (include_deleted or not row.get("deleted_at"))
         ]
 
-    def session_as_of(self, session_id, *, cutoff_time: str, include_deleted: bool = False) -> dict:
+    def session_as_of(self, session_id, *, cutoff_time: str, include_deleted: bool = False,
+                      _events=None) -> dict:
         """Reconstruct session, exercise definitions/conditions and set targets.
 
         Never resolve historical objects through today's catalog or targets.
         Session events may contain full nested snapshots (start, reorder, undo);
         later visible exercise/set events supersede those snapshots in order.
         """
-        key = self.conn.execute("SELECT id FROM strength_session WHERE user_id=? AND "
-            "(id=? OR session_uuid=?)", (self.user_id, session_id, str(session_id))).fetchone()
-        events = self.events_as_of(cutoff_time=cutoff_time, _session_ids=[key[0]] if key else None,
-                                   _share_report_readonly=True, _replay_only=True)
+        if _events is None:
+            key = self.conn.execute("SELECT id FROM strength_session WHERE user_id=? AND "
+                "(id=? OR session_uuid=?)", (self.user_id, session_id, str(session_id))).fetchone()
+            events = self.events_as_of(cutoff_time=cutoff_time, _session_ids=[key[0]] if key else None,
+                                       _share_report_readonly=True, _replay_only=True)
+        else:
+            cutoff = datetime.fromisoformat(timestamp(cutoff_time))
+            events = [event for event in _events if event["user_id"] == self.user_id
+                      and datetime.fromisoformat(event["recorded_at"]) <= cutoff]
         visible = self.sessions_as_of(cutoff_time=cutoff_time, include_deleted=include_deleted, _events=events)
         session = next((row for row in visible if str(session_id) in
                         {str(row["id"]), str(row.get("session_uuid"))}), None)

@@ -6,13 +6,17 @@ energy or estimate true expenditure. Only current active records participate.
 
 from __future__ import annotations
 
+import json
 from collections import defaultdict
 from datetime import date, datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
 from healthzip.normalize import normalize_value, parse_number
+from healthzip.science.contracts import Window, canonical_hash, finite, instant
 
 ENERGY_TYPE = "HKQuantityTypeIdentifierActiveEnergyBurned"
+ACTIVITY_PROGRESS_VERSION = "workout-progress-1.0.0"
+_PROGRESS_MODALITIES = ("running", "swimming", "elliptical")
 ACTIVITY_NAMES = {
     "AmericanFootball": "美式橄榄球", "Archery": "射箭", "AustralianFootball": "澳式足球",
     "Badminton": "羽毛球", "Barre": "芭蕾塑形", "Baseball": "棒球", "Basketball": "篮球",
@@ -184,6 +188,192 @@ def scoped_workout_inventory(repo, timezone_name="Asia/Shanghai", *, period="30d
         if revision_identity(repo, dependencies=dependencies) == baseline:
             return value
     raise WorkspaceInputsChanged("workout_inputs_changed_retry_later")
+
+
+def _recorded_text(value):
+    if type(value) not in (str, int, float, bool):
+        return None
+    value = str(value).strip()
+    return value if value.lower() not in {"", "unknown", "unspecified", "unresolved", "none", "n/a"} else None
+
+
+def _recorded_conditions(row):
+    try:
+        raw = json.loads(row.get("metadata_json") or "{}")
+    except (TypeError, ValueError):
+        return {}
+    if not isinstance(raw, dict):
+        return {}
+    values = defaultdict(set)
+    incremental = raw.get("raw")
+    for scope in (raw, incremental, incremental.get("metadata") if isinstance(incremental, dict) else None):
+        if not isinstance(scope, dict):
+            continue
+        for key, value in scope.items():
+            if (text := _recorded_text(value)) is not None:
+                values[key].add(text)
+        items = scope.get("MetadataEntry")
+        if isinstance(items, list):
+            for item in items:
+                if isinstance(item, dict) and isinstance(item.get("key"), str):
+                    if (text := _recorded_text(item.get("value"))) is not None:
+                        values[item["key"]].add(text)
+    return {key: next(iter(options)) for key, options in values.items() if len(options) == 1}
+
+
+def _distance_m(value, unit):
+    value = finite(value)
+    if value is None or value <= 0 or not isinstance(unit, str):
+        return None
+    unit = unit.strip().lower()
+    measure, _, _ = normalize_value("HKQuantityTypeIdentifierDistanceWalkingRunning", value, unit)
+    if measure is None and unit in {"mi", "yd", "ft"}:
+        measure = value * {"mi": 1609.344, "yd": 0.9144, "ft": 0.3048}[unit]
+    return finite(measure)
+
+
+def _workout_protocol(modality, meta):
+    method = meta.get("measurement_protocol")
+    if modality == "running":
+        indoor = (meta.get("HKIndoorWorkout") or meta.get("HKMetadataKeyIndoorWorkout") or "").lower()
+        environment = meta.get("running_environment") or {
+            "1": "indoor", "true": "indoor", "0": "outdoor", "false": "outdoor",
+        }.get(indoor)
+        return {"environment": environment, "course_id": meta.get("course_id"),
+                "measurement_protocol": method, "machine_id": meta.get("machine_id")}
+    if modality == "swimming":
+        raw_location = (meta.get("swimming_location") or meta.get("HKSwimmingLocationType")
+                        or meta.get("HKMetadataKeySwimmingLocationType") or "").lower()
+        location = {"1": "pool", "2": "open_water", "pool": "pool", "openwater": "open_water",
+                    "open_water": "open_water"}.get(raw_location)
+        lap_parts = (meta.get("HKLapLength") or meta.get("HKMetadataKeyLapLength") or "").split(maxsplit=1)
+        lap_length = (_distance_m(*lap_parts) if len(lap_parts) == 2 else
+                      _distance_m(meta.get("pool_length"), meta.get("pool_length_unit")))
+        return {"swimming_location": location, "pool_length_m": lap_length if location == "pool" else None,
+                "stroke": meta.get("swimming_stroke") or meta.get("HKSwimmingStrokeStyle"),
+                "environment": meta.get("swimming_environment"), "measurement_protocol": method}
+    return {"machine_id": meta.get("machine_id"), "measurement_protocol": method}
+
+
+def _workout_observation(row, modality):
+    protocol = _workout_protocol(modality, _recorded_conditions(row))
+    duration = finite(row.get("duration_seconds"))
+    duration = duration if duration is not None and duration > 0 else None
+    raw_distance, unit = row.get("distance_value"), row.get("distance_unit")
+    distance = _distance_m(raw_distance, unit)
+    if type(raw_distance) is float and finite(raw_distance) is None:
+        raw_distance = repr(raw_distance)
+    speed = finite(distance / duration) if distance and duration else None
+    pace = finite(duration / distance * (100 if modality == "swimming" else 1000)) if distance and duration else None
+    source, device = _recorded_text(row.get("source_name")), _recorded_text(row.get("device"))
+    reasons = []
+    if not source or not device:
+        reasons.append("workout_measurement_source_or_device_unknown")
+    if duration is None:
+        reasons.append("workout_duration_missing_or_invalid")
+    if distance is None:
+        reasons.append("workout_distance_missing_or_unit_unverified")
+    if modality == "running" and not protocol["environment"]:
+        reasons.append("running_environment_unknown")
+    if modality == "swimming":
+        if not protocol["swimming_location"]:
+            reasons.append("swimming_location_unknown")
+        elif protocol["swimming_location"] == "pool" and not protocol["pool_length_m"]:
+            reasons.append("pool_length_unknown")
+        if not protocol["stroke"] or (protocol["swimming_location"] == "open_water" and not protocol["environment"]):
+            reasons.append("swimming_stroke_or_environment_unknown")
+    if modality == "elliptical" and not protocol["machine_id"]:
+        reasons.append("elliptical_machine_unknown")
+    return {"record_id": f"workout:{row['id']}", "source_revision_id": row["source_revision_id"],
+            "source_record_id": row.get("source_record_id"), "source_name": source,
+            "source_version": row.get("source_version"), "device": device,
+            "start_utc": row["start_utc"], "end_utc": row["end_utc"], "available_at": row["available_at"],
+            "temporal_provenance": row["temporal_provenance"], "activity_type": row["activity_type"],
+            "duration_seconds": duration, "raw_distance_value": raw_distance,
+            "raw_distance_unit": unit, "distance_m": distance,
+            "pace": pace if modality != "elliptical" else None,
+            "pace_unit": {"running": "s/km", "swimming": "s/100m"}.get(modality),
+            "speed_m_s": speed if modality == "running" else None, "protocol": protocol,
+            "quality": "partial" if reasons else "recorded", "reason_codes": reasons}
+
+
+def _activity_series(modality, observations):
+    groups = defaultdict(list)
+    for obs in observations:
+        protocol = obs["protocol"]
+        if not obs["source_name"] or not obs["device"]:
+            continue
+        source = (obs["activity_type"], obs["source_name"], obs["source_version"], obs["device"],
+                  canonical_hash(protocol))
+        values = {"duration_seconds": (obs["duration_seconds"], "s")}
+        has_conditions = (not ({"running_environment_unknown", "swimming_location_unknown",
+                                "pool_length_unknown", "swimming_stroke_or_environment_unknown",
+                                "elliptical_machine_unknown"} & set(obs["reason_codes"])))
+        if has_conditions:
+            values["distance_m"] = (obs["distance_m"], "m")
+            values["pace"] = (obs["pace"], obs["pace_unit"])
+            values["speed_m_s"] = (obs["speed_m_s"], "m/s")
+        for endpoint, (value, unit) in values.items():
+            if value is not None and (has_conditions or modality == "elliptical"):
+                distance_unit = obs["raw_distance_unit"] if endpoint != "duration_seconds" else None
+                groups[(source, endpoint, unit, distance_unit)].append({
+                    "record_id": obs["record_id"], "started_at": obs["start_utc"],
+                    "value": value, "source_revision_id": obs["source_revision_id"]})
+    series = []
+    for identity, points in groups.items():
+        source, endpoint, unit, recorded_unit = identity
+        intervals = [(instant(later["started_at"]) - instant(prior["started_at"])).total_seconds()
+                     for prior, later in zip(points, points[1:])]
+        series.append({"series_id": canonical_hash([ACTIVITY_PROGRESS_VERSION, modality, identity]),
+                       "endpoint": endpoint, "unit": unit, "recorded_distance_unit": recorded_unit,
+                       "source_name": source[1], "source_version": source[2], "device": source[3],
+                       "observations": points, "session_intervals_seconds": intervals,
+                       "first_to_last_difference": finite(points[-1]["value"] - points[0]["value"])
+                       if len(points) > 1 else None, "interpretation": "descriptive_same_recorded_conditions"})
+    return series
+
+
+def build_activity_profiles(repo, *, cutoff_time, window_start, window_end, source_filter=()):
+    """Project visible main Workout revisions into modality-specific facts."""
+    from healthzip.db.temporal_schema import samples_as_of
+
+    window = Window(window_start, window_end, cutoff_time)
+    start, end, cutoff = instant(window.start), instant(window.end), instant(window.cutoff_time)
+    candidates = defaultdict(list)
+    exclusions = []
+    for row in samples_as_of(repo, cutoff_time, "workout", window_start=window_start,
+                             window_end=window_end, include_revision_ids=True):
+        modality = str(row.get("activity_type") or "").removeprefix("HKWorkoutActivityType").lower()
+        if modality not in _PROGRESS_MODALITIES:
+            continue
+        if source_filter and row.get("source_name") not in source_filter:
+            continue
+        began, finished = _instant(row.get("start_utc")), _instant(row.get("end_utc"))
+        if began is None or finished is None or finished <= began or not start <= began < end or finished > min(end, cutoff):
+            exclusions.append({"record_id": f"workout:{row['id']}", "reason": "workout_not_complete_in_window"})
+            continue
+        candidates[(modality, began, finished)].append(row)
+    groups = defaultdict(list)
+    for (modality, _, _), rows in sorted(candidates.items()):
+        if len(rows) > 1 or rows[0].get("suspected_duplicate"):
+            exclusions.extend({"record_id": f"workout:{row['id']}", "reason": "suspected_duplicate_workout"}
+                              for row in rows)
+            continue
+        groups[modality].append(_workout_observation(rows[0], modality))
+    limitations = ["main_workout_revision_only", "recorded_not_tested_capacity", "no_cross_modality_load"]
+    profiles = []
+    for modality in _PROGRESS_MODALITIES:
+        observations = groups[modality]
+        series = _activity_series(modality, observations)
+        profile = {"modality": modality, "cutoff_time": cutoff_time, "window_start": window_start,
+                   "window_end": window_end, "algorithm_version": ACTIVITY_PROGRESS_VERSION,
+                   "observations": observations, "series": series, "sample_count": len(observations),
+                   "quality": "descriptive" if any(len(s["observations"]) > 1 for s in series) else "insufficient_comparable_workouts",
+                   "limitations": limitations}
+        profiles.append({**profile, "fact_id": canonical_hash(profile)})
+    return {"profiles": profiles, "coverage": {"eligible_workouts": sum(map(len, groups.values())),
+                                                "excluded_workouts": len(exclusions)},
+            "exclusions": exclusions}
 
 
 def _totals(rows):

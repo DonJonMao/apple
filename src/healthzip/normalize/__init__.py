@@ -15,6 +15,7 @@ TYPE_MAP = {
     "HKQuantityTypeIdentifierHeartRate": ("heart_rate_bpm", "count/min"),
     "HKQuantityTypeIdentifierRestingHeartRate": ("resting_heart_rate_bpm", "count/min"),
     "HKQuantityTypeIdentifierHeartRateVariabilitySDNN": ("hrv_sdnn_ms", "ms"),
+    "hrv_rmssd_ms": ("hrv_rmssd_ms", "ms"),  # Explicit canonical input only.
     "HKQuantityTypeIdentifierHeartRateRecoveryOneMinute": ("heart_rate_recovery_1m", "count"),
     "HKQuantityTypeIdentifierWalkingHeartRateAverage": ("walking_heart_rate_bpm", "count/min"),
     "HKQuantityTypeIdentifierAppleStandTime": ("stand_minutes", "min"),
@@ -139,7 +140,7 @@ def normalize_value(
         return number * 1000, "m", "converted"
     if canonical.endswith("energy_kcal") and u in {"kj", "kilojoule", "kilojoules"}:
         return number / 4.184, "kcal", "converted"
-    if canonical == "hrv_sdnn_ms" and u in {"s", "sec", "second", "seconds"}:
+    if canonical in {"hrv_sdnn_ms", "hrv_rmssd_ms"} and u in {"s", "sec", "second", "seconds"}:
         return number * 1000, "ms", "converted"
     if target == "fraction" and (
         u in {"%", "percent", "percentage"}

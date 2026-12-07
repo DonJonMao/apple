@@ -36,13 +36,46 @@ def _completed(row: dict) -> bool:
     return bool(field and finite(row.get(field)) is not None and finite(row[field]) > 0)
 
 
-def _parents(rows: list[dict]) -> list[dict]:
-    out = {}
+def _set_parent_groups(rows):
+    def identity(row):
+        return row.get("session_id"), row.get("set_id") or row.get("id")
+
+    parents = {identity(row): (row.get("session_id"), row["parent_set_id"])
+               for row in rows if row.get("parent_set_id")}
+    roots = {}
+    grouped = defaultdict(list)
     for row in rows:
-        key = (row.get("session_id"), row.get("parent_set_id") or row.get("set_id") or row.get("id"))
-        if key[1] is not None:
-            out.setdefault(key, row)
-    return list(out.values())
+        original = identity(row)
+        if original[1] is None:
+            continue
+        if original not in parents:
+            grouped[original].append(row)
+            continue
+        root, chain = original, set()
+        while root in parents and root not in chain and root not in roots:
+            chain.add(root)
+            root = parents[root]
+        if root in chain:
+            root = original  # A circular link cannot identify a common parent.
+        else:
+            root = roots.get(root, root)
+            roots.update(dict.fromkeys(chain, root))
+        grouped[root].append(row)
+    return grouped
+
+
+def _parents(rows: list[dict]) -> list[dict]:
+    return [segments[0] for segments in _set_parent_groups(rows).values()]
+
+
+def completed_work_parent_groups(rows):
+    """Group the same completed work segments that STR-01 uses."""
+    return {
+        parent: (segments, [row for row in segments if _completed(row)])
+        for parent, segments in _set_parent_groups([
+            row for row in rows if row.get("status") == "completed" and row.get("role") == "work"
+        ]).items()
+    }
 
 
 def reference_rows(rows: list[dict], context: dict) -> list[dict]:
@@ -268,8 +301,9 @@ def _plan_target_attainment(planned, actual):
     return output
 
 
-def prepare_strength(rows, context):
-    return _parents([row for row in rows if _completed(row)]), reference_rows(rows, context)
+def prepare_strength(rows, context, *, work_groups=None):
+    groups = completed_work_parent_groups(rows) if work_groups is None else work_groups
+    return [segments[0] for _, segments in groups.values() if segments], reference_rows(rows, context)
 
 
 def strength_metric(metric_id: str, rows: list[dict], window: Window, context: dict, *,

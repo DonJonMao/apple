@@ -17,6 +17,7 @@ from healthzip.analytics.cache import cached
 from healthzip.analytics.v13 import persist
 from healthzip.knowledge.revisions import knowledge_authority_clock
 from healthzip.science.contracts import canonical_hash
+from healthzip.training.anatomy import AnatomyReview
 from healthzip.training.current import knowledge_signature
 from healthzip.training.service import TrainingService
 
@@ -102,7 +103,8 @@ def create_report(repo, analysis, *, period, knowledge_root=".local/knowledge", 
     display_count = display_count if display_count is not None else (8 if period == "week" else 6)
     if isinstance(display_count, bool) or not isinstance(display_count, int) or not 2 <= display_count <= (52 if period == "week" else 24):
         raise ValueError("report_display_count_out_of_range")
-    TrainingService(repo)
+    anatomy_review = AnatomyReview(TrainingService(repo))
+    mapping_revision = anatomy_review.revision()
     # Finish lazy schemas before taking the authority token. Missing stores
     # remain missing; an unavailable store is handled locally by retrieval.
     if all((Path(knowledge_root) / name).is_file() for name in ("sources.sqlite3", "theories.sqlite3")):
@@ -128,6 +130,7 @@ def create_report(repo, analysis, *, period, knowledge_root=".local/knowledge", 
 
     from .multi_period import VERSION as MULTI_PERIOD_VERSION
     key = {"version": REPORT_VERSION, "period": period, "display_count": display_count, "selection": fields, "inputs": before,
+           "mapping_review_revision": mapping_revision,
            "knowledge": knowledge_before, "cycle_enabled": cycle_enabled,
            "question_algorithm": QUESTION_VERSION, "question_guidance": GUIDANCE_VERSION,
            "evidence_retrieval": RETRIEVAL_VERSION, "question_answer_needs": ANSWER_NEEDS_VERSION, "multi_period_algorithm": MULTI_PERIOD_VERSION}
@@ -173,6 +176,7 @@ def create_report(repo, analysis, *, period, knowledge_root=".local/knowledge", 
     repo.conn.execute("BEGIN IMMEDIATE")
     try:
         if (input_version(repo, context_id, include_sleep_selection=True) != before or _knowledge_identity(knowledge_root) != knowledge_before
+                or anatomy_review.revision() != mapping_revision
                 or bool(load_preferences(repo.path).get("cycle_enabled")) != cycle_enabled):
             raise ValueError("concurrent_joint_report_inputs_changed_retry_required")
         repo.conn.execute("INSERT INTO joint_period_report VALUES(?,?,?,?,?)", (payload["report_id"], "local",
@@ -195,7 +199,8 @@ def _assemble(repo, analysis, period, knowledge_root, before, knowledge_before, 
     declaration = report_context(repo, context_id, current["cutoff_time"], "retrospective" if current["retrospective"] else "prospective")
     notify("比较多期实际记录")
     from .multi_period import build_multi_period
-    multi_period = build_multi_period(repo, current, period=period, display_count=display_count)
+    multi_period = build_multi_period(repo, current, period=period, display_count=display_count,
+                                      knowledge_root=knowledge_root)
     notify("分析本期实际问题与适用说明")
     questions = period_questions(repo, current, period=period, knowledge_root=knowledge_root,
         source_filter=selected_context.get("source_filter") or (), cycle_enabled=cycle_enabled)

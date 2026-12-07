@@ -170,6 +170,12 @@ def compact_multi_period(multi):
     for key in ("sleep_strength", "sleep_strength_current"):
         if key in multi:
             result[key] = compact_sleep_strength(multi[key]) if multi[key] is not None else None
+    if "training_longitudinal_profile" in multi:
+        profile = multi["training_longitudinal_profile"]
+        result["training_longitudinal_profile"] = {
+            key: profile[key] for key in ("fact_id", "algorithm_version", "coverage", "reason_codes",
+                                          "muscle_exposure_status")
+        }
     return result
 
 

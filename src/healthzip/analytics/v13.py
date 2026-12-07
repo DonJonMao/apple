@@ -244,7 +244,7 @@ def snapshot(repo, cutoff_time: str, *, retrospective=False, window_start=None, 
 
 def analyze(repo, window_days=30, *, cutoff_time=None, timezone_name="Asia/Shanghai",
             context=None, retrospective=False, period=None, use_cache=True, window_start=None, window_end=None,
-            ordinary_task_metrics=None):
+            ordinary_task_metrics=None, include_training_longitudinal=False, longitudinal_knowledge_root=None):
     from healthzip.analytics.cache import WORKSPACE_CACHE_SECONDS, cached
 
     # Cold migration/seed markers are inputs to the revision identity. Finish
@@ -266,8 +266,21 @@ def analyze(repo, window_days=30, *, cutoff_time=None, timezone_name="Asia/Shang
         value["cache_policy"] = {"automatic_refresh_seconds": WORKSPACE_CACHE_SECONDS if not cutoff_time else None, "parameter_kind": "product_parameter",
                                  "revision_invalidated": True}
         return value
-    return cached(repo, "canonical-current-training-1.8.0", arguments, compute,
-                  max_age_seconds=None if cutoff_time else WORKSPACE_CACHE_SECONDS) if use_cache else compute()
+    value = cached(repo, "canonical-current-training-1.8.0", arguments, compute,
+                   max_age_seconds=None if cutoff_time else WORKSPACE_CACHE_SECONDS) if use_cache else compute()
+    if not include_training_longitudinal:
+        return value
+    from healthzip.science.contracts import canonical_hash
+
+    from .training_progress import build_training_longitudinal_profile
+
+    profile = build_training_longitudinal_profile(
+        repo, cutoff_time=value["cutoff_time"], window_start=value["window_start"],
+        window_end=value["window_end"], timezone_name=timezone_name, knowledge_root=longitudinal_knowledge_root,
+        source_filter=(context or {}).get("source_filter", ()),
+    )
+    return {**value, "training_longitudinal_profile": profile,
+            "data_hash": canonical_hash([value["data_hash"], profile["fact_id"]])}
 
 
 def _analyze_uncached(repo, window_days=30, *, cutoff_time=None, timezone_name="Asia/Shanghai",

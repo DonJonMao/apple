@@ -1,0 +1,13 @@
+test_id,scope,test,evidence_boundary
+ASSOC-01,Fixed versioned catalog and empty observations,test_spec_registry_is_fixed_and_missing_is_not_zero,Eight declared relationships. Empty coverage keeps observations empty and inference unset.
+ASSOC-02,Completed sleep before training and competing overlap,test_sleep_pairs_use_real_end_time_and_only_selected_outcomes,"Real sleep and training importing, cutoff-visible history, overlapping second episode excluded."
+ASSOC-03,Strict pretraining RHR and version as of session start,test_physio_pairs_are_ordered_revision_safe_and_separate_by_metric_protocol_and_device,Later correction excluded at original training start. Later observation can support a later session only.
+ASSOC-04,SDNN and RMSSD type and unit boundaries,test_physio_pairs_are_ordered_revision_safe_and_separate_by_metric_protocol_and_device,Distinct relationship IDs. Explicit RMSSD seconds normalized to milliseconds. Conflicting metric identity excluded.
+ASSOC-05,Source device ECG PPG and local clock identity,test_physio_pairs_are_ordered_revision_safe_and_separate_by_metric_protocol_and_device,Device and method differences retained as separate streams. Fixed local 30-minute bins.
+ASSOC-06,One reference per declared session and outcome,test_ambiguous_same_session_references_are_excluded,Ambiguous observations for same outcome excluded. Distinct endpoints remain independent series.
+ASSOC-07,SpO2 through actual asleep interval and sparse observations,test_night_spo2_stays_a_preserved_timepoint,Single timepoint is discrete. Exactly at half-open interval end and outside are excluded.
+ASSOC-08,Scale and body composition protocol partitioning,test_body_measurements_separate_scales_and_methods_keep_unknown_conditions,Two scales/bioimpedance/DXA stay separate. Incomplete protocol remains original observation. Matched repeatability unset.
+ASSOC-09,VO2 measurement-method separation and modality gate,test_vo2_laboratory_and_wearable_are_separate_and_pair_only_to_aerobic_workout,Laboratory and wearable streams kept separate. Unqualified method and later observations cannot pair. Aerobic actual pace only.
+ASSOC-10,Late source visibility and source filters,test_sources_filter_and_physio_late_visibility_refuse_a_pretraining_pair,"Sample unavailable at training stays unpaired, regardless of earlier occurrence."
+ASSOC-11,Competing training-order explanations,test_competing_explanation_retains_contradictory_training_observations,"Retains supporting and counterexamples, timing, confounders and noncausal applicability."
+ASSOC-12,Null and non-prescriptive interpretation,test_spec_registry_is_fixed_and_missing_is_not_zero,"Supports only descriptive facts. Limits retain no recovery score, load change, diagnosis or causal inference."

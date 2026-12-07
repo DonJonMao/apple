@@ -134,7 +134,7 @@ def _sample_from_metric(
         return None, f"unsupported_metric:{metric_name}"
     value, aggregation = _metric_value(metric_name, item)
     canonical = TYPE_MAP[raw_type][0]
-    if aggregation == "summary" and canonical in {"heart_rate_bpm", "hrv_sdnn_ms"}:
+    if aggregation == "summary" and canonical in {"heart_rate_bpm", "hrv_sdnn_ms", "hrv_rmssd_ms"}:
         return None, "aggregate_not_raw"
     start_text = _item_date(item)
     end_text = item.get("endDate") or item.get("end") or start_text
