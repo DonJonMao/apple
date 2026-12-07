@@ -114,9 +114,13 @@ def _plan_equipment_steps(plan):
 
 
 def _frozen_muscle_mapping(row):
+    from healthzip.training.mapping_contract import is_versioned_mapping
+
     mapping = row.get("reviewed_anatomy_snapshot")
     if not isinstance(mapping, dict):
         return None, "frozen_muscle_mapping_required"
+    if is_versioned_mapping(mapping):
+        return None, "mapping_not_approved"
     if (mapping.get("review_status") != "approved"
             or any(not isinstance(mapping.get(k), str) or not mapping[k].strip() for k in ("mapping_id", "reviewer"))
             or not mapping.get("version") or isinstance(mapping["version"], bool)
@@ -614,7 +618,7 @@ def strength_metric(metric_id: str, rows: list[dict], window: Window, context: d
         return emit(allocation, "valid" if allocation else "insufficient",
                     reasons=["union_bound_requires_each_interval_valid", "shared_family_across_actions_metrics"] if allocation else reasons)
     if code in {25, 26}:
-        return progression_candidate(code, refs, context, applicability, emit)
+        return progression_candidate(code, refs, context, applicability, emit, as_of=window.cutoff_time)
     if code in {27, 28}:
         outcomes = context.get("recommendation_outcomes", [])
         if code == 27:
@@ -697,13 +701,18 @@ def strength_metric(metric_id: str, rows: list[dict], window: Window, context: d
     raise ValueError("unknown_strength_metric")
 
 
-def progression_candidate(code, refs, context, applicability, emit, *, require_protocol=True):
+def progression_candidate(code, refs, context, applicability, emit, *, require_protocol=True, as_of=None):
     """Shared arithmetic. Callers select inputs and declare their purpose.
 
     Strict metrics retain their preregistered protocol. Daily single-set options
     use ordinary observations, with a separate business result/version; they
     never become STR-25/26 research outputs or acquire reference identity.
     """
+    from healthzip.training.ontology import progression_domain_refusal
+
+    refusal = progression_domain_refusal(context, as_of=as_of if as_of is not None else context.get("as_of"))
+    if code == 25 and refusal:
+        return emit(None, "insufficient", reasons=[refusal])
     if code == 25:
         history = refs[-1] if refs else None
         plan = context.get("progression_plan")
@@ -777,6 +786,8 @@ def progression_candidate(code, refs, context, applicability, emit, *, require_p
                         reasons=["source_explanation_only_no_numerical_permission" if supported
                                  else "eligible_source_explanation_required",
                                  "personal_intervention_effect_unvalidated"])
+        if refusal:
+            return emit(None, "insufficient", reasons=[refusal])
         if applicability["applicable"] is not True:
             return emit({"candidates": ["maintain_and_collect_reference"], "task_trial": None,
                          "quantified_change": None, "review_options": ["review_symptoms_and_technique", "clarify_unknown_observations"]}, "partial",

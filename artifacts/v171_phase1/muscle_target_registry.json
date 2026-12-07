@@ -1,5 +1,5 @@
 {
-  "registry_version": "muscle-target-registry-1.0.0",
+  "registry_version": "muscle-target-registry-1.1.0",
   "effective_from": "2026-12-03T00:00:00+00:00",
   "scope": "phase1_chest_back_foundation",
   "entities": [
@@ -40,14 +40,6 @@
       "kind": "muscle",
       "label_en": "Trapezius",
       "label_zh": "斜方肌",
-      "parent_id": null,
-      "portion_is_independent_organ": false
-    },
-    {
-      "target_id": "muscle.rhomboids",
-      "kind": "muscle_group",
-      "label_en": "Rhomboids",
-      "label_zh": "菱形肌",
       "parent_id": null,
       "portion_is_independent_organ": false
     },
@@ -98,6 +90,24 @@
       "label_zh": "肱二头肌",
       "parent_id": null,
       "portion_is_independent_organ": false
+    }
+  ],
+  "source_refs": [
+    {
+      "source_id": "T01",
+      "locator": "Biga/OSU Anatomy & Physiology 2e (2025 adaptation), chapters 10–11",
+      "use": "anatomical nomenclature only"
+    }
+  ],
+  "retired_entities": [
+    {
+      "target_id": "muscle.rhomboids",
+      "kind": "muscle_group",
+      "label_en": "Rhomboids",
+      "label_zh": "菱形肌",
+      "parent_id": null,
+      "portion_is_independent_organ": false,
+      "last_active_registry_version": "muscle-target-registry-1.0.0"
     },
     {
       "target_id": "muscle.elbow_flexors",
@@ -105,7 +115,8 @@
       "label_en": "Elbow flexors",
       "label_zh": "肘屈肌群",
       "parent_id": null,
-      "portion_is_independent_organ": false
+      "portion_is_independent_organ": false,
+      "last_active_registry_version": "muscle-target-registry-1.0.0"
     },
     {
       "target_id": "muscle.scapular_retractors",
@@ -113,7 +124,8 @@
       "label_en": "Scapular retractors",
       "label_zh": "肩胛骨回缩肌群",
       "parent_id": null,
-      "portion_is_independent_organ": false
+      "portion_is_independent_organ": false,
+      "last_active_registry_version": "muscle-target-registry-1.0.0"
     },
     {
       "target_id": "muscle.unknown",
@@ -121,7 +133,8 @@
       "label_en": "Unknown anatomical target",
       "label_zh": "未知解剖目标",
       "parent_id": null,
-      "portion_is_independent_organ": false
+      "portion_is_independent_organ": false,
+      "last_active_registry_version": "muscle-target-registry-1.0.0"
     }
   ]
 }

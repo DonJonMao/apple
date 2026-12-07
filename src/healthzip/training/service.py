@@ -21,6 +21,12 @@ from zoneinfo import ZoneInfo
 from healthzip.copying import isolated_copy
 
 from .history_candidates import latest_values_as_of, register_history_functions
+from .ontology import (
+    OUTCOME_PLAN_FIELDS,
+    session_plan_goals,
+    validate_plan_goals,
+    validate_scoped_goals,
+)
 from .schema import (
     EVENT_END_SQL,
     EVENT_QUERY_PROJECTION,
@@ -701,6 +707,15 @@ class TrainingService:
                 raise TrainingError("器械实例与所选动作器械类型不一致")
         return condition_snapshot(exercise, condition, self.user_id)
 
+    def _anatomy_condition(self, condition):
+        """Derive instrument provenance from the recorded equipment instance."""
+        identity = condition.get("equipment_instance_id")
+        equipment = self.get_equipment(identity) if identity else {}
+        return {
+            **condition, "equipment_type": equipment.get("equipment_type"),
+            "machine_model": (equipment.get("configuration") or {}).get("machine_model"),
+        }
+
     def _items(self, items: list[dict]) -> list[dict]:
         if not isinstance(items, list):
             raise TrainingError("模板动作必须是列表")
@@ -722,25 +737,23 @@ class TrainingService:
             condition = self._condition(
                 item["exercise_id"], item.get("condition") or {}, item.get("definition_version")
             )
-            from .anatomy import freeze_mapping
+            from .anatomy import bind_mapping, template_mapping_reference
+            from .mapping_contract import is_versioned_mapping
 
             original_mapping = (item.get("condition") or {}).get("reviewed_anatomy_snapshot")
             has_frozen_time = isinstance(original_mapping, dict) and bool(
                 original_mapping.get("frozen_at")
             )
-            mapping = freeze_mapping(
-                original_mapping,
-                item["exercise_id"],
-                exercise["definition_version"],
-                timestamp(),
-                preserve_time=has_frozen_time,
-                condition=condition,
-            )
+            anatomy_condition = (self._anatomy_condition(condition)
+                                 if is_versioned_mapping(original_mapping) and not has_frozen_time
+                                 else condition)
+            mapping = bind_mapping(self, original_mapping, anatomy_condition, timestamp(),
+                                   historical=has_frozen_time)
             if mapping is not None:
                 if not has_frozen_time:
                     # A template is a plan. Binding time belongs to its future
                     # training instance and must not alter an idempotent request.
-                    mapping.pop("frozen_at")
+                    mapping = template_mapping_reference(mapping)
                 condition["reviewed_anatomy_snapshot"] = mapping
             targets = self._targets(item.get("targets") or {})
             self._validate_target_mode(targets, exercise["recording_mode"])
@@ -773,6 +786,7 @@ class TrainingService:
 
     def _targets(self, targets: dict) -> dict:
         result = json.loads(json_text(targets))
+        result.update(validate_plan_goals(result))
         for entry in result.get("sets", []):
             if entry.get("set_type", "work") not in SET_TYPES:
                 raise TrainingError("目标组类型无效")
@@ -795,12 +809,19 @@ class TrainingService:
                 raise TrainingError("目标次数下限不能超过上限")
         return result
 
+    @staticmethod
+    def _template_content(items: list[dict], goals: dict) -> list[dict] | dict:
+        # Legacy template versions store only the item array.
+        return {"items": items, "template_goals": goals} if goals else items
+
     def create_template(
-        self, name: str, items: list[dict], *, template_id=None, event_id=None
+        self, name: str, items: list[dict], *, template_goals=None, template_id=None, event_id=None
     ) -> dict:
         if not name.strip():
             raise TrainingError("模板名称不能为空")
         normalized = self._items(items)
+        goals = validate_scoped_goals(template_goals)
+        content = self._template_content(normalized, goals)
         event_id = event_id or str(uuid4())
         identity = template_id or _uuid(event_id, "template")
 
@@ -811,7 +832,7 @@ class TrainingService:
             )
             self.conn.execute(
                 "INSERT INTO training_template_version(template_id,version,name,items_json,created_at) VALUES(?,1,?,?,?)",
-                (identity, name.strip(), json_text(normalized), now),
+                (identity, name.strip(), json_text(content), now),
             )
             return self.get_template(identity)
 
@@ -819,7 +840,7 @@ class TrainingService:
             "create_template",
             "template",
             identity,
-            {"name": name, "items": normalized},
+            {"name": name, "items": normalized, **({"template_goals": goals} if goals else {})},
             apply,
             event_id=event_id,
         )
@@ -836,7 +857,11 @@ class TrainingService:
         ).fetchone()
         if rev is None:
             raise TrainingError("找不到此模板版本")
-        return {**dict(item), **_decode(rev), "id": template_id, "revision": rev["version"]}
+        result = {**dict(item), **_decode(rev), "id": template_id, "revision": rev["version"]}
+        if isinstance(result["items"], dict):
+            content = result["items"]
+            result["items"], result["template_goals"] = content["items"], content["template_goals"]
+        return result
 
     def list_templates(self) -> list[dict]:
         return [
@@ -848,17 +873,21 @@ class TrainingService:
         ]
 
     def update_template(
-        self, template_id: str, name: str, items: list[dict], *, base_revision: int, event_id=None
+        self, template_id: str, name: str, items: list[dict], *, base_revision: int,
+        template_goals=None, event_id=None,
     ) -> dict:
         if not name.strip():
             raise TrainingError("模板名称不能为空")
         normalized = self._items(items)
+        goals = validate_scoped_goals(template_goals)
 
         def apply(current, eid, now):
             version = current["revision"] + 1
+            defaults = current.get("template_goals", {}) if template_goals is None else goals
+            content = self._template_content(normalized, defaults)
             self.conn.execute(
                 "INSERT INTO training_template_version(template_id,version,name,items_json,created_at) VALUES(?,?,?,?,?)",
-                (template_id, version, name, json_text(normalized), now),
+                (template_id, version, name, json_text(content), now),
             )
             self.conn.execute(
                 "UPDATE training_template SET name=?,current_version=? WHERE id=?",
@@ -870,7 +899,8 @@ class TrainingService:
             "update_template",
             "template",
             template_id,
-            {"name": name, "items": normalized},
+            {"name": name, "items": normalized,
+             **({"template_goals": goals} if template_goals is not None else {})},
             apply,
             event_id=event_id,
             base_revision=base_revision,
@@ -879,7 +909,8 @@ class TrainingService:
 
     def copy_template(self, template_id: str, name: str, *, event_id=None) -> dict:
         source = self.get_template(template_id)
-        return self.create_template(name, source["items"], event_id=event_id)
+        return self.create_template(name, source["items"], template_goals=source.get("template_goals"),
+                                    event_id=event_id)
 
     def _session(self, session_id) -> dict:
         row = self.conn.execute(
@@ -901,11 +932,13 @@ class TrainingService:
         template_version=None,
         populate_template=True,
         client_plan_slots=None,
+        session_goals=None,
     ) -> dict:
         event_id = event_id or str(uuid4())
         identity = session_id or _uuid(event_id, "session")
         started = timestamp(started_at)
         template = self.get_template(template_id, template_version) if template_id else None
+        goals = validate_scoped_goals(session_goals)
         if client_plan_slots is not None:
             expected = [
                 (item["exercise_id"], target)
@@ -930,6 +963,7 @@ class TrainingService:
                     raise TrainingError("离线计划槽身份、顺序或目标与模板不一致")
                 identities.add(slot["set_uuid"])
             template = {**template, "client_plan_slots": client_plan_slots} if template else None
+        plan = {**(template or {}), **({"session_goals": goals} if goals else {})}
         # Hash caller input, not the generated current time, to permit retries.
         payload = {
             "name": name,
@@ -939,6 +973,7 @@ class TrainingService:
             "client_plan_slots": client_plan_slots,
             "started_at": started_at,
             "session_id": identity,
+            **({"session_goals": goals} if goals else {}),
         }
 
         def apply(current, eid, now):
@@ -956,7 +991,7 @@ class TrainingService:
                     self.user_id,
                     template_id,
                     template["version"] if template else None,
-                    json_text(template) if template else None,
+                    json_text(plan) if plan else None,
                     now,
                     now,
                 ),
@@ -976,6 +1011,7 @@ class TrainingService:
                     item["definition_version"],
                     exercise_snapshot=item.get("exercise_snapshot"),
                     bound_at=now,
+                    anatomy_from_plan=True,
                 )
                 for number, target in enumerate(item["targets"].get("sets", [])):
                     self._insert_set(
@@ -1044,20 +1080,22 @@ class TrainingService:
                           "started_at": source["started_at"], "copied_at": now, "sets": [],
                           "copy_semantics_version": "whole-session-draft-arrangements-2",
                           "relation_adjustments": adjustments}
+            goals = session_plan_goals(source)
+            plan = {"copy_source": source_ref, **({"session_goals": goals} if goals else {})}
             cursor = self.conn.execute(
                 "INSERT INTO strength_session(fingerprint,session_date,started_at,name,source,notes,"
                 "session_uuid,user_id,revision,session_status,plan_snapshot_json,recorded_at,available_at) "
                 "VALUES(?,?,?,?,?,?,?,?,1,'in_progress',?,?,?)",
                 ("v13:" + identity, local_start.date().isoformat(), local_start.isoformat(),
                  source["name"], "manual_v13", "", identity, self.user_id,
-                 json_text({"copy_source": source_ref}), now, now),
+                 json_text(plan), now, now),
             )
             sid = cursor.lastrowid
             for position, item in enumerate(items):
                 instance_id = _uuid(eid, f"exercise:{position}")
                 self._insert_exercise(sid, instance_id, item["catalog_id"], item["condition"],
                     copy_arrangement(item.get("planned") or {}), position, item["definition_version"],
-                    exercise_snapshot=item["exercise"], bound_at=now)
+                    exercise_snapshot=item["exercise"], bound_at=now, anatomy_from_plan=True)
                 for row in (r for r in item["sets"] if not r.get("deleted_at")):
                     set_id = set_ids[row["set_uuid"]]
                     # These are editable suggestions, never prior effort,
@@ -1089,7 +1127,7 @@ class TrainingService:
             source_ref["relation_groups"] = [{"source_group_id": old, "group_id": new}
                                                for old, new in groups.items()]
             self.conn.execute("UPDATE strength_session SET plan_snapshot_json=? WHERE id=?",
-                (json_text({"copy_source": source_ref}), sid))
+                (json_text(plan), sid))
             return self.get_session(sid)
 
         return self._mutate("copy_session", "session", identity, payload, apply,
@@ -1110,21 +1148,19 @@ class TrainingService:
         reviewed_anatomy_snapshot=None,
         bound_at=None,
         preserve_anatomy_time=False,
+        anatomy_from_plan=False,
     ):
-        from .anatomy import assert_mapping_version, freeze_mapping
-
+        from .anatomy import assert_mapping_version, bind_mapping
+        from .mapping_contract import is_versioned_mapping
         snapshot = self._condition(exercise_id, condition, version)
         mapping = reviewed_anatomy_snapshot
         if mapping is None:
             mapping = condition.get("reviewed_anatomy_snapshot")
-        frozen_mapping = freeze_mapping(
-            mapping,
-            exercise_id,
-            snapshot["definition_version"],
-            bound_at or timestamp(),
-            preserve_time=preserve_anatomy_time,
-            condition=snapshot,
-        )
+        snapshot.pop("reviewed_anatomy_snapshot", None)
+        if is_versioned_mapping(mapping) and not preserve_anatomy_time:
+            snapshot = self._anatomy_condition(snapshot)
+        frozen_mapping = bind_mapping(self, mapping, snapshot, bound_at or timestamp(),
+                                     historical=preserve_anatomy_time, from_plan=anatomy_from_plan)
         assert_mapping_version(self.conn, self.user_id, frozen_mapping)
         if frozen_mapping is not None:
             snapshot["reviewed_anatomy_snapshot"] = frozen_mapping
@@ -1134,6 +1170,7 @@ class TrainingService:
             or exercise_snapshot["definition_version"] != snapshot["definition_version"]
         ):
             raise TrainingError("冻结动作定义身份不匹配")
+        targets = {**targets, **validate_plan_goals(targets)}
         self._validate_target_mode(targets, exercise_snapshot["recording_mode"])
         self.conn.execute(
             "INSERT INTO training_session_exercise(id,session_id,user_id,position,catalog_id,definition_version,condition_json,condition_key,comparability_status,planned_json,replaced_from_exercise_id,replacement_reason) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",
@@ -1214,6 +1251,8 @@ class TrainingService:
                     (session["id"],),
                 ).fetchone()[0]
             frozen_exercise = None
+            mapping_from_plan = False
+            bound_targets = targets
             plan = session.get("plan_snapshot") or {}
             if "client_plan_slots" in plan:
                 items = plan.get("items", [])
@@ -1241,12 +1280,20 @@ class TrainingService:
                     ):
                         raise TrainingError("离线动作与冻结模板身份或定义版本不一致")
                     frozen_exercise = planned_item.get("exercise_snapshot")
+                    mapping_from_plan = (reviewed_anatomy_snapshot ==
+                                         planned_item["condition"].get("reviewed_anatomy_snapshot"))
+                    plan_goals = {key: planned_item["targets"][key]
+                                  for key in OUTCOME_PLAN_FIELDS if key in planned_item["targets"]}
+                    if any(key in targets and (key not in plan_goals or targets[key] != plan_goals[key])
+                           for key in OUTCOME_PLAN_FIELDS):
+                        raise TrainingError("离线动作的结局域或解剖目标与冻结模板不一致")
+                    bound_targets = {**targets, **plan_goals}
             self._insert_exercise(
                 session["id"],
                 identity,
                 exercise_id,
                 snapshot,
-                targets,
+                bound_targets,
                 index,
                 version=definition_version,
                 replaced_from=replaced_from_exercise_id,
@@ -1254,6 +1301,7 @@ class TrainingService:
                 exercise_snapshot=frozen_exercise,
                 reviewed_anatomy_snapshot=reviewed_anatomy_snapshot,
                 bound_at=now,
+                anatomy_from_plan=mapping_from_plan,
             )
             for number, target in enumerate(targets.get("sets", []) if populate_sets else []):
                 self._insert_set(identity, _uuid(eid, f"set:{number}"), {}, target, now)
@@ -2096,13 +2144,14 @@ class TrainingService:
                 "definition_version": x["definition_version"],
                 "exercise_snapshot": x["exercise"],
                 "condition": x["condition"],
-                "targets": self.current_targets(x["id"])["targets"],
+                "targets": self.targets_from_instance(x)["targets"],
             }
             for x in session["exercises"]
             if not x.get("deleted_at") and not x.get("replaced_by_instance_id")
         ]
         # Actual reps, failures, and RIR are deliberately not copied to targets.
-        return self.create_template(name, items, event_id=event_id)
+        return self.create_template(name, items, template_goals=session_plan_goals(session),
+                                    event_id=event_id)
 
     def current_targets(self, session_exercise_id: str) -> dict:
         """Read explicitly edited targets without rewriting the original plan.
@@ -2111,10 +2160,10 @@ class TrainingService:
         its optimistic record revision. Actual performance never fills targets.
         """
         instance = self.get_session_exercise(session_exercise_id)
-        return self.targets_from_instance(instance)
+        return self.targets_from_instance(instance, session=self._session(instance["session_id"]))
 
     @staticmethod
-    def targets_from_instance(instance: dict) -> dict:
+    def targets_from_instance(instance: dict, *, session=None) -> dict:
         """The same target identity for current objects and frozen event replay."""
         rows = [
             {
@@ -2128,12 +2177,15 @@ class TrainingService:
         ]
         content = [{"set_uuid": row["set_uuid"], "target": row["target"]} for row in rows]
         explicit = [row["target"] for row in rows if row["target"]]
+        original = instance.get("planned") or {}
+        goals = {**session_plan_goals(session or {}),
+                 **{key: original[key] for key in OUTCOME_PLAN_FIELDS if key in original}}
         return {
             "session_exercise_id": instance["id"],
-            "revision": hashlib.sha256(json_text(content).encode()).hexdigest(),
+            "revision": hashlib.sha256(json_text({"sets": content, **goals} if goals else content).encode()).hexdigest(),
             "sets": rows,
-            "targets": {"sets": explicit} if explicit else {},
-            "original_targets": instance.get("planned") or {},
+            "targets": {**({"sets": explicit} if explicit else {}), **goals},
+            "original_targets": original,
         }
 
     def reorder_exercises(
@@ -3033,35 +3085,49 @@ class TrainingService:
         normalized = self._condition(
             instance["catalog_id"], condition, instance["definition_version"]
         )
-        if instance.get("reviewed_anatomy_snapshot") is not None:
-            normalized["reviewed_anatomy_snapshot"] = instance["reviewed_anatomy_snapshot"]
+        if condition.get("reviewed_anatomy_snapshot") not in (
+            None, instance.get("reviewed_anatomy_snapshot"),
+        ):
+            raise TrainingError("更新条件不能采用新的肌肉关系")
+        normalized.pop("reviewed_anatomy_snapshot", None)
 
         def apply(old, eid, now):
             if any(
-                row.get("completion_state") in {"in_progress", "completed", "aborted"}
+                row.get("completion_state") in {"in_progress", "completed", "aborted", "failed"}
                 for row in old["sets"]
                 if not row.get("deleted_at")
             ):
                 raise TrainingError("已有执行记录的测量条件不可覆盖；请使用替换动作建立新条件")
+            from .anatomy import freeze_mapping
+            from .mapping_contract import is_versioned_mapping
+
+            mapping = old.get("reviewed_anatomy_snapshot")
+            snapshot = dict(normalized)
+            if is_versioned_mapping(mapping):
+                snapshot = self._anatomy_condition(snapshot)
+                freeze_mapping(mapping, old["catalog_id"], old["definition_version"], now,
+                               preserve_time=True, condition=snapshot)
+            if mapping is not None:
+                snapshot["reviewed_anatomy_snapshot"] = mapping
             self.conn.execute(
                 "UPDATE training_session_exercise SET condition_json=?,condition_key=?,comparability_status=?,revision=revision+1 WHERE id=?",
                 (
-                    json_text(normalized),
-                    normalized["condition_key"],
-                    normalized["comparability_status"],
+                    json_text(snapshot),
+                    snapshot["condition_key"],
+                    snapshot["comparability_status"],
                     session_exercise_id,
                 ),
             )
             self.conn.execute(
                 "UPDATE strength_set SET condition_json=?,condition_key=?,comparability_status=?,load_basis=?,side=?,range_of_motion=?,repetition_semantics=?,revision=revision+1,available_at=? WHERE session_exercise_id=? AND deleted_at IS NULL",
                 (
-                    json_text(normalized),
-                    normalized["condition_key"],
-                    normalized["comparability_status"],
-                    normalized["load_basis"],
-                    normalized.get("side"),
-                    normalized.get("rom_protocol"),
-                    normalized.get("repetition_semantics"),
+                    json_text(snapshot),
+                    snapshot["condition_key"],
+                    snapshot["comparability_status"],
+                    snapshot["load_basis"],
+                    snapshot.get("side"),
+                    snapshot.get("rom_protocol"),
+                    snapshot.get("repetition_semantics"),
                     now,
                     session_exercise_id,
                 ),
@@ -3124,12 +3190,15 @@ class TrainingService:
                         base_revision=row["revision"],
                         event_id=_uuid(eid, "skip:" + str(row["id"])),
                     )
+            # Replacing the action does not by itself replace the stated goal.
+            prior = old.get("planned") or {}
+            inherited_goals = {key: prior[key] for key in OUTCOME_PLAN_FIELDS if key in prior}
             self._insert_exercise(
                 old["session_id"],
                 identity,
                 exercise_id,
                 snapshot,
-                normalized,
+                {**inherited_goals, **normalized},
                 old["position"] + 1,
                 replaced_from=old["catalog_id"],
                 reason=reason,

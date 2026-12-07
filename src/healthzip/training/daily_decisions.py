@@ -9,6 +9,8 @@ from healthzip.science.contracts import instant
 from healthzip.science.semantics import flatten_record
 from healthzip.science.strength import _completed, progression_candidate
 
+from .ontology import progression_domain_refusal
+
 VERSION = "daily-set-options-1.0.0"
 STRATEGIES = ("double_progression", "heavier_lower_reps", "repetition_progression")
 
@@ -107,8 +109,11 @@ def option(record, history, target, loads, strategy, authority, context, *, targ
                 "data_status": status, "value": value, "reason_codes": extra.pop("reasons", []),
                 "candidate_applicability": check, **extra}
 
-    metric = emit(None, "insufficient", reasons=reasons) if reasons else progression_candidate(
-        code, [row], evaluated_context, check, emit, require_protocol=False)
+    if reasons:
+        refusal = progression_domain_refusal(context, as_of=context.get("as_of"))
+        metric = emit(None, "insufficient", reasons=([refusal] if refusal else []) + reasons)
+    else:
+        metric = progression_candidate(code, [row], evaluated_context, check, emit, require_protocol=False)
     value = metric.get("value") or {}
     trial = value.get("task_trial") or {}
     load = value.get("next_load") if code == 25 else trial.get("load_value")

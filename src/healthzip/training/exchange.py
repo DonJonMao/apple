@@ -14,6 +14,7 @@ import json
 from pathlib import Path
 from uuid import NAMESPACE_URL, uuid5
 
+from .ontology import validate_scoped_goals
 from .semantics import TrainingError, json_text, timestamp
 from .service import TrainingService
 
@@ -141,6 +142,7 @@ def export_training(repo, path, *, session_ids=None, format=None) -> Path:
             "equipment_json",
             "set_uuid",
             "source_revision",
+            "available_at",
             "planned_json",
             "deleted_at",
             "reference_declared_at",
@@ -173,6 +175,7 @@ def export_training(repo, path, *, session_ids=None, format=None) -> Path:
                                 "equipment_json": json_text(machine),
                                 "set_uuid": row.get("set_uuid"),
                                 "source_revision": row.get("revision"),
+                                "available_at": row.get("available_at"),
                                 "planned_json": json_text(row.get("planned") or {}),
                                 "deleted_at": row.get("deleted_at"),
                                 "reference_declared_at": row.get("reference_declared_at"),
@@ -289,6 +292,7 @@ def _read_document(path):
                 **actual,
                 "set_uuid": record["set_uuid"],
                 "revision": int(record["source_revision"]),
+                "available_at": record.get("available_at") or None,
                 "planned": json.loads(record["planned_json"] or "{}"),
                 "condition": instance["condition"],
                 "deleted_at": record.get("deleted_at") or None,
@@ -386,6 +390,7 @@ def _catalog(svc, data):
                 else "private_exchange",
                 "scientific_review": {"status": "unreviewed", "source_ids": []},
                 "muscle_participation_proposals": [],
+                "reviewed_anatomy": None,
             }
             svc.conn.execute(
                 "INSERT INTO exercise_catalog(exercise_id,definition_version,owner_id,name,definition_json,custom,active,created_at) VALUES(?,?,?,?,?,?,1,?)",
@@ -529,6 +534,37 @@ def _import_legacy_rows(svc, rows, session_id, source_name):
     return inserted
 
 
+def _import_instance(svc, session, instance, source_name):
+    identity = instance["id"]
+    condition = instance.get("condition") or json.loads(instance["condition_json"])
+    planned = instance.get("planned") or json.loads(instance.get("planned_json") or "{}")
+    definition = instance.get("definition_snapshot") or instance.get("exercise")
+    anatomy = condition.get("reviewed_anatomy_snapshot")
+    if anatomy is not None:
+        from .anatomy import freeze_mapping
+
+        for row in instance.get("sets", []):
+            if not row.get("available_at"):
+                raise TrainingError("历史肌肉关系缺少原组可见时间")
+            freeze_mapping(anatomy, instance["catalog_id"], instance["definition_version"],
+                           row["available_at"], preserve_time=True, condition=condition)
+
+    def apply(current, event_id, now):
+        # Preserve the plan and append a local availability event without
+        # reopening an ended session or claiming its source-time visibility.
+        svc._insert_exercise(
+            session["id"], identity, instance["catalog_id"], condition, planned,
+            instance.get("position", 0), instance["definition_version"],
+            instance.get("replaced_from_exercise_id"), instance.get("replacement_reason"),
+            exercise_snapshot=definition, bound_at=now, preserve_anatomy_time=True,
+        )
+        return svc.get_session_exercise(identity)
+
+    return svc._mutate("import_exercise", "session_exercise", identity,
+                       {"source": source_name, "condition": condition, "planned": planned}, apply,
+                       event_id=_id(source_name, "exercise", identity))
+
+
 def import_training(repo, path, *, source_name="training_file") -> dict:
     data = _read(path)
     if data.get("legacy_csv"):
@@ -561,98 +597,61 @@ def import_training(repo, path, *, source_name="training_file") -> dict:
                 if existing:
                     session = svc.get_session(identity)
                 else:
-                    template = exported.get("plan_snapshot") or json.loads(
+                    plan = exported.get("plan_snapshot") or json.loads(
                         exported.get("plan_snapshot_json") or "null"
-                    )
-                    template_id = None
-                    if template:
-                        template_id = template["id"]
-                        version = int(template.get("version") or template["current_version"])
+                    ) or {}
+                    template_id, version = plan.get("id"), None
+                    if template_id:
+                        owner = svc.conn.execute("SELECT user_id FROM training_template WHERE id=?",
+                                                 (template_id,)).fetchone()
+                        if owner and owner["user_id"] != svc.user_id:
+                            raise TrainingError("导入模板身份与当前用户不一致")
+                        version = int(plan.get("version") or plan["current_version"])
+                        template_content = svc._template_content(
+                            plan["items"], validate_scoped_goals(plan.get("template_goals"))
+                        )
                         original = svc.conn.execute(
                             "SELECT items_json FROM training_template_version WHERE template_id=? AND version=?",
                             (template_id, version),
                         ).fetchone()
-                        if original and json.loads(original[0]) != template["items"]:
+                        if original and json.loads(original[0]) != template_content:
                             raise TrainingError("模板版本内容冲突，不能覆盖原模板")
                         svc.conn.execute(
                             "INSERT OR IGNORE INTO training_template(id,user_id,name,current_version,created_at) VALUES(?,?,?,?,?)",
-                            (template_id, svc.user_id, template["name"], version, timestamp()),
+                            (template_id, svc.user_id, plan["name"], version, timestamp()),
                         )
                         svc.conn.execute(
                             "INSERT OR IGNORE INTO training_template_version(template_id,version,name,items_json,created_at) VALUES(?,?,?,?,?)",
                             (
                                 template_id,
                                 version,
-                                template["name"],
-                                json_text(template["items"]),
+                                plan["name"],
+                                json_text(template_content),
                                 timestamp(),
                             ),
                         )
-                    slots = exported.get("plan_slots") or (template or {}).get("client_plan_slots")
+                    slots = exported.get("plan_slots") or plan.get("client_plan_slots")
                     session = svc.start_session(
                         exported.get("name") or "导入训练",
                         session_id=identity,
                         started_at=exported["started_at"],
                         template_id=template_id,
-                        template_version=version if template_id else None,
+                        template_version=version,
                         populate_template=False,
                         client_plan_slots=slots,
+                        session_goals=plan.get("session_goals"),
                         event_id=_id(source_name, "session", identity),
                     )
                 for instance in exported.get("exercises", []):
                     instance_id = instance["id"]
                     current = svc.conn.execute(
-                        "SELECT id FROM training_session_exercise WHERE id=? AND user_id=?",
+                        "SELECT session_id FROM training_session_exercise WHERE id=? AND user_id=?",
                         (instance_id, svc.user_id),
                     ).fetchone()
                     if not current:
-                        source_condition = instance.get("condition") or json.loads(
-                            instance["condition_json"]
-                        )
-                        anatomy = source_condition.get("reviewed_anatomy_snapshot")
-                        if anatomy is not None:
-                            from .anatomy import freeze_mapping
-
-                            for source_row in instance.get("sets", []):
-                                if not source_row.get("available_at"):
-                                    raise TrainingError("历史肌肉关系缺少原组可见时间")
-                                freeze_mapping(
-                                    anatomy,
-                                    instance["catalog_id"],
-                                    instance["definition_version"],
-                                    source_row["available_at"],
-                                    preserve_time=True,
-                                    condition=source_condition,
-                                )
-                        # Import into an ended session is a historical correction,
-                        # represented explicitly, rather than reopening the UI session.
-                        svc._insert_exercise(
-                            session["id"],
-                            instance_id,
-                            instance["catalog_id"],
-                            source_condition,
-                            instance.get("planned")
-                            or json.loads(instance.get("planned_json") or "{}"),
-                            instance.get("position", 0),
-                            instance["definition_version"],
-                            instance.get("replaced_from_exercise_id"),
-                            instance.get("replacement_reason"),
-                            preserve_anatomy_time=True,
-                        )
-                        frozen_definition = instance.get("definition_snapshot") or instance.get(
-                            "exercise"
-                        )
-                        if frozen_definition:
-                            if (
-                                frozen_definition.get("exercise_id") != instance["catalog_id"]
-                                or frozen_definition.get("definition_version")
-                                != instance["definition_version"]
-                            ):
-                                raise TrainingError("历史动作快照身份与版本不一致")
-                            svc.conn.execute(
-                                "UPDATE training_session_exercise SET definition_snapshot_json=? WHERE id=?",
-                                (json_text(frozen_definition), instance_id),
-                            )
+                        _import_instance(svc, session, instance, source_name)
+                    elif current["session_id"] != session["id"]:
+                        raise TrainingError("导入动作身份与已有场次不一致")
                     for row in instance.get("sets", []):
                         source_uuid = row["set_uuid"]
                         payload = _payload(row)

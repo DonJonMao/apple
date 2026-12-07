@@ -111,7 +111,7 @@ def selection(svc, session, instance, row, now, origin):
         "session_id": session["id"], "session_uuid": session["session_uuid"],
         "session_exercise_id": instance["id"], "condition": instance["condition"],
         "task_id": analysis_task(row)["task_id"], "set_uuid": row["set_uuid"],
-        "target_version": svc.targets_from_instance(instance)["revision"],
+        "target_version": svc.targets_from_instance(instance, session=session)["revision"],
         "selected_target": row.get("planned") or {},
         "template_id": session.get("template_id"), "template_version": session.get("template_version"),
         "declared_at": now, "state": "designated"}

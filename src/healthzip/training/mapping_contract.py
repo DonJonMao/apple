@@ -1,263 +1,169 @@
-"""Candidate, review, freeze and revocation gates for exercise mappings."""
-
-from __future__ import annotations
+"""Versioned exercise participation contracts shared by review and snapshot binding."""
 
 from copy import deepcopy
 from datetime import datetime
-from typing import Any
+from math import isfinite
 
-from .ontology import CONDITION_KEYS, PARTICIPATION_ROLES, muscle_target_ids
+from .ontology import PARTICIPATION_ROLES, muscle_target_ids
 from .semantics import TrainingError, json_text, timestamp
 
 MAPPING_SCHEMA_VERSION = "exercise-muscle-participation-1.0.0"
-REVIEW_STATUSES = {
-    "proposed", "unreviewed", "in_review", "under_review", "approved", "rejected", "revoked", "expired"
+REVIEW_STATUSES = {"proposed", "unreviewed", "in_review", "approved", "rejected", "revoked", "expired"}
+RIGHTS_STATUSES = {"approved_for_product", "cleared_for_candidate", "unresolved", "restricted"}
+EVIDENCE_TYPES = {"anatomy", "exercise_biomechanics", "emg_context", "product_record", "proposal_only", "unknown"}
+USAGE_SCOPES = {"local_noncommercial", "commercial"}
+CONDITION_ALIASES = {
+    "equipment": ("equipment_type", "equipment"),
+    "machine_model": ("machine_model",),
+    "bench_angle": ("bench_angle", "bench_angle_degrees"),
+    "grip": ("grip",),
+    "grip_width": ("grip_width",),
+    "grip_orientation": ("grip_orientation",),
+    "stance": ("stance",),
+    "rom": ("rom_protocol", "rom", "range_of_motion"),
+    "body_position": ("body_position",),
+    "laterality": ("laterality",),
+    "load_basis": ("load_basis",),
+    "execution": ("execution", "execution_version"),
+    "exercise_version": ("definition_version", "exercise_version"),
 }
-RIGHTS_STATUSES = {
-    "approved_for_product", "cleared_for_candidate", "candidate_only", "unresolved", "restricted"
-}
-EVIDENCE_TYPES = {
-    "anatomy", "exercise_biomechanics", "emg_context", "product_record", "proposal_only", "unknown"
-}
+MECHANICAL_SETTINGS = {"bench_angle", "grip", "grip_width", "grip_orientation", "stance", "body_position", "execution"}
 
 
-def _required_text(value: Any, field: str) -> str:
-    if not isinstance(value, str) or not value.strip():
-        raise TrainingError(f"映射字段 {field} 必须是非空文本")
-    return value.strip()
+def _text(value):
+    return isinstance(value, str) and bool(value.strip())
 
 
-def _json_equal(left: Any, right: Any) -> bool:
-    return json_text(left) == json_text(right)
+def _version(value):
+    return (type(value) is int and value > 0) or _text(value)
 
 
-def _condition_value(condition: dict, key: str) -> Any:
-    aliases = {
-        "equipment": ("equipment", "equipment_type"),
-        "machine_model": ("machine_model", "machine"),
-        "bench_angle": ("bench_angle", "angle", "bench_angle_degrees"),
-        "grip": ("grip", "grip_orientation"),
-        "grip_width": ("grip_width",),
-        "grip_width_orientation": ("grip_width_orientation", "grip_width", "grip_orientation", "grip"),
-        "grip_orientation": ("grip_orientation", "grip"),
-        "stance": ("stance",),
-        "rom": ("rom", "rom_protocol", "range_of_motion"),
-        "body_position": ("body_position",),
-        "laterality": ("laterality", "side"),
-        "unilateral_bilateral": ("unilateral_bilateral", "laterality", "side"),
-        "load_basis": ("load_basis",),
-        "execution": ("execution", "execution_version"),
-        "exercise_execution_version": ("exercise_execution_version", "execution", "execution_version"),
-        "exercise_version": ("exercise_version", "definition_version"),
-    }
-    for candidate in aliases.get(key, (key,)):
-        if candidate in condition:
-            return condition[candidate]
-    return None
+def mapping_identity(mapping):
+    """Canonical key for an immutable version in the existing training event ledger."""
+    if (not isinstance(mapping, dict) or not _text(mapping.get("mapping_id"))
+            or not _version(mapping.get("mapping_version"))):
+        raise TrainingError("映射缺少 mapping_id 或 mapping_version")
+    return json_text([mapping["mapping_id"], str(mapping["mapping_version"])])
 
 
-def applicability_matches(mapping: dict, condition: dict | None) -> bool | None:
-    """Return True, False, or unknown when a condition is not recorded."""
+def is_versioned_mapping(value):
+    return isinstance(value, dict) and bool({
+        "mapping_schema_version", "mapping_version", "exercise_definition_version",
+        "target_id", "participation_role", "applicability_conditions", "participations",
+    }.intersection(value))
 
-    restrictions = mapping.get("applicability_conditions") or {}
-    if not isinstance(restrictions, dict):
-        raise TrainingError("映射适用条件必须是对象")
-    condition = condition or {}
-    unknown = False
+
+def _condition_value(condition, key):
+    if key in MECHANICAL_SETTINGS and condition.get("settings_confirmed") is not True:
+        return None
+    if key == "load_basis" and condition.get("load_basis_confirmed") is not True:
+        return None
+    places = [condition]
+    if key in MECHANICAL_SETTINGS and isinstance(condition.get("settings"), dict):
+        places.append(condition["settings"])
+    observed = [values[name] for values in places for name in CONDITION_ALIASES[key] if name in values]
+    if key == "laterality":
+        if condition.get("side") in ("left", "right"):
+            observed.append("unilateral")
+        elif condition.get("side") == "both" and condition.get("repetition_semantics") == "simultaneous":
+            observed.append("bilateral")
+    if not observed or not all(_known(value) and value == observed[0] for value in observed):
+        return None
+    return observed[0]
+
+
+def _known(value):
+    if isinstance(value, str):
+        return bool(value.strip()) and value.strip().lower() not in {"any", "unknown", "unresolved"}
+    return type(value) is int or type(value) is float and isfinite(value)
+
+
+def resolve_mapping_applicability(mapping, condition):
+    """An unknown restriction or unrecorded operating condition cannot match."""
+    restrictions = mapping.get("applicability_conditions")
+    if not isinstance(restrictions, dict) or not restrictions or not isinstance(condition, dict):
+        return {"status": "unresolved", "reason": "mapping_condition_missing"}
+    missing = False
     for key, expected in restrictions.items():
-        if key not in CONDITION_KEYS:
+        if key not in CONDITION_ALIASES:
             raise TrainingError(f"未知映射适用条件: {key}")
-        if expected in (None, "", "unknown", "any"):
-            continue
         actual = _condition_value(condition, key)
-        if actual in (None, "", "unknown"):
-            unknown = True
-        elif not _json_equal(actual, expected):
-            return False
-    return None if unknown else True
-
-
-def resolve_mapping_applicability(mapping: dict, condition: dict | None) -> dict:
-    """Expose the analysis-facing unknown boundary for missing or mismatched conditions."""
-
-    matched = applicability_matches(mapping, condition)
-    if matched is True:
-        return {"status": "applicable", "reason": None}
-    if matched is False:
-        return {"status": "unknown", "reason": "mapping_condition_mismatch"}
-    return {"status": "unresolved", "reason": "mapping_condition_missing"}
+        if not _known(actual) or not _known(expected):
+            missing = True
+        elif actual != expected:
+            return {"status": "unknown", "reason": "mapping_condition_mismatch"}
+    if missing:
+        return {"status": "unresolved", "reason": "mapping_condition_missing"}
+    return {"status": "applicable", "reason": None}
 
 
 def validate_candidate_mapping(
-    mapping: dict,
-    exercise_id: str,
-    definition_version: int,
-    *,
-    condition: dict | None = None,
-    require_approval: bool = False,
-) -> dict:
-    """Validate the versioned Phase 1 mapping contract without promotion."""
-
-    if not isinstance(mapping, dict):
-        raise TrainingError("候选映射必须是对象")
+    mapping, exercise_id, definition_version, *, require_approval=False, historical=False,
+):
+    """Check shape and declared scope. A service verifies source rights before approval."""
+    mapping_identity(mapping)
     result = deepcopy(mapping)
     result.setdefault("mapping_schema_version", MAPPING_SCHEMA_VERSION)
     if result["mapping_schema_version"] != MAPPING_SCHEMA_VERSION:
         raise TrainingError("映射合同版本不受支持")
-    for field in ("mapping_id", "exercise_id", "participation_role", "evidence_type", "rights_status", "review_status"):
-        _required_text(result.get(field), field)
-    if result["exercise_id"] != exercise_id:
+    if not _text(result.get("exercise_id")) or result["exercise_id"] != exercise_id:
         raise TrainingError("映射动作身份不匹配")
-    if result.get("exercise_definition_version") != definition_version:
+    exercise_version = result.get("exercise_definition_version")
+    if type(exercise_version) is not int or exercise_version < 1 or exercise_version != definition_version:
         raise TrainingError("映射动作定义版本不匹配")
-    version = result.get("mapping_version")
-    if isinstance(version, bool) or version in (None, ""):
-        raise TrainingError("映射缺少 mapping_version")
-    if result["participation_role"] not in PARTICIPATION_ROLES:
-        raise TrainingError("映射参与角色不合法")
-    target_id = result.get("target_id")
-    if target_id is not None and target_id not in muscle_target_ids():
-        raise TrainingError("映射 target_id 不在稳定 Muscle Target 注册表")
-    if result["participation_role"] == "unknown" and target_id is not None:
-        raise TrainingError("unknown 映射不能携带已确定的 target_id")
-    if result["participation_role"] != "unknown" and not target_id:
+    for field, options in (
+        ("participation_role", PARTICIPATION_ROLES), ("evidence_type", EVIDENCE_TYPES),
+        ("rights_status", RIGHTS_STATUSES), ("review_status", REVIEW_STATUSES),
+    ):
+        if not _text(result.get(field)) or result[field] not in options:
+            raise TrainingError(f"映射 {field} 不合法")
+    if "target_id" not in result:
+        raise TrainingError("映射缺少 target_id")
+    target = result["target_id"]
+    if target is None and result["participation_role"] != "unknown":
         raise TrainingError("非 unknown 映射必须提供 target_id")
+    if target is not None and (not _text(target) or target not in muscle_target_ids(include_retired=historical)):
+        raise TrainingError("映射 target_id 不在稳定 Muscle Target 注册表")
     conditions = result.get("applicability_conditions")
-    if not isinstance(conditions, dict):
-        raise TrainingError("映射缺少 applicability_conditions")
-    for key in conditions:
-        if key not in CONDITION_KEYS:
-            raise TrainingError(f"未知映射适用条件: {key}")
-    evidence_refs = result.get("evidence_refs")
-    if not isinstance(evidence_refs, list):
-        raise TrainingError("映射 evidence_refs 必须是列表")
-    if any(not isinstance(item, (str, dict)) or not item for item in evidence_refs):
-        raise TrainingError("映射 evidence_refs 含有无效引用")
-    if result["evidence_type"] not in EVIDENCE_TYPES:
-        raise TrainingError("映射 evidence_type 不合法")
-    if result["rights_status"] not in RIGHTS_STATUSES:
-        raise TrainingError("映射 rights_status 不合法")
-    if result["review_status"] not in REVIEW_STATUSES:
-        raise TrainingError("映射 review_status 不合法")
-    for field in ("reviewer_id", "reviewed_at", "effective_from", "effective_to"):
+    if not isinstance(conditions, dict) or conditions.keys() - CONDITION_ALIASES.keys():
+        raise TrainingError("映射 applicability_conditions 缺失或包含未知字段")
+    if any(value is not None and not _known(value) for value in conditions.values()):
+        raise TrainingError("映射适用条件必须是已知值或 null")
+    refs = result.get("evidence_refs")
+    if not isinstance(refs, list) or any(
+        not isinstance(ref, dict) or not _text(ref.get("source_id")) or not _text(ref.get("locator"))
+        for ref in refs
+    ):
+        raise TrainingError("映射 evidence_refs 必须包含来源 ID 与定位")
+    if "reviewer_id" not in result or (result["reviewer_id"] is not None and not _text(result["reviewer_id"])):
+        raise TrainingError("映射缺少或包含无效 reviewer_id")
+    for field in ("reviewed_at", "effective_from", "effective_to", "available_at"):
         if field not in result:
             raise TrainingError(f"映射缺少 {field}")
-    reviewed_at = timestamp(result["reviewed_at"]) if result.get("reviewed_at") else None
-    effective_from = timestamp(result["effective_from"]) if result.get("effective_from") else None
-    effective_to = timestamp(result["effective_to"]) if result.get("effective_to") else None
-    if effective_to and effective_from and datetime.fromisoformat(effective_to) < datetime.fromisoformat(effective_from):
+        if result[field] is not None:
+            result[field] = timestamp(result[field])
+    start, end = result["effective_from"], result["effective_to"]
+    if start and end and datetime.fromisoformat(end) <= datetime.fromisoformat(start):
         raise TrainingError("映射有效期顺序不合法")
-    if condition is not None:
-        result["applicability_status"] = applicability_matches(result, condition)
-        if result["applicability_status"] is False:
-            raise TrainingError("映射适用条件与动作条件不匹配")
-    else:
-        result.setdefault("applicability_status", "unresolved")
-    if require_approval:
-        if result["review_status"] != "approved":
-            raise TrainingError("只有 approved 映射可以冻结")
-        if not result.get("reviewer_id") or not reviewed_at:
-            raise TrainingError("approved 映射必须有 reviewer_id 和 reviewed_at")
-        if not evidence_refs:
-            raise TrainingError("approved 映射必须有 evidence_refs")
+    if require_approval and result["review_status"] != "approved":
+        raise TrainingError("只有 approved 映射可以冻结")
+    if result["review_status"] == "approved":
+        if not result["reviewer_id"] or not result["reviewed_at"] or not start or not result["available_at"]:
+            raise TrainingError("approved 映射需要审核者、审核时间、有效时间和可见时间")
+        if not refs or any(not _text(ref.get("version_id")) or not _text(ref.get("span_id")) for ref in refs):
+            raise TrainingError("approved 映射必须引用可定位的来源版本和片段")
         if result["rights_status"] != "approved_for_product":
             raise TrainingError("rights unresolved 的映射不能进入生产冻结")
-        if not effective_from:
-            raise TrainingError("approved 映射必须有 effective_from")
-        if result.get("applicability_status") is None:
-            raise TrainingError("映射适用条件未确定，不能冻结")
-    result.update(reviewed_at=reviewed_at, effective_from=effective_from, effective_to=effective_to)
+        if not _text(result.get("usage_scope")) or result["usage_scope"] not in USAGE_SCOPES:
+            raise TrainingError("approved 映射需要登记已核对的许可用途")
+        if not _text(result.get("review_event_id")):
+            raise TrainingError("approved 映射必须保存审核事件 review_event_id")
+        if "equipment" not in conditions or "rom" not in conditions or not all(map(_known, conditions.values())):
+            raise TrainingError("approved 映射必须明确器械、ROM 及所有适用条件")
+        evidence = result["evidence_type"]
+        if evidence in {"proposal_only", "unknown"} or (
+            result["participation_role"] in {"direct", "indirect"}
+            and evidence not in {"anatomy", "exercise_biomechanics"}
+        ):
+            raise TrainingError("此证据类型不能批准选定的参与角色")
     return result
-
-
-def review_candidate_mapping(
-    mapping: dict,
-    *,
-    reviewer_id: str,
-    reviewed_at: str,
-    decision: str,
-    rights_status: str,
-    evidence_refs: list,
-    effective_from: str | None = None,
-    effective_to: str | None = None,
-    condition: dict | None = None,
-) -> dict:
-    """Apply an explicit review decision. No catalog proposal is changed here."""
-
-    if decision not in {"approved", "rejected", "in_review"}:
-        raise TrainingError("审核 decision 不合法")
-    result = deepcopy(mapping)
-    result.update(
-        review_status=decision,
-        reviewer_id=reviewer_id,
-        reviewed_at=reviewed_at,
-        rights_status=rights_status,
-        evidence_refs=deepcopy(evidence_refs),
-        effective_from=effective_from,
-        effective_to=effective_to,
-    )
-    return validate_candidate_mapping(
-        result,
-        result.get("exercise_id"),
-        result.get("exercise_definition_version"),
-        condition=condition,
-        require_approval=decision == "approved",
-    )
-
-
-def revoke_mapping(mapping: dict, *, reviewer_id: str, revoked_at: str, reason: str) -> dict:
-    """Return a revoked copy and leave all historical snapshots untouched."""
-
-    if mapping.get("review_status") != "approved":
-        raise TrainingError("只有 approved 映射可以撤销")
-    if not reason or not reason.strip():
-        raise TrainingError("撤销必须记录原因")
-    result = deepcopy(mapping)
-    result.update(
-        review_status="revoked",
-        reviewer_id=_required_text(reviewer_id, "reviewer_id"),
-        reviewed_at=timestamp(revoked_at),
-        effective_to=timestamp(revoked_at),
-        revocation_reason=reason.strip(),
-    )
-    return result
-
-
-def mapping_is_countable(mapping: dict, *, condition: dict | None = None) -> bool:
-    """Only approved direct/indirect mappings can contribute to exposure counts."""
-
-    if mapping.get("review_status") != "approved":
-        return False
-    if mapping.get("rights_status") != "approved_for_product":
-        return False
-    if mapping.get("participation_role") not in {"direct", "indirect"}:
-        return False
-    status = applicability_matches(mapping, condition) if condition is not None else mapping.get("applicability_status")
-    return status is True
-
-
-def count_exposure_sets(mappings: list[dict], *, condition: dict | None = None) -> dict:
-    """Count one completed set once while preserving target-level labels."""
-
-    direct = []
-    indirect = []
-    unknown = []
-    for mapping in mappings:
-        target_id = mapping.get("target_id")
-        if not mapping_is_countable(mapping, condition=condition):
-            if mapping.get("participation_role") == "context_only":
-                continue
-            if target_id and target_id not in unknown:
-                unknown.append(target_id)
-            continue
-        role = mapping["participation_role"]
-        target = direct if role == "direct" else indirect
-        if target_id and target_id not in target:
-            target.append(target_id)
-    return {
-        "direct_targets": sorted(direct),
-        "indirect_targets": sorted(indirect),
-        "unknown_targets": sorted(unknown),
-        "countable_set_count": 1 if direct or indirect else 0,
-        "mapping_status": "approved" if direct or indirect else "mapping_not_approved",
-    }

@@ -72,7 +72,7 @@ def _inputs(repo, request, analysis, *, visible_at=None, selected_task=None):
             if instance:
                 exercise_id = instance["catalog_id"]
                 selected_instance = {"condition": instance["condition"],
-                    "targets": service.targets_from_instance(instance),
+                    "targets": service.targets_from_instance(instance, session=session),
                     "deleted_at": instance.get("deleted_at"), "replaced_by": instance.get("replaced_by_instance_id")}
         except ValueError:
             selected_instance = {"unavailable": True}

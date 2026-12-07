@@ -18,6 +18,7 @@ from healthzip.advice import build_advice_context
 from healthzip.analytics.v13 import snapshot
 from healthzip.science.contracts import canonical_hash, instant
 from healthzip.science.engine import evaluate_subset
+from healthzip.training.ontology import OUTCOME_PLAN_FIELDS, progression_domain_refusal
 from healthzip.training.semantics import numeric
 from healthzip.training.service import TrainingError, TrainingService
 from healthzip.workflows import WorkflowRequest, run_workflow
@@ -177,12 +178,15 @@ def _recent_related_training(svc, instance, cutoff, window_days):
 def _validate_freeze(repo, svc, advice, revision, context_id, settings, knowledge_root, knowledge):
     instance = svc.get_session_exercise(advice["instance"]["id"])
     session = svc.get_session(instance["session_id"])
+    context = advice["context"]
     if (input_version(repo, context_id) != revision
             or _instance_state(instance) != _instance_state(advice["instance"])
             or _session_state(session) != _session_state(advice["session"])
             or session.get("session_status") not in {"draft", "in_progress", "paused"}
             or session.get("deleted_at") or instance.get("deleted_at") or instance.get("replaced_by_instance_id")
             or equipment_loads(repo, instance) != settings
+            or progression_domain_refusal(context, as_of=context["as_of"])
+            != progression_domain_refusal(context, as_of=datetime.now(timezone.utc).isoformat())
             or knowledge_signature(knowledge_root) != knowledge):
         raise ValueError("concurrent_current_advice_inputs_changed_retry_required")
 
@@ -265,6 +269,10 @@ def current_advice(repo, instance_id, *, context_id=None, window_days=30, baseli
     history_dependency.pop("selection_hash", None)
     current_context = {k: v for k, v in advice["context"].items()
                        if k in {"profile_revision", "profile_provenance", "task_id", "protocol", "current_session_observations"}}
+    goals = {field: advice["context"][field] for field in OUTCOME_PLAN_FIELDS if field in advice["context"]}
+    if "outcome_selection" in goals:
+        goals["outcome_progression_refusal"] = progression_domain_refusal(goals, as_of=cutoff)
+    current_context.update(goals)
     signature = canonical_hash({"version": VERSION, "instance": instance, "session": _session_state(advice["session"]), "history": history_dependency,
         "body": background, "symptom_reports": symptom_reports,
         "recent_training": recent_training, "context": current_context,
@@ -367,6 +375,7 @@ def current_advice(repo, instance_id, *, context_id=None, window_days=30, baseli
         "dated_symptom_observations": symptom_reports,
         "source_report_id": source_report_id, "source_report_mapping": source_report_mapping,
         "settings": settings, "knowledge_signature": knowledge,
+        **goals,
         "unknown": [] if groups else ["尚无未开始的目标组；仍可自由记录，事实展示不要求模板或计划。"]}
     payload["daily_decisions"].update(body_context=payload["body"], recent_related_training=recent_training,
         current_targets=advice["effective_targets"], body_action_policy="facts_and_rule_applicability_only_no_state_to_load_mapping")

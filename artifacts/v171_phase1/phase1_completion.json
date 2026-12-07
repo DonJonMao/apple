@@ -8,7 +8,7 @@
   "formal_reviewed_mapping_count": 0,
   "candidate_dossier_count": 52,
   "candidate_exercise_count": 19,
-  "stable_muscle_target_count": 14,
+  "stable_muscle_target_count": 11,
   "outcome_domain_count": 9,
   "production_direct_indirect_counting_enabled": false,
   "production_claims_or_rules_added": false,
@@ -18,10 +18,12 @@
     "file_name": "40279_2024_2006_MOESM1_ESM.docx",
     "bytes": 65267,
     "sha256": "498e1d49e488485fdaa28fc86f4da91ffdcc4f5df7e48d22b547dda972e7eecb",
-    "local_path": "/tmp only; not committed",
+    "local_path": "isolated temporary download",
     "content_scope": "Supplementary File 1 PRISMA checklist; File 2 %1RM estimation table; File 3 nested four-level mixed-effects/ELPD-LOO details; File 4 included-study reference list",
     "covers_osm_1_to_4": true,
-    "production_authorization": false
+    "production_authorization": false,
+    "rights_status": "unresolved for the supplementary file and the OSM 2 adapted table",
+    "verification_receipt": "artifacts/v171_phase0/revision-20261206-02/swinton_m12_audit.md"
   },
   "deliverables": [
     "muscle_target_registry.json",
@@ -38,22 +40,155 @@
   ],
   "production_database_modified": false,
   "registry_versions": {
-    "muscle": "muscle-target-registry-1.0.0",
+    "muscle": "muscle-target-registry-1.1.0",
     "outcome": "outcome-domain-registry-1.0.0",
     "mapping": "exercise-muscle-participation-1.0.0"
   },
   "implementation_files": [
-    "src/healthzip/training/ontology.py",
-    "src/healthzip/training/mapping_contract.py",
+    "src/healthzip/advice.py",
+    "src/healthzip/science/strength.py",
+    "src/healthzip/training/__init__.py",
     "src/healthzip/training/anatomy.py",
-    "src/healthzip/training/service.py",
+    "src/healthzip/training/current.py",
+    "src/healthzip/training/daily_decisions.py",
     "src/healthzip/training/exchange.py",
-    "tests/training/test_v171_phase1_governance.py"
+    "src/healthzip/training/mapping_contract.py",
+    "src/healthzip/training/mapping_contract.schema.json",
+    "src/healthzip/training/muscle_target_registry.json",
+    "src/healthzip/training/ontology.py",
+    "src/healthzip/training/outcome_domain_registry.json",
+    "src/healthzip/training/reference.py",
+    "src/healthzip/training/service.py",
+    "src/healthzip/ui/current_training.py",
+    "src/healthzip/workflows/dependencies.py"
   ],
   "validation": {
-    "phase1_targeted_tests": "222 passed",
-    "full_pytest": "2909 passed, 1 failed (existing synthetic Apple import sleep-night assertion)",
-    "ruff": "passed for src app.py tests",
-    "failure_scope": "tests/integration/test_import_and_analysis.py::test_stream_import_persists_supported_data_and_is_idempotent; unrelated to Phase 1 files"
+    "phase1_and_related_tests": {
+      "passed": 335,
+      "failed": 0
+    },
+    "ruff": {
+      "command": ".venv/bin/ruff check --no-cache src app.py tests",
+      "status": "passed"
+    },
+    "full_pytest": {
+      "status": "completed_with_existing_failure",
+      "command": "NO_PROXY=127.0.0.1,localhost,::1 no_proxy=127.0.0.1,localhost,::1 python -m pytest -q --tb=short",
+      "execution": "All distinct collected tests distributed by file across 12 isolated source snapshots and temporary databases.",
+      "collected": 2944,
+      "passed": 2943,
+      "failed": 1,
+      "shards": [
+        {
+          "shard": 1,
+          "passed": 246,
+          "failed": 0
+        },
+        {
+          "shard": 2,
+          "passed": 246,
+          "failed": 0
+        },
+        {
+          "shard": 3,
+          "passed": 246,
+          "failed": 0
+        },
+        {
+          "shard": 4,
+          "passed": 246,
+          "failed": 0
+        },
+        {
+          "shard": 5,
+          "passed": 245,
+          "failed": 0
+        },
+        {
+          "shard": 6,
+          "passed": 245,
+          "failed": 0
+        },
+        {
+          "shard": 7,
+          "passed": 245,
+          "failed": 0
+        },
+        {
+          "shard": 8,
+          "passed": 245,
+          "failed": 0
+        },
+        {
+          "shard": 9,
+          "passed": 244,
+          "failed": 1
+        },
+        {
+          "shard": 10,
+          "passed": 245,
+          "failed": 0
+        },
+        {
+          "shard": 11,
+          "passed": 245,
+          "failed": 0
+        },
+        {
+          "shard": 12,
+          "passed": 245,
+          "failed": 0
+        }
+      ]
+    },
+    "baseline_failure": {
+      "commit": "bd421483b76543a77b414b4b902107d7a24bbfd7",
+      "test": "tests/integration/test_import_and_analysis.py::test_stream_import_persists_supported_data_and_is_idempotent",
+      "assertion": "result[\"sleep\"][\"nights\"] returned an empty list",
+      "reproduced": true
+    },
+    "git_diff_check": "passed"
+  },
+  "candidate_unresolved_target_count": 22,
+  "test_files": [
+    "tests/integration/test_v171_outcome_goals.py",
+    "tests/knowledge/test_v171_phase1_source_rights.py",
+    "tests/training/test_v171_phase1_governance.py"
+  ],
+  "review_storage": "existing private training_event ledger; no additional schema",
+  "delivery_parent_commit": "bd421483b76543a77b414b4b902107d7a24bbfd7",
+  "retired_target_identity_count": 4,
+  "delivery_changed_files": [
+    "artifacts/v171_phase1/README.md",
+    "artifacts/v171_phase1/candidate_mapping_dossiers.csv",
+    "artifacts/v171_phase1/mapping_contract.schema.json",
+    "artifacts/v171_phase1/muscle_target_registry.json",
+    "artifacts/v171_phase1/phase1_compatibility_matrix.csv",
+    "artifacts/v171_phase1/phase1_completion.json",
+    "artifacts/v171_phase1/rights_aware_evidence_matrix.csv",
+    "artifacts/v171_phase1/targeted_delta.md",
+    "docs/v171_phase1_completion.md",
+    "src/healthzip/advice.py",
+    "src/healthzip/science/strength.py",
+    "src/healthzip/training/__init__.py",
+    "src/healthzip/training/anatomy.py",
+    "src/healthzip/training/current.py",
+    "src/healthzip/training/daily_decisions.py",
+    "src/healthzip/training/exchange.py",
+    "src/healthzip/training/mapping_contract.py",
+    "src/healthzip/training/mapping_contract.schema.json",
+    "src/healthzip/training/muscle_target_registry.json",
+    "src/healthzip/training/ontology.py",
+    "src/healthzip/training/reference.py",
+    "src/healthzip/training/service.py",
+    "src/healthzip/ui/current_training.py",
+    "src/healthzip/workflows/dependencies.py",
+    "tests/integration/test_v171_outcome_goals.py",
+    "tests/knowledge/test_v171_phase1_source_rights.py",
+    "tests/training/test_v171_phase1_governance.py"
+  ],
+  "protected_local_paths": {
+    "production_databases": "No tests or migrations on production databases; file metadata matched.",
+    "user_materials": "Untracked file and PDF metadata matched. Commit includes only listed deliverables."
   }
 }

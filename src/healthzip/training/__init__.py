@@ -1,13 +1,9 @@
 """Local training records, explicit load semantics and auditable lifecycle."""
 
+from .anatomy import AnatomyReview
 from .mapping_contract import (
     MAPPING_SCHEMA_VERSION,
-    applicability_matches,
-    count_exposure_sets,
-    mapping_is_countable,
     resolve_mapping_applicability,
-    review_candidate_mapping,
-    revoke_mapping,
     validate_candidate_mapping,
 )
 from .ontology import (
@@ -40,12 +36,8 @@ __all__ = [
     "condition_snapshot",
     "load_change",
     "load_semantics",
+    "AnatomyReview",
     "MAPPING_SCHEMA_VERSION",
-    "applicability_matches",
-    "count_exposure_sets",
-    "mapping_is_countable",
-    "review_candidate_mapping",
-    "revoke_mapping",
     "resolve_mapping_applicability",
     "validate_candidate_mapping",
     "DOMAIN_EVIDENCE_STATUSES",

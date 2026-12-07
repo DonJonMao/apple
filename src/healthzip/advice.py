@@ -11,6 +11,8 @@ from healthzip.analytics.v13 import snapshot
 from healthzip.science import evaluate
 from healthzip.science.contracts import canonical_hash, finite, instant
 from healthzip.science.semantics import analysis_task, flatten_record
+from healthzip.training.ontology import OUTCOME_PLAN_FIELDS, progression_domain_refusal
+from healthzip.training.semantics import TrainingError
 from healthzip.training.service import TrainingService
 
 VERIFICATION = "在执行前指定参考组，记录实际重量、次数、RIR、动作质量与停止原因；不适合时可停止、改目标或结束动作。"
@@ -126,7 +128,23 @@ def build_advice_context(repo, session_id, session_exercise_id, selected_set_uui
                      if item["id"] == session_exercise_id and not item.get("deleted_at")), None)
     if instance is None:
         raise ValueError("所选动作在截止时点不可见或不属于该训练")
-    effective = svc.targets_from_instance(instance)
+    effective = svc.targets_from_instance(instance, session=session)
+    unavailable_outcome = False
+    # Retrospective observation access must not backdate the declared goal.
+    if retrospective and any(field in effective["targets"] for field in OUTCOME_PLAN_FIELDS):
+        try:
+            historical = svc.session_as_of(session_id, cutoff_time=cutoff.isoformat())
+        except TrainingError:
+            historical = {}
+        visible = next((item for item in historical.get("exercises", [])
+                        if item["id"] == session_exercise_id and not item.get("deleted_at")), None)
+        visible_plan = (visible or {}).get("planned") or {}
+        original = {key: value for key, value in (instance.get("planned") or {}).items()
+                    if key not in OUTCOME_PLAN_FIELDS}
+        original.update({key: visible_plan[key] for key in OUTCOME_PLAN_FIELDS if key in visible_plan})
+        unavailable_outcome = visible is None and "outcome_selection" in effective["targets"]
+        effective = svc.targets_from_instance({**instance, "planned": original},
+                                              session=historical if visible else None)
     selected = next((s for s in effective["sets"] if s["set_uuid"] == selected_set_uuid), None)
     if selected_set_uuid and selected is None:
         raise ValueError("所选目标已删除或不属于当前动作")
@@ -182,6 +200,16 @@ def build_advice_context(repo, session_id, session_exercise_id, selected_set_uui
                "generation_origin": generation_origin,
                "user_choice": "requested_strategy_review" if generation_origin == "explicit_strategy_request" and strategy else None,
                "protocol": task["protocol"]}
+    # Goal authority comes from the cutoff-visible plan, never the exercise
+    # label, equipment condition, a free-text scope or a default profile goal.
+    for field in OUTCOME_PLAN_FIELDS:
+        if field in effective["targets"]:
+            context[field] = effective["targets"][field]
+        else:
+            context.pop(field, None)
+    if unavailable_outcome:
+        # The later declaration cannot establish authority at this cutoff.
+        context["outcome_selection"] = None
     return {"records": baseline, "context": context, "session": session, "instance": instance,
             "effective_targets": effective, "selected_target": selected}
 
@@ -210,6 +238,10 @@ def current_use_status(repo, record):
     check = candidate_applicability(reference, advice["context"]["current_session_observations"])
     discussion = record["candidate"].get("discussion")
     reasons = list(check["reason_codes"]) if check["applicable"] is not True and not discussion else []
+    if record["candidate"].get("proposed_change", {}).get("load") is not None:
+        refusal = progression_domain_refusal(advice["context"], as_of=advice["context"]["as_of"])
+        if refusal:
+            reasons.append(refusal)
     if advice["context"]["unknown_current_observation_ids"]:
         if not discussion:
             reasons.append("current_observation_time_or_availability_unknown")
@@ -412,6 +444,9 @@ def _candidate_request(advice, available, strategy, followup_window, available_m
     records = [row for row in advice["records"]
                if cutoff - timedelta(days=365) <= instant(row["ended_at"]) <= cutoff]
     context = advice["context"]
+    goals = {field: context[field] for field in OUTCOME_PLAN_FIELDS if field in context}
+    if "outcome_selection" in goals:
+        goals["outcome_progression_refusal"] = progression_domain_refusal(context, as_of=cutoff.isoformat())
     return canonical_hash({
         "version": "candidate-request-1.6.0", "user_id": "local",
         "session": advice["session"]["session_uuid"], "instance": advice["instance"]["id"],
@@ -422,6 +457,7 @@ def _candidate_request(advice, available, strategy, followup_window, available_m
         "timezone": context["timezone"], "authority": authority["review_snapshot_sha256"],
         "discussion_evidence": discussion.get("source_explanation") if discussion else None,
         "discussion_targets": advice["effective_targets"] if discussion else None,
+        **goals,
     })
 
 

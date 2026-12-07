@@ -2,24 +2,301 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "healthzip.exercise-muscle-participation.v1.0",
   "type": "object",
-  "required": ["mapping_id", "mapping_version", "exercise_id", "exercise_definition_version", "target_id", "participation_role", "applicability_conditions", "evidence_refs", "evidence_type", "rights_status", "review_status", "reviewer_id", "reviewed_at", "effective_from", "effective_to"],
+  "required": [
+    "mapping_id",
+    "mapping_version",
+    "exercise_id",
+    "exercise_definition_version",
+    "target_id",
+    "participation_role",
+    "applicability_conditions",
+    "evidence_refs",
+    "evidence_type",
+    "rights_status",
+    "review_status",
+    "reviewer_id",
+    "reviewed_at",
+    "effective_from",
+    "effective_to",
+    "available_at"
+  ],
   "properties": {
-    "mapping_schema_version": {"const": "exercise-muscle-participation-1.0.0"},
-    "mapping_id": {"type": "string", "minLength": 1},
-    "mapping_version": {"type": ["string", "integer"]},
-    "exercise_id": {"type": "string", "minLength": 1},
-    "exercise_definition_version": {"type": "integer", "minimum": 1},
-    "target_id": {"type": ["string", "null"]},
-    "participation_role": {"enum": ["direct", "indirect", "context_only", "unknown"]},
-    "applicability_conditions": {"type": "object"},
-    "evidence_refs": {"type": "array"},
-    "evidence_type": {"enum": ["anatomy", "exercise_biomechanics", "emg_context", "product_record", "proposal_only", "unknown"]},
-    "rights_status": {"enum": ["approved_for_product", "cleared_for_candidate", "candidate_only", "unresolved", "restricted"]},
-    "review_status": {"enum": ["proposed", "unreviewed", "in_review", "under_review", "approved", "rejected", "revoked", "expired"]},
-    "reviewer_id": {"type": ["string", "null"]},
-    "reviewed_at": {"type": ["string", "null"]},
-    "effective_from": {"type": ["string", "null"]},
-    "effective_to": {"type": ["string", "null"]}
+    "mapping_schema_version": {
+      "const": "exercise-muscle-participation-1.0.0"
+    },
+    "mapping_id": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "mapping_version": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        {
+          "type": "integer",
+          "minimum": 1
+        }
+      ]
+    },
+    "exercise_id": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "exercise_definition_version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "target_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^muscle\\."
+    },
+    "participation_role": {
+      "enum": [
+        "direct",
+        "indirect",
+        "context_only",
+        "unknown"
+      ]
+    },
+    "applicability_conditions": {
+      "type": "object",
+      "propertyNames": {
+        "enum": [
+          "equipment",
+          "machine_model",
+          "bench_angle",
+          "grip",
+          "grip_width",
+          "grip_orientation",
+          "stance",
+          "rom",
+          "body_position",
+          "laterality",
+          "load_basis",
+          "execution",
+          "exercise_version"
+        ]
+      },
+      "additionalProperties": {
+        "type": [
+          "number",
+          "string",
+          "null"
+        ]
+      }
+    },
+    "evidence_refs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "source_id",
+          "locator"
+        ],
+        "properties": {
+          "source_id": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "locator": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "version_id": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "span_id": {
+            "type": "string",
+            "pattern": "\\S"
+          }
+        }
+      }
+    },
+    "evidence_type": {
+      "enum": [
+        "anatomy",
+        "emg_context",
+        "exercise_biomechanics",
+        "product_record",
+        "proposal_only",
+        "unknown"
+      ]
+    },
+    "rights_status": {
+      "enum": [
+        "approved_for_product",
+        "cleared_for_candidate",
+        "restricted",
+        "unresolved"
+      ]
+    },
+    "review_status": {
+      "enum": [
+        "approved",
+        "expired",
+        "in_review",
+        "proposed",
+        "rejected",
+        "revoked",
+        "unreviewed"
+      ]
+    },
+    "reviewer_id": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "reviewed_at": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    },
+    "effective_from": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    },
+    "effective_to": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    },
+    "available_at": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    },
+    "review_event_id": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "usage_scope": {
+      "enum": ["local_noncommercial", "commercial"]
+    },
+    "frozen_at": {
+      "type": "string",
+      "format": "date-time"
+    }
   },
-  "additionalProperties": true
+  "additionalProperties": true,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "participation_role": {
+            "enum": [
+              "direct",
+              "indirect",
+              "context_only"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "target_id": {
+            "type": "string",
+            "pattern": "\\S"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "review_status": {
+            "const": "approved"
+          }
+        }
+      },
+      "then": {
+        "required": ["review_event_id", "usage_scope"],
+        "properties": {
+          "reviewer_id": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "reviewed_at": {
+            "type": "string"
+          },
+          "effective_from": {
+            "type": "string"
+          },
+          "available_at": {
+            "type": "string"
+          },
+          "evidence_type": {
+            "enum": [
+              "anatomy",
+              "exercise_biomechanics",
+              "emg_context",
+              "product_record"
+            ]
+          },
+          "evidence_refs": {
+            "minItems": 1,
+            "items": {
+              "required": [
+                "version_id",
+                "span_id"
+              ]
+            }
+          },
+          "rights_status": {
+            "const": "approved_for_product"
+          },
+          "applicability_conditions": {
+            "required": [
+              "equipment",
+              "rom"
+            ],
+            "additionalProperties": {
+              "type": [
+                "number",
+                "string"
+              ],
+              "pattern": "\\S",
+              "not": {
+                "type": "string",
+                "pattern": "^\\s*([aA][nN][yY]|[uU][nN][kK][nN][oO][wW][nN]|[uU][nN][rR][eE][sS][oO][lL][vV][eE][dD])\\s*$"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "review_status": {"const": "approved"},
+          "participation_role": {"enum": ["direct", "indirect"]}
+        }
+      },
+      "then": {
+        "properties": {
+          "evidence_type": {"enum": ["anatomy", "exercise_biomechanics"]}
+        }
+      }
+    }
+  ]
 }
