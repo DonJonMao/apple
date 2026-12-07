@@ -1,0 +1,87 @@
+{
+  "included_in_official_performance_distribution": false,
+  "attempts": [
+    {
+      "stage": "shared original fixture",
+      "evidence": "The baseline personal-week backend reached controller line 424 and failed original_files_after == original_files while other workers opened the shared SQLite input.",
+      "correction": "Each run uses a SQLite backup from the same immutable input and an isolated backup of the public knowledge authority. The formal receipts compare input and raw-table fingerprints."
+    },
+    {
+      "stage": "initial browser expectation",
+      "evidence": "The baseline generation wait expected only the marker series. The frozen reader includes the line trace derived from frozen period points. The history test separately expected a label without its canonical date; a saved browser diagnostic showed the date in the real label.",
+      "correction": "Expected Plotly data includes the frozen line. The chooser resolves the canonical history catalogue row and generates the exact displayed label, while the published report and chart are still checked."
+    },
+    {
+      "stage": "first aligned pressure browser run after marker and label fixes",
+      "browser_driver_sha256": "9be183a614a47838d4fdbaa150eaf6685c405daadfa9a324259185a2e5140f3f",
+      "selected_run_scope": "The completed personal-week and personal-month observations retain this driver revision. Pressure reruns use the next driver revision.",
+      "cases": [
+        {
+          "version": "baseline",
+          "scale": "100k",
+          "period": "week",
+          "wait": "30 s next Generate button readiness",
+          "interactive_ms_first_completed_sample": 174683.29999542236,
+          "first_fact_ms_first_completed_sample": 146883.59999847412,
+          "facts_and_trend_ms_first_completed_sample": 174518.5,
+          "saved_dom": {"active_report_marker_count": 1, "plot_count": 1, "stale_elements": 0, "generate_button_present_and_enabled": true, "streamlit_exception_count": 0}
+        },
+        {
+          "version": "baseline",
+          "scale": "100k",
+          "period": "month",
+          "wait": "30 s exact browser Plotly settle",
+          "saved_dom": {"active_report_marker_count": 1, "plot_count": 2, "stale_elements": 21, "stale_trace_free_plot_key": "overview_trend", "live_frozen_chart_has_marker_and_line": true, "streamlit_exception_count": 0}
+        },
+        {
+          "version": "candidate",
+          "scale": "100k",
+          "period": "week",
+          "wait": "30 s exact browser Plotly settle",
+          "saved_dom": {"active_report_marker_count": 1, "plot_count": 2, "stale_elements": 21, "stale_trace_free_plot_key": "overview_trend", "live_frozen_chart_has_marker_and_line": true, "streamlit_exception_count": 0}
+        },
+        {
+          "version": "candidate",
+          "scale": "100k",
+          "period": "month",
+          "wait": "30 s exact browser Plotly settle",
+          "saved_dom": {"active_report_marker_count": 1, "plot_count": 1, "stale_elements": 0, "live_frozen_chart_has_marker_and_line": true, "streamlit_exception_count": 0}
+        },
+        {
+          "versions": ["baseline", "candidate"],
+          "scale": "1m",
+          "period": "month",
+          "completed_generation_samples": 0,
+          "wait": "600 s report identity observation timeout",
+          "saved_dom": {"active_report_marker_count": 0, "streamlit_exception_count": 0,
+            "visible_message": "本次复盘任务未完成或已过期。可以重新生成；已经保存的复盘在下方历史中。"}
+        }
+      ]
+    },
+    {
+      "stage": "fresh pressure driver",
+      "browser_driver_sha256": "bc133ce49e662bf7cff9889edf86d84adf5fb391da74aa9f2eb8910f6a83327a",
+      "change": "Check the active report-keyed graph and exact frozen marker/line traces, then wait for complete stale-node and render/status cleanup. The driver's pressure render observation timeout is 300 seconds. The 15/3/3/1-second latency gates are unchanged.",
+      "baseline_100k_week": {"exit_code": 1, "completed_generation_samples": 0,
+        "wait": "300 s for a new review render identity with no stale descendant after the active report chart comparison",
+        "saved_dom": {"active_report_marker_count": 1, "plot_count": 2, "stale_elements": 21,
+          "stale_preview_plot_key": "overview_trend", "status_widget_count": 1}}
+    },
+    {
+      "stage": "first matched pressure history-only run",
+      "version": "baseline",
+      "wait": "30 s clicking Return to current-period review between the first cold open and the first warm open",
+      "saved_dom": {"active_report_marker_count": 1, "stale_elements": 0, "return_button_present_and_enabled": true},
+      "cases": [
+        {"scale": "100k", "period": "week", "completed_reopen_samples": 1, "cold_interactive_ms": 35810.80000305176, "exit_code": 1},
+        {"scale": "100k", "period": "month", "completed_reopen_samples": 1, "cold_interactive_ms": 37026.19999694824, "exit_code": 1},
+        {"scale": "1m", "period": "week", "completed_reopen_samples": 1, "cold_interactive_ms": 38613.19999694824, "exit_code": 1}
+      ]
+    },
+    {
+      "stage": "matched pressure history-only rerun",
+      "browser_driver_sha256": "c88e909729a670cfd6fb9f5f8aa02837bbec56bf459af42b487f1963cad3de2f",
+      "change": "Keep real click and report chart/cleanup timing. Scope history preparation to the live close_saved_report control and distinct saved-review panel, and allow up to 300 seconds for preparation readiness before timed reopen."
+    }
+  ]
+}

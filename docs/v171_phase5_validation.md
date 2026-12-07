@@ -2,6 +2,10 @@
 
 目标仓库 `DonJonMao/apple`，分支 `feat/healthzip-product-redesign`。基准 `078e2874023e29ea95f0892a11b98a54b6b79b68` 与开工时本地、GitHub HEAD 一致。Phase 4 收口修复 `c176e34c65c4fefd6aaa0af099e23aa9fcb2932c` 引入 `joint-period-report-4.9.0`。Phase 5 统一截止复验后，候选产品为 `bfc5328b6f2a60204d79c32dc4a2054ed970d49f`，含基准和收口修复。基准及候选使用独立 worktree，正式输入及所有写入采用临时合成工作区。浏览器运行记录还核对了实际启动的 `app.py` 与 `src` 文件 SHA-256。[浏览器产品源码身份](../artifacts/v171_phase5/browser-product-source.json)
 
+- **Phase 4 已收口。** 两项修复、旧报告冻结身份和字节，以及两轮双视口主路径均通过。
+- **Phase 5 软件验收部分通过。** 全量回归无新增失败，48 项设计场景中 46 项通过，2 项资料证据待补。性能预算未全通过，百万条月报在两版均无法保存冻结对象。
+- **Phase 5 独立科学验收待完成。** 来源已盘点，部分位置与使用权待确认，独立标注、专业审核和个人前瞻观察缺少合格证据。
+
 ## Phase 4 收口
 
 两条问题使用同一个合成 Apple Health ZIP 经正式导入器进入临时库。合成时钟固定为 Asia/Shanghai，导入后的 SQLite 修订可见时间按测试场景设定。基准实际签发的双来源日有两条 Workout 修订，日报认定为空；分类日报中深睡与站立达标的原字段已有值，两张卡仍显示「读数未记录」。基准 Chromium 在 1440 px、390 px 都记录了页面、实际下载、原记录和输入身份。[真实基准回执](../artifacts/v171_phase5/browser-baseline.json)
@@ -129,6 +133,101 @@ python -m pytest -q --tb=short \
 候选产品一次收集 3,134 项，分布于 239 个测试文件。12 个隔离分片执行 **3,133 通过、1 失败、0 跳过、0 错误**，含收集和源码快照在内的墙钟为 **286.65 秒**，最慢分片的 pytest 用时 235.45 秒。实际执行时在 `pytest_collection_finish` 记录各分片的 node ID，以多重集合与一次全局收集逐项比较，结果相同且两两无交集。逐分片核对产品及实际收集测试文件的 SHA-256。结论为**无新增失败，仍有一项历史失败**。[分片结果](../artifacts/v171_phase5/pytest-results.json) · [全局与分片实际 node ID](../artifacts/v171_phase5/pytest-nodeids.json.gz)
 
 历史失败单独用同一 Python 和 pytest 命令在两版执行，均为 2 通过、1 失败。对基准另执行新截止探针，实际看到 4 项历史动作。候选同输入保留 3 个有效动作。Ruff、工作台 JavaScript 语法、最终差异及 `078e287` 至受验产品的差异检查均通过。[合成专项和历史失败](../artifacts/v171_phase5/focused-regression.json)
+
+### S4.2 正式性能复核
+
+基准产品为 `078e2874023e29ea95f0892a11b98a54b6b79b68`，候选为 `bfc5328b6f2a60204d79c32dc4a2054ed970d49f`。每版使用同源而独立的合成输入，范围为两年个人、100k、百万，各测周和月。三个规模分别为 11,680／100,001／1,000,001 条健康记录和 1,672／10,000／10,000 个训练组。统一截止 `2026-11-22T00:00:00+08:00`，时区 `Asia/Shanghai`。每个生成／重开阶段预定 1 个冷样本和 30 个热样本。正式完成的阶段达到该分母，未完成阶段按实际样本数列出。P95 按最近秩取第 29 个热样本，预算使用未舍入值。相同的知识数据库修订和内容指纹来自按任务隔离的 SQLite 备份。正式结果保存实际命令参数、提交、输入及源码指纹，完整数据库、含原文的审计文件和巨量 DOM 留在隔离工作区。[命令、逐样本计时、门禁核验](../artifacts/v171_phase5/performance/official-performance.json)
+
+同一台 Kunpeng-920 aarch64 Linux 宿主运行 Python 3.11.7 和 Chromium 158.0.8127.18。后端按个人、100k、百万分别绑定 CPU 0–7、8–15、16–23，同规模的周月依次执行且基准先于候选。浏览器按档绑定独立 CPU 集，原正式个人对照使用基准 84–91、候选 108–115，压力重跑每档独立绑定 6 个逻辑核。交互计时视口为 1440×1000。线程数和各次初末负载有记录。OS 缓存保留，宿主存在并行工作，冷样本每档只有一个，单次差值不作为独立的性能因果证据。
+
+后端冷调用从新进程完成导入、Repository 初始化和服务缓存清理后计到同步服务返回。普通重开使用 `load_report(..., include_details=False)`，预览不读完整 analysis/workflow。浏览器由实际点击开始，等同一冻结报告的首次发现及真实图表，直到可交互且旧 DOM 已清理。启动、历史候选准备和下载各自计时。生成冷限 15 秒、热 P95 限 3 秒，重开冷限 3 秒、热 P95 限 1 秒，两类工具均沿用既有预算。下载核对冻结 Markdown 逐字节，无既定速度预算。[后端正式入口](../tools/product_repair_backend_benchmark.py) · [浏览器正式入口](../tools/product_repair_browser_benchmark.py)
+
+初次试跑并发访问共同 SQLite 输入，发生文件指纹门禁失败，此后每档先用只读 SQLite backup 制备私有输入副本。早期浏览器期望只含散点且历史选择器标签漏日期，修正为同时核对冻结线和真实历史标签。其后压力复测仍观察到一个当前冻结图与一个旧预览 DOM 同时存在，旧图标记 `data-stale=true`，以及下一次生成按钮暂未就绪。保存的 HTML 已有对应报告身份。压力重跑以活动报告 ID 识别非 stale 图，继续等待旧 DOM 和状态完全清理，观测上限延至 300 秒，速度预算沿用原值。试跑保留原超时与可用冷样本供诊断。[诊断回执](../artifacts/v171_phase5/performance/browser-diagnostics.json)
+
+**后端**。各计时栏为基准→候选，单位秒。
+
+| 规模 / 周期 | 冷生成 | 热生成 P95 | 冷重开 | 热重开 P95 | 超预算项 基准→候选 |
+| --- | ---: | ---: | ---: | ---: | --- |
+| 两年个人 / 周 | 8.895 → 8.637 | 0.074 → 0.025 | 0.014 → 0.012 | 0.009 → 0.017 | 无 → 无 |
+| 两年个人 / 月 | 13.608 → 14.071 | 0.059 → 0.059 | 0.015 → 0.017 | 0.020 → 0.019 | 无 → 无 |
+| 100k / 周 | 146.912 → 130.321 | 1.402 → 1.254 | 0.922 → 0.850 | 0.921 → 0.903 | 冷生成 → 冷生成 |
+| 100k / 月 | 148.728 → 138.625 | 1.243 → 1.207 | 0.879 → 0.898 | 0.872 → 0.890 | 冷生成 → 冷生成 |
+| 百万 / 周 | 223.108 → 190.241 | 1.623 → 1.219 | 0.848 → 0.900 | 1.081 → 0.897 | 冷生成、热重开 → 冷生成 |
+| 百万 / 月 | 未完成 → 未完成 | 未完成 → 未完成 | 未完成 → 未完成 | 未完成 → 未完成 | 退出失败 → 退出失败 |
+
+**Chromium**。各计时栏为基准→候选，单位秒。
+
+| 规模 / 周期 | 冷生成 | 热生成 P95 | 冷重开 | 热重开 P95 | 超预算项 基准→候选 |
+| --- | ---: | ---: | ---: | ---: | --- |
+| 两年个人 / 周 | 10.983 → 12.312 | 2.071 → 2.271 | 1.096 → 1.215 | 0.889 → 0.959 | 无 → 无 |
+| 两年个人 / 月 | 17.717 → 18.997 | 2.765 → 2.958 | 1.627 → 1.867 | 1.445 → 1.684 | 冷生成、热重开 → 冷生成、热重开 |
+| 100k / 周 | 未完成 → 未完成 | 未完成 → 未完成 | 未完成 → 未完成 | 未完成 → 未完成 | 退出失败 → 退出失败 |
+| 100k / 月 | 未完成 → 未完成 | 未完成 → 未完成 | 未完成 → 未完成 | 未完成 → 未完成 | 退出失败 → 退出失败 |
+| 百万 / 周 | 未完成 → 未完成 | 未完成 → 未完成 | 未完成 → 未完成 | 未完成 → 未完成 | 退出失败 → 退出失败 |
+| 百万 / 月 | 未完成 → 未完成 | 未完成 → 未完成 | 未完成 → 未完成 | 未完成 → 未完成 | 退出失败 → 退出失败 |
+
+**Chromium 压力仅重开**。输入来自同版后端完整签发的报告库，栏中为基准→候选。
+
+| 规模 / 周期 | 冷重开（秒） | 热重开 P95（秒） | 超预算项 基准→候选 |
+| --- | ---: | ---: | --- |
+| 100k / 周 | 未完成 → 未完成 | 未完成 → 未完成 | 已停止补充尾段 → 退出失败 |
+| 100k / 月 | 未完成 → 未完成 | 未完成 → 未完成 | 退出失败 → 已停止补充尾段 |
+| 百万 / 周 | 未完成 → 未完成 | 未完成 → 未完成 | 已停止补充尾段 → 退出失败 |
+
+表中“退出失败”和“已停止补充尾段”分别标记退出结果。未完整取得 30 个热样本的阶段未计算正式 P95。
+基准 `browser-100k-week` 的重开已观测完整 31 个有身份样本，冷 38.344 秒、热 P95 38.520 秒。整档完整性仍未签收，已核对下载 12 份。
+候选 `browser-100k-month` 的重开已观测完整 31 个有身份样本，冷 43.400 秒、热 P95 45.815 秒。整档完整性仍未签收，已核对下载 2 份。
+基准 `browser-1m-week` 的重开已观测完整 31 个有身份样本，冷 39.944 秒、热 P95 39.642 秒。整档完整性仍未签收，已核对下载 12 份。
+
+每档已完成后端核对均由实际 SQL 验证生成和重开响应，重开复用其签发时的保存对象。跨版本同输入的原始表、正文、阅读视图、原始组与身体依赖另做逐档比对。新签发报告的版本、内容引用和外层哈希按当版合同分别保留。Chromium 核对冻结报告、实际图点与下载字节，打开的两份历史报告按其各自身份交替。完成的浏览器生成档每 31 次显式生成对应 31 个发布身份及 1 个分析身份。已完成的历史重开无额外发布。两年个人周、月的生成后辅助布局检查在两版均未让首条发现完整落入 390 px 视口，六种宽度均无横向溢出，两版重开通过这项辅助布局检查。
+
+
+F1 和 F2 下钻无既定速度预算。以同一份 Apple ZIP、截止 `2026-11-12T20:00:00+08:00` 分别签发基准与候选日报。计时边界从筛选 `trajectory_page` 到逐条用 `trajectory_detail` 打开精确冻结引用，排除初始化、SQL 追踪、卡片格式化、网络和浏览器绘制。每个版本／路径独立进程首次调用一次，再用同一连接热读 30 次。下表单位毫秒，附加 SQL 追踪在计时外取样，读取条数为实际返回的 SQLite 行与最终原记录条数。[逐样本、原记录和 SQL 回执](../artifacts/v171_phase5/performance/drilldown-routes.json)
+
+| 路径 | 基准冷 / 热中位 / 热 P95 | 候选冷 / 热中位 / 热 P95 | SQLite 行 / 原记录 基准→候选 |
+| --- | ---: | ---: | --- |
+| F1 疑似重复跑步 | 42.172 / 0.534 / 0.577 | 42.515 / 1.407 / 1.478 | 3 / 0 → 11 / 2 |
+| F2 深睡与站立达标 | 42.777 / 2.004 / 2.110 | 43.929 / 2.014 / 2.117 | 11 / 2 → 11 / 2 |
+
+F1 基准没有任何原记录可下钻，候选两条分别核对到原身份、修订、来源、起止和 5,000 m／1,800 s，耗时比较包含这两条新增读取。F2 两版原记录 ID、修订、来源和原分类值相同。基准卡片把两条均显示成“读数未记录”，候选显示“深睡”“站立达标”及原始类别。只读请求的报告、run 和冻结对象净新增均为 0。
+
+压力档仅重开模式为既有 `--history-only --warm 30`，从同版后端已经核对签发的 31 份合成报告数据库创建独立副本。重开 ID 来自该后端。完成后对输入副本和浏览器工作副本分别执行只读 SQL，核对 `joint_period_report`、`analysis_run`、`workflow_run`、`report_content_object` 四张表的实际增量。独立复跑重新定位当前页面的返回按钮和历史面板并实际点击，在开始计时前等待历史面板就绪。驱动的 300 秒准备上限保持在重开计时之外。重新运行该模式时，以此副本作为 `--database` 并加 `--history-only`。此项只记录重开和下载。
+
+复跑时在临时目录准备三种同源数据库和公用知识库的各档独立 SQLite backup。`$frozen_root` 是目标版本工作树，`$validation_root` 是本轮验证工具所在工作树。`$expected_manifest` 由该工作树的后端工具 `manifest()` 导出，输出目录各用新的路径。下列命令对 `week`、`month` 和三种规模逐一执行。`taskset -c` 的 CPU 分组及每条实际调用见回执。浏览器复跑沿用已配置的 Chromium 与 Playwright 环境。[原负载](repair_performance_pages.md) · [个人合成库生成器](../tools/repair_personal_fixture.py) · [压力合成库生成器](../tools/benchmark_product_data.py) · [正式后端旧预算](product_repair_backend_performance.md)
+
+```sh
+cutoff=2026-11-22T00:00:00+08:00
+commit=$(git -C "$frozen_root" rev-parse HEAD)
+cd "$frozen_root"
+PYTHONPATH=src:tools:. python -c 'import json; from product_repair_backend_benchmark import manifest; print(json.dumps(manifest(), indent=2))' > "$expected_manifest"
+PYTHONPATH=src:tools:. python tools/product_repair_backend_benchmark.py \
+  --synthetic "$backend_fixture" --shared-knowledge-root "$backend_knowledge_copy" \
+  --cutoff "$cutoff" --period "$period" --warm 30 --cache-root "$backend_cache" \
+  --expected-commit "$commit" --expected-source-manifest "$expected_manifest" \
+  --concurrent-load "$backend_load" --output "$backend_output"
+PYTHONPATH="$frozen_root/src:$frozen_root/tools:$frozen_root" \
+  python "$validation_root/tools/product_repair_browser_benchmark.py" \
+  --database "$browser_fixture" --shared-knowledge-root "$browser_knowledge_copy" \
+  --source-root "$frozen_root" --cutoff "$cutoff" --period "$period" --warm 30 \
+  --concurrent-load "$browser_load" --output "$browser_output"
+cd "$validation_root"
+python tools/phase5_drilldown_benchmark.py --baseline "$baseline_root" \
+  --candidate "$candidate_root" --output "$P5_RUN_DIR/performance/drilldown-routes.json"
+python tools/phase5_performance_summary.py --runs "$P5_RUN_DIR/performance" --allow-incomplete \
+  --baseline-pressure-browser "$P5_RUN_DIR/performance/baseline-browser-pressure" \
+  --candidate-pressure-browser "$P5_RUN_DIR/performance/candidate-browser-pressure" \
+  --baseline-browser-history "$P5_RUN_DIR/performance/baseline-browser-history-v3" \
+  --candidate-browser-history "$P5_RUN_DIR/performance/candidate-browser-history-v3" \
+  --output "$P5_RUN_DIR/performance/official-performance.json"
+```
+
+### S4.3 性能例外与定位
+
+百万月后端基准和候选都在保存 `report-multi-period` 对象时命中 SQLite `DataError: string or blob too big`。冷请求到「保存冻结版本」边界为 183.249／181.193 秒，正式成功生成样本各为 0。两版均在 `save_content → save_object → _save_encoded_object` 的单行 INSERT 失败，运行环境 SQLite 3.41.2，长度上限为 1,000,000,000 bytes。两版报表、analysis run、workflow run 和冻结对象各为 0。对应的 Chromium 两版未出现报告身份，任务页面提示未完成或已过期，600 秒是驱动的观察超时。此档是两版共有的冻结失败，待单独处理存储合同和复跑，再核定该档速度。
+
+压力 Chromium 重跑已完成的冷样本依然超过既有 15 秒预算。100k 月基准首次事实／可交互为 184.769／217.679 秒，候选为 184.131／216.163 秒。百万周基准为 237.229／272.441 秒，候选为 233.479／262.780 秒。候选 100k 周为 169.555／198.713 秒。首次事实时间已经越过预算，完成后 DOM 清理只构成其后阶段。100k 月的全流程浏览器两版均在冷读和首个热读后遇到 300 秒最终 DOM 清理超时，百万周两版分别保留 1 和 2 个生成观测后同样超时。100k 周基准在第一个可交互样本之前超时，候选留有 6 个生成样本后也超时。单次超时和不足 30 次的热样本保留原状，预算中不填入 P95。[原样本和未完成阶段](../artifacts/v171_phase5/performance/official-performance.json) · [浏览器前轮故障](../artifacts/v171_phase5/performance/browser-diagnostics.json)
+
+压力仅重开复测另取得基准 100k 周、基准百万周、候选 100k 月三个完整时延分布，冷重开和热 P95 均超预算。各组对应另一版本的补充运行已经退出，无法构成完整对照。保留三组 31 个已核验重开和 12／12／2 份实际逐字节一致下载后，以 SIGINT 停止剩余的补充下载和辅助检查，所有正式压力全流程运行已先行结束。两份独立 SQLite 文件的报告、analysis run、workflow run 和冻结对象计数增量逐组均为 0。
 
 ## Phase 5 科学验收
 

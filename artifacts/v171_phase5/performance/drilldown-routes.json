@@ -1,0 +1,528 @@
+{
+  "environment": {
+    "platform": "Linux-5.15.0-25-generic-aarch64-with-glibc2.35",
+    "python": "3.11.7",
+    "logical_cpus_visible": 192,
+    "synthetic_only": true,
+    "load": "serial workers; no injected parallel load; shared host load averages recorded",
+    "cold": "first target request in a new process and Repository connection; warmed registries and retained OS cache",
+    "warm": "same connection and request; inclusive p95; 30 or more samples per version and route",
+    "boundary": "one filtered trajectory_page and one exact trajectory_detail per available target; repository setup, SQL tracing, formatting, network and browser excluded",
+    "workout_baseline": "the catalogue was empty and no detail existed to time; the timings compare different results",
+    "classifications": "frozen identity, revision, source and raw values match; the baseline card mislabels both values as missing",
+    "budget": "no established budget for these added routes"
+  },
+  "baseline": {
+    "revision": "078e2874023e29ea95f0892a11b98a54b6b79b68",
+    "routes": {
+      "pending_workouts": {
+        "input": {
+          "date": "2026-11-07",
+          "report_id": "3c75095314f4ad782254a73c6db0095ef6e6cc92c699aef7ecb0c3ef1b48dfef",
+          "run_id": "de6680fa04345b8a7671f7b3de78c2ea5a9027fd14800c85ac1effeae06ab97a",
+          "expected_sources": {
+            "duplicate-watch": {
+              "ref": "workout:1",
+              "revision": 1,
+              "source_name": "合成跑步手表"
+            },
+            "duplicate-app": {
+              "ref": "workout:2",
+              "revision": 2,
+              "source_name": "合成训练 App"
+            }
+          }
+        },
+        "cutoff": "2026-11-12T20:00:00+08:00",
+        "timezone": "Asia/Shanghai",
+        "zip_sha256": "203378651c4802457f65ec09dc259e7cb7733e0787506b745b935b5f350d7480",
+        "completed_at_utc": "2026-12-07T15:50:10.117646+00:00",
+        "load_average_start": [
+          46.94287109375,
+          29.13427734375,
+          20.31787109375
+        ],
+        "load_average_end": [
+          45.666015625,
+          29.16552734375,
+          20.37548828125
+        ],
+        "catalogue_total": 0,
+        "returned_originals": 0,
+        "originals": {},
+        "before_counts": {
+          "joint_period_report": 2,
+          "analysis_run": 2,
+          "report_content_object": 36
+        },
+        "after_counts": {
+          "joint_period_report": 2,
+          "analysis_run": 2,
+          "report_content_object": 36
+        },
+        "new_rows": {
+          "joint_period_report": 0,
+          "analysis_run": 0,
+          "report_content_object": 0
+        },
+        "read_counts": {
+          "select_statements": 3,
+          "sqlite_rows_returned_by_table": {
+            "joint_period_report": 1,
+            "report_content_object": 2
+          }
+        },
+        "cold_ms": 42.171984,
+        "warm_ms": [
+          0.619368,
+          0.577218,
+          0.561308,
+          0.577638,
+          0.547338,
+          0.553527,
+          0.551508,
+          0.535367,
+          0.534478,
+          0.531557,
+          0.550128,
+          0.542587,
+          0.530758,
+          0.530937,
+          0.532558,
+          0.529967,
+          0.530867,
+          0.543778,
+          0.533027,
+          0.531258,
+          0.529017,
+          0.528317,
+          0.541968,
+          0.536407,
+          0.522977,
+          0.540918,
+          0.527607,
+          0.523708,
+          0.527347,
+          0.527137
+        ],
+        "warm_median_ms": 0.5337525000000001,
+        "warm_p95_ms": 0.577449
+      },
+      "classified_records": {
+        "input": {
+          "date": "2026-11-10",
+          "report_id": "f9abe19353591511316e7d47144e0b92835c86c6f34adb027def8744d93d0b15",
+          "run_id": "3715c4b8dc631451b337d6d606cfcad1f5e0f438e2689f6ac86675c834a82836",
+          "expected_sources": {
+            "deep": {
+              "ref": "health_sample:1",
+              "revision": 8,
+              "source_name": "合成分类设备"
+            },
+            "stood": {
+              "ref": "health_sample:2",
+              "revision": 9,
+              "source_name": "合成分类设备"
+            }
+          }
+        },
+        "cutoff": "2026-11-12T20:00:00+08:00",
+        "timezone": "Asia/Shanghai",
+        "zip_sha256": "203378651c4802457f65ec09dc259e7cb7733e0787506b745b935b5f350d7480",
+        "completed_at_utc": "2026-12-07T15:50:11.115007+00:00",
+        "load_average_start": [
+          45.666015625,
+          29.16552734375,
+          20.37548828125
+        ],
+        "load_average_end": [
+          45.666015625,
+          29.16552734375,
+          20.37548828125
+        ],
+        "catalogue_total": 4,
+        "returned_originals": 2,
+        "originals": {
+          "deep": {
+            "series_id": "d9a7169254818b83cd8e620cfdd42ea1cdb153f543bd919a1cff797457774e0e",
+            "ref": "health_sample:1",
+            "revision": 8,
+            "source_name": "合成分类设备",
+            "date": "2026-11-10",
+            "event_start": "2026-11-09T18:00:00Z",
+            "event_end": "2026-11-09T18:30:00Z",
+            "category_value": "HKCategoryValueSleepAnalysisAsleepDeep",
+            "raw_value": "HKCategoryValueSleepAnalysisAsleepDeep",
+            "normalized_value": null,
+            "text": [
+              "睡眠事件、时长与分期 · 读数未记录 · 2026-11-10 02:30",
+              "合成分类设备 · 合成手表",
+              "可见于 2026-11-10 02:30"
+            ]
+          },
+          "stood": {
+            "series_id": "0630aa7b5c0c82ecc86e7939f7f758f3096fd40a581f6c69c61845f57c1b6121",
+            "ref": "health_sample:2",
+            "revision": 9,
+            "source_name": "合成分类设备",
+            "date": "2026-11-10",
+            "event_start": "2026-11-10T01:00:00Z",
+            "event_end": "2026-11-10T02:00:00Z",
+            "category_value": "HKCategoryValueAppleStandHourStood",
+            "raw_value": "HKCategoryValueAppleStandHourStood",
+            "normalized_value": null,
+            "text": [
+              "站立小时 · 读数未记录 · 2026-11-10 10:00",
+              "合成分类设备 · 合成手表",
+              "可见于 2026-11-10 10:00"
+            ]
+          }
+        },
+        "before_counts": {
+          "joint_period_report": 2,
+          "analysis_run": 2,
+          "report_content_object": 36
+        },
+        "after_counts": {
+          "joint_period_report": 2,
+          "analysis_run": 2,
+          "report_content_object": 36
+        },
+        "new_rows": {
+          "joint_period_report": 0,
+          "analysis_run": 0,
+          "report_content_object": 0
+        },
+        "read_counts": {
+          "select_statements": 11,
+          "sqlite_rows_returned_by_table": {
+            "joint_period_report": 3,
+            "report_content_object": 8
+          }
+        },
+        "cold_ms": 42.776582,
+        "warm_ms": [
+          2.108099,
+          2.111749,
+          2.029288,
+          2.008067,
+          1.992737,
+          2.059719,
+          2.002908,
+          2.016658,
+          1.996068,
+          2.004558,
+          3.187834,
+          2.040528,
+          2.024428,
+          1.995337,
+          2.009118,
+          2.002518,
+          2.012688,
+          2.000148,
+          1.996618,
+          1.991287,
+          2.006947,
+          1.987998,
+          2.003188,
+          1.993158,
+          2.012238,
+          1.991787,
+          1.999738,
+          1.983728,
+          2.006458,
+          1.984847
+        ],
+        "warm_median_ms": 2.003873,
+        "warm_p95_ms": 2.1101065
+      }
+    }
+  },
+  "candidate": {
+    "revision": "bfc5328b6f2a60204d79c32dc4a2054ed970d49f",
+    "routes": {
+      "pending_workouts": {
+        "input": {
+          "date": "2026-11-07",
+          "report_id": "8e49fc0b8d62432e371834f9c8b1fecac6492a385286efa05bbf0d3f4e83358e",
+          "run_id": "cf4ceeaf190ecab40c5bc735c912f970313fb8dfdc5f7ce759b2622633e9fb60",
+          "expected_sources": {
+            "duplicate-watch": {
+              "ref": "workout:1",
+              "revision": 1,
+              "source_name": "合成跑步手表"
+            },
+            "duplicate-app": {
+              "ref": "workout:2",
+              "revision": 2,
+              "source_name": "合成训练 App"
+            }
+          }
+        },
+        "cutoff": "2026-11-12T20:00:00+08:00",
+        "timezone": "Asia/Shanghai",
+        "zip_sha256": "203378651c4802457f65ec09dc259e7cb7733e0787506b745b935b5f350d7480",
+        "completed_at_utc": "2026-12-07T15:50:13.232543+00:00",
+        "load_average_start": [
+          45.666015625,
+          29.16552734375,
+          20.37548828125
+        ],
+        "load_average_end": [
+          45.666015625,
+          29.16552734375,
+          20.37548828125
+        ],
+        "catalogue_total": 1,
+        "returned_originals": 2,
+        "originals": {
+          "duplicate-watch": {
+            "series_id": "520e6f66ea196cf85ed3a9a06b49dab277a1931b2cfc5d55733781247ee3701a",
+            "ref": "workout:1",
+            "revision": 1,
+            "source_name": "合成跑步手表",
+            "date": "2026-11-07",
+            "start_utc": "2026-11-07T01:00:00Z",
+            "end_utc": "2026-11-07T01:30:00Z",
+            "distance_m": 5000.0,
+            "duration_seconds": 1800.0,
+            "count_exclusion_reason": "suspected_duplicate_workout",
+            "text": [
+              "跑步",
+              "开始时间 2026-11-07 09:00",
+              "结束时间 2026-11-07 09:30",
+              "距离 5,000.00 m · 时长 1,800.0 s",
+              "来源 合成跑步手表 · 合成跑步手表 · 1",
+              "原始运动记录 duplicate-watch",
+              "原始运动修订 1",
+              "疑似重复 · 次数待核对",
+              "原始距离 5000 m"
+            ]
+          },
+          "duplicate-app": {
+            "series_id": "520e6f66ea196cf85ed3a9a06b49dab277a1931b2cfc5d55733781247ee3701a",
+            "ref": "workout:2",
+            "revision": 2,
+            "source_name": "合成训练 App",
+            "date": "2026-11-07",
+            "start_utc": "2026-11-07T01:00:00Z",
+            "end_utc": "2026-11-07T01:30:00Z",
+            "distance_m": 5000.0,
+            "duration_seconds": 1800.0,
+            "count_exclusion_reason": "suspected_duplicate_workout",
+            "text": [
+              "跑步",
+              "开始时间 2026-11-07 09:00",
+              "结束时间 2026-11-07 09:30",
+              "距离 5,000.00 m · 时长 1,800.0 s",
+              "来源 合成训练 App · 合成训练 App · 1",
+              "原始运动记录 duplicate-app",
+              "原始运动修订 2",
+              "疑似重复 · 次数待核对",
+              "原始距离 5000 m"
+            ]
+          }
+        },
+        "before_counts": {
+          "joint_period_report": 2,
+          "analysis_run": 2,
+          "report_content_object": 38
+        },
+        "after_counts": {
+          "joint_period_report": 2,
+          "analysis_run": 2,
+          "report_content_object": 38
+        },
+        "new_rows": {
+          "joint_period_report": 0,
+          "analysis_run": 0,
+          "report_content_object": 0
+        },
+        "read_counts": {
+          "select_statements": 11,
+          "sqlite_rows_returned_by_table": {
+            "joint_period_report": 3,
+            "report_content_object": 8
+          }
+        },
+        "cold_ms": 42.514988,
+        "warm_ms": [
+          1.48503,
+          1.49082,
+          1.470511,
+          1.42716,
+          1.427599,
+          1.410429,
+          1.4273,
+          1.40522,
+          1.398149,
+          1.470041,
+          1.399309,
+          1.40011,
+          1.407249,
+          1.40856,
+          1.41972,
+          1.415469,
+          1.41131,
+          1.42238,
+          1.395099,
+          1.376079,
+          1.4071,
+          1.392409,
+          1.3917,
+          1.405569,
+          1.392,
+          1.390259,
+          1.401029,
+          1.387489,
+          1.385169,
+          1.41146
+        ],
+        "warm_median_ms": 1.4071745,
+        "warm_p95_ms": 1.4784964500000002
+      },
+      "classified_records": {
+        "input": {
+          "date": "2026-11-10",
+          "report_id": "47aff2c5e7535de7643467cf0f262ba6734aefba6d6de4d9269457d785335499",
+          "run_id": "d4b632eda726b8d88ec5ce776c899c76c97b12a0a473af990b25a49107acba8d",
+          "expected_sources": {
+            "deep": {
+              "ref": "health_sample:1",
+              "revision": 8,
+              "source_name": "合成分类设备"
+            },
+            "stood": {
+              "ref": "health_sample:2",
+              "revision": 9,
+              "source_name": "合成分类设备"
+            }
+          }
+        },
+        "cutoff": "2026-11-12T20:00:00+08:00",
+        "timezone": "Asia/Shanghai",
+        "zip_sha256": "203378651c4802457f65ec09dc259e7cb7733e0787506b745b935b5f350d7480",
+        "completed_at_utc": "2026-12-07T15:50:14.240563+00:00",
+        "load_average_start": [
+          45.666015625,
+          29.16552734375,
+          20.37548828125
+        ],
+        "load_average_end": [
+          45.666015625,
+          29.16552734375,
+          20.37548828125
+        ],
+        "catalogue_total": 4,
+        "returned_originals": 2,
+        "originals": {
+          "deep": {
+            "series_id": "d9a7169254818b83cd8e620cfdd42ea1cdb153f543bd919a1cff797457774e0e",
+            "ref": "health_sample:1",
+            "revision": 8,
+            "source_name": "合成分类设备",
+            "date": "2026-11-10",
+            "event_start": "2026-11-09T18:00:00Z",
+            "event_end": "2026-11-09T18:30:00Z",
+            "category_value": "HKCategoryValueSleepAnalysisAsleepDeep",
+            "raw_value": "HKCategoryValueSleepAnalysisAsleepDeep",
+            "normalized_value": null,
+            "text": [
+              "睡眠事件、时长与分期 · 深睡 · 2026-11-10 02:30",
+              "原始类别 HKCategoryValueSleepAnalysisAsleepDeep",
+              "合成分类设备 · 合成手表",
+              "可见于 2026-11-10 02:30"
+            ]
+          },
+          "stood": {
+            "series_id": "0630aa7b5c0c82ecc86e7939f7f758f3096fd40a581f6c69c61845f57c1b6121",
+            "ref": "health_sample:2",
+            "revision": 9,
+            "source_name": "合成分类设备",
+            "date": "2026-11-10",
+            "event_start": "2026-11-10T01:00:00Z",
+            "event_end": "2026-11-10T02:00:00Z",
+            "category_value": "HKCategoryValueAppleStandHourStood",
+            "raw_value": "HKCategoryValueAppleStandHourStood",
+            "normalized_value": null,
+            "text": [
+              "站立小时 · 站立达标 · 2026-11-10 10:00",
+              "原始类别 HKCategoryValueAppleStandHourStood",
+              "合成分类设备 · 合成手表",
+              "可见于 2026-11-10 10:00"
+            ]
+          }
+        },
+        "before_counts": {
+          "joint_period_report": 2,
+          "analysis_run": 2,
+          "report_content_object": 38
+        },
+        "after_counts": {
+          "joint_period_report": 2,
+          "analysis_run": 2,
+          "report_content_object": 38
+        },
+        "new_rows": {
+          "joint_period_report": 0,
+          "analysis_run": 0,
+          "report_content_object": 0
+        },
+        "read_counts": {
+          "select_statements": 11,
+          "sqlite_rows_returned_by_table": {
+            "joint_period_report": 3,
+            "report_content_object": 8
+          }
+        },
+        "cold_ms": 43.928727,
+        "warm_ms": [
+          2.10804,
+          2.102169,
+          2.039918,
+          2.002508,
+          2.015778,
+          2.005498,
+          2.023718,
+          1.997677,
+          2.021298,
+          2.011308,
+          3.315376,
+          2.064359,
+          2.002998,
+          2.022768,
+          2.004588,
+          2.005448,
+          2.002918,
+          2.029228,
+          1.992718,
+          2.012418,
+          1.981157,
+          2.011238,
+          1.995038,
+          2.015848,
+          1.997228,
+          2.014788,
+          1.988718,
+          2.125079,
+          2.015268,
+          2.030288
+        ],
+        "warm_median_ms": 2.013603,
+        "warm_p95_ms": 2.11741145
+      }
+    }
+  },
+  "candidate_minus_baseline_ms": {
+    "pending_workouts": {
+      "cold_ms": 0.34300400000000053,
+      "warm_median_ms": 0.8734219999999999,
+      "warm_p95_ms": 0.9010474500000002
+    },
+    "classified_records": {
+      "cold_ms": 1.1521450000000044,
+      "warm_median_ms": 0.009729999999999794,
+      "warm_p95_ms": 0.007304949999999977
+    }
+  }
+}
