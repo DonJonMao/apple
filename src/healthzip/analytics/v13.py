@@ -442,7 +442,7 @@ def _analyze_uncached(repo, window_days=30, *, cutoff_time=None, timezone_name="
             "retrospective": retrospective}
 
 
-def persist(repo, result, *, sleep_confirmation_saved_at=None):
+def persist(repo, result, *, sleep_confirmation_saved_at=None, commit=True):
     payload = json.dumps(result, ensure_ascii=False, sort_keys=True, default=str)
     run_id = hashlib.sha256(payload.encode()).hexdigest()
     # Finish connection initialization before the first analysis write, so
@@ -450,6 +450,8 @@ def persist(repo, result, *, sleep_confirmation_saved_at=None):
     service = TrainingService(repo)
     savepoint = "analysis_run_" + uuid4().hex
     had_transaction = repo.conn.in_transaction
+    if not commit and not had_transaction:
+        raise ValueError("analysis_persistence_requires_caller_transaction")
     repo.conn.execute(f"SAVEPOINT {savepoint}")
     try:
         repo.conn.execute("INSERT OR IGNORE INTO analysis_run(run_id,cutoff_time,computed_at,algorithm_version,data_hash,result_json) VALUES(?,?,?,?,?,?)",
@@ -463,7 +465,10 @@ def persist(repo, result, *, sleep_confirmation_saved_at=None):
                 and all(datetime.fromisoformat(x["created_at"].replace("Z", "+00:00"))
                         <= datetime.fromisoformat(result["cutoff_time"].replace("Z", "+00:00")) for x in pending)):
             service.mark_recomputed(result["algorithm_version"], max(x["id"] for x in pending))
-        repo.conn.commit()
+        if commit:
+            repo.conn.commit()
+        else:
+            repo.conn.execute(f"RELEASE SAVEPOINT {savepoint}")
     except BaseException:
         try:
             if repo.conn.in_transaction:

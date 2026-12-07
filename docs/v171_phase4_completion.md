@@ -1,0 +1,72 @@
+# HealthZIP v1.7.1 Phase 4 交付记录
+
+## 起点与入口
+
+从 `DonJonMao/apple` 的 `feat/healthzip-product-redesign` 分支 `2a38c8f38398ef8faed37ad18050d6ce9a2775be` 增量开发。起点为已推送的 Phase 3 审计修复。沿用 Phase 0 最近一次权利审计与 Phase 1–3 交付口径。本记录、Phase 4 代码、回归测试和合成浏览器证据随同一提交交付。
+
+- **复盘 → 训练日**可按当地日期生成日复盘。同日场次分别显示实际组、显式计划、可比历史、训练前绑定和当时的可见状态。日视图区分无场次、只有热身、当时无有效回顾及回顾无数值候选。
+- **复盘 → 周月复盘**分别从底层事实生成报告。点击一条发现可查看冻结轨迹与原组或身体样本。返回保留报告版本、筛选和页码。可从同一报告打开已保存的日期切片或在目录中打开之前发行的版本。
+- **报告阅读**提供概览、肌群与动作、身体、证据、完整轨迹和审计。历史目录支持日期、周期、冻结正文搜索和稳定分页。轨迹目录在完整已保存集合中应用日期、动作名、正式肌群、结局、表现和证据组合条件，再排序分页。
+
+## 实现与历史兼容
+
+`training/session_review.py`、`training/review_binding.py` 和工作台桥接共享 `binding_as_of`。关闭解释保留来源事件、实际时间、入账时间、签发可见性、候选拒绝原因及原关闭回执。已记录的实际工作边界优先。无工作组时使用结束或中止源事件中的实际结束。实际时点不足或矛盾时标为不可验证。补录首组从该时点前已可见的版本按已保存签发顺序选取最近合格的结果，再核对计划、目标、限制及可回放的权限和源修订。旧回执以只读方式重新解释。签发对象仍可按原身份回查。
+
+`workflows/calendar_facts.py`、`period_report.py` 和 `multi_period.py` 共享当地日历左闭右开窗口与可见性 cutoff。日报需要独立日期和冻结身份，故扩展既有 `joint_period_report`，复用内容寻址报告对象与分析 run。周月报告保存同合同的逐日引用。整期与对照期直接按源事实重算。Phase 2 的正式映射、父组去重、直接与间接角色、动作条件和纵向观察保持可追溯。未审核映射不会产生定量组数。需要重测或局部测量的判断保留各自证据门槛。
+
+`report_objects.py`、`report_catalog.py`、`report_reading.py` 保存轻量目录与所选轨迹的原始详情引用。按轨迹与记录成员关系验证深链接。冻结 Markdown、原对象及旧日切片通过现有读取或者旧格式回退读取。旧版缺少的目标、映射、绑定或原始引用明确提示。审计下载继续经过当前阅读权限检查。
+
+既有原始身体记录与主观记录沿用原报告字段形状。新版将身体来源修订独立冻结，在查看原始观测时按记录引用读取。
+
+`ui/review_page.py`、`ui/phase4_report.py` 和 `ui/report_jobs.py` 接入真实 `app.py` 的复盘入口。生成时一次捕获 cutoff，在临时连接计算。异步请求按工作区与范围合并，已发布请求按稳定身份回查。分析记录、内容对象和报告行在既有 SQLite 中一起提交。报告浏览及打开历史不会创建新 run。显式重析用新请求与新截止。
+
+相邻改动涉及 `analytics/body_metrics.py`、`analytics/training_performance.py`、`analytics/training_progress.py`、`analytics/v13.py`、`workflows/longitudinal.py`、`ui/training_bridge.py` 和 `ui/strength_component/workbench.js`。这些文件分别提供冻结来源与观测时点、轨迹条件、目标索引及工作台绑定读取。`tests/training/test_v171_session_review.py` 随回执语义更新既有回归断言。新增专项与浏览器入口见下表和复现命令。
+
+## 验收矩阵
+
+| 用例 | 预期与核查 |
+| --- | --- |
+| P4-A1 | 基准在 10:00 补录 09:20 实际结束时错误绑定 09:35 回顾。完成和中止两条服务路径都复现。修订后晚发时关闭为空，09:10 合格正例仍绑定。核对原对象、热身、工作台桥接、旧回执兼容和两个时间。 |
+| P4-A2 | 基准因最新 V2 晚发而遗漏 V1。修订后工作台、跨连接和日报均可选出 V1。专项还覆盖两版都晚发、等时按签发顺序、边界前后计划及身体事实变化、规则撤销、旧空或非空回执、跨用户与跨场以及并发与幂等。 |
+| P4-B1 | `test_v171_phase4_calendar_facts.py` 核对 6 月 1 日 2 场 4 组，6 月 1–7 日 3 场 5 组，6 月整月 5 场 8 组，6 月 29 日至 7 月 5 日 2 场 5 组。S0 仅归五月，S6 在七月起点，核对每个原组和去重场次。更改多期预览长度后六月结果一致。无正式映射及无睡眠时实际计数仍可读。 |
+| P4-B2 | 同一训练日补录实际场次、纠正旧组、增加身体修订及撤销映射和规则。显式重析得到新 run 和报告身份。旧 Markdown、旧日对象和完整历史审计包逐字节保持。相邻 Phase 2 测试保留单动作、证据不足、各动作分化和局部形态欠测的门禁。 |
+| P4-C1 | `test_v171_phase4_catalog.py` 核对 35 份并列报告与最旧一页、正文搜索越过首 30 条、13 条轨迹组合筛选、同日 4 个观测及 101 条原明细的 50／50／1 分页。跨用户、跨报告对象和原组必须通过归属校验。 |
+| P4-C2 | `phase4_report_browser.py` 通过真实应用打开桌面和窄屏复盘，核对周／月发现的原组 UUID 与 `60 kg × 8 次 · RIR 2`。返回保持报告、查询和第 2 页。日报打开同日两场，A1 为空，A2 为 V1，直接历史链接和重载一致。默认正文检查 UUID 和哈希缺席。 |
+| P4-C3 | `test_v171_phase4_report_jobs.py` 检查生成期间离开并返回、同范围请求合并、后台任务缓存淘汰后按持久化身份恢复和跨工作区隔离。以 SQLite 失败注入验证无部分报告发布，失败后可以重试，期间训练能保存。 |
+| Phase 3 | 重跑 P3-01 和 P3-05 的普通工作台路径。专项验证热身限制和草稿冲突阻止旧候选，但可保存实际，改成热身后最新修订号也无法确认旧数值，补录不得绑定晚发回顾。慢和普通节奏分别保存 `7 次 / 400 分钟`、`11 次 / 480 分钟`，缺配对保留缺失。 |
+
+## 复现与保护
+
+以隔离源码快照、临时 SQLite 和合成知识库运行。专项入口如下。
+
+```sh
+python -m pytest -q --tb=short \
+  tests/training/test_v171_phase4_review_binding.py \
+  tests/training/test_v171_phase4_calendar_facts.py \
+  tests/integration/test_v171_phase4_catalog.py \
+  tests/integration/test_v171_phase4_report_jobs.py \
+  tests/integration/test_product_repair_backend_benchmark.py
+ruff check --no-cache src app.py tests
+node --check src/healthzip/ui/strength_component/workbench.js
+git diff --check
+```
+
+四组 Phase 4 专项与既有报告后端基准共 35 项通过。Ruff、工作台 JavaScript 语法及 Git 差异检查通过。
+
+全量 pytest 先用 `python -m pytest --collect-only -q` 收集 234 个文件中的 3,086 个用例，再用 `python -m pytest -q --tb=short` 分 12 片在各自的隔离目录运行。3,085 项通过。唯一失败是 `tests/integration/test_import_and_analysis.py::test_stream_import_persists_supported_data_and_is_idempotent`，第 27 行因 `sleep.nights` 为空触发断言。相同环境在基准 `2a38c8f` 上运行该测试文件得到 2 项通过及同一失败。本轮无新增 pytest 失败。
+
+准备 Playwright 和 Chromium 后运行浏览器验收。执行环境为本地回环地址设置了 `NO_PROXY` 和 `no_proxy`，为浏览器配置了 `PLAYWRIGHT_BROWSERS_PATH` 和系统库路径。
+
+```sh
+PYTHONPATH=src python tests/training/phase4_report_browser.py --output "$(mktemp -d)"
+PYTHONPATH=src python tests/training/phase3_session_review_browser.py --output "$(mktemp -d)"
+```
+
+Chromium `158.0.8127.18` 的两组回执与截图取自合成库。
+
+- 1440 px：[周报原组](../artifacts/v171_phase4/browser/week-1440-original.png)、[月报原组](../artifacts/v171_phase4/browser/month-1440-original.png)、[日报场次](../artifacts/v171_phase4/browser/day-1440.png)
+- 390 px：[周报原组](../artifacts/v171_phase4/browser/week-390-original.png)、[月报原组](../artifacts/v171_phase4/browser/month-390-original.png)、[日报场次](../artifacts/v171_phase4/browser/day-390.png)
+- [Phase 4 断言回执](../artifacts/v171_phase4/browser/phase4-results.json)记录报告及原组身份、返回后的查询和页码，以及日报重载结果。
+- [Phase 3 断言回执](../artifacts/v171_phase4/browser/phase3-results.json)记录 P3-01、P3-05 和 320 至 1440 px 工作台检查。[窄屏工作台截图](../artifacts/v171_phase4/browser/phase3-bench-mobile.png)
+
+实际变更集中在训练时序绑定、现有周期报告工作流与存储、冻结目录、复盘页及工作台桥接。正式映射和规则只在合成测试库中设置，未增加数据库。比较了 29 个现有数据库及旁车、25 个资料 PDF 和 21 个原有未跟踪文件的大小与纳秒修改时间，结果一致。生产数据、知识库、Gold、holdout、历史对象和发布状态无本轮写入。浏览器结果来自 Chromium 桌面与窄屏视口。

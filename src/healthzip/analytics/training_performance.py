@@ -21,6 +21,7 @@ from healthzip.training.ontology import (
     muscle_target_ids,
     muscle_target_registry,
     outcome_domain_registry,
+    resolve_review_goals,
     session_plan_goals,
     validate_outcome_selection,
 )
@@ -92,7 +93,7 @@ def _selection(selection, when):
     return value
 
 
-def _historical_goal(service, row, cache, historical_sessions):
+def _historical_goal(service, row, cache, historical_sessions, *, resolve_multiple=False):
     when = _time(row.get("event_start") or row.get("event_end"))
     session_id = row.get("session_id")
     result = {"domain_id": "unspecified", "target_source": "unspecified", "revision": None,
@@ -116,6 +117,11 @@ def _historical_goal(service, row, cache, historical_sessions):
     defaults = session_plan_goals(session)
     explicit = instance.get("planned") or {}
     selected = explicit.get("outcome_selection", defaults.get("outcome_selection"))
+    if resolve_multiple and ("outcome_selections" in explicit or "outcome_selections" in defaults):
+        resolved = resolve_review_goals(session, instance, {}, cutoff_time=when.isoformat())
+        selected = resolved["outcome_selection"]
+        result.update({field: resolved[field] for field in ("outcome_status", "outcome_scope", "outcome_options")})
+        result["reason_codes"].extend(resolved["reason_codes"])
     if selected is not None:
         effective = _selection(selected, when)
         if effective is None:
@@ -663,14 +669,15 @@ def _repeat_records(service, reliability, window):
 
 def build_performance_profiles(service, rows, *, window, protocol_reliability=None, historical_sessions=None,
                                training_events=None, reference_inventory=None, source_library=None,
-                               usage_scope="local_noncommercial"):
+                               usage_scope="local_noncommercial", include_goal_index=False):
     """Build independently scoped performance facts from a temporal training replay."""
     inventory = [_normalize(row) for row in (rows if reference_inventory is None else reference_inventory)]
     records, exclusions = _ordered_rows(rows, window)
     if historical_sessions is None and training_events is not None:
         historical_sessions = _goal_replay(service, training_events)
     goal_cache = {}
-    goals = {_record_id(row): _historical_goal(service, row, goal_cache, historical_sessions) for row in records}
+    goals = {_record_id(row): _historical_goal(service, row, goal_cache, historical_sessions,
+             resolve_multiple=include_goal_index) for row in records}
     selected = _reference_observations(inventory, records, goals, exclusions)
     reliability = protocol_reliability or {}
     settings = {"window": window, "reliability": reliability,
@@ -683,6 +690,7 @@ def build_performance_profiles(service, rows, *, window, protocol_reliability=No
     descriptive = ordinary_review(records, window.as_dict())
     return {"algorithm_version": VERSION, "action_performance_profiles": profiles,
             "user_intent_target_profiles": targets, "reference_observations": [point for _, point in selected],
+            **({"goal_bindings": goals} if include_goal_index else {}),
             "ordinary_descriptions": descriptive, "exclusions": exclusions,
             "outcome_domain_versions": sorted({outcome_domain_registry()["registry_version"],
                 *(goal["registry_version"] for goal in goals.values() if "registry_version" in goal)}),

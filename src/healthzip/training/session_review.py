@@ -65,15 +65,22 @@ def _latest_review(svc, session):
     return json.loads(row[0])["review"] if row else None
 
 
-def load_review(repo, session_id, review_id):
+def load_review(repo, session_id, review_id, *, user_id="local"):
     """Read an immutable issued object by its session and review identities."""
-    svc = TrainingService(repo, initialize=False)
+    svc = TrainingService(repo, user_id=user_id, initialize=False)
     session = svc._session(session_id)
     result = _saved(svc, review_id, action=_ISSUE)
     review = (result or {}).get("review")
     if not review or review["session_uuid"] != _identity(session):
         raise TrainingError("找不到此整场训练前版本")
     return review
+
+
+def review_reading_status(review):
+    """Current permission for rule/evidence content of a historical review."""
+    from .review_binding import knowledge_permissions
+
+    return knowledge_permissions(review, instant(timestamp()), current_use=True)
 
 
 def _actual_boundary(row):
@@ -96,9 +103,9 @@ def _legacy_event_boundary(svc, session, at):
         rows = [after] if event["entity_type"] == "set" else after.get("sets", [])
         work = next((row for row in rows if _actual_boundary(row)), None)
         if work is not None or after.get("session_status") in {"completed", "aborted"}:
-            return {"kind": "legacy_before_review_tracking", "recorded_at": event["recorded_at"],
-                    "event_id": event["event_id"], "set_uuid": (work or {}).get("set_uuid"),
-                    "review_id": None}
+            boundary = _boundary_source(svc, session, event, work=work)
+            if boundary:
+                return boundary
     return None
 
 
@@ -112,39 +119,103 @@ def _legacy_boundary(svc, session, at):
     return None
 
 
-def _review_available_at_boundary(cutoff_time, generated_at, boundary):
-    actual_times = [boundary[key] for key in ("started_at", "ended_at") if boundary.get(key)]
-    if boundary.get("set_uuid") and not actual_times:
-        return False
-    # Both what the review used and when it became available precede the
-    # earliest known bound. The ledger time cannot stand in for backdated work.
+def _boundary_source(svc, session, event, *, work=None):
+    """The closure event, rather than today's mutable session, proves its time."""
+    raw = event["after"]
+    if event["entity_type"] == "set":
+        work = raw if _actual_boundary(raw) else None
+        if not work or work.get("session_id") != session["id"]:
+            return None
+    elif raw.get("id") != session["id"]:
+        return None
+    if work:
+        actual = work
+        reason = _actual_boundary(actual)
+    elif (event["entity_type"] == "session" and event["action"] == "update_session"
+          and raw.get("session_status") in {"completed", "aborted"}):
+        actual = raw
+        reason = "session_ended_without_work_boundary"
+    else:
+        return None
+    return {"kind": reason, "recorded_at": event["recorded_at"], "event_id": event["event_id"],
+            "session_id": session["id"], "session_uuid": _identity(session), "user_id": svc.user_id,
+            "set_uuid": work.get("set_uuid") if work else None,
+            "started_at": actual.get("started_at") if work else None,
+            "ended_at": actual.get("ended_at"), "session_status": raw.get("session_status") if not work else None,
+            "source_action": event["action"]}
+
+
+def _issued_at(svc, session, at):
+    rows = svc.conn.execute(
+        "SELECT rowid AS event_order,event_id,recorded_at,result_json FROM training_event WHERE user_id=? "
+        "AND entity_type=? AND entity_id=? AND action=? AND status='applied' "
+        "AND json_type(result_json,'$.review')='object' "
+        "AND julianday(recorded_at)<=julianday(?)+0.001/86400",
+        (svc.user_id, _KIND, _identity(session), _ISSUE, at.isoformat()),
+    )
+    return sorted((row for row in rows if instant(row["recorded_at"]) <= at),
+                  key=lambda row: (instant(row["recorded_at"]), row["event_order"]), reverse=True)
+
+
+def _binding(svc, session, at):
+    from .review_binding import BINDING_VERSION, evaluate, receipt
+
+    cutoff = instant(at)
+    event_id = _event_id(svc, _BOUNDARY, _identity(session))
+    saved_row = svc.conn.execute(
+        "SELECT recorded_at,result_json FROM training_event WHERE user_id=? AND event_id=? AND action=? "
+        "AND entity_type=? AND status='applied'", (svc.user_id, event_id, _BOUNDARY, _KIND),
+    ).fetchone()
+    if saved_row and instant(saved_row["recorded_at"]) <= cutoff:
+        saved = json.loads(saved_row["result_json"])
+        interpretation = saved.get("binding") or {}
+        if interpretation.get("schema_version") == BINDING_VERSION:
+            return interpretation
+        raw = saved.get("boundary") or {}
+        source_receipt = {"event_id": event_id, "review_id": raw.get("review_id")}
+        source = svc.conn.execute(
+            "SELECT rowid AS event_order,event_id,action,entity_type,recorded_at,after_json FROM training_event "
+            "WHERE user_id=? AND event_id=? AND status='applied'",
+            (svc.user_id, raw.get("event_id")),
+        ).fetchone()
+        boundary = (_boundary_source(svc, session, {**dict(source), "after": json.loads(source["after_json"])})
+                    if source and source["after_json"] and instant(source["recorded_at"]) <= cutoff else None)
+        if not boundary:
+            return receipt("unverified", boundary={"kind": "legacy_start_visibility_unknown", **raw}, source_receipt=source_receipt,
+                           reasons=["closing_source_event_unverified"])
+        if boundary["kind"] == "session_ended_without_work_boundary":
+            existing = _legacy_event_boundary(svc, session, boundary["recorded_at"])
+            if existing and existing.get("set_uuid"):
+                boundary = existing
+                source = svc.conn.execute("SELECT rowid AS event_order FROM training_event WHERE user_id=? AND event_id=?",
+                                          (svc.user_id, existing["event_id"])).fetchone()
+        return evaluate(svc, session, boundary, _issued_at(svc, session, instant(boundary["recorded_at"])),
+                        source_receipt=source_receipt, source_order=source["event_order"])
+    if saved_row:
+        # The report cutoff does not yet see the closing receipt.
+        return receipt("open")
+    old = _legacy_boundary(svc, session, at)
+    if old:
+        return receipt("locked_without_review" if old.get("event_id") else "unverified", boundary=old,
+                       reasons=["closed_before_review_tracking" if old.get("event_id") else "closing_source_event_unverified"])
+    return receipt("open")
+
+
+def binding_as_of(repo, session_id, *, cutoff_time, user_id="local"):
+    """The historical binding visible at a report's cutoff, without issuing work."""
+    from .review_binding import receipt
+
+    svc = TrainingService(repo, user_id=user_id, initialize=False)
     try:
-        limit = min(instant(value) for value in [boundary["recorded_at"], *actual_times])
-        return max(instant(cutoff_time), instant(generated_at)) <= limit
-    except ValueError:
-        return False
+        owned = svc._session(session_id)
+        session = svc.session_as_of(owned["id"], cutoff_time=cutoff_time)
+    except TrainingError:
+        return receipt("unverified", reasons=["session_not_visible_at_report_cutoff"])
+    return _binding(svc, session, cutoff_time)
 
 
 def _boundary(svc, session, at):
-    identity = _identity(session)
-    saved = _saved(svc, _event_id(svc, _BOUNDARY, identity), action=_BOUNDARY)
-    if not saved:
-        return _legacy_boundary(svc, session, at)
-    boundary = saved["boundary"]
-    if not boundary.get("review_id"):
-        return boundary
-    # Older receipts could attach a review using only its ledger write time.
-    # Project the valid link from immutable timestamps and retain the raw receipt.
-    review_times = svc.conn.execute(
-        "SELECT json_extract(result_json,'$.review.cutoff_time') AS cutoff_time, "
-        "json_extract(result_json,'$.review.generated_at') AS generated_at "
-        "FROM training_event WHERE user_id=? AND event_id=? AND entity_type=? AND entity_id=? "
-        "AND action=? AND status='applied'",
-        (svc.user_id, boundary["review_id"], _KIND, identity, _ISSUE),
-    ).fetchone()
-    if review_times and _review_available_at_boundary(review_times["cutoff_time"], review_times["generated_at"], boundary):
-        return boundary
-    return {**boundary, "review_id": None}
+    return _binding(svc, session, at)["boundary"]
 
 
 def require_review_open(svc, session_id):
@@ -261,19 +332,20 @@ def _state(status, revision, *, review=None, boundary=None, previous_review_id=N
             "boundary": boundary, "previous_review_id": previous_review_id}
 
 
-def review_state(repo, session_id, *, knowledge_root=".local/knowledge", context_id=None):
+def review_state(repo, session_id, *, knowledge_root=".local/knowledge", context_id=None, user_id="local"):
     """Read the pretraining version or closed state without issuing advice."""
     at = timestamp()
-    svc = TrainingService(repo, initialize=False)
+    svc = TrainingService(repo, user_id=user_id, initialize=False)
     session = svc.get_session(session_id)
     revision = plan_revision(session)
-    boundary = _boundary(svc, session, at)
+    binding = _binding(svc, session, at)
+    boundary = binding["boundary"]
     latest = _latest_review(svc, session)
     prior = latest["review_id"] if latest else None
     if boundary:
-        review = load_review(repo, session_id, boundary["review_id"]) if boundary.get("review_id") else None
-        return _state("locked" if review else "locked_without_review", revision, review=review,
-                      boundary=boundary, previous_review_id=prior)
+        review = load_review(repo, session_id, boundary["review_id"], user_id=user_id) if boundary.get("review_id") else None
+        return {**_state("locked" if review else "locked_without_review", revision, review=review,
+                         boundary=boundary, previous_review_id=prior), "binding": binding}
     if not latest:
         return _state("not_generated", revision)
     # The persisted workspace chooses its evidence root. An omitted context
@@ -410,7 +482,7 @@ def issue_review(repo, request, *, build=None):
         versions = input_version(repo, request["context_id"], include_sleep_selection=True)
         stale = _fact_revisions(svc, session_id, versions) != dependencies["facts"]
         envelope = {**facts, "schema_version": VERSION, "review_id": issue_id,
-                    "session_id": session_id, "session_uuid": request["session_uuid"],
+                    "session_id": session_id, "session_uuid": request["session_uuid"], "user_id": svc.user_id,
                     "plan_revision": request["plan_revision"],
                     "plan_at": (dependencies["authority"]["plan_source"] or {}).get("recorded_at"),
                     "cutoff_time": request["cutoff_time"], "generated_at": generated_at,
@@ -427,6 +499,8 @@ def issue_review(repo, request, *, build=None):
 
 def record_work_boundary(svc, *, kind, action, result, source_event_id, recorded_at):
     """Close issue eligibility in the actual mutation's existing transaction."""
+    from .review_binding import evaluate
+
     if kind == "set":
         reason, session_id = _actual_boundary(result), result.get("session_id")
     elif kind == "session" and action == "update_session" and result.get("session_status") in {"completed", "aborted"}:
@@ -440,23 +514,20 @@ def record_work_boundary(svc, *, kind, action, result, source_event_id, recorded
     event_id = _event_id(svc, _BOUNDARY, identity)
     if _saved(svc, event_id, action=_BOUNDARY):
         return
-    # Any already-observed work in a pre-Phase-3 session precludes attaching
-    # a version to today's correction of that old work.
-    latest = _latest_review(svc, session)
-    previous = None if latest else _legacy_event_boundary(svc, session, recorded_at)
-    boundary = previous or {"kind": reason, "recorded_at": recorded_at, "event_id": source_event_id,
-                            "set_uuid": result.get("set_uuid") if kind == "set" else None,
-                            "started_at": result.get("started_at") if kind == "set" else None,
-                            "ended_at": result.get("ended_at") if kind == "set" else None, "review_id": None}
-    if latest and _review_available_at_boundary(latest["cutoff_time"], latest["generated_at"], boundary):
-        current = svc.get_session(session_id)
-        opts = {"knowledge_root": latest["knowledge_root"], "context_id": latest.get("context_id")}
-        dependencies = _dependency_state(svc, current, recorded_at, **opts)
-        if _usable(latest, plan_revision(current), dependencies, **opts):
-            boundary["review_id"] = latest["review_id"]
+    previous = _legacy_event_boundary(svc, session, recorded_at)
+    boundary = previous or _boundary_source(svc, session, {"after": result, "entity_type": kind, "action": action,
+                                                          "recorded_at": recorded_at, "event_id": source_event_id})
+    source_order = None
+    if previous:
+        row = svc.conn.execute("SELECT rowid FROM training_event WHERE user_id=? AND event_id=?",
+                               (svc.user_id, previous["event_id"])).fetchone()
+        source_order = row[0] if row else None
+    binding = evaluate(svc, session, boundary, _issued_at(svc, session, instant(boundary["recorded_at"])),
+                       source_receipt={"event_id": event_id}, source_order=source_order)
 
     def apply(_, __, ___):
-        return {"boundary": boundary}
+        binding["original_review_id"] = binding["review_id"]
+        return {"boundary": binding["boundary"], "binding": binding}
 
     svc._mutate(_BOUNDARY, _KIND, identity, {"event_id": source_event_id}, apply,
                 event_id=event_id, occurred_at=recorded_at, invalidates=False)

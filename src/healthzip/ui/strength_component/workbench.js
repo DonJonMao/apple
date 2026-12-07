@@ -257,6 +257,7 @@
     const coverageLine=coverage?.message||(coverage?.status==='unavailable'?
       '肌群映射尚未审核，暂不能计算直接组和间接组':'');
     const historical=view.historical_review;
+    const boundary=view.binding?.boundary;
     const refreshable=['ready','stale','not_generated'].includes(status)&&view.plan_revision;
     const recent=review?.recent_training;
     return `<section class="form-panel session-review" data-testid="session-review" data-review-status="${esc(status)}"
@@ -265,6 +266,9 @@
         ${review?.cutoff_time?`<small>${frozen?'开练时版本':'记录截止'} · ${date(review.cutoff_time,true)}</small>`:''}
       </div>
       ${message?`<p class="helper" role="status">${esc(message)}</p>`:''}
+      ${boundary?.kind==='session_ended_without_work_boundary'
+        ?`<p class="helper" data-testid="review-close-timing">实际结束 ${boundary.ended_at?date(boundary.ended_at,true):'时间未能核实'} · 记录保存 ${date(boundary.recorded_at,true)}</p>`:''}
+      ${review?.reading_permission&&review.reading_permission!=='permitted'?'<p class="helper">当前权限限制了原回顾的建议与依据。</p>':''}
       ${coverageLine?`<p class="helper" data-testid="review-muscle-coverage">${esc(coverageLine)}</p>`:''}
       ${muscleCoverageReading(coverage,review?.labels)}
       ${recent?.latest?`<p class="helper">距上次已记录训练 ${esc(Math.round(recent.elapsed_hours))} 小时 · ${date(recent.latest.ended_at)}</p>`:''}

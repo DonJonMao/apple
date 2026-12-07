@@ -152,6 +152,7 @@ def test_p3_09_before_work_cutoff_can_still_publish_too_late_to_bind(workspace, 
     publication = actual_start + timedelta(minutes=2)
     monkeypatch.setattr(training_service, "timestamp",
                         lambda value=None: timestamp(value) if value is not None else publication.isoformat())
+    monkeypatch.setattr(session_review, "timestamp", lambda: publication.isoformat())
     review = issue_review(repo, request, build=_facts)["review"]
     assert instant(review["cutoff_time"]) < actual_start < instant(review["generated_at"])
     recorded = svc.edit_set(row["set_uuid"], {"completion_state": "in_progress", "started_at": actual_start.isoformat()},
@@ -164,19 +165,33 @@ def test_p3_09_before_work_cutoff_can_still_publish_too_late_to_bind(workspace, 
     assert load_review(repo, session_id, review["review_id"]) == review
 
 
+def _phase3_receipt(repo, review_id, *, drop_session_end=False):
+    """Restore the baseline's actual JSON shape on this synthetic fixture."""
+    row = repo.one("SELECT event_id,result_json FROM training_event WHERE action='close_session_pretraining_review' "
+                   "ORDER BY rowid DESC LIMIT 1")
+    current = json.loads(row["result_json"])
+    boundary = {key: current["boundary"].get(key) for key in (
+        "kind", "recorded_at", "event_id", "set_uuid", "started_at", "ended_at")}
+    boundary["review_id"] = review_id
+    if drop_session_end:
+        boundary["ended_at"] = None
+    legacy = json.dumps({"status": "saved", "boundary": boundary, "event_id": row["event_id"]})
+    repo.conn.execute("UPDATE training_event SET after_json=?,result_json=? WHERE event_id=?",
+                      (legacy, legacy, row["event_id"]))
+    repo.conn.commit()
+    return legacy
+
+
 @pytest.mark.parametrize("backdated", [False, True], ids=["valid", "late"])
-def test_p3_09_legacy_bound_review_uses_saved_time_and_corrections_do_not_change_link(workspace, monkeypatch, backdated):
+def test_p3_09_legacy_bound_review_uses_saved_time_and_corrections_do_not_change_link(workspace, backdated):
     repo, root = workspace
     svc, session_id, _, row = _plan(repo)
     review = issue_review(repo, _capture(workspace, session_id, "legacy"), build=_facts)["review"]
     early = (instant(review["generated_at"]) - timedelta(minutes=30)).isoformat()
-    with monkeypatch.context() as patch:
-        # Reproduce the past behavior of attaching a review by ledger time.
-        patch.setattr(session_review, "_review_available_at_boundary", lambda *_: True)
-        saved = svc.edit_set(row["set_uuid"], {"completion_state": "completed", "reps": 8,
-                             **({"ended_at": early} if backdated else {})}, base_revision=row["revision"])
+    saved = svc.edit_set(row["set_uuid"], {"completion_state": "completed", "reps": 8,
+                         **({"ended_at": early} if backdated else {})}, base_revision=row["revision"])
     sql = "SELECT result_json FROM training_event WHERE action='close_session_pretraining_review'"
-    raw = repo.one(sql)[0]
+    raw = _phase3_receipt(repo, review["review_id"])
     assert json.loads(raw)["boundary"]["review_id"] == review["review_id"]
     state = _read(workspace, session_id)
     assert state["status"] == ("locked_without_review" if backdated else "locked")

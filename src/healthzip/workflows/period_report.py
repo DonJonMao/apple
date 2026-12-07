@@ -16,7 +16,7 @@ except ImportError:  # The command-line core still works without UI extras.
 from healthzip.analytics.cache import cached
 from healthzip.analytics.v13 import persist
 from healthzip.knowledge.revisions import knowledge_authority_clock
-from healthzip.science.contracts import canonical_hash
+from healthzip.science.contracts import canonical_hash, instant
 from healthzip.training.anatomy import AnatomyReview
 from healthzip.training.current import knowledge_signature
 from healthzip.training.service import TrainingService
@@ -36,7 +36,7 @@ BODY = ("STATE-SLEEP-MAIN", "STATE-SLEEP-24H", "STATE-SLEEP-COVERAGE", "STATE-SL
         "ENERGY-RECORD-COVERAGE", "ENERGY-IDENTIFIABILITY")
 
 
-REPORT_VERSION = "joint-period-report-4.5.0"
+REPORT_VERSION = "joint-period-report-4.6.0"
 
 
 def _fast_json_compatible(value):
@@ -96,13 +96,57 @@ class _UncachedReport(Exception):
         self.content = content
 
 
-def create_report(repo, analysis, *, period, knowledge_root=".local/knowledge", progress=None, include_details=False, display_count=None):
+class _ReportAlreadyPublished(Exception):
+    def __init__(self, report):
+        self.report = report
+
+
+def report_identity_for_request(request_id, user_id="local"):
+    """A durable result identity within the report user's existing SQLite store."""
+    if not isinstance(request_id, str) or not request_id.strip() or len(request_id) > 256:
+        raise ValueError("invalid_report_request_id")
+    return canonical_hash(["calendar-report-request-1", user_id, request_id])
+
+
+def _report_for_request(repo, identity, signature, *, include_details):
+    row = repo.one("SELECT json_extract(payload_json,'$.freeze_request_signature') FROM joint_period_report "
+                   "WHERE report_id=? AND user_id='local'", (identity,))
+    if row is None:
+        return None
+    if row[0] != signature:
+        raise ValueError("report_request_identity_reused_with_different_inputs")
+    return load_report(repo, identity, include_details=include_details)
+
+
+def create_report(repo, analysis, *, period, knowledge_root=".local/knowledge", progress=None, include_details=False,
+                  display_count=None, report_date=None, request_id=None):
     """Freeze a fresh version per explicit request; share its verified content."""
-    if period not in {"week", "month"}:
-        raise ValueError("calendar_week_or_month_required")
-    display_count = display_count if display_count is not None else (8 if period == "week" else 6)
-    if isinstance(display_count, bool) or not isinstance(display_count, int) or not 2 <= display_count <= (52 if period == "week" else 24):
-        raise ValueError("report_display_count_out_of_range")
+    if period not in {"day", "week", "month"}:
+        raise ValueError("calendar_day_week_or_month_required")
+    if period == "day":
+        from .calendar_facts import day_window
+
+        if not isinstance(report_date, str) or not report_date:
+            raise ValueError("calendar_report_date_required")
+        window = day_window(report_date, analysis["cutoff_time"], analysis["timezone"])
+        report_date = window["start"][:10]
+        if display_count not in (None, 1):
+            raise ValueError("calendar_day_uses_one_window")
+        display_count = 1
+    else:
+        if report_date is not None:
+            raise ValueError("report_date_only_for_day")
+        display_count = display_count if display_count is not None else (8 if period == "week" else 6)
+        if isinstance(display_count, bool) or not isinstance(display_count, int) or not 2 <= display_count <= (52 if period == "week" else 24):
+            raise ValueError("report_display_count_out_of_range")
+    fields = {field: analysis.get(field) for field in ("cutoff_time", "timezone", "selection_context", "source_filter",
+              "retrospective", "algorithm_version")}
+    identity = report_identity_for_request(request_id) if request_id is not None else None
+    request_signature = canonical_hash([period, report_date, display_count, fields, str(Path(knowledge_root).resolve())])
+    if identity:
+        existing = _report_for_request(repo, identity, request_signature, include_details=include_details)
+        if existing is not None:
+            return existing
     anatomy_review = AnatomyReview(TrainingService(repo))
     mapping_revision = anatomy_review.revision()
     # Finish lazy schemas before taking the authority token. Missing stores
@@ -121,105 +165,133 @@ def create_report(repo, analysis, *, period, knowledge_root=".local/knowledge", 
     from healthzip.ui.preferences import load_preferences
     cycle_enabled = bool(load_preferences(repo.path).get("cycle_enabled"))
     notify = progress or (lambda stage: None)
-    fields = {field: analysis.get(field) for field in ("cutoff_time", "timezone", "selection_context", "source_filter",
-              "retrospective", "algorithm_version")}
     from healthzip.analytics.body_questions import GUIDANCE_VERSION
     from healthzip.analytics.body_questions import VERSION as QUESTION_VERSION
     from healthzip.knowledge.metric_retrieval import RETRIEVAL_VERSION
     from healthzip.knowledge.topics import ANSWER_NEEDS_VERSION
 
     from .multi_period import VERSION as MULTI_PERIOD_VERSION
-    key = {"version": REPORT_VERSION, "period": period, "display_count": display_count, "selection": fields, "inputs": before,
+    key = {"version": REPORT_VERSION, "period": period, "display_count": display_count, "report_date": report_date,
+           "selection": fields, "inputs": before,
            "mapping_review_revision": mapping_revision,
            "knowledge": knowledge_before, "cycle_enabled": cycle_enabled,
            "question_algorithm": QUESTION_VERSION, "question_guidance": GUIDANCE_VERSION,
            "evidence_retrieval": RETRIEVAL_VERSION, "question_answer_needs": ANSWER_NEEDS_VERSION, "multi_period_algorithm": MULTI_PERIOD_VERSION}
-    built = False
+    published_id = None
+
+    def publish(text, *, payload=None, verified=None):
+        notify("保存冻结版本")
+        repo.conn.execute("BEGIN IMMEDIATE")
+        try:
+            if identity:
+                existing = _report_for_request(repo, identity, request_signature, include_details=include_details)
+                if existing is not None:
+                    raise _ReportAlreadyPublished(existing)
+            if (input_version(repo, context_id, include_sleep_selection=True) != before
+                    or _knowledge_identity(knowledge_root) != knowledge_before or anatomy_review.revision() != mapping_revision
+                    or bool(load_preferences(repo.path).get("cycle_enabled")) != cycle_enabled):
+                raise ValueError("concurrent_joint_report_inputs_changed_retry_required")
+            if payload is not None:
+                from .report_objects import save_content
+
+                run_id = persist(repo, payload["current"], commit=False)
+                payload.update(analysis_run_id=run_id, source_run_id=run_id)
+                payload_json = json.dumps(save_content(repo, payload, commit=False), ensure_ascii=False)
+                digest = hashlib.sha256(payload_json.encode())
+                digest.update(b"\x00")
+                digest.update(text.encode())
+                verified = payload_json, text, digest.hexdigest()
+            payload_json, _, signature = verified
+            metadata = {"created_at": datetime.now(timezone.utc).isoformat(), "content_signature": signature,
+                        "freeze_request_id": request_id if identity else uuid4().hex,
+                        "report_id_signature_algorithm": "json-markdown-sha256-plus-freeze-request-2"}
+            if identity:
+                metadata.update(freeze_request_signature=request_signature,
+                                report_id_signature_algorithm="calendar-report-request-1")
+            report_id = identity or canonical_hash({"version": REPORT_VERSION, **metadata})
+            metadata["report_id"] = report_id
+            saved_json = payload_json[:-1] + ", " + json.dumps(metadata, ensure_ascii=False)[1:]
+            repo.conn.execute("INSERT INTO joint_period_report VALUES(?,?,?,?,?)", (report_id, "local",
+                metadata["created_at"], saved_json, text))
+            repo.conn.commit()
+            return report_id, verified
+        except BaseException:
+            repo.conn.rollback()
+            raise
 
     def assemble():
-        nonlocal built
-        built = True
+        nonlocal published_id
         with shared_report_inputs(repo), report_evidence(knowledge_root):
             payload, text, temporarily_unavailable = _assemble(
-                repo, analysis, period, knowledge_root, before, knowledge_before, notify, cycle_enabled, display_count)
-        from .report_objects import save_content
-        payload_json = json.dumps(save_content(repo, payload), ensure_ascii=False)
-        digest = hashlib.sha256(payload_json.encode())
-        digest.update(b"\x00")
-        digest.update(text.encode())
-        result = payload_json, text, digest.hexdigest(), True  # The manifest only contains strings.
+                repo, analysis, period, knowledge_root, before, knowledge_before, notify, cycle_enabled, display_count,
+                report_date=report_date)
+        published_id, result = publish(text, payload=payload)
         if temporarily_unavailable:
             raise _UncachedReport(result)
         return result
 
     try:
-        payload_json, text, content_signature, fast_compatible = cached(repo, "full-calendar-report", key, assemble,
-                                    knowledge_root=knowledge_root)
-    except _UncachedReport as unavailable:
-        payload_json, text, content_signature, fast_compatible = unavailable.content
-    if not built:
-        notify("复用已核对的报告内容")
-    # Only decode this application's validated, newly serialized report content.
-    # Historical/imported JSON retains the standard parser in load_report.
-    manifest = _decode_content(payload_json, fast_compatible)
-    from .report_objects import read_content, read_reading
-    payload = (read_content if include_details else read_reading)(repo, manifest)
-    metadata = {"created_at": datetime.now(timezone.utc).isoformat(), "content_signature": content_signature,
-                "freeze_request_id": uuid4().hex,
-                "report_id_signature_algorithm": "json-markdown-sha256-plus-freeze-request-2"}
-    metadata["report_id"] = canonical_hash({"version": REPORT_VERSION, **metadata})
-    # The verified content JSON is immutable. Appending only new freeze metadata
-    # preserves every content field without serializing tens of MB a second time.
-    saved_json = payload_json[:-1] + ", " + json.dumps(metadata, ensure_ascii=False)[1:]
-    payload.update(metadata)
-    notify("保存冻结版本")
-    repo.conn.execute("BEGIN IMMEDIATE")
-    try:
-        if (input_version(repo, context_id, include_sleep_selection=True) != before or _knowledge_identity(knowledge_root) != knowledge_before
-                or anatomy_review.revision() != mapping_revision
-                or bool(load_preferences(repo.path).get("cycle_enabled")) != cycle_enabled):
-            raise ValueError("concurrent_joint_report_inputs_changed_retry_required")
-        repo.conn.execute("INSERT INTO joint_period_report VALUES(?,?,?,?,?)", (payload["report_id"], "local",
-            payload["created_at"], saved_json, text))
-        repo.conn.commit()
-    except BaseException:
-        repo.conn.rollback()
-        raise
-    return {**payload, "markdown": text}
+        try:
+            verified = cached(repo, "full-calendar-report", key, assemble, knowledge_root=knowledge_root)
+        except _UncachedReport as unavailable:
+            verified = unavailable.content
+        if published_id is None:
+            notify("复用已核对的报告内容")
+            published_id, _ = publish(verified[1], verified=verified)
+    except _ReportAlreadyPublished as existing:
+        return existing.report
+    return load_report(repo, published_id, include_details=include_details)
 
 
-def _assemble(repo, analysis, period, knowledge_root, before, knowledge_before, notify, cycle_enabled, display_count):
+def _assemble(repo, analysis, period, knowledge_root, before, knowledge_before, notify, cycle_enabled, display_count,
+              *, report_date=None):
     context_id = (analysis.get("selection_context") or {}).get("workflow_context_id")
     notify("读取本期事实")
     selected_context = dict(analysis.get("selection_context") or {})
     if "source_filter" in analysis:
         selected_context["source_filter"] = list(analysis["source_filter"] or ())
+    if period == "day":
+        from .calendar_facts import day_window
+
+        window = day_window(report_date, analysis["cutoff_time"], analysis["timezone"])
+        scope = {"window_start": window["start"], "window_end": window["end"]}
+    else:
+        scope = {"period": period}
     current = period_facts(repo, cutoff_time=analysis["cutoff_time"], timezone_name=analysis["timezone"],
-        period=period, context=selected_context, retrospective=False)
+        context=selected_context, retrospective=False, **scope)
     declaration = report_context(repo, context_id, current["cutoff_time"], "retrospective" if current["retrospective"] else "prospective")
     notify("比较多期实际记录")
-    from .multi_period import build_multi_period
-    multi_period = build_multi_period(repo, current, period=period, display_count=display_count,
-                                      knowledge_root=knowledge_root)
+    if period == "day":
+        calendar_facts = _day_facts(repo, current, window, selected_context, knowledge_root)
+        multi_period = None
+    else:
+        from .multi_period import build_multi_period
+
+        multi_period = build_multi_period(repo, current, period=period, display_count=display_count,
+                                          knowledge_root=knowledge_root, with_calendar_facts=True)
+        calendar_facts = multi_period.pop("calendar_facts")
     notify("分析本期实际问题与适用说明")
-    questions = period_questions(repo, current, period=period, knowledge_root=knowledge_root,
+    questions = period_questions(repo, current, period=period if period != "day" else None, knowledge_root=knowledge_root,
         source_filter=selected_context.get("source_filter") or (), cycle_enabled=cycle_enabled)
-    from .reports import append_sleep_strength_question
-    append_sleep_strength_question(questions, multi_period["sleep_strength"], knowledge_root)
-    from healthzip.knowledge.sleep_strength import sleep_strength_receipt
-    # Scientific facts retain their identity independently of library changes.
-    # The report freezes the exact source-use receipts alongside those facts.
-    sleep_evidence = {key: sleep_strength_receipt(multi_period[key], questions)
-        for key in ("sleep_strength", "sleep_strength_current")}
+    sleep_evidence = {}
+    if multi_period:
+        from healthzip.knowledge.sleep_strength import sleep_strength_receipt
+
+        from .reports import append_sleep_strength_question
+
+        append_sleep_strength_question(questions, multi_period["sleep_strength"], knowledge_root)
+        sleep_evidence = {key: sleep_strength_receipt(multi_period[key], questions)
+                          for key in ("sleep_strength", "sleep_strength_current")}
     notify("整理可追溯报告")
-    current_analysis_id = persist(repo, current)
-    payload = {"version": REPORT_VERSION, "period": period, "cutoff_time": current["cutoff_time"],
-        "current": current, "questions": questions, "multi_period": multi_period,
+    payload = {"version": REPORT_VERSION, "period": period, "cutoff_time": current["cutoff_time"], "report_date": report_date,
+        "current": current, "questions": questions, "calendar_facts": calendar_facts,
         "sleep_strength_evidence": sleep_evidence,
-        "analysis_run_id": current_analysis_id, "declaration": declaration,
+        "declaration": declaration,
         "workflow_run_ids": [], "historical_run_ids": [], "objective_comparisons": [],
         "period_identity": "local_calendar_multi_period_as_of", "input_revision": before,
         "knowledge_signature": knowledge_before[0], "knowledge_signature_algorithm": knowledge_before[1]}
+    if multi_period:
+        payload["multi_period"] = multi_period
     from healthzip.knowledge.claim_status import frozen_claim_references
     payload["current_claim_refs"] = frozen_claim_references(questions=questions, runs=())
     attached, help_items = _report_source_bindings(payload)
@@ -228,6 +300,41 @@ def _assemble(repo, analysis, period, knowledge_root, before, knowledge_before, 
     payload["reading_evidence_help"] = [{key: item[key] for key in ("question_id", "claim_id", "version")} for item in help_items]
     temporary_failures = any(q.get("evidence", {}).get("status") == "service_failure" for q in questions)
     return payload, render_report(repo, payload), temporary_failures
+
+
+def _day_facts(repo, current, window, selection, knowledge_root):
+    from datetime import timedelta
+
+    from healthzip.analytics.body_metrics import _rows
+    from healthzip.analytics.muscle_exposure import build_muscle_exposure
+    from healthzip.analytics.workouts import build_activity_profiles
+    from healthzip.science.body_catalog import METRIC_CATALOG
+
+    from .calendar_facts import build_calendar_facts
+
+    start, end = instant(window["start"]), instant(window["observed_end"])
+    cutoff = current["cutoff_time"]
+    sources = selection.get("source_filter") or ()
+    service = TrainingService(repo, initialize=False)
+    recent_start = (datetime.fromisoformat(window["start"]) - timedelta(days=28)).isoformat()
+    events = service.events_as_of(cutoff_time=cutoff, window_start=recent_start, window_end=end.isoformat(),
+                                  _replay_only=True, _share_report_readonly=True)
+    history = service.history_as_of(cutoff_time=cutoff, include_incomplete=True, include_source_events=True, _events=events)
+    exposure = build_muscle_exposure(repo, cutoff_time=cutoff, window_start=recent_start, window_end=end.isoformat(),
+                                     history=history, knowledge_root=knowledge_root)
+    body, workouts, subjective = [], [], []
+    if end > start:
+        for table in ("health_sample", "body_measurement"):
+            body.extend(_rows(repo, table, tuple(METRIC_CATALOG), start, end, cutoff, sources,
+                              include_revision_ids=True))
+        activities = build_activity_profiles(repo, cutoff_time=cutoff, window_start=window["start"],
+                                             window_end=window["end"], source_filter=sources)
+        workouts = [row for profile in activities["profiles"] for row in profile["observations"]]
+        subjective = _rows(repo, "subjective_log", None, start, end, cutoff, (), include_revision_ids=True)
+    return build_calendar_facts(repo, service, windows=[window], cutoff_time=cutoff, timezone_name=window["timezone"],
+        period="day", history=history, events=events, sessions=service.sessions_as_of(cutoff_time=cutoff, _events=events),
+        body=body, workouts=workouts, subjective=subjective, exposure_rows=exposure["parent_set_observations"],
+        exposure_versions={key: exposure[key] for key in ("algorithm_version", "target_registry_version", "mapping_schema_version")})
 
 
 def load_report(repo, report_id, *, include_details=False):
@@ -591,7 +698,7 @@ def _report_source_bindings(report):
     and usage checks. It cannot grant a new permission or drop frozen evidence.
     """
     from healthzip.knowledge.topics import answer_evidence
-    multi = report["multi_period"]
+    multi = report.get("multi_period") or {}
     result, help_items, shown = {}, [], set()
     uses = {
         "direct_recorded_rir_definition": "strength", "direct_recorded_rir_prediction_limits": "strength",
@@ -885,8 +992,71 @@ def _sleep_strength_lines(multi, receipts):
     return lines
 
 
+def _render_calendar_day(report):
+    from healthzip.analytics.display_format import local_timestamp
+    from healthzip.science.body_catalog import METRIC_CATALOG
+    from healthzip.training.ontology import outcome_domain
+
+    from .report_reading import number
+
+    day = report["calendar_facts"]["days"][report["report_date"]]
+    zone = day["window"]["timezone"]
+    counts = day["training"]
+    lines = [f"# {day['date']} 训练日", "",
+             f"记录截止 {local_timestamp(report['cutoff_time'], zone)}（{zone}）。", "",
+             f"完成工作组 {counts['work_set_count']} 组，来自 {counts['actual_session_count']} 场训练。"
+             f"共记录完成热身组 {counts['warmup_set_count']} 组。"]
+    if not day["sessions"]:
+        lines += ["", "当天没有可见训练记录。"]
+    for index, session in enumerate(day["sessions"], 1):
+        lines += ["", f"## 第 {index} 场 · {session['name'] or '训练'}"]
+        boundary = session["binding"].get("boundary") or {}
+        prefix = {"locked": "当时已有训练前回顾。", "locked_without_review": "当时没有有效训练前回顾。",
+                  "open": "报告截止时仍可记录训练。", "unverified": "当时的训练前回顾无法核实。"}
+        lines.append(prefix.get(session["binding"].get("status"), "该版的训练前回顾状态未保存。"))
+        if review := session.get("review"):
+            lines.append(f"回顾于 {local_timestamp(review['generated_at'], zone)} 签发。")
+        if boundary.get("ended_at"):
+            lines.append(f"记录的实际结束 {local_timestamp(boundary['ended_at'], zone)}。"
+                         f"入账时间 {local_timestamp(boundary.get('recorded_at'), zone)}。")
+        for action in session["actions"]:
+            goal = (action.get("goals") or {}).get("outcome_selection") or {}
+            goal_label = outcome_domain(goal["domain_id"])["label_zh"] if goal.get("domain_id") else "目标未指定"
+            lines.append(f"- {action['name']} · {goal_label}")
+            for row in action["groups"]:
+                values = []
+                for key, unit in (("reps", "次"), ("duration_s", "秒"), ("distance_m", "米"), ("rir", "RIR")):
+                    if row.get(key) is not None:
+                        values.append(f"{number(row[key])} {unit}")
+                if row.get("load_value") is not None:
+                    values.insert(0, f"{row['load_value']} {row.get('load_unit') or '单位未知'}")
+                role = "热身" if row.get("set_type") == "warmup" else "工作组" if row.get("set_type") == "work" else "实际记录"
+                prefix = "有冲突，暂不计入完成组" if row.get("conflicted") else role
+                lines.append(f"  - 第 {row.get('set_number') or '未记录'} 组 · {prefix} · {' / '.join(values) or '数值未知'}")
+    lines += ["", "## 身体记录", ""]
+    if day["body"]["record_count"]:
+        observed = {METRIC_CATALOG.get(row.get("canonical_type"), {}).get("title") or "身体测量"
+                    for row in day["body"]["records"]}
+        if day["body"]["subjective_records"]:
+            observed.add("主观记录")
+        lines.append(f"共有 {day['body']['record_count']} 条日期内已知记录，涉及{'、'.join(sorted(observed))}。")
+    else:
+        lines.append("当天无可见身体测量。")
+    lines += ["", "## 肌群暴露", ""]
+    mapped = [value for value in day["exposure"]["profiles"] if value["status"] != "unavailable"]
+    for item in mapped:
+        lines.append(f"- {item['label']} · {item['direct_count']} 直接组 / {item['indirect_count']} 间接组。"
+                     f"覆盖 {item['covered_parent_sets']} / {item['eligible_parent_sets']} 个工作父组。")
+    if not mapped:
+        lines.append("当天缺少可归属的正式映射或可计工作父组。")
+    lines += ["", "## 后续关注", "", *day["attention"]]
+    return "\n".join(lines) + "\n"
+
+
 def render_report(repo, report, *, runs=None):
     """Fixed five-section reading from the same frozen facts as the frontend."""
+    if report["period"] == "day" and report.get("calendar_facts"):
+        return _render_calendar_day(report)
     if "multi_period" not in report:
         return render_question_report(repo, report, runs=runs)
     from healthzip.analytics.display_format import local_timestamp

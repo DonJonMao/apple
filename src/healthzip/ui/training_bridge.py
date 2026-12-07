@@ -353,24 +353,29 @@ def _review_registry_labels():
 
 def _session_review_reading(repo, session, state):
     """Project the persisted review without evaluating or issuing advice."""
-    from healthzip.training.session_review import load_review, review_state
+    from healthzip.training.session_review import load_review, review_reading_status, review_state
 
     saved = review_state(repo, session["id"], context_id=state.get("context_id"))
     review = saved.get("review")
-    historical = load_review(repo, session["id"], saved["previous_review_id"]) if (
-        not review and saved.get("previous_review_id")) else None
+    prior_id = saved.get("previous_review_id")
+    historical = load_review(repo, session["id"], prior_id) if (prior_id and prior_id != (review or {}).get("review_id")) else None
 
     def project(value):
         if not value:
             return None
+        permission = review_reading_status(value)
         actions = []
         for action in value.get("actions", []):
             history = action.get("history") or {}
             action = {**action, "history": {key: history[key] for key in (
                 "status", "latest_session", "records", "limitations", "reason_codes",
             ) if key in history}}
+            if permission != "permitted":
+                action.update(groups=[], daily_decisions={}, rule_authority={})
             actions.append(action)
+        coverage = value.get("muscle_coverage") if permission == "permitted" else None
         return {**value, "actions": actions, "body_reading": _session_body_reading(value),
+                "muscle_coverage": coverage, "reading_permission": permission,
                 "labels": _review_registry_labels()}
 
     job = state.get("session_review_job_public") or {}

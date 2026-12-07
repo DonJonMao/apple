@@ -107,31 +107,66 @@ def report_history_labels(rows, timezone_name):
         width = min(8, len(identity))
         while any(other != identity and other[:width] == identity[:width] for other in identities):
             width += 1
-        period = "周" if row["period"] == "week" else "月"
-        labels[identity] = f"{local_timestamp(row['created_at'], timezone_name)} · {period}复盘 · 版本 {identity[:width]}"
+        period = {"day": "日", "week": "周", "month": "月"}.get(row.get("period"), "历史")
+        day = " · " + row["report_date"] if row.get("report_date") else ""
+        labels[identity] = f"{local_timestamp(row['created_at'], timezone_name)} · {period}复盘{day} · 版本 {identity[:width]}"
     return labels
 
 
 def _history(repo):
+    from healthzip.ui.phase4_report import render_frozen_workspace
+    from healthzip.workflows.report_catalog import report_history_page
+
     state_key = "opened_report:" + str(repo.path.resolve())
+    zone = st.session_state.get("analysis_timezone", "Asia/Shanghai")
+    filter_key = "report_history_filter:" + str(repo.path.resolve())
+    filters = st.session_state.setdefault(filter_key, {"page": 1})
+
+    def reset_page():
+        filters["page"] = 1
+
+    def set_page(page):
+        filters["page"] = page
+
     with st.expander("已保存的复盘"):
-        exists = repo.one("SELECT 1 FROM sqlite_master WHERE type='table' AND name='joint_period_report'")
-        rows = repo.rows("SELECT report_id,created_at,json_extract(payload_json,'$.period') AS period "
-                         "FROM joint_period_report WHERE user_id='local' ORDER BY created_at DESC LIMIT 30") if exists else []
-        if not rows:
-            st.caption("尚无已保存的联合复盘。生成后可在这里重新打开。")
-            return
-        zone = st.session_state.get("analysis_timezone", "Asia/Shanghai")
-        labels = report_history_labels(rows, zone)
-        selected = st.selectbox("历史复盘", list(labels), format_func=labels.get)
-        if st.button("打开这份复盘"):
-            st.session_state[state_key] = selected
-            st.rerun()
-    if st.session_state.get(state_key):
+        query = st.text_input("搜索冻结复盘正文", key=filter_key + ":query", on_change=reset_page)
+        lower = st.date_input("报告起始日期", value=None, key=filter_key + ":from", on_change=reset_page)
+        upper = st.date_input("报告结束日期", value=None, key=filter_key + ":to", on_change=reset_page)
+        modes = {"全部": None, "日复盘": "day", "周复盘": "week", "月复盘": "month"}
+        period = modes[st.selectbox("历史报告周期", list(modes), key=filter_key + ":period", on_change=reset_page)]
+        if lower and upper and lower > upper:
+            st.info("请将报告起始日期设在结束日期之前。")
+            found = {"items": [], "total": 0, "page": 1, "page_count": 0}
+        else:
+            found = report_history_page(repo, query=query, date_from=lower.isoformat() if lower else None,
+                date_to=upper.isoformat() if upper else None, timezone_name=zone, period=period, page=filters["page"])
+        rows = found["items"]
+        if rows:
+            labels = report_history_labels(rows, zone)
+            st.caption(f"匹配 {found['total']} 份 · 第 {found['page']} / {max(1, found['page_count'])} 页")
+            previous, following = st.columns(2)
+            previous.button("上一页报告", key=filter_key + ":prev", disabled=found["page"] <= 1,
+                            on_click=set_page, args=(found["page"] - 1,))
+            following.button("下一页报告", key=filter_key + ":next", disabled=found["page"] >= found["page_count"],
+                             on_click=set_page, args=(found["page"] + 1,))
+            selected = st.selectbox("历史复盘", list(labels), format_func=labels.get)
+            if st.button("打开这份复盘"):
+                st.session_state[state_key] = selected
+                st.query_params["report"] = selected
+                st.query_params.pop("day", None)
+                st.rerun()
+        else:
+            st.caption("没有符合条件的已保存复盘。")
+    identity = st.query_params.get("report") or st.session_state.get(state_key)
+    if identity:
         from healthzip.workflows.period_report import load_report
-        report = load_report(repo, st.session_state[state_key])
-        current_sources = _render_readable_report(report, "history:" + report["report_id"], repo=repo)
-        _render_frozen_details(repo, report, "history:" + report["report_id"], current_sources=current_sources)
+
+        try:
+            report = load_report(repo, identity)
+        except ValueError:
+            st.info("当前工作区没有可读取的这份报告。")
+            return
+        render_frozen_workspace(repo, report, "history:" + report["report_id"])
         st.download_button("下载这份复盘", report["markdown"], file_name="healthzip-review.md")
 
 
@@ -145,7 +180,9 @@ def render_review(repo, *, timezone_name="Asia/Shanghai"):
         from healthzip.ui.action_page import render_actions
         render_actions(repo)
         return
-    section = st.radio("复盘内容", ["周月复盘", "问题分析", "报告"], horizontal=True, key="review_section")
+    if "review_section" not in st.session_state and st.query_params.get("report_mode") == "day":
+        st.session_state["review_section"] = "训练日"
+    section = st.radio("复盘内容", ["周月复盘", "训练日", "问题分析", "报告"], horizontal=True, key="review_section")
     if section == "问题分析":
         from healthzip.ui.question_page import render_questions
         render_questions(repo, timezone_name=timezone_name)
@@ -153,13 +190,18 @@ def render_review(repo, *, timezone_name="Asia/Shanghai"):
             render_legacy_review(repo, timezone_name=timezone_name)
         return
     opened_key = "opened_report:" + str(repo.path.resolve())
-    if st.session_state.get(opened_key):
+    if st.session_state.get(opened_key) or st.query_params.get("report"):
         if st.button("返回当前周期复盘", key="close_saved_report"):
             st.session_state.pop(opened_key, None)
+            st.query_params.pop("report", None)
+            st.query_params.pop("day", None)
             st.rerun()
         _history(repo)
         return
-    _render_period_preview(repo, timezone_name, section)
+    if section == "训练日":
+        _render_day_entry(repo, timezone_name)
+    else:
+        _render_period_preview(repo, timezone_name, section)
     if section == "报告" and st.toggle("导出自定义分析窗口", key="review_custom_export"):
         render_legacy_review(repo, timezone_name=timezone_name, section="报告", show_history=False)
     _history(repo)
@@ -171,21 +213,35 @@ def _open_legacy_actions():
     st.session_state["review_section"] = "行动复评"
 
 
+def _render_day_entry(repo, timezone_name):
+    from datetime import date
+
+    from healthzip.analytics import workspaces
+
+    today = workspaces.datetime.now(timezone.utc).astimezone(ZoneInfo(timezone_name)).date()
+    try:
+        initial = min(today, date.fromisoformat(st.query_params.get("job_day", "")))
+    except ValueError:
+        initial = today
+    selected = st.date_input("选择训练日期", value=initial, max_value=today, key="training_review_date")
+    if selected:
+        _render_calendar_job(repo, timezone_name, "day", report_date=selected.isoformat())
+
+
 def _render_period_preview(repo, timezone_name, section):
     from healthzip.analytics.workspace_summary import workspace_summary
     from healthzip.ui.overview import _select_cards, _trend
-    from healthzip.ui.report_jobs import poll_report, submit_report
-    from healthzip.workflows.dependencies import input_version
+    if "review_period" not in st.session_state and st.query_params.get("report_mode") == "month":
+        st.session_state["review_period"] = "本月"
     label = st.radio("复盘范围", ["本周", "本月"], horizontal=True, key="review_period")
     period = "week" if label == "本周" else "month"
     default_count = 8 if period == "week" else 6
     with st.popover("比较范围"):
+        count_key = "report_display_count:" + period
+        st.session_state.setdefault(count_key, default_count)
         display_count = int(st.number_input("显示日历周数" if period == "week" else "显示日历月数",
-            min_value=2, max_value=52 if period == "week" else 24, value=default_count,
-            key="report_display_count:" + period))
-    slot = "period_report_job:" + str(repo.path.resolve()) + ":" + timezone_name + ":" + period + ":" + str(display_count)
-    job = st.session_state.get(slot)
-    status = poll_report(job["key"]) if job else None
+            min_value=2, max_value=52 if period == "week" else 24, value=None, key=count_key) or default_count)
+    slot, job, status = _calendar_job(repo, timezone_name, period, display_count=display_count)
     completed = status and status["status"] == "ready"
     summary = workspace_summary(repo, "总览", timezone_name=timezone_name, period=period)
     item = next(row for row in summary["periods"] if row["period"] == period)
@@ -195,6 +251,7 @@ def _render_period_preview(repo, timezone_name, section):
         st.caption(f"{first:%Y-%m-%d} — {end:%Y-%m-%d %H:%M} · {timezone_name}")
     cards = _select_cards(item["facts"])
     if cards and not completed:
+        st.caption("当前范围预览 · 生成后可核对完整冻结轨迹。")
         for observation in item.get("conclusions", [])[:3]:
             st.write(observation)
         for column, (title, fact) in zip(st.columns(len(cards)), cards):
@@ -205,9 +262,41 @@ def _render_period_preview(repo, timezone_name, section):
         st.info("本期还没有可用于复盘的记录。可以直接记录训练或导入健康数据。")
     if not completed:
         st.caption("生成复盘后，这份阅读内容会补充多期变化、训练背景、适用说明与冻结依据。")
+    _render_calendar_job(repo, timezone_name, period, display_count=display_count, current=(slot, job, status))
+
+
+def _calendar_job(repo, timezone_name, period, *, display_count=None, report_date=None):
+    from healthzip.ui.report_jobs import poll_report, recent_report_job
+
+    database = str(repo.path.resolve())
+    context_id = st.session_state.get("analysis_contexts", {}).get(database)
+    slot = "period_report_job:" + ":".join(str(value) for value in
+        (database, timezone_name, period, display_count, report_date, context_id))
+    job = st.session_state.get(slot) or recent_report_job(database, timezone_name=timezone_name,
+        period=period, context_id=context_id, display_count=display_count, report_date=report_date)
+    request = st.query_params.get("report_job", "")
+    if (not job and st.query_params.get("report_mode") == period
+            and (period != "day" or st.query_params.get("job_day") == report_date)
+            and request.startswith("period-report:") and len(request) == 78
+            and all(char in "0123456789abcdef" for char in request[14:])):
+        job = {"key": request, "attempt": 0, "revision": None, "knowledge": None}
+    if job:
+        st.session_state[slot] = job
+    return slot, job, poll_report(job["key"], database=database) if job else None
+
+
+def _render_calendar_job(repo, timezone_name, period, *, display_count=None, report_date=None, current=None):
+    from healthzip.ui.report_jobs import submit_report
+    from healthzip.workflows.dependencies import input_version
+
+    slot, job, status = current or _calendar_job(repo, timezone_name, period,
+        display_count=display_count, report_date=report_date)
     pending = status and status["status"] == "pending"
-    context_id = st.session_state.get("analysis_contexts", {}).get(str(repo.path.resolve()))
-    if st.button("生成当前周期复盘", type="primary", disabled=bool(pending), key="generate_period_report"):
+    database = str(repo.path.resolve())
+    context_id = st.session_state.get("analysis_contexts", {}).get(database)
+    label = "生成这一天的复盘" if period == "day" else "生成当前周期复盘"
+    button = "generate_day_report" if period == "day" else "generate_period_report"
+    if st.button(label, type="primary", disabled=bool(pending), key=button):
         from healthzip.analytics import workspaces
 
         # Preview summaries may be reused for several minutes. An explicit new
@@ -215,16 +304,23 @@ def _render_period_preview(repo, timezone_name, section):
         freeze_cutoff = workspaces.datetime.now(timezone.utc).isoformat()
         revision = input_version(repo, context_id, include_sleep_selection=True)
         attempt = job.get("attempt", 0)+1 if job else 0
-        key = submit_report(str(repo.path.resolve()), cutoff_time=freeze_cutoff, timezone_name=timezone_name,
-                            period=period, context_id=context_id, revision=revision, attempt=attempt, display_count=display_count)
+        day_option = {"report_date": report_date} if report_date else {}
+        key = submit_report(database, cutoff_time=freeze_cutoff, timezone_name=timezone_name,
+                            period=period, context_id=context_id, revision=revision, attempt=attempt,
+                            display_count=display_count, **day_option)
         from healthzip.ui.health_explanation import knowledge_clock
         st.session_state[slot] = {"key": key, "revision": revision, "attempt": attempt,
                                   "knowledge": knowledge_clock(".local/knowledge")}
-        job = st.session_state[slot]
-        pending = True
+        st.query_params["report_job"] = key
+        st.query_params["report_mode"] = period
+        if report_date:
+            st.query_params["job_day"] = report_date
+        else:
+            st.query_params.pop("job_day", None)
+        st.rerun()
     if job:
         poll = st.fragment(run_every=1 if pending else None)(_render_report_progress)
-        poll(slot, str(repo.path.resolve()), context_id)
+        poll(slot, database, context_id)
 
 
 def _render_report_progress(slot, database, context_id):
@@ -232,7 +328,7 @@ def _render_report_progress(slot, database, context_id):
     from healthzip.ui.report_jobs import poll_report, report_progress
     from healthzip.workflows.dependencies import input_version
     job = st.session_state[slot]
-    status = poll_report(job["key"])
+    status = poll_report(job["key"], database=database)
     if status["status"] == "pending":
         st.info(f"{report_progress(job['key'])} · 已用 {status['elapsed_seconds']:.0f} 秒。可以切页，返回后继续查看。")
         return
@@ -245,19 +341,24 @@ def _render_report_progress(slot, database, context_id):
     report = status["result"]
     repo = Repository(database)
     try:
-        changed = input_version(repo, context_id, include_sleep_selection=True) != job["revision"]
+        changed = job.get("revision") is not None and input_version(repo, context_id, include_sleep_selection=True) != job["revision"]
     finally:
         repo.close()
     if changed:
         st.caption("以下复盘保留生成时的范围和记录版本，当前数据已有更新。")
     from healthzip.ui.health_explanation import knowledge_clock
-    if job.get("knowledge") != knowledge_clock(".local/knowledge"):
+    if job.get("knowledge") is not None and job.get("knowledge") != knowledge_clock(".local/knowledge"):
         st.caption("资料或用途审核已有更新。以下内容保留为历史复盘，新解释请重新生成并核对当前依据。")
     from contextlib import closing
+    from urllib.parse import urlencode
+
+    from healthzip.ui.phase4_report import render_frozen_workspace
+
+    st.link_button("打开这份冻结报告的链接", "?" + urlencode({"workspace": "review", "report": report["report_id"]}))
     with closing(Repository(database)) as details_repo:
-        current_sources = _render_readable_report(report, "completed:" + report["report_id"], repo=details_repo)
-        st.caption(f"完整本地复盘已保存，用时 {report['job_elapsed_seconds']:.2f} 秒。")
-        _render_frozen_details(details_repo, report, "completed:" + report["report_id"], current_sources=current_sources)
+        elapsed = report.get("job_elapsed_seconds")
+        st.caption(f"完整本地复盘已保存，用时 {elapsed:.2f} 秒。" if elapsed is not None else "完整本地复盘已保存。")
+        render_frozen_workspace(details_repo, report, "completed:" + report["report_id"])
     st.download_button("下载身体与力量联合报告", report["markdown"], file_name=f"healthzip-{report['period']}.md", mime="text/markdown")
 
 

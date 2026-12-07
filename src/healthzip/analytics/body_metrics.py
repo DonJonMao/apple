@@ -90,7 +90,7 @@ def workout_heart_rows(rows, workouts):
     return output
 
 
-def _rows(repo, table, types, start, end, cutoff, sources):
+def _rows(repo, table, types, start, end, cutoff, sources, *, include_revision_ids=False):
     rows = samples_as_of(
         repo,
         cutoff,
@@ -98,6 +98,7 @@ def _rows(repo, table, types, start, end, cutoff, sources):
         canonical_types=types,
         window_start=start.isoformat(),
         window_end=end.isoformat(),
+        include_revision_ids=include_revision_ids,
     )
     answer = []
     for row in rows:

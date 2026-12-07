@@ -14,6 +14,7 @@ def build_training_longitudinal_profile(
     repo, *, cutoff_time, window_start, window_end, timezone_name="Asia/Shanghai",
     knowledge_root=None, source_filter=(), protocol_reliability=None,
     history=None, training_events=None, sessions=(), strength=(), sleep_strength=None, session_context=None,
+    include_goal_index=False,
 ):
     """Build a bounded as-of fact from the existing private workspace ledgers."""
     from .muscle_exposure import build_muscle_exposure
@@ -47,6 +48,7 @@ def build_training_longitudinal_profile(
         performance = build_performance_profiles(
             service, window_rows, window=window, protocol_reliability=protocol_reliability,
             reference_inventory=history, training_events=training_events, source_library=source_library,
+            include_goal_index=include_goal_index,
         )
     activity = build_activity_profiles(repo, **scope, source_filter=source_filter)
     if not strength and performance["reference_observations"] and start < min(end, instant(cutoff_time)):
@@ -69,6 +71,7 @@ def build_training_longitudinal_profile(
         "action_performance_profiles": performance["action_performance_profiles"],
         "ordinary_performance_descriptions": performance["ordinary_descriptions"],
         "user_intent_target_profiles": performance["user_intent_target_profiles"],
+        **({"goal_bindings": performance["goal_bindings"]} if include_goal_index else {}),
         "muscle_exposure_profiles": exposure["profiles"],
         "muscle_exposure_status": exposure["status"],
         "muscle_exposure_parent_sets": exposure["parent_set_observations"],

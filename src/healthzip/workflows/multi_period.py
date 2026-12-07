@@ -302,10 +302,10 @@ def _training_context(events, rows):
     return details
 
 
-def strength_facts(rows, events, windows, cutoff_time):
+def strength_facts(rows, events, windows, cutoff_time, *, separate_protocols=False):
     """Reuse canonical physical identity and all original set positions."""
     ordinary = ordinary_review([r for r in rows if not r.get("conflicted")],
-        {"start": windows[0]["start"], "end": cutoff_time})
+        {"start": windows[0]["start"], "end": cutoff_time}, separate_protocols=separate_protocols)
     from .report_reading import rir_label, rir_present
     context = _training_context(events, rows)
     raw_by_ref = {row["set_uuid"]: row for row in rows}
@@ -340,6 +340,9 @@ def strength_facts(rows, events, windows, cutoff_time):
             basis = {"plates_per_side_kg": "单边片重", "external_total_kg": "合计外重",
                 "assistance_setting": "辅助负荷", "added_load_kg": "附重"}.get(group["load_basis"], group["load_basis"] or "负荷口径未知")
             label = f"{group['exercise']}（{basis} {load:g} {unit}，原第 {group['position']} 组）" if load is not None else f"{group['exercise']}（原第 {group['position']} 组）"
+            protocol = group.get("protocol") or {}
+            if protocol.get("tempo"):
+                label += f" · 节奏 {protocol['tempo']}"
             trajectory = describe_trajectory(periods, label=label, unit="次")
             comparison = _comparison(periods, eligible, windows[-1]["start"])
             limits = list(group["limitations"])
@@ -354,6 +357,7 @@ def strength_facts(rows, events, windows, cutoff_time):
                 "title": label, "exercise": group["exercise"], "exercise_id": group["exercise_id"], "condition_key": group["condition_key"],
                 "position": group["position"], "set_type": group["set_type"], "load": load,
                 "load_basis": group["load_basis"], "unit": "次", "summary": summary,
+                **({"protocol": protocol} if separate_protocols else {}),
                 "points": points, "periods": periods, "comparison": comparison, "trajectory": trajectory,
                 "condition_known": group["condition_known"], "session_count": len({p["session_id"] for p in points}),
                 "record_count": len(points), "comparable_session_count": len({p["session_id"] for p in eligible}),
@@ -597,13 +601,14 @@ def common_context(strength, episodes, subjective, timezone_name, *, body=(), se
             "RIR 缺失或不同不能确定努力相同；相邻对照未控制所有生活因素，不给个人疾病、损伤风险或原因排序。"]}
 
 
-def build_multi_period(repo, current, *, period, display_count=None, knowledge_root=None):
+def build_multi_period(repo, current, *, period, display_count=None, knowledge_root=None, with_calendar_facts=False):
     windows = calendar_windows(current["cutoff_time"], current["timezone"], period, display_count)
     start, end, cutoff = instant(windows[0]["start"]), instant(current["cutoff_time"]), current["cutoff_time"]
     sources = current.get("source_filter") or current.get("selection_context", {}).get("source_filter") or ()
     rows = []
     for table in ("health_sample", "body_measurement"):
-        rows.extend(_rows(repo, table, tuple(METRIC_CATALOG), start - timedelta(days=2), end, cutoff, sources))
+        rows.extend(_rows(repo, table, tuple(METRIC_CATALOG), start - timedelta(days=2), end, cutoff, sources,
+                          include_revision_ids=True))
     workouts = (_rows(repo, "workout", None, start - timedelta(days=2), end, cutoff, ())
         if any(r.get("canonical_type") == "heart_rate_bpm" for r in rows) else [])
     body, episodes, exclusions = body_facts(rows, windows, cutoff, workouts=workouts)
@@ -618,7 +623,7 @@ def build_multi_period(repo, current, *, period, display_count=None, knowledge_r
     # boundary; ordinary_review and period counts still clip actual endpoints.
     history = service.history_as_of(cutoff_time=cutoff, include_incomplete=True,
                                     include_source_events=True, _events=events)
-    strength, transitions = strength_facts(history, events, windows, cutoff)
+    strength, transitions = strength_facts(history, events, windows, cutoff, separate_protocols=True)
     sessions = service.sessions_as_of(cutoff_time=cutoff, _events=events)
     actual_session_ids = {r["session_id"] for r in history if r.get("completion_state") == "completed"
         and not r.get("conflicted")}
@@ -640,7 +645,8 @@ def build_multi_period(repo, current, *, period, display_count=None, knowledge_r
             "session_refs": [s["id"] for s in active],
             "scope": "recorded_actual_opportunities_unknown_missing_days_not_rest"}
     from healthzip.db.temporal_schema import samples_as_of
-    subjective = samples_as_of(repo, cutoff, "subjective_log", window_start=start.isoformat(), window_end=cutoff)
+    subjective = samples_as_of(repo, cutoff, "subjective_log", window_start=start.isoformat(), window_end=cutoff,
+                                include_revision_ids=True)
     context = common_context(strength, episodes, subjective, current["timezone"], body=body, sessions=sessions)
     from healthzip.analytics.sleep_strength import build_sleep_strength
     sleep_args = {"sessions": sessions, "window_end": cutoff, "cutoff_time": cutoff,
@@ -655,7 +661,7 @@ def build_multi_period(repo, current, *, period, display_count=None, knowledge_r
         repo, cutoff_time=cutoff, window_start=windows[0]["start"], window_end=cutoff,
         timezone_name=current["timezone"], knowledge_root=knowledge_root, source_filter=sources,
         history=history, training_events=events, sessions=sessions, strength=strength,
-        sleep_strength=sleep_strength, session_context=context,
+        sleep_strength=sleep_strength, session_context=context, include_goal_index=True,
     )
     priority = {"resting_heart_rate_bpm": 0, "hrv_sdnn_ms": 1, "sleep_stage": 2, "body_mass_kg": 3}
     body.sort(key=lambda s: (priority.get(s["metric"], 10), s["title"], str(s["source_identity"])))
@@ -693,11 +699,25 @@ def build_multi_period(repo, current, *, period, display_count=None, knowledge_r
             "excluded_body_records": exclusions, "conflicted_set_refs": [r["set_uuid"] for r in history if r.get("conflicted")]},
         "raw_training_records": [{k: v for k, v in row.items() if k not in {
             "source_training_event_id", "source_training_event_at"}} for row in history],
-        "raw_body_records": rows, "raw_subjective_records": subjective,
+        "raw_body_records": [{key: value for key, value in row.items() if key != "source_revision_id"} for row in rows],
+        "body_source_revisions": {row["id"]: row["source_revision_id"] for row in rows
+                                  if row.get("source_revision_id") is not None},
+        "raw_subjective_records": [{key: value for key, value in row.items()
+                                     if key != "source_revision_id"} for row in subjective],
         "raw_workout_records": workouts,
         "limitations": ["显示范围是产品选择，不是医学最低观察期；缺周不补零。",
             "本期前的个人参照严格排除本期；同一截止之后的资料不参与历史判断。",
             "次数、负荷、RIR 与身体指标分别解释，不合成全身力量分数或个人精确 1RM。",
             "累计训练按相同已过日历长度另列，完整期与部分期、月长和实际记录机会均保留。"]}
     payload["fact_id"] = canonical_hash(payload)
+    if with_calendar_facts:
+        from .calendar_facts import build_calendar_facts
+
+        activity = [row for profile in longitudinal["non_strength_activity_profiles"] for row in profile["observations"]]
+        payload["calendar_facts"] = build_calendar_facts(
+            repo, service, windows=windows, cutoff_time=cutoff, timezone_name=current["timezone"], period=period,
+            history=history, events=events, sessions=sessions, body=rows, workouts=activity, subjective=subjective,
+            exposure_rows=longitudinal["muscle_exposure_parent_sets"],
+            exposure_versions={"profile_version": longitudinal["algorithm_version"],
+                               "target_registry_version": longitudinal["target_registry_version"]})
     return payload

@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 from copy import deepcopy
 from datetime import datetime, timezone
 
@@ -140,7 +141,7 @@ def _series_preview(multi, kind, series):
             for period in series.get("periods", [])]
         condition = (series.get("points") or [{}])[0].get("condition") or {}
         preview["equipment_label"] = (series.get("equipment_label") or condition.get("equipment_name")
-            or condition.get("equipment_instance_id"))
+            or ("另有记录" if condition.get("equipment_instance_id") else None))
         preview["points"] = [{key: value for key, value in point.items() if key in {
             "date", "value", "rir", "rir_interval", "rir_qualifier", "load", "load_value", "reps", "period", "session_id", "fact_id", "complete_day", "day_status"}}
             for point in series.get("points", [])]
@@ -233,7 +234,10 @@ def _series_directory_label(series):
     if condition:
         title += " · " + condition
     if series.get("equipment_label"):
-        title += " · 器械 " + str(series["equipment_label"])
+        label = str(series["equipment_label"])
+        if re.fullmatch(r"[a-f\d]{32,64}|[a-f\d]{8}(?:-[a-f\d]{4}){3}-[a-f\d]{12}", label, flags=re.IGNORECASE):
+            label = "另有记录"
+        title += " · 器械 " + label
     return title
 
 
@@ -245,14 +249,10 @@ def read_directory_series(repo, entry):
 
 
 def _save_series_directory(repo, multi):
-    entries = []
-    for kind in ("strength", "body"):
-        for series in multi.get(kind, []):
-            preview = _series_preview(multi, kind, series)
-            entries.append({"kind": kind, "series_id": series["series_id"],
-                "label": _series_directory_label(preview),
-                "reference": save_object(repo, "report-series-reading", preview)})
-    return save_object(repo, "report-series-directory", {"entries": entries, "scope": "complete_frozen_report"})
+    from .report_catalog import build_trajectory_directory
+
+    directory = build_trajectory_directory(multi, lambda kind, value: save_object(repo, kind, value))
+    return save_object(repo, "report-series-directory", directory)
 
 
 def _save_training(repo, ordinary, *, include_preview=True, allow_nan=True):
@@ -352,16 +352,16 @@ def save_object(repo, kind, payload, *, allow_nan=True):
     return _save_encoded_object(repo, kind, encoded, _object_scope(repo, kind))
 
 
-def read_object(repo, reference, *, fast_compatible=False):
-    row = repo.one("SELECT payload_json FROM report_content_object WHERE object_id=? AND user_id='local'",
-                   (reference["$frozen_object"],))
+def read_object(repo, reference, *, fast_compatible=False, user_id="local"):
+    row = repo.one("SELECT payload_json FROM report_content_object WHERE object_id=? AND user_id=?",
+                   (reference["$frozen_object"], user_id))
     if row is None:
         raise ValueError("frozen_report_content_missing")
     from .period_report import _decode_content
     return _decode_content(row[0], fast_compatible)
 
 
-def save_content(repo, payload):
+def save_content(repo, payload, *, commit=True):
     from .period_report import _fast_json_compatible
     # Validate the full graph once. An equivalent encoded-byte check was
     # measured on the complete workload and rejected because it was slower.
@@ -402,18 +402,31 @@ def save_content(repo, payload):
     if payload.get("multi_period"):
         multi_reference = save_object(repo, "report-multi-period", payload["multi_period"])
         content["multi_period"] = multi_reference
+    calendar = payload.get("calendar_facts")
+    if calendar:
+        content["calendar_facts"] = {**calendar, "days": {day: save_object(repo, "report-calendar-day", value)
+                                                            for day, value in calendar["days"].items()}}
     identity = save_object(repo, FORMAT, content)["$frozen_object"]
     small = {k: v for k, v in payload.items() if k not in {"current", "questions", "objective_comparisons"}}
+    if calendar:
+        small["calendar_facts"] = {**content["calendar_facts"], "periods": [{**entry, "exposure": {
+            key: value for key, value in entry["exposure"].items() if key != "parent_sets"}}
+            for entry in calendar["periods"]]}
     if multi_reference:
+        from .report_catalog import build_report_finding_links
+
         small["multi_period"] = compact_multi_period(payload["multi_period"])
         small["multi_period_details_ref"] = multi_reference
         small["multi_period_directory_ref"] = _save_series_directory(repo, payload["multi_period"])
+        small["finding_links"] = build_report_finding_links(payload["multi_period"])
     small.update(questions=question_previews, reading_view=reading_view(payload, multi_preview=small.get("multi_period") if multi_reference else None))
     reading = save_object(repo, "report-reading-view", small)["$frozen_object"]
-    repo.conn.commit()
+    if commit:
+        repo.conn.commit()
     return {"storage_format": FORMAT, "content_ref": identity,
             "reading_ref": reading,
             "version": payload["version"], "period": payload["period"],
+            **({"report_date": payload["report_date"]} if payload.get("report_date") else {}),
             "content_decoder": "orjson-compatible-1" if fast_compatible else "stdlib"}
 
 
@@ -433,6 +446,9 @@ def read_content(repo, manifest):
         return resolved[identity]
     if isinstance(content.get("multi_period"), dict) and "$frozen_object" in content["multi_period"]:
         content["multi_period"] = resolve(content["multi_period"])
+    if calendar := content.get("calendar_facts"):
+        calendar["days"] = {day: resolve(value) if "$frozen_object" in value else value
+                             for day, value in calendar["days"].items()}
     content["questions"] = [resolve(q) if "$frozen_object" in q else q for q in content.get("questions", [])]
     for question in content.get("questions", []):
         ordinary = question.get("ordinary_training") or {}

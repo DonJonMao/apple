@@ -4,14 +4,14 @@ from datetime import timedelta
 from statistics import median
 
 from healthzip.science.contracts import Window, canonical_hash, finite, instant, select_as_of
-from healthzip.science.semantics import flatten_record, load_components
+from healthzip.science.semantics import analysis_task, flatten_record, load_components
 from healthzip.science.state import sleep_intervals, stream_key
 from healthzip.training.daily_history import daily_identity
 
 from .report_inputs import report_value, source_snapshot
 
 
-def ordinary_review(records, window):
+def ordinary_review(records, window, *, separate_protocols=False):
     """All ordinary completed sets, never selected by reference or best result.
 
     Physical identity, set type and original ordinal define a descriptive series.
@@ -43,6 +43,9 @@ def ordinary_review(records, window):
         record_id = row.get("set_uuid") or row.get("id")
         key = (row.get("exercise_id"), identity["condition_key"], row.get("set_position"),
                row.get("set_type"), row.get("load_basis"), unit, record_id if reasons else None)
+        protocol = analysis_task(row)["protocol"] if separate_protocols else None
+        if separate_protocols:
+            key = (*key, canonical_hash(protocol))
         groups[key].append({
             "record_id": record_id, "source_record_id": raw.get("id", record_id),
             "session_id": row.get("session_id"), "session_exercise_id": row.get("session_exercise_id"),
@@ -55,6 +58,7 @@ def ordinary_review(records, window):
             "distance_m": row.get("distance_m"), "stop_reason": row.get("stop_reason"),
             "pain_flag": row.get("pain_flag"), "quality": row.get("quality"),
             "rest_seconds": row.get("rest_recorded_s", row.get("rest_seconds")),
+            **({"protocol": protocol} if separate_protocols else {}),
             "reference_set": row.get("is_reference", False),
             "physical_condition": {k: row.get(k) for k in (
                 "equipment_instance_id", "settings", "side", "rom_protocol", "load_basis",
@@ -122,6 +126,7 @@ def ordinary_review(records, window):
             summary += "；条件尚不能唯一对齐，先查看实际轨迹"
         output.append({"series_id": canonical_hash(key), "exercise_id": key[0], "exercise": last["exercise"],
             "condition_key": key[1], "position": key[2], "set_type": key[3], "load_basis": key[4], "unit": key[5],
+            **({"protocol": last["protocol"]} if separate_protocols else {}),
             "condition_known": not any(p["condition_limitations"] for p in points),
             "points": points, "record_count": len(points), "session_count": len(counts),
             "comparisons": comparisons, "periods": stages, "limitations": reasons,

@@ -71,8 +71,12 @@ def sleep_declaration_label(audit, timezone_name):
 
 
 def action_key(series):
-    return canonical_hash([series.get("exercise_id"), series.get("condition_key"),
-        series.get("load_basis"), series.get("load"), series.get("set_type")])
+    key = [series.get("exercise_id"), series.get("condition_key"),
+           series.get("load_basis"), series.get("load"), series.get("set_type")]
+    if series.get("protocol"):
+        # A group may contain several original positions under one protocol.
+        key.append({name: value for name, value in series["protocol"].items() if name != "set_position"})
+    return canonical_hash(key)
 
 
 def strength_groups(series):
@@ -148,24 +152,27 @@ def strength_findings(series):
     findings = []
     for items in strength_groups(series):
         first = items[0]
+        exercise = first["exercise"]
+        if tempo := (first.get("protocol") or {}).get("tempo"):
+            exercise += f"（节奏 {tempo}）"
         changes = [(item.get("comparison") or {}).get("difference") for item in items]
         signs = {0 if value == 0 else 1 if value > 0 else -1 for value in changes if value is not None}
         changed = [(item, change) for item, change in zip(items, changes) if change not in (None, 0)]
         if (len(items) > 1 and len(changed) == 1 and all(value is not None for value in changes)):
             item, change = changed[0]
             unchanged = "、".join(str(member["position"]) for member in items if member is not item)
-            prefix = (f"{first['exercise']}只有第 {item['position']} 组{'多' if change > 0 else '少'}了 {number(abs(change))} 次，"
+            prefix = (f"{exercise}只有第 {item['position']} 组{'多' if change > 0 else '少'}了 {number(abs(change))} 次，"
                 f"第 {unchanged} 组持平。")
         elif len(signs) > 1:
             detail = "；".join(f"原第 {item['position']} 组" + (
                 f"比上期{'增加' if change > 0 else '减少' if change < 0 else '持平'} {number(abs(change))} 次"
                 if change is not None else "缺少上期可比记录") for item, change in zip(items, changes))
-            prefix = first["exercise"] + "各组变化分化：" + detail + "。"
+            prefix = exercise + "各组变化分化：" + detail + "。"
         elif len(items) > 1 and len(signs) == 1 and all(value is not None for value in changes):
             direction = {1: "增加", -1: "减少", 0: "持平"}[next(iter(signs))]
-            prefix = f"{first['exercise']}的 {len(items)} 个可比原组位次数均{direction}。"
+            prefix = f"{exercise}的 {len(items)} 个可比原组位次数均{direction}。"
         else:
-            prefix = first["exercise"] + "。"
+            prefix = exercise + "。"
         latest = _current_comparable_points(first)[-1:]
         comparison = first.get("comparison") or {}
         current = comparison.get("current")
