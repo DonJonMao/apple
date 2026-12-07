@@ -18,6 +18,8 @@ from healthzip.training.session_review_facts import (
     build_session_review,
 )
 from healthzip.ui.training_bridge import _session_body_reading
+from healthzip.workflows.calendar_facts import read_report_day
+from healthzip.workflows.period_report import create_report
 from tests.integration.test_multi_period_boundaries import clock, revision
 from tests.sleep_strength_fixture import import_sleep
 
@@ -89,9 +91,15 @@ def test_phase3_one_cutoff_excludes_inputs_inserted_between_three_actions(tmp_pa
         historic_session(at, 8)
         at = now - timedelta(minutes=10)
         draft = service.start_session("Synthetic three action plan")
+        originals = []
         for exercise in (EXERCISE, ROW, PRESS):
-            service.add_exercise(draft["id"], exercise, condition,
-                                 {"sets": [{"reps_min": 8, "reps_max": 8, "load_value": 60, "load_unit": "kg"}]})
+            originals.append(service.add_exercise(draft["id"], exercise, condition, {
+                "outcome_selection": goal("maximal_strength"),
+                "sets": [{"reps_min": 8, "reps_max": 8, "load_value": 60, "load_unit": "kg"}]}))
+        body_at = (now - timedelta(hours=2)).isoformat()
+        revision(repo, 1, "resting_heart_rate_bpm", 58, body_at)
+        revision(repo, 3, "active_energy_kcal", 0, body_at, unit="kcal")
+        repo.conn.commit()
         real_evaluate = current.evaluate_action_review
         seen = []
 
@@ -102,11 +110,13 @@ def test_phase3_one_cutoff_excludes_inputs_inserted_between_three_actions(tmp_pa
             if len(seen) == 1:
                 at = now + timedelta(minutes=3)
                 historic_session(now - timedelta(days=1), 12)
-                revision(repo, 1, "resting_heart_rate_bpm", 71, (now - timedelta(hours=2)).isoformat(),
-                         available=at.isoformat())
+                revision(repo, 1, "resting_heart_rate_bpm", 71, body_at, available=at.isoformat())
                 revision(repo, 2, "sleep_stage", "asleepcore", (now - timedelta(hours=5)).isoformat(),
                          start=(now - timedelta(hours=12)).isoformat(), available=at.isoformat(), unit="category")
                 repo.conn.commit()
+                old = originals[-1]
+                service.replace_exercise(old["id"], PRESS, condition, reason="Synthetic goal revision",
+                    targets={"outcome_selection": goal("hypertrophy", revision=2)}, base_revision=old["revision"])
             return result
 
         monkeypatch.setattr(current, "evaluate_action_review", advance)
@@ -115,15 +125,33 @@ def test_phase3_one_cutoff_excludes_inputs_inserted_between_three_actions(tmp_pa
                                       knowledge_root=tmp_path / "no-knowledge")
         assert seen == [review["cutoff_time"]] * 3
         assert [action["history"]["records"][0]["reps"] for action in review["actions"]] == [8, 8, 8]
-        assert review["body"]["metrics"]["STATE-RHR"]["value"] is None
+        assert [action["goals"]["outcome_selection"]["domain_id"] for action in review["actions"]] == ["maximal_strength"] * 3
+        assert review["body"]["metrics"]["STATE-RHR"]["value"] is not None
         assert review["body"]["metrics"]["STATE-SLEEP-24H"]["value"] is None
         assert review["recent_training"]["session_count"] == 1
         assert review["muscle_coverage"]["coverage"]["eligible_completed_work_parent_sets"] == 3
         assert review["muscle_coverage"]["status"] == "unavailable"
-        next_review = build_session_review(repo, session, cutoff_time=at.isoformat(), dependencies={},
+        next_session = service.session_as_of(draft["id"], cutoff_time=at.isoformat())
+        next_review = build_session_review(repo, next_session, cutoff_time=at.isoformat(), dependencies={},
                                            knowledge_root=tmp_path / "no-knowledge")
         assert [action["history"]["records"][0]["reps"] for action in next_review["actions"]] == [12, 12, 12]
         assert next_review["body"]["metrics"]["STATE-SLEEP-24H"]["value"]["observed_minutes"] == 420
+        assert [action["goals"]["outcome_selection"]["domain_id"] for action in next_review["actions"]] == [
+            "maximal_strength", "maximal_strength", "hypertrophy"]
+
+        def daily(cutoff):
+            day = "2026-12-07"
+            report = create_report(repo, {"cutoff_time": cutoff, "timezone": "Asia/Shanghai"}, period="day",
+                                   report_date=day, knowledge_root=tmp_path / "no-knowledge")
+            assert report["cutoff_time"] == cutoff
+            return read_report_day(repo, report, day)
+
+        before = daily(review["cutoff_time"])
+        after = daily(next_review["cutoff_time"])
+        earlier_body = {row["canonical_type"]: row["normalized_value"] for row in before["body"]["records"]}
+        later_body = {row["canonical_type"]: row["normalized_value"] for row in after["body"]["records"]}
+        assert earlier_body == {"resting_heart_rate_bpm": 58, "active_energy_kcal": 0}
+        assert later_body == {"resting_heart_rate_bpm": 71, "active_energy_kcal": 0, "sleep_stage": None}
 
 
 def test_phase3_exposure_projects_phase2_partial_and_true_zero(workspace):

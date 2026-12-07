@@ -3052,6 +3052,9 @@ class TrainingService:
                 for child in row.get("sets", []):
                     known_sets[child["set_uuid"]] = child
             elif event["entity_type"] == "session_exercise" and row.get("session_id") == session["id"]:
+                if event["action"] == "replace_exercise" and (previous := instances.get(event["entity_id"])):
+                    instances[event["entity_id"]] = {**previous, "replaced_by_instance_id": row["id"],
+                        "replacement_reason": row.get("replacement_reason"), "revision": previous["revision"] + 1}
                 instances[row["id"]] = row
                 for child in row.get("sets", []):
                     known_sets[child["set_uuid"]] = child
