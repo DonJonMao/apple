@@ -59,7 +59,7 @@ TRANSPORT_CONTROL = """(() => {
 
 
 @contextmanager
-def isolated_app(root, folder):
+def isolated_app(root, folder, *, script=None):
     """Start the real entrypoint; logs and database stay in temporary storage."""
     public_config = root / ".streamlit/config.toml"
     if public_config.is_file():
@@ -71,7 +71,7 @@ def isolated_app(root, folder):
         port = connection.getsockname()[1]
     environment = {**os.environ, "PYTHONPATH": str(root / "src")}
     command = [
-        sys.executable, "-m", "streamlit", "run", str(root / "app.py"),
+        sys.executable, "-m", "streamlit", "run", str(script or root / "app.py"),
         "--server.address", "127.0.0.1", "--server.port", str(port),
         "--server.headless", "true", "--browser.gatherUsageStats", "false",
         "--server.fileWatcherType", "none",

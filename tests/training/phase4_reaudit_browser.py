@@ -188,11 +188,15 @@ def open_goal_dropdown(page):
     select = page.get_by_test_id("stSelectbox").filter(has=page.get_by_text("训练结局", exact=True))
     select.scroll_into_view_if_needed()
     select.get_by_role("button", name="Open", exact=True).click()
-    return page.get_by_role("listbox", name="训练结局")
+    popup = page.get_by_role("listbox", name="训练结局")
+    expect(popup).to_be_visible()
+    return popup
 
 
 def drill_goal(page, label, name, expected):
-    open_goal_dropdown(page).get_by_role("option", name=label, exact=True).click()
+    option = open_goal_dropdown(page).get_by_role("option", name=label, exact=True)
+    expect(option).to_be_visible()
+    option.click()
     expect(page.get_by_role("combobox", name="训练结局")).to_have_value(label)
     expect(page.get_by_text("符合条件的冻结轨迹 1 条", exact=True)).to_be_visible()
     page.get_by_role("button", name=re.compile(name)).click()
@@ -223,8 +227,12 @@ def check_goals(page, base, data, baseline, *, mixed=False):
             assert trajectory_page(repo, report["id"], outcome_domain="unspecified")["total"] == 0
         return {**report, "scoped": known, "unspecified_total": 0}
     page.get_by_role("button", name="返回轨迹列表", exact=True).click()
+    expect(page.locator("[data-hz-report-series-id]")).to_have_count(0)
     unknown = drill_goal(page, "未指定", "合成未指定目标场", data["unknown"])
-    return {**report, "scoped": known, "unspecified": unknown}
+    page.get_by_role("button", name="返回轨迹列表", exact=True).click()
+    expect(page.locator("[data-hz-report-series-id]")).to_have_count(0)
+    assert drill_goal(page, "最大力量", "合成明确目标场", data["known"]) == known
+    return {**report, "scoped": known, "unspecified": unknown, "returned_and_refiltered": 2}
 
 
 def check_body(page, base, data, baseline):

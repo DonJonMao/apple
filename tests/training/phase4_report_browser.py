@@ -9,7 +9,7 @@ from datetime import datetime, time, timedelta
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
-from urllib.parse import parse_qs, urlsplit
+from urllib.parse import parse_qs, urljoin, urlsplit
 from zoneinfo import ZoneInfo
 
 from playwright.sync_api import expect, sync_playwright
@@ -103,6 +103,27 @@ def open_reports(page, base, width):
     expect(page.get_by_text("复盘内容", exact=True)).to_be_visible(timeout=15000)
 
 
+def select_training_date(page, day):
+    widget = page.get_by_test_id("stDateInput").filter(has_text="选择训练日期")
+    expect(widget).to_be_visible()
+    date_input = widget.locator("input")
+    selected = date_input.input_value().replace("/", "-")
+    if selected == day:
+        return
+    calendar = widget.get_by_test_id("stDateInputCalendarButton")
+    if not calendar.count():
+        date_input.fill(day.replace("-", "/"))
+        date_input.press("Enter")
+        return
+    calendar.click()
+    dialog = page.get_by_role("dialog")
+    when = datetime.fromisoformat(day)
+    if selected[:7] != day[:7]:
+        dialog.get_by_role("button", name="Previous month", exact=True).click()
+    label = f"{when:%A, %B} {when.day}, {when:%Y}"
+    dialog.get_by_role("button", name=label, exact=True).click()
+
+
 def generate_report(page, label, period):
     def current_request():
         return parse_qs(urlsplit(page.url).query).get("report_job", [None])[0]
@@ -144,6 +165,14 @@ def check_period(page, period_label, fixture_data, output, width):
     assert page.locator("[data-hz-report-id]").first.get_attribute("data-hz-report-id") == report
     original.evaluate("element => element.scrollIntoView({block: 'center'})")
     page.screenshot(path=output / f"{period_label}-{width}-original.png")
+    link = page.get_by_role("link", name="打开这条轨迹的冻结链接", exact=True).get_attribute("href")
+    with page.context.new_page() as frozen:
+        frozen.goto(urljoin(page.url, link))
+        for _ in range(2):
+            expect(frozen.get_by_text(actual, exact=True)).to_be_visible()
+            expect(frozen.locator(f'[data-hz-report-record-ref="{fixture_data["first_group"]}"]')).to_have_count(1)
+            expect(frozen.locator(f'[data-hz-report-id="{report}"]')).to_have_count(1)
+            frozen.reload()
 
     query = page.get_by_role("textbox", name="搜索动作或身体指标")
     query.fill("卧推")
@@ -157,15 +186,13 @@ def check_period(page, period_label, fixture_data, output, width):
     expect(query).to_have_value("卧推")
     assert page.locator("[data-hz-report-id]").first.get_attribute("data-hz-report-id") == report
     return {"id": report, "group": fixture_data["first_group"], "actual": actual,
-            "restored_page": 2, "restored_query": "卧推", "identities_hidden_in_overview": True}
+            "restored_page": 2, "restored_query": "卧推", "identities_hidden_in_overview": True,
+            "frozen_link_reloaded": True}
 
 
 def check_day(page, fixture_data, output, width):
     choose(page, "训练日", name="复盘内容")
-    if fixture_data["date"] != fixture_data["today"]:
-        widget = page.get_by_test_id("stDateInput").filter(has=page.get_by_text("选择训练日期"))
-        widget.locator("input").fill(fixture_data["date"].replace("-", "/"))
-        widget.locator("input").press("Enter")
+    select_training_date(page, fixture_data["date"])
     generate_report(page, "生成这一天的复盘", "day")
     a1 = page.locator(f'[data-hz-day-session="{fixture_data["a1"]}"]')
     a2 = page.locator(f'[data-hz-day-session="{fixture_data["a2"]}"]')

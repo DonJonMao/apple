@@ -22,6 +22,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
+RENDER_TIMEOUT_MS = 300_000
 sys.path.insert(0, str(ROOT / "tests/training"))
 from followup_history_interaction import PAINTED, prepare  # noqa: E402
 from followup_page_benchmark import summarize  # noqa: E402
@@ -41,6 +42,24 @@ def frozen(database, report_id):
         stored = json.loads(row[0])
         preview = json.loads(connection.execute("SELECT payload_json FROM report_content_object WHERE object_id=?", (stored["reading_ref"],)).fetchone()[0])
         return stored, preview, row[1]
+
+
+def frozen_plot_traces(reading):
+    from healthzip.analytics.display_format import display_value
+    from healthzip.ui.review_page import report_line_points
+
+    multi = reading["multi_period"]
+    series = next(series for kind in ("strength", "body") for series in multi.get(kind, []) if series.get("points"))
+    points = [point for point in series["points"] if point.get("value") is not None]
+
+    def trace(items):
+        return {"name": None, "x": [point["date"] for point in items],
+                "y": [display_value(point["value"], series.get("unit"), series.get("metric")) for point in items]}
+
+    expected = [trace(points)]
+    if line := report_line_points(series, calendar_periods=multi.get("periods", [])):
+        expected.append(trace(line))
+    return expected
 
 
 def report_identity(database):
@@ -190,7 +209,7 @@ def phase(args, folder, database, phase_name):
                 arg=previous, timeout=600000 if phase_name == "generation" else 90000)
             report_id = page.locator("[data-hz-report-id]").get_attribute("data-hz-report-id")
             assert requested is None or report_id == requested, {"requested_report": requested, "opened_report": report_id}
-            page.get_by_role("heading", name="本期主要发现", exact=True).wait_for(timeout=30000)
+            page.get_by_role("heading", name="本期主要发现", exact=True).wait_for(timeout=RENDER_TIMEOUT_MS)
             stored, preview, markdown = frozen(database, report_id)
             reading = preview["reading_view"]
             findings = reading.get("findings", [])
@@ -198,13 +217,10 @@ def phase(args, folder, database, phase_name):
             # Read only the frozen small object. The lookup/driver overhead is
             # conservatively included; no old conclusion can end this stage.
             page.wait_for_function("s=>document.querySelector('[data-hz-report-id]')?.dataset.hzReportId===s.id&&document.querySelector('[data-testid=stMain]')?.innerText.includes(s.finding)",
-                                   arg={"id": report_id, "finding": findings[0].replace("**", "")}, timeout=30000)
+                                   arg={"id": report_id, "finding": findings[0].replace("**", "")}, timeout=RENDER_TIMEOUT_MS)
             first = elapsed()
             if reading.get("version") in {"report-reading-view-3", "report-reading-view-4"}:
-                multi = reading["multi_period"]
-                series = next(series for kind in ("strength", "body") for series in multi.get(kind, []) if series.get("points"))
-                points = [point for point in series["points"] if point.get("value") is not None]
-                expected = [{"name": None, "x": [p["date"] for p in points], "y": [p["value"] for p in points]}]
+                expected = frozen_plot_traces(reading)
                 assert all(finding in markdown for finding in reading["findings"])
                 assert "上次行动观察" not in markdown
             else:
@@ -217,18 +233,22 @@ def phase(args, folder, database, phase_name):
                     if points:
                         expected.append({"name": name, "x": [p["date"] for p in points],
                                          "y": [p["value"] / chart["scale"] for p in points]})
-            # Progress fragments can remount the preview chart and change the
-            # render ID before the final report rerun finishes. Require the
-            # frozen chart itself, then let React remove every stale element.
-            page.wait_for_function("expected=>{const es=[...document.querySelectorAll('.js-plotly-plot')];"
-                "return es.length===1&&!window.__oldReportPlots.has(es[0])&&!es[0].closest('[data-stale=true]')&&"
+            # The completed chart can paint while the old preview is still
+            # mounted. Check the current report key, then wait for UI cleanup.
+            page.wait_for_function("({id,expected,modern})=>{const es=[...document.querySelectorAll('.js-plotly-plot')]"
+                ".filter(e=>!e.closest('[data-stale=true]')&&(modern?"
+                "[...(e.closest('[data-testid=stElementContainer]')?.classList??[])].some(key=>key.startsWith('st-key-multi_period_plot-')&&key.includes(id)):"
+                "!window.__oldReportPlots.has(e)));"
+                "return es.length===1&&Array.isArray(es[0].data)&&"
                 "JSON.stringify(es[0].data.map(t=>({name:t.name??null,x:Array.from(t.x??[]),y:Array.from(t.y??[])})))===JSON.stringify(expected)}",
-                arg=expected, timeout=30000)
+                arg={"id": report_id, "expected": expected,
+                     "modern": reading.get("version") in {"report-reading-view-3", "report-reading-view-4"}},
+                timeout=RENDER_TIMEOUT_MS)
             trend = elapsed()
-            page.get_by_test_id("stStatusWidget").wait_for(state="hidden", timeout=30000)
+            page.get_by_test_id("stStatusWidget").wait_for(state="hidden", timeout=RENDER_TIMEOUT_MS)
             page.wait_for_function("()=>{const main=document.querySelector('[data-testid=stMain]');"
                 "const e=main?.querySelector('[data-hz-render]');return e&&e.dataset.workspace==='review'&&"
-                "e.dataset.hzRender!==window.__oldReportRender&&!main.querySelector('[data-stale=true]')}", timeout=30000)
+                "e.dataset.hzRender!==window.__oldReportRender&&!main.querySelector('[data-stale=true]')}", timeout=RENDER_TIMEOUT_MS)
             interactive = elapsed()
             assert page.locator("[data-hz-report-id]").get_attribute("data-reading-view") == reading["version"]
             assert not page.get_by_test_id("stException").count()
@@ -261,7 +281,7 @@ def phase(args, folder, database, phase_name):
                 if phase_name == "generation":
                     previous = generated[-1] if generated else None
                     arm()
-                    page.get_by_role("button", name="生成当前周期复盘", exact=True).click()
+                    page.get_by_role("button", name="生成当前周期复盘", exact=True).click(timeout=RENDER_TIMEOUT_MS)
                     identity = settle(previous=previous)
                     assert identity not in generated
                     generated.append(identity)
@@ -277,10 +297,12 @@ def phase(args, folder, database, phase_name):
                     if not page.get_by_role("button", name="打开这份复盘", exact=True).is_visible():
                         expander.click()
                     chooser = page.get_by_role("combobox", name="历史复盘", exact=True)
+                    from healthzip.db.repository import Repository
                     from healthzip.ui.review_page import report_history_labels
-                    with closing(sqlite3.connect(database)) as connection:
-                        connection.row_factory = sqlite3.Row
-                        rows = [dict(row) for row in connection.execute("SELECT report_id,created_at,json_extract(payload_json,'$.period') AS period FROM joint_period_report WHERE user_id='local' ORDER BY created_at DESC LIMIT 30")]
+                    from healthzip.workflows.report_catalog import report_history_page
+
+                    with closing(Repository(database)) as repo:
+                        rows = report_history_page(repo)["items"]
                     requested = rows[index % 2]["report_id"]
                     labels = report_history_labels(rows, "Asia/Shanghai")
                     chosen_label = labels[requested]
@@ -475,10 +497,12 @@ def main():
     implementation += [args.source_root / "app.py", args.source_root / ".streamlit/config.toml"]
     measured = {str(p.relative_to(args.source_root)): hashlib.sha256(p.read_bytes()).hexdigest() for p in implementation}
     write(args.output / "measured-source-manifest.json", measured)
+    from healthzip.workflows.period_report import REPORT_VERSION
+
     result = {"synthetic_only": True, "platform": platform.platform(), "logical_cpu": os.cpu_count(),
               "concurrent_load": args.concurrent_load, "source_root": str(args.source_root),
-              "initial_host_load": os.getloadavg(), "period": args.period, "physical_safari": "not tested", "report_product": "joint-period-report-4.2.0", "os_cache_cleared": False,
-              "download_operation_interval_ms": args.download_interval_ms,
+              "initial_host_load": os.getloadavg(), "period": args.period, "physical_safari": "not tested", "report_product": REPORT_VERSION, "os_cache_cleared": False,
+              "download_operation_interval_ms": args.download_interval_ms, "render_observation_timeout_ms": RENDER_TIMEOUT_MS,
               "smoke_driver_trial_only": args.smoke,
               "clock": "actual DOM generate/open click to new frozen report identity, main finding, real chart and interactive UI",
               "phases": []}

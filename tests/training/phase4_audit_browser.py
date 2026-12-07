@@ -13,7 +13,14 @@ from urllib.parse import urljoin
 from zoneinfo import ZoneInfo
 
 import pytest
-from phase4_report_browser import BENCH, choose, clock, generate_report, open_reports
+from phase4_report_browser import (
+    BENCH,
+    choose,
+    clock,
+    generate_report,
+    open_reports,
+    select_training_date,
+)
 from playwright.sync_api import expect, sync_playwright
 from strength_workbench_browser_check import isolated_app
 
@@ -140,23 +147,7 @@ def fixture(folder):
 
 def select_day(page, day):
     choose(page, "训练日", name="复盘内容")
-    widget = page.get_by_test_id("stDateInput").filter(has_text="选择训练日期")
-    expect(widget).to_be_visible()
-    date_input = widget.locator("input")
-    selected = date_input.input_value().replace("/", "-")
-    if selected != day:
-        calendar = widget.get_by_test_id("stDateInputCalendarButton")
-        if calendar.count():
-            calendar.click()
-            dialog = page.get_by_role("dialog")
-            when = datetime.fromisoformat(day)
-            if selected[:7] != day[:7]:
-                dialog.get_by_role("button", name="Previous month", exact=True).click()
-            label = f"{when:%A, %B} {when.day}, {when:%Y}"
-            dialog.get_by_role("button", name=label, exact=True).click()
-        else:
-            date_input.fill(day.replace("-", "/"))
-            date_input.press("Enter")
+    select_training_date(page, day)
     return generate_report(page, "生成这一天的复盘", "day")
 
 
@@ -315,6 +306,8 @@ def check_candidates(page, data, location):
     a2 = session_card(page, data["sid"])
     a2.get_by_role("button", name=CANDIDATES, exact=True).click()
     expect(a2.get_by_text("当时签发的可选项", exact=True)).to_be_visible()
+    expect(a2.get_by_text("第 1 组 · 实际 62.5 kg × 7 次 · RIR 2", exact=True)).to_be_visible()
+    expect(a2.get_by_text("原计划 8–12 次", exact=True).filter(visible=True)).to_have_count(1)
     opened = a2.inner_text()
     for option in data["options"]:
         position = f"第 {option['group']} 组 · 选项 {option['option']}"
