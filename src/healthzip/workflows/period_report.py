@@ -36,7 +36,7 @@ BODY = ("STATE-SLEEP-MAIN", "STATE-SLEEP-24H", "STATE-SLEEP-COVERAGE", "STATE-SL
         "ENERGY-RECORD-COVERAGE", "ENERGY-IDENTIFIABILITY")
 
 
-REPORT_VERSION = "joint-period-report-4.6.0"
+REPORT_VERSION = "joint-period-report-4.7.0"
 
 
 def _fast_json_compatible(value):
@@ -997,28 +997,28 @@ def _render_calendar_day(report):
     from healthzip.science.body_catalog import METRIC_CATALOG
     from healthzip.training.ontology import outcome_domain
 
-    from .report_reading import number
+    from .report_reading import day_activity_label, number, session_timing_lines
 
     day = report["calendar_facts"]["days"][report["report_date"]]
     zone = day["window"]["timezone"]
     counts = day["training"]
     lines = [f"# {day['date']} 训练日", "",
              f"记录截止 {local_timestamp(report['cutoff_time'], zone)}（{zone}）。", "",
-             f"完成工作组 {counts['work_set_count']} 组，来自 {counts['actual_session_count']} 场训练。"
+             f"完成工作组 {counts['work_set_count']} 组，来自 {counts['actual_session_count']} 场力量训练。"
              f"共记录完成热身组 {counts['warmup_set_count']} 组。"]
-    if not day["sessions"]:
+    activities = day.get("activities", [])
+    if activities:
+        lines += ["", f"有氧运动 {len(activities)} 次。", *[f"- {day_activity_label(row)}" for row in activities]]
+    if not day["sessions"] and not activities:
         lines += ["", "当天没有可见训练记录。"]
     for index, session in enumerate(day["sessions"], 1):
         lines += ["", f"## 第 {index} 场 · {session['name'] or '训练'}"]
-        boundary = session["binding"].get("boundary") or {}
         prefix = {"locked": "当时已有训练前回顾。", "locked_without_review": "当时没有有效训练前回顾。",
-                  "open": "报告截止时仍可记录训练。", "unverified": "当时的训练前回顾无法核实。"}
+                  "open": "报告截止时尚未记录训练前回顾的关闭边界。", "unverified": "当时的训练前回顾无法核实。"}
         lines.append(prefix.get(session["binding"].get("status"), "该版的训练前回顾状态未保存。"))
         if review := session.get("review"):
             lines.append(f"回顾于 {local_timestamp(review['generated_at'], zone)} 签发。")
-        if boundary.get("ended_at"):
-            lines.append(f"记录的实际结束 {local_timestamp(boundary['ended_at'], zone)}。"
-                         f"入账时间 {local_timestamp(boundary.get('recorded_at'), zone)}。")
+        lines.extend(timing + "。" for timing in session_timing_lines(session, zone))
         for action in session["actions"]:
             goal = (action.get("goals") or {}).get("outcome_selection") or {}
             goal_label = outcome_domain(goal["domain_id"])["label_zh"] if goal.get("domain_id") else "目标未指定"

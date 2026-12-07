@@ -70,3 +70,71 @@ Chromium `158.0.8127.18` 的两组回执与截图取自合成库。
 - [Phase 3 断言回执](../artifacts/v171_phase4/browser/phase3-results.json)记录 P3-01、P3-05 和 320 至 1440 px 工作台检查。[窄屏工作台截图](../artifacts/v171_phase4/browser/phase3-bench-mobile.png)
 
 实际变更集中在训练时序绑定、现有周期报告工作流与存储、冻结目录、复盘页及工作台桥接。正式映射和规则只在合成测试库中设置，未增加数据库。比较了 29 个现有数据库及旁车、25 个资料 PDF 和 21 个原有未跟踪文件的大小与纳秒修改时间，结果一致。生产数据、知识库、Gold、holdout、历史对象和发布状态无本轮写入。浏览器结果来自 Chromium 桌面与窄屏视口。
+
+## Phase 4 审计修复
+
+审计起点为 `ef0184350b0cd417bd8691e2e3c910e8398e7b35`。开始时本地分支与 GitHub 的 `feat/healthzip-product-redesign` 均指向该提交。基准与修订分别使用独立源码检出、临时 SQLite 和合成知识库。新生成的报告使用 `joint-period-report-4.7.0`，原报告按原 ID、截止和冻结对象回读。
+
+| 审计用例 | 基准观察 | 修订及核对 |
+| --- | --- | --- |
+| R1.1–R1.4 有氧与 Workout 原记录 | 纯跑步日的页面和 Markdown 显示无训练。周报已保存四条轨迹值，但原记录显示「读数未记录」。 | `calendar_facts.py`、`period_report.py` 和 `phase4_report.py` 共享运动标签及日空态口径。页面和下载均显示 1 次跑步、5 公里、30 分钟和 0 场力量。`report_catalog.py` 按冻结 Workout 身份配对，周报原记录显示 `5,000.00 m`、`1,800.0 s`、`6:00/km（360 s/km）`、`2.78 m/s`，月报可下钻查看来源和修订。专项覆盖混合日、空日、缺距离及距离订正前后的报告。 |
+| R2.1–R2.4 历史可比性 | 原回顾状态为 `history_not_comparable`，合格原组集合为空。日报把 `30 kg × 5 次` 列在「训练前计划与可比历史」，没有说明器械差异。 | `calendar_facts.py` 保留训练域的逐组判定、原因和可比组集合。`report_reading.py` 与 `phase4_report.py` 在「核对历史组」显示「同动作历史，器械不同」，保留日期、重量、次数和原组。专项覆盖同器械正例、同场混合、首次组、有绑定和无绑定两条路径，以及旧快照无法证明时的「可比性判定未保存」。 |
+| R3.1–R3.4 实际结束时间 | 截止日对象的场次结束为 17:05，页面与正文把首组完成 17:01 当作整场结束。 | `report_reading.py` 统一页面与 Markdown 的标签。合成场次显示「首组开始 17:00」「首组完成 17:01」「整场实际结束 17:05」和「首组入账 17:30」。专项核对源事件与原组，覆盖进行中冻结后再结束、同日多场、无工作组的完成和中止，以及 A1 在 09:20 实际结束、09:35 晚发、10:00 补录时无绑定。 |
+| R4.1–R4.5 当时签发的候选 | 冻结场次有受许可的 V1 和候选数 3。日报没有可打开的候选入口。 | `report_catalog.py` 由报告、日期、场次的冻结成员关系锁定 V1，`phase4_report.py` 的「查看当时的回顾」逐次复核当前许可。可见候选为 `60 kg × 8 次` 两条及 `55 kg × 8 次` 一条，按动作、组号和选项号区分，另有已保存理由。A2 验证 09:00 的 V1 先于 09:20 实际开练，09:30 的 V2 不能由该场日报打开。专项覆盖无绑定、无数值、撤权、错场和错用户，复读前后的签发、分析、计划及实际组修订一致。普通 Markdown 和审计包保留冻结内容。 |
+| R5.1–R5.4 训练日完整轨迹 | 有 23 个工作组的独立日报显示 0 条冻结轨迹。 | `report_objects.py`、`report_catalog.py` 与 `phase4_report.py` 从同一份冻结日对象提供完整目录。搜索卧推、打开场次、核对全部 23 个唯一工作组，热身归另一场。返回保持报告及查询，冻结原组链接可再次进入。专项覆盖同日跨场、同场不同节奏、按组号稳定分页 `50 / 50 / 1`、跨报告与跨用户拒绝、订正前后的原修订，以及只保存摘要的旧日提示。 |
+
+### 回归命令
+
+```sh
+python -m pytest -q --tb=short \
+  tests/training/test_v171_phase4_day_facts_audit.py \
+  tests/training/test_v171_phase4_report_review_reading.py \
+  tests/training/test_v171_phase4_calendar_facts.py \
+  tests/training/test_v171_phase4_review_binding.py \
+  tests/integration/test_v171_phase4_catalog.py \
+  tests/integration/test_v171_activity_progress.py \
+  tests/integration/test_v171_phase4_report_jobs.py \
+  tests/integration/test_v171_phase3_action_review.py \
+  tests/integration/test_v171_phase3_workbench_review.py \
+  tests/integration/test_product_repair_backend_benchmark.py
+ruff check --no-cache src app.py tests
+node --check src/healthzip/ui/strength_component/workbench.js
+git diff --check
+```
+
+基准和修订用相同应用 Python、fixture 与 `python -m pytest -q --tb=short tests/integration/test_import_and_analysis.py` 单独运行，均为 2 通过、1 失败。失败仍是第 27 行 `test_stream_import_persists_supported_data_and_is_idempotent`，实际 `sleep.nights == []`。原断言保留。
+
+相邻训练和报告回归继续核对 A1/A2、异步任务、用户与目录权限，以及 6 月 1 日 2 场 4 组、首周 3 场 5 组、六月 5 场 8 组的手算值。
+
+### 浏览器与历史兼容
+
+基准和修订均用 Chromium `158.0.8127.18` 从 `app.py` 进入复盘，五项主路径在 1440 px 桌面与 390 px 窄屏通过。R1 和 R3 使用浏览器下载的 Markdown 做断言，并与 SQLite 内的冻结字节核对。R2 展开真实动作历史，R4 打开候选详情并在撤权后验证同一浏览器重载和新连接，R5 搜索、读取原组、返回筛选并重开冻结链接。
+
+```sh
+# 从修订版检出目录运行。baseline_root 指向 ef01843 的独立检出。
+PYTHONPATH="$baseline_root/src:." python tests/training/phase4_audit_browser.py \
+  --baseline --app-root "$baseline_root" --output "$evidence_dir/baseline"
+PYTHONPATH=src:. python tests/training/phase4_audit_browser.py --output "$evidence_dir/revised"
+PYTHONPATH=src python tests/training/phase4_report_browser.py --output "$evidence_dir/phase4-adjacent"
+PYTHONPATH=src python tests/training/phase3_session_review_browser.py --output "$evidence_dir/phase3-adjacent"
+```
+
+相同合成输入在两个版本中独立签发。回执记录报告、绑定、来源和原组身份。[基准 Chromium](../artifacts/v171_phase4/audit/browser-baseline.json) · [修订 Chromium](../artifacts/v171_phase4/audit/browser-revised.json) · [Phase 3 邻接 Chromium](../artifacts/v171_phase4/audit/browser-phase3-adjacent.json) · [Phase 4 邻接 Chromium](../artifacts/v171_phase4/audit/browser-phase4-adjacent.json)
+
+旧版兼容另用基准真实生成两份日报、一份周报和一份月报，再用修订程序打开同一份合成库。核对原 Markdown、manifest 引用、完整冻结审计包哈希及原 run，周月沿原提供方标识仍能回查同一 Workout。旧日报从冻结日对象还原 23 个工作组，旧日与旧月的个人历史可比性及整场时间在读视图中恢复。打开不增加 run。显式重析另得新报告、新 run 和更正后的 Markdown。[旧报告生成回执](../artifacts/v171_phase4/audit/legacy-baseline.json) · [旧报告验收](../artifacts/v171_phase4/audit/legacy-reopened.json) · [旧报告 Chromium 下载](../artifacts/v171_phase4/audit/legacy-browser.json) · [旧版历史与时序](../artifacts/v171_phase4/audit/legacy-history-timing.json) · [同日协议分组](../artifacts/v171_phase4/audit/daily-protocols.json)
+
+```sh
+# 两个检出均使用同一应用 Python。validation_dir 是新建的临时目录。
+(cd "$baseline_root" && PYTHONPATH="src:tests/training:$revised_root/tests/training" \
+  python -m phase4_legacy_report_check seed --workspace "$validation_dir")
+(cd "$revised_root" && PYTHONPATH=src:tests/training \
+  python -m phase4_legacy_report_check check --workspace "$validation_dir")
+(cd "$revised_root" && PYTHONPATH=src:tests/training \
+  python -m phase4_legacy_report_check browser --workspace "$validation_dir")
+```
+
+### 结果与工作区
+
+上述专项及相邻回归 78 项通过。全量使用 `python -m pytest --collect-only -q` 收集 236 个文件，再按文件分 12 片，在各自的隔离源码快照运行 `python -m pytest -q --tb=short --basetemp <分片临时目录> <分片测试文件>`。共收集 3,106 项，3,105 项通过，1 项为已知睡眠导入失败，较审计基准增加 20 项回归。Ruff、JavaScript 语法与 Git 差异检查通过。[全量分片回执](../artifacts/v171_phase4/audit/pytest-results.json)
+
+要求的桌面与窄屏 Chromium、旧报告、下载正文及专项和全量回归均已执行。浏览器使用 Chromium 视口，实体手机与 Safari 未执行。剩余问题为上文的历史睡眠导入断言。原检出的数据库及旁车、资料文件、归档和未跟踪文件共核对 859 项，大小和纳秒修改时间一致。测试写入位于临时合成工作区，交付证据只包含合成记录和测试结果。

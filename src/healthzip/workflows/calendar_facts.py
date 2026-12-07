@@ -48,6 +48,18 @@ def _counts(rows):
             "set_attribution": "completed_set_endpoint", "frequency_unit": "distinct_sessions_with_work_in_window"}
 
 
+def day_attention(training, sessions, activities):
+    if training.get("work_set_count"):
+        return ["下次可核对相同动作条件和原组的实际记录。"]
+    if training.get("warmup_set_count"):
+        return ["当天保留已记录热身，工作组尚无合格完成事实。"]
+    if sessions:
+        return ["当天已有力量场次记录，已完成的工作组尚不可用。"]
+    if activities:
+        return ["可按运动类型和来源核对当天的有氧实绩。"]
+    return ["当天未找到可用训练记录。"]
+
+
 def _exposure(observations, labels, window, *, versions):
     """Slice the already reviewed Phase 2 parents at their original anchor."""
     coverage = dict.fromkeys(COVERAGE_FIELDS, 0)
@@ -92,9 +104,17 @@ def _record_summary(record):
 def _historical(action):
     history = action.get("history") or {}
     session = history.get("latest_session") or {}
+    records = []
+    for row in history.get("records", ()):
+        saved = _record_summary(row)
+        if comparison := row.get("daily_comparability"):
+            saved["daily_comparability"] = {key: comparison[key] for key in (
+                "comparable", "reason_codes", "differences") if key in comparison}
+        records.append(saved)
+    fields = ("match_version", "comparable_set_uuids", "reason_codes", "cutoff_time")
     return {"status": history.get("status", "unavailable"), "limitations": history.get("limitations", []),
             "session": {key: session[key] for key in ("id", "occurred_at", "started_at", "ended_at") if key in session},
-            "records": [_record_summary(row) for row in history.get("records", ())]}
+            "records": records, **{key: history[key] for key in fields if key in history}}
 
 
 def _frozen_review(review):
@@ -156,7 +176,8 @@ def _session_fact(repo, service, source, *, cutoff_time, events, history_context
     return {"session_id": identity, "session_uuid": session.get("session_uuid"), "name": session.get("name"),
             "session_status": session.get("session_status"), "started_at": session.get("started_at"),
             "ended_at": session.get("ended_at"), "available_at": session.get("available_at"),
-            "revision": session.get("revision"), "notes": session.get("notes"), "binding": binding,
+            "revision": session.get("revision"), "source_training_event_id": session.get("event_id"),
+            "notes": session.get("notes"), "binding": binding,
             "review": review, "actions": actions,
             "goals": resolve_review_goals(session, None, {}, cutoff_time=historical_at)}
 
@@ -222,21 +243,14 @@ def build_calendar_facts(repo, service, *, windows, cutoff_time, timezone_name, 
         window = day_window(day, cutoff_time, timezone_name)
         training = _counts(by_date[day])
         visible = daily_sessions[day]
-        if training["work_set_count"]:
-            attention = ["下次可核对相同动作条件和原组的实际记录。"]
-        elif training["warmup_set_count"]:
-            attention = ["当天保留已记录热身，工作组尚无合格完成事实。"]
-        elif visible:
-            attention = ["当天已有场次记录，已完成的工作组尚不可用。"]
-        else:
-            attention = ["当天未找到可用训练记录。"]
+        activities = activity_days[day]
         days[day] = {"date": day, "window": window, "training": training, "sessions": visible,
             "exposure": _exposure(parent_days[day], labels, window, versions=exposure_versions),
             "body": {"status": "available" if body_days[day] or subjective_days[day] else "unavailable",
                      "records": body_days[day], "subjective_records": subjective_days[day],
                      "record_count": len(body_days[day]) + len(subjective_days[day]),
                      "reason_codes": [] if body_days[day] or subjective_days[day] else ["no_visible_measurements"]},
-            "activities": activity_days[day], "attention": attention}
+            "activities": activities, "attention": day_attention(training, visible, activities)}
         if period == "day":
             recent_start = (datetime.fromisoformat(window["start"]) - timedelta(days=28)).isoformat()
             recent = [row for row in exposure_rows
@@ -306,16 +320,72 @@ def report_day_dates(report, *, repo=None):
     return sorted(day for day in days if day)
 
 
-def read_report_day(repo, report, day):
+def _recover_review_history(repo, day, *, user_id):
+    """Read older personal comparisons through the report's immutable binding."""
+    from healthzip.training.semantics import TrainingError
+    from healthzip.training.session_review import load_review
+
+    def identity(row):
+        return tuple(row.get(key) for key in ("session_id", "session_exercise_id", "set_uuid", "revision"))
+
+    def needs_comparison(action):
+        return any("daily_comparability" not in row for row in
+                   (action.get("history") or {}).get("records", ()))
+
+    def restore(actions, original_actions):
+        results = []
+        for action in actions:
+            if not needs_comparison(action) or action.get("instance_id") not in original_actions:
+                results.append(action)
+                continue
+            original = original_actions[action["instance_id"]]
+            comparisons = {identity(row): row["daily_comparability"] for row in original["records"]
+                           if row.get("daily_comparability") and all(value is not None for value in identity(row))}
+            history = action["history"]
+            records = [{**row, "daily_comparability": comparisons[identity(row)]}
+                       if "daily_comparability" not in row and identity(row) in comparisons else row
+                       for row in history["records"]]
+            restored = {**history, "records": records}
+            if all(identity(row) in comparisons for row in records) and "comparable_set_uuids" in original:
+                known = {row.get("set_uuid") for row in records}
+                restored.setdefault("comparable_set_uuids", [key for key in original["comparable_set_uuids"]
+                                                              if key in known])
+            results.append({**action, "history": restored})
+        return results
+
+    sessions = []
+    for session in day.get("sessions", ()):
+        binding = session.get("binding") or {}
+        review = session.get("review") or {}
+        review_id = binding.get("review_id")
+        actions = session.get("actions", [])
+        reviewed = review.get("actions", [])
+        if (binding.get("status") != "locked" or not review_id or review_id != review.get("review_id")
+                or not any(needs_comparison(action) for action in (*actions, *reviewed))):
+            sessions.append(session)
+            continue
+        try:
+            original = load_review(repo, session["session_id"], review_id, user_id=user_id)
+        except TrainingError:
+            sessions.append(session)
+            continue
+        original_actions = {action["instance_id"]: _historical(action) for action in original.get("actions", ())}
+        sessions.append({**session, "actions": restore(actions, original_actions),
+                         "review": {**review, "actions": restore(reviewed, original_actions)}})
+    return {**day, "sessions": sessions} if "sessions" in day else day
+
+
+def read_report_day(repo, report, day, *, user_id="local"):
     from .report_objects import read_multi_period, read_object
 
     calendar = report.get("calendar_facts") or {}
     value = (calendar.get("days") or {}).get(day)
     if value:
-        return read_object(repo, value) if "$frozen_object" in value else value
+        detail = read_object(repo, value, user_id=user_id) if "$frozen_object" in value else value
+        return _recover_review_history(repo, detail, user_id=user_id)
     if calendar:
         raise ValueError("report_day_not_found")
-    multi = read_multi_period(repo, report)
+    multi = read_multi_period(repo, report, user_id=user_id)
     zone = _legacy_zone(report, multi)
     training_rows = [row for row in multi.get("raw_training_records", ())
                      if _legacy_day(row, zone, "ended_at", "started_at") == day]

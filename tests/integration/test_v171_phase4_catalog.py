@@ -8,7 +8,9 @@ from healthzip.db.repository import Repository
 from healthzip.science.contracts import Window
 from healthzip.training.service import TrainingService
 from healthzip.workflows import report_objects
+from healthzip.workflows.calendar_facts import read_report_day
 from healthzip.workflows.multi_period import calendar_windows, strength_facts
+from healthzip.workflows.period_report import create_report, load_report
 from healthzip.workflows.report_catalog import (
     build_report_finding_links,
     report_finding_links,
@@ -209,3 +211,73 @@ def test_same_day_tempos_link_to_their_exact_frozen_sessions_and_groups(tmp_path
                                        session_id=link["session_id"], record_ref=link["record_ref"])
             assert [item["row"]["reps"] for item in detail["items"]] == [reps]
             assert detail["series"]["protocol"]["tempo"] == tempo
+
+
+@pytest.mark.parametrize("count", [23, 101])
+def test_audit_r5_day_original_groups_are_owned_frozen_and_complete(tmp_path, count):
+    date = "2026-06-01"
+    cutoff = "2026-06-01T12:00:00+08:00"
+    session_at = "2026-06-01T10:00:00+08:00"
+    with closing(Repository(tmp_path / "synthetic-day-trajectories.sqlite3")) as repo:
+        service = TrainingService(repo)
+        with clock(session_at):
+            service.create_equipment("合成史密斯", "smith", equipment_id="synthetic-smith")
+            warm_session = service.start_session("只有热身")
+            warm = service.add_exercise(warm_session["id"], EXERCISE, CONDITION)
+            warmup = service.add_set(warm["id"], {"completion_state": "completed", "set_type": "warmup",
+                "load_value": 20, "load_unit": "kg", "reps": 5, "ended_at": session_at})
+            service.end_session(warm_session["id"], ended_at=session_at)
+            session = service.start_session("连续工作组")
+            condition = {**CONDITION, "reference_protocol": {"tempo": "regular"}}
+            action = service.add_exercise(session["id"], EXERCISE, condition)
+            originals = [service.add_set(action["id"], {"completion_state": "completed", "set_type": "work",
+                "load_value": 60, "load_unit": "kg", "reps": 8, "rir": 2, "ended_at": session_at}) for _ in range(count)]
+            service.end_session(session["id"], ended_at=session_at)
+
+        args = {"period": "day", "report_date": date, "knowledge_root": tmp_path / "no-knowledge"}
+        selection = {"cutoff_time": cutoff, "timezone": "Asia/Shanghai"}
+        report = create_report(repo, selection, **args)
+        report_id = report["report_id"]
+        day = read_report_day(repo, report, date)
+        refs = [row["set_uuid"] for row in originals]
+        assert set(day["training"]["work_set_ids"]) == set(refs)
+        assert day["training"]["warmup_set_count"] == 1
+        assert trajectory_page(repo, report_id, query="不匹配的动作")["total"] == 0
+        tracks = trajectory_page(repo, report_id, query="卧推")["items"]
+        work_track, = [row for row in tracks if "连续工作组" in row["label"]]
+        warm_track, = [row for row in tracks if "只有热身 · 热身" in row["label"]]
+        work_id = work_track["series_id"]
+        warm_item, = trajectory_detail(repo, report_id, warm_track["series_id"])["items"]
+        assert warm_item["session_id"] == warm_session["id"] and warm_item["record_ref"] == warmup["set_uuid"]
+        runs = repo.one("SELECT count(*) FROM analysis_run")[0]
+        pages = [trajectory_detail(repo, report_id, work_id, page=page) for page in range(1, 2 if count == 23 else 4)]
+        assert [len(page["items"]) for page in pages] == ([23] if count == 23 else [50, 50, 1])
+        rows = [item for page in pages for item in page["items"]]
+        assert [item["record_ref"] for item in rows] == refs
+        assert [item["row"]["set_number"] for item in rows] == list(range(1, count + 1))
+        assert all(item["session_id"] == session["id"] and item["row"]["rir"] == 2 for item in rows)
+        assert pages[0]["series"]["protocol"]["tempo"] == "regular"
+        first = originals[0]
+        member = {"session_id": session["id"], "record_ref": first["set_uuid"]}
+        before = trajectory_detail(repo, report_id, work_id, date=date, **member)
+        assert before["items"][0]["row"]["revision"] == first["revision"]
+        with pytest.raises(ValueError, match="joint_report_not_found"):
+            trajectory_detail(repo, report_id, work_id, user_id="other", **member)
+        with pytest.raises(ValueError, match="report_original_record_not_found"):
+            trajectory_detail(repo, report_id, work_id, record_ref=warmup["set_uuid"])
+        assert repo.one("SELECT count(*) FROM analysis_run")[0] == runs
+
+        if count == 23:
+            with clock("2026-06-01T13:00:00+08:00"):
+                service.edit_set(first["set_uuid"], {"load_value": 62.5}, base_revision=first["revision"])
+            corrected = create_report(repo, {**selection, "cutoff_time": "2026-06-01T14:00:00+08:00"}, **args)
+            corrected_row = trajectory_detail(repo, corrected["report_id"], work_id, date=date, **member)["items"][0]["row"]
+            assert corrected_row["load_value"] == "62.5" and corrected_row["revision"] > first["revision"]
+            reopened = load_report(repo, report_id)
+            assert reopened["markdown"].encode() == report["markdown"].encode()
+            assert trajectory_detail(repo, reopened["report_id"], work_id, date=date, **member) == before
+            _insert(repo, "summary-only-day", {"period": "day", "report_date": date}, "旧日报摘要")
+            absent = trajectory_page(repo, "summary-only-day")
+            assert absent["total"] == 0 and "未保存完整的原始明细" in absent["limitation"]
+            with pytest.raises(ValueError, match="report_trajectory_not_found"):
+                trajectory_detail(repo, "summary-only-day", work_id, **member)

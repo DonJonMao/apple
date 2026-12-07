@@ -9,7 +9,11 @@ from healthzip.analytics.workouts import build_activity_profiles
 from healthzip.db.repository import Repository
 from healthzip.science.contracts import canonical_hash
 from healthzip.training.service import TrainingService
+from healthzip.workflows.calendar_facts import read_report_day
 from healthzip.workflows.period_report import create_report, load_report
+from healthzip.workflows.report_catalog import trajectory_detail, trajectory_page
+from tests.integration.test_multi_period_boundaries import clock
+from tests.product_refresh_fixture import CONDITION, EXERCISE
 
 START = "2026-11-01T00:00:00+00:00"
 CUTOFF = "2026-11-20T00:00:00+00:00"
@@ -25,13 +29,13 @@ def workspace(tmp_path):
 
 
 def workout(workspace, day, *, modality="Running", duration=1800, distance=5, unit="km",
-            metadata=None, device="Synthetic meter A", source="Synthetic workout app", suffix=""):
+            metadata=None, device="Synthetic meter A", source="Synthetic workout app", suffix="", provider_id=None):
     repo, batch = workspace
     identifier, inserted = repo.insert_workout(batch, {
         "fingerprint": f"{modality}-{day}-{suffix}", "activity_type": f"HKWorkoutActivityType{modality}",
         "start_utc": f"2026-11-{day:02}T13:00:00+00:00", "end_utc": f"2026-11-{day:02}T14:00:00+00:00",
         "duration_seconds": duration, "distance_value": distance, "distance_unit": unit,
-        "source_name": source, "source_version": "1", "device": device,
+        "source_name": source, "source_version": "1", "device": device, "source_record_id": provider_id,
         "metadata_json": json.dumps({"HKIndoorWorkout": "0"} if metadata is None else metadata),
     })
     assert inserted
@@ -163,3 +167,80 @@ def test_standalone_window_builds_sleep_scope_from_actual_reference(workspace):
     sleep = next(row for row in fact["body_training_associations"] if row["relationship_id"] == "sleep_before_strength")
     assert sleep["coverage"]["candidate_outcomes"] == 1
     assert sleep["coverage"]["distinct_paired_outcomes"] == 0
+
+
+def test_audit_r1_reports_read_workout_endpoints_and_distinguish_activity_days(workspace, tmp_path):
+    repo, _ = workspace
+    provider = "synthetic-run-asset"
+    run = workout(workspace, 17, distance=5000, unit="m", provider_id=provider)
+    missing = workout(workspace, 18, distance=None, unit=None)
+    mixed = workout(workspace, 19)
+    with clock("2026-11-19T11:00:00+08:00"):
+        service = TrainingService(repo)
+        service.create_equipment("合成史密斯", "smith", equipment_id="synthetic-smith")
+        session = service.start_session("合成运动与力量")
+        action = service.add_exercise(session["id"], EXERCISE, CONDITION)
+        service.add_set(action["id"], {"completion_state": "completed", "load_value": 30, "load_unit": "kg",
+            "reps": 5, "ended_at": "2026-11-19T11:00:00+08:00"})
+        service.end_session(session["id"], ended_at="2026-11-19T11:00:00+08:00")
+    args = {"knowledge_root": tmp_path / "no-knowledge"}
+    selection = {"cutoff_time": CUTOFF, "timezone": "Asia/Shanghai"}
+
+    def day(day_number, **changes):
+        return create_report(repo, {**selection, **changes}, period="day", report_date=f"2026-11-{day_number:02}", **args)
+
+    def facts(report):
+        return read_report_day(repo, report, report["report_date"])
+
+    pure, short, combined, empty = (day(value) for value in (17, 18, 19, 16))
+    for report, identity, strength_count in ((pure, run, 0), (short, missing, 0), (combined, mixed, 1)):
+        frozen = facts(report)
+        assert frozen["training"]["actual_session_count"] == strength_count
+        assert [row["record_id"] for row in frozen["activities"]] == [f"workout:{identity}"]
+        assert f"{strength_count} 场力量训练" in report["markdown"] and "有氧运动 1 次" in report["markdown"]
+        assert "没有可见训练记录" not in report["markdown"] and "未找到可用训练记录" not in report["markdown"]
+    assert "跑步 · 30 分钟 · 5 公里" in pure["markdown"]
+    assert "跑步 · 30 分钟\n" in short["markdown"]
+    assert "当天没有可见训练记录" in empty["markdown"] and not facts(empty)["activities"]
+    missing_row, = facts(short)["activities"]
+    assert missing_row["duration_seconds"] == 1800
+    assert all(missing_row[key] is None for key in ("distance_m", "pace", "speed_m_s"))
+    assert "workout_distance_missing_or_unit_unverified" in missing_row["reason_codes"]
+
+    ref = f"workout:{run}"
+    original = facts(pure)["activities"][0]
+    endpoint_labels = {"距离": ("distance_m", 5000, "m"), "时长": ("duration_seconds", 1800, "s"),
+                       "配速": ("pace", 360, "s/km"), "速度": ("speed_m_s", 5000 / 1800, "m/s")}
+    previous = []
+    for period in ("week", "month"):
+        report = create_report(repo, selection, period=period, display_count=2, **args)
+        for label, (endpoint, expected, unit) in endpoint_labels.items():
+            track, = trajectory_page(repo, report["report_id"], kind="activity", query=label,
+                date_from=pure["report_date"], date_to=pure["report_date"])["items"]
+            detail = trajectory_detail(repo, report["report_id"], track["series_id"], record_ref=provider)
+            item, = detail["items"]
+            assert detail["series"]["endpoint"] == endpoint and detail["series"]["unit"] == unit
+            assert item["point"]["value"] == item["row"][endpoint] == expected
+            assert item["date"] == pure["report_date"] and item["record_ref"] == ref
+            assert item["row"]["source_name"] == "Synthetic workout app"
+            assert item["row"]["source_revision_id"] == original["source_revision_id"]
+            previous.append((report["report_id"], track["series_id"], detail))
+            if endpoint != "duration_seconds":
+                with pytest.raises(ValueError, match="report_original_record_not_found"):
+                    trajectory_detail(repo, report["report_id"], track["series_id"], record_ref=f"workout:{missing}")
+
+    repo.conn.execute("UPDATE workout SET distance_value=6,distance_unit='km' WHERE id=?", (run,))
+    repo.conn.execute("UPDATE source_revision SET available_at='2026-11-22T00:00:00+00:00' WHERE revision_id="
+                      "(SELECT MAX(revision_id) FROM source_revision WHERE table_name='workout' AND record_id=?)", (run,))
+    repo.conn.commit()
+    newer = day(17, cutoff_time=LATER)
+    corrected, = facts(newer)["activities"]
+    assert (corrected["distance_m"], corrected["raw_distance_unit"]) == (6000, "km")
+    assert corrected["source_revision_id"] != original["source_revision_id"]
+    assert newer["analysis_run_id"] != pure["analysis_run_id"] and newer["report_id"] != pure["report_id"]
+    assert "跑步 · 30 分钟 · 6 公里" in newer["markdown"]
+    reopened = load_report(repo, pure["report_id"])
+    assert reopened["markdown"].encode() == pure["markdown"].encode()
+    assert facts(reopened)["activities"] == [original] and original["raw_distance_unit"] == "m"
+    for report, series, detail in previous:
+        assert trajectory_detail(repo, report, series, record_ref=ref) == detail

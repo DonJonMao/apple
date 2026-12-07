@@ -140,8 +140,8 @@ def _finding_routes(repo, report, state, key):
 
 
 def _calendar_days(repo, report, state, key, *, body_only=False, standalone=False):
-    from healthzip.workflows.calendar_facts import read_report_day, report_day_dates
-    from healthzip.workflows.report_reading import number
+    from healthzip.workflows.calendar_facts import day_attention, read_report_day, report_day_dates
+    from healthzip.workflows.report_reading import day_activity_label, number
 
     dates = list(report_day_dates(report, repo=repo)) if state.get("legacy_days") else list(report_day_dates(report))
     requested = report.get("report_date") if standalone else st.query_params.get("day")
@@ -180,9 +180,10 @@ def _calendar_days(repo, report, state, key, *, body_only=False, standalone=Fals
         return
     training = detail.get("training") or {}
     sessions = detail.get("sessions", [])
+    activities = detail.get("activities", [])
     count = training.get("actual_session_count", 0)
     sets = training.get("work_set_count", 0)
-    st.write(f"实际训练 {count} 场 · 工作组 {sets} 组")
+    st.write(f"实际力量训练 {count} 场 · 工作组 {sets} 组")
     if detail.get("status") == "legacy_partial":
         for limitation in detail.get("limitations", []):
             st.caption(limitation)
@@ -193,24 +194,23 @@ def _calendar_days(repo, report, state, key, *, body_only=False, standalone=Fals
             for point in detail.get("saved_strength_points", []):
                 if point.get("value") is not None:
                     st.write(f"冻结轨迹点 {number(point['value'])} 次 · 此版未保存原组明细")
-    elif not sessions:
-        st.info("该日没有可见的训练场次。")
+    elif not sessions and not activities:
+        st.info("该日没有可见的训练记录。")
     for session in sessions:
-        _day_session(session, zone)
-    for activity in detail.get("activities", []):
-        modality = activity.get("activity_type") or activity.get("workout_type")
-        names = {"running": "跑步", "swimming": "游泳", "cycling": "骑行"}
-        distance = activity.get("distance_m")
-        duration = activity.get("duration_s") or activity.get("duration_seconds")
-        st.write(" · ".join([names.get(modality, "运动记录"), *(
-            format_measurement(value, unit) for value, unit in ((duration, "秒"), (distance, "米")) if value is not None)]))
+        _day_session(repo, report, day, session, zone, key)
+    if activities:
+        st.write(f"有氧运动 {len(activities)} 次")
+        for activity in activities:
+            st.write(day_activity_label(activity))
     _exposure(detail.get("exposure") or {})
     if detail.get("recent_exposure"):
         with st.expander("近期已记录的肌群暴露"):
             _exposure(detail["recent_exposure"])
-    if detail.get("attention"):
+    attention = (day_attention(training, sessions, activities) if detail.get("status") != "legacy_partial"
+                 else detail.get("attention", []))
+    if attention:
         st.subheader("可关注事项")
-        for item in detail["attention"]:
+        for item in attention:
             if isinstance(item, str):
                 st.write(item)
 
@@ -263,6 +263,41 @@ def _body_record(row, zone, label):
         st.caption(f"可见于 {local_timestamp(row['available_at'], zone)}")
 
 
+def _activity_record(row, zone, series, point):
+    from healthzip.analytics.workouts import activity_name
+    from healthzip.workflows.report_reading import number
+
+    def measurement(field, unit):
+        value = row.get(field, point.get("value") if field == series.get("endpoint") else None)
+        if value is None:
+            return None
+        if field == "pace":
+            minutes, seconds = divmod(round(value), 60)
+            return f"{minutes}:{seconds:02d}/{unit.removeprefix('s/')}（{number(value)} {unit}）" if unit else number(value)
+        return format_measurement(value, unit)
+
+    st.write(" · ".join(part for part in (activity_name(row.get("activity_type")),
+        local_timestamp(row["start_utc"], zone) if row.get("start_utc") else None) if part))
+    endpoints = {"distance_m": ("距离", "m"), "duration_seconds": ("时长", "s"),
+                 "pace": ("配速", row.get("pace_unit") or series.get("unit")), "speed_m_s": ("速度", "m/s")}
+    endpoint = series.get("endpoint")
+    values = [f"{label} {value}" for field, (label, unit) in endpoints.items()
+              if (not endpoint or field == endpoint) and (value := measurement(field, unit)) is not None]
+    st.write(" · ".join(values) if values else "未保存可用的距离、时长、配速或速度。")
+    source = [str(row[field]) for field in ("source_name", "device", "source_version") if row.get(field)]
+    if source:
+        st.caption("来源 " + " · ".join(source))
+    if row.get("source_revision_id") is not None:
+        st.caption(f"原始运动修订 {row['source_revision_id']}")
+    if row.get("raw_distance_value") is not None:
+        st.caption(f"原始距离 {number(row['raw_distance_value'])} {row.get('raw_distance_unit') or '单位未记录'}")
+    missing = {"workout_distance_missing_or_unit_unverified": "距离未记录或单位未确认。",
+               "workout_duration_missing_or_invalid": "时长未记录或不可用。"}
+    for reason in row.get("reason_codes", []):
+        if reason in missing:
+            st.caption(missing[reason])
+
+
 def _goal_labels(value):
     from healthzip.training.ontology import muscle_target_registry, outcome_domain_registry
 
@@ -273,37 +308,31 @@ def _goal_labels(value):
     return " · ".join([*declared, domains.get(domain, "训练目标未单列")])
 
 
-def _day_session(session, zone):
+def _day_session(repo, report, day, session, zone, key):
+    from healthzip.workflows.report_reading import session_timing_lines
+
     binding = session.get("binding") or {}
     review = session.get("review") or {}
-    boundary = binding.get("boundary") or {}
     status = binding.get("status")
     session_id = session.get("session_id")
     name = session.get("name") or "力量训练"
-    states = {"in_progress": "当时进行中", "paused": "当时暂停", "completed": "已完成", "aborted": "已中止", "draft": "当时为草稿"}
     with st.container(border=True):
         _marker(day_session=session_id, binding_status=status, bound_review_id=binding.get("review_id"))
         st.markdown(f"#### {name}")
-        st.caption(states.get(session.get("session_status"), "状态未保存"))
+        for timing in session_timing_lines(session, zone):
+            st.caption(timing)
         if status == "locked" and binding.get("review_id"):
             st.write("开练时有有效训练前回顾")
             if review.get("generated_at"):
                 st.caption(f"回顾签发 {local_timestamp(review['generated_at'], zone)}")
-            if review.get("numerical_candidate_count") == 0:
-                st.caption("该回顾未给出有权限的数值候选。")
-            with st.expander("训练前计划与可比历史"):
+            _bound_review(repo, report, day, session_id, key)
+            with st.expander("训练前原计划与线索"):
                 for action in review.get("actions", []):
                     st.write(action.get("name") or "计划动作")
                     st.caption(_goal_labels(action.get("goals") or {}))
                     plan = [entry.get("target") or {} for entry in action.get("plan", [])]
                     if any(plan):
                         st.write("原计划 " + " / ".join(_plan_values(row) for row in plan))
-                    history = action.get("history") or {}
-                    latest = history.get("session") or {}
-                    if latest.get("occurred_at"):
-                        st.caption(f"历史参考 {local_timestamp(latest['occurred_at'], zone)}")
-                    for row in history.get("records", []):
-                        _work_record(row, zone)
                     for clue in action.get("sleep_clues", []):
                         for stream in clue.get("series", []):
                             if not stream.get("training_protocol") or stream["training_protocol"] != (action.get("condition") or {}).get("reference_protocol"):
@@ -314,16 +343,11 @@ def _day_session(session, zone):
                                     st.json({key: observation.get(key) for key in (
                                         "record_refs", "sleep_episode_id", "sleep_source_revisions", "sleep_protocol")}, expanded=False)
         elif status == "open":
-            st.write("报告生成时尚未记录训练关闭边界。")
+            st.write("报告截止时尚未记录训练前回顾的关闭边界。")
         elif status in {"locked_without_review", "unverified"}:
             st.write("当时无可核验的有效训练前回顾。")
         else:
             st.caption("此版本没有保存训练前绑定。")
-        ended = boundary.get("ended_at") or session.get("ended_at")
-        if ended:
-            st.caption(f"实际结束 {local_timestamp(ended, zone)}")
-        if boundary.get("recorded_at"):
-            st.caption(f"关闭记录入账 {local_timestamp(boundary['recorded_at'], zone)}")
         actions = session.get("actions", [])
         groups = [row for action in actions for row in action.get("groups", [])] + session.get("unassigned_groups", [])
         if not groups:
@@ -335,14 +359,12 @@ def _day_session(session, zone):
             st.caption(_goal_labels(action.get("goal") or action.get("goals") or {}))
             for row in action.get("groups", []):
                 _work_record(row, zone)
-            if not review:
-                history = action.get("history") or {}
-                if history.get("records"):
-                    with st.expander("核对这个动作的可比历史"):
-                        for row in history["records"]:
-                            _work_record(row, zone)
-                elif history.get("status") == "no_history":
-                    st.caption("该动作当时暂无个人历史参考。")
+            _day_action_history(action, zone)
+        present_actions = {action.get("instance_id") for action in actions}
+        for action in review.get("actions", []):
+            if action.get("instance_id") not in present_actions and (action.get("history") or {}).get("records"):
+                st.write(action.get("name") or "训练前动作")
+                _day_action_history(action, zone)
         if session.get("unassigned_groups"):
             st.caption("动作归属未完整保存的实际组")
             for row in session["unassigned_groups"]:
@@ -350,6 +372,61 @@ def _day_session(session, zone):
         if binding:
             with st.expander("本场绑定依据"):
                 st.json(binding, expanded=False)
+
+
+def _day_action_history(action, zone):
+    from healthzip.workflows.report_reading import history_comparability_label
+
+    history = action.get("history") or {}
+    if history.get("records"):
+        with st.expander("核对历史组"):
+            latest = history.get("session") or {}
+            if at := latest.get("occurred_at") or latest.get("ended_at") or latest.get("started_at"):
+                st.caption(f"历史参考 {local_timestamp(at, zone)}")
+            for row in history["records"]:
+                with st.container():
+                    st.caption(history_comparability_label(history, row))
+                    _work_record(row, zone)
+    elif history.get("status") == "no_history":
+        st.caption("首次记录，当时暂无个人历史参考。")
+    elif history.get("status") == "history_visibility_unknown":
+        st.caption("当时的历史覆盖或记录时间待核对。")
+
+
+def _bound_review(repo, report, day, session_id, key):
+    from healthzip.workflows.report_catalog import read_report_session_review
+    from healthzip.workflows.report_reading import number
+
+    report_id = report["report_id"]
+    opened = f"bound_review:{key}:{report_id}:{day}:{session_id}"
+    visible = st.session_state.get(opened, False)
+    st.button("收起当时的回顾" if visible else "查看当时的回顾", key=opened + ":button",
+              on_click=st.session_state.__setitem__, args=(opened, not visible))
+    if not visible:
+        return
+
+    reading = read_report_session_review(repo, report_id, day, session_id)
+    messages = {"restricted": "当前权限限制了原回顾的候选与依据。",
+                "no_numerical_options": "当时的回顾未产生数值候选。",
+                "unbound": "当时无有效训练前回顾。",
+                "unavailable": "当前无法读取已绑定的回顾。"}
+    strategies = {"double_progression": "双进阶", "heavier_lower_reps": "较高负荷、较低次数",
+                  "repetition_progression": "原负荷增加次数"}
+    with st.container(border=True):
+        st.markdown("**当时签发的可选项**")
+        if reading["status"] != "permitted":
+            st.caption(messages[reading["status"]])
+            return
+        for action in reading["actions"]:
+            st.write(action["name"] or "训练动作")
+            for option in action["options"]:
+                strategy = strategies.get(option["strategy"], "可选安排")
+                st.write(f"第 {option['set_number']} 组 · 选项 {option['option_number']} · {strategy}")
+                unit = option["load_unit"] or "单位未知"
+                rir = option["rir"] if option["rir"] is not None else "未指定"
+                st.write(f"{number(option['load'])} {unit} × {number(option['reps'])} 次 · RIR {rir}")
+                for reason in option["reasons"]:
+                    st.caption(reason)
 
 
 def _plan_values(row):
@@ -497,6 +574,7 @@ def _trajectory(repo, report, state, key):
                 key="related_series:" + key + ":" + finding["series_ids"][0])
             state["active_series"] = selected
     if series_id := state.get("active_series"):
+        st.button("返回轨迹列表", key="return_trajectory_list:" + key, on_click=_close_track, args=(state,))
         _trajectory_records(repo, report, state, key, series_id)
     filters = state.setdefault("filters", {})
     filter_prefix = "trajectory-filter:" + key
@@ -534,7 +612,7 @@ def _trajectory(repo, report, state, key):
         st.button(track["label"], key="track-open:" + key + ":" + track["series_id"],
                   on_click=_select_track, args=(state, track["series_id"]))
     if not result["items"]:
-        st.info("没有符合这些条件的轨迹。")
+        st.info("没有符合这些条件的轨迹。" if initial["total"] else "这份报告没有可展开的冻结轨迹。")
 
 
 def _clear_filters(filters, prefix):
@@ -548,6 +626,11 @@ def _select_track(state, series_id):
     state.pop("finding", None)
     state.pop("active_ref", None)
     state.pop("detail_date", None)
+
+
+def _close_track(state):
+    for field in ("active_series", "finding", "active_ref", "detail_date", "detail_page"):
+        state.pop(field, None)
 
 
 def _trajectory_records(repo, report, state, key, series_id):
@@ -608,7 +691,8 @@ def _trajectory_records(repo, report, state, key, series_id):
     for item in detail["items"]:
         row = item.get("row") or item.get("record")
         with st.container(border=True):
-            _marker(report_record_ref=item.get("record_ref"), report_record_session=item.get("session_id"))
+            _marker(report_record_ref=item.get("record_ref"), report_record_session=item.get("session_id"),
+                    report_record_revision=(row or {}).get("source_revision_id", (row or {}).get("revision")))
             if item.get("date"):
                 st.caption(str(item["date"]))
             if row is None:
@@ -617,8 +701,19 @@ def _trajectory_records(repo, report, state, key, series_id):
                     st.write("保存的轨迹点 " + format_measurement(point["value"], series.get("unit")))
             elif detail.get("kind") == "strength" or row.get("set_uuid"):
                 _work_record(row, zone)
+                if series.get("daily_original_records") and row.get("revision") is not None:
+                    st.caption(f"原组修订 {row['revision']}")
+            elif detail.get("kind") == "activity":
+                _activity_record(row, zone, series, item.get("point") or {})
             else:
                 _body_record(row, zone, series.get("title") or "身体原记录")
+            if report.get("period") == "day" and row and not detail_args.get("record_ref"):
+                location = {"series": series_id, "record": item["record_ref"]}
+                if item.get("date"):
+                    location["series_day"] = item["date"]
+                if item.get("session_id") is not None:
+                    location["session"] = item["session_id"]
+                st.link_button("打开这条原记录的冻结链接", _report_link(report, **location))
     if not detail["items"]:
         st.caption("该轨迹只有当时保存的汇总值，原始记录未保存或不可用。")
 

@@ -6,7 +6,7 @@ from collections import defaultdict
 from datetime import date
 from zoneinfo import ZoneInfo
 
-from healthzip.science.contracts import instant
+from healthzip.science.contracts import canonical_hash, instant
 
 KINDS = {"strength": "力量", "body": "身体", "activity": "有氧"}
 PERFORMANCE = {"progressing_signal": "改善信号", "declining_signal": "下降信号",
@@ -17,6 +17,7 @@ EVIDENCE = {"descriptive": "保留原值", "insufficient": "比较依据不足",
             "unresolved": "可靠性待核对", "model_conditional": "有条件的模型结果",
             "insufficient_comparable_workouts": "可比运动记录不足"}
 LEGACY_LIMITATION = "历史报告仅能读取当时保存的原组或样本。未保存的条件、目标与原值不从当前记录补入。"
+DAY_LEGACY_LIMITATION = "该版训练日未保存完整的原始明细。"
 
 
 def _date_range(date_from, date_to):
@@ -91,6 +92,61 @@ def _report_header(repo, report_id, user_id):
     return ({**content, "multi_period_details_ref": value} if "$frozen_object" in value else content)
 
 
+def read_report_session_review(repo, report_id, day, session_id, *, user_id="local"):
+    """Read the review bound to this frozen session, with current reading rights."""
+    from healthzip.training.semantics import TrainingError
+    from healthzip.training.session_review import load_review, review_reading_status
+
+    from .report_objects import read_object
+
+    header = _report_header(repo, report_id, user_id)
+    days = (header.get("calendar_facts") or {}).get("days") or {}
+    detail = days.get(day)
+    if not detail:
+        raise ValueError("report_day_not_found")
+    if "$frozen_object" in detail:
+        detail = read_object(repo, detail, user_id=user_id)
+    session = next((row for row in detail.get("sessions", ())
+                    if str(row["session_id"]) == str(session_id)), None)
+    if session is None:
+        raise ValueError("report_session_not_found")
+    binding = session.get("binding") or {}
+    if binding.get("status") != "locked" or not binding.get("review_id"):
+        return {"status": "unbound", "review_id": None, "actions": []}
+
+    identity = binding["review_id"]
+    try:
+        review = load_review(repo, session["session_id"], identity, user_id=user_id)
+    except TrainingError:
+        return {"status": "unavailable", "review_id": identity, "actions": []}
+    if review_reading_status(review) != "permitted":
+        return {"status": "restricted", "review_id": identity, "actions": []}
+    actions = [_issued_action_options(action) for action in review.get("actions", ())]
+    actions = [action for action in actions if action["options"]]
+    return {"status": "permitted" if actions else "no_numerical_options",
+            "review_id": identity, "generated_at": review.get("generated_at"), "actions": actions}
+
+
+def _issued_action_options(action):
+    plan = action.get("original_plan") or []
+    slots = {row["set_uuid"]: row.get("set_number") for row in plan if row.get("set_uuid")}
+    options = []
+    for group_position, group in enumerate(action.get("groups", ()), 1):
+        set_uuid = group.get("set_uuid")
+        for option_position, option in enumerate(group.get("options", ()), 1):
+            if option.get("load") is None or option.get("reps") is None:
+                continue
+            basis = option.get("basis") or {}
+            reasons = [basis.get(key) for key in ("weight_origin", "repetitions_origin", "rir_origin")]
+            reasons.extend(rule.get("application_logic") for rule in basis.get("rules", ()))
+            reasons.extend(option.get("limitations") or ())
+            options.append({"set_uuid": set_uuid, "set_number": slots.get(set_uuid) or group_position,
+                "option_number": option_position, "strategy": option.get("strategy"), "load": option["load"],
+                "load_unit": option.get("load_unit"), "reps": option["reps"], "rir": option.get("rir"),
+                "reasons": list(dict.fromkeys(reason for reason in reasons if reason))})
+    return {"instance_id": action["instance_id"], "name": action.get("exercise_name"), "options": options}
+
+
 def _record_refs(point):
     refs = point.get("record_refs") or point.get("source_record_ids") or [point.get("record_id") or point.get("id")]
     return [str(ref) for ref in refs if ref is not None]
@@ -130,13 +186,14 @@ def _strength_metadata(multi):
 
 
 def _activity_series(multi, zone):
-    modalities = {"running": "跑步", "swimming": "游泳", "elliptical": "椭圆机"}
+    from healthzip.analytics.workouts import activity_name
+
     endpoints = {"duration_seconds": "时长", "distance_m": "距离", "pace": "配速", "speed_m_s": "速度"}
     profile = multi.get("training_longitudinal_profile") or {}
     for activity in profile.get("non_strength_activity_profiles", []):
         raw = {str(row["record_id"]): row for row in activity.get("observations", [])}
         for series in activity.get("series", []):
-            title = " · ".join((modalities.get(activity.get("modality"), "有氧"),
+            title = " · ".join((activity_name(activity.get("modality")),
                                 endpoints.get(series["endpoint"], series["endpoint"])))
             points = [{**point, "date": _local_date(point["started_at"], zone),
                        "observations": [{**raw[ref], "id": ref}] if (ref := str(point["record_id"])) in raw else []}
@@ -152,6 +209,9 @@ def _original_rows(series, kind, raw_training, raw_body, body_revisions):
         refs = _record_refs(point)
         if kind == "strength":
             observations = [(ref, raw_training.get(ref.removeprefix("strength_set:")), point.get("session_id")) for ref in refs]
+        elif kind == "activity":
+            raw = {str(row.get("record_id") or row.get("id")): row for row in point.get("observations", [])}
+            observations = [(ref, raw.get(ref), None) for ref in refs]
         else:
             detail = point.get("observations") or point.get("episodes") or []
             observations = [(str(identity), row, None) for row in detail if (identity := row.get("source_record_id")
@@ -162,16 +222,21 @@ def _original_rows(series, kind, raw_training, raw_body, body_revisions):
         for ref, row, session_id in observations:
             if kind == "body" and row and ref in body_revisions:
                 row = {**row, "source_revision_id": body_revisions[ref]}
+            source_refs = [str(item) for item in (row or {}).get("source_record_ids") or [ref]]
+            if kind == "activity" and (provider_id := (row or {}).get("source_record_id")) is not None:
+                source_refs = list(dict.fromkeys([*source_refs, str(provider_id)]))
             rows.setdefault((ref, point.get("date"), session_id), {
                 "record_ref": ref, "date": point.get("date"), "session_id": session_id,
                 "point": {name: point[name] for name in ("date", "value", "recorded_load", "recorded_unit",
                           "reps", "rir", "rir_interval", "occurred_at") if name in point},
-                "source_record_refs": [str(item) for item in (row or {}).get("source_record_ids") or [ref]], "row": row,
+                "source_record_refs": source_refs, "row": row,
             })
+    if series.get("daily_original_records") and kind == "strength":
+        return sorted(rows.values(), key=lambda r: ((r["row"] or {}).get("set_number") or 0, r["record_ref"]))
     return sorted(rows.values(), key=lambda r: (r["date"] or "", str(r["session_id"]), r["record_ref"]))
 
 
-def build_trajectory_directory(multi, save=None):
+def build_trajectory_directory(multi, save=None, *, daily_activities=()):
     """Build metadata once per freeze, with full detail behind each series reference."""
     from .report_objects import _series_directory_label, _series_preview
 
@@ -182,7 +247,7 @@ def build_trajectory_directory(multi, save=None):
     zone = ZoneInfo((multi.get("window") or {}).get("timezone") or "Asia/Shanghai")
     entries = []
     for kind, series_list in (("strength", multi.get("strength", [])), ("body", multi.get("body", [])),
-                              ("activity", _activity_series(multi, zone))):
+                              ("activity", daily_activities or _activity_series(multi, zone))):
         for series in series_list:
             preview = _series_preview(multi, kind, series) if kind != "activity" else series
             if kind == "strength":
@@ -197,7 +262,9 @@ def build_trajectory_directory(multi, save=None):
                         goals = {"unspecified"}
                     if kind == "strength" and not performance:
                         performance = {"insufficient_data"}
-                    if kind == "strength":
+                    if kind == "strength" and series.get("daily_original_records"):
+                        quality = {"descriptive"}
+                    elif kind == "strength":
                         quality = quality | ({"available"} if point.get("comparison_eligible") else {"insufficient"})
                     else:
                         quality = {series.get("evidence_status") or "descriptive"}
@@ -224,6 +291,60 @@ def build_trajectory_directory(multi, save=None):
             "limitation": None if save else LEGACY_LIMITATION}
 
 
+def build_day_trajectory_directory(day, save=None):
+    """Index records from the frozen day without recomputing training comparisons."""
+    from healthzip.analytics.workouts import activity_name
+    from healthzip.science.semantics import analysis_task
+
+    if day is None:
+        return {"version": 2, "entries": [], "scope": "saved_historical_content", "limitation": DAY_LEGACY_LIMITATION}
+    day_date = day["date"]
+    records, strength, activities = [], {}, {}
+    for ordinal, session in enumerate(day.get("sessions", ()), 1):
+        session_label = f"第 {ordinal} 场 {session.get('name') or '力量训练'}"
+        groups = [*session.get("actions", ()), {"groups": session.get("unassigned_groups", ())}]
+        for action in groups:
+            exercise = action.get("name") or "动作名称未记录"
+            for row in action.get("groups", ()):
+                if not row.get("set_uuid"):
+                    continue
+                records.append(row)
+                condition = row.get("condition") or action.get("condition") or {}
+                # The same protocol fields used by weekly trajectories, without
+                # requiring a group position to create a descriptive series.
+                protocol = analysis_task({"condition": condition})["protocol"]
+                protocol.pop("set_position")
+                role = row.get("set_type")
+                identity = canonical_hash(["report-day-strength-1", day_date, session["session_id"],
+                    action.get("instance_id") or row.get("session_exercise_id"), role, condition.get("condition_key"), protocol])
+                tempo = protocol.get("tempo")
+                labels = [exercise, session_label, {"warmup": "热身", "work": "工作组"}.get(role, "实际记录")]
+                if tempo:
+                    labels.append({"slow": "慢节奏", "regular": "普通节奏"}.get(tempo, tempo))
+                series = strength.setdefault(identity, {"series_id": identity, "title": " · ".join(labels),
+                    "exercise": exercise, "exercise_id": action.get("exercise_id"), "protocol": protocol,
+                    "daily_original_records": True, "session_id": session["session_id"], "set_type": role, "points": []})
+                series["points"].append({"date": day_date, "session_id": session["session_id"],
+                    "record_id": row["set_uuid"], "condition": condition})
+    for row in day.get("activities", ()):
+        if not (ref := row.get("record_id")):
+            continue
+        modality = row.get("activity_type") or row.get("workout_type")
+        identity = canonical_hash(["report-day-activity-1", day_date, modality])
+        series = activities.setdefault(identity, {"series_id": identity,
+            "title": f"{activity_name(modality)} · 原始运动记录", "points": [], "evidence_status": "descriptive"})
+        series["points"].append({"date": day_date, "record_id": ref, "observations": [row]})
+    data = {"window": day.get("window"), "strength": list(strength.values()), "raw_training_records": records,
+        "training_longitudinal_profile": {"muscle_exposure_parent_sets": (day.get("exposure") or {}).get("parent_sets", [])}}
+    directory = build_trajectory_directory(data, save, daily_activities=list(activities.values()))
+    work_ids = {row["set_uuid"] for row in records if row.get("set_type") == "work"}
+    coverage = day.get("training") or {}
+    incomplete = ("sessions" not in day or "activities" not in day
+                  or any(ref not in work_ids for ref in coverage.get("work_set_ids", ()))
+                  or coverage.get("work_set_count", 0) > len(work_ids))
+    return {**directory, "limitation": DAY_LEGACY_LIMITATION if incomplete else None}
+
+
 def _multi(repo, header, user_id):
     from .report_objects import read_object
 
@@ -235,11 +356,19 @@ def _directory(repo, report_id, user_id):
     from .report_objects import read_object
 
     header = _report_header(repo, report_id, user_id)
-    ref = header.get("multi_period_directory_ref")
+    ref = header.get("trajectory_directory_ref") or header.get("multi_period_directory_ref")
     if ref:
         directory = read_object(repo, ref, user_id=user_id)
         if directory.get("version") == 2:
             return directory
+    if header.get("period") == "day":
+        day = header.get("report_date")
+        saved = ((header.get("calendar_facts") or {}).get("days") or {}).get(day)
+        if saved:
+            frozen = read_object(repo, saved, user_id=user_id) if "$frozen_object" in saved else saved
+            return build_day_trajectory_directory(frozen)
+        if not (header.get("multi_period_details_ref") or header.get("multi_period")):
+            return build_day_trajectory_directory(None)
     return build_trajectory_directory(_multi(repo, header, user_id))
 
 
@@ -296,7 +425,13 @@ def trajectory_detail(repo, report_id, series_id, *, date=None, session_id=None,
         raise ValueError("report_trajectory_not_found")
     ref = entry.get("detail_reference")
     detail = read_object(repo, ref, user_id=user_id) if ref else entry["inline_detail"]
-    rows = [row for row in detail["rows"] if (not date or row["date"] == date)
+    originals = detail["rows"]
+    if entry["kind"] == "activity" and any((row.get("row") or {}).get("record_id") not in (None, row["record_ref"])
+                                              for row in originals):
+        # Old directories could index the external provider's ID as the
+        # canonical Workout. Re-pair from their own frozen series observations.
+        originals = _original_rows(detail["series"], "activity", {}, {}, {})
+    rows = [row for row in originals if (not date or row["date"] == date)
             and (session_id is None or str(row["session_id"]) == str(session_id))
             and (record_ref is None or str(record_ref) == row["record_ref"] or str(record_ref) in row["source_record_refs"])]
     if record_ref is not None and not rows:

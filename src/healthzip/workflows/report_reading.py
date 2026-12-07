@@ -6,6 +6,20 @@ def number(value):
     return f"{value:g}" if type(value) in (int, float) else str(value)
 
 
+def day_activity_label(row):
+    """Summarize one frozen Workout in the everyday reading units."""
+    from healthzip.analytics.workouts import activity_name
+
+    fields = [activity_name(row.get("activity_type") or row.get("workout_type"))]
+    duration = row.get("duration_seconds", row.get("duration_s"))
+    distance = row.get("distance_m")
+    if duration is not None:
+        fields.append(f"{number(duration / 60)} 分钟" if duration >= 60 else f"{number(duration)} 秒")
+    if distance is not None:
+        fields.append(f"{number(distance / 1000)} 公里" if distance >= 1000 else f"{number(distance)} 米")
+    return " · ".join(fields)
+
+
 def rir_bounds(point):
     interval = point.get("rir_interval") or {}
     if interval:
@@ -14,6 +28,69 @@ def rir_bounds(point):
     if point.get("rir_qualifier") == "at_least":
         return value, None
     return value, value
+
+
+def history_comparability_label(history, row):
+    """Explain the saved set-level decision with only known condition differences."""
+    comparison = row.get("daily_comparability") or {}
+    comparable = comparison.get("comparable")
+    if comparable is True:
+        return "可比历史组"
+    if comparable is False:
+        names = {"equipment_instance_id": "器械", "load_basis": "负荷口径", "reference_protocol": "训练协议",
+                 "definition_version": "动作定义", "side": "侧别", "rom_protocol": "动作幅度",
+                 "repetition_semantics": "次数口径", "settings": "器械设置", "measurement_mode": "测量方式"}
+        differences = [names[item["field"]] for item in comparison.get("differences", ())
+                       if item.get("field") in names and item.get("historical") is not None
+                       and item.get("planned") is not None]
+        reasons = comparison.get("reason_codes") or []
+        if differences:
+            return "同动作历史，" + "、".join(differences) + "不同"
+        if "daily_physical_condition_changed" in reasons:
+            return "同动作历史，训练条件不同"
+        if "completed_measurable_work_set_required" in reasons:
+            return "同动作历史，仅已完成且有可用读数的工作组可比"
+        if any(reason.startswith("daily_missing_") or reason.endswith("_unknown") for reason in reasons):
+            return "同动作历史，比较条件未完整记录"
+        return "同动作历史，未列入可比组"
+    comparable_ids = history.get("comparable_set_uuids")
+    if isinstance(comparable_ids, (list, tuple)):
+        return ("可比历史组" if row.get("set_uuid") in comparable_ids
+                else "同动作历史，未列入可比组")
+    return "同动作历史，可比性判定未保存"
+
+
+def session_timing_lines(session, timezone_name):
+    """Describe session revision and closing boundary on their own clocks."""
+    from healthzip.analytics.display_format import local_timestamp
+
+    states = {"in_progress": "当时进行中", "paused": "当时暂停", "completed": "已完成",
+              "aborted": "已中止", "draft": "当时为草稿"}
+    status = session.get("session_status")
+    lines = [states.get(status, "状态未保存")]
+    if status in {"completed", "aborted"}:
+        end = session.get("ended_at")
+        visible = session.get("available_at")
+        if end and visible and instant(end) > instant(visible):
+            lines.append("整场实际结束时间无法核实")
+        elif end:
+            lines.append(f"整场实际结束 {local_timestamp(end, timezone_name)}")
+        else:
+            lines.append("整场实际结束时间未记录")
+    boundary = (session.get("binding") or {}).get("boundary") or {}
+    kind = boundary.get("kind")
+    if boundary.get("event_id") and boundary.get("set_uuid") and kind in {
+        "recorded_work_set_start", "first_recorded_completed_work_set",
+    }:
+        if boundary.get("started_at"):
+            lines.append(f"首组开始 {local_timestamp(boundary['started_at'], timezone_name)}")
+        if kind == "first_recorded_completed_work_set" and boundary.get("ended_at"):
+            lines.append(f"首组完成 {local_timestamp(boundary['ended_at'], timezone_name)}")
+        if boundary.get("recorded_at"):
+            lines.append(f"首组入账 {local_timestamp(boundary['recorded_at'], timezone_name)}")
+    elif boundary.get("event_id") and kind == "session_ended_without_work_boundary" and boundary.get("recorded_at"):
+        lines.append(f"场次关闭入账 {local_timestamp(boundary['recorded_at'], timezone_name)}")
+    return lines
 
 
 def rir_present(point):

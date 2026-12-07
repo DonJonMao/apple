@@ -203,9 +203,9 @@ def compact_sleep_strength(metric):
     return preview
 
 
-def read_multi_period(repo, report):
+def read_multi_period(repo, report, *, user_id="local"):
     reference = report.get("multi_period_details_ref")
-    return read_object(repo, reference) if reference else report.get("multi_period", {})
+    return read_object(repo, reference, user_id=user_id) if reference else report.get("multi_period", {})
 
 def read_series_directory(repo, report):
     """Load the complete saved catalog only after an ordinary user's request."""
@@ -419,6 +419,12 @@ def save_content(repo, payload, *, commit=True):
         small["multi_period_details_ref"] = multi_reference
         small["multi_period_directory_ref"] = _save_series_directory(repo, payload["multi_period"])
         small["finding_links"] = build_report_finding_links(payload["multi_period"])
+    elif payload["period"] == "day" and calendar:
+        from .report_catalog import build_day_trajectory_directory
+
+        directory = build_day_trajectory_directory(calendar["days"][payload["report_date"]],
+            lambda kind, value: save_object(repo, kind, value))
+        small["trajectory_directory_ref"] = save_object(repo, "report-series-directory", directory)
     small.update(questions=question_previews, reading_view=reading_view(payload, multi_preview=small.get("multi_period") if multi_reference else None))
     reading = save_object(repo, "report-reading-view", small)["$frozen_object"]
     if commit:
