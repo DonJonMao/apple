@@ -13,6 +13,9 @@ from healthzip.db.repository import Repository
 from healthzip.importers.incremental import import_json_payload
 from healthzip.training.service import TrainingService
 from healthzip.workflows.multi_period import calendar_windows, strength_facts
+from healthzip.workflows.period_report import create_report, load_report
+from healthzip.workflows.report_objects import read_multi_period
+from healthzip.workflows.report_reading import _current_report_explanations
 from tests.final_sleep_zip_fixture import complete_training
 
 START = "2026-11-16T00:00:00+08:00"
@@ -61,6 +64,10 @@ def outcome(day, *, session=None, identifier=None, series="bench-fixed-reference
 def associations(repo, **kwargs):
     result = build_body_training_associations(repo, **WINDOW, **kwargs)
     return {item["relationship_id"]: item for item in result["associations"]}, result["competing_explanations"]
+
+
+def action_profile(*points):
+    return {"fact_id": "action-fact", "outcome_series": [{"outcome_series_id": "bench-fixed-reference", "points": points}]}
 
 
 def test_spec_registry_is_fixed_and_missing_is_not_zero(tmp_path):
@@ -141,12 +148,17 @@ def test_night_spo2_stays_a_preserved_timepoint(tmp_path):
         insert(repo, [sample(SLEEP, "night", at(16, 23), "HKCategoryValueSleepAnalysisAsleepCore", None,
                               end=at(17, 6)), sample(SPO2, "during", at(17, 5, 20), 97, "%"),
                       sample(SPO2, "exact-end", at(17, 6), 96, "%"), sample(SPO2, "outside", at(17, 20), 95, "%")])
-        facts, _ = associations(repo)
+        facts, explanations = associations(repo)
     result = facts["sleep_interval_spo2"]
     assert [row["value"] for row in result["observations"]] == [0.97]
     assert result["observations"][0]["scope"] == "recorded_measurement_timepoint"
     assert len([e for e in result["exclusions"] if e["reason"] == "spo2_sleep_interval_missing_or_conflicted"]) == 2
     assert "nightly_oxygenation_from_sparse_samples" in result["limitations"]
+    assert result["relationship_basis"] == "sleep_interval_timepoint"
+    assert result["coverage"]["distinct_paired_outcomes"] == 1
+    assert {item["candidate_id"]: item["evidence_level"] for item in explanations if item["evidence_level"]} == {
+        "sleep_interval_spo2": "co_occurrence"}
+    assert not next(item for item in explanations if item["evidence_level"])["relevant_training_facts"]
 
 
 def test_body_measurements_separate_scales_and_methods_keep_unknown_conditions(tmp_path):
@@ -157,8 +169,11 @@ def test_body_measurements_separate_scales_and_methods_keep_unknown_conditions(t
             sample(LEAN, "bia", at(17, 7), 57, "kg", method="BIA", posture="standing", hydration="unknown"),
             sample(LEAN, "dxa", at(18, 7), 54, "kg", method="DXA", posture="supine"),
             sample(LEAN, "unqualified", at(19, 7), 54, "kg", method="DXA", protocol_id=None)])
-        facts, _ = associations(repo, action_profiles=[{"fact_id": "action-fact"}],
-                                 muscle_exposures=[{"fact_id": "exposure-fact"}])
+        reviewed = {"fact_id": "exposure-fact", "attribution_basis": "anatomically_attributed_exposure",
+                    "status": "partial", "mapping_version_bindings": [{"mapping_version": 1}],
+                    "direct_parent_set_ids": ["work-parent"], **WINDOW}
+        facts, explanations = associations(repo, action_profiles=[action_profile(outcome(17), outcome(18))],
+                                           muscle_exposures=[reviewed])
     weight = facts["body_mass_alongside_strength"]
     assert weight["alongside"] == ["action-fact"] and len(weight["series"]) == 2
     same_series = next(s for s in weight["series"] if len(s["observations"]) == 2)
@@ -169,6 +184,56 @@ def test_body_measurements_separate_scales_and_methods_keep_unknown_conditions(t
     assert {s["source_identity"][4] for s in composition["series"]} == {"bia", "dxa"}
     assert any(not p["protocol_eligible_for_comparison"] for p in composition["observations"])
     assert "local_hypertrophy_from_whole_body_composition" in composition["limitations"]
+    for explanation in [row for row in explanations if row["candidate_id"] in (weight["relationship_id"], composition["relationship_id"])]:
+        assert explanation["evidence_level"] == "co_occurrence" and explanation["relationship_basis"] == "same_window_parallel"
+        assert explanation["temporal_precedence"] is None
+
+
+def test_body_only_week_and_month_keep_observation_without_relationship_and_survive_late_revision(tmp_path):
+    record = sample(WEIGHT, "body-only-weight", at(17, 7), 81, "kg", scale_id="scale-a")
+    with closing(Repository(tmp_path / "body-only.sqlite")) as repo:
+        insert(repo, [record])
+        reports = [create_report(repo, {"cutoff_time": CUTOFF, "timezone": "Asia/Shanghai"},
+                                 period=period, knowledge_root=tmp_path / "knowledge") for period in ("week", "month")]
+        insert(repo, [{**record, "value": 82}], available=at(24, 7))
+        for original in reports:
+            report = load_report(repo, original["report_id"])
+            assert report["markdown"].encode() == original["markdown"].encode()
+            assert "81" in report["markdown"] and "82 kg" not in report["markdown"]
+            long = read_multi_period(repo, report, fields=("training_longitudinal_profile",))["training_longitudinal_profile"]
+            assert not long["action_performance_profiles"]
+            mass = next(item for item in long["body_training_associations"] if item["relationship_id"] == "body_mass_alongside_strength")
+            observation, = mass["observations"]
+            assert observation["value"] == 81 and observation["unit"] == "kg"
+            assert observation["source_revision_id"] and observation["source_identity"][0] == SOURCE
+            assert not mass["alongside"] and mass["coverage"]["candidate_outcomes"] == 0
+            assert all(item["evidence_level"] is None for item in long["competing_explanations"])
+            explanation = next(item for item in long["competing_explanations"] if item["candidate_id"] == mass["relationship_id"])
+            assert explanation["relevant_body_facts"] == [mass["fact_id"]]
+            assert "no_eligible_outcome_observations" in explanation["reason_codes"]
+            assert "本期训练背景与反例" not in report["markdown"]
+        corrected = create_report(repo, {"cutoff_time": at(25, 0), "timezone": "Asia/Shanghai"},
+                                  period="month", knowledge_root=tmp_path / "knowledge")
+        assert corrected["report_id"] != reports[-1]["report_id"] and "82" in corrected["markdown"]
+
+
+def test_training_only_and_unqualified_same_window_never_get_relationship_evidence(tmp_path):
+    ref = outcome(17)
+    with closing(Repository(tmp_path / "one-sided.sqlite")) as repo:
+        facts, explanations = associations(repo, action_profiles=[action_profile(ref)], reference_observations=[ref])
+        mass = facts["body_mass_alongside_strength"]
+        assert mass["coverage"]["candidate_outcomes"] == 1 and mass["reason_codes"] == ["no_eligible_exposure_observations"]
+        assert all(item["evidence_level"] is None for item in explanations)
+        insert(repo, [sample(WEIGHT, "unknown-scale", at(17, 7), 81, "kg", device=None),
+                      sample(LEAN, "known-device", at(17, 7), 57, "kg", method="DXA", posture="supine")])
+        facts, explanations = associations(repo, action_profiles=[action_profile(ref), {"fact_id": "stub"}],
+            muscle_exposures=[{"fact_id": "unavailable", "status": "unavailable", **WINDOW}])
+    mass, composition = (facts[key] for key in ("body_mass_alongside_strength", "body_composition_alongside_exposure"))
+    assert mass["observations"] and mass["coverage"]["candidate_outcomes"] == 1
+    assert mass["reason_codes"] == ["no_eligible_pair_or_parallel_window"]
+    assert composition["observations"] and composition["coverage"]["candidate_outcomes"] == 0
+    assert not mass["alongside"] and not composition["alongside"]
+    assert all(item["evidence_level"] is None for item in explanations)
 
 
 def test_vo2_laboratory_and_wearable_are_separate_and_pair_only_to_aerobic_workout(tmp_path):
@@ -214,3 +279,39 @@ def test_competing_explanation_retains_contradictory_training_observations(tmp_p
     assert [p["reps_change"] for p in explanation["contradictory_observations"]] == [1]
     assert explanation["temporal_precedence"] and explanation["confounders"]["unassessed"]
     assert "causality" in explanation["applicability_limits"]
+
+
+def test_repeated_sleep_comparisons_keep_both_counterexamples_and_require_one_stream(tmp_path):
+    def observation(day, minutes, position, *, protocol="same recorded source", visible=True):
+        return {"training_started_at": at(day, 18), "sleep_end": at(day, 7), "session_id": day,
+                "record_refs": [f"set-{day}"], "sleep_minutes": minutes, "known_before_training": visible,
+                "sleep_available_at": at(day, 7), "sleep_episode_id": f"episode-{day}",
+                "sleep_source_record_ids": [f"raw-{day}"], "sleep_source_revisions": [day],
+                "sleep_classification": "main", "sleep_episode_complete": True,
+                "classification": position, "reference": "synthetic baseline", "sleep_protocol": protocol}
+
+    sleep_rows = [observation(17, 480, "typical"), observation(18, 350, "shorter"),
+                  observation(19, 480, "typical"), observation(20, 350, "shorter"),
+                  observation(21, 350, "shorter")]
+    ref = [{**outcome(day), "value": value} for day, value in zip(range(17, 22), (10, 10, 8, 7, 7), strict=True)]
+    with closing(Repository(tmp_path / "sleep-counterexamples.sqlite")) as repo:
+        def evaluate(rows, outcomes):
+            _, explanations = associations(repo, reference_observations=outcomes,
+                                          sleep_strength={"value": {"groups": [{"rows": rows}]}})
+            return next(item for item in explanations if item["candidate_id"] == "sleep_before_strength")
+
+        explanation = evaluate(sleep_rows, ref)
+        split_protocols = evaluate([*sleep_rows[:4], {**sleep_rows[4], "sleep_protocol": "different protocol"}], ref)
+        late = evaluate([*sleep_rows[:4], {**sleep_rows[4], "known_before_training": False}], ref)
+        split_outcomes = evaluate(sleep_rows, [*ref[:4], {**ref[4], "outcome_series_id": "other endpoint"}])
+    assert explanation["evidence_level"] == "time_ordered_personal_association"
+    assert explanation["relationship_basis"] == "time_ordered_pairs" and explanation["temporal_precedence"] is True
+    assert {pair["comparison_counterexample"] for pair in explanation["contradictory_observations"]} == {
+        "shorter_sleep_without_lower_performance", "lower_performance_with_same_sleep_duration"}
+    assert all(item["evidence_level"] == "co_occurrence" for item in (split_protocols, late, split_outcomes))
+    assert all(item["relationship_basis"] == "time_ordered_pairs" for item in (split_protocols, late, split_outcomes))
+    lines = _current_report_explanations({"competing_explanations": [explanation]}, {str(day) for day in range(17, 22)},
+                                         {"start": START, "observed_end": CUTOFF, "timezone": "Asia/Shanghai"})
+    assert any("次数未减少" in line and "2026-11-18" in line for line in lines)
+    assert any("睡眠时长与上次相同" in line and "2026-11-19" in line for line in lines)
+    assert any("RIR 未记录" in line for line in lines)

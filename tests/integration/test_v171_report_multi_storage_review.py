@@ -22,6 +22,27 @@ def publish(repo, knowledge, request_id):
                          period="month", knowledge_root=knowledge, request_id=request_id)
 
 
+@pytest.mark.parametrize("source", [
+    {"动作": [3, "有引号\"10\":、转义和中文"], "排序": {"c": "二", "a": "一"}},
+    {"来源版本": {2: {2: "次要", 10: "主要"}, 10: "其他"}},
+    {"来源版本": {2: "早", "2": "晚", None: "空", "真实": [True], 1.5e-07: "极小"}},
+    {"布尔": {True: "是", False: "否"}, "非有限": {float("inf"): "上", float("-inf"): "下"}},
+])
+def test_partition_members_match_previous_canonical_audit_bytes(source):
+    expected = json.dumps(json.loads(json.dumps(source, ensure_ascii=False)),
+                          ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()
+    stored = {}
+
+    def save(data):
+        stored["member"] = data
+        return {"$frozen_object": "member"}
+
+    manifest = report_multi_storage.make_manifest({"items": source}, budget=32768, store=save)
+    assert stored["member"] == expected
+    assert report_multi_storage.restore_audit_members(manifest, {"member": json.loads(expected)}) == {
+        "items": json.loads(expected)}
+
+
 def test_month_members_survive_sqlite_row_limit_and_preserve_auditable_originals(tmp_path, monkeypatch):
     path = tmp_path / "synthetic-month.sqlite3"
     create_health_change_fixture(path)

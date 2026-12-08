@@ -568,14 +568,14 @@ def _exposure(value, *, sessions=(), zone="Asia/Shanghai", key=None):
                 continue
             name, position, row = by_record[ref]
             if first:
-                context = [name or "动作未分配", f"动作位置 {position}" if position else None,
+                context = [name or "动作未分配", f"动作位置 {position + 1}" if position is not None else None,
                            EXPOSURE_ROLE_LABELS[selected], f"已审核版本 {version}" if version is not None else None]
                 st.write(" · ".join(part for part in context if part))
                 first = False
             _work_record(row, zone)
-            quality = {"accepted": "合格", "restricted": "受限", "technique_limited": "技术受限",
+            quality = {"acceptable": "合格", "restricted": "受限", "technique_limited": "技术受限",
                        "normal": "已记录为正常"}.get(row.get("quality_status"), "未记录")
-            pain = "有疼痛记录" if row.get("pain_flag") else "明确无疼痛" if row.get("pain_flag") is False else "疼痛未记录"
+            pain = "有疼痛记录" if row.get("pain_flag") else "明确无疼痛" if row.get("pain_flag") == 0 else "疼痛未记录"
             st.caption(f"质量 {quality} · {pain}")
         if first:
             st.caption("该父组的分段原记录可在对应的冻结训练日期核对。")

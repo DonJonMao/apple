@@ -81,7 +81,7 @@ def _phase2_series(service, history, events, instances, start, cutoff, timezone_
             complete_protocol = all(protocol.get(key) for key in ("protocol_id", "version", "effort_protocol",
                                                                    "tempo", "rest_protocol"))
             points = [point for point in series["points"] if point["comparison_eligible"]
-                      and not point.get("pain_flag") and point.get("quality_status") != "restricted"
+                      and not point.get("pain_flag") and point.get("quality_status") not in {"restricted", "technique_limited"}
                       and (point.get("condition") or {}).get("reference_protocol") == protocol] if complete_protocol else []
             if points:
                 points = [{**point, "exercise_position": observed_position(point),

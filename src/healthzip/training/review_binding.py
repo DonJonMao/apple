@@ -64,7 +64,7 @@ def _mapping_change(svc, first, last, catalog_ids, completed_from):
     return bool(changed & (catalog_ids | completed_from))
 
 
-def _has_source_changes(svc, first, last, window_days, timezone_name):
+def _has_source_changes(svc, first, last, window_days, timezone_name, *, include_rmssd=False):
     from zoneinfo import ZoneInfo
 
     from healthzip.db.temporal_schema import EVENT_END_SQL
@@ -80,8 +80,8 @@ def _has_source_changes(svc, first, last, window_days, timezone_name):
         "WHERE julianday(available_at)>=julianday(?)-0.001/86400 AND julianday(available_at)<=julianday(?)+0.001/86400 "
         "AND (table_name='subjective_log' OR (table_name IN ('health_sample','body_measurement') "
         "AND json_extract(payload_json,'$.canonical_type') IN ('sleep_stage','resting_heart_rate_bpm',"
-        f"'hrv_sdnn_ms','body_mass_kg') AND {EVENT_END_SQL}>=julianday(?)-0.001/86400))",
-        (first.isoformat(), last.isoformat(), floor.isoformat()),
+        f"'hrv_sdnn_ms','body_mass_kg',?) AND {EVENT_END_SQL}>=julianday(?)-0.001/86400))",
+        (first.isoformat(), last.isoformat(), "hrv_rmssd_ms" if include_rmssd else None, floor.isoformat()),
     )
     for row in elapsed:
         began = row["observation_at"] if row["table_name"] == "subjective_log" else row["began"]
@@ -205,13 +205,16 @@ def dependency_reasons(svc, session, events, review, at):
         reasons.append("training_input_changed_before_boundary")
     clocks = dict(svc.conn.execute("SELECT key,value FROM schema_meta WHERE key IN ('source_data_version','sleep_selection_version')"))
     if any(clocks.get(key, "0") != saved.get(key) for key in ("source_data_version", "sleep_selection_version")):
-        if _has_source_changes(svc, first, at, days, tz):
+        saved_body = review.get("body") or {}
+        has_review_baselines = "review_baselines" in saved_body
+        if _has_source_changes(svc, first, at, days, tz, include_rmssd=has_review_baselines):
             reasons.append("body_input_changed_before_boundary")
-        elif review.get("body"):
+        elif saved_body:
             from healthzip.workflows.longitudinal import body_context
 
-            replay = body_context(svc.repo, first.isoformat(), {"mode": "prospective", "timezone": tz, "baseline_days": 28})
-            if _body_identity(replay) != _body_identity(review["body"]):
+            replay = body_context(svc.repo, first.isoformat(), {"mode": "prospective", "timezone": tz,
+                "baseline_days": saved_body.get("baseline_days", 28), "review_baselines": has_review_baselines})
+            if _body_identity(replay) != _body_identity(saved_body):
                 reasons.append("body_source_revision_history_unverified")
     mapped = {item["exercise_id"] for item in (review.get("muscle_coverage") or {}).get("mapping_versions", ())}
     if _mapping_change(svc, first, at, catalog_ids, mapped):

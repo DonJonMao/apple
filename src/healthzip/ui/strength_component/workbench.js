@@ -204,7 +204,7 @@
       <p>尚未映射 ${esc(counts.unmapped_parent_sets)} 组 · 条件缺失 ${esc(counts.condition_unresolved_parent_sets)} 组 · 条件不符 ${esc(counts.condition_mismatch_parent_sets??0)} 组</p>
       ${(coverage.targets||[]).map(row=>{const counts=row.target_role_counts||{},intervals=row.inter_direct_exposure_intervals||[];
         const covered=row.direct_count==null?'':` · 已量化 ${esc(row.direct_count+row.indirect_count)}/${esc(total)} 组`;
-        return `<div data-testid="review-anatomical-target"><p><strong>${esc(labels?.muscles?.[row.target_id]||row.target_id)}</strong> · 直接 ${esc(row.direct_count??'未知')}
+        return `<div id="review-anatomical-${esc(row.target_id)}" data-testid="review-anatomical-target"><p><strong>${esc(labels?.muscles?.[row.target_id]||row.target_id)}</strong> · 直接 ${esc(row.direct_count??'未知')}
           · 间接 ${esc(row.indirect_count??'未知')}${covered}${row.target_reviewed_parent_sets?
             ` · 已标记未知 ${esc(counts.unknown??0)} · 仅作背景 ${esc(counts.context_only??0)}`:''}
           ${counts.condition_pending?` · 条件待核对 ${esc(counts.condition_pending)}`:''}</p>
@@ -226,7 +226,7 @@
       <p class="helper">${esc(track.title)}</p>
       <p class="helper">${esc(Object.values(track.training_protocol||{}).filter(Boolean).join(' · '))}</p>
       ${track.points.map(point=>`<p>${date(point.occurred_at,true)} · ${observation({...point,load_value:point.recorded_load,load_unit:point.recorded_unit})}
-        ${point.exercise_position?' · 动作位置 '+esc(point.exercise_position):''}</p>
+        ${point.exercise_position!=null?' · 动作位置 '+esc(point.exercise_position+1):''}</p>
         <p class="helper evidence-refs">原组 ${esc(point.record_refs.join('、'))}</p>`).join('')}
       ${track.limitations?.length?`<p class="helper">如未记录 RIR，无法核对各场的努力程度。</p>`:''}
       </details>`).join('');
@@ -236,12 +236,12 @@
     const status={single_exercise_only:'仅有一个可比动作，肌群层面的证据有限',
       mixed:'已记录的动作方向分化',concordant:'已记录的动作方向一致',insufficient:'按目标比较的证据不足'};
     const scope={exercise:'该动作明确指定',session:'沿用本场单一目标',template:'沿用模板单一目标'};
-    return (performance.targets||[]).map(row=>`<div class="review-evidence" data-testid="review-target-performance">
+    return (performance.targets||[]).map(row=>`<div class="review-evidence" id="review-target-${esc(row.target_id)}" data-testid="review-target-performance">
       <p><strong>${esc(labels?.muscles?.[row.target_id]||row.target_id)}</strong> · ${esc(status[row.status])} · ${esc(row.comparable_exercise_count)} 个可比动作</p>
       <details class="tight"><summary>核对训练目标和动作轨迹</summary>
       ${row.exercises.map(action=>`<p><strong>${esc(action.exercise_name)}</strong> · ${esc(action.declared_scopes.map(source=>scope[source]).filter(Boolean).join('、'))}
         · ${esc(comparisonDirections[action.direction])}</p>${reviewTracks(action.tracks)}`).join('')}
-      </details></div>`).join('')+(performance.unassigned_actions||[]).map(action=>`<p class="helper" data-testid="review-unassigned-target">
+      </details></div>`).join('')+(performance.unassigned_actions||[]).map(action=>`<p class="helper" id="review-unassigned-${esc(action.instance_id)}" data-testid="review-unassigned-target">
       ${esc(action.exercise_name)} · ${action.status==='ambiguous'?'候选目标有多个，动作目标待分配':'动作目标未指定'}
       ${action.possible_target_ids?.length?' · '+esc(action.possible_target_ids.map(id=>labels?.muscles?.[id]||id).join('、')):''}</p>`).join('');
   }

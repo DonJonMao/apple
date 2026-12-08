@@ -52,8 +52,9 @@ CHEST_ACTIONS = (BENCH, INCLINE, FLY)
     ([(8, 10), (10, 11), (12, 13)], "concordant_improvement", ["progressing_signal"] * 3),
     ([(8, 8), (10, 10), (12, 12)], "concordant_no_clear_change", ["no_clear_change"] * 3),
     ([(8, 8), (10, 11), (12, 11)], "heterogeneous", ["no_clear_change", "progressing_signal", "declining_signal"]),
+    ([(10, 8), (10, 8), (10, 8)], "concordant_observed_decline", ["declining_signal"] * 3),
     ([(8, 10)], "single_exercise_only", ["progressing_signal"]),
-], ids=["three-up", "three-stable", "flat-up-down", "one-action"])
+], ids=["three-up", "three-stable", "flat-up-down", "three-observed-down", "one-action"])
 def test_p5_chest_performance_retains_each_action_direction_and_original_unit(reps, pattern, states):
     exercises = CHEST_ACTIONS[:len(reps)]
     rows = []
@@ -84,6 +85,11 @@ def test_p5_chest_performance_retains_each_action_direction_and_original_unit(re
         assert [point["value"] for point in series["points"]] == list(reps[index])
         assert series["outcome_unit"] == "repetitions" and series["normalized_unit"] == "kg"
         assert series["normalized_load"] == 30 + index * 10 and series["reliability_status"] == "unresolved"
+        assert action["decline_continuity"] == "unresolved"
+        if pattern == "concordant_observed_decline":
+            assert series["description"]["direction"] == "decrease"
+            assert not series["model_conditional_trend"]
+            assert series["measurement_error_comparison"]["status"] == "unresolved"
 
 
 def test_p5_more_sessions_do_not_mean_an_improvement_in_constant_performance():
@@ -92,7 +98,7 @@ def test_p5_more_sessions_do_not_mean_an_improvement_in_constant_performance():
     assert days[0].isocalendar().week != days[1].isocalendar().week == days[2].isocalendar().week
     profile, = build(rows)["action_performance_profiles"]
     assert profile["training_session_count"] == 3 and profile["observation_session_count"] == 3
-    assert profile["state"] == "possible_plateau_unconfirmed"
+    assert profile["state"] == "no_clear_change"
     series, = profile["outcome_series"]
     assert [point["value"] for point in series["points"]] == [8, 8, 8]
     assert series["description"]["observed_change"] == 0 and series["model_conditional_trend"] is None

@@ -38,7 +38,8 @@ def heart_records(repo):
 def test_daily_median_resolves_all_same_date_raw_values_and_full_reconstruction(tmp_path):
     with closing(Repository(tmp_path / "daily.sqlite3")) as repo:
         heart_records(repo)
-        before = build_multi_period(repo, FIELDS, period="week")
+        before = build_multi_period(repo, FIELDS, period="week", knowledge_root=tmp_path / "missing", with_calendar_facts=True)
+        before.pop("calendar_facts")
         saved = deepcopy(before)
         preview = compact_multi_period(before)["body"][0]
         assert before == saved

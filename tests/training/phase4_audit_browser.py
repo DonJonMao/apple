@@ -218,6 +218,8 @@ def check_running(page, fixture_data, baseline):
             assert re.search(r"30 (?:分钟|min)|1,?800 (?:秒|s)", read), read
         choose(page, "完整轨迹", name="报告阅读")
         page.get_by_role("button", name=re.compile("跑步.*原始运动记录")).click()
+        marker = page.locator(f'[data-hz-report-record-ref="{fixture_data["workout_id"]}"]')
+        expect(record_card(marker).get_by_text(RUN_SOURCE, exact=False)).to_be_visible()
         assert RUN_SOURCE in item_text(page, fixture_data["workout_id"])
     choose(page, "周月复盘", name="复盘内容")
     return evidence
@@ -242,6 +244,7 @@ def check_workout_details(page, fixture_data, baseline):
             expect(card.locator("[data-hz-report-record-ref]")).to_have_attribute(
                 "data-hz-report-record-ref", fixture_data["workout_id"]
             )
+            expect(card.get_by_text(RUN_SOURCE, exact=False)).to_be_visible()
             text = card.inner_text()
             assert RUN_SOURCE in text and fixture_data["running_day"] in text, text
             found[title] = text

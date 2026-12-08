@@ -166,7 +166,7 @@ def test_same_day_two_sessions_and_no_repeat_error_do_not_establish_plateau():
     two_days = build([observation(1), observation(2)])["action_performance_profiles"][0]
     assert two_days["state"] == "no_clear_change"
     flat = build([observation(i) for i in range(1, 5)])["action_performance_profiles"][0]
-    assert flat["state"] == "possible_plateau_unconfirmed"
+    assert flat["state"] == "no_clear_change"
     assert flat["outcome_series"][0]["model_conditional_trend"] is None
 
 
@@ -249,7 +249,7 @@ def test_dedicated_repeat_error_and_preregistered_equivalence_require_ledger_fac
     contract["measurement_error"]["approximately_gaussian_differences"] = False
     assert evaluate()["measurement_error"]["MDC95_two_scores"] is None
     contract["practical_equivalence"] = None
-    assert evaluate()["state"] == "possible_plateau_unconfirmed"
+    assert evaluate()["state"] == "no_clear_change"
     contract["measurement_error"]["repeat_pairs"][0]["first_record_id"] = ordinary["set_uuid"]
     assert "repeat_measurement_design_not_preregistered" in evaluate()["reason_codes"]
     contract["measurement_error"]["repeat_pairs"][0]["first_record_id"] = "nonexistent-repeat"

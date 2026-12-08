@@ -116,6 +116,7 @@ def test_phase4_b1_hand_counts_use_half_open_calendar_and_exact_frozen_ids(calen
     day = read_report_day(repo, day_report, "2026-06-01")
     assert report_day_dates(day_report) == ["2026-06-01"] and len(day["sessions"]) == 2
     assert read_report_day(repo, week_report, "2026-06-01")["training"] == day["training"]
+    assert day["training"]["actual_training_day_count"] == 1
     with pytest.raises(ValueError, match="report_day_not_found"):
         read_report_day(repo, day_report, "2026-06-30")
     for fact, indices in ((day, (1, 2)), (_window(week_report, "2026-06-01"), (1, 2, 3)),
@@ -134,6 +135,13 @@ def test_phase4_b1_hand_counts_use_half_open_calendar_and_exact_frozen_ids(calen
             assert exposure["status"] == "unavailable" and exposure["profiles"] == []
     assert _window(short_month, "2026-06-01")["training"] == _window(month_report, "2026-06-01")["training"]
     assert _window(short_month, "2026-06-01")["exposure"] == _window(month_report, "2026-06-01")["exposure"]
+    frozen = read_multi_period(repo, month_report, fields=("training_report_summary",))["training_report_summary"]
+    reading = month_report["reading_view"]["multi_period"]["training_report_summary"]
+    assert reading["training"] == frozen["training"] and reading["monthly"] == frozen["monthly"]
+    assert all(line in month_report["markdown"] for line in (*reading["training"], *reading["monthly"]))
+    assert any("2026-06 · 完整月" in line and "5 场 / 4 个训练日" in line for line in reading["monthly"])
+    assert any("2026-07 · 未完月" in line and "3 个实际工作组 · 1 场 / 1 个训练日" in line for line in reading["monthly"])
+    assert ("胸大肌直接组 3" in month_report["markdown"]) == mapped
     assert day["body"]["status"] == "unavailable" and not day["body"]["records"]
     multi = read_multi_period(repo, week_report)
     assert not any(group["rows"] for group in multi["sleep_strength"]["value"]["groups"])
@@ -193,6 +201,34 @@ def test_phase4_b2_partial_exposure_late_actual_and_measurement_preserve_origina
     assert load_report(repo, first["report_id"])["markdown"] == first["markdown"]
     assert read_report_day(repo, load_report(repo, first["report_id"]), args["report_date"]) == day
     assert json.dumps(audit_bundle(repo, first["report_id"]), sort_keys=True) == frozen
+
+
+def test_month_reading_uses_one_parent_anchor_for_segments_crossing_month_boundary(calendar_workspace):
+    repo, service, now, evidence = calendar_workspace
+    condition = observation_condition(service)
+    approved = _approval(service, evidence, now, EXERCISE)
+    now[0] = datetime.fromisoformat("2026-06-30T23:50:00+08:00")
+    session = service.start_session("跨月父组")
+    action = service.add_exercise(session["id"], EXERCISE, condition, reviewed_anatomy_snapshot=approved)
+    base = {"completion_state": "completed", "load_value": 40, "load_unit": "kg", "reps": 8,
+            "relation_kind": "drop", "relation_group_id": "same-parent"}
+    now[0] = datetime.fromisoformat("2026-06-30T23:58:00+08:00")
+    parent = service.add_set(action["id"], {**base, "ended_at": now[0].isoformat()})
+    now[0] = datetime.fromisoformat("2026-07-01T00:04:00+08:00")
+    child = service.add_set(action["id"], {**base, "load_value": 30, "parent_set_uuid": parent["set_uuid"],
+                                          "ended_at": now[0].isoformat()})
+    service.end_session(session["id"], ended_at=now[0].isoformat())
+    report = create_report(repo, {"cutoff_time": CUTOFF, "timezone": TZ}, period="month", knowledge_root=evidence[0].root)
+    june, july = (_window(report, day) for day in ("2026-06-01", "2026-07-01"))
+    assert june["training"]["work_set_ids"] == [parent["set_uuid"]]
+    assert july["training"]["work_set_ids"] == [child["set_uuid"]]
+    chest, = june["exposure"]["profiles"]
+    assert chest["direct_count"] == 1 and chest["direct_parent_set_ids"] == [parent["set_uuid"]]
+    assert july["exposure"]["profiles"] == []
+    assert july["exposure"]["coverage"]["eligible_completed_work_parent_sets"] == 0
+    summary = report["reading_view"]["multi_period"]["training_report_summary"]
+    assert not any("胸大肌直接组" in line for line in summary["training"])
+    assert any("2026-07 · 未完月" in line and "1 个实际工作组 · 1 场 / 1 个训练日" in line for line in summary["monthly"])
 
 
 def test_phase4_c3_atomic_report_repair_retries_same_request_and_deduplicates(calendar_workspace):

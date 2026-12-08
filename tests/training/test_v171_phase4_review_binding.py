@@ -184,3 +184,37 @@ def test_p4_a2_historical_rule_revocation_and_current_reading_are_distinct(tmp_p
         assert result["review_id"] == (None if revoked_before_work else v1["review_id"])
         assert review_reading_status(load_review(repo, sid, v1["review_id"])) != "permitted"
         assert _session_review_reading(repo, svc.get_session(sid), {})["binding"]["review_id"] == result["review_id"]
+
+
+@pytest.mark.parametrize("before_work", [False, True], ids=["late-import", "visible-before-work"])
+@pytest.mark.parametrize("legacy_body", [False, True], ids=["saved-baselines", "legacy-body"])
+def test_historical_binding_checks_rmssd_when_the_issued_body_includes_it(tmp_path, monkeypatch, before_work, legacy_body):
+    from healthzip.training.session_review_facts import build_session_review
+
+    def build(*args, **kwargs):
+        facts = build_session_review(*args, **kwargs)
+        if legacy_body:
+            facts["body"].pop("review_baselines")
+        return facts
+
+    repo, svc, instance, *_ = ordinary_setup(tmp_path, monkeypatch)
+    with closing(repo):
+        start = datetime.now(timezone.utc) + timedelta(minutes=1)
+        move = clock(monkeypatch, start.isoformat())
+        sid = instance["session_id"]
+        issued = issue_review(repo, session_review.capture_request(repo, sid, request_id="rmssd-history"), build=build)["review"]
+        assert ("review_baselines" in issued["body"]) is not legacy_body
+        work = instant(move(10))
+        available = (work + timedelta(minutes=-1 if before_work else 1)).isoformat()
+        move(5)
+        revision(repo, 91, "hrv_rmssd_ms", 44, (start - timedelta(minutes=10)).isoformat(), unit="ms", available=available)
+        repo.conn.commit()
+        target = instance["sets"][0]
+        svc.edit_set(target["set_uuid"], {"completion_state": "completed", "reps": 8, "load_value": 55, "load_unit": "kg",
+                     "started_at": work.isoformat(), "ended_at": (work + timedelta(minutes=1)).isoformat()},
+                     base_revision=target["revision"])
+        bound = binding_as_of(repo, sid, cutoff_time=move(1))
+        candidate, = bound["candidates"]
+        should_reject = before_work and not legacy_body
+        assert bound["review_id"] == (None if should_reject else issued["review_id"])
+        assert candidate["reason_codes"] == (["body_input_changed_before_boundary"] if should_reject else [])
