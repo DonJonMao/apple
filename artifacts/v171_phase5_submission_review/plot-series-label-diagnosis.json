@@ -1,0 +1,83 @@
+{
+  "synthetic_only": true,
+  "input": {
+    "fixture": "Archived personal-month report issued by dd630ae from the synthetic two-year fixture.",
+    "same_report_id": "c1a410e81c3e8124dcd0fa88f1c8e1e6e489f556ec4148d1505c07e080c1531e",
+    "viewport_width": 1440,
+    "entrypoint": "Fresh app.py review/report deep link, wait for full render with no stale DOM, then one physical click on the final plot marker."
+  },
+  "cause": "Two distinct series had the same formatted selectbox label. A valid browser selection reached Streamlit, but the simultaneous selectbox state resolved to the other series during rerun.",
+  "before": {
+    "checkout_head": "dd630ae5f78c93c3ca8ef0858f7057e8572a9899",
+    "review_page_sha256": "572e65e07c564347cd578870118d2e47692d6c17c667ee48bfd7b4a94381597c",
+    "label_before_and_after": "杠铃后蹲（合计外重 45 kg，原第 1 组） · 器械 另有记录",
+    "series_before": "e89ba37828dde287893234b5ba22772e9d44b8fcdeaedaabf3357b77a87e61e2",
+    "series_after": "89edbce1579c709b3d6be70c20a3635dcc10ad5f77c6cd4a73a08af097637720",
+    "first_physical_click_received_plotly_events": [
+      {
+        "kind": "plotly_selected",
+        "points": [
+          {
+            "point_index": 45,
+            "x": "2026-11-20",
+            "y": 9
+          }
+        ]
+      },
+      {
+        "kind": "plotly_click",
+        "points": [
+          {
+            "point_index": 45,
+            "x": "2026-11-20",
+            "y": 9
+          }
+        ]
+      }
+    ],
+    "first_physical_click_selected_session_ids": [],
+    "second_click_observed_session": "177",
+    "streamlit_rerun_changed_the_series": true
+  },
+  "after": {
+    "checkout_head": "a6214b325c61760aea29d78e28e6a80692f010d6",
+    "review_page_sha256": "6d6b5176d4fea23653fc95e707a7c5a3e13234f2334c9925867f0d7f6f3d0282",
+    "label_before_and_after": "杠铃后蹲（合计外重 45 kg，原第 1 组） · 器械 另有记录 · 同名轨迹 1",
+    "series_before_and_after": "e89ba37828dde287893234b5ba22772e9d44b8fcdeaedaabf3357b77a87e61e2",
+    "first_physical_click_received_plotly_events": [
+      {
+        "kind": "plotly_selected",
+        "points": [
+          {
+            "point_index": 45,
+            "x": "2026-11-20",
+            "y": 9
+          }
+        ]
+      },
+      {
+        "kind": "plotly_click",
+        "points": [
+          {
+            "point_index": 45,
+            "x": "2026-11-20",
+            "y": 9
+          }
+        ]
+      }
+    ],
+    "selected_session": "209",
+    "selected_original_set_ids": [
+      "36f512f4-a448-5ac1-a9b1-4d2af5985755",
+      "5d4ed7aa-197f-5975-8b99-a32154ae8f37",
+      "5f8edf75-36c1-551a-b57d-412b53be5cdf",
+      "7b60afa2-9cae-58ee-be28-15604136d6c8",
+      "0a7e15e0-a28d-5316-b411-7032cb7f5c3c",
+      "6c5301f6-068f-54bd-b04f-bd78d3fa0560",
+      "6e0a040f-98fe-5b6d-bb3a-90ee424ba5b0",
+      "b4dfe1f9-990c-5ac1-95ed-0e9924e36b05"
+    ],
+    "exact_frozen_group_sequence_matches": true,
+    "streamlit_rerun_preserved_the_series": true
+  }
+}

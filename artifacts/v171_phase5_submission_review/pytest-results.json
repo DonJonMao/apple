@@ -1,0 +1,136 @@
+{
+  "candidate": "a6214b325c61760aea29d78e28e6a80692f010d6",
+  "started_at_utc": "2026-12-08T01:32:41.719370+00:00",
+  "seconds": 291.575,
+  "collected": 3141,
+  "files": 241,
+  "all_nodes_equal": true,
+  "shard_node_intersection_empty": true,
+  "global_node_sha256": "7d62196aee402f070a86b28ea28a70b005d117a197aca79725fb4d20d1e89063",
+  "shards": [
+    {
+      "shard": 1,
+      "collected": 262,
+      "node_sha256": "01ad35ae45283c6d702a37a5b31ac8aed8753df7503e24043b31ccf0395a5e3c",
+      "exit_code": 1,
+      "summary": "1 failed, 261 passed in 49.87s",
+      "failures": [
+        "FAILED tests/integration/test_import_and_analysis.py::test_stream_import_persists_supported_data_and_is_idempotent"
+      ]
+    },
+    {
+      "shard": 2,
+      "collected": 262,
+      "node_sha256": "27b5e4618487da4e5a991686e68a8298d396832e2bbf30832c7c46ebcbee19ca",
+      "exit_code": 0,
+      "summary": "262 passed in 58.02s",
+      "failures": []
+    },
+    {
+      "shard": 3,
+      "collected": 262,
+      "node_sha256": "87dd44a0fa6a811ceb04b821abdb64b0547d33449d503effc95a6888309c8930",
+      "exit_code": 0,
+      "summary": "262 passed in 69.48s (0:01:09)",
+      "failures": []
+    },
+    {
+      "shard": 4,
+      "collected": 262,
+      "node_sha256": "0c48e64e39a18b56ccf9edcc6583fce2c64025ce3cc60b5b2c7914240ff0efd9",
+      "exit_code": 0,
+      "summary": "262 passed in 93.01s (0:01:33)",
+      "failures": []
+    },
+    {
+      "shard": 5,
+      "collected": 262,
+      "node_sha256": "f165d8baf3b8151ce95f401fc2ceae31b206306be5368067a87e9fa4658dfb38",
+      "exit_code": 0,
+      "summary": "262 passed in 90.13s (0:01:30)",
+      "failures": []
+    },
+    {
+      "shard": 6,
+      "collected": 262,
+      "node_sha256": "2cfd8f53c2c4b41a4648099b37a57a537c337fa29790f2976ac29248f22e430d",
+      "exit_code": 0,
+      "summary": "262 passed in 57.16s",
+      "failures": []
+    },
+    {
+      "shard": 7,
+      "collected": 262,
+      "node_sha256": "bf87da214ea5d743861edc67eb6b3f097c132a6cbace4673309547fd7ac07ec5",
+      "exit_code": 0,
+      "summary": "262 passed in 76.15s (0:01:16)",
+      "failures": []
+    },
+    {
+      "shard": 8,
+      "collected": 262,
+      "node_sha256": "b983b095fac6c56830bc9343e1527737fa0d3a1463280ff0ff91e4bbba9739d8",
+      "exit_code": 0,
+      "summary": "262 passed in 62.22s (0:01:02)",
+      "failures": []
+    },
+    {
+      "shard": 9,
+      "collected": 262,
+      "node_sha256": "38ae7b93eb632d88f7a9f27d45aeb6f58f7606795316b21a20fabfd1dc92370a",
+      "exit_code": 0,
+      "summary": "262 passed in 92.33s (0:01:32)",
+      "failures": []
+    },
+    {
+      "shard": 10,
+      "collected": 261,
+      "node_sha256": "3da76c2a8c9684fde142a6ad0f44c62f6db73d62f664dbf4f193410fb32ac6dc",
+      "exit_code": 0,
+      "summary": "261 passed in 115.91s (0:01:55)",
+      "failures": []
+    },
+    {
+      "shard": 11,
+      "collected": 261,
+      "node_sha256": "1c571c53619756dba41d2d360d0a3372e3c78a0f0c9971a4598dd6bf82079e7e",
+      "exit_code": 0,
+      "summary": "261 passed in 134.93s (0:02:14)",
+      "failures": []
+    },
+    {
+      "shard": 12,
+      "collected": 261,
+      "node_sha256": "f9be02286586e85f6fd86c088f5a4e7444c8d61e37cc476ab9656d7892aef356",
+      "exit_code": 0,
+      "summary": "261 passed in 234.70s (0:03:54)",
+      "failures": []
+    }
+  ],
+  "outcomes": {
+    "passed": 3140,
+    "failed": 1,
+    "skipped": 0,
+    "errors": 0,
+    "xfailed": 0,
+    "xpassed": 0
+  },
+  "tested_product_hashes_equal_delivery": true,
+  "tested_pytest_files_equal_delivery": true,
+  "product_files": 256,
+  "collection_receipt": "pytest-nodeids.json.gz",
+  "historical_import_recheck": {
+    "baseline": {
+      "started_at_utc": "2026-12-08T01:38:45.804366+00:00",
+      "exit_code": 1,
+      "output": "F..                                                                      [100%]\n=================================== FAILURES ===================================\n_________ test_stream_import_persists_supported_data_and_is_idempotent _________\ntests/integration/test_import_and_analysis.py:27: in test_stream_import_persists_supported_data_and_is_idempotent\n    assert result[\"sleep\"][\"nights\"]\nE   assert []\n=========================== short test summary info ============================\nFAILED tests/integration/test_import_and_analysis.py::test_stream_import_persists_supported_data_and_is_idempotent\n1 failed, 2 passed in 1.04s\n",
+      "commit": "6a2e84cee2b6550b8a1696216102be9ad2a2c8e8"
+    },
+    "candidate": {
+      "started_at_utc": "2026-12-08T01:38:47.465048+00:00",
+      "exit_code": 1,
+      "output": "F..                                                                      [100%]\n=================================== FAILURES ===================================\n_________ test_stream_import_persists_supported_data_and_is_idempotent _________\ntests/integration/test_import_and_analysis.py:27: in test_stream_import_persists_supported_data_and_is_idempotent\n    assert result[\"sleep\"][\"nights\"]\nE   assert []\n=========================== short test summary info ============================\nFAILED tests/integration/test_import_and_analysis.py::test_stream_import_persists_supported_data_and_is_idempotent\n1 failed, 2 passed in 1.03s\n",
+      "commit": "a6214b325c61760aea29d78e28e6a80692f010d6"
+    }
+  }
+}

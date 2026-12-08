@@ -1,0 +1,827 @@
+{
+  "entrypoint": "app.py",
+  "browser": "158.0.8127.18",
+  "mode": "revised",
+  "synthetic_only": true,
+  "imported": 13,
+  "repeat_import": "already_imported",
+  "raw_workouts": {
+    "duplicate-watch": {
+      "id": "workout:1",
+      "source_record_id": "duplicate-watch",
+      "source_name": "合成跑步手表",
+      "start_utc": "2026-11-07T01:00:00Z",
+      "end_utc": "2026-11-07T01:30:00Z",
+      "distance_value": 5000.0,
+      "duration_seconds": 1800.0,
+      "revision_id": 1,
+      "available_at": "2026-11-07T09:30:00+08:00"
+    },
+    "duplicate-app": {
+      "id": "workout:2",
+      "source_record_id": "duplicate-app",
+      "source_name": "合成训练 App",
+      "start_utc": "2026-11-07T01:00:00Z",
+      "end_utc": "2026-11-07T01:30:00Z",
+      "distance_value": 5000.0,
+      "duration_seconds": 1800.0,
+      "revision_id": 2,
+      "available_at": "2026-11-07T12:00:00+08:00"
+    },
+    "mixed-watch": {
+      "id": "workout:3",
+      "source_record_id": "mixed-watch",
+      "source_name": "合成跑步手表",
+      "start_utc": "2026-11-08T01:00:00Z",
+      "end_utc": "2026-11-08T01:30:00Z",
+      "distance_value": 5000.0,
+      "duration_seconds": 1800.0,
+      "revision_id": 3,
+      "available_at": "2026-11-08T09:30:00+08:00"
+    },
+    "mixed-app": {
+      "id": "workout:4",
+      "source_record_id": "mixed-app",
+      "source_name": "合成训练 App",
+      "start_utc": "2026-11-08T01:00:00Z",
+      "end_utc": "2026-11-08T01:30:00Z",
+      "distance_value": 5000.0,
+      "duration_seconds": 1800.0,
+      "revision_id": 4,
+      "available_at": "2026-11-08T09:30:00+08:00"
+    },
+    "mixed-independent": {
+      "id": "workout:5",
+      "source_record_id": "mixed-independent",
+      "source_name": "合成跑步手表",
+      "start_utc": "2026-11-08T08:00:00Z",
+      "end_utc": "2026-11-08T08:20:00Z",
+      "distance_value": 3000.0,
+      "duration_seconds": 1200.0,
+      "revision_id": 5,
+      "available_at": "2026-11-08T16:20:00+08:00"
+    },
+    "single-run": {
+      "id": "workout:6",
+      "source_record_id": "single-run",
+      "source_name": "合成跑步手表",
+      "start_utc": "2026-11-09T01:00:00Z",
+      "end_utc": "2026-11-09T01:30:00Z",
+      "distance_value": 5000.0,
+      "duration_seconds": 1800.0,
+      "revision_id": 6,
+      "available_at": "2026-11-09T09:30:00+08:00"
+    },
+    "midnight-run": {
+      "id": "workout:7",
+      "source_record_id": "midnight-run",
+      "source_name": "合成跑步手表",
+      "start_utc": "2026-11-11T15:50:00Z",
+      "end_utc": "2026-11-11T16:20:00Z",
+      "distance_value": 5000.0,
+      "duration_seconds": 1800.0,
+      "revision_id": 7,
+      "available_at": "2026-11-12T00:20:00+08:00"
+    }
+  },
+  "frozen_reports": {
+    "early": {
+      "report_id": "1ebb587e4c89487ecd9a6f6fb99945f8822345a133af27f3ce42e4b50623391e",
+      "run_id": "f017015a6f8bdaf5e4bb1c5066b7fa4aae8accad44d4bd7b6dbb9b3f9db8668c",
+      "markdown_sha256": "090c32e8796eb9ae1d078e0237ace07771a870e1d61f81813824c358f37ec9ff",
+      "content_ref": "57231b162dc659f3d5e65a2d65bc7160e607cf862e1f18e00bfffd72cd0e8ca3",
+      "reading_ref": "2dac43677cd2c71f26add577c8bf8c40b6c57322d7e526afb631a3a32cf82d9b",
+      "bundle_sha256": "bb30549f3e9abfbb30e1b59f789c6d48a05f97c5fd514beab9d0289a5bcac9bd",
+      "id": "1ebb587e4c89487ecd9a6f6fb99945f8822345a133af27f3ce42e4b50623391e",
+      "date": "2026-11-07",
+      "period": "day",
+      "cutoff": "2026-11-07T10:00:00+08:00",
+      "day_ref": {
+        "$frozen_object": "3fafdd9fcfd265e3cc5a1ccc07b7b72cfe3156410651f727260a3daaa5df07fc"
+      },
+      "directory_ref": {
+        "$frozen_object": "c823f5a2de313a110d4f524b7259ff51fc0dd869f12e43d50b4af3aa6bc8ce90"
+      }
+    },
+    "duplicate": {
+      "report_id": "10706119bfa9a7b8609aa95bc2ebe4d78b01972bbdbafbcc3ebc082c3cc03325",
+      "run_id": "7e2468a74a44b347c12fbccd6c8a5a27d9b4cc6fc2958290eb92ae676ab80be6",
+      "markdown_sha256": "87e117aaf45e9be8670760e1abd36460b58a3aa4cd8205c8307e644d4874cc3b",
+      "content_ref": "e801fdf353827cea16d3f160ae64c6213402f88548bed5cec002e88e7d2dcadc",
+      "reading_ref": "4f3171a9f4e5eea3fa06fbcb18771f7c89f9b7199973ea317fdb576eed7d4891",
+      "bundle_sha256": "ba09d38ce8d4dd1becb8529f24322cc804e0879c4eb9f33f9f59ab2e1539bc3d",
+      "id": "10706119bfa9a7b8609aa95bc2ebe4d78b01972bbdbafbcc3ebc082c3cc03325",
+      "date": "2026-11-07",
+      "period": "day",
+      "cutoff": "2026-11-12T20:00:00+08:00",
+      "day_ref": {
+        "$frozen_object": "ea4c7a0273d2b6a87a30f35750e4b796d531adaf1e56ca5f07c2b7badcb0a4fb"
+      },
+      "directory_ref": {
+        "$frozen_object": "2dcd579a71b6cd5e38e187dcf7181e4220ecfcaff17baa2699682b68156e34b9"
+      }
+    },
+    "single": {
+      "report_id": "763714119d7c9d1da738a27a2d68da1da4fb06e3e6263e36611a6ea03fbe8e77",
+      "run_id": "0bd4aa5942429c5c757c423260d585c41763e6457d2b0e1f8af25c7b89130f65",
+      "markdown_sha256": "85b8f9c5ac1b088fbbffc16055efa76bf3c92fc2b6e030531da70891e5cfcdf8",
+      "content_ref": "37d757677edfce0ea98c3927ddcf7cf892644d0343219867d27583e7d4112eef",
+      "reading_ref": "577074753211617ca89fab9255f5274db0f464c72f1c91f0dfbf56db5c8b7398",
+      "bundle_sha256": "3b2b9bf572d5cb5b513a27df189e1512fa16a0509f6b4673c11832e37b914840",
+      "id": "763714119d7c9d1da738a27a2d68da1da4fb06e3e6263e36611a6ea03fbe8e77",
+      "date": "2026-11-09",
+      "period": "day",
+      "cutoff": "2026-11-12T20:00:00+08:00",
+      "day_ref": {
+        "$frozen_object": "a03a218af64bd310071aff708812a0ea91880b85d84f4b4f96f13e94f910e5e6"
+      },
+      "directory_ref": {
+        "$frozen_object": "c9a3dfdf2dcb89b4d92444240886f09d2ee7f60a47943356c72ab11c247a82ad"
+      }
+    },
+    "empty": {
+      "report_id": "7108e352b7c2e6feeecb3f18354c45d00e165b21bfa75ebcf57d86956223ccf6",
+      "run_id": "cfe80f55ee2b2709432c719ce05c6ea12096ba23fa31408bafdd82e640555db7",
+      "markdown_sha256": "10174824b65931bdf9adbbcd5ebe4af26002a7b3b8df01217f208ed19f755830",
+      "content_ref": "783a3294921ca006df518bb168b006a10b61b62d80c6b43944913aabf17300d7",
+      "reading_ref": "be1dc49858ef7e1d32b7de19678b319c7990f7a8eab0c790ea516f4a09616dab",
+      "bundle_sha256": "64d464a62b1ac1c432d435fde23d2bb354459a318059205af538586eb8962047",
+      "id": "7108e352b7c2e6feeecb3f18354c45d00e165b21bfa75ebcf57d86956223ccf6",
+      "date": "2026-11-06",
+      "period": "day",
+      "cutoff": "2026-11-12T20:00:00+08:00",
+      "day_ref": {
+        "$frozen_object": "a92d0ed9f32880a85eb48abc5c2aea3bff9b08f994112f88e3d07c8d94306356"
+      },
+      "directory_ref": {
+        "$frozen_object": "6dfb5680dd8d790c51c56f79af39f94d2362dbea55707e825e33b3a26394e8dc"
+      }
+    },
+    "mixed": {
+      "report_id": "b418bee3b9a52583f5946ff77054dedb2002847ab54f445c12dbbabf9fa721ce",
+      "run_id": "bbc13709d5f7dc05d19daeb3057da63e215e6836a11f9355ac3df392c534d56b",
+      "markdown_sha256": "08eb4af839d93f2442732aa917b88c5315e39d91529732a8e96f244c82ac4b5a",
+      "content_ref": "b9f33bfd2d02c3f4ecd9ca9a57c4916f7de28fe9044a16b03e7a36db8a360f4b",
+      "reading_ref": "566b3ef38cd04417a6fba19932e841aed8cb8b6634bd1c67394836beb09deb56",
+      "bundle_sha256": "6bd5609d90830aa629d0ced1db5c4f8cd5b2fa2c4fc2e3ccf7eeeef5f37e71f6",
+      "id": "b418bee3b9a52583f5946ff77054dedb2002847ab54f445c12dbbabf9fa721ce",
+      "date": "2026-11-08",
+      "period": "day",
+      "cutoff": "2026-11-12T20:00:00+08:00",
+      "day_ref": {
+        "$frozen_object": "3d8d5e35bac1d42f6959de8e27d7518e1de133556a91bdf5707e203eae5c4e90"
+      },
+      "directory_ref": {
+        "$frozen_object": "6473d99332008db2bbdc012ea3b0427d4149b758ff87659a0e78b34b251997fb"
+      }
+    },
+    "midnight": {
+      "report_id": "84f03c2d226ae0f8f978ba9beddf53926ba3358773fdf591e4a9a46a564f1d33",
+      "run_id": "b0884da23c3f9dfbce952194b6db9ab4a4c18e43c1c2191235a6314d349d28f9",
+      "markdown_sha256": "08d8ba1d7a83697f02f8956f196ae9998df0e7df0e691c92a9b661845540e69b",
+      "content_ref": "0909162f0947412b8611c0de8621b4f42a298777644042c3e0ac38f4dd22919c",
+      "reading_ref": "de1e1988fe9ecaee9dcc95e0df720ce4f52035a9302a61a8b459057a6a650487",
+      "bundle_sha256": "2b74321d074caccffc1a08dbd8bc3188e8728aaa6c749064065dc346affe8d60",
+      "id": "84f03c2d226ae0f8f978ba9beddf53926ba3358773fdf591e4a9a46a564f1d33",
+      "date": "2026-11-11",
+      "period": "day",
+      "cutoff": "2026-11-12T20:00:00+08:00",
+      "day_ref": {
+        "$frozen_object": "bf9fefb791a59ee1e6efc7dee36fb686042b805a0eea4db5c71320cdfe10124c"
+      },
+      "directory_ref": {
+        "$frozen_object": "77cfe118b33043c5007a63542221e64a5519a1a2356d9dea8c8760608fedd408"
+      }
+    },
+    "midnight_end": {
+      "report_id": "27d75885ae2ccf0368bd43668b2da2f412e016be38ba1949890d286ae805e535",
+      "run_id": "a011abedfe89d3180cd40f95e96a83b8e5c4746818b5297e5c37c4f891ae13ee",
+      "markdown_sha256": "17cda7637e363c44e11d207eaa5dcec9d0818e4a5356b5b3f439f566508d2b5b",
+      "content_ref": "36a310e2ba483805de571db24615700e21c33be0c3fc815b4c869f5721160ad0",
+      "reading_ref": "32b934963a896fc86f9767443c819467033b360ca75f82408effe9dea300c7fb",
+      "bundle_sha256": "7018f2078802cc0bac42aaae421f138b19d3549506a36037a003b36b2aa48d9e",
+      "id": "27d75885ae2ccf0368bd43668b2da2f412e016be38ba1949890d286ae805e535",
+      "date": "2026-11-12",
+      "period": "day",
+      "cutoff": "2026-11-12T20:00:00+08:00",
+      "day_ref": {
+        "$frozen_object": "e33f46ccd221dd2560725fdfca8d194d618b9d872e5b3637221f4dd04867bd84"
+      },
+      "directory_ref": {
+        "$frozen_object": "6dfb5680dd8d790c51c56f79af39f94d2362dbea55707e825e33b3a26394e8dc"
+      }
+    },
+    "body": {
+      "report_id": "7961ff52032dfda80b9a5b7dccd2e89bedcd310d5b7d253acd8739e8005c625b",
+      "run_id": "16d0e710bed68b55479a567f06269d121f2e81bc04f23399e6b49f58c6757240",
+      "markdown_sha256": "b09d4aedae569626fc2d975e2e706c33ffd75646c4b3151b202408ebc79a5102",
+      "content_ref": "7d780988ac78e0adaa757ae733f82a80be6e0998976b159c5b76fe3cce27f975",
+      "reading_ref": "477a95d0c5675546e08cfc1420f7ea92e41442254aaf814a245724098a7afad4",
+      "bundle_sha256": "a2d79340943a9158eb95e7fe94926c57de62de5244d869c9903e986acac1cb1e",
+      "id": "7961ff52032dfda80b9a5b7dccd2e89bedcd310d5b7d253acd8739e8005c625b",
+      "date": "2026-11-10",
+      "period": "day",
+      "cutoff": "2026-11-12T20:00:00+08:00",
+      "day_ref": {
+        "$frozen_object": "b72a19588433791124542561c14a8fcf02166674d4e192a2203d070ea41408a9"
+      },
+      "directory_ref": {
+        "$frozen_object": "1226ab8a7d85a7d834ed6fd37506fb055b9ddc42527ae824769c2ff9228620e1"
+      }
+    },
+    "week": {
+      "report_id": "ea38ed4d16912a6258200ece2cc1a3f18a17d2b5769ca3b1dcda1a45c0d92840",
+      "run_id": "ecf394318a22ed83535f0466e8d8660d67c8f7c2b1000f87ed6f8c2ba4bb0027",
+      "markdown_sha256": "ac9f8fec86989fd461841b919e97ebaa81f6f05bf3ac3301c5a0f0cc08965106",
+      "content_ref": "f96fde7db236e2f95d927e00af0ccca1e88771f52323427988fc03768d680e10",
+      "reading_ref": "c979addd14101b6129998570127f16a8dec0318c0a47b691ac48826a85c72ae1",
+      "bundle_sha256": "2dda9b88519c9cbc32e386955ee33852ff23fb2c35199c831a60010396eaf521",
+      "id": "ea38ed4d16912a6258200ece2cc1a3f18a17d2b5769ca3b1dcda1a45c0d92840",
+      "date": "2026-11-07",
+      "period": "week",
+      "cutoff": "2026-11-07T20:00:00+08:00",
+      "day_ref": {
+        "$frozen_object": "2922365dc707cdc26c7a25b29dba928aafb0e9ec08a60cd7f90213f6c337e8ad"
+      },
+      "directory_ref": null
+    },
+    "month": {
+      "report_id": "6a6599e4e4fb9055a34aa2168112b2844a002d0e484d7bda3c418426a365c205",
+      "run_id": "3c170ff30612bae24ef32ef8501991bc246c2190af869e6d0286d159b24a1437",
+      "markdown_sha256": "21e48ca9fa8d929da9360e6229d6fc8e1173a129b75871070601d8dd1561dd34",
+      "content_ref": "c2dfbb7cd43e7d441b9715fad860b0b9c1e35b150c28ddcecd6ebfe9bd1f41b2",
+      "reading_ref": "269c264047c833b47568fcd0f291786f81e977803e8d94a82deacbee89a1d927",
+      "bundle_sha256": "7d5bfc72702332f1b7840206ef776017999bdb1d7754e17a18d3c70ed510cbf3",
+      "id": "6a6599e4e4fb9055a34aa2168112b2844a002d0e484d7bda3c418426a365c205",
+      "date": "2026-11-07",
+      "period": "month",
+      "cutoff": "2026-11-07T20:00:00+08:00",
+      "day_ref": {
+        "$frozen_object": "2922365dc707cdc26c7a25b29dba928aafb0e9ec08a60cd7f90213f6c337e8ad"
+      },
+      "directory_ref": null
+    },
+    "body_latest": {
+      "report_id": "4671075792923747161feea2aa3f89404efb370d2e4890930b9d6fe986315c68",
+      "run_id": "e67115bd4e5e8383a3172ad7cb55c55d36301f3cecbc3d1494604bc0588ce159",
+      "markdown_sha256": "d80e0cc32427c5667c8ef79f675dbf910faa645859fced04416e3ed807134317",
+      "content_ref": "e3e830d86f83455db2439b7ba382073bd8e81bada577d4b030d5452c2ab83d92",
+      "reading_ref": "b5ef078a15f47946a86c9a8bbd2100bde4020b621ea8bdc06ce804d3b321617b",
+      "bundle_sha256": "5d29096883cf2670f2229311738ea48e174f823c9002ae4fd31f807dea0b6e8c",
+      "id": "4671075792923747161feea2aa3f89404efb370d2e4890930b9d6fe986315c68",
+      "date": "2026-11-10",
+      "period": "day",
+      "cutoff": "2026-11-13T20:00:00+08:00",
+      "day_ref": {
+        "$frozen_object": "188acb2de64cf0651d8aafcc8fe74128fd9defb07ae8cecba299c0b7db7e8652"
+      },
+      "directory_ref": {
+        "$frozen_object": "fca0e857a9e4f6fa825f0ec157849ace6b55d97b46557ff5d2be8d8ad8951c83"
+      }
+    }
+  },
+  "explicit_reanalysis": {},
+  "read_created_reports": 0,
+  "read_created_runs": 0,
+  "read_created_objects": 0,
+  "results": {
+    "1440": {
+      "workouts": {
+        "duplicate": {
+          "id": "10706119bfa9a7b8609aa95bc2ebe4d78b01972bbdbafbcc3ebc082c3cc03325",
+          "cutoff": "2026-11-12T20:00:00+08:00",
+          "date": "2026-11-07",
+          "view": [
+            "有疑似重复的跑步记录，次数待核对 · 原始条目 2 条",
+            "可核对运动原始记录的来源，疑似重复条目暂不计入已确认次数。"
+          ],
+          "markdown": [
+            "有疑似重复的跑步记录，次数待核对 · 原始条目 2 条。",
+            "可核对运动原始记录的来源，疑似重复条目暂不计入已确认次数。"
+          ],
+          "markdown_sha256": "87e117aaf45e9be8670760e1abd36460b58a3aa4cd8205c8307e644d4874cc3b",
+          "cards": {
+            "duplicate-watch": "keyboard_arrow_down\n\n核对运动原记录 · 合成跑步手表\n\n跑步\n\n开始时间 2026-11-07 09:00\n\n结束时间 2026-11-07 09:30\n\n距离 5,000.00 m · 时长 1,800.0 s\n\n来源 合成跑步手表 · 合成跑步手表 · 1\n\n原始运动记录 duplicate-watch\n\n原始运动修订 1\n\n疑似重复 · 次数待核对\n\n原始距离 5000 m",
+            "duplicate-app": "keyboard_arrow_down\n\n核对运动原记录 · 合成训练 App\n\n跑步\n\n开始时间 2026-11-07 09:00\n\n结束时间 2026-11-07 09:30\n\n距离 5,000.00 m · 时长 1,800.0 s\n\n来源 合成训练 App · 合成训练 App · 1\n\n原始运动记录 duplicate-app\n\n原始运动修订 2\n\n疑似重复 · 次数待核对\n\n原始距离 5000 m"
+          },
+          "original_links": 2
+        },
+        "early": {
+          "id": "1ebb587e4c89487ecd9a6f6fb99945f8822345a133af27f3ce42e4b50623391e",
+          "cutoff": "2026-11-07T10:00:00+08:00",
+          "date": "2026-11-07",
+          "view": [
+            "运动记录 1 次",
+            "跑步 · 30 分钟 · 5 公里"
+          ],
+          "markdown": [
+            "运动记录 1 次。",
+            "- 跑步 · 30 分钟 · 5 公里"
+          ],
+          "markdown_sha256": "090c32e8796eb9ae1d078e0237ace07771a870e1d61f81813824c358f37ec9ff"
+        },
+        "single": {
+          "id": "763714119d7c9d1da738a27a2d68da1da4fb06e3e6263e36611a6ea03fbe8e77",
+          "cutoff": "2026-11-12T20:00:00+08:00",
+          "date": "2026-11-09",
+          "view": [
+            "运动记录 1 次",
+            "跑步 · 30 分钟 · 5 公里"
+          ],
+          "markdown": [
+            "运动记录 1 次。",
+            "- 跑步 · 30 分钟 · 5 公里"
+          ],
+          "markdown_sha256": "85b8f9c5ac1b088fbbffc16055efa76bf3c92fc2b6e030531da70891e5cfcdf8"
+        },
+        "empty": {
+          "id": "7108e352b7c2e6feeecb3f18354c45d00e165b21bfa75ebcf57d86956223ccf6",
+          "cutoff": "2026-11-12T20:00:00+08:00",
+          "date": "2026-11-06",
+          "view": [
+            "该日没有可见的训练记录。"
+          ],
+          "markdown": [
+            "当天没有可见训练记录。"
+          ],
+          "markdown_sha256": "10174824b65931bdf9adbbcd5ebe4af26002a7b3b8df01217f208ed19f755830"
+        },
+        "mixed": {
+          "id": "b418bee3b9a52583f5946ff77054dedb2002847ab54f445c12dbbabf9fa721ce",
+          "cutoff": "2026-11-12T20:00:00+08:00",
+          "date": "2026-11-08",
+          "view": [
+            "运动记录 1 次",
+            "跑步 · 20 分钟 · 3 公里",
+            "有疑似重复的跑步记录，次数待核对 · 原始条目 2 条",
+            "可核对运动原始记录的来源，疑似重复条目暂不计入已确认次数。"
+          ],
+          "markdown": [
+            "运动记录 1 次。",
+            "- 跑步 · 20 分钟 · 3 公里",
+            "有疑似重复的跑步记录，次数待核对 · 原始条目 2 条。",
+            "可核对运动原始记录的来源，疑似重复条目暂不计入已确认次数。"
+          ],
+          "markdown_sha256": "08eb4af839d93f2442732aa917b88c5315e39d91529732a8e96f244c82ac4b5a"
+        },
+        "midnight": {
+          "id": "84f03c2d226ae0f8f978ba9beddf53926ba3358773fdf591e4a9a46a564f1d33",
+          "cutoff": "2026-11-12T20:00:00+08:00",
+          "date": "2026-11-11",
+          "view": [
+            "运动记录 1 次",
+            "跑步 · 30 分钟 · 5 公里"
+          ],
+          "markdown": [
+            "运动记录 1 次。",
+            "- 跑步 · 30 分钟 · 5 公里"
+          ],
+          "markdown_sha256": "08d8ba1d7a83697f02f8956f196ae9998df0e7df0e691c92a9b661845540e69b"
+        },
+        "midnight_end": {
+          "id": "27d75885ae2ccf0368bd43668b2da2f412e016be38ba1949890d286ae805e535",
+          "cutoff": "2026-11-12T20:00:00+08:00",
+          "date": "2026-11-12",
+          "view": [
+            "该日没有可见的训练记录。"
+          ],
+          "markdown": [
+            "当天没有可见训练记录。"
+          ],
+          "markdown_sha256": "17cda7637e363c44e11d207eaa5dcec9d0818e4a5356b5b3f439f566508d2b5b"
+        }
+      },
+      "period_days": {
+        "week": {
+          "id": "ea38ed4d16912a6258200ece2cc1a3f18a17d2b5769ca3b1dcda1a45c0d92840",
+          "date": "2026-11-07",
+          "scope": [
+            "有疑似重复的跑步记录，次数待核对 · 原始条目 2 条",
+            "可核对运动原始记录的来源，疑似重复条目暂不计入已确认次数。"
+          ],
+          "cards": {
+            "duplicate-watch": "keyboard_arrow_down\n\n核对运动原记录 · 合成跑步手表\n\n跑步\n\n开始时间 2026-11-07 09:00\n\n结束时间 2026-11-07 09:30\n\n距离 5,000.00 m · 时长 1,800.0 s\n\n来源 合成跑步手表 · 合成跑步手表 · 1\n\n原始运动记录 duplicate-watch\n\n原始运动修订 1\n\n疑似重复 · 次数待核对\n\n原始距离 5000 m",
+            "duplicate-app": "keyboard_arrow_down\n\n核对运动原记录 · 合成训练 App\n\n跑步\n\n开始时间 2026-11-07 09:00\n\n结束时间 2026-11-07 09:30\n\n距离 5,000.00 m · 时长 1,800.0 s\n\n来源 合成训练 App · 合成训练 App · 1\n\n原始运动记录 duplicate-app\n\n原始运动修订 2\n\n疑似重复 · 次数待核对\n\n原始距离 5000 m"
+          }
+        },
+        "month": {
+          "id": "6a6599e4e4fb9055a34aa2168112b2844a002d0e484d7bda3c418426a365c205",
+          "date": "2026-11-07",
+          "scope": [
+            "有疑似重复的跑步记录，次数待核对 · 原始条目 2 条",
+            "可核对运动原始记录的来源，疑似重复条目暂不计入已确认次数。"
+          ],
+          "cards": {
+            "duplicate-watch": "keyboard_arrow_down\n\n核对运动原记录 · 合成跑步手表\n\n跑步\n\n开始时间 2026-11-07 09:00\n\n结束时间 2026-11-07 09:30\n\n距离 5,000.00 m · 时长 1,800.0 s\n\n来源 合成跑步手表 · 合成跑步手表 · 1\n\n原始运动记录 duplicate-watch\n\n原始运动修订 1\n\n疑似重复 · 次数待核对\n\n原始距离 5000 m",
+            "duplicate-app": "keyboard_arrow_down\n\n核对运动原记录 · 合成训练 App\n\n跑步\n\n开始时间 2026-11-07 09:00\n\n结束时间 2026-11-07 09:30\n\n距离 5,000.00 m · 时长 1,800.0 s\n\n来源 合成训练 App · 合成训练 App · 1\n\n原始运动记录 duplicate-app\n\n原始运动修订 2\n\n疑似重复 · 次数待核对\n\n原始距离 5000 m"
+          }
+        }
+      },
+      "body": {
+        "id": "7961ff52032dfda80b9a5b7dccd2e89bedcd310d5b7d253acd8739e8005c625b",
+        "run_id": "16d0e710bed68b55479a567f06269d121f2e81bc04f23399e6b49f58c6757240",
+        "cutoff": "2026-11-12T20:00:00+08:00",
+        "overview": [
+          "睡眠事件、时长与分期 · 深睡 · 2026-11-10 02:30",
+          "合成分类设备 · 合成手表",
+          "站立小时 · 站立达标 · 2026-11-10 10:00",
+          "合成分类设备 · 合成手表",
+          "站立小时 · HKCategoryValueAppleStandHourFuture（类别尚未映射） · 2026-11-10 11:00",
+          "合成分类设备 · 合成手表",
+          "站立小时 · 读数未记录 · 2026-11-10 12:00",
+          "合成分类设备 · 合成手表",
+          "活动能量 · 0.0 kcal · 2026-11-10 12:30",
+          "合成分类设备 · 合成手表",
+          "日静息心率 · 58.0 bpm · 2026-11-10 13:00",
+          "合成分类设备 · 合成手表"
+        ],
+        "markdown_sha256": "b09d4aedae569626fc2d975e2e706c33ffd75646c4b3151b202408ebc79a5102",
+        "markdown": [
+          "## 身体记录",
+          "共有 6 条日期内已知记录，涉及日静息心率、活动能量、睡眠事件、时长与分期、站立小时。"
+        ],
+        "cards": {
+          "deep": {
+            "ref": "health_sample:1",
+            "revision": 8,
+            "raw_value": "HKCategoryValueSleepAnalysisAsleepDeep",
+            "category_value": "HKCategoryValueSleepAnalysisAsleepDeep",
+            "view": "2026-11-10\n\n睡眠事件、时长与分期 · 深睡 · 2026-11-10 02:30\n\n原始类别 HKCategoryValueSleepAnalysisAsleepDeep\n\n合成分类设备 · 合成手表\n\n可见于 2026-11-10 02:30\n\n原始身体记录 health_sample:1 · 修订 8\n\n打开这条原记录的冻结链接"
+          },
+          "stood": {
+            "ref": "health_sample:2",
+            "revision": 9,
+            "raw_value": "HKCategoryValueAppleStandHourStood",
+            "category_value": "HKCategoryValueAppleStandHourStood",
+            "view": "2026-11-10\n\n站立小时 · 站立达标 · 2026-11-10 10:00\n\n原始类别 HKCategoryValueAppleStandHourStood\n\n合成分类设备 · 合成手表\n\n可见于 2026-11-10 10:00\n\n原始身体记录 health_sample:2 · 修订 9\n\n打开这条原记录的冻结链接"
+          },
+          "unknown": {
+            "ref": "health_sample:3",
+            "revision": 10,
+            "raw_value": "HKCategoryValueAppleStandHourFuture",
+            "category_value": "HKCategoryValueAppleStandHourFuture",
+            "view": "2026-11-10\n\n站立小时 · HKCategoryValueAppleStandHourFuture（类别尚未映射） · 2026-11-10 11:00\n\n原始类别 HKCategoryValueAppleStandHourFuture\n\n合成分类设备 · 合成手表\n\n可见于 2026-11-10 11:00\n\n原始身体记录 health_sample:3 · 修订 10\n\n打开这条原记录的冻结链接"
+          },
+          "missing": {
+            "ref": "health_sample:4",
+            "revision": 11,
+            "raw_value": null,
+            "category_value": null,
+            "view": "2026-11-10\n\n站立小时 · 读数未记录 · 2026-11-10 12:00\n\n合成分类设备 · 合成手表\n\n可见于 2026-11-10 12:00\n\n原始身体记录 health_sample:4 · 修订 11\n\n打开这条原记录的冻结链接"
+          },
+          "zero": {
+            "ref": "health_sample:5",
+            "revision": 12,
+            "raw_value": "0",
+            "category_value": null,
+            "view": "2026-11-10\n\n活动能量 · 0.0 kcal · 2026-11-10 12:30\n\n合成分类设备 · 合成手表\n\n可见于 2026-11-10 12:30\n\n原始身体记录 health_sample:5 · 修订 12\n\n打开这条原记录的冻结链接"
+          },
+          "rhr": {
+            "ref": "health_sample:6",
+            "revision": 13,
+            "raw_value": "58",
+            "category_value": null,
+            "view": "2026-11-10\n\n日静息心率 · 58.0 bpm · 2026-11-10 13:00\n\n合成分类设备 · 合成手表\n\n可见于 2026-11-10 13:00\n\n原始身体记录 health_sample:6 · 修订 13\n\n打开这条原记录的冻结链接"
+          }
+        }
+      },
+      "new_body": {
+        "id": "4671075792923747161feea2aa3f89404efb370d2e4890930b9d6fe986315c68",
+        "run_id": "e67115bd4e5e8383a3172ad7cb55c55d36301f3cecbc3d1494604bc0588ce159",
+        "cutoff": "2026-11-13T20:00:00+08:00",
+        "overview": [
+          "睡眠事件、时长与分期 · 核心睡眠 · 2026-11-10 02:30",
+          "合成分类设备 · 合成手表",
+          "站立小时 · 站立达标 · 2026-11-10 10:00",
+          "合成分类设备 · 合成手表",
+          "站立小时 · HKCategoryValueAppleStandHourFuture（类别尚未映射） · 2026-11-10 11:00",
+          "合成分类设备 · 合成手表",
+          "站立小时 · 读数未记录 · 2026-11-10 12:00",
+          "合成分类设备 · 合成手表",
+          "活动能量 · 0.0 kcal · 2026-11-10 12:30",
+          "合成分类设备 · 合成手表",
+          "日静息心率 · 62.0 bpm · 2026-11-10 13:00",
+          "合成分类设备 · 合成手表"
+        ],
+        "markdown_sha256": "d80e0cc32427c5667c8ef79f675dbf910faa645859fced04416e3ed807134317",
+        "markdown": [
+          "## 身体记录",
+          "共有 6 条日期内已知记录，涉及日静息心率、活动能量、睡眠事件、时长与分期、站立小时。"
+        ],
+        "cards": {
+          "deep": {
+            "ref": "health_sample:1",
+            "revision": 14,
+            "raw_value": "HKCategoryValueSleepAnalysisAsleepCore",
+            "category_value": "HKCategoryValueSleepAnalysisAsleepCore",
+            "view": "2026-11-10\n\n睡眠事件、时长与分期 · 核心睡眠 · 2026-11-10 02:30\n\n原始类别 HKCategoryValueSleepAnalysisAsleepCore\n\n合成分类设备 · 合成手表\n\n可见于 2026-11-13 09:00\n\n原始身体记录 health_sample:1 · 修订 14\n\n打开这条原记录的冻结链接"
+          },
+          "stood": {
+            "ref": "health_sample:2",
+            "revision": 9,
+            "raw_value": "HKCategoryValueAppleStandHourStood",
+            "category_value": "HKCategoryValueAppleStandHourStood",
+            "view": "2026-11-10\n\n站立小时 · 站立达标 · 2026-11-10 10:00\n\n原始类别 HKCategoryValueAppleStandHourStood\n\n合成分类设备 · 合成手表\n\n可见于 2026-11-10 10:00\n\n原始身体记录 health_sample:2 · 修订 9\n\n打开这条原记录的冻结链接"
+          },
+          "unknown": {
+            "ref": "health_sample:3",
+            "revision": 10,
+            "raw_value": "HKCategoryValueAppleStandHourFuture",
+            "category_value": "HKCategoryValueAppleStandHourFuture",
+            "view": "2026-11-10\n\n站立小时 · HKCategoryValueAppleStandHourFuture（类别尚未映射） · 2026-11-10 11:00\n\n原始类别 HKCategoryValueAppleStandHourFuture\n\n合成分类设备 · 合成手表\n\n可见于 2026-11-10 11:00\n\n原始身体记录 health_sample:3 · 修订 10\n\n打开这条原记录的冻结链接"
+          },
+          "missing": {
+            "ref": "health_sample:4",
+            "revision": 11,
+            "raw_value": null,
+            "category_value": null,
+            "view": "2026-11-10\n\n站立小时 · 读数未记录 · 2026-11-10 12:00\n\n合成分类设备 · 合成手表\n\n可见于 2026-11-10 12:00\n\n原始身体记录 health_sample:4 · 修订 11\n\n打开这条原记录的冻结链接"
+          },
+          "zero": {
+            "ref": "health_sample:5",
+            "revision": 12,
+            "raw_value": "0",
+            "category_value": null,
+            "view": "2026-11-10\n\n活动能量 · 0.0 kcal · 2026-11-10 12:30\n\n合成分类设备 · 合成手表\n\n可见于 2026-11-10 12:30\n\n原始身体记录 health_sample:5 · 修订 12\n\n打开这条原记录的冻结链接"
+          },
+          "rhr": {
+            "ref": "health_sample:6",
+            "revision": 15,
+            "raw_value": "62",
+            "category_value": null,
+            "view": "2026-11-10\n\n日静息心率 · 62.0 bpm · 2026-11-10 13:00\n\n合成分类设备 · 合成手表\n\n可见于 2026-11-13 09:00\n\n原始身体记录 health_sample:6 · 修订 15\n\n打开这条原记录的冻结链接"
+          }
+        }
+      }
+    },
+    "390": {
+      "workouts": {
+        "duplicate": {
+          "id": "10706119bfa9a7b8609aa95bc2ebe4d78b01972bbdbafbcc3ebc082c3cc03325",
+          "cutoff": "2026-11-12T20:00:00+08:00",
+          "date": "2026-11-07",
+          "view": [
+            "有疑似重复的跑步记录，次数待核对 · 原始条目 2 条",
+            "可核对运动原始记录的来源，疑似重复条目暂不计入已确认次数。"
+          ],
+          "markdown": [
+            "有疑似重复的跑步记录，次数待核对 · 原始条目 2 条。",
+            "可核对运动原始记录的来源，疑似重复条目暂不计入已确认次数。"
+          ],
+          "markdown_sha256": "87e117aaf45e9be8670760e1abd36460b58a3aa4cd8205c8307e644d4874cc3b",
+          "cards": {
+            "duplicate-watch": "keyboard_arrow_down\n\n核对运动原记录 · 合成跑步手表\n\n跑步\n\n开始时间 2026-11-07 09:00\n\n结束时间 2026-11-07 09:30\n\n距离 5,000.00 m · 时长 1,800.0 s\n\n来源 合成跑步手表 · 合成跑步手表 · 1\n\n原始运动记录 duplicate-watch\n\n原始运动修订 1\n\n疑似重复 · 次数待核对\n\n原始距离 5000 m",
+            "duplicate-app": "keyboard_arrow_down\n\n核对运动原记录 · 合成训练 App\n\n跑步\n\n开始时间 2026-11-07 09:00\n\n结束时间 2026-11-07 09:30\n\n距离 5,000.00 m · 时长 1,800.0 s\n\n来源 合成训练 App · 合成训练 App · 1\n\n原始运动记录 duplicate-app\n\n原始运动修订 2\n\n疑似重复 · 次数待核对\n\n原始距离 5000 m"
+          },
+          "original_links": 2
+        },
+        "early": {
+          "id": "1ebb587e4c89487ecd9a6f6fb99945f8822345a133af27f3ce42e4b50623391e",
+          "cutoff": "2026-11-07T10:00:00+08:00",
+          "date": "2026-11-07",
+          "view": [
+            "运动记录 1 次",
+            "跑步 · 30 分钟 · 5 公里"
+          ],
+          "markdown": [
+            "运动记录 1 次。",
+            "- 跑步 · 30 分钟 · 5 公里"
+          ],
+          "markdown_sha256": "090c32e8796eb9ae1d078e0237ace07771a870e1d61f81813824c358f37ec9ff"
+        },
+        "single": {
+          "id": "763714119d7c9d1da738a27a2d68da1da4fb06e3e6263e36611a6ea03fbe8e77",
+          "cutoff": "2026-11-12T20:00:00+08:00",
+          "date": "2026-11-09",
+          "view": [
+            "运动记录 1 次",
+            "跑步 · 30 分钟 · 5 公里"
+          ],
+          "markdown": [
+            "运动记录 1 次。",
+            "- 跑步 · 30 分钟 · 5 公里"
+          ],
+          "markdown_sha256": "85b8f9c5ac1b088fbbffc16055efa76bf3c92fc2b6e030531da70891e5cfcdf8"
+        },
+        "empty": {
+          "id": "7108e352b7c2e6feeecb3f18354c45d00e165b21bfa75ebcf57d86956223ccf6",
+          "cutoff": "2026-11-12T20:00:00+08:00",
+          "date": "2026-11-06",
+          "view": [
+            "该日没有可见的训练记录。"
+          ],
+          "markdown": [
+            "当天没有可见训练记录。"
+          ],
+          "markdown_sha256": "10174824b65931bdf9adbbcd5ebe4af26002a7b3b8df01217f208ed19f755830"
+        },
+        "mixed": {
+          "id": "b418bee3b9a52583f5946ff77054dedb2002847ab54f445c12dbbabf9fa721ce",
+          "cutoff": "2026-11-12T20:00:00+08:00",
+          "date": "2026-11-08",
+          "view": [
+            "运动记录 1 次",
+            "跑步 · 20 分钟 · 3 公里",
+            "有疑似重复的跑步记录，次数待核对 · 原始条目 2 条",
+            "可核对运动原始记录的来源，疑似重复条目暂不计入已确认次数。"
+          ],
+          "markdown": [
+            "运动记录 1 次。",
+            "- 跑步 · 20 分钟 · 3 公里",
+            "有疑似重复的跑步记录，次数待核对 · 原始条目 2 条。",
+            "可核对运动原始记录的来源，疑似重复条目暂不计入已确认次数。"
+          ],
+          "markdown_sha256": "08eb4af839d93f2442732aa917b88c5315e39d91529732a8e96f244c82ac4b5a"
+        },
+        "midnight": {
+          "id": "84f03c2d226ae0f8f978ba9beddf53926ba3358773fdf591e4a9a46a564f1d33",
+          "cutoff": "2026-11-12T20:00:00+08:00",
+          "date": "2026-11-11",
+          "view": [
+            "运动记录 1 次",
+            "跑步 · 30 分钟 · 5 公里"
+          ],
+          "markdown": [
+            "运动记录 1 次。",
+            "- 跑步 · 30 分钟 · 5 公里"
+          ],
+          "markdown_sha256": "08d8ba1d7a83697f02f8956f196ae9998df0e7df0e691c92a9b661845540e69b"
+        },
+        "midnight_end": {
+          "id": "27d75885ae2ccf0368bd43668b2da2f412e016be38ba1949890d286ae805e535",
+          "cutoff": "2026-11-12T20:00:00+08:00",
+          "date": "2026-11-12",
+          "view": [
+            "该日没有可见的训练记录。"
+          ],
+          "markdown": [
+            "当天没有可见训练记录。"
+          ],
+          "markdown_sha256": "17cda7637e363c44e11d207eaa5dcec9d0818e4a5356b5b3f439f566508d2b5b"
+        }
+      },
+      "period_days": {
+        "week": {
+          "id": "ea38ed4d16912a6258200ece2cc1a3f18a17d2b5769ca3b1dcda1a45c0d92840",
+          "date": "2026-11-07",
+          "scope": [
+            "有疑似重复的跑步记录，次数待核对 · 原始条目 2 条",
+            "可核对运动原始记录的来源，疑似重复条目暂不计入已确认次数。"
+          ],
+          "cards": {
+            "duplicate-watch": "keyboard_arrow_down\n\n核对运动原记录 · 合成跑步手表\n\n跑步\n\n开始时间 2026-11-07 09:00\n\n结束时间 2026-11-07 09:30\n\n距离 5,000.00 m · 时长 1,800.0 s\n\n来源 合成跑步手表 · 合成跑步手表 · 1\n\n原始运动记录 duplicate-watch\n\n原始运动修订 1\n\n疑似重复 · 次数待核对\n\n原始距离 5000 m",
+            "duplicate-app": "keyboard_arrow_down\n\n核对运动原记录 · 合成训练 App\n\n跑步\n\n开始时间 2026-11-07 09:00\n\n结束时间 2026-11-07 09:30\n\n距离 5,000.00 m · 时长 1,800.0 s\n\n来源 合成训练 App · 合成训练 App · 1\n\n原始运动记录 duplicate-app\n\n原始运动修订 2\n\n疑似重复 · 次数待核对\n\n原始距离 5000 m"
+          }
+        },
+        "month": {
+          "id": "6a6599e4e4fb9055a34aa2168112b2844a002d0e484d7bda3c418426a365c205",
+          "date": "2026-11-07",
+          "scope": [
+            "有疑似重复的跑步记录，次数待核对 · 原始条目 2 条",
+            "可核对运动原始记录的来源，疑似重复条目暂不计入已确认次数。"
+          ],
+          "cards": {
+            "duplicate-watch": "keyboard_arrow_down\n\n核对运动原记录 · 合成跑步手表\n\n跑步\n\n开始时间 2026-11-07 09:00\n\n结束时间 2026-11-07 09:30\n\n距离 5,000.00 m · 时长 1,800.0 s\n\n来源 合成跑步手表 · 合成跑步手表 · 1\n\n原始运动记录 duplicate-watch\n\n原始运动修订 1\n\n疑似重复 · 次数待核对\n\n原始距离 5000 m",
+            "duplicate-app": "keyboard_arrow_down\n\n核对运动原记录 · 合成训练 App\n\n跑步\n\n开始时间 2026-11-07 09:00\n\n结束时间 2026-11-07 09:30\n\n距离 5,000.00 m · 时长 1,800.0 s\n\n来源 合成训练 App · 合成训练 App · 1\n\n原始运动记录 duplicate-app\n\n原始运动修订 2\n\n疑似重复 · 次数待核对\n\n原始距离 5000 m"
+          }
+        }
+      },
+      "body": {
+        "id": "7961ff52032dfda80b9a5b7dccd2e89bedcd310d5b7d253acd8739e8005c625b",
+        "run_id": "16d0e710bed68b55479a567f06269d121f2e81bc04f23399e6b49f58c6757240",
+        "cutoff": "2026-11-12T20:00:00+08:00",
+        "overview": [
+          "睡眠事件、时长与分期 · 深睡 · 2026-11-10 02:30",
+          "合成分类设备 · 合成手表",
+          "站立小时 · 站立达标 · 2026-11-10 10:00",
+          "合成分类设备 · 合成手表",
+          "站立小时 · HKCategoryValueAppleStandHourFuture（类别尚未映射） · 2026-11-10 11:00",
+          "合成分类设备 · 合成手表",
+          "站立小时 · 读数未记录 · 2026-11-10 12:00",
+          "合成分类设备 · 合成手表",
+          "活动能量 · 0.0 kcal · 2026-11-10 12:30",
+          "合成分类设备 · 合成手表",
+          "日静息心率 · 58.0 bpm · 2026-11-10 13:00",
+          "合成分类设备 · 合成手表"
+        ],
+        "markdown_sha256": "b09d4aedae569626fc2d975e2e706c33ffd75646c4b3151b202408ebc79a5102",
+        "markdown": [
+          "## 身体记录",
+          "共有 6 条日期内已知记录，涉及日静息心率、活动能量、睡眠事件、时长与分期、站立小时。"
+        ],
+        "cards": {
+          "deep": {
+            "ref": "health_sample:1",
+            "revision": 8,
+            "raw_value": "HKCategoryValueSleepAnalysisAsleepDeep",
+            "category_value": "HKCategoryValueSleepAnalysisAsleepDeep",
+            "view": "2026-11-10\n\n睡眠事件、时长与分期 · 深睡 · 2026-11-10 02:30\n\n原始类别 HKCategoryValueSleepAnalysisAsleepDeep\n\n合成分类设备 · 合成手表\n\n可见于 2026-11-10 02:30\n\n原始身体记录 health_sample:1 · 修订 8\n\n打开这条原记录的冻结链接"
+          },
+          "stood": {
+            "ref": "health_sample:2",
+            "revision": 9,
+            "raw_value": "HKCategoryValueAppleStandHourStood",
+            "category_value": "HKCategoryValueAppleStandHourStood",
+            "view": "2026-11-10\n\n站立小时 · 站立达标 · 2026-11-10 10:00\n\n原始类别 HKCategoryValueAppleStandHourStood\n\n合成分类设备 · 合成手表\n\n可见于 2026-11-10 10:00\n\n原始身体记录 health_sample:2 · 修订 9\n\n打开这条原记录的冻结链接"
+          },
+          "unknown": {
+            "ref": "health_sample:3",
+            "revision": 10,
+            "raw_value": "HKCategoryValueAppleStandHourFuture",
+            "category_value": "HKCategoryValueAppleStandHourFuture",
+            "view": "2026-11-10\n\n站立小时 · HKCategoryValueAppleStandHourFuture（类别尚未映射） · 2026-11-10 11:00\n\n原始类别 HKCategoryValueAppleStandHourFuture\n\n合成分类设备 · 合成手表\n\n可见于 2026-11-10 11:00\n\n原始身体记录 health_sample:3 · 修订 10\n\n打开这条原记录的冻结链接"
+          },
+          "missing": {
+            "ref": "health_sample:4",
+            "revision": 11,
+            "raw_value": null,
+            "category_value": null,
+            "view": "2026-11-10\n\n站立小时 · 读数未记录 · 2026-11-10 12:00\n\n合成分类设备 · 合成手表\n\n可见于 2026-11-10 12:00\n\n原始身体记录 health_sample:4 · 修订 11\n\n打开这条原记录的冻结链接"
+          },
+          "zero": {
+            "ref": "health_sample:5",
+            "revision": 12,
+            "raw_value": "0",
+            "category_value": null,
+            "view": "2026-11-10\n\n活动能量 · 0.0 kcal · 2026-11-10 12:30\n\n合成分类设备 · 合成手表\n\n可见于 2026-11-10 12:30\n\n原始身体记录 health_sample:5 · 修订 12\n\n打开这条原记录的冻结链接"
+          },
+          "rhr": {
+            "ref": "health_sample:6",
+            "revision": 13,
+            "raw_value": "58",
+            "category_value": null,
+            "view": "2026-11-10\n\n日静息心率 · 58.0 bpm · 2026-11-10 13:00\n\n合成分类设备 · 合成手表\n\n可见于 2026-11-10 13:00\n\n原始身体记录 health_sample:6 · 修订 13\n\n打开这条原记录的冻结链接"
+          }
+        }
+      },
+      "new_body": {
+        "id": "4671075792923747161feea2aa3f89404efb370d2e4890930b9d6fe986315c68",
+        "run_id": "e67115bd4e5e8383a3172ad7cb55c55d36301f3cecbc3d1494604bc0588ce159",
+        "cutoff": "2026-11-13T20:00:00+08:00",
+        "overview": [
+          "睡眠事件、时长与分期 · 核心睡眠 · 2026-11-10 02:30",
+          "合成分类设备 · 合成手表",
+          "站立小时 · 站立达标 · 2026-11-10 10:00",
+          "合成分类设备 · 合成手表",
+          "站立小时 · HKCategoryValueAppleStandHourFuture（类别尚未映射） · 2026-11-10 11:00",
+          "合成分类设备 · 合成手表",
+          "站立小时 · 读数未记录 · 2026-11-10 12:00",
+          "合成分类设备 · 合成手表",
+          "活动能量 · 0.0 kcal · 2026-11-10 12:30",
+          "合成分类设备 · 合成手表",
+          "日静息心率 · 62.0 bpm · 2026-11-10 13:00",
+          "合成分类设备 · 合成手表"
+        ],
+        "markdown_sha256": "d80e0cc32427c5667c8ef79f675dbf910faa645859fced04416e3ed807134317",
+        "markdown": [
+          "## 身体记录",
+          "共有 6 条日期内已知记录，涉及日静息心率、活动能量、睡眠事件、时长与分期、站立小时。"
+        ],
+        "cards": {
+          "deep": {
+            "ref": "health_sample:1",
+            "revision": 14,
+            "raw_value": "HKCategoryValueSleepAnalysisAsleepCore",
+            "category_value": "HKCategoryValueSleepAnalysisAsleepCore",
+            "view": "2026-11-10\n\n睡眠事件、时长与分期 · 核心睡眠 · 2026-11-10 02:30\n\n原始类别 HKCategoryValueSleepAnalysisAsleepCore\n\n合成分类设备 · 合成手表\n\n可见于 2026-11-13 09:00\n\n原始身体记录 health_sample:1 · 修订 14\n\n打开这条原记录的冻结链接"
+          },
+          "stood": {
+            "ref": "health_sample:2",
+            "revision": 9,
+            "raw_value": "HKCategoryValueAppleStandHourStood",
+            "category_value": "HKCategoryValueAppleStandHourStood",
+            "view": "2026-11-10\n\n站立小时 · 站立达标 · 2026-11-10 10:00\n\n原始类别 HKCategoryValueAppleStandHourStood\n\n合成分类设备 · 合成手表\n\n可见于 2026-11-10 10:00\n\n原始身体记录 health_sample:2 · 修订 9\n\n打开这条原记录的冻结链接"
+          },
+          "unknown": {
+            "ref": "health_sample:3",
+            "revision": 10,
+            "raw_value": "HKCategoryValueAppleStandHourFuture",
+            "category_value": "HKCategoryValueAppleStandHourFuture",
+            "view": "2026-11-10\n\n站立小时 · HKCategoryValueAppleStandHourFuture（类别尚未映射） · 2026-11-10 11:00\n\n原始类别 HKCategoryValueAppleStandHourFuture\n\n合成分类设备 · 合成手表\n\n可见于 2026-11-10 11:00\n\n原始身体记录 health_sample:3 · 修订 10\n\n打开这条原记录的冻结链接"
+          },
+          "missing": {
+            "ref": "health_sample:4",
+            "revision": 11,
+            "raw_value": null,
+            "category_value": null,
+            "view": "2026-11-10\n\n站立小时 · 读数未记录 · 2026-11-10 12:00\n\n合成分类设备 · 合成手表\n\n可见于 2026-11-10 12:00\n\n原始身体记录 health_sample:4 · 修订 11\n\n打开这条原记录的冻结链接"
+          },
+          "zero": {
+            "ref": "health_sample:5",
+            "revision": 12,
+            "raw_value": "0",
+            "category_value": null,
+            "view": "2026-11-10\n\n活动能量 · 0.0 kcal · 2026-11-10 12:30\n\n合成分类设备 · 合成手表\n\n可见于 2026-11-10 12:30\n\n原始身体记录 health_sample:5 · 修订 12\n\n打开这条原记录的冻结链接"
+          },
+          "rhr": {
+            "ref": "health_sample:6",
+            "revision": 15,
+            "raw_value": "62",
+            "category_value": null,
+            "view": "2026-11-10\n\n日静息心率 · 62.0 bpm · 2026-11-10 13:00\n\n合成分类设备 · 合成手表\n\n可见于 2026-11-13 09:00\n\n原始身体记录 health_sample:6 · 修订 15\n\n打开这条原记录的冻结链接"
+          }
+        }
+      }
+    }
+  }
+}

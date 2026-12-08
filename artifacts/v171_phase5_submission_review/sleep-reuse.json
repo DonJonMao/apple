@@ -1,0 +1,78 @@
+{
+  "synthetic_only": true,
+  "purpose": "Isolate repeated calculations in the unchanged monthly report projection and compare the complete output.",
+  "measurement": "One diagnostic call to build_multi_period per fresh process, after period_facts. Same archived synthetic two-year input and public knowledge SQLite copies, on CPUs 160–165. Time includes neither fixture backup nor hash computation.",
+  "baseline_commit": "6a2e84cee2b6550b8a1696216102be9ad2a2c8e8",
+  "candidate_diff_scope": [
+    "src/healthzip/analytics/sleep_strength.py"
+  ],
+  "source_sha256": {
+    "baseline": "d374efc0893e3f0d3ab925cf20c4ef77900e4707200fda8f7760806766b059cf",
+    "candidate": "7fb15173642662fa4813c5c73512ab85828f80772ab87a3ef4e125d06f5bee11"
+  },
+  "baseline": {
+    "synthetic_only": true,
+    "cutoff": "2026-11-22T00:00:00+08:00",
+    "scope": "personal month",
+    "multi_period_seconds": 4.902477912604809,
+    "multi_period_sha256": "e2682b2c0ec22aecd769a01691883eb3e9bbc8ad673652e32b2d5bb2b7d039d6",
+    "sleep_strength_calls": [
+      {
+        "window_start": "2026-06-01T00:00:00+08:00",
+        "elapsed": 2.76347079873085,
+        "sleep_intervals_calls": 368,
+        "reference_calls": 368,
+        "complete_value_sha256": "832ed91270670fc4031cb62d75bc843e23a724ae1617942004f45cb141e7e502",
+        "paired_records": 368
+      },
+      {
+        "window_start": "2026-11-01T00:00:00+08:00",
+        "elapsed": 0.1862531453371048,
+        "sleep_intervals_calls": 48,
+        "reference_calls": 48,
+        "complete_value_sha256": "38aa8d8b587e4064d7238de2c05fd9251c0d4d3bf041d671e67e400f32c8a2a2",
+        "paired_records": 48
+      }
+    ]
+  },
+  "candidate": {
+    "synthetic_only": true,
+    "cutoff": "2026-11-22T00:00:00+08:00",
+    "scope": "personal month",
+    "multi_period_seconds": 3.6561371609568596,
+    "multi_period_sha256": "e2682b2c0ec22aecd769a01691883eb3e9bbc8ad673652e32b2d5bb2b7d039d6",
+    "sleep_strength_calls": [
+      {
+        "window_start": "2026-06-01T00:00:00+08:00",
+        "elapsed": 1.4038491323590279,
+        "sleep_intervals_calls": 46,
+        "reference_calls": 46,
+        "complete_value_sha256": "832ed91270670fc4031cb62d75bc843e23a724ae1617942004f45cb141e7e502",
+        "paired_records": 368
+      },
+      {
+        "window_start": "2026-11-01T00:00:00+08:00",
+        "elapsed": 0.14547576010227203,
+        "sleep_intervals_calls": 6,
+        "reference_calls": 6,
+        "complete_value_sha256": "38aa8d8b587e4064d7238de2c05fd9251c0d4d3bf041d671e67e400f32c8a2a2",
+        "paired_records": 48
+      }
+    ]
+  },
+  "complete_multi_period_output_exact": true,
+  "both_complete_sleep_metric_results_exact": true,
+  "targeted_pytest": {
+    "passed": 94,
+    "elapsed_seconds": 41.01,
+    "modules": [
+      "tests/science/test_sleep_strength.py",
+      "tests/science/test_sleep_strength_completeness.py",
+      "tests/knowledge/test_sleep_strength_receipt.py",
+      "tests/integration/test_sleep_strength_report.py",
+      "tests/integration/test_repair_sleep_strength_report.py",
+      "tests/integration/test_multi_period_product.py",
+      "tests/training/test_v171_phase3_review_facts.py"
+    ]
+  }
+}

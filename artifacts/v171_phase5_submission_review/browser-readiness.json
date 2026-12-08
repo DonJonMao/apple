@@ -1,0 +1,32 @@
+{
+  "synthetic_only": true,
+  "initial_failures": [
+    {
+      "source_commit": "dd630ae5f78c93c3ca8ef0858f7057e8572a9899",
+      "exit": 1,
+      "suite": "previous-four",
+      "round": "round-2",
+      "script": "tests/training/phase4_reaudit_browser.py",
+      "assertion": "没有符合这些条件的轨迹。",
+      "observed": "搜索框为空且仍列出日静息心率，发生在返回列表的重新渲染之后"
+    },
+    {
+      "source_commit": "a6214b325c61760aea29d78e28e6a80692f010d6",
+      "exit": 1,
+      "suite": "previous-four",
+      "round": "round-1",
+      "script": "tests/training/phase4_reaudit_browser.py",
+      "assertion": "没有符合这些条件的轨迹。",
+      "observed": "搜索框为空且仍列出日静息心率，发生在返回列表的重新渲染之后"
+    }
+  ],
+  "correction": "等待旧选中轨迹从 DOM 卸载及 Streamlit 列表就绪后再提交查询；候选的产品源码未变。",
+  "corrected_previous_four": {
+    "exit": 0,
+    "chromium": "158.0.8127.18",
+    "viewports": [
+      "1440",
+      "390"
+    ]
+  }
+}

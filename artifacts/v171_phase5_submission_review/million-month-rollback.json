@@ -1,0 +1,59 @@
+{
+  "started_at_utc": "2026-12-08T01:29:49.145496+00:00",
+  "finished_at_utc": "2026-12-08T01:33:17.320701+00:00",
+  "synthetic_only": true,
+  "candidate": "dd630ae5f78c93c3ca8ef0858f7057e8572a9899",
+  "cutoff": "2026-11-22T00:00:00+08:00",
+  "period": "month",
+  "fixture": {
+    "health_samples": 1000001,
+    "strength_sets": 10000,
+    "snapshot_sha256": "356f50fb995036146d6eb2ad375a56d8b48fe9d26a7468a0355f06331537d626"
+  },
+  "stages": [
+    {
+      "stage": "读取本期事实",
+      "elapsed_s": 0.07
+    },
+    {
+      "stage": "比较多期实际记录",
+      "elapsed_s": 38.998
+    },
+    {
+      "stage": "分析本期实际问题与适用说明",
+      "elapsed_s": 155.59
+    },
+    {
+      "stage": "整理可追溯报告",
+      "elapsed_s": 181.087
+    },
+    {
+      "stage": "保存冻结版本",
+      "elapsed_s": 182.392
+    }
+  ],
+  "failure": {
+    "type": "IntegrityError",
+    "message": "synthetic million/month mid-member failure",
+    "native_sqlite_trigger": true,
+    "allow_shards_before_abort": 3
+  },
+  "counts_before": {
+    "joint_period_report": 0,
+    "analysis_run": 0,
+    "workflow_run": 0,
+    "report_content_object": 0
+  },
+  "counts_after_abort": {
+    "joint_period_report": 0,
+    "analysis_run": 0,
+    "workflow_run": 0,
+    "report_content_object": 0
+  },
+  "counts_independent_connection": {
+    "joint_period_report": 0,
+    "analysis_run": 0,
+    "workflow_run": 0,
+    "report_content_object": 0
+  }
+}

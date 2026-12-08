@@ -1,0 +1,143 @@
+{
+  "started_at_utc": "2026-12-08T01:36:01.700617+00:00",
+  "finished_at_utc": "2026-12-08T01:36:31.816995+00:00",
+  "synthetic_only": true,
+  "cutoff": "2026-11-22T00:00:00+08:00",
+  "period": "month",
+  "same_fixture_fingerprints": true,
+  "fixture_counts": {
+    "health_sample": 1000001,
+    "source_revision": 1000001,
+    "strength_session": 100,
+    "strength_set": 10000,
+    "training_event": 10300,
+    "training_session_exercise": 100,
+    "subjective_log": 0,
+    "body_measurement": 0
+  },
+  "baseline": {
+    "commit": "6a2e84cee2b6550b8a1696216102be9ad2a2c8e8",
+    "failure": {
+      "type": "DataError",
+      "message": "string or blob too big"
+    },
+    "stages": [
+      {
+        "stage": "读取本期事实",
+        "elapsed_s": 0.17070124298334122
+      },
+      {
+        "stage": "比较多期实际记录",
+        "elapsed_s": 50.18439703434706
+      },
+      {
+        "stage": "分析本期实际问题与适用说明",
+        "elapsed_s": 179.26131314784288
+      },
+      {
+        "stage": "整理可追溯报告",
+        "elapsed_s": 206.91214213520288
+      },
+      {
+        "stage": "保存冻结版本",
+        "elapsed_s": 208.38922885805368
+      }
+    ],
+    "completed_samples": 0,
+    "sqlite_row_length_limit": 1000000000,
+    "ledger_counts": {
+      "joint_period_report": 0,
+      "analysis_run": 0,
+      "workflow_run": 0,
+      "report_content_object": 0
+    }
+  },
+  "candidate": {
+    "commit": "dd630ae5f78c93c3ca8ef0858f7057e8572a9899",
+    "report_version": "joint-period-report-4.10.0",
+    "report_id": "d3f1bf6f8b6d938ce77874f7d059e2a7bcc52d0667ab768f9370af0d55ca3c93",
+    "analysis_run_id": "e3f3846008ae122495bcf5a65e441a80a8e74656d71aced97af529002d8c58f6",
+    "content_ref": "b2a4724780b681e44b1c076d8c730b402cb75945b8063197b37926a3b30fa787",
+    "reading_ref": "7ce7ae2f7ea76445085b35716fc6d9d012464056f2013f76beb88d9a0101ad37",
+    "stored_manifest_sha256": "82b99b6b874dc2fd74e20a0e3a12d3163b49e1339c0a0f711cebfbd5e0f48fdd",
+    "split_manifest": {
+      "kind": "report-multi-period-members-1",
+      "members": [
+        "body",
+        "body_source_revisions",
+        "context",
+        "coverage",
+        "fact_id",
+        "findings",
+        "focus",
+        "focus_fact",
+        "limitations",
+        "load_transitions",
+        "periods",
+        "raw_body_records",
+        "raw_subjective_records",
+        "raw_training_records",
+        "raw_workout_records",
+        "reading_strength_groups",
+        "sleep_strength",
+        "sleep_strength_current",
+        "sleep_strength_current_scope",
+        "strength",
+        "training_longitudinal_profile",
+        "version",
+        "window"
+      ],
+      "root_digest": "38603e5a4b2aa55a7c3deea45df36f424f8112f713b4fa9b5eeb92d430d24e97",
+      "part_objects": 3251,
+      "maximum_part_payload_bytes": 7905088
+    },
+    "split_object_ref": "ff2f18acb03302fec2e2dc1718a2eb80e10076ef33d6b86532cf515f64dd5a3d",
+    "ordinary_markdown_utf8_sha256": "18c1b40d7ed97cb2519d4cce7e5d3795b493a6a41b790cbd638cc39db20f034a",
+    "chromium_download": {
+      "version": "158.0.8127.18",
+      "width": 1440,
+      "sha256": "18c1b40d7ed97cb2519d4cce7e5d3795b493a6a41b790cbd638cc39db20f034a",
+      "bytes": 6398170,
+      "frozen_id": "d3f1bf6f8b6d938ce77874f7d059e2a7bcc52d0667ab768f9370af0d55ca3c93"
+    },
+    "exact_originals": {
+      "strength": {
+        "series_id": "028e14d6dd1251d332cd1a56c5182f6d0a593e7d86c8a098b0b98e15105c0af1",
+        "date": "2026-11-20",
+        "session_id": 92,
+        "record_ref": "c97dde1b-dee6-5e31-bda0-506b3f3e435e",
+        "revision": 1,
+        "values": {
+          "reps": 8,
+          "load": "32.5",
+          "unit": "kg"
+        },
+        "chromium_frozen_link_exact": true
+      },
+      "body": {
+        "series_id": "1be427f98bc9b587999f746cfc554d728a880aca83171a3d0008f0790be95a37",
+        "date": "2026-06-01",
+        "record_ref": "health_sample:167001",
+        "revision": 167001,
+        "values": {
+          "value": 61.0,
+          "unit": "count/min",
+          "source_name": "Synthetic Watch"
+        },
+        "chromium_frozen_link_exact": true
+      }
+    },
+    "read_only_ledger_before": {
+      "joint_period_report": 31,
+      "analysis_run": 1,
+      "workflow_run": 0,
+      "report_content_object": 33516
+    },
+    "read_only_ledger_after": {
+      "joint_period_report": 31,
+      "analysis_run": 1,
+      "workflow_run": 0,
+      "report_content_object": 33516
+    }
+  }
+}
