@@ -1,0 +1,255 @@
+{
+  "design_case": "12.4.5",
+  "fixture": "Two 60 kg work sets in two completed sessions, same set position and protocol. One qualifying exercise trajectory and one explicit pectoralis major template goal.",
+  "operation": "Launch app, start a session from the template through the workbench, read the issued review and goal, then open and verify the original action and last work set.",
+  "baseline": {
+    "entrypoint": "app.py",
+    "synthetic_only": true,
+    "baseline": true,
+    "app_checkout_head": "6a2e84cee2b6550b8a1696216102be9ad2a2c8e8",
+    "app_file_sha256": {
+      "app.py": "4f0b539c79fe81711f88f01f3472bde624e219102625a91ef0ee43a1d29dd2a8",
+      "src/healthzip/training/session_review_facts.py": "985b4492794441580bc7cadb1f695cc09ffa056092ce149e03d9f76f176a0519",
+      "src/healthzip/ui/strength_component/workbench.js": "b0c44f29782e71d2c31fdb51d7f3b3ef656d5f92eb8bb9cfd35b33c5cec77fe6"
+    },
+    "browser": "158.0.8127.18",
+    "results": {
+      "1440": {
+        "cutoff_time": "2026-12-08T01:17:50.063746+00:00",
+        "target_id": "muscle.pectoralis_major",
+        "qualifying_trajectory_count": 1,
+        "qualified_set_ids": [
+          "b7b602b8-0d77-584b-8977-b28e6ab9489c",
+          "316fa17f-5323-566e-9c56-78a0c0e663cf"
+        ],
+        "review_id": "2400c6a575f036c7de6da4c87d7d3f4f3738df0c1dc31c2be0c5e258bcd94835",
+        "current_action_id": "9afd120b-ed8d-5615-9f42-0cb8a18ea9bd",
+        "exercise_id": "psa.ex.barbell_bench_press",
+        "persisted_comparable_exercises": null,
+        "historical_action": {
+          "session_id": 2,
+          "action_id": "403b8036-6bbd-57e6-b86c-b1ba6625a2df",
+          "set_uuid": "316fa17f-5323-566e-9c56-78a0c0e663cf",
+          "reps": 8,
+          "started_at": "2026-12-06T10:00:00+08:00"
+        },
+        "on_screen_coverage": null,
+        "on_screen_mapping": "肌群映射尚未审核，暂不能计算直接组和间接组",
+        "original_action_and_group_read_back": true
+      },
+      "390": {
+        "cutoff_time": "2026-12-08T01:17:56.316326+00:00",
+        "target_id": "muscle.pectoralis_major",
+        "qualifying_trajectory_count": 1,
+        "qualified_set_ids": [
+          "320d37cd-c899-5693-afe7-0d8505238836",
+          "aa0025a6-db6d-5112-87c2-9255fa394f26"
+        ],
+        "review_id": "5a7e65ef53aee305b3e044fc09b06a679e10ca5cd811ddd20e9f68f100858a81",
+        "current_action_id": "681373ba-9d97-54e8-9928-b5f9d864de8a",
+        "exercise_id": "psa.ex.barbell_bench_press",
+        "persisted_comparable_exercises": null,
+        "historical_action": {
+          "session_id": 2,
+          "action_id": "9489ceca-74d4-574a-89fa-a433c6f3e43a",
+          "set_uuid": "aa0025a6-db6d-5112-87c2-9255fa394f26",
+          "reps": 8,
+          "started_at": "2026-12-06T10:00:00+08:00"
+        },
+        "on_screen_coverage": null,
+        "on_screen_mapping": "肌群映射尚未审核，暂不能计算直接组和间接组",
+        "original_action_and_group_read_back": true
+      }
+    }
+  },
+  "candidate": {
+    "entrypoint": "app.py",
+    "synthetic_only": true,
+    "baseline": false,
+    "app_checkout_head": "6a2e84cee2b6550b8a1696216102be9ad2a2c8e8",
+    "app_file_sha256": {
+      "app.py": "4f0b539c79fe81711f88f01f3472bde624e219102625a91ef0ee43a1d29dd2a8",
+      "src/healthzip/training/session_review_facts.py": "72deba81bed0601891152136b75c0ec852815e3ff9beab74611072306f170bd6",
+      "src/healthzip/ui/strength_component/workbench.js": "2ab395b5957200eb93d0099c895e935feb5da839265f2a49d059a4e8c6fe4d5b"
+    },
+    "browser": "158.0.8127.18",
+    "results": {
+      "1440": {
+        "cutoff_time": "2026-12-08T01:17:49.936573+00:00",
+        "target_id": "muscle.pectoralis_major",
+        "qualifying_trajectory_count": 1,
+        "qualified_set_ids": [
+          "4f3685b9-4a4c-55a3-b28a-f3a73ccd1d70",
+          "a87bf31a-44bd-5f7a-a961-fb606df98779"
+        ],
+        "review_id": "7cb6f5e83c1b61372c62868f1105d9c39b710b2c75213edc60a3542ce07ca1ca",
+        "current_action_id": "29c6da6a-56c0-589e-bfe8-c19b103938c4",
+        "exercise_id": "psa.ex.barbell_bench_press",
+        "persisted_comparable_exercises": [
+          {
+            "exercise_id": "psa.ex.barbell_bench_press",
+            "exercise_name": "杠铃平板卧推"
+          }
+        ],
+        "historical_action": {
+          "session_id": 2,
+          "action_id": "2ebada51-bdbc-5b1e-a7d0-8edd9416d345",
+          "set_uuid": "a87bf31a-44bd-5f7a-a961-fb606df98779",
+          "reps": 8,
+          "started_at": "2026-12-06T10:00:00+08:00"
+        },
+        "on_screen_coverage": "可比训练记录仅覆盖杠铃平板卧推，肌群层面的证据有限。",
+        "on_screen_mapping": "肌群映射尚未审核，暂不能计算直接组和间接组",
+        "original_action_and_group_read_back": true
+      },
+      "390": {
+        "cutoff_time": "2026-12-08T01:17:55.897710+00:00",
+        "target_id": "muscle.pectoralis_major",
+        "qualifying_trajectory_count": 1,
+        "qualified_set_ids": [
+          "fb8bf440-c96a-588f-9040-8d7df79c62b2",
+          "e5cd4ba6-1014-58a1-8200-e181f0e8e1f3"
+        ],
+        "review_id": "f8f7cb9bb06b6c57fa911e702180c7092a2023174d41783b87e4d5295f62fe43",
+        "current_action_id": "41cf3993-3d53-523f-b651-bcbe854f2e5e",
+        "exercise_id": "psa.ex.barbell_bench_press",
+        "persisted_comparable_exercises": [
+          {
+            "exercise_id": "psa.ex.barbell_bench_press",
+            "exercise_name": "杠铃平板卧推"
+          }
+        ],
+        "historical_action": {
+          "session_id": 2,
+          "action_id": "4f808706-d425-5b50-8051-7cb6e964718a",
+          "set_uuid": "e5cd4ba6-1014-58a1-8200-e181f0e8e1f3",
+          "reps": 8,
+          "started_at": "2026-12-06T10:00:00+08:00"
+        },
+        "on_screen_coverage": "可比训练记录仅覆盖杠铃平板卧推，肌群层面的证据有限。",
+        "on_screen_mapping": "肌群映射尚未审核，暂不能计算直接组和间接组",
+        "original_action_and_group_read_back": true
+      }
+    }
+  },
+  "candidate_identity_note": "Candidate app was launched from the independently staged checkout. The SHA-256 values identify the actual app, review builder and workbench assets under test.",
+  "targeted_pytest": {
+    "passed": 47,
+    "elapsed_seconds": 10.51,
+    "modules": [
+      "tests/training/test_v171_phase3_review_facts.py",
+      "tests/training/test_v171_session_review.py",
+      "tests/training/test_v171_phase4_report_review_reading.py",
+      "tests/training/test_v171_phase5_review_acceptance.py",
+      "tests/integration/test_v171_phase5_design_scenarios.py"
+    ]
+  },
+  "neighboring_browser": {
+    "script": "tests/training/phase3_session_review_browser.py",
+    "browser": "158.0.8127.18",
+    "results": {
+      "responsive_phase3_review": {
+        "status": "passed",
+        "widths": [
+          {
+            "width": 320,
+            "viewport": 288,
+            "document": 288,
+            "body": 288,
+            "bad": [],
+            "outer_page": {
+              "viewport": 320,
+              "document": 320,
+              "body": 320
+            },
+            "main_strength_navigation_reachable": true
+          },
+          {
+            "width": 375,
+            "viewport": 343,
+            "document": 343,
+            "body": 343,
+            "bad": [],
+            "outer_page": {
+              "viewport": 375,
+              "document": 375,
+              "body": 375
+            },
+            "main_strength_navigation_reachable": true
+          },
+          {
+            "width": 390,
+            "viewport": 358,
+            "document": 358,
+            "body": 358,
+            "bad": [],
+            "outer_page": {
+              "viewport": 390,
+              "document": 390,
+              "body": 390
+            },
+            "main_strength_navigation_reachable": true
+          },
+          {
+            "width": 430,
+            "viewport": 398,
+            "document": 398,
+            "body": 398,
+            "bad": [],
+            "outer_page": {
+              "viewport": 430,
+              "document": 430,
+              "body": 430
+            },
+            "main_strength_navigation_reachable": true
+          },
+          {
+            "width": 1440,
+            "viewport": 1248,
+            "document": 1248,
+            "body": 1248,
+            "bad": [],
+            "outer_page": {
+              "viewport": 1440,
+              "document": 1440,
+              "body": 1440
+            },
+            "main_strength_navigation_reachable": true
+          }
+        ]
+      },
+      "P3-01": {
+        "status": "passed",
+        "history_reference": {
+          "correct": 1,
+          "action_instances_with_history": 1,
+          "different_conditions": 0,
+          "matching_reference_missing_from_page": 0
+        },
+        "historical_set_trace": {
+          "correct": 1,
+          "shown_action_references": 1,
+          "matched_original_sets": 3
+        },
+        "new_action_instances": 1,
+        "same_review_after_reload": true,
+        "historical_values": [
+          8,
+          8,
+          7
+        ],
+        "saved_plan_values": [
+          8,
+          8,
+          8
+        ],
+        "no_numeric_option": true
+      },
+      "P3-05-incompatible-only": {
+        "status": "passed",
+        "condition_differences_visible": true,
+        "original_set_traceable": true
+      }
+    }
+  }
+}

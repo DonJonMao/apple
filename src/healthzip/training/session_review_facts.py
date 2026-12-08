@@ -251,11 +251,17 @@ def build_session_review(repo, session, *, cutoff_time, dependencies, knowledge_
                         "original_plan": plan, "goals": action_goals, "clues": clues,
                         "recorded_plan_definition": instance.get("planned") or {}})
     body = prepared["body"]
+    muscle_coverage = _muscle_coverage(service, exposure, goals, cutoff_time)
+    comparable_exercises = {action["exercise_id"]: action["exercise_name"] for action in actions
+                            if series[action["instance_id"]]}
+    muscle_coverage["comparable_exercises"] = [
+        {"exercise_id": exercise_id, "exercise_name": name} for exercise_id, name in comparable_exercises.items()
+    ]
     return {"actions": actions, "goals": goals, "cutoff_time": cutoff_time, "timezone": timezone_name,
             "session_plan_snapshot": session.get("plan_snapshot"), "session_notes": session.get("notes"),
             "session_name": session.get("name"), "plan_recorded_at": session.get("available_at") or session.get("recorded_at"),
             "profile_provenance": personal.get("provenance") or {}, "context_id": context_id,
-            "body": body, "muscle_coverage": _muscle_coverage(service, exposure, goals, cutoff_time),
+            "body": body, "muscle_coverage": muscle_coverage,
             "recent_training": _prior_training(observed, session["id"], cutoff, start),
             "target_registry_version": muscle_target_registry()["registry_version"],
             "outcome_domain_registry_version": outcome_domain_registry()["registry_version"],

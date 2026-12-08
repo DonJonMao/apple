@@ -131,6 +131,7 @@ def test_phase3_one_cutoff_excludes_inputs_inserted_between_three_actions(tmp_pa
         assert review["recent_training"]["session_count"] == 1
         assert review["muscle_coverage"]["coverage"]["eligible_completed_work_parent_sets"] == 3
         assert review["muscle_coverage"]["status"] == "unavailable"
+        assert review["muscle_coverage"]["comparable_exercises"] == []
         next_session = service.session_as_of(draft["id"], cutoff_time=at.isoformat())
         next_review = build_session_review(repo, next_session, cutoff_time=at.isoformat(), dependencies={},
                                            knowledge_root=tmp_path / "no-knowledge")
@@ -251,6 +252,9 @@ def test_phase3_frozen_sleep_pairs_stay_with_each_actions_protocol(tmp_path, mon
     with closing(Repository(tmp_path / "protocol-sleep.sqlite3")) as reopened:
         loaded = session_review.load_review(reopened, plan["id"], review_id)
         assert [action["instance_id"] for action in loaded["actions"]] == exercise_ids
+        assert loaded["muscle_coverage"]["comparable_exercises"] == [
+            {"exercise_id": EXERCISE, "exercise_name": loaded["actions"][0]["exercise_name"]},
+        ]
         for tempo, action in zip(tempos, loaded["actions"], strict=True):
             session_id, record_id, reps, minutes = records[tempo]
             prior, = action["history"]["records"]

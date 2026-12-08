@@ -74,7 +74,7 @@ Phase 4 两项收口及其回归已验收，可以关闭。两轮完整主路径
 | 12.4.2 | 工作台摘要覆盖三动作 | 实际工作台桥接读取平板、上斜、夹胸三项和各自稳定实例身份，顺序与签发快照一致。`test_p5_three_action_review_order_changes_only_before_binding` | 通过 |
 | 12.4.3 | 每动作保留计划和历史重量、单位、次数 | 原计划 `60×8`、`45×10`、`20×12 kg` 和历史 `55×7`、`40×9`、`17.5×11 kg` 均以对应原组身份返回。`test_p5_three_action_review_order_changes_only_before_binding` | 通过 |
 | 12.4.4 | 多目标有明确作用域与歧义显示 | 作用域和优先级可追溯至动作、计划与档案。多个目标未分配时保留可选目标，选择为空。`test_phase3_goals_preserve_scope_priority_default_and_unresolved_states` | 通过 |
-| 12.4.5 | 单动作仍可签发和读取 | 单动作回顾通过正常训练边界绑定，报告可按原 ID 读取，并明确 `no_numerical_options`。`test_report_can_read_a_bound_review_that_had_no_numerical_options` | 通过 |
+| 12.4.5 | 明确胸大肌目标且只有一条合格动作轨迹时说明肌群层面覆盖有限，并可回查原动作 | 复审基准两个视口可回查原动作，页面缺少覆盖提示。修订版两个视口均显示「可比训练记录仅覆盖杠铃平板卧推，肌群层面的证据有限。」并回查同一原场次、动作和原组。冻结签发与读取正例另见 `test_report_can_read_a_bound_review_that_had_no_numerical_options`。[两版浏览器对照](../artifacts/v171_phase5_submission_review/workbench-single-action-review.json) | 通过 |
 | 12.4.6 | 未审核映射仅展示覆盖缺口 | 三动作历史实绩和原计划可读，映射覆盖 `unavailable` 且无定量暴露。`test_p5_three_action_review_order_changes_only_before_binding`、`test_proposals_and_navigation_never_allocate_a_target` | 通过 |
 | 12.4.7 | 开练前重排计划，合法签发更新顺序 | 新回顾的实例顺序为原顺序逆序，计划修订和 review ID 同时更新。`test_p5_three_action_review_order_changes_only_before_binding` | 通过 |
 | 12.4.8 | 重排后旧回顾身份及内容保留 | 按旧 review ID 回读的对象与原签发逐字段一致，新旧两个签发各有身份。`test_p5_three_action_review_order_changes_only_before_binding`、`test_p3_08_idempotent_requests_and_explicit_refresh_keep_both_versions` | 通过 |
