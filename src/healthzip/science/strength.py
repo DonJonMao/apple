@@ -78,7 +78,7 @@ def completed_work_parent_groups(rows):
     }
 
 
-def reference_rows(rows: list[dict], context: dict) -> list[dict]:
+def reference_rows(rows: list[dict], context: dict, *, conflicts=None) -> list[dict]:
     from healthzip.training.reference import FIRST_POLICIES, specialist_policy_allows
 
     selected = []
@@ -95,6 +95,9 @@ def reference_rows(rows: list[dict], context: dict) -> list[dict]:
     for row in selected:
         groups[(analysis_task(row)["task_id"], row.get("session_id"))].append(row)
     # Multiple contradictory reference assignments do not silently choose best.
+    if conflicts is not None:
+        conflicts.extend(row for (_, session), items in groups.items() if session is not None and len(items) > 1
+                         for row in items)
     return [items[0] for (_, session), items in groups.items() if session is not None and len(items) == 1]
 
 

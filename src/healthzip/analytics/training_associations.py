@@ -20,7 +20,7 @@ from healthzip.science.state import physiology_stream_key, record_conditions, st
 from .body_metrics import _metadata, analyze_body_metric, change_layers
 from .sleep_strength import build_sleep_strength
 
-VERSION = "training-body-associations-1.1.0"
+VERSION = "training-body-associations-1.2.0"
 PHYSIOLOGY = {
     "resting_heart_rate_bpm": ("resting_heart_rate_before_strength", "count/min", None),
     "hrv_sdnn_ms": ("sdnn_before_strength", "ms", "SDNN"),
@@ -98,37 +98,56 @@ def _source_record(row):
 
 def _reference_outcomes(observations, window):
     """Retain at most one distinct reference for each declared session and endpoint."""
-    candidates = defaultdict(dict)
-    begin, stop = instant(window.start), min(instant(window.end), instant(window.cutoff_time))
+    candidates, exclusions = defaultdict(list), []
+    cutoff = instant(window.cutoff_time)
+    begin, stop = instant(window.start), min(instant(window.end), cutoff)
     for row in observations:
         at, visible = _time(row.get("event_end")), _time(row.get("available_at"))
         start = _time(row.get("session_started_at"))
         sid, series = row.get("session_id"), row.get("outcome_series_id")
-        identity = _first(row, ("record_id", "source_record_id"))
-        if (identity is None or sid is None or not series or start is None or at is None
-                or not begin <= at < stop or at < start or visible is None
-                or visible > instant(window.cutoff_time) or finite(row.get("value")) is None):
+        # record_id is the stable work-set reference used by report trajectories.
+        # source_record_id addresses the original storage row, not that reference.
+        identity = row.get("record_id")
+        if at is not None and not begin <= at < stop:
             continue
-        candidates[(series, str(sid))][str(identity)] = row
-    outcomes, exclusions = [], []
+        reason = None
+        if not identity or sid is None or not series:
+            reason = "reference_original_identity_missing"
+        elif start is None or at is None or at < start:
+            reason = "reference_training_time_unverified"
+        elif visible is None or visible > cutoff:
+            reason = "reference_not_visible_at_report_cutoff"
+        elif finite(row.get("value")) is None:
+            reason = "reference_outcome_value_missing"
+        if reason:
+            exclusions.append({"session_id": sid, "outcome_series_id": series, "record_id": identity,
+                               "source_record_id": row.get("source_record_id"), "reason": reason})
+            continue
+        group = candidates[(series, str(sid))]
+        if row not in group:
+            group.append(row)
+    outcomes = []
     for (series, sid), candidates_in_session in sorted(candidates.items()):
         if len(candidates_in_session) != 1:
             exclusions.append({"session_id": sid, "outcome_series_id": series,
-                               "source_record_ids": sorted(candidates_in_session),
+                               "record_ids": sorted({str(candidate["record_id"]) for candidate in candidates_in_session}),
+                               "source_record_ids": sorted({str(candidate["source_record_id"]) for candidate in
+                                                            candidates_in_session if candidate.get("source_record_id") is not None}),
                                "reason": "multiple_references_for_same_session_and_outcome"})
             continue
-        row = next(iter(candidates_in_session.values()))
+        row = candidates_in_session[0]
         outcomes.append({
             "session_id": sid, "training_started_at": row["session_started_at"],
             "outcome_series_id": series, "exercise_id": row.get("exercise_id"),
             "exercise_definition_version": row.get("exercise_definition_version"),
             "observed_at": row["event_end"], "available_at": row["available_at"],
             "value": finite(row["value"]), "unit": row.get("outcome_unit"),
-            "record_id": _first(row, ("source_record_id", "record_id")),
+            "record_id": row["record_id"], "source_record_id": row.get("source_record_id"),
             "source_event_id": row.get("source_event_id"), "revision": row.get("revision"),
             "measurement_mode": row.get("measurement_mode"),
             "condition_key": row.get("condition_key"), "normalized_load": row.get("normalized_load"),
-            "normalized_unit": row.get("normalized_unit"),
+            "normalized_unit": row.get("normalized_unit"), "protocol": row.get("protocol"),
+            "set_position": row.get("set_position"),
             **{key: row.get(key) for key in TRAINING_CONDITIONS},
         })
     return outcomes, exclusions
@@ -200,22 +219,56 @@ def _physiology_pairs(repo, outcomes, window, sources, specs):
     return points, rejected
 
 
-def _sleep_pairs(metric, outcomes):
+def _sleep_pair_exclusion(group, row, outcome, window):
+    if not outcome:
+        return "sleep_work_set_reference_not_selected"
+    started = _time(row.get("training_started_at"))
+    ended = _time(row.get("sleep_end"))
+    if (started is None or ended is None or ended >= started or ended <= started - timedelta(hours=24)
+            or started != _time(outcome["training_started_at"])):
+        return "sleep_episode_did_not_end_strictly_before_training"
+    visible = _time(row.get("sleep_available_at"))
+    if ((visible is not None and visible > instant(window.cutoff_time))
+            or (row.get("known_before_training") is True and (visible is None or visible > started))):
+        return "sleep_exposure_visibility_does_not_match_cutoff"
+    for field in ("source_record_id", "revision"):
+        if row.get(field) is not None and outcome.get(field) is not None and str(row[field]) != str(outcome[field]):
+            return "sleep_work_set_revision_mismatch"
+    # Daily reporting and protocol analysis hash conditions under separate
+    # contracts. Exact work-set identity and version bind the physical facts.
+    for observed, selected in (("position", "set_position"), ("reference_protocol", "protocol")):
+        expected = group.get(observed)
+        if expected is not None and outcome.get(selected) is not None and expected != outcome[selected]:
+            return "sleep_reference_training_protocol_mismatch"
+    if group.get("load") is not None and outcome.get("normalized_load") is not None and (
+            group["load"], group.get("load_unit")) != (outcome["normalized_load"], outcome.get("normalized_unit")):
+        return "sleep_reference_training_load_mismatch"
+    if row.get("reps") is not None and finite(row["reps"]) != outcome["value"]:
+        return "sleep_work_set_recorded_repetitions_mismatch"
+    return None
+
+
+def _sleep_pairs(metric, outcomes, window):
     value = (metric or {}).get("value") or {}
-    selected = {(row["session_id"], str(row["record_id"])): row for row in outcomes}
-    pairs, temporal_exclusions = [], []
+    selected = defaultdict(list)
+    for outcome in outcomes:
+        selected[(outcome["session_id"], str(outcome["record_id"]))].append(outcome)
+    pairs, exclusions = [], []
     for group in value.get("groups", ()):
         for row in group["rows"]:
-            started = _time(row["training_started_at"])
-            ended = _time(row["sleep_end"])
-            found = [selected[(str(row["session_id"]), str(ref))]
-                     for ref in row["record_refs"] if (str(row["session_id"]), str(ref)) in selected]
-            if len(found) != 1:
-                continue
-            outcome = found[0]
-            if started is None or ended is None or ended >= started or started != _time(outcome["training_started_at"]):
-                temporal_exclusions.append({"session_id": row["session_id"],
-                    "reason": "sleep_episode_did_not_end_strictly_before_training"})
+            refs = {str(ref) for ref in row.get("record_refs", ()) if ref}
+            sid = str(row["session_id"])
+            found = [outcome for ref in refs for outcome in selected.get((sid, ref), ())]
+            outcome = found[0] if len(found) == 1 else None
+            if not refs:
+                reason = "sleep_work_set_reference_missing"
+            elif len(refs) != 1 or len(found) > 1:
+                reason = "sleep_work_set_reference_ambiguous"
+            else:
+                reason = _sleep_pair_exclusion(group, row, outcome, window)
+            if reason:
+                exclusions.append({"session_id": row["session_id"], "record_refs": sorted(refs),
+                                   "sleep_episode_id": row.get("sleep_episode_id"), "reason": reason})
                 continue
             pairs.append({"outcome": outcome, "temporal_precedence": True,
                 "available_before_outcome": row.get("known_before_training"),
@@ -235,22 +288,32 @@ def _sleep_pairs(metric, outcomes):
                    if pair["exposure"]["reference_position"] == "typical"]
         reference = median(typical) if typical else None
         previous_typical = {}
+        latest_typical = None
         for pair in sorted(rows, key=lambda item: instant(item["outcome"]["training_started_at"])):
             exposure = pair["exposure"]
             eligible = (reference is not None and exposure["classification"] == "main"
                         and exposure["complete"] is True and exposure["reference_position"] == "shorter")
             pair["comparison_support"] = eligible and pair["outcome"]["value"] < reference
-            if eligible and pair["outcome"]["value"] >= reference:
-                pair["comparison_counterexample"] = "shorter_sleep_without_lower_performance"
+            if eligible:
+                pair["comparison_reference"] = {"median_repetitions": reference, "typical_session_count": len(typical)}
+                if not pair["comparison_support"]:
+                    pair["comparison_counterexample"] = "shorter_sleep_without_lower_performance"
+                if latest_typical and (
+                    (pair["outcome"]["value"] < latest_typical["outcome"]["value"]) == pair["comparison_support"]
+                ):
+                    pair["comparison_previous"] = {key: latest_typical[key] for key in (
+                        "outcome", "exposure", "available_before_outcome")}
             if (exposure["classification"] == "main" and exposure["complete"] is True
                     and exposure["reference_position"] == "typical"):
                 previous = previous_typical.get(exposure["value"])
                 if previous and pair["outcome"]["value"] < previous["outcome"]["value"]:
                     pair["comparison_counterexample"] = "lower_performance_with_same_sleep_duration"
-                    pair["comparison_previous"] = {"outcome": previous["outcome"], "exposure": previous["exposure"]}
+                    pair["comparison_previous"] = {key: previous[key] for key in (
+                        "outcome", "exposure", "available_before_outcome")}
                 previous_typical[exposure["value"]] = pair
+                latest_typical = pair
             selected_pairs.append(pair)
-    return selected_pairs, [*value.get("exclusions", ()), *temporal_exclusions]
+    return selected_pairs, [*value.get("exclusions", ()), *exclusions]
 
 
 def _body_point(raw, processed, metric, protocol, zone):
@@ -561,7 +624,9 @@ def build_body_training_associations(repo, *, window_start, window_end, cutoff_t
 
         session_context = common_context(strength, (sleep_strength.get("value") or {}).get("sleep_episodes", ()),
                                          (), timezone_name, sessions=sessions)
-    sleep_pairs, sleep_exclusions = _sleep_pairs(sleep_strength, outcomes)
+    sleep_outcomes = [row for row in outcomes if row["measurement_mode"] == "repetitions"
+                      and row["unit"] in {"repetitions", "reps", "次"}]
+    sleep_pairs, sleep_exclusions = _sleep_pairs(sleep_strength, sleep_outcomes, window)
     physiology_pairs, physiology_exclusions = _physiology_pairs(repo, outcomes, window, source_filter, specs)
     action_ids, action_sessions = _comparable_actions(action_profiles, window)
     reviewed = _reviewed_exposures(muscle_exposures, window)
@@ -579,7 +644,7 @@ def build_body_training_associations(repo, *, window_start, window_end, cutoff_t
     for key, spec in specs.items():
         if key == "sleep_before_strength":
             output.append(_relationship(spec, window, pairs=sleep_pairs, exclusions=[*reference_exclusions, *sleep_exclusions],
-                                        outcome_count=len(outcomes)))
+                                        outcome_count=len(sleep_outcomes)))
         elif key in {value[0] for value in PHYSIOLOGY.values()}:
             output.append(_relationship(spec, window, pairs=physiology_pairs[key],
                 exclusions=[*reference_exclusions, *physiology_exclusions[key]], outcome_count=len(outcomes)))

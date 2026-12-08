@@ -20,7 +20,8 @@ from healthzip.analytics.body_metrics import (
     workout_heart_rows,
 )
 from healthzip.science.body_catalog import METRIC_CATALOG
-from healthzip.science.contracts import Window, canonical_hash, instant
+from healthzip.science.contracts import Window, canonical_hash, finite, instant
+from healthzip.science.semantics import flatten_record
 from healthzip.science.state import local_date_domain, observed_sleep_episodes
 from healthzip.training.service import TrainingService
 
@@ -304,9 +305,12 @@ def _training_context(events, rows):
 
 def strength_facts(rows, events, windows, cutoff_time, *, separate_protocols=False):
     """Reuse canonical physical identity and all original set positions."""
+    from healthzip.analytics.training_performance import ENDPOINTS, _series
+
+    from .report_reading import outcome_unit_label, rir_label, rir_present, within_period_outcome
+
     ordinary = ordinary_review([r for r in rows if not r.get("conflicted")],
         {"start": windows[0]["start"], "end": cutoff_time}, separate_protocols=separate_protocols)
-    from .report_reading import rir_label, rir_present
     context = _training_context(events, rows)
     raw_by_ref = {row["set_uuid"]: row for row in rows}
     output, transitions = [], []
@@ -314,21 +318,35 @@ def strength_facts(rows, events, windows, cutoff_time, *, separate_protocols=Fal
         by_load = defaultdict(list)
         for p in group["points"]:
             raw_point = raw_by_ref.get(p["record_id"], {})
+            mode = p["physical_condition"].get("measurement_mode") or "repetitions"
+            field, _ = ENDPOINTS.get(mode, (None, None))
             point = {**p, **{key: raw_point.get(key) for key in ("rpe", "rpe_scale", "effort_protocol",
                 "condition", "revision", "stop_reason", "quality_status")},
                 **context.get(p["record_id"], {}), "occurred_at": p["date"],
                 "date": instant(p["date"]).astimezone(ZoneInfo(windows[0]["timezone"])).date().isoformat(),
-                "value": p["reps"], "record_refs": [p["record_id"]],
+                "value": finite(p.get(field)), "record_refs": [p["record_id"]],
                 "comparison_eligible": p["record_id"] not in group["unpaired_record_ids"]}
+            if mode != "repetitions":
+                _, outcome = _series(flatten_record(raw_point))
+                reasons = outcome["reason_codes"]
+                if reasons:
+                    point.update(comparison_eligible=False, outcome_limitations=reasons)
             point["prior_work_exercises"] = sorted({raw_by_ref[ref].get("exercise_name") or raw_by_ref[ref].get("exercise_id") or "名称未记录"
                 for ref in point.get("prior_set_refs", []) if ref in raw_by_ref and raw_by_ref[ref].get("set_type") == "work"})
-            by_load[(p["load"], p["unit"])].append(point)
+            by_load[(p["load"], p["unit"], mode)].append(point)
         for left, right in zip(group["points"], group["points"][1:]):
             if left["load"] != right["load"]:
+                mode = left["physical_condition"].get("measurement_mode") or "repetitions"
+                field, endpoint_unit = ENDPOINTS.get(mode, (None, None))
+                display_unit = outcome_unit_label(endpoint_unit)
+                old, new = left.get(field), right.get(field)
+                explanation = ("不据次数下降宣布退步" if mode == "repetitions" else "仅在同负荷和相同条件下比较表现")
                 transitions.append({"exercise": group["exercise"], "position": group["position"],
                     "load_basis": group["load_basis"], "before": left, "after": right,
-                    "summary": f"{group['exercise']}：{left['recorded_load']} {left['recorded_unit']} × {left['reps']} → {right['recorded_load']} {right['recorded_unit']} × {right['reps']}；RIR {rir_label(left)} → {rir_label(right)}。负荷已变，继续核对新负荷的重复完成情况，不据次数下降宣布退步。"})
-        for (load, unit), points in by_load.items():
+                    "summary": f"{group['exercise']}：{left['recorded_load']} {left['recorded_unit']} × {old if old is not None else '未记录'} → {right['recorded_load']} {right['recorded_unit']} × {new if new is not None else '未记录'} {display_unit}；RIR {rir_label(left)} → {rir_label(right)}。负荷已变，继续核对新负荷的重复完成情况，{explanation}。"})
+        for (load, unit, mode), points in by_load.items():
+            outcome_unit = "次" if mode == "repetitions" else ENDPOINTS.get(mode, (None, None))[1]
+            display_unit = outcome_unit_label(outcome_unit)
             eligible = [p for p in points if p["comparison_eligible"] and p["value"] is not None]
             periods = []
             for bounds in windows:
@@ -343,20 +361,24 @@ def strength_facts(rows, events, windows, cutoff_time, *, separate_protocols=Fal
             protocol = group.get("protocol") or {}
             if protocol.get("tempo"):
                 label += f" · 节奏 {protocol['tempo']}"
-            trajectory = describe_trajectory(periods, label=label, unit="次")
+            trajectory = describe_trajectory(periods, label=label, unit=display_unit)
             comparison = _comparison(periods, eligible, windows[-1]["start"])
             limits = list(group["limitations"])
-            if any(not rir_present(p) for p in points):
+            if mode != "repetitions":
+                limits.extend(dict.fromkeys(reason for p in points for reason in p.get("outcome_limitations", [])))
+            elif any(not rir_present(p) for p in points):
                 limits.append("缺 RIR 仍可报告同重量次数，无法确定努力程度相同。")
-            summary = trajectory["summary"] + _period_text(comparison, "次")
+            summary = ((trajectory["summary"] if mode == "repetitions" else f"{label}。" + within_period_outcome(chosen, outcome_unit))
+                       + _period_text(comparison, display_unit))
             if periods[-1]["session_count"] == 1:
                 summary += "本期只有 1 场可比训练，这个值只代表该场，不能概括整期水平。"
-            if not eligible:
+            if not eligible and mode == "repetitions":
                 summary = f"{label}保留 {len(points)} 条真实记录；器械、条件或同场组位未能唯一配对，不判断长期方向。"
             output.append({"series_id": canonical_hash([VERSION, group["series_id"], load, unit]),
                 "title": label, "exercise": group["exercise"], "exercise_id": group["exercise_id"], "condition_key": group["condition_key"],
                 "position": group["position"], "set_type": group["set_type"], "load": load,
-                "load_basis": group["load_basis"], "unit": "次", "summary": summary,
+                "load_basis": group["load_basis"], "unit": outcome_unit, "summary": summary,
+                **({"measurement_mode": mode} if mode != "repetitions" else {}),
                 **({"protocol": protocol} if separate_protocols else {}),
                 "points": points, "periods": periods, "comparison": comparison, "trajectory": trajectory,
                 "condition_known": group["condition_known"], "session_count": len({p["session_id"] for p in points}),
@@ -508,6 +530,8 @@ def common_context(strength, episodes, subjective, timezone_name, *, body=(), se
                 "exercise_position": point.get("exercise_position"),
                 "prior_completed_work_sets": point.get("prior_completed_work_sets"),
                 "prior_set_refs": point.get("prior_set_refs", [])})
+        if series.get("measurement_mode", "repetitions") != "repetitions":
+            continue
         eligible = [p for p in series["points"] if p.get("value") is not None
                     and p.get("comparison_eligible") and series["condition_known"]]
         contrasts = []

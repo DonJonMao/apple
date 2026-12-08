@@ -13,6 +13,11 @@ def condition_label(reason):
         "rir_missing_effort_unknown": "RIR缺失，努力程度未知", "set_position_unknown": "组位未记录",
         "set_type_unknown": "工作组或热身组类型未记录", "training_instance_unknown": "训练或动作实例身份未记录",
         "duplicate_same_condition_position_in_session_no_unique_pair": "同场相同组位有重复实例，未自动选配",
+        "outcome_series_condition_or_protocol_unknown": "训练条件或测量协议未完整记录",
+        "outcome_series_quality_restricted_or_unknown": "动作质量受限或未确认",
+        "outcome_series_observation_restricted": "疼痛或动作技术限制",
+        "outcome_series_measurement_missing": "没有可用的实际结局读数",
+        "outcome_series_load_unknown": "实际负荷口径不足",
     }
     return labels.get(reason, "尚未定义的条件项（" + str(reason) + "）")
 

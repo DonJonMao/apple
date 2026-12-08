@@ -802,6 +802,12 @@ def _trajectory_records(repo, report, state, key, series_id):
         st.caption(detail["limitation"])
     if series.get("summary"):
         st.write(series["summary"])
+    if series.get("measurement_mode") in {"duration", "distance"}:
+        from healthzip.workflows.presentation import condition_label
+
+        for reason in series.get("limitations", []):
+            if reason.startswith("outcome_series_"):
+                st.caption(condition_label(reason))
     if series.get("periods"):
         with st.expander("查看该轨迹的全部冻结窗口"):
             st.dataframe([{name: window[name] for name in ("start", "end", "observed_end", "value", "n", "session_count")
@@ -822,7 +828,7 @@ def _trajectory_records(repo, report, state, key, series_id):
                     st.write("保存的轨迹点 " + format_measurement(point["value"], series.get("unit")))
             elif detail.get("kind") == "strength" or row.get("set_uuid"):
                 _work_record(row, zone)
-                if series.get("daily_original_records") and row.get("revision") is not None:
+                if (series.get("daily_original_records") or series.get("measurement_mode") in {"duration", "distance"}) and row.get("revision") is not None:
                     st.caption(f"原组修订 {row['revision']}")
             elif detail.get("kind") == "activity":
                 _activity_record(row, zone, series, item.get("point") or {})
@@ -832,7 +838,7 @@ def _trajectory_records(repo, report, state, key, series_id):
                     revision = row.get("source_revision_id")
                     reference = f"原始身体记录 {item['record_ref']}"
                     st.caption(reference + (f" · 修订 {revision}" if revision is not None else ""))
-            if report.get("period") == "day" and row and not detail_args.get("record_ref"):
+            if (report.get("period") == "day" or series.get("measurement_mode") in {"duration", "distance"}) and row and not detail_args.get("record_ref"):
                 location = {"series": series_id, "record": item["record_ref"]}
                 if item.get("date"):
                     location["series_day"] = item["date"]

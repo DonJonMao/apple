@@ -519,8 +519,10 @@ def build_report_finding_links(multi):
     index = {**strength, **body}
     groups = multi.get("reading_strength_groups") or [
         {"statement": series.get("summary"), "series_ids": [identity]} for identity, series in strength.items()]
-    targets = (multi.get("training_report_summary") or {}).get("findings", [])
-    groups = [*groups[:1], *targets, *groups[1:]] if groups else targets
+    current = (multi.get("training_report_summary") or {}).get("findings", [])
+    actions = [entry for entry in current if entry.get("kind") == "current_action"]
+    targets = [entry for entry in current if entry.get("kind") != "current_action"]
+    groups = [*groups[:1], *targets[:1], *actions, *targets[1:], *groups[1:]]
     groups = [*groups, *({"statement": series.get("summary"), "series_ids": [identity]} for identity, series in body.items())]
     links = []
     for group in groups:
@@ -528,6 +530,13 @@ def build_report_finding_links(multi):
         identities = [identity for identity in group.get("series_ids", []) if identity in index]
         if not statement or not identities:
             continue
+        if locations := group.get("series_locations"):
+            ordered = [sid for sid in identities if sid in locations]
+            if ordered:
+                links.append({"statement": statement, "series_ids": ordered,
+                              "series_labels": {sid: _series_directory_label(index[sid]) for sid in ordered},
+                              "series_locations": locations, **locations[ordered[0]]})
+                continue
         # The strength statement's representative position is first, the same
         # position used by strength_findings. It supplies exact drilldown.
         first = index[identities[0]].get("points", [])

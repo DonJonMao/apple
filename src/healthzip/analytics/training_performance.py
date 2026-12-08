@@ -162,6 +162,7 @@ def _source_event(row):
 
 
 def _point(row, task, series, goal):
+    """Keep the stable work-set reference, storage row, event and revision separate."""
     mode = row["measurement_mode"]
     field, unit = ENDPOINTS[mode]
     raw_actual = row.get("actual") or {}
@@ -524,11 +525,24 @@ def _reference_observations(inventory, rows, goals, exclusions):
     context = {"reference_inventory": inventory}
     explicit_candidates = [row for row in candidates
                            if (row.get("reference_selection") or {}).get("origin") == "user_explicit"]
-    explicit = reference_rows(explicit_candidates, context)
-    by_explicit = {(_exercise_key(row), row.get("session_id")) for row in explicit}
-    for row in explicit + [row for row in reference_rows(candidates, context)
-                           if (_exercise_key(row), row.get("session_id")) not in by_explicit]:
-        by_session[(_exercise_key(row), row.get("session_id"))].append(row)
+    def scope(row):
+        return _exercise_key(row), row.get("session_id")
+
+    explicit_conflicts = []
+    explicit = reference_rows(explicit_candidates, context, conflicts=explicit_conflicts)
+    explicit_scopes = {scope(row) for row in explicit + explicit_conflicts}
+    fallback_conflicts = []
+    fallback = reference_rows([row for row in candidates if scope(row) not in explicit_scopes],
+                              context, conflicts=fallback_conflicts)
+    conflicts = explicit_conflicts + fallback_conflicts
+    ambiguous = {scope(row) for row in conflicts}
+    exclusions.extend({"record_id": _record_id(row), "source_record_id": row.get("id"),
+                       "source_event_id": _source_event(row), "revision": row.get("revision"),
+                       "reason_codes": ["multiple_prospective_references_for_exercise_session"]}
+                      for row in conflicts)
+    for row in explicit + fallback:
+        if scope(row) not in ambiguous:
+            by_session[scope(row)].append(row)
     selected = []
     for nominated in by_session.values():
         if len(nominated) != 1:

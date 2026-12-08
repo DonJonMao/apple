@@ -1,5 +1,6 @@
 """Reading labels preserve the exact meaning of frozen observations."""
 from collections import defaultdict
+from zoneinfo import ZoneInfo
 
 from healthzip.science.contracts import canonical_hash, instant
 
@@ -27,9 +28,19 @@ def _current_report_explanations(longitudinal, current_sessions, bounds):
     def describe(pair):
         outcome, exposure = pair["outcome"], pair["exposure"]
         day = instant(outcome["observed_at"]).astimezone(ZoneInfo(bounds["timezone"])).date()
-        unit = {"reps": "次", "s": "秒", "m": "米"}.get(outcome.get("unit"), outcome.get("unit") or "")
-        when = "训练前已可见" if pair.get("available_before_outcome") else "训练前的可见时间未能核实"
+        unit = {"repetitions": "次", "reps": "次", "s": "秒", "m": "米"}.get(outcome.get("unit"), outcome.get("unit") or "")
+        visibility = pair.get("available_before_outcome")
+        when = ("训练前已可见" if visibility is True else "训练时尚不可见，现为回顾观测" if visibility is False
+                else "训练前的可见时间未能核实")
         return f"{day} 睡眠 {number(exposure['value'])} 分钟，固定条件实际 {number(outcome['value'])} {unit}，{effort(outcome)}；{when}。"
+
+    def compare(pair):
+        previous = pair.get("comparison_previous")
+        reference = pair.get("comparison_reference")
+        earlier = "对照记录为 " + describe(previous) if previous else ""
+        typical = (f"同条件下，{reference['typical_session_count']} 场通常睡眠的实际次数中位数为 "
+                   f"{number(reference['median_repetitions'])} 次。" if reference else "")
+        return describe(pair) + earlier + typical
 
     if not current_sessions:
         return []
@@ -39,31 +50,89 @@ def _current_report_explanations(longitudinal, current_sessions, bounds):
     if sleep.get("relationship_basis") == "time_ordered_pairs":
         support = next((pair for pair in sleep.get("supporting_observations", ()) if elapsed(pair)), None)
         if support:
-            lines.append("先后观察中有一条与较短睡眠和较低次数同时出现的线索。" + describe(support))
+            lines.append("一条观察记录了较短睡眠和较低次数。" + compare(support))
         by_reason = {}
         for pair in sleep.get("contradictory_observations", ()):
             if elapsed(pair):
                 by_reason.setdefault(pair.get("comparison_counterexample"), pair)
         for reason, wording in (("shorter_sleep_without_lower_performance", "反例记录了较短睡眠，同条件次数未减少。"),
-                                ("lower_performance_with_same_sleep_duration", "反例记录了同条件次数减少，睡眠时长与上次相同。")):
+                                ("lower_performance_with_same_sleep_duration", "反例记录了两次睡眠时长相同，同条件次数减少。")):
             if pair := by_reason.get(reason):
-                lines.append(wording + describe(pair))
+                lines.append(wording + compare(pair))
     if not lines:
         lines.append("本期缺少足以解释次数变化的同条件睡眠对照。遗漏的 RIR、组前休息和顺序会影响比较。")
     elif any("未记录" in line or "至少" in line for line in lines):
         lines.append("RIR 缺失或只有范围的记录仍保留；实际努力程度能否比较有待核对。")
+    fact = next((item for item in longitudinal.get("body_training_associations", ())
+                 if item["relationship_id"] == "sleep_before_strength"), {})
+    paired = {str(pair["outcome"]["session_id"]) for series in fact.get("series", ())
+              for pair in series.get("pairs", ()) if elapsed(pair)}
+    if paired:
+        lines.insert(0, f"本期有 {len(paired)} 场同条件训练可核对前置睡眠。配对描述保留组前休息、动作顺序和努力程度的限制。")
     return lines
+
+
+def _period_outcome_points(series, current_records, zone):
+    points = [(instant(point["event_end"]), point) for point in series["points"]
+              if str(point["record_id"]) in current_records and point.get("value") is not None]
+    points.sort(key=lambda item: (item[0], str(item[1]["record_id"])))
+    return [(at.astimezone(zone).date().isoformat(), point) for at, point in points]
+
+
+def _period_comparison(points):
+    dates = {day for day, _ in points}
+    sessions = {point["session_id"] for _, point in points}
+    return len(dates) >= 2 and len(sessions - {None}) >= 2
+
+
+def _period_outcome_reading(exercise, series, points):
+    from .report_catalog import performance_series_reading
+
+    first_day, first = points[0]
+    last_day, last = points[-1]
+    recorded_loads = {(point.get("recorded_load"), point.get("recorded_load_unit")) for _, point in points}
+    if series.get("load_basis") == "bodyweight_no_external":
+        load_label = "无外加负荷"
+    elif len(recorded_loads) == 1 and first.get("recorded_load") is not None:
+        load_label = f"{number(first['recorded_load'])} {first.get('recorded_load_unit') or '单位未记录'}"
+    else:
+        load_label = f"{number(series['normalized_load'])} {series.get('normalized_unit') or '单位未记录'}"
+    unit = outcome_unit_label(series["outcome_unit"])
+    scope = f"{exercise} · 本期 {load_label} · 原第 {first['set_position']} 组 · "
+    if not _period_comparison(points):
+        samples = "、".join(f"{day} {number(point['value'])} {unit}" for day, point in points[:3])
+        if len(points) > 3:
+            samples += f"等 {len(points)} 条"
+        return scope + samples + "，可比日期或场次不足。"
+
+    changes = {right["value"] - left["value"] for (_, left), (_, right) in zip(points, points[1:])}
+    up, down = any(change > 0 for change in changes), any(change < 0 for change in changes)
+    direction = ("观察值有升有降" if up and down else "观察值上升" if up else
+                 "观察值下降" if down else "多次可比训练未见明确进步")
+    compared_dates = f"{first_day} 至 {last_day}"
+    if len(points) > 2:
+        compared_dates += f"（{len(points)} 条记录，首末值）"
+    value = f"{number(first['value'])}→{number(last['value'])} {unit}"
+    reading = performance_series_reading(series)
+    if len(points) == len(series["points"]) and reading:
+        limitations = "，" + "，".join(reading[1:])
+    elif series.get("reliability_status") != "applicable":
+        limitations = "，缺少同协议误差依据"
+    else:
+        limitations = "，模型和误差界限另见标明完整范围的轨迹"
+    return f"{scope}{compared_dates} · {value}，{direction}{limitations}。"
 
 
 def build_training_report_summary(calendar, windows, longitudinal, strength):
     """Freeze bounded reading lines and exact representative links at signing."""
-    from .report_catalog import PERFORMANCE, TARGET_PERFORMANCE, performance_series_reading
+    from .report_catalog import TARGET_PERFORMANCE
 
     periods = calendar["periods"]
     current = periods[-1]
     counts = current["training"]
     current_records = set(map(str, counts["work_set_ids"]))
     current_sessions = set(map(str, counts["actual_session_ids"]))
+    zone = ZoneInfo(current["window"]["timezone"])
     exposure = current["exposure"]
     denominator = exposure["coverage"]["eligible_completed_work_parent_sets"]
     lines = [f"本期实际力量训练 {counts['actual_session_count']} 场，分布于 {counts['actual_training_day_count']} 个训练日。"]
@@ -85,51 +154,76 @@ def build_training_report_summary(calendar, windows, longitudinal, strength):
     def in_current(action):
         return current_records.intersection(map(str, action["source_record_ids"]))
 
-    actions = sorted((item for item in longitudinal["action_performance_profiles"] if in_current(item)),
-                     key=lambda item: (-len(in_current(item)), item["exercise"], item["exercise_id"]))
-    distinct = {}
-    for action in actions:
-        distinct.setdefault(action["exercise_id"], action)
-    unique = list(distinct.values())
-    included = [action for action in unique if action.get("outcome_series")]
+    actions = defaultdict(list)
+    for action in longitudinal["action_performance_profiles"]:
+        if records := in_current(action):
+            actions[action["exercise_id"]].append((action, records))
+    unique = []
+    for exercise_id, group in actions.items():
+        tracks = [(series, points) for action, _ in group for series in action["outcome_series"]
+                  if (points := _period_outcome_points(series, current_records, zone))]
+        unique.append({"id": exercise_id, "name": min(action["exercise"] for action, _ in group),
+                       "work_set_count": sum(len(refs) for _, refs in group), "tracks": tracks})
+    unique.sort(key=lambda action: (-action["work_set_count"], action["name"], action["id"]))
+    included = [action for action in unique if action["tracks"]]
     if unique:
-        lines.append(f"本期共记录 {len(unique)} 个独立动作，其中 {len(included)} 个有可核对的参考轨迹。")
-    for action in (included + [item for item in unique if not item.get("outcome_series")])[:3]:
-        label = PERFORMANCE.get(action["state"], "分条件保留观察值")
-        count = len(in_current(action))
-        series = (action["outcome_series"] or [{}])[0]
-        reading = performance_series_reading(series)
-        scope = f"本期 {count} 个工作组，显示范围内 {action['observation_session_count']} 场有适用参考。"
-        lines.append(f"{action['exercise']} · {label}。" + scope + ("" if not reading else "，".join(reading) + "。"))
+        lines.append(f"本期共记录 {len(unique)} 个独立动作，其中 {len(included)} 个本期有可核对的参考轨迹。")
 
     findings = []
+    ids_by_ref = defaultdict(list)
     if unique:
-        from healthzip.training.ontology import muscle_target_registry
-
-        names = {row["target_id"]: row["label_zh"] for row in muscle_target_registry()["entities"]}
-        ids_by_ref = defaultdict(list)
         for item in strength:
             for point in item["points"]:
                 for ref in point.get("record_refs", ()):
                     if str(ref) in current_records:
-                        ids_by_ref[str(ref)].append(item["series_id"])
+                        ids_by_ref[str(ref)].append((item["series_id"], point))
+    for action in (included + [item for item in unique if not item["tracks"]])[:3]:
+        name, count, selected = action["name"], action["work_set_count"], action["tracks"]
+        if not selected:
+            lines.append(f"{name} · 本期 {count} 个实际工作组，可比参考尚不足。")
+            continue
+        lines.append(f"{name} · 本期 {count} 个实际工作组，以下按相同条件分别列出。")
+        ordered = sorted(selected, key=lambda row: (-len(row[1]), row[1][0][0], row[0]["outcome_series_id"]))
+        for series, points in ordered[:3]:
+            statement = _period_outcome_reading(name, series, points)
+            lines.append(statement)
+            first, last = points[0][1], points[-1][1]
+            last_ref = str(last["record_id"])
+            if destinations := ids_by_ref[last_ref]:
+                sid, anchor = min(destinations, key=lambda row: row[0])
+                findings.append({"statement": statement, "kind": "current_action", "series_ids": [sid],
+                    "series_locations": {sid: {"date": anchor["date"], "session_id": anchor["session_id"],
+                                              "record_ref": last_ref}},
+                    "outcome_series_id": series["outcome_series_id"],
+                    "reference_group_ids": [str(first["record_id"]), last_ref] if first is not last else [last_ref],
+                    "current_window": current["window"]})
+        if len(ordered) > 3:
+            lines.append(f"{name}另有 {len(ordered) - 3} 条本期轨迹，可从完整轨迹核对。")
+
+    if unique:
+        from healthzip.training.ontology import muscle_target_registry
+
+        names = {row["target_id"]: row["label_zh"] for row in muscle_target_registry()["entities"]}
+        target_findings = []
         for target in longitudinal["user_intent_target_profiles"]:
             name = names.get(target.get("target_id"))
             members = [action for action in target["included_exercises"] if in_current(action)]
             if not name or not members:
                 continue
             count = len({item["exercise_id"] for item in members})
+            comparable = {item["exercise_id"] for item in members if any(
+                _period_comparison(_period_outcome_points(series, current_records, zone)) for series in item["outcome_series"])}
             pattern = TARGET_PERFORMANCE.get(target["cross_exercise_pattern"], "查看各动作的观察值")
-            if len(members) != len(target["included_exercises"]):
-                pattern = "查看本期有记录的动作"
-            statement = f"用户选定的{name}目标在显示范围内{pattern}，本期涉及 {count} 个可比动作。"
+            statement = (f"用户选定的{name}目标在显示范围内{pattern}。"
+                         f"本期涉及 {count} 个动作，其中 {len(comparable)} 个有可比较的日期与场次。")
             lines.append(statement)
             identities = dict.fromkeys(sid for item in members[:4] for ref in sorted(in_current(item))
-                                       for sid in ids_by_ref[ref][:2])
+                                       for sid, _ in ids_by_ref[ref][:2])
             if identities:
-                findings.append({"statement": statement, "series_ids": list(identities)[:12], "current_window": current["window"]})
-            if len(findings) == 3 or len(lines) >= 12:
+                target_findings.append({"statement": statement, "series_ids": list(identities)[:12], "current_window": current["window"]})
+            if len(target_findings) == 3:
                 break
+        findings.extend(target_findings)
 
     monthly = []
     focus = None
@@ -148,8 +242,8 @@ def build_training_report_summary(calendar, windows, longitudinal, strength):
                            f"{current_fair['actual_training_day_count']} 对 {previous['actual_training_day_count']} 个训练日。"
                            "计数只覆盖实际记录。")
         if included:
-            focus = f"本周期可从{included[0]['exercise']}的本期场次复核原负荷、结局单位、动作条件和 RIR 覆盖。"
-    return {"version": "training-report-summary-1", "training": lines, "monthly": monthly, "focus": focus,
+            focus = f"本周期可从{included[0]['name']}的本期场次复核原负荷、结局单位、动作条件和 RIR 覆盖。"
+    return {"version": "training-report-summary-2", "training": lines, "monthly": monthly, "focus": focus,
             "explanations": _current_report_explanations(longitudinal, current_sessions, current["window"]),
             "findings": findings}
 
@@ -335,6 +429,8 @@ def strength_groups(series):
 
 
 def _strength_context(item):
+    if item.get("measurement_mode", "repetitions") != "repetitions":
+        return within_period_outcome(_current_comparable_points(item), item.get("unit"))
     trajectory = item.get("trajectory") or {}
     code = trajectory.get("code")
     calendar = item.get("periods", [])
@@ -379,12 +475,32 @@ def _current_comparable_points(item):
             else start[:10] <= point["date"] <= end[:10])]
 
 
+def outcome_unit_label(unit):
+    return {"repetitions": "次", "s": "秒", "m": "米"}.get(unit, unit or "")
+
+
+def within_period_outcome(points, unit):
+    """Report direction for actual comparable dates within the current period."""
+    observed = [point for point in points if point.get("value") is not None]
+    if len({point["date"] for point in observed}) < 2:
+        return "本期缺少不同日期的同条件可比观测。"
+    directions = {1 if right["value"] > left["value"] else -1
+                  for left, right in zip(observed, observed[1:]) if right["value"] != left["value"]}
+    direction = {frozenset({1}): "上升", frozenset({-1}): "下降", frozenset({1, -1}): "有升有降"}.get(
+        frozenset(directions), "持平")
+    first, last = observed[0], observed[-1]
+    return (f"本期同条件观察值{direction}。{first['date']} 至 {last['date']}，"
+            f"{number(first['value'])} → {number(last['value'])} {outcome_unit_label(unit)}。")
+
+
 def strength_findings(series):
     """Pool presentation only; original set trajectories remain independent."""
     findings = []
     for items in strength_groups(series):
         first = items[0]
         exercise = first["exercise"]
+        unit = outcome_unit_label(first.get("unit") or "次")
+        outcome = {"s": "时长", "m": "距离"}.get(first.get("unit"), "次数")
         if tempo := (first.get("protocol") or {}).get("tempo"):
             exercise += f"（节奏 {tempo}）"
         changes = [(item.get("comparison") or {}).get("difference") for item in items]
@@ -393,16 +509,16 @@ def strength_findings(series):
         if (len(items) > 1 and len(changed) == 1 and all(value is not None for value in changes)):
             item, change = changed[0]
             unchanged = "、".join(str(member["position"]) for member in items if member is not item)
-            prefix = (f"{exercise}只有第 {item['position']} 组{'多' if change > 0 else '少'}了 {number(abs(change))} 次，"
+            prefix = (f"{exercise}只有第 {item['position']} 组{'多' if change > 0 else '少'}了 {number(abs(change))} {unit}，"
                 f"第 {unchanged} 组持平。")
         elif len(signs) > 1:
             detail = "；".join(f"原第 {item['position']} 组" + (
-                f"比上期{'增加' if change > 0 else '减少' if change < 0 else '持平'} {number(abs(change))} 次"
+                f"比上期{'增加' if change > 0 else '减少' if change < 0 else '持平'} {number(abs(change))} {unit}"
                 if change is not None else "缺少上期可比记录") for item, change in zip(items, changes))
             prefix = exercise + "各组变化分化：" + detail + "。"
         elif len(items) > 1 and len(signs) == 1 and all(value is not None for value in changes):
             direction = {1: "增加", -1: "减少", 0: "持平"}[next(iter(signs))]
-            prefix = f"{exercise}的 {len(items)} 个可比原组位次数均{direction}。"
+            prefix = f"{exercise}的 {len(items)} 个可比原组位{outcome}均{direction}。"
         else:
             prefix = exercise + "。"
         latest = _current_comparable_points(first)[-1:]
@@ -421,10 +537,10 @@ def strength_findings(series):
         count = (first.get("periods") or [{}])[-1].get("session_count", 0)
         if latest and current is not None:
             if count == 1:
-                actual = f"代表原第 {first['position']} 组：{load}RIR {rir_label(latest[0])}；本期 {number(current)} 次{delta}，记录 1 场。"
+                actual = f"代表原第 {first['position']} 组：{load}RIR {rir_label(latest[0])}；本期 {number(current)} {unit}{delta}，记录 1 场。"
             else:
-                actual = (f"代表原第 {first['position']} 组：{load}本期场次代表值 {number(current)} 次 / {count} 场{delta}；"
-                    f"最近实际 {latest[0]['date']} 为 {number(latest[0]['value'])} 次、RIR {rir_label(latest[0])}。")
+                actual = (f"代表原第 {first['position']} 组：{load}本期场次代表值 {number(current)} {unit} / {count} 场{delta}；"
+                    f"最近实际 {latest[0]['date']} 为 {number(latest[0]['value'])} {unit}、RIR {rir_label(latest[0])}。")
         else:
             actual = "本期缺少可唯一比较的原组；实际日期与原值仍保留。"
         findings.append(prefix + actual + _strength_context(first))
@@ -449,7 +565,8 @@ def focus_from_facts(strength, body, context):
             "session_ids": list(dict.fromkeys(sid for pair in contrasts for sid in (pair["previous_session_id"], pair["session_id"]))) }
     if strength:
         item = sorted(strength, key=lambda item: (item.get("position") != 1, item["series_id"]))[0]
-        return f"下次{item['exercise']}时，核对相同负荷与原组位的次数和实际 RIR；现有共同记录不足以提出更具体的线索。", {
+        outcome = {"s": "时长", "m": "距离"}.get(item.get("unit"), "次数和实际 RIR")
+        return f"下次{item['exercise']}时，核对相同负荷与原组位的{outcome}；现有共同记录不足以提出更具体的线索。", {
             "fact_id": item["series_id"], "kind": "training_record", "series_ids": [item["series_id"]],
             "record_refs": [ref for point in item["points"] for ref in point["record_refs"]],
             "session_ids": list(dict.fromkeys(point["session_id"] for point in item["points"]))}

@@ -13,7 +13,8 @@ from .schema import EVENT_SESSION_SQL
 from .semantics import TrainingError, json_text, timestamp
 from .service import TrainingService
 
-VERSION = "session-pretraining-review-1.0.0"
+VERSION = "session-pretraining-review-1.1.0"
+_EVENT_ID_VERSION = "session-pretraining-review-1.0.0"
 ACTIVE = {"draft", "in_progress", "paused"}
 _KIND = "session_pretraining_review"
 _ISSUE = "issue_session_pretraining_review"
@@ -45,7 +46,8 @@ def _identity(session):
 
 
 def _event_id(svc, action, identity):
-    return canonical_hash([VERSION, svc.user_id, action, identity])
+    # A request, issue, or first-work boundary remains idempotent across schema upgrades.
+    return canonical_hash([_EVENT_ID_VERSION, svc.user_id, action, identity])
 
 
 def _saved(svc, event_id, *, action):
@@ -438,7 +440,8 @@ def _decision(svc, session, request, at):
     if dependencies["authority"] != request["dependencies"]["authority"]:
         return _state("dependencies_changed", revision)
     latest = _latest_review(svc, session)
-    if (latest and _usable(latest, revision, dependencies, context_id, root)
+    if (latest and latest.get("schema_version") == VERSION
+            and _usable(latest, revision, dependencies, context_id, root)
             and latest["timezone_name"] == request["timezone_name"]
             and latest["window_days"] == request["window_days"]
             and latest.get("focus_preferences") == request.get("focus_preferences")) and (

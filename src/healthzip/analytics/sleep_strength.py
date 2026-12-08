@@ -24,7 +24,7 @@ from healthzip.science.state import (
 
 from .body_metrics import _rows
 
-VERSION = "pretraining-sleep-original-work-set-1.2"
+VERSION = "pretraining-sleep-original-work-set-1.3"
 RELATIONSHIP = "sleep_before_same_load_original_work_position_actual_repetitions"
 
 
@@ -171,7 +171,7 @@ def build_sleep_strength(repo, strength, sessions=(), *, window_start, window_en
     output, all_exclusions, candidate_refs, paired_refs = [], [], {}, {}
     sleep_by_start_and_protocol, reference_by_episode = {}, {}
     for series in strength:
-        if series.get("set_type") != "work":
+        if series.get("set_type") != "work" or series.get("measurement_mode", "repetitions") != "repetitions":
             continue
         candidates = [p for p in series.get("points", []) if p.get("occurred_at")
             and start <= instant(p["occurred_at"]) < end]
@@ -250,7 +250,8 @@ def build_sleep_strength(repo, strength, sessions=(), *, window_start, window_en
                     sleep_by_start_and_protocol[sleep_key] = (seconds(subtract_intervals(asleep, awake)) / 60,
                         sorted({str(item["row"]["id"]) for item in intervals}))
                 sleep_24h_minutes, sleep_24h_ids = sleep_by_start_and_protocol[sleep_key]
-                row = {"record_refs": refs, "session_id": point["session_id"], "date": point.get("date"),
+                row = {"record_refs": refs, "source_record_id": point.get("source_record_id"),
+                    "session_id": point["session_id"], "date": point.get("date"),
                     "training_started_at": at, "training_ended_at": session_map.get(str(point["session_id"]), {}).get("ended_at"),
                     "reps": point["value"], "rir": point.get("rir"), "rir_interval": point.get("rir_interval"),
                     "rpe": point.get("rpe"), "rpe_scale": point.get("rpe_scale"), "effort_protocol": point.get("effort_protocol"),
@@ -337,6 +338,7 @@ def build_sleep_strength(repo, strength, sessions=(), *, window_start, window_en
                 "fact_id": canonical_hash([VERSION, series["series_id"], key, rows, exclusions]),
                 "title": series["title"], "exercise": series["exercise"], "position": series["position"],
                 "condition_key": series["condition_key"], "load": series["load"],
+                "reference_protocol": series.get("protocol"),
                 "load_unit": candidates[0].get("unit") or candidates[0].get("recorded_unit") or "未知单位",
                 "load_basis": series["load_basis"], "sleep_source_identity": list(key[0]) if key else None,
                 "sleep_definition": key[1] if key else None, "sleep_episode_complete": key[2] if key else None,

@@ -36,7 +36,7 @@ BODY = ("STATE-SLEEP-MAIN", "STATE-SLEEP-24H", "STATE-SLEEP-COVERAGE", "STATE-SL
         "ENERGY-RECORD-COVERAGE", "ENERGY-IDENTIFIABILITY")
 
 
-REPORT_VERSION = "joint-period-report-4.11.0"
+REPORT_VERSION = "joint-period-report-4.12.0"
 
 
 def _fast_json_compatible(value):
@@ -738,12 +738,20 @@ def _strength_series_lines(series, source_bindings):
     from healthzip.analytics.display_format import local_timestamp
 
     from .presentation import condition_label
-    from .report_reading import number, rir_label, strength_findings, strength_groups
+    from .report_reading import (
+        number,
+        outcome_unit_label,
+        rir_label,
+        strength_findings,
+        strength_groups,
+    )
 
     groups = strength_groups(series)
     lines = []
     for group_number, items in enumerate(groups[:12], 1):
         first = items[0]
+        outcome = {"s": "时长（秒）", "m": "距离（米）"}.get(first.get("unit"), "次数")
+        outcome_unit = outcome_unit_label(first.get("unit")) if outcome != "次数" else ""
         basis = {"plates_per_side_kg": "单边片重", "external_total_kg": "合计外重",
             "per_dumbbell_kg": "每只哑铃", "per_hand_kg": "每只哑铃", "machine_setting": "器械刻度",
             "assistance_setting": "辅助负荷", "added_load_kg": "附重"}.get(first.get("load_basis"), "负荷口径未确认")
@@ -779,8 +787,8 @@ def _strength_series_lines(series, source_bindings):
                 instance_order = instances.setdefault(point.get("session_id"), [])
                 if point.get("session_exercise_id") not in instance_order:
                     instance_order.append(point.get("session_exercise_id"))
-            lines += [f"观察单位：同一动作各原组位的实际训练；共 {len(sessions)} 场、{len(rows)} 条原组记录。各组次数与 RIR 分别保留。",
-                "", "| 原组位 | 日期与场次开始 | 实际负荷 | 次数 | RIR |",
+            lines += [f"观察单位：同一动作各原组位的实际训练；共 {len(sessions)} 场、{len(rows)} 条原组记录。各组{outcome}与 RIR 分别保留。",
+                "", f"| 原组位 | 日期与场次开始 | 实际负荷 | {outcome} | RIR |",
                 "| --- | --- | --- | --- | --- |"]
             for item, point in shown:
                 date = point["date"]
@@ -796,7 +804,10 @@ def _strength_series_lines(series, source_bindings):
                 load = point.get("recorded_load", point.get("load", item.get("load")))
                 load_description = ("徒手／无外加负荷" if item.get("load_basis") == "bodyweight_no_external" else
                     f"{number(load) if load is not None else '未填'} {point.get('recorded_unit') or '单位未填'}")
-                lines.append(f"| 原第 {item['position']} 组 | {date} | {load_description} | {number(point.get('value'))} | {rir_label(point)} |")
+                actual = number(point.get("value"))
+                if outcome_unit and point.get("value") is not None:
+                    actual += f" {outcome_unit}"
+                lines.append(f"| 原第 {item['position']} 组 | {date} | {load_description} | {actual} | {rir_label(point)} |")
             lines.append("全部原组与各自条件保留于冻结明细；在全部轨迹选择该动作和原组位，点历史训练可核对原记录。")
         for limit in dict.fromkeys(text for item in items for text in item.get("limitations", [])):
             text = str(limit)

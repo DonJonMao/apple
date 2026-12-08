@@ -218,30 +218,54 @@
       }).join('')}
     </div></details>`;
   }
-  const comparisonDirections={higher:'同条件次数上升',lower:'同条件次数下降',stable:'同条件次数持平',
-    mixed:'同条件次数有升有降',insufficient:'可比较的场次不足'};
+  const comparisonDirections={higher:'同条件观察值上升',lower:'同条件观察值下降',stable:'同条件观察值持平',
+    mixed:'同条件观察值有升有降',insufficient:'可比较的场次不足'};
   function reviewTracks(tracks) {
-    return (tracks||[]).map(track=>`<details class="tight"><summary>${esc(comparisonDirections[track.direction])}
-      · 原第 ${esc(track.position)} 组 · ${esc(track.comparable_session_count)} 场</summary>
+    const endpoint={repetitions:['次数','reps'],duration:['时长','duration_s'],distance:['距离','distance_m']};
+    const reasons={review_physical_condition_incompatible:'器械或实际条件与本次不同',
+      review_training_protocol_incompatible:'训练协议未完整记录或与本次不同',
+      review_original_group_not_unique:'同一场次原组位未能唯一对齐',
+      distinct_training_days_insufficient:'不同日期的同条件观察不足',
+      outcome_series_condition_or_protocol_unknown:'实际条件或协议未确认',
+      outcome_series_quality_restricted_or_unknown:'动作质量受限或未确认',
+      outcome_series_observation_restricted:'疼痛或动作技术限制',
+      outcome_series_load_unknown:'实际负荷口径不足',
+      outcome_series_measurement_missing:'没有可用的实际读数'};
+    return (tracks||[]).map(track=>{
+      const [label,field]=endpoint[track.measurement_mode||'repetitions']||['实际记录','value'];
+      const measured=track.observed_session_count==null?`${track.comparable_session_count} 场`:
+        `${track.observed_session_count} 场实际 · ${track.comparable_session_count} 场符合比较条件`;
+      return `<details class="tight" data-testid="review-comparison-track"><summary>${esc(comparisonDirections[track.direction].replace('观察值',label))}
+      · 原第 ${esc(track.position)} 组 · ${esc(measured)}</summary>
       <p class="helper">${esc(track.title)}</p>
       <p class="helper">${esc(Object.values(track.training_protocol||{}).filter(Boolean).join(' · '))}</p>
-      ${track.points.map(point=>`<p>${date(point.occurred_at,true)} · ${observation({...point,load_value:point.recorded_load,load_unit:point.recorded_unit})}
+      ${track.points.map(point=>`<p>${date(point.occurred_at,true)} · ${observation({rir:point.rir,rir_interval:point.rir_interval,
+        rpe:point.rpe,rpe_scale:point.rpe_scale,[field]:point[field],load_value:point.recorded_load,load_unit:point.recorded_unit})}
         ${point.exercise_position!=null?' · 动作位置 '+esc(point.exercise_position+1):''}</p>
-        <p class="helper evidence-refs">原组 ${esc(point.record_refs.join('、'))}</p>`).join('')}
-      ${track.limitations?.length?`<p class="helper">如未记录 RIR，无法核对各场的努力程度。</p>`:''}
-      </details>`).join('');
+        <p class="helper evidence-refs">原组 ${esc(point.record_refs.join('、'))}${point.revision!=null?' · 原组修订 '+esc(point.revision):''}</p>`).join('')}
+      ${track.comparison_limitations?.length?`<p class="helper">${esc(track.comparison_limitations.map(reason=>reasons[reason]||reason).join('、'))}</p>`:''}
+      ${track.limitations?.includes('rir_missing_effort_unknown')?`<p class="helper">如未记录 RIR，无法核对各场的努力程度。</p>`:''}
+      </details>`;
+    }).join('');
   }
   function targetPerformanceReading(performance,labels) {
     if(!performance)return '';
     const status={single_exercise_only:'仅有一个可比动作，肌群层面的证据有限',
-      mixed:'已记录的动作方向分化',concordant:'已记录的动作方向一致',insufficient:'按目标比较的证据不足'};
+      mixed:'不同动作的观察方向分化',concordant:'可比较动作的观察方向一致',
+      within_exercise_mixed:'部分动作内部的观察方向分化，跨动作方向未确定',insufficient:'按目标比较的证据不足'};
     const scope={exercise:'该动作明确指定',session:'沿用本场单一目标',template:'沿用模板单一目标'};
-    return (performance.targets||[]).map(row=>`<div class="review-evidence" id="review-target-${esc(row.target_id)}" data-testid="review-target-performance">
-      <p><strong>${esc(labels?.muscles?.[row.target_id]||row.target_id)}</strong> · ${esc(status[row.status])} · ${esc(row.comparable_exercise_count)} 个可比动作</p>
+    return (performance.targets||[]).map(row=>{
+      const legacy=row.historical_exercise_count==null;
+      const description=legacy?{mixed:'已记录的动作方向分化',concordant:'已记录的动作方向一致'}[row.status]||status[row.status]:status[row.status];
+      const coverage=legacy?`${esc(row.comparable_exercise_count)} 个可比动作`:
+        `${esc(row.declared_exercise_count)} 个计划动作 · ${esc(row.historical_exercise_count)} 个有历史 · ${esc(row.comparable_exercise_count)} 个能比较方向`;
+      return `<div class="review-evidence" id="review-target-${esc(row.target_id)}" data-testid="review-target-performance">
+      <p><strong>${esc(labels?.muscles?.[row.target_id]||row.target_id)}</strong> · ${esc(description)} · ${coverage}</p>
       <details class="tight"><summary>核对训练目标和动作轨迹</summary>
       ${row.exercises.map(action=>`<p><strong>${esc(action.exercise_name)}</strong> · ${esc(action.declared_scopes.map(source=>scope[source]).filter(Boolean).join('、'))}
-        · ${esc(comparisonDirections[action.direction])}</p>${reviewTracks(action.tracks)}`).join('')}
-      </details></div>`).join('')+(performance.unassigned_actions||[]).map(action=>`<p class="helper" id="review-unassigned-${esc(action.instance_id)}" data-testid="review-unassigned-target">
+        · ${esc(!legacy&&action.direction==='mixed'?'动作内的观察方向分化':comparisonDirections[action.direction])}</p>${reviewTracks(action.tracks)}`).join('')}
+      </details></div>`;
+    }).join('')+(performance.unassigned_actions||[]).map(action=>`<p class="helper" id="review-unassigned-${esc(action.instance_id)}" data-testid="review-unassigned-target">
       ${esc(action.exercise_name)} · ${action.status==='ambiguous'?'候选目标有多个，动作目标待分配':'动作目标未指定'}
       ${action.possible_target_ids?.length?' · '+esc(action.possible_target_ids.map(id=>labels?.muscles?.[id]||id).join('、')):''}</p>`).join('');
   }
