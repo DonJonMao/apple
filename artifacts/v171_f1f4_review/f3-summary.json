@@ -1,0 +1,347 @@
+{
+  "issue": "F3",
+  "synthetic_only": true,
+  "baseline_revision": "682e2ca977837d5065d2ebf3478a7cc65bd28201",
+  "cutoff": "2026-11-22T12:00:00+08:00",
+  "observations": [
+    {
+      "date": "2026-11-03",
+      "load_kg": 40,
+      "repetitions": 8
+    },
+    {
+      "date": "2026-11-06",
+      "load_kg": 40,
+      "repetitions": 12
+    },
+    {
+      "date": "2026-11-17",
+      "load_kg": 60,
+      "repetitions": 10
+    },
+    {
+      "date": "2026-11-20",
+      "load_kg": 60,
+      "repetitions": 8
+    }
+  ],
+  "focused_pytest": {
+    "passed": 19,
+    "elapsed_s": 9.3,
+    "cases": [
+      "test_signed_summary_uses_current_groups_and_keeps_each_load_track[False]",
+      "test_signed_summary_uses_current_groups_and_keeps_each_load_track[True]",
+      "test_one_current_point_does_not_inherit_direction_from_other_load",
+      "test_v171_phase4_calendar_facts.py",
+      "test_report_daily_reading_projection.py"
+    ],
+    "source_revision": "69c084edd637b92abc595f65d2f19ac6a122e000"
+  },
+  "baseline_chromium": {
+    "synthetic_only": true,
+    "chromium": "158.0.8127.18",
+    "baseline": true,
+    "ledger_before": {
+      "joint_period_report": 2,
+      "analysis_run": 2,
+      "workflow_run": 0,
+      "report_content_object": 215
+    },
+    "ledger_after": {
+      "joint_period_report": 2,
+      "analysis_run": 2,
+      "workflow_run": 0,
+      "report_content_object": 215
+    },
+    "viewports": {
+      "1440": {
+        "week": {
+          "summary_lines": [
+            "杠铃平板卧推 · 可比表现未见明确变化。本期 2 个工作组，显示范围内 4 场有适用参考。观察值上升，缺少同协议误差依据，实际意义依据不足。"
+          ],
+          "markdown_sha256": "8478e3de6f49c1cd892358e84590f96dccaa54a34e939908a5e4f2d45f56450e"
+        },
+        "month": {
+          "summary_lines": [
+            "杠铃平板卧推 · 可比表现未见明确变化。本期 4 个工作组，显示范围内 4 场有适用参考。观察值上升，缺少同协议误差依据，实际意义依据不足。"
+          ],
+          "markdown_sha256": "c40a6092a07c1135b8ef5bab0a48ecc5ab6d756692a6ea5544ff4d782fba85d3"
+        }
+      },
+      "390": {
+        "week": {
+          "summary_lines": [
+            "杠铃平板卧推 · 可比表现未见明确变化。本期 2 个工作组，显示范围内 4 场有适用参考。观察值上升，缺少同协议误差依据，实际意义依据不足。"
+          ],
+          "markdown_sha256": "8478e3de6f49c1cd892358e84590f96dccaa54a34e939908a5e4f2d45f56450e"
+        },
+        "month": {
+          "summary_lines": [
+            "杠铃平板卧推 · 可比表现未见明确变化。本期 4 个工作组，显示范围内 4 场有适用参考。观察值上升，缺少同协议误差依据，实际意义依据不足。"
+          ],
+          "markdown_sha256": "c40a6092a07c1135b8ef5bab0a48ecc5ab6d756692a6ea5544ff4d782fba85d3"
+        }
+      }
+    },
+    "source_revision": "682e2ca977837d5065d2ebf3478a7cc65bd28201"
+  },
+  "candidate_chromium": {
+    "synthetic_only": true,
+    "chromium": "158.0.8127.18",
+    "baseline": false,
+    "ledger_before": {
+      "joint_period_report": 2,
+      "analysis_run": 2,
+      "workflow_run": 0,
+      "report_content_object": 215
+    },
+    "ledger_after": {
+      "joint_period_report": 2,
+      "analysis_run": 2,
+      "workflow_run": 0,
+      "report_content_object": 215
+    },
+    "viewports": {
+      "1440": {
+        "week": {
+          "summary_lines": [
+            "杠铃平板卧推 · 本期 2 个实际工作组，以下按相同条件分别列出。",
+            "杠铃平板卧推 · 本期 60 kg · 原第 1 组 · 2026-11-17 至 2026-11-20 · 10→8 次，观察值下降，缺少同协议误差依据，实际意义依据不足。"
+          ],
+          "markdown_sha256": "21a7cbbc4647837c8190b4bbde9ecade22a18331dcddf1af41cac279eb9c981a",
+          "anchors": [
+            {
+              "day": 20,
+              "record_ref": "1ec48ecc-7832-56a4-82b1-73b40bce1bb7",
+              "value": 8,
+              "revision": 2,
+              "series_id": "446d9aff925e6767730cd08168a90a233b077757647848d9c1c58266b4ea9f2c",
+              "comparison_originals": [
+                {
+                  "record_ref": "3c8ba547-b2cd-5df2-9a9f-c419bee44221",
+                  "session_id": 3,
+                  "revision": 2,
+                  "load": 60,
+                  "value": 10
+                },
+                {
+                  "record_ref": "1ec48ecc-7832-56a4-82b1-73b40bce1bb7",
+                  "session_id": 4,
+                  "revision": 2,
+                  "load": 60,
+                  "value": 8
+                }
+              ]
+            }
+          ],
+          "historical_trajectory": "杠铃平板卧推（合计外重 40 kg，原第 1 组） · 节奏 controlled · 器械 另有记录"
+        },
+        "month": {
+          "summary_lines": [
+            "杠铃平板卧推 · 本期 4 个实际工作组，以下按相同条件分别列出。",
+            "杠铃平板卧推 · 本期 40 kg · 原第 1 组 · 2026-11-03 至 2026-11-06 · 8→12 次，观察值上升，缺少同协议误差依据，实际意义依据不足。",
+            "杠铃平板卧推 · 本期 60 kg · 原第 1 组 · 2026-11-17 至 2026-11-20 · 10→8 次，观察值下降，缺少同协议误差依据，实际意义依据不足。"
+          ],
+          "markdown_sha256": "c17b5a12236eaad0d7ba6c6b7aa935ef2c51ba637259886de819e10a7ae72450",
+          "anchors": [
+            {
+              "day": 6,
+              "record_ref": "b622d048-203b-540c-9e73-1dda68430017",
+              "value": 12,
+              "revision": 2,
+              "series_id": "2a4a9be4bceed506dab4751e0486e27d773e7789011e1138d9c5d08f1c7a0c91",
+              "comparison_originals": [
+                {
+                  "record_ref": "4f072c42-f510-50e9-82ad-a20fb07b0f94",
+                  "session_id": 1,
+                  "revision": 2,
+                  "load": 40,
+                  "value": 8
+                },
+                {
+                  "record_ref": "b622d048-203b-540c-9e73-1dda68430017",
+                  "session_id": 2,
+                  "revision": 2,
+                  "load": 40,
+                  "value": 12
+                }
+              ]
+            },
+            {
+              "day": 20,
+              "record_ref": "1ec48ecc-7832-56a4-82b1-73b40bce1bb7",
+              "value": 8,
+              "revision": 2,
+              "series_id": "446d9aff925e6767730cd08168a90a233b077757647848d9c1c58266b4ea9f2c",
+              "comparison_originals": [
+                {
+                  "record_ref": "3c8ba547-b2cd-5df2-9a9f-c419bee44221",
+                  "session_id": 3,
+                  "revision": 2,
+                  "load": 60,
+                  "value": 10
+                },
+                {
+                  "record_ref": "1ec48ecc-7832-56a4-82b1-73b40bce1bb7",
+                  "session_id": 4,
+                  "revision": 2,
+                  "load": 60,
+                  "value": 8
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "390": {
+        "week": {
+          "summary_lines": [
+            "杠铃平板卧推 · 本期 2 个实际工作组，以下按相同条件分别列出。",
+            "杠铃平板卧推 · 本期 60 kg · 原第 1 组 · 2026-11-17 至 2026-11-20 · 10→8 次，观察值下降，缺少同协议误差依据，实际意义依据不足。"
+          ],
+          "markdown_sha256": "21a7cbbc4647837c8190b4bbde9ecade22a18331dcddf1af41cac279eb9c981a",
+          "anchors": [
+            {
+              "day": 20,
+              "record_ref": "1ec48ecc-7832-56a4-82b1-73b40bce1bb7",
+              "value": 8,
+              "revision": 2,
+              "series_id": "446d9aff925e6767730cd08168a90a233b077757647848d9c1c58266b4ea9f2c",
+              "comparison_originals": [
+                {
+                  "record_ref": "3c8ba547-b2cd-5df2-9a9f-c419bee44221",
+                  "session_id": 3,
+                  "revision": 2,
+                  "load": 60,
+                  "value": 10
+                },
+                {
+                  "record_ref": "1ec48ecc-7832-56a4-82b1-73b40bce1bb7",
+                  "session_id": 4,
+                  "revision": 2,
+                  "load": 60,
+                  "value": 8
+                }
+              ]
+            }
+          ],
+          "historical_trajectory": "杠铃平板卧推（合计外重 40 kg，原第 1 组） · 节奏 controlled · 器械 另有记录"
+        },
+        "month": {
+          "summary_lines": [
+            "杠铃平板卧推 · 本期 4 个实际工作组，以下按相同条件分别列出。",
+            "杠铃平板卧推 · 本期 40 kg · 原第 1 组 · 2026-11-03 至 2026-11-06 · 8→12 次，观察值上升，缺少同协议误差依据，实际意义依据不足。",
+            "杠铃平板卧推 · 本期 60 kg · 原第 1 组 · 2026-11-17 至 2026-11-20 · 10→8 次，观察值下降，缺少同协议误差依据，实际意义依据不足。"
+          ],
+          "markdown_sha256": "c17b5a12236eaad0d7ba6c6b7aa935ef2c51ba637259886de819e10a7ae72450",
+          "anchors": [
+            {
+              "day": 6,
+              "record_ref": "b622d048-203b-540c-9e73-1dda68430017",
+              "value": 12,
+              "revision": 2,
+              "series_id": "2a4a9be4bceed506dab4751e0486e27d773e7789011e1138d9c5d08f1c7a0c91",
+              "comparison_originals": [
+                {
+                  "record_ref": "4f072c42-f510-50e9-82ad-a20fb07b0f94",
+                  "session_id": 1,
+                  "revision": 2,
+                  "load": 40,
+                  "value": 8
+                },
+                {
+                  "record_ref": "b622d048-203b-540c-9e73-1dda68430017",
+                  "session_id": 2,
+                  "revision": 2,
+                  "load": 40,
+                  "value": 12
+                }
+              ]
+            },
+            {
+              "day": 20,
+              "record_ref": "1ec48ecc-7832-56a4-82b1-73b40bce1bb7",
+              "value": 8,
+              "revision": 2,
+              "series_id": "446d9aff925e6767730cd08168a90a233b077757647848d9c1c58266b4ea9f2c",
+              "comparison_originals": [
+                {
+                  "record_ref": "3c8ba547-b2cd-5df2-9a9f-c419bee44221",
+                  "session_id": 3,
+                  "revision": 2,
+                  "load": 60,
+                  "value": 10
+                },
+                {
+                  "record_ref": "1ec48ecc-7832-56a4-82b1-73b40bce1bb7",
+                  "session_id": 4,
+                  "revision": 2,
+                  "load": 60,
+                  "value": 8
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "source_revision": "69c084edd637b92abc595f65d2f19ac6a122e000"
+  },
+  "baseline_issued_reports_reopened_in_candidate": {
+    "synthetic_only": true,
+    "chromium": "158.0.8127.18",
+    "ledger_before": {
+      "joint_period_report": 2,
+      "analysis_run": 2,
+      "workflow_run": 0,
+      "report_content_object": 215
+    },
+    "ledger_after": {
+      "joint_period_report": 2,
+      "analysis_run": 2,
+      "workflow_run": 0,
+      "report_content_object": 215
+    },
+    "same_summary_and_download_hashes_at_both_viewports": true,
+    "issuer_revision": "682e2ca977837d5065d2ebf3478a7cc65bd28201",
+    "reader_revisions": [
+      "682e2ca977837d5065d2ebf3478a7cc65bd28201",
+      "69c084edd637b92abc595f65d2f19ac6a122e000"
+    ],
+    "viewports": {
+      "1440": {
+        "week": {
+          "report_id": "d29ae5bc8a9337d9a718a823efa8712d57324800cf258b0cbd81364a1af74863",
+          "summary_lines": [
+            "杠铃平板卧推 · 可比表现未见明确变化。本期 2 个工作组，显示范围内 4 场有适用参考。观察值上升，缺少同协议误差依据，实际意义依据不足。"
+          ],
+          "markdown_sha256": "8478e3de6f49c1cd892358e84590f96dccaa54a34e939908a5e4f2d45f56450e"
+        },
+        "month": {
+          "report_id": "6e7772b4ae8f4781b8c8715e58624227730d9239f7828eabb7ec9f2c3e9513fa",
+          "summary_lines": [
+            "杠铃平板卧推 · 可比表现未见明确变化。本期 4 个工作组，显示范围内 4 场有适用参考。观察值上升，缺少同协议误差依据，实际意义依据不足。"
+          ],
+          "markdown_sha256": "c40a6092a07c1135b8ef5bab0a48ecc5ab6d756692a6ea5544ff4d782fba85d3"
+        }
+      },
+      "390": {
+        "week": {
+          "report_id": "d29ae5bc8a9337d9a718a823efa8712d57324800cf258b0cbd81364a1af74863",
+          "summary_lines": [
+            "杠铃平板卧推 · 可比表现未见明确变化。本期 2 个工作组，显示范围内 4 场有适用参考。观察值上升，缺少同协议误差依据，实际意义依据不足。"
+          ],
+          "markdown_sha256": "8478e3de6f49c1cd892358e84590f96dccaa54a34e939908a5e4f2d45f56450e"
+        },
+        "month": {
+          "report_id": "6e7772b4ae8f4781b8c8715e58624227730d9239f7828eabb7ec9f2c3e9513fa",
+          "summary_lines": [
+            "杠铃平板卧推 · 可比表现未见明确变化。本期 4 个工作组，显示范围内 4 场有适用参考。观察值上升，缺少同协议误差依据，实际意义依据不足。"
+          ],
+          "markdown_sha256": "c40a6092a07c1135b8ef5bab0a48ecc5ab6d756692a6ea5544ff4d782fba85d3"
+        }
+      }
+    }
+  },
+  "candidate_revision": "69c084edd637b92abc595f65d2f19ac6a122e000"
+}

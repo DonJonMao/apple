@@ -23,6 +23,22 @@ from tests.integration.test_v171_review_outcome_units import (
 )
 
 KINDS = (("duration", "时长", "秒", "s", "duration_s"), ("distance", "距离", "米", "m", "distance_m"))
+CONTROLS = (("single", "不同日期的同条件观察不足"),
+            ("missing_protocol", "训练协议未完整记录或与本次不同"))
+
+
+def open_track(page, base, report_id, exercise):
+    open_report(page, base, {"id": report_id})
+    choose(page, "完整轨迹", name="报告阅读")
+    settled(page)
+    query = page.get_by_role("textbox", name="搜索动作或身体指标", exact=True)
+    expect(query).to_be_visible()
+    query.fill(exercise)
+    expect(query).to_have_value(exercise)
+    query.press("Enter")
+    button = page.get_by_role("button", name=f"{exercise}（", exact=False).first
+    expect(button).to_be_visible()
+    button.click()
 
 
 def verify_report(page, base, database, period, report, refs, *, baseline):
@@ -35,17 +51,7 @@ def verify_report(page, base, database, period, report, refs, *, baseline):
     markdown, digest = download(page, database, identity)
     assert markdown.encode() == report["markdown"].encode()
     for key, title, label, unit, _ in KINDS:
-        open_report(page, base, {"id": identity})
-        choose(page, "完整轨迹", name="报告阅读")
-        settled(page)
-        query = page.get_by_role("textbox", name="搜索动作或身体指标", exact=True)
-        expect(query).to_be_visible()
-        query.fill(NAMES[key])
-        expect(query).to_have_value(NAMES[key])
-        query.press("Enter")
-        button = page.get_by_role("button", name=f"{NAMES[key]}（", exact=False).first
-        expect(button).to_be_visible()
-        button.click()
+        open_track(page, base, identity, NAMES[key])
         results[key] = {"date_and_uuid": refs[key]}
         for observation in refs[key]:
             marker = page.locator(f'[data-hz-report-record-ref="{observation["uuid"]}"]')
@@ -72,6 +78,16 @@ def verify_report(page, base, database, period, report, refs, *, baseline):
             expect(record_card(marker).get_by_text(f"60 kg × 45 {label}", exact=False)).to_be_visible()
             expect(page.locator("[data-hz-report-record-ref]")).to_have_count(1)
             results[key]["exact_original_link"] = True
+    if not baseline:
+        for key, _ in CONTROLS:
+            open_track(page, base, identity, NAMES[key])
+            expect(page.get_by_text("本期缺少不同日期的同条件可比观测。", exact=False).first).to_be_visible()
+            if key == "missing_protocol":
+                expect(page.get_by_text("训练条件或测量协议未完整记录", exact=True)).to_be_visible()
+            for row in refs[key]:
+                marker = page.locator(f'[data-hz-report-record-ref="{row["uuid"]}"]')
+                expect(record_card(marker).get_by_text(f"60 kg × {row['value']} 秒", exact=False)).to_be_visible()
+            results[key] = {"direction": "insufficient", "original_groups": refs[key]}
     return {"period": period, "report_id": identity, "markdown_sha256": digest, "outcomes": results}
 
 
@@ -102,6 +118,15 @@ def verify_workbench(page, base, database, workdir, session, original_review, re
                 expect(track).to_contain_text(f"60 kg × {observation['value']} {label}")
                 expect(track).to_contain_text(f"原组 {observation['uuid']} · 原组修订 {observation['revision']}")
             evidence[key] = {"unit": unit, "original_groups": refs[key], "comparison_dates": 2}
+        for key, reason in CONTROLS:
+            track = target.get_by_test_id("review-comparison-track").filter(has_text=NAMES[key])
+            expect(track).to_have_count(1)
+            track.locator("summary").click()
+            expect(track).to_contain_text("可比较的场次不足")
+            expect(track).to_contain_text(reason)
+            for row in refs[key]:
+                expect(track).to_contain_text(f"60 kg × {row['value']} 秒")
+            evidence[key] = {"direction": "insufficient", "reason": reason, "original_groups": refs[key]}
         unassigned = by_name[UNASSIGNED]
         assert not unassigned["goals"]["muscle_target_ids"]
         instance_id = unassigned["instance_id"]
@@ -135,6 +160,13 @@ def verify_workbench(page, base, database, workdir, session, original_review, re
                 assert copied["completion_state"] == "draft" and copied["rir"] is None
             expect(check.testid(f"set-row-{copied['set_uuid']}").locator(f'input[data-field="{field}"]')).to_have_value("45")
             evidence[key]["copied_draft"] = {"measure": 45, "load_kg": 60, "status": "draft"}
+            check.fill_row(copied["set_uuid"], load="60", quantity="46", rir="2", mode=field)
+            check.complete_row(copied["set_uuid"])
+            saved = check.service_read(lambda service: service.get_set(copied["set_uuid"]))
+            assert saved[field] == 46 and saved["load_value"] == "60" and saved["load_unit"] == "kg"
+            assert saved["completion_state"] == "completed" and saved["reps"] is None
+            evidence[key]["daily_actual"] = {"measure": 46, "load_kg": 60, "status": "completed",
+                                               "uuid": saved["set_uuid"], "revision": saved["revision"]}
     return {"review_id": review_id, "cutoff": review["cutoff_time"], "actions": evidence}
 
 

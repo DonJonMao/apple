@@ -1,0 +1,3661 @@
+{
+  "captured_at_utc": "2026-12-08T04:29:08.701217+00:00",
+  "synthetic_only": true,
+  "cutoff": "2026-11-22T00:00:00+08:00",
+  "timing": {
+    "cold": 1,
+    "warm": 30,
+    "warm_p95_rank": 29,
+    "threshold_seconds_cold_then_warm": {
+      "generation": [
+        15,
+        3
+      ],
+      "read": [
+        3,
+        1
+      ],
+      "reopen": [
+        3,
+        1
+      ]
+    },
+    "browser_viewport": [
+      1440,
+      1000
+    ],
+    "os_cache_cleared": false,
+    "archived_browser_driver": "Same click-to-interactive boundary before the two added report-arrival and worker-duration markers"
+  },
+  "archived_pressure_baseline": {
+    "recorded_source_revision": "f31b3841ae9aecf1b7de55fa3895071dfd8c8d19",
+    "audited_revision": "682e2ca977837d5065d2ebf3478a7cc65bd28201",
+    "git_application_and_runtime_config_diff_empty": true
+  },
+  "timed_candidate_source": {
+    "run_family": "final",
+    "revision": "cd57ba7ec49106c4c4661abcc174b8a52fce44b4"
+  },
+  "shipped_application_source": {
+    "revision": "69c084edd637b92abc595f65d2f19ac6a122e000",
+    "changed_application_files_since_measurement": [
+      "src/healthzip/ui/strength_component/workbench.js"
+    ],
+    "difference": "Training workbench reviewCard can expand unassigned-action originals.",
+    "benchmark_scope": "The report generation, history-open and report-storage paths do not render this training component."
+  },
+  "cases": {
+    "personal-week": {
+      "fixture": {
+        "name": "synthetic-two-year.sqlite3",
+        "health_samples": 11680,
+        "training_sets": 1672
+      },
+      "baseline_provenance": "fresh_recheck",
+      "baseline": {
+        "backend": {
+          "source_revision": "682e2ca977837d5065d2ebf3478a7cc65bd28201",
+          "terminal_status": "complete",
+          "exit_code": 0,
+          "started_utc": "2026-12-08T04:06:08.390965+00:00",
+          "ended_utc": "2026-12-08T04:06:27.383250+00:00",
+          "pinned_cpu_set": "102-107",
+          "host_load_note": "F1–F4 independent recheck, pinned CPUs 102-107, equal six-core channels; parallel isolated benchmark channels and shared host load; OS cache retained",
+          "platform": "Linux-5.15.0-25-generic-aarch64-with-glibc2.35",
+          "os_cache_cleared": false,
+          "driver_sha256": "ca555b2674634bcd40fb0eee4e6c9f06777fe92dc74e96d32f7d0dcdac4a82c1",
+          "browser_timer_definition": null,
+          "measurements_source_manifest_sha256": "570c6676b703c233b8d882473b0aa6ca925ebf2d4964462075e6d4ab7159ac55",
+          "shared_runtime_source_sha256": "8d7a9416854cbfb8b79640b2de4c5df31538f1d11f117b3c79ffcbc990c27d41",
+          "same_input_fixture_bytes": {
+            "bytes": 77053952,
+            "sha256": "19ddb493b5c2224bece2c77fdc8a3da639ecd4250361920979c3e2b14398bca3"
+          },
+          "knowledge_authority": {
+            "schema": "knowledge-authority-revision-1",
+            "databases": {
+              "sources": {
+                "schema_version": 30,
+                "revision": 2614,
+                "logical_sha256": "3c55acdd19225c5976d02f245f353b0a89b7fc5303dd7bf9969f3b896bcfbd00",
+                "content_sha256": "9c3642db419fdeef20c43e876432bd93ce1cb54828a7775ee4bafd91933f6e80"
+              },
+              "theories": {
+                "schema_version": 30,
+                "revision": 428,
+                "logical_sha256": "9fd7ef4d304d545004794ac953986953e6907fd0f1bdbe8bb9271475f68132b7",
+                "content_sha256": "b8a66399afbb7aa3d11cea225541548c148b537b2b57cc5a7fb9c0592519b4e1"
+              }
+            }
+          },
+          "stages": {
+            "generation": {
+              "complete": true,
+              "receipt_sha256": "889fe80cb53cce26a4b1b3bbbf62a67cdacc205699f3b234a6951b43f057e4cf",
+              "cold_n": 1,
+              "warm_n": 30,
+              "cold_s": 7.742054879665375,
+              "warm_30_p95_s": 0.049546949565410614,
+              "samples_s_in_order": [
+                7.742054879665375,
+                0.023248665034770966,
+                0.022912733256816864,
+                0.022741258144378662,
+                0.023045584559440613,
+                0.023402780294418335,
+                0.022841118276119232,
+                0.022725537419319153,
+                0.022528134286403656,
+                0.023296304047107697,
+                0.022889450192451477,
+                0.022508151829242706,
+                0.022525250911712646,
+                0.023346252739429474,
+                0.022857122123241425,
+                0.022560052573680878,
+                0.022724933922290802,
+                0.05024191737174988,
+                0.023036085069179535,
+                0.02232658863067627,
+                0.022640638053417206,
+                0.023182682693004608,
+                0.022746920585632324,
+                0.022833138704299927,
+                0.022407442331314087,
+                0.023125559091567993,
+                0.049546949565410614,
+                0.02399381250143051,
+                0.023014217615127563,
+                0.02290692925453186,
+                0.025673456490039825
+              ],
+              "budget_status": {
+                "cold": "pass",
+                "warm": "pass"
+              },
+              "timer_definition": "fresh worker after imports, Repository init and cache clear; full service call; excludes OS-cache clearing",
+              "cold_save_boundary_to_response_s": 0.7770265489816666,
+              "cold_progress_stages": [
+                {
+                  "stage": "读取本期事实",
+                  "elapsed_s": 0.024387508630752563
+                },
+                {
+                  "stage": "比较多期实际记录",
+                  "elapsed_s": 0.2565325051546097
+                },
+                {
+                  "stage": "分析本期实际问题与适用说明",
+                  "elapsed_s": 1.3722144439816475
+                },
+                {
+                  "stage": "整理可追溯报告",
+                  "elapsed_s": 6.955084025859833
+                },
+                {
+                  "stage": "保存冻结版本",
+                  "elapsed_s": 6.965028330683708
+                }
+              ],
+              "cold_markdown_sha256": "af778583415cbf9992cbe46bf94eb5c9782d15e05deda304cb0cb8878f7ee956"
+            },
+            "read": {
+              "complete": true,
+              "receipt_sha256": "b932f6b6c26ba4528a44701d93b0066e9a49bf9b886c4f2e41bf463f65fe6dfd",
+              "cold_n": 1,
+              "warm_n": 30,
+              "cold_s": 0.011744864284992218,
+              "warm_30_p95_s": 0.016209207475185394,
+              "samples_s_in_order": [
+                0.011744864284992218,
+                0.007708907127380371,
+                0.007621020078659058,
+                0.007546424865722656,
+                0.007514156401157379,
+                0.008178815245628357,
+                0.007864035665988922,
+                0.007769204676151276,
+                0.007746115326881409,
+                0.008239679038524628,
+                0.007990777492523193,
+                0.00777590274810791,
+                0.007778383791446686,
+                0.016527600586414337,
+                0.008514449000358582,
+                0.007690206170082092,
+                0.007745854556560516,
+                0.008884400129318237,
+                0.0081314817070961,
+                0.00751640647649765,
+                0.007518857717514038,
+                0.008160047233104706,
+                0.016209207475185394,
+                0.007681891322135925,
+                0.007561936974525452,
+                0.007574945688247681,
+                0.008152507245540619,
+                0.007825560867786407,
+                0.007707618176937103,
+                0.008038371801376343,
+                0.00870109349489212
+              ],
+              "budget_status": {
+                "cold": "pass",
+                "warm": "pass"
+              },
+              "timer_definition": "fresh worker after imports, Repository init and cache clear; full service call; excludes OS-cache clearing"
+            },
+            "audit": {
+              "complete": true,
+              "receipt_sha256": "804f52da054be1cb4501329336041760bf87700a38de6eae0ab0e2eb80066f45",
+              "samples": [
+                {
+                  "label": "export",
+                  "seconds": 0.8349903896450996
+                },
+                {
+                  "label": "offline_reconstruction",
+                  "seconds": 0.6629634946584702
+                },
+                {
+                  "label": "offline_workflow_verification",
+                  "seconds": 0.4306722655892372
+                }
+              ],
+              "checks": {
+                "offline_reconstruction_exact": true,
+                "offline_workflow_reconstruction_exact": true,
+                "integrity": {
+                  "global_metrics": 77,
+                  "task_count": 8,
+                  "all_period_source_groups_preserved": 16,
+                  "unknown_condition_records_kept_separate": 0,
+                  "source_group_ids_sha256": "99387949324db8f927ebf9441a057e9da99deb0fc8c860ec6bddbe8e8838ae91"
+                },
+                "raw_dependencies": {
+                  "complete": true,
+                  "global_metric_count": 77,
+                  "exact_frozen_training_vs_asof": true,
+                  "raw_training_records": 128,
+                  "exact_frozen_body_vs_asof": true,
+                  "raw_body_records": 912,
+                  "every_completed_repetition_record_in_strength_series": true,
+                  "strength_point_refs": 128,
+                  "source_refs_sha256": "2de09234b7dfcb360eedc9eb05f9b81b9f09203ae24b7df99bac13f0802b1e58",
+                  "multi_period_fact_id": "9ab4417eb52ea8b0befb83f7b50c91cf3b794e41bc2b0d2d743d7c1ed1197c78"
+                }
+              }
+            }
+          }
+        },
+        "browser": {
+          "source_revision": "682e2ca977837d5065d2ebf3478a7cc65bd28201",
+          "terminal_status": "complete",
+          "exit_code": 0,
+          "started_utc": "2026-12-08T03:58:05.435540+00:00",
+          "ended_utc": "2026-12-08T04:01:35.915572+00:00",
+          "pinned_cpu_set": "134-139",
+          "host_load_note": "F1–F4 independent recheck, pinned CPUs 134-139, equal six-core channels; parallel isolated benchmark channels and shared host load; OS cache retained",
+          "platform": "Linux-5.15.0-25-generic-aarch64-with-glibc2.35",
+          "os_cache_cleared": false,
+          "driver_sha256": "10e6e9a8eeec75ae22268fbd474e59203f66860cccb70e96f2707e6b3b2a59ce",
+          "browser_timer_definition": "actual DOM generate/open click to new frozen report identity, main finding, real chart and interactive UI",
+          "measurements_source_manifest_sha256": "387d43f548e9f03a7239b423b7826948ab0d5fdf78ff405cceff6c1d6d05eb9c",
+          "shared_runtime_source_sha256": "8d7a9416854cbfb8b79640b2de4c5df31538f1d11f117b3c79ffcbc990c27d41",
+          "same_input_fixture_bytes": {
+            "bytes": 77053952,
+            "sha256": "19ddb493b5c2224bece2c77fdc8a3da639ecd4250361920979c3e2b14398bca3"
+          },
+          "knowledge_authority": {
+            "schema": "knowledge-authority-revision-1",
+            "databases": {
+              "sources": {
+                "schema_version": 30,
+                "revision": 2614,
+                "logical_sha256": "3c55acdd19225c5976d02f245f353b0a89b7fc5303dd7bf9969f3b896bcfbd00",
+                "content_sha256": "9c3642db419fdeef20c43e876432bd93ce1cb54828a7775ee4bafd91933f6e80"
+              },
+              "theories": {
+                "schema_version": 30,
+                "revision": 428,
+                "logical_sha256": "9fd7ef4d304d545004794ac953986953e6907fd0f1bdbe8bb9271475f68132b7",
+                "content_sha256": "b8a66399afbb7aa3d11cea225541548c148b537b2b57cc5a7fb9c0592519b4e1"
+              }
+            }
+          },
+          "stages": {
+            "generation": {
+              "complete": true,
+              "receipt_sha256": "3709ee64b304e4220e164203f82fab362b921fdd210914f29bbc967190f115a4",
+              "cold_n": 1,
+              "warm_n": 30,
+              "cold_s": 9.735800003051757,
+              "warm_30_p95_s": 1.2734000015258788,
+              "samples_s_in_order": [
+                9.735800003051757,
+                1.2601999969482423,
+                1.2295,
+                1.2047999954223634,
+                1.2218999938964843,
+                1.2222999954223632,
+                1.187099998474121,
+                1.215599998474121,
+                1.2734000015258788,
+                1.2168000030517578,
+                1.207900001525879,
+                1.203,
+                1.1791999969482423,
+                1.1826999969482421,
+                1.2078000030517577,
+                1.2318000030517577,
+                1.230300003051758,
+                1.304599998474121,
+                1.1763000030517579,
+                1.151400001525879,
+                1.1722999954223632,
+                1.167099998474121,
+                1.2076999969482423,
+                1.185800003051758,
+                1.183599998474121,
+                1.170599998474121,
+                1.169900001525879,
+                1.1673999938964843,
+                1.261599998474121,
+                1.1896999969482422,
+                1.1712999954223633
+              ],
+              "budget_status": {
+                "cold": "pass",
+                "warm": "pass"
+              },
+              "browser_stages_s": {
+                "report_received": {
+                  "cold": 9.049200004577637,
+                  "warm_p95": 0.8457999954223633
+                },
+                "report_worker": {
+                  "cold": 8.42,
+                  "warm_p95": 0.09
+                },
+                "first_fact": {
+                  "cold": 9.69409999847412,
+                  "warm_p95": 1.2656000061035155
+                },
+                "facts_and_trend": {
+                  "cold": 9.721200004577637,
+                  "warm_p95": 1.2694000015258788
+                },
+                "final_cleanup": {
+                  "cold": 0.014599998474121094,
+                  "warm_p95": 0.019399993896484374
+                },
+                "app_final_render_server": {
+                  "cold": 0.18013200000000001,
+                  "warm_p95": 0.190442
+                },
+                "driver_frozen_read": {
+                  "cold": 0.019043251872062683,
+                  "warm_p95": 0.018686287105083466
+                }
+              },
+              "layout": {
+                "pass": false,
+                "reading_captures_pass": true,
+                "native_chart_point_reached": true,
+                "widths_missing_full_first_finding": [
+                  320,
+                  375,
+                  390
+                ],
+                "widths_with_horizontal_overflow": []
+              },
+              "actual_markdown_downloads": {
+                "observed_matching_bytes_n": 31,
+                "distinct_report_ids_n": 1,
+                "bytes_each": 93740,
+                "sha256": "af778583415cbf9992cbe46bf94eb5c9782d15e05deda304cb0cb8878f7ee956"
+              }
+            },
+            "reopen": {
+              "complete": true,
+              "receipt_sha256": "0f3c948bde826a7bd375197c29f1235a534a346da35f9150fc2aa0b02d5b9060",
+              "cold_n": 1,
+              "warm_n": 30,
+              "cold_s": 0.8518000030517578,
+              "warm_30_p95_s": 0.6230999984741211,
+              "samples_s_in_order": [
+                0.8518000030517578,
+                0.6171999969482422,
+                0.609599998474121,
+                0.579900001525879,
+                0.6096000061035156,
+                0.6230999984741211,
+                0.6272000045776367,
+                0.5808000030517578,
+                0.5808999938964844,
+                0.5743999938964843,
+                0.6148000030517579,
+                0.6176999969482422,
+                0.5790999984741211,
+                0.581,
+                0.5785,
+                0.5811999969482422,
+                0.5885999984741211,
+                0.6039000015258789,
+                0.5785999984741211,
+                0.5686999969482421,
+                0.6012999954223632,
+                0.6180999984741211,
+                0.5888000030517578,
+                0.5675,
+                0.5854000015258789,
+                0.6036999969482422,
+                0.565,
+                0.5783000030517578,
+                0.617,
+                0.5925999984741211,
+                0.6074000015258789
+              ],
+              "budget_status": {
+                "cold": "pass",
+                "warm": "pass"
+              },
+              "browser_stages_s": {
+                "report_received": {
+                  "cold": 0.7095,
+                  "warm_p95": 0.357
+                },
+                "first_fact": {
+                  "cold": 0.8435,
+                  "warm_p95": 0.6105
+                },
+                "facts_and_trend": {
+                  "cold": 0.8482000045776367,
+                  "warm_p95": 0.6144000015258789
+                },
+                "final_cleanup": {
+                  "cold": 0.0035999984741210936,
+                  "warm_p95": 0.027300003051757813
+                },
+                "app_final_render_server": {
+                  "cold": 0.14014500000000002,
+                  "warm_p95": 0.151709
+                },
+                "driver_frozen_read": {
+                  "cold": 0.016449443995952606,
+                  "warm_p95": 0.018928594887256622
+                }
+              },
+              "layout": {
+                "pass": true,
+                "reading_captures_pass": true,
+                "native_chart_point_reached": true,
+                "widths_missing_full_first_finding": [],
+                "widths_with_horizontal_overflow": []
+              },
+              "actual_markdown_downloads": {
+                "observed_matching_bytes_n": 31,
+                "distinct_report_ids_n": 1,
+                "bytes_each": 93740,
+                "sha256": "af778583415cbf9992cbe46bf94eb5c9782d15e05deda304cb0cb8878f7ee956"
+              }
+            }
+          }
+        }
+      },
+      "candidate": {
+        "backend": {
+          "source_revision": "cd57ba7ec49106c4c4661abcc174b8a52fce44b4",
+          "terminal_status": "complete",
+          "exit_code": 0,
+          "started_utc": "2026-12-08T04:09:14.431913+00:00",
+          "ended_utc": "2026-12-08T04:09:34.573951+00:00",
+          "pinned_cpu_set": "30-35",
+          "host_load_note": "F1–F4 independent recheck, pinned CPUs 30-35, equal six-core channels; parallel isolated benchmark channels and shared host load; OS cache retained",
+          "platform": "Linux-5.15.0-25-generic-aarch64-with-glibc2.35",
+          "os_cache_cleared": false,
+          "driver_sha256": "ca555b2674634bcd40fb0eee4e6c9f06777fe92dc74e96d32f7d0dcdac4a82c1",
+          "browser_timer_definition": null,
+          "measurements_source_manifest_sha256": "00ba0c75ebf7dfcce3d886cf69694ec9e03f42c97e88376da83fc1364ff7c47d",
+          "shared_runtime_source_sha256": "bf061264dbd15e0058def859187298bb83530ec5b98db2138ea20c173c9cf649",
+          "same_input_fixture_bytes": {
+            "bytes": 77053952,
+            "sha256": "19ddb493b5c2224bece2c77fdc8a3da639ecd4250361920979c3e2b14398bca3"
+          },
+          "knowledge_authority": {
+            "schema": "knowledge-authority-revision-1",
+            "databases": {
+              "sources": {
+                "schema_version": 30,
+                "revision": 2614,
+                "logical_sha256": "3c55acdd19225c5976d02f245f353b0a89b7fc5303dd7bf9969f3b896bcfbd00",
+                "content_sha256": "9c3642db419fdeef20c43e876432bd93ce1cb54828a7775ee4bafd91933f6e80"
+              },
+              "theories": {
+                "schema_version": 30,
+                "revision": 428,
+                "logical_sha256": "9fd7ef4d304d545004794ac953986953e6907fd0f1bdbe8bb9271475f68132b7",
+                "content_sha256": "b8a66399afbb7aa3d11cea225541548c148b537b2b57cc5a7fb9c0592519b4e1"
+              }
+            }
+          },
+          "stages": {
+            "generation": {
+              "complete": true,
+              "receipt_sha256": "f7aef3185dc71392fb5c1500fe5ccd7f966dc5c47fe76bb0e0d00492dbb8eb9f",
+              "cold_n": 1,
+              "warm_n": 30,
+              "cold_s": 8.257326140999794,
+              "warm_30_p95_s": 0.051955655217170715,
+              "samples_s_in_order": [
+                8.257326140999794,
+                0.023192986845970154,
+                0.02300090342760086,
+                0.022801823914051056,
+                0.02270958572626114,
+                0.023270398378372192,
+                0.022846683859825134,
+                0.022728532552719116,
+                0.02346654236316681,
+                0.02546476572751999,
+                0.025289207696914673,
+                0.02449331432580948,
+                0.024766258895397186,
+                0.02505529671907425,
+                0.024779029190540314,
+                0.024549484252929688,
+                0.024495385587215424,
+                0.051955655217170715,
+                0.02307473123073578,
+                0.02322639524936676,
+                0.025709830224514008,
+                0.024153992533683777,
+                0.024672746658325195,
+                0.024358168244361877,
+                0.02400866150856018,
+                0.02498713880777359,
+                0.052242785692214966,
+                0.02399362623691559,
+                0.023734524846076965,
+                0.023873932659626007,
+                0.024205490946769714
+              ],
+              "budget_status": {
+                "cold": "pass",
+                "warm": "pass"
+              },
+              "timer_definition": "fresh worker after imports, Repository init and cache clear; full service call; excludes OS-cache clearing",
+              "cold_save_boundary_to_response_s": 0.7943245843052864,
+              "cold_progress_stages": [
+                {
+                  "stage": "读取本期事实",
+                  "elapsed_s": 0.16385041922330856
+                },
+                {
+                  "stage": "比较多期实际记录",
+                  "elapsed_s": 0.41993633657693863
+                },
+                {
+                  "stage": "分析本期实际问题与适用说明",
+                  "elapsed_s": 1.6368009746074677
+                },
+                {
+                  "stage": "整理可追溯报告",
+                  "elapsed_s": 7.450783737003803
+                },
+                {
+                  "stage": "保存冻结版本",
+                  "elapsed_s": 7.463001556694508
+                }
+              ],
+              "cold_markdown_sha256": "34d3199e7ee7eef62d8976df16c50ad33313941ea38b30d041a4fd45cf06fa7d"
+            },
+            "read": {
+              "complete": true,
+              "receipt_sha256": "aeac65a7055690b953a003443dd1e7e4e7ec6ad0f58c0a1e080f5088f9480985",
+              "cold_n": 1,
+              "warm_n": 30,
+              "cold_s": 0.012984290719032288,
+              "warm_30_p95_s": 0.017992891371250153,
+              "samples_s_in_order": [
+                0.012984290719032288,
+                0.008567482233047485,
+                0.008185483515262604,
+                0.008289903402328491,
+                0.008227787911891937,
+                0.008723102509975433,
+                0.008164875209331512,
+                0.00783219188451767,
+                0.00796005129814148,
+                0.008703716099262238,
+                0.008386194705963135,
+                0.007670849561691284,
+                0.008194483816623688,
+                0.018005937337875366,
+                0.008611403405666351,
+                0.008125513792037964,
+                0.007794268429279327,
+                0.00903492420911789,
+                0.008665136992931366,
+                0.008495442569255829,
+                0.008289583027362823,
+                0.009092457592487335,
+                0.017992891371250153,
+                0.008591659367084503,
+                0.008401110768318176,
+                0.008271440863609314,
+                0.009005405008792877,
+                0.008662641048431396,
+                0.008469820022583008,
+                0.008439712226390839,
+                0.00854608416557312
+              ],
+              "budget_status": {
+                "cold": "pass",
+                "warm": "pass"
+              },
+              "timer_definition": "fresh worker after imports, Repository init and cache clear; full service call; excludes OS-cache clearing"
+            },
+            "audit": {
+              "complete": true,
+              "receipt_sha256": "55a0c74c830054f5a235d4e1429bd98020484827f10a01bedb50c4b7d39d2640",
+              "samples": [
+                {
+                  "label": "export",
+                  "seconds": 0.8624278604984283
+                },
+                {
+                  "label": "offline_reconstruction",
+                  "seconds": 0.6815807372331619
+                },
+                {
+                  "label": "offline_workflow_verification",
+                  "seconds": 0.43753305077552795
+                }
+              ],
+              "checks": {
+                "offline_reconstruction_exact": true,
+                "offline_workflow_reconstruction_exact": true,
+                "integrity": {
+                  "global_metrics": 77,
+                  "task_count": 8,
+                  "all_period_source_groups_preserved": 16,
+                  "unknown_condition_records_kept_separate": 0,
+                  "source_group_ids_sha256": "99387949324db8f927ebf9441a057e9da99deb0fc8c860ec6bddbe8e8838ae91"
+                },
+                "raw_dependencies": {
+                  "complete": true,
+                  "global_metric_count": 77,
+                  "exact_frozen_training_vs_asof": true,
+                  "raw_training_records": 128,
+                  "exact_frozen_body_vs_asof": true,
+                  "raw_body_records": 912,
+                  "every_completed_repetition_record_in_strength_series": true,
+                  "strength_point_refs": 128,
+                  "source_refs_sha256": "2de09234b7dfcb360eedc9eb05f9b81b9f09203ae24b7df99bac13f0802b1e58",
+                  "multi_period_fact_id": "5585c03c495e30e3de8bc858a9a79c0f46efbbb54cb25b507c35da3a8d092569"
+                }
+              }
+            }
+          }
+        },
+        "browser": {
+          "source_revision": "cd57ba7ec49106c4c4661abcc174b8a52fce44b4",
+          "terminal_status": "complete",
+          "exit_code": 0,
+          "started_utc": "2026-12-08T04:09:13.953434+00:00",
+          "ended_utc": "2026-12-08T04:12:52.133275+00:00",
+          "pinned_cpu_set": "84-89",
+          "host_load_note": "F1–F4 independent recheck, pinned CPUs 84-89, equal six-core channels; parallel isolated benchmark channels and shared host load; OS cache retained",
+          "platform": "Linux-5.15.0-25-generic-aarch64-with-glibc2.35",
+          "os_cache_cleared": false,
+          "driver_sha256": "10e6e9a8eeec75ae22268fbd474e59203f66860cccb70e96f2707e6b3b2a59ce",
+          "browser_timer_definition": "actual DOM generate/open click to new frozen report identity, main finding, real chart and interactive UI",
+          "measurements_source_manifest_sha256": "74566d1fca1059fa2f5c79b0776a4e975b77a37cdc6a73ecf629bd4f5581a553",
+          "shared_runtime_source_sha256": "bf061264dbd15e0058def859187298bb83530ec5b98db2138ea20c173c9cf649",
+          "same_input_fixture_bytes": {
+            "bytes": 77053952,
+            "sha256": "19ddb493b5c2224bece2c77fdc8a3da639ecd4250361920979c3e2b14398bca3"
+          },
+          "knowledge_authority": {
+            "schema": "knowledge-authority-revision-1",
+            "databases": {
+              "sources": {
+                "schema_version": 30,
+                "revision": 2614,
+                "logical_sha256": "3c55acdd19225c5976d02f245f353b0a89b7fc5303dd7bf9969f3b896bcfbd00",
+                "content_sha256": "9c3642db419fdeef20c43e876432bd93ce1cb54828a7775ee4bafd91933f6e80"
+              },
+              "theories": {
+                "schema_version": 30,
+                "revision": 428,
+                "logical_sha256": "9fd7ef4d304d545004794ac953986953e6907fd0f1bdbe8bb9271475f68132b7",
+                "content_sha256": "b8a66399afbb7aa3d11cea225541548c148b537b2b57cc5a7fb9c0592519b4e1"
+              }
+            }
+          },
+          "stages": {
+            "generation": {
+              "complete": true,
+              "receipt_sha256": "2f15b2e535a05e8bf722628fafccc7d098be24023b81c2a0c5683da108455e61",
+              "cold_n": 1,
+              "warm_n": 30,
+              "cold_s": 10.045400001525879,
+              "warm_30_p95_s": 1.3123000030517578,
+              "samples_s_in_order": [
+                10.045400001525879,
+                1.298,
+                1.240099998474121,
+                1.2471999969482421,
+                1.2176999969482423,
+                1.235099998474121,
+                1.2489000015258789,
+                1.2389000015258789,
+                1.2162000045776367,
+                1.369,
+                1.2142999954223632,
+                1.199199996948242,
+                1.286900001525879,
+                1.2346999969482422,
+                1.2105,
+                1.2091000061035155,
+                1.2437999954223633,
+                1.2020999984741212,
+                1.2445,
+                1.255,
+                1.2069000015258788,
+                1.1753999938964843,
+                1.209900001525879,
+                1.1849000015258788,
+                1.208,
+                1.259,
+                1.214400001525879,
+                1.1938000030517577,
+                1.3123000030517578,
+                1.1896000061035157,
+                1.1895
+              ],
+              "budget_status": {
+                "cold": "pass",
+                "warm": "pass"
+              },
+              "browser_stages_s": {
+                "report_received": {
+                  "cold": 9.501700004577637,
+                  "warm_p95": 0.8500999984741211
+                },
+                "report_worker": {
+                  "cold": 8.84,
+                  "warm_p95": 0.08
+                },
+                "first_fact": {
+                  "cold": 10.0305,
+                  "warm_p95": 1.2665
+                },
+                "facts_and_trend": {
+                  "cold": 10.040599998474121,
+                  "warm_p95": 1.2912999954223632
+                },
+                "final_cleanup": {
+                  "cold": 0.004800003051757812,
+                  "warm_p95": 0.4079000015258789
+                },
+                "app_final_render_server": {
+                  "cold": 0.11160500000000001,
+                  "warm_p95": 0.278626
+                },
+                "driver_frozen_read": {
+                  "cold": 0.02077210694551468,
+                  "warm_p95": 0.08736870437860489
+                }
+              },
+              "layout": {
+                "pass": false,
+                "reading_captures_pass": true,
+                "native_chart_point_reached": true,
+                "widths_missing_full_first_finding": [
+                  320,
+                  375,
+                  390
+                ],
+                "widths_with_horizontal_overflow": []
+              },
+              "actual_markdown_downloads": {
+                "observed_matching_bytes_n": 31,
+                "distinct_report_ids_n": 1,
+                "bytes_each": 93698,
+                "sha256": "34d3199e7ee7eef62d8976df16c50ad33313941ea38b30d041a4fd45cf06fa7d"
+              }
+            },
+            "reopen": {
+              "complete": true,
+              "receipt_sha256": "053c7139679205b422aa311b71a88cfbbae91e8e8fb5f423942cfa7f763599e8",
+              "cold_n": 1,
+              "warm_n": 30,
+              "cold_s": 0.8803000030517578,
+              "warm_30_p95_s": 0.6765,
+              "samples_s_in_order": [
+                0.8803000030517578,
+                0.655400001525879,
+                0.6465,
+                0.6255,
+                0.6261999969482421,
+                0.659,
+                0.6151999969482422,
+                0.5996999969482422,
+                0.6078000030517579,
+                0.6179000015258789,
+                0.6861999969482422,
+                0.6366000061035156,
+                0.6019000015258789,
+                0.598599998474121,
+                0.592900001525879,
+                0.6084000015258789,
+                0.6470999984741211,
+                0.6092999954223632,
+                0.6045,
+                0.6183999938964844,
+                0.649400001525879,
+                0.6685999984741211,
+                0.6379000015258789,
+                0.6071999969482422,
+                0.6051999969482422,
+                0.6582000045776367,
+                0.6179000015258789,
+                0.5990999984741211,
+                0.6765,
+                0.5935,
+                0.6387000045776368
+              ],
+              "budget_status": {
+                "cold": "pass",
+                "warm": "pass"
+              },
+              "browser_stages_s": {
+                "report_received": {
+                  "cold": 0.7279000015258789,
+                  "warm_p95": 0.3893999938964844
+                },
+                "first_fact": {
+                  "cold": 0.8708000030517579,
+                  "warm_p95": 0.649400001525879
+                },
+                "facts_and_trend": {
+                  "cold": 0.8762000045776367,
+                  "warm_p95": 0.6671999969482422
+                },
+                "final_cleanup": {
+                  "cold": 0.004099998474121094,
+                  "warm_p95": 0.018
+                },
+                "app_final_render_server": {
+                  "cold": 0.146501,
+                  "warm_p95": 0.16905199999999998
+                },
+                "driver_frozen_read": {
+                  "cold": 0.01839900016784668,
+                  "warm_p95": 0.10276823490858078
+                }
+              },
+              "layout": {
+                "pass": true,
+                "reading_captures_pass": true,
+                "native_chart_point_reached": true,
+                "widths_missing_full_first_finding": [],
+                "widths_with_horizontal_overflow": []
+              },
+              "actual_markdown_downloads": {
+                "observed_matching_bytes_n": 31,
+                "distinct_report_ids_n": 1,
+                "bytes_each": 93698,
+                "sha256": "34d3199e7ee7eef62d8976df16c50ad33313941ea38b30d041a4fd45cf06fa7d"
+              }
+            }
+          }
+        }
+      },
+      "paired_input_checks": {
+        "same_input_fixture_bytes_equal_in_all_four_runs": true,
+        "knowledge_authority_equal_in_all_four_runs": true,
+        "same_browser_timer_definition": true,
+        "same_backend_timer_definition": [
+          true,
+          true
+        ],
+        "same_fresh_driver": [
+          true,
+          true
+        ]
+      },
+      "candidate_vs_baseline": {
+        "backend": {
+          "generation": {
+            "cold": {
+              "delta": 0.5152712613344193,
+              "candidate_over_baseline_ratio": 1.0665548448497553
+            },
+            "warm_p95": {
+              "delta": 0.0024087056517601013,
+              "candidate_over_baseline_ratio": 1.0486146104429737
+            }
+          },
+          "read": {
+            "cold": {
+              "delta": 0.0012394264340400696,
+              "candidate_over_baseline_ratio": 1.10552922570794
+            },
+            "warm_p95": {
+              "delta": 0.0017836838960647583,
+              "candidate_over_baseline_ratio": 1.1100414007776378
+            }
+          }
+        },
+        "browser": {
+          "generation": {
+            "cold": {
+              "delta": 0.30959999847412156,
+              "candidate_over_baseline_ratio": 1.0318001600666689
+            },
+            "warm_p95": {
+              "delta": 0.03890000152587891,
+              "candidate_over_baseline_ratio": 1.030548140002565
+            }
+          },
+          "reopen": {
+            "cold": {
+              "delta": 0.02849999999999997,
+              "candidate_over_baseline_ratio": 1.0334585582271572
+            },
+            "warm_p95": {
+              "delta": 0.05340000152587887,
+              "candidate_over_baseline_ratio": 1.085700532268733
+            }
+          }
+        }
+      }
+    },
+    "personal-month": {
+      "fixture": {
+        "name": "synthetic-two-year.sqlite3",
+        "health_samples": 11680,
+        "training_sets": 1672
+      },
+      "baseline_provenance": "fresh_recheck",
+      "baseline": {
+        "backend": {
+          "source_revision": "682e2ca977837d5065d2ebf3478a7cc65bd28201",
+          "terminal_status": "complete",
+          "exit_code": 0,
+          "started_utc": "2026-12-08T04:06:09.393280+00:00",
+          "ended_utc": "2026-12-08T04:06:38.059299+00:00",
+          "pinned_cpu_set": "96-101",
+          "host_load_note": "F1–F4 independent recheck, pinned CPUs 96-101, equal six-core channels; parallel isolated benchmark channels and shared host load; OS cache retained",
+          "platform": "Linux-5.15.0-25-generic-aarch64-with-glibc2.35",
+          "os_cache_cleared": false,
+          "driver_sha256": "ca555b2674634bcd40fb0eee4e6c9f06777fe92dc74e96d32f7d0dcdac4a82c1",
+          "browser_timer_definition": null,
+          "measurements_source_manifest_sha256": "570c6676b703c233b8d882473b0aa6ca925ebf2d4964462075e6d4ab7159ac55",
+          "shared_runtime_source_sha256": "8d7a9416854cbfb8b79640b2de4c5df31538f1d11f117b3c79ffcbc990c27d41",
+          "same_input_fixture_bytes": {
+            "bytes": 77053952,
+            "sha256": "19ddb493b5c2224bece2c77fdc8a3da639ecd4250361920979c3e2b14398bca3"
+          },
+          "knowledge_authority": {
+            "schema": "knowledge-authority-revision-1",
+            "databases": {
+              "sources": {
+                "schema_version": 30,
+                "revision": 2614,
+                "logical_sha256": "3c55acdd19225c5976d02f245f353b0a89b7fc5303dd7bf9969f3b896bcfbd00",
+                "content_sha256": "9c3642db419fdeef20c43e876432bd93ce1cb54828a7775ee4bafd91933f6e80"
+              },
+              "theories": {
+                "schema_version": 30,
+                "revision": 428,
+                "logical_sha256": "9fd7ef4d304d545004794ac953986953e6907fd0f1bdbe8bb9271475f68132b7",
+                "content_sha256": "b8a66399afbb7aa3d11cea225541548c148b537b2b57cc5a7fb9c0592519b4e1"
+              }
+            }
+          },
+          "stages": {
+            "generation": {
+              "complete": true,
+              "receipt_sha256": "79c244e4e7181aa62af233053adae37de88b3fe0add14338e26424569367b76b",
+              "cold_n": 1,
+              "warm_n": 30,
+              "cold_s": 11.65364646166563,
+              "warm_30_p95_s": 0.053631119430065155,
+              "samples_s_in_order": [
+                11.65364646166563,
+                0.026253290474414825,
+                0.028734348714351654,
+                0.025372594594955444,
+                0.025998860597610474,
+                0.025606773793697357,
+                0.02646525949239731,
+                0.026990100741386414,
+                0.0267353355884552,
+                0.025738880038261414,
+                0.02549402415752411,
+                0.026012659072875977,
+                0.02567455917596817,
+                0.0263400599360466,
+                0.026250265538692474,
+                0.02620846778154373,
+                0.053631119430065155,
+                0.02597086876630783,
+                0.026129968464374542,
+                0.025691978633403778,
+                0.026652678847312927,
+                0.02580218017101288,
+                0.026057258248329163,
+                0.03110504150390625,
+                0.054303430020809174,
+                0.02642682194709778,
+                0.02610068768262863,
+                0.025772742927074432,
+                0.02658049762248993,
+                0.02561267465353012,
+                0.026130400598049164
+              ],
+              "budget_status": {
+                "cold": "pass",
+                "warm": "pass"
+              },
+              "timer_definition": "fresh worker after imports, Repository init and cache clear; full service call; excludes OS-cache clearing",
+              "cold_save_boundary_to_response_s": 1.9247487261891365,
+              "cold_progress_stages": [
+                {
+                  "stage": "读取本期事实",
+                  "elapsed_s": 0.024665847420692444
+                },
+                {
+                  "stage": "比较多期实际记录",
+                  "elapsed_s": 0.4157594069838524
+                },
+                {
+                  "stage": "分析本期实际问题与适用说明",
+                  "elapsed_s": 4.033860929310322
+                },
+                {
+                  "stage": "整理可追溯报告",
+                  "elapsed_s": 9.71415689587593
+                },
+                {
+                  "stage": "保存冻结版本",
+                  "elapsed_s": 9.728897735476494
+                }
+              ],
+              "cold_markdown_sha256": "304b4fa030d3238a3cbb738854d71073c8366c6a9ff7b7e43dd5a05d861494e8"
+            },
+            "read": {
+              "complete": true,
+              "receipt_sha256": "308d8230706089b7333032eef82ecbc37d58e0e3e58a4edde5a0003022884885",
+              "cold_n": 1,
+              "warm_n": 30,
+              "cold_s": 0.01836809515953064,
+              "warm_30_p95_s": 0.011176697909832,
+              "samples_s_in_order": [
+                0.01836809515953064,
+                0.009893275797367096,
+                0.009809598326683044,
+                0.010120153427124023,
+                0.009845241904258728,
+                0.010334640741348267,
+                0.009970530867576599,
+                0.010456360876560211,
+                0.011176697909832,
+                0.010139308869838715,
+                0.010339513421058655,
+                0.010105565190315247,
+                0.01043274998664856,
+                0.009886927902698517,
+                0.009795665740966797,
+                0.01016845554113388,
+                0.009631671011447906,
+                0.010411255061626434,
+                0.009886853396892548,
+                0.01041094958782196,
+                0.010189004242420197,
+                0.009934358298778534,
+                0.010044127702713013,
+                0.009938269853591919,
+                0.010547533631324768,
+                0.009889274835586548,
+                0.00983460247516632,
+                0.019198700785636902,
+                0.009815171360969543,
+                0.01051308959722519,
+                0.00990460067987442
+              ],
+              "budget_status": {
+                "cold": "pass",
+                "warm": "pass"
+              },
+              "timer_definition": "fresh worker after imports, Repository init and cache clear; full service call; excludes OS-cache clearing"
+            },
+            "audit": {
+              "complete": true,
+              "receipt_sha256": "e712443a8188e29afda157cd4361eb1e03825677cd4d5aaa52ea06327c6f7351",
+              "samples": [
+                {
+                  "label": "export",
+                  "seconds": 2.2849696204066277
+                },
+                {
+                  "label": "offline_reconstruction",
+                  "seconds": 1.927016295492649
+                },
+                {
+                  "label": "offline_workflow_verification",
+                  "seconds": 1.4526273757219315
+                }
+              ],
+              "checks": {
+                "offline_reconstruction_exact": true,
+                "offline_workflow_reconstruction_exact": true,
+                "integrity": {
+                  "global_metrics": 77,
+                  "task_count": 8,
+                  "all_period_source_groups_preserved": 48,
+                  "unknown_condition_records_kept_separate": 0,
+                  "source_group_ids_sha256": "51a5234710170fa74089324608f4890cc24e4f066c2ff46e91cb0e902bf6cad2"
+                },
+                "raw_dependencies": {
+                  "complete": true,
+                  "global_metric_count": 77,
+                  "exact_frozen_training_vs_asof": true,
+                  "raw_training_records": 400,
+                  "exact_frozen_body_vs_asof": true,
+                  "raw_body_records": 2816,
+                  "every_completed_repetition_record_in_strength_series": true,
+                  "strength_point_refs": 400,
+                  "source_refs_sha256": "71e387ac88a4639d5ddaf3a86e91d29c4f17fe40eec1dc4c8967aa04edbebfc3",
+                  "multi_period_fact_id": "d07a497185a1b380c478a9d5f99c90dbc51ed23152951bf32cf43c2084d1ee5a"
+                }
+              }
+            }
+          }
+        },
+        "browser": {
+          "source_revision": "682e2ca977837d5065d2ebf3478a7cc65bd28201",
+          "terminal_status": "complete",
+          "exit_code": 0,
+          "started_utc": "2026-12-08T03:58:05.485077+00:00",
+          "ended_utc": "2026-12-08T04:01:44.034604+00:00",
+          "pinned_cpu_set": "128-133",
+          "host_load_note": "F1–F4 independent recheck, pinned CPUs 128-133, equal six-core channels; parallel isolated benchmark channels and shared host load; OS cache retained",
+          "platform": "Linux-5.15.0-25-generic-aarch64-with-glibc2.35",
+          "os_cache_cleared": false,
+          "driver_sha256": "10e6e9a8eeec75ae22268fbd474e59203f66860cccb70e96f2707e6b3b2a59ce",
+          "browser_timer_definition": "actual DOM generate/open click to new frozen report identity, main finding, real chart and interactive UI",
+          "measurements_source_manifest_sha256": "387d43f548e9f03a7239b423b7826948ab0d5fdf78ff405cceff6c1d6d05eb9c",
+          "shared_runtime_source_sha256": "8d7a9416854cbfb8b79640b2de4c5df31538f1d11f117b3c79ffcbc990c27d41",
+          "same_input_fixture_bytes": {
+            "bytes": 77053952,
+            "sha256": "19ddb493b5c2224bece2c77fdc8a3da639ecd4250361920979c3e2b14398bca3"
+          },
+          "knowledge_authority": {
+            "schema": "knowledge-authority-revision-1",
+            "databases": {
+              "sources": {
+                "schema_version": 30,
+                "revision": 2614,
+                "logical_sha256": "3c55acdd19225c5976d02f245f353b0a89b7fc5303dd7bf9969f3b896bcfbd00",
+                "content_sha256": "9c3642db419fdeef20c43e876432bd93ce1cb54828a7775ee4bafd91933f6e80"
+              },
+              "theories": {
+                "schema_version": 30,
+                "revision": 428,
+                "logical_sha256": "9fd7ef4d304d545004794ac953986953e6907fd0f1bdbe8bb9271475f68132b7",
+                "content_sha256": "b8a66399afbb7aa3d11cea225541548c148b537b2b57cc5a7fb9c0592519b4e1"
+              }
+            }
+          },
+          "stages": {
+            "generation": {
+              "complete": true,
+              "receipt_sha256": "4490d66f567133a9528e29237b1484e76a605445c7bd43f93a5043f72ca8e0d9",
+              "cold_n": 1,
+              "warm_n": 30,
+              "cold_s": 14.078199996948243,
+              "warm_30_p95_s": 1.2710999984741211,
+              "samples_s_in_order": [
+                14.078199996948243,
+                1.2710999984741211,
+                1.1977000045776367,
+                1.242,
+                1.2012999954223633,
+                1.2798000030517578,
+                1.154,
+                1.1796999969482422,
+                1.1671999969482423,
+                1.1967999954223634,
+                1.209900001525879,
+                1.1865999984741211,
+                1.1866999969482421,
+                1.1603999938964844,
+                1.1612999954223633,
+                1.1646999969482421,
+                1.191199996948242,
+                1.185900001525879,
+                1.1801999969482422,
+                1.1822000045776366,
+                1.1575,
+                1.1889000015258788,
+                1.1785999984741211,
+                1.2274000015258788,
+                1.1628000030517578,
+                1.1706999969482421,
+                1.1535999984741212,
+                1.1651000061035157,
+                1.2037000045776367,
+                1.1841000061035156,
+                1.170599998474121
+              ],
+              "budget_status": {
+                "cold": "pass",
+                "warm": "pass"
+              },
+              "browser_stages_s": {
+                "report_received": {
+                  "cold": 13.525299995422364,
+                  "warm_p95": 0.8408000030517578
+                },
+                "report_worker": {
+                  "cold": 12.59,
+                  "warm_p95": 0.08
+                },
+                "first_fact": {
+                  "cold": 14.033599998474122,
+                  "warm_p95": 1.2633000030517578
+                },
+                "facts_and_trend": {
+                  "cold": 14.045400001525879,
+                  "warm_p95": 1.2674000015258788
+                },
+                "final_cleanup": {
+                  "cold": 0.03279999542236328,
+                  "warm_p95": 0.03559999847412109
+                },
+                "app_final_render_server": {
+                  "cold": 0.114422,
+                  "warm_p95": 0.120809
+                },
+                "driver_frozen_read": {
+                  "cold": 0.02402368187904358,
+                  "warm_p95": 0.07095464318990707
+                }
+              },
+              "layout": {
+                "pass": true,
+                "reading_captures_pass": true,
+                "native_chart_point_reached": true,
+                "widths_missing_full_first_finding": [
+                  320,
+                  375
+                ],
+                "widths_with_horizontal_overflow": []
+              },
+              "actual_markdown_downloads": {
+                "observed_matching_bytes_n": 31,
+                "distinct_report_ids_n": 1,
+                "bytes_each": 167879,
+                "sha256": "304b4fa030d3238a3cbb738854d71073c8366c6a9ff7b7e43dd5a05d861494e8"
+              }
+            },
+            "reopen": {
+              "complete": true,
+              "receipt_sha256": "46c769f79b12596958ae61da3c1097aaf656f45765a66e49318d89f03de49451",
+              "cold_n": 1,
+              "warm_n": 30,
+              "cold_s": 0.8685999984741211,
+              "warm_30_p95_s": 0.6315,
+              "samples_s_in_order": [
+                0.8685999984741211,
+                0.6156999969482422,
+                0.6315,
+                0.5897999954223633,
+                0.595,
+                0.6078000030517579,
+                0.5925,
+                0.5823000030517578,
+                0.6028000030517578,
+                0.5765,
+                0.605,
+                0.6185999984741211,
+                0.5587000045776367,
+                0.5701999969482422,
+                0.6044000015258789,
+                0.58,
+                0.5988999938964844,
+                0.5861999969482422,
+                0.5766999969482421,
+                0.5732000045776368,
+                0.575,
+                0.8045999984741211,
+                0.5845,
+                0.6006000061035156,
+                0.5625,
+                0.5513000030517579,
+                0.6165,
+                0.5653000030517578,
+                0.597,
+                0.6086000061035156,
+                0.5455999984741211
+              ],
+              "budget_status": {
+                "cold": "pass",
+                "warm": "pass"
+              },
+              "browser_stages_s": {
+                "report_received": {
+                  "cold": 0.5193000030517578,
+                  "warm_p95": 0.394
+                },
+                "first_fact": {
+                  "cold": 0.8604000015258789,
+                  "warm_p95": 0.6245
+                },
+                "facts_and_trend": {
+                  "cold": 0.8648000030517579,
+                  "warm_p95": 0.6282000045776367
+                },
+                "final_cleanup": {
+                  "cold": 0.003799995422363281,
+                  "warm_p95": 0.01719999694824219
+                },
+                "app_final_render_server": {
+                  "cold": 0.15197300000000002,
+                  "warm_p95": 0.171597
+                },
+                "driver_frozen_read": {
+                  "cold": 0.02032427489757538,
+                  "warm_p95": 0.02361644059419632
+                }
+              },
+              "layout": {
+                "pass": true,
+                "reading_captures_pass": true,
+                "native_chart_point_reached": true,
+                "widths_missing_full_first_finding": [],
+                "widths_with_horizontal_overflow": []
+              },
+              "actual_markdown_downloads": {
+                "observed_matching_bytes_n": 31,
+                "distinct_report_ids_n": 1,
+                "bytes_each": 167879,
+                "sha256": "304b4fa030d3238a3cbb738854d71073c8366c6a9ff7b7e43dd5a05d861494e8"
+              }
+            }
+          }
+        }
+      },
+      "candidate": {
+        "backend": {
+          "source_revision": "cd57ba7ec49106c4c4661abcc174b8a52fce44b4",
+          "terminal_status": "complete",
+          "exit_code": 0,
+          "started_utc": "2026-12-08T04:09:13.849563+00:00",
+          "ended_utc": "2026-12-08T04:09:43.918614+00:00",
+          "pinned_cpu_set": "24-29",
+          "host_load_note": "F1–F4 independent recheck, pinned CPUs 24-29, equal six-core channels; parallel isolated benchmark channels and shared host load; OS cache retained",
+          "platform": "Linux-5.15.0-25-generic-aarch64-with-glibc2.35",
+          "os_cache_cleared": false,
+          "driver_sha256": "ca555b2674634bcd40fb0eee4e6c9f06777fe92dc74e96d32f7d0dcdac4a82c1",
+          "browser_timer_definition": null,
+          "measurements_source_manifest_sha256": "00ba0c75ebf7dfcce3d886cf69694ec9e03f42c97e88376da83fc1364ff7c47d",
+          "shared_runtime_source_sha256": "bf061264dbd15e0058def859187298bb83530ec5b98db2138ea20c173c9cf649",
+          "same_input_fixture_bytes": {
+            "bytes": 77053952,
+            "sha256": "19ddb493b5c2224bece2c77fdc8a3da639ecd4250361920979c3e2b14398bca3"
+          },
+          "knowledge_authority": {
+            "schema": "knowledge-authority-revision-1",
+            "databases": {
+              "sources": {
+                "schema_version": 30,
+                "revision": 2614,
+                "logical_sha256": "3c55acdd19225c5976d02f245f353b0a89b7fc5303dd7bf9969f3b896bcfbd00",
+                "content_sha256": "9c3642db419fdeef20c43e876432bd93ce1cb54828a7775ee4bafd91933f6e80"
+              },
+              "theories": {
+                "schema_version": 30,
+                "revision": 428,
+                "logical_sha256": "9fd7ef4d304d545004794ac953986953e6907fd0f1bdbe8bb9271475f68132b7",
+                "content_sha256": "b8a66399afbb7aa3d11cea225541548c148b537b2b57cc5a7fb9c0592519b4e1"
+              }
+            }
+          },
+          "stages": {
+            "generation": {
+              "complete": true,
+              "receipt_sha256": "05cb7aa8666c823859b2d4d2a3ca937a65c6dae8a533760ba4611776863d60d4",
+              "cold_n": 1,
+              "warm_n": 30,
+              "cold_s": 12.156323209404945,
+              "warm_30_p95_s": 0.05557648092508316,
+              "samples_s_in_order": [
+                12.156323209404945,
+                0.027888566255569458,
+                0.026672497391700745,
+                0.02762497216463089,
+                0.026843219995498657,
+                0.02833542227745056,
+                0.027169212698936462,
+                0.027053162455558777,
+                0.060684025287628174,
+                0.027651824057102203,
+                0.02882952243089676,
+                0.027391254901885986,
+                0.027354814112186432,
+                0.027990438044071198,
+                0.02739454060792923,
+                0.02762608975172043,
+                0.05557648092508316,
+                0.0272999107837677,
+                0.02607627958059311,
+                0.026469334959983826,
+                0.029862768948078156,
+                0.02610372006893158,
+                0.02673421800136566,
+                0.030430227518081665,
+                0.026595354080200195,
+                0.02859896421432495,
+                0.02705368399620056,
+                0.02746831625699997,
+                0.027417369186878204,
+                0.027401231229305267,
+                0.02759590744972229
+              ],
+              "budget_status": {
+                "cold": "pass",
+                "warm": "pass"
+              },
+              "timer_definition": "fresh worker after imports, Repository init and cache clear; full service call; excludes OS-cache clearing",
+              "cold_save_boundary_to_response_s": 1.9825085997581482,
+              "cold_progress_stages": [
+                {
+                  "stage": "读取本期事实",
+                  "elapsed_s": 0.15856657922267914
+                },
+                {
+                  "stage": "比较多期实际记录",
+                  "elapsed_s": 0.5679998770356178
+                },
+                {
+                  "stage": "分析本期实际问题与适用说明",
+                  "elapsed_s": 4.432859756052494
+                },
+                {
+                  "stage": "整理可追溯报告",
+                  "elapsed_s": 10.155129604041576
+                },
+                {
+                  "stage": "保存冻结版本",
+                  "elapsed_s": 10.173814609646797
+                }
+              ],
+              "cold_markdown_sha256": "bff9e687692c41ac69b759b1f2abe09e8a03ad078843f8cec09e7aeb9e7f0d83"
+            },
+            "read": {
+              "complete": true,
+              "receipt_sha256": "8b7ba08fa3eee34ef4f24e9ab2a5c6c292e5f3f859944a1f9f89b78acf011b09",
+              "cold_n": 1,
+              "warm_n": 30,
+              "cold_s": 0.017754651606082916,
+              "warm_30_p95_s": 0.011264301836490631,
+              "samples_s_in_order": [
+                0.017754651606082916,
+                0.01034698635339737,
+                0.010480746626853943,
+                0.010574199259281158,
+                0.010405071079730988,
+                0.010729588568210602,
+                0.010058470070362091,
+                0.010651156306266785,
+                0.01012314110994339,
+                0.01043122261762619,
+                0.010625042021274567,
+                0.010139904916286469,
+                0.01089063286781311,
+                0.010243520140647888,
+                0.01055900752544403,
+                0.010200798511505127,
+                0.010342620313167572,
+                0.0106285959482193,
+                0.010100357234477997,
+                0.011264301836490631,
+                0.010744214057922363,
+                0.010724388062953949,
+                0.01081482321023941,
+                0.010521560907363892,
+                0.011213250458240509,
+                0.010662123560905457,
+                0.010755017399787903,
+                0.019855812191963196,
+                0.010768815875053406,
+                0.010901927947998047,
+                0.010400950908660889
+              ],
+              "budget_status": {
+                "cold": "pass",
+                "warm": "pass"
+              },
+              "timer_definition": "fresh worker after imports, Repository init and cache clear; full service call; excludes OS-cache clearing"
+            },
+            "audit": {
+              "complete": true,
+              "receipt_sha256": "eae662faf548e1367b30e364b99a62b29e5bdaaac52d9d6ca1cb32b5dd251cf7",
+              "samples": [
+                {
+                  "label": "export",
+                  "seconds": 2.334571048617363
+                },
+                {
+                  "label": "offline_reconstruction",
+                  "seconds": 1.9953175708651543
+                },
+                {
+                  "label": "offline_workflow_verification",
+                  "seconds": 1.4838497713208199
+                }
+              ],
+              "checks": {
+                "offline_reconstruction_exact": true,
+                "offline_workflow_reconstruction_exact": true,
+                "integrity": {
+                  "global_metrics": 77,
+                  "task_count": 8,
+                  "all_period_source_groups_preserved": 48,
+                  "unknown_condition_records_kept_separate": 0,
+                  "source_group_ids_sha256": "51a5234710170fa74089324608f4890cc24e4f066c2ff46e91cb0e902bf6cad2"
+                },
+                "raw_dependencies": {
+                  "complete": true,
+                  "global_metric_count": 77,
+                  "exact_frozen_training_vs_asof": true,
+                  "raw_training_records": 400,
+                  "exact_frozen_body_vs_asof": true,
+                  "raw_body_records": 2816,
+                  "every_completed_repetition_record_in_strength_series": true,
+                  "strength_point_refs": 400,
+                  "source_refs_sha256": "71e387ac88a4639d5ddaf3a86e91d29c4f17fe40eec1dc4c8967aa04edbebfc3",
+                  "multi_period_fact_id": "ceedd7687e5d6f23b3293459f59bd284f2e4728b5e8be200ed31064cb8a4f6eb"
+                }
+              }
+            }
+          }
+        },
+        "browser": {
+          "source_revision": "cd57ba7ec49106c4c4661abcc174b8a52fce44b4",
+          "terminal_status": "complete",
+          "exit_code": 0,
+          "started_utc": "2026-12-08T04:09:13.659568+00:00",
+          "ended_utc": "2026-12-08T04:12:59.681171+00:00",
+          "pinned_cpu_set": "78-83",
+          "host_load_note": "F1–F4 independent recheck, pinned CPUs 78-83, equal six-core channels; parallel isolated benchmark channels and shared host load; OS cache retained",
+          "platform": "Linux-5.15.0-25-generic-aarch64-with-glibc2.35",
+          "os_cache_cleared": false,
+          "driver_sha256": "10e6e9a8eeec75ae22268fbd474e59203f66860cccb70e96f2707e6b3b2a59ce",
+          "browser_timer_definition": "actual DOM generate/open click to new frozen report identity, main finding, real chart and interactive UI",
+          "measurements_source_manifest_sha256": "74566d1fca1059fa2f5c79b0776a4e975b77a37cdc6a73ecf629bd4f5581a553",
+          "shared_runtime_source_sha256": "bf061264dbd15e0058def859187298bb83530ec5b98db2138ea20c173c9cf649",
+          "same_input_fixture_bytes": {
+            "bytes": 77053952,
+            "sha256": "19ddb493b5c2224bece2c77fdc8a3da639ecd4250361920979c3e2b14398bca3"
+          },
+          "knowledge_authority": {
+            "schema": "knowledge-authority-revision-1",
+            "databases": {
+              "sources": {
+                "schema_version": 30,
+                "revision": 2614,
+                "logical_sha256": "3c55acdd19225c5976d02f245f353b0a89b7fc5303dd7bf9969f3b896bcfbd00",
+                "content_sha256": "9c3642db419fdeef20c43e876432bd93ce1cb54828a7775ee4bafd91933f6e80"
+              },
+              "theories": {
+                "schema_version": 30,
+                "revision": 428,
+                "logical_sha256": "9fd7ef4d304d545004794ac953986953e6907fd0f1bdbe8bb9271475f68132b7",
+                "content_sha256": "b8a66399afbb7aa3d11cea225541548c148b537b2b57cc5a7fb9c0592519b4e1"
+              }
+            }
+          },
+          "stages": {
+            "generation": {
+              "complete": true,
+              "receipt_sha256": "ab29d0d51acb920dbf69f381a79798cb6df93ee87f549585ef53f924343365d2",
+              "cold_n": 1,
+              "warm_n": 30,
+              "cold_s": 14.531,
+              "warm_30_p95_s": 1.3027999954223632,
+              "samples_s_in_order": [
+                14.531,
+                1.242099998474121,
+                1.2455,
+                1.229,
+                1.2166000061035156,
+                1.3539000015258789,
+                1.201,
+                1.2308000030517579,
+                1.194,
+                1.21,
+                1.1968999938964844,
+                1.212300003051758,
+                1.288,
+                1.3027999954223632,
+                1.2185,
+                1.2205,
+                1.2005999984741211,
+                1.2103000030517579,
+                1.2257000045776367,
+                1.217599998474121,
+                1.1968999938964844,
+                1.213599998474121,
+                1.197900001525879,
+                1.2998999938964844,
+                1.244300003051758,
+                1.2390999984741211,
+                1.2322000045776367,
+                1.223,
+                1.1863000030517579,
+                1.213,
+                1.2514000015258788
+              ],
+              "budget_status": {
+                "cold": "pass",
+                "warm": "pass"
+              },
+              "browser_stages_s": {
+                "report_received": {
+                  "cold": 13.97440000152588,
+                  "warm_p95": 0.8257000045776367
+                },
+                "report_worker": {
+                  "cold": 13.31,
+                  "warm_p95": 0.09
+                },
+                "first_fact": {
+                  "cold": 14.505900001525879,
+                  "warm_p95": 1.2352000045776368
+                },
+                "facts_and_trend": {
+                  "cold": 14.526199996948241,
+                  "warm_p95": 1.269900001525879
+                },
+                "final_cleanup": {
+                  "cold": 0.004800003051757812,
+                  "warm_p95": 0.35639999389648436
+                },
+                "app_final_render_server": {
+                  "cold": 0.124171,
+                  "warm_p95": 0.27788999999999997
+                },
+                "driver_frozen_read": {
+                  "cold": 0.025618262588977814,
+                  "warm_p95": 0.024473078548908234
+                }
+              },
+              "layout": {
+                "pass": true,
+                "reading_captures_pass": true,
+                "native_chart_point_reached": true,
+                "widths_missing_full_first_finding": [
+                  320,
+                  375
+                ],
+                "widths_with_horizontal_overflow": []
+              },
+              "actual_markdown_downloads": {
+                "observed_matching_bytes_n": 31,
+                "distinct_report_ids_n": 1,
+                "bytes_each": 167837,
+                "sha256": "bff9e687692c41ac69b759b1f2abe09e8a03ad078843f8cec09e7aeb9e7f0d83"
+              }
+            },
+            "reopen": {
+              "complete": true,
+              "receipt_sha256": "594290a40e50d2e896fd7e8d017869da1dbd781e9aef6410db6de38902b615dd",
+              "cold_n": 1,
+              "warm_n": 30,
+              "cold_s": 0.9071999969482422,
+              "warm_30_p95_s": 0.6887999954223633,
+              "samples_s_in_order": [
+                0.9071999969482422,
+                0.6485,
+                0.6887999954223633,
+                0.6241999969482422,
+                0.6208000030517579,
+                0.6703999938964844,
+                0.6520999984741211,
+                0.6199000015258789,
+                0.652400001525879,
+                0.6330999984741211,
+                0.6145,
+                0.6866999969482422,
+                0.6240999984741211,
+                0.6256999969482422,
+                0.6377999954223633,
+                0.6175999984741211,
+                0.647400001525879,
+                0.6443000030517578,
+                0.6135999984741211,
+                0.6245,
+                0.6739000015258789,
+                0.6910999984741211,
+                0.6432999954223633,
+                0.6377000045776368,
+                0.6155,
+                0.6214000015258789,
+                0.6598000030517578,
+                0.6313999938964844,
+                0.612,
+                0.6686000061035157,
+                0.6235
+              ],
+              "budget_status": {
+                "cold": "pass",
+                "warm": "pass"
+              },
+              "browser_stages_s": {
+                "report_received": {
+                  "cold": 0.5536999969482422,
+                  "warm_p95": 0.4020999984741211
+                },
+                "first_fact": {
+                  "cold": 0.8977999954223633,
+                  "warm_p95": 0.6785999984741211
+                },
+                "facts_and_trend": {
+                  "cold": 0.9025999984741211,
+                  "warm_p95": 0.6827999954223632
+                },
+                "final_cleanup": {
+                  "cold": 0.004599998474121094,
+                  "warm_p95": 0.005700004577636719
+                },
+                "app_final_render_server": {
+                  "cold": 0.164304,
+                  "warm_p95": 0.18938300000000002
+                },
+                "driver_frozen_read": {
+                  "cold": 0.02223920077085495,
+                  "warm_p95": 0.0278739333152771
+                }
+              },
+              "layout": {
+                "pass": true,
+                "reading_captures_pass": true,
+                "native_chart_point_reached": true,
+                "widths_missing_full_first_finding": [],
+                "widths_with_horizontal_overflow": []
+              },
+              "actual_markdown_downloads": {
+                "observed_matching_bytes_n": 31,
+                "distinct_report_ids_n": 1,
+                "bytes_each": 167837,
+                "sha256": "bff9e687692c41ac69b759b1f2abe09e8a03ad078843f8cec09e7aeb9e7f0d83"
+              }
+            }
+          }
+        }
+      },
+      "paired_input_checks": {
+        "same_input_fixture_bytes_equal_in_all_four_runs": true,
+        "knowledge_authority_equal_in_all_four_runs": true,
+        "same_browser_timer_definition": true,
+        "same_backend_timer_definition": [
+          true,
+          true
+        ],
+        "same_fresh_driver": [
+          true,
+          true
+        ]
+      },
+      "candidate_vs_baseline": {
+        "backend": {
+          "generation": {
+            "cold": {
+              "delta": 0.502676747739315,
+              "candidate_over_baseline_ratio": 1.043134717480306
+            },
+            "warm_p95": {
+              "delta": 0.0019453614950180054,
+              "candidate_over_baseline_ratio": 1.036272998134129
+            }
+          },
+          "read": {
+            "cold": {
+              "delta": -0.0006134435534477234,
+              "candidate_over_baseline_ratio": 0.9666027670196696
+            },
+            "warm_p95": {
+              "delta": 8.760392665863037e-05,
+              "candidate_over_baseline_ratio": 1.0078380866482548
+            }
+          }
+        },
+        "browser": {
+          "generation": {
+            "cold": {
+              "delta": 0.4528000030517578,
+              "candidate_over_baseline_ratio": 1.0321632029059051
+            },
+            "warm_p95": {
+              "delta": 0.031699996948242104,
+              "candidate_over_baseline_ratio": 1.0249390268163765
+            }
+          },
+          "reopen": {
+            "cold": {
+              "delta": 0.0385999984741211,
+              "candidate_over_baseline_ratio": 1.044439325975052
+            },
+            "warm_p95": {
+              "delta": 0.0572999954223633,
+              "candidate_over_baseline_ratio": 1.0907363347939245
+            }
+          }
+        }
+      }
+    },
+    "100k-month": {
+      "fixture": {
+        "name": "synthetic-100000.sqlite3",
+        "health_samples": 100001,
+        "training_sets": 10000
+      },
+      "baseline_provenance": "prior_receipt_same_application_source",
+      "baseline": {
+        "backend": {
+          "source_revision": "f31b3841ae9aecf1b7de55fa3895071dfd8c8d19",
+          "terminal_status": "complete",
+          "exit_code": 0,
+          "started_utc": "2026-12-08T03:18:17.029099+00:00",
+          "ended_utc": "2026-12-08T03:27:51.729903+00:00",
+          "pinned_cpu_set": "132-137",
+          "host_load_note": "Submission recheck, pinned CPUs 132-137, equal six-core channels; parallel isolated benchmark channels and shared host load; OS cache retained",
+          "platform": "Linux-5.15.0-25-generic-aarch64-with-glibc2.35",
+          "os_cache_cleared": false,
+          "driver_sha256": "ca555b2674634bcd40fb0eee4e6c9f06777fe92dc74e96d32f7d0dcdac4a82c1",
+          "browser_timer_definition": null,
+          "measurements_source_manifest_sha256": "a8fa2b17eb049d40f9b2b70113d4ffdbe2c156d6b738d48b906ef3c3a2012307",
+          "shared_runtime_source_sha256": "8d7a9416854cbfb8b79640b2de4c5df31538f1d11f117b3c79ffcbc990c27d41",
+          "same_input_fixture_bytes": {
+            "bytes": 381632512,
+            "sha256": "a102aaf99a4a944e6febb4e4caf2a60752d43e8416858ac2f4663238e5e18efd"
+          },
+          "knowledge_authority": {
+            "schema": "knowledge-authority-revision-1",
+            "databases": {
+              "sources": {
+                "schema_version": 30,
+                "revision": 2614,
+                "logical_sha256": "3c55acdd19225c5976d02f245f353b0a89b7fc5303dd7bf9969f3b896bcfbd00",
+                "content_sha256": "9c3642db419fdeef20c43e876432bd93ce1cb54828a7775ee4bafd91933f6e80"
+              },
+              "theories": {
+                "schema_version": 30,
+                "revision": 428,
+                "logical_sha256": "9fd7ef4d304d545004794ac953986953e6907fd0f1bdbe8bb9271475f68132b7",
+                "content_sha256": "b8a66399afbb7aa3d11cea225541548c148b537b2b57cc5a7fb9c0592519b4e1"
+              }
+            }
+          },
+          "stages": {
+            "generation": {
+              "complete": true,
+              "receipt_sha256": "b8b2cf191fa2f159c3729d07ea20ec737f67a980a7bf8f135b32f608a6fa757b",
+              "cold_n": 1,
+              "warm_n": 30,
+              "cold_s": 154.36264239251614,
+              "warm_30_p95_s": 1.3134786263108253,
+              "samples_s_in_order": [
+                154.36264239251614,
+                0.8013651594519615,
+                1.0211803019046783,
+                1.0152150988578796,
+                1.0971608459949493,
+                1.001481682062149,
+                1.015576533973217,
+                1.330343782901764,
+                1.0737753063440323,
+                1.04020244628191,
+                1.2442404627799988,
+                1.1139215305447578,
+                1.1053391322493553,
+                1.0488023534417152,
+                1.0373246520757675,
+                1.0377947613596916,
+                1.3123248517513275,
+                1.0837325230240822,
+                1.0120843201875687,
+                1.3134786263108253,
+                1.0564339980483055,
+                1.0589489042758942,
+                1.1147010624408722,
+                1.106924831867218,
+                1.0800550058484077,
+                1.066529519855976,
+                1.2079200819134712,
+                1.1147596389055252,
+                1.0379382222890854,
+                1.1210616528987885,
+                1.1481313705444336
+              ],
+              "budget_status": {
+                "cold": "over_budget",
+                "warm": "pass"
+              },
+              "timer_definition": "fresh worker after imports, Repository init and cache clear; full service call; excludes OS-cache clearing",
+              "cold_save_boundary_to_response_s": 52.400465458631516,
+              "cold_progress_stages": [
+                {
+                  "stage": "读取本期事实",
+                  "elapsed_s": 0.18336088955402374
+                },
+                {
+                  "stage": "比较多期实际记录",
+                  "elapsed_s": 26.05669854581356
+                },
+                {
+                  "stage": "分析本期实际问题与适用说明",
+                  "elapsed_s": 77.14344746619463
+                },
+                {
+                  "stage": "整理可追溯报告",
+                  "elapsed_s": 100.61042442917824
+                },
+                {
+                  "stage": "保存冻结版本",
+                  "elapsed_s": 101.96217693388462
+                }
+              ],
+              "cold_markdown_sha256": "ada358998456687f85698e836881935c17bbabf4ce73cdd52566a440f3379759"
+            },
+            "read": {
+              "complete": true,
+              "receipt_sha256": "5135b56cc4e3ddc62a89ad45a0a8ec2b2911d18d13233aceb60cddcdc9cf6cd3",
+              "cold_n": 1,
+              "warm_n": 30,
+              "cold_s": 0.8903396129608154,
+              "warm_30_p95_s": 0.8995591923594475,
+              "samples_s_in_order": [
+                0.8903396129608154,
+                0.9019833207130432,
+                0.8420581892132759,
+                0.8686050176620483,
+                0.823417454957962,
+                0.8995591923594475,
+                0.8662513270974159,
+                0.8944811224937439,
+                0.8485369682312012,
+                0.871383361518383,
+                0.8218570500612259,
+                0.8615799322724342,
+                0.7830289527773857,
+                0.853398934006691,
+                0.8035509511828423,
+                0.8570613116025925,
+                0.8162606284022331,
+                0.8517360538244247,
+                0.8024707958102226,
+                0.8525556474924088,
+                0.8162855505943298,
+                0.8435884565114975,
+                0.7994994968175888,
+                0.8396952152252197,
+                0.7989961430430412,
+                0.8192782551050186,
+                0.7747910767793655,
+                0.8151427507400513,
+                0.7715616002678871,
+                0.8208114579319954,
+                0.8650974929332733
+              ],
+              "budget_status": {
+                "cold": "pass",
+                "warm": "pass"
+              },
+              "timer_definition": "fresh worker after imports, Repository init and cache clear; full service call; excludes OS-cache clearing"
+            },
+            "audit": {
+              "complete": true,
+              "receipt_sha256": "eaa446b8e506c3e22090e69ee022fdbd266b620898322b6ff80d3f0a905e650b",
+              "samples": [
+                {
+                  "label": "export",
+                  "seconds": 46.0799680352211
+                },
+                {
+                  "label": "offline_reconstruction",
+                  "seconds": 47.039961487054825
+                },
+                {
+                  "label": "offline_workflow_verification",
+                  "seconds": 31.061679162085056
+                }
+              ],
+              "checks": {
+                "offline_reconstruction_exact": true,
+                "offline_workflow_reconstruction_exact": true,
+                "integrity": {
+                  "global_metrics": 77,
+                  "task_count": 10000,
+                  "all_period_source_groups_preserved": 10000,
+                  "unknown_condition_records_kept_separate": 10000,
+                  "source_group_ids_sha256": "b41afa1a2e6ed7c18ac81e997aeb2fd01e46997c09908b55e786af17bbe88956"
+                },
+                "raw_dependencies": {
+                  "complete": true,
+                  "global_metric_count": 77,
+                  "exact_frozen_training_vs_asof": true,
+                  "raw_training_records": 10000,
+                  "exact_frozen_body_vs_asof": true,
+                  "raw_body_records": 33513,
+                  "every_completed_repetition_record_in_strength_series": true,
+                  "strength_point_refs": 10000,
+                  "source_refs_sha256": "6b11ecc58585847e22a7e93755298809d8e2609c12bf9616a3f0f937fcaef2a1",
+                  "multi_period_fact_id": "0aeb9c52f92f31e5ec14cc9a077715ae7331c1f25523beb7cda456fa228c6e54"
+                }
+              }
+            }
+          }
+        },
+        "browser": {
+          "source_revision": "f31b3841ae9aecf1b7de55fa3895071dfd8c8d19",
+          "terminal_status": "complete",
+          "exit_code": 0,
+          "started_utc": "2026-12-08T03:18:17.401310+00:00",
+          "ended_utc": "2026-12-08T03:28:03.698775+00:00",
+          "pinned_cpu_set": "164-169",
+          "host_load_note": "Submission recheck, pinned CPUs 164-169, equal six-core channels; parallel isolated benchmark channels and shared host load; OS cache retained",
+          "platform": "Linux-5.15.0-25-generic-aarch64-with-glibc2.35",
+          "os_cache_cleared": false,
+          "driver_sha256": "d155c0c9e9bf5adb0d382b58cf0d8f276e0186df276fee196ce05e540738c9a8",
+          "browser_timer_definition": "actual DOM generate/open click to new frozen report identity, main finding, real chart and interactive UI",
+          "measurements_source_manifest_sha256": "387d43f548e9f03a7239b423b7826948ab0d5fdf78ff405cceff6c1d6d05eb9c",
+          "shared_runtime_source_sha256": "8d7a9416854cbfb8b79640b2de4c5df31538f1d11f117b3c79ffcbc990c27d41",
+          "same_input_fixture_bytes": {
+            "bytes": 381632512,
+            "sha256": "a102aaf99a4a944e6febb4e4caf2a60752d43e8416858ac2f4663238e5e18efd"
+          },
+          "knowledge_authority": {
+            "schema": "knowledge-authority-revision-1",
+            "databases": {
+              "sources": {
+                "schema_version": 30,
+                "revision": 2614,
+                "logical_sha256": "3c55acdd19225c5976d02f245f353b0a89b7fc5303dd7bf9969f3b896bcfbd00",
+                "content_sha256": "9c3642db419fdeef20c43e876432bd93ce1cb54828a7775ee4bafd91933f6e80"
+              },
+              "theories": {
+                "schema_version": 30,
+                "revision": 428,
+                "logical_sha256": "9fd7ef4d304d545004794ac953986953e6907fd0f1bdbe8bb9271475f68132b7",
+                "content_sha256": "b8a66399afbb7aa3d11cea225541548c148b537b2b57cc5a7fb9c0592519b4e1"
+              }
+            }
+          },
+          "stages": {
+            "generation": {
+              "complete": true,
+              "receipt_sha256": "a0dafea2f2b9e275f2a2ac0901a2aeccc5da9a279be0fd6a24b9484b7e63d4db",
+              "cold_n": 1,
+              "warm_n": 30,
+              "cold_s": 158.12789999389648,
+              "warm_30_p95_s": 4.954200004577637,
+              "samples_s_in_order": [
+                158.12789999389648,
+                3.180099998474121,
+                3.416699996948242,
+                2.934099998474121,
+                3.310599998474121,
+                3.504200004577637,
+                3.438400001525879,
+                2.5036999969482423,
+                3.714400001525879,
+                3.8865,
+                2.466199996948242,
+                3.9155,
+                2.4445,
+                3.896,
+                2.4941999969482422,
+                4.032900001525879,
+                2.308699996948242,
+                4.572699996948242,
+                2.5116999969482423,
+                2.553400001525879,
+                4.813899993896484,
+                2.5200999984741213,
+                2.5735,
+                5.207200004577636,
+                2.511800003051758,
+                2.34,
+                2.443400001525879,
+                4.954200004577637,
+                2.219,
+                2.486,
+                2.4935
+              ],
+              "budget_status": {
+                "cold": "over_budget",
+                "warm": "over_budget"
+              },
+              "browser_stages_s": {
+                "first_fact": {
+                  "cold": 156.67319999694826,
+                  "warm_p95": 2.950700004577637
+                },
+                "facts_and_trend": {
+                  "cold": 156.684,
+                  "warm_p95": 2.9655
+                },
+                "final_cleanup": {
+                  "cold": 1.4438999938964843,
+                  "warm_p95": 3.533099998474121
+                },
+                "app_final_render_server": {
+                  "cold": 1.4404659999999998,
+                  "warm_p95": 3.5552539999999997
+                },
+                "driver_frozen_read": {
+                  "cold": 0.8670968785881996,
+                  "warm_p95": 1.0635390430688858
+                }
+              },
+              "layout": {
+                "pass": true,
+                "reading_captures_pass": true,
+                "native_chart_point_reached": true,
+                "widths_missing_full_first_finding": [],
+                "widths_with_horizontal_overflow": []
+              },
+              "actual_markdown_downloads": {
+                "observed_matching_bytes_n": 31,
+                "distinct_report_ids_n": 1,
+                "bytes_each": 6397280,
+                "sha256": "ada358998456687f85698e836881935c17bbabf4ce73cdd52566a440f3379759"
+              }
+            },
+            "reopen": {
+              "complete": true,
+              "receipt_sha256": "9e78d3acdd5c670f304f17a18980331d18e60a3e54d8a36bb27d1d26d5b1d69e",
+              "cold_n": 1,
+              "warm_n": 30,
+              "cold_s": 2.7252000045776366,
+              "warm_30_p95_s": 2.583599998474121,
+              "samples_s_in_order": [
+                2.7252000045776366,
+                2.4186999969482423,
+                2.531599998474121,
+                2.3806000061035157,
+                2.480599998474121,
+                2.3148999938964843,
+                2.3100999984741213,
+                2.498,
+                2.335800003051758,
+                2.4270999984741213,
+                2.583599998474121,
+                2.374099998474121,
+                2.491599998474121,
+                2.3736999969482424,
+                2.4630999984741213,
+                2.3553000030517577,
+                2.5308000030517577,
+                2.5400999984741213,
+                2.425900001525879,
+                2.545,
+                2.388,
+                2.431400001525879,
+                2.3380999984741213,
+                2.3067000045776367,
+                2.5506000061035157,
+                2.3108999938964843,
+                2.4217999954223632,
+                2.620599998474121,
+                2.4196999969482422,
+                2.5057000045776365,
+                2.3925
+              ],
+              "budget_status": {
+                "cold": "pass",
+                "warm": "over_budget"
+              },
+              "browser_stages_s": {
+                "first_fact": {
+                  "cold": 1.3366000061035157,
+                  "warm_p95": 1.3325
+                },
+                "facts_and_trend": {
+                  "cold": 1.3581000061035156,
+                  "warm_p95": 1.3363999938964843
+                },
+                "final_cleanup": {
+                  "cold": 1.367099998474121,
+                  "warm_p95": 1.3571999969482422
+                },
+                "app_final_render_server": {
+                  "cold": 2.3719520000000003,
+                  "warm_p95": 2.379618
+                },
+                "driver_frozen_read": {
+                  "cold": 0.7701562345027924,
+                  "warm_p95": 0.9920290187001228
+                }
+              },
+              "layout": {
+                "pass": true,
+                "reading_captures_pass": true,
+                "native_chart_point_reached": true,
+                "widths_missing_full_first_finding": [],
+                "widths_with_horizontal_overflow": []
+              },
+              "actual_markdown_downloads": {
+                "observed_matching_bytes_n": 31,
+                "distinct_report_ids_n": 1,
+                "bytes_each": 6397280,
+                "sha256": "ada358998456687f85698e836881935c17bbabf4ce73cdd52566a440f3379759"
+              }
+            }
+          }
+        }
+      },
+      "candidate": {
+        "backend": {
+          "source_revision": "cd57ba7ec49106c4c4661abcc174b8a52fce44b4",
+          "terminal_status": "complete",
+          "exit_code": 0,
+          "started_utc": "2026-12-08T04:09:14.786904+00:00",
+          "ended_utc": "2026-12-08T04:18:14.555775+00:00",
+          "pinned_cpu_set": "36-41",
+          "host_load_note": "F1–F4 independent recheck, pinned CPUs 36-41, equal six-core channels; parallel isolated benchmark channels and shared host load; OS cache retained",
+          "platform": "Linux-5.15.0-25-generic-aarch64-with-glibc2.35",
+          "os_cache_cleared": false,
+          "driver_sha256": "ca555b2674634bcd40fb0eee4e6c9f06777fe92dc74e96d32f7d0dcdac4a82c1",
+          "browser_timer_definition": null,
+          "measurements_source_manifest_sha256": "00ba0c75ebf7dfcce3d886cf69694ec9e03f42c97e88376da83fc1364ff7c47d",
+          "shared_runtime_source_sha256": "bf061264dbd15e0058def859187298bb83530ec5b98db2138ea20c173c9cf649",
+          "same_input_fixture_bytes": {
+            "bytes": 381632512,
+            "sha256": "a102aaf99a4a944e6febb4e4caf2a60752d43e8416858ac2f4663238e5e18efd"
+          },
+          "knowledge_authority": {
+            "schema": "knowledge-authority-revision-1",
+            "databases": {
+              "sources": {
+                "schema_version": 30,
+                "revision": 2614,
+                "logical_sha256": "3c55acdd19225c5976d02f245f353b0a89b7fc5303dd7bf9969f3b896bcfbd00",
+                "content_sha256": "9c3642db419fdeef20c43e876432bd93ce1cb54828a7775ee4bafd91933f6e80"
+              },
+              "theories": {
+                "schema_version": 30,
+                "revision": 428,
+                "logical_sha256": "9fd7ef4d304d545004794ac953986953e6907fd0f1bdbe8bb9271475f68132b7",
+                "content_sha256": "b8a66399afbb7aa3d11cea225541548c148b537b2b57cc5a7fb9c0592519b4e1"
+              }
+            }
+          },
+          "stages": {
+            "generation": {
+              "complete": true,
+              "receipt_sha256": "298d335638a53ca30001e2751d98f7327675879be0421c45cd67b6e0ea97be3b",
+              "cold_n": 1,
+              "warm_n": 30,
+              "cold_s": 140.13384999334812,
+              "warm_30_p95_s": 1.3345216512680054,
+              "samples_s_in_order": [
+                140.13384999334812,
+                0.903843879699707,
+                1.121051661670208,
+                1.3345216512680054,
+                1.011101707816124,
+                0.9950181022286415,
+                1.200055107474327,
+                1.0163143798708916,
+                0.98152045160532,
+                1.0411836430430412,
+                1.1025172993540764,
+                1.102281279861927,
+                1.1003985181450844,
+                1.1317019015550613,
+                1.163306899368763,
+                1.263174682855606,
+                1.0390831530094147,
+                1.0306833758950233,
+                1.3664781898260117,
+                1.0997954457998276,
+                1.1192614063620567,
+                1.0630488991737366,
+                1.134218469262123,
+                1.194076582789421,
+                1.1738510504364967,
+                1.2933279126882553,
+                1.0483626201748848,
+                1.031968504190445,
+                1.261040836572647,
+                1.034232772886753,
+                1.057824894785881
+              ],
+              "budget_status": {
+                "cold": "over_budget",
+                "warm": "pass"
+              },
+              "timer_definition": "fresh worker after imports, Repository init and cache clear; full service call; excludes OS-cache clearing",
+              "cold_save_boundary_to_response_s": 49.53642673790455,
+              "cold_progress_stages": [
+                {
+                  "stage": "读取本期事实",
+                  "elapsed_s": 0.028320342302322388
+                },
+                {
+                  "stage": "比较多期实际记录",
+                  "elapsed_s": 24.29831837117672
+                },
+                {
+                  "stage": "分析本期实际问题与适用说明",
+                  "elapsed_s": 68.17367918789387
+                },
+                {
+                  "stage": "整理可追溯报告",
+                  "elapsed_s": 89.27533923089504
+                },
+                {
+                  "stage": "保存冻结版本",
+                  "elapsed_s": 90.59742325544357
+                }
+              ],
+              "cold_markdown_sha256": "c608a6a5587c199d2aba1e657154384be9ccf10f5d73c3a50fa8b024a96863e1"
+            },
+            "read": {
+              "complete": true,
+              "receipt_sha256": "52fefab23be00d25a072c70f458c6408c83917259e5557d6d8fbf09728a92f33",
+              "cold_n": 1,
+              "warm_n": 30,
+              "cold_s": 0.8802315592765808,
+              "warm_30_p95_s": 0.8847026452422142,
+              "samples_s_in_order": [
+                0.8802315592765808,
+                0.883610337972641,
+                0.8217717781662941,
+                0.8676847815513611,
+                0.8313695937395096,
+                0.8847026452422142,
+                0.8627831339836121,
+                0.8705679401755333,
+                0.8218375071883202,
+                0.9248457923531532,
+                0.8391053602099419,
+                0.8369867727160454,
+                0.7986433953046799,
+                0.8520697206258774,
+                0.7942386716604233,
+                0.8533920869231224,
+                0.7962990626692772,
+                0.8328187763690948,
+                0.7704690247774124,
+                0.8189872726798058,
+                0.7820473536849022,
+                0.824601374566555,
+                0.7987845912575722,
+                0.833819568157196,
+                0.8268094062805176,
+                0.8416374325752258,
+                0.8094718754291534,
+                0.8443823903799057,
+                0.797214649617672,
+                0.8657390400767326,
+                0.821859247982502
+              ],
+              "budget_status": {
+                "cold": "pass",
+                "warm": "pass"
+              },
+              "timer_definition": "fresh worker after imports, Repository init and cache clear; full service call; excludes OS-cache clearing"
+            },
+            "audit": {
+              "complete": true,
+              "receipt_sha256": "9f86452cfcb219bb4ffdd2ee7fc8464dde5a947ebb4068a775712daa6d5f2e81",
+              "samples": [
+                {
+                  "label": "export",
+                  "seconds": 41.5638473033905
+                },
+                {
+                  "label": "offline_reconstruction",
+                  "seconds": 43.150628574192524
+                },
+                {
+                  "label": "offline_workflow_verification",
+                  "seconds": 24.77243000268936
+                }
+              ],
+              "checks": {
+                "offline_reconstruction_exact": true,
+                "offline_workflow_reconstruction_exact": true,
+                "integrity": {
+                  "global_metrics": 77,
+                  "task_count": 10000,
+                  "all_period_source_groups_preserved": 10000,
+                  "unknown_condition_records_kept_separate": 10000,
+                  "source_group_ids_sha256": "b41afa1a2e6ed7c18ac81e997aeb2fd01e46997c09908b55e786af17bbe88956"
+                },
+                "raw_dependencies": {
+                  "complete": true,
+                  "global_metric_count": 77,
+                  "exact_frozen_training_vs_asof": true,
+                  "raw_training_records": 10000,
+                  "exact_frozen_body_vs_asof": true,
+                  "raw_body_records": 33513,
+                  "every_completed_repetition_record_in_strength_series": true,
+                  "strength_point_refs": 10000,
+                  "source_refs_sha256": "6b11ecc58585847e22a7e93755298809d8e2609c12bf9616a3f0f937fcaef2a1",
+                  "multi_period_fact_id": "4307316d4d669d6e7f530277cc762f5e3e5feeba4a9fd148e9f582df2f335a9a"
+                }
+              }
+            }
+          }
+        },
+        "browser": {
+          "source_revision": "cd57ba7ec49106c4c4661abcc174b8a52fce44b4",
+          "terminal_status": "complete",
+          "exit_code": 0,
+          "started_utc": "2026-12-08T04:09:14.820273+00:00",
+          "ended_utc": "2026-12-08T04:19:00.082344+00:00",
+          "pinned_cpu_set": "90-95",
+          "host_load_note": "F1–F4 independent recheck, pinned CPUs 90-95, equal six-core channels; parallel isolated benchmark channels and shared host load; OS cache retained",
+          "platform": "Linux-5.15.0-25-generic-aarch64-with-glibc2.35",
+          "os_cache_cleared": false,
+          "driver_sha256": "10e6e9a8eeec75ae22268fbd474e59203f66860cccb70e96f2707e6b3b2a59ce",
+          "browser_timer_definition": "actual DOM generate/open click to new frozen report identity, main finding, real chart and interactive UI",
+          "measurements_source_manifest_sha256": "74566d1fca1059fa2f5c79b0776a4e975b77a37cdc6a73ecf629bd4f5581a553",
+          "shared_runtime_source_sha256": "bf061264dbd15e0058def859187298bb83530ec5b98db2138ea20c173c9cf649",
+          "same_input_fixture_bytes": {
+            "bytes": 381632512,
+            "sha256": "a102aaf99a4a944e6febb4e4caf2a60752d43e8416858ac2f4663238e5e18efd"
+          },
+          "knowledge_authority": {
+            "schema": "knowledge-authority-revision-1",
+            "databases": {
+              "sources": {
+                "schema_version": 30,
+                "revision": 2614,
+                "logical_sha256": "3c55acdd19225c5976d02f245f353b0a89b7fc5303dd7bf9969f3b896bcfbd00",
+                "content_sha256": "9c3642db419fdeef20c43e876432bd93ce1cb54828a7775ee4bafd91933f6e80"
+              },
+              "theories": {
+                "schema_version": 30,
+                "revision": 428,
+                "logical_sha256": "9fd7ef4d304d545004794ac953986953e6907fd0f1bdbe8bb9271475f68132b7",
+                "content_sha256": "b8a66399afbb7aa3d11cea225541548c148b537b2b57cc5a7fb9c0592519b4e1"
+              }
+            }
+          },
+          "stages": {
+            "generation": {
+              "complete": true,
+              "receipt_sha256": "18630657d907330af63af74daea4037abdc837d5b7f6510ae352e12864e49819",
+              "cold_n": 1,
+              "warm_n": 30,
+              "cold_s": 156.52680000305176,
+              "warm_30_p95_s": 4.926900001525879,
+              "samples_s_in_order": [
+                156.52680000305176,
+                3.147,
+                2.7911999969482424,
+                3.633699996948242,
+                3.2492999954223634,
+                2.275699996948242,
+                3.205199996948242,
+                3.389,
+                3.599599998474121,
+                2.4041999969482424,
+                3.728700004577637,
+                3.937,
+                2.4898000030517577,
+                4.168099998474121,
+                2.516,
+                2.3509000015258787,
+                4.1795,
+                2.5065,
+                4.4650999984741215,
+                2.470700004577637,
+                2.474099998474121,
+                4.734099998474121,
+                2.334199996948242,
+                2.3287999954223633,
+                4.926900001525879,
+                2.478,
+                2.3785,
+                5.384800003051758,
+                2.381599998474121,
+                2.3942999954223634,
+                2.49
+              ],
+              "budget_status": {
+                "cold": "over_budget",
+                "warm": "over_budget"
+              },
+              "browser_stages_s": {
+                "report_received": {
+                  "cold": 154.80710000610352,
+                  "warm_p95": 3.468199996948242
+                },
+                "report_worker": {
+                  "cold": 154.29,
+                  "warm_p95": 3.26
+                },
+                "first_fact": {
+                  "cold": 155.12230000305175,
+                  "warm_p95": 3.6512999954223635
+                },
+                "facts_and_trend": {
+                  "cold": 155.16530000305175,
+                  "warm_p95": 3.6566999969482423
+                },
+                "final_cleanup": {
+                  "cold": 1.3615,
+                  "warm_p95": 2.7935
+                },
+                "app_final_render_server": {
+                  "cold": 1.441546,
+                  "warm_p95": 2.7821239999999996
+                },
+                "driver_frozen_read": {
+                  "cold": 1.0826459005475044,
+                  "warm_p95": 1.0120940878987312
+                }
+              },
+              "layout": {
+                "pass": true,
+                "reading_captures_pass": true,
+                "native_chart_point_reached": true,
+                "widths_missing_full_first_finding": [],
+                "widths_with_horizontal_overflow": []
+              },
+              "actual_markdown_downloads": {
+                "observed_matching_bytes_n": 31,
+                "distinct_report_ids_n": 1,
+                "bytes_each": 6397262,
+                "sha256": "c608a6a5587c199d2aba1e657154384be9ccf10f5d73c3a50fa8b024a96863e1"
+              }
+            },
+            "reopen": {
+              "complete": true,
+              "receipt_sha256": "29eb55c45eb4d3c83ac3f5945a710116119e6ace4e6a1b7a9e52dbdd47b768ec",
+              "cold_n": 1,
+              "warm_n": 30,
+              "cold_s": 2.587,
+              "warm_30_p95_s": 2.5668000030517577,
+              "samples_s_in_order": [
+                2.587,
+                2.3385,
+                2.471800003051758,
+                2.364,
+                2.767,
+                2.3735,
+                2.369599998474121,
+                2.495800003051758,
+                2.3931999969482423,
+                2.485,
+                2.3015,
+                2.366400001525879,
+                2.467400001525879,
+                2.3836000061035154,
+                2.528800003051758,
+                2.387599998474121,
+                2.4895,
+                2.356099998474121,
+                2.405900001525879,
+                2.518099998474121,
+                2.362100006103516,
+                2.472800003051758,
+                2.5165,
+                2.4165,
+                2.488900001525879,
+                2.39,
+                2.4832000045776366,
+                2.5668000030517577,
+                2.445699996948242,
+                2.520900001525879,
+                2.4079000015258787
+              ],
+              "budget_status": {
+                "cold": "pass",
+                "warm": "over_budget"
+              },
+              "browser_stages_s": {
+                "report_received": {
+                  "cold": 0.9663000030517578,
+                  "warm_p95": 1.1377000045776366
+                },
+                "first_fact": {
+                  "cold": 1.2916999969482421,
+                  "warm_p95": 1.326199996948242
+                },
+                "facts_and_trend": {
+                  "cold": 1.3179000015258788,
+                  "warm_p95": 1.3315
+                },
+                "final_cleanup": {
+                  "cold": 1.2690999984741211,
+                  "warm_p95": 1.352
+                },
+                "app_final_render_server": {
+                  "cold": 2.3060210000000003,
+                  "warm_p95": 2.333049
+                },
+                "driver_frozen_read": {
+                  "cold": 0.7561220228672028,
+                  "warm_p95": 0.9922718927264214
+                }
+              },
+              "layout": {
+                "pass": true,
+                "reading_captures_pass": true,
+                "native_chart_point_reached": true,
+                "widths_missing_full_first_finding": [],
+                "widths_with_horizontal_overflow": []
+              },
+              "actual_markdown_downloads": {
+                "observed_matching_bytes_n": 31,
+                "distinct_report_ids_n": 1,
+                "bytes_each": 6397262,
+                "sha256": "c608a6a5587c199d2aba1e657154384be9ccf10f5d73c3a50fa8b024a96863e1"
+              }
+            }
+          }
+        }
+      },
+      "paired_input_checks": {
+        "same_input_fixture_bytes_equal_in_all_four_runs": true,
+        "knowledge_authority_equal_in_all_four_runs": true,
+        "same_browser_timer_definition": true,
+        "same_backend_timer_definition": [
+          true,
+          true
+        ]
+      },
+      "candidate_vs_baseline": {
+        "backend": {
+          "generation": {
+            "cold": {
+              "delta": -14.228792399168015,
+              "candidate_over_baseline_ratio": 0.90782230610573
+            },
+            "warm_p95": {
+              "delta": 0.021043024957180023,
+              "candidate_over_baseline_ratio": 1.0160208354636753
+            }
+          },
+          "read": {
+            "cold": {
+              "delta": -0.01010805368423462,
+              "candidate_over_baseline_ratio": 0.9886469684858563
+            },
+            "warm_p95": {
+              "delta": -0.014856547117233276,
+              "candidate_over_baseline_ratio": 0.9834846364270192
+            }
+          }
+        },
+        "browser": {
+          "generation": {
+            "cold": {
+              "delta": -1.601099990844716,
+              "candidate_over_baseline_ratio": 0.9898746521587493
+            },
+            "warm_p95": {
+              "delta": -0.02730000305175828,
+              "candidate_over_baseline_ratio": 0.9944895234293057
+            }
+          },
+          "reopen": {
+            "cold": {
+              "delta": -0.13820000457763637,
+              "candidate_over_baseline_ratio": 0.9492881240475943
+            },
+            "warm_p95": {
+              "delta": -0.016799995422363434,
+              "candidate_over_baseline_ratio": 0.9934974471929534
+            }
+          }
+        }
+      }
+    },
+    "1m-month": {
+      "fixture": {
+        "name": "synthetic-1000000.sqlite3",
+        "health_samples": 1000001,
+        "training_sets": 10000
+      },
+      "baseline_provenance": "prior_receipt_same_application_source",
+      "baseline": {
+        "backend": {
+          "source_revision": "f31b3841ae9aecf1b7de55fa3895071dfd8c8d19",
+          "terminal_status": "complete",
+          "exit_code": 0,
+          "started_utc": "2026-12-08T03:18:19.136235+00:00",
+          "ended_utc": "2026-12-08T03:38:42.874443+00:00",
+          "pinned_cpu_set": "138-143",
+          "host_load_note": "Submission recheck, pinned CPUs 138-143, equal six-core channels; parallel isolated benchmark channels and shared host load; OS cache retained",
+          "platform": "Linux-5.15.0-25-generic-aarch64-with-glibc2.35",
+          "os_cache_cleared": false,
+          "driver_sha256": "ca555b2674634bcd40fb0eee4e6c9f06777fe92dc74e96d32f7d0dcdac4a82c1",
+          "browser_timer_definition": null,
+          "measurements_source_manifest_sha256": "a8fa2b17eb049d40f9b2b70113d4ffdbe2c156d6b738d48b906ef3c3a2012307",
+          "shared_runtime_source_sha256": "8d7a9416854cbfb8b79640b2de4c5df31538f1d11f117b3c79ffcbc990c27d41",
+          "same_input_fixture_bytes": {
+            "bytes": 1889054720,
+            "sha256": "356f50fb995036146d6eb2ad375a56d8b48fe9d26a7468a0355f06331537d626"
+          },
+          "knowledge_authority": {
+            "schema": "knowledge-authority-revision-1",
+            "databases": {
+              "sources": {
+                "schema_version": 30,
+                "revision": 2614,
+                "logical_sha256": "3c55acdd19225c5976d02f245f353b0a89b7fc5303dd7bf9969f3b896bcfbd00",
+                "content_sha256": "9c3642db419fdeef20c43e876432bd93ce1cb54828a7775ee4bafd91933f6e80"
+              },
+              "theories": {
+                "schema_version": 30,
+                "revision": 428,
+                "logical_sha256": "9fd7ef4d304d545004794ac953986953e6907fd0f1bdbe8bb9271475f68132b7",
+                "content_sha256": "b8a66399afbb7aa3d11cea225541548c148b537b2b57cc5a7fb9c0592519b4e1"
+              }
+            }
+          },
+          "stages": {
+            "generation": {
+              "complete": true,
+              "receipt_sha256": "5920952c9ff1aa1a679ded7cdc35aa27a96622987eca3f4c14443e681a396e8f",
+              "cold_n": 1,
+              "warm_n": 30,
+              "cold_s": 472.57858308404684,
+              "warm_30_p95_s": 1.694921113550663,
+              "samples_s_in_order": [
+                472.57858308404684,
+                0.7577409669756889,
+                0.7733245566487312,
+                1.3066640719771385,
+                1.7116402685642242,
+                1.2904518693685532,
+                1.2514791786670685,
+                1.2866621613502502,
+                1.694921113550663,
+                1.2971392199397087,
+                1.3061098530888557,
+                1.2753735408186913,
+                1.2413661628961563,
+                1.159858725965023,
+                0.7703003063797951,
+                0.7537233531475067,
+                0.7503658831119537,
+                1.5828025937080383,
+                1.2282353937625885,
+                1.2217543795704842,
+                1.1936746165156364,
+                1.1341235265135765,
+                1.6242823898792267,
+                1.2059505805373192,
+                1.1715558990836143,
+                1.1392498910427094,
+                1.6399296969175339,
+                1.2419205754995346,
+                1.2019428312778473,
+                1.1574730724096298,
+                0.7284008488059044
+              ],
+              "budget_status": {
+                "cold": "over_budget",
+                "warm": "pass"
+              },
+              "timer_definition": "fresh worker after imports, Repository init and cache clear; full service call; excludes OS-cache clearing",
+              "cold_save_boundary_to_response_s": 248.31504537165165,
+              "cold_progress_stages": [
+                {
+                  "stage": "读取本期事实",
+                  "elapsed_s": 0.18588171899318695
+                },
+                {
+                  "stage": "比较多期实际记录",
+                  "elapsed_s": 55.049653612077236
+                },
+                {
+                  "stage": "分析本期实际问题与适用说明",
+                  "elapsed_s": 192.19804298877716
+                },
+                {
+                  "stage": "整理可追溯报告",
+                  "elapsed_s": 222.72264231741428
+                },
+                {
+                  "stage": "保存冻结版本",
+                  "elapsed_s": 224.2635377123952
+                }
+              ],
+              "cold_markdown_sha256": "6daf62526c270c9782d2e977dfe85c74fd6b8659511667cdedd338232532baee"
+            },
+            "read": {
+              "complete": true,
+              "receipt_sha256": "01b99646cd8557aaa9ced77b5a421265e11dbe729f5b05c851c9a31cff4c6d49",
+              "cold_n": 1,
+              "warm_n": 30,
+              "cold_s": 0.9369963482022285,
+              "warm_30_p95_s": 0.9180595800280571,
+              "samples_s_in_order": [
+                0.9369963482022285,
+                0.9054046273231506,
+                0.8428801894187927,
+                0.8851703256368637,
+                0.9148369804024696,
+                0.856989286839962,
+                0.9171600565314293,
+                0.8708050772547722,
+                0.892052911221981,
+                0.9355463460087776,
+                0.8823825716972351,
+                0.9069679230451584,
+                0.8505795001983643,
+                0.8709550425410271,
+                0.9134100377559662,
+                0.8581036031246185,
+                0.8895803987979889,
+                0.8357492685317993,
+                0.8919504657387733,
+                0.9180595800280571,
+                0.8616600856184959,
+                0.8943957984447479,
+                0.847730927169323,
+                0.875339575111866,
+                0.9151677936315536,
+                0.8633872345089912,
+                0.8987260237336159,
+                0.8409192487597466,
+                0.8705725446343422,
+                0.9019398838281631,
+                0.8545462489128113
+              ],
+              "budget_status": {
+                "cold": "pass",
+                "warm": "pass"
+              },
+              "timer_definition": "fresh worker after imports, Repository init and cache clear; full service call; excludes OS-cache clearing"
+            },
+            "audit": {
+              "complete": true,
+              "receipt_sha256": "aa0fb6a3db418a86a9a4fe97f088a92c627505b46a57a576a94528257d0c7422",
+              "samples": [
+                {
+                  "label": "export",
+                  "seconds": 124.49702449142933
+                },
+                {
+                  "label": "offline_reconstruction",
+                  "seconds": 123.35802394896746
+                },
+                {
+                  "label": "offline_workflow_verification",
+                  "seconds": 80.31487158685923
+                }
+              ],
+              "checks": {
+                "offline_reconstruction_exact": true,
+                "offline_workflow_reconstruction_exact": true,
+                "integrity": {
+                  "global_metrics": 77,
+                  "task_count": 10000,
+                  "all_period_source_groups_preserved": 10000,
+                  "unknown_condition_records_kept_separate": 10000,
+                  "source_group_ids_sha256": "4d87e3ac66a830e41d3bf0e98b5ad9dfdcea783409c3a258ad872c811e945d88"
+                },
+                "raw_dependencies": {
+                  "complete": true,
+                  "global_metric_count": 77,
+                  "exact_frozen_training_vs_asof": true,
+                  "raw_training_records": 10000,
+                  "exact_frozen_body_vs_asof": true,
+                  "raw_body_records": 335129,
+                  "every_completed_repetition_record_in_strength_series": true,
+                  "strength_point_refs": 10000,
+                  "source_refs_sha256": "8aafa7267884cc6c8c6a1731b08b13cef9c1e9c1a7d09c7e8626192564b73dd2",
+                  "multi_period_fact_id": "22ae61f4802450b6f02a9ac246776b19695d2ac8033e375d4bb23b9d5906fc2a"
+                }
+              }
+            }
+          }
+        },
+        "browser": {
+          "source_revision": "f31b3841ae9aecf1b7de55fa3895071dfd8c8d19",
+          "terminal_status": "complete",
+          "exit_code": 0,
+          "started_utc": "2026-12-08T03:18:19.678256+00:00",
+          "ended_utc": "2026-12-08T03:33:22.411209+00:00",
+          "pinned_cpu_set": "170-175",
+          "host_load_note": "Submission recheck, pinned CPUs 170-175, equal six-core channels; parallel isolated benchmark channels and shared host load; OS cache retained",
+          "platform": "Linux-5.15.0-25-generic-aarch64-with-glibc2.35",
+          "os_cache_cleared": false,
+          "driver_sha256": "d155c0c9e9bf5adb0d382b58cf0d8f276e0186df276fee196ce05e540738c9a8",
+          "browser_timer_definition": "actual DOM generate/open click to new frozen report identity, main finding, real chart and interactive UI",
+          "measurements_source_manifest_sha256": "387d43f548e9f03a7239b423b7826948ab0d5fdf78ff405cceff6c1d6d05eb9c",
+          "shared_runtime_source_sha256": "8d7a9416854cbfb8b79640b2de4c5df31538f1d11f117b3c79ffcbc990c27d41",
+          "same_input_fixture_bytes": {
+            "bytes": 1889054720,
+            "sha256": "356f50fb995036146d6eb2ad375a56d8b48fe9d26a7468a0355f06331537d626"
+          },
+          "knowledge_authority": {
+            "schema": "knowledge-authority-revision-1",
+            "databases": {
+              "sources": {
+                "schema_version": 30,
+                "revision": 2614,
+                "logical_sha256": "3c55acdd19225c5976d02f245f353b0a89b7fc5303dd7bf9969f3b896bcfbd00",
+                "content_sha256": "9c3642db419fdeef20c43e876432bd93ce1cb54828a7775ee4bafd91933f6e80"
+              },
+              "theories": {
+                "schema_version": 30,
+                "revision": 428,
+                "logical_sha256": "9fd7ef4d304d545004794ac953986953e6907fd0f1bdbe8bb9271475f68132b7",
+                "content_sha256": "b8a66399afbb7aa3d11cea225541548c148b537b2b57cc5a7fb9c0592519b4e1"
+              }
+            }
+          },
+          "stages": {
+            "generation": {
+              "complete": true,
+              "receipt_sha256": "15c5a37e674cdc7b1d5d181e8f9131910621ffcfee8438d6bd094b5c34ddf54e",
+              "cold_n": 1,
+              "warm_n": 30,
+              "cold_s": 435.9135999984741,
+              "warm_30_p95_s": 5.380600006103515,
+              "samples_s_in_order": [
+                435.9135999984741,
+                2.490599998474121,
+                2.444400001525879,
+                3.599,
+                3.411,
+                2.448400001525879,
+                3.2403999938964843,
+                3.371900001525879,
+                3.809,
+                2.451400001525879,
+                3.8100999984741213,
+                4.2335,
+                2.465,
+                2.486,
+                4.275400001525879,
+                2.491199996948242,
+                4.482400001525879,
+                2.459400001525879,
+                4.738599998474121,
+                2.2293999938964846,
+                2.223400001525879,
+                5.053099998474121,
+                2.257400001525879,
+                2.458599998474121,
+                5.380600006103515,
+                2.473699996948242,
+                2.445299995422363,
+                2.237099998474121,
+                5.8225,
+                2.503300003051758,
+                2.500200004577637
+              ],
+              "budget_status": {
+                "cold": "over_budget",
+                "warm": "over_budget"
+              },
+              "browser_stages_s": {
+                "first_fact": {
+                  "cold": 434.9240999984741,
+                  "warm_p95": 3.186
+                },
+                "facts_and_trend": {
+                  "cold": 434.931,
+                  "warm_p95": 3.1903000030517576
+                },
+                "final_cleanup": {
+                  "cold": 0.982599998474121,
+                  "warm_p95": 3.9625
+                },
+                "app_final_render_server": {
+                  "cold": 1.06157,
+                  "warm_p95": 3.989342
+                },
+                "driver_frozen_read": {
+                  "cold": 0.8805699050426483,
+                  "warm_p95": 0.9760126024484634
+                }
+              },
+              "layout": {
+                "pass": true,
+                "reading_captures_pass": true,
+                "native_chart_point_reached": true,
+                "widths_missing_full_first_finding": [],
+                "widths_with_horizontal_overflow": []
+              },
+              "actual_markdown_downloads": {
+                "observed_matching_bytes_n": 31,
+                "distinct_report_ids_n": 1,
+                "bytes_each": 6399460,
+                "sha256": "6daf62526c270c9782d2e977dfe85c74fd6b8659511667cdedd338232532baee"
+              }
+            },
+            "reopen": {
+              "complete": true,
+              "receipt_sha256": "cb16fb741684474ac2d03e02e383073e2267926d6e9229fe6d27adff3e556b85",
+              "cold_n": 1,
+              "warm_n": 30,
+              "cold_s": 2.7265,
+              "warm_30_p95_s": 2.623300003051758,
+              "samples_s_in_order": [
+                2.7265,
+                2.604400001525879,
+                2.623300003051758,
+                2.614099998474121,
+                2.584599998474121,
+                2.576199996948242,
+                2.4763000030517577,
+                2.4277999954223635,
+                2.577900001525879,
+                2.436400001525879,
+                2.573599998474121,
+                2.601199996948242,
+                2.6053999938964845,
+                2.412699996948242,
+                2.569800003051758,
+                2.4470999984741213,
+                2.420699996948242,
+                2.5552999954223634,
+                2.474199996948242,
+                2.6211000061035157,
+                2.609,
+                2.6002999954223633,
+                2.388900001525879,
+                2.540800003051758,
+                2.473099998474121,
+                2.593199996948242,
+                2.624599998474121,
+                2.5994000015258787,
+                2.604599998474121,
+                2.621800003051758,
+                2.3972999954223635
+              ],
+              "budget_status": {
+                "cold": "pass",
+                "warm": "over_budget"
+              },
+              "browser_stages_s": {
+                "first_fact": {
+                  "cold": 1.36,
+                  "warm_p95": 1.3517999954223632
+                },
+                "facts_and_trend": {
+                  "cold": 1.3716000061035156,
+                  "warm_p95": 1.360599998474121
+                },
+                "final_cleanup": {
+                  "cold": 1.3548999938964843,
+                  "warm_p95": 1.407900001525879
+                },
+                "app_final_render_server": {
+                  "cold": 2.467219,
+                  "warm_p95": 2.409852
+                },
+                "driver_frozen_read": {
+                  "cold": 0.6471170708537102,
+                  "warm_p95": 0.830825187265873
+                }
+              },
+              "layout": {
+                "pass": true,
+                "reading_captures_pass": true,
+                "native_chart_point_reached": true,
+                "widths_missing_full_first_finding": [],
+                "widths_with_horizontal_overflow": []
+              },
+              "actual_markdown_downloads": {
+                "observed_matching_bytes_n": 31,
+                "distinct_report_ids_n": 1,
+                "bytes_each": 6399460,
+                "sha256": "6daf62526c270c9782d2e977dfe85c74fd6b8659511667cdedd338232532baee"
+              }
+            }
+          }
+        }
+      },
+      "candidate": {
+        "backend": {
+          "source_revision": "cd57ba7ec49106c4c4661abcc174b8a52fce44b4",
+          "terminal_status": "complete",
+          "exit_code": 0,
+          "started_utc": "2026-12-08T04:09:17.481127+00:00",
+          "ended_utc": "2026-12-08T04:28:57.667426+00:00",
+          "pinned_cpu_set": "42-47",
+          "host_load_note": "F1–F4 independent recheck, pinned CPUs 42-47, equal six-core channels; parallel isolated benchmark channels and shared host load; OS cache retained",
+          "platform": "Linux-5.15.0-25-generic-aarch64-with-glibc2.35",
+          "os_cache_cleared": false,
+          "driver_sha256": "ca555b2674634bcd40fb0eee4e6c9f06777fe92dc74e96d32f7d0dcdac4a82c1",
+          "browser_timer_definition": null,
+          "measurements_source_manifest_sha256": "00ba0c75ebf7dfcce3d886cf69694ec9e03f42c97e88376da83fc1364ff7c47d",
+          "shared_runtime_source_sha256": "bf061264dbd15e0058def859187298bb83530ec5b98db2138ea20c173c9cf649",
+          "same_input_fixture_bytes": {
+            "bytes": 1889054720,
+            "sha256": "356f50fb995036146d6eb2ad375a56d8b48fe9d26a7468a0355f06331537d626"
+          },
+          "knowledge_authority": {
+            "schema": "knowledge-authority-revision-1",
+            "databases": {
+              "sources": {
+                "schema_version": 30,
+                "revision": 2614,
+                "logical_sha256": "3c55acdd19225c5976d02f245f353b0a89b7fc5303dd7bf9969f3b896bcfbd00",
+                "content_sha256": "9c3642db419fdeef20c43e876432bd93ce1cb54828a7775ee4bafd91933f6e80"
+              },
+              "theories": {
+                "schema_version": 30,
+                "revision": 428,
+                "logical_sha256": "9fd7ef4d304d545004794ac953986953e6907fd0f1bdbe8bb9271475f68132b7",
+                "content_sha256": "b8a66399afbb7aa3d11cea225541548c148b537b2b57cc5a7fb9c0592519b4e1"
+              }
+            }
+          },
+          "stages": {
+            "generation": {
+              "complete": true,
+              "receipt_sha256": "880682a40d2b63f21ddca420ef0ac11b93f8d998b47f160f51c5504a3846b941",
+              "cold_n": 1,
+              "warm_n": 30,
+              "cold_s": 430.1734238117933,
+              "warm_30_p95_s": 1.329809881746769,
+              "samples_s_in_order": [
+                430.1734238117933,
+                0.7214002385735512,
+                0.7127403393387794,
+                0.7195859178900719,
+                0.7371194735169411,
+                0.7635656148195267,
+                0.7692777812480927,
+                1.329809881746769,
+                1.0689104199409485,
+                1.0488936677575111,
+                1.0002879798412323,
+                0.7370423898100853,
+                0.7544335797429085,
+                0.7375964969396591,
+                1.3462187349796295,
+                1.050723485648632,
+                1.0106120556592941,
+                0.9758981317281723,
+                0.728454940021038,
+                0.7328387573361397,
+                0.741327278316021,
+                1.3131858706474304,
+                1.0567812696099281,
+                1.036369301378727,
+                0.9997206255793571,
+                0.7371125370264053,
+                0.7361287474632263,
+                0.7359610721468925,
+                1.3087134808301926,
+                1.0484538674354553,
+                1.028895303606987
+              ],
+              "budget_status": {
+                "cold": "over_budget",
+                "warm": "pass"
+              },
+              "timer_definition": "fresh worker after imports, Repository init and cache clear; full service call; excludes OS-cache clearing",
+              "cold_save_boundary_to_response_s": 235.8404676169157,
+              "cold_progress_stages": [
+                {
+                  "stage": "读取本期事实",
+                  "elapsed_s": 0.026507101953029633
+                },
+                {
+                  "stage": "比较多期实际记录",
+                  "elapsed_s": 38.884231090545654
+                },
+                {
+                  "stage": "分析本期实际问题与适用说明",
+                  "elapsed_s": 164.63248435407877
+                },
+                {
+                  "stage": "整理可追溯报告",
+                  "elapsed_s": 192.95466793328524
+                },
+                {
+                  "stage": "保存冻结版本",
+                  "elapsed_s": 194.33295619487762
+                }
+              ],
+              "cold_markdown_sha256": "77efbf55e64097ed6cf4237a191c1b52240f351daa5cd6a449e7f52ce4377a79"
+            },
+            "read": {
+              "complete": true,
+              "receipt_sha256": "66273b8c01343a2aef710f5d4fdfee35b30c5aedab04933a62e2d46f5b8afc5a",
+              "cold_n": 1,
+              "warm_n": 30,
+              "cold_s": 0.8962871357798576,
+              "warm_30_p95_s": 0.9109209477901459,
+              "samples_s_in_order": [
+                0.8962871357798576,
+                0.8938674256205559,
+                0.851322665810585,
+                0.8900775089859962,
+                0.9577457085251808,
+                0.8841170147061348,
+                0.9023377671837807,
+                0.848887138068676,
+                0.8753785043954849,
+                0.9109209477901459,
+                0.860507145524025,
+                0.8869712725281715,
+                0.8458870276808739,
+                0.8723528236150742,
+                0.9075400158762932,
+                0.8659242317080498,
+                0.8999352753162384,
+                0.8385632485151291,
+                0.8820301666855812,
+                0.8928567841649055,
+                0.8416164070367813,
+                0.8862225189805031,
+                0.8321126997470856,
+                0.8502415269613266,
+                0.8948945328593254,
+                0.8413688391447067,
+                0.8898222148418427,
+                0.841021940112114,
+                0.8667541742324829,
+                0.9105078503489494,
+                0.8500304669141769
+              ],
+              "budget_status": {
+                "cold": "pass",
+                "warm": "pass"
+              },
+              "timer_definition": "fresh worker after imports, Repository init and cache clear; full service call; excludes OS-cache clearing"
+            },
+            "audit": {
+              "complete": true,
+              "receipt_sha256": "ba0e094468d205883d70385017d368259c7251e3ead4001a5a43ac992414f9e7",
+              "samples": [
+                {
+                  "label": "export",
+                  "seconds": 126.27742078155279
+                },
+                {
+                  "label": "offline_reconstruction",
+                  "seconds": 134.2075376585126
+                },
+                {
+                  "label": "offline_workflow_verification",
+                  "seconds": 92.719727486372
+                }
+              ],
+              "checks": {
+                "offline_reconstruction_exact": true,
+                "offline_workflow_reconstruction_exact": true,
+                "integrity": {
+                  "global_metrics": 77,
+                  "task_count": 10000,
+                  "all_period_source_groups_preserved": 10000,
+                  "unknown_condition_records_kept_separate": 10000,
+                  "source_group_ids_sha256": "4d87e3ac66a830e41d3bf0e98b5ad9dfdcea783409c3a258ad872c811e945d88"
+                },
+                "raw_dependencies": {
+                  "complete": true,
+                  "global_metric_count": 77,
+                  "exact_frozen_training_vs_asof": true,
+                  "raw_training_records": 10000,
+                  "exact_frozen_body_vs_asof": true,
+                  "raw_body_records": 335129,
+                  "every_completed_repetition_record_in_strength_series": true,
+                  "strength_point_refs": 10000,
+                  "source_refs_sha256": "8aafa7267884cc6c8c6a1731b08b13cef9c1e9c1a7d09c7e8626192564b73dd2",
+                  "multi_period_fact_id": "0f08e4adb84ec803f12e95b8964f9a6869f3aa9fd7168d4768cd9422ca14c412"
+                }
+              }
+            }
+          }
+        },
+        "browser": {
+          "source_revision": "cd57ba7ec49106c4c4661abcc174b8a52fce44b4",
+          "terminal_status": "complete",
+          "exit_code": 0,
+          "started_utc": "2026-12-08T04:09:17.421439+00:00",
+          "ended_utc": "2026-12-08T04:24:42.667238+00:00",
+          "pinned_cpu_set": "96-101",
+          "host_load_note": "F1–F4 independent recheck, pinned CPUs 96-101, equal six-core channels; parallel isolated benchmark channels and shared host load; OS cache retained",
+          "platform": "Linux-5.15.0-25-generic-aarch64-with-glibc2.35",
+          "os_cache_cleared": false,
+          "driver_sha256": "10e6e9a8eeec75ae22268fbd474e59203f66860cccb70e96f2707e6b3b2a59ce",
+          "browser_timer_definition": "actual DOM generate/open click to new frozen report identity, main finding, real chart and interactive UI",
+          "measurements_source_manifest_sha256": "74566d1fca1059fa2f5c79b0776a4e975b77a37cdc6a73ecf629bd4f5581a553",
+          "shared_runtime_source_sha256": "bf061264dbd15e0058def859187298bb83530ec5b98db2138ea20c173c9cf649",
+          "same_input_fixture_bytes": {
+            "bytes": 1889054720,
+            "sha256": "356f50fb995036146d6eb2ad375a56d8b48fe9d26a7468a0355f06331537d626"
+          },
+          "knowledge_authority": {
+            "schema": "knowledge-authority-revision-1",
+            "databases": {
+              "sources": {
+                "schema_version": 30,
+                "revision": 2614,
+                "logical_sha256": "3c55acdd19225c5976d02f245f353b0a89b7fc5303dd7bf9969f3b896bcfbd00",
+                "content_sha256": "9c3642db419fdeef20c43e876432bd93ce1cb54828a7775ee4bafd91933f6e80"
+              },
+              "theories": {
+                "schema_version": 30,
+                "revision": 428,
+                "logical_sha256": "9fd7ef4d304d545004794ac953986953e6907fd0f1bdbe8bb9271475f68132b7",
+                "content_sha256": "b8a66399afbb7aa3d11cea225541548c148b537b2b57cc5a7fb9c0592519b4e1"
+              }
+            }
+          },
+          "stages": {
+            "generation": {
+              "complete": true,
+              "receipt_sha256": "bbf20b6f79856287b736d8440636855bae4c819d03589c1df409de3da10abaf0",
+              "cold_n": 1,
+              "warm_n": 30,
+              "cold_s": 429.86059999847413,
+              "warm_30_p95_s": 5.939900001525879,
+              "samples_s_in_order": [
+                429.86059999847413,
+                2.319800003051758,
+                3.168599998474121,
+                3.0566999969482422,
+                3.143700004577637,
+                3.4955,
+                3.503,
+                2.436099998474121,
+                3.6183999938964844,
+                3.7900999984741213,
+                2.4298000030517577,
+                4.072899993896485,
+                2.4817999954223633,
+                4.3409000015258785,
+                2.339400001525879,
+                4.5783000030517575,
+                2.3008000030517577,
+                4.8591999969482425,
+                2.454,
+                2.4415,
+                5.030799995422363,
+                2.453900001525879,
+                2.469900001525879,
+                5.216799995422363,
+                2.4310999984741213,
+                2.2528000030517576,
+                5.939900001525879,
+                2.602400001525879,
+                2.6733999938964845,
+                2.672099998474121,
+                6.594800003051758
+              ],
+              "budget_status": {
+                "cold": "over_budget",
+                "warm": "over_budget"
+              },
+              "browser_stages_s": {
+                "report_received": {
+                  "cold": 428.51859999847414,
+                  "warm_p95": 3.8216999969482424
+                },
+                "report_worker": {
+                  "cold": 427.36,
+                  "warm_p95": 3.66
+                },
+                "first_fact": {
+                  "cold": 428.82180000305175,
+                  "warm_p95": 3.9822999954223635
+                },
+                "facts_and_trend": {
+                  "cold": 428.8305,
+                  "warm_p95": 3.9863999938964843
+                },
+                "final_cleanup": {
+                  "cold": 1.030099998474121,
+                  "warm_p95": 4.554400001525879
+                },
+                "app_final_render_server": {
+                  "cold": 1.08763,
+                  "warm_p95": 4.481366
+                },
+                "driver_frozen_read": {
+                  "cold": 0.9131729528307915,
+                  "warm_p95": 0.994660995900631
+                }
+              },
+              "layout": {
+                "pass": true,
+                "reading_captures_pass": true,
+                "native_chart_point_reached": true,
+                "widths_missing_full_first_finding": [],
+                "widths_with_horizontal_overflow": []
+              },
+              "actual_markdown_downloads": {
+                "observed_matching_bytes_n": 31,
+                "distinct_report_ids_n": 1,
+                "bytes_each": 6399442,
+                "sha256": "77efbf55e64097ed6cf4237a191c1b52240f351daa5cd6a449e7f52ce4377a79"
+              }
+            },
+            "reopen": {
+              "complete": true,
+              "receipt_sha256": "696e6336549e9cdcddecf5d12b6f6367dc959235d4a8693e616a8f03c0e2b732",
+              "cold_n": 1,
+              "warm_n": 30,
+              "cold_s": 2.688199996948242,
+              "warm_30_p95_s": 2.8695,
+              "samples_s_in_order": [
+                2.688199996948242,
+                2.576800003051758,
+                2.5603000030517578,
+                2.5285,
+                2.491,
+                2.5036999969482423,
+                2.5417999954223633,
+                2.516199996948242,
+                2.470099998474121,
+                2.475400001525879,
+                2.46,
+                2.488599998474121,
+                2.4938000030517578,
+                2.491099998474121,
+                2.523099998474121,
+                2.5320999984741213,
+                2.5426000061035157,
+                2.506300003051758,
+                2.515900001525879,
+                2.4353000030517578,
+                2.2775,
+                2.3287999954223633,
+                2.960299995422363,
+                2.6785,
+                2.8695,
+                2.7256999969482423,
+                2.6674000015258787,
+                2.468900001525879,
+                2.5712999954223634,
+                2.721199996948242,
+                2.592400001525879
+              ],
+              "budget_status": {
+                "cold": "pass",
+                "warm": "over_budget"
+              },
+              "browser_stages_s": {
+                "report_received": {
+                  "cold": 1.0201999969482423,
+                  "warm_p95": 1.2005
+                },
+                "first_fact": {
+                  "cold": 1.3078000030517578,
+                  "warm_p95": 1.3927999954223633
+                },
+                "facts_and_trend": {
+                  "cold": 1.3231999969482422,
+                  "warm_p95": 1.398699996948242
+                },
+                "final_cleanup": {
+                  "cold": 1.365,
+                  "warm_p95": 1.4602000045776367
+                },
+                "app_final_render_server": {
+                  "cold": 2.395415,
+                  "warm_p95": 2.6820410000000003
+                },
+                "driver_frozen_read": {
+                  "cold": 0.7157995328307152,
+                  "warm_p95": 0.9156571999192238
+                }
+              },
+              "layout": {
+                "pass": true,
+                "reading_captures_pass": true,
+                "native_chart_point_reached": true,
+                "widths_missing_full_first_finding": [],
+                "widths_with_horizontal_overflow": []
+              },
+              "actual_markdown_downloads": {
+                "observed_matching_bytes_n": 31,
+                "distinct_report_ids_n": 1,
+                "bytes_each": 6399442,
+                "sha256": "77efbf55e64097ed6cf4237a191c1b52240f351daa5cd6a449e7f52ce4377a79"
+              }
+            }
+          }
+        }
+      },
+      "paired_input_checks": {
+        "same_input_fixture_bytes_equal_in_all_four_runs": true,
+        "knowledge_authority_equal_in_all_four_runs": true,
+        "same_browser_timer_definition": true,
+        "same_backend_timer_definition": [
+          true,
+          true
+        ]
+      },
+      "candidate_vs_baseline": {
+        "backend": {
+          "generation": {
+            "cold": {
+              "delta": -42.40515927225351,
+              "candidate_over_baseline_ratio": 0.9102685547120702
+            },
+            "warm_p95": {
+              "delta": -0.36511123180389404,
+              "candidate_over_baseline_ratio": 0.7845851179238493
+            }
+          },
+          "read": {
+            "cold": {
+              "delta": -0.04070921242237091,
+              "candidate_over_baseline_ratio": 0.9565534993807844
+            },
+            "warm_p95": {
+              "delta": -0.007138632237911224,
+              "candidate_over_baseline_ratio": 0.9922242168229506
+            }
+          }
+        },
+        "browser": {
+          "generation": {
+            "cold": {
+              "delta": -6.052999999999997,
+              "candidate_over_baseline_ratio": 0.9861142207996695
+            },
+            "warm_p95": {
+              "delta": 0.5592999954223634,
+              "candidate_over_baseline_ratio": 1.1039475141783293
+            }
+          },
+          "reopen": {
+            "cold": {
+              "delta": -0.03830000305175796,
+              "candidate_over_baseline_ratio": 0.9859526854752401
+            },
+            "warm_p95": {
+              "delta": 0.24619999694824202,
+              "candidate_over_baseline_ratio": 1.0938512547790304
+            }
+          }
+        }
+      }
+    }
+  },
+  "million_row_transaction_retry": {
+    "commit": "cd57ba7ec49106c4c4661abcc174b8a52fce44b4",
+    "fixture": "synthetic-1000000",
+    "cutoff": "2026-11-22T00:00:00+08:00",
+    "inputs": {
+      "health_sample": 1000001,
+      "actual_work_groups": 10000
+    },
+    "initial": {
+      "joint_period_report": 0,
+      "analysis_run": 0,
+      "workflow_run": 0,
+      "report_content_object": 0
+    },
+    "progress": [
+      [
+        "读取本期事实",
+        0.166
+      ],
+      [
+        "比较多期实际记录",
+        40.192
+      ],
+      [
+        "分析本期实际问题与适用说明",
+        164.274
+      ],
+      [
+        "整理可追溯报告",
+        191.113
+      ],
+      [
+        "保存冻结版本",
+        192.485
+      ],
+      [
+        "读取本期事实",
+        0.013
+      ],
+      [
+        "比较多期实际记录",
+        39.483
+      ],
+      [
+        "分析本期实际问题与适用说明",
+        163.081
+      ],
+      [
+        "整理可追溯报告",
+        169.567
+      ],
+      [
+        "保存冻结版本",
+        170.729
+      ]
+    ],
+    "trigger_failure": "synthetic mid-member insert failure",
+    "after_rollback": {
+      "joint_period_report": 0,
+      "analysis_run": 0,
+      "workflow_run": 0,
+      "report_content_object": 0
+    },
+    "after_retry": {
+      "joint_period_report": 1,
+      "analysis_run": 1,
+      "workflow_run": 0,
+      "report_content_object": 33518
+    },
+    "verified_originals": {
+      "strength": {
+        "series_id": "028e14d6dd1251d332cd1a56c5182f6d0a593e7d86c8a098b0b98e15105c0af1",
+        "ref": "c97dde1b-dee6-5e31-bda0-506b3f3e435e",
+        "source_revision_id": null,
+        "date": "2026-11-20"
+      },
+      "body": {
+        "series_id": "d56881247b4a0b993bb702bee95010d77b6e3ae5e6bab7094f4903f6d6d0689d",
+        "ref": "health_sample:303003",
+        "source_revision_id": 303003,
+        "date": "2026-06-01"
+      }
+    },
+    "report_id": "a55a9d4bf19bbf26b3642205fcdfb112eb3f3d5a395d795867a670ff7ed3ceec",
+    "markdown_sha256": "77efbf55e64097ed6cf4237a191c1b52240f351daa5cd6a449e7f52ce4377a79",
+    "markdown_bytes": 6399442,
+    "parts": {
+      "objects": 3253,
+      "max_bytes": 7905088
+    },
+    "after_reads": {
+      "joint_period_report": 1,
+      "analysis_run": 1,
+      "workflow_run": 0,
+      "report_content_object": 33518
+    }
+  },
+  "million_row_two_viewport_browser": {
+    "receipt": "artifacts/v171_f1f4_review/million-atomic-and-browser.json",
+    "sha256": "14b7a506504f48cbb12920ece82c8315d921a7a9d219b3cd76afa2c0b400a9b4"
+  },
+  "pressure_week": {
+    "100k": "not_retested",
+    "1m": "not_retested",
+    "prior_receipt": "docs/v171_original_design_completion.md"
+  }
+}

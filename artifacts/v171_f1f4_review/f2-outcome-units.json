@@ -1,0 +1,1836 @@
+{
+  "git_baseline": "682e2ca977837d5065d2ebf3478a7cc65bd28201",
+  "git_candidate_product_source": "69c084edd637b92abc595f65d2f19ac6a122e000",
+  "baseline_versions": {
+    "reports": "joint-period-report-4.11.0",
+    "workbench": "session-pretraining-review-1.0.0"
+  },
+  "candidate_versions": {
+    "reports": "joint-period-report-4.12.0",
+    "workbench": "session-pretraining-review-1.1.0"
+  },
+  "report_cutoff": "2026-11-22T00:00:00+08:00",
+  "timezone": "Asia/Shanghai",
+  "synthetic_only": true,
+  "baseline_api": {
+    "report_tracks": {
+      "week": {
+        "duration": [
+          {
+            "series_id": "54c17709b7e853e451e0fc551fff9953afcadcca86f9fc3a86747fdb20791dcc",
+            "unit": "次",
+            "values": [
+              null,
+              null
+            ],
+            "refs": [
+              "b97343c6-69b4-5706-95b9-36d9c5aae396",
+              "2c938cb2-2d3e-5288-9e73-637e137d526c"
+            ]
+          }
+        ],
+        "distance": [
+          {
+            "series_id": "f4dda92b00adfba6bc5125214deb735d5553716dafd78b0e07b3d0eab3838bc5",
+            "unit": "次",
+            "values": [
+              null,
+              null
+            ],
+            "refs": [
+              "b5ef2edd-1315-5a0e-a2ed-4aa9b42c2cf4",
+              "4b0e1966-8f86-5199-baac-3c0d14ec444a"
+            ]
+          }
+        ],
+        "repetitions": [
+          {
+            "series_id": "6581766b5fde4da58229af609598ee6460af19eadce1b9df4cc11a7f30754b52",
+            "unit": "次",
+            "values": [
+              8.0,
+              10.0
+            ],
+            "refs": [
+              "a82095ab-ae9b-5fba-b218-094755ee8c91",
+              "b9a6fa9e-66c6-5504-b9a4-d9b6bbb60f70"
+            ]
+          }
+        ],
+        "single": [
+          {
+            "series_id": "62fd39848e7c6353441811d0330809f50c066c5de20ba4c6c2a8f51117d9bd07",
+            "unit": "次",
+            "values": [
+              null
+            ],
+            "refs": [
+              "92fdb080-cdca-502d-80f5-b8ccc19686c4"
+            ]
+          }
+        ],
+        "missing_protocol": [
+          {
+            "series_id": "ee6ff163a1db06bc16e9a8fed1596c99c1deff203a4bc81c66c224a82d276adf",
+            "unit": "次",
+            "values": [
+              null,
+              null
+            ],
+            "refs": [
+              "830e2ac6-ad3d-555f-a3ea-3ea093c35fbd",
+              "b2e81a17-39f5-5197-be4a-b7404f35dac1"
+            ]
+          }
+        ]
+      },
+      "month": {
+        "duration": [
+          {
+            "series_id": "54c17709b7e853e451e0fc551fff9953afcadcca86f9fc3a86747fdb20791dcc",
+            "unit": "次",
+            "values": [
+              null,
+              null
+            ],
+            "refs": [
+              "b97343c6-69b4-5706-95b9-36d9c5aae396",
+              "2c938cb2-2d3e-5288-9e73-637e137d526c"
+            ]
+          }
+        ],
+        "distance": [
+          {
+            "series_id": "f4dda92b00adfba6bc5125214deb735d5553716dafd78b0e07b3d0eab3838bc5",
+            "unit": "次",
+            "values": [
+              null,
+              null
+            ],
+            "refs": [
+              "b5ef2edd-1315-5a0e-a2ed-4aa9b42c2cf4",
+              "4b0e1966-8f86-5199-baac-3c0d14ec444a"
+            ]
+          }
+        ],
+        "repetitions": [
+          {
+            "series_id": "6581766b5fde4da58229af609598ee6460af19eadce1b9df4cc11a7f30754b52",
+            "unit": "次",
+            "values": [
+              8.0,
+              10.0
+            ],
+            "refs": [
+              "a82095ab-ae9b-5fba-b218-094755ee8c91",
+              "b9a6fa9e-66c6-5504-b9a4-d9b6bbb60f70"
+            ]
+          }
+        ],
+        "single": [
+          {
+            "series_id": "62fd39848e7c6353441811d0330809f50c066c5de20ba4c6c2a8f51117d9bd07",
+            "unit": "次",
+            "values": [
+              null
+            ],
+            "refs": [
+              "92fdb080-cdca-502d-80f5-b8ccc19686c4"
+            ]
+          }
+        ],
+        "missing_protocol": [
+          {
+            "series_id": "ee6ff163a1db06bc16e9a8fed1596c99c1deff203a4bc81c66c224a82d276adf",
+            "unit": "次",
+            "values": [
+              null,
+              null
+            ],
+            "refs": [
+              "830e2ac6-ad3d-555f-a3ea-3ea093c35fbd",
+              "b2e81a17-39f5-5197-be4a-b7404f35dac1"
+            ]
+          }
+        ]
+      }
+    },
+    "review_tracks": {
+      "合成计时推举": [],
+      "合成计距推举": [],
+      "合成次数推举": [
+        {
+          "series_id": "2a47d6e0d257a13b975359840db6c9cbf7af28bdf8093bd01fd9764f9d65988e",
+          "title": "合成次数推举（合计外重 60 kg，原第 1 组）",
+          "position": 1,
+          "training_protocol": {
+            "effort_protocol": "target-rir-2",
+            "protocol_id": "synthetic-bench-protocol",
+            "reference_policy_id": "first-work-set",
+            "rest_protocol": "user-180s",
+            "tempo": "controlled",
+            "version": "1"
+          },
+          "load_basis": "external_total_kg",
+          "direction": "higher",
+          "comparable_session_count": 2,
+          "points": [
+            {
+              "date": "2026-11-17",
+              "occurred_at": "2026-11-17T18:09:00+08:00",
+              "reps": 8.0,
+              "recorded_load": "60",
+              "recorded_unit": "kg",
+              "rir": 2.0,
+              "rir_interval": null,
+              "rpe": null,
+              "rpe_scale": null,
+              "exercise_position": 2,
+              "record_refs": [
+                "a82095ab-ae9b-5fba-b218-094755ee8c91"
+              ],
+              "session_id": 1,
+              "quality_status": "acceptable"
+            },
+            {
+              "date": "2026-11-20",
+              "occurred_at": "2026-11-20T18:09:00+08:00",
+              "reps": 10.0,
+              "recorded_load": "60",
+              "recorded_unit": "kg",
+              "rir": 2.0,
+              "rir_interval": null,
+              "rpe": null,
+              "rpe_scale": null,
+              "exercise_position": 2,
+              "record_refs": [
+                "b9a6fa9e-66c6-5504-b9a4-d9b6bbb60f70"
+              ],
+              "session_id": 3,
+              "quality_status": "acceptable"
+            }
+          ],
+          "limitations": []
+        }
+      ],
+      "合成单场计时": [],
+      "合成缺协议计时": []
+    },
+    "sources": {
+      "duration": [
+        {
+          "uuid": "b97343c6-69b4-5706-95b9-36d9c5aae396",
+          "id": 1,
+          "revision": 2,
+          "session": 1,
+          "date": "2026-11-17",
+          "value": 30,
+          "load": 60
+        },
+        {
+          "uuid": "2c938cb2-2d3e-5288-9e73-637e137d526c",
+          "id": 7,
+          "revision": 2,
+          "session": 3,
+          "date": "2026-11-20",
+          "value": 45,
+          "load": 60
+        }
+      ],
+      "distance": [
+        {
+          "uuid": "b5ef2edd-1315-5a0e-a2ed-4aa9b42c2cf4",
+          "id": 2,
+          "revision": 2,
+          "session": 1,
+          "date": "2026-11-17",
+          "value": 30,
+          "load": 60
+        },
+        {
+          "uuid": "4b0e1966-8f86-5199-baac-3c0d14ec444a",
+          "id": 8,
+          "revision": 2,
+          "session": 3,
+          "date": "2026-11-20",
+          "value": 45,
+          "load": 60
+        }
+      ],
+      "repetitions": [
+        {
+          "uuid": "a82095ab-ae9b-5fba-b218-094755ee8c91",
+          "id": 3,
+          "revision": 2,
+          "session": 1,
+          "date": "2026-11-17",
+          "value": 8,
+          "load": 60
+        },
+        {
+          "uuid": "b9a6fa9e-66c6-5504-b9a4-d9b6bbb60f70",
+          "id": 9,
+          "revision": 2,
+          "session": 3,
+          "date": "2026-11-20",
+          "value": 10,
+          "load": 60
+        }
+      ],
+      "single": [
+        {
+          "uuid": "92fdb080-cdca-502d-80f5-b8ccc19686c4",
+          "id": 4,
+          "revision": 2,
+          "session": 1,
+          "date": "2026-11-17",
+          "value": 35,
+          "load": 60
+        }
+      ],
+      "missing_protocol": [
+        {
+          "uuid": "830e2ac6-ad3d-555f-a3ea-3ea093c35fbd",
+          "id": 5,
+          "revision": 2,
+          "session": 1,
+          "date": "2026-11-17",
+          "value": 25,
+          "load": 60
+        },
+        {
+          "uuid": "b2e81a17-39f5-5197-be4a-b7404f35dac1",
+          "id": 6,
+          "revision": 2,
+          "session": 2,
+          "date": "2026-11-18",
+          "value": 40,
+          "load": 60
+        }
+      ]
+    },
+    "frozen_profile": {
+      "week": {
+        "custom.63c370ad-47fa-5f74-8b5b-cb15012e40b1": [
+          [
+            "s",
+            "increase",
+            [
+              30.0,
+              45.0
+            ]
+          ]
+        ],
+        "custom.c03a7896-d817-591a-92db-bb123d13ac30": [
+          [
+            "m",
+            "increase",
+            [
+              30.0,
+              45.0
+            ]
+          ]
+        ],
+        "custom.bb3e0ed3-02c8-5cc3-a6b4-8e063ad5cd8c": [
+          [
+            "repetitions",
+            "increase",
+            [
+              8.0,
+              10.0
+            ]
+          ]
+        ],
+        "custom.f9100cf4-1939-50b0-9dc2-1a3567dc47dd": [
+          [
+            "s",
+            "insufficient_data",
+            [
+              35.0
+            ]
+          ]
+        ],
+        "custom.c0819a59-0125-5bf5-bd3e-a5258407cbb7": []
+      },
+      "month": {
+        "custom.63c370ad-47fa-5f74-8b5b-cb15012e40b1": [
+          [
+            "s",
+            "increase",
+            [
+              30.0,
+              45.0
+            ]
+          ]
+        ],
+        "custom.c03a7896-d817-591a-92db-bb123d13ac30": [
+          [
+            "m",
+            "increase",
+            [
+              30.0,
+              45.0
+            ]
+          ]
+        ],
+        "custom.bb3e0ed3-02c8-5cc3-a6b4-8e063ad5cd8c": [
+          [
+            "repetitions",
+            "increase",
+            [
+              8.0,
+              10.0
+            ]
+          ]
+        ],
+        "custom.f9100cf4-1939-50b0-9dc2-1a3567dc47dd": [
+          [
+            "s",
+            "insufficient_data",
+            [
+              35.0
+            ]
+          ]
+        ],
+        "custom.c0819a59-0125-5bf5-bd3e-a5258407cbb7": []
+      }
+    }
+  },
+  "baseline_browser": {
+    "browser": "158.0.8127.18",
+    "synthetic_only": true,
+    "results": {
+      "1440": {
+        "week": {
+          "period": "week",
+          "report_id": "389d82c872e932174caa4532b6f40406a2c0c85137ea2a94621e77e1c55e8ce5",
+          "markdown_sha256": "073c5e54768158211d6905620b3aecc5eafe942e6b453fc01e5f29cad70d7e5b",
+          "outcomes": {
+            "duration": {
+              "date_and_uuid": [
+                {
+                  "uuid": "df20344b-212d-5aa4-9673-92b8b41a9858",
+                  "id": 1,
+                  "revision": 2,
+                  "session": 1,
+                  "date": "2026-11-17",
+                  "value": 30,
+                  "load": 60
+                },
+                {
+                  "uuid": "41590c42-a845-5b5e-b6ec-a3732e21d27d",
+                  "id": 7,
+                  "revision": 2,
+                  "session": 3,
+                  "date": "2026-11-20",
+                  "value": 45,
+                  "load": 60
+                }
+              ]
+            },
+            "distance": {
+              "date_and_uuid": [
+                {
+                  "uuid": "c6b9ef38-7af8-5126-9ccd-e656b9f7ba42",
+                  "id": 2,
+                  "revision": 2,
+                  "session": 1,
+                  "date": "2026-11-17",
+                  "value": 30,
+                  "load": 60
+                },
+                {
+                  "uuid": "891c9632-d6b7-54b1-8705-c40ffbea049c",
+                  "id": 8,
+                  "revision": 2,
+                  "session": 3,
+                  "date": "2026-11-20",
+                  "value": 45,
+                  "load": 60
+                }
+              ]
+            }
+          }
+        },
+        "month": {
+          "period": "month",
+          "report_id": "1c8b733f8d2483d9e6e7a83421ad65ea1b5ba4a448fbe17f9eeaa9ffd0e4e9b2",
+          "markdown_sha256": "e3eca9d8da10aa81c1aee2433f65a93b74d7b594f4d6f7cbf000e2a01199107a",
+          "outcomes": {
+            "duration": {
+              "date_and_uuid": [
+                {
+                  "uuid": "df20344b-212d-5aa4-9673-92b8b41a9858",
+                  "id": 1,
+                  "revision": 2,
+                  "session": 1,
+                  "date": "2026-11-17",
+                  "value": 30,
+                  "load": 60
+                },
+                {
+                  "uuid": "41590c42-a845-5b5e-b6ec-a3732e21d27d",
+                  "id": 7,
+                  "revision": 2,
+                  "session": 3,
+                  "date": "2026-11-20",
+                  "value": 45,
+                  "load": 60
+                }
+              ]
+            },
+            "distance": {
+              "date_and_uuid": [
+                {
+                  "uuid": "c6b9ef38-7af8-5126-9ccd-e656b9f7ba42",
+                  "id": 2,
+                  "revision": 2,
+                  "session": 1,
+                  "date": "2026-11-17",
+                  "value": 30,
+                  "load": 60
+                },
+                {
+                  "uuid": "891c9632-d6b7-54b1-8705-c40ffbea049c",
+                  "id": 8,
+                  "revision": 2,
+                  "session": 3,
+                  "date": "2026-11-20",
+                  "value": 45,
+                  "load": 60
+                }
+              ]
+            }
+          }
+        },
+        "publication_ledgers_equal": true,
+        "workbench": {
+          "review_id": "6a9050385b029ae1d29598ec1e9cb9cbc0f9418e1a4fe7b3798d9a0e83ff375e",
+          "cutoff": "2026-11-22T10:00:00+08:00",
+          "actions": {}
+        },
+        "reported_tracks": {
+          "week": {
+            "duration": [
+              {
+                "series_id": "1a6a787423ce77d46e8521589f41b79172eda251b0eb9dc32ac358769b8ad6d9",
+                "unit": "次",
+                "values": [
+                  null,
+                  null
+                ],
+                "refs": [
+                  "df20344b-212d-5aa4-9673-92b8b41a9858",
+                  "41590c42-a845-5b5e-b6ec-a3732e21d27d"
+                ]
+              }
+            ],
+            "distance": [
+              {
+                "series_id": "301d2045d7a3536fddeddfcfeba6a42ee61325dcfe51f90e7e47905ea1f5799b",
+                "unit": "次",
+                "values": [
+                  null,
+                  null
+                ],
+                "refs": [
+                  "c6b9ef38-7af8-5126-9ccd-e656b9f7ba42",
+                  "891c9632-d6b7-54b1-8705-c40ffbea049c"
+                ]
+              }
+            ],
+            "repetitions": [
+              {
+                "series_id": "ccf4269124eae4b6a8e8a0f212f6fa7d0a2db4a1caf7b8853f5dbf68b724f344",
+                "unit": "次",
+                "values": [
+                  8.0,
+                  10.0
+                ],
+                "refs": [
+                  "72d5c2e1-663e-5041-8440-491299bf0c50",
+                  "f086a646-57fc-590a-be77-03cd156a5e3d"
+                ]
+              }
+            ],
+            "single": [
+              {
+                "series_id": "f0c3c616caca7a2f465e69ec799f4f67cfbc078232962176030e648a1b648f59",
+                "unit": "次",
+                "values": [
+                  null
+                ],
+                "refs": [
+                  "4404b4af-dfc1-5e32-b943-668fbb405396"
+                ]
+              }
+            ],
+            "missing_protocol": [
+              {
+                "series_id": "4fc280cf78a23dc868ca8f2c0c9bcc4f78146832997da16e34be224775f8a5c2",
+                "unit": "次",
+                "values": [
+                  null,
+                  null
+                ],
+                "refs": [
+                  "66d16444-588d-5011-bfcb-2a0b2bad0dbc",
+                  "3f5a7f6a-898d-54e7-ab06-6deba7784fb5"
+                ]
+              }
+            ]
+          },
+          "month": {
+            "duration": [
+              {
+                "series_id": "1a6a787423ce77d46e8521589f41b79172eda251b0eb9dc32ac358769b8ad6d9",
+                "unit": "次",
+                "values": [
+                  null,
+                  null
+                ],
+                "refs": [
+                  "df20344b-212d-5aa4-9673-92b8b41a9858",
+                  "41590c42-a845-5b5e-b6ec-a3732e21d27d"
+                ]
+              }
+            ],
+            "distance": [
+              {
+                "series_id": "301d2045d7a3536fddeddfcfeba6a42ee61325dcfe51f90e7e47905ea1f5799b",
+                "unit": "次",
+                "values": [
+                  null,
+                  null
+                ],
+                "refs": [
+                  "c6b9ef38-7af8-5126-9ccd-e656b9f7ba42",
+                  "891c9632-d6b7-54b1-8705-c40ffbea049c"
+                ]
+              }
+            ],
+            "repetitions": [
+              {
+                "series_id": "ccf4269124eae4b6a8e8a0f212f6fa7d0a2db4a1caf7b8853f5dbf68b724f344",
+                "unit": "次",
+                "values": [
+                  8.0,
+                  10.0
+                ],
+                "refs": [
+                  "72d5c2e1-663e-5041-8440-491299bf0c50",
+                  "f086a646-57fc-590a-be77-03cd156a5e3d"
+                ]
+              }
+            ],
+            "single": [
+              {
+                "series_id": "f0c3c616caca7a2f465e69ec799f4f67cfbc078232962176030e648a1b648f59",
+                "unit": "次",
+                "values": [
+                  null
+                ],
+                "refs": [
+                  "4404b4af-dfc1-5e32-b943-668fbb405396"
+                ]
+              }
+            ],
+            "missing_protocol": [
+              {
+                "series_id": "4fc280cf78a23dc868ca8f2c0c9bcc4f78146832997da16e34be224775f8a5c2",
+                "unit": "次",
+                "values": [
+                  null,
+                  null
+                ],
+                "refs": [
+                  "66d16444-588d-5011-bfcb-2a0b2bad0dbc",
+                  "3f5a7f6a-898d-54e7-ab06-6deba7784fb5"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "390": {
+        "week": {
+          "period": "week",
+          "report_id": "62e2f77619b016ab7b08607e9eaae03a3ed1a4e4d413c6a3eddb707b5fb7ed9d",
+          "markdown_sha256": "eaec984064791795470716264f27dab153c94aaf00ec6b209aad7d1594fdbc69",
+          "outcomes": {
+            "duration": {
+              "date_and_uuid": [
+                {
+                  "uuid": "3791b373-2334-5846-bd23-ab3f3a03cb71",
+                  "id": 1,
+                  "revision": 2,
+                  "session": 1,
+                  "date": "2026-11-17",
+                  "value": 30,
+                  "load": 60
+                },
+                {
+                  "uuid": "87bb725c-bdc3-5d31-a107-7a56f1678db2",
+                  "id": 7,
+                  "revision": 2,
+                  "session": 3,
+                  "date": "2026-11-20",
+                  "value": 45,
+                  "load": 60
+                }
+              ]
+            },
+            "distance": {
+              "date_and_uuid": [
+                {
+                  "uuid": "7d1cb728-476f-5d05-996a-5684ea937a09",
+                  "id": 2,
+                  "revision": 2,
+                  "session": 1,
+                  "date": "2026-11-17",
+                  "value": 30,
+                  "load": 60
+                },
+                {
+                  "uuid": "511c5f83-7841-5017-9ccf-e69d08306d8f",
+                  "id": 8,
+                  "revision": 2,
+                  "session": 3,
+                  "date": "2026-11-20",
+                  "value": 45,
+                  "load": 60
+                }
+              ]
+            }
+          }
+        },
+        "month": {
+          "period": "month",
+          "report_id": "4f0563475f7922fa656f0fc2ef954a48a4c4f562c74fc648e6ed0e55435dfb6c",
+          "markdown_sha256": "d9c44469107e28d2fbd013b720b3e7d2123c2060a78eb9c863b6370ed559ea2a",
+          "outcomes": {
+            "duration": {
+              "date_and_uuid": [
+                {
+                  "uuid": "3791b373-2334-5846-bd23-ab3f3a03cb71",
+                  "id": 1,
+                  "revision": 2,
+                  "session": 1,
+                  "date": "2026-11-17",
+                  "value": 30,
+                  "load": 60
+                },
+                {
+                  "uuid": "87bb725c-bdc3-5d31-a107-7a56f1678db2",
+                  "id": 7,
+                  "revision": 2,
+                  "session": 3,
+                  "date": "2026-11-20",
+                  "value": 45,
+                  "load": 60
+                }
+              ]
+            },
+            "distance": {
+              "date_and_uuid": [
+                {
+                  "uuid": "7d1cb728-476f-5d05-996a-5684ea937a09",
+                  "id": 2,
+                  "revision": 2,
+                  "session": 1,
+                  "date": "2026-11-17",
+                  "value": 30,
+                  "load": 60
+                },
+                {
+                  "uuid": "511c5f83-7841-5017-9ccf-e69d08306d8f",
+                  "id": 8,
+                  "revision": 2,
+                  "session": 3,
+                  "date": "2026-11-20",
+                  "value": 45,
+                  "load": 60
+                }
+              ]
+            }
+          }
+        },
+        "publication_ledgers_equal": true,
+        "workbench": {
+          "review_id": "6a9050385b029ae1d29598ec1e9cb9cbc0f9418e1a4fe7b3798d9a0e83ff375e",
+          "cutoff": "2026-11-22T10:00:00+08:00",
+          "actions": {}
+        },
+        "reported_tracks": {
+          "week": {
+            "duration": [
+              {
+                "series_id": "664af232b5c01b6a6b06385e14fbd2924b9ebee3e54b4833b3c21a4d1f0946f7",
+                "unit": "次",
+                "values": [
+                  null,
+                  null
+                ],
+                "refs": [
+                  "3791b373-2334-5846-bd23-ab3f3a03cb71",
+                  "87bb725c-bdc3-5d31-a107-7a56f1678db2"
+                ]
+              }
+            ],
+            "distance": [
+              {
+                "series_id": "29817b8a2f49de2262d44f200cb870ba342f8ec7d6ac851e3ce040fb2a79d347",
+                "unit": "次",
+                "values": [
+                  null,
+                  null
+                ],
+                "refs": [
+                  "7d1cb728-476f-5d05-996a-5684ea937a09",
+                  "511c5f83-7841-5017-9ccf-e69d08306d8f"
+                ]
+              }
+            ],
+            "repetitions": [
+              {
+                "series_id": "243092c2805abca09fe103b2b8b37630503dee96f44369a3737fb181c0438519",
+                "unit": "次",
+                "values": [
+                  8.0,
+                  10.0
+                ],
+                "refs": [
+                  "d5d96d73-e243-5f6f-b671-59a555dcb8a1",
+                  "e12c1f81-8f31-5f67-9524-7c9a181f22b3"
+                ]
+              }
+            ],
+            "single": [
+              {
+                "series_id": "885dea92a1b840c75bb525210814b677486b2024f8aea0034ff732ba222b0a85",
+                "unit": "次",
+                "values": [
+                  null
+                ],
+                "refs": [
+                  "95b778bc-e070-5228-8a7f-78bdd3487d22"
+                ]
+              }
+            ],
+            "missing_protocol": [
+              {
+                "series_id": "87141a7dc5d0ffb0950c621a621c728bd696bc32366c3e842d3e6dc770961ecd",
+                "unit": "次",
+                "values": [
+                  null,
+                  null
+                ],
+                "refs": [
+                  "5f73b418-f0b4-5124-aad5-0103dbce9d21",
+                  "622ef495-8e9c-5c63-bcb6-00392671ddf5"
+                ]
+              }
+            ]
+          },
+          "month": {
+            "duration": [
+              {
+                "series_id": "664af232b5c01b6a6b06385e14fbd2924b9ebee3e54b4833b3c21a4d1f0946f7",
+                "unit": "次",
+                "values": [
+                  null,
+                  null
+                ],
+                "refs": [
+                  "3791b373-2334-5846-bd23-ab3f3a03cb71",
+                  "87bb725c-bdc3-5d31-a107-7a56f1678db2"
+                ]
+              }
+            ],
+            "distance": [
+              {
+                "series_id": "29817b8a2f49de2262d44f200cb870ba342f8ec7d6ac851e3ce040fb2a79d347",
+                "unit": "次",
+                "values": [
+                  null,
+                  null
+                ],
+                "refs": [
+                  "7d1cb728-476f-5d05-996a-5684ea937a09",
+                  "511c5f83-7841-5017-9ccf-e69d08306d8f"
+                ]
+              }
+            ],
+            "repetitions": [
+              {
+                "series_id": "243092c2805abca09fe103b2b8b37630503dee96f44369a3737fb181c0438519",
+                "unit": "次",
+                "values": [
+                  8.0,
+                  10.0
+                ],
+                "refs": [
+                  "d5d96d73-e243-5f6f-b671-59a555dcb8a1",
+                  "e12c1f81-8f31-5f67-9524-7c9a181f22b3"
+                ]
+              }
+            ],
+            "single": [
+              {
+                "series_id": "885dea92a1b840c75bb525210814b677486b2024f8aea0034ff732ba222b0a85",
+                "unit": "次",
+                "values": [
+                  null
+                ],
+                "refs": [
+                  "95b778bc-e070-5228-8a7f-78bdd3487d22"
+                ]
+              }
+            ],
+            "missing_protocol": [
+              {
+                "series_id": "87141a7dc5d0ffb0950c621a621c728bd696bc32366c3e842d3e6dc770961ecd",
+                "unit": "次",
+                "values": [
+                  null,
+                  null
+                ],
+                "refs": [
+                  "5f73b418-f0b4-5124-aad5-0103dbce9d21",
+                  "622ef495-8e9c-5c63-bcb6-00392671ddf5"
+                ]
+              }
+            ]
+          }
+        }
+      }
+    }
+  },
+  "candidate_browser": {
+    "browser": "158.0.8127.18",
+    "synthetic_only": true,
+    "results": {
+      "1440": {
+        "week": {
+          "period": "week",
+          "report_id": "a2074c7148b0b25b7f0911b0243aa312eeac796ac3d40a82e28d80a26d759bbc",
+          "markdown_sha256": "303da6372749d2415e824fa9cf95bb00ee62cb54b1f44b2350149f89a59b4565",
+          "outcomes": {
+            "duration": {
+              "date_and_uuid": [
+                {
+                  "uuid": "7af24616-a29a-5352-a176-d359bb1daa8a",
+                  "id": 1,
+                  "revision": 2,
+                  "session": 1,
+                  "date": "2026-11-17",
+                  "value": 30,
+                  "load": 60
+                },
+                {
+                  "uuid": "2ca53817-6465-5740-b23e-14413f506bed",
+                  "id": 8,
+                  "revision": 2,
+                  "session": 3,
+                  "date": "2026-11-20",
+                  "value": 45,
+                  "load": 60
+                }
+              ],
+              "chart": {
+                "axis": "s",
+                "values": [
+                  30,
+                  45
+                ]
+              },
+              "exact_original_link": true
+            },
+            "distance": {
+              "date_and_uuid": [
+                {
+                  "uuid": "4024f8c8-1687-5fa4-95ca-4bb1700f63ac",
+                  "id": 2,
+                  "revision": 2,
+                  "session": 1,
+                  "date": "2026-11-17",
+                  "value": 30,
+                  "load": 60
+                },
+                {
+                  "uuid": "4f1ac9c3-98a3-5884-ba6e-dc473796d45f",
+                  "id": 9,
+                  "revision": 2,
+                  "session": 3,
+                  "date": "2026-11-20",
+                  "value": 45,
+                  "load": 60
+                }
+              ],
+              "chart": {
+                "axis": "m",
+                "values": [
+                  30,
+                  45
+                ]
+              },
+              "exact_original_link": true
+            },
+            "single": {
+              "direction": "insufficient",
+              "original_groups": [
+                {
+                  "uuid": "00cef35b-7f4d-54a7-8ab9-5f2b09eda85e",
+                  "id": 4,
+                  "revision": 2,
+                  "session": 1,
+                  "date": "2026-11-17",
+                  "value": 35,
+                  "load": 60
+                }
+              ]
+            },
+            "missing_protocol": {
+              "direction": "insufficient",
+              "original_groups": [
+                {
+                  "uuid": "2f3acb60-061c-5c91-a0c4-155fd9c96b3c",
+                  "id": 5,
+                  "revision": 2,
+                  "session": 1,
+                  "date": "2026-11-17",
+                  "value": 25,
+                  "load": 60
+                },
+                {
+                  "uuid": "cea0f16a-22c1-5dd7-a0e3-61e50287ee1a",
+                  "id": 7,
+                  "revision": 2,
+                  "session": 2,
+                  "date": "2026-11-18",
+                  "value": 40,
+                  "load": 60
+                }
+              ]
+            }
+          }
+        },
+        "month": {
+          "period": "month",
+          "report_id": "16f20144007381045c5436373953f96efd45fb8a99ceb83267fa6f03e094425c",
+          "markdown_sha256": "269487714a13f79c4461f23b1b19ca21384d13d09190812612d8e07dc3b02108",
+          "outcomes": {
+            "duration": {
+              "date_and_uuid": [
+                {
+                  "uuid": "7af24616-a29a-5352-a176-d359bb1daa8a",
+                  "id": 1,
+                  "revision": 2,
+                  "session": 1,
+                  "date": "2026-11-17",
+                  "value": 30,
+                  "load": 60
+                },
+                {
+                  "uuid": "2ca53817-6465-5740-b23e-14413f506bed",
+                  "id": 8,
+                  "revision": 2,
+                  "session": 3,
+                  "date": "2026-11-20",
+                  "value": 45,
+                  "load": 60
+                }
+              ],
+              "chart": {
+                "axis": "s",
+                "values": [
+                  30,
+                  45
+                ]
+              },
+              "exact_original_link": true
+            },
+            "distance": {
+              "date_and_uuid": [
+                {
+                  "uuid": "4024f8c8-1687-5fa4-95ca-4bb1700f63ac",
+                  "id": 2,
+                  "revision": 2,
+                  "session": 1,
+                  "date": "2026-11-17",
+                  "value": 30,
+                  "load": 60
+                },
+                {
+                  "uuid": "4f1ac9c3-98a3-5884-ba6e-dc473796d45f",
+                  "id": 9,
+                  "revision": 2,
+                  "session": 3,
+                  "date": "2026-11-20",
+                  "value": 45,
+                  "load": 60
+                }
+              ],
+              "chart": {
+                "axis": "m",
+                "values": [
+                  30,
+                  45
+                ]
+              },
+              "exact_original_link": true
+            },
+            "single": {
+              "direction": "insufficient",
+              "original_groups": [
+                {
+                  "uuid": "00cef35b-7f4d-54a7-8ab9-5f2b09eda85e",
+                  "id": 4,
+                  "revision": 2,
+                  "session": 1,
+                  "date": "2026-11-17",
+                  "value": 35,
+                  "load": 60
+                }
+              ]
+            },
+            "missing_protocol": {
+              "direction": "insufficient",
+              "original_groups": [
+                {
+                  "uuid": "2f3acb60-061c-5c91-a0c4-155fd9c96b3c",
+                  "id": 5,
+                  "revision": 2,
+                  "session": 1,
+                  "date": "2026-11-17",
+                  "value": 25,
+                  "load": 60
+                },
+                {
+                  "uuid": "cea0f16a-22c1-5dd7-a0e3-61e50287ee1a",
+                  "id": 7,
+                  "revision": 2,
+                  "session": 2,
+                  "date": "2026-11-18",
+                  "value": 40,
+                  "load": 60
+                }
+              ]
+            }
+          }
+        },
+        "publication_ledgers_equal": true,
+        "workbench": {
+          "review_id": "6a9050385b029ae1d29598ec1e9cb9cbc0f9418e1a4fe7b3798d9a0e83ff375e",
+          "cutoff": "2026-11-22T10:00:00+08:00",
+          "actions": {
+            "duration": {
+              "unit": "s",
+              "original_groups": [
+                {
+                  "uuid": "7af24616-a29a-5352-a176-d359bb1daa8a",
+                  "id": 1,
+                  "revision": 2,
+                  "session": 1,
+                  "date": "2026-11-17",
+                  "value": 30,
+                  "load": 60
+                },
+                {
+                  "uuid": "2ca53817-6465-5740-b23e-14413f506bed",
+                  "id": 8,
+                  "revision": 2,
+                  "session": 3,
+                  "date": "2026-11-20",
+                  "value": 45,
+                  "load": 60
+                }
+              ],
+              "comparison_dates": 2,
+              "copied_draft": {
+                "measure": 45,
+                "load_kg": 60,
+                "status": "draft"
+              },
+              "daily_actual": {
+                "measure": 46,
+                "load_kg": 60,
+                "status": "completed",
+                "uuid": "ccbb1163-f1a2-5075-b70f-0e300a0bcea6",
+                "revision": 2
+              }
+            },
+            "distance": {
+              "unit": "m",
+              "original_groups": [
+                {
+                  "uuid": "4024f8c8-1687-5fa4-95ca-4bb1700f63ac",
+                  "id": 2,
+                  "revision": 2,
+                  "session": 1,
+                  "date": "2026-11-17",
+                  "value": 30,
+                  "load": 60
+                },
+                {
+                  "uuid": "4f1ac9c3-98a3-5884-ba6e-dc473796d45f",
+                  "id": 9,
+                  "revision": 2,
+                  "session": 3,
+                  "date": "2026-11-20",
+                  "value": 45,
+                  "load": 60
+                }
+              ],
+              "comparison_dates": 2,
+              "copied_draft": {
+                "measure": 45,
+                "load_kg": 60,
+                "status": "draft"
+              },
+              "daily_actual": {
+                "measure": 46,
+                "load_kg": 60,
+                "status": "completed",
+                "uuid": "674bec0b-7a81-5994-9328-1b01975c56ae",
+                "revision": 2
+              }
+            },
+            "single": {
+              "direction": "insufficient",
+              "reason": "不同日期的同条件观察不足",
+              "original_groups": [
+                {
+                  "uuid": "00cef35b-7f4d-54a7-8ab9-5f2b09eda85e",
+                  "id": 4,
+                  "revision": 2,
+                  "session": 1,
+                  "date": "2026-11-17",
+                  "value": 35,
+                  "load": 60
+                }
+              ]
+            },
+            "missing_protocol": {
+              "direction": "insufficient",
+              "reason": "训练协议未完整记录或与本次不同",
+              "original_groups": [
+                {
+                  "uuid": "2f3acb60-061c-5c91-a0c4-155fd9c96b3c",
+                  "id": 5,
+                  "revision": 2,
+                  "session": 1,
+                  "date": "2026-11-17",
+                  "value": 25,
+                  "load": 60
+                },
+                {
+                  "uuid": "cea0f16a-22c1-5dd7-a0e3-61e50287ee1a",
+                  "id": 7,
+                  "revision": 2,
+                  "session": 2,
+                  "date": "2026-11-18",
+                  "value": 40,
+                  "load": 60
+                }
+              ]
+            },
+            "unassigned": {
+              "unit": "s",
+              "original_groups": [
+                {
+                  "uuid": "2d940888-d234-5606-b213-deb1873a3f7a",
+                  "id": 6,
+                  "revision": 2,
+                  "session": 1,
+                  "date": "2026-11-17",
+                  "value": 30,
+                  "load": 60
+                },
+                {
+                  "uuid": "7f49e932-b77e-53c2-b22b-41a8d01c2cd9",
+                  "id": 11,
+                  "revision": 2,
+                  "session": 3,
+                  "date": "2026-11-20",
+                  "value": 45,
+                  "load": 60
+                }
+              ],
+              "comparison_dates": 2
+            }
+          }
+        }
+      },
+      "390": {
+        "week": {
+          "period": "week",
+          "report_id": "03defbda62d68a2ebbacaf0061a688e8789e8090104cef6f39f9ee4139c7b57a",
+          "markdown_sha256": "52375ab2b61dd25ddca1b332a832991c02b4ff333e66132b09b5ce21ed9afb5c",
+          "outcomes": {
+            "duration": {
+              "date_and_uuid": [
+                {
+                  "uuid": "c7cba596-76c6-52bf-9628-0d370a4ecdf0",
+                  "id": 1,
+                  "revision": 2,
+                  "session": 1,
+                  "date": "2026-11-17",
+                  "value": 30,
+                  "load": 60
+                },
+                {
+                  "uuid": "82c03c81-e572-5e32-b8fe-3594e2b8db8f",
+                  "id": 8,
+                  "revision": 2,
+                  "session": 3,
+                  "date": "2026-11-20",
+                  "value": 45,
+                  "load": 60
+                }
+              ],
+              "chart": {
+                "axis": "s",
+                "values": [
+                  30,
+                  45
+                ]
+              },
+              "exact_original_link": true
+            },
+            "distance": {
+              "date_and_uuid": [
+                {
+                  "uuid": "f620ff1d-d4a2-5888-9604-6eeb3e50372b",
+                  "id": 2,
+                  "revision": 2,
+                  "session": 1,
+                  "date": "2026-11-17",
+                  "value": 30,
+                  "load": 60
+                },
+                {
+                  "uuid": "16f734e7-2232-564e-a18c-70d421ad13ea",
+                  "id": 9,
+                  "revision": 2,
+                  "session": 3,
+                  "date": "2026-11-20",
+                  "value": 45,
+                  "load": 60
+                }
+              ],
+              "chart": {
+                "axis": "m",
+                "values": [
+                  30,
+                  45
+                ]
+              },
+              "exact_original_link": true
+            },
+            "single": {
+              "direction": "insufficient",
+              "original_groups": [
+                {
+                  "uuid": "219e683a-a9ba-5ad8-8344-70828ca55c01",
+                  "id": 4,
+                  "revision": 2,
+                  "session": 1,
+                  "date": "2026-11-17",
+                  "value": 35,
+                  "load": 60
+                }
+              ]
+            },
+            "missing_protocol": {
+              "direction": "insufficient",
+              "original_groups": [
+                {
+                  "uuid": "532de87c-7d67-58e7-b931-3e5cb31863e2",
+                  "id": 5,
+                  "revision": 2,
+                  "session": 1,
+                  "date": "2026-11-17",
+                  "value": 25,
+                  "load": 60
+                },
+                {
+                  "uuid": "080f8f08-8ea7-5663-a500-da0e3e766f5a",
+                  "id": 7,
+                  "revision": 2,
+                  "session": 2,
+                  "date": "2026-11-18",
+                  "value": 40,
+                  "load": 60
+                }
+              ]
+            }
+          }
+        },
+        "month": {
+          "period": "month",
+          "report_id": "350fd33eb541fd8248f7a5ad829edf499d8d0fbdd07b3b66f786b5ee648a2f94",
+          "markdown_sha256": "50daf9bdbec8557642b881615316dcf3845f0c09f38cb3eb676f71619f8f46f1",
+          "outcomes": {
+            "duration": {
+              "date_and_uuid": [
+                {
+                  "uuid": "c7cba596-76c6-52bf-9628-0d370a4ecdf0",
+                  "id": 1,
+                  "revision": 2,
+                  "session": 1,
+                  "date": "2026-11-17",
+                  "value": 30,
+                  "load": 60
+                },
+                {
+                  "uuid": "82c03c81-e572-5e32-b8fe-3594e2b8db8f",
+                  "id": 8,
+                  "revision": 2,
+                  "session": 3,
+                  "date": "2026-11-20",
+                  "value": 45,
+                  "load": 60
+                }
+              ],
+              "chart": {
+                "axis": "s",
+                "values": [
+                  30,
+                  45
+                ]
+              },
+              "exact_original_link": true
+            },
+            "distance": {
+              "date_and_uuid": [
+                {
+                  "uuid": "f620ff1d-d4a2-5888-9604-6eeb3e50372b",
+                  "id": 2,
+                  "revision": 2,
+                  "session": 1,
+                  "date": "2026-11-17",
+                  "value": 30,
+                  "load": 60
+                },
+                {
+                  "uuid": "16f734e7-2232-564e-a18c-70d421ad13ea",
+                  "id": 9,
+                  "revision": 2,
+                  "session": 3,
+                  "date": "2026-11-20",
+                  "value": 45,
+                  "load": 60
+                }
+              ],
+              "chart": {
+                "axis": "m",
+                "values": [
+                  30,
+                  45
+                ]
+              },
+              "exact_original_link": true
+            },
+            "single": {
+              "direction": "insufficient",
+              "original_groups": [
+                {
+                  "uuid": "219e683a-a9ba-5ad8-8344-70828ca55c01",
+                  "id": 4,
+                  "revision": 2,
+                  "session": 1,
+                  "date": "2026-11-17",
+                  "value": 35,
+                  "load": 60
+                }
+              ]
+            },
+            "missing_protocol": {
+              "direction": "insufficient",
+              "original_groups": [
+                {
+                  "uuid": "532de87c-7d67-58e7-b931-3e5cb31863e2",
+                  "id": 5,
+                  "revision": 2,
+                  "session": 1,
+                  "date": "2026-11-17",
+                  "value": 25,
+                  "load": 60
+                },
+                {
+                  "uuid": "080f8f08-8ea7-5663-a500-da0e3e766f5a",
+                  "id": 7,
+                  "revision": 2,
+                  "session": 2,
+                  "date": "2026-11-18",
+                  "value": 40,
+                  "load": 60
+                }
+              ]
+            }
+          }
+        },
+        "publication_ledgers_equal": true,
+        "workbench": {
+          "review_id": "6a9050385b029ae1d29598ec1e9cb9cbc0f9418e1a4fe7b3798d9a0e83ff375e",
+          "cutoff": "2026-11-22T10:00:00+08:00",
+          "actions": {
+            "duration": {
+              "unit": "s",
+              "original_groups": [
+                {
+                  "uuid": "c7cba596-76c6-52bf-9628-0d370a4ecdf0",
+                  "id": 1,
+                  "revision": 2,
+                  "session": 1,
+                  "date": "2026-11-17",
+                  "value": 30,
+                  "load": 60
+                },
+                {
+                  "uuid": "82c03c81-e572-5e32-b8fe-3594e2b8db8f",
+                  "id": 8,
+                  "revision": 2,
+                  "session": 3,
+                  "date": "2026-11-20",
+                  "value": 45,
+                  "load": 60
+                }
+              ],
+              "comparison_dates": 2,
+              "copied_draft": {
+                "measure": 45,
+                "load_kg": 60,
+                "status": "draft"
+              },
+              "daily_actual": {
+                "measure": 46,
+                "load_kg": 60,
+                "status": "completed",
+                "uuid": "76f2c257-2185-5596-9298-e5a3cea45d62",
+                "revision": 2
+              }
+            },
+            "distance": {
+              "unit": "m",
+              "original_groups": [
+                {
+                  "uuid": "f620ff1d-d4a2-5888-9604-6eeb3e50372b",
+                  "id": 2,
+                  "revision": 2,
+                  "session": 1,
+                  "date": "2026-11-17",
+                  "value": 30,
+                  "load": 60
+                },
+                {
+                  "uuid": "16f734e7-2232-564e-a18c-70d421ad13ea",
+                  "id": 9,
+                  "revision": 2,
+                  "session": 3,
+                  "date": "2026-11-20",
+                  "value": 45,
+                  "load": 60
+                }
+              ],
+              "comparison_dates": 2,
+              "copied_draft": {
+                "measure": 45,
+                "load_kg": 60,
+                "status": "draft"
+              },
+              "daily_actual": {
+                "measure": 46,
+                "load_kg": 60,
+                "status": "completed",
+                "uuid": "72a8a328-a307-5b4f-9fe3-b2f441a97742",
+                "revision": 2
+              }
+            },
+            "single": {
+              "direction": "insufficient",
+              "reason": "不同日期的同条件观察不足",
+              "original_groups": [
+                {
+                  "uuid": "219e683a-a9ba-5ad8-8344-70828ca55c01",
+                  "id": 4,
+                  "revision": 2,
+                  "session": 1,
+                  "date": "2026-11-17",
+                  "value": 35,
+                  "load": 60
+                }
+              ]
+            },
+            "missing_protocol": {
+              "direction": "insufficient",
+              "reason": "训练协议未完整记录或与本次不同",
+              "original_groups": [
+                {
+                  "uuid": "532de87c-7d67-58e7-b931-3e5cb31863e2",
+                  "id": 5,
+                  "revision": 2,
+                  "session": 1,
+                  "date": "2026-11-17",
+                  "value": 25,
+                  "load": 60
+                },
+                {
+                  "uuid": "080f8f08-8ea7-5663-a500-da0e3e766f5a",
+                  "id": 7,
+                  "revision": 2,
+                  "session": 2,
+                  "date": "2026-11-18",
+                  "value": 40,
+                  "load": 60
+                }
+              ]
+            },
+            "unassigned": {
+              "unit": "s",
+              "original_groups": [
+                {
+                  "uuid": "2af962f3-2f3a-5947-b721-ac4f6de4a143",
+                  "id": 6,
+                  "revision": 2,
+                  "session": 1,
+                  "date": "2026-11-17",
+                  "value": 30,
+                  "load": 60
+                },
+                {
+                  "uuid": "97dac9c9-831e-523f-894c-1f6996bb2972",
+                  "id": 11,
+                  "revision": 2,
+                  "session": 3,
+                  "date": "2026-11-20",
+                  "value": 45,
+                  "load": 60
+                }
+              ],
+              "comparison_dates": 2
+            }
+          }
+        }
+      }
+    }
+  },
+  "baseline_signed_reports_opened_by_candidate": {
+    "browser": "158.0.8127.18",
+    "synthetic_only": true,
+    "results": {
+      "1440": {
+        "week": {
+          "period": "week",
+          "report_id": "0875918aaaca9d7f962ff67f7f5d8dc104c63d72182720f595bf46ed4655b7d2",
+          "markdown_sha256": "213e3565609e22c02f9513fce21390b4945ce6289bc4853b0cbc2acf0f0ad206",
+          "outcomes": {
+            "duration": {
+              "date_and_uuid": [
+                {
+                  "uuid": "449811c7-47f7-5c2c-ac37-5e73a41eba67",
+                  "id": 1,
+                  "revision": 2,
+                  "session": 1,
+                  "date": "2026-11-17",
+                  "value": 30,
+                  "load": 60
+                },
+                {
+                  "uuid": "e85154b5-a18a-5d86-b453-c37b8cc7ccb4",
+                  "id": 7,
+                  "revision": 2,
+                  "session": 3,
+                  "date": "2026-11-20",
+                  "value": 45,
+                  "load": 60
+                }
+              ]
+            },
+            "distance": {
+              "date_and_uuid": [
+                {
+                  "uuid": "12e6be85-70b6-5fb1-a6af-3ca575f194ba",
+                  "id": 2,
+                  "revision": 2,
+                  "session": 1,
+                  "date": "2026-11-17",
+                  "value": 30,
+                  "load": 60
+                },
+                {
+                  "uuid": "7d42f56a-3af7-565b-9196-f56cee4c3877",
+                  "id": 8,
+                  "revision": 2,
+                  "session": 3,
+                  "date": "2026-11-20",
+                  "value": 45,
+                  "load": 60
+                }
+              ]
+            }
+          }
+        },
+        "month": {
+          "period": "month",
+          "report_id": "9cfef0f3fbf9318df8201d24d2619f7f4765bcd1d16a558a362e3772088c24d0",
+          "markdown_sha256": "0af1ff724f6c951e49a8f430d6e82896eae02ab58b0c612866324f40dc97c32b",
+          "outcomes": {
+            "duration": {
+              "date_and_uuid": [
+                {
+                  "uuid": "449811c7-47f7-5c2c-ac37-5e73a41eba67",
+                  "id": 1,
+                  "revision": 2,
+                  "session": 1,
+                  "date": "2026-11-17",
+                  "value": 30,
+                  "load": 60
+                },
+                {
+                  "uuid": "e85154b5-a18a-5d86-b453-c37b8cc7ccb4",
+                  "id": 7,
+                  "revision": 2,
+                  "session": 3,
+                  "date": "2026-11-20",
+                  "value": 45,
+                  "load": 60
+                }
+              ]
+            },
+            "distance": {
+              "date_and_uuid": [
+                {
+                  "uuid": "12e6be85-70b6-5fb1-a6af-3ca575f194ba",
+                  "id": 2,
+                  "revision": 2,
+                  "session": 1,
+                  "date": "2026-11-17",
+                  "value": 30,
+                  "load": 60
+                },
+                {
+                  "uuid": "7d42f56a-3af7-565b-9196-f56cee4c3877",
+                  "id": 8,
+                  "revision": 2,
+                  "session": 3,
+                  "date": "2026-11-20",
+                  "value": 45,
+                  "load": 60
+                }
+              ]
+            }
+          }
+        },
+        "publication_ledgers_equal": true
+      },
+      "390": {
+        "week": {
+          "period": "week",
+          "report_id": "4dfdbec59daf1731418d491fc80930b677e903e2837621b534cd61f68bd51410",
+          "markdown_sha256": "3e0b8aebb0b7130995ce73f737912322015062c1a555a5a42a32cdfa3f093ced",
+          "outcomes": {
+            "duration": {
+              "date_and_uuid": [
+                {
+                  "uuid": "0976a09e-e06d-5ddd-868a-3380d4c8be44",
+                  "id": 1,
+                  "revision": 2,
+                  "session": 1,
+                  "date": "2026-11-17",
+                  "value": 30,
+                  "load": 60
+                },
+                {
+                  "uuid": "9efe4589-e294-5b5a-982d-b73459eb9f74",
+                  "id": 7,
+                  "revision": 2,
+                  "session": 3,
+                  "date": "2026-11-20",
+                  "value": 45,
+                  "load": 60
+                }
+              ]
+            },
+            "distance": {
+              "date_and_uuid": [
+                {
+                  "uuid": "3d38c9ab-24e0-5164-be00-5a2857258ea3",
+                  "id": 2,
+                  "revision": 2,
+                  "session": 1,
+                  "date": "2026-11-17",
+                  "value": 30,
+                  "load": 60
+                },
+                {
+                  "uuid": "58911fd2-b090-541e-8c9f-cce553619494",
+                  "id": 8,
+                  "revision": 2,
+                  "session": 3,
+                  "date": "2026-11-20",
+                  "value": 45,
+                  "load": 60
+                }
+              ]
+            }
+          }
+        },
+        "month": {
+          "period": "month",
+          "report_id": "24fb7f496a966f3c80b959b985189e276797066387b55cf7303f391a759707b8",
+          "markdown_sha256": "95906d40fd0daef285c37a6e9b2853726d7e07e0c88f39e62480e00bb481449f",
+          "outcomes": {
+            "duration": {
+              "date_and_uuid": [
+                {
+                  "uuid": "0976a09e-e06d-5ddd-868a-3380d4c8be44",
+                  "id": 1,
+                  "revision": 2,
+                  "session": 1,
+                  "date": "2026-11-17",
+                  "value": 30,
+                  "load": 60
+                },
+                {
+                  "uuid": "9efe4589-e294-5b5a-982d-b73459eb9f74",
+                  "id": 7,
+                  "revision": 2,
+                  "session": 3,
+                  "date": "2026-11-20",
+                  "value": 45,
+                  "load": 60
+                }
+              ]
+            },
+            "distance": {
+              "date_and_uuid": [
+                {
+                  "uuid": "3d38c9ab-24e0-5164-be00-5a2857258ea3",
+                  "id": 2,
+                  "revision": 2,
+                  "session": 1,
+                  "date": "2026-11-17",
+                  "value": 30,
+                  "load": 60
+                },
+                {
+                  "uuid": "58911fd2-b090-541e-8c9f-cce553619494",
+                  "id": 8,
+                  "revision": 2,
+                  "session": 3,
+                  "date": "2026-11-20",
+                  "value": 45,
+                  "load": 60
+                }
+              ]
+            }
+          }
+        },
+        "publication_ledgers_equal": true
+      }
+    }
+  },
+  "receipt_notes": "Each isolated viewport seeds its own synthetic ledger. The baseline-signed downloads opened by the candidate were compared byte-for-byte with the original Markdown in their own ledger. Four publication ledger counts were equal before and after reading, searching and downloading."
+}
