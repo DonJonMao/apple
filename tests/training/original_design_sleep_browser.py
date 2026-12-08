@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 import argparse
-import csv
 import json
 from contextlib import closing
 from datetime import date
@@ -11,6 +10,8 @@ from tempfile import TemporaryDirectory
 
 from phase4_audit_browser import choose, settled
 from playwright.sync_api import expect, sync_playwright
+from pyarrow.ipc import open_stream
+from streamlit.proto.ForwardMsg_pb2 import ForwardMsg
 from strength_workbench_browser_check import isolated_app
 
 from healthzip.db.repository import Repository
@@ -37,7 +38,14 @@ def select_date(page, widget, when, *, direction):
 
 
 def verify(page, base, *, baseline):
+    frames = []
+    page.on("websocket", lambda stream: stream.on("framereceived", lambda payload: frames.append(payload)))
     page.goto(base + "/?workspace=sleep")
+    scope = page.get_by_role("button", name="睡眠口径", exact=False)
+    expect(scope).to_be_visible(timeout=20000)
+    if "所选时期逐日总量" not in scope.inner_text():
+        scope.click()
+        choose(page, "所选时期逐日总量", name="睡眠口径")
     empty = page.get_by_role("status").filter(has_text=EMPTY)
     expect(empty).to_be_visible(timeout=20000)
     assert not page.get_by_text(DETAILS, exact=True).count()
@@ -61,18 +69,25 @@ def verify(page, base, *, baseline):
         return {"current_window_empty": True, "historical_date_picker": dates,
                 "historical_window_empty": True}
     expect(detail).to_be_visible(timeout=20000)
+    expect(page.get_by_text("来源：Apple Watch", exact=False).first).to_be_visible()
+    expect(page.get_by_text("11/01–11/03 · 记录 3/3 天", exact=False)).to_be_visible()
     detail.click()
     panel = page.get_by_test_id("stExpander").filter(has=detail)
     table = panel.get_by_test_id("stDataFrame").first
     expect(table).to_be_visible()
-    table.hover()
-    button = table.get_by_role("button", name="Download as CSV", exact=True)
-    expect(button).to_be_visible()
-    button.focus()
-    with page.expect_download() as received:
-        button.press("Enter")
-    with received.value.path().open(encoding="utf-8-sig", newline="") as stream:
-        rows = list(csv.DictReader(stream))
+    # The browser renders this grid on a canvas. Inspect the exact rows the
+    # public application sent to that grid, alongside the visible summary.
+    rows = []
+    for payload in frames:
+        if not isinstance(payload, bytes):
+            continue
+        message = ForwardMsg.FromString(payload)
+        data = message.delta.new_element.dataframe.arrow_data.data
+        if data:
+            grid = open_stream(data).read_all()
+            if {"归属日期", "来源", "观测终点", "分类"} <= set(grid.column_names):
+                rows = grid.to_pylist()
+    assert len(rows) == 3
     latest = max(rows, key=lambda row: row["观测终点"])
     assert latest["归属日期"] == "2026-11-03" and "Apple Watch" in latest["来源"], latest
     assert latest["分类"] == "未分类" and latest["整夜完整性"] == "尚未确认"

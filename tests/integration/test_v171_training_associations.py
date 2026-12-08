@@ -236,6 +236,24 @@ def test_training_only_and_unqualified_same_window_never_get_relationship_eviden
     assert all(item["evidence_level"] is None for item in explanations)
 
 
+def test_all_registered_relationships_leave_evidence_unset_with_single_sided_records(tmp_path):
+    measurements = [sample(WEIGHT, "weight-only", at(17, 7), 81, "kg", scale_id="scale-a"),
+        sample(LEAN, "lean-only", at(17, 7), 55, "kg", method="DXA", posture="supine"),
+        sample(RHR, "rhr-only", at(17, 7), 62, "bpm"), sample(SDNN, "sdnn-only", at(17, 7), 25, "ms"),
+        sample(RMSSD, "rmssd-only", at(17, 7), 31, "ms"),
+        sample(SLEEP, "night-only", at(16, 23), "HKCategoryValueSleepAnalysisAsleepCore", None, end=at(17, 6)),
+        sample(SPO2, "unmatched-daytime", at(17, 12), 96, "%"),
+        sample(VO2, "vo2-only", at(17, 7), 48, "ml/kg/min", method="laboratory_direct", algorithm_version="lab-1")]
+    with closing(Repository(tmp_path / "each-body-side.sqlite")) as repo:
+        insert(repo, measurements)
+        facts, explanations = associations(repo)
+    assert len(facts) == len(explanations) == 8
+    assert all(item["evidence_level"] is None and item["reason_codes"] for item in explanations)
+    assert all(fact["coverage"]["candidate_outcomes"] == 0 and not fact["relationship_basis"] for fact in facts.values())
+    assert facts["reported_vo2_alongside_aerobic_activity"]["observations"][0]["value"] == 48
+    assert facts["sleep_interval_spo2"]["exclusions"][0]["reason"] == "spo2_sleep_interval_missing_or_conflicted"
+
+
 def test_vo2_laboratory_and_wearable_are_separate_and_pair_only_to_aerobic_workout(tmp_path):
     workout = {"id": "outdoor-run", "name": "HKWorkoutActivityTypeRunning", "start": at(18, 6),
                "end": at(18, 6, 30), "duration": 1800, "distance": {"qty": 5, "units": "km"},

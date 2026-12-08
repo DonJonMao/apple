@@ -130,7 +130,10 @@ def seed(workspace, baseline):
             assert set(item["record_ref"] for item in links["series_locations"].values()) == set(ref_ids)
             tracks = trajectory_page(repo, trend["report_id"], page=2, query="推举")
             assert tracks["page"] == 2 and len(tracks["items"]) >= 1 and tracks["total"] > 20
-            links["paged_track"] = tracks["items"][-1]
+            page_track = tracks["items"][-1]
+            original, = trajectory_detail(repo, trend["report_id"], page_track["series_id"])["items"]
+            links["paged_track"] = {**page_track, "record_ref": original["record_ref"],
+                                    "position": original["row"]["set_number"], "load_unit": original["row"]["load_unit"]}
             links["searched_track_total"] = tracks["total"]
             for sid, location in links["series_locations"].items():
                 result = trajectory_detail(repo, trend["report_id"], sid, **location)
@@ -200,6 +203,8 @@ def verify(page, base, database, reports, links, baseline):
         page.goto(next_link)
         expect(page.locator(f'[data-hz-report-series-id="{sid}"]')).to_have_count(1)
         page.get_by_role("button", name="返回轨迹列表", exact=True).click()
+        expect(page.locator("[data-hz-report-series-id]")).to_have_count(0)
+        settled(page)
         query = page.get_by_role("textbox", name="搜索动作或身体指标", exact=True)
         query.fill("推举")
         query.press("Enter")
@@ -209,8 +214,11 @@ def verify(page, base, database, reports, links, baseline):
         track = links["paged_track"]
         page.get_by_role("button", name=track["label"], exact=True).click()
         expect(page.locator(f'[data-hz-report-series-id="{track["series_id"]}"]')).to_have_count(1)
+        expect(page.locator(f'[data-hz-report-record-ref="{track["record_ref"]}"]')).to_have_count(1)
+        expect(page.get_by_text(re.compile(rf"第 {track['position']} 组 · 实际 .* {track['load_unit']}.*次"))).to_be_visible()
         results["trend"] = {"exact_original_anchors": len(visited), "trajectory_labels": visited,
-                            "search_and_page_2_label": track["label"]}
+                            "search_and_page_2_label": track["label"], "original_group_position": track["position"],
+                            "original_load_unit": track["load_unit"]}
     return results
 
 

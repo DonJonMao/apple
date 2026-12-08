@@ -11,6 +11,7 @@ import json
 import math
 import os
 import platform
+import re
 import shutil
 import sqlite3
 import sys
@@ -214,6 +215,7 @@ def phase(args, folder, database, phase_name):
         def settle(previous=None, requested=None):
             page.wait_for_function("previous=>{const es=[...document.querySelectorAll('[data-hz-report-id]')];return es.length===1&&es[0].dataset.hzReportId!==previous}",
                 arg=previous, timeout=600000 if phase_name == "generation" else 90000)
+            report_received_ms = elapsed()
             report_id = page.locator("[data-hz-report-id]").get_attribute("data-hz-report-id")
             assert requested is None or report_id == requested, {"requested_report": requested, "opened_report": report_id}
             reading_version = page.locator("[data-hz-report-id]").get_attribute("data-reading-view")
@@ -271,6 +273,7 @@ def phase(args, folder, database, phase_name):
             assert plots[0] == expected, (plots, expected)
             sample = {"report_id": report_id, "first_fact_ms": first, "facts_and_trend_ms": trend,
                       "interactive_ms": interactive, "final_cleanup_ms": interactive - trend,
+                      "report_received_ms": report_received_ms,
                       "driver_frozen_read_ms": driver_frozen_read_ms,
                       "app_final_render_server_ms": float(render.get_attribute("data-server-ms")),
                       "first_finding": findings[0], "actual_plots": plots,
@@ -281,6 +284,11 @@ def phase(args, folder, database, phase_name):
                       "new_plot_dom_verified": True,
                       "final_rerun_stale_nodes_removed": True,
                       "one_reading_path": True, "selected_period": stored["period"]}
+            if phase_name == "generation":
+                receipt = re.compile(r"^完整本地复盘已保存，用时 (\d+\.\d+) 秒。$")
+                note = page.get_by_text(receipt)
+                note.wait_for()
+                sample["report_worker_ms"] = float(receipt.fullmatch(note.inner_text().strip())[1]) * 1000
             result["samples"].append(sample)
             result.pop("active_observation", None)
             write(output, result)
