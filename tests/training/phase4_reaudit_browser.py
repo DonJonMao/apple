@@ -254,12 +254,17 @@ def check_body(page, base, data, baseline):
     for search in ("", "日静息心率"):
         if search:
             page.get_by_role("button", name="返回轨迹列表", exact=True).click()
+            expect(page.locator("[data-hz-report-series-id]")).to_have_count(0)
+            settled(page)
             query = page.get_by_role("textbox", name="搜索动作或身体指标")
             query.fill("没有这项合成记录")
             query.press("Enter")
             expect(page.get_by_text("没有符合这些条件的轨迹。", exact=True)).to_be_visible()
+            settled(page)
+            query = page.get_by_role("textbox", name="搜索动作或身体指标")
             query.fill(search)
             query.press("Enter")
+            expect(page.get_by_role("button", name=trail)).to_be_visible()
         page.get_by_role("button", name=trail).click()
         card = value_card(page, reading)
         marker = card.locator("[data-hz-report-record-ref]")
