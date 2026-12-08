@@ -94,16 +94,18 @@ def render_frozen_workspace(repo, report, key):
         elif state.get("day_open"):
             _calendar_days(repo, report, state, key)
         else:
-            _finding_routes(repo, report, state, key)
             from healthzip.workflows.calendar_facts import report_day_dates
 
-            if report.get("calendar_facts") and report_day_dates(report):
-                st.button("打开报告内的训练日", key="open_report_day:" + key, on_click=state.update,
-                          args=({"day_open": True},))
-            elif report.get("multi_period") or report.get("multi_period_details_ref"):
-                st.button("读取旧报告的日期目录", key="open_historical_dates:" + key, on_click=state.update,
-                          args=({"day_open": True, "legacy_days": True},))
-            _render_readable_report(report, key, repo=repo)
+            def original_records():
+                if report.get("calendar_facts") and report_day_dates(report):
+                    st.button("打开报告内的训练日", key="open_report_day:" + key, on_click=state.update,
+                              args=({"day_open": True},))
+                elif report.get("multi_period") or report.get("multi_period_details_ref"):
+                    st.button("读取旧报告的日期目录", key="open_historical_dates:" + key, on_click=state.update,
+                              args=({"day_open": True, "legacy_days": True},))
+                _finding_routes(repo, report, state, key)
+
+            _render_readable_report(report, key, repo=repo, original_records=original_records)
     elif panel == "完整轨迹":
         _trajectory(repo, report, state, key)
     elif panel == "肌群与动作":
@@ -118,6 +120,7 @@ def render_frozen_workspace(repo, report, key):
 
 
 def _finding_routes(repo, report, state, key):
+    from healthzip.ui.review_page import _paged_report_rows
     from healthzip.workflows.report_catalog import report_finding_links
 
     if "finding_links" not in report:
@@ -131,8 +134,8 @@ def _finding_routes(repo, report, state, key):
     if not findings:
         return
     st.subheader("从发现核对原记录")
-    visible = findings if state.get("all_findings") else findings[:3]
-    for index, finding in enumerate(visible):
+    indexed = list(enumerate(findings)) if state.get("all_findings") else list(enumerate(findings[:3]))
+    for index, finding in _paged_report_rows(indexed, "发现轨迹页", "report_finding_page:" + key):
         if finding.get("series_ids"):
             with st.container(border=True):
                 st.write(finding["statement"])
@@ -538,7 +541,7 @@ def _training_profile(repo, report):
     st.button("读取动作表现、反例与测量限制", key="read_" + inspect_key,
               on_click=lambda: st.session_state.update({inspect_key: True}))
     if st.session_state.get(inspect_key):
-        frozen = read_multi_period(repo, report)
+        frozen = read_multi_period(repo, report, fields=("training_longitudinal_profile", "findings"))
         profile = frozen.get("training_longitudinal_profile") or {}
         from healthzip.workflows.report_catalog import PERFORMANCE
 
@@ -562,7 +565,9 @@ def _training_profile(repo, report):
             st.write(f"{label} · {patterns.get(target.get('cross_exercise_pattern'), '查看已记录变化')}")
             st.caption(f"可比动作 {coverage.get('comparable_exercise_trajectories', 0)} / "
                        f"{coverage.get('exercise_trajectories', 0)}。局部形态测量未保存。")
-        for line in frozen.get("findings", []):
+        from healthzip.ui.review_page import _paged_report_rows
+
+        for line in _paged_report_rows(frozen.get("findings", []), "表现发现页", inspect_key + ":page"):
             if isinstance(line, str):
                 st.write(line)
         st.caption("按原动作条件和组位比较实际表现。局部测量缺失时保留缺失。")

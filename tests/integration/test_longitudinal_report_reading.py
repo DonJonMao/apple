@@ -5,7 +5,7 @@ from contextlib import closing
 from streamlit.testing.v1 import AppTest
 
 from healthzip.db.repository import Repository
-from healthzip.ui.review_page import report_line_points
+from healthzip.ui.review_page import _prose_boundaries, report_line_points
 from healthzip.workflows.period_report import create_report
 from tests.sleep_strength_fixture import make_sleep_strength
 
@@ -20,9 +20,10 @@ def test_report_sentence_lazy_loads_frozen_nights_and_original_sets(tmp_path, mo
     actual = report_objects.read_multi_period
     reads = []
 
-    def counted(repo, selected):
+    def counted(repo, selected, **options):
         reads.append(selected["report_id"])
-        return actual(repo, selected)
+        assert options["fields"] == ("sleep_strength", "raw_training_records")
+        return actual(repo, selected, **options)
 
     monkeypatch.setattr(report_objects, "read_multi_period", counted)
     script = ("from healthzip.db.repository import Repository\n"
@@ -46,6 +47,38 @@ def test_report_sentence_lazy_loads_frozen_nights_and_original_sets(tmp_path, mo
     assert not app.exception
     assert any("355 min" in item.value and "对应睡眠" in item.value for item in app.markdown)
     assert any("30 kg × 10 次" in item.value for item in app.markdown)
+
+
+def test_large_report_pages_keep_late_observations_and_frozen_prose_reachable():
+    body = "## 共同观察与反例\n\n" + "".join(f"- 原始观察{i:04d} " + "细节" * 60 + "\n" for i in range(240))
+    script = ("import streamlit as st\n"
+              "from healthzip.ui.review_page import _paged_report_rows,_render_report_prose\n"
+              f"_render_report_prose({body!r}, '共同观察与反例', 'test')\n"
+              "for row in _paged_report_rows(list(range(101)), '核对观察页', 'rows'):\n"
+              "    st.button(f'冻结观察 {row}', key=f'observation:{row}')\n")
+    app = AppTest.from_string(script).run()
+    assert not app.exception
+    assert len(app.button) == 20 and app.button[-1].label == "冻结观察 19"
+    assert "原始观察0000" in app.markdown[0].value and "原始观察0239" not in app.markdown[0].value
+    prose_page, observations_page = app.number_input
+    prose_page.set_value(prose_page.max)
+    observations_page.set_value(observations_page.max)
+    app.run()
+    assert not app.exception
+    assert [button.label for button in app.button] == ["冻结观察 100"]
+    assert app.markdown[0].value == "## 共同观察与反例"
+    assert "原始观察0239" in app.markdown[1].value
+
+
+def test_report_prose_boundaries_preserve_unsplit_tables_and_fenced_blocks():
+    table = "|时间|次数|\n|---|---|\n|11-20|8|\n"
+    code = "```text\n- 原文\n\n- 原文\n```\n"
+    body = "## 标题\n\n" + table + "\n" + code + "\n" + "- 原始观察\n" * 30
+    pages = [body[start:end] for start, end in _prose_boundaries(body, page_size=32)]
+    assert len(pages) > 3
+    assert "".join(pages) == body
+    assert any(table in page for page in pages)
+    assert any(code in page for page in pages)
 
 
 def test_missing_local_days_and_calendar_periods_break_lines_but_estimates_stay_points():

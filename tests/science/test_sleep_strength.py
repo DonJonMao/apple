@@ -116,6 +116,12 @@ def test_many_work_sets_do_not_inflate_session_or_night_denominators(tmp_path):
     assert len(metric["value"]["groups"]) == 3
     assert metric["valid_n"] == 18
     assert all(g["candidate_session_count"] == g["paired_session_count"] == g["distinct_sleep_nights"] == 6 for g in metric["value"]["groups"])
+    for first, second, third in zip(*(g["rows"] for g in metric["value"]["groups"]), strict=True):
+        assert first["session_id"] == second["session_id"] == third["session_id"]
+        for field in ("reference", "sleep_24h_source_record_ids"):
+            assert first[field] == second[field] == third[field]
+            assert first[field] is not second[field] and first[field] is not third[field]
+        assert first["sleep_24h_observed_minutes"] == second["sleep_24h_observed_minutes"] == third["sleep_24h_observed_minutes"]
 
 
 def test_sleep_ending_previous_local_date_is_still_pretraining(tmp_path):

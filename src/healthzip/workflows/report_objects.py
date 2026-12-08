@@ -8,8 +8,11 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+import sqlite3
 from copy import deepcopy
 from datetime import datetime, timezone
+
+from . import report_multi_storage
 
 LEGACY_FORMAT = "frozen-report-references-1"
 FORMAT = "frozen-report-references-2"
@@ -204,9 +207,13 @@ def compact_sleep_strength(metric):
     return preview
 
 
-def read_multi_period(repo, report, *, user_id="local"):
+def read_multi_period(repo, report, *, user_id="local", fields=None):
+    """Read exact frozen members, or project the same fields from older reports."""
     reference = report.get("multi_period_details_ref")
-    return read_object(repo, reference, user_id=user_id) if reference else report.get("multi_period", {})
+    if reference:
+        return _read_multi_period(repo, reference, user_id=user_id, fields=fields)
+    multi = report.get("multi_period") or {}
+    return multi if fields is None else {key: multi[key] for key in fields if key in multi}
 
 def read_series_directory(repo, report):
     """Load the complete saved catalog only after an ordinary user's request."""
@@ -353,13 +360,49 @@ def save_object(repo, kind, payload, *, allow_nan=True):
     return _save_encoded_object(repo, kind, encoded, _object_scope(repo, kind))
 
 
-def read_object(repo, reference, *, fast_compatible=False, user_id="local"):
+def _read_object_json(repo, reference, user_id):
     row = repo.one("SELECT payload_json FROM report_content_object WHERE object_id=? AND user_id=?",
                    (reference["$frozen_object"], user_id))
     if row is None:
         raise ValueError("frozen_report_content_missing")
+    return row[0]
+
+
+def read_object(repo, reference, *, fast_compatible=False, user_id="local"):
     from .period_report import _decode_content
-    return _decode_content(row[0], fast_compatible)
+
+    return _decode_content(_read_object_json(repo, reference, user_id), fast_compatible)
+
+
+def _save_multi_period(repo, multi):
+    # SQLite counts the complete row, including its object ID and metadata.
+    row_budget = repo.conn.getlimit(sqlite3.SQLITE_LIMIT_LENGTH) - 1024
+    if row_budget <= 0:
+        raise ValueError("frozen_multi_period_storage_limit_too_small")
+    legacy_kind = "report-multi-period"
+    encoded = report_multi_storage.monolithic_encoding(multi,
+        budget=min(row_budget, report_multi_storage.MONOLITHIC_BYTES))
+    if encoded is not None:
+        return _save_encoded_object(repo, legacy_kind, encoded, _object_scope(repo, legacy_kind))
+    kind = report_multi_storage.PART_KIND
+    scope = _object_scope(repo, kind)
+    budget = min(report_multi_storage.PART_BYTES, row_budget)
+    manifest = report_multi_storage.make_manifest(multi, budget=budget,
+        store=lambda encoded: _save_encoded_object(repo, kind, encoded.decode(), scope))
+    if _object_scope(repo, kind) != scope:
+        raise ValueError("frozen_report_workspace_changed_during_batch")
+    return save_object(repo, report_multi_storage.FORMAT, manifest)
+
+
+def _read_multi_period(repo, reference, *, user_id="local", fast_compatible=False, fields=None):
+    from .period_report import _decode_content
+
+    stored = read_object(repo, reference, user_id=user_id, fast_compatible=fast_compatible)
+    if report_multi_storage.is_manifest(stored):
+        return report_multi_storage.restore_members(stored, fields=fields,
+            fetch=lambda ref: _read_object_json(repo, ref, user_id).encode(),
+            decode=lambda encoded: _decode_content(encoded, fast_compatible))
+    return stored if fields is None else {key: stored[key] for key in fields if key in stored}
 
 
 def save_content(repo, payload, *, commit=True):
@@ -401,7 +444,7 @@ def save_content(repo, payload, *, commit=True):
     content["questions"] = questions
     multi_reference = None
     if payload.get("multi_period"):
-        multi_reference = save_object(repo, "report-multi-period", payload["multi_period"])
+        multi_reference = _save_multi_period(repo, payload["multi_period"])
         content["multi_period"] = multi_reference
     calendar = payload.get("calendar_facts")
     if calendar:
@@ -452,7 +495,7 @@ def read_content(repo, manifest):
             resolved[identity] = read_object(repo, reference, fast_compatible=fast_compatible)
         return resolved[identity]
     if isinstance(content.get("multi_period"), dict) and "$frozen_object" in content["multi_period"]:
-        content["multi_period"] = resolve(content["multi_period"])
+        content["multi_period"] = _read_multi_period(repo, content["multi_period"], fast_compatible=fast_compatible)
     if calendar := content.get("calendar_facts"):
         calendar["days"] = {day: resolve(value) if "$frozen_object" in value else value
                              for day, value in calendar["days"].items()}
@@ -557,13 +600,22 @@ def audit_bundle(repo, report_id):
     manifest = {**json.loads(row[0]), "markdown": row[1]}
     objects, runs, analyses = {}, {}, {}
 
+    def fetch(reference):
+        identity = reference["$frozen_object"]
+        if identity not in objects:
+            objects[identity] = read_object(repo, reference)
+        return objects[identity]
+
     def collect(value):
         if isinstance(value, dict):
             if set(value) == {"$frozen_object"}:
                 identity = value["$frozen_object"]
                 if identity not in objects:
-                    objects[identity] = read_object(repo, value)
-                    collect(objects[identity])
+                    stored = fetch(value)
+                    if report_multi_storage.is_manifest(stored):
+                        report_multi_storage.collect_audit_parts(stored, fetch)
+                    else:
+                        collect(stored)
             else:
                 for child in value.values():
                     collect(child)
@@ -610,7 +662,9 @@ def _resolve_bundle_objects(bundle, value, *, share_references=True):
             if set(value) == {"$frozen_object"}:
                 identity = value["$frozen_object"]
                 if identity not in resolved:
-                    resolved[identity] = resolve(bundle["content_objects"][identity])
+                    stored = bundle["content_objects"][identity]
+                    resolved[identity] = (report_multi_storage.restore_audit_members(stored, bundle["content_objects"])
+                                          if report_multi_storage.is_manifest(stored) else resolve(stored))
                 elif not share_references:
                     # Workflow consumers receive the same independent mutable
                     # values as load_run, even when a series occurs twice.

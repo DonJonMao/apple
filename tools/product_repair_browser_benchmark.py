@@ -216,18 +216,39 @@ def phase(args, folder, database, phase_name):
                 arg=previous, timeout=600000 if phase_name == "generation" else 90000)
             report_id = page.locator("[data-hz-report-id]").get_attribute("data-hz-report-id")
             assert requested is None or report_id == requested, {"requested_report": requested, "opened_report": report_id}
-            page.get_by_role("heading", name="本期主要发现", exact=True).wait_for(timeout=RENDER_TIMEOUT_MS)
-            stored, preview, markdown = frozen(database, report_id)
-            reading = preview["reading_view"]
-            findings = reading.get("findings", [])
-            assert findings
-            # Read only the frozen small object. The lookup/driver overhead is
-            # conservatively included; no old conclusion can end this stage.
-            page.wait_for_function("s=>document.querySelector('[data-hz-report-id]')?.dataset.hzReportId===s.id&&document.querySelector('[data-testid=stMain]')?.innerText.includes(s.finding)",
-                                   arg={"id": report_id, "finding": findings[0].replace("**", "")}, timeout=RENDER_TIMEOUT_MS)
+            reading_version = page.locator("[data-hz-report-id]").get_attribute("data-reading-view")
+            modern = reading_version in {"report-reading-view-3", "report-reading-view-4"}
+            heading = page.get_by_role("heading", name="本期主要发现", exact=True)
+            first_finding = heading.locator("xpath=ancestor::*[@data-testid='stMarkdownContainer'][1]").locator("li").first
+            first_finding.wait_for()
+            painted_finding = first_finding.inner_text()
             first = elapsed()
             result["active_observation"] = {"report_id": report_id, "first_fact_ms": first}
-            if reading.get("version") in {"report-reading-view-3", "report-reading-view-4"}:
+            # Capture browser milestones before reading frozen data in the
+            # Python driver. Validate the actual painted data against it below.
+            page.wait_for_function("({id,modern})=>{const es=[...document.querySelectorAll('.js-plotly-plot')]"
+                ".filter(e=>!e.closest('[data-stale=true]')&&(modern?"
+                "[...(e.closest('[data-testid=stElementContainer]')?.classList??[])].some(key=>key.startsWith('st-key-multi_period_plot-')&&key.includes(id)):"
+                "!window.__oldReportPlots.has(e)));"
+                "return es.length===1&&Array.isArray(es[0].data)&&es[0].getBoundingClientRect().height>0}",
+                arg={"id": report_id, "modern": modern}, timeout=RENDER_TIMEOUT_MS)
+            trend = elapsed()
+            result["active_observation"]["facts_and_trend_ms"] = trend
+            page.wait_for_function("()=>{const main=document.querySelector('[data-testid=stMain]');"
+                "const e=main?.querySelector('[data-hz-render]');"
+                "const status=document.querySelector('[data-testid=stStatusWidget]');"
+                "return e&&e.dataset.workspace==='review'&&e.dataset.hzRender!==window.__oldReportRender&&"
+                "(!status||!status.getClientRects().length)&&!main.querySelector('[data-stale=true]')}",
+                timeout=RENDER_TIMEOUT_MS)
+            interactive = elapsed()
+            render = page.locator("[data-hz-render]")
+            started_frozen_read = time.perf_counter()
+            stored, preview, markdown = frozen(database, report_id)
+            driver_frozen_read_ms = (time.perf_counter() - started_frozen_read) * 1000
+            reading = preview["reading_view"]
+            findings = reading.get("findings", [])
+            assert findings and painted_finding == findings[0].replace("**", "")
+            if modern:
                 expected = frozen_plot_traces(reading)
                 assert all(finding in markdown for finding in reading["findings"])
                 assert "上次行动观察" not in markdown
@@ -241,39 +262,22 @@ def phase(args, folder, database, phase_name):
                     if points:
                         expected.append({"name": name, "x": [p["date"] for p in points],
                                          "y": [p["value"] / chart["scale"] for p in points]})
-            # The completed chart can paint while the old preview is still
-            # mounted. Check the current report key, then wait for UI cleanup.
-            page.wait_for_function("({id,expected,modern})=>{const es=[...document.querySelectorAll('.js-plotly-plot')]"
-                ".filter(e=>!e.closest('[data-stale=true]')&&(modern?"
-                "[...(e.closest('[data-testid=stElementContainer]')?.classList??[])].some(key=>key.startsWith('st-key-multi_period_plot-')&&key.includes(id)):"
-                "!window.__oldReportPlots.has(e)));"
-                "return es.length===1&&Array.isArray(es[0].data)&&"
-                "JSON.stringify(es[0].data.map(t=>({name:t.name??null,x:Array.from(t.x??[]),y:Array.from(t.y??[])})))===JSON.stringify(expected)}",
-                arg={"id": report_id, "expected": expected,
-                     "modern": reading.get("version") in {"report-reading-view-3", "report-reading-view-4"}},
-                timeout=RENDER_TIMEOUT_MS)
-            trend = elapsed()
-            result["active_observation"]["facts_and_trend_ms"] = trend
-            page.get_by_test_id("stStatusWidget").wait_for(state="hidden", timeout=RENDER_TIMEOUT_MS)
-            page.wait_for_function("()=>{const main=document.querySelector('[data-testid=stMain]');"
-                "const e=main?.querySelector('[data-hz-render]');return e&&e.dataset.workspace==='review'&&"
-                "e.dataset.hzRender!==window.__oldReportRender&&!main.querySelector('[data-stale=true]')}", timeout=RENDER_TIMEOUT_MS)
-            interactive = elapsed()
-            assert page.locator("[data-hz-report-id]").get_attribute("data-reading-view") == reading["version"]
+            assert reading_version == reading["version"]
             assert not page.get_by_test_id("stException").count()
-            body = page.get_by_test_id("stMain").inner_text()
-            assert findings and findings[0].replace("**", "") in body
             assert page.get_by_role("heading", name="本期主要发现", exact=True).count() == 1
             assert not page.get_by_text("生成复盘后，这份阅读内容会补充", exact=False).count()
             plots = page.locator(".js-plotly-plot").evaluate_all("es=>es.map(e=>e.data.map(t=>({name:t.name??null,x:Array.from(t.x??[]),y:Array.from(t.y??[])})))")
             assert len(plots) == 1, "generated/history reader must show one selected frozen chart"
             assert plots[0] == expected, (plots, expected)
             sample = {"report_id": report_id, "first_fact_ms": first, "facts_and_trend_ms": trend,
-                      "interactive_ms": interactive, "first_finding": findings[0], "actual_plots": plots,
+                      "interactive_ms": interactive, "final_cleanup_ms": interactive - trend,
+                      "driver_frozen_read_ms": driver_frozen_read_ms,
+                      "app_final_render_server_ms": float(render.get_attribute("data-server-ms")),
+                      "first_finding": findings[0], "actual_plots": plots,
                       "reading_view_version": reading["version"], "content_ref": stored["content_ref"],
                       "report_version": stored.get("version"),
                       "reading_ref": stored["reading_ref"], "markdown_sha256": hashlib.sha256(markdown.encode()).hexdigest(),
-                      "render_identity": page.locator("[data-hz-render]").get_attribute("data-hz-render"),
+                      "render_identity": render.get_attribute("data-hz-render"),
                       "new_plot_dom_verified": True,
                       "final_rerun_stale_nodes_removed": True,
                       "one_reading_path": True, "selected_period": stored["period"]}

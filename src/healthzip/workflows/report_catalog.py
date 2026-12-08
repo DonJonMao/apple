@@ -388,10 +388,9 @@ def build_day_trajectory_directory(day, save=None):
 
 
 def _multi(repo, header, user_id):
-    from .report_objects import read_object
+    from .report_objects import read_multi_period
 
-    ref = header.get("multi_period_details_ref")
-    return read_object(repo, ref, user_id=user_id) if ref else header.get("multi_period") or {}
+    return read_multi_period(repo, header, user_id=user_id)
 
 
 def _directory(repo, report_id, user_id):

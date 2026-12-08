@@ -128,6 +128,11 @@ def _history(repo):
     def set_page(page):
         filters["page"] = page
 
+    def open_saved(report_id):
+        st.session_state[state_key] = report_id
+        st.query_params["report"] = report_id
+        st.query_params.pop("day", None)
+
     with st.expander("已保存的复盘"):
         query = st.text_input("搜索冻结复盘正文", key=filter_key + ":query", on_change=reset_page)
         lower = st.date_input("报告起始日期", value=None, key=filter_key + ":from", on_change=reset_page)
@@ -150,11 +155,7 @@ def _history(repo):
             following.button("下一页报告", key=filter_key + ":next", disabled=found["page"] >= found["page_count"],
                              on_click=set_page, args=(found["page"] + 1,))
             selected = st.selectbox("历史复盘", list(labels), format_func=labels.get)
-            if st.button("打开这份复盘"):
-                st.session_state[state_key] = selected
-                st.query_params["report"] = selected
-                st.query_params.pop("day", None)
-                st.rerun()
+            st.button("打开这份复盘", on_click=open_saved, args=(selected,))
         else:
             st.caption("没有符合条件的已保存复盘。")
     identity = st.query_params.get("report") or st.session_state.get(state_key)
@@ -167,7 +168,7 @@ def _history(repo):
             st.info("当前工作区没有可读取的这份报告。")
             return
         render_frozen_workspace(repo, report, "history:" + report["report_id"])
-        st.download_button("下载这份复盘", report["markdown"], file_name="healthzip-review.md")
+        st.download_button("下载这份复盘", report["markdown"], file_name="healthzip-review.md", on_click="ignore")
 
 
 def render_review(repo, *, timezone_name="Asia/Shanghai"):
@@ -191,11 +192,12 @@ def render_review(repo, *, timezone_name="Asia/Shanghai"):
         return
     opened_key = "opened_report:" + str(repo.path.resolve())
     if st.session_state.get(opened_key) or st.query_params.get("report"):
-        if st.button("返回当前周期复盘", key="close_saved_report"):
+        def close_saved():
             st.session_state.pop(opened_key, None)
             st.query_params.pop("report", None)
             st.query_params.pop("day", None)
-            st.rerun()
+
+        st.button("返回当前周期复盘", key="close_saved_report", on_click=close_saved)
         _history(repo)
         return
     if section == "训练日":
@@ -242,25 +244,23 @@ def _render_period_preview(repo, timezone_name, section):
         display_count = int(st.number_input("显示日历周数" if period == "week" else "显示日历月数",
             min_value=2, max_value=52 if period == "week" else 24, value=None, key=count_key) or default_count)
     slot, job, status = _calendar_job(repo, timezone_name, period, display_count=display_count)
-    completed = status and status["status"] == "ready"
-    summary = workspace_summary(repo, "总览", timezone_name=timezone_name, period=period)
-    item = next(row for row in summary["periods"] if row["period"] == period)
-    first = datetime.fromisoformat(item["window"]["start"]).astimezone(ZoneInfo(timezone_name))
-    end = datetime.fromisoformat(item["window"]["end"]).astimezone(ZoneInfo(timezone_name))
-    if not completed:
+    if not status or status["status"] not in {"pending", "ready"}:
+        summary = workspace_summary(repo, "总览", timezone_name=timezone_name, period=period)
+        item = next(row for row in summary["periods"] if row["period"] == period)
+        first = datetime.fromisoformat(item["window"]["start"]).astimezone(ZoneInfo(timezone_name))
+        end = datetime.fromisoformat(item["window"]["end"]).astimezone(ZoneInfo(timezone_name))
         st.caption(f"{first:%Y-%m-%d} — {end:%Y-%m-%d %H:%M} · {timezone_name}")
-    cards = _select_cards(item["facts"])
-    if cards and not completed:
-        st.caption("当前范围预览 · 生成后可核对完整冻结轨迹。")
-        for observation in item.get("conclusions", [])[:3]:
-            st.write(observation)
-        for column, (title, fact) in zip(st.columns(len(cards)), cards):
-            number = f"{fact['value']:,.0f}" if fact.get("unit") in {"次", "场", "组"} else f"{fact['value']:,.1f}"
-            column.metric(title, f"{number} {fact.get('unit', '')}")
-        _trend(item)
-    elif not cards and not completed:
-        st.info("本期还没有可用于复盘的记录。可以直接记录训练或导入健康数据。")
-    if not completed:
+        cards = _select_cards(item["facts"])
+        if cards:
+            st.caption("当前范围预览 · 生成后可核对完整冻结轨迹。")
+            for observation in item.get("conclusions", [])[:3]:
+                st.write(observation)
+            for column, (title, fact) in zip(st.columns(len(cards)), cards):
+                number = f"{fact['value']:,.0f}" if fact.get("unit") in {"次", "场", "组"} else f"{fact['value']:,.1f}"
+                column.metric(title, f"{number} {fact.get('unit', '')}")
+            _trend(item)
+        else:
+            st.info("本期还没有可用于复盘的记录。可以直接记录训练或导入健康数据。")
         st.caption("生成复盘后，这份阅读内容会补充多期变化、训练背景、适用说明与冻结依据。")
     _render_calendar_job(repo, timezone_name, period, display_count=display_count, current=(slot, job, status))
 
@@ -318,22 +318,24 @@ def _render_calendar_job(repo, timezone_name, period, *, display_count=None, rep
         else:
             st.query_params.pop("job_day", None)
         st.rerun()
-    if job:
-        poll = st.fragment(run_every=1 if pending else None)(_render_report_progress)
-        poll(slot, database, context_id)
+    if pending:
+        st.fragment(run_every=0.5)(_render_report_progress)(slot, database, context_id)
+    elif status:
+        _render_report_progress(slot, database, context_id, status=status)
 
 
-def _render_report_progress(slot, database, context_id):
+def _render_report_progress(slot, database, context_id, *, status=None):
     from healthzip.db.repository import Repository
     from healthzip.ui.report_jobs import poll_report, report_progress
     from healthzip.workflows.dependencies import input_version
     job = st.session_state[slot]
-    status = poll_report(job["key"], database=database)
+    from_fragment = status is None
+    if from_fragment:
+        status = poll_report(job["key"], database=database)
     if status["status"] == "pending":
         st.info(f"{report_progress(job['key'])} · 已用 {status['elapsed_seconds']:.0f} 秒。可以切页，返回后继续查看。")
         return
-    if not job.get("settled"):
-        st.session_state[slot] = {**job, "settled": True}
+    if from_fragment:
         st.rerun()
     if status["status"] in {"failed", "expired"}:
         st.warning("本次复盘任务未完成或已过期。可以重新生成；已经保存的复盘在下方历史中。")
@@ -354,12 +356,13 @@ def _render_report_progress(slot, database, context_id):
 
     from healthzip.ui.phase4_report import render_frozen_workspace
 
-    st.link_button("打开这份冻结报告的链接", "?" + urlencode({"workspace": "review", "report": report["report_id"]}))
     with closing(Repository(database)) as details_repo:
-        elapsed = report.get("job_elapsed_seconds")
-        st.caption(f"完整本地复盘已保存，用时 {elapsed:.2f} 秒。" if elapsed is not None else "完整本地复盘已保存。")
         render_frozen_workspace(details_repo, report, "completed:" + report["report_id"])
-    st.download_button("下载身体与力量联合报告", report["markdown"], file_name=f"healthzip-{report['period']}.md", mime="text/markdown")
+    elapsed = report.get("job_elapsed_seconds")
+    st.caption(f"完整本地复盘已保存，用时 {elapsed:.2f} 秒。" if elapsed is not None else "完整本地复盘已保存。")
+    st.link_button("打开这份冻结报告的链接", "?" + urlencode({"workspace": "review", "report": report["report_id"]}))
+    st.download_button("下载身体与力量联合报告", report["markdown"], file_name=f"healthzip-{report['period']}.md",
+                       mime="text/markdown", on_click="ignore")
 
 
 def report_sections(markdown):
@@ -389,7 +392,57 @@ def _render_full_text(markdown, key):
     st.markdown(sections[selected][1])
 
 
-def _render_readable_report(report, key, *, repo=None):
+def _paged_report_rows(rows, label, key, *, page_size=20):
+    if len(rows) <= page_size:
+        return rows
+    pages = (len(rows) + page_size - 1) // page_size
+    page = int(st.number_input(label, min_value=1, max_value=pages, step=1, key=key))
+    st.caption(f"共 {len(rows):,} 条 · 第 {page} / {pages} 页")
+    start = (page - 1) * page_size
+    return rows[start:start + page_size]
+
+
+def _prose_boundaries(markdown, *, page_size=12_000):
+    """Split generated prose between paragraphs or list rows, preserving tables and fenced text."""
+    start = offset = boundary = 0
+    fence = None
+    previous_blank = previous_item = False
+    for line in markdown.splitlines(keepends=True):
+        stripped = line.strip()
+        marker = stripped[:3] if stripped.startswith(("```", "~~~")) else None
+        if fence is None and (previous_blank or (previous_item and line.startswith("- "))):
+            if offset - start > page_size and boundary > start:
+                yield start, boundary
+                start = boundary
+            boundary = offset
+        if marker:
+            fence = marker if fence is None else None if marker == fence else fence
+        previous_blank = not stripped and fence is None
+        previous_item = line.startswith("- ") and fence is None
+        offset += len(line)
+    if offset - start > page_size and boundary > start:
+        yield start, boundary
+        start = boundary
+    yield start, offset
+
+
+def _render_report_prose(markdown, title, key):
+    if len(markdown) <= 12_000:
+        st.markdown(markdown)
+        return
+    ranges = list(_prose_boundaries(markdown))
+    page_key = "report_prose_page:" + key + ":" + title
+    page = int(st.session_state.get(page_key, 1))
+    start, end = ranges[page - 1]
+    if page > 1 and markdown.startswith("## " + title):
+        st.markdown("## " + title)
+    st.markdown(markdown[start:end])
+    if len(ranges) > 1:
+        st.number_input(title + "正文页", min_value=1, max_value=len(ranges), step=1, key=page_key)
+        st.caption(f"第 {page} / {len(ranges)} 页 · 下载含完整冻结正文")
+
+
+def _render_readable_report(report, key, *, repo=None, original_records=None):
     """One reading path: main findings, frozen chart, then explanation/actions."""
     reading = report.get("reading_view")
     st.markdown('<span data-hz-report-id="' + report["report_id"] + '" data-reading-view="'
@@ -397,6 +450,8 @@ def _render_readable_report(report, key, *, repo=None):
     if not reading:
         current_sources = _render_report_source_status(report, repo=repo)
         _render_full_text(report["markdown"], key)
+        if original_records:
+            original_records()
         return current_sources
     if reading.get("version") in {"report-reading-view-3", "report-reading-view-4"}:
         sections = report_sections(report["markdown"])
@@ -405,24 +460,26 @@ def _render_readable_report(report, key, *, repo=None):
         st.caption(" · ".join(line.lstrip("# ") for line in header[:2]))
         first = next((body for title, body in sections if title == "本期主要发现"), "")
         findings, _, coverage = first.partition("各期实际覆盖与训练机会：")
-        st.markdown(findings)
+        _render_report_prose(findings, "本期主要发现", key)
         _render_multi_period_chart(reading.get("multi_period", {}), key, repo=repo, report=report)
+        if original_records:
+            original_records()
         current_sources = _render_report_source_status(report, repo=repo)
         for title, body in sections:
             if title not in {"报告开头", "本期主要发现"}:
                 if title == "力量训练怎样变化":
                     st.markdown("## " + title)
                     with st.expander("展开各原组位、实际 RIR、日期与比较依据"):
-                        st.markdown(body.removeprefix("## " + title))
+                        _render_report_prose(body.removeprefix("## " + title), title, key)
                 else:
-                    st.markdown(body)
+                    _render_report_prose(body, title, key)
                 if title == "共同观察与反例" and repo is not None:
                     _render_sleep_strength_observations(repo, report, reading.get("multi_period", {}), key)
                 if title == "下期关注" and repo is not None:
                     _render_focus_records(repo, report, key)
         if coverage:
             with st.expander("各期实际覆盖与训练机会"):
-                st.markdown(coverage)
+                _render_report_prose(coverage, "各期实际覆盖与训练机会", key)
         with st.expander("报告范围与阅读口径"):
             st.markdown(opening)
         return current_sources
@@ -435,6 +492,8 @@ def _render_readable_report(report, key, *, repo=None):
     for title, body in sections:
         if title in {"本期主要变化", "已填写的状态与备注"}:
             st.markdown(body.replace("## " + title, "### " + title, 1))
+    if original_records:
+        original_records()
     charts = reading.get("charts", [])
     if charts:
         from healthzip.analytics.health_context import stream_labels, stream_navigation_labels
@@ -590,7 +649,7 @@ def _render_multi_period_chart(multi, key, *, repo=None, report=None):
             point = training_point_at_index(series, st.session_state.get(selected_key))
         if point is not None:
             from healthzip.workflows.report_objects import read_multi_period
-            frozen = read_multi_period(repo, report)
+            frozen = read_multi_period(repo, report, fields=("raw_training_records", "window"))
             rows = frozen_session_sets(frozen, point)
             _render_selected_training_sets({**point, "timezone": (multi.get("window", {}).get("timezone")
                 or frozen.get("window", {}).get("timezone") or "Asia/Shanghai")}, rows, report["report_id"])
@@ -602,7 +661,7 @@ def _render_multi_period_chart(multi, key, *, repo=None, report=None):
         index = st.session_state.get(selected_key)
         if type(index) is int and 0 <= index < len(valid):
             from healthzip.workflows.report_objects import read_multi_period
-            frozen = read_multi_period(repo, report)
+            frozen = read_multi_period(repo, report, fields=("body",))
             detail = frozen_body_point_details(frozen, series, index)
             if detail is not None:
                 point = detail["point"]
@@ -774,7 +833,8 @@ def _render_sleep_strength_observations(repo, report, multi, key):
     zone = bounds.get("timezone") or "Asia/Shanghai"
     for audit in (preview.get("value") or {}).get("sleep_declaration_audit", []):
         st.caption(sleep_declaration_label(audit, zone))
-    for group in (preview.get("value") or {}).get("groups", []):
+    groups = (preview.get("value") or {}).get("groups", [])
+    for group in _paged_report_rows(groups, "睡眠与次数观察页", requested + ":page"):
         fact_id = group["fact_id"]
         if st.button(group.get("summary") or group.get("title") or "核对观察",
                      key="sleep_strength_fact:" + key + ":" + metric_key + ":" + fact_id):
@@ -784,7 +844,7 @@ def _render_sleep_strength_observations(repo, report, multi, key):
         from healthzip.workflows.report_objects import read_multi_period
         from healthzip.workflows.report_reading import rir_label
 
-        frozen = read_multi_period(repo, report)
+        frozen = read_multi_period(repo, report, fields=(metric_key, "raw_training_records"))
         detail = next((item for item in ((frozen.get(metric_key) or {}).get("value") or {}).get("groups", [])
             if item.get("fact_id") == fact_id), None)
         if detail is None:
@@ -884,7 +944,7 @@ def _render_focus_records(repo, report, key):
         st.session_state[opened] = True
     if st.session_state.get(opened):
         from healthzip.workflows.report_objects import read_multi_period
-        frozen = read_multi_period(repo, report)
+        frozen = read_multi_period(repo, report, fields=("context", "raw_training_records", "window"))
         sessions = (frozen.get("context") or {}).get("sessions") or {}
         ids = [str(sid) for sid in focus["session_ids"]]
         selected = st.selectbox("这条发现的实际场次", ids,

@@ -11,6 +11,7 @@ from datetime import timedelta
 from statistics import median
 from zoneinfo import ZoneInfo
 
+from healthzip.copying import isolated_copy
 from healthzip.science.contracts import Window, canonical_hash, instant, result
 from healthzip.science.state import (
     ASLEEP,
@@ -168,6 +169,7 @@ def build_sleep_strength(repo, strength, sessions=(), *, window_start, window_en
     episodes, declaration_audit = saved_main_sleep_episodes(repo, raw, sleep_window, episodes)
     session_map = {str(s["id"]): s for s in sessions}
     output, all_exclusions, candidate_refs, paired_refs = [], [], {}, {}
+    sleep_by_start_and_protocol, reference_by_episode = {}, {}
     for series in strength:
         if series.get("set_type") != "work":
             continue
@@ -212,7 +214,8 @@ def build_sleep_strength(repo, strength, sessions=(), *, window_start, window_en
                 exclusions.append({"record_refs": refs, "session_id": point["session_id"], "date": point.get("date"), "reason": reason})
                 continue
             started = instant(at)
-            before = [e for e in episodes if started - timedelta(hours=24) < instant(e["event_end"]) <= started and e["value"] > 0]
+            lookback_start = started - timedelta(hours=24)
+            before = [e for e in episodes if lookback_start < instant(e["event_end"]) <= started and e["value"] > 0]
             unknown_timing = [e for e in before if e.get("event_time_precision", "instant") != "instant"]
             if unknown_timing:
                 exclusions.append({"record_refs": refs, "session_id": point["session_id"], "date": point.get("date"),
@@ -232,14 +235,21 @@ def build_sleep_strength(repo, strength, sessions=(), *, window_start, window_en
                         "reason": "multiple_or_no_main_sleep_events_no_unique_exposure", "episode_refs": [e["episode_id"] for e in options]})
                     continue
                 episode = options[0]
-                reference = _reference(episode, episodes, timezone_name, baseline_days)
+                if id(episode) not in reference_by_episode:
+                    reference_by_episode[id(episode)] = _reference(episode, episodes, timezone_name, baseline_days)
+                reference = isolated_copy(reference_by_episode[id(episode)])
                 known = (instant(episode["available_at"]) <= started
                     if episode.get("available_at") and not episode.get("historical_visibility_unknown") else None)
                 confirmation = episode.get("user_confirmation")
-                intervals, _ = sleep_intervals(raw, started - timedelta(hours=24), started,
-                    {"primary_sleep_stream": protocol}, include_awake=True)
-                asleep = [(item["start"], item["end"]) for item in intervals if item["stage"] in ASLEEP]
-                awake = [(item["start"], item["end"]) for item in intervals if item["stage"] == "awake"]
+                sleep_key = (started, protocol)
+                if sleep_key not in sleep_by_start_and_protocol:
+                    intervals, _ = sleep_intervals(raw, lookback_start, started,
+                        {"primary_sleep_stream": protocol}, include_awake=True)
+                    asleep = [(item["start"], item["end"]) for item in intervals if item["stage"] in ASLEEP]
+                    awake = [(item["start"], item["end"]) for item in intervals if item["stage"] == "awake"]
+                    sleep_by_start_and_protocol[sleep_key] = (seconds(subtract_intervals(asleep, awake)) / 60,
+                        sorted({str(item["row"]["id"]) for item in intervals}))
+                sleep_24h_minutes, sleep_24h_ids = sleep_by_start_and_protocol[sleep_key]
                 row = {"record_refs": refs, "session_id": point["session_id"], "date": point.get("date"),
                     "training_started_at": at, "training_ended_at": session_map.get(str(point["session_id"]), {}).get("ended_at"),
                     "reps": point["value"], "rir": point.get("rir"), "rir_interval": point.get("rir_interval"),
@@ -253,8 +263,8 @@ def build_sleep_strength(repo, strength, sessions=(), *, window_start, window_en
                     "sleep_available_at": episode.get("available_at"), "known_before_training": known,
                     "sleep_declaration": confirmation,
                     "sleep_confirmation_known_before_training": (instant(confirmation["saved_at"]) <= started if confirmation else None),
-                    "sleep_24h_observed_minutes": seconds(subtract_intervals(asleep, awake)) / 60,
-                    "sleep_24h_source_record_ids": sorted({str(item["row"]["id"]) for item in intervals}),
+                    "sleep_24h_observed_minutes": sleep_24h_minutes,
+                    "sleep_24h_source_record_ids": list(sleep_24h_ids),
                     "sleep_classification": episode["classification"], "sleep_episode_complete": episode["episode_complete"],
                     "sleep_protocol": episode["protocol"], "sleep_observation_text": _sleep_observation_text(episode, at),
                     "reference": reference, "classification": reference["position"],
