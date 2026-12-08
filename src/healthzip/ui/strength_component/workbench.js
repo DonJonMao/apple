@@ -220,7 +220,7 @@
   }
   const comparisonDirections={higher:'同条件观察值上升',lower:'同条件观察值下降',stable:'同条件观察值持平',
     mixed:'同条件观察值有升有降',insufficient:'可比较的场次不足'};
-  function reviewTracks(tracks) {
+  function reviewTracks(tracks, scope) {
     const endpoint={repetitions:['次数','reps'],duration:['时长','duration_s'],distance:['距离','distance_m']};
     const reasons={review_physical_condition_incompatible:'器械或实际条件与本次不同',
       review_training_protocol_incompatible:'训练协议未完整记录或与本次不同',
@@ -235,7 +235,7 @@
       const [label,field]=endpoint[track.measurement_mode||'repetitions']||['实际记录','value'];
       const measured=track.observed_session_count==null?`${track.comparable_session_count} 场`:
         `${track.observed_session_count} 场实际 · ${track.comparable_session_count} 场符合比较条件`;
-      return `<details class="tight" data-testid="review-comparison-track"><summary>${esc(comparisonDirections[track.direction].replace('观察值',label))}
+      return `<details class="tight" id="review-track-${esc(scope)}-${esc(track.series_id)}" data-testid="review-comparison-track"><summary>${esc(comparisonDirections[track.direction].replace('观察值',label))}
       · 原第 ${esc(track.position)} 组 · ${esc(measured)}</summary>
       <p class="helper">${esc(track.title)}</p>
       <p class="helper">${esc(Object.values(track.training_protocol||{}).filter(Boolean).join(' · '))}</p>
@@ -263,7 +263,7 @@
       <p><strong>${esc(labels?.muscles?.[row.target_id]||row.target_id)}</strong> · ${esc(description)} · ${coverage}</p>
       <details class="tight"><summary>核对训练目标和动作轨迹</summary>
       ${row.exercises.map(action=>`<p><strong>${esc(action.exercise_name)}</strong> · ${esc(action.declared_scopes.map(source=>scope[source]).filter(Boolean).join('、'))}
-        · ${esc(!legacy&&action.direction==='mixed'?'动作内的观察方向分化':comparisonDirections[action.direction])}</p>${reviewTracks(action.tracks)}`).join('')}
+        · ${esc(!legacy&&action.direction==='mixed'?'动作内的观察方向分化':comparisonDirections[action.direction])}</p>${reviewTracks(action.tracks,`${row.target_id}-${action.exercise_id}`)}`).join('')}
       </details></div>`;
     }).join('')+(performance.unassigned_actions||[]).map(action=>`<p class="helper" id="review-unassigned-${esc(action.instance_id)}" data-testid="review-unassigned-target">
       ${esc(action.exercise_name)} · ${action.status==='ambiguous'?'候选目标有多个，动作目标待分配':'动作目标未指定'}
@@ -317,7 +317,7 @@
     const coverage=review?.muscle_coverage;
     const coverageLine=coverage?.message||(coverage?.status==='unavailable'?
       '肌群映射尚未审核，暂不能计算直接组和间接组':'');
-    const comparable=coverage?.comparable_exercises||[];
+    const comparable=coverage?.directional_exercises??coverage?.comparable_exercises??[];
     const singleExercise=comparable.length===1&&(review?.target_performance?.targets||[]).length<=1?comparable[0].exercise_name:null;
     const historical=view.historical_review;
     const boundary=view.binding?.boundary;

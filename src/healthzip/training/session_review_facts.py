@@ -370,11 +370,18 @@ def build_session_review(repo, session, *, cutoff_time, dependencies, knowledge_
     target_performance = _target_performance(actions, goals)
     exposure_goals = {"muscle_target_ids": [row["target_id"] for row in target_performance["targets"]]}
     muscle_coverage = _muscle_coverage(service, exposure, exposure_goals, cutoff_time)
-    comparable_exercises = {action["exercise_id"]: action["exercise_name"] for action in actions
-                            if _action_direction(action["comparison_trajectories"]) != "insufficient"}
-    muscle_coverage["comparable_exercises"] = [
-        {"exercise_id": exercise_id, "exercise_name": name} for exercise_id, name in comparable_exercises.items()
-    ]
+    # Existing coverage includes a compatible original observation. Direction
+    # requires comparable observations across distinct training dates.
+    compatible, directional = {}, {}
+    for action in actions:
+        tracks = action["comparison_trajectories"]
+        identity = action["exercise_id"]
+        record = {"exercise_id": identity, "exercise_name": action["exercise_name"]}
+        if any(track["comparable_session_count"] for track in tracks):
+            compatible[identity] = record
+        if _action_direction(tracks) != "insufficient":
+            directional[identity] = record
+    muscle_coverage.update(comparable_exercises=list(compatible.values()), directional_exercises=list(directional.values()))
     return {"actions": actions, "goals": goals, "cutoff_time": cutoff_time, "timezone": timezone_name,
             "session_plan_snapshot": session.get("plan_snapshot"), "session_notes": session.get("notes"),
             "session_name": session.get("name"), "plan_recorded_at": session.get("available_at") or session.get("recorded_at"),
