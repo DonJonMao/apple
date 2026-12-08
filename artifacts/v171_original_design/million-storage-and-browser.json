@@ -1,0 +1,153 @@
+{
+  "synthetic_only": true,
+  "browser_product": "f31b3841ae9aecf1b7de55fa3895071dfd8c8d19",
+  "atomic_retry": {
+    "commit": "0525febad3b9ba9f05911792645fef11f87ae1fd",
+    "fixture": "synthetic-1000000",
+    "cutoff": "2026-11-22T00:00:00+08:00",
+    "inputs": {
+      "health_sample": 1000001,
+      "actual_work_groups": 10000
+    },
+    "initial": {
+      "joint_period_report": 0,
+      "analysis_run": 0,
+      "workflow_run": 0,
+      "report_content_object": 0
+    },
+    "progress": [
+      [
+        "读取本期事实",
+        0.029
+      ],
+      [
+        "比较多期实际记录",
+        40.207
+      ],
+      [
+        "分析本期实际问题与适用说明",
+        159.474
+      ],
+      [
+        "整理可追溯报告",
+        185.545
+      ],
+      [
+        "保存冻结版本",
+        186.868
+      ],
+      [
+        "读取本期事实",
+        0.013
+      ],
+      [
+        "比较多期实际记录",
+        36.746
+      ],
+      [
+        "分析本期实际问题与适用说明",
+        161.735
+      ],
+      [
+        "整理可追溯报告",
+        168.111
+      ],
+      [
+        "保存冻结版本",
+        169.346
+      ]
+    ],
+    "trigger_failure": "synthetic mid-member insert failure",
+    "after_rollback": {
+      "joint_period_report": 0,
+      "analysis_run": 0,
+      "workflow_run": 0,
+      "report_content_object": 0
+    },
+    "after_retry": {
+      "joint_period_report": 1,
+      "analysis_run": 1,
+      "workflow_run": 0,
+      "report_content_object": 33518
+    },
+    "verified_originals": {
+      "strength": {
+        "series_id": "028e14d6dd1251d332cd1a56c5182f6d0a593e7d86c8a098b0b98e15105c0af1",
+        "ref": "c97dde1b-dee6-5e31-bda0-506b3f3e435e",
+        "source_revision_id": null,
+        "date": "2026-11-20"
+      },
+      "body": {
+        "series_id": "d56881247b4a0b993bb702bee95010d77b6e3ae5e6bab7094f4903f6d6d0689d",
+        "ref": "health_sample:303003",
+        "source_revision_id": 303003,
+        "date": "2026-06-01"
+      }
+    },
+    "report_id": "a55a9d4bf19bbf26b3642205fcdfb112eb3f3d5a395d795867a670ff7ed3ceec",
+    "markdown_sha256": "6daf62526c270c9782d2e977dfe85c74fd6b8659511667cdedd338232532baee",
+    "markdown_bytes": 6399460,
+    "parts": {
+      "objects": 3253,
+      "max_bytes": 7905088
+    },
+    "after_reads": {
+      "joint_period_report": 1,
+      "analysis_run": 1,
+      "workflow_run": 0,
+      "report_content_object": 33518
+    }
+  },
+  "browser_reopen": {
+    "report_id": "a55a9d4bf19bbf26b3642205fcdfb112eb3f3d5a395d795867a670ff7ed3ceec",
+    "browser": "158.0.8127.18",
+    "views": {
+      "1440": {
+        "strength": {
+          "series_id": "028e14d6dd1251d332cd1a56c5182f6d0a593e7d86c8a098b0b98e15105c0af1",
+          "ref": "c97dde1b-dee6-5e31-bda0-506b3f3e435e",
+          "source_revision_id": null,
+          "date": "2026-11-20",
+          "visible_card": "2026-11-20\n\n第 1 组 · 实际 32.5 kg × 8 次 · RIR 0\n\n2026-11-20 17:54"
+        },
+        "body": {
+          "series_id": "d56881247b4a0b993bb702bee95010d77b6e3ae5e6bab7094f4903f6d6d0689d",
+          "ref": "health_sample:303003",
+          "source_revision_id": 303003,
+          "date": "2026-06-01",
+          "visible_card": "2026-06-01\n\n体重 · 73.1 kg · 2026-06-01 03:50\n\n可见于 2026-11-20 18:55"
+        },
+        "download_sha256": "6daf62526c270c9782d2e977dfe85c74fd6b8659511667cdedd338232532baee"
+      },
+      "390": {
+        "strength": {
+          "series_id": "028e14d6dd1251d332cd1a56c5182f6d0a593e7d86c8a098b0b98e15105c0af1",
+          "ref": "c97dde1b-dee6-5e31-bda0-506b3f3e435e",
+          "source_revision_id": null,
+          "date": "2026-11-20",
+          "visible_card": "2026-11-20\n\n第 1 组 · 实际 32.5 kg × 8 次 · RIR 0\n\n2026-11-20 17:54"
+        },
+        "body": {
+          "series_id": "d56881247b4a0b993bb702bee95010d77b6e3ae5e6bab7094f4903f6d6d0689d",
+          "ref": "health_sample:303003",
+          "source_revision_id": 303003,
+          "date": "2026-06-01",
+          "visible_card": "2026-06-01\n\n体重 · 73.1 kg · 2026-06-01 03:50\n\n可见于 2026-11-20 18:55"
+        },
+        "download_sha256": "6daf62526c270c9782d2e977dfe85c74fd6b8659511667cdedd338232532baee"
+      }
+    },
+    "before": {
+      "joint_period_report": 1,
+      "analysis_run": 1,
+      "workflow_run": 0,
+      "report_content_object": 33518
+    },
+    "after": {
+      "joint_period_report": 1,
+      "analysis_run": 1,
+      "workflow_run": 0,
+      "report_content_object": 33518
+    }
+  }
+}

@@ -1,0 +1,377 @@
+{
+  "baseline_sha": "7abdee8227a5fb1adce11e05fe6ebb803b749514",
+  "candidate_sha": "0525febad3b9ba9f05911792645fef11f87ae1fd",
+  "cutoff": "2026-11-22T23:59:00+08:00",
+  "synthetic_only": true,
+  "entrypoint": "healthzip.workflows.period_report.create_report",
+  "baseline": {
+    "flat": {
+      "week": {
+        "id": "b4cbc056d2b7c199789452ca1a61963695ba4c2ba838138e782dea3b38966db4",
+        "markdown_sha256": "d3f26b997e0e17fa0d7f55fc3e8df63ab21337f09f7bcdd83e374f97941cbb62",
+        "action_fact_ids": [
+          "f284eae197508aaa88ae206ed9c995b2ab7e3d4690a332959aa98d4d054d01ac"
+        ],
+        "state": [
+          "possible_plateau_unconfirmed"
+        ],
+        "classification": [
+          null
+        ],
+        "targets": [
+          "single_exercise_only"
+        ]
+      },
+      "month": {
+        "id": "51dc2edae1b5d83bb6ec856355161b688e16208da3f5c2284a683bb387ed63d2",
+        "markdown_sha256": "0adc2dfbb31ca1e36fb5f5137051d9a7ddb1c979b4c4ee4223cc6ac0ef19ca61",
+        "action_fact_ids": [
+          "404951949276b2abce5a8dcfe7e194e4ee9d8d1bbe8dccde4ddc036218e566e6"
+        ],
+        "state": [
+          "possible_plateau_unconfirmed"
+        ],
+        "classification": [
+          null
+        ],
+        "targets": [
+          "single_exercise_only"
+        ]
+      }
+    },
+    "decline": {
+      "week": {
+        "id": "f7e5e30dc04eefed3b04990960da9141d3d9c85977a0556498e999313d865b27",
+        "markdown_sha256": "d263280ddde3b6a26874580820bb0254a61ce4297457030c702636eaa72572a5",
+        "action_fact_ids": [
+          "fa3f84e50302d37e179ee8294fcd470709eac8e2def6e185efc4693fd9bb5a9a",
+          "b2943e10797c2727ef3b852c4fdd74d6a6053591fb5f5b6e0504f04474d2e1c4",
+          "ab772b0efea6b50b39f4878f1622c7007a69ac6dc3f908be17ec84823a54f347"
+        ],
+        "state": [
+          "declining_signal",
+          "declining_signal",
+          "declining_signal"
+        ],
+        "classification": [
+          null,
+          null,
+          null
+        ],
+        "targets": [
+          "declining_signal"
+        ]
+      },
+      "month": {
+        "id": "0dfd35a651003e9ba15bb9a64e9359a38f27ffe2d5d4aa660a1a8dd6acb957bf",
+        "markdown_sha256": "1e8281eb1732882fcd1fb5580d2e4f585eee0d1c7a924c9238062198bbaf7ee8",
+        "action_fact_ids": [
+          "51037c683a7d83407b321a65dedc6a9aed63f988790548f5f978589f44d2bfcc",
+          "183d632a075641d1a8389ccc06e721a1a6aa7295a6e59722e1dd78d4c846a0e3",
+          "e24451ded4943d768d4df75a738cd5cd13cce36164c6aec687d3e5a24583b700"
+        ],
+        "state": [
+          "declining_signal",
+          "declining_signal",
+          "declining_signal"
+        ],
+        "classification": [
+          null,
+          null,
+          null
+        ],
+        "targets": [
+          "declining_signal"
+        ]
+      }
+    }
+  },
+  "after": {
+    "flat": {
+      "week": {
+        "id": "bdb369c4faebe2c11d8511649a96f1f84633d56994a5d47c97b626afa8dfbb6a",
+        "markdown_sha256": "ab70a00ba1d712f83f54019248f1011a8906712f76cf8695aaf35a717f998846",
+        "action_fact_ids": [
+          "77677234ebd4536bdf20131550e06652167c09b2f2e4e6887636c28b10e0e810"
+        ],
+        "state": [
+          "no_clear_change"
+        ],
+        "classification": [
+          null
+        ],
+        "targets": [
+          "single_exercise_only"
+        ],
+        "legacy_reopened_byte_and_fact_match": true
+      },
+      "month": {
+        "id": "37a0ecd16eeeef6ac55bbf4cb35e83ecd243fc7375559c5d9cb519597b61d434",
+        "markdown_sha256": "cf839ec6959957f3398ff577b3b9031b9e67b170cf1bb1d23be36f1873efba80",
+        "action_fact_ids": [
+          "5ded3d79a1eb33af3e6770b2097542418bce80f7b5a2360947888b45bb08252a"
+        ],
+        "state": [
+          "no_clear_change"
+        ],
+        "classification": [
+          null
+        ],
+        "targets": [
+          "single_exercise_only"
+        ],
+        "legacy_reopened_byte_and_fact_match": true
+      },
+      "week-authorized": {
+        "id": "83a68adb910dcadf4be87dc62ecb230d7e08a5780829ee1b4d39645758b30e79",
+        "markdown_sha256": "a00067cab94c38db0b34498298f5308424ee137eda33f9319a5d569f8ef63197",
+        "action_fact_ids": [
+          "af5409340adde6a2e50244374b00533b2455c0619fde8c91e8d3a8f28be09634"
+        ],
+        "state": [
+          "possible_plateau_supported"
+        ],
+        "classification": [
+          "no_material_change_candidate"
+        ],
+        "targets": [
+          "single_exercise_only"
+        ]
+      },
+      "month-authorized": {
+        "id": "d9b50c4e6ce0226c9bd771d4f574ac847e1c231b1c08b9282585dc17ecafc31a",
+        "markdown_sha256": "166b33c68b703ae67da1ba65c8dd098bb628a0de4e79a7e881c558e70295fce9",
+        "action_fact_ids": [
+          "a257c6611896a83938b595deb9e36ce5f94c734112ad40171972ee45edb21591"
+        ],
+        "state": [
+          "possible_plateau_supported"
+        ],
+        "classification": [
+          "no_material_change_candidate"
+        ],
+        "targets": [
+          "single_exercise_only"
+        ]
+      }
+    },
+    "decline": {
+      "week": {
+        "id": "ef51801c5e49fab33476c5a5a3715a024f3ada0fa2a135849bc7834ef0777300",
+        "markdown_sha256": "f41f403ec38e4eaf7a2423dc27fbcc3171d590ae9f31e1d95c2bfb4e2b924768",
+        "action_fact_ids": [
+          "b6a8a22733460fbb9629c38e1f8824ab83c97fcf8472c18e521a3e1f8ca046e6",
+          "229abce469e1228ef3cd0c420630a3da3df8deb2ab2fdd60a51367c76b0ec8ce",
+          "52299b5e64a3dcdf59849c95c506c4621110a2210bcafec286f363fec9c8137c"
+        ],
+        "state": [
+          "declining_signal",
+          "declining_signal",
+          "declining_signal"
+        ],
+        "classification": [
+          null,
+          null,
+          null
+        ],
+        "targets": [
+          "concordant_observed_decline"
+        ],
+        "legacy_reopened_byte_and_fact_match": true
+      },
+      "month": {
+        "id": "3da6d88606082a3f5b3feac4adf9b89bb616617ed281c0fafc7aba36a3680541",
+        "markdown_sha256": "ea1d89919b4dde71f92b35901b4d5f612d09e108a924a7d536d44dee2118fe2b",
+        "action_fact_ids": [
+          "0e9e1b6bd479d01e44138c3b2cdc19462cd7e658f026f631d077df159be7aa15",
+          "6592fb3bfe818d05d9eba258bcface4f1ee8164a9e3ebc82a307eabae22120fc",
+          "a474bb1431aa3ea548ee5e9befc9781b6f6f38504c2434e39e7388079a2ba60d"
+        ],
+        "state": [
+          "declining_signal",
+          "declining_signal",
+          "declining_signal"
+        ],
+        "classification": [
+          null,
+          null,
+          null
+        ],
+        "targets": [
+          "concordant_observed_decline"
+        ],
+        "legacy_reopened_byte_and_fact_match": true
+      }
+    }
+  },
+  "production_verified_reliability_contract_count": 0,
+  "focused_tests": {
+    "passed": 60,
+    "files": [
+      "tests/integration/test_original_design_report_reliability.py",
+      "tests/integration/test_v171_phase2_performance.py",
+      "tests/integration/test_v171_phase5_design_scenarios.py"
+    ]
+  },
+  "browser": {
+    "engine": "Chromium",
+    "viewport_widths_px": [
+      1440,
+      390
+    ],
+    "entry": "saved report deep link",
+    "new": 12,
+    "previous": 8,
+    "new_assertions": [
+      "overview and detail use the expected descriptive or model-conditioned labels",
+      "performance and evidence filters return matching frozen trajectories",
+      "actual Markdown download contains expected labels and matches the signed bytes"
+    ],
+    "historical_assertions": [
+      "actual Markdown download matches the original baseline-signed bytes"
+    ],
+    "downloads": [
+      {
+        "case": "flat",
+        "period": "week",
+        "width": 1440,
+        "legacy": false,
+        "download_sha256": "ab70a00ba1d712f83f54019248f1011a8906712f76cf8695aaf35a717f998846"
+      },
+      {
+        "case": "flat",
+        "period": "month",
+        "width": 1440,
+        "legacy": false,
+        "download_sha256": "cf839ec6959957f3398ff577b3b9031b9e67b170cf1bb1d23be36f1873efba80"
+      },
+      {
+        "case": "flat",
+        "period": "week-authorized",
+        "width": 1440,
+        "legacy": false,
+        "download_sha256": "a00067cab94c38db0b34498298f5308424ee137eda33f9319a5d569f8ef63197"
+      },
+      {
+        "case": "flat",
+        "period": "month-authorized",
+        "width": 1440,
+        "legacy": false,
+        "download_sha256": "166b33c68b703ae67da1ba65c8dd098bb628a0de4e79a7e881c558e70295fce9"
+      },
+      {
+        "case": "flat",
+        "period": "week",
+        "width": 1440,
+        "legacy": true,
+        "download_sha256": "d3f26b997e0e17fa0d7f55fc3e8df63ab21337f09f7bcdd83e374f97941cbb62"
+      },
+      {
+        "case": "flat",
+        "period": "month",
+        "width": 1440,
+        "legacy": true,
+        "download_sha256": "0adc2dfbb31ca1e36fb5f5137051d9a7ddb1c979b4c4ee4223cc6ac0ef19ca61"
+      },
+      {
+        "case": "flat",
+        "period": "week",
+        "width": 390,
+        "legacy": false,
+        "download_sha256": "ab70a00ba1d712f83f54019248f1011a8906712f76cf8695aaf35a717f998846"
+      },
+      {
+        "case": "flat",
+        "period": "month",
+        "width": 390,
+        "legacy": false,
+        "download_sha256": "cf839ec6959957f3398ff577b3b9031b9e67b170cf1bb1d23be36f1873efba80"
+      },
+      {
+        "case": "flat",
+        "period": "week-authorized",
+        "width": 390,
+        "legacy": false,
+        "download_sha256": "a00067cab94c38db0b34498298f5308424ee137eda33f9319a5d569f8ef63197"
+      },
+      {
+        "case": "flat",
+        "period": "month-authorized",
+        "width": 390,
+        "legacy": false,
+        "download_sha256": "166b33c68b703ae67da1ba65c8dd098bb628a0de4e79a7e881c558e70295fce9"
+      },
+      {
+        "case": "flat",
+        "period": "week",
+        "width": 390,
+        "legacy": true,
+        "download_sha256": "d3f26b997e0e17fa0d7f55fc3e8df63ab21337f09f7bcdd83e374f97941cbb62"
+      },
+      {
+        "case": "flat",
+        "period": "month",
+        "width": 390,
+        "legacy": true,
+        "download_sha256": "0adc2dfbb31ca1e36fb5f5137051d9a7ddb1c979b4c4ee4223cc6ac0ef19ca61"
+      },
+      {
+        "case": "decline",
+        "period": "week",
+        "width": 1440,
+        "legacy": false,
+        "download_sha256": "f41f403ec38e4eaf7a2423dc27fbcc3171d590ae9f31e1d95c2bfb4e2b924768"
+      },
+      {
+        "case": "decline",
+        "period": "month",
+        "width": 1440,
+        "legacy": false,
+        "download_sha256": "ea1d89919b4dde71f92b35901b4d5f612d09e108a924a7d536d44dee2118fe2b"
+      },
+      {
+        "case": "decline",
+        "period": "week",
+        "width": 1440,
+        "legacy": true,
+        "download_sha256": "d263280ddde3b6a26874580820bb0254a61ce4297457030c702636eaa72572a5"
+      },
+      {
+        "case": "decline",
+        "period": "month",
+        "width": 1440,
+        "legacy": true,
+        "download_sha256": "1e8281eb1732882fcd1fb5580d2e4f585eee0d1c7a924c9238062198bbaf7ee8"
+      },
+      {
+        "case": "decline",
+        "period": "week",
+        "width": 390,
+        "legacy": false,
+        "download_sha256": "f41f403ec38e4eaf7a2423dc27fbcc3171d590ae9f31e1d95c2bfb4e2b924768"
+      },
+      {
+        "case": "decline",
+        "period": "month",
+        "width": 390,
+        "legacy": false,
+        "download_sha256": "ea1d89919b4dde71f92b35901b4d5f612d09e108a924a7d536d44dee2118fe2b"
+      },
+      {
+        "case": "decline",
+        "period": "week",
+        "width": 390,
+        "legacy": true,
+        "download_sha256": "d263280ddde3b6a26874580820bb0254a61ce4297457030c702636eaa72572a5"
+      },
+      {
+        "case": "decline",
+        "period": "month",
+        "width": 390,
+        "legacy": true,
+        "download_sha256": "1e8281eb1732882fcd1fb5580d2e4f585eee0d1c7a924c9238062198bbaf7ee8"
+      }
+    ]
+  },
+  "rights_withdrawal_regression": "Formal new signatures lose the calibration; a previously authorized frozen profile and its Markdown bytes remain reproducible."
+}

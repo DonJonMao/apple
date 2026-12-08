@@ -72,6 +72,8 @@ def comparison(baseline, candidate, cold, warm):
 def backend_phase(raw, phase):
     if raw:
         assert raw["cutoff"] == CUTOFF and not raw["smoke_only"]
+        if raw.get("complete"):
+            assert not raw["source_changed"]
     rows = raw.get("samples", [])
     if phase == "audit":
         return {"complete": bool(raw.get("complete")), "samples": rows,
@@ -127,7 +129,7 @@ def browser_phase(raw, phase):
                            "seconds_in_order": [row["seconds"] for row in downloaded]}
     if phase == "reopen":
         result["history_selection_samples"] = [{"report_id": row["requested_report_id"],
-            "search_preparation_ms_outside_open_timing": row.get("preparation_ms")}
+            "search_preparation_ms_outside_open_timing": row["preparation"]["preparation_ms"]}
             for row in raw.get("history_selections", [])[:len(ids)]]
         assert [row["report_id"] for row in result["history_selection_samples"]] == ids
     return result
@@ -138,7 +140,7 @@ def checkout_revision(path):
     return subprocess.check_output(["git", "-C", path, "rev-parse", "HEAD"], text=True).strip()
 
 
-def case_record(root, side, kind, size):
+def case_record(root, side, kind, size, *, verify_fixtures=False):
     directory = root / f"{side}-{kind}"
     folder = directory / size
     terminal = maybe(directory / f"{size}-command.json")
@@ -148,6 +150,7 @@ def case_record(root, side, kind, size):
     driver = None
     if terminal:
         assert terminal["fixture"] == FIXTURES[size][0] and terminal["period"] == size.split("-")[1]
+        assert source and checkout_revision(source) == revision
         argv = terminal["argv"]
         assert argv[:2] == ["taskset", "-c"]
         assert all(argv[argv.index(flag) + 1] == expected for flag, expected in
@@ -168,7 +171,15 @@ def case_record(root, side, kind, size):
             stages[phase]["receipt"] = str(path.relative_to(root))
             first_failure = (raw.get("error") or raw.get("failure") or "").splitlines()[:1]
             stages[phase]["driver_failure"] = first_failure or None
+            download = raw.get("download") or {}
+            if download.get("samples"):
+                assert digest(folder / download["body_artifact"]) == download["sha256"]
     files = meta.get("original_files_before") or {}
+    fixture_file = files.get(FIXTURES[size][0])
+    if verify_fixtures:
+        source_file = directory / (size + "-temp") / FIXTURES[size][0]
+        if source_file.is_file() and fixture_file is None:
+            fixture_file = {"bytes": source_file.stat().st_size, "sha256": digest(source_file)}
     cpu = re.search(r"pinned CPUs ([\d,-]+)", meta.get("concurrent_load", ""))
     manifest = folder / ("measured-source-manifest.json" if kind == "browser" else "source-manifest.json")
     return {"revision": revision, "status": ("complete" if terminal["exit_code"] == 0 else "failed") if terminal
@@ -176,7 +187,7 @@ def case_record(root, side, kind, size):
             "exit_code": terminal.get("exit_code"), "started_at_utc": terminal.get("start_utc") or meta.get("started_at_utc"),
             "ended_at_utc": terminal.get("end_utc"), "pinned_cpu_set": terminal["argv"][2] if terminal else cpu[1] if cpu else None,
             "concurrent_load": meta.get("concurrent_load"), "platform": meta.get("platform"),
-            "os_cache_cleared": meta.get("os_cache_cleared"), "recorded_fixture_file": files.get(FIXTURES[size][0]),
+            "os_cache_cleared": meta.get("os_cache_cleared"), "recorded_fixture_file": fixture_file,
             "raw_table_signatures": meta.get("before_raw_tables"), "source_counts": meta.get("counts"),
             "raw_source_tables_unchanged": meta.get("raw_source_tables_unchanged"),
             "benchmark_driver_sha256": digest(driver) if driver and driver.is_file() else None,
@@ -196,11 +207,12 @@ def old_deep_link(root):
         if not entry:
             continue
         assert entry["cutoff"] == CUTOFF and entry["synthetic_only"]
-        matched = all(entry[key] == baseline[key] for key in keys[:9])
+        matched = all(entry[key] == baseline[key] for key in keys[:10])
         assert matched and not any(entry["ledger_deltas"].values())
         rows = entry["samples"]
         result[side] = {**{key: entry[key] for key in keys}, "revision": entry["app_checkout_head"],
                         "complete": entry["complete"], "same_old_report_and_timing_scope": matched,
+                        "actual_download_n": int(entry.get("actual_download_matching_bytes") is not None),
                         "timing": distribution([row["interactive_ms"] / 1000 for row in rows], "reopen"),
                         "markers_ms": {key: performance_sample_metrics([row[key] for row in rows]) for key in
                                        ("first_fact_ms", "facts_and_trend_ms", "interactive_ms", "final_cleanup_ms")}}
@@ -213,13 +225,15 @@ def old_deep_link(root):
 
 def save_diagnostics(root):
     result = {}
-    for label in ("baseline-save-probe", "optimization-save-probe"):
+    roles = {"baseline-save-probe": "audited checkout", "optimization-save-probe": "initial working-tree optimization trial",
+             "final-save-probe": "final formal checkout"}
+    for label, role in roles.items():
         raw = maybe(root / label / "save-profile.json")
         if not raw:
             continue
         writes = raw["sqlite_write_timings"]
         elapsed = next(item["elapsed_s"] for item in raw["stages"] if item["stage"] == SAVE_STAGE)
-        result[label] = {**raw, "save_boundary_to_return_s_profiled": raw["elapsed_profiled_s"] - elapsed,
+        result[label] = {**raw, "source_role": role, "save_boundary_to_return_s_profiled": raw["elapsed_profiled_s"] - elapsed,
                          "sqlite_statements_s_excluding_commit": sum(item["seconds"] for key, item in writes.items()
                                                                     if key not in {"begin", "commit"}),
                          "sqlite_commit_s": writes["commit"]["seconds"],
@@ -246,8 +260,35 @@ def recovered_history(folder, baseline):
     return recovered
 
 
-def collect(root, baseline_million_history=None):
-    cases = {kind: {size: {side: case_record(root, side, kind, size) for side in SIDES}
+def supplemental_browser_milestones(root):
+    folder = root / "milestones-browser"
+    results = {}
+    for size in ("personal-month", "100k-month"):
+        terminal = maybe(folder / (size + "-command.json"))
+        metadata = maybe(folder / size / "summary.json")
+        if not metadata:
+            continue
+        stages = {}
+        for phase in ("generation", "reopen"):
+            raw = maybe(folder / size / f"{phase}.json")
+            if not raw:
+                continue
+            assert raw["service_clock"] == CUTOFF
+            rows = raw["samples"]
+            assert all(0 <= row["report_received_ms"] <= row["first_fact_ms"] <= row["facts_and_trend_ms"]
+                       <= row["interactive_ms"] for row in rows)
+            keys = ("report_received_ms", "report_worker_ms", *BROWSER_MARKERS)
+            stages[phase] = {"complete": bool(raw.get("complete")), "sample_count": len(rows),
+                             "markers_ms_in_order": {key: [row[key] for row in rows if key in row] for key in keys}}
+        results[size] = {"revision": terminal.get("revision") or checkout_revision(metadata["source_root"]),
+                         "exit_code": terminal.get("exit_code"), "stages": stages}
+    return {"timing_only_outside_formal_budget_samples": True,
+            "report_received_ms": "click to new frozen report DOM identity before sampling the first fact",
+            "report_worker_ms": "worker elapsed duration read from the rendered completion caption", "runs": results}
+
+
+def collect(root, baseline_million_history=None, *, verify_fixtures=False):
+    cases = {kind: {size: {side: case_record(root, side, kind, size, verify_fixtures=verify_fixtures) for side in SIDES}
                     for size in FIXTURES} for kind in PHASES}
     for sizes in cases.values():
         for versions in sizes.values():
@@ -259,6 +300,23 @@ def collect(root, baseline_million_history=None):
                 for field in ("recorded_fixture_file", "raw_table_signatures", "knowledge_authority", "benchmark_driver_sha256"):
                     checked[field + "_matches_baseline"] = (checked[field] == baseline[field]
                         if checked[field] is not None and baseline[field] is not None else None)
+    million_browser = cases["browser"]["1m-month"]["baseline"]
+    if baseline_million_history and million_browser["status"] == "pending":
+        million_browser["status"] = "interrupted_before_terminal_receipt"
+    recovery = recovered_history(baseline_million_history, million_browser) if baseline_million_history else None
+    if recovery and recovery["complete"] and recovery["full_driver_complete"]:
+        for side in ("candidate", "final"):
+            version = cases["browser"]["1m-month"][side]
+            version["reopen_relative_to_verified_history_only_baseline"] = comparison(recovery["timing"],
+                version["stages"]["reopen"]["timing"], "cold_s", "warm_30_p95_s")
+    method_pairing = {}
+    for size in FIXTURES:
+        method_pairing[size] = {}
+        for side in SIDES:
+            backend, browser = (cases[kind][size][side] for kind in PHASES)
+            method_pairing[size][side] = {key + "_exact": backend[key] == browser[key]
+                if backend[key] is not None and browser[key] is not None else None
+                for key in ("recorded_fixture_file", "knowledge_authority")}
     return {"captured_at_utc": datetime.now(timezone.utc).isoformat(), "synthetic_only": True, "cutoff": CUTOFF,
             "timing_design": {"cold_samples": 1, "warm_samples": 30, "p95_warm_order_statistic": 29,
                 "budget_seconds_cold_then_warm_p95": LIMITS, "browser_viewport": [1440, 1000],
@@ -276,8 +334,9 @@ def collect(root, baseline_million_history=None):
                 "prior_browser_baseline_list_reopen": {"100k": {"cold_s": 38.344, "warm_p95_s": 38.520},
                                                        "1m": {"cold_s": 39.944, "warm_p95_s": 39.642}}},
             "formal": cases, "old_report_deep_link": old_deep_link(root), "save_diagnostics": save_diagnostics(root),
-            "baseline_million_history_only_recovery": (recovered_history(baseline_million_history, cases["browser"]["1m-month"]["baseline"])
-                                                       if baseline_million_history else None),
+            "supplementary_browser_milestones": supplemental_browser_milestones(root),
+            "shared_inputs_between_formal_methods": method_pairing,
+            "baseline_million_history_only_recovery": recovery,
             "million_atomic_and_exact_originals": maybe(root / "million-atomic" / "atomic-receipt.json")}
 
 
@@ -286,8 +345,9 @@ def main():
     parser.add_argument("--runs", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--baseline-million-history", type=Path, help="Separate output from the official history-only recovery")
+    parser.add_argument("--verify-fixtures", action="store_true", help="Hash staged SQLite inputs after timed runs finish")
     args = parser.parse_args()
-    data = collect(args.runs, args.baseline_million_history)
+    data = collect(args.runs, args.baseline_million_history, verify_fixtures=args.verify_fixtures)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 

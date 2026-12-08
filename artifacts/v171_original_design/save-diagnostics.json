@@ -1,0 +1,2067 @@
+{
+  "timing": "cProfile active only from saving frozen version through return. Profiling timings are separate from thresholds.",
+  "baseline": {
+    "synthetic_only": true,
+    "fixture_label": "synthetic-100000",
+    "cutoff": "2026-11-22T00:00:00+08:00",
+    "period": "month",
+    "commit": "7abdee8227a5fb1adce11e05fe6ebb803b749514",
+    "started_at_utc": "2026-12-08T03:01:00.061839+00:00",
+    "elapsed_profiled_s": 183.83063802868128,
+    "stages": [
+      {
+        "stage": "读取本期事实",
+        "elapsed_s": 0.05260028690099716
+      },
+      {
+        "stage": "比较多期实际记录",
+        "elapsed_s": 25.580157466232777
+      },
+      {
+        "stage": "分析本期实际问题与适用说明",
+        "elapsed_s": 71.76472349464893
+      },
+      {
+        "stage": "整理可追溯报告",
+        "elapsed_s": 91.87230537086725
+      },
+      {
+        "stage": "保存冻结版本",
+        "elapsed_s": 93.21617543697357
+      }
+    ],
+    "sqlite_write_timings": {
+      "begin": {
+        "calls": 1,
+        "seconds": 8.103996515274048e-05,
+        "utf8_payload_bytes": 0
+      },
+      "other:write": {
+        "calls": 2,
+        "seconds": 0.3714542016386986,
+        "utf8_payload_bytes": 0
+      },
+      "frozen:ordinary-training-series": {
+        "calls": 10000,
+        "seconds": 0.3553115725517273,
+        "utf8_payload_bytes": 23616494
+      },
+      "frozen:ordinary-training": {
+        "calls": 1,
+        "seconds": 0.007193759083747864,
+        "utf8_payload_bytes": 2240195
+      },
+      "frozen:ordinary-training-index": {
+        "calls": 1,
+        "seconds": 0.012446478009223938,
+        "utf8_payload_bytes": 3499200
+      },
+      "frozen:evidence-span": {
+        "calls": 60,
+        "seconds": 0.004127286374568939,
+        "utf8_payload_bytes": 220100
+      },
+      "frozen:report-question": {
+        "calls": 9,
+        "seconds": 0.1679973229765892,
+        "utf8_payload_bytes": 42576608
+      },
+      "frozen:report-multi-period-part": {
+        "calls": 989,
+        "seconds": 0.9274324178695679,
+        "utf8_payload_bytes": 294337785
+      },
+      "frozen:report-multi-period-members-1": {
+        "calls": 1,
+        "seconds": 8.011609315872192e-05,
+        "utf8_payload_bytes": 4663
+      },
+      "frozen:report-calendar-day": {
+        "calls": 174,
+        "seconds": 0.2270134761929512,
+        "utf8_payload_bytes": 54751833
+      },
+      "frozen:frozen-report-references-2": {
+        "calls": 1,
+        "seconds": 0.027264408767223358,
+        "utf8_payload_bytes": 6663893
+      },
+      "frozen:report-series-reading": {
+        "calls": 10008,
+        "seconds": 0.6415083929896355,
+        "utf8_payload_bytes": 39072971
+      },
+      "frozen:report-series-details": {
+        "calls": 10008,
+        "seconds": 1.313308097422123,
+        "utf8_payload_bytes": 197126206
+      },
+      "frozen:report-series-directory": {
+        "calls": 1,
+        "seconds": 0.03066464513540268,
+        "utf8_payload_bytes": 7553619
+      },
+      "frozen:report-reading-view": {
+        "calls": 1,
+        "seconds": 0.3860311433672905,
+        "utf8_payload_bytes": 77769067
+      },
+      "publish:report": {
+        "calls": 1,
+        "seconds": 0.026787258684635162,
+        "utf8_payload_bytes": 6396740
+      },
+      "commit": {
+        "calls": 1,
+        "seconds": 1.40097526460886,
+        "utf8_payload_bytes": 0
+      }
+    },
+    "profiled_byte_accounting_s": 0.28724905848503113,
+    "profile_top_functions": [
+      {
+        "path": "encoder.py",
+        "line": 205,
+        "function": "iterencode",
+        "calls": 53503,
+        "self_s": 25.684164266000003,
+        "cumulative_s": 25.684164266000003
+      },
+      {
+        "path": "period_report.py",
+        "line": 42,
+        "function": "_fast_json_compatible",
+        "calls": 1,
+        "self_s": 12.170832534,
+        "cumulative_s": 15.529611759000002
+      },
+      {
+        "path": "decoder.py",
+        "line": 343,
+        "function": "raw_decode",
+        "calls": 900,
+        "self_s": 7.532195719000001,
+        "cumulative_s": 7.532195719000001
+      },
+      {
+        "path": "report_catalog.py",
+        "line": 489,
+        "function": "build_report_finding_links",
+        "calls": 1,
+        "self_s": 7.2418119690000005,
+        "cumulative_s": 7.60077446
+      },
+      {
+        "path": "report_multi_storage.py",
+        "line": 22,
+        "function": "_wide",
+        "calls": 4115448,
+        "self_s": 5.14955003,
+        "cumulative_s": 11.798949632000001
+      },
+      {
+        "path": "~",
+        "line": 0,
+        "function": "<function MeasuredConnection.execute at 0xffffa5f20040>",
+        "calls": 31289,
+        "self_s": 4.443292539000001,
+        "cumulative_s": 4.443292539000001
+      },
+      {
+        "path": "report_multi_storage.py",
+        "line": 29,
+        "function": "<genexpr>",
+        "calls": 4313913,
+        "self_s": 3.292179507,
+        "cumulative_s": 11.7285391
+      },
+      {
+        "path": "~",
+        "line": 0,
+        "function": "<built-in method builtins.isinstance>",
+        "calls": 16792567,
+        "self_s": 3.1642257650000003,
+        "cumulative_s": 3.164233245
+      },
+      {
+        "path": "~",
+        "line": 0,
+        "function": "<method 'encode' of 'str' objects>",
+        "calls": 65736,
+        "self_s": 2.609300722,
+        "cumulative_s": 2.609300722
+      },
+      {
+        "path": "report_multi_storage.py",
+        "line": 56,
+        "function": "_save",
+        "calls": 989,
+        "self_s": 2.116973266,
+        "cumulative_s": 38.626127821000004
+      },
+      {
+        "path": "~",
+        "line": 0,
+        "function": "<function MeasuredConnection.commit at 0xffffa5f20180>",
+        "calls": 1,
+        "self_s": 1.400920243,
+        "cumulative_s": 1.400920243
+      },
+      {
+        "path": "~",
+        "line": 0,
+        "function": "<built-in method builtins.id>",
+        "calls": 5190897,
+        "self_s": 0.952709589,
+        "cumulative_s": 0.952709589
+      },
+      {
+        "path": "~",
+        "line": 0,
+        "function": "<built-in method _hashlib.openssl_sha256>",
+        "calls": 33565,
+        "self_s": 0.855763024,
+        "cumulative_s": 0.855763024
+      },
+      {
+        "path": "~",
+        "line": 0,
+        "function": "<built-in method builtins.any>",
+        "calls": 199455,
+        "self_s": 0.81358858,
+        "cumulative_s": 11.793129420000001
+      },
+      {
+        "path": "report_catalog.py",
+        "line": 242,
+        "function": "build_trajectory_directory",
+        "calls": 1,
+        "self_s": 0.6591942310000001,
+        "cumulative_s": 16.886863917
+      },
+      {
+        "path": "~",
+        "line": 0,
+        "function": "<built-in method posix.lstat>",
+        "calls": 101370,
+        "self_s": 0.584230082,
+        "cumulative_s": 0.584230082
+      },
+      {
+        "path": "report_objects.py",
+        "line": 350,
+        "function": "_save_encoded_object",
+        "calls": 31254,
+        "self_s": 0.580935136,
+        "cumulative_s": 7.514414951000001
+      },
+      {
+        "path": "~",
+        "line": 0,
+        "function": "<method 'add' of 'set' objects>",
+        "calls": 2552306,
+        "self_s": 0.557574204,
+        "cumulative_s": 0.557574204
+      },
+      {
+        "path": "~",
+        "line": 0,
+        "function": "<orjson.loads>",
+        "calls": 1,
+        "self_s": 0.5337070340000001,
+        "cumulative_s": 0.5337070340000001
+      },
+      {
+        "path": "report_catalog.py",
+        "line": 207,
+        "function": "_original_rows",
+        "calls": 10008,
+        "self_s": 0.417017526,
+        "cumulative_s": 0.9525409530000001
+      },
+      {
+        "path": "~",
+        "line": 0,
+        "function": "<built-in method builtins.len>",
+        "calls": 2634482,
+        "self_s": 0.41061645900000004,
+        "cumulative_s": 0.41061645900000004
+      },
+      {
+        "path": "<frozen posixpath>",
+        "line": 421,
+        "function": "_joinrealpath",
+        "calls": 20274,
+        "self_s": 0.40449270200000004,
+        "cumulative_s": 1.683441398
+      },
+      {
+        "path": "~",
+        "line": 0,
+        "function": "<method 'append' of 'list' objects>",
+        "calls": 2662508,
+        "self_s": 0.36721627300000004,
+        "cumulative_s": 0.36721627300000004
+      },
+      {
+        "path": "save_probe.py",
+        "line": 52,
+        "function": "execute",
+        "calls": 31273,
+        "self_s": 0.34624219100000003,
+        "cumulative_s": 5.063062868
+      },
+      {
+        "path": "<frozen posixpath>",
+        "line": 71,
+        "function": "join",
+        "calls": 101370,
+        "self_s": 0.333200539,
+        "cumulative_s": 0.524083005
+      },
+      {
+        "path": "report_objects.py",
+        "line": 144,
+        "function": "<dictcomp>",
+        "calls": 60072,
+        "self_s": 0.22687632200000002,
+        "cumulative_s": 0.22687632200000002
+      },
+      {
+        "path": "report_objects.py",
+        "line": 200,
+        "function": "<dictcomp>",
+        "calls": 20000,
+        "self_s": 0.22273484200000002,
+        "cumulative_s": 0.22273484200000002
+      },
+      {
+        "path": "__init__.py",
+        "line": 183,
+        "function": "dumps",
+        "calls": 53749,
+        "self_s": 0.22213452600000003,
+        "cumulative_s": 26.476545128
+      },
+      {
+        "path": "encoder.py",
+        "line": 183,
+        "function": "encode",
+        "calls": 53749,
+        "self_s": 0.21240826100000001,
+        "cumulative_s": 26.211644865
+      },
+      {
+        "path": "report_objects.py",
+        "line": 408,
+        "function": "save_content",
+        "calls": 1,
+        "self_s": 0.15098308000000002,
+        "cumulative_s": 85.85272785000001
+      },
+      {
+        "path": "report_objects.py",
+        "line": 346,
+        "function": "_object_scope",
+        "calls": 20269,
+        "self_s": 0.150723981,
+        "cumulative_s": 3.769761111
+      },
+      {
+        "path": "report_objects.py",
+        "line": 130,
+        "function": "_series_preview",
+        "calls": 10028,
+        "self_s": 0.140338661,
+        "cumulative_s": 0.813586868
+      },
+      {
+        "path": "report_objects.py",
+        "line": 149,
+        "function": "<dictcomp>",
+        "calls": 10012,
+        "self_s": 0.113489844,
+        "cumulative_s": 0.113489844
+      },
+      {
+        "path": "report_objects.py",
+        "line": 132,
+        "function": "<dictcomp>",
+        "calls": 10028,
+        "self_s": 0.10575922500000001,
+        "cumulative_s": 0.10575922500000001
+      },
+      {
+        "path": "report_objects.py",
+        "line": 236,
+        "function": "_series_directory_label",
+        "calls": 20016,
+        "self_s": 0.10115428300000001,
+        "cumulative_s": 0.116822561
+      },
+      {
+        "path": "report_objects.py",
+        "line": 357,
+        "function": "save_object",
+        "calls": 20265,
+        "self_s": 0.084436303,
+        "cumulative_s": 19.094594555
+      },
+      {
+        "path": "report_objects.py",
+        "line": 144,
+        "function": "<listcomp>",
+        "calls": 10012,
+        "self_s": 0.07905596000000001,
+        "cumulative_s": 0.31540939700000004
+      },
+      {
+        "path": "~",
+        "line": 0,
+        "function": "<method 'hexdigest' of '_hashlib.HASH' objects>",
+        "calls": 33565,
+        "self_s": 0.074139115,
+        "cumulative_s": 0.074139115
+      },
+      {
+        "path": "encoder.py",
+        "line": 105,
+        "function": "__init__",
+        "calls": 33476,
+        "self_s": 0.042765737000000005,
+        "cumulative_s": 0.042765737000000005
+      },
+      {
+        "path": "report_objects.py",
+        "line": 259,
+        "function": "_save_series_directory",
+        "calls": 1,
+        "self_s": 0.040239096,
+        "cumulative_s": 17.159969796000002
+      },
+      {
+        "path": "report_objects.py",
+        "line": 286,
+        "function": "_save_training_batch",
+        "calls": 1,
+        "self_s": 0.031330912,
+        "cumulative_s": 1.6504421040000001
+      },
+      {
+        "path": "report_objects.py",
+        "line": 136,
+        "function": "<dictcomp>",
+        "calls": 10028,
+        "self_s": 0.031232223000000003,
+        "cumulative_s": 0.031232223000000003
+      },
+      {
+        "path": "report_objects.py",
+        "line": 262,
+        "function": "<lambda>",
+        "calls": 20016,
+        "self_s": 0.029432578,
+        "cumulative_s": 13.934784187
+      },
+      {
+        "path": "report_objects.py",
+        "line": 200,
+        "function": "<listcomp>",
+        "calls": 2,
+        "self_s": 0.023480357,
+        "cumulative_s": 0.248880603
+      },
+      {
+        "path": "report_objects.py",
+        "line": 371,
+        "function": "read_object",
+        "calls": 1,
+        "self_s": 0.016408716,
+        "cumulative_s": 0.7426117040000001
+      },
+      {
+        "path": "report_objects.py",
+        "line": 149,
+        "function": "<listcomp>",
+        "calls": 10012,
+        "self_s": 0.016379803000000002,
+        "cumulative_s": 0.131547463
+      },
+      {
+        "path": "report_multi_storage.py",
+        "line": 77,
+        "function": "<listcomp>",
+        "calls": 48,
+        "self_s": 0.014474825,
+        "cumulative_s": 36.259793819
+      },
+      {
+        "path": "report_objects.py",
+        "line": 301,
+        "function": "<listcomp>",
+        "calls": 1,
+        "self_s": 0.013168062000000001,
+        "cumulative_s": 0.013168062000000001
+      },
+      {
+        "path": "report_objects.py",
+        "line": 116,
+        "function": "<listcomp>",
+        "calls": 236,
+        "self_s": 0.010676419000000001,
+        "cumulative_s": 0.014179449
+      },
+      {
+        "path": "report_multi_storage.py",
+        "line": 71,
+        "function": "<listcomp>",
+        "calls": 6,
+        "self_s": 0.008386193,
+        "cumulative_s": 1.576045555
+      },
+      {
+        "path": "report_objects.py",
+        "line": 91,
+        "function": "_body_reading_points",
+        "calls": 16,
+        "self_s": 0.008184599,
+        "cumulative_s": 0.059344967000000005
+      },
+      {
+        "path": "decoder.py",
+        "line": 332,
+        "function": "decode",
+        "calls": 900,
+        "self_s": 0.004873597,
+        "cumulative_s": 7.542412094
+      },
+      {
+        "path": "report_objects.py",
+        "line": 266,
+        "function": "_save_training",
+        "calls": 1,
+        "self_s": 0.004433182,
+        "cumulative_s": 1.655022248
+      },
+      {
+        "path": "~",
+        "line": 0,
+        "function": "<method 'update' of '_hashlib.HASH' objects>",
+        "calls": 2,
+        "self_s": 0.00437113,
+        "cumulative_s": 0.00437113
+      },
+      {
+        "path": "report_multi_storage.py",
+        "line": 86,
+        "function": "<dictcomp>",
+        "calls": 1,
+        "self_s": 0.0038468820000000003,
+        "cumulative_s": 38.629974703
+      },
+      {
+        "path": "report_multi_storage.py",
+        "line": 14,
+        "function": "_canonical",
+        "calls": 990,
+        "self_s": 0.0031567310000000003,
+        "cumulative_s": 7.470364445
+      },
+      {
+        "path": "report_multi_storage.py",
+        "line": 67,
+        "function": "<dictcomp>",
+        "calls": 26,
+        "self_s": 0.003025532,
+        "cumulative_s": 17.982234963
+      },
+      {
+        "path": "__init__.py",
+        "line": 299,
+        "function": "loads",
+        "calls": 900,
+        "self_s": 0.002912346,
+        "cumulative_s": 7.546870299
+      },
+      {
+        "path": "report_objects.py",
+        "line": 391,
+        "function": "<lambda>",
+        "calls": 989,
+        "self_s": 0.0027462420000000003,
+        "cumulative_s": 1.905122199
+      },
+      {
+        "path": "report_objects.py",
+        "line": 112,
+        "function": "<dictcomp>",
+        "calls": 1214,
+        "self_s": 0.0023084110000000002,
+        "cumulative_s": 0.0023084110000000002
+      },
+      {
+        "path": "report_multi_storage.py",
+        "line": 18,
+        "function": "_digest",
+        "calls": 990,
+        "self_s": 0.0021929560000000002,
+        "cumulative_s": 0.19768279400000002
+      },
+      {
+        "path": "report_objects.py",
+        "line": 119,
+        "function": "<genexpr>",
+        "calls": 802,
+        "self_s": 0.001283642,
+        "cumulative_s": 0.001562339
+      },
+      {
+        "path": "report_objects.py",
+        "line": 451,
+        "function": "<dictcomp>",
+        "calls": 1,
+        "self_s": 0.000923423,
+        "cumulative_s": 1.680925317
+      },
+      {
+        "path": "report_objects.py",
+        "line": 101,
+        "function": "<dictcomp>",
+        "calls": 94,
+        "self_s": 0.000438485,
+        "cumulative_s": 0.000438485
+      },
+      {
+        "path": "report_multi_storage.py",
+        "line": 38,
+        "function": "_index",
+        "calls": 90,
+        "self_s": 0.000411984,
+        "cumulative_s": 0.015304305
+      },
+      {
+        "path": "report_multi_storage.py",
+        "line": 32,
+        "function": "_key",
+        "calls": 547,
+        "self_s": 0.00035523600000000004,
+        "cumulative_s": 0.0004932070000000001
+      },
+      {
+        "path": "report_objects.py",
+        "line": 126,
+        "function": "<lambda>",
+        "calls": 1214,
+        "self_s": 0.00022707300000000003,
+        "cumulative_s": 0.00022707300000000003
+      },
+      {
+        "path": "report_objects.py",
+        "line": 435,
+        "function": "<dictcomp>",
+        "calls": 9,
+        "self_s": 0.000159712,
+        "cumulative_s": 0.000159712
+      },
+      {
+        "path": "report_objects.py",
+        "line": 431,
+        "function": "<listcomp>",
+        "calls": 6,
+        "self_s": 0.000124272,
+        "cumulative_s": 0.023354113000000003
+      },
+      {
+        "path": "period_report.py",
+        "line": 339,
+        "function": "load_report",
+        "calls": 1,
+        "self_s": 9.4701e-05,
+        "cumulative_s": 0.757557401
+      },
+      {
+        "path": "report_objects.py",
+        "line": 104,
+        "function": "<dictcomp>",
+        "calls": 94,
+        "self_s": 9.4441e-05,
+        "cumulative_s": 9.4441e-05
+      },
+      {
+        "path": "report_objects.py",
+        "line": 155,
+        "function": "compact_multi_period",
+        "calls": 1,
+        "self_s": 9.295000000000001e-05,
+        "cumulative_s": 0.279212093
+      },
+      {
+        "path": "report_objects.py",
+        "line": 240,
+        "function": "<genexpr>",
+        "calls": 80,
+        "self_s": 5.4522000000000004e-05,
+        "cumulative_s": 5.4522000000000004e-05
+      },
+      {
+        "path": "report_objects.py",
+        "line": 438,
+        "function": "<dictcomp>",
+        "calls": 9,
+        "self_s": 5.1460000000000005e-05,
+        "cumulative_s": 5.1460000000000005e-05
+      },
+      {
+        "path": "save_probe.py",
+        "line": 81,
+        "function": "commit",
+        "calls": 1,
+        "self_s": 5.062e-05,
+        "cumulative_s": 1.4009792630000002
+      },
+      {
+        "path": "report_objects.py",
+        "line": 1,
+        "function": "<module>",
+        "calls": 1,
+        "self_s": 4.7511e-05,
+        "cumulative_s": 0.000540778
+      },
+      {
+        "path": "report_objects.py",
+        "line": 40,
+        "function": "reading_view",
+        "calls": 1,
+        "self_s": 3.8020000000000005e-05,
+        "cumulative_s": 4.224e-05
+      },
+      {
+        "path": "period_report.py",
+        "line": 81,
+        "function": "_knowledge_identity",
+        "calls": 1,
+        "self_s": 3.319e-05,
+        "cumulative_s": 0.0035305090000000003
+      },
+      {
+        "path": "report_objects.py",
+        "line": 187,
+        "function": "compact_sleep_strength",
+        "calls": 2,
+        "self_s": 3.1861e-05,
+        "cumulative_s": 0.24894742400000003
+      },
+      {
+        "path": "report_objects.py",
+        "line": 377,
+        "function": "_save_multi_period",
+        "calls": 1,
+        "self_s": 3.1480000000000004e-05,
+        "cumulative_s": 38.631071838000004
+      },
+      {
+        "path": "report_objects.py",
+        "line": 415,
+        "function": "<dictcomp>",
+        "calls": 1,
+        "self_s": 2.7980000000000003e-05,
+        "cumulative_s": 2.7980000000000003e-05
+      },
+      {
+        "path": "period_report.py",
+        "line": 72,
+        "function": "_decode_content",
+        "calls": 1,
+        "self_s": 2.4721000000000003e-05,
+        "cumulative_s": 0.533731755
+      },
+      {
+        "path": "report_objects.py",
+        "line": 190,
+        "function": "<dictcomp>",
+        "calls": 2,
+        "self_s": 2.294e-05,
+        "cumulative_s": 2.294e-05
+      },
+      {
+        "path": "period_report.py",
+        "line": 347,
+        "function": "<dictcomp>",
+        "calls": 1,
+        "self_s": 2.126e-05,
+        "cumulative_s": 2.126e-05
+      },
+      {
+        "path": "report_objects.py",
+        "line": 456,
+        "function": "<listcomp>",
+        "calls": 1,
+        "self_s": 2.1210000000000002e-05,
+        "cumulative_s": 4.3150000000000005e-05
+      },
+      {
+        "path": "report_objects.py",
+        "line": 456,
+        "function": "<dictcomp>",
+        "calls": 6,
+        "self_s": 2.0620000000000002e-05,
+        "cumulative_s": 2.0620000000000002e-05
+      },
+      {
+        "path": "report_objects.py",
+        "line": 454,
+        "function": "<dictcomp>",
+        "calls": 1,
+        "self_s": 2.0161000000000002e-05,
+        "cumulative_s": 2.0161000000000002e-05
+      },
+      {
+        "path": "report_objects.py",
+        "line": 521,
+        "function": "read_reading",
+        "calls": 1,
+        "self_s": 1.3611e-05,
+        "cumulative_s": 0.742625875
+      },
+      {
+        "path": "report_objects.py",
+        "line": 157,
+        "function": "<dictcomp>",
+        "calls": 1,
+        "self_s": 1.3541000000000001e-05,
+        "cumulative_s": 1.3541000000000001e-05
+      },
+      {
+        "path": "report_multi_storage.py",
+        "line": 1,
+        "function": "<module>",
+        "calls": 1,
+        "self_s": 1.3320000000000001e-05,
+        "cumulative_s": 1.3320000000000001e-05
+      },
+      {
+        "path": "report_objects.py",
+        "line": 363,
+        "function": "_read_object_json",
+        "calls": 1,
+        "self_s": 1.3100000000000002e-05,
+        "cumulative_s": 0.192469313
+      },
+      {
+        "path": "report_objects.py",
+        "line": 296,
+        "function": "<dictcomp>",
+        "calls": 1,
+        "self_s": 9.32e-06,
+        "cumulative_s": 9.32e-06
+      },
+      {
+        "path": "report_objects.py",
+        "line": 304,
+        "function": "<dictcomp>",
+        "calls": 1,
+        "self_s": 7.94e-06,
+        "cumulative_s": 7.94e-06
+      },
+      {
+        "path": "report_objects.py",
+        "line": 194,
+        "function": "<dictcomp>",
+        "calls": 2,
+        "self_s": 7.75e-06,
+        "cumulative_s": 7.75e-06
+      },
+      {
+        "path": "report_multi_storage.py",
+        "line": 85,
+        "function": "make_manifest",
+        "calls": 1,
+        "self_s": 7.58e-06,
+        "cumulative_s": 38.630115435
+      },
+      {
+        "path": "period_report.py",
+        "line": 86,
+        "function": "<genexpr>",
+        "calls": 3,
+        "self_s": 6.2300000000000005e-06,
+        "cumulative_s": 7.78e-06
+      },
+      {
+        "path": "report_objects.py",
+        "line": 173,
+        "function": "<dictcomp>",
+        "calls": 1,
+        "self_s": 5.2e-06,
+        "cumulative_s": 5.2e-06
+      },
+      {
+        "path": "report_multi_storage.py",
+        "line": 90,
+        "function": "monolithic_encoding",
+        "calls": 1,
+        "self_s": 5.13e-06,
+        "cumulative_s": 8.6051e-05
+      },
+      {
+        "path": "report_objects.py",
+        "line": 180,
+        "function": "<dictcomp>",
+        "calls": 1,
+        "self_s": 3.7600000000000004e-06,
+        "cumulative_s": 3.7600000000000004e-06
+      },
+      {
+        "path": "period_report.py",
+        "line": 111,
+        "function": "_report_for_request",
+        "calls": 1,
+        "self_s": 3.39e-06,
+        "cumulative_s": 0.000390775
+      },
+      {
+        "path": "report_objects.py",
+        "line": 161,
+        "function": "<dictcomp>",
+        "calls": 1,
+        "self_s": 3.27e-06,
+        "cumulative_s": 3.27e-06
+      },
+      {
+        "path": "report_objects.py",
+        "line": 196,
+        "function": "<listcomp>",
+        "calls": 2,
+        "self_s": 1.43e-06,
+        "cumulative_s": 1.43e-06
+      },
+      {
+        "path": "report_objects.py",
+        "line": 164,
+        "function": "<genexpr>",
+        "calls": 1,
+        "self_s": 5.7e-07,
+        "cumulative_s": 5.7e-07
+      }
+    ],
+    "stored_objects_by_kind": {
+      "evidence-span": {
+        "objects": 60,
+        "max_bytes": 6606,
+        "total_bytes": 220100
+      },
+      "frozen-report-references-2": {
+        "objects": 1,
+        "max_bytes": 6663893,
+        "total_bytes": 6663893
+      },
+      "ordinary-training": {
+        "objects": 1,
+        "max_bytes": 2240195,
+        "total_bytes": 2240195
+      },
+      "ordinary-training-index": {
+        "objects": 1,
+        "max_bytes": 3499200,
+        "total_bytes": 3499200
+      },
+      "ordinary-training-series": {
+        "objects": 10000,
+        "max_bytes": 2366,
+        "total_bytes": 23616494
+      },
+      "report-calendar-day": {
+        "objects": 174,
+        "max_bytes": 18263881,
+        "total_bytes": 54751833
+      },
+      "report-multi-period-members-1": {
+        "objects": 1,
+        "max_bytes": 4663,
+        "total_bytes": 4663
+      },
+      "report-multi-period-part": {
+        "objects": 618,
+        "max_bytes": 7913511,
+        "total_bytes": 256952572
+      },
+      "report-question": {
+        "objects": 9,
+        "max_bytes": 13482596,
+        "total_bytes": 42576608
+      },
+      "report-reading-view": {
+        "objects": 1,
+        "max_bytes": 77769067,
+        "total_bytes": 77769067
+      },
+      "report-series-details": {
+        "objects": 10008,
+        "max_bytes": 56699880,
+        "total_bytes": 197126206
+      },
+      "report-series-directory": {
+        "objects": 1,
+        "max_bytes": 7553619,
+        "total_bytes": 7553619
+      },
+      "report-series-reading": {
+        "objects": 10008,
+        "max_bytes": 48425,
+        "total_bytes": 39072971
+      }
+    },
+    "ledger": {
+      "joint_period_report": 1,
+      "analysis_run": 1,
+      "workflow_run": 0,
+      "report_content_object": 30883
+    },
+    "markdown_sha256": "2b96fca44cda06fe4cf51dcd7669b3c00abf3fd1eb30367534793dab0a841f64",
+    "report_id": "9fbba1289159d233545a2ef4f1fe6047ec426430e9650bb6399f9d62272efe56",
+    "note": "Single diagnostic using cProfile only from save boundary; never a budget result.",
+    "frozen_save_to_return_s": 90.6144625917077,
+    "sqlite_write_and_commit_s": 5.8996768817305565,
+    "sqlite_utf8_write_attempt_bytes": 755829374
+  },
+  "final": {
+    "synthetic_only": true,
+    "fixture_label": "synthetic-100000",
+    "cutoff": "2026-11-22T00:00:00+08:00",
+    "period": "month",
+    "commit": "f31b3841ae9aecf1b7de55fa3895071dfd8c8d19",
+    "started_at_utc": "2026-12-08T03:19:56.983982+00:00",
+    "elapsed_profiled_s": 171.1441876590252,
+    "stages": [
+      {
+        "stage": "读取本期事实",
+        "elapsed_s": 0.14371299743652344
+      },
+      {
+        "stage": "比较多期实际记录",
+        "elapsed_s": 28.446402952075005
+      },
+      {
+        "stage": "分析本期实际问题与适用说明",
+        "elapsed_s": 76.15548466145992
+      },
+      {
+        "stage": "整理可追溯报告",
+        "elapsed_s": 98.1324353814125
+      },
+      {
+        "stage": "保存冻结版本",
+        "elapsed_s": 99.50686442106962
+      }
+    ],
+    "sqlite_write_timings": {
+      "begin": {
+        "calls": 1,
+        "seconds": 9.631365537643433e-05,
+        "utf8_payload_bytes": 0
+      },
+      "other:write": {
+        "calls": 2,
+        "seconds": 0.4357510283589363,
+        "utf8_payload_bytes": 0
+      },
+      "frozen:ordinary-training-series": {
+        "calls": 10000,
+        "seconds": 0.3869458958506584,
+        "utf8_payload_bytes": 23616494
+      },
+      "frozen:ordinary-training": {
+        "calls": 1,
+        "seconds": 0.008035287261009216,
+        "utf8_payload_bytes": 2240195
+      },
+      "frozen:ordinary-training-index": {
+        "calls": 1,
+        "seconds": 0.014183960855007172,
+        "utf8_payload_bytes": 3499200
+      },
+      "frozen:evidence-span": {
+        "calls": 60,
+        "seconds": 0.0045486316084861755,
+        "utf8_payload_bytes": 220100
+      },
+      "frozen:report-question": {
+        "calls": 9,
+        "seconds": 0.17438258230686188,
+        "utf8_payload_bytes": 42576608
+      },
+      "frozen:report-multi-period-part": {
+        "calls": 992,
+        "seconds": 1.0750809386372566,
+        "utf8_payload_bytes": 294591599
+      },
+      "frozen:report-multi-period-members-1": {
+        "calls": 1,
+        "seconds": 8.025020360946655e-05,
+        "utf8_payload_bytes": 4871
+      },
+      "frozen:report-calendar-day": {
+        "calls": 174,
+        "seconds": 0.251271553337574,
+        "utf8_payload_bytes": 55036971
+      },
+      "frozen:frozen-report-references-2": {
+        "calls": 1,
+        "seconds": 0.032072022557258606,
+        "utf8_payload_bytes": 6934607
+      },
+      "frozen:report-series-reading": {
+        "calls": 10008,
+        "seconds": 0.7535331547260284,
+        "utf8_payload_bytes": 39072971
+      },
+      "frozen:report-series-details": {
+        "calls": 10008,
+        "seconds": 1.505218267440796,
+        "utf8_payload_bytes": 197126206
+      },
+      "frozen:report-series-directory": {
+        "calls": 1,
+        "seconds": 0.034611500799655914,
+        "utf8_payload_bytes": 7553619
+      },
+      "frozen:report-reading-view": {
+        "calls": 1,
+        "seconds": 0.44145895540714264,
+        "utf8_payload_bytes": 77772445
+      },
+      "publish:report": {
+        "calls": 1,
+        "seconds": 0.02673521637916565,
+        "utf8_payload_bytes": 6398030
+      },
+      "commit": {
+        "calls": 1,
+        "seconds": 1.5955265015363693,
+        "utf8_payload_bytes": 0
+      }
+    },
+    "profiled_byte_accounting_s": 0.3308272287249565,
+    "profile_top_functions": [
+      {
+        "path": "encoder.py",
+        "line": 205,
+        "function": "iterencode",
+        "calls": 52773,
+        "self_s": 23.444962116000003,
+        "cumulative_s": 23.444962116000003
+      },
+      {
+        "path": "period_report.py",
+        "line": 42,
+        "function": "_fast_json_compatible",
+        "calls": 1,
+        "self_s": 12.058881496000001,
+        "cumulative_s": 15.473890978000002
+      },
+      {
+        "path": "report_multi_storage.py",
+        "line": 24,
+        "function": "_wide",
+        "calls": 4125523,
+        "self_s": 5.109255979,
+        "cumulative_s": 5.4776281550000006
+      },
+      {
+        "path": "~",
+        "line": 0,
+        "function": "<function main.<locals>.MeasuredConnection.execute at 0xffff92ca42c0>",
+        "calls": 31292,
+        "self_s": 5.093915991,
+        "cumulative_s": 5.093915991
+      },
+      {
+        "path": "~",
+        "line": 0,
+        "function": "<method 'search' of 're.Pattern' objects>",
+        "calls": 908,
+        "self_s": 3.451587725,
+        "cumulative_s": 3.451587725
+      },
+      {
+        "path": "~",
+        "line": 0,
+        "function": "<method 'encode' of 'str' objects>",
+        "calls": 95133,
+        "self_s": 1.8561850800000002,
+        "cumulative_s": 1.8561850800000002
+      },
+      {
+        "path": "report_catalog.py",
+        "line": 248,
+        "function": "<setcomp>",
+        "calls": 24145,
+        "self_s": 1.7605185790000002,
+        "cumulative_s": 1.7605185790000002
+      },
+      {
+        "path": "~",
+        "line": 0,
+        "function": "<function main.<locals>.MeasuredConnection.commit at 0xffff92ca4400>",
+        "calls": 1,
+        "self_s": 1.595454983,
+        "cumulative_s": 1.595454983
+      },
+      {
+        "path": "~",
+        "line": 0,
+        "function": "<built-in method builtins.isinstance>",
+        "calls": 5603058,
+        "self_s": 1.088068129,
+        "cumulative_s": 1.0880773190000002
+      },
+      {
+        "path": "~",
+        "line": 0,
+        "function": "<built-in method builtins.id>",
+        "calls": 5210966,
+        "self_s": 0.956821401,
+        "cumulative_s": 0.956821401
+      },
+      {
+        "path": "decoder.py",
+        "line": 343,
+        "function": "raw_decode",
+        "calls": 23,
+        "self_s": 0.78774727,
+        "cumulative_s": 0.78774727
+      },
+      {
+        "path": "report_catalog.py",
+        "line": 267,
+        "function": "build_trajectory_directory",
+        "calls": 1,
+        "self_s": 0.723423374,
+        "cumulative_s": 19.676088478
+      },
+      {
+        "path": "~",
+        "line": 0,
+        "function": "<built-in method posix.lstat>",
+        "calls": 101370,
+        "self_s": 0.650524055,
+        "cumulative_s": 0.650524055
+      },
+      {
+        "path": "~",
+        "line": 0,
+        "function": "<method 'add' of 'set' objects>",
+        "calls": 2562344,
+        "self_s": 0.5797019130000001,
+        "cumulative_s": 0.5797019130000001
+      },
+      {
+        "path": "~",
+        "line": 0,
+        "function": "<method 'update' of '_hashlib.HASH' objects>",
+        "calls": 31259,
+        "self_s": 0.550366994,
+        "cumulative_s": 0.550366994
+      },
+      {
+        "path": "~",
+        "line": 0,
+        "function": "<orjson.loads>",
+        "calls": 1,
+        "self_s": 0.549632334,
+        "cumulative_s": 0.549632334
+      },
+      {
+        "path": "report_catalog.py",
+        "line": 232,
+        "function": "_original_rows",
+        "calls": 10008,
+        "self_s": 0.44876415300000005,
+        "cumulative_s": 2.696605211
+      },
+      {
+        "path": "<frozen posixpath>",
+        "line": 421,
+        "function": "_joinrealpath",
+        "calls": 20274,
+        "self_s": 0.42890218900000004,
+        "cumulative_s": 1.802802186
+      },
+      {
+        "path": "~",
+        "line": 0,
+        "function": "<method 'append' of 'list' objects>",
+        "calls": 2672770,
+        "self_s": 0.37147428200000004,
+        "cumulative_s": 0.37147428200000004
+      },
+      {
+        "path": "report_objects.py",
+        "line": 354,
+        "function": "_save_encoded_object",
+        "calls": 31257,
+        "self_s": 0.361538953,
+        "cumulative_s": 7.786713265
+      },
+      {
+        "path": "original_design_save_profile.py",
+        "line": 62,
+        "function": "execute",
+        "calls": 31276,
+        "self_s": 0.358837375,
+        "cumulative_s": 5.765815433
+      },
+      {
+        "path": "~",
+        "line": 0,
+        "function": "<built-in method _hashlib.openssl_sha256>",
+        "calls": 33571,
+        "self_s": 0.35861310700000004,
+        "cumulative_s": 0.35861310700000004
+      },
+      {
+        "path": "~",
+        "line": 0,
+        "function": "<built-in method builtins.len>",
+        "calls": 2643805,
+        "self_s": 0.350412408,
+        "cumulative_s": 0.350420948
+      },
+      {
+        "path": "<frozen posixpath>",
+        "line": 71,
+        "function": "join",
+        "calls": 101370,
+        "self_s": 0.346868646,
+        "cumulative_s": 0.540965056
+      },
+      {
+        "path": "~",
+        "line": 0,
+        "function": "<method 'pop' of 'list' objects>",
+        "calls": 2499216,
+        "self_s": 0.32806502000000004,
+        "cumulative_s": 0.32806502000000004
+      },
+      {
+        "path": "report_objects.py",
+        "line": 144,
+        "function": "<dictcomp>",
+        "calls": 60072,
+        "self_s": 0.233582488,
+        "cumulative_s": 0.233582488
+      },
+      {
+        "path": "__init__.py",
+        "line": 183,
+        "function": "dumps",
+        "calls": 52897,
+        "self_s": 0.23197111,
+        "cumulative_s": 24.258256049
+      },
+      {
+        "path": "encoder.py",
+        "line": 183,
+        "function": "encode",
+        "calls": 52897,
+        "self_s": 0.229748211,
+        "cumulative_s": 23.982715187
+      },
+      {
+        "path": "report_objects.py",
+        "line": 204,
+        "function": "<dictcomp>",
+        "calls": 20000,
+        "self_s": 0.227807105,
+        "cumulative_s": 0.227807105
+      },
+      {
+        "path": "report_objects.py",
+        "line": 350,
+        "function": "_object_scope",
+        "calls": 20269,
+        "self_s": 0.165538332,
+        "cumulative_s": 4.058613682
+      },
+      {
+        "path": "report_objects.py",
+        "line": 130,
+        "function": "_series_preview",
+        "calls": 10028,
+        "self_s": 0.154360242,
+        "cumulative_s": 0.853760956
+      },
+      {
+        "path": "report_objects.py",
+        "line": 415,
+        "function": "save_content",
+        "calls": 1,
+        "self_s": 0.15388837,
+        "cumulative_s": 66.48224376200001
+      },
+      {
+        "path": "report_objects.py",
+        "line": 364,
+        "function": "save_object",
+        "calls": 20265,
+        "self_s": 0.13042040600000002,
+        "cumulative_s": 20.188606659
+      },
+      {
+        "path": "report_objects.py",
+        "line": 149,
+        "function": "<dictcomp>",
+        "calls": 10012,
+        "self_s": 0.12015156800000001,
+        "cumulative_s": 0.12015156800000001
+      },
+      {
+        "path": "report_objects.py",
+        "line": 132,
+        "function": "<dictcomp>",
+        "calls": 10028,
+        "self_s": 0.11238929900000001,
+        "cumulative_s": 0.11238929900000001
+      },
+      {
+        "path": "report_objects.py",
+        "line": 144,
+        "function": "<listcomp>",
+        "calls": 10012,
+        "self_s": 0.081114528,
+        "cumulative_s": 0.32426285400000004
+      },
+      {
+        "path": "~",
+        "line": 0,
+        "function": "<method 'hexdigest' of '_hashlib.HASH' objects>",
+        "calls": 33571,
+        "self_s": 0.076255876,
+        "cumulative_s": 0.076255876
+      },
+      {
+        "path": "report_multi_storage.py",
+        "line": 41,
+        "function": "_encode_member",
+        "calls": 908,
+        "self_s": 0.071915242,
+        "cumulative_s": 16.282152872
+      },
+      {
+        "path": "report_objects.py",
+        "line": 240,
+        "function": "_series_directory_label",
+        "calls": 20016,
+        "self_s": 0.062001895,
+        "cumulative_s": 0.07747841300000001
+      },
+      {
+        "path": "encoder.py",
+        "line": 105,
+        "function": "__init__",
+        "calls": 32624,
+        "self_s": 0.043569752,
+        "cumulative_s": 0.043569752
+      },
+      {
+        "path": "report_objects.py",
+        "line": 266,
+        "function": "<lambda>",
+        "calls": 20016,
+        "self_s": 0.040697651,
+        "cumulative_s": 14.847041842000001
+      },
+      {
+        "path": "report_objects.py",
+        "line": 263,
+        "function": "_save_series_directory",
+        "calls": 1,
+        "self_s": 0.040026734,
+        "cumulative_s": 19.950444284
+      },
+      {
+        "path": "report_objects.py",
+        "line": 290,
+        "function": "_save_training_batch",
+        "calls": 1,
+        "self_s": 0.039499159000000006,
+        "cumulative_s": 1.7087153700000002
+      },
+      {
+        "path": "report_objects.py",
+        "line": 136,
+        "function": "<dictcomp>",
+        "calls": 10028,
+        "self_s": 0.032589883,
+        "cumulative_s": 0.032589883
+      },
+      {
+        "path": "report_objects.py",
+        "line": 204,
+        "function": "<listcomp>",
+        "calls": 2,
+        "self_s": 0.023575311,
+        "cumulative_s": 0.254143017
+      },
+      {
+        "path": "report_objects.py",
+        "line": 378,
+        "function": "read_object",
+        "calls": 1,
+        "self_s": 0.022805805000000002,
+        "cumulative_s": 0.7810557260000001
+      },
+      {
+        "path": "report_multi_storage.py",
+        "line": 78,
+        "function": "_save",
+        "calls": 992,
+        "self_s": 0.018914661000000003,
+        "cumulative_s": 23.562403625
+      },
+      {
+        "path": "report_objects.py",
+        "line": 149,
+        "function": "<listcomp>",
+        "calls": 10012,
+        "self_s": 0.017867928,
+        "cumulative_s": 0.13966389
+      },
+      {
+        "path": "report_multi_storage.py",
+        "line": 96,
+        "function": "<listcomp>",
+        "calls": 48,
+        "self_s": 0.015426137000000001,
+        "cumulative_s": 23.156625943
+      },
+      {
+        "path": "report_objects.py",
+        "line": 305,
+        "function": "<listcomp>",
+        "calls": 1,
+        "self_s": 0.0129891,
+        "cumulative_s": 0.0129891
+      },
+      {
+        "path": "report_objects.py",
+        "line": 116,
+        "function": "<listcomp>",
+        "calls": 236,
+        "self_s": 0.010629517000000002,
+        "cumulative_s": 0.014217463000000001
+      },
+      {
+        "path": "report_multi_storage.py",
+        "line": 90,
+        "function": "<listcomp>",
+        "calls": 6,
+        "self_s": 0.009150917,
+        "cumulative_s": 3.040154701
+      },
+      {
+        "path": "report_objects.py",
+        "line": 91,
+        "function": "_body_reading_points",
+        "calls": 16,
+        "self_s": 0.008348323000000001,
+        "cumulative_s": 0.059744645000000006
+      },
+      {
+        "path": "report_multi_storage.py",
+        "line": 105,
+        "function": "<dictcomp>",
+        "calls": 1,
+        "self_s": 0.004552465,
+        "cumulative_s": 23.56695609
+      },
+      {
+        "path": "report_objects.py",
+        "line": 270,
+        "function": "_save_training",
+        "calls": 1,
+        "self_s": 0.00427823,
+        "cumulative_s": 1.713142382
+      },
+      {
+        "path": "report_multi_storage.py",
+        "line": 16,
+        "function": "_canonical",
+        "calls": 1021,
+        "self_s": 0.004218554,
+        "cumulative_s": 10.831919293
+      },
+      {
+        "path": "report_multi_storage.py",
+        "line": 86,
+        "function": "<dictcomp>",
+        "calls": 26,
+        "self_s": 0.0035049350000000003,
+        "cumulative_s": 8.346552859
+      },
+      {
+        "path": "report_objects.py",
+        "line": 398,
+        "function": "<lambda>",
+        "calls": 992,
+        "self_s": 0.003030856,
+        "cumulative_s": 1.551841127
+      },
+      {
+        "path": "report_objects.py",
+        "line": 112,
+        "function": "<dictcomp>",
+        "calls": 1214,
+        "self_s": 0.002427401,
+        "cumulative_s": 0.002427401
+      },
+      {
+        "path": "report_multi_storage.py",
+        "line": 20,
+        "function": "_digest",
+        "calls": 993,
+        "self_s": 0.0022205190000000002,
+        "cumulative_s": 0.19518095500000002
+      },
+      {
+        "path": "report_objects.py",
+        "line": 119,
+        "function": "<genexpr>",
+        "calls": 802,
+        "self_s": 0.0013547230000000002,
+        "cumulative_s": 0.0017217060000000001
+      },
+      {
+        "path": "report_objects.py",
+        "line": 458,
+        "function": "<dictcomp>",
+        "calls": 1,
+        "self_s": 0.001103293,
+        "cumulative_s": 1.84092596
+      },
+      {
+        "path": "report_multi_storage.py",
+        "line": 60,
+        "function": "_index",
+        "calls": 90,
+        "self_s": 0.00044959000000000004,
+        "cumulative_s": 0.016458597000000002
+      },
+      {
+        "path": "report_objects.py",
+        "line": 101,
+        "function": "<dictcomp>",
+        "calls": 94,
+        "self_s": 0.000437525,
+        "cumulative_s": 0.000437525
+      },
+      {
+        "path": "report_multi_storage.py",
+        "line": 54,
+        "function": "_key",
+        "calls": 549,
+        "self_s": 0.000386586,
+        "cumulative_s": 0.000515637
+      },
+      {
+        "path": "decoder.py",
+        "line": 332,
+        "function": "decode",
+        "calls": 23,
+        "self_s": 0.000271453,
+        "cumulative_s": 0.788361603
+      },
+      {
+        "path": "report_objects.py",
+        "line": 126,
+        "function": "<lambda>",
+        "calls": 1214,
+        "self_s": 0.00027136500000000003,
+        "cumulative_s": 0.00027136500000000003
+      },
+      {
+        "path": "report_objects.py",
+        "line": 442,
+        "function": "<dictcomp>",
+        "calls": 9,
+        "self_s": 0.000147751,
+        "cumulative_s": 0.000147751
+      },
+      {
+        "path": "__init__.py",
+        "line": 299,
+        "function": "loads",
+        "calls": 23,
+        "self_s": 0.00014163200000000002,
+        "cumulative_s": 0.788587926
+      },
+      {
+        "path": "report_objects.py",
+        "line": 438,
+        "function": "<listcomp>",
+        "calls": 6,
+        "self_s": 0.000126503,
+        "cumulative_s": 0.024307667
+      },
+      {
+        "path": "report_objects.py",
+        "line": 104,
+        "function": "<dictcomp>",
+        "calls": 94,
+        "self_s": 0.000123661,
+        "cumulative_s": 0.000123661
+      },
+      {
+        "path": "period_report.py",
+        "line": 339,
+        "function": "load_report",
+        "calls": 1,
+        "self_s": 0.00011214100000000001,
+        "cumulative_s": 0.795310413
+      },
+      {
+        "path": "report_objects.py",
+        "line": 155,
+        "function": "compact_multi_period",
+        "calls": 1,
+        "self_s": 0.00010866,
+        "cumulative_s": 0.285119485
+      },
+      {
+        "path": "original_design_save_profile.py",
+        "line": 91,
+        "function": "commit",
+        "calls": 1,
+        "self_s": 6.7122e-05,
+        "cumulative_s": 1.5955319250000002
+      },
+      {
+        "path": "report_objects.py",
+        "line": 244,
+        "function": "<genexpr>",
+        "calls": 80,
+        "self_s": 5.5620000000000006e-05,
+        "cumulative_s": 5.5620000000000006e-05
+      },
+      {
+        "path": "report_objects.py",
+        "line": 445,
+        "function": "<dictcomp>",
+        "calls": 9,
+        "self_s": 5.0390000000000004e-05,
+        "cumulative_s": 5.0390000000000004e-05
+      },
+      {
+        "path": "report_objects.py",
+        "line": 1,
+        "function": "<module>",
+        "calls": 1,
+        "self_s": 4.9952000000000006e-05,
+        "cumulative_s": 0.0018939170000000002
+      },
+      {
+        "path": "report_objects.py",
+        "line": 40,
+        "function": "reading_view",
+        "calls": 1,
+        "self_s": 4.286e-05,
+        "cumulative_s": 4.6451e-05
+      },
+      {
+        "path": "period_report.py",
+        "line": 81,
+        "function": "_knowledge_identity",
+        "calls": 1,
+        "self_s": 3.566e-05,
+        "cumulative_s": 0.003818563
+      },
+      {
+        "path": "report_objects.py",
+        "line": 191,
+        "function": "compact_sleep_strength",
+        "calls": 2,
+        "self_s": 2.9270000000000003e-05,
+        "cumulative_s": 0.254208867
+      },
+      {
+        "path": "report_objects.py",
+        "line": 384,
+        "function": "_save_multi_period",
+        "calls": 1,
+        "self_s": 2.8420000000000002e-05,
+        "cumulative_s": 23.568029124000002
+      },
+      {
+        "path": "report_objects.py",
+        "line": 194,
+        "function": "<dictcomp>",
+        "calls": 2,
+        "self_s": 2.3800000000000003e-05,
+        "cumulative_s": 2.3800000000000003e-05
+      },
+      {
+        "path": "period_report.py",
+        "line": 72,
+        "function": "_decode_content",
+        "calls": 1,
+        "self_s": 2.2881e-05,
+        "cumulative_s": 0.549655215
+      },
+      {
+        "path": "period_report.py",
+        "line": 347,
+        "function": "<dictcomp>",
+        "calls": 1,
+        "self_s": 2.2760000000000002e-05,
+        "cumulative_s": 2.2760000000000002e-05
+      },
+      {
+        "path": "report_objects.py",
+        "line": 422,
+        "function": "<dictcomp>",
+        "calls": 1,
+        "self_s": 2.108e-05,
+        "cumulative_s": 2.108e-05
+      },
+      {
+        "path": "report_objects.py",
+        "line": 463,
+        "function": "<dictcomp>",
+        "calls": 6,
+        "self_s": 2.063e-05,
+        "cumulative_s": 2.063e-05
+      },
+      {
+        "path": "report_multi_storage.py",
+        "line": 1,
+        "function": "<module>",
+        "calls": 1,
+        "self_s": 2.023e-05,
+        "cumulative_s": 0.0013200380000000002
+      },
+      {
+        "path": "report_objects.py",
+        "line": 463,
+        "function": "<listcomp>",
+        "calls": 1,
+        "self_s": 1.8331e-05,
+        "cumulative_s": 4.0461000000000004e-05
+      },
+      {
+        "path": "report_objects.py",
+        "line": 461,
+        "function": "<dictcomp>",
+        "calls": 1,
+        "self_s": 1.647e-05,
+        "cumulative_s": 1.647e-05
+      },
+      {
+        "path": "report_objects.py",
+        "line": 528,
+        "function": "read_reading",
+        "calls": 1,
+        "self_s": 1.5050000000000002e-05,
+        "cumulative_s": 0.781071256
+      },
+      {
+        "path": "report_objects.py",
+        "line": 157,
+        "function": "<dictcomp>",
+        "calls": 1,
+        "self_s": 1.4151e-05,
+        "cumulative_s": 1.4151e-05
+      },
+      {
+        "path": "report_objects.py",
+        "line": 370,
+        "function": "_read_object_json",
+        "calls": 1,
+        "self_s": 1.2960000000000001e-05,
+        "cumulative_s": 0.20859286600000002
+      },
+      {
+        "path": "report_objects.py",
+        "line": 300,
+        "function": "<dictcomp>",
+        "calls": 1,
+        "self_s": 1.0680000000000001e-05,
+        "cumulative_s": 1.0680000000000001e-05
+      },
+      {
+        "path": "report_multi_storage.py",
+        "line": 104,
+        "function": "make_manifest",
+        "calls": 1,
+        "self_s": 9.31e-06,
+        "cumulative_s": 23.567095542
+      },
+      {
+        "path": "report_objects.py",
+        "line": 198,
+        "function": "<dictcomp>",
+        "calls": 2,
+        "self_s": 7.1100000000000005e-06,
+        "cumulative_s": 7.1100000000000005e-06
+      },
+      {
+        "path": "report_objects.py",
+        "line": 308,
+        "function": "<dictcomp>",
+        "calls": 1,
+        "self_s": 6.43e-06,
+        "cumulative_s": 6.43e-06
+      },
+      {
+        "path": "report_objects.py",
+        "line": 177,
+        "function": "<dictcomp>",
+        "calls": 1,
+        "self_s": 6.200000000000001e-06,
+        "cumulative_s": 6.200000000000001e-06
+      },
+      {
+        "path": "period_report.py",
+        "line": 86,
+        "function": "<genexpr>",
+        "calls": 3,
+        "self_s": 5.9e-06,
+        "cumulative_s": 7.3e-06
+      },
+      {
+        "path": "report_multi_storage.py",
+        "line": 109,
+        "function": "monolithic_encoding",
+        "calls": 1,
+        "self_s": 5.36e-06,
+        "cumulative_s": 5.0230000000000005e-05
+      },
+      {
+        "path": "report_objects.py",
+        "line": 184,
+        "function": "<dictcomp>",
+        "calls": 1,
+        "self_s": 4.0100000000000006e-06,
+        "cumulative_s": 4.0100000000000006e-06
+      },
+      {
+        "path": "report_objects.py",
+        "line": 165,
+        "function": "<dictcomp>",
+        "calls": 1,
+        "self_s": 3.4700000000000002e-06,
+        "cumulative_s": 3.4700000000000002e-06
+      },
+      {
+        "path": "period_report.py",
+        "line": 111,
+        "function": "_report_for_request",
+        "calls": 1,
+        "self_s": 3.3200000000000004e-06,
+        "cumulative_s": 0.000393485
+      },
+      {
+        "path": "report_objects.py",
+        "line": 161,
+        "function": "<dictcomp>",
+        "calls": 1,
+        "self_s": 3.14e-06,
+        "cumulative_s": 3.14e-06
+      },
+      {
+        "path": "report_objects.py",
+        "line": 200,
+        "function": "<listcomp>",
+        "calls": 2,
+        "self_s": 1.12e-06,
+        "cumulative_s": 1.12e-06
+      },
+      {
+        "path": "report_objects.py",
+        "line": 168,
+        "function": "<genexpr>",
+        "calls": 1,
+        "self_s": 4.0000000000000003e-07,
+        "cumulative_s": 4.0000000000000003e-07
+      }
+    ],
+    "stored_objects_by_kind": {
+      "evidence-span": {
+        "objects": 60,
+        "max_bytes": 6606,
+        "total_bytes": 220100
+      },
+      "frozen-report-references-2": {
+        "objects": 1,
+        "max_bytes": 6934607,
+        "total_bytes": 6934607
+      },
+      "ordinary-training": {
+        "objects": 1,
+        "max_bytes": 2240195,
+        "total_bytes": 2240195
+      },
+      "ordinary-training-index": {
+        "objects": 1,
+        "max_bytes": 3499200,
+        "total_bytes": 3499200
+      },
+      "ordinary-training-series": {
+        "objects": 10000,
+        "max_bytes": 2366,
+        "total_bytes": 23616494
+      },
+      "report-calendar-day": {
+        "objects": 174,
+        "max_bytes": 18533968,
+        "total_bytes": 55036971
+      },
+      "report-multi-period-members-1": {
+        "objects": 1,
+        "max_bytes": 4871,
+        "total_bytes": 4871
+      },
+      "report-multi-period-part": {
+        "objects": 620,
+        "max_bytes": 7913511,
+        "total_bytes": 257206382
+      },
+      "report-question": {
+        "objects": 9,
+        "max_bytes": 13482596,
+        "total_bytes": 42576608
+      },
+      "report-reading-view": {
+        "objects": 1,
+        "max_bytes": 77772445,
+        "total_bytes": 77772445
+      },
+      "report-series-details": {
+        "objects": 10008,
+        "max_bytes": 56699880,
+        "total_bytes": 197126206
+      },
+      "report-series-directory": {
+        "objects": 1,
+        "max_bytes": 7553619,
+        "total_bytes": 7553619
+      },
+      "report-series-reading": {
+        "objects": 10008,
+        "max_bytes": 48425,
+        "total_bytes": 39072971
+      }
+    },
+    "ledger": {
+      "joint_period_report": 1,
+      "analysis_run": 1,
+      "workflow_run": 0,
+      "report_content_object": 30885
+    },
+    "markdown_sha256": "ada358998456687f85698e836881935c17bbabf4ce73cdd52566a440f3379759",
+    "report_id": "9fbba1289159d233545a2ef4f1fe6047ec426430e9650bb6399f9d62272efe56",
+    "note": "Single diagnostic using cProfile only from save boundary; never a budget result.",
+    "frozen_save_to_return_s": 71.63732323795557,
+    "sqlite_write_and_commit_s": 6.739532060921192,
+    "sqlite_utf8_write_attempt_bytes": 756643916
+  }
+}

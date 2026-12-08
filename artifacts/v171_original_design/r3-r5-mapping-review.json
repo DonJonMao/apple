@@ -1,0 +1,74 @@
+{
+  "synthetic_only": true,
+  "baseline_commit": "7abdee8227a5fb1adce11e05fe6ebb803b749514",
+  "chromium": "158.0.8127.18",
+  "browser_entrypoint": "app.py",
+  "browser_test": "tests/training/original_design_mapping_review_browser.py",
+  "test_module": "tests/training/test_original_design_mapping_review.py",
+  "baseline_view": "胸大肌 · 直接 1 组 · 间接 0 组 · 未知 1 组",
+  "current_view": "胸大肌 · 直接 1 组 · 间接 0 组 · 仅作背景 1 组 · 已标记未知 0 组",
+  "baseline_browser": {
+    "1440": {
+      "adopted_mapping": false,
+      "target_rows": 0,
+      "direct_intervals_exposed": false
+    },
+    "390": {
+      "adopted_mapping": false,
+      "target_rows": 0,
+      "direct_intervals_exposed": false
+    }
+  },
+  "current_browser": {
+    "1440": {
+      "adopted_mapping": true,
+      "target_rows": 2,
+      "comparable_chest_exercises": 3,
+      "comparable_back_exercises": 1,
+      "direct_sessions": 3,
+      "direct_intervals": 2,
+      "cutoff_visible": "记录截止 · 2026/12/8 11:14",
+      "cutoff": "2026-12-08T03:14:55.944523+00:00",
+      "body_protocol_reference": true
+    },
+    "390": {
+      "adopted_mapping": true,
+      "target_rows": 2,
+      "comparable_chest_exercises": 1,
+      "comparable_back_exercises": 1,
+      "direct_sessions": 3,
+      "direct_intervals": 2,
+      "cutoff_visible": "记录截止 · 2026/12/8 11:15",
+      "cutoff": "2026-12-08T03:15:06.525726+00:00",
+      "body_protocol_reference": true
+    }
+  },
+  "role_projection": {
+    "target": "胸大肌",
+    "global_eligible_parents": 7,
+    "direct_sets": 2,
+    "direct_sessions": 2,
+    "direct_days": 1,
+    "indirect_sets": 0,
+    "context_only": 1,
+    "not_applicable": 1,
+    "condition_pending": 1,
+    "other_target": 1,
+    "unmapped": 1,
+    "marked_unknown": 0,
+    "shared_parent_counted_once_per_target": true
+  },
+  "ordinary_adoption_negative_cases": [
+    "multiple approvals",
+    "changed conditions",
+    "revocation",
+    "no matching approval"
+  ],
+  "focus_preferences": {
+    "accepted": "JSON object or null",
+    "omitted": null,
+    "rule_effect": false,
+    "storage": "existing immutable review request and issued snapshot"
+  },
+  "opening_boundary": "An explicit first work-set start closes issuance. Existing first work completion or session closure preserve their guarded recorded-time and backfill handling. Warm-up alone does not close issuance."
+}

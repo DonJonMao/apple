@@ -1,0 +1,86 @@
+{
+  "synthetic_only": true,
+  "baseline_commit": "7abdee8227a5fb1adce11e05fe6ebb803b749514",
+  "revised_product": "f31b3841ae9aecf1b7de55fa3895071dfd8c8d19",
+  "original_fixture_sha256": "59afce1c555df5d8e996b445080ae60970581087a84e7e9e755c53cb224fc4c0",
+  "pinned_import": "2026-12-08T02:00:00+00:00",
+  "sleep_stage_count": 135,
+  "last_raw_end_utc": "2026-11-02T19:40:00Z",
+  "baseline_pytest": {
+    "passed": 2,
+    "failed": 1,
+    "assertion": "tests/integration/test_import_and_analysis.py:27 sleep.nights was []"
+  },
+  "revised_pytest": {
+    "passed": 3,
+    "failed": 0
+  },
+  "baseline": {
+    "baseline": true,
+    "chromium": "158.0.8127.18",
+    "now": "2026-12-08T04:00:00+00:00",
+    "results": {
+      "1440": {
+        "current_window_empty": true,
+        "historical_date_picker": [
+          "2026-11-01",
+          "2026-11-03"
+        ],
+        "historical_window_empty": true
+      },
+      "390": {
+        "current_window_empty": true,
+        "historical_date_picker": [
+          "2026-11-01",
+          "2026-11-03"
+        ],
+        "historical_window_empty": true
+      }
+    }
+  },
+  "candidate": {
+    "baseline": false,
+    "chromium": "158.0.8127.18",
+    "now": "2026-12-08T04:00:00+00:00",
+    "results": {
+      "1440": {
+        "current_window_empty": true,
+        "historical_date_picker": [
+          "2026-11-01",
+          "2026-11-03"
+        ],
+        "history_event_rows": 3,
+        "latest_event": {
+          "归属日期": "2026-11-03",
+          "来源": "Apple Watch",
+          "观测起点": "2026-11-02T15:20:00+00:00",
+          "观测终点": "2026-11-02T19:40:00+00:00",
+          "分类": "未分类",
+          "整夜完整性": "尚未确认",
+          "分期覆盖": "1.0",
+          "来源与区间冲突": "未记录"
+        },
+        "recent_24h_missing": true
+      },
+      "390": {
+        "current_window_empty": true,
+        "historical_date_picker": [
+          "2026-11-01",
+          "2026-11-03"
+        ],
+        "history_event_rows": 3,
+        "latest_event": {
+          "归属日期": "2026-11-03",
+          "来源": "Apple Watch",
+          "观测起点": "2026-11-02T15:20:00+00:00",
+          "观测终点": "2026-11-02T19:40:00+00:00",
+          "分类": "未分类",
+          "整夜完整性": "尚未确认",
+          "分期覆盖": "1.0",
+          "来源与区间冲突": "未记录"
+        },
+        "recent_24h_missing": true
+      }
+    }
+  }
+}
