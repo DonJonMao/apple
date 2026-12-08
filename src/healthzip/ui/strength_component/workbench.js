@@ -304,7 +304,11 @@
           `<p class="helper">${action?(historyLabel(history)==='首次记录'?'暂无该动作的个人训练记录。':'可打开动作历史查看原记录。'):
             ['running','slow'].includes(view.job?.status)?'正在核对可比记录，可先填写实际。':'可打开动作历史查看原记录。'}</p>`}
       </section>
-    </div>${reviewClues(action)}`;
+    </div>${!action?.goals?.muscle_target_ids?.length&&action?.comparison_trajectories?.length?
+      `<details class="review-evidence tight" data-testid="review-unassigned-action-tracks">
+        <summary>核对这个动作的实际轨迹</summary>
+        ${reviewTracks(action.comparison_trajectories,`unassigned-${inst.id}`)}
+      </details>`:''}${reviewClues(action)}`;
   }
   function reviewSummary() {
     const view=reviewState(),review=view.review,job=view.job,status=view.status;
