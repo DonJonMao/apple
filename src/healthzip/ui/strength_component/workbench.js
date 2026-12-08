@@ -238,6 +238,7 @@
       return `<details class="tight" id="review-track-${esc(scope)}-${esc(track.series_id)}" data-testid="review-comparison-track"><summary>${esc(comparisonDirections[track.direction].replace('观察值',label))}
       · 原第 ${esc(track.position)} 组 · ${esc(measured)}</summary>
       <p class="helper">${esc(track.title)}</p>
+      ${track.equipment_instance_id?`<p class="helper evidence-refs">原器械 · ${esc(track.equipment_instance_id)}</p>`:''}
       <p class="helper">${esc(Object.values(track.training_protocol||{}).filter(Boolean).join(' · '))}</p>
       ${track.points.map(point=>`<p>${date(point.occurred_at,true)} · ${observation({rir:point.rir,rir_interval:point.rir_interval,
         rpe:point.rpe,rpe_scale:point.rpe_scale,[field]:point[field],load_value:point.recorded_load,load_unit:point.recorded_unit})}
@@ -269,6 +270,26 @@
       ${esc(action.exercise_name)} · ${action.status==='ambiguous'?'候选目标有多个，动作目标待分配':'动作目标未指定'}
       ${action.possible_target_ids?.length?' · '+esc(action.possible_target_ids.map(id=>labels?.muscles?.[id]||id).join('、')):''}</p>`).join('');
   }
+  function reviewSleepPair(group,row) {
+    const recorded=observation({reps:row.reps,rir:row.rir,load_value:row.recorded_load,load_unit:row.recorded_unit});
+    const sleepMinutes=row.sleep_minutes==null?'时长未知':esc(row.sleep_minutes)+' 分钟';
+    const originals=row.record_refs||[], sourceRevisions=row.sleep_source_revisions||[];
+    return `<details class="tight" data-testid="review-sleep-pair" data-record-ref="${esc(originals[0])}">
+      <summary>${date(row.training_started_at||row.date)}训练 · ${recorded} · 此前主睡眠 ${sleepMinutes}</summary>
+      <div class="helper" data-testid="review-sleep-pair-original">
+        <p>${date(row.training_started_at||row.date,true)}训练${group.position!=null?' · 原第 '+esc(group.position)+' 组':''} · ${recorded}</p>
+        ${group.equipment_instance_id?`<p class="evidence-refs">原器械 · ${esc(group.equipment_instance_id)}</p>`:''}
+        <p class="evidence-refs">原组 ${esc(originals.join('、'))}${row.revision!=null?' · 原组修订 '+esc(row.revision):''}</p>
+      </div>
+      <div class="helper" data-testid="review-sleep-pair-source">
+        <p>此前主睡眠 ${sleepMinutes} · ${date(row.sleep_start,true)} 至 ${date(row.sleep_end,true)}</p>
+        ${Array.isArray(row.sleep_protocol)?`<p>睡眠来源与设备 · ${esc(row.sleep_protocol.filter(Boolean).join(' · '))}</p>`:''}
+        ${sourceRevisions.length?sourceRevisions.map(source=>`<p class="evidence-refs" data-sleep-source-id="${esc(source.record_ref)}">
+          睡眠原记录 ${esc(source.record_ref)}${source.revision_sha256?' · 来源修订 '+esc(source.revision_sha256):''}</p>`).join(''):
+          `<p class="evidence-refs">睡眠原记录 ${esc((row.sleep_source_record_ids||[]).join('、'))}</p>`}
+      </div>
+    </details>`;
+  }
   function reviewClues(action) {
     const names={exercise_position:'动作位置',prior_completed_work_sets:'前置工作组',rir:'RIR',rest_seconds:'休息时长'};
     const refs=values=>values?.length?`<p class="helper evidence-refs">原记录 · ${esc(values.join('、'))}</p>`:'';
@@ -284,10 +305,7 @@
         <p class="helper">覆盖 ${esc(clue.distinct_comparison_sessions)} / ${esc(clue.observed_session_count)} 场可核对训练</p>
         <p class="helper">缺失条件 · ${esc(Object.entries(clue.missing_condition_sessions||{}).map(([key,n])=>`${names[key]} ${n} 场`).join('、'))}</p>
         ${contrasts(clue.support,'同向观察')}${contrasts(clue.counterexamples,'反例')}${contrasts(clue.mixed_observations,'同场结果不一致')}`:
-        (clue.series||[]).flatMap(group=>group.observations||[]).map(row=>`<p>${date(row.training_started_at||row.date)}训练 · ${row.reps==null?'次数未知':esc(row.reps)+' 次'} · RIR ${esc(row.rir??'未知')}</p>
-          <p class="helper">此前主睡眠 ${row.sleep_minutes==null?'时长未知':esc(row.sleep_minutes)+' 分钟'} · ${date(row.sleep_end,true)}结束</p>
-          ${Array.isArray(row.sleep_protocol)?`<p class="helper">睡眠来源与设备 · ${esc(row.sleep_protocol.filter(Boolean).join(' · '))}</p>`:''}
-          ${refs([...(row.record_refs||[]),...(row.sleep_source_record_ids||[])])}`).join('')}
+        (clue.series||[]).map(group=>(group.observations||[]).map(row=>reviewSleepPair(group,row)).join('')).join('')}
       ${(clue.limitations||[]).map(line=>`<p class="helper">${esc(line)}</p>`).join('')}
     </details>`).join('');
   }
@@ -295,8 +313,11 @@
     const view=reviewState(),action=reviewAction(inst.id);
     const history=action?.history||{},latest=history.latest_session;
     const planned=(action?.original_plan||rows).map(row=>({...row,target:row.target||row.planned}));
-    return `<div class="review-columns" data-testid="review-action-${esc(inst.id)}">
-      <section data-testid="original-plan-${esc(inst.id)}"><h3>本次原计划</h3>${planReading(planned)}<small>${esc(basis)}</small></section>
+    const equipment=action?.condition?.equipment_instance_id;
+    const assigned=Boolean(action?.goals?.muscle_target_ids?.length);
+    return `<div class="review-columns" data-testid="review-action-${esc(inst.id)}" data-equipment-instance-id="${esc(equipment)}">
+      <section data-testid="original-plan-${esc(inst.id)}"><h3>本次原计划</h3>${planReading(planned)}<small>${esc(basis)}</small>
+        ${equipment?`<p class="helper evidence-refs">计划位置 ${esc(action.position+1)} · 器械 ${esc(equipment)}</p>`:''}</section>
       <section data-testid="previous-actual-${esc(inst.id)}"><h3>${action?historyLabel(history):'上次实际完成'}</h3>
         ${latest?`<p class="helper">${date(latest.occurred_at||latest.started_at)} · ${(history.records||[]).length} 个实际组</p>
           ${(history.records||[]).map((row,index)=>{const r=row.observation||row;return `<p>第 ${esc(r.set_number??index+1)} 组 · ${observation(r)}</p>`;}).join('')}
@@ -304,10 +325,10 @@
           `<p class="helper">${action?(historyLabel(history)==='首次记录'?'暂无该动作的个人训练记录。':'可打开动作历史查看原记录。'):
             ['running','slow'].includes(view.job?.status)?'正在核对可比记录，可先填写实际。':'可打开动作历史查看原记录。'}</p>`}
       </section>
-    </div>${!action?.goals?.muscle_target_ids?.length&&action?.comparison_trajectories?.length?
-      `<details class="review-evidence tight" data-testid="review-unassigned-action-tracks">
+    </div>${action?.comparison_trajectories?.length?
+      `<details class="review-evidence tight" data-testid="${assigned?'review-action-tracks':'review-unassigned-action-tracks'}">
         <summary>核对这个动作的实际轨迹</summary>
-        ${reviewTracks(action.comparison_trajectories,`unassigned-${inst.id}`)}
+        ${reviewTracks(action.comparison_trajectories,`${assigned?'action':'unassigned'}-${inst.id}`)}
       </details>`:''}${reviewClues(action)}`;
   }
   function reviewSummary() {

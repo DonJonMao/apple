@@ -13,7 +13,7 @@ from .schema import EVENT_SESSION_SQL
 from .semantics import TrainingError, json_text, timestamp
 from .service import TrainingService
 
-VERSION = "session-pretraining-review-1.1.0"
+VERSION = "session-pretraining-review-1.2.0"
 _EVENT_ID_VERSION = "session-pretraining-review-1.0.0"
 ACTIVE = {"draft", "in_progress", "paused"}
 _KIND = "session_pretraining_review"

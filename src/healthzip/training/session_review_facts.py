@@ -103,10 +103,31 @@ def _phase2_series(service, history, events, instances, start, cutoff, timezone_
                     "prior_completed_work_sets": point["prior_completed_work_sets"] if point.get("set_started_at") else None})
             if points:
                 recorded_protocol = (points[0].get("condition") or {}).get("reference_protocol") or {}
-                scoped_id = canonical_hash([series["series_id"], protocol])
-                selected[instance["id"]].append({**series, "series_id": scoped_id,
+                equipment = points[0]["physical_condition"].get("equipment_instance_id")
+                selected[instance["id"]].append({**series, "equipment_instance_id": equipment,
                                                  "training_protocol": recorded_protocol, "points": points})
     return selected
+
+
+def _original_revision(point):
+    return (point["session_id"], tuple(point.get("record_refs") or ()),
+            point.get("source_record_id"), point.get("revision"))
+
+
+def _merge_review_series(series):
+    """Combine projections of the same historical series across plan instances."""
+    merged = {}
+    for item in series:
+        original, observations = merged.setdefault(item["series_id"], (item, {}))
+        for point in item["points"]:
+            identity = _original_revision(point)
+            prior = observations.get(identity)
+            if prior is None or (point["comparison_eligible"] and not prior["comparison_eligible"]):
+                observations[identity] = point
+            elif not point["comparison_eligible"] and not prior["comparison_eligible"]:
+                reasons = set(prior["comparison_limitations"]) | set(point["comparison_limitations"])
+                observations[identity] = {**prior, "comparison_limitations": sorted(reasons)}
+    return [{**item, "points": list(points.values())} for item, points in merged.values()]
 
 
 def _trajectory_tracks(series):
@@ -134,7 +155,8 @@ def _trajectory_tracks(series):
         reasons = list(dict.fromkeys(reason for point in observations for reason in point.get("comparison_limitations", [])))
         if direction == "insufficient" and len(distinct_dates) < 2:
             reasons.append("distinct_training_days_insufficient")
-        tracks.append({key: item[key] for key in ("series_id", "title", "position", "training_protocol", "load_basis")}
+        tracks.append({key: item[key] for key in ("series_id", "title", "position", "equipment_instance_id",
+                                                "training_protocol", "load_basis")}
                       | {"direction": direction, "comparable_session_count": len(ordered), "comparable_day_count": len(distinct_dates),
                          "observed_session_count": len({point["session_id"] for point in observations}),
                          "measurement_mode": item.get("measurement_mode", "repetitions"), "unit": item.get("unit", "次"),
@@ -158,12 +180,11 @@ def _has_performance_history(action):
     return any(_completed(flatten_record(row)) for row in action["history"]["records"])
 
 
-def _target_performance(actions, session_goals):
+def _target_performance(actions, session_goals, series_by_instance):
     assigned = {target: {} for target in session_goals["muscle_target_ids"]}
     unassigned = []
     for action in actions:
         goals = action["goals"]
-        tracks = action["comparison_trajectories"]
         attribution = goals["muscle_scope"]
         if not goals["muscle_target_ids"]:
             unassigned.append({"instance_id": action["instance_id"], "exercise_name": action["exercise_name"],
@@ -172,17 +193,17 @@ def _target_performance(actions, session_goals):
         for target in goals["muscle_target_ids"]:
             row = assigned.setdefault(target, {}).setdefault(action["exercise_id"], {
                 "exercise_id": action["exercise_id"], "exercise_name": action["exercise_name"],
-                "instance_ids": [], "declared_scopes": [], "tracks": [], "has_history": False,
+                "instance_ids": [], "declared_scopes": [], "has_history": False,
             })
             row["instance_ids"].append(action["instance_id"])
             if attribution not in row["declared_scopes"]:
                 row["declared_scopes"].append(attribution)
-            previous = {track["series_id"] for track in row["tracks"]}
-            row["tracks"].extend(track for track in tracks if track["series_id"] not in previous)
             row["has_history"] = row["has_history"] or _has_performance_history(action)
     targets = []
     for target_id, exercises in assigned.items():
         for row in exercises.values():
+            series = _merge_review_series(item for identity in row["instance_ids"] for item in series_by_instance[identity])
+            row["tracks"] = _trajectory_tracks(series)
             row["direction"] = _action_direction(row["tracks"])
         comparable = [row for row in exercises.values() if row["direction"] != "insufficient"]
         directed = {row["direction"] for row in comparable}
@@ -245,21 +266,19 @@ def _order_clues(series, sessions, timezone_name):
 def _sleep_clues(result, series):
     if result is None or not series:
         return None
-    scopes = {}
-    for item in series:
-        scopes[item["series_id"]] = {
-            "training_protocol": item["training_protocol"],
-            "record_refs": {ref for point in item["points"] for ref in point["record_refs"]},
-        }
+    scopes = {item["series_id"]: item for item in series}
+    eligible = {identity: {_original_revision(point) for point in item["points"]
+                           if point["comparison_eligible"] and point.get("record_refs")}
+                for identity, item in scopes.items()}
     receipts = defaultdict(dict)
     for group in (result.get("value") or {}).get("groups", []):
         series_id = group["series_id"]
-        if series_id not in scopes:
+        originals = eligible.get(series_id)
+        if not originals:
             continue
         identity = canonical_hash([series_id, group["sleep_source_identity"]])
         for row in group["rows"]:
-            refs = row.get("record_refs")
-            if not refs or not scopes[series_id]["record_refs"].issuperset(refs):
+            if _original_revision(row) not in originals:
                 continue
             if not (row["known_before_training"] is True and row["sleep_episode_complete"] is True
                     and row["sleep_classification"] == "main"
@@ -270,8 +289,10 @@ def _sleep_clues(result, series):
                 "session_id", "date", "training_started_at", "record_refs", "reps", "rir", "sleep_episode_id",
                 "sleep_start", "sleep_end", "sleep_minutes", "sleep_available_at", "sleep_source_record_ids",
                 "sleep_source_revisions", "sleep_protocol", "rest_seconds", "exercise_position",
-                "prior_completed_work_sets")}
+                "prior_completed_work_sets", "source_record_id", "revision", "recorded_load", "recorded_unit")}
     streams = [{"series_id": key, "training_protocol": scopes[series_id]["training_protocol"],
+                "equipment_instance_id": scopes[series_id].get("equipment_instance_id"),
+                "position": scopes[series_id]["position"],
                 "observations": list(rows.values())} for (series_id, key), rows in receipts.items()]
     if not streams:
         return None
@@ -346,9 +367,9 @@ def build_session_review(repo, session, *, cutoff_time, dependencies, knowledge_
     scope = {"window_start": start.isoformat(), "window_end": cutoff_time, "cutoff_time": cutoff_time}
     exposure = build_muscle_exposure(repo, **scope, knowledge_root=knowledge_root, history=observed)
     series = _phase2_series(service, observed, events, instances, start, cutoff, timezone_name)
-    unique_series = {item["series_id"]: item for items in series.values() for item in items
-                     if any(point.get("comparison_eligible") for point in item["points"])}
-    sleep = build_sleep_strength(repo, list(unique_series.values()), sessions=historical_sessions,
+    unique_series = _merge_review_series(item for items in series.values() for item in items
+                                         if any(point["comparison_eligible"] for point in item["points"]))
+    sleep = build_sleep_strength(repo, unique_series, sessions=historical_sessions,
                                  timezone_name=timezone_name, **scope) if unique_series else None
     actions = []
     for instance in instances:
@@ -367,7 +388,7 @@ def build_session_review(repo, session, *, cutoff_time, dependencies, knowledge_
                         "comparison_trajectories": _trajectory_tracks(comparable),
                         "recorded_plan_definition": instance.get("planned") or {}})
     body = prepared["body"]
-    target_performance = _target_performance(actions, goals)
+    target_performance = _target_performance(actions, goals, series)
     exposure_goals = {"muscle_target_ids": [row["target_id"] for row in target_performance["targets"]]}
     muscle_coverage = _muscle_coverage(service, exposure, exposure_goals, cutoff_time)
     # Existing coverage includes a compatible original observation. Direction
