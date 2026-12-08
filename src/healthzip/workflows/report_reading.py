@@ -1,9 +1,157 @@
 """Reading labels preserve the exact meaning of frozen observations."""
+from collections import defaultdict
+
 from healthzip.science.contracts import canonical_hash, instant
 
 
 def number(value):
     return f"{value:g}" if type(value) in (int, float) else str(value)
+
+
+def _current_report_explanations(longitudinal, current_sessions, bounds):
+    from zoneinfo import ZoneInfo
+
+    def elapsed(pair):
+        outcome = pair["outcome"]
+        return (str(outcome.get("session_id")) in current_sessions
+                and instant(bounds["start"]) <= instant(outcome["observed_at"]) < instant(bounds["observed_end"]))
+
+    def effort(outcome):
+        lower, upper = rir_bounds(outcome)
+        if lower is None:
+            return "RIR 未记录"
+        if upper is None:
+            return f"RIR 至少 {number(lower)}"
+        return f"RIR {number(lower)}" if upper == lower else f"RIR {number(lower)}–{number(upper)}"
+
+    def describe(pair):
+        outcome, exposure = pair["outcome"], pair["exposure"]
+        day = instant(outcome["observed_at"]).astimezone(ZoneInfo(bounds["timezone"])).date()
+        unit = {"reps": "次", "s": "秒", "m": "米"}.get(outcome.get("unit"), outcome.get("unit") or "")
+        when = "训练前已可见" if pair.get("available_before_outcome") else "训练前的可见时间未能核实"
+        return f"{day} 睡眠 {number(exposure['value'])} 分钟，固定条件实际 {number(outcome['value'])} {unit}，{effort(outcome)}；{when}。"
+
+    if not current_sessions:
+        return []
+    explanations = {row["candidate_id"]: row for row in longitudinal.get("competing_explanations", [])}
+    lines = []
+    sleep = explanations.get("sleep_before_strength") or {}
+    if sleep.get("relationship_basis") == "time_ordered_pairs":
+        support = next((pair for pair in sleep.get("supporting_observations", ()) if elapsed(pair)), None)
+        if support:
+            lines.append("先后观察中有一条与较短睡眠和较低次数同时出现的线索。" + describe(support))
+        by_reason = {}
+        for pair in sleep.get("contradictory_observations", ()):
+            if elapsed(pair):
+                by_reason.setdefault(pair.get("comparison_counterexample"), pair)
+        for reason, wording in (("shorter_sleep_without_lower_performance", "反例记录了较短睡眠，同条件次数未减少。"),
+                                ("lower_performance_with_same_sleep_duration", "反例记录了同条件次数减少，睡眠时长与上次相同。")):
+            if pair := by_reason.get(reason):
+                lines.append(wording + describe(pair))
+    if not lines:
+        lines.append("本期缺少足以解释次数变化的同条件睡眠对照。遗漏的 RIR、组前休息和顺序会影响比较。")
+    elif any("未记录" in line or "至少" in line for line in lines):
+        lines.append("RIR 缺失或只有范围的记录仍保留；实际努力程度能否比较有待核对。")
+    return lines
+
+
+def build_training_report_summary(calendar, windows, longitudinal, strength):
+    """Freeze bounded reading lines and exact representative links at signing."""
+    from .report_catalog import PERFORMANCE, TARGET_PERFORMANCE, performance_series_reading
+
+    periods = calendar["periods"]
+    current = periods[-1]
+    counts = current["training"]
+    current_records = set(map(str, counts["work_set_ids"]))
+    current_sessions = set(map(str, counts["actual_session_ids"]))
+    exposure = current["exposure"]
+    denominator = exposure["coverage"]["eligible_completed_work_parent_sets"]
+    lines = [f"本期实际力量训练 {counts['actual_session_count']} 场，分布于 {counts['actual_training_day_count']} 个训练日。"]
+    if denominator and not exposure["profiles"]:
+        lines.append(f"全局有 {denominator} 个合格工作父组，目标肌群的直接组和间接组尚无已审核定量记录。")
+    for profile in exposure["profiles"][:4]:
+        label, direct, indirect = (profile[key] for key in ("label", "direct_count", "indirect_count"))
+        covered = profile["covered_parent_sets"]
+        reviewed = profile.get("target_reviewed_parent_sets", covered)
+        if direct is None:
+            lines.append(f"{label}的直接组和间接组待核实，目标已审核 {reviewed} 组，全局合格工作父组 {denominator} 组。")
+            continue
+        direct_days = len(profile.get("direct_training_day_ids", ()))
+        indirect_days = len(profile.get("indirect_training_day_ids", ()))
+        lines.append(f"{label}直接组 {direct}，共 {len(profile['direct_session_ids'])} 场 / {direct_days} 个训练日；"
+                     f"间接组 {indirect}，共 {len(profile['indirect_session_ids'])} 场 / {indirect_days} 个训练日。"
+                     f"目标定量覆盖 {covered} / {reviewed} 个已审核父组，全局合格工作父组 {denominator} 组。")
+
+    def in_current(action):
+        return current_records.intersection(map(str, action["source_record_ids"]))
+
+    actions = sorted((item for item in longitudinal["action_performance_profiles"] if in_current(item)),
+                     key=lambda item: (-len(in_current(item)), item["exercise"], item["exercise_id"]))
+    distinct = {}
+    for action in actions:
+        distinct.setdefault(action["exercise_id"], action)
+    unique = list(distinct.values())
+    included = [action for action in unique if action.get("outcome_series")]
+    if unique:
+        lines.append(f"本期共记录 {len(unique)} 个独立动作，其中 {len(included)} 个有可核对的参考轨迹。")
+    for action in (included + [item for item in unique if not item.get("outcome_series")])[:3]:
+        label = PERFORMANCE.get(action["state"], "分条件保留观察值")
+        count = len(in_current(action))
+        series = (action["outcome_series"] or [{}])[0]
+        reading = performance_series_reading(series)
+        scope = f"本期 {count} 个工作组，显示范围内 {action['observation_session_count']} 场有适用参考。"
+        lines.append(f"{action['exercise']} · {label}。" + scope + ("" if not reading else "，".join(reading) + "。"))
+
+    findings = []
+    if unique:
+        from healthzip.training.ontology import muscle_target_registry
+
+        names = {row["target_id"]: row["label_zh"] for row in muscle_target_registry()["entities"]}
+        ids_by_ref = defaultdict(list)
+        for item in strength:
+            for point in item["points"]:
+                for ref in point.get("record_refs", ()):
+                    if str(ref) in current_records:
+                        ids_by_ref[str(ref)].append(item["series_id"])
+        for target in longitudinal["user_intent_target_profiles"]:
+            name = names.get(target.get("target_id"))
+            members = [action for action in target["included_exercises"] if in_current(action)]
+            if not name or not members:
+                continue
+            count = len({item["exercise_id"] for item in members})
+            pattern = TARGET_PERFORMANCE.get(target["cross_exercise_pattern"], "查看各动作的观察值")
+            if len(members) != len(target["included_exercises"]):
+                pattern = "查看本期有记录的动作"
+            statement = f"用户选定的{name}目标在显示范围内{pattern}，本期涉及 {count} 个可比动作。"
+            lines.append(statement)
+            identities = dict.fromkeys(sid for item in members[:4] for ref in sorted(in_current(item))
+                                       for sid in ids_by_ref[ref][:2])
+            if identities:
+                findings.append({"statement": statement, "series_ids": list(identities)[:12], "current_window": current["window"]})
+            if len(findings) == 3 or len(lines) >= 12:
+                break
+
+    monthly = []
+    focus = None
+    if calendar["period"] == "month":
+        for period, bounds in zip(periods[-6:], windows[-6:]):
+            c = period["training"]
+            complete = "完整月" if bounds["complete"] else "未完月"
+            monthly.append(f"{bounds['start'][:7]} · {complete}，可观察 {bounds['observable_days']} 天 · "
+                           f"{c['work_set_count']} 个实际工作组 · {c['actual_session_count']} 场 / {c['actual_training_day_count']} 个训练日")
+        previous = periods[-2]["fair_training"]
+        if windows[-1]["observable_days"] and (counts["work_set_count"] or previous["work_set_count"]):
+            current_fair = periods[-1]["fair_training"]
+            baseline = periods[-2]["window"]["start"][:7]
+            monthly.append(f"按相同已过日历长度比较 {baseline}，本期 {current_fair['work_set_count']} 对 {previous['work_set_count']} 个工作组，"
+                           f"{current_fair['actual_session_count']} 对 {previous['actual_session_count']} 场，"
+                           f"{current_fair['actual_training_day_count']} 对 {previous['actual_training_day_count']} 个训练日。"
+                           "计数只覆盖实际记录。")
+        if included:
+            focus = f"本周期可从{included[0]['exercise']}的本期场次复核原负荷、结局单位、动作条件和 RIR 覆盖。"
+    return {"version": "training-report-summary-1", "training": lines, "monthly": monthly, "focus": focus,
+            "explanations": _current_report_explanations(longitudinal, current_sessions, current["window"]),
+            "findings": findings}
 
 
 def day_activity_label(row):

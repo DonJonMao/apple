@@ -155,7 +155,11 @@ def _series_preview(multi, kind, series):
 def compact_multi_period(multi):
     """Ordinary reading carries trends; raw rows require an explicit detail read."""
     result = {key: value for key, value in multi.items() if key in {
-        "version", "window", "periods", "findings", "coverage", "limitations", "focus", "focus_fact", "fact_id", "load_transitions", "sleep_strength_current_scope"}}
+        "version", "window", "periods", "findings", "coverage", "limitations", "focus", "focus_fact", "fact_id",
+        "load_transitions", "sleep_strength_current_scope", "training_report_summary"}}
+    if "training_report_summary" in result:
+        result["training_report_summary"] = {key: value for key, value in result["training_report_summary"].items()
+                                             if key != "findings"}
     from collections import Counter
     coverage = multi.get("coverage") or {}
     result["coverage"] = {key: value for key, value in coverage.items() if key not in {"excluded_body_records", "conflicted_set_refs"}}
@@ -348,9 +352,12 @@ def _object_scope(repo, kind):
 
 
 def _save_encoded_object(repo, kind, encoded, scope):
-    identity = hashlib.sha256((scope + "\0" + encoded).encode()).hexdigest()
+    digest = hashlib.sha256((scope + "\0").encode())
+    digest.update(encoded if isinstance(encoded, bytes) else encoded.encode())
+    identity = digest.hexdigest()
     repo.conn.execute("INSERT OR IGNORE INTO report_content_object VALUES(?,?,?,?,?)",
-                      (identity, "local", kind, encoded, datetime.now(timezone.utc).isoformat()))
+                      (identity, "local", kind, encoded.decode() if isinstance(encoded, bytes) else encoded,
+                       datetime.now(timezone.utc).isoformat()))
     return {"$frozen_object": identity}
 
 
@@ -388,7 +395,7 @@ def _save_multi_period(repo, multi):
     scope = _object_scope(repo, kind)
     budget = min(report_multi_storage.PART_BYTES, row_budget)
     manifest = report_multi_storage.make_manifest(multi, budget=budget,
-        store=lambda encoded: _save_encoded_object(repo, kind, encoded.decode(), scope))
+        store=lambda encoded: _save_encoded_object(repo, kind, encoded, scope))
     if _object_scope(repo, kind) != scope:
         raise ValueError("frozen_report_workspace_changed_during_batch")
     return save_object(repo, report_multi_storage.FORMAT, manifest)

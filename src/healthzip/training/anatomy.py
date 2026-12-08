@@ -1,7 +1,8 @@
-"""Freeze explicitly supplied anatomy review records without promoting source tags."""
+"""Freeze approved anatomy review records without promoting source tags."""
 
 import json
 import sqlite3
+from collections import defaultdict
 from datetime import datetime
 
 from .mapping_contract import (
@@ -49,6 +50,37 @@ class AnatomyReview:
             "AND action IN ('review_anatomy_mapping','revoke_anatomy_mapping')",
             (self.service.user_id, self.kind),
         ).fetchone()[0]
+
+    def applicable(self, condition, *, cutoff_time, source_library):
+        """Find unambiguous current approvals for the exact recorded conditions."""
+        cutoff = datetime.fromisoformat(timestamp(cutoff_time))
+        events = self.service.conn.execute(
+            "SELECT entity_id,after_json,recorded_at FROM training_event "
+            "WHERE user_id=? AND entity_type=? AND status='applied' "
+            "AND action IN ('review_anatomy_mapping','revoke_anatomy_mapping') "
+            "AND json_extract(after_json, '$.mapping.exercise_id')=? "
+            "AND json_extract(after_json, '$.mapping.exercise_definition_version')=? "
+            "ORDER BY rowid DESC",
+            (self.service.user_id, self.kind, condition["exercise_id"], condition["definition_version"]),
+        )
+        seen, by_target = set(), defaultdict(list)
+        for event in events:
+            if event["entity_id"] in seen or datetime.fromisoformat(event["recorded_at"]) > cutoff:
+                continue
+            seen.add(event["entity_id"])
+            mapping = json.loads(event["after_json"])["mapping"]
+            if (mapping["review_status"] != "approved" or not mapping["target_id"]
+                    or mapping["usage_scope"] != "local_noncommercial"
+                    or cutoff < datetime.fromisoformat(mapping["effective_from"])
+                    or mapping["effective_to"] and cutoff >= datetime.fromisoformat(mapping["effective_to"])
+                    or resolve_mapping_applicability(mapping, condition)["status"] != "applicable"):
+                continue
+            try:
+                _check_source_rights(source_library, mapping)
+            except (ValueError, TypeError, KeyError, sqlite3.Error):
+                continue
+            by_target[mapping["target_id"]].append(mapping)
+        return [rows[0] for _, rows in sorted(by_target.items()) if len(rows) == 1]
 
     def propose(self, candidate, *, event_id=None):
         identity = mapping_identity(candidate)
@@ -255,6 +287,28 @@ def verify_exposure_mapping(review, mapping, *, condition, exercise_id, definiti
 def _review_revision(value):
     if type(value) is not int or value < 1:
         raise TrainingError("映射审核须提供正整数基础修订号")
+
+
+def reusable_mapping(service, condition, bound_at, *, knowledge_root=".local/knowledge"):
+    """Reuse licensed approvals when physical conditions identify them uniquely."""
+    from contextlib import closing
+
+    from healthzip.knowledge.store import Libraries
+
+    if not condition.get("equipment_instance_id") or not condition.get("rom_protocol"):
+        return None
+    review = AnatomyReview(service)
+    if not review.revision():
+        return None
+    try:
+        with closing(Libraries(knowledge_root, readonly_sources=True)) as library:
+            rows = review.applicable(service._anatomy_condition(condition), cutoff_time=bound_at,
+                                     source_library=library)
+    except (OSError, sqlite3.Error):
+        return None
+    if not rows:
+        return None
+    return rows[0] if len(rows) == 1 else {"participations": rows}
 
 
 def bind_mapping(service, mapping, condition, bound_at, *, historical=False, from_plan=False):

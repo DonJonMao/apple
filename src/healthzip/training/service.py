@@ -1158,14 +1158,19 @@ class TrainingService:
         bound_at=None,
         preserve_anatomy_time=False,
         anatomy_from_plan=False,
+        reuse_approved_anatomy=False,
     ):
-        from .anatomy import assert_mapping_version, bind_mapping
+        from .anatomy import assert_mapping_version, bind_mapping, reusable_mapping
         from .mapping_contract import is_versioned_mapping
         snapshot = self._condition(exercise_id, condition, version)
         mapping = reviewed_anatomy_snapshot
         if mapping is None:
             mapping = condition.get("reviewed_anatomy_snapshot")
         snapshot.pop("reviewed_anatomy_snapshot", None)
+        if reuse_approved_anatomy:
+            snapshot["anatomy_adoption_origin"] = "approved_for_recorded_conditions"
+            if mapping is None:
+                mapping = reusable_mapping(self, snapshot, bound_at)
         if is_versioned_mapping(mapping) and not preserve_anatomy_time:
             snapshot = self._anatomy_condition(snapshot)
         frozen_mapping = bind_mapping(self, mapping, snapshot, bound_at or timestamp(),
@@ -3124,12 +3129,24 @@ class TrainingService:
                 if not row.get("deleted_at")
             ):
                 raise TrainingError("已有执行记录的测量条件不可覆盖；请使用替换动作建立新条件")
-            from .anatomy import freeze_mapping
+            from .anatomy import (
+                assert_mapping_version,
+                bind_mapping,
+                freeze_mapping,
+                reusable_mapping,
+            )
             from .mapping_contract import is_versioned_mapping
 
             mapping = old.get("reviewed_anatomy_snapshot")
             snapshot = dict(normalized)
-            if is_versioned_mapping(mapping):
+            if old["condition"].get("anatomy_adoption_origin") == "approved_for_recorded_conditions":
+                snapshot["anatomy_adoption_origin"] = "approved_for_recorded_conditions"
+                mapping = reusable_mapping(self, snapshot, now)
+                if mapping is not None:
+                    snapshot = self._anatomy_condition(snapshot)
+                    mapping = bind_mapping(self, mapping, snapshot, now, from_plan=True)
+                    assert_mapping_version(self.conn, self.user_id, mapping)
+            elif is_versioned_mapping(mapping):
                 snapshot = self._anatomy_condition(snapshot)
                 freeze_mapping(mapping, old["catalog_id"], old["definition_version"], now,
                                preserve_time=True, condition=snapshot)

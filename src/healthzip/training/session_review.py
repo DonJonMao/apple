@@ -10,7 +10,7 @@ from zoneinfo import ZoneInfo
 from healthzip.science.contracts import canonical_hash, instant
 
 from .schema import EVENT_SESSION_SQL
-from .semantics import TrainingError, timestamp
+from .semantics import TrainingError, json_text, timestamp
 from .service import TrainingService
 
 VERSION = "session-pretraining-review-1.0.0"
@@ -360,7 +360,7 @@ def review_state(repo, session_id, *, knowledge_root=".local/knowledge", context
 
 def capture_request(repo, session_id, *, expected_plan_revision=None, request_id, refresh=False,
                     knowledge_root=".local/knowledge", timezone_name="Asia/Shanghai", context_id=None,
-                    window_days=30):
+                    window_days=30, focus_preferences=None):
     """Record one cutoff at the entry point before a worker consumes any facts."""
     cutoff = timestamp()
     ZoneInfo(timezone_name)
@@ -370,6 +370,12 @@ def capture_request(repo, session_id, *, expected_plan_revision=None, request_id
         raise TrainingError("整场回顾计划修订无效")
     if type(refresh) is not bool or type(window_days) is not int or window_days < 1:
         raise TrainingError("回顾参数无效")
+    if focus_preferences is not None and not isinstance(focus_preferences, dict):
+        raise TrainingError("回顾关注偏好须为空或 JSON 对象")
+    try:
+        preferences = json.loads(json_text(focus_preferences))
+    except (TypeError, ValueError):
+        raise TrainingError("回顾关注偏好须为空或 JSON 对象") from None
     svc = TrainingService(repo)
     session = svc._session(session_id)
     identity = _identity(session)
@@ -378,6 +384,8 @@ def capture_request(repo, session_id, *, expected_plan_revision=None, request_id
     payload = {"request_id": request_id, "expected_plan_revision": expected_plan_revision,
                "refresh": refresh, "knowledge_root": root, "timezone_name": timezone_name,
                "context_id": context_id, "window_days": window_days}
+    if preferences is not None:
+        payload["focus_preferences"] = preferences
 
     def apply(_, __, ___):
         current = svc.get_session(session["id"])
@@ -432,7 +440,8 @@ def _decision(svc, session, request, at):
     latest = _latest_review(svc, session)
     if (latest and _usable(latest, revision, dependencies, context_id, root)
             and latest["timezone_name"] == request["timezone_name"]
-            and latest["window_days"] == request["window_days"]) and (
+            and latest["window_days"] == request["window_days"]
+            and latest.get("focus_preferences") == request.get("focus_preferences")) and (
             not request["refresh"] or latest["review_id"] != request["previous_review_id"]):
         return {**_state("ready", revision), "review_id": latest["review_id"]}
     return None
@@ -488,6 +497,7 @@ def issue_review(repo, request, *, build=None):
                     "cutoff_time": request["cutoff_time"], "generated_at": generated_at,
                     "knowledge_root": request["knowledge_root"], "context_id": request["context_id"],
                     "timezone_name": request["timezone_name"], "window_days": request["window_days"],
+                    "focus_preferences": request.get("focus_preferences"),
                     "dependencies": dependencies}
         return {**_state("stale" if stale else "ready", request["plan_revision"], review=envelope,
                          previous_review_id=issue_id if stale else None), "review_id": issue_id}

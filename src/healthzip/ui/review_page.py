@@ -113,6 +113,20 @@ def report_history_labels(rows, timezone_name):
     return labels
 
 
+def _set_history_report(state_key, report_id=None):
+    from healthzip.ui.phase4_report import REPORT_LOCATION_PARAMS
+
+    query = {name: st.query_params.get_all(name) for name in st.query_params
+             if name != "report" and name not in REPORT_LOCATION_PARAMS}
+    if report_id is None:
+        st.session_state.pop(state_key, None)
+    else:
+        st.session_state[state_key] = report_id
+        st.session_state.pop("report_navigation:history:" + report_id, None)
+        query["report"] = report_id
+    st.query_params.from_dict(query)
+
+
 def _history(repo):
     from healthzip.ui.phase4_report import render_frozen_workspace
     from healthzip.workflows.report_catalog import report_history_page
@@ -127,11 +141,6 @@ def _history(repo):
 
     def set_page(page):
         filters["page"] = page
-
-    def open_saved(report_id):
-        st.session_state[state_key] = report_id
-        st.query_params["report"] = report_id
-        st.query_params.pop("day", None)
 
     with st.expander("已保存的复盘"):
         query = st.text_input("搜索冻结复盘正文", key=filter_key + ":query", on_change=reset_page)
@@ -155,7 +164,7 @@ def _history(repo):
             following.button("下一页报告", key=filter_key + ":next", disabled=found["page"] >= found["page_count"],
                              on_click=set_page, args=(found["page"] + 1,))
             selected = st.selectbox("历史复盘", list(labels), format_func=labels.get)
-            st.button("打开这份复盘", on_click=open_saved, args=(selected,))
+            st.button("打开这份复盘", on_click=_set_history_report, args=(state_key, selected))
         else:
             st.caption("没有符合条件的已保存复盘。")
     identity = st.query_params.get("report") or st.session_state.get(state_key)
@@ -192,12 +201,7 @@ def render_review(repo, *, timezone_name="Asia/Shanghai"):
         return
     opened_key = "opened_report:" + str(repo.path.resolve())
     if st.session_state.get(opened_key) or st.query_params.get("report"):
-        def close_saved():
-            st.session_state.pop(opened_key, None)
-            st.query_params.pop("report", None)
-            st.query_params.pop("day", None)
-
-        st.button("返回当前周期复盘", key="close_saved_report", on_click=close_saved)
+        st.button("返回当前周期复盘", key="close_saved_report", on_click=_set_history_report, args=(opened_key,))
         _history(repo)
         return
     if section == "训练日":

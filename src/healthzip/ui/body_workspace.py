@@ -74,6 +74,8 @@ def _source_selection(repo, section, sources):
 def _special_detail(repo, section, scope, timezone_name):
     from healthzip.analytics.workspaces import analyze_workspace
     arguments = {key: scope[key] for key in ("period", "window_days", "window_start", "cutoff_time") if scope[key] is not None}
+    if section == "睡眠" and scope["window_start"] is not None:
+        arguments["sleep_window_end"] = arguments.pop("cutoff_time")
     analysis = analyze_workspace(repo, section, timezone_name=timezone_name, **arguments)
     sources = set()
     for metric in analysis.get("workspace_scope", {}).get("metrics", {}).values():

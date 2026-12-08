@@ -163,9 +163,12 @@ def _answer_revision(w, claim):
 
 
 def review_claim(w, claim, review):
+    from .measurement_reliability import reviewed_contract
+
     _review(review)
     if not all(claim.get(key) for key in ("claim_id", "version", "statement", "scope", "limitations", "evidence_links")):
         raise ValueError("claim identity, statement, scope, limits and exact evidence required")
+    reviewed_contract(claim, review)
     _spans(w, claim["evidence_links"], numeric=claim.get("numeric", False))
     _answer_relations(claim)
     _answer_revision(w, claim)

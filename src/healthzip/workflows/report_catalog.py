@@ -9,16 +9,41 @@ from zoneinfo import ZoneInfo
 from healthzip.science.contracts import canonical_hash, instant
 
 KINDS = {"strength": "力量", "body": "身体", "activity": "运动"}
-PERFORMANCE = {"progressing_signal": "改善信号", "declining_signal": "下降信号",
-               "no_clear_change": "未见明确变化", "possible_plateau_supported": "可能平台期（证据支持）",
+PERFORMANCE = {"progressing_signal": "可比表现观察改善", "declining_signal": "可比表现观察下降",
+               "no_clear_change": "可比表现未见明确变化", "possible_plateau_supported": "可能平台期（有条件的模型结果）",
                "insufficient_data": "覆盖不足", "possible_plateau_unconfirmed": "平台期未确认"}
+TARGET_PERFORMANCE = {
+    "single_exercise_only": "仅有一个动作的历史", "single_comparable_exercise": "多个动作中仅一个可比",
+    "concordant_improvement": "多动作观察改善方向一致",
+    "concordant_observed_decline": "多动作观察值均下降，持续性依据不足",
+    "declining_signal": "多动作有持续下降信号（有条件的模型结果）",
+    "insufficient_coverage": "比较覆盖不足", "heterogeneous": "各动作表现分化",
+    "concordant_no_clear_change": "未见明确的共同变化", "target_assignment_ambiguous": "目标归属待核对",
+}
 EVIDENCE = {"descriptive": "保留原值", "insufficient": "比较依据不足", "available": "可比记录",
             "unavailable": "未保存证据", "partial": "部分覆盖", "applicable": "适用的可靠性依据",
-            "unresolved": "可靠性待核对", "model_conditional": "有条件的模型结果",
+            "unresolved": "缺少同协议误差依据", "model_conditional": "有条件的模型结果",
             "insufficient_comparable_workouts": "可比运动记录不足"}
 LEGACY_LIMITATION = "历史报告仅能读取当时保存的原组或样本。未保存的条件、目标与原值不从当前记录补入。"
 DAY_LEGACY_LIMITATION = "该版训练日未保存完整的原始明细。"
 DAY_DIRECTORY_VERSION = 4
+
+
+def performance_series_reading(series):
+    direction = series.get("description", {}).get("direction")
+    if direction is None:
+        return None
+    observed = {"increase": "观察值上升", "decrease": "观察值下降", "mixed": "观察值有升有降",
+                "unchanged": "多次可比训练未见明确进步", "insufficient_data": "可比日期不足"}
+    difference = series.get("measurement_error_comparison") or {}
+    error = {"exceeds": "首末变化超过重复性界限", "within": "首末变化在重复性界限内"}
+    model = (series.get("model_conditional_trend") or {}).get("classification")
+    practical = {"material_progress": "达到预设实际意义范围的改善标准", "decline": "达到预设实际意义范围的下降标准",
+                 "no_material_change_candidate": "模型区间落在预设等效范围内", "uncertain": "实际意义尚不确定"}
+    missing_error = ("缺少可用的两次测量重复性界限" if series.get("reliability_status") == "applicable"
+                     else EVIDENCE["unresolved"])
+    return (observed[direction], error.get(difference.get("status"), missing_error),
+            practical.get(model, "实际意义依据不足"))
 
 
 def _date_range(date_from, date_to):
@@ -491,16 +516,18 @@ def build_report_finding_links(multi):
 
     strength = {str(series["series_id"]): series for series in multi.get("strength", [])}
     body = {str(series["series_id"]): series for series in multi.get("body", [])}
+    index = {**strength, **body}
     groups = multi.get("reading_strength_groups") or [
         {"statement": series.get("summary"), "series_ids": [identity]} for identity, series in strength.items()]
+    targets = (multi.get("training_report_summary") or {}).get("findings", [])
+    groups = [*groups[:1], *targets, *groups[1:]] if groups else targets
     groups = [*groups, *({"statement": series.get("summary"), "series_ids": [identity]} for identity, series in body.items())]
     links = []
     for group in groups:
         statement = group.get("statement")
-        identities = [identity for identity in group.get("series_ids", []) if identity in strength or identity in body]
+        identities = [identity for identity in group.get("series_ids", []) if identity in index]
         if not statement or not identities:
             continue
-        index = {**strength, **body}
         # The strength statement's representative position is first, the same
         # position used by strength_findings. It supplies exact drilldown.
         first = index[identities[0]].get("points", [])
@@ -508,8 +535,23 @@ def build_report_finding_links(multi):
         chosen = max(points or first, key=lambda p: (p.get("occurred_at") or p.get("observed_at") or p.get("date") or "", str(p.get("session_id"))), default={})
         refs = _record_refs(chosen)
         labels = {identity: _series_directory_label(index[identity]) for identity in identities}
-        links.append({"statement": statement, "series_ids": identities, "series_labels": labels, "date": chosen.get("date"),
-                      "session_id": chosen.get("session_id"), "record_ref": refs[0] if refs else None})
+        link = {"statement": statement, "series_ids": identities, "series_labels": labels, "date": chosen.get("date"),
+                "session_id": chosen.get("session_id"), "record_ref": refs[0] if refs else None}
+        if bounds := group.get("current_window"):
+            start, until = instant(bounds["start"]), instant(bounds["observed_end"])
+            locations = {}
+            for identity in identities:
+                current = [(instant(at), p) for p in index[identity]["points"]
+                           if (at := p.get("occurred_at") or p.get("event_end")) and start <= instant(at) < until
+                           and _record_refs(p)]
+                if current:
+                    _, point = max(current, key=lambda row: row[0])
+                    locations[identity] = {"date": point.get("date"), "session_id": point.get("session_id"),
+                                           "record_ref": _record_refs(point)[0]}
+            if locations:
+                ordered = [sid for sid in identities if sid in locations]
+                link.update(locations[ordered[0]], series_ids=ordered, series_locations=locations)
+        links.append(link)
     return links
 
 

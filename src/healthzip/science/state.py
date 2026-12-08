@@ -293,11 +293,12 @@ def daily_values(rows: list[dict], canonical: str, zone_name: str) -> dict:
         if value is None:
             continue
         conditions = record_conditions(row)
-        if canonical == "hrv_sdnn_ms" and str(conditions["metric_identity"]["value"] or "SDNN").upper() != "SDNN":
+        hrv = {"hrv_sdnn_ms": "SDNN", "hrv_rmssd_ms": "RMSSD"}.get(canonical)
+        if hrv and str(conditions["metric_identity"]["value"] or hrv).upper() != hrv:
             continue
         end = row.get("_event_end") or row.get("event_end") or row.get("end_utc")
         day = instant(end).astimezone(zone).date().isoformat()
-        key = physiology_stream_key(row) if canonical in {"hrv_sdnn_ms", "resting_heart_rate_bpm"} else stream_key(row)
+        key = physiology_stream_key(row) if hrv or canonical == "resting_heart_rate_bpm" else stream_key(row)
         streams[key][day].append((value, {**row, "_numeric_provenance": numeric, "_conditions": conditions}))
     output = {}
     for key, days in streams.items():
@@ -306,7 +307,7 @@ def daily_values(rows: list[dict], canonical: str, zone_name: str) -> dict:
             primary = [(v, r) for v, r in items if r.get("is_primary") is True]
             # SDNN always describes a typical recorded sample that day. A primary
             # flag cannot give one opportunistic sample extra statistical weight.
-            value = median(v for v, _ in items) if canonical == "hrv_sdnn_ms" or len(primary) != 1 else primary[0][0]
+            value = median(v for v, _ in items) if hrv or len(primary) != 1 else primary[0][0]
             observations = []
             for numeric, row in items:
                 end = row.get("_event_end") or row.get("event_end") or row.get("end_utc")
@@ -328,7 +329,7 @@ def daily_values(rows: list[dict], canonical: str, zone_name: str) -> dict:
                     "available_at": row.get("available_at"), "conditions": row["_conditions"]})
             points.append({"date": day, "value": value, "n": len(items),
                 "source_ids": [r.get("_source_id", r.get("id")) for _, r in items], "protocol": list(key),
-                "statistic_kind": "median" if canonical == "hrv_sdnn_ms" or len(primary) != 1 else "explicit_primary_record",
+                "statistic_kind": "median" if hrv or len(primary) != 1 else "explicit_primary_record",
                 "aggregation_unit": "local_day", "statistics_version": PHYSIOLOGY_VERSION,
                 "observations": observations, "conditions": observations[0]["conditions"],
                 "numeric_provenance": [r["_numeric_provenance"] for _, r in items]})

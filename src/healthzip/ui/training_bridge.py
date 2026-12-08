@@ -136,6 +136,13 @@ def _session(svc, identity):
         item["thumbnail"], item["media"] = _media(svc, item["catalog_id"])
         item["load_label"] = LOAD_LABELS.get(item["condition"].get("load_basis"), "口径待确认")
         item["equipment_label"] = EQUIPMENT_LABELS.get(item["exercise"].get("equipment_type"), "其他／待确认")
+        mapping = item.get("reviewed_anatomy_snapshot") or {}
+        item["mapping_targets"] = [
+            {"label": _review_registry_labels()["muscles"].get(row["target_id"], "已审核目标"),
+             "version": row["mapping_version"]}
+            for row in mapping.get("participations", [mapping])
+            if row.get("target_id") and row.get("mapping_version") and row.get("review_status") == "approved"
+        ]
         item["completed_sets"] = 0 if session.get("deleted_at") else sum(
             row.get("completion_state") == "completed" and not row.get("deleted_at")
             for row in item["sets"]
@@ -340,6 +347,26 @@ def _session_body_reading(review):
                 if reference and reference["current_date"] == point["date"]:
                     center = format_measurement(reference["baseline_median"], card["unit"])
                     observation["description"] += f" · 本人此前 {reference['baseline_daily_n']} 个记录日中位数 {center}"
+                    observation["baseline"] = {**reference, "status": "available"}
+                elif key in {"STATE-RHR", "STATE-SDNN"}:
+                    saved = next((row for row in references if row["stream"] == stream), {})
+                    observation["baseline"] = {**saved,
+                        "status": "unknown_protocol" if not all(point["protocol"]) or
+                        not saved.get("protocol_known") else "insufficient_same_stream_days"}
+    additional = (review.get("body") or {}).get("review_baselines")
+    if additional is not None:
+        for key, title, unit, rows in (
+            ("STATE-SLEEP-MAIN", "向前 24 小时内已确认的主睡眠", "min", [additional["main_sleep"]]),
+            ("STATE-RMSSD", "心率变异性 RMSSD", "ms", additional["rmssd"]),
+        ):
+            cards.append({"metric_id": key, "title": title, "unit": unit,
+                "observations": [{"value": row["value"], "at": row.get("at") or row["date"],
+                    "description": " · ".join(str(part or "未记录") for part in row["protocol"]),
+                    "baseline": row} for row in rows if row.get("value") is not None],
+                "source_record_ids": [ref for row in rows for ref in row.get("current_source_ids", ())],
+                "cutoff_time": review.get("cutoff_time"),
+                "missing_reason": rows[0]["status"] if rows and rows[0].get("value") is None else
+                                  "metric_not_available" if not rows else None})
     return cards
 
 
@@ -371,11 +398,13 @@ def _session_review_reading(repo, session, state):
                 "status", "latest_session", "records", "limitations", "reason_codes",
             ) if key in history}}
             if permission != "permitted":
-                action.update(groups=[], daily_decisions={}, rule_authority={})
+                action.update(groups=[], daily_decisions={}, rule_authority={}, comparison_trajectories=[])
             actions.append(action)
         coverage = value.get("muscle_coverage") if permission == "permitted" else None
         return {**value, "actions": actions, "body_reading": _session_body_reading(value),
-                "muscle_coverage": coverage, "reading_permission": permission,
+                "muscle_coverage": coverage,
+                "target_performance": value.get("target_performance") if permission == "permitted" else None,
+                "reading_permission": permission,
                 "labels": _review_registry_labels()}
 
     job = state.get("session_review_job_public") or {}
@@ -498,12 +527,14 @@ def _add_exercises(svc, payload, event_id):
                 candidate = json.loads(previous[0])
                 if candidate.get("load_basis_confirmed") is True:
                     condition = candidate
+                    condition.pop("reviewed_anatomy_snapshot", None)
             instance_id = _event(eid, f"exercise:{index}")
             # As in TrainingService.start_session, all rows of this single
             # atomic operation share its visibility timestamp. Nested public
             # mutations would have later timestamps than the parent snapshot.
             svc._insert_exercise(current["id"], instance_id, exercise_id, condition,
-                {}, position + index, exercise["definition_version"], bound_at=now)
+                {}, position + index, exercise["definition_version"], bound_at=now,
+                anatomy_from_plan=True, reuse_approved_anatomy=True)
             svc._insert_set(instance_id, _event(eid, f"blank:{index}"), {}, {}, now)
             existing.add(exercise_id)
             added.append(instance_id)

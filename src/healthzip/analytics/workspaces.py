@@ -123,11 +123,11 @@ def latest_observation_dates(repo, timezone_name="Asia/Shanghai", *, cutoff_time
         compute, dependencies=dependencies, max_age_seconds=None if cutoff_time else WORKSPACE_CACHE_SECONDS)
 
 
-def _body_snapshot(repo, cutoff, start, canonical_types, *, source_filter=None, timings=None):
+def _body_snapshot(repo, cutoff, start, canonical_types, *, source_filter=None, timings=None, visible_at=None):
     records, counts = [], {}
     tables = ["health_sample"] + (["body_measurement"] if "body_mass_kg" in canonical_types else [])
     for table in tables:
-        selected = _cached_source_rows(repo, table, canonical_types, start, cutoff, timings)
+        selected = _cached_source_rows(repo, table, canonical_types, start, cutoff, timings, visible_at=visible_at)
         counts[table] = len(selected)
         for original in selected:
             row = dict(original)
@@ -144,7 +144,7 @@ def _body_snapshot(repo, cutoff, start, canonical_types, *, source_filter=None, 
                      "revision_policy": "latest_visible_before_type_and_support_filter"}
 
 
-def _cached_source_rows(repo, table, canonical_types, start, cutoff, timings=None):
+def _cached_source_rows(repo, table, canonical_types, start, cutoff, timings=None, *, visible_at=None):
     """Reuse sparse source-month reads when switching comparison ranges/filters.
 
     Exact as-of visibility remains part of each key. Month boundaries are query
@@ -154,8 +154,9 @@ def _cached_source_rows(repo, table, canonical_types, start, cutoff, timings=Non
     """
     if start >= cutoff:
         return []
+    visible_at = (visible_at or cutoff).isoformat()
     if "heart_rate_bpm" in canonical_types or "vo2_max_ml_kg_min" in canonical_types:
-        return samples_as_of(repo, cutoff.isoformat(), table, window_start=start.isoformat(),
+        return samples_as_of(repo, visible_at, table, window_start=start.isoformat(),
             window_end=cutoff.isoformat(), canonical_types=list(canonical_types), timings=timings)
     cursor = start.astimezone(timezone.utc).replace(day=1, hour=0, minute=0, second=0, microsecond=0)
     dependencies = [(table, kind) for kind in canonical_types]
@@ -165,7 +166,7 @@ def _cached_source_rows(repo, table, canonical_types, start, cutoff, timings=Non
         following = (cursor.replace(day=28) + timedelta(days=4)).replace(day=1)
         end = min(following, cutoff)
         bounds = {"start": cursor.isoformat(), "end": end.isoformat(),
-                  "cutoff": cutoff.isoformat(), "table": table, "types": sorted(canonical_types)}
+                  "cutoff": visible_at, "table": table, "types": sorted(canonical_types)}
         def query(bounds=bounds):
             return samples_as_of(repo, bounds["cutoff"], table,
                 window_start=bounds["start"], window_end=bounds["end"],
@@ -274,7 +275,7 @@ def _ordinary_heart_observations(records, start, cutoff, zone, *, display_limit=
 
 def analyze_workspace(repo, workspace, window_days=30, timezone_name="Asia/Shanghai", cutoff_time=None,
                       *, period=None, window_start=None, source_filter=None, baseline_days=DEFAULT_BASELINE_DAYS,
-                      comparison_start=None, comparison_end=None):
+                      comparison_start=None, comparison_end=None, sleep_window_end=None):
     """Read only the page's scientific dependencies, using one committed snapshot.
 
     Ordinary browsing never initializes training, persists analysis, runs RAG or
@@ -299,6 +300,13 @@ def analyze_workspace(repo, workspace, window_days=30, timezone_name="Asia/Shang
         cutoff = instant(cached(repo, "body-request-clock-1",
             {"workspace": workspace, "timezone": timezone_name, "date": cutoff.astimezone(zone).date().isoformat()},
             lambda: cutoff.isoformat(), dependencies=dependencies, max_age_seconds=WORKSPACE_CACHE_SECONDS))
+    visible_at = cutoff
+    # A retrospective sleep search uses the currently visible revisions of
+    # events in the selected dates. Explicit as-of analyses keep their cutoff.
+    if sleep_window_end is not None:
+        if workspace != "睡眠":
+            raise ValueError("sleep_window_end_requires_sleep_workspace")
+        cutoff = min(visible_at, instant(sleep_window_end))
     start, cutoff = workspace_window(cutoff, timezone_name, period=period,
                                      window_days=window_days, window_start=window_start)
     if start > cutoff:
@@ -317,13 +325,14 @@ def analyze_workspace(repo, workspace, window_days=30, timezone_name="Asia/Shang
         previous_start = (local_start - timedelta(days=1)).replace(day=1)
         previous = {"start": previous_start.isoformat(),
                     "end": min(previous_start + (cutoff.astimezone(zone)-local_start), previous_end).isoformat()}
-    comparisons = (comparison_windows(Window(start.isoformat(), cutoff.isoformat(), cutoff.isoformat(), timezone_name),
+    comparisons = (comparison_windows(Window(start.isoformat(), cutoff.isoformat(), visible_at.isoformat(), timezone_name),
                    previous=previous, baseline_days=baseline_days) if start < cutoff else None)
     source_filter = tuple(sorted(source_filter or ()))
     arguments = {"scope_version": SCOPE_VERSION, "workspace": workspace, "window_days": int(window_days),
                  "period": period, "window_start": window_start, "source_filter": source_filter,
                  "baseline_days": baseline_days, "comparison_start": comparison_start, "comparison_end": comparison_end,
                  "timezone": timezone_name, "cutoff": cutoff.isoformat(),
+                 "visible_at": visible_at.isoformat(),
                  "cutoff_mode": "explicit" if cutoff_time else "auto"}
 
     for _ in range(2):
@@ -340,7 +349,7 @@ def analyze_workspace(repo, workspace, window_days=30, timezone_name="Asia/Shang
                 query_start = min(query_start - timedelta(days=1), cutoff-timedelta(hours=24))
             scientific_types = tuple(kind for kind in canonical_types if kind != "heart_rate_bpm")
             records, plan = _body_snapshot(repo, cutoff, query_start, scientific_types,
-                                          source_filter=source_filter, timings=timings)
+                                          source_filter=source_filter, timings=timings, visible_at=visible_at)
             ordinary = {}
             ordinary_latest = None
             if "heart_rate_bpm" in canonical_types and start < cutoff:
@@ -364,7 +373,12 @@ def analyze_workspace(repo, workspace, window_days=30, timezone_name="Asia/Shang
                 for row in subjective:
                     records.append({**row, "record_kind": "subjective_log", "id": f"subjective_log:{row['id']}",
                         "event_start": row.get("observed_at"), "event_end": row.get("observed_at")})
-            metrics = {identity: evaluate(identity, records, cutoff_time=cutoff.isoformat(),
+            recent_sleep = records
+            if visible_at > cutoff and start < cutoff:
+                recent_sleep, _ = _body_snapshot(repo, visible_at, visible_at - timedelta(hours=24),
+                    scientific_types, source_filter=source_filter, timings=timings)
+            metrics = {identity: evaluate(identity, recent_sleep if identity == "STATE-SLEEP-24H" else records,
+                       cutoff_time=visible_at.isoformat(),
                        window_start=start.isoformat(), window_end=cutoff.isoformat(), context=context)
                        for identity in metric_ids} if start < cutoff else {}
             if workspace in {"心率", "心率 / HRV"} and start < cutoff:
@@ -372,7 +386,7 @@ def analyze_workspace(repo, workspace, window_days=30, timezone_name="Asia/Shang
                     window_start=start.isoformat(), window_end=cutoff.isoformat(), context=context)
             scope = {"scope_version": SCOPE_VERSION, "workspace": workspace, "full_analysis": False,
                      "canonical_types": list(canonical_types), "metric_ids": list(metric_ids), "period": period,
-                     "metrics": metrics, "comparisons": {key: value["comparison"] for key, value in metrics.items() if "comparison" in value}, "cutoff_time": cutoff.isoformat(), "cutoff_mode": arguments["cutoff_mode"],
+                     "metrics": metrics, "comparisons": {key: value["comparison"] for key, value in metrics.items() if "comparison" in value}, "cutoff_time": visible_at.isoformat(), "cutoff_mode": arguments["cutoff_mode"],
                      "window_start": start.isoformat(), "window_end": cutoff.isoformat(), "timezone": timezone_name,
                      "data_version": data_version, "query_plan": plan, "source_filter": list(source_filter),
                      "latest_observed_at": max([row["event_end"] for row in page_records
@@ -394,7 +408,7 @@ def analyze_workspace(repo, workspace, window_days=30, timezone_name="Asia/Shang
                 return {**output, "heart": {"cards": []}, "sleep": {"nights": []},
                         "weight": {"daily": []}, "vo2": {"points": [], "observations": []}}
             if not page_records:
-                historical = [latest_visible_source(repo, table, cutoff.isoformat(),
+                historical = [latest_visible_source(repo, table, visible_at.isoformat(),
                     canonical_types=canonical_types, before=start.isoformat(), sources=source_filter)
                     for table in (["health_sample", "body_measurement"] if "body_mass_kg" in canonical_types else ["health_sample"])]
                 scope["latest_historical_observation_at"] = max((row.get("end_utc") or row.get("measured_at")

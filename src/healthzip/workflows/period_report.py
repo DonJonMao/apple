@@ -36,7 +36,7 @@ BODY = ("STATE-SLEEP-MAIN", "STATE-SLEEP-24H", "STATE-SLEEP-COVERAGE", "STATE-SL
         "ENERGY-RECORD-COVERAGE", "ENERGY-IDENTIFIABILITY")
 
 
-REPORT_VERSION = "joint-period-report-4.10.0"
+REPORT_VERSION = "joint-period-report-4.11.0"
 
 
 def _fast_json_compatible(value):
@@ -1082,6 +1082,11 @@ def render_report(repo, report, *, runs=None):
         "## " + REPORT_SECTIONS[0], ""]
     findings = multi.get("findings") or ["本期可比记录不足；以下保留已有的实际日期、数值与覆盖。"]
     lines.extend("- " + str(text) for text in findings)
+    training_summary = multi.get("training_report_summary") or {}
+    if training_summary.get("training"):
+        lines += ["", "### 本期肌群与动作覆盖", "", *("- " + line for line in training_summary["training"])]
+    if training_summary.get("monthly"):
+        lines += ["", "### 各月训练量与频率", "", *("- " + line for line in training_summary["monthly"])]
     declaration = report.get("declaration") or {}
     if declaration.get("status"):
         lines.append(declaration["limitation"])
@@ -1098,6 +1103,8 @@ def render_report(repo, report, *, runs=None):
     if (current.get("selection_context") or {}).get("sleep_selection"):
         lines += ["睡眠口径区别：已明确保存且仍有效的逐夜主睡眠选择用于训练配对；身体多期比较按同来源记录事件结束日期，使用底层有效日值。所选片段、前24小时总量与当地日总量分别冻结和阅读，不把午睡并作前一整晚。"]
     lines += ["", "## " + REPORT_SECTIONS[3], ""]
+    if training_summary.get("explanations"):
+        lines += ["### 本期训练背景与反例", "", *("- " + line for line in training_summary["explanations"]), ""]
     lines += _sleep_strength_lines(multi, report.get("sleep_strength_evidence") or {})
     context = multi.get("context") or {}
     observations = context.get("summary") or context.get("statements") or context.get("observations") or []
@@ -1133,6 +1140,8 @@ def render_report(repo, report, *, runs=None):
     if evidence_states & {"not_configured", "service_failure", "no_applicable_sources", "conflicting", "partial_conflict"}:
         lines.append("部分问题未取得当前适用且可用的已审核资料；实际记录、比较及缺失配对仍保留。撤销、冲突与未命中原因见冻结依据，不能据此补推个人原因。")
     lines += ["", "## " + REPORT_SECTIONS[4], "", str(multi.get("focus") or "下次查看同条件记录的实际值与日期，确认目前观察是否再次出现。")]
+    if training_summary.get("focus"):
+        lines.append(training_summary["focus"])
     focus_fact = multi.get("focus_fact") or {}
     if focus_fact.get("fact_id"):
         lines.append("本项对应上述实际记录；页面可直接打开这些冻结场次，原组引用保留于明细。")

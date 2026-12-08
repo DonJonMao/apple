@@ -3,12 +3,14 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 
 FORMAT = "report-multi-period-members-1"
 PART_KIND = "report-multi-period-part"
 PART_BYTES = 8 * 1024 * 1024
 MONOLITHIC_BYTES = 32 * 1024 * 1024
 BATCH_ITEMS = 1024
+_COERCED_KEY = re.compile(rb'"(?:-?[0-9]+(?:\.[0-9]+)?(?:e[+-]?[0-9]+)?|false|true|null|NaN|-?Infinity)":')
 
 
 def _canonical(value):
@@ -20,13 +22,33 @@ def _digest(encoded):
 
 
 def _wide(value, depth=2, width=BATCH_ITEMS):
-    if isinstance(value, dict):
+    kind = type(value)
+    if kind is dict:
         children = value.values()
-    elif isinstance(value, (list, tuple)):
+    elif kind is list or kind is tuple:
         children = value
     else:
-        return isinstance(value, str) and len(value) > PART_BYTES // 4
-    return len(children) > width or (depth > 0 and any(_wide(child, depth - 1, width) for child in children))
+        return kind is str and len(value) > PART_BYTES // 4
+    if len(children) > width:
+        return True
+    if depth > 0:
+        for child in children:
+            if _wide(child, depth - 1, width):
+                return True
+    return False
+
+
+def _encode_member(value):
+    # JSON may stringify mapping keys during encoding. Mixed types may fail to
+    # sort and numeric keys may sort in a different order from their text.
+    try:
+        encoded = _canonical(value)
+    except TypeError:
+        pass
+    else:
+        if not _COERCED_KEY.search(encoded):
+            return encoded
+    return _canonical(json.loads(json.dumps(value, ensure_ascii=False, separators=(",", ":"))))
 
 
 def _key(value):
@@ -56,11 +78,8 @@ def _index(kind, children, budget, store):
 def _save(value, budget, store):
     wide = _wide(value)
     if not wide:
-        original = json.dumps(value, ensure_ascii=False, separators=(",", ":"))
-        if len(original.encode()) <= budget:
-            # Normalize key types (notably integer body-source IDs) before
-            # hashing. An exported audit can then recheck the exact same bytes.
-            encoded = _canonical(json.loads(original))
+        encoded = _encode_member(value)
+        if len(encoded) <= budget:
             return {"reference": store(encoded), "sha256": _digest(encoded)}
     if isinstance(value, dict):
         if len(value) == 1 or (wide and len(value) <= BATCH_ITEMS):

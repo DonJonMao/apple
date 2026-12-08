@@ -177,7 +177,8 @@ def _equipment_as_of(repo, instance, cutoff, user_id):
 
 
 def prepare_action_review(repo, *, cutoff_time, knowledge_root=".local/knowledge", timezone_name="Asia/Shanghai",
-                          baseline_days=28, user_id="local", knowledge_signature_override=_READ_KNOWLEDGE_SIGNATURE):
+                          baseline_days=28, user_id="local", knowledge_signature_override=_READ_KNOWLEDGE_SIGNATURE,
+                          review_baselines=False):
     """Read one cutoff-visible body, profile and training fact set per request."""
     from healthzip.db.temporal_schema import samples_as_of
     from healthzip.training.daily_decisions import latest_symptom_reports
@@ -203,7 +204,7 @@ def prepare_action_review(repo, *, cutoff_time, knowledge_root=".local/knowledge
         "record_kind": "subjective_log"} for r in samples_as_of(repo, cutoff_time, "subjective_log")
         if r.get("observed_at") and instant(r["observed_at"]) <= cutoff])
     body = body_context(repo, cutoff_time, {"mode": "prospective", "timezone": timezone_name,
-                                           "baseline_days": baseline_days})
+                                           "baseline_days": baseline_days, "review_baselines": review_baselines})
     return {**session_review_history_facts(svc, cutoff_time=cutoff_time),
             "cutoff_time": cutoff_time, "timezone": timezone_name, "user_id": user_id,
             "body": body, "symptom_reports": symptom_reports, "knowledge_root": knowledge_root,

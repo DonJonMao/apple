@@ -226,15 +226,19 @@ def body_context(repo, cutoff_time, request, selection=None):
     time being described; product lookback is not a recovery threshold.
     """
     return report_value(repo, "body_context", [cutoff_time, request["mode"], request["timezone"],
-        request.get("baseline_days", 28), selection], lambda: _body_context(repo, cutoff_time, request, selection))
+        request.get("baseline_days", 28), selection, request.get("review_baselines", False)],
+        lambda: _body_context(repo, cutoff_time, request, selection))
 
 
 def _body_context(repo, cutoff_time, request, selection=None):
     cutoff = instant(cutoff_time)
     start = cutoff - timedelta(days=request.get("baseline_days", 28))
+    canonical_types = ["sleep_stage", "resting_heart_rate_bpm", "hrv_sdnn_ms", "body_mass_kg"]
+    if request.get("review_baselines"):
+        canonical_types.append("hrv_rmssd_ms")
     records, inherited = source_snapshot(repo, cutoff.isoformat(), window_start=start.isoformat(), window_end=cutoff.isoformat(),
         retrospective=request["mode"] == "retrospective",
-        canonical_types=["sleep_stage", "resting_heart_rate_bpm", "hrv_sdnn_ms", "body_mass_kg"], include_training=False,
+        canonical_types=canonical_types, include_training=False,
         source_filter=(selection or {}).get("source_filter", ()))
     context = {**inherited, "timezone": request["timezone"], "retrospective": request["mode"] == "retrospective"}
     if (selection or {}).get("primary_sleep_stream"):
@@ -259,7 +263,64 @@ def _body_context(repo, cutoff_time, request, selection=None):
     return {"metrics": metrics, "sleep_streams": [list(s) for s in sleep_streams],
             "cutoff_time": cutoff.isoformat(), "visibility": request["mode"],
             "baseline_days": request.get("baseline_days", 28),
-            "baseline_kind": "product_display_window_not_recovery_threshold"}
+            "baseline_kind": "product_display_window_not_recovery_threshold",
+            **({"review_baselines": _review_baselines(repo, visible, window, context)}
+               if request.get("review_baselines") else {})}
+
+
+def _review_baselines(repo, rows, window, context):
+    from zoneinfo import ZoneInfo
+
+    from healthzip.analytics.sleep_selection import saved_main_sleep_episodes
+    from healthzip.analytics.sleep_strength import _reference
+    from healthzip.science.state import daily_values, observed_sleep_episodes
+
+    cutoff = instant(window.cutoff_time).astimezone(ZoneInfo(window.timezone))
+    local_start = instant(window.start).astimezone(cutoff.tzinfo)
+    episodes, _ = saved_main_sleep_episodes(repo, rows, window, observed_sleep_episodes(rows, window))
+    recent = [row for row in episodes if cutoff - timedelta(hours=24) < instant(row["event_end"]) <= cutoff
+              and row["classification"] == "main" and not row.get("conflicts")]
+    if context.get("primary_sleep_stream"):
+        recent = [row for row in recent if row["protocol"] == list(context["primary_sleep_stream"])]
+    if len(recent) == 1:
+        episode = recent[0]
+        first = instant(episode["event_end"]).astimezone(cutoff.tzinfo).date()
+        days = max(0, (first - local_start.date()).days - int(local_start.time().isoformat() != "00:00:00"))
+        reference = _reference(episode, episodes, window.timezone, days)
+        points = reference.get("daily_points", [])
+        known = all(episode["protocol"]) and not str(episode["protocol"][0]).startswith("unknown_source:")
+        enough = episode["episode_complete"] is True and known and len(points) >= 2
+        sleep = {"status": "available" if enough else
+                 "incomplete_episode" if episode["episode_complete"] is not True else
+                 "unknown_protocol" if not known else "insufficient_same_stream_days",
+                 "value": episode["value"], "date": episode["date"], "at": episode["event_end"],
+                 "protocol": episode["protocol"], "current_source_ids": episode["source_record_ids"],
+                 "baseline_median": reference["value"] if enough else None,
+                 "baseline_dates": [point["date"] for point in points], "baseline_daily_n": len(points),
+                 "baseline_source_ids": [ref for point in points for ref in point["source_ids"]],
+                 "baseline_window": reference["window"], "baseline_window_days": reference["window_days"]}
+    else:
+        sleep = {"status": "ambiguous_main_sleep" if recent else "main_sleep_not_available"}
+    rmssd = []
+    for points in daily_values(rows, "hrv_rmssd_ms", window.timezone).values():
+        current = points[-1]
+        past = [point for point in points[:-1] if point["date"] > local_start.date().isoformat()
+                or point["date"] == local_start.date().isoformat() and local_start.time().isoformat() == "00:00:00"]
+        protocol = current["protocol"]
+        known = (all(protocol) and not str(protocol[0]).startswith("unknown_source:")
+                 and not str(protocol[2]).startswith("context:"))
+        sufficient = known and len(past) >= 2
+        rmssd.append({"status": "available" if sufficient else
+                      "unknown_protocol" if not known else "insufficient_same_stream_days",
+                      "value": current["value"], "date": current["date"], "protocol": protocol,
+                      "current_source_ids": current["source_ids"], "baseline_daily_n": len(past),
+                      "baseline_median": median(point["value"] for point in past) if sufficient else None,
+                      "baseline_dates": [point["date"] for point in past],
+                      "baseline_source_ids": [ref for point in past for ref in point["source_ids"]],
+                      "baseline_window": {"start": window.start, "end": current["date"]},
+                      "baseline_window_days": (instant(current["date"] + "T00:00:00+00:00").date()
+                                               - local_start.date()).days})
+    return {"main_sleep": sleep, "rmssd": rmssd}
 
 
 def pretraining_contexts(repo, points, request, selection=None):

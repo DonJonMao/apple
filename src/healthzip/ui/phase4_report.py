@@ -15,6 +15,7 @@ from healthzip.analytics.display_format import (
 
 _LAYERS = ("概览", "肌群与动作", "身体", "证据", "完整轨迹", "审计")
 _LABELS = {"day": "训练日", "week": "周报", "month": "月报"}
+REPORT_LOCATION_PARAMS = ("day", "series", "series_day", "session", "record")
 
 
 def _marker(**fields):
@@ -55,7 +56,7 @@ def _zoom(state, target):
 def _open_frozen_link(report, state):
     if st.query_params.get("report") != report["report_id"]:
         return
-    incoming = tuple(st.query_params.get(name) for name in ("day", "series", "series_day", "session", "record"))
+    incoming = tuple(st.query_params.get(name) for name in REPORT_LOCATION_PARAMS)
     if state.get("seen_link") == incoming:
         return
     state["seen_link"] = incoming
@@ -221,7 +222,7 @@ def _calendar_days(repo, report, state, key, *, body_only=False, standalone=Fals
             with st.expander(f"核对运动原记录 · {source}"):
                 _marker(report_record_ref=row["record_id"], report_record_revision=row.get("source_revision_id"))
                 _activity_record(row, zone, {}, {})
-    _exposure(detail.get("exposure") or {})
+    _exposure(detail.get("exposure") or {}, sessions=sessions, zone=zone, key=key + ":" + day)
     if detail.get("recent_exposure"):
         with st.expander("近期已记录的肌群暴露"):
             _exposure(detail["recent_exposure"])
@@ -495,7 +496,16 @@ def _work_record(row, zone):
         st.caption("原计划 " + _plan_values(row["planned"]))
 
 
-def _exposure(value):
+EXPOSURE_ROLE_LABELS = {
+    "direct": "直接", "indirect": "间接", "context_only": "仅作背景", "not_applicable": "明确不适用",
+    "unknown": "已标记未知", "condition_pending": "条件待核对", "other_target": "已有其他目标的映射",
+    "unmapped": "尚未映射", "unresolved": "无法核实",
+}
+
+
+def _exposure(value, *, sessions=(), zone="Asia/Shanghai", key=None):
+    from healthzip.analytics.muscle_exposure import parent_participation
+
     if not value or value.get("status") == "not_saved":
         return
     st.markdown("#### 肌群暴露")
@@ -503,16 +513,72 @@ def _exposure(value):
     if value.get("status") == "unavailable" or not any(p.get("direct_count") is not None for p in profiles):
         st.caption("没有足够的已审核映射来计算肌群组数。")
     coverage = value.get("coverage") or {}
-    if coverage.get("eligible_completed_work_parent_sets") is not None:
-        st.caption(f"已计数原始工作组分母 {coverage['eligible_completed_work_parent_sets']} 组")
+    denominator = coverage.get("eligible_completed_work_parent_sets")
+    if denominator is not None:
+        st.caption(f"全局分母 {denominator} 个合格工作父组 · 尚未映射 {coverage.get('unmapped_parent_sets', 0)} 组")
     targets = value.get("labels") or {}
     for profile in profiles:
         direct, indirect = profile.get("direct_count"), profile.get("indirect_count")
-        if direct is None and indirect is None:
-            continue
         name = profile.get("label") or profile.get("target_label") or targets.get(profile.get("target_id")) or "已审核目标"
-        unknown = max(0, (profile.get("eligible_parent_sets") or 0) - (profile.get("covered_parent_sets") or 0))
-        st.write(f"{name} · 直接 {direct if direct is not None else '未知'} 组 · 间接 {indirect if indirect is not None else '未知'} 组 · 未知 {unknown} 组")
+        role_counts = profile.get("role_counts") or {}
+        fields = [f"{name} · 直接 {direct if direct is not None else '未知'} 组",
+                  f"间接 {indirect if indirect is not None else '未知'} 组"]
+        if role_counts:
+            for role in ("context_only", "not_applicable", "unknown", "condition_pending", "other_target", "unresolved"):
+                if role_counts.get(role) or role in {"context_only", "unknown"} and profile["target_reviewed_parent_sets"]:
+                    fields.append(f"{EXPOSURE_ROLE_LABELS[role]} {role_counts[role]} 组")
+        st.write(" · ".join(fields))
+        if direct is not None and "direct_training_day_ids" in profile:
+            st.caption(f"直接 {len(profile['direct_session_ids'])} 场／{len(profile['direct_training_day_ids'])} 个训练日 · "
+                       f"间接 {len(profile['indirect_session_ids'])} 场／{len(profile['indirect_training_day_ids'])} 个训练日 · "
+                       f"本目标已量化 {profile['covered_parent_sets']} / {denominator} 个合格工作父组")
+    parents = value.get("parent_sets") or ()
+    if not (parents and profiles and sessions and key):
+        return
+    read_key = "exposure_groups:" + key
+    st.button("按肌群核对原始工作组", key="read:" + read_key,
+              on_click=st.session_state.update, args=({read_key: True},))
+    if not st.session_state.get(read_key):
+        return
+    profile_names = {item["target_id"]: item.get("label") or targets.get(item["target_id"], "已审核目标")
+                     for item in profiles}
+    target = st.selectbox("核对目标", list(profile_names), format_func=profile_names.__getitem__, key=read_key + ":target")
+    eligible = [row for row in parents if "eligible_completed_work_parent_sets" in row.get("coverage_labels", ())]
+    roles = {role: [] for role in EXPOSURE_ROLE_LABELS}
+    for parent in eligible:
+        roles[parent_participation(parent, target)].append(parent)
+    selected = st.selectbox("原始组角色", [role for role, rows in roles.items() if rows],
+                            format_func=EXPOSURE_ROLE_LABELS.__getitem__, key=read_key + ":role")
+    if not selected:
+        return
+    rows = roles[selected]
+    page_size = 20
+    page = int(st.number_input("原始组页", min_value=1, max_value=(len(rows) + page_size - 1) // page_size,
+                               key=read_key + ":" + target + ":" + selected)) if len(rows) > page_size else 1
+    by_record = {"strength_set:" + row["set_uuid"]: (action.get("name"), action.get("position"), row)
+                 for session in sessions
+                 for action in [*session.get("actions", ()), {"groups": session.get("unassigned_groups", ())}]
+                 for row in action.get("groups", ())}
+    for group in rows[(page - 1) * page_size:page * page_size]:
+        version = next((item["mapping_version"] for item in group.get("mapping_version_bindings", ())
+                        if item["target_id"] == target), None)
+        first = True
+        for ref in group.get("source_record_ids", ()):
+            if ref not in by_record:
+                continue
+            name, position, row = by_record[ref]
+            if first:
+                context = [name or "动作未分配", f"动作位置 {position}" if position else None,
+                           EXPOSURE_ROLE_LABELS[selected], f"已审核版本 {version}" if version is not None else None]
+                st.write(" · ".join(part for part in context if part))
+                first = False
+            _work_record(row, zone)
+            quality = {"accepted": "合格", "restricted": "受限", "technique_limited": "技术受限",
+                       "normal": "已记录为正常"}.get(row.get("quality_status"), "未记录")
+            pain = "有疼痛记录" if row.get("pain_flag") else "明确无疼痛" if row.get("pain_flag") is False else "疼痛未记录"
+            st.caption(f"质量 {quality} · {pain}")
+        if first:
+            st.caption("该父组的分段原记录可在对应的冻结训练日期核对。")
 
 
 def _training_profile(repo, report):
@@ -543,9 +609,13 @@ def _training_profile(repo, report):
     if st.session_state.get(inspect_key):
         frozen = read_multi_period(repo, report, fields=("training_longitudinal_profile", "findings"))
         profile = frozen.get("training_longitudinal_profile") or {}
-        from healthzip.workflows.report_catalog import PERFORMANCE
+        from healthzip.workflows.report_catalog import (
+            PERFORMANCE,
+            TARGET_PERFORMANCE,
+            performance_series_reading,
+        )
 
-        states = {**PERFORMANCE, "possible_plateau_unconfirmed": "平台期未确认",
+        states = {**PERFORMANCE,
                   "mixed_or_divergent": "不同观察分化", "observed_improvement": "已记录改善",
                   "observed_decline": "已记录下降"}
         for action in profile.get("action_performance_profiles", []):
@@ -554,17 +624,22 @@ def _training_profile(repo, report):
                 st.caption(f"{action.get('training_session_count', 0)} 场 · "
                            f"{action.get('observation_session_count', 0)} 场有适用参考 · "
                            f"{action.get('observed_work_set_count', 0)} 个工作组")
-        patterns = {"single_exercise_only": "仅覆盖单个动作", "concordant_improvement": "多动作改善方向一致",
-                    "declining_signal": "多动作有下降信号", "insufficient_coverage": "比较覆盖不足",
-                    "heterogeneous": "各动作表现分化", "concordant_no_clear_change": "未见明确的共同变化",
-                    "target_assignment_ambiguous": "目标归属待核对"}
+                for series in action.get("outcome_series", []):
+                    if labels := performance_series_reading(series):
+                        st.caption(" · ".join(labels))
+                        _performance_limits(series)
+        patterns = TARGET_PERFORMANCE
+        if profile.get("algorithm_version") == "training-longitudinal-profile-1.0.0":
+            patterns = {**patterns, "declining_signal": "多动作有下降信号"}
         for target in profile.get("user_intent_target_profiles", []):
             label = _goal_labels({"muscle_target_ids": [target.get("target_id")],
                                   "outcome_domain_id": target.get("outcome_domain")})
             coverage = target.get("coverage") or {}
             st.write(f"{label} · {patterns.get(target.get('cross_exercise_pattern'), '查看已记录变化')}")
             st.caption(f"可比动作 {coverage.get('comparable_exercise_trajectories', 0)} / "
-                       f"{coverage.get('exercise_trajectories', 0)}。局部形态测量未保存。")
+                       f"{coverage.get('exercise_trajectories', 0)}。按用户选定目标归纳，局部形态测量未保存。")
+            if planned := target.get("planned_without_observations"):
+                st.caption(f"模板中另有 {len(planned)} 个动作未保存实际观察。")
         from healthzip.ui.review_page import _paged_report_rows
 
         for line in _paged_report_rows(frozen.get("findings", []), "表现发现页", inspect_key + ":page"):
@@ -573,6 +648,21 @@ def _training_profile(repo, report):
         st.caption("按原动作条件和组位比较实际表现。局部测量缺失时保留缺失。")
         with st.expander("冻结的适用性、测量限制与排除范围"):
             st.json(profile, expanded=False)
+
+
+def _performance_limits(series):
+    unit = {"repetitions": "次", "s": "秒", "m": "米"}.get(series["outcome_unit"], series["outcome_unit"])
+    points = series["points"]
+    if len(points) > 1:
+        st.caption(f"首末原值 {points[0]['value']:g} → {points[-1]['value']:g} {unit}")
+    difference = series["measurement_error_comparison"]
+    if "lower" in difference:
+        st.caption(f"两次测量重复性界限 {difference['lower']:.3g} 至 {difference['upper']:.3g} {unit}")
+    if model := series.get("model_conditional_trend"):
+        interval = model["interval"]
+        bounds = model["practical_equivalence"]
+        st.caption(f"模型变化区间 {interval['lower']:.3g} 至 {interval['upper']:.3g} {unit}，"
+                   f"预设实际意义界限 {-bounds['lower_magnitude']:g} 至 {bounds['upper_magnitude']:g} {unit}")
 
 
 def _pager(state, field, value, pages, key, label):
@@ -599,7 +689,10 @@ def _trajectory(repo, report, state, key):
                 index=finding["series_ids"].index(state["active_series"]),
                 format_func=lambda sid: names.get(sid) or f"相关轨迹 {finding['series_ids'].index(sid) + 1}",
                 key="related_series:" + key + ":" + finding["series_ids"][0])
-            state["active_series"] = selected
+            if selected != state["active_series"]:
+                state.update(active_series=selected, detail_page=1)
+                chosen = (finding.get("series_locations") or {}).get(selected) or {}
+                state["active_ref"] = chosen.get("record_ref")
     if series_id := state.get("active_series"):
         st.button("返回轨迹列表", key="return_trajectory_list:" + key, on_click=_close_track, args=(state,))
         _trajectory_records(repo, report, state, key, series_id)
@@ -665,7 +758,8 @@ def _trajectory_records(repo, report, state, key, series_id):
 
     finding = state.get("finding") or {}
     representative = not finding or finding.get("series_ids", [None])[0] == series_id
-    detail_args = {name: finding[name] for name in ("date", "session_id", "record_ref") if finding.get(name) and representative}
+    anchor = (finding.get("series_locations") or {}).get(series_id) or (finding if representative else {})
+    detail_args = {name: anchor[name] for name in ("date", "session_id", "record_ref") if anchor.get(name)}
     if not finding and state.get("detail_date"):
         detail_args["date"] = state["detail_date"]
     try:

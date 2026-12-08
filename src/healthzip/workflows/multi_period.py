@@ -713,9 +713,9 @@ def build_multi_period(repo, current, *, period, display_count=None, knowledge_r
             "本期前的个人参照严格排除本期；同一截止之后的资料不参与历史判断。",
             "次数、负荷、RIR 与身体指标分别解释，不合成全身力量分数或个人精确 1RM。",
             "累计训练按相同已过日历长度另列，完整期与部分期、月长和实际记录机会均保留。"]}
-    payload["fact_id"] = canonical_hash(payload)
     if with_calendar_facts:
         from .calendar_facts import build_calendar_facts
+        from .report_reading import build_training_report_summary
 
         activity = calendar_workouts(repo, **workout_window, source_filter=sources, revisions=workout_revisions)
         payload["calendar_facts"] = build_calendar_facts(
@@ -724,4 +724,7 @@ def build_multi_period(repo, current, *, period, display_count=None, knowledge_r
             exposure_rows=longitudinal["muscle_exposure_parent_sets"],
             exposure_versions={"profile_version": longitudinal["algorithm_version"],
                                "target_registry_version": longitudinal["target_registry_version"]})
+        payload["training_report_summary"] = build_training_report_summary(payload["calendar_facts"], windows,
+                                                                           longitudinal, strength)
+    payload["fact_id"] = canonical_hash({k: v for k, v in payload.items() if k != "calendar_facts"})
     return payload

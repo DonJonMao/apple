@@ -14,7 +14,7 @@ from pathlib import Path
 
 from .semantics import TrainingError, timestamp
 
-PARTICIPATION_ROLES = {"direct", "indirect", "context_only", "unknown"}
+PARTICIPATION_ROLES = {"direct", "indirect", "context_only", "unknown", "not_applicable"}
 DOMAIN_EVIDENCE_STATUSES = {
     "supported_for_product_rule",
     "research_context_only",

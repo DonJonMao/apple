@@ -37,6 +37,8 @@ LIMITATIONS = [
     "unmapped_parent_sets_have_no_target_attribution",
     "no_fractional_sets_or_muscle_stimulus_estimate",
 ]
+TARGET_ROLES = ("direct", "indirect", "context_only", "unknown", "not_applicable",
+                "condition_pending", "other_target", "unmapped", "unresolved")
 
 
 def _physical_snapshot(row):
@@ -109,7 +111,7 @@ def _observation(parent, segments, measurable, *, review, evidence, window, regi
         "source_record_ids": record_ids, "source_event_ids": source_events,
         "exposure_at": max(instant(_event_time(item)) for item in segments).isoformat(),
         "parent_anchor_at": _parent_anchor(parent_id, segments, measurable).isoformat(),
-        "reason_codes": [], "target_roles": {}, "mapping_version_bindings": [],
+        "reason_codes": [], "target_roles": {}, "target_role_details": {}, "mapping_version_bindings": [],
     }
     statuses = set()
     if len(measurable) != len(segments):
@@ -161,6 +163,12 @@ def _observation(parent, segments, measurable, *, review, evidence, window, regi
             observation["reason_codes"].append(item["reason"])
         if item["target_id"] is not None:
             observation["target_roles"][item["target_id"]] = item["role"]
+            observed_role = item["role"]
+            if item["reason"] in {"mapping_condition_missing", "mapping_condition_mismatch"}:
+                observed_role = "condition_pending"
+            observation["target_role_details"][item["target_id"]] = {
+                "role": observed_role, "reason": item["reason"], "reviewed": item["binding"] is not None,
+            }
         if item["binding"]:
             observation["mapping_version_bindings"].append(item["binding"])
             statuses.add("approved_mapped_parent_sets")
@@ -177,6 +185,25 @@ def _observation(parent, segments, measurable, *, review, evidence, window, regi
         if item["reason"] == "mapping_condition_mismatch":
             statuses.add("condition_mismatch_parent_sets")
     return observation, statuses
+
+
+def parent_participation(row, target_id):
+    """Read one eligible parent in the scope of a single target."""
+    if target_id in row.get("target_role_details", {}):
+        return row["target_role_details"][target_id]["role"]
+    if target_id in row.get("target_roles", {}):
+        role = row["target_roles"][target_id]
+        if role == "unknown" and not any(
+            binding["target_id"] == target_id for binding in row.get("mapping_version_bindings", ())
+        ):
+            return "condition_pending"
+        return role
+    labels = row.get("coverage_labels", ())
+    if "unmapped_parent_sets" in labels:
+        return "unmapped"
+    if any(binding["target_id"] is not None for binding in row.get("mapping_version_bindings", ())):
+        return "other_target"
+    return "unresolved"
 
 
 def _descendants(entities, target_id):
@@ -229,7 +256,7 @@ def _profile(common, coverage, observations, target_id, target_ids, scope):
     exercises = defaultdict(lambda: defaultdict(list))
     included, reasons, bindings = [], set(), []
     for row in observations:
-        roles = {row["target_roles"][key] for key in target_ids if key in row["target_roles"]}
+        roles = {parent_participation(row, key) for key in target_ids if key in row["target_roles"]}
         if not roles:
             continue
         role = next(iter(roles)) if len(roles) == 1 else "unresolved"
@@ -257,7 +284,11 @@ def _profile(common, coverage, observations, target_id, target_ids, scope):
         "direct_count": len(direct) if has_exposure else None,
         "indirect_count": len(indirect) if has_exposure else None,
         **{role + "_parent_set_ids": [row["parent_set_id"] for row in by_role[role]]
-           for role in ("direct", "indirect", "context_only", "unknown", "not_applicable")},
+           for role in ("direct", "indirect", "context_only", "unknown", "not_applicable", "condition_pending")},
+        "target_reviewed_parent_sets": sum(len(by_role[role]) for role in (
+            "direct", "indirect", "context_only", "unknown", "not_applicable")),
+        "target_role_counts": {role: len(by_role[role]) for role in (
+            "direct", "indirect", "context_only", "unknown", "not_applicable", "condition_pending", "unresolved")},
         "target_unresolved_parent_set_ids": [row["parent_set_id"] for row in by_role["unresolved"]],
         "distinct_direct_sessions": direct_sessions if has_exposure else None,
         "distinct_indirect_sessions": indirect_sessions if has_exposure else None,

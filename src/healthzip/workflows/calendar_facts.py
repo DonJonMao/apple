@@ -1,9 +1,9 @@
 """Calendar reading projections from the report's single as-of fact inventory."""
-from collections import defaultdict
+from collections import Counter, defaultdict
 from datetime import date, datetime, time, timedelta
 from zoneinfo import ZoneInfo
 
-from healthzip.analytics.muscle_exposure import COVERAGE_FIELDS
+from healthzip.analytics.muscle_exposure import COVERAGE_FIELDS, TARGET_ROLES, parent_participation
 from healthzip.science.contracts import instant
 from healthzip.training.ontology import (
     muscle_target_registry,
@@ -35,13 +35,14 @@ def _observed(row):
     return _allocated(row) and row.get("completion_state") in {"completed", "in_progress", "aborted"}
 
 
-def _counts(rows):
+def _counts(rows, *, zone):
     actual = [row for row in rows if row.get("completion_state") == "completed" and not row.get("conflicted")]
     work = [row for row in actual if row.get("set_type") == "work"]
     sessions = list(dict.fromkeys(row["session_id"] for row in work))
     targets = list(dict.fromkeys(row["set_uuid"] for row in work))
     actions = list(dict.fromkeys(row.get("session_exercise_id") for row in actual if row.get("session_exercise_id")))
     return {"actual_session_count": len(sessions), "work_set_count": len(targets), "action_count": len(actions),
+            "actual_training_day_count": len({day for row in work if (day := _legacy_day(row, zone, "ended_at", "started_at"))}),
             "warmup_set_count": sum(row.get("set_type") == "warmup" for row in actual),
             "actual_session_ids": sessions, "work_set_ids": targets, "action_instance_ids": actions,
             "conflicted_set_ids": list(dict.fromkeys(row["set_uuid"] for row in rows if row.get("conflicted"))),
@@ -65,34 +66,57 @@ def day_attention(training, sessions, activities):
 def _exposure(observations, labels, window, *, versions):
     """Slice the already reviewed Phase 2 parents at their original anchor."""
     coverage = dict.fromkeys(COVERAGE_FIELDS, 0)
-    targets = defaultdict(list)
+    targets = defaultdict(lambda: defaultdict(list))
+    baseline = Counter()
     for row in observations:
-        for category in row.get("coverage_labels", ()):
+        labels_for_parent = row.get("coverage_labels", ())
+        for category in labels_for_parent:
             coverage[category] += 1
-        for target, role in row.get("target_roles", {}).items():
-            targets[target].append((row, role))
+        if "eligible_completed_work_parent_sets" not in labels_for_parent:
+            continue
+        default_role = parent_participation(row, None)
+        baseline[default_role] += 1
+        for target in row.get("target_roles", {}):
+            targets[target][parent_participation(row, target)].append((row, default_role))
     denominator = coverage["eligible_completed_work_parent_sets"]
     profiles = []
+    zone = ZoneInfo(window["timezone"])
+
+    def days(rows):
+        return sorted({instant(row["parent_anchor_at"]).astimezone(zone).date().isoformat() for row in rows})
+
     for target, selected in sorted(targets.items()):
-        direct = [row for row, role in selected if role == "direct"]
-        indirect = [row for row, role in selected if role == "indirect"]
+        direct = [row for row, _ in selected.get("direct", ())]
+        indirect = [row for row, _ in selected.get("indirect", ())]
         classified = len(direct) + len(indirect)
+        role_counts = {role: baseline[role] for role in TARGET_ROLES}
+        for role, entries in selected.items():
+            role_counts[role] += len(entries)
+            for _, default_role in entries:
+                role_counts[default_role] -= 1
         profiles.append({"target_id": target, "label": labels.get(target, target),
             "status": ("available" if classified == denominator else "partial") if classified else "unavailable",
             "direct_count": len(direct) if classified else None, "indirect_count": len(indirect) if classified else None,
             "direct_session_ids": list(dict.fromkeys(row["session_id"] for row in direct)),
             "indirect_session_ids": list(dict.fromkeys(row["session_id"] for row in indirect)),
+            "direct_training_day_ids": days(direct),
+            "indirect_training_day_ids": days(indirect),
             "direct_parent_set_ids": [row["parent_set_id"] for row in direct],
             "indirect_parent_set_ids": [row["parent_set_id"] for row in indirect],
-            "parent_set_ids_by_role": {role: [row["parent_set_id"] for row, observed in selected if role == observed]
-                for role in sorted({role for _, role in selected})},
+            "parent_set_ids_by_role": {role: [row["parent_set_id"] for row, _ in entries]
+                for role, entries in selected.items()},
+            "role_counts": role_counts,
+            "target_reviewed_parent_sets": sum(role_counts[role] for role in (
+                "direct", "indirect", "context_only", "unknown", "not_applicable")),
             "covered_parent_sets": classified, "eligible_parent_sets": denominator,
-            "reasons": sorted({reason for row, _ in selected for reason in row.get("reason_codes", ())})})
+            "reasons": sorted({reason for entries in selected.values() for row, _ in entries
+                               for reason in row.get("reason_codes", ())})})
     status = "available" if any(item["direct_count"] is not None for item in profiles) else "unavailable"
     return {"window": window, "status": status,
             "reason_codes": sorted({reason for row in observations for reason in row.get("reason_codes", ())})
                 or (["no_eligible_work_sets"] if not denominator else []),
-            "profiles": profiles, "coverage": coverage, "parent_sets": observations, "versions": versions}
+            "profiles": profiles, "coverage": coverage, "coverage_scope": "global_completed_work_parent_sets",
+            "parent_sets": observations, "versions": versions}
 
 
 def _record_summary(record):
@@ -243,7 +267,7 @@ def build_calendar_facts(repo, service, *, windows, cutoff_time, timezone_name, 
     for offset in range((last - first).days + 1):
         day = (first + timedelta(days=offset)).isoformat()
         window = day_window(day, cutoff_time, timezone_name)
-        training = _counts(by_date[day])
+        training = _counts(by_date[day], zone=zone)
         visible = daily_sessions[day]
         activities = activity_days[day]
         pending = sum(bool(row.get("count_exclusion_reason")) for row in activities)
@@ -271,8 +295,8 @@ def build_calendar_facts(repo, service, *, windows, cutoff_time, timezone_name, 
         window = {key: bounds[key] for key in ("start", "end", "observed_end", "timezone")}
         periods.append({"window": window, "role": "current" if index == len(windows) - 1 else
                         "comparison" if index == len(windows) - 2 else "history",
-                        "fair_end": fair.isoformat(), "training": _counts(period_rows),
-                        "fair_training": _counts([row for row in period_rows if instant(_allocated(row)) < fair]),
+                        "fair_end": fair.isoformat(), "training": _counts(period_rows, zone=zone),
+                        "fair_training": _counts([row for row in period_rows if instant(_allocated(row)) < fair], zone=zone),
                         "exposure": _exposure(parent_rows, labels, window, versions=exposure_versions)})
     return {"version": VERSION, "timezone": timezone_name, "period": period, "cutoff_time": cutoff_time,
             "day_index": [{"date": key, **{field: day["training"][field] for field in ("actual_session_count", "work_set_count")},
@@ -406,7 +430,7 @@ def read_report_day(repo, report, day, *, user_id="local"):
     if not (samples or training_rows or points or strength or subjective or activities or day in report_day_dates(report)):
         raise ValueError("report_day_not_found")
     return {"date": day, "status": "legacy_partial",
-            "training": _counts([row for row in training_rows if row.get("session_id") and row.get("set_uuid")]),
+            "training": _counts([row for row in training_rows if row.get("session_id") and row.get("set_uuid")], zone=zone),
             "sessions": [], "raw_training_records": training_rows, "saved_strength_points": strength,
             "body": {"records": samples, "subjective_records": subjective, "saved_daily_points": points},
             "exposure": {"status": "not_saved"}, "activities": activities, "attention": [],

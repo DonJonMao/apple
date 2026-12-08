@@ -6,6 +6,7 @@ from math import sqrt
 from statistics import correlation
 from zoneinfo import ZoneInfo
 
+from healthzip.knowledge.measurement_reliability import IDENTITY_FIELDS
 from healthzip.knowledge.rights import usage_rejection
 from healthzip.science.contracts import canonical_hash, finite, instant
 from healthzip.science.semantics import (
@@ -28,7 +29,7 @@ from healthzip.training.ontology import (
 from healthzip.training.semantics import TrainingError
 from healthzip.workflows.longitudinal import ordinary_review
 
-VERSION = "training-performance-1.0.0"
+VERSION = "training-performance-1.1.0"
 ENDPOINTS = {"repetitions": ("reps", "repetitions"), "duration": ("duration_s", "s"),
              "distance": ("distance_m", "m")}
 ASSUMPTIONS = ("linear_mean", "independent_observations", "equal_error_variance", "approximate_gaussian_errors")
@@ -225,8 +226,7 @@ def _compare(first, later, points):
 def _calibration_error(evidence, identity, points, cutoff, source_library, usage_scope, repeats):
     if not isinstance(evidence, dict):
         return None, None, ["matching_measurement_error_evidence_missing"]
-    match_fields = ("task_id", "outcome_series_id", "measurement_mode", "outcome_unit", "protocol")
-    if any(evidence.get(key) != identity.get(key) for key in match_fields):
+    if any(evidence.get(key) != identity.get(key) for key in IDENTITY_FIELDS):
         return None, None, ["measurement_error_task_protocol_mismatch"]
     available = _time(evidence.get("available_at"))
     if available is None or available > cutoff:
@@ -238,7 +238,10 @@ def _calibration_error(evidence, identity, points, cutoff, source_library, usage
         return _repeat_error(evidence, identity, points, available, bias_bound, repeats)
     if evidence.get("design") != "matched_external":
         return None, None, ["dedicated_or_external_repeat_design_required"]
-    return _external_error(evidence, source_library, usage_scope, bias_bound)
+    sd, error, reasons = _external_error(evidence, source_library, usage_scope, bias_bound)
+    if error and evidence.get("authority_receipt"):
+        error["authority_receipt"] = evidence["authority_receipt"]
+    return sd, error, reasons
 
 
 def _repeat_error(evidence, identity, points, available, bias_bound, repeats):
@@ -336,8 +339,10 @@ def _model_interval(points, identity, contract, measurement_sd, span_days, cover
     reasons = []
     limits = contract.get("practical_equivalence")
     decision_at = _time((limits or {}).get("declared_before")) if isinstance(limits, dict) else None
+    authority_at = _time((contract.get("authority_receipt") or {}).get("available_at"))
     first_observation = min(_time(p.get("event_start") or p["event_end"]) for p in points)
-    if decision_at is None or decision_at >= first_observation:
+    if (decision_at is None or decision_at >= first_observation
+            or (authority_at is not None and authority_at >= first_observation)):
         reasons.append("practical_equivalence_not_preregistered")
     else:
         try:
@@ -388,6 +393,20 @@ def _model_interval(points, identity, contract, measurement_sd, span_days, cover
             "design_evidence_refs": design["assumption_evidence_refs"], "practical_equivalence": limits}, []
 
 
+def _compare_with_measurement_error(delta, evidence):
+    result = {"status": "unresolved", "compared": "first_and_last_observed_scores", "observed_change": delta}
+    if evidence is None or delta is None:
+        return result
+    if evidence.get("MDC95_two_scores") is not None:
+        lower, upper = -evidence["MDC95_two_scores"], evidence["MDC95_two_scores"]
+    elif evidence["kind"] == "LoA":
+        lower, upper = evidence["lower"], evidence["upper"]
+    else:
+        return result
+    return {**result, "status": "within" if lower <= delta <= upper else "exceeds",
+            "lower": lower, "upper": upper}
+
+
 def _series_profile(selected, contract, eligible_sessions, window, source_library, usage_scope, repeats):
     rows, points = zip(*selected)
     points = list(points)
@@ -399,18 +418,25 @@ def _series_profile(selected, contract, eligible_sessions, window, source_librar
     slope = theil_sen(list(zip(elapsed, (p["value"] for p in points)))) if len(dates) > 1 else None
     signs = {item["status"] for item in comparisons}
     state = "insufficient_data"
+    direction = "insufficient_data"
     reasons = []
     if len(dates) < 2:
         reasons.append("distinct_training_days_insufficient")
     elif slope is not None:
+        changes = {b["value"] - a["value"] for a, b in zip(points, points[1:])}
+        if min(changes) < 0 < max(changes):
+            direction = "mixed"
+        elif max(changes) > 0:
+            direction = "increase"
+        elif min(changes) < 0:
+            direction = "decrease"
+        else:
+            direction = "unchanged"
         state = "no_clear_change"
         if slope > 0 and signs <= {"observed_improvement", "observed_unchanged"}:
             state = "progressing_signal"
         elif slope < 0 and signs <= {"observed_decline", "observed_unchanged"}:
             state = "declining_signal"
-        elif signs == {"observed_unchanged"} and len(dates) > 2:
-            # Descriptive recurrence. The count is not a biological threshold.
-            state = "possible_plateau_unconfirmed"
     cutoff = instant(window.cutoff_time)
     sd, evidence, gate_reasons = _calibration_error((contract or {}).get("measurement_error"), first, points,
                                                      cutoff, source_library, usage_scope, repeats)
@@ -422,8 +448,10 @@ def _series_profile(selected, contract, eligible_sessions, window, source_librar
         else:
             model, model_reasons = _model_interval(points, first, contract, sd, elapsed[-1], coverage, cutoff)
             gate_reasons.extend(model_reasons)
-    if model and model["classification"] == "no_material_change_candidate":
+    if (model and model["classification"] == "no_material_change_candidate"
+            and not signs & {"component_missing", "component_tradeoff"}):
         state = "possible_plateau_supported"
+    delta = last["value"] - first["value"] if len(dates) > 1 else None
     result = {"outcome_series_id": first["outcome_series_id"], "task_id": first["task_id"],
               "measurement_mode": first["measurement_mode"], "outcome_unit": first["outcome_unit"],
               "normalized_load": first["normalized_load"], "normalized_unit": first["normalized_unit"],
@@ -433,8 +461,9 @@ def _series_profile(selected, contract, eligible_sessions, window, source_librar
               "eligible_task_sessions": len(eligible_sessions), "rir_missing_n": sum(p["raw_rir"] is None for p in points),
               "reliability_status": "applicable" if sd is not None else "unresolved",
               "measurement_error": evidence, "model_conditional_trend": model,
+              "measurement_error_comparison": _compare_with_measurement_error(delta, evidence),
               "description": {"method": "theil_sen_descriptive_only", "slope_per_day": slope,
-                              "observed_change": last["value"] - first["value"] if len(dates) > 1 else None},
+                              "direction": direction, "observed_change": delta},
               "reason_codes": reasons + gate_reasons,
               "limitations": ["Fixed task and load only. Recorded effort has no automatic calibration.",
                               "Descriptive slope is a summary of observations without an uncertainty interval."]}
@@ -535,8 +564,6 @@ def _action_state(series, comparisons):
         return negative
     if all(entry["state"] == "possible_plateau_supported" for entry in series) and len(series) == 1:
         return "possible_plateau_supported"
-    if states == {"possible_plateau_unconfirmed"} and len(series) == 1:
-        return "possible_plateau_unconfirmed"
     return "no_clear_change" if states or movement else "insufficient_data"
 
 
@@ -565,8 +592,14 @@ def _action_profiles(rows, selected, *, window, reliability, source_library, usa
                        if _observation_time(first[0]).astimezone(ZoneInfo(window.timezone)).date() !=
                        _observation_time(later[0]).astimezone(ZoneInfo(window.timezone)).date()]
         state = _action_state(series, comparisons)
+        sustained_decline = (state == "declining_signal" and bool(series) and all(
+            entry["description"]["direction"] == "decrease"
+            and (entry["model_conditional_trend"] or {}).get("classification") == "decline"
+            for entry in series
+        ) and all(cmp["status"] in {"observed_decline", "observed_unchanged"} for cmp in comparisons))
         result = {"exercise_id": key[0], "exercise_definition_version": key[1], "measurement_mode": key[2],
                   "exercise": analysis_task(records[-1])["exercise_name"], "state": state,
+                  "decline_continuity": "model_supported" if sustained_decline else "unresolved",
                   "window": window.as_dict(), "cutoff_time": window.cutoff_time, "algorithm_version": VERSION,
                   "outcome_series": series, "component_comparisons": comparisons,
                   "source_record_ids": [_record_id(row) for row in records],
@@ -581,22 +614,51 @@ def _action_profiles(rows, selected, *, window, reliability, source_library, usa
     return output
 
 
-def _pattern(actions):
-    states = {action["state"] for action in actions}
-    if len({action["exercise_id"] for action in actions}) == 1:
+def _pattern(actions, comparable, planned):
+    recorded_exercises = {action["exercise_id"] for action in actions}
+    comparable_exercises = {action["exercise_id"] for action in comparable}
+    if len(recorded_exercises | planned) == 1:
         return "single_exercise_only"
+    if not comparable_exercises:
+        return "insufficient_coverage"
+    if len(comparable_exercises) == 1:
+        return "single_comparable_exercise"
+    if comparable_exercises != recorded_exercises or len(actions) != len(comparable):
+        return "insufficient_coverage"
+    states = {action["state"] for action in comparable}
     if states == {"progressing_signal"}:
         return "concordant_improvement"
     if states == {"declining_signal"}:
-        return "declining_signal"
-    if "insufficient_data" in states:
-        return "insufficient_coverage"
+        return ("declining_signal" if all(action["decline_continuity"] == "model_supported" for action in comparable)
+                else "concordant_observed_decline")
     if states & {"progressing_signal", "declining_signal"}:
         return "heterogeneous"
     return "concordant_no_clear_change"
 
 
-def _target_profiles(rows, selected, goals, *, window, reliability, source_library, usage_scope, repeats):
+def _planned_exercises(records, goal_cache, target, domain, revision):
+    exercises, visited = set(), set()
+    for row in records:
+        when = _time(row.get("event_start") or row.get("event_end"))
+        key = (row.get("session_id"), when.isoformat())
+        session = goal_cache.get(key) or {}
+        snapshot = session.get("plan_snapshot") or {}
+        if not snapshot.get("items") or key in visited:
+            continue
+        visited.add(key)
+        defaults = session_plan_goals(session)
+        for item in snapshot["items"]:
+            goals = item.get("targets") or {}
+            targets = goals.get("muscle_target_ids", defaults.get("muscle_target_ids")) or []
+            if target not in targets or (len(targets) > 1 and "muscle_target_ids" not in goals):
+                continue
+            selected = _selection(goals.get("outcome_selection", defaults.get("outcome_selection")), when)
+            if ((selected or {}).get("domain_id", "unspecified"), (selected or {}).get("revision")) == (domain, revision):
+                exercises.add(item["exercise_id"])
+    return exercises
+
+
+def _target_profiles(rows, selected, goals, *, goal_cache, window, reliability, source_library, usage_scope, repeats):
     groups = defaultdict(list)
     muscle_version = muscle_target_registry()["registry_version"]
     for row in rows:
@@ -614,13 +676,16 @@ def _target_profiles(rows, selected, goals, *, window, reliability, source_libra
         actions = _action_profiles(records, subset, window=window, reliability=reliability,
                                    source_library=source_library, usage_scope=usage_scope, repeats=repeats)
         comparable = [action for action in actions if action["state"] != "insufficient_data"]
+        planned = _planned_exercises(records, goal_cache, target, domain, revision) if target else set()
+        planned_without_history = sorted(planned - {action["exercise_id"] for action in actions})
         result = {"target_id": target, "target_registry_version": muscle_version,
                   "possible_target_ids": list(possible), "outcome_domain": domain,
                   "outcome_domain_registry_version": domain_version, "goal_source": source, "goal_revision": revision,
                   "goal_effective_from": effective_from, "goal_effective_to": effective_to,
                   "attribution_basis": "user_selected_plan", "measured_adaptation": "not_measured",
                   "window": window.as_dict(), "cutoff_time": window.cutoff_time, "algorithm_version": VERSION,
-                  "cross_exercise_pattern": "target_assignment_ambiguous" if possible else _pattern(actions),
+                  "cross_exercise_pattern": "target_assignment_ambiguous" if possible else _pattern(actions, comparable, planned),
+                  **({"planned_without_observations": planned_without_history} if planned_without_history else {}),
                   "included_exercises": comparable if not possible else [],
                   "excluded_exercises": actions if possible else [item for item in actions if item not in comparable],
                   "reliability_status": {action["fact_id"]: [series["reliability_status"]
@@ -684,7 +749,7 @@ def build_performance_profiles(service, rows, *, window, protocol_reliability=No
                 "source_library": source_library, "usage_scope": usage_scope,
                 "repeats": _repeat_records(service, reliability, window)}
     profiles = _action_profiles(records, selected, **settings)
-    targets = _target_profiles(records, selected, goals, **settings)
+    targets = _target_profiles(records, selected, goals, goal_cache=goal_cache, **settings)
     # Keep ordinary all-set descriptions alongside the prospectively sampled
     # series. These facts carry no reference or plateau inference.
     descriptive = ordinary_review(records, window.as_dict())

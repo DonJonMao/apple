@@ -7,7 +7,7 @@ from healthzip.science.contracts import Window, canonical_hash, instant
 from healthzip.training.ontology import muscle_target_registry, outcome_domain_registry
 from healthzip.training.service import TrainingService
 
-VERSION = "training-longitudinal-profile-1.0.0"
+VERSION = "training-longitudinal-profile-1.1.0"
 
 
 def build_training_longitudinal_profile(
@@ -37,14 +37,18 @@ def build_training_longitudinal_profile(
     scope = {"window_start": window_start, "window_end": window_end, "cutoff_time": cutoff_time}
     exposure = build_muscle_exposure(repo, **scope, knowledge_root=knowledge_root, history=history)
     library = nullcontext()
-    if protocol_reliability and knowledge_root is not None:
+    if window_rows and knowledge_root is not None:
         from healthzip.knowledge.store import Libraries
 
         try:
-            library = closing(Libraries(knowledge_root, readonly_sources=True))
+            library = closing(Libraries(knowledge_root, readonly=True))
         except (OSError, sqlite3.Error):
             pass
     with library as source_library:
+        if protocol_reliability is None and source_library is not None:
+            from healthzip.knowledge.measurement_reliability import available_contracts
+
+            protocol_reliability = available_contracts(source_library, instant(cutoff_time))
         performance = build_performance_profiles(
             service, window_rows, window=window, protocol_reliability=protocol_reliability,
             reference_inventory=history, training_events=training_events, source_library=source_library,

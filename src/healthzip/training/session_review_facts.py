@@ -95,6 +95,82 @@ def _phase2_series(service, history, events, instances, start, cutoff, timezone_
     return selected
 
 
+def _trajectory_tracks(series):
+    tracks = []
+    for item in series:
+        by_session = defaultdict(list)
+        for point in item["points"]:
+            if point["value"] is not None:
+                by_session[point["session_id"]].append(point)
+        ordered = sorted((points[0] for points in by_session.values() if len(points) == 1),
+                         key=lambda point: instant(point["occurred_at"]))
+        if not ordered:
+            continue
+        direction = "insufficient"
+        if len(ordered) > 1:
+            first, last = ordered[0]["value"], ordered[-1]["value"]
+            changes = {("higher" if b["value"] > a["value"] else "lower") for a, b in zip(ordered, ordered[1:])
+                       if a["value"] != b["value"]}
+            direction = ("mixed" if len(changes) > 1 else
+                         "higher" if last > first else "lower" if last < first else "stable")
+        point_fields = ("date", "occurred_at", "reps", "recorded_load", "recorded_unit", "rir", "rir_interval",
+                        "rpe", "rpe_scale", "exercise_position", "record_refs", "session_id", "quality_status")
+        tracks.append({key: item[key] for key in ("series_id", "title", "position", "training_protocol", "load_basis")}
+                      | {"direction": direction, "comparable_session_count": len(ordered),
+                         "points": [{key: point.get(key) for key in point_fields} for point in (
+                             [ordered[0], ordered[-1]] if len(ordered) > 1 else ordered)],
+                         "limitations": item["limitations"]})
+    return tracks
+
+
+def _action_direction(tracks):
+    directions = {track["direction"] for track in tracks} - {"insufficient"}
+    if not directions:
+        return "insufficient"
+    return next(iter(directions)) if len(directions) == 1 else "mixed"
+
+
+def _target_performance(actions, session_goals):
+    assigned = {target: {} for target in session_goals["muscle_target_ids"]}
+    unassigned = []
+    for action in actions:
+        goals = action["goals"]
+        tracks = action["comparison_trajectories"]
+        attribution = goals["muscle_scope"]
+        if not goals["muscle_target_ids"]:
+            unassigned.append({"instance_id": action["instance_id"], "exercise_name": action["exercise_name"],
+                               "status": "ambiguous" if goals["possible_muscle_target_ids"] else "unassigned",
+                               "possible_target_ids": goals["possible_muscle_target_ids"]})
+        for target in goals["muscle_target_ids"]:
+            row = assigned.setdefault(target, {}).setdefault(action["exercise_id"], {
+                "exercise_id": action["exercise_id"], "exercise_name": action["exercise_name"],
+                "instance_ids": [], "declared_scopes": [], "tracks": [],
+            })
+            row["instance_ids"].append(action["instance_id"])
+            if attribution not in row["declared_scopes"]:
+                row["declared_scopes"].append(attribution)
+            previous = {track["series_id"] for track in row["tracks"]}
+            row["tracks"].extend(track for track in tracks if track["series_id"] not in previous)
+    targets = []
+    for target_id, exercises in assigned.items():
+        for row in exercises.values():
+            row["direction"] = _action_direction(row["tracks"])
+        comparable = [row for row in exercises.values() if row["tracks"]]
+        directed = {row["direction"] for row in comparable} - {"insufficient"}
+        if len(comparable) == 1:
+            status = "single_exercise_only"
+        elif len(directed) > 1 or "mixed" in directed:
+            status = "mixed"
+        elif len(comparable) < 2 or any(row["direction"] == "insufficient" for row in exercises.values()):
+            status = "insufficient"
+        else:
+            status = "concordant"
+        targets.append({"target_id": target_id, "attribution_basis": "declared_training_target",
+                        "status": status, "comparable_exercise_count": len(comparable),
+                        "declared_exercise_count": len(exercises), "exercises": list(exercises.values())})
+    return {"targets": targets, "unassigned_actions": unassigned}
+
+
 def _order_clues(series, sessions, timezone_name):
     context = common_context(series, (), (), timezone_name, sessions=sessions, include_order_counterexamples=True)
     grouped = defaultdict(list)
@@ -188,7 +264,8 @@ def _approved_inventory(service, cutoff_time):
 def _muscle_coverage(service, evidence, goals, cutoff_time):
     allowed = set(goals["muscle_target_ids"])
     profiles = [row for row in evidence["profiles"] if row["target_scope"] == "exact"
-                and (not allowed or row["target_id"] in allowed)]
+                and (row["target_id"] in allowed or row["status"] != "unavailable"
+                     or row.get("target_reviewed_parent_sets") or row.get("condition_pending_parent_set_ids"))]
     statuses = Counter(row["status"] for row in profiles)
     available = statuses["available"] + statuses["partial"]
     approvals = _approved_inventory(service, cutoff_time)
@@ -202,7 +279,10 @@ def _muscle_coverage(service, evidence, goals, cutoff_time):
             "reason_codes": evidence["reason_codes"], "mapping_versions": evidence["mapping_version_bindings"],
             "targets": [{key: row[key] for key in ("target_id", "status", "direct_count", "indirect_count",
                         "unknown_parent_set_ids", "context_only_parent_set_ids", "target_unresolved_parent_set_ids",
-                        "direct_parent_set_ids", "indirect_parent_set_ids", "reason_codes", "fact_id")}
+                        "direct_parent_set_ids", "indirect_parent_set_ids", "reason_codes", "fact_id",
+                        "last_direct_exposure_at", "distinct_direct_sessions", "distinct_indirect_sessions",
+                        "inter_direct_exposure_intervals", "target_reviewed_parent_sets", "target_role_counts",
+                        "source_record_ids", "exercise_breakdown", "attribution_basis", "limitations") if key in row}
                         for row in profiles],
             "direct_count": None, "indirect_count": None,
             "count_scope": "per_target_only_recent_completed_work_parent_sets"}
@@ -218,7 +298,8 @@ def build_session_review(repo, session, *, cutoff_time, dependencies, knowledge_
     service = TrainingService(repo, initialize=False)
     knowledge = (dependencies.get("authority") or {}).get("knowledge_signature")
     prepared = prepare_action_review(repo, cutoff_time=cutoff_time, knowledge_root=knowledge_root,
-                                     timezone_name=timezone_name, knowledge_signature_override=knowledge)
+                                     timezone_name=timezone_name, knowledge_signature_override=knowledge,
+                                     review_baselines=True)
     personal = prepared["profile"]
     history = prepared["history"]
     events = prepared["training_events"]
@@ -249,9 +330,12 @@ def build_session_review(repo, session, *, cutoff_time, dependencies, knowledge_
                         "exercise_name": instance["exercise"]["name"], "condition": instance["condition"],
                         "plan_recorded_at": instance.get("available_at") or instance.get("recorded_at"),
                         "original_plan": plan, "goals": action_goals, "clues": clues,
+                        "comparison_trajectories": _trajectory_tracks(comparable),
                         "recorded_plan_definition": instance.get("planned") or {}})
     body = prepared["body"]
-    muscle_coverage = _muscle_coverage(service, exposure, goals, cutoff_time)
+    target_performance = _target_performance(actions, goals)
+    exposure_goals = {"muscle_target_ids": [row["target_id"] for row in target_performance["targets"]]}
+    muscle_coverage = _muscle_coverage(service, exposure, exposure_goals, cutoff_time)
     comparable_exercises = {action["exercise_id"]: action["exercise_name"] for action in actions
                             if series[action["instance_id"]]}
     muscle_coverage["comparable_exercises"] = [
@@ -261,7 +345,7 @@ def build_session_review(repo, session, *, cutoff_time, dependencies, knowledge_
             "session_plan_snapshot": session.get("plan_snapshot"), "session_notes": session.get("notes"),
             "session_name": session.get("name"), "plan_recorded_at": session.get("available_at") or session.get("recorded_at"),
             "profile_provenance": personal.get("provenance") or {}, "context_id": context_id,
-            "body": body, "muscle_coverage": muscle_coverage,
+            "body": body, "muscle_coverage": muscle_coverage, "target_performance": target_performance,
             "recent_training": _prior_training(observed, session["id"], cutoff, start),
             "target_registry_version": muscle_target_registry()["registry_version"],
             "outcome_domain_registry_version": outcome_domain_registry()["registry_version"],

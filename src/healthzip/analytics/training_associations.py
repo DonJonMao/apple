@@ -20,7 +20,7 @@ from healthzip.science.state import physiology_stream_key, record_conditions, st
 from .body_metrics import _metadata, analyze_body_metric, change_layers
 from .sleep_strength import build_sleep_strength
 
-VERSION = "training-body-associations-1.0.0"
+VERSION = "training-body-associations-1.1.0"
 PHYSIOLOGY = {
     "resting_heart_rate_bpm": ("resting_heart_rate_before_strength", "count/min", None),
     "hrv_sdnn_ms": ("sdnn_before_strength", "ms", "SDNN"),
@@ -234,12 +234,21 @@ def _sleep_pairs(metric, outcomes):
         typical = [pair["outcome"]["value"] for pair in rows
                    if pair["exposure"]["reference_position"] == "typical"]
         reference = median(typical) if typical else None
-        for pair in rows:
+        previous_typical = {}
+        for pair in sorted(rows, key=lambda item: instant(item["outcome"]["training_started_at"])):
             exposure = pair["exposure"]
             eligible = (reference is not None and exposure["classification"] == "main"
                         and exposure["complete"] is True and exposure["reference_position"] == "shorter")
             pair["comparison_support"] = eligible and pair["outcome"]["value"] < reference
-            pair["comparison_counterexample"] = eligible and pair["outcome"]["value"] >= reference
+            if eligible and pair["outcome"]["value"] >= reference:
+                pair["comparison_counterexample"] = "shorter_sleep_without_lower_performance"
+            if (exposure["classification"] == "main" and exposure["complete"] is True
+                    and exposure["reference_position"] == "typical"):
+                previous = previous_typical.get(exposure["value"])
+                if previous and pair["outcome"]["value"] < previous["outcome"]["value"]:
+                    pair["comparison_counterexample"] = "lower_performance_with_same_sleep_duration"
+                    pair["comparison_previous"] = {"outcome": previous["outcome"], "exposure": previous["exposure"]}
+                previous_typical[exposure["value"]] = pair
             selected_pairs.append(pair)
     return selected_pairs, [*value.get("exclusions", ()), *temporal_exclusions]
 
@@ -371,9 +380,11 @@ def _vo2_pairs(repo, window, source_filter, activity_profiles, spec):
     by_start = defaultdict(list)
     for point in _cardio_outcomes(activity_profiles):
         start = instant(point["start_utc"])
-        if instant(window.start) < start < min(instant(window.end), instant(window.cutoff_time)):
+        if _in_window(point["start_utc"], window):
             by_start[start].append(point)
     for start, workouts in by_start.items():
+        if start == instant(window.start):
+            continue
         preceding_window = Window(window.start, start.isoformat(), start.isoformat(), window.timezone)
         rows = _raw_sources(repo, preceding_window, "health_sample", types, source_filter)
         streams, _, _ = _vo2_streams(rows, preceding_window, spec)
@@ -388,7 +399,7 @@ def _vo2_pairs(repo, window, source_filter, activity_profiles, spec):
                                   "source_identity": candidates[0]["source_identity"], "temporal_precedence": True,
                                   "available_before_outcome": True}
                                  for workout in workouts)
-    return observed, pairs, exclusions
+    return observed, pairs, exclusions, len({point["record_id"] for rows in by_start.values() for point in rows})
 
 
 def _bound_pairs(pairs):
@@ -404,20 +415,40 @@ def _bound_pairs(pairs):
             for key, observations in sorted(streams.items()) if (rows := list(observations.values()))]
 
 
-def _relationship(spec, window, *, pairs=(), observations=(), streams=(), alongside=(), exclusions=(), outcome_count=None):
+def _outcome_id(pair):
+    return _first(pair["outcome"], ("session_id", "record_id"))
+
+
+def _exposure_id(pair):
+    return _first(pair["exposure"], ("episode_id", "source_revision_id", "source_record_id"))
+
+
+def _relationship(spec, window, *, pairs=(), observations=(), streams=(), alongside=(), exclusions=(),
+                  outcome_count=0, interval_count=0):
     series = _bound_pairs(pairs)
-    paired_sessions = {str(_first(item["outcome"], ("session_id", "record_id"))) for item in pairs}
-    paired_exposures = {_first(item["exposure"], ("episode_id", "source_revision_id", "source_record_id")) for item in pairs}
-    coverage = {"candidate_outcomes": outcome_count, "distinct_paired_outcomes": len(paired_sessions),
-                "distinct_paired_exposure_facts": len(paired_exposures - {None}),
+    paired_sessions = {_outcome_id(pair) for pair in pairs} - {None}
+    paired_exposures = {_exposure_id(pair) for pair in pairs} - {None}
+    coverage = {"candidate_outcomes": outcome_count + interval_count,
+                "distinct_paired_outcomes": len(paired_sessions) + interval_count,
+                "distinct_paired_exposure_facts": len(paired_exposures) + (len(observations) if interval_count else 0),
                 "exposure_observations": len(observations), "source_condition_streams": len(series) + len(streams),
                 "outcome_counting": "one_observation_per_session_and_declared_series_no_pooling_across_sources"}
+    basis = ("time_ordered_pairs" if pairs else "sleep_interval_timepoint" if interval_count else
+             "same_window_parallel" if alongside and streams else None)
+    reasons = []
+    if basis is None:
+        if not (observations or any(item.get("source_record_id") for item in exclusions)):
+            reasons.append("no_eligible_exposure_observations")
+        if not outcome_count:
+            reasons.append("no_eligible_outcome_observations")
+        if not reasons:
+            reasons.append("no_eligible_pair_or_parallel_window")
     scope = spec["relationship_id"]
     result = {"relationship_id": scope, "window": window.as_dict(), "cutoff_time": window.cutoff_time,
         "algorithm_version": VERSION, "spec_version": _specs()["version"],
         "status": "descriptive_only" if observations or pairs else "insufficient_coverage",
         "series": list(series) + list(streams), "observations": list(observations), "alongside": list(alongside),
-        "coverage": coverage, "exclusions": list(exclusions), "reason_codes": [] if observations or pairs else ["no_eligible_observations"],
+        "coverage": coverage, "exclusions": list(exclusions), "reason_codes": reasons, "relationship_basis": basis,
         "missingness_policy": spec["missingness_policy"], "limitations": spec["forbidden_interpretation"],
         "exploratory": True, "independent_association_windows_established": False,
         "inference_method": None, "interpretation_scope": spec["allowed_interpretation"]}
@@ -425,19 +456,25 @@ def _relationship(spec, window, *, pairs=(), observations=(), streams=(), alongs
     return result
 
 
-def _explanation(identity, pairs, support, contrary, coverage, spec, *, body_facts=(), temporal=None, training_facts=()):
-    supported = [item for item in support if "outcome" in item]
-    independent_pairs = min(len({item["outcome"]["session_id"] for item in supported}),
-                            len({item["exposure"]["episode_id"] for item in supported}))
-    level = ("time_ordered_personal_association" if independent_pairs >= 2 else
-             "co_occurrence" if support or pairs or body_facts else None)
+def _explanation(identity, pairs, support, contrary, coverage, spec, *, body_facts=(), temporal=None,
+                 training_facts=(), basis=None, reasons=()):
+    minimum = spec["required_coverage"].get("minimum_distinct_paired_outcomes_for_descriptive_contrasts")
+    independent_support = 0
+    for series in _bound_pairs(pair for pair in support if "outcome" in pair):
+        eligible = [pair for pair in series["pairs"]
+                    if pair["temporal_precedence"] and pair.get("available_before_outcome") is True]
+        independent_support = max(independent_support, min(len({_outcome_id(pair) for pair in eligible} - {None}),
+                                                          len({_exposure_id(pair) for pair in eligible} - {None})))
+    level = ("time_ordered_personal_association" if minimum and independent_support >= minimum else
+             "co_occurrence" if basis else None)
     result = {"candidate_id": identity, "supporting_observations": support, "contradictory_observations": contrary,
         "temporal_precedence": temporal if temporal is not None else
             all(p["temporal_precedence"] for p in pairs) if pairs else None,
-        "data_coverage": coverage, "measurement_quality": "protocol_separated_descriptive_records",
+        "data_coverage": {**coverage, "most_independent_previsible_support_pairs_in_one_stream": independent_support},
+        "measurement_quality": "protocol_separated_descriptive_records", "relationship_basis": basis,
         "relevant_training_facts": list(training_facts), "relevant_body_facts": list(body_facts),
         "confounders": {"observed_fields": list(TRAINING_CONDITIONS), "unassessed": spec["confounders"]},
-        "evidence_level": level,
+        "evidence_level": level, "reason_codes": list(reasons),
         "applicability_limits": [*spec["forbidden_interpretation"], "independent_window_replication_unverified",
                                 "observational_direction_and_confounding_unadjusted"]}
     result["fact_id"] = "competing-explanation:" + canonical_hash(result)
@@ -456,7 +493,8 @@ def _competing_explanations(associations, specs, context, outcomes, exposures):
         contrary = [pair for pair in pairs if pair.get("comparison_counterexample")]
         output.append(_explanation(relationship, pairs, support, contrary, fact["coverage"], spec,
             body_facts=[fact["fact_id"]] if fact["status"] == "descriptive_only" else [],
-            training_facts=[pair["outcome"]["record_id"] for pair in pairs]))
+            training_facts=list(dict.fromkeys([*fact["alongside"], *(pair["outcome"]["record_id"] for pair in pairs)])),
+            basis=fact["relationship_basis"], reasons=fact["reason_codes"]))
     selected = {str(row["record_id"]) for row in outcomes}
     for clue in (context or {}).get("grouped_clues", ()):
         contrasts = [pair for pair in clue["contrasts"]
@@ -469,12 +507,41 @@ def _competing_explanations(associations, specs, context, outcomes, exposures):
                 [pair for pair in increased_work if pair["reps_change"] < 0],
                 [pair for pair in increased_work if pair["reps_change"] >= 0],
                 {"contrasts": len(contrasts), "prior_work_increase": len(increased_work)},
-                specs["sleep_before_strength"], temporal=True, training_facts=[clue["fact_id"]]))
+                specs["sleep_before_strength"], temporal=True, training_facts=[clue["fact_id"]],
+                basis="training_order_contrasts"))
     if exposures:
         output.append(_explanation("reviewed_muscle_exposure_coverage", [], [], [],
             {"exposure_profiles": len(exposures)}, specs["body_composition_alongside_exposure"],
             training_facts=[fact["fact_id"] for fact in exposures if fact.get("fact_id")]))
     return output
+
+
+def _in_window(value, window):
+    observed = _time(value)
+    return observed is not None and instant(window.start) <= observed < min(instant(window.end), instant(window.cutoff_time))
+
+
+def _comparable_actions(profiles, window):
+    actions, sessions = [], set()
+    for profile in profiles:
+        actual = {point["session_id"] for series in profile.get("outcome_series", ()) if series.get("outcome_series_id")
+                  for point in series.get("points", ()) if point.get("session_id") and point.get("record_id")
+                  and finite(point.get("value")) is not None and _in_window(point.get("event_end"), window)
+                  and (available := _time(point.get("available_at"))) is not None
+                  and available <= instant(window.cutoff_time)}
+        if actual and profile.get("fact_id"):
+            actions.append(profile["fact_id"])
+            sessions.update(actual)
+    return actions, len(sessions)
+
+
+def _reviewed_exposures(profiles, window):
+    return [profile for profile in profiles if profile.get("fact_id")
+            and profile.get("window_start") == window.start and profile.get("window_end") == window.end
+            and profile.get("cutoff_time") == window.cutoff_time
+            and profile.get("attribution_basis") == "anatomically_attributed_exposure"
+            and profile.get("status") in {"available", "partial"} and profile.get("mapping_version_bindings")
+            and (profile.get("direct_parent_set_ids") or profile.get("indirect_parent_set_ids"))]
 
 
 def build_body_training_associations(repo, *, window_start, window_end, cutoff_time,
@@ -496,6 +563,10 @@ def build_body_training_associations(repo, *, window_start, window_end, cutoff_t
                                          (), timezone_name, sessions=sessions)
     sleep_pairs, sleep_exclusions = _sleep_pairs(sleep_strength, outcomes)
     physiology_pairs, physiology_exclusions = _physiology_pairs(repo, outcomes, window, source_filter, specs)
+    action_ids, action_sessions = _comparable_actions(action_profiles, window)
+    reviewed = _reviewed_exposures(muscle_exposures, window)
+    reviewed_parents = {parent for profile in reviewed for role in ("direct", "indirect")
+                        for parent in profile.get(role + "_parent_set_ids", ())}
     raw_body, body_metrics = {}, {}
     if instant(window.start) < instant(cutoff_time):
         stop = min(instant(window.end), instant(cutoff_time)).isoformat()
@@ -514,7 +585,10 @@ def build_body_training_associations(repo, *, window_start, window_end, cutoff_t
                 exclusions=[*reference_exclusions, *physiology_exclusions[key]], outcome_count=len(outcomes)))
         elif key == "sleep_interval_spo2":
             observations, exclusions = _spo2_context(body_metrics.get("oxygen_saturation_fraction", {"value": None}), raw_body)
-            output.append(_relationship(spec, window, observations=observations, exclusions=exclusions))
+            intervals = {episode["episode_id"] for item in observations
+                         for episode in item["sleep_interval_match"]["episodes"]}
+            output.append(_relationship(spec, window, observations=observations, exclusions=exclusions,
+                                        interval_count=len(intervals)))
         elif key in {"body_mass_alongside_strength", "body_composition_alongside_exposure"}:
             metrics = spec["exposure_metric_or_event"]
             if isinstance(metrics, str):
@@ -522,14 +596,14 @@ def build_body_training_associations(repo, *, window_start, window_end, cutoff_t
             streams, observations, exclusions = _body_streams(
                 {metric: body_metrics[metric] for metric in metrics if metric in body_metrics}, raw_body,
                 spec, window.as_dict(), ZoneInfo(timezone_name))
-            alongside = ([item["fact_id"] for item in action_profiles if item.get("fact_id")]
-                         if key == "body_mass_alongside_strength" else
-                         [item["fact_id"] for item in muscle_exposures if item.get("fact_id")])
+            alongside, denominator = ((action_ids, action_sessions) if key == "body_mass_alongside_strength" else
+                                      ([item["fact_id"] for item in reviewed], len(reviewed_parents)))
             output.append(_relationship(spec, window, streams=streams, observations=observations,
-                                        alongside=alongside, exclusions=exclusions))
+                                        alongside=alongside if streams else (), exclusions=exclusions,
+                                        outcome_count=denominator))
         else:
-            observations, pairs, exclusions = _vo2_pairs(repo, window, source_filter, activity_profiles, spec)
+            observations, pairs, exclusions, outcome_count = _vo2_pairs(repo, window, source_filter, activity_profiles, spec)
             output.append(_relationship(spec, window, pairs=pairs, observations=observations, exclusions=exclusions,
-                                        outcome_count=sum(1 for _ in _cardio_outcomes(activity_profiles))))
+                                        outcome_count=outcome_count))
     return {"associations": output, "competing_explanations": _competing_explanations(
-        output, specs, session_context, outcomes, muscle_exposures)}
+        output, specs, session_context, outcomes, reviewed)}
