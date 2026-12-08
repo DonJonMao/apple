@@ -1,0 +1,79 @@
+{
+  "audit_attachment_sha256": "fe61242b151572196e9e7efbf03ec2c2ab7b109c4514fa731b7507ab51f5877c",
+  "baseline_application_commit": "6934b74dbb8637a43dd10ffcf1d9b65839cec47d",
+  "local_and_remote_baseline_verified": true,
+  "working_tree_tracked_clean_before": true,
+  "candidate_application_commit": "c039b9be3a5b2a96cf02e4e4b8820ab2f7f760da",
+  "full_test_checkout": "291d20a2df89a6168250aed42608af21168affad",
+  "standalone_original_markdown": {
+    "expected_sha256": "79932bf11678ab8dfdfba5b6dd8901ce4975b319c632ce554aaf660c67f10e03",
+    "accessible_exact_match": false,
+    "text_files_checked": 1911
+  },
+  "environment": {
+    "os_arch": "Linux aarch64",
+    "python": "3.11.7",
+    "node": "20.19.5",
+    "chromium": "158.0.8127.18",
+    "viewport_widths": [
+      1440,
+      390
+    ]
+  },
+  "targeted_pytest": {
+    "passed": 118,
+    "failed": 0,
+    "skipped": 0,
+    "seconds": 46.32,
+    "files": [
+      "tests/integration/test_v171_equipment_review.py",
+      "tests/integration/test_f1f4_target_coverage.py",
+      "tests/integration/test_v171_training_associations.py",
+      "tests/integration/test_v171_f1_sleep_review.py",
+      "tests/integration/test_v171_review_outcome_units.py",
+      "tests/training/test_v171_f3_report_summary.py",
+      "tests/training/test_v171_phase3_review_facts.py",
+      "tests/integration/test_v171_phase3_workbench_review.py",
+      "tests/training/test_v171_phase4_review_binding.py",
+      "tests/training/test_v171_phase4_report_review_reading.py",
+      "tests/training/test_v171_phase4_calendar_facts.py",
+      "tests/integration/test_v171_phase5_design_scenarios.py",
+      "tests/integration/test_v171_phase5_report_categories.py",
+      "tests/training/test_v171_phase5_review_acceptance.py",
+      "tests/integration/test_import_and_analysis.py"
+    ]
+  },
+  "protected_items": {
+    "count": 859,
+    "metadata": [
+      "byte_size",
+      "mtime_ns"
+    ],
+    "manifest_sha256": "f06f039661b69c19dad5ca444e9cd97591f5a97522695c7d1e74a5280a8cc28f",
+    "mid_run_manifest_matches": true
+  },
+  "synthetic_only": true,
+  "full_pytest": {
+    "passed": 3216,
+    "failed": 0,
+    "skipped": 0,
+    "files": 248,
+    "shards": 12,
+    "all_nodes_equal": true,
+    "shard_node_intersection_empty": true,
+    "seconds": 332.977,
+    "final_release_collection_matches": true
+  },
+  "static_checks": {
+    "ruff_exit_code": 0,
+    "node_syntax_exit_code": 0,
+    "git_diff_check_exit_code": 0
+  },
+  "evidence_sha256": {
+    "browser.json": "e92b351a7060f14c77f35556b8506f3ed13320d05ee577ffbd5a0ecc451ca831",
+    "facts-comparison.json": "c8f2c47b7e2b17ac0e1ce0f1e2ada9083a7f8357f728d1d99479ff152172a3d2",
+    "legacy-review.json": "c3db8046f621eab1cad2b1eb6d116249a3ae94e755f9232ea64044d88d3da51c",
+    "prior-regression.json": "d9c2deb646f406c55af3b6fa4e996613f56d56c37214d9bf805787598465b15d",
+    "pytest.json": "2580699f91cf6689779abd8ada46e4cfaec6d9ba191ef2089436be09bec2db6a"
+  }
+}

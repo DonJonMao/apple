@@ -1,0 +1,2404 @@
+{
+  "synthetic_only": true,
+  "candidate_application_revision": "c039b9be3a5b2a96cf02e4e4b8820ab2f7f760da",
+  "old_report_issuer": "6934b74dbb8637a43dd10ffcf1d9b65839cec47d",
+  "viewports_px": [
+    1440,
+    390
+  ],
+  "cases": {
+    "F1": {
+      "script": "tests/training/original_f1_sleep_browser.py",
+      "script_sha256": "5c4ce035d9c8e7a8e23924be2da3823978e486405ad3a580d4f731c325c728ce",
+      "elapsed_start_utc": "2026-12-08T06:29:49.857212+00:00",
+      "elapsed_end_utc": "2026-12-08T06:30:17.022237+00:00",
+      "exit_code": 0,
+      "issuer_source": "c039b9be3a5b2a96cf02e4e4b8820ab2f7f760da",
+      "reader_source": "c039b9be3a5b2a96cf02e4e4b8820ab2f7f760da",
+      "browser_receipt": {
+        "baseline_signature": false,
+        "chromium": "158.0.8127.18",
+        "cutoff": "2026-11-22T23:00:00+08:00",
+        "issuer_commit": "c039b9be3a5b2a96cf02e4e4b8820ab2f7f760da",
+        "frozen": {
+          "week": {
+            "id": "56ffe61a377bbf5bfa3dddcdea5deef138e59a40254204febaba65bb4757b8f7",
+            "report_version": "joint-period-report-4.12.0",
+            "original_sleep_rows": [
+              {
+                "date": "2026-11-17",
+                "record_refs": [
+                  "70a88948-35df-5a49-86e4-a85ba019c6fd"
+                ],
+                "sleep_minutes": 480.0,
+                "classification": "typical",
+                "reps": 10.0,
+                "sleep_source_revisions": [
+                  {
+                    "available_at": "2026-11-17T07:05:00+08:00",
+                    "record_ref": "health_sample:29",
+                    "revision_sha256": "af381c66e948c111fc3c3add40a8d7a3e1b2b2f3166aa603b2ee6e26cc911d99",
+                    "source_record_id": "synthetic-sleep-exporter:sleep-2026-11-17"
+                  }
+                ]
+              },
+              {
+                "date": "2026-11-18",
+                "record_refs": [
+                  "d0d4398c-d01a-5631-a0c9-7243b861f30e"
+                ],
+                "sleep_minutes": 350.0,
+                "classification": "shorter",
+                "reps": 10.0,
+                "sleep_source_revisions": [
+                  {
+                    "available_at": "2026-11-18T07:05:00+08:00",
+                    "record_ref": "health_sample:30",
+                    "revision_sha256": "7bb2cd113271cb8e2035556c2db63ad3b1cbadb94947c9cdbdb3bab142860080",
+                    "source_record_id": "synthetic-sleep-exporter:sleep-2026-11-18"
+                  }
+                ]
+              },
+              {
+                "date": "2026-11-19",
+                "record_refs": [
+                  "c8606fbe-01ce-583b-8b8e-7ca207b16b05"
+                ],
+                "sleep_minutes": 480.0,
+                "classification": "typical",
+                "reps": 8.0,
+                "sleep_source_revisions": [
+                  {
+                    "available_at": "2026-11-19T07:05:00+08:00",
+                    "record_ref": "health_sample:31",
+                    "revision_sha256": "ca1afa73d2074adbf0e7c83ee1995c0c0f4861527444bec761acee18330a5e69",
+                    "source_record_id": "synthetic-sleep-exporter:sleep-2026-11-19"
+                  }
+                ]
+              }
+            ],
+            "reference_originals": [
+              {
+                "record_id": "70a88948-35df-5a49-86e4-a85ba019c6fd",
+                "source_record_id": 1,
+                "source_event_id": "52ad5ea5-2222-507b-8421-ca6735006058",
+                "revision": 2
+              },
+              {
+                "record_id": "d0d4398c-d01a-5631-a0c9-7243b861f30e",
+                "source_record_id": 2,
+                "source_event_id": "9df26fc6-c908-5d25-9280-226ef6ea6be5",
+                "revision": 2
+              },
+              {
+                "record_id": "c8606fbe-01ce-583b-8b8e-7ca207b16b05",
+                "source_record_id": 3,
+                "source_event_id": "8d2d00c1-9b7b-5c95-9f70-c7867885863a",
+                "revision": 2
+              }
+            ],
+            "reference_coverage": {
+              "candidate_outcomes": 3,
+              "distinct_paired_exposure_facts": 3,
+              "distinct_paired_outcomes": 3,
+              "exposure_observations": 0,
+              "outcome_counting": "one_observation_per_session_and_declared_series_no_pooling_across_sources",
+              "source_condition_streams": 1
+            },
+            "counterexamples": [
+              {
+                "reason": "shorter_sleep_without_lower_performance",
+                "actual": "d0d4398c-d01a-5631-a0c9-7243b861f30e",
+                "earlier": "70a88948-35df-5a49-86e4-a85ba019c6fd"
+              },
+              {
+                "reason": "lower_performance_with_same_sleep_duration",
+                "actual": "c8606fbe-01ce-583b-8b8e-7ca207b16b05",
+                "earlier": "70a88948-35df-5a49-86e4-a85ba019c6fd"
+              }
+            ],
+            "explanations": [
+              "本期有 3 场同条件训练可核对前置睡眠。配对描述保留组前休息、动作顺序和努力程度的限制。",
+              "反例记录了较短睡眠，同条件次数未减少。2026-11-18 睡眠 350 分钟，固定条件实际 10 次，RIR 2；训练前已可见。对照记录为 2026-11-17 睡眠 480 分钟，固定条件实际 10 次，RIR 2；训练前已可见。同条件下，2 场通常睡眠的实际次数中位数为 9 次。",
+              "反例记录了两次睡眠时长相同，同条件次数减少。2026-11-19 睡眠 480 分钟，固定条件实际 8 次，RIR 2；训练前已可见。对照记录为 2026-11-17 睡眠 480 分钟，固定条件实际 10 次，RIR 2；训练前已可见。"
+            ],
+            "sleep_summary": "杠铃平板卧推（合计外重 60 kg，原第 1 组） · 节奏 controlled：3 个候选场次中，3 场配到训练前睡眠，来自 3 个不同完整主睡眠夜。相对较短组 1 场／1 夜，实际次数 [10.0] 次，中位数 10 次。已记录参考四分位范围组 2 场／2 夜，实际次数 [10.0, 8.0] 次，中位数 9 次。中位数差（较短−已记录参考范围）+1 次。反例：2026-11-18 睡眠相对较短（350 分钟），仍完成 10 次。个人同口径已记录参考覆盖：前28日：有效28日／28日。这是这些记录的描述，不能把睡眠写成个人次数变化或停滞的原因。",
+            "series_id": "6912b8fcf9b877695f64c7dd1cfac8d362a6dae9bfaadd9cce48d4f1e89b9f11"
+          },
+          "month": {
+            "id": "20c4710da57b4d3629c5175167e86b1ed267a76f4bb2d422b3da7a6ea28c79b7",
+            "report_version": "joint-period-report-4.12.0",
+            "original_sleep_rows": [
+              {
+                "date": "2026-11-17",
+                "record_refs": [
+                  "70a88948-35df-5a49-86e4-a85ba019c6fd"
+                ],
+                "sleep_minutes": 480.0,
+                "classification": "typical",
+                "reps": 10.0,
+                "sleep_source_revisions": [
+                  {
+                    "available_at": "2026-11-17T07:05:00+08:00",
+                    "record_ref": "health_sample:29",
+                    "revision_sha256": "af381c66e948c111fc3c3add40a8d7a3e1b2b2f3166aa603b2ee6e26cc911d99",
+                    "source_record_id": "synthetic-sleep-exporter:sleep-2026-11-17"
+                  }
+                ]
+              },
+              {
+                "date": "2026-11-18",
+                "record_refs": [
+                  "d0d4398c-d01a-5631-a0c9-7243b861f30e"
+                ],
+                "sleep_minutes": 350.0,
+                "classification": "shorter",
+                "reps": 10.0,
+                "sleep_source_revisions": [
+                  {
+                    "available_at": "2026-11-18T07:05:00+08:00",
+                    "record_ref": "health_sample:30",
+                    "revision_sha256": "7bb2cd113271cb8e2035556c2db63ad3b1cbadb94947c9cdbdb3bab142860080",
+                    "source_record_id": "synthetic-sleep-exporter:sleep-2026-11-18"
+                  }
+                ]
+              },
+              {
+                "date": "2026-11-19",
+                "record_refs": [
+                  "c8606fbe-01ce-583b-8b8e-7ca207b16b05"
+                ],
+                "sleep_minutes": 480.0,
+                "classification": "typical",
+                "reps": 8.0,
+                "sleep_source_revisions": [
+                  {
+                    "available_at": "2026-11-19T07:05:00+08:00",
+                    "record_ref": "health_sample:31",
+                    "revision_sha256": "ca1afa73d2074adbf0e7c83ee1995c0c0f4861527444bec761acee18330a5e69",
+                    "source_record_id": "synthetic-sleep-exporter:sleep-2026-11-19"
+                  }
+                ]
+              }
+            ],
+            "reference_originals": [
+              {
+                "record_id": "70a88948-35df-5a49-86e4-a85ba019c6fd",
+                "source_record_id": 1,
+                "source_event_id": "52ad5ea5-2222-507b-8421-ca6735006058",
+                "revision": 2
+              },
+              {
+                "record_id": "d0d4398c-d01a-5631-a0c9-7243b861f30e",
+                "source_record_id": 2,
+                "source_event_id": "9df26fc6-c908-5d25-9280-226ef6ea6be5",
+                "revision": 2
+              },
+              {
+                "record_id": "c8606fbe-01ce-583b-8b8e-7ca207b16b05",
+                "source_record_id": 3,
+                "source_event_id": "8d2d00c1-9b7b-5c95-9f70-c7867885863a",
+                "revision": 2
+              }
+            ],
+            "reference_coverage": {
+              "candidate_outcomes": 3,
+              "distinct_paired_exposure_facts": 3,
+              "distinct_paired_outcomes": 3,
+              "exposure_observations": 0,
+              "outcome_counting": "one_observation_per_session_and_declared_series_no_pooling_across_sources",
+              "source_condition_streams": 1
+            },
+            "counterexamples": [
+              {
+                "reason": "shorter_sleep_without_lower_performance",
+                "actual": "d0d4398c-d01a-5631-a0c9-7243b861f30e",
+                "earlier": "70a88948-35df-5a49-86e4-a85ba019c6fd"
+              },
+              {
+                "reason": "lower_performance_with_same_sleep_duration",
+                "actual": "c8606fbe-01ce-583b-8b8e-7ca207b16b05",
+                "earlier": "70a88948-35df-5a49-86e4-a85ba019c6fd"
+              }
+            ],
+            "explanations": [
+              "本期有 3 场同条件训练可核对前置睡眠。配对描述保留组前休息、动作顺序和努力程度的限制。",
+              "反例记录了较短睡眠，同条件次数未减少。2026-11-18 睡眠 350 分钟，固定条件实际 10 次，RIR 2；训练前已可见。对照记录为 2026-11-17 睡眠 480 分钟，固定条件实际 10 次，RIR 2；训练前已可见。同条件下，2 场通常睡眠的实际次数中位数为 9 次。",
+              "反例记录了两次睡眠时长相同，同条件次数减少。2026-11-19 睡眠 480 分钟，固定条件实际 8 次，RIR 2；训练前已可见。对照记录为 2026-11-17 睡眠 480 分钟，固定条件实际 10 次，RIR 2；训练前已可见。"
+            ],
+            "sleep_summary": "杠铃平板卧推（合计外重 60 kg，原第 1 组） · 节奏 controlled：3 个候选场次中，3 场配到训练前睡眠，来自 3 个不同完整主睡眠夜。相对较短组 1 场／1 夜，实际次数 [10.0] 次，中位数 10 次。已记录参考四分位范围组 2 场／2 夜，实际次数 [10.0, 8.0] 次，中位数 9 次。中位数差（较短−已记录参考范围）+1 次。反例：2026-11-18 睡眠相对较短（350 分钟），仍完成 10 次。个人同口径已记录参考覆盖：前28日：有效28日／28日。这是这些记录的描述，不能把睡眠写成个人次数变化或停滞的原因。",
+            "series_id": "6912b8fcf9b877695f64c7dd1cfac8d362a6dae9bfaadd9cce48d4f1e89b9f11"
+          }
+        },
+        "readers": {
+          "primary": {
+            "product_commit": "c039b9be3a5b2a96cf02e4e4b8820ab2f7f760da",
+            "viewports": {
+              "1440": {
+                "week": {
+                  "download_sha256": "e61b93194d5b9c96fe3837f1e51a2cdb20cd476d40859311e5e156d573c2c853",
+                  "actual_sleep_and_original_cards": [
+                    {
+                      "original": {
+                        "day": "2026-11-17",
+                        "session_id": 1,
+                        "set_uuid": "70a88948-35df-5a49-86e4-a85ba019c6fd",
+                        "source_record_id": 1,
+                        "revision": 2,
+                        "reps": 10,
+                        "sleep_minutes": 480
+                      },
+                      "visible_sleep_minutes": 480,
+                      "visible_reps": 10
+                    },
+                    {
+                      "original": {
+                        "day": "2026-11-18",
+                        "session_id": 2,
+                        "set_uuid": "d0d4398c-d01a-5631-a0c9-7243b861f30e",
+                        "source_record_id": 2,
+                        "revision": 2,
+                        "reps": 10,
+                        "sleep_minutes": 350
+                      },
+                      "visible_sleep_minutes": 350,
+                      "visible_reps": 10
+                    },
+                    {
+                      "original": {
+                        "day": "2026-11-19",
+                        "session_id": 3,
+                        "set_uuid": "c8606fbe-01ce-583b-8b8e-7ca207b16b05",
+                        "source_record_id": 3,
+                        "revision": 2,
+                        "reps": 8,
+                        "sleep_minutes": 480
+                      },
+                      "visible_sleep_minutes": 480,
+                      "visible_reps": 8
+                    }
+                  ],
+                  "bookmarked_originals": [
+                    "70a88948-35df-5a49-86e4-a85ba019c6fd",
+                    "d0d4398c-d01a-5631-a0c9-7243b861f30e",
+                    "c8606fbe-01ce-583b-8b8e-7ca207b16b05"
+                  ]
+                },
+                "month": {
+                  "download_sha256": "cbed43a1641b732a1085162179906dea95d83676c53bf4f07bf09449d14fdc4b",
+                  "actual_sleep_and_original_cards": [
+                    {
+                      "original": {
+                        "day": "2026-11-17",
+                        "session_id": 1,
+                        "set_uuid": "70a88948-35df-5a49-86e4-a85ba019c6fd",
+                        "source_record_id": 1,
+                        "revision": 2,
+                        "reps": 10,
+                        "sleep_minutes": 480
+                      },
+                      "visible_sleep_minutes": 480,
+                      "visible_reps": 10
+                    },
+                    {
+                      "original": {
+                        "day": "2026-11-18",
+                        "session_id": 2,
+                        "set_uuid": "d0d4398c-d01a-5631-a0c9-7243b861f30e",
+                        "source_record_id": 2,
+                        "revision": 2,
+                        "reps": 10,
+                        "sleep_minutes": 350
+                      },
+                      "visible_sleep_minutes": 350,
+                      "visible_reps": 10
+                    },
+                    {
+                      "original": {
+                        "day": "2026-11-19",
+                        "session_id": 3,
+                        "set_uuid": "c8606fbe-01ce-583b-8b8e-7ca207b16b05",
+                        "source_record_id": 3,
+                        "revision": 2,
+                        "reps": 8,
+                        "sleep_minutes": 480
+                      },
+                      "visible_sleep_minutes": 480,
+                      "visible_reps": 8
+                    }
+                  ],
+                  "bookmarked_originals": [
+                    "70a88948-35df-5a49-86e4-a85ba019c6fd",
+                    "d0d4398c-d01a-5631-a0c9-7243b861f30e",
+                    "c8606fbe-01ce-583b-8b8e-7ca207b16b05"
+                  ]
+                }
+              },
+              "390": {
+                "week": {
+                  "download_sha256": "e61b93194d5b9c96fe3837f1e51a2cdb20cd476d40859311e5e156d573c2c853",
+                  "actual_sleep_and_original_cards": [
+                    {
+                      "original": {
+                        "day": "2026-11-17",
+                        "session_id": 1,
+                        "set_uuid": "70a88948-35df-5a49-86e4-a85ba019c6fd",
+                        "source_record_id": 1,
+                        "revision": 2,
+                        "reps": 10,
+                        "sleep_minutes": 480
+                      },
+                      "visible_sleep_minutes": 480,
+                      "visible_reps": 10
+                    },
+                    {
+                      "original": {
+                        "day": "2026-11-18",
+                        "session_id": 2,
+                        "set_uuid": "d0d4398c-d01a-5631-a0c9-7243b861f30e",
+                        "source_record_id": 2,
+                        "revision": 2,
+                        "reps": 10,
+                        "sleep_minutes": 350
+                      },
+                      "visible_sleep_minutes": 350,
+                      "visible_reps": 10
+                    },
+                    {
+                      "original": {
+                        "day": "2026-11-19",
+                        "session_id": 3,
+                        "set_uuid": "c8606fbe-01ce-583b-8b8e-7ca207b16b05",
+                        "source_record_id": 3,
+                        "revision": 2,
+                        "reps": 8,
+                        "sleep_minutes": 480
+                      },
+                      "visible_sleep_minutes": 480,
+                      "visible_reps": 8
+                    }
+                  ],
+                  "bookmarked_originals": [
+                    "70a88948-35df-5a49-86e4-a85ba019c6fd",
+                    "d0d4398c-d01a-5631-a0c9-7243b861f30e",
+                    "c8606fbe-01ce-583b-8b8e-7ca207b16b05"
+                  ]
+                },
+                "month": {
+                  "download_sha256": "cbed43a1641b732a1085162179906dea95d83676c53bf4f07bf09449d14fdc4b",
+                  "actual_sleep_and_original_cards": [
+                    {
+                      "original": {
+                        "day": "2026-11-17",
+                        "session_id": 1,
+                        "set_uuid": "70a88948-35df-5a49-86e4-a85ba019c6fd",
+                        "source_record_id": 1,
+                        "revision": 2,
+                        "reps": 10,
+                        "sleep_minutes": 480
+                      },
+                      "visible_sleep_minutes": 480,
+                      "visible_reps": 10
+                    },
+                    {
+                      "original": {
+                        "day": "2026-11-18",
+                        "session_id": 2,
+                        "set_uuid": "d0d4398c-d01a-5631-a0c9-7243b861f30e",
+                        "source_record_id": 2,
+                        "revision": 2,
+                        "reps": 10,
+                        "sleep_minutes": 350
+                      },
+                      "visible_sleep_minutes": 350,
+                      "visible_reps": 10
+                    },
+                    {
+                      "original": {
+                        "day": "2026-11-19",
+                        "session_id": 3,
+                        "set_uuid": "c8606fbe-01ce-583b-8b8e-7ca207b16b05",
+                        "source_record_id": 3,
+                        "revision": 2,
+                        "reps": 8,
+                        "sleep_minutes": 480
+                      },
+                      "visible_sleep_minutes": 480,
+                      "visible_reps": 8
+                    }
+                  ],
+                  "bookmarked_originals": [
+                    "70a88948-35df-5a49-86e4-a85ba019c6fd",
+                    "d0d4398c-d01a-5631-a0c9-7243b861f30e",
+                    "c8606fbe-01ce-583b-8b8e-7ca207b16b05"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "ledger_before": {
+          "joint_period_report": 2,
+          "analysis_run": 2,
+          "workflow_run": 0,
+          "report_content_object": 217
+        },
+        "ledger_after": {
+          "joint_period_report": 2,
+          "analysis_run": 2,
+          "workflow_run": 0,
+          "report_content_object": 217
+        }
+      }
+    },
+    "F2": {
+      "script": "tests/training/v171_review_outcome_units_browser.py",
+      "script_sha256": "cbf227f15b1ca2c12cfba6cd2950b5b012238198775b387d5074238d2c162c1d",
+      "elapsed_start_utc": "2026-12-08T06:29:49.857794+00:00",
+      "elapsed_end_utc": "2026-12-08T06:31:02.553984+00:00",
+      "exit_code": 0,
+      "issuer_source": "c039b9be3a5b2a96cf02e4e4b8820ab2f7f760da",
+      "reader_source": "c039b9be3a5b2a96cf02e4e4b8820ab2f7f760da",
+      "browser_receipt": {
+        "browser": "158.0.8127.18",
+        "synthetic_only": true,
+        "results": {
+          "1440": {
+            "week": {
+              "period": "week",
+              "report_id": "8a30d086f402209f9d3e98707324752f2eb289541eab1b3fb97a8f55fa0bdc6f",
+              "markdown_sha256": "cc9308c3f9a782a504277733d3eb74aeee6500549b3804579fe31079db26457b",
+              "outcomes": {
+                "duration": {
+                  "date_and_uuid": [
+                    {
+                      "uuid": "d389dd5b-ba1f-5cc7-9aa7-496e4f5c328d",
+                      "id": 1,
+                      "revision": 2,
+                      "session": 1,
+                      "date": "2026-11-17",
+                      "value": 30,
+                      "load": 60
+                    },
+                    {
+                      "uuid": "81e8fc76-6ea0-51a9-bbdc-bbd5ab32bc7a",
+                      "id": 8,
+                      "revision": 2,
+                      "session": 3,
+                      "date": "2026-11-20",
+                      "value": 45,
+                      "load": 60
+                    }
+                  ],
+                  "chart": {
+                    "axis": "s",
+                    "values": [
+                      30,
+                      45
+                    ]
+                  },
+                  "exact_original_link": true
+                },
+                "distance": {
+                  "date_and_uuid": [
+                    {
+                      "uuid": "64dd9c93-2418-5881-a10c-0333ac0fafda",
+                      "id": 2,
+                      "revision": 2,
+                      "session": 1,
+                      "date": "2026-11-17",
+                      "value": 30,
+                      "load": 60
+                    },
+                    {
+                      "uuid": "938ac669-29d0-5541-a344-89b94a156ee9",
+                      "id": 9,
+                      "revision": 2,
+                      "session": 3,
+                      "date": "2026-11-20",
+                      "value": 45,
+                      "load": 60
+                    }
+                  ],
+                  "chart": {
+                    "axis": "m",
+                    "values": [
+                      30,
+                      45
+                    ]
+                  },
+                  "exact_original_link": true
+                },
+                "single": {
+                  "direction": "insufficient",
+                  "original_groups": [
+                    {
+                      "uuid": "cf711c69-5ca0-5053-b483-98090dad3510",
+                      "id": 4,
+                      "revision": 2,
+                      "session": 1,
+                      "date": "2026-11-17",
+                      "value": 35,
+                      "load": 60
+                    }
+                  ]
+                },
+                "missing_protocol": {
+                  "direction": "insufficient",
+                  "original_groups": [
+                    {
+                      "uuid": "52e289ef-b1a9-5689-bcb7-4514e66c1d7e",
+                      "id": 5,
+                      "revision": 2,
+                      "session": 1,
+                      "date": "2026-11-17",
+                      "value": 25,
+                      "load": 60
+                    },
+                    {
+                      "uuid": "150169c2-97c7-5e66-ae4f-d905d7bada86",
+                      "id": 7,
+                      "revision": 2,
+                      "session": 2,
+                      "date": "2026-11-18",
+                      "value": 40,
+                      "load": 60
+                    }
+                  ]
+                }
+              }
+            },
+            "month": {
+              "period": "month",
+              "report_id": "db25289221316f01cb2dbac08f13d831a66c37491cd9ea1956f8f5cb07949ab4",
+              "markdown_sha256": "0deedc5f8b74f2d5b4b2e474ea46f976004907f40175028c5f38c500dfebfeb9",
+              "outcomes": {
+                "duration": {
+                  "date_and_uuid": [
+                    {
+                      "uuid": "d389dd5b-ba1f-5cc7-9aa7-496e4f5c328d",
+                      "id": 1,
+                      "revision": 2,
+                      "session": 1,
+                      "date": "2026-11-17",
+                      "value": 30,
+                      "load": 60
+                    },
+                    {
+                      "uuid": "81e8fc76-6ea0-51a9-bbdc-bbd5ab32bc7a",
+                      "id": 8,
+                      "revision": 2,
+                      "session": 3,
+                      "date": "2026-11-20",
+                      "value": 45,
+                      "load": 60
+                    }
+                  ],
+                  "chart": {
+                    "axis": "s",
+                    "values": [
+                      30,
+                      45
+                    ]
+                  },
+                  "exact_original_link": true
+                },
+                "distance": {
+                  "date_and_uuid": [
+                    {
+                      "uuid": "64dd9c93-2418-5881-a10c-0333ac0fafda",
+                      "id": 2,
+                      "revision": 2,
+                      "session": 1,
+                      "date": "2026-11-17",
+                      "value": 30,
+                      "load": 60
+                    },
+                    {
+                      "uuid": "938ac669-29d0-5541-a344-89b94a156ee9",
+                      "id": 9,
+                      "revision": 2,
+                      "session": 3,
+                      "date": "2026-11-20",
+                      "value": 45,
+                      "load": 60
+                    }
+                  ],
+                  "chart": {
+                    "axis": "m",
+                    "values": [
+                      30,
+                      45
+                    ]
+                  },
+                  "exact_original_link": true
+                },
+                "single": {
+                  "direction": "insufficient",
+                  "original_groups": [
+                    {
+                      "uuid": "cf711c69-5ca0-5053-b483-98090dad3510",
+                      "id": 4,
+                      "revision": 2,
+                      "session": 1,
+                      "date": "2026-11-17",
+                      "value": 35,
+                      "load": 60
+                    }
+                  ]
+                },
+                "missing_protocol": {
+                  "direction": "insufficient",
+                  "original_groups": [
+                    {
+                      "uuid": "52e289ef-b1a9-5689-bcb7-4514e66c1d7e",
+                      "id": 5,
+                      "revision": 2,
+                      "session": 1,
+                      "date": "2026-11-17",
+                      "value": 25,
+                      "load": 60
+                    },
+                    {
+                      "uuid": "150169c2-97c7-5e66-ae4f-d905d7bada86",
+                      "id": 7,
+                      "revision": 2,
+                      "session": 2,
+                      "date": "2026-11-18",
+                      "value": 40,
+                      "load": 60
+                    }
+                  ]
+                }
+              }
+            },
+            "publication_ledgers_equal": true,
+            "workbench": {
+              "review_id": "6a9050385b029ae1d29598ec1e9cb9cbc0f9418e1a4fe7b3798d9a0e83ff375e",
+              "cutoff": "2026-11-22T10:00:00+08:00",
+              "actions": {
+                "duration": {
+                  "unit": "s",
+                  "original_groups": [
+                    {
+                      "uuid": "d389dd5b-ba1f-5cc7-9aa7-496e4f5c328d",
+                      "id": 1,
+                      "revision": 2,
+                      "session": 1,
+                      "date": "2026-11-17",
+                      "value": 30,
+                      "load": 60
+                    },
+                    {
+                      "uuid": "81e8fc76-6ea0-51a9-bbdc-bbd5ab32bc7a",
+                      "id": 8,
+                      "revision": 2,
+                      "session": 3,
+                      "date": "2026-11-20",
+                      "value": 45,
+                      "load": 60
+                    }
+                  ],
+                  "comparison_dates": 2,
+                  "copied_draft": {
+                    "measure": 45,
+                    "load_kg": 60,
+                    "status": "draft"
+                  },
+                  "daily_actual": {
+                    "measure": 46,
+                    "load_kg": 60,
+                    "status": "completed",
+                    "uuid": "bc4d94a1-38a4-58a6-af9f-c83d8cff16af",
+                    "revision": 2
+                  }
+                },
+                "distance": {
+                  "unit": "m",
+                  "original_groups": [
+                    {
+                      "uuid": "64dd9c93-2418-5881-a10c-0333ac0fafda",
+                      "id": 2,
+                      "revision": 2,
+                      "session": 1,
+                      "date": "2026-11-17",
+                      "value": 30,
+                      "load": 60
+                    },
+                    {
+                      "uuid": "938ac669-29d0-5541-a344-89b94a156ee9",
+                      "id": 9,
+                      "revision": 2,
+                      "session": 3,
+                      "date": "2026-11-20",
+                      "value": 45,
+                      "load": 60
+                    }
+                  ],
+                  "comparison_dates": 2,
+                  "copied_draft": {
+                    "measure": 45,
+                    "load_kg": 60,
+                    "status": "draft"
+                  },
+                  "daily_actual": {
+                    "measure": 46,
+                    "load_kg": 60,
+                    "status": "completed",
+                    "uuid": "53f798c5-74fd-502b-ab12-5ea62e8861ee",
+                    "revision": 2
+                  }
+                },
+                "single": {
+                  "direction": "insufficient",
+                  "reason": "不同日期的同条件观察不足",
+                  "original_groups": [
+                    {
+                      "uuid": "cf711c69-5ca0-5053-b483-98090dad3510",
+                      "id": 4,
+                      "revision": 2,
+                      "session": 1,
+                      "date": "2026-11-17",
+                      "value": 35,
+                      "load": 60
+                    }
+                  ]
+                },
+                "missing_protocol": {
+                  "direction": "insufficient",
+                  "reason": "训练协议未完整记录或与本次不同",
+                  "original_groups": [
+                    {
+                      "uuid": "52e289ef-b1a9-5689-bcb7-4514e66c1d7e",
+                      "id": 5,
+                      "revision": 2,
+                      "session": 1,
+                      "date": "2026-11-17",
+                      "value": 25,
+                      "load": 60
+                    },
+                    {
+                      "uuid": "150169c2-97c7-5e66-ae4f-d905d7bada86",
+                      "id": 7,
+                      "revision": 2,
+                      "session": 2,
+                      "date": "2026-11-18",
+                      "value": 40,
+                      "load": 60
+                    }
+                  ]
+                },
+                "unassigned": {
+                  "unit": "s",
+                  "original_groups": [
+                    {
+                      "uuid": "5ac2a2e4-2c5f-5677-b923-417ba1057a01",
+                      "id": 6,
+                      "revision": 2,
+                      "session": 1,
+                      "date": "2026-11-17",
+                      "value": 30,
+                      "load": 60
+                    },
+                    {
+                      "uuid": "384b47c4-7298-5f85-9a5c-f578a281e7cc",
+                      "id": 11,
+                      "revision": 2,
+                      "session": 3,
+                      "date": "2026-11-20",
+                      "value": 45,
+                      "load": 60
+                    }
+                  ],
+                  "comparison_dates": 2
+                }
+              }
+            }
+          },
+          "390": {
+            "week": {
+              "period": "week",
+              "report_id": "7f39f4e7102409d80e57ea24db8e5c2e56e655ea2534320b4335896e6a0a484d",
+              "markdown_sha256": "d807a8ffdbabfd6f9bef0f3bcfeb25397ff20351dae8cdeb5c137bd88be962bf",
+              "outcomes": {
+                "duration": {
+                  "date_and_uuid": [
+                    {
+                      "uuid": "6da24b60-61d8-5257-b9e5-6c720b9494f5",
+                      "id": 1,
+                      "revision": 2,
+                      "session": 1,
+                      "date": "2026-11-17",
+                      "value": 30,
+                      "load": 60
+                    },
+                    {
+                      "uuid": "fcaabe9a-5bbb-5e33-8a7c-3d7977fc3d97",
+                      "id": 8,
+                      "revision": 2,
+                      "session": 3,
+                      "date": "2026-11-20",
+                      "value": 45,
+                      "load": 60
+                    }
+                  ],
+                  "chart": {
+                    "axis": "s",
+                    "values": [
+                      30,
+                      45
+                    ]
+                  },
+                  "exact_original_link": true
+                },
+                "distance": {
+                  "date_and_uuid": [
+                    {
+                      "uuid": "9fe0965b-dcf6-580a-bba1-2ee15c4960a9",
+                      "id": 2,
+                      "revision": 2,
+                      "session": 1,
+                      "date": "2026-11-17",
+                      "value": 30,
+                      "load": 60
+                    },
+                    {
+                      "uuid": "dc9ced1e-323a-5eda-abfe-c875578d1d69",
+                      "id": 9,
+                      "revision": 2,
+                      "session": 3,
+                      "date": "2026-11-20",
+                      "value": 45,
+                      "load": 60
+                    }
+                  ],
+                  "chart": {
+                    "axis": "m",
+                    "values": [
+                      30,
+                      45
+                    ]
+                  },
+                  "exact_original_link": true
+                },
+                "single": {
+                  "direction": "insufficient",
+                  "original_groups": [
+                    {
+                      "uuid": "9a3f871a-9b54-54b3-8d21-757a55d31094",
+                      "id": 4,
+                      "revision": 2,
+                      "session": 1,
+                      "date": "2026-11-17",
+                      "value": 35,
+                      "load": 60
+                    }
+                  ]
+                },
+                "missing_protocol": {
+                  "direction": "insufficient",
+                  "original_groups": [
+                    {
+                      "uuid": "20c7d51c-18ef-589e-a07b-b6d87b456af7",
+                      "id": 5,
+                      "revision": 2,
+                      "session": 1,
+                      "date": "2026-11-17",
+                      "value": 25,
+                      "load": 60
+                    },
+                    {
+                      "uuid": "0b6470a0-9080-5007-a550-cba84db30a38",
+                      "id": 7,
+                      "revision": 2,
+                      "session": 2,
+                      "date": "2026-11-18",
+                      "value": 40,
+                      "load": 60
+                    }
+                  ]
+                }
+              }
+            },
+            "month": {
+              "period": "month",
+              "report_id": "6b6feb7f92e407195249cfc3f78cb1243eeb357bf2f16ca8d05ce3e026a5c7be",
+              "markdown_sha256": "84e46575138ea0bdf41cc8d05e74c061736339546ea66f6e83f0f9de8b80f675",
+              "outcomes": {
+                "duration": {
+                  "date_and_uuid": [
+                    {
+                      "uuid": "6da24b60-61d8-5257-b9e5-6c720b9494f5",
+                      "id": 1,
+                      "revision": 2,
+                      "session": 1,
+                      "date": "2026-11-17",
+                      "value": 30,
+                      "load": 60
+                    },
+                    {
+                      "uuid": "fcaabe9a-5bbb-5e33-8a7c-3d7977fc3d97",
+                      "id": 8,
+                      "revision": 2,
+                      "session": 3,
+                      "date": "2026-11-20",
+                      "value": 45,
+                      "load": 60
+                    }
+                  ],
+                  "chart": {
+                    "axis": "s",
+                    "values": [
+                      30,
+                      45
+                    ]
+                  },
+                  "exact_original_link": true
+                },
+                "distance": {
+                  "date_and_uuid": [
+                    {
+                      "uuid": "9fe0965b-dcf6-580a-bba1-2ee15c4960a9",
+                      "id": 2,
+                      "revision": 2,
+                      "session": 1,
+                      "date": "2026-11-17",
+                      "value": 30,
+                      "load": 60
+                    },
+                    {
+                      "uuid": "dc9ced1e-323a-5eda-abfe-c875578d1d69",
+                      "id": 9,
+                      "revision": 2,
+                      "session": 3,
+                      "date": "2026-11-20",
+                      "value": 45,
+                      "load": 60
+                    }
+                  ],
+                  "chart": {
+                    "axis": "m",
+                    "values": [
+                      30,
+                      45
+                    ]
+                  },
+                  "exact_original_link": true
+                },
+                "single": {
+                  "direction": "insufficient",
+                  "original_groups": [
+                    {
+                      "uuid": "9a3f871a-9b54-54b3-8d21-757a55d31094",
+                      "id": 4,
+                      "revision": 2,
+                      "session": 1,
+                      "date": "2026-11-17",
+                      "value": 35,
+                      "load": 60
+                    }
+                  ]
+                },
+                "missing_protocol": {
+                  "direction": "insufficient",
+                  "original_groups": [
+                    {
+                      "uuid": "20c7d51c-18ef-589e-a07b-b6d87b456af7",
+                      "id": 5,
+                      "revision": 2,
+                      "session": 1,
+                      "date": "2026-11-17",
+                      "value": 25,
+                      "load": 60
+                    },
+                    {
+                      "uuid": "0b6470a0-9080-5007-a550-cba84db30a38",
+                      "id": 7,
+                      "revision": 2,
+                      "session": 2,
+                      "date": "2026-11-18",
+                      "value": 40,
+                      "load": 60
+                    }
+                  ]
+                }
+              }
+            },
+            "publication_ledgers_equal": true,
+            "workbench": {
+              "review_id": "6a9050385b029ae1d29598ec1e9cb9cbc0f9418e1a4fe7b3798d9a0e83ff375e",
+              "cutoff": "2026-11-22T10:00:00+08:00",
+              "actions": {
+                "duration": {
+                  "unit": "s",
+                  "original_groups": [
+                    {
+                      "uuid": "6da24b60-61d8-5257-b9e5-6c720b9494f5",
+                      "id": 1,
+                      "revision": 2,
+                      "session": 1,
+                      "date": "2026-11-17",
+                      "value": 30,
+                      "load": 60
+                    },
+                    {
+                      "uuid": "fcaabe9a-5bbb-5e33-8a7c-3d7977fc3d97",
+                      "id": 8,
+                      "revision": 2,
+                      "session": 3,
+                      "date": "2026-11-20",
+                      "value": 45,
+                      "load": 60
+                    }
+                  ],
+                  "comparison_dates": 2,
+                  "copied_draft": {
+                    "measure": 45,
+                    "load_kg": 60,
+                    "status": "draft"
+                  },
+                  "daily_actual": {
+                    "measure": 46,
+                    "load_kg": 60,
+                    "status": "completed",
+                    "uuid": "8e21aa59-65ee-5bf0-8477-9113ebf08d32",
+                    "revision": 2
+                  }
+                },
+                "distance": {
+                  "unit": "m",
+                  "original_groups": [
+                    {
+                      "uuid": "9fe0965b-dcf6-580a-bba1-2ee15c4960a9",
+                      "id": 2,
+                      "revision": 2,
+                      "session": 1,
+                      "date": "2026-11-17",
+                      "value": 30,
+                      "load": 60
+                    },
+                    {
+                      "uuid": "dc9ced1e-323a-5eda-abfe-c875578d1d69",
+                      "id": 9,
+                      "revision": 2,
+                      "session": 3,
+                      "date": "2026-11-20",
+                      "value": 45,
+                      "load": 60
+                    }
+                  ],
+                  "comparison_dates": 2,
+                  "copied_draft": {
+                    "measure": 45,
+                    "load_kg": 60,
+                    "status": "draft"
+                  },
+                  "daily_actual": {
+                    "measure": 46,
+                    "load_kg": 60,
+                    "status": "completed",
+                    "uuid": "08e0bf17-7bf3-5b13-a022-86ee571b9315",
+                    "revision": 2
+                  }
+                },
+                "single": {
+                  "direction": "insufficient",
+                  "reason": "不同日期的同条件观察不足",
+                  "original_groups": [
+                    {
+                      "uuid": "9a3f871a-9b54-54b3-8d21-757a55d31094",
+                      "id": 4,
+                      "revision": 2,
+                      "session": 1,
+                      "date": "2026-11-17",
+                      "value": 35,
+                      "load": 60
+                    }
+                  ]
+                },
+                "missing_protocol": {
+                  "direction": "insufficient",
+                  "reason": "训练协议未完整记录或与本次不同",
+                  "original_groups": [
+                    {
+                      "uuid": "20c7d51c-18ef-589e-a07b-b6d87b456af7",
+                      "id": 5,
+                      "revision": 2,
+                      "session": 1,
+                      "date": "2026-11-17",
+                      "value": 25,
+                      "load": 60
+                    },
+                    {
+                      "uuid": "0b6470a0-9080-5007-a550-cba84db30a38",
+                      "id": 7,
+                      "revision": 2,
+                      "session": 2,
+                      "date": "2026-11-18",
+                      "value": 40,
+                      "load": 60
+                    }
+                  ]
+                },
+                "unassigned": {
+                  "unit": "s",
+                  "original_groups": [
+                    {
+                      "uuid": "50088d83-21d4-5b49-a5e5-4a9bbae1fc21",
+                      "id": 6,
+                      "revision": 2,
+                      "session": 1,
+                      "date": "2026-11-17",
+                      "value": 30,
+                      "load": 60
+                    },
+                    {
+                      "uuid": "30d8ed02-625b-5ba2-ab71-87747a8cf1bb",
+                      "id": 11,
+                      "revision": 2,
+                      "session": 3,
+                      "date": "2026-11-20",
+                      "value": 45,
+                      "load": 60
+                    }
+                  ],
+                  "comparison_dates": 2
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "F3": {
+      "script": "tests/training/v171_f3_summary_browser.py",
+      "script_sha256": "9c7bc2ec08c1bd4c0043acdd8704a0a761eed20a8eccc74023f304a8c04355be",
+      "elapsed_start_utc": "2026-12-08T06:29:49.858460+00:00",
+      "elapsed_end_utc": "2026-12-08T06:30:20.199931+00:00",
+      "exit_code": 0,
+      "issuer_source": "c039b9be3a5b2a96cf02e4e4b8820ab2f7f760da",
+      "reader_source": "c039b9be3a5b2a96cf02e4e4b8820ab2f7f760da",
+      "browser_receipt": {
+        "synthetic_only": true,
+        "chromium": "158.0.8127.18",
+        "baseline": false,
+        "ledger_before": {
+          "joint_period_report": 2,
+          "analysis_run": 2,
+          "workflow_run": 0,
+          "report_content_object": 215
+        },
+        "ledger_after": {
+          "joint_period_report": 2,
+          "analysis_run": 2,
+          "workflow_run": 0,
+          "report_content_object": 215
+        },
+        "viewports": {
+          "1440": {
+            "week": {
+              "summary_lines": [
+                "杠铃平板卧推 · 本期 2 个实际工作组，以下按相同条件分别列出。",
+                "杠铃平板卧推 · 本期 60 kg · 原第 1 组 · 2026-11-17 至 2026-11-20 · 10→8 次，观察值下降，缺少同协议误差依据，实际意义依据不足。"
+              ],
+              "markdown_sha256": "21a7cbbc4647837c8190b4bbde9ecade22a18331dcddf1af41cac279eb9c981a",
+              "anchors": [
+                {
+                  "day": 20,
+                  "record_ref": "70beaa25-7792-5031-8add-2f1fe65e460b",
+                  "value": 8,
+                  "revision": 2,
+                  "series_id": "69c7620c23e552bd61eba010dfa0cf97ec2beb3df5549fe523fd588b333b7c4e",
+                  "comparison_originals": [
+                    {
+                      "record_ref": "a1a6bb6b-465e-513c-a617-12d8b9101ab0",
+                      "session_id": 3,
+                      "revision": 2,
+                      "load": 60,
+                      "value": 10
+                    },
+                    {
+                      "record_ref": "70beaa25-7792-5031-8add-2f1fe65e460b",
+                      "session_id": 4,
+                      "revision": 2,
+                      "load": 60,
+                      "value": 8
+                    }
+                  ]
+                }
+              ],
+              "historical_trajectory": "杠铃平板卧推（合计外重 40 kg，原第 1 组） · 节奏 controlled · 器械 另有记录"
+            },
+            "month": {
+              "summary_lines": [
+                "杠铃平板卧推 · 本期 4 个实际工作组，以下按相同条件分别列出。",
+                "杠铃平板卧推 · 本期 40 kg · 原第 1 组 · 2026-11-03 至 2026-11-06 · 8→12 次，观察值上升，缺少同协议误差依据，实际意义依据不足。",
+                "杠铃平板卧推 · 本期 60 kg · 原第 1 组 · 2026-11-17 至 2026-11-20 · 10→8 次，观察值下降，缺少同协议误差依据，实际意义依据不足。"
+              ],
+              "markdown_sha256": "c17b5a12236eaad0d7ba6c6b7aa935ef2c51ba637259886de819e10a7ae72450",
+              "anchors": [
+                {
+                  "day": 6,
+                  "record_ref": "ecc2b915-f0b0-506f-883b-e38cce89bd14",
+                  "value": 12,
+                  "revision": 2,
+                  "series_id": "b3586fa35b1b0d9c3a872874fa24117138b7edcb44eee5ecd0dfc09ef23f4842",
+                  "comparison_originals": [
+                    {
+                      "record_ref": "31f89923-8b20-5123-a317-39e977c1cb3a",
+                      "session_id": 1,
+                      "revision": 2,
+                      "load": 40,
+                      "value": 8
+                    },
+                    {
+                      "record_ref": "ecc2b915-f0b0-506f-883b-e38cce89bd14",
+                      "session_id": 2,
+                      "revision": 2,
+                      "load": 40,
+                      "value": 12
+                    }
+                  ]
+                },
+                {
+                  "day": 20,
+                  "record_ref": "70beaa25-7792-5031-8add-2f1fe65e460b",
+                  "value": 8,
+                  "revision": 2,
+                  "series_id": "69c7620c23e552bd61eba010dfa0cf97ec2beb3df5549fe523fd588b333b7c4e",
+                  "comparison_originals": [
+                    {
+                      "record_ref": "a1a6bb6b-465e-513c-a617-12d8b9101ab0",
+                      "session_id": 3,
+                      "revision": 2,
+                      "load": 60,
+                      "value": 10
+                    },
+                    {
+                      "record_ref": "70beaa25-7792-5031-8add-2f1fe65e460b",
+                      "session_id": 4,
+                      "revision": 2,
+                      "load": 60,
+                      "value": 8
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "390": {
+            "week": {
+              "summary_lines": [
+                "杠铃平板卧推 · 本期 2 个实际工作组，以下按相同条件分别列出。",
+                "杠铃平板卧推 · 本期 60 kg · 原第 1 组 · 2026-11-17 至 2026-11-20 · 10→8 次，观察值下降，缺少同协议误差依据，实际意义依据不足。"
+              ],
+              "markdown_sha256": "21a7cbbc4647837c8190b4bbde9ecade22a18331dcddf1af41cac279eb9c981a",
+              "anchors": [
+                {
+                  "day": 20,
+                  "record_ref": "70beaa25-7792-5031-8add-2f1fe65e460b",
+                  "value": 8,
+                  "revision": 2,
+                  "series_id": "69c7620c23e552bd61eba010dfa0cf97ec2beb3df5549fe523fd588b333b7c4e",
+                  "comparison_originals": [
+                    {
+                      "record_ref": "a1a6bb6b-465e-513c-a617-12d8b9101ab0",
+                      "session_id": 3,
+                      "revision": 2,
+                      "load": 60,
+                      "value": 10
+                    },
+                    {
+                      "record_ref": "70beaa25-7792-5031-8add-2f1fe65e460b",
+                      "session_id": 4,
+                      "revision": 2,
+                      "load": 60,
+                      "value": 8
+                    }
+                  ]
+                }
+              ],
+              "historical_trajectory": "杠铃平板卧推（合计外重 40 kg，原第 1 组） · 节奏 controlled · 器械 另有记录"
+            },
+            "month": {
+              "summary_lines": [
+                "杠铃平板卧推 · 本期 4 个实际工作组，以下按相同条件分别列出。",
+                "杠铃平板卧推 · 本期 40 kg · 原第 1 组 · 2026-11-03 至 2026-11-06 · 8→12 次，观察值上升，缺少同协议误差依据，实际意义依据不足。",
+                "杠铃平板卧推 · 本期 60 kg · 原第 1 组 · 2026-11-17 至 2026-11-20 · 10→8 次，观察值下降，缺少同协议误差依据，实际意义依据不足。"
+              ],
+              "markdown_sha256": "c17b5a12236eaad0d7ba6c6b7aa935ef2c51ba637259886de819e10a7ae72450",
+              "anchors": [
+                {
+                  "day": 6,
+                  "record_ref": "ecc2b915-f0b0-506f-883b-e38cce89bd14",
+                  "value": 12,
+                  "revision": 2,
+                  "series_id": "b3586fa35b1b0d9c3a872874fa24117138b7edcb44eee5ecd0dfc09ef23f4842",
+                  "comparison_originals": [
+                    {
+                      "record_ref": "31f89923-8b20-5123-a317-39e977c1cb3a",
+                      "session_id": 1,
+                      "revision": 2,
+                      "load": 40,
+                      "value": 8
+                    },
+                    {
+                      "record_ref": "ecc2b915-f0b0-506f-883b-e38cce89bd14",
+                      "session_id": 2,
+                      "revision": 2,
+                      "load": 40,
+                      "value": 12
+                    }
+                  ]
+                },
+                {
+                  "day": 20,
+                  "record_ref": "70beaa25-7792-5031-8add-2f1fe65e460b",
+                  "value": 8,
+                  "revision": 2,
+                  "series_id": "69c7620c23e552bd61eba010dfa0cf97ec2beb3df5549fe523fd588b333b7c4e",
+                  "comparison_originals": [
+                    {
+                      "record_ref": "a1a6bb6b-465e-513c-a617-12d8b9101ab0",
+                      "session_id": 3,
+                      "revision": 2,
+                      "load": 60,
+                      "value": 10
+                    },
+                    {
+                      "record_ref": "70beaa25-7792-5031-8add-2f1fe65e460b",
+                      "session_id": 4,
+                      "revision": 2,
+                      "load": 60,
+                      "value": 8
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    "F4": {
+      "script": "tests/training/f1f4_target_browser.py",
+      "script_sha256": "85a7c7200ddf32004fcd41a1e9fc8b5a632b201295ae6433caced359e86a8189",
+      "elapsed_start_utc": "2026-12-08T06:29:49.859453+00:00",
+      "elapsed_end_utc": "2026-12-08T06:29:58.490043+00:00",
+      "exit_code": 0,
+      "issuer_source": "c039b9be3a5b2a96cf02e4e4b8820ab2f7f760da",
+      "reader_source": "c039b9be3a5b2a96cf02e4e4b8820ab2f7f760da",
+      "browser_receipt": {
+        "chromium": "158.0.8127.18",
+        "app_commit": "c039b9be3a5b2a96cf02e4e4b8820ab2f7f760da",
+        "synthetic_only": true,
+        "viewports": {
+          "1440": {
+            "coverage_text": "仅有一个可比动作，肌群层面的证据有限 · 2 个计划动作 · 2 个有历史 · 1 个能比较方向",
+            "cutoff_text": "记录截止 · 2026/12/8 14:29",
+            "review_id": "9ac73e4392ea6929e7f6da0e445595f00ba7b7fee2055616f5781b0da8de1fa5",
+            "original_refs": [
+              "6233633e-2788-5c89-ba6c-ebcc72d72ec5",
+              "d5a82266-e81f-5f9d-b093-99d0e59a674e",
+              "74fe41eb-ac5e-5b86-bb5e-c93faf10b752",
+              "421a9d69-f18b-545b-855f-368b20b5223b",
+              "cda4f808-c183-5aeb-bcdb-6d985eabce65"
+            ],
+            "individual_original": {
+              "exercise_id": "custom.synthetic-f4-second",
+              "session_id": 3,
+              "record_ref": "cda4f808-c183-5aeb-bcdb-6d985eabce65",
+              "row_id": 3,
+              "revision": 1,
+              "position": 1,
+              "at": "2026-12-01T15:00:00+08:00",
+              "load": 60,
+              "value": 7
+            }
+          },
+          "390": {
+            "coverage_text": "仅有一个可比动作，肌群层面的证据有限 · 2 个计划动作 · 2 个有历史 · 1 个能比较方向",
+            "cutoff_text": "记录截止 · 2026/12/8 14:29",
+            "review_id": "9ac73e4392ea6929e7f6da0e445595f00ba7b7fee2055616f5781b0da8de1fa5",
+            "original_refs": [
+              "6233633e-2788-5c89-ba6c-ebcc72d72ec5",
+              "d5a82266-e81f-5f9d-b093-99d0e59a674e",
+              "74fe41eb-ac5e-5b86-bb5e-c93faf10b752",
+              "421a9d69-f18b-545b-855f-368b20b5223b",
+              "cda4f808-c183-5aeb-bcdb-6d985eabce65"
+            ],
+            "individual_original": {
+              "exercise_id": "custom.synthetic-f4-second",
+              "session_id": 3,
+              "record_ref": "cda4f808-c183-5aeb-bcdb-6d985eabce65",
+              "row_id": 3,
+              "revision": 1,
+              "position": 1,
+              "at": "2026-12-01T15:00:00+08:00",
+              "load": 60,
+              "value": 7
+            }
+          }
+        },
+        "cutoff_time": "2026-12-08T06:29:55.673958+00:00",
+        "schema_version": "session-pretraining-review-1.2.0",
+        "target": {
+          "attribution_basis": "declared_training_target",
+          "comparable_exercise_count": 1,
+          "declared_exercise_count": 2,
+          "exercises": [
+            {
+              "declared_scopes": [
+                "exercise"
+              ],
+              "direction": "mixed",
+              "exercise_id": "psa.ex.barbell_bench_press",
+              "exercise_name": "杠铃平板卧推",
+              "has_history": true,
+              "instance_ids": [
+                "0ae56351-a4c9-5e9e-9702-a8c994d18a6a"
+              ],
+              "tracks": [
+                {
+                  "comparable_day_count": 2,
+                  "comparable_session_count": 2,
+                  "comparison_limitations": [],
+                  "direction": "higher",
+                  "equipment_instance_id": "synthetic-f4-bar",
+                  "limitations": [],
+                  "load_basis": "external_total_kg",
+                  "measurement_mode": "repetitions",
+                  "observed_session_count": 2,
+                  "points": [
+                    {
+                      "comparison_eligible": true,
+                      "comparison_limitations": [],
+                      "date": "2026-11-19",
+                      "distance_m": null,
+                      "duration_s": null,
+                      "exercise_position": 0,
+                      "occurred_at": "2026-11-19T18:00:30+08:00",
+                      "quality_status": "acceptable",
+                      "record_refs": [
+                        "6233633e-2788-5c89-ba6c-ebcc72d72ec5"
+                      ],
+                      "recorded_load": "40",
+                      "recorded_unit": "kg",
+                      "reps": 8.0,
+                      "revision": 1,
+                      "rir": 2.0,
+                      "rir_interval": null,
+                      "rpe": null,
+                      "rpe_scale": null,
+                      "session_id": 1,
+                      "source_record_id": 1,
+                      "value": 8.0
+                    },
+                    {
+                      "comparison_eligible": true,
+                      "comparison_limitations": [],
+                      "date": "2026-11-22",
+                      "distance_m": null,
+                      "duration_s": null,
+                      "exercise_position": 0,
+                      "occurred_at": "2026-11-22T18:00:30+08:00",
+                      "quality_status": "acceptable",
+                      "record_refs": [
+                        "d5a82266-e81f-5f9d-b093-99d0e59a674e"
+                      ],
+                      "recorded_load": "40",
+                      "recorded_unit": "kg",
+                      "reps": 12.0,
+                      "revision": 1,
+                      "rir": 2.0,
+                      "rir_interval": null,
+                      "rpe": null,
+                      "rpe_scale": null,
+                      "session_id": 2,
+                      "source_record_id": 2,
+                      "value": 12.0
+                    }
+                  ],
+                  "position": 1,
+                  "series_id": "965fb7554dbd18face4da2d345dcf5facf3f1564472f6c6e4aea0e91b78ce12f",
+                  "title": "杠铃平板卧推（合计外重 40 kg，原第 1 组） · 节奏 regular",
+                  "training_protocol": {
+                    "effort_protocol": "rir-2",
+                    "protocol_id": "synthetic-f4",
+                    "reference_policy_id": "first_work_set",
+                    "rest_protocol": "synthetic-180s",
+                    "tempo": "regular",
+                    "version": "1"
+                  },
+                  "unit": "次"
+                },
+                {
+                  "comparable_day_count": 2,
+                  "comparable_session_count": 2,
+                  "comparison_limitations": [],
+                  "direction": "lower",
+                  "equipment_instance_id": "synthetic-f4-bar",
+                  "limitations": [],
+                  "load_basis": "external_total_kg",
+                  "measurement_mode": "repetitions",
+                  "observed_session_count": 2,
+                  "points": [
+                    {
+                      "comparison_eligible": true,
+                      "comparison_limitations": [],
+                      "date": "2026-12-03",
+                      "distance_m": null,
+                      "duration_s": null,
+                      "exercise_position": 0,
+                      "occurred_at": "2026-12-03T18:00:30+08:00",
+                      "quality_status": "acceptable",
+                      "record_refs": [
+                        "74fe41eb-ac5e-5b86-bb5e-c93faf10b752"
+                      ],
+                      "recorded_load": "60",
+                      "recorded_unit": "kg",
+                      "reps": 10.0,
+                      "revision": 1,
+                      "rir": 2.0,
+                      "rir_interval": null,
+                      "rpe": null,
+                      "rpe_scale": null,
+                      "session_id": 4,
+                      "source_record_id": 4,
+                      "value": 10.0
+                    },
+                    {
+                      "comparison_eligible": true,
+                      "comparison_limitations": [],
+                      "date": "2026-12-06",
+                      "distance_m": null,
+                      "duration_s": null,
+                      "exercise_position": 0,
+                      "occurred_at": "2026-12-06T18:00:30+08:00",
+                      "quality_status": "acceptable",
+                      "record_refs": [
+                        "421a9d69-f18b-545b-855f-368b20b5223b"
+                      ],
+                      "recorded_load": "60",
+                      "recorded_unit": "kg",
+                      "reps": 8.0,
+                      "revision": 1,
+                      "rir": 2.0,
+                      "rir_interval": null,
+                      "rpe": null,
+                      "rpe_scale": null,
+                      "session_id": 5,
+                      "source_record_id": 5,
+                      "value": 8.0
+                    }
+                  ],
+                  "position": 1,
+                  "series_id": "cf2e458c7f89f02c64bd245fd3ee38844d352073cda54dcec54eebb5170c3f54",
+                  "title": "杠铃平板卧推（合计外重 60 kg，原第 1 组） · 节奏 regular",
+                  "training_protocol": {
+                    "effort_protocol": "rir-2",
+                    "protocol_id": "synthetic-f4",
+                    "reference_policy_id": "first_work_set",
+                    "rest_protocol": "synthetic-180s",
+                    "tempo": "regular",
+                    "version": "1"
+                  },
+                  "unit": "次"
+                }
+              ]
+            },
+            {
+              "declared_scopes": [
+                "exercise"
+              ],
+              "direction": "insufficient",
+              "exercise_id": "custom.synthetic-f4-second",
+              "exercise_name": "合成第二个动作",
+              "has_history": true,
+              "instance_ids": [
+                "9f554c38-2515-54b3-98b5-b7c7c8a844d4"
+              ],
+              "tracks": [
+                {
+                  "comparable_day_count": 1,
+                  "comparable_session_count": 1,
+                  "comparison_limitations": [
+                    "distinct_training_days_insufficient"
+                  ],
+                  "direction": "insufficient",
+                  "equipment_instance_id": "synthetic-f4-bar",
+                  "limitations": [],
+                  "load_basis": "external_total_kg",
+                  "measurement_mode": "repetitions",
+                  "observed_session_count": 1,
+                  "points": [
+                    {
+                      "comparison_eligible": true,
+                      "comparison_limitations": [],
+                      "date": "2026-12-01",
+                      "distance_m": null,
+                      "duration_s": null,
+                      "exercise_position": 0,
+                      "occurred_at": "2026-12-01T15:00:30+08:00",
+                      "quality_status": "acceptable",
+                      "record_refs": [
+                        "cda4f808-c183-5aeb-bcdb-6d985eabce65"
+                      ],
+                      "recorded_load": "60",
+                      "recorded_unit": "kg",
+                      "reps": 7.0,
+                      "revision": 1,
+                      "rir": 2.0,
+                      "rir_interval": null,
+                      "rpe": null,
+                      "rpe_scale": null,
+                      "session_id": 3,
+                      "source_record_id": 3,
+                      "value": 7.0
+                    }
+                  ],
+                  "position": 1,
+                  "series_id": "3a21e104281c9bf87fe309042edfde9d6d9f1991b2bedd6c01dea363665a952e",
+                  "title": "合成第二个动作（合计外重 60 kg，原第 1 组） · 节奏 regular",
+                  "training_protocol": {
+                    "effort_protocol": "rir-2",
+                    "protocol_id": "synthetic-f4",
+                    "reference_policy_id": "first_work_set",
+                    "rest_protocol": "synthetic-180s",
+                    "tempo": "regular",
+                    "version": "1"
+                  },
+                  "unit": "次"
+                }
+              ]
+            }
+          ],
+          "historical_exercise_count": 2,
+          "status": "single_exercise_only",
+          "target_id": "muscle.pectoralis_major"
+        },
+        "originals": [
+          {
+            "exercise_id": "psa.ex.barbell_bench_press",
+            "session_id": 1,
+            "record_ref": "6233633e-2788-5c89-ba6c-ebcc72d72ec5",
+            "row_id": 1,
+            "revision": 1,
+            "position": 1,
+            "at": "2026-11-19T18:00:00+08:00",
+            "load": 40,
+            "value": 8
+          },
+          {
+            "exercise_id": "psa.ex.barbell_bench_press",
+            "session_id": 2,
+            "record_ref": "d5a82266-e81f-5f9d-b093-99d0e59a674e",
+            "row_id": 2,
+            "revision": 1,
+            "position": 1,
+            "at": "2026-11-22T18:00:00+08:00",
+            "load": 40,
+            "value": 12
+          },
+          {
+            "exercise_id": "custom.synthetic-f4-second",
+            "session_id": 3,
+            "record_ref": "cda4f808-c183-5aeb-bcdb-6d985eabce65",
+            "row_id": 3,
+            "revision": 1,
+            "position": 1,
+            "at": "2026-12-01T15:00:00+08:00",
+            "load": 60,
+            "value": 7
+          },
+          {
+            "exercise_id": "psa.ex.barbell_bench_press",
+            "session_id": 4,
+            "record_ref": "74fe41eb-ac5e-5b86-bb5e-c93faf10b752",
+            "row_id": 4,
+            "revision": 1,
+            "position": 1,
+            "at": "2026-12-03T18:00:00+08:00",
+            "load": 60,
+            "value": 10
+          },
+          {
+            "exercise_id": "psa.ex.barbell_bench_press",
+            "session_id": 5,
+            "record_ref": "421a9d69-f18b-545b-855f-368b20b5223b",
+            "row_id": 5,
+            "revision": 1,
+            "position": 1,
+            "at": "2026-12-06T18:00:00+08:00",
+            "load": 60,
+            "value": 8
+          }
+        ]
+      }
+    },
+    "legacy_reports": {
+      "script": "tests/training/original_f1_sleep_browser.py",
+      "script_sha256": "5c4ce035d9c8e7a8e23924be2da3823978e486405ad3a580d4f731c325c728ce",
+      "elapsed_start_utc": "2026-12-08T06:29:49.860279+00:00",
+      "elapsed_end_utc": "2026-12-08T06:30:36.582082+00:00",
+      "exit_code": 0,
+      "issuer_source": "6934b74dbb8637a43dd10ffcf1d9b65839cec47d",
+      "reader_source": "6934b74dbb8637a43dd10ffcf1d9b65839cec47d",
+      "browser_receipt": {
+        "baseline_signature": false,
+        "chromium": "158.0.8127.18",
+        "cutoff": "2026-11-22T23:00:00+08:00",
+        "issuer_commit": "6934b74dbb8637a43dd10ffcf1d9b65839cec47d",
+        "frozen": {
+          "week": {
+            "id": "d6cccbcb58633d9e4f9e2c6a3f3780b1e608c0ff2abe9163e1a8ca76de335ecb",
+            "report_version": "joint-period-report-4.12.0",
+            "original_sleep_rows": [
+              {
+                "date": "2026-11-17",
+                "record_refs": [
+                  "70a88948-35df-5a49-86e4-a85ba019c6fd"
+                ],
+                "sleep_minutes": 480.0,
+                "classification": "typical",
+                "reps": 10.0,
+                "sleep_source_revisions": [
+                  {
+                    "available_at": "2026-11-17T07:05:00+08:00",
+                    "record_ref": "health_sample:29",
+                    "revision_sha256": "94b9ecf946325b1714833e963ea8cd90e9336b43fcdaa44d39b37a753a4cb673",
+                    "source_record_id": "synthetic-sleep-exporter:sleep-2026-11-17"
+                  }
+                ]
+              },
+              {
+                "date": "2026-11-18",
+                "record_refs": [
+                  "d0d4398c-d01a-5631-a0c9-7243b861f30e"
+                ],
+                "sleep_minutes": 350.0,
+                "classification": "shorter",
+                "reps": 10.0,
+                "sleep_source_revisions": [
+                  {
+                    "available_at": "2026-11-18T07:05:00+08:00",
+                    "record_ref": "health_sample:30",
+                    "revision_sha256": "73f34f3e1f0f7d498ba3a512fd465e1bb66b3409795dc15ae1b7e069780c3c0e",
+                    "source_record_id": "synthetic-sleep-exporter:sleep-2026-11-18"
+                  }
+                ]
+              },
+              {
+                "date": "2026-11-19",
+                "record_refs": [
+                  "c8606fbe-01ce-583b-8b8e-7ca207b16b05"
+                ],
+                "sleep_minutes": 480.0,
+                "classification": "typical",
+                "reps": 8.0,
+                "sleep_source_revisions": [
+                  {
+                    "available_at": "2026-11-19T07:05:00+08:00",
+                    "record_ref": "health_sample:31",
+                    "revision_sha256": "f7ad2ade1c80dafcf69fd0007dcc4c1b8f055c7aaa951ed3cbb540b650247f0c",
+                    "source_record_id": "synthetic-sleep-exporter:sleep-2026-11-19"
+                  }
+                ]
+              }
+            ],
+            "reference_originals": [
+              {
+                "record_id": "70a88948-35df-5a49-86e4-a85ba019c6fd",
+                "source_record_id": 1,
+                "source_event_id": "52ad5ea5-2222-507b-8421-ca6735006058",
+                "revision": 2
+              },
+              {
+                "record_id": "d0d4398c-d01a-5631-a0c9-7243b861f30e",
+                "source_record_id": 2,
+                "source_event_id": "9df26fc6-c908-5d25-9280-226ef6ea6be5",
+                "revision": 2
+              },
+              {
+                "record_id": "c8606fbe-01ce-583b-8b8e-7ca207b16b05",
+                "source_record_id": 3,
+                "source_event_id": "8d2d00c1-9b7b-5c95-9f70-c7867885863a",
+                "revision": 2
+              }
+            ],
+            "reference_coverage": {
+              "candidate_outcomes": 3,
+              "distinct_paired_exposure_facts": 3,
+              "distinct_paired_outcomes": 3,
+              "exposure_observations": 0,
+              "outcome_counting": "one_observation_per_session_and_declared_series_no_pooling_across_sources",
+              "source_condition_streams": 1
+            },
+            "counterexamples": [
+              {
+                "reason": "shorter_sleep_without_lower_performance",
+                "actual": "d0d4398c-d01a-5631-a0c9-7243b861f30e",
+                "earlier": "70a88948-35df-5a49-86e4-a85ba019c6fd"
+              },
+              {
+                "reason": "lower_performance_with_same_sleep_duration",
+                "actual": "c8606fbe-01ce-583b-8b8e-7ca207b16b05",
+                "earlier": "70a88948-35df-5a49-86e4-a85ba019c6fd"
+              }
+            ],
+            "explanations": [
+              "本期有 3 场同条件训练可核对前置睡眠。配对描述保留组前休息、动作顺序和努力程度的限制。",
+              "反例记录了较短睡眠，同条件次数未减少。2026-11-18 睡眠 350 分钟，固定条件实际 10 次，RIR 2；训练前已可见。对照记录为 2026-11-17 睡眠 480 分钟，固定条件实际 10 次，RIR 2；训练前已可见。同条件下，2 场通常睡眠的实际次数中位数为 9 次。",
+              "反例记录了两次睡眠时长相同，同条件次数减少。2026-11-19 睡眠 480 分钟，固定条件实际 8 次，RIR 2；训练前已可见。对照记录为 2026-11-17 睡眠 480 分钟，固定条件实际 10 次，RIR 2；训练前已可见。"
+            ],
+            "sleep_summary": "杠铃平板卧推（合计外重 60 kg，原第 1 组） · 节奏 controlled：3 个候选场次中，3 场配到训练前睡眠，来自 3 个不同完整主睡眠夜。相对较短组 1 场／1 夜，实际次数 [10.0] 次，中位数 10 次。已记录参考四分位范围组 2 场／2 夜，实际次数 [10.0, 8.0] 次，中位数 9 次。中位数差（较短−已记录参考范围）+1 次。反例：2026-11-18 睡眠相对较短（350 分钟），仍完成 10 次。个人同口径已记录参考覆盖：前28日：有效28日／28日。这是这些记录的描述，不能把睡眠写成个人次数变化或停滞的原因。",
+            "series_id": "6912b8fcf9b877695f64c7dd1cfac8d362a6dae9bfaadd9cce48d4f1e89b9f11"
+          },
+          "month": {
+            "id": "9060f0619bec66eb6903281e9ca44d7c05d9711b3f6143880e5f67ba5aa098de",
+            "report_version": "joint-period-report-4.12.0",
+            "original_sleep_rows": [
+              {
+                "date": "2026-11-17",
+                "record_refs": [
+                  "70a88948-35df-5a49-86e4-a85ba019c6fd"
+                ],
+                "sleep_minutes": 480.0,
+                "classification": "typical",
+                "reps": 10.0,
+                "sleep_source_revisions": [
+                  {
+                    "available_at": "2026-11-17T07:05:00+08:00",
+                    "record_ref": "health_sample:29",
+                    "revision_sha256": "94b9ecf946325b1714833e963ea8cd90e9336b43fcdaa44d39b37a753a4cb673",
+                    "source_record_id": "synthetic-sleep-exporter:sleep-2026-11-17"
+                  }
+                ]
+              },
+              {
+                "date": "2026-11-18",
+                "record_refs": [
+                  "d0d4398c-d01a-5631-a0c9-7243b861f30e"
+                ],
+                "sleep_minutes": 350.0,
+                "classification": "shorter",
+                "reps": 10.0,
+                "sleep_source_revisions": [
+                  {
+                    "available_at": "2026-11-18T07:05:00+08:00",
+                    "record_ref": "health_sample:30",
+                    "revision_sha256": "73f34f3e1f0f7d498ba3a512fd465e1bb66b3409795dc15ae1b7e069780c3c0e",
+                    "source_record_id": "synthetic-sleep-exporter:sleep-2026-11-18"
+                  }
+                ]
+              },
+              {
+                "date": "2026-11-19",
+                "record_refs": [
+                  "c8606fbe-01ce-583b-8b8e-7ca207b16b05"
+                ],
+                "sleep_minutes": 480.0,
+                "classification": "typical",
+                "reps": 8.0,
+                "sleep_source_revisions": [
+                  {
+                    "available_at": "2026-11-19T07:05:00+08:00",
+                    "record_ref": "health_sample:31",
+                    "revision_sha256": "f7ad2ade1c80dafcf69fd0007dcc4c1b8f055c7aaa951ed3cbb540b650247f0c",
+                    "source_record_id": "synthetic-sleep-exporter:sleep-2026-11-19"
+                  }
+                ]
+              }
+            ],
+            "reference_originals": [
+              {
+                "record_id": "70a88948-35df-5a49-86e4-a85ba019c6fd",
+                "source_record_id": 1,
+                "source_event_id": "52ad5ea5-2222-507b-8421-ca6735006058",
+                "revision": 2
+              },
+              {
+                "record_id": "d0d4398c-d01a-5631-a0c9-7243b861f30e",
+                "source_record_id": 2,
+                "source_event_id": "9df26fc6-c908-5d25-9280-226ef6ea6be5",
+                "revision": 2
+              },
+              {
+                "record_id": "c8606fbe-01ce-583b-8b8e-7ca207b16b05",
+                "source_record_id": 3,
+                "source_event_id": "8d2d00c1-9b7b-5c95-9f70-c7867885863a",
+                "revision": 2
+              }
+            ],
+            "reference_coverage": {
+              "candidate_outcomes": 3,
+              "distinct_paired_exposure_facts": 3,
+              "distinct_paired_outcomes": 3,
+              "exposure_observations": 0,
+              "outcome_counting": "one_observation_per_session_and_declared_series_no_pooling_across_sources",
+              "source_condition_streams": 1
+            },
+            "counterexamples": [
+              {
+                "reason": "shorter_sleep_without_lower_performance",
+                "actual": "d0d4398c-d01a-5631-a0c9-7243b861f30e",
+                "earlier": "70a88948-35df-5a49-86e4-a85ba019c6fd"
+              },
+              {
+                "reason": "lower_performance_with_same_sleep_duration",
+                "actual": "c8606fbe-01ce-583b-8b8e-7ca207b16b05",
+                "earlier": "70a88948-35df-5a49-86e4-a85ba019c6fd"
+              }
+            ],
+            "explanations": [
+              "本期有 3 场同条件训练可核对前置睡眠。配对描述保留组前休息、动作顺序和努力程度的限制。",
+              "反例记录了较短睡眠，同条件次数未减少。2026-11-18 睡眠 350 分钟，固定条件实际 10 次，RIR 2；训练前已可见。对照记录为 2026-11-17 睡眠 480 分钟，固定条件实际 10 次，RIR 2；训练前已可见。同条件下，2 场通常睡眠的实际次数中位数为 9 次。",
+              "反例记录了两次睡眠时长相同，同条件次数减少。2026-11-19 睡眠 480 分钟，固定条件实际 8 次，RIR 2；训练前已可见。对照记录为 2026-11-17 睡眠 480 分钟，固定条件实际 10 次，RIR 2；训练前已可见。"
+            ],
+            "sleep_summary": "杠铃平板卧推（合计外重 60 kg，原第 1 组） · 节奏 controlled：3 个候选场次中，3 场配到训练前睡眠，来自 3 个不同完整主睡眠夜。相对较短组 1 场／1 夜，实际次数 [10.0] 次，中位数 10 次。已记录参考四分位范围组 2 场／2 夜，实际次数 [10.0, 8.0] 次，中位数 9 次。中位数差（较短−已记录参考范围）+1 次。反例：2026-11-18 睡眠相对较短（350 分钟），仍完成 10 次。个人同口径已记录参考覆盖：前28日：有效28日／28日。这是这些记录的描述，不能把睡眠写成个人次数变化或停滞的原因。",
+            "series_id": "6912b8fcf9b877695f64c7dd1cfac8d362a6dae9bfaadd9cce48d4f1e89b9f11"
+          }
+        },
+        "readers": {
+          "primary": {
+            "product_commit": "6934b74dbb8637a43dd10ffcf1d9b65839cec47d",
+            "viewports": {
+              "1440": {
+                "week": {
+                  "download_sha256": "e61b93194d5b9c96fe3837f1e51a2cdb20cd476d40859311e5e156d573c2c853",
+                  "actual_sleep_and_original_cards": [
+                    {
+                      "original": {
+                        "day": "2026-11-17",
+                        "session_id": 1,
+                        "set_uuid": "70a88948-35df-5a49-86e4-a85ba019c6fd",
+                        "source_record_id": 1,
+                        "revision": 2,
+                        "reps": 10,
+                        "sleep_minutes": 480
+                      },
+                      "visible_sleep_minutes": 480,
+                      "visible_reps": 10
+                    },
+                    {
+                      "original": {
+                        "day": "2026-11-18",
+                        "session_id": 2,
+                        "set_uuid": "d0d4398c-d01a-5631-a0c9-7243b861f30e",
+                        "source_record_id": 2,
+                        "revision": 2,
+                        "reps": 10,
+                        "sleep_minutes": 350
+                      },
+                      "visible_sleep_minutes": 350,
+                      "visible_reps": 10
+                    },
+                    {
+                      "original": {
+                        "day": "2026-11-19",
+                        "session_id": 3,
+                        "set_uuid": "c8606fbe-01ce-583b-8b8e-7ca207b16b05",
+                        "source_record_id": 3,
+                        "revision": 2,
+                        "reps": 8,
+                        "sleep_minutes": 480
+                      },
+                      "visible_sleep_minutes": 480,
+                      "visible_reps": 8
+                    }
+                  ],
+                  "bookmarked_originals": [
+                    "70a88948-35df-5a49-86e4-a85ba019c6fd",
+                    "d0d4398c-d01a-5631-a0c9-7243b861f30e",
+                    "c8606fbe-01ce-583b-8b8e-7ca207b16b05"
+                  ]
+                },
+                "month": {
+                  "download_sha256": "cbed43a1641b732a1085162179906dea95d83676c53bf4f07bf09449d14fdc4b",
+                  "actual_sleep_and_original_cards": [
+                    {
+                      "original": {
+                        "day": "2026-11-17",
+                        "session_id": 1,
+                        "set_uuid": "70a88948-35df-5a49-86e4-a85ba019c6fd",
+                        "source_record_id": 1,
+                        "revision": 2,
+                        "reps": 10,
+                        "sleep_minutes": 480
+                      },
+                      "visible_sleep_minutes": 480,
+                      "visible_reps": 10
+                    },
+                    {
+                      "original": {
+                        "day": "2026-11-18",
+                        "session_id": 2,
+                        "set_uuid": "d0d4398c-d01a-5631-a0c9-7243b861f30e",
+                        "source_record_id": 2,
+                        "revision": 2,
+                        "reps": 10,
+                        "sleep_minutes": 350
+                      },
+                      "visible_sleep_minutes": 350,
+                      "visible_reps": 10
+                    },
+                    {
+                      "original": {
+                        "day": "2026-11-19",
+                        "session_id": 3,
+                        "set_uuid": "c8606fbe-01ce-583b-8b8e-7ca207b16b05",
+                        "source_record_id": 3,
+                        "revision": 2,
+                        "reps": 8,
+                        "sleep_minutes": 480
+                      },
+                      "visible_sleep_minutes": 480,
+                      "visible_reps": 8
+                    }
+                  ],
+                  "bookmarked_originals": [
+                    "70a88948-35df-5a49-86e4-a85ba019c6fd",
+                    "d0d4398c-d01a-5631-a0c9-7243b861f30e",
+                    "c8606fbe-01ce-583b-8b8e-7ca207b16b05"
+                  ]
+                }
+              },
+              "390": {
+                "week": {
+                  "download_sha256": "e61b93194d5b9c96fe3837f1e51a2cdb20cd476d40859311e5e156d573c2c853",
+                  "actual_sleep_and_original_cards": [
+                    {
+                      "original": {
+                        "day": "2026-11-17",
+                        "session_id": 1,
+                        "set_uuid": "70a88948-35df-5a49-86e4-a85ba019c6fd",
+                        "source_record_id": 1,
+                        "revision": 2,
+                        "reps": 10,
+                        "sleep_minutes": 480
+                      },
+                      "visible_sleep_minutes": 480,
+                      "visible_reps": 10
+                    },
+                    {
+                      "original": {
+                        "day": "2026-11-18",
+                        "session_id": 2,
+                        "set_uuid": "d0d4398c-d01a-5631-a0c9-7243b861f30e",
+                        "source_record_id": 2,
+                        "revision": 2,
+                        "reps": 10,
+                        "sleep_minutes": 350
+                      },
+                      "visible_sleep_minutes": 350,
+                      "visible_reps": 10
+                    },
+                    {
+                      "original": {
+                        "day": "2026-11-19",
+                        "session_id": 3,
+                        "set_uuid": "c8606fbe-01ce-583b-8b8e-7ca207b16b05",
+                        "source_record_id": 3,
+                        "revision": 2,
+                        "reps": 8,
+                        "sleep_minutes": 480
+                      },
+                      "visible_sleep_minutes": 480,
+                      "visible_reps": 8
+                    }
+                  ],
+                  "bookmarked_originals": [
+                    "70a88948-35df-5a49-86e4-a85ba019c6fd",
+                    "d0d4398c-d01a-5631-a0c9-7243b861f30e",
+                    "c8606fbe-01ce-583b-8b8e-7ca207b16b05"
+                  ]
+                },
+                "month": {
+                  "download_sha256": "cbed43a1641b732a1085162179906dea95d83676c53bf4f07bf09449d14fdc4b",
+                  "actual_sleep_and_original_cards": [
+                    {
+                      "original": {
+                        "day": "2026-11-17",
+                        "session_id": 1,
+                        "set_uuid": "70a88948-35df-5a49-86e4-a85ba019c6fd",
+                        "source_record_id": 1,
+                        "revision": 2,
+                        "reps": 10,
+                        "sleep_minutes": 480
+                      },
+                      "visible_sleep_minutes": 480,
+                      "visible_reps": 10
+                    },
+                    {
+                      "original": {
+                        "day": "2026-11-18",
+                        "session_id": 2,
+                        "set_uuid": "d0d4398c-d01a-5631-a0c9-7243b861f30e",
+                        "source_record_id": 2,
+                        "revision": 2,
+                        "reps": 10,
+                        "sleep_minutes": 350
+                      },
+                      "visible_sleep_minutes": 350,
+                      "visible_reps": 10
+                    },
+                    {
+                      "original": {
+                        "day": "2026-11-19",
+                        "session_id": 3,
+                        "set_uuid": "c8606fbe-01ce-583b-8b8e-7ca207b16b05",
+                        "source_record_id": 3,
+                        "revision": 2,
+                        "reps": 8,
+                        "sleep_minutes": 480
+                      },
+                      "visible_sleep_minutes": 480,
+                      "visible_reps": 8
+                    }
+                  ],
+                  "bookmarked_originals": [
+                    "70a88948-35df-5a49-86e4-a85ba019c6fd",
+                    "d0d4398c-d01a-5631-a0c9-7243b861f30e",
+                    "c8606fbe-01ce-583b-8b8e-7ca207b16b05"
+                  ]
+                }
+              }
+            }
+          },
+          "comparison": {
+            "product_commit": "c039b9be3a5b2a96cf02e4e4b8820ab2f7f760da",
+            "viewports": {
+              "1440": {
+                "week": {
+                  "download_sha256": "e61b93194d5b9c96fe3837f1e51a2cdb20cd476d40859311e5e156d573c2c853",
+                  "actual_sleep_and_original_cards": [
+                    {
+                      "original": {
+                        "day": "2026-11-17",
+                        "session_id": 1,
+                        "set_uuid": "70a88948-35df-5a49-86e4-a85ba019c6fd",
+                        "source_record_id": 1,
+                        "revision": 2,
+                        "reps": 10,
+                        "sleep_minutes": 480
+                      },
+                      "visible_sleep_minutes": 480,
+                      "visible_reps": 10
+                    },
+                    {
+                      "original": {
+                        "day": "2026-11-18",
+                        "session_id": 2,
+                        "set_uuid": "d0d4398c-d01a-5631-a0c9-7243b861f30e",
+                        "source_record_id": 2,
+                        "revision": 2,
+                        "reps": 10,
+                        "sleep_minutes": 350
+                      },
+                      "visible_sleep_minutes": 350,
+                      "visible_reps": 10
+                    },
+                    {
+                      "original": {
+                        "day": "2026-11-19",
+                        "session_id": 3,
+                        "set_uuid": "c8606fbe-01ce-583b-8b8e-7ca207b16b05",
+                        "source_record_id": 3,
+                        "revision": 2,
+                        "reps": 8,
+                        "sleep_minutes": 480
+                      },
+                      "visible_sleep_minutes": 480,
+                      "visible_reps": 8
+                    }
+                  ],
+                  "bookmarked_originals": [
+                    "70a88948-35df-5a49-86e4-a85ba019c6fd",
+                    "d0d4398c-d01a-5631-a0c9-7243b861f30e",
+                    "c8606fbe-01ce-583b-8b8e-7ca207b16b05"
+                  ]
+                },
+                "month": {
+                  "download_sha256": "cbed43a1641b732a1085162179906dea95d83676c53bf4f07bf09449d14fdc4b",
+                  "actual_sleep_and_original_cards": [
+                    {
+                      "original": {
+                        "day": "2026-11-17",
+                        "session_id": 1,
+                        "set_uuid": "70a88948-35df-5a49-86e4-a85ba019c6fd",
+                        "source_record_id": 1,
+                        "revision": 2,
+                        "reps": 10,
+                        "sleep_minutes": 480
+                      },
+                      "visible_sleep_minutes": 480,
+                      "visible_reps": 10
+                    },
+                    {
+                      "original": {
+                        "day": "2026-11-18",
+                        "session_id": 2,
+                        "set_uuid": "d0d4398c-d01a-5631-a0c9-7243b861f30e",
+                        "source_record_id": 2,
+                        "revision": 2,
+                        "reps": 10,
+                        "sleep_minutes": 350
+                      },
+                      "visible_sleep_minutes": 350,
+                      "visible_reps": 10
+                    },
+                    {
+                      "original": {
+                        "day": "2026-11-19",
+                        "session_id": 3,
+                        "set_uuid": "c8606fbe-01ce-583b-8b8e-7ca207b16b05",
+                        "source_record_id": 3,
+                        "revision": 2,
+                        "reps": 8,
+                        "sleep_minutes": 480
+                      },
+                      "visible_sleep_minutes": 480,
+                      "visible_reps": 8
+                    }
+                  ],
+                  "bookmarked_originals": [
+                    "70a88948-35df-5a49-86e4-a85ba019c6fd",
+                    "d0d4398c-d01a-5631-a0c9-7243b861f30e",
+                    "c8606fbe-01ce-583b-8b8e-7ca207b16b05"
+                  ]
+                }
+              },
+              "390": {
+                "week": {
+                  "download_sha256": "e61b93194d5b9c96fe3837f1e51a2cdb20cd476d40859311e5e156d573c2c853",
+                  "actual_sleep_and_original_cards": [
+                    {
+                      "original": {
+                        "day": "2026-11-17",
+                        "session_id": 1,
+                        "set_uuid": "70a88948-35df-5a49-86e4-a85ba019c6fd",
+                        "source_record_id": 1,
+                        "revision": 2,
+                        "reps": 10,
+                        "sleep_minutes": 480
+                      },
+                      "visible_sleep_minutes": 480,
+                      "visible_reps": 10
+                    },
+                    {
+                      "original": {
+                        "day": "2026-11-18",
+                        "session_id": 2,
+                        "set_uuid": "d0d4398c-d01a-5631-a0c9-7243b861f30e",
+                        "source_record_id": 2,
+                        "revision": 2,
+                        "reps": 10,
+                        "sleep_minutes": 350
+                      },
+                      "visible_sleep_minutes": 350,
+                      "visible_reps": 10
+                    },
+                    {
+                      "original": {
+                        "day": "2026-11-19",
+                        "session_id": 3,
+                        "set_uuid": "c8606fbe-01ce-583b-8b8e-7ca207b16b05",
+                        "source_record_id": 3,
+                        "revision": 2,
+                        "reps": 8,
+                        "sleep_minutes": 480
+                      },
+                      "visible_sleep_minutes": 480,
+                      "visible_reps": 8
+                    }
+                  ],
+                  "bookmarked_originals": [
+                    "70a88948-35df-5a49-86e4-a85ba019c6fd",
+                    "d0d4398c-d01a-5631-a0c9-7243b861f30e",
+                    "c8606fbe-01ce-583b-8b8e-7ca207b16b05"
+                  ]
+                },
+                "month": {
+                  "download_sha256": "cbed43a1641b732a1085162179906dea95d83676c53bf4f07bf09449d14fdc4b",
+                  "actual_sleep_and_original_cards": [
+                    {
+                      "original": {
+                        "day": "2026-11-17",
+                        "session_id": 1,
+                        "set_uuid": "70a88948-35df-5a49-86e4-a85ba019c6fd",
+                        "source_record_id": 1,
+                        "revision": 2,
+                        "reps": 10,
+                        "sleep_minutes": 480
+                      },
+                      "visible_sleep_minutes": 480,
+                      "visible_reps": 10
+                    },
+                    {
+                      "original": {
+                        "day": "2026-11-18",
+                        "session_id": 2,
+                        "set_uuid": "d0d4398c-d01a-5631-a0c9-7243b861f30e",
+                        "source_record_id": 2,
+                        "revision": 2,
+                        "reps": 10,
+                        "sleep_minutes": 350
+                      },
+                      "visible_sleep_minutes": 350,
+                      "visible_reps": 10
+                    },
+                    {
+                      "original": {
+                        "day": "2026-11-19",
+                        "session_id": 3,
+                        "set_uuid": "c8606fbe-01ce-583b-8b8e-7ca207b16b05",
+                        "source_record_id": 3,
+                        "revision": 2,
+                        "reps": 8,
+                        "sleep_minutes": 480
+                      },
+                      "visible_sleep_minutes": 480,
+                      "visible_reps": 8
+                    }
+                  ],
+                  "bookmarked_originals": [
+                    "70a88948-35df-5a49-86e4-a85ba019c6fd",
+                    "d0d4398c-d01a-5631-a0c9-7243b861f30e",
+                    "c8606fbe-01ce-583b-8b8e-7ca207b16b05"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "ledger_before": {
+          "joint_period_report": 2,
+          "analysis_run": 2,
+          "workflow_run": 0,
+          "report_content_object": 217
+        },
+        "ledger_after": {
+          "joint_period_report": 2,
+          "analysis_run": 2,
+          "workflow_run": 0,
+          "report_content_object": 217
+        }
+      }
+    }
+  },
+  "targeted_pytest": {
+    "source_revision": "c039b9be3a5b2a96cf02e4e4b8820ab2f7f760da",
+    "passed": 52,
+    "failed": 0,
+    "skipped": 0,
+    "elapsed_s": 28.64,
+    "files": [
+      "tests/integration/test_v171_f1_sleep_review.py",
+      "tests/integration/test_v171_review_outcome_units.py",
+      "tests/training/test_v171_f3_report_summary.py",
+      "tests/integration/test_f1f4_target_coverage.py",
+      "tests/integration/test_v171_phase3_workbench_review.py",
+      "tests/training/test_v171_phase4_review_binding.py"
+    ]
+  }
+}
