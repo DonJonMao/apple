@@ -133,7 +133,8 @@ def test_sleep_pairs_use_real_end_time_and_only_selected_outcomes(tmp_path):
         histories = service.history_as_of(cutoff_time=CUTOFF, _events=events)
         windows = calendar_windows(CUTOFF, "Asia/Shanghai", "week", display_count=2)
         strength, _ = strength_facts(histories, events, windows, CUTOFF)
-        refs = [outcome(day, session=session["id"], identifier=actual["set_uuid"])
+        refs = [{**outcome(day, session=session["id"], identifier=actual["set_uuid"]),
+                 "source_record_id": actual["id"], "revision": actual["revision"]}
                 for day, (session, actual) in zip((17, 18), active)]
         facts, _ = associations(repo, reference_observations=refs, strength=strength,
                                 sessions=[session for session, _ in active])
@@ -141,6 +142,7 @@ def test_sleep_pairs_use_real_end_time_and_only_selected_outcomes(tmp_path):
     assert len(pairs) == 1
     assert pairs[0]["exposure"]["value"] == 420
     assert pairs[0]["outcome"]["record_id"] == active[0][1]["set_uuid"]
+    assert pairs[0]["outcome"]["source_record_id"] == active[0][1]["id"]
 
 
 def test_night_spo2_stays_a_preserved_timepoint(tmp_path):
@@ -285,10 +287,12 @@ def test_sources_filter_and_physio_late_visibility_refuse_a_pretraining_pair(tmp
 
 
 def test_competing_explanation_retains_contradictory_training_observations(tmp_path):
-    previous, lower, higher = [outcome(day) for day in (17, 18, 19)]
+    previous, lower, higher = [{**outcome(day), "source_record_id": day} for day in (17, 18, 19)]
     contrasts = [{"previous": [previous["record_id"]], "current": [item["record_id"]],
         "prior_work_sets_before": 1, "prior_work_sets_now": 2, "reps_change": difference}
         for item, difference in ((lower, -1), (higher, 1))]
+    contrasts.append({"previous": [previous["source_record_id"]], "current": [lower["source_record_id"]],
+                      "prior_work_sets_before": 1, "prior_work_sets_now": 2, "reps_change": -99})
     context = {"grouped_clues": [{"fact_id": "synthetic-clue", "contrasts": contrasts}]}
     with closing(Repository(tmp_path / "competing.sqlite")) as repo:
         _, explanations = associations(repo, session_context=context, reference_observations=[previous, lower, higher])
@@ -330,6 +334,11 @@ def test_repeated_sleep_comparisons_keep_both_counterexamples_and_require_one_st
     assert all(item["relationship_basis"] == "time_ordered_pairs" for item in (split_protocols, late, split_outcomes))
     lines = _current_report_explanations({"competing_explanations": [explanation]}, {str(day) for day in range(17, 22)},
                                          {"start": START, "observed_end": CUTOFF, "timezone": "Asia/Shanghai"})
-    assert any("次数未减少" in line and "2026-11-18" in line for line in lines)
-    assert any("睡眠时长与上次相同" in line and "2026-11-19" in line for line in lines)
+    shorter, = [line for line in lines if "次数未减少" in line]
+    unchanged_sleep, = [line for line in lines if "两次睡眠时长相同" in line]
+    assert "2026-11-18 睡眠 350 分钟，固定条件实际 10 次" in shorter
+    assert "2026-11-17 睡眠 480 分钟，固定条件实际 10 次" in shorter
+    assert "2026-11-19 睡眠 480 分钟，固定条件实际 8 次" in unchanged_sleep
+    assert "2026-11-17 睡眠 480 分钟，固定条件实际 10 次" in unchanged_sleep
+    assert "上次" not in unchanged_sleep and "2026-11-18" not in unchanged_sleep
     assert any("RIR 未记录" in line for line in lines)

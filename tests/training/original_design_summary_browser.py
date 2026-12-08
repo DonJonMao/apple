@@ -11,7 +11,9 @@ from unittest.mock import patch
 from urllib.parse import parse_qs, urljoin, urlsplit
 
 from original_design_history_browser import ledger
+from phase4_audit_browser import record_card
 from phase4_reaudit_browser import download, open_report, settled
+from phase4_report_browser import choose
 from playwright.sync_api import expect, sync_playwright
 from strength_workbench_browser_check import isolated_app
 from test_v171_phase1_governance import (
@@ -165,7 +167,14 @@ def verify(page, base, database, reports, links, baseline):
             assert ("显示近 8 个日历周" if period == "week" else "显示近 6 个日历月") in body
             assert not re.search(r"\b[a-f0-9]{32,}\b|raw_training_records|source_revision_id", body)
             if kind == "body":
-                assert "81" in text and "81" in body and "本期训练背景与反例" not in body
+                assert re.search(r"81(?:\.0+)? kg", body) and "本期训练背景与反例" not in body
+                with closing(Repository(database)) as repo:
+                    weight, = trajectory_page(repo, report["report_id"], kind="body", query="体重")["items"]
+                    original, = trajectory_detail(repo, report["report_id"], weight["series_id"])["items"]
+                choose(page, "完整轨迹", name="报告阅读")
+                page.get_by_role("button", name=weight["label"], exact=True).click()
+                marker = page.locator(f'[data-hz-report-record-ref="{original["record_ref"]}"]')
+                expect(record_card(marker).get_by_text(re.compile(r"体重.*81(?:\.0+)? kg · 2026-11-17 07:00"))).to_be_visible()
             elif baseline:
                 assert all(title not in body for title in ("胸大肌", "直接组", "间接组"))
             else:
