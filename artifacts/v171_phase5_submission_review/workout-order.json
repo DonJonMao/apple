@@ -1,0 +1,941 @@
+{
+  "synthetic_only": true,
+  "input": {
+    "local_day": "2026-11-07",
+    "start_local": "2026-11-07T09:00:00+08:00",
+    "finish_local": "2026-11-07T09:30:00+08:00",
+    "distance_m_each": 5000,
+    "duration_seconds_each": 1800,
+    "synthetic_available_at": {
+      "review-watch": "2026-11-07T09:30:00+08:00",
+      "review-app": "2026-11-07T12:00:00+08:00"
+    }
+  },
+  "path": "import_apple_zip → create_report → read_report_day and stored Markdown",
+  "cases": [
+    {
+      "mode": "baseline",
+      "checked_at_utc": "2026-12-08T01:17:57.679296+00:00",
+      "git_head": "6a2e84cee2b6550b8a1696216102be9ad2a2c8e8",
+      "source_workouts_sha256": "af0789515264be4e38e5179b8470a1410e2e39b5feb31f03f11353e3dd369702",
+      "activity_progress_version": "workout-progress-1.0.0",
+      "cutoffs": [
+        "2026-11-07T10:00:00+08:00",
+        "2026-11-07T20:00:00+08:00"
+      ],
+      "zone": "Asia/Shanghai",
+      "independent_import_orders": {
+        "watch->app": {
+          "archive_sha256": "85130227db8928acd862a434a7a851892b6764d50d79cb0e38117e1c90258ba3",
+          "import_flags": [
+            {
+              "id": 1,
+              "source_record_id": "review-watch",
+              "suspected_duplicate": 0
+            },
+            {
+              "id": 2,
+              "source_record_id": "review-app",
+              "suspected_duplicate": 1
+            }
+          ],
+          "scopes_at_late_cutoff": {
+            "all": {
+              "counts": {
+                "confirmed_count": 0,
+                "pending_record_count": 2
+              },
+              "markdown_conclusion": [
+                "有疑似重复的跑步记录，次数待核对 · 原始条目 2 条。"
+              ],
+              "raw": [
+                {
+                  "record_id": "workout:1",
+                  "source_record_id": "review-watch",
+                  "source_revision_id": 1,
+                  "source_name": "合成跑步手表",
+                  "distance_m": 5000.0,
+                  "duration_seconds": 1800.0,
+                  "count_exclusion_reason": "suspected_duplicate_workout"
+                },
+                {
+                  "record_id": "workout:2",
+                  "source_record_id": "review-app",
+                  "source_revision_id": 2,
+                  "source_name": "合成训练 App",
+                  "distance_m": 5000.0,
+                  "duration_seconds": 1800.0,
+                  "count_exclusion_reason": "suspected_duplicate_workout"
+                }
+              ],
+              "performance_coverage": {
+                "eligible_workouts": 0,
+                "excluded_workouts": 2
+              },
+              "performance_exclusions": [
+                {
+                  "record_id": "workout:1",
+                  "reason": "suspected_duplicate_workout"
+                },
+                {
+                  "record_id": "workout:2",
+                  "reason": "suspected_duplicate_workout"
+                }
+              ]
+            },
+            "watch": {
+              "counts": {
+                "confirmed_count": 1,
+                "pending_record_count": 0
+              },
+              "markdown_conclusion": [
+                "运动记录 1 次。"
+              ],
+              "raw": [
+                {
+                  "record_id": "workout:1",
+                  "source_record_id": "review-watch",
+                  "source_revision_id": 1,
+                  "source_name": "合成跑步手表",
+                  "distance_m": 5000.0,
+                  "duration_seconds": 1800.0,
+                  "count_exclusion_reason": null
+                }
+              ],
+              "performance_coverage": {
+                "eligible_workouts": 1,
+                "excluded_workouts": 0
+              },
+              "performance_exclusions": []
+            },
+            "app": {
+              "counts": {
+                "confirmed_count": 0,
+                "pending_record_count": 1
+              },
+              "markdown_conclusion": [
+                "有疑似重复的跑步记录，次数待核对 · 原始条目 1 条。"
+              ],
+              "raw": [
+                {
+                  "record_id": "workout:2",
+                  "source_record_id": "review-app",
+                  "source_revision_id": 2,
+                  "source_name": "合成训练 App",
+                  "distance_m": 5000.0,
+                  "duration_seconds": 1800.0,
+                  "count_exclusion_reason": "suspected_duplicate_workout"
+                }
+              ],
+              "performance_coverage": {
+                "eligible_workouts": 0,
+                "excluded_workouts": 1
+              },
+              "performance_exclusions": [
+                {
+                  "record_id": "workout:2",
+                  "reason": "suspected_duplicate_workout"
+                }
+              ]
+            }
+          },
+          "scopes_at_early_cutoff": {
+            "all": {
+              "counts": {
+                "confirmed_count": 1,
+                "pending_record_count": 0
+              },
+              "markdown_conclusion": [
+                "运动记录 1 次。"
+              ],
+              "raw": [
+                {
+                  "record_id": "workout:1",
+                  "source_record_id": "review-watch",
+                  "source_revision_id": 1,
+                  "source_name": "合成跑步手表",
+                  "distance_m": 5000.0,
+                  "duration_seconds": 1800.0,
+                  "count_exclusion_reason": null
+                }
+              ],
+              "performance_coverage": {
+                "eligible_workouts": 1,
+                "excluded_workouts": 0
+              },
+              "performance_exclusions": []
+            },
+            "watch": {
+              "counts": {
+                "confirmed_count": 1,
+                "pending_record_count": 0
+              },
+              "markdown_conclusion": [
+                "运动记录 1 次。"
+              ],
+              "raw": [
+                {
+                  "record_id": "workout:1",
+                  "source_record_id": "review-watch",
+                  "source_revision_id": 1,
+                  "source_name": "合成跑步手表",
+                  "distance_m": 5000.0,
+                  "duration_seconds": 1800.0,
+                  "count_exclusion_reason": null
+                }
+              ],
+              "performance_coverage": {
+                "eligible_workouts": 1,
+                "excluded_workouts": 0
+              },
+              "performance_exclusions": []
+            },
+            "app": {
+              "counts": {
+                "confirmed_count": 0,
+                "pending_record_count": 0
+              },
+              "markdown_conclusion": [
+                "当天没有可见训练记录。"
+              ],
+              "raw": [],
+              "performance_coverage": {
+                "eligible_workouts": 0,
+                "excluded_workouts": 0
+              },
+              "performance_exclusions": []
+            }
+          }
+        },
+        "app->watch": {
+          "archive_sha256": "40195fafd5956da71c0ea11f00b68fa476649ffd832cfd3804f192d246524e1d",
+          "import_flags": [
+            {
+              "id": 1,
+              "source_record_id": "review-app",
+              "suspected_duplicate": 0
+            },
+            {
+              "id": 2,
+              "source_record_id": "review-watch",
+              "suspected_duplicate": 1
+            }
+          ],
+          "scopes_at_late_cutoff": {
+            "all": {
+              "counts": {
+                "confirmed_count": 0,
+                "pending_record_count": 2
+              },
+              "markdown_conclusion": [
+                "有疑似重复的跑步记录，次数待核对 · 原始条目 2 条。"
+              ],
+              "raw": [
+                {
+                  "record_id": "workout:1",
+                  "source_record_id": "review-app",
+                  "source_revision_id": 1,
+                  "source_name": "合成训练 App",
+                  "distance_m": 5000.0,
+                  "duration_seconds": 1800.0,
+                  "count_exclusion_reason": "suspected_duplicate_workout"
+                },
+                {
+                  "record_id": "workout:2",
+                  "source_record_id": "review-watch",
+                  "source_revision_id": 2,
+                  "source_name": "合成跑步手表",
+                  "distance_m": 5000.0,
+                  "duration_seconds": 1800.0,
+                  "count_exclusion_reason": "suspected_duplicate_workout"
+                }
+              ],
+              "performance_coverage": {
+                "eligible_workouts": 0,
+                "excluded_workouts": 2
+              },
+              "performance_exclusions": [
+                {
+                  "record_id": "workout:1",
+                  "reason": "suspected_duplicate_workout"
+                },
+                {
+                  "record_id": "workout:2",
+                  "reason": "suspected_duplicate_workout"
+                }
+              ]
+            },
+            "watch": {
+              "counts": {
+                "confirmed_count": 0,
+                "pending_record_count": 1
+              },
+              "markdown_conclusion": [
+                "有疑似重复的跑步记录，次数待核对 · 原始条目 1 条。"
+              ],
+              "raw": [
+                {
+                  "record_id": "workout:2",
+                  "source_record_id": "review-watch",
+                  "source_revision_id": 2,
+                  "source_name": "合成跑步手表",
+                  "distance_m": 5000.0,
+                  "duration_seconds": 1800.0,
+                  "count_exclusion_reason": "suspected_duplicate_workout"
+                }
+              ],
+              "performance_coverage": {
+                "eligible_workouts": 0,
+                "excluded_workouts": 1
+              },
+              "performance_exclusions": [
+                {
+                  "record_id": "workout:2",
+                  "reason": "suspected_duplicate_workout"
+                }
+              ]
+            },
+            "app": {
+              "counts": {
+                "confirmed_count": 1,
+                "pending_record_count": 0
+              },
+              "markdown_conclusion": [
+                "运动记录 1 次。"
+              ],
+              "raw": [
+                {
+                  "record_id": "workout:1",
+                  "source_record_id": "review-app",
+                  "source_revision_id": 1,
+                  "source_name": "合成训练 App",
+                  "distance_m": 5000.0,
+                  "duration_seconds": 1800.0,
+                  "count_exclusion_reason": null
+                }
+              ],
+              "performance_coverage": {
+                "eligible_workouts": 1,
+                "excluded_workouts": 0
+              },
+              "performance_exclusions": []
+            }
+          },
+          "scopes_at_early_cutoff": {
+            "all": {
+              "counts": {
+                "confirmed_count": 0,
+                "pending_record_count": 1
+              },
+              "markdown_conclusion": [
+                "有疑似重复的跑步记录，次数待核对 · 原始条目 1 条。"
+              ],
+              "raw": [
+                {
+                  "record_id": "workout:2",
+                  "source_record_id": "review-watch",
+                  "source_revision_id": 2,
+                  "source_name": "合成跑步手表",
+                  "distance_m": 5000.0,
+                  "duration_seconds": 1800.0,
+                  "count_exclusion_reason": "suspected_duplicate_workout"
+                }
+              ],
+              "performance_coverage": {
+                "eligible_workouts": 0,
+                "excluded_workouts": 1
+              },
+              "performance_exclusions": [
+                {
+                  "record_id": "workout:2",
+                  "reason": "suspected_duplicate_workout"
+                }
+              ]
+            },
+            "watch": {
+              "counts": {
+                "confirmed_count": 0,
+                "pending_record_count": 1
+              },
+              "markdown_conclusion": [
+                "有疑似重复的跑步记录，次数待核对 · 原始条目 1 条。"
+              ],
+              "raw": [
+                {
+                  "record_id": "workout:2",
+                  "source_record_id": "review-watch",
+                  "source_revision_id": 2,
+                  "source_name": "合成跑步手表",
+                  "distance_m": 5000.0,
+                  "duration_seconds": 1800.0,
+                  "count_exclusion_reason": "suspected_duplicate_workout"
+                }
+              ],
+              "performance_coverage": {
+                "eligible_workouts": 0,
+                "excluded_workouts": 1
+              },
+              "performance_exclusions": [
+                {
+                  "record_id": "workout:2",
+                  "reason": "suspected_duplicate_workout"
+                }
+              ]
+            },
+            "app": {
+              "counts": {
+                "confirmed_count": 0,
+                "pending_record_count": 0
+              },
+              "markdown_conclusion": [
+                "当天没有可见训练记录。"
+              ],
+              "raw": [],
+              "performance_coverage": {
+                "eligible_workouts": 0,
+                "excluded_workouts": 0
+              },
+              "performance_exclusions": []
+            }
+          }
+        }
+      },
+      "actual_late_import": {
+        "early": {
+          "counts": {
+            "confirmed_count": 1,
+            "pending_record_count": 0
+          },
+          "markdown_conclusion": [
+            "运动记录 1 次。"
+          ],
+          "raw": [
+            {
+              "record_id": "workout:1",
+              "source_record_id": "review-watch",
+              "source_revision_id": 1,
+              "source_name": "合成跑步手表",
+              "distance_m": 5000.0,
+              "duration_seconds": 1800.0,
+              "count_exclusion_reason": null
+            }
+          ],
+          "performance_coverage": {
+            "eligible_workouts": 1,
+            "excluded_workouts": 0
+          },
+          "performance_exclusions": []
+        },
+        "late": {
+          "counts": {
+            "confirmed_count": 1,
+            "pending_record_count": 0
+          },
+          "markdown_conclusion": [
+            "运动记录 1 次。"
+          ],
+          "raw": [
+            {
+              "record_id": "workout:1",
+              "source_record_id": "review-watch",
+              "source_revision_id": 1,
+              "source_name": "合成跑步手表",
+              "distance_m": 5000.0,
+              "duration_seconds": 1800.0,
+              "count_exclusion_reason": null
+            }
+          ],
+          "performance_coverage": {
+            "eligible_workouts": 1,
+            "excluded_workouts": 0
+          },
+          "performance_exclusions": []
+        },
+        "early_report": "2d3f1b5dcd1d7e5e9c2931b195e903793000523ff2dff1b964f98cd73cd70ab5",
+        "early_run": "448cc5503f98b06cc7c446326aa2ef071eedd9cf35998a8e2c039545a786637c",
+        "late_report": "272b8518ae0dbf871e217840cff5258da8ce4b926a172795363f4a323dde1463",
+        "late_run": "10c979b9f0e668935fb7ef77437f9948786a7083fde05eff32cdd9115d0965ac",
+        "early_markdown_sha256": "090c32e8796eb9ae1d078e0237ace07771a870e1d61f81813824c358f37ec9ff",
+        "reopened_markdown_sha256": "090c32e8796eb9ae1d078e0237ace07771a870e1d61f81813824c358f37ec9ff",
+        "day_reference_reopened_exact": true,
+        "report_and_run_identity_reopened_exact": true,
+        "writes_during_reopen": {
+          "joint_period_report": 0,
+          "analysis_run": 0,
+          "report_content_object": 0
+        }
+      },
+      "source_identity": "committed_baseline"
+    },
+    {
+      "mode": "candidate",
+      "checked_at_utc": "2026-12-08T01:17:48.492895+00:00",
+      "git_head": "6a2e84cee2b6550b8a1696216102be9ad2a2c8e8",
+      "source_workouts_sha256": "36da34874625d7e4ed6a530ca04b0c10215cb8877d7df4914aa78583e659c600",
+      "activity_progress_version": "workout-progress-1.1.0",
+      "cutoffs": [
+        "2026-11-07T10:00:00+08:00",
+        "2026-11-07T20:00:00+08:00"
+      ],
+      "zone": "Asia/Shanghai",
+      "independent_import_orders": {
+        "watch->app": {
+          "archive_sha256": "85130227db8928acd862a434a7a851892b6764d50d79cb0e38117e1c90258ba3",
+          "import_flags": [
+            {
+              "id": 1,
+              "source_record_id": "review-watch",
+              "suspected_duplicate": 0
+            },
+            {
+              "id": 2,
+              "source_record_id": "review-app",
+              "suspected_duplicate": 1
+            }
+          ],
+          "scopes_at_late_cutoff": {
+            "all": {
+              "counts": {
+                "confirmed_count": 0,
+                "pending_record_count": 2
+              },
+              "markdown_conclusion": [
+                "有疑似重复的跑步记录，次数待核对 · 原始条目 2 条。"
+              ],
+              "raw": [
+                {
+                  "record_id": "workout:1",
+                  "source_record_id": "review-watch",
+                  "source_revision_id": 1,
+                  "source_name": "合成跑步手表",
+                  "distance_m": 5000.0,
+                  "duration_seconds": 1800.0,
+                  "count_exclusion_reason": "suspected_duplicate_workout"
+                },
+                {
+                  "record_id": "workout:2",
+                  "source_record_id": "review-app",
+                  "source_revision_id": 2,
+                  "source_name": "合成训练 App",
+                  "distance_m": 5000.0,
+                  "duration_seconds": 1800.0,
+                  "count_exclusion_reason": "suspected_duplicate_workout"
+                }
+              ],
+              "performance_coverage": {
+                "eligible_workouts": 0,
+                "excluded_workouts": 2
+              },
+              "performance_exclusions": [
+                {
+                  "record_id": "workout:1",
+                  "reason": "suspected_duplicate_workout"
+                },
+                {
+                  "record_id": "workout:2",
+                  "reason": "suspected_duplicate_workout"
+                }
+              ]
+            },
+            "watch": {
+              "counts": {
+                "confirmed_count": 0,
+                "pending_record_count": 1
+              },
+              "markdown_conclusion": [
+                "有疑似重复的跑步记录，次数待核对 · 原始条目 1 条。"
+              ],
+              "raw": [
+                {
+                  "record_id": "workout:1",
+                  "source_record_id": "review-watch",
+                  "source_revision_id": 1,
+                  "source_name": "合成跑步手表",
+                  "distance_m": 5000.0,
+                  "duration_seconds": 1800.0,
+                  "count_exclusion_reason": "suspected_duplicate_workout"
+                }
+              ],
+              "performance_coverage": {
+                "eligible_workouts": 0,
+                "excluded_workouts": 1
+              },
+              "performance_exclusions": [
+                {
+                  "record_id": "workout:1",
+                  "reason": "suspected_duplicate_workout"
+                }
+              ]
+            },
+            "app": {
+              "counts": {
+                "confirmed_count": 0,
+                "pending_record_count": 1
+              },
+              "markdown_conclusion": [
+                "有疑似重复的跑步记录，次数待核对 · 原始条目 1 条。"
+              ],
+              "raw": [
+                {
+                  "record_id": "workout:2",
+                  "source_record_id": "review-app",
+                  "source_revision_id": 2,
+                  "source_name": "合成训练 App",
+                  "distance_m": 5000.0,
+                  "duration_seconds": 1800.0,
+                  "count_exclusion_reason": "suspected_duplicate_workout"
+                }
+              ],
+              "performance_coverage": {
+                "eligible_workouts": 0,
+                "excluded_workouts": 1
+              },
+              "performance_exclusions": [
+                {
+                  "record_id": "workout:2",
+                  "reason": "suspected_duplicate_workout"
+                }
+              ]
+            }
+          },
+          "scopes_at_early_cutoff": {
+            "all": {
+              "counts": {
+                "confirmed_count": 1,
+                "pending_record_count": 0
+              },
+              "markdown_conclusion": [
+                "运动记录 1 次。"
+              ],
+              "raw": [
+                {
+                  "record_id": "workout:1",
+                  "source_record_id": "review-watch",
+                  "source_revision_id": 1,
+                  "source_name": "合成跑步手表",
+                  "distance_m": 5000.0,
+                  "duration_seconds": 1800.0,
+                  "count_exclusion_reason": null
+                }
+              ],
+              "performance_coverage": {
+                "eligible_workouts": 1,
+                "excluded_workouts": 0
+              },
+              "performance_exclusions": []
+            },
+            "watch": {
+              "counts": {
+                "confirmed_count": 1,
+                "pending_record_count": 0
+              },
+              "markdown_conclusion": [
+                "运动记录 1 次。"
+              ],
+              "raw": [
+                {
+                  "record_id": "workout:1",
+                  "source_record_id": "review-watch",
+                  "source_revision_id": 1,
+                  "source_name": "合成跑步手表",
+                  "distance_m": 5000.0,
+                  "duration_seconds": 1800.0,
+                  "count_exclusion_reason": null
+                }
+              ],
+              "performance_coverage": {
+                "eligible_workouts": 1,
+                "excluded_workouts": 0
+              },
+              "performance_exclusions": []
+            },
+            "app": {
+              "counts": {
+                "confirmed_count": 0,
+                "pending_record_count": 0
+              },
+              "markdown_conclusion": [
+                "当天没有可见训练记录。"
+              ],
+              "raw": [],
+              "performance_coverage": {
+                "eligible_workouts": 0,
+                "excluded_workouts": 0
+              },
+              "performance_exclusions": []
+            }
+          }
+        },
+        "app->watch": {
+          "archive_sha256": "40195fafd5956da71c0ea11f00b68fa476649ffd832cfd3804f192d246524e1d",
+          "import_flags": [
+            {
+              "id": 1,
+              "source_record_id": "review-app",
+              "suspected_duplicate": 0
+            },
+            {
+              "id": 2,
+              "source_record_id": "review-watch",
+              "suspected_duplicate": 1
+            }
+          ],
+          "scopes_at_late_cutoff": {
+            "all": {
+              "counts": {
+                "confirmed_count": 0,
+                "pending_record_count": 2
+              },
+              "markdown_conclusion": [
+                "有疑似重复的跑步记录，次数待核对 · 原始条目 2 条。"
+              ],
+              "raw": [
+                {
+                  "record_id": "workout:1",
+                  "source_record_id": "review-app",
+                  "source_revision_id": 1,
+                  "source_name": "合成训练 App",
+                  "distance_m": 5000.0,
+                  "duration_seconds": 1800.0,
+                  "count_exclusion_reason": "suspected_duplicate_workout"
+                },
+                {
+                  "record_id": "workout:2",
+                  "source_record_id": "review-watch",
+                  "source_revision_id": 2,
+                  "source_name": "合成跑步手表",
+                  "distance_m": 5000.0,
+                  "duration_seconds": 1800.0,
+                  "count_exclusion_reason": "suspected_duplicate_workout"
+                }
+              ],
+              "performance_coverage": {
+                "eligible_workouts": 0,
+                "excluded_workouts": 2
+              },
+              "performance_exclusions": [
+                {
+                  "record_id": "workout:1",
+                  "reason": "suspected_duplicate_workout"
+                },
+                {
+                  "record_id": "workout:2",
+                  "reason": "suspected_duplicate_workout"
+                }
+              ]
+            },
+            "watch": {
+              "counts": {
+                "confirmed_count": 0,
+                "pending_record_count": 1
+              },
+              "markdown_conclusion": [
+                "有疑似重复的跑步记录，次数待核对 · 原始条目 1 条。"
+              ],
+              "raw": [
+                {
+                  "record_id": "workout:2",
+                  "source_record_id": "review-watch",
+                  "source_revision_id": 2,
+                  "source_name": "合成跑步手表",
+                  "distance_m": 5000.0,
+                  "duration_seconds": 1800.0,
+                  "count_exclusion_reason": "suspected_duplicate_workout"
+                }
+              ],
+              "performance_coverage": {
+                "eligible_workouts": 0,
+                "excluded_workouts": 1
+              },
+              "performance_exclusions": [
+                {
+                  "record_id": "workout:2",
+                  "reason": "suspected_duplicate_workout"
+                }
+              ]
+            },
+            "app": {
+              "counts": {
+                "confirmed_count": 0,
+                "pending_record_count": 1
+              },
+              "markdown_conclusion": [
+                "有疑似重复的跑步记录，次数待核对 · 原始条目 1 条。"
+              ],
+              "raw": [
+                {
+                  "record_id": "workout:1",
+                  "source_record_id": "review-app",
+                  "source_revision_id": 1,
+                  "source_name": "合成训练 App",
+                  "distance_m": 5000.0,
+                  "duration_seconds": 1800.0,
+                  "count_exclusion_reason": "suspected_duplicate_workout"
+                }
+              ],
+              "performance_coverage": {
+                "eligible_workouts": 0,
+                "excluded_workouts": 1
+              },
+              "performance_exclusions": [
+                {
+                  "record_id": "workout:1",
+                  "reason": "suspected_duplicate_workout"
+                }
+              ]
+            }
+          },
+          "scopes_at_early_cutoff": {
+            "all": {
+              "counts": {
+                "confirmed_count": 1,
+                "pending_record_count": 0
+              },
+              "markdown_conclusion": [
+                "运动记录 1 次。"
+              ],
+              "raw": [
+                {
+                  "record_id": "workout:2",
+                  "source_record_id": "review-watch",
+                  "source_revision_id": 2,
+                  "source_name": "合成跑步手表",
+                  "distance_m": 5000.0,
+                  "duration_seconds": 1800.0,
+                  "count_exclusion_reason": null
+                }
+              ],
+              "performance_coverage": {
+                "eligible_workouts": 1,
+                "excluded_workouts": 0
+              },
+              "performance_exclusions": []
+            },
+            "watch": {
+              "counts": {
+                "confirmed_count": 1,
+                "pending_record_count": 0
+              },
+              "markdown_conclusion": [
+                "运动记录 1 次。"
+              ],
+              "raw": [
+                {
+                  "record_id": "workout:2",
+                  "source_record_id": "review-watch",
+                  "source_revision_id": 2,
+                  "source_name": "合成跑步手表",
+                  "distance_m": 5000.0,
+                  "duration_seconds": 1800.0,
+                  "count_exclusion_reason": null
+                }
+              ],
+              "performance_coverage": {
+                "eligible_workouts": 1,
+                "excluded_workouts": 0
+              },
+              "performance_exclusions": []
+            },
+            "app": {
+              "counts": {
+                "confirmed_count": 0,
+                "pending_record_count": 0
+              },
+              "markdown_conclusion": [
+                "当天没有可见训练记录。"
+              ],
+              "raw": [],
+              "performance_coverage": {
+                "eligible_workouts": 0,
+                "excluded_workouts": 0
+              },
+              "performance_exclusions": []
+            }
+          }
+        }
+      },
+      "actual_late_import": {
+        "early": {
+          "counts": {
+            "confirmed_count": 1,
+            "pending_record_count": 0
+          },
+          "markdown_conclusion": [
+            "运动记录 1 次。"
+          ],
+          "raw": [
+            {
+              "record_id": "workout:1",
+              "source_record_id": "review-watch",
+              "source_revision_id": 1,
+              "source_name": "合成跑步手表",
+              "distance_m": 5000.0,
+              "duration_seconds": 1800.0,
+              "count_exclusion_reason": null
+            }
+          ],
+          "performance_coverage": {
+            "eligible_workouts": 1,
+            "excluded_workouts": 0
+          },
+          "performance_exclusions": []
+        },
+        "late": {
+          "counts": {
+            "confirmed_count": 0,
+            "pending_record_count": 1
+          },
+          "markdown_conclusion": [
+            "有疑似重复的跑步记录，次数待核对 · 原始条目 1 条。"
+          ],
+          "raw": [
+            {
+              "record_id": "workout:1",
+              "source_record_id": "review-watch",
+              "source_revision_id": 1,
+              "source_name": "合成跑步手表",
+              "distance_m": 5000.0,
+              "duration_seconds": 1800.0,
+              "count_exclusion_reason": "suspected_duplicate_workout"
+            }
+          ],
+          "performance_coverage": {
+            "eligible_workouts": 0,
+            "excluded_workouts": 1
+          },
+          "performance_exclusions": [
+            {
+              "record_id": "workout:1",
+              "reason": "suspected_duplicate_workout"
+            }
+          ]
+        },
+        "early_report": "f62d9d5aa6099e0b3251807fcfa42ac176cccd0776da5f4de273000f4ff56f27",
+        "early_run": "4e96ca73e4b6a735e58d309af715bf1f99bb56ac83a97b52e946a75fab9f0e4c",
+        "late_report": "ecd9ca4bc0f7c6090e7f06f9abf181eca6da0f2933fdd3ad45042b7b43fcd9fb",
+        "late_run": "f694e42b1c8473fd7dfa719795167808ee7939b2a0d47f281508b83b6d08402b",
+        "early_markdown_sha256": "090c32e8796eb9ae1d078e0237ace07771a870e1d61f81813824c358f37ec9ff",
+        "reopened_markdown_sha256": "090c32e8796eb9ae1d078e0237ace07771a870e1d61f81813824c358f37ec9ff",
+        "day_reference_reopened_exact": true,
+        "report_and_run_identity_reopened_exact": true,
+        "writes_during_reopen": {
+          "joint_period_report": 0,
+          "analysis_run": 0,
+          "report_content_object": 0
+        }
+      },
+      "source_identity": "isolated_candidate_source_by_sha256"
+    }
+  ],
+  "regression": {
+    "scope": [
+      "tests/integration/test_v171_workout_source_review.py",
+      "tests/integration/test_v171_activity_progress.py",
+      "tests/integration/test_workout_workspace.py",
+      "tests/integration/test_v171_training_associations.py",
+      "tests/integration/test_multi_period_boundaries.py"
+    ],
+    "new_fixture_sha256": "28818491a82ee8c1082d80ecfb777ba1ddb92536e887ad2cf72889e4a399f68a",
+    "result": "43 passed in 15.17s"
+  }
+}
