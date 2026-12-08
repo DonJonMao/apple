@@ -5,7 +5,7 @@ from contextlib import closing
 from streamlit.testing.v1 import AppTest
 
 from healthzip.db.repository import Repository
-from healthzip.ui.review_page import _prose_boundaries, report_line_points
+from healthzip.ui.review_page import _distinct_track_labels, _prose_boundaries, report_line_points
 from healthzip.workflows.period_report import create_report
 from tests.sleep_strength_fixture import make_sleep_strength
 
@@ -79,6 +79,20 @@ def test_report_prose_boundaries_preserve_unsplit_tables_and_fenced_blocks():
     assert "".join(pages) == body
     assert any(table in page for page in pages)
     assert any(code in page for page in pages)
+
+
+def test_same_named_trajectory_choices_round_trip_through_streamlit():
+    first = "杠铃后蹲 · 器械 另有记录"
+    labels = _distinct_track_labels([first, first, first + " · 同名轨迹 1", "心率"])
+    assert labels == [first + " · 同名轨迹 2", first + " · 同名轨迹 3", first + " · 同名轨迹 1", "心率"]
+    script = ("import streamlit as st\n"
+              f"labels={labels!r}\n"
+              "index=st.selectbox('查看轨迹', range(len(labels)), format_func=labels.__getitem__)\n"
+              "st.write(str(index))\n")
+    app = AppTest.from_string(script).run()
+    assert app.markdown[0].value == "0"
+    assert app.run().markdown[0].value == "0"
+    assert app.selectbox[0].set_value(1).run().markdown[0].value == "1"
 
 
 def test_missing_local_days_and_calendar_periods_break_lines_but_estimates_stay_points():

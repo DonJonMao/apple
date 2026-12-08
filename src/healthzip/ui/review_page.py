@@ -535,6 +535,29 @@ def multi_series_label(series):
     from healthzip.workflows.report_objects import _series_directory_label
     return _series_directory_label(series)
 
+
+def _distinct_track_labels(labels):
+    """Keep a widget's displayed choices reversible when recorded conditions match."""
+    from collections import Counter
+
+    counts = Counter(labels)
+    used = set(labels)
+    next_index = Counter()
+    result = []
+    for label in labels:
+        if counts[label] == 1:
+            result.append(label)
+            continue
+        while True:
+            next_index[label] += 1
+            option = f"{label} · 同名轨迹 {next_index[label]}"
+            if option not in used:
+                break
+        used.add(option)
+        result.append(option)
+    return result
+
+
 def report_line_points(series, *, calendar_periods=()):
     """Keep missing days/periods visible without changing selectable raw points."""
     from datetime import date, timedelta
@@ -593,18 +616,20 @@ def _render_multi_period_chart(multi, key, *, repo=None, report=None):
         st.caption(f"本报告冻结保存的{category}轨迹：{len([entry for entry in directory['entries'] if entry['kind'] == kind])} 条；当前匹配 {len(entries)} 条。")
         if not entries:
             return
+        labels = _distinct_track_labels([entry["label"] for entry in entries])
         selected = st.selectbox("查看实际训练与身体趋势", range(len(entries)),
-            format_func=lambda i: entries[i]["label"], key="multi_period_chart:" + key + ":all:" + category)
+            format_func=labels.__getitem__, key="multi_period_chart:" + key + ":all:" + category)
         series = read_directory_series(repo, entries[selected])
     else:
         if not choices:
             st.caption("摘要未列出可绘制轨迹，可切换全部轨迹核对实际冻结目录。")
             return
+        labels = _distinct_track_labels([multi_series_label(series) for _, series in choices])
         selected = st.selectbox("查看实际训练与身体趋势", range(len(choices)),
-            format_func=lambda i: multi_series_label(choices[i][1]),
+            format_func=labels.__getitem__,
             key="multi_period_chart:" + key)
         kind, series = choices[selected]
-    st.caption("当前查看：" + multi_series_label(series))
+    st.caption("当前查看：" + labels[selected])
     from html import escape
     st.markdown('<span hidden data-hz-selected-series-id="' + escape(series.get("series_id", ""), quote=True)
         + '" data-hz-selected-series-kind="' + kind + '"></span>', unsafe_allow_html=True)
@@ -1025,8 +1050,9 @@ def _render_frozen_details(repo, report, key, *, current_sources=None):
                 st.dataframe(multi.get("periods", []), hide_index=True)
                 choices = [(kind, item) for kind in ("strength", "body") for item in multi.get(kind, [])]
                 if choices:
+                    labels = _distinct_track_labels([multi_series_label(series) for _, series in choices])
                     selected = st.selectbox("动作或身体指标", range(len(choices)),
-                        format_func=lambda i: multi_series_label(choices[i][1]),
+                        format_func=labels.__getitem__,
                         key="multi_period_detail_series:" + key)
                     series = choices[selected][1]
                     st.write(series.get("summary", ""))
