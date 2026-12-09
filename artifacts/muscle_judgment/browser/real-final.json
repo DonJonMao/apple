@@ -1,0 +1,918 @@
+{
+  "model_kind": "real isolated local inference",
+  "source_commit": "f11253cf55e5c927745de4d2ebccf4cbcc498e2a",
+  "source_dirty": false,
+  "configured_model": "qwen3.5-2b-q4_k_m",
+  "width_px": 1440,
+  "attempts": {
+    "week": {
+      "status": "unavailable",
+      "reason": "model_response_invalid",
+      "direction": null,
+      "scope": {
+        "background_start": "2026-10-18T00:00:00+08:00",
+        "cutoff_time": "2026-11-29T15:59:59+00:00",
+        "kind": "week",
+        "observed_end": "2026-11-29T23:59:59+08:00",
+        "partial_period": true,
+        "period_end": "2026-11-30T00:00:00+08:00",
+        "period_start": "2026-11-23T00:00:00+08:00",
+        "timezone": "Asia/Shanghai"
+      },
+      "summary": null,
+      "action": null,
+      "change": null,
+      "counterevidence": null,
+      "transition": null,
+      "used_originals": null,
+      "used_sources": null,
+      "audit": {
+        "cache_hit": false,
+        "model": {
+          "allow_sensitive": false,
+          "endpoint_sha256": "d5db5809855f263c53e2ba882b2dbfa4c24b0095e6bd3d03d526a662390dcaaf",
+          "model": "qwen3.5-2b-q4_k_m",
+          "prompt_version": "muscle-training-judgment-prompt-1.1.0",
+          "temperature": 0.1,
+          "timeout_seconds": 120.0
+        },
+        "model_calls": 1,
+        "model_elapsed_ms": 84853.49,
+        "payload_sha256": "d56f9d28ea6f29425056e8e2e63b22b631fb506ff1369437db76d08c50a348ec",
+        "supplied_sources": [
+          {
+            "claim_bindings": [
+              {
+                "claim_id": "MJ-CORATELLA-2022",
+                "claim_version": "1-c6ef139fa6f314f1cad3",
+                "role": "support",
+                "scope": {
+                  "applicable_outcomes": [
+                    "fixed_load_repetitions"
+                  ],
+                  "muscle_judgment": [
+                    {
+                      "outcomes": [
+                        "fixed_load_repetitions"
+                      ],
+                      "requirements": [],
+                      "role": "support",
+                      "span_ids": [
+                        "MJ-CORATELLA-2022:fulltext:c6ef139fa6f314f1cad3:muscle-judgment-publisher-passages-1:s00000",
+                        "MJ-CORATELLA-2022:fulltext:c6ef139fa6f314f1cad3:muscle-judgment-publisher-passages-1:s00001"
+                      ],
+                      "topic": "specificity"
+                    }
+                  ],
+                  "population": "resistance-exercise methods review",
+                  "required_span_ids": [
+                    "MJ-CORATELLA-2022:fulltext:c6ef139fa6f314f1cad3:muscle-judgment-publisher-passages-1:s00000",
+                    "MJ-CORATELLA-2022:fulltext:c6ef139fa6f314f1cad3:muscle-judgment-publisher-passages-1:s00001"
+                  ],
+                  "requirements": [],
+                  "task": "reporting within-exercise variables"
+                },
+                "topic": "specificity"
+              }
+            ],
+            "grant_id": "c4655d600c1989cf7b0fa48a633d65065c1b48f22f012dbdaa655b5e403e5762",
+            "source_id": "MJ-CORATELLA-2022",
+            "source_version_id": "MJ-CORATELLA-2022:fulltext:c6ef139fa6f314f1cad3:muscle-judgment-publisher-passages-1",
+            "span_id": "MJ-CORATELLA-2022:fulltext:c6ef139fa6f314f1cad3:muscle-judgment-publisher-passages-1:s00000",
+            "study_id": "doi:10.1186/s40798-022-00492-1",
+            "supplied_hash": "309e31849c1b4d49da28d007ce6e130e4f51a73198ad31495d01842c4d54136e",
+            "text_hash": "a84cd8aa4208649637b4bd7fc95aa6fb2f24c3fa52cfe58827753ae9e30a7ae6"
+          },
+          {
+            "claim_bindings": [
+              {
+                "claim_id": "MJ-CORATELLA-2022",
+                "claim_version": "1-c6ef139fa6f314f1cad3",
+                "role": "support",
+                "scope": {
+                  "applicable_outcomes": [
+                    "fixed_load_repetitions"
+                  ],
+                  "muscle_judgment": [
+                    {
+                      "outcomes": [
+                        "fixed_load_repetitions"
+                      ],
+                      "requirements": [],
+                      "role": "support",
+                      "span_ids": [
+                        "MJ-CORATELLA-2022:fulltext:c6ef139fa6f314f1cad3:muscle-judgment-publisher-passages-1:s00000",
+                        "MJ-CORATELLA-2022:fulltext:c6ef139fa6f314f1cad3:muscle-judgment-publisher-passages-1:s00001"
+                      ],
+                      "topic": "specificity"
+                    }
+                  ],
+                  "population": "resistance-exercise methods review",
+                  "required_span_ids": [
+                    "MJ-CORATELLA-2022:fulltext:c6ef139fa6f314f1cad3:muscle-judgment-publisher-passages-1:s00000",
+                    "MJ-CORATELLA-2022:fulltext:c6ef139fa6f314f1cad3:muscle-judgment-publisher-passages-1:s00001"
+                  ],
+                  "requirements": [],
+                  "task": "reporting within-exercise variables"
+                },
+                "topic": "specificity"
+              }
+            ],
+            "grant_id": "d4fc5b7e9d5daf80c15aec5aeb0cdc68883acb51dfaabade9d9d67907e42810b",
+            "source_id": "MJ-CORATELLA-2022",
+            "source_version_id": "MJ-CORATELLA-2022:fulltext:c6ef139fa6f314f1cad3:muscle-judgment-publisher-passages-1",
+            "span_id": "MJ-CORATELLA-2022:fulltext:c6ef139fa6f314f1cad3:muscle-judgment-publisher-passages-1:s00001",
+            "study_id": "doi:10.1186/s40798-022-00492-1",
+            "supplied_hash": "4a3009bef6b9f59eb722a9638ca0b228bd4490405497c5567b58cc9b26eebae2",
+            "text_hash": "684f4e5f179ec6b903d41caa99096a63c870fb58b63503991c81fb167b41546a"
+          },
+          {
+            "claim_bindings": [
+              {
+                "claim_id": "MJ-STEELE-2017",
+                "claim_version": "1-16459169d1060e87491b",
+                "role": "limit",
+                "scope": {
+                  "applicable_outcomes": [
+                    "fixed_load_repetitions"
+                  ],
+                  "muscle_judgment": [
+                    {
+                      "outcomes": [
+                        "fixed_load_repetitions"
+                      ],
+                      "requirements": [
+                        "direct_rir"
+                      ],
+                      "role": "limit",
+                      "span_ids": [
+                        "MJ-STEELE-2017:fulltext:16459169d1060e87491b:muscle-judgment-publisher-passages-1:s00000"
+                      ],
+                      "topic": "effort"
+                    }
+                  ],
+                  "population": "participants with different levels of resistance training experience",
+                  "required_span_ids": [
+                    "MJ-STEELE-2017:fulltext:16459169d1060e87491b:muscle-judgment-publisher-passages-1:s00000"
+                  ],
+                  "requirements": [
+                    "direct_rir"
+                  ],
+                  "task": "predicting remaining repetitions to momentary failure before the exercise"
+                },
+                "topic": "effort"
+              }
+            ],
+            "grant_id": "20ce8995eb1cd60c3aa81cd43e807c9115ef73efe22067ea2369d967b0935c68",
+            "source_id": "MJ-STEELE-2017",
+            "source_version_id": "MJ-STEELE-2017:fulltext:16459169d1060e87491b:muscle-judgment-publisher-passages-1",
+            "span_id": "MJ-STEELE-2017:fulltext:16459169d1060e87491b:muscle-judgment-publisher-passages-1:s00000",
+            "study_id": "doi:10.7717/peerj.4105",
+            "supplied_hash": "4b761b181a00a1d3cc4ce5676694df1bad2f36f9d3f8a8b5658bbf40a5c9622c",
+            "text_hash": "b6acfa929c2ce7121d66240614447a77cbf13c0d59545f0b913d5bc7a1fa230e"
+          },
+          {
+            "claim_bindings": [
+              {
+                "claim_id": "MJ-RIBEIRO-2013",
+                "claim_version": "1-79c86c2fa65e4eeb3480",
+                "role": "limit",
+                "scope": {
+                  "applicable_outcomes": [
+                    "fixed_load_repetitions"
+                  ],
+                  "muscle_judgment": [
+                    {
+                      "outcomes": [
+                        "fixed_load_repetitions"
+                      ],
+                      "requirements": [],
+                      "role": "limit",
+                      "span_ids": [
+                        "MJ-RIBEIRO-2013:fulltext:79c86c2fa65e4eeb3480:muscle-judgment-publisher-passages-1:s00000",
+                        "MJ-RIBEIRO-2013:fulltext:79c86c2fa65e4eeb3480:muscle-judgment-publisher-passages-1:s00001"
+                      ],
+                      "topic": "order"
+                    }
+                  ],
+                  "population": "resistance-trained men",
+                  "required_span_ids": [
+                    "MJ-RIBEIRO-2013:fulltext:79c86c2fa65e4eeb3480:muscle-judgment-publisher-passages-1:s00000",
+                    "MJ-RIBEIRO-2013:fulltext:79c86c2fa65e4eeb3480:muscle-judgment-publisher-passages-1:s00001"
+                  ],
+                  "requirements": [],
+                  "task": "one chest tri-set with short transitions"
+                },
+                "topic": "order"
+              }
+            ],
+            "grant_id": "94058b0f2c91ac01e9c327ffd41da8d64daa8804f98fbe08d1e3398b680fc8c9",
+            "source_id": "MJ-RIBEIRO-2013",
+            "source_version_id": "MJ-RIBEIRO-2013:fulltext:79c86c2fa65e4eeb3480:muscle-judgment-publisher-passages-1",
+            "span_id": "MJ-RIBEIRO-2013:fulltext:79c86c2fa65e4eeb3480:muscle-judgment-publisher-passages-1:s00000",
+            "study_id": "doi:10.5007/1980-0037.2013v15n5p527",
+            "supplied_hash": "c30b72e4e3923db9e115806a457a634a23843e6a6aa58ecfc26232440ef399ff",
+            "text_hash": "5256b1b33cc76111cca84d64850b6734b2b7ac83368ee3c6200c41bacf4b8085"
+          },
+          {
+            "claim_bindings": [
+              {
+                "claim_id": "MJ-RIBEIRO-2013",
+                "claim_version": "1-79c86c2fa65e4eeb3480",
+                "role": "limit",
+                "scope": {
+                  "applicable_outcomes": [
+                    "fixed_load_repetitions"
+                  ],
+                  "muscle_judgment": [
+                    {
+                      "outcomes": [
+                        "fixed_load_repetitions"
+                      ],
+                      "requirements": [],
+                      "role": "limit",
+                      "span_ids": [
+                        "MJ-RIBEIRO-2013:fulltext:79c86c2fa65e4eeb3480:muscle-judgment-publisher-passages-1:s00000",
+                        "MJ-RIBEIRO-2013:fulltext:79c86c2fa65e4eeb3480:muscle-judgment-publisher-passages-1:s00001"
+                      ],
+                      "topic": "order"
+                    }
+                  ],
+                  "population": "resistance-trained men",
+                  "required_span_ids": [
+                    "MJ-RIBEIRO-2013:fulltext:79c86c2fa65e4eeb3480:muscle-judgment-publisher-passages-1:s00000",
+                    "MJ-RIBEIRO-2013:fulltext:79c86c2fa65e4eeb3480:muscle-judgment-publisher-passages-1:s00001"
+                  ],
+                  "requirements": [],
+                  "task": "one chest tri-set with short transitions"
+                },
+                "topic": "order"
+              }
+            ],
+            "grant_id": "f6c4e0577d67f9011541408b023881926af5a813d07b0d2fc5abbe0683244de6",
+            "source_id": "MJ-RIBEIRO-2013",
+            "source_version_id": "MJ-RIBEIRO-2013:fulltext:79c86c2fa65e4eeb3480:muscle-judgment-publisher-passages-1",
+            "span_id": "MJ-RIBEIRO-2013:fulltext:79c86c2fa65e4eeb3480:muscle-judgment-publisher-passages-1:s00001",
+            "study_id": "doi:10.5007/1980-0037.2013v15n5p527",
+            "supplied_hash": "446a206f916a94b5ad0ba16af5a60a52ec56dce33c710f788b5d6d4ca6da92d6",
+            "text_hash": "58630b558d4ff1a899064439f0d518dd89123715a9c113e4a11f71b295316343"
+          },
+          {
+            "claim_bindings": [
+              {
+                "claim_id": "MJ-MITTER-2022",
+                "claim_version": "1-3e253076073767e2d8a4",
+                "role": "limit",
+                "scope": {
+                  "applicable_outcomes": [
+                    "fixed_load_repetitions"
+                  ],
+                  "muscle_judgment": [
+                    {
+                      "outcomes": [
+                        "fixed_load_repetitions"
+                      ],
+                      "requirements": [],
+                      "role": "limit",
+                      "span_ids": [
+                        "MJ-MITTER-2022:fulltext:3e253076073767e2d8a4:muscle-judgment-publisher-passages-1:s00000"
+                      ],
+                      "topic": "reliability"
+                    }
+                  ],
+                  "population": "resistance-trained adults",
+                  "required_span_ids": [
+                    "MJ-MITTER-2022:fulltext:3e253076073767e2d8a4:muscle-judgment-publisher-passages-1:s00000"
+                  ],
+                  "requirements": [],
+                  "task": "free-weight bench repetition maxima with visit-specific relative load"
+                },
+                "topic": "reliability"
+              }
+            ],
+            "grant_id": "66865a58a2ae9f6175a90939f4c6f6e7d92cf5c4633d92e39690cbd8aefa32fc",
+            "source_id": "MJ-MITTER-2022",
+            "source_version_id": "MJ-MITTER-2022:fulltext:3e253076073767e2d8a4:muscle-judgment-publisher-passages-1",
+            "span_id": "MJ-MITTER-2022:fulltext:3e253076073767e2d8a4:muscle-judgment-publisher-passages-1:s00000",
+            "study_id": "doi:10.1371/journal.pone.0268074",
+            "supplied_hash": "c67426f0425eccf470cc6707ea60cdd23e917a9c4ca2470e7d2e5fd99c4921c6",
+            "text_hash": "3de90f17cc3928668371a0913a92acbc4c8043daa9c337c0d0639cd6b6bfd3ff"
+          }
+        ],
+        "timeout_seconds": 119.98700527101755
+      },
+      "identity": "1898b2f4af340a65806e8c411871fc9fa087497155546a80adb49a589b7f16df",
+      "elapsed_seconds": 86.542,
+      "download": {
+        "sha256": "80e16fc4851ad93df2d8b84afdfca3119729bffaf5d41d9c2d51b0cef5d525d1",
+        "bytes": 30969
+      }
+    },
+    "month": {
+      "status": "unavailable",
+      "reason": "model_response_invalid",
+      "direction": null,
+      "scope": {
+        "background_start": "2026-10-19T00:00:00+08:00",
+        "cutoff_time": "2026-11-30T15:59:59+00:00",
+        "kind": "month",
+        "observed_end": "2026-11-30T23:59:59+08:00",
+        "partial_period": true,
+        "period_end": "2026-12-01T00:00:00+08:00",
+        "period_start": "2026-11-01T00:00:00+08:00",
+        "timezone": "Asia/Shanghai"
+      },
+      "summary": null,
+      "action": null,
+      "change": null,
+      "counterevidence": null,
+      "transition": null,
+      "used_originals": null,
+      "used_sources": null,
+      "audit": {
+        "cache_hit": false,
+        "model": {
+          "allow_sensitive": false,
+          "endpoint_sha256": "d5db5809855f263c53e2ba882b2dbfa4c24b0095e6bd3d03d526a662390dcaaf",
+          "model": "qwen3.5-2b-q4_k_m",
+          "prompt_version": "muscle-training-judgment-prompt-1.1.0",
+          "temperature": 0.1,
+          "timeout_seconds": 120.0
+        },
+        "model_calls": 1,
+        "model_elapsed_ms": 83075.27,
+        "payload_sha256": "28878b8fa79031eef0d45d719a0d1cffa69df57ca5705de53fdb4bb85511fc10",
+        "supplied_sources": [
+          {
+            "claim_bindings": [
+              {
+                "claim_id": "MJ-CORATELLA-2022",
+                "claim_version": "1-c6ef139fa6f314f1cad3",
+                "role": "support",
+                "scope": {
+                  "applicable_outcomes": [
+                    "fixed_load_repetitions"
+                  ],
+                  "muscle_judgment": [
+                    {
+                      "outcomes": [
+                        "fixed_load_repetitions"
+                      ],
+                      "requirements": [],
+                      "role": "support",
+                      "span_ids": [
+                        "MJ-CORATELLA-2022:fulltext:c6ef139fa6f314f1cad3:muscle-judgment-publisher-passages-1:s00000",
+                        "MJ-CORATELLA-2022:fulltext:c6ef139fa6f314f1cad3:muscle-judgment-publisher-passages-1:s00001"
+                      ],
+                      "topic": "specificity"
+                    }
+                  ],
+                  "population": "resistance-exercise methods review",
+                  "required_span_ids": [
+                    "MJ-CORATELLA-2022:fulltext:c6ef139fa6f314f1cad3:muscle-judgment-publisher-passages-1:s00000",
+                    "MJ-CORATELLA-2022:fulltext:c6ef139fa6f314f1cad3:muscle-judgment-publisher-passages-1:s00001"
+                  ],
+                  "requirements": [],
+                  "task": "reporting within-exercise variables"
+                },
+                "topic": "specificity"
+              }
+            ],
+            "grant_id": "c4655d600c1989cf7b0fa48a633d65065c1b48f22f012dbdaa655b5e403e5762",
+            "source_id": "MJ-CORATELLA-2022",
+            "source_version_id": "MJ-CORATELLA-2022:fulltext:c6ef139fa6f314f1cad3:muscle-judgment-publisher-passages-1",
+            "span_id": "MJ-CORATELLA-2022:fulltext:c6ef139fa6f314f1cad3:muscle-judgment-publisher-passages-1:s00000",
+            "study_id": "doi:10.1186/s40798-022-00492-1",
+            "supplied_hash": "309e31849c1b4d49da28d007ce6e130e4f51a73198ad31495d01842c4d54136e",
+            "text_hash": "a84cd8aa4208649637b4bd7fc95aa6fb2f24c3fa52cfe58827753ae9e30a7ae6"
+          },
+          {
+            "claim_bindings": [
+              {
+                "claim_id": "MJ-CORATELLA-2022",
+                "claim_version": "1-c6ef139fa6f314f1cad3",
+                "role": "support",
+                "scope": {
+                  "applicable_outcomes": [
+                    "fixed_load_repetitions"
+                  ],
+                  "muscle_judgment": [
+                    {
+                      "outcomes": [
+                        "fixed_load_repetitions"
+                      ],
+                      "requirements": [],
+                      "role": "support",
+                      "span_ids": [
+                        "MJ-CORATELLA-2022:fulltext:c6ef139fa6f314f1cad3:muscle-judgment-publisher-passages-1:s00000",
+                        "MJ-CORATELLA-2022:fulltext:c6ef139fa6f314f1cad3:muscle-judgment-publisher-passages-1:s00001"
+                      ],
+                      "topic": "specificity"
+                    }
+                  ],
+                  "population": "resistance-exercise methods review",
+                  "required_span_ids": [
+                    "MJ-CORATELLA-2022:fulltext:c6ef139fa6f314f1cad3:muscle-judgment-publisher-passages-1:s00000",
+                    "MJ-CORATELLA-2022:fulltext:c6ef139fa6f314f1cad3:muscle-judgment-publisher-passages-1:s00001"
+                  ],
+                  "requirements": [],
+                  "task": "reporting within-exercise variables"
+                },
+                "topic": "specificity"
+              }
+            ],
+            "grant_id": "d4fc5b7e9d5daf80c15aec5aeb0cdc68883acb51dfaabade9d9d67907e42810b",
+            "source_id": "MJ-CORATELLA-2022",
+            "source_version_id": "MJ-CORATELLA-2022:fulltext:c6ef139fa6f314f1cad3:muscle-judgment-publisher-passages-1",
+            "span_id": "MJ-CORATELLA-2022:fulltext:c6ef139fa6f314f1cad3:muscle-judgment-publisher-passages-1:s00001",
+            "study_id": "doi:10.1186/s40798-022-00492-1",
+            "supplied_hash": "4a3009bef6b9f59eb722a9638ca0b228bd4490405497c5567b58cc9b26eebae2",
+            "text_hash": "684f4e5f179ec6b903d41caa99096a63c870fb58b63503991c81fb167b41546a"
+          },
+          {
+            "claim_bindings": [
+              {
+                "claim_id": "MJ-STEELE-2017",
+                "claim_version": "1-16459169d1060e87491b",
+                "role": "limit",
+                "scope": {
+                  "applicable_outcomes": [
+                    "fixed_load_repetitions"
+                  ],
+                  "muscle_judgment": [
+                    {
+                      "outcomes": [
+                        "fixed_load_repetitions"
+                      ],
+                      "requirements": [
+                        "direct_rir"
+                      ],
+                      "role": "limit",
+                      "span_ids": [
+                        "MJ-STEELE-2017:fulltext:16459169d1060e87491b:muscle-judgment-publisher-passages-1:s00000"
+                      ],
+                      "topic": "effort"
+                    }
+                  ],
+                  "population": "participants with different levels of resistance training experience",
+                  "required_span_ids": [
+                    "MJ-STEELE-2017:fulltext:16459169d1060e87491b:muscle-judgment-publisher-passages-1:s00000"
+                  ],
+                  "requirements": [
+                    "direct_rir"
+                  ],
+                  "task": "predicting remaining repetitions to momentary failure before the exercise"
+                },
+                "topic": "effort"
+              }
+            ],
+            "grant_id": "20ce8995eb1cd60c3aa81cd43e807c9115ef73efe22067ea2369d967b0935c68",
+            "source_id": "MJ-STEELE-2017",
+            "source_version_id": "MJ-STEELE-2017:fulltext:16459169d1060e87491b:muscle-judgment-publisher-passages-1",
+            "span_id": "MJ-STEELE-2017:fulltext:16459169d1060e87491b:muscle-judgment-publisher-passages-1:s00000",
+            "study_id": "doi:10.7717/peerj.4105",
+            "supplied_hash": "4b761b181a00a1d3cc4ce5676694df1bad2f36f9d3f8a8b5658bbf40a5c9622c",
+            "text_hash": "b6acfa929c2ce7121d66240614447a77cbf13c0d59545f0b913d5bc7a1fa230e"
+          },
+          {
+            "claim_bindings": [
+              {
+                "claim_id": "MJ-RIBEIRO-2013",
+                "claim_version": "1-79c86c2fa65e4eeb3480",
+                "role": "limit",
+                "scope": {
+                  "applicable_outcomes": [
+                    "fixed_load_repetitions"
+                  ],
+                  "muscle_judgment": [
+                    {
+                      "outcomes": [
+                        "fixed_load_repetitions"
+                      ],
+                      "requirements": [],
+                      "role": "limit",
+                      "span_ids": [
+                        "MJ-RIBEIRO-2013:fulltext:79c86c2fa65e4eeb3480:muscle-judgment-publisher-passages-1:s00000",
+                        "MJ-RIBEIRO-2013:fulltext:79c86c2fa65e4eeb3480:muscle-judgment-publisher-passages-1:s00001"
+                      ],
+                      "topic": "order"
+                    }
+                  ],
+                  "population": "resistance-trained men",
+                  "required_span_ids": [
+                    "MJ-RIBEIRO-2013:fulltext:79c86c2fa65e4eeb3480:muscle-judgment-publisher-passages-1:s00000",
+                    "MJ-RIBEIRO-2013:fulltext:79c86c2fa65e4eeb3480:muscle-judgment-publisher-passages-1:s00001"
+                  ],
+                  "requirements": [],
+                  "task": "one chest tri-set with short transitions"
+                },
+                "topic": "order"
+              }
+            ],
+            "grant_id": "94058b0f2c91ac01e9c327ffd41da8d64daa8804f98fbe08d1e3398b680fc8c9",
+            "source_id": "MJ-RIBEIRO-2013",
+            "source_version_id": "MJ-RIBEIRO-2013:fulltext:79c86c2fa65e4eeb3480:muscle-judgment-publisher-passages-1",
+            "span_id": "MJ-RIBEIRO-2013:fulltext:79c86c2fa65e4eeb3480:muscle-judgment-publisher-passages-1:s00000",
+            "study_id": "doi:10.5007/1980-0037.2013v15n5p527",
+            "supplied_hash": "c30b72e4e3923db9e115806a457a634a23843e6a6aa58ecfc26232440ef399ff",
+            "text_hash": "5256b1b33cc76111cca84d64850b6734b2b7ac83368ee3c6200c41bacf4b8085"
+          },
+          {
+            "claim_bindings": [
+              {
+                "claim_id": "MJ-RIBEIRO-2013",
+                "claim_version": "1-79c86c2fa65e4eeb3480",
+                "role": "limit",
+                "scope": {
+                  "applicable_outcomes": [
+                    "fixed_load_repetitions"
+                  ],
+                  "muscle_judgment": [
+                    {
+                      "outcomes": [
+                        "fixed_load_repetitions"
+                      ],
+                      "requirements": [],
+                      "role": "limit",
+                      "span_ids": [
+                        "MJ-RIBEIRO-2013:fulltext:79c86c2fa65e4eeb3480:muscle-judgment-publisher-passages-1:s00000",
+                        "MJ-RIBEIRO-2013:fulltext:79c86c2fa65e4eeb3480:muscle-judgment-publisher-passages-1:s00001"
+                      ],
+                      "topic": "order"
+                    }
+                  ],
+                  "population": "resistance-trained men",
+                  "required_span_ids": [
+                    "MJ-RIBEIRO-2013:fulltext:79c86c2fa65e4eeb3480:muscle-judgment-publisher-passages-1:s00000",
+                    "MJ-RIBEIRO-2013:fulltext:79c86c2fa65e4eeb3480:muscle-judgment-publisher-passages-1:s00001"
+                  ],
+                  "requirements": [],
+                  "task": "one chest tri-set with short transitions"
+                },
+                "topic": "order"
+              }
+            ],
+            "grant_id": "f6c4e0577d67f9011541408b023881926af5a813d07b0d2fc5abbe0683244de6",
+            "source_id": "MJ-RIBEIRO-2013",
+            "source_version_id": "MJ-RIBEIRO-2013:fulltext:79c86c2fa65e4eeb3480:muscle-judgment-publisher-passages-1",
+            "span_id": "MJ-RIBEIRO-2013:fulltext:79c86c2fa65e4eeb3480:muscle-judgment-publisher-passages-1:s00001",
+            "study_id": "doi:10.5007/1980-0037.2013v15n5p527",
+            "supplied_hash": "446a206f916a94b5ad0ba16af5a60a52ec56dce33c710f788b5d6d4ca6da92d6",
+            "text_hash": "58630b558d4ff1a899064439f0d518dd89123715a9c113e4a11f71b295316343"
+          },
+          {
+            "claim_bindings": [
+              {
+                "claim_id": "MJ-MITTER-2022",
+                "claim_version": "1-3e253076073767e2d8a4",
+                "role": "limit",
+                "scope": {
+                  "applicable_outcomes": [
+                    "fixed_load_repetitions"
+                  ],
+                  "muscle_judgment": [
+                    {
+                      "outcomes": [
+                        "fixed_load_repetitions"
+                      ],
+                      "requirements": [],
+                      "role": "limit",
+                      "span_ids": [
+                        "MJ-MITTER-2022:fulltext:3e253076073767e2d8a4:muscle-judgment-publisher-passages-1:s00000"
+                      ],
+                      "topic": "reliability"
+                    }
+                  ],
+                  "population": "resistance-trained adults",
+                  "required_span_ids": [
+                    "MJ-MITTER-2022:fulltext:3e253076073767e2d8a4:muscle-judgment-publisher-passages-1:s00000"
+                  ],
+                  "requirements": [],
+                  "task": "free-weight bench repetition maxima with visit-specific relative load"
+                },
+                "topic": "reliability"
+              }
+            ],
+            "grant_id": "66865a58a2ae9f6175a90939f4c6f6e7d92cf5c4633d92e39690cbd8aefa32fc",
+            "source_id": "MJ-MITTER-2022",
+            "source_version_id": "MJ-MITTER-2022:fulltext:3e253076073767e2d8a4:muscle-judgment-publisher-passages-1",
+            "span_id": "MJ-MITTER-2022:fulltext:3e253076073767e2d8a4:muscle-judgment-publisher-passages-1:s00000",
+            "study_id": "doi:10.1371/journal.pone.0268074",
+            "supplied_hash": "c67426f0425eccf470cc6707ea60cdd23e917a9c4ca2470e7d2e5fd99c4921c6",
+            "text_hash": "3de90f17cc3928668371a0913a92acbc4c8043daa9c337c0d0639cd6b6bfd3ff"
+          }
+        ],
+        "timeout_seconds": 119.98779685050249
+      },
+      "identity": "64c5eb909c9c3ac93faf190e3530446ffda1bf396eb9b91a0329da47768c0ef4",
+      "elapsed_seconds": 85.965,
+      "download": {
+        "sha256": "df45be66ce55bff7a3ef931878cf96e1b9c8561b64766b4cffac76dc584d71a2",
+        "bytes": 35263
+      }
+    },
+    "pretraining": {
+      "status": "unavailable",
+      "reason": "model_response_invalid",
+      "direction": null,
+      "scope": {
+        "background_start": "2026-10-21T00:00:00+08:00",
+        "cutoff_time": "2026-12-02T09:00:00+00:00",
+        "kind": "pretraining",
+        "observed_end": "2026-12-02T09:00:00+00:00",
+        "partial_period": false,
+        "period_end": null,
+        "period_start": null,
+        "timezone": "Asia/Shanghai"
+      },
+      "summary": null,
+      "action": null,
+      "change": null,
+      "counterevidence": null,
+      "transition": null,
+      "used_originals": null,
+      "used_sources": null,
+      "audit": {
+        "cache_hit": false,
+        "model": {
+          "allow_sensitive": false,
+          "endpoint_sha256": "d5db5809855f263c53e2ba882b2dbfa4c24b0095e6bd3d03d526a662390dcaaf",
+          "model": "qwen3.5-2b-q4_k_m",
+          "prompt_version": "muscle-training-judgment-prompt-1.1.0",
+          "temperature": 0.1,
+          "timeout_seconds": 120.0
+        },
+        "model_calls": 1,
+        "model_elapsed_ms": 70215.56,
+        "payload_sha256": "a9110a1c537e48ecfc1a9c8bdd4a6b1895a7bca05288d5d03ed197a2bdc49ce3",
+        "supplied_sources": [
+          {
+            "claim_bindings": [
+              {
+                "claim_id": "MJ-CORATELLA-2022",
+                "claim_version": "1-c6ef139fa6f314f1cad3",
+                "role": "support",
+                "scope": {
+                  "applicable_outcomes": [
+                    "fixed_load_repetitions"
+                  ],
+                  "muscle_judgment": [
+                    {
+                      "outcomes": [
+                        "fixed_load_repetitions"
+                      ],
+                      "requirements": [],
+                      "role": "support",
+                      "span_ids": [
+                        "MJ-CORATELLA-2022:fulltext:c6ef139fa6f314f1cad3:muscle-judgment-publisher-passages-1:s00000",
+                        "MJ-CORATELLA-2022:fulltext:c6ef139fa6f314f1cad3:muscle-judgment-publisher-passages-1:s00001"
+                      ],
+                      "topic": "specificity"
+                    }
+                  ],
+                  "population": "resistance-exercise methods review",
+                  "required_span_ids": [
+                    "MJ-CORATELLA-2022:fulltext:c6ef139fa6f314f1cad3:muscle-judgment-publisher-passages-1:s00000",
+                    "MJ-CORATELLA-2022:fulltext:c6ef139fa6f314f1cad3:muscle-judgment-publisher-passages-1:s00001"
+                  ],
+                  "requirements": [],
+                  "task": "reporting within-exercise variables"
+                },
+                "topic": "specificity"
+              }
+            ],
+            "grant_id": "c4655d600c1989cf7b0fa48a633d65065c1b48f22f012dbdaa655b5e403e5762",
+            "source_id": "MJ-CORATELLA-2022",
+            "source_version_id": "MJ-CORATELLA-2022:fulltext:c6ef139fa6f314f1cad3:muscle-judgment-publisher-passages-1",
+            "span_id": "MJ-CORATELLA-2022:fulltext:c6ef139fa6f314f1cad3:muscle-judgment-publisher-passages-1:s00000",
+            "study_id": "doi:10.1186/s40798-022-00492-1",
+            "supplied_hash": "309e31849c1b4d49da28d007ce6e130e4f51a73198ad31495d01842c4d54136e",
+            "text_hash": "a84cd8aa4208649637b4bd7fc95aa6fb2f24c3fa52cfe58827753ae9e30a7ae6"
+          },
+          {
+            "claim_bindings": [
+              {
+                "claim_id": "MJ-CORATELLA-2022",
+                "claim_version": "1-c6ef139fa6f314f1cad3",
+                "role": "support",
+                "scope": {
+                  "applicable_outcomes": [
+                    "fixed_load_repetitions"
+                  ],
+                  "muscle_judgment": [
+                    {
+                      "outcomes": [
+                        "fixed_load_repetitions"
+                      ],
+                      "requirements": [],
+                      "role": "support",
+                      "span_ids": [
+                        "MJ-CORATELLA-2022:fulltext:c6ef139fa6f314f1cad3:muscle-judgment-publisher-passages-1:s00000",
+                        "MJ-CORATELLA-2022:fulltext:c6ef139fa6f314f1cad3:muscle-judgment-publisher-passages-1:s00001"
+                      ],
+                      "topic": "specificity"
+                    }
+                  ],
+                  "population": "resistance-exercise methods review",
+                  "required_span_ids": [
+                    "MJ-CORATELLA-2022:fulltext:c6ef139fa6f314f1cad3:muscle-judgment-publisher-passages-1:s00000",
+                    "MJ-CORATELLA-2022:fulltext:c6ef139fa6f314f1cad3:muscle-judgment-publisher-passages-1:s00001"
+                  ],
+                  "requirements": [],
+                  "task": "reporting within-exercise variables"
+                },
+                "topic": "specificity"
+              }
+            ],
+            "grant_id": "d4fc5b7e9d5daf80c15aec5aeb0cdc68883acb51dfaabade9d9d67907e42810b",
+            "source_id": "MJ-CORATELLA-2022",
+            "source_version_id": "MJ-CORATELLA-2022:fulltext:c6ef139fa6f314f1cad3:muscle-judgment-publisher-passages-1",
+            "span_id": "MJ-CORATELLA-2022:fulltext:c6ef139fa6f314f1cad3:muscle-judgment-publisher-passages-1:s00001",
+            "study_id": "doi:10.1186/s40798-022-00492-1",
+            "supplied_hash": "4a3009bef6b9f59eb722a9638ca0b228bd4490405497c5567b58cc9b26eebae2",
+            "text_hash": "684f4e5f179ec6b903d41caa99096a63c870fb58b63503991c81fb167b41546a"
+          },
+          {
+            "claim_bindings": [
+              {
+                "claim_id": "MJ-STEELE-2017",
+                "claim_version": "1-16459169d1060e87491b",
+                "role": "limit",
+                "scope": {
+                  "applicable_outcomes": [
+                    "fixed_load_repetitions"
+                  ],
+                  "muscle_judgment": [
+                    {
+                      "outcomes": [
+                        "fixed_load_repetitions"
+                      ],
+                      "requirements": [
+                        "direct_rir"
+                      ],
+                      "role": "limit",
+                      "span_ids": [
+                        "MJ-STEELE-2017:fulltext:16459169d1060e87491b:muscle-judgment-publisher-passages-1:s00000"
+                      ],
+                      "topic": "effort"
+                    }
+                  ],
+                  "population": "participants with different levels of resistance training experience",
+                  "required_span_ids": [
+                    "MJ-STEELE-2017:fulltext:16459169d1060e87491b:muscle-judgment-publisher-passages-1:s00000"
+                  ],
+                  "requirements": [
+                    "direct_rir"
+                  ],
+                  "task": "predicting remaining repetitions to momentary failure before the exercise"
+                },
+                "topic": "effort"
+              }
+            ],
+            "grant_id": "20ce8995eb1cd60c3aa81cd43e807c9115ef73efe22067ea2369d967b0935c68",
+            "source_id": "MJ-STEELE-2017",
+            "source_version_id": "MJ-STEELE-2017:fulltext:16459169d1060e87491b:muscle-judgment-publisher-passages-1",
+            "span_id": "MJ-STEELE-2017:fulltext:16459169d1060e87491b:muscle-judgment-publisher-passages-1:s00000",
+            "study_id": "doi:10.7717/peerj.4105",
+            "supplied_hash": "4b761b181a00a1d3cc4ce5676694df1bad2f36f9d3f8a8b5658bbf40a5c9622c",
+            "text_hash": "b6acfa929c2ce7121d66240614447a77cbf13c0d59545f0b913d5bc7a1fa230e"
+          },
+          {
+            "claim_bindings": [
+              {
+                "claim_id": "MJ-RIBEIRO-2013",
+                "claim_version": "1-79c86c2fa65e4eeb3480",
+                "role": "limit",
+                "scope": {
+                  "applicable_outcomes": [
+                    "fixed_load_repetitions"
+                  ],
+                  "muscle_judgment": [
+                    {
+                      "outcomes": [
+                        "fixed_load_repetitions"
+                      ],
+                      "requirements": [],
+                      "role": "limit",
+                      "span_ids": [
+                        "MJ-RIBEIRO-2013:fulltext:79c86c2fa65e4eeb3480:muscle-judgment-publisher-passages-1:s00000",
+                        "MJ-RIBEIRO-2013:fulltext:79c86c2fa65e4eeb3480:muscle-judgment-publisher-passages-1:s00001"
+                      ],
+                      "topic": "order"
+                    }
+                  ],
+                  "population": "resistance-trained men",
+                  "required_span_ids": [
+                    "MJ-RIBEIRO-2013:fulltext:79c86c2fa65e4eeb3480:muscle-judgment-publisher-passages-1:s00000",
+                    "MJ-RIBEIRO-2013:fulltext:79c86c2fa65e4eeb3480:muscle-judgment-publisher-passages-1:s00001"
+                  ],
+                  "requirements": [],
+                  "task": "one chest tri-set with short transitions"
+                },
+                "topic": "order"
+              }
+            ],
+            "grant_id": "94058b0f2c91ac01e9c327ffd41da8d64daa8804f98fbe08d1e3398b680fc8c9",
+            "source_id": "MJ-RIBEIRO-2013",
+            "source_version_id": "MJ-RIBEIRO-2013:fulltext:79c86c2fa65e4eeb3480:muscle-judgment-publisher-passages-1",
+            "span_id": "MJ-RIBEIRO-2013:fulltext:79c86c2fa65e4eeb3480:muscle-judgment-publisher-passages-1:s00000",
+            "study_id": "doi:10.5007/1980-0037.2013v15n5p527",
+            "supplied_hash": "c30b72e4e3923db9e115806a457a634a23843e6a6aa58ecfc26232440ef399ff",
+            "text_hash": "5256b1b33cc76111cca84d64850b6734b2b7ac83368ee3c6200c41bacf4b8085"
+          },
+          {
+            "claim_bindings": [
+              {
+                "claim_id": "MJ-RIBEIRO-2013",
+                "claim_version": "1-79c86c2fa65e4eeb3480",
+                "role": "limit",
+                "scope": {
+                  "applicable_outcomes": [
+                    "fixed_load_repetitions"
+                  ],
+                  "muscle_judgment": [
+                    {
+                      "outcomes": [
+                        "fixed_load_repetitions"
+                      ],
+                      "requirements": [],
+                      "role": "limit",
+                      "span_ids": [
+                        "MJ-RIBEIRO-2013:fulltext:79c86c2fa65e4eeb3480:muscle-judgment-publisher-passages-1:s00000",
+                        "MJ-RIBEIRO-2013:fulltext:79c86c2fa65e4eeb3480:muscle-judgment-publisher-passages-1:s00001"
+                      ],
+                      "topic": "order"
+                    }
+                  ],
+                  "population": "resistance-trained men",
+                  "required_span_ids": [
+                    "MJ-RIBEIRO-2013:fulltext:79c86c2fa65e4eeb3480:muscle-judgment-publisher-passages-1:s00000",
+                    "MJ-RIBEIRO-2013:fulltext:79c86c2fa65e4eeb3480:muscle-judgment-publisher-passages-1:s00001"
+                  ],
+                  "requirements": [],
+                  "task": "one chest tri-set with short transitions"
+                },
+                "topic": "order"
+              }
+            ],
+            "grant_id": "f6c4e0577d67f9011541408b023881926af5a813d07b0d2fc5abbe0683244de6",
+            "source_id": "MJ-RIBEIRO-2013",
+            "source_version_id": "MJ-RIBEIRO-2013:fulltext:79c86c2fa65e4eeb3480:muscle-judgment-publisher-passages-1",
+            "span_id": "MJ-RIBEIRO-2013:fulltext:79c86c2fa65e4eeb3480:muscle-judgment-publisher-passages-1:s00001",
+            "study_id": "doi:10.5007/1980-0037.2013v15n5p527",
+            "supplied_hash": "446a206f916a94b5ad0ba16af5a60a52ec56dce33c710f788b5d6d4ca6da92d6",
+            "text_hash": "58630b558d4ff1a899064439f0d518dd89123715a9c113e4a11f71b295316343"
+          },
+          {
+            "claim_bindings": [
+              {
+                "claim_id": "MJ-MITTER-2022",
+                "claim_version": "1-3e253076073767e2d8a4",
+                "role": "limit",
+                "scope": {
+                  "applicable_outcomes": [
+                    "fixed_load_repetitions"
+                  ],
+                  "muscle_judgment": [
+                    {
+                      "outcomes": [
+                        "fixed_load_repetitions"
+                      ],
+                      "requirements": [],
+                      "role": "limit",
+                      "span_ids": [
+                        "MJ-MITTER-2022:fulltext:3e253076073767e2d8a4:muscle-judgment-publisher-passages-1:s00000"
+                      ],
+                      "topic": "reliability"
+                    }
+                  ],
+                  "population": "resistance-trained adults",
+                  "required_span_ids": [
+                    "MJ-MITTER-2022:fulltext:3e253076073767e2d8a4:muscle-judgment-publisher-passages-1:s00000"
+                  ],
+                  "requirements": [],
+                  "task": "free-weight bench repetition maxima with visit-specific relative load"
+                },
+                "topic": "reliability"
+              }
+            ],
+            "grant_id": "66865a58a2ae9f6175a90939f4c6f6e7d92cf5c4633d92e39690cbd8aefa32fc",
+            "source_id": "MJ-MITTER-2022",
+            "source_version_id": "MJ-MITTER-2022:fulltext:3e253076073767e2d8a4:muscle-judgment-publisher-passages-1",
+            "span_id": "MJ-MITTER-2022:fulltext:3e253076073767e2d8a4:muscle-judgment-publisher-passages-1:s00000",
+            "study_id": "doi:10.1371/journal.pone.0268074",
+            "supplied_hash": "c67426f0425eccf470cc6707ea60cdd23e917a9c4ca2470e7d2e5fd99c4921c6",
+            "text_hash": "3de90f17cc3928668371a0913a92acbc4c8043daa9c337c0d0639cd6b6bfd3ff"
+          }
+        ],
+        "timeout_seconds": 119.97253666818142
+      },
+      "identity": "a7cd4309a67118f0e30500d36b9042639585908b3f9381afe4498a0ff356cbcb",
+      "session": 8,
+      "followup_record": "9b31f97c-594a-543e-b693-bc9486d43805",
+      "facts_visible_seconds": 1.256,
+      "judgment_visible_seconds": 71.968
+    }
+  },
+  "chromium": "158.0.8127.18"
+}
