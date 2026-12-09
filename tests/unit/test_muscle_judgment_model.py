@@ -243,6 +243,8 @@ def test_optional_schema_uses_current_originals_and_action_measure():
         assert schema["change"] == schema["transition"] == {"type":"null"}
         assert schema["methods"]["items"]["properties"]["source"]["enum"] == ["M1", "M2"]
         assert set(expected["json_schema"]["schema"]["required"]) == set(schema)
+        assert list(schema).index("support") < list(schema).index("direction")
+        assert schema["summary"]["properties"]["text"]["maxLength"] == 72
         refs = schema["recent"]["properties"]["records"]["items"]["enum"]
         assert "P1" not in refs and "P2" in refs and "P900" not in refs
         fields = schema["next_step"]["anyOf"][0]["properties"]
