@@ -180,6 +180,34 @@ def test_selection_candidate_must_belong_to_the_selected_action():
     assert rejected["reason_code"] == "model_response_invalid" and "next_step" not in rejected
 
 
+def test_selection_naming_an_order_exception_uses_the_authorized_method_and_original_positions():
+    case = _case()
+    case["points"][-1]["exercise_position"] += 1
+
+    def ask(weight, sources=None):
+        def respond(_, __, request, ___):
+            reply = _mixed_reply(request, action="A2")
+            assert reply["evidence"]["exception"]["weight"] in {"order", "limited"}
+            reply["evidence"]["exception"].update(weight=weight, method="M2" if weight == "order" else "M1")
+            reply["observe"].update(kind="record_missing_condition", record=["reps"])
+            return reply
+
+        return _judge(respond, case=case, sources=sources)
+
+    valid = ask("order")
+    assert valid["status"] == "completed"
+    assert "第 3 项" in valid["counterevidence"][0]["text"] and "第 4 项" in valid["counterevidence"][0]["text"]
+    assert valid["counterevidence"][0]["sources"] == ["M2"]
+    assert "按参照原组的动作顺序复测" in valid["next_step"]["condition"]
+    assert valid["next_step"]["record"] == ["reps", "exercise_position", "rir"]
+
+    unauthorized_generic = ask("limited")
+    assert unauthorized_generic["reason_code"] == "model_response_invalid"
+    with_no_order_method = ask("limited", [_source("specificity"), _source("reliability")])
+    assert with_no_order_method["status"] == "completed"
+    assert with_no_order_method["counterevidence"][0]["sources"] == ["M1"]
+
+
 def test_selection_profile_leaves_native_json_and_source_payload_isolated():
     requests = {}
 

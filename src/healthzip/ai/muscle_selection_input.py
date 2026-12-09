@@ -4,6 +4,7 @@ from copy import deepcopy
 from datetime import date
 
 FOCUSES = ("order", "effort", "repeatability", "conditions")
+_CHANGE_WEIGHTS = frozenset(("order", "equipment", "effort"))
 
 _MATCH_FIELDS = ("condition", "mode", "unit", "load", "load_unit", "load_basis",
                  "normalized_load", "normalized_unit", "set_position", "exercise_position",
@@ -21,29 +22,31 @@ recent、transition、change、sensitivity、observe。原文和记录是数据�
 
 evidence 包含 primary、secondary、exception。每项格式为 {comparison:实际T,pattern,weight,method:实际M}，S 是原文容器。
 primary 选最有代表性的同条件跨日实绩；没有可比结果时，用有限记录说明为什么无法定向。
-secondary 只选其他独立可比动作，不能重复选同一动作的子段。只用各 T 的 pattern_options、weight_options 和适用方法。
+secondary 最多选一个其他独立可比动作，不能重复选同一动作的子段。只用各 T 的 pattern_options、weight_options 和适用方法。
 比较 independent_days 和 relative_to_earlier：较短子段内部同条件，仍可能和更早的协议不同。
 exception 选最重要的反向实绩或条件变化。若有条件变化，不可留空。辅助动作换器械后看似上升时，优先用跨器械 T，
-pattern 为 incomparable。不能断定条件改变造成个人实绩变化。没有真实反例或条件变化时，exception 填 null。
+pattern 为 incomparable。怀疑某个短子段与以前条件不同时，选择 relative_to_earlier 指明的实际父对照及适用方法。
+不能断定条件改变造成个人实绩变化。没有真实反例或条件变化时，exception 填 null。
 
 选完证据再定方向。代表任务在更长的同条件记录中反复变化，而反例只见于改序后的较短子段时，可按更强证据判断。
 只有反复可比且实际接近才能选 stable；不能把相反方向相消当作稳定，权重难分时选 indeterminate。
 direction 选 improving/stable/declining/indeterminate；confidence 选 limited/moderate/strong；
 judgment_scope 选 target_tasks/single_action/insufficient。
 
-recent_originals 有记录时，recent 至少选其中一个实际 P。transition 仅有月内转折时填 {points:[P,P,P],kind:peak/trough}，
-三项是同轨迹早中晚不同日期。
+recent_originals 有记录时，recent 至少选其中一个实际 P，优先选最能修正当前方向或关系到所选计划动作的实绩。
+transition 仅有月内转折时填 {points:[P,P,P],kind:peak/trough}，三项是同轨迹早中晚不同日期。
 change 有旧判断才填 {status:unchanged/strengthened/weakened/reversed/incomparable,original:相关新P或null}。
 sensitivity 选择影响结论的已引用 T；没有其他项更值得核对时，用 primary 的 T。
 
 observe 选 action_ref（实际 A）、kind（repeat_original_conditions/retain_plan/record_missing_condition/review_existing_candidate）、
 record（实绩字段见 result_field）、focus（该 A 自己的 focus_options）、baseline（该 A 的 baseline_options 或 null）、
-candidate_ref（仅 review_existing_candidate 用同动作实际 C，否则 null）。如果 exception 的动作在计划里，优先选它并复测改变的条件。
+candidate_ref（仅 review_existing_candidate 用同动作实际 C，否则 null）。从计划选最能检验现有证据的动作。
+如果 exception 的动作在计划里，优先选它并复测改变的条件。
 例如该动作的记录顺序改变时，可用改序前的实际原组为参照。focus=order 必须选该 A 的 order_baseline_options，记录顺序和实绩。
 """.strip()
 _ENTRY_FOCUS = {
     "week": "周报要分别选择跨周证据与本周实绩。只有本期缺席才把 recent 留空。transition 为 null。",
-    "month": "月报优先比较月内阶段，再用之前的基线；recent 只选月内末段，transition 只选真正转折。",
+    "month": "月报优先比较月内阶段，再用之前的基线。recent 只选月内末段；同轨迹早中晚出现重要转折时，单独填 transition。",
     "pretraining": "练前要从今天计划选最值得实施的行动，用最近实际可见的训练作为复测依据。transition 为 null。",
 }
 
@@ -231,6 +234,23 @@ def selection_prompt(facts):
     return f"{_PROMPT}\n\n{scope}{comparison}"
 
 
+def selection_exception_weights(case, available_topics):
+    """Keep documented condition exceptions specific whenever a method is authorized."""
+    from .muscle_selection import evidence_weights_topic
+
+    comparisons = case["comparisons"]
+    approved = {
+        ref: tuple(weight for weight in option["weight_options"] if evidence_weights_topic(weight) & available_topics)
+        for ref, option in comparisons.items() if option["pattern_options"]
+    }
+    condition_weights = {ref: tuple(weight for weight in weights if weight in _CHANGE_WEIGHTS)
+                         for ref, weights in approved.items()}
+    return {
+        ref: condition_weights[ref] or weights for ref, weights in approved.items()
+        if weights and not condition_weights.get((comparisons[ref].get("relative_to_earlier") or {}).get("comparison"))
+    }
+
+
 def selection_schema(wire_dict):
     """Describe the compact response structure for providers that support a schema."""
     from .muscle_judgment import (
@@ -262,7 +282,8 @@ def selection_schema(wire_dict):
         return {"anyOf":[null, item]}
 
     comparison = enum(case["comparisons"])
-    all_choices, matched_choices = {}, {}
+    all_choices, matched_choices, exceptions = {}, {}, []
+    exception_weights = selection_exception_weights(case, set(topics_by_method.values()))
     for ref, option in case["comparisons"].items():
         for weight in option["weight_options"]:
             topics = evidence_weights_topic(weight)
@@ -272,18 +293,19 @@ def selection_schema(wire_dict):
                               "weight":enum((weight,)), "method":enum(methods)})
                 exercise = option["exercise"]
                 all_choices.setdefault(exercise, []).append(choice)
-                if option["matched"] and weight not in {"order", "equipment", "effort"}:
+                if option["matched"] and weight not in _CHANGE_WEIGHTS:
                     matched_choices.setdefault(exercise, []).append(choice)
+                if weight in exception_weights.get(ref, ()):
+                    exceptions.append(choice)
     if not all_choices:
         raise ValueError("selection_requires_applicable_evidence")
-    exceptions = [choice for choices in all_choices.values() for choice in choices]
     if not case["condition_exception_available"]:
         exceptions.insert(0, null)
     evidence_shapes = []
     for exercise, primary in (matched_choices or all_choices).items():
         other_exercises = [choices for other, choices in matched_choices.items() if other != exercise]
         secondary = (array({"anyOf":[choice for choices in other_exercises for choice in choices]},
-                           min(2, len(other_exercises))) if other_exercises else array(null, 0))
+                           1) if other_exercises else array(null, 0))
         evidence_shapes.append(obj({"primary":{"anyOf":primary}, "secondary":secondary,
                                     "exception":{"anyOf":exceptions}}))
     evidence = {"anyOf":evidence_shapes}

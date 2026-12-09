@@ -24,7 +24,7 @@ from .consent import NetworkPermission, network_allowed
 
 VERSION = "muscle-training-judgment-1.0.0"
 PROMPT_VERSION = "muscle-training-judgment-prompt-1.4.0"
-SELECTION_PROMPT_VERSION = "muscle-training-judgment-selection-1.3.0"
+SELECTION_PROMPT_VERSION = "muscle-training-judgment-selection-1.4.0"
 TEMPERATURE = 0.1
 REQUEST_TIMEOUT = 120.0
 
@@ -853,6 +853,7 @@ class MuscleJudgmentClient:
             choices = None
             if self.config.muscle_judgment_selection:
                 from .muscle_selection_input import (
+                    selection_exception_weights,
                     selection_packet,
                     selection_prompt,
                     selection_schema,
@@ -861,6 +862,7 @@ class MuscleJudgmentClient:
                 packet, choices = selection_packet(facts, source_packet, records)
                 if not choices:
                     return unavailable_judgment(case, "insufficient_personal_records")
+                exception_weights = selection_exception_weights(packet["case"], topics)
                 prompt, response_format, token_limit = selection_prompt(facts), selection_schema(packet), 1250
             else:
                 prompt = _issue_prompt(facts)
@@ -916,7 +918,8 @@ class MuscleJudgmentClient:
             else:
                 from .muscle_selection import resolve_selection
 
-                valid = resolve_selection(parsed, choices=choices, recent_aliases=set(facts["recent_originals"]), **guard)
+                valid = resolve_selection(parsed, choices=choices, exception_weights=exception_weights,
+                                          recent_aliases=set(facts["recent_originals"]), **guard)
         except (AttributeError,TypeError,ValueError,KeyError):
             valid = None
         if valid is None:

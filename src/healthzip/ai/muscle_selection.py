@@ -201,9 +201,15 @@ def _local_reading(result, records, response):
     """Attach original values only after all model-selected evidence passes the gate."""
     groups = [*result["support"], *result["counterevidence"]]
     for statement in groups:
-        readings = [_reading(records[ref]) for ref in (statement["records"][0], statement["records"][-1])]
+        first, last = (records[ref] for ref in (statement["records"][0], statement["records"][-1]))
+        readings = [_reading(first), _reading(last)]
         if all(readings) and readings[0] != readings[1]:
             statement["text"] += f"原组对照为{readings[0]}和{readings[1]}。"
+    if result["counterevidence"]:
+        exception = result["counterevidence"][0]
+        weight = response["evidence"]["exception"]["weight"]
+        if note := _condition_reading([records[ref] for ref in exception["records"]], weight):
+            exception["text"] += note
     if result.get("recent"):
         recent = result["recent"]
         facts = [f"{_label(row)} {reading}" for ref in recent["records"] if (reading := _reading(row := records[ref]))]
@@ -220,6 +226,34 @@ def _local_reading(result, records, response):
         result["next_step"]["condition"] += sentence
 
 
+def _condition_reading(rows, weight):
+    if weight not in {"order", "equipment"}:
+        return None
+    groups = {}
+    for row in rows:
+        reading = _reading(row)
+        if weight == "order":
+            position, preceding = row.get("exercise_position"), row.get("prior_completed_work_sets")
+            key = (position, preceding) if type(position) is int and position >= 0 else None
+        else:
+            key = _condition_signature(row)
+        if key is not None and reading:
+            groups.setdefault(key, []).append(reading)
+    if len(groups) < 2:
+        return None
+    views = []
+    for index, (key, readings) in enumerate(groups.items(), 1):
+        if weight == "order":
+            label = f"排在第 {key[0] + 1} 项"
+            if type(key[1]) is int and key[1] >= 0:
+                label += f"，此前已完成 {key[1]} 组"
+        else:
+            label = f"第 {index} 套器械与设置"
+        observations = "、".join(dict.fromkeys((readings[0], readings[-1])))
+        views.append(f"{label}时记录了{observations}")
+    return "。".join(views) + "。"
+
+
 def _reading(row):
     day, value, unit = row.get("date"), row.get("value"), row.get("unit")
     if day and _number(value) and unit in _MEASURE_LABELS:
@@ -227,10 +261,10 @@ def _reading(row):
     return None
 
 
-def _selected_evidence(raw, choices, records, sources, companions):
+def _selected_evidence(raw, choices, records, sources, companions, exception_weights):
     if not _has_fields(raw, ("primary", "secondary", "exception")) or not isinstance(raw["secondary"], list):
         raise ValueError("selection_evidence_roles")
-    if len(raw["secondary"]) > 2:
+    if len(raw["secondary"]) > 1:
         raise ValueError("selection_evidence_count")
     selected = [raw["primary"], *raw["secondary"]]
     if raw["exception"] is not None:
@@ -243,6 +277,8 @@ def _selected_evidence(raw, choices, records, sources, companions):
         evidence[item["comparison"]] = choice
     support = [evidence[item["comparison"]] for item in selected[:1 + len(raw["secondary"])]]
     counter = [evidence[raw["exception"]["comparison"]]] if raw["exception"] is not None else []
+    if counter and counter[0]["weight"] not in exception_weights.get(raw["exception"]["comparison"], ()):
+        raise ValueError("selection_exception_requires_applicable_conditions")
     supported_exercises = {records[item["points"][0]]["exercise_id"] for item in support}
     if len(supported_exercises) != len(support):
         raise ValueError("selection_secondary_requires_distinct_actions")
@@ -252,11 +288,12 @@ def _selected_evidence(raw, choices, records, sources, companions):
     return evidence, support, counter
 
 
-def resolve_selection(response, *, choices, records, sources, actions, candidates, prior, excerpts, companions,
+def resolve_selection(response, *, choices, exception_weights, records, sources, actions, candidates, prior, excerpts, companions,
                       kind, new_aliases, recent_aliases):
     if not _has_fields(response, _KEYS):
         return None
-    evidence, support, counter = _selected_evidence(response["evidence"], choices, records, sources, companions)
+    evidence, support, counter = _selected_evidence(response["evidence"], choices, records, sources, companions,
+                                                    exception_weights)
     if response["sensitivity"] not in evidence:
         return None
     direction = response["direction"]
