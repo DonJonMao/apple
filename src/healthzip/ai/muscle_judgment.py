@@ -24,6 +24,7 @@ from .consent import NetworkPermission, network_allowed
 
 VERSION = "muscle-training-judgment-1.0.0"
 PROMPT_VERSION = "muscle-training-judgment-prompt-1.4.0"
+SELECTION_PROMPT_VERSION = "muscle-training-judgment-selection-1.0.0"
 TEMPERATURE = 0.1
 REQUEST_TIMEOUT = 120.0
 
@@ -819,10 +820,15 @@ class MuscleJudgmentClient:
 
     @property
     def identity(self):
+        selection = self.config.muscle_judgment_selection
+        response_format = "json_schema:selection" if selection else self._standard_response_format()
         return {"endpoint_sha256":canonical_hash(self.endpoint), "model":self.config.model, "temperature":TEMPERATURE,
-                "timeout_seconds":self.timeout_seconds, "prompt_version":PROMPT_VERSION,
+                "timeout_seconds":self.timeout_seconds, "prompt_version":SELECTION_PROMPT_VERSION if selection else PROMPT_VERSION,
                 "allow_sensitive":self.config.allow_sensitive,
-                "response_format":"json_schema:bounded" if self.config.muscle_judgment_schema else "json_object"}
+                "response_format":response_format}
+
+    def _standard_response_format(self):
+        return "json_schema:bounded" if self.config.muscle_judgment_schema else "json_object"
 
     def judge(self, case, sources, *, allow_network: NetworkPermission, still_current=lambda: True, timeout_seconds=None):
         if not network_allowed(allow_network):
@@ -844,6 +850,22 @@ class MuscleJudgmentClient:
                 return unavailable_judgment(case, "insufficient_applicable_authorized_source_methods")
             facts, records, actions, candidates = _case_packet(case,self.config.allow_sensitive)
             packet = {"case":facts,"sources":source_packet}
+            choices = None
+            if self.config.muscle_judgment_selection:
+                from .muscle_selection_input import (
+                    selection_packet,
+                    selection_prompt,
+                    selection_schema,
+                )
+
+                packet, choices = selection_packet(facts, source_packet, records)
+                if not choices:
+                    return unavailable_judgment(case, "insufficient_personal_records")
+                prompt, response_format, token_limit = selection_prompt(facts), selection_schema(packet), 1250
+            else:
+                prompt = _issue_prompt(facts)
+                response_format = _response_schema(packet) if self.config.muscle_judgment_schema else {"type":"json_object"}
+                token_limit = 2600
             compact = json.dumps(packet, ensure_ascii=False, allow_nan=False, separators=(",", ":"))
             if len(compact.encode("utf-8")) > 75000:
                 return unavailable_judgment(case,"context_budget_exceeded")
@@ -851,12 +873,11 @@ class MuscleJudgmentClient:
             if (parsed_endpoint.scheme not in {"http","https"} or not parsed_endpoint.hostname
                     or parsed_endpoint.username is not None or parsed_endpoint.query or parsed_endpoint.fragment):
                 return unavailable_judgment(case,"model_configuration_invalid")
-            response_format = _response_schema(packet) if self.config.muscle_judgment_schema else {"type":"json_object"}
         except (AttributeError,TypeError,ValueError,KeyError):
             return unavailable_judgment(case,"invalid_input")
         payload = {"model":self.config.model,"temperature":TEMPERATURE,"messages":[
-            {"role":"system","content":_issue_prompt(facts)},{"role":"user","content":compact}],
-            "response_format":response_format,"max_tokens":2600}
+            {"role":"system","content":prompt},{"role":"user","content":compact}],
+            "response_format":response_format,"max_tokens":token_limit}
         audit = {"model":self.identity,"supplied_sources":supplied,"payload_sha256":canonical_hash(compact),"model_calls":0,
                  "timeout_seconds":timeout}
         if not network_allowed(still_current):
@@ -886,9 +907,16 @@ class MuscleJudgmentClient:
         excerpts = ["".join(unicodedata.normalize("NFKC",line).split()).casefold()
                     for row in source_packet.values() for line in (row["text"],*row.get("context", ()))]
         try:
-            valid = _validation(_read_response(raw),records=records,sources=methods,actions=actions,
-                                candidates=candidates,prior=case.get("prior") or {},excerpts=excerpts,companions=companions,
-                                kind=case["scope"]["kind"], new_aliases=set((facts.get("prior_judgment") or {}).get("new_records", ())))
+            parsed = _read_response(raw)
+            guard = {"records":records, "sources":methods, "actions":actions, "candidates":candidates,
+                     "prior":case.get("prior") or {}, "excerpts":excerpts, "companions":companions,
+                     "kind":case["scope"]["kind"], "new_aliases":set((facts.get("prior_judgment") or {}).get("new_records", ()))}
+            if choices is None:
+                valid = _validation(parsed, **guard)
+            else:
+                from .muscle_selection import resolve_selection
+
+                valid = resolve_selection(parsed, choices=choices, recent_aliases=set(facts["recent_originals"]), **guard)
         except (AttributeError,TypeError,ValueError,KeyError):
             valid = None
         if valid is None:

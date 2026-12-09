@@ -1,0 +1,259 @@
+"""Resolve model-selected comparisons into the existing frozen judgment format."""
+
+from collections import defaultdict
+
+from .muscle_judgment import (
+    _condition_signature,
+    _descriptively_stable,
+    _has_fields,
+    _number,
+    _public_names,
+    _refs,
+    _text,
+    _validation,
+)
+from .muscle_selection_action import selection_action
+
+_KEYS = ("evidence", "recent", "transition", "change", "sensitivity", "direction", "confidence",
+         "judgment_scope", "observe")
+_EVIDENCE_KEYS = ("comparison", "role", "pattern", "weight", "method")
+_PATTERN_TEXT = {"up": "较晚的实绩高于较早记录", "down": "较晚的实绩低于较早记录",
+                 "steady": "多日实绩维持在相近水平", "mixed": "实绩在不同日期有升有降",
+                 "incomparable": "这段记录缺少可直接对照的一致条件"}
+_WEIGHT_TEXT = {"representative": "这是事先指定的代表动作", "matched": "这些记录的已知比较条件一致",
+                "order": "实际动作顺序发生变化，值得在原顺序复测",
+                "equipment": "器械或设置有变化，跨条件差异的解释有限",
+                "effort": "记录的努力程度有变化，解释需考虑这一差异",
+                "limited": "这段记录只支持有限范围的观察"}
+_METHOD_TEXT = {
+    "specificity": "先对齐动作和实际执行条件，再比较训练实绩。",
+    "representation": "核对动作与已声明目标的关系，判断限定在有记录的任务。",
+    "order": "动作顺序与训练协议影响比较条件，个人出现变化的原因仍需复测。",
+    "effort": "已记录的主观努力有测量局限，可为可比性提供背景。",
+    "reliability": "复测依据受任务和测量协议限制。",
+    "volume": "组数和任务结局有不同的计算口径。",
+    "sleep": "睡眠作为训练前背景，解释受研究对象和测量条件限制。",
+    "missingness": "覆盖和缺失可能改变对所见轨迹的解释。",
+}
+_WEIGHT_TOPICS = {
+    "representative": {"specificity", "representation"}, "matched": {"specificity", "reliability", "effort"},
+    "order": {"order"}, "equipment": {"specificity", "representation"}, "effort": {"effort"},
+    "limited": set(_METHOD_TEXT),
+}
+_CHANGE_TEXT = {"unchanged": "新实绩仍与此前判断相符", "strengthened": "本次证据加强了此前的判断",
+                "weakened": "本次证据降低了此前判断的把握", "reversed": "本次证据使判断方向改变",
+                "incomparable": "新旧判断的证据目前难以直接比较"}
+_MEASURE_LABELS = {"reps": "次", "repetitions": "次", "s": "秒", "sec": "秒", "seconds": "秒",
+                   "m": "米", "meter": "米", "meters": "米"}
+
+
+def _label(row):
+    name = _public_names()[0].get(row.get("exercise_id"))
+    return name if _text(name, ()) else "该动作"
+
+
+def _varies(rows, field):
+    present = [row[field] for row in rows if row.get(field) is not None]
+    return bool(present) and any(value != present[0] for value in present[1:])
+
+
+def _same_conditions(rows):
+    return (bool(_condition_signature(rows[0])) and
+            all(_condition_signature(row) == _condition_signature(rows[0]) for row in rows) and
+            not any(_varies(rows, field) for field in ("load", "load_unit", "set_position", "exercise_position",
+                                                       "prior_completed_work_sets", "rir", "rir_interval", "rpe")))
+
+
+def _observations(rows):
+    """One representative value per dated exercise session, even with repeated groups."""
+    days = {}
+    for row in rows:
+        if row.get("date") and row.get("session_id") and row.get("comparison_eligible") and _number(row.get("value")):
+            days.setdefault(row["date"], row)
+    observations = list(days.values())
+    if len({row["session_id"] for row in observations}) != len(observations):
+        return []
+    return observations
+
+
+def _pattern_matches(pattern, rows, observed, matched):
+    single_series = len({row.get("series_id") for row in rows}) == 1
+    if pattern == "incomparable":
+        few_equal = len(observed) == 2 and observed[0]["value"] == observed[-1]["value"]
+        return len(observed) < 2 or not single_series or not matched or few_equal
+    if (len(observed) < 2 or not single_series or not observed[0].get("series_id")
+            or len({(row.get("mode"), row.get("unit")) for row in observed}) != 1):
+        return False
+    values = [row["value"] for row in observed]
+    if pattern == "up":
+        return values[-1] > values[0]
+    if pattern == "down":
+        return values[-1] < values[0]
+    if pattern == "mixed":
+        changes = [current - previous for previous, current in zip(values, values[1:])]
+        return min(changes) < 0 < max(changes)
+    same_day = {row["date"]: [row] for row in observed}
+    return pattern == "steady" and matched and _descriptively_stable(same_day)
+
+
+def _weight_matches(weight, rows, matched):
+    if weight == "representative":
+        return any(row.get("is_reference") is True for row in rows)
+    if weight == "matched":
+        return matched
+    if weight == "order":
+        return _varies(rows, "exercise_position") or _varies(rows, "prior_completed_work_sets")
+    if weight == "effort":
+        return any(_varies(rows, field) for field in ("rir", "rir_interval", "rpe"))
+    if weight == "equipment":
+        identifiers = {_condition_signature(row) for row in rows} - {None}
+        return len(identifiers) >= 2
+    return weight == "limited"
+
+
+def _sample_refs(refs, cap):
+    if len(refs) <= cap:
+        return list(refs)
+    return [refs[index * (len(refs) - 1) // (cap - 1)] for index in range(cap)]
+
+
+def _evidence(item, choices, records, methods, companions):
+    if not _has_fields(item, _EVIDENCE_KEYS):
+        return None
+    comparison, role, pattern, weight, method = (item[key] for key in _EVIDENCE_KEYS)
+    if (comparison not in choices or role not in ("support", "counter") or pattern not in _PATTERN_TEXT
+            or weight not in _WEIGHT_TEXT or method not in methods):
+        return None
+    topic = methods[method]["claims"][0]["topic"]
+    if topic not in _WEIGHT_TOPICS[weight]:
+        return None
+    refs = choices[comparison]
+    rows = [records[ref] for ref in refs]
+    if not rows or len({row.get("exercise_id") for row in rows}) != 1 or not rows[0].get("exercise_id"):
+        return None
+    observed = _observations(rows)
+    matched = len(observed) >= 2 and all(row.get("comparison_eligible") for row in rows) and _same_conditions(rows)
+    if not (_pattern_matches(pattern, rows, observed, matched) and _weight_matches(weight, rows, matched)):
+        return None
+    text = f"{_label(rows[0])}，{_PATTERN_TEXT[pattern]}。{_WEIGHT_TEXT[weight]}。"
+    return {"role": role, "pattern": pattern, "matched": matched, "points": list(refs),
+            "statement": {"text": text, "records": _sample_refs(refs, 12), "sources": companions[method]}}
+
+
+def _recent_statement(aliases, recent, records):
+    if not _refs(aliases, recent):
+        raise ValueError("selection_recent_records")
+    if not aliases:
+        return None
+    names = "、".join(dict.fromkeys(_label(records[ref]) for ref in aliases))
+    return {"text": f"这一段实际记录涉及{names}。具体组次和条件可在原组核对。",
+            "records": aliases, "sources": []}
+
+
+def _transition_statement(transition, records, kind):
+    if transition is None:
+        return None
+    if (kind != "month" or not _has_fields(transition, ("points", "kind"))
+            or transition["kind"] not in ("peak", "trough")
+            or not _refs(transition["points"], records, limit=3) or len(transition["points"]) != 3):
+        raise ValueError("selection_transition")
+    points = transition["points"]
+    rows = [records[ref] for ref in points]
+    dates = [row.get("date") or "" for row in rows]
+    if not dates[0] < dates[1] < dates[2] or not _same_conditions(rows):
+        raise ValueError("selection_transition_dates_or_conditions")
+    description = "先升后降" if transition["kind"] == "peak" else "先降后升"
+    return {"text": f"{_label(rows[0])}在本月同条件记录中{description}。", "records": points, "sources": []}
+
+
+def _change_statement(change, prior, records, new_aliases, summary):
+    if change is None:
+        return None
+    if not _has_fields(change, ("status", "original")) or change["status"] not in _CHANGE_TEXT:
+        raise ValueError("selection_change")
+    ref = change["original"]
+    if (ref is not None and ref not in records) or (new_aliases and ref not in new_aliases):
+        raise ValueError("selection_change_original")
+    if ref is not None and not new_aliases:
+        raise ValueError("selection_change_original_not_new")
+    if not prior:
+        raise ValueError("selection_change_without_prior")
+    text = _CHANGE_TEXT[change["status"]]
+    return {"status": change["status"], "statement": {"text": text, "records": [ref] if ref else summary["records"],
+                                                       "sources": []}}
+
+
+def _local_reading(result, records, response):
+    """Attach original values only after all model-selected evidence passes the gate."""
+    groups = [*result["support"], *result["counterevidence"]]
+    for statement in groups:
+        readings = [_reading(records[ref]) for ref in (statement["records"][0], statement["records"][-1])]
+        if all(readings) and readings[0] != readings[1]:
+            statement["text"] += f"原组对照为{readings[0]}和{readings[1]}。"
+    if result.get("recent"):
+        recent = result["recent"]
+        facts = [f"{_label(row)} {_reading(row)}" for ref in recent["records"] if _reading(row := records[ref])]
+        if facts:
+            recent["text"] = "所引实绩为" + "、".join(facts) + "。"
+    if baseline := response["observe"]["baseline"]:
+        original = records[baseline]
+        result["personal_refs"][baseline] = original
+        result["next_step"]["baseline_record_ref"] = baseline
+        sentence = f"参照 {original['date']} 的实际训练。"
+        position = original.get("exercise_position")
+        if response["observe"]["focus"] == "order" and type(position) is int and position >= 0:
+            sentence = f"参照 {original['date']} 的实际动作顺序，当时排在第 {position + 1} 项。"
+        result["next_step"]["condition"] += sentence
+
+
+def _reading(row):
+    day, value, unit = row.get("date"), row.get("value"), row.get("unit")
+    if day and _number(value) and unit in _MEASURE_LABELS:
+        return f"{day} {value:g} {_MEASURE_LABELS[unit]}"
+    return None
+
+
+def resolve_selection(response, *, choices, records, sources, actions, candidates, prior, excerpts, companions,
+                      kind, new_aliases, recent_aliases):
+    if not _has_fields(response, _KEYS) or not isinstance(response["evidence"], list) or not 1 <= len(response["evidence"]) <= 4:
+        return None
+    evidence = {}
+    for item in response["evidence"]:
+        if not (choice := _evidence(item, choices, records, sources, companions)) or item["comparison"] in evidence:
+            return None
+        evidence[item["comparison"]] = choice
+    if response["sensitivity"] not in evidence:
+        return None
+    by_role = defaultdict(list)
+    for option in evidence.values():
+        by_role[option["role"]].append(option)
+    support, counter = by_role["support"], by_role["counter"]
+    direction = response["direction"]
+    if direction in ("improving", "declining", "stable"):
+        required = {"improving": "up", "declining": "down", "stable": "steady"}[direction]
+        if not any(item["matched"] and item["pattern"] == required for item in support):
+            return None
+    lead = (support or counter)[0]["statement"]
+    summary_refs = list(dict.fromkeys(ref for item in (support or counter) for ref in _sample_refs(item["points"], 3)))
+    summary = {**lead, "records": summary_refs}
+    if support and counter:
+        summary["text"] += "仍需核对反向或条件不同的实绩。"
+    adjustment = evidence[response["sensitivity"]]["statement"]
+    sensitivity = {**adjustment, "text": "改变观察范围后，需要重新核对这项比较的证据和适用条件。"}
+    methods_used = list(dict.fromkeys(ref for item in evidence.values() for ref in item["statement"]["sources"]))
+    action = selection_action(response["observe"], records, actions, candidates)
+    if action is None:
+        return None
+    legacy = {key: response[key] for key in ("direction", "confidence", "judgment_scope")}
+    legacy.update(summary=summary, support=[item["statement"] for item in support],
+                  counterevidence=[item["statement"] for item in counter], sensitivity=sensitivity,
+                  methods=[{"source": ref, "text": _METHOD_TEXT[sources[ref]["claims"][0]["topic"]]} for ref in methods_used],
+                  recent=_recent_statement(response["recent"], recent_aliases, records),
+                  transition=_transition_statement(response["transition"], records, kind),
+                  change=_change_statement(response["change"], prior, records, new_aliases, summary), next_step=action)
+    result = _validation(legacy, records=records, sources=sources, actions=actions, candidates=candidates, prior=prior,
+                         excerpts=excerpts, companions=companions, kind=kind, new_aliases=new_aliases)
+    if result is not None:
+        result["selection_comparisons"] = {ref: choice["points"] for ref, choice in evidence.items()}
+        _local_reading(result, records, response)
+    return result

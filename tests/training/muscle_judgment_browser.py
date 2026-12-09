@@ -86,6 +86,12 @@ def _model_reply(body, mode):
         time.sleep(3)
     incline = next((key for key, name in case["exercises"].items() if "上斜" in name), None)
     preferred = incline if any(plan["exercise"] == incline for plan in case["action_options"].values()) else None
+    if "comparisons" in case:
+        from tests.muscle_judgment_selection_fixture import controlled_selection_response
+
+        direction = "indeterminate" if mode == "turning_month" else "improving"
+        return json.dumps(controlled_selection_response(body, direction=direction, action=preferred, mode=mode),
+                          ensure_ascii=False)
     narrative = {}
     if preferred:
         narrative["condition"] = "按原来的顺序做上斜推，沿用原器械和设置并记录余力。"
@@ -582,8 +588,10 @@ def _turning_month(browser, source, folder, calls, endpoint, public_sources, out
             judgment = read_muscle_judgment(repo, report, CHEST)
         transition = judgment["transition"]
         turn_records = [judgment["personal_refs"][ref] for ref in transition["records"]]
-        assert [record["id"] for record in turn_records] == [fixture["records"][day][BENCH]["set_uuid"] for day in days[2:]]
-        assert "随后持续回落" in report["markdown"]
+        selected = judgment["audit"]["model"]["response_format"] == "json_schema:selection"
+        reference_days = (days[2], days[3], days[-1]) if selected else days[2:]
+        assert [record["id"] for record in turn_records] == [fixture["records"][day][BENCH]["set_uuid"] for day in reference_days]
+        assert ("先升后降" if selected else "随后持续回落") in report["markdown"]
         assert len(calls) == 1
         (output / "turning-month.md").write_text(report["markdown"])
     return {"fixture_days":days, "input_bench_reps":[8, 8, 9, 12, 10, 9], "transition":transition,
