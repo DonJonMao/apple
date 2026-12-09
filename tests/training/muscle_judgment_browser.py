@@ -54,14 +54,16 @@ def sha(data):
     return hashlib.sha256(data).hexdigest()
 
 
-def _clock_script(root, folder, *, trace=None):
+def _clock_script(root, folder, *, trace=None, paired=False, reorder_records=False):
     """Inject issuance dates only, with production navigation, services and worker."""
     clock = folder / "clock.txt"
     clock.write_text(WEEK_CUTOFF)
     wrapper = folder / "clock_app.py"
     tracer = root / "tests" / "muscle_judgment_browser_trace.py"
-    trace_setup = (f"runpy.run_path({str(tracer)!r})['install'](Path({str(trace)!r}))\n"
+    trace_setup = (f"runpy.run_path({str(tracer)!r})['install'](Path({str(trace)!r}), "
+                   f"paired={paired!r}, reorder_records={reorder_records!r})\n"
                    if trace is not None else "")
+    report_clock = ("from healthzip.workflows import period_report\nperiod_report.datetime = FixedClock\n" if paired else "")
     wrapper.write_text(
         "import runpy\nfrom datetime import datetime\nfrom pathlib import Path\n"
         "from healthzip.analytics import workspaces, workspace_summary\n"
@@ -71,7 +73,7 @@ def _clock_script(root, folder, *, trace=None):
         "  return at.astimezone(tz) if tz else at.replace(tzinfo=None)\n"
         "semantics.datetime = training_bridge.datetime = FixedClock\n"
         "workspaces.datetime = workspace_summary.datetime = FixedClock\n"
-        f"{trace_setup}runpy.run_path({str(root / 'app.py')!r}, run_name='__main__')\n"
+        f"{report_clock}{trace_setup}runpy.run_path({str(root / 'app.py')!r}, run_name='__main__')\n"
     )
     return clock, wrapper
 
@@ -120,7 +122,7 @@ def _model_reply(body, mode):
 
 
 @contextmanager
-def _endpoint():
+def _endpoint(reply=_model_reply):
     lock = threading.Lock()
     records = []
     state = {"mode": "valid"}
@@ -156,7 +158,7 @@ def _endpoint():
             if mode == "disconnect":
                 self.close_connection = True
                 return
-            content = _model_reply(body, mode)
+            content = reply(body, mode)
             encoded = json.dumps({"choices": [{"message": {"content": content}}]}).encode()
             self.send_response(200)
             self.send_header("Content-Type", "application/json")
@@ -588,10 +590,9 @@ def _turning_month(browser, source, folder, calls, endpoint, public_sources, out
             judgment = read_muscle_judgment(repo, report, CHEST)
         transition = judgment["transition"]
         turn_records = [judgment["personal_refs"][ref] for ref in transition["records"]]
-        selected = judgment["audit"]["model"]["response_format"] == "json_schema:selection"
-        reference_days = (days[2], days[3], days[-1]) if selected else days[2:]
+        reference_days = (days[2], days[3], days[-1])
         assert [record["id"] for record in turn_records] == [fixture["records"][day][BENCH]["set_uuid"] for day in reference_days]
-        assert ("先升后降" if selected else "随后持续回落") in report["markdown"]
+        assert "先升后降" in report["markdown"]
         assert len(calls) == 1
         (output / "turning-month.md").write_text(report["markdown"])
     return {"fixture_days":days, "input_bench_reps":[8, 8, 9, 12, 10, 9], "transition":transition,

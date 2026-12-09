@@ -4,6 +4,8 @@ from __future__ import annotations
 import sqlite3
 from contextlib import closing, contextmanager
 from dataclasses import dataclass, field
+from itertools import chain
+from json import dumps, loads
 from pathlib import Path
 from threading import Lock
 from time import monotonic
@@ -12,7 +14,7 @@ from healthzip.ai.consent import ConsentGrant
 from healthzip.analytics.cache import cached
 from healthzip.science.contracts import canonical_hash, instant
 
-VERSION = "muscle-judgment-issuance-2"
+VERSION = "muscle-judgment-issuance-3"
 _ISSUANCE_LOCK = Lock()
 _PENDING_ISSUANCE = {}
 
@@ -73,55 +75,131 @@ class _DoNotCache(Exception):
 def _goal_domains(attribution):
     return {tuple(item.get(field) for field in ("domain", "goal_revision"))
             for item in attribution.get("declarations", ())
-            if item.get("basis") == "declared_training_target" and item.get("domain") not in (None, "unspecified")}
+            if item.get("basis") == "declared_training_target"}
 
 
-def _eligible_prior(previous, case, comparison_scope):
-    if previous.get("status") != "completed" or previous["target_id"] != case["target_id"]:
-        return False
-    if previous.get("comparison_scope") != comparison_scope or previous.get("outcomes") != case.get("outcomes"):
-        return False
+def _prior_incompatibility(previous, case, comparison_scopes):
+    if previous.get("comparison_scope") not in comparison_scopes:
+        return "comparison_context_changed"
+    if set(previous.get("outcomes") or ()) != set(case.get("outcomes") or ()):
+        return "comparison_outcome_changed"
     if _goal_domains(previous.get("attribution") or {}) != _goal_domains(case.get("attribution") or {}):
-        return False
-    prior_scope = previous.get("scope") or {}
-    return bool(prior_scope.get("timezone") == case["scope"].get("timezone") and prior_scope.get("cutoff_time") and
-                instant(prior_scope["cutoff_time"]) < instant(case["scope"]["cutoff_time"]))
+        return "comparison_goal_changed"
+    if previous["scope"].get("timezone") != case["scope"].get("timezone"):
+        return "comparison_timezone_changed"
+    return None
 
 
-def _prior_judgments(repo, cases, comparison_scope):
-    """Inspect only recent small frozen reading objects, never reanalyse a report."""
-    from .period_report import REPORT_VERSION, load_report
-    from .report_objects import read_muscle_judgment
+def judgment_prior_projection(expression):
+    """Read just the comparability fields of a member of a frozen judgment array."""
+    fields = ("target_id", "attribution", "outcomes", "comparison_scope", "scope", "details_ref")
+    members = (f"'{field}',json_extract({expression},'$.{field}')" for field in fields)
+    return "json_object(" + ",".join(members) + ")"
 
+
+def _report_judgment_previews(repo, cutoff, targets, user_id):
+    # New and pre-upgrade manifests point to a reading header. A legacy
+    # content-only manifest can point directly to its target details instead.
+    member = "COALESCE(legacy.payload_json,j.value)"
+    projection = judgment_prior_projection(member)
+    return repo.conn.execute(
+        f"""SELECT r.report_id AS identity,r.created_at AS recorded_at,'report' AS kind,
+                   {projection} AS entry,json_extract(j.value,'$.$frozen_object') AS legacy_ref
+            FROM joint_period_report r
+            LEFT JOIN report_content_object h ON h.user_id=r.user_id AND
+                h.object_id=COALESCE(json_extract(r.payload_json,'$.reading_ref'),
+                                    json_extract(r.payload_json,'$.content_ref'))
+            CROSS JOIN json_each(COALESCE(h.payload_json,r.payload_json),'$.muscle_judgments') j
+            LEFT JOIN report_content_object legacy ON legacy.user_id=r.user_id AND legacy.kind='muscle-judgment'
+                AND legacy.object_id=json_extract(j.value,'$.$frozen_object')
+            WHERE r.user_id=? AND json_extract(r.payload_json,'$.period') IN ('week','month')
+                AND json_extract({member},'$.status')='completed'
+                AND json_extract({member},'$.target_id') IN (SELECT value FROM json_each(?))
+                AND julianday(json_extract({member},'$.scope.cutoff_time'))<=julianday(?)""",
+        (user_id, dumps(sorted(targets)), cutoff),
+    )
+
+
+def _prior_detail(repo, row, entry, user_id):
+    if row["kind"] == "pretraining":
+        from healthzip.training.session_review import read_judgment_member
+
+        return read_judgment_member(repo, row["identity"], entry["target_id"], user_id=user_id)
+    if reference := entry.get("details_ref") or (row["legacy_ref"] and {"$frozen_object": row["legacy_ref"]}):
+        from .report_objects import read_object
+
+        return read_object(repo, reference, user_id=user_id)
+    inline = repo.conn.execute(
+        "SELECT j.value FROM joint_period_report r LEFT JOIN report_content_object h ON h.user_id=r.user_id "
+        "AND h.object_id=COALESCE(json_extract(r.payload_json,'$.reading_ref'),json_extract(r.payload_json,'$.content_ref')) "
+        "CROSS JOIN json_each(COALESCE(h.payload_json,r.payload_json),'$.muscle_judgments') j "
+        "WHERE r.user_id=? AND r.report_id=? AND json_extract(j.value,'$.target_id')=?",
+        (user_id, row["identity"], entry["target_id"]),
+    ).fetchone()
+    return loads(inline[0]) if inline else None
+
+
+def _prior_judgments(repo, cases, comparison_scope, *, legacy_scope=None, user_id="local"):
+    """Find the nearest eligible verdict per target across all formal entry points."""
+    from healthzip.training.session_review import judgment_previews_as_of
+
+    scopes = {scope for scope in (comparison_scope, legacy_scope) if scope is not None}
     by_target = {case["target_id"]: case for case in cases}
-    previous = {}
-
-    def newer(entry, kind, identity, load):
-        target = entry["target_id"]
-        case = by_target.get(target)
-        if not case or not _eligible_prior(entry, case, comparison_scope):
-            return
-        saved = previous.get(target)
-        if saved is None or instant(entry["scope"]["cutoff_time"]) > instant(saved[2]["scope"]["cutoff_time"]):
-            previous[target] = (kind, identity, load())
-
-    rows = repo.rows("SELECT report_id FROM joint_period_report WHERE user_id='local' "
-                     "AND json_extract(payload_json, '$.version') IN (?, ?) ORDER BY rowid DESC LIMIT 12",
-                     (REPORT_VERSION, "joint-period-report-4.13.0"))
+    if not by_target:
+        return {}, {}
+    cutoff = max((case["scope"]["cutoff_time"] for case in cases), key=instant)
+    candidates, incompatible, invisible, failures = {}, {}, set(), set()
+    targets = sorted(by_target)
+    rows = chain(_report_judgment_previews(repo, cutoff, targets, user_id),
+                 judgment_previews_as_of(repo, cutoff, targets=targets, user_id=user_id))
     for row in rows:
-        report = load_report(repo, row["report_id"])
-        for entry in report.get("muscle_judgments", []):
-            newer(entry, "report", report["report_id"],
-                  lambda: read_muscle_judgment(repo, report, entry["target_id"]))
-    if any(case["scope"]["kind"] == "pretraining" for case in cases):
-        from healthzip.training.session_review import judgment_previews_as_of
+        entry = loads(row["entry"])
+        target = entry["target_id"]
+        case = by_target[target]
+        try:
+            as_of = instant(case["scope"]["cutoff_time"])
+            evidence_at = instant(entry["scope"]["cutoff_time"])
+            recorded = instant(row["recorded_at"])
+        except (TypeError, ValueError, KeyError):
+            failures.add(target)
+            continue
+        if evidence_at >= as_of:
+            continue
+        if recorded > as_of:
+            invisible.add(target)
+            continue
+        # Issuance time orders versions of the same evidence cutoff. The
+        # frozen kind and identity break exact timestamp ties across stores.
+        rank = (evidence_at, recorded, row["kind"], row["identity"])
+        reason = _prior_incompatibility(entry, case, scopes)
+        if reason is None:
+            if target not in candidates or rank > candidates[target][0]:
+                candidates[target] = (rank, row, entry)
+        elif target not in incompatible or rank > incompatible[target][0]:
+            incompatible[target] = (rank, reason)
 
-        cutoff = max((case["scope"]["cutoff_time"] for case in cases), key=instant)
-        for identity, entries in judgment_previews_as_of(repo, cutoff):
-            for entry in entries:
-                if by_target.get(entry["target_id"], {}).get("scope", {}).get("kind") == "pretraining":
-                    newer(entry, "pretraining", identity, lambda: entry)
-    return previous
+    previous, boundaries = {}, {}
+    for target in by_target:
+        if target in candidates:
+            _, row, preview = candidates[target]
+            try:
+                detail = _prior_detail(repo, row, preview, user_id)
+            except ValueError:
+                detail = None
+            if detail and detail.get("status") == "completed" and all(
+                    detail.get(field) == preview.get(field) for field in ("target_id", "scope", "comparison_scope")):
+                previous[target] = (row["kind"], row["identity"], detail, row["recorded_at"])
+                continue
+            failures.add(target)
+        if target in failures:
+            boundaries[target] = {"status": "lookup_failed"}
+        elif target in incompatible:
+            boundaries[target] = {"status": "incompatible", "reason_code": incompatible[target][1]}
+        elif target in invisible:
+            boundaries[target] = {"status": "not_visible"}
+        else:
+            boundaries[target] = {"status": "first"}
+    return previous, boundaries
 
 
 def _scope_for_retrieval(case):
@@ -132,20 +210,20 @@ def _scope_for_retrieval(case):
             "context": context}
 
 
-def _withdrawn_originals(repo, missing, prior_cutoff, cutoff):
+def _withdrawn_originals(repo, missing, prior_cutoff, cutoff, user_id):
     if not missing:
         return []
-    from json import dumps, loads
 
     rows = repo.rows(
-        "SELECT entity_id,event_id,recorded_at,after_json FROM training_event WHERE user_id='local' "
+        "SELECT rowid,entity_id,event_id,recorded_at,after_json FROM training_event WHERE user_id=? "
         "AND entity_type='set' AND status='applied' AND entity_id IN (SELECT value FROM json_each(?)) "
-        "AND julianday(recorded_at)>julianday(?) AND julianday(recorded_at)<=julianday(?) "
-        "ORDER BY julianday(recorded_at) DESC,rowid DESC", (dumps(sorted(missing)), prior_cutoff, cutoff))
+        "AND julianday(recorded_at)>=julianday(?) AND julianday(recorded_at)<=julianday(?)",
+        (user_id, dumps(sorted(missing)), prior_cutoff, cutoff))
+    start, end = instant(prior_cutoff), instant(cutoff)
     checked, result = set(), []
-    for row in rows:
+    for row in sorted(rows, key=lambda item: (instant(item["recorded_at"]), item["rowid"]), reverse=True):
         identity = row["entity_id"]
-        if identity in checked:
+        if identity in checked or not start < instant(row["recorded_at"]) <= end:
             continue
         checked.add(identity)
         current = loads(row["after_json"] or "{}")
@@ -156,30 +234,48 @@ def _withdrawn_originals(repo, missing, prior_cutoff, cutoff):
     return result
 
 
-def _changes_since(repo, case, prior):
+def _changes_since(repo, case, prior, user_id):
     originals = prior.get("input_record_refs") or prior.get("personal_refs") or {}
     versions = {row.get("id"): row.get("revision") for row in originals.values() if row.get("id")}
     prior_cutoff = prior["scope"]["cutoff_time"]
     cutoff = instant(prior_cutoff)
     receipts = [row for row in case.get("target_attribution_changes", ()) if instant(row["recorded_at"]) > cutoff]
-    incoming = {row["set_uuid"] for row in receipts if row["change_kind"] == "moved_in"}
+    incoming = {row["set_uuid"]: row for row in receipts if row["change_kind"] == "moved_in"}
     changed = []
     for point in case["points"]:
         identity = point["id"]
-        if identity in incoming:
-            changed.append(identity)
-        elif identity in versions:
-            if point.get("revision") != versions[identity]:
-                changed.append(identity)
+        available = point.get("available_at")
+        if move := incoming.get(identity):
+            changed.append(move)
+            continue
+        previous_revision = versions.get(identity)
+        if identity in versions:
+            if point.get("revision") == previous_revision:
+                continue
+            kind = "corrected"
+        elif available and instant(available) > cutoff:
+            kind = "new"
         else:
-            arrived = point.get("available_at") or point.get("occurred_at")
-            if arrived and instant(arrived) > cutoff:
-                changed.append(identity)
+            continue
+        changed.append({"set_uuid": identity, "set_revision": point.get("revision"),
+                        "previous_revision": previous_revision, "event_id": point.get("source_event_id"),
+                        "recorded_at": available, "occurred_at": point.get("occurred_at"), "change_kind": kind})
     missing = set(versions) - {row["id"] for row in case["points"]}
     moved_out = [row for row in receipts if row["change_kind"] == "moved_out" and row["set_uuid"] in missing]
     withdrawn = _withdrawn_originals(repo, missing - {row["set_uuid"] for row in moved_out}, prior_cutoff,
-                                     case["scope"]["cutoff_time"])
+                                     case["scope"]["cutoff_time"], user_id)
     return changed, [*moved_out, *withdrawn]
+
+
+def _comparison_receipt(kind, identity, prior, recorded_at):
+    originals = prior.get("personal_refs") or {}
+    exercises = {originals.get(ref, {}).get("exercise_id") for item in prior.get("support") or ()
+                 for ref in item["records"]}
+    scope = prior["scope"]
+    return {"status": "comparable", "kind": kind, "id": identity, "period": scope["kind"],
+            "cutoff_time": scope["cutoff_time"], "recorded_at": recorded_at,
+            "direction": prior["direction"], "confidence": prior.get("confidence"),
+            "judgment_scope": prior.get("judgment_scope"), "exercise_ids": sorted(exercises - {None})}
 
 
 def _keep_local_attribution(entry, case):
@@ -195,7 +291,7 @@ def _unavailable(case, reason):
 
 
 def run_muscle_judgments(repo, cases, *, request, knowledge_root, still_current, context_id=None, selection=None,
-                         case_is_current=None):
+                         case_is_current=None, user_id="local"):
     """External work stays outside write transactions and uses one browser grant."""
     if not cases:
         return []
@@ -216,8 +312,15 @@ def run_muscle_judgments(repo, cases, *, request, knowledge_root, still_current,
     scope_selection = {key: selection[key] for key in ("sleep_selection", "reference_selection")
                        if selection and selection.get(key)}
     sources = sorted(set((selection or {}).get("source_filter") or ()))
-    comparison_scope = canonical_hash([context_id, sources, scope_selection, str(Path(knowledge_root).resolve())])
-    previous = _prior_judgments(repo, cases, comparison_scope)
+    # Personal judgments are scoped to the target, context and data selection.
+    # The current knowledge authority is separately checked for each model call.
+    scope_inputs = [context_id, sources, scope_selection]
+    comparison_scope = canonical_hash(["personal-comparison-2", *scope_inputs])
+    legacy_scope = canonical_hash([*scope_inputs, str(Path(knowledge_root).resolve())])
+    try:
+        previous, boundaries = _prior_judgments(repo, cases, comparison_scope, legacy_scope=legacy_scope, user_id=user_id)
+    except (sqlite3.Error, ValueError):
+        previous, boundaries = {}, {case["target_id"]: {"status": "lookup_failed"} for case in cases}
     deadline = monotonic() + request.client.timeout_seconds
     try:
         with closing(KnowledgeWorkbench(knowledge_root, readonly=True)) as library:
@@ -251,17 +354,23 @@ def run_muscle_judgments(repo, cases, *, request, knowledge_root, still_current,
                     return request.allowed() and current() and muscle_judgment_evidence_current(
                         library, sources, cutoff_time=cutoff, endpoint=request.client.endpoint, commercial=True)
 
-                prior_kind, prior_id, prior = previous.get(case["target_id"], (None, None, {}))
-                changed, removed = _changes_since(repo, case, prior) if prior else ([], [])
-                comparison = ({"direction": prior["direction"], "confidence": prior.get("confidence"),
-                    "kind": (prior.get("scope") or {}).get("kind"),
-                    "new_record_ids": changed, "withdrawn_inputs": len(removed)}
-                    if prior else None)
-                enriched = {**case, "prior": comparison}
+                target = case["target_id"]
+                prior_kind, prior_id, prior, recorded_at = previous.get(target, (None, None, None, None))
+                changed, removed = _changes_since(repo, case, prior, user_id) if prior else ([], [])
+                if prior:
+                    comparison_receipt = _comparison_receipt(prior_kind, prior_id, prior, recorded_at)
+                    comparison = {key: comparison_receipt[key] for key in (
+                        "direction", "confidence", "judgment_scope", "exercise_ids")}
+                    comparison.update(kind=comparison_receipt["period"],
+                                      new_record_ids=[row["set_uuid"] for row in changed], withdrawn_inputs=len(removed))
+                else:
+                    comparison_receipt, comparison = boundaries[target], None
+                enriched = {**case, "prior": comparison, "prior_comparison": comparison_receipt}
                 receipts = [{key: value for key, value in entry.items() if key != "text"} for entry in sources]
-                scope = [VERSION, request.identity(), comparison_scope, case["target_id"], cutoff,
+                scope = [VERSION, user_id, request.identity(), comparison_scope, case["target_id"], cutoff,
                          case.get("evidence_digest") or canonical_hash(case), case["scope"], case.get("attribution"),
-                         case.get("plan"), case.get("body"), case.get("candidates"), receipts, comparison, removed]
+                         case.get("plan"), case.get("body"), case.get("candidates"), receipts,
+                         comparison_receipt if prior else None, comparison, changed, removed]
                 computed = False
 
                 def adjudicate():
@@ -288,6 +397,9 @@ def run_muscle_judgments(repo, cases, *, request, knowledge_root, still_current,
                 entry["prior_report_id"] = prior_id if prior_kind == "report" else None
                 if prior_kind == "pretraining":
                     entry["prior_review_id"] = prior_id
+                entry["prior_comparison"] = comparison_receipt
+                if changed:
+                    entry["prior_original_changes"] = changed
                 if removed:
                     entry["prior_record_withdrawals"] = removed
                 entry["comparison_scope"] = comparison_scope

@@ -333,13 +333,22 @@
   }
   function muscleJudgmentReading(entries, historical=false) {
     if(!entries?.length)return '';
-    const priority=entries.find(row=>row.status==='completed');
+    const firstLegacy=entries.find(row=>row.status==='completed'&&!row.next_step?.reason);
     return `<section class="review-evidence" data-testid="muscle-judgment"><h3>部位表现研判</h3>
       ${entries.map(row=>{
         const step=row.next_step, candidate=row.candidate, original=row.personal_refs||{};
-        const recommendation=step&&row===priority?`<div data-testid="muscle-judgment-priority">
-          <p><strong>${historical?'原签发行动':'本场优先行动'}</strong> · ${esc(step.exercise)} · ${esc(step.condition)}</p>
+        const detailId=(kind,ref)=>`muscle-judgment-${kind}-${historical?'old-':''}${row.target_id}-${ref}`;
+        const label=historical?'原签发行动':entries.length>1&&step?.reason?'该部位优先行动':'本场优先行动';
+        const evidence=[...new Set([...(step?.reason_records||[]),...(step?.alternative_records||[]),
+          ...(step?.baseline_record_ref?[step.baseline_record_ref]:[])])];
+        const recommendation=step&&(step.reason||row===firstLegacy)?`<div data-testid="muscle-judgment-priority">
+          <p><strong>${label}</strong> · ${esc(step.exercise)} · ${esc(step.condition)}</p>
+          ${step.reason?`<p>${esc(step.reason)}</p>`:''}${step.alternative?`<p class="helper">${esc(step.alternative)}</p>`:''}
           <p class="helper">记录${esc(step.record)}。支持 · ${esc(step.would_support)}。削弱 · ${esc(step.would_weaken)}。</p>
+          ${evidence.length?`<details class="tight"><summary>定位行动原组</summary>${evidence.map(ref=>
+            button('judgment-detail',`${esc(original[ref]?.date||'')} ${esc(original[ref]?.exercise||'')} 原组`,
+              'quiet',`data-id="${esc(detailId('original',ref))}"`)).join('')}</details>`:''}
+          ${(step.reason_sources||[]).map(ref=>button('judgment-detail','核对观察方法','quiet',`data-id="${esc(detailId('source',ref))}"`)).join('')}
           ${candidate&&!historical?button('advice','查看原流程的可选安排','quiet',`data-id="${esc(candidate.instance_id)}"`):''}
         </div>`:'';
         const statements=(row.statements||[]).map(([label,item])=>`<p>${esc(label)} · ${esc(item.text)}</p>
@@ -349,14 +358,14 @@
             observation({reps:point.reps,duration_s:point.duration_s,distance_m:point.distance_m,load_value:point.load,
               load_unit:point.load_unit,rir:point.rir,rir_interval:point.rir_interval,rpe:point.rpe});
           const identity=point.id||(point.record_refs||[]).join('、');
-          return `<details id="muscle-judgment-original-${esc(row.target_id)}-${esc(ref)}" class="tight" data-testid="muscle-judgment-original" data-record-ref="${esc(identity)}">
+          return `<details id="${esc(detailId('original',ref))}" class="tight" data-testid="muscle-judgment-original" data-record-ref="${esc(identity)}">
             <summary>${esc(point.date||'')} · ${esc(point.exercise||point.metric||'记录')} · ${reading}</summary>
             <p class="helper evidence-refs">原记录 ${esc(identity)}${point.revision!=null?' · 修订 '+esc(point.revision):''}</p>
           </details>`;
         }).join('');
         const sources=(row.methods||[]).map(method=>{
           const source=row.sources?.[method.source]||{};
-          return `<details id="muscle-judgment-source-${esc(row.target_id)}-${esc(method.source)}" class="tight" data-testid="muscle-judgment-source"><summary>${esc(source.title||'已定位方法')}</summary>
+          return `<details id="${esc(detailId('source',method.source))}" class="tight" data-testid="muscle-judgment-source"><summary>${esc(source.title||'已定位方法')}</summary>
             <p>${esc(source.section_path||'')} · ${esc(method.text)}</p>
             ${source.status==='permitted'?`<p class="helper">${esc(source.text)}</p>`:'<p class="helper">当前许可限制了这段原文。</p>'}</details>`;
         }).join('');
@@ -658,6 +667,15 @@
   app.addEventListener('change',event=>{const el=event.target;if(el.matches('[data-catalog-equipment]')){ui.equipment=el.value;ui.offset=0;queryCatalog();}if(el.dataset.field||el.dataset.local)el.dispatchEvent(new Event('input',{bubbles:true}));});
   app.addEventListener('focusin',event=>{if(event.target.matches('input,textarea,select'))setTimeout(()=>event.target.scrollIntoView({block:'nearest'}),150);});
   app.addEventListener('click',event=>{const el=event.target.closest('[data-action]');if(!el||el.disabled)return;const a=el.dataset.action,id=el.dataset.id,s=current();
+    if(a==='judgment-detail'){
+      const detail=document.getElementById(id);
+      if(detail){
+        for(let panel=detail;panel;panel=panel.parentElement?.closest('details'))panel.open=true;
+        detail.querySelector('summary')?.focus({preventScroll:true});
+        detail.scrollIntoView({block:'nearest'});
+      }
+      return;
+    }
     if(pending?.command.action==='add_exercises'&&(a.startsWith('catalog-')||a==='close-catalog'||a==='favorite')){notice={kind:'pending',text:'正在添加动作，保存后会返回训练页。'};render();return;}
     if(a==='retry-failed'){if(!pending&&ui.failedCommand){pending={command:ui.failedCommand,started:Date.now(),options:{}};ui.failedCommand=null;retry();}return;}if(a==='dismiss'){notice=null;render();return;}if(a==='retry'){retry();return;}if(a==='completed-noop')return;
     if(a==='review-form-conflict'){begin('session',{session_id:sid()},{reviewForm:id});return;}

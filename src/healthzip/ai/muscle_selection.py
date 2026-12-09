@@ -1,5 +1,6 @@
 """Resolve model-selected comparisons into the existing frozen judgment format."""
 
+from .muscle_change import CHANGE_BASES, direction_change
 from .muscle_judgment import (
     _condition_signature,
     _descriptively_stable,
@@ -10,14 +11,17 @@ from .muscle_judgment import (
     _text,
     _validation,
 )
-from .muscle_selection_action import selection_action
+from .muscle_selection_action import selected_observation, selection_action
 
-_KEYS = ("evidence", "recent", "transition", "change", "sensitivity", "direction", "confidence",
+_KEYS = ("evidence", "recent", "transition", "change", "sensitivity", "direction", "confidence", "judgment_scope",
          "observe")
 _EVIDENCE_KEYS = ("comparison", "pattern", "weight", "method")
-_PATTERN_TEXT = {"up": "较晚的实绩高于较早记录", "down": "较晚的实绩低于较早记录",
-                 "steady": "多日实绩维持在相近水平", "mixed": "实绩在不同日期有升有降",
-                 "incomparable": "这段记录缺少可直接对照的一致条件"}
+_PATTERN_TEXT = {
+    "up": "末次实绩高于首次", "down": "末次实绩低于首次",
+    "continuous_up": "所引各训练日实绩连续上升", "continuous_down": "所引各训练日实绩连续下降",
+    "steady": "多日实绩维持在相近水平", "mixed": "所引训练日实绩有升有降",
+    "incomparable": "各实绩只适合按原条件分别核对",
+}
 _WEIGHT_TEXT = {"representative": "这是事先指定的代表动作", "matched": "这些记录的已知比较条件一致",
                 "order": "实际动作顺序发生变化，值得在原顺序复测",
                 "equipment": "器械或设置有变化，跨条件差异的解释有限",
@@ -38,10 +42,11 @@ _WEIGHT_TOPICS = {
     "order": {"order"}, "equipment": {"specificity", "representation"}, "effort": {"effort"},
     "limited": set(_METHOD_TEXT),
 }
-_CHANGE_TEXT = {"unchanged": "新实绩仍与此前判断相符", "strengthened": "本次证据加强了此前的判断",
-                "weakened": "本次证据降低了此前判断的把握", "reversed": "本次证据使判断方向改变",
-                "incomparable": "新旧判断的证据目前难以直接比较"}
-_DIRECTION_TEXT = {"improving": "倾向改善", "stable": "大致持平", "declining": "倾向退步", "indeterminate": "暂无法判定"}
+_DIRECTION_SUPPORT = {
+    "improving": {"up", "continuous_up"},
+    "declining": {"down", "continuous_down"},
+    "stable": {"steady"},
+}
 _MEASURE_LABELS = {"reps": "次", "repetitions": "次", "s": "秒", "sec": "秒", "seconds": "秒",
                    "m": "米", "meter": "米", "meters": "米"}
 
@@ -56,23 +61,41 @@ def _varies(rows, field):
     return bool(present) and any(value != present[0] for value in present[1:])
 
 
+_CONDITION_FIELDS = ("mode", "unit", "load", "load_unit", "load_basis", "normalized_load", "normalized_unit",
+                     "set_position", "exercise_position", "prior_completed_work_sets", "rir", "rir_interval",
+                     "rpe", "rpe_scale", "rest_seconds")
+
+
 def _same_conditions(rows):
-    return (bool(_condition_signature(rows[0])) and
-            all(_condition_signature(row) == _condition_signature(rows[0]) for row in rows) and
-            not any(_varies(rows, field) for field in ("load", "load_unit", "set_position", "exercise_position",
-                                                       "prior_completed_work_sets", "rir", "rir_interval", "rpe")))
+    signature = _condition_signature(rows[0])
+    return (bool(signature) and all(_condition_signature(row) == signature for row in rows)
+            and not any(_varies(rows, field) for field in _CONDITION_FIELDS)
+            and not any(row.get("set_position") is None for row in rows))
 
 
 def _observations(rows):
-    """One representative value per dated exercise session, even with repeated groups."""
+    """Select one original per local date, preserving the order of distinct sessions."""
     days = {}
     for row in rows:
         if row.get("date") and row.get("session_id") and row.get("comparison_eligible") and _number(row.get("value")):
             days.setdefault(row["date"], row)
-    observations = list(days.values())
+    observations = [days[day] for day in sorted(days)]
     if len({row["session_id"] for row in observations}) != len(observations):
         return []
     return observations
+
+
+class InvalidComparison(ValueError):
+    """An assertion about a particular set of frozen originals failed."""
+
+    def __init__(self, comparison, assertion, rows, allowed):
+        super().__init__("assertion_conflicts_with_original_sets")
+        self.receipt = {
+            "comparison": comparison,
+            "assertion": assertion,
+            "allowed_patterns": allowed,
+            "originals": [{key: row.get(key) for key in ("id", "revision", "date", "value", "unit")} for row in rows],
+        }
 
 
 def _pattern_matches(pattern, rows, observed, matched):
@@ -88,8 +111,14 @@ def _pattern_matches(pattern, rows, observed, matched):
         return values[-1] > values[0]
     if pattern == "down":
         return values[-1] < values[0]
-    if pattern == "mixed":
+    if pattern in ("mixed", "continuous_up", "continuous_down"):
+        if len(values) < 3:
+            return False
         changes = [current - previous for previous, current in zip(values, values[1:])]
+        if pattern == "continuous_up":
+            return matched and min(changes) > 0
+        if pattern == "continuous_down":
+            return matched and max(changes) < 0
         return min(changes) < 0 < max(changes)
     same_day = {row["date"]: [row] for row in observed}
     return pattern == "steady" and matched and _descriptively_stable(same_day)
@@ -132,7 +161,7 @@ def _sample_refs(refs, cap):
     return [refs[index * (len(refs) - 1) // (cap - 1)] for index in range(cap)]
 
 
-def _evidence(item, choices, records, methods, companions):
+def _evidence(item, choices, comparisons, records, methods, companions):
     if not _has_fields(item, _EVIDENCE_KEYS):
         return None
     comparison, pattern, weight, method = (item[key] for key in _EVIDENCE_KEYS)
@@ -148,11 +177,43 @@ def _evidence(item, choices, records, methods, companions):
         return None
     options = selection_weight_options(rows)
     matched = options["matched"]
-    if pattern not in options["patterns"] or weight not in options["weights"]:
+    # Enforce the same selectable scope as the outbound schema even when a
+    # provider accepts an unconstrained JSON object.
+    allowed = comparisons[comparison]["pattern_options"]
+    if pattern not in allowed or pattern not in options["patterns"]:
+        raise InvalidComparison(comparison, pattern, rows, allowed)
+    if weight not in options["weights"]:
         return None
+    observed = _observations(rows)
+    points = observed if pattern != "incomparable" else rows
+    proof = _comparison_receipt(pattern, comparisons[comparison]["scope"], points)
     text = f"{_label(rows[0])}，{_PATTERN_TEXT[pattern]}。{_WEIGHT_TEXT[weight]}。"
     return {"pattern": pattern, "matched": matched, "weight": weight, "points": list(refs),
-            "statement": {"text": text, "records": _sample_refs(refs, 12), "sources": companions[method]}}
+            "proof": proof, "statement": {"text": text, "records": _sample_refs(refs, 12), "sources": companions[method]}}
+
+
+def _comparison_receipt(pattern, scope, rows):
+    identity = ("id", "revision", "source_event_id", "date", "session_id", "value", "unit", "mode", "load",
+                "load_unit", "load_basis", "normalized_load", "normalized_unit", "set_position",
+                "exercise_position", "prior_completed_work_sets", "condition", "rir", "rir_interval",
+                "rpe", "rpe_scale", "rest_seconds")
+    return {"pattern": pattern, "scope": scope, "exercise_id": rows[0]["exercise_id"],
+            "originals": [{key: row.get(key) for key in identity} for row in rows]}
+
+
+def _observed_conditions(rows):
+    notes = []
+    rir = [row.get("rir") for row in rows]
+    rest = [row.get("rest_seconds") for row in rows]
+    if any(value is None for value in rir):
+        notes.append("部分或全部实绩的实际 RIR 未记录")
+    elif len(set(rir)) == 1:
+        notes.append(f"所引实绩的实际 RIR 均为 {rir[0]:g}")
+    if any(value is None for value in rest):
+        notes.append("部分或全部休息时长未知")
+    elif len(set(rest)) == 1:
+        notes.append(f"所引实绩的休息时长均为 {rest[0]:g} 秒")
+    return "。".join(notes) + "。" if notes else ""
 
 
 def _recent_statement(aliases, recent, records):
@@ -190,47 +251,91 @@ def _transition_statement(transition, records, kind, suggested):
     if not dates[0] < dates[1] < dates[2] or not _same_conditions(rows):
         raise ValueError("selection_transition_dates_or_conditions")
     description = "先升后降" if transition["kind"] == "peak" else "先降后升"
-    return {"text": f"{_label(rows[0])}在本月同条件记录中{description}。", "records": points, "sources": []}
+    return {"text": f"{_label(rows[0])}在本月所引的可比实绩中{description}。", "records": points, "sources": []}
 
 
-def _change_statement(change, prior, records, new_aliases, summary, direction):
+def _restored_order_evidence(ref, records):
+    """Find local originals on either side of a real order change and return."""
+    current = records[ref]
+    position = current.get("exercise_position")
+    if position is None or not current.get("comparison_eligible"):
+        return None
+    rows = sorted(((alias, row) for alias, row in records.items()
+                   if row.get("date") and row["date"] < current["date"] and row.get("comparison_eligible")
+                   and row.get("exercise_id") == current.get("exercise_id")
+                   and _condition_signature(row) == _condition_signature(current)
+                   and row.get("exercise_position") is not None),
+                  key=lambda item: item[1]["date"])
+    shifted = next(((alias, row) for alias, row in reversed(rows) if row["exercise_position"] != position), None)
+    if shifted is None:
+        return None
+    for alias, earlier in reversed(rows):
+        if earlier["date"] < shifted[1]["date"] and _same_conditions([earlier, current]):
+            if all(_number(row.get("value")) for row in (earlier, shifted[1], current)):
+                return [alias, shifted[0], ref]
+    return None
+
+
+def _change_statement(change, prior, records, new_aliases, summary, direction, confidence, scope, exercise_ids):
     if change is None:
         return None
-    if not _has_fields(change, ("status", "original")) or change["status"] not in _CHANGE_TEXT:
+    if (not prior or not _has_fields(change, ("basis", "original")) or change["basis"] not in CHANGE_BASES):
         raise ValueError("selection_change")
-    ref = change["original"]
-    if (ref is not None and ref not in records) or (new_aliases and ref not in new_aliases):
-        raise ValueError("selection_change_original")
-    if ref is not None and not new_aliases:
+    ref, basis = change["original"], change["basis"]
+    refs = [ref] if ref else summary["records"]
+    if new_aliases:
+        if ref not in new_aliases:
+            raise ValueError("selection_change_original")
+        if basis == "new_observations":
+            text = "本次判断纳入新增或更正的这组实绩。"
+        elif basis in ("condition_explanation_weakened", "condition_explanation_supported"):
+            refs = _restored_order_evidence(ref, records)
+            if not refs:
+                raise ValueError("selection_change_order_evidence")
+            initial, shifted, current = (records[alias]["value"] for alias in refs)
+            matches = initial == current
+            if initial == shifted or matches != (basis == "condition_explanation_supported"):
+                raise ValueError("selection_change_order_pattern")
+            text = ("恢复原顺序后，所引实绩回到原水平。顺序值得继续观察。" if matches else
+                    "恢复原顺序后，所引实绩仍与原水平不同。仅凭顺序难以解释这次差异。")
+        else:
+            raise ValueError("selection_change_basis")
+    elif ref is not None:
         raise ValueError("selection_change_original_not_new")
-    if not prior:
-        raise ValueError("selection_change_without_prior")
-    status = change["status"]
-    text = _CHANGE_TEXT[status]
-    if ref is None and status == "unchanged":
-        text = "这次按当前时间范围重看实绩，方向与此前相同"
-    if ref is None and not prior.get("withdrawn_inputs"):
-        text += "。所引组均已出现在此前输入中"
-    if prior.get("direction") in _DIRECTION_TEXT and direction in _DIRECTION_TEXT and prior["direction"] != direction:
-        text += f"。此前为{_DIRECTION_TEXT[prior['direction']]}，本次为{_DIRECTION_TEXT[direction]}"
-    return {"status": change["status"], "statement": {"text": text, "records": [ref] if ref else summary["records"],
-                                                       "sources": []}}
+    elif prior.get("withdrawn_inputs") and basis == "revised_coverage":
+        text = "更正或撤回改变了可用记录的覆盖，以下为当前仍有效的依据。"
+    elif basis == "different_window":
+        text = "按本次观察窗口重新核对已知实绩。"
+    else:
+        raise ValueError("selection_change_basis")
+    return {**direction_change(prior, direction, confidence, scope=scope, exercise_ids=exercise_ids), "model_basis": basis,
+            "statement": {"text": text, "records": refs, "sources": []}}
 
 
-def _local_reading(result, records, response):
+def _local_reading(result, records, response, observation):
     """Attach original values only after all model-selected evidence passes the gate."""
     exception = next(iter(result["counterevidence"]), None)
-    groups = [*result["support"], *result["counterevidence"]]
-    for statement in groups:
+    groups = [*result["support"], *result["context_evidence"], *result["counterevidence"]]
+    selected = response["evidence"]
+    selected_comparisons = [selected["primary"], *selected["secondary"]]
+    if selected["exception"]:
+        selected_comparisons.append(selected["exception"])
+    for statement, item in zip(groups, selected_comparisons, strict=True):
+        rows = result["verified_comparisons"][item["comparison"]]["originals"]
+        statement["text"] += _observed_conditions(rows)
         if statement is exception:
             weight = response["evidence"]["exception"]["weight"]
             if note := _condition_reading([records[ref] for ref in statement["records"]], weight):
                 statement["text"] += note
                 continue
-        first, last = (records[ref] for ref in (statement["records"][0], statement["records"][-1]))
-        readings = [_reading(first), _reading(last)]
+        readings = [_reading(rows[0]), _reading(rows[-1])]
         if all(readings) and readings[0] != readings[1]:
             statement["text"] += f"原组对照为{readings[0]}和{readings[1]}。"
+    # The user-facing summary uses the same rendered observation as the
+    # support panel and Markdown. The model's role is the choice of evidence.
+    result["summary"]["text"] = result["support"][0]["text"]
+    if exception:
+        result["summary"]["text"] += "另有反向或条件受限的实绩，见反证。"
     if result.get("recent"):
         recent = result["recent"]
         facts = [f"{_label(row)} {reading}" for ref in recent["records"] if (reading := _reading(row := records[ref]))]
@@ -244,14 +349,14 @@ def _local_reading(result, records, response):
         if original := (response.get("change") or {}).get("original"):
             row = records[original]
             if reading := _reading(row):
-                change["statement"]["text"] += f"。新增或更正的参照为{_label(row)} {reading}。"
-    if baseline := response["observe"]["baseline"]:
+                change["statement"]["text"] += f"新增或更正的参照为{_label(row)} {reading}。"
+    if baseline := observation["baseline"]:
         original = records[baseline]
         result["personal_refs"][baseline] = original
         result["next_step"]["baseline_record_ref"] = baseline
         sentence = f"参照 {original['date']} 的实际训练。"
         position = original.get("exercise_position")
-        if response["observe"]["focus"] == "order" and type(position) is int and position >= 0:
+        if observation["focus"] == "order" and type(position) is int and position >= 0:
             sentence = f"参照 {original['date']} 的实际动作顺序，当时排在第 {position + 1} 项。"
         result["next_step"]["condition"] += sentence
 
@@ -291,7 +396,7 @@ def _reading(row):
     return None
 
 
-def _selected_evidence(raw, choices, records, sources, companions, exception_weights):
+def _selected_evidence(raw, choices, comparisons, records, sources, companions, exception_weights):
     if not _has_fields(raw, ("primary", "secondary", "exception")) or not isinstance(raw["secondary"], list):
         raise ValueError("selection_evidence_roles")
     if len(raw["secondary"]) > 1:
@@ -301,7 +406,7 @@ def _selected_evidence(raw, choices, records, sources, companions, exception_wei
         selected.append(raw["exception"])
     evidence = {}
     for item in selected:
-        choice = _evidence(item, choices, records, sources, companions)
+        choice = _evidence(item, choices, comparisons, records, sources, companions)
         if choice is None or item["comparison"] in evidence:
             raise ValueError("selection_invalid_or_repeated_comparison")
         evidence[item["comparison"]] = choice
@@ -318,12 +423,13 @@ def _selected_evidence(raw, choices, records, sources, companions, exception_wei
     return evidence, support, counter
 
 
-def resolve_selection(response, *, choices, comparisons, exception_weights, primary_options, order_probes,
+def resolve_selection(response, *, choices, comparisons, exception_weights, primary_options, action_options,
+                      observation_options,
                       records, sources, actions, candidates, prior, excerpts, companions, kind, new_aliases,
                       recent_aliases):
     if not _has_fields(response, _KEYS):
         return None
-    evidence, support, counter = _selected_evidence(response["evidence"], choices, records, sources, companions,
+    evidence, support, counter = _selected_evidence(response["evidence"], choices, comparisons, records, sources, companions,
                                                     exception_weights)
     primary = response["evidence"]["primary"]["comparison"]
     if primary not in primary_options:
@@ -334,12 +440,19 @@ def resolve_selection(response, *, choices, comparisons, exception_weights, prim
     if response["sensitivity"] not in evidence:
         return None
     direction = response["direction"]
+    scope = response["judgment_scope"]
+    # The model can explicitly limit its direction to the primary action. An
+    # auxiliary observation still appears, with its own verified scope.
+    context_evidence = support[1:] if scope == "single_action" else []
+    if context_evidence:
+        support = support[:1]
     if direction in ("improving", "declining", "stable"):
-        required = {"improving": "up", "declining": "down", "stable": "steady"}[direction]
-        if (support[0]["pattern"] != required or any(not item["matched"] or item["pattern"] not in (required, "steady")
-                                                      for item in support)):
-            return None
-        if any(item["matched"] and item["pattern"] == required and item["weight"] != "limited" for item in counter):
+        required = _DIRECTION_SUPPORT[direction]
+        if support[0]["pattern"] not in required or not support[0]["matched"]:
+            comparison = response["evidence"]["primary"]["comparison"]
+            rows = [records[ref] for ref in choices[comparison]]
+            raise InvalidComparison(comparison, direction, rows, comparisons[comparison]["pattern_options"])
+        if any(not item["matched"] or item["pattern"] not in required | {"steady"} for item in support):
             return None
     lead = (support or counter)[0]["statement"]
     summary_refs = list(dict.fromkeys(ref for item in (support or counter) for ref in _sample_refs(item["points"], 3)))
@@ -349,44 +462,38 @@ def resolve_selection(response, *, choices, comparisons, exception_weights, prim
     adjustment = evidence[response["sensitivity"]]["statement"]
     sensitivity = {**adjustment, "text": "改变观察范围后，需要重新核对这项比较的证据和适用条件。"}
     methods_used = list(dict.fromkeys(ref for item in evidence.values() for ref in item["statement"]["sources"]))
-    action = selection_action(response["observe"], records, actions, candidates)
-    if action is None:
+    observation = selected_observation(response["observe"], observation_options)
+    selected_action = selection_action(observation, records, actions, candidates, options=action_options,
+                                       choices=choices, methods=sources, companions=companions, entry=kind)
+    if selected_action is None:
         return None
-    exception = response["evidence"]["exception"]
-    if order_probes:
-        if not exception or exception["weight"] != "order":
-            return None
-        probe = order_probes.get(exception["comparison"], {}).get(action["action_ref"])
-        if (not probe or response["observe"]["focus"] != "order"
-                or response["observe"]["baseline"] not in probe["baseline_options"]
-                or (response["change"] or {}).get("original") != probe["new_original"]
-                or probe["new_original"] not in response["recent"]):
-            return None
-    if response["observe"]["focus"] == "order":
-        plan = actions[action["action_ref"]]
-        exercise = plan.get("exercise_id")
-        matching = [row for row in records.values() if row.get("exercise_id") == exercise]
-        if kind == "pretraining":
-            setup = _condition_signature(plan)
-            if not setup or _condition_signature(records[response["observe"]["baseline"]]) != setup:
-                return None
-            matching = [row for row in matching if _condition_signature(row) == setup]
-        if not selection_order_focus_available(matching):
-            return None
+    action, context = selected_action
     supported = {records[ref]["exercise_id"] for item in support for ref in item["points"]
                  if records[ref].get("comparison_eligible")}
-    scope = "target_tasks" if len(supported) > 1 else "single_action" if supported else "insufficient"
-    legacy = {"direction": direction, "confidence": response["confidence"], "judgment_scope": scope}
-    legacy.update(summary=summary, support=[item["statement"] for item in support],
+    if (scope == "target_tasks" and len(supported) != 2
+            or scope == "single_action" and len(supported) != 1):
+        return None
+    published = {"direction": direction, "confidence": response["confidence"], "judgment_scope": scope}
+    published.update(summary=summary, support=[item["statement"] for item in support],
                   counterevidence=[item["statement"] for item in counter], sensitivity=sensitivity,
+                  context_evidence=[item["statement"] for item in context_evidence],
                   methods=[{"source": ref, "text": _METHOD_TEXT[sources[ref]["claims"][0]["topic"]]} for ref in methods_used],
                   recent=_recent_statement(response["recent"], recent_aliases, records),
                   transition=_transition_statement(response["transition"], records, kind, suggested),
-                  change=_change_statement(response["change"], prior, records, new_aliases, summary, direction),
+                  change=_change_statement(response["change"], prior, records, new_aliases, summary, direction, response["confidence"],
+                                           scope, supported),
                   next_step=action)
-    result = _validation(legacy, records=records, sources=sources, actions=actions, candidates=candidates, prior=prior,
+    result = _validation(published, records=records, sources=sources, actions=actions, candidates=candidates, prior=prior,
                          excerpts=excerpts, companions=companions, kind=kind, new_aliases=new_aliases)
     if result is not None:
         result["selection_comparisons"] = {ref: choice["points"] for ref, choice in evidence.items()}
-        _local_reading(result, records, response)
+        result["verified_comparisons"] = {ref: choice["proof"] for ref, choice in evidence.items()}
+        result["next_step"].update(context)
+        for ref in dict.fromkeys((*context["reason_records"], *context.get("alternative_records", ()))):
+            result["personal_refs"][ref] = records[ref]
+        for ref in context["reason_sources"]:
+            if ref not in result["source_refs"]:
+                result["source_refs"][ref] = sources[ref]
+                result["methods"].append({"source": ref, "text": _METHOD_TEXT[sources[ref]["claims"][0]["topic"]]})
+        _local_reading(result, records, response, observation)
     return result

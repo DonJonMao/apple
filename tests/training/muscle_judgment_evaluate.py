@@ -98,6 +98,9 @@ def _references(result):
     assertions = {name: [_as_object(result.get(name))] for name in ("summary", "recent", "transition", "sensitivity")}
     assertions.update({name: _as_objects(result.get(name)) for name in ("support", "counterevidence")})
     assertions["change"] = [change]
+    step = _as_object(result.get("next_step"))
+    assertions["action_reason"] = [{"records": step.get("reason_records"), "sources": step.get("reason_sources")}]
+    assertions["alternative"] = [{"records": step.get("alternative_records")}]
     return {name: {axis: set().union(*[_as_refs(row.get(axis)) for row in statements])
                    for axis in ("records", "sources")} for name, statements in assertions.items()}
 
@@ -177,14 +180,22 @@ def _fixture_checks(case, stage, released, packet):
     if entry == "pretraining":
         exercise = _as_object(step.get("exercise"))
         checks["action_comes_from_current_plan"] = exercise.get("applicability") == "included_in_current_plan"
-        prior = _as_object(packet.get("case", {}).get("prior_judgment"))
+        prior = _as_object(facts.get("prior_judgment"))
         if prior.get("new_records"):
             checks["change_cites_new_actual"] = bool(_as_refs(prior["new_records"]) & refs["change"]["records"])
+        if step.get("reason") and (options := facts.get("action_options")):
+            action_ref = step.get("action_ref")
+            checks["selected_action_reason_has_known_references"] = (action_ref in options
+                and refs["action_reason"]["records"] <= set(records) and refs["action_reason"]["sources"] <= set(sources))
+            if alternative := step.get("alternative_action_ref"):
+                checks["alternative_is_a_different_planned_action"] = (alternative != action_ref
+                    and options.get(alternative, {}).get("applicability") == "included_in_current_plan"
+                    and refs["alternative"]["records"] <= set(records))
         if case in {"J07-J13", "J07-reversal"}:
-            checks["action_targets_the_incline_exception"] = exercise.get("exercise_id") == INCLINE
             checks["records_repetitions_and_an_effort_measure"] = {"reps", "rir"} <= _as_refs(step.get("record"))
             if incline_id := stage.get("new_incline_actual_id"):
-                observed = refs["recent"]["records"] | refs["support"]["records"] | refs["change"]["records"]
+                observed = set().union(*(refs[role]["records"] for role in (
+                    "recent", "support", "counterevidence", "change", "action_reason", "alternative")))
                 checks["cites_recent_restored_order_incline"] = any(records[ref].get("id") == incline_id for ref in observed)
     if entry == "followup-month":
         checks["later_change_is_reversal"] = _as_object(released.get("change")).get("status") == "reversed"
@@ -225,8 +236,16 @@ def _raw_notes(raw, packet):
                              "role": row.get("role"), "pattern": row.get("pattern"), "weight": row.get("weight"),
                              "method_known": isinstance(row.get("method"), str) and row["method"] in sources})
         observed = _as_object(raw.get("observe"))
-        notes.update(selection_evidence=selected, selected_action=observed.get("action_ref"),
-                     selected_action_focus=observed.get("focus"), selected_action_baseline=observed.get("baseline"),
+        offerings = packet["case"].get("observation_options", {})
+        choice = observed.get("choice")
+        option = offerings.get(choice, {}) if isinstance(choice, str) else observed
+        alternative = observed.get("alternative")
+        if isinstance(alternative, str):
+            alternative = offerings.get(alternative)
+        notes.update(selection_evidence=selected, selected_action=option.get("action_ref"), selected_action_choice=choice,
+                     selected_action_focus=option.get("focus"), selected_action_baseline=option.get("baseline"),
+                     selected_action_reason=option.get("reason"), selected_action_method=option.get("method"),
+                     selected_action_alternative=alternative, selected_change=raw.get("change"),
                      selected_recent=sorted(_as_refs(raw.get("recent"))))
         return notes
     if packet:

@@ -2,6 +2,7 @@
 import json
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
+from contextvars import ContextVar
 from datetime import datetime, timedelta
 from threading import Event
 from urllib.error import URLError
@@ -13,6 +14,7 @@ from healthzip.ai.consent import NetworkConsent
 from healthzip.ai.muscle_judgment import MuscleJudgmentClient
 from healthzip.db.repository import Repository
 from healthzip.knowledge import KnowledgeWorkbench
+from healthzip.science.contracts import instant
 from healthzip.training import session_review
 from healthzip.training.semantics import timestamp
 from healthzip.training.service import TrainingError, TrainingService
@@ -45,6 +47,15 @@ from tests.muscle_judgment_fixture import (
 from tests.muscle_judgment_knowledge_fixture import ENDPOINT, seed_muscle_judgment_knowledge
 from tests.muscle_judgment_model_fixture import controlled_response
 
+_SIGNED_AT = ContextVar("test_report_signed_at", default=None)
+
+
+class _ReportClock(datetime):
+    @classmethod
+    def now(cls, tz=None):
+        signed_at = _SIGNED_AT.get()
+        return datetime.now(tz) if signed_at is None else instant(signed_at).astimezone(tz)
+
 
 @pytest.fixture
 def seeded(tmp_path, monkeypatch):
@@ -64,6 +75,7 @@ def seeded(tmp_path, monkeypatch):
         seed_muscle_judgment_knowledge(knowledge)
     monkeypatch.setattr("healthzip.knowledge.KnowledgeWorkbench",
                         lambda root, **kwargs: KnowledgeWorkbench(root, environment_kind="synthetic_test", **kwargs))
+    monkeypatch.setattr("healthzip.workflows.period_report.datetime", _ReportClock)
     with closing(Repository(database)) as repo:
         fixture = seed_judgment_user(repo)
     return database, knowledge, fixture
@@ -75,13 +87,17 @@ def _runtime(transport, *, consent=None):
     return JudgmentRequest(client, consent.grant())
 
 
-def _make_report(seeded, request, *, period="week", identity=None):
+def _make_report(seeded, request, *, period="week", identity=None, signed_at=None):
     database, knowledge, _ = seeded
     cutoff = WEEK_CUTOFF if period == "week" else MONTH_CUTOFF
-    with closing(Repository(database)) as repo:
-        result = create_report(repo, {"cutoff_time": cutoff, "timezone": ZONE}, period=period,
-            knowledge_root=knowledge, judgment_request=request, request_id=identity)
-        return result, read_muscle_judgment(repo, result, CHEST)
+    token = _SIGNED_AT.set(signed_at or cutoff)
+    try:
+        with closing(Repository(database)) as repo:
+            result = create_report(repo, {"cutoff_time": cutoff, "timezone": ZONE}, period=period,
+                knowledge_root=knowledge, judgment_request=request, request_id=identity)
+            return result, read_muscle_judgment(repo, result, CHEST)
+    finally:
+        _SIGNED_AT.reset(token)
 
 
 def _new_review(seeded, monkeypatch, runtime, *, target=CHEST, request_id="strict-pretraining", at=SESSION_CUTOFF):
@@ -150,7 +166,7 @@ def test_comparison_follows_latest_evidence_cutoff_and_earlier_signed_pretrainin
     runtime = _runtime(answer)
     database, _, _ = seeded
     november, monthly = _make_report(seeded, runtime, period="month", identity="newer-cutoff-first")
-    _, weekly = _make_report(seeded, runtime, identity="older-cutoff-last")
+    _, weekly = _make_report(seeded, runtime, identity="older-cutoff-last", signed_at="2026-12-01T00:00:00+08:00")
     assert monthly["status"] == weekly["status"] == "completed"
 
     draft, capture = _new_review(seeded, monkeypatch, runtime)
@@ -171,6 +187,22 @@ def test_comparison_follows_latest_evidence_cutoff_and_earlier_signed_pretrainin
         assert judgment["status"] == "completed"
         assert judgment["prior_report_id"] is None and judgment["prior_review_id"] == first["review_id"]
         assert judgment["change"]["status"] == "unchanged"
+
+    cutoff = "2026-12-05T17:00:00+08:00"
+    token = _SIGNED_AT.set(cutoff)
+    try:
+        with closing(Repository(database)) as repo:
+            added = append_judgment_followup(repo, day="2026-12-04")
+            report = create_report(repo, {"cutoff_time": cutoff, "timezone": ZONE}, period="month",
+                                   knowledge_root=seeded[1], judgment_request=runtime, request_id="month-after-review")
+            month = read_muscle_judgment(repo, report, CHEST)
+    finally:
+        _SIGNED_AT.reset(token)
+    assert month["status"] == "completed"
+    assert month["prior_review_id"] == second["review_id"]
+    assert month["prior_comparison"]["period"] == "pretraining"
+    assert {row["set_uuid"] for row in added.values()} == {
+        row["set_uuid"] for row in month["prior_original_changes"] if row["change_kind"] == "new"}
 
 
 def test_withdrawn_original_is_explained_without_forwarding_as_evidence(seeded, monkeypatch):
@@ -208,7 +240,7 @@ def test_late_same_window_actuals_and_corrections_respect_signed_cutoffs(seeded,
 
     def transport(_endpoint, _config, request, _timeout):
         calls.append(request)
-        return _checked(request)
+        return _checked(request, direction="indeterminate")
 
     runtime = _runtime(transport)
     database, knowledge, fixture = seeded
@@ -281,7 +313,8 @@ def test_late_same_window_actuals_and_corrections_respect_signed_cutoffs(seeded,
         first, second = [future.result(timeout=90) for future in futures]
     revised, after = first
     assert revised["report_id"] == second[0]["report_id"] != later["report_id"]
-    assert all(row["status"] == "completed" for row in after.values())
+    assert all(row["status"] == "completed" for row in after.values()), {
+        target: (row.get("reason_code"), row.get("audit", {}).get("fact_conflict")) for target, row in after.items()}
     assert len(calls) == 5 and after[BACK]["input_record_refs"] == before[BACK]["input_record_refs"]
     assert after[BACK]["audit"]["cache_hit"] and after[BACK]["audit"]["model_calls"] == 0
     assert all(row["id"] != orphan["set_uuid"] for row in after[BACK]["input_record_refs"].values())
@@ -325,6 +358,21 @@ def test_request_single_flight_replays_one_report_and_isolates_denied_session(se
     denied_result, entry = _make_report(seeded, denied, identity="same-cutoff-denied-browser")
     assert entry["status"] == "unavailable" and "direction" not in entry
     assert denied_result["report_id"] != reports[0][0]["report_id"] and len(calls) == 1
+
+
+def test_duplicate_failed_provider_reply_freezes_one_result(seeded):
+    calls = []
+
+    def offline(_endpoint, _config, request, _timeout):
+        calls.append(request)
+        raise URLError("controlled provider unavailable")
+
+    runtime = _runtime(offline)
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        repeated = [pool.submit(_make_report, seeded, runtime, identity="single-offline-report") for _ in range(2)]
+        first, second = [future.result(timeout=90) for future in repeated]
+    assert first == second
+    assert first[1]["status"] == "unavailable" and len(calls) == 1
 
 
 def test_auth_revoked_before_send_and_after_return_cannot_be_reanimated(seeded):

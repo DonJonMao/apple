@@ -4,7 +4,83 @@ from __future__ import annotations
 
 from datetime import date
 
-_FIELDS = frozenset(("action_ref", "kind", "record", "focus", "baseline", "candidate_ref"))
+_FIELDS = frozenset(("action_ref", "kind", "record", "focus", "baseline", "candidate_ref", "reason", "alternative", "method"))
+_REASON_READING = {
+    "matched_difference": "可比实绩存在差异，今天可核对相同条件下是否重现。",
+    "matched_stability": "所引可比实绩相近，继续记录可检验这一观察能否维持。",
+    "restored_difference": "恢复计划位置后仍出现与此前同位置实绩的差异，单凭位置变化不足以解释，仍值得同条件复测。",
+    "restored_reference": "恢复计划位置后，所引实绩回到较早同位置记录的水平。",
+    "order_difference": "同一器械和设置有不同动作顺序的实绩，今天可核对原位置下的结果。",
+    "limited_comparison": "既往记录仍有可比性限制，补齐执行条件后再判断。",
+    "measure_on_plan": "沿用原安排并收集今天的实际记录，再判断是否有可比变化。",
+    "existing_candidate": "本次已有可核对的单组候选，先检查作用组和适用条件，再决定是否确认。",
+}
+
+
+def action_reason_methods(code, topics):
+    if code in {"measure_on_plan", "existing_candidate"}:
+        return [None]
+    applicable = ({"order"} if code in {"order_difference", "restored_difference", "restored_reference"}
+                  else {"specificity", "reliability"})
+    return [ref for ref, topic in topics.items() if topic in applicable]
+
+
+def observation_options(case, comparisons, records):
+    """Offer coherent observation identities before the model chooses its priorities."""
+    options = {}
+    pretraining = case["entry"] == "pretraining"
+    for ref, action in case["action_options"].items():
+        if pretraining and action.get("applicability") != "included_in_current_plan":
+            continue
+        fields = [action.get("result_field") or "reps", "rir", "exercise_position"]
+
+        def add(reason, kind, focus, baseline, candidate=None):
+            key = f"V{len(options) + 1}"
+            options[key] = {"action_ref": ref, "kind": kind, "focus": focus, "baseline": baseline,
+                            "record": [*fields, "equipment", "settings"] if focus == "conditions" else fields,
+                            "candidate_ref": candidate, "reason": {key: reason[key] for key in ("code", "comparison")},
+                            "method": reason["method_options"][0]}
+
+        def latest(members):
+            return max(members, key=lambda original: records[original]["date"], default=None)
+
+        for reason in action["reason_options"]:
+            code = reason["code"]
+            points = comparisons.get(reason["comparison"], ())
+            baseline = latest(original for original in action["baseline_options"] if original in points)
+            if code == "measure_on_plan":
+                add(reason, "retain_plan", "conditions", None)
+            elif code == "existing_candidate":
+                for candidate, data in case["numeric_options"].items():
+                    if data["action"] == ref:
+                        add(reason, "review_existing_candidate", "repeatability", latest(action["baseline_options"]),
+                            candidate)
+            elif code == "limited_comparison" or baseline is None:
+                add(reason, "record_missing_condition", "conditions", baseline)
+            elif code in {"restored_difference", "restored_reference", "order_difference"}:
+                baseline = latest(original for original in action["order_baseline_options"] if original in points)
+                if baseline:
+                    add(reason, "repeat_original_conditions", "order", baseline)
+            else:
+                add(reason, "repeat_original_conditions", "repeatability", baseline)
+                if pretraining and code == "matched_difference":
+                    add(reason, "record_missing_condition", "effort", baseline)
+    return options
+
+
+def selected_observation(choice, options):
+    if not isinstance(choice, dict) or set(choice) != {"choice", "alternative"}:
+        return None
+    ref, alternate_ref = choice["choice"], choice["alternative"]
+    if not isinstance(ref, str) or ref not in options:
+        return None
+    alternative = None
+    if alternate_ref is not None:
+        if not isinstance(alternate_ref, str) or alternate_ref not in options:
+            return None
+        alternate = options[alternate_ref]
+        alternative = {"action_ref": alternate["action_ref"], **alternate["reason"]}
+    return {**options[ref], "alternative": alternative}
 _OBSERVATIONS = {
     "order": (
         "在计划允许时按参照原组的动作顺序复测，沿用相同器械和设置。",
@@ -21,8 +97,8 @@ _OBSERVATIONS = {
     "repeatability": (
         "沿用可比记录中的器械、设置、组位和执行方式复测。",
         "记录相同执行条件下的实际表现。",
-        "同条件复测重现先前裁决所依据的表现。",
-        "同条件复测出现与先前裁决不一致的表现。",
+        "同条件复测重现所引训练实绩的表现。",
+        "同条件复测出现与所引训练实绩不同的表现。",
     ),
     "conditions": (
         "沿用可核对的器械和设置，补记仍缺失的动作条件。",
@@ -31,6 +107,16 @@ _OBSERVATIONS = {
         "条件相符的记录出现与先前判断不一致的表现。",
     ),
 }
+_RESULT_CHECK = {
+    "matched_difference": ("保持相同器械、设置和组位时，再次出现近期实绩差异。",
+                           "条件一致时，表现回到较早记录的水平。"),
+    "restored_difference": ("保持原位置和可比条件时，再次出现近期实绩差异。",
+                            "保持原位置和可比条件时，表现回到较早记录的水平。"),
+    "restored_reference": ("继续以原位置和可比条件训练，仍达到较早记录的水平。",
+                           "继续以原位置训练时，实绩再次出现差异。"),
+    "measure_on_plan": ("补齐条件后，后续训练能与这次在同器械和组位比较。",
+                        "后续仍缺少关键条件或使用不同器械，无法判断差异是否重现。"),
+}
 _ACTION_INTRO = {
     "retain_plan": "按本次计划完成该动作。",
     "record_missing_condition": "完成计划内的动作，并补齐这次的实际记录。",
@@ -38,18 +124,38 @@ _ACTION_INTRO = {
 }
 
 
-def selection_action(observe, records, actions, candidates):
+def _reason(option, chosen):
+    return next((row for row in option["reason_options"]
+                 if (row["code"], row["comparison"]) == (chosen["code"], chosen["comparison"])), None)
+
+
+def _evidence_refs(reason, choices):
+    if reason is None or reason["comparison"] is None:
+        return []
+    refs = reason.get("originals") or choices[reason["comparison"]]
+    return list(refs) if len(refs) <= 8 else [refs[0], *refs[-7:]]
+
+
+def selection_action(observe, records, actions, candidates, *, options, choices, methods, companions, entry):
     """Project a selected observation into the established signed action fields."""
-    from .muscle_judgment import ACTION_TYPES, _action
+    from .muscle_judgment import ACTION_TYPES, _action, _has_fields
+    from .muscle_selection import _label, _reading
 
     if not isinstance(observe, dict) or observe.keys() != _FIELDS:
         return None
     ref, kind, focus, baseline = (observe[key] for key in ("action_ref", "kind", "focus", "baseline"))
     if not isinstance(ref, str) or ref not in actions or kind not in ACTION_TYPES:
         return None
-    if not isinstance(focus, str) or focus not in _OBSERVATIONS:
+    action = options[ref]
+    pretraining = entry == "pretraining"
+    if pretraining and action.get("applicability") != "included_in_current_plan":
+        return None
+    if not isinstance(focus, str) or focus not in action["focus_options"]:
         return None
     if baseline is not None:
+        baseline_key = "order_baseline_options" if focus == "order" else "baseline_options"
+        if baseline not in action.get(baseline_key, ()):
+            return None
         original = records.get(baseline) if isinstance(baseline, str) else None
         exercise = actions[ref].get("exercise_id")
         if (not original or not exercise or original.get("exercise_id") != exercise
@@ -66,7 +172,32 @@ def selection_action(observe, records, actions, candidates):
     elif focus == "order":
         return None
 
+    reason_input, alternative_input, method = (observe[key] for key in ("reason", "alternative", "method"))
+    if not _has_fields(reason_input, ("code", "comparison")) or not (reason := _reason(action, reason_input)):
+        return None
+    if method not in reason["method_options"]:
+        return None
+    if focus == "order" and (method is None or methods[method]["claims"][0]["topic"] != "order"):
+        return None
+    if (focus == "order" and baseline not in choices[reason["comparison"]]):
+        return None
+    competitor = None
+    other = None
+    if alternative_input is not None:
+        if not _has_fields(alternative_input, ("action_ref", "code", "comparison")):
+            return None
+        other = alternative_input["action_ref"]
+        if (not isinstance(other, str) or other == ref or other not in options
+                or (pretraining and options[other].get("applicability") != "included_in_current_plan")
+                or not (competitor := _reason(options[other], alternative_input))):
+            return None
+    elif pretraining and any(other_ref != ref and option.get("applicability") == "included_in_current_plan"
+                             and any(item["comparison"] for item in option["reason_options"])
+                             for other_ref, option in options.items()):
+        return None
+
     repeat, observation, support, weaken = _OBSERVATIONS[focus]
+    support, weaken = _RESULT_CHECK.get(reason["code"], (support, weaken))
     if kind == "repeat_original_conditions":
         condition = repeat
     elif focus == "order" and kind == "record_missing_condition":
@@ -80,4 +211,22 @@ def selection_action(observe, records, actions, candidates):
         fields = [*fields, "rir"]
     result = {"action_ref": ref, "kind": kind, "condition": condition, "record": fields,
               "would_support": support, "would_weaken": weaken, "candidate_ref": observe["candidate_ref"]}
-    return result if _action(result, actions, candidates, ()) else None
+    if not _action(result, actions, candidates, ()):
+        return None
+
+    def reading(selected, refs):
+        text = _REASON_READING[selected["code"]]
+        points = [part for item in refs if (part := _reading(records[item]))]
+        if points:
+            text += "所引实绩为" + "、".join(points) + "。"
+        return text
+
+    refs = _evidence_refs(reason, choices)
+    context = {"reason": reading(reason, refs), "reason_records": refs,
+               "reason_sources": companions[method] if method else []}
+    if competitor:
+        other_refs = _evidence_refs(competitor, choices)
+        alternate = _label(actions[other])
+        context.update(alternative=f"备选为{alternate}。{reading(competitor, other_refs)}",
+                       alternative_action_ref=other, alternative_records=other_refs)
+    return result, context

@@ -3,7 +3,7 @@ import hashlib
 import json
 import math
 import sqlite3
-from contextlib import closing
+from contextlib import closing, nullcontext
 from datetime import datetime, timezone
 from pathlib import Path
 from uuid import uuid4
@@ -267,11 +267,19 @@ def create_report(repo, analysis, *, period, knowledge_root=".local/knowledge", 
 
     def publish_cached():
         nonlocal published_id
-        cache_key = key
-        if request_authority:
-            cache_key = {**key, "judgment_request": request_authority, "judgment_allowed": judgment_request.allowed()}
         try:
-            verified = cached(repo, "full-calendar-report", cache_key, assemble, knowledge_root=knowledge_root)
+            if request_authority and judgment_request.allowed():
+                # A newly visible comparison can change a single target's verdict
+                # even when every raw report input is identical. Only the per-target
+                # cache can validate that dependency; reopening by ID still replays.
+                from .muscle_judgment import issuance_guard
+
+                guard = issuance_guard(repo, ("period-report", identity)) if identity else nullcontext()
+                with guard:
+                    verified = assemble()
+            else:
+                cache_key = {**key, "judgment_request": request_authority} if request_authority else key
+                verified = cached(repo, "full-calendar-report", cache_key, assemble, knowledge_root=knowledge_root)
         except _UncachedReport as unavailable:
             verified = unavailable.content
         if published_id is None:

@@ -61,11 +61,15 @@ def _comparison_options(case, records):
                 weight = "limited"
             else:
                 weight = "representative" if any(row.get("predeclared_reference") is True for row in ordered) else "matched"
-            if pattern == "steady":
+            if "steady" in comparison["pattern_options"] and weight in _MATCHED:
+                pattern = "steady"
+            elif pattern == "steady":
                 if weight not in _MATCHED:
                     pattern = "incomparable"
                 elif len(ordered) < 3:
                     continue
+        if pattern not in comparison["pattern_options"] and comparison["pattern_options"]:
+            pattern = comparison["pattern_options"][0]
         options.append(_Option(alias, exercise, len(ordered), bool(recent.intersection(originals)), pattern, weight))
     return options
 
@@ -100,7 +104,12 @@ def controlled_selection_response(request, *, direction="improving", confidence=
     """Supply a controlled response for the same browser paths as the prose fixture."""
     packet = json.loads(request["messages"][1]["content"])
     case, sources = packet["case"], packet["sources"]
-    response_fields = request["response_format"]["json_schema"]["schema"]["properties"]
+    response_format = request["response_format"]
+    if response_format["type"] == "json_object":
+        from healthzip.ai.muscle_selection_input import selection_schema
+
+        response_format = selection_schema(packet)
+    response_fields = response_format["json_schema"]["schema"]["properties"]
     schema = response_fields["evidence"]
     evidence_shapes = schema.get("anyOf", [schema])
     has_primary = any("primary" in shape.get("properties", {}) for shape in evidence_shapes)
@@ -179,46 +188,35 @@ def controlled_selection_response(request, *, direction="improving", confidence=
                 keyed_evidence[row["comparison"]] = {key: value for key, value in row.items() if key != "comparison"}
             observations = keyed_evidence
 
-    probe = None
-    if exception and exception["weight"] == "order":
-        probes = case["comparisons"][exception["comparison"]].get("planned_order_probe", {})
-        if probes:
-            action_ref = action_ref if action_ref in probes else next(iter(probes))
-            plan = actions[action_ref]
-            exercise = plan["exercise"]
-            probe = probes[action_ref]
-    originals = [ref for ref, row in records.items() if row.get("action") == exercise
-                 and row.get("comparable") is not False and row.get("relative_day") is not None]
-    originals.sort(key=lambda ref: records[ref]["relative_day"])
-    order_baselines = plan.get("order_baseline_options", ())
-    restoring_order = probe or (order_baselines and
-                               any(row.exercise == exercise and row.weight == "order" for row in alternatives))
-    baseline = order_baselines[0] if restoring_order and order_baselines else (originals[-1] if originals else None)
+    originals = sorted(plan["baseline_options"], key=lambda ref: records[ref]["relative_day"])
+    order_codes = {"order_difference", "restored_difference", "restored_reference"}
+    action_observations = case["observation_options"]
+
+    def reason_key(ref):
+        reason = action_observations[ref]["reason"]
+        return (reason["code"] in {"restored_difference", "restored_reference"}, reason["code"] in order_codes,
+                reason["code"] in {"matched_difference", "matched_stability"}, reason["comparison"] is not None)
+
+    choice = max((ref for ref, option in action_observations.items() if option["action_ref"] == action_ref
+                  and option["candidate_ref"] == candidate), key=reason_key, default="V99999")
+    alternative = max((ref for ref, option in action_observations.items() if option["action_ref"] != action_ref
+                       and option["candidate_ref"] is None), key=reason_key, default=None)
     recent_allowed = response_fields["recent"]["items"].get("enum", case["recent_originals"])
     recent = [ref for ref in case["recent_originals"] if ref in recent_allowed][-3:]
-    if probe:
-        baseline = probe["new_original"]
-        if baseline not in recent:
-            recent = [*recent[-2:], baseline]
     prior = case.get("prior_judgment")
     change = None
     if prior:
         new_records = prior.get("new_records") or []
-        original = baseline if probe else next(
+        original = next(
             (ref for ref in reversed(new_records) if ref in originals), new_records[-1] if new_records else None
         )
-        status = ("unchanged" if direction == prior["direction"] else "reversed"
-                  if {direction, prior["direction"]} == {"improving", "declining"} else "weakened")
-        change = {"status": status, "original": original}
+        change = {"basis": "new_observations" if original else "revised_coverage" if prior.get("withdrawn_inputs")
+                  else "different_window", "original": original}
     turns = case["comparisons"][chosen[0].alias].get("turning_points") if chosen[0].pattern != "steady" else None
     transition = turns[0] if turns else _transition(case, records) if mode == "turning_month" else None
     result = {"evidence": observations, "recent": recent, "transition": transition,
               "change": change, "sensitivity": chosen[0].alias, "direction": direction, "confidence": confidence,
-              "observe": {"action_ref": action_ref,
-                          "kind": "review_existing_candidate" if candidate else "repeat_original_conditions",
-                          "record": [plan.get("result_field") or "reps", "rir", "exercise_position"],
-                          "focus": "order" if restoring_order else "repeatability", "baseline": baseline,
-                          "candidate_ref": candidate}}
+              "observe": {"choice": choice, "alternative": alternative}}
     if "judgment_scope" in response_fields:
         result["judgment_scope"] = scope
     return result

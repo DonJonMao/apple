@@ -5,6 +5,7 @@ from copy import deepcopy
 from hashlib import sha256
 
 import pytest
+from jsonschema import validate
 
 from healthzip.ai.client import AIConfig
 from healthzip.ai.consent import NetworkConsent
@@ -189,7 +190,6 @@ def test_selection_naming_an_order_exception_uses_the_authorized_method_and_orig
             reply = _mixed_reply(request, action="A2")
             assert reply["evidence"]["exception"]["weight"] in {"order", "limited"}
             reply["evidence"]["exception"].update(weight=weight, method="M2" if weight == "order" else "M1")
-            reply["observe"].update(kind="record_missing_condition", record=["reps"])
             return reply
 
         return _judge(respond, case=case, sources=sources)
@@ -199,7 +199,7 @@ def test_selection_naming_an_order_exception_uses_the_authorized_method_and_orig
     assert "第 3 项" in valid["counterevidence"][0]["text"] and "第 4 项" in valid["counterevidence"][0]["text"]
     assert valid["counterevidence"][0]["sources"] == ["M2"]
     assert "按参照原组的动作顺序复测" in valid["next_step"]["condition"]
-    assert valid["next_step"]["record"] == ["reps", "exercise_position", "rir"]
+    assert set(valid["next_step"]["record"]) == {"reps", "exercise_position", "rir"}
 
     unauthorized_generic = ask("limited")
     assert unauthorized_generic["reason_code"] == "model_response_invalid"
@@ -235,7 +235,7 @@ def test_month_selection_requires_the_actual_turn_in_the_chosen_period_compariso
     assert valid["status"] == "completed" and valid["direction"] == direction
     assert "先升后降" in valid["transition"]["text"] and "12 次" in valid["transition"]["text"]
     assert all(valid["personal_refs"][ref]["phase"] == "in_period" for ref in valid["summary"]["records"])
-    assert "方向与此前相同" in valid["change"]["statement"]["text"]
+    assert valid["change"]["status"] == "unchanged"
     assert "新实绩" not in valid["change"]["statement"]["text"]
 
     omitted = ask(False)
@@ -250,8 +250,8 @@ def test_pretraining_does_not_offer_an_order_retest_on_another_apparatus():
 
     def respond(_, __, request, ___):
         reply = controlled_selection_response(request, action="A2")
-        options = json.loads(request["messages"][1]["content"])["case"]["action_options"]["A2"]
-        assert "order_baseline_options" not in options
+        packet = json.loads(request["messages"][1]["content"])["case"]
+        assert all(row["focus"] != "order" for row in packet["observation_options"].values() if row["action_ref"] == "A2")
         reply["observe"].update(focus="order", baseline="P4")
         return reply
 
@@ -271,7 +271,7 @@ def test_month_without_a_turn_disallows_a_false_one_on_real_originals():
     assert rejected["reason_code"] == "model_response_invalid" and rejected["audit"]["model_calls"] == 1
 
 
-def test_selection_profile_leaves_native_json_and_source_payload_isolated():
+def test_selection_and_native_json_share_fact_contract():
     requests = {}
 
     def native(_, __, request, ___):
@@ -288,7 +288,109 @@ def test_selection_profile_leaves_native_json_and_source_payload_isolated():
     assert requests["native"]["response_format"] == {"type": "json_object"}
     assert requests["selection"]["response_format"]["type"] == "json_schema"
     old, new = (json.loads(requests[profile]["messages"][1]["content"]) for profile in ("native", "selection"))
-    assert "comparisons" not in old["case"] and new["case"]["comparisons"]
+    assert old["case"] == new["case"] and new["case"]["comparisons"]
     assert old["sources"] == new["sources"]
     assert legacy["audit"]["model"]["response_format"] == "json_object"
-    assert legacy["audit"]["model"]["prompt_version"] != selected["audit"]["model"]["prompt_version"]
+    assert legacy["audit"]["model"]["prompt_version"] == selected["audit"]["model"]["prompt_version"]
+
+
+@pytest.mark.parametrize("action", ["A1", "A2"])
+def test_pretraining_restored_order_does_not_force_a_competing_planned_action(action):
+    case = _case(kind="pretraining", values=((10, 9, 8), (10, 8, 8)))
+    for plan in case["plan"]:
+        plan["applicability"] = "included_in_current_plan"
+    case["points"][4]["exercise_position"] += 1
+    case["prior"] = {"direction": "declining", "confidence": "moderate", "kind": "pretraining",
+                     "new_record_ids": [case["points"][2]["id"], case["points"][5]["id"]]}
+    requests = []
+
+    def respond(_, __, request, ___):
+        requests.append(request)
+        wire_case = json.loads(request["messages"][1]["content"])["case"]
+        probes = [probe for choice in wire_case["comparisons"].values()
+                  if (probe := choice.get("planned_order_probe"))]
+        assert probes and any("A2" in probe for probe in probes)
+        schema = request["response_format"]["json_schema"]["schema"]["properties"]
+        observations = wire_case["observation_options"]
+        allowed = {observations[ref]["action_ref"] for option in schema["observe"]["anyOf"]
+                   for ref in option["properties"]["choice"]["enum"]}
+        assert allowed == {"A1", "A2"}
+        reply = controlled_selection_response(request, direction="declining", action=action)
+        assert observations[reply["observe"]["choice"]]["action_ref"] == action
+        # The bench result can carry the latest observation and change even when
+        # the selected action is to retest incline in its earlier position.
+        reply.update(recent=["P3"], change={"basis": "new_observations", "original": "P3"})
+        validate(reply, request["response_format"]["json_schema"]["schema"])
+        return reply
+
+    result = _judge(respond, case=case)
+    assert len(requests) == 1 and result["status"] == "completed"
+    step = result["next_step"]
+    assert step["action_ref"] == action and step["reason"] and step["alternative"]
+    assert set(step["reason_records"] + step["alternative_records"]) <= set(result["personal_refs"])
+    assert result["recent"]["records"] == ["P3"] and result["change"]["statement"]["records"] == ["P3"]
+    if action == "A2":
+        assert "按参照原组的动作顺序复测" in step["condition"]
+        baseline = result["personal_refs"][step["baseline_record_ref"]]
+        assert baseline["exercise_position"] == case["plan"][1]["position"]
+        assert step["reason_sources"] == ["M2"] and "单凭位置变化不足以解释" in step["reason"]
+
+
+@pytest.mark.parametrize("invalid", ["non_plan", "unauthorized_method", "shifted_baseline", "other_action_evidence",
+                                     "invented_kg", "false_restore", "same_action_competitor"])
+def test_pretraining_action_rechecks_model_selection_against_the_plan_and_actual_sets(invalid):
+    case = _case(kind="pretraining", values=((10, 9, 8), (10, 8, 8)))
+    case["points"][4]["exercise_position"] += 1
+    if invalid == "non_plan":
+        case["plan"][1]["applicability"] = "observed_action_only"
+
+    def respond(_, __, request, ___):
+        reply = controlled_selection_response(request, direction="declining", action="A2")
+        step = reply["observe"]
+        options = json.loads(request["messages"][1]["content"])["case"]["observation_options"]
+        if invalid == "non_plan":
+            assert all(row["action_ref"] == "A1" for row in options.values()) and step["choice"] not in options
+            return reply
+        selected = options[step["choice"]]
+        assert selected["focus"] == "order"
+        for option in options.values():
+            if option["focus"] == "order":
+                assert option["method"] == "M2" and option["baseline"] != "P5"
+                assert option["action_ref"] == "A2" and option["reason"]["comparison"] != "T1"
+        if invalid == "unauthorized_method":
+            step["method"] = "M1"
+        if invalid == "shifted_baseline":
+            step["baseline"] = "P5"
+        if invalid == "other_action_evidence":
+            step["reason"] = {"code": "matched_difference", "comparison": "T1"}
+        if invalid == "invented_kg":
+            step["load"] = 65
+        if invalid == "false_restore":
+            assert not any(row["reason"]["code"] == "restored_reference" for row in options.values())
+            step["reason"] = {"code": "restored_reference", "comparison": selected["reason"]["comparison"]}
+        if invalid == "same_action_competitor":
+            step["alternative"] = step["choice"]
+        return reply
+
+    result = _judge(respond, case=case)
+    assert result["status"] == "unavailable" and result["reason_code"] == "model_response_invalid"
+    assert "next_step" not in result
+
+
+def test_pretraining_accepts_retaining_the_plan_when_the_chosen_action_has_no_comparable_history():
+    case = _case(kind="pretraining", values=((10, 9, 8), (10, 8, 8)))
+    case["points"] = case["points"][:3]
+    case["tracks"] = case["tracks"][:1]
+
+    def respond(_, __, request, ___):
+        reply = controlled_selection_response(request, direction="declining", action="A2")
+        options = json.loads(request["messages"][1]["content"])["case"]["observation_options"]
+        selected = options[reply["observe"]["choice"]]
+        assert selected["baseline"] is None and selected["kind"] == "retain_plan"
+        return reply
+
+    result = _judge(respond, case=case)
+    assert result["status"] == "completed"
+    step = result["next_step"]
+    assert step["action_ref"] == "A2" and step["candidate_ref"] is None
+    assert "沿用原安排" in step["reason"] and "reps" in step["record"]
