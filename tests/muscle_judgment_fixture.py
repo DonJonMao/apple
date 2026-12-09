@@ -104,7 +104,7 @@ def _session(repo, day, values, *, order, target, alternate=(), representative=B
 
 
 def seed_judgment_user(repo, *, through="2026-11-30", bench=(8, 8, 9, 9, 10, 11), incline=(10, 10, 10, 10, 9, 8),
-                       fly=(12, 12, 12, 12, 12, 12), alternate_bench_after=None, target=CHEST,
+                       fly=(12, 12, 12, 12, 12, 12), alternate_bench_after=None, alternate_fly_after=None, target=CHEST,
                        incline_last_after=4, representative=BENCH, publication_dates=TRAINING_DAYS,
                        ordinary_order=(BENCH, INCLINE, FLY)):
     """Use the same persisted user across week, month, and the next training draft."""
@@ -112,9 +112,11 @@ def seed_judgment_user(repo, *, through="2026-11-30", bench=(8, 8, 9, 9, 10, 11)
     with training_clock("2026-10-01T00:00:00+08:00"):
         for name, kind, _, _, _ in EQUIPMENT.values():
             service.create_equipment(name, kind, equipment_id=name, event_id=f"create-{name}")
-        if alternate_bench_after is not None:
-            name = EQUIPMENT[BENCH][0] + "-alternate"
-            service.create_equipment(name, "barbell", equipment_id=name, event_id=f"create-{name}")
+        for exercise, change in ((BENCH, alternate_bench_after), (FLY, alternate_fly_after)):
+            if change is not None:
+                original, equipment_type, *_ = EQUIPMENT[exercise]
+                name = original + "-alternate"
+                service.create_equipment(name, equipment_type, equipment_id=name, event_id=f"create-{name}")
         chest = service.create_template(CHEST_TEMPLATE, _items((BENCH, INCLINE, FLY), target, representative=representative),
             template_id="synthetic-judgment-chest", template_goals={"muscle_target_ids": [target]})
         back = service.create_template(BACK_TEMPLATE, _items((PULLDOWN, ROW), BACK, representative=PULLDOWN),
@@ -129,7 +131,8 @@ def seed_judgment_user(repo, *, through="2026-11-30", bench=(8, 8, 9, 9, 10, 11)
         if not order:
             continue
         records[day] = _session(repo, day, values, order=order, target=target, representative=representative,
-            alternate=(BENCH,) if alternate_bench_after is not None and index >= alternate_bench_after else (),
+            alternate=tuple(exercise for exercise, change in ((BENCH, alternate_bench_after), (FLY, alternate_fly_after))
+                            if change is not None and index >= change),
             sleep_minutes=(450, 450, 450, 450, 405, 450)[index % 6])
     return {"templates": {CHEST: chest["id"], BACK: back["id"]}, "records": records,
             "week_cutoff": WEEK_CUTOFF, "month_cutoff": MONTH_CUTOFF, "session_cutoff": SESSION_CUTOFF}
