@@ -1,0 +1,79 @@
+{
+  "runtime": {
+    "name": "llama.cpp",
+    "release": "b13082",
+    "commit": "5c28615b8",
+    "architecture": "Linux aarch64 CPU, no GPU",
+    "configured_seed": 41213
+  },
+  "weight_artifacts": {
+    "qwen3.5-9b-q4-k-m": {
+      "repository": "unsloth/Qwen3.5-9B-GGUF",
+      "revision": "3885219b6810b007914f3a7950a8d1b469d598a5",
+      "filename": "Qwen3.5-9B-Q4_K_M.gguf",
+      "bytes": 5680522464,
+      "sha256": "03b74727a860a56338e042c4420bb3f04b2fec5734175f4cb9fa853daf52b7e8",
+      "download_sha256_verified": true
+    },
+    "qwen3.6-35b-a3b-ud-q4-k-m": {
+      "repository": "unsloth/Qwen3.6-35B-A3B-GGUF",
+      "revision": "a483e9e6cbd595906af30beda3187c2663a1118c",
+      "filename": "Qwen3.6-35B-A3B-UD-Q4_K_M.gguf",
+      "bytes": 22134528992,
+      "sha256": "ac0e2c1189e055faa36eff361580e79c5bd6f8e76bffb4ce547f167d53e31a61",
+      "download_sha256_verified": true
+    }
+  },
+  "product_temperature": 0.1,
+  "product_timeout_cap_seconds": 120,
+  "external_production_endpoint_configured": false,
+  "personal_fixtures": "synthetic only",
+  "source_scope": "separately granted CC BY 4.0 exact public publisher passages scoped to literal loopback destinations",
+  "independent_human_reviewers": 0,
+  "real_runs": [
+    {
+      "profile": "v1.2 native 9B",
+      "reasoning_budget": 0,
+      "software_commit": "df07bcc8046adff3027457c8837a85d9fc64dfdf",
+      "diagnostic": false
+    },
+    {
+      "profile": "v1.3 native 9B",
+      "reasoning_budget": 0,
+      "transport_override_seconds": 360,
+      "software_commit": "718398ff6794bd7940e8fbc63272c44bd3c35e56",
+      "diagnostic": true
+    },
+    {
+      "profile": "v1.3 native 35B",
+      "reasoning_budget": 192,
+      "software_commit": "718398ff6794bd7940e8fbc63272c44bd3c35e56",
+      "diagnostic": false
+    },
+    {
+      "profile": "v1.3 bounded 35B browser",
+      "reasoning_budget": 96,
+      "software_commit": "ea8d7a07c0e2cb821f6b09525fac1d81d47932c4",
+      "diagnostic": false
+    },
+    {
+      "profile": "v1.3 bounded 35B service",
+      "reasoning_budget": 192,
+      "software_commit": "ea8d7a07c0e2cb821f6b09525fac1d81d47932c4",
+      "diagnostic": false
+    },
+    {
+      "profile": "v1.4 bounded 35B browser",
+      "reasoning_budget": 0,
+      "software_commit": "30f11b472a9f146204015955e31e9b6092c918d1",
+      "diagnostic": false
+    },
+    {
+      "profile": "v1.4 bounded 35B service",
+      "reasoning_budget": 192,
+      "transport_override_seconds": 240,
+      "software_commit": "30f11b472a9f146204015955e31e9b6092c918d1",
+      "diagnostic": true
+    }
+  ]
+}

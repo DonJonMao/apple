@@ -2,7 +2,7 @@
 
 **三个产品入口的软件验收通过。真实模型三入口的语义验收未通过。**
 
-目标分支为 `DonJonMao/apple` 的 `feat/healthzip-product-redesign`。实施基线为 `39df8ec5457702ee7d3c0a0176da5ac7682637c5`。最终产品代码为 `f11253cf55e5c927745de4d2ebccf4cbcc498e2a`，随后的提交补齐验收工具与回执。测试使用隔离 SQLite、合成训练和许可范围已核对的出版正文。对工作区现有资料和知识库做了只读盘点。实际用户的健康记录未被传给评估模型。
+目标分支为 `DonJonMao/apple` 的 `feat/healthzip-product-redesign`。实施基线为 `39df8ec5457702ee7d3c0a0176da5ac7682637c5`，初次产品验收代码为 `f11253cf55e5c927745de4d2ebccf4cbcc498e2a`。后续从 `7878a4ea6849aff834138b601b842ec36788dd6f` 开始，本轮产品代码至 `30f11b472a9f146204015955e31e9b6092c918d1`。测试使用隔离 SQLite、合成训练和许可范围已核对的出版正文。对工作区现有资料和知识库做了只读盘点。实际用户的健康记录未被传给评估模型。
 
 ## 使用与签发
 
@@ -49,7 +49,7 @@
 | J05 | 独立月报夹具实测月中峰值和后段回落。单动作只能得到动作级范围，形态字段显示未测。 |
 | J06 | 重复计划与同场多组不会放大场次和日期。秒、米和负荷的原始口径在持久化输入中分别核对。 |
 | J07 | 保存时零调用。练前纳入 12 月 1 日恢复顺序的实绩，再追加三场同条件反向训练。12 月末受控签发给出反转，理由引用五条新下降原组，旧周报下载字节一致。真实模型尚未取得有效更新。详见 [新增原组与反转回执](../artifacts/muscle_judgment/followup-reversal.json)。 |
-| J08 | 实测晚录、原组修订、旧截止重放、同截止下背部缓存未重新调用以及并发唯一发布。已完成组的胸→肩改归仍开放。在隔离资料库实测撤回胸部映射并批准肩部新版。旧组保留历史映射和随后撤权状态，现有权限拒绝事后改绑，新组可采用肩部映射。 |
+| J08 | 晚录和历史归属更正均通过复验。已完成组从胸部更正到肩部后，旧截止与冻结下载仍可重放，新的相关研判采用更正。已失去最后一组的原部位有撤回记录。并发期间发现更正会中止旧签发，同请求只发布一份，未受影响的背部复用已有研判。两种视口均从训练工作台完成更正。[浏览器回执](../artifacts/muscle_judgment/followup/attribution-browser.json) |
 | J09 | 现有 S7、R4 等原文在资料盘点中按任务、结果域和许可核查。精确权限撤回、双载体去重及摘要、错误人群、错结果域的排除有定向测试。固定训练记录撤回顺序段后，出站改用努力和重测来源，模型超时。撤回必要的特异性段后，合法方法不足，零次调用。相同原文、不同训练史的有效反向裁决仍开放。 |
 | J10 | 受控模型通过正式练前签发，引用既有服务实际生成的 60 kg × 8 次、RIR 2 候选。组目标仅在用户确认命令后更新，实绩保持空白，重复确认保持同一修订。无规则、缺档位单位、冲突和疼痛均实跑签发服务，出站没有数值候选，受控研判仍可签发原条件复测。详见 [确认回执](../artifacts/muscle_judgment/numeric-candidate.json)。 |
 | J11 | 1440／390 px 的三入口、旧版本和下载实测。撤回、非法 JSON、陌生原组、超时与断网通过浏览器降级测试。 |
@@ -81,4 +81,60 @@ PYTHONPATH=src:. python tests/training/muscle_judgment_update.py
 
 已取得的真实周报首答把平板卧推的跨周组写成当周表现，把相同原组同时作支持和反证，还在没有旧裁决时写“加强”。真实月报首答的方向与其正文矛盾，遗漏上斜推，混入原句片段，并为次数任务推荐了计时与计距字段。真实练前首答重用旧轨迹，遗漏 12 月 1 日刚加入的有效上斜推，并混入不适用的记录字段。三份输出均被校验拒绝，练前事实和两份基础报告均可用。最终产品的 Qwen3.5 2B Chromium 验证在三入口分别取得响应，模型耗时 84.853、83.075、70.216 秒，全部未通过输出校验。两份下载与各自冻结 Markdown 字节一致。[精确提交的三入口真实回执](../artifacts/muscle_judgment/browser/real-final.json) · [Qwen3.5 2B 权重](https://huggingface.co/unsloth/Qwen3.5-2B-GGUF/blob/f6d5376be1edb4d416d56da11e5397a961aca8ae/Qwen3.5-2B-Q4_K_M.gguf)关键词、语法正确和输出散列都不能替代逐条科学和个人适用性核对。
 
-真实语义通过的要求是同一真实模型能稳定从三个入口签发可复核判断，并在固定原文、不同训练史时完成适当反转。本轮的软件和可控 Chromium 回执可复验实际产品渲染、冻结和降级，真实语义完成情况以单列的端点回执为准。
+真实语义通过的要求是同一真实模型能稳定从三个入口签发可复核判断，并在固定原文、不同训练史时完成适当反转。软件和受控 Chromium 回执覆盖产品渲染、冻结和降级，真实语义完成情况以单列的端点回执为准。
+
+## 归属、历史原组与请求复验
+
+训练工作台的“组的详细记录”可以更正已完成工作组的一项用户声明目标。更正作为独立事件记录原组、原实绩修订、前后目标和入账时刻。写入校验当前归属、用户、原组修订和更正修订。审核过的解剖参与仍按来源与审核版本独立解释。凌晨更正的日期按该次报告或训练的本地时区显示。
+
+练前回顾按唯一截止时刻选择当时可见、已签发的上一份可比报告或回顾。原组撤回和有效更正会改变下一次相关签发的事实。移出的组可以在变更记录中核对。冻结报告继续持有原组的准确修订。两周显示的合成周报在 1440 px 和 390 px 均从引用打开了 10 月 19 日的原组修订 2。普通轨迹保持两周，下载与签发字节一致。服务测试还覆盖了常规轨迹中完全缺席的动作、串错序列／日期／场次的引用，以及后来编辑实绩后的重开。[跨周原组浏览器回执](../artifacts/muscle_judgment/followup/short-report-original-browser.json)
+
+模型合同 `muscle-training-judgment-prompt-1.3.0` 将时间、阶段、实绩、动作顺序和余力在逐轨迹数组中表达一次。原组代号、场次、可比条件、真实模型作出的方向和服务端证据校验仍分别保留。使用对应 Qwen 分词器对同一 J15 输入核对，首请求约从 4,809 个词元降为 4,089 个。此处统计词元，实际模型耗时见端点回执。
+
+已有端点支持 JSON Schema 时，可在原模型环境配置中设置 `HEALTHZIP_AI_MUSCLE_JUDGMENT_SCHEMA=1`。身心指标解释等已有调用继续使用原配置。肌群研判的新模式在模型端限制合法字段和证据代号，方向仍由模型决定，并使用同一套本地发布校验。模式纳入调用和缓存身份。普通 JSON 是既有端点的默认格式。每次研判只用所配置的格式请求一次。
+
+合同 1.4.0 明确要求先逐轨迹核对跨日的早、中、晚记录。提供结构化输出的端点先给支持、反证和引用，再给方向，简短陈述上限为 72 字符。同场不同动作不会被当成跨日复测。模型仍须决定证据权衡、方向、范围和计划内的下一步。
+
+### 最新浏览器复验
+
+Chromium 158 的两种视口都完成正式入口和历史回放。`30f11b4` 的七份受控请求均核对了出站 Schema、响应、冻结审计和同批许可原文散列。训练保存、追加实绩、重开旧报告均为零次调用。旧报告下载与基线逐字节一致。撤销同意为零次调用，非法 JSON、陌生引用、请求超时和断开连接均有一次出站尝试并签发事实版。另行运行的月内拐点样例引用同轨迹四条实际组。[三入口回执](../artifacts/muscle_judgment/followup/controlled/browser.json) · [出站与冻结审计核对](../artifacts/muscle_judgment/followup/controlled/structured-v14-audit.json) · [旧版本回执](../artifacts/muscle_judgment/followup/controlled/legacy.json) · [故障回执](../artifacts/muscle_judgment/followup/controlled/failures.json) · [拐点回执](../artifacts/muscle_judgment/followup/controlled/turning-month.json)
+
+| 视口 | 生成周报 | 生成月报 | 练前事实 | 练前研判 | 保存实绩 | 重开旧周报 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1440 px | 2.547 秒 | 2.873 秒 | 0.739 秒 | 1.507 秒 | 0.482 秒 | 1.190 秒 |
+| 390 px | 2.359 秒 | 3.136 秒 | 0.813 秒 | 1.489 秒 | 0.520 秒 | 1.111 秒 |
+
+同一合成用户的已签发正文见 [周报](../artifacts/muscle_judgment/followup/controlled/week-1440.md) · [月报](../artifacts/muscle_judgment/followup/controlled/month-1440.md) · [练前回顾](../artifacts/muscle_judgment/followup/controlled/pretraining-1440.txt)
+
+基础报告在 `718398f` 按原个人规模复测生成和历史重开，每项包含 1 次冷、30 次热样本。原有 15／3／3／1 秒预算均通过。个人周报在 390 px 的完整首屏旧欠项仍可复现。新功能的 390 px 正式入口、原组和原文可操作。合成百万条 SQLite 故障注入再次验证四张表全部回滚，同请求重试生成单份报告并定位原组和身体记录。此次百万条事务回执对应 `75fadaa`。原浏览器 10 万和百万条月报超限记录见前文。[个人规模计时和版面](../artifacts/muscle_judgment/followup/personal-browser-performance.json) · [百万条回滚和重试](../artifacts/muscle_judgment/followup/million-rollback.json)
+
+| 粒度 | 冷生成 | 热生成 p95 | 冷重开 | 热重开 p95 |
+| --- | ---: | ---: | ---: | ---: |
+| 周 | 10.031 秒 | 1.330 秒 | 0.924 秒 | 0.693 秒 |
+| 月 | 14.014 秒 | 1.279 秒 | 0.883 秒 | 0.647 秒 |
+
+在 `30f11b472a9f146204015955e31e9b6092c918d1` 运行全量 pytest。十二个隔离分片逐项匹配全量测试节点，3,290 项通过，0 失败、0 跳过。AI 配置和模型合同的定向组合另有 63 项通过。Ruff、工作台 JavaScript 语法和 Git 差异检查均通过。[全量分片和节点散列](../artifacts/muscle_judgment/followup/pytest.json)
+
+同一代码还在 1440 px 和 390 px 重跑了 Phase 4 五项审计修复及复审。两套均通过，复审的读取链路未创建新分析。[Phase 4 浏览器回执](../artifacts/muscle_judgment/followup/phase4-audit-browser.json) · [复审回执](../artifacts/muscle_judgment/followup/phase4-reaudit-browser.json)
+
+### 后续真实端点与具体失败
+
+本机 llama.cpp 使用逐文件 SHA-256 核对过的 Qwen3.5 9B 和 Qwen3.6 35B-A3B 权重。端点只监听回环接口，只接受合成训练与为该目的单独登记的可发送原文。每个已配置的请求保存第一次结果或超时，并记录模型参数、合同版本、出站原文标识和散列。[运行参数与权重](../artifacts/muscle_judgment/followup/model-weight-manifest.json) · [Qwen3.5 9B 权重](https://huggingface.co/unsloth/Qwen3.5-9B-GGUF/tree/3885219b6810b007914f3a7950a8d1b469d598a5) · [Qwen3.6 35B-A3B 权重](https://huggingface.co/unsloth/Qwen3.6-35B-A3B-GGUF/tree/a483e9e6cbd595906af30beda3187c2663a1118c)
+
+- 9B 的七次正式服务首请求在 120 秒超时。使用 360 秒诊断运输时限后，J02 和 J15 的首答分别耗时 245.493 秒和 299.954 秒，均被发布校验拒绝。J02 把不同动作的反向变化当作持平，遗漏顺序差异，并加入了未获授权的数值阈值。诊断耗时单列。[9B 正式服务](../artifacts/muscle_judgment/followup/9b-v12-native.json) · [9B 诊断](../artifacts/muscle_judgment/followup/9b-v13-diagnostic.json) · [2B 对照](../artifacts/muscle_judgment/followup/2b-v12-diagnostic.json)
+- 35B 普通 JSON 的正式服务共有 21 次出站尝试，覆盖 J01–J05、J07、J09、J12、J14 和 J15 的对应案例。J01 超时，其余首答未通过发布校验。J09 撤回必要的特异性段后，在出站前停止。撤回顺序段时保持同一组训练观测，出站原文组合确实改变。J14 两份相同语义、不同顺序的输入均未得到合格签发。[35B 普通 JSON 逐案审核](../artifacts/muscle_judgment/followup/35b-v13-native-cases.json)
+- 普通 JSON 的 J15 下降首答把两条同条件从 13 次逐步降至 8 次的推举轨迹写成持平，还忽略了夹胸换器械，造出新的数值界线。J12 背部例把同一天的两项动作写成两次同条件复测。J07 的周报首答未签发，后续练前请求包含恢复原顺序的新实绩，当时没有可比较的真实模型旧裁决。[逐案审阅和引用散列](../artifacts/muscle_judgment/followup/35b-v13-native-cases.json)
+
+以下均为 1440 px 正式 Chromium 入口的模型耗时。各阶段只发出一次请求。两份报告按事实版完成，实际下载散列与各自冻结 Markdown 一致。1.4 练前事实在 1.529 秒可用，122.058 秒显示研判超时说明，用户能继续开练。[1.3 普通 JSON 回执](../artifacts/muscle_judgment/followup/native-browser/real-browser.json) · [1.3 结构化回执](../artifacts/muscle_judgment/followup/structured-v13-browser/real-browser.json) · [1.4 结构化回执和事实正文](../artifacts/muscle_judgment/followup/structured-v14-browser/real-browser.json)
+
+| 35B 调用格式 | 周报 | 月报 | 练前 |
+| --- | --- | --- | --- |
+| 1.3 普通 JSON | 67.895 秒，首答被拒 | 120.092 秒，超时 | 116.630 秒，首答被拒 |
+| 1.3 结构化 | 120.086 秒，超时 | 120.091 秒，超时 | 120.076 秒，超时 |
+| 1.4 结构化 | 107.130 秒，首答被拒 | 120.049 秒，超时 | 120.076 秒，超时 |
+
+1.4 结构化周报首答完整。它区分平板改善、上斜下降和夹胸持平，但以本周单日引用支撑跨周判断，误称夹胸余力发生变化，并在行动里写了未经授权的数值阈值。配对原文只能约束急性三联组顺序结论。它填写的引用缺少另一段必需的方法解释。独立限时服务中，J05 只有一条实绩的例子给出合理的“暂无法判定”，数字正文和方法绑定仍未通过校验。[1.4 周报首次响应散列与状态](../artifacts/muscle_judgment/followup/structured-v14-browser/real-browser.json) · [1.3 结构化服务逐案审核](../artifacts/muscle_judgment/followup/35b-v13-structured-cases.json)
+
+1.4 的独立诊断保留四份首答，单列 240 秒诊断运输上限。J01 原判改善，引用了各项任务的六个训练日，同时误把夹胸追平写成新高，用报告框架推断神经适应，并在建议中加入新的数字。J12 原判改善，附的原组仅在同一天，且把两项末次均为 11 次写成区间，并扩大原文适用范围。J15 的下降和稳定两份夹具使用相同原文和不同实绩，首答均填持平。四份均未签发。[1.4 逐案诊断、引用与散列](../artifacts/muscle_judgment/followup/35b-v14-structured-diagnostic.json)
+
+三个正式入口已有可回查的软件签发路径。使用本轮本机真模型，没有取得一份同时满足发布规则与案例语义的签发研判，三个入口的真实语义验收仍开放。用户实库仅做工作区资料与用途盘点。独立抗阻训练评审为 0 位。[工作区与许可范围](../artifacts/muscle_judgment/followup/workspace.json)

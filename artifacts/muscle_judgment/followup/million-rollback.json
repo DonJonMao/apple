@@ -1,0 +1,97 @@
+{
+  "commit": "75fadaa30d36230410d6efeefec4fd32a12fca2f",
+  "fixture": "synthetic-1000000",
+  "cutoff": "2026-11-22T00:00:00+08:00",
+  "inputs": {
+    "health_sample": 1000001,
+    "actual_work_groups": 10000
+  },
+  "initial": {
+    "joint_period_report": 0,
+    "analysis_run": 0,
+    "workflow_run": 0,
+    "report_content_object": 0
+  },
+  "progress": [
+    [
+      "读取本期事实",
+      0.171
+    ],
+    [
+      "比较多期实际记录",
+      41.365
+    ],
+    [
+      "分析本期实际问题与适用说明",
+      161.507
+    ],
+    [
+      "整理可追溯报告",
+      187.914
+    ],
+    [
+      "保存冻结版本",
+      189.793
+    ],
+    [
+      "读取本期事实",
+      0.013
+    ],
+    [
+      "比较多期实际记录",
+      39.118
+    ],
+    [
+      "分析本期实际问题与适用说明",
+      160.801
+    ],
+    [
+      "整理可追溯报告",
+      167.097
+    ],
+    [
+      "保存冻结版本",
+      168.724
+    ]
+  ],
+  "trigger_failure": "synthetic mid-member insert failure",
+  "after_rollback": {
+    "joint_period_report": 0,
+    "analysis_run": 0,
+    "workflow_run": 0,
+    "report_content_object": 0
+  },
+  "after_retry": {
+    "joint_period_report": 1,
+    "analysis_run": 1,
+    "workflow_run": 0,
+    "report_content_object": 33518
+  },
+  "verified_originals": {
+    "strength": {
+      "series_id": "028e14d6dd1251d332cd1a56c5182f6d0a593e7d86c8a098b0b98e15105c0af1",
+      "ref": "c97dde1b-dee6-5e31-bda0-506b3f3e435e",
+      "source_revision_id": null,
+      "date": "2026-11-20"
+    },
+    "body": {
+      "series_id": "d56881247b4a0b993bb702bee95010d77b6e3ae5e6bab7094f4903f6d6d0689d",
+      "ref": "health_sample:303003",
+      "source_revision_id": 303003,
+      "date": "2026-06-01"
+    }
+  },
+  "report_id": "a55a9d4bf19bbf26b3642205fcdfb112eb3f3d5a395d795867a670ff7ed3ceec",
+  "markdown_sha256": "77efbf55e64097ed6cf4237a191c1b52240f351daa5cd6a449e7f52ce4377a79",
+  "markdown_bytes": 6399442,
+  "parts": {
+    "objects": 3253,
+    "max_bytes": 7905088
+  },
+  "after_reads": {
+    "joint_period_report": 1,
+    "analysis_run": 1,
+    "workflow_run": 0,
+    "report_content_object": 33518
+  }
+}

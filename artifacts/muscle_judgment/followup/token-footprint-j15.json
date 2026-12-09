@@ -1,0 +1,36 @@
+{
+  "scenario": "J15-reverse synthetic",
+  "model": "Qwen3.5-9B-Q4_K_M",
+  "method": "authenticated loopback /tokenize only; add_special=false",
+  "model_generation_requests_added": 0,
+  "original_frozen_request_file_sha256": "b752fbb8ea8acdfa5625692d11941b8cc8c68098aaeaa057260d1fb03d803845",
+  "baseline_v1_2": {
+    "prompt_tokens_logged": 4809,
+    "model_prefill_seconds_logged": 119.4,
+    "system_tokens": 749,
+    "user_tokens": 4047,
+    "case_tokens": 2552,
+    "source_tokens": 1490,
+    "case_sections_tokens": {
+      "tracks": 1078,
+      "timeline": 378,
+      "records": 940,
+      "coverage": 183,
+      "action_options": 130,
+      "sessions": 93
+    },
+    "exact_quoted_text_tokens": 930,
+    "source_metadata_tokens": 568
+  },
+  "compact_v1_3_reconstructed_718398f": {
+    "system_tokens": 578,
+    "user_tokens": 3498,
+    "estimated_chat_overhead_tokens": 13,
+    "estimated_prompt_tokens": 4089,
+    "source_text_and_metadata_unchanged": true
+  },
+  "optional_method_metadata_aliasing": {
+    "user_tokens_before_legend": 3355,
+    "experiment_only": true
+  }
+}
