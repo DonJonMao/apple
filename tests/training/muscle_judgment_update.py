@@ -39,9 +39,7 @@ def run(folder, patch):
         packet = json.loads(request["messages"][1]["content"])["case"]
         calls.append(packet)
         last_month = packet["entry"] == "month"
-        return controlled_response(request, direction="declining" if last_month else "improving",
-            narrative=({"summary": "平板和上斜在相同条件下反复下降，夹胸维持原表现。"}
-                       if last_month else {}))
+        return controlled_response(request, direction="declining" if last_month else "improving")
 
     request = _runtime(answer)
     week, earlier = _make_report(fixture, request, identity="j07-original-week")
@@ -68,13 +66,15 @@ def run(folder, patch):
                               knowledge_root=knowledge, judgment_request=request, request_id="j07-next-month")
         next_month = read_muscle_judgment(repo, month, CHEST)
         assert next_month["status"] == "completed" and next_month["change"]["status"] == "reversed"
-        assert next_month["prior_report_id"] == week["report_id"] and len(calls) == 3
+        assert next_month["prior_review_id"] == issued["review_id"] and len(calls) == 3
         cited = {next_month["input_record_refs"][alias]["id"] for alias in next_month["change"]["statement"]["records"]}
         assert cited & changed and changed <= {value["id"] for value in next_month["input_record_refs"].values()}
         assert load_report(repo, week["report_id"])["markdown"].encode() == week["markdown"].encode()
+        assert load_report(repo, month["report_id"])["markdown"].encode() == month["markdown"].encode()
+        assert "方向反转" in month["markdown"]
         assert len(calls) == 3
     print(json.dumps({"scope": "controlled software issuance", "report": week["report_id"],
-        "month": month["report_id"], "initial_direction": earlier["direction"], "later_direction": next_month["direction"],
+        "month": month["report_id"], "month_prior_review": issued["review_id"], "initial_direction": earlier["direction"], "later_direction": next_month["direction"],
         "later_change": next_month["change"]["status"], "reversed_record_ids": sorted(changed),
         "cited_reversed_record_ids": sorted(cited & changed), "saving_calls": 0, "reopen_calls": 0,
         "first_followup_in_pretraining": first[INCLINE]["set_uuid"], "model_calls": len(calls)},
