@@ -155,7 +155,7 @@ def _evidence(item, choices, records, methods, companions):
 
 
 def _recent_statement(aliases, recent, records):
-    if not _refs(aliases, recent):
+    if not _refs(aliases, recent, required=bool(recent)):
         raise ValueError("selection_recent_records")
     if not aliases:
         return None
@@ -243,6 +243,12 @@ def _selected_evidence(raw, choices, records, sources, companions):
         evidence[item["comparison"]] = choice
     support = [evidence[item["comparison"]] for item in selected[:1 + len(raw["secondary"])]]
     counter = [evidence[raw["exception"]["comparison"]]] if raw["exception"] is not None else []
+    supported_exercises = {records[item["points"][0]]["exercise_id"] for item in support}
+    if len(supported_exercises) != len(support):
+        raise ValueError("selection_secondary_requires_distinct_actions")
+    if not counter and any({"order", "equipment", "effort"}.intersection(
+            selection_weight_options([records[ref] for ref in refs])["weights"]) for refs in choices.values()):
+        raise ValueError("selection_unaddressed_changed_conditions")
     return evidence, support, counter
 
 

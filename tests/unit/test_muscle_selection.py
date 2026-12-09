@@ -67,7 +67,8 @@ def test_same_mixed_facts_allow_opposite_model_verdicts():
 
 
 @pytest.mark.parametrize("failure", ["false-steady", "same-day", "same-session", "unknown-comparison",
-                                      "unknown-original", "passage-alias", "mismatched-method"])
+                                      "unknown-original", "missing-recent", "missing-condition-exception",
+                                      "passage-alias", "mismatched-method"])
 def test_selection_rejects_invalid_evidence_after_one_call(failure):
     case = _case()
     if failure in ("same-day", "same-session"):
@@ -76,6 +77,8 @@ def test_selection_rejects_invalid_evidence_after_one_call(failure):
             duplicate["session_id"] = first["session_id"]
             if failure == "same-day":
                 duplicate.update(date=first["date"], relative_day=first["relative_day"])
+    if failure == "missing-condition-exception":
+        case["points"][-1]["exercise_position"] += 1
     calls = []
 
     def respond(_, __, request, ___):
@@ -92,6 +95,8 @@ def test_selection_rejects_invalid_evidence_after_one_call(failure):
             primary["comparison"] = "T999"
         elif failure == "unknown-original":
             reply["recent"] = ["P999"]
+        elif failure == "missing-recent":
+            reply["recent"] = []
         elif failure == "passage-alias":
             primary["method"] = "S1"
         elif failure == "mismatched-method":
