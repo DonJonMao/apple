@@ -165,6 +165,14 @@ def _recent_statement(aliases, recent, records):
             "records": aliases, "sources": []}
 
 
+def selection_month_turns(comparisons):
+    turns = {}
+    for option in comparisons.values():
+        for turn in option.get("turning_points", ()):
+            turns.setdefault((turn["kind"], *turn["points"]), turn)
+    return list(turns.values())
+
+
 def _transition_statement(transition, records, kind, suggested):
     if transition is None:
         if suggested:
@@ -321,6 +329,8 @@ def resolve_selection(response, *, choices, comparisons, exception_weights, prim
     if primary not in primary_options:
         return None
     suggested = comparisons[primary].get("turning_points") if support[0]["pattern"] != "steady" else None
+    if response["transition"] is not None and response["transition"] not in selection_month_turns(comparisons):
+        return None
     if response["sensitivity"] not in evidence:
         return None
     direction = response["direction"]

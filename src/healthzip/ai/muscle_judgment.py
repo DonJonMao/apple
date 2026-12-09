@@ -24,7 +24,7 @@ from .consent import NetworkPermission, network_allowed
 
 VERSION = "muscle-training-judgment-1.0.0"
 PROMPT_VERSION = "muscle-training-judgment-prompt-1.4.0"
-SELECTION_PROMPT_VERSION = "muscle-training-judgment-selection-1.6.0"
+SELECTION_PROMPT_VERSION = "muscle-training-judgment-selection-1.7.0"
 TEMPERATURE = 0.1
 REQUEST_TIMEOUT = 120.0
 

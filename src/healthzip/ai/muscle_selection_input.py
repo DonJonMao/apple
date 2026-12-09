@@ -339,7 +339,7 @@ def selection_schema(wire_dict):
         DIRECTIONS,
         _allowed_action_fields,
     )
-    from .muscle_selection import evidence_weights_topic
+    from .muscle_selection import evidence_weights_topic, selection_month_turns
 
     case = wire_dict["case"]
     topics_by_method = {alias: method["topic"] for source in wire_dict["sources"].values()
@@ -402,15 +402,10 @@ def selection_schema(wire_dict):
     evidence = {"anyOf":evidence_shapes}
     current_limit = min(len(current), 3)
     recent = array(enum(current), current_limit, int(bool(current)))
-    transition = null
-    if case["entry"] == "month":
-        month_points = []
-        for track in case["tracks"].values():
-            current_points = [point for point in track["timeline"] if point[2] == "in_period"]
-            if len({point[1] for point in current_points}) >= 3:
-                month_points.extend(point[0] for point in current_points)
-        if month_points:
-            transition = optional(obj({"points":array(enum(month_points), 3, 3), "kind":enum(("peak", "trough"))}))
+    turns = selection_month_turns(case["comparisons"])
+    transition_choices = [obj({"points": array(enum(turn["points"]), 3, 3), "kind": enum((turn["kind"],))})
+                          for turn in turns]
+    transition = {"anyOf": [null, *transition_choices]} if transition_choices else null
     change = null
     if prior := case.get("prior_judgment"):
         changed = prior.get("new_records")

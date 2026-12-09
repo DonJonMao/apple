@@ -259,6 +259,18 @@ def test_pretraining_does_not_offer_an_order_retest_on_another_apparatus():
     assert rejected["status"] == "unavailable" and rejected["reason_code"] == "model_response_invalid"
 
 
+def test_month_without_a_turn_disallows_a_false_one_on_real_originals():
+    def respond(_, __, request, ___):
+        schema = request["response_format"]["json_schema"]["schema"]["properties"]["transition"]
+        assert schema == {"type": "null"}
+        reply = _mixed_reply(request)
+        reply["transition"] = {"points": ["P1", "P2", "P3"], "kind": "trough"}
+        return reply
+
+    rejected = _judge(respond)
+    assert rejected["reason_code"] == "model_response_invalid" and rejected["audit"]["model_calls"] == 1
+
+
 def test_selection_profile_leaves_native_json_and_source_payload_isolated():
     requests = {}
 
