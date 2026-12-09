@@ -12,7 +12,7 @@ from healthzip.ai.consent import ConsentGrant
 from healthzip.analytics.cache import cached
 from healthzip.science.contracts import canonical_hash, instant
 
-VERSION = "muscle-judgment-issuance-1"
+VERSION = "muscle-judgment-issuance-2"
 _ISSUANCE_LOCK = Lock()
 _PENDING_ISSUANCE = {}
 
@@ -70,18 +70,25 @@ class _DoNotCache(Exception):
         self.result = result
 
 
-def _eligible_prior(previous, case):
+def _goal_domains(attribution):
+    return {tuple(item.get(field) for field in ("domain", "goal_revision"))
+            for item in attribution.get("declarations", ())
+            if item.get("basis") == "declared_training_target" and item.get("domain") not in (None, "unspecified")}
+
+
+def _eligible_prior(previous, case, comparison_scope):
     if previous.get("status") != "completed" or previous["target_id"] != case["target_id"]:
         return False
-    # Match goal, attribution and measured endpoints before comparing versions.
-    if previous.get("outcomes") != case.get("outcomes"):
+    if previous.get("comparison_scope") != comparison_scope or previous.get("outcomes") != case.get("outcomes"):
+        return False
+    if _goal_domains(previous.get("attribution") or {}) != _goal_domains(case.get("attribution") or {}):
         return False
     prior_scope = previous.get("scope") or {}
-    return bool(prior_scope.get("cutoff_time") and
+    return bool(prior_scope.get("timezone") == case["scope"].get("timezone") and prior_scope.get("cutoff_time") and
                 instant(prior_scope["cutoff_time"]) < instant(case["scope"]["cutoff_time"]))
 
 
-def _prior_judgments(repo, cases):
+def _prior_judgments(repo, cases, comparison_scope):
     """Inspect only recent small frozen reading objects, never reanalyse a report."""
     from .period_report import REPORT_VERSION, load_report
     from .report_objects import read_muscle_judgment
@@ -93,7 +100,7 @@ def _prior_judgments(repo, cases):
         report = load_report(repo, row["report_id"])
         for entry in report.get("muscle_judgments", []):
             target = entry["target_id"]
-            if target not in previous and any(_eligible_prior(entry, case) for case in cases):
+            if target not in previous and any(_eligible_prior(entry, case, comparison_scope) for case in cases):
                 previous[target] = (report["report_id"], read_muscle_judgment(repo, report, target))
         if len(previous) == len(cases):
             break
@@ -125,7 +132,7 @@ def _changes_since(case, prior):
     return changed
 
 
-def run_muscle_judgments(repo, cases, *, request, knowledge_root, still_current, context_id=None):
+def run_muscle_judgments(repo, cases, *, request, knowledge_root, still_current, context_id=None, selection=None):
     """External work stays outside write transactions and uses one browser grant."""
     from healthzip.ai.muscle_judgment import unavailable_judgment
 
@@ -145,7 +152,11 @@ def run_muscle_judgments(repo, cases, *, request, knowledge_root, still_current,
 
     if not all((Path(knowledge_root) / name).is_file() for name in ("sources.sqlite3", "theories.sqlite3")):
         return [unavailable_judgment(case, "knowledge_unavailable") for case in cases]
-    previous = _prior_judgments(repo, cases)
+    scope_selection = {key: selection[key] for key in ("sleep_selection", "reference_selection")
+                       if selection and selection.get(key)}
+    sources = sorted(set((selection or {}).get("source_filter") or ()))
+    comparison_scope = canonical_hash([context_id, sources, scope_selection, str(Path(knowledge_root).resolve())])
+    previous = _prior_judgments(repo, cases, comparison_scope)
     deadline = monotonic() + request.client.timeout_seconds
     try:
         with closing(KnowledgeWorkbench(knowledge_root, readonly=True)) as library:
@@ -182,7 +193,7 @@ def run_muscle_judgments(repo, cases, *, request, knowledge_root, still_current,
                     if prior else None)
                 enriched = {**case, "prior": comparison}
                 receipts = [{key: value for key, value in entry.items() if key != "text"} for entry in sources]
-                scope = [VERSION, request.identity(), context_id, case["target_id"], cutoff,
+                scope = [VERSION, request.identity(), comparison_scope, case["target_id"], cutoff,
                          case.get("evidence_digest") or canonical_hash(case), case["scope"], case.get("attribution"),
                          case.get("plan"), case.get("body"), case.get("candidates"), receipts, prior_id]
                 computed = False
@@ -209,6 +220,7 @@ def run_muscle_judgments(repo, cases, *, request, knowledge_root, still_current,
                 entry["audit"] = {**entry.get("audit", {}), "cache_hit": not computed,
                     **({"model_calls": 0} if not computed else {})}
                 entry["prior_report_id"] = prior_id
+                entry["comparison_scope"] = comparison_scope
                 entry["source_selection"] = {key: retrieved[key] for key in ("requested_topics", "excluded") if key in retrieved}
                 result.append(entry)
             return result

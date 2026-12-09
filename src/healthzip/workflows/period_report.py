@@ -342,7 +342,8 @@ def _assemble(repo, analysis, period, knowledge_root, before, knowledge_before, 
             if judgment_request and judgment_request.allowed():
                 notify("研判有记录的部位表现")
             payload["muscle_judgments"] = run_muscle_judgments(repo, cases, request=judgment_request,
-                knowledge_root=knowledge_root, still_current=judgment_inputs_current, context_id=context_id)
+                knowledge_root=knowledge_root, still_current=judgment_inputs_current, context_id=context_id,
+                selection=selected_context)
         payload["multi_period"] = multi_period
     from healthzip.knowledge.claim_status import frozen_claim_references
     payload["current_claim_refs"] = frozen_claim_references(questions=questions, runs=())

@@ -344,19 +344,19 @@
         </div>`:'';
         const statements=(row.statements||[]).map(([label,item])=>`<p>${esc(label)} · ${esc(item.text)}</p>
           <p class="helper">${esc((item.records||[]).map(ref=>original[ref]?.exercise||original[ref]?.metric).filter(Boolean).join('、'))}</p>`).join('');
-        const records=Object.values(original).map(point=>{
+        const records=Object.entries(original).map(([ref,point])=>{
           const reading=point.record_kind==='body'?`${esc(point.value)} ${esc(point.unit)}`:
             observation({reps:point.reps,duration_s:point.duration_s,distance_m:point.distance_m,load_value:point.load,
               load_unit:point.load_unit,rir:point.rir,rir_interval:point.rir_interval,rpe:point.rpe});
           const identity=point.id||(point.record_refs||[]).join('、');
-          return `<details class="tight" data-testid="muscle-judgment-original" data-record-ref="${esc(identity)}">
+          return `<details id="muscle-judgment-original-${esc(row.target_id)}-${esc(ref)}" class="tight" data-testid="muscle-judgment-original" data-record-ref="${esc(identity)}">
             <summary>${esc(point.date||'')} · ${esc(point.exercise||point.metric||'记录')} · ${reading}</summary>
             <p class="helper evidence-refs">原记录 ${esc(identity)}${point.revision!=null?' · 修订 '+esc(point.revision):''}</p>
           </details>`;
         }).join('');
         const sources=(row.methods||[]).map(method=>{
           const source=row.sources?.[method.source]||{};
-          return `<details class="tight" data-testid="muscle-judgment-source"><summary>${esc(source.title||'已定位方法')}</summary>
+          return `<details id="muscle-judgment-source-${esc(row.target_id)}-${esc(method.source)}" class="tight" data-testid="muscle-judgment-source"><summary>${esc(source.title||'已定位方法')}</summary>
             <p>${esc(source.section_path||'')} · ${esc(method.text)}</p>
             ${source.status==='permitted'?`<p class="helper">${esc(source.text)}</p>`:'<p class="helper">当前许可限制了这段原文。</p>'}</details>`;
         }).join('');

@@ -100,8 +100,6 @@ def render_knowledge():
 def _render(workbench):
     workbench.seed()
     workbench.seed_core()
-    _render_public_muscle_methods(workbench)
-    _render_muscle_judgment_permissions(workbench)
     st.caption("公开文献与私有训练记录分库。种子卡不代表已经审核，来源摘要不冒充全文。")
     route = st.selectbox("知识主题", ["strength", "progression", "plateau", "recovery", "energy", "personalization"])
     partitions = st.multiselect("来源分区", ["core", "research"], default=["core", "research"],
@@ -178,6 +176,8 @@ def _render(workbench):
                 st.json(material["evidence_links"])
     with st.expander("来源获取与理论审核状态"):
         st.json(workbench.status())
+    _render_public_muscle_methods(workbench)
+    _render_muscle_judgment_permissions(workbench)
     with st.expander("核心书目、章节覆盖与应用规则"):
         core = workbench.core_status()
         st.caption("书目登记、正文取得、主张核对和产品规则各有状态；AI辅助核对不等于独立专家审核。")

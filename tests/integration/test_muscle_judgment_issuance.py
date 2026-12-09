@@ -14,7 +14,7 @@ from healthzip.db.repository import Repository
 from healthzip.knowledge import KnowledgeWorkbench
 from healthzip.training import session_review
 from healthzip.training.semantics import timestamp
-from healthzip.training.service import TrainingService
+from healthzip.training.service import TrainingError, TrainingService
 from healthzip.workflows import report_objects
 from healthzip.workflows.muscle_judgment import JudgmentRequest
 from healthzip.workflows.period_report import create_report, load_report
@@ -24,11 +24,19 @@ from healthzip.workflows.report_objects import (
     reconstruct_report,
 )
 from tests.muscle_judgment_fixture import (
+    BACK,
+    BENCH,
     CHEST,
+    EQUIPMENT,
     MONTH_CUTOFF,
+    PULLDOWN,
+    ROW,
     SESSION_CUTOFF,
     WEEK_CUTOFF,
     ZONE,
+    _condition,
+    _selection,
+    _session,
     append_judgment_followup,
     seed_judgment_user,
     training_clock,
@@ -132,6 +140,112 @@ def test_signed_timeline_refreshes_from_actuals_and_preserves_old_download(seede
         assert len(calls) == 3
         assert session_review.load_review(repo, session["id"], result["review_id"]) == result["review"]
         assert len(calls) == 3
+
+
+def test_late_same_window_actuals_and_corrections_respect_signed_cutoffs(seeded, monkeypatch):
+    calls = []
+
+    def transport(_endpoint, _config, request, _timeout):
+        calls.append(request)
+        return _checked(request)
+
+    runtime = _runtime(transport)
+    database, knowledge, fixture = seeded
+
+    def historical_session(service, at, exercise, target):
+        session = service.start_session("合成迟录", started_at=at.isoformat(),
+                                        session_goals={"muscle_target_ids": [target]})
+        action = service.add_exercise(session["id"], exercise, _condition(exercise), _selection(target, 1),
+                                      populate_sets=False)
+        service.end_session(session["id"], ended_at=(at + timedelta(minutes=25)).isoformat())
+        return action
+
+    def log_historical_actual(service, action, at, exercise):
+        _, _, _, unit, load = EQUIPMENT[exercise]
+        return service.add_set(action["id"], {"set_type": "work", "completion_state": "completed",
+            "started_at": (at + timedelta(minutes=3)).isoformat(), "ended_at": (at + timedelta(minutes=4)).isoformat(),
+            "load_value": load, "load_unit": unit, "reps": 11, "rir": 2, "quality_status": "acceptable",
+            "pain_flag": False}, allow_completed_session=True)
+
+    late_day = datetime.fromisoformat("2026-11-27T18:00:00+08:00")
+    with closing(Repository(database)) as repo:
+        for day, reps in zip(("2026-10-27", "2026-11-03", "2026-11-10", "2026-11-17", "2026-11-24"),
+                             (8, 8, 9, 10, 11), strict=True):
+            _session(repo, day, {PULLDOWN: reps, ROW: reps}, order=(PULLDOWN, ROW), target=BACK,
+                     representative=PULLDOWN)
+        with training_clock(late_day):
+            late_action = historical_session(TrainingService(repo), late_day, BENCH, CHEST)
+
+    frozen, original = _make_report(seeded, runtime, identity="late-initial-week")
+    assert original["status"] == "completed" and len(calls) == 2
+    old = fixture["records"]["2026-11-23"][BENCH]
+    old_refs = {row["id"]: row["revision"] for row in original["input_record_refs"].values() if row.get("revision")}
+    assert old_refs[old["set_uuid"]] == old["revision"]
+
+    first_arrival = "2026-12-01T12:00:00+08:00"
+    with closing(Repository(database)) as repo, training_clock(first_arrival):
+        service = TrainingService(repo)
+        late = log_historical_actual(service, late_action, late_day, BENCH)
+        assert late["ended_at"].startswith("2026-11-27") and late["available_at"] == first_arrival
+        assert load_report(repo, frozen["report_id"])["markdown"].encode() == frozen["markdown"].encode()
+    assert late["set_uuid"] not in old_refs and len(calls) == 2
+
+    def latest(identity):
+        with closing(Repository(database)) as repo:
+            report = create_report(repo, {"cutoff_time": SESSION_CUTOFF, "timezone": ZONE}, period="week",
+                                   knowledge_root=knowledge, judgment_request=runtime, request_id=identity)
+            return report, {target: read_muscle_judgment(repo, report, target) for target in (CHEST, BACK)}
+
+    later, before = latest("late-visible-week")
+    assert all(row["status"] == "completed" for row in before.values()) and len(calls) == 4
+    assert any(row["id"] == late["set_uuid"] for row in before[CHEST]["input_record_refs"].values())
+
+    correction_time = "2026-12-01T12:05:00+08:00"
+    with closing(Repository(database)) as repo, training_clock(correction_time):
+        service = TrainingService(repo)
+        with pytest.raises(TrainingError, match="组条件不能"):
+            service.edit_set(old["set_uuid"], {"muscle_target_ids": ["muscle.deltoid"]}, base_revision=old["revision"])
+        corrected = service.edit_set(old["set_uuid"], {"reps": 12}, base_revision=old["revision"],
+                                     event_id="j08-correct-original-completed-group")
+        orphan_day = datetime.fromisoformat("2026-10-01T18:00:00+08:00")
+        orphan_action = historical_session(service, orphan_day, PULLDOWN, BACK)
+        orphan = log_historical_actual(service, orphan_action, orphan_day, PULLDOWN)
+        assert corrected["revision"] > old["revision"] and corrected["available_at"] == correction_time
+
+    with closing(Repository(database)) as repo:
+        before_publish = _ledger(repo)[0]
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        futures = [pool.submit(latest, "late-corrected-week") for _ in range(2)]
+        first, second = [future.result(timeout=90) for future in futures]
+    revised, after = first
+    assert revised["report_id"] == second[0]["report_id"] != later["report_id"]
+    assert all(row["status"] == "completed" for row in after.values())
+    assert len(calls) == 5 and after[BACK]["input_record_refs"] == before[BACK]["input_record_refs"]
+    assert after[BACK]["audit"]["cache_hit"] and after[BACK]["audit"]["model_calls"] == 0
+    assert all(row["id"] != orphan["set_uuid"] for row in after[BACK]["input_record_refs"].values())
+    refs = {row["id"]: row["revision"] for row in after[CHEST]["input_record_refs"].values() if row.get("revision")}
+    assert refs[corrected["set_uuid"]] == corrected["revision"]
+
+    session, request = _new_review(seeded, monkeypatch, runtime, request_id="late-corrected-pretraining")
+    with closing(Repository(database)) as repo:
+        counts = _ledger(repo)
+        assert counts[0] == before_publish + 1
+        for report in frozen, later:
+            assert load_report(repo, report["report_id"])["markdown"].encode() == report["markdown"].encode()
+        assert _ledger(repo) == counts and len(calls) == 5
+        result = session_review.issue_review(repo, request, judgment_request=runtime)
+        assert result["status"] == "ready"
+        judgment, = result["review"]["muscle_judgments"]
+        assert judgment["status"] == "completed"
+        refs = {row["id"]: row["revision"] for row in judgment["input_record_refs"].values() if row.get("revision")}
+        assert refs[corrected["set_uuid"]] == corrected["revision"] and refs[late["set_uuid"]] == late["revision"]
+        assert session_review.load_review(repo, session["id"], result["review_id"]) == result["review"]
+        assert len(calls) == 6
+
+    reissued, as_of_original = _make_report(seeded, runtime, identity="late-reissue-at-original-cutoff")
+    assert reissued["report_id"] != frozen["report_id"]
+    assert as_of_original["input_record_refs"] == original["input_record_refs"] and len(calls) == 6
 
 
 def test_request_single_flight_replays_one_report_and_isolates_denied_session(seeded):

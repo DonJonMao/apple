@@ -140,7 +140,7 @@ def append_judgment_followup(repo, *, day="2026-12-01", repetitions=10, target=C
                     target=target, sleep_minutes=450)
 
 
-def seed_judgment_back_history(repo):
+def seed_judgment_back_history(repo, *, days=TRAINING_DAYS):
     return {day: _session(repo, day, {PULLDOWN: first, ROW: second}, order=(PULLDOWN, ROW), target=BACK,
                           representative=PULLDOWN)
-            for day, first, second in zip(TRAINING_DAYS, (8, 8, 9, 10, 10, 11), (9, 9, 9, 10, 11, 11), strict=True)}
+            for day, first, second in zip(days, (8, 8, 9, 10, 10, 11), (9, 9, 9, 10, 11, 11), strict=True)}

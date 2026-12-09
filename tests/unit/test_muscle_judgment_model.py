@@ -119,6 +119,38 @@ def test_payload_preserves_grouping_context_without_raw_identity_or_pain():
     assert judgment_exportable(result)
 
 
+def test_compact_wire_keeps_exact_source_identity_and_distinct_original_observations():
+    case = _case()
+    case["tracks"][0]["omitted_points"] = 0
+    case["tracks"][1]["omitted_points"] = 2
+    first, second, _, fourth, fifth, _ = case["points"]
+    for original in (first, fourth):
+        original["sleep"] = [{"minutes":410}]
+        original["physiology"] = [{"metric":"hrv_sdnn_ms", "value":35}]
+    second["sleep"], fifth["sleep"] = [{"minutes":340}], [{"minutes":350}]
+    first_source, second_source = _source("specificity"), _source("order")
+    exact_text = "\n" + first_source["text"] + "\n"
+    exact_hash = sha256(exact_text.encode()).hexdigest()
+    first_source.update(text=exact_text, text_hash=exact_hash, context=["Adjacent exact context."],
+                        source_url="https://controlled.invalid/references/publisher")
+
+    def respond(_, __, request, ___):
+        wire = json.loads(request["messages"][1]["content"])
+        facts, sources = wire["case"], wire["sources"]
+        assert sources["S1"]["text"] == exact_text and sources["S1"]["context"] == first_source["context"]
+        assert "title" not in sources["S1"] and "source_url" not in sources["S1"] and "context" not in sources["S2"]
+        assert facts["sessions"]["D1"] == {"pre_session_sleep_minutes":[410],
+                                           "pre_session_body":[{"metric":"hrv_sdnn_ms", "unit":"ms", "value":35}]}
+        assert all("pre_session_body" not in facts["records"][point] for point in ("P1", "P4"))
+        assert [facts["records"][point]["pre_session_sleep_minutes"] for point in ("P2", "P5")] == [[340], [350]]
+        assert "segments" not in facts["tracks"]["G1"] and facts["tracks"]["G2"]["segments"]["in_period"]["first"] == 12
+        return controlled_response(request)
+
+    result = _judge(respond, case=case, sources=[first_source, second_source])
+    assert result["status"] == "completed" and result["source_refs"]["M1"]["text_hash"] == exact_hash
+    assert result["source_refs"]["M1"]["source_url"] == first_source["source_url"]
+
+
 @pytest.mark.parametrize("mode", ["unknown-source", "unknown-original", "number", "written-dose", "english-dose",
                                   "third-party-action", "quoted-source", "diagnosis", "duplicated-key", "missing-transition-point"])
 def test_invalid_references_quantities_and_unbound_statements_are_not_published(mode):
