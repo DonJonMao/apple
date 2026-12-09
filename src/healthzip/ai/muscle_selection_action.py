@@ -24,7 +24,7 @@ _PRIORITY_READING = {
 _ALTERNATIVE_READING = {
     "already_repeated": "已有重复核对，这次可先作常规记录。",
     "returned_to_reference": "先随计划记录恢复后的表现能否维持。",
-    "comparison_limited": "先保留执行条件，等有可比记录再做专项对照。",
+    "comparison_limited": "本次先记录执行条件，需要专项复测时再核对可比原组。",
     "still_open": "也值得核对，留作另一项观察。",
 }
 

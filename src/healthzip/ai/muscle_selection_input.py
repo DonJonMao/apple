@@ -530,19 +530,33 @@ def selection_schema(wire_dict):
     by_action = {}
     for ref, observation in observations.items():
         by_action.setdefault(observation["action_ref"], []).append(ref)
+
+    def by_basis(refs, field):
+        grouped = {}
+        for ref in refs:
+            for basis in observations[ref][field]:
+                grouped.setdefault(basis, []).append(ref)
+        return grouped
+
     observe_choices = []
     for action, refs in by_action.items():
         competitors = [ref for other, choices in by_action.items() if other != action for ref in choices]
-        competitive = case["entry"] == "pretraining" and any(observations[ref]["reason"]["comparison"]
-                                                            for ref in competitors)
-        alternative = enum(competitors) if competitive else optional(enum(competitors)) if competitors else null
-        decision = {}
-        if case["entry"] == "pretraining":
-            priorities = dict.fromkeys(basis for ref in refs for basis in observations[ref]["priority_bases"])
-            deferrals = dict.fromkeys(basis for ref in competitors for basis in observations[ref]["alternative_bases"])
-            decision = {"priority_basis": enum(priorities), "alternative_basis": (
-                enum(deferrals) if competitive else optional(enum(deferrals)) if deferrals else null)}
-        observe_choices.append(obj({**decision, "choice":enum(refs), "alternative":alternative}))
+        if case["entry"] != "pretraining":
+            alternative = optional(enum(competitors)) if competitors else null
+            observe_choices.append(obj({"choice": enum(refs), "alternative": alternative}))
+            continue
+        competitive = any(observations[ref]["reason"]["comparison"] for ref in competitors)
+        deferrals = by_basis(competitors, "alternative_bases")
+        if not competitive:
+            deferrals[None] = None
+        for priority, supported in by_basis(refs, "priority_bases").items():
+            for deferral, alternatives in deferrals.items():
+                observe_choices.append(obj({
+                    "priority_basis": enum((priority,)),
+                    "alternative_basis": enum((deferral,)) if alternatives else null,
+                    "choice": enum(supported),
+                    "alternative": enum(alternatives) if alternatives else null,
+                }))
     observe = {"anyOf":observe_choices}
     fields = {"evidence":evidence, "direction":enum(DIRECTIONS), "confidence":enum(CONFIDENCE),
               "judgment_scope":enum(JUDGMENT_SCOPES), "recent":recent, "transition":transition,

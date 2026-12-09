@@ -5,7 +5,7 @@ from copy import deepcopy
 from hashlib import sha256
 
 import pytest
-from jsonschema import validate
+from jsonschema import ValidationError, validate
 
 from healthzip.ai.client import AIConfig
 from healthzip.ai.consent import NetworkConsent
@@ -458,6 +458,54 @@ def test_pretraining_rejects_a_basis_that_is_unbound_to_the_selected_observation
     result = _judge(respond, case=case)
     assert result["status"] == "unavailable" and result["reason_code"] == "model_response_invalid"
     assert result["audit"]["model_calls"] == 1 and "next_step" not in result
+
+
+@pytest.mark.parametrize(("selection", "schema"), [(True, False), (False, True), (False, False)])
+@pytest.mark.parametrize("wrong_role", [None, "priority", "alternative"])
+def test_pretraining_schema_and_service_bind_each_basis_to_its_exact_option(wrong_role, selection, schema):
+    case = _case(kind="pretraining", values=((10, 10, 9, 8), (10, 8, 10, 10)))
+    case["points"][5]["exercise_position"] += 1
+
+    def respond(_, __, request, ___):
+        reply = controlled_selection_response(request, direction="declining", action="A1")
+        observe = reply["observe"]
+        wire = json.loads(request["messages"][1]["content"])["case"]
+        options = wire["observation_options"]
+        # A recent return to the earlier result offers both an order comparison and
+        # a same-position stability comparison for the exact same competing action.
+        stable_ref = next(ref for ref, option in options.items()
+                          if option["action_ref"] == "A2" and option["reason"]["code"] == "matched_stability")
+        observe.update(alternative=stable_ref, alternative_basis="already_repeated")
+        primary = options[observe["choice"]]
+        alternate = options[stable_ref]
+        assert primary["action_ref"] == "A1" and primary["reason"]["code"] == "matched_difference"
+        response_format = request["response_format"]
+        output_schema = response_format["json_schema"]["schema"] if response_format["type"] == "json_schema" else None
+        if output_schema is not None:
+            validate(reply, output_schema)
+
+        if wrong_role is not None:
+            option = primary if wrong_role == "priority" else alternate
+            basis = "collect_missing_condition" if wrong_role == "priority" else "still_open"
+            bases_field = f"{wrong_role}_bases"
+            assert basis not in option[bases_field]
+            assert any(row["action_ref"] == option["action_ref"] and basis in row[bases_field]
+                       for row in options.values())
+            observe[f"{wrong_role}_basis"] = basis
+            if output_schema is not None:
+                with pytest.raises(ValidationError):
+                    validate(reply, output_schema)
+        return reply
+
+    result = _judge(respond, case=case, selection=selection, schema=schema)
+    assert result["audit"]["model_calls"] == 1
+    if wrong_role is None:
+        assert result["status"] == "completed"
+        assert result["next_step"]["action_ref"] == "A1"
+        assert result["next_step"]["alternative_basis"] == "already_repeated"
+    else:
+        assert result["status"] == "unavailable" and result["reason_code"] == "model_response_invalid"
+        assert "next_step" not in result
 
 
 @pytest.mark.parametrize("with_basis", [False, True])
