@@ -28,8 +28,8 @@ def _judge(transport, *, case=None, sources=None, selection=True):
 
 def _mixed_reply(request, **kwargs):
     reply = controlled_selection_response(request, **kwargs)
-    # The model wants to limit its verdict to the one action used for support.
-    reply["judgment_scope"] = "single_action"
+    if "judgment_scope" in reply:
+        reply["judgment_scope"] = "single_action"
     return reply
 
 
@@ -208,21 +208,22 @@ def test_selection_naming_an_order_exception_uses_the_authorized_method_and_orig
     assert with_no_order_method["counterevidence"][0]["sources"] == ["M1"]
 
 
-def test_month_selection_requires_the_actual_turn_in_the_chosen_period_comparison():
-    case = _case(values=((8, 12, 8), (8, 8, 8)))
+@pytest.mark.parametrize(("last", "pattern", "direction"), [(8, "mixed", "indeterminate"), (9, "up", "improving")])
+def test_month_selection_requires_the_actual_turn_in_the_chosen_period_comparison(last, pattern, direction):
+    case = _case(values=((8, 12, last), (8, 8, 8)))
     baseline = {**case["points"][0], "id": "prior-original", "date": "2026-10-26",
                 "session_id": "prior-session", "relative_day": -35, "phase": "reference", "value": 7}
     case["points"].insert(0, baseline)
     case["tracks"][0]["point_ids"].insert(0, baseline["id"])
-    case["prior"] = {"direction": "indeterminate", "confidence": "limited", "kind": "week"}
+    case["prior"] = {"direction": direction, "confidence": "limited", "kind": "week"}
 
     def ask(include_turn):
         def respond(_, __, request, ___):
-            reply = _mixed_reply(request, direction="indeterminate", confidence="limited")
+            reply = _mixed_reply(request, direction=direction, confidence="limited")
             options = json.loads(request["messages"][1]["content"])["case"]["comparisons"]
             ref, turn = next((key, row["turning_points"][0]) for key, row in options.items()
                              if row.get("turning_points"))
-            reply["evidence"] = {"primary": {"comparison": ref, "pattern": "mixed", "weight": "representative",
+            reply["evidence"] = {"primary": {"comparison": ref, "pattern": pattern, "weight": "representative",
                                              "method": "M1"}, "secondary": [], "exception": None}
             reply["sensitivity"] = ref
             reply["transition"] = turn if include_turn else None
@@ -231,7 +232,7 @@ def test_month_selection_requires_the_actual_turn_in_the_chosen_period_compariso
         return _judge(respond, case=case)
 
     valid = ask(True)
-    assert valid["status"] == "completed" and valid["direction"] == "indeterminate"
+    assert valid["status"] == "completed" and valid["direction"] == direction
     assert "先升后降" in valid["transition"]["text"] and "12 次" in valid["transition"]["text"]
     assert all(valid["personal_refs"][ref]["phase"] == "in_period" for ref in valid["summary"]["records"])
     assert "方向与此前相同" in valid["change"]["statement"]["text"]
@@ -239,6 +240,23 @@ def test_month_selection_requires_the_actual_turn_in_the_chosen_period_compariso
 
     omitted = ask(False)
     assert omitted["reason_code"] == "model_response_invalid" and omitted["audit"]["model_calls"] == 1
+
+
+def test_pretraining_does_not_offer_an_order_retest_on_another_apparatus():
+    case = _case(kind="pretraining")
+    case["points"][-1]["exercise_position"] += 1
+    planned = case["plan"][1]
+    planned["condition"] = {**planned["condition"], "equipment_instance_id": "another-apparatus"}
+
+    def respond(_, __, request, ___):
+        reply = controlled_selection_response(request, action="A2")
+        options = json.loads(request["messages"][1]["content"])["case"]["action_options"]["A2"]
+        assert "order_baseline_options" not in options
+        reply["observe"].update(focus="order", baseline="P4")
+        return reply
+
+    rejected = _judge(respond, case=case)
+    assert rejected["status"] == "unavailable" and rejected["reason_code"] == "model_response_invalid"
 
 
 def test_selection_profile_leaves_native_json_and_source_payload_isolated():

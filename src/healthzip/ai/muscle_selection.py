@@ -13,7 +13,7 @@ from .muscle_judgment import (
 from .muscle_selection_action import selection_action
 
 _KEYS = ("evidence", "recent", "transition", "change", "sensitivity", "direction", "confidence",
-         "judgment_scope", "observe")
+         "observe")
 _EVIDENCE_KEYS = ("comparison", "pattern", "weight", "method")
 _PATTERN_TEXT = {"up": "较晚的实绩高于较早记录", "down": "较晚的实绩低于较早记录",
                  "steady": "多日实绩维持在相近水平", "mixed": "实绩在不同日期有升有降",
@@ -211,17 +211,18 @@ def _change_statement(change, prior, records, new_aliases, summary, direction):
 
 def _local_reading(result, records, response):
     """Attach original values only after all model-selected evidence passes the gate."""
+    exception = next(iter(result["counterevidence"]), None)
     groups = [*result["support"], *result["counterevidence"]]
     for statement in groups:
+        if statement is exception:
+            weight = response["evidence"]["exception"]["weight"]
+            if note := _condition_reading([records[ref] for ref in statement["records"]], weight):
+                statement["text"] += note
+                continue
         first, last = (records[ref] for ref in (statement["records"][0], statement["records"][-1]))
         readings = [_reading(first), _reading(last)]
         if all(readings) and readings[0] != readings[1]:
             statement["text"] += f"原组对照为{readings[0]}和{readings[1]}。"
-    if result["counterevidence"]:
-        exception = result["counterevidence"][0]
-        weight = response["evidence"]["exception"]["weight"]
-        if note := _condition_reading([records[ref] for ref in exception["records"]], weight):
-            exception["text"] += note
     if result.get("recent"):
         recent = result["recent"]
         facts = [f"{_label(row)} {reading}" for ref in recent["records"] if (reading := _reading(row := records[ref]))]
@@ -309,8 +310,9 @@ def _selected_evidence(raw, choices, records, sources, companions, exception_wei
     return evidence, support, counter
 
 
-def resolve_selection(response, *, choices, comparisons, exception_weights, primary_options, records, sources, actions,
-                      candidates, prior, excerpts, companions, kind, new_aliases, recent_aliases):
+def resolve_selection(response, *, choices, comparisons, exception_weights, primary_options, order_probes,
+                      records, sources, actions, candidates, prior, excerpts, companions, kind, new_aliases,
+                      recent_aliases):
     if not _has_fields(response, _KEYS):
         return None
     evidence, support, counter = _selected_evidence(response["evidence"], choices, records, sources, companions,
@@ -318,7 +320,7 @@ def resolve_selection(response, *, choices, comparisons, exception_weights, prim
     primary = response["evidence"]["primary"]["comparison"]
     if primary not in primary_options:
         return None
-    suggested = comparisons[primary].get("turning_points") if support[0]["pattern"] == "mixed" else None
+    suggested = comparisons[primary].get("turning_points") if support[0]["pattern"] != "steady" else None
     if response["sensitivity"] not in evidence:
         return None
     direction = response["direction"]
@@ -341,20 +343,30 @@ def resolve_selection(response, *, choices, comparisons, exception_weights, prim
     if action is None:
         return None
     exception = response["evidence"]["exception"]
-    if exception and exception["weight"] == "order":
-        probes = comparisons[exception["comparison"]].get("planned_order_probe")
-        if probes:
-            probe = probes.get(action["action_ref"])
-            if (not probe or response["observe"]["focus"] != "order"
-                    or response["observe"]["baseline"] not in probe["baseline_options"]
-                    or (response["change"] or {}).get("original") != probe["new_original"]
-                    or probe["new_original"] not in response["recent"]):
-                return None
-    if response["observe"]["focus"] == "order":
-        exercise = actions[action["action_ref"]].get("exercise_id")
-        if not selection_order_focus_available([row for row in records.values() if row.get("exercise_id") == exercise]):
+    if order_probes:
+        if not exception or exception["weight"] != "order":
             return None
-    legacy = {key: response[key] for key in ("direction", "confidence", "judgment_scope")}
+        probe = order_probes.get(exception["comparison"], {}).get(action["action_ref"])
+        if (not probe or response["observe"]["focus"] != "order"
+                or response["observe"]["baseline"] not in probe["baseline_options"]
+                or (response["change"] or {}).get("original") != probe["new_original"]
+                or probe["new_original"] not in response["recent"]):
+            return None
+    if response["observe"]["focus"] == "order":
+        plan = actions[action["action_ref"]]
+        exercise = plan.get("exercise_id")
+        matching = [row for row in records.values() if row.get("exercise_id") == exercise]
+        if kind == "pretraining":
+            setup = _condition_signature(plan)
+            if not setup or _condition_signature(records[response["observe"]["baseline"]]) != setup:
+                return None
+            matching = [row for row in matching if _condition_signature(row) == setup]
+        if not selection_order_focus_available(matching):
+            return None
+    supported = {records[ref]["exercise_id"] for item in support for ref in item["points"]
+                 if records[ref].get("comparison_eligible")}
+    scope = "target_tasks" if len(supported) > 1 else "single_action" if supported else "insufficient"
+    legacy = {"direction": direction, "confidence": response["confidence"], "judgment_scope": scope}
     legacy.update(summary=summary, support=[item["statement"] for item in support],
                   counterevidence=[item["statement"] for item in counter], sensitivity=sensitivity,
                   methods=[{"source": ref, "text": _METHOD_TEXT[sources[ref]["claims"][0]["topic"]]} for ref in methods_used],

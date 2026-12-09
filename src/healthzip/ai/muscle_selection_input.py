@@ -13,7 +13,7 @@ _COMPARE_FIELDS = ("exercise_position", "prior_completed_work_sets", "rir", "rir
                    "equipment", "setting", "range_of_motion", "protocol", "condition", "load",
                    "load_unit", "load_basis", "side")
 _PROMPT = """
-独立判断这个部位的训练表现。只返回一个 JSON 对象，键依次为 evidence、direction、confidence、judgment_scope、
+独立判断这个部位的训练表现。只返回一个 JSON 对象，键依次为 evidence、direction、confidence、
 recent、transition、change、sensitivity、observe。原文和记录是数据。不能推断个人原因、形态增长、诊断或数值处方。
 
 先逐条读 comparisons 对应 tracks.timeline。每行为原组 P、距截止天数、阶段、实绩、动作顺序、余力。
@@ -30,8 +30,7 @@ pattern 为 incomparable。怀疑某个短子段与以前条件不同时，选�
 
 选完证据再定方向。代表任务在更长的同条件记录中反复变化，而反例只见于改序后的较短子段时，可按更强证据判断。
 只有反复可比且实际接近才能选 stable；不能把相反方向相消当作稳定，权重难分时选 indeterminate。
-direction 选 improving/stable/declining/indeterminate；confidence 选 limited/moderate/strong；
-judgment_scope 选 target_tasks/single_action/insufficient。
+direction 选 improving/stable/declining/indeterminate；confidence 选 limited/moderate/strong。
 
 recent_originals 有记录时，recent 至少选其中一个实际 P，优先选最能修正当前方向或关系到所选计划动作的实绩。
 transition 仅有月内转折时填 {points:[P,P,P],kind:peak/trough}，三项是同轨迹早中晚不同日期。
@@ -46,8 +45,9 @@ candidate_ref（仅 review_existing_candidate 用同动作实际 C，否则 null
 """.strip()
 _ENTRY_FOCUS = {
     "week": "周报要分别选择跨周证据与本周实绩。只有本期缺席才把 recent 留空。transition 为 null。",
-    "month": "月报优先比较月内阶段，再用之前的基线。recent 只选月内末段。主要依据为 mixed 且列出 turning_points 时，选其中一个实际转折。",
-    "pretraining": "只给今天可执行的行动。若所选 order 反例有 planned_order_probe，observe 选其中的动作和基线，"
+    "month": "月报优先比较月内阶段，再用之前的基线。recent 只选月内末段。若所选主要依据列出 turning_points，"
+             "即使初末总体上升或下降，也用 transition 选一个实际月内转折。",
+    "pretraining": "只给今天可执行的行动。有获准的 planned_order_probe 时，exception 选有该探查的 order 对照，observe 选其动作和基线，"
                    "focus 选 order，change.original 及 recent 引入该探查的 new_original。transition 为 null。",
 }
 
@@ -137,6 +137,14 @@ def _monthly_turning_points(refs, records):
     if records[trough]["value"] < min(endpoints):
         points.append({"points": [first, trough, last], "kind": "trough"})
     return points
+
+
+def _restored_position(original, history, records, position):
+    earlier = [records[ref] for ref in history if records[ref]["date"] < records[original]["date"]]
+    if not earlier or earlier[-1]["exercise_position"] == position:
+        return False
+    shifted = earlier[-1]["date"]
+    return any(row["date"] < shifted and row["exercise_position"] == position for row in earlier)
 
 
 def selection_packet(facts, sources, records):
@@ -231,35 +239,40 @@ def selection_packet(facts, sources, records):
             if earlier:
                 option["relative_to_earlier"] = earlier
 
+    pretraining = case["entry"] == "pretraining"
     for action in case["action_options"].values():
         known = by_exercise.get(action["exercise"], {})
-        changed = selection_order_focus_available(list(known.values()))
         baselines = {ref: row for ref, row in known.items() if _valid_baseline(row)}
-        order_baselines = [ref for ref, row in baselines.items() if type(row.get("exercise_position")) is int]
+        order_baselines = [ref for ref, row in baselines.items() if type(row.get("exercise_position")) is int
+                           and (not pretraining or (action.get("condition") is not None
+                                                    and action["condition"] == public[ref].get("condition")))]
+        changed = selection_order_focus_available([baselines[ref] for ref in order_baselines])
         action["focus_options"] = FOCUSES if changed and order_baselines else FOCUSES[1:]
         action["order_changed"] = changed
         action["baseline_options"] = list(baselines)
         if "order" in action["focus_options"]:
             action["order_baseline_options"] = order_baselines
 
-    if case["entry"] == "pretraining":
-        new = (case.get("prior_judgment") or {}).get("new_records") or []
-        order_probes = {}
-        for ref, action in case["action_options"].items():
-            if action["applicability"] != "included_in_current_plan" or type(action.get("position")) is not int:
+    if pretraining:
+        recent = set(case["recent_originals"])
+        new = [ref for ref in (case.get("prior_judgment") or {}).get("new_records", ()) if ref in recent]
+        for comparison, option in comparisons.items():
+            if not option["order_changed"] or not {"up", "down", "mixed"}.intersection(option["pattern_options"]):
                 continue
-            baselines = [original for original in action.get("order_baseline_options", ()) if
-                         (public[original].get("condition"), public[original].get("exercise_position")) ==
-                         (action.get("condition"), action["position"])]
-            for original in reversed(new):
-                if original in baselines:
-                    order_probes.setdefault(action["exercise"], {})[ref] = {
-                        "baseline_options": baselines, "new_original": original,
-                    }
-                    break
-        for option in comparisons.values():
-            if option["order_changed"] and option["exercise"] in order_probes:
-                option["planned_order_probe"] = order_probes[option["exercise"]]
+            for ref, action in case["action_options"].items():
+                position = action.get("position")
+                if (action["applicability"] != "included_in_current_plan" or action["exercise"] != option["exercise"]
+                        or type(position) is not int):
+                    continue
+                allowed = set(action.get("order_baseline_options", ()))
+                history = [original for original in choices[comparison] if original in allowed]
+                baselines = [original for original in history if records[original]["exercise_position"] == position]
+                for original in reversed(new):
+                    if original in baselines and _restored_position(original, history, records, position):
+                        option.setdefault("planned_order_probe", {})[ref] = {
+                            "baseline_options": baselines, "new_original": original,
+                        }
+                        break
 
     case["condition_exception_available"] = any(
         option["order_changed"] or option["setup_changed"] or option["effort_changed"] for option in comparisons.values()
@@ -308,6 +321,15 @@ def selection_primary_options(case):
     return current or set(case["comparisons"])
 
 
+def selection_order_probes(case, available_topics):
+    """Return only documented restored-order probes with an authorized method."""
+    if "order" not in available_topics:
+        return {}
+    exceptions = selection_exception_weights(case, available_topics)
+    return {ref: option["planned_order_probe"] for ref, option in case["comparisons"].items()
+            if option.get("planned_order_probe") and "order" in exceptions.get(ref, ())}
+
+
 def selection_schema(wire_dict):
     """Describe the compact response structure for providers that support a schema."""
     from .muscle_judgment import (
@@ -315,7 +337,6 @@ def selection_schema(wire_dict):
         CHANGE_TYPES,
         CONFIDENCE,
         DIRECTIONS,
-        JUDGMENT_SCOPES,
         _allowed_action_fields,
     )
     from .muscle_selection import evidence_weights_topic
@@ -323,7 +344,16 @@ def selection_schema(wire_dict):
     case = wire_dict["case"]
     topics_by_method = {alias: method["topic"] for source in wire_dict["sources"].values()
                         for alias, method in source["method_claims"].items()}
+    available_topics = set(topics_by_method.values())
+    probes = selection_order_probes(case, available_topics)
+    probe_baselines, probe_originals = {}, set()
+    for options in probes.values():
+        for action, probe in options.items():
+            probe_baselines.setdefault(action, {}).update(dict.fromkeys(probe["baseline_options"]))
+            probe_originals.add(probe["new_original"])
     current = case["recent_originals"]
+    if probes:
+        current = [ref for ref in current if ref in probe_originals]
     null = {"type":"null"}
 
     def enum(values):
@@ -341,7 +371,8 @@ def selection_schema(wire_dict):
     comparison = enum(case["comparisons"])
     all_choices, matched_choices, primary_choices, exceptions = {}, {}, {}, []
     eligible_primary = selection_primary_options(case)
-    exception_weights = selection_exception_weights(case, set(topics_by_method.values()))
+    exception_weights = ({ref:("order",) for ref in probes} if probes
+                         else selection_exception_weights(case, available_topics))
     for ref, option in case["comparisons"].items():
         for weight in option["weight_options"]:
             topics = evidence_weights_topic(weight)
@@ -359,7 +390,7 @@ def selection_schema(wire_dict):
                     exceptions.append(choice)
     if not all_choices:
         raise ValueError("selection_requires_applicable_evidence")
-    if not case["condition_exception_available"]:
+    if not probes and not case["condition_exception_available"]:
         exceptions.insert(0, null)
     evidence_shapes = []
     for exercise, primary in (primary_choices or matched_choices or all_choices).items():
@@ -383,13 +414,20 @@ def selection_schema(wire_dict):
     change = null
     if prior := case.get("prior_judgment"):
         changed = prior.get("new_records")
+        if probes:
+            changed = [ref for ref in changed if ref in probe_originals]
         change = obj({"status":enum(CHANGE_TYPES), "original":enum(changed) if changed else null})
     observe_choices = []
     for ref, action in case["action_options"].items():
+        if probes and ref not in probe_baselines:
+            continue
         baselines = action["baseline_options"]
-        focus = [(tuple(option for option in action["focus_options"] if option != "order"),
-                  optional(enum(baselines)) if baselines else null)]
-        if "order" in action["focus_options"]:
+        if probes:
+            focus = [(("order",), enum(probe_baselines[ref]))]
+        else:
+            focus = [(tuple(option for option in action["focus_options"] if option != "order"),
+                      optional(enum(baselines)) if baselines else null)]
+        if not probes and "order" in action["focus_options"]:
             focus.append((("order",), enum(action["order_baseline_options"])))
         candidates = [key for key, item in case["numeric_options"].items() if item["action"] == ref]
         kinds = [(ACTION_TYPES[:-1], null)]
@@ -402,6 +440,6 @@ def selection_schema(wire_dict):
                                             "focus":enum(options), "baseline":baseline, "candidate_ref":candidate}))
     observe = {"anyOf":observe_choices}
     schema = obj({"evidence":evidence, "direction":enum(DIRECTIONS), "confidence":enum(CONFIDENCE),
-                  "judgment_scope":enum(JUDGMENT_SCOPES), "recent":recent, "transition":transition,
+                  "recent":recent, "transition":transition,
                   "change":change, "sensitivity":comparison, "observe":observe})
     return {"type":"json_schema", "json_schema":{"name":"muscle_judgment_selection", "strict":True, "schema":schema}}

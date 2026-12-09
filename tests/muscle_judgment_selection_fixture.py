@@ -100,7 +100,8 @@ def controlled_selection_response(request, *, direction="improving", confidence=
     """Supply a controlled response for the same browser paths as the prose fixture."""
     packet = json.loads(request["messages"][1]["content"])
     case, sources = packet["case"], packet["sources"]
-    schema = request["response_format"]["json_schema"]["schema"]["properties"]["evidence"]
+    response_fields = request["response_format"]["json_schema"]["schema"]["properties"]
+    schema = response_fields["evidence"]
     evidence_shapes = schema.get("anyOf", [schema])
     has_primary = any("primary" in shape.get("properties", {}) for shape in evidence_shapes)
     records = expand_timeline_records(case)
@@ -189,9 +190,12 @@ def controlled_selection_response(request, *, direction="improving", confidence=
     originals = [ref for ref, row in records.items() if row.get("action") == exercise
                  and row.get("comparable") is not False and row.get("relative_day") is not None]
     originals.sort(key=lambda ref: records[ref]["relative_day"])
-    restoring_order = probe or (originals and any(row.exercise == exercise and row.weight == "order" for row in alternatives))
-    baseline = (originals[0] if restoring_order else originals[-1]) if originals else None
-    recent = case["recent_originals"][-3:]
+    order_baselines = plan.get("order_baseline_options", ())
+    restoring_order = probe or (order_baselines and
+                               any(row.exercise == exercise and row.weight == "order" for row in alternatives))
+    baseline = order_baselines[0] if restoring_order and order_baselines else (originals[-1] if originals else None)
+    recent_allowed = response_fields["recent"]["items"].get("enum", case["recent_originals"])
+    recent = [ref for ref in case["recent_originals"] if ref in recent_allowed][-3:]
     if probe:
         baseline = probe["new_original"]
         if baseline not in recent:
@@ -206,13 +210,15 @@ def controlled_selection_response(request, *, direction="improving", confidence=
         status = ("unchanged" if direction == prior["direction"] else "reversed"
                   if {direction, prior["direction"]} == {"improving", "declining"} else "weakened")
         change = {"status": status, "original": original}
-    turns = case["comparisons"][chosen[0].alias].get("turning_points") if chosen[0].pattern == "mixed" else None
+    turns = case["comparisons"][chosen[0].alias].get("turning_points") if chosen[0].pattern != "steady" else None
     transition = turns[0] if turns else _transition(case, records) if mode == "turning_month" else None
-    return {"evidence": observations, "recent": recent, "transition": transition,
-            "change": change, "sensitivity": chosen[0].alias, "direction": direction, "confidence": confidence,
-            "judgment_scope": scope,
-            "observe": {"action_ref": action_ref,
-                        "kind": "review_existing_candidate" if candidate else "repeat_original_conditions",
-                        "record": [plan.get("result_field") or "reps", "rir", "exercise_position"],
-                        "focus": "order" if restoring_order else "repeatability", "baseline": baseline,
-                        "candidate_ref": candidate}}
+    result = {"evidence": observations, "recent": recent, "transition": transition,
+              "change": change, "sensitivity": chosen[0].alias, "direction": direction, "confidence": confidence,
+              "observe": {"action_ref": action_ref,
+                          "kind": "review_existing_candidate" if candidate else "repeat_original_conditions",
+                          "record": [plan.get("result_field") or "reps", "rir", "exercise_position"],
+                          "focus": "order" if restoring_order else "repeatability", "baseline": baseline,
+                          "candidate_ref": candidate}}
+    if "judgment_scope" in response_fields:
+        result["judgment_scope"] = scope
+    return result
