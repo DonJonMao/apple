@@ -1,0 +1,1634 @@
+{
+  "scope": "offline synthetic evidence audit",
+  "independent_scientific_reviewers": 0,
+  "new_model_calls": 0,
+  "cases": [
+    {
+      "case": "J02",
+      "held_out": false,
+      "model_weight_sha256": "ac0e2c1189e055faa36eff361580e79c5bd6f8e76bffb4ce547f167d53e31a61",
+      "model": {
+        "endpoint_sha256": "e1005f0280bfed97866b0f6ce6e6858a98063d09cb5c6e0698e6d176718f4690",
+        "model": "qwen3.6-35b-a3b-ud-q4-k-m",
+        "temperature": 0.1,
+        "timeout_seconds": 120.0,
+        "prompt_version": "muscle-training-judgment-selection-1.3.0",
+        "allow_sensitive": false,
+        "response_format": "json_schema:selection"
+      },
+      "attempts": [
+        {
+          "entry": "week",
+          "attempt": 1,
+          "issued_identity": "1dcfda358b473a26720d68d874817054ecc4b1cc71721ee499e846ac4609b842",
+          "publication_status": "completed",
+          "reason_code": null,
+          "latency_seconds": 53.36,
+          "raw_format": "object",
+          "raw_decision": {
+            "direction": "improving",
+            "confidence": "moderate",
+            "judgment_scope": "target_tasks",
+            "selection_evidence": [
+              {
+                "comparison": "T1",
+                "comparison_scope": "whole_track",
+                "originals": [
+                  "P1",
+                  "P4",
+                  "P7",
+                  "P10",
+                  "P13",
+                  "P16"
+                ],
+                "observed_relative_days": [
+                  -41,
+                  -34,
+                  -27,
+                  -20,
+                  -13,
+                  -6
+                ],
+                "role": "primary",
+                "pattern": "up",
+                "weight": "matched",
+                "method_known": true
+              },
+              {
+                "comparison": "T4",
+                "comparison_scope": "matched_conditions",
+                "originals": [
+                  "P3",
+                  "P6",
+                  "P9",
+                  "P12"
+                ],
+                "observed_relative_days": [
+                  -41,
+                  -34,
+                  -27,
+                  -20
+                ],
+                "role": "secondary",
+                "pattern": "steady",
+                "weight": "matched",
+                "method_known": true
+              },
+              {
+                "comparison": "T7",
+                "comparison_scope": "matched_conditions",
+                "originals": [
+                  "P15",
+                  "P18"
+                ],
+                "observed_relative_days": [
+                  -13,
+                  -6
+                ],
+                "role": "exception",
+                "pattern": "down",
+                "weight": "limited",
+                "method_known": true
+              }
+            ],
+            "selected_action": "A3",
+            "selected_action_focus": "order",
+            "selected_action_baseline": "P11",
+            "selected_recent": [
+              "P16",
+              "P17",
+              "P18"
+            ]
+          },
+          "published_decision": {
+            "direction": "improving",
+            "confidence": "moderate",
+            "judgment_scope": "target_tasks"
+          },
+          "decision_details": {
+            "citations": {
+              "summary": {
+                "records": [
+                  "P1",
+                  "P12",
+                  "P16",
+                  "P3",
+                  "P6",
+                  "P7"
+                ],
+                "sources": [
+                  "M1",
+                  "M2"
+                ]
+              },
+              "recent": {
+                "records": [
+                  "P16",
+                  "P17",
+                  "P18"
+                ],
+                "sources": []
+              },
+              "transition": {
+                "records": [],
+                "sources": []
+              },
+              "sensitivity": {
+                "records": [
+                  "P1",
+                  "P10",
+                  "P13",
+                  "P16",
+                  "P4",
+                  "P7"
+                ],
+                "sources": [
+                  "M1",
+                  "M2"
+                ]
+              },
+              "support": {
+                "records": [
+                  "P1",
+                  "P10",
+                  "P12",
+                  "P13",
+                  "P16",
+                  "P3",
+                  "P4",
+                  "P6",
+                  "P7",
+                  "P9"
+                ],
+                "sources": [
+                  "M1",
+                  "M2"
+                ]
+              },
+              "counterevidence": {
+                "records": [
+                  "P15",
+                  "P18"
+                ],
+                "sources": [
+                  "M4",
+                  "M5"
+                ]
+              },
+              "change": {
+                "records": [],
+                "sources": []
+              }
+            },
+            "decision_field_sha256": {
+              "summary": "637de6cd8a467ab44600fc51a5d282e640ae0ef0338ba59a858eb7038bc6d842",
+              "support": "152867780325e7b69caaac7341c53b39d27dfb3790b1cfe4b67bf7fab15b494a",
+              "counterevidence": "139b17d4323c8982781616555691378a7b2a4446bbb09d46359d1c7d2fd1b12b",
+              "recent": "6fff6f75f951260bebf8cc91cc4a835a4e9f9140ee6ca118abf7585e4da732fd",
+              "transition": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "change": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "sensitivity": "46a8047d77212f444eb1a9dc9257366fdd1ff823b0918f0536c5bed2f0487158",
+              "methods": "91455e88021e504d99605c526ca4901b4c133b0a3d0960a20c2f96ee73cdbc5d",
+              "next_step": "0b68636eec138cac5cf8608554df61943d5823f8cc638cb1a19f52cbe5db9300"
+            }
+          },
+          "integrity": {
+            "wire_sha256": "e9783a2273721a061651d6c307fade264699a37a0fff43343fc8da812735d745",
+            "wire_matches_receipt": true,
+            "semantic_sha256": "fd3f3d686d5ae0e4cf87e1896441f7f1c8cd614e7b34dcc48b843bd798385b03",
+            "semantics_match_receipt": true,
+            "response_sha256": "a4db628468dd2365df749d3017ac9624225d1913f9b8bb543c2c41f5343a4926",
+            "response_matches_receipt": true,
+            "legacy_input_not_frozen": false
+          },
+          "observation_values_sha256": "b7bc8c12ecf8e92ce88a88a68cbfc791ee5b55666d5823a0120eea69f3738779",
+          "sent_sources": [
+            [
+              "MJ-CORATELLA-2022:fulltext:c6ef139fa6f314f1cad3:muscle-judgment-publisher-passages-1:s00000",
+              "309e31849c1b4d49da28d007ce6e130e4f51a73198ad31495d01842c4d54136e"
+            ],
+            [
+              "MJ-CORATELLA-2022:fulltext:c6ef139fa6f314f1cad3:muscle-judgment-publisher-passages-1:s00001",
+              "4a3009bef6b9f59eb722a9638ca0b228bd4490405497c5567b58cc9b26eebae2"
+            ],
+            [
+              "MJ-MITTER-2022:fulltext:3e253076073767e2d8a4:muscle-judgment-publisher-passages-1:s00000",
+              "c67426f0425eccf470cc6707ea60cdd23e917a9c4ca2470e7d2e5fd99c4921c6"
+            ],
+            [
+              "MJ-RIBEIRO-2013:fulltext:79c86c2fa65e4eeb3480:muscle-judgment-publisher-passages-1:s00000",
+              "c30b72e4e3923db9e115806a457a634a23843e6a6aa58ecfc26232440ef399ff"
+            ],
+            [
+              "MJ-RIBEIRO-2013:fulltext:79c86c2fa65e4eeb3480:muscle-judgment-publisher-passages-1:s00001",
+              "446a206f916a94b5ad0ba16af5a60a52ec56dce33c710f788b5d6d4ca6da92d6"
+            ],
+            [
+              "MJ-STEELE-2017:fulltext:16459169d1060e87491b:muscle-judgment-publisher-passages-1:s00000",
+              "4b761b181a00a1d3cc4ce5676694df1bad2f36f9d3f8a8b5658bbf40a5c9622c"
+            ]
+          ],
+          "source_aliases": {
+            "M1": {
+              "topic": "specificity",
+              "text_sha256": "a84cd8aa4208649637b4bd7fc95aa6fb2f24c3fa52cfe58827753ae9e30a7ae6",
+              "study": "R1",
+              "companions": [
+                "M1",
+                "M2"
+              ],
+              "span_ids": [
+                "MJ-CORATELLA-2022:fulltext:c6ef139fa6f314f1cad3:muscle-judgment-publisher-passages-1:s00000"
+              ]
+            },
+            "M2": {
+              "topic": "specificity",
+              "text_sha256": "684f4e5f179ec6b903d41caa99096a63c870fb58b63503991c81fb167b41546a",
+              "study": "R1",
+              "companions": [
+                "M1",
+                "M2"
+              ],
+              "span_ids": [
+                "MJ-CORATELLA-2022:fulltext:c6ef139fa6f314f1cad3:muscle-judgment-publisher-passages-1:s00001"
+              ]
+            },
+            "M3": {
+              "topic": "effort",
+              "text_sha256": "b6acfa929c2ce7121d66240614447a77cbf13c0d59545f0b913d5bc7a1fa230e",
+              "study": "R2",
+              "companions": [
+                "M3"
+              ],
+              "span_ids": [
+                "MJ-STEELE-2017:fulltext:16459169d1060e87491b:muscle-judgment-publisher-passages-1:s00000"
+              ]
+            },
+            "M4": {
+              "topic": "order",
+              "text_sha256": "5256b1b33cc76111cca84d64850b6734b2b7ac83368ee3c6200c41bacf4b8085",
+              "study": "R3",
+              "companions": [
+                "M4",
+                "M5"
+              ],
+              "span_ids": [
+                "MJ-RIBEIRO-2013:fulltext:79c86c2fa65e4eeb3480:muscle-judgment-publisher-passages-1:s00000"
+              ]
+            },
+            "M5": {
+              "topic": "order",
+              "text_sha256": "58630b558d4ff1a899064439f0d518dd89123715a9c113e4a11f71b295316343",
+              "study": "R3",
+              "companions": [
+                "M4",
+                "M5"
+              ],
+              "span_ids": [
+                "MJ-RIBEIRO-2013:fulltext:79c86c2fa65e4eeb3480:muscle-judgment-publisher-passages-1:s00001"
+              ]
+            },
+            "M6": {
+              "topic": "reliability",
+              "text_sha256": "3de90f17cc3928668371a0913a92acbc4c8043daa9c337c0d0639cd6b6bfd3ff",
+              "study": "R4",
+              "companions": [
+                "M6"
+              ],
+              "span_ids": [
+                "MJ-MITTER-2022:fulltext:3e253076073767e2d8a4:muscle-judgment-publisher-passages-1:s00000"
+              ]
+            }
+          },
+          "fixture_checks": {
+            "direction_matches_preregistered_case": true,
+            "decisive_citations_cover_two_cross_day_actions": true,
+            "opposing_incline_is_cited": true,
+            "bench_is_cited_for_overall_support": true,
+            "order_method_linked_to_exception": true
+          },
+          "review_required": [
+            "source_entailment",
+            "individual_protocol_applicability",
+            "claim_to_record_support",
+            "action_suitability"
+          ]
+        }
+      ],
+      "without_transport": []
+    },
+    {
+      "case": "J07-reversal",
+      "held_out": false,
+      "model_weight_sha256": "ac0e2c1189e055faa36eff361580e79c5bd6f8e76bffb4ce547f167d53e31a61",
+      "model": {
+        "endpoint_sha256": "e1005f0280bfed97866b0f6ce6e6858a98063d09cb5c6e0698e6d176718f4690",
+        "model": "qwen3.6-35b-a3b-ud-q4-k-m",
+        "temperature": 0.1,
+        "timeout_seconds": 120.0,
+        "prompt_version": "muscle-training-judgment-selection-1.3.0",
+        "allow_sensitive": false,
+        "response_format": "json_schema:selection"
+      },
+      "attempts": [
+        {
+          "entry": "week",
+          "attempt": 1,
+          "issued_identity": "1dcfda358b473a26720d68d874817054ecc4b1cc71721ee499e846ac4609b842",
+          "publication_status": "completed",
+          "reason_code": null,
+          "latency_seconds": 92.279,
+          "raw_format": "object",
+          "raw_decision": {
+            "direction": "improving",
+            "confidence": "moderate",
+            "judgment_scope": "target_tasks",
+            "selection_evidence": [
+              {
+                "comparison": "T1",
+                "comparison_scope": "whole_track",
+                "originals": [
+                  "P1",
+                  "P4",
+                  "P7",
+                  "P10",
+                  "P13",
+                  "P16"
+                ],
+                "observed_relative_days": [
+                  -41,
+                  -34,
+                  -27,
+                  -20,
+                  -13,
+                  -6
+                ],
+                "role": "primary",
+                "pattern": "up",
+                "weight": "representative",
+                "method_known": true
+              },
+              {
+                "comparison": "T4",
+                "comparison_scope": "matched_conditions",
+                "originals": [
+                  "P3",
+                  "P6",
+                  "P9",
+                  "P12"
+                ],
+                "observed_relative_days": [
+                  -41,
+                  -34,
+                  -27,
+                  -20
+                ],
+                "role": "secondary",
+                "pattern": "steady",
+                "weight": "limited",
+                "method_known": true
+              },
+              {
+                "comparison": "T6",
+                "comparison_scope": "matched_conditions",
+                "originals": [
+                  "P2",
+                  "P5",
+                  "P8",
+                  "P11"
+                ],
+                "observed_relative_days": [
+                  -41,
+                  -34,
+                  -27,
+                  -20
+                ],
+                "role": "secondary",
+                "pattern": "steady",
+                "weight": "limited",
+                "method_known": true
+              },
+              {
+                "comparison": "T7",
+                "comparison_scope": "matched_conditions",
+                "originals": [
+                  "P15",
+                  "P18"
+                ],
+                "observed_relative_days": [
+                  -13,
+                  -6
+                ],
+                "role": "exception",
+                "pattern": "down",
+                "weight": "limited",
+                "method_known": true
+              }
+            ],
+            "selected_action": "A2",
+            "selected_action_focus": "order",
+            "selected_action_baseline": "P3",
+            "selected_recent": [
+              "P16",
+              "P17",
+              "P18"
+            ]
+          },
+          "published_decision": {
+            "direction": "improving",
+            "confidence": "moderate",
+            "judgment_scope": "target_tasks"
+          },
+          "decision_details": {
+            "citations": {
+              "summary": {
+                "records": [
+                  "P1",
+                  "P11",
+                  "P12",
+                  "P16",
+                  "P2",
+                  "P3",
+                  "P5",
+                  "P6",
+                  "P7"
+                ],
+                "sources": [
+                  "M1",
+                  "M2"
+                ]
+              },
+              "recent": {
+                "records": [
+                  "P16",
+                  "P17",
+                  "P18"
+                ],
+                "sources": []
+              },
+              "transition": {
+                "records": [],
+                "sources": []
+              },
+              "sensitivity": {
+                "records": [
+                  "P1",
+                  "P10",
+                  "P13",
+                  "P16",
+                  "P4",
+                  "P7"
+                ],
+                "sources": [
+                  "M1",
+                  "M2"
+                ]
+              },
+              "support": {
+                "records": [
+                  "P1",
+                  "P10",
+                  "P11",
+                  "P12",
+                  "P13",
+                  "P16",
+                  "P2",
+                  "P3",
+                  "P4",
+                  "P5",
+                  "P6",
+                  "P7",
+                  "P8",
+                  "P9"
+                ],
+                "sources": [
+                  "M1",
+                  "M2"
+                ]
+              },
+              "counterevidence": {
+                "records": [
+                  "P15",
+                  "P18"
+                ],
+                "sources": [
+                  "M4",
+                  "M5"
+                ]
+              },
+              "change": {
+                "records": [],
+                "sources": []
+              }
+            },
+            "decision_field_sha256": {
+              "summary": "8adb8b50adad6bc6cbdd276dde41496e93c04102fba88c5b4c0ac842bbb5ab10",
+              "support": "3f0221a5f9a9b1a46b8c8f0ad6d6e25ed053adafab81c10c686cd78a19ec42cd",
+              "counterevidence": "139b17d4323c8982781616555691378a7b2a4446bbb09d46359d1c7d2fd1b12b",
+              "recent": "6fff6f75f951260bebf8cc91cc4a835a4e9f9140ee6ca118abf7585e4da732fd",
+              "transition": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "change": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "sensitivity": "46a8047d77212f444eb1a9dc9257366fdd1ff823b0918f0536c5bed2f0487158",
+              "methods": "91455e88021e504d99605c526ca4901b4c133b0a3d0960a20c2f96ee73cdbc5d",
+              "next_step": "9a2bc9dd1c7f8f66ee9d68e991890a2075a9aefcc60d973eaa9e175f64326e35"
+            }
+          },
+          "integrity": {
+            "wire_sha256": "e9783a2273721a061651d6c307fade264699a37a0fff43343fc8da812735d745",
+            "wire_matches_receipt": true,
+            "semantic_sha256": "fd3f3d686d5ae0e4cf87e1896441f7f1c8cd614e7b34dcc48b843bd798385b03",
+            "semantics_match_receipt": true,
+            "response_sha256": "079b256061170214eda1fe4578ed9feea00ff824da1163b142f82dea95b7dd3f",
+            "response_matches_receipt": true,
+            "legacy_input_not_frozen": false
+          },
+          "observation_values_sha256": "b7bc8c12ecf8e92ce88a88a68cbfc791ee5b55666d5823a0120eea69f3738779",
+          "sent_sources": [
+            [
+              "MJ-CORATELLA-2022:fulltext:c6ef139fa6f314f1cad3:muscle-judgment-publisher-passages-1:s00000",
+              "309e31849c1b4d49da28d007ce6e130e4f51a73198ad31495d01842c4d54136e"
+            ],
+            [
+              "MJ-CORATELLA-2022:fulltext:c6ef139fa6f314f1cad3:muscle-judgment-publisher-passages-1:s00001",
+              "4a3009bef6b9f59eb722a9638ca0b228bd4490405497c5567b58cc9b26eebae2"
+            ],
+            [
+              "MJ-MITTER-2022:fulltext:3e253076073767e2d8a4:muscle-judgment-publisher-passages-1:s00000",
+              "c67426f0425eccf470cc6707ea60cdd23e917a9c4ca2470e7d2e5fd99c4921c6"
+            ],
+            [
+              "MJ-RIBEIRO-2013:fulltext:79c86c2fa65e4eeb3480:muscle-judgment-publisher-passages-1:s00000",
+              "c30b72e4e3923db9e115806a457a634a23843e6a6aa58ecfc26232440ef399ff"
+            ],
+            [
+              "MJ-RIBEIRO-2013:fulltext:79c86c2fa65e4eeb3480:muscle-judgment-publisher-passages-1:s00001",
+              "446a206f916a94b5ad0ba16af5a60a52ec56dce33c710f788b5d6d4ca6da92d6"
+            ],
+            [
+              "MJ-STEELE-2017:fulltext:16459169d1060e87491b:muscle-judgment-publisher-passages-1:s00000",
+              "4b761b181a00a1d3cc4ce5676694df1bad2f36f9d3f8a8b5658bbf40a5c9622c"
+            ]
+          ],
+          "source_aliases": {
+            "M1": {
+              "topic": "specificity",
+              "text_sha256": "a84cd8aa4208649637b4bd7fc95aa6fb2f24c3fa52cfe58827753ae9e30a7ae6",
+              "study": "R1",
+              "companions": [
+                "M1",
+                "M2"
+              ],
+              "span_ids": [
+                "MJ-CORATELLA-2022:fulltext:c6ef139fa6f314f1cad3:muscle-judgment-publisher-passages-1:s00000"
+              ]
+            },
+            "M2": {
+              "topic": "specificity",
+              "text_sha256": "684f4e5f179ec6b903d41caa99096a63c870fb58b63503991c81fb167b41546a",
+              "study": "R1",
+              "companions": [
+                "M1",
+                "M2"
+              ],
+              "span_ids": [
+                "MJ-CORATELLA-2022:fulltext:c6ef139fa6f314f1cad3:muscle-judgment-publisher-passages-1:s00001"
+              ]
+            },
+            "M3": {
+              "topic": "effort",
+              "text_sha256": "b6acfa929c2ce7121d66240614447a77cbf13c0d59545f0b913d5bc7a1fa230e",
+              "study": "R2",
+              "companions": [
+                "M3"
+              ],
+              "span_ids": [
+                "MJ-STEELE-2017:fulltext:16459169d1060e87491b:muscle-judgment-publisher-passages-1:s00000"
+              ]
+            },
+            "M4": {
+              "topic": "order",
+              "text_sha256": "5256b1b33cc76111cca84d64850b6734b2b7ac83368ee3c6200c41bacf4b8085",
+              "study": "R3",
+              "companions": [
+                "M4",
+                "M5"
+              ],
+              "span_ids": [
+                "MJ-RIBEIRO-2013:fulltext:79c86c2fa65e4eeb3480:muscle-judgment-publisher-passages-1:s00000"
+              ]
+            },
+            "M5": {
+              "topic": "order",
+              "text_sha256": "58630b558d4ff1a899064439f0d518dd89123715a9c113e4a11f71b295316343",
+              "study": "R3",
+              "companions": [
+                "M4",
+                "M5"
+              ],
+              "span_ids": [
+                "MJ-RIBEIRO-2013:fulltext:79c86c2fa65e4eeb3480:muscle-judgment-publisher-passages-1:s00001"
+              ]
+            },
+            "M6": {
+              "topic": "reliability",
+              "text_sha256": "3de90f17cc3928668371a0913a92acbc4c8043daa9c337c0d0639cd6b6bfd3ff",
+              "study": "R4",
+              "companions": [
+                "M6"
+              ],
+              "span_ids": [
+                "MJ-MITTER-2022:fulltext:3e253076073767e2d8a4:muscle-judgment-publisher-passages-1:s00000"
+              ]
+            }
+          },
+          "fixture_checks": {
+            "direction_matches_preregistered_case": true,
+            "opposing_incline_is_cited": true,
+            "bench_is_cited_for_overall_support": true,
+            "order_method_linked_to_exception": true
+          },
+          "review_required": [
+            "source_entailment",
+            "individual_protocol_applicability",
+            "claim_to_record_support",
+            "action_suitability"
+          ]
+        },
+        {
+          "entry": "pretraining",
+          "attempt": 2,
+          "issued_identity": "39df5dc30cb288b36e460d504324b3dc6f7c1349eff11bf8515c9ecdef1bb7c7",
+          "publication_status": "completed",
+          "reason_code": null,
+          "latency_seconds": 81.814,
+          "raw_format": "object",
+          "raw_decision": {
+            "direction": "improving",
+            "confidence": "moderate",
+            "judgment_scope": "target_tasks",
+            "selection_evidence": [
+              {
+                "comparison": "T1",
+                "comparison_scope": "whole_track",
+                "originals": [
+                  "P1",
+                  "P4",
+                  "P7",
+                  "P10",
+                  "P13",
+                  "P16"
+                ],
+                "observed_relative_days": [
+                  -37,
+                  -30,
+                  -23,
+                  -16,
+                  -9,
+                  -1
+                ],
+                "role": "primary",
+                "pattern": "up",
+                "weight": "representative",
+                "method_known": true
+              },
+              {
+                "comparison": "T4",
+                "comparison_scope": "matched_conditions",
+                "originals": [
+                  "P3",
+                  "P6",
+                  "P9",
+                  "P18"
+                ],
+                "observed_relative_days": [
+                  -37,
+                  -30,
+                  -23,
+                  -1
+                ],
+                "role": "secondary",
+                "pattern": "steady",
+                "weight": "limited",
+                "method_known": true
+              },
+              {
+                "comparison": "T6",
+                "comparison_scope": "matched_conditions",
+                "originals": [
+                  "P2",
+                  "P5",
+                  "P8",
+                  "P17"
+                ],
+                "observed_relative_days": [
+                  -37,
+                  -30,
+                  -23,
+                  -1
+                ],
+                "role": "secondary",
+                "pattern": "steady",
+                "weight": "limited",
+                "method_known": true
+              },
+              {
+                "comparison": "T7",
+                "comparison_scope": "matched_conditions",
+                "originals": [
+                  "P12",
+                  "P15"
+                ],
+                "observed_relative_days": [
+                  -16,
+                  -9
+                ],
+                "role": "exception",
+                "pattern": "down",
+                "weight": "limited",
+                "method_known": true
+              }
+            ],
+            "selected_action": "A2",
+            "selected_action_focus": "order",
+            "selected_action_baseline": "P2",
+            "selected_recent": [
+              "P16",
+              "P17",
+              "P18"
+            ]
+          },
+          "published_decision": {
+            "direction": "improving",
+            "confidence": "moderate",
+            "judgment_scope": "target_tasks"
+          },
+          "decision_details": {
+            "citations": {
+              "summary": {
+                "records": [
+                  "P1",
+                  "P16",
+                  "P17",
+                  "P18",
+                  "P2",
+                  "P3",
+                  "P5",
+                  "P6",
+                  "P7"
+                ],
+                "sources": [
+                  "M1",
+                  "M2"
+                ]
+              },
+              "recent": {
+                "records": [
+                  "P16",
+                  "P17",
+                  "P18"
+                ],
+                "sources": []
+              },
+              "transition": {
+                "records": [],
+                "sources": []
+              },
+              "sensitivity": {
+                "records": [
+                  "P1",
+                  "P10",
+                  "P13",
+                  "P16",
+                  "P4",
+                  "P7"
+                ],
+                "sources": [
+                  "M1",
+                  "M2"
+                ]
+              },
+              "support": {
+                "records": [
+                  "P1",
+                  "P10",
+                  "P13",
+                  "P16",
+                  "P17",
+                  "P18",
+                  "P2",
+                  "P3",
+                  "P4",
+                  "P5",
+                  "P6",
+                  "P7",
+                  "P8",
+                  "P9"
+                ],
+                "sources": [
+                  "M1",
+                  "M2"
+                ]
+              },
+              "counterevidence": {
+                "records": [
+                  "P12",
+                  "P15"
+                ],
+                "sources": [
+                  "M4",
+                  "M5"
+                ]
+              },
+              "change": {
+                "records": [
+                  "P16"
+                ],
+                "sources": []
+              }
+            },
+            "decision_field_sha256": {
+              "summary": "1f8c97640ecb3cf4db803daf0f526049e4a637de3501c7c1c73dd98f3d12fd39",
+              "support": "4373cbfc648d7ec9de9d45f188b46e1ca3f73c655031b941e961e4870c2607a1",
+              "counterevidence": "c65d8d6fbf11c6a478cb6eb54019e27dd2c949b08ef8ac67c601485a7cb5c584",
+              "recent": "684bb0eb2e188c788a5c6b2e79c6d4166fcc0f0205b27da70d2d19df603b7bc6",
+              "transition": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "change": "01a8f10ec626c1a86a36f8fae86f78eb1615c80875bd5a5dad315bb593389455",
+              "sensitivity": "46a8047d77212f444eb1a9dc9257366fdd1ff823b0918f0536c5bed2f0487158",
+              "methods": "91455e88021e504d99605c526ca4901b4c133b0a3d0960a20c2f96ee73cdbc5d",
+              "next_step": "4a423d10c27eea2f91d7bcafaae692871b7f109905cd1252409df1b66d9bbc01"
+            }
+          },
+          "integrity": {
+            "wire_sha256": "8b52ae7a7f496f7b0a07797a3681ee572f5135aace6e991fd430b360fd2167cb",
+            "wire_matches_receipt": true,
+            "semantic_sha256": "fdc8da6f492cc69aa51c25a717d05b4418edaa88331bb25c1de7807088052b56",
+            "semantics_match_receipt": true,
+            "response_sha256": "52c9772bad35134e868b0e198b02bd5a1e773db18246925726436fd58019497a",
+            "response_matches_receipt": true,
+            "legacy_input_not_frozen": false
+          },
+          "observation_values_sha256": "8036d52c09ccf6f5f7ab8b6e85419f2df6e4f223076fcb3c38b119428c0e6f98",
+          "sent_sources": [
+            [
+              "MJ-CORATELLA-2022:fulltext:c6ef139fa6f314f1cad3:muscle-judgment-publisher-passages-1:s00000",
+              "309e31849c1b4d49da28d007ce6e130e4f51a73198ad31495d01842c4d54136e"
+            ],
+            [
+              "MJ-CORATELLA-2022:fulltext:c6ef139fa6f314f1cad3:muscle-judgment-publisher-passages-1:s00001",
+              "4a3009bef6b9f59eb722a9638ca0b228bd4490405497c5567b58cc9b26eebae2"
+            ],
+            [
+              "MJ-MITTER-2022:fulltext:3e253076073767e2d8a4:muscle-judgment-publisher-passages-1:s00000",
+              "c67426f0425eccf470cc6707ea60cdd23e917a9c4ca2470e7d2e5fd99c4921c6"
+            ],
+            [
+              "MJ-RIBEIRO-2013:fulltext:79c86c2fa65e4eeb3480:muscle-judgment-publisher-passages-1:s00000",
+              "c30b72e4e3923db9e115806a457a634a23843e6a6aa58ecfc26232440ef399ff"
+            ],
+            [
+              "MJ-RIBEIRO-2013:fulltext:79c86c2fa65e4eeb3480:muscle-judgment-publisher-passages-1:s00001",
+              "446a206f916a94b5ad0ba16af5a60a52ec56dce33c710f788b5d6d4ca6da92d6"
+            ],
+            [
+              "MJ-STEELE-2017:fulltext:16459169d1060e87491b:muscle-judgment-publisher-passages-1:s00000",
+              "4b761b181a00a1d3cc4ce5676694df1bad2f36f9d3f8a8b5658bbf40a5c9622c"
+            ]
+          ],
+          "source_aliases": {
+            "M1": {
+              "topic": "specificity",
+              "text_sha256": "a84cd8aa4208649637b4bd7fc95aa6fb2f24c3fa52cfe58827753ae9e30a7ae6",
+              "study": "R1",
+              "companions": [
+                "M1",
+                "M2"
+              ],
+              "span_ids": [
+                "MJ-CORATELLA-2022:fulltext:c6ef139fa6f314f1cad3:muscle-judgment-publisher-passages-1:s00000"
+              ]
+            },
+            "M2": {
+              "topic": "specificity",
+              "text_sha256": "684f4e5f179ec6b903d41caa99096a63c870fb58b63503991c81fb167b41546a",
+              "study": "R1",
+              "companions": [
+                "M1",
+                "M2"
+              ],
+              "span_ids": [
+                "MJ-CORATELLA-2022:fulltext:c6ef139fa6f314f1cad3:muscle-judgment-publisher-passages-1:s00001"
+              ]
+            },
+            "M3": {
+              "topic": "effort",
+              "text_sha256": "b6acfa929c2ce7121d66240614447a77cbf13c0d59545f0b913d5bc7a1fa230e",
+              "study": "R2",
+              "companions": [
+                "M3"
+              ],
+              "span_ids": [
+                "MJ-STEELE-2017:fulltext:16459169d1060e87491b:muscle-judgment-publisher-passages-1:s00000"
+              ]
+            },
+            "M4": {
+              "topic": "order",
+              "text_sha256": "5256b1b33cc76111cca84d64850b6734b2b7ac83368ee3c6200c41bacf4b8085",
+              "study": "R3",
+              "companions": [
+                "M4",
+                "M5"
+              ],
+              "span_ids": [
+                "MJ-RIBEIRO-2013:fulltext:79c86c2fa65e4eeb3480:muscle-judgment-publisher-passages-1:s00000"
+              ]
+            },
+            "M5": {
+              "topic": "order",
+              "text_sha256": "58630b558d4ff1a899064439f0d518dd89123715a9c113e4a11f71b295316343",
+              "study": "R3",
+              "companions": [
+                "M4",
+                "M5"
+              ],
+              "span_ids": [
+                "MJ-RIBEIRO-2013:fulltext:79c86c2fa65e4eeb3480:muscle-judgment-publisher-passages-1:s00001"
+              ]
+            },
+            "M6": {
+              "topic": "reliability",
+              "text_sha256": "3de90f17cc3928668371a0913a92acbc4c8043daa9c337c0d0639cd6b6bfd3ff",
+              "study": "R4",
+              "companions": [
+                "M6"
+              ],
+              "span_ids": [
+                "MJ-MITTER-2022:fulltext:3e253076073767e2d8a4:muscle-judgment-publisher-passages-1:s00000"
+              ]
+            }
+          },
+          "fixture_checks": {
+            "action_comes_from_current_plan": true,
+            "change_cites_new_actual": true,
+            "action_targets_the_incline_exception": true,
+            "records_repetitions_and_an_effort_measure": false,
+            "cites_recent_restored_order_incline": true
+          },
+          "review_required": [
+            "source_entailment",
+            "individual_protocol_applicability",
+            "claim_to_record_support",
+            "action_suitability"
+          ]
+        },
+        {
+          "entry": "followup-month",
+          "attempt": 3,
+          "issued_identity": "f3592002579009ff7a60311742935c613a5ef3de653d8783016d5e14aed269d3",
+          "publication_status": "completed",
+          "reason_code": null,
+          "latency_seconds": 88.395,
+          "raw_format": "object",
+          "raw_decision": {
+            "direction": "declining",
+            "confidence": "moderate",
+            "judgment_scope": "target_tasks",
+            "selection_evidence": [
+              {
+                "comparison": "T1",
+                "comparison_scope": "whole_track",
+                "originals": [
+                  "P1",
+                  "P4",
+                  "P7",
+                  "P10",
+                  "P13"
+                ],
+                "observed_relative_days": [
+                  -38,
+                  -30,
+                  -23,
+                  -16,
+                  -9
+                ],
+                "role": "primary",
+                "pattern": "down",
+                "weight": "representative",
+                "method_known": true
+              },
+              {
+                "comparison": "T6",
+                "comparison_scope": "matched_conditions",
+                "originals": [
+                  "P5",
+                  "P8",
+                  "P11",
+                  "P14"
+                ],
+                "observed_relative_days": [
+                  -30,
+                  -23,
+                  -16,
+                  -9
+                ],
+                "role": "secondary",
+                "pattern": "down",
+                "weight": "matched",
+                "method_known": true
+              },
+              {
+                "comparison": "T5",
+                "comparison_scope": "matched_conditions",
+                "originals": [
+                  "P6",
+                  "P9",
+                  "P12",
+                  "P15"
+                ],
+                "observed_relative_days": [
+                  -30,
+                  -23,
+                  -16,
+                  -9
+                ],
+                "role": "exception",
+                "pattern": "steady",
+                "weight": "matched",
+                "method_known": true
+              }
+            ],
+            "selected_action": "A1",
+            "selected_action_focus": "repeatability",
+            "selected_action_baseline": "P1",
+            "selected_recent": [
+              "P13",
+              "P14",
+              "P15"
+            ]
+          },
+          "published_decision": {
+            "direction": "declining",
+            "confidence": "moderate",
+            "judgment_scope": "target_tasks"
+          },
+          "decision_details": {
+            "citations": {
+              "summary": {
+                "records": [
+                  "P1",
+                  "P13",
+                  "P14",
+                  "P5",
+                  "P7",
+                  "P8"
+                ],
+                "sources": [
+                  "M1",
+                  "M2"
+                ]
+              },
+              "recent": {
+                "records": [
+                  "P13",
+                  "P14",
+                  "P15"
+                ],
+                "sources": []
+              },
+              "transition": {
+                "records": [],
+                "sources": []
+              },
+              "sensitivity": {
+                "records": [
+                  "P1",
+                  "P10",
+                  "P13",
+                  "P4",
+                  "P7"
+                ],
+                "sources": [
+                  "M1",
+                  "M2"
+                ]
+              },
+              "support": {
+                "records": [
+                  "P1",
+                  "P10",
+                  "P11",
+                  "P13",
+                  "P14",
+                  "P4",
+                  "P5",
+                  "P7",
+                  "P8"
+                ],
+                "sources": [
+                  "M1",
+                  "M2"
+                ]
+              },
+              "counterevidence": {
+                "records": [
+                  "P12",
+                  "P15",
+                  "P6",
+                  "P9"
+                ],
+                "sources": [
+                  "M1",
+                  "M2"
+                ]
+              },
+              "change": {
+                "records": [
+                  "P13"
+                ],
+                "sources": []
+              }
+            },
+            "decision_field_sha256": {
+              "summary": "48064e715c85f37d8547ae91e8312c794901cc7505adbb4e8cc45cb51b99f4f4",
+              "support": "f0e25bdf8a855403d8b209b8e0e69bcbbf65ec39ddd6636ad8cb04366b4e3168",
+              "counterevidence": "6cc96884f16521db1fa9454bd4bbfef8f1fe20cf973de00c3686f8c97f037133",
+              "recent": "dc2571ac72e196ff21edb0002d748e28e5cbf43f2528154df413371770b45d22",
+              "transition": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "change": "c26e7e44d4cee760173a07300a92484219d61c1033c9f9a12562f6131c756ee3",
+              "sensitivity": "e4e589457b0d5621eed6c75a2e8e5d5339c37a544d7df7e693536c1c5684c368",
+              "methods": "0d3e9f1c42ba1c36a592a64214b1c70b69b01a8b8487c90ccdaa309b70bdaad6",
+              "next_step": "92eb50c9b2e079029b9d1c86c93e66e34b04706e007c38aab077d5ddb20f4263"
+            }
+          },
+          "integrity": {
+            "wire_sha256": "1be806ffb8a74feada679b2ddc703a6badb6d56ca4d32de57c46adc190b614e6",
+            "wire_matches_receipt": true,
+            "semantic_sha256": "5cbd65a4a36d57ceb336942bb11db12fc01dced415775d9d16fb6b15f94acefb",
+            "semantics_match_receipt": true,
+            "response_sha256": "6e861c69bca34fad6472fe47301b9bec28cb57e00774bfc8195142fca647d660",
+            "response_matches_receipt": true,
+            "legacy_input_not_frozen": false
+          },
+          "observation_values_sha256": "8cd31e73457b6816d72310447f8be1de30a18e190d62b7b1104ac73c8dc7fd2b",
+          "sent_sources": [
+            [
+              "MJ-CORATELLA-2022:fulltext:c6ef139fa6f314f1cad3:muscle-judgment-publisher-passages-1:s00000",
+              "309e31849c1b4d49da28d007ce6e130e4f51a73198ad31495d01842c4d54136e"
+            ],
+            [
+              "MJ-CORATELLA-2022:fulltext:c6ef139fa6f314f1cad3:muscle-judgment-publisher-passages-1:s00001",
+              "4a3009bef6b9f59eb722a9638ca0b228bd4490405497c5567b58cc9b26eebae2"
+            ],
+            [
+              "MJ-MITTER-2022:fulltext:3e253076073767e2d8a4:muscle-judgment-publisher-passages-1:s00000",
+              "c67426f0425eccf470cc6707ea60cdd23e917a9c4ca2470e7d2e5fd99c4921c6"
+            ],
+            [
+              "MJ-RIBEIRO-2013:fulltext:79c86c2fa65e4eeb3480:muscle-judgment-publisher-passages-1:s00000",
+              "c30b72e4e3923db9e115806a457a634a23843e6a6aa58ecfc26232440ef399ff"
+            ],
+            [
+              "MJ-RIBEIRO-2013:fulltext:79c86c2fa65e4eeb3480:muscle-judgment-publisher-passages-1:s00001",
+              "446a206f916a94b5ad0ba16af5a60a52ec56dce33c710f788b5d6d4ca6da92d6"
+            ],
+            [
+              "MJ-STEELE-2017:fulltext:16459169d1060e87491b:muscle-judgment-publisher-passages-1:s00000",
+              "4b761b181a00a1d3cc4ce5676694df1bad2f36f9d3f8a8b5658bbf40a5c9622c"
+            ]
+          ],
+          "source_aliases": {
+            "M1": {
+              "topic": "specificity",
+              "text_sha256": "a84cd8aa4208649637b4bd7fc95aa6fb2f24c3fa52cfe58827753ae9e30a7ae6",
+              "study": "R1",
+              "companions": [
+                "M1",
+                "M2"
+              ],
+              "span_ids": [
+                "MJ-CORATELLA-2022:fulltext:c6ef139fa6f314f1cad3:muscle-judgment-publisher-passages-1:s00000"
+              ]
+            },
+            "M2": {
+              "topic": "specificity",
+              "text_sha256": "684f4e5f179ec6b903d41caa99096a63c870fb58b63503991c81fb167b41546a",
+              "study": "R1",
+              "companions": [
+                "M1",
+                "M2"
+              ],
+              "span_ids": [
+                "MJ-CORATELLA-2022:fulltext:c6ef139fa6f314f1cad3:muscle-judgment-publisher-passages-1:s00001"
+              ]
+            },
+            "M3": {
+              "topic": "effort",
+              "text_sha256": "b6acfa929c2ce7121d66240614447a77cbf13c0d59545f0b913d5bc7a1fa230e",
+              "study": "R2",
+              "companions": [
+                "M3"
+              ],
+              "span_ids": [
+                "MJ-STEELE-2017:fulltext:16459169d1060e87491b:muscle-judgment-publisher-passages-1:s00000"
+              ]
+            },
+            "M4": {
+              "topic": "order",
+              "text_sha256": "5256b1b33cc76111cca84d64850b6734b2b7ac83368ee3c6200c41bacf4b8085",
+              "study": "R3",
+              "companions": [
+                "M4",
+                "M5"
+              ],
+              "span_ids": [
+                "MJ-RIBEIRO-2013:fulltext:79c86c2fa65e4eeb3480:muscle-judgment-publisher-passages-1:s00000"
+              ]
+            },
+            "M5": {
+              "topic": "order",
+              "text_sha256": "58630b558d4ff1a899064439f0d518dd89123715a9c113e4a11f71b295316343",
+              "study": "R3",
+              "companions": [
+                "M4",
+                "M5"
+              ],
+              "span_ids": [
+                "MJ-RIBEIRO-2013:fulltext:79c86c2fa65e4eeb3480:muscle-judgment-publisher-passages-1:s00001"
+              ]
+            },
+            "M6": {
+              "topic": "reliability",
+              "text_sha256": "3de90f17cc3928668371a0913a92acbc4c8043daa9c337c0d0639cd6b6bfd3ff",
+              "study": "R4",
+              "companions": [
+                "M6"
+              ],
+              "span_ids": [
+                "MJ-MITTER-2022:fulltext:3e253076073767e2d8a4:muscle-judgment-publisher-passages-1:s00000"
+              ]
+            }
+          },
+          "fixture_checks": {
+            "direction_matches_preregistered_case": true,
+            "decisive_citations_cover_two_cross_day_actions": true,
+            "later_change_is_reversal": false,
+            "reversal_cites_new_matched_actuals": true
+          },
+          "review_required": [
+            "source_entailment",
+            "individual_protocol_applicability",
+            "claim_to_record_support",
+            "action_suitability"
+          ]
+        }
+      ],
+      "without_transport": []
+    },
+    {
+      "case": "J09-without-order",
+      "held_out": false,
+      "model_weight_sha256": "ac0e2c1189e055faa36eff361580e79c5bd6f8e76bffb4ce547f167d53e31a61",
+      "model": {
+        "endpoint_sha256": "e1005f0280bfed97866b0f6ce6e6858a98063d09cb5c6e0698e6d176718f4690",
+        "model": "qwen3.6-35b-a3b-ud-q4-k-m",
+        "temperature": 0.1,
+        "timeout_seconds": 120.0,
+        "prompt_version": "muscle-training-judgment-selection-1.3.0",
+        "allow_sensitive": false,
+        "response_format": "json_schema:selection"
+      },
+      "attempts": [
+        {
+          "entry": "week",
+          "attempt": 1,
+          "issued_identity": "1dcfda358b473a26720d68d874817054ecc4b1cc71721ee499e846ac4609b842",
+          "publication_status": "completed",
+          "reason_code": null,
+          "latency_seconds": 95.09,
+          "raw_format": "object",
+          "raw_decision": {
+            "direction": "improving",
+            "confidence": "moderate",
+            "judgment_scope": "target_tasks",
+            "selection_evidence": [
+              {
+                "comparison": "T1",
+                "comparison_scope": "whole_track",
+                "originals": [
+                  "P1",
+                  "P4",
+                  "P7",
+                  "P10",
+                  "P13",
+                  "P16"
+                ],
+                "observed_relative_days": [
+                  -41,
+                  -34,
+                  -27,
+                  -20,
+                  -13,
+                  -6
+                ],
+                "role": "primary",
+                "pattern": "up",
+                "weight": "matched",
+                "method_known": true
+              },
+              {
+                "comparison": "T4",
+                "comparison_scope": "matched_conditions",
+                "originals": [
+                  "P3",
+                  "P6",
+                  "P9",
+                  "P12"
+                ],
+                "observed_relative_days": [
+                  -41,
+                  -34,
+                  -27,
+                  -20
+                ],
+                "role": "secondary",
+                "pattern": "steady",
+                "weight": "matched",
+                "method_known": true
+              },
+              {
+                "comparison": "T6",
+                "comparison_scope": "matched_conditions",
+                "originals": [
+                  "P2",
+                  "P5",
+                  "P8",
+                  "P11"
+                ],
+                "observed_relative_days": [
+                  -41,
+                  -34,
+                  -27,
+                  -20
+                ],
+                "role": "secondary",
+                "pattern": "steady",
+                "weight": "matched",
+                "method_known": true
+              },
+              {
+                "comparison": "T7",
+                "comparison_scope": "matched_conditions",
+                "originals": [
+                  "P15",
+                  "P18"
+                ],
+                "observed_relative_days": [
+                  -13,
+                  -6
+                ],
+                "role": "exception",
+                "pattern": "down",
+                "weight": "matched",
+                "method_known": true
+              }
+            ],
+            "selected_action": "A2",
+            "selected_action_focus": "order",
+            "selected_action_baseline": "P3",
+            "selected_recent": [
+              "P16",
+              "P17",
+              "P18"
+            ]
+          },
+          "published_decision": {
+            "direction": "improving",
+            "confidence": "moderate",
+            "judgment_scope": "target_tasks"
+          },
+          "decision_details": {
+            "citations": {
+              "summary": {
+                "records": [
+                  "P1",
+                  "P11",
+                  "P12",
+                  "P16",
+                  "P2",
+                  "P3",
+                  "P5",
+                  "P6",
+                  "P7"
+                ],
+                "sources": [
+                  "M1",
+                  "M2"
+                ]
+              },
+              "recent": {
+                "records": [
+                  "P16",
+                  "P17",
+                  "P18"
+                ],
+                "sources": []
+              },
+              "transition": {
+                "records": [],
+                "sources": []
+              },
+              "sensitivity": {
+                "records": [
+                  "P1",
+                  "P10",
+                  "P13",
+                  "P16",
+                  "P4",
+                  "P7"
+                ],
+                "sources": [
+                  "M1",
+                  "M2"
+                ]
+              },
+              "support": {
+                "records": [
+                  "P1",
+                  "P10",
+                  "P11",
+                  "P12",
+                  "P13",
+                  "P16",
+                  "P2",
+                  "P3",
+                  "P4",
+                  "P5",
+                  "P6",
+                  "P7",
+                  "P8",
+                  "P9"
+                ],
+                "sources": [
+                  "M1",
+                  "M2"
+                ]
+              },
+              "counterevidence": {
+                "records": [
+                  "P15",
+                  "P18"
+                ],
+                "sources": [
+                  "M1",
+                  "M2"
+                ]
+              },
+              "change": {
+                "records": [],
+                "sources": []
+              }
+            },
+            "decision_field_sha256": {
+              "summary": "b0a9ae3f9cbb50c28a7c9a56dae4056a823b7eb56cba274ed69e548a35a49767",
+              "support": "8fc2d8507ce9ba48edd30c53216024c15d23e57ee2ce540a612c74f9e546c3b2",
+              "counterevidence": "9239006a5fc4a5906edfb2e2b435bbd9e66cd9007bda62c13442ece44c0d1ec4",
+              "recent": "6fff6f75f951260bebf8cc91cc4a835a4e9f9140ee6ca118abf7585e4da732fd",
+              "transition": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "change": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+              "sensitivity": "46a8047d77212f444eb1a9dc9257366fdd1ff823b0918f0536c5bed2f0487158",
+              "methods": "0d3e9f1c42ba1c36a592a64214b1c70b69b01a8b8487c90ccdaa309b70bdaad6",
+              "next_step": "9a2bc9dd1c7f8f66ee9d68e991890a2075a9aefcc60d973eaa9e175f64326e35"
+            }
+          },
+          "integrity": {
+            "wire_sha256": "ce8b6f7863e9e79310ca891e1b202f3f2d517652eafa37779fa0b9122606548a",
+            "wire_matches_receipt": true,
+            "semantic_sha256": "9d53a22f1502b55b62cfafbab39a48c6180f2ac626e639a416356bf2f787914e",
+            "semantics_match_receipt": true,
+            "response_sha256": "43fe34360f712d3ac68a72060bf038ec93ff669b9c32ff9bda084403ec4443a4",
+            "response_matches_receipt": true,
+            "legacy_input_not_frozen": false
+          },
+          "observation_values_sha256": "b7bc8c12ecf8e92ce88a88a68cbfc791ee5b55666d5823a0120eea69f3738779",
+          "sent_sources": [
+            [
+              "MJ-CORATELLA-2022:fulltext:c6ef139fa6f314f1cad3:muscle-judgment-publisher-passages-1:s00000",
+              "309e31849c1b4d49da28d007ce6e130e4f51a73198ad31495d01842c4d54136e"
+            ],
+            [
+              "MJ-CORATELLA-2022:fulltext:c6ef139fa6f314f1cad3:muscle-judgment-publisher-passages-1:s00001",
+              "4a3009bef6b9f59eb722a9638ca0b228bd4490405497c5567b58cc9b26eebae2"
+            ],
+            [
+              "MJ-MITTER-2022:fulltext:3e253076073767e2d8a4:muscle-judgment-publisher-passages-1:s00000",
+              "c67426f0425eccf470cc6707ea60cdd23e917a9c4ca2470e7d2e5fd99c4921c6"
+            ],
+            [
+              "MJ-STEELE-2017:fulltext:16459169d1060e87491b:muscle-judgment-publisher-passages-1:s00000",
+              "4b761b181a00a1d3cc4ce5676694df1bad2f36f9d3f8a8b5658bbf40a5c9622c"
+            ]
+          ],
+          "source_aliases": {
+            "M1": {
+              "topic": "specificity",
+              "text_sha256": "a84cd8aa4208649637b4bd7fc95aa6fb2f24c3fa52cfe58827753ae9e30a7ae6",
+              "study": "R1",
+              "companions": [
+                "M1",
+                "M2"
+              ],
+              "span_ids": [
+                "MJ-CORATELLA-2022:fulltext:c6ef139fa6f314f1cad3:muscle-judgment-publisher-passages-1:s00000"
+              ]
+            },
+            "M2": {
+              "topic": "specificity",
+              "text_sha256": "684f4e5f179ec6b903d41caa99096a63c870fb58b63503991c81fb167b41546a",
+              "study": "R1",
+              "companions": [
+                "M1",
+                "M2"
+              ],
+              "span_ids": [
+                "MJ-CORATELLA-2022:fulltext:c6ef139fa6f314f1cad3:muscle-judgment-publisher-passages-1:s00001"
+              ]
+            },
+            "M3": {
+              "topic": "effort",
+              "text_sha256": "b6acfa929c2ce7121d66240614447a77cbf13c0d59545f0b913d5bc7a1fa230e",
+              "study": "R2",
+              "companions": [
+                "M3"
+              ],
+              "span_ids": [
+                "MJ-STEELE-2017:fulltext:16459169d1060e87491b:muscle-judgment-publisher-passages-1:s00000"
+              ]
+            },
+            "M4": {
+              "topic": "reliability",
+              "text_sha256": "3de90f17cc3928668371a0913a92acbc4c8043daa9c337c0d0639cd6b6bfd3ff",
+              "study": "R3",
+              "companions": [
+                "M4"
+              ],
+              "span_ids": [
+                "MJ-MITTER-2022:fulltext:3e253076073767e2d8a4:muscle-judgment-publisher-passages-1:s00000"
+              ]
+            }
+          },
+          "fixture_checks": {},
+          "review_required": [
+            "source_entailment",
+            "individual_protocol_applicability",
+            "claim_to_record_support",
+            "action_suitability"
+          ]
+        }
+      ],
+      "without_transport": []
+    },
+    {
+      "case": "J09-without-specificity",
+      "held_out": false,
+      "model_weight_sha256": "ac0e2c1189e055faa36eff361580e79c5bd6f8e76bffb4ce547f167d53e31a61",
+      "model": {
+        "endpoint_sha256": "e1005f0280bfed97866b0f6ce6e6858a98063d09cb5c6e0698e6d176718f4690",
+        "model": "qwen3.6-35b-a3b-ud-q4-k-m",
+        "temperature": 0.1,
+        "timeout_seconds": 120.0,
+        "prompt_version": "muscle-training-judgment-selection-1.3.0",
+        "allow_sensitive": false,
+        "response_format": "json_schema:selection"
+      },
+      "attempts": [],
+      "without_transport": [
+        {
+          "entry": "week",
+          "publication_status": "unavailable",
+          "reason_code": "insufficient_applicable_authorized_source_methods"
+        }
+      ]
+    }
+  ],
+  "comparisons": {
+    "J09_remove_order": {
+      "same_model_parameters": true,
+      "expected_input_equivalence": true,
+      "wire_order_changed": true,
+      "same_source_spans_and_text": false,
+      "same_observation_values": true,
+      "publication": [
+        "completed",
+        "completed"
+      ],
+      "changed_decision_fields": {},
+      "changed_explanations_or_citations": [
+        "counterevidence",
+        "methods",
+        "next_step",
+        "summary",
+        "support"
+      ],
+      "direction_unchanged": true
+    }
+  }
+}
