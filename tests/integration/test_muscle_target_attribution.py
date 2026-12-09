@@ -13,6 +13,7 @@ from healthzip.training.target_attribution import (
     target_attribution_corrections,
     target_attribution_options,
 )
+from healthzip.workflows.muscle_judgment_reading import workbench_reading
 from healthzip.workflows.period_report import create_report, load_report
 from healthzip.workflows.report_objects import read_muscle_judgment
 from tests.integration.test_muscle_judgment_issuance import _new_review, _runtime
@@ -131,7 +132,7 @@ def test_losing_only_work_group_leaves_visible_receipt_without_model_call(seeded
     with closing(Repository(database)) as repo:
         original = _session(repo, "2026-11-27", {BENCH: 9}, order=(BENCH,), target=SHOULDER)[BENCH]
         service = TrainingService(repo)
-        with training_clock(CORRECTED_AT):
+        with training_clock("2026-11-28T23:00:00+00:00"):
             change = service.correct_set_target_attribution(original["set_uuid"], SHOULDER, CHEST,
                 base_revision=original["revision"], attribution_revision=0)
     calls = []
@@ -150,6 +151,11 @@ def test_losing_only_work_group_leaves_visible_receipt_without_model_call(seeded
     assert not old.get("input_record_refs")
     assert old["target_attribution_changes"][0]["event_id"] == change["event_id"]
     assert old["target_attribution_changes"][0]["change_kind"] == "moved_out"
+    assert old["target_attribution_changes"][0]["recorded_at"] == "2026-11-28T23:00:00+00:00"
+    local_dates = "更正记录日期 2026-11-29 · 实际日期 2026-11-27"
+    assert local_dates in report["markdown"]
+    reading, = workbench_reading([old], knowledge)
+    assert local_dates in reading["attribution_changes"][0]
 
 
 def test_attribution_written_during_unrelated_model_call_reuses_result_on_atomic_retry(seeded):

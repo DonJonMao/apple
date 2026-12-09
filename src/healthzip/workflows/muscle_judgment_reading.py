@@ -4,6 +4,9 @@ from __future__ import annotations
 import sqlite3
 from contextlib import closing
 from pathlib import Path
+from zoneinfo import ZoneInfo
+
+from healthzip.science.contracts import instant
 
 DIRECTION = {"improving": "倾向进步", "stable": "大致持平", "declining": "倾向退步", "indeterminate": "暂无法判定"}
 CONFIDENCE = {"limited": "证据有限", "moderate": "有一定把握", "strong": "多场证据一致"}
@@ -58,6 +61,7 @@ def recent_label(entry):
 def attribution_change_lines(entry):
     """Show the evidence change without treating a withdrawn group as new evidence."""
     labels = {"moved_in": "归入本部位", "moved_out": "移出本部位", "withdrawn": "实绩已撤回"}
+    zone = ZoneInfo((entry.get("scope") or {}).get("timezone") or "UTC")
     output = []
     seen = set()
     for row in (*entry.get("target_attribution_changes", ()), *entry.get("prior_record_withdrawals", ())):
@@ -65,9 +69,11 @@ def attribution_change_lines(entry):
         if identifier in seen or row.get("change_kind") not in labels:
             continue
         seen.add(identifier)
-        line = f"{labels[row['change_kind']]} · 原组 {row['set_uuid']} · 更正记录日期 {row['recorded_at'][:10]}"
-        if original_date := row.get("occurred_at"):
-            line += f" · 实际日期 {original_date[:10]}"
+        recorded_date = instant(row["recorded_at"]).astimezone(zone).date()
+        line = f"{labels[row['change_kind']]} · 原组 {row['set_uuid']} · 更正记录日期 {recorded_date}"
+        if occurred := row.get("occurred_at"):
+            original_date = instant(occurred).astimezone(zone).date()
+            line += f" · 实际日期 {original_date}"
         output.append(line)
     return output
 
