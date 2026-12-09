@@ -154,6 +154,12 @@ def controlled_selection_response(request, *, direction="improving", confidence=
         status = ("unchanged" if direction == prior["direction"] else "reversed"
                   if {direction, prior["direction"]} == {"improving", "declining"} else "weakened")
         change = {"status": status, "original": original}
+    schema = request["response_format"]["json_schema"]["schema"]["properties"]["evidence"]
+    if schema.get("type") == "object":
+        keyed_evidence = dict.fromkeys(case["comparisons"])
+        for row in observations:
+            keyed_evidence[row["comparison"]] = {key: value for key, value in row.items() if key != "comparison"}
+        observations = keyed_evidence
     return {"evidence": observations, "recent": case["recent_originals"][-3:],
             "transition": _transition(case, records, exercise) if mode == "turning_month" else None,
             "change": change, "sensitivity": chosen[0].alias, "direction": direction, "confidence": confidence,

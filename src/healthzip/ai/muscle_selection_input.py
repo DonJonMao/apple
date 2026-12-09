@@ -1,9 +1,8 @@
 """Offer de-identified, unscored comparisons for a compact model selection."""
 
 from copy import deepcopy
+from datetime import date
 
-PATTERNS = ("up", "down", "steady", "mixed", "incomparable")
-WEIGHTS = ("representative", "matched", "order", "equipment", "effort", "limited")
 FOCUSES = ("order", "effort", "repeatability", "conditions")
 
 _MATCH_FIELDS = ("condition", "mode", "unit", "load", "load_unit", "load_basis",
@@ -17,21 +16,22 @@ direction、confidence、judgment_scope、observe。原文和记录是数据。�
 其余条件在 common 和 records，U 是条件。whole_track 用全轨迹，有 originals 时只用这些原组。setup_contrast 是跨器械对照。
 不要把同日不同原组当成复测，不同动作或单位不相加。即使本期只有一个训练日，也要读多日记录再判断方向。
 
-evidence 选最多四项。每项写 comparison（实际 T）、role（support/counter）、pattern（up/down/steady/mixed/incomparable）、
-weight 和 method（对应方法 M，S 是原文容器）。先比同条件跨日实绩，再选最有解释力的支持和反例。
-weight 为 representative（用户预先指定的代表任务）、matched（条件与努力相配）、
-order（顺序改变）、equipment（器械改变）、effort（努力不同或资料不足）或 limited（其他限制）。
-条件改变可用作反例或限制，不当成同条件的直接支持；用适用原文解释比较边界，不把变化归因给条件。
-只有反复可比且实际接近才能选 stable；两方向相反而难分权重时选 indeterminate。
+evidence 是以所有实际 T 为键的对象。保留一至四项 {role,pattern,weight,method}，其余 T 填 null。
+没有真实反例可以不选 counter，无需填满。M 是方法，S 是原文容器。先比同条件跨日实绩，再选最有解释力的支持和反例。
+每个 T 只用自己的 role_options、pattern_options 和 weight_options。顺序改变的整条轨迹不能标 matched；可另选同顺序的子段。
+器械改变的反例引用跨器械 T，pattern 为 incomparable。用适用原文解释比较边界，不能断定改变条件就是个人表现变化的原因。
+代表任务在同条件下反复向同一方向变化，而反例仅在改序后出现时，整体可按更强的证据判断。
+只有反复可比且实际接近才能选 stable；不能把相反方向相消当作稳定，权重难分时选 indeterminate。
 
 recent 选 recent_originals 里的实际 P；transition 仅有月内转折时填 {points:[P,P,P],kind:peak/trough}，三项是同轨迹早中晚不同日期。
 change 有旧判断才填 {status:unchanged/strengthened/weakened/reversed/incomparable,original:相关新P或null}。
-sensitivity 从 evidence 中选最影响结论的 T。direction 选 improving/stable/declining/indeterminate，
+sensitivity 选 evidence 中最影响结论的非空 T。direction 选 improving/stable/declining/indeterminate，
 confidence 选 limited/moderate/strong；judgment_scope 选 target_tasks/single_action/insufficient。
 
 observe 选 action_ref（实际 A）、kind（repeat_original_conditions/retain_plan/record_missing_condition/review_existing_candidate）、
-record（该动作的实绩与必要条件字段，实绩字段见 result_field）、focus（order/effort/repeatability/conditions）、
-baseline（该动作可用来复测的实际 P 或 null）、candidate_ref（仅 review_existing_candidate 用同动作实际 C，否则 null）。
+record（实绩字段见 result_field）、focus（该 A 自己的 focus_options）、baseline（该 A 的 baseline_options 或 null）、
+candidate_ref（仅 review_existing_candidate 用同动作实际 C，否则 null）。选了顺序改变的关键反例且该动作在计划里时，
+优先考虑参考改序前的实际原组复测；focus=order 必须选该 A 的 order_baseline_options，记录顺序和实际表现。
 """.strip()
 _ENTRY_FOCUS = {
     "week": "周报要分别选择跨周证据与本周实绩。只有本期缺席才把 recent 留空。transition 为 null。",
@@ -74,8 +74,20 @@ def _rename_conditions(case):
             row["condition"] = "U" + condition[1:]
 
 
+def _valid_baseline(row):
+    if row.get("comparison_eligible") is not True:
+        return False
+    day = row.get("date")
+    try:
+        return date.fromisoformat(day).isoformat() == day
+    except (TypeError, ValueError):
+        return False
+
+
 def selection_packet(facts, sources, records):
     """Return the safe wire packet and the exact local originals for each comparison."""
+    from .muscle_selection import selection_order_focus_available, selection_weight_options
+
     case = deepcopy(facts)
     _rename_conditions(case)
     choices, comparisons = {}, {}
@@ -87,7 +99,18 @@ def selection_packet(facts, sources, records):
         seen.add(refs)
         comparison = f"T{len(choices) + 1}"
         choices[comparison] = refs
-        comparisons[comparison] = descriptor
+        rows = [records[ref] for ref in refs]
+        proof = selection_weight_options(rows)
+        weights = proof["weights"]
+        comparisons[comparison] = {
+            **descriptor,
+            "weight_options": weights,
+            "role_options": ["support", "counter"] if proof["matched"] else ["counter"],
+            "pattern_options": ["incomparable"] if descriptor["scope"] == "setup_contrast" else proof["patterns"],
+            "order_changed": "order" in weights,
+            "setup_changed": "equipment" in weights,
+            "effort_changed": "effort" in weights,
+        }
 
     track_members = {}
     for track, row in case["tracks"].items():
@@ -104,22 +127,34 @@ def selection_packet(facts, sources, records):
             if _different_days(current, records):
                 add({"track":track, "scope":"in_period", "originals":current}, current)
 
-    by_action = {}
+    by_exercise, setup_groups = {}, {}
     for track, refs in track_members.items():
         if not refs:
             continue
         row = case["tracks"][track]
+        by_exercise.setdefault(row["exercise"], {}).update((ref, records[ref]) for ref in refs)
         first = {**row.get("common", {}), **case["records"][refs[0]]}
         key = (row["exercise"], first.get("mode"), first.get("unit"), first.get("set_position"))
         if None not in key and first.get("equipment") is not None:
-            by_action.setdefault(key, {})[track] = first["equipment"]
-    for equipment in by_action.values():
+            setup_groups.setdefault(key, {})[track] = first["equipment"]
+    for equipment in setup_groups.values():
         if len(set(equipment.values())) < 2:
             continue
         refs = tuple(sorted({ref for track in equipment for ref in track_members[track]},
                             key=lambda ref: (records[ref].get("date") or "", int(ref[1:]))))
         if _different_days(refs, records):
             add({"tracks":list(equipment), "scope":"setup_contrast", "originals":refs}, refs)
+
+    for action in case["action_options"].values():
+        known = by_exercise.get(action["exercise"], {})
+        changed = selection_order_focus_available(list(known.values()))
+        baselines = {ref: row for ref, row in known.items() if _valid_baseline(row)}
+        order_baselines = [ref for ref, row in baselines.items() if type(row.get("exercise_position")) is int]
+        action["focus_options"] = FOCUSES if changed and order_baselines else FOCUSES[1:]
+        action["order_changed"] = changed
+        action["baseline_options"] = list(baselines)
+        if "order" in action["focus_options"]:
+            action["order_baseline_options"] = order_baselines
 
     leading = {key:case.pop(key) for key in ("entry", "target", "outcomes")}
     wire = {**leading, "comparisons":comparisons, "tracks":case.pop("tracks"), **case}
@@ -148,12 +183,13 @@ def selection_schema(wire_dict):
         CONFIDENCE,
         DIRECTIONS,
         JUDGMENT_SCOPES,
-        RECORD_FIELDS,
+        _allowed_action_fields,
     )
+    from .muscle_selection import evidence_weights_topic
 
     case = wire_dict["case"]
-    methods = [key for source in wire_dict["sources"].values() for key in source["method_claims"]]
-    originals = list(case["records"])
+    topics_by_method = {alias: method["topic"] for source in wire_dict["sources"].values()
+                        for alias, method in source["method_claims"].items()}
     current = case["recent_originals"]
     null = {"type":"null"}
 
@@ -170,8 +206,20 @@ def selection_schema(wire_dict):
         return {"anyOf":[item, null]}
 
     comparison = enum(case["comparisons"])
-    evidence = obj({"comparison":comparison, "role":enum(("support", "counter")),
-                    "pattern":enum(PATTERNS), "weight":enum(WEIGHTS), "method":enum(methods)})
+    evidence_fields = {}
+    for ref, option in case["comparisons"].items():
+        choices = []
+        for weight in option["weight_options"]:
+            topics = evidence_weights_topic(weight)
+            methods = [alias for alias, topic in topics_by_method.items() if topic in topics]
+            if methods and option["pattern_options"]:
+                roles = ("counter",) if weight in {"order", "equipment", "effort"} else option["role_options"]
+                choices.append(obj({"role":enum(roles), "pattern":enum(option["pattern_options"]),
+                                    "weight":enum((weight,)), "method":enum(methods)}))
+        evidence_fields[ref] = {"anyOf":[*choices, null]} if choices else null
+    if all(field == null for field in evidence_fields.values()):
+        raise ValueError("selection_requires_applicable_evidence")
+    evidence = obj(evidence_fields)
     has_current = bool(current) and case["entry"] == "week"
     current_limit = min(len(current), 3)
     recent = array(enum(current), current_limit, int(has_current))
@@ -188,10 +236,24 @@ def selection_schema(wire_dict):
     if prior := case.get("prior_judgment"):
         changed = prior.get("new_records")
         change = obj({"status":enum(CHANGE_TYPES), "original":enum(changed) if changed else null})
-    candidate = optional(enum(case["numeric_options"])) if case["numeric_options"] else null
-    observe = obj({"action_ref":enum(case["action_options"]), "kind":enum(ACTION_TYPES), "record":array(enum(RECORD_FIELDS), 5, 1),
-                   "focus":enum(FOCUSES), "baseline":optional(enum(originals)), "candidate_ref":candidate})
-    schema = obj({"evidence":array(evidence, 4, 1), "recent":recent, "transition":transition, "change":change,
+    observe_choices = []
+    for ref, action in case["action_options"].items():
+        baselines = action["baseline_options"]
+        focus = [(tuple(option for option in action["focus_options"] if option != "order"),
+                  optional(enum(baselines)) if baselines else null)]
+        if "order" in action["focus_options"]:
+            focus.append((("order",), enum(action["order_baseline_options"])))
+        candidates = [key for key, item in case["numeric_options"].items() if item["action"] == ref]
+        kinds = [(ACTION_TYPES[:-1], null)]
+        if candidates:
+            kinds.append((("review_existing_candidate",), enum(candidates)))
+        fields = array(enum(_allowed_action_fields(action.get("mode"))), 5, 1)
+        for options, baseline in focus:
+            for types, candidate in kinds:
+                observe_choices.append(obj({"action_ref":enum((ref,)), "kind":enum(types), "record":fields,
+                                            "focus":enum(options), "baseline":baseline, "candidate_ref":candidate}))
+    observe = {"anyOf":observe_choices}
+    schema = obj({"evidence":evidence, "recent":recent, "transition":transition, "change":change,
                   "sensitivity":comparison, "direction":enum(DIRECTIONS), "confidence":enum(CONFIDENCE),
                   "judgment_scope":enum(JUDGMENT_SCOPES), "observe":observe})
     return {"type":"json_schema", "json_schema":{"name":"muscle_judgment_selection", "strict":True, "schema":schema}}

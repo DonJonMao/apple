@@ -16,7 +16,7 @@ from .muscle_selection_action import selection_action
 
 _KEYS = ("evidence", "recent", "transition", "change", "sensitivity", "direction", "confidence",
          "judgment_scope", "observe")
-_EVIDENCE_KEYS = ("comparison", "role", "pattern", "weight", "method")
+_EVIDENCE_KEYS = ("role", "pattern", "weight", "method")
 _PATTERN_TEXT = {"up": "较晚的实绩高于较早记录", "down": "较晚的实绩低于较早记录",
                  "steady": "多日实绩维持在相近水平", "mixed": "实绩在不同日期有升有降",
                  "incomparable": "这段记录缺少可直接对照的一致条件"}
@@ -102,7 +102,7 @@ def _weight_matches(weight, rows, matched):
     if weight == "matched":
         return matched
     if weight == "order":
-        return _varies(rows, "exercise_position") or _varies(rows, "prior_completed_work_sets")
+        return selection_order_focus_available(rows)
     if weight == "effort":
         return any(_varies(rows, field) for field in ("rir", "rir_interval", "rpe"))
     if weight == "equipment":
@@ -111,29 +111,47 @@ def _weight_matches(weight, rows, matched):
     return weight == "limited"
 
 
+def selection_order_focus_available(rows):
+    eligible = [row for row in rows if row.get("comparison_eligible") is True]
+    return _varies(eligible, "exercise_position") or _varies(eligible, "prior_completed_work_sets")
+
+
+def selection_weight_options(rows):
+    observed = _observations(rows)
+    matched = len(observed) >= 2 and all(row.get("comparison_eligible") for row in rows) and _same_conditions(rows)
+    return {"matched": matched, "weights": [key for key in _WEIGHT_TEXT if _weight_matches(key, rows, matched)],
+            "patterns": [key for key in _PATTERN_TEXT if _pattern_matches(key, rows, observed, matched)]}
+
+
+def evidence_weights_topic(weight):
+    return _WEIGHT_TOPICS[weight]
+
+
 def _sample_refs(refs, cap):
     if len(refs) <= cap:
         return list(refs)
     return [refs[index * (len(refs) - 1) // (cap - 1)] for index in range(cap)]
 
 
-def _evidence(item, choices, records, methods, companions):
+def _evidence(comparison, item, choices, records, methods, companions):
     if not _has_fields(item, _EVIDENCE_KEYS):
         return None
-    comparison, role, pattern, weight, method = (item[key] for key in _EVIDENCE_KEYS)
-    if (comparison not in choices or role not in ("support", "counter") or pattern not in _PATTERN_TEXT
+    role, pattern, weight, method = (item[key] for key in _EVIDENCE_KEYS)
+    if (role not in ("support", "counter") or pattern not in _PATTERN_TEXT
             or weight not in _WEIGHT_TEXT or method not in methods):
         return None
     topic = methods[method]["claims"][0]["topic"]
-    if topic not in _WEIGHT_TOPICS[weight]:
+    if topic not in evidence_weights_topic(weight):
         return None
     refs = choices[comparison]
     rows = [records[ref] for ref in refs]
     if not rows or len({row.get("exercise_id") for row in rows}) != 1 or not rows[0].get("exercise_id"):
         return None
-    observed = _observations(rows)
-    matched = len(observed) >= 2 and all(row.get("comparison_eligible") for row in rows) and _same_conditions(rows)
-    if not (_pattern_matches(pattern, rows, observed, matched) and _weight_matches(weight, rows, matched)):
+    options = selection_weight_options(rows)
+    matched = options["matched"]
+    if role == "support" and (not matched or weight in {"order", "equipment", "effort"}):
+        return None
+    if pattern not in options["patterns"] or weight not in options["weights"]:
         return None
     text = f"{_label(rows[0])}，{_PATTERN_TEXT[pattern]}。{_WEIGHT_TEXT[weight]}。"
     return {"role": role, "pattern": pattern, "matched": matched, "points": list(refs),
@@ -192,7 +210,7 @@ def _local_reading(result, records, response):
             statement["text"] += f"原组对照为{readings[0]}和{readings[1]}。"
     if result.get("recent"):
         recent = result["recent"]
-        facts = [f"{_label(row)} {_reading(row)}" for ref in recent["records"] if _reading(row := records[ref])]
+        facts = [f"{_label(row)} {reading}" for ref in recent["records"] if (reading := _reading(row := records[ref]))]
         if facts:
             recent["text"] = "所引实绩为" + "、".join(facts) + "。"
     if baseline := response["observe"]["baseline"]:
@@ -215,13 +233,16 @@ def _reading(row):
 
 def resolve_selection(response, *, choices, records, sources, actions, candidates, prior, excerpts, companions,
                       kind, new_aliases, recent_aliases):
-    if not _has_fields(response, _KEYS) or not isinstance(response["evidence"], list) or not 1 <= len(response["evidence"]) <= 4:
+    if not _has_fields(response, _KEYS) or not _has_fields(response["evidence"], choices):
+        return None
+    selections = {ref: item for ref, item in response["evidence"].items() if item is not None}
+    if not 1 <= len(selections) <= 4:
         return None
     evidence = {}
-    for item in response["evidence"]:
-        if not (choice := _evidence(item, choices, records, sources, companions)) or item["comparison"] in evidence:
+    for ref, item in selections.items():
+        if not (choice := _evidence(ref, item, choices, records, sources, companions)):
             return None
-        evidence[item["comparison"]] = choice
+        evidence[ref] = choice
     if response["sensitivity"] not in evidence:
         return None
     by_role = defaultdict(list)
@@ -244,6 +265,10 @@ def resolve_selection(response, *, choices, records, sources, actions, candidate
     action = selection_action(response["observe"], records, actions, candidates)
     if action is None:
         return None
+    if response["observe"]["focus"] == "order":
+        exercise = actions[action["action_ref"]].get("exercise_id")
+        if not selection_order_focus_available([row for row in records.values() if row.get("exercise_id") == exercise]):
+            return None
     legacy = {key: response[key] for key in ("direction", "confidence", "judgment_scope")}
     legacy.update(summary=summary, support=[item["statement"] for item in support],
                   counterevidence=[item["statement"] for item in counter], sensitivity=sensitivity,

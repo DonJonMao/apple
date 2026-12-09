@@ -202,6 +202,29 @@ def _raw_notes(raw, packet):
     records = _as_object(packet.get("case")).get("records", {})
     sources = _methods(packet)
     notes = {key: raw.get(key) for key in ("direction", "confidence", "judgment_scope")}
+    if packet and (comparisons := packet["case"].get("comparisons")) and "evidence" in raw:
+        expanded = expand_timeline_records(packet["case"])
+        selected = []
+        claimed = raw["evidence"]
+        if isinstance(claimed, dict):
+            options = [(ref, row) for ref, row in claimed.items() if isinstance(row, dict)]
+        else:
+            options = [(row.get("comparison"), row) for row in _as_objects(claimed)]
+        for comparison, row in options:
+            choice = _as_object(comparisons.get(comparison)) if isinstance(comparison, str) else {}
+            track = _as_object(packet["case"].get("tracks", {}).get(choice.get("track")))
+            originals = list(choice.get("originals") or [point[0] for point in track.get("timeline", ())])
+            observed_days = {expanded[ref]["relative_day"] for ref in originals
+                             if ref in expanded and "relative_day" in expanded[ref]}
+            selected.append({"comparison": comparison if choice else None, "comparison_scope": choice.get("scope"),
+                             "originals": originals, "observed_relative_days": sorted(observed_days),
+                             "role": row.get("role"), "pattern": row.get("pattern"), "weight": row.get("weight"),
+                             "method_known": isinstance(row.get("method"), str) and row["method"] in sources})
+        observed = _as_object(raw.get("observe"))
+        notes.update(selection_evidence=selected, selected_action=observed.get("action_ref"),
+                     selected_action_focus=observed.get("focus"), selected_action_baseline=observed.get("baseline"),
+                     selected_recent=sorted(_as_refs(raw.get("recent"))))
+        return notes
     if packet:
         all_records = set().union(*(role["records"] for role in refs.values()))
         all_sources = set().union(*(role["sources"] for role in refs.values()))
@@ -223,7 +246,7 @@ def _decision_details(decision):
     selections = {role: {axis: sorted(tokens) for axis, tokens in row.items()} for role, row in refs.items()}
     text_signatures = {key: _hash(_json(decision[key], sorted_keys=True))
                        for key in ("summary", "support", "counterevidence", "recent", "transition", "change",
-                                   "sensitivity", "methods", "next_step") if key in decision}
+                                   "sensitivity", "methods", "next_step", "evidence", "observe") if key in decision}
     return {"citations": selections, "decision_field_sha256": text_signatures}
 
 

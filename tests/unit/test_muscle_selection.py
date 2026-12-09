@@ -1,0 +1,198 @@
+"""Controlled transport coverage for the production selection profile."""
+
+import json
+from copy import deepcopy
+from hashlib import sha256
+
+import pytest
+
+from healthzip.ai.client import AIConfig
+from healthzip.ai.consent import NetworkConsent
+from healthzip.ai.muscle_judgment import MuscleJudgmentClient, existing_candidates
+from healthzip.science.contracts import canonical_hash
+from tests.muscle_judgment_model_fixture import controlled_response
+from tests.muscle_judgment_selection_fixture import controlled_selection_response
+from tests.unit.test_muscle_judgment_model import _case, _source
+
+
+def _judge(transport, *, case=None, sources=None, selection=True):
+    config = AIConfig("https://controlled.invalid", "controlled-model", "synthetic-key",
+                      muscle_judgment_selection=selection)
+    client = MuscleJudgmentClient(config, transport=transport)
+    return client.judge(
+        _case() if case is None else case,
+        [_source("specificity"), _source("order")] if sources is None else sources,
+        allow_network=NetworkConsent(True).grant(),
+    )
+
+
+def _mixed_reply(request, **kwargs):
+    reply = controlled_selection_response(request, **kwargs)
+    # The model wants to limit its verdict to the one action used for support.
+    reply["judgment_scope"] = "single_action"
+    return reply
+
+
+def test_same_mixed_facts_allow_opposite_model_verdicts():
+    case = _case()
+    assert case["cross_exercise_pattern"] == "heterogeneous"
+    requests = []
+
+    def ask(direction):
+        def respond(_, __, request, ___):
+            requests.append(request)
+            return _mixed_reply(request, direction=direction)
+
+        return _judge(respond, case=case)
+
+    opposing = [ask(direction) for direction in ("improving", "declining")]
+    first, second = requests
+    assert first == second
+    facts = json.loads(first["messages"][1]["content"])["case"]
+    assert {"direction", "confidence", "judgment_scope", "cross_exercise_pattern"}.isdisjoint(facts)
+    assert all({"direction", "confidence", "verdict"}.isdisjoint(choice)
+               for choice in facts["comparisons"].values())
+    schema = first["response_format"]["json_schema"]["schema"]
+    assert schema["properties"]["direction"] == {
+        "type": "string", "enum": ["improving", "stable", "declining", "indeterminate"],
+    }
+
+    assert [result["direction"] for result in opposing] == ["improving", "declining"]
+    for result, supporting, counter in zip(opposing, ("P1", "P4"), ("P4", "P1"), strict=True):
+        assert result["status"] == "completed" and result["audit"]["model_calls"] == 1
+        assert result["audit"]["model"]["response_format"] == "json_schema:selection"
+        assert result["support"][0]["records"][0] == supporting
+        assert result["counterevidence"][0]["records"][0] == counter
+        assert set(result["personal_refs"]) >= {"P1", "P2", "P3", "P4", "P5", "P6"}
+
+
+@pytest.mark.parametrize("failure", ["false-steady", "same-day", "same-session", "unknown-comparison",
+                                      "unknown-original", "passage-alias", "mismatched-method"])
+def test_selection_rejects_invalid_evidence_after_one_call(failure):
+    case = _case()
+    if failure in ("same-day", "same-session"):
+        first = case["points"][0]
+        for duplicate in case["points"][1:3]:
+            duplicate["session_id"] = first["session_id"]
+            if failure == "same-day":
+                duplicate.update(date=first["date"], relative_day=first["relative_day"])
+    calls = []
+
+    def respond(_, __, request, ___):
+        calls.append(request)
+        reply = _mixed_reply(request)
+        # Hold the selected first trajectory constant even after reducing its independent dates.
+        reply["evidence"] = dict.fromkeys(reply["evidence"])
+        reply["evidence"]["T1"] = {"role": "support", "pattern": "up", "weight": "representative", "method": "M1"}
+        reply["sensitivity"] = "T1"
+        if failure == "false-steady":
+            reply["direction"] = "stable"
+            reply["evidence"]["T1"]["pattern"] = "steady"
+        elif failure == "unknown-comparison":
+            reply["evidence"]["T999"] = reply["evidence"].pop("T1")
+        elif failure == "unknown-original":
+            reply["recent"] = ["P999"]
+        elif failure == "passage-alias":
+            reply["evidence"]["T1"]["method"] = "S1"
+        elif failure == "mismatched-method":
+            reply["evidence"]["T1"]["method"] = "M2"
+        return reply
+
+    result = _judge(respond, case=case)
+    assert len(calls) == result["audit"]["model_calls"] == 1
+    assert result["status"] == "unavailable" and result["reason_code"] == "model_response_invalid"
+    assert "direction" not in result and result["coverage"] == case["coverage"]
+
+
+def test_selection_preserves_exact_source_bytes_and_requires_the_companion_span():
+    primary = _source("specificity")
+    companion = deepcopy(primary)
+    companion.update(span_id=primary["source_version_id"] + ":companion", grant_id="fixture-companion-grant")
+    exact = "\n" + companion["text"] + " Context retained: 特异性。\n"
+    companion.update(text=exact, text_hash=sha256(exact.encode("utf-8")).hexdigest(),
+                     context=["Adjacent unmodified context."])
+    required = [primary["span_id"], companion["span_id"]]
+    for span in (primary, companion):
+        span["claims"][0]["scope"]["required_span_ids"] = required
+    order = _source("order")
+
+    def respond(_, __, request, ___):
+        supplied = json.loads(request["messages"][1]["content"])["sources"]
+        assert supplied["S1"]["text"].encode("utf-8") == primary["text"].encode("utf-8")
+        assert supplied["S2"]["text"].encode("utf-8") == exact.encode("utf-8")
+        assert supplied["S2"]["context"] == companion["context"]
+        assert supplied["S1"]["study"] == supplied["S2"]["study"] != supplied["S3"]["study"]
+        for passage, alias in (("S1", "M1"), ("S2", "M2")):
+            assert supplied[passage]["method_claims"][alias]["companion_methods"] == ["M1", "M2"]
+        return _mixed_reply(request)
+
+    result = _judge(respond, sources=[primary, companion, order])
+    assert result["status"] == "completed"
+    assert result["support"][0]["sources"] == ["M1", "M2"]
+    assert {ref["span_id"] for ref in result["source_refs"].values()} == set(required)
+    assert all("text" not in ref for ref in result["source_refs"].values())
+    supplied = {span["span_id"]: span for span in result["audit"]["supplied_sources"]}
+    exact_receipt = supplied[companion["span_id"]]
+    assert exact_receipt["text_hash"] == companion["text_hash"]
+    assert exact_receipt["supplied_hash"] == canonical_hash([exact, companion["context"]])
+
+    def unexpected(*_):
+        pytest.fail("A broken required pair must never reach the transport")
+
+    changed = {**companion, "text": exact + " Modified body without a matching hash."}
+    for sources in ([primary, order], [primary, changed, order]):
+        missing = _judge(unexpected, sources=sources)
+        assert missing["status"] == "unavailable"
+        assert missing["reason_code"] == "insufficient_applicable_authorized_source_methods"
+
+
+def test_selection_candidate_must_belong_to_the_selected_action():
+    case = _case(kind="pretraining")
+    options = [{"strategy": "double_progression", "load": 62.5, "reps": 8, "rir": 2, "load_unit": "kg",
+                "metric": {"data_status": "valid", "candidate_applicability": {"applicable": True}},
+                "basis": {"target_set_uuid": "fixture-set", "rules": [{"id": "fixture-rule"}]}}]
+    case["candidates"] = existing_candidates([
+        {**case["plan"][0], "groups": [{"set_uuid": "fixture-set", "options": options}]},
+    ])
+
+    def ask(action):
+        def respond(_, __, request, ___):
+            candidates = json.loads(request["messages"][1]["content"])["case"]["numeric_options"]
+            assert candidates["C1"]["action"] == "A1"
+            return _mixed_reply(request, action=action, candidate="C1")
+
+        return _judge(respond, case=case)
+
+    accepted = ask("A1")
+    assert accepted["status"] == "completed" and accepted["audit"]["model_calls"] == 1
+    step = accepted["next_step"]
+    assert step["candidate"]["target_set_uuid"] == "fixture-set"
+    assert step["candidate"]["load"] == 62.5
+    assert step["baseline_record_ref"] in accepted["personal_refs"]
+
+    rejected = ask("A2")
+    assert rejected["status"] == "unavailable" and rejected["audit"]["model_calls"] == 1
+    assert rejected["reason_code"] == "model_response_invalid" and "next_step" not in rejected
+
+
+def test_selection_profile_leaves_native_json_and_source_payload_isolated():
+    requests = {}
+
+    def native(_, __, request, ___):
+        requests["native"] = request
+        return controlled_response(request)
+
+    def selection(_, __, request, ___):
+        requests["selection"] = request
+        return _mixed_reply(request)
+
+    legacy = _judge(native, selection=False)
+    selected = _judge(selection)
+    assert legacy["status"] == selected["status"] == "completed"
+    assert requests["native"]["response_format"] == {"type": "json_object"}
+    assert requests["selection"]["response_format"]["type"] == "json_schema"
+    old, new = (json.loads(requests[profile]["messages"][1]["content"]) for profile in ("native", "selection"))
+    assert "comparisons" not in old["case"] and new["case"]["comparisons"]
+    assert old["sources"] == new["sources"]
+    assert legacy["audit"]["model"]["response_format"] == "json_object"
+    assert legacy["audit"]["model"]["prompt_version"] != selected["audit"]["model"]["prompt_version"]
