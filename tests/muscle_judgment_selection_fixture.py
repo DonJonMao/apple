@@ -95,7 +95,8 @@ def controlled_selection_response(request, *, direction="improving", confidence=
     packet = json.loads(request["messages"][1]["content"])
     case, sources = packet["case"], packet["sources"]
     schema = request["response_format"]["json_schema"]["schema"]["properties"]["evidence"]
-    has_primary = "primary" in schema.get("properties", {})
+    evidence_shapes = schema.get("anyOf", [schema])
+    has_primary = any("primary" in shape.get("properties", {}) for shape in evidence_shapes)
     records = expand_timeline_records(case)
     actions = case["action_options"]
     action_ref = action or next(iter(actions))
