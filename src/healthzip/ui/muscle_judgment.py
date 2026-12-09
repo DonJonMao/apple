@@ -102,7 +102,9 @@ def _render_reading_evidence(repo, report, entry, token):
         methods = [sources[ref].get("title") or "已定位方法" for ref in statement.get("sources", ()) if ref in sources]
         if private or methods:
             st.caption(" · ".join([*private, *dict.fromkeys(methods)]))
-    allowed_series = {str(row["series_id"]) for row in read_series_directory(repo, report)["entries"]}
+    directory = read_series_directory(repo, report)
+    allowed_series = {str(row["series_id"]) for row in directory["entries"]}
+    judgment_originals = directory.get("judgment_originals", {})
     for ref, point in records.items():
         with st.expander(_visible_record(point)):
             identity = point.get("id") or "、".join(map(str, point.get("record_refs", ())))
@@ -111,7 +113,8 @@ def _render_reading_evidence(repo, report, entry, token):
                 st.write(f"身体来源原记录 {identity}")
             else:
                 st.write(f"原组位 {point.get('set_position') or '未知'} · 原组 {identity} · 修订 {point.get('revision') or '未知'}")
-            if identity and str(point.get("series_id")) in allowed_series:
+            series_id = str(point.get("series_id"))
+            if identity and (series_id in allowed_series or str(identity) in judgment_originals.get(series_id, {})):
                 query = urlencode({"workspace": "review", "report": report["report_id"], "series": point["series_id"],
                                    "series_day": point["date"], "session": point["session_id"], "record": identity})
                 st.link_button("在报告轨迹打开这组", "?" + query)

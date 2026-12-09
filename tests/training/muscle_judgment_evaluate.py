@@ -9,6 +9,7 @@ from pathlib import Path
 from time import perf_counter
 
 from tests.muscle_judgment_fixture import BENCH, INCLINE
+from tests.muscle_judgment_model_fixture import expand_timeline_records
 
 
 def _json(value, *, sorted_keys=False):
@@ -228,11 +229,9 @@ def _decision_details(decision):
 
 def _observations(packet):
     """Fingerprint observed values apart from condition, grouping, and scope metadata."""
-    case = packet.get("case", {})
+    case = _as_object(packet.get("case"))
     rows = []
-    for row in case.get("records", {}).values():
-        inherited = _as_object(case.get("tracks", {}).get(row.get("track"))).get("common", {})
-        item = {**inherited, **row}
+    for item in expand_timeline_records(case).values():
         rows.append([case.get("exercises", {}).get(item.get("action")), item.get("relative_day"), item.get("value"),
                      item.get("unit"), item.get("load"), item.get("load_unit"), item.get("rir")])
     return _hash(_json(sorted(rows, key=_json))) if rows else None

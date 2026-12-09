@@ -124,7 +124,7 @@ def select_training_date(page, day):
     dialog.get_by_role("button", name=label, exact=True).click()
 
 
-def generate_report(page, label, period):
+def generate_report(page, label, period, *, ready_timeout=120000):
     def current_request():
         return parse_qs(urlsplit(page.url).query).get("report_job", [None])[0]
 
@@ -143,7 +143,7 @@ def generate_report(page, label, period):
         const shown = document.querySelector('[data-hz-report-id]');
         return app?.dataset.testScriptState === 'notRunning' &&
             shown?.dataset.hzReportId === identity;
-    }""", arg=identity, timeout=120000)
+    }""", arg=identity, timeout=ready_timeout)
     return identity
 
 

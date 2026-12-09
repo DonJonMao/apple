@@ -3,8 +3,10 @@ import json
 
 import pytest
 
+from tests.muscle_judgment_model_fixture import expand_timeline_records
 from tests.training.muscle_judgment_evaluate import (
     FirstAttempt,
+    _observations,
     blind_holdout,
     reordered_prompt,
     review_run,
@@ -69,3 +71,21 @@ def test_blind_holdout_omits_model_answer_and_expectations(tmp_path):
     assert packet["synthetic_only"] and packet["training_facts"]["records"]["P1"]["value"] == 8
     assert packet["review_fields"]["direction"] is None
     assert "unique marker" not in json.dumps(packet) and "J14-holdout" not in json.dumps(packet)
+
+
+def test_compact_timeline_preserves_observation_fingerprint_with_sparse_aliases():
+    additions = {"action": "E1", "relative_day": -2, "phase": "reference", "value": 8, "exercise_position": 0, "rir": 2}
+    case = {
+        "exercises": {"E1": "卧推"},
+        "tracks": {"G1": {"exercise": "E1", "common": {"load": 60, "load_unit": "kg", "unit": "repetitions"},
+                          "timeline": [["P1", -2, "reference", 8, 0, 2], ["P10", -2, "reference", 9, 0, 1]]}},
+        "records": {"P1": {"track": "G1", "session": "D1"}, "P2": {"relative_day": -1, "value": 9}},
+        "sessions": {"D1": {"pre_session_sleep_minutes": [405]}},
+    }
+    expanded = expand_timeline_records(case)
+    assert set(expanded) == {"P1", "P2"}
+    assert expanded["P2"] == case["records"]["P2"]
+    assert {key: expanded["P1"][key] for key in additions} == additions
+    assert expanded["P1"]["pre_session_sleep_minutes"] == [405]
+    previous = {**case, "records": {**case["records"], "P1": {**case["records"]["P1"], **additions}}}
+    assert _observations({"case": case}) == _observations({"case": previous})

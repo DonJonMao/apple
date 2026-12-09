@@ -264,7 +264,23 @@ def _original_rows(series, kind, raw_training, raw_body, body_revisions):
     return sorted(rows.values(), key=lambda r: (r["date"] or "", str(r["session_id"]), r["record_ref"]))
 
 
-def build_trajectory_directory(multi, save=None, *, daily_activities=()):
+def _judgment_originals(by_series, raw_training, save):
+    """Freeze citations that extend beyond the ordinary report trajectory."""
+    result = {}
+    for series_id, points in by_series.items():
+        for identity, point in points.items():
+            raw = raw_training.get(identity)
+            if not raw or raw.get("revision") != point["revision"] or str(raw["session_id"]) != str(point["session_id"]):
+                continue
+            series = {"series_id": series_id, "title": point["exercise"], "measurement_mode": point["mode"],
+                      "unit": point["unit"], "points": [{**point, "record_id": identity}]}
+            rows = _original_rows(series, "strength", raw_training, {}, {})
+            receipt = {"series": series, "rows": rows}
+            result.setdefault(series_id, {})[identity] = save("report-judgment-original", receipt)
+    return result
+
+
+def build_trajectory_directory(multi, save=None, *, daily_activities=(), judgment_records=()):
     """Build metadata once per freeze, with full detail behind each series reference."""
     from .report_objects import _series_directory_label, _series_preview
 
@@ -273,6 +289,11 @@ def build_trajectory_directory(multi, save=None, *, daily_activities=()):
     raw_body = {str(row["id"]): row for row in multi.get("raw_body_records", []) if row.get("id") is not None}
     body_revisions = multi.get("body_source_revisions") or {}
     zone = ZoneInfo((multi.get("window") or {}).get("timezone") or "Asia/Shanghai")
+    cited = defaultdict(dict)
+    if save:
+        for point in judgment_records:
+            if point.get("record_kind") != "body" and point.get("series_id") and point.get("id") and point.get("revision"):
+                cited[point["series_id"]][str(point["id"])] = point
     entries = []
     for kind, series_list in (("strength", multi.get("strength", [])), ("body", multi.get("body", [])),
                               ("activity", daily_activities or _activity_series(multi, zone))):
@@ -309,14 +330,24 @@ def build_trajectory_directory(multi, save=None, *, daily_activities=()):
                      "performance_statuses": sorted(status_ids), "evidence_statuses": sorted(evidence_ids),
                      "date_start": min(dates, default=None), "date_end": max(dates, default=None), "index": sorted(indexed)}
             detail = {"series": series, "rows": _original_rows(series, kind, raw_training, raw_body, body_revisions)}
+            if kind == "strength" and (remaining := cited.get(series["series_id"])):
+                for original in detail["rows"]:
+                    identity = original["record_ref"]
+                    if (point := remaining.get(identity)) and original["date"] == point["date"] and (
+                            str(original["session_id"]) == str(point["session_id"])) and (
+                            (original.get("row") or {}).get("revision") == point["revision"]):
+                        del remaining[identity]
             if save:
                 entry["reference"] = save("report-series-reading", preview)
                 entry["detail_reference"] = save("report-series-details", detail)
             else:
                 entry.update(inline_series=preview, inline_detail=detail)
             entries.append(entry)
-    return {"version": 2, "entries": entries, "scope": "complete_frozen_report" if save else "saved_historical_content",
-            "limitation": None if save else LEGACY_LIMITATION}
+    directory = {"version": 2, "entries": entries, "scope": "complete_frozen_report" if save else "saved_historical_content",
+                 "limitation": None if save else LEGACY_LIMITATION}
+    if save and (originals := _judgment_originals(cited, raw_training, save)):
+        directory["judgment_originals"] = originals
+    return directory
 
 
 def _day_body_series(day_date, records):
@@ -489,6 +520,17 @@ def trajectory_detail(repo, report_id, series_id, *, date=None, session_id=None,
 
     date, _ = _date_range(date, None)
     directory = _directory(repo, report_id, user_id)
+    judgment_original = directory.get("judgment_originals", {}).get(series_id, {}).get(str(record_ref))
+    if judgment_original:
+        receipt = read_object(repo, judgment_original, user_id=user_id)
+        row, = receipt["rows"]
+        if ((date and row["date"] != date) or (session_id is not None and str(row["session_id"]) != str(session_id))
+                or row["record_ref"] != str(record_ref) or receipt["series"]["series_id"] != series_id):
+            raise ValueError("report_original_record_not_found")
+        series = receipt["series"]
+        return {**_page_items([row], page, page_size), "series": {k: v for k, v in series.items() if k != "points"},
+                "points": series["points"], "label": series["title"], "kind": "strength",
+                "limitation": None, "judgment_evidence_only": True}
     entry = next((item for item in directory["entries"] if item["series_id"] == series_id), None)
     if entry is None:
         raise ValueError("report_trajectory_not_found")

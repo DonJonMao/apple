@@ -776,7 +776,7 @@ def _trajectory_records(repo, report, state, key, series_id):
     url_args = {field: detail_args[name] for field, name in (("series_day", "date"), ("session", "session_id"),
                 ("record", "record_ref")) if name in detail_args}
     st.link_button("打开这条轨迹的冻结链接", _report_link(report, series=series_id, **url_args))
-    if finding and detail_args:
+    if finding and detail_args and not detail.get("judgment_evidence_only"):
         st.button("查看该轨迹的全部日期", key="all_track_dates:" + key,
                   on_click=_select_track, args=(state, series_id))
     if not finding:

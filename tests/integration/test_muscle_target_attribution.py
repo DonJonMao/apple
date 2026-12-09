@@ -15,6 +15,7 @@ from healthzip.training.target_attribution import (
 )
 from healthzip.workflows.muscle_judgment_reading import workbench_reading
 from healthzip.workflows.period_report import create_report, load_report
+from healthzip.workflows.report_catalog import trajectory_detail
 from healthzip.workflows.report_objects import read_muscle_judgment
 from tests.integration.test_muscle_judgment_issuance import _new_review, _runtime
 from tests.integration.test_muscle_judgment_issuance import seeded as seeded
@@ -32,7 +33,7 @@ from tests.muscle_judgment_fixture import (
     _session,
     training_clock,
 )
-from tests.muscle_judgment_model_fixture import controlled_response
+from tests.muscle_judgment_model_fixture import controlled_response, expand_timeline_records
 
 SHOULDER = "muscle.deltoid"
 CORRECTED_AT = "2026-11-29T12:00:00+08:00"
@@ -236,3 +237,56 @@ def test_refrozen_prior_report_identity_does_not_recompute_unchanged_target(seed
     assert corrected_current_back["audit"]["payload_sha256"] == current_back["audit"]["payload_sha256"]
     assert corrected_current_back["audit"]["cache_hit"] and corrected_current_back["audit"]["model_calls"] == 0
     assert calls.count("背阔肌") == 2
+
+
+def test_cited_original_outside_display_window_opens_frozen_revision(seeded):
+    database, knowledge, fixture = seeded
+
+    def adjudicate(_endpoint, _config, body, _timeout):
+        answer = controlled_response(body)
+        records = expand_timeline_records(json.loads(body["messages"][1]["content"])["case"])
+        older = next(alias for alias, point in records.items() if point["relative_day"] == -39)
+        answer["sensitivity"]["records"].append(older)
+        return answer
+
+    with closing(Repository(database)) as repo:
+        outside = _session(repo, "2026-10-21", {ROW: 9}, order=(ROW,), target=CHEST)[ROW]
+        report = create_report(repo, {"cutoff_time": WEEK_CUTOFF, "timezone": ZONE}, period="week", display_count=2,
+                               knowledge_root=knowledge, judgment_request=_runtime(adjudicate),
+                               request_id="short-frozen-citations")
+        judgment = read_muscle_judgment(repo, report, CHEST)
+        assert judgment["status"] == "completed"
+        identities = {fixture["records"]["2026-10-19"][exercise]["set_uuid"] for exercise in (BENCH, INCLINE, FLY)}
+        cited = [point for point in judgment["personal_refs"].values() if point["date"] == "2026-10-19"]
+        assert {point["id"] for point in cited} == identities
+
+        def detail(point, **override):
+            location = {"series_id": point["series_id"], "date": point["date"],
+                        "session_id": point["session_id"], "record_ref": point["id"]}
+            return trajectory_detail(repo, report["report_id"], **{**location, **override})
+
+        normal = trajectory_detail(repo, report["report_id"], cited[0]["series_id"])
+        assert normal["total"] == 2 and {item["date"] for item in normal["items"]} == {"2026-11-16", "2026-11-23"}
+        for point in cited:
+            found = detail(point)
+            item, = found["items"]
+            assert found["judgment_evidence_only"] and item["row"]["revision"] == point["revision"]
+            assert item["record_ref"] == point["id"] and item["row"]["reps"] == point["reps"]
+            for wrong in ({"date": "2026-10-20"}, {"session_id": -1}, {"series_id": "wrong-series"}):
+                with pytest.raises(ValueError, match="report_(original_record|trajectory)_not_found"):
+                    detail(point, **wrong)
+
+        ordinary_point = next(point for point in judgment["personal_refs"].values() if point["date"] == "2026-11-23")
+        assert not detail(ordinary_point).get("judgment_evidence_only")
+        absent = next(point for point in judgment["personal_refs"].values() if point["id"] == outside["set_uuid"])
+        with pytest.raises(ValueError, match="report_trajectory_not_found"):
+            trajectory_detail(repo, report["report_id"], absent["series_id"])
+        assert detail(absent)["items"][0]["row"]["revision"] == outside["revision"]
+        prior = cited[0]
+        service = TrainingService(repo)
+        with training_clock("2026-12-01T11:00:00+08:00"):
+            revised = service.edit_set(prior["id"], {"reps": 19}, base_revision=prior["revision"])
+        assert revised["revision"] > prior["revision"]
+        assert detail(prior)["items"][0]["row"]["revision"] == prior["revision"]
+        assert detail(prior)["items"][0]["row"]["reps"] == prior["reps"]
+        assert load_report(repo, report["report_id"])["markdown"].encode() == report["markdown"].encode()

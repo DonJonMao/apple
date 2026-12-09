@@ -17,7 +17,7 @@ from healthzip.ai.muscle_judgment import (
     judgment_exportable,
 )
 from tests.muscle_judgment_fixture import BENCH, CHEST, INCLINE, MONTH_CUTOFF, ZONE
-from tests.muscle_judgment_model_fixture import controlled_response
+from tests.muscle_judgment_model_fixture import controlled_response, expand_timeline_records
 
 
 def _case(values=((8, 9, 10), (12, 11, 10)), *, kind="month", revision=2):
@@ -107,9 +107,12 @@ def test_payload_preserves_grouping_context_without_raw_identity_or_pain():
         assert case["tracks"]["G1"]["segments"]["in_period"]["first"] == 8
         assert case["coverage"]["across_window"]["actions"] == 2
         assert case["body"] == {"B1":{"metric":"STATE-RHR","unit":"count/min","value":60}}
-        first, fourth = ({**case["tracks"][case["records"][key]["track"]]["common"], **case["records"][key]}
-                         for key in ("P1", "P4"))
-        assert "condition" not in case["records"]["P1"] and case["records"]["P1"]["value"] == 8
+        records = expand_timeline_records(case)
+        first, fourth = records["P1"], records["P4"]
+        assert {"condition", "action", "value", "relative_day", "phase", "exercise_position", "rir"}.isdisjoint(case["records"]["P1"])
+        assert "records" not in case["tracks"]["G1"]
+        assert (first["action"], first["relative_day"], first["phase"], first["value"], first["exercise_position"],
+                first["rir"]) == ("E1", -15, "in_period", 8, 1, 2)
         assert first["condition"] != fourth["condition"] and first["setting"] != fourth["setting"]
         assert first["equipment"] != fourth["equipment"] and first["protocol"] == fourth["protocol"]
         assert first["declared_goal_priority"] == 1 and first["predeclared_reference"] is True

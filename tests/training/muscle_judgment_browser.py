@@ -77,7 +77,7 @@ def _clock_script(root, folder, *, trace=None):
 
 
 def _model_reply(body, mode):
-    from tests.muscle_judgment_model_fixture import controlled_response
+    from tests.muscle_judgment_model_fixture import controlled_response, expand_timeline_records
 
     case = json.loads(body["messages"][1]["content"])["case"]
     if mode == "json":
@@ -103,7 +103,7 @@ def _model_reply(body, mode):
     answer = controlled_response(body, action=preferred, narrative=narrative,
                                  direction="indeterminate" if mode == "turning_month" else "improving")
     if mode == "turning_month":
-        records = case["records"]
+        records = expand_timeline_records(case)
         answer["transition"]["records"] = sorted(
             (key for key, point in records.items() if point["action"] == preferred and point["phase"] == "in_period"),
             key=lambda key: records[key]["relative_day"])
@@ -139,6 +139,7 @@ def _endpoint():
                 records.append({
                     "mode": mode, "request_sha256": sha(raw), "entry": case["entry"], "target": case["target"],
                     "relative_days_to_cutoff": case["relative_days_to_cutoff"], "records": case["records"],
+                    "tracks": case.get("tracks", {}), "sessions": case.get("sessions", {}),
                     "exercises": case["exercises"], "prior_judgment": case.get("prior_judgment"),
                     "source_passages": [
                         {"aliases": sorted(source["method_claims"]), "study_alias": source["study"],
@@ -648,7 +649,7 @@ def _real_endpoint_browser(source, output, endpoint, model, sources, width, time
                 clock.write_text(cutoff)
                 choose(page,label,name="复盘范围")
                 started=time.perf_counter()
-                identity=generate_report(page,REPORT_CONTROL,period)
+                identity=generate_report(page,REPORT_CONTROL,period,ready_timeout=int((timeout + 45) * 1000))
                 elapsed=time.perf_counter()-started
                 with closing(Repository(database)) as repo:
                     frozen=load_report(repo,identity)

@@ -260,10 +260,13 @@ def read_directory_series(repo, entry):
     return entry["inline_series"]
 
 
-def _save_series_directory(repo, multi):
+def _save_series_directory(repo, multi, judgments=()):
     from .report_catalog import build_trajectory_directory
 
-    directory = build_trajectory_directory(multi, lambda kind, value: save_object(repo, kind, value))
+    records = (point for entry in judgments if entry["status"] == "completed"
+               for point in (entry.get("personal_refs") or {}).values())
+    directory = build_trajectory_directory(multi, lambda kind, value: save_object(repo, kind, value),
+                                           judgment_records=records)
     return save_object(repo, "report-series-directory", directory)
 
 
@@ -478,7 +481,7 @@ def save_content(repo, payload, *, commit=True):
 
         small["multi_period"] = compact_multi_period(payload["multi_period"])
         small["multi_period_details_ref"] = multi_reference
-        small["multi_period_directory_ref"] = _save_series_directory(repo, payload["multi_period"])
+        small["multi_period_directory_ref"] = _save_series_directory(repo, payload["multi_period"], judgments)
         small["finding_links"] = build_report_finding_links(payload["multi_period"])
     elif payload["period"] == "day" and calendar:
         from .report_catalog import build_day_trajectory_directory

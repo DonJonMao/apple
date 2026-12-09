@@ -19,12 +19,30 @@ _SUMMARIES = {
 }
 
 
+def expand_timeline_records(case):
+    """Read each original with its timeline and shared facts, preserving old packets."""
+    fields = ("relative_day", "phase", "value", "exercise_position", "rir")
+    records = {alias: dict(row) for alias, row in (case.get("records") or {}).items()}
+    tracks = case.get("tracks") or {}
+    sessions = case.get("sessions") or {}
+    for alias, track in tracks.items():
+        for original, *values in track.get("timeline", ()):
+            if original in records:
+                timeline = {field: value for field, value in zip(fields, values) if value is not None}
+                records[original] = {"track": alias, **timeline, **records[original]}
+    for alias, record in records.items():
+        track = tracks.get(record.get("track"), {})
+        action = {"action": track["exercise"]} if track.get("exercise") else {}
+        records[alias] = {**track.get("common", {}), **sessions.get(record.get("session"), {}), **action, **record}
+    return records
+
+
 def controlled_response(request, *, direction="improving", confidence="moderate", action=None, narrative=None,
                         preferred_topics=("specificity", "order", "effort", "reliability"), candidate=None):
     """Build a test response referring only to the aliases actually sent by the client."""
     packet = json.loads(request["messages"][1]["content"])
     case, sources = packet["case"], packet["sources"]
-    records, plans = case["records"], case["action_options"]
+    records, plans = expand_timeline_records(case), case["action_options"]
     narrative = narrative or {}
     details = {alias: method for source in sources.values() for alias, method in source["method_claims"].items()}
     selected = []
