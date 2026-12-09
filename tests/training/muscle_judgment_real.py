@@ -195,7 +195,8 @@ def main_case(folder, case, config, sources, *, schema_profile, diagnostic_timeo
               "held_out": case in HOLDOUTS, "prompt_order": "reordered" if case == "J14-reordered" else "original",
               "model_weight_sha256": model_weight_sha256,
               "revoked_topic": ABLATIONS.get(case),
-              "response_format": "json_object" if schema_profile == "off" else f"json_schema:{schema_profile}",
+              "response_format": (provider.identity["response_format"] if schema_profile == "off"
+                                  else f"json_schema:{schema_profile}"),
               "diagnostic_only_transport_timeout_seconds": diagnostic_timeout,
               "receipts": receipts, "calls": calls}
     (folder / "receipt.json").write_text(json.dumps(output, ensure_ascii=False, indent=2)+"\n")

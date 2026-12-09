@@ -4,7 +4,7 @@ from __future__ import annotations
 import json
 from copy import deepcopy
 from hashlib import sha256
-from urllib.error import URLError
+from urllib.error import HTTPError, URLError
 
 import pytest
 
@@ -16,6 +16,7 @@ from healthzip.ai.muscle_judgment import (
     existing_candidates,
     judgment_exportable,
 )
+from healthzip.workflows.muscle_judgment import JudgmentRequest
 from tests.muscle_judgment_fixture import BENCH, CHEST, INCLINE, MONTH_CUTOFF, ZONE
 from tests.muscle_judgment_model_fixture import controlled_response, expand_timeline_records
 
@@ -70,15 +71,17 @@ def _source(topic, *, research=None, version=None, refs=None, allowed=True):
                         "role": "support" if topic == "specificity" else "limit", "scope": {"required_span_ids": refs or [span]}}]}
 
 
-def _client(transport):
-    config = AIConfig("https://controlled.invalid", "controlled-model", "synthetic-api-key", timeout_seconds=5)
+def _client(transport, *, structured=False):
+    config = AIConfig("https://controlled.invalid", "controlled-model", "synthetic-api-key",
+                      timeout_seconds=5, muscle_judgment_schema=structured)
     return MuscleJudgmentClient(config, transport=transport)
 
 
-def _judge(transport, *, case=None, sources=None, grant=None, **kwargs):
+def _judge(transport, *, case=None, sources=None, grant=None, structured=False, **kwargs):
     request = grant or NetworkConsent(True).grant()
-    return _client(transport).judge(case or _case(), [_source("specificity"), _source("order")] if sources is None else sources,
-                                    allow_network=request, **kwargs)
+    return _client(transport, structured=structured).judge(
+        case or _case(), [_source("specificity"), _source("order")] if sources is None else sources,
+        allow_network=request, **kwargs)
 
 
 @pytest.mark.parametrize("direction", ["improving", "declining", "indeterminate"])
@@ -229,12 +232,17 @@ def test_monthly_turn_uses_three_actual_dates_in_one_track():
 def test_optional_schema_uses_current_originals_and_action_measure():
     case = _case(kind="week")
     case["points"][0]["phase"] = "reference"
+    requests = []
 
-    def respond(_, __, request, ___):
-        assert request["response_format"] == {"type":"json_object"}
+    def respond(_, config, request, ___):
+        requests.append(request)
         packet = json.loads(request["messages"][1]["content"])
-        schema = _response_schema(packet)["json_schema"]["schema"]["properties"]
+        expected = _response_schema(packet)
+        assert request["response_format"] == (expected if config.muscle_judgment_schema else {"type":"json_object"})
+        schema = expected["json_schema"]["schema"]["properties"]
         assert schema["change"] == schema["transition"] == {"type":"null"}
+        assert schema["methods"]["items"]["properties"]["source"]["enum"] == ["M1", "M2"]
+        assert set(expected["json_schema"]["schema"]["required"]) == set(schema)
         refs = schema["recent"]["properties"]["records"]["items"]["enum"]
         assert "P1" not in refs and "P2" in refs and "P900" not in refs
         fields = schema["next_step"]["anyOf"][0]["properties"]
@@ -244,19 +252,43 @@ def test_optional_schema_uses_current_originals_and_action_measure():
         assert "duration_s" not in fields["record"]["items"]["enum"]
         return controlled_response(request)
 
-    assert _judge(respond, case=case)["status"] == "completed"
+    grant = NetworkConsent(True).grant()
+    clients = [_client(respond), _client(respond, structured=True)]
+    assert JudgmentRequest(clients[0], grant).identity() != JudgmentRequest(clients[1], grant).identity()
+    sources = [_source("specificity"), _source("order")]
+    results = [client.judge(case, sources, allow_network=grant) for client in clients]
+    assert requests[0]["messages"] == requests[1]["messages"]
+    assert [result["status"] for result in results] == ["completed", "completed"]
+    assert [result["audit"]["model"]["response_format"] for result in results] == ["json_object", "json_schema:bounded"]
+    assert results[0]["source_refs"] == results[1]["source_refs"]
 
 
+def test_unsupported_structured_format_does_not_retry_with_a_different_profile():
+    attempts = []
+
+    def respond(endpoint, _, request, __):
+        attempts.append(request["response_format"]["type"])
+        raise HTTPError(endpoint, 400, "Unsupported response format", None, None)
+
+    result = _judge(respond, structured=True)
+    assert attempts == ["json_schema"]
+    assert result["status"] == "unavailable" and result["reason_code"] == "model_unreachable"
+    assert result["audit"]["model_calls"] == 1
+
+
+@pytest.mark.parametrize("structured", [False, True])
 @pytest.mark.parametrize("mode", ["unknown-source", "unknown-original", "number", "written-dose", "english-dose",
                                   "third-party-action", "quoted-source", "diagnosis", "duplicated-key", "missing-transition-point",
-                                  "repeated-counter", "action-placeholder"])
-def test_invalid_references_quantities_and_unbound_statements_are_not_published(mode):
+                                  "repeated-counter", "action-placeholder", "passage-alias"])
+def test_invalid_references_quantities_and_unbound_statements_are_not_published(mode, structured):
     sources = [_source("specificity"), _source("order")]
 
     def respond(_, __, request, ___):
         value = controlled_response(request, narrative={"transition": "月内出现可核对的阶段变化。"})
         if mode == "unknown-source":
             value["methods"][0]["source"] = "M900"
+        elif mode == "passage-alias":
+            value["methods"][0]["source"] = "S1"
         elif mode == "unknown-original":
             value["summary"]["records"] = ["P900"]
         elif mode == "number":
@@ -281,7 +313,7 @@ def test_invalid_references_quantities_and_unbound_statements_are_not_published(
             return '{"direction":"invalid",' + json.dumps(value)[1:]
         return value
 
-    result = _judge(respond, sources=sources)
+    result = _judge(respond, sources=sources, structured=structured)
     assert result["status"] == "unavailable" and result["reason_code"] == "model_response_invalid"
     assert "direction" not in result and result["audit"]["model_calls"] == 1
 

@@ -820,7 +820,8 @@ class MuscleJudgmentClient:
     def identity(self):
         return {"endpoint_sha256":canonical_hash(self.endpoint), "model":self.config.model, "temperature":TEMPERATURE,
                 "timeout_seconds":self.timeout_seconds, "prompt_version":PROMPT_VERSION,
-                "allow_sensitive":self.config.allow_sensitive}
+                "allow_sensitive":self.config.allow_sensitive,
+                "response_format":"json_schema:bounded" if self.config.muscle_judgment_schema else "json_object"}
 
     def judge(self, case, sources, *, allow_network: NetworkPermission, still_current=lambda: True, timeout_seconds=None):
         if not network_allowed(allow_network):
@@ -841,18 +842,20 @@ class MuscleJudgmentClient:
             if "specificity" not in topics or len(topics) < 2 or len({row["study_id"] for row in methods.values()}) < 2:
                 return unavailable_judgment(case, "insufficient_applicable_authorized_source_methods")
             facts, records, actions, candidates = _case_packet(case,self.config.allow_sensitive)
-            compact = json.dumps({"case":facts,"sources":source_packet}, ensure_ascii=False, allow_nan=False, separators=(",", ":"))
+            packet = {"case":facts,"sources":source_packet}
+            compact = json.dumps(packet, ensure_ascii=False, allow_nan=False, separators=(",", ":"))
             if len(compact.encode("utf-8")) > 75000:
                 return unavailable_judgment(case,"context_budget_exceeded")
             parsed_endpoint = urlsplit(self.endpoint)
             if (parsed_endpoint.scheme not in {"http","https"} or not parsed_endpoint.hostname
                     or parsed_endpoint.username is not None or parsed_endpoint.query or parsed_endpoint.fragment):
                 return unavailable_judgment(case,"model_configuration_invalid")
+            response_format = _response_schema(packet) if self.config.muscle_judgment_schema else {"type":"json_object"}
         except (AttributeError,TypeError,ValueError,KeyError):
             return unavailable_judgment(case,"invalid_input")
         payload = {"model":self.config.model,"temperature":TEMPERATURE,"messages":[
             {"role":"system","content":_issue_prompt(facts)},{"role":"user","content":compact}],
-            "response_format":{"type":"json_object"},"max_tokens":2600}
+            "response_format":response_format,"max_tokens":2600}
         audit = {"model":self.identity,"supplied_sources":supplied,"payload_sha256":canonical_hash(compact),"model_calls":0,
                  "timeout_seconds":timeout}
         if not network_allowed(still_current):

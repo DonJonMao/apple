@@ -104,17 +104,22 @@ def test_ai_request_uses_openai_compatible_contract(monkeypatch):
         return Response()
 
     monkeypatch.setattr("healthzip.ai.client.urlopen", fake_urlopen)
-    result = explain_analysis(
-        _analysis(),
-        config=AIConfig(
-            base_url="http://example.test/v1/chat/completions",
-            model="deepseek-v4-flash",
-            api_key="secret",
-        ),
-        allow_network=True,
-    )
-    assert result["source"] == "ai"
-    assert captured["body"]["model"] == "deepseek-v4-flash"
+    monkeypatch.setenv("HEALTHZIP_AI_BASE_URL", "http://example.test/v1/chat/completions")
+    monkeypatch.setenv("HEALTHZIP_AI_MODEL", "deepseek-v4-flash")
+    monkeypatch.setenv("HEALTHZIP_AI_API_KEY", "secret")
+    monkeypatch.delenv("HEALTHZIP_AI_MUSCLE_JUDGMENT_SCHEMA", raising=False)
+    assert AIConfig.from_env().muscle_judgment_schema is False
+    default_result = explain_analysis(_analysis(), allow_network=True)
+    default_body = captured["body"]
+
+    monkeypatch.setenv("HEALTHZIP_AI_MUSCLE_JUDGMENT_SCHEMA", "1")
+    assert AIConfig.from_env().muscle_judgment_schema is True
+    result = explain_analysis(_analysis(), allow_network=True)
+
+    assert result == default_result and result["source"] == "ai"
+    assert captured["body"] == default_body
+    assert default_body["model"] == "deepseek-v4-flash"
+    assert "response_format" not in default_body
     assert captured["url"].endswith("/chat/completions")
 
 

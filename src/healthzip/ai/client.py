@@ -27,6 +27,7 @@ class AIConfig:
     api_key: str
     timeout_seconds: float = 20.0
     allow_sensitive: bool = False
+    muscle_judgment_schema: bool = False
 
     @classmethod
     def from_env(cls) -> Optional["AIConfig"]:
@@ -50,6 +51,7 @@ class AIConfig:
             key,
             max(2.0, min(timeout, 120.0)),
             os.getenv("HEALTHZIP_AI_ALLOW_SENSITIVE", "0") == "1",
+            muscle_judgment_schema=os.getenv("HEALTHZIP_AI_MUSCLE_JUDGMENT_SCHEMA", "0") == "1",
         )
 
 
