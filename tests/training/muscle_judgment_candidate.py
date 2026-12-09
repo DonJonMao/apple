@@ -1,5 +1,6 @@
 """J10 software check with synthetic authority and actual service-derived numbers."""
 import json
+import sys
 from contextlib import closing
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -25,10 +26,11 @@ from tests.muscle_judgment_knowledge_fixture import ENDPOINT, seed_muscle_judgme
 from tests.muscle_judgment_model_fixture import controlled_response
 
 
-def run(tmp_path, patch):
+def run(tmp_path, patch, variant="positive"):
     patch.chdir(tmp_path)
     root = tmp_path / ".local/knowledge"
-    synthetic_authority(root, "external_total_kg")
+    if variant != "no-rule":
+        synthetic_authority(root, "external_total_kg")
     seed_muscle_judgment_knowledge(root)
     patch.setattr("healthzip.knowledge.KnowledgeWorkbench",
                   lambda folder, **kwargs: KnowledgeWorkbench(
@@ -64,7 +66,13 @@ def run(tmp_path, patch):
             template_goals={"muscle_target_ids": [CHEST]})
         day = service.start_session("Synthetic next draft", template_id=template["id"])
         action = service.get_session(day["id"])["exercises"][0]
-        save_equipment_loads(repo, action["id"], [50, 55, 60, 65], load_unit="kg")
+        save_equipment_loads(repo, action["id"], [50, 55, 60, 65],
+                             load_unit=None if variant == "missing-plate-unit" else "kg")
+        if variant in {"pain", "conflict"}:
+            latest = service.get_set(originals[-1])
+            change = service.edit_set(latest["set_uuid"], {"pain_flag": True, "quality_status": "technique_limited"},
+                                      base_revision=0 if variant == "conflict" else latest["revision"])
+            assert (change.get("status") == "conflicted" if variant == "conflict" else change["pain_flag"])
         frozen_id = action["sets"][0]["set_uuid"]
         initial = service.get_set(frozen_id)
         calls = []
@@ -74,6 +82,14 @@ def run(tmp_path, patch):
             packet = json.loads(wire["messages"][1]["content"])
             case = packet["case"]
             options = case["numeric_options"]
+            if variant != "positive":
+                assert not options, options
+                calls.append((None, None))
+                return controlled_response(wire, direction="indeterminate", confidence="limited",
+                    narrative={"summary": "现有记录仍不足以确定当场表现变化。",
+                               "condition": "沿用原器械和顺序记录首个工作组及余力。",
+                               "would_support": "同条件下再次出现先前的表现变化。",
+                               "would_weaken": "同条件下变化消失或方向相反。"})
             choices = [(key, item) for key, item in options.items() if item["strategy"] == "heavier_lower_reps"]
             assert choices, {"options": options, "planned": case["action_options"]}
             selector, option = choices[0]
@@ -102,6 +118,18 @@ def run(tmp_path, patch):
         judgment, = review["muscle_judgments"]
         assert judgment["status"] == "completed", judgment
         next_step = judgment["next_step"]
+        if variant != "positive":
+            assert judgment["direction"] == "indeterminate"
+            assert next_step["kind"] == "repeat_original_conditions" and next_step["candidate_ref"] is None
+            assert "candidate" not in next_step and len(calls) == 1
+            options = [row for item in review["actions"] for group in item["groups"] for row in group["options"]]
+            assert all(row["load"] is None for row in options)
+            assert service.get_set(frozen_id) == initial
+            print(json.dumps({"variant": variant, "model_calls": len(calls), "model_numeric_options": 0,
+                "signed_state": judgment["status"], "direction": judgment["direction"], "action": next_step["kind"],
+                "unchanged_plan": True, "reason_codes": sorted({reason for item in options
+                    for reason in item["metric"]["reason_codes"]})}, ensure_ascii=False))
+            return
         candidate = next_step["candidate"]
         assert (next_step["kind"], next_step["candidate_ref"]) == ("review_existing_candidate", calls[0][0])
         assert candidate["target_set_uuid"] == frozen_id and candidate["instance_id"] == action["id"]
@@ -142,4 +170,4 @@ def run(tmp_path, patch):
 
 if __name__ == "__main__":
     with TemporaryDirectory(prefix="healthzip-j10-only-synthetic-") as sandbox, MonkeyPatch.context() as patch:
-        run(Path(sandbox), patch)
+        run(Path(sandbox), patch, sys.argv[1] if len(sys.argv) > 1 else "positive")
