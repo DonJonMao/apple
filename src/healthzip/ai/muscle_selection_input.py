@@ -62,13 +62,13 @@ _ENTRY_FOCUS = {
 
 
 _PRETRAINING_ACTION = """
-这是练前回顾。先完成 observe，再判断整体方向。看 plan_observation_summary 对应的动作、计划位置和原组，再选 observation_options 的 V。
-原组列表依次为 P、距截止天数、实际值、单位。
-设想今天同条件做一组，哪项结果最能改变下一次的看法？明确比较两个真正有竞争力的动作。
-看最近计划位置与早期同位置的实绩。条件变化后实绩已经回到原水平，会降低继续专查该条件的价值。
-按可比条件复测仍有差异时，考虑还有哪项解释未厘清。近期可比性、目标相关程度、记录缺失和可执行性都影响选择。
-方向的主要依据也可能是稳定的。现场优先项独立决定。证据有限时可以维持计划，选最能补齐条件的观察。
-填 observe.choice 和 observe.alternative。这个选择应说明当次最值得做的核对及较次要的竞争选项。
+这是练前回顾。先比较两项今天可做的观察，再表达部位方向。平时每个动作都会记实绩；这里为一项值得专门核对的观察选优先级。
+看 plan_observation_summary 中最近和早期同位置记录（P、距截止天数、实绩、单位）。对比两项可能的结果：重现近期实绩和偏离近期实绩，各自会怎样改变后续判断或复测？
+重复可比实绩已有相近结果时，例行记录可继续提供参照。若已有差异尚缺解释，今天同条件下的结果可能更能区分差异是否持续。目标优先、条件、动作可执行性也会改变两项观察的价值。
+看恢复原位置后的实绩是否已回到早期水平。这和差异在原位置继续出现回答的是不同问题。
+observe 先填 priority_basis（为何今天专门核对）和 alternative_basis（为何备选晚一步），再填 choice、alternative 两个不同动作的 V。每项理由从对应 V 的 priority_bases 或 alternative_bases 选，无备选时后两项备选字段填 null。
+理由对应选项：test_unresolved_result 区分差异是否持续；confirm_reference 核对可比参照；collect_missing_condition 补齐记录；check_existing_candidate 核对候选。already_repeated 表示已有相近记录，returned_to_reference 表示恢复原位置后已回到原水平，comparison_limited 表示需要补齐可比条件，still_open 表示备选也有值得另查的问题。
+方向的代表动作可和本次首要行动不同。证据有限时可维持计划并补充观察。
 """.strip()
 
 
@@ -423,7 +423,7 @@ def selection_prompt(facts):
     else:
         comparison = "旧判断作对照，不算新的佐证。change.original 为 null。"
     focus = _PRETRAINING_ACTION + "\n\n" if facts["entry"] == "pretraining" else ""
-    contract = _PROMPT.replace("键依次为 evidence", "键为 evidence") if focus else _PROMPT
+    contract = _PROMPT.split("\nobserve 只填", 1)[0].replace("键依次为 evidence", "键为 evidence") if focus else _PROMPT
     return f"{focus}{contract}\n\n{scope}{comparison}"
 
 
@@ -536,7 +536,13 @@ def selection_schema(wire_dict):
         competitive = case["entry"] == "pretraining" and any(observations[ref]["reason"]["comparison"]
                                                             for ref in competitors)
         alternative = enum(competitors) if competitive else optional(enum(competitors)) if competitors else null
-        observe_choices.append(obj({"choice":enum(refs), "alternative":alternative}))
+        decision = {}
+        if case["entry"] == "pretraining":
+            priorities = dict.fromkeys(basis for ref in refs for basis in observations[ref]["priority_bases"])
+            deferrals = dict.fromkeys(basis for ref in competitors for basis in observations[ref]["alternative_bases"])
+            decision = {"priority_basis": enum(priorities), "alternative_basis": (
+                enum(deferrals) if competitive else optional(enum(deferrals)) if deferrals else null)}
+        observe_choices.append(obj({**decision, "choice":enum(refs), "alternative":alternative}))
     observe = {"anyOf":observe_choices}
     fields = {"evidence":evidence, "direction":enum(DIRECTIONS), "confidence":enum(CONFIDENCE),
               "judgment_scope":enum(JUDGMENT_SCOPES), "recent":recent, "transition":transition,

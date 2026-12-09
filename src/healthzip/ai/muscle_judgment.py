@@ -23,7 +23,7 @@ from .consent import NetworkPermission, network_allowed
 from .muscle_change import valid_direction_change
 
 VERSION = "muscle-training-judgment-1.0.0"
-PROMPT_VERSION = "muscle-training-judgment-prompt-2.2.0"
+PROMPT_VERSION = "muscle-training-judgment-prompt-2.3.0"
 TEMPERATURE = 0.1
 REQUEST_TIMEOUT = 120.0
 

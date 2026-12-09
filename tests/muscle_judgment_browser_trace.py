@@ -28,7 +28,8 @@ def _paired_manifest(payload, packet):
     actions = case["action_options"]
     offerings = case.get("observation_options", {})
     bound_choices = {ref: row["action_ref"] for ref, row in offerings.items()}
-    option_fields = ("action_ref", "kind", "focus", "reason", "method", "baseline", "record", "candidate_ref")
+    option_fields = ("action_ref", "kind", "focus", "reason", "method", "baseline", "record", "candidate_ref",
+                     "priority_bases", "alternative_bases")
     offered_choices = _action_refs(schema, "choice")
     schema_actions = list(dict.fromkeys(bound_choices[ref] for ref in offered_choices)) if offered_choices else _action_refs(schema)
     fixed_fields = ("exercise", "equipment", "condition", "mode", "result_field", "applicability", "position")

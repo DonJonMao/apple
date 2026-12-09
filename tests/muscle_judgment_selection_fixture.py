@@ -201,6 +201,11 @@ def controlled_selection_response(request, *, direction="improving", confidence=
                   and option["candidate_ref"] == candidate), key=reason_key, default="V99999")
     alternative = max((ref for ref, option in action_observations.items() if option["action_ref"] != action_ref
                        and option["candidate_ref"] is None), key=reason_key, default=None)
+    observe = {"choice": choice, "alternative": alternative}
+    if any("priority_bases" in option for option in action_observations.values()):
+        priority = action_observations.get(choice, {}).get("priority_bases", ["confirm_reference"])
+        runner_up = action_observations.get(alternative, {}).get("alternative_bases", ())
+        observe.update(priority_basis=priority[0], alternative_basis=runner_up[0] if runner_up else None)
     recent_allowed = response_fields["recent"]["items"].get("enum", case["recent_originals"])
     recent = [ref for ref in case["recent_originals"] if ref in recent_allowed][-3:]
     prior = case.get("prior_judgment")
@@ -216,7 +221,7 @@ def controlled_selection_response(request, *, direction="improving", confidence=
     transition = turns[0] if turns else _transition(case, records) if mode == "turning_month" else None
     result = {"evidence": observations, "recent": recent, "transition": transition,
               "change": change, "sensitivity": chosen[0].alias, "direction": direction, "confidence": confidence,
-              "observe": {"choice": choice, "alternative": alternative}}
+              "observe": observe}
     if "judgment_scope" in response_fields:
         result["judgment_scope"] = scope
     return result

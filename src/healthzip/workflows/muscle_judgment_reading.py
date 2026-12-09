@@ -142,7 +142,7 @@ def step_reading(step):
     fields = "、".join(RECORD_FIELDS[key] for key in step["record"])
     prose = {key: step[key].rstrip("。！？.!? ") for key in ("condition", "would_support", "would_weaken")}
     context = {key: step[key] for key in ("reason", "reason_records", "reason_sources", "alternative",
-                                          "alternative_records", "baseline_record_ref") if key in step}
+                                          "alternative_records", "alternative_sources", "baseline_record_ref") if key in step}
     return {"exercise": exercise, "record": fields, **prose, **context}
 
 

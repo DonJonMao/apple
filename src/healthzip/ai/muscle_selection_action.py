@@ -15,6 +15,32 @@ _REASON_READING = {
     "measure_on_plan": "沿用原安排并收集今天的实际记录，再判断是否有可比变化。",
     "existing_candidate": "本次已有可核对的单组候选，先检查作用组和适用条件，再决定是否确认。",
 }
+_PRIORITY_READING = {
+    "test_unresolved_result": "先分清实绩差异会重现还是会消退，再决定是否继续专项核对。",
+    "confirm_reference": "今天先复核这项可比参照，再用它看后续实绩。",
+    "collect_missing_condition": "今天先取得可用于后续比较的记录。",
+    "check_existing_candidate": "今天优先核对现有候选是否适用于计划中的作用组。",
+}
+_ALTERNATIVE_READING = {
+    "already_repeated": "已有重复核对，这次可先作常规记录。",
+    "returned_to_reference": "先随计划记录恢复后的表现能否维持。",
+    "comparison_limited": "先保留执行条件，等有可比记录再做专项对照。",
+    "still_open": "也值得核对，留作另一项观察。",
+}
+
+
+def _decision_bases(code, kind):
+    if kind == "review_existing_candidate":
+        priority = "check_existing_candidate"
+    elif kind in {"record_missing_condition", "retain_plan"}:
+        priority = "collect_missing_condition"
+    elif code in {"matched_stability", "restored_reference"}:
+        priority = "confirm_reference"
+    else:
+        priority = "test_unresolved_result"
+    alternative = {"matched_stability": "already_repeated", "restored_reference": "returned_to_reference",
+                   "limited_comparison": "comparison_limited", "measure_on_plan": "comparison_limited"}.get(code)
+    return {"priority_bases": [priority], "alternative_bases": [alternative] if alternative else ["still_open"]}
 
 
 def action_reason_methods(code, topics):
@@ -40,6 +66,8 @@ def observation_options(case, comparisons, records):
                             "record": [*fields, "equipment", "settings"] if focus == "conditions" else fields,
                             "candidate_ref": candidate, "reason": {key: reason[key] for key in ("code", "comparison")},
                             "method": reason["method_options"][0]}
+            if pretraining:
+                options[key].update(_decision_bases(reason["code"], kind))
 
         def latest(members):
             return max(members, key=lambda original: records[original]["date"], default=None)
@@ -68,19 +96,38 @@ def observation_options(case, comparisons, records):
     return options
 
 
-def selected_observation(choice, options):
-    if not isinstance(choice, dict) or set(choice) != {"choice", "alternative"}:
+def selected_observation(choice, options, *, pretraining):
+    fields = {"choice", "alternative"}
+    if pretraining:
+        fields.update(("priority_basis", "alternative_basis"))
+    if not isinstance(choice, dict) or choice.keys() != fields:
         return None
     ref, alternate_ref = choice["choice"], choice["alternative"]
     if not isinstance(ref, str) or ref not in options:
         return None
-    alternative = None
+    selected = options[ref]
+    if pretraining and choice["priority_basis"] not in selected["priority_bases"]:
+        return None
+    alternative, alternate = None, None
     if alternate_ref is not None:
         if not isinstance(alternate_ref, str) or alternate_ref not in options:
             return None
         alternate = options[alternate_ref]
         alternative = {"action_ref": alternate["action_ref"], **alternate["reason"]}
-    return {**options[ref], "alternative": alternative}
+    if pretraining and choice["alternative_basis"] not in (alternate["alternative_bases"] if alternate else [None]):
+        return None
+    return {key: value for key, value in selected.items() if key in _FIELDS} | {"alternative": alternative}
+
+
+def observation_decision_reading(observe, options, companions):
+    """Render the model's verified priorities alongside the existing local evidence."""
+    decision = {"priority_basis": observe["priority_basis"], "priority_reason": _PRIORITY_READING[observe["priority_basis"]]}
+    if alternate := observe["alternative"]:
+        basis = observe["alternative_basis"]
+        method = options[alternate]["method"]
+        decision.update(alternative_basis=basis, alternative_reason=_ALTERNATIVE_READING[basis],
+                        alternative_sources=companions[method] if method else [])
+    return decision
 _OBSERVATIONS = {
     "order": (
         "在计划允许时按参照原组的动作顺序复测，沿用相同器械和设置。",

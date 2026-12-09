@@ -11,7 +11,11 @@ from .muscle_judgment import (
     _text,
     _validation,
 )
-from .muscle_selection_action import selected_observation, selection_action
+from .muscle_selection_action import (
+    observation_decision_reading,
+    selected_observation,
+    selection_action,
+)
 
 _KEYS = ("evidence", "recent", "transition", "change", "sensitivity", "direction", "confidence", "judgment_scope",
          "observe")
@@ -462,7 +466,7 @@ def resolve_selection(response, *, choices, comparisons, exception_weights, prim
     adjustment = evidence[response["sensitivity"]]["statement"]
     sensitivity = {**adjustment, "text": "改变观察范围后，需要重新核对这项比较的证据和适用条件。"}
     methods_used = list(dict.fromkeys(ref for item in evidence.values() for ref in item["statement"]["sources"]))
-    observation = selected_observation(response["observe"], observation_options)
+    observation = selected_observation(response["observe"], observation_options, pretraining=kind == "pretraining")
     selected_action = selection_action(observation, records, actions, candidates, options=action_options,
                                        choices=choices, methods=sources, companions=companions, entry=kind)
     if selected_action is None:
@@ -488,10 +492,16 @@ def resolve_selection(response, *, choices, comparisons, exception_weights, prim
     if result is not None:
         result["selection_comparisons"] = {ref: choice["points"] for ref, choice in evidence.items()}
         result["verified_comparisons"] = {ref: choice["proof"] for ref, choice in evidence.items()}
+        if kind == "pretraining":
+            decision = observation_decision_reading(response["observe"], observation_options, companions)
+            context["reason"] = decision["priority_reason"] + context["reason"]
+            if "alternative_reason" in decision:
+                context["alternative"] += decision["alternative_reason"]
+            context.update(decision)
         result["next_step"].update(context)
         for ref in dict.fromkeys((*context["reason_records"], *context.get("alternative_records", ()))):
             result["personal_refs"][ref] = records[ref]
-        for ref in context["reason_sources"]:
+        for ref in dict.fromkeys((*context["reason_sources"], *context.get("alternative_sources", ()))):
             if ref not in result["source_refs"]:
                 result["source_refs"][ref] = sources[ref]
                 result["methods"].append({"source": ref, "text": _METHOD_TEXT[sources[ref]["claims"][0]["topic"]]})

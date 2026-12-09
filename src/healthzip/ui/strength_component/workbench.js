@@ -348,7 +348,7 @@
           ${evidence.length?`<details class="tight"><summary>定位行动原组</summary>${evidence.map(ref=>
             button('judgment-detail',`${esc(original[ref]?.date||'')} ${esc(original[ref]?.exercise||'')} 原组`,
               'quiet',`data-id="${esc(detailId('original',ref))}"`)).join('')}</details>`:''}
-          ${(step.reason_sources||[]).map(ref=>button('judgment-detail','核对观察方法','quiet',`data-id="${esc(detailId('source',ref))}"`)).join('')}
+          ${[...new Set([...(step.reason_sources||[]),...(step.alternative_sources||[])])].map(ref=>button('judgment-detail','核对观察方法','quiet',`data-id="${esc(detailId('source',ref))}"`)).join('')}
           ${candidate&&!historical?button('advice','查看原流程的可选安排','quiet',`data-id="${esc(candidate.instance_id)}"`):''}
         </div>`:'';
         const statements=(row.statements||[]).map(([label,item])=>`<p>${esc(label)} · ${esc(item.text)}</p>

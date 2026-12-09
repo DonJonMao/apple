@@ -16,9 +16,9 @@ from tests.muscle_judgment_selection_fixture import controlled_selection_respons
 from tests.unit.test_muscle_judgment_model import _case, _source
 
 
-def _judge(transport, *, case=None, sources=None, selection=True):
+def _judge(transport, *, case=None, sources=None, selection=True, schema=False):
     config = AIConfig("https://controlled.invalid", "controlled-model", "synthetic-key",
-                      muscle_judgment_selection=selection)
+                      muscle_judgment_selection=selection, muscle_judgment_schema=schema)
     client = MuscleJudgmentClient(config, transport=transport)
     return client.judge(
         _case() if case is None else case,
@@ -329,6 +329,9 @@ def test_pretraining_restored_order_does_not_force_a_competing_planned_action(ac
     assert step["action_ref"] == action and step["reason"] and step["alternative"]
     assert set(step["reason_records"] + step["alternative_records"]) <= set(result["personal_refs"])
     assert result["recent"]["records"] == ["P3"] and result["change"]["statement"]["records"] == ["P3"]
+    if action == "A1":
+        assert step["reason_sources"] == ["M1"] and step["alternative_sources"] == ["M2"]
+        assert step["alternative_basis"] == "still_open" and "M2" in result["source_refs"]
     if action == "A2":
         assert "按参照原组的动作顺序复测" in step["condition"]
         baseline = result["personal_refs"][step["baseline_record_ref"]]
@@ -394,3 +397,84 @@ def test_pretraining_accepts_retaining_the_plan_when_the_chosen_action_has_no_co
     step = result["next_step"]
     assert step["action_ref"] == "A2" and step["candidate_ref"] is None
     assert "沿用原安排" in step["reason"] and "reps" in step["record"]
+
+
+@pytest.mark.parametrize(("selection", "schema"), [(True, False), (False, True), (False, False)])
+@pytest.mark.parametrize(("action", "reason", "priority_basis", "alternative_basis"), [
+    ("A1", "matched_stability", "confirm_reference", "still_open"),
+    ("A2", "matched_difference", "test_unresolved_result", "already_repeated"),
+])
+def test_pretraining_accepts_either_observation_with_a_grounded_tradeoff(
+        action, reason, priority_basis, alternative_basis, selection, schema):
+    case = _case(kind="pretraining", values=((10, 10, 10), (10, 9, 8)))
+
+    def respond(_, __, request, ___):
+        wire = json.loads(request["messages"][1]["content"])["case"]
+        reply = controlled_selection_response(request, direction="stable", action=action)
+        observation = reply["observe"]
+        options = wire["observation_options"]
+        selected, alternate = options[observation["choice"]], options[observation["alternative"]]
+        assert selected["action_ref"] == action and selected["reason"]["code"] == reason
+        assert observation["priority_basis"] in selected["priority_bases"]
+        assert observation["alternative_basis"] in alternate["alternative_bases"]
+        if request["response_format"]["type"] == "json_schema":
+            validate(reply, request["response_format"]["json_schema"]["schema"])
+        return reply
+
+    result = _judge(respond, case=case, selection=selection, schema=schema)
+    assert result["status"] == "completed" and result["audit"]["model_calls"] == 1
+    step = result["next_step"]
+    assert step["action_ref"] == action and step["alternative_action_ref"] != action
+    assert step["priority_basis"] == priority_basis and step["priority_reason"]
+    assert step["alternative_basis"] == alternative_basis and step["alternative_reason"]
+    assert set(step["reason_records"] + step["alternative_records"]) <= set(result["personal_refs"])
+    assert set(step["reason_sources"] + step["alternative_sources"]) <= set(result["source_refs"])
+
+
+@pytest.mark.parametrize("field", ["priority_basis", "alternative_basis"])
+@pytest.mark.parametrize("invalid", ["foreign_option_basis", "missing"])
+def test_pretraining_rejects_a_basis_that_is_unbound_to_the_selected_observation(field, invalid):
+    case = _case(kind="pretraining", values=((10, 10, 10), (10, 9, 8)))
+
+    def respond(_, __, request, ___):
+        wire = json.loads(request["messages"][1]["content"])["case"]
+        reply = controlled_selection_response(request, direction="stable", action="A1")
+        observe = reply["observe"]
+        if invalid == "missing":
+            del observe[field]
+        else:
+            options = wire["observation_options"]
+            selected, alternate = options[observe["choice"]], options[observe["alternative"]]
+            if field == "priority_basis":
+                assert "test_unresolved_result" in alternate["priority_bases"]
+                assert "test_unresolved_result" not in selected["priority_bases"]
+                observe[field] = "test_unresolved_result"
+            else:
+                assert "already_repeated" in selected["alternative_bases"]
+                assert "already_repeated" not in alternate["alternative_bases"]
+                observe[field] = "already_repeated"
+        return reply
+
+    result = _judge(respond, case=case)
+    assert result["status"] == "unavailable" and result["reason_code"] == "model_response_invalid"
+    assert result["audit"]["model_calls"] == 1 and "next_step" not in result
+
+
+@pytest.mark.parametrize("with_basis", [False, True])
+def test_pretraining_binds_a_null_alternative_basis_to_no_competing_action(with_basis):
+    case = _case(kind="pretraining", values=((10, 10, 10), (10, 9, 8)))
+    case["plan"][1]["applicability"] = "observed_action_only"
+
+    def respond(_, __, request, ___):
+        reply = controlled_selection_response(request, direction="stable")
+        observe = reply["observe"]
+        assert observe["alternative"] is None and observe["alternative_basis"] is None
+        if with_basis:
+            observe["alternative_basis"] = "already_repeated"
+        return reply
+
+    result = _judge(respond, case=case)
+    if with_basis:
+        assert result["reason_code"] == "model_response_invalid" and "next_step" not in result
+    else:
+        assert result["status"] == "completed" and result["next_step"]["action_ref"] == "A1"
