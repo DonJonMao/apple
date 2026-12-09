@@ -40,6 +40,15 @@ def set_network_consent(allowed):
     session_network_grant(allowed)
 
 
+def muscle_judgment_request():
+    """Capture the current browser grant before dispatching the work."""
+    from healthzip.workflows.muscle_judgment import JudgmentRequest
+
+    grant = session_network_grant(st.session_state.get("health_explanation_network_consent", False))
+    request = JudgmentRequest.configured(grant)
+    return request if request.client is not None else None
+
+
 def _digest(value):
     return hashlib.sha256(json.dumps(value, sort_keys=True, ensure_ascii=False,
                                     default=str, allow_nan=False).encode()).hexdigest()

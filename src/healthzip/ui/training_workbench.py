@@ -86,12 +86,13 @@ def _start_advice(repo, command, state):
     return {"id": command["id"], "action": "advice", "status": "saved", "data": {"queued": True}}
 
 
-def _review_worker(database, request):
+def _review_worker(database, request, judgment_request=None):
     from healthzip.training.session_review import issue_review
 
     try:
         with closing(Repository(database)) as repo:
-            return issue_review(repo, request)
+            options = {"judgment_request": judgment_request} if judgment_request else {}
+            return issue_review(repo, request, **options)
     finally:
         _REVIEW_SLOTS.release()
 
@@ -121,6 +122,7 @@ def _collect_session_review(state):
 
 def _start_session_review(repo, command, state, session, review, *, refresh):
     from healthzip.training.session_review import capture_request
+    from healthzip.ui.health_explanation import muscle_judgment_request
 
     identity = command.get("id")
     payload = command.get("payload") or {}
@@ -134,11 +136,13 @@ def _start_session_review(repo, command, state, session, review, *, refresh):
     if job or not _REVIEW_SLOTS.acquire(blocking=False):
         return {**ack, "status": "error", "message": "训练前回顾正在处理中，可继续记录。"}
     try:
+        judgment = muscle_judgment_request()
         request = capture_request(repo, session["id"],
             expected_plan_revision=payload.get("plan_revision"), request_id=identity, refresh=refresh,
             context_id=state.get("context_id"), timezone_name=state.get("timezone_name") or "Asia/Shanghai",
-            window_days=int(state.get("window_days") or 30))
-        future = _REVIEW_EXECUTOR.submit(_review_worker, str(repo.path.resolve()), request)
+            window_days=int(state.get("window_days") or 30), judgment_request=judgment)
+        args = (str(repo.path.resolve()), request, judgment) if judgment else (str(repo.path.resolve()), request)
+        future = _REVIEW_EXECUTOR.submit(_review_worker, *args)
     except (ValueError, KeyError, OSError, RuntimeError, sqlite3.Error):
         _REVIEW_SLOTS.release()
         message = "暂未生成训练前回顾。可重新核对本场，或继续记录。"

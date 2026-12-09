@@ -625,9 +625,11 @@ def common_context(strength, episodes, subjective, timezone_name, *, body=(), se
             "RIR 缺失或不同不能确定努力相同；相邻对照未控制所有生活因素，不给个人疾病、损伤风险或原因排序。"]}
 
 
-def build_multi_period(repo, current, *, period, display_count=None, knowledge_root=None, with_calendar_facts=False):
+def build_multi_period(repo, current, *, period, display_count=None, knowledge_root=None, with_calendar_facts=False,
+                       with_judgment_history=False):
     windows = calendar_windows(current["cutoff_time"], current["timezone"], period, display_count)
     start, end, cutoff = instant(windows[0]["start"]), instant(current["cutoff_time"]), current["cutoff_time"]
+    history_start = min(start, end - timedelta(days=42)) if with_judgment_history else start
     sources = current.get("source_filter") or current.get("selection_context", {}).get("source_filter") or ()
     rows = []
     for table in ("health_sample", "body_measurement"):
@@ -639,7 +641,7 @@ def build_multi_period(repo, current, *, period, display_count=None, knowledge_r
     service = TrainingService(repo)
     # These request-local event snapshots are consumed read-only. History makes
     # independent row headers; the source scope ends before the report escapes.
-    events = service.events_as_of(cutoff_time=cutoff, window_start=start.isoformat(), window_end=cutoff,
+    events = service.events_as_of(cutoff_time=cutoff, window_start=history_start.isoformat(), window_end=cutoff,
         _replay_only=True, _share_report_readonly=True)
     # The bounded event query nominates relevant sessions and already includes
     # all their visible revisions. Preserve whole selected sessions for point
@@ -751,4 +753,17 @@ def build_multi_period(repo, current, *, period, display_count=None, knowledge_r
         payload["training_report_summary"] = build_training_report_summary(payload["calendar_facts"], windows,
                                                                            longitudinal, strength)
     payload["fact_id"] = canonical_hash({k: v for k, v in payload.items() if k != "calendar_facts"})
+    if history_start < start:
+        # The additional context uses the same replayed rows. Its observations
+        # never extend the dates or denominators of the displayed calendar.
+        evidence_window = {**windows[0], "start": history_start.isoformat(), "end": cutoff,
+                           "observed_end": cutoff, "fair_end": cutoff}
+        earlier_strength, _ = strength_facts(history, events, [evidence_window], cutoff, separate_protocols=True)
+        earlier_sleep = build_sleep_strength(repo, earlier_strength, window_start=history_start.isoformat(), **sleep_args)
+        from healthzip.analytics.muscle_judgment import extended_judgment_bindings
+
+        extended = extended_judgment_bindings(service, history, events, window_start=history_start.isoformat(),
+            window_end=start.isoformat(), cutoff_time=cutoff, timezone_name=current["timezone"], knowledge_root=knowledge_root)
+        payload["judgment_history"] = {"strength": earlier_strength, "sleep_strength": earlier_sleep,
+                                       "extended_bindings": extended}
     return payload

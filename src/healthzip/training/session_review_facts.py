@@ -343,12 +343,13 @@ def _muscle_coverage(service, evidence, goals, cutoff_time):
 
 
 def build_session_review(repo, session, *, cutoff_time, dependencies, knowledge_root,
-                         timezone_name="Asia/Shanghai", window_days=30, context_id=None):
+                         timezone_name="Asia/Shanghai", window_days=30, context_id=None, with_judgment=False):
     """Reuse read-only action rules and Phase 2 observation contracts once per session."""
     from .current import evaluate_action_review, prepare_action_review
 
     cutoff = instant(cutoff_time)
     start = cutoff - timedelta(days=window_days)
+    judgment_start = min(start, cutoff - timedelta(days=42)) if with_judgment else start
     service = TrainingService(repo, initialize=False)
     knowledge = (dependencies.get("authority") or {}).get("knowledge_signature")
     prepared = prepare_action_review(repo, cutoff_time=cutoff_time, knowledge_root=knowledge_root,
@@ -366,11 +367,16 @@ def build_session_review(repo, session, *, cutoff_time, dependencies, knowledge_
     goals = resolve_review_goals(session, None, personal, cutoff_time=cutoff_time)
     scope = {"window_start": start.isoformat(), "window_end": cutoff_time, "cutoff_time": cutoff_time}
     exposure = build_muscle_exposure(repo, **scope, knowledge_root=knowledge_root, history=observed)
-    series = _phase2_series(service, observed, events, instances, start, cutoff, timezone_name)
-    unique_series = _merge_review_series(item for items in series.values() for item in items
+    all_series = _phase2_series(service, observed, events, instances, judgment_start, cutoff, timezone_name)
+    series = all_series
+    if judgment_start < start:
+        series = defaultdict(list, {identity: [{**item, "points": points} for item in items
+            if (points := [point for point in item["points"] if instant(point["occurred_at"]) >= start])]
+            for identity, items in all_series.items()})
+    unique_series = _merge_review_series(item for items in all_series.values() for item in items
                                          if any(point["comparison_eligible"] for point in item["points"]))
     sleep = build_sleep_strength(repo, unique_series, sessions=historical_sessions,
-                                 timezone_name=timezone_name, **scope) if unique_series else None
+        timezone_name=timezone_name, **{**scope, "window_start": judgment_start.isoformat()}) if unique_series else None
     actions = []
     for instance in instances:
         action_goals = resolve_review_goals(session, instance, personal, cutoff_time=cutoff_time)
@@ -403,6 +409,19 @@ def build_session_review(repo, session, *, cutoff_time, dependencies, knowledge_
         if _action_direction(tracks) != "insufficient":
             directional[identity] = record
     muscle_coverage.update(comparable_exercises=list(compatible.values()), directional_exercises=list(directional.values()))
+    judgment_facts = {}
+    if with_judgment:
+        from healthzip.ai.muscle_judgment import existing_candidates
+        from healthzip.analytics.muscle_judgment import prepare_session_judgments
+
+        revisions = {row["set_uuid"]: row["revision"] for instance in instances for row in instance["sets"]}
+        candidates = [{**row, "revision": revisions[row["target_set_uuid"]]} for row in existing_candidates(actions)]
+        cases = prepare_session_judgments(cutoff_time=cutoff_time, timezone_name=timezone_name, actions=actions,
+            series_by_instance=all_series, exposure=exposure, sleep=sleep, body=body, session_goals=goals, history=observed)
+        for case in cases:
+            plan_ids = {str(row.get("instance_id")) for row in case.get("plan", [])}
+            case["candidates"] = [row for row in candidates if str(row["instance_id"]) in plan_ids]
+        judgment_facts["_muscle_judgment_cases"] = cases
     return {"actions": actions, "goals": goals, "cutoff_time": cutoff_time, "timezone": timezone_name,
             "session_plan_snapshot": session.get("plan_snapshot"), "session_notes": session.get("notes"),
             "session_name": session.get("name"), "plan_recorded_at": session.get("available_at") or session.get("recorded_at"),
@@ -415,4 +434,4 @@ def build_session_review(repo, session, *, cutoff_time, dependencies, knowledge_
                 "history_set_ids": list(dict.fromkeys(row["set_uuid"] for action in actions
                     for row in action["history"].get("records", []) if row.get("set_uuid"))),
                 "exposure_fact_id": exposure["fact_id"], "knowledge_signature": prepared.get("knowledge_signature")},
-            "input_dependencies": dependencies}
+            "input_dependencies": dependencies, **judgment_facts}

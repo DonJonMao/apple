@@ -1,10 +1,92 @@
-"""Read-only browsing distinguishes related reading from supported answers."""
+"""Browse reviewed evidence and administer exact source permissions."""
 
 import json
+import sqlite3
 
 import streamlit as st
 
 from healthzip.knowledge import KnowledgeWorkbench
+
+
+def _render_public_muscle_methods(workbench):
+    from lxml.etree import LxmlError
+
+    from healthzip.knowledge.muscle_judgment_corpus import (
+        PUBLIC_MUSCLE_METHODS,
+        register_public_muscle_method,
+    )
+
+    with st.expander("登记部位研判的公开方法原文"):
+        sources = {source["id"]: source for source in PUBLIC_MUSCLE_METHODS}
+        source_id = st.selectbox("出版方原文", sources, format_func=lambda key: sources[key]["title"])
+        st.link_button("取得出版方版本", sources[source_id]["publisher_download"])
+        st.caption("核对标明 CC BY 4.0 的确切段落。段落定位属 AI 辅助核对，登记后仍需逐段配置用途。")
+        with st.form("public_muscle_method"):
+            operator = st.text_input("登记人")
+            snapshot = st.file_uploader("上传出版方 HTML 或 JATS XML", type=["html", "xml"])
+            if st.form_submit_button("登记核对过的段落"):
+                if snapshot is None or snapshot.size > 4_000_000:
+                    st.error("请提供 4 MB 以内的已选出版方文件。")
+                    return
+                try:
+                    result = register_public_muscle_method(workbench, source_id, snapshot.getvalue(), operator=operator)
+                except (LxmlError, sqlite3.Error, ValueError):
+                    st.error("登记失败。请核对选定出版物、文件版本和登记人。")
+                else:
+                    st.success(f"已登记 {len(result['span_sha256'])} 段。")
+
+
+def _render_muscle_judgment_permissions(workbench):
+    from healthzip.ai.client import AIConfig, _endpoint
+    from healthzip.knowledge.muscle_judgment import (
+        _active_permission,
+        _endpoint_identity,
+        muscle_judgment_permission_choices,
+        set_muscle_judgment_permission,
+    )
+
+    with st.expander("部位研判的原文用途"):
+        config = AIConfig.from_env()
+        if config is None:
+            st.caption("配置模型服务后，可核对该端点允许使用的已登记片段。")
+            return
+        choices = muscle_judgment_permission_choices(workbench)
+        if not choices:
+            st.caption("暂无已核对的一般方法片段。")
+            return
+        try:
+            endpoint = _endpoint(config.base_url)
+            destination = _endpoint_identity(endpoint)
+        except ValueError as exc:
+            st.warning(str(exc))
+            return
+        span_id = st.selectbox("已登记来源片段", choices, key="judgment_source_span",
+                               format_func=lambda key: f"{key.split(':', 1)[0]} · {key.rsplit(':', 1)[-1]}")
+        span = workbench.lib.span(span_id, include_metadata=False)
+        if not span:
+            st.caption("所选原文未取得或不可读。")
+            return
+        rights = json.loads(span["rights_json"])
+        permission = _active_permission(workbench, span_id, destination, True)
+        st.write(workbench.lib.source(span["source_id"])["manifest"]["title"])
+        st.caption(f"{span['section_path']} · {rights.get('license_id') or '许可待核对'} · 当前模型 {config.model}")
+        st.caption(f"用途适用端点 {endpoint}")
+        st.caption("此入口逐段记录服务端用途，来源须已有适用许可。浏览会话仍需单独同意外发个人事实。")
+        with st.form("judgment_source_permission"):
+            reviewer = st.text_input("权限核对人")
+            rationale = st.text_input("许可依据或撤回原因")
+            enabled = set((permission or {}).get("purposes", ()))
+            model_input = st.checkbox("允许送入已配置模型", "model_input" in enabled, key=f"judgment_input_{span_id}")
+            display = st.checkbox("允许在界面回查原文", "display" in enabled, key=f"judgment_display_{span_id}")
+            export = st.checkbox("允许导出依据陈述及出处", "export" in enabled, key=f"judgment_export_{span_id}")
+            if st.form_submit_button("保存这段原文的用途"):
+                try:
+                    saved = set_muscle_judgment_permission(workbench, span_id, endpoint=endpoint, reviewer=reviewer,
+                        rationale=rationale, model_input=model_input, display=display, export=export, commercial=True)
+                except (sqlite3.Error, ValueError) as exc:
+                    st.error(str(exc))
+                else:
+                    st.success("已保存该段用途。" if saved else "已撤回该段用途。")
 
 
 def render_knowledge():
@@ -18,6 +100,8 @@ def render_knowledge():
 def _render(workbench):
     workbench.seed()
     workbench.seed_core()
+    _render_public_muscle_methods(workbench)
+    _render_muscle_judgment_permissions(workbench)
     st.caption("公开文献与私有训练记录分库。种子卡不代表已经审核，来源摘要不冒充全文。")
     route = st.selectbox("知识主题", ["strength", "progression", "plateau", "recovery", "energy", "personalization"])
     partitions = st.multiselect("来源分区", ["core", "research"], default=["core", "research"],

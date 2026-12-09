@@ -270,14 +270,18 @@ def _render_period_preview(repo, timezone_name, section):
 
 
 def _calendar_job(repo, timezone_name, period, *, display_count=None, report_date=None):
+    from healthzip.ui.health_explanation import muscle_judgment_request
     from healthzip.ui.report_jobs import poll_report, recent_report_job
 
     database = str(repo.path.resolve())
     context_id = st.session_state.get("analysis_contexts", {}).get(database)
+    request_authorization = muscle_judgment_request() if period != "day" else None
+    authority = request_authorization.identity() if request_authorization else None
     slot = "period_report_job:" + ":".join(str(value) for value in
-        (database, timezone_name, period, display_count, report_date, context_id))
+        (database, timezone_name, period, display_count, report_date, context_id, authority))
     job = st.session_state.get(slot) or recent_report_job(database, timezone_name=timezone_name,
-        period=period, context_id=context_id, display_count=display_count, report_date=report_date)
+        period=period, context_id=context_id, display_count=display_count, report_date=report_date,
+        judgment_authority=authority)
     request = st.query_params.get("report_job", "")
     if (not job and st.query_params.get("report_mode") == period
             and (period != "day" or st.query_params.get("job_day") == report_date)
@@ -285,11 +289,12 @@ def _calendar_job(repo, timezone_name, period, *, display_count=None, report_dat
             and all(char in "0123456789abcdef" for char in request[14:])):
         job = {"key": request, "attempt": 0, "revision": None, "knowledge": None}
     if job:
-        st.session_state[slot] = job
-    return slot, job, poll_report(job["key"], database=database) if job else None
+        st.session_state[slot] = {**job, "judgment_authority": authority}
+    return slot, job, poll_report(job["key"], database=database, judgment_authority=authority) if job else None
 
 
 def _render_calendar_job(repo, timezone_name, period, *, display_count=None, report_date=None, current=None):
+    from healthzip.ui.health_explanation import muscle_judgment_request
     from healthzip.ui.report_jobs import submit_report
     from healthzip.workflows.dependencies import input_version
 
@@ -309,12 +314,14 @@ def _render_calendar_job(repo, timezone_name, period, *, display_count=None, rep
         revision = input_version(repo, context_id, include_sleep_selection=True)
         attempt = job.get("attempt", 0)+1 if job else 0
         day_option = {"report_date": report_date} if report_date else {}
+        judgment = muscle_judgment_request() if period != "day" else None
         key = submit_report(database, cutoff_time=freeze_cutoff, timezone_name=timezone_name,
                             period=period, context_id=context_id, revision=revision, attempt=attempt,
-                            display_count=display_count, **day_option)
+                            display_count=display_count, judgment_request=judgment, **day_option)
         from healthzip.ui.health_explanation import knowledge_clock
         st.session_state[slot] = {"key": key, "revision": revision, "attempt": attempt,
-                                  "knowledge": knowledge_clock(".local/knowledge")}
+                                  "knowledge": knowledge_clock(".local/knowledge"),
+                                  "judgment_authority": judgment.identity() if judgment else None}
         st.query_params["report_job"] = key
         st.query_params["report_mode"] = period
         if report_date:
@@ -335,7 +342,7 @@ def _render_report_progress(slot, database, context_id, *, status=None):
     job = st.session_state[slot]
     from_fragment = status is None
     if from_fragment:
-        status = poll_report(job["key"], database=database)
+        status = poll_report(job["key"], database=database, judgment_authority=job.get("judgment_authority"))
     if status["status"] == "pending":
         st.info(f"{report_progress(job['key'])} · 已用 {status['elapsed_seconds']:.0f} 秒。可以切页，返回后继续查看。")
         return
@@ -458,14 +465,22 @@ def _render_readable_report(report, key, *, repo=None, original_records=None):
             original_records()
         return current_sources
     if reading.get("version") in {"report-reading-view-3", "report-reading-view-4"}:
+        from healthzip.ui.muscle_judgment import render_report_judgments
+        from healthzip.workflows.muscle_judgment import completed_judgments
+
         sections = report_sections(report["markdown"])
         opening = next((body for title, body in sections if title == "报告开头"), "")
         header = [line for line in opening.splitlines() if line.strip()]
         st.caption(" · ".join(line.lstrip("# ") for line in header[:2]))
+        judgments = report.get("muscle_judgments")
+        if repo is not None and completed_judgments(judgments):
+            render_report_judgments(repo, report, key)
         first = next((body for title, body in sections if title == "本期主要发现"), "")
         findings, _, coverage = first.partition("各期实际覆盖与训练机会：")
         _render_report_prose(findings, "本期主要发现", key)
         _render_multi_period_chart(reading.get("multi_period", {}), key, repo=repo, report=report)
+        if repo is not None and judgments and not completed_judgments(judgments):
+            render_report_judgments(repo, report, key, detail=False)
         if original_records:
             original_records()
         current_sources = _render_report_source_status(report, repo=repo)
@@ -1135,11 +1150,12 @@ def _audit_download(repo, report, key):
         st.session_state["audit:" + key] = json.dumps(audit_bundle(repo, report["report_id"]), ensure_ascii=False)
     if "audit:" + key in st.session_state:
         from healthzip.knowledge.frozen_reading import frozen_reading_projection
+        from healthzip.ui.muscle_judgment import permitted_judgment_audit
         original = st.session_state["audit:" + key]
         bundle = json.loads(original)
         projection = frozen_reading_projection(bundle,
             resolve_span=lambda reference: bundle["content_objects"][reference["$frozen_object"]])
-        if projection["raw_content_allowed"]:
+        if projection["raw_content_allowed"] and permitted_judgment_audit(bundle):
             st.download_button("下载完整审计包", original,
                                file_name="healthzip-frozen-audit.json", mime="application/json", key="download_audit:" + key)
         else:

@@ -13,7 +13,7 @@ from .schema import EVENT_SESSION_SQL
 from .semantics import TrainingError, json_text, timestamp
 from .service import TrainingService
 
-VERSION = "session-pretraining-review-1.2.0"
+VERSION = "session-pretraining-review-1.3.0"
 _EVENT_ID_VERSION = "session-pretraining-review-1.0.0"
 ACTIVE = {"draft", "in_progress", "paused"}
 _KIND = "session_pretraining_review"
@@ -362,7 +362,7 @@ def review_state(repo, session_id, *, knowledge_root=".local/knowledge", context
 
 def capture_request(repo, session_id, *, expected_plan_revision=None, request_id, refresh=False,
                     knowledge_root=".local/knowledge", timezone_name="Asia/Shanghai", context_id=None,
-                    window_days=30, focus_preferences=None):
+                    window_days=30, focus_preferences=None, judgment_request=None):
     """Record one cutoff at the entry point before a worker consumes any facts."""
     cutoff = timestamp()
     ZoneInfo(timezone_name)
@@ -388,6 +388,8 @@ def capture_request(repo, session_id, *, expected_plan_revision=None, request_id
                "context_id": context_id, "window_days": window_days}
     if preferences is not None:
         payload["focus_preferences"] = preferences
+    if judgment_request and judgment_request.identity():
+        payload["judgment_request"] = judgment_request.identity()
 
     def apply(_, __, ___):
         current = svc.get_session(session["id"])
@@ -442,6 +444,7 @@ def _decision(svc, session, request, at):
     latest = _latest_review(svc, session)
     if (latest and latest.get("schema_version") == VERSION
             and _usable(latest, revision, dependencies, context_id, root)
+            and latest.get("judgment_request") == request.get("judgment_request")
             and latest["timezone_name"] == request["timezone_name"]
             and latest["window_days"] == request["window_days"]
             and latest.get("focus_preferences") == request.get("focus_preferences")) and (
@@ -450,8 +453,17 @@ def _decision(svc, session, request, at):
     return None
 
 
-def issue_review(repo, request, *, build=None):
+def issue_review(repo, request, *, build=None, judgment_request=None):
     """Evaluate one trusted request and publish all actions in one event."""
+    from healthzip.workflows.muscle_judgment import issuance_guard
+
+    with issuance_guard(repo, request["request_event_id"]):
+        return _issue_review(repo, request, build, judgment_request)
+
+
+def _issue_review(repo, request, build, judgment_request):
+    from healthzip.workflows.muscle_judgment import run_muscle_judgments, withhold_judgments
+
     svc = TrainingService(repo)
     stored = _saved(svc, request["request_event_id"], action=_REQUEST)
     if not stored:
@@ -462,20 +474,37 @@ def issue_review(repo, request, *, build=None):
     existing = _saved(svc, issue_id, action=_ISSUE)
     if existing:
         return _receipt(svc, existing, replayed=True)
+    if judgment_request and judgment_request.identity() != request.get("judgment_request"):
+        judgment_request = None
     current = svc.get_session(session_id)
     first = _decision(svc, current, request, timestamp())
     facts = None
     visible = None
     if first is None:
+        extra = {}
         if build is None:
             from .session_review_facts import build_session_review
 
             build = build_session_review
+            extra["with_judgment"] = True
         cutoff_time = request["cutoff_time"]
         visible = svc.session_as_of(session_id, cutoff_time=cutoff_time)
         facts = build(repo, visible, cutoff_time=cutoff_time, dependencies=request["dependencies"],
                       knowledge_root=request["knowledge_root"], timezone_name=request["timezone_name"],
-                      context_id=request["context_id"], window_days=request["window_days"])
+                      context_id=request["context_id"], window_days=request["window_days"], **extra)
+        cases = facts.pop("_muscle_judgment_cases", [])
+        if cases:
+            def still_current():
+                now = timestamp()
+                active = svc.get_session(session_id)
+                if _boundary(svc, active, now) or plan_revision(active) != request["plan_revision"]:
+                    return False
+                current = _dependency_state(svc, active, now, knowledge_root=request["knowledge_root"],
+                                            context_id=request["context_id"])
+                return all(current[k] == request["dependencies"][k] for k in ("authority", "facts"))
+
+            facts["muscle_judgments"] = run_muscle_judgments(repo, cases, request=judgment_request,
+                knowledge_root=request["knowledge_root"], still_current=still_current, context_id=request["context_id"])
 
     def apply(_, __, generated_at):
         session = svc.get_session(session_id)
@@ -493,7 +522,11 @@ def issue_review(repo, request, *, build=None):
         dependencies = request["dependencies"]
         versions = input_version(repo, request["context_id"], include_sleep_selection=True)
         stale = _fact_revisions(svc, session_id, versions) != dependencies["facts"]
-        envelope = {**facts, "schema_version": VERSION, "review_id": issue_id,
+        final_facts = facts
+        if (judgments := facts.get("muscle_judgments")) and (stale or not judgment_request or not judgment_request.allowed()):
+            reason = "inputs_changed" if stale else "network_consent_unavailable"
+            final_facts = {**facts, "muscle_judgments": withhold_judgments(judgments, reason)}
+        envelope = {**final_facts, "schema_version": VERSION, "review_id": issue_id,
                     "session_id": session_id, "session_uuid": request["session_uuid"], "user_id": svc.user_id,
                     "plan_revision": request["plan_revision"],
                     "plan_at": (dependencies["authority"]["plan_source"] or {}).get("recorded_at"),
@@ -501,7 +534,8 @@ def issue_review(repo, request, *, build=None):
                     "knowledge_root": request["knowledge_root"], "context_id": request["context_id"],
                     "timezone_name": request["timezone_name"], "window_days": request["window_days"],
                     "focus_preferences": request.get("focus_preferences"),
-                    "dependencies": dependencies}
+                    "dependencies": dependencies,
+                    **({"judgment_request": request["judgment_request"]} if request.get("judgment_request") else {})}
         return {**_state("stale" if stale else "ready", request["plan_revision"], review=envelope,
                          previous_review_id=issue_id if stale else None), "review_id": issue_id}
 

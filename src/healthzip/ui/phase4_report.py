@@ -582,10 +582,13 @@ def _exposure(value, *, sessions=(), zone="Asia/Shanghai", key=None):
 
 
 def _training_profile(repo, report):
+    from healthzip.ui.muscle_judgment import render_report_judgments
+
     calendar = report.get("calendar_facts") or {}
     periods = calendar.get("periods") or []
     if not periods:
         return
+    render_report_judgments(repo, report, report["report_id"] + ":muscles")
     st.subheader("训练表现与肌群趋势")
     current = periods[-1]
     counts = current.get("training") or {}

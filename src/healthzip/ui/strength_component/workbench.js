@@ -331,6 +331,43 @@
         ${reviewTracks(action.comparison_trajectories,`${assigned?'action':'unassigned'}-${inst.id}`)}
       </details>`:''}${reviewClues(action)}`;
   }
+  function muscleJudgmentReading(entries, historical=false) {
+    if(!entries?.length)return '';
+    const priority=entries.find(row=>row.status==='completed');
+    return `<section class="review-evidence" data-testid="muscle-judgment"><h3>部位表现研判</h3>
+      ${entries.map(row=>{
+        const step=row.next_step, candidate=row.candidate, original=row.personal_refs||{};
+        const recommendation=step&&row===priority?`<div data-testid="muscle-judgment-priority">
+          <p><strong>${historical?'原签发行动':'本场优先行动'}</strong> · ${esc(step.exercise)} · ${esc(step.condition)}</p>
+          <p class="helper">记录${esc(step.record)}。支持 · ${esc(step.would_support)}。削弱 · ${esc(step.would_weaken)}。</p>
+          ${candidate&&!historical?button('advice','查看原流程的可选安排','quiet',`data-id="${esc(candidate.instance_id)}"`):''}
+        </div>`:'';
+        const statements=(row.statements||[]).map(([label,item])=>`<p>${esc(label)} · ${esc(item.text)}</p>
+          <p class="helper">${esc((item.records||[]).map(ref=>original[ref]?.exercise||original[ref]?.metric).filter(Boolean).join('、'))}</p>`).join('');
+        const records=Object.values(original).map(point=>{
+          const reading=point.record_kind==='body'?`${esc(point.value)} ${esc(point.unit)}`:
+            observation({reps:point.reps,duration_s:point.duration_s,distance_m:point.distance_m,load_value:point.load,
+              load_unit:point.load_unit,rir:point.rir,rir_interval:point.rir_interval,rpe:point.rpe});
+          const identity=point.id||(point.record_refs||[]).join('、');
+          return `<details class="tight" data-testid="muscle-judgment-original" data-record-ref="${esc(identity)}">
+            <summary>${esc(point.date||'')} · ${esc(point.exercise||point.metric||'记录')} · ${reading}</summary>
+            <p class="helper evidence-refs">原记录 ${esc(identity)}${point.revision!=null?' · 修订 '+esc(point.revision):''}</p>
+          </details>`;
+        }).join('');
+        const sources=(row.methods||[]).map(method=>{
+          const source=row.sources?.[method.source]||{};
+          return `<details class="tight" data-testid="muscle-judgment-source"><summary>${esc(source.title||'已定位方法')}</summary>
+            <p>${esc(source.section_path||'')} · ${esc(method.text)}</p>
+            ${source.status==='permitted'?`<p class="helper">${esc(source.text)}</p>`:'<p class="helper">当前许可限制了这段原文。</p>'}</details>`;
+        }).join('');
+        return `<div><p><strong>${esc(row.headline)}</strong></p>
+          ${row.statements?.length?`<p>${esc(row.statements[0][1].text)}</p>`:''}${recommendation}
+          ${row.status==='completed'?`<details class="tight"><summary>依据哪些训练</summary>${statements}${records}</details>
+            <details class="tight"><summary>知识库如何帮助判断</summary>${sources}</details>`:''}
+        </div>`;
+      }).join('')}
+      </section>`;
+  }
   function reviewSummary() {
     const view=reviewState(),review=view.review,job=view.job,status=view.status;
     if(!status)return '';
@@ -357,6 +394,7 @@
       ${boundary?.kind==='session_ended_without_work_boundary'
         ?`<p class="helper" data-testid="review-close-timing">实际结束 ${boundary.ended_at?date(boundary.ended_at,true):'时间未能核实'} · 记录保存 ${date(boundary.recorded_at,true)}</p>`:''}
       ${review?.reading_permission&&review.reading_permission!=='permitted'?'<p class="helper">当前权限限制了原回顾的建议与依据。</p>':''}
+      ${muscleJudgmentReading(review?.muscle_judgment_reading,frozen)}
       ${singleExercise?`<p class="helper" data-testid="review-single-exercise-coverage">可比训练记录仅覆盖${esc(singleExercise)}，肌群层面的证据有限。</p>`:''}
       ${targetPerformanceReading(review?.target_performance,review?.labels)}
       ${review?.actions?.length?`<p class="helper" data-testid="review-action-order">动作顺序 · ${esc(review.actions.map(action=>action.exercise_name).join(' → '))}</p>`:''}
@@ -369,6 +407,7 @@
         '<p class="helper" data-testid="review-no-candidate">目前没有获许可的调整，可沿用原计划或自由记录。</p>':''}
       ${review?.body_reading?.length?`<details class="tight"><summary>训练前身体记录</summary>${bodyReading(review)}</details>`:''}
       ${historical?`<details class="tight"><summary>查看旧回顾 · ${date(historical.cutoff_time,true)}</summary>
+        ${muscleJudgmentReading(historical.muscle_judgment_reading,true)}
         ${(historical.actions||[]).map(action=>`<h3>${esc(action.exercise_name)}</h3>${planReading(action.original_plan)}
           <p class="helper">${esc(historyLabel(action.history||{}))}</p>
           ${(action.history?.records||[]).map(row=>`<p>第 ${esc(row.set_number??'—')} 组 · ${observation(row)}</p>`).join('')}`).join('')}

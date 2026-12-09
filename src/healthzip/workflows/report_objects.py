@@ -421,6 +421,10 @@ def save_content(repo, payload, *, commit=True):
     # serialize another copy in each report or in the content object.
     content = {key: value for key, value in payload.items() if key != "current"}
     content["current_ref"] = {"table": "analysis_run", "id": payload["analysis_run_id"]}
+    judgments = payload.get("muscle_judgments", ())
+    if judgments:
+        content["muscle_judgments"] = [save_object(repo, "muscle-judgment", entry) if entry["status"] == "completed" else entry
+                                       for entry in judgments]
     questions = []
     ordinary_objects = {}
     question_previews = []
@@ -459,6 +463,12 @@ def save_content(repo, payload, *, commit=True):
                                                             for day, value in calendar["days"].items()}}
     identity = save_object(repo, FORMAT, content)["$frozen_object"]
     small = {k: v for k, v in payload.items() if k not in {"current", "questions", "objective_comparisons"}}
+    if judgments:
+        small["muscle_judgments"] = [
+            {**{key: value for key, value in entry.items() if key not in {
+                "personal_refs", "input_record_refs", "source_refs", "audit", "source_selection"}},
+             "details_ref": reference} if entry["status"] == "completed" else entry
+            for entry, reference in zip(judgments, content["muscle_judgments"], strict=True)]
     if calendar:
         small["calendar_facts"] = {**content["calendar_facts"], "periods": [{**entry, "exposure": {
             key: value for key, value in entry["exposure"].items() if key != "parent_sets"}}
@@ -503,6 +513,9 @@ def read_content(repo, manifest):
         return resolved[identity]
     if isinstance(content.get("multi_period"), dict) and "$frozen_object" in content["multi_period"]:
         content["multi_period"] = _read_multi_period(repo, content["multi_period"], fast_compatible=fast_compatible)
+    if "muscle_judgments" in content:
+        content["muscle_judgments"] = [resolve(entry) if "$frozen_object" in entry else entry
+                                       for entry in content["muscle_judgments"]]
     if calendar := content.get("calendar_facts"):
         calendar["days"] = {day: resolve(value) if "$frozen_object" in value else value
                              for day, value in calendar["days"].items()}
@@ -549,6 +562,14 @@ def read_reading(repo, manifest):
     # Old reports retain their frozen format. They are never silently rewritten.
     content = read_content(repo, manifest)
     return {**content, "legacy_read_requires_full_restore": True}
+
+
+def read_muscle_judgment(repo, report, target_id):
+    """Read a target member of this report, with no current-training queries."""
+    for entry in report.get("muscle_judgments", ()):
+        if entry.get("target_id") == target_id:
+            return read_object(repo, entry["details_ref"]) if "details_ref" in entry else entry
+    return None
 
 
 def _legacy_question_previews(repo, questions, *, include_claim_metadata):

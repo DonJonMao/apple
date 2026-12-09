@@ -381,6 +381,7 @@ def _review_registry_labels():
 def _session_review_reading(repo, session, state):
     """Project the persisted review without evaluating or issuing advice."""
     from healthzip.training.session_review import load_review, review_reading_status, review_state
+    from healthzip.workflows.muscle_judgment_reading import workbench_reading
 
     saved = review_state(repo, session["id"], context_id=state.get("context_id"))
     review = saved.get("review")
@@ -401,7 +402,11 @@ def _session_review_reading(repo, session, state):
                 action.update(groups=[], daily_decisions={}, rule_authority={}, comparison_trajectories=[])
             actions.append(action)
         coverage = value.get("muscle_coverage") if permission == "permitted" else None
-        return {**value, "actions": actions, "body_reading": _session_body_reading(value),
+        judgment = workbench_reading(value.get("muscle_judgments"), value.get("knowledge_root", ".local/knowledge"),
+            active=permission == "permitted" and saved["status"] == "ready" and value is review)
+        projected = {key: field for key, field in value.items() if key != "muscle_judgments"}
+        return {**projected, "actions": actions, "body_reading": _session_body_reading(value),
+                "muscle_judgment_reading": judgment,
                 "muscle_coverage": coverage,
                 "target_performance": value.get("target_performance") if permission == "permitted" else None,
                 "reading_permission": permission,
@@ -588,12 +593,12 @@ def _save_set(svc, payload, event_id):
 
 def _apply_session_review_option(svc, payload, state, event_id):
     """Resolve the option under the same write transaction as its plan edit."""
-    from healthzip.training.session_review import review_state
+    from healthzip.training.session_review import review_reading_status, review_state
 
     view = review_state(svc.repo, payload["session_id"], context_id=state.get("context_id"))
     review = view.get("review") or {}
     if (view.get("status") != "ready" or review.get("review_id") != payload.get("review_id")
-            or view.get("plan_revision") != payload.get("plan_revision")):
+            or view.get("plan_revision") != payload.get("plan_revision") or review_reading_status(review) != "permitted"):
         raise TrainingError("训练已开始或回顾已更新，请重新核对本次计划")
     group_index, option_index = payload.get("group_index"), payload.get("option_index")
     if any(type(index) is not int or index < 0 for index in (group_index, option_index)):

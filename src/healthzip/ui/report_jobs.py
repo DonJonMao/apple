@@ -20,24 +20,29 @@ def report_progress(key):
         return _PROGRESS.get(key, "任务正在排队")
 
 
-def _scope(database, timezone_name, period, context_id, display_count, report_date):
-    return (str(Path(database).resolve()), timezone_name, period, context_id, display_count, report_date)
+def _scope(database, timezone_name, period, context_id, display_count, report_date, authority):
+    return (str(Path(database).resolve()), timezone_name, period, context_id, display_count, report_date, authority)
 
 
-def recent_report_job(database, *, timezone_name, period, context_id, display_count=None, report_date=None):
+def recent_report_job(database, *, timezone_name, period, context_id, display_count=None, report_date=None,
+                      judgment_authority=None):
     """Recover the latest report task in this local workspace after a page reload."""
     with _LOCK:
-        job = _RECENT.get(_scope(database, timezone_name, period, context_id, display_count, report_date))
+        job = _RECENT.get(_scope(database, timezone_name, period, context_id, display_count, report_date, judgment_authority))
         return dict(job) if job else None
 
 
 def submit_report(database, *, cutoff_time, timezone_name, period, context_id, revision, attempt=0,
-                  display_count=None, report_date=None):
-    scope = _scope(database, timezone_name, period, context_id, display_count, report_date)
+                  display_count=None, report_date=None, judgment_request=None):
+    if period == "day":
+        judgment_request = None
+    authority = judgment_request.identity() if judgment_request else None
+    scope = _scope(database, timezone_name, period, context_id, display_count, report_date, authority)
     knowledge = knowledge_clock(".local/knowledge")
     key = "period-report:" + _digest({"database": str(database), "cutoff": cutoff_time, "zone": timezone_name,
         "period": period, "display_count": display_count, "report_date": report_date,
-        "context_id": context_id, "revision": revision, "attempt": attempt, "knowledge": knowledge})
+        "context_id": context_id, "revision": revision, "attempt": attempt, "knowledge": knowledge,
+        **({"judgment_authority": authority} if authority else {})})
 
     def progress(stage):
         with _LOCK:
@@ -54,8 +59,9 @@ def submit_report(database, *, cutoff_time, timezone_name, period, context_id, r
             progress("读取本期事实")
             context = {"workflow_context_id": context_id} if context_id else None
             analysis = {"cutoff_time": cutoff_time, "timezone": timezone_name, "selection_context": context or {}}
+            options = {"judgment_request": judgment_request} if judgment_request else {}
             result = create_report(repo, analysis, period=period, progress=progress, display_count=display_count,
-                                   report_date=report_date, request_id=key)
+                                   report_date=report_date, request_id=key, **options)
             result["job_elapsed_seconds"] = perf_counter()-started
             progress("已保存，可以查看和下载")
             return result
@@ -67,7 +73,7 @@ def submit_report(database, *, cutoff_time, timezone_name, period, context_id, r
             return existing["key"]
         submit_job(key, compute)
         _RECENT[scope] = {"key": key, "revision": revision, "attempt": attempt, "knowledge": knowledge}
-        _OWNERS[key] = scope[0]
+        _OWNERS[key] = (scope[0], authority)
         _RECENT.move_to_end(scope)
         _OWNERS.move_to_end(key)
         while len(_RECENT) > 64:
@@ -77,10 +83,10 @@ def submit_report(database, *, cutoff_time, timezone_name, period, context_id, r
         return key
 
 
-def poll_report(key, *, database=None):
+def poll_report(key, *, database=None, judgment_authority=None):
     with _LOCK:
         owner = _OWNERS.get(key)
-    status = (job_result(key) if database is None or owner == str(Path(database).resolve())
+    status = (job_result(key) if database is None or owner == (str(Path(database).resolve()), judgment_authority)
               else {"status": "expired"})
     if status["status"] != "expired" or database is None:
         return status
