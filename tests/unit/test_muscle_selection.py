@@ -208,6 +208,39 @@ def test_selection_naming_an_order_exception_uses_the_authorized_method_and_orig
     assert with_no_order_method["counterevidence"][0]["sources"] == ["M1"]
 
 
+def test_month_selection_requires_the_actual_turn_in_the_chosen_period_comparison():
+    case = _case(values=((8, 12, 8), (8, 8, 8)))
+    baseline = {**case["points"][0], "id": "prior-original", "date": "2026-10-26",
+                "session_id": "prior-session", "relative_day": -35, "phase": "reference", "value": 7}
+    case["points"].insert(0, baseline)
+    case["tracks"][0]["point_ids"].insert(0, baseline["id"])
+    case["prior"] = {"direction": "indeterminate", "confidence": "limited", "kind": "week"}
+
+    def ask(include_turn):
+        def respond(_, __, request, ___):
+            reply = _mixed_reply(request, direction="indeterminate", confidence="limited")
+            options = json.loads(request["messages"][1]["content"])["case"]["comparisons"]
+            ref, turn = next((key, row["turning_points"][0]) for key, row in options.items()
+                             if row.get("turning_points"))
+            reply["evidence"] = {"primary": {"comparison": ref, "pattern": "mixed", "weight": "representative",
+                                             "method": "M1"}, "secondary": [], "exception": None}
+            reply["sensitivity"] = ref
+            reply["transition"] = turn if include_turn else None
+            return reply
+
+        return _judge(respond, case=case)
+
+    valid = ask(True)
+    assert valid["status"] == "completed" and valid["direction"] == "indeterminate"
+    assert "先升后降" in valid["transition"]["text"] and "12 次" in valid["transition"]["text"]
+    assert all(valid["personal_refs"][ref]["phase"] == "in_period" for ref in valid["summary"]["records"])
+    assert "方向与此前相同" in valid["change"]["statement"]["text"]
+    assert "新实绩" not in valid["change"]["statement"]["text"]
+
+    omitted = ask(False)
+    assert omitted["reason_code"] == "model_response_invalid" and omitted["audit"]["model_calls"] == 1
+
+
 def test_selection_profile_leaves_native_json_and_source_payload_isolated():
     requests = {}
 

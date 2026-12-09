@@ -24,7 +24,7 @@ evidence 包含 primary、secondary、exception。每项格式为 {comparison:�
 primary 选最有代表性的同条件跨日实绩；没有可比结果时，用有限记录说明为什么无法定向。
 secondary 最多选一个其他独立可比动作，不能重复选同一动作的子段。只用各 T 的 pattern_options、weight_options 和适用方法。
 比较 independent_days 和 relative_to_earlier：较短子段内部同条件，仍可能和更早的协议不同。
-exception 选最重要的反向实绩或条件变化。若有条件变化，不可留空。辅助动作换器械后看似上升时，优先用跨器械 T，
+exception 选最重要的反向实绩或条件变化。优先核对同时出现实绩差异的条件变化。若有条件变化，不可留空。辅助动作换器械后看似上升时，优先用跨器械 T，
 pattern 为 incomparable。怀疑某个短子段与以前条件不同时，选择 relative_to_earlier 指明的实际父对照及适用方法。
 不能断定条件改变造成个人实绩变化。没有真实反例或条件变化时，exception 填 null。
 
@@ -46,8 +46,9 @@ candidate_ref（仅 review_existing_candidate 用同动作实际 C，否则 null
 """.strip()
 _ENTRY_FOCUS = {
     "week": "周报要分别选择跨周证据与本周实绩。只有本期缺席才把 recent 留空。transition 为 null。",
-    "month": "月报优先比较月内阶段，再用之前的基线。recent 只选月内末段；同轨迹早中晚出现重要转折时，单独填 transition。",
-    "pretraining": "练前要从今天计划选最值得实施的行动，用最近实际可见的训练作为复测依据。transition 为 null。",
+    "month": "月报优先比较月内阶段，再用之前的基线。recent 只选月内末段。主要依据为 mixed 且列出 turning_points 时，选其中一个实际转折。",
+    "pretraining": "只给今天可执行的行动。若所选 order 反例有 planned_order_probe，observe 选其中的动作和基线，"
+                   "focus 选 order，change.original 及 recent 引入该探查的 new_original。transition 为 null。",
 }
 
 
@@ -119,6 +120,25 @@ def _relative_to_earlier(alias, parents, choices, records, public, observations)
     return None
 
 
+def _monthly_turning_points(refs, records):
+    per_day = {}
+    for ref in refs:
+        per_day.setdefault(records[ref]["date"], ref)
+    ordered = [per_day[day] for day in sorted(per_day)]
+    if len(ordered) < 3:
+        return []
+    first, last = ordered[0], ordered[-1]
+    endpoints = records[first]["value"], records[last]["value"]
+    peak = max(ordered[1:-1], key=lambda ref: records[ref]["value"])
+    trough = min(ordered[1:-1], key=lambda ref: records[ref]["value"])
+    points = []
+    if records[peak]["value"] > max(endpoints):
+        points.append({"points": [first, peak, last], "kind": "peak"})
+    if records[trough]["value"] < min(endpoints):
+        points.append({"points": [first, trough, last], "kind": "trough"})
+    return points
+
+
 def selection_packet(facts, sources, records):
     """Return the safe wire packet and the exact local originals for each comparison."""
     from .muscle_selection import (
@@ -153,6 +173,14 @@ def selection_packet(facts, sources, records):
             "setup_changed": "equipment" in weights,
             "effort_changed": "effort" in weights,
         }
+        if case["entry"] == "month":
+            option = comparisons[comparison]
+            option["in_period_only"] = all(row.get("phase") == "in_period" for row in rows)
+            if option["in_period_only"] and proof["matched"] and "mixed" in proof["patterns"]:
+                measured = [ref for ref in refs if _valid_baseline(records[ref]) and
+                            isinstance(records[ref].get("value"), (int, float))]
+                if turning_points := _monthly_turning_points(measured, records):
+                    option["turning_points"] = turning_points
         return comparison
 
     track_members, parent_choices = {}, {}
@@ -164,12 +192,14 @@ def selection_packet(facts, sources, records):
         parent_choices[track] = [parent] if parent else []
     for track, refs in track_members.items():
         row = case["tracks"][track]
-        for matched in _matched_slices(row, refs, records, case["records"]):
+        matched_slices = _matched_slices(row, refs, records, case["records"])
+        for matched in matched_slices:
             add({"track":track, "scope":"matched_conditions", "originals":matched}, matched, row["exercise"])
         if case["entry"] == "month":
-            current = tuple(ref for ref in refs if records[ref].get("phase") == "in_period")
-            if _different_days(current, records):
-                add({"track":track, "scope":"in_period", "originals":current}, current, row["exercise"])
+            for comparable in (refs, *matched_slices):
+                current = tuple(ref for ref in comparable if records[ref].get("phase") == "in_period")
+                if _different_days(current, records):
+                    add({"track":track, "scope":"in_period", "originals":current}, current, row["exercise"])
 
     by_exercise, setup_groups, public = {}, {}, {}
     for track, refs in track_members.items():
@@ -212,6 +242,25 @@ def selection_packet(facts, sources, records):
         if "order" in action["focus_options"]:
             action["order_baseline_options"] = order_baselines
 
+    if case["entry"] == "pretraining":
+        new = (case.get("prior_judgment") or {}).get("new_records") or []
+        order_probes = {}
+        for ref, action in case["action_options"].items():
+            if action["applicability"] != "included_in_current_plan" or type(action.get("position")) is not int:
+                continue
+            baselines = [original for original in action.get("order_baseline_options", ()) if
+                         (public[original].get("condition"), public[original].get("exercise_position")) ==
+                         (action.get("condition"), action["position"])]
+            for original in reversed(new):
+                if original in baselines:
+                    order_probes.setdefault(action["exercise"], {})[ref] = {
+                        "baseline_options": baselines, "new_original": original,
+                    }
+                    break
+        for option in comparisons.values():
+            if option["order_changed"] and option["exercise"] in order_probes:
+                option["planned_order_probe"] = order_probes[option["exercise"]]
+
     case["condition_exception_available"] = any(
         option["order_changed"] or option["setup_changed"] or option["effort_changed"] for option in comparisons.values()
     )
@@ -251,6 +300,14 @@ def selection_exception_weights(case, available_topics):
     }
 
 
+def selection_primary_options(case):
+    if case["entry"] != "month":
+        return set(case["comparisons"])
+    current = {ref for ref, option in case["comparisons"].items()
+               if option["in_period_only"] and option["matched"] and option["independent_days"] >= 3}
+    return current or set(case["comparisons"])
+
+
 def selection_schema(wire_dict):
     """Describe the compact response structure for providers that support a schema."""
     from .muscle_judgment import (
@@ -282,7 +339,8 @@ def selection_schema(wire_dict):
         return {"anyOf":[null, item]}
 
     comparison = enum(case["comparisons"])
-    all_choices, matched_choices, exceptions = {}, {}, []
+    all_choices, matched_choices, primary_choices, exceptions = {}, {}, {}, []
+    eligible_primary = selection_primary_options(case)
     exception_weights = selection_exception_weights(case, set(topics_by_method.values()))
     for ref, option in case["comparisons"].items():
         for weight in option["weight_options"]:
@@ -295,6 +353,8 @@ def selection_schema(wire_dict):
                 all_choices.setdefault(exercise, []).append(choice)
                 if option["matched"] and weight not in _CHANGE_WEIGHTS:
                     matched_choices.setdefault(exercise, []).append(choice)
+                    if ref in eligible_primary:
+                        primary_choices.setdefault(exercise, []).append(choice)
                 if weight in exception_weights.get(ref, ()):
                     exceptions.append(choice)
     if not all_choices:
@@ -302,7 +362,7 @@ def selection_schema(wire_dict):
     if not case["condition_exception_available"]:
         exceptions.insert(0, null)
     evidence_shapes = []
-    for exercise, primary in (matched_choices or all_choices).items():
+    for exercise, primary in (primary_choices or matched_choices or all_choices).items():
         other_exercises = [choices for other, choices in matched_choices.items() if other != exercise]
         secondary = (array({"anyOf":[choice for choices in other_exercises for choice in choices]},
                            1) if other_exercises else array(null, 0))

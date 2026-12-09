@@ -70,10 +70,8 @@ def _comparison_options(case, records):
     return options
 
 
-def _transition(case, records, exercise):
+def _transition(case, records):
     for track in case["tracks"].values():
-        if track["exercise"] != exercise:
-            continue
         originals = [ref for ref, _, phase, *_ in track["timeline"] if phase == "in_period"]
         if len(originals) < 3:
             continue
@@ -87,6 +85,14 @@ def _transition(case, records, exercise):
         if records[trough]["value"] < min(endpoints):
             return {"points": [first, trough, last], "kind": "trough"}
     return None
+
+
+def _allows_item(rule, evidence):
+    for option in rule.get("anyOf", (rule,)):
+        properties = option.get("properties")
+        if properties and all(value in properties[key]["enum"] for key, value in evidence.items()):
+            return True
+    return False
 
 
 def controlled_selection_response(request, *, direction="improving", confidence="moderate", action=None,
@@ -116,16 +122,6 @@ def controlled_selection_response(request, *, direction="improving", confidence=
     options = _comparison_options(case, records)
     supports = sorted(options, key=lambda row: (row.pattern == expected, row.weight in _MATCHED, row.days, row.recent),
                       reverse=True)
-    opposing = {"up": "down", "down": "up", "steady": "mixed"}.get(expected)
-    alternatives = [row for row in options if row.pattern == opposing or row.weight in {"equipment", "order", "effort"}]
-    counter = max(alternatives, key=lambda row: (row.weight == "equipment", row.exercise == exercise, row.recent, row.days),
-                  default=None)
-    selected = {}
-    for row in supports:
-        if row != counter and (counter is None or row.exercise != counter.exercise or row.weight in _MATCHED):
-            selected.setdefault(row.exercise, row)
-    if not selected:
-        selected[supports[0].exercise] = supports[0]
 
     def evidence(row, role):
         topic = _NEEDED_TOPIC.get(row.weight, "specificity")
@@ -134,16 +130,39 @@ def controlled_selection_response(request, *, direction="improving", confidence=
                 "method": methods.get(topic, fallback)}
         return item if has_primary else {**item, "role": role}
 
-    chosen = list(selected.values())
+    opposing = {"up": "down", "down": "up", "steady": "mixed"}.get(expected)
+    alternatives = [row for row in options if row.pattern == opposing or row.weight in {"equipment", "order", "effort"}]
     if has_primary:
-        matched = [row for row in chosen if case["comparisons"][row.alias].get("matched", row.weight in _MATCHED)
-                   and (expected is None or row.pattern in {expected, "steady"})]
-        chosen = matched or chosen[:1]
-    chosen = chosen[:3]
+        alternatives = [row for row in alternatives if any(
+            _allows_item(shape["properties"]["exception"], evidence(row, "counter")) for shape in evidence_shapes
+        )]
+    counter = max(alternatives, key=lambda row: (row.weight == "equipment", row.exercise == exercise, row.recent, row.days),
+                  default=None)
+    if has_primary:
+        permitted = [
+            (row, shape) for row in supports
+            for shape in evidence_shapes if _allows_item(shape["properties"]["primary"], evidence(row, "support"))
+        ]
+        primary, shape = next((pair for pair in permitted if pair[0] != counter), permitted[0])
+        if primary == counter:
+            counter = None
+        secondary = shape["properties"]["secondary"]
+        selected = {}
+        for row in supports:
+            if (row != counter and row.exercise != primary.exercise and (expected is None or row.pattern in {expected, "steady"})
+                    and _allows_item(secondary["items"], evidence(row, "support"))):
+                selected.setdefault(row.exercise, row)
+        chosen = [primary, *list(selected.values())[:secondary["maxItems"]]]
+    else:
+        selected = {}
+        for row in supports:
+            if row != counter and (counter is None or row.exercise != counter.exercise or row.weight in _MATCHED):
+                selected.setdefault(row.exercise, row)
+        chosen = list(selected.values())[:3] or supports[:1]
     observations = [evidence(row, "support") for row in chosen]
     exception = evidence(counter, "counter") if counter and counter not in chosen else None
     covered = {row.exercise for row in chosen if row.days > 0}
-    if counter and counter.days > 0:
+    if not has_primary and counter and counter.days > 0:
         covered.add(counter.exercise)
     scope = "target_tasks" if len(covered) > 1 else "single_action" if covered else "insufficient"
     if mode == "foreign":
@@ -159,21 +178,37 @@ def controlled_selection_response(request, *, direction="improving", confidence=
                 keyed_evidence[row["comparison"]] = {key: value for key, value in row.items() if key != "comparison"}
             observations = keyed_evidence
 
+    probe = None
+    if exception and exception["weight"] == "order":
+        probes = case["comparisons"][exception["comparison"]].get("planned_order_probe", {})
+        if probes:
+            action_ref = action_ref if action_ref in probes else next(iter(probes))
+            plan = actions[action_ref]
+            exercise = plan["exercise"]
+            probe = probes[action_ref]
     originals = [ref for ref, row in records.items() if row.get("action") == exercise
                  and row.get("comparable") is not False and row.get("relative_day") is not None]
     originals.sort(key=lambda ref: records[ref]["relative_day"])
-    restoring_order = originals and any(row.exercise == exercise and row.weight == "order" for row in alternatives)
+    restoring_order = probe or (originals and any(row.exercise == exercise and row.weight == "order" for row in alternatives))
     baseline = (originals[0] if restoring_order else originals[-1]) if originals else None
+    recent = case["recent_originals"][-3:]
+    if probe:
+        baseline = probe["new_original"]
+        if baseline not in recent:
+            recent = [*recent[-2:], baseline]
     prior = case.get("prior_judgment")
     change = None
     if prior:
         new_records = prior.get("new_records") or []
-        original = next((ref for ref in reversed(new_records) if ref in originals), new_records[-1] if new_records else None)
+        original = baseline if probe else next(
+            (ref for ref in reversed(new_records) if ref in originals), new_records[-1] if new_records else None
+        )
         status = ("unchanged" if direction == prior["direction"] else "reversed"
                   if {direction, prior["direction"]} == {"improving", "declining"} else "weakened")
         change = {"status": status, "original": original}
-    return {"evidence": observations, "recent": case["recent_originals"][-3:],
-            "transition": _transition(case, records, exercise) if mode == "turning_month" else None,
+    turns = case["comparisons"][chosen[0].alias].get("turning_points") if chosen[0].pattern == "mixed" else None
+    transition = turns[0] if turns else _transition(case, records) if mode == "turning_month" else None
+    return {"evidence": observations, "recent": recent, "transition": transition,
             "change": change, "sensitivity": chosen[0].alias, "direction": direction, "confidence": confidence,
             "judgment_scope": scope,
             "observe": {"action_ref": action_ref,

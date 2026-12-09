@@ -41,6 +41,7 @@ _WEIGHT_TOPICS = {
 _CHANGE_TEXT = {"unchanged": "新实绩仍与此前判断相符", "strengthened": "本次证据加强了此前的判断",
                 "weakened": "本次证据降低了此前判断的把握", "reversed": "本次证据使判断方向改变",
                 "incomparable": "新旧判断的证据目前难以直接比较"}
+_DIRECTION_TEXT = {"improving": "倾向改善", "stable": "大致持平", "declining": "倾向退步", "indeterminate": "暂无法判定"}
 _MEASURE_LABELS = {"reps": "次", "repetitions": "次", "s": "秒", "sec": "秒", "seconds": "秒",
                    "m": "米", "meter": "米", "meters": "米"}
 
@@ -164,9 +165,13 @@ def _recent_statement(aliases, recent, records):
             "records": aliases, "sources": []}
 
 
-def _transition_statement(transition, records, kind):
+def _transition_statement(transition, records, kind, suggested):
     if transition is None:
+        if suggested:
+            raise ValueError("selection_month_turning_point_required")
         return None
+    if suggested and transition not in suggested:
+        raise ValueError("selection_month_turning_point_not_in_primary")
     if (kind != "month" or not _has_fields(transition, ("points", "kind"))
             or transition["kind"] not in ("peak", "trough")
             or not _refs(transition["points"], records, limit=3) or len(transition["points"]) != 3):
@@ -180,7 +185,7 @@ def _transition_statement(transition, records, kind):
     return {"text": f"{_label(rows[0])}在本月同条件记录中{description}。", "records": points, "sources": []}
 
 
-def _change_statement(change, prior, records, new_aliases, summary):
+def _change_statement(change, prior, records, new_aliases, summary, direction):
     if change is None:
         return None
     if not _has_fields(change, ("status", "original")) or change["status"] not in _CHANGE_TEXT:
@@ -192,7 +197,14 @@ def _change_statement(change, prior, records, new_aliases, summary):
         raise ValueError("selection_change_original_not_new")
     if not prior:
         raise ValueError("selection_change_without_prior")
-    text = _CHANGE_TEXT[change["status"]]
+    status = change["status"]
+    text = _CHANGE_TEXT[status]
+    if ref is None and status == "unchanged":
+        text = "这次按当前时间范围重看实绩，方向与此前相同"
+    if ref is None and not prior.get("withdrawn_inputs"):
+        text += "。所引组均已出现在此前输入中"
+    if prior.get("direction") in _DIRECTION_TEXT and direction in _DIRECTION_TEXT and prior["direction"] != direction:
+        text += f"。此前为{_DIRECTION_TEXT[prior['direction']]}，本次为{_DIRECTION_TEXT[direction]}"
     return {"status": change["status"], "statement": {"text": text, "records": [ref] if ref else summary["records"],
                                                        "sources": []}}
 
@@ -215,6 +227,15 @@ def _local_reading(result, records, response):
         facts = [f"{_label(row)} {reading}" for ref in recent["records"] if (reading := _reading(row := records[ref]))]
         if facts:
             recent["text"] = "所引实绩为" + "、".join(facts) + "。"
+    if transition := result.get("transition"):
+        readings = [_reading(records[ref]) for ref in transition["records"]]
+        if all(readings):
+            transition["text"] += "所引实绩依次是" + "、".join(readings) + "。"
+    if change := result.get("change"):
+        if original := (response.get("change") or {}).get("original"):
+            row = records[original]
+            if reading := _reading(row):
+                change["statement"]["text"] += f"。新增或更正的参照为{_label(row)} {reading}。"
     if baseline := response["observe"]["baseline"]:
         original = records[baseline]
         result["personal_refs"][baseline] = original
@@ -288,12 +309,16 @@ def _selected_evidence(raw, choices, records, sources, companions, exception_wei
     return evidence, support, counter
 
 
-def resolve_selection(response, *, choices, exception_weights, records, sources, actions, candidates, prior, excerpts, companions,
-                      kind, new_aliases, recent_aliases):
+def resolve_selection(response, *, choices, comparisons, exception_weights, primary_options, records, sources, actions,
+                      candidates, prior, excerpts, companions, kind, new_aliases, recent_aliases):
     if not _has_fields(response, _KEYS):
         return None
     evidence, support, counter = _selected_evidence(response["evidence"], choices, records, sources, companions,
                                                     exception_weights)
+    primary = response["evidence"]["primary"]["comparison"]
+    if primary not in primary_options:
+        return None
+    suggested = comparisons[primary].get("turning_points") if support[0]["pattern"] == "mixed" else None
     if response["sensitivity"] not in evidence:
         return None
     direction = response["direction"]
@@ -315,6 +340,16 @@ def resolve_selection(response, *, choices, exception_weights, records, sources,
     action = selection_action(response["observe"], records, actions, candidates)
     if action is None:
         return None
+    exception = response["evidence"]["exception"]
+    if exception and exception["weight"] == "order":
+        probes = comparisons[exception["comparison"]].get("planned_order_probe")
+        if probes:
+            probe = probes.get(action["action_ref"])
+            if (not probe or response["observe"]["focus"] != "order"
+                    or response["observe"]["baseline"] not in probe["baseline_options"]
+                    or (response["change"] or {}).get("original") != probe["new_original"]
+                    or probe["new_original"] not in response["recent"]):
+                return None
     if response["observe"]["focus"] == "order":
         exercise = actions[action["action_ref"]].get("exercise_id")
         if not selection_order_focus_available([row for row in records.values() if row.get("exercise_id") == exercise]):
@@ -324,8 +359,9 @@ def resolve_selection(response, *, choices, exception_weights, records, sources,
                   counterevidence=[item["statement"] for item in counter], sensitivity=sensitivity,
                   methods=[{"source": ref, "text": _METHOD_TEXT[sources[ref]["claims"][0]["topic"]]} for ref in methods_used],
                   recent=_recent_statement(response["recent"], recent_aliases, records),
-                  transition=_transition_statement(response["transition"], records, kind),
-                  change=_change_statement(response["change"], prior, records, new_aliases, summary), next_step=action)
+                  transition=_transition_statement(response["transition"], records, kind, suggested),
+                  change=_change_statement(response["change"], prior, records, new_aliases, summary, direction),
+                  next_step=action)
     result = _validation(legacy, records=records, sources=sources, actions=actions, candidates=candidates, prior=prior,
                          excerpts=excerpts, companions=companions, kind=kind, new_aliases=new_aliases)
     if result is not None:
