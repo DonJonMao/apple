@@ -1,0 +1,234 @@
+{
+  "version": {
+    "endpoint_sha256": "3393b76eba746109c17569bf5b9bedb9eea679dc1caad4fe1473489f7c9bc11d",
+    "model": "qwen3.6-35b-a3b-ud-q4-k-m",
+    "temperature": 0.1,
+    "timeout_seconds": 120.0,
+    "prompt_version": "muscle-training-judgment-prompt-2.0.0",
+    "allow_sensitive": false,
+    "response_format": "json_schema:selection"
+  },
+  "model_weight_sha256": "ac0e2c1189e055faa36eff361580e79c5bd6f8e76bffb4ce547f167d53e31a61",
+  "requests": [
+    {
+      "attempt": 1,
+      "request_sha256": "e8c0fcbded6c203689f168613ae637fda8b7e16fd5ee895a3634cc481e3a73e3",
+      "wire_sha256": "e4e19afaaeede6dc3ad9abab3e869116eea43ac2381f9977798448227972344b",
+      "semantic_sha256": "96cd6090a66fbdfa90eac0787015efc8c53571e0a1f965dbb1cb82e872aea72c",
+      "timeout_seconds": 119.98840968310833,
+      "response_sha256": "8e90d050915e9732f81a751afdd7ab3e9df6d3666473600928fd6eca3fc7c130",
+      "response_chars": 1010,
+      "seconds": 93.372
+    },
+    {
+      "attempt": 2,
+      "request_sha256": "200232139b205ebf153cf99803e81ba9cc30ca7a962ba69ea63577cc82c95d3b",
+      "wire_sha256": "09bc6f6947afdee954cd91c3faa7a81455f6083eaa926024b6191f422ae398cc",
+      "semantic_sha256": "003db75edfe77d36a069b23c53407355d1700322b566e36accb056a93072138e",
+      "timeout_seconds": 119.9731524437666,
+      "response_sha256": "53db126e0c7a46f9f6e34ebe2183e943619e3447e7ad9300608a2901e5a74b7f",
+      "response_chars": 1018,
+      "seconds": 89.876
+    },
+    {
+      "attempt": 3,
+      "request_sha256": "1d6c425e8f2c170c39788317d25eea4fc840cb65f2c774e14e801e739657340a",
+      "wire_sha256": "b642e596306951e89b98ad691895fd4ae0bd09c567ccdc7222f3ae65dd2c575e",
+      "semantic_sha256": "384878b622c078d4933c3eb7d1d2153c6292661392099f0993ab08d8ec42b760",
+      "timeout_seconds": 119.98895095288754,
+      "response_sha256": "0c5fe605faf58d36e55b9949e0f5a0d3f47118286fa2a9797f55a4d09afd673f",
+      "response_chars": 1051,
+      "seconds": 100.392
+    }
+  ],
+  "first_answers": [
+    {
+      "evidence": {
+        "primary": {
+          "comparison": "T1",
+          "pattern": "up",
+          "weight": "matched",
+          "method": "M1"
+        },
+        "secondary": [
+          {
+            "comparison": "T4",
+            "pattern": "steady",
+            "weight": "matched",
+            "method": "M1"
+          }
+        ],
+        "exception": {
+          "comparison": "T3",
+          "pattern": "down",
+          "weight": "order",
+          "method": "M4"
+        }
+      },
+      "direction": "improving",
+      "confidence": "moderate",
+      "judgment_scope": "single_action",
+      "recent": [
+        "P16",
+        "P17",
+        "P18"
+      ],
+      "transition": null,
+      "change": null,
+      "sensitivity": "T1",
+      "observe": {
+        "action_ref": "A1",
+        "kind": "retain_plan",
+        "record": [
+          "reps"
+        ],
+        "focus": "effort",
+        "baseline": "P16",
+        "candidate_ref": null,
+        "reason": {
+          "code": "matched_difference",
+          "comparison": "T1"
+        },
+        "alternative": {
+          "action_ref": "A3",
+          "code": "matched_difference",
+          "comparison": "T7"
+        },
+        "method": "M1"
+      }
+    },
+    {
+      "evidence": {
+        "primary": {
+          "comparison": "T1",
+          "pattern": "up",
+          "weight": "matched",
+          "method": "M1"
+        },
+        "secondary": [
+          {
+            "comparison": "T4",
+            "pattern": "steady",
+            "weight": "matched",
+            "method": "M1"
+          }
+        ],
+        "exception": {
+          "comparison": "T3",
+          "pattern": "mixed",
+          "weight": "order",
+          "method": "M4"
+        }
+      },
+      "direction": "improving",
+      "confidence": "moderate",
+      "judgment_scope": "single_action",
+      "recent": [
+        "P16",
+        "P17",
+        "P18"
+      ],
+      "transition": null,
+      "change": null,
+      "sensitivity": "T1",
+      "observe": {
+        "action_ref": "A1",
+        "kind": "retain_plan",
+        "record": [
+          "reps"
+        ],
+        "focus": "effort",
+        "baseline": "P16",
+        "candidate_ref": null,
+        "reason": {
+          "code": "measure_on_plan",
+          "comparison": null
+        },
+        "alternative": {
+          "action_ref": "A2",
+          "code": "order_difference",
+          "comparison": "T3"
+        },
+        "method": "M1"
+      }
+    },
+    {
+      "evidence": {
+        "primary": {
+          "comparison": "T4",
+          "pattern": "continuous_down",
+          "weight": "representative",
+          "method": "M1"
+        },
+        "secondary": [
+          {
+            "comparison": "T6",
+            "pattern": "down",
+            "weight": "matched",
+            "method": "M1"
+          }
+        ],
+        "exception": {
+          "comparison": "T2",
+          "pattern": "incomparable",
+          "weight": "order",
+          "method": "M4"
+        }
+      },
+      "direction": "declining",
+      "confidence": "moderate",
+      "judgment_scope": "single_action",
+      "recent": [
+        "P13",
+        "P14",
+        "P15"
+      ],
+      "transition": null,
+      "change": null,
+      "sensitivity": "T4",
+      "observe": {
+        "action_ref": "A1",
+        "kind": "retain_plan",
+        "record": [
+          "reps"
+        ],
+        "focus": "repeatability",
+        "baseline": "P13",
+        "candidate_ref": null,
+        "reason": {
+          "code": "matched_difference",
+          "comparison": "T4"
+        },
+        "alternative": {
+          "action_ref": "A3",
+          "code": "matched_difference",
+          "comparison": "T6"
+        },
+        "method": "M1"
+      }
+    }
+  ],
+  "signed_results": [
+    {
+      "entry": "week",
+      "identity": "1dcfda358b473a26720d68d874817054ecc4b1cc71721ee499e846ac4609b842",
+      "seconds": 93.927,
+      "status": "unavailable",
+      "reason": "model_response_invalid"
+    },
+    {
+      "entry": "pretraining",
+      "identity": "39df5dc30cb288b36e460d504324b3dc6f7c1349eff11bf8515c9ecdef1bb7c7",
+      "seconds": 90.125,
+      "status": "unavailable",
+      "reason": "model_response_invalid"
+    },
+    {
+      "entry": "followup-month",
+      "identity": "f3592002579009ff7a60311742935c613a5ef3de653d8783016d5e14aed269d3",
+      "seconds": 101.924,
+      "status": "unavailable",
+      "reason": "model_response_invalid"
+    }
+  ]
+}

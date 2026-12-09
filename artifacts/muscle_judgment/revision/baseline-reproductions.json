@@ -1,0 +1,56 @@
+{
+  "commit": "bad9074cddd4e7348bc4b6abcca50a267439b2bc",
+  "C1": {
+    "fixture": [
+      [
+        8,
+        9,
+        10
+      ],
+      [
+        6,
+        7,
+        8
+      ]
+    ],
+    "false_claim": "两项动作的可比次数都持续下降，胸部退步。",
+    "json_object": {
+      "status": "completed",
+      "direction": "declining"
+    },
+    "json_schema:bounded": {
+      "status": "completed",
+      "direction": "declining"
+    }
+  },
+  "C2": {
+    "fixture": "same target, bench descent and actual restored incline order",
+    "controlled_requested_action_refs": [
+      "A1",
+      "A2"
+    ],
+    "allowed_schema_action_refs": [
+      "A2"
+    ],
+    "failed": 2
+  },
+  "C3": {
+    "fixture": "one eligible prior, intervening other target reports or reviews",
+    "passed_unrelated_counts": [
+      0,
+      11
+    ],
+    "failed_report_counts": [
+      12,
+      30
+    ],
+    "failed_review_count": 12
+  },
+  "C4": {
+    "previous": "improving",
+    "current": "declining",
+    "requested_change": "weakened",
+    "signed_status": "completed",
+    "signed_change": "weakened"
+  }
+}

@@ -1,0 +1,567 @@
+{
+  "synthetic_only": true,
+  "model": {
+    "endpoint_sha256": "50a9b9fc4204376239aa6fbf6dec2fd0e257507ced16e7be0a905b89681e522b",
+    "model": "qwen3.6-35b-a3b-ud-q4-k-m",
+    "temperature": 0.1,
+    "timeout_seconds": 120.0,
+    "prompt_version": "muscle-training-judgment-prompt-2.2.0",
+    "allow_sensitive": false,
+    "response_format": "json_schema:selection"
+  },
+  "model_weight_sha256": "ac0e2c1189e055faa36eff361580e79c5bd6f8e76bffb4ce547f167d53e31a61",
+  "old_week_id": "1dcfda358b473a26720d68d874817054ecc4b1cc71721ee499e846ac4609b842",
+  "old_month_id": "d8274c3fbef3322d6560c84bca5f27b5bfa8ae7eb74707ecac841bc870b4c2f0",
+  "new_month_id": "9c4f7356bae8386a6ff8b7b3c683e112e6f950e1b8750169f995f4ccfa68a94c",
+  "replay": {
+    "1dcfda358b473a26720d68d874817054ecc4b1cc71721ee499e846ac4609b842": {
+      "bytes": 33176,
+      "sha256": "e4cf36c2d5f7d40cc928d983fdd88e6c2af8151418d20eca197513bc93d27589"
+    },
+    "d8274c3fbef3322d6560c84bca5f27b5bfa8ae7eb74707ecac841bc870b4c2f0": {
+      "bytes": 43498,
+      "sha256": "053b47b7f32516935b2f920b603e66b12c84c34fe3c55ea9f47b95e302425772"
+    },
+    "9c4f7356bae8386a6ff8b7b3c683e112e6f950e1b8750169f995f4ccfa68a94c": {
+      "bytes": 44392,
+      "sha256": "e6f2aa741f6e54e1e017ae2698d50026578480042c8a610b8cc7afa71d0ec2ce"
+    }
+  },
+  "reopen_model_calls": 0,
+  "new_reversal_ids": [
+    "87c82d45-e50f-5af9-94b3-03aa9c1736d8",
+    "048eb296-15c3-5ab7-bac7-0c8ec4afc10a",
+    "5e4fd149-7e36-5472-be41-58fb5a6c9d6c",
+    "c7d32e00-3949-5826-a35c-ea7372300c62",
+    "f7463682-bd31-5a35-b883-5333b0bc4866",
+    "ff4a0a28-da81-53d8-b1c9-b5f49ab9b9ce"
+  ],
+  "elapsed_seconds": 104.401,
+  "first_attempts": [
+    {
+      "attempt": 1,
+      "request_sha256": "fb4d45cda3676ee032ccac00c9f3e8d49886d68d954ff081cea38de5ad41832d",
+      "wire_sha256": "6553cac0ebad803077e30ccd0a72ac4e840dbe50280cf9dfa0550d46c3fc6e68",
+      "semantic_sha256": "7c1d8be982770ed0962c409c51e289f186076b7d6c85da447e4a12e7eb8300d3",
+      "timeout_seconds": 119.98598498106003,
+      "response_sha256": "75fdd4d53d7f42cbf6ca49ebda61154b5b8ba6cec6481356f550dbed2f860e0a",
+      "response_chars": 759,
+      "seconds": 102.725
+    }
+  ],
+  "judgment": {
+    "direction": "declining",
+    "confidence": "moderate",
+    "judgment_scope": "single_action",
+    "status": "completed",
+    "summary": {
+      "records": [
+        "P4",
+        "P7",
+        "P13"
+      ],
+      "sources": [
+        "M1",
+        "M2"
+      ],
+      "text": "杠铃平板卧推，末次实绩低于首次。这是事先指定的代表动作。所引实绩的实际 RIR 均为 2。部分或全部休息时长未知。原组对照为2026-12-01 11 次和2026-12-22 6 次。另有反向或条件受限的实绩，见反证。"
+    },
+    "change": {
+      "boundary": "judgment_scope_changed",
+      "confidence": "moderate",
+      "confidence_change": null,
+      "direction": "declining",
+      "model_basis": "new_observations",
+      "previous_confidence": "moderate",
+      "previous_direction": "improving",
+      "statement": {
+        "records": [
+          "P13"
+        ],
+        "sources": [],
+        "text": "本次判断纳入新增或更正的这组实绩。新增或更正的参照为杠铃平板卧推 2026-12-22 6 次。"
+      },
+      "status": "incomparable"
+    },
+    "prior_comparison": {
+      "confidence": "moderate",
+      "cutoff_time": "2026-12-02T17:00:00+08:00",
+      "direction": "improving",
+      "exercise_ids": [
+        "psa.ex.barbell_bench_press",
+        "psa.ex.dumbbell_incline_press"
+      ],
+      "id": "39df5dc30cb288b36e460d504324b3dc6f7c1349eff11bf8515c9ecdef1bb7c7",
+      "judgment_scope": "target_tasks",
+      "kind": "pretraining",
+      "period": "pretraining",
+      "recorded_at": "2026-12-02T17:00:00+08:00",
+      "status": "comparable"
+    },
+    "source_refs": {
+      "M1": {
+        "authors": "Giuseppe Coratella",
+        "claims": [
+          {
+            "claim_id": "MJ-CORATELLA-2022",
+            "claim_version": "1-c6ef139fa6f314f1cad3",
+            "role": "support",
+            "scope": {
+              "applicable_outcomes": [
+                "fixed_load_repetitions"
+              ],
+              "muscle_judgment": [
+                {
+                  "outcomes": [
+                    "fixed_load_repetitions"
+                  ],
+                  "requirements": [],
+                  "role": "support",
+                  "span_ids": [
+                    "MJ-CORATELLA-2022:fulltext:c6ef139fa6f314f1cad3:muscle-judgment-publisher-passages-1:s00000",
+                    "MJ-CORATELLA-2022:fulltext:c6ef139fa6f314f1cad3:muscle-judgment-publisher-passages-1:s00001"
+                  ],
+                  "topic": "specificity"
+                }
+              ],
+              "population": "resistance-exercise methods review",
+              "required_span_ids": [
+                "MJ-CORATELLA-2022:fulltext:c6ef139fa6f314f1cad3:muscle-judgment-publisher-passages-1:s00000",
+                "MJ-CORATELLA-2022:fulltext:c6ef139fa6f314f1cad3:muscle-judgment-publisher-passages-1:s00001"
+              ],
+              "requirements": [],
+              "task": "reporting within-exercise variables"
+            },
+            "topic": "specificity"
+          }
+        ],
+        "commercial": true,
+        "context_hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "destination": "c90911f6108d4eed8c045f88d5c0a1ce74b14e2407419d890113bb0a196ae5b0",
+        "display_allowed": true,
+        "export_allowed": true,
+        "grant_id": "83c78fa2ecc150d637d67cdbbf5fa83ac8cc40668a50ad657088a087db4ae1a4",
+        "license_id": "CC-BY-4.0",
+        "license_url": "https://creativecommons.org/licenses/by/4.0/",
+        "locator": {
+          "doi": "10.1186/s40798-022-00492-1",
+          "paragraph_start": "Appropriate reporting of the exercise variables in resistance training protocol includes",
+          "section": "Conclusion"
+        },
+        "section_path": "Conclusion",
+        "source_id": "MJ-CORATELLA-2022",
+        "source_url": "https://doi.org/10.1186/s40798-022-00492-1",
+        "source_version_id": "MJ-CORATELLA-2022:fulltext:c6ef139fa6f314f1cad3:muscle-judgment-publisher-passages-1",
+        "span_id": "MJ-CORATELLA-2022:fulltext:c6ef139fa6f314f1cad3:muscle-judgment-publisher-passages-1:s00000",
+        "study_id": "doi:10.1186/s40798-022-00492-1",
+        "text_hash": "a84cd8aa4208649637b4bd7fc95aa6fb2f24c3fa52cfe58827753ae9e30a7ae6",
+        "title": "Appropriate Reporting of Exercise Variables in Resistance Training Protocols: Much more than Load and Number of Repetitions"
+      },
+      "M2": {
+        "authors": "Giuseppe Coratella",
+        "claims": [
+          {
+            "claim_id": "MJ-CORATELLA-2022",
+            "claim_version": "1-c6ef139fa6f314f1cad3",
+            "role": "support",
+            "scope": {
+              "applicable_outcomes": [
+                "fixed_load_repetitions"
+              ],
+              "muscle_judgment": [
+                {
+                  "outcomes": [
+                    "fixed_load_repetitions"
+                  ],
+                  "requirements": [],
+                  "role": "support",
+                  "span_ids": [
+                    "MJ-CORATELLA-2022:fulltext:c6ef139fa6f314f1cad3:muscle-judgment-publisher-passages-1:s00000",
+                    "MJ-CORATELLA-2022:fulltext:c6ef139fa6f314f1cad3:muscle-judgment-publisher-passages-1:s00001"
+                  ],
+                  "topic": "specificity"
+                }
+              ],
+              "population": "resistance-exercise methods review",
+              "required_span_ids": [
+                "MJ-CORATELLA-2022:fulltext:c6ef139fa6f314f1cad3:muscle-judgment-publisher-passages-1:s00000",
+                "MJ-CORATELLA-2022:fulltext:c6ef139fa6f314f1cad3:muscle-judgment-publisher-passages-1:s00001"
+              ],
+              "requirements": [],
+              "task": "reporting within-exercise variables"
+            },
+            "topic": "specificity"
+          }
+        ],
+        "commercial": true,
+        "context_hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "destination": "c90911f6108d4eed8c045f88d5c0a1ce74b14e2407419d890113bb0a196ae5b0",
+        "display_allowed": true,
+        "export_allowed": true,
+        "grant_id": "c2113976de39dc316e7e0a21c2ae57fa57ed653d000bc8f8040033eda1ec5bc3",
+        "license_id": "CC-BY-4.0",
+        "license_url": "https://creativecommons.org/licenses/by/4.0/",
+        "locator": {
+          "doi": "10.1186/s40798-022-00492-1",
+          "paragraph_start": "Moreover, quantifying the volume of each resistance exercise requires",
+          "section": "Conclusion"
+        },
+        "section_path": "Conclusion",
+        "source_id": "MJ-CORATELLA-2022",
+        "source_url": "https://doi.org/10.1186/s40798-022-00492-1",
+        "source_version_id": "MJ-CORATELLA-2022:fulltext:c6ef139fa6f314f1cad3:muscle-judgment-publisher-passages-1",
+        "span_id": "MJ-CORATELLA-2022:fulltext:c6ef139fa6f314f1cad3:muscle-judgment-publisher-passages-1:s00001",
+        "study_id": "doi:10.1186/s40798-022-00492-1",
+        "text_hash": "684f4e5f179ec6b903d41caa99096a63c870fb58b63503991c81fb167b41546a",
+        "title": "Appropriate Reporting of Exercise Variables in Resistance Training Protocols: Much more than Load and Number of Repetitions"
+      },
+      "M4": {
+        "authors": "Alex Silva Ribeiro et al.",
+        "claims": [
+          {
+            "claim_id": "MJ-RIBEIRO-2013",
+            "claim_version": "1-79c86c2fa65e4eeb3480",
+            "role": "limit",
+            "scope": {
+              "applicable_outcomes": [
+                "fixed_load_repetitions"
+              ],
+              "muscle_judgment": [
+                {
+                  "outcomes": [
+                    "fixed_load_repetitions"
+                  ],
+                  "requirements": [],
+                  "role": "limit",
+                  "span_ids": [
+                    "MJ-RIBEIRO-2013:fulltext:79c86c2fa65e4eeb3480:muscle-judgment-publisher-passages-1:s00000",
+                    "MJ-RIBEIRO-2013:fulltext:79c86c2fa65e4eeb3480:muscle-judgment-publisher-passages-1:s00001"
+                  ],
+                  "topic": "order"
+                }
+              ],
+              "population": "resistance-trained men",
+              "required_span_ids": [
+                "MJ-RIBEIRO-2013:fulltext:79c86c2fa65e4eeb3480:muscle-judgment-publisher-passages-1:s00000",
+                "MJ-RIBEIRO-2013:fulltext:79c86c2fa65e4eeb3480:muscle-judgment-publisher-passages-1:s00001"
+              ],
+              "requirements": [],
+              "task": "one chest tri-set with short transitions"
+            },
+            "topic": "order"
+          }
+        ],
+        "commercial": true,
+        "context_hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "destination": "c90911f6108d4eed8c045f88d5c0a1ce74b14e2407419d890113bb0a196ae5b0",
+        "display_allowed": true,
+        "export_allowed": true,
+        "grant_id": "3080f94897b68079cb0b848b51f15e470202e72822d8c7443a04f8efc0098c7c",
+        "license_id": "CC-BY-4.0",
+        "license_url": "https://creativecommons.org/licenses/by/4.0/",
+        "locator": {
+          "doi": "10.5007/1980-0037.2013v15n5p527",
+          "paragraph_start": "Previous studies that investigated the influence of exercise order on a training program",
+          "section": "Discussion"
+        },
+        "section_path": "Discussion",
+        "source_id": "MJ-RIBEIRO-2013",
+        "source_url": "https://doi.org/10.5007/1980-0037.2013v15n5p527",
+        "source_version_id": "MJ-RIBEIRO-2013:fulltext:79c86c2fa65e4eeb3480:muscle-judgment-publisher-passages-1",
+        "span_id": "MJ-RIBEIRO-2013:fulltext:79c86c2fa65e4eeb3480:muscle-judgment-publisher-passages-1:s00000",
+        "study_id": "doi:10.5007/1980-0037.2013v15n5p527",
+        "text_hash": "5256b1b33cc76111cca84d64850b6734b2b7ac83368ee3c6200c41bacf4b8085",
+        "title": "Effect of the manipulation of exercise order in the tri-set training system"
+      },
+      "M5": {
+        "authors": "Alex Silva Ribeiro et al.",
+        "claims": [
+          {
+            "claim_id": "MJ-RIBEIRO-2013",
+            "claim_version": "1-79c86c2fa65e4eeb3480",
+            "role": "limit",
+            "scope": {
+              "applicable_outcomes": [
+                "fixed_load_repetitions"
+              ],
+              "muscle_judgment": [
+                {
+                  "outcomes": [
+                    "fixed_load_repetitions"
+                  ],
+                  "requirements": [],
+                  "role": "limit",
+                  "span_ids": [
+                    "MJ-RIBEIRO-2013:fulltext:79c86c2fa65e4eeb3480:muscle-judgment-publisher-passages-1:s00000",
+                    "MJ-RIBEIRO-2013:fulltext:79c86c2fa65e4eeb3480:muscle-judgment-publisher-passages-1:s00001"
+                  ],
+                  "topic": "order"
+                }
+              ],
+              "population": "resistance-trained men",
+              "required_span_ids": [
+                "MJ-RIBEIRO-2013:fulltext:79c86c2fa65e4eeb3480:muscle-judgment-publisher-passages-1:s00000",
+                "MJ-RIBEIRO-2013:fulltext:79c86c2fa65e4eeb3480:muscle-judgment-publisher-passages-1:s00001"
+              ],
+              "requirements": [],
+              "task": "one chest tri-set with short transitions"
+            },
+            "topic": "order"
+          }
+        ],
+        "commercial": true,
+        "context_hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "destination": "c90911f6108d4eed8c045f88d5c0a1ce74b14e2407419d890113bb0a196ae5b0",
+        "display_allowed": true,
+        "export_allowed": true,
+        "grant_id": "a74409bee7c51d82e3d18785a54487adb749c16e08aa1df41b3d8c4ef97ff75b",
+        "license_id": "CC-BY-4.0",
+        "license_url": "https://creativecommons.org/licenses/by/4.0/",
+        "locator": {
+          "doi": "10.5007/1980-0037.2013v15n5p527",
+          "paragraph_start": "Although adopting an important methodological control, the present study has some limitations.",
+          "section": "Discussion"
+        },
+        "section_path": "Discussion",
+        "source_id": "MJ-RIBEIRO-2013",
+        "source_url": "https://doi.org/10.5007/1980-0037.2013v15n5p527",
+        "source_version_id": "MJ-RIBEIRO-2013:fulltext:79c86c2fa65e4eeb3480:muscle-judgment-publisher-passages-1",
+        "span_id": "MJ-RIBEIRO-2013:fulltext:79c86c2fa65e4eeb3480:muscle-judgment-publisher-passages-1:s00001",
+        "study_id": "doi:10.5007/1980-0037.2013v15n5p527",
+        "text_hash": "58630b558d4ff1a899064439f0d518dd89123715a9c113e4a11f71b295316343",
+        "title": "Effect of the manipulation of exercise order in the tri-set training system"
+      }
+    },
+    "prior_original_changes": [
+      {
+        "change_kind": "new",
+        "event_id": "judgment-completed-2026-12-08-psa.ex.barbell_bench_press",
+        "occurred_at": "2026-12-08T18:03:40+08:00",
+        "previous_revision": null,
+        "recorded_at": "2026-12-08T18:03:40+08:00",
+        "set_revision": 2,
+        "set_uuid": "87c82d45-e50f-5af9-94b3-03aa9c1736d8"
+      },
+      {
+        "change_kind": "new",
+        "event_id": "judgment-completed-2026-12-08-psa.ex.dumbbell_incline_press",
+        "occurred_at": "2026-12-08T18:08:40+08:00",
+        "previous_revision": null,
+        "recorded_at": "2026-12-08T18:08:40+08:00",
+        "set_revision": 2,
+        "set_uuid": "048eb296-15c3-5ab7-bac7-0c8ec4afc10a"
+      },
+      {
+        "change_kind": "new",
+        "event_id": "judgment-completed-2026-12-08-psa.ex.cable_chest_fly",
+        "occurred_at": "2026-12-08T18:13:40+08:00",
+        "previous_revision": null,
+        "recorded_at": "2026-12-08T18:13:40+08:00",
+        "set_revision": 2,
+        "set_uuid": "0bf30677-1b7d-5dab-aee0-0c5fad7a49b8"
+      },
+      {
+        "change_kind": "new",
+        "event_id": "judgment-completed-2026-12-15-psa.ex.barbell_bench_press",
+        "occurred_at": "2026-12-15T18:03:40+08:00",
+        "previous_revision": null,
+        "recorded_at": "2026-12-15T18:03:40+08:00",
+        "set_revision": 2,
+        "set_uuid": "5e4fd149-7e36-5472-be41-58fb5a6c9d6c"
+      },
+      {
+        "change_kind": "new",
+        "event_id": "judgment-completed-2026-12-15-psa.ex.dumbbell_incline_press",
+        "occurred_at": "2026-12-15T18:08:40+08:00",
+        "previous_revision": null,
+        "recorded_at": "2026-12-15T18:08:40+08:00",
+        "set_revision": 2,
+        "set_uuid": "c7d32e00-3949-5826-a35c-ea7372300c62"
+      },
+      {
+        "change_kind": "new",
+        "event_id": "judgment-completed-2026-12-15-psa.ex.cable_chest_fly",
+        "occurred_at": "2026-12-15T18:13:40+08:00",
+        "previous_revision": null,
+        "recorded_at": "2026-12-15T18:13:40+08:00",
+        "set_revision": 2,
+        "set_uuid": "999c99bc-4040-5290-a5a7-3cb0532b9b12"
+      },
+      {
+        "change_kind": "new",
+        "event_id": "judgment-completed-2026-12-22-psa.ex.barbell_bench_press",
+        "occurred_at": "2026-12-22T18:03:40+08:00",
+        "previous_revision": null,
+        "recorded_at": "2026-12-22T18:03:40+08:00",
+        "set_revision": 2,
+        "set_uuid": "f7463682-bd31-5a35-b883-5333b0bc4866"
+      },
+      {
+        "change_kind": "new",
+        "event_id": "judgment-completed-2026-12-22-psa.ex.dumbbell_incline_press",
+        "occurred_at": "2026-12-22T18:08:40+08:00",
+        "previous_revision": null,
+        "recorded_at": "2026-12-22T18:08:40+08:00",
+        "set_revision": 2,
+        "set_uuid": "ff4a0a28-da81-53d8-b1c9-b5f49ab9b9ce"
+      },
+      {
+        "change_kind": "new",
+        "event_id": "judgment-completed-2026-12-22-psa.ex.cable_chest_fly",
+        "occurred_at": "2026-12-22T18:13:40+08:00",
+        "previous_revision": null,
+        "recorded_at": "2026-12-22T18:13:40+08:00",
+        "set_revision": 2,
+        "set_uuid": "e0fef86c-bb57-50ec-9748-2e5972ed34e0"
+      }
+    ],
+    "decisive_originals": {
+      "P13": {
+        "attribution": {
+          "assignment": "exercise_explicit",
+          "basis": "declared_training_target",
+          "domain": "local_muscular_endurance",
+          "goal_effective_from": "2026-10-01T00:00:00+08:00",
+          "goal_effective_to": null,
+          "goal_revision": "1",
+          "goal_source": "user_explicit",
+          "priority": 1
+        },
+        "available_at": "2026-12-22T18:03:40+08:00",
+        "comparison_eligible": true,
+        "condition": {
+          "assistance_method": null,
+          "definition_version": 1,
+          "effective_bar_mass_kg": null,
+          "equipment_instance_id": "synthetic-judgment-barbell",
+          "equipment_type": "barbell",
+          "implement_count": null,
+          "load_basis": "external_total_kg",
+          "measurement_mode": "repetitions",
+          "protocol": {
+            "effort_protocol": "self_reported_RIR",
+            "protocol_id": "standard",
+            "reference_policy_id": "first_work_set",
+            "rest_protocol": "180s",
+            "tempo": "controlled",
+            "version": "1"
+          },
+          "repetition_semantics": "simultaneous",
+          "rom_protocol": "full",
+          "settings": {
+            "bench_angle": 0,
+            "grip": "overhand"
+          },
+          "side": "both",
+          "symmetric_loading": null,
+          "variant_id": null
+        },
+        "date": "2026-12-22",
+        "distance_m": null,
+        "duration_s": null,
+        "exercise": "杠铃平板卧推",
+        "exercise_id": "psa.ex.barbell_bench_press",
+        "exercise_position": 0,
+        "id": "f7463682-bd31-5a35-b883-5333b0bc4866",
+        "is_reference": true,
+        "limitations": [],
+        "load": 60.0,
+        "load_basis": "external_total_kg",
+        "load_unit": "kg",
+        "mode": "repetitions",
+        "normalized_load": 60.0,
+        "normalized_unit": "kg",
+        "occurred_at": "2026-12-22T18:03:40+08:00",
+        "pain_flag": false,
+        "phase": "in_period",
+        "physiology": [],
+        "prior_completed_work_sets": 0,
+        "quality": "acceptable",
+        "relative_day": -9,
+        "reps": 6.0,
+        "rest_seconds": null,
+        "revision": 2,
+        "rir": 2.0,
+        "rir_interval": null,
+        "rpe": null,
+        "rpe_scale": null,
+        "series_id": "4a78cc2c3ff27cb73c1278723c8110e40d85be9222ff36bf41e6399a55c1ba95",
+        "session_exercise_id": "6170706e-ae03-5f69-9756-21373b823f1e",
+        "session_id": 11,
+        "set_position": 1,
+        "sleep": [
+          {
+            "available_at": "2026-12-22T07:05:00+08:00",
+            "ended_at": "2026-12-21T23:00:00+00:00",
+            "episode_id": "observed-sleep:7aa4d1d625a483307167ef7adabd8af2c951d126bfeff6ac72e4783ec7312692",
+            "minutes": 450.0,
+            "protocol": [
+              "合成主睡眠手表",
+              "synthetic-watch",
+              "synthetic-confirmed-main-v1",
+              "synthetic-v1"
+            ],
+            "record_refs": [
+              "health_sample:10"
+            ],
+            "revisions": [
+              {
+                "available_at": "2026-12-22T07:05:00+08:00",
+                "record_ref": "health_sample:10",
+                "revision_sha256": "b53ba45d33827210688266417abaa0193820e3dc423f27b26012240a5fc142f4",
+                "source_record_id": "synthetic-sleep-exporter:sleep-2026-12-22"
+              }
+            ]
+          }
+        ],
+        "source_event_id": "judgment-completed-2026-12-22-psa.ex.barbell_bench_press",
+        "source_record_id": 31,
+        "stop_reason": null,
+        "unit": "repetitions",
+        "value": 6.0
+      }
+    }
+  },
+  "first_response": {
+    "evidence": {
+      "primary": {
+        "comparison": "T4",
+        "pattern": "down",
+        "weight": "representative",
+        "method": "M1"
+      },
+      "secondary": [
+        {
+          "comparison": "T6",
+          "pattern": "down",
+          "weight": "limited",
+          "method": "M1"
+        }
+      ],
+      "exception": {
+        "comparison": "T2",
+        "pattern": "incomparable",
+        "weight": "order",
+        "method": "M4"
+      }
+    },
+    "direction": "declining",
+    "confidence": "moderate",
+    "judgment_scope": "single_action",
+    "recent": [
+      "P13",
+      "P14",
+      "P15"
+    ],
+    "transition": null,
+    "change": {
+      "basis": "new_observations",
+      "original": "P13"
+    },
+    "sensitivity": "T4",
+    "observe": {
+      "choice": "V3",
+      "alternative": "V9"
+    }
+  }
+}
