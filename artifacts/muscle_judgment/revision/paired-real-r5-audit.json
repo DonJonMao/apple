@@ -1,0 +1,67 @@
+{
+  "action_id_score": {
+    "A": true,
+    "B": true,
+    "order-only": true
+  },
+  "confirmed_controls": {
+    "same_semantic_sections": true,
+    "same_schema": true,
+    "wire_record_order_changed": true,
+    "same_action": true
+  },
+  "source_manifest_sha256": "006696a86a566f7584c8d410a096b714ae85ca95729183cbe7ed86e2071ba870",
+  "common_report": "eedefb8534c18e58e7c1d9010bdaee4511595fd6190d636f6a6faef851d7e4e0",
+  "common_download": {
+    "sha256": "a02d085e89d16801bb1a305623a088cc62938ad770882c1f17e034f1e3e6c6d4",
+    "bytes": 29881
+  },
+  "cases": {
+    "A": {
+      "signed_id": "0fdacdaf5ad5f09ecd020cc1522e62ee46fad7e907e62f53ecc1dcb0d05ec3b4",
+      "action": "psa.ex.dumbbell_incline_press",
+      "priority_basis": "test_unresolved_result",
+      "alternative_basis": "still_open",
+      "scope": "single_action",
+      "first_seconds": 117.324,
+      "fact_seconds": 0.512,
+      "advice_seconds": 118.937
+    },
+    "B": {
+      "signed_id": "6428266128a1ae7e0d3729632624767279a2ab0f5d474790bba0ce20bf4588bb",
+      "action": "psa.ex.barbell_bench_press",
+      "priority_basis": "test_unresolved_result",
+      "alternative_basis": "still_open",
+      "scope": "single_action",
+      "first_seconds": 118.925,
+      "fact_seconds": 0.484,
+      "advice_seconds": 119.932
+    },
+    "order-only": {
+      "signed_id": "5d4e93beea0b9b8ddaa603ace7d301a40ed9de7817e15f9af56882522bae2026",
+      "action": "psa.ex.barbell_bench_press",
+      "priority_basis": "test_unresolved_result",
+      "alternative_basis": "still_open",
+      "scope": "single_action",
+      "first_seconds": 103.745,
+      "fact_seconds": 1.162,
+      "advice_seconds": 105.861
+    },
+    "equivocal": {
+      "signed_id": "cb266cb508b1260c6cd8047cc5da94c4a3da132ba2449f8fb4b1c3eb93865fd0",
+      "action": "psa.ex.barbell_bench_press",
+      "priority_basis": "test_unresolved_result",
+      "alternative_basis": "still_open",
+      "scope": "single_action",
+      "first_seconds": 112.717,
+      "fact_seconds": 0.476,
+      "advice_seconds": 114.01
+    }
+  },
+  "source_commit": "a7e7fda1fdc5aeca5246632668d8f4a91f456259",
+  "common_first_response_sha256": "4a0a45b191286fea4b9a55ba3ee293327c4d4d77ca98411c25701bc60ab2a155",
+  "order_only_exact_actuals": true,
+  "order_only_manifest_differences": [
+    "record_aliases"
+  ]
+}
