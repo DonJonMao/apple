@@ -16,14 +16,18 @@ SOURCE_TYPES = {
 }
 
 
-def input_version(repo, context_id, *, include_sleep_selection=False):
+def input_version(repo, context_id, *, include_sleep_selection=False, include_target_attribution=False):
     """Monotone input clocks; output/audit writes do not change these clocks."""
     clocks = ("training_data_version", "source_data_version", "advice_profile_version",
               "catalog_data_version", "review_action_version")
     if include_sleep_selection:
         clocks += ("sleep_selection_version",)
-    versions = dict(repo.conn.execute("SELECT key,value FROM schema_meta WHERE key IN "
-        "('training_data_version','source_data_version','advice_profile_version','catalog_data_version','review_action_version','sleep_selection_version')"))
+    if include_target_attribution:
+        from healthzip.training.target_attribution import VERSION_KEY
+
+        clocks += (VERSION_KEY,)
+    markers = ",".join("?" for _ in clocks)
+    versions = dict(repo.conn.execute(f"SELECT key,value FROM schema_meta WHERE key IN ({markers})", clocks))
     versions = {key: versions.get(key, "0") for key in clocks}
     if context_id:
         versions["context"] = canonical_hash([tuple(row) for row in repo.conn.execute(

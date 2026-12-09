@@ -414,10 +414,15 @@ def build_session_review(repo, session, *, cutoff_time, dependencies, knowledge_
         from healthzip.ai.muscle_judgment import existing_candidates
         from healthzip.analytics.muscle_judgment import prepare_session_judgments
 
+        from .target_attribution import target_attribution_corrections
+
         revisions = {row["set_uuid"]: row["revision"] for instance in instances for row in instance["sets"]}
         candidates = [{**row, "revision": revisions[row["target_set_uuid"]]} for row in existing_candidates(actions)]
+        corrections = target_attribution_corrections(service, cutoff_time=cutoff_time,
+            set_ids={row["set_uuid"] for row in observed})
         cases = prepare_session_judgments(cutoff_time=cutoff_time, timezone_name=timezone_name, actions=actions,
-            series_by_instance=all_series, exposure=exposure, sleep=sleep, body=body, session_goals=goals, history=observed)
+            series_by_instance=all_series, exposure=exposure, sleep=sleep, body=body, session_goals=goals, history=observed,
+            corrections=corrections)
         for case in cases:
             plan_ids = {str(row.get("instance_id")) for row in case.get("plan", [])}
             case["candidates"] = [row for row in candidates if str(row["instance_id"]) in plan_ids]

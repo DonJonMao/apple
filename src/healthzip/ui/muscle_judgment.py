@@ -3,16 +3,21 @@ from __future__ import annotations
 
 import sqlite3
 from contextlib import closing
+from datetime import timedelta
 from html import escape
 from pathlib import Path
 from urllib.parse import urlencode
+from zoneinfo import ZoneInfo
 
 import streamlit as st
 
+from healthzip.science.contracts import instant
 from healthzip.workflows.muscle_judgment_reading import (
+    attribution_change_lines,
     current_source_readings,
     headline,
     priority_entries,
+    recent_label,
     statement_rows,
     step_reading,
 )
@@ -33,8 +38,15 @@ def _scope_caption(entry):
     coverage = entry.get("coverage") or {}
     active, reference = (coverage.get(key) or {} for key in ("in_period", "reference"))
     start = str(scope.get("period_start") or "")[:10]
-    stop = str(scope.get("cutoff_time") or "")[:10]
-    return f"{start} 至 {stop} · 本期 {active.get('sessions', 0)} 场 · 此前参照 {reference.get('sessions', 0)} 场"
+    observed = scope.get("observed_end") or scope.get("cutoff_time")
+    stop = ""
+    if observed:
+        end = instant(observed)
+        if not scope.get("partial_period") and scope.get("period_end") and instant(scope["period_end"]) == end:
+            end -= timedelta(microseconds=1)
+        stop = end.astimezone(ZoneInfo(scope.get("timezone") or "UTC")).date().isoformat()
+    extent = "截至" if scope.get("partial_period") else "至"
+    return f"{start} {extent} {stop} · 本期 {active.get('sessions', 0)} 场 · 此前参照 {reference.get('sessions', 0)} 场"
 
 
 def render_report_judgments(repo, report, key, *, include_unavailable=True, detail=True):
@@ -49,15 +61,21 @@ def render_report_judgments(repo, report, key, *, include_unavailable=True, deta
         token = f"muscle-judgment:{key}:{target_id}"
         st.write(headline(entry))
         st.caption(_scope_caption(entry))
+        if entry.get("attribution", {}).get("priority_without_current"):
+            st.caption("本期缺少优先目标的实际训练。此前的实绩仍可核对。")
+        changes = attribution_change_lines(entry)
+        if changes and not detail:
+            st.caption(" · ".join(changes))
         if entry["status"] != "completed":
-            if entry.get("attribution", {}).get("priority_without_current"):
-                st.caption("本期缺少优先目标的实际训练。此前的实绩仍可核对。")
+            if changes and detail:
+                for line in changes:
+                    st.caption(line)
             continue
         st.write(entry["summary"]["text"])
         if counter := entry.get("counterevidence"):
             st.write("最重要的例外 · " + counter[0]["text"])
         if recent := entry.get("recent"):
-            st.caption("近期 · " + recent["text"])
+            st.caption(recent_label(entry) + " · " + recent["text"])
         if transition := entry.get("transition"):
             st.write("期内转折 · " + transition["text"])
         step = step_reading(entry["next_step"])
@@ -76,6 +94,8 @@ def _render_reading_evidence(repo, report, entry, token):
     records = entry.get("personal_refs") or {}
     sources = entry.get("source_refs") or {}
     st.markdown("**依据哪些训练**")
+    for line in attribution_change_lines(entry):
+        st.caption(line)
     for label, statement in statement_rows(entry):
         st.write(f"{label} · {statement['text']}")
         private = [_visible_record(records[ref]) for ref in statement.get("records", ()) if ref in records]

@@ -1704,6 +1704,13 @@ class TrainingService:
             raise TrainingError("找不到此训练组")
         return _decode(row)
 
+    def correct_set_target_attribution(self, set_id, from_target_id, to_target_id, *, base_revision: int,
+                                       attribution_revision: int, event_id=None) -> dict:
+        from .target_attribution import correct_target_attribution
+
+        return correct_target_attribution(self, set_id, from_target_id, to_target_id, base_revision=base_revision,
+                                          attribution_revision=attribution_revision, event_id=event_id)
+
     def edit_set(self, set_id, changes: dict, *, base_revision: int, event_id=None) -> dict:
         original = self.get_set(set_id)
         identity = original["set_uuid"] or str(original["id"])

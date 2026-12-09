@@ -266,6 +266,7 @@ def _secondary(repo, state):
         instance = svc.get_session_exercise(row["session_exercise_id"])
         st.subheader(instance["exercise"]["name"] + " · 组详情")
         old._set_editor(repo, svc, row, instance)
+        _target_attribution_editor(svc, row)
     elif view == "instance_settings":
         instance = svc.get_session_exercise(target.get("instance_id") or target.get("id"))
         st.subheader(instance["exercise"]["name"] + " · 动作设置")
@@ -373,6 +374,46 @@ def _pre_state(repo):
         if _act(save_state, repo, fatigue=fatigue, soreness=soreness, pain=pain,
                 muscle=muscle or None, movement_impact=impact or None):
             st.success("已保存。")
+
+
+def _target_attribution_editor(svc, row):
+    from healthzip.training.ontology import muscle_target_registry
+    from healthzip.training.target_attribution import target_attribution_options
+
+    current = target_attribution_options(svc, row)
+    if not current or not current["target_ids"]:
+        return
+    registry = muscle_target_registry()
+    labels = {item["target_id"]: item["label_zh"]
+              for key in ("entities", "retired_entities") for item in registry.get(key, ())}
+    remaining = sorted({item["target_id"] for item in registry["entities"]} - set(current["target_ids"]), key=labels.get)
+    if not remaining:
+        return
+    key = f"target_attribution_{row['set_uuid']}_{row['revision']}_{current['revision']}"
+    with st.expander("部位研判归属更正"):
+        st.caption("更正自保存时生效，供后续部位研判取证。")
+        if current.get("recorded_at"):
+            st.caption(f"最近更正 {current['recorded_at']}")
+        with st.form(key):
+            previous = st.selectbox("原目标部位", current["target_ids"], format_func=lambda target: labels.get(target, target))
+            replacement = st.selectbox("更正为", [None, *remaining],
+                                       format_func=lambda target: labels.get(target, "请选择目标部位"))
+            if not st.form_submit_button("保存部位归属更正"):
+                return
+            if replacement is None:
+                st.error("请选择更正后的目标部位")
+                return
+            try:
+                receipt = svc.correct_set_target_attribution(row["set_uuid"], previous, replacement,
+                    base_revision=row["revision"], attribution_revision=current["revision"], event_id=str(uuid4()))
+            except ValueError as exc:
+                st.error(str(exc))
+                return
+            if receipt["status"] != "saved":
+                st.error("归属已经变化，请重新打开本组核对")
+                return
+            st.session_state["training_notice"] = "已保存部位归属更正"
+            st.rerun()
 
 
 def _session_details(svc, identity):

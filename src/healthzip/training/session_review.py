@@ -78,6 +78,24 @@ def load_review(repo, session_id, review_id, *, user_id="local"):
     return review
 
 
+def judgment_previews_as_of(repo, cutoff_time, *, user_id="local"):
+    """Yield signed earlier judgments available at a later review's cutoff."""
+    cutoff = instant(cutoff_time)
+    rows = repo.conn.execute(
+        "SELECT event_id,recorded_at,json_extract(result_json,'$.review.cutoff_time') AS cutoff, "
+        "json_extract(result_json,'$.review.muscle_judgments') AS judgments FROM training_event "
+        "WHERE user_id=? AND entity_type=? AND action=? AND status='applied' "
+        "AND json_type(result_json,'$.review.muscle_judgments')='array' "
+        "AND julianday(json_extract(result_json,'$.review.cutoff_time'))<=julianday(?)+0.001/86400 "
+        "AND julianday(recorded_at)<=julianday(?)+0.001/86400 "
+        "ORDER BY julianday(cutoff) DESC,rowid DESC LIMIT 12",
+        (user_id, _KIND, _ISSUE, cutoff_time, cutoff_time),
+    )
+    for row in rows:
+        if instant(row["cutoff"]) < cutoff and instant(row["recorded_at"]) <= cutoff:
+            yield row["event_id"], json.loads(row["judgments"])
+
+
 def review_reading_status(review):
     """Current permission for rule/evidence content of a historical review."""
     from .review_binding import knowledge_permissions
@@ -279,7 +297,23 @@ def _current_candidate_restrictions(svc, session_id, events, at, catalog_ids):
             "conflicted_targets": sorted(session_review_conflicted_targets(relevant, session_id))}
 
 
-def _dependency_state(svc, session, at, *, knowledge_root, context_id):
+def _attribution_fact(svc, actions, goals, at, window_days):
+    from .target_attribution import target_attribution_dependency
+
+    scopes = {}
+    plan = dict(goals)
+    for action in actions:
+        catalog_id = action["catalog_id"]
+        targets = set((plan.get(action["id"]) or {}).get("muscle_target_ids", ()))
+        if catalog_id not in scopes:
+            scopes[catalog_id] = targets
+        else:
+            original = scopes[catalog_id]
+            scopes[catalog_id] = original | targets if original and targets else set()
+    return target_attribution_dependency(svc, at, scopes, window_days=max(window_days, 42))
+
+
+def _dependency_state(svc, session, at, *, knowledge_root, context_id, window_days=30):
     from healthzip.advice import profile
     from healthzip.knowledge.revisions import knowledge_authority_clock
     from healthzip.workflows.dependencies import input_version
@@ -312,14 +346,16 @@ def _dependency_state(svc, session, at, *, knowledge_root, context_id):
                      svc, session["id"], events, at, {action["catalog_id"] for action in actions}),
                  "knowledge_authority_clock": json.loads(json.dumps(clock)),
                  "knowledge_signature": knowledge}
+    attribution = _attribution_fact(svc, actions, goals, at, window_days)
     return {"input_versions": versions, "authority": authority,
-            "facts": _fact_revisions(svc, session["id"], versions)}
+            "facts": _fact_revisions(svc, session["id"], versions, attribution=attribution)}
 
 
-def _fact_revisions(svc, session_id, versions):
+def _fact_revisions(svc, session_id, versions, *, attribution=()):
     return {"other_training_revision": _history_revision(svc, session_id),
             "source_data_version": versions.get("source_data_version"),
-            "sleep_selection_version": versions.get("sleep_selection_version")}
+            "sleep_selection_version": versions.get("sleep_selection_version"),
+            **({"target_attribution": attribution} if attribution else {})}
 
 
 def _usable(review, revision, dependencies, context_id, knowledge_root):
@@ -354,7 +390,8 @@ def review_state(repo, session_id, *, knowledge_root=".local/knowledge", context
     # follows the latest version, so reloading a browser can read it as before.
     context_id = latest.get("context_id") if context_id is None else context_id
     root = str(Path(knowledge_root).resolve())
-    dependencies = _dependency_state(svc, session, at, knowledge_root=root, context_id=context_id)
+    dependencies = _dependency_state(svc, session, at, knowledge_root=root, context_id=context_id,
+                                     window_days=latest.get("window_days", 30))
     if _usable(latest, revision, dependencies, context_id, root):
         return _state("ready", revision, review=latest)
     return _state("stale", revision, previous_review_id=prior)
@@ -411,7 +448,7 @@ def capture_request(repo, session_id, *, expected_plan_revision=None, request_id
                    "previous_review_id": prior["review_id"] if prior else None, "status": status}
         if status == "queued":
             request["dependencies"] = _dependency_state(
-                svc, current, cutoff, knowledge_root=root, context_id=context_id)
+                svc, current, cutoff, knowledge_root=root, context_id=context_id, window_days=window_days)
         return {"request": request}
 
     result = svc._mutate(_REQUEST, _KIND, identity, payload, apply, event_id=event_id,
@@ -438,7 +475,8 @@ def _decision(svc, session, request, at):
     if request["status"] != "queued":
         return _state(request["status"], revision)
     root, context_id = request["knowledge_root"], request["context_id"]
-    dependencies = _dependency_state(svc, session, at, knowledge_root=root, context_id=context_id)
+    dependencies = _dependency_state(svc, session, at, knowledge_root=root, context_id=context_id,
+                                     window_days=request["window_days"])
     if dependencies["authority"] != request["dependencies"]["authority"]:
         return _state("dependencies_changed", revision)
     latest = _latest_review(svc, session)
@@ -500,7 +538,7 @@ def _issue_review(repo, request, build, judgment_request):
                 if _boundary(svc, active, now) or plan_revision(active) != request["plan_revision"]:
                     return False
                 current = _dependency_state(svc, active, now, knowledge_root=request["knowledge_root"],
-                                            context_id=request["context_id"])
+                                            context_id=request["context_id"], window_days=request["window_days"])
                 return all(current[k] == request["dependencies"][k] for k in ("authority", "facts"))
 
             facts["muscle_judgments"] = run_muscle_judgments(repo, cases, request=judgment_request,
@@ -521,7 +559,9 @@ def _issue_review(repo, request, build, judgment_request):
 
         dependencies = request["dependencies"]
         versions = input_version(repo, request["context_id"], include_sleep_selection=True)
-        stale = _fact_revisions(svc, session_id, versions) != dependencies["facts"]
+        attribution = _attribution_fact(svc, _active_actions(session), dependencies["authority"]["outcome_eligibility"],
+                                        generated_at, request["window_days"])
+        stale = _fact_revisions(svc, session_id, versions, attribution=attribution) != dependencies["facts"]
         final_facts = facts
         if (judgments := facts.get("muscle_judgments")) and (stale or not judgment_request or not judgment_request.allowed()):
             reason = "inputs_changed" if stale else "network_consent_unavailable"

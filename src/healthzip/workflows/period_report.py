@@ -20,6 +20,8 @@ from healthzip.science.contracts import canonical_hash, instant
 from healthzip.training.anatomy import AnatomyReview
 from healthzip.training.current import knowledge_signature
 from healthzip.training.service import TrainingService
+from healthzip.training.target_attribution import VERSION_KEY as ATTRIBUTION_VERSION_KEY
+from healthzip.training.target_attribution import target_attribution_corrections
 
 from .dependencies import input_version
 from .evidence import report_evidence
@@ -171,7 +173,9 @@ def create_report(repo, analysis, *, period, knowledge_root=".local/knowledge", 
         except (OSError, sqlite3.Error):
             pass
     context_id = (analysis.get("selection_context") or {}).get("workflow_context_id")
-    before = input_version(repo, context_id, include_sleep_selection=True)
+    input_options = {"include_sleep_selection": True, "include_target_attribution": period != "day"}
+    before = input_version(repo, context_id, **input_options)
+    common_before = {key: value for key, value in before.items() if key != ATTRIBUTION_VERSION_KEY}
     knowledge_before = _knowledge_identity(knowledge_root)
     from healthzip.ui.preferences import load_preferences
     cycle_enabled = bool(load_preferences(repo.path).get("cycle_enabled"))
@@ -191,8 +195,9 @@ def create_report(repo, analysis, *, period, knowledge_root=".local/knowledge", 
            "evidence_retrieval": RETRIEVAL_VERSION, "question_answer_needs": ANSWER_NEEDS_VERSION, "multi_period_algorithm": MULTI_PERIOD_VERSION}
     published_id = None
 
-    def inputs_current():
-        return (input_version(repo, context_id, include_sleep_selection=True) == before
+    def inputs_current(*, for_judgment=False):
+        options = {**input_options, "include_target_attribution": period != "day" and not for_judgment}
+        return (input_version(repo, context_id, **options) == (common_before if for_judgment else before)
                 and _knowledge_identity(knowledge_root) == knowledge_before and anatomy_review.revision() == mapping_revision
                 and bool(load_preferences(repo.path).get("cycle_enabled")) == cycle_enabled)
 
@@ -253,7 +258,8 @@ def create_report(repo, analysis, *, period, knowledge_root=".local/knowledge", 
         with shared_report_inputs(repo), report_evidence(knowledge_root):
             payload, text, temporarily_unavailable = _assemble(
                 repo, analysis, period, knowledge_root, before, knowledge_before, notify, cycle_enabled, display_count,
-                report_date=report_date, judgment_request=judgment_request, judgment_inputs_current=inputs_current)
+                report_date=report_date, judgment_request=judgment_request,
+                judgment_inputs_current=lambda: inputs_current(for_judgment=True))
         published_id, result = publish(text, payload=payload)
         if temporarily_unavailable:
             raise _UncachedReport(result)
@@ -281,6 +287,28 @@ def create_report(repo, analysis, *, period, knowledge_root=".local/knowledge", 
     except _ReportAlreadyPublished as existing:
         return existing.report
     return load_report(repo, published_id, include_details=include_details)
+
+
+def _report_attribution_guard(repo, cutoff, observed_ids, captured, revision):
+    """Recheck affected targets without dropping completed work for other targets."""
+    changed_targets = set()
+
+    def case_is_current(case):
+        nonlocal revision, changed_targets
+        row = repo.one("SELECT value FROM schema_meta WHERE key=?", (ATTRIBUTION_VERSION_KEY,))
+        latest = row[0] if row is not None else "0"
+        if latest != revision:
+            visible = target_attribution_corrections(TrainingService(repo), cutoff_time=cutoff, set_ids=observed_ids)
+            changed_targets = set()
+            for identity in captured.keys() | visible.keys():
+                before = captured.get(identity, {}).get("changes", {})
+                after = visible.get(identity, {}).get("changes", {})
+                changed_targets.update(target for target in before.keys() | after.keys()
+                                       if before.get(target) != after.get(target))
+            revision = latest
+        return case["target_id"] not in changed_targets
+
+    return case_is_current
 
 
 def _assemble(repo, analysis, period, knowledge_root, before, knowledge_before, notify, cycle_enabled, display_count,
@@ -336,14 +364,19 @@ def _assemble(repo, analysis, period, knowledge_root, before, knowledge_before, 
 
         from .muscle_judgment import run_muscle_judgments
 
-        cases = prepare_report_judgments({**multi_period, "calendar_facts": calendar_facts})
+        cases, observed_ids = prepare_report_judgments(
+            {**multi_period, "calendar_facts": calendar_facts}, with_observed_ids=True)
         multi_period.pop("judgment_history", None)
+        captured = multi_period.pop("target_attribution_corrections", {})
         if cases:
             if judgment_request and judgment_request.allowed():
                 notify("研判有记录的部位表现")
+            attribution_current = _report_attribution_guard(repo, current["cutoff_time"], observed_ids,
+                                                             {key: captured[key] for key in captured.keys() & observed_ids},
+                                                             before[ATTRIBUTION_VERSION_KEY])
             payload["muscle_judgments"] = run_muscle_judgments(repo, cases, request=judgment_request,
                 knowledge_root=knowledge_root, still_current=judgment_inputs_current, context_id=context_id,
-                selection=selected_context)
+                selection=selected_context, case_is_current=attribution_current)
         payload["multi_period"] = multi_period
     from healthzip.knowledge.claim_status import frozen_claim_references
     payload["current_claim_refs"] = frozen_claim_references(questions=questions, runs=())

@@ -8,7 +8,7 @@ from zoneinfo import ZoneInfo
 from healthzip.science.contracts import Window, canonical_hash, finite, instant
 from healthzip.training.ontology import muscle_target_registry
 
-VERSION = "muscle-judgment-facts-1.0.0"
+VERSION = "muscle-judgment-facts-1.1.0"
 BACKGROUND_DAYS = 42
 MAX_TRACKS = 12
 MAX_POINTS = 96
@@ -352,7 +352,7 @@ def _questions(rows, tracks, scope, target):
     return sorted(questions)
 
 
-def _case(meta, scope, rows, plan, declarations, *, body=(), priority_missing=False):
+def _case(meta, scope, rows, plan, declarations, *, body=(), priority_missing=False, corrections=()):
     selected, total_tracks = _selected_tracks(rows)
     per_track = max(1, MAX_POINTS // max(len(selected), 1))
     chosen = [sorted(_representatives(track)[:per_track], key=_point_order) for track in selected]
@@ -384,7 +384,11 @@ def _case(meta, scope, rows, plan, declarations, *, body=(), priority_missing=Fa
             "judgment_scope": _SCOPE, "points": points, "tracks": tracks, "plan": plan, "body": list(body),
             "questions": _questions(rows, selected, scope, meta)}
     facts = sorted(([row.get(key) for key in fingerprint_fields] for row in rows), key=lambda item: item[0])
-    case["evidence_digest"] = canonical_hash([facts, *[case[key] for key in ("scope", "attribution", "plan", "body")]])
+    inputs = [facts, *[case[key] for key in ("scope", "attribution", "plan", "body")]]
+    if corrections:
+        case["target_attribution_changes"] = sorted(corrections, key=lambda row: (row["recorded_at"], row["set_uuid"]))
+        inputs.append(case["target_attribution_changes"])
+    case["evidence_digest"] = canonical_hash(inputs)
     return case
 
 
@@ -403,12 +407,43 @@ def _observed_actions(rows):
             for item in sorted(chosen.values(), key=lambda row: row["exercise_id"])]
 
 
-def prepare_report_judgments(multi):
+def _corrected_basis(basis, change, reviewed_mapping=None):
+    # The prior target's anatomical mapping cannot carry over to the new target.
+    return {**{key: value for key, value in basis.items() if key != "reviewed_mapping"},
+            "basis": "declared_training_target", "assignment": "user_attribution_correction",
+            "correction_event_id": change["event_id"], "correction_recorded_at": change["recorded_at"],
+            "correction_from_target_id": change["from_target_id"],
+            **({"reviewed_mapping": reviewed_mapping} if reviewed_mapping else {})}
+
+
+def _report_target_corrections(rows, memberships, corrections):
+    changes, historical = defaultdict(list), defaultdict(list)
+    for identity in sorted(rows.keys() & corrections.keys()):
+        correction = corrections[identity]
+        original = memberships.get(identity, {})
+        revised = dict(original)
+        for target, change in correction["changes"].items():
+            changes[target].append(change)
+            if change["change_kind"] == "moved_out":
+                historical[target].append(revised.pop(target, None) or _declared({}, "user_attribution_correction"))
+        for old, target in correction["assignments"].items():
+            change = correction["changes"].get(target)
+            if change and change["change_kind"] == "moved_in":
+                anchor = original.get(old) or _declared({}, "user_attribution_correction")
+                known = original.get(target, {})
+                reviewed = known.get("reviewed_mapping") or (
+                    known if known.get("basis") == "reviewed_anatomical_participation" else None)
+                revised[target] = _corrected_basis(anchor, change, reviewed)
+        memberships[identity] = revised
+    return changes, historical
+
+
+def prepare_report_judgments(multi, *, with_observed_ids=False):
     """Use the current calendar period and its shared as-of record inventory."""
     windows = multi.get("periods") or []
     window = multi.get("window") or {}
     if window.get("period") not in {"week", "month"} or not windows:
-        return []
+        return ([], set()) if with_observed_ids else []
     bounds = windows[-1]
     scope = _scope(window["period"], window["cutoff_time"], window["timezone"], bounds["start"],
                    bounds["end"], bounds["observed_end"])
@@ -422,6 +457,7 @@ def prepare_report_judgments(multi):
     _apply_same_task_repeatability(rows, profile)
     memberships = _report_membership(profile)
     memberships.update(_report_membership(earlier))
+    changes, historical = _report_target_corrections(rows, memberships, multi.get("target_attribution_corrections") or {})
     targets = defaultdict(list)
     meta = _target_metadata()
     for key, row in rows.items():
@@ -430,15 +466,17 @@ def prepare_report_judgments(multi):
                 targets[target].append({**row, "attribution": basis})
     output = []
     cutoff = instant(scope["cutoff_time"])
-    for target, observations in sorted(targets.items()):
+    for target in sorted((targets.keys() | changes.keys()) & meta.keys()):
+        observations = targets.get(target, ())
         has_current = any(row["phase"] == "in_period" for row in observations)
         priority = any(entry.get("priority") == 1
                        and (not entry.get("goal_effective_to") or cutoff < instant(entry["goal_effective_to"]))
                        for entry in (row["attribution"] for row in observations))
-        if has_current or priority:
+        if has_current or priority or changes[target]:
+            declarations = [p["attribution"] for p in observations] or historical[target]
             output.append(_case(meta[target], scope, observations, _observed_actions(observations),
-                                [p["attribution"] for p in observations], priority_missing=not has_current))
-    return output
+                                declarations, priority_missing=priority and not has_current, corrections=changes[target]))
+    return (output, set(rows)) if with_observed_ids else output
 
 
 def _session_body(body):
@@ -460,7 +498,8 @@ def _session_body(body):
 
 
 def prepare_session_judgments(*, cutoff_time, timezone_name, actions, series_by_instance,
-                              exposure=None, sleep=None, body=None, session_goals=None, history=()):
+                              exposure=None, sleep=None, body=None, session_goals=None, history=(),
+                              corrections=None):
     """Use only today's chosen targets and the already prepared per-instance history."""
     scope = _scope("pretraining", cutoff_time, timezone_name, None, None, cutoff_time)
     meta = _target_metadata()
@@ -468,6 +507,8 @@ def prepare_session_judgments(*, cutoff_time, timezone_name, actions, series_by_
     event_bindings = {str(row["set_uuid"]): {"source_event_id": row.get("source_training_event_id"),
                       "available_at": row.get("available_at"), "revision": row.get("revision")} for row in history}
     by_target, plans, declarations = defaultdict(dict), defaultdict(dict), defaultdict(list)
+    correction_by_target = defaultdict(dict)
+    corrections = corrections or {}
     for action in sorted(actions, key=lambda value: (value.get("position", 0), str(value["instance_id"]))):
         goals = action.get("goals") or {}
         selected = goals.get("muscle_target_ids", ())
@@ -485,10 +526,19 @@ def prepare_session_judgments(*, cutoff_time, timezone_name, actions, series_by_
             if selected:
                 declarations[target].append(declaration)
             for key, point in original.items():
+                change = (corrections.get(key) or {}).get("changes", {}).get(target)
+                if change:
+                    correction_by_target[target][key] = change
+                    if change["change_kind"] == "moved_out":
+                        continue
                 basis = declaration if selected else approved.get(key, {}).get(target)
                 if basis is None:
                     continue
-                if selected and (mapping := approved.get(key, {}).get(target)):
+                mapping = approved.get(key, {}).get(target)
+                if change:
+                    basis = _corrected_basis(basis, change, mapping)
+                    declarations[target].append(basis)
+                elif selected and mapping:
                     basis = {**basis, "reviewed_mapping": mapping}
                     declarations[target].append(basis)
                 if not selected:
@@ -501,5 +551,6 @@ def prepare_session_judgments(*, cutoff_time, timezone_name, actions, series_by_
     for target in sorted(plans):
         points = list(by_target[target].values())
         _apply_context(points, sleep)
-        summaries.append(_case(meta[target], scope, points, list(plans[target].values()), declarations[target], body=reading))
+        summaries.append(_case(meta[target], scope, points, list(plans[target].values()), declarations[target],
+                               body=reading, corrections=correction_by_target[target].values()))
     return summaries

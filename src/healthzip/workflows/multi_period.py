@@ -753,6 +753,12 @@ def build_multi_period(repo, current, *, period, display_count=None, knowledge_r
         payload["training_report_summary"] = build_training_report_summary(payload["calendar_facts"], windows,
                                                                            longitudinal, strength)
     payload["fact_id"] = canonical_hash({k: v for k, v in payload.items() if k != "calendar_facts"})
+    if with_judgment_history:
+        from healthzip.training.target_attribution import target_attribution_corrections
+
+        # Kept separately from the actual group inventory and read once by the associated judgment.
+        payload["target_attribution_corrections"] = target_attribution_corrections(service, cutoff_time=cutoff,
+            set_ids={row["set_uuid"] for row in history if row.get("set_uuid")})
     if history_start < start:
         # The additional context uses the same replayed rows. Its observations
         # never extend the dates or denominators of the displayed calendar.

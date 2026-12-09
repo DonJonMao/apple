@@ -360,8 +360,10 @@
             <p>${esc(source.section_path||'')} · ${esc(method.text)}</p>
             ${source.status==='permitted'?`<p class="helper">${esc(source.text)}</p>`:'<p class="helper">当前许可限制了这段原文。</p>'}</details>`;
         }).join('');
+        const attribution=(row.attribution_changes||[]).map(line=>`<p class="helper">${esc(line)}</p>`).join('');
         return `<div><p><strong>${esc(row.headline)}</strong></p>
           ${row.statements?.length?`<p>${esc(row.statements[0][1].text)}</p>`:''}${recommendation}
+          ${attribution?`<div data-testid="muscle-judgment-attribution-changes">${attribution}</div>`:''}
           ${row.status==='completed'?`<details class="tight"><summary>依据哪些训练</summary>${statements}${records}</details>
             <details class="tight"><summary>知识库如何帮助判断</summary>${sources}</details>`:''}
         </div>`;

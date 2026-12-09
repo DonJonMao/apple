@@ -56,6 +56,7 @@ def controlled_response(request, *, direction="improving", confidence="moderate"
     decisive = [ref for refs in list(actions.values())[:3] for ref in (refs[0], *refs[-2:])]
     decisive = list(dict.fromkeys(decisive)) or list(records)[:4]
     recent_records = sorted(records, key=lambda key: records[key].get("relative_day", -999))[-4:]
+    current_records = (case.get("recent_originals", recent_records) or [])[-4:]
     counter = next((refs[-2:] for refs in viable.values() if len(refs) >= 2
                     and records[refs[-1]].get("value", 0) < records[refs[0]].get("value", 0)), None)
     if narrative.get("counterevidence") and not counter:
@@ -85,7 +86,8 @@ def controlled_response(request, *, direction="improving", confidence="moderate"
         "support": [statement("support", "部分记录保留了能够反复核对的任务条件。", decisive, cited)],
         "counterevidence": ([statement("counterevidence", "有动作的观察和整体判断并不一致，仍需按原条件复测。",
                                        counter, cited)] if counter else []),
-        "recent": statement("recent", "最近的场次提供了需要独立核对的观察。", recent_records),
+        "recent": (statement("recent", "最近的场次提供了需要独立核对的观察。", current_records)
+                   if current_records else None),
         "transition": (statement("transition", "月内阶段变化需要沿原组轨迹查看。",
                                  [transition_refs[0], transition_refs[len(transition_refs)//2], transition_refs[-1]], cited)
                        if "transition" in narrative and transition_refs else None),

@@ -56,24 +56,25 @@ def _condition(exercise, alternate=False):
                                    "effort_protocol": "self_reported_RIR", "tempo": "controlled", "rest_protocol": "180s"}}
 
 
-def _selection(target, priority):
+def _selection(target, priority, goal_domain="local_muscular_endurance"):
     return {"muscle_target_ids": [target], "outcome_selections": [
-        {"domain_id": "local_muscular_endurance", "revision": "1", "target_source": "user_explicit",
+        {"domain_id": goal_domain, "revision": "1", "target_source": "user_explicit",
          "effective_from": "2026-10-01T00:00:00+08:00", **({"priority": priority} if priority is not None else {})}
     ]}
 
 
-def _items(exercises, target, *, alternate=(), representative=BENCH):
+def _items(exercises, target, *, alternate=(), representative=BENCH, goal_domain="local_muscular_endurance"):
     result = []
     for exercise in exercises:
         _, _, basis, unit, load = EQUIPMENT[exercise]
         result.append({"exercise_id": exercise, "condition": _condition(exercise, exercise in alternate),
-            "targets": {**_selection(target, 1 if exercise == representative else None), "sets": [
+            "targets": {**_selection(target, 1 if exercise == representative else None, goal_domain), "sets": [
                 {"load_value": load, "load_unit": unit, "load_basis": basis, "reps_min": 8, "reps_max": 12}]}})
     return result
 
 
-def _session(repo, day, values, *, order, target, alternate=(), representative=BENCH, sleep_minutes=None):
+def _session(repo, day, values, *, order, target, alternate=(), representative=BENCH, sleep_minutes=None,
+             goal_domain="local_muscular_endurance"):
     started = datetime.fromisoformat(f"{day}T18:00:00+08:00")
     if sleep_minutes is not None:
         import_sleep(repo, started, sleep_minutes)
@@ -84,7 +85,7 @@ def _session(repo, day, values, *, order, target, alternate=(), representative=B
                                         session_goals={"muscle_target_ids": [target]}, event_id=f"judgment-session-{day}")
         actions = {item["exercise_id"]: service.add_exercise(session["id"], item["exercise_id"], item["condition"],
                     item["targets"], populate_sets=False, event_id=f"judgment-action-{day}-{item['exercise_id']}")
-                   for item in _items(order, target, alternate=alternate, representative=representative)}
+                   for item in _items(order, target, alternate=alternate, representative=representative, goal_domain=goal_domain)}
         for position, exercise in enumerate(order):
             began = started + timedelta(minutes=3 + 5 * position)
             clock[0] = began - timedelta(minutes=1)
@@ -106,7 +107,7 @@ def _session(repo, day, values, *, order, target, alternate=(), representative=B
 def seed_judgment_user(repo, *, through="2026-11-30", bench=(8, 8, 9, 9, 10, 11), incline=(10, 10, 10, 10, 9, 8),
                        fly=(12, 12, 12, 12, 12, 12), alternate_bench_after=None, alternate_fly_after=None, target=CHEST,
                        incline_last_after=4, representative=BENCH, publication_dates=TRAINING_DAYS,
-                       ordinary_order=(BENCH, INCLINE, FLY)):
+                       ordinary_order=(BENCH, INCLINE, FLY), goal_domain="local_muscular_endurance"):
     """Use the same persisted user across week, month, and the next training draft."""
     service = TrainingService(repo)
     with training_clock("2026-10-01T00:00:00+08:00"):
@@ -117,7 +118,8 @@ def seed_judgment_user(repo, *, through="2026-11-30", bench=(8, 8, 9, 9, 10, 11)
                 original, equipment_type, *_ = EQUIPMENT[exercise]
                 name = original + "-alternate"
                 service.create_equipment(name, equipment_type, equipment_id=name, event_id=f"create-{name}")
-        chest = service.create_template(CHEST_TEMPLATE, _items((BENCH, INCLINE, FLY), target, representative=representative),
+        chest = service.create_template(CHEST_TEMPLATE,
+            _items((BENCH, INCLINE, FLY), target, representative=representative, goal_domain=goal_domain),
             template_id="synthetic-judgment-chest", template_goals={"muscle_target_ids": [target]})
         back = service.create_template(BACK_TEMPLATE, _items((PULLDOWN, ROW), BACK, representative=PULLDOWN),
             template_id="synthetic-judgment-back", template_goals={"muscle_target_ids": [BACK]})
@@ -133,7 +135,7 @@ def seed_judgment_user(repo, *, through="2026-11-30", bench=(8, 8, 9, 9, 10, 11)
         records[day] = _session(repo, day, values, order=order, target=target, representative=representative,
             alternate=tuple(exercise for exercise, change in ((BENCH, alternate_bench_after), (FLY, alternate_fly_after))
                             if change is not None and index >= change),
-            sleep_minutes=(450, 450, 450, 450, 405, 450)[index % 6])
+            sleep_minutes=(450, 450, 450, 450, 405, 450)[index % 6], goal_domain=goal_domain)
     return {"templates": {CHEST: chest["id"], BACK: back["id"]}, "records": records,
             "week_cutoff": WEEK_CUTOFF, "month_cutoff": MONTH_CUTOFF, "session_cutoff": SESSION_CUTOFF}
 

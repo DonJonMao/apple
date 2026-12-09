@@ -43,11 +43,33 @@ def statement_rows(entry):
     rows.extend(("支持", row) for row in entry.get("support", ()))
     rows.extend(("反证或限制", row) for row in entry.get("counterevidence", ()))
     rows.extend((label, entry[key]) for key, label in (
-        ("recent", "近期表现"), ("transition", "期内转折"), ("sensitivity", "判断依赖")) if entry.get(key))
+        ("recent", recent_label(entry)), ("transition", "期内转折"), ("sensitivity", "判断依赖")) if entry.get(key))
     comparison = entry.get("change")
     if comparison:
         rows.append((CHANGE[comparison["status"]], comparison["statement"]))
     return rows
+
+
+def recent_label(entry):
+    return {"in_period": "本周实绩", "late_period": "月内近期实绩", "before_session": "最近训练实绩"}.get(
+        entry.get("recent_scope"), "近期表现")
+
+
+def attribution_change_lines(entry):
+    """Show the evidence change without treating a withdrawn group as new evidence."""
+    labels = {"moved_in": "归入本部位", "moved_out": "移出本部位", "withdrawn": "实绩已撤回"}
+    output = []
+    seen = set()
+    for row in (*entry.get("target_attribution_changes", ()), *entry.get("prior_record_withdrawals", ())):
+        identifier = row.get("event_id")
+        if identifier in seen or row.get("change_kind") not in labels:
+            continue
+        seen.add(identifier)
+        line = f"{labels[row['change_kind']]} · 原组 {row['set_uuid']} · 更正记录日期 {row['recorded_at'][:10]}"
+        if original_date := row.get("occurred_at"):
+            line += f" · 实际日期 {original_date[:10]}"
+        output.append(line)
+    return output
 
 
 def headline(entry):
@@ -80,11 +102,14 @@ def export_lines(entries):
         lines += ["", "### 部位表现研判", ""] if not lines else [""]
         if entry["status"] != "completed":
             lines.append(_text(headline(entry)))
+            lines.extend(f"- {_text(line)}" for line in attribution_change_lines(entry))
             continue
         if not judgment_exportable(entry):
             lines.append(f"{_text(entry['target_label'])} · 已签发研判可在工作台核对。当前下载缺少覆盖所引依据的导出许可。")
+            lines.extend(f"- {_text(line)}" for line in attribution_change_lines(entry))
             continue
         lines.append(_text(headline(entry)))
+        lines.extend(f"- {_text(line)}" for line in attribution_change_lines(entry))
         for label, statement in statement_rows(entry):
             lines.append(f"- {label} · {_text(statement['text'])}")
         step = step_reading(entry["next_step"])
@@ -120,6 +145,8 @@ def workbench_reading(entries, knowledge_root, *, active=False):
     for entry in priority_entries(entries):
         row = {"target_id": entry["target_id"], "headline": headline(entry), "status": entry["status"],
                "coverage": entry.get("coverage"), "scope": entry.get("scope")}
+        if changes := attribution_change_lines(entry):
+            row["attribution_changes"] = changes
         if row["status"] == "completed":
             step = entry["next_step"]
             row.update(statements=statement_rows(entry), personal_refs=entry.get("personal_refs", {}),

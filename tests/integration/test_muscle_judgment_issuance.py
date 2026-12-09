@@ -1,4 +1,5 @@
 """Run the new task through the signed period and pretraining transactions."""
+import json
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
 from datetime import datetime, timedelta
@@ -83,9 +84,9 @@ def _make_report(seeded, request, *, period="week", identity=None):
         return result, read_muscle_judgment(repo, result, CHEST)
 
 
-def _new_review(seeded, monkeypatch, runtime, *, target=CHEST, request_id="strict-pretraining"):
+def _new_review(seeded, monkeypatch, runtime, *, target=CHEST, request_id="strict-pretraining", at=SESSION_CUTOFF):
     database, knowledge, fixture = seeded
-    at = datetime.fromisoformat(SESSION_CUTOFF)
+    at = datetime.fromisoformat(at)
     monkeypatch.setattr(session_review, "timestamp", lambda value=None: timestamp(value) if value is not None else at.isoformat())
     with closing(Repository(database)) as repo, training_clock(at):
         session = TrainingService(repo).start_session(template_id=fixture["templates"][target])
@@ -140,6 +141,66 @@ def test_signed_timeline_refreshes_from_actuals_and_preserves_old_download(seede
         assert len(calls) == 3
         assert session_review.load_review(repo, session["id"], result["review_id"]) == result["review"]
         assert len(calls) == 3
+
+
+def test_comparison_follows_latest_evidence_cutoff_and_earlier_signed_pretraining(seeded, monkeypatch):
+    def answer(_endpoint, _config, request, _timeout):
+        return _checked(request)
+
+    runtime = _runtime(answer)
+    database, _, _ = seeded
+    november, monthly = _make_report(seeded, runtime, period="month", identity="newer-cutoff-first")
+    _, weekly = _make_report(seeded, runtime, identity="older-cutoff-last")
+    assert monthly["status"] == weekly["status"] == "completed"
+
+    draft, capture = _new_review(seeded, monkeypatch, runtime)
+    with closing(Repository(database)) as repo:
+        with training_clock(SESSION_CUTOFF):
+            first = session_review.issue_review(repo, capture, judgment_request=runtime)
+        judgment, = first["review"]["muscle_judgments"]
+        assert judgment["status"] == "completed"
+        assert judgment["prior_report_id"] == november["report_id"]
+        with training_clock("2026-12-02T19:00:00+08:00"):
+            TrainingService(repo).end_session(draft["id"])
+
+    _, capture = _new_review(seeded, monkeypatch, runtime, at="2026-12-03T17:00:00+08:00",
+                             request_id="next-pretraining")
+    with closing(Repository(database)) as repo, training_clock("2026-12-03T17:00:00+08:00"):
+        second = session_review.issue_review(repo, capture, judgment_request=runtime)
+        judgment, = second["review"]["muscle_judgments"]
+        assert judgment["status"] == "completed"
+        assert judgment["prior_report_id"] is None and judgment["prior_review_id"] == first["review_id"]
+        assert judgment["change"]["status"] == "unchanged"
+
+
+def test_withdrawn_original_is_explained_without_forwarding_as_evidence(seeded, monkeypatch):
+    sent = []
+
+    def answer(_endpoint, _config, request, _timeout):
+        sent.append(json.loads(request["messages"][1]["content"]))
+        return _checked(request)
+
+    runtime = _runtime(answer)
+    database, _, _ = seeded
+    _, previous = _make_report(seeded, runtime, period="month", identity="before-work-withdrawal")
+    identity = next(point["id"] for point in previous["personal_refs"].values()
+                    if point.get("date") == "2026-11-23" and point.get("exercise_id") == BENCH)
+    with closing(Repository(database)) as repo, training_clock("2026-12-01T08:00:00+08:00"):
+        service = TrainingService(repo)
+        original = service.get_set(identity)
+        removed = service.delete_set(identity, base_revision=original["revision"])
+    assert len(sent) == 1
+
+    _, capture = _new_review(seeded, monkeypatch, runtime)
+    with closing(Repository(database)) as repo:
+        issued = session_review.issue_review(repo, capture, judgment_request=runtime)
+    result, = issued["review"]["muscle_judgments"]
+    assert result["status"] == "completed"
+    assert identity not in {point.get("id") for point in result["input_record_refs"].values()}
+    assert sent[-1]["case"]["prior_judgment"]["withdrawn_inputs"] == 1
+    assert identity not in json.dumps(sent[-1])
+    assert result["prior_record_withdrawals"] == [{"set_uuid": identity, "event_id": removed["event_id"],
+        "recorded_at": removed["available_at"], "set_revision": removed["revision"], "change_kind": "withdrawn"}]
 
 
 def test_late_same_window_actuals_and_corrections_respect_signed_cutoffs(seeded, monkeypatch):

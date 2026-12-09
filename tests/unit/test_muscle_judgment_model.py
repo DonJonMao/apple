@@ -12,6 +12,7 @@ from healthzip.ai.client import AIConfig
 from healthzip.ai.consent import NetworkConsent
 from healthzip.ai.muscle_judgment import (
     MuscleJudgmentClient,
+    _response_schema,
     existing_candidates,
     judgment_exportable,
 )
@@ -181,8 +182,71 @@ def test_compact_wire_keeps_exact_source_identity_and_distinct_original_observat
     assert result["source_refs"]["M1"]["source_url"] == first_source["source_url"]
 
 
+def test_week_keeps_this_period_separate_from_sorted_comparisons():
+    case = _case(kind="week")
+    case["tracks"][0]["point_ids"].reverse()
+    for index in (0, 1, 3, 4):
+        case["points"][index]["phase"] = "reference"
+
+    def respond(_, __, request, ___):
+        wire = json.loads(request["messages"][1]["content"])
+        assert wire["case"]["recent_originals"] == ["P3", "P6"]
+        assert wire["case"]["tracks"]["G1"]["timeline"] == [
+            ["P1", -15, "reference", 8, 1, 2], ["P2", -13, "reference", 9, 1, 2],
+            ["P3", -11, "in_period", 10, 1, 2]]
+        assert wire["case"]["action_options"]["A1"]["result_field"] == "reps"
+        prompt = request["messages"][0]["content"]
+        assert "这是周报" in prompt and "首次签发" in prompt
+        assert "cross_exercise_pattern" not in request["messages"][1]["content"]
+        return controlled_response(request)
+
+    completed = _judge(respond, case=case)
+    assert completed["status"] == "completed"
+    assert completed["recent_scope"] == "in_period" and completed["recent"]["records"] == ["P3", "P6"]
+    assert "P1" in completed["support"][0]["records"]
+
+    def misdated(_, __, request, ___):
+        output = controlled_response(request)
+        output["recent"]["records"].append("P1")
+        return output
+
+    assert _judge(misdated, case=case)["reason_code"] == "model_response_invalid"
+
+
+def test_monthly_turn_uses_three_actual_dates_in_one_track():
+    def respond(_, __, request, ___):
+        return controlled_response(request, narrative={"transition": "当月表现先升后降，需复查条件。"})
+
+    turned = _judge(respond, case=_case(values=((8, 11, 9), (7, 8, 9))))
+    assert turned["status"] == "completed" and turned["recent_scope"] == "late_period"
+    assert turned["transition"]["records"] == ["P1", "P2", "P3"]
+    assert _judge(respond, case=_case(values=((8, 9, 11), (7, 8, 9))))["reason_code"] == "model_response_invalid"
+
+
+def test_optional_schema_uses_current_originals_and_action_measure():
+    case = _case(kind="week")
+    case["points"][0]["phase"] = "reference"
+
+    def respond(_, __, request, ___):
+        assert request["response_format"] == {"type":"json_object"}
+        packet = json.loads(request["messages"][1]["content"])
+        schema = _response_schema(packet)["json_schema"]["schema"]["properties"]
+        assert schema["change"] == schema["transition"] == {"type":"null"}
+        refs = schema["recent"]["properties"]["records"]["items"]["enum"]
+        assert "P1" not in refs and "P2" in refs and "P900" not in refs
+        fields = schema["next_step"]["anyOf"][0]["properties"]
+        assert fields["action_ref"]["enum"] == ["A1"]
+        assert fields["candidate_ref"] == {"type":"null"}
+        assert "reps" in fields["record"]["items"]["enum"]
+        assert "duration_s" not in fields["record"]["items"]["enum"]
+        return controlled_response(request)
+
+    assert _judge(respond, case=case)["status"] == "completed"
+
+
 @pytest.mark.parametrize("mode", ["unknown-source", "unknown-original", "number", "written-dose", "english-dose",
-                                  "third-party-action", "quoted-source", "diagnosis", "duplicated-key", "missing-transition-point"])
+                                  "third-party-action", "quoted-source", "diagnosis", "duplicated-key", "missing-transition-point",
+                                  "repeated-counter", "action-placeholder"])
 def test_invalid_references_quantities_and_unbound_statements_are_not_published(mode):
     sources = [_source("specificity"), _source("order")]
 
@@ -206,6 +270,10 @@ def test_invalid_references_quantities_and_unbound_statements_are_not_published(
             value["summary"]["text"] = "肌肉厚度显著增加"
         elif mode == "missing-transition-point":
             value["transition"]["records"] = ["P1", "P3"]
+        elif mode == "repeated-counter":
+            value["counterevidence"] = value["support"]
+        elif mode == "action-placeholder":
+            value["next_step"]["would_support"] = "支持时"
         else:
             return '{"direction":"invalid",' + json.dumps(value)[1:]
         return value
@@ -256,6 +324,26 @@ def test_new_original_evidence_is_distinct_from_old_judgment_and_body_cannot_be_
         return value
 
     assert _judge(body_only, case=case)["reason_code"] == "model_response_invalid"
+
+
+def test_withdrawn_scope_sends_count_and_cites_only_remaining_originals():
+    case = _case(kind="pretraining")
+    case["prior"] = {"direction":"declining", "confidence":"limited", "kind":"week",
+                     "withdrawn_inputs":1, "new_record_ids":["removed-original"]}
+
+    def respond(_, __, request, ___):
+        wire = request["messages"][1]["content"]
+        assert "removed-original" not in wire
+        assert "仍有效的当事人原组" in request["messages"][0]["content"]
+        assert json.loads(wire)["case"]["prior_judgment"] == {
+            "direction":"declining", "confidence":"limited", "entry":"week", "new_records":[], "withdrawn_inputs":1}
+        return controlled_response(request, direction="indeterminate")
+
+    judgment = _judge(respond, case=case)
+    assert judgment["status"] == "completed"
+    assert judgment["recent_scope"] == "before_session"
+    assert set(judgment["change"]["statement"]["records"]) <= set(judgment["input_record_refs"])
+    assert all(row.get("id") != "removed-original" for row in judgment["input_record_refs"].values())
 
 
 def test_numeric_action_uses_only_existing_bound_candidate_without_model_values():

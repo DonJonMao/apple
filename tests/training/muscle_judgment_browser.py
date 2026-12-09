@@ -54,11 +54,13 @@ def sha(data):
     return hashlib.sha256(data).hexdigest()
 
 
-def _clock_script(root, folder):
+def _clock_script(root, folder, *, trace=None):
     """Inject issuance dates only, with production navigation, services and worker."""
     clock = folder / "clock.txt"
     clock.write_text(WEEK_CUTOFF)
     wrapper = folder / "clock_app.py"
+    trace_setup = ("from tests.muscle_judgment_browser_trace import install\n"
+                   f"install(Path({str(trace)!r}))\n") if trace is not None else ""
     wrapper.write_text(
         "import runpy\nfrom datetime import datetime\nfrom pathlib import Path\n"
         "from healthzip.analytics import workspaces, workspace_summary\n"
@@ -68,7 +70,7 @@ def _clock_script(root, folder):
         "  return at.astimezone(tz) if tz else at.replace(tzinfo=None)\n"
         "semantics.datetime = training_bridge.datetime = FixedClock\n"
         "workspaces.datetime = workspace_summary.datetime = FixedClock\n"
-        f"runpy.run_path({str(root / 'app.py')!r}, run_name='__main__')\n"
+        f"{trace_setup}runpy.run_path({str(root / 'app.py')!r}, run_name='__main__')\n"
     )
     return clock, wrapper
 
@@ -604,15 +606,21 @@ def _real_endpoint_browser(source, output, endpoint, model, sources, width, time
               "source_dirty":_source_dirty(source),
               "configured_model":model, "width_px":width, "attempts":{}}
     receipt = output/"real-browser.json"
+    trace = output / "synthetic-first-response.jsonl"
+    trace.touch(mode=0o600, exist_ok=False)
 
     def preserve(name, judgment, **evidence):
         audit = judgment.get("audit", {})
+        trace_rows = [row for line in trace.read_text().splitlines()
+                      if (row := json.loads(line)).get("entry") == name]
+        assert len(trace_rows) == audit.get("model_calls", 0)
         result["attempts"][name] = {
             "status":judgment["status"], "reason":judgment.get("reason_code"), "direction":judgment.get("direction"),
             "scope":judgment.get("scope"), "summary":judgment.get("summary"), "action":judgment.get("next_step"),
             "change":judgment.get("change"), "counterevidence":judgment.get("counterevidence"),
             "transition":judgment.get("transition"), "used_originals":judgment.get("personal_refs"),
             "used_sources":judgment.get("source_refs"), "audit":audit,
+            "transport_trace": [{key: value for key, value in row.items() if key != "response_text"} for row in trace_rows],
             **evidence,
         }
         receipt.write_text(json.dumps(result,ensure_ascii=False,indent=2)+"\n")
@@ -626,7 +634,7 @@ def _real_endpoint_browser(source, output, endpoint, model, sources, width, time
         with closing(Repository(database)) as repo:
             fixture=seed_judgment_user(repo)
         seed_public_judgment_knowledge(database.parent / "knowledge", endpoint=chat_completions(endpoint), sources=sources)
-        clock, wrapper = _clock_script(source, folder)
+        clock, wrapper = _clock_script(source, folder, trace=trace)
         browser=playwright.chromium.launch(headless=True,args=["--no-sandbox"])
         result["chromium"] = browser.version
         with isolated_app(source,folder,script=wrapper) as base, browser.new_context(
@@ -646,11 +654,16 @@ def _real_endpoint_browser(source, output, endpoint, model, sources, width, time
                     judgment=read_muscle_judgment(repo,frozen,CHEST)
                 download=_download(page,frozen,current=True)
                 (output/f"real-{period}.md").write_text(frozen["markdown"])
-                preserve(period,judgment,identity=identity,elapsed_seconds=round(elapsed,3),download=download)
+                reading = None
                 if judgment["status"] == "completed":
                     expect(page.get_by_text(judgment["summary"]["text"],exact=False).first).to_be_visible()
+                    original = max((point for point in judgment["personal_refs"].values()
+                                    if point.get("id") and point.get("record_kind") != "body"),
+                                   key=lambda point: point.get("date") or "")
+                    reading = _report_evidence(page, base, original["id"], judgment)
                 else:
                     expect(page.get_by_text("本次研判未完成",exact=False).first).to_be_visible()
+                preserve(period,judgment,identity=identity,elapsed_seconds=round(elapsed,3),download=download,reading=reading)
             with closing(Repository(database)) as repo:
                 followup=append_judgment_followup(repo)
             clock.write_text(SESSION_CUTOFF)
@@ -662,8 +675,21 @@ def _real_endpoint_browser(source, output, endpoint, model, sources, width, time
             panel=check.testid("muscle-judgment")
             expect(panel).to_be_visible()
             (output/"real-pretraining.txt").write_text(panel.inner_text())
+            reading = None
+            if judgment["status"] == "completed":
+                panel.get_by_text("依据哪些训练", exact=True).click()
+                original = panel.get_by_test_id("muscle-judgment-original").first
+                original.locator("summary").click()
+                expect(original.get_by_text("原记录", exact=False)).to_be_visible()
+                panel.get_by_text("知识库如何帮助判断", exact=True).click()
+                method = panel.get_by_test_id("muscle-judgment-source").first
+                method.locator("summary").click()
+                expect(method.locator("p.helper")).to_be_visible()
+                assert "当前许可限制" not in method.inner_text()
+                reading = {"record_ref": original.get_attribute("data-record-ref"),
+                           "source_span": judgment["source_refs"][judgment["methods"][0]["source"]]["span_id"]}
             preserve("pretraining",judgment,identity=review["review_id"],session=session["id"],
-                     followup_record=followup[INCLINE]["set_uuid"],**timings)
+                     followup_record=followup[INCLINE]["set_uuid"],reading=reading,**timings)
         browser.close()
 
 

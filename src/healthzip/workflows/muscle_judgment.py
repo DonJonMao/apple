@@ -93,17 +93,34 @@ def _prior_judgments(repo, cases, comparison_scope):
     from .period_report import REPORT_VERSION, load_report
     from .report_objects import read_muscle_judgment
 
+    by_target = {case["target_id"]: case for case in cases}
     previous = {}
+
+    def newer(entry, kind, identity, load):
+        target = entry["target_id"]
+        case = by_target.get(target)
+        if not case or not _eligible_prior(entry, case, comparison_scope):
+            return
+        saved = previous.get(target)
+        if saved is None or instant(entry["scope"]["cutoff_time"]) > instant(saved[2]["scope"]["cutoff_time"]):
+            previous[target] = (kind, identity, load())
+
     rows = repo.rows("SELECT report_id FROM joint_period_report WHERE user_id='local' "
-                     "AND json_extract(payload_json, '$.version')=? ORDER BY rowid DESC LIMIT 12", (REPORT_VERSION,))
+                     "AND json_extract(payload_json, '$.version') IN (?, ?) ORDER BY rowid DESC LIMIT 12",
+                     (REPORT_VERSION, "joint-period-report-4.13.0"))
     for row in rows:
         report = load_report(repo, row["report_id"])
         for entry in report.get("muscle_judgments", []):
-            target = entry["target_id"]
-            if target not in previous and any(_eligible_prior(entry, case, comparison_scope) for case in cases):
-                previous[target] = (report["report_id"], read_muscle_judgment(repo, report, target))
-        if len(previous) == len(cases):
-            break
+            newer(entry, "report", report["report_id"],
+                  lambda: read_muscle_judgment(repo, report, entry["target_id"]))
+    if any(case["scope"]["kind"] == "pretraining" for case in cases):
+        from healthzip.training.session_review import judgment_previews_as_of
+
+        cutoff = max((case["scope"]["cutoff_time"] for case in cases), key=instant)
+        for identity, entries in judgment_previews_as_of(repo, cutoff):
+            for entry in entries:
+                if by_target.get(entry["target_id"], {}).get("scope", {}).get("kind") == "pretraining":
+                    newer(entry, "pretraining", identity, lambda: entry)
     return previous
 
 
@@ -115,32 +132,76 @@ def _scope_for_retrieval(case):
             "context": context}
 
 
-def _changes_since(case, prior):
+def _withdrawn_originals(repo, missing, prior_cutoff, cutoff):
+    if not missing:
+        return []
+    from json import dumps, loads
+
+    rows = repo.rows(
+        "SELECT entity_id,event_id,recorded_at,after_json FROM training_event WHERE user_id='local' "
+        "AND entity_type='set' AND status='applied' AND entity_id IN (SELECT value FROM json_each(?)) "
+        "AND julianday(recorded_at)>julianday(?) AND julianday(recorded_at)<=julianday(?) "
+        "ORDER BY julianday(recorded_at) DESC,rowid DESC", (dumps(sorted(missing)), prior_cutoff, cutoff))
+    checked, result = set(), []
+    for row in rows:
+        identity = row["entity_id"]
+        if identity in checked:
+            continue
+        checked.add(identity)
+        current = loads(row["after_json"] or "{}")
+        if current and (current.get("deleted_at") or current.get("set_type") != "work"
+                        or current.get("completion_state") != "completed"):
+            result.append({"set_uuid": identity, "event_id": row["event_id"], "recorded_at": row["recorded_at"],
+                           "set_revision": current.get("revision"), "change_kind": "withdrawn"})
+    return result
+
+
+def _changes_since(repo, case, prior):
     originals = prior.get("input_record_refs") or prior.get("personal_refs") or {}
     versions = {row.get("id"): row.get("revision") for row in originals.values() if row.get("id")}
-    cutoff = instant(prior["scope"]["cutoff_time"])
+    prior_cutoff = prior["scope"]["cutoff_time"]
+    cutoff = instant(prior_cutoff)
+    receipts = [row for row in case.get("target_attribution_changes", ()) if instant(row["recorded_at"]) > cutoff]
+    incoming = {row["set_uuid"] for row in receipts if row["change_kind"] == "moved_in"}
     changed = []
     for point in case["points"]:
         identity = point["id"]
-        if identity in versions:
+        if identity in incoming:
+            changed.append(identity)
+        elif identity in versions:
             if point.get("revision") != versions[identity]:
                 changed.append(identity)
         else:
             arrived = point.get("available_at") or point.get("occurred_at")
             if arrived and instant(arrived) > cutoff:
                 changed.append(identity)
-    return changed
+    missing = set(versions) - {row["id"] for row in case["points"]}
+    moved_out = [row for row in receipts if row["change_kind"] == "moved_out" and row["set_uuid"] in missing]
+    withdrawn = _withdrawn_originals(repo, missing - {row["set_uuid"] for row in moved_out}, prior_cutoff,
+                                     case["scope"]["cutoff_time"])
+    return changed, [*moved_out, *withdrawn]
 
 
-def run_muscle_judgments(repo, cases, *, request, knowledge_root, still_current, context_id=None, selection=None):
-    """External work stays outside write transactions and uses one browser grant."""
+def _keep_local_attribution(entry, case):
+    if changes := case.get("target_attribution_changes"):
+        return {**entry, "target_attribution_changes": changes}
+    return entry
+
+
+def _unavailable(case, reason):
     from healthzip.ai.muscle_judgment import unavailable_judgment
 
+    return _keep_local_attribution(unavailable_judgment(case, reason), case)
+
+
+def run_muscle_judgments(repo, cases, *, request, knowledge_root, still_current, context_id=None, selection=None,
+                         case_is_current=None):
+    """External work stays outside write transactions and uses one browser grant."""
     if not cases:
         return []
     if request is None or not request.allowed():
         reason = request.unavailable_reason() if request else "model_unconfigured"
-        return [unavailable_judgment(case, reason) for case in cases]
+        return [_unavailable(case, reason) for case in cases]
     if repo.conn.in_transaction:
         raise RuntimeError("muscle_judgment_requires_read_only_request")
 
@@ -151,7 +212,7 @@ def run_muscle_judgments(repo, cases, *, request, knowledge_root, still_current,
     )
 
     if not all((Path(knowledge_root) / name).is_file() for name in ("sources.sqlite3", "theories.sqlite3")):
-        return [unavailable_judgment(case, "knowledge_unavailable") for case in cases]
+        return [_unavailable(case, "knowledge_unavailable") for case in cases]
     scope_selection = {key: selection[key] for key in ("sleep_selection", "reference_selection")
                        if selection and selection.get(key)}
     sources = sorted(set((selection or {}).get("source_filter") or ()))
@@ -163,39 +224,44 @@ def run_muscle_judgments(repo, cases, *, request, knowledge_root, still_current,
             result = []
             for case in cases:
                 cutoff = case["scope"]["cutoff_time"]
+
+                def current():
+                    return still_current() and (case_is_current is None or case_is_current(case))
+
                 if not request.allowed():
-                    result.append(unavailable_judgment(case, "network_consent_unavailable"))
+                    result.append(_unavailable(case, "network_consent_unavailable"))
                     continue
-                if not still_current():
-                    result.append(unavailable_judgment(case, "inputs_changed"))
+                if not current():
+                    result.append(_unavailable(case, "inputs_changed"))
                     continue
                 if not case["points"]:
-                    result.append(unavailable_judgment(case, "no_personal_observations"))
+                    result.append(_unavailable(case, "no_personal_observations"))
                     continue
                 if monotonic() >= deadline:
-                    result.append(unavailable_judgment(case, "time_budget_exhausted"))
+                    result.append(_unavailable(case, "time_budget_exhausted"))
                     continue
                 retrieved = retrieve_muscle_judgment(library, **_scope_for_retrieval(case),
                                                      endpoint=request.client.endpoint, commercial=True)
                 sources = retrieved.get("sources", [])
                 if retrieved.get("status") != "ready" or not sources:
-                    result.append(unavailable_judgment(case, retrieved.get("reason") or "no_eligible_source_text"))
+                    result.append(_unavailable(case, retrieved.get("reason") or "no_eligible_source_text"))
                     continue
 
                 def verified():
-                    return request.allowed() and still_current() and muscle_judgment_evidence_current(
+                    return request.allowed() and current() and muscle_judgment_evidence_current(
                         library, sources, cutoff_time=cutoff, endpoint=request.client.endpoint, commercial=True)
 
-                prior_id, prior = previous.get(case["target_id"], (None, {}))
+                prior_kind, prior_id, prior = previous.get(case["target_id"], (None, None, {}))
+                changed, removed = _changes_since(repo, case, prior) if prior else ([], [])
                 comparison = ({"direction": prior["direction"], "confidence": prior.get("confidence"),
                     "kind": (prior.get("scope") or {}).get("kind"),
-                    "new_record_ids": _changes_since(case, prior)}
+                    "new_record_ids": changed, "withdrawn_inputs": len(removed)}
                     if prior else None)
                 enriched = {**case, "prior": comparison}
                 receipts = [{key: value for key, value in entry.items() if key != "text"} for entry in sources]
                 scope = [VERSION, request.identity(), comparison_scope, case["target_id"], cutoff,
                          case.get("evidence_digest") or canonical_hash(case), case["scope"], case.get("attribution"),
-                         case.get("plan"), case.get("body"), case.get("candidates"), receipts, prior_id]
+                         case.get("plan"), case.get("body"), case.get("candidates"), receipts, comparison, removed]
                 computed = False
 
                 def adjudicate():
@@ -203,7 +269,7 @@ def run_muscle_judgments(repo, cases, *, request, knowledge_root, still_current,
                     computed = True
                     remaining = deadline - monotonic()
                     if remaining <= 0:
-                        raise _DoNotCache(unavailable_judgment(case, "time_budget_exhausted"))
+                        raise _DoNotCache(_unavailable(case, "time_budget_exhausted"))
                     entry = request.client.judge(enriched, sources, allow_network=request.grant,
                                                  still_current=verified, timeout_seconds=remaining)
                     if entry["status"] != "completed":
@@ -216,16 +282,20 @@ def run_muscle_judgments(repo, cases, *, request, knowledge_root, still_current,
                 except _DoNotCache as unavailable:
                     entry = unavailable.result
                 if entry["status"] == "completed" and not verified():
-                    entry = unavailable_judgment(case, request.unavailable_reason() if not request.allowed() else "inputs_changed")
+                    entry = _unavailable(case, request.unavailable_reason() if not request.allowed() else "inputs_changed")
                 entry["audit"] = {**entry.get("audit", {}), "cache_hit": not computed,
                     **({"model_calls": 0} if not computed else {})}
-                entry["prior_report_id"] = prior_id
+                entry["prior_report_id"] = prior_id if prior_kind == "report" else None
+                if prior_kind == "pretraining":
+                    entry["prior_review_id"] = prior_id
+                if removed:
+                    entry["prior_record_withdrawals"] = removed
                 entry["comparison_scope"] = comparison_scope
                 entry["source_selection"] = {key: retrieved[key] for key in ("requested_topics", "excluded") if key in retrieved}
-                result.append(entry)
+                result.append(_keep_local_attribution(entry, case))
             return result
     except (OSError, sqlite3.Error):
-        return [unavailable_judgment(case, "knowledge_unavailable") for case in cases]
+        return [_unavailable(case, "knowledge_unavailable") for case in cases]
 
 
 def completed_judgments(value):
@@ -234,6 +304,4 @@ def completed_judgments(value):
 
 def withhold_judgments(entries, reason):
     """Discard an unpublished model answer if its release authority changed."""
-    from healthzip.ai.muscle_judgment import unavailable_judgment
-
-    return [unavailable_judgment(entry, reason) if entry.get("status") == "completed" else entry for entry in entries]
+    return [_unavailable(entry, reason) if entry.get("status") == "completed" else entry for entry in entries]

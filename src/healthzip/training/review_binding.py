@@ -146,6 +146,7 @@ def dependency_reasons(svc, session, events, review, at):
     from .ontology import resolve_review_goals
     from .session_review import (
         _active_actions,
+        _attribution_fact,
         _current_candidate_restrictions,
         _history_revision,
         _plan_source,
@@ -193,6 +194,8 @@ def dependency_reasons(svc, session, events, review, at):
 
     days, tz = review.get("window_days", 30), review.get("timezone_name", "Asia/Shanghai")
     saved = (review.get("dependencies") or {}).get("facts") or {}
+    if _attribution_fact(svc, actions, goals, at.isoformat(), days) != saved.get("target_attribution", []):
+        reasons.append("target_attribution_changed_before_boundary")
     # Cheap clocks establish that no work changed in ordinary live recording.
     # Changed clocks request dated replay rather than rejecting an old review.
     conflict = svc.conn.execute("SELECT 1 FROM training_conflict c LEFT JOIN training_event resolution "
