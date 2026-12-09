@@ -373,7 +373,7 @@ def _assemble(repo, analysis, period, knowledge_root, before, knowledge_before, 
                 notify("研判有记录的部位表现")
             attribution_current = _report_attribution_guard(repo, current["cutoff_time"], observed_ids,
                                                              {key: captured[key] for key in captured.keys() & observed_ids},
-                                                             before[ATTRIBUTION_VERSION_KEY])
+                                                             before.get(ATTRIBUTION_VERSION_KEY, "0"))
             payload["muscle_judgments"] = run_muscle_judgments(repo, cases, request=judgment_request,
                 knowledge_root=knowledge_root, still_current=judgment_inputs_current, context_id=context_id,
                 selection=selected_context, case_is_current=attribution_current)

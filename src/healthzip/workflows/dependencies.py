@@ -29,6 +29,8 @@ def input_version(repo, context_id, *, include_sleep_selection=False, include_ta
     markers = ",".join("?" for _ in clocks)
     versions = dict(repo.conn.execute(f"SELECT key,value FROM schema_meta WHERE key IN ({markers})", clocks))
     versions = {key: versions.get(key, "0") for key in clocks}
+    if include_target_attribution and versions[VERSION_KEY] == "0":
+        del versions[VERSION_KEY]
     if context_id:
         versions["context"] = canonical_hash([tuple(row) for row in repo.conn.execute(
             "SELECT * FROM workflow_context_revision WHERE context_id=?", (context_id,))])

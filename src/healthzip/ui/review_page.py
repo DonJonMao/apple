@@ -311,7 +311,8 @@ def _render_calendar_job(repo, timezone_name, period, *, display_count=None, rep
         # Preview summaries may be reused for several minutes. An explicit new
         # freeze uses the actual click clock, including newly saved declarations.
         freeze_cutoff = workspaces.datetime.now(timezone.utc).isoformat()
-        revision = input_version(repo, context_id, include_sleep_selection=True)
+        revision = input_version(repo, context_id, include_sleep_selection=True,
+                                 include_target_attribution=period != "day")
         attempt = job.get("attempt", 0)+1 if job else 0
         day_option = {"report_date": report_date} if report_date else {}
         judgment = muscle_judgment_request() if period != "day" else None
@@ -354,7 +355,9 @@ def _render_report_progress(slot, database, context_id, *, status=None):
     report = status["result"]
     repo = Repository(database)
     try:
-        changed = job.get("revision") is not None and input_version(repo, context_id, include_sleep_selection=True) != job["revision"]
+        changed = job.get("revision") is not None and input_version(
+            repo, context_id, include_sleep_selection=True, include_target_attribution=report["period"] != "day"
+        ) != job["revision"]
     finally:
         repo.close()
     if changed:

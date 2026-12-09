@@ -59,8 +59,9 @@ def _clock_script(root, folder, *, trace=None):
     clock = folder / "clock.txt"
     clock.write_text(WEEK_CUTOFF)
     wrapper = folder / "clock_app.py"
-    trace_setup = ("from tests.muscle_judgment_browser_trace import install\n"
-                   f"install(Path({str(trace)!r}))\n") if trace is not None else ""
+    tracer = root / "tests" / "muscle_judgment_browser_trace.py"
+    trace_setup = (f"runpy.run_path({str(tracer)!r})['install'](Path({str(trace)!r}))\n"
+                   if trace is not None else "")
     wrapper.write_text(
         "import runpy\nfrom datetime import datetime\nfrom pathlib import Path\n"
         "from healthzip.analytics import workspaces, workspace_summary\n"
