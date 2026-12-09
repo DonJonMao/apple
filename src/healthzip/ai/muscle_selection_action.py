@@ -71,6 +71,8 @@ def selection_action(observe, records, actions, candidates):
     fields = observe["record"]
     if focus == "order" and isinstance(fields, list) and "exercise_position" not in fields:
         fields = [*fields, "exercise_position"]
+    if focus == "effort" and isinstance(fields, list) and not {"rir", "rpe"}.intersection(fields):
+        fields = [*fields, "rir"]
     result = {"action_ref": ref, "kind": kind, "condition": condition, "record": fields,
               "would_support": support, "would_weaken": weaken, "candidate_ref": observe["candidate_ref"]}
     return result if _action(result, actions, candidates, ()) else None

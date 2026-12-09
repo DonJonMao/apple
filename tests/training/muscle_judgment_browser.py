@@ -700,6 +700,28 @@ def _real_endpoint_browser(source, output, endpoint, model, sources, width, time
                            "source_span": judgment["source_refs"][judgment["methods"][0]["source"]]["span_id"]}
             preserve("pretraining",judgment,identity=review["review_id"],session=session["id"],
                      followup_record=followup[INCLINE]["set_uuid"],reading=reading,**timings)
+            issued_trace = trace.read_bytes()
+            other_width = 390 if width == 1440 else 1440
+            page.set_viewport_size({"width":other_width, "height":844})
+            expect(panel).to_be_visible()
+            replay = {"width_px":other_width, "pretraining_review_id":review["review_id"], "reports":{}}
+            with context.new_page() as reader:
+                reader.set_viewport_size({"width":other_width, "height":844})
+                for period in ("week", "month"):
+                    issued = result["attempts"][period]
+                    with closing(Repository(database)) as repo:
+                        frozen = load_report(repo,issued["identity"])
+                        current = read_muscle_judgment(repo,frozen,CHEST)
+                    open_report(reader,base,{"id":issued["identity"]})
+                    downloaded = _download(reader,frozen)
+                    assert downloaded == issued["download"]
+                    reread = None
+                    if issued["reading"]:
+                        reread = _report_evidence(reader,base,issued["reading"]["record_ref"],current)
+                    replay["reports"][period] = {"download":downloaded, "reading":reread}
+            assert trace.read_bytes() == issued_trace
+            result["alternate_viewport_replay"] = {**replay, "model_calls":0}
+            receipt.write_text(json.dumps(result,ensure_ascii=False,indent=2)+"\n")
         browser.close()
 
 

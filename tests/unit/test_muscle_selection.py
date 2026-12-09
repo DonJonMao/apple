@@ -82,20 +82,20 @@ def test_selection_rejects_invalid_evidence_after_one_call(failure):
         calls.append(request)
         reply = _mixed_reply(request)
         # Hold the selected first trajectory constant even after reducing its independent dates.
-        reply["evidence"] = dict.fromkeys(reply["evidence"])
-        reply["evidence"]["T1"] = {"role": "support", "pattern": "up", "weight": "representative", "method": "M1"}
+        primary = {"comparison": "T1", "pattern": "up", "weight": "representative", "method": "M1"}
+        reply["evidence"] = {"primary": primary, "secondary": [], "exception": None}
         reply["sensitivity"] = "T1"
         if failure == "false-steady":
             reply["direction"] = "stable"
-            reply["evidence"]["T1"]["pattern"] = "steady"
+            primary["pattern"] = "steady"
         elif failure == "unknown-comparison":
-            reply["evidence"]["T999"] = reply["evidence"].pop("T1")
+            primary["comparison"] = "T999"
         elif failure == "unknown-original":
             reply["recent"] = ["P999"]
         elif failure == "passage-alias":
-            reply["evidence"]["T1"]["method"] = "S1"
+            primary["method"] = "S1"
         elif failure == "mismatched-method":
-            reply["evidence"]["T1"]["method"] = "M2"
+            primary["method"] = "M2"
         return reply
 
     result = _judge(respond, case=case)

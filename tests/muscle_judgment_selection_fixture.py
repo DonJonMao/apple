@@ -94,6 +94,8 @@ def controlled_selection_response(request, *, direction="improving", confidence=
     """Supply a controlled response for the same browser paths as the prose fixture."""
     packet = json.loads(request["messages"][1]["content"])
     case, sources = packet["case"], packet["sources"]
+    schema = request["response_format"]["json_schema"]["schema"]["properties"]["evidence"]
+    has_primary = "primary" in schema.get("properties", {})
     records = expand_timeline_records(case)
     actions = case["action_options"]
     action_ref = action or next(iter(actions))
@@ -127,19 +129,34 @@ def controlled_selection_response(request, *, direction="improving", confidence=
     def evidence(row, role):
         topic = _NEEDED_TOPIC.get(row.weight, "specificity")
         weight = row.weight if topic in methods else "limited"
-        return {"comparison": row.alias, "role": role, "pattern": row.pattern, "weight": weight,
+        item = {"comparison": row.alias, "pattern": row.pattern, "weight": weight,
                 "method": methods.get(topic, fallback)}
+        return item if has_primary else {**item, "role": role}
 
-    chosen = list(selected.values())[:3]
+    chosen = list(selected.values())
+    if has_primary:
+        matched = [row for row in chosen if case["comparisons"][row.alias].get("matched", row.weight in _MATCHED)
+                   and (expected is None or row.pattern in {expected, "steady"})]
+        chosen = matched or chosen[:1]
+    chosen = chosen[:3]
     observations = [evidence(row, "support") for row in chosen]
-    if counter and counter not in chosen:
-        observations.append(evidence(counter, "counter"))
+    exception = evidence(counter, "counter") if counter and counter not in chosen else None
     covered = {row.exercise for row in chosen if row.days > 0}
     if counter and counter.days > 0:
         covered.add(counter.exercise)
     scope = "target_tasks" if len(covered) > 1 else "single_action" if covered else "insufficient"
     if mode == "foreign":
         observations[0]["comparison"] = "T999"
+    if has_primary:
+        observations = {"primary": observations[0], "secondary": observations[1:], "exception": exception}
+    else:
+        if exception:
+            observations.append(exception)
+        if schema.get("type") == "object":
+            keyed_evidence = dict.fromkeys(case["comparisons"])
+            for row in observations:
+                keyed_evidence[row["comparison"]] = {key: value for key, value in row.items() if key != "comparison"}
+            observations = keyed_evidence
 
     originals = [ref for ref, row in records.items() if row.get("action") == exercise
                  and row.get("comparable") is not False and row.get("relative_day") is not None]
@@ -154,12 +171,6 @@ def controlled_selection_response(request, *, direction="improving", confidence=
         status = ("unchanged" if direction == prior["direction"] else "reversed"
                   if {direction, prior["direction"]} == {"improving", "declining"} else "weakened")
         change = {"status": status, "original": original}
-    schema = request["response_format"]["json_schema"]["schema"]["properties"]["evidence"]
-    if schema.get("type") == "object":
-        keyed_evidence = dict.fromkeys(case["comparisons"])
-        for row in observations:
-            keyed_evidence[row["comparison"]] = {key: value for key, value in row.items() if key != "comparison"}
-        observations = keyed_evidence
     return {"evidence": observations, "recent": case["recent_originals"][-3:],
             "transition": _transition(case, records, exercise) if mode == "turning_month" else None,
             "change": change, "sensitivity": chosen[0].alias, "direction": direction, "confidence": confidence,

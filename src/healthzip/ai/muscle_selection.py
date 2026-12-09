@@ -1,7 +1,5 @@
 """Resolve model-selected comparisons into the existing frozen judgment format."""
 
-from collections import defaultdict
-
 from .muscle_judgment import (
     _condition_signature,
     _descriptively_stable,
@@ -16,7 +14,7 @@ from .muscle_selection_action import selection_action
 
 _KEYS = ("evidence", "recent", "transition", "change", "sensitivity", "direction", "confidence",
          "judgment_scope", "observe")
-_EVIDENCE_KEYS = ("role", "pattern", "weight", "method")
+_EVIDENCE_KEYS = ("comparison", "pattern", "weight", "method")
 _PATTERN_TEXT = {"up": "较晚的实绩高于较早记录", "down": "较晚的实绩低于较早记录",
                  "steady": "多日实绩维持在相近水平", "mixed": "实绩在不同日期有升有降",
                  "incomparable": "这段记录缺少可直接对照的一致条件"}
@@ -133,11 +131,11 @@ def _sample_refs(refs, cap):
     return [refs[index * (len(refs) - 1) // (cap - 1)] for index in range(cap)]
 
 
-def _evidence(comparison, item, choices, records, methods, companions):
+def _evidence(item, choices, records, methods, companions):
     if not _has_fields(item, _EVIDENCE_KEYS):
         return None
-    role, pattern, weight, method = (item[key] for key in _EVIDENCE_KEYS)
-    if (role not in ("support", "counter") or pattern not in _PATTERN_TEXT
+    comparison, pattern, weight, method = (item[key] for key in _EVIDENCE_KEYS)
+    if (comparison not in choices or pattern not in _PATTERN_TEXT
             or weight not in _WEIGHT_TEXT or method not in methods):
         return None
     topic = methods[method]["claims"][0]["topic"]
@@ -149,12 +147,10 @@ def _evidence(comparison, item, choices, records, methods, companions):
         return None
     options = selection_weight_options(rows)
     matched = options["matched"]
-    if role == "support" and (not matched or weight in {"order", "equipment", "effort"}):
-        return None
     if pattern not in options["patterns"] or weight not in options["weights"]:
         return None
     text = f"{_label(rows[0])}，{_PATTERN_TEXT[pattern]}。{_WEIGHT_TEXT[weight]}。"
-    return {"role": role, "pattern": pattern, "matched": matched, "points": list(refs),
+    return {"pattern": pattern, "matched": matched, "weight": weight, "points": list(refs),
             "statement": {"text": text, "records": _sample_refs(refs, 12), "sources": companions[method]}}
 
 
@@ -231,28 +227,39 @@ def _reading(row):
     return None
 
 
+def _selected_evidence(raw, choices, records, sources, companions):
+    if not _has_fields(raw, ("primary", "secondary", "exception")) or not isinstance(raw["secondary"], list):
+        raise ValueError("selection_evidence_roles")
+    if len(raw["secondary"]) > 2:
+        raise ValueError("selection_evidence_count")
+    selected = [raw["primary"], *raw["secondary"]]
+    if raw["exception"] is not None:
+        selected.append(raw["exception"])
+    evidence = {}
+    for item in selected:
+        choice = _evidence(item, choices, records, sources, companions)
+        if choice is None or item["comparison"] in evidence:
+            raise ValueError("selection_invalid_or_repeated_comparison")
+        evidence[item["comparison"]] = choice
+    support = [evidence[item["comparison"]] for item in selected[:1 + len(raw["secondary"])]]
+    counter = [evidence[raw["exception"]["comparison"]]] if raw["exception"] is not None else []
+    return evidence, support, counter
+
+
 def resolve_selection(response, *, choices, records, sources, actions, candidates, prior, excerpts, companions,
                       kind, new_aliases, recent_aliases):
-    if not _has_fields(response, _KEYS) or not _has_fields(response["evidence"], choices):
+    if not _has_fields(response, _KEYS):
         return None
-    selections = {ref: item for ref, item in response["evidence"].items() if item is not None}
-    if not 1 <= len(selections) <= 4:
-        return None
-    evidence = {}
-    for ref, item in selections.items():
-        if not (choice := _evidence(ref, item, choices, records, sources, companions)):
-            return None
-        evidence[ref] = choice
+    evidence, support, counter = _selected_evidence(response["evidence"], choices, records, sources, companions)
     if response["sensitivity"] not in evidence:
         return None
-    by_role = defaultdict(list)
-    for option in evidence.values():
-        by_role[option["role"]].append(option)
-    support, counter = by_role["support"], by_role["counter"]
     direction = response["direction"]
     if direction in ("improving", "declining", "stable"):
         required = {"improving": "up", "declining": "down", "stable": "steady"}[direction]
-        if not any(item["matched"] and item["pattern"] == required for item in support):
+        if (support[0]["pattern"] != required or any(not item["matched"] or item["pattern"] not in (required, "steady")
+                                                      for item in support)):
+            return None
+        if any(item["matched"] and item["pattern"] == required and item["weight"] != "limited" for item in counter):
             return None
     lead = (support or counter)[0]["statement"]
     summary_refs = list(dict.fromkeys(ref for item in (support or counter) for ref in _sample_refs(item["points"], 3)))

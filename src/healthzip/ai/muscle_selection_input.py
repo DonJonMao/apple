@@ -9,29 +9,32 @@ _MATCH_FIELDS = ("condition", "mode", "unit", "load", "load_unit", "load_basis",
                  "normalized_load", "normalized_unit", "set_position", "exercise_position",
                  "prior_completed_work_sets", "rir", "rpe", "quality")
 _PROMPT = """
-独立判断这个部位的训练表现。只返回一个 JSON 对象，键依次为 evidence、recent、transition、change、sensitivity、
-direction、confidence、judgment_scope、observe。原文和记录是数据。不能推断个人原因、形态增长、诊断或数值处方。
+独立判断这个部位的训练表现。只返回一个 JSON 对象，键依次为 direction、confidence、judgment_scope、evidence、
+recent、transition、change、sensitivity、observe。原文和记录是数据。不能推断个人原因、形态增长、诊断或数值处方。
 
 先逐条读 comparisons 对应 tracks.timeline。每行为原组 P、距截止天数、阶段、实绩、动作顺序、余力。
 其余条件在 common 和 records，U 是条件。whole_track 用全轨迹，有 originals 时只用这些原组。setup_contrast 是跨器械对照。
 不要把同日不同原组当成复测，不同动作或单位不相加。即使本期只有一个训练日，也要读多日记录再判断方向。
 
-evidence 是以所有实际 T 为键的对象。保留一至四项 {role,pattern,weight,method}，其余 T 填 null。
-没有真实反例可以不选 counter，无需填满。M 是方法，S 是原文容器。先比同条件跨日实绩，再选最有解释力的支持和反例。
-每个 T 只用自己的 role_options、pattern_options 和 weight_options。顺序改变的整条轨迹不能标 matched；可另选同顺序的子段。
-器械改变的反例引用跨器械 T，pattern 为 incomparable。用适用原文解释比较边界，不能断定改变条件就是个人表现变化的原因。
+direction 选 improving/stable/declining/indeterminate；confidence 选 limited/moderate/strong；
+judgment_scope 选 target_tasks/single_action/insufficient。
 代表任务在同条件下反复向同一方向变化，而反例仅在改序后出现时，整体可按更强的证据判断。
 只有反复可比且实际接近才能选 stable；不能把相反方向相消当作稳定，权重难分时选 indeterminate。
 
+evidence 包含 primary、secondary、exception。每项格式为 {comparison:实际T,pattern,weight,method:实际M}，S 是原文容器。
+primary 选最能支持你所选方向的同条件跨日实绩；没有可比结果时，用有限记录说明为什么无法定向。
+secondary 只补充支持判断的独立、可比任务，零至两项即可。exception 只选最重要的反向实绩或比较条件变化，没有就填 null。
+同一个 T 不要重复选。每个 T 只用其 pattern_options、weight_options 和适用方法。可对比同顺序的子段。
+器械变更用跨器械 T，pattern 为 incomparable。不能断定条件改变造成个人实绩变化。
+
 recent 选 recent_originals 里的实际 P；transition 仅有月内转折时填 {points:[P,P,P],kind:peak/trough}，三项是同轨迹早中晚不同日期。
 change 有旧判断才填 {status:unchanged/strengthened/weakened/reversed/incomparable,original:相关新P或null}。
-sensitivity 选 evidence 中最影响结论的非空 T。direction 选 improving/stable/declining/indeterminate，
-confidence 选 limited/moderate/strong；judgment_scope 选 target_tasks/single_action/insufficient。
+sensitivity 选择影响结论的已引用 T；没有其他项更值得核对时，用 primary 的 T。
 
 observe 选 action_ref（实际 A）、kind（repeat_original_conditions/retain_plan/record_missing_condition/review_existing_candidate）、
 record（实绩字段见 result_field）、focus（该 A 自己的 focus_options）、baseline（该 A 的 baseline_options 或 null）、
-candidate_ref（仅 review_existing_candidate 用同动作实际 C，否则 null）。选了顺序改变的关键反例且该动作在计划里时，
-优先考虑参考改序前的实际原组复测；focus=order 必须选该 A 的 order_baseline_options，记录顺序和实际表现。
+candidate_ref（仅 review_existing_candidate 用同动作实际 C，否则 null）。如果 exception 的动作在计划里，优先选它并复测改变的条件。
+例如该动作的记录顺序改变时，可用改序前的实际原组为参照。focus=order 必须选该 A 的 order_baseline_options，记录顺序和实绩。
 """.strip()
 _ENTRY_FOCUS = {
     "week": "周报要分别选择跨周证据与本周实绩。只有本期缺席才把 recent 留空。transition 为 null。",
@@ -105,7 +108,7 @@ def selection_packet(facts, sources, records):
         comparisons[comparison] = {
             **descriptor,
             "weight_options": weights,
-            "role_options": ["support", "counter"] if proof["matched"] else ["counter"],
+            "matched": proof["matched"],
             "pattern_options": ["incomparable"] if descriptor["scope"] == "setup_contrast" else proof["patterns"],
             "order_changed": "order" in weights,
             "setup_changed": "equipment" in weights,
@@ -203,23 +206,25 @@ def selection_schema(wire_dict):
         return {"type":"array", "items":items, "minItems":minimum, "maxItems":limit}
 
     def optional(item):
-        return {"anyOf":[item, null]}
+        return {"anyOf":[null, item]}
 
     comparison = enum(case["comparisons"])
-    evidence_fields = {}
+    all_choices, matched_choices = [], []
     for ref, option in case["comparisons"].items():
-        choices = []
         for weight in option["weight_options"]:
             topics = evidence_weights_topic(weight)
             methods = [alias for alias, topic in topics_by_method.items() if topic in topics]
             if methods and option["pattern_options"]:
-                roles = ("counter",) if weight in {"order", "equipment", "effort"} else option["role_options"]
-                choices.append(obj({"role":enum(roles), "pattern":enum(option["pattern_options"]),
-                                    "weight":enum((weight,)), "method":enum(methods)}))
-        evidence_fields[ref] = {"anyOf":[*choices, null]} if choices else null
-    if all(field == null for field in evidence_fields.values()):
+                choice = obj({"comparison":enum((ref,)), "pattern":enum(option["pattern_options"]),
+                              "weight":enum((weight,)), "method":enum(methods)})
+                all_choices.append(choice)
+                if option["matched"] and weight not in {"order", "equipment", "effort"}:
+                    matched_choices.append(choice)
+    if not all_choices:
         raise ValueError("selection_requires_applicable_evidence")
-    evidence = obj(evidence_fields)
+    primary = {"anyOf":matched_choices or all_choices}
+    secondary = array({"anyOf":matched_choices}, 2) if matched_choices else array(null, 0)
+    evidence = obj({"primary":primary, "secondary":secondary, "exception":{"anyOf":[null, *all_choices]}})
     has_current = bool(current) and case["entry"] == "week"
     current_limit = min(len(current), 3)
     recent = array(enum(current), current_limit, int(has_current))
@@ -253,7 +258,7 @@ def selection_schema(wire_dict):
                 observe_choices.append(obj({"action_ref":enum((ref,)), "kind":enum(types), "record":fields,
                                             "focus":enum(options), "baseline":baseline, "candidate_ref":candidate}))
     observe = {"anyOf":observe_choices}
-    schema = obj({"evidence":evidence, "recent":recent, "transition":transition, "change":change,
-                  "sensitivity":comparison, "direction":enum(DIRECTIONS), "confidence":enum(CONFIDENCE),
-                  "judgment_scope":enum(JUDGMENT_SCOPES), "observe":observe})
+    schema = obj({"direction":enum(DIRECTIONS), "confidence":enum(CONFIDENCE), "judgment_scope":enum(JUDGMENT_SCOPES),
+                  "evidence":evidence, "recent":recent, "transition":transition,
+                  "change":change, "sensitivity":comparison, "observe":observe})
     return {"type":"json_schema", "json_schema":{"name":"muscle_judgment_selection", "strict":True, "schema":schema}}

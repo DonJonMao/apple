@@ -206,7 +206,11 @@ def _raw_notes(raw, packet):
         expanded = expand_timeline_records(packet["case"])
         selected = []
         claimed = raw["evidence"]
-        if isinstance(claimed, dict):
+        if isinstance(claimed, dict) and "primary" in claimed:
+            options = [(row.get("comparison"), {**row, "role": role}) for role, rows in
+                       (("primary", [claimed.get("primary")]), ("secondary", claimed.get("secondary")),
+                        ("exception", [claimed.get("exception")])) for row in _as_objects(rows)]
+        elif isinstance(claimed, dict):
             options = [(ref, row) for ref, row in claimed.items() if isinstance(row, dict)]
         else:
             options = [(row.get("comparison"), row) for row in _as_objects(claimed)]
