@@ -1,0 +1,1297 @@
+{
+  "synthetic": true,
+  "summary_version": "coach-summary-6",
+  "cutoff": "2026-12-10T23:50:00+08:00",
+  "training_originals": {
+    "psa.ex.dumbbell_incline_press": {
+      "series_id": "5cbc03a7f879aaac9b9ec64cfcf85ecd19909fa2edd577e33b3eed4770d07f5d",
+      "position": 1,
+      "load": 20.0,
+      "load_basis": "per_dumbbell_kg",
+      "originals": [
+        {
+          "date": "2026-12-02",
+          "session_id": 7,
+          "record_id": "5e5e731f-286c-55ce-98ae-f706f32ab066",
+          "revision": 2,
+          "value": 10.0,
+          "recorded_unit": "kg"
+        },
+        {
+          "date": "2026-12-04",
+          "session_id": 8,
+          "record_id": "9c339503-b7cf-580f-8c8e-a42be3c449e8",
+          "revision": 2,
+          "value": 8.0,
+          "recorded_unit": "kg"
+        },
+        {
+          "date": "2026-12-07",
+          "session_id": 9,
+          "record_id": "478bb0e3-0533-57a5-add0-d67c41ee53ad",
+          "revision": 2,
+          "value": 7.0,
+          "recorded_unit": "kg"
+        },
+        {
+          "date": "2026-12-09",
+          "session_id": 10,
+          "record_id": "e46e94c6-bf2d-59ed-97fc-ca61828cd249",
+          "revision": 2,
+          "value": 6.0,
+          "recorded_unit": "kg"
+        }
+      ]
+    },
+    "psa.ex.barbell_bench_press": {
+      "series_id": "4a78cc2c3ff27cb73c1278723c8110e40d85be9222ff36bf41e6399a55c1ba95",
+      "position": 1,
+      "load": 60.0,
+      "load_basis": "external_total_kg",
+      "originals": [
+        {
+          "date": "2026-12-02",
+          "session_id": 7,
+          "record_id": "ad13f6da-a8e4-55e9-8140-5337bd1f418a",
+          "revision": 2,
+          "value": 11.0,
+          "recorded_unit": "kg"
+        },
+        {
+          "date": "2026-12-04",
+          "session_id": 8,
+          "record_id": "c0ac2f96-2209-5e55-a9f3-7136c70740fb",
+          "revision": 2,
+          "value": 8.0,
+          "recorded_unit": "kg"
+        },
+        {
+          "date": "2026-12-07",
+          "session_id": 9,
+          "record_id": "5e3413e4-9dfb-5dc5-821d-aabf46b02afa",
+          "revision": 2,
+          "value": 7.0,
+          "recorded_unit": "kg"
+        },
+        {
+          "date": "2026-12-09",
+          "session_id": 10,
+          "record_id": "01ad7bd9-f2ab-51a0-b788-9fc6fb9140c8",
+          "revision": 2,
+          "value": 6.0,
+          "recorded_unit": "kg"
+        }
+      ]
+    },
+    "psa.ex.cable_chest_fly": {
+      "series_id": "17059ec0fc5afd6a28c4c816177321666bb75e180e2c433c60d41792793a0c2b",
+      "position": 1,
+      "load": 4.0,
+      "load_basis": "machine_setting",
+      "originals": [
+        {
+          "date": "2026-12-02",
+          "session_id": 7,
+          "record_id": "87c9b775-fdcd-5601-b5ab-248ba40f565a",
+          "revision": 2,
+          "value": 12.0,
+          "recorded_unit": "level"
+        },
+        {
+          "date": "2026-12-04",
+          "session_id": 8,
+          "record_id": "90c4914d-ca96-58b4-9d91-b8a546e40d20",
+          "revision": 2,
+          "value": 12.0,
+          "recorded_unit": "level"
+        },
+        {
+          "date": "2026-12-07",
+          "session_id": 9,
+          "record_id": "aebb1a95-aa22-5b9d-a73c-f319338ad29c",
+          "revision": 2,
+          "value": 12.0,
+          "recorded_unit": "level"
+        },
+        {
+          "date": "2026-12-09",
+          "session_id": 10,
+          "record_id": "bedb8e35-5538-55bd-8232-eb6475ef9439",
+          "revision": 2,
+          "value": 12.0,
+          "recorded_unit": "level"
+        }
+      ]
+    }
+  },
+  "source_hashes": {
+    "src/healthzip/workflows/coach_body.py": "1bd6e9daa5c1741949d9a6dab8a315f9e0d3fd28e333961e813f6c402b10f893",
+    "src/healthzip/workflows/coach_summary.py": "36495c94bfebb21b5221359e9de75c115782aa7dd3181ace9a1203802697eb90",
+    "src/healthzip/workflows/period_report.py": "266db7f00e8afb36f89c675f715e71bf2b00c2dd84aea4d32001481965a55f1c",
+    "src/healthzip/workflows/report_body.py": "ccb296c49cfae7570043469467501cfb10b508aa33f86efe9d938a68c15935d6",
+    "src/healthzip/ui/coach_summary.py": "33d19a94cb833474076170184eced93f8c94b7f967d7395b37c2cb6e484b08e3"
+  },
+  "scenarios": {
+    "shorter-sleep-and-physiology": {
+      "report_id": "018f3d0c0bc77ad16b327ede2306e12f37d10cf375f2de33b5eee89303746f90",
+      "report_version": "joint-period-report-4.17.0",
+      "body": [
+        {
+          "heading": "身体线索",
+          "readings": [
+            {
+              "metric": "resting_heart_rate_bpm",
+              "status": "supported",
+              "statement": "核对了 4 场。12/2 到 12/4，杠铃平板卧推同组位 11→8 次，练前静息心率 58→66 次/分，末次高于平时范围。这两场的练前HRV（SDNN） 58→38 ms，末次低于平时范围。",
+              "fact_id": "report-body-relationship:29a81885cce2407b5112f2acd780352fc98982bea7fa9c92298a84a1cdfcdfa6",
+              "covered_metrics": [
+                "hrv_sdnn_ms"
+              ],
+              "related_fact_id": "report-body-relationship:d41410f14f581548815d6ee323fb49ea95076a0ed67771be530280119217e5f5"
+            },
+            {
+              "status": "coverage",
+              "statement": "主睡眠 4 日参照不足，有 4 晚可配。HRV（RMSSD） 4 个可评估日均在个人范围。练前疲劳自评有记录，练前配对不足。自评酸痛、血氧饱和度、体重有记录，和这些训练的关系未确定。这些变化同时出现，原因仍未确定。"
+            }
+          ]
+        }
+      ],
+      "body_state": {
+        "metrics": {
+          "body_mass_kg": {
+            "background_facts": [
+              {
+                "basis": "same_window_parallel",
+                "fact_id": "body-training:98c5c8f8c0dad391089943f0a554046eb187587c8194b5224439258b379ff7c9",
+                "relationship_id": "body_mass_alongside_strength"
+              }
+            ],
+            "label": "体重",
+            "observation_count": 0,
+            "reasons": [],
+            "record_count": 1,
+            "reference_days": {
+              "outside": 0,
+              "unassessed": 0,
+              "within": 0
+            },
+            "reference_status": "incomplete",
+            "session_count": 0,
+            "status": "background_only"
+          },
+          "hrv_rmssd_ms": {
+            "background_facts": [],
+            "label": "HRV（RMSSD）",
+            "observation_count": 4,
+            "reasons": [],
+            "record_count": 4,
+            "reference_days": {
+              "outside": 0,
+              "unassessed": 0,
+              "within": 4
+            },
+            "reference_status": "all_linked_values_within_range",
+            "session_count": 4,
+            "status": "comparable_no_match"
+          },
+          "hrv_sdnn_ms": {
+            "background_facts": [],
+            "label": "HRV（SDNN）",
+            "observation_count": 4,
+            "reasons": [],
+            "record_count": 4,
+            "reference_days": {
+              "outside": 1,
+              "unassessed": 0,
+              "within": 3
+            },
+            "reference_status": "observed_outlier",
+            "session_count": 4,
+            "status": "supported"
+          },
+          "oxygen_saturation_fraction": {
+            "background_facts": [],
+            "label": "血氧饱和度",
+            "observation_count": 0,
+            "reasons": [
+              "unsupported"
+            ],
+            "record_count": 1,
+            "reference_days": {
+              "outside": 0,
+              "unassessed": 0,
+              "within": 0
+            },
+            "reference_status": "incomplete",
+            "session_count": 0,
+            "status": "recorded_unpaired"
+          },
+          "resting_heart_rate_bpm": {
+            "background_facts": [],
+            "label": "静息心率",
+            "observation_count": 4,
+            "reasons": [],
+            "record_count": 4,
+            "reference_days": {
+              "outside": 1,
+              "unassessed": 0,
+              "within": 3
+            },
+            "reference_status": "observed_outlier",
+            "session_count": 4,
+            "status": "supported"
+          },
+          "sleep_stage": {
+            "background_facts": [],
+            "label": "主睡眠",
+            "observation_count": 4,
+            "reasons": [],
+            "record_count": 4,
+            "reference_days": {
+              "outside": 0,
+              "unassessed": 4,
+              "within": 0
+            },
+            "reference_status": "incomplete",
+            "session_count": 4,
+            "status": "supported_with_counterexample"
+          },
+          "soreness": {
+            "background_facts": [],
+            "label": "自评酸痛",
+            "observation_count": 0,
+            "reasons": [
+              "unsupported"
+            ],
+            "record_count": 1,
+            "reference_days": {
+              "outside": 0,
+              "unassessed": 0,
+              "within": 0
+            },
+            "reference_status": "incomplete",
+            "session_count": 0,
+            "status": "recorded_unpaired"
+          },
+          "subjective_fatigue": {
+            "background_facts": [],
+            "label": "练前疲劳自评",
+            "observation_count": 1,
+            "reasons": [
+              "coverage"
+            ],
+            "record_count": 1,
+            "reference_days": {
+              "outside": 0,
+              "unassessed": 0,
+              "within": 0
+            },
+            "reference_status": "incomplete",
+            "session_count": 1,
+            "status": "unpairable"
+          }
+        },
+        "status": "supported",
+        "version": "coach-body-2",
+        "window": {
+          "cutoff_time": "2026-12-10T23:50:00+08:00",
+          "end": "2026-12-10T23:50:00+08:00",
+          "start": "2026-12-01T00:00:00+08:00",
+          "timezone": "Asia/Shanghai"
+        }
+      },
+      "practice": {
+        "title": "下次怎么练",
+        "lines": [
+          "下次计划有杠铃平板卧推或上斜哑铃卧推，照原计划练，先看原第 1 组。相同负荷下，上次可比记录各是 6 次。",
+          "前几场的组前休息记录不全。想分清这次的实绩变化，可以顺手记一下这组前歇了多久。",
+          "需要换重量就按当天状态调整，把新重量下的次数另作比较。"
+        ]
+      },
+      "signed_training_action": "psa.ex.barbell_bench_press",
+      "controlled_calls": 1,
+      "measurements": [
+        "body_mass_kg",
+        "hrv_rmssd_ms",
+        "hrv_sdnn_ms",
+        "oxygen_saturation_fraction",
+        "resting_heart_rate_bpm",
+        "sleep_stage"
+      ],
+      "self_reports": {
+        "1": {
+          "fatigue": 3.0,
+          "soreness": 1.0
+        }
+      },
+      "original_bound_decreases": {
+        "sleep_stage": {
+          "fact_id": "report-body-relationship:20407916848d81e88dcc11b61d3b10f25984055492d6e3988174582df2f88c90",
+          "pairs": [
+            {
+              "date": "2026-12-02",
+              "timing": "before_training",
+              "value": 450.0,
+              "outcome": 11.0,
+              "record_ref": "ad13f6da-a8e4-55e9-8140-5337bd1f418a",
+              "revision": 2,
+              "source_record_refs": [
+                "health_sample:7"
+              ],
+              "source_revisions": [
+                {
+                  "available_at": "2026-12-02T07:05:00+08:00",
+                  "record_ref": "health_sample:7",
+                  "revision_sha256": "4e007a31f7d47096b5e8ff2320977f065fc5b6f90657e45555a8f45fd37a8857",
+                  "source_record_id": "synthetic-sleep-exporter:sleep-2026-12-02"
+                }
+              ]
+            },
+            {
+              "date": "2026-12-04",
+              "timing": "before_training",
+              "value": 350.0,
+              "outcome": 8.0,
+              "record_ref": "c0ac2f96-2209-5e55-a9f3-7136c70740fb",
+              "revision": 2,
+              "source_record_refs": [
+                "health_sample:8"
+              ],
+              "source_revisions": [
+                {
+                  "available_at": "2026-12-04T07:05:00+08:00",
+                  "record_ref": "health_sample:8",
+                  "revision_sha256": "030f9f8b89573d7029c0880691e4ccb94bb58b1e7a3f7d76079eeb899f4e3cf6",
+                  "source_record_id": "synthetic-sleep-exporter:sleep-2026-12-04"
+                }
+              ]
+            }
+          ]
+        },
+        "resting_heart_rate_bpm": {
+          "fact_id": "report-body-relationship:29a81885cce2407b5112f2acd780352fc98982bea7fa9c92298a84a1cdfcdfa6",
+          "pairs": [
+            {
+              "date": "2026-12-02",
+              "timing": "before_training",
+              "value": 58.0,
+              "outcome": 11.0,
+              "record_ref": "ad13f6da-a8e4-55e9-8140-5337bd1f418a",
+              "revision": 2,
+              "source_record_refs": [
+                "health_sample:31"
+              ],
+              "source_revisions": [
+                31
+              ]
+            },
+            {
+              "date": "2026-12-04",
+              "timing": "before_training",
+              "value": 66.0,
+              "outcome": 8.0,
+              "record_ref": "c0ac2f96-2209-5e55-a9f3-7136c70740fb",
+              "revision": 2,
+              "source_record_refs": [
+                "health_sample:32"
+              ],
+              "source_revisions": [
+                32
+              ]
+            }
+          ]
+        },
+        "hrv_sdnn_ms": {
+          "fact_id": "report-body-relationship:d41410f14f581548815d6ee323fb49ea95076a0ed67771be530280119217e5f5",
+          "pairs": [
+            {
+              "date": "2026-12-02",
+              "timing": "before_training",
+              "value": 58.0,
+              "outcome": 11.0,
+              "record_ref": "ad13f6da-a8e4-55e9-8140-5337bd1f418a",
+              "revision": 2,
+              "source_record_refs": [
+                "health_sample:55"
+              ],
+              "source_revisions": [
+                55
+              ]
+            },
+            {
+              "date": "2026-12-04",
+              "timing": "before_training",
+              "value": 38.0,
+              "outcome": 8.0,
+              "record_ref": "c0ac2f96-2209-5e55-a9f3-7136c70740fb",
+              "revision": 2,
+              "source_record_refs": [
+                "health_sample:56"
+              ],
+              "source_revisions": [
+                56
+              ]
+            }
+          ]
+        }
+      },
+      "selected_by_controlled_model": [
+        "sleep_stage"
+      ],
+      "downloads": {
+        "brief_sha256": "07a006bb0829357083606a0117a2be73b95b141f10976fc7b2979f9553a20f6d",
+        "full_sha256": "ce11486b827915cd2d676100c3ff43ccf31482998264657e8333cf0606474eb7"
+      }
+    },
+    "same-sleep-and-physiology": {
+      "report_id": "018f3d0c0bc77ad16b327ede2306e12f37d10cf375f2de33b5eee89303746f90",
+      "report_version": "joint-period-report-4.17.0",
+      "body": [
+        {
+          "heading": "身体线索",
+          "readings": [
+            {
+              "metric": "resting_heart_rate_bpm",
+              "status": "supported",
+              "statement": "核对了 4 场。12/2 到 12/4，杠铃平板卧推同组位 11→8 次，练前静息心率 58→66 次/分，末次高于平时范围。这两场的练前HRV（SDNN） 58→38 ms，末次低于平时范围。",
+              "fact_id": "report-body-relationship:29a81885cce2407b5112f2acd780352fc98982bea7fa9c92298a84a1cdfcdfa6",
+              "covered_metrics": [
+                "hrv_sdnn_ms"
+              ],
+              "related_fact_id": "report-body-relationship:d41410f14f581548815d6ee323fb49ea95076a0ed67771be530280119217e5f5"
+            },
+            {
+              "status": "coverage",
+              "statement": "主睡眠 4 日参照不足，有 4 晚可配。HRV（RMSSD） 4 个可评估日均在个人范围。练前疲劳自评有记录，练前配对不足。自评酸痛、血氧饱和度、体重有记录，和这些训练的关系未确定。这些变化同时出现，原因仍未确定。"
+            }
+          ]
+        }
+      ],
+      "body_state": {
+        "metrics": {
+          "body_mass_kg": {
+            "background_facts": [
+              {
+                "basis": "same_window_parallel",
+                "fact_id": "body-training:98c5c8f8c0dad391089943f0a554046eb187587c8194b5224439258b379ff7c9",
+                "relationship_id": "body_mass_alongside_strength"
+              }
+            ],
+            "label": "体重",
+            "observation_count": 0,
+            "reasons": [],
+            "record_count": 1,
+            "reference_days": {
+              "outside": 0,
+              "unassessed": 0,
+              "within": 0
+            },
+            "reference_status": "incomplete",
+            "session_count": 0,
+            "status": "background_only"
+          },
+          "hrv_rmssd_ms": {
+            "background_facts": [],
+            "label": "HRV（RMSSD）",
+            "observation_count": 4,
+            "reasons": [],
+            "record_count": 4,
+            "reference_days": {
+              "outside": 0,
+              "unassessed": 0,
+              "within": 4
+            },
+            "reference_status": "all_linked_values_within_range",
+            "session_count": 4,
+            "status": "comparable_no_match"
+          },
+          "hrv_sdnn_ms": {
+            "background_facts": [],
+            "label": "HRV（SDNN）",
+            "observation_count": 4,
+            "reasons": [],
+            "record_count": 4,
+            "reference_days": {
+              "outside": 1,
+              "unassessed": 0,
+              "within": 3
+            },
+            "reference_status": "observed_outlier",
+            "session_count": 4,
+            "status": "supported"
+          },
+          "oxygen_saturation_fraction": {
+            "background_facts": [],
+            "label": "血氧饱和度",
+            "observation_count": 0,
+            "reasons": [
+              "unsupported"
+            ],
+            "record_count": 1,
+            "reference_days": {
+              "outside": 0,
+              "unassessed": 0,
+              "within": 0
+            },
+            "reference_status": "incomplete",
+            "session_count": 0,
+            "status": "recorded_unpaired"
+          },
+          "resting_heart_rate_bpm": {
+            "background_facts": [],
+            "label": "静息心率",
+            "observation_count": 4,
+            "reasons": [],
+            "record_count": 4,
+            "reference_days": {
+              "outside": 1,
+              "unassessed": 0,
+              "within": 3
+            },
+            "reference_status": "observed_outlier",
+            "session_count": 4,
+            "status": "supported"
+          },
+          "sleep_stage": {
+            "background_facts": [],
+            "label": "主睡眠",
+            "observation_count": 4,
+            "reasons": [],
+            "record_count": 4,
+            "reference_days": {
+              "outside": 0,
+              "unassessed": 4,
+              "within": 0
+            },
+            "reference_status": "incomplete",
+            "session_count": 4,
+            "status": "counterexample"
+          },
+          "soreness": {
+            "background_facts": [],
+            "label": "自评酸痛",
+            "observation_count": 0,
+            "reasons": [
+              "unsupported"
+            ],
+            "record_count": 1,
+            "reference_days": {
+              "outside": 0,
+              "unassessed": 0,
+              "within": 0
+            },
+            "reference_status": "incomplete",
+            "session_count": 0,
+            "status": "recorded_unpaired"
+          },
+          "subjective_fatigue": {
+            "background_facts": [],
+            "label": "练前疲劳自评",
+            "observation_count": 1,
+            "reasons": [
+              "coverage"
+            ],
+            "record_count": 1,
+            "reference_days": {
+              "outside": 0,
+              "unassessed": 0,
+              "within": 0
+            },
+            "reference_status": "incomplete",
+            "session_count": 1,
+            "status": "unpairable"
+          }
+        },
+        "status": "supported",
+        "version": "coach-body-2",
+        "window": {
+          "cutoff_time": "2026-12-10T23:50:00+08:00",
+          "end": "2026-12-10T23:50:00+08:00",
+          "start": "2026-12-01T00:00:00+08:00",
+          "timezone": "Asia/Shanghai"
+        }
+      },
+      "practice": {
+        "title": "下次怎么练",
+        "lines": [
+          "下次计划有杠铃平板卧推或上斜哑铃卧推，照原计划练，先看原第 1 组。相同负荷下，上次可比记录各是 6 次。",
+          "前几场的组前休息记录不全。想分清这次的实绩变化，可以顺手记一下这组前歇了多久。",
+          "需要换重量就按当天状态调整，把新重量下的次数另作比较。"
+        ]
+      },
+      "signed_training_action": "psa.ex.barbell_bench_press",
+      "controlled_calls": 1,
+      "measurements": [
+        "body_mass_kg",
+        "hrv_rmssd_ms",
+        "hrv_sdnn_ms",
+        "oxygen_saturation_fraction",
+        "resting_heart_rate_bpm",
+        "sleep_stage"
+      ],
+      "self_reports": {
+        "1": {
+          "fatigue": 3.0,
+          "soreness": 1.0
+        }
+      },
+      "original_bound_decreases": {
+        "resting_heart_rate_bpm": {
+          "fact_id": "report-body-relationship:29a81885cce2407b5112f2acd780352fc98982bea7fa9c92298a84a1cdfcdfa6",
+          "pairs": [
+            {
+              "date": "2026-12-02",
+              "timing": "before_training",
+              "value": 58.0,
+              "outcome": 11.0,
+              "record_ref": "ad13f6da-a8e4-55e9-8140-5337bd1f418a",
+              "revision": 2,
+              "source_record_refs": [
+                "health_sample:31"
+              ],
+              "source_revisions": [
+                31
+              ]
+            },
+            {
+              "date": "2026-12-04",
+              "timing": "before_training",
+              "value": 66.0,
+              "outcome": 8.0,
+              "record_ref": "c0ac2f96-2209-5e55-a9f3-7136c70740fb",
+              "revision": 2,
+              "source_record_refs": [
+                "health_sample:32"
+              ],
+              "source_revisions": [
+                32
+              ]
+            }
+          ]
+        },
+        "hrv_sdnn_ms": {
+          "fact_id": "report-body-relationship:d41410f14f581548815d6ee323fb49ea95076a0ed67771be530280119217e5f5",
+          "pairs": [
+            {
+              "date": "2026-12-02",
+              "timing": "before_training",
+              "value": 58.0,
+              "outcome": 11.0,
+              "record_ref": "ad13f6da-a8e4-55e9-8140-5337bd1f418a",
+              "revision": 2,
+              "source_record_refs": [
+                "health_sample:55"
+              ],
+              "source_revisions": [
+                55
+              ]
+            },
+            {
+              "date": "2026-12-04",
+              "timing": "before_training",
+              "value": 38.0,
+              "outcome": 8.0,
+              "record_ref": "c0ac2f96-2209-5e55-a9f3-7136c70740fb",
+              "revision": 2,
+              "source_record_refs": [
+                "health_sample:56"
+              ],
+              "source_revisions": [
+                56
+              ]
+            }
+          ]
+        }
+      },
+      "selected_by_controlled_model": [
+        "sleep_stage"
+      ],
+      "downloads": {
+        "brief_sha256": "07a006bb0829357083606a0117a2be73b95b141f10976fc7b2979f9553a20f6d",
+        "full_sha256": "ad0b2d6fd52948e988d60d88e4f10cbfefe883737ea55fc322cf68478b461349"
+      }
+    },
+    "same-sleep-and-usual-physiology": {
+      "report_id": "018f3d0c0bc77ad16b327ede2306e12f37d10cf375f2de33b5eee89303746f90",
+      "report_version": "joint-period-report-4.17.0",
+      "body": [
+        {
+          "heading": "身体线索",
+          "readings": [
+            {
+              "status": "comparable_no_match",
+              "statement": "可配对的静息心率、HRV（SDNN）、HRV（RMSSD）读数在同口径个人范围内。",
+              "covered_metrics": [
+                "resting_heart_rate_bpm",
+                "hrv_sdnn_ms",
+                "hrv_rmssd_ms"
+              ]
+            },
+            {
+              "status": "coverage",
+              "statement": "主睡眠 4 日参照不足，有 4 晚可配。练前疲劳自评有记录，练前配对不足。自评酸痛、血氧饱和度、体重有记录，和这些训练的关系未确定。"
+            }
+          ]
+        }
+      ],
+      "body_state": {
+        "metrics": {
+          "body_mass_kg": {
+            "background_facts": [
+              {
+                "basis": "same_window_parallel",
+                "fact_id": "body-training:98c5c8f8c0dad391089943f0a554046eb187587c8194b5224439258b379ff7c9",
+                "relationship_id": "body_mass_alongside_strength"
+              }
+            ],
+            "label": "体重",
+            "observation_count": 0,
+            "reasons": [],
+            "record_count": 1,
+            "reference_days": {
+              "outside": 0,
+              "unassessed": 0,
+              "within": 0
+            },
+            "reference_status": "incomplete",
+            "session_count": 0,
+            "status": "background_only"
+          },
+          "hrv_rmssd_ms": {
+            "background_facts": [],
+            "label": "HRV（RMSSD）",
+            "observation_count": 4,
+            "reasons": [],
+            "record_count": 4,
+            "reference_days": {
+              "outside": 0,
+              "unassessed": 0,
+              "within": 4
+            },
+            "reference_status": "all_linked_values_within_range",
+            "session_count": 4,
+            "status": "comparable_no_match"
+          },
+          "hrv_sdnn_ms": {
+            "background_facts": [],
+            "label": "HRV（SDNN）",
+            "observation_count": 4,
+            "reasons": [],
+            "record_count": 4,
+            "reference_days": {
+              "outside": 0,
+              "unassessed": 0,
+              "within": 4
+            },
+            "reference_status": "all_linked_values_within_range",
+            "session_count": 4,
+            "status": "comparable_no_match"
+          },
+          "oxygen_saturation_fraction": {
+            "background_facts": [],
+            "label": "血氧饱和度",
+            "observation_count": 0,
+            "reasons": [
+              "unsupported"
+            ],
+            "record_count": 1,
+            "reference_days": {
+              "outside": 0,
+              "unassessed": 0,
+              "within": 0
+            },
+            "reference_status": "incomplete",
+            "session_count": 0,
+            "status": "recorded_unpaired"
+          },
+          "resting_heart_rate_bpm": {
+            "background_facts": [],
+            "label": "静息心率",
+            "observation_count": 4,
+            "reasons": [],
+            "record_count": 4,
+            "reference_days": {
+              "outside": 0,
+              "unassessed": 0,
+              "within": 4
+            },
+            "reference_status": "all_linked_values_within_range",
+            "session_count": 4,
+            "status": "comparable_no_match"
+          },
+          "sleep_stage": {
+            "background_facts": [],
+            "label": "主睡眠",
+            "observation_count": 4,
+            "reasons": [],
+            "record_count": 4,
+            "reference_days": {
+              "outside": 0,
+              "unassessed": 4,
+              "within": 0
+            },
+            "reference_status": "incomplete",
+            "session_count": 4,
+            "status": "counterexample"
+          },
+          "soreness": {
+            "background_facts": [],
+            "label": "自评酸痛",
+            "observation_count": 0,
+            "reasons": [
+              "unsupported"
+            ],
+            "record_count": 1,
+            "reference_days": {
+              "outside": 0,
+              "unassessed": 0,
+              "within": 0
+            },
+            "reference_status": "incomplete",
+            "session_count": 0,
+            "status": "recorded_unpaired"
+          },
+          "subjective_fatigue": {
+            "background_facts": [],
+            "label": "练前疲劳自评",
+            "observation_count": 1,
+            "reasons": [
+              "coverage"
+            ],
+            "record_count": 1,
+            "reference_days": {
+              "outside": 0,
+              "unassessed": 0,
+              "within": 0
+            },
+            "reference_status": "incomplete",
+            "session_count": 1,
+            "status": "unpairable"
+          }
+        },
+        "status": "counterexample",
+        "version": "coach-body-2",
+        "window": {
+          "cutoff_time": "2026-12-10T23:50:00+08:00",
+          "end": "2026-12-10T23:50:00+08:00",
+          "start": "2026-12-01T00:00:00+08:00",
+          "timezone": "Asia/Shanghai"
+        }
+      },
+      "practice": {
+        "title": "下次怎么练",
+        "lines": [
+          "下次计划有杠铃平板卧推或上斜哑铃卧推，照原计划练，先看原第 1 组。相同负荷下，上次可比记录各是 6 次。",
+          "前几场的组前休息记录不全。想分清这次的实绩变化，可以顺手记一下这组前歇了多久。",
+          "需要换重量就按当天状态调整，把新重量下的次数另作比较。"
+        ]
+      },
+      "signed_training_action": "psa.ex.barbell_bench_press",
+      "controlled_calls": 1,
+      "measurements": [
+        "body_mass_kg",
+        "hrv_rmssd_ms",
+        "hrv_sdnn_ms",
+        "oxygen_saturation_fraction",
+        "resting_heart_rate_bpm",
+        "sleep_stage"
+      ],
+      "self_reports": {
+        "1": {
+          "fatigue": 3.0,
+          "soreness": 1.0
+        }
+      },
+      "original_bound_decreases": {},
+      "selected_by_controlled_model": [
+        "sleep_stage"
+      ],
+      "downloads": {
+        "brief_sha256": "5dbda64c2c2d065a064e577a456cdbc2a3842f2fd6558c84c0025abe1f9add11",
+        "full_sha256": "3ac9d426dc67a8d198a0356e26abd6cc630ab38f68793fd2a0d355d28c904dda"
+      }
+    },
+    "sleep-only": {
+      "report_id": "018f3d0c0bc77ad16b327ede2306e12f37d10cf375f2de33b5eee89303746f90",
+      "report_version": "joint-period-report-4.17.0",
+      "body": [
+        {
+          "heading": "身体线索",
+          "readings": [
+            {
+              "metric": "sleep",
+              "status": "counterexample",
+              "statement": "4 场训练对应 4 个不同夜晚，练前主睡眠均为 7 小时 30 分钟。睡眠质量和恢复程度仍未知。",
+              "fact_id": "report-body-relationship:5a2257623e4e7d8e2f796dfd14dfa5f31dc772bf3365dbbbd4aa876508e09f0d"
+            },
+            {
+              "status": "coverage",
+              "statement": "主睡眠 4 日参照不足。静息心率、HRV、疲劳自评缺记录。"
+            }
+          ]
+        }
+      ],
+      "body_state": {
+        "metrics": {
+          "hrv_rmssd_ms": {
+            "background_facts": [],
+            "label": "HRV（RMSSD）",
+            "observation_count": 0,
+            "reasons": [],
+            "record_count": 0,
+            "reference_days": {
+              "outside": 0,
+              "unassessed": 0,
+              "within": 0
+            },
+            "reference_status": "incomplete",
+            "session_count": 0,
+            "status": "missing"
+          },
+          "hrv_sdnn_ms": {
+            "background_facts": [],
+            "label": "HRV（SDNN）",
+            "observation_count": 0,
+            "reasons": [],
+            "record_count": 0,
+            "reference_days": {
+              "outside": 0,
+              "unassessed": 0,
+              "within": 0
+            },
+            "reference_status": "incomplete",
+            "session_count": 0,
+            "status": "missing"
+          },
+          "resting_heart_rate_bpm": {
+            "background_facts": [],
+            "label": "静息心率",
+            "observation_count": 0,
+            "reasons": [],
+            "record_count": 0,
+            "reference_days": {
+              "outside": 0,
+              "unassessed": 0,
+              "within": 0
+            },
+            "reference_status": "incomplete",
+            "session_count": 0,
+            "status": "missing"
+          },
+          "sleep_stage": {
+            "background_facts": [],
+            "label": "主睡眠",
+            "observation_count": 4,
+            "reasons": [],
+            "record_count": 4,
+            "reference_days": {
+              "outside": 0,
+              "unassessed": 4,
+              "within": 0
+            },
+            "reference_status": "incomplete",
+            "session_count": 4,
+            "status": "counterexample"
+          },
+          "subjective_fatigue": {
+            "background_facts": [],
+            "label": "练前疲劳自评",
+            "observation_count": 0,
+            "reasons": [],
+            "record_count": 0,
+            "reference_days": {
+              "outside": 0,
+              "unassessed": 0,
+              "within": 0
+            },
+            "reference_status": "incomplete",
+            "session_count": 0,
+            "status": "missing"
+          }
+        },
+        "status": "counterexample",
+        "version": "coach-body-2",
+        "window": {
+          "cutoff_time": "2026-12-10T23:50:00+08:00",
+          "end": "2026-12-10T23:50:00+08:00",
+          "start": "2026-12-01T00:00:00+08:00",
+          "timezone": "Asia/Shanghai"
+        }
+      },
+      "practice": {
+        "title": "下次怎么练",
+        "lines": [
+          "下次计划有杠铃平板卧推或上斜哑铃卧推，照原计划练，先看原第 1 组。相同负荷下，上次可比记录各是 6 次。",
+          "前几场的组前休息记录不全。想分清这次的实绩变化，可以顺手记一下这组前歇了多久。",
+          "需要换重量就按当天状态调整，把新重量下的次数另作比较。"
+        ]
+      },
+      "signed_training_action": "psa.ex.barbell_bench_press",
+      "controlled_calls": 1,
+      "measurements": [
+        "sleep_stage"
+      ],
+      "self_reports": {},
+      "original_bound_decreases": {},
+      "selected_by_controlled_model": [
+        "sleep_stage"
+      ],
+      "downloads": {
+        "brief_sha256": "f377d8596e9e1e083a3f7bbd1c6f6135ba25073aa00ebc45aa66bbf2bfcaf8eb",
+        "full_sha256": "f7652f0ff83423e624d9c4686ab8b1e4d6fe16794cb7d846102904e2d88ea611"
+      }
+    },
+    "late-physiology": {
+      "report_id": "018f3d0c0bc77ad16b327ede2306e12f37d10cf375f2de33b5eee89303746f90",
+      "report_version": "joint-period-report-4.17.0",
+      "body": [
+        {
+          "heading": "身体线索",
+          "readings": [
+            {
+              "status": "unpairable",
+              "statement": "本期已有身体记录，与这次训练变化的配对依据仍不足。"
+            },
+            {
+              "status": "coverage",
+              "statement": "静息心率 1 个可评估日中 1 日超出个人范围。静息心率有记录，时间对应不足。主睡眠、HRV、疲劳自评缺记录。"
+            }
+          ]
+        }
+      ],
+      "body_state": {
+        "metrics": {
+          "hrv_rmssd_ms": {
+            "background_facts": [],
+            "label": "HRV（RMSSD）",
+            "observation_count": 0,
+            "reasons": [],
+            "record_count": 0,
+            "reference_days": {
+              "outside": 0,
+              "unassessed": 0,
+              "within": 0
+            },
+            "reference_status": "incomplete",
+            "session_count": 0,
+            "status": "missing"
+          },
+          "hrv_sdnn_ms": {
+            "background_facts": [],
+            "label": "HRV（SDNN）",
+            "observation_count": 0,
+            "reasons": [],
+            "record_count": 0,
+            "reference_days": {
+              "outside": 0,
+              "unassessed": 0,
+              "within": 0
+            },
+            "reference_status": "incomplete",
+            "session_count": 0,
+            "status": "missing"
+          },
+          "resting_heart_rate_bpm": {
+            "background_facts": [],
+            "label": "静息心率",
+            "observation_count": 0,
+            "reasons": [
+              "timing"
+            ],
+            "record_count": 1,
+            "reference_days": {
+              "outside": 1,
+              "unassessed": 0,
+              "within": 0
+            },
+            "reference_status": "incomplete",
+            "session_count": 0,
+            "status": "unpairable"
+          },
+          "sleep_stage": {
+            "background_facts": [],
+            "label": "主睡眠",
+            "observation_count": 0,
+            "reasons": [],
+            "record_count": 0,
+            "reference_days": {
+              "outside": 0,
+              "unassessed": 0,
+              "within": 0
+            },
+            "reference_status": "incomplete",
+            "session_count": 0,
+            "status": "missing"
+          },
+          "subjective_fatigue": {
+            "background_facts": [],
+            "label": "练前疲劳自评",
+            "observation_count": 0,
+            "reasons": [],
+            "record_count": 0,
+            "reference_days": {
+              "outside": 0,
+              "unassessed": 0,
+              "within": 0
+            },
+            "reference_status": "incomplete",
+            "session_count": 0,
+            "status": "missing"
+          }
+        },
+        "status": "unpairable",
+        "version": "coach-body-2",
+        "window": {
+          "cutoff_time": "2026-12-10T23:50:00+08:00",
+          "end": "2026-12-10T23:50:00+08:00",
+          "start": "2026-12-01T00:00:00+08:00",
+          "timezone": "Asia/Shanghai"
+        }
+      },
+      "practice": {
+        "title": "下次怎么练",
+        "lines": [
+          "下次计划有杠铃平板卧推或上斜哑铃卧推，照原计划练，先看原第 1 组。相同负荷下，上次可比记录各是 6 次。",
+          "前几场的组前休息记录不全。想分清这次的实绩变化，可以顺手记一下这组前歇了多久。",
+          "需要换重量就按当天状态调整，把新重量下的次数另作比较。"
+        ]
+      },
+      "signed_training_action": "psa.ex.barbell_bench_press",
+      "controlled_calls": 1,
+      "measurements": [
+        "resting_heart_rate_bpm"
+      ],
+      "self_reports": {},
+      "original_bound_decreases": {},
+      "selected_by_controlled_model": [],
+      "downloads": {
+        "brief_sha256": "41223f37e67c54c07f1aad3f39a2f6401d9d640107d53bf27c810a049719a09f",
+        "full_sha256": "8b1ab092317a6081e98a8c7ed000465d2aef76ac19fc5381cfbe44c50b2b076c"
+      }
+    },
+    "missing": {
+      "report_id": "018f3d0c0bc77ad16b327ede2306e12f37d10cf375f2de33b5eee89303746f90",
+      "report_version": "joint-period-report-4.17.0",
+      "body": [
+        {
+          "heading": "身体线索",
+          "readings": [
+            {
+              "status": "missing",
+              "statement": "本期缺少能与这些训练记录对应的身体记录，身体状态是否参与这次变化尚无法判断。"
+            },
+            {
+              "status": "coverage",
+              "statement": "主睡眠、静息心率、HRV、疲劳自评缺记录。"
+            }
+          ]
+        }
+      ],
+      "body_state": {
+        "metrics": {
+          "hrv_rmssd_ms": {
+            "background_facts": [],
+            "label": "HRV（RMSSD）",
+            "observation_count": 0,
+            "reasons": [],
+            "record_count": 0,
+            "reference_days": {
+              "outside": 0,
+              "unassessed": 0,
+              "within": 0
+            },
+            "reference_status": "incomplete",
+            "session_count": 0,
+            "status": "missing"
+          },
+          "hrv_sdnn_ms": {
+            "background_facts": [],
+            "label": "HRV（SDNN）",
+            "observation_count": 0,
+            "reasons": [],
+            "record_count": 0,
+            "reference_days": {
+              "outside": 0,
+              "unassessed": 0,
+              "within": 0
+            },
+            "reference_status": "incomplete",
+            "session_count": 0,
+            "status": "missing"
+          },
+          "resting_heart_rate_bpm": {
+            "background_facts": [],
+            "label": "静息心率",
+            "observation_count": 0,
+            "reasons": [],
+            "record_count": 0,
+            "reference_days": {
+              "outside": 0,
+              "unassessed": 0,
+              "within": 0
+            },
+            "reference_status": "incomplete",
+            "session_count": 0,
+            "status": "missing"
+          },
+          "sleep_stage": {
+            "background_facts": [],
+            "label": "主睡眠",
+            "observation_count": 0,
+            "reasons": [],
+            "record_count": 0,
+            "reference_days": {
+              "outside": 0,
+              "unassessed": 0,
+              "within": 0
+            },
+            "reference_status": "incomplete",
+            "session_count": 0,
+            "status": "missing"
+          },
+          "subjective_fatigue": {
+            "background_facts": [],
+            "label": "练前疲劳自评",
+            "observation_count": 0,
+            "reasons": [],
+            "record_count": 0,
+            "reference_days": {
+              "outside": 0,
+              "unassessed": 0,
+              "within": 0
+            },
+            "reference_status": "incomplete",
+            "session_count": 0,
+            "status": "missing"
+          }
+        },
+        "status": "missing",
+        "version": "coach-body-2",
+        "window": {
+          "cutoff_time": "2026-12-10T23:50:00+08:00",
+          "end": "2026-12-10T23:50:00+08:00",
+          "start": "2026-12-01T00:00:00+08:00",
+          "timezone": "Asia/Shanghai"
+        }
+      },
+      "practice": {
+        "title": "下次怎么练",
+        "lines": [
+          "下次计划有杠铃平板卧推或上斜哑铃卧推，照原计划练，先看原第 1 组。相同负荷下，上次可比记录各是 6 次。",
+          "前几场的组前休息记录不全。想分清这次的实绩变化，可以顺手记一下这组前歇了多久。",
+          "需要换重量就按当天状态调整，把新重量下的次数另作比较。"
+        ]
+      },
+      "signed_training_action": "psa.ex.barbell_bench_press",
+      "controlled_calls": 1,
+      "measurements": [],
+      "self_reports": {},
+      "original_bound_decreases": {},
+      "selected_by_controlled_model": [],
+      "downloads": {
+        "brief_sha256": "6c60e523ceb0a83d1509dfb23b02719a595f15f4e05f66e4f406e1595e56ab26",
+        "full_sha256": "d0b0eea7b78dd17faf72d508e79909e20bcfb0e39569846175616856ae410e2a"
+      }
+    }
+  }
+}

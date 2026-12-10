@@ -82,6 +82,7 @@ def render_frozen_workspace(repo, report, key):
         render_body_signals,
         render_coach_body_pairs,
         render_coach_summary,
+        render_coach_track_details,
     )
     from healthzip.ui.review_page import (
         _render_frozen_details,
@@ -125,6 +126,8 @@ def render_frozen_workspace(repo, report, key):
     elif panel == "完整轨迹":
         _trajectory(repo, report, state, key)
     elif panel == "肌群与动作":
+        if summary:
+            render_coach_track_details(summary, report, key)
         _training_profile(repo, report)
         _calendar_days(repo, report, state, key, standalone=report.get("period") == "day")
     elif panel == "身体":

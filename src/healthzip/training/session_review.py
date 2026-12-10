@@ -13,7 +13,7 @@ from .schema import EVENT_SESSION_SQL
 from .semantics import TrainingError, json_text, timestamp
 from .service import TrainingService
 
-VERSION = "session-pretraining-review-1.4.0"
+VERSION = "session-pretraining-review-1.5.0"
 _EVENT_ID_VERSION = "session-pretraining-review-1.0.0"
 ACTIVE = {"draft", "in_progress", "paused"}
 _KIND = "session_pretraining_review"
@@ -322,7 +322,14 @@ def _attribution_fact(svc, actions, goals, at, window_days):
     return target_attribution_dependency(svc, at, scopes, window_days=max(window_days, 42))
 
 
-def _dependency_state(svc, session, at, *, knowledge_root, context_id, window_days=30):
+def _monthly_observation(svc, actions, at, timezone_name, context_id):
+    from healthzip.workflows.monthly_observation import latest_monthly_observation
+
+    return latest_monthly_observation(svc.repo, cutoff_time=at, timezone_name=timezone_name, context_id=context_id,
+                                     exercise_ids={action["catalog_id"] for action in actions}, user_id=svc.user_id)
+
+
+def _dependency_state(svc, session, at, *, knowledge_root, context_id, window_days=30, timezone_name="Asia/Shanghai"):
     from healthzip.advice import profile
     from healthzip.knowledge.revisions import knowledge_authority_clock
     from healthzip.workflows.dependencies import input_version
@@ -356,15 +363,17 @@ def _dependency_state(svc, session, at, *, knowledge_root, context_id, window_da
                  "knowledge_authority_clock": json.loads(json.dumps(clock)),
                  "knowledge_signature": knowledge}
     attribution = _attribution_fact(svc, actions, goals, at, window_days)
+    monthly = _monthly_observation(svc, actions, at, timezone_name, context_id)
     return {"input_versions": versions, "authority": authority,
-            "facts": _fact_revisions(svc, session["id"], versions, attribution=attribution)}
+            "facts": _fact_revisions(svc, session["id"], versions, attribution=attribution, monthly=monthly)}
 
 
-def _fact_revisions(svc, session_id, versions, *, attribution=()):
+def _fact_revisions(svc, session_id, versions, *, attribution=(), monthly=None):
     return {"other_training_revision": _history_revision(svc, session_id),
             "source_data_version": versions.get("source_data_version"),
             "sleep_selection_version": versions.get("sleep_selection_version"),
-            **({"target_attribution": attribution} if attribution else {})}
+            **({"target_attribution": attribution} if attribution else {}),
+            **({"monthly_observation": monthly} if monthly else {})}
 
 
 def _usable(review, revision, dependencies, context_id, knowledge_root):
@@ -400,7 +409,8 @@ def review_state(repo, session_id, *, knowledge_root=".local/knowledge", context
     context_id = latest.get("context_id") if context_id is None else context_id
     root = str(Path(knowledge_root).resolve())
     dependencies = _dependency_state(svc, session, at, knowledge_root=root, context_id=context_id,
-                                     window_days=latest.get("window_days", 30))
+                                     window_days=latest.get("window_days", 30),
+                                     timezone_name=latest.get("timezone_name", "Asia/Shanghai"))
     if _usable(latest, revision, dependencies, context_id, root):
         return _state("ready", revision, review=latest)
     return _state("stale", revision, previous_review_id=prior)
@@ -457,7 +467,8 @@ def capture_request(repo, session_id, *, expected_plan_revision=None, request_id
                    "previous_review_id": prior["review_id"] if prior else None, "status": status}
         if status == "queued":
             request["dependencies"] = _dependency_state(
-                svc, current, cutoff, knowledge_root=root, context_id=context_id, window_days=window_days)
+                svc, current, cutoff, knowledge_root=root, context_id=context_id, window_days=window_days,
+                timezone_name=timezone_name)
         return {"request": request}
 
     result = svc._mutate(_REQUEST, _KIND, identity, payload, apply, event_id=event_id,
@@ -485,7 +496,7 @@ def _decision(svc, session, request, at):
         return _state(request["status"], revision)
     root, context_id = request["knowledge_root"], request["context_id"]
     dependencies = _dependency_state(svc, session, at, knowledge_root=root, context_id=context_id,
-                                     window_days=request["window_days"])
+                                     window_days=request["window_days"], timezone_name=request["timezone_name"])
     if dependencies["authority"] != request["dependencies"]["authority"]:
         return _state("dependencies_changed", revision)
     latest = _latest_review(svc, session)
@@ -549,7 +560,8 @@ def _issue_review(repo, request, build, judgment_request):
                 if _boundary(svc, active, now) or plan_revision(active) != request["plan_revision"]:
                     return False
                 current = _dependency_state(svc, active, now, knowledge_root=request["knowledge_root"],
-                                            context_id=request["context_id"], window_days=request["window_days"])
+                                            context_id=request["context_id"], window_days=request["window_days"],
+                                            timezone_name=request["timezone_name"])
                 return all(current[k] == request["dependencies"][k] for k in ("authority", "facts"))
 
             facts["muscle_judgments"] = run_muscle_judgments(repo, cases, request=judgment_request,
@@ -573,9 +585,11 @@ def _issue_review(repo, request, build, judgment_request):
 
         dependencies = request["dependencies"]
         versions = input_version(repo, request["context_id"], include_sleep_selection=True)
-        attribution = _attribution_fact(svc, _active_actions(session), dependencies["authority"]["outcome_eligibility"],
+        actions = _active_actions(session)
+        attribution = _attribution_fact(svc, actions, dependencies["authority"]["outcome_eligibility"],
                                         generated_at, request["window_days"])
-        stale = _fact_revisions(svc, session_id, versions, attribution=attribution) != dependencies["facts"]
+        monthly = _monthly_observation(svc, actions, generated_at, request["timezone_name"], request["context_id"])
+        stale = _fact_revisions(svc, session_id, versions, attribution=attribution, monthly=monthly) != dependencies["facts"]
         final_facts = facts
         if (judgments := facts.get("muscle_judgments")) and (stale or not judgment_request or not judgment_request.allowed()):
             reason = "inputs_changed" if stale else "network_consent_unavailable"

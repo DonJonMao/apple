@@ -1,0 +1,133 @@
+{
+  "baseline_commit": "8e247f3a379613f1a88780357b651d45954105f2",
+  "versions": {
+    "report_version": "joint-period-report-4.16.0",
+    "coach_summary_version": "coach-summary-5",
+    "body_relationship_version": "report-target-body-1.2.0",
+    "source_test_inventory_sha256": "30f5f5ceaba123a3ace8f3cfb9df06ca5e086357049d0962043f160cc9f7f277",
+    "source_test_files": 618
+  },
+  "current_source_test_inventory_sha256": "53225084ceae56410f704efe80060708a2bf1c06969564b59f9d30c535bd79bc",
+  "current_source_test_files": 618,
+  "current_source_test_inventory_matches_recheck": true,
+  "only_file_differing_from_full_snapshot": "tests/integration/test_f1f4_target_coverage.py",
+  "changed_file_sha256": {
+    "tested_full": "59727ee4e5d96bde3737c0141d442286845d877b79d6afdaaebeccaa86a16e81",
+    "verified_current": "67ff3627efd9fd30d456f95da87a1248aae2cfc07b69c9c53b7a8eef81b0f6c5"
+  },
+  "same_production_source": true,
+  "unaffected_ordered_node_membership_matches": true,
+  "full_collection_sha256": "db0ff71eb07d53c7628c66d99f746fd948cbe3598f334a4b967b4f6303a18e3e",
+  "current_collection_sha256": "6b1b4dd2edddcfcdc7c8ba74cbddab5e988b7d7288fc64d882d15cf2332ab26e",
+  "added_test": "tests/integration/test_f1f4_target_coverage.py::test_f4_review_schema_upgrade_retains_request_replay_and_first_work_binding[session-pretraining-review-1.4.0]",
+  "removed_tests": [],
+  "full_collected": 3427,
+  "current_collected": 3428,
+  "full_initial_passed": 3425,
+  "full_initial_failed": [
+    "tests/integration/test_f1f4_target_coverage.py::test_f4_review_schema_upgrade_retains_request_replay_and_first_work_binding[session-pretraining-review-1.0.0]",
+    "tests/integration/test_f1f4_target_coverage.py::test_f4_review_schema_upgrade_retains_request_replay_and_first_work_binding[session-pretraining-review-1.3.0]"
+  ],
+  "changed_file_recheck": {
+    "tests": 12,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "changed_file_rechecked_nodes": [
+    "tests/integration/test_f1f4_target_coverage.py::test_f4_direction_requires_independent_eligible_exercise_histories[mixed-within-first]",
+    "tests/integration/test_f1f4_target_coverage.py::test_f4_direction_requires_independent_eligible_exercise_histories[opposite]",
+    "tests/integration/test_f1f4_target_coverage.py::test_f4_direction_requires_independent_eligible_exercise_histories[same-day-multiple]",
+    "tests/integration/test_f1f4_target_coverage.py::test_f4_direction_requires_independent_eligible_exercise_histories[same-direction]",
+    "tests/integration/test_f1f4_target_coverage.py::test_f4_direction_requires_independent_eligible_exercise_histories[single-each]",
+    "tests/integration/test_f1f4_target_coverage.py::test_f4_repeated_instances_and_two_set_positions_count_one_exercise",
+    "tests/integration/test_f1f4_target_coverage.py::test_f4_review_schema_upgrade_retains_request_replay_and_first_work_binding[session-pretraining-review-1.0.0]",
+    "tests/integration/test_f1f4_target_coverage.py::test_f4_review_schema_upgrade_retains_request_replay_and_first_work_binding[session-pretraining-review-1.3.0]",
+    "tests/integration/test_f1f4_target_coverage.py::test_f4_review_schema_upgrade_retains_request_replay_and_first_work_binding[session-pretraining-review-1.4.0]",
+    "tests/integration/test_f1f4_target_coverage.py::test_f4_targets_count_timed_or_measured_actions_and_keep_unassigned_ambiguous[distance-m]",
+    "tests/integration/test_f1f4_target_coverage.py::test_f4_targets_count_timed_or_measured_actions_and_keep_unassigned_ambiguous[duration-s]",
+    "tests/integration/test_f1f4_target_coverage.py::test_f4_within_one_action_stays_separate_from_single_observation"
+  ],
+  "ruff": {
+    "baseline_commit": "8e247f3a379613f1a88780357b651d45954105f2",
+    "scope": "isolated working-tree snapshot",
+    "source_test_exit_code": 0,
+    "global_exit_code": 1,
+    "global_findings": 675,
+    "global_flagged_files": 47,
+    "global_flagged_files_sha256_equal_baseline": 47,
+    "files_with_global_findings_different_from_baseline": []
+  },
+  "reconciled_passed": 3428,
+  "full_shards": [
+    {
+      "shard": 1,
+      "failures": [
+        "FAILED tests/integration/test_f1f4_target_coverage.py::test_f4_review_schema_upgrade_retains_request_replay_and_first_work_binding[session-pretraining-review-1.0.0]",
+        "FAILED tests/integration/test_f1f4_target_coverage.py::test_f4_review_schema_upgrade_retains_request_replay_and_first_work_binding[session-pretraining-review-1.3.0]"
+      ],
+      "seconds": 309.21
+    },
+    {
+      "shard": 2,
+      "failures": [],
+      "seconds": 179.87
+    },
+    {
+      "shard": 3,
+      "failures": [],
+      "seconds": 203.37
+    },
+    {
+      "shard": 4,
+      "failures": [],
+      "seconds": 190.59
+    },
+    {
+      "shard": 5,
+      "failures": [],
+      "seconds": 139.81
+    },
+    {
+      "shard": 6,
+      "failures": [],
+      "seconds": 32.26
+    },
+    {
+      "shard": 7,
+      "failures": [],
+      "seconds": 8.88
+    },
+    {
+      "shard": 8,
+      "failures": [],
+      "seconds": 24.5
+    },
+    {
+      "shard": 9,
+      "failures": [],
+      "seconds": 66.14
+    },
+    {
+      "shard": 10,
+      "failures": [],
+      "seconds": 47.25
+    },
+    {
+      "shard": 11,
+      "failures": [],
+      "seconds": 22.34
+    },
+    {
+      "shard": 12,
+      "failures": [],
+      "seconds": 25.04
+    }
+  ],
+  "repository_ruff_check": {
+    "command": "ruff check src app.py tests",
+    "passed": true
+  },
+  "workbench_javascript_syntax_check": true,
+  "final_git_diff_check": true
+}

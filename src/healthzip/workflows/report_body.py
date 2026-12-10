@@ -1,9 +1,11 @@
 """Body observations that can be bound to a report target's original records."""
 
+import json
 from collections import defaultdict
 
 from healthzip.analytics.body_deviations import POLICIES
 from healthzip.science.contracts import canonical_hash, instant
+from healthzip.state_log import ANCHORS, SCALE_VERSION
 
 RELATIONSHIPS = {
     "sleep_stage": "sleep_before_strength",
@@ -11,9 +13,35 @@ RELATIONSHIPS = {
     "hrv_sdnn_ms": "sdnn_before_strength",
     "hrv_rmssd_ms": "rmssd_before_strength",
 }
-VERSION = "report-target-body-1.2.0"
+VERSION = "report-target-body-1.3.0"
+_FATIGUE = "subjective_fatigue"
+_FATIGUE_LABEL = "练前疲劳自评"
+_FATIGUE_PROTOCOL = ("healthzip_pretraining_questionnaire", SCALE_VERSION)
+_FATIGUE_UNIT = "级（0–4）"
+_FATIGUE_TIMING = {"same_period_only": 0, "late_record": 1, "before_training": 2}
 _CONDITIONS = ("exercise_position", "prior_completed_work_sets", "rir", "rir_interval",
                "rpe", "rest_seconds")
+
+
+def _sleep_original(row):
+    refs = row.get("record_refs") or ()
+    if len(refs) != 1 or not refs[0] or row.get("revision") is None:
+        return None
+    return str(refs[0]).removeprefix("strength_set:"), row["revision"]
+
+
+def _sleep_group_fact(groups, relationship):
+    pairs = {(str(row["record_ref"]).removeprefix("strength_set:"), row["revision"], row["exposure_id"])
+             for row in relationship.get("pairs", ()) if row.get("record_ref") and row.get("exposure_id")}
+    if pairs:
+        for group in groups:
+            if group.get("series_id") != relationship.get("series_id"):
+                continue
+            originals = {(*ref, row.get("sleep_episode_id")) for row in group.get("rows", ())
+                         if (ref := _sleep_original(row))}
+            if pairs <= originals:
+                return group.get("fact_id")
+    return None
 
 
 def _record_id(value):
@@ -112,6 +140,77 @@ def _physiology_streams(association, metric, rows, context, revisions):
     return streams
 
 
+def _native_fatigue(row):
+    value = row.get("fatigue")
+    if (row.get("scale_version") != SCALE_VERSION or row.get("temporal_provenance") != "locally_observed"
+            or not (row.get("fingerprint") or "").startswith("state-event:")
+            or isinstance(value, bool) or value not in range(len(ANCHORS))):
+        return False
+    try:
+        return json.loads(row.get("anchors")) == ANCHORS
+    except (TypeError, ValueError):
+        return False
+
+
+def _fatigue_streams(rows, context, subjective):
+    eligible = {row["id"] for row in subjective if _native_fatigue(row)}
+    if not eligible:
+        return {}
+    candidates = defaultdict(list)
+    for session_id, session in (context.get("sessions") or {}).items():
+        if not (start := session.get("training_started_at")):
+            continue
+        started = instant(start)
+        ended = instant(end) if (end := session.get("training_ended_at")) else None
+        for item in session.get("fatigue", ()):
+            ref = item["record_ref"]
+            observed, available = item.get("observed_at"), item.get("available_at")
+            if ref not in eligible or item.get("source_revision_id") is None or not observed or not available:
+                continue
+            observed_at, available_at = instant(observed), instant(available)
+            if available_at < observed_at:
+                continue
+            if observed_at < started:
+                # A rating first recorded after the session started stays late.
+                rank = (1, started - observed_at)
+                timing = "before_training" if available_at <= started else "late_record"
+            else:
+                # A rating observed during a workout belongs with that workout.
+                # Other post-start ratings are same-day context if no later workout starts.
+                rank = (0 if ended is None or observed_at <= ended else 2, observed_at - started)
+                timing = "same_period_only"
+            candidates[ref].append((rank, str(session_id), start, observed_at, item, timing))
+
+    by_session = defaultdict(list)
+    for choices in candidates.values():
+        rank = min(choice[0] for choice in choices)
+        nearest = [choice for choice in choices if choice[0] == rank]
+        if len(nearest) == 1:
+            _, session, start, observed, item, timing = nearest[0]
+            by_session[session].append(((_FATIGUE_TIMING[timing], observed), start, item, timing))
+
+    matched = {}
+    for session, choices in by_session.items():
+        best = max(choice[0] for choice in choices)
+        latest = [choice[1:] for choice in choices if choice[0] == best]
+        if len(latest) == 1:
+            matched[session] = latest[0]
+
+    streams = defaultdict(dict)
+    for row in rows.values():
+        if row.get("unit") != "repetitions" or row.get("revision") is None:
+            continue
+        if not (binding := matched.get(str(row["session_id"]))):
+            continue
+        start, item, timing = binding
+        ref = f"subjective_log:{item['record_ref']}"
+        pair = _paired(row, value=int(item["value"]), unit=_FATIGUE_UNIT, observed_at=item["observed_at"],
+            available_at=item["available_at"], timing=timing, refs=[ref], revisions=[item["source_revision_id"]],
+            exposure_id=ref, training_start=start)
+        streams[(row["series_id"], _FATIGUE_PROTOCOL)][pair["pair_id"]] = pair
+    return streams
+
+
 def _one_per_session(pairs):
     by_session = defaultdict(list)
     for pair in pairs:
@@ -132,8 +231,15 @@ def _associations(metric, pairs, deviation_index):
         if not _compatible(first, latest):
             continue
         outcome = latest["outcome"] - first["outcome"]
-        exposure = latest["value"] - first["value"]
-        if metric == "sleep_stage":
+        if metric == _FATIGUE:
+            if latest["value"] > first["value"]:
+                relation = ("higher_fatigue_and_lower_repetitions" if outcome < 0
+                            else "higher_fatigue_without_lower_repetitions")
+                (supporting if outcome < 0 else contrary).append((first, latest, relation))
+            elif latest["value"] == first["value"] and outcome < 0:
+                contrary.append((first, latest, "same_fatigue_with_lower_repetitions"))
+        elif metric == "sleep_stage":
+            exposure = latest["value"] - first["value"]
             if exposure < 0 and outcome < 0:
                 supporting.append((first, latest, "shorter_sleep_and_lower_repetitions"))
             if exposure < 0 and outcome >= 0:
@@ -161,12 +267,19 @@ def unchanged_sleep_duration_reading(sessions, nights, minutes, exercise, first,
 
 
 def _statement(metric, pairs, count, session_count, supporting, contrary):
-    label = POLICIES[metric].label
+    label = _FATIGUE_LABEL if metric == _FATIGUE else POLICIES[metric].label
     if not pairs:
         return f"这组训练缺少可比的前置{label}记录。"
     previsible = [row for row in pairs if row["timing"] == "before_training"]
+    later = ""
+    if metric == _FATIGUE:
+        timings = {row["timing"] for row in pairs}
+        if "same_period_only" in timings:
+            later += "开练时或之后填写的疲劳自评仅作同期背景。"
+        if "late_record" in timings:
+            later += "开练后才可见的疲劳自评仅作回顾背景。"
     if not previsible:
-        return f"{label}有同期或事后才可见的记录，练前配对依据不足。"
+        return later or f"{label}有同期或事后才可见的记录，练前配对依据不足。"
     first, last = previsible[0], previsible[-1]
     if metric == "sleep_stage":
         sleep_values = {row["value"] for row in previsible}
@@ -190,6 +303,17 @@ def _statement(metric, pairs, count, session_count, supporting, contrary):
             return prefix + f"有{observed}的对照。"
         return prefix + "这些配对还难以区分次数变化的解释。"
     prefix = f"{first['exercise']}有 {session_count} 场可核对练前{label}。"
+    if metric == _FATIGUE:
+        contrasts = {
+            "higher_fatigue_without_lower_repetitions": "疲劳自评较高时次数未减少",
+            "same_fatigue_with_lower_repetitions": "疲劳自评相同但次数减少",
+        }
+        if supporting:
+            prefix += "有疲劳自评较高时次数较少的配对。"
+        if contrary:
+            outcomes = "、".join(contrasts[reason] for reason in dict.fromkeys(row[2] for row in contrary))
+            prefix += f"也有{outcomes}的对照。" if supporting else f"有{outcomes}的对照。"
+        return prefix + ("这些自评和次数可一并复查。" if supporting or contrary else "现有配对还难以解释次数变化。") + later
     if supporting and contrary:
         return prefix + "指标偏离时，有实绩变化，也有实绩保持的对照。"
     if supporting:
@@ -279,5 +403,9 @@ def target_body_relationships(multi_period, current_rows):
             pairs = list(values.values())
             index = _deviation_index(multi_period.get("body_deviations", {}), pairs) if metric != "sleep_stage" else {}
             result.append(_frozen_fact(metric, series_id, protocol, pairs, association, explanation, index))
-    return sorted(result, key=lambda row: (list(RELATIONSHIPS).index(row["metric"]),
+    for (series_id, protocol), pairs in _fatigue_streams(
+            rows, context, multi_period.get("raw_subjective_records", ())).items():
+        result.append(_frozen_fact(_FATIGUE, series_id, protocol, pairs.values(), {}, {}, {}))
+    metrics = [*RELATIONSHIPS, _FATIGUE]
+    return sorted(result, key=lambda row: (metrics.index(row["metric"]),
                   -row["session_count"], -len(row["counterexamples"]), -len(row["supporting"]), row["fact_id"]))

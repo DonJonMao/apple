@@ -1,0 +1,81 @@
+{
+  "scope": "complete-data report corrections; isolated source snapshot with exact-node reconciliation",
+  "baseline_commit": "8e247f3a379613f1a88780357b651d45954105f2",
+  "report_version": "joint-period-report-4.18.0",
+  "summary_version": "coach-summary-7",
+  "body_version": "coach-body-3",
+  "collected": 3438,
+  "passed": 3438,
+  "failed": 0,
+  "errors": 0,
+  "skipped": 0,
+  "test_files": 262,
+  "initial_suite_seconds": 329.92,
+  "isolated_shards": 12,
+  "all_test_nodes_passed": true,
+  "tested_nodes_equal_collection": true,
+  "shard_node_intersection_empty": true,
+  "source_test_files": 625,
+  "source_test_inventory_sha256": "f050d6dd9de57a0c94c655fa24bc5d6c84796c2d27d132a58a6089b7de7cfe29",
+  "current_source_matches_tested_snapshot": true,
+  "initial_failure_count": 4,
+  "snapshot_input_correction": {
+    "reason": "validation snapshot excluded three tracked v171_phase1 governance artifact inputs; production source/tests unchanged",
+    "files": [
+      {
+        "path": "artifacts/v171_phase1/mapping_contract.schema.json",
+        "sha256": "ae65da72568b6c05ed98e3c401f525e3b7571c3b10c77bb2b22adadea57f0f21",
+        "bytes": 6236,
+        "git_tracked": true
+      },
+      {
+        "path": "artifacts/v171_phase1/candidate_mapping_dossiers.csv",
+        "sha256": "794bb7fab9c477518cf85f532976663f6b5bd6ccd405353be913697d3a155b2b",
+        "bytes": 53454,
+        "git_tracked": true
+      },
+      {
+        "path": "artifacts/v171_phase1/rights_aware_evidence_matrix.csv",
+        "sha256": "4164bede67e91797ba86a9b4d377780d5d15dd46277b54bacb8207ff1f4158ee",
+        "bytes": 4171,
+        "git_tracked": true
+      }
+    ],
+    "initial_failure_log": "shard-09/pytest.log",
+    "rerun_scope": "entire shard-09 exact original 287 node ids"
+  },
+  "test_assertion_update": {
+    "scope": "test assertion updates only; production code and report artifacts unchanged",
+    "file": "tests/integration/test_report_body_redesign.py",
+    "before_sha256": "350a810390b632dbad48461d8bba922220b06aa62c2f8ba0e31ec22356d9b2f7",
+    "after_sha256": "5733ed7841a54792c2fd32c506cb520d2bd8109758f80daa9d66fce0d8d12773",
+    "test_count_in_module": 20,
+    "all_module_tests_in_retried_shard": true,
+    "retry_scope": "all20 exact changed-module nodes; all267 remaining shard03 nodes unchanged and previously passed",
+    "reason": "assert readable concise body text while guarding exact frozen23day baseline reference and all3weight observations/revisions"
+  },
+  "reruns": [
+    {
+      "scope": "all287 nodes of shard09 after adding tracked governance inputs",
+      "passed": 287,
+      "seconds": 66.5
+    },
+    {
+      "scope": "exact20 changed-module nodes of shard03; untouched267 passed in initial run",
+      "passed": 20,
+      "seconds": 22.36,
+      "xml_case_identity_sets_equal": true
+    }
+  ],
+  "checks": {
+    "ruff": {
+      "exit_code": 0,
+      "output": "All checks passed!\n"
+    },
+    "git_diff_check": {
+      "exit_code": 0,
+      "output": ""
+    }
+  },
+  "scientific_status": "software verification on synthetic fixtures; no real-world validity claim"
+}

@@ -1,0 +1,367 @@
+{
+  "synthetic_only": true,
+  "model_response": "controlled_fixture_no_network",
+  "cutoff_time": "2026-12-10T23:50:00+08:00",
+  "unchanged_training_originals": {
+    "psa.ex.dumbbell_incline_press": {
+      "series_id": "5cbc03a7f879aaac9b9ec64cfcf85ecd19909fa2edd577e33b3eed4770d07f5d",
+      "position": 1,
+      "load": 20.0,
+      "load_basis": "per_dumbbell_kg",
+      "originals": [
+        {
+          "date": "2026-12-02",
+          "session_id": 1,
+          "record_id": "5e5e731f-286c-55ce-98ae-f706f32ab066",
+          "revision": 2,
+          "value": 10.0,
+          "recorded_unit": "kg"
+        },
+        {
+          "date": "2026-12-04",
+          "session_id": 2,
+          "record_id": "9c339503-b7cf-580f-8c8e-a42be3c449e8",
+          "revision": 2,
+          "value": 8.0,
+          "recorded_unit": "kg"
+        },
+        {
+          "date": "2026-12-07",
+          "session_id": 3,
+          "record_id": "478bb0e3-0533-57a5-add0-d67c41ee53ad",
+          "revision": 2,
+          "value": 7.0,
+          "recorded_unit": "kg"
+        },
+        {
+          "date": "2026-12-09",
+          "session_id": 4,
+          "record_id": "e46e94c6-bf2d-59ed-97fc-ca61828cd249",
+          "revision": 2,
+          "value": 6.0,
+          "recorded_unit": "kg"
+        }
+      ]
+    },
+    "psa.ex.barbell_bench_press": {
+      "series_id": "4a78cc2c3ff27cb73c1278723c8110e40d85be9222ff36bf41e6399a55c1ba95",
+      "position": 1,
+      "load": 60.0,
+      "load_basis": "external_total_kg",
+      "originals": [
+        {
+          "date": "2026-12-02",
+          "session_id": 1,
+          "record_id": "ad13f6da-a8e4-55e9-8140-5337bd1f418a",
+          "revision": 2,
+          "value": 11.0,
+          "recorded_unit": "kg"
+        },
+        {
+          "date": "2026-12-04",
+          "session_id": 2,
+          "record_id": "c0ac2f96-2209-5e55-a9f3-7136c70740fb",
+          "revision": 2,
+          "value": 8.0,
+          "recorded_unit": "kg"
+        },
+        {
+          "date": "2026-12-07",
+          "session_id": 3,
+          "record_id": "5e3413e4-9dfb-5dc5-821d-aabf46b02afa",
+          "revision": 2,
+          "value": 7.0,
+          "recorded_unit": "kg"
+        },
+        {
+          "date": "2026-12-09",
+          "session_id": 4,
+          "record_id": "01ad7bd9-f2ab-51a0-b788-9fc6fb9140c8",
+          "revision": 2,
+          "value": 6.0,
+          "recorded_unit": "kg"
+        }
+      ]
+    },
+    "psa.ex.cable_chest_fly": {
+      "series_id": "17059ec0fc5afd6a28c4c816177321666bb75e180e2c433c60d41792793a0c2b",
+      "position": 1,
+      "load": 4.0,
+      "load_basis": "machine_setting",
+      "originals": [
+        {
+          "date": "2026-12-02",
+          "session_id": 1,
+          "record_id": "87c9b775-fdcd-5601-b5ab-248ba40f565a",
+          "revision": 2,
+          "value": 12.0,
+          "recorded_unit": "level"
+        },
+        {
+          "date": "2026-12-04",
+          "session_id": 2,
+          "record_id": "90c4914d-ca96-58b4-9d91-b8a546e40d20",
+          "revision": 2,
+          "value": 12.0,
+          "recorded_unit": "level"
+        },
+        {
+          "date": "2026-12-07",
+          "session_id": 3,
+          "record_id": "aebb1a95-aa22-5b9d-a73c-f319338ad29c",
+          "revision": 2,
+          "value": 12.0,
+          "recorded_unit": "level"
+        },
+        {
+          "date": "2026-12-09",
+          "session_id": 4,
+          "record_id": "bedb8e35-5538-55bd-8232-eb6475ef9439",
+          "revision": 2,
+          "value": 12.0,
+          "recorded_unit": "level"
+        }
+      ]
+    }
+  },
+  "baseline_import": {
+    "first_night_end_date": "2026-11-04",
+    "last_night_end_date": "2026-12-01",
+    "nights": 28,
+    "repeating_minutes": [
+      475,
+      480,
+      480,
+      485
+    ]
+  },
+  "scenarios": {
+    "slightly-shorter": {
+      "report_id": "75a487ffa07815a2ff5acbe3060e8036cc1e93feb858f9e34252e22b93564eb9",
+      "summary_version": "coach-summary-5",
+      "sleep_minutes": [
+        475,
+        475,
+        475,
+        475
+      ],
+      "sleep_evaluations": [
+        {
+          "date": "2026-12-02",
+          "value": 475.0,
+          "reference_center": 480.0,
+          "reference_interval": [
+            468.8805,
+            491.1195
+          ],
+          "reference_valid_days": 28,
+          "difference_from_reference_center": -5.0,
+          "status": "within_range",
+          "direction": "within_range"
+        },
+        {
+          "date": "2026-12-04",
+          "value": 475.0,
+          "reference_center": 480.0,
+          "reference_interval": [
+            457.761,
+            502.239
+          ],
+          "reference_valid_days": 27,
+          "difference_from_reference_center": -5.0,
+          "status": "within_range",
+          "direction": "within_range"
+        },
+        {
+          "date": "2026-12-07",
+          "value": 475.0,
+          "reference_center": 480.0,
+          "reference_interval": [
+            457.761,
+            502.239
+          ],
+          "reference_valid_days": 25,
+          "difference_from_reference_center": -5.0,
+          "status": "within_range",
+          "direction": "within_range"
+        },
+        {
+          "date": "2026-12-09",
+          "value": 475.0,
+          "reference_center": 480.0,
+          "reference_interval": [
+            457.761,
+            502.239
+          ],
+          "reference_valid_days": 24,
+          "difference_from_reference_center": -5.0,
+          "status": "within_range",
+          "direction": "within_range"
+        }
+      ],
+      "body_state": "counterexample",
+      "body_reading": [
+        "4 场可配训练对应 4 个不同夜晚，练前主睡眠均为 7.91667 小时。杠铃平板卧推同组位从 11 次到 6 次。「这几晚越睡越少」的解释没有得到这些记录支持。睡眠质量和恢复状态尚无法判断。"
+      ],
+      "body_signals": [],
+      "brief_sha256": "6819836436b82b6ae610baf0fcc4dd8e3a780a46a5036edb8ef9440a8238f956",
+      "full_sha256": "f8c988940d9db27e58a0ff4eb2885d58f8ab1d169194ccdeadb2b6d957690bef"
+    },
+    "consistently-short": {
+      "report_id": "ee7314d99925bd5134847e42e05f6cc97ea389d69370813e444d3d43d665b45b",
+      "summary_version": "coach-summary-5",
+      "sleep_minutes": [
+        450,
+        450,
+        450,
+        450
+      ],
+      "sleep_evaluations": [
+        {
+          "date": "2026-12-02",
+          "value": 450.0,
+          "reference_center": 480.0,
+          "reference_interval": [
+            468.8805,
+            491.1195
+          ],
+          "reference_valid_days": 28,
+          "difference_from_reference_center": -30.0,
+          "status": "outside_range",
+          "direction": "lower"
+        },
+        {
+          "date": "2026-12-04",
+          "value": 450.0,
+          "reference_center": 480.0,
+          "reference_interval": [
+            457.761,
+            502.239
+          ],
+          "reference_valid_days": 27,
+          "difference_from_reference_center": -30.0,
+          "status": "outside_range",
+          "direction": "lower"
+        },
+        {
+          "date": "2026-12-07",
+          "value": 450.0,
+          "reference_center": 480.0,
+          "reference_interval": [
+            457.761,
+            502.239
+          ],
+          "reference_valid_days": 25,
+          "difference_from_reference_center": -30.0,
+          "status": "outside_range",
+          "direction": "lower"
+        },
+        {
+          "date": "2026-12-09",
+          "value": 450.0,
+          "reference_center": 480.0,
+          "reference_interval": [
+            457.761,
+            502.239
+          ],
+          "reference_valid_days": 24,
+          "difference_from_reference_center": -30.0,
+          "status": "outside_range",
+          "direction": "lower"
+        }
+      ],
+      "body_state": "counterexample",
+      "body_reading": [
+        "4 场可配训练对应 4 个不同夜晚，练前主睡眠均为 7.5 小时。杠铃平板卧推同组位从 11 次到 6 次。「这几晚越睡越少」的解释没有得到这些记录支持。睡眠质量和恢复状态尚无法判断。"
+      ],
+      "body_signals": [
+        "主睡眠 450 分钟，比个人参照中位数低 30 分钟。通常范围 457.761–502.239 分钟（前序 24 个有效日），3 天内有 2 天偏离。保持原设备、协议与测量时段，核对后续记录。"
+      ],
+      "brief_sha256": "600c9bf5fc5efd05d2175f662e64239398bee17377099232e121ae7d1bfa1972",
+      "full_sha256": "715004db75cf72d395b80eb5e50d936cec1a56df8093ce1995a85ff60c8dae86"
+    },
+    "varying-shorter": {
+      "report_id": "616c1d8a71fe06be631947e01512b6a829569a97d24507c11f704e1b03e3e053",
+      "summary_version": "coach-summary-5",
+      "sleep_minutes": [
+        475,
+        450,
+        450,
+        440
+      ],
+      "sleep_evaluations": [
+        {
+          "date": "2026-12-02",
+          "value": 475.0,
+          "reference_center": 480.0,
+          "reference_interval": [
+            468.8805,
+            491.1195
+          ],
+          "reference_valid_days": 28,
+          "difference_from_reference_center": -5.0,
+          "status": "within_range",
+          "direction": "within_range"
+        },
+        {
+          "date": "2026-12-04",
+          "value": 450.0,
+          "reference_center": 480.0,
+          "reference_interval": [
+            457.761,
+            502.239
+          ],
+          "reference_valid_days": 27,
+          "difference_from_reference_center": -30.0,
+          "status": "outside_range",
+          "direction": "lower"
+        },
+        {
+          "date": "2026-12-07",
+          "value": 450.0,
+          "reference_center": 480.0,
+          "reference_interval": [
+            457.761,
+            502.239
+          ],
+          "reference_valid_days": 25,
+          "difference_from_reference_center": -30.0,
+          "status": "outside_range",
+          "direction": "lower"
+        },
+        {
+          "date": "2026-12-09",
+          "value": 440.0,
+          "reference_center": 480.0,
+          "reference_interval": [
+            457.761,
+            502.239
+          ],
+          "reference_valid_days": 24,
+          "difference_from_reference_center": -40.0,
+          "status": "outside_range",
+          "direction": "lower"
+        }
+      ],
+      "body_state": "supported_with_counterexample",
+      "body_reading": [
+        "可核对 4 场配对，来自 4 个夜晚。2026-12-02 主睡眠 7.91667 小时，2026-12-04 主睡眠 7.5 小时。杠铃平板卧推同组位实绩从 11 到 8 次。另有可核对的反例。2026-12-04 主睡眠 7.5 小时，2026-12-07 主睡眠 7.5 小时。杠铃平板卧推同组位实绩从 8 到 7 次。现有配对不足以确认个人原因。"
+      ],
+      "body_signals": [
+        "主睡眠 440 分钟，比个人参照中位数低 40 分钟。通常范围 457.761–502.239 分钟（前序 24 个有效日），3 天内有 2 天偏离。保持原设备、协议与测量时段，核对后续记录。"
+      ],
+      "brief_sha256": "e09991b370c8245a5b824dad19892ea2902ff3470ef50f0d41cfd6d4e08caf70",
+      "full_sha256": "2f24bbc0d30efb4b6755f2089a1c5b5518a3fb523c67942faae034adca140a52"
+    }
+  },
+  "browser_verification": {
+    "scenario": "consistently-short",
+    "chromium": "159.0.8154.6",
+    "viewport": [
+      390,
+      844
+    ],
+    "same_body_statements_as_markdown": true,
+    "brief_and_full_downloads_match": true
+  }
+}

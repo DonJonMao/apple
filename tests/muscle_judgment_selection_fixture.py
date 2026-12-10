@@ -100,7 +100,7 @@ def _allows_item(rule, evidence):
 
 
 def controlled_selection_response(request, *, direction="improving", confidence="moderate", action=None,
-                                  mode="valid", candidate=None):
+                                  mode="valid", candidate=None, primary_exercise=None):
     """Supply a controlled response for the same browser paths as the prose fixture."""
     packet = json.loads(request["messages"][1]["content"])
     case, sources = packet["case"], packet["sources"]
@@ -153,7 +153,10 @@ def controlled_selection_response(request, *, direction="improving", confidence=
             (row, shape) for row in supports
             for shape in evidence_shapes if _allows_item(shape["properties"]["primary"], evidence(row, "support"))
         ]
-        primary, shape = next((pair for pair in permitted if pair[0] != counter), permitted[0])
+        allowed_primary = (permitted if primary_exercise is None else
+                           [pair for pair in permitted if pair[0].exercise == primary_exercise and
+                            pair[0].pattern == expected])
+        primary, shape = next((pair for pair in allowed_primary if pair[0] != counter), allowed_primary[0])
         if primary == counter:
             counter = None
         secondary = shape["properties"]["secondary"]

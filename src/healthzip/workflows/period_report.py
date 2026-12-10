@@ -38,7 +38,7 @@ BODY = ("STATE-SLEEP-MAIN", "STATE-SLEEP-24H", "STATE-SLEEP-COVERAGE", "STATE-SL
         "ENERGY-RECORD-COVERAGE", "ENERGY-IDENTIFIABILITY")
 
 
-REPORT_VERSION = "joint-period-report-4.15.2"
+REPORT_VERSION = "joint-period-report-4.18.0"
 DAY_REPORT_VERSION = "joint-period-report-4.12.0"
 
 
@@ -186,7 +186,11 @@ def create_report(repo, analysis, *, period, knowledge_root=".local/knowledge", 
     from healthzip.knowledge.metric_retrieval import RETRIEVAL_VERSION
     from healthzip.knowledge.topics import ANSWER_NEEDS_VERSION
 
+    from .monthly_observation import latest_monthly_observation
     from .multi_period import VERSION as MULTI_PERIOD_VERSION
+
+    prior_observation = (latest_monthly_observation(repo, cutoff_time=analysis["cutoff_time"],
+        timezone_name=analysis["timezone"], context_id=context_id) if period != "day" else None)
     version = DAY_REPORT_VERSION if period == "day" else REPORT_VERSION
     key = {"version": version, "period": period, "display_count": display_count, "report_date": report_date,
            "selection": fields, "inputs": before,
@@ -194,7 +198,8 @@ def create_report(repo, analysis, *, period, knowledge_root=".local/knowledge", 
            "knowledge": knowledge_before, "cycle_enabled": cycle_enabled,
            "question_algorithm": QUESTION_VERSION, "question_guidance": GUIDANCE_VERSION,
            "evidence_retrieval": RETRIEVAL_VERSION, "question_answer_needs": ANSWER_NEEDS_VERSION,
-           "body_deviation_algorithm": BODY_DEVIATION_VERSION, "multi_period_algorithm": MULTI_PERIOD_VERSION}
+           "body_deviation_algorithm": BODY_DEVIATION_VERSION, "multi_period_algorithm": MULTI_PERIOD_VERSION,
+           **({"prior_observation_report": prior_observation["report_id"]} if prior_observation else {})}
     published_id = None
 
     def inputs_current(*, for_judgment=False):
@@ -261,6 +266,7 @@ def create_report(repo, analysis, *, period, knowledge_root=".local/knowledge", 
             payload, text, temporarily_unavailable = _assemble(
                 repo, analysis, period, knowledge_root, before, knowledge_before, notify, cycle_enabled, display_count,
                 report_date=report_date, judgment_request=judgment_request, fact_preview=fact_preview,
+                prior_observation=prior_observation,
                 judgment_inputs_current=lambda: inputs_current(for_judgment=True))
         published_id, result = publish(text, payload=payload)
         if temporarily_unavailable:
@@ -322,7 +328,8 @@ def _report_attribution_guard(repo, cutoff, observed_ids, captured, revision):
 
 
 def _assemble(repo, analysis, period, knowledge_root, before, knowledge_before, notify, cycle_enabled, display_count,
-              *, report_date=None, judgment_request=None, judgment_inputs_current=lambda: True, fact_preview=None):
+              *, report_date=None, judgment_request=None, judgment_inputs_current=lambda: True, fact_preview=None,
+              prior_observation=None):
     context_id = (analysis.get("selection_context") or {}).get("workflow_context_id")
     notify("读取本期事实")
     selected_context = dict(analysis.get("selection_context") or {})
@@ -373,6 +380,11 @@ def _assemble(repo, analysis, period, knowledge_root, before, knowledge_before, 
         from healthzip.analytics.muscle_judgment import prepare_report_judgments
 
         from .coach_summary import build_coach_summary
+        from .monthly_observation import (
+            observation_baseline_history,
+            report_observation_strength,
+            resolve_monthly_observation,
+        )
         from .muscle_judgment import run_muscle_judgments
 
         cases, observed_ids = prepare_report_judgments(
@@ -396,6 +408,15 @@ def _assemble(repo, analysis, period, knowledge_root, before, knowledge_before, 
                 selection=selected_context, case_is_current=attribution_current)
         payload["multi_period"] = multi_period
         payload["coach_summary"] = build_coach_summary(payload)
+        if prior_observation:
+            service = TrainingService(repo, initialize=False)
+            history = observation_baseline_history(service, prior_observation, cutoff_time=current["cutoff_time"])
+            strength = report_observation_strength(service, prior_observation, multi_period,
+                                                   cutoff_time=current["cutoff_time"])
+            update = resolve_monthly_observation(prior_observation, strength,
+                cutoff_time=current["cutoff_time"], history=history)
+            if update is not None:
+                payload["coach_summary"]["observation_update"] = update
     from healthzip.knowledge.claim_status import frozen_claim_references
     payload["current_claim_refs"] = frozen_claim_references(questions=questions, runs=())
     attached, help_items = _report_source_bindings(payload)
@@ -1186,6 +1207,7 @@ def render_report(repo, report, *, runs=None):
         return render_question_report(repo, report, runs=runs)
     from healthzip.analytics.display_format import local_timestamp
 
+    from .coach_summary import next_observation_lines, summary_markdown
     from .muscle_judgment_reading import export_lines
 
     current, multi = report["current"], report["multi_period"]
@@ -1193,13 +1215,19 @@ def render_report(repo, report, *, runs=None):
     window = multi.get("window") or {}
     questions = report.get("questions", [])
     source_bindings, help_items = _report_source_bindings(report)
+    coach = report.get("coach_summary") or {}
+    actual_reading = "track_facts" in coach
     lines = ["# 身体与力量联合" + ("周报" if report["period"] == "week" else "月报"), "",
         f"本期 {local_timestamp(current['window_start'], zone)} 至 {local_timestamp(current['cutoff_time'], zone)}（结束时刻不含，{zone}）。",
         f"显示近 {window.get('display_count', 8 if report['period'] == 'week' else 6)} 个日历{'周' if report['period'] == 'week' else '月'}，含本期；"
         f"实际范围 {local_timestamp(window.get('start', current['window_start']), zone)} 至 {local_timestamp(window.get('end', current['window_end']), zone)}。",
         "本期是否完整及各期可观察天数按所列日期判断；缺记录不填零，变化不自动归因于训练。"]
-    lines.extend(export_lines(report.get("muscle_judgments", ())))
     lines += ["", "## " + REPORT_SECTIONS[0], ""]
+    if actual_reading:
+        brief = summary_markdown(coach, None, include_next=False).splitlines()[1:]
+        lines.extend("#" + line if line.startswith("## ") else line for line in brief)
+        lines.extend(["", "### 训练与身体证据"])
+    lines.extend(export_lines(report.get("muscle_judgments", ())))
     findings = multi.get("findings") or ["本期可比记录不足；以下保留已有的实际日期、数值与覆盖。"]
     lines.extend("- " + str(text) for text in findings)
     training_summary = multi.get("training_report_summary") or {}
@@ -1259,9 +1287,14 @@ def render_report(repo, report, *, runs=None):
     evidence_states = {q.get("evidence", {}).get("status") for q in questions}
     if evidence_states & {"not_configured", "service_failure", "no_applicable_sources", "conflicting", "partial_conflict"}:
         lines.append("部分问题未取得当前适用且可用的已审核资料；实际记录、比较及缺失配对仍保留。撤销、冲突与未命中原因见冻结依据，不能据此补推个人原因。")
+    evidence_followup = "本项对应上述实际记录；页面可直接打开这些冻结场次，原组引用保留于明细。"
+    if actual_reading and coach.get("next_observation") and (multi.get("focus_fact") or {}).get("fact_id"):
+        lines.append(evidence_followup)
     lines += ["", "## " + REPORT_SECTIONS[4], ""]
-    primary = (report.get("coach_summary") or {}).get("primary_action")
-    if primary and primary["role"] == "signed":
+    primary = coach.get("primary_action")
+    if actual_reading and (details := next_observation_lines(coach)[1]):
+        lines.extend(details)
+    elif primary and primary["role"] == "signed":
         if preparation := primary.get("body_guidance") or primary.get("body_preparation"):
             lines.append(preparation)
         lines.append("签发行动及其依据列于部位表现研判。")
@@ -1270,7 +1303,7 @@ def render_report(repo, report, *, runs=None):
         if not report.get("coach_summary") and training_summary.get("focus"):
             lines.append(training_summary["focus"])
         if (multi.get("focus_fact") or {}).get("fact_id"):
-            lines.append("本项对应上述实际记录；页面可直接打开这些冻结场次，原组引用保留于明细。")
+            lines.append(evidence_followup)
     lines.extend("- " + str(text) for text in multi.get("limitations", []))
     lines += ["", "后续周报和月报直接使用新增实际数据；这条关注不创建任务，也不要求打卡。",
         "原始组、来源修订、完整问题与适用依据保存在冻结明细；再次生成另存独立版本，后续更正不会改写此正文。"]

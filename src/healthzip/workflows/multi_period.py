@@ -466,9 +466,8 @@ def common_context(strength, episodes, subjective, timezone_name, *, body=(), se
     for event in episodes:
         sleep_by_day[event["date"]].append(event)
     for row in subjective:
-        day = row.get("day")
-        if not day and row.get("observed_at"):
-            day = instant(row["observed_at"]).astimezone(zone).date().isoformat()
+        observed = row.get("observed_at")
+        day = instant(observed).astimezone(zone).date().isoformat() if observed else row.get("day")
         fatigue_by_day[day].append(row)
     for series in body:
         if series["metric"] not in {"resting_heart_rate_bpm", "hrv_sdnn_ms"}:
@@ -504,6 +503,7 @@ def common_context(strength, episodes, subjective, timezone_name, *, body=(), se
             for k, v in source_events.items()]
         fatigue = [{"record_ref": r["id"], "value": r.get("fatigue"),
             "observed_at": r.get("observed_at"), "available_at": r.get("available_at"),
+            **({"source_revision_id": r["source_revision_id"]} if r.get("source_revision_id") is not None else {}),
             "known_before_training": known_before(r.get("observed_at"), r.get("available_at"), started)}
             for r in fatigue_by_day.get(day, [])]
         physiology = []
@@ -633,7 +633,7 @@ def build_multi_period(repo, current, *, period, display_count=None, knowledge_r
     sources = current.get("source_filter") or current.get("selection_context", {}).get("source_filter") or ()
     rows = []
     for table in ("health_sample", "body_measurement"):
-        rows.extend(_rows(repo, table, tuple(METRIC_CATALOG), start - timedelta(days=2), end, cutoff, sources,
+        rows.extend(_rows(repo, table, (*METRIC_CATALOG, "hrv_rmssd_ms"), start - timedelta(days=2), end, cutoff, sources,
                           include_revision_ids=True))
     workouts = (_rows(repo, "workout", None, start - timedelta(days=2), end, cutoff, ())
         if any(r.get("canonical_type") == "heart_rate_bpm" for r in rows) else [])

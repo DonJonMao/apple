@@ -1,0 +1,484 @@
+{
+  "synthetic_only": true,
+  "model_calls": 0,
+  "network_calls": 0,
+  "generation": "production_create_report_offline_no_judgment_request_no_mocked_model",
+  "variant": "all-body-usual",
+  "stage": "final",
+  "report_id": "7ab6c04f904ceb0846510971ebc79f2ed1ddd18c0eec708c14548f8aa9c4dd2b",
+  "report_version": "joint-period-report-4.18.0",
+  "summary_version": "coach-summary-7",
+  "cutoff": "2026-12-10T23:50:00+08:00",
+  "timezone": "Asia/Shanghai",
+  "baseline_days": 28,
+  "current_body_days": 10,
+  "training_sessions": 4,
+  "current_work_sets": 36,
+  "body_state": {
+    "metrics": {
+      "body_mass_kg": {
+        "background_facts": [
+          {
+            "basis": "same_window_parallel",
+            "fact_id": "body-training:19f819005782026cd3c534943cda3514581760e720f8b0f9a2e0895040c50b2b",
+            "observation_count": 10,
+            "originals": [
+              {
+                "observed_at": "2026-11-30T23:00:00Z",
+                "record_id": "health_sample:173",
+                "revision": 201
+              },
+              {
+                "observed_at": "2026-12-01T23:00:00Z",
+                "record_id": "health_sample:179",
+                "revision": 208
+              },
+              {
+                "observed_at": "2026-12-02T23:00:00Z",
+                "record_id": "health_sample:185",
+                "revision": 215
+              },
+              {
+                "observed_at": "2026-12-03T23:00:00Z",
+                "record_id": "health_sample:191",
+                "revision": 222
+              },
+              {
+                "observed_at": "2026-12-04T23:00:00Z",
+                "record_id": "health_sample:197",
+                "revision": 229
+              },
+              {
+                "observed_at": "2026-12-05T23:00:00Z",
+                "record_id": "health_sample:203",
+                "revision": 236
+              },
+              {
+                "observed_at": "2026-12-06T23:00:00Z",
+                "record_id": "health_sample:209",
+                "revision": 243
+              },
+              {
+                "observed_at": "2026-12-07T23:00:00Z",
+                "record_id": "health_sample:215",
+                "revision": 250
+              },
+              {
+                "observed_at": "2026-12-08T23:00:00Z",
+                "record_id": "health_sample:221",
+                "revision": 257
+              },
+              {
+                "observed_at": "2026-12-09T23:00:00Z",
+                "record_id": "health_sample:227",
+                "revision": 264
+              }
+            ],
+            "relationship_id": "body_mass_alongside_strength",
+            "statement": "体重 10 次同口径记录在 73.8–74.2 之间，首末为 73.9→73.9 kg。",
+            "unit": "kg",
+            "values": [
+              73.9,
+              74.1,
+              73.8,
+              73.9,
+              74.1,
+              74.2,
+              73.9,
+              74.1,
+              73.8,
+              73.9
+            ]
+          }
+        ],
+        "label": "体重",
+        "observation_count": 0,
+        "reasons": [],
+        "record_count": 10,
+        "reference_days": {
+          "outside": 0,
+          "unassessed": 0,
+          "within": 0
+        },
+        "reference_status": "incomplete",
+        "session_count": 0,
+        "status": "background_only"
+      },
+      "hrv_rmssd_ms": {
+        "background_facts": [],
+        "label": "HRV（RMSSD）",
+        "observation_count": 4,
+        "reasons": [],
+        "record_count": 10,
+        "reference_days": {
+          "outside": 0,
+          "unassessed": 0,
+          "within": 10
+        },
+        "reference_status": "all_linked_values_within_range",
+        "session_count": 4,
+        "status": "comparable_no_match"
+      },
+      "hrv_sdnn_ms": {
+        "background_facts": [],
+        "label": "HRV（SDNN）",
+        "observation_count": 4,
+        "reasons": [],
+        "record_count": 10,
+        "reference_days": {
+          "outside": 0,
+          "unassessed": 0,
+          "within": 10
+        },
+        "reference_status": "all_linked_values_within_range",
+        "session_count": 4,
+        "status": "comparable_no_match"
+      },
+      "oxygen_saturation_fraction": {
+        "background_facts": [
+          {
+            "basis": "sleep_interval_timepoint",
+            "fact_id": "body-training:43bc83d10bad7f42866301a8bba59eaa613e2d7a7a68a05631b957b26865f54f",
+            "observation_count": 10,
+            "originals": [
+              {
+                "observed_at": "2026-11-30T21:20:00Z",
+                "record_id": "health_sample:174",
+                "revision": 202
+              },
+              {
+                "observed_at": "2026-12-01T21:20:00Z",
+                "record_id": "health_sample:180",
+                "revision": 209
+              },
+              {
+                "observed_at": "2026-12-02T21:20:00Z",
+                "record_id": "health_sample:186",
+                "revision": 216
+              },
+              {
+                "observed_at": "2026-12-03T21:20:00Z",
+                "record_id": "health_sample:192",
+                "revision": 223
+              },
+              {
+                "observed_at": "2026-12-04T21:20:00Z",
+                "record_id": "health_sample:198",
+                "revision": 230
+              },
+              {
+                "observed_at": "2026-12-05T21:20:00Z",
+                "record_id": "health_sample:204",
+                "revision": 237
+              },
+              {
+                "observed_at": "2026-12-06T21:20:00Z",
+                "record_id": "health_sample:210",
+                "revision": 244
+              },
+              {
+                "observed_at": "2026-12-07T21:20:00Z",
+                "record_id": "health_sample:216",
+                "revision": 251
+              },
+              {
+                "observed_at": "2026-12-08T21:20:00Z",
+                "record_id": "health_sample:222",
+                "revision": 258
+              },
+              {
+                "observed_at": "2026-12-09T21:20:00Z",
+                "record_id": "health_sample:228",
+                "revision": 265
+              }
+            ],
+            "relationship_id": "sleep_interval_spo2",
+            "scope": "recorded_measurement_timepoint",
+            "statement": "睡眠时段内记录的 10 次血氧读数为 97%–99%。",
+            "unit": "%",
+            "values": [
+              97.5,
+              98.5,
+              97.0,
+              97.5,
+              98.5,
+              99.0,
+              97.5,
+              98.5,
+              97.0,
+              97.5
+            ]
+          }
+        ],
+        "label": "血氧饱和度",
+        "observation_count": 0,
+        "reasons": [],
+        "record_count": 10,
+        "reference_days": {
+          "outside": 0,
+          "unassessed": 0,
+          "within": 0
+        },
+        "reference_status": "incomplete",
+        "session_count": 0,
+        "status": "background_only"
+      },
+      "pain": {
+        "background_facts": [
+          {
+            "basis": "recorded_native_categorical_answers",
+            "counts": {
+              "denied": 10,
+              "reported": 0,
+              "unknown": 0
+            },
+            "observation_count": 10,
+            "originals": [
+              {
+                "observed_at": "2026-12-01T17:30:00+08:00",
+                "record_id": "subjective_log:29"
+              },
+              {
+                "observed_at": "2026-12-02T17:30:00+08:00",
+                "record_id": "subjective_log:30"
+              },
+              {
+                "observed_at": "2026-12-03T17:30:00+08:00",
+                "record_id": "subjective_log:31"
+              },
+              {
+                "observed_at": "2026-12-04T17:30:00+08:00",
+                "record_id": "subjective_log:32"
+              },
+              {
+                "observed_at": "2026-12-05T17:30:00+08:00",
+                "record_id": "subjective_log:33"
+              },
+              {
+                "observed_at": "2026-12-06T17:30:00+08:00",
+                "record_id": "subjective_log:34"
+              },
+              {
+                "observed_at": "2026-12-07T17:30:00+08:00",
+                "record_id": "subjective_log:35"
+              },
+              {
+                "observed_at": "2026-12-08T17:30:00+08:00",
+                "record_id": "subjective_log:36"
+              },
+              {
+                "observed_at": "2026-12-09T17:30:00+08:00",
+                "record_id": "subjective_log:37"
+              },
+              {
+                "observed_at": "2026-12-10T17:30:00+08:00",
+                "record_id": "subjective_log:38"
+              }
+            ],
+            "statement": "疼痛自评10 次否认疼痛。"
+          }
+        ],
+        "label": "自评疼痛",
+        "observation_count": 0,
+        "reasons": [],
+        "record_count": 10,
+        "reference_days": {
+          "outside": 0,
+          "unassessed": 0,
+          "within": 0
+        },
+        "reference_status": "incomplete",
+        "session_count": 0,
+        "status": "background_only"
+      },
+      "resting_heart_rate_bpm": {
+        "background_facts": [],
+        "label": "静息心率",
+        "observation_count": 4,
+        "reasons": [],
+        "record_count": 10,
+        "reference_days": {
+          "outside": 0,
+          "unassessed": 0,
+          "within": 10
+        },
+        "reference_status": "all_linked_values_within_range",
+        "session_count": 4,
+        "status": "comparable_no_match"
+      },
+      "sleep_stage": {
+        "background_facts": [],
+        "label": "主睡眠",
+        "observation_count": 4,
+        "reasons": [],
+        "record_count": 10,
+        "reference_days": {
+          "outside": 0,
+          "unassessed": 0,
+          "within": 10
+        },
+        "reference_status": "incomplete",
+        "session_count": 4,
+        "status": "counterexample"
+      },
+      "soreness": {
+        "background_facts": [
+          {
+            "basis": "recorded_native_ordinal_answers",
+            "observation_count": 10,
+            "originals": [
+              {
+                "observed_at": "2026-12-01T17:30:00+08:00",
+                "record_id": "subjective_log:29"
+              },
+              {
+                "observed_at": "2026-12-02T17:30:00+08:00",
+                "record_id": "subjective_log:30"
+              },
+              {
+                "observed_at": "2026-12-03T17:30:00+08:00",
+                "record_id": "subjective_log:31"
+              },
+              {
+                "observed_at": "2026-12-04T17:30:00+08:00",
+                "record_id": "subjective_log:32"
+              },
+              {
+                "observed_at": "2026-12-05T17:30:00+08:00",
+                "record_id": "subjective_log:33"
+              },
+              {
+                "observed_at": "2026-12-06T17:30:00+08:00",
+                "record_id": "subjective_log:34"
+              },
+              {
+                "observed_at": "2026-12-07T17:30:00+08:00",
+                "record_id": "subjective_log:35"
+              },
+              {
+                "observed_at": "2026-12-08T17:30:00+08:00",
+                "record_id": "subjective_log:36"
+              },
+              {
+                "observed_at": "2026-12-09T17:30:00+08:00",
+                "record_id": "subjective_log:37"
+              },
+              {
+                "observed_at": "2026-12-10T17:30:00+08:00",
+                "record_id": "subjective_log:38"
+              }
+            ],
+            "statement": "自评酸痛10 次均为 1 级（0–4）。",
+            "values": [
+              1.0,
+              1.0,
+              1.0,
+              1.0,
+              1.0,
+              1.0,
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          }
+        ],
+        "label": "自评酸痛",
+        "observation_count": 0,
+        "reasons": [],
+        "record_count": 10,
+        "reference_days": {
+          "outside": 0,
+          "unassessed": 0,
+          "within": 0
+        },
+        "reference_status": "incomplete",
+        "session_count": 0,
+        "status": "background_only"
+      },
+      "subjective_fatigue": {
+        "background_facts": [],
+        "label": "练前疲劳自评",
+        "observation_count": 4,
+        "paired_observations": [
+          {
+            "body_observed_at": "2026-12-02T17:30:00+08:00",
+            "date": "2026-12-02",
+            "source_record_refs": [
+              "subjective_log:30"
+            ],
+            "source_revisions": [
+              210
+            ],
+            "value": 1
+          },
+          {
+            "body_observed_at": "2026-12-04T17:30:00+08:00",
+            "date": "2026-12-04",
+            "source_record_refs": [
+              "subjective_log:32"
+            ],
+            "source_revisions": [
+              224
+            ],
+            "value": 1
+          },
+          {
+            "body_observed_at": "2026-12-07T17:30:00+08:00",
+            "date": "2026-12-07",
+            "source_record_refs": [
+              "subjective_log:35"
+            ],
+            "source_revisions": [
+              245
+            ],
+            "value": 1
+          },
+          {
+            "body_observed_at": "2026-12-09T17:30:00+08:00",
+            "date": "2026-12-09",
+            "source_record_refs": [
+              "subjective_log:37"
+            ],
+            "source_revisions": [
+              259
+            ],
+            "value": 1
+          }
+        ],
+        "reasons": [],
+        "record_count": 10,
+        "reference_days": {
+          "outside": 0,
+          "unassessed": 0,
+          "within": 0
+        },
+        "reference_status": "incomplete",
+        "session_count": 4,
+        "status": "counterexample"
+      }
+    },
+    "status": "counterexample",
+    "version": "coach-body-3",
+    "window": {
+      "cutoff_time": "2026-12-10T23:50:00+08:00",
+      "end": "2026-12-10T23:50:00+08:00",
+      "start": "2026-12-01T00:00:00+08:00",
+      "timezone": "Asia/Shanghai"
+    }
+  },
+  "all_training_conditions_recorded_and_agree": true,
+  "prior_training_sessions": 6,
+  "body_pair_count_across_all_original_tracks": 84,
+  "inputs_sha256": "c1f10653268019e511b9e3cd0cd1ea2674e7974f6db466de8f23da89853bea00",
+  "brief_sha256": "8c23837e8f884454dc13015b88c6dfbcfaa3cb6b74de396208a8ce0b5dc20ffa",
+  "full_sha256": "5fd91451fabda0e6bf077544a578937fb617425996b2ff5a0ef99ee3ac29bde1",
+  "source_sha256": {
+    "workflows/coach_summary.py": "e46a1ca36b8c901f4e113c7a637053f2d6c656b139ae7386d9da7a8b5851ceb8",
+    "workflows/coach_body.py": "ed547b080fd2ce2c12a233a8f3ed9dbf5c8b6986155e0c11b6bec01800711ab3",
+    "workflows/coach_training.py": "6685017cabd30ab06c2a4dcb9f5bb2cab53ee92f6081e80c2a342ac66746c434",
+    "workflows/period_report.py": "be4cc955180177c9a9c66005c2eaad2866dce190fb08af9e276599bbd4b15de8",
+    "workflows/report_body.py": "ccb296c49cfae7570043469467501cfb10b508aa33f86efe9d938a68c15935d6",
+    "workflows/coach_practice.py": "79b5fd6ee3751228badf7dc938df378d60bb0b99ae6531133e9369d405f64a43"
+  }
+}

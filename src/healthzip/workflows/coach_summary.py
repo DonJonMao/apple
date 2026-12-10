@@ -3,15 +3,22 @@ from __future__ import annotations
 
 from collections import defaultdict
 from urllib.parse import urlencode
+from zoneinfo import ZoneInfo
 
 from healthzip.analytics.body_deviations import POLICIES
 from healthzip.science.contracts import instant
 
+from .coach_body import body_background
+from .coach_practice import body_practice_context
+from .coach_training import actual_inventory, actual_tracks, membership, training_finding
 from .muscle_judgment_reading import _text, priority_entries, step_reading, unavailable_message
-from .report_body import unchanged_sleep_duration_reading
+from .report_body import _sleep_group_fact, _sleep_original, unchanged_sleep_duration_reading
 from .report_reading import number
 
-VERSION = "coach-summary-4"
+VERSION = "coach-summary-7"
+CONCISE_VERSIONS = {"coach-summary-6", VERSION}
+_TRACK_VERSIONS = {"coach-summary-5", *CONCISE_VERSIONS}
+_LEGACY_VERSION = "coach-summary-4"
 _DIRECTIONS = {"improving": "进步", "stable": "大致持平", "declining": "退步", "indeterminate": "暂难判断"}
 
 
@@ -165,27 +172,6 @@ def _signed_action(entry, observations):
             "would_support": reading["would_support"], "would_weaken": reading["would_weaken"],
             "baseline_record_ref": step.get("baseline_record_ref"), "original": original,
             "series_id": signed_original.get("series_id") or chosen.get("series_id"), "alternative": alternative}
-
-
-def _sleep_original(row):
-    refs = row.get("record_refs") or ()
-    if len(refs) != 1 or not refs[0] or row.get("revision") is None:
-        return None
-    return str(refs[0]).removeprefix("strength_set:"), row["revision"]
-
-
-def _sleep_group_fact(groups, relationship):
-    pairs = {(str(row["record_ref"]).removeprefix("strength_set:"), row["revision"], row["exposure_id"])
-             for row in relationship.get("pairs", ()) if row.get("record_ref") and row.get("exposure_id")}
-    if pairs:
-        for group in groups:
-            if group.get("series_id") != relationship.get("series_id"):
-                continue
-            originals = {(*ref, row.get("sleep_episode_id")) for row in group.get("rows", ())
-                         if (ref := _sleep_original(row))}
-            if pairs <= originals:
-                return group.get("fact_id")
-    return None
 
 
 def _sleep_counterexample(multi, observations, preferred_series=None):
@@ -358,7 +344,7 @@ def _decline_body(multi, tracks, facts, primary):
     return body, list(details.values()), bool(declined and not matched)
 
 
-def build_coach_summary(report):
+def _legacy_coach_summary(report):
     from healthzip.ai.muscle_judgment import judgment_exportable
 
     multi = report["multi_period"]
@@ -388,11 +374,236 @@ def build_coach_summary(report):
         primary["body_guidance"] = "身体状态按当天感受自行调整。"
     unattributed = _observations(multi)[:3] if not parts else []
     declaration = report.get("declaration") or {}
-    return {"version": VERSION, "sessions": training.get("actual_session_count", training.get("completed_sessions", 0)),
+    return {"version": _LEGACY_VERSION, "sessions": training.get("actual_session_count", training.get("completed_sessions", 0)),
             "period": report["period"], "start": (calendar[-1].get("window") or (multi.get("periods") or [{}])[-1]).get("start"),
             "parts": parts, "body": body, "body_details": body_details,
             "body_signals": body_signal_readings(multi.get("body_deviations") or {})[:2],
             "unattributed_facts": [_observation_text(row) for row in unattributed], "primary_action": primary,
+            "declaration_limitation": declaration.get("limitation") if declaration.get("status") else None}
+
+
+def _report_window(report, multi):
+    bounds = (multi.get("periods") or [{}])[-1]
+    source = multi.get("window") or {}
+    return {**{key: bounds.get(key) for key in ("start", "end", "observed_end", "complete")},
+            "cutoff_time": report.get("cutoff_time") or source.get("cutoff_time") or bounds.get("observed_end"),
+            "timezone": bounds.get("timezone") or source.get("timezone") or (report.get("current") or {}).get("timezone")}
+
+
+def _interpretation(entry, tracks, found):
+    if not entry:
+        return "这些工作组保留为动作记录，肌群归属待确认。"
+    if tracks and all(row["target_roles"] == ["indirect"] for row in tracks):
+        return "本期记录只显示该部位间接参与，现有记录不足以判断该部位的表现变化。"
+    if not tracks:
+        return "本期缺少该部位的实际工作组，计划次数未计入。"
+    selected = set(found["track_ids"])
+    context = []
+    groups = defaultdict(list)
+    for row in tracks:
+        groups[row["exercise_id"] or row["exercise"]].append(row)
+    changes = []
+    for rows in groups.values():
+        if len(rows) <= 1:
+            continue
+        labels = []
+        for fields, label in ((('position',), "组位"), (('load', 'load_unit', 'load_basis'), "负荷"),
+                              (('condition_key', 'definition_version'), "器械或动作设置")):
+            if len({tuple(row[key] for key in fields) for row in rows}) > 1:
+                labels.append(label)
+        if labels and any(row["id"] in selected for row in rows):
+            changes.append(f"{rows[0]['exercise']}还有不同{'、'.join(labels)}的记录，各自观察。")
+    context.extend(changes)
+    context.append(f"这些组的完成记录还不足以判断整个{entry.get('target_label') or '部位'}的力量或肌肉体积变化。")
+    return "".join(context)
+
+
+def _scoped_reading(entry, tracks):
+    assessment = entry.get("target_assessment") or {}
+    scope = entry.get("judgment_scope") if entry["status"] == "completed" else "insufficient"
+    direction = assessment.get("scoped_direction", entry.get("direction", "indeterminate"))
+    exercise_ids = assessment.get("exercise_ids") or entry.get("scope_exercise_ids") or []
+    valid = entry["status"] == "completed" and direction in {"improving", "declining", "stable"}
+    wording = ""
+    if valid:
+        change = {"declining": "下降", "improving": "改善", "stable": "大致持平"}[direction]
+        names = list(dict.fromkeys(row["exercise"] for row in tracks if row["exercise_id"] in exercise_ids))
+        if scope == "single_action" and names:
+            wording = f"可比记录支持{names[0]}的表现{change}。"
+        elif scope == "task_class":
+            label = ("胸部推举" if assessment.get("task_class") == "horizontal_press"
+                     else assessment.get("scope_label") or "这类动作")
+            wording = f"本期的可比记录支持{label}表现{change}，范围为{'、'.join(names) or '有可比实绩的同类动作'}。"
+        elif scope == "target_tasks":
+            wording = f"本期可比记录覆盖的{entry['target_label']}相关任务，表现{change}。"
+    return {"status": entry["status"], "scope": scope, "scoped_direction": direction,
+            "overall_direction": assessment.get("direction", "indeterminate"), "exercise_ids": exercise_ids,
+            "task_class": assessment.get("task_class"), "task_class_version": assessment.get("task_class_version"),
+            "reason_code": entry.get("reason_code"), "basis": assessment.get("basis"),
+            "evidence_digest": entry.get("evidence_digest"),
+            "support_record_refs": list(dict.fromkeys(ref for row in entry.get("support", ()) for ref in row["records"])),
+            "method_refs": sorted(entry.get("source_refs") or ()), "reading": wording}
+
+
+def _summary_part(entry, tracks):
+    from healthzip.ai.muscle_judgment import judgment_exportable
+
+    target_id = entry["target_id"] if entry else None
+    target = entry["target_label"] if entry else "其他动作"
+    found, key = training_finding(target_id, tracks)
+    judgment = _scoped_reading(entry, tracks) if entry else None
+    independent = _interpretation(entry, tracks, found)
+    direction = _DIRECTIONS[(judgment or {}).get("overall_direction", "indeterminate")]
+    if entry and not tracks and (entry.get("coverage") or {}).get("in_period", {}).get("sessions") == 0:
+        direction = "本期缺记录"
+    return {"target_id": target_id, "target": target, "direction": direction,
+            "headline": found["headline"], "main_finding": found, "judgment": judgment,
+            "track_ids": [row["id"] for row in tracks], "key_track_ids": key,
+            "tracks": list(dict.fromkeys(row["series_id"] for row in tracks)),
+            "scope": independent,
+            "independent_scope": independent, "signed": bool(entry and entry["status"] == "completed"),
+            "exportable": bool(entry and judgment_exportable(entry))}
+
+
+def _next_observation(part, all_tracks, window, context):
+    finding = part["main_finding"]
+    actions = {}
+    for track_id in finding["track_ids"]:
+        row = all_tracks[track_id]
+        last = row["points"][-1]
+        if (not row["exercise_id"] or row["target_roles"] == ["indirect"] or not last["comparison_eligible"]
+                or last["revision"] is None or row["pattern"] == "unpaired" or last.get("pain_flag")
+                or last.get("quality") in {"restricted", "technique_limited", "invalid", "failed"}):
+            continue
+        actions.setdefault(row["exercise_id"], {"exercise_id": row["exercise_id"], "exercise": row["exercise"],
+            "series_id": row["series_id"], "track_id": track_id, "set_position": row["position"],
+            "unit": row["unit"], "measurement_mode": row["mode"], "baseline": last})
+    if not actions:
+        return None
+    return {"version": "monthly-observation-1", "finding_id": finding["id"], "target_id": part["target_id"],
+            "cutoff_time": window["cutoff_time"], "timezone": window["timezone"],
+            "context_id": context.get("workflow_context_id"), "actions": list(actions.values())}
+
+
+def _join_alternatives(names):
+    return "、".join(names[:-1]) + "或" + names[-1] if len(names) > 1 else names[0]
+
+
+def _condition_change_on_lower_set(tracks, field):
+    readings = []
+    for track in tracks:
+        for before, after in zip(track["points"], track["points"][1:]):
+            left, right = before.get(field), after.get(field)
+            if (left is None or right is None or left == right or before["value"] <= after["value"]
+                    or not before["comparison_eligible"] or not after["comparison_eligible"]
+                    or (field == "rpe" and before["rpe_scale"] != after["rpe_scale"])):
+                continue
+            readings.append((after["occurred_at"], track["exercise"], before, after))
+    if not readings:
+        return None
+    _, exercise, before, after = max(readings, key=lambda row: instant(row[0]))
+    left, right = before[field], after[field]
+    units = {"rest_seconds": " 秒", "rir": " 次", "prior_completed_work_sets": " 组", "rpe": ""}
+    if field == "exercise_position":
+        change = f"从第 {left + 1} 个变为第 {right + 1} 个"
+    else:
+        unit = units[field]
+        change = f"从 {number(left)}{unit}变为 {number(right)}{unit}"
+    return {"exercise": exercise, "date": after["date"], "change": change,
+            "originals": [{key: point[key] for key in ("record_id", "revision")} for point in (before, after)]}
+
+
+def _practice_reading(focus, tracks, *, body_context=None):
+    """Give one useful comparison to make within the next planned workout."""
+    if not focus:
+        return None
+    actions = focus["actions"]
+    names = _join_alternatives([row["exercise"] for row in actions])
+    positions = {action["set_position"] for action in actions}
+    position = next(iter(positions)) if len(positions) == 1 else None
+    groups = f"原第 {position} 组" if position is not None else "各自的比较组"
+    anchor_readings = {f"{number(action['baseline']['value'])} {action['unit']}" for action in actions}
+    if len(anchor_readings) == 1:
+        count = "各是 " if len(actions) > 1 else "是 "
+        anchor = f"相同负荷下，上次可比记录{count}{next(iter(anchor_readings))}。"
+    else:
+        outcomes = [f"{action['exercise']} {number(action['baseline']['value'])} {action['unit']}" for action in actions]
+        anchor = f"相同负荷下，可对照上次的{'、'.join(outcomes)}。"
+    relevant = [tracks[action["track_id"]] for action in actions if tracks[action["track_id"]]["session_count"] >= 2]
+    prompts = {"rest_seconds": ("组前休息", "顺手记一下这组前歇了多久"),
+               "exercise_position": ("动作顺序", "顺手记一下这个动作排在第几个"),
+               "rir": ("余力", "顺手记一下做完觉得还能做几次"),
+               "prior_completed_work_sets": ("前面已做的工作组数", "顺手记一下这组前做了几组"),
+               "rpe": ("用力程度", "顺手记一下这组的用力程度")}
+    check = next(((key, state) for state in ("changed", "unknown") for key in prompts
+                  if any(key in track["conditions"][state] for track in relevant)), None)
+    lines = [f"下次计划有{names}，照原计划练，先看{groups}。{anchor}"]
+    if body_context:
+        lines = [body_context["statement"], f"下次计划有{names}时，先对照{groups}。{anchor}"]
+    evidence = None
+    if check:
+        field, state = check
+        label, prompt = prompts[field]
+        if state == "changed" and (evidence := _condition_change_on_lower_set(relevant, field)):
+            day = evidence["date"]
+            date_label = f"{int(day[5:7])}/{int(day[8:10])}"
+            why = f"{date_label} {evidence['exercise']}少做的那场，{label}{evidence['change']}"
+        else:
+            why = f"这几场的{label}有变化" if state == "changed" else f"前几场的{label}记录不全"
+        lines.append(f"{why}。想分清这次的实绩变化，可以{prompt}。")
+    if not check and relevant:
+        rest = {point["rest_seconds"] for track in relevant for point in track["points"]}
+        rir = {point["rir"] for track in relevant for point in track["points"]}
+        if len(rest) == len(rir) == 1 and None not in rest | rir:
+            lines.append(f"这几场组前休息均为 {number(next(iter(rest)))} 秒，做完均记录还能做 {number(next(iter(rir)))} 次。"
+                         "需要对照时，沿用这两个条件。")
+    lines.append("需要换重量就按当天状态调整，把新重量下的次数另作比较。")
+    return {"title": "下次怎么练", "lines": lines, "condition_to_check": check[0] if check else None,
+            "condition_evidence": evidence, "body_context": body_context}
+
+
+def build_coach_summary(report):
+    multi = report["multi_period"]
+    window = _report_window(report, multi)
+    inventory = actual_inventory(multi, window)
+    calendar = (report.get("calendar_facts") or {}).get("periods") or [{}]
+    training = calendar[-1].get("training") or (multi.get("periods") or [{}])[-1].get("training") or {}
+    parts, all_tracks, body_tracks, facts, seen = [], {}, {}, {}, set()
+    primary = None
+    for entry in priority_entries(report.get("muscle_judgments")):
+        members = membership(entry)
+        seen.update(members)
+        tracks = actual_tracks(inventory, members=members)
+        part = _summary_part(entry, tracks)
+        parts.append(part)
+        if primary is None:
+            primary = _signed_action(entry, tracks)
+        for row in tracks:
+            all_tracks.setdefault(row["id"], row)
+            if (row["id"] in part["main_finding"]["track_ids"]
+                    and set(row["target_roles"]) & {"direct", "declared"} and row["pattern"] != "unpaired"):
+                body_tracks.setdefault(row["id"], row)
+        for row in [*(entry.get("body_relationships") or ()), *(entry.get("body_observations") or ())]:
+            facts.setdefault(row["fact_id"], {**row, "target_id": entry["target_id"]})
+    if unattributed := actual_tracks(inventory, excluded=seen):
+        parts.append(_summary_part(None, unattributed))
+        all_tracks.update((row["id"], row) for row in unattributed)
+    parts.sort(key=lambda part: (part["target_id"] is None, not part["main_finding"]["track_ids"]))
+    focus = None
+    context = (report.get("current") or {}).get("selection_context") or {}
+    for part in parts:
+        if focus := _next_observation(part, all_tracks, window, context):
+            break
+    selected_series = (focus or {}).get("actions", ())
+    related = body_background(multi, list(body_tracks.values()), facts, concise=True,
+                              primary_series=selected_series[0]["series_id"] if selected_series else None)
+    declaration = report.get("declaration") or {}
+    return {"version": VERSION, "sessions": training.get("actual_session_count", training.get("completed_sessions", 0)),
+            "period": report["period"], "start": window["start"], "window": window, "parts": parts,
+            "track_facts": all_tracks, **related,
+            "unattributed_facts": [], "primary_action": primary, "next_observation": focus,
+            "practice_reading": _practice_reading(focus, all_tracks,
+                body_context=body_practice_context(focus, all_tracks, facts, multi)),
             "declaration_limitation": declaration.get("limitation") if declaration.get("status") else None}
 
 
@@ -405,7 +616,7 @@ def coach_summary_for_report(repo, report):
     from .report_objects import read_multi_period, read_muscle_judgment
 
     fields = {"strength", "body_deviations", "periods", "focus_fact", "sleep_strength_current"}
-    summary = build_coach_summary({
+    summary = _legacy_coach_summary({
         **report, "multi_period": read_multi_period(repo, report, fields=fields),
         "muscle_judgments": [read_muscle_judgment(repo, report, row["target_id"]) for row in report["muscle_judgments"]],
     })
@@ -414,7 +625,13 @@ def coach_summary_for_report(repo, report):
 
 def summary_title(summary):
     sessions = summary["sessions"]
-    count = (f"已记 {sessions} 场" if summary.get("version") in {"coach-summary-2", "coach-summary-3", VERSION}
+    if summary.get("version") in _TRACK_VERSIONS:
+        window = summary["window"]
+        cutoff = instant(window["cutoff_time"]).astimezone(ZoneInfo(window["timezone"]))
+        month = f"{int(window['start'][5:7])} 月" if summary["period"] == "month" else "本周"
+        kind = "月报" if summary["period"] == "month" else "周报"
+        return f"{month}力量{kind}｜截至 {cutoff.month} 月 {cutoff.day} 日，已记录 {sessions} 场"
+    count = (f"已记 {sessions} 场" if summary.get("version") in {"coach-summary-2", "coach-summary-3", _LEGACY_VERSION}
              else f"记录 {sessions} 场训练")
     if summary["period"] == "week":
         return f"本周力量周报｜{count}"
@@ -446,21 +663,116 @@ def action_lines(action):
 
 def body_sections(summary):
     signals, body = summary.get("body_signals", ()), summary["body"]
+    if summary.get("version") in CONCISE_VERSIONS:
+        evidence = [row for row in body if row["status"] != "coverage"]
+        coverage = [row for row in body if row["status"] == "coverage"]
+        return [("身体线索", [*evidence, *signals, *coverage])]
     if "body_details" in summary:
         linked_days = {row["daily_fact_id"] for row in body if row.get("daily_fact_id")}
         independent = [row for row in signals if set(row["daily_fact_ids"]) - linked_days]
-        return [("身体线索", body), ("身体指标偏离", independent)]
+        return [("身体背景" if summary.get("version") in _TRACK_VERSIONS else "身体线索", body), ("身体指标偏离", independent)]
     return [("身体线索", [*signals, *body])]
 
 
 def body_navigation(summary):
-    readings = [*summary.get("body_details", ()), *summary["body"]]
+    details = summary.get("body_details", ())
+    if summary.get("version") in CONCISE_VERSIONS:
+        lead = next((row for row in summary["body"] if row.get("fact_id")), None)
+        if lead:
+            return {"panel": "身体", "coach_sleep": lead.get("sleep_fact_id")}
+    readings = [*summary["body"], *details] if summary.get("version") in _TRACK_VERSIONS else [*details, *summary["body"]]
     sleep = next((row["sleep_fact_id"] for row in readings if row.get("sleep_fact_id")), None)
     return {"panel": "身体", "coach_sleep": sleep}
 
 
-def summary_markdown(summary, report_id):
+def part_tracks(summary, part):
+    tracks = summary["track_facts"]
+    keys = part["key_track_ids"]
+    key_ids = set(keys)
+    return [tracks[key] for key in keys], [tracks[key] for key in part["track_ids"] if key not in key_ids]
+
+
+def part_interpretation(part, *, for_export=False):
+    judgment = part.get("judgment") or {}
+    if for_export and not part["exportable"]:
+        return part["independent_scope"]
+    return judgment.get("reading", "") + part["scope"]
+
+
+def next_observation_lines(summary):
+    if practice := summary.get("practice_reading"):
+        return practice["title"], practice["lines"]
+    focus = summary.get("next_observation")
+    if not focus:
+        return None, []
+    actions = focus["actions"]
+    names = [action["exercise"] for action in actions]
+    exercises = _join_alternatives(names)
+    line = f"下次原计划包含{exercises}时，继续记录实际完成情况。"
+    outcome = "完成次数" if all(action["measurement_mode"] == "repetitions" for action in actions) else "实际完成量"
+    details = f"负荷、组位和其他已知关键条件可比时，继续对照{outcome}。记录负荷、顺序或组前休息是否有变化。"
+    if len(actions) == 2:
+        update = "两项一起回升、继续下降或走势分开时，按各自动作的实绩更新。只有一项新增记录时，另一项继续待观察。"
+    elif len(actions) > 2:
+        update = "有可比实绩的动作分别更新，其余继续待观察。"
+    else:
+        update = "相同口径的新实绩将更新这项观察。条件改变时，另读新记录。"
+    return "下次关注", [line, details, update]
+
+
+def original_group_link(report_id, series_id, point):
+    if not (report_id and series_id and point.get("record_id") and point.get("session_id") is not None):
+        return None
+    return "?" + urlencode({"workspace": "review", "report": report_id, "series": series_id,
+                            "series_day": point["date"], "session": point["session_id"], "record": point["record_id"]})
+
+
+def _monthly_markdown(summary, report_id, *, include_next):
+    lines = ["# " + summary_title(summary)]
+    concise = summary.get("version") in CONCISE_VERSIONS
+    for part in summary["parts"]:
+        lines.extend(["", "## " + _text(part["main_finding"]["headline"]), ""])
+        key, more = part_tracks(summary, part)
+        for track in key if concise and report_id else [*key, *more]:
+            label = _text(track["label"])
+            if link := original_group_link(report_id, track["series_id"], track["record"]):
+                label = f"[{label}]({link})"
+            reading = (track["overview"] if concise else
+                       " ".join(filter(None, (track["dates_label"], track["observation"], track["condition_reading"]))))
+            lines.append(f"- {label} · {_text(reading)}")
+        if concise and report_id and more:
+            lines.append(f"另有 {len(more)} 条组位或动作记录，可在报告详情核对。")
+        if interpretation := part_interpretation(part, for_export=True):
+            lines.extend(["", _text(interpretation)])
+    if not summary["parts"]:
+        lines.extend(["", "本期缺少已记录的实际工作组。"])
+    if limitation := summary.get("declaration_limitation"):
+        lines.extend(["", _text(limitation)])
+    for heading, readings in body_sections(summary):
+        if readings:
+            lines.extend(["", "## " + heading, ""])
+            lines.extend(["\n\n".join(_text(row["statement"]) for row in readings)] if concise else
+                         [_text(row["statement"]) for row in readings])
+    if update := summary.get("observation_update"):
+        lines.extend(["", "## 上次关注的更新", "", _text(update["statement"]), ""])
+        lines.extend(f"- {_text(row['statement'])}" for row in update["actions"])
+    if include_next:
+        title, detail = next_observation_lines(summary)
+        if title:
+            lines.extend(["", "## " + title, "", *map(_text, detail)])
+    if report_id:
+        base = {"workspace": "review", "report": report_id}
+        links = [f"[打开报告详情](?{urlencode(base)})"]
+        if summary["body_details"] or summary["body"] or summary.get("body_signals"):
+            links.append("[查看身体记录与配对](?" + urlencode({**base, "body": "1"}) + ")")
+        lines.extend(["", " · ".join(links)])
+    return "\n".join(lines) + "\n"
+
+
+def summary_markdown(summary, report_id, *, include_next=True):
     """Export the same summary with the export scope enforced for signed material."""
+    if summary.get("version") in _TRACK_VERSIONS:
+        return _monthly_markdown(summary, report_id, include_next=include_next)
     lines = ["# " + summary_title(summary), ""]
     parts = summary["parts"]
     if len(parts) > 1:

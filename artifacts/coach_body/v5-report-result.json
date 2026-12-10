@@ -1,0 +1,854 @@
+{
+  "synthetic": true,
+  "summary_version": "coach-summary-5",
+  "cutoff": "2026-12-10T23:50:00+08:00",
+  "training_originals": {
+    "psa.ex.dumbbell_incline_press": {
+      "series_id": "5cbc03a7f879aaac9b9ec64cfcf85ecd19909fa2edd577e33b3eed4770d07f5d",
+      "position": 1,
+      "load": 20.0,
+      "load_basis": "per_dumbbell_kg",
+      "originals": [
+        {
+          "date": "2026-12-02",
+          "session_id": 7,
+          "record_id": "5e5e731f-286c-55ce-98ae-f706f32ab066",
+          "revision": 2,
+          "value": 10.0,
+          "recorded_unit": "kg"
+        },
+        {
+          "date": "2026-12-04",
+          "session_id": 8,
+          "record_id": "9c339503-b7cf-580f-8c8e-a42be3c449e8",
+          "revision": 2,
+          "value": 8.0,
+          "recorded_unit": "kg"
+        },
+        {
+          "date": "2026-12-07",
+          "session_id": 9,
+          "record_id": "478bb0e3-0533-57a5-add0-d67c41ee53ad",
+          "revision": 2,
+          "value": 7.0,
+          "recorded_unit": "kg"
+        },
+        {
+          "date": "2026-12-09",
+          "session_id": 10,
+          "record_id": "e46e94c6-bf2d-59ed-97fc-ca61828cd249",
+          "revision": 2,
+          "value": 6.0,
+          "recorded_unit": "kg"
+        }
+      ]
+    },
+    "psa.ex.barbell_bench_press": {
+      "series_id": "4a78cc2c3ff27cb73c1278723c8110e40d85be9222ff36bf41e6399a55c1ba95",
+      "position": 1,
+      "load": 60.0,
+      "load_basis": "external_total_kg",
+      "originals": [
+        {
+          "date": "2026-12-02",
+          "session_id": 7,
+          "record_id": "ad13f6da-a8e4-55e9-8140-5337bd1f418a",
+          "revision": 2,
+          "value": 11.0,
+          "recorded_unit": "kg"
+        },
+        {
+          "date": "2026-12-04",
+          "session_id": 8,
+          "record_id": "c0ac2f96-2209-5e55-a9f3-7136c70740fb",
+          "revision": 2,
+          "value": 8.0,
+          "recorded_unit": "kg"
+        },
+        {
+          "date": "2026-12-07",
+          "session_id": 9,
+          "record_id": "5e3413e4-9dfb-5dc5-821d-aabf46b02afa",
+          "revision": 2,
+          "value": 7.0,
+          "recorded_unit": "kg"
+        },
+        {
+          "date": "2026-12-09",
+          "session_id": 10,
+          "record_id": "01ad7bd9-f2ab-51a0-b788-9fc6fb9140c8",
+          "revision": 2,
+          "value": 6.0,
+          "recorded_unit": "kg"
+        }
+      ]
+    },
+    "psa.ex.cable_chest_fly": {
+      "series_id": "17059ec0fc5afd6a28c4c816177321666bb75e180e2c433c60d41792793a0c2b",
+      "position": 1,
+      "load": 4.0,
+      "load_basis": "machine_setting",
+      "originals": [
+        {
+          "date": "2026-12-02",
+          "session_id": 7,
+          "record_id": "87c9b775-fdcd-5601-b5ab-248ba40f565a",
+          "revision": 2,
+          "value": 12.0,
+          "recorded_unit": "level"
+        },
+        {
+          "date": "2026-12-04",
+          "session_id": 8,
+          "record_id": "90c4914d-ca96-58b4-9d91-b8a546e40d20",
+          "revision": 2,
+          "value": 12.0,
+          "recorded_unit": "level"
+        },
+        {
+          "date": "2026-12-07",
+          "session_id": 9,
+          "record_id": "aebb1a95-aa22-5b9d-a73c-f319338ad29c",
+          "revision": 2,
+          "value": 12.0,
+          "recorded_unit": "level"
+        },
+        {
+          "date": "2026-12-09",
+          "session_id": 10,
+          "record_id": "bedb8e35-5538-55bd-8232-eb6475ef9439",
+          "revision": 2,
+          "value": 12.0,
+          "recorded_unit": "level"
+        }
+      ]
+    }
+  },
+  "source_hashes": {
+    "src/healthzip/workflows/coach_body.py": "21e4e35451d0b807358ffff08dc7e8e6bd9fbb5b32596eee8beadee1ee30f8ba",
+    "src/healthzip/workflows/coach_summary.py": "8b348962b3e261e0caf336605af31114e6f8481990c2acd777d23eaf57022a34",
+    "src/healthzip/workflows/period_report.py": "1b9f390e7df797987f3dc1134c83b7c7623f1e71f9ca4c999afb881b1cacfa73",
+    "src/healthzip/workflows/report_body.py": "b0601ce31845e3aff559b6b9d39f97d6fe835fcd0cc4daf34ce5f225d4408085",
+    "src/healthzip/ui/coach_summary.py": "bc628882294fd1b7875bf95e68131372e9051c5d44b5a12df7336d4793515ecb"
+  },
+  "scenarios": {
+    "shorter-sleep-and-physiology": {
+      "report_id": "94c12d1ea56c044ff0bbc69d4cd7fe546761e2c0ac6f7c2420ad8ab5231633fb",
+      "report_version": "joint-period-report-4.16.0",
+      "body": [
+        {
+          "heading": "身体背景",
+          "readings": [
+            {
+              "metric": "sleep",
+              "status": "supported_with_counterexample",
+              "statement": "可核对 4 场配对，来自 4 个夜晚。2026-12-02 主睡眠 7.5 小时，2026-12-04 主睡眠 5.83333 小时。杠铃平板卧推同组位实绩从 11 到 8 次。另有可核对的反例。2026-12-07 主睡眠 7.5 小时，2026-12-09 主睡眠 7.5 小时。杠铃平板卧推同组位实绩从 7 到 6 次。现有配对不足以确认个人原因。",
+              "fact_id": "report-body-relationship:9e1c87432b3a57e3b3b20fbc6c159ac1c072108986959cda0292668b3f5d8fdb"
+            },
+            {
+              "metric": "resting_heart_rate_bpm",
+              "status": "supported",
+              "statement": "可核对 4 场配对，来自 4 次独立测量。2026-12-02 练前静息心率汇总值 58 次/分（个人参照 53.5522–62.4478 次/分，前序 20 个有效日），2026-12-04 练前静息心率汇总值 66 次/分（个人参照 53.5522–62.4478 次/分，前序 21 个有效日）。杠铃平板卧推同组位实绩从 11 到 8 次。现有配对不足以确认个人原因。",
+              "fact_id": "report-body-relationship:1c2eaf0e55675dcafe686c21b4590adcdb0ebcc52a8b66e316750120f1d74c56"
+            },
+            {
+              "metric": "hrv_sdnn_ms",
+              "status": "supported",
+              "statement": "可核对 4 场配对，来自 4 次独立测量。2026-12-02 练前HRV（SDNN）汇总值 58 ms（个人参照 52.8109–63.1891 ms，前序 20 个有效日），2026-12-04 练前HRV（SDNN）汇总值 38 ms（个人参照 52.8109–63.1891 ms，前序 21 个有效日）。杠铃平板卧推同组位实绩从 11 到 8 次。现有配对不足以确认个人原因。",
+              "fact_id": "report-body-relationship:c3a7da3941530b08a1ab66aa5de338b811976db44f7c58d0bbb5c30dd4436062"
+            }
+          ]
+        }
+      ],
+      "body_state": {
+        "metrics": {
+          "hrv_rmssd_ms": {
+            "observation_count": 4,
+            "reasons": [],
+            "record_count": 4,
+            "reference_status": "all_linked_values_within_range",
+            "session_count": 4,
+            "status": "comparable_no_match"
+          },
+          "hrv_sdnn_ms": {
+            "observation_count": 4,
+            "reasons": [],
+            "record_count": 4,
+            "reference_status": "observed_outlier",
+            "session_count": 4,
+            "status": "supported"
+          },
+          "resting_heart_rate_bpm": {
+            "observation_count": 4,
+            "reasons": [],
+            "record_count": 4,
+            "reference_status": "observed_outlier",
+            "session_count": 4,
+            "status": "supported"
+          },
+          "sleep_stage": {
+            "observation_count": 4,
+            "reasons": [],
+            "record_count": 4,
+            "reference_status": "incomplete",
+            "session_count": 4,
+            "status": "supported_with_counterexample"
+          }
+        },
+        "status": "supported_with_counterexample",
+        "window": {
+          "cutoff_time": "2026-12-10T23:50:00+08:00",
+          "end": "2026-12-10T23:50:00+08:00",
+          "start": "2026-12-01T00:00:00+08:00",
+          "timezone": "Asia/Shanghai"
+        }
+      },
+      "practice": {
+        "title": "下次关注",
+        "lines": [
+          "下次原计划包含杠铃平板卧推或上斜哑铃卧推时，继续记录实际完成情况。",
+          "负荷、组位和其他已知关键条件可比时，继续对照完成次数。记录负荷、顺序或组前休息是否有变化。",
+          "两项一起回升、继续下降或走势分开时，按各自动作的实绩更新。只有一项新增记录时，另一项继续待观察。"
+        ]
+      },
+      "signed_training_action": "psa.ex.barbell_bench_press",
+      "controlled_calls": 1,
+      "measurements": [
+        "body_mass_kg",
+        "hrv_rmssd_ms",
+        "hrv_sdnn_ms",
+        "oxygen_saturation_fraction",
+        "resting_heart_rate_bpm",
+        "sleep_stage"
+      ],
+      "self_reports": {
+        "1": {
+          "fatigue": 3.0,
+          "soreness": 1.0
+        }
+      },
+      "original_bound_decreases": {
+        "sleep_stage": {
+          "fact_id": "report-body-relationship:9e1c87432b3a57e3b3b20fbc6c159ac1c072108986959cda0292668b3f5d8fdb",
+          "pairs": [
+            {
+              "date": "2026-12-02",
+              "timing": "before_training",
+              "value": 450.0,
+              "outcome": 11.0,
+              "record_ref": "ad13f6da-a8e4-55e9-8140-5337bd1f418a",
+              "revision": 2,
+              "source_record_refs": [
+                "health_sample:7"
+              ],
+              "source_revisions": [
+                {
+                  "available_at": "2026-12-02T07:05:00+08:00",
+                  "record_ref": "health_sample:7",
+                  "revision_sha256": "4e007a31f7d47096b5e8ff2320977f065fc5b6f90657e45555a8f45fd37a8857",
+                  "source_record_id": "synthetic-sleep-exporter:sleep-2026-12-02"
+                }
+              ]
+            },
+            {
+              "date": "2026-12-04",
+              "timing": "before_training",
+              "value": 350.0,
+              "outcome": 8.0,
+              "record_ref": "c0ac2f96-2209-5e55-a9f3-7136c70740fb",
+              "revision": 2,
+              "source_record_refs": [
+                "health_sample:8"
+              ],
+              "source_revisions": [
+                {
+                  "available_at": "2026-12-04T07:05:00+08:00",
+                  "record_ref": "health_sample:8",
+                  "revision_sha256": "030f9f8b89573d7029c0880691e4ccb94bb58b1e7a3f7d76079eeb899f4e3cf6",
+                  "source_record_id": "synthetic-sleep-exporter:sleep-2026-12-04"
+                }
+              ]
+            }
+          ]
+        },
+        "resting_heart_rate_bpm": {
+          "fact_id": "report-body-relationship:1c2eaf0e55675dcafe686c21b4590adcdb0ebcc52a8b66e316750120f1d74c56",
+          "pairs": [
+            {
+              "date": "2026-12-02",
+              "timing": "before_training",
+              "value": 58.0,
+              "outcome": 11.0,
+              "record_ref": "ad13f6da-a8e4-55e9-8140-5337bd1f418a",
+              "revision": 2,
+              "source_record_refs": [
+                "health_sample:31"
+              ],
+              "source_revisions": [
+                31
+              ]
+            },
+            {
+              "date": "2026-12-04",
+              "timing": "before_training",
+              "value": 66.0,
+              "outcome": 8.0,
+              "record_ref": "c0ac2f96-2209-5e55-a9f3-7136c70740fb",
+              "revision": 2,
+              "source_record_refs": [
+                "health_sample:32"
+              ],
+              "source_revisions": [
+                32
+              ]
+            }
+          ]
+        },
+        "hrv_sdnn_ms": {
+          "fact_id": "report-body-relationship:c3a7da3941530b08a1ab66aa5de338b811976db44f7c58d0bbb5c30dd4436062",
+          "pairs": [
+            {
+              "date": "2026-12-02",
+              "timing": "before_training",
+              "value": 58.0,
+              "outcome": 11.0,
+              "record_ref": "ad13f6da-a8e4-55e9-8140-5337bd1f418a",
+              "revision": 2,
+              "source_record_refs": [
+                "health_sample:55"
+              ],
+              "source_revisions": [
+                55
+              ]
+            },
+            {
+              "date": "2026-12-04",
+              "timing": "before_training",
+              "value": 38.0,
+              "outcome": 8.0,
+              "record_ref": "c0ac2f96-2209-5e55-a9f3-7136c70740fb",
+              "revision": 2,
+              "source_record_refs": [
+                "health_sample:56"
+              ],
+              "source_revisions": [
+                56
+              ]
+            }
+          ]
+        }
+      },
+      "selected_by_controlled_model": [
+        "sleep_stage"
+      ],
+      "downloads": {
+        "brief_sha256": "1359cd8ee7dbd852e54cd363ae72a00065a89036fef5aa682a2469a68608ba88",
+        "full_sha256": "e3f6e9edb4d68f914a450a4a5a6d67a4b8bc9a670e4ada5c9a8eb26b6f8cebef"
+      }
+    },
+    "same-sleep-and-physiology": {
+      "report_id": "94c12d1ea56c044ff0bbc69d4cd7fe546761e2c0ac6f7c2420ad8ab5231633fb",
+      "report_version": "joint-period-report-4.16.0",
+      "body": [
+        {
+          "heading": "身体背景",
+          "readings": [
+            {
+              "metric": "resting_heart_rate_bpm",
+              "status": "supported",
+              "statement": "可核对 4 场配对，来自 4 次独立测量。2026-12-02 练前静息心率汇总值 58 次/分（个人参照 53.5522–62.4478 次/分，前序 20 个有效日），2026-12-04 练前静息心率汇总值 66 次/分（个人参照 53.5522–62.4478 次/分，前序 21 个有效日）。杠铃平板卧推同组位实绩从 11 到 8 次。现有配对不足以确认个人原因。",
+              "fact_id": "report-body-relationship:1c2eaf0e55675dcafe686c21b4590adcdb0ebcc52a8b66e316750120f1d74c56"
+            },
+            {
+              "metric": "hrv_sdnn_ms",
+              "status": "supported",
+              "statement": "可核对 4 场配对，来自 4 次独立测量。2026-12-02 练前HRV（SDNN）汇总值 58 ms（个人参照 52.8109–63.1891 ms，前序 20 个有效日），2026-12-04 练前HRV（SDNN）汇总值 38 ms（个人参照 52.8109–63.1891 ms，前序 21 个有效日）。杠铃平板卧推同组位实绩从 11 到 8 次。现有配对不足以确认个人原因。",
+              "fact_id": "report-body-relationship:c3a7da3941530b08a1ab66aa5de338b811976db44f7c58d0bbb5c30dd4436062"
+            }
+          ]
+        }
+      ],
+      "body_state": {
+        "metrics": {
+          "hrv_rmssd_ms": {
+            "observation_count": 4,
+            "reasons": [],
+            "record_count": 4,
+            "reference_status": "all_linked_values_within_range",
+            "session_count": 4,
+            "status": "comparable_no_match"
+          },
+          "hrv_sdnn_ms": {
+            "observation_count": 4,
+            "reasons": [],
+            "record_count": 4,
+            "reference_status": "observed_outlier",
+            "session_count": 4,
+            "status": "supported"
+          },
+          "resting_heart_rate_bpm": {
+            "observation_count": 4,
+            "reasons": [],
+            "record_count": 4,
+            "reference_status": "observed_outlier",
+            "session_count": 4,
+            "status": "supported"
+          },
+          "sleep_stage": {
+            "observation_count": 4,
+            "reasons": [],
+            "record_count": 4,
+            "reference_status": "incomplete",
+            "session_count": 4,
+            "status": "counterexample"
+          }
+        },
+        "status": "supported",
+        "window": {
+          "cutoff_time": "2026-12-10T23:50:00+08:00",
+          "end": "2026-12-10T23:50:00+08:00",
+          "start": "2026-12-01T00:00:00+08:00",
+          "timezone": "Asia/Shanghai"
+        }
+      },
+      "practice": {
+        "title": "下次关注",
+        "lines": [
+          "下次原计划包含杠铃平板卧推或上斜哑铃卧推时，继续记录实际完成情况。",
+          "负荷、组位和其他已知关键条件可比时，继续对照完成次数。记录负荷、顺序或组前休息是否有变化。",
+          "两项一起回升、继续下降或走势分开时，按各自动作的实绩更新。只有一项新增记录时，另一项继续待观察。"
+        ]
+      },
+      "signed_training_action": "psa.ex.barbell_bench_press",
+      "controlled_calls": 1,
+      "measurements": [
+        "body_mass_kg",
+        "hrv_rmssd_ms",
+        "hrv_sdnn_ms",
+        "oxygen_saturation_fraction",
+        "resting_heart_rate_bpm",
+        "sleep_stage"
+      ],
+      "self_reports": {
+        "1": {
+          "fatigue": 3.0,
+          "soreness": 1.0
+        }
+      },
+      "original_bound_decreases": {
+        "resting_heart_rate_bpm": {
+          "fact_id": "report-body-relationship:1c2eaf0e55675dcafe686c21b4590adcdb0ebcc52a8b66e316750120f1d74c56",
+          "pairs": [
+            {
+              "date": "2026-12-02",
+              "timing": "before_training",
+              "value": 58.0,
+              "outcome": 11.0,
+              "record_ref": "ad13f6da-a8e4-55e9-8140-5337bd1f418a",
+              "revision": 2,
+              "source_record_refs": [
+                "health_sample:31"
+              ],
+              "source_revisions": [
+                31
+              ]
+            },
+            {
+              "date": "2026-12-04",
+              "timing": "before_training",
+              "value": 66.0,
+              "outcome": 8.0,
+              "record_ref": "c0ac2f96-2209-5e55-a9f3-7136c70740fb",
+              "revision": 2,
+              "source_record_refs": [
+                "health_sample:32"
+              ],
+              "source_revisions": [
+                32
+              ]
+            }
+          ]
+        },
+        "hrv_sdnn_ms": {
+          "fact_id": "report-body-relationship:c3a7da3941530b08a1ab66aa5de338b811976db44f7c58d0bbb5c30dd4436062",
+          "pairs": [
+            {
+              "date": "2026-12-02",
+              "timing": "before_training",
+              "value": 58.0,
+              "outcome": 11.0,
+              "record_ref": "ad13f6da-a8e4-55e9-8140-5337bd1f418a",
+              "revision": 2,
+              "source_record_refs": [
+                "health_sample:55"
+              ],
+              "source_revisions": [
+                55
+              ]
+            },
+            {
+              "date": "2026-12-04",
+              "timing": "before_training",
+              "value": 38.0,
+              "outcome": 8.0,
+              "record_ref": "c0ac2f96-2209-5e55-a9f3-7136c70740fb",
+              "revision": 2,
+              "source_record_refs": [
+                "health_sample:56"
+              ],
+              "source_revisions": [
+                56
+              ]
+            }
+          ]
+        }
+      },
+      "selected_by_controlled_model": [
+        "sleep_stage"
+      ],
+      "downloads": {
+        "brief_sha256": "53600202d28c3e3efbb65d0dca042c6a5b754bcf773bb2b57eba668730ebda5f",
+        "full_sha256": "af0bcc9599bb435e9e47d3045f385c335ad72a5f7a2c82786f182f27d4f8890b"
+      }
+    },
+    "same-sleep-and-usual-physiology": {
+      "report_id": "94c12d1ea56c044ff0bbc69d4cd7fe546761e2c0ac6f7c2420ad8ab5231633fb",
+      "report_version": "joint-period-report-4.16.0",
+      "body": [
+        {
+          "heading": "身体背景",
+          "readings": [
+            {
+              "metric": "sleep",
+              "status": "counterexample",
+              "statement": "4 场可配训练对应 4 个不同夜晚，练前主睡眠均为 7.5 小时。杠铃平板卧推同组位从 11 次到 6 次。「这几晚越睡越少」的解释没有得到这些记录支持。睡眠质量和恢复状态尚无法判断。",
+              "fact_id": "report-body-relationship:e6c256ac6db552990c14d653212e50ad9aa8f8faffcc5a28a65faf0753842713"
+            }
+          ]
+        }
+      ],
+      "body_state": {
+        "metrics": {
+          "hrv_rmssd_ms": {
+            "observation_count": 4,
+            "reasons": [],
+            "record_count": 4,
+            "reference_status": "all_linked_values_within_range",
+            "session_count": 4,
+            "status": "comparable_no_match"
+          },
+          "hrv_sdnn_ms": {
+            "observation_count": 4,
+            "reasons": [],
+            "record_count": 4,
+            "reference_status": "all_linked_values_within_range",
+            "session_count": 4,
+            "status": "comparable_no_match"
+          },
+          "resting_heart_rate_bpm": {
+            "observation_count": 4,
+            "reasons": [],
+            "record_count": 4,
+            "reference_status": "all_linked_values_within_range",
+            "session_count": 4,
+            "status": "comparable_no_match"
+          },
+          "sleep_stage": {
+            "observation_count": 4,
+            "reasons": [],
+            "record_count": 4,
+            "reference_status": "incomplete",
+            "session_count": 4,
+            "status": "counterexample"
+          }
+        },
+        "status": "counterexample",
+        "window": {
+          "cutoff_time": "2026-12-10T23:50:00+08:00",
+          "end": "2026-12-10T23:50:00+08:00",
+          "start": "2026-12-01T00:00:00+08:00",
+          "timezone": "Asia/Shanghai"
+        }
+      },
+      "practice": {
+        "title": "下次关注",
+        "lines": [
+          "下次原计划包含杠铃平板卧推或上斜哑铃卧推时，继续记录实际完成情况。",
+          "负荷、组位和其他已知关键条件可比时，继续对照完成次数。记录负荷、顺序或组前休息是否有变化。",
+          "两项一起回升、继续下降或走势分开时，按各自动作的实绩更新。只有一项新增记录时，另一项继续待观察。"
+        ]
+      },
+      "signed_training_action": "psa.ex.barbell_bench_press",
+      "controlled_calls": 1,
+      "measurements": [
+        "body_mass_kg",
+        "hrv_rmssd_ms",
+        "hrv_sdnn_ms",
+        "oxygen_saturation_fraction",
+        "resting_heart_rate_bpm",
+        "sleep_stage"
+      ],
+      "self_reports": {
+        "1": {
+          "fatigue": 3.0,
+          "soreness": 1.0
+        }
+      },
+      "original_bound_decreases": {},
+      "selected_by_controlled_model": [
+        "sleep_stage"
+      ],
+      "downloads": {
+        "brief_sha256": "2083ae6e4138e77747289c618f800c6ad4934c8ff81afb27715c997aa852bf6b",
+        "full_sha256": "5ba7adde6baf7ff16135f23a24604424eaa6fbc635134b3940c7e24782a18c86"
+      }
+    },
+    "sleep-only": {
+      "report_id": "94c12d1ea56c044ff0bbc69d4cd7fe546761e2c0ac6f7c2420ad8ab5231633fb",
+      "report_version": "joint-period-report-4.16.0",
+      "body": [
+        {
+          "heading": "身体背景",
+          "readings": [
+            {
+              "metric": "sleep",
+              "status": "counterexample",
+              "statement": "4 场可配训练对应 4 个不同夜晚，练前主睡眠均为 7.5 小时。杠铃平板卧推同组位从 11 次到 6 次。「这几晚越睡越少」的解释没有得到这些记录支持。睡眠质量和恢复状态尚无法判断。",
+              "fact_id": "report-body-relationship:ba84a3e2381a9b3d0fcc3cb6dfc53b1628ebfe052a39056210222632bbea8e3f"
+            }
+          ]
+        }
+      ],
+      "body_state": {
+        "metrics": {
+          "hrv_rmssd_ms": {
+            "observation_count": 0,
+            "reasons": [],
+            "record_count": 0,
+            "reference_status": "incomplete",
+            "session_count": 0,
+            "status": "missing"
+          },
+          "hrv_sdnn_ms": {
+            "observation_count": 0,
+            "reasons": [],
+            "record_count": 0,
+            "reference_status": "incomplete",
+            "session_count": 0,
+            "status": "missing"
+          },
+          "resting_heart_rate_bpm": {
+            "observation_count": 0,
+            "reasons": [],
+            "record_count": 0,
+            "reference_status": "incomplete",
+            "session_count": 0,
+            "status": "missing"
+          },
+          "sleep_stage": {
+            "observation_count": 4,
+            "reasons": [],
+            "record_count": 4,
+            "reference_status": "incomplete",
+            "session_count": 4,
+            "status": "counterexample"
+          }
+        },
+        "status": "counterexample",
+        "window": {
+          "cutoff_time": "2026-12-10T23:50:00+08:00",
+          "end": "2026-12-10T23:50:00+08:00",
+          "start": "2026-12-01T00:00:00+08:00",
+          "timezone": "Asia/Shanghai"
+        }
+      },
+      "practice": {
+        "title": "下次关注",
+        "lines": [
+          "下次原计划包含杠铃平板卧推或上斜哑铃卧推时，继续记录实际完成情况。",
+          "负荷、组位和其他已知关键条件可比时，继续对照完成次数。记录负荷、顺序或组前休息是否有变化。",
+          "两项一起回升、继续下降或走势分开时，按各自动作的实绩更新。只有一项新增记录时，另一项继续待观察。"
+        ]
+      },
+      "signed_training_action": "psa.ex.barbell_bench_press",
+      "controlled_calls": 1,
+      "measurements": [
+        "sleep_stage"
+      ],
+      "self_reports": {},
+      "original_bound_decreases": {},
+      "selected_by_controlled_model": [
+        "sleep_stage"
+      ],
+      "downloads": {
+        "brief_sha256": "2083ae6e4138e77747289c618f800c6ad4934c8ff81afb27715c997aa852bf6b",
+        "full_sha256": "a9a5ffbd4cb0ee76cb49bff14dc3ff394397e8a8fce1a29774df19da3f8a24b3"
+      }
+    },
+    "late-physiology": {
+      "report_id": "94c12d1ea56c044ff0bbc69d4cd7fe546761e2c0ac6f7c2420ad8ab5231633fb",
+      "report_version": "joint-period-report-4.16.0",
+      "body": [
+        {
+          "heading": "身体背景",
+          "readings": [
+            {
+              "status": "unpairable",
+              "statement": "本期已有身体记录，与这次训练变化的配对依据仍不足。部分记录在训练后才录入，或无法核实当时的记录时间。"
+            }
+          ]
+        },
+        {
+          "heading": "身体指标偏离",
+          "readings": [
+            {
+              "statement": "静息心率 66 count/min，比个人参照中位数高 8 count/min。通常范围 53.5522–62.4478 count/min（前序 20 个有效日），单次偏离。",
+              "fact_id": "body-signal:d4fc479fc313c56f1e3336677a61b330510042e3d97708ce735185672265b5bf"
+            }
+          ]
+        }
+      ],
+      "body_state": {
+        "metrics": {
+          "hrv_rmssd_ms": {
+            "observation_count": 0,
+            "reasons": [],
+            "record_count": 0,
+            "reference_status": "incomplete",
+            "session_count": 0,
+            "status": "missing"
+          },
+          "hrv_sdnn_ms": {
+            "observation_count": 0,
+            "reasons": [],
+            "record_count": 0,
+            "reference_status": "incomplete",
+            "session_count": 0,
+            "status": "missing"
+          },
+          "resting_heart_rate_bpm": {
+            "observation_count": 0,
+            "reasons": [
+              "timing"
+            ],
+            "record_count": 1,
+            "reference_status": "incomplete",
+            "session_count": 0,
+            "status": "unpairable"
+          },
+          "sleep_stage": {
+            "observation_count": 0,
+            "reasons": [],
+            "record_count": 0,
+            "reference_status": "incomplete",
+            "session_count": 0,
+            "status": "missing"
+          }
+        },
+        "status": "unpairable",
+        "window": {
+          "cutoff_time": "2026-12-10T23:50:00+08:00",
+          "end": "2026-12-10T23:50:00+08:00",
+          "start": "2026-12-01T00:00:00+08:00",
+          "timezone": "Asia/Shanghai"
+        }
+      },
+      "practice": {
+        "title": "下次关注",
+        "lines": [
+          "下次原计划包含杠铃平板卧推或上斜哑铃卧推时，继续记录实际完成情况。",
+          "负荷、组位和其他已知关键条件可比时，继续对照完成次数。记录负荷、顺序或组前休息是否有变化。",
+          "两项一起回升、继续下降或走势分开时，按各自动作的实绩更新。只有一项新增记录时，另一项继续待观察。"
+        ]
+      },
+      "signed_training_action": "psa.ex.barbell_bench_press",
+      "controlled_calls": 1,
+      "measurements": [
+        "resting_heart_rate_bpm"
+      ],
+      "self_reports": {},
+      "original_bound_decreases": {},
+      "selected_by_controlled_model": [],
+      "downloads": {
+        "brief_sha256": "b982390f4fadd8bf38e366e2be59b04a5518658b8ca7d6693febfc3f0afbf6b8",
+        "full_sha256": "b74ca6faae91169ea25ece0fb41d1c2b747071c3723846575a7d248c940afbf1"
+      }
+    },
+    "missing": {
+      "report_id": "94c12d1ea56c044ff0bbc69d4cd7fe546761e2c0ac6f7c2420ad8ab5231633fb",
+      "report_version": "joint-period-report-4.16.0",
+      "body": [
+        {
+          "heading": "身体背景",
+          "readings": [
+            {
+              "status": "missing",
+              "statement": "本期缺少能与这些训练记录对应的身体记录，身体状态是否参与这次变化尚无法判断。"
+            }
+          ]
+        }
+      ],
+      "body_state": {
+        "metrics": {
+          "hrv_rmssd_ms": {
+            "observation_count": 0,
+            "reasons": [],
+            "record_count": 0,
+            "reference_status": "incomplete",
+            "session_count": 0,
+            "status": "missing"
+          },
+          "hrv_sdnn_ms": {
+            "observation_count": 0,
+            "reasons": [],
+            "record_count": 0,
+            "reference_status": "incomplete",
+            "session_count": 0,
+            "status": "missing"
+          },
+          "resting_heart_rate_bpm": {
+            "observation_count": 0,
+            "reasons": [],
+            "record_count": 0,
+            "reference_status": "incomplete",
+            "session_count": 0,
+            "status": "missing"
+          },
+          "sleep_stage": {
+            "observation_count": 0,
+            "reasons": [],
+            "record_count": 0,
+            "reference_status": "incomplete",
+            "session_count": 0,
+            "status": "missing"
+          }
+        },
+        "status": "missing",
+        "window": {
+          "cutoff_time": "2026-12-10T23:50:00+08:00",
+          "end": "2026-12-10T23:50:00+08:00",
+          "start": "2026-12-01T00:00:00+08:00",
+          "timezone": "Asia/Shanghai"
+        }
+      },
+      "practice": {
+        "title": "下次关注",
+        "lines": [
+          "下次原计划包含杠铃平板卧推或上斜哑铃卧推时，继续记录实际完成情况。",
+          "负荷、组位和其他已知关键条件可比时，继续对照完成次数。记录负荷、顺序或组前休息是否有变化。",
+          "两项一起回升、继续下降或走势分开时，按各自动作的实绩更新。只有一项新增记录时，另一项继续待观察。"
+        ]
+      },
+      "signed_training_action": "psa.ex.barbell_bench_press",
+      "controlled_calls": 1,
+      "measurements": [],
+      "self_reports": {},
+      "original_bound_decreases": {},
+      "selected_by_controlled_model": [],
+      "downloads": {
+        "brief_sha256": "3e7334df73646d8a775db7c6f749cf6d0533787a7d06724ac00aa3c78205454f",
+        "full_sha256": "0370febf74c6b9c88dae32b162877ec061824dc13d1174aa10972351863d0065"
+      }
+    }
+  }
+}

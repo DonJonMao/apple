@@ -331,26 +331,35 @@
         ${reviewTracks(action.comparison_trajectories,`${assigned?'action':'unassigned'}-${inst.id}`)}
       </details>`:''}${reviewClues(action)}`;
   }
-  function muscleJudgmentReading(entries, historical=false, primaryTarget=null) {
+  function monthlyReportLink(id) {
+    const url=new URL(window.location.href);
+    url.pathname=url.pathname.replace(/\/component\/.*$/,'/');
+    url.search=new URLSearchParams({workspace:'review',report:id}).toString();
+    url.hash='';
+    return `<a href="${esc(url.href)}" target="_blank" rel="noopener">打开原月报</a>`;
+  }
+  function monthlyObservationReading(observation) {
+    if(!observation?.actions?.length)return '';
+    return `<div class="review-evidence" data-testid="monthly-observation" data-observation-status="${esc(observation.status)}"
+        data-finding-id="${esc(observation.finding_id)}">
+      <p><strong>月报观察更新</strong> · ${esc(observation.statement)}</p>
+      ${observation.actions.map(row=>`<p class="helper">${esc(row.statement)}</p>`).join('')}
+      <p class="helper">${monthlyReportLink(observation.report_id)}</p>
+    </div>`;
+  }
+  function muscleJudgmentReading(entries, historical=false, primaryTarget=null, observationReport=null) {
     if(!entries?.length)return '';
     const firstLegacy=entries.find(row=>row.status==='completed'&&!row.next_step?.reason);
-    const reportLink=id=>{
-      const url=new URL(window.location.href);
-      url.pathname=url.pathname.replace(/\/component\/.*$/,'/');
-      url.search=new URLSearchParams({workspace:'review',report:id}).toString();
-      url.hash='';
-      return `<a href="${esc(url.href)}" target="_blank" rel="noopener">打开原月报</a>`;
-    };
     const card=row=>{
         const step=row.next_step, candidate=row.candidate, original=row.personal_refs||{};
         const detailId=(kind,ref)=>`muscle-judgment-${kind}-${historical?'old-':''}${row.target_id}-${ref}`;
         const label=historical?'原签发行动':primaryTarget===row.target_id||entries.length===1?'本场优先行动':'该部位建议';
         const evidence=[...new Set([...(step?.reason_records||[]),...(step?.alternative_records||[]),
           ...(step?.baseline_record_ref?[step.baseline_record_ref]:[])])];
-        const followup=row.monthly_followup;
+        const followup=row.monthly_followup?.report_id===observationReport?null:row.monthly_followup;
         const recommendation=step&&(step.reason||row===firstLegacy)?`<div data-testid="muscle-judgment-priority">
           <p><strong>${label}</strong> · ${esc(step.exercise)} · ${esc(step.condition)}</p>
-          ${followup?`<p class="helper" data-testid="monthly-action-followup">${esc(followup.text)} ${reportLink(followup.report_id)}</p>`:''}
+          ${followup?`<p class="helper" data-testid="monthly-action-followup">${esc(followup.text)} ${monthlyReportLink(followup.report_id)}</p>`:''}
           ${step.reason?`<p>${esc(step.reason)}</p>`:''}${step.alternative?`<p class="helper">${esc(step.alternative)}</p>`:''}
           <p class="helper">记录${esc(step.record)}。支持 · ${esc(step.would_support)}。削弱 · ${esc(step.would_weaken)}。</p>
           ${evidence.length?`<details class="tight"><summary>定位行动原组</summary>${evidence.map(ref=>
@@ -427,7 +436,8 @@
       ${boundary?.kind==='session_ended_without_work_boundary'
         ?`<p class="helper" data-testid="review-close-timing">实际结束 ${boundary.ended_at?date(boundary.ended_at,true):'时间未能核实'} · 记录保存 ${date(boundary.recorded_at,true)}</p>`:''}
       ${review?.reading_permission&&review.reading_permission!=='permitted'?'<p class="helper">当前权限限制了原回顾的建议与依据。</p>':''}
-      ${muscleJudgmentReading(review?.muscle_judgment_reading,frozen,review?.primary_target_id)}
+      ${muscleJudgmentReading(review?.muscle_judgment_reading,frozen,review?.primary_target_id,review?.monthly_observation?.report_id)}
+      ${monthlyObservationReading(review?.monthly_observation)}
       ${singleExercise?`<p class="helper" data-testid="review-single-exercise-coverage">可比训练记录仅覆盖${esc(singleExercise)}，肌群层面的证据有限。</p>`:''}
       ${targetPerformanceReading(review?.target_performance,review?.labels)}
       ${review?.actions?.length?`<p class="helper" data-testid="review-action-order">动作顺序 · ${esc(review.actions.map(action=>action.exercise_name).join(' → '))}</p>`:''}
@@ -440,7 +450,8 @@
         '<p class="helper" data-testid="review-no-candidate">目前没有获许可的调整，可沿用原计划或自由记录。</p>':''}
       ${review?.body_reading?.length?`<details class="tight"><summary>训练前身体记录</summary>${bodyReading(review)}</details>`:''}
       ${historical?`<details class="tight"><summary>查看旧回顾 · ${date(historical.cutoff_time,true)}</summary>
-        ${muscleJudgmentReading(historical.muscle_judgment_reading,true,historical.primary_target_id)}
+        ${muscleJudgmentReading(historical.muscle_judgment_reading,true,historical.primary_target_id,historical.monthly_observation?.report_id)}
+        ${monthlyObservationReading(historical.monthly_observation)}
         ${(historical.actions||[]).map(action=>`<h3>${esc(action.exercise_name)}</h3>${planReading(action.original_plan)}
           <p class="helper">${esc(historyLabel(action.history||{}))}</p>
           ${(action.history?.records||[]).map(row=>`<p>第 ${esc(row.set_number??'—')} 组 · ${observation(row)}</p>`).join('')}`).join('')}

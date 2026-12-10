@@ -1,10 +1,13 @@
 """Signed judgment lookup over frozen headers and the pretraining ledger."""
 import json
 from contextlib import closing
+from datetime import datetime
 
 import pytest
 
 from healthzip.db.repository import Repository
+from healthzip.science.contracts import instant
+from healthzip.training import session_review
 from healthzip.training.service import TrainingService
 from healthzip.workflows import report_objects
 from healthzip.workflows.muscle_judgment import (
@@ -13,7 +16,17 @@ from healthzip.workflows.muscle_judgment import (
     _signed_followup,
 )
 from healthzip.workflows.muscle_judgment_reading import comparison_reading, monthly_followup_reading
-from tests.muscle_judgment_fixture import BACK, BENCH, CHEST, INCLINE, ZONE, training_clock
+from healthzip.workflows.period_report import create_report, load_report
+from tests.muscle_judgment_fixture import (
+    BACK,
+    BENCH,
+    CHEST,
+    INCLINE,
+    ZONE,
+    _session,
+    seed_judgment_user,
+    training_clock,
+)
 
 EARLIER = "2026-11-23T19:00:00+08:00"
 ISSUED = "2026-11-23T20:00:00+08:00"
@@ -194,3 +207,106 @@ def test_pretraining_rechecks_frozen_monthly_action_alongside_closer_week(tmp_pa
         assert not replanned["plan_compatible"] and not replanned["in_plan"]
         authority[0] = False
         assert _monthly_followup(repo, case, monthly[CHEST], None, "loopback", "local") is None
+
+
+@pytest.mark.parametrize(("bench_reps", "incline_reps", "new_load", "baseline_change", "later_month", "status", "actions"), [
+    (8, 9, None, None, False, "both_up", ("up", "up")),
+    (8, 9, None, None, True, "both_up", ("up", "up")),
+    (8, 5, None, None, False, "diverged", ("up", "down")),
+    (5, 4, None, None, False, "both_down", ("down", "down")),
+    (8, None, None, None, False, "partial", ("up", "pending")),
+    (5, 5, 62.5, None, False, "conditions_changed", ("conditions_changed", "down")),
+    (None, None, None, None, False, "pending", ("pending", "pending")),
+    (None, None, None, "revised", False, "conditions_changed", ("conditions_changed", "pending")),
+    (8, 9, None, "set_withdrawn", False, "conditions_changed", ("up", "conditions_changed")),
+    (None, None, None, "session_withdrawn", False, "conditions_changed", ("conditions_changed", "conditions_changed")),
+])
+def test_monthly_finding_replays_two_independent_observations_through_normal_training_review(
+        tmp_path, monkeypatch, bench_reps, incline_reps, new_load, baseline_change, later_month, status, actions):
+    from healthzip.training.semantics import timestamp
+
+    source_cutoff = "2026-12-10T16:00:00+08:00"
+    review_time = "2027-02-12T16:00:00+08:00" if later_month else "2026-12-12T16:00:00+08:00"
+    class ReportClock(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return instant(source_cutoff).astimezone(tz)
+
+    monkeypatch.setattr("healthzip.workflows.period_report.datetime", ReportClock)
+    monkeypatch.setattr(session_review, "timestamp", lambda value=None: timestamp(value) if value is not None else review_time)
+    with closing(Repository(tmp_path / "training.sqlite3")) as repo:
+        fixture = seed_judgment_user(repo, through="2026-10-18")
+        days = ("2026-12-02", "2026-12-04", "2026-12-07", "2026-12-09")
+        for day, bench, incline in zip(days, (11, 8, 7, 6), (10, 8, 7, 6), strict=True):
+            last_actual = _session(repo, day, {BENCH: bench, INCLINE: incline}, order=(BENCH, INCLINE), target=CHEST)
+        report = create_report(repo, {"cutoff_time": source_cutoff, "timezone": ZONE}, period="month",
+                               display_count=2, knowledge_root=tmp_path / "absent")
+        identity, original = report["report_id"], report["markdown"]
+        focus = report["coach_summary"]["next_observation"]
+        assert {row["exercise_id"] for row in focus["actions"]} == {BENCH, INCLINE}
+        assert [row["baseline"]["value"] for row in focus["actions"]] == [6, 6]
+
+        service = TrainingService(repo)
+        if baseline_change:
+            with training_clock("2026-12-11T16:00:00+08:00"):
+                bench = last_actual[BENCH]
+                if baseline_change == "revised":
+                    service.edit_set(bench["set_uuid"], {"reps": 7}, base_revision=bench["revision"])
+                elif baseline_change == "set_withdrawn":
+                    incline = last_actual[INCLINE]
+                    service.delete_set(incline["set_uuid"], base_revision=incline["revision"])
+                else:
+                    session = service.get_session(bench["session_id"])
+                    service.delete_session(session["id"], base_revision=session["revision"])
+        if bench_reps is not None:
+            values = {BENCH: bench_reps, **({INCLINE: incline_reps} if incline_reps is not None else {})}
+            current = _session(repo, "2026-12-11", values, order=tuple(values), target=CHEST)
+            if new_load:
+                with training_clock("2026-12-11T20:00:00+08:00"):
+                    bench = current[BENCH]
+                    changed = service.edit_set(bench["set_uuid"], {"load_value": new_load}, base_revision=bench["revision"])
+        with training_clock(review_time):
+            draft = service.start_session(template_id=fixture["templates"][CHEST])
+            plan = session_review.plan_revision(service.get_session(draft["id"]))
+            request = session_review.capture_request(repo, draft["id"], request_id="observation-before-work",
+                                                     knowledge_root=tmp_path / "absent", timezone_name=ZONE)
+            issued = session_review.issue_review(repo, request)
+        assert issued["status"] == "ready"
+        assert session_review.plan_revision(service.get_session(draft["id"])) == plan
+        reading = issued["review"]["monthly_observation"]
+        assert load_report(repo, identity)["markdown"] == original
+        assert load_report(repo, identity)["coach_summary"]["next_observation"] == focus
+        assert session_review.load_review(repo, draft["id"], issued["review_id"])["monthly_observation"] == reading
+        assert not any(row.get("audit", {}).get("model_calls") for row in issued["review"]["muscle_judgments"])
+        newer = create_report(repo, {"cutoff_time": review_time, "timezone": ZONE}, period="month",
+                              display_count=2, knowledge_root=tmp_path / "absent")
+        newer_summary = load_report(repo, newer["report_id"])["coach_summary"]
+        update = newer_summary["observation_update"]
+        assert update["report_id"] == reading["report_id"] and update["finding_id"] == reading["finding_id"]
+        assert update["status"] == reading["status"]
+        assert [row["statement"] for row in update["actions"]] == [row["statement"] for row in reading["actions"]]
+        if later_month:
+            assert newer_summary["sessions"] == 0 and not newer_summary["parts"]
+            assert [row["observation"]["date"] for row in update["actions"]] == ["2026-12-11"] * 2
+        assert load_report(repo, identity)["markdown"] == original
+
+    assert reading["report_id"] == identity and reading["finding_id"] == focus["finding_id"]
+    assert reading["status"] == status
+    by_exercise = {row["exercise_id"]: row for row in reading["actions"]}
+    assert tuple(by_exercise[key]["state"] for key in (BENCH, INCLINE)) == actions
+    assert [row["baseline"] for row in reading["actions"]] == [row["baseline"] for row in focus["actions"]]
+    if new_load:
+        action = by_exercise[BENCH]
+        assert action["observation"]["record_id"] == changed["set_uuid"]
+        assert action["observation"]["revision"] == changed["revision"]
+        assert "load" in action["changed_conditions"] and "62.5 kg × 5 次" in action["statement"]
+    if baseline_change == "revised":
+        bench = by_exercise[BENCH]
+        assert bench["observation"] is None and "baseline_revised" in bench["changed_conditions"]
+        assert bench["baseline"]["value"] == 6
+    if baseline_change in {"set_withdrawn", "session_withdrawn"}:
+        assert "baseline_withdrawn" in by_exercise[INCLINE]["changed_conditions"]
+        if baseline_change == "session_withdrawn":
+            assert "baseline_withdrawn" in by_exercise[BENCH]["changed_conditions"]
+        else:
+            assert by_exercise[INCLINE]["observation"]["value"] == 9

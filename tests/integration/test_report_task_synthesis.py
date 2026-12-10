@@ -231,7 +231,12 @@ def test_persisted_month_covers_improved_declined_and_priority_without_records(t
         f"render_coach_summary({summary!r}, 'three-targets', {{}})"
     ).run()
     assert not view.exception
-    assert set(view.table[0].value["本期状态"]) == {"进步", "退步", "本期缺记录"}
+    by_target = {part["target_id"]: part for part in summary["parts"]}
+    assert {by_target[target]["direction"] for target in (CHEST, BACK, shoulder)} == {"进步", "退步", "本期缺记录"}
+    shown = " ".join(item.value for item in [*view.markdown, *view.caption])
+    for target in (CHEST, BACK, shoulder):
+        assert by_target[target]["main_finding"]["headline"] in shown
+    assert "本期缺少该部位的实际工作组" in shown
 
 
 @pytest.mark.parametrize("confounded", [False, True])

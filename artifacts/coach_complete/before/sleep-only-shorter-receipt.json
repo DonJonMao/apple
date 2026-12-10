@@ -1,0 +1,212 @@
+{
+  "synthetic_only": true,
+  "model_calls": 0,
+  "network_calls": 0,
+  "generation": "production_create_report_offline_no_judgment_request_no_mocked_model",
+  "variant": "sleep-only-shorter",
+  "stage": "before",
+  "report_id": "368c221707e987b3faf6daac78a5d81edb989d7a88c93f48c037ebbf2896aa3b",
+  "report_version": "joint-period-report-4.17.0",
+  "summary_version": "coach-summary-6",
+  "cutoff": "2026-12-10T23:50:00+08:00",
+  "timezone": "Asia/Shanghai",
+  "baseline_days": 28,
+  "current_body_days": 10,
+  "training_sessions": 4,
+  "current_work_sets": 36,
+  "body_state": {
+    "metrics": {
+      "body_mass_kg": {
+        "background_facts": [
+          {
+            "basis": "same_window_parallel",
+            "fact_id": "body-training:19f819005782026cd3c534943cda3514581760e720f8b0f9a2e0895040c50b2b",
+            "observation_count": 10,
+            "originals": [
+              {
+                "observed_at": "2026-11-30T23:00:00Z",
+                "record_id": "health_sample:173",
+                "revision": 201
+              },
+              {
+                "observed_at": "2026-12-09T23:00:00Z",
+                "record_id": "health_sample:227",
+                "revision": 264
+              }
+            ],
+            "relationship_id": "body_mass_alongside_strength",
+            "statement": "体重有 10 次同口径记录，首末为 73.9→73.9 kg。",
+            "unit": "kg",
+            "values": [
+              73.9,
+              73.9
+            ]
+          }
+        ],
+        "label": "体重",
+        "observation_count": 0,
+        "reasons": [],
+        "record_count": 10,
+        "reference_days": {
+          "outside": 0,
+          "unassessed": 0,
+          "within": 0
+        },
+        "reference_status": "incomplete",
+        "session_count": 0,
+        "status": "background_only"
+      },
+      "hrv_rmssd_ms": {
+        "background_facts": [],
+        "label": "HRV（RMSSD）",
+        "observation_count": 4,
+        "reasons": [],
+        "record_count": 10,
+        "reference_days": {
+          "outside": 0,
+          "unassessed": 0,
+          "within": 10
+        },
+        "reference_status": "all_linked_values_within_range",
+        "session_count": 4,
+        "status": "comparable_no_match"
+      },
+      "hrv_sdnn_ms": {
+        "background_facts": [],
+        "label": "HRV（SDNN）",
+        "observation_count": 4,
+        "reasons": [],
+        "record_count": 10,
+        "reference_days": {
+          "outside": 0,
+          "unassessed": 0,
+          "within": 10
+        },
+        "reference_status": "all_linked_values_within_range",
+        "session_count": 4,
+        "status": "comparable_no_match"
+      },
+      "oxygen_saturation_fraction": {
+        "background_facts": [
+          {
+            "basis": "sleep_interval_timepoint",
+            "fact_id": "body-training:e94d45e49b4760817a02cfdc2537ff9572bd3e51dc302dd9138135f0199816e0",
+            "relationship_id": "sleep_interval_spo2"
+          }
+        ],
+        "label": "血氧饱和度",
+        "observation_count": 0,
+        "reasons": [],
+        "record_count": 10,
+        "reference_days": {
+          "outside": 0,
+          "unassessed": 0,
+          "within": 0
+        },
+        "reference_status": "incomplete",
+        "session_count": 0,
+        "status": "background_only"
+      },
+      "pain": {
+        "background_facts": [],
+        "label": "自评疼痛",
+        "observation_count": 0,
+        "reasons": [
+          "unsupported"
+        ],
+        "record_count": 10,
+        "reference_days": {
+          "outside": 0,
+          "unassessed": 0,
+          "within": 0
+        },
+        "reference_status": "incomplete",
+        "session_count": 0,
+        "status": "recorded_unpaired"
+      },
+      "resting_heart_rate_bpm": {
+        "background_facts": [],
+        "label": "静息心率",
+        "observation_count": 4,
+        "reasons": [],
+        "record_count": 10,
+        "reference_days": {
+          "outside": 0,
+          "unassessed": 0,
+          "within": 10
+        },
+        "reference_status": "all_linked_values_within_range",
+        "session_count": 4,
+        "status": "comparable_no_match"
+      },
+      "sleep_stage": {
+        "background_facts": [],
+        "label": "主睡眠",
+        "observation_count": 4,
+        "reasons": [],
+        "record_count": 10,
+        "reference_days": {
+          "outside": 7,
+          "unassessed": 0,
+          "within": 3
+        },
+        "reference_status": "incomplete",
+        "session_count": 4,
+        "status": "supported"
+      },
+      "soreness": {
+        "background_facts": [],
+        "label": "自评酸痛",
+        "observation_count": 0,
+        "reasons": [
+          "unsupported"
+        ],
+        "record_count": 10,
+        "reference_days": {
+          "outside": 0,
+          "unassessed": 0,
+          "within": 0
+        },
+        "reference_status": "incomplete",
+        "session_count": 0,
+        "status": "recorded_unpaired"
+      },
+      "subjective_fatigue": {
+        "background_facts": [],
+        "label": "练前疲劳自评",
+        "observation_count": 4,
+        "reasons": [],
+        "record_count": 10,
+        "reference_days": {
+          "outside": 0,
+          "unassessed": 0,
+          "within": 0
+        },
+        "reference_status": "incomplete",
+        "session_count": 4,
+        "status": "counterexample"
+      }
+    },
+    "status": "supported",
+    "version": "coach-body-2",
+    "window": {
+      "cutoff_time": "2026-12-10T23:50:00+08:00",
+      "end": "2026-12-10T23:50:00+08:00",
+      "start": "2026-12-01T00:00:00+08:00",
+      "timezone": "Asia/Shanghai"
+    }
+  },
+  "all_training_conditions_recorded_and_agree": true,
+  "prior_training_sessions": 6,
+  "body_pair_count_across_all_original_tracks": 84,
+  "inputs_sha256": "80e7d84ab467c5c2b4bfb19b19cdd184d4bc3bbb50d07a92fabddfb937769750",
+  "brief_sha256": "ea757c23eb95cee9c1803462099a35773b3ab8af6ae786e219ead5a2d044f449",
+  "full_sha256": "c8a31f92afc68d6959cf4df484aa4a71e080a51f6e64a6cc2901b5e2e987793f",
+  "source_sha256": {
+    "workflows/coach_summary.py": "36495c94bfebb21b5221359e9de75c115782aa7dd3181ace9a1203802697eb90",
+    "workflows/coach_body.py": "1bd6e9daa5c1741949d9a6dab8a315f9e0d3fd28e333961e813f6c402b10f893",
+    "workflows/coach_training.py": "6685017cabd30ab06c2a4dcb9f5bb2cab53ee92f6081e80c2a342ac66746c434",
+    "workflows/period_report.py": "266db7f00e8afb36f89c675f715e71bf2b00c2dd84aea4d32001481965a55f1c",
+    "workflows/report_body.py": "ccb296c49cfae7570043469467501cfb10b508aa33f86efe9d938a68c15935d6"
+  }
+}

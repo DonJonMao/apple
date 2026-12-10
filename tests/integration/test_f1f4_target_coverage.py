@@ -99,7 +99,8 @@ def test_f4_targets_count_timed_or_measured_actions_and_keep_unassigned_ambiguou
     assert unassigned["status"] == "ambiguous" and set(unassigned["possible_target_ids"]) == {CHEST, BACK}
 
 
-@pytest.mark.parametrize("legacy_version", ["session-pretraining-review-1.0.0", "session-pretraining-review-1.3.0"])
+@pytest.mark.parametrize("legacy_version", ["session-pretraining-review-1.0.0", "session-pretraining-review-1.3.0",
+                                           "session-pretraining-review-1.4.0"])
 def test_f4_review_schema_upgrade_retains_request_replay_and_first_work_binding(tmp_path, legacy_version):
     database = tmp_path / "synthetic.sqlite3"
     template, _ = seed_target_history(database, CUTOFF, two_action_history())
@@ -118,10 +119,11 @@ def test_f4_review_schema_upgrade_retains_request_replay_and_first_work_binding(
             return session_review.capture_request(repo, session_id, request_id=identity, knowledge_root=root)
 
         version = session_review.VERSION
-        assert version == "session-pretraining-review-1.4.0"
+        assert version == "session-pretraining-review-1.5.0"
         with patch.object(session_review, "VERSION", legacy_version):
             request = capture("original-request")
             old = session_review.issue_review(repo, request)["review"]
+        assert old["schema_version"] == legacy_version
         assert session_review.review_state(repo, session["id"], knowledge_root=root)["review"] == old
         assert capture("original-request") == request
         assert session_review.issue_review(repo, request)["review"] == old

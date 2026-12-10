@@ -123,5 +123,6 @@ def examined_actions(rows, plans, *, kind, presented_ids):
                        "omitted_records": sum(row["id"] not in presented_ids for row in points),
                        "limitations": sorted({reason for row in period for reason in row["limitations"]}),
                        "comparisons": comparisons,
-                       "originals": [_reference(row) for row in points]})
+                       "originals": [_reference(row) if kind == "pretraining" else
+                                     {**_reference(row), "attribution_role": attribution_role(row)} for row in points]})
     return result

@@ -38,10 +38,15 @@ def _prior_training(history, session_id, cutoff, start):
             if latest else None}
 
 
-def _phase2_series(service, history, events, instances, start, cutoff, timezone_name):
+def _review_strength(history, events, start, cutoff, timezone_name):
     bounds = {"start": start.isoformat(), "end": cutoff.isoformat(), "observed_end": cutoff.isoformat(),
               "fair_end": cutoff.isoformat(), "timezone": timezone_name}
-    strength, _ = strength_facts(history, events, [bounds], cutoff.isoformat(), separate_protocols=True)
+    return strength_facts(history, events, [bounds], cutoff.isoformat(), separate_protocols=True)[0]
+
+
+def _phase2_series(service, history, events, instances, start, cutoff, timezone_name, *, strength=None):
+    if strength is None:
+        strength = _review_strength(history, events, start, cutoff, timezone_name)
     records = {row["set_uuid"]: row for row in history}
     session_events, positions = defaultdict(list), {}
     for event in events:
@@ -85,6 +90,8 @@ def _phase2_series(service, history, events, instances, start, cutoff, timezone_
                         and series["condition_key"] == identity["condition_key"])
             points = []
             for point in series["points"]:
+                if instant(point["occurred_at"]) < start:
+                    continue
                 recorded_protocol = (point.get("condition") or {}).get("reference_protocol") or {}
                 reasons = list(point.get("outcome_limitations") or [])
                 if not matching:
@@ -367,7 +374,16 @@ def build_session_review(repo, session, *, cutoff_time, dependencies, knowledge_
     goals = resolve_review_goals(session, None, personal, cutoff_time=cutoff_time)
     scope = {"window_start": start.isoformat(), "window_end": cutoff_time, "cutoff_time": cutoff_time}
     exposure = build_muscle_exposure(repo, **scope, knowledge_root=knowledge_root, history=observed)
-    all_series = _phase2_series(service, observed, events, instances, judgment_start, cutoff, timezone_name)
+    observation = None
+    strength = None
+    if focus := (dependencies.get("facts") or {}).get("monthly_observation"):
+        from healthzip.workflows.monthly_observation import resolve_monthly_observation
+
+        earlier = min(judgment_start, instant(focus["cutoff_time"]))
+        strength = _review_strength(observed, events, earlier, cutoff, timezone_name)
+        observation = resolve_monthly_observation(focus, strength, cutoff_time=cutoff_time,
+            planned_exercise_ids={row["catalog_id"] for row in instances}, history=history)
+    all_series = _phase2_series(service, observed, events, instances, judgment_start, cutoff, timezone_name, strength=strength)
     series = all_series
     if judgment_start < start:
         series = defaultdict(list, {identity: [{**item, "points": points} for item in items
@@ -439,4 +455,5 @@ def build_session_review(repo, session, *, cutoff_time, dependencies, knowledge_
                 "history_set_ids": list(dict.fromkeys(row["set_uuid"] for action in actions
                     for row in action["history"].get("records", []) if row.get("set_uuid"))),
                 "exposure_fact_id": exposure["fact_id"], "knowledge_signature": prepared.get("knowledge_signature")},
-            "input_dependencies": dependencies, **judgment_facts}
+            "input_dependencies": dependencies, **({"monthly_observation": observation} if observation else {}),
+            **judgment_facts}
