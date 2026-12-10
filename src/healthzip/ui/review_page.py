@@ -76,7 +76,11 @@ def render_legacy_review(repo, *, timezone_name="Asia/Shanghai", section="问题
             if report_path and period:
                 out = Path(report_path)
                 out.parent.mkdir(parents=True, exist_ok=True)
-                out.write_text(report["markdown"], encoding="utf-8")
+                from healthzip.workflows.coach_summary import summary_markdown
+
+                summary = report.get("coach_summary")
+                out.write_text(summary_markdown(summary, report["report_id"]) if summary else report["markdown"],
+                               encoding="utf-8")
             st.session_state[report_key] = report
         except (ValueError, RuntimeError, OSError) as exc:
             st.error(f"复盘未完成：{exc}。可以重试，训练记录仍保留。")
@@ -87,9 +91,16 @@ def render_legacy_review(repo, *, timezone_name="Asia/Shanghai", section="问题
     if report:
         from healthzip.ui.joint_health import render_joint_health
         render_joint_health(report["current"], key="review_joint", charts=True)
-        st.markdown(report["markdown"])
-        st.download_button("下载身体与力量联合报告" if period else "下载当前分析窗口报告", report["markdown"],
-                           file_name=f"healthzip-{period or 'analysis'}.md", mime="text/markdown")
+        if period:
+            from healthzip.ui.coach_summary import render_report_downloads
+            from healthzip.workflows.coach_summary import summary_markdown
+
+            summary = report.get("coach_summary")
+            st.markdown(summary_markdown(summary, report["report_id"]) if summary else report["markdown"])
+            render_report_downloads(repo, report, report_key, summary=summary, legacy_label="下载身体与力量联合报告")
+        else:
+            st.markdown(report["markdown"])
+            st.download_button("下载当前分析窗口报告", report["markdown"], file_name="healthzip-analysis.md", mime="text/markdown")
     if section == "报告":
         st.download_button("下载当前分析结果", json.dumps(value, ensure_ascii=False, indent=2, default=str),
                            file_name="healthzip-analysis.json", mime="application/json")
@@ -135,6 +146,8 @@ def _history(repo):
     zone = st.session_state.get("analysis_timezone", "Asia/Shanghai")
     filter_key = "report_history_filter:" + str(repo.path.resolve())
     filters = st.session_state.setdefault(filter_key, {"page": 1})
+    identity = st.query_params.get("report") or st.session_state.get(state_key)
+    opened = st.container() if identity else None
 
     def reset_page():
         filters["page"] = 1
@@ -167,22 +180,25 @@ def _history(repo):
             st.button("打开这份复盘", on_click=_set_history_report, args=(state_key, selected))
         else:
             st.caption("没有符合条件的已保存复盘。")
-    identity = st.query_params.get("report") or st.session_state.get(state_key)
-    if identity:
+    if opened is not None:
+        from healthzip.ui.coach_summary import render_report_downloads
         from healthzip.workflows.period_report import load_report
 
-        try:
-            report = load_report(repo, identity)
-        except ValueError:
-            st.info("当前工作区没有可读取的这份报告。")
-            return
-        render_frozen_workspace(repo, report, "history:" + report["report_id"])
-        st.download_button("下载这份复盘", report["markdown"], file_name="healthzip-review.md", on_click="ignore")
+        with opened:
+            try:
+                report = load_report(repo, identity)
+            except ValueError:
+                st.info("当前工作区没有可读取的这份报告。")
+                return
+
+            key = "history:" + report["report_id"]
+            summary = render_frozen_workspace(repo, report, key)
+            render_report_downloads(repo, report, key, summary=summary)
 
 
 def render_review(repo, *, timezone_name="Asia/Shanghai"):
-    st.subheader("复盘")
     if st.session_state.get("review_section") == "行动复评":
+        st.subheader("复盘")
         st.caption("旧行动历史 · 保留原定义和已保存记录")
         if st.button("返回周月复盘", key="close_legacy_action"):
             st.session_state["review_section"] = "周月复盘"
@@ -190,6 +206,12 @@ def render_review(repo, *, timezone_name="Asia/Shanghai"):
         from healthzip.ui.action_page import render_actions
         render_actions(repo)
         return
+    opened_key = "opened_report:" + str(repo.path.resolve())
+    if st.session_state.get(opened_key) or st.query_params.get("report"):
+        st.button("返回当前周期复盘", key="close_saved_report", on_click=_set_history_report, args=(opened_key,))
+        _history(repo)
+        return
+    st.subheader("复盘")
     if "review_section" not in st.session_state and st.query_params.get("report_mode") == "day":
         st.session_state["review_section"] = "训练日"
     section = st.radio("复盘内容", ["周月复盘", "训练日", "问题分析", "报告"], horizontal=True, key="review_section")
@@ -198,11 +220,6 @@ def render_review(repo, *, timezone_name="Asia/Shanghai"):
         render_questions(repo, timezone_name=timezone_name)
         if st.toggle("打开专项分析与已有训练建议", key="review_advanced"):
             render_legacy_review(repo, timezone_name=timezone_name)
-        return
-    opened_key = "opened_report:" + str(repo.path.resolve())
-    if st.session_state.get(opened_key) or st.query_params.get("report"):
-        st.button("返回当前周期复盘", key="close_saved_report", on_click=_set_history_report, args=(opened_key,))
-        _history(repo)
         return
     if section == "训练日":
         _render_day_entry(repo, timezone_name)
@@ -346,6 +363,10 @@ def _render_report_progress(slot, database, context_id, *, status=None):
         status = poll_report(job["key"], database=database, judgment_authority=job.get("judgment_authority"))
     if status["status"] == "pending":
         st.info(f"{report_progress(job['key'])} · 已用 {status['elapsed_seconds']:.0f} 秒。可以切页，返回后继续查看。")
+        if preview := status.get("fact_preview"):
+            from healthzip.ui.coach_summary import render_coach_summary
+
+            render_coach_summary(preview, "pending:" + job["key"], None)
         return
     if from_fragment:
         st.rerun()
@@ -368,15 +389,16 @@ def _render_report_progress(slot, database, context_id, *, status=None):
     from contextlib import closing
     from urllib.parse import urlencode
 
+    from healthzip.ui.coach_summary import render_report_downloads
     from healthzip.ui.phase4_report import render_frozen_workspace
 
+    key = "completed:" + report["report_id"]
     with closing(Repository(database)) as details_repo:
-        render_frozen_workspace(details_repo, report, "completed:" + report["report_id"])
+        summary = render_frozen_workspace(details_repo, report, key)
+        render_report_downloads(details_repo, report, key, summary=summary, legacy_label="下载身体与力量联合报告")
     elapsed = report.get("job_elapsed_seconds")
     st.caption(f"完整本地复盘已保存，用时 {elapsed:.2f} 秒。" if elapsed is not None else "完整本地复盘已保存。")
     st.link_button("打开这份冻结报告的链接", "?" + urlencode({"workspace": "review", "report": report["report_id"]}))
-    st.download_button("下载身体与力量联合报告", report["markdown"], file_name=f"healthzip-{report['period']}.md",
-                       mime="text/markdown", on_click="ignore")
 
 
 def report_sections(markdown):
@@ -860,7 +882,7 @@ def frozen_session_sets(multi, point):
     return [row for row in multi.get("raw_training_records", []) if str(row.get("session_id")) == session_id]
 
 
-def _render_sleep_strength_observations(repo, report, multi, key):
+def _render_sleep_strength_observations(repo, report, multi, key, *, current_fact=None):
     """A sentence opens its original sets, sleep revisions and evidence receipt."""
     choices = [(name, title) for name, title in (
         ("sleep_strength", "显示范围内的观察"), ("sleep_strength_current", "仅本期观察"))
@@ -868,7 +890,8 @@ def _render_sleep_strength_observations(repo, report, multi, key):
     if not choices:
         return
     selected = st.selectbox("核对睡眠与次数观察的范围", range(len(choices)),
-        format_func=lambda index: choices[index][1], key="sleep_strength_scope:" + key)
+        index=next((index for index, pair in enumerate(choices) if pair[0] == "sleep_strength_current"), 0)
+        if current_fact else 0, format_func=lambda index: choices[index][1], key="sleep_strength_scope:" + key)
     metric_key, _ = choices[selected]
     preview = multi[metric_key]
     bounds = preview.get("window") or {}
@@ -881,6 +904,12 @@ def _render_sleep_strength_observations(repo, report, multi, key):
     for audit in (preview.get("value") or {}).get("sleep_declaration_audit", []):
         st.caption(sleep_declaration_label(audit, zone))
     groups = (preview.get("value") or {}).get("groups", [])
+    if current_fact and metric_key == "sleep_strength_current":
+        groups = sorted(groups, key=lambda group: group["fact_id"] != current_fact)
+        marker = requested + ":coach-target"
+        if st.session_state.get(marker) != current_fact:
+            st.session_state[marker] = current_fact
+            st.session_state[requested] = current_fact
     for group in _paged_report_rows(groups, "睡眠与次数观察页", requested + ":page"):
         fact_id = group["fact_id"]
         if st.button(group.get("summary") or group.get("title") or "核对观察",

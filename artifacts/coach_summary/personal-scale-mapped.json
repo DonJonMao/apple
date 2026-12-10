@@ -1,0 +1,66 @@
+{
+  "fixture": "synthetic-personal-two-years-27112026",
+  "synthetic_only": true,
+  "provider": "controlled_in_process",
+  "cutoff": "2026-11-22T00:00:00+08:00",
+  "display_count_months": 6,
+  "records": {
+    "health_sample": 11686,
+    "strength_set": 1690,
+    "source_revision": 11686
+  },
+  "targets": {
+    "muscle.pectoralis_major": "进步",
+    "muscle.latissimus_dorsi": "退步"
+  },
+  "first_use_seconds": 7.9774,
+  "first_facts_ready": {
+    "seconds": 5.7474,
+    "targets": 2
+  },
+  "controlled_answer_times": [
+    {
+      "target": "背阔肌",
+      "seconds_since_start": 5.7712,
+      "effective_request_budget_seconds": 19.990809082984924
+    },
+    {
+      "target": "胸大肌",
+      "seconds_since_start": 5.8031,
+      "effective_request_budget_seconds": 19.956884987652302
+    }
+  ],
+  "timed_out_targets": 0,
+  "same_request_replay_seconds": 0.0504,
+  "fresh_connection_reopen_seconds": 0.0139,
+  "extra_calls_after_reopen": 0,
+  "progress": [
+    {
+      "stage": "读取本期事实",
+      "seconds": 0.0328
+    },
+    {
+      "stage": "比较多期实际记录",
+      "seconds": 1.2461
+    },
+    {
+      "stage": "分析本期实际问题与适用说明",
+      "seconds": 5.4322
+    },
+    {
+      "stage": "整理可追溯报告",
+      "seconds": 5.7311
+    },
+    {
+      "stage": "研判有记录的部位表现",
+      "seconds": 5.7444
+    },
+    {
+      "stage": "保存冻结版本",
+      "seconds": 5.8379
+    }
+  ],
+  "brief_bytes": 1425,
+  "full_sha256": "28f37197f773bac8ff614d8d0dd38ac35a6e9035b2b694393d599f18b4391a27",
+  "both_signed_available_in_loaded_report_seconds": 7.9774
+}

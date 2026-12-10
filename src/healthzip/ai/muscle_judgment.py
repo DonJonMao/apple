@@ -22,17 +22,17 @@ from .client import AIConfig, _endpoint
 from .consent import NetworkPermission, network_allowed
 from .muscle_change import valid_direction_change
 
-VERSION = "muscle-training-judgment-1.0.0"
-PROMPT_VERSION = "muscle-training-judgment-prompt-2.4.0"
+VERSION = "muscle-training-judgment-1.1.0"
+PROMPT_VERSION = "muscle-training-judgment-prompt-2.6.0"
 TEMPERATURE = 0.1
 REQUEST_TIMEOUT = 120.0
 
 DIRECTIONS = ("improving", "stable", "declining", "indeterminate")
 CONFIDENCE = ("limited", "moderate", "strong")
-JUDGMENT_SCOPES = ("target_tasks", "single_action", "insufficient")
+JUDGMENT_SCOPES = ("target_tasks", "task_class", "single_action", "insufficient")
 ACTION_TYPES = ("repeat_original_conditions", "retain_plan", "record_missing_condition", "review_existing_candidate")
 RECORD_FIELDS = ("reps", "duration_s", "distance_m", "rir", "rpe", "equipment", "settings", "exercise_position",
-                 "set_position", "load", "quality", "pain")
+                 "set_position", "load", "quality", "pain", "rest_seconds")
 _STRATEGIES = ("double_progression", "heavier_lower_reps", "repetition_progression")
 _UNITS = ("reps", "repetitions", "s", "sec", "seconds", "m", "meter", "meters", "kg", "lb", "lbs", "level", "stack_level",
           "setting", "次", "秒", "米", "级")
@@ -292,9 +292,12 @@ def _allowed_action_fields(mode):
 
 
 def _case_packet(case, allow_sensitive):
+    from .muscle_synthesis import wire_inventory
+
     rows = case.get("points") or []
     plans = case.get("plan") or []
-    exercises = _aliases((row.get("exercise_id") for row in (*rows, *plans)), "E")
+    examined = case.get("examined_actions", ())
+    exercises = _aliases((row.get("exercise_id") for row in (*rows, *plans, *examined)), "E")
     sessions = _aliases((row.get("session_id") for row in rows), "D")
     conditions = _aliases((_condition_signature(row) for row in (*rows, *plans)), "T")
     physical = [row.get("condition") or {} for row in (*rows, *plans)]
@@ -363,6 +366,17 @@ def _case_packet(case, allow_sensitive):
                             for key,(action,row) in numbered.items()},
         "prior_judgment": old_summary,
     }
+    if examined:
+        shape["examined_actions"] = wire_inventory(examined, exercises)
+    if monthly := case.get("prior_monthly_action"):
+        changed_body = {str(key) for key in monthly.get("changed_body_ids", ())}
+        shape["monthly_action"] = {
+            "exercise": exercises.get(monthly.get("exercise_id")),
+            "kind": _named_value(monthly.get("kind"), ACTION_TYPES),
+            "plan_compatible": monthly.get("plan_compatible") is True,
+            "new_records": [point_ids[key] for key in monthly.get("new_record_ids", ()) if key in point_ids],
+            "changed_body": [ref for ref, row in body.items() if changed_body.intersection(map(str, row.get("record_refs", ())))],
+        }
     if shared_sessions := _share_observations(shape["records"], shape["tracks"]):
         shape["sessions"] = shared_sessions
     _remove_repeated_timeline_fields(wire_tracks, wire_records)
@@ -497,7 +511,7 @@ def _membership(rows, direction, scope):
         if row.get("series_id") is not None and row.get("date"):
             by_track.setdefault((exercise, row["series_id"]), {}).setdefault(row["date"], []).append(row)
     scope_matches = ((scope == "single_action" and len(all_actions) == 1)
-                     or (scope == "target_tasks" and len(all_actions) >= 2))
+                     or (scope in {"target_tasks", "task_class"} and len(all_actions) >= 2))
     if direction == "indeterminate":
         return scope == "insufficient" or scope_matches
     if not scope_matches:
@@ -506,7 +520,7 @@ def _membership(rows, direction, scope):
         return any(len(days) >= 2 and len({row.get("session_id") for items in days.values() for row in items}) >= 2
                    for days in by_track.values())
     repeated = {key[0] for key, days in by_track.items() if _descriptively_stable(days)}
-    return len(repeated) >= (2 if scope == "target_tasks" else 1)
+    return len(repeated) >= (2 if scope in {"target_tasks", "task_class"} else 1)
 
 
 def _descriptively_stable(days):
@@ -579,7 +593,8 @@ def _recent_matches(value, records, kind):
     return kind == "pretraining" or references <= current
 
 
-def _validation(response, *, records, sources, actions, candidates, prior, excerpts, companions, kind, new_aliases):
+def _validation(response, *, records, sources, actions, candidates, prior, excerpts, companions, kind, new_aliases,
+                scope_exercise_ids=None):
     if not _has_fields(response, _SCHEMA):
         return None
     direction, confidence, scope = (response[field] for field in ("direction","confidence","judgment_scope"))
@@ -614,13 +629,17 @@ def _validation(response, *, records, sources, actions, candidates, prior, excer
         return None
     decisive = {ref for statement in (response["summary"], *response["support"]) for ref in statement["records"]}
     exercises = {records[ref].get("exercise_id") for ref in decisive if records[ref].get("comparison_eligible")}
+    covered = set(scope_exercise_ids or ()) or exercises
     if not (_change(response["change"], prior, direction, confidence, records, methods_used, excerpts, new_aliases,
-                    scope=scope, exercise_ids=exercises)
+                    scope=scope, exercise_ids=covered)
             and _action(response["next_step"], actions, candidates, excerpts)):
         return None
     if direction != "indeterminate" and not response["support"]:
         return None
-    if not _membership((records[ref] for ref in decisive), direction, scope):
+    # The higher scope has already been validated against the full inventory.
+    # A genuinely predominant representative may be the only strictly supporting comparison.
+    source_scope = "single_action" if len(covered) > len(exercises) == 1 else scope
+    if not _membership((records[ref] for ref in decisive), direction, source_scope):
         return None
     statements = list(_statements(response))
     cited_methods = {ref for row in statements for ref in row["sources"]}
@@ -642,8 +661,16 @@ def _validation(response, *, records, sources, actions, candidates, prior, excer
 
 
 def unavailable_judgment(case, reason_code, audit=None):
-    return {**_selected(case,("target_id","target_label","scope","coverage","attribution","outcomes","morphology","evidence_digest")),
-            "schema_version":VERSION, "status":"unavailable", "reason_code":reason_code, "audit":audit or {}}
+    from .muscle_synthesis import target_assessment
+
+    result = {**_selected(case,("target_id","target_label","scope","coverage","attribution","outcomes","morphology",
+                                "evidence_digest", "examined_actions")),
+              "schema_version":VERSION, "status":"unavailable", "reason_code":reason_code, "audit":audit or {}}
+    if assessment := target_assessment(case.get("examined_actions", ()), scope="insufficient", direction="indeterminate"):
+        result["target_assessment"] = assessment
+    if observation := case.get("body_observations") or case.get("body_relationships"):
+        result["body_observations"] = observation
+    return result
 
 
 def judgment_exportable(judgment):
@@ -725,6 +752,8 @@ class MuscleJudgmentClient:
             return unavailable_judgment(case, "time_budget_exhausted")
         timeout = min(self.timeout_seconds, timeout)
         try:
+            from .muscle_body_selection import body_packet
+
             source_packet, methods, supplied, companions = _source_packet(sources, set(case.get("outcomes") or ()))
             if not methods:
                 return unavailable_judgment(case,"no_permitted_source")
@@ -732,6 +761,9 @@ class MuscleJudgmentClient:
             if "specificity" not in topics or len(topics) < 2 or len({row["study_id"] for row in methods.values()}) < 2:
                 return unavailable_judgment(case, "insufficient_applicable_authorized_source_methods")
             facts, records, actions, candidates = _case_packet(case,self.config.allow_sensitive)
+            body_wire, body_facts = body_packet(case, self.config.allow_sensitive)
+            if body_wire:
+                facts["body_relationships"] = body_wire
             from .muscle_selection_input import (
                 selection_exception_weights,
                 selection_packet,
@@ -795,16 +827,21 @@ class MuscleJudgmentClient:
         excerpts = ["".join(unicodedata.normalize("NFKC",line).split()).casefold()
                     for row in source_packet.values() for line in (row["text"],*row.get("context", ()))]
         from .muscle_selection import InvalidComparison, resolve_selection
+        from .muscle_synthesis import request_synthesis
 
         try:
             parsed = _read_response(raw)
             guard = {"records":records, "sources":methods, "actions":actions, "candidates":candidates,
                      "prior":case.get("prior") or {}, "excerpts":excerpts, "companions":companions,
-                     "kind":case["scope"]["kind"], "new_aliases":set((facts.get("prior_judgment") or {}).get("new_records", ()))}
+                     "kind":case["scope"]["kind"], "new_aliases":set((facts.get("prior_judgment") or {}).get("new_records", ())),
+                     "examined_actions": case.get("examined_actions", ()), "requires_synthesis": request_synthesis(model_case),
+                     "body_facts": body_facts}
             valid = resolve_selection(parsed, choices=choices, comparisons=model_case["comparisons"],
                                       exception_weights=exception_weights, primary_options=primary_options,
                                       action_options=model_case["action_options"],
                                       observation_options=model_case["observation_options"],
+                                      judgment_options=model_case.get("judgment_options"),
+                                      verdict_options=model_case.get("verdict_options"),
                                       recent_aliases=set(facts["recent_originals"]), **guard)
         except InvalidComparison as exc:
             audit["fact_conflict"] = exc.receipt

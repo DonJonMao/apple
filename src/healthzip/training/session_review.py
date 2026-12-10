@@ -13,7 +13,7 @@ from .schema import EVENT_SESSION_SQL
 from .semantics import TrainingError, json_text, timestamp
 from .service import TrainingService
 
-VERSION = "session-pretraining-review-1.3.0"
+VERSION = "session-pretraining-review-1.4.0"
 _EVENT_ID_VERSION = "session-pretraining-review-1.0.0"
 ACTIVE = {"draft", "in_progress", "paused"}
 _KIND = "session_pretraining_review"
@@ -541,6 +541,8 @@ def _issue_review(repo, request, build, judgment_request):
                       context_id=request["context_id"], window_days=request["window_days"], **extra)
         cases = facts.pop("_muscle_judgment_cases", [])
         if cases:
+            from healthzip.workflows.muscle_judgment_reading import priority_entries
+
             def still_current():
                 now = timestamp()
                 active = svc.get_session(session_id)
@@ -553,6 +555,8 @@ def _issue_review(repo, request, build, judgment_request):
             facts["muscle_judgments"] = run_muscle_judgments(repo, cases, request=judgment_request,
                 knowledge_root=request["knowledge_root"], still_current=still_current, context_id=request["context_id"],
                 user_id=svc.user_id)
+            completed = [row for row in priority_entries(facts["muscle_judgments"]) if row["status"] == "completed"]
+            facts["primary_target_id"] = completed[0]["target_id"] if completed else None
 
     def apply(_, __, generated_at):
         session = svc.get_session(session_id)
@@ -575,7 +579,7 @@ def _issue_review(repo, request, build, judgment_request):
         final_facts = facts
         if (judgments := facts.get("muscle_judgments")) and (stale or not judgment_request or not judgment_request.allowed()):
             reason = "inputs_changed" if stale else "network_consent_unavailable"
-            final_facts = {**facts, "muscle_judgments": withhold_judgments(judgments, reason)}
+            final_facts = {**facts, "muscle_judgments": withhold_judgments(judgments, reason), "primary_target_id": None}
         envelope = {**final_facts, "schema_version": VERSION, "review_id": issue_id,
                     "session_id": session_id, "session_uuid": request["session_uuid"], "user_id": svc.user_id,
                     "plan_revision": request["plan_revision"],

@@ -104,7 +104,9 @@ def _report_judgment_previews(repo, cutoff, targets, user_id):
     projection = judgment_prior_projection(member)
     return repo.conn.execute(
         f"""SELECT r.report_id AS identity,r.created_at AS recorded_at,'report' AS kind,
-                   {projection} AS entry,json_extract(j.value,'$.$frozen_object') AS legacy_ref
+                   {projection} AS entry,json_extract(j.value,'$.$frozen_object') AS legacy_ref,
+                   json_extract(COALESCE(h.payload_json,r.payload_json),'$.coach_summary.primary_action') AS coach_action,
+                   json_type(COALESCE(h.payload_json,r.payload_json),'$.coach_summary') IS NOT NULL AS has_coach_summary
             FROM joint_period_report r
             LEFT JOIN report_content_object h ON h.user_id=r.user_id AND
                 h.object_id=COALESCE(json_extract(r.payload_json,'$.reading_ref'),
@@ -139,7 +141,7 @@ def _prior_detail(repo, row, entry, user_id):
     return loads(inline[0]) if inline else None
 
 
-def _prior_judgments(repo, cases, comparison_scope, *, legacy_scope=None, user_id="local"):
+def _prior_judgments(repo, cases, comparison_scope, *, legacy_scope=None, user_id="local", monthly_actions=None):
     """Find the nearest eligible verdict per target across all formal entry points."""
     from healthzip.training.session_review import judgment_previews_as_of
 
@@ -149,6 +151,7 @@ def _prior_judgments(repo, cases, comparison_scope, *, legacy_scope=None, user_i
         return {}, {}
     cutoff = max((case["scope"]["cutoff_time"] for case in cases), key=instant)
     candidates, incompatible, invisible, failures = {}, {}, set(), set()
+    months = {}
     targets = sorted(by_target)
     rows = chain(_report_judgment_previews(repo, cutoff, targets, user_id),
                  judgment_previews_as_of(repo, cutoff, targets=targets, user_id=user_id))
@@ -175,6 +178,10 @@ def _prior_judgments(repo, cases, comparison_scope, *, legacy_scope=None, user_i
         if reason is None:
             if target not in candidates or rank > candidates[target][0]:
                 candidates[target] = (rank, row, entry)
+            if (monthly_actions is not None and row["kind"] == "report"
+                    and entry["scope"]["kind"] == "month" and case["scope"]["kind"] == "pretraining"
+                    and (target not in months or rank > months[target][0])):
+                months[target] = (rank, row, entry)
         elif target not in incompatible or rank > incompatible[target][0]:
             incompatible[target] = (rank, reason)
 
@@ -199,6 +206,27 @@ def _prior_judgments(repo, cases, comparison_scope, *, legacy_scope=None, user_i
             boundaries[target] = {"status": "not_visible"}
         else:
             boundaries[target] = {"status": "first"}
+    for target, (_, row, preview) in months.items():
+        try:
+            detail = (previous[target][2] if target in previous and previous[target][1] == row["identity"]
+                      else _prior_detail(repo, row, preview, user_id))
+        except ValueError:
+            continue
+        if not detail or detail.get("status") != "completed" or not detail.get("next_step"):
+            continue
+        primary = loads(row["coach_action"]) if row["coach_action"] else None
+        if not row["has_coach_summary"] and user_id == "local":
+            from .coach_summary import coach_summary_for_report
+            from .period_report import load_report
+
+            try:
+                original_report = load_report(repo, row["identity"])
+                primary = (coach_summary_for_report(repo, original_report) or {}).get("primary_action")
+            except ValueError:
+                continue
+        if not primary or primary.get("target_id") != target or primary.get("role") != "signed":
+            continue
+        monthly_actions[target] = (row["identity"], detail, primary)
     return previous, boundaries
 
 
@@ -278,6 +306,65 @@ def _comparison_receipt(kind, identity, prior, recorded_at):
             "judgment_scope": prior.get("judgment_scope"), "exercise_ids": sorted(exercises - {None})}
 
 
+def _monthly_followup(repo, case, monthly, library, endpoint, user_id):
+    """Reopen a previous action only under its still-live source authority."""
+    from healthzip.knowledge.muscle_judgment import muscle_judgment_evidence_current
+
+    if monthly is None:
+        return None
+    report_id, prior, published_action = monthly
+    cutoff = case["scope"]["cutoff_time"]
+    if not muscle_judgment_evidence_current(library, list(prior.get("source_refs", {}).values()),
+                                            cutoff_time=cutoff, endpoint=endpoint, commercial=True):
+        return None
+    step = prior["next_step"]
+    original = step["exercise"]
+    exercise_id = original["exercise_id"]
+    if published_action and (published_action.get("exercise_id") != exercise_id
+                             or published_action.get("kind") != step["kind"]):
+        return None
+    plan = [action for action in case.get("plan", ()) if action["exercise_id"] == exercise_id
+            and action.get("applicability") == "included_in_current_plan"]
+    plan_compatible = any(action.get("condition") == original.get("condition")
+                          and action.get("position") == original.get("position") for action in plan)
+    changed, removed = _changes_since(repo, case, prior, user_id)
+    body_ids = sorted({str(ref) for row in case.get("body", ()) for ref in row.get("record_refs", ())})
+    prior_cutoff = prior["scope"]["cutoff_time"]
+    recent_body = repo.conn.execute(
+        "SELECT ref.value AS reference, r.table_name,r.record_id,r.revision_id,r.available_at "
+        "FROM json_each(?) ref JOIN source_revision r "
+        "ON r.table_name=substr(ref.value,1,instr(ref.value,':')-1) "
+        "AND r.record_id=substr(ref.value,instr(ref.value,':')+1) "
+        "WHERE r.table_name IN ('health_sample','body_measurement','subjective_log') "
+        "AND julianday(r.available_at)>julianday(?)-0.001/86400 AND julianday(r.available_at)<=julianday(?)+0.001/86400 "
+        "ORDER BY r.table_name,r.record_id,r.revision_id",
+        (dumps(body_ids), prior_cutoff, cutoff)) if body_ids else ()
+    start, end = instant(prior_cutoff), instant(cutoff)
+    body_edits = [dict(row) for row in recent_body if start < instant(row["available_at"]) <= end]
+    return {"report_id": report_id, "cutoff_time": prior_cutoff, "kind": step["kind"],
+            "exercise_id": exercise_id, "exercise": original.get("exercise"),
+            "plan_compatible": plan_compatible, "in_plan": bool(plan),
+            "new_record_ids": [row["set_uuid"] for row in changed],
+            "changed_body_ids": sorted({row["reference"] for row in body_edits}),
+            "withdrawn_records": len(removed), "original_updates": changed, "original_withdrawals": removed,
+            "source_revisions": body_edits}
+
+
+def _signed_followup(entry, monthly):
+    if not monthly or entry.get("status") != "completed":
+        return None
+    step = entry["next_step"]
+    selected = step["exercise"]["exercise_id"]
+    retained = monthly["plan_compatible"] and (monthly["exercise_id"], monthly["kind"]) == (selected, step["kind"])
+    original_refs = entry.get("personal_refs", {})
+    decisive_ids = {original_refs.get(ref, {}).get("id") for ref in step.get("reason_records", ())}
+    updates = {row["set_uuid"]: row for row in monthly["original_updates"]}
+    change_refs = [ref for ref in step.get("reason_records", ()) if original_refs.get(ref, {}).get("id") in updates]
+    cited = [row for row in updates.values() if row["set_uuid"] in decisive_ids]
+    return {**monthly, "status": "retained" if retained else "changed", "selected_exercise_id": selected,
+            "selected_kind": step["kind"], "reason_records": list(dict.fromkeys(change_refs)), "cited_updates": cited}
+
+
 def _keep_local_attribution(entry, case):
     if changes := case.get("target_attribution_changes"):
         return {**entry, "target_attribution_changes": changes}
@@ -317,8 +404,10 @@ def run_muscle_judgments(repo, cases, *, request, knowledge_root, still_current,
     scope_inputs = [context_id, sources, scope_selection]
     comparison_scope = canonical_hash(["personal-comparison-2", *scope_inputs])
     legacy_scope = canonical_hash([*scope_inputs, str(Path(knowledge_root).resolve())])
+    monthly_actions = {}
     try:
-        previous, boundaries = _prior_judgments(repo, cases, comparison_scope, legacy_scope=legacy_scope, user_id=user_id)
+        previous, boundaries = _prior_judgments(repo, cases, comparison_scope, legacy_scope=legacy_scope, user_id=user_id,
+                                                 monthly_actions=monthly_actions)
     except (sqlite3.Error, ValueError):
         previous, boundaries = {}, {case["target_id"]: {"status": "lookup_failed"} for case in cases}
     deadline = monotonic() + request.client.timeout_seconds
@@ -365,12 +454,14 @@ def run_muscle_judgments(repo, cases, *, request, knowledge_root, still_current,
                                       new_record_ids=[row["set_uuid"] for row in changed], withdrawn_inputs=len(removed))
                 else:
                     comparison_receipt, comparison = boundaries[target], None
-                enriched = {**case, "prior": comparison, "prior_comparison": comparison_receipt}
+                monthly = _monthly_followup(repo, case, monthly_actions.get(target), library, request.client.endpoint, user_id)
+                enriched = {**case, "prior": comparison, "prior_comparison": comparison_receipt,
+                            "prior_monthly_action": monthly}
                 receipts = [{key: value for key, value in entry.items() if key != "text"} for entry in sources]
                 scope = [VERSION, user_id, request.identity(), comparison_scope, case["target_id"], cutoff,
                          case.get("evidence_digest") or canonical_hash(case), case["scope"], case.get("attribution"),
                          case.get("plan"), case.get("body"), case.get("candidates"), receipts,
-                         comparison_receipt if prior else None, comparison, changed, removed]
+                         comparison_receipt if prior else None, comparison, changed, removed, monthly]
                 computed = False
 
                 def adjudicate():
@@ -402,6 +493,8 @@ def run_muscle_judgments(repo, cases, *, request, knowledge_root, still_current,
                     entry["prior_original_changes"] = changed
                 if removed:
                     entry["prior_record_withdrawals"] = removed
+                if followup := _signed_followup(entry, monthly):
+                    entry["monthly_action_followup"] = followup
                 entry["comparison_scope"] = comparison_scope
                 entry["source_selection"] = {key: retrieved[key] for key in ("requested_topics", "excluded") if key in retrieved}
                 result.append(_keep_local_attribution(entry, case))

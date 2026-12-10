@@ -10,6 +10,7 @@ from healthzip.db.repository import Repository
 from healthzip.ui.health_explanation import _digest, job_result, knowledge_clock, submit_job
 
 _PROGRESS = OrderedDict()
+_FACT_PREVIEWS = {}
 _RECENT = OrderedDict()
 _OWNERS = OrderedDict()
 _LOCK = RLock()
@@ -51,6 +52,11 @@ def submit_report(database, *, cutoff_time, timezone_name, period, context_id, r
             while len(_PROGRESS) > 64:
                 _PROGRESS.popitem(last=False)
 
+    def preview(value):
+        with _LOCK:
+            if key in _OWNERS:
+                _FACT_PREVIEWS[key] = value
+
     def compute():
         from healthzip.workflows.period_report import create_report
         started = perf_counter()
@@ -61,11 +67,13 @@ def submit_report(database, *, cutoff_time, timezone_name, period, context_id, r
             analysis = {"cutoff_time": cutoff_time, "timezone": timezone_name, "selection_context": context or {}}
             options = {"judgment_request": judgment_request} if judgment_request else {}
             result = create_report(repo, analysis, period=period, progress=progress, display_count=display_count,
-                                   report_date=report_date, request_id=key, **options)
+                                   report_date=report_date, request_id=key, fact_preview=preview, **options)
             result["job_elapsed_seconds"] = perf_counter()-started
             progress("已保存，可以查看和下载")
             return result
         finally:
+            with _LOCK:
+                _FACT_PREVIEWS.pop(key, None)
             repo.close()
     with _LOCK:
         existing = _RECENT.get(scope)
@@ -79,7 +87,8 @@ def submit_report(database, *, cutoff_time, timezone_name, period, context_id, r
         while len(_RECENT) > 64:
             _RECENT.popitem(last=False)
         while len(_OWNERS) > 128:
-            _OWNERS.popitem(last=False)
+            expired, _ = _OWNERS.popitem(last=False)
+            _FACT_PREVIEWS.pop(expired, None)
         return key
 
 
@@ -88,6 +97,10 @@ def poll_report(key, *, database=None, judgment_authority=None):
         owner = _OWNERS.get(key)
     status = (job_result(key) if database is None or owner == (str(Path(database).resolve()), judgment_authority)
               else {"status": "expired"})
+    if status["status"] == "pending":
+        with _LOCK:
+            if snapshot := _FACT_PREVIEWS.get(key):
+                status = {**status, "fact_preview": snapshot}
     if status["status"] != "expired" or database is None:
         return status
     from contextlib import closing

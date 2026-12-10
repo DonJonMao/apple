@@ -17,6 +17,7 @@ from healthzip.workflows.muscle_judgment_reading import (
     comparison_reading,
     current_source_readings,
     headline,
+    method_groups,
     priority_entries,
     recent_label,
     statement_rows,
@@ -75,6 +76,13 @@ def render_report_judgments(repo, report, key, *, include_unavailable=True, deta
             if changes and detail:
                 for line in changes:
                     st.caption(line)
+            if detail and (entry.get("details_ref") or entry.get("examined_actions")):
+                st.button("读取实际动作与原组", key=token,
+                          on_click=st.session_state.update, args=({token + ":open": True},))
+                if st.session_state.get(token + ":open"):
+                    frozen = read_muscle_judgment(repo, report, target_id)
+                    if frozen:
+                        _render_examined_actions(report, frozen)
             continue
         st.write(entry["summary"]["text"])
         if comparison := comparison_reading(entry):
@@ -105,6 +113,7 @@ def render_report_judgments(repo, report, key, *, include_unavailable=True, deta
 def _render_reading_evidence(repo, report, entry, token):
     records = entry.get("personal_refs") or {}
     sources = entry.get("source_refs") or {}
+    _render_examined_actions(report, entry)
     st.markdown("**依据哪些训练**")
     for line in attribution_change_lines(entry):
         st.caption(line)
@@ -131,20 +140,55 @@ def _render_reading_evidence(repo, report, entry, token):
                                    "series_day": point["date"], "session": point["session_id"], "record": identity})
                 st.link_button("在报告轨迹打开这组", "?" + query)
     st.markdown("**知识库如何帮助判断**")
-    for method in entry.get("methods", ()):
-        ref = method["source"]
-        source = sources[ref]
-        with st.expander(f"{source.get('title') or '已定位的来源'} · {source.get('section_path') or '正文'}"):
-            st.write("本例用途 · " + method["text"])
-            open_key = f"{token}:source:{ref}"
-            st.button("打开原文", key=open_key, on_click=st.session_state.update, args=({open_key+":open": True},))
-            if st.session_state.get(open_key+":open"):
-                reading = current_source_readings({"source_refs": {ref: source}}, ".local/knowledge")[ref]
-                if reading["status"] == "permitted":
-                    st.write(f"{reading.get('section_path') or ''} · {source['span_id']}")
-                    st.write(reading["text"])
-                else:
-                    st.caption("当前许可限制了这段原文。")
+    for paper in method_groups(entry):
+        with st.expander(paper["title"]):
+            for ref, passage in paper["passages"].items():
+                source = passage["source"]
+                st.caption(" · ".join(str(value) for value in (
+                    source.get("section_path"), source.get("source_version_id"), source.get("span_id")) if value))
+                for use in passage["uses"]:
+                    st.write("本例用途 · " + use)
+                open_key = f"{token}:source:{ref}"
+                st.button("打开原文", key=open_key, on_click=st.session_state.update, args=({open_key + ":open": True},))
+                if st.session_state.get(open_key + ":open"):
+                    reading = current_source_readings({"source_refs": {ref: source}}, ".local/knowledge")[ref]
+                    if reading["status"] == "permitted":
+                        st.write(reading["text"])
+                    else:
+                        st.caption("当前许可限制了这段原文。")
+
+
+def _render_examined_actions(report, entry):
+    states = {"no_record": "本期缺记录", "exposure_only": "仅间接参与", "conditions_limited": "比较条件有限",
+              "no_comparable_history": "缺少可比实绩", "comparable": "有可比实绩"}
+    outcomes = {"supports": "支持", "counterevidence": "反例", "observation": "实绩"}
+    for action in entry.get("examined_actions", ()):
+        with st.expander(f"{action['exercise']} · {states[action['state']]} · {action['period_sessions']} 场"):
+            roles = {"declared": "用户声明", "direct": "审核映射 · 直接", "indirect": "审核映射 · 间接",
+                     "unassigned": "未确认的归属"}
+            st.caption(" · ".join(roles[key] for key in action["roles"]))
+            by_original = {}
+            for comparison in action.get("reviewed_comparisons") or action.get("comparisons", ()):
+                role = outcomes.get(comparison.get("role"), "实绩")
+                for point in comparison["originals"]:
+                    by_original[point["id"]] = role, comparison["series_id"]
+            rows = [{"日期": point["date"], "实绩": point["value"], "单位": point["unit"], "原组": point["id"],
+                     "修订": point["revision"], "作用": by_original.get(point["id"], ("实绩", None))[0]}
+                    for point in action["originals"]]
+            if rows:
+                st.dataframe(rows, hide_index=True, width="stretch")
+            for point in reversed(action["originals"]):
+                identity = point["id"]
+                if identity in by_original:
+                    _, series = by_original[identity]
+                    query = urlencode({"workspace": "review", "report": report["report_id"], "series": series,
+                                       "series_day": point["date"], "session": point["session_id"], "record": identity})
+                    st.link_button("查看最近一条可比实绩的原组", "?" + query)
+                    break
+    for fact in entry.get("body_observations", ()):
+        if fact.get("pairs"):
+            with st.expander(fact["statement"]):
+                st.json(fact["pairs"], expanded=False)
 
 
 def permitted_judgment_audit(bundle, knowledge_root=".local/knowledge"):

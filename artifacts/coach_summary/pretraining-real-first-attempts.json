@@ -1,0 +1,194 @@
+[
+  {
+    "run": "real-month-2",
+    "backend": "llama.cpp b13082 (5c28615b8), IPv4 loopback 49708, seed 41213, 240 reasoning, CPU NUMA 6,7, no prompt cache",
+    "source_commit": "76fed69bc30d0bd9f3a1aeb2846926111a0670a4",
+    "common_report_id": "8ba391715c4b170d88702ad4934ef0665fe162ebac89ae8373797f610a5ecf60",
+    "common_provider": "real loopback",
+    "synthetic": true,
+    "archival_download_sha256": "5955af4cb787ca23f649986a583f1f36c40bba049139cbd6bd7fbe1f93026a35",
+    "attempts": [
+      {
+        "lane": "common",
+        "provider_kind": "real loopback",
+        "status": "unavailable",
+        "reason_code": "model_response_invalid",
+        "prompt_version": "muscle-training-judgment-prompt-2.5.0",
+        "wire_sha256": "e49f9f8eb3ed73b129e993680bbdea11974829d404d570f974dae5370fb47fc3",
+        "response_sha256": "603b3c3f8320265feb8fa4b868178fd0a0da3ca597a4283f32693f352f2e4621",
+        "elapsed_seconds": 109.793,
+        "aliases": {
+          "observe": {
+            "choice": "V2",
+            "alternative": "V8"
+          },
+          "direction": "stable",
+          "judgment_scope": "target_tasks",
+          "synthesis": "concordant"
+        },
+        "facts_visible_seconds": null,
+        "review_visible_seconds": null,
+        "report_or_review_id": "8ba391715c4b170d88702ad4934ef0665fe162ebac89ae8373797f610a5ecf60"
+      }
+    ],
+    "full_receipt_sha256": "c3ab48c9f0975f4b566d3424c6a520a3fa01f4b97b1ee36512e4d1f922f47c55"
+  },
+  {
+    "run": "real-month-5",
+    "backend": "llama.cpp b13082 (5c28615b8), IPv4 loopback 49708, seed 41213, 240 reasoning, CPU NUMA 6,7, no prompt cache",
+    "source_commit": "76fed69bc30d0bd9f3a1aeb2846926111a0670a4",
+    "common_report_id": "bca69c572e57c42530327bfae2553fda187245b8ac59b83c2649bb0d4a746110",
+    "common_provider": "controlled",
+    "synthetic": true,
+    "archival_download_sha256": "4f262678434cfa41c86d67b4730973070cca2c4db0360e8a56de7ab98a54cb1c",
+    "attempts": [
+      {
+        "lane": "common",
+        "provider_kind": "controlled",
+        "status": "completed",
+        "reason_code": null,
+        "prompt_version": "muscle-training-judgment-prompt-2.5.0",
+        "wire_sha256": "4174b95b135a55129d577925b551052c50d59d6b92a46cadde19ba3512113ab7",
+        "response_sha256": "fe7f9f94cad6c7598612fba3458eb505919cc4e5cfe2b64b236923a128ac9cd2",
+        "elapsed_seconds": 0.004,
+        "aliases": {
+          "observe": {
+            "choice": "V8",
+            "alternative": "V4"
+          },
+          "direction": "indeterminate",
+          "judgment_scope": "insufficient",
+          "synthesis": "limited_scope"
+        },
+        "facts_visible_seconds": null,
+        "review_visible_seconds": null,
+        "report_or_review_id": "bca69c572e57c42530327bfae2553fda187245b8ac59b83c2649bb0d4a746110"
+      },
+      {
+        "lane": "A",
+        "provider_kind": "real loopback",
+        "status": "unavailable",
+        "reason_code": "model_response_invalid",
+        "prompt_version": "muscle-training-judgment-prompt-2.5.0",
+        "wire_sha256": "07094b2cc133c07cb1f161b0ea9e8fd44a5b6719cb9fca43153498829bf8f7a3",
+        "response_sha256": "79f785d6ee8941e3a32a032ca64ef95894ea8f2225676c038159eb044995daaa",
+        "elapsed_seconds": 115.95,
+        "aliases": {
+          "observe": {
+            "priority_basis": "test_unresolved_result",
+            "alternative_basis": "still_open",
+            "choice": "V4",
+            "alternative": "V9"
+          },
+          "direction": "indeterminate",
+          "judgment_scope": "target_tasks",
+          "synthesis": "concordant"
+        },
+        "facts_visible_seconds": 1.246,
+        "review_visible_seconds": 117.889,
+        "report_or_review_id": "735a08aa5c795edd3a6d2abd1743d7405a7edbfa3ff5cabe2c732778d5cd64d1"
+      },
+      {
+        "lane": "B",
+        "provider_kind": "real loopback",
+        "status": "unavailable",
+        "reason_code": "model_timeout",
+        "prompt_version": "muscle-training-judgment-prompt-2.5.0",
+        "wire_sha256": "40284a71056f28d32248185e743db2e15a10c8df8dfb9bf5da34b451cf910784",
+        "response_sha256": null,
+        "elapsed_seconds": 119.987,
+        "aliases": {},
+        "facts_visible_seconds": 1.208,
+        "review_visible_seconds": 121.836,
+        "report_or_review_id": "7363c848acfe80156674f750b10afa8d171a3c503baa2c2420d61789916a9233"
+      },
+      {
+        "lane": "order-only",
+        "provider_kind": "real loopback",
+        "status": "unavailable",
+        "reason_code": "model_response_invalid",
+        "prompt_version": "muscle-training-judgment-prompt-2.5.0",
+        "wire_sha256": "013600bc54343909d43d908f18d86de42ed404d076e92cce50b00e8104de1021",
+        "response_sha256": "3cc821274444c77bca8f0e3d1384b73afcdda37eda955ee0fea2ef313838a192",
+        "elapsed_seconds": 116.195,
+        "aliases": {
+          "observe": {
+            "priority_basis": "test_unresolved_result",
+            "alternative_basis": "still_open",
+            "choice": "V2",
+            "alternative": "V5"
+          },
+          "direction": "declining",
+          "judgment_scope": "single_action",
+          "synthesis": "concordant"
+        },
+        "facts_visible_seconds": 1.198,
+        "review_visible_seconds": 118.856,
+        "report_or_review_id": "b11baec7e93eeef7a87d2856b48b3cffa799ba194b0bc8a0d7c62aff61c607fe"
+      }
+    ],
+    "full_receipt_sha256": "021d1c3ccbf64775013d8d13e38738d82cfc2380c91d3f18b1f8be3098f6ff03"
+  },
+  {
+    "run": "real-month-verdict",
+    "backend": "llama.cpp b13082 (5c28615b8), IPv4 loopback 49709, seed 41213, 240 reasoning, CPU NUMA 4,5, no prompt cache",
+    "source_commit": "76fed69bc30d0bd9f3a1aeb2846926111a0670a4",
+    "common_report_id": "c8da34b5693ae8d780b5a3ce3c530b005b7b3e8006e6570561e00e84a267765a",
+    "common_provider": "controlled",
+    "synthetic": true,
+    "archival_download_sha256": "4f262678434cfa41c86d67b4730973070cca2c4db0360e8a56de7ab98a54cb1c",
+    "attempts": [
+      {
+        "lane": "common",
+        "provider_kind": "controlled",
+        "status": "completed",
+        "reason_code": null,
+        "prompt_version": "muscle-training-judgment-prompt-2.6.0",
+        "wire_sha256": "67452b1bc81582551ede15fff3bb191e646bf97789c314afd92732d8fc0f106a",
+        "response_sha256": "fe7f9f94cad6c7598612fba3458eb505919cc4e5cfe2b64b236923a128ac9cd2",
+        "elapsed_seconds": 0.004,
+        "aliases": {
+          "observe": {
+            "choice": "V8",
+            "alternative": "V4"
+          },
+          "direction": "indeterminate",
+          "judgment_scope": "insufficient",
+          "synthesis": "limited_scope"
+        },
+        "facts_visible_seconds": null,
+        "review_visible_seconds": null,
+        "report_or_review_id": "c8da34b5693ae8d780b5a3ce3c530b005b7b3e8006e6570561e00e84a267765a"
+      },
+      {
+        "lane": "A",
+        "provider_kind": "real loopback",
+        "status": "unavailable",
+        "reason_code": "model_timeout",
+        "prompt_version": "muscle-training-judgment-prompt-2.6.0",
+        "wire_sha256": "ed2a8a9077f028ad420d79c00de1ee3ebff69546ce28b7affd52028e1779739d",
+        "response_sha256": null,
+        "elapsed_seconds": 120.057,
+        "aliases": {},
+        "facts_visible_seconds": 1.315,
+        "review_visible_seconds": 121.944,
+        "report_or_review_id": "13a68ff979b83caf5c8ed4f3bb4a447907d619c32d8b0e4d2427c29ef120e3cf"
+      },
+      {
+        "lane": "B",
+        "provider_kind": "real loopback",
+        "status": "unavailable",
+        "reason_code": "model_timeout",
+        "prompt_version": "muscle-training-judgment-prompt-2.6.0",
+        "wire_sha256": "16aa290cfcd0f65574ef7bd1f47a2595d99321d8e0f65882624cbb2f27ebf9a0",
+        "response_sha256": null,
+        "elapsed_seconds": 120.015,
+        "aliases": {},
+        "facts_visible_seconds": 1.114,
+        "review_visible_seconds": 121.789,
+        "report_or_review_id": "2e28f1c74049762adff645b8310fdbf4b06ae8ad12987d31d75e915ab91ff16f"
+      }
+    ],
+    "full_receipt_sha256": "73c8fc471621aa935f2f3e61a6a4bfab8e9ca3d4c673480a828ba7ceb4bf92a9"
+  }
+]

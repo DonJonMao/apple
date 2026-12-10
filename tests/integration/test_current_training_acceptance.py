@@ -180,10 +180,11 @@ def test_real_template_region_free_record_next_training_and_joint_reports(tmp_pa
         next(b for b in app.button if b.label == "生成 Markdown 报告").click().run()
         assert not app.exception and not app.error
         exported = (tmp_path / "reports/latest.md").read_text()
-        assert downloads["下载身体与力量联合报告"] == exported
+        assert downloads["下载简报 Markdown"] == exported
         assert exported.strip() in [m.value.strip() for m in app.markdown]
+        assert "## 本期主要发现" in downloads["下载完整证据 Markdown"]
         app.run()
-        assert downloads["下载身体与力量联合报告"] == exported
+        assert downloads["下载简报 Markdown"] == exported
     assert repo.one("SELECT count(*) FROM training_recommendation_feedback")[0] == 0
     assert repo.one("SELECT count(*) FROM training_recommendation")[0] == 0
     repo.close()

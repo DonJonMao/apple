@@ -15,7 +15,7 @@ from healthzip.analytics.display_format import (
 
 _LAYERS = ("概览", "肌群与动作", "身体", "证据", "完整轨迹", "审计")
 _LABELS = {"day": "训练日", "week": "周报", "month": "月报"}
-REPORT_LOCATION_PARAMS = ("day", "series", "series_day", "session", "record")
+REPORT_LOCATION_PARAMS = ("day", "series", "series_day", "session", "record", "body")
 
 
 def _marker(**fields):
@@ -53,20 +53,24 @@ def _zoom(state, target):
         state.pop("active_ref", None)
 
 
-def _open_frozen_link(report, state):
+def _open_frozen_link(report, state, summary):
     if st.query_params.get("report") != report["report_id"]:
         return
     incoming = tuple(st.query_params.get(name) for name in REPORT_LOCATION_PARAMS)
     if state.get("seen_link") == incoming:
         return
     state["seen_link"] = incoming
-    day, series, observed, session, record = incoming
+    day, series, observed, session, record, body = incoming
     if series and len(series) <= 160:
         state.update(panel="完整轨迹", active_series=series, detail_page=1)
         state["finding"] = {"statement": "已保存的轨迹位置", "series_ids": [series], "date": observed,
                             "session_id": session, "record_ref": record}
     elif day:
         state.update(panel="概览", day_open=True, calendar_day=day)
+    elif body == "1" and summary:
+        from healthzip.workflows.coach_summary import body_navigation
+
+        state.update(body_navigation(summary))
 
 
 def _report_link(report, **location):
@@ -74,14 +78,22 @@ def _report_link(report, **location):
 
 
 def render_frozen_workspace(repo, report, key):
+    from healthzip.ui.coach_summary import (
+        render_body_signals,
+        render_coach_body_pairs,
+        render_coach_summary,
+    )
     from healthzip.ui.review_page import (
         _render_frozen_details,
         _render_readable_report,
         _render_report_source_status,
+        _render_sleep_strength_observations,
     )
+    from healthzip.workflows.coach_summary import coach_summary_for_report
 
+    summary = coach_summary_for_report(repo, report)
     state = _state(key)
-    _open_frozen_link(report, state)
+    _open_frozen_link(report, state, summary)
     panel_key = "report_layer:" + key
     if st.session_state.get(panel_key) != state.get("panel", "概览"):
         st.session_state[panel_key] = state.get("panel", "概览")
@@ -94,6 +106,9 @@ def render_frozen_workspace(repo, report, key):
             _calendar_days(repo, report, state, key, standalone=True)
         elif state.get("day_open"):
             _calendar_days(repo, report, state, key)
+        elif summary:
+            _mark_workspace(report, panel)
+            render_coach_summary(summary, key, state)
         else:
             from healthzip.workflows.calendar_facts import report_day_dates
 
@@ -113,11 +128,20 @@ def render_frozen_workspace(repo, report, key):
         _training_profile(repo, report)
         _calendar_days(repo, report, state, key, standalone=report.get("period") == "day")
     elif panel == "身体":
+        if fact := state.get("coach_sleep"):
+            reading = report.get("reading_view") or {}
+            _render_sleep_strength_observations(repo, report, reading.get("multi_period", {}), key + ":coach",
+                                                current_fact=fact)
+        if "coach_summary" in report and summary:
+            render_body_signals(repo, report)
+        if summary:
+            render_coach_body_pairs(repo, report, summary)
         _calendar_days(repo, report, state, key, body_only=True, standalone=report.get("period") == "day")
     elif panel == "证据":
         _render_frozen_details(repo, report, key, current_sources=_render_report_source_status(report, repo=repo))
     else:
         _audit(repo, report, key)
+    return summary
 
 
 def _finding_routes(repo, report, state, key):

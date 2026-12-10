@@ -7,9 +7,13 @@ import pytest
 from healthzip.db.repository import Repository
 from healthzip.training.service import TrainingService
 from healthzip.workflows import report_objects
-from healthzip.workflows.muscle_judgment import _prior_judgments
-from healthzip.workflows.muscle_judgment_reading import comparison_reading
-from tests.muscle_judgment_fixture import BACK, CHEST, ZONE, training_clock
+from healthzip.workflows.muscle_judgment import (
+    _monthly_followup,
+    _prior_judgments,
+    _signed_followup,
+)
+from healthzip.workflows.muscle_judgment_reading import comparison_reading, monthly_followup_reading
+from tests.muscle_judgment_fixture import BACK, BENCH, CHEST, INCLINE, ZONE, training_clock
 
 EARLIER = "2026-11-23T19:00:00+08:00"
 ISSUED = "2026-11-23T20:00:00+08:00"
@@ -26,15 +30,16 @@ def _entry(*, target=CHEST, kind="week", cutoff=EARLIER, comparison_scope=COMPAR
                                                "goal_revision": goal_revision}]}}
 
 
-def _save_report(repo, identity, entry, *, issued=ISSUED, user="local"):
+def _save_report(repo, identity, entry, *, issued=ISSUED, user="local", primary=None):
     if user == "local":
         details = report_objects.save_object(repo, "muscle-judgment", entry)
         reading = report_objects.save_object(repo, "report-reading-view", {
-            "muscle_judgments": [{**entry, "details_ref": details}]})
+            "muscle_judgments": [{**entry, "details_ref": details}],
+            **({"coach_summary": {"primary_action": primary}} if primary else {})})
         storage = {"storage_format": "frozen-report-references-2", "reading_ref": reading["$frozen_object"]}
     else:
         storage = {"muscle_judgments": [entry]}
-    header = {"version": "joint-period-report-4.13.0", "report_id": identity, "period": "week",
+    header = {"version": "joint-period-report-4.13.0", "report_id": identity, "period": entry["scope"]["kind"],
               "cutoff_time": entry["scope"]["cutoff_time"], **storage}
     repo.conn.execute("INSERT INTO joint_period_report VALUES (?,?,?,?,?)",
                       (identity, user, issued, json.dumps(header), f"# Frozen {identity}\n"))
@@ -133,3 +138,59 @@ def test_prior_supports_frozen_content_without_reading_projection(tmp_path):
         previous, _ = _prior_judgments(repo, [_entry(kind="pretraining", cutoff=LATER)], COMPARISON_SCOPE,
                                       legacy_scope="legacy-path-digest")
         assert previous[CHEST][1] == "old-chest"
+
+
+def test_pretraining_rechecks_frozen_monthly_action_alongside_closer_week(tmp_path, monkeypatch):
+    def action(exercise_id, label):
+        return {"exercise_id": exercise_id, "exercise": label, "position": 0,
+                "condition": {"equipment_instance_id": exercise_id}}
+
+    bench, incline = action(BENCH, "平板卧推"), action(INCLINE, "上斜哑铃卧推")
+    kind = "repeat_original_conditions"
+    month = {**_entry(kind="month"), "source_refs": {"M1": {"span_id": "frozen-original"}},
+             "next_step": {"kind": kind, "exercise": bench}}
+    primary = {"target_id": CHEST, "role": "signed", "exercise_id": BENCH, "kind": kind}
+    original = {"id": "new-incline-set", "exercise_id": INCLINE, "exercise": incline["exercise"],
+                "available_at": "2026-12-03T19:01:00+08:00", "occurred_at": "2026-12-03T19:00:00+08:00",
+                "date": "2026-12-03", "value": 7, "unit": "次", "revision": 2}
+    case = {**_entry(kind="pretraining", cutoff=LATER), "points": [original],
+            "plan": [{**row, "applicability": "included_in_current_plan"} for row in (bench, incline)],
+            "body": [{"record_refs": ["health_sample:71"]}]}
+    with closing(Repository(tmp_path / "training.sqlite3")) as repo:
+        repo.conn.executemany("INSERT INTO source_revision(table_name,record_id,available_at,payload_json,temporal_provenance) "
+                              "VALUES(?,?,?,'{}','test')", [
+                                  ("health_sample", 71, "2026-12-03T10:00:00+08:00"),
+                                  ("health_sample", 71, "2026-12-05T10:00:00+08:00"),
+                                  ("subjective_log", 71, "2026-12-03T10:00:00+08:00"),
+                              ])
+        _save_report(repo, "frozen-month", month, primary=primary)
+        _save_report(repo, "newer-week", _entry(cutoff="2026-11-27T22:00:00+08:00"),
+                     issued="2026-11-27T22:01:00+08:00")
+        _save_report(repo, "invisible-month", {**month, "scope": {**month["scope"], "cutoff_time": "2026-11-29T10:00:00+08:00"}},
+                     issued="2026-12-05T10:00:00+08:00", primary={**primary, "exercise_id": INCLINE})
+        monthly = {}
+        previous, boundaries = _prior_judgments(repo, [case], COMPARISON_SCOPE, monthly_actions=monthly)
+        assert not boundaries
+        assert previous[CHEST][1] == "newer-week"
+        assert monthly[CHEST][0] == "frozen-month"
+        authority = [True]
+        monkeypatch.setattr("healthzip.knowledge.muscle_judgment.muscle_judgment_evidence_current",
+                            lambda *args, **kwargs: authority[0])
+        previous_action = _monthly_followup(repo, case, monthly[CHEST], None, "loopback", "local")
+        assert previous_action["plan_compatible"]
+        assert previous_action["new_record_ids"] == [original["id"]]
+        assert previous_action["changed_body_ids"] == ["health_sample:71"]
+        assert [update["available_at"] for update in previous_action["source_revisions"]] == ["2026-12-03T10:00:00+08:00"]
+        current = {**case, "next_step": {"kind": kind, "exercise": incline, "reason_records": ["P1"]},
+                   "personal_refs": {"P1": original}}
+        continuation = _signed_followup(current, previous_action)
+        assert continuation["status"] == "changed"
+        assert continuation["cited_updates"][0]["set_revision"] == 2
+        reading = monthly_followup_reading({**current, "monthly_action_followup": continuation})
+        assert reading["report_id"] == "frozen-month"
+        assert reading["records"] == ["P1"]
+        assert "2026-12-03" in reading["text"] and "7 次" in reading["text"]
+        replanned = _monthly_followup(repo, {**case, "plan": case["plan"][1:]}, monthly[CHEST], None, "loopback", "local")
+        assert not replanned["plan_compatible"] and not replanned["in_plan"]
+        authority[0] = False
+        assert _monthly_followup(repo, case, monthly[CHEST], None, "loopback", "local") is None

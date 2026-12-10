@@ -381,7 +381,10 @@ def _review_registry_labels():
 def _session_review_reading(repo, session, state):
     """Project the persisted review without evaluating or issuing advice."""
     from healthzip.training.session_review import load_review, review_reading_status, review_state
-    from healthzip.workflows.muscle_judgment_reading import workbench_reading
+    from healthzip.workflows.muscle_judgment_reading import (
+        monthly_followup_reading,
+        workbench_reading,
+    )
 
     saved = review_state(repo, session["id"], context_id=state.get("context_id"))
     review = saved.get("review")
@@ -404,6 +407,11 @@ def _session_review_reading(repo, session, state):
         coverage = value.get("muscle_coverage") if permission == "permitted" else None
         judgment = workbench_reading(value.get("muscle_judgments"), value.get("knowledge_root", ".local/knowledge"),
             active=permission == "permitted" and saved["status"] == "ready" and value is review)
+        if permission == "permitted":
+            continuations = {entry["target_id"]: monthly_followup_reading(entry)
+                             for entry in value.get("muscle_judgments", ())}
+            for row in judgment:
+                row["monthly_followup"] = continuations[row["target_id"]]
         projected = {key: field for key, field in value.items() if key != "muscle_judgments"}
         return {**projected, "actions": actions, "body_reading": _session_body_reading(value),
                 "muscle_judgment_reading": judgment,

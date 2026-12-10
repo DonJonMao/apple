@@ -20,7 +20,7 @@ from healthzip.science.state import physiology_stream_key, record_conditions, st
 from .body_metrics import _metadata, analyze_body_metric, change_layers
 from .sleep_strength import build_sleep_strength
 
-VERSION = "training-body-associations-1.2.0"
+VERSION = "training-body-associations-1.3.0"
 PHYSIOLOGY = {
     "resting_heart_rate_bpm": ("resting_heart_rate_before_strength", "count/min", None),
     "hrv_sdnn_ms": ("sdnn_before_strength", "ms", "SDNN"),
@@ -34,6 +34,7 @@ BODY_CONDITIONS = (
     "measurement_region",
 )
 TRAINING_CONDITIONS = ("raw_rir", "rir", "rir_interval", "rpe", "rest_seconds", "quality", "pain_flag")
+BAD_SAMPLE_QUALITY = frozenset({"artifact", "invalid", "rejected", "poor", "unusable"})
 
 
 @lru_cache(maxsize=1)
@@ -55,6 +56,13 @@ def _time(value):
 
 def _known(value):
     return isinstance(value, str) and value.strip().lower() not in {"", "unknown", "unspecified", "unverified"}
+
+
+def usable_source_observation(row, metadata=None):
+    metadata = _metadata(row) if metadata is None else metadata
+    return (str(row.get("quality") or metadata.get("quality") or "").strip().lower() not in BAD_SAMPLE_QUALITY
+            and metadata.get("artifact") is not True
+            and "unknown" not in str(row.get("temporal_provenance") or ""))
 
 
 def _method(value):
@@ -163,12 +171,16 @@ def _physiology_identity(row, zone, bin_minutes):
             or method not in {"ecg", "ppg"}):
         return None
     _, _, metric_name = PHYSIOLOGY[canonical]
-    declared_metric = record_conditions(row)["metric_identity"]["value"]
+    conditions = record_conditions(row)
+    declared_metric = conditions["metric_identity"]["value"]
     if metric_name and declared_metric is not None and str(declared_metric).upper() != metric_name:
         return None
     algorithm = method_info.get("algorithm_version")
+    duration = finite(conditions["recording_duration_seconds"]["value"])
+    os_version = conditions["os_version"]["value"]
     return (source, device, physiology_stream_key(row)[2], version, method,
-            algorithm if _known(algorithm) else None, _clock_bin(instant(row["event_end"]), zone, bin_minutes))
+            algorithm if _known(algorithm) else None, duration, os_version if _known(os_version) else None,
+            _clock_bin(instant(row["event_end"]), zone, bin_minutes))
 
 
 def _physiology_pairs(repo, outcomes, window, sources, specs):
@@ -198,6 +210,7 @@ def _physiology_pairs(repo, outcomes, window, sources, specs):
             metadata = _metadata(row)
             if (identity is None or numeric["unit"] != unit or numeric["value"] is None
                     or numeric["value"] <= 0 or metadata.get("aggregation") == "summary"
+                    or not usable_source_observation(row, metadata)
                     or metadata.get("event_time_precision", "instant") != "instant"):
                 rejected[relationship].append({**_source_record(row), "reason": "physiology_protocol_or_value_unverified"})
                 continue

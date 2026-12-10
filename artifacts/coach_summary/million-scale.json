@@ -1,0 +1,72 @@
+{
+  "fixture": "synthetic-1000000",
+  "runs": {
+    "first_process_use": {
+      "seconds": 511.535,
+      "ordinary_read_seconds": 1.2342,
+      "targets": 0,
+      "model_configured": false,
+      "brief_bytes": 303,
+      "full_bytes": 6390240,
+      "full_sha256": "910db31dfa6c1b989e6724006b095a04b5e6a5e70156d5be943067670aedb835",
+      "progress": [
+        [
+          "读取本期事实",
+          0.032
+        ],
+        [
+          "比较多期实际记录",
+          50.56
+        ],
+        [
+          "分析本期实际问题与适用说明",
+          187.125
+        ],
+        [
+          "整理可追溯报告",
+          212.895
+        ],
+        [
+          "保存冻结版本",
+          215.032
+        ]
+      ]
+    },
+    "warm_same_cutoff": {
+      "seconds": 1.331,
+      "ordinary_read_seconds": 1.3358,
+      "targets": 0,
+      "model_configured": false,
+      "brief_bytes": 303,
+      "full_bytes": 6390240,
+      "full_sha256": "910db31dfa6c1b989e6724006b095a04b5e6a5e70156d5be943067670aedb835",
+      "progress": [
+        [
+          "复用已核对的报告内容",
+          0.003
+        ],
+        [
+          "保存冻结版本",
+          0.003
+        ]
+      ]
+    }
+  },
+  "records": {
+    "health_sample": 1000001,
+    "strength_set": 10000,
+    "source_revision": 1000001
+  },
+  "fresh_process_original_read": {
+    "strength": {
+      "available": true,
+      "record_ref": "c97dde1b-dee6-5e31-bda0-506b3f3e435e",
+      "seconds": 4.327
+    },
+    "body": {
+      "available": true,
+      "record_ref": "health_sample:303003",
+      "seconds": 4.2849
+    }
+  }
+}

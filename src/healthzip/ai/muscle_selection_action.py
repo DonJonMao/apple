@@ -183,7 +183,8 @@ def _evidence_refs(reason, choices):
     return list(refs) if len(refs) <= 8 else [refs[0], *refs[-7:]]
 
 
-def selection_action(observe, records, actions, candidates, *, options, choices, methods, companions, entry):
+def selection_action(observe, records, actions, candidates, *, options, choices, methods, companions, entry,
+                     scoped_report=False):
     """Project a selected observation into the established signed action fields."""
     from .muscle_judgment import ACTION_TYPES, _action, _has_fields
     from .muscle_selection import _label, _reading
@@ -245,8 +246,12 @@ def selection_action(observe, records, actions, candidates, *, options, choices,
 
     repeat, observation, support, weaken = _OBSERVATIONS[focus]
     support, weaken = _RESULT_CHECK.get(reason["code"], (support, weaken))
+    repeat_repetitions = (scoped_report and not pretraining and kind == "repeat_original_conditions"
+                          and baseline and records[baseline].get("mode") == "repetitions")
     if kind == "repeat_original_conditions":
         condition = repeat
+        if repeat_repetitions:
+            condition += "当日计划与安全条件允许时，按原组位和可比负荷记录实际表现。"
     elif focus == "order" and kind == "record_missing_condition":
         condition = repeat + observation
     else:
@@ -256,6 +261,8 @@ def selection_action(observe, records, actions, candidates, *, options, choices,
         fields = [*fields, "exercise_position"]
     if focus in {"order", "effort"} and isinstance(fields, list) and not {"rir", "rpe"}.intersection(fields):
         fields = [*fields, "rir"]
+    if repeat_repetitions and isinstance(fields, list):
+        fields = list(dict.fromkeys([*fields, "rir", "rest_seconds"]))
     result = {"action_ref": ref, "kind": kind, "condition": condition, "record": fields,
               "would_support": support, "would_weaken": weaken, "candidate_ref": observe["candidate_ref"]}
     if not _action(result, actions, candidates, ()):

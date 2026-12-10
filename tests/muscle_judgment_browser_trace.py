@@ -65,7 +65,7 @@ def _paired_manifest(payload, packet):
     }
 
 
-def install(path: Path, *, paired=False, reorder_records=False):
+def install(path: Path, *, paired=False, reorder_records=False, controlled_prior=False):
     from healthzip.ai import muscle_judgment
 
     lock = threading.Lock()
@@ -97,7 +97,16 @@ def install(path: Path, *, paired=False, reorder_records=False):
             if paired and any(token in wire for token in (b"/tmp/", b"/dev/shm/", b"synthetic-judgment-",
                                                          b"J07", b"2026-11-", b"2026-12-")):
                 raise ValueError("Synthetic fixture identifiers or local paths escaped the wire boundary")
-            reply = send(endpoint, config, payload, timeout)
+            if controlled_prior:
+                from tests.muscle_judgment_selection_fixture import controlled_selection_response
+
+                action = next(ref for ref, plan in case["action_options"].items()
+                              if "上斜" in case["exercises"][plan["exercise"]])
+                reply = json.dumps(controlled_selection_response(payload, direction="indeterminate", action=action),
+                                   ensure_ascii=False)
+                receipt["controlled_prior"] = True
+            else:
+                reply = send(endpoint, config, payload, timeout)
             receipt["response_text"] = reply
             receipt["response_chars"] = len(reply)
             receipt["response_sha256"] = hashlib.sha256(reply.encode()).hexdigest()

@@ -426,8 +426,11 @@ def save_content(repo, payload, *, commit=True):
     content["current_ref"] = {"table": "analysis_run", "id": payload["analysis_run_id"]}
     judgments = payload.get("muscle_judgments", ())
     if judgments:
-        content["muscle_judgments"] = [save_object(repo, "muscle-judgment", entry) if entry["status"] == "completed" else entry
-                                       for entry in judgments]
+        content["muscle_judgments"] = [
+            save_object(repo, "muscle-judgment", entry)
+            if entry["status"] == "completed" or entry.get("examined_actions") or entry.get("body_observations") else entry
+            for entry in judgments
+        ]
     questions = []
     ordinary_objects = {}
     question_previews = []
@@ -469,8 +472,9 @@ def save_content(repo, payload, *, commit=True):
     if judgments:
         small["muscle_judgments"] = [
             {**{key: value for key, value in entry.items() if key not in {
-                "personal_refs", "input_record_refs", "source_refs", "audit", "source_selection"}},
-             "details_ref": reference} if entry["status"] == "completed" else entry
+                "personal_refs", "input_record_refs", "source_refs", "audit", "source_selection",
+                "examined_actions", "body_observations", "body_relationships"}},
+             "details_ref": reference} if "$frozen_object" in reference else entry
             for entry, reference in zip(judgments, content["muscle_judgments"], strict=True)]
     if calendar:
         small["calendar_facts"] = {**content["calendar_facts"], "periods": [{**entry, "exposure": {

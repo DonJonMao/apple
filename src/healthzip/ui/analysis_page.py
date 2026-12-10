@@ -214,10 +214,19 @@ def render_analysis(repo, value):
             frozen_report = load_report(repo, st.session_state[report_key], include_details=True)
             period_result = frozen_report["current"]
             period_reviews = [load_run(repo, identity) for identity in frozen_report["workflow_run_ids"]]
-            report_text = frozen_report["markdown"]
+            from healthzip.ui.coach_summary import render_report_downloads
+            from healthzip.workflows.coach_summary import coach_summary_for_report, summary_markdown
+
             with st.expander("周期分析、建议依据与后续结果"):
-                st.markdown(report_text)
-                st.download_button("下载周期复核报告", report_text, file_name=f"healthzip-{period}-review.md", mime="text/markdown")
+                summary = coach_summary_for_report(repo, frozen_report)
+                if summary:
+                    st.markdown(summary_markdown(summary, frozen_report["report_id"]))
+                    with st.expander("查看完整冻结正文"):
+                        st.markdown(frozen_report["markdown"])
+                else:
+                    st.markdown(frozen_report["markdown"])
+                render_report_downloads(repo, frozen_report, report_key, summary=summary,
+                                        legacy_label="下载周期复核报告", evidence_label="下载周期复核报告")
             for review in period_reviews:
                 descriptive = review["supplements"].get("long_term_review", {})
                 if descriptive.get("start_long_term_review"):

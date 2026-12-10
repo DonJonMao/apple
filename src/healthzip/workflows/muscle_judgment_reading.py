@@ -14,8 +14,8 @@ CHANGE = {"unchanged": "维持先前观察", "strengthened": "先前观察得到
           "reversed": "改变先前判断", "incomparable": "与先前条件不同"}
 RECORD_FIELDS = {"reps": "次数", "duration_s": "时长", "distance_m": "距离", "rir": "余力（RIR）", "rpe": "实际 RPE",
                  "equipment": "器械", "settings": "设置", "exercise_position": "动作顺序", "set_position": "原组位",
-                 "load": "负荷", "quality": "动作质量", "pain": "不适记录"}
-_REASONS = {"model_unconfigured": "模型服务尚未配置", "network_consent_unavailable": "当前会话未授权外发或已撤回授权",
+                 "load": "负荷", "quality": "动作质量", "pain": "不适记录", "rest_seconds": "组前休息"}
+_REASONS = {"judgment_pending": "本期部位研判正在生成", "model_unconfigured": "模型服务尚未配置", "network_consent_unavailable": "当前会话未授权外发或已撤回授权",
             "network_disabled": "当前会话未授权外发或已撤回授权", "knowledge_unavailable": "资料库暂不可读取",
             "no_eligible_source_text": "缺少适用且获准发送的原文", "no_permitted_source": "缺少适用且获准发送的原文",
             "no_personal_observations": "缺少可核对的个人训练", "insufficient_personal_records": "缺少可核对的个人训练",
@@ -53,7 +53,8 @@ _PRIOR_INCOMPATIBILITY = {
 }
 _CONFIDENCE_CHANGE = {"increased": "把握提高", "decreased": "把握下降", "unchanged": "把握维持"}
 _PRIOR_KIND = {"week": "周报", "month": "月报", "pretraining": "练前回顾"}
-_SCOPE = {"target_tasks": "目标相关任务", "single_action": "仅该动作", "insufficient": "现有覆盖不足"}
+_SCOPE = {"target_tasks": "目标相关任务", "single_action": "仅该动作", "insufficient": "现有覆盖不足",
+          "task_class": "同类任务"}
 
 
 def comparison_reading(entry):
@@ -130,11 +131,41 @@ def attribution_change_lines(entry):
     return output
 
 
+def monthly_followup_reading(entry):
+    continuation = entry.get("monthly_action_followup")
+    if not continuation or entry.get("status") != "completed":
+        return None
+    previous = continuation["exercise"] or "月报关注的动作"
+    current = (entry["next_step"].get("exercise") or {}).get("exercise") or "本场计划中的动作"
+    if not continuation["in_plan"]:
+        text = f"本场计划未安排{previous}，这次先核对{current}。"
+    elif continuation["status"] == "retained" and continuation["plan_compatible"]:
+        text = f"按本场计划继续核对月报关注的{previous}。"
+    elif continuation["reason_records"]:
+        refs = entry.get("personal_refs") or {}
+        updates = [refs[ref] for ref in continuation["reason_records"] if ref in refs]
+        latest = max(updates, key=lambda row: row.get("date") or "", default={})
+        exercise = latest.get("exercise") or current
+        unit = {"repetitions": "次", "reps": "次", "s": "秒", "m": "米"}.get(latest.get("unit"), latest.get("unit"))
+        reading = (f" {latest['value']:g} {unit}"
+                   if latest.get("value") is not None and latest.get("unit") else "")
+        text = f"月报之后新增或订正了 {latest.get('date') or ''} 的{exercise}实绩{reading}，今天先核对{current}。"
+    elif continuation["original_withdrawals"]:
+        text = f"月报以来有原组撤回，本次根据仍有效的实绩先核对{current}。"
+    elif not continuation["plan_compatible"]:
+        text = f"本场计划条件与月报原参照无法直接对齐，今天按本场条件先核对{current}。"
+    else:
+        text = f"月报关注{previous}。结合本场的可比记录，今天先核对{current}。"
+    return {"report_id": continuation["report_id"], "cutoff_time": continuation["cutoff_time"], "text": text,
+            "records": continuation["reason_records"]}
+
+
 def headline(entry):
     target = entry.get("target_label") or "训练部位"
     if entry["status"] != "completed":
         return f"{target} · 本次研判未完成。{unavailable_message(entry)}。"
-    return f"{target} · {DIRECTION[entry['direction']]}（{_SCOPE[entry['judgment_scope']]}，{CONFIDENCE[entry['confidence']]}）"
+    scope = (entry.get("target_assessment") or {}).get("scope_label") or _SCOPE[entry["judgment_scope"]]
+    return f"{target} · {DIRECTION[entry['direction']]}（{scope}，{CONFIDENCE[entry['confidence']]}）"
 
 
 def step_reading(step):
@@ -151,6 +182,21 @@ def _text(value):
     # excerpts as plaintext, without turning a catalog string into a link.
     return str(value or "").replace("\n", " ").replace("\r", " ").translate(str.maketrans({
         "<": "＜", ">": "＞", "[": "［", "]": "］", "`": "｀", "*": "＊", "_": "＿"}))
+
+
+def method_groups(entry):
+    sources = entry.get("source_refs") or {}
+    papers = {}
+    for method in entry.get("methods", ()):
+        reference = method["source"]
+        source = sources[reference]
+        title = source.get("title") or "已定位的来源"
+        identity = source.get("study_id") or source.get("source_id") or title
+        paper = papers.setdefault(identity, {"title": title, "passages": {}})
+        passage = paper["passages"].setdefault(reference, {"source": source, "uses": []})
+        if method["text"] not in passage["uses"]:
+            passage["uses"].append(method["text"])
+    return list(papers.values())
 
 
 def export_lines(entries):
@@ -177,10 +223,14 @@ def export_lines(entries):
         lines.extend(f"- {_text(step[field])}" for field in ("reason", "alternative") if step.get(field))
         if entry.get("morphology") in {None, "not_measured"}:
             lines.append("- 局部形态未测量。")
-        for method in entry.get("methods", ()):
-            source = entry["source_refs"][method["source"]]
-            location = source.get("section_path") or (source.get("locator") or {}).get("page") or "已定位段落"
-            lines.append(f"- 方法依据 · {_text(source.get('title'))}，{_text(location)}。{_text(method['text'])}")
+        for paper in method_groups(entry):
+            lines.append(f"- 方法依据 · {_text(paper['title'])}")
+            for passage in paper["passages"].values():
+                source = passage["source"]
+                location = source.get("section_path") or (source.get("locator") or {}).get("page") or "已定位段落"
+                version = source.get("source_version_id") or ""
+                lines.append(f"  - {_text(location)} · {_text(version)} · {_text(source.get('span_id'))}。"
+                             + " ".join(map(_text, passage["uses"])))
     return lines
 
 
@@ -210,7 +260,8 @@ def workbench_reading(entries, knowledge_root, *, active=False):
         if row["status"] == "completed":
             step = entry["next_step"]
             row.update(statements=statement_rows(entry), personal_refs=entry.get("personal_refs", {}),
-                       sources={key: {"title": source.get("title"), "section_path": source.get("section_path"),
+                       sources={key: {**{field: source.get(field) for field in ("title", "section_path", "study_id",
+                                                                              "source_version_id", "span_id")},
                                      **reading}
                                 for key, reading in current_source_readings(entry, knowledge_root).items()
                                 for source in [entry["source_refs"][key]]},

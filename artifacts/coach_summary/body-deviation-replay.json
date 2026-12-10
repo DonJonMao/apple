@@ -1,0 +1,105 @@
+{
+  "algorithm_parameters": {
+    "hrv_rmssd_ms": {
+      "daily_statistic": "median",
+      "label": "HRV（RMSSD）",
+      "lookback_days": 35,
+      "minimum_days": 16,
+      "repeat_days": 2,
+      "spread_multiplier": 3.5,
+      "unit": "ms"
+    },
+    "hrv_sdnn_ms": {
+      "daily_statistic": "median",
+      "label": "HRV（SDNN）",
+      "lookback_days": 35,
+      "minimum_days": 16,
+      "repeat_days": 2,
+      "spread_multiplier": 3.5,
+      "unit": "ms"
+    },
+    "resting_heart_rate_bpm": {
+      "daily_statistic": "median",
+      "label": "静息心率",
+      "lookback_days": 28,
+      "minimum_days": 14,
+      "repeat_days": 2,
+      "spread_multiplier": 3.0,
+      "unit": "count/min"
+    },
+    "sleep_stage": {
+      "daily_statistic": "one_complete_main_sleep",
+      "label": "主睡眠",
+      "lookback_days": 28,
+      "minimum_days": 14,
+      "repeat_days": 2,
+      "spread_multiplier": 3.0,
+      "unit": "min"
+    }
+  },
+  "data": "synthetic_only",
+  "intervention_days": 4,
+  "policy_version": "personal-body-daily-deviation-1.0.0",
+  "scenarios": {
+    "device_switch": {
+      "items_per_month": {
+        "repeated": 0.0,
+        "simultaneous": 0.0,
+        "single": 1.5
+      },
+      "synthetic_user_months": 8,
+      "unevaluable_metric_day_fraction": 0.4838709677419355
+    },
+    "injected": {
+      "detected_user_fraction": 1.0,
+      "first_prompt_delay_local_days": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "items_per_month": {
+        "repeated": 4.0,
+        "simultaneous": 4.0,
+        "single": 0.75
+      },
+      "synthetic_user_months": 8,
+      "unevaluable_metric_day_fraction": 0.0
+    },
+    "late": {
+      "detected_user_fraction": 1.0,
+      "first_prompt_delay_local_days": [
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6
+      ],
+      "items_per_month": {
+        "repeated": 4.0,
+        "simultaneous": 4.0,
+        "single": 1.125
+      },
+      "prompts_before_body_records_became_available": 0,
+      "synthetic_user_months": 8,
+      "unevaluable_metric_day_fraction": 0.0
+    },
+    "stable": {
+      "items_per_month": {
+        "repeated": 0.0,
+        "simultaneous": 0.0,
+        "single": 2.125
+      },
+      "synthetic_user_months": 8,
+      "unevaluable_metric_day_fraction": 0.0
+    }
+  },
+  "scope": "fixed Gaussian replay with assigned instrument switches and late availability"
+}

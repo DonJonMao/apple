@@ -1,5 +1,6 @@
 """Resolve model-selected comparisons into the existing frozen judgment format."""
 
+from .muscle_body_selection import resolve_body_selection
 from .muscle_change import CHANGE_BASES, direction_change
 from .muscle_judgment import (
     _condition_signature,
@@ -16,6 +17,7 @@ from .muscle_selection_action import (
     selected_observation,
     selection_action,
 )
+from .muscle_synthesis import assign_task_roles, target_assessment
 
 _KEYS = ("evidence", "recent", "transition", "change", "sensitivity", "direction", "confidence", "judgment_scope",
          "observe")
@@ -28,6 +30,7 @@ _PATTERN_TEXT = {
 }
 _WEIGHT_TEXT = {"representative": "这是事先指定的代表动作", "matched": "这些记录的已知比较条件一致",
                 "order": "实际动作顺序发生变化，值得在原顺序复测",
+                "load": "所引实绩的负荷有变化，须按实际负荷分别查看",
                 "equipment": "器械或设置有变化，跨条件差异的解释有限",
                 "effort": "记录的努力程度有变化，解释需考虑这一差异",
                 "limited": "这段记录只支持有限范围的观察"}
@@ -43,7 +46,8 @@ _METHOD_TEXT = {
 }
 _WEIGHT_TOPICS = {
     "representative": {"specificity", "representation"}, "matched": {"specificity", "reliability", "effort"},
-    "order": {"order"}, "equipment": {"specificity", "representation"}, "effort": {"effort"},
+    "order": {"order"}, "equipment": {"specificity", "representation"}, "load": {"specificity", "reliability"},
+    "effort": {"effort"},
     "limited": set(_METHOD_TEXT),
 }
 _DIRECTION_SUPPORT = {
@@ -75,6 +79,16 @@ def _same_conditions(rows):
     return (bool(signature) and all(_condition_signature(row) == signature for row in rows)
             and not any(_varies(rows, field) for field in _CONDITION_FIELDS)
             and not any(row.get("set_position") is None for row in rows))
+
+
+def order_only_contrast(before, shifted):
+    """Check that restoring the order is an interpretable observation."""
+    order = {"exercise_position", "prior_completed_work_sets"}
+    return (before.get("series_id") == shifted.get("series_id")
+            and before.get("session_id") != shifted.get("session_id")
+            and _condition_signature(before) == _condition_signature(shifted)
+            and before.get("exercise_position") != shifted.get("exercise_position")
+            and all(before.get(key) == shifted.get(key) for key in _CONDITION_FIELDS if key not in order))
 
 
 def _observations(rows):
@@ -140,6 +154,8 @@ def _weight_matches(weight, rows, matched):
     if weight == "equipment":
         identifiers = {_condition_signature(row) for row in rows} - {None}
         return len(identifiers) >= 2
+    if weight == "load":
+        return any(_varies(rows, field) for field in ("load", "load_unit", "load_basis", "normalized_load"))
     return weight == "limited"
 
 
@@ -186,7 +202,7 @@ def _evidence(item, choices, comparisons, records, methods, companions):
     allowed = comparisons[comparison]["pattern_options"]
     if pattern not in allowed or pattern not in options["patterns"]:
         raise InvalidComparison(comparison, pattern, rows, allowed)
-    if weight not in options["weights"]:
+    if weight not in options["weights"] or weight not in comparisons[comparison]["weight_options"]:
         return None
     observed = _observations(rows)
     points = observed if pattern != "incomparable" else rows
@@ -274,7 +290,8 @@ def _restored_order_evidence(ref, records):
     if shifted is None:
         return None
     for alias, earlier in reversed(rows):
-        if earlier["date"] < shifted[1]["date"] and _same_conditions([earlier, current]):
+        if (earlier["date"] < shifted[1]["date"] and _same_conditions([earlier, current])
+                and order_only_contrast(earlier, shifted[1])):
             if all(_number(row.get("value")) for row in (earlier, shifted[1], current)):
                 return [alias, shifted[0], ref]
     return None
@@ -366,6 +383,20 @@ def _local_reading(result, records, response, observation):
 
 
 def _condition_reading(rows, weight):
+    if weight == "load":
+        sequence = []
+        conditions = []
+        for row in rows:
+            position, load, unit = row.get("exercise_position"), row.get("load"), row.get("load_unit")
+            if type(position) is int and _number(load) and unit in {"kg", "lb"} and (actual := _reading(row)):
+                conditions.append((position, (load, unit)))
+                sequence.append(f"第 {position + 1} 项，{load:g} {unit}，{actual}")
+        if not sequence:
+            return None
+        paired_change = any(left[0] != right[0] and left[1] != right[1]
+                            for left, right in zip(conditions, conditions[1:]))
+        prefix = "所引原组的负荷与动作顺序同时改变。" if paired_change else ""
+        return prefix + "实际记录为" + "、".join(sequence) + "。"
     if weight not in {"order", "equipment"}:
         return None
     groups = {}
@@ -421,7 +452,7 @@ def _selected_evidence(raw, choices, comparisons, records, sources, companions, 
     supported_exercises = {records[item["points"][0]]["exercise_id"] for item in support}
     if len(supported_exercises) != len(support):
         raise ValueError("selection_secondary_requires_distinct_actions")
-    if not counter and any({"order", "equipment", "effort"}.intersection(
+    if not counter and any({"order", "equipment", "load", "effort"}.intersection(
             selection_weight_options([records[ref] for ref in refs])["weights"]) for refs in choices.values()):
         raise ValueError("selection_unaddressed_changed_conditions")
     return evidence, support, counter
@@ -430,9 +461,21 @@ def _selected_evidence(raw, choices, comparisons, records, sources, companions, 
 def resolve_selection(response, *, choices, comparisons, exception_weights, primary_options, action_options,
                       observation_options,
                       records, sources, actions, candidates, prior, excerpts, companions, kind, new_aliases,
-                      recent_aliases):
-    if not _has_fields(response, _KEYS):
+                      recent_aliases, examined_actions=(), requires_synthesis=False, body_facts=None, judgment_options=None,
+                      verdict_options=None):
+    fields = (*_KEYS, *(("synthesis",) if requires_synthesis else ()),
+              *(("body_relationships",) if body_facts else ()))
+    if verdict_options:
+        verdict_fields = ("verdict", *(key for key in fields if key not in {"direction", "judgment_scope", "synthesis"}))
+        if not _has_fields(response, verdict_fields) or response["verdict"] not in verdict_options:
+            return None
+        response = {key: value for key, value in response.items() if key != "verdict"} | verdict_options[response["verdict"]]
+    if not _has_fields(response, fields):
         return None
+    if judgment_options:
+        available = judgment_options.get(response["direction"], {}).get(response["judgment_scope"])
+        if not available or (requires_synthesis and response["synthesis"] not in available):
+            return None
     evidence, support, counter = _selected_evidence(response["evidence"], choices, comparisons, records, sources, companions,
                                                     exception_weights)
     primary = response["evidence"]["primary"]["comparison"]
@@ -451,6 +494,11 @@ def resolve_selection(response, *, choices, comparisons, exception_weights, prim
     if context_evidence:
         support = support[:1]
     if direction in ("improving", "declining", "stable"):
+        if examined_actions and kind != "pretraining" and comparisons[primary].get("in_period_present") is False and any(
+            row["period_records"] > 0 for row in examined_actions
+            if row["exercise_id"] == support[0]["proof"]["exercise_id"]
+        ):
+            return None
         required = _DIRECTION_SUPPORT[direction]
         if support[0]["pattern"] not in required or not support[0]["matched"]:
             comparison = response["evidence"]["primary"]["comparison"]
@@ -468,14 +516,23 @@ def resolve_selection(response, *, choices, comparisons, exception_weights, prim
     methods_used = list(dict.fromkeys(ref for item in evidence.values() for ref in item["statement"]["sources"]))
     observation = selected_observation(response["observe"], observation_options, pretraining=kind == "pretraining")
     selected_action = selection_action(observation, records, actions, candidates, options=action_options,
-                                       choices=choices, methods=sources, companions=companions, entry=kind)
+                                       choices=choices, methods=sources, companions=companions, entry=kind,
+                                       scoped_report=bool(examined_actions))
     if selected_action is None:
         return None
     action, context = selected_action
     supported = {records[ref]["exercise_id"] for item in support for ref in item["points"]
                  if records[ref].get("comparison_eligible")}
-    if (scope == "target_tasks" and len(supported) != 2
+    if (scope in {"target_tasks", "task_class"} and not examined_actions and len(supported) != 2
             or scope == "single_action" and len(supported) != 1):
+        return None
+    primary_originals = support[0]["proof"]["originals"]
+    assessment = target_assessment(examined_actions, scope=scope, direction=direction,
+                                   primary_exercise=records[support[0]["points"][0]]["exercise_id"],
+                                   primary_originals=primary_originals,
+                                   synthesis=response.get("synthesis"), signed=True)
+    scoped_ids = (assessment or {}).get("exercise_ids") or supported
+    if scope == "task_class" and (not (assessment or {}).get("task_class") or not supported <= set(scoped_ids)):
         return None
     published = {"direction": direction, "confidence": response["confidence"], "judgment_scope": scope}
     published.update(summary=summary, support=[item["statement"] for item in support],
@@ -485,11 +542,17 @@ def resolve_selection(response, *, choices, comparisons, exception_weights, prim
                   recent=_recent_statement(response["recent"], recent_aliases, records),
                   transition=_transition_statement(response["transition"], records, kind, suggested),
                   change=_change_statement(response["change"], prior, records, new_aliases, summary, direction, response["confidence"],
-                                           scope, supported),
+                                           scope, scoped_ids),
                   next_step=action)
     result = _validation(published, records=records, sources=sources, actions=actions, candidates=candidates, prior=prior,
-                         excerpts=excerpts, companions=companions, kind=kind, new_aliases=new_aliases)
+                         excerpts=excerpts, companions=companions, kind=kind, new_aliases=new_aliases,
+                         scope_exercise_ids=scoped_ids)
     if result is not None:
+        if body_facts:
+            result["body_relationships"] = resolve_body_selection(response["body_relationships"], body_facts)
+        if assessment:
+            result.update(target_assessment=assessment, scope_exercise_ids=sorted(scoped_ids),
+                          examined_actions=assign_task_roles(examined_actions, assessment, direction))
         result["selection_comparisons"] = {ref: choice["points"] for ref, choice in evidence.items()}
         result["verified_comparisons"] = {ref: choice["proof"] for ref, choice in evidence.items()}
         if kind == "pretraining":

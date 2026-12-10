@@ -6,9 +6,11 @@ from datetime import timedelta
 from zoneinfo import ZoneInfo
 
 from healthzip.science.contracts import Window, canonical_hash, finite, instant
-from healthzip.training.ontology import muscle_target_registry
+from healthzip.training.ontology import muscle_target_registry, resolve_review_goals
 
-VERSION = "muscle-judgment-facts-1.1.0"
+from .muscle_task_evidence import attribution_role, examined_actions
+
+VERSION = "muscle-judgment-facts-1.2.0"
 BACKGROUND_DAYS = 42
 MAX_TRACKS = 12
 MAX_POINTS = 96
@@ -111,9 +113,9 @@ def _sleep_index(result):
 def _physiology(context, body_revisions):
     findings = {}
     for observation in context.get("physiology", ()):
-        if observation.get("known_before_training") is not True or observation.get("id") is None:
+        reference = observation.get("source_record_id") or observation.get("id")
+        if observation.get("known_before_training") is not True or reference is None:
             continue
-        reference = observation["id"]
         metric = observation.get("metric")
         context_key = (metric, tuple(observation.get("source_identity") or ()))
         findings[context_key] = {"metric": metric, "value": observation["value"], "unit": observation.get("unit"),
@@ -352,8 +354,10 @@ def _questions(rows, tracks, scope, target):
     return sorted(questions)
 
 
-def _case(meta, scope, rows, plan, declarations, *, body=(), priority_missing=False, corrections=()):
-    selected, total_tracks = _selected_tracks(rows)
+def _case(meta, scope, rows, plan, declarations, *, body=(), body_relationships=(), priority_missing=False,
+          corrections=(), plan_inventory=()):
+    performance_rows = [row for row in rows if attribution_role(row) != "indirect"]
+    selected, total_tracks = _selected_tracks(performance_rows)
     per_track = max(1, MAX_POINTS // max(len(selected), 1))
     chosen = [sorted(_representatives(track)[:per_track], key=_point_order) for track in selected]
     points = sorted((point for chunk in chosen for point in chunk), key=_point_order)
@@ -382,9 +386,13 @@ def _case(meta, scope, rows, plan, declarations, *, body=(), priority_missing=Fa
                          "limitations": dict(sorted(Counter(reason for row in rows for reason in row["limitations"]).items())),
                          "denominator": "distinct_sessions_and_local_days_not_independent_sets"},
             "judgment_scope": _SCOPE, "points": points, "tracks": tracks, "plan": plan, "body": list(body),
-            "questions": _questions(rows, selected, scope, meta)}
+            "body_relationships": list(body_relationships),
+            "examined_actions": examined_actions(rows, [*plan, *plan_inventory], kind=scope["kind"],
+                                                 presented_ids={point["id"] for point in points}),
+            "questions": _questions(performance_rows, selected, scope, meta)}
     facts = sorted(([row.get(key) for key in fingerprint_fields] for row in rows), key=lambda item: item[0])
-    inputs = [facts, *[case[key] for key in ("scope", "attribution", "plan", "body")]]
+    inputs = [VERSION, facts, *[case[key] for key in ("scope", "attribution", "plan", "body", "body_relationships",
+                                                      "examined_actions")]]
     if corrections:
         case["target_attribution_changes"] = sorted(corrections, key=lambda row: (row["recorded_at"], row["set_uuid"]))
         inputs.append(case["target_attribution_changes"])
@@ -438,6 +446,39 @@ def _report_target_corrections(rows, memberships, corrections):
     return changes, historical
 
 
+def report_plan_targets(service, sessions, events, *, cutoff_time, period_start):
+    """Use active, explicitly prioritized plan targets without promoting drafts to actual sets."""
+    start = instant(period_start)
+    eligible = {session["id"] for session in sessions if session.get("session_status") not in {"aborted", "cancelled"}
+                and (instant(session["started_at"]) >= start
+                     or session.get("session_status") in {"draft", "in_progress"})}
+    by_session = defaultdict(list)
+    for event in events:
+        if event["entity_type"] not in {"session", "session_exercise"}:
+            continue
+        row = event.get("after") or {}
+        session_id = row.get("id" if event["entity_type"] == "session" else "session_id")
+        if session_id in eligible:
+            by_session[session_id].append(event)
+    targets = defaultdict(dict)
+    for session_id, event_rows in by_session.items():
+        session = service.session_as_of(session_id, cutoff_time=cutoff_time, _events=event_rows)
+        for action in session["exercises"]:
+            if action.get("deleted_at") or action.get("replaced_by_instance_id"):
+                continue
+            goals = resolve_review_goals(session, action, {}, cutoff_time=cutoff_time)
+            declaration = _declared({**(goals.get("outcome_selection") or {}),
+                                     "outcome_options": goals.get("outcome_options", ())}, goals.get("muscle_scope"))
+            for target in goals["muscle_target_ids"]:
+                plan = {"exercise_id": action["catalog_id"], "exercise": action.get("exercise_name") or
+                        (action.get("definition_snapshot") or {}).get("name"), "declaration": declaration}
+                previous = targets[target].get(plan["exercise_id"])
+                if previous is None or declaration["priority"] == 1:
+                    targets[target][plan["exercise_id"]] = plan
+    return {target: list(actions.values()) for target, actions in targets.items()
+            if any(plan["declaration"]["priority"] == 1 for plan in actions.values())}
+
+
 def prepare_report_judgments(multi, *, with_observed_ids=False):
     """Use the current calendar period and its shared as-of record inventory."""
     windows = multi.get("periods") or []
@@ -466,16 +507,25 @@ def prepare_report_judgments(multi, *, with_observed_ids=False):
                 targets[target].append({**row, "attribution": basis})
     output = []
     cutoff = instant(scope["cutoff_time"])
-    for target in sorted((targets.keys() | changes.keys()) & meta.keys()):
+    planned = multi.get("judgment_plan_targets") or {}
+    from healthzip.workflows.report_body import target_body_relationships
+
+    for target in sorted((targets.keys() | changes.keys() | planned.keys()) & meta.keys()):
         observations = targets.get(target, ())
-        has_current = any(row["phase"] == "in_period" for row in observations)
-        priority = any(entry.get("priority") == 1
+        current = [row for row in observations if row["phase"] == "in_period"]
+        inventory = planned.get(target, ())
+        priority = bool(inventory) or any(entry.get("priority") == 1
                        and (not entry.get("goal_effective_to") or cutoff < instant(entry["goal_effective_to"]))
                        for entry in (row["attribution"] for row in observations))
-        if has_current or priority or changes[target]:
-            declarations = [p["attribution"] for p in observations] or historical[target]
-            output.append(_case(meta[target], scope, observations, _observed_actions(observations),
-                                declarations, priority_missing=priority and not has_current, corrections=changes[target]))
+        if current or priority or changes[target]:
+            declarations = ([p["attribution"] for p in observations] or historical[target]) + [
+                action["declaration"] for action in inventory]
+            actions = _observed_actions([row for row in observations if attribution_role(row) != "indirect"])
+            current_performance = [row for row in current if attribution_role(row) in {"declared", "direct"}]
+            output.append(_case(meta[target], scope, observations, actions, declarations,
+                                body_relationships=target_body_relationships(multi, current_performance),
+                                priority_missing=priority and not current, corrections=changes[target],
+                                plan_inventory=inventory))
     return (output, set(rows)) if with_observed_ids else output
 
 

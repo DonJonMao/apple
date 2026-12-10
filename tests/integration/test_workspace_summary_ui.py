@@ -85,7 +85,10 @@ def summary_workspace(tmp_path, monkeypatch):
                 })
             service.end_session(session["id"], ended_at=(at + timedelta(minutes=15)).isoformat())
     module = import_module("healthzip.analytics.workspace_summary")
-    monkeypatch.setattr(module, "workspace_summary", partial(module.workspace_summary, cutoff_time=cutoff.isoformat()))
+    overview = import_module("healthzip.ui.overview")
+    fixed_summary = partial(module.workspace_summary, cutoff_time=cutoff.isoformat())
+    monkeypatch.setattr(module, "workspace_summary", fixed_summary)
+    monkeypatch.setattr(overview, "workspace_summary", fixed_summary)
     body = import_module("healthzip.analytics.workspaces")
     monkeypatch.setattr(body, "analyze_workspace", partial(body.analyze_workspace, cutoff_time=cutoff.isoformat()))
     return database

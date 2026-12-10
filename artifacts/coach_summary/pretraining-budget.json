@@ -1,0 +1,46 @@
+{
+  "chromium": "159.0.8154.6",
+  "model": "qwen3.6-35b-a3b-ud-q4-k-m",
+  "shared_budget_seconds": 120.0,
+  "facts_visible_seconds": 1.339,
+  "all_targets_settled_seconds": 121.957,
+  "first_signed_action_visible_seconds": 121.957,
+  "all_signed_actions_available_seconds": null,
+  "timeout_targets": 1,
+  "signed_target_count": 1,
+  "target_count": 2,
+  "review_id": "fd8a1d0919ff20acc1297c4b21a50dfb636002289527f99c3bd3509be411a5b8",
+  "cutoff_time": "2026-12-02T09:00:00+00:00",
+  "targets": [
+    {
+      "target_id": "muscle.latissimus_dorsi",
+      "status": "completed",
+      "reason_code": null,
+      "model_elapsed_ms": 95493.65
+    },
+    {
+      "target_id": "muscle.pectoralis_major",
+      "status": "unavailable",
+      "reason_code": "model_timeout",
+      "model_elapsed_ms": 24394.35
+    }
+  ],
+  "provider_requests": [
+    {
+      "target": "背阔肌",
+      "timeout": 119.96907048672438,
+      "seconds": 95.491,
+      "error_type": null
+    },
+    {
+      "target": "胸大肌",
+      "timeout": 24.363253697752953,
+      "seconds": 24.391,
+      "error_type": "TimeoutError"
+    }
+  ],
+  "synthetic": true,
+  "prompt_version": "muscle-training-judgment-prompt-2.5.0",
+  "backend": "llama.cpp b13082, local CPU NUMA nodes 4 and 5, seed 41213, reasoning budget 240 tokens",
+  "local_weight_sha256": "ac0e2c1189e055faa36eff361580e79c5bd6f8e76bffb4ce547f167d53e31a61"
+}

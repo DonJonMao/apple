@@ -681,9 +681,12 @@ def build_multi_period(repo, current, *, period, display_count=None, knowledge_r
     elapsed_current = instant(windows[-1]["start"]) < instant(cutoff)
     sleep_strength_current = (build_sleep_strength(repo, strength, window_start=windows[-1]["start"], **sleep_args)
         if elapsed_current else None)
+    from healthzip.analytics.body_deviations import build_body_deviations
     from healthzip.analytics.training_progress import build_training_longitudinal_profile
     from healthzip.analytics.workouts import calendar_workouts, workout_revisions_as_of
 
+    body_deviations = build_body_deviations(repo, window_start=windows[-1]["start"], window_end=cutoff,
+        cutoff_time=cutoff, timezone_name=current["timezone"], source_filter=sources)
     workout_window = {"cutoff_time": cutoff, "window_start": windows[0]["start"], "window_end": cutoff}
     workout_revisions = workout_revisions_as_of(repo, **workout_window) if with_calendar_facts else None
     longitudinal = build_training_longitudinal_profile(
@@ -718,6 +721,7 @@ def build_multi_period(repo, current, *, period, display_count=None, knowledge_r
             "action_key": action_key(items[0]), "series_ids": [item["series_id"] for item in items],
             "positions": [item["position"] for item in items]} for items in strength_groups(strength)],
         "context": context, "sleep_strength": sleep_strength, "sleep_strength_current": sleep_strength_current,
+        "body_deviations": body_deviations,
         "training_longitudinal_profile": longitudinal,
         "sleep_strength_current_scope": {"start": windows[-1]["start"], "end": cutoff,
             "status": "elapsed_observation_window" if elapsed_current else "no_elapsed_current_period"},
@@ -754,8 +758,11 @@ def build_multi_period(repo, current, *, period, display_count=None, knowledge_r
                                                                            longitudinal, strength)
     payload["fact_id"] = canonical_hash({k: v for k, v in payload.items() if k != "calendar_facts"})
     if with_judgment_history:
+        from healthzip.analytics.muscle_judgment import report_plan_targets
         from healthzip.training.target_attribution import target_attribution_corrections
 
+        payload["judgment_plan_targets"] = report_plan_targets(service, sessions, events, cutoff_time=cutoff,
+                                                               period_start=windows[-1]["start"])
         # Kept separately from the actual group inventory and read once by the associated judgment.
         payload["target_attribution_corrections"] = target_attribution_corrections(service, cutoff_time=cutoff,
             set_ids={row["set_uuid"] for row in history if row.get("set_uuid")})

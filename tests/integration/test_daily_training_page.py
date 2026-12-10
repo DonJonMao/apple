@@ -137,7 +137,8 @@ def test_real_app_ordinary_all_groups_free_record_next_training_and_reports(tmp_
         next(selector for selector in app.selectbox if selector.label == "报告范围").select(label)
         next(button for button in app.button if button.label == "生成 Markdown 报告").click().run()
         assert not app.exception and not app.error
-        exported = downloads["下载身体与力量联合报告"]
+        exported = downloads["下载完整证据 Markdown"]
+        assert (tmp_path / "reports/latest.md").read_text() == downloads["下载简报 Markdown"]
         assert "Synthetic watch" in exported and "7.0 小时睡眠" in exported
         assert "## 下期关注" in exported and "上次行动观察" not in exported
         saved = json.loads(repo.one("SELECT payload_json FROM joint_period_report ORDER BY created_at DESC LIMIT 1")[0])

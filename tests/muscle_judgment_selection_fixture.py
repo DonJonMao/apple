@@ -50,7 +50,7 @@ def _comparison_options(case, records):
         exercise = track.get("exercise") or records[originals[0]]["action"]
         pattern, weight = "incomparable", "limited"
         if comparison["scope"] == "setup_contrast":
-            weight = "equipment"
+            weight = "load" if "load" in comparison["weight_options"] else "equipment"
         elif len(ordered) >= 2:
             pattern = _observed_pattern([row["value"] for row in ordered])
             if _varies(ordered, "exercise_position", "prior_completed_work_sets"):
@@ -141,12 +141,12 @@ def controlled_selection_response(request, *, direction="improving", confidence=
         return item if has_primary else {**item, "role": role}
 
     opposing = {"up": "down", "down": "up", "steady": "mixed"}.get(expected)
-    alternatives = [row for row in options if row.pattern == opposing or row.weight in {"equipment", "order", "effort"}]
+    alternatives = [row for row in options if row.pattern == opposing or row.weight in {"equipment", "order", "load", "effort"}]
     if has_primary:
         alternatives = [row for row in alternatives if any(
             _allows_item(shape["properties"]["exception"], evidence(row, "counter")) for shape in evidence_shapes
         )]
-    counter = max(alternatives, key=lambda row: (row.weight == "equipment", row.exercise == exercise, row.recent, row.days),
+    counter = max(alternatives, key=lambda row: (row.weight in {"equipment", "load"}, row.exercise == exercise, row.recent, row.days),
                   default=None)
     if has_primary:
         permitted = [
@@ -224,4 +224,28 @@ def controlled_selection_response(request, *, direction="improving", confidence=
               "observe": observe}
     if "judgment_scope" in response_fields:
         result["judgment_scope"] = scope
+    if "synthesis" in response_fields:
+        tasks = [item for item in case["examined_actions"].values()
+                 if item["state"] not in {"no_record", "exposure_only"}]
+        if expected and len(tasks) >= 2 and all(
+            item["compared"] and all(pair["pattern"] == expected for pair in item["compared"]) for item in tasks
+        ):
+            result.update(synthesis="concordant", judgment_scope="target_tasks")
+        elif direction == "indeterminate":
+            result.update(synthesis="limited_scope", judgment_scope="insufficient")
+        else:
+            result.update(synthesis="limited_scope", judgment_scope="single_action")
+    if "body_relationships" in response_fields:
+        ranked = sorted(case["body_relationships"].items(), key=lambda item: (
+            item[1]["interpretation"] not in {"weakens_explanation", "cooccurrence_with_counterexamples", "cooccurrence"},
+            -item[1]["session_count"], item[0]))
+        result["body_relationships"] = [
+            {"fact": ref, "interpretation": item["interpretation"]} for ref, item in ranked[:1] if item["pairs"]]
+    if "verdict" in response_fields:
+        allowed = case["verdict_options"]
+        choices = [ref for ref, verdict in allowed.items() if verdict["direction"] == direction]
+        selected = max(choices, key=lambda ref: allowed[ref]["judgment_scope"] == scope,
+                       default=next(iter(allowed)))
+        result.pop("direction")
+        result["verdict"] = selected
     return result

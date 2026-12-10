@@ -12,7 +12,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from time import perf_counter
 from unittest.mock import patch
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, urlsplit
 
 from muscle_judgment_browser import (
     FIXTURE_MODEL,
@@ -68,7 +68,8 @@ B = (("2026-11-26", SHIFTED_ORDER, 9, 8), ("2026-11-30", ORIGINAL_ORDER, 8, 10),
      ("2026-12-03", ORIGINAL_ORDER, 7, 10))
 EQUIVOCAL = (("2026-11-26", SHIFTED_ORDER, 10, 8), ("2026-11-30", ORIGINAL_ORDER, 9, 9),
              ("2026-12-03", ORIGINAL_ORDER, 9, 9))
-LANES = {"A": (A, INCLINE), "B": (B, BENCH), "order-only": (B, BENCH), "equivocal": (EQUIVOCAL, None)}
+LANES = {"A": (A, INCLINE), "B": (B, BENCH), "order-only": (B, BENCH), "equivocal": (EQUIVOCAL, None),
+         "body-only": (A, None)}
 
 
 def _write(path, obj):
@@ -132,7 +133,6 @@ def _seed(repo):
         template = service.create_template("胸部计划", _items(ORIGINAL_ORDER, CHEST, representative=None),
                                            template_id=TEMPLATE, template_goals={"muscle_target_ids": [CHEST]})
     actuals = _save_sessions(repo, COMMON)
-    import_sleep(repo, datetime.fromisoformat(NEXT_CUTOFF), 450)
     return {"template_sha256": canonical_hash(template["items"]), "originals": actuals}
 
 
@@ -179,17 +179,17 @@ def _first_action(attempt):
         return None
 
 
-def _run_common(browser, folder, database, trace, output, width, timeout):
-    clock, wrapper = _clock_script(ROOT, folder, trace=trace, paired=True)
+def _run_common(browser, folder, database, trace, output, width, timeout, period, *, controlled_prior=False):
+    clock, wrapper = _clock_script(ROOT, folder, trace=trace, paired=True, controlled_prior=controlled_prior)
     clock.write_text(COMMON_CUTOFF)
     with isolated_app(ROOT, folder, script=wrapper) as base, _sandbox_request(browser, base, width) as context:
         page = context.new_page()
         _consent(page, base)
         _nav(page, width, "复盘")
-        choose(page, "本周", name="复盘范围")
+        choose(page, "本周" if period == "week" else "本月", name="复盘范围")
         started = perf_counter()
         try:
-            identity = generate_report(page, REPORT_CONTROL, "week", ready_timeout=int((timeout + 45) * 1000))
+            identity = generate_report(page, REPORT_CONTROL, period, ready_timeout=int((timeout + 45) * 1000))
         except Exception:
             (output / "common-browser-error.txt").write_text(page.locator("body").inner_text())
             raise
@@ -198,7 +198,7 @@ def _run_common(browser, folder, database, trace, output, width, timeout):
             report = load_report(repo, identity)
             judgment = read_muscle_judgment(repo, report, CHEST)
         download = _download(page, report, current=True)
-        (output / "common-week.md").write_bytes(report["markdown"].encode())
+        (output / f"common-{period}.md").write_bytes(report["markdown"].encode())
         attempts = _read_trace(trace)
         assert len(attempts) == 1, attempts
         attempt, = attempts
@@ -231,6 +231,12 @@ def _reading(check, judgment, actuals):
     expect(priority).to_be_visible()
     assert step["condition"].rstrip("。") in priority.inner_text()
     reading["priority"] = priority.inner_text()
+    if previous := judgment.get("monthly_action_followup"):
+        source_link = priority.get_by_role("link", name="打开原月报", exact=True)
+        expect(source_link).to_be_visible()
+        link = urlsplit(source_link.get_attribute("href"))
+        assert parse_qs(link.query) == {"workspace": ["review"], "report": [previous["report_id"]]}
+        reading["linked_monthly_report"] = previous["report_id"]
     current = {row["set_uuid"] for row in actuals}
     chosen = step["exercise"]["exercise_id"]
     decisive = [ref for ref in step.get("reason_records", ()) if judgment["personal_refs"][ref]["id"] in current]
@@ -311,7 +317,7 @@ def _run_lane(browser, folder, database, trace, output, width, timeout, *, lane,
             downloaded = _download(reader, report)
         assert trace.read_bytes() == issued_trace
         result["replay"] = {"width_px": other, "review_id": review["review_id"], "reading": replay,
-                            "common_week_download": downloaded, "model_calls": 0}
+                            "common_report_download": downloaded, "model_calls": 0}
     return result
 
 
@@ -335,7 +341,7 @@ def _compare(result):
         assert facts["actions_in_request"] == af["actions_in_request"]
         planned_names = {facts["actions_in_request"][ref] for ref in facts["actions_in_schema"]}
         assert any("平板卧推" in name for name in planned_names) and any("上斜" in name for name in planned_names)
-        assert row["replay"]["common_week_download"] == common["download"]
+        assert row["replay"]["common_report_download"] == common["download"]
         assert row["saving_model_calls"] == 0
         assert row["judgment"].get("prior_report_id") == common["id"]
         if row["judgment"]["status"] == "completed":
@@ -346,6 +352,9 @@ def _compare(result):
                             else observe["action_ref"])
             assert first_action == step["action_ref"]
             assert facts["actions_in_request"][step["action_ref"]] == step["exercise"]["exercise"]
+            if result["prior_period"] == "month":
+                assert row["judgment"]["monthly_action_followup"]["report_id"] == common["id"]
+                assert "打开原月报" in row["primary_reading"]["priority"]
     new_values = []
     for left, right in zip(a["new_originals"], b["new_originals"], strict=True):
         assert {key: value for key, value in left.items() if key != "reps"} == {
@@ -366,6 +375,19 @@ def _compare(result):
                                   "same_action": bool(other.get("primary_reading", {}).get("chosen_action"))
                                                  and other["primary_reading"]["chosen_action"] ==
                                                  b.get("primary_reading", {}).get("chosen_action")}
+    if body := result["lanes"].get("body-only"):
+        body_manifest = body["first_response"]["paired_manifest"]
+        assert a["new_originals"] == body["new_originals"]
+        assert a["sources"] == body["sources"] and a["plan_sha256"] == body["plan_sha256"]
+        assert body["replay"]["common_report_download"] == common["download"]
+        body_sections = af["case_section_sha256"], body_manifest["case_section_sha256"]
+        assert body_sections[0]["body"] != body_sections[1]["body"]
+        assert body_sections[0]["records"] == body_sections[1]["records"]
+        findings["body_only"] = {"changed_sleep_minutes": [450, 270],
+                                 "changed_case_sections": [key for key in body_sections[0]
+                                                           if body_sections[0][key] != body_sections[1][key]],
+                                 "same_action": body.get("primary_reading", {}).get("chosen_action") ==
+                                 a.get("primary_reading", {}).get("chosen_action")}
     findings["action_id_score"] = {lane: result["lanes"][lane].get("primary_reading", {}).get("chosen_action") == expected
                                    for lane, (_, expected) in LANES.items() if lane in result["lanes"] and expected}
     return findings
@@ -387,7 +409,8 @@ def _issue(args, config, output, phase):
     result = {"mode": "controlled" if args.controlled else "real loopback",
               "model": config.model, "source_commit": _source_revision(ROOT), "source_dirty": _source_dirty(ROOT),
               "local_weight_sha256": args.model_weight_sha256, "backend": args.backend,
-              "timezone": ZONE, "common_cutoff": COMMON_CUTOFF, "next_cutoff": NEXT_CUTOFF,
+              "timezone": ZONE, "common_cutoff": COMMON_CUTOFF, "next_cutoff": NEXT_CUTOFF, "prior_period": args.prior_period,
+              "common_provider": "controlled" if args.controlled or args.controlled_prior else "real loopback",
               "authorized_uses": ["local", "model_input", "display", "export"], "lanes": {}}
     manifest = output / "paired.json"
     with TemporaryDirectory(prefix="healthzip-paired-browser-") as dirname, sync_playwright() as playwright:
@@ -405,11 +428,14 @@ def _issue(args, config, output, phase):
         result["chromium"] = browser.version
         with browser:
             report, result["common"] = _run_common(browser, base, database, trace, output, args.width,
-                                                   config.timeout_seconds)
+                                                   config.timeout_seconds, args.prior_period, controlled_prior=args.controlled_prior)
             _write(manifest, result)
             if (common := result["common"]["judgment"])["status"] != "completed":
                 raise RuntimeError(f"Common judgment unavailable ({common.get('reason_code')}). See {manifest}.")
-            paths = {key: folder / str(index) for index, key in enumerate(LANES) if args.controls or key in ("A", "B")}
+            included = {"A", "B"} | ({"order-only", "equivocal"} if args.controls else set())
+            if args.body_control:
+                included.add("body-only")
+            paths = {key: folder / str(index) for index, key in enumerate(LANES) if key in included}
             clones = {key: leaf / ".local" / "healthzip.sqlite3" for key, leaf in paths.items()}
             _backup(database, clones.values())
             for key, clone in clones.items():
@@ -422,6 +448,7 @@ def _issue(args, config, output, phase):
                     reopened = load_report(repo, report["report_id"])
                     assert reopened["markdown"].encode() == report["markdown"].encode()
                     actuals = _save_sessions(repo, LANES[key][0], timings=savings)
+                    import_sleep(repo, datetime.fromisoformat(NEXT_CUTOFF), 270 if key == "body-only" else 450)
                 assert followup_trace.stat().st_size == 0
                 row = _run_lane(browser, paths[key], clone, followup_trace, output, args.width, config.timeout_seconds,
                                 lane=key, report=report, actuals=actuals)
@@ -440,8 +467,11 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--public-sources", type=Path, required=True)
     parser.add_argument("--width", type=int, choices=(390, 1440), default=1440)
+    parser.add_argument("--prior-period", choices=("week", "month"), default="week")
     parser.add_argument("--controlled", action="store_true")
+    parser.add_argument("--controlled-prior", action="store_true", help="Issue a fixed controlled baseline before real A/B calls")
     parser.add_argument("--controls", action="store_true", help="Also send the input-order and ambiguous counterfactual")
+    parser.add_argument("--body-control", action="store_true", help="Also change only the final pretraining sleep record")
     parser.add_argument("--model-weight-sha256")
     parser.add_argument("--backend", help="Version and fixed decoding configuration of the dedicated loopback model")
     args = parser.parse_args()

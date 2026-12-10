@@ -1,0 +1,105 @@
+{
+  "fixture": "synthetic-1000000",
+  "synthetic_only": true,
+  "provider": "controlled_in_process",
+  "cutoff": "2026-11-22T00:00:00+08:00",
+  "display_count_months": 6,
+  "records": {
+    "health_sample": 1000007,
+    "strength_set": 10018,
+    "source_revision": 1000007
+  },
+  "targets": {
+    "muscle.pectoralis_major": "进步",
+    "muscle.latissimus_dorsi": "退步"
+  },
+  "first_use_seconds": 470.2177,
+  "first_facts_ready": {
+    "seconds": 213.9721,
+    "targets": 2
+  },
+  "controlled_answer_times": [
+    {
+      "target": "背阔肌",
+      "seconds_since_start": 213.9982,
+      "effective_request_budget_seconds": 19.989865392446518
+    },
+    {
+      "target": "胸大肌",
+      "seconds_since_start": 214.0313,
+      "effective_request_budget_seconds": 19.9543689340353
+    }
+  ],
+  "both_signed_available_in_loaded_report_seconds": 470.2177,
+  "timed_out_targets": 0,
+  "same_request_replay_seconds": 0.8997,
+  "fresh_connection_reopen_seconds": 0.9336,
+  "extra_calls_after_reopen": 0,
+  "progress": [
+    {
+      "stage": "读取本期事实",
+      "seconds": 0.0301
+    },
+    {
+      "stage": "比较多期实际记录",
+      "seconds": 49.6422
+    },
+    {
+      "stage": "分析本期实际问题与适用说明",
+      "seconds": 189.2854
+    },
+    {
+      "stage": "整理可追溯报告",
+      "seconds": 213.2694
+    },
+    {
+      "stage": "研判有记录的部位表现",
+      "seconds": 213.8359
+    },
+    {
+      "stage": "保存冻结版本",
+      "seconds": 215.5837
+    }
+  ],
+  "brief_bytes": 1420,
+  "full_sha256": "5e63d82ad8e40afda292c3cac45062b593d69673e15bbb08c92e8e7b625ceea6",
+  "report_version": "joint-period-report-4.15.1",
+  "summary_version": "coach-summary-3",
+  "signed_original_read": {
+    "record_ref": "d504735f-eb38-50f4-861f-cf7acafe5dd3",
+    "revision": 2,
+    "seconds": 1.4031
+  },
+  "signed_body_source_refs": [
+    {
+      "target_id": "muscle.pectoralis_major",
+      "record_ref": "health_sample:1000004",
+      "revision": {
+        "available_at": "2026-11-02T07:05:00+08:00",
+        "record_ref": "health_sample:1000004",
+        "revision_sha256": "704439dbd1944a9a8cf034c7cc9a20b038cd3284c54d26916451dedcaa00e2da",
+        "source_record_id": "synthetic-sleep-exporter:sleep-2026-11-02"
+      }
+    },
+    {
+      "target_id": "muscle.pectoralis_major",
+      "record_ref": "health_sample:1000005",
+      "revision": {
+        "available_at": "2026-11-09T07:05:00+08:00",
+        "record_ref": "health_sample:1000005",
+        "revision_sha256": "1c8ee1dd4d2a1b9c4777b7b24424fa286d0abe79cfe1749da4282ca6af17ee4b",
+        "source_record_id": "synthetic-sleep-exporter:sleep-2026-11-09"
+      }
+    },
+    {
+      "target_id": "muscle.pectoralis_major",
+      "record_ref": "health_sample:1000006",
+      "revision": {
+        "available_at": "2026-11-16T07:05:00+08:00",
+        "record_ref": "health_sample:1000006",
+        "revision_sha256": "3ab4dd797acefb811dfd2931bdd7585014bd658061bf57b78311c489eaa56f6b",
+        "source_record_id": "synthetic-sleep-exporter:sleep-2026-11-16"
+      }
+    }
+  ]
+}

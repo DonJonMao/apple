@@ -1,0 +1,816 @@
+{
+  "scope": "complete isolated snapshot with reconciled current-tree regressions",
+  "baseline_commit": "76fed69bc30d0bd9f3a1aeb2846926111a0670a4",
+  "snapshot": {
+    "baseline_commit": "76fed69bc30d0bd9f3a1aeb2846926111a0670a4",
+    "scope": "isolated working-tree snapshot",
+    "seconds": 313.68,
+    "collected": 3390,
+    "files": 259,
+    "global_node_sha256": "73c1f882622299d1f8b273644f238c52a09bb5765fee84cab12618927d607b36",
+    "shard_node_intersection_empty": true,
+    "tested_nodes_equal_collection": true,
+    "worktree_diff_sha256": "1ad1ebd5e08b3fb8a385ac3fde0bb3b1281f2b4867d70c571d0f538b983fb139",
+    "shards": [
+      {
+        "shard": 1,
+        "collected": 283,
+        "node_sha256": "48a354eaf16d580c0aa9aee92c0c796ad81358339dd16bdca04478079c6b42c7",
+        "exit_code": 0,
+        "summary": "283 passed, 1 warning in 311.92s (0:05:11)",
+        "counts": {
+          "tests": 283,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "failures": [],
+        "seconds": 313.68
+      },
+      {
+        "shard": 2,
+        "collected": 283,
+        "node_sha256": "d8253af3db280fe2bb61458e982d0553fa8b588f07ce811b4030257351d3040e",
+        "exit_code": 0,
+        "summary": "283 passed in 186.13s (0:03:06)",
+        "counts": {
+          "tests": 283,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "failures": [],
+        "seconds": 188.13
+      },
+      {
+        "shard": 3,
+        "collected": 283,
+        "node_sha256": "4d4c6ed86f948160756a079580fef6a76a1fac92bad0eba0e62ea90ac1950375",
+        "exit_code": 0,
+        "summary": "283 passed in 208.36s (0:03:28)",
+        "counts": {
+          "tests": 283,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "failures": [],
+        "seconds": 210.45
+      },
+      {
+        "shard": 4,
+        "collected": 283,
+        "node_sha256": "49309dc87d3b7625a29c08ea0806559d0a0530024196f80bd8545b3566c4e758",
+        "exit_code": 0,
+        "summary": "283 passed in 203.03s (0:03:23)",
+        "counts": {
+          "tests": 283,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "failures": [],
+        "seconds": 204.92
+      },
+      {
+        "shard": 5,
+        "collected": 283,
+        "node_sha256": "39862c971ff106094a932b89033fb2ca09dd62b0d69469fa5b946b3df5745bea",
+        "exit_code": 1,
+        "summary": "1 failed, 282 passed in 136.42s (0:02:16)",
+        "counts": {
+          "tests": 283,
+          "failures": 1,
+          "errors": 0,
+          "skipped": 0
+        },
+        "failures": [
+          "FAILED tests/integration/test_workspace_switching.py::test_overview_direct_training_counts_only_completed_facts"
+        ],
+        "seconds": 138.19
+      },
+      {
+        "shard": 6,
+        "collected": 283,
+        "node_sha256": "ddf5272c783fd9daaa71cbd2aa67dfa642b45469868d3a45eb78aa5f8213e682",
+        "exit_code": 0,
+        "summary": "283 passed in 29.65s",
+        "counts": {
+          "tests": 283,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "failures": [],
+        "seconds": 31.37
+      },
+      {
+        "shard": 7,
+        "collected": 283,
+        "node_sha256": "66ba4f3ddd4ef15b6b39191b3181e462ddc47ca9bafc769e750095bf4ed0e61d",
+        "exit_code": 0,
+        "summary": "283 passed in 7.78s",
+        "counts": {
+          "tests": 283,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "failures": [],
+        "seconds": 9.06
+      },
+      {
+        "shard": 8,
+        "collected": 283,
+        "node_sha256": "215407ff8b6f150c9cafcc7467981ea4d05224321bf2b9df2bdbd237f1999e7a",
+        "exit_code": 0,
+        "summary": "283 passed in 26.80s",
+        "counts": {
+          "tests": 283,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "failures": [],
+        "seconds": 28.14
+      },
+      {
+        "shard": 9,
+        "collected": 283,
+        "node_sha256": "0a73730bfedbabc6d2e848d8d05931f9dc1b9e92e6cf11397ad2ad9038f43406",
+        "exit_code": 0,
+        "summary": "283 passed in 72.87s (0:01:12)",
+        "counts": {
+          "tests": 283,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "failures": [],
+        "seconds": 75.14
+      },
+      {
+        "shard": 10,
+        "collected": 283,
+        "node_sha256": "e4e20bcd31865054d03992b72990bf9061adf098c9366b2d7b91bac7c44c7717",
+        "exit_code": 0,
+        "summary": "283 passed in 44.87s",
+        "counts": {
+          "tests": 283,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "failures": [],
+        "seconds": 46.66
+      },
+      {
+        "shard": 11,
+        "collected": 283,
+        "node_sha256": "738ac26f0111a3d7eaeba699244916f979a5e29c7cf93ca1ab7d46991e173d81",
+        "exit_code": 0,
+        "summary": "283 passed in 22.72s",
+        "counts": {
+          "tests": 283,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "failures": [],
+        "seconds": 24.4
+      },
+      {
+        "shard": 12,
+        "collected": 277,
+        "node_sha256": "e74477822c399eb9ff392a083a5918dccccc088eacb8a79b42364021ab4e8cf9",
+        "exit_code": 0,
+        "summary": "277 passed in 27.49s",
+        "counts": {
+          "tests": 277,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "failures": [],
+        "seconds": 29.05
+      }
+    ],
+    "tests": 3390,
+    "failures": 1,
+    "errors": 0,
+    "skipped": 0,
+    "passed": 3389
+  },
+  "current_collection": {
+    "collected": 3392,
+    "node_sha256": "d6d6632a645387a7edfb95edf6eebc3db688ec142d3636318da01ab998029052"
+  },
+  "delta_after_snapshot": [
+    "src/healthzip/ai/muscle_selection.py",
+    "tests/integration/test_report_task_synthesis.py",
+    "tests/integration/test_workspace_summary_ui.py"
+  ],
+  "current_tree_rechecks": {
+    "rerun_shard_5": {
+      "nodes_equal_snapshot_shard": true,
+      "counts": {
+        "tests": 283,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "summary": "283 passed in 129.41s (0:02:09)",
+      "fixture_isolation": "analytics and overview aliases restored after the synthetic clock fixture",
+      "inherited_order_failure_reproduced_on_baseline": "tests/integration/test_workspace_switching.py::test_overview_direct_training_counts_only_completed_facts"
+    },
+    "model_signing_body_frozen_summary": {
+      "passed": 170,
+      "includes_additional_node": "tests/integration/test_report_task_synthesis.py::test_pretraining_binds_legal_scope_without_preselecting_the_planned_action"
+    },
+    "additional_collection_node_individually": {
+      "node": "tests/integration/test_report_task_synthesis.py::test_pretraining_binds_legal_scope_without_preselecting_the_planned_action",
+      "passed": 1
+    },
+    "ruff_check_src_tests_app": "passed",
+    "git_diff_check": "passed",
+    "body_only_summary_and_counterexamples": {
+      "passed": 19,
+      "scope": [
+        "tests/integration/test_coach_summary.py",
+        "tests/integration/test_report_body_redesign.py",
+        "tests/integration/test_report_task_synthesis.py"
+      ],
+      "changed_after_snapshot": [
+        "src/healthzip/workflows/report_body.py",
+        "tests/integration/test_coach_summary.py"
+      ],
+      "additional_nodes": 0
+    },
+    "signed_month_sleep_only_comparison": {
+      "passed": 20,
+      "includes_additional_node": "tests/integration/test_coach_summary.py::test_signed_month_changes_body_explanation_from_sleep_only",
+      "scope": [
+        "tests/integration/test_coach_summary.py",
+        "tests/integration/test_report_body_redesign.py",
+        "tests/integration/test_report_task_synthesis.py"
+      ]
+    },
+    "repeated_body_deviation_in_frozen_report_ui": {
+      "passed": 8,
+      "includes_existing_node": "tests/integration/test_report_body_redesign.py::test_body_signals_distinguish_stable_training_and_late_data",
+      "scope": [
+        "tests/integration/test_coach_summary.py",
+        "tests/integration/test_report_body_redesign.py"
+      ],
+      "additional_nodes": 0
+    }
+  },
+  "environment": {
+    "loopback_http_bypasses_host_proxy": true,
+    "isolated_shards": 12,
+    "snapshot_test_directory": "dedicated per-shard pytest basetemp"
+  },
+  "reconciled_node_results": {
+    "passed": 3392,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "reader_feedback_recheck": {
+    "date": "2026-12-10",
+    "report_version": "joint-period-report-4.15.0",
+    "summary_version": "coach-summary-2",
+    "result": "101 passed in 153.10s",
+    "scope": [
+      "coach summary",
+      "body interpretation",
+      "task synthesis",
+      "report and history reading",
+      "judgment issuance and prior",
+      "training acceptance and exports",
+      "workspace switching"
+    ],
+    "previous_full_collection_reconciled_before_this_recheck": true,
+    "j07_browser_receipt": "j07-browser.json"
+  },
+  "provenance_full_recheck": {
+    "date": "2026-12-10",
+    "suite": {
+      "baseline_commit": "76fed69bc30d0bd9f3a1aeb2846926111a0670a4",
+      "scope": "isolated working-tree snapshot",
+      "seconds": 297.75,
+      "collected": 3392,
+      "files": 259,
+      "global_node_sha256": "d6d6632a645387a7edfb95edf6eebc3db688ec142d3636318da01ab998029052",
+      "shard_node_intersection_empty": true,
+      "tested_nodes_equal_collection": true,
+      "worktree_diff_sha256": "72ae1ee9bcbdd67e9bba70f8468afd6413e7748bc5d941cddefef98c5c0d55cc",
+      "shards": [
+        {
+          "shard": 1,
+          "collected": 283,
+          "node_sha256": "5939e48db682c05a562249fca64390bb7437c551fa8dfce9cb7cc695b62d211c",
+          "exit_code": 0,
+          "summary": "283 passed, 1 warning in 296.31s (0:04:56)",
+          "counts": {
+            "tests": 283,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          "failures": [],
+          "seconds": 297.75
+        },
+        {
+          "shard": 2,
+          "collected": 283,
+          "node_sha256": "a460b0b7edeaba34a9ed49bd33476c17f9046c7ab9c69f3e492896e9017e79ea",
+          "exit_code": 0,
+          "summary": "283 passed in 178.71s (0:02:58)",
+          "counts": {
+            "tests": 283,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          "failures": [],
+          "seconds": 180.19
+        },
+        {
+          "shard": 3,
+          "collected": 283,
+          "node_sha256": "71a4f953fad2a2b5405701fb8a5e506c6f307229e31607de92673879a0c498bc",
+          "exit_code": 0,
+          "summary": "283 passed in 197.00s (0:03:16)",
+          "counts": {
+            "tests": 283,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          "failures": [],
+          "seconds": 198.63
+        },
+        {
+          "shard": 4,
+          "collected": 283,
+          "node_sha256": "a19fb645e8422e6e2b9851eb83509a78ccf61f95375d94464fa359c9702359c0",
+          "exit_code": 0,
+          "summary": "283 passed in 188.92s (0:03:08)",
+          "counts": {
+            "tests": 283,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          "failures": [],
+          "seconds": 190.41
+        },
+        {
+          "shard": 5,
+          "collected": 283,
+          "node_sha256": "9b1838836a951e4a88d19303fd1fe9947328267c7773a8447b3657eaeb27ccc6",
+          "exit_code": 0,
+          "summary": "283 passed in 126.59s (0:02:06)",
+          "counts": {
+            "tests": 283,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          "failures": [],
+          "seconds": 128.41
+        },
+        {
+          "shard": 6,
+          "collected": 283,
+          "node_sha256": "0e15d860a96628fd3744f557e38ee0a1745d8b879130275813b058e8fc2f2795",
+          "exit_code": 0,
+          "summary": "283 passed in 27.88s",
+          "counts": {
+            "tests": 283,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          "failures": [],
+          "seconds": 29.43
+        },
+        {
+          "shard": 7,
+          "collected": 283,
+          "node_sha256": "f434efa0a4931063972c0096dfa2609dccca8d05f12703801f5dfe41374dee53",
+          "exit_code": 0,
+          "summary": "283 passed in 7.67s",
+          "counts": {
+            "tests": 283,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          "failures": [],
+          "seconds": 8.8
+        },
+        {
+          "shard": 8,
+          "collected": 283,
+          "node_sha256": "8b554256f7e0f9a05d70d0a1f348ae4b4397a4cc609923978e8d75bd1d3c180a",
+          "exit_code": 0,
+          "summary": "283 passed in 24.80s",
+          "counts": {
+            "tests": 283,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          "failures": [],
+          "seconds": 25.74
+        },
+        {
+          "shard": 9,
+          "collected": 283,
+          "node_sha256": "f007b2d218c6fb149cfeb7774a6adcc846e78f3b428b309133a74bd87e3ef04d",
+          "exit_code": 0,
+          "summary": "283 passed in 68.14s (0:01:08)",
+          "counts": {
+            "tests": 283,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          "failures": [],
+          "seconds": 69.92
+        },
+        {
+          "shard": 10,
+          "collected": 283,
+          "node_sha256": "a680af043370d74711e4e7a09edf03b70ced7606f3c863b8407f17096083f0ed",
+          "exit_code": 0,
+          "summary": "283 passed in 44.04s",
+          "counts": {
+            "tests": 283,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          "failures": [],
+          "seconds": 45.57
+        },
+        {
+          "shard": 11,
+          "collected": 283,
+          "node_sha256": "f8d55776cb6151fac9c2fb9b8cbe300668ee444ac287dc462beb2cbf0d2d79a4",
+          "exit_code": 0,
+          "summary": "283 passed in 21.26s",
+          "counts": {
+            "tests": 283,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          "failures": [],
+          "seconds": 22.89
+        },
+        {
+          "shard": 12,
+          "collected": 279,
+          "node_sha256": "ffe9266d771cb22d919fdd5e748dcbb06364c967e8268e0577ca98402348d70a",
+          "exit_code": 0,
+          "summary": "279 passed in 25.44s",
+          "counts": {
+            "tests": 279,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          "failures": [],
+          "seconds": 26.69
+        }
+      ],
+      "tests": 3392,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "passed": 3392
+    },
+    "versions": {
+      "report_version": "joint-period-report-4.15.1",
+      "coach_summary_version": "coach-summary-3",
+      "body_relationship_version": "report-target-body-1.1.0",
+      "source_test_inventory_sha256": "20f8a060ea8d3b46612351d4f32f0cbd8d3b884f4926faf0720110c5e31d5a17",
+      "source_test_files": 614
+    },
+    "snapshot_changes": {
+      "src/healthzip/ai/muscle_body_selection.py": "cadc9455f1de0e672d6bec4bc91717a68cfc055b4a3c3b42c2d36d69a2e3912e",
+      "src/healthzip/ai/muscle_judgment.py": "1e5c8e7c0e98272e822b6e5dc0c551d4bf72043800c28cec5937bb41aad81bd6",
+      "src/healthzip/ai/muscle_selection.py": "6c6868c492263ed26bad6cb6a0c6811476230deec6a004443bae0c791ecd3852",
+      "src/healthzip/ai/muscle_selection_action.py": "8710ca944ab733a0ee8bc1a498992bcb5a965047fa9ef41d7e9fffdee4d66454",
+      "src/healthzip/ai/muscle_selection_input.py": "3e7fe217bfed4387cf781a372f7862402c61c51cb28367c15006094324a22ffc",
+      "src/healthzip/ai/muscle_synthesis.py": "2c3135886e07f4e065817c4182223561415a43e14f7c42847cc935ed6965e6c9",
+      "src/healthzip/analytics/body_deviations.py": "c1b7c2b982298fb792a700bb20273e498865111b78b6e56fdff396c9deb68e28",
+      "src/healthzip/analytics/muscle_judgment.py": "ba2400268b2fc8fd49b3a8bf5b0b6210e2fa6f2ebf9cacfe9e81afbd2f57f85d",
+      "src/healthzip/analytics/muscle_task_evidence.py": "301ab45df317e30e39abead512ac7f494c0d269d042b45e55f1cff624191a3b4",
+      "src/healthzip/analytics/training_associations.py": "5513b070f18ec4f32fc79c7c9022208465055b1ed98106c6560637b17a7110c0",
+      "src/healthzip/training/session_review.py": "c5b09164602faa659ff714d42fad693cf29c48f8ade986c27d439af105a9438b",
+      "src/healthzip/ui/analysis_page.py": "39e5a4aa39b6fe1468c0396b34f89fdae2a05296f7d2c3caf58dc7bd8810d454",
+      "src/healthzip/ui/coach_summary.py": "70ff6bead45a4064a8d5581e59c8f897d9556911e587d93eff130381bcb65cc7",
+      "src/healthzip/ui/muscle_judgment.py": "cf3e7defdc1fa2c26aeecbfad7405a536c5c638138ad99fac5b8383306215d12",
+      "src/healthzip/ui/phase4_report.py": "1a8dff031d4a395a7fe48be3d8990616a6d3c7ed9cbc9f4ab4421285524fcd1d",
+      "src/healthzip/ui/report_jobs.py": "e37e8649d12a96f94622d3f338b5f59dd55f3981f5bc46bbc28c5c526a91b6bb",
+      "src/healthzip/ui/review_page.py": "b7a982de0b90e15ed53ab54ad90203089e00bbe7b654cee4091f855a2cd5dc9c",
+      "src/healthzip/ui/strength_component/workbench.js": "2529052b1907c2073b5b07d80f48c364ea936c68e2b8eb34a322fda4023e4ad6",
+      "src/healthzip/ui/training_bridge.py": "1235f06b64b8f6ad3fc47bc3ed2d40b5ec48cc27f0df1a256601fbae2df7c5d0",
+      "src/healthzip/workflows/coach_summary.py": "82771a434d6108895742c1bb88a17a4088392fb0b0e0496649c4236a0575b594",
+      "src/healthzip/workflows/multi_period.py": "7810c16fb5e8ad2dde95a4a9ca7a83ddec952d55663aa609dad3a9a23c8d8103",
+      "src/healthzip/workflows/muscle_judgment.py": "bc4c2df59b7bdb95d7db1d93dbac8a15fc7ee9c938d83aa81d117e3f2307176b",
+      "src/healthzip/workflows/muscle_judgment_reading.py": "da83ef831b233fc9115ee8ffe3baa5ac4207a8e61ce979cb04e5e5fcc9e513c7",
+      "src/healthzip/workflows/period_report.py": "78b2c472eeec302a1fdaf96def0d7f04aa999a96dee01ffb8d3f718d453a6eee",
+      "src/healthzip/workflows/report_body.py": "56ffc97a43b45f868115f2ab851df0602dd05066410004aded7d7b67ffec5fe1",
+      "src/healthzip/workflows/report_objects.py": "269951713e40ce7f1247627136e018469be3b8cc1e6931f80c5a1cc57cfd52e1",
+      "tests/integration/test_coach_summary.py": "5ea8f2931096224297ff887ae541a3119468efe9a045f7c71bf3bf0a9c41c150",
+      "tests/integration/test_current_training_acceptance.py": "e9aa39d50092eb19b446e6956f535e35e7da8df61af4c6ba7eb67f8f23675132",
+      "tests/integration/test_daily_training_page.py": "26045417fccef8aba09fa9f2600656b8dc943573c33d9565fd8c639a801a9c36",
+      "tests/integration/test_f1f4_target_coverage.py": "59727ee4e5d96bde3737c0141d442286845d877b79d6afdaaebeccaa86a16e81",
+      "tests/integration/test_muscle_judgment_prior.py": "aed02c42e4cd6ab764af64c1dc0abec4e7567d3350cfc28438216d4d1fe28d73",
+      "tests/integration/test_report_body_redesign.py": "63ec5ee54b5a1e2130cf9294799dc7bb9b42cd27a898eb12a65f571caf5c85ff",
+      "tests/integration/test_report_task_synthesis.py": "08107c1b26f397c7c6fe0260e4fe8d59c8057200613bdae1c4334fdca237ef35",
+      "tests/integration/test_workspace_summary_ui.py": "141f4890ea8afd328f34f11cc6939736a1ebaf3708e06ddf6462bded1420efdb",
+      "tests/muscle_judgment_browser_trace.py": "3c9cf0f9e3feea6c78c3d67db1607492b759c021d505cd0c8f237d6d4073632b",
+      "tests/muscle_judgment_selection_fixture.py": "6f8173e6f5b7a101460467a03b1519946c697f349d9759d0fed9536ddad611e8",
+      "tests/training/body_deviation_replay.py": "a2b348e75a1d97c549adacad1b704348cb109507638f237cb1953d91ba7adefa",
+      "tests/training/coach_summary_browser.py": "9b44b51b522d8cee76b63844d2293cdd0f3ca73ef3c669b7b84018b371ce52ea",
+      "tests/training/coach_summary_scale.py": "f556617bedf0b79aba041560e205d6fb8fb40c2ef2bdf75a2b1574e0cf518c81",
+      "tests/training/muscle_judgment_browser.py": "e2fae9bdb54702ebcce4749b8a3258487bac7ed6c4124c7813dc17c0104c3b35",
+      "tests/training/muscle_judgment_paired.py": "a99af4c8bbceb382e2f5184fb8f61f466576241a9d62e4f3e117cb1b9b83cf47",
+      "tests/training/muscle_judgment_pretraining_budget.py": "f6f1e257b1500bb237c9b8e92625dd415d7f9795a79ac9833d030345c9d8c6ba"
+    },
+    "source_test_delta_after_snapshot": [],
+    "current_provenance_focused": {
+      "passed": 8,
+      "seconds": 14.19,
+      "files": [
+        "tests/integration/test_coach_summary.py",
+        "tests/integration/test_report_body_redesign.py"
+      ]
+    },
+    "environment": {
+      "artifact_fixtures": "hard links to unchanged repository files",
+      "shards": 12,
+      "loopback_http_bypasses_host_proxy": true,
+      "temporary_storage": "isolated per-shard home basetemp"
+    },
+    "ruff_check_src_tests_app": "passed",
+    "diff_check": "passed"
+  },
+  "body_decline_full_recheck": {
+    "snapshot": {
+      "baseline_commit": "76fed69bc30d0bd9f3a1aeb2846926111a0670a4",
+      "scope": "isolated working-tree snapshot",
+      "seconds": 292.21,
+      "collected": 3399,
+      "files": 259,
+      "global_node_sha256": "f7969dd0dfefbe2fd9a8dcbebd7d749cc577c1e17fa77dbff323d6b29e18cf13",
+      "shard_node_intersection_empty": true,
+      "tested_nodes_equal_collection": true,
+      "worktree_diff_sha256": "b0a5af3f9219e0d2418726b3ec9aec4c0ef55793b6f15acdaac9190d69a3855e",
+      "shards": [
+        {
+          "shard": 1,
+          "collected": 284,
+          "node_sha256": "9b304118f41a29a0b4dec75f8f2ecc53cbda94b5bc4b5ef0b5c9688ef5ca3311",
+          "exit_code": 0,
+          "summary": "284 passed, 1 warning in 290.78s (0:04:50)",
+          "counts": {
+            "tests": 284,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          "failures": [],
+          "seconds": 292.2
+        },
+        {
+          "shard": 2,
+          "collected": 284,
+          "node_sha256": "c5f322c66aebf3d4c18cf0e8250d07d5c6e486a6f4a3c6b00c541a73ad9966cd",
+          "exit_code": 0,
+          "summary": "284 passed in 175.64s (0:02:55)",
+          "counts": {
+            "tests": 284,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          "failures": [],
+          "seconds": 177.11
+        },
+        {
+          "shard": 3,
+          "collected": 284,
+          "node_sha256": "fec32aec6b72e170a8e92044309f9d1c460bf4a4c911b59703602d5a2fd3cfdc",
+          "exit_code": 1,
+          "summary": "1 failed, 283 passed in 199.28s (0:03:19)",
+          "counts": {
+            "tests": 284,
+            "failures": 1,
+            "errors": 0,
+            "skipped": 0
+          },
+          "failures": [
+            "FAILED tests/integration/test_report_body_redesign.py::test_frozen_overview_separates_relevant_heart_rate_from_independent_signals[decline-with-timely-deviation]"
+          ],
+          "seconds": 200.83
+        },
+        {
+          "shard": 4,
+          "collected": 284,
+          "node_sha256": "40b24f440eb49e12cec311d9f842ae51a2b4eb68de01384f51ee8ab282b26818",
+          "exit_code": 0,
+          "summary": "284 passed in 184.64s (0:03:04)",
+          "counts": {
+            "tests": 284,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          "failures": [],
+          "seconds": 186.11
+        },
+        {
+          "shard": 5,
+          "collected": 284,
+          "node_sha256": "166f745081ccc59c4c3ad414c7181dd2a82198b9f968e31a17b6246c856bd68c",
+          "exit_code": 0,
+          "summary": "284 passed in 125.24s (0:02:05)",
+          "counts": {
+            "tests": 284,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          "failures": [],
+          "seconds": 127.06
+        },
+        {
+          "shard": 6,
+          "collected": 284,
+          "node_sha256": "c5147e31938e828bd33a79a74c5ab83d6590037f64c2c29922c23091abe2a894",
+          "exit_code": 0,
+          "summary": "284 passed in 27.48s",
+          "counts": {
+            "tests": 284,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          "failures": [],
+          "seconds": 29.03
+        },
+        {
+          "shard": 7,
+          "collected": 284,
+          "node_sha256": "a8a1d89e6a6d576ed2e9d8b058010c66208d1ff588ddeabc3850fc1c174af43a",
+          "exit_code": 0,
+          "summary": "284 passed in 7.52s",
+          "counts": {
+            "tests": 284,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          "failures": [],
+          "seconds": 8.48
+        },
+        {
+          "shard": 8,
+          "collected": 284,
+          "node_sha256": "55bfe8c94f6862df89bb741681a148fc1d221812999d3edeacc0d0c1b3e801b8",
+          "exit_code": 0,
+          "summary": "284 passed in 24.45s",
+          "counts": {
+            "tests": 284,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          "failures": [],
+          "seconds": 25.36
+        },
+        {
+          "shard": 9,
+          "collected": 284,
+          "node_sha256": "aea0d5928180aa7c028dc2bd4e70cf68b03b8f6d361af3533f28979416724b67",
+          "exit_code": 0,
+          "summary": "284 passed in 65.93s (0:01:05)",
+          "counts": {
+            "tests": 284,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          "failures": [],
+          "seconds": 67.45
+        },
+        {
+          "shard": 10,
+          "collected": 284,
+          "node_sha256": "e75b014e6d0d3bd25448b8b99b866613916cfad2cae45d13c8d299b96a1bd12a",
+          "exit_code": 0,
+          "summary": "284 passed in 42.54s",
+          "counts": {
+            "tests": 284,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          "failures": [],
+          "seconds": 43.99
+        },
+        {
+          "shard": 11,
+          "collected": 284,
+          "node_sha256": "4ca72cf6474efd95e1d0315ccf696d96411a511bae9d74a2e8d3d5140e4767be",
+          "exit_code": 0,
+          "summary": "284 passed in 20.11s",
+          "counts": {
+            "tests": 284,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          "failures": [],
+          "seconds": 21.55
+        },
+        {
+          "shard": 12,
+          "collected": 275,
+          "node_sha256": "5825599d1f41e354ea05c566cb5db625f88cdc4da9f0341511d15f1531ccbf59",
+          "exit_code": 0,
+          "summary": "275 passed in 24.65s",
+          "counts": {
+            "tests": 275,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          "failures": [],
+          "seconds": 25.87
+        }
+      ],
+      "tests": 3399,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 0,
+      "passed": 3398
+    },
+    "versions": {
+      "report_version": "joint-period-report-4.15.2",
+      "coach_summary_version": "coach-summary-4",
+      "body_relationship_version": "report-target-body-1.2.0",
+      "source_test_inventory_sha256": "aa4bed432447e97d48d6f15400ba65ba0187155b03c1b71a8656d21fee13ab55",
+      "source_test_files": 614
+    },
+    "current_test_collection": {
+      "count": 3399,
+      "node_sha256": "f7969dd0dfefbe2fd9a8dcbebd7d749cc577c1e17fa77dbff323d6b29e18cf13",
+      "exact_ordered_membership_matches_snapshot": true,
+      "current_source_test_inventory_sha256": "bed5536a772d420bcc58fd2745f16f5721e2a4588159398634ad9192af669f31"
+    },
+    "source_test_delta_after_snapshot": {
+      "tests/integration/test_report_body_redesign.py": {
+        "snapshot_sha256": "188c48dc9296a40aedb5103da513638aa0ef591b9f19b82f0ee38b826d4cdb2f",
+        "current_sha256": "c491313ad0b7d3f57e2a2e96a639d8846eafa22c1d91de6beded294bc5e9840f"
+      }
+    },
+    "reconciliation": {
+      "node": "tests/integration/test_report_body_redesign.py::test_frozen_overview_separates_relevant_heart_rate_from_independent_signals[decline-with-timely-deviation]",
+      "snapshot_outcome": "outdated wording assertion predated the collection snapshot",
+      "current_outcome": "1 passed in 4.56s",
+      "changed_line": "Expected aggregate wording for the published pretraining resting-heart-rate value",
+      "production_source_identical": true,
+      "rerun_nodes": 1
+    },
+    "reconciled_current_result": {
+      "passed": 3399,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "environment": {
+      "artifact_fixtures": "hard links to unchanged repository files",
+      "shards": 12,
+      "loopback_http_bypasses_host_proxy": true,
+      "temporary_storage": "isolated per-shard home basetemp"
+    },
+    "current_focused_recheck": {
+      "tests_passed": 19,
+      "seconds": 28.78,
+      "files": [
+        "tests/integration/test_coach_summary.py",
+        "tests/integration/test_report_body_redesign.py",
+        "tests/integration/test_workspace_summary_ui.py"
+      ]
+    },
+    "archive_browser": "artifacts/coach_summary/j07-browser.json"
+  }
+}

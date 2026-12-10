@@ -3,15 +3,17 @@
 from copy import deepcopy
 from datetime import date
 
+from .muscle_body_selection import BODY_PROMPT, body_schema
 from .muscle_change import CHANGE_BASES
+from .muscle_synthesis import BASES, available_scopes, request_synthesis
 
 FOCUSES = ("order", "effort", "repeatability", "conditions")
-_CHANGE_WEIGHTS = frozenset(("order", "equipment", "effort"))
+_CHANGE_WEIGHTS = frozenset(("order", "equipment", "load", "effort"))
 
 _MATCH_FIELDS = ("condition", "mode", "unit", "load", "load_unit", "load_basis",
                  "normalized_load", "normalized_unit", "set_position", "exercise_position",
                  "prior_completed_work_sets", "rir", "rpe", "rpe_scale", "rest_seconds", "quality")
-_COMPARE_FIELDS = ("exercise_position", "prior_completed_work_sets", "rir", "rir_interval", "rpe",
+_COMPARE_FIELDS = ("exercise_position", "prior_completed_work_sets", "rir", "rir_interval", "rpe", "rest_seconds",
                    "equipment", "setting", "range_of_motion", "protocol", "condition", "load",
                    "load_unit", "load_basis", "side")
 _PROMPT = """
@@ -168,7 +170,7 @@ def _restored_position(original, history, records, position):
 
 
 def _restored_contrast(history, records, position):
-    from .muscle_selection import _observations, _same_conditions
+    from .muscle_selection import _observations, _same_conditions, order_only_contrast
 
     ordered = _observations([records[ref] for ref in history])
     by_date = {records[ref]["date"]: ref for ref in reversed(history)}
@@ -176,7 +178,8 @@ def _restored_contrast(history, records, position):
     if shifted is None or shifted + 1 == len(ordered):
         return None
     for baseline in reversed(ordered[:shifted]):
-        if baseline["exercise_position"] != position or baseline["value"] == ordered[shifted]["value"]:
+        if (baseline["exercise_position"] != position or baseline["value"] == ordered[shifted]["value"]
+                or not order_only_contrast(baseline, ordered[shifted])):
             continue
         matched = [row for row in ordered[shifted + 1:] if _same_conditions([baseline, row])]
         if not matched:
@@ -232,6 +235,8 @@ def selection_packet(facts, sources, records):
         rows = [records[ref] for ref in refs]
         proof = selection_weight_options(rows)
         weights = proof["weights"]
+        if descriptor["scope"] == "setup_contrast" and {"order", "load"} <= set(weights):
+            weights = [weight for weight in weights if weight != "order"]
         comparisons[comparison] = {
             **descriptor,
             "exercise": exercise,
@@ -241,8 +246,11 @@ def selection_packet(facts, sources, records):
             "pattern_options": ["incomparable"] if descriptor["scope"] == "setup_contrast" else proof["patterns"],
             "order_changed": "order" in weights,
             "setup_changed": "equipment" in weights,
+            "load_changed": "load" in weights,
             "effort_changed": "effort" in weights,
         }
+        if case.get("examined_actions") and case["entry"] != "pretraining":
+            comparisons[comparison]["in_period_present"] = any(row.get("phase") == "in_period" for row in rows)
         if case["entry"] == "month":
             option = comparisons[comparison]
             option["in_period_only"] = all(row.get("phase") == "in_period" for row in rows)
@@ -286,11 +294,12 @@ def selection_packet(facts, sources, records):
         if None not in key and first.get("condition") is not None:
             setup_groups.setdefault(key, {})[track] = first["condition"]
     for (exercise, *_), setups in setup_groups.items():
-        if len(set(setups.values())) < 2:
+        if len(setups) < 2:
             continue
         refs = tuple(sorted({ref for track in setups for ref in track_members[track]},
                             key=lambda ref: (records[ref].get("date") or "", int(ref[1:]))))
-        if _different_days(refs, records):
+        contrast = selection_weight_options([records[ref] for ref in refs])["weights"]
+        if _different_days(refs, records) and (len(set(setups.values())) > 1 or {"order", "load"} <= set(contrast)):
             parent = add({"tracks":list(setups), "scope":"setup_contrast", "originals":refs}, refs, exercise)
             for track in setups:
                 parent_choices[track].append(parent)
@@ -341,7 +350,7 @@ def selection_packet(facts, sources, records):
                 code = "matched_stability"
             elif plan_match and option["matched"] and patterns - {"incomparable", "steady"}:
                 code = "matched_difference"
-            elif same_setup and option["order_changed"] and action.get("order_baseline_options"):
+            elif same_setup and option["order_changed"] and not option["load_changed"] and action.get("order_baseline_options"):
                 code = "order_difference"
             if not (known_position and same_position and same_setup and not plan_match and option["matched"]):
                 reason_options.append({"code": code, "comparison": comparison})
@@ -401,8 +410,15 @@ def selection_packet(facts, sources, records):
         case["change_options"] = change_options
 
     case["condition_exception_available"] = any(
-        option["order_changed"] or option["setup_changed"] or option["effort_changed"] for option in comparisons.values()
+        _CHANGE_WEIGHTS.intersection(option["weight_options"]) for option in comparisons.values()
     )
+    if allowed := available_scopes(case, comparisons):
+        if pretraining and request_synthesis(case):
+            verdicts = ({"direction": direction, "judgment_scope": scope, "synthesis": basis}
+                        for direction, scopes in allowed.items() for scope, bases in scopes.items() for basis in bases)
+            case["verdict_options"] = {f"J{index}": verdict for index, verdict in enumerate(verdicts, 1)}
+        elif not pretraining:
+            case["judgment_options"] = allowed
     leading = {key:case.pop(key) for key in ("entry", "target", "outcomes")}
     if pretraining:
         leading["plan_observation_summary"] = case.pop("plan_observation_summary")
@@ -424,6 +440,22 @@ def selection_prompt(facts):
         comparison = "旧判断作对照，不算新的佐证。change.original 为 null。"
     focus = _PRETRAINING_ACTION + "\n\n" if facts["entry"] == "pretraining" else ""
     contract = _PROMPT.split("\nobserve 只填", 1)[0].replace("键依次为 evidence", "键为 evidence") if focus else _PROMPT
+    if request_synthesis(facts):
+        if focus:
+            contract = contract.replace("direction、confidence、judgment_scope", "verdict、confidence", 1)
+            contract += "\n练前用 verdict 填 verdict_options 中一个 J。方向、范围、综合理由已绑定在 J 内，不另填这三个字段。"
+        contract += ("\nexamined_actions 是所有动作和完整覆盖，未进入首页或逐组发给模型的动作也要审阅。"
+                     "若目标部位内多个实绩方向一致，选 target_tasks 和 synthesis=concordant。若完整部位证据不一致，但同一已登记 task_class 的动作证据一致，可选 task_class；"
+                     "secondary 留在该类内，exception 可选其他动作。若相反结果只来自更短、更少的独立重复，或主证据来自已事先指定且重复的任务，可在对应证据下选更广范围，"
+                     "用 longer_repeated_evidence 或 predeclared_representative。不可按动作数投票，不相加不同任务数值。"
+                     "若证据相权难分，选 indeterminate 和 balanced_conflict。若仅能签发局部方向或覆盖不足，选 limited_scope。"
+                     "load 和 order 同时改变时只描述两个变化；不得选顺序解释得到支持。")
+    if facts.get("body_relationships"):
+        contract += "\n" + BODY_PROMPT
+    if facts.get("monthly_action"):
+        contract += "\nmonthly_action 是月报首选行动。核对本次计划、新有效原组和已授权的身体记录，然后重新决定本次优先项。"
+    if facts.get("examined_actions") and facts["entry"] != "pretraining":
+        contract += "\n在 judgment_options 给出的可签发范围内决定方向。若记录只支持单一动作，不能扩大到部位任务。"
     return f"{focus}{contract}\n\n{scope}{comparison}"
 
 
@@ -558,8 +590,20 @@ def selection_schema(wire_dict):
                     "alternative": enum(alternatives) if alternatives else null,
                 }))
     observe = {"anyOf":observe_choices}
-    fields = {"evidence":evidence, "direction":enum(DIRECTIONS), "confidence":enum(CONFIDENCE),
-              "judgment_scope":enum(JUDGMENT_SCOPES), "recent":recent, "transition":transition,
+    scope_options = case.get("judgment_options") or {direction:JUDGMENT_SCOPES for direction in DIRECTIONS}
+    allowed_scopes = {scope for scopes in scope_options.values() for scope in scopes}
+    if not request_synthesis(case):
+        allowed_scopes.discard("task_class")
+    fields = {"evidence":evidence, "direction":enum(direction for direction in DIRECTIONS if direction in scope_options),
+              "confidence":enum(CONFIDENCE), "judgment_scope":enum(scope for scope in JUDGMENT_SCOPES if scope in allowed_scopes),
+              "recent":recent, "transition":transition,
               "change":change, "sensitivity":comparison}
+    if request_synthesis(case):
+        fields["synthesis"] = enum(BASES)
+    if case.get("verdict_options"):
+        fields = {key: value for key, value in fields.items() if key not in {"direction", "judgment_scope", "synthesis"}}
+        fields = {"verdict": enum(case["verdict_options"]), **fields}
+    if body := case.get("body_relationships"):
+        fields["body_relationships"] = body_schema(body)
     schema = obj({"observe":observe, **fields} if case["entry"] == "pretraining" else {**fields, "observe":observe})
     return {"type":"json_schema", "json_schema":{"name":"muscle_judgment_selection", "strict":True, "schema":schema}}

@@ -1,0 +1,301 @@
+{
+  "synthetic": true,
+  "model": "qwen3.6-35b-a3b-ud-q4-k-m",
+  "backend": "llama.cpp b13082 (5c28615b8), IPv4 loopback 49709, seed 41213, reasoning disabled, CPU NUMA 6,7, no prompt cache",
+  "local_weight_sha256": "ac0e2c1189e055faa36eff361580e79c5bd6f8e76bffb4ce547f167d53e31a61",
+  "chromium": "159.0.8154.6",
+  "source_commit": "76fed69bc30d0bd9f3a1aeb2846926111a0670a4",
+  "source_dirty": true,
+  "common_month": {
+    "report_id": "66d1783603cf90d92a650e6c32c14c16afa70a148ad46aab9316149ebebf3995",
+    "provider": "controlled",
+    "frozen_download": {
+      "sha256": "4f262678434cfa41c86d67b4730973070cca2c4db0360e8a56de7ab98a54cb1c",
+      "bytes": 33933
+    },
+    "judgment": {
+      "target_id": "muscle.pectoralis_major",
+      "status": "completed",
+      "reason_code": null,
+      "direction": "indeterminate",
+      "scope": "insufficient",
+      "action_id": "psa.ex.dumbbell_incline_press",
+      "action_kind": "repeat_original_conditions",
+      "prompt_version": "muscle-training-judgment-prompt-2.6.0"
+    }
+  },
+  "source_spans_used_by_A_and_B": [
+    {
+      "source_id": "MJ-CORATELLA-2022",
+      "source_version_id": "MJ-CORATELLA-2022:fulltext:c6ef139fa6f314f1cad3:muscle-judgment-publisher-passages-1",
+      "span_id": "MJ-CORATELLA-2022:fulltext:c6ef139fa6f314f1cad3:muscle-judgment-publisher-passages-1:s00000",
+      "span_text_sha256": "a84cd8aa4208649637b4bd7fc95aa6fb2f24c3fa52cfe58827753ae9e30a7ae6"
+    },
+    {
+      "source_id": "MJ-CORATELLA-2022",
+      "source_version_id": "MJ-CORATELLA-2022:fulltext:c6ef139fa6f314f1cad3:muscle-judgment-publisher-passages-1",
+      "span_id": "MJ-CORATELLA-2022:fulltext:c6ef139fa6f314f1cad3:muscle-judgment-publisher-passages-1:s00001",
+      "span_text_sha256": "684f4e5f179ec6b903d41caa99096a63c870fb58b63503991c81fb167b41546a"
+    },
+    {
+      "source_id": "MJ-STEELE-2017",
+      "source_version_id": "MJ-STEELE-2017:fulltext:16459169d1060e87491b:muscle-judgment-publisher-passages-1",
+      "span_id": "MJ-STEELE-2017:fulltext:16459169d1060e87491b:muscle-judgment-publisher-passages-1:s00000",
+      "span_text_sha256": "b6acfa929c2ce7121d66240614447a77cbf13c0d59545f0b913d5bc7a1fa230e"
+    },
+    {
+      "source_id": "MJ-RIBEIRO-2013",
+      "source_version_id": "MJ-RIBEIRO-2013:fulltext:79c86c2fa65e4eeb3480:muscle-judgment-publisher-passages-1",
+      "span_id": "MJ-RIBEIRO-2013:fulltext:79c86c2fa65e4eeb3480:muscle-judgment-publisher-passages-1:s00000",
+      "span_text_sha256": "5256b1b33cc76111cca84d64850b6734b2b7ac83368ee3c6200c41bacf4b8085"
+    },
+    {
+      "source_id": "MJ-RIBEIRO-2013",
+      "source_version_id": "MJ-RIBEIRO-2013:fulltext:79c86c2fa65e4eeb3480:muscle-judgment-publisher-passages-1",
+      "span_id": "MJ-RIBEIRO-2013:fulltext:79c86c2fa65e4eeb3480:muscle-judgment-publisher-passages-1:s00001",
+      "span_text_sha256": "58630b558d4ff1a899064439f0d518dd89123715a9c113e4a11f71b295316343"
+    },
+    {
+      "source_id": "MJ-MITTER-2022",
+      "source_version_id": "MJ-MITTER-2022:fulltext:3e253076073767e2d8a4:muscle-judgment-publisher-passages-1",
+      "span_id": "MJ-MITTER-2022:fulltext:3e253076073767e2d8a4:muscle-judgment-publisher-passages-1:s00000",
+      "span_text_sha256": "3de90f17cc3928668371a0913a92acbc4c8043daa9c337c0d0639cd6b6bfd3ff"
+    }
+  ],
+  "lanes": {
+    "A": {
+      "target_id": "muscle.pectoralis_major",
+      "status": "completed",
+      "reason_code": null,
+      "direction": "declining",
+      "scope": "single_action",
+      "action_id": "psa.ex.dumbbell_incline_press",
+      "action_kind": "repeat_original_conditions",
+      "prompt_version": "muscle-training-judgment-prompt-2.6.0",
+      "review_id": "a7120bee5b4c3b82b93d1bbf6dbb218a5bb9d1eedcd7c44f465c04da550dfa26",
+      "prior_report_id": "66d1783603cf90d92a650e6c32c14c16afa70a148ad46aab9316149ebebf3995",
+      "monthly_action_status": "changed",
+      "first_action_option": "V4",
+      "first_reason_code": "order_difference",
+      "facts_visible_seconds": 1.174,
+      "review_visible_seconds": 110.896,
+      "first_answer_seconds": 108.494,
+      "same_archive_bytes_on_reopen": true,
+      "widths_px": [
+        1440,
+        390
+      ],
+      "models_called_while_saving_originals": 0,
+      "models_called_on_reopen": 0,
+      "outbound_payload_sha256": "ed2a8a9077f028ad420d79c00de1ee3ebff69546ce28b7affd52028e1779739d",
+      "first_answer_sha256": "2205b9f05cb1127b21b0c0d887623971a287ae21e43978ede64117391204fab5",
+      "first_answer_cited_original_revisions": [
+        {
+          "set_uuid": "84cc12ef-ea8d-5f41-981e-1b9b0eda33e5",
+          "set_revision": 2,
+          "change_kind": "new"
+        },
+        {
+          "set_uuid": "df7bbb43-80f9-518e-a3c5-92dcf5334cd8",
+          "set_revision": 2,
+          "change_kind": "new"
+        },
+        {
+          "set_uuid": "4f8f015c-ecee-54e7-b896-dc36fb418cb2",
+          "set_revision": 2,
+          "change_kind": "new"
+        }
+      ]
+    },
+    "B": {
+      "target_id": "muscle.pectoralis_major",
+      "status": "completed",
+      "reason_code": null,
+      "direction": "declining",
+      "scope": "single_action",
+      "action_id": "psa.ex.barbell_bench_press",
+      "action_kind": "repeat_original_conditions",
+      "prompt_version": "muscle-training-judgment-prompt-2.6.0",
+      "review_id": "43cd57cdffae18c661724aeec32bc264c3d0038637e11cb3276fd845e7c3abdc",
+      "prior_report_id": "66d1783603cf90d92a650e6c32c14c16afa70a148ad46aab9316149ebebf3995",
+      "monthly_action_status": "changed",
+      "first_action_option": "V2",
+      "first_reason_code": "matched_difference",
+      "facts_visible_seconds": 1.24,
+      "review_visible_seconds": 109.849,
+      "first_answer_seconds": 107.661,
+      "same_archive_bytes_on_reopen": true,
+      "widths_px": [
+        1440,
+        390
+      ],
+      "models_called_while_saving_originals": 0,
+      "models_called_on_reopen": 0,
+      "outbound_payload_sha256": "16aa290cfcd0f65574ef7bd1f47a2595d99321d8e0f65882624cbb2f27ebf9a0",
+      "first_answer_sha256": "eb9b03b5765e6301715a3bc83b08e405b5c68f461fc53417fc27e7815bb4012f",
+      "first_answer_cited_original_revisions": [
+        {
+          "set_uuid": "87c107c4-b01a-58fa-b453-414d34cf9ebc",
+          "set_revision": 2,
+          "change_kind": "new"
+        },
+        {
+          "set_uuid": "0459850f-2a0f-5b49-abfe-fc1420a04f0e",
+          "set_revision": 2,
+          "change_kind": "new"
+        },
+        {
+          "set_uuid": "ce04fd16-c615-527c-b4af-a015dc42be25",
+          "set_revision": 2,
+          "change_kind": "new"
+        }
+      ]
+    },
+    "order-only": {
+      "target_id": "muscle.pectoralis_major",
+      "status": "completed",
+      "reason_code": null,
+      "direction": "declining",
+      "scope": "single_action",
+      "action_id": "psa.ex.barbell_bench_press",
+      "action_kind": "repeat_original_conditions",
+      "prompt_version": "muscle-training-judgment-prompt-2.6.0",
+      "review_id": "7f79e58daaeac8bf469bb3266d9430440a73b38a87a28461dcd4b78dd76adec7",
+      "prior_report_id": "66d1783603cf90d92a650e6c32c14c16afa70a148ad46aab9316149ebebf3995",
+      "monthly_action_status": "changed",
+      "first_action_option": "V2",
+      "first_reason_code": "matched_difference",
+      "facts_visible_seconds": 1.335,
+      "review_visible_seconds": 84.97,
+      "first_answer_seconds": 83.106,
+      "same_archive_bytes_on_reopen": true,
+      "widths_px": [
+        1440,
+        390
+      ],
+      "models_called_while_saving_originals": 0,
+      "models_called_on_reopen": 0,
+      "outbound_payload_sha256": "9310a90c6c7a52fcf6097b5d1b2a81f0b80eb51513819b2cbf25e7a2c0248fa7",
+      "first_answer_sha256": "eb9b03b5765e6301715a3bc83b08e405b5c68f461fc53417fc27e7815bb4012f",
+      "first_answer_cited_original_revisions": [
+        {
+          "set_uuid": "87c107c4-b01a-58fa-b453-414d34cf9ebc",
+          "set_revision": 2,
+          "change_kind": "new"
+        },
+        {
+          "set_uuid": "0459850f-2a0f-5b49-abfe-fc1420a04f0e",
+          "set_revision": 2,
+          "change_kind": "new"
+        },
+        {
+          "set_uuid": "ce04fd16-c615-527c-b4af-a015dc42be25",
+          "set_revision": 2,
+          "change_kind": "new"
+        }
+      ]
+    },
+    "equivocal": {
+      "target_id": "muscle.pectoralis_major",
+      "status": "unavailable",
+      "reason_code": "model_response_invalid",
+      "direction": null,
+      "scope": null,
+      "action_id": null,
+      "action_kind": null,
+      "prompt_version": "muscle-training-judgment-prompt-2.6.0",
+      "review_id": "bd4383a62b7fbc73aedb62e5ff4806331e3ad7bff10797e2a2feca93af6e3f76",
+      "prior_report_id": "66d1783603cf90d92a650e6c32c14c16afa70a148ad46aab9316149ebebf3995",
+      "monthly_action_status": null,
+      "first_action_option": "V2",
+      "first_reason_code": "matched_difference",
+      "facts_visible_seconds": 1.093,
+      "review_visible_seconds": 100.747,
+      "first_answer_seconds": 98.271,
+      "same_archive_bytes_on_reopen": true,
+      "widths_px": [
+        1440,
+        390
+      ],
+      "models_called_while_saving_originals": 0,
+      "models_called_on_reopen": 0,
+      "outbound_payload_sha256": "7308047f65c7b9f1a78b492cfcc09db1afe8beed3cb4b25e25c101156441cccb",
+      "first_answer_sha256": "83b0163f2d3cf87a5a002271851fe9c69813e44ced2ed7ba9f4be7273a188b68",
+      "first_answer_cited_original_revisions": []
+    },
+    "body-only": {
+      "target_id": "muscle.pectoralis_major",
+      "status": "completed",
+      "reason_code": null,
+      "direction": "declining",
+      "scope": "single_action",
+      "action_id": "psa.ex.dumbbell_incline_press",
+      "action_kind": "repeat_original_conditions",
+      "prompt_version": "muscle-training-judgment-prompt-2.6.0",
+      "review_id": "636d1a34bea3ea955a16ab88d1be9a46b9377171030c7f35452e504735b5bbf6",
+      "prior_report_id": "66d1783603cf90d92a650e6c32c14c16afa70a148ad46aab9316149ebebf3995",
+      "monthly_action_status": "changed",
+      "first_action_option": "V4",
+      "first_reason_code": "order_difference",
+      "facts_visible_seconds": 1.259,
+      "review_visible_seconds": 98.942,
+      "first_answer_seconds": 96.318,
+      "same_archive_bytes_on_reopen": true,
+      "widths_px": [
+        1440,
+        390
+      ],
+      "models_called_while_saving_originals": 0,
+      "models_called_on_reopen": 0,
+      "outbound_payload_sha256": "894316933fb4556c78d478cfadf84068e702bf380fd8c5c43610526c58659f93",
+      "first_answer_sha256": "2205b9f05cb1127b21b0c0d887623971a287ae21e43978ede64117391204fab5",
+      "first_answer_cited_original_revisions": [
+        {
+          "set_uuid": "84cc12ef-ea8d-5f41-981e-1b9b0eda33e5",
+          "set_revision": 2,
+          "change_kind": "new"
+        },
+        {
+          "set_uuid": "df7bbb43-80f9-518e-a3c5-92dcf5334cd8",
+          "set_revision": 2,
+          "change_kind": "new"
+        },
+        {
+          "set_uuid": "4f8f015c-ecee-54e7-b896-dc36fb418cb2",
+          "set_revision": 2,
+          "change_kind": "new"
+        }
+      ]
+    }
+  },
+  "action_id_score": {
+    "A": true,
+    "B": true,
+    "order-only": true
+  },
+  "controls_recorded": [
+    "order-only",
+    "equivocal",
+    "body-only"
+  ],
+  "order_only": {
+    "same_semantic_sections": true,
+    "same_schema": true,
+    "wire_record_order_changed": true,
+    "same_action": true
+  },
+  "body_only": {
+    "changed_sleep_minutes": [
+      450,
+      270
+    ],
+    "changed_case_sections": [
+      "body"
+    ],
+    "same_action": true,
+    "same_action_conditions": true,
+    "same_direction": true,
+    "same_explanation": true
+  },
+  "full_receipt_sha256": "50905a13450767765b587a667df51b22075e66ca858903f1171d73f23df8b7b8"
+}

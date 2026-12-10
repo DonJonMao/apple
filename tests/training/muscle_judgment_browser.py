@@ -54,14 +54,15 @@ def sha(data):
     return hashlib.sha256(data).hexdigest()
 
 
-def _clock_script(root, folder, *, trace=None, paired=False, reorder_records=False):
+def _clock_script(root, folder, *, trace=None, paired=False, reorder_records=False, controlled_prior=False):
     """Inject issuance dates only, with production navigation, services and worker."""
     clock = folder / "clock.txt"
     clock.write_text(WEEK_CUTOFF)
     wrapper = folder / "clock_app.py"
     tracer = root / "tests" / "muscle_judgment_browser_trace.py"
+    fixture_path = f"import sys\nsys.path.insert(0, {str(root)!r})\n" if controlled_prior else ""
     trace_setup = (f"runpy.run_path({str(tracer)!r})['install'](Path({str(trace)!r}), "
-                   f"paired={paired!r}, reorder_records={reorder_records!r})\n"
+                   f"paired={paired!r}, reorder_records={reorder_records!r}, controlled_prior={controlled_prior!r})\n"
                    if trace is not None else "")
     report_clock = ("from healthzip.workflows import period_report\nperiod_report.datetime = FixedClock\n" if paired else "")
     wrapper.write_text(
@@ -73,7 +74,11 @@ def _clock_script(root, folder, *, trace=None, paired=False, reorder_records=Fal
         "  return at.astimezone(tz) if tz else at.replace(tzinfo=None)\n"
         "semantics.datetime = training_bridge.datetime = FixedClock\n"
         "workspaces.datetime = workspace_summary.datetime = FixedClock\n"
-        f"{report_clock}{trace_setup}runpy.run_path({str(root / 'app.py')!r}, run_name='__main__')\n"
+        f"{report_clock}{fixture_path}{trace_setup}runpy.run_path({str(root / 'app.py')!r}, run_name='__main__')\n"
+        "import streamlit as st\n"
+        "st.markdown('<span hidden data-hz-consent-committed=\"%s\"></span>' % "
+        "('allow' if st.session_state.get('health_explanation_network_consent') else 'deny'), "
+        "unsafe_allow_html=True)\n"
     )
     return clock, wrapper
 
@@ -195,13 +200,18 @@ def _consent(page, base):
     expect(checkbox).not_to_be_checked()
     checkbox.check(force=True)
     expect(checkbox).to_be_checked()
+    marker = page.locator("[data-hz-consent-committed]")
+    if marker.count():
+        expect(marker).to_have_attribute("data-hz-consent-committed", "allow")
     settled(page)
 
 
 def _download(page, report, *, current=False):
-    label = "下载身体与力量联合报告" if current else "下载这份复盘"
+    original = "下载身体与力量联合报告" if current else "下载这份复盘"
+    labels = [original, "下载完整证据 Markdown"]
+    button = page.get_by_role("button", name=labels[0], exact=True).or_(page.get_by_role("button", name=labels[1], exact=True))
     with page.expect_download() as item:
-        page.get_by_role("button", name=label, exact=True).click()
+        button.click()
     raw = item.value.path().read_bytes()
     assert raw == report["markdown"].encode()
     return {"sha256": sha(raw), "bytes": len(raw)}
@@ -255,6 +265,9 @@ def _report_case(page, width, base, database, period, case_record, *, source_cou
 
 def _report_evidence(page, base, original, judgment):
     """Check the actual source interaction and ensure original resolves under frozen owner."""
+    coach = page.get_by_role("button", name="查看动作趋势与原组", exact=True)
+    if coach.count():
+        coach.click()
     page.get_by_role("button", name="读取研判依据", exact=False).first.click()
     raw = page.locator(f'[data-hz-judgment-record="{original}"]')
     expect(raw).to_have_count(1, timeout=30000)
@@ -267,8 +280,14 @@ def _report_evidence(page, base, original, judgment):
     source = judgment["source_refs"][judgment["methods"][0]["source"]]
     source_box = page.get_by_test_id("stExpander").filter(has_text=source["title"]).first
     source_box.locator("summary").click()
-    source_box.get_by_role("button", name="打开原文", exact=True).click()
-    expect(source_box.get_by_text(source["span_id"], exact=False)).to_be_visible(timeout=30000)
+    span = source_box.get_by_text(source["span_id"], exact=False)
+    if source_box.get_by_role("button", name="打开原文", exact=True).count() == 1:
+        source_box.get_by_role("button", name="打开原文", exact=True).click()
+    else:
+        from_span = span.first.locator("xpath=ancestor::*[@data-testid='stElementContainer'][1]"
+                                       "/following-sibling::*[.//button[contains(.,'打开原文')]][1]")
+        from_span.get_by_role("button", name="打开原文", exact=True).click()
+    expect(span.first).to_be_visible(timeout=30000)
     with page.context.new_page() as child:
         child.goto(urljoin(base, link.get_attribute("href")))
         tag = child.locator(f'[data-hz-report-record-ref="{original}"]')
