@@ -105,8 +105,10 @@ def _historical_goal(service, row, cache, historical_sessions, *, resolve_multip
     key = (session_id, when.isoformat())
     if key not in cache:
         try:
+            # This cache and _planned_exercises only read session snapshots.
+            # Output goals are rebuilt by validators and fresh target lists.
             cache[key] = (historical_sessions(*key) if historical_sessions is not None else
-                          service.session_as_of(session_id, cutoff_time=key[1]))
+                          service.session_as_of(session_id, cutoff_time=key[1], _share_report_readonly=True))
         except TrainingError:
             cache[key] = None
     session = cache[key]
@@ -152,7 +154,8 @@ def _goal_replay(service, events):
             session_events[sid].append(event)
 
     def historical_session(session_id, cutoff):
-        return service.session_as_of(session_id, cutoff_time=cutoff, _events=session_events[session_id])
+        return service.session_as_of(session_id, cutoff_time=cutoff, _events=session_events[session_id],
+                                     _share_report_readonly=True)
 
     return historical_session
 

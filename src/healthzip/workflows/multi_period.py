@@ -634,6 +634,18 @@ def common_context(strength, episodes, subjective, timezone_name, *, body=(), se
 
 def build_multi_period(repo, current, *, period, display_count=None, knowledge_root=None, with_calendar_facts=False,
                        with_judgment_history=False, report_month=None):
+    return _build_multi_period(repo, current, period=period, display_count=display_count,
+        knowledge_root=knowledge_root, with_calendar_facts=with_calendar_facts,
+        with_judgment_history=with_judgment_history, report_month=report_month)
+
+
+def _build_multi_period_for_freeze(repo, current, *, _freeze_owner, **kwargs):
+    _freeze_owner.require_active()
+    return _build_multi_period(repo, current, _freeze_owner=_freeze_owner, **kwargs)
+
+
+def _build_multi_period(repo, current, *, period, display_count=None, knowledge_root=None, with_calendar_facts=False,
+                        with_judgment_history=False, report_month=None, _freeze_owner=None):
     windows = calendar_windows(current["cutoff_time"], current["timezone"], period, display_count,
                                report_month=report_month)
     start, end, cutoff = instant(windows[0]["start"]), instant(windows[-1]["observed_end"]), current["cutoff_time"]
@@ -683,12 +695,18 @@ def build_multi_period(repo, current, *, period, display_count=None, knowledge_r
     subjective = samples_as_of(repo, cutoff, "subjective_log", window_start=start.isoformat(), window_end=observed_end,
                                 include_revision_ids=True)
     context = common_context(strength, episodes, subjective, current["timezone"], body=body, sessions=sessions)
-    from healthzip.analytics.sleep_strength import build_sleep_strength
+    from healthzip.analytics.sleep_strength import (
+        _build_sleep_strength_for_freeze,
+        build_sleep_strength,
+    )
     sleep_args = {"sessions": sessions, "window_end": observed_end, "cutoff_time": cutoff,
         "timezone_name": current["timezone"], "source_filter": sources}
-    sleep_strength = build_sleep_strength(repo, strength, window_start=windows[0]["start"], **sleep_args)
+    if _freeze_owner is not None:
+        sleep_args["_freeze_owner"] = _freeze_owner
+    sleep_builder = _build_sleep_strength_for_freeze if _freeze_owner is not None else build_sleep_strength
+    sleep_strength = sleep_builder(repo, strength, window_start=windows[0]["start"], **sleep_args)
     elapsed_current = instant(windows[-1]["start"]) < end
-    sleep_strength_current = (build_sleep_strength(repo, strength, window_start=windows[-1]["start"], **sleep_args)
+    sleep_strength_current = (sleep_builder(repo, strength, window_start=windows[-1]["start"], **sleep_args)
         if elapsed_current else None)
     from healthzip.analytics.training_progress import build_training_longitudinal_profile
     from healthzip.analytics.workouts import calendar_workouts, workout_revisions_as_of
@@ -774,7 +792,7 @@ def build_multi_period(repo, current, *, period, display_count=None, knowledge_r
         evidence_window = {**windows[0], "start": history_start.isoformat(), "end": observed_end,
                            "observed_end": observed_end, "fair_end": observed_end}
         earlier_strength, _ = strength_facts(history, events, [evidence_window], cutoff, separate_protocols=True)
-        earlier_sleep = build_sleep_strength(repo, earlier_strength, window_start=history_start.isoformat(), **sleep_args)
+        earlier_sleep = sleep_builder(repo, earlier_strength, window_start=history_start.isoformat(), **sleep_args)
         from healthzip.analytics.muscle_judgment import extended_judgment_bindings
 
         extended = extended_judgment_bindings(service, history, events, window_start=history_start.isoformat(),

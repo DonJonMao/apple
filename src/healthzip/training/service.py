@@ -3063,7 +3063,7 @@ class TrainingService:
         ]
 
     def session_as_of(self, session_id, *, cutoff_time: str, include_deleted: bool = False,
-                      _events=None) -> dict:
+                      _events=None, _share_report_readonly=False) -> dict:
         """Reconstruct session, exercise definitions/conditions and set targets.
 
         Never resolve historical objects through today's catalog or targets.
@@ -3116,8 +3116,13 @@ class TrainingService:
         result = {**session, "exercises": exercises, "sets": sets,
                   "snapshot_cutoff": timestamp(cutoff_time)}
         scope = _REPORT_EVENT_READS.get()
-        # Only the returned session is mutable; cached replay inputs never are.
-        return isolated_copy(result) if scope and scope[0] is self.repo else result
+        # Only audited read-only goal consumers may borrow the report's replay
+        # inputs. Public results retain isolation, including during savepoints.
+        if scope and scope[0] is self.repo:
+            if _share_report_readonly and not self.conn.in_transaction:
+                return result
+            return isolated_copy(result)
+        return result
 
     def update_set_target(
         self, set_id, planned: dict, *, base_revision: int, event_id=None

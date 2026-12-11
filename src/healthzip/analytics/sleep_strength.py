@@ -108,18 +108,67 @@ def _reference_copy_plan(prototype):
 class _ReferenceCopies:
     """Keep a reference prototype and its copy plan within one build only."""
 
-    __slots__ = ("prototype", "_used", "_plan")
+    __slots__ = ("prototype", "_used", "_plan", "_freeze_owner", "_snapshot")
 
     def __init__(self, prototype):
         self.prototype, self._used, self._plan = prototype, False, None
+        self._freeze_owner, self._snapshot = None, None
 
     def copy(self):
+        if self._freeze_owner is not None:
+            self._freeze_owner.require_active()
+            if self._snapshot is not None:
+                return self._snapshot
+            if not self._used:
+                # Certify before any possible extension hook can change the
+                # original graph. Only an exact graph may share its first copy.
+                self._plan = _reference_copy_plan(self.prototype) or False
+                if self._plan:
+                    self._used = True
+                    self._snapshot = isolated_copy(self.prototype)
+                    return self._snapshot
         if not self._used:
             self._used = True
             return isolated_copy(self.prototype)
         if self._plan is None:
             self._plan = _reference_copy_plan(self.prototype) or False
         return self._plan.copy() if self._plan else isolated_copy(self.prototype)
+
+
+class _SleepReferenceFreeze:
+    """Own detached snapshots until private report assembly and save finish.
+
+    This explicit owner never affects ordinary or reentrant public builders.
+    Only copies detached from episode/case fields may be shared internally.
+    """
+
+    __slots__ = ("_state", "_copies")
+
+    def __init__(self):
+        self._state, self._copies = "new", []
+
+    def __enter__(self):
+        if self._state != "new":
+            raise RuntimeError("report_freeze_scope_not_new")
+        self._state = "active"
+        return self
+
+    def require_active(self):
+        if self._state != "active":
+            raise RuntimeError("report_freeze_scope_required")
+
+    def reference_copies(self, prototype):
+        self.require_active()
+        copies = _ReferenceCopies(prototype)
+        copies._freeze_owner = self
+        self._copies.append(copies)
+        return copies
+
+    def __exit__(self, *unused):
+        for copies in self._copies:
+            copies._freeze_owner = copies._snapshot = None
+        self._copies.clear()
+        self._state = "closed"
 
 
 def _reference(episode, episodes, timezone_name, baseline_days):
@@ -280,6 +329,19 @@ def build_sleep_strength(repo, strength, sessions=(), *, window_start, window_en
     clipped to this observation window; references are fetched independently.
     A report uses its own cutoff; an issued suggestion passes its issue time.
     """
+    return _build_sleep_strength(repo, strength, sessions, window_start=window_start,
+        window_end=window_end, cutoff_time=cutoff_time, timezone_name=timezone_name,
+        source_filter=source_filter, baseline_days=baseline_days)
+
+
+def _build_sleep_strength_for_freeze(repo, strength, sessions=(), *, _freeze_owner, **kwargs):
+    _freeze_owner.require_active()
+    return _build_sleep_strength(repo, strength, sessions, _freeze_owner=_freeze_owner, **kwargs)
+
+
+def _build_sleep_strength(repo, strength, sessions=(), *, window_start, window_end, cutoff_time,
+                          timezone_name="Asia/Shanghai", source_filter=(), baseline_days=28,
+                          _freeze_owner=None):
     if isinstance(baseline_days, bool) or not isinstance(baseline_days, int) or baseline_days < 1:
         raise ValueError("positive_reference_days_required")
     start, end, cutoff = instant(window_start), instant(window_end), instant(cutoff_time)
@@ -363,8 +425,9 @@ def build_sleep_strength(repo, strength, sessions=(), *, window_start, window_en
                 if id(episode) not in reference_by_episode:
                     # These private prototypes and their episode fields are
                     # read-only until return; only independent row copies escape.
-                    reference_by_episode[id(episode)] = _ReferenceCopies(
-                        _reference(episode, episodes, timezone_name, baseline_days))
+                    prototype = _reference(episode, episodes, timezone_name, baseline_days)
+                    reference_by_episode[id(episode)] = (_freeze_owner.reference_copies(prototype)
+                        if _freeze_owner is not None else _ReferenceCopies(prototype))
                 reference = reference_by_episode[id(episode)].copy()
                 known = (instant(episode["available_at"]) <= started
                     if episode.get("available_at") and not episode.get("historical_visibility_unknown") else None)

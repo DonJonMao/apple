@@ -249,13 +249,16 @@ def create_report(repo, analysis, *, period, knowledge_root=".local/knowledge", 
             existing = _report_for_request(repo, identity, request_signature, include_details=include_details)
             if existing is not None:
                 raise _ReportAlreadyPublished(existing)
-        with shared_report_inputs(repo), report_evidence(knowledge_root):
-            payload, text, temporarily_unavailable = _assemble(
-                repo, analysis, period, knowledge_root, before, knowledge_before, notify, cycle_enabled, display_count,
-                report_date=report_date, report_month=report_month, preceding_fact_report_id=preceding_fact_report_id,
-                judgment_request=judgment_request,
-                judgment_inputs_current=lambda: inputs_current(for_judgment=True))
-        published_id, result = publish(text, payload=payload)
+        from healthzip.analytics.sleep_strength import _SleepReferenceFreeze
+
+        with _SleepReferenceFreeze() as freeze_owner:
+            with shared_report_inputs(repo), report_evidence(knowledge_root):
+                payload, text, temporarily_unavailable = _assemble_for_freeze(
+                    repo, analysis, period, knowledge_root, before, knowledge_before, notify, cycle_enabled, display_count,
+                    report_date=report_date, report_month=report_month, preceding_fact_report_id=preceding_fact_report_id,
+                    judgment_request=judgment_request,
+                    judgment_inputs_current=lambda: inputs_current(for_judgment=True), _freeze_owner=freeze_owner)
+            published_id, result = publish(text, payload=payload)
         if temporarily_unavailable:
             raise _UncachedReport(result)
         return result
@@ -314,9 +317,14 @@ def _report_attribution_guard(repo, cutoff, observed_ids, captured, revision):
     return case_is_current
 
 
+def _assemble_for_freeze(*args, _freeze_owner, **kwargs):
+    _freeze_owner.require_active()
+    return _assemble(*args, _freeze_owner=_freeze_owner, **kwargs)
+
+
 def _assemble(repo, analysis, period, knowledge_root, before, knowledge_before, notify, cycle_enabled, display_count,
               *, report_date=None, report_month=None, preceding_fact_report_id=None,
-              judgment_request=None, judgment_inputs_current=lambda: True):
+              judgment_request=None, judgment_inputs_current=lambda: True, _freeze_owner=None):
     context_id = (analysis.get("selection_context") or {}).get("workflow_context_id")
     notify("读取本期事实")
     selected_context = dict(analysis.get("selection_context") or {})
@@ -347,11 +355,13 @@ def _assemble(repo, analysis, period, knowledge_root, before, knowledge_before, 
         calendar_facts = _day_facts(repo, current, window, selected_context, knowledge_root)
         multi_period = None
     else:
-        from .multi_period import build_multi_period
+        from .multi_period import _build_multi_period_for_freeze, build_multi_period
 
-        multi_period = build_multi_period(repo, current, period=period, display_count=display_count,
+        multi_builder = _build_multi_period_for_freeze if _freeze_owner is not None else build_multi_period
+        freeze_args = {"_freeze_owner": _freeze_owner} if _freeze_owner is not None else {}
+        multi_period = multi_builder(repo, current, period=period, display_count=display_count,
                                           knowledge_root=knowledge_root, with_calendar_facts=True, with_judgment_history=True,
-                                          report_month=report_month)
+                                          report_month=report_month, **freeze_args)
         calendar_facts = multi_period.pop("calendar_facts")
     notify("分析本期实际问题与适用说明")
     from .reports import report_question_sources
