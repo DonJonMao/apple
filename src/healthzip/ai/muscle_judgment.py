@@ -25,7 +25,7 @@ from .consent import NetworkPermission, network_allowed
 from .muscle_change import valid_direction_change
 
 VERSION = "muscle-training-judgment-1.2.0"
-PROMPT_VERSION = "muscle-training-judgment-prompt-2.6.0"
+PROMPT_VERSION = "muscle-training-judgment-prompt-2.6.1"
 TEMPERATURE = 0.1
 REQUEST_TIMEOUT = 120.0
 
@@ -853,7 +853,13 @@ def _validation(response, *, records, sources, actions, candidates, prior, excer
 def _checked_selection(raw, *, choices, model_case, exception_weights, primary_options, records, methods,
                        actions, candidates, prior, excerpts, companions, kind, new_aliases, recent_aliases):
     from .muscle_selection import _KEYS, InvalidComparison, resolve_selection
+    from .muscle_selection_diagnostics import (
+        comparison_error,
+        merge_selection_errors,
+        selection_diagnostics,
+    )
 
+    valid, errors, conflict = None, [], None
     try:
         parsed = _read_response(raw)
     except (AttributeError, TypeError, ValueError, KeyError):
@@ -870,17 +876,20 @@ def _checked_selection(raw, *, choices, model_case, exception_weights, primary_o
             excerpts=excerpts, companions=companions, kind=kind, new_aliases=new_aliases,
             recent_aliases=recent_aliases)
     except InvalidComparison as exc:
-        receipt = exc.receipt
-        aliases = {row.get("id"): ref for ref, row in records.items()}
-        error = {key:receipt[key] for key in ("comparison", "assertion", "allowed_patterns")}
-        error["originals"] = [{"original":aliases[row["id"]], "value":row.get("value"), "unit":row.get("unit")}
-                              for row in receipt["originals"] if row["id"] in aliases]
-        return None, [error], receipt
+        conflict = exc.receipt
+        errors = [comparison_error(conflict, records)]
     except (AttributeError, TypeError, ValueError, KeyError) as exc:
         code = str(exc) if isinstance(exc, ValueError) and str(exc).startswith("selection_") else "selection_field_type_or_reference_mismatch"
-        return None, [code], None
-    errors = [] if valid is not None else ["selected_direction_scope_or_observation_dependencies_do_not_match_supplied_options"]
-    return valid, errors, None
+        errors = [code]
+    if valid is not None:
+        return valid, [], None
+    if not errors:
+        errors = ["selected_direction_scope_or_observation_dependencies_do_not_match_supplied_options"]
+    diagnostics, diagnosed_conflict = selection_diagnostics(parsed, choices=choices, model_case=model_case,
+        exception_weights=exception_weights, primary_options=primary_options, records=records, methods=methods,
+        actions=actions, candidates=candidates, prior=prior, excerpts=excerpts, companions=companions, kind=kind,
+        new_aliases=new_aliases, recent_aliases=recent_aliases)
+    return None, merge_selection_errors(errors, diagnostics), conflict or diagnosed_conflict
 
 
 def unavailable_judgment(case, reason_code, audit=None):
@@ -1113,7 +1122,7 @@ class MuscleJudgmentClient:
                 return unavailable_judgment(case, "model_response_invalid", audit)
             repair_payload = {**payload, "messages":[*payload["messages"], {"role":"assistant", "content":raw_text},
                 {"role":"user", "content":json.dumps({"repair_errors":errors,
-                 "instruction":"依据原始 case 和 sources 重写完整 JSON。保持原事实、范围与引用，不按错误文本补造事实。只修复列出的合同问题，并重新核对全部依赖。"}, ensure_ascii=False)}]}
+                 "instruction":"依据原始 case 和 sources 重写完整 JSON。逐项处理全部 repair_errors，重新核对 direction 与所选 primary/secondary pattern、judgment_scope、最新原组、转折引用顺序及行动依赖。保持原事实与来源，不按错误文本补造事实；方向和范围仍由你根据所选证据判断。"}, ensure_ascii=False)}]}
             if len(json.dumps(repair_payload, ensure_ascii=False, allow_nan=False).encode()) > 75000:
                 audit["repair_withheld"] = "context_budget_exceeded"
                 return unavailable_judgment(case, "context_budget_exceeded", audit)

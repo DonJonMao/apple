@@ -23,6 +23,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
+DRIVER_SOURCE_SHA256 = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
 RENDER_TIMEOUT_MS = 300_000
 sys.path.insert(0, str(ROOT / "tests/training"))
 from followup_history_interaction import PAINTED, prepare  # noqa: E402
@@ -467,7 +468,20 @@ def phase(args, folder, database, phase_name):
             if args.observation_summary:
                 page.get_by_role("button", name="核对关注动作的冻结原组", exact=True).click()
                 page.locator("[data-hz-selected-set-id]").wait_for()
-                result["frozen_observation_original"] = page.locator("[data-hz-selected-set-id]").first.get_attribute("data-hz-selected-set-id")
+                selected = page.locator("[data-hz-selected-set-id]").first.get_attribute("data-hz-selected-set-id")
+                from healthzip.db.repository import Repository
+                from healthzip.workflows.period_report import load_report
+                from healthzip.workflows.report_objects import read_multi_period
+
+                with closing(Repository(database)) as repo:
+                    exact = read_multi_period(repo, load_report(repo, result["samples"][-1]["report_id"]),
+                                              fields=("observation_summary", "raw_training_records"))
+                baseline = exact["observation_summary"]["actions"][0]["baseline"]
+                originals = [row for row in exact["raw_training_records"] if row.get("set_uuid") == selected
+                             and row.get("revision") == baseline["revision"]]
+                assert selected == baseline["id"] and len(originals) == 1
+                result["frozen_observation_original"] = {"id": selected, "revision": baseline["revision"],
+                    "date": baseline["date"], "matches_selected_action_baseline": True}
             else:
                 result["native_point_selection"] = check_native_point(page, database, result["samples"][-1]["report_id"])
             reports_after = report_identity(database)
@@ -542,6 +556,7 @@ def main():
 
     result = {"synthetic_only": True, "platform": platform.platform(), "logical_cpu": os.cpu_count(),
               "effective_cpu_affinity": sorted(os.sched_getaffinity(0)) if hasattr(os, "sched_getaffinity") else None,
+              "driver_source_sha256_before": DRIVER_SOURCE_SHA256,
               "concurrent_load": args.concurrent_load, "source_root": str(args.source_root),
               "initial_host_load": os.getloadavg(), "period": args.period, "physical_safari": "not tested", "report_product": REPORT_VERSION, "os_cache_cleared": False,
               "download_operation_interval_ms": args.download_interval_ms, "render_observation_timeout_ms": RENDER_TIMEOUT_MS,
@@ -599,12 +614,15 @@ def main():
         result["copied_reports_unchanged"] = report_identity(database) == original_reports
         assert result["copied_reports_unchanged"]
     result["source_changed"] = source != manifest()
+    result["driver_source_sha256_after"] = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
+    result["driver_source_stable"] = result["driver_source_sha256_before"] == result["driver_source_sha256_after"]
     result["measured_source_changed"] = any(hashlib.sha256((args.source_root / name).read_bytes()).hexdigest() != digest
                                            for name, digest in measured.items())
     result["measured_source_differences"] = [name for name, digest in measured.items()
         if hashlib.sha256((args.source_root / name).read_bytes()).hexdigest() != digest]
     write(args.output / "summary.json", result)
     assert args.smoke or not result["measured_source_changed"]
+    assert result["driver_source_stable"], "validation driver changed during measurement"
     result["validation_tools_or_tests_changed"] = result["source_changed"]
     result["product_source_stable"] = not result["measured_source_changed"]
     result["complete"] = True

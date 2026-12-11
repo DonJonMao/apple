@@ -648,6 +648,20 @@ def test_repair_diagnostics_include_exact_failed_comparison_without_private_orig
     assert result["audit"]["fact_conflict"]["originals"][0]["id"].startswith("original-")
 
 
+@pytest.mark.parametrize("field", ["evidence", "recent", "transition", "change", "sensitivity", "direction", "confidence",
+                                  "judgment_scope", "body_explanation", "observe"])
+def test_aggregated_repair_diagnostics_keep_malformed_fields_protected(field):
+    def malformed(_, __, wire, ___):
+        value = controlled_response(wire)
+        value[field] = {"invalid": []}
+        return value
+
+    result = _judge(malformed)
+    assert result["status"] == "unavailable" and result["reason_code"] == "model_response_invalid"
+    assert "direction" not in result and result["audit"]["model_calls"] == 1
+    assert result["audit"]["attempts"][0]["validation_errors"]
+
+
 def test_body_explanation_is_required_and_uses_only_supplied_paired_context():
     case = _case()
     case["points"][0]["physiology"] = [{"metric":"resting_heart_rate_bpm", "value":68}]
