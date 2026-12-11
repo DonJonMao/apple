@@ -3,14 +3,12 @@ from __future__ import annotations
 
 import hashlib
 import json
-import re
 
 FORMAT = "report-multi-period-members-1"
 PART_KIND = "report-multi-period-part"
 PART_BYTES = 8 * 1024 * 1024
 MONOLITHIC_BYTES = 32 * 1024 * 1024
 BATCH_ITEMS = 1024
-_COERCED_KEY = re.compile(rb'"(?:-?[0-9]+(?:\.[0-9]+)?(?:e[+-]?[0-9]+)?|false|true|null|NaN|-?Infinity)":')
 
 
 def _canonical(value):
@@ -21,7 +19,9 @@ def _digest(encoded):
     return hashlib.sha256(encoded).hexdigest()
 
 
-def _wide(value, depth=2, width=BATCH_ITEMS):
+def _wide(value, depth=4, width=BATCH_ITEMS // 4):
+    # Large member graphs can hide their record arrays below nested profile
+    # headers. Partition before trial-encoding those same parents repeatedly.
     kind = type(value)
     if kind is dict:
         children = value.values()
@@ -38,17 +38,25 @@ def _wide(value, depth=2, width=BATCH_ITEMS):
     return False
 
 
-def _encode_member(value):
-    # JSON may stringify mapping keys during encoding. Mixed types may fail to
-    # sort and numeric keys may sort in a different order from their text.
-    try:
-        encoded = _canonical(value)
-    except TypeError:
-        pass
-    else:
-        if not _COERCED_KEY.search(encoded):
-            return encoded
-    return _canonical(json.loads(json.dumps(value, ensure_ascii=False, separators=(",", ":"))))
+def _normalized_member(value):
+    # Only actual non-string keys require JSON coercion. Searching encoded
+    # bytes also matched ordinary string source IDs, repeatedly decoding large
+    # members and every subsequent partition of the same member.
+    pending, seen = [(value,)], set()
+    while pending:
+        for item in pending.pop():
+            if isinstance(item, dict):
+                if any(not isinstance(key, str) for key in item):
+                    return json.loads(json.dumps(value, ensure_ascii=False, separators=(",", ":")))
+                children = item.values()
+            elif isinstance(item, (list, tuple)):
+                children = item
+            else:
+                continue
+            if id(item) not in seen:
+                seen.add(id(item))
+                pending.append(children)
+    return value
 
 
 def _key(value):
@@ -72,13 +80,19 @@ def _index(kind, children, budget, store):
     else:
         left, right = children[:middle], children[middle:]
         outer = kind
-    return _index(outer, [_index(kind, left, budget, store), _index(kind, right, budget, store)], budget, store)
+    parent = {outer: [_index(kind, left, budget, store), _index(kind, right, budget, store)]}
+    encoded = _canonical(parent)
+    # Another level cannot make two fixed-size reference descriptors smaller.
+    # Reject an impossible row budget instead of indefinitely wrapping indexes.
+    if len(encoded) > budget:
+        raise ValueError("frozen_multi_period_index_exceeds_storage_limit")
+    return {"index": store(encoded), "sha256": _digest(encoded)}
 
 
 def _save(value, budget, store):
     wide = _wide(value)
     if not wide:
-        encoded = _encode_member(value)
+        encoded = _canonical(value)
         if len(encoded) <= budget:
             return {"reference": store(encoded), "sha256": _digest(encoded)}
     if isinstance(value, dict):
@@ -102,7 +116,9 @@ def _save(value, budget, store):
 
 
 def make_manifest(multi, *, budget, store):
-    fields = {key: _save(value, budget, store) for key, value in multi.items()}
+    # Normalize each complete member once before partitioning. Child mappings
+    # already have JSON string keys, including any collisions resolved by JSON.
+    fields = {key: _save(_normalized_member(value), budget, store) for key, value in multi.items()}
     return {"version": FORMAT, "fields": fields, "sha256": _digest(_canonical(fields))}
 
 

@@ -7,6 +7,9 @@ must preserve those boundaries through its own summaries and pending actions.
 """
 import json
 from contextlib import closing
+from copy import deepcopy
+
+import pytest
 
 from healthzip.analytics.muscle_judgment import prepare_report_judgments
 from healthzip.analytics.report_observations import attach_report_plan, describe_case, fact_reading
@@ -14,6 +17,7 @@ from healthzip.db.repository import Repository
 from healthzip.training.service import TrainingService
 from healthzip.workflows.multi_period import build_multi_period
 from healthzip.workflows.observation_followup import _context, bind_observation_followups
+from healthzip.workflows.report_reading import observation_action_reading
 from tests.monthly_report_v3_fixture import DAYS, seed_monthly_v3
 from tests.muscle_judgment_fixture import BENCH, CHEST, training_clock
 
@@ -133,6 +137,42 @@ def test_no_new_actual_keeps_pending_state_and_does_not_repeat_old_followup(tmp_
         assert action["status"] == "awaiting_observation"
         assert "followup" not in action
         assert action["baseline"] == old["observation_actions"][0]["baseline"]
+        assert repo.one("SELECT result_json FROM training_event WHERE event_id='prior-observation'")[0] == frozen
+
+
+@pytest.mark.parametrize("change", ["none", "earlier_rir", "earlier_order", "earlier_rest", "revised_earlier",
+                                    "new_rir", "new_order", "new_rest"])
+def test_prior_higher_reference_requires_a_live_original_and_matching_recorded_execution(tmp_path, change):
+    with closing(Repository(tmp_path / (change + ".db"))) as repo:
+        points = _points([12, 8])
+        for point in points:
+            point.update(rir=2, rest_seconds=120, prior_completed_work_sets=0)
+        field = {"rir": "rir", "order": "exercise_position", "rest": "rest_seconds"}
+        if change.startswith("earlier_"):
+            key = field[change.removeprefix("earlier_")]
+            points[0][key] += 1
+        old = _case(points)
+        frozen = _store_prior(repo, old)
+        current_points = deepcopy(points)
+        if change == "revised_earlier":
+            current_points[0].update(revision=2, value=13)
+        latest = {**points[-1], "id": "new-actual", "session_id": "new-session", "date": "2026-12-02",
+                  "occurred_at": "2026-12-02T18:00:00+08:00"}
+        if change.startswith("new_"):
+            key = field[change.removeprefix("new_")]
+            latest[key] += 1
+        current = _case([*current_points, latest], "2026-12-03T00:00:00+08:00")
+        bind_observation_followups(repo, [current])
+        action, = current["observation_actions"]
+        expected = "observed_under_changed_conditions" if change.startswith("new_") else "observed_level"
+        assert action["status"] == expected
+        higher = action["followup"].get("prior_higher_record")
+        if change == "none":
+            assert (higher["id"], higher["revision"], higher["value"]) == (points[0]["id"], 1, 12)
+            assert "仍低于" in observation_action_reading(action)
+        else:
+            assert higher is None
+            assert "仍低于" not in observation_action_reading(action)
         assert repo.one("SELECT result_json FROM training_event WHERE event_id='prior-observation'")[0] == frozen
 
 

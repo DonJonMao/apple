@@ -11,7 +11,7 @@ from statistics import median
 
 from healthzip.science.contracts import canonical_hash, instant
 
-VERSION = "report-observations-1"
+VERSION = "report-observations-2"
 
 
 def _n(value):
@@ -24,8 +24,9 @@ def segment(points):
     transitions, excluded = [], []
     session_counts = Counter(p["session_id"] for p in points)
     for before, after in zip(points, points[1:]):
+        # Distinct sessions keep their actual order, including on one day.
         # Repeated instances in one session are not independent retests.
-        if before["session_id"] == after["session_id"] or before["date"] == after["date"]:
+        if before["session_id"] == after["session_id"]:
             continue
         if (not before.get("comparison_eligible", True) or not after.get("comparison_eligible", True)
                 or session_counts[before["session_id"]] != 1 or session_counts[after["session_id"]] != 1):
@@ -293,8 +294,8 @@ def attach_report_plan(multi, repo, selection):
     from healthzip.training.service import TrainingService
 
     identity = (selection or {}).get("report_plan_session_id")
-    multi["report_plan"] = {"status": "not_selected", "actions": []}
     if identity is None:
+        multi.pop("report_plan", None)
         return
     sessions = TrainingService(repo).sessions_as_of(cutoff_time=multi["window"]["cutoff_time"])
     session = next((s for s in sessions if str(s["id"]) == str(identity)

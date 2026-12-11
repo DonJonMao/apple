@@ -146,6 +146,19 @@ def _summary(group):
     return prefix + "这是这些记录的描述，不能把睡眠写成个人次数变化或停滞的原因。"
 
 
+def _training_sleep_intervals(raw, lower, end, started, protocol, index):
+    """Parse one request's source intervals once, then clip each 24 h view."""
+    first = started - timedelta(hours=24)
+    if first < lower or started > end:
+        # Unusually long sessions may start outside the fetched observation
+        # support. Preserve the original function's exact scope in that case.
+        return sleep_intervals(raw, first, started, {"primary_sleep_stream": protocol}, include_awake=True)[0]
+    if protocol not in index:
+        index[protocol] = sleep_intervals(raw, lower, end, {"primary_sleep_stream": protocol}, include_awake=True)[0]
+    return [{**item, "start": max(item["start"], first), "end": min(item["end"], started)}
+            for item in index[protocol] if item["end"] > first and item["start"] < started]
+
+
 def build_sleep_strength(repo, strength, sessions=(), *, window_start, window_end, cutoff_time,
                          timezone_name="Asia/Shanghai", source_filter=(), baseline_days=28):
     """Return an ordinary MetricResult with explicit question and denominators.
@@ -169,7 +182,7 @@ def build_sleep_strength(repo, strength, sessions=(), *, window_start, window_en
     episodes, declaration_audit = saved_main_sleep_episodes(repo, raw, sleep_window, episodes)
     session_map = {str(s["id"]): s for s in sessions}
     output, all_exclusions, candidate_refs, paired_refs = [], [], {}, {}
-    sleep_by_start_and_protocol, reference_by_episode = {}, {}
+    sleep_by_start_and_protocol, reference_by_episode, interval_index = {}, {}, {}
     for series in strength:
         if series.get("set_type") != "work" or series.get("measurement_mode", "repetitions") != "repetitions":
             continue
@@ -243,8 +256,7 @@ def build_sleep_strength(repo, strength, sessions=(), *, window_start, window_en
                 confirmation = episode.get("user_confirmation")
                 sleep_key = (started, protocol)
                 if sleep_key not in sleep_by_start_and_protocol:
-                    intervals, _ = sleep_intervals(raw, lookback_start, started,
-                        {"primary_sleep_stream": protocol}, include_awake=True)
+                    intervals = _training_sleep_intervals(raw, lower, end, started, protocol, interval_index)
                     asleep = [(item["start"], item["end"]) for item in intervals if item["stage"] in ASLEEP]
                     awake = [(item["start"], item["end"]) for item in intervals if item["stage"] == "awake"]
                     sleep_by_start_and_protocol[sleep_key] = (seconds(subtract_intervals(asleep, awake)) / 60,

@@ -84,6 +84,38 @@ def test_model_unavailable_still_updates_only_the_action_with_a_new_actual(tmp_p
         assert old_markdown == load_report(repo, original["report_id"])["markdown"]
 
 
+def test_level_followup_names_the_compatible_prior_higher_original_without_a_recovery_target(tmp_path):
+    from healthzip.workflows.report_reading import observation_action_reading
+
+    with closing(Repository(tmp_path / "level-below-prior-high.db")) as repo:
+        seeded = seed_monthly_v3(repo)
+        original = generate(repo, seeded)
+        original_bytes = original["markdown"].encode()
+        original_entry = read_muscle_judgment(repo, original, original["muscle_judgments"][0]["target_id"])
+        originals = {p["id"]: p for fact in original_entry["descriptive_facts"] for p in fact["points"]}
+        append_monthly_v3_followup(repo, bench=8, incline=8)
+        analysis = {**seeded["analysis"], "cutoff_time": "2026-12-03T00:00:00+08:00"}
+        later = create_report(repo, analysis, period="month", report_month="2026-12",
+                              knowledge_root=tmp_path / "no-knowledge")
+        actions = {a["exercise_id"]: a for a in later["multi_period"]["observation_summary"]["actions"]}
+        for exercise in (BENCH, INCLINE):
+            action = actions[exercise]
+            assert action["status"] == "observed_level"
+            assert action["followup"]["before"] == action["followup"]["after"] == 8
+            higher = action["followup"]["prior_higher_record"]
+            source = originals[higher["id"]]
+            assert higher["revision"] == source["revision"]
+            assert higher["date"] == source["date"] == "2026-11-16"
+            assert higher["value"] == source["value"] == 12
+            assert action["prior_observation"]["source_id"] == original["report_id"]
+            reading = observation_action_reading(action)
+            assert "仍低于 2026-11-16 原组的实际 12 次" in reading
+            assert "不是恢复门槛或计划目标" in reading
+            assert reading in later["markdown"]
+        assert load_report(repo, original["report_id"])["markdown"].encode() == original_bytes
+        assert load_report(repo, later["report_id"])["markdown"] == later["markdown"]
+
+
 def test_later_explanation_version_links_to_immutable_fact_version(tmp_path):
     with closing(Repository(tmp_path / "versions.db")) as repo:
         seeded = seed_monthly_v3(repo)

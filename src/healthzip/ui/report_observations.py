@@ -93,8 +93,11 @@ def render_observation_report(repo, report, summary, key, *, original_records=No
     if original_records:
         original_records()
     with st.expander("完整证据与计算口径"):
-        content = report["markdown"].partition("<summary>完整证据、逐组记录与计算口径</summary>")[2]
-        st.markdown(content.removesuffix("</details>") if content else report["markdown"])
+        if st.button("查看完整证据与计算口径", key=key + ":read_full_evidence"):
+            st.session_state[key + ":full_evidence_open"] = True
+        if st.session_state.get(key + ":full_evidence_open"):
+            content = report["markdown"].partition("<summary>完整证据、逐组记录与计算口径</summary>")[2]
+            st.markdown(content.removesuffix("</details>") if content else report["markdown"])
     st.caption("报告及导出为签发时的冻结内容；新实绩更新新的报告或练前回顾。")
     if previous := report.get("preceding_fact_report_id"):
         from urllib.parse import urlencode

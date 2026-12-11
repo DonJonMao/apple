@@ -42,6 +42,26 @@ def test_within_session_sets_and_ambiguous_instances_are_not_independent_retests
     assert segment(points)["transitions"] == []
 
 
+@pytest.mark.parametrize("reversed_input", [False, True])
+def test_same_day_distinct_sessions_keep_both_directions_and_distinct_day_count(reversed_input):
+    from healthzip.analytics.report_observations import fact_reading
+
+    points = rows([8, 12, 8])
+    for point, day, hour in zip(points, ("2026-11-01", "2026-11-01", "2026-11-02"), (8, 18, 8), strict=True):
+        point.update(date=day, occurred_at=f"{day}T{hour:02}:00:00+08:00")
+    if reversed_input:
+        points.reverse()
+    facts, _ = describe_case(points, [], {"kind": "month"})
+    fact, = facts
+    sequence = fact["in_period"]
+    assert sequence["pattern"] == "fluctuating"
+    assert [change["delta"] for change in sequence["transitions"]] == [4, -4]
+    assert sequence["sessions"] == 3 and sequence["dates"] == ["2026-11-01", "2026-11-02"]
+    assert sequence["first"] == sequence["last"] == 8 and sequence["max"] == 12
+    assert "月内有升有降" in fact_reading(fact)
+    assert "分步减少" not in fact_reading(fact)
+
+
 def test_ineligible_middle_point_is_retained_and_breaks_continuous_decline():
     points = rows([10, 9, 8, 7])
     points[2]["comparison_eligible"] = False

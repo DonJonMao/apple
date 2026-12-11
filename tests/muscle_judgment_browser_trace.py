@@ -7,6 +7,7 @@ import threading
 from datetime import datetime, timezone
 from pathlib import Path
 from time import perf_counter
+from urllib.error import HTTPError
 from urllib.parse import urlsplit
 
 
@@ -66,7 +67,7 @@ def _paired_manifest(payload, packet):
     }
 
 
-def install(path: Path, *, paired=False, reorder_records=False):
+def install(path: Path, *, paired=False, reorder_records=False, capture_payload=False):
     from healthzip.ai import muscle_judgment
 
     lock = threading.Lock()
@@ -95,6 +96,11 @@ def install(path: Path, *, paired=False, reorder_records=False):
                    "started_at":datetime.now(timezone.utc).isoformat()}
         if paired:
             receipt["paired_manifest"] = _paired_manifest(payload, packet)
+        if capture_payload:
+            # Only the synthetic diagnostic enables this. Authorization is a
+            # transport header, never a member of the captured JSON body.
+            receipt["request_payload"] = json.loads(wire)
+            receipt["wire_bytes"] = len(wire)
         started = perf_counter()
         try:
             if paired and any(token in wire for token in (b"/tmp/", b"/dev/shm/", b"synthetic-judgment-",
@@ -112,6 +118,16 @@ def install(path: Path, *, paired=False, reorder_records=False):
             return reply
         except Exception as error:
             receipt["error_type"] = type(error).__name__
+            if isinstance(error, HTTPError):
+                receipt["http_status"] = error.code
+                try:
+                    body = error.read(16001)
+                    receipt["http_error_body_truncated"] = len(body) > 16000
+                    receipt["http_error_body_sha256"] = hashlib.sha256(body[:16000]).hexdigest()
+                    public = body[:16000].decode("utf-8", errors="replace")
+                    receipt["http_error_body"] = public.replace(config.api_key, "[REDACTED]") if config.api_key else public
+                except (AttributeError, OSError, TypeError, ValueError):
+                    receipt["http_error_body_unavailable"] = True
             raise
         finally:
             receipt["seconds"] = round(perf_counter() - started, 3)

@@ -53,9 +53,9 @@ def outcome_domain_ids() -> frozenset[str]:
 
 
 def outcome_domain(domain_id: str) -> dict:
-    for item in outcome_domain_registry()["domains"]:
+    for item in _load("outcome_domain_registry.json")["domains"]:
         if item["domain_id"] == domain_id:
-            return item
+            return deepcopy(item)
     raise TrainingError(f"未知 Outcome Domain: {domain_id}")
 
 

@@ -95,7 +95,8 @@ def verify_reading(repo, report, *, expected_id=None):
     assert stored, "actual frozen reading object must exist"
     reading = json.loads(stored[0])
     metadata = {key: value for key, value in payload.items()
-                if key not in {"storage_format", "content_ref", "reading_ref", "content_decoder"}}
+                if key not in {"storage_format", "content_ref", "reading_ref", "content_decoder"}
+                and not (key == "observation_index" and isinstance(value, dict) and not value.get("entries"))}
     assert report == {**reading, **metadata, "markdown": saved[1]}, "returned reading must exactly match frozen SQL content and metadata"
     assert "current" not in report, "ordinary reading must not return full analysis"
     view = report["reading_view"]

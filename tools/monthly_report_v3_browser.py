@@ -15,6 +15,7 @@ import sqlite3
 import sys
 import tempfile
 from contextlib import closing
+from html import unescape
 from pathlib import Path
 from time import perf_counter
 from urllib.parse import urlencode
@@ -54,7 +55,8 @@ def copy_database(source, target):
 def ledger(database):
     with closing(sqlite3.connect(database)) as db:
         counts = {}
-        for table in ("joint_period_report", "analysis_run", "workflow_run", "strength_set"):
+        for table in ("joint_period_report", "analysis_run", "workflow_run", "report_content_object",
+                      "strength_set", "training_event", "source_revision"):
             exists = db.execute("SELECT 1 FROM sqlite_master WHERE name=?", (table,)).fetchone()
             counts[table] = db.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0] if exists else 0
         counts["frozen_sha256"] = hashlib.sha256(repr(db.execute(
@@ -62,16 +64,25 @@ def ledger(database):
     return counts
 
 
-def wrapper(folder, *, cutoff, period="month"):
+def wrapper(folder, *, cutoff, period="month", allow_model=False):
     script = folder / "clock_app.py"
+    guard = ("def deny_model_request(*args,**kwargs):\n"
+             " model._monthly_v3_read_calls+=1\n"
+             " raise RuntimeError('frozen_report_read_attempted_model_request')\n"
+             "model._send=deny_model_request\n") if not allow_model else ""
     script.write_text("import runpy,importlib\nimport streamlit as st\nfrom datetime import datetime\n"
         "class FixedRequestClock(datetime):\n @classmethod\n def now(cls,tz=None):\n"
         f"  value=datetime.fromisoformat({cutoff!r})\n"
         "  return value.astimezone(tz) if tz else value.replace(tzinfo=None)\n"
         "for name in ('healthzip.analytics.workspace_summary','healthzip.analytics.workspaces'):\n"
         " importlib.import_module(name).datetime=FixedRequestClock\n"
+        "model=importlib.import_module('healthzip.ai.muscle_judgment')\n"
+        "model._monthly_v3_read_calls=getattr(model,'_monthly_v3_read_calls',0)\n"
+        + guard +
         f"st.session_state.setdefault('review_period',{'本月' if period == 'month' else '本周'!r})\n"
-        f"runpy.run_path({str(ROOT / 'app.py')!r},run_name='__main__')\n", encoding="utf-8")
+        f"runpy.run_path({str(ROOT / 'app.py')!r},run_name='__main__')\n"
+        "st.markdown(f'<span hidden data-hz-review-model-calls=\"{model._monthly_v3_read_calls}\"></span>',unsafe_allow_html=True)\n",
+        encoding="utf-8")
     return script
 
 
@@ -112,7 +123,75 @@ def check_reading(page, database, identity):
     assert all(line in text for target in summary["targets"] for line in target["findings"])
     assert all(line in text for line in summary["body"])
     assert page.get_by_role("heading", name="下一步", exact=True).count() == 1
+    assert page.locator("[data-hz-review-model-calls]").get_attribute("data-hz-review-model-calls") == "0"
     return report, summary, raw
+
+
+def _plain_markdown(value):
+    value = re.sub(r"!?\[([^\]]+)\]\([^)]*\)", r"\1", value)
+    value = re.sub(r"<[^>]+>", "", value)
+    return re.sub(r"\s+", "", unescape(value).replace("**", "").replace("`", "").replace(r"\|", "|"))
+
+
+def check_full_evidence(page, database, report, target):
+    """Read the entire existing appendix explicitly, including every table row."""
+    panel = page.get_by_text("完整证据与计算口径", exact=True).locator("xpath=ancestor::details[1]")
+    assert panel.locator("h1,h2,h3,h4,h5,h6,table,pre").count() == 0
+    before = ledger(database)
+    model_calls = page.locator("[data-hz-review-model-calls]").get_attribute("data-hz-review-model-calls")
+    panel.locator("summary").click()
+    assert panel.locator("h1,h2,h3,h4,h5,h6,table,pre").count() == 0
+    started = perf_counter()
+    panel.get_by_role("button", name="查看完整证据与计算口径", exact=True).click()
+    content = report["markdown"].partition("<summary>完整证据、逐组记录与计算口径</summary>")[2]
+    expected = content.removesuffix("</details>") if content else report["markdown"]
+    headings, tables, prose = [], [], []
+    in_code = False
+    table_columns = 0
+    for line in expected.splitlines():
+        if line.startswith("```"):
+            in_code = not in_code
+            table_columns = 0
+            continue
+        if in_code or not line.strip() or line.lstrip().startswith("<"):
+            table_columns = 0
+            continue
+        if heading := re.match(r"^#{1,6}\s+(.+)$", line):
+            table_columns = 0
+            headings.append(_plain_markdown(heading[1]))
+        elif line.startswith("|"):
+            if not re.fullmatch(r"[|:\s-]+", line):
+                cells = [_plain_markdown(cell) for cell in re.split(r"(?<!\\)\|", line.strip().strip("|"))]
+                table_columns = table_columns or len(cells)
+                tables.append((cells + [""] * table_columns)[:table_columns])
+        else:
+            # GFM treats a non-block line directly after a table as its next
+            # row, padding absent cells, until a blank line ends the table.
+            if table_columns and not re.match(r"^\s*(?:[-*+]\s|>|\d+[.)]\s)", line):
+                cells = [_plain_markdown(cell) for cell in re.split(r"(?<!\\)\|", line)]
+                tables.append((cells + [""] * table_columns)[:table_columns])
+            else:
+                table_columns = 0
+            prose.append(_plain_markdown(re.sub(r"^\s*[-*+]\s+", "", line)))
+    expect(panel.locator("h1,h2,h3,h4,h5,h6")).to_have_count(len(headings), timeout=90000)
+    settled(page)
+    actual_headings = panel.locator("h1,h2,h3,h4,h5,h6").all_text_contents()
+    assert list(map(_plain_markdown, actual_headings)) == headings, {"actual_headings": actual_headings, "expected": headings}
+    actual_tables = panel.locator("tr").evaluate_all("es=>es.map(e=>[...e.querySelectorAll('th,td')].map(c=>c.textContent))")
+    rendered_tables = [[_plain_markdown(cell) for cell in row] for row in actual_tables]
+    if rendered_tables != tables:
+        target.with_suffix(".table-diff.json").write_text(json.dumps({"actual": rendered_tables, "expected": tables},
+            ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        raise AssertionError(f"Frozen appendix table mismatch: {len(rendered_tables)} rendered versus {len(tables)} expected rows")
+    actual_text = _plain_markdown(panel.inner_text())
+    assert all(line in actual_text for line in prose), [line for line in prose if line not in actual_text]
+    elapsed = perf_counter() - started
+    assert ledger(database) == before
+    assert page.locator("[data-hz-review-model-calls]").get_attribute("data-hz-review-model-calls") == model_calls == "0"
+    downloaded = download_report(page, report["markdown"], target)
+    return {"explicit_read_seconds": elapsed, "default_appendix_not_rendered": True,
+            "headings_checked": len(headings), "table_rows_checked": len(tables), "prose_lines_checked": len(prose),
+            "read_only_ledger_unchanged": True, "new_model_calls": 0, "download_after_read": downloaded}
 
 
 def first_screen(page):
@@ -276,6 +355,8 @@ def functional(args):
                         view["model_reading"] = check_model_reading(page, database, identity)
                         page.get_by_role("heading", name="部位表现研判", exact=True).scroll_into_view_if_needed()
                         page.screenshot(path=str(prefix) + "-model-explanation.png")
+                    view["full_evidence"] = check_full_evidence(
+                        page, database, report, case_folder / f"{width}-evidence-download.md")
                     view["full_trajectory"] = check_trajectory(page, database, identity)
                     page.screenshot(path=str(prefix) + "-trajectory.png")
                     view["read_only_ledger_before"] = before

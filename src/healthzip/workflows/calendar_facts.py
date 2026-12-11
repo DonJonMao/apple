@@ -186,7 +186,7 @@ def _session_fact(repo, service, source, *, cutoff_time, events, history_context
 
     identity = source["id"]
     session = service.session_as_of(identity, cutoff_time=cutoff_time, _events=events)
-    binding = binding_as_of(repo, identity, cutoff_time=cutoff_time)
+    binding = binding_as_of(repo, identity, cutoff_time=cutoff_time, _events=events)
     selected = binding.get("review_id")
     review = _frozen_review(load_review(repo, identity, selected)) if selected else None
     reviewed = {action["instance_id"]: action for action in review["actions"]} if review else {}

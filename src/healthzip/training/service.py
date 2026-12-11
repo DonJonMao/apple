@@ -2604,7 +2604,8 @@ class TrainingService:
             # History/analysis replay consumes final snapshots and conflict
             # results, never the duplicate request and before payloads.
             sql = ("SELECT event_order,event_id,user_id,entity_type,entity_id,action,status,recorded_at,"
-                   "after_json,result_json FROM (" + sql + ")")
+                   "after_json,CASE WHEN status<>'conflicted' AND result_json=after_json "
+                   "THEN NULL ELSE result_json END AS result_json FROM (" + sql + ")")
         rows = [row for row in self.conn.execute(sql, (*args, self.user_id, cutoff_time))
                 if datetime.fromisoformat(row["recorded_at"]) <= cutoff]
         rows.sort(key=lambda row: (datetime.fromisoformat(row["recorded_at"]), row["event_order"]))

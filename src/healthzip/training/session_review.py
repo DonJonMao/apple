@@ -230,14 +230,14 @@ def _binding(svc, session, at):
     return receipt("open")
 
 
-def binding_as_of(repo, session_id, *, cutoff_time, user_id="local"):
+def binding_as_of(repo, session_id, *, cutoff_time, user_id="local", _events=None):
     """The historical binding visible at a report's cutoff, without issuing work."""
     from .review_binding import receipt
 
     svc = TrainingService(repo, user_id=user_id, initialize=False)
     try:
         owned = svc._session(session_id)
-        session = svc.session_as_of(owned["id"], cutoff_time=cutoff_time)
+        session = svc.session_as_of(owned["id"], cutoff_time=cutoff_time, _events=_events)
     except TrainingError:
         return receipt("unverified", reasons=["session_not_visible_at_report_cutoff"])
     return _binding(svc, session, cutoff_time)

@@ -467,7 +467,7 @@ def phase(args, folder, database, phase_name):
             result["reading_captures_pass"] = not any(row.get("failure") for row in result["reading_captures"])
             if args.observation_summary:
                 page.get_by_role("button", name="核对关注动作的冻结原组", exact=True).click()
-                page.locator("[data-hz-selected-set-id]").wait_for()
+                page.locator("[data-hz-selected-set-id]").wait_for(state="attached")
                 selected = page.locator("[data-hz-selected-set-id]").first.get_attribute("data-hz-selected-set-id")
                 from healthzip.db.repository import Repository
                 from healthzip.workflows.period_report import load_report

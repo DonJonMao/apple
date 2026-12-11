@@ -1171,14 +1171,21 @@ def question_views(
         series = {k: {stream: [p for p in values if start <= instant(p.get("allocation_at", p["observed_at"])) < end]
                       for stream, values in streams.items()} for k, streams in comparison_series.items()}
         training_needed = any(q in {"W1", "W2", "W4", "W5", "W8", "E"} for q in ids)
-        sessions, sets = (_training(repo, start, end, cutoff.isoformat())
-                          if training_needed else ([], []))
+        event_sessions, event_sets = (None, None)
+        if any(i in {"E", "W8"} for i in ids):
+            event_sessions, event_sets = _training(
+                repo, start - timedelta(hours=24), min(end + timedelta(hours=24), cutoff), cutoff.isoformat())
+            # The wider support already contains the same complete as-of
+            # session replays. Ordinary questions keep their original endpoint
+            # filters and independent top-level observation headers.
+            sessions = [dict(s) for s in event_sessions if start <= instant(s["started_at"]) < end]
+            sets = [dict(s) for s in event_sets if start <= instant(s["ended_at"]) < end]
+        else:
+            sessions, sets = (_training(repo, start, end, cutoff.isoformat())
+                              if training_needed else ([], []))
         from healthzip.workflows.longitudinal import ordinary_review
         ordinary_training = ordinary_review(sets, window.as_dict()) if any(q in {"W1", "W2", "W4", "W5"} for q in ids) else None
         strength_rows = _strength_rows(sets) if ordinary_training is not None else []
-        event_sessions, event_sets = (None, None)
-        if any(i in {"E", "W8"} for i in ids):
-            event_sessions, event_sets = _training(repo, start - timedelta(hours=24), min(end + timedelta(hours=24), cutoff), cutoff.isoformat())
         subjective = _rows(repo, "subjective_log", None, start, end, cutoff.isoformat(), ())
         goal_context, action_reviews = action_observations(repo, goal, actions, end=end,
             cutoff=cutoff, timezone_name=timezone_name, version=VERSION) if legacy_actions and "W4" in ids else (None, [])

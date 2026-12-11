@@ -336,6 +336,11 @@ def observation_action_reading(action):
         labels = {"observed_rise": "新增回升记录", "observed_fall": "新增减少记录", "observed_level": "未继续减少，仍需对照此前记录水平"}
         reading = ("顺序、前序负担或其他已记录执行条件改变，只保留新条件下的记录，不直接更新原条件走势" if
                    action["status"] == "observed_under_changed_conditions" else labels.get(action["status"], "分别核对"))
+        higher = followup.get("prior_higher_record")
+        if action["status"] == "observed_level" and higher and followup["after"] < higher["value"]:
+            reading = (f"未继续减少，在已记录条件下仍低于 {higher['date']} 原组的实际 "
+                       f"{number(higher['value'])} {outcome_unit_label(higher['unit'])}；"
+                       "该较高原组仅作历史参照，不是恢复门槛或计划目标")
         first += (f" 后续 {followup['to_date']}：{number(followup['before'])}→{number(followup['after'])}，"
                   f"{reading}，单次变化不确定原因。")
     elif action["status"] == "incompatible_conditions":

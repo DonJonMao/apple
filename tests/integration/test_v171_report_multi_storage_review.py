@@ -27,6 +27,7 @@ def publish(repo, knowledge, request_id):
     {"来源版本": {2: {2: "次要", 10: "主要"}, 10: "其他"}},
     {"来源版本": {2: "早", "2": "晚", None: "空", "真实": [True], 1.5e-07: "极小"}},
     {"布尔": {True: "是", False: "否"}, "非有限": {float("inf"): "上", float("-inf"): "下"}},
+    {"来源版本": {"2": "晚", "10": "早", "false": "原字符串", "null": "原字符串", "NaN": "原字符串"}},
 ])
 def test_partition_members_match_previous_canonical_audit_bytes(source):
     expected = json.dumps(json.loads(json.dumps(source, ensure_ascii=False)),
@@ -41,6 +42,37 @@ def test_partition_members_match_previous_canonical_audit_bytes(source):
     assert stored["member"] == expected
     assert report_multi_storage.restore_audit_members(manifest, {"member": json.loads(expected)}) == {
         "items": json.loads(expected)}
+
+
+def test_partition_normalizes_mixed_keys_once_before_small_row_splits():
+    source = {"来源": {2: {2: "原组" * 200, 10: "其他"}, "2": {None: "最后版本" * 100}},
+              "记录": [{"10": index, "2": "实际值" * 400} for index in range(20)]}
+    expected = json.loads(json.dumps(source, ensure_ascii=False))
+    saved = {}
+
+    def store(encoded):
+        import hashlib
+
+        identity = hashlib.sha256(encoded).hexdigest()
+        saved[identity] = encoded
+        return {"$frozen_object": identity}
+
+    manifest = report_multi_storage.make_manifest({"member": source}, budget=1024, store=store)
+    assert max(map(len, saved.values())) <= 1024
+    restored = report_multi_storage.restore_members(manifest,
+        fetch=lambda ref: saved[ref["$frozen_object"]], decode=json.loads)
+    assert restored == {"member": expected}
+    assert report_multi_storage.restore_audit_members(manifest, {key: json.loads(value) for key, value in saved.items()}) == restored
+
+
+def test_impossible_reference_index_budget_fails_without_recursive_wrapping():
+    def store(encoded):
+        import hashlib
+
+        return {"$frozen_object": hashlib.sha256(encoded).hexdigest()}
+
+    with pytest.raises(ValueError, match="frozen_multi_period_index_exceeds_storage_limit"):
+        report_multi_storage.make_manifest({"text": "原文" * 1000}, budget=256, store=store)
 
 
 def test_month_members_survive_sqlite_row_limit_and_preserve_auditable_originals(tmp_path, monkeypatch):

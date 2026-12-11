@@ -510,6 +510,68 @@ def selection_primary_options(case):
     return {ref for ref in (relevant or case["comparisons"]) if covers_latest(ref)}
 
 
+def _selection_joint_constraints(case, evidence_shapes):
+    """Describe existing release dependencies without choosing a conclusion.
+
+    The ordinary object schema retains every comparison and observation
+    contract. Only combinations already rejected by the release resolver are
+    excluded here; auxiliary evidence for a single action stays independent.
+    """
+    from .muscle_selection import _DIRECTION_SUPPORT
+
+    matched = sorted(ref for ref, item in case["comparisons"].items() if item["matched"])
+    shapes = evidence_shapes
+
+    def enum(values):
+        return {"type": "string", "enum": list(values)}
+
+    def possible(choice, patterns):
+        fields = choice["properties"]
+        return (any(ref in matched for ref in fields["comparison"]["enum"])
+                and bool(set(fields["pattern"]["enum"]) & patterns))
+
+    def available(direction, scope):
+        if direction == "indeterminate":
+            return scope != "target_tasks" or any(
+                item["properties"]["secondary"].get("maxItems", 0) for item in shapes)
+        required = _DIRECTION_SUPPORT[direction]
+        for item in shapes:
+            fields = item["properties"]
+            if not any(possible(choice, required) for choice in fields["primary"]["anyOf"]):
+                continue
+            if scope == "single_action":
+                return True
+            others = fields["secondary"].get("items", {}).get("anyOf", ())
+            if any(possible(choice, required | {"steady"}) for choice in others):
+                return True
+        return False
+
+    branches = []
+    for direction in ("improving", "stable", "declining", "indeterminate"):
+        scopes = ("single_action", "target_tasks", "insufficient") if direction == "indeterminate" else (
+            "single_action", "target_tasks")
+        for scope in scopes:
+            if not available(direction, scope):
+                continue
+            properties = {"direction": enum((direction,)), "judgment_scope": enum((scope,))}
+            evidence = {}
+            if direction == "indeterminate":
+                properties["confidence"] = enum(("limited", "moderate"))
+            else:
+                required = _DIRECTION_SUPPORT[direction]
+                evidence["primary"] = {"properties": {
+                    "pattern": enum(sorted(required)), "comparison": enum(matched)}}
+            if scope == "target_tasks":
+                evidence["secondary"] = {"minItems": 1}
+                if direction != "indeterminate":
+                    evidence["secondary"]["items"] = {"properties": {
+                        "pattern": enum(sorted(required | {"steady"})), "comparison": enum(matched)}}
+            if evidence:
+                properties["evidence"] = {"properties": evidence}
+            branches.append({"properties": properties})
+    return {"anyOf": branches}
+
+
 def selection_schema(wire_dict):
     """Describe the compact response structure for providers that support a schema."""
     from .muscle_judgment import (
@@ -624,4 +686,5 @@ def selection_schema(wire_dict):
               "judgment_scope":enum(JUDGMENT_SCOPES), "recent":recent, "transition":transition,
               "change":change, "sensitivity":comparison}
     schema = obj({"observe":observe, **fields} if case["entry"] == "pretraining" else {**fields, "observe":observe})
+    schema["allOf"] = [_selection_joint_constraints(case, evidence_shapes)]
     return {"type":"json_schema", "json_schema":{"name":"muscle_judgment_selection", "strict":True, "schema":schema}}

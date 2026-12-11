@@ -727,6 +727,18 @@ def reconstruct_workflow(bundle, run_id):
     return result
 
 
+def report_metadata(manifest):
+    """Expose identical report metadata in database and offline reconstruction.
+
+    An empty observation lookup index accelerates searches in storage but does
+    not add content to a report that had no observation. Nonempty frozen indexes
+    keep their original references for subsequent, separate follow-up reads.
+    """
+    return {key: value for key, value in manifest.items()
+            if key not in {"storage_format", "content_ref", "reading_ref", "content_decoder"}
+            and not (key == "observation_index" and isinstance(value, dict) and not value.get("entries"))}
+
+
 def reconstruct_report(bundle):
     """Rebuild the public report offline, without the original database or web."""
     manifest = bundle["report_manifest"]
@@ -735,5 +747,4 @@ def reconstruct_report(bundle):
     content = _resolve_bundle_objects(bundle, bundle["content_objects"][manifest["content_ref"]])
     reference = content.pop("current_ref")
     content["current"] = bundle["analysis_objects"][reference["id"]]
-    return {**content, **{key: value for key, value in manifest.items()
-                         if key not in {"storage_format", "content_ref", "reading_ref", "content_decoder"}}}
+    return {**content, **report_metadata(manifest)}

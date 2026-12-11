@@ -78,6 +78,20 @@ def export_historical(args):
         "model_identity": "unconfigured_fact_report", "current_product_or_final_acceptance": False,
         "limitation": "Original cutoff is one second before December; preserve its exact text and bytes. V3 has explicit new plan and temporal fixture inputs, so this is a historical comparison, not a strict same-input A/B test.",
     })
+    target = args.baseline_source.parent / "proposed-month.md"
+    if target.exists():
+        example = target.read_bytes()
+        if PRIVATE_PATH.search(example.decode()):
+            raise ValueError("The historical handwritten example contains a private absolute path")
+        immutable_write(args.output / "baseline/handwritten-target.md", example)
+        write_json(args.output / "baseline/handwritten-target-receipt.json", {
+            "identity": "historical_handwritten_product_depth_example_not_generated_output",
+            "synthetic_only": True, "sha256": sha256(example), "bytes": len(example),
+            "source": "month-report-review-20261210/assessment/proposed-month.md",
+            "copied_bytes_identical": True, "used_as_controlled_model_response": False,
+            "final_acceptance": False,
+            "limitation": "Preserved historical wording, cutoff and advice; the v3 contract and actual generated reports supersede it. This example does not establish model or product success.",
+        })
     source_manifest = read_json(args.diagnostic_root / "manifest.json")
     assert source_manifest["mode"] == "diagnostic" and source_manifest["synthetic_only"]
     results = []
@@ -128,6 +142,148 @@ def export_historical(args):
     write_json(args.output / "diagnostic-01/manifest.json", manifest)
 
 
+def export_run(root, output):
+    """Copy one complete synthetic run without changing its acceptance status.
+
+    Responses and Markdown retain their exact original bytes. JSON is an
+    explicitly identified public projection; both hashes are recorded. The very
+    large duplicate report object is reduced to identity fields because its full
+    rendered report, fixture, judgment and every actual request are exported.
+    """
+    manifest = read_json(root / "manifest.json")
+    if not manifest.get("synthetic_only") or not manifest.get("finished_at"):
+        raise ValueError("Only completed synthetic runs can be exported")
+    destination = output / root.name
+    files = []
+
+    def copy(source, *, projection=None, raw=False):
+        original = source.read_bytes()
+        if raw:
+            if PRIVATE_PATH.search(original.decode()):
+                raise ValueError(f"Refusing to redact original response/report: {source.name}")
+            exported = original
+        else:
+            value = read_json(source) if projection is None else projection
+            exported = (json.dumps(public_json(value), ensure_ascii=False, indent=2,
+                                   allow_nan=False) + "\n").encode()
+        relative = source.relative_to(root)
+        immutable_write(destination / relative, exported)
+        files.append({"path": str(relative), "original_bytes": len(original),
+                      "original_sha256": sha256(original), "exported_bytes": len(exported),
+                      "exported_sha256": sha256(exported), "byte_identical": original == exported,
+                      "identity": "original_bytes" if raw else "public_json_projection"})
+
+    copy(root / "manifest.json")
+    for entry in manifest["results"]:
+        folder = root / f"{entry['case']}-{entry['repeat']}"
+        fixture_path = folder / "fixture.json"
+        if fixture_path.exists():
+            if not read_json(fixture_path).get("synthetic_only"):
+                raise ValueError("Unexpected non-synthetic fixture")
+            copy(fixture_path)
+        for name in ("receipt.json", "judgment.json", "generation-error.json"):
+            if (source := folder / name).exists():
+                copy(source)
+        for source in sorted(folder.glob("request-*.json")):
+            copy(source)
+        for source in sorted(folder.glob("attempt-*.json")):
+            copy(source)
+        for number, call in enumerate(entry.get("calls", []), 1):
+            source = folder / f"response-{number}.txt"
+            if not source.exists():
+                if call.get("response_sha256"):
+                    raise ValueError("A recorded model response is missing")
+                continue
+            if sha256(source.read_bytes()) != call.get("response_sha256"):
+                raise ValueError("A model response no longer matches its original receipt")
+            copy(source, raw=True)
+        if (source := folder / "month.md").exists():
+            copy(source, raw=True)
+        if (source := folder / "report.json").exists():
+            report = read_json(source)
+            keys = ("version", "report_id", "analysis_run_id", "source_run_id", "created_at",
+                    "cutoff_time", "period", "period_identity", "report_date", "report_month",
+                    "report_window", "record_coverage", "input_revision", "knowledge_signature",
+                    "content_signature", "preceding_fact_report_id", "observation_index")
+            projection = {key: report[key] for key in keys if key in report}
+            projection["export_identity"] = "report_identity_projection_not_full_report_object"
+            copy(source, projection=projection)
+    write_json(destination / "export-receipt.json", {
+        "synthetic_only": True, "source_run": root.name,
+        "source_mode": manifest["mode"], "code_commit": manifest["code_commit"],
+        "source_tree_sha256": manifest["source_tree_sha256"],
+        "source_tree_unchanged_during_run": manifest.get("source_tree_unchanged_during_run"),
+        "acceptance_status": "unchanged_from_original_receipts_separate_semantic_review_required",
+        "excluded": ["SQLite databases", "knowledge stores", "credentials", "request headers",
+                     "duplicated full report JSON fields"],
+        "files": files,
+    })
+
+
+def export_measurements(root, output):
+    """Export explicit synthetic browser/performance receipts, never workspaces."""
+    markers = [root / name for name in ("summary.json", "browser.json", "receipt.json")]
+    if not any(path.exists() and read_json(path).get("synthetic_only") for path in markers):
+        raise ValueError("Measurement export requires an explicit synthetic-only root receipt")
+    files = []
+    for path in sorted(root.rglob("*")):
+        relative = path.relative_to(root)
+        if not path.is_file() or any(part in {"workspace", "knowledge", "__pycache__"} for part in relative.parts):
+            continue
+        if path.suffix not in {".json", ".md", ".png"}:
+            continue
+        original = path.read_bytes()
+        if path.suffix == ".json":
+            exported = (json.dumps(public_json(read_json(path)), ensure_ascii=False, indent=2,
+                                   allow_nan=False) + "\n").encode()
+        else:
+            if path.suffix == ".md" and PRIVATE_PATH.search(original.decode()):
+                raise ValueError("Refusing to alter the original measurement report")
+            exported = original
+        immutable_write(output / root.name / relative, exported)
+        files.append({"path": str(relative), "original_sha256": sha256(original),
+                      "exported_sha256": sha256(exported), "byte_identical": original == exported,
+                      "identity": "public_json_projection" if path.suffix == ".json" else "original_bytes"})
+    write_json(output / root.name / "export-receipt.json", {
+        "synthetic_only": True, "source_measurement": root.name, "files": files,
+        "identity": "measurement_evidence_preserves_reported_failures_not_automatic_acceptance",
+        "excluded": ["workspaces", "knowledge stores", "databases", "scripts", "raw traces/logs"],
+    })
+
+
+def export_pytest(root, output):
+    """Keep both failed and passing complete shard executions reviewable."""
+    summary = read_json(root / "summary.json")
+    if summary.get("version") != "monthly-pytest-shards-1" or not summary.get("finished_at"):
+        raise ValueError("A completed shard-driver receipt is required")
+    selected = [root / "summary.json", root / "source-before.json", root / "source-after.json",
+                root / "collection/nodes.json"]
+    for folder in sorted(root.glob("worker-*")):
+        selected.extend(folder / name for name in ("assigned.json", "nodes.json", "pytest.log"))
+    files = []
+    for path in selected:
+        if not path.is_file():
+            continue
+        relative = path.relative_to(root)
+        original = path.read_bytes()
+        if path.suffix == ".json":
+            data = (json.dumps(public_json(read_json(path)), ensure_ascii=False, indent=2,
+                               allow_nan=False) + "\n").encode()
+        else:
+            relative = relative.with_suffix(".txt")
+            data = public_json(original.decode()).encode()
+        immutable_write(output / root.name / relative, data)
+        files.append({"path": str(relative), "original_sha256": sha256(original),
+                      "exported_sha256": sha256(data), "byte_identical": original == data,
+                      "identity": "public_projection_not_byte_original"})
+    write_json(output / root.name / "export-receipt.json", {
+        "synthetic_only": True, "identity": "software_pytest_execution_not_model_or_scientific_validation",
+        "source_run": root.name, "outcome_counts": summary["outcome_counts"],
+        "all_passed": summary["all_passed"], "verification_ok": summary["verification_ok"],
+        "coverage": summary["coverage"], "code_unchanged": summary["code_unchanged"], "files": files,
+    })
+
+
 def inventory(args):
     files = []
     for path in sorted(args.output.rglob("*")):
@@ -165,12 +321,24 @@ def main():
                         default=Path(".local/month-report-review-20261210/assessment/current-month.md"))
     parser.add_argument("--diagnostic-root", type=Path, default=Path(".local/monthly-report-v3/diagnostic-01"))
     parser.add_argument("--inventory-only", action="store_true")
+    parser.add_argument("--run-root", type=Path, action="append", default=[],
+                        help="Export a completed synthetic run; repeat for distinct frozen runs")
+    parser.add_argument("--measurement-root", type=Path, action="append", default=[],
+                        help="Export synthetic browser/performance receipts and images, excluding workspaces")
+    parser.add_argument("--pytest-root", type=Path, action="append", default=[],
+                        help="Export complete shard receipts, exact node inventories and public log projections")
     parser.add_argument("--assessment", type=Path,
                         help="Requirement-to-status/evidence map; statuses remain reported claims requiring review")
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
-    if not args.inventory_only:
+    if not args.inventory_only and not args.run_root and not args.measurement_root and not args.pytest_root:
         export_historical(args)
+    for root in args.run_root:
+        export_run(root, args.output)
+    for root in args.measurement_root:
+        export_measurements(root, args.output)
+    for root in args.pytest_root:
+        export_pytest(root, args.output)
     inventory(args)
 
 

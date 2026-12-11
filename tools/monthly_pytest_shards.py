@@ -28,7 +28,7 @@ def write(path, value):
 
 def snapshot(root):
     files = {}
-    for folder in ("src", "tests"):
+    for folder in ("src", "tests", "tools"):
         for path in sorted((root / folder).rglob("*")):
             if not path.is_file() or any(part in {"__pycache__", ".pytest_cache"} for part in path.parts) or path.suffix == ".pyc":
                 continue

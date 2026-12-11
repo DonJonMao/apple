@@ -149,9 +149,39 @@ def response_structure(payload, response):
     return {"json_object": True, "schema_valid": True}
 
 
-def reserve_requests(ledger, mode, entries, batch):
+def _validate_additional_formal_authorization(value):
+    quantities = {"authorized_batch": 3, "additional_report_requests": 18,
+                  "maximum_additional_repairs_per_report": 1, "report_model_seconds": 120}
+    if (not isinstance(value, dict)
+            or value.get("version") != "monthly-v3-additional-formal-budget-1"
+            or value.get("authorization_source") != "explicit_user_instruction"
+            or any(type(value.get(key)) is not int or value[key] != expected for key, expected in quantities.items())
+            or not isinstance(value.get("user_instruction"), str)
+            or not value["user_instruction"].strip()):
+        raise ValueError("An explicit instruction for exactly one additional 18-report batch is required")
+
+
+def additional_formal_authorization(path):
+    """Read an explicit extra-batch instruction; the default v3 cap stays two.
+
+    The operator must obtain actual user authorization before creating this
+    receipt or using it. A file is an audit record, not permission by itself.
+    """
+    if path is None:
+        return None
+    raw = path.read_bytes()
+    value = json.loads(raw)
+    _validate_additional_formal_authorization(value)
+    return {**value, "authorization_receipt_sha256": hashlib.sha256(raw).hexdigest()}
+
+
+def reserve_requests(ledger, mode, entries, batch, *, additional_authorization=None):
     if mode == "facts":
         return
+    if additional_authorization is not None:
+        _validate_additional_formal_authorization(additional_authorization)
+        if mode != "formal" or batch != 3:
+            raise ValueError("An additional authorization applies only to the complete third formal batch")
     ledger.parent.mkdir(parents=True, exist_ok=True)
     with ledger.open("a+", encoding="utf-8") as stream:
         fcntl.flock(stream, fcntl.LOCK_EX)
@@ -162,12 +192,21 @@ def reserve_requests(ledger, mode, entries, batch):
         if mode == "diagnostic" and sum(row["mode"] == mode for row in old) + len(entries) > 12:
             raise ValueError("The v3 budget permits at most 12 diagnostic report requests")
         if mode == "formal":
-            if batch not in (1, 2):
+            extra = batch == 3 and additional_authorization is not None
+            if batch not in (1, 2) and not extra:
                 raise ValueError("The v3 budget permits formal batches 1 and 2 only")
             if any(row["mode"] == mode and row["batch"] == batch for row in old):
                 raise ValueError("A formal batch has already been reserved; results cannot be overwritten")
-            if len(entries) != 18 or sum(row["mode"] == mode for row in old) + 18 > 36:
+            count = sum(row["mode"] == mode for row in old)
+            if extra and (count != 36 or {row["batch"] for row in old if row["mode"] == mode} != {1, 2}):
+                raise ValueError("The additional batch follows two complete original reservations")
+            if len(entries) != 18 or count + 18 > (54 if extra else 36):
                 raise ValueError("A formal batch is exactly 18 requests; at most two whole batches")
+            if extra:
+                expected = {(case, repeat) for case in CASES for repeat in (1, 2)}
+                if len(set(entries)) != 18 or set(entries) != expected:
+                    raise ValueError("The additional batch must retain the complete original matrix")
+                value["additional_formal_authorization"] = additional_authorization
         old.extend({"mode": mode, "case": case, "repeat": repeat, "batch": batch,
                     "reserved_at": stamp()} for case, repeat in entries)
         stream.seek(0)
@@ -260,40 +299,61 @@ def main():
     parser.add_argument("--format", choices=("json", "schema", "selection"),
                         help="Explicit client format; omitted preserves the configured format")
     parser.add_argument("--ledger", type=Path, default=Path(".local/monthly-report-v3/model-budget.json"))
+    parser.add_argument("--additional-formal-authorization", type=Path,
+                        help="Audit receipt of an actual user instruction for batch 3 only; default cap remains two")
+    parser.add_argument("--first-formal-ui", action="store_true",
+                        help="Use the real isolated UI for M01-1 within the same complete formal reservation")
+    parser.add_argument("--ui-width", type=int, default=1440)
     parser.add_argument("--sources", type=Path, default=Path("/dev/shm/healthzip-muscle-judgment-run/public-sources"))
     args = parser.parse_args()
     if args.output.exists():
         raise FileExistsError("Use a fresh output directory; frozen receipts cannot be overwritten")
     if args.mode == "formal" and args.cases:
         raise ValueError("Formal verification always runs the whole fixed nine-case matrix")
+    if args.first_formal_ui and args.mode != "formal":
+        raise ValueError("--first-formal-ui applies only to a complete formal batch")
     selected = args.cases or list(CASES)
     repeats = 2 if args.mode == "formal" else 1
     entries = [(case, repeat) for case in selected for repeat in range(1, repeats + 1)]
     if args.schema and args.format not in (None, "schema"):
         raise ValueError("--schema cannot be combined with another --format")
+    authorization = additional_formal_authorization(args.additional_formal_authorization)
+    if authorization is not None and (args.mode != "formal" or args.batch != 3):
+        raise ValueError("An additional authorization applies only to the complete third formal batch")
     config = configured_loopback(schema=args.schema, response_format=args.format) if args.mode != "facts" else None
-    reserve_requests(args.ledger, args.mode, entries, args.batch)
+    reserve_requests(args.ledger, args.mode, entries, args.batch, additional_authorization=authorization)
     args.output.mkdir(parents=True)
     result = {"version": VERSION, "synthetic_only": True, "mode": args.mode, "batch": args.batch,
               "started_at": stamp(), "code_commit": subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip(),
               "tracked_worktree": subprocess.check_output(["git", "diff", "--stat"], text=True),
               "source_tree_sha256": source_tree_digest(),
               "matrix": [{"case": case, "repeat": repeat} for case, repeat in entries],
+              "first_formal_ui": args.first_formal_ui,
               "budgets": {"report_model_seconds": min(config.timeout_seconds, 120) if config else None,
                           "additional_repairs_per_report": 1, "diagnostic_reports_total": 12,
-                          "formal_reports_per_batch": 18, "formal_batches_total": 2},
+                          "formal_reports_per_batch": 18, "formal_batches_total": 3 if authorization else 2,
+                          "original_formal_batches_total": 2, "additional_authorization": authorization},
               "results": []}
     write_json(args.output / "manifest.json", result)
     for case, repeat in entries:
         folder = args.output / f"{case}-{repeat}"
         try:
-            receipt = generate_case(folder, case, repeat, config, args.sources)
+            if args.first_formal_ui and (case, repeat) == ("M01", 1):
+                from tools.monthly_report_v3_real_browser import generate_formal_ui_case
+
+                receipt = generate_formal_ui_case(folder, config, args.sources, args.ledger,
+                                                  args.batch, width=args.ui_width)
+            else:
+                receipt = generate_case(folder, case, repeat, config, args.sources)
         except Exception as exc:
+            folder.mkdir(exist_ok=True)
             attempts = [json.loads(path.read_text(encoding="utf-8")) for path in sorted(folder.glob("attempt-*.json"))]
             message = str(exc)
             if config and config.api_key:
                 message = message.replace(config.api_key, "[redacted]")
-            receipt = {"case": case, "repeat": repeat, "error_type": type(exc).__name__,
+            saved = folder / "receipt.json"
+            frozen = json.loads(saved.read_text(encoding="utf-8")) if saved.is_file() else {}
+            receipt = {**frozen, "case": case, "repeat": repeat, "error_type": type(exc).__name__,
                        "error": message, "calls": attempts, "actual_call_count": len(attempts),
                        "acceptance_complete": False}
             write_json(folder / "generation-error.json", receipt)

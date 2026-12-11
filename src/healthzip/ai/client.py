@@ -13,9 +13,11 @@ import math
 import os
 import re
 from dataclasses import dataclass
+from ipaddress import ip_address
 from typing import Any, Optional
 from urllib.error import HTTPError, URLError
-from urllib.request import Request, urlopen
+from urllib.parse import urlsplit
+from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_opener
 
 from .consent import NetworkPermission, network_allowed
 
@@ -75,6 +77,25 @@ def _endpoint(base: str) -> str:
     if value.endswith("/v1"):
         return value + "/chat/completions"
     return value + "/v1/chat/completions"
+
+
+class _NoRedirect(HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        # The configured endpoint bounds where credentials and evidence go.
+        return None
+
+
+def urlopen(request, timeout):
+    """Keep the replaceable transport seam and route local endpoints directly."""
+    handlers = [_NoRedirect()]
+    host = urlsplit(request.full_url).hostname
+    try:
+        loopback = host == "localhost" or ip_address(host).is_loopback
+    except ValueError:
+        loopback = False
+    if loopback:
+        handlers.append(ProxyHandler({}))
+    return build_opener(*handlers).open(request, timeout=timeout)
 
 
 def _network_metric_card(card: dict[str, Any]) -> dict[str, Any]:

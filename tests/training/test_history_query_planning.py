@@ -90,22 +90,34 @@ def test_window_lookup_resolves_all_visible_revisions_before_membership(service,
 @pytest.mark.parametrize("choice", ["keep_current", "apply_proposed"])
 def test_scoped_replay_preserves_conflicts_session_tombstone_and_undo(service, summary, choice):
     history = service.history_summary_as_of if summary else service.history_as_of
+
+    def same_full_history(cutoff):
+        if not summary:
+            window = bounds()
+            full = service.events_as_of(cutoff_time=cutoff, **window)
+            assert history(cutoff_time=cutoff, **window) == history(cutoff_time=cutoff, **window, _events=full)
+
     recent = (datetime.now(timezone.utc) - timedelta(days=1)).isoformat()
     session, _, row = add_session(service, recent)
     conflict = service.edit_set(row["id"], {"reps": 8}, base_revision=0)
     conflicting_cutoff = datetime.now(timezone.utc).isoformat()
     assert history(cutoff_time=conflicting_cutoff, **bounds())[0]["conflicted"]
+    same_full_history(conflicting_cutoff)
     service.resolve_conflict(conflict["conflict_id"], choice=choice)
     resolved_cutoff = datetime.now(timezone.utc).isoformat()
     assert not history(cutoff_time=resolved_cutoff, **bounds())[0]["conflicted"]
+    same_full_history(resolved_cutoff)
     deleted = service.delete_session(session["id"], base_revision=service.get_session(session["id"])["revision"])
     assert history(cutoff_time=datetime.now(timezone.utc).isoformat(), **bounds()) == []
+    same_full_history(datetime.now(timezone.utc).isoformat())
     assert history(cutoff_time=conflicting_cutoff, **bounds())[0]["conflicted"]
     service.undo_event(deleted["event_id"], base_revision=service.get_session(session["id"])["revision"])
     assert history(cutoff_time=datetime.now(timezone.utc).isoformat(), **bounds())[0]["set_uuid"] == row["set_uuid"]
+    same_full_history(datetime.now(timezone.utc).isoformat())
 
 
-def test_summary_does_not_decode_duplicate_results_or_change_stored_events(service, monkeypatch):
+@pytest.mark.parametrize("projection", ["_summary_projection", "_replay_only"])
+def test_projection_does_not_decode_duplicate_results_or_change_stored_events(service, monkeypatch, projection):
     recent = (datetime.now(timezone.utc) - timedelta(days=1)).isoformat()
     _, _, row = add_session(service, recent, template=True)
     conflict = service.edit_set(row["id"], {"reps": 8}, base_revision=0)
@@ -123,7 +135,7 @@ def test_summary_does_not_decode_duplicate_results_or_change_stored_events(servi
         return original(value)
 
     monkeypatch.setattr(service_module, "_decode", counted)
-    projected = service.events_as_of(cutoff_time=cutoff, **bounds(), _summary_projection=True)
+    projected = service.events_as_of(cutoff_time=cutoff, **bounds(), **{projection: True})
     duplicates = [e for e in full if e["status"] == "applied" and e["result_json"] == e["after_json"]]
     assert duplicates
     assert all(decoded_results[e["event_id"]] is None for e in duplicates)
@@ -131,6 +143,12 @@ def test_summary_does_not_decode_duplicate_results_or_change_stored_events(servi
     assert next(e for e in projected if e["status"] == "conflicted")["result"]["conflict_id"] == conflict["conflict_id"]
     assert [e["event_id"] for e in projected] == [e["event_id"] for e in full]
     assert [dict(r) for r in service.conn.execute("SELECT * FROM training_event ORDER BY rowid")] == stored
+    if projection == "_replay_only":
+        # Only the redundant private result is omitted; replayed complete
+        # records and session objects retain every value and version.
+        assert service.history_as_of(cutoff_time=cutoff, _events=projected) == service.history_as_of(cutoff_time=cutoff, _events=full)
+        assert service.session_as_of(row["session_id"], cutoff_time=cutoff, _events=projected) == service.session_as_of(
+            row["session_id"], cutoff_time=cutoff, _events=full)
 
 
 def test_session_start_outside_window_cannot_hide_cross_window_completion(service):

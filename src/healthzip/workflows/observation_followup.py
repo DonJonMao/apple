@@ -2,11 +2,12 @@
 from __future__ import annotations
 
 import json
+from collections import Counter
 from copy import deepcopy
 
 from healthzip.science.contracts import canonical_hash, instant
 
-INDEX_VERSION = "report-observation-index-1"
+INDEX_VERSION = "report-observation-index-2"
 _PAGE_SIZE = 64
 
 
@@ -23,11 +24,19 @@ def _goal_domains(attribution):
                    and item.get("domain") not in (None, "unspecified")}, key=str)
 
 
+def _observed_end(scope):
+    """Keep the evidence horizon separate from the later visibility cutoff."""
+    cutoff = scope.get("cutoff_time")
+    end = scope.get("observed_end") or scope.get("period_end") or cutoff
+    return min((value for value in (end, cutoff) if value), key=instant, default=None)
+
+
 def observation_entry_index(entry, reference=None, *, fallback_context=None, action_count=None):
     """Small immutable eligibility metadata, never a second observation store."""
     scope = entry.get("scope") or {}
     context = scope.get("observation_context", fallback_context)
     return {"target_id": entry.get("target_id"), "cutoff_time": scope.get("cutoff_time"),
+            "observed_end": _observed_end(scope),
             "timezone": scope.get("timezone"), "outcomes": sorted(entry.get("outcomes") or ()),
             "goal_domains": [list(item) for item in _goal_domains(entry.get("attribution"))],
             "context_fingerprint": canonical_hash(context) if context is not None else None,
@@ -43,8 +52,10 @@ def report_observation_index(entries, references):
 
 def _compatible(index, case):
     when = index.get("cutoff_time")
+    observed_end, current_end = index.get("observed_end") or when, _observed_end(case["scope"])
     return bool(index.get("action_count") and index.get("target_id") == case["target_id"] and when
                 and instant(when) < instant(case["scope"]["cutoff_time"])
+                and observed_end and current_end and instant(observed_end) <= instant(current_end)
                 and (not index.get("available_at") or instant(index["available_at"]) <= instant(case["scope"]["cutoff_time"]))
                 and (case["scope"]["kind"] != "pretraining" or not index.get("report_created_at")
                      or instant(index["report_created_at"]) <= instant(case["scope"]["cutoff_time"]))
@@ -52,6 +63,12 @@ def _compatible(index, case):
                 and index.get("outcomes") == sorted(case.get("outcomes") or ())
                 and index.get("goal_domains") == [list(item) for item in _goal_domains(case.get("attribution"))]
                 and index.get("context_fingerprint") == canonical_hash(case["scope"]["observation_context"]))
+
+
+def _candidate_rank(index):
+    # Equal business/cutoff identities keep the existing newest-row tie order.
+    # Publication time remains a separate pretraining visibility gate.
+    return instant(index.get("observed_end") or index["cutoff_time"]), instant(index["cutoff_time"])
 
 
 def _legacy_report_indexes(repo, identity, *, user_id="local"):
@@ -160,6 +177,26 @@ def _read_selected(repo, kind, identity, index, *, user_id="local"):
     return read_muscle_judgment(repo, header, index["target_id"])
 
 
+def _prior_higher_record(earlier, current, latest):
+    """Retain a still-valid original as context, never a recovery threshold."""
+    live = {(point["id"], point["revision"]): point for point in current}
+    sessions = Counter(point["session_id"] for point in current)
+    fields = ("exercise_id", "set_position", "condition", "load", "load_unit", "load_basis", "mode", "unit",
+              "exercise_position", "prior_completed_work_sets", "rir", "rir_interval", "rest_seconds")
+    candidates = [point for point in earlier if (point["id"], point["revision"]) in live
+                  and point.get("comparison_eligible") and point.get("value") is not None
+                  and live[point["id"], point["revision"]].get("comparison_eligible")
+                  and point["value"] > latest["value"] and point["session_id"] != latest["session_id"]
+                  and sessions[point["session_id"]] == sessions[latest["session_id"]] == 1
+                  and instant(point["occurred_at"]) < instant(latest["occurred_at"])
+                  and all(point.get(field) == latest.get(field) for field in fields)]
+    if not candidates:
+        return None
+    point = max(candidates, key=lambda item: (item["value"], instant(item["occurred_at"]), item["id"]))
+    return {key: point.get(key) for key in ("id", "revision", "date", "occurred_at", "value", "unit", "session_id",
+                                          *fields)}
+
+
 def bind_observation_followups(repo, cases, *, selection=None, context_id=None, user_id="local"):
     from healthzip.analytics.report_observations import bind_action_plan
 
@@ -175,8 +212,10 @@ def bind_observation_followups(repo, cases, *, selection=None, context_id=None, 
     def consider(kind, candidates):
         for identity, index in candidates:
             for number, case in by_target.get(index.get("target_id"), ()):
-                if _compatible(index, case) and (number not in prior or
-                        instant(index["cutoff_time"]) > instant(prior[number][2]["cutoff_time"])):
+                # Selecting an older report month later must not displace an
+                # observation with a more recent business/evidence horizon.
+                # For the same horizon, later-visible revisions remain useful.
+                if _compatible(index, case) and (number not in prior or _candidate_rank(index) > _candidate_rank(prior[number][2])):
                     prior[number] = kind, identity, index
 
     consider("report", _report_candidates(repo, user_id=user_id))
@@ -231,6 +270,10 @@ def bind_observation_followups(repo, cases, *, selection=None, context_id=None, 
                 action["followup"] = {"record_ids": [p["id"] for p in new], "from_date": original["baseline"]["date"],
                                        "to_date": last["date"], "before": comparison_base["value"],
                                        "after": last["value"], "first_new_ref": first["id"]}
+                if action["status"] == "observed_level":
+                    higher = _prior_higher_record(earlier, fact["points"], last)
+                    if higher:
+                        action["followup"]["prior_higher_record"] = higher
             else:
                 same_exercise = any(f["exercise_id"] == original["exercise_id"] for f in case.get("descriptive_facts", ()))
                 action["status"] = "awaiting_observation" if fact or not same_exercise else "incompatible_conditions"

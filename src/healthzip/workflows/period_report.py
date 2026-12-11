@@ -38,7 +38,7 @@ BODY = ("STATE-SLEEP-MAIN", "STATE-SLEEP-24H", "STATE-SLEEP-COVERAGE", "STATE-SL
         "ENERGY-RECORD-COVERAGE", "ENERGY-IDENTIFIABILITY")
 
 
-REPORT_VERSION = "joint-period-report-4.14.1"
+REPORT_VERSION = "joint-period-report-4.15.0"
 DAY_REPORT_VERSION = "joint-period-report-4.12.0"
 
 
@@ -494,10 +494,9 @@ def load_report(repo, report_id, *, include_details=False):
         raise ValueError("joint_report_not_found")
     saved = json.loads(row[0])
     if saved.get("storage_format") in {"frozen-report-references-1", "frozen-report-references-2"}:
-        from .report_objects import read_content, read_reading
+        from .report_objects import read_content, read_reading, report_metadata
         content = (read_content if include_details else read_reading)(repo, saved)
-        metadata = {key: value for key, value in saved.items() if key not in {"storage_format", "content_ref", "reading_ref", "content_decoder"}}
-        return {**content, **metadata, "markdown": row[1]}
+        return {**content, **report_metadata(saved), "markdown": row[1]}
     return {**saved, "markdown": row[1]}
 
 
