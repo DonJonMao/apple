@@ -52,20 +52,20 @@ def _compatible(index, case):
                 and index.get("context_fingerprint") == canonical_hash(case["scope"]["observation_context"]))
 
 
-def _legacy_report_indexes(repo, identity):
+def _legacy_report_indexes(repo, identity, *, user_id="local"):
     """Project only header eligibility fields, resolving old references in SQL.
 
     JSON1 visits legacy bytes without sending their full trajectories, Markdown
     or source text to Python. An old report is never rewritten to add an index.
     """
     rows = repo.rows("""WITH header AS (
-        SELECT COALESCE(reading.payload_json, content.payload_json, report.payload_json) AS payload
+        SELECT COALESCE(reading.payload_json, content.payload_json, report.payload_json) AS payload,report.user_id
         FROM joint_period_report AS report
         LEFT JOIN report_content_object AS reading ON reading.user_id=report.user_id
           AND reading.object_id=json_extract(report.payload_json,'$.reading_ref')
         LEFT JOIN report_content_object AS content ON content.user_id=report.user_id
           AND content.object_id=json_extract(report.payload_json,'$.content_ref')
-        WHERE report.user_id='local' AND report.report_id=?
+        WHERE report.user_id=? AND report.report_id=?
     ), members AS (
         SELECT header.payload AS header_payload,
           CASE WHEN json_type(member.value,'$.target_id') IS NOT NULL
@@ -73,7 +73,7 @@ def _legacy_report_indexes(repo, identity):
           COALESCE(json_extract(member.value,'$.details_ref'),
             CASE WHEN json_extract(member.value,'$."$frozen_object"') IS NOT NULL THEN member.value END) AS reference
         FROM header, json_each(header.payload,'$.muscle_judgments') AS member
-        LEFT JOIN report_content_object AS original ON original.user_id='local'
+        LEFT JOIN report_content_object AS original ON original.user_id=header.user_id
           AND original.object_id=json_extract(member.value,'$."$frozen_object"')
     ) SELECT json_extract(entry,'$.target_id') AS target_id,
         json_extract(entry,'$.scope') AS scope, json_extract(entry,'$.outcomes') AS outcomes,
@@ -82,7 +82,7 @@ def _legacy_report_indexes(repo, identity):
         COALESCE(json_extract(header_payload,'$.multi_period.window.source_filter'),
                  json_extract(header_payload,'$.reading_view.window.source_filter')) AS source_filter,
         json_extract(header_payload,'$.declaration.context_id') AS context_id
-      FROM members WHERE json_array_length(entry,'$.observation_actions')>0""", (identity,))
+      FROM members WHERE json_array_length(entry,'$.observation_actions')>0""", (user_id, identity))
     for row in rows:
         entry = {"target_id": row["target_id"], "scope": json.loads(row["scope"] or "{}"),
                  "outcomes": json.loads(row["outcomes"] or "[]"),
@@ -93,20 +93,20 @@ def _legacy_report_indexes(repo, identity):
                                       fallback_context=fallback, action_count=row["action_count"])
 
 
-def _report_candidates(repo):
+def _report_candidates(repo, *, user_id="local"):
     cursor = repo.conn.execute("SELECT report_id,json_extract(payload_json,'$.observation_index') AS observation_index "
-        "FROM joint_period_report WHERE user_id='local' AND json_valid(payload_json) "
-        "AND json_extract(payload_json,'$.period') IN ('week','month') ORDER BY rowid DESC")
+        "FROM joint_period_report WHERE user_id=? AND json_valid(payload_json) "
+        "AND json_extract(payload_json,'$.period') IN ('week','month') ORDER BY rowid DESC", (user_id,))
     while batch := cursor.fetchmany(_PAGE_SIZE):
         for row in batch:
             index = json.loads(row["observation_index"]) if row["observation_index"] else None
             entries = (index["entries"] if index and index.get("version") == INDEX_VERSION else
-                       _legacy_report_indexes(repo, row["report_id"]))
+                       _legacy_report_indexes(repo, row["report_id"], user_id=user_id))
             for entry in entries:
                 yield row["report_id"], entry
 
 
-def _session_candidates(repo, cases):
+def _session_candidates(repo, cases, *, user_id="local"):
     """Read eligible pretraining headers without the historical global top 12."""
     from healthzip.training.session_review import _ISSUE, _KIND
 
@@ -117,10 +117,12 @@ def _session_candidates(repo, cases):
         json_extract(member.value,'$.attribution') AS attribution,
         json_array_length(member.value,'$.observation_actions') AS action_count
         FROM training_event AS event,json_each(event.result_json,'$.review.muscle_judgments') AS member
-        WHERE event.user_id='local' AND event.entity_type=? AND event.action=? AND event.status='applied'
+        WHERE event.user_id=? AND event.entity_type=? AND event.action=? AND event.status='applied'
+          AND json_extract(event.result_json,'$.status')='ready'
           AND julianday(event.recorded_at)<=julianday(?)+0.001/86400
+          AND json_extract(member.value,'$.target_id') IN (SELECT value FROM json_each(?))
           AND json_array_length(member.value,'$.observation_actions')>0
-        ORDER BY event.rowid DESC""", (_KIND, _ISSUE, cutoff))
+        ORDER BY event.rowid DESC""", (user_id, _KIND, _ISSUE, cutoff, json.dumps(sorted({c["target_id"] for c in cases}))))
     while batch := cursor.fetchmany(_PAGE_SIZE):
         for row in batch:
             if instant(row["recorded_at"]) > instant(cutoff):
@@ -132,23 +134,29 @@ def _session_candidates(repo, cases):
                                      "available_at": row["recorded_at"], "member_index": row["member_index"]}
 
 
-def _read_selected(repo, kind, identity, index):
+def _read_selected(repo, kind, identity, index, *, user_id="local"):
     from .report_objects import read_muscle_judgment
 
     if kind == "pretraining":
-        row = repo.one("SELECT json_extract(result_json,?) FROM training_event WHERE user_id='local' AND event_id=?",
-                       (f"$.review.muscle_judgments[{int(index['member_index'])}]", identity))
-        return json.loads(row[0]) if row and row[0] else None
+        from healthzip.training.session_review import read_judgment_member
+
+        return read_judgment_member(repo, identity, index["target_id"], user_id=user_id)
     if index.get("details_ref"):
         header = {"muscle_judgments": [{"target_id": index["target_id"], "details_ref": index["details_ref"]}]}
     else:
         from .report_catalog import _report_header
 
-        header = _report_header(repo, identity, "local")
+        header = _report_header(repo, identity, user_id)
+    if user_id != "local":
+        from .report_objects import read_object
+
+        member = next((entry for entry in header.get("muscle_judgments", ())
+                       if entry.get("target_id") == index["target_id"]), None)
+        return read_object(repo, member["details_ref"], user_id=user_id) if member and member.get("details_ref") else member
     return read_muscle_judgment(repo, header, index["target_id"])
 
 
-def bind_observation_followups(repo, cases, *, selection=None, context_id=None):
+def bind_observation_followups(repo, cases, *, selection=None, context_id=None, user_id="local"):
     from healthzip.analytics.report_observations import bind_action_plan
 
     if not cases:
@@ -167,14 +175,14 @@ def bind_observation_followups(repo, cases, *, selection=None, context_id=None):
                         instant(index["cutoff_time"]) > instant(prior[number][2]["cutoff_time"])):
                     prior[number] = kind, identity, index
 
-    consider("report", _report_candidates(repo))
+    consider("report", _report_candidates(repo, user_id=user_id))
     if any(case["scope"]["kind"] == "pretraining" for case in cases):
-        consider("pretraining", _session_candidates(repo, cases))
+        consider("pretraining", _session_candidates(repo, cases, user_id=user_id))
     for number, case in enumerate(cases):
         if number not in prior:
             continue
         kind, identity, index = prior[number]
-        previous = _read_selected(repo, kind, identity, index)
+        previous = _read_selected(repo, kind, identity, index, user_id=user_id)
         if previous is None:
             continue
         when = index["cutoff_time"]
@@ -185,6 +193,8 @@ def bind_observation_followups(repo, cases, *, selection=None, context_id=None):
             fact = facts.get(key)
             action = deepcopy(current.get(key) or original)
             action.pop("followup", None)
+            action.pop("baseline_revision_change", None)
+            action.pop("followup_condition_changes", None)
             bind_action_plan(action, case.get("plan") or [])
             action["prior_observation"] = {"source_id": identity, "cutoff_time": when,
                                            "id": original["id"], "baseline": original["baseline"]}
@@ -192,20 +202,38 @@ def bind_observation_followups(repo, cases, *, selection=None, context_id=None):
             known = {(p["id"], p["revision"]) for p in earlier}
             anchor = next((p for p in earlier if p["id"] == original["baseline"]["id"]), None)
             baseline_time = anchor["occurred_at"] if anchor else original["baseline"]["date"] + "T23:59:59+00:00"
+            revised = next((p for p in (fact or {}).get("points", ())
+                            if p["id"] == original["baseline"]["id"]
+                            and p["revision"] != original["baseline"]["revision"]), None)
+            comparison_base = original["baseline"]
+            baseline_present = any(p["id"] == original["baseline"]["id"] for p in (fact or {}).get("points", ()))
+            if revised:
+                comparison_base = {k: revised.get(k) for k in ("id", "revision", "date", "value", "unit", "session_id",
+                                                            "exercise_position", "prior_completed_work_sets", "rir", "rir_interval", "rest_seconds")}
+                action["baseline_revision_change"] = {"previous": original["baseline"], "current": comparison_base}
             new = [p for p in (fact or {}).get("points", ()) if (p["id"], p["revision"]) not in known
                    and instant(p["occurred_at"]) > instant(baseline_time)
                    and p.get("comparison_eligible") and p["id"] != original["baseline"]["id"]]
-            if new:
+            if new and baseline_present:
                 first, last = new[0], new[-1]
-                delta = last["value"] - original["baseline"]["value"]
+                delta = last["value"] - comparison_base["value"]
                 action["status"] = "observed_rise" if delta > 0 else "observed_fall" if delta < 0 else "observed_level"
+                changed_conditions = [field for field in ("exercise_position", "prior_completed_work_sets", "rir", "rir_interval", "rest_seconds")
+                                      if comparison_base.get(field) is not None and any(p.get(field) is not None
+                                          and comparison_base[field] != p[field] for p in new)]
+                if changed_conditions:
+                    action["status"] = "observed_under_changed_conditions"
+                    action["followup_condition_changes"] = changed_conditions
                 action["followup"] = {"record_ids": [p["id"] for p in new], "from_date": original["baseline"]["date"],
-                                       "to_date": last["date"], "before": original["baseline"]["value"],
+                                       "to_date": last["date"], "before": comparison_base["value"],
                                        "after": last["value"], "first_new_ref": first["id"]}
             else:
                 same_exercise = any(f["exercise_id"] == original["exercise_id"] for f in case.get("descriptive_facts", ()))
                 action["status"] = "awaiting_observation" if fact or not same_exercise else "incompatible_conditions"
-                action["baseline"] = original["baseline"]
+                if not baseline_present and (fact or (not same_exercise and case["scope"]["kind"] != "pretraining")):
+                    action["status"] = "baseline_not_in_current_evidence"
+                else:
+                    action["baseline"] = comparison_base
             current[key] = action
         case["observation_actions"] = list(current.values())
 

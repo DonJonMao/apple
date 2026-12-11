@@ -1,0 +1,100 @@
+{
+  "start_sha": "bad9074cddd4e7348bc4b6abcca50a267439b2bc",
+  "measured_code": "uncommitted revision worktree, model disabled",
+  "knowledge_fixture": "fresh local source and theory stores",
+  "command": "PYTHONPATH=src:. python tools/original_design_million_atomic.py --synthetic <verified synthetic-1000000 SQLite> --knowledge-root <fresh local lookup stores> --output <isolated output>",
+  "fixture": "synthetic-1000000",
+  "cutoff": "2026-11-22T00:00:00+08:00",
+  "inputs": {
+    "health_sample": 1000001,
+    "actual_work_groups": 10000
+  },
+  "initial": {
+    "joint_period_report": 0,
+    "analysis_run": 0,
+    "workflow_run": 0,
+    "report_content_object": 0
+  },
+  "progress": [
+    [
+      "读取本期事实",
+      0.033
+    ],
+    [
+      "比较多期实际记录",
+      47.837
+    ],
+    [
+      "分析本期实际问题与适用说明",
+      184.143
+    ],
+    [
+      "整理可追溯报告",
+      210.292
+    ],
+    [
+      "保存冻结版本",
+      212.327
+    ],
+    [
+      "读取本期事实",
+      0.014
+    ],
+    [
+      "比较多期实际记录",
+      51.103
+    ],
+    [
+      "分析本期实际问题与适用说明",
+      202.349
+    ],
+    [
+      "整理可追溯报告",
+      203.823
+    ],
+    [
+      "保存冻结版本",
+      205.488
+    ]
+  ],
+  "trigger_failure": "synthetic mid-member insert failure",
+  "after_rollback": {
+    "joint_period_report": 0,
+    "analysis_run": 0,
+    "workflow_run": 0,
+    "report_content_object": 0
+  },
+  "after_retry": {
+    "joint_period_report": 1,
+    "analysis_run": 1,
+    "workflow_run": 0,
+    "report_content_object": 33458
+  },
+  "verified_originals": {
+    "strength": {
+      "series_id": "028e14d6dd1251d332cd1a56c5182f6d0a593e7d86c8a098b0b98e15105c0af1",
+      "ref": "c97dde1b-dee6-5e31-bda0-506b3f3e435e",
+      "source_revision_id": null,
+      "date": "2026-11-20"
+    },
+    "body": {
+      "series_id": "d56881247b4a0b993bb702bee95010d77b6e3ae5e6bab7094f4903f6d6d0689d",
+      "ref": "health_sample:303003",
+      "source_revision_id": 303003,
+      "date": "2026-06-01"
+    }
+  },
+  "report_id": "a55a9d4bf19bbf26b3642205fcdfb112eb3f3d5a395d795867a670ff7ed3ceec",
+  "markdown_sha256": "910db31dfa6c1b989e6724006b095a04b5e6a5e70156d5be943067670aedb835",
+  "markdown_bytes": 6390240,
+  "parts": {
+    "objects": 3253,
+    "max_bytes": 7905088
+  },
+  "after_reads": {
+    "joint_period_report": 1,
+    "analysis_run": 1,
+    "workflow_run": 0,
+    "report_content_object": 33458
+  }
+}

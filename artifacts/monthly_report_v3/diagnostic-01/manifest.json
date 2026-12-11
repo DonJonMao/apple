@@ -1,0 +1,68 @@
+{
+  "version": "monthly-report-v3-fixture-1",
+  "synthetic_only": true,
+  "mode": "diagnostic",
+  "batch": 1,
+  "started_at": "2026-12-11T02:19:28.461945+00:00",
+  "code_commit": "499c2db9347be0dff86393548679004b0784f6dd",
+  "source_tree_sha256": "b45925ba0960a3a3fe92d16c4ba4d8fa5021047028cacb339b736f5950bbbb05",
+  "matrix": [
+    {
+      "case": "M01",
+      "repeat": 1
+    },
+    {
+      "case": "M08",
+      "repeat": 1
+    },
+    {
+      "case": "M09",
+      "repeat": 1
+    }
+  ],
+  "budgets": {
+    "report_model_seconds": 120.0,
+    "additional_repairs_per_report": 1,
+    "diagnostic_reports_total": 12,
+    "formal_reports_per_batch": 18,
+    "formal_batches_total": 2
+  },
+  "identity": "historical_pre_merge_v3_contract_diagnostic",
+  "results": [
+    {
+      "case": "M01",
+      "repeat": 1,
+      "calls": 2,
+      "status": "unavailable",
+      "reason_code": "model_response_invalid",
+      "generation_seconds": 100.436,
+      "receipt": "M01-1/receipt.json"
+    },
+    {
+      "case": "M08",
+      "repeat": 1,
+      "calls": 2,
+      "status": "unavailable",
+      "reason_code": "model_response_invalid",
+      "generation_seconds": 97.668,
+      "receipt": "M08-1/receipt.json"
+    },
+    {
+      "case": "M09",
+      "repeat": 1,
+      "calls": 2,
+      "status": "unavailable",
+      "reason_code": "model_response_invalid",
+      "generation_seconds": 92.262,
+      "receipt": "M09-1/receipt.json"
+    }
+  ],
+  "initial_report_requests": 3,
+  "real_outbound_calls": 6,
+  "first_response_publication_passes": 0,
+  "final_publication_passes": 0,
+  "final_acceptance": false,
+  "response_configuration": "json_schema:bounded; prompt 1.5.0 before selection-chain merge",
+  "code_identity_limit": "Recorded base commit plus uncommitted candidate source hash; not final merged source.",
+  "budget_usage": "These three report requests consume 3 of the 12 diagnostic requests; repairs are separately counted calls."
+}

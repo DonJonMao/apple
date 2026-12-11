@@ -3,9 +3,11 @@ import json
 
 import pytest
 
+from tests.muscle_judgment_fixture import BENCH, INCLINE
 from tests.muscle_judgment_model_fixture import expand_timeline_records
 from tests.training.muscle_judgment_evaluate import (
     FirstAttempt,
+    _fixture_checks,
     _observations,
     blind_holdout,
     reordered_prompt,
@@ -89,3 +91,18 @@ def test_compact_timeline_preserves_observation_fingerprint_with_sparse_aliases(
     assert expanded["P1"]["pre_session_sleep_minutes"] == [405]
     previous = {**case, "records": {**case["records"], "P1": {**case["records"]["P1"], **additions}}}
     assert _observations({"case": case}) == _observations({"case": previous})
+
+
+def test_reversal_fixture_reviews_independent_action_and_restoration_evidence():
+    incline_original = "restored-incline-set"
+    stage = {"entry": "pretraining", "new_incline_actual_id": incline_original}
+    packet = {"case": {"prior_judgment": {"new_records": ["P2"]}, "action_options": {
+        ref: {"applicability": "included_in_current_plan"} for ref in ("A1", "A2")}}}
+    published = {"status": "completed", "personal_refs": {
+        "P1": {"id": "bench-work", "exercise_id": BENCH}, "P2": {"id": incline_original, "exercise_id": INCLINE}},
+        "source_refs": {"M1": {}}, "change": {"statement": {"records": ["P2"]}},
+        "next_step": {"exercise": {"exercise_id": BENCH, "applicability": "included_in_current_plan"}, "action_ref": "A1",
+                      "record": ["reps", "rir"], "reason": "Compare the bench work", "reason_records": ["P1"],
+                      "reason_sources": ["M1"], "alternative_action_ref": "A2", "alternative_records": ["P2"]}}
+    checks = _fixture_checks("J07-reversal", stage, published, packet)
+    assert checks and all(checks.values())

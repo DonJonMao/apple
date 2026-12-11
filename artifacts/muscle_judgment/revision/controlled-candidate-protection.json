@@ -1,0 +1,84 @@
+{
+  "conflict": {
+    "variant": "conflict",
+    "model_calls": 1,
+    "model_numeric_options": 0,
+    "signed_state": "completed",
+    "direction": "indeterminate",
+    "action": "repeat_original_conditions",
+    "unchanged_plan": true,
+    "reason_codes": [
+      "relevant_observation_conflicted"
+    ]
+  },
+  "missing-plate-unit": {
+    "variant": "missing-plate-unit",
+    "model_calls": 1,
+    "model_numeric_options": 0,
+    "signed_state": "completed",
+    "direction": "indeterminate",
+    "action": "repeat_original_conditions",
+    "unchanged_plan": true,
+    "reason_codes": [
+      "confirmed_equipment_steps_required",
+      "explicit_equipment_step_unit_required"
+    ]
+  },
+  "no-rule": {
+    "variant": "no-rule",
+    "model_calls": 1,
+    "model_numeric_options": 0,
+    "signed_state": "completed",
+    "direction": "indeterminate",
+    "action": "repeat_original_conditions",
+    "unchanged_plan": true,
+    "reason_codes": [
+      "personal_intervention_effect_unvalidated",
+      "plan_upper_target_or_effort_or_quality_not_met",
+      "reviewed_principles_missing"
+    ]
+  },
+  "pain": {
+    "variant": "pain",
+    "model_calls": 1,
+    "model_numeric_options": 0,
+    "signed_state": "completed",
+    "direction": "indeterminate",
+    "action": "repeat_original_conditions",
+    "unchanged_plan": true,
+    "reason_codes": [
+      "candidate_applicability_restricted",
+      "pain_reported",
+      "quality_restricted"
+    ]
+  },
+  "positive": {
+    "software_only": true,
+    "status": "passed",
+    "model_calls": 1,
+    "native_option": {
+      "action": "A1",
+      "strategy": "heavier_lower_reps",
+      "load": 60.0,
+      "load_unit": "kg",
+      "reps": 8,
+      "rir": 2.0
+    },
+    "candidate_alias": "C1",
+    "same_frozen_original": true,
+    "original_plan_untouched_before_apply": true,
+    "before_revision": 1,
+    "after_revision": 2,
+    "planned": {
+      "load_unit": "kg",
+      "load_value": 60.0,
+      "reps_max": 8,
+      "reps_min": 8,
+      "rir": 2.0
+    },
+    "actual_reps": null,
+    "actual_load": null,
+    "apply_replay_same_revision": true,
+    "frozen_review_unchanged": true
+  }
+}

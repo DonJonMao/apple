@@ -7,7 +7,10 @@ import streamlit as st
 def render_observation_report(repo, report, summary, key, *, original_records=None):
     from html import escape
 
-    from healthzip.workflows.report_reading import observation_action_reading
+    from healthzip.workflows.report_reading import (
+        observation_action_reading,
+        observation_load_label,
+    )
 
     st.markdown('<span hidden data-hz-monthly-summary="observation-reading-1" data-hz-report-id="'
                 + escape(report["report_id"], quote=True) + '" data-reading-view="'
@@ -52,7 +55,7 @@ def render_observation_report(repo, report, summary, key, *, original_records=No
 
                 records = read_multi_period(repo, report, fields=("observation_summary",))["observation_summary"]["records"]
         st.dataframe([{"日期": p["date"], "动作": p["exercise"], "工作组位": p["set_position"],
-                       "负荷": f"{p['load']} {p['load_unit'] or ''}", "实际值": p["value"],
+                       "负荷": observation_load_label(p), "实际值": p["value"],
                        "自报RIR": p["rir"]} for p in records], hide_index=True, width="stretch")
     if repo is not None and summary["actions"]:
         if st.button("核对关注动作的冻结原组", key=key + ":observation_originals"):
@@ -85,3 +88,7 @@ def render_observation_report(repo, report, summary, key, *, original_records=No
         content = report["markdown"].partition("<summary>完整证据、逐组记录与计算口径</summary>")[2]
         st.markdown(content.removesuffix("</details>") if content else report["markdown"])
     st.caption("报告及导出为签发时的冻结内容；新实绩更新新的报告或练前回顾。")
+    if previous := report.get("preceding_fact_report_id"):
+        from urllib.parse import urlencode
+
+        st.link_button("查看先行保存的事实版", "?" + urlencode({"workspace": "review", "report": previous}))

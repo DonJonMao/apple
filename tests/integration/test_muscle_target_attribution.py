@@ -17,7 +17,7 @@ from healthzip.workflows.muscle_judgment_reading import workbench_reading
 from healthzip.workflows.period_report import create_report, load_report
 from healthzip.workflows.report_catalog import trajectory_detail
 from healthzip.workflows.report_objects import read_muscle_judgment
-from tests.integration.test_muscle_judgment_issuance import _new_review, _runtime
+from tests.integration.test_muscle_judgment_issuance import _SIGNED_AT, _new_review, _runtime
 from tests.integration.test_muscle_judgment_issuance import seeded as seeded
 from tests.muscle_judgment_fixture import (
     BACK,
@@ -199,7 +199,7 @@ def test_attribution_written_during_unrelated_model_call_reuses_result_on_atomic
     assert moved["set_uuid"] not in _originals(chest) and moved["set_uuid"] in _originals(shoulder)
 
 
-def test_refrozen_prior_report_identity_does_not_recompute_unchanged_target(seeded):
+def test_refrozen_prior_report_identity_invalidates_later_target_cache(seeded):
     database, knowledge, fixture = seeded
     moved = fixture["records"]["2026-11-23"][BENCH]
     earlier_cutoff = "2026-11-24T23:59:59+08:00"
@@ -217,11 +217,15 @@ def test_refrozen_prior_report_identity_does_not_recompute_unchanged_target(seed
 
     runtime = _runtime(adjudicate)
 
-    def issue(name, cutoff):
-        with closing(Repository(database)) as repo:
-            report = create_report(repo, {"cutoff_time": cutoff, "timezone": ZONE}, period="week", knowledge_root=knowledge,
-                                   judgment_request=runtime, request_id=name)
-            return report, read_muscle_judgment(repo, report, BACK)
+    def issue(name, cutoff, *, signed_at=None):
+        token = _SIGNED_AT.set(signed_at or cutoff)
+        try:
+            with closing(Repository(database)) as repo:
+                report = create_report(repo, {"cutoff_time": cutoff, "timezone": ZONE}, period="week", knowledge_root=knowledge,
+                                       judgment_request=runtime, request_id=name)
+                return report, read_muscle_judgment(repo, report, BACK)
+        finally:
+            _SIGNED_AT.reset(token)
 
     earlier, earlier_back = issue("prior-before-correction", earlier_cutoff)
     _, current_back = issue("today-before-correction", WEEK_CUTOFF)
@@ -229,28 +233,39 @@ def test_refrozen_prior_report_identity_does_not_recompute_unchanged_target(seed
     with closing(Repository(database)) as writer, training_clock("2026-11-24T13:00:00+08:00"):
         TrainingService(writer).correct_set_target_attribution(moved["set_uuid"], CHEST, SHOULDER,
             base_revision=moved["revision"], attribution_revision=0, event_id="J08-correct-earlier-target")
-    corrected_earlier, corrected_earlier_back = issue("prior-after-correction", earlier_cutoff)
+    corrected_earlier, corrected_earlier_back = issue("prior-after-correction", earlier_cutoff,
+                                                      signed_at="2026-11-25T00:00:00+08:00")
     _, corrected_current_back = issue("today-after-correction", WEEK_CUTOFF)
     assert earlier_back["evidence_digest"] == corrected_earlier_back["evidence_digest"]
     assert current_back["evidence_digest"] == corrected_current_back["evidence_digest"]
     assert corrected_current_back["prior_report_id"] == corrected_earlier["report_id"] != earlier["report_id"]
     assert corrected_current_back["audit"]["payload_sha256"] == current_back["audit"]["payload_sha256"]
-    assert corrected_current_back["audit"]["cache_hit"] and corrected_current_back["audit"]["model_calls"] == 0
-    assert calls.count("背阔肌") == 2
+    assert not corrected_current_back["audit"]["cache_hit"] and corrected_current_back["audit"]["model_calls"] == 1
+    assert calls.count("背阔肌") == 3
 
 
 def test_cited_original_outside_display_window_opens_frozen_revision(seeded):
     database, knowledge, fixture = seeded
 
     def adjudicate(_endpoint, _config, body, _timeout):
-        answer = controlled_response(body)
-        records = expand_timeline_records(json.loads(body["messages"][1]["content"])["case"])
+        packet = json.loads(body["messages"][1]["content"])
+        case = packet["case"]
+        records = expand_timeline_records(case)
         older = next(alias for alias, point in records.items() if point["relative_day"] == -39)
-        answer["sensitivity"]["records"].append(older)
+        other_series, comparison = next((alias, option) for alias, option in case["comparisons"].items()
+            if "down" in option["pattern_options"] and older in (option.get("originals") or [
+                row[0] for row in case["tracks"].get(option.get("track"), {}).get("timeline", ())]))
+        method = next(alias for source in packet["sources"].values() for alias, claim in source["method_claims"].items()
+                      if claim["topic"] == "specificity")
+        incline = next(alias for alias, label in case["exercises"].items() if label == "上斜哑铃卧推")
+        answer = controlled_response(body, action=incline)
+        weight = "representative" if "representative" in comparison["weight_options"] else "matched"
+        answer["evidence"]["exception"] = {"comparison": other_series, "pattern": "down", "weight": weight, "method": method}
         return answer
 
     with closing(Repository(database)) as repo:
         outside = _session(repo, "2026-10-21", {ROW: 9}, order=(ROW,), target=CHEST)[ROW]
+        _session(repo, "2026-10-24", {ROW: 8}, order=(ROW,), target=CHEST)
         report = create_report(repo, {"cutoff_time": WEEK_CUTOFF, "timezone": ZONE}, period="week", display_count=2,
                                knowledge_root=knowledge, judgment_request=_runtime(adjudicate),
                                request_id="short-frozen-citations")

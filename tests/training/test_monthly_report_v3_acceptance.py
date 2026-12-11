@@ -7,6 +7,7 @@ from tools.monthly_report_v3_acceptance import (
     _normalized_payload,
     reorder_payload,
     reserve_requests,
+    response_structure,
 )
 
 
@@ -40,3 +41,13 @@ def test_budget_rejects_silent_diagnostic_retries_and_reused_batches(tmp_path):
         reserve_requests(path, "formal", formal, 3)
     saved = json.loads(path.read_text())
     assert len(saved["reservations"]) == 48
+
+
+def test_structure_receipt_does_not_count_json_object_as_schema_success():
+    payload = {"response_format": {"type": "json_schema", "json_schema": {"schema": {
+        "type": "object", "required": ["decision"], "properties": {"decision": {"enum": ["observe"]}},
+        "additionalProperties": False}}}}
+    assert response_structure(payload, '{"decision":"observe"}')["schema_valid"] is True
+    assert response_structure(payload, '{}')["schema_valid"] is False
+    assert response_structure(payload, '{"decision":"prescribe"}')["schema_valid"] is False
+    assert response_structure(payload, '[]')["json_object"] is False

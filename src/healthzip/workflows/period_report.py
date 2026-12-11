@@ -3,7 +3,7 @@ import hashlib
 import json
 import math
 import sqlite3
-from contextlib import closing
+from contextlib import closing, nullcontext
 from datetime import datetime, timezone
 from pathlib import Path
 from uuid import uuid4
@@ -126,10 +126,17 @@ def _report_for_request(repo, identity, signature, *, include_details):
 
 
 def create_report(repo, analysis, *, period, knowledge_root=".local/knowledge", progress=None, include_details=False,
-                  display_count=None, report_date=None, report_month=None, request_id=None, judgment_request=None):
+                  display_count=None, report_date=None, report_month=None, request_id=None, judgment_request=None,
+                  preceding_fact_report_id=None):
     """Freeze a fresh version per explicit request; share its verified content."""
     if period not in {"day", "week", "month"}:
         raise ValueError("calendar_day_week_or_month_required")
+    if preceding_fact_report_id is not None:
+        previous_fact = load_report(repo, preceding_fact_report_id)
+        if previous_fact["period"] != period or instant(previous_fact["cutoff_time"]) != instant(analysis["cutoff_time"]):
+            raise ValueError("preceding_fact_report_scope_mismatch")
+        if report_month is not None and previous_fact.get("report_month") != report_month:
+            raise ValueError("preceding_fact_report_month_mismatch")
     if report_month is not None:
         if period != "month":
             raise ValueError("report_month_only_for_month")
@@ -161,6 +168,8 @@ def create_report(repo, analysis, *, period, knowledge_root=".local/knowledge", 
     inputs = [period, report_date, display_count, fields, str(Path(knowledge_root).resolve())]
     if report_month is not None:
         inputs.append({"report_month": report_month})
+    if preceding_fact_report_id is not None:
+        inputs.append({"preceding_fact_report_id": preceding_fact_report_id})
     if request_authority:
         inputs.append(request_authority)
     request_signature = canonical_hash(inputs)
@@ -196,7 +205,7 @@ def create_report(repo, analysis, *, period, knowledge_root=".local/knowledge", 
     from .multi_period import VERSION as MULTI_PERIOD_VERSION
     version = DAY_REPORT_VERSION if period == "day" else REPORT_VERSION
     key = {"version": version, "period": period, "display_count": display_count, "report_date": report_date,
-           "report_month": report_month,
+           "report_month": report_month, "preceding_fact_report_id": preceding_fact_report_id,
            "selection": fields, "inputs": before,
            "mapping_review_revision": mapping_revision,
            "knowledge": knowledge_before, "cycle_enabled": cycle_enabled,
@@ -267,7 +276,8 @@ def create_report(repo, analysis, *, period, knowledge_root=".local/knowledge", 
         with shared_report_inputs(repo), report_evidence(knowledge_root):
             payload, text, temporarily_unavailable = _assemble(
                 repo, analysis, period, knowledge_root, before, knowledge_before, notify, cycle_enabled, display_count,
-                report_date=report_date, report_month=report_month, judgment_request=judgment_request,
+                report_date=report_date, report_month=report_month, preceding_fact_report_id=preceding_fact_report_id,
+                judgment_request=judgment_request,
                 judgment_inputs_current=lambda: inputs_current(for_judgment=True))
         published_id, result = publish(text, payload=payload)
         if temporarily_unavailable:
@@ -276,11 +286,19 @@ def create_report(repo, analysis, *, period, knowledge_root=".local/knowledge", 
 
     def publish_cached():
         nonlocal published_id
-        cache_key = key
-        if request_authority:
-            cache_key = {**key, "judgment_request": request_authority, "judgment_allowed": judgment_request.allowed()}
         try:
-            verified = cached(repo, "full-calendar-report", cache_key, assemble, knowledge_root=knowledge_root)
+            if request_authority and judgment_request.allowed():
+                # A newly visible comparison can change a single target's verdict
+                # even when every raw report input is identical. Only the per-target
+                # cache can validate that dependency; reopening by ID still replays.
+                from .muscle_judgment import issuance_guard
+
+                guard = issuance_guard(repo, ("period-report", identity)) if identity else nullcontext()
+                with guard:
+                    verified = assemble()
+            else:
+                cache_key = {**key, "judgment_request": request_authority} if request_authority else key
+                verified = cached(repo, "full-calendar-report", cache_key, assemble, knowledge_root=knowledge_root)
         except _UncachedReport as unavailable:
             verified = unavailable.content
         if published_id is None:
@@ -321,7 +339,8 @@ def _report_attribution_guard(repo, cutoff, observed_ids, captured, revision):
 
 
 def _assemble(repo, analysis, period, knowledge_root, before, knowledge_before, notify, cycle_enabled, display_count,
-              *, report_date=None, report_month=None, judgment_request=None, judgment_inputs_current=lambda: True):
+              *, report_date=None, report_month=None, preceding_fact_report_id=None,
+              judgment_request=None, judgment_inputs_current=lambda: True):
     context_id = (analysis.get("selection_context") or {}).get("workflow_context_id")
     notify("读取本期事实")
     selected_context = dict(analysis.get("selection_context") or {})
@@ -372,6 +391,7 @@ def _assemble(repo, analysis, period, knowledge_root, before, knowledge_before, 
                           for key in ("sleep_strength", "sleep_strength_current")}
     notify("整理可追溯报告")
     payload = {"version": DAY_REPORT_VERSION if period == "day" else REPORT_VERSION,
+        "preceding_fact_report_id": preceding_fact_report_id,
         "period": period, "cutoff_time": current["cutoff_time"], "report_date": report_date,
         "current": current, "questions": questions, "calendar_facts": calendar_facts,
         "sleep_strength_evidence": sleep_evidence,
@@ -413,7 +433,8 @@ def _assemble(repo, analysis, period, knowledge_root, before, knowledge_before, 
         if period == "month" and cases:
             from .report_reading import build_observation_summary
 
-            multi_period["observation_summary"] = build_observation_summary(cases, multi_period["periods"][-1])
+            multi_period["observation_summary"] = build_observation_summary(cases, multi_period["periods"][-1],
+                                                                           body_series=multi_period.get("body", ()))
             summary = multi_period["observation_summary"]
             multi_period["findings"] = [s for t in summary["targets"] for s in t["findings"]] or multi_period["findings"]
             if summary["actions"]:

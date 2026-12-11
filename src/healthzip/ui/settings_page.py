@@ -150,6 +150,6 @@ def _render_model_settings():
                 key="_setting_network_consent", on_change=_save_network_consent)
     with st.expander("配置说明"):
         st.write("服务使用环境变量 HEALTHZIP_AI_BASE_URL、HEALTHZIP_AI_MODEL、HEALTHZIP_AI_API_KEY。"
-                 "端点支持 JSON Schema 时，可设置 HEALTHZIP_AI_MUSCLE_JUDGMENT_SCHEMA=1，仅对肌群研判启用。"
+                 "端点支持 JSON Schema 时，可设置 HEALTHZIP_AI_MUSCLE_JUDGMENT_SCHEMA=selection，让模型选择可核对的比较依据。"
                  "修改后重启本地服务。密钥不在页面回显或写入报告。")
         st.caption("授权在当前浏览会话内持续有效，可随时取消。周报、月报和练前回顾只发送研判所需的去标识记录，以及在本地资料库中获准发往当前模型的段落。")

@@ -7,11 +7,17 @@ import pytest
 
 from healthzip.db.repository import Repository
 from healthzip.science.contracts import canonical_hash
+from healthzip.training import session_review
+from healthzip.training.service import TrainingService
 from healthzip.workflows import report_objects
-from healthzip.workflows.observation_followup import INDEX_VERSION, _context
+from healthzip.workflows.observation_followup import (
+    INDEX_VERSION,
+    _context,
+    bind_observation_followups,
+)
 from healthzip.workflows.period_report import create_report
 from tests.monthly_report_v3_fixture import append_monthly_v3_followup, seed_monthly_v3
-from tests.muscle_judgment_fixture import BENCH, CHEST, INCLINE
+from tests.muscle_judgment_fixture import BENCH, CHEST, INCLINE, training_clock
 
 
 def _report(repo, seeded, *, month="2026-11", cutoff=None, sources=None):
@@ -98,3 +104,57 @@ def test_changed_source_selection_does_not_borrow_an_earlier_action(tmp_path):
         later = _report(repo, seeded, month="2026-12", cutoff="2026-12-03T00:00:00+08:00", sources=["另一来源"])
         actions = later["multi_period"]["observation_summary"]["actions"]
         assert actions and all("prior_observation" not in action for action in actions)
+
+
+def _observation_entry(status):
+    point = {"id": "old-set", "revision": 1, "session_id": 1, "date": "2026-11-25", "value": 8,
+             "occurred_at": "2026-11-25T18:00:00+08:00", "comparison_eligible": True}
+    return {"status": status, "target_id": CHEST, "outcomes": ["fixed_load_repetitions"],
+        "scope": {"kind": "pretraining", "cutoff_time": "2026-11-30T18:00:00+08:00",
+                  "timezone": "Asia/Shanghai", "observation_context": _context()},
+        "attribution": {"declarations": [{"basis": "declared_training_target", "domain": "local_muscular_endurance",
+                                           "goal_revision": "1"}]},
+        "descriptive_facts": [{"condition_key": "same-condition", "exercise_id": BENCH, "points": [point]}],
+        "observation_actions": [{"id": "pending-bench", "exercise_id": BENCH, "condition_key": "same-condition",
+            "set_position": 1, "baseline": {key: point[key] for key in ("id", "revision", "session_id", "date", "value")},
+            "finding_refs": [point["id"]], "status": "awaiting_observation", "plan": None}]}
+
+
+def _save_observation_review(repo, identity, entry, *, ready=True, user="local", at="2026-11-30T19:00:00+08:00"):
+    review = {"review_id": identity, "session_uuid": identity + "-session", "user_id": user,
+              "cutoff_time": entry["scope"]["cutoff_time"], "muscle_judgments": [entry]}
+    with training_clock(at):
+        TrainingService(repo, user_id=user)._mutate(
+            "issue_session_pretraining_review", "session_pretraining_review", review["session_uuid"], {},
+            lambda *_: {"status": "ready" if ready else "stale", "review": review, "review_id": identity},
+            event_id=identity, invalidates=False)
+
+
+@pytest.mark.parametrize("status", ["completed", "unavailable"])
+def test_observation_history_remains_independent_of_completed_model_preview_api(tmp_path, monkeypatch, status):
+    with closing(Repository(tmp_path / "pretraining.db")) as repo:
+        earlier = _observation_entry(status)
+        _save_observation_review(repo, "earlier-observation", earlier)
+        for identity, user in (("stale-own", "local"), ("foreign", "other")):
+            other = deepcopy(earlier)
+            other["scope"]["cutoff_time"] = "2026-12-01T18:00:00+08:00"
+            _save_observation_review(repo, identity, other, ready=user != "local", user=user,
+                                     at="2026-12-01T19:00:00+08:00")
+        headers = list(session_review.judgment_previews_as_of(repo, "2026-12-03T18:00:00+08:00", targets=[CHEST]))
+        assert len(headers) == (1 if status == "completed" else 0)
+        if headers:
+            assert json.loads(headers[0]["entry"])["target_id"] == CHEST
+        # The model-only stream deliberately omits unavailable judgments. Its
+        # shape or filter must not discard valid model-free observations.
+        monkeypatch.setattr(session_review, "judgment_previews_as_of",
+                            lambda *args, **kwargs: (_ for _ in ()).throw(AssertionError("model prior API used")))
+        case = deepcopy(earlier)
+        case["scope"]["cutoff_time"] = "2026-12-03T18:00:00+08:00"
+        new = {**case["descriptive_facts"][0]["points"][0], "id": "new-set", "date": "2026-12-02",
+               "session_id": 2, "occurred_at": "2026-12-02T18:00:00+08:00", "value": 10}
+        case["descriptive_facts"][0]["points"].append(new)
+        case["observation_actions"][0]["baseline"] = {key: new[key] for key in ("id", "revision", "session_id", "date", "value")}
+        bind_observation_followups(repo, [case])
+        action, = case["observation_actions"]
+        assert action["prior_observation"]["source_id"] == "earlier-observation"
+        assert action["status"] == "observed_rise" and action["followup"]["before"] == 8

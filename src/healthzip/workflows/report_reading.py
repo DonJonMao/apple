@@ -248,11 +248,12 @@ def build_training_report_summary(calendar, windows, longitudinal, strength):
             "findings": findings}
 
 
-def build_observation_summary(cases, window):
+def build_observation_summary(cases, window, *, body_series=()):
     """Freeze a readable projection of the same full facts sent for explanation."""
     from healthzip.analytics.report_observations import body_reading, fact_reading
 
     targets, actions, body, records, seen, sleep_nights = [], [], [], {}, set(), set()
+    body_scopes = defaultdict(list)
     for case in cases:
         facts = case.get("descriptive_facts") or []
         current = [f for f in facts if f["in_period"]["records"]]
@@ -267,17 +268,30 @@ def build_observation_summary(cases, window):
                             + ("实际休息未记录；相同自报 RIR 不排除实际努力波动。" if any(
                                 p.get("rest_seconds") is None for f in current for p in f["points"] if p["phase"] == "in_period") else "")})
         for fact in current:
-            if fact["series_id"] not in seen and fact["exercise_id"] in case.get("focus_exercise_ids", ()):
-                body.extend(body_reading(fact))
+            if fact["series_id"] not in seen:
+                for line in body_reading(fact):
+                    body_scopes[line].append(f"{fact['exercise']}第 {fact['set_position']} 个工作组")
                 seen.add(fact["series_id"])
             for p in fact["points"]:
                 if p["phase"] == "in_period":
-                    sleep_nights.update(s["episode_id"] for s in p.get("sleep") or ())
+                    sleep_nights.update(instant(s["ended_at"]).astimezone(ZoneInfo(window["timezone"])).date().isoformat()
+                                        for s in p.get("sleep") or () if s.get("ended_at"))
                     records[p["id"]] = {k: p[k] for k in ("id", "revision", "date", "session_id", "exercise_id", "exercise",
-                                                            "set_position", "value", "unit", "load", "load_unit", "rir")}
+                                                            "set_position", "value", "unit", "load", "load_unit", "load_basis", "rir")}
         for a in case.get("observation_actions", ()):
             if not any(old["id"] == a["id"] for old in actions):
                 actions.append(a)
+    body.extend("、".join(dict.fromkeys(scopes)) + "：" + line for line, scopes in body_scopes.items())
+    from healthzip.analytics.display_format import format_measurement
+
+    for series in body_series:
+        if series.get("metric") not in {"body_mass_kg", "body_fat_fraction", "lean_body_mass_kg"}:
+            continue
+        current = (series.get("periods") or [{}])[-1]
+        if current.get("value") is not None:
+            measured = format_measurement(current["value"], series["unit"], kind=series["metric"])
+            body.append(f"本期{series['title']}期间代表值 {measured}（来源：{series['source']}）；"
+                        "体重或体组成记录不能拆成某块肌肉的增长或流失，瘦体重也包含水分等非脂肪组织。")
     body = list(dict.fromkeys(body))
     if body:
         body.append("身体与表现的共同变化不证明原因；睡眠质量、未测生活因素和实际努力仍可能影响解释。")
@@ -296,6 +310,8 @@ def observation_action_reading(action):
     unit = outcome_unit_label(baseline.get("unit", "repetitions"))
     first = (f"{action['exercise']}第 {action['set_position']} 个工作组：以 {baseline['date']} 的实际 "
              f"{number(baseline['value'])} {unit}为最近观察基线。")
+    if action["status"] == "baseline_not_in_current_evidence":
+        first = f"{action['exercise']}第 {action['set_position']} 个工作组：本版需重新核对可用观察基线。"
     if action.get("plan"):
         plan = action["plan"]
         targets = plan.get("targets") or {}
@@ -313,16 +329,32 @@ def observation_action_reading(action):
             first += "该动作在计划中有多个实例，需要先确认对应实例。"
     if action.get("order_changed"):
         first += "已记录顺序变化，计划允许且当天适合时优先核对原顺序下的表现，不据此认定原因。"
+    if action.get("baseline_revision_change"):
+        first += "此前观察基线的原组已订正，本版使用核对后的修订；订正不算新增训练，旧报告仍保留旧修订。"
     followup = action.get("followup")
     if followup:
         labels = {"observed_rise": "新增回升记录", "observed_fall": "新增减少记录", "observed_level": "未继续减少，仍需对照此前记录水平"}
+        reading = ("顺序、前序负担或其他已记录执行条件改变，只保留新条件下的记录，不直接更新原条件走势" if
+                   action["status"] == "observed_under_changed_conditions" else labels.get(action["status"], "分别核对"))
         first += (f" 后续 {followup['to_date']}：{number(followup['before'])}→{number(followup['after'])}，"
-                  f"{labels.get(action['status'], '分别核对')}，单次变化不确定原因。")
+                  f"{reading}，单次变化不确定原因。")
     elif action["status"] == "incompatible_conditions":
         first += "新记录条件不同，不能直接更新这条观察。"
+    elif action["status"] == "baseline_not_in_current_evidence":
+        first += "原观察基线不在本版有效证据中，不能继续用旧基线判升降；须核对当前原组与适用范围。"
     else:
         first += "仍待下一次相关实际记录。"
     return first
+
+
+def observation_load_label(row):
+    if row.get("load_basis") == "bodyweight_no_external":
+        return "徒手／无外加负荷"
+    if row.get("load") is None:
+        return "负荷未记录"
+    basis = {"external_total_kg": "合计外重", "per_dumbbell_kg": "每只", "plates_per_side_kg": "每侧片重",
+             "machine_setting": "器械刻度", "assistance_setting": "助力刻度"}.get(row.get("load_basis"), "")
+    return f"{basis}{number(row['load'])} {row.get('load_unit') or '单位未记录'}"
 
 
 def observation_summary_lines(summary):
@@ -347,7 +379,7 @@ def observation_summary_lines(summary):
     lines += [f"身体配对包含 {coverage.get('distinct_main_sleep_nights', 0)} 个不同主睡眠夜，关联多个动作不增加独立夜晚数。"]
     lines += ["", "## 关键记录", "", "|日期|动作／工作组位|负荷原值|实际值|自报 RIR|", "|---|---|---|---|---|"]
     for p in summary["records"]:
-        lines.append(f"|{p['date']}|{p['exercise']}／{p['set_position']}|{number(p['load'])} {p['load_unit'] or ''}|"
+        lines.append(f"|{p['date']}|{p['exercise']}／{p['set_position']}|{observation_load_label(p)}|"
                      f"{number(p['value'])}|{number(p['rir']) if p['rir'] is not None else '未记录'}|")
     return lines
 

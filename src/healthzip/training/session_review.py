@@ -78,22 +78,31 @@ def load_review(repo, session_id, review_id, *, user_id="local"):
     return review
 
 
-def judgment_previews_as_of(repo, cutoff_time, *, user_id="local"):
-    """Yield signed earlier judgments available at a later review's cutoff."""
-    cutoff = instant(cutoff_time)
-    rows = repo.conn.execute(
-        "SELECT event_id,recorded_at,json_extract(result_json,'$.review.cutoff_time') AS cutoff, "
-        "json_extract(result_json,'$.review.muscle_judgments') AS judgments FROM training_event "
-        "WHERE user_id=? AND entity_type=? AND action=? AND status='applied' "
-        "AND json_type(result_json,'$.review.muscle_judgments')='array' "
-        "AND julianday(json_extract(result_json,'$.review.cutoff_time'))<=julianday(?)+0.001/86400 "
-        "AND julianday(recorded_at)<=julianday(?)+0.001/86400 "
-        "ORDER BY julianday(cutoff) DESC,rowid DESC LIMIT 12",
-        (user_id, _KIND, _ISSUE, cutoff_time, cutoff_time),
+def judgment_previews_as_of(repo, cutoff_time, *, targets, user_id="local"):
+    """Stream target headers; the shared selector checks exact signature visibility."""
+    from healthzip.workflows.muscle_judgment import judgment_prior_projection
+
+    return repo.conn.execute(
+        f"""SELECT e.event_id AS identity,e.recorded_at,'pretraining' AS kind,
+                   {judgment_prior_projection('j.value')} AS entry
+            FROM training_event e CROSS JOIN json_each(e.result_json,'$.review.muscle_judgments') j
+            WHERE e.user_id=? AND e.entity_type=? AND e.action=? AND e.status='applied'
+                AND json_extract(e.result_json,'$.status')='ready'
+                AND julianday(json_extract(e.result_json,'$.review.cutoff_time'))<=julianday(?)
+                AND json_extract(j.value,'$.status')='completed'
+                AND json_extract(j.value,'$.target_id') IN (SELECT value FROM json_each(?))""",
+        (user_id, _KIND, _ISSUE, cutoff_time, json.dumps(targets)),
     )
-    for row in rows:
-        if instant(row["cutoff"]) < cutoff and instant(row["recorded_at"]) <= cutoff:
-            yield row["event_id"], json.loads(row["judgments"])
+
+
+def read_judgment_member(repo, review_id, target_id, *, user_id="local"):
+    row = repo.conn.execute(
+        "SELECT j.value FROM training_event e CROSS JOIN json_each(e.result_json,'$.review.muscle_judgments') j "
+        "WHERE e.user_id=? AND e.event_id=? AND e.entity_type=? AND e.action=? AND e.status='applied' "
+        "AND json_extract(e.result_json,'$.status')='ready' AND json_extract(j.value,'$.target_id')=?",
+        (user_id, review_id, _KIND, _ISSUE, target_id),
+    ).fetchone()
+    return json.loads(row[0]) if row else None
 
 
 def review_reading_status(review):
@@ -542,7 +551,8 @@ def _issue_review(repo, request, build, judgment_request):
                 return all(current[k] == request["dependencies"][k] for k in ("authority", "facts"))
 
             facts["muscle_judgments"] = run_muscle_judgments(repo, cases, request=judgment_request,
-                knowledge_root=request["knowledge_root"], still_current=still_current, context_id=request["context_id"])
+                knowledge_root=request["knowledge_root"], still_current=still_current, context_id=request["context_id"],
+                user_id=svc.user_id)
 
     def apply(_, __, generated_at):
         session = svc.get_session(session_id)

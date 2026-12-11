@@ -3,7 +3,12 @@ from copy import deepcopy
 
 import pytest
 
-from healthzip.analytics.report_observations import bind_action_plan, body_observations, describe_case, segment
+from healthzip.analytics.report_observations import (
+    bind_action_plan,
+    body_observations,
+    describe_case,
+    segment,
+)
 
 
 def rows(values):
@@ -76,3 +81,32 @@ def test_full_facts_keep_tracks_beyond_model_presentation_budget():
     assert len(facts) == 15 and len(actions) == 15
     assert all(f["in_period"]["pattern"] == "fluctuating" for f in facts)
     assert all(f["in_period"]["trailing_decreases"] == 1 for f in facts)
+
+
+def test_unknown_fatigue_protocol_is_background_and_sdnn_has_no_recovery_direction():
+    from healthzip.analytics.muscle_judgment import _physiology
+    from healthzip.analytics.report_observations import body_reading
+
+    points = rows([10, 8])
+    for i, point in enumerate(points):
+        context = {"date": point["date"], "fatigue": [{"record_ref": f"subjective:{i}", "value": 2 + i,
+                    "known_before_training": True, "observed_at": point["date"] + "T10:00:00+08:00",
+                    "available_at": point["date"] + "T11:00:00+08:00"}]}
+        point["physiology"] = _physiology(context, {})
+        point["physiology"].append({"metric": "hrv_sdnn_ms", "value": 40 + i, "record_ref": str(i),
+                                    "source_protocol": ["watch", "sdnn"]})
+    facts, _ = describe_case(points, [], {"kind": "month"})
+    fatigue, = [f for f in facts[0]["body"]["physiology"] if f["metric"] == "STATE-FATIGUE"]
+    assert fatigue["pairs"] == []
+    text = "\n".join(body_reading(facts[0]))
+    assert "主观疲劳记录" in text and "量表或协议未明确" in text
+    assert "SDNN" in text and "不能由其升降独立判断" in text
+
+
+def test_body_mass_is_reported_separately_from_local_muscle_morphology():
+    from healthzip.workflows.report_reading import build_observation_summary
+
+    summary = build_observation_summary([], {}, body_series=[{"metric": "body_mass_kg", "title": "体重", "unit": "kg",
+        "source": "synthetic scale", "periods": [{"value": 80}]}])
+    assert "80" in summary["body"][0]
+    assert "不能拆成某块肌肉" in summary["body"][0]

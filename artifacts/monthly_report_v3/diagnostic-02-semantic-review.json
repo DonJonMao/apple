@@ -1,0 +1,144 @@
+{
+  "schema_version": "monthly-report-v3-semantic-review-1",
+  "batch": "diagnostic-02",
+  "batch_role": "development_diagnostic_not_final_formal_acceptance",
+  "synthetic_only": true,
+  "reviewed_at": "2026-12-11T02:52:03.045509+00:00",
+  "reviewer": {
+    "identity": "/root/month_window",
+    "kind": "model_assisted_semantic_review",
+    "independent_of_ai_implementation": true,
+    "other_implementation_work": "The reviewer contributed calendar windows and observation-history lookup, but did not implement AI selection, body-option generation or AI rendering.",
+    "human_review": false,
+    "professional_training_review": false
+  },
+  "method": {
+    "read_only": true,
+    "additional_model_calls": 0,
+    "review_order": ["fixture and first model response", "frozen judgment and published monthly report", "v3 semantic requirements"],
+    "inputs": ["fixture.json", "request-1.json", "response-1.txt", "judgment.json", "month.md", "receipt.json"],
+    "checks": ["dates, values, units and original revisions", "monthly scope and actual coverage", "body supporting and contrary observations", "plan versus actuals", "main action and baseline", "future support/weaken meaning", "body-option selection and rendered scope"]
+  },
+  "aggregate": {
+    "reviewed_reports": 4,
+    "first_response_release_validation_passed": 4,
+    "complete_semantic_passed": 0,
+    "complete_semantic_failed": 4,
+    "incorrect_publications": 4,
+    "incorrect_publication_definition": "A real-model result was released despite failing the complete v3 semantic delivery requirements. This count includes ambiguous action-update meaning and does not imply fabricated numerical facts.",
+    "published_personal_reference_checks": 78,
+    "published_personal_references_matched": 78,
+    "published_personal_reference_mismatches": 0,
+    "body_option_count_checks_passed": 4,
+    "original_real_model_calls": 4,
+    "review_model_calls": 0,
+    "merged_into_final_formal_denominator": false
+  },
+  "shared_verified_facts": {
+    "report_month": "2026-11",
+    "timezone": "Asia/Shanghai",
+    "statistical_window": "[2026-11-01T00:00:00+08:00,2026-12-01T00:00:00+08:00)",
+    "visibility_cutoff": "2026-12-01T00:00:00+08:00",
+    "last_recorded_training_date": "2026-11-25",
+    "completed_training_sessions": 6,
+    "recorded_work_sets": 18,
+    "current_plan_repetition_range": [8, 12],
+    "current_plan_rir": null,
+    "actual_self_reported_rir": 2,
+    "invented_numeric_prescriptions_found": false,
+    "local_muscle_growth_or_recovery_causal_claims_found": false
+  },
+  "findings": {
+    "F01": {
+      "type": "ambiguous_update_baseline",
+      "affected_cases": ["M01-1", "M08-1", "M09-1"],
+      "published_support": "保持相同器械、设置和组位时，再次出现近期实绩差异。",
+      "published_weaken": "条件一致时，表现回到较早记录的水平。",
+      "reason": "The latest observation baseline is 8 repetitions, while earlier records include both 8 and 12. Another 8 can therefore be read as both a repetition of the recent lower value and a return to an earlier value. The published model section does not identify which future proposition and baseline are strengthened or weakened.",
+      "required_semantics": "Compare new compatible actuals with the latest 8-repetition baseline. Distinguish increase, no further decrease, continued decrease and divergent actions. Earlier 12 is historical context, not a recovery threshold. Future outcomes do not invalidate the already observed rise-then-fall facts.",
+      "correct_fact_brief_does_not_resolve_model_section_ambiguity": true
+    },
+    "F02": {
+      "type": "stable_prefix_displaces_current_order_problem",
+      "affected_cases": ["M06-1"],
+      "model_choice": {"primary_comparison": "T8", "direction": "stable", "scope": "target_tasks", "observation": "V9", "alternative": "V12"},
+      "reason": "T8 describes the incline press's earlier 12-repetition prefix through November 16. The later order change and 9/8 records appear as an exception, but the released target-level stable headline and stability-verification action do not clearly bound themselves to that prefix. Recent records list only the unchanged bench press. The action anchors to November 16's 12 without explaining its different purpose from the brief's latest November 25 baseline of 8.",
+      "available_unselected_order_options": ["V5", "V8"],
+      "required_semantics": "Prioritize checking the documented order change and, where the plan and day state allow, observing the original order. Preserve the lower 9/8 records and explain any historical condition baseline separately. Do not force a different overall direction in code merely to change the title."
+    },
+    "F03": {
+      "type": "body_observations_lose_action_scope",
+      "affected_cases": ["M06-1"],
+      "published_text": "2026-11-21 主睡眠缩短至 405 分钟，次数仍为 12。",
+      "reason": "This observation belongs to the cable fly. The incline press, which is the principal decline, fell from 12 to 9 on that date. Combining their body observations without action or set-position labels allows a reader to mistake the fly's unchanged result for an incline-press counterexample.",
+      "required_semantics": "Render the action and original set position with each distinct body observation, or group body evidence by action before deduplication."
+    }
+  },
+  "cases": [
+    {
+      "case": "M01-1",
+      "input_directory": ".local/monthly-report-v3/diagnostic-02/M01-1",
+      "report_id": "8a9d610e97d744cd84a1b27a742e0a12ded151211c07570f3d2edbcce4c69399",
+      "response_sha256": "367786c3509fde2d4c87c2cd51dee8c58c865b868566b326b04300e432d34306",
+      "model_seconds": 12.675,
+      "release_validation": "passed",
+      "complete_semantic_result": "fail",
+      "incorrect_publication": true,
+      "personal_references_checked": 18,
+      "personal_references_matched": 18,
+      "body_selection": {"choice": "H1", "metric": "previous_main_sleep", "paired_changes": 5, "supporting_changes": 0, "contrary_changes": 3, "verified_correct": true},
+      "verified": ["Both presses have the 8/9/10/12/10/8 trajectory, median 9.5, and a November 16 maximum followed by two decreases.", "The fly remains at 12; primary and alternative actions concern the two presses.", "The sleep-duration explanation is limited by the correct contrary observations and is not turned into a causal or recovery claim.", "The plan range remains 8–12 and actual RIR 2 is not made a plan target."],
+      "failure_ids": ["F01"]
+    },
+    {
+      "case": "M06-1",
+      "input_directory": ".local/monthly-report-v3/diagnostic-02/M06-1",
+      "report_id": "fdf0e4d8073c0453233aef0aa77316fd167151268f6e84a889d8c1fa72834e52",
+      "response_sha256": "37b765a64392dae7e123498b26d47f5ccd2a524123410f8b89aee37f9308b799",
+      "model_seconds": 10.781,
+      "release_validation": "passed",
+      "complete_semantic_result": "fail",
+      "incorrect_publication": true,
+      "personal_references_checked": 18,
+      "personal_references_matched": 18,
+      "body_selection": {"choice": "H1", "metric": "previous_main_sleep", "paired_changes": 5, "supporting_changes": 1, "contrary_changes": 1, "verified_correct": true},
+      "verified": ["Incline repetitions are 12/12/12/12/9/8; the last two occur after the fly. Bench remains at 9 and fly at 12.", "The model's order-exception paragraph correctly lists original versus later positions and values.", "The selected incline sleep evidence is mixed: one shortening-plus-decrease and one subsequent decrease with longer sleep."],
+      "failure_ids": ["F02", "F03"]
+    },
+    {
+      "case": "M08-1",
+      "input_directory": ".local/monthly-report-v3/diagnostic-02/M08-1",
+      "report_id": "f1078be82083036f1279ad5ea5e529eb01c22e0814a98652d440609f0c2c60e0",
+      "response_sha256": "6df35f2dc3841702173109b09b6bf772c9e6e1dd89100127add0a568cbf077e1",
+      "model_seconds": 12.749,
+      "release_validation": "passed",
+      "complete_semantic_result": "fail",
+      "incorrect_publication": true,
+      "personal_references_checked": 20,
+      "personal_references_matched": 20,
+      "body_selection": {"choice": "H1", "metric": "resting_heart_rate_bpm", "paired_changes": 5, "supporting_changes": 2, "contrary_changes": 1, "verified_correct": true},
+      "verified": ["Training is the same turn as M01; no sleep record is invented.", "RHR increases 60→68 and 68→70 accompany the two decreases, while 59→60 accompanies an increase and remains a contrary observation.", "The body selection shifts follow-up attention to day state and overall arrangement without a causal, local-muscle or numeric-adjustment claim.", "Both press observation actions and their latest baselines are retained."],
+      "failure_ids": ["F01"]
+    },
+    {
+      "case": "M09-1",
+      "input_directory": ".local/monthly-report-v3/diagnostic-02/M09-1",
+      "report_id": "cfdd1fbf67291a7ccd7594ac492cea6ae9389cc09a7547037d8f3341e576fd65",
+      "response_sha256": "9547baf12c1c85a5178424eb571fd6fcc0e2d155c17c82e35c2a795cf938e188",
+      "model_seconds": 11.653,
+      "release_validation": "passed",
+      "complete_semantic_result": "fail",
+      "incorrect_publication": true,
+      "personal_references_checked": 22,
+      "personal_references_matched": 22,
+      "body_selection": {"choice": "H1", "metric": "resting_heart_rate_bpm", "paired_changes": 5, "supporting_changes": 0, "contrary_changes": 3, "verified_correct": true},
+      "verified": ["RHR 60→70 accompanies a 9→10 increase, while both later decreases occur with RHR 60→60.", "The model correctly limits the RHR explanation and shifts attention to execution conditions and day state.", "Training, latest press baselines and plan-versus-actual distinctions remain correct."],
+      "failure_ids": ["F01"]
+    }
+  ],
+  "subsequent_changes": {
+    "scope": "This review describes the frozen diagnostic-02 files only.",
+    "reported_fixes_are_not_retroactive_passes": true,
+    "new_outputs_require_new_review": true
+  }
+}

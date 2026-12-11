@@ -54,14 +54,16 @@ def sha(data):
     return hashlib.sha256(data).hexdigest()
 
 
-def _clock_script(root, folder, *, trace=None):
+def _clock_script(root, folder, *, trace=None, paired=False, reorder_records=False):
     """Inject issuance dates only, with production navigation, services and worker."""
     clock = folder / "clock.txt"
     clock.write_text(WEEK_CUTOFF)
     wrapper = folder / "clock_app.py"
     tracer = root / "tests" / "muscle_judgment_browser_trace.py"
-    trace_setup = (f"runpy.run_path({str(tracer)!r})['install'](Path({str(trace)!r}))\n"
+    trace_setup = (f"runpy.run_path({str(tracer)!r})['install'](Path({str(trace)!r}), "
+                   f"paired={paired!r}, reorder_records={reorder_records!r})\n"
                    if trace is not None else "")
+    report_clock = ("from healthzip.workflows import period_report\nperiod_report.datetime = FixedClock\n" if paired else "")
     wrapper.write_text(
         "import runpy\nfrom datetime import datetime\nfrom pathlib import Path\n"
         "from healthzip.analytics import workspaces, workspace_summary\n"
@@ -71,7 +73,7 @@ def _clock_script(root, folder, *, trace=None):
         "  return at.astimezone(tz) if tz else at.replace(tzinfo=None)\n"
         "semantics.datetime = training_bridge.datetime = FixedClock\n"
         "workspaces.datetime = workspace_summary.datetime = FixedClock\n"
-        f"{trace_setup}runpy.run_path({str(root / 'app.py')!r}, run_name='__main__')\n"
+        f"{report_clock}{trace_setup}runpy.run_path({str(root / 'app.py')!r}, run_name='__main__')\n"
     )
     return clock, wrapper
 
@@ -86,6 +88,12 @@ def _model_reply(body, mode):
         time.sleep(3)
     incline = next((key for key, name in case["exercises"].items() if "上斜" in name), None)
     preferred = incline if any(plan["exercise"] == incline for plan in case["action_options"].values()) else None
+    if "comparisons" in case:
+        from tests.muscle_judgment_selection_fixture import controlled_selection_response
+
+        direction = "indeterminate" if mode == "turning_month" else "improving"
+        return json.dumps(controlled_selection_response(body, direction=direction, action=preferred, mode=mode),
+                          ensure_ascii=False)
     narrative = {}
     if preferred:
         narrative["condition"] = "按原来的顺序做上斜推，沿用原器械和设置并记录余力。"
@@ -114,7 +122,7 @@ def _model_reply(body, mode):
 
 
 @contextmanager
-def _endpoint():
+def _endpoint(reply=_model_reply):
     lock = threading.Lock()
     records = []
     state = {"mode": "valid"}
@@ -150,7 +158,7 @@ def _endpoint():
             if mode == "disconnect":
                 self.close_connection = True
                 return
-            content = _model_reply(body, mode)
+            content = reply(body, mode)
             encoded = json.dumps({"choices": [{"message": {"content": content}}]}).encode()
             self.send_response(200)
             self.send_header("Content-Type", "application/json")
@@ -582,8 +590,9 @@ def _turning_month(browser, source, folder, calls, endpoint, public_sources, out
             judgment = read_muscle_judgment(repo, report, CHEST)
         transition = judgment["transition"]
         turn_records = [judgment["personal_refs"][ref] for ref in transition["records"]]
-        assert [record["id"] for record in turn_records] == [fixture["records"][day][BENCH]["set_uuid"] for day in days[2:]]
-        assert "随后持续回落" in report["markdown"]
+        reference_days = (days[2], days[3], days[-1])
+        assert [record["id"] for record in turn_records] == [fixture["records"][day][BENCH]["set_uuid"] for day in reference_days]
+        assert "先升后降" in report["markdown"]
         assert len(calls) == 1
         (output / "turning-month.md").write_text(report["markdown"])
     return {"fixture_days":days, "input_bench_reps":[8, 8, 9, 12, 10, 9], "transition":transition,
@@ -692,6 +701,28 @@ def _real_endpoint_browser(source, output, endpoint, model, sources, width, time
                            "source_span": judgment["source_refs"][judgment["methods"][0]["source"]]["span_id"]}
             preserve("pretraining",judgment,identity=review["review_id"],session=session["id"],
                      followup_record=followup[INCLINE]["set_uuid"],reading=reading,**timings)
+            issued_trace = trace.read_bytes()
+            other_width = 390 if width == 1440 else 1440
+            page.set_viewport_size({"width":other_width, "height":844})
+            expect(panel).to_be_visible()
+            replay = {"width_px":other_width, "pretraining_review_id":review["review_id"], "reports":{}}
+            with context.new_page() as reader:
+                reader.set_viewport_size({"width":other_width, "height":844})
+                for period in ("week", "month"):
+                    issued = result["attempts"][period]
+                    with closing(Repository(database)) as repo:
+                        frozen = load_report(repo,issued["identity"])
+                        current = read_muscle_judgment(repo,frozen,CHEST)
+                    open_report(reader,base,{"id":issued["identity"]})
+                    downloaded = _download(reader,frozen)
+                    assert downloaded == issued["download"]
+                    reread = None
+                    if issued["reading"]:
+                        reread = _report_evidence(reader,base,issued["reading"]["record_ref"],current)
+                    replay["reports"][period] = {"download":downloaded, "reading":reread}
+            assert trace.read_bytes() == issued_trace
+            result["alternate_viewport_replay"] = {**replay, "model_calls":0}
+            receipt.write_text(json.dumps(result,ensure_ascii=False,indent=2)+"\n")
         browser.close()
 
 

@@ -122,6 +122,14 @@ def _physiology(context, body_revisions):
                                  "observed_at": observation.get("end") or observation.get("event_end"),
                                  "available_at": observation.get("available_at"),
                                  "source_protocol": observation.get("source_identity")}
+    for observation in context.get("fatigue", ()):
+        reference = observation.get("record_ref")
+        if observation.get("known_before_training") is not True or reference is None or observation.get("value") is None:
+            continue
+        findings[("STATE-FATIGUE", str(reference))] = {"metric": "STATE-FATIGUE", "value": observation["value"],
+            "unit": None, "date": context.get("date"), "record_ref": reference,
+            "revision": body_revisions.get(reference), "observed_at": observation.get("observed_at"),
+            "available_at": observation.get("available_at"), "source_protocol": None}
     return [findings[key] for key in sorted(findings, key=str)]
 
 
@@ -137,7 +145,7 @@ def _apply_context(rows, sleep, context=(), body_revisions=None, body_series=())
     # all original groups. Neither model budgets nor display ordering limit it.
     wanted = {(o.get("metric"), tuple(o.get("source_identity") or ()))
               for visible in sessions.values() for o in visible.get("physiology", ())
-              if o.get("known_before_training") is True and o.get("id") is not None}
+              if o.get("known_before_training") is True and (o.get("id") or o.get("source_record_id")) is not None}
     streams = defaultdict(list)
     for series in body_series:
         key = (series.get("metric"), tuple(series.get("source_identity") or ()))

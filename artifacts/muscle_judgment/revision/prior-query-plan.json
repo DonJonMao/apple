@@ -1,0 +1,34 @@
+{
+  "prior": [
+    "report",
+    "chest-week"
+  ],
+  "plans": [
+    {
+      "select": "report entry headers",
+      "plan": [
+        "SCAN r",
+        "SEARCH h USING INDEX sqlite_autoindex_report_content_object_1 (object_id=?) LEFT-JOIN",
+        "SCAN j VIRTUAL TABLE INDEX 3:",
+        "SEARCH legacy USING INDEX sqlite_autoindex_report_content_object_1 (object_id=?) LEFT-JOIN",
+        "LIST SUBQUERY 1",
+        "SCAN json_each VIRTUAL TABLE INDEX 1:"
+      ]
+    },
+    {
+      "select": "review event headers",
+      "plan": [
+        "SEARCH e USING INDEX idx_training_event_entity (user_id=? AND entity_type=?)",
+        "SCAN j VIRTUAL TABLE INDEX 3:",
+        "LIST SUBQUERY 1",
+        "SCAN json_each VIRTUAL TABLE INDEX 1:"
+      ]
+    },
+    {
+      "select": "selected judgment object",
+      "plan": [
+        "SEARCH report_content_object USING INDEX sqlite_autoindex_report_content_object_1 (object_id=?)"
+      ]
+    }
+  ]
+}

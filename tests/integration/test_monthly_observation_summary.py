@@ -1,6 +1,8 @@
 """The full report path binds changes, body evidence and independent actions."""
 from contextlib import closing
 
+import pytest
+
 from healthzip.db.repository import Repository
 from healthzip.workflows.period_report import create_report, load_report
 from healthzip.workflows.report_objects import read_muscle_judgment
@@ -43,6 +45,10 @@ def test_non_sleep_observations_change_explanation_without_changing_training(tmp
             seeded = seed_monthly_v3(repo, case)
             report = generate(repo, seeded)
             results[case] = report["multi_period"]["observation_summary"]
+            if case == "M08":
+                entry = read_muscle_judgment(repo, report, report["muscle_judgments"][0]["target_id"])
+                references = list(entry["body_reference_facts"].values())
+                assert references and any(r["days"] >= 28 and r["median"] is not None for r in references)
     assert results["M07"]["targets"] == results["M08"]["targets"] == results["M09"]["targets"]
     assert "没有可用的练前身体配对" in "\n".join(results["M07"]["body"])
     assert "共同出现" in "\n".join(results["M08"]["body"])
@@ -74,3 +80,31 @@ def test_model_unavailable_still_updates_only_the_action_with_a_new_actual(tmp_p
         assert actions[INCLINE]["status"] == "awaiting_observation"
         assert actions[INCLINE]["baseline"]["date"] == "2026-11-25"
         assert old_markdown == load_report(repo, original["report_id"])["markdown"]
+
+
+def test_later_explanation_version_links_to_immutable_fact_version(tmp_path):
+    with closing(Repository(tmp_path / "versions.db")) as repo:
+        seeded = seed_monthly_v3(repo)
+        original = generate(repo, seeded, request_id="facts")
+        later = generate(repo, seeded, request_id="later", preceding_fact_report_id=original["report_id"])
+        assert original["report_id"] != later["report_id"]
+        assert load_report(repo, later["report_id"])["preceding_fact_report_id"] == original["report_id"]
+        assert load_report(repo, original["report_id"])["markdown"] == original["markdown"]
+        with pytest.raises(ValueError, match="preceding_fact_report_scope_mismatch"):
+            create_report(repo, {**seeded["analysis"], "cutoff_time": "2026-12-02T00:00:00+08:00"},
+                          period="month", report_month="2026-11", preceding_fact_report_id=original["report_id"])
+
+
+def test_restoring_order_records_new_conditions_without_claiming_same_condition_recovery(tmp_path):
+    with closing(Repository(tmp_path / "order-followup.db")) as repo:
+        seeded = seed_monthly_v3(repo, "M06")
+        original = generate(repo, seeded)
+        append_monthly_v3_followup(repo, bench=9, incline=10)
+        analysis = {**seeded["analysis"], "cutoff_time": "2026-12-03T00:00:00+08:00"}
+        later = create_report(repo, analysis, period="month", report_month="2026-12", knowledge_root=tmp_path / "no-knowledge")
+        action, = [a for a in later["multi_period"]["observation_summary"]["actions"] if a["exercise_id"] == INCLINE]
+        assert action["status"] == "observed_under_changed_conditions"
+        assert "exercise_position" in action["followup_condition_changes"]
+        assert action["followup"]["before"] == 8 and action["followup"]["after"] == 10
+        assert "不直接更新原条件走势" in later["markdown"]
+        assert load_report(repo, original["report_id"])["markdown"] == original["markdown"]

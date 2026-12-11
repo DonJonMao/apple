@@ -39,7 +39,20 @@ def expand_timeline_records(case):
 
 def controlled_response(request, *, direction="improving", confidence="moderate", action=None, narrative=None,
                         preferred_topics=("specificity", "order", "effort", "reliability"), candidate=None):
-    """Build a test response referring only to the aliases actually sent by the client."""
+    """Respond to both the current contract and older acceptance checkouts."""
+    case = json.loads(request["messages"][1]["content"])["case"]
+    if "comparisons" in case:
+        from tests.muscle_judgment_selection_fixture import controlled_selection_response
+
+        return controlled_selection_response(request, direction=direction, confidence=confidence,
+                                             action=action, candidate=candidate)
+    return legacy_response(request, direction=direction, confidence=confidence, action=action, narrative=narrative,
+                           preferred_topics=preferred_topics, candidate=candidate)
+
+
+def legacy_response(request, *, direction="improving", confidence="moderate", action=None, narrative=None,
+                    preferred_topics=("specificity", "order", "effort", "reliability"), candidate=None):
+    """Build the baseline prose response for frozen playback and adversarial tests."""
     packet = json.loads(request["messages"][1]["content"])
     case, sources = packet["case"], packet["sources"]
     records, plans = expand_timeline_records(case), case["action_options"]

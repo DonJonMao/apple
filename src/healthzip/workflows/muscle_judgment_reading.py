@@ -15,7 +15,8 @@ CHANGE = {"unchanged": "维持先前观察", "strengthened": "先前观察得到
 RECORD_FIELDS = {"reps": "次数", "duration_s": "时长", "distance_m": "距离", "rir": "余力（RIR）", "rpe": "实际 RPE",
                  "equipment": "器械", "settings": "设置", "exercise_position": "动作顺序", "set_position": "原组位",
                  "load": "负荷", "quality": "动作质量", "pain": "不适记录"}
-_REASONS = {"model_unconfigured": "模型服务尚未配置", "network_consent_unavailable": "当前会话未授权外发或已撤回授权",
+_REASONS = {"model_unconfigured": "模型服务尚未配置", "model_not_requested": "本版保留事实，未请求模型解释",
+            "network_consent_unavailable": "当前会话未授权外发或已撤回授权",
             "network_disabled": "当前会话未授权外发或已撤回授权", "knowledge_unavailable": "资料库暂不可读取",
             "no_eligible_source_text": "缺少适用且获准发送的原文", "no_permitted_source": "缺少适用且获准发送的原文",
             "no_personal_observations": "缺少可核对的个人训练", "insufficient_personal_records": "缺少可核对的个人训练",
@@ -38,6 +39,54 @@ def priority_entries(entries):
     ))
 
 
+_CHANGE_DIRECTION = {
+    "unchanged": "方向维持", "reversed": "方向反转", "changed": "方向改变",
+    "first_determined": "首次形成方向", "no_longer_determined": "当前证据不足以维持原方向",
+    "incomparable": "本次判断范围与前序不同",
+}
+_PRIOR_BOUNDARY = {"first": "暂无已签发的同部位前序判断", "incompatible": "前序判断的目标、结局或记录口径不兼容",
+                   "not_visible": "本次截止时前序判断尚不可见", "lookup_failed": "前序判断暂未能读取"}
+_PRIOR_INCOMPATIBILITY = {
+    "comparison_context_changed": "本次训练上下文或记录来源筛选与前序不同，方向无法直接比较",
+    "comparison_outcome_changed": "本次判断的训练结局与前序不同，方向无法直接比较",
+    "comparison_goal_changed": "本次适用的训练目标与前序不同，方向无法直接比较",
+    "comparison_timezone_changed": "本次采用的本地日期时区与前序不同，方向无法直接比较",
+}
+_CONFIDENCE_CHANGE = {"increased": "把握提高", "decreased": "把握下降", "unchanged": "把握维持"}
+_PRIOR_KIND = {"week": "周报", "month": "月报", "pretraining": "练前回顾"}
+_SCOPE = {"target_tasks": "目标相关任务", "single_action": "仅该动作", "insufficient": "现有覆盖不足"}
+
+
+def comparison_reading(entry):
+    """Describe the signed comparison while preserving the older verdict contract."""
+    comparison = entry.get("change") or {}
+    prior = entry.get("prior_comparison") or {}
+    if "previous_direction" not in comparison:
+        if entry.get("status") == "completed":
+            if prior.get("status") == "incompatible" and prior.get("reason_code") in _PRIOR_INCOMPATIBILITY:
+                return _PRIOR_INCOMPATIBILITY[prior["reason_code"]]
+            return _PRIOR_BOUNDARY.get(prior.get("status"))
+        return None
+    start = _CHANGE_DIRECTION[comparison["status"]]
+    period = (prior.get("cutoff_time") or "")[:10]
+    if period:
+        kind = _PRIOR_KIND.get(prior.get("period"), "研判")
+        start += f"（比较 {period} {kind}）"
+    before, current = DIRECTION[comparison["previous_direction"]], DIRECTION[comparison["direction"]]
+    if comparison.get("boundary") == "judgment_scope_changed" and prior.get("judgment_scope") in _SCOPE:
+        before += f"（{_SCOPE[prior['judgment_scope']]}）"
+        if entry.get("judgment_scope") in _SCOPE:
+            current += f"（{_SCOPE[entry['judgment_scope']]}）"
+    elif comparison.get("boundary") == "judged_exercise_changed":
+        start += "。本次判断针对另一动作"
+    line = f"{start}。此前{before}，本次{current}"
+    if comparison.get("confidence") in CONFIDENCE:
+        line += f"，当前{CONFIDENCE[comparison['confidence']]}"
+    if compared := _CONFIDENCE_CHANGE.get(comparison.get("confidence_change")):
+        line += f"，{compared}"
+    return line + "。"
+
+
 def statement_rows(entry):
     """Preserve each interpretation alongside its own immutable references."""
     if entry.get("status") != "completed":
@@ -46,12 +95,16 @@ def statement_rows(entry):
     if entry.get("body_explanation"):
         rows.append(("身体解释", entry["body_explanation"]))
     rows.extend(("支持", row) for row in entry.get("support", ()))
+    rows.extend(("其他任务实绩", row) for row in entry.get("context_evidence", ()))
     rows.extend(("反证或限制", row) for row in entry.get("counterevidence", ()))
     rows.extend((label, entry[key]) for key, label in (
         ("recent", recent_label(entry)), ("transition", "期内转折"), ("sensitivity", "判断依赖")) if entry.get(key))
     comparison = entry.get("change")
+    if line := comparison_reading(entry):
+        rows.append(("前序对照", {"text": line, "records": [], "sources": []}))
     if comparison:
-        rows.append((CHANGE[comparison["status"]], comparison["statement"]))
+        label = "模型选择的变化依据" if "model_basis" in comparison else CHANGE[comparison["status"]]
+        rows.append((label, comparison["statement"]))
     return rows
 
 
@@ -84,15 +137,16 @@ def headline(entry):
     target = entry.get("target_label") or "训练部位"
     if entry["status"] != "completed":
         return f"{target} · 本次研判未完成。{unavailable_message(entry)}。"
-    scope = {"target_tasks": "目标相关任务", "single_action": "仅该动作", "insufficient": "现有覆盖不足"}
-    return f"{target} · {DIRECTION[entry['direction']]}（{scope[entry['judgment_scope']]}，{CONFIDENCE[entry['confidence']]}）"
+    return f"{target} · {DIRECTION[entry['direction']]}（{_SCOPE[entry['judgment_scope']]}，{CONFIDENCE[entry['confidence']]}）"
 
 
 def step_reading(step):
     exercise = (step.get("exercise") or {}).get("exercise") or "现有计划动作"
     fields = "、".join(RECORD_FIELDS[key] for key in step["record"])
     prose = {key: step[key].rstrip("。！？.!? ") for key in ("condition", "would_support", "would_weaken")}
-    return {"exercise": exercise, "record": fields, **prose}
+    context = {key: step[key] for key in ("reason", "reason_records", "reason_sources", "alternative",
+                                          "alternative_records", "alternative_sources", "baseline_record_ref") if key in step}
+    return {"exercise": exercise, "record": fields, **prose, **context}
 
 
 def _text(value):
@@ -123,6 +177,7 @@ def export_lines(entries):
         step = step_reading(entry["next_step"])
         lines += [f"- 下次关注 · {_text(step['exercise'])}。{_text(step['condition'])}。记录{step['record']}。",
                   f"- 支持这一观察 · {_text(step['would_support'])}", f"- 削弱这一观察 · {_text(step['would_weaken'])}"]
+        lines.extend(f"- {_text(step[field])}" for field in ("reason", "alternative") if step.get(field))
         if entry.get("morphology") in {None, "not_measured"}:
             lines.append("- 局部形态未测量。")
         for method in entry.get("methods", ()):

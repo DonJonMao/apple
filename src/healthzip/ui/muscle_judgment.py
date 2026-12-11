@@ -14,6 +14,7 @@ import streamlit as st
 from healthzip.science.contracts import instant
 from healthzip.workflows.muscle_judgment_reading import (
     attribution_change_lines,
+    comparison_reading,
     current_source_readings,
     headline,
     priority_entries,
@@ -30,6 +31,10 @@ def _visible_record(point):
     load = f"{number(point['load'])} {point.get('load_unit') or ''} × " if point.get("load") is not None else ""
     value = f"{number(point['value'])} {unit}" if point.get("value") is not None else "读数未记录"
     effort = f" · RIR {number(point['rir'])}" if point.get("rir") is not None else ""
+    if point.get("record_kind") != "body" and point.get("rir") is None:
+        effort = " · 实际 RIR 未记录"
+    if point.get("record_kind") != "body" and point.get("rest_seconds") is None:
+        effort += " · 休息时长未知"
     return f"{point.get('date') or '日期未单列'} · {point.get('exercise') or point.get('metric') or '原始记录'} · {load}{value}{effort}"
 
 
@@ -74,6 +79,10 @@ def render_report_judgments(repo, report, key, *, include_unavailable=True, deta
         st.write(entry["summary"]["text"])
         if body := entry.get("body_explanation"):
             st.write("身体解释 · " + body["text"])
+        if comparison := comparison_reading(entry):
+            st.caption(comparison)
+        if (change := entry.get("change")) and "model_basis" in change:
+            st.caption(change["statement"]["text"])
         if counter := entry.get("counterevidence"):
             st.write("最重要的例外 · " + counter[0]["text"])
         if recent := entry.get("recent"):
@@ -82,6 +91,9 @@ def render_report_judgments(repo, report, key, *, include_unavailable=True, deta
             st.write("期内转折 · " + transition["text"])
         step = step_reading(entry["next_step"])
         st.write(f"{'下月' if report['period'] == 'month' else '下周'}优先关注 · {step['exercise']} · {step['condition']}")
+        for field in ("reason", "alternative"):
+            if step.get(field):
+                st.caption(step[field])
         st.caption(f"记录{step['record']}。支持 · {step['would_support']}。削弱 · {step['would_weaken']}。")
         st.caption("局部肌肉形态未测量。")
         if detail:

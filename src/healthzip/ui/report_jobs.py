@@ -12,6 +12,7 @@ from healthzip.ui.health_explanation import _digest, job_result, knowledge_clock
 _PROGRESS = OrderedDict()
 _RECENT = OrderedDict()
 _OWNERS = OrderedDict()
+_FACT_PREVIEWS = OrderedDict()
 _LOCK = RLock()
 
 
@@ -67,8 +68,24 @@ def submit_report(database, *, cutoff_time, timezone_name, period, context_id, r
                 context["report_plan_session_id"] = plan_session_id
             analysis = {"cutoff_time": cutoff_time, "timezone": timezone_name, "selection_context": context or {}}
             options = {"judgment_request": judgment_request} if judgment_request else {}
+            fact_preview = None
+            if judgment_request is not None and judgment_request.allowed():
+                fact_preview = create_report(repo, analysis, period=period, progress=progress,
+                    display_count=display_count, report_date=report_date, report_month=report_month,
+                    request_id=key + ":facts")
+                fact_preview["job_fact_elapsed_seconds"] = perf_counter() - started
+                with _LOCK:
+                    _FACT_PREVIEWS[key] = fact_preview
+                    _FACT_PREVIEWS.move_to_end(key)
+                    while len(_FACT_PREVIEWS) > 64:
+                        _FACT_PREVIEWS.popitem(last=False)
+                progress("事实版已保存，正在生成综合解释")
             result = create_report(repo, analysis, period=period, progress=progress, display_count=display_count,
-                                   report_date=report_date, report_month=report_month, request_id=key, **options)
+                                   report_date=report_date, report_month=report_month, request_id=key,
+                                   preceding_fact_report_id=fact_preview["report_id"] if fact_preview else None, **options)
+            if fact_preview is not None:
+                result["fact_preview_report_id"] = fact_preview["report_id"]
+                result["fact_available_seconds"] = fact_preview.get("job_fact_elapsed_seconds")
             result["job_elapsed_seconds"] = perf_counter()-started
             progress("已保存，可以查看和下载")
             return result
@@ -95,6 +112,11 @@ def poll_report(key, *, database=None, judgment_authority=None):
         owner = _OWNERS.get(key)
     status = (job_result(key) if database is None or owner == (str(Path(database).resolve()), judgment_authority)
               else {"status": "expired"})
+    if status["status"] in {"pending", "failed"}:
+        with _LOCK:
+            preview = _FACT_PREVIEWS.get(key)
+        if preview is not None:
+            return {**status, "fact_preview": preview}
     if status["status"] != "expired" or database is None:
         return status
     from contextlib import closing

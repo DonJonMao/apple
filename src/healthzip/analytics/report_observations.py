@@ -75,7 +75,8 @@ def _paired_changes(points, observations):
             missing.append({"from_ref": before["id"], "to_ref": after["id"]})
             continue
         a, b = left[0], right[0]
-        if (a.get("source_protocol") or a.get("protocol")) != (b.get("source_protocol") or b.get("protocol")):
+        left_protocol, right_protocol = a.get("source_protocol") or a.get("protocol"), b.get("source_protocol") or b.get("protocol")
+        if not left_protocol or not right_protocol or left_protocol != right_protocol:
             missing.append({"from_ref": before["id"], "to_ref": after["id"], "reason": "source_protocol_changed"})
             continue
         pairs.append({"from_ref": before["id"], "to_ref": after["id"],
@@ -174,15 +175,15 @@ def describe_case(rows, plan, scope):
             "set_position": first["set_position"], "load": first["load"], "load_unit": first["load_unit"],
             "load_basis": first["load_basis"], "unit": first["unit"], "points": group,
             "condition_key": canonical_hash([first["exercise_id"], first["condition"], first["set_position"],
-                                               first["load"], first["load_unit"]]),
+                                               first["load"], first["load_unit"], first.get("mode"), first["unit"]]),
             "in_period": segment(selected), "reference": segment(reference),
             "body": body_observations(selected),
             "order_changed": len({p["exercise_position"] for p in selected if p["exercise_position"] is not None}) > 1,
             "limitations": sorted({r for p in selected for r in p["limitations"]})})
     active = [f for f in facts if f["in_period"]["records"]]
-    changed = [f for f in active if f["order_changed"] or f["in_period"]["trailing_decreases"]]
-    if not changed:
-        changed = [f for f in active if f["in_period"]["pattern"] not in {"recorded_equal", "insufficient"}]
+    # Keep improving and declining tasks when they diverge. A moved but
+    # unchanged auxiliary task cannot displace the task whose values changed.
+    changed = [f for f in active if f["in_period"]["pattern"] not in {"recorded_equal", "insufficient"}]
     focus = changed or active
     actions = []
     for fact in focus:
@@ -191,7 +192,8 @@ def describe_case(rows, plan, scope):
         action = {"id": canonical_hash([VERSION, fact["condition_key"], last["id"], last["revision"]]),
             "exercise_id": fact["exercise_id"], "exercise": fact["exercise"], "series_id": fact["series_id"],
             "set_position": fact["set_position"], "condition_key": fact["condition_key"],
-            "baseline": {k: last[k] for k in ("id", "revision", "date", "value", "unit", "session_id")},
+            "baseline": {k: last.get(k) for k in ("id", "revision", "date", "value", "unit", "session_id",
+                                                "exercise_position", "prior_completed_work_sets", "rir", "rir_interval", "rest_seconds")},
             "finding_refs": [p["id"] for p in points], "comparison_condition": last["condition"],
             "recorded_load": last["load"], "recorded_load_unit": last["load_unit"],
             "status": "awaiting_observation", "order_changed": fact["order_changed"],
@@ -211,6 +213,8 @@ def fact_reading(fact):
     basis = {"per_hand": "每只", "per_implement": "每只", "per_dumbbell_kg": "每只",
              "total_external": "合计外重", "external_total_kg": "合计外重"}.get(fact.get("load_basis"), "")
     load = f"{basis}{_n(fact['load'])} {fact.get('load_unit') or ''}" if fact.get("load") is not None else "负荷口径见原组"
+    if fact.get("load_basis") == "bodyweight_no_external":
+        load = "徒手／无外加负荷"
     prefix = f"{fact['exercise']}（{load}，第 {fact['set_position']} 个工作组）"
     if s["pattern"] == "partly_incomparable":
         text = (f"{points[0]['date']} 至 {points[-1]['date']} 保留 {len(points)} 条实际记录，"
@@ -255,9 +259,21 @@ def body_reading(fact):
                       f"{outcome}仍为 {_n(pair['outcome_after'])}")
             lines.append(f"{pair['to_date']} 主睡眠缩短至 {_n(pair['body_after'])} 分钟，{change}。")
     if sleep["pairs"]:
-        lines.append("这些配对不支持直接将回落归因于前夜睡眠时长减少。" if not sleep["support"] else
-                     f"存在较短睡眠与{outcome}减少共同出现的记录，仍需核对相反观察及执行条件，不能确定原因。")
+        if sleep["support"]:
+            lines.append(f"存在较短睡眠与{outcome}减少共同出现的记录，仍需核对相反观察及执行条件，不能确定原因。")
+        elif any(p["outcome_after"] < p["outcome_before"] for p in sleep["pairs"]):
+            lines.append("这些配对不支持直接将回落归因于前夜睡眠时长减少。")
+        else:
+            lines.append("这些睡眠配对没有支持把记录值未变解释为能力持平或恢复充分。")
     for item in fact["body"]["physiology"]:
+        if item["metric"] == "STATE-FATIGUE":
+            lines.append("已有训练前可见的主观疲劳记录；量表或协议未明确，不能把数值自动归类为明显疲劳，也不据此推断局部恢复。")
+            continue
+        if item["metric"] == "hrv_sdnn_ms" and item["pairs"]:
+            pair = item["pairs"][-1]
+            lines.append(f"{pair['to_date']} 练前同来源 SDNN 记录 {_n(pair['body_before'])}→{_n(pair['body_after'])} ms；"
+                         "配对原值与个人参照保留，不能由其升降独立判断整体或局部恢复。")
+            continue
         if item["metric"] != "resting_heart_rate_bpm":
             continue
         for pair in item["support"]:

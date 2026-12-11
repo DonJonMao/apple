@@ -1,0 +1,48 @@
+{
+  "scope": "same frozen synthetic case, one new monthly service request under verified turning-point constraints",
+  "model_sampling_calls": 1,
+  "identical_non_schema_fields": true,
+  "identical_system_prompt_sha256": "8e0d0df081918a506682266c2d76c43d1add0cb5f16d8ae8008dad3237fc89af",
+  "identical_user_packet_sha256": "7e35819b7db284fd799e2f95660ab9e50567ec8afad7187ba9393c8def94fc78",
+  "changed_schema_fields": [
+    "transition"
+  ],
+  "response_fields_that_differ": [
+    "transition"
+  ],
+  "before": {
+    "status": "unavailable",
+    "reason": "model_response_invalid",
+    "attempted_direction": "declining",
+    "attempted_transition": {
+      "points": [
+        "P4",
+        "P7",
+        "P10"
+      ],
+      "kind": "trough"
+    },
+    "service_seconds": 90.151
+  },
+  "after": {
+    "status": "completed",
+    "direction": "declining",
+    "transition": null,
+    "service_seconds": 36.421,
+    "change": {
+      "statement": {
+        "records": [
+          "P13"
+        ],
+        "sources": [],
+        "text": "本次证据降低了此前判断的把握。此前为倾向改善，本次为倾向退步。新增或更正的参照为杠铃平板卧推 2026-12-22 6 次。"
+      },
+      "status": "weakened"
+    }
+  },
+  "frozen_week_download_identical": true,
+  "prior_week_and_pretraining_calls": 0,
+  "history_reopen_calls": 0,
+  "old_month_identity": "f3592002579009ff7a60311742935c613a5ef3de653d8783016d5e14aed269d3",
+  "new_month_identity": "d8274c3fbef3322d6560c84bca5f27b5bfa8ae7eb74707ecac841bc870b4c2f0"
+}

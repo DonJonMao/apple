@@ -119,6 +119,36 @@ def _normalized_payload(payload):
     return {**payload, "messages": messages}
 
 
+def response_structure(payload, response):
+    """Schema-only evidence; this never grants release or semantic correctness."""
+    try:
+        parsed = json.loads(response)
+    except (ValueError, TypeError):
+        return {"json_object": False, "schema_valid": False, "failure": "invalid_json"}
+    if not isinstance(parsed, dict):
+        return {"json_object": False, "schema_valid": False, "failure": "not_an_object"}
+    try:
+        from jsonschema import ValidationError, validate
+
+        from healthzip.ai.muscle_judgment import _response_schema
+
+        schema_format = payload.get("response_format") or {}
+        schema = (schema_format.get("json_schema") or {}).get("schema")
+        if not schema:
+            user = next(message for message in payload["messages"] if message["role"] == "user")
+            local = _response_schema(json.loads(user["content"]))
+            schema = local["json_schema"]["schema"]
+        validate(parsed, schema)
+    except ImportError:
+        return {"json_object": True, "schema_valid": None, "failure": "jsonschema_not_installed"}
+    except ValidationError as exc:
+        return {"json_object": True, "schema_valid": False, "failure": exc.validator,
+                "path": list(exc.absolute_path)}
+    except (KeyError, TypeError, ValueError, StopIteration):
+        return {"json_object": True, "schema_valid": None, "failure": "schema_unavailable"}
+    return {"json_object": True, "schema_valid": True}
+
+
 def reserve_requests(ledger, mode, entries, batch):
     if mode == "facts":
         return
@@ -171,11 +201,8 @@ def generate_case(folder, case, repeat, config, sources):
             (folder / f"response-{number}.txt").write_text(text, encoding="utf-8")
             call.update(response_sha256=hashlib.sha256(text.encode()).hexdigest(),
                         response_characters=len(text), finish_reason=response.finish_reason, usage=response.usage)
-            try:
-                parsed = json.loads(text)
-                call["json_object"] = isinstance(parsed, dict)
-            except (ValueError, TypeError):
-                call["json_object"] = False
+            call["structure"] = response_structure(payload, text)
+            call["json_object"] = call["structure"]["json_object"]
             return response
         except Exception as exc:
             call["error_type"] = type(exc).__name__

@@ -1,6 +1,6 @@
 # 肌群训练研判实施与验收
 
-**三个产品入口的软件验收通过。真实模型三入口的语义验收未通过。**
+**真实模型已在三个产品入口签发研判。固定夹具的语义、资料用途及独立评审状态见下文。**
 
 目标分支为 `DonJonMao/apple` 的 `feat/healthzip-product-redesign`。实施基线为 `39df8ec5457702ee7d3c0a0176da5ac7682637c5`，初次产品验收代码为 `f11253cf55e5c927745de4d2ebccf4cbcc498e2a`。后续从 `7878a4ea6849aff834138b601b842ec36788dd6f` 开始，本轮产品代码至 `30f11b472a9f146204015955e31e9b6092c918d1`。测试使用隔离 SQLite、合成训练和许可范围已核对的出版正文。对工作区现有资料和知识库做了只读盘点。实际用户的健康记录未被传给评估模型。
 
@@ -42,21 +42,21 @@
 
 | 编号 | 当前证据与开放项 |
 | --- | --- |
-| J01 | 专用合同接受跨日期、跨动作的改善裁决。首次真实请求和降级原因见端点回执。 |
-| J02 | 三入口夹具展示预先选定的平板、多周同条件改善及上斜顺序反证。首次真实请求和降级原因见端点回执。 |
-| J03 | 保存后的上胸归属、不同器械和原组轨迹分开。真实请求、目标和条件消融的执行状态见端点回执。 |
-| J04 | 合同拒绝用相反轨迹互相抵消来签发持平，支持同任务的实际重测边界。无从确定时可以保留复测建议。 |
-| J05 | 独立月报夹具实测月中峰值和后段回落。单动作只能得到动作级范围，形态字段显示未测。 |
+| J01 | 真实模型签发胸部改善，引用两项独立动作的多日同条件实绩。 |
+| J02 | 真实周报签发胸部改善。以同条件平板卧推跨周为主要依据，列出上斜推后移后 9 到 8 次的近期反例。 |
+| J03 | 真实模型签发上胸目标退步。只改目标的首答签持平，只改器械条件的首答保留同器械内改善。 |
+| J04 | 真实模型分别签发同条件多日持平和方向冲突时的暂无法判定。两例均有原组引用。 |
+| J05 | 真实服务分别签发单组的有限判断和缺局部形态测量的增肌例。月内转折另有逐案回执。 |
 | J06 | 重复计划与同场多组不会放大场次和日期。秒、米和负荷的原始口径在持久化输入中分别核对。 |
-| J07 | 保存时零调用。练前纳入 12 月 1 日恢复顺序的实绩，再追加三场同条件反向训练。12 月末受控签发给出反转，理由引用五条新下降原组，旧周报下载字节一致。真实模型尚未取得有效更新。详见 [新增原组与反转回执](../artifacts/muscle_judgment/followup-reversal.json)。 |
+| J07 | 新增后保存为零次模型调用。真实模型先签发 11 月改善，12 月追加三场同条件反向实绩后签发退步。另一份同用户练前签发已纳入恢复顺序的新记录。初次月末比较标签仍写减弱，且个别练前版本选错复测动作。见下文的实际结果。 |
 | J08 | 晚录和历史归属更正均通过复验。已完成组从胸部更正到肩部后，旧截止与冻结下载仍可重放，新的相关研判采用更正。已失去最后一组的原部位有撤回记录。并发期间发现更正会中止旧签发，同请求只发布一份，未受影响的背部复用已有研判。两种视口均从训练工作台完成更正。[浏览器回执](../artifacts/muscle_judgment/followup/attribution-browser.json) |
-| J09 | 现有 S7、R4 等原文在资料盘点中按任务、结果域和许可核查。精确权限撤回、双载体去重及摘要、错误人群、错结果域的排除有定向测试。固定训练记录撤回顺序段后，出站改用努力和重测来源，模型超时。撤回必要的特异性段后，合法方法不足，零次调用。相同原文、不同训练史的有效反向裁决仍开放。 |
+| J09 | 固定同一组训练实绩撤回 Ribeiro 两段后，真实模型保留整体改善，改用 Coratella 的条件对齐方法解释反例。撤回必要的特异性原文后为零次出站。S7、R4 的任务与授权边界在工作区来源盘点中另核。 |
 | J10 | 受控模型通过正式练前签发，引用既有服务实际生成的 60 kg × 8 次、RIR 2 候选。组目标仅在用户确认命令后更新，实绩保持空白，重复确认保持同一修订。无规则、缺档位单位、冲突和疼痛均实跑签发服务，出站没有数值候选，受控研判仍可签发原条件复测。详见 [确认回执](../artifacts/muscle_judgment/numeric-candidate.json)。 |
 | J11 | 1440／390 px 的三入口、旧版本和下载实测。撤回、非法 JSON、陌生原组、超时与断网通过浏览器降级测试。 |
-| J12 | 背部计划与胸部同一用户历史同时存在，仍只显示可执行的背部优先行动。模型包不发送自由训练备注，未知证据身份会被拒绝。已加定向组验证调换资料顺序、带有指令的合成资料和虚构证据拒绝。真实非胸部语义以端点回执为准。 |
-| J13 | 同一合成用户的受控 Chromium 软件验收通过三入口签发和回查，12 月 1 日资料只进入可见后的请求。另有月度反转夹具。 |
-| J14 | 以相同旧分化标签接收不同合法裁决的合同回归已通过。实际模型的提示顺序稳定性和独立留出病例仍开放。 |
-| J15 | Qwen3.5 的下降夹具和稳定夹具收到相同的六段原文，两个首答方向字段均写改善，正文却称稳定。两份均未通过输出校验。 |
+| J12 | 真实模型在不同动作的背部夹具签发改善。调换资料顺序、无关指令数据及陌生证据的拒绝另有对照。 |
+| J13 | 同一合成用户通过三个正式浏览器入口取得真实签发。各版本中月内取证、恢复顺序后的行动、旧报告冻结和下载分别见下文。 |
+| J14 | 同一旧分化标签可接收相反的合法裁决。真实提示调序、改变条件和留出病例均保存首答。独立人工盲评仍开放。 |
+| J15 | 相同目标和六段许可原文下，真实模型分别签发退步与持平。退步案指出换器械后的夹胸表面上升，持平案保留已知换序。见下文的原组与方法回查。 |
 | J16 | 基线旧周／月 Markdown 逐字节重放，旧练前身份一致；并发、事务失败后重试和拒绝外发的会话隔离均有实测。 |
 
 三段实际签发文本和原始回执见 [Chromium 验收](../artifacts/muscle_judgment/browser/README.md)。旧设备与 F1–F4 回归含原 A／B 夹具、同器械异节奏、实际睡眠配对和原组返回路径。受控模型调用耗时、两种视口的首事实及建议出现时间、下载散列和零调用项均有独立回执。
@@ -75,7 +75,7 @@ PYTHONPATH=src:. python tests/training/muscle_judgment_update.py
 
 环境为 Linux aarch64、Python 3.11、SQLite 与本机 Playwright Chromium，时区为 Asia/Shanghai。最终全量测试在 `9a1ab80c5b7ce0cc09e02da11309f71bdebdfb62` 通过 3,258 项，0 失败、0 跳过。产品代码的第一次全量复验为 3,257 项，随后增加了一项调换资料顺序的安全测试。在十二个隔离目录运行，逐项校对全量收集和分片实际执行的节点身份。新增资料设置曾使 13 个旧 AppTest 失败，将新设置移至既有检索控件之后修复，定向复测及最终全量均通过。Ruff 按既有项目范围检查通过。额外的根目录检查在基线与候选均报告 675 个历史归档和规格脚本问题。JavaScript 语法和 Git 差异检查通过。[全量测试与分片回执](../artifacts/muscle_judgment/pytest.json)
 
-## 真实端点与仍待通过的验收
+## 早期真实端点试验
 
 本工作区没有配置可供此任务使用的外部生成端点。另建只监听本机的 llama.cpp b13082 端点，使用合成用户与经核对的 CC BY 4.0 出版商段落。端点不会读取真实个人数据库。首轮开发中的 1440 px 浏览器在三个正式入口各发出一次真实 Qwen3 4B 请求，均达到 90 秒超时。之后复用现有 120 秒配置上限，从正式签发服务实跑紧凑输入与不同 CPU 配置。Qwen3 原样和模型后端 JSON 约束的试验分别留痕。在正式输入不变的诊断中可用后端输出约束或更长的诊断传输时间，分别记录配置与结果。这类诊断耗时不能计为正式入口预算。模型版本、端点指纹、温度、出站片段散列、首次响应散列和各次降级见 [真实模型证据](../artifacts/muscle_judgment/real-model.json)。[llama.cpp b13082](https://github.com/ggml-org/llama.cpp/releases/tag/b13082) · [Qwen3 4B 权重](https://huggingface.co/unsloth/Qwen3-4B-Instruct-2507-GGUF) · [Qwen3 1.7B 量化权重](https://huggingface.co/bartowski/Qwen_Qwen3-1.7B-GGUF/blob/dcb19155b962dbb6389f4691a982043a8e651022/Qwen_Qwen3-1.7B-Q4_K_M.gguf)
 
@@ -95,7 +95,7 @@ PYTHONPATH=src:. python tests/training/muscle_judgment_update.py
 
 合同 1.4.0 明确要求先逐轨迹核对跨日的早、中、晚记录。提供结构化输出的端点先给支持、反证和引用，再给方向，简短陈述上限为 72 字符。同场不同动作不会被当成跨日复测。模型仍须决定证据权衡、方向、范围和计划内的下一步。
 
-### 最新浏览器复验
+### 有界文本阶段的浏览器复验
 
 Chromium 158 的两种视口都完成正式入口和历史回放。`30f11b4` 的七份受控请求均核对了出站 Schema、响应、冻结审计和同批许可原文散列。训练保存、追加实绩、重开旧报告均为零次调用。旧报告下载与基线逐字节一致。撤销同意为零次调用，非法 JSON、陌生引用、请求超时和断开连接均有一次出站尝试并签发事实版。另行运行的月内拐点样例引用同轨迹四条实际组。[三入口回执](../artifacts/muscle_judgment/followup/controlled/browser.json) · [出站与冻结审计核对](../artifacts/muscle_judgment/followup/controlled/structured-v14-audit.json) · [旧版本回执](../artifacts/muscle_judgment/followup/controlled/legacy.json) · [故障回执](../artifacts/muscle_judgment/followup/controlled/failures.json) · [拐点回执](../artifacts/muscle_judgment/followup/controlled/turning-month.json)
 
@@ -137,4 +137,100 @@ Chromium 158 的两种视口都完成正式入口和历史回放。`30f11b4` 的
 
 1.4 的独立诊断保留四份首答，单列 240 秒诊断运输上限。J01 原判改善，引用了各项任务的六个训练日，同时误把夹胸追平写成新高，用报告框架推断神经适应，并在建议中加入新的数字。J12 原判改善，附的原组仅在同一天，且把两项末次均为 11 次写成区间，并扩大原文适用范围。J15 的下降和稳定两份夹具使用相同原文和不同实绩，首答均填持平。四份均未签发。[1.4 逐案诊断、引用与散列](../artifacts/muscle_judgment/followup/35b-v14-structured-diagnostic.json)
 
-三个正式入口已有可回查的软件签发路径。使用本轮本机真模型，没有取得一份同时满足发布规则与案例语义的签发研判，三个入口的真实语义验收仍开放。用户实库仅做工作区资料与用途盘点。独立抗阻训练评审为 0 位。[工作区与许可范围](../artifacts/muscle_judgment/followup/workspace.json)
+上述普通 JSON 与有界文本试验未取得符合其发布规则的完整三入口结果。随后选择可核对比较的合同取得的真实签发见下节。用户实库仅做工作区资料与用途盘点。独立抗阻训练评审为 0 位。[工作区与许可范围](../artifacts/muscle_judgment/followup/workspace.json)
+
+## 选择可核对比较依据的续验
+
+续验从已推送的 `499c2db9347be0dff86393548679004b0784f6dd` 开始。支持 JSON Schema 的已有模型端点可用 `HEALTHZIP_AI_MUSCLE_JUDGMENT_SCHEMA=selection`。同一端点、模型、授权和 120 秒等待预算继续使用，网络调用次数仍为每次合法签发一次。选择模式仍发送同一份去标识原组、执行条件和获得许可的确切原文。模型选择主要比较、补充支持、反证、适用方法、整体方向和下一次观察。每个比较项为可回查的真实原组集合。服务核对日期、条件和范围，用冻结记录展示实际数值，保留旧输出格式与原有阅读路径。
+
+比较项中的可用事实关系逐轨迹核对。受到器械、动作顺序或努力变更影响的记录可作为解释边界。部位整体方向和所取证据权重由模型决定。对同一个混合表现输入，合同测试用两组不同的模型证据选择签发了相反结论。审核过的方法组由选定段落和必需伴随段落组成，回复中的动作、原组参照和可选数值候选分别绑定至真实计划和校验规则。
+
+`ebc52d2` 首次验证了选择格式。J01、J12 和 J15 两组首答的方向与夹具一致，耗时为 55.442 至 85.799 秒。首答仍出现误判可比性和重复引用，对应签发保留事实版。`a8bda2d` 给出每项比较的事实可用性后，J01、J12、J15 持平和 J14 提示调序两组均通过服务发布校验。J07 的首周也真实签发。J02 的相同请求正文在不同独立首发场景中有发布分歧，拒绝和签发均保留。
+
+`56174d3` 用主要依据、补充依据和例外替代逐项填写。J15 的同原文下降／持平对照均真实签发，分别为退步和持平，依赖跨日匹配的个人实绩。两份首答遗漏了应指出的条件例外。J15 另有一次从真实模型签发的服务周报在 Chromium 两种视口重开，核对了冻结原组修订、获许可原文和逐字节一致的下载。重开过程为零次模型调用。[逐案回执](../artifacts/muscle_judgment/selection/v12-cli.json) · [真实服务签发后的双视口重开](../artifacts/muscle_judgment/selection/v11-browser-replay.json)
+
+同一组合成用户从 1440 px 正式浏览器入口实际触发了 `56174d3` 的三个请求。周报首答在 85.920 秒返回并签发“暂无法判定”。它引用平板跨周改善和上斜近期下降，未按预先指定代表动作与顺序改变充分加权。月报首答在 81.764 秒返回，补充项重复用了主要动作，部位覆盖校验拒绝签发。练前首答在 82.973 秒返回并签发，随后签发的回顾呈现了 12 月 1 日恢复顺序的上斜推，但变更引用和优先行动仍选平板复测。任务要求的上斜复测仍待通过。相同周、月报告在 390 px 重开并逐字节下载，真实周报可下钻原组修订和获准原文。重开、切换窗宽和阅读均为零次模型调用。[三个真模型入口及 390 px 重开回执](../artifacts/muscle_judgment/selection/v12-browser/real-browser.json)
+
+`9c4bf2e` 和 `ac24241` 各在 1440 px 的三个正式入口实跑一次，六次均真实签发胸部改善。报告区分周内与跨周事实，原组和原文可回查。390 px 以相同签发身份重开报告、显示同一份练前结果、点击原组与原文并下载，模型调用为零。1.3 的月报仍以跨月平板轨迹为主，且误称已被之前输入使用的原组为“新实绩”。1.4 的周、月报已明确指出上斜推从第 2 项移至第 3 项，引用 Ribeiro 两段原文限定比较。1.4 周报选择上斜推复测，月报和练前把优先行动给了夹胸。1.5 再收紧了月内主证据、已验证的转折和新实绩与计划行动的对应关系。[1.3 三入口和双视口回放](../artifacts/muscle_judgment/selection/v13-browser/real-browser.json) · [1.4 三入口和双视口回放](../artifacts/muscle_judgment/selection/v14-browser/real-browser.json)
+
+| 真实浏览器版本 | 周报模型 | 月报模型 | 练前模型 | 首次请求 |
+| --- | ---: | ---: | ---: | --- |
+| 选择 1.3 | 85.291 秒 | 94.184 秒 | 102.097 秒 | 每入口 1 次，均签发 |
+| 选择 1.4 | 77.126 秒 | 77.131 秒 | 82.235 秒 | 每入口 1 次，均签发 |
+
+### 同原文配对与撤权
+
+1.4 的两份 J15 首答保持全胸目标和六段原文的标识、正文散列与出站散列一致。两份均覆盖 3 个动作、6 个实际训练日、18 个工作组。退步案由同条件平板卧推 60 kg、RIR 2 的 13、12、11、10、9、8 次和原顺序上斜推的 13、12、11、10 次支持。夹胸在旧器械四场均为 8 次，换器械后为 12、13 次。模型把夹胸的差异选为跨器械反例，使用 Coratella 的方法段限制比较。持平案的平板卧推六场均为 9 次，原顺序夹胸四场均为 12 次，模型仍保留夹胸换序时的可比性限制。两案均为中等把握，首次签发分别为 97.522 和 87.099 秒。[退步周报](../artifacts/muscle_judgment/selection/j15-decline.md) · [持平周报](../artifacts/muscle_judgment/selection/j15-stable.md) · [原组和出站原文散列](../artifacts/muscle_judgment/selection/v14-cli.json)
+
+Coratella 的要求用于检查器械、记录条件和任务是否对齐。Ribeiro 研究的是受训男性进行短间隔胸部三联组，原文用于解释比较受协议约束。个人上斜推 11 月 16 日与 23 日后置时的 9 次和 8 次，来源于个人已完成训练。两项文献均未提供该人的因果结论。正反例的每句方法依据可从报告按段落回查，模型读到的 Steele 与 Mitter 段落未在这组结果中被当作支持。[原文与实际用途](muscle_judgment_sources.md)
+
+J09 的 1.3 真模型对照将 18 条原组保持不变。对照和撤去顺序段请求的个人证据包散列均为 `293bc460bece3b96279d4a3521b34a9effbca6c56ca5fe90fe6ad4ed4a8e72ed`。只移除 Ribeiro 两段后，出站由 6 段减至 4 段，其余原文标识和散列一致。两次均签发改善、中等把握，方法引用由顺序协议切换到 Coratella 的条件对齐，仍保留相同的近期原组反例。撤掉必要的特异性原文则没有模型调用。此对照使用独立库已获准的替代原文，S7 的 1RM 错任务以及 R4 端点未授权在真实资料盘点中分别保留。[控制、撤权和时间回执](../artifacts/muscle_judgment/selection/v13-secondary.json)
+
+J07 的 1.3 真模型周报、练前和下一月服务依次真实签发改善、改善、退步。保存只更新证据，模型调用为零。月末支持包括 12 月 8、15、22 日六个新增推举原组，变更引用 12 月 22 日的平板卧推 6 次。该次签发方向从改善转到退步，但模型原始变更标签仍填“减弱”。另一次练前已选择按原顺序复测上斜推，原始变更引用仍给了同时新录的平板实绩。1.5 的变更文字显示实际方向、实际引用和是否有新增原组。[新增实绩首答和冻结回执](../artifacts/muscle_judgment/selection/v13-secondary.json) · [受控旧报告逐字节校验](../artifacts/muscle_judgment/followup-reversal.json)
+
+### 基础报告续测
+
+`ac24241` 在关闭端点的个人规模 Chromium 复跑中，使用 11,680 条合成身体采样、1,672 原组、每项 1 次冷操作及 30 次热操作。冷周报生成 10.707 秒，热 p95 1.398 秒，冷重开 1.156 秒，热重开 p95 0.794 秒。冷月报生成 15.168 秒，超过 15 秒预算约 0.168 秒。月报热生成 p95 1.487 秒，冷重开 1.100 秒，热重开 p95 0.781 秒。已发布基线的手机周报首屏欠项在这一轮仍可复现。真实模型耗时独立计量。[个人规模原样本与预算回执](../artifacts/muscle_judgment/selection/v14-personal-performance.json)
+
+### 月内原组与行动对应的复验
+
+`9a2c33a` 的真实周报以 10 月 19 日至 11 月 23 日的平板卧推记录解释跨周改善。真实月报把 11 月内的同条件平板轨迹选为主要依据，从 11 月 2 日的 9 次到 23 日的 11 次，保留前置基线和上斜推后置的反例。两份报告均选择上斜推按原顺序复测。月报清楚说明，比较所用组已出现在此前输入。练前首答选择表现维持的夹胸作为顺序反例，又把行动与变更引用给了平板，被签发校验拒绝。真实周、月出站分别耗时 81.196、92.293 秒，练前首答在 79.929 秒返回。[周报原文](../artifacts/muscle_judgment/selection/v15-browser/real-week.md) · [月报原文](../artifacts/muscle_judgment/selection/v15-browser/real-month.md) · [首答与双视口回执](../artifacts/muscle_judgment/selection/v15-browser/real-browser.json)
+
+同一版本的独立 J05 夹具由真实模型选出 11 月 1 日、16 日、25 日的三组平板卧推，依次为 8、12、8 次。月内先升后降。模型同时把整个部位签为“暂无法判定”，把握有限。一次出站，正式服务签发耗时 90.727 秒。[月内转折真实正文](../artifacts/muscle_judgment/selection/v15-month-turn.md) · [模型选择和原组回执](../artifacts/muscle_judgment/selection/v15-cli.json)
+
+J07 的 1.5 周报签改善，后续月报签退步。月报正文显示先前和当前方向，并列出 12 月 22 日的 6 次平板卧推。练前首答未通过行动和新原组的关联校验。两版反转中的原始变更标签均为“减弱”。[1.5 三次服务首答](../artifacts/muscle_judgment/selection/v15-secondary.json)
+
+`9a2c33a` 的全量 pytest 实跑 3,305 项，0 失败、0 跳过。受控 Chromium 双视口复跑共有 7 次模型请求，三入口签发、背部盲例、原组、原文、旧版回放及下载均通过。另跑撤回同意、坏 JSON、陌生引用、请求超时和断线五种降级，并验证每份历史下载和初次签发字节一致。受控训练保存和历史重开为零次模型调用。[全量测试](../artifacts/muscle_judgment/selection/v15-pytest.json) · [三个入口](../artifacts/muscle_judgment/selection/v15-controlled/browser.json) · [旧版回放](../artifacts/muscle_judgment/selection/v15-controlled/legacy.json) · [转折](../artifacts/muscle_judgment/selection/v15-controlled/turning-month.json) · [故障降级](../artifacts/muscle_judgment/selection/v15-controlled/failures.json)
+
+| 受控浏览器视口 | 周报生成 | 月报生成 | 练前事实 | 练前研判 | 保存实绩 | 重开既有周报 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1440 px | 2.726 秒 | 2.522 秒 | 0.813 秒 | 1.516 秒 | 0.466 秒 | 1.126 秒 |
+| 390 px | 2.791 秒 | 3.018 秒 | 0.866 秒 | 1.477 秒 | 0.407 秒 | 1.205 秒 |
+
+### 交付代码与三个正式入口
+
+产品代码 `126ae73777d0fa35cd7617ada43f6aafa45ee717` 在隔离合成数据上使用相同 Qwen3.6 35B 文件、种子和授权原文。选择模式中，模型作出整个部位的方向和把握，选择主要依据、独立补充、反例与方法。服务根据支持项的实际动作覆盖注明研判范围。在已有获准方法、同器械及设置、实绩确有差异、最新组确实恢复计划顺序时，练前的顺序复测须在这些实绩及计划动作中选择。月报主依据涵盖足够的同条件月内原组时，历史作为参照，月内峰谷可以回查实际中点。[运行参数、权重散列和各版 SHA](../artifacts/muscle_judgment/selection/run-manifest.json)
+
+| 正式入口 | 1440 px 首答及签发 | 实际依据 |
+| --- | --- | --- |
+| 11 月 29 日周报 | 一次真实请求，81.064 秒，签发胸部改善 | 平板卧推 10 月 19 日至 11 月 23 日的 8 到 11 次为跨周依据。最近上斜推后置后 9 到 8 次列为例外。 |
+| 11 月 30 日月报 | 一次真实请求，84.930 秒，签发胸部改善 | 主证据从 11 月 2、9、16、23 日的平板卧推 9、9、10、11 次重读，保留上斜推的顺序反例。变更说明明确各组已在先前输入出现。 |
+| 12 月 2 日练前 | 一次真实请求，86.712 秒，签发胸部改善 | 变更引用 12 月 1 日恢复第 2 项的上斜推 20 kg × 10 次、RIR 2。首项行动为按原顺序用相同器械和设置做上斜推，记录次数、余力及实际顺序。同条件仍回落会削弱顺序解释。本项无需新增数值。 |
+
+练前事实在 0.783 秒可见，签发建议在 88.443 秒可见。阶段用各自唯一截止，12 月 1 日原组只进入练前。390 px 重开两份真实签发的报告，保留同一份练前结果，回查获准段落和 11 月 23 日修订 2 原组，真实下载分别为 33,209 和 37,630 字节，与桌面下载及各自冻结正文一致。打开历史、切换视口、阅读和下载的追加模型调用为零。实际浏览器正文中的周、月行动均选择平板同条件复测。[真实周报](../artifacts/muscle_judgment/selection/v16-browser/real-week.md) · [真实月报](../artifacts/muscle_judgment/selection/v16-browser/real-month.md) · [真实练前建议](../artifacts/muscle_judgment/selection/v16-browser/real-pretraining.txt) · [实际浏览器、出站与下载回执](../artifacts/muscle_judgment/selection/v16-browser/real-browser.json)
+
+1.6 的独立 J05 首答再次签发同月 8→12→8 次的峰值，模型仍把整个部位判为“暂无法判定”。J15 的两份首答再次分别签退步和持平，夹胸的两套实际器械或换序条件均随原组发布。J03 的 1.5 上胸完整例签退步，引用同条件上斜推 12 到 8 次和夹胸 12 到 7 次，列平板换器械为例外。只改目标时，模型对原序上斜及夹胸签持平，保留后移下滑。只改平板器械条件时，模型只用第二套器械内的平板实绩作为改善依据。J14 的控制及调序首答均签改善，另有条件反例、留出背部例和软件恶意备注对照。[1.6 J05／J15 审计](../artifacts/muscle_judgment/selection/v16-cli.json) · [J05 已签发月报](../artifacts/muscle_judgment/selection/v16-signed/month-turn.md) · [J15 已签发退步](../artifacts/muscle_judgment/selection/v16-signed/j15-decline.md) · [J15 已签发持平](../artifacts/muscle_judgment/selection/v16-signed/j15-stable.md) · [J03 条件与目标消融](../artifacts/muscle_judgment/selection/v15-secondary.json) · [J14 调序和留出首答](../artifacts/muscle_judgment/selection/v11-secondary.json)
+
+最终代码全量 pytest 通过 3,307 项，0 失败、0 跳过。Ruff、工作台 JavaScript 语法和 Git 差异检查通过。受控 Chromium 的 1440 和 390 px 均重跑正式入口、冻结阅读、下载、退化、合法候选及原组定位。Phase 4 审计五项和复审亦在两个宽度复验通过，分别保留浏览器回执。[全量 pytest](../artifacts/muscle_judgment/selection/v16-pytest.json) · [受控三入口](../artifacts/muscle_judgment/selection/v16-controlled/browser.json) · [旧版](../artifacts/muscle_judgment/selection/v16-controlled/legacy.json) · [降级](../artifacts/muscle_judgment/selection/v16-controlled/failures.json) · [转折](../artifacts/muscle_judgment/selection/v16-controlled/turning-month.json) · [Phase 4 五项](../artifacts/muscle_judgment/selection/v16-phase4-audit-browser.json) · [Phase 4 复审](../artifacts/muscle_judgment/selection/v16-phase4-reaudit-browser.json)
+
+最终基础报告使用关闭模型的等核并行对照。基线 `499c2db` 和候选 `126ae73` 的月报冷生成分别为 16.145 与 16.136 秒，两份均出现相近的 15 秒预算超限。周报冷生成分别为 11.190 与 11.707 秒，仍在预算内。候选周／月热生成 p95 为 1.375／1.355 秒，冷重开为 0.959／0.916 秒，热重开 p95 为 0.667／0.667 秒。此前两次候选复跑的月报冷生成是 15.168 和 15.176 秒。各次证据保留实际主机负载、独立的模型耗时及冷、热样本。390 px 基础周报的完整首屏欠项在并行对照中两版均复现。[同载基线与候选的 1 冷＋30 热样本](../artifacts/muscle_judgment/selection/v16-personal-browser-comparison.json)
+
+独立抗阻训练评审仍为 0 位。真实模型验收只使用隔离训练与获准的出版社原文，真实用户库仅核对资料、版本和用途状态。[工作区来源与授权](muscle_judgment_sources.md)
+
+### 12 月末复判的正式复验
+
+J07 的 1.6 周报及练前真实首答均签发改善。12 月 1 日新原组进入练前变更与上斜推行动。12 月末首答引用 12 月 8、15、22 日的同条件下降，但为单调轨迹填写不存在的谷值，因而未签发。
+
+交付产品代码 `d918cdbcf8726f2831b434a9878fd6e626df4e94` 只在月内实际原组确有可核对峰谷时提供转折选项。复验复制同一隔离库，沿用已签发的真实周报和练前结果。模型、参数、提示、个人记录、授权原文完全一致，出站 Schema 只有转折字段变化。新月报的一次真实请求首答仍选退步，转折字段为空，报告通过校验，明确显示原判断改善、本次退步，以及 12 月 22 日的 6 次平板卧推。原模型的变更标签仍为“减弱”。此次请求签发耗时 36.421 秒。重开旧周报模型调用为零，下载字节一致。[1.6 三次首答](../artifacts/muscle_judgment/selection/v16-secondary.json) · [1.7 首答与唯一请求字段变化](../artifacts/muscle_judgment/selection/v17-j07-change-proof.json) · [已签发 12 月末月报](../artifacts/muscle_judgment/selection/v17-signed/j07-followup-month.md) · [新月报逐案审计](../artifacts/muscle_judgment/selection/v17-month-reissue.json)
+
+同一交付代码对 11 月的独立夹具仍能签发 8→12→8 次的真实月内峰值。模型从可核对的三份原组中给出 11 月 16 日的转折并保留部位方向的不确定性。[已签发拐点正文](../artifacts/muscle_judgment/selection/v17-signed/j05-month-turn.md) · [1.7 拐点首答](../artifacts/muscle_judgment/selection/v17-cli.json)
+
+受控 Chromium 使用历史基准工作树和隔离的出版方原文准备目录。同一浏览器脚本在更换参数后走已授权的真实回环端点。测试与模型签发均在 Asia/Shanghai 时区，模型密钥沿用现有环境设置。
+
+```bash
+export PYTHONPATH=src:.:tools:tests/training
+export HEALTHZIP_AI_MUSCLE_JUDGMENT_SCHEMA=selection
+python -m pytest -q tests/unit/test_muscle_selection.py tests/unit/test_muscle_judgment_model.py tests/training/test_muscle_judgment_evaluate.py
+python tests/training/muscle_judgment_browser.py --baseline-root "$baseline_root" \
+  --public-sources "$publisher_sources" --output "$controlled_evidence"
+python tests/training/muscle_judgment_browser.py --public-sources "$publisher_sources" \
+  --real-endpoint "$isolated_model_endpoint" --real-model "$isolated_model_name" \
+  --real-timeout 120 --width 1440 --output "$live_evidence"
+python tests/training/muscle_judgment_real.py --public-sources "$publisher_sources" \
+  --case J05-turn --case J15-reverse --case J15-stable --output "$live_case_evidence"
+ruff check --no-cache src app.py tests tools
+node --check src/healthzip/ui/strength_component/workbench.js
+git diff --check 499c2db9347be0dff86393548679004b0784f6dd
+```
+
+交付代码全量 pytest 在十二个隔离分片运行 3,308 项，0 失败、0 跳过，收集及实际执行节点一致。Ruff、JavaScript 语法及 Git 差异检查通过。交付代码在 Chromium 两种视口再次验证受控三入口、旧版回放、峰值和降级。实际模型三入口与双视口真实回放见上一节。[交付代码全量 pytest](../artifacts/muscle_judgment/selection/v17-pytest.json) · [受控浏览器](../artifacts/muscle_judgment/selection/v17-controlled/browser.json) · [旧版回放](../artifacts/muscle_judgment/selection/v17-controlled/legacy.json) · [拐点](../artifacts/muscle_judgment/selection/v17-controlled/turning-month.json) · [降级](../artifacts/muscle_judgment/selection/v17-controlled/failures.json)

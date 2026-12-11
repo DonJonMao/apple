@@ -391,6 +391,24 @@ def _render_report_progress(slot, database, context_id, *, status=None):
         status = poll_report(job["key"], database=database, judgment_authority=job.get("judgment_authority"))
     if status["status"] == "pending":
         st.info(f"{report_progress(job['key'])} · 已用 {status['elapsed_seconds']:.0f} 秒。可以切页，返回后继续查看。")
+        if preview := status.get("fact_preview"):
+            from urllib.parse import urlencode
+
+            from healthzip.workflows.report_reading import observation_action_reading
+
+            st.caption("事实版已保存；综合解释生成中。")
+            summary = (preview.get("multi_period") or {}).get("observation_summary") or {}
+            for target in summary.get("targets", ()):
+                for line in target["findings"]:
+                    st.write(line)
+            for line in summary.get("body", ()):
+                st.write(line)
+            for action in summary.get("actions", ()):
+                st.write(observation_action_reading(action))
+            if not summary:
+                for line in (preview.get("reading_view") or {}).get("findings", ()):
+                    st.write(line)
+            st.link_button("打开已保存的事实版", "?" + urlencode({"workspace": "review", "report": preview["report_id"]}))
         return
     if from_fragment:
         st.rerun()

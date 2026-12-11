@@ -739,7 +739,7 @@ def build_multi_period(repo, current, *, period, display_count=None, knowledge_r
         "raw_training_records": [{k: v for k, v in row.items() if k not in {
             "source_training_event_id", "source_training_event_at"}} for row in history],
         "raw_body_records": [{key: value for key, value in row.items() if key != "source_revision_id"} for row in rows],
-        "body_source_revisions": {row["id"]: row["source_revision_id"] for row in rows
+        "body_source_revisions": {row["id"]: row["source_revision_id"] for row in (*rows, *subjective)
                                   if row.get("source_revision_id") is not None},
         "raw_subjective_records": [{key: value for key, value in row.items()
                                      if key != "source_revision_id"} for row in subjective],
