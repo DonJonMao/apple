@@ -1,0 +1,218 @@
+{
+  "synthetic_only": true,
+  "identity": "read_only_session_snapshot_borrowing_proposal_not_implementation_or_measurement",
+  "recommendation": "approve_narrow_historical_goal_borrowing; calendar_prepared_binding_only_with_live_witness_and_existing_owned_output",
+  "profile": {
+    "run": "candidate-profile-04",
+    "head": "11da35267e6f233fdbb2b671d318d65581428df9",
+    "source_sha256": "2c84afd6bc05378385055fa0ed7b403220ac244a95d1c963777a31ea35723db2",
+    "instrumented_worker_seconds": 39.38094426691532,
+    "profile_json_sha256": "6bdd935d682fac34b880d475813f0faad4ec86b25542e15a4eedef6cbab738c2",
+    "profile_prof_sha256": "79919889386be7737fb9a619146fe18d99954758d4c6843606a40ab790094308",
+    "full_multi_equal": true,
+    "markdown_bytes_equal": true
+  },
+  "source_read_sha256": {
+    "src/healthzip/training/service.py": "ed199a772dc7a5f7dd6fa7eac6191416853ba7dd2635c532a9584a33b0e90560",
+    "src/healthzip/analytics/training_performance.py": "d3f016486df1b25e3dd03d806e1eb7a5111972db636b3f27d62382784a28ff60",
+    "src/healthzip/training/ontology.py": "db00530141b6b57f77dccd4b930b0402db25c9d0235e89d3429179a1f600f8fb",
+    "src/healthzip/training/session_review.py": "8f96fc2faf84904f4b2f32e1c5baab912b8b3803c360a3f27651c804e984a66c",
+    "src/healthzip/training/review_binding.py": "8b06db483885efc7494e28173689e77bd787d330aecd56052229827451056d87",
+    "src/healthzip/workflows/calendar_facts.py": "d909cbdb4e386322d3c8f8ff14c2ee2043120b511a0e1ecdb1eae52e75ed72dd"
+  },
+  "observed_costs": {
+    "session_as_of": {
+      "file": "src/healthzip/training/service.py",
+      "line": 3065,
+      "name": "session_as_of",
+      "calls": 1842,
+      "own_seconds": 0.07102330300000001,
+      "cumulative_seconds": 1.9638770060000001,
+      "callers": [
+        {
+          "file": "src/healthzip/workflows/calendar_facts.py",
+          "line": 184,
+          "name": "_session_fact",
+          "calls": 359,
+          "own_seconds": 0.021247992,
+          "cumulative_seconds": 0.49977026700000005
+        },
+        {
+          "file": "src/healthzip/analytics/training_performance.py",
+          "line": 154,
+          "name": "historical_session",
+          "calls": 1124,
+          "own_seconds": 0.029164058000000003,
+          "cumulative_seconds": 0.9652940160000001
+        },
+        {
+          "file": "src/healthzip/training/session_review.py",
+          "line": 233,
+          "name": "binding_as_of",
+          "calls": 359,
+          "own_seconds": 0.020611253000000003,
+          "cumulative_seconds": 0.498812723
+        }
+      ]
+    },
+    "isolated_copy": {
+      "file": "src/healthzip/copying.py",
+      "line": 10,
+      "name": "isolated_copy",
+      "calls": 1789,
+      "own_seconds": 0.017938793,
+      "cumulative_seconds": 2.233440728,
+      "callers": [
+        {
+          "file": "src/healthzip/science/engine.py",
+          "line": 390,
+          "name": "_ordinary_reference_result",
+          "calls": 10,
+          "own_seconds": 9.0362e-05,
+          "cumulative_seconds": 0.002556618
+        },
+        {
+          "file": "src/healthzip/training/service.py",
+          "line": 2520,
+          "name": "events_as_of",
+          "calls": 51,
+          "own_seconds": 0.00098156,
+          "cumulative_seconds": 0.15130031500000002
+        },
+        {
+          "file": "src/healthzip/training/service.py",
+          "line": 3065,
+          "name": "session_as_of",
+          "calls": 1642,
+          "own_seconds": 0.015499825000000002,
+          "cumulative_seconds": 1.737907278
+        },
+        {
+          "file": "src/healthzip/analytics/cache.py",
+          "line": 50,
+          "name": "cached",
+          "calls": 2,
+          "own_seconds": 0.000359015,
+          "cumulative_seconds": 0.107216404
+        },
+        {
+          "file": "src/healthzip/analytics/sleep_strength.py",
+          "line": 116,
+          "name": "copy",
+          "calls": 84,
+          "own_seconds": 0.0010080310000000002,
+          "cumulative_seconds": 0.23446011300000003
+        }
+      ]
+    },
+    "historical_goal": {
+      "file": "src/healthzip/analytics/training_performance.py",
+      "line": 97,
+      "name": "_historical_goal",
+      "calls": 1324,
+      "own_seconds": 0.023103728,
+      "cumulative_seconds": 1.230625145,
+      "callers": [
+        {
+          "file": "src/healthzip/analytics/training_performance.py",
+          "line": 758,
+          "name": "<dictcomp>",
+          "calls": 1324,
+          "own_seconds": 0.023103728,
+          "cumulative_seconds": 1.230625145
+        }
+      ]
+    },
+    "all_session_copy_instrumented_envelope": 1.737907278,
+    "historical_session_entire_branch_envelope": 0.9652940160000001,
+    "duplicate_binding_session_entire_branch_envelope": 0.498812723,
+    "historical_branch_plus_duplicate_binding_envelope": 1.464106739,
+    "limits": "The1.737907278s copy total includes calendar-owned copies that remain. Phase A cannot remove reconstruction/checks in its0.965294016s caller branch. Phase B cannot exceed its0.498812723s caller branch and adds witness checks. These are instrumented envelopes, not net gain predictions or additive to the full ancestor totals."
+  },
+  "phase_a": {
+    "scope": "TrainingService.session_as_of private _share_report_readonly flag used only by training_performance controlled historical-goal replay/direct fallback.",
+    "return_contract": "Public default remains exactly current behavior. Only matching report_event_reads(repo) scope, explicit private flag, and no active repo transaction can omit the final isolated_copy. Outside that optimization condition follow the original return path; no persisted marker or public read-only DTO.",
+    "input_contract": "Reconstruct every original session/cutoff independently. Keep user filtering, exact recorded_at/started_at cutoff checks, include_deleted behavior, event order, replacement replay, set/instance sorting and TrainingError behavior.",
+    "no_new_snapshot_cache": "Do not add a general session snapshot cache. Borrow only this call result over the existing request-owned exact-event row decode cache. Existing goal_cache remains keyed by exact(session_id, when.isoformat()) and scoped to one build_performance_profiles invocation.",
+    "approved_call_sites": [
+      "training_performance._goal_replay.historical_session",
+      "training_performance._historical_goal direct service fallback"
+    ],
+    "not_changed": [
+      "external historical_sessions callable signature",
+      "session_review capture/issuance/live candidate paths",
+      "review_binding.dependency_reasons historical replay",
+      "all default public session_as_of calls",
+      "knowledge permissions/retrieval"
+    ],
+    "transaction_boundary": "If conn.in_transaction (including savepoint) keep original independent copy. No borrowed session is promoted into whole-query cache. Existing exact-original-row decode keys and fresh SQL behavior under rollback remain unchanged.",
+    "safety_reason": "Audited goal consumers only read session/instance/plan data. Every returned goal field is reconstructed from validated scalar fields and new lists; goal_cache/sessions are not included in the public performance output."
+  },
+  "audited_mutability_paths": [
+    {
+      "path": "session_plan_goals -> overlay_plan_goals",
+      "finding": "Top-level overlay is new but nested outcome_selection/outcome_selections/muscle_target_ids alias the original plan.",
+      "consumer_behavior": "_historical_goal and _planned_exercises only read this overlay; they never return it, append to it or update its raw entries."
+    },
+    {
+      "path": "_historical_goal -> _selection -> validate_outcome_selection",
+      "finding": "Validation returns a new DTO with validated scalar domain/source/revision/timestamps and trusted registry strings; result.update cannot leak the raw planned selection."
+    },
+    {
+      "path": "_historical_goal(resolve_multiple) -> resolve_review_goals -> validate_plan_goals",
+      "finding": "outcome_options list and its validated selection dicts are new. resolve_review_goals does not mutate session/instance. outcome_scope/status are scalar; reason_codes result list is local."
+    },
+    {
+      "path": "_historical_goal target_ids/possible_target_ids",
+      "finding": "List comprehensions create new lists of validated immutable target strings. No original muscle_target_ids list is returned."
+    },
+    {
+      "path": "_planned_exercises",
+      "finding": "Reads plan_snapshot.items and targets, validates selection freshly, returns only a new set of immutable exercise IDs. No plan item escapes."
+    },
+    {
+      "path": "build_performance_profiles output",
+      "finding": "goal_cache itself is not returned. goals/goal_bindings and _point.goal retain newly constructed goal DTOs; no entire historical session leaks."
+    },
+    {
+      "path": "calendar_facts._session_fact",
+      "finding": "Current actions return instance.condition, exercise.display_regions and row.planned by reference; notes/name may also be unexpected mutable legacy values. Directly borrowing its session under current projection would poison the event cache on output mutation.",
+      "decision": "Do not enable private borrowing at this call site in the narrow batch. Preserve its one default owned isolated session; reuse that independent session only as the input to binding."
+    }
+  ],
+  "phase_b": {
+    "scope": "calendar_facts._session_fact may supply its already reconstructed, independently owned session to a private prepared binding path.",
+    "keep_owned_calendar_output": true,
+    "must_still_run": [
+      "TrainingService(repo,user_id,initialize=False)",
+      "svc._session(session_id) ownership/current identity lookup",
+      "_binding and all closing receipt/legacy boundary SQL",
+      "_legacy_event_boundary original event read",
+      "_issued_at and review-binding.evaluate/dependency checks when applicable",
+      "all source-time, conflict, declaration, plan/goals/equipment/mapping/use qualifications"
+    ],
+    "prepared_input_witness": "Use a small call-local private envelope retaining the actual session and _events object, repo/connection identity, binding user_id, canonical session_id and exact timestamp(cutoff). Capture data_version()/PRAGMA data_version/total_changes before+after construction and compare again before reuse. Do not persist the witness or add it to report JSON.",
+    "accept_only_if": "Matching explicit report scope and no active transaction; owned canonical ID/user equal; snapshot_cutoff exactly matches requested timestamp; same actual events object; unchanged before/after/current revision witness; still passes original ownership lookup. Mismatch/error/missing fields falls back to the original session_as_of call.",
+    "user_caution": "Current _session_fact binding_as_of call defaults to user_id=local. Do not silently change it to service.user_id; mismatched foreign-user prepared snapshots must not authorize a binding.",
+    "cutoff_caution": "Do not reuse this calendar-cutoff session for review issue cutoff, historical goal time or actual boundary time. Review-binding dependency_reasons starting/ending snapshots remain independently reconstructed.",
+    "concurrency_caution": "A bare _prepared_session dict with only a matching ID/snapshot_cutoff is insufficient provenance. If a revision witness cannot remain narrow, implement phase A alone; defer phase B rather than skip visibility or ownership checks.",
+    "no_permission_cache": "Cache/reuse only the previously reconstructed snapshot input, never a binding result or eligibility decision."
+  },
+  "if_calendar_borrowing_is_later_requested": "Copy at the final projection boundary every escaping mutable condition/display_regions/planned/notes/goals/binding/review/history field, or isolate the complete projected session fact once. Do not copy only planned while leaving condition/settings or legacy mutable scalar-labelled fields aliased. That broader projection/copy redesign is outside this recommended batch.",
+  "validation_needed_if_implemented_not_run_here": [
+    "Complete ordinary and reference performance outputs with/without private borrowing, including goal_bindings and hashes.",
+    "Mutate returned goal options/target lists, calendar condition.settings/display_regions/plan.target/notes and verify original events plus later public reads unchanged.",
+    "Exact distinct cutoffs, future-visible plan, missing/expired/multiple/ambiguous outcomes, unknown targets, deleted/replaced instances and foreign users.",
+    "Active transaction/savepoint update and rollback with same event IDs, external commit, root/repo isolation and nested report scopes.",
+    "Prepared binding vs original for current receipts, legacy fallback, early/late cutoffs, unverified closing events, conflicts, changed plan/dependencies and mismatched witness fallback.",
+    "Full frozen multi/Markdown/hash and audit equivalence before a separately authorized ordinary worker measurement."
+  ],
+  "activity": {
+    "source_tests_tools_modified": false,
+    "database_opened": false,
+    "tests": 0,
+    "product_generations": 0,
+    "model_calls": 0,
+    "new_profiles_or_benchmarks": 0
+  }
+}

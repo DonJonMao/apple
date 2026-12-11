@@ -1,0 +1,106 @@
+{
+  "synthetic_only": true,
+  "version": "freeze-session-independent-review-03",
+  "review_identity": "independent_assistant_read_only_static_review_not_human_or_professional_review",
+  "reviewer_task": "/root/probe01_review",
+  "reviewed_at": "2026-12-11T10:43:05.518212+00:00",
+  "baseline_commit": "11da35267e6f233fdbb2b671d318d65581428df9",
+  "source_tree_sha256_at_review": "53201e05f3e8edb6b9014b327c375e37f4e1bb0e81bb5594d0e809af4da205de",
+  "reviewed_files_sha256": {
+    "src/healthzip/analytics/sleep_strength.py": "7b428c8f61ee1231d0764b406fc21617d3ae95d614425c1bebc3c6e495ae56a4",
+    "src/healthzip/analytics/training_performance.py": "236fb1e9be1e79473edd7e4a7c731e0fe51be087cfbed83b7ecc57b727c49a9c",
+    "src/healthzip/training/service.py": "340b7ac6bd909452fab89cf8f224c98cefd1d71b1828262802b3ff7750789479",
+    "src/healthzip/workflows/multi_period.py": "74f68034888636a1e66d3bf051e442e761d32b1527cd5e2ff0151abc4245e683",
+    "src/healthzip/workflows/period_report.py": "c279bc7f5fe79d35c857167651f3bacd8908e1262d1f74366fc12eb5473c261c",
+    "tests/integration/test_report_sleep_freeze_scope.py": "d000ed958e5ecbfa1d348ea81b12c7d1bb65e8e9b1eda7c3d6693cf1756f7052",
+    "tests/training/test_report_session_readonly.py": "60915574353408d833e79e82c373f2b91e6e74b42c72aa4eaec2d063053e897b"
+  },
+  "evidence_sha256": {
+    ".local/monthly-report-v3/sleep-freeze-implementation-03.json": "ef616d5a9674c17062fc8f00462c919d8e9250f7bd97f9da5f3dc9f0dcc30bf5",
+    ".local/monthly-report-v3/session-readonly-01/receipt.json": "20ecf28032fc07058d6d6f73bbb86041f7279cc416d43ffb84284f200192e878"
+  },
+  "scope": "private detached sleep-reference freeze owner plus readonly report-goal historical session borrowing",
+  "result": "no_blocking_bug_found_in_reviewed_scope",
+  "blocking_findings": [],
+  "findings": [
+    {
+      "area": "owner_lifetime",
+      "result": "no_blocker_found",
+      "source": "src/healthzip/workflows/period_report.py:252",
+      "detail": "显式_SleepReferenceFreeze覆盖私有_assemble、render、原publish及save_content/persist至提交结束；正常、异常、_UncachedReport、_ReportAlreadyPublished和撤销重试离开with都会清理owner。publish原事务/inputs/authority/consent guard不变。"
+    },
+    {
+      "area": "owner_cleanup",
+      "result": "no_blocker_found",
+      "source": "src/healthzip/analytics/sleep_strength.py:138",
+      "detail": "owner必须new→active，closed不可重入；finally退出清copies的owner/snapshot及持有列表。只清私有持有者，不改已编码或已签发内容；跨build/窗口/request不复用快照。"
+    },
+    {
+      "area": "detached_reference_snapshot",
+      "result": "no_blocker_found",
+      "source": "src/healthzip/analytics/sleep_strength.py:116",
+      "detail": "先用无hook的精确容器认证，再一次完整isolated_copy，只有已脱离episode/case字段的snapshot在内部重复行共享。资格拒绝、extension、自定义hook、深大图仍每行走旧复制；不会先借用原型后暴露给case。"
+    },
+    {
+      "area": "public_defaults_and_reentry",
+      "result": "no_blocker_found",
+      "source": "src/healthzip/analytics/sleep_strength.py:332",
+      "detail": "公共build_sleep_strength/build_multi_period与直接_assemble默认不传owner，维持独立行复制。没有ContextVar/global公共共享开关，活动owner中的公共重入也不会继承共享；私有显式调用要求owner active。"
+    },
+    {
+      "area": "case_episode_mutations",
+      "result": "no_blocker_found",
+      "source": "src/healthzip/analytics/muscle_judgment.py:138",
+      "detail": "沿sleep summary、training associations、case sleep index、knowledge receipt、render/storage消费链检查，未见修改row.reference；模型case和episode可变协议/来源字段与共享snapshot已脱离。未把其他历史case/episode字段变成新的全局不可变承诺。"
+    },
+    {
+      "area": "cache_hit_and_public_return",
+      "result": "no_blocker_found",
+      "source": "src/healthzip/workflows/period_report.py:270",
+      "detail": "完整报告缓存保存的是已冻结payload_json/text/signature/with_judgment元组，不保留owner或别名payload。命中可直接签发verified；幂等命中直接读取旧冻结报告；最后load_report在owner退出后解码，因此公共返回不泄漏共享reference别名。"
+    },
+    {
+      "area": "private_session_borrow_predicate",
+      "result": "no_blocker_found",
+      "source": "src/healthzip/training/service.py:3118",
+      "detail": "仅匹配同repo的report_event_reads、显式私有_share_report_readonly且连接无活动事务时省最后一次isolated_copy。默认调用与事务/savepoint路径仍复制；范围外保持原路径。没有新增session缓存、截止合并或SQL筛选绕过。"
+    },
+    {
+      "area": "session_scope_events_and_transactions",
+      "result": "no_blocker_found",
+      "source": "src/healthzip/training/service.py:2577",
+      "detail": "events默认复制及query/row cache原规则未改；user/repo/cutoff微秒精度、total_changes/data_version和完整row值键、事务重读、冲突/删除/撤销/替换顺序均保留。当前改动不把事务中借用当作缓存安全证明。"
+    },
+    {
+      "area": "goal_output_aliases",
+      "result": "no_blocker_found",
+      "source": "src/healthzip/analytics/training_performance.py:96",
+      "detail": "仅_historical_goal fallback与_goal_replay两消费者显式借用。_historical_goal/_planned_exercises只读session；validate_outcome_selection/resolve_review_goals重建scalar DTO和options，targets/possible targets/reason codes为新列表，输出不暴露borrowed plan/goals。外部historical_sessions回调签名不变。"
+    },
+    {
+      "area": "scientific_and_publication_guard_scope",
+      "result": "unchanged_in_diff",
+      "detail": "五源diff仅包装私有build/owner生命周期及上述session最终copy选择；未改科学算法版本、事实值/范围/原JSON编码、知识权限、模型选择或发布guard。物理共享不减少JSON中重复边，未新增fragment/hash替代。"
+    },
+    {
+      "area": "existing_software_evidence",
+      "result": "read_only_receipts_checked_not_rerun",
+      "detail": "两实现回执的全部5源/2新tests SHA与当前逐项匹配。sleep回执记录22目标（含15原CopyPlan）+77相邻；session回执记录最终17目标+108相邻，JUnit亦读为0失败；root另报告合并56通过/13.46秒，此项未由审核者重跑。"
+    }
+  ],
+  "reviewer_actual_model_or_HTTP_calls": 0,
+  "reviewer_product_generations": 0,
+  "reviewer_test_runs": 0,
+  "reviewer_worker_browser_profile_benchmark_runs": 0,
+  "source_tests_tools_modified": false,
+  "previous_docs_and_evidence_modified": false,
+  "actual_performance_judgment": "not_performed",
+  "performance_target_met_claimed": false,
+  "worker04": "parent_owned_running_or_separately_reported_not_started_waited_or_adjudicated_by_reviewer",
+  "limitations": [
+    "静态审查及现有软件证据核对，不替代全量回归、实际worker性能或正式浏览器p95。",
+    "owner使proto/snapshot生命周期延续到保存结束，实际内存及净时延需独立测量；未相加历史profile理论上限。",
+    "内部共享以前提为reference snapshot在保存前只读；已检查当前消费路径，不能泛化成公开可变借用API。",
+    "公共默认在report scope内继续复制；scope外显式_events输入沿用原行为，未声称新增全场景深复制合同。"
+  ]
+}

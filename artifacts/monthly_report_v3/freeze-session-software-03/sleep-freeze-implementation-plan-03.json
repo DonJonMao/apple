@@ -1,0 +1,34 @@
+{
+  "synthetic_only": true,
+  "identity": "sleep-freeze-implementation-plan-03",
+  "status": "saved_before_source_edits",
+  "baseline": "11da35267e6f233fdbb2b671d318d65581428df9",
+  "scope": [
+    "src/healthzip/analytics/sleep_strength.py",
+    "src/healthzip/workflows/multi_period.py",
+    "src/healthzip/workflows/period_report.py",
+    "new targeted tests"
+  ],
+  "design": [
+    "Public build_sleep_strength and build_multi_period remain wrappers over the same calculation core with ordinary isolation. Direct _assemble defaults to that same public route.",
+    "Add an explicit private freeze owner and private builder entries; no global/contextvar policy and no public sharing boolean.",
+    "For each eligible exact reference graph, certify without hooks, then take one full isolated_copy detached from episodes; private rows may share only that snapshot. Extension/depth/size rejections retain existing ordinary per-row copying.",
+    "The owner spans _assemble through publish/save_content, releases snapshots on success/error and rejects use after exit. Final create_report return remains load_report; all publish, authority, consent and retry guards remain intact.",
+    "No cross-build/window sharing, no JSON-fragment cache, no algorithm fork/version change."
+  ],
+  "necessary_tests": [
+    "public aliases and reentrant public builder stay isolated",
+    "private copy once and independent scopes",
+    "source/episode/case mutation cannot pollute shared detached snapshot",
+    "owner cleanup and exception handling",
+    "complete private/public _assemble payload and Markdown equivalence",
+    "create_report full frozen read isolation and owner alive during save",
+    "existing sleep, copy, report assembly/month identity/publishing regressions"
+  ],
+  "forbidden": [
+    "worker/profile/browser/model/performance/microbenchmark runs",
+    "service.py/training_performance.py/calendar/knowledge/AI/report_objects modifications"
+  ],
+  "old_profile04_maximum_optimistic_combined_profiled_seconds": 4.39746967,
+  "bound_note": "Loose touched-work envelope, not a forecast or a 15-second claim."
+}

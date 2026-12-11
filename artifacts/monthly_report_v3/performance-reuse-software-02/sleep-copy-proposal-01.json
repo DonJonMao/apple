@@ -1,0 +1,74 @@
+{
+  "synthetic_only": true,
+  "identity": "sleep-copy-proposal-01",
+  "status": "proposal_before_implementation_authorized_by_parent",
+  "evidence": "old cProfile artifacts only; no new performance/model/generation/browser run",
+  "baseline_head": "e9d7bbe6ac781f163ff5e55692e902f263e9f7a5",
+  "old_profile03": {
+    "build_calls": 2,
+    "build_cumulative_profiled_seconds": 5.638804305,
+    "reference_copy_calls": 1712,
+    "reference_copy_cumulative_profiled_seconds": 2.224574983,
+    "reference_prototypes": 84,
+    "reference_generation_cumulative_profiled_seconds": 0.200373218,
+    "canonical_hash_cumulative_profiled_seconds": 1.895001827,
+    "result_cumulative_profiled_seconds": 0.660781832
+  },
+  "copy_savings_ceiling_profiled_seconds": 2.224574983,
+  "copy_savings_ceiling_is_not_wall_latency": true,
+  "decision": "Use a private request-local exact-container graph copy plan in sleep_strength only; keep isolated_copy public API unchanged. No pickle.",
+  "plan": {
+    "compile_after": "first ordinary isolated_copy, on second use of the same prototype",
+    "allowed_types": "exact dict/list and exact None/bool/int/float/str including nonfinite floats; only exact atomic dict keys",
+    "materialize": "C-level dict.copy/list.copy of every certified source node, then patch all container edges to new row-local nodes",
+    "preserves": [
+      "mutable aliases and cycles inside each row",
+      "complete mutable isolation across rows and source graph",
+      "atomic object identity",
+      "dict insertion order",
+      "nonfinite float objects without serialization"
+    ],
+    "lifetime": "one build; plan holds prototype strongly; no public cache or external input bytes",
+    "fallback": "Any custom key/value/container, conservative depth/size rejection -> original isolated_copy from original root; certification never invokes hooks",
+    "limits": {
+      "maximum_first_visit_depth": 16,
+      "maximum_containers": 4096,
+      "maximum_entries": 262144,
+      "meaning": "implementation eligibility only; no analytical or scientific threshold"
+    }
+  },
+  "immutability_boundary": "_reference prototypes are created within build, never exposed before return; the algorithm reads them but never mutates them. Plan use remains scoped to this private invariant; generic mutable/caller-owned values must keep isolated_copy.",
+  "pickle_rejected": [
+    "unnecessary deserialization/code execution surface",
+    "recreates exact primitive objects and breaks existing atomic identity",
+    "certification and mutation boundary still required",
+    "unknown measured payoff"
+  ],
+  "cross_scope_reuse": {
+    "decision": "defer",
+    "reason": "lower/window clipping, connected episode boundaries, source conflict inventory, saved declaration acceptance/audit and reference population all depend on the scope; direct subset/superset sharing is not equivalent",
+    "all_raw_episode_declaration_reference_generation_ceiling_profiled_seconds": 0.437369187,
+    "note": "This is the sum of all two-build production edges, not duplicated work; actual reusable fraction is smaller."
+  },
+  "required_tests": [
+    "full result/fact-ID equality against the original per-row isolated_copy path",
+    "aliases/cycles and row/source mutation isolation",
+    "nonfinite/negative-zero/large atomic values and atomic identity",
+    "exact dict insertion order",
+    "custom keys, containers and extension hooks retain original fallback order and no speculative hooks",
+    "depth and size rejection, including original RecursionError for deeply nested input",
+    "no compile for one-use prototypes; one compile per reused prototype; all plan state request-local"
+  ],
+  "forbidden_runs": [
+    "worker",
+    "new profile",
+    "model",
+    "browser",
+    "performance benchmark",
+    "microbenchmark"
+  ],
+  "implementation_scope": [
+    "src/healthzip/analytics/sleep_strength.py",
+    "one new targeted test file"
+  ]
+}

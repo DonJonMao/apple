@@ -1,0 +1,183 @@
+{
+  "synthetic_only": true,
+  "identity": "one_cold_two_warm_nonprofile_worker_diagnostic_not_formal_browser_P95",
+  "started_at": "2026-12-11T10:04:45.681936+00:00",
+  "head_before": "fdef020171babb42b241d22644859fc22dfedc69",
+  "source_before_sha256": "7e5590243f036b0ec4f69571aa8fd2adf126c85e26ecce067de80648fd9f4d06",
+  "src_python_sha256_before": "2c84afd6bc05378385055fa0ed7b403220ac244a95d1c963777a31ea35723db2",
+  "driver_sha256_before": "1311dd4777312ee31697ec76973341896a5e5b02d5ca4b298335ea38c2b511d8",
+  "ledger_sha256_before": "37d0e09c79c2f534759376601ff89d21cb2960236d774618eb73e33ae63daaca",
+  "cpu_affinity": [
+    84,
+    85,
+    86,
+    87,
+    88,
+    89
+  ],
+  "host_load_before": [
+    19.2255859375,
+    19.09228515625,
+    18.5458984375
+  ],
+  "cutoff_time": "2026-11-30T16:00:00+00:00",
+  "report_month": "2026-11",
+  "timezone": "Asia/Shanghai",
+  "selection_context": {},
+  "selected_plan": null,
+  "model_endpoint_environment_removed": true,
+  "model_transport_attempts": 0,
+  "network_attempts": 0,
+  "instrumentation": "perf_counter and in-memory progress labels only; no cProfile",
+  "clock": "before Repository construction through create_report return; same report_jobs worker boundary as08",
+  "timing_excludes": [
+    "input copying",
+    "input fingerprints",
+    "cache clear",
+    "frozen readback",
+    "output comparisons",
+    "post-run audits"
+  ],
+  "OS_page_cache_cleared": false,
+  "input_preparation_read_all_tables": true,
+  "large_knowledge_prehash_immediately_before_timing": false,
+  "samples": [
+    {
+      "kind": "cold",
+      "request_id": "candidate-worker-03:cold",
+      "stages": [
+        {
+          "stage": "读取本期事实",
+          "seconds": 0.03151834011077881
+        },
+        {
+          "stage": "比较多期实际记录",
+          "seconds": 4.116071775555611
+        },
+        {
+          "stage": "分析本期实际问题与适用说明",
+          "seconds": 13.920870251953602
+        },
+        {
+          "stage": "整理可追溯报告",
+          "seconds": 19.722901239991188
+        },
+        {
+          "stage": "保存冻结版本",
+          "seconds": 20.311522655189037
+        }
+      ],
+      "seconds": 26.638918854296207,
+      "report_id": "e3c027abba8ff5d8a6d288bb61aab6dab1a5cd9ccada375a53590295afedcda7",
+      "completed": true
+    },
+    {
+      "kind": "warm-01",
+      "request_id": "candidate-worker-03:warm-01",
+      "stages": [
+        {
+          "stage": "复用已核对的报告内容",
+          "seconds": 0.01551801711320877
+        },
+        {
+          "stage": "保存冻结版本",
+          "seconds": 0.015530101954936981
+        }
+      ],
+      "seconds": 0.04262566566467285,
+      "report_id": "fe9154ae4e0fd0c1d0a8542fbc61639b40f4219e07aa7d9f1d8f413192d24f00",
+      "completed": true
+    },
+    {
+      "kind": "warm-02",
+      "request_id": "candidate-worker-03:warm-02",
+      "stages": [
+        {
+          "stage": "复用已核对的报告内容",
+          "seconds": 0.015228919684886932
+        },
+        {
+          "stage": "保存冻结版本",
+          "seconds": 0.015241280198097229
+        }
+      ],
+      "seconds": 0.04058949649333954,
+      "report_id": "1701e304ebff963533544f6de2c7a2da074c6725c83f7f0711cceb700a7eae4f",
+      "completed": true
+    }
+  ],
+  "errors": [],
+  "sampling_complete": true,
+  "equivalence_complete": true,
+  "complete": true,
+  "old_performance08_samples_or_failures_replaced": false,
+  "old_cprofile_current02_failure_replaced": false,
+  "reference_report_id": "b21dc7712c43b8a2a8918cf2f10ce9bf17b4ff3e650e94c9be6dd2bc21f5f1ee",
+  "reference_full_multi_sha256": "00048f6cf7399e98b2ed67a36fc5dc81cc27adc3e21fa2a95c12daf9bd6bb141",
+  "reference_markdown_sha256": "62d8fceb4c1a0f2e8d2b9825b52ce646ff3842dce671998b5c9d52a69a64c16c",
+  "reference_frozen_identity_unchanged": true,
+  "output_comparisons": [
+    {
+      "sample": "cold",
+      "report_id": "e3c027abba8ff5d8a6d288bb61aab6dab1a5cd9ccada375a53590295afedcda7",
+      "full_multi_exactly_equal": true,
+      "difference_count": 0,
+      "full_multi_sha256": "00048f6cf7399e98b2ed67a36fc5dc81cc27adc3e21fa2a95c12daf9bd6bb141",
+      "markdown_bytes": 519752,
+      "markdown_sha256": "62d8fceb4c1a0f2e8d2b9825b52ce646ff3842dce671998b5c9d52a69a64c16c",
+      "markdown_bytes_exactly_equal": true,
+      "fields_ignored_in_full_multi_comparison": []
+    },
+    {
+      "sample": "warm-01",
+      "report_id": "fe9154ae4e0fd0c1d0a8542fbc61639b40f4219e07aa7d9f1d8f413192d24f00",
+      "full_multi_exactly_equal": true,
+      "difference_count": 0,
+      "full_multi_sha256": "00048f6cf7399e98b2ed67a36fc5dc81cc27adc3e21fa2a95c12daf9bd6bb141",
+      "markdown_bytes": 519752,
+      "markdown_sha256": "62d8fceb4c1a0f2e8d2b9825b52ce646ff3842dce671998b5c9d52a69a64c16c",
+      "markdown_bytes_exactly_equal": true,
+      "fields_ignored_in_full_multi_comparison": []
+    },
+    {
+      "sample": "warm-02",
+      "report_id": "1701e304ebff963533544f6de2c7a2da074c6725c83f7f0711cceb700a7eae4f",
+      "full_multi_exactly_equal": true,
+      "difference_count": 0,
+      "full_multi_sha256": "00048f6cf7399e98b2ed67a36fc5dc81cc27adc3e21fa2a95c12daf9bd6bb141",
+      "markdown_bytes": 519752,
+      "markdown_sha256": "62d8fceb4c1a0f2e8d2b9825b52ce646ff3842dce671998b5c9d52a69a64c16c",
+      "markdown_bytes_exactly_equal": true,
+      "fields_ignored_in_full_multi_comparison": []
+    }
+  ],
+  "three_distinct_new_report_ids": true,
+  "new_report_count": 3,
+  "input_integrity_checks": {
+    "original_raw_unchanged": true,
+    "copied_raw_unchanged": true,
+    "original_knowledge_authority_unchanged": true,
+    "copied_knowledge_authority_unchanged": true,
+    "original_audit_unchanged": true,
+    "copied_audit_prefix_unchanged": true
+  },
+  "copied_audit_after": {
+    "rows": 1765,
+    "sha256": "b69c3fba431024de43dd0f93fafa21d3b0ea027a337ec558c6abc9e6c63a2b5c"
+  },
+  "copied_audit_entries_added": 9,
+  "source_after_sha256": "7e5590243f036b0ec4f69571aa8fd2adf126c85e26ecce067de80648fd9f4d06",
+  "src_python_sha256_after": "2c84afd6bc05378385055fa0ed7b403220ac244a95d1c963777a31ea35723db2",
+  "head_after": "fdef020171babb42b241d22644859fc22dfedc69",
+  "driver_sha256_after": "1311dd4777312ee31697ec76973341896a5e5b02d5ca4b298335ea38c2b511d8",
+  "ledger_sha256_after": "37d0e09c79c2f534759376601ff89d21cb2960236d774618eb73e33ae63daaca",
+  "code_head_driver_stable": true,
+  "ledger_stable": true,
+  "zero_network_and_model_attempts": true,
+  "finished_at": "2026-12-11T10:06:29.275722+00:00",
+  "host_load_after": [
+    14.197265625,
+    17.56982421875,
+    18.0693359375
+  ]
+}

@@ -1,0 +1,67 @@
+{
+  "synthetic_only": true,
+  "identity": "transient_buffer_plan_storage_software_candidate_not_net_performance_acceptance",
+  "recorded_at": "2026-12-11T09:59:43.721353+00:00",
+  "baseline_head": "e9d7bbe6ac781f163ff5e55692e902f263e9f7a5",
+  "proposal_before_implementation": {
+    "path": "buffer-plans-proposal-04.md",
+    "sha256": "da612ec0a61ed9041ceaffa2d32e6850f9f5bdf2ef922d3e3a8c9d93faf8e3b9"
+  },
+  "owned_files_sha256": {
+    "src/healthzip/workflows/report_multi_storage.py": "16a9e229f7b0641b9e77c77e51ecc116d0f7e16280e611a03860bc530e9f25ee",
+    "src/healthzip/workflows/report_objects.py": "813d5234c5a8b50031b1aa1ecc7d654f265e79f1d239bec95e17f90b4f38aef9",
+    "tests/integration/test_v171_report_multi_storage_review.py": "d8195f8c5607063ed56ea884dc62ae3f5973ab13f61bfce17553c5972f56ed97",
+    "tests/unit/test_report_storage_buffer_plans.py": "d1ac7303be8c5ef9a3d05073d45e25beeaf8a5e9c70b6c044621f2776b47ff1f"
+  },
+  "modified_product_files": [
+    "src/healthzip/workflows/report_multi_storage.py"
+  ],
+  "new_regression_files": [
+    "tests/unit/test_report_storage_buffer_plans.py"
+  ],
+  "unchanged_adjacent_owned_files": [
+    "src/healthzip/workflows/report_objects.py",
+    "tests/integration/test_v171_report_multi_storage_review.py"
+  ],
+  "targeted_and_adjacent_regression": {
+    "tests": 70,
+    "passed": 70,
+    "seconds_from_pytest_stdout": 15.3,
+    "junit": "pytest-buffer-plans-04.xml",
+    "junit_sha256": "ea371637d880e9fa39ce6a80afcb640bb5c95abb27ea944ced30b006e8fcc1e8",
+    "files": [
+      "tests/unit/test_report_storage_buffer_plans.py",
+      "tests/unit/test_report_json_compatibility.py",
+      "tests/integration/test_v171_report_multi_storage_review.py",
+      "tests/integration/test_workflow_frozen_training.py",
+      "tests/integration/test_master_report_performance_contract.py"
+    ]
+  },
+  "ruff_owned_scope_exit": 0,
+  "diff_check_owned_scope_exit": 0,
+  "final_codec_equivalence": "buffer-plans-equivalence-05.json",
+  "final_codec_comparisons": 240,
+  "additional_default_budget_legacy_comparisons": 80,
+  "layouts_changed": 151,
+  "format1_old_and_new_readers_and_audit": true,
+  "old_part_bytes_or_layout_claimed_identical": false,
+  "minimum_hint_removed": true,
+  "per_container_features_table": false,
+  "numeric_gate_and_decoder_flags_unchanged": true,
+  "shape_work_values_max": 512,
+  "shape_only_selects_encoding_order_not_fit_or_skip_proof": true,
+  "actual_encoded_row_budget_preserved": true,
+  "temporary_fit_child_rows_persisted": false,
+  "known_wide_oversized_parent_retry_blocked_by_regression": true,
+  "five_megabyte_array_items_whole_and_encoded_once_in_regression": true,
+  "ordinary_small_legacy_bytes_without_member_preparation_regression": true,
+  "wide_but_small_graph_may_prepare_members_then_encode_legacy": true,
+  "all_fitting_graphs_single_encoding_claimed": false,
+  "unknown_narrow_deep_graphs_global_once_encoding_claimed": false,
+  "O_8MiB_total_memory_claimed": false,
+  "scope_frozen": true,
+  "standalone_worker_profile_browser_or_model_runs": 0,
+  "net_latency_or_15_second_acceptance_claimed": false,
+  "prior_worker02_profile03_and_e9_evidence_preserved": true,
+  "preliminary_equivalence_04_is_not_final_source_validation": true
+}

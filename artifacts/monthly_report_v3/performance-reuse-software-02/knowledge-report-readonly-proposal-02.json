@@ -1,0 +1,338 @@
+{
+  "synthetic_only": true,
+  "identity": "read_only_knowledge_retrieval_optimization_proposal_not_implementation_or_performance_acceptance",
+  "reviewers": [
+    "root/analytics_cold_audit",
+    "root/analytics_cold_audit/knowledge_revision_audit"
+  ],
+  "decision": "defer_cross_phase_raw_row_cache_no_proven_material_net_gain",
+  "basis": {
+    "profile_run": "candidate-profile-03",
+    "profile_identity": "one_current_candidate_cProfile_worker_diagnostic_not_formal_browser_latency_or_P95",
+    "head_at_profile": "e9d7bbe6ac781f163ff5e55692e902f263e9f7a5",
+    "source_sha256_at_profile": "82965eec550c39fc251eb1c09e27988fdebe4234570fccf99b309d693ce7ea76",
+    "profile_seconds": 47.06792386621237,
+    "profile_json_sha256": "802234aa1d655d4693dc2a5684a7e64a8db51ea7f3b1d923ad55d5da9281020e",
+    "generation_prof_sha256": "a2af87c9460f5394d6c4be8a50033bfde9dbb02642cc388d06f1ca572e0a26b1",
+    "complete_multi_equal": true,
+    "markdown_bytes_equal": true,
+    "knowledge_authority_original_and_copy_unchanged": true
+  },
+  "costs": {
+    "units": "seconds observed under existing cProfile; ancestor costs overlap and must not be summed",
+    "functions": [
+      {
+        "file": "src/healthzip/knowledge/topics.py",
+        "line": 335,
+        "name": "question_sources",
+        "calls": 5,
+        "own_seconds": 0.009538277000000001,
+        "cumulative_seconds": 5.092168132
+      },
+      {
+        "file": "src/healthzip/knowledge/metric_retrieval.py",
+        "line": 214,
+        "name": "eligible_candidates",
+        "calls": 9,
+        "own_seconds": 0.10290347700000001,
+        "cumulative_seconds": 3.622259135
+      },
+      {
+        "file": "src/healthzip/knowledge/core.py",
+        "line": 196,
+        "name": "_claim",
+        "calls": 1899,
+        "own_seconds": 0.029562661,
+        "cumulative_seconds": 2.081806729
+      },
+      {
+        "file": "src/healthzip/knowledge/core.py",
+        "line": 112,
+        "name": "_spans",
+        "calls": 1809,
+        "own_seconds": 0.108552646,
+        "cumulative_seconds": 1.8582229380000002
+      },
+      {
+        "file": "src/healthzip/knowledge/metric_retrieval.py",
+        "line": 173,
+        "name": "_claim_links",
+        "calls": 9,
+        "own_seconds": 0.048030059,
+        "cumulative_seconds": 1.6073518580000001
+      },
+      {
+        "file": "src/healthzip/knowledge/store.py",
+        "line": 229,
+        "name": "span",
+        "calls": 12087,
+        "own_seconds": 0.18333909,
+        "cumulative_seconds": 1.013265753
+      },
+      {
+        "file": "src/healthzip/knowledge/store.py",
+        "line": 189,
+        "name": "source",
+        "calls": 5857,
+        "own_seconds": 0.069580733,
+        "cumulative_seconds": 0.599294371
+      },
+      {
+        "file": "src/healthzip/knowledge/store.py",
+        "line": 241,
+        "name": "eligible",
+        "calls": 6976,
+        "own_seconds": 0.08581611,
+        "cumulative_seconds": 0.721692623
+      },
+      {
+        "file": "src/healthzip/knowledge/vector_index.py",
+        "line": 100,
+        "name": "prefiltered_version_groups",
+        "calls": 9,
+        "own_seconds": 0.00036823700000000005,
+        "cumulative_seconds": 1.016354865
+      },
+      {
+        "file": "src/healthzip/knowledge/revisions.py",
+        "line": 102,
+        "name": "knowledge_authority_clock",
+        "calls": 14,
+        "own_seconds": 0.0018485040000000002,
+        "cumulative_seconds": 0.047643918
+      }
+    ],
+    "narrow_original_row_sql_leaf_costs": [
+      {
+        "child": "<method 'execute' of 'sqlite3.Connection' objects>",
+        "caller_file": "src/healthzip/knowledge/store.py",
+        "caller": "resolve",
+        "calls": 5857,
+        "seconds": 0.087883795
+      },
+      {
+        "child": "<method 'execute' of 'sqlite3.Connection' objects>",
+        "caller_file": "src/healthzip/knowledge/store.py",
+        "caller": "source",
+        "calls": 5857,
+        "seconds": 0.100497895
+      },
+      {
+        "child": "<method 'fetchone' of 'sqlite3.Cursor' objects>",
+        "caller_file": "src/healthzip/knowledge/store.py",
+        "caller": "source",
+        "calls": 5857,
+        "seconds": 0.06327469200000001
+      },
+      {
+        "child": "<method 'execute' of 'sqlite3.Connection' objects>",
+        "caller_file": "src/healthzip/knowledge/store.py",
+        "caller": "span",
+        "calls": 12087,
+        "seconds": 0.406666901
+      },
+      {
+        "child": "<method 'fetchone' of 'sqlite3.Cursor' objects>",
+        "caller_file": "src/healthzip/knowledge/store.py",
+        "caller": "span",
+        "calls": 12087,
+        "seconds": 0.229743211
+      },
+      {
+        "child": "<method 'execute' of 'sqlite3.Connection' objects>",
+        "caller_file": "src/healthzip/knowledge/core.py",
+        "caller": "_claim",
+        "calls": 1899,
+        "seconds": 0.047525352
+      },
+      {
+        "child": "<method 'fetchone' of 'sqlite3.Cursor' objects>",
+        "caller_file": "src/healthzip/knowledge/core.py",
+        "caller": "_claim",
+        "calls": 1899,
+        "seconds": 0.021323942000000002
+      },
+      {
+        "child": "<method 'execute' of 'sqlite3.Connection' objects>",
+        "caller_file": "src/healthzip/knowledge/metric_retrieval.py",
+        "caller": "_version_source_metadata",
+        "calls": 367,
+        "seconds": 0.018284653
+      },
+      {
+        "child": "<method 'fetchone' of 'sqlite3.Cursor' objects>",
+        "caller_file": "src/healthzip/knowledge/metric_retrieval.py",
+        "caller": "_version_source_metadata",
+        "calls": 367,
+        "seconds": 0.002354021
+      },
+      {
+        "child": "<method 'execute' of 'sqlite3.Connection' objects>",
+        "caller_file": "src/healthzip/knowledge/metric_retrieval.py",
+        "caller": "_claim_requirements",
+        "calls": 529,
+        "seconds": 0.015283084
+      },
+      {
+        "child": "<method 'execute' of 'sqlite3.Connection' objects>",
+        "caller_file": "src/healthzip/knowledge/metric_retrieval.py",
+        "caller": "_metric_claims",
+        "calls": 70,
+        "seconds": 0.008337828
+      },
+      {
+        "child": "<method 'fetchall' of 'sqlite3.Cursor' objects>",
+        "caller_file": "src/healthzip/knowledge/metric_retrieval.py",
+        "caller": "_metric_claims",
+        "calls": 70,
+        "seconds": 0.007886191
+      },
+      {
+        "child": "<method 'execute' of 'sqlite3.Connection' objects>",
+        "caller_file": "src/healthzip/knowledge/metric_retrieval.py",
+        "caller": "_claim_links",
+        "calls": 9,
+        "seconds": 0.000326094
+      },
+      {
+        "child": "<method 'execute' of 'sqlite3.Connection' objects>",
+        "caller_file": "src/healthzip/knowledge/core.py",
+        "caller": "_answer_revision",
+        "calls": 339,
+        "seconds": 0.00827727
+      },
+      {
+        "child": "<method 'fetchone' of 'sqlite3.Cursor' objects>",
+        "caller_file": "src/healthzip/knowledge/core.py",
+        "caller": "_answer_revision",
+        "calls": 339,
+        "seconds": 0.003946069
+      }
+    ],
+    "narrow_original_row_sql_leaf_total": 1.021610998,
+    "pure_json_load_leaf_costs": [
+      {
+        "child": "loads",
+        "caller_file": "src/healthzip/knowledge/store.py",
+        "caller": "source",
+        "calls": 5857,
+        "seconds": 0.225613466
+      },
+      {
+        "child": "loads",
+        "caller_file": "src/healthzip/knowledge/store.py",
+        "caller": "span",
+        "calls": 12087,
+        "seconds": 0.193516551
+      },
+      {
+        "child": "loads",
+        "caller_file": "src/healthzip/knowledge/core.py",
+        "caller": "_spans",
+        "calls": 11050,
+        "seconds": 0.129506713
+      },
+      {
+        "child": "loads",
+        "caller_file": "src/healthzip/knowledge/metric_retrieval.py",
+        "caller": "eligible_candidates",
+        "calls": 3735,
+        "seconds": 0.06799221300000001
+      },
+      {
+        "child": "loads",
+        "caller_file": "src/healthzip/knowledge/metric_retrieval.py",
+        "caller": "_claim_links",
+        "calls": 4302,
+        "seconds": 0.066551267
+      },
+      {
+        "child": "loads",
+        "caller_file": "src/healthzip/knowledge/core.py",
+        "caller": "_claim",
+        "calls": 3618,
+        "seconds": 0.06620675200000001
+      },
+      {
+        "child": "loads",
+        "caller_file": "src/healthzip/knowledge/metric_retrieval.py",
+        "caller": "_metric_claims",
+        "calls": 478,
+        "seconds": 0.013570266000000001
+      }
+    ],
+    "pure_json_load_leaf_total": 0.7629572280000001,
+    "listed_sql_and_json_leaf_total": 1.7845682260000002,
+    "interpretation": "These are full costs of every listed operation, including compulsory first misses and non-repeated values, before invalidation probes, copying and cache overhead. They are candidate envelopes, not removable time or net savings. SQL sqlite cursor iteration/materialization outside the named leaves is not counted.",
+    "source_and_span_whole_function_envelope": 1.612560124,
+    "eligible_entirely_retained_seconds": 0.721692623
+  },
+  "opportunities": [
+    {
+      "scope": "source_claim original SQL rows",
+      "evidence": "_claim_links executes one ordered full claim-row scan per retrieval, then _claim repeats a PK SELECT for each claim and later requirement/group/currentness phases read keys again.",
+      "narrow_form": "One report-owned map of only already requested full original rows, keyed by exact claim_id/version plus verified theory epoch; the existing scan may seed it. Decode may be separately keyed by exact original JSON strings.",
+      "must_repeat": [
+        "current verified status",
+        "answer relations/revision",
+        "complete _spans resolution",
+        "synthetic environment guard",
+        "context_match",
+        "all prerequisites/conflicts and currentness"
+      ],
+      "not_allowed": "Caching _claim success, failure, reviewed claims or applicability decisions."
+    },
+    {
+      "scope": "span+version+source joined raw row",
+      "evidence": "Libraries.span has12087 calls; source has5857, repeatedly used by _spans and retrieval candidates.",
+      "narrow_form": "On-demand complete join DTO keyed by exact span_id/include_metadata and verified source authority epoch, not a span-id-only immutable-content cache. Cache only visited IDs; no409k-span preload.",
+      "must_repeat": [
+        "eligible on each original call",
+        "rights and source usage checks",
+        "text/role/structured completeness checks",
+        "frozen membership/domain checks",
+        "final live currentness"
+      ],
+      "mutable_fields": "Joined rights_json, identity_status, source state/epoch and scope_rights override are authority inputs; source alias resolution is also mutable."
+    },
+    {
+      "scope": "version bibliographic projection and ordered evidence-edge raw rows",
+      "evidence": "Version metadata already has a per-scan cache;367 raw metadata reads remain. Requirement/metric edges are reread by exact keys, while context and dependency path change.",
+      "narrow_form": "Exact query-parameter keys and stable original row order; reuse only raw rows/decoded original payload, not resolved dependencies, replaced sets, complete groups or selections.",
+      "assessment": "Observed direct SQL envelope is small; bulk joins/fetch planning would add complexity beyond demonstrated benefit."
+    }
+  ],
+  "existing_reuse_not_new_gain": [
+    "One report already owns a shared KnowledgeWorkbench; repeated constructor costs are removed.",
+    "eligible_candidates already shares sources/eligibility/rights/version metadata only within its original synchronous scan and invalidates on source data_version/total_changes. Do not broaden authority-result caching.",
+    "prefiltered_version_groups has9 calls but only1 expensive aggregate execute (0.847095180s); later calls already reuse the unchanged-authority tally. Its1.016354865s cannot be counted as9 removable aggregate scans.",
+    "Frozen release membership is already cached by immutable release SHA and authority epoch."
+  ],
+  "invalidation_and_transactions": {
+    "existing_revision": "knowledge-authority-revision-1",
+    "coverage": "Both source and theory authority tables, including aliases, rights-bearing versions/spans, reviews/clearance/notices/supersession, claims/rules/lifecycle/domain/evidence edges, index releases and document index changes.",
+    "ignored_by_authority": "metric_retrieval_audit, acquisition_log and query-vector cache fills; document vectors do advance authority.",
+    "scope": "Only the explicit report _QuestionSources/Libraries instance; destroy with close/reopen. Bind actual root, device/inode, database_id, tracked schema/trigger fingerprint and both authority revisions.",
+    "transactions": "If either original sources/theories connection is in_transaction, clear and bypass raw-row memo, including explicit reads, uncommitted revocation/update, rollback and post-transaction transitions. Separate-connection committed clock cannot validate uncommitted local state.",
+    "writes": "Any source/theory authority change invalidates rows including negative lookup results. Raw total_changes or data_version alone also sees harmless audit writes; they may be cheap change detectors, with authority recheck on changes, never authority substitutions.",
+    "cache_hit_check_cost": "A fresh revision/PRAGMA check per hit replaces part of the one-PK/one-join SQL work. Calling knowledge_authority_clock per hit opens2 extra connections and checks schema/triggers:14 existing calls cost0.047643918s total; never expand it to12087 calls.",
+    "coarse_epoch_alternative": "Checking only question/scan boundaries needs before/after bracketing and discard/re-read on authority changes. Without that, cached claim status/rights can be stale mid-scan. Retrying whole retrieval would also alter bounded-pass/audit behavior and must not be introduced casually.",
+    "file_replacement": "Retain _QuestionSources.open inode check and reopen; no reuse across actual Libraries instances, root replacement, unavailable/untracked schema or database_id mismatch."
+  },
+  "live_bypass_required": [
+    "metric_retrieval._still_current and its nested claim/span/source reads",
+    "topics.question_sources late _claim review/current revocation pass",
+    "existing report save-time authority revalidation"
+  ],
+  "return_mutability": "All public dict/list return values remain isolated. Raw sqlite row tuples/JSON strings may be retained; nested manifest/claim/evidence payloads need fresh copies if decoded outputs are cached. Caller mutation, errors and partial failures must not populate later results.",
+  "decision_reason": "The clear duplicate reads exist, but the listed entire SQL+JSON leaf workload is only about1.8 profiled seconds and includes unavoidable misses/nonduplicates. Permission/currentness checks and copy/invalidation overhead remain. There is no evidence for a materially larger safe saving or an actual worker-latency benefit. Do not implement a cross-phase cache to close the15s target before worker03 establishes the remaining gap.",
+  "if_revisited": "Prefer a narrowly bounded exact-original-JSON decode memo or source/span raw-row accessor trial with fresh final bypass. Require unchanged full retrieval outputs/audit counts and mutation/revocation/transaction tests, then a separately authorized ordinary worker measurement; no such implementation or measurement occurred here.",
+  "activity": {
+    "source_tests_tools_modified": false,
+    "database_opened_or_scanned": false,
+    "product_generations": 0,
+    "model_calls": 0,
+    "new_profile_or_benchmark_runs": 0,
+    "tests_run": 0
+  }
+}

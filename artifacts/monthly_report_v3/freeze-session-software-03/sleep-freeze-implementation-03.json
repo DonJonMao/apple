@@ -1,0 +1,59 @@
+{
+  "synthetic_only": true,
+  "identity": "sleep-freeze-implementation-03",
+  "finished_at": "2026-12-11T10:35:29.964462+00:00",
+  "status": "implemented_targeted_and_adjacent_software_checks_passed_no_new_performance_measurement",
+  "baseline": "11da35267e6f233fdbb2b671d318d65581428df9",
+  "owned_files_sha256": {
+    "src/healthzip/analytics/sleep_strength.py": "7b428c8f61ee1231d0764b406fc21617d3ae95d614425c1bebc3c6e495ae56a4",
+    "src/healthzip/workflows/multi_period.py": "74f68034888636a1e66d3bf051e442e761d32b1527cd5e2ff0151abc4245e683",
+    "src/healthzip/workflows/period_report.py": "c279bc7f5fe79d35c857167651f3bacd8908e1262d1f74366fc12eb5473c261c",
+    "tests/integration/test_report_sleep_freeze_scope.py": "d000ed958e5ecbfa1d348ea81b12c7d1bb65e8e9b1eda7c3d6693cf1756f7052"
+  },
+  "implementation": [
+    "One unchanged computation core behind public and explicit private builders.",
+    "Public build_sleep_strength/build_multi_period and direct _assemble defaults retain ordinary complete row isolation. No ContextVar/global/public boolean sharing policy.",
+    "Each eligible exact prototype receives hook-free certification then one full isolated_copy. Only the detached snapshot is shared inside private freezing; extensions/deep/large graphs keep original per-row copying.",
+    "Explicit _SleepReferenceFreeze owner spans _assemble through publish/save_content and clears its retained copies on success/error. Final create_report still returns load_report output.",
+    "No cross-window/build/request sharing, JSON fragment cache, scientific/version change, publish/authority/consent guard removal."
+  ],
+  "target_tests": {
+    "command": ".venv/bin/python -m pytest -q tests/integration/test_report_sleep_freeze_scope.py tests/science/test_sleep_strength_reference_copy_plan.py",
+    "passed": 22,
+    "seconds": 5.82,
+    "new_tests": 7,
+    "coverage": [
+      "copy once and full detachment with aliases/cycles",
+      "exception cleanup/expired owner",
+      "extension hook fallback",
+      "whole public/private multi equality, distinct scopes, public reentry",
+      "real issuance dispatch with in-process controlled stub mutating case and episodes; no model/transport",
+      "whole _assemble payload and Markdown equality using identical execution clock, no ignored fields",
+      "owner active during actual save, success/failure cleanup and returned frozen-row isolation"
+    ]
+  },
+  "adjacent_tests": {
+    "command": ".venv/bin/python -m pytest -q tests/science/test_sleep_strength.py tests/science/test_sleep_strength_episode_reuse.py tests/integration/test_report_assembly_reuse.py tests/integration/test_cache_copy_isolation.py tests/integration/test_multi_period_boundaries.py tests/integration/test_multi_period_product.py tests/integration/test_report_month_identity.py tests/integration/test_report_repair_contract.py tests/integration/test_muscle_judgment_issuance.py::test_auth_revoked_before_send_and_after_return_cannot_be_reanimated tests/integration/test_muscle_judgment_issuance.py::test_mid_publication_failure_rolls_back_report_and_reuses_successful_verdict",
+    "passed": 77,
+    "seconds": 29.6,
+    "log": ".local/monthly-report-v3/sleep-freeze-adjacent-03.log"
+  },
+  "ruff_passed": true,
+  "owned_diff_check_passed": true,
+  "new_worker_profile_browser_live_model_microbenchmark_runs": 0,
+  "old_profile04_optimistic_envelope_profiled_seconds": 4.39746967,
+  "envelope_note": "Contains mandatory scanner work and ignores candidate overhead. Not actual savings, wall latency, or a 15-second target claim.",
+  "not_modified": [
+    "service.py",
+    "training_performance.py",
+    "calendar",
+    "knowledge",
+    "AI",
+    "report_objects",
+    "tools"
+  ],
+  "limitations": [
+    "Full suite and any actual timing are delegated to root after all owned files freeze.",
+    "Controlled stub tests may mutate original episode/case containers, as the preexisting path permits; the shared detached row.reference graph remains unaffected."
+  ]
+}

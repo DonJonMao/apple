@@ -1,0 +1,41 @@
+{
+  "synthetic_only": true,
+  "identity": "sleep-copy-implementation-01",
+  "status": "implemented_and_targeted_software_checks_passed_no_new_performance_measurement",
+  "baseline": "e9d7bbe6ac781f163ff5e55692e902f263e9f7a5",
+  "owned_files_sha256": {
+    "src/healthzip/analytics/sleep_strength.py": "c86fe4b7128a552d6c95c349d6fbaf4b6280ef5659137e781358b25e5f97eee3",
+    "tests/science/test_sleep_strength_reference_copy_plan.py": "70267fc4c8c3346c341ec899d4c8808f710f86137314a1b8b77ebd489972fb5b"
+  },
+  "implementation": "private exact-container copy plan on second reference use; strong prototype; C shallow copies plus all mutable edge patching; original copy fallback",
+  "public_copying_api_changed": false,
+  "pickle_used": false,
+  "cross_scope_reuse_added": false,
+  "scientific_algorithm_or_version_changed": false,
+  "new_tests_final": {
+    "command": ".venv/bin/python -m pytest -q tests/science/test_sleep_strength_reference_copy_plan.py",
+    "passed": 15,
+    "seconds": 1.02
+  },
+  "necessary_adjacent_run_before_last_test_only_addition": {
+    "command": ".venv/bin/python -m pytest -q tests/science/test_sleep_strength_reference_copy_plan.py tests/science/test_sleep_strength.py tests/science/test_sleep_strength_episode_reuse.py tests/integration/test_report_assembly_reuse.py tests/integration/test_cache_copy_isolation.py",
+    "passed": 51,
+    "seconds": 11.25,
+    "production_source_identical_to_final": true
+  },
+  "ruff": {
+    "command": ".venv/bin/ruff check src/healthzip/analytics/sleep_strength.py tests/science/test_sleep_strength_reference_copy_plan.py",
+    "passed": true
+  },
+  "owned_diff_check_passed": true,
+  "old_profile03_copy_cumulative_seconds": 2.224574983,
+  "maximum_theoretical_profiled_seconds_saved": 2.224574983,
+  "bound_excludes_new_plan_cost": true,
+  "new_performance_measurement": false,
+  "worker_profile_model_browser_benchmark_runs": 0,
+  "notes": [
+    "System python lacked Ruff; repository .venv Ruff passed.",
+    "New targeted test file is untracked until parent stages it.",
+    "This receipt covers only the two owned files; storage/docs changes are owned elsewhere."
+  ]
+}

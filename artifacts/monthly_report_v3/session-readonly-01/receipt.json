@@ -1,0 +1,91 @@
+{
+  "synthetic_only": true,
+  "identity": "software_implementation_and_regression_not_worker_performance_or_scientific_validation",
+  "head_before_parent_commit": "11da35267e6f233fdbb2b671d318d65581428df9",
+  "source_tests_sha256": {
+    "src/healthzip/training/service.py": "340b7ac6bd909452fab89cf8f224c98cefd1d71b1828262802b3ff7750789479",
+    "src/healthzip/analytics/training_performance.py": "236fb1e9be1e79473edd7e4a7c731e0fe51be087cfbed83b7ecc57b727c49a9c",
+    "tests/training/test_report_session_readonly.py": "60915574353408d833e79e82c373f2b91e6e74b42c72aa4eaec2d063053e897b"
+  },
+  "proposal_saved_before_implementation": [
+    "session-report-readonly-proposal-01.json",
+    "session-report-readonly-proposal-01.md"
+  ],
+  "scope": {
+    "session_as_of": "Added private _share_report_readonly=False. Default behavior is unchanged. Only explicit true within the same repo report_event_reads scope and with no active connection transaction returns this newly reconstructed snapshot without final isolated_copy. Outside the matching scope the flag is ignored and original path retained.",
+    "consumers": "Only training_performance._goal_replay.historical_session and _historical_goal direct service fallback request borrowing. External historical_sessions callable signature unchanged.",
+    "isolation": "Goal validators reconstruct scalar selection DTOs, multiple-option dictionaries/lists and target lists; session/goal_cache/raw plan fragments do not escape. Public/default results retain nested isolation.",
+    "semantics": "No session cache added, no cutoff merge, no changes to event selection/order/ownership/visibility/deletion/replacement/conflict replay. Transaction/savepoint path retains final copy and existing SQL/rollback behavior.",
+    "excluded_changes": [
+      "calendar_facts",
+      "session_review/binding prepared reuse",
+      "knowledge authority/permissions",
+      "science/AI modules",
+      "worker/profile/browser/model runs"
+    ]
+  },
+  "tests": [
+    {
+      "junit": "pytest-session-readonly-01.xml",
+      "passed": 15,
+      "failed": 0,
+      "seconds": 2.38,
+      "note": "Initial targeted pass. Then strengthened full-longitudinal nonempty assertions and both goal fallback/prepared paths."
+    },
+    {
+      "junit": "pytest-session-readonly-02.xml",
+      "passed": 17,
+      "failed": 0,
+      "seconds": 2.6
+    },
+    {
+      "junit": "pytest-session-readonly-03.xml",
+      "passed": 108,
+      "failed": 0,
+      "seconds": 15.87,
+      "files": [
+        "tests/training/test_report_session_readonly.py",
+        "tests/training/test_report_event_row_reuse.py",
+        "tests/training/test_history_query_planning.py",
+        "tests/training/test_report_binding_event_reuse.py",
+        "tests/integration/test_v171_phase2_performance.py",
+        "tests/integration/test_v171_outcome_goals.py",
+        "tests/science/test_repair_association_training.py"
+      ]
+    }
+  ],
+  "new_test_coverage": [
+    "explicit borrow vs public/default copy in/out report scope",
+    "default mutation isolation against original event graph",
+    "active transaction and savepoint rollback with same event identity",
+    "same event ID raw change from same/external connection",
+    "foreign user/workspace/microsecond cutoff",
+    "conflict choices/delete/undo/distinct historical cutoffs",
+    "single/multiple goal output mutation isolation with prefetched events and direct fallback",
+    "complete nonempty longitudinal output and canonical hash equal to forced-original-copy path, both prefetched/unprepared inputs"
+  ],
+  "ruff": {
+    "exit_code": 0,
+    "paths": [
+      "src/healthzip/training/service.py",
+      "src/healthzip/analytics/training_performance.py",
+      "tests/training/test_report_session_readonly.py"
+    ]
+  },
+  "diff_check": {
+    "exit_code": 0,
+    "paths": [
+      "src/healthzip/training/service.py",
+      "src/healthzip/analytics/training_performance.py",
+      "tests/training/test_report_session_readonly.py"
+    ]
+  },
+  "performance": "Unmeasured by this batch. Profile04 total session copy1.737907278 instrumented seconds is only an overlapping theoretical envelope, not actual gain or a15-second acceptance claim. Parent owns ordinary worker/full regression.",
+  "models": {
+    "real_calls": 0,
+    "new_authorizations_created": 0
+  },
+  "generation_profile_browser_benchmark_runs": 0,
+  "full_repository_suite_run": false,
+  "frozen": true
+}

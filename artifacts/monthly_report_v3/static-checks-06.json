@@ -1,0 +1,39 @@
+{
+  "synthetic_only": true,
+  "identity": "committed_checkpoint_archive_and_recorded_build_metadata_check_not_working_candidate_acceptance",
+  "recorded_at": "2026-12-11T10:39:21.604346+00:00",
+  "checked_commit": "11da35267e6f233fdbb2b671d318d65581428df9",
+  "full_pytest_run": "pytest-full-08",
+  "complete_test_snapshot_paths": 877,
+  "committed_archive_paths_checked": 871,
+  "committed_archive_matches_every_tracked_tested_file_sha256": true,
+  "generated_untracked_build_metadata_paths": [
+    "src/health_zip_workbench.egg-info/PKG-INFO",
+    "src/health_zip_workbench.egg-info/SOURCES.txt",
+    "src/health_zip_workbench.egg-info/dependency_links.txt",
+    "src/health_zip_workbench.egg-info/entry_points.txt",
+    "src/health_zip_workbench.egg-info/requires.txt",
+    "src/health_zip_workbench.egg-info/top_level.txt"
+  ],
+  "generated_build_metadata_still_match_test_snapshot": true,
+  "generated_build_metadata_committed": false,
+  "tested_snapshot_sha256": "7e5590243f036b0ec4f69571aa8fd2adf126c85e26ecce067de80648fd9f4d06",
+  "assessment_items": 13,
+  "all_assessment_evidence_paths_exist": true,
+  "working_product_source_snapshot_asserted_equal": false,
+  "new_uncommitted_candidate_scope": "private detached-reference freeze owner and report-only historical session read; requires separate tests/measurement",
+  "initial_method_failures": [
+    {
+      "result": "full877_archive_equality_assertion_failed",
+      "cause": "Six editable-install egg-info metadata files belong to the complete test snapshot but are generated and untracked. All871 tracked paths matched; all6 generated metadata hashes also match."
+    },
+    {
+      "result": "draft_assessment_count_assertion_failed",
+      "cause": "A cross-cutting copy/storage row duplicated the original compatibility requirement. Consolidated all of its evidence, note and status into that existing requirement, retaining13 groups and all evidence."
+    }
+  ],
+  "historical_frozen_whitespace_failures_retained": [
+    "static-checks-04.json",
+    "static-checks-05.json"
+  ]
+}

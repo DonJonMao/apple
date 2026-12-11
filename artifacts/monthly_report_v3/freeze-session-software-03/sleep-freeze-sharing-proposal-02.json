@@ -1,0 +1,103 @@
+{
+  "synthetic_only": true,
+  "identity": "sleep-freeze-sharing-proposal-02",
+  "status": "read_only_proposal_not_implemented",
+  "evidence": "current source at 11da35267e6f233fdbb2b671d318d65581428df9 and existing profile04 generation.prof only; no new product/profile/model/benchmark/test run",
+  "old_existing_profile04_edges_profiled_seconds": {
+    "profiled_worker_seconds": 39.380944267,
+    "sleep_build_total": 4.528399622,
+    "reference_copy_total": 1.136446431,
+    "first_isolated_copies": {
+      "calls": 84,
+      "seconds": 0.234460113
+    },
+    "copy_plan_certification": {
+      "calls": 84,
+      "seconds": 0.251005175
+    },
+    "copy_plan_materialization": {
+      "calls": 1628,
+      "seconds": 0.647301282,
+      "list_container_copies": 151404,
+      "dict_container_copies": 99308
+    },
+    "json_inspection_total": 4.060268256,
+    "scan_members": 3.47510281,
+    "scan_fast": 0.564742644,
+    "seen_clear": 0.020380542,
+    "all_canonical_hash": 4.86310289,
+    "sleep_hashes": {
+      "calls": 56,
+      "seconds": 1.895569448,
+      "meaning": "54 group hashes plus 2 full sleep metric hashes"
+    },
+    "whole_multi_hash": {
+      "calls": 1,
+      "seconds": 1.623651524
+    },
+    "all_storage_canonical_encodings": {
+      "calls": 3609,
+      "seconds": 2.631851585
+    },
+    "all_top_level_member_encodings": 1.623948488,
+    "save_content_total": 8.800901775,
+    "save_multi_total": 3.178584008
+  },
+  "decisions": {
+    "share_current_reference_prototypes": "reject",
+    "share_once_isolated_private_reference_snapshots": "candidate supported by the currently traced standard downstream, only with a private freeze owner through publish/save and required regressions",
+    "local_subtree_json_cache": "defer; no safe stdlib drop-in subtree hook, must first prove a narrow exact-byte fragment plan and its cost"
+  },
+  "raw_prototype_rejection": {
+    "alias_path": [
+      "_reference daily_points protocol/source_ids/source_revisions -> episodes",
+      "row sleep_protocol/sleep_source_record_ids/sleep_source_revisions -> same episodes",
+      "prepare_report_judgments._sleep_index -> case.points.sleep",
+      "run_muscle_judgments -> injectable request.client.judge(case)"
+    ],
+    "failure": "A client can mutate the episode-owned graph. Present row.reference clones are protected; raw prototype sharing would let that mutation alter reference facts and already computed fact IDs."
+  },
+  "detached_snapshot_design": {
+    "scope": "create_report internal freeze build through _assemble, render, publish and save_content; final API return remains load_report",
+    "public_defaults": "public build_sleep_strength/build_multi_period and direct _assemble default preserve existing complete isolation; no public boolean or ambient ContextVar that silently changes reentrant public builder calls",
+    "isolation": "retain one complete isolated_copy for each unique episode reference; rows share only this detached private snapshot; exact-type certification on the original graph still required and every extension graph retains the current per-row isolated_copy",
+    "lifetime": "one private owner, one build scope; no cross-window prototype reuse, process cache, user-visible mutable object, or cache return of the raw payload",
+    "association_alias": "training_associations._sleep_pairs exposes row.reference inside longitudinal associations; this remains within the audited private graph and must be covered too",
+    "current_downstream": "append question, receipt, plan, judgment preparation, renderer, save, previews and finding links do not mutate the detached reference graph; judgment cases do not contain row.reference",
+    "encoding_behavior": "json.dumps traverses repeated edges even when identity shared; exact canonical bytes, full graph content, Markdown and old storage format remain unchanged"
+  },
+  "savings_bounds_profiled_seconds": {
+    "copy_after_retaining_first_full_isolation_optimistic_ceiling": 0.901986318,
+    "copy_with_current_certification_retained_attributable_materialization_ceiling": 0.647301282,
+    "scanning_only_member_scan_and_seen_clear_ceiling": 3.495483352,
+    "sharing_combined_optimistic_ceiling": 4.3974696699999996,
+    "sharing_with_current_certification_retained_ceiling": 4.142784634,
+    "encoding_only_touched_hash_and_storage_edges_ceiling": 6.151072557000001,
+    "bounds_are_not_additive_to_parent_cumulative_totals": true,
+    "notes": [
+      "All ceilings ignore candidate overhead and include indispensable work in aggregate scanner/encoding edges, so actual savings are smaller.",
+      "_scan_fast already skips the seen multi root; its 0.564742644 seconds cannot be assigned to repeated sleep references.",
+      "39.380944267 seconds contains cProfile overhead and is not wall latency.",
+      "No prediction of 15-second acceptance or conversion of profiled seconds to worker seconds."
+    ]
+  },
+  "encoding_cache_requirements": [
+    "Reference hashes alone cannot be substituted into SHA256(parent JSON); complete exact subtree bytes must appear at every edge.",
+    "canonical_hash uses sorted keys, ensure_ascii=False, default=str, allow_nan=False and DEFAULT comma/colon spaces. Storage _canonical uses compact separators and allow_nan=True with no default hook; legacy monolithic whitespace is a third distinct encoding situation. Never mix these byte modes.",
+    "Private acyclic exact dict/list + exact string keys + finite exact atoms only; unsupported/custom keys, subclasses, tuple extensions, cycles, huge/deep values and encoding edge cases retain full original root dumps and exception order.",
+    "Strong roots and request-local per-mode byte caches only; no global/general hash cache, pickle or new dependency.",
+    "Stdlib json.dumps has no raw-subtree callback. Raw JSON strings/default hooks or naive textual replacement are invalid. A separate private fragment/skeleton plan would need token-aware composition, collision proof, exact delimiters/key order/scalars and unchanged traversal/failure behavior.",
+    "A Python per-item serializer may lose the current C encoder advantage; no net speed claim is available.",
+    "Cache must cover all provenance aliases into longitudinal associations as well as two sleep members and release every buffer on every outcome."
+  ],
+  "necessary_regressions": [
+    "Public builders and direct _assemble default still produce independent references; reentrant public builder invoked inside client.judge remains ordinary.",
+    "Private freeze snapshots are detached from episodes, raw rows and judgment cases; injected client mutating sleep protocol/ids/revisions must not alter frozen sleep references or their fact IDs.",
+    "Standard and controlled transport, explicit plans, unavailable model, consent revocation/retry and failure paths must preserve ownership.",
+    "Full API load_report include_details and frozen read_multi restore repeated JSON occurrences with the same isolation as the baseline; mutate one row after read without changing others or a later read.",
+    "Full multi, Markdown, group/metric/whole-multi fact IDs, stored object byte digests and legacy FORMAT1/monolithic behavior equal baseline.",
+    "Unsupported extension/deep/cycle graphs retain hook and exception order; private exact graph certification invokes no custom metaclass hooks.",
+    "Token-aware fragment cache if ever attempted: prove exact stdlib bytes for whitespace modes, escaped/surrogate Unicode, negative zero, numeric limits, duplicate/mixed keys, NaN/Infinity errors, cycles and malicious sentinel-like strings; never use a generic raw JSON shortcut."
+  ],
+  "owned_source_test_tool_changes": false
+}
