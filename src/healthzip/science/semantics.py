@@ -4,6 +4,7 @@ from __future__ import annotations
 import json
 from typing import Optional
 
+from healthzip.copying import isolated_copy
 from healthzip.training.semantics import (
     LOAD_BASES,
     TrainingError,
@@ -77,7 +78,47 @@ def condition_key(record: dict) -> Optional[str]:
     return _condition_key(flatten_record(record))
 
 
-def _condition_key(row: dict) -> Optional[str]:
+def _identity_copy(value):
+    """Copy the small identity DTO without sharing mutable memo results."""
+    if not isinstance(value, dict):
+        return value
+    output = dict(value)
+    for key, item in value.items():
+        if isinstance(item, dict) and all(type(v) in (str, int, float, bool, type(None)) for v in item.values()):
+            output[key] = dict(item)
+        elif isinstance(item, list) and all(type(v) in (str, int, float, bool, type(None)) for v in item):
+            output[key] = list(item)
+        elif type(item) not in (str, int, float, bool, type(None)):
+            # Malformed/legacy fields retain their full values and isolation;
+            # they never acquire a normalized identity by cache convention.
+            return isolated_copy(value)
+    return output
+
+
+def _identity_lookup(cache, kind, row):
+    if cache is not None:
+        entry = cache.get((kind, id(row)))
+        if entry is not None and entry[0] is row:
+            return True, _identity_copy(entry[1])
+    return False, None
+
+
+def _identity_store(cache, kind, row, value):
+    if cache is not None:
+        # The row stays alive for this owned normalized snapshot. Reused IDs
+        # from temporary row headers cannot select an unrelated identity.
+        cache[(kind, id(row))] = (row, _identity_copy(value))
+    return value
+
+
+def _condition_key(row: dict, *, _identity_cache=None) -> Optional[str]:
+    hit, value = _identity_lookup(_identity_cache, "condition", row)
+    if hit:
+        return value
+    return _identity_store(_identity_cache, "condition", row, _condition_key_uncached(row))
+
+
+def _condition_key_uncached(row: dict) -> Optional[str]:
     if not row.get("exercise_id") or not row.get("definition_version") or not row.get("user_id"):
         return None
     try:
@@ -92,8 +133,8 @@ def comparable(first: dict, second: dict, *, protocol: bool = False) -> tuple[bo
     return _comparable(flatten_record(first), flatten_record(second), protocol=protocol)
 
 
-def _comparable(first: dict, second: dict, *, protocol: bool = False) -> tuple[bool, list[str]]:
-    a, b = _condition_key(first), _condition_key(second)
+def _comparable(first: dict, second: dict, *, protocol: bool = False, _identity_cache=None) -> tuple[bool, list[str]]:
+    a, b = (_condition_key(row, _identity_cache=_identity_cache) for row in (first, second))
     if a is None or b is None:
         return False, ["comparability_unknown"]
     if a != b:
@@ -115,16 +156,20 @@ def analysis_task(record: dict) -> dict:
     return _analysis_task(flatten_record(record))
 
 
-def _analysis_task(row: dict) -> dict:
-    physical = _condition_key(row)
+def _analysis_task(row: dict, *, _identity_cache=None) -> dict:
+    hit, value = _identity_lookup(_identity_cache, "task", row)
+    if hit:
+        return value
+    physical = _condition_key(row, _identity_cache=_identity_cache)
     protocol = {key: row.get(key) for key in PROTOCOL_FIELDS}
     identity = {"user_id": row.get("user_id"), "exercise_id": row.get("exercise_id"),
                 "condition_key": physical, "protocol": protocol}
     if physical is None:
         identity["unknown_condition_record_id"] = row.get("set_id", row.get("id"))
-    return {**identity, "task_id": canonical_hash(identity),
-            "exercise_name": row.get("exercise_name") or row.get("raw_exercise_name") or row.get("exercise_id"),
-            "protocol_complete": all(value not in (None, "", "unknown") for value in protocol.values())}
+    value = {**identity, "task_id": canonical_hash(identity),
+             "exercise_name": row.get("exercise_name") or row.get("raw_exercise_name") or row.get("exercise_id"),
+             "protocol_complete": all(value not in (None, "", "unknown") for value in protocol.values())}
+    return _identity_store(_identity_cache, "task", row, value)
 
 
 def outcome_series(record: dict) -> dict:
@@ -132,8 +177,11 @@ def outcome_series(record: dict) -> dict:
     return _outcome_series(flatten_record(record))
 
 
-def _outcome_series(row: dict) -> dict:
-    task = _analysis_task(row)
+def _outcome_series(row: dict, *, _identity_cache=None) -> dict:
+    hit, value = _identity_lookup(_identity_cache, "series", row)
+    if hit:
+        return value
+    task = _analysis_task(row, _identity_cache=_identity_cache)
     components = _load_components(row)
     reasons = []
     if not task["condition_key"] or not task["protocol_complete"]:
@@ -152,7 +200,8 @@ def _outcome_series(row: dict) -> dict:
                 "normalized_load": load, "normalized_unit": unit, "outcome_unit": "repetitions",
                 "outcome_definition": "observed_reference_repetitions_v1",
                 "observation_segment": row.get("observation_segment")}
-    return {**identity, "outcome_series_id": canonical_hash(identity), "eligible": not reasons, "reason_codes": reasons}
+    value = {**identity, "outcome_series_id": canonical_hash(identity), "eligible": not reasons, "reason_codes": reasons}
+    return _identity_store(_identity_cache, "series", row, value)
 
 
 def load_components(record: dict) -> dict:

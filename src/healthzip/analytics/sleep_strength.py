@@ -159,6 +159,24 @@ def _training_sleep_intervals(raw, lower, end, started, protocol, index):
             for item in index[protocol] if item["end"] > first and item["start"] < started]
 
 
+def _pretraining_episode_matches(episodes, started, cache):
+    """Reuse pure time matching within one build, retaining episode order."""
+    by_start = cache.setdefault("by_start", {})
+    if started not in by_start:
+        ended_at = cache.setdefault("episode_ends", [])
+        lower = started - timedelta(hours=24)
+        matches = []
+        for index, episode in enumerate(episodes):
+            # Preserve the original evaluation order, including malformed
+            # legacy inputs that fail before a later episode is visited.
+            if index == len(ended_at):
+                ended_at.append(instant(episode["event_end"]))
+            if lower < ended_at[index] <= started and episode["value"] > 0:
+                matches.append(episode)
+        by_start[started] = matches
+    return by_start[started]
+
+
 def build_sleep_strength(repo, strength, sessions=(), *, window_start, window_end, cutoff_time,
                          timezone_name="Asia/Shanghai", source_filter=(), baseline_days=28):
     """Return an ordinary MetricResult with explicit question and denominators.
@@ -183,6 +201,7 @@ def build_sleep_strength(repo, strength, sessions=(), *, window_start, window_en
     session_map = {str(s["id"]): s for s in sessions}
     output, all_exclusions, candidate_refs, paired_refs = [], [], {}, {}
     sleep_by_start_and_protocol, reference_by_episode, interval_index = {}, {}, {}
+    episode_matches = {}
     for series in strength:
         if series.get("set_type") != "work" or series.get("measurement_mode", "repetitions") != "repetitions":
             continue
@@ -227,8 +246,7 @@ def build_sleep_strength(repo, strength, sessions=(), *, window_start, window_en
                 exclusions.append({"record_refs": refs, "session_id": point["session_id"], "date": point.get("date"), "reason": reason})
                 continue
             started = instant(at)
-            lookback_start = started - timedelta(hours=24)
-            before = [e for e in episodes if lookback_start < instant(e["event_end"]) <= started and e["value"] > 0]
+            before = _pretraining_episode_matches(episodes, started, episode_matches)
             unknown_timing = [e for e in before if e.get("event_time_precision", "instant") != "instant"]
             if unknown_timing:
                 exclusions.append({"record_refs": refs, "session_id": point["session_id"], "date": point.get("date"),

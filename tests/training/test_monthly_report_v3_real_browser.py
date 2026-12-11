@@ -237,6 +237,83 @@ def test_third_formal_ui_requires_the_original_recorded_additional_authorization
     assert ledger.read_bytes() == without
 
 
+@pytest.mark.parametrize("ui_failure", [False, True])
+def test_conditional_fourth_batch_consumes_the_first_ui_entry_without_retry(tmp_path, monkeypatch, ui_failure):
+    import sys
+
+    from tests.training.test_monthly_report_v3_acceptance import _complete_probe, _reserve_probe
+    from tools import monthly_report_v3_acceptance as runner
+    from tools import monthly_report_v3_real_browser as ui
+
+    ledger, entries, config, authorization_path, _, execution, probe, reservation = _reserve_probe(tmp_path, monkeypatch)
+    review = tmp_path / "review.json"
+    _complete_probe(probe, reservation, execution, review)
+    output = tmp_path / "formal4"
+    visited = []
+
+    def generate(folder, case, repeat, settings, sources):
+        assert settings is config
+        folder.mkdir()
+        visited.append((case, repeat, "service"))
+        return {"case": case, "repeat": repeat, "calls": [], "actual_call_count": 0}
+
+    def controlled_ui(args, *, config, formal_reservation):
+        assert formal_reservation["batch"] == 4 and formal_reservation["reservation_count"] == 18
+        assert formal_reservation["new_diagnostic_reservations"] == 0
+        visited.append(("M01", 1, "ui"))
+        if ui_failure:
+            raise RuntimeError("Controlled failure: the reserved UI entry cannot be retried via service")
+        args.output.mkdir()
+        return {"case": "M01", "repeat": 1, "calls": [], "actual_call_count": 0}
+
+    monkeypatch.setattr(runner, "configured_loopback", lambda **_: config)
+    monkeypatch.setattr(runner, "generate_case", generate)
+    monkeypatch.setattr(runner, "_send", lambda *_: pytest.fail("No real model request is permitted"))
+    monkeypatch.setattr(ui, "run", controlled_ui)
+    monkeypatch.setattr(sys, "argv", ["runner", "--output", str(output), "--mode", "formal", "--batch", "4",
+        "--ledger", str(ledger), "--first-formal-ui", "--staged-model-authorization", str(authorization_path),
+        "--probe-review", str(review)])
+    runner.main()
+    assert [(case, repeat) for case, repeat, _ in visited] == entries
+    assert visited[0] == ("M01", 1, "ui") and all(route == "service" for _, _, route in visited[1:])
+    saved = json.loads(ledger.read_text())
+    assert len(saved["reservations"]) == 85
+    assert saved["conditional_formal4"]["reserved_counts"]["diagnostic_class_total"] == 13
+    manifest = json.loads((output / "manifest.json").read_text())
+    assert len(manifest["results"]) == 18 and manifest["execution_identity_unchanged_during_run"]
+    assert manifest["staged_budget"]["reserved_counts"]["formal"] == 72
+    assert not manifest["acceptance_complete"]
+    if ui_failure:
+        assert manifest["results"][0]["error_type"] == "RuntimeError"
+        assert (output / "M01-1/generation-error.json").is_file()
+
+
+def test_formal4_ui_rechecks_the_review_sha_after_reservation(tmp_path, monkeypatch):
+    from tests.training.test_monthly_report_v3_acceptance import _complete_probe, _reserve_probe
+    from tools import monthly_report_v3_acceptance as runner
+    from tools import monthly_report_v3_real_browser as ui
+
+    ledger, entries, config, _, authorization, execution, probe, reservation = _reserve_probe(tmp_path, monkeypatch)
+    review = tmp_path / "review.json"
+    _complete_probe(probe, reservation, execution, review)
+    runner.reserve_requests(ledger, "formal", entries, 4, staged_authorization=authorization,
+                            execution=execution, probe_review=review)
+    output = tmp_path / "formal4"
+    output.mkdir()
+    runner.write_json(output / "manifest.json", {"mode": "formal", "batch": 4, "first_formal_ui": True,
+        "results": [], "matrix": [{"case": case, "repeat": repeat} for case, repeat in entries],
+        "source_tree_sha256": execution["source_tree_sha256"]})
+    folder = output / "M01-1"
+    before = ledger.read_bytes()
+    assert ui.formal_ui_reservation(folder, ledger, 4, config=config)["reservation_count"] == 18
+    value = json.loads(review.read_text())
+    value["findings"].append("A changed review is not the frozen approval evidence.")
+    runner.write_json(review, value)
+    with pytest.raises(ValueError, match="changed after"):
+        ui.formal_ui_reservation(folder, ledger, 4, config=config)
+    assert ledger.read_bytes() == before and not folder.exists()
+
+
 @pytest.mark.parametrize("damage", ["incomplete", "duplicate", "late_entry", "wrong_route", "source_changed"])
 def test_formal_ui_refuses_unreserved_or_changed_batch_before_execution(tmp_path, damage):
     folder, ledger = _reserved_formal(tmp_path)

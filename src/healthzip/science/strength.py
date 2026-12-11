@@ -78,7 +78,7 @@ def completed_work_parent_groups(rows):
     }
 
 
-def reference_rows(rows: list[dict], context: dict, *, conflicts=None) -> list[dict]:
+def reference_rows(rows: list[dict], context: dict, *, conflicts=None, _normalized=False, _identity_cache=None) -> list[dict]:
     from healthzip.training.reference import FIRST_POLICIES, specialist_policy_allows
 
     selected = []
@@ -93,7 +93,9 @@ def reference_rows(rows: list[dict], context: dict, *, conflicts=None) -> list[d
                 selected.append(row)
     groups = defaultdict(list)
     for row in selected:
-        groups[(analysis_task(row)["task_id"], row.get("session_id"))].append(row)
+        task = (_analysis_task(row, _identity_cache=_identity_cache)
+                if _normalized and _identity_cache is not None else analysis_task(row))
+        groups[(task["task_id"], row.get("session_id"))].append(row)
     # Multiple contradictory reference assignments do not silently choose best.
     if conflicts is not None:
         conflicts.extend(row for (_, session), items in groups.items() if session is not None and len(items) > 1
@@ -304,13 +306,14 @@ def _plan_target_attainment(planned, actual):
     return output
 
 
-def prepare_strength(rows, context, *, work_groups=None):
+def prepare_strength(rows, context, *, work_groups=None, _normalized=False, _identity_cache=None):
     groups = completed_work_parent_groups(rows) if work_groups is None else work_groups
-    return [segments[0] for _, segments in groups.values() if segments], reference_rows(rows, context)
+    return [segments[0] for _, segments in groups.values() if segments], reference_rows(
+        rows, context, _normalized=_normalized, _identity_cache=_identity_cache)
 
 
 def strength_metric(metric_id: str, rows: list[dict], window: Window, context: dict, *,
-                    _prepared=None, _normalized=False, _load_cache=None) -> dict:
+                    _prepared=None, _normalized=False, _load_cache=None, _identity_cache=None) -> dict:
     # The engine has already normalized and selected these rows. Direct callers
     # retain the public semantic adapters; no marker is added to saved records.
     components_for = _load_components if _normalized else load_components
@@ -319,6 +322,18 @@ def strength_metric(metric_id: str, rows: list[dict], window: Window, context: d
     task_for = _analysis_task if _normalized else analysis_task
     series_for = _outcome_series if _normalized else outcome_series
     compare = _comparable if _normalized else comparable
+    if _normalized and _identity_cache is not None:
+        def condition_for(row):
+            return _condition_key(row, _identity_cache=_identity_cache)
+
+        def task_for(row):
+            return _analysis_task(row, _identity_cache=_identity_cache)
+
+        def series_for(row):
+            return _outcome_series(row, _identity_cache=_identity_cache)
+
+        def compare(first, second, **options):
+            return _comparable(first, second, _identity_cache=_identity_cache, **options)
     if _normalized and _load_cache is not None:
         def components_for(row):
             # Selected rows are owned by this request's selection cache. Reuse
@@ -329,7 +344,8 @@ def strength_metric(metric_id: str, rows: list[dict], window: Window, context: d
             return _load_cache[key]
     code = int(metric_id.split("-")[1])
     total = len(rows)
-    work, refs = _prepared if _prepared is not None else prepare_strength(rows, context)
+    work, refs = _prepared if _prepared is not None else prepare_strength(
+        rows, context, _normalized=_normalized, _identity_cache=_identity_cache)
     kw = {"records": rows, "total_n": total,
           "reference_selection_version": "specialist-first-position-1.1.0"}
     if code in {25, 26}:

@@ -37,7 +37,9 @@ from tests.muscle_judgment_public_fixture import seed_public_judgment_knowledge 
 from tools.monthly_report_v3_acceptance import (  # noqa: E402
     _normalized_payload,
     _validate_additional_formal_authorization,
+    checked_probe_gate,
     configured_loopback,
+    execution_identity,
     reserve_requests,
     response_structure,
     source_tree_digest,
@@ -79,7 +81,8 @@ def _trace_rows(path):
     return [json.loads(line) for line in path.read_text().splitlines() if line.strip()]
 
 
-def formal_ui_reservation(folder, ledger, batch):
+def formal_ui_reservation(folder, ledger, batch, *, config=None,
+                          sources=Path("/dev/shm/healthzip-muscle-judgment-run/public-sources")):
     """Read the full reservation and frozen manifest; never reserve or reclaim.
 
     This is deliberately available only through the complete formal runner,
@@ -96,6 +99,14 @@ def formal_ui_reservation(folder, ledger, batch):
         raise ValueError("The UI entry requires an existing complete 18-report formal reservation")
     if batch == 3:
         _validate_additional_formal_authorization(value.get("additional_formal_authorization"))
+    elif batch == 4:
+        fourth = value.get("conditional_formal4") or {}
+        if config is None or fourth.get("execution_identity") != execution_identity(config, sources):
+            raise ValueError("The formal4 UI must use the frozen probe source and configuration")
+        proof = fourth.get("probe_gate") or {}
+        if proof != checked_probe_gate(value, fourth.get("authorization"), execution_identity(config, sources),
+                                       Path(proof["review_path"]) if proof.get("review_path") else None):
+            raise ValueError("The reviewed probe changed after the complete formal4 reservation")
     elif batch not in (1, 2):
         raise ValueError("The UI entry is outside the authorized formal batches")
     manifest_bytes = (folder.parent / "manifest.json").read_bytes()
@@ -107,6 +118,7 @@ def formal_ui_reservation(folder, ledger, batch):
     if manifest.get("source_tree_sha256") != source_tree_digest():
         raise ValueError("Product source changed after the complete formal manifest was frozen")
     return {"mode": "formal", "batch": batch, "case": "M01", "repeat": 1,
+            "execution_identity": value["conditional_formal4"]["execution_identity"] if batch == 4 else None,
             "reservation_count": len(reserved), "new_diagnostic_reservations": 0,
             "source_tree_sha256": manifest["source_tree_sha256"],
             "ledger_sha256_before": hashlib.sha256(raw).hexdigest(),
@@ -189,7 +201,7 @@ def normalize_ui_artifacts(output, database, knowledge, result, *, real_outbound
 
 def generate_formal_ui_case(folder, config, sources, ledger, batch, *, width=1440):
     """Consume the pre-reserved first matrix entry once, without a fallback."""
-    reservation = formal_ui_reservation(folder, ledger, batch)
+    reservation = formal_ui_reservation(folder, ledger, batch, config=config, sources=sources)
     args = SimpleNamespace(output=folder, sources=sources, ledger=ledger, width=width,
                            format="selection" if config.muscle_judgment_selection else
                                   "schema" if config.muscle_judgment_schema else "json")
@@ -308,6 +320,9 @@ def run(args, *, config=None, formal_reservation=None):
                     raise ValueError("The existing formal reservation changed before the UI generation")
                 if formal_reservation and source_tree_digest() != formal_reservation["source_tree_sha256"]:
                     raise ValueError("Product source changed before the reserved formal UI request")
+                if (formal_reservation and formal_reservation.get("execution_identity") is not None
+                        and formal_reservation["execution_identity"] != execution_identity(config, args.sources)):
+                    raise ValueError("The frozen formal4 source, drivers or configuration changed before generation")
                 result["reserved_at"] = stamp()
                 result["selected_plan_session_id"] = fixture["plan_session_id"]
                 write_json(output / "receipt.json", result)

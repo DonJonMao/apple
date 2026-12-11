@@ -395,18 +395,21 @@ def _save_multi_period(repo, multi, *, _inspection=None):
         raise ValueError("frozen_multi_period_storage_limit_too_small")
     legacy_kind = "report-multi-period"
     inspection = _inspection or report_multi_storage.JsonInspection(multi, members=multi)
-    encoded = report_multi_storage.monolithic_encoding(multi,
-        budget=min(row_budget, report_multi_storage.MONOLITHIC_BYTES), _inspection=inspection)
-    if encoded is not None:
-        return _save_encoded_object(repo, legacy_kind, encoded, _object_scope(repo, legacy_kind))
-    kind = report_multi_storage.PART_KIND
-    scope = _object_scope(repo, kind)
-    budget = min(report_multi_storage.PART_BYTES, row_budget)
-    manifest = report_multi_storage.make_manifest(multi, budget=budget,
-        store=lambda encoded: _save_encoded_object(repo, kind, encoded, scope), _inspection=inspection)
-    if _object_scope(repo, kind) != scope:
-        raise ValueError("frozen_report_workspace_changed_during_batch")
-    return save_object(repo, report_multi_storage.FORMAT, manifest)
+    try:
+        encoded = report_multi_storage.monolithic_encoding(multi,
+            budget=min(row_budget, report_multi_storage.MONOLITHIC_BYTES), _inspection=inspection)
+        if encoded is not None:
+            return _save_encoded_object(repo, legacy_kind, encoded, _object_scope(repo, legacy_kind))
+        kind = report_multi_storage.PART_KIND
+        scope = _object_scope(repo, kind)
+        budget = min(report_multi_storage.PART_BYTES, row_budget)
+        manifest = report_multi_storage.make_manifest(multi, budget=budget,
+            store=lambda encoded: _save_encoded_object(repo, kind, encoded, scope), _inspection=inspection)
+        if _object_scope(repo, kind) != scope:
+            raise ValueError("frozen_report_workspace_changed_during_batch")
+        return save_object(repo, report_multi_storage.FORMAT, manifest)
+    finally:
+        inspection.release_encodings()
 
 
 def _read_multi_period(repo, reference, *, user_id="local", fast_compatible=False, fields=None):
@@ -424,8 +427,8 @@ def save_content(repo, payload, *, commit=True):
     from .observation_followup import report_observation_index
     # Content and multi members are owned by this save and remain unchanged.
     # Replacement references below are put in new content/preview mappings.
-    # Inspect the multi graph first so its keys/shape and the decoder safety
-    # check share a traversal; remaining payload containers are checked once.
+    # Inspect only numeric compatibility and JSON keys, with no subtree
+    # features. Encodings are prepared lazily when multi storage needs them.
     inspection = report_multi_storage.JsonInspection(payload, members=payload.get("multi_period"))
     fast_compatible = inspection.fast_compatible
     # The canonical analysis already has an immutable persisted identity. Do not

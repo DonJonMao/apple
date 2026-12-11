@@ -119,6 +119,91 @@ def test_inspected_cycle_keeps_legacy_encoder_rejection():
         report_multi_storage.monolithic_encoding(multi, budget=1024, _inspection=inspection)
 
 
+def test_wide_member_that_fits_one_row_is_not_split_by_item_count(tmp_path, monkeypatch):
+    monkeypatch.setattr(report_multi_storage, "MONOLITHIC_BYTES", 1)
+    wide = {f"source-{index}": f"原始修订-{index}" for index in range(1200)}
+    multi = {"records": wide, "window": {"start": "2026-11-01", "end": "2026-12-01"}}
+    with closing(Repository(tmp_path / "synthetic-wide.sqlite3")) as repo:
+        reference = report_objects._save_multi_period(repo, multi)
+        manifest = report_objects.read_object(repo, reference)
+        assert manifest["version"] == report_multi_storage.FORMAT
+        parts = repo.rows("SELECT object_id,payload_json FROM report_content_object WHERE kind=?",
+                          (report_multi_storage.PART_KIND,))
+        # Both complete members are below the actual part/row byte budget.
+        # A wide mapping is one frozen value, not 1200 independently read rows.
+        assert len(parts) == 2
+        assert report_objects._read_multi_period(repo, reference) == multi
+        repo.conn.commit()
+        records_id = manifest["fields"]["records"]["reference"]["$frozen_object"]
+        repo.conn.execute("UPDATE report_content_object SET payload_json='{}' WHERE object_id=?", (records_id,))
+        assert report_objects._read_multi_period(repo, reference, fields=("window",)) == {"window": multi["window"]}
+        with pytest.raises(ValueError, match="frozen_multi_period_member_digest_mismatch"):
+            report_objects._read_multi_period(repo, reference, fields=("records",))
+        repo.conn.rollback()
+        assert report_objects._read_multi_period(repo, reference) == multi
+
+
+def test_actual_small_sqlite_row_limit_still_partitions_complete_wide_member(tmp_path):
+    multi = {"records": {f"row-{index}": "原始值" * 15 + str(index) for index in range(500)}}
+    with closing(Repository(tmp_path / "synthetic-small-rows.sqlite3")) as repo:
+        row_limit = 8192
+        previous = repo.conn.setlimit(sqlite3.SQLITE_LIMIT_LENGTH, row_limit)
+        try:
+            reference = report_objects._save_multi_period(repo, multi)
+        finally:
+            repo.conn.setlimit(sqlite3.SQLITE_LIMIT_LENGTH, previous)
+        parts = repo.rows("SELECT length(CAST(payload_json AS BLOB)) AS size FROM report_content_object WHERE kind=?",
+                          (report_multi_storage.PART_KIND,))
+        assert len(parts) > 1
+        assert max(part["size"] for part in parts) <= row_limit - 1024
+        assert report_objects._read_multi_period(repo, reference) == multi
+        manifest = report_objects.read_object(repo, reference)
+        objects = {row["object_id"]: json.loads(row["payload_json"]) for row in
+                   repo.rows("SELECT object_id,payload_json FROM report_content_object")}
+        assert report_multi_storage.restore_audit_members(manifest, objects) == multi
+
+
+def test_small_normal_save_keeps_legacy_bytes_without_preparing_member_buffers(tmp_path, monkeypatch):
+    records = [{"date": "2026-11-25", "raw": index} for index in range(20)]
+    multi = {"records": records, "message": "合成原文"}
+    original = report_multi_storage._canonical
+
+    def only_needed_encodings(value):
+        if value is records:
+            raise MemoryError("synthetic unnecessary member encoding")
+        return original(value)
+
+    monkeypatch.setattr(report_multi_storage, "_canonical", only_needed_encodings)
+    with closing(Repository(tmp_path / "synthetic-small-legacy.sqlite3")) as repo:
+        reference = report_objects._save_multi_period(repo, multi)
+        row = repo.one("SELECT kind,payload_json FROM report_content_object WHERE object_id=?",
+                       (reference["$frozen_object"],))
+        assert row["kind"] == "report-multi-period"
+        assert row["payload_json"] == json.dumps(multi, ensure_ascii=False, sort_keys=True)
+        assert report_objects._read_multi_period(repo, reference) == multi
+
+
+def test_compact_member_lengths_do_not_claim_legacy_whitespace_fits():
+    multi = {"records": [0] * 200}
+    compact = json.dumps(multi, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+    legacy = json.dumps(multi, ensure_ascii=False, sort_keys=True)
+    budget = (len(compact.encode()) + len(legacy.encode())) // 2
+    assert len(compact.encode()) < budget < len(legacy.encode())
+    inspection = report_multi_storage.JsonInspection(multi, members=multi)
+    assert report_multi_storage.monolithic_encoding(multi, budget=budget, _inspection=inspection) is None
+
+
+def test_legacy_numeric_key_order_and_mixed_key_rejection_are_not_replaced_by_cache():
+    numeric = {"sources": {2: "two", 10: "ten"}}
+    inspection = report_multi_storage.JsonInspection(numeric, members=numeric)
+    assert report_multi_storage.monolithic_encoding(numeric, budget=32768, _inspection=inspection) == json.dumps(
+        numeric, ensure_ascii=False, sort_keys=True)
+    mixed = {"sources": {2: "old", "2": "last"}}
+    inspection = report_multi_storage.JsonInspection(mixed, members=mixed)
+    with pytest.raises(TypeError):
+        report_multi_storage.monolithic_encoding(mixed, budget=32768, _inspection=inspection)
+
+
 @pytest.mark.parametrize("source", [
     {"动作": [3, "有引号\"10\":、转义和中文"], "排序": {"c": "二", "a": "一"}},
     {"来源版本": {2: {2: "次要", 10: "主要"}, 10: "其他"}},

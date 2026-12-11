@@ -22,7 +22,7 @@ from .energy import energy_metric
 from .evaluation import quality_metric
 from .prediction import prediction_metric
 from .reports import derive_report_context, report_comparison, report_metric, visible_sleep_history
-from .semantics import _analysis_task, flatten_record, outcome_series
+from .semantics import _analysis_task, _outcome_series, flatten_record, outcome_series
 from .state import physiology_comparison, record_conditions, state_metric
 from .strength import prepare_strength, reference_rows, strength_metric
 
@@ -112,10 +112,12 @@ def _undated_plan_states(rows, window, context):
     return retained, provenance
 
 
-def _series_metric(metric_id, rows, window, context):
+def _series_metric(metric_id, rows, window, context, *, _identity_cache=None):
     groups, identities, excluded = {}, {}, []
-    for row in reference_rows(rows, context):
-        identity = outcome_series(row)
+    for row in reference_rows(rows, context, _normalized=_identity_cache is not None,
+                              _identity_cache=_identity_cache):
+        identity = (_outcome_series(row, _identity_cache=_identity_cache)
+                    if _identity_cache is not None else outcome_series(row))
         if not identity["eligible"]:
             excluded.append({"id": row.get("_source_id"), "reason": "outcome_series_ineligible",
                              "reason_codes": identity["reason_codes"]})
@@ -138,7 +140,9 @@ def _series_metric(metric_id, rows, window, context):
                                  "data_version": str(context.get("data_version"))})
         derived["data_snapshot_hash"] = digest
         calculated = evaluate(metric_id, cutoff_time=window.cutoff_time, window_start=window.start,
-                              window_end=window.end, context=derived, _normalized=group)
+                              window_end=window.end, context=derived, _normalized=group,
+                              _selection_cache={("strength_identities",): _identity_cache}
+                              if _identity_cache is not None else None)
         results.append({**identities[key], "source_record_ids": [r["_source_id"] for r in group],
                         "first_observed_at": group[0]["_event_end"], "last_observed_at": group[-1]["_event_end"],
                         "data_snapshot_hash": digest, "input_data_hash": canonical_hash(group), "metric": calculated})
@@ -313,20 +317,23 @@ def evaluate(metric_id: str, records: Optional[list[dict]] = None, *, cutoff_tim
             if _selection_cache is not None:
                 _selection_cache[derived_key] = derived
         context["observed_snapshot_hash"], context["observed_task_id"] = derived
+    identities = (_selection_cache.setdefault(("strength_identities",), {})
+                  if _selection_cache is not None and metric_id.startswith("STR-") else None)
     if metric_id in SERIES_METRICS and not context.get("_series_evaluation"):
-        value = _series_metric(metric_id, selected, window, context)
+        value = _series_metric(metric_id, selected, window, context, _identity_cache=identities)
     elif metric_id.startswith("STR-"):
         prepared = None
         loads = None
         if _selection_cache is not None:
             prepared_key = ("strength_inputs", id(selected))
             if prepared_key not in _selection_cache:
-                _selection_cache[prepared_key] = prepare_strength(selected, context)
+                _selection_cache[prepared_key] = prepare_strength(selected, context, _normalized=True,
+                                                                  _identity_cache=identities)
             prepared = _selection_cache[prepared_key]
             if metric_id in {"STR-03", "STR-04", "STR-16", "STR-17"}:
                 loads = _selection_cache.setdefault(("strength_loads", id(selected)), {})
         value = strength_metric(metric_id, selected, window, context, _prepared=prepared,
-                                _normalized=True, _load_cache=loads)
+                                _normalized=True, _load_cache=loads, _identity_cache=identities)
     elif metric_id.startswith("STATE-") or metric_id.startswith("LOAD-"):
         value = state_metric(metric_id, selected, window, context)
     elif metric_id.startswith("BODY-") or metric_id.startswith("ENERGY-"):

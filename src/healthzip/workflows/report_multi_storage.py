@@ -4,7 +4,6 @@ from __future__ import annotations
 import hashlib
 import json
 import math
-from typing import NamedTuple
 
 FORMAT = "report-multi-period-members-1"
 PART_KIND = "report-multi-period-part"
@@ -15,32 +14,28 @@ _SHAPE_DEPTH = 4
 _SHAPE_WIDTH = BATCH_ITEMS // 4
 
 
-class _Features(NamedTuple):
-    value: object
-    string_keys: bool
-    wide_distance: int
-    minimum_bytes: int
-    reusable: bool
-
-
 class JsonInspection:
-    """Inspect one owned, read-only content graph for this save operation only.
+    """Request-local numeric/key checks; encoded caches contain only members.
 
-    Container references keep memoized identities alive, including temporary
-    partitions. No metadata escapes into a report or survives its save call.
+    The graph belongs to this save and stays read-only. There is no per-child
+    feature table. Strong roots protect identities during the initial scan;
+    the temporary seen set is released before any large encoding is retained.
     """
 
     def __init__(self, value, *, members=None):
         self._root = value
         self._members = members
-        self.fast_compatible = True
-        self._features = {}
         self._seen = set()
-        self._cyclic = False
-        self._part_bytes = PART_BYTES
+        self.fast_compatible = True
+        self.string_keys = True
+        self.ordinary_json = True
+        self.minimum_hint = 0
+        self._encoded_members = None
+        self.compact_bytes = None
         if members is not None:
-            self.features(members)
+            self._scan_members(members)
         self._scan_fast(value)
+        self._seen.clear()
 
     def _scan_fast(self, value):
         if not self.fast_compatible:
@@ -71,86 +66,68 @@ class JsonInspection:
                     self.fast_compatible = False
                     return
 
-    def features(self, value):
-        found = self._features.get(id(value))
-        if found is not None:
-            return found
-        if type(value) not in (dict, list, tuple):
-            return None
-        # Post-order evaluation visits scalar values once and summarizes shared
-        # child containers from their metadata, without walking them again.
-        active, pending = set(), [(value, None)]
+    def _scan_members(self, value):
+        pending = [(value,)]
         while pending:
-            item, frame = pending.pop()
-            identity = id(item)
-            if frame is not None:
-                children, keys, distance, minimum, reusable = frame
-                for child in children:
-                    info = self._features.get(id(child))
-                    if info is None:
-                        self._cyclic = True
-                        reusable = False
-                        continue
-                    keys &= info.string_keys
-                    distance = min(distance, info.wide_distance + 1)
-                    minimum += info.minimum_bytes
-                    reusable &= info.reusable
-                active.remove(identity)
-                self._features[identity] = _Features(item, keys, distance, minimum, reusable)
-                continue
-            if identity in self._features:
-                continue
-            if identity in active:
-                self._cyclic = True
-                continue
-            active.add(identity)
-            self._seen.add(identity)
-            is_map = type(item) is dict
-            count = len(item)
-            keys = True
-            minimum = 2 + max(0, count - 1)
-            if is_map:
-                # A code point occupies at least one UTF-8 byte. Quotes and a
-                # colon remain a lower bound even for JSON-coerced keys.
-                for key in item:
-                    keys &= isinstance(key, str)
-                    minimum += (str.__len__(key) if isinstance(key, str) else 0) + 3
-            distance = 0 if count > _SHAPE_WIDTH else _SHAPE_DEPTH + 1
-            children, reusable = [], True
-            for child in item.values() if is_map else item:
-                kind = type(child)
+            for item in pending.pop():
+                kind = type(item)
                 if kind is str:
-                    length = len(child)
-                    minimum += length + 2
-                    if length > PART_BYTES // 4:
-                        distance = min(distance, 1)
-                elif child is None:
-                    minimum += 4
+                    self.minimum_hint += len(item) + 2
+                elif item is None:
+                    self.minimum_hint += 4
                 elif kind is bool:
-                    minimum += 4 if child else 5
+                    self.minimum_hint += 4 if item else 5
                 elif kind is int:
-                    minimum += 1
-                    if not -(2**63) <= child <= 2**64 - 1:
+                    self.minimum_hint += 1
+                    if not -(2**63) <= item <= 2**64 - 1:
                         self.fast_compatible = False
                 elif kind is float:
-                    minimum += 1
-                    if not math.isfinite(child):
+                    self.minimum_hint += 1
+                    if not math.isfinite(item):
                         self.fast_compatible = False
-                elif kind in (dict, list, tuple):
-                    children.append(child)
+                elif isinstance(item, (dict, list, tuple)):
+                    if id(item) in self._seen:
+                        continue
+                    self._seen.add(id(item))
+                    if kind in (dict, list, tuple):
+                        self.minimum_hint += 2 + max(0, len(item) - 1)
+                        if kind is dict:
+                            for key in item:
+                                self.string_keys &= isinstance(key, str)
+                                self.ordinary_json &= type(key) is str
+                                if type(key) is str:
+                                    self.minimum_hint += len(key) + 3
+                    else:
+                        # Custom containers retain the old normalization and
+                        # encoder behavior, without extra method assumptions.
+                        self.ordinary_json = False
+                    pending.append(item.values() if isinstance(item, dict) else item)
                 else:
-                    # Preserve old custom-container/scalar behavior. Their
-                    # methods are not assumed to describe immutable JSON.
-                    self._scan_fast(child)
-                    reusable = False
-            pending.append((item, (children, keys, distance, minimum, reusable)))
-            pending.extend((child, None) for child in children)
-        return self._features[id(value)]
+                    self.ordinary_json = False
+                    if isinstance(item, int) and not -(2**63) <= item <= 2**64 - 1:
+                        self.fast_compatible = False
+                    elif isinstance(item, float) and not math.isfinite(item):
+                        self.fast_compatible = False
+        # This unique-container hint deliberately undercounts shared subtrees.
+        # It only chooses encoding order; it never establishes a row fit/skip.
 
-    def reusable_features(self, value):
-        info = self.features(value)
-        return (info if info and info.reusable and not self._cyclic
-                and self._part_bytes == PART_BYTES else None)
+    def can_cache_members(self, multi):
+        return self._members is multi and type(multi) is dict and self.string_keys and self.ordinary_json
+
+    def encoded_members(self, multi):
+        if not self.can_cache_members(multi):
+            return None
+        if self._encoded_members is None:
+            self._encoded_members = {key: _canonical(value) for key, value in multi.items()}
+            # These are actual encoded bytes, so every repeated JSON edge is
+            # counted. Compact JSON cannot be longer than legacy separators.
+            self.compact_bytes = 2 + max(0, len(multi) - 1) + sum(
+                len(_canonical(key)) + 1 + len(encoded) for key, encoded in self._encoded_members.items())
+        return self._encoded_members
+
+    def release_encodings(self):
+        self._encoded_members = None
+        self.compact_bytes = None
 
 
 def fast_json_compatible(value):
@@ -165,13 +142,9 @@ def _digest(encoded):
     return hashlib.sha256(encoded).hexdigest()
 
 
-def _wide(value, depth=_SHAPE_DEPTH, width=_SHAPE_WIDTH, *, _inspection=None):
+def _wide(value, depth=_SHAPE_DEPTH, width=_SHAPE_WIDTH):
     # Large member graphs can hide their record arrays below nested profile
     # headers. Partition before trial-encoding those same parents repeatedly.
-    if _inspection is not None and 0 <= depth <= _SHAPE_DEPTH and width == _SHAPE_WIDTH:
-        info = _inspection.reusable_features(value)
-        if info is not None:
-            return info.wide_distance <= depth
     kind = type(value)
     if kind is dict:
         children = value.values()
@@ -183,19 +156,15 @@ def _wide(value, depth=_SHAPE_DEPTH, width=_SHAPE_WIDTH, *, _inspection=None):
         return True
     if depth > 0:
         for child in children:
-            if _wide(child, depth - 1, width, _inspection=_inspection):
+            if _wide(child, depth - 1, width):
                 return True
     return False
 
 
-def _normalized_member(value, _inspection=None):
+def _normalized_member(value):
     # Only actual non-string keys require JSON coercion. Searching encoded
     # bytes also matched ordinary string source IDs, repeatedly decoding large
     # members and every subsequent partition of the same member.
-    if _inspection is not None:
-        info = _inspection.reusable_features(value)
-        if info is not None and info.string_keys:
-            return value
     pending, seen = [(value,)], set()
     while pending:
         for item in pending.pop():
@@ -243,54 +212,57 @@ def _index(kind, children, budget, store):
     return {"index": store(encoded), "sha256": _digest(encoded)}
 
 
-def _save(value, budget, store, _inspection=None):
-    wide = _wide(value, _inspection=_inspection)
-    if not wide:
+def _save(value, budget, store, *, encoded=None):
+    if encoded is None:
         encoded = _canonical(value)
-        if len(encoded) <= budget:
-            return {"reference": store(encoded), "sha256": _digest(encoded)}
+    if len(encoded) <= budget:
+        return {"reference": store(encoded), "sha256": _digest(encoded)}
     if isinstance(value, dict):
-        if len(value) == 1 or (wide and len(value) <= BATCH_ITEMS):
-            fields = {_key(key): _save(item, budget, store, _inspection) for key, item in value.items()}
+        if len(value) <= BATCH_ITEMS:
+            fields = {_key(key): _save(item, budget, store) for key, item in value.items()}
             return _index("fields", fields, budget, store)
         items = list(value.items())
         stride = min(BATCH_ITEMS, max(1, (len(items) + 1) // 2))
-        chunks = [_save(dict(items[start:start + stride]), budget, store, _inspection)
+        chunks = [_save(dict(items[start:start + stride]), budget, store)
                   for start in range(0, len(items), stride)]
         return _index("map", chunks, budget, store)
     if isinstance(value, (list, tuple)):
         if len(value) == 1:
-            return _index("item", _save(value[0], budget, store, _inspection), budget, store)
+            return _index("item", _save(value[0], budget, store), budget, store)
         stride = min(BATCH_ITEMS, max(1, (len(value) + 1) // 2))
-        chunks = [_save(value[start:start + stride], budget, store, _inspection)
+        chunks = [_save(value[start:start + stride], budget, store)
                   for start in range(0, len(value), stride)]
         return _index("list", chunks, budget, store)
     if isinstance(value, str) and len(value) > 1:
         middle = len(value) // 2
-        return _index("text", [_save(value[:middle], budget, store, _inspection),
-                               _save(value[middle:], budget, store, _inspection)], budget, store)
+        return _index("text", [_save(value[:middle], budget, store),
+                               _save(value[middle:], budget, store)], budget, store)
     raise ValueError("frozen_multi_period_member_exceeds_storage_limit")
 
 
 def make_manifest(multi, *, budget, store, _inspection=None):
-    # Normalize each complete member once before partitioning. Child mappings
-    # already have JSON string keys, including any collisions resolved by JSON.
     inspection = _inspection or JsonInspection(multi, members=multi)
-    fields = {key: _save(_normalized_member(value, inspection), budget, store, inspection)
-              for key, value in multi.items()}
+    cached = inspection.encoded_members(multi)
+    fields = {}
+    for key, value in multi.items():
+        # Ordinary string-key JSON members are already canonical byte buffers.
+        # Other graphs retain whole-member JSON key conversion/collision rules.
+        member = value if cached is not None else _normalized_member(value)
+        fields[key] = _save(member, budget, store, encoded=cached[key] if cached is not None else None)
     return {"version": FORMAT, "fields": fields, "sha256": _digest(_canonical(fields))}
 
 
 def monolithic_encoding(multi, *, budget, _inspection=None):
-    """Retain the one-object path for normal reports already within the row budget."""
-    if _inspection is not None:
-        info = _inspection.reusable_features(multi)
-        # Count every JSON edge, including repeated shared children. Only
-        # string-key graphs qualify; normalization collisions cannot reduce
-        # this lower bound before the legacy sorted-key encoder runs.
-        if info is not None and info.string_keys and info.minimum_bytes > budget:
-            return None
-    if not _wide(multi, depth=1, width=16_384, _inspection=_inspection):
+    """Keep small normal reports on the exact legacy single-encoding path."""
+    if _inspection is not None and _inspection.can_cache_members(multi):
+        # Small reports at the normal 32 MiB limit try their old encoder first.
+        # Only a real size hint or a constrained SQLite row budget prepares
+        # member encodings early; no fixture or analytical threshold is used.
+        if _inspection.minimum_hint > budget or budget < MONOLITHIC_BYTES:
+            _inspection.encoded_members(multi)
+            if _inspection.compact_bytes > budget:
+                return None
+    if not _wide(multi, depth=1, width=16_384):
         encoded = json.dumps(multi, ensure_ascii=False, sort_keys=True)
         if len(encoded.encode()) <= budget:
             return encoded
