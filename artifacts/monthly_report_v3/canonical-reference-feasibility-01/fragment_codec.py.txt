@@ -1,0 +1,320 @@
+"""Prepared private serialization experiment; no product or database imports."""
+import json
+import math
+from collections import Counter
+from dataclasses import dataclass
+from time import perf_counter
+
+METRICS = ('sleep_strength', 'sleep_strength_current')
+ROW_FIELDS = ('rows', 'support', 'counterexamples')
+
+
+@dataclass(frozen=True)
+class Profile:
+    name: str
+    allow_nan: bool
+    default_str: bool
+    compact: bool
+
+    def kwargs(self):
+        value = {'sort_keys': True, 'ensure_ascii': False, 'allow_nan': self.allow_nan}
+        if self.default_str:
+            value['default'] = str
+        if self.compact:
+            value['separators'] = (',', ':')
+        return value
+
+    def cache_key(self):
+        return self.allow_nan, self.default_str, self.compact
+
+
+FACT = Profile('fact', False, True, False)
+MEMBER = Profile('member', True, False, True)
+
+
+def standard_bytes(value, profile):
+    return json.dumps(value, **profile.kwargs()).encode('utf-8')
+
+
+def marker_for_index(index):
+    return f'__HEALTHZIP_PRIVATE_CANONICAL_REFERENCE_{index:08d}__'
+
+
+class _Rejected(Exception):
+    pass
+
+
+def _plain_certificate(root):
+    """Exact-type check only: no extension methods and no normalization."""
+    active, complete = set(), set()
+    pending = [(iter((root,)), None)]
+    containers, nonfinite = 0, False
+    while pending:
+        children, parent = pending[-1]
+        try:
+            item = next(children)
+        except StopIteration:
+            pending.pop()
+            if parent is not None:
+                active.remove(parent)
+                complete.add(parent)
+            continue
+        kind = type(item)
+        if kind is str or kind is int or kind is bool or item is None:
+            continue
+        if kind is float:
+            nonfinite |= not math.isfinite(item)
+            continue
+        if kind is not dict and kind is not list and kind is not tuple:
+            return False, nonfinite, containers, 'extension_graph'
+        identity = id(item)
+        if identity in active:
+            return False, nonfinite, containers, 'cycle'
+        if identity in complete:
+            continue
+        if kind is dict and any(type(key) is not str for key in item):
+            return False, nonfinite, containers, 'non_string_or_extension_key'
+        active.add(identity)
+        containers += 1
+        pending.append((iter(item.values() if kind is dict else item), identity))
+    return True, nonfinite, containers, None
+
+
+class _Entry:
+    __slots__ = ('reference', 'index', 'marker', 'token', 'encoded', 'decoded')
+
+    def __init__(self, reference, index):
+        self.reference, self.index = reference, index
+        self.marker = marker_for_index(index)
+        self.token = json.dumps(self.marker, ensure_ascii=False).encode('ascii')
+        self.encoded, self.decoded = {}, {}
+
+
+class _Sentinel:
+    __slots__ = ('owner', 'entry')
+
+    def __init__(self, owner, entry):
+        self.owner, self.entry = owner, entry
+
+
+class _Operation:
+    def __init__(self, owner, profile):
+        self.owner, self.profile = owner, profile
+        self.expected, self.actual = Counter(), Counter()
+        self.sentinels, self.row_copies = {}, {}
+        self.reference_encode_seconds = 0.0
+        self.reference_encode_calls = 0
+
+    def reference(self, reference):
+        if type(reference) is not dict:
+            raise _Rejected('reference_is_not_exact_dict')
+        identity = id(reference)
+        entry = self.owner._registry.get(identity)
+        if entry is None:
+            entry = _Entry(reference, len(self.owner._registry))
+            self.owner._registry[identity] = entry
+        assert entry.reference is reference
+        key = self.profile.cache_key()
+        if key not in entry.encoded:
+            started = perf_counter()
+            entry.encoded[key] = standard_bytes(reference, self.profile)
+            self.reference_encode_seconds += perf_counter() - started
+            self.reference_encode_calls += 1
+        sentinel = self.sentinels.get(entry.index)
+        if sentinel is None:
+            sentinel = self.sentinels[entry.index] = _Sentinel(self.owner, entry)
+        self.expected[entry.index] += 1
+        return sentinel
+
+    def row(self, row):
+        if type(row) is not dict or 'reference' not in row:
+            raise _Rejected('unexpected_controlled_row_schema')
+        # Count every placement, even if rows/support/counterexamples alias.
+        sentinel = self.reference(row['reference'])
+        copied = self.row_copies.get(id(row))
+        if copied is None:
+            copied = row.copy()
+            copied['reference'] = sentinel
+            self.row_copies[id(row)] = copied
+        else:
+            assert copied['reference'].entry is sentinel.entry
+        return copied
+
+    def default(self, item):
+        if type(item) is not _Sentinel or item.owner is not self.owner:
+            raise _Rejected('unexpected_default_object')
+        if self.sentinels.get(item.entry.index) is not item:
+            raise _Rejected('unknown_private_sentinel')
+        self.actual[item.entry.index] += 1
+        return item.entry.marker
+
+
+def project_value(value, operation):
+    if type(value) is not dict or type(value.get('groups')) is not list:
+        raise _Rejected('unexpected_metric_value_schema')
+    copied = value.copy()
+    copied['groups'] = []
+    for group in value['groups']:
+        if type(group) is not dict:
+            raise _Rejected('unexpected_group_schema')
+        changed = group.copy()
+        for field in ROW_FIELDS:
+            rows = group.get(field)
+            if type(rows) is not list:
+                raise _Rejected('unexpected_row_list_schema')
+            changed[field] = [operation.row(row) for row in rows]
+        copied['groups'].append(changed)
+    return copied
+
+
+def project_metric(metric, operation):
+    if metric is None:
+        return None
+    if type(metric) is not dict or 'value' not in metric:
+        raise _Rejected('unexpected_metric_schema')
+    copied = metric.copy()
+    copied['value'] = project_value(metric['value'], operation)
+    return copied
+
+
+def project_multi(value, operation):
+    if type(value) is not dict:
+        raise _Rejected('unexpected_multi_schema')
+    copied = value.copy()
+    for name in METRICS:
+        if name in value:
+            copied[name] = project_metric(value[name], operation)
+    return copied
+
+
+def project_sleep_hash_input(value, operation):
+    if type(value) is not list or len(value) != 4:
+        raise _Rejected('unexpected_sleep_hash_input')
+    copied = value.copy()
+    copied[3] = project_value(value[3], operation)
+    return copied
+
+
+def project_unchanged(value, operation):
+    return value
+
+
+class FragmentOwner:
+    """Readonly, single-threaded private scope, never a public object cache."""
+
+    def __init__(self, root):
+        self.root, self._state, self._registry = root, 'new', {}
+        self.last_stats = {}
+
+    def __enter__(self):
+        if self._state != 'new':
+            raise RuntimeError('fragment_owner_not_new')
+        self._state = 'active'
+        started = perf_counter()
+        self.eligible, self.nonfinite, self.containers, self.reason = _plain_certificate(self.root)
+        self.prepare_seconds = perf_counter() - started
+        return self
+
+    def require_active(self):
+        if self._state != 'active':
+            raise RuntimeError('fragment_owner_not_active')
+
+    def __exit__(self, *unused):
+        self._registry.clear()
+        self.root = None
+        self._state = 'closed'
+
+    def _fallback(self, value, profile, reason, stats=None):
+        prior = stats if stats is not None else self.last_stats
+        self.last_stats = {**prior, 'shortcut_used': False, 'fallback_reason': reason,
+            'unique_reference_objects': prior.get('unique_reference_objects', len(self._registry)),
+            'expected_replacements': prior.get('expected_replacements', 0),
+            'actual_default_calls': prior.get('actual_default_calls', 0)}
+        return standard_bytes(value, profile), self.last_stats
+
+    def encode(self, value, profile, projector, mode='str'):
+        self.require_active()
+        if value is not self.root and not (type(self.root) is dict and any(value is item for item in self.root.values())):
+            raise RuntimeError('fragment_value_is_not_owned_root_or_member')
+        self.last_stats = {}
+        if mode not in ('str', 'bytes'):
+            raise ValueError('fragment_mode_required')
+        if not self.eligible:
+            return self._fallback(value, profile, self.reason)
+        if self.nonfinite and not profile.allow_nan:
+            return self._fallback(value, profile, 'strict_nonfinite')
+        reason = None
+        try:
+            return self._attempt(value, profile, projector, mode)
+        except _Rejected as error:
+            reason = str(error)
+        except (TypeError, ValueError, OverflowError, UnicodeError, RecursionError) as error:
+            # Release rejected attempt frames before calling the real encoder.
+            reason = 'candidate_encoding_' + type(error).__name__
+        return self._fallback(value, profile, reason)
+
+    def _attempt(self, value, profile, projector, mode):
+        operation = _Operation(self, profile)
+        started = perf_counter()
+        projected = projector(value, operation)
+        projection_seconds = perf_counter() - started
+        if not operation.expected:
+            return self._fallback(value, profile, 'no_controlled_references')
+        kwargs = profile.kwargs()
+        kwargs['default'] = operation.default
+        started = perf_counter()
+        template = json.dumps(projected, **kwargs)
+        if mode == 'bytes':
+            template = template.encode('utf-8')
+        template_seconds = perf_counter() - started
+        entries = sorted((entry for entry in self._registry.values() if entry.index in operation.expected),
+                         key=lambda entry: entry.index)
+        tokens, fragments = {}, {}
+        key = profile.cache_key()
+        for entry in entries:
+            tokens[entry.index] = entry.token if mode == 'bytes' else entry.token.decode('ascii')
+            if mode == 'str':
+                if key not in entry.decoded:
+                    entry.decoded[key] = entry.encoded[key].decode('utf-8')
+                fragments[entry.index] = entry.decoded[key]
+            else:
+                fragments[entry.index] = entry.encoded[key]
+        self.last_stats = {'unique_reference_objects': len(entries),
+            'expected_replacements': sum(operation.expected.values()),
+            'actual_default_calls': sum(operation.actual.values()),
+            'token_expected': dict(operation.expected), 'token_actual': dict(operation.actual)}
+        started = perf_counter()
+        if operation.actual != operation.expected:
+            raise _Rejected('default_count_mismatch')
+        for index, token in tokens.items():
+            if template.count(token) != operation.expected[index]:
+                raise _Rejected('template_token_collision_or_count_mismatch')
+            if any(token in fragment for fragment in fragments.values()):
+                raise _Rejected('reference_fragment_token_collision')
+        token_check_seconds = perf_counter() - started
+        started = perf_counter()
+        encoded = template
+        for index, token in tokens.items():
+            encoded = encoded.replace(token, fragments[index], operation.expected[index])
+        replace_seconds = perf_counter() - started
+        started = perf_counter()
+        if any(token in encoded for token in tokens.values()):
+            raise _Rejected('token_remained_after_replace')
+        final_check_seconds = perf_counter() - started
+        started = perf_counter()
+        if mode == 'str':
+            encoded = encoded.encode('utf-8')
+        final_utf8_seconds = perf_counter() - started
+        self.last_stats = {'shortcut_used': True, 'fallback_reason': None,
+            'unique_reference_objects': len(entries), 'expected_replacements': sum(operation.expected.values()),
+            'actual_default_calls': sum(operation.actual.values()),
+            'token_expected': dict(operation.expected), 'token_actual': dict(operation.actual),
+            'reference_encode_calls': operation.reference_encode_calls,
+            'reference_encode_seconds': operation.reference_encode_seconds,
+            'projection_seconds_includes_reference_encoding': projection_seconds,
+            'template_seconds': template_seconds, 'token_check_seconds': token_check_seconds,
+            'replace_seconds': replace_seconds, 'final_token_check_seconds': final_check_seconds,
+            'final_utf8_encode_seconds': final_utf8_seconds,
+            'template_length_chars_or_bytes': len(template), 'encoded_bytes': len(encoded),
+            'registered_reference_bytes': sum(len(entry.encoded[key]) for entry in entries)}
+        return encoded, self.last_stats

@@ -1,0 +1,1367 @@
+{
+  "identity": "pure_synthetic_fragment_codec_conformance_not_report_or_latency_test",
+  "complete": true,
+  "cases": [
+    {
+      "case": "actual_three_reference_paths",
+      "mode": "str",
+      "passed": true,
+      "evidence": {
+        "placements": 4,
+        "unique_reference_objects": 1,
+        "three_actual_schema_paths_checked": true
+      }
+    },
+    {
+      "case": "same_row_multiple_serialized_edges",
+      "mode": "str",
+      "passed": true,
+      "evidence": {
+        "shortcut_used": true,
+        "fallback_reason": null,
+        "unique_reference_objects": 1,
+        "expected_replacements": 4,
+        "actual_default_calls": 4,
+        "token_expected": {
+          "0": 4
+        },
+        "token_actual": {
+          "0": 4
+        },
+        "outcome": "bytes"
+      }
+    },
+    {
+      "case": "same_value_different_identity",
+      "mode": "str",
+      "passed": true,
+      "evidence": {
+        "shortcut_used": true,
+        "fallback_reason": null,
+        "unique_reference_objects": 2,
+        "expected_replacements": 4,
+        "actual_default_calls": 4,
+        "token_expected": {
+          "0": 2,
+          "1": 2
+        },
+        "token_actual": {
+          "1": 2,
+          "0": 2
+        },
+        "outcome": "bytes",
+        "equal_inputs_remain_mutably_independent": true
+      }
+    },
+    {
+      "case": "nan_allowed_or_strict_original_error",
+      "mode": "str",
+      "passed": true,
+      "evidence": {
+        "fact": {
+          "shortcut_used": false,
+          "fallback_reason": "strict_nonfinite",
+          "unique_reference_objects": 0,
+          "expected_replacements": 0,
+          "actual_default_calls": 0,
+          "token_expected": null,
+          "token_actual": null,
+          "outcome": "exception",
+          "original_exception_type": "builtins.ValueError",
+          "original_exception_message": "Out of range float values are not JSON compliant"
+        },
+        "member": {
+          "shortcut_used": true,
+          "fallback_reason": null,
+          "unique_reference_objects": 1,
+          "expected_replacements": 4,
+          "actual_default_calls": 4,
+          "token_expected": {
+            "0": 4
+          },
+          "token_actual": {
+            "0": 4
+          },
+          "outcome": "bytes"
+        }
+      }
+    },
+    {
+      "case": "positive_inf_allowed_or_strict_original_error",
+      "mode": "str",
+      "passed": true,
+      "evidence": {
+        "fact": {
+          "shortcut_used": false,
+          "fallback_reason": "strict_nonfinite",
+          "unique_reference_objects": 0,
+          "expected_replacements": 0,
+          "actual_default_calls": 0,
+          "token_expected": null,
+          "token_actual": null,
+          "outcome": "exception",
+          "original_exception_type": "builtins.ValueError",
+          "original_exception_message": "Out of range float values are not JSON compliant"
+        },
+        "member": {
+          "shortcut_used": true,
+          "fallback_reason": null,
+          "unique_reference_objects": 1,
+          "expected_replacements": 4,
+          "actual_default_calls": 4,
+          "token_expected": {
+            "0": 4
+          },
+          "token_actual": {
+            "0": 4
+          },
+          "outcome": "bytes"
+        }
+      }
+    },
+    {
+      "case": "negative_inf_allowed_or_strict_original_error",
+      "mode": "str",
+      "passed": true,
+      "evidence": {
+        "fact": {
+          "shortcut_used": false,
+          "fallback_reason": "strict_nonfinite",
+          "unique_reference_objects": 0,
+          "expected_replacements": 0,
+          "actual_default_calls": 0,
+          "token_expected": null,
+          "token_actual": null,
+          "outcome": "exception",
+          "original_exception_type": "builtins.ValueError",
+          "original_exception_message": "Out of range float values are not JSON compliant"
+        },
+        "member": {
+          "shortcut_used": true,
+          "fallback_reason": null,
+          "unique_reference_objects": 1,
+          "expected_replacements": 4,
+          "actual_default_calls": 4,
+          "token_expected": {
+            "0": 4
+          },
+          "token_actual": {
+            "0": 4
+          },
+          "outcome": "bytes"
+        }
+      }
+    },
+    {
+      "case": "big_integer_preserved",
+      "mode": "str",
+      "passed": true,
+      "evidence": {
+        "fact": {
+          "shortcut_used": true,
+          "fallback_reason": null,
+          "unique_reference_objects": 1,
+          "expected_replacements": 4,
+          "actual_default_calls": 4,
+          "token_expected": {
+            "0": 4
+          },
+          "token_actual": {
+            "0": 4
+          },
+          "outcome": "bytes"
+        },
+        "member": {
+          "shortcut_used": true,
+          "fallback_reason": null,
+          "unique_reference_objects": 1,
+          "expected_replacements": 4,
+          "actual_default_calls": 4,
+          "token_expected": {
+            "0": 4
+          },
+          "token_actual": {
+            "0": 4
+          },
+          "outcome": "bytes"
+        }
+      }
+    },
+    {
+      "case": "negative_zero_preserved",
+      "mode": "str",
+      "passed": true,
+      "evidence": {
+        "fact": {
+          "shortcut_used": true,
+          "fallback_reason": null,
+          "unique_reference_objects": 1,
+          "expected_replacements": 4,
+          "actual_default_calls": 4,
+          "token_expected": {
+            "0": 4
+          },
+          "token_actual": {
+            "0": 4
+          },
+          "outcome": "bytes"
+        },
+        "member": {
+          "shortcut_used": true,
+          "fallback_reason": null,
+          "unique_reference_objects": 1,
+          "expected_replacements": 4,
+          "actual_default_calls": 4,
+          "token_expected": {
+            "0": 4
+          },
+          "token_actual": {
+            "0": 4
+          },
+          "outcome": "bytes"
+        }
+      }
+    },
+    {
+      "case": "nonfinite_outside_reference",
+      "mode": "str",
+      "passed": true,
+      "evidence": {
+        "fact": {
+          "shortcut_used": false,
+          "fallback_reason": "strict_nonfinite",
+          "unique_reference_objects": 0,
+          "expected_replacements": 0,
+          "actual_default_calls": 0,
+          "token_expected": null,
+          "token_actual": null,
+          "outcome": "exception",
+          "original_exception_type": "builtins.ValueError",
+          "original_exception_message": "Out of range float values are not JSON compliant"
+        },
+        "member": {
+          "shortcut_used": true,
+          "fallback_reason": null,
+          "unique_reference_objects": 1,
+          "expected_replacements": 4,
+          "actual_default_calls": 4,
+          "token_expected": {
+            "0": 4
+          },
+          "token_actual": {
+            "0": 4
+          },
+          "outcome": "bytes"
+        }
+      }
+    },
+    {
+      "case": "unicode_and_escaping",
+      "mode": "str",
+      "passed": true,
+      "evidence": {
+        "fact": {
+          "shortcut_used": true,
+          "fallback_reason": null,
+          "unique_reference_objects": 1,
+          "expected_replacements": 4,
+          "actual_default_calls": 4,
+          "token_expected": {
+            "0": 4
+          },
+          "token_actual": {
+            "0": 4
+          },
+          "outcome": "bytes"
+        },
+        "member": {
+          "shortcut_used": true,
+          "fallback_reason": null,
+          "unique_reference_objects": 1,
+          "expected_replacements": 4,
+          "actual_default_calls": 4,
+          "token_expected": {
+            "0": 4
+          },
+          "token_actual": {
+            "0": 4
+          },
+          "outcome": "bytes"
+        }
+      }
+    },
+    {
+      "case": "original_surrogate_error",
+      "mode": "str",
+      "passed": true,
+      "evidence": {
+        "original_unicode_error_preserved": true
+      }
+    },
+    {
+      "case": "legitimate_marker_string_collision",
+      "mode": "str",
+      "passed": true,
+      "evidence": {
+        "fact": {
+          "shortcut_used": false,
+          "fallback_reason": "template_token_collision_or_count_mismatch",
+          "unique_reference_objects": 1,
+          "expected_replacements": 4,
+          "actual_default_calls": 4,
+          "token_expected": {
+            "0": 4
+          },
+          "token_actual": {
+            "0": 4
+          },
+          "outcome": "bytes"
+        },
+        "member": {
+          "shortcut_used": false,
+          "fallback_reason": "template_token_collision_or_count_mismatch",
+          "unique_reference_objects": 1,
+          "expected_replacements": 4,
+          "actual_default_calls": 4,
+          "token_expected": {
+            "0": 4
+          },
+          "token_actual": {
+            "0": 4
+          },
+          "outcome": "bytes"
+        }
+      }
+    },
+    {
+      "case": "legitimate_marker_key_collision",
+      "mode": "str",
+      "passed": true,
+      "evidence": {
+        "fact": {
+          "shortcut_used": false,
+          "fallback_reason": "template_token_collision_or_count_mismatch",
+          "unique_reference_objects": 1,
+          "expected_replacements": 4,
+          "actual_default_calls": 4,
+          "token_expected": {
+            "0": 4
+          },
+          "token_actual": {
+            "0": 4
+          },
+          "outcome": "bytes"
+        },
+        "member": {
+          "shortcut_used": false,
+          "fallback_reason": "template_token_collision_or_count_mismatch",
+          "unique_reference_objects": 1,
+          "expected_replacements": 4,
+          "actual_default_calls": 4,
+          "token_expected": {
+            "0": 4
+          },
+          "token_actual": {
+            "0": 4
+          },
+          "outcome": "bytes"
+        }
+      }
+    },
+    {
+      "case": "reference_fragment_contains_active_token",
+      "mode": "str",
+      "passed": true,
+      "evidence": {
+        "fact": {
+          "shortcut_used": false,
+          "fallback_reason": "reference_fragment_token_collision",
+          "unique_reference_objects": 2,
+          "expected_replacements": 4,
+          "actual_default_calls": 4,
+          "token_expected": {
+            "0": 2,
+            "1": 2
+          },
+          "token_actual": {
+            "1": 2,
+            "0": 2
+          },
+          "outcome": "bytes"
+        },
+        "member": {
+          "shortcut_used": false,
+          "fallback_reason": "reference_fragment_token_collision",
+          "unique_reference_objects": 2,
+          "expected_replacements": 4,
+          "actual_default_calls": 4,
+          "token_expected": {
+            "0": 2,
+            "1": 2
+          },
+          "token_actual": {
+            "1": 2,
+            "0": 2
+          },
+          "outcome": "bytes"
+        }
+      }
+    },
+    {
+      "case": "escaped_marker_text_is_never_corrupted",
+      "mode": "str",
+      "passed": true,
+      "evidence": {
+        "fact": {
+          "shortcut_used": false,
+          "fallback_reason": "template_token_collision_or_count_mismatch",
+          "unique_reference_objects": 1,
+          "expected_replacements": 4,
+          "actual_default_calls": 4,
+          "token_expected": {
+            "0": 4
+          },
+          "token_actual": {
+            "0": 4
+          },
+          "outcome": "bytes"
+        },
+        "member": {
+          "shortcut_used": false,
+          "fallback_reason": "template_token_collision_or_count_mismatch",
+          "unique_reference_objects": 1,
+          "expected_replacements": 4,
+          "actual_default_calls": 4,
+          "token_expected": {
+            "0": 4
+          },
+          "token_actual": {
+            "0": 4
+          },
+          "outcome": "bytes"
+        }
+      }
+    },
+    {
+      "case": "custom_inside_reference_default_call_count",
+      "mode": "str",
+      "passed": true,
+      "evidence": {
+        "fact": {
+          "shortcut_used": false,
+          "fallback_reason": "extension_graph",
+          "unique_reference_objects": 0,
+          "expected_replacements": 0,
+          "actual_default_calls": 0,
+          "token_expected": null,
+          "token_actual": null,
+          "original_and_candidate_hook_calls": 4,
+          "outcome": "bytes"
+        },
+        "member": {
+          "shortcut_used": false,
+          "fallback_reason": "extension_graph",
+          "unique_reference_objects": 0,
+          "expected_replacements": 0,
+          "actual_default_calls": 0,
+          "token_expected": null,
+          "token_actual": null,
+          "original_and_candidate_hook_calls": 0,
+          "outcome": "exception",
+          "original_exception_type": "builtins.TypeError",
+          "original_exception_message": "Object of type RecordedString is not JSON serializable"
+        }
+      }
+    },
+    {
+      "case": "custom_outside_reference_default_call_count",
+      "mode": "str",
+      "passed": true,
+      "evidence": {
+        "fact": {
+          "shortcut_used": false,
+          "fallback_reason": "extension_graph",
+          "unique_reference_objects": 0,
+          "expected_replacements": 0,
+          "actual_default_calls": 0,
+          "token_expected": null,
+          "token_actual": null,
+          "original_and_candidate_hook_calls": 1,
+          "outcome": "bytes"
+        },
+        "member": {
+          "shortcut_used": false,
+          "fallback_reason": "extension_graph",
+          "unique_reference_objects": 0,
+          "expected_replacements": 0,
+          "actual_default_calls": 0,
+          "token_expected": null,
+          "token_actual": null,
+          "original_and_candidate_hook_calls": 0,
+          "outcome": "exception",
+          "original_exception_type": "builtins.TypeError",
+          "original_exception_message": "Object of type RecordedString is not JSON serializable"
+        }
+      }
+    },
+    {
+      "case": "original_default_exception",
+      "mode": "str",
+      "passed": true,
+      "evidence": {
+        "shortcut_used": false,
+        "fallback_reason": "extension_graph",
+        "unique_reference_objects": 0,
+        "expected_replacements": 0,
+        "actual_default_calls": 0,
+        "token_expected": null,
+        "token_actual": null,
+        "original_and_candidate_hook_calls": 1,
+        "outcome": "exception",
+        "original_exception_type": "builtins.RuntimeError",
+        "original_exception_message": "synthetic-original-default-failure"
+      }
+    },
+    {
+      "case": "container_subclass_hooks",
+      "mode": "str",
+      "passed": true,
+      "evidence": {
+        "fact": {
+          "shortcut_used": false,
+          "fallback_reason": "extension_graph",
+          "unique_reference_objects": 0,
+          "expected_replacements": 0,
+          "actual_default_calls": 0,
+          "token_expected": null,
+          "token_actual": null,
+          "original_and_candidate_hook_calls": 1,
+          "outcome": "bytes"
+        },
+        "member": {
+          "shortcut_used": false,
+          "fallback_reason": "extension_graph",
+          "unique_reference_objects": 0,
+          "expected_replacements": 0,
+          "actual_default_calls": 0,
+          "token_expected": null,
+          "token_actual": null,
+          "original_and_candidate_hook_calls": 1,
+          "outcome": "bytes"
+        }
+      }
+    },
+    {
+      "case": "metaclass_comparison_is_never_used_as_type_proof",
+      "mode": "str",
+      "passed": true,
+      "evidence": {
+        "fact": {
+          "shortcut_used": false,
+          "fallback_reason": "extension_graph",
+          "unique_reference_objects": 0,
+          "expected_replacements": 0,
+          "actual_default_calls": 0,
+          "token_expected": null,
+          "token_actual": null,
+          "original_and_candidate_hook_calls": 0,
+          "outcome": "bytes"
+        },
+        "member": {
+          "shortcut_used": false,
+          "fallback_reason": "extension_graph",
+          "unique_reference_objects": 0,
+          "expected_replacements": 0,
+          "actual_default_calls": 0,
+          "token_expected": null,
+          "token_actual": null,
+          "original_and_candidate_hook_calls": 0,
+          "outcome": "exception",
+          "original_exception_type": "builtins.TypeError",
+          "original_exception_message": "Object of type RecordedExtension is not JSON serializable"
+        }
+      }
+    },
+    {
+      "case": "mixed_key_sort_failure",
+      "mode": "str",
+      "passed": true,
+      "evidence": {
+        "original_mixed_key_sort_exception_preserved": true
+      }
+    },
+    {
+      "case": "numeric_key_original_order",
+      "mode": "str",
+      "passed": true,
+      "evidence": {
+        "fact": {
+          "shortcut_used": false,
+          "fallback_reason": "non_string_or_extension_key",
+          "unique_reference_objects": 0,
+          "expected_replacements": 0,
+          "actual_default_calls": 0,
+          "token_expected": null,
+          "token_actual": null,
+          "outcome": "bytes"
+        },
+        "member": {
+          "shortcut_used": false,
+          "fallback_reason": "non_string_or_extension_key",
+          "unique_reference_objects": 0,
+          "expected_replacements": 0,
+          "actual_default_calls": 0,
+          "token_expected": null,
+          "token_actual": null,
+          "outcome": "bytes"
+        }
+      }
+    },
+    {
+      "case": "cycle_original_error",
+      "mode": "str",
+      "passed": true,
+      "evidence": {
+        "original_cycle_exception_preserved": true
+      }
+    },
+    {
+      "case": "metric_and_sleep_hash_projectors",
+      "mode": "str",
+      "passed": true,
+      "evidence": {
+        "metric": {
+          "shortcut_used": true,
+          "fallback_reason": null,
+          "unique_reference_objects": 1,
+          "expected_replacements": 4,
+          "actual_default_calls": 4,
+          "token_expected": {
+            "0": 4
+          },
+          "token_actual": {
+            "0": 4
+          },
+          "outcome": "bytes"
+        },
+        "sleep_hash_input": {
+          "shortcut_used": true,
+          "fallback_reason": null,
+          "unique_reference_objects": 1,
+          "expected_replacements": 4,
+          "actual_default_calls": 4,
+          "token_expected": {
+            "0": 4
+          },
+          "token_actual": {
+            "0": 4
+          },
+          "outcome": "bytes"
+        }
+      }
+    },
+    {
+      "case": "owner_cache_distinguishes_profiles",
+      "mode": "str",
+      "passed": true,
+      "evidence": {
+        "same_owner_distinct_profiles_preserved": true
+      }
+    },
+    {
+      "case": "new_owner_mutation_visibility_and_closed_owner",
+      "mode": "str",
+      "passed": true,
+      "evidence": {
+        "new_owner_reads_new_value": true,
+        "closed_owner_rejected": true,
+        "unsupported_active_owner_concurrent_mutation_not_claimed_safe": true
+      }
+    },
+    {
+      "case": "actual_three_reference_paths",
+      "mode": "bytes",
+      "passed": true,
+      "evidence": {
+        "placements": 4,
+        "unique_reference_objects": 1,
+        "three_actual_schema_paths_checked": true
+      }
+    },
+    {
+      "case": "same_row_multiple_serialized_edges",
+      "mode": "bytes",
+      "passed": true,
+      "evidence": {
+        "shortcut_used": true,
+        "fallback_reason": null,
+        "unique_reference_objects": 1,
+        "expected_replacements": 4,
+        "actual_default_calls": 4,
+        "token_expected": {
+          "0": 4
+        },
+        "token_actual": {
+          "0": 4
+        },
+        "outcome": "bytes"
+      }
+    },
+    {
+      "case": "same_value_different_identity",
+      "mode": "bytes",
+      "passed": true,
+      "evidence": {
+        "shortcut_used": true,
+        "fallback_reason": null,
+        "unique_reference_objects": 2,
+        "expected_replacements": 4,
+        "actual_default_calls": 4,
+        "token_expected": {
+          "0": 2,
+          "1": 2
+        },
+        "token_actual": {
+          "1": 2,
+          "0": 2
+        },
+        "outcome": "bytes",
+        "equal_inputs_remain_mutably_independent": true
+      }
+    },
+    {
+      "case": "nan_allowed_or_strict_original_error",
+      "mode": "bytes",
+      "passed": true,
+      "evidence": {
+        "fact": {
+          "shortcut_used": false,
+          "fallback_reason": "strict_nonfinite",
+          "unique_reference_objects": 0,
+          "expected_replacements": 0,
+          "actual_default_calls": 0,
+          "token_expected": null,
+          "token_actual": null,
+          "outcome": "exception",
+          "original_exception_type": "builtins.ValueError",
+          "original_exception_message": "Out of range float values are not JSON compliant"
+        },
+        "member": {
+          "shortcut_used": true,
+          "fallback_reason": null,
+          "unique_reference_objects": 1,
+          "expected_replacements": 4,
+          "actual_default_calls": 4,
+          "token_expected": {
+            "0": 4
+          },
+          "token_actual": {
+            "0": 4
+          },
+          "outcome": "bytes"
+        }
+      }
+    },
+    {
+      "case": "positive_inf_allowed_or_strict_original_error",
+      "mode": "bytes",
+      "passed": true,
+      "evidence": {
+        "fact": {
+          "shortcut_used": false,
+          "fallback_reason": "strict_nonfinite",
+          "unique_reference_objects": 0,
+          "expected_replacements": 0,
+          "actual_default_calls": 0,
+          "token_expected": null,
+          "token_actual": null,
+          "outcome": "exception",
+          "original_exception_type": "builtins.ValueError",
+          "original_exception_message": "Out of range float values are not JSON compliant"
+        },
+        "member": {
+          "shortcut_used": true,
+          "fallback_reason": null,
+          "unique_reference_objects": 1,
+          "expected_replacements": 4,
+          "actual_default_calls": 4,
+          "token_expected": {
+            "0": 4
+          },
+          "token_actual": {
+            "0": 4
+          },
+          "outcome": "bytes"
+        }
+      }
+    },
+    {
+      "case": "negative_inf_allowed_or_strict_original_error",
+      "mode": "bytes",
+      "passed": true,
+      "evidence": {
+        "fact": {
+          "shortcut_used": false,
+          "fallback_reason": "strict_nonfinite",
+          "unique_reference_objects": 0,
+          "expected_replacements": 0,
+          "actual_default_calls": 0,
+          "token_expected": null,
+          "token_actual": null,
+          "outcome": "exception",
+          "original_exception_type": "builtins.ValueError",
+          "original_exception_message": "Out of range float values are not JSON compliant"
+        },
+        "member": {
+          "shortcut_used": true,
+          "fallback_reason": null,
+          "unique_reference_objects": 1,
+          "expected_replacements": 4,
+          "actual_default_calls": 4,
+          "token_expected": {
+            "0": 4
+          },
+          "token_actual": {
+            "0": 4
+          },
+          "outcome": "bytes"
+        }
+      }
+    },
+    {
+      "case": "big_integer_preserved",
+      "mode": "bytes",
+      "passed": true,
+      "evidence": {
+        "fact": {
+          "shortcut_used": true,
+          "fallback_reason": null,
+          "unique_reference_objects": 1,
+          "expected_replacements": 4,
+          "actual_default_calls": 4,
+          "token_expected": {
+            "0": 4
+          },
+          "token_actual": {
+            "0": 4
+          },
+          "outcome": "bytes"
+        },
+        "member": {
+          "shortcut_used": true,
+          "fallback_reason": null,
+          "unique_reference_objects": 1,
+          "expected_replacements": 4,
+          "actual_default_calls": 4,
+          "token_expected": {
+            "0": 4
+          },
+          "token_actual": {
+            "0": 4
+          },
+          "outcome": "bytes"
+        }
+      }
+    },
+    {
+      "case": "negative_zero_preserved",
+      "mode": "bytes",
+      "passed": true,
+      "evidence": {
+        "fact": {
+          "shortcut_used": true,
+          "fallback_reason": null,
+          "unique_reference_objects": 1,
+          "expected_replacements": 4,
+          "actual_default_calls": 4,
+          "token_expected": {
+            "0": 4
+          },
+          "token_actual": {
+            "0": 4
+          },
+          "outcome": "bytes"
+        },
+        "member": {
+          "shortcut_used": true,
+          "fallback_reason": null,
+          "unique_reference_objects": 1,
+          "expected_replacements": 4,
+          "actual_default_calls": 4,
+          "token_expected": {
+            "0": 4
+          },
+          "token_actual": {
+            "0": 4
+          },
+          "outcome": "bytes"
+        }
+      }
+    },
+    {
+      "case": "nonfinite_outside_reference",
+      "mode": "bytes",
+      "passed": true,
+      "evidence": {
+        "fact": {
+          "shortcut_used": false,
+          "fallback_reason": "strict_nonfinite",
+          "unique_reference_objects": 0,
+          "expected_replacements": 0,
+          "actual_default_calls": 0,
+          "token_expected": null,
+          "token_actual": null,
+          "outcome": "exception",
+          "original_exception_type": "builtins.ValueError",
+          "original_exception_message": "Out of range float values are not JSON compliant"
+        },
+        "member": {
+          "shortcut_used": true,
+          "fallback_reason": null,
+          "unique_reference_objects": 1,
+          "expected_replacements": 4,
+          "actual_default_calls": 4,
+          "token_expected": {
+            "0": 4
+          },
+          "token_actual": {
+            "0": 4
+          },
+          "outcome": "bytes"
+        }
+      }
+    },
+    {
+      "case": "unicode_and_escaping",
+      "mode": "bytes",
+      "passed": true,
+      "evidence": {
+        "fact": {
+          "shortcut_used": true,
+          "fallback_reason": null,
+          "unique_reference_objects": 1,
+          "expected_replacements": 4,
+          "actual_default_calls": 4,
+          "token_expected": {
+            "0": 4
+          },
+          "token_actual": {
+            "0": 4
+          },
+          "outcome": "bytes"
+        },
+        "member": {
+          "shortcut_used": true,
+          "fallback_reason": null,
+          "unique_reference_objects": 1,
+          "expected_replacements": 4,
+          "actual_default_calls": 4,
+          "token_expected": {
+            "0": 4
+          },
+          "token_actual": {
+            "0": 4
+          },
+          "outcome": "bytes"
+        }
+      }
+    },
+    {
+      "case": "original_surrogate_error",
+      "mode": "bytes",
+      "passed": true,
+      "evidence": {
+        "original_unicode_error_preserved": true
+      }
+    },
+    {
+      "case": "legitimate_marker_string_collision",
+      "mode": "bytes",
+      "passed": true,
+      "evidence": {
+        "fact": {
+          "shortcut_used": false,
+          "fallback_reason": "template_token_collision_or_count_mismatch",
+          "unique_reference_objects": 1,
+          "expected_replacements": 4,
+          "actual_default_calls": 4,
+          "token_expected": {
+            "0": 4
+          },
+          "token_actual": {
+            "0": 4
+          },
+          "outcome": "bytes"
+        },
+        "member": {
+          "shortcut_used": false,
+          "fallback_reason": "template_token_collision_or_count_mismatch",
+          "unique_reference_objects": 1,
+          "expected_replacements": 4,
+          "actual_default_calls": 4,
+          "token_expected": {
+            "0": 4
+          },
+          "token_actual": {
+            "0": 4
+          },
+          "outcome": "bytes"
+        }
+      }
+    },
+    {
+      "case": "legitimate_marker_key_collision",
+      "mode": "bytes",
+      "passed": true,
+      "evidence": {
+        "fact": {
+          "shortcut_used": false,
+          "fallback_reason": "template_token_collision_or_count_mismatch",
+          "unique_reference_objects": 1,
+          "expected_replacements": 4,
+          "actual_default_calls": 4,
+          "token_expected": {
+            "0": 4
+          },
+          "token_actual": {
+            "0": 4
+          },
+          "outcome": "bytes"
+        },
+        "member": {
+          "shortcut_used": false,
+          "fallback_reason": "template_token_collision_or_count_mismatch",
+          "unique_reference_objects": 1,
+          "expected_replacements": 4,
+          "actual_default_calls": 4,
+          "token_expected": {
+            "0": 4
+          },
+          "token_actual": {
+            "0": 4
+          },
+          "outcome": "bytes"
+        }
+      }
+    },
+    {
+      "case": "reference_fragment_contains_active_token",
+      "mode": "bytes",
+      "passed": true,
+      "evidence": {
+        "fact": {
+          "shortcut_used": false,
+          "fallback_reason": "reference_fragment_token_collision",
+          "unique_reference_objects": 2,
+          "expected_replacements": 4,
+          "actual_default_calls": 4,
+          "token_expected": {
+            "0": 2,
+            "1": 2
+          },
+          "token_actual": {
+            "1": 2,
+            "0": 2
+          },
+          "outcome": "bytes"
+        },
+        "member": {
+          "shortcut_used": false,
+          "fallback_reason": "reference_fragment_token_collision",
+          "unique_reference_objects": 2,
+          "expected_replacements": 4,
+          "actual_default_calls": 4,
+          "token_expected": {
+            "0": 2,
+            "1": 2
+          },
+          "token_actual": {
+            "1": 2,
+            "0": 2
+          },
+          "outcome": "bytes"
+        }
+      }
+    },
+    {
+      "case": "escaped_marker_text_is_never_corrupted",
+      "mode": "bytes",
+      "passed": true,
+      "evidence": {
+        "fact": {
+          "shortcut_used": false,
+          "fallback_reason": "template_token_collision_or_count_mismatch",
+          "unique_reference_objects": 1,
+          "expected_replacements": 4,
+          "actual_default_calls": 4,
+          "token_expected": {
+            "0": 4
+          },
+          "token_actual": {
+            "0": 4
+          },
+          "outcome": "bytes"
+        },
+        "member": {
+          "shortcut_used": false,
+          "fallback_reason": "template_token_collision_or_count_mismatch",
+          "unique_reference_objects": 1,
+          "expected_replacements": 4,
+          "actual_default_calls": 4,
+          "token_expected": {
+            "0": 4
+          },
+          "token_actual": {
+            "0": 4
+          },
+          "outcome": "bytes"
+        }
+      }
+    },
+    {
+      "case": "custom_inside_reference_default_call_count",
+      "mode": "bytes",
+      "passed": true,
+      "evidence": {
+        "fact": {
+          "shortcut_used": false,
+          "fallback_reason": "extension_graph",
+          "unique_reference_objects": 0,
+          "expected_replacements": 0,
+          "actual_default_calls": 0,
+          "token_expected": null,
+          "token_actual": null,
+          "original_and_candidate_hook_calls": 4,
+          "outcome": "bytes"
+        },
+        "member": {
+          "shortcut_used": false,
+          "fallback_reason": "extension_graph",
+          "unique_reference_objects": 0,
+          "expected_replacements": 0,
+          "actual_default_calls": 0,
+          "token_expected": null,
+          "token_actual": null,
+          "original_and_candidate_hook_calls": 0,
+          "outcome": "exception",
+          "original_exception_type": "builtins.TypeError",
+          "original_exception_message": "Object of type RecordedString is not JSON serializable"
+        }
+      }
+    },
+    {
+      "case": "custom_outside_reference_default_call_count",
+      "mode": "bytes",
+      "passed": true,
+      "evidence": {
+        "fact": {
+          "shortcut_used": false,
+          "fallback_reason": "extension_graph",
+          "unique_reference_objects": 0,
+          "expected_replacements": 0,
+          "actual_default_calls": 0,
+          "token_expected": null,
+          "token_actual": null,
+          "original_and_candidate_hook_calls": 1,
+          "outcome": "bytes"
+        },
+        "member": {
+          "shortcut_used": false,
+          "fallback_reason": "extension_graph",
+          "unique_reference_objects": 0,
+          "expected_replacements": 0,
+          "actual_default_calls": 0,
+          "token_expected": null,
+          "token_actual": null,
+          "original_and_candidate_hook_calls": 0,
+          "outcome": "exception",
+          "original_exception_type": "builtins.TypeError",
+          "original_exception_message": "Object of type RecordedString is not JSON serializable"
+        }
+      }
+    },
+    {
+      "case": "original_default_exception",
+      "mode": "bytes",
+      "passed": true,
+      "evidence": {
+        "shortcut_used": false,
+        "fallback_reason": "extension_graph",
+        "unique_reference_objects": 0,
+        "expected_replacements": 0,
+        "actual_default_calls": 0,
+        "token_expected": null,
+        "token_actual": null,
+        "original_and_candidate_hook_calls": 1,
+        "outcome": "exception",
+        "original_exception_type": "builtins.RuntimeError",
+        "original_exception_message": "synthetic-original-default-failure"
+      }
+    },
+    {
+      "case": "container_subclass_hooks",
+      "mode": "bytes",
+      "passed": true,
+      "evidence": {
+        "fact": {
+          "shortcut_used": false,
+          "fallback_reason": "extension_graph",
+          "unique_reference_objects": 0,
+          "expected_replacements": 0,
+          "actual_default_calls": 0,
+          "token_expected": null,
+          "token_actual": null,
+          "original_and_candidate_hook_calls": 1,
+          "outcome": "bytes"
+        },
+        "member": {
+          "shortcut_used": false,
+          "fallback_reason": "extension_graph",
+          "unique_reference_objects": 0,
+          "expected_replacements": 0,
+          "actual_default_calls": 0,
+          "token_expected": null,
+          "token_actual": null,
+          "original_and_candidate_hook_calls": 1,
+          "outcome": "bytes"
+        }
+      }
+    },
+    {
+      "case": "metaclass_comparison_is_never_used_as_type_proof",
+      "mode": "bytes",
+      "passed": true,
+      "evidence": {
+        "fact": {
+          "shortcut_used": false,
+          "fallback_reason": "extension_graph",
+          "unique_reference_objects": 0,
+          "expected_replacements": 0,
+          "actual_default_calls": 0,
+          "token_expected": null,
+          "token_actual": null,
+          "original_and_candidate_hook_calls": 0,
+          "outcome": "bytes"
+        },
+        "member": {
+          "shortcut_used": false,
+          "fallback_reason": "extension_graph",
+          "unique_reference_objects": 0,
+          "expected_replacements": 0,
+          "actual_default_calls": 0,
+          "token_expected": null,
+          "token_actual": null,
+          "original_and_candidate_hook_calls": 0,
+          "outcome": "exception",
+          "original_exception_type": "builtins.TypeError",
+          "original_exception_message": "Object of type RecordedExtension is not JSON serializable"
+        }
+      }
+    },
+    {
+      "case": "mixed_key_sort_failure",
+      "mode": "bytes",
+      "passed": true,
+      "evidence": {
+        "original_mixed_key_sort_exception_preserved": true
+      }
+    },
+    {
+      "case": "numeric_key_original_order",
+      "mode": "bytes",
+      "passed": true,
+      "evidence": {
+        "fact": {
+          "shortcut_used": false,
+          "fallback_reason": "non_string_or_extension_key",
+          "unique_reference_objects": 0,
+          "expected_replacements": 0,
+          "actual_default_calls": 0,
+          "token_expected": null,
+          "token_actual": null,
+          "outcome": "bytes"
+        },
+        "member": {
+          "shortcut_used": false,
+          "fallback_reason": "non_string_or_extension_key",
+          "unique_reference_objects": 0,
+          "expected_replacements": 0,
+          "actual_default_calls": 0,
+          "token_expected": null,
+          "token_actual": null,
+          "outcome": "bytes"
+        }
+      }
+    },
+    {
+      "case": "cycle_original_error",
+      "mode": "bytes",
+      "passed": true,
+      "evidence": {
+        "original_cycle_exception_preserved": true
+      }
+    },
+    {
+      "case": "metric_and_sleep_hash_projectors",
+      "mode": "bytes",
+      "passed": true,
+      "evidence": {
+        "metric": {
+          "shortcut_used": true,
+          "fallback_reason": null,
+          "unique_reference_objects": 1,
+          "expected_replacements": 4,
+          "actual_default_calls": 4,
+          "token_expected": {
+            "0": 4
+          },
+          "token_actual": {
+            "0": 4
+          },
+          "outcome": "bytes"
+        },
+        "sleep_hash_input": {
+          "shortcut_used": true,
+          "fallback_reason": null,
+          "unique_reference_objects": 1,
+          "expected_replacements": 4,
+          "actual_default_calls": 4,
+          "token_expected": {
+            "0": 4
+          },
+          "token_actual": {
+            "0": 4
+          },
+          "outcome": "bytes"
+        }
+      }
+    },
+    {
+      "case": "owner_cache_distinguishes_profiles",
+      "mode": "bytes",
+      "passed": true,
+      "evidence": {
+        "same_owner_distinct_profiles_preserved": true
+      }
+    },
+    {
+      "case": "new_owner_mutation_visibility_and_closed_owner",
+      "mode": "bytes",
+      "passed": true,
+      "evidence": {
+        "new_owner_reads_new_value": true,
+        "closed_owner_rejected": true,
+        "unsupported_active_owner_concurrent_mutation_not_claimed_safe": true
+      }
+    }
+  ],
+  "expected_cases": 52,
+  "executed_cases": 52,
+  "modes": [
+    "str",
+    "bytes"
+  ],
+  "product_builders_invoked": false,
+  "public_builder_copy_contract_not_executed": true,
+  "active_owner_external_mutation_not_guaranteed": true
+}

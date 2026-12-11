@@ -168,7 +168,9 @@ Prompt 2.7.0 把现有方向、比较范围和置信度的依赖加入 JSON Sche
 
 为恢复本机空间，另经精确范围核对删除144个已通过测试的可再生临时fixture根，实际释放17.846GiB。全部失败批次、486份外层验收文件、源快照、日志、节点、模型／性能／事实数据库及08参照保留并复核SHA；未修改产品或测试结论。见 [`passed-pytest-temp-cleanup-receipt-01.md`](../artifacts/monthly_report_v3/passed-pytest-temp-cleanup-receipt-01.md)。
 
-剩余瓶颈的只读分析及17项native类型探测另存于 [`optimization-review-01.md`](../artifacts/monthly_report_v3/process-feasibility-01-optimization-review-01.md)。保存段约5.543秒并非大图返回copy；native成功也不能代替原类型／有限数校验，已观察到NaN被转null等边界。没有实施native捷径或声称其收益，后续canonical-reference候选仍仅本地准备，未计作产品改造或性能通过。
+剩余瓶颈的只读分析及17项native类型探测另存于 [`optimization-review-01.md`](../artifacts/monthly_report_v3/process-feasibility-01-optimization-review-01.md)。保存段约5.543秒并非大图返回copy；native成功也不能代替原类型／有限数校验，已观察到NaN被转null等边界。没有实施native捷径。
+
+其后实际执行一次纯本地canonical-reference微实验：52项兼容检查通过，四种编码kernel逐字节／SHA相等，但逐token扫描和替换使主要路径更慢。完整multi哈希基线1.550秒，str／bytes候选含完整owner证明、编码、碰撞检查、替换与退出为9.453／6.962秒；成员批次基线1.480秒，候选2.960／2.256秒。仅当前睡眠bytes单次观察约低0.044秒，不代表稳定收益，也不抵消其他路径退化。因此**不集成这个实现**，产品源码及模型账本不变。原始child图不是parent最终报告，每variant仅一次，不推算正式延迟或15秒结果。原准备、52项结果和性能退化均保留，见 [`RESULT.md`](../artifacts/monthly_report_v3/canonical-reference-feasibility-01/RESULT.md)。后续单次扫描方案尚未执行。
 
 ## 软件回归与页面事实
 

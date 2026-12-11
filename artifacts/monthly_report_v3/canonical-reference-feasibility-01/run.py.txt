@@ -1,0 +1,190 @@
+"""Prepared one-shot serialization microbenchmark, never a report generator."""
+import argparse
+import hashlib
+import io
+import json
+import os
+import pickle
+import traceback
+from datetime import datetime, timezone
+from pathlib import Path
+from time import perf_counter
+
+FOLDER = Path(__file__).resolve().parent
+ROOT = FOLDER.parents[2]
+CHILD = ROOT / '.local/monthly-report-v3/process-feasibility-01/private-ipc'
+PAYLOAD = CHILD / 'child-facts.pickle'
+PAYLOAD_BYTES = 17_296_206
+PAYLOAD_SHA = '9bddb3f5a74dc0889650f70ba7e4a76ff644307bea06584f9567f1722aea54f3'
+BUNDLE = ('run.py', 'fragment_codec.py', 'conformance_cases.py', 'PLAN.md')
+
+
+def sha(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def write(path, value):
+    path.write_text(json.dumps(value, ensure_ascii=False, indent=2, allow_nan=False) + '\n')
+
+
+class RestrictedBuiltinUnpickler(pickle.Unpickler):
+    def find_class(self, module, name):
+        raise ValueError('fragment_probe_pickle_global_forbidden')
+
+    def persistent_load(self, identity):
+        raise ValueError('fragment_probe_pickle_persistent_reference_forbidden')
+
+
+def baseline_kernel(value, profile):
+    from fragment_codec import standard_bytes
+
+    started = perf_counter()
+    encoded = standard_bytes(value, profile)
+    digest = hashlib.sha256(encoded).hexdigest()
+    return encoded, {'seconds': perf_counter() - started, 'bytes': len(encoded), 'sha256': digest}
+
+
+def candidate_kernel(value, profile, projector, mode):
+    from fragment_codec import FragmentOwner
+
+    started = perf_counter()
+    with FragmentOwner(value) as owner:
+        encoded, stats = owner.encode(value, profile, projector, mode=mode)
+        digest = hashlib.sha256(encoded).hexdigest()
+        detail = {'seconds_includes_fresh_owner_and_hash': perf_counter() - started,
+                  'owner_prepare_seconds': owner.prepare_seconds, 'owner_containers_checked': owner.containers,
+                  'bytes': len(encoded), 'sha256': digest, 'operation': stats}
+    detail['seconds_includes_owner_exit'] = perf_counter() - started
+    return encoded, detail
+
+
+def baseline_members(value, profile):
+    from fragment_codec import standard_bytes
+
+    started = perf_counter()
+    encoded = {key: standard_bytes(member, profile) for key, member in value.items()}
+    digests = {key: hashlib.sha256(raw).hexdigest() for key, raw in encoded.items()}
+    return encoded, {'seconds': perf_counter() - started, 'member_bytes': {key: len(raw) for key, raw in encoded.items()},
+                     'member_sha256': digests, 'bytes': sum(map(len, encoded.values()))}
+
+
+def candidate_members(value, profile, mode):
+    from fragment_codec import METRICS, FragmentOwner, project_metric, project_unchanged
+
+    started = perf_counter()
+    with FragmentOwner(value) as owner:
+        encoded, details = {}, {}
+        for key, member in value.items():
+            projector = project_metric if key in METRICS else project_unchanged
+            encoded[key], details[key] = owner.encode(member, profile, projector, mode=mode)
+        digests = {key: hashlib.sha256(raw).hexdigest() for key, raw in encoded.items()}
+        detail = {'seconds_includes_fresh_owner_and_hash': perf_counter() - started,
+            'owner_prepare_seconds': owner.prepare_seconds, 'owner_containers_checked': owner.containers,
+            'member_bytes': {key: len(raw) for key, raw in encoded.items()}, 'member_sha256': digests,
+            'bytes': sum(map(len, encoded.values())), 'operations': details,
+            'reference_encode_calls': sum(item.get('reference_encode_calls', 0) for item in details.values())}
+    detail['seconds_includes_owner_exit'] = perf_counter() - started
+    return encoded, detail
+
+
+def benchmark(run_id):
+    # This entry point must only be invoked after root's explicit later release.
+    preparation_path = FOLDER / 'preparation.json'
+    preparation = json.loads(preparation_path.read_text())
+    bundle_before = {name: sha(FOLDER / name) for name in BUNDLE}
+    assert bundle_before == preparation['driver_bundle']
+    assert sha(CHILD / 'child-receipt.json') == preparation['child_receipt_sha256']
+    assert all(sha(ROOT / name) == digest for name, digest in preparation['schema_source_sha256'].items())
+    assert run_id and all(char.isalnum() or char in '-_' for char in run_id)
+    output = FOLDER / run_id
+    assert not output.exists()
+    output.mkdir(mode=0o700)
+    result = {'identity': 'private_canonical_reference_fragment_synthetic_and_single_graph_microbenchmark_not_report_latency',
+        'started_at': datetime.now(timezone.utc).isoformat(), 'complete': False, 'errors': [], 'kernels': [],
+        'iterations_per_kernel_variant': 1, 'driver_bundle_before': bundle_before,
+        'preparation_sha256': sha(preparation_path), 'report_generations': 0, 'DB_opens': 0, 'model_calls': 0,
+        'actual_product_or_formal_P95_or_15_second_acceptance_claimed': False,
+        'baseline_bytes_retained_during_candidate': True, 'byte_equality_validation_outside_kernel_timer': True,
+        'fresh_owner_total_includes_full_type_proof_reference_encoding_projection_and_all_collision_checks': True}
+    try:
+        from conformance_cases import run_conformance
+        from fragment_codec import FACT, MEMBER, project_multi, project_sleep_hash_input
+
+        result['conformance'] = run_conformance()
+        assert result['conformance']['complete']
+        write(output / 'conformance.json', result['conformance'])
+        result['cpu_affinity'] = sorted(os.sched_getaffinity(0)) if hasattr(os, 'sched_getaffinity') else None
+        assert result['cpu_affinity'] == list(range(84, 90))
+        assert PAYLOAD.stat().st_size == PAYLOAD_BYTES == preparation['payload_bytes']
+        started = perf_counter()
+        raw = PAYLOAD.read_bytes()
+        assert hashlib.sha256(raw).hexdigest() == PAYLOAD_SHA == preparation['payload_sha256']
+        child_receipt = json.loads((CHILD / 'child-receipt.json').read_text())
+        assert child_receipt['complete'] and child_receipt['payload_sha256'] == PAYLOAD_SHA
+        assert child_receipt['payload_bytes'] == PAYLOAD_BYTES
+        stream = io.BytesIO(raw)
+        multi = RestrictedBuiltinUnpickler(stream).load()
+        assert not stream.read(1) and type(multi) is dict
+        result['fixed_payload_read_digest_and_unpickle_seconds_excluded_from_encoder_kernels'] = perf_counter() - started
+        del raw, stream
+        excluded = ('calendar_facts', 'fact_id', 'target_attribution_corrections', 'judgment_history')
+        multi_fact_input = {key: value for key, value in multi.items() if key not in excluded}
+        jobs = [('multi_fact_hash', multi_fact_input, project_multi, multi['fact_id'])]
+        for key in ('sleep_strength', 'sleep_strength_current'):
+            metric = multi.get(key)
+            if metric is not None:
+                value = [metric['value']['version'], metric['window'], metric['cutoff_time'], metric['value']]
+                jobs.append((key + '_fact_hash', value, project_sleep_hash_input, metric['fact_id']))
+        for name, value, projector, expected_hash in jobs:
+            baseline_bytes, baseline = baseline_kernel(value, FACT)
+            assert baseline['sha256'] == expected_hash
+            row = {'kernel': name, 'profile': FACT.name, 'baseline': baseline, 'variants': {}}
+            result['kernels'].append(row)
+            for mode in ('str', 'bytes'):
+                encoded, detail = candidate_kernel(value, FACT, projector, mode)
+                detail['exact_bytes_equal'] = encoded == baseline_bytes
+                assert detail['exact_bytes_equal'] and detail['sha256'] == expected_hash
+                row['variants'][mode] = detail
+                del encoded
+            del baseline_bytes
+            write(output / 'receipt.json', result)
+        members = {key: value for key, value in multi.items()
+                   if key not in ('calendar_facts', 'target_attribution_corrections', 'judgment_history')}
+        baseline_bytes, baseline = baseline_members(members, MEMBER)
+        row = {'kernel': 'raw_child_multi_members_canonical_encoding', 'profile': MEMBER.name,
+               'not_final_generated_report': True, 'baseline': baseline, 'variants': {}}
+        result['kernels'].append(row)
+        for mode in ('str', 'bytes'):
+            encoded, detail = candidate_members(members, MEMBER, mode)
+            detail['exact_bytes_equal'] = encoded == baseline_bytes
+            assert detail['exact_bytes_equal'] and detail['member_sha256'] == baseline['member_sha256']
+            row['variants'][mode] = detail
+            del encoded
+        del baseline_bytes
+        result['complete'] = True
+    except BaseException as error:
+        result['errors'].append({'type': type(error).__name__,
+            'frames': [{'file': frame.filename, 'line': frame.lineno, 'name': frame.name}
+                       for frame in traceback.extract_tb(error.__traceback__)]})
+    finally:
+        result['driver_bundle_after'] = {name: sha(FOLDER / name) for name in BUNDLE}
+        result['bundle_stable'] = result['driver_bundle_after'] == bundle_before
+        result['preparation_stable'] = sha(preparation_path) == result['preparation_sha256']
+        result['child_receipt_stable'] = sha(CHILD / 'child-receipt.json') == preparation['child_receipt_sha256']
+        result['schema_source_stable'] = all(sha(ROOT / name) == digest for name, digest in preparation['schema_source_sha256'].items())
+        result['finished_at'] = datetime.now(timezone.utc).isoformat()
+        result['complete'] = result['complete'] and all(result[key] for key in (
+            'bundle_stable', 'preparation_stable', 'child_receipt_stable', 'schema_source_stable'))
+        write(output / 'receipt.json', result)
+    print(json.dumps({'complete': result['complete'], 'kernels': len(result['kernels']),
+                      'result': str(output / 'receipt.json'), 'not_product_latency': True}, ensure_ascii=False))
+    if not result['complete']:
+        raise SystemExit(1)
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser()
+    parser.add_argument('phase', choices=('benchmark',))
+    parser.add_argument('--run-id', default='run-01')
+    arguments = parser.parse_args()
+    benchmark(arguments.run_id)

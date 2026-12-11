@@ -1,0 +1,17 @@
+{
+  "synthetic_only": true,
+  "recorded_at": "2026-12-11T12:28:51.967984+00:00",
+  "identity": "root_reviewed_completed_fixed_graph_microbenchmark_rejects_current_replacement_design_not_product_latency",
+  "run_receipt_sha256": "cc1d725eb54b04c0d44cae4b020688d8f7f3b529c99f42fb3d20b57d49376eb2",
+  "conformance_passed": 52,
+  "four_kernels_exact_bytes_and_hashes_match": true,
+  "source_snapshot_stable": "81b4c6736b3b6c6c1a30f094e1adb1280a893906f27df802bcd46c3c045ad2e7",
+  "ledger_stable": true,
+  "head_stable": "5feae519cf96bd940cd8b850829f72276feeb703",
+  "product_source_changed": false,
+  "integrate_current_implementation": false,
+  "reason": "Whole multi hash and member encoding are materially slower in this single run. Repeated full-buffer scans/replacements dominate. One current-sleep bytes observation was lower by about0.044s; it does not offset other kernels or establish a stable gain. No product/report/DB/model calls occurred.",
+  "next_candidate_if_continued": "Evaluate a deterministic single-pass replacement/verification design as a new isolated prototype; do not remove collision, exact byte, ownership or numeric semantics checks.",
+  "formal15_second_goal_met": false,
+  "full_model_matrix_verified": false
+}

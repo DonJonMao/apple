@@ -1,0 +1,3222 @@
+{
+  "identity": "private_canonical_reference_fragment_synthetic_and_single_graph_microbenchmark_not_report_latency",
+  "started_at": "2026-12-11T12:25:16.083496+00:00",
+  "complete": true,
+  "errors": [],
+  "kernels": [
+    {
+      "kernel": "multi_fact_hash",
+      "profile": "fact",
+      "baseline": {
+        "seconds": 1.549936592578888,
+        "bytes": 69215463,
+        "sha256": "49e999e5497e576ec7a94280335d00516c5e81bcf0dbb51eb97cc0f3229c10a5"
+      },
+      "variants": {
+        "str": {
+          "seconds_includes_fresh_owner_and_hash": 9.452957786619663,
+          "owner_prepare_seconds": 0.5109844729304314,
+          "owner_containers_checked": 117651,
+          "bytes": 69215463,
+          "sha256": "49e999e5497e576ec7a94280335d00516c5e81bcf0dbb51eb97cc0f3229c10a5",
+          "operation": {
+            "shortcut_used": true,
+            "fallback_reason": null,
+            "unique_reference_objects": 84,
+            "expected_replacements": 1712,
+            "actual_default_calls": 1712,
+            "token_expected": {
+              "0": 8,
+              "1": 8,
+              "2": 8,
+              "3": 8,
+              "4": 8,
+              "5": 8,
+              "6": 8,
+              "7": 8,
+              "8": 8,
+              "9": 8,
+              "10": 8,
+              "11": 8,
+              "12": 8,
+              "13": 8,
+              "14": 8,
+              "15": 8,
+              "16": 8,
+              "17": 8,
+              "18": 8,
+              "19": 8,
+              "20": 8,
+              "21": 8,
+              "22": 8,
+              "23": 8,
+              "24": 8,
+              "25": 8,
+              "26": 8,
+              "27": 8,
+              "28": 8,
+              "29": 8,
+              "30": 8,
+              "31": 8,
+              "32": 8,
+              "33": 8,
+              "34": 8,
+              "35": 8,
+              "36": 8,
+              "37": 8,
+              "38": 8,
+              "39": 8,
+              "40": 38,
+              "41": 38,
+              "42": 41,
+              "43": 38,
+              "44": 38,
+              "45": 38,
+              "46": 3,
+              "47": 3,
+              "48": 33,
+              "49": 30,
+              "50": 30,
+              "51": 33,
+              "52": 30,
+              "53": 30,
+              "54": 30,
+              "55": 30,
+              "56": 30,
+              "57": 30,
+              "58": 30,
+              "59": 33,
+              "60": 30,
+              "61": 30,
+              "62": 33,
+              "63": 38,
+              "64": 38,
+              "65": 41,
+              "66": 38,
+              "67": 38,
+              "68": 38,
+              "69": 33,
+              "70": 30,
+              "71": 30,
+              "72": 33,
+              "73": 30,
+              "74": 30,
+              "75": 30,
+              "76": 30,
+              "77": 30,
+              "78": 30,
+              "79": 30,
+              "80": 33,
+              "81": 30,
+              "82": 30,
+              "83": 33
+            },
+            "token_actual": {
+              "0": 8,
+              "1": 8,
+              "2": 8,
+              "3": 8,
+              "4": 8,
+              "5": 8,
+              "6": 8,
+              "7": 8,
+              "8": 8,
+              "9": 8,
+              "10": 8,
+              "11": 8,
+              "12": 8,
+              "13": 8,
+              "14": 8,
+              "15": 8,
+              "16": 8,
+              "17": 8,
+              "18": 8,
+              "19": 8,
+              "20": 8,
+              "21": 8,
+              "22": 8,
+              "23": 8,
+              "24": 8,
+              "25": 8,
+              "26": 8,
+              "27": 8,
+              "28": 8,
+              "29": 8,
+              "30": 8,
+              "31": 8,
+              "32": 8,
+              "33": 8,
+              "34": 8,
+              "35": 8,
+              "36": 8,
+              "37": 8,
+              "38": 8,
+              "39": 8,
+              "40": 38,
+              "41": 38,
+              "42": 41,
+              "43": 38,
+              "44": 38,
+              "45": 38,
+              "46": 3,
+              "47": 3,
+              "48": 33,
+              "49": 30,
+              "50": 30,
+              "51": 33,
+              "52": 30,
+              "53": 30,
+              "54": 30,
+              "55": 30,
+              "56": 30,
+              "57": 30,
+              "58": 30,
+              "59": 33,
+              "60": 30,
+              "61": 30,
+              "62": 33,
+              "63": 38,
+              "64": 38,
+              "65": 41,
+              "66": 38,
+              "67": 38,
+              "68": 38,
+              "69": 33,
+              "70": 30,
+              "71": 30,
+              "72": 33,
+              "73": 30,
+              "74": 30,
+              "75": 30,
+              "76": 30,
+              "77": 30,
+              "78": 30,
+              "79": 30,
+              "80": 33,
+              "81": 30,
+              "82": 30,
+              "83": 33
+            },
+            "reference_encode_calls": 84,
+            "reference_encode_seconds": 0.035620979964733124,
+            "projection_seconds_includes_reference_encoding": 0.043344609439373016,
+            "template_seconds": 0.6435830369591713,
+            "token_check_seconds": 0.835662841796875,
+            "replace_seconds": 5.4667853936553,
+            "final_token_check_seconds": 1.7676638513803482,
+            "final_utf8_encode_seconds": 0.13169194012880325,
+            "template_length_chars_or_bytes": 31321300,
+            "encoded_bytes": 69215463,
+            "registered_reference_bytes": 1850566
+          },
+          "seconds_includes_owner_exit": 9.453091233968735,
+          "exact_bytes_equal": true
+        },
+        "bytes": {
+          "seconds_includes_fresh_owner_and_hash": 6.961669251322746,
+          "owner_prepare_seconds": 0.5108871683478355,
+          "owner_containers_checked": 117651,
+          "bytes": 69215463,
+          "sha256": "49e999e5497e576ec7a94280335d00516c5e81bcf0dbb51eb97cc0f3229c10a5",
+          "operation": {
+            "shortcut_used": true,
+            "fallback_reason": null,
+            "unique_reference_objects": 84,
+            "expected_replacements": 1712,
+            "actual_default_calls": 1712,
+            "token_expected": {
+              "0": 8,
+              "1": 8,
+              "2": 8,
+              "3": 8,
+              "4": 8,
+              "5": 8,
+              "6": 8,
+              "7": 8,
+              "8": 8,
+              "9": 8,
+              "10": 8,
+              "11": 8,
+              "12": 8,
+              "13": 8,
+              "14": 8,
+              "15": 8,
+              "16": 8,
+              "17": 8,
+              "18": 8,
+              "19": 8,
+              "20": 8,
+              "21": 8,
+              "22": 8,
+              "23": 8,
+              "24": 8,
+              "25": 8,
+              "26": 8,
+              "27": 8,
+              "28": 8,
+              "29": 8,
+              "30": 8,
+              "31": 8,
+              "32": 8,
+              "33": 8,
+              "34": 8,
+              "35": 8,
+              "36": 8,
+              "37": 8,
+              "38": 8,
+              "39": 8,
+              "40": 38,
+              "41": 38,
+              "42": 41,
+              "43": 38,
+              "44": 38,
+              "45": 38,
+              "46": 3,
+              "47": 3,
+              "48": 33,
+              "49": 30,
+              "50": 30,
+              "51": 33,
+              "52": 30,
+              "53": 30,
+              "54": 30,
+              "55": 30,
+              "56": 30,
+              "57": 30,
+              "58": 30,
+              "59": 33,
+              "60": 30,
+              "61": 30,
+              "62": 33,
+              "63": 38,
+              "64": 38,
+              "65": 41,
+              "66": 38,
+              "67": 38,
+              "68": 38,
+              "69": 33,
+              "70": 30,
+              "71": 30,
+              "72": 33,
+              "73": 30,
+              "74": 30,
+              "75": 30,
+              "76": 30,
+              "77": 30,
+              "78": 30,
+              "79": 30,
+              "80": 33,
+              "81": 30,
+              "82": 30,
+              "83": 33
+            },
+            "token_actual": {
+              "0": 8,
+              "1": 8,
+              "2": 8,
+              "3": 8,
+              "4": 8,
+              "5": 8,
+              "6": 8,
+              "7": 8,
+              "8": 8,
+              "9": 8,
+              "10": 8,
+              "11": 8,
+              "12": 8,
+              "13": 8,
+              "14": 8,
+              "15": 8,
+              "16": 8,
+              "17": 8,
+              "18": 8,
+              "19": 8,
+              "20": 8,
+              "21": 8,
+              "22": 8,
+              "23": 8,
+              "24": 8,
+              "25": 8,
+              "26": 8,
+              "27": 8,
+              "28": 8,
+              "29": 8,
+              "30": 8,
+              "31": 8,
+              "32": 8,
+              "33": 8,
+              "34": 8,
+              "35": 8,
+              "36": 8,
+              "37": 8,
+              "38": 8,
+              "39": 8,
+              "40": 38,
+              "41": 38,
+              "42": 41,
+              "43": 38,
+              "44": 38,
+              "45": 38,
+              "46": 3,
+              "47": 3,
+              "48": 33,
+              "49": 30,
+              "50": 30,
+              "51": 33,
+              "52": 30,
+              "53": 30,
+              "54": 30,
+              "55": 30,
+              "56": 30,
+              "57": 30,
+              "58": 30,
+              "59": 33,
+              "60": 30,
+              "61": 30,
+              "62": 33,
+              "63": 38,
+              "64": 38,
+              "65": 41,
+              "66": 38,
+              "67": 38,
+              "68": 38,
+              "69": 33,
+              "70": 30,
+              "71": 30,
+              "72": 33,
+              "73": 30,
+              "74": 30,
+              "75": 30,
+              "76": 30,
+              "77": 30,
+              "78": 30,
+              "79": 30,
+              "80": 33,
+              "81": 30,
+              "82": 30,
+              "83": 33
+            },
+            "reference_encode_calls": 84,
+            "reference_encode_seconds": 0.03591252118349075,
+            "projection_seconds_includes_reference_encoding": 0.04468223452568054,
+            "template_seconds": 0.7051752135157585,
+            "token_check_seconds": 0.7244785502552986,
+            "replace_seconds": 3.3598105907440186,
+            "final_token_check_seconds": 1.5675242468714714,
+            "final_utf8_encode_seconds": 2.2873282432556152e-06,
+            "template_length_chars_or_bytes": 31565434,
+            "encoded_bytes": 69215463,
+            "registered_reference_bytes": 1850566
+          },
+          "seconds_includes_owner_exit": 6.961781717836857,
+          "exact_bytes_equal": true
+        }
+      }
+    },
+    {
+      "kernel": "sleep_strength_fact_hash",
+      "profile": "fact",
+      "baseline": {
+        "seconds": 0.5780492499470711,
+        "bytes": 26147937,
+        "sha256": "a3c5dd3c34a09ad3028ad92061af9936727d1214229e8ec362dcb8ab109d9698"
+      },
+      "variants": {
+        "str": {
+          "seconds_includes_fresh_owner_and_hash": 1.6438897997140884,
+          "owner_prepare_seconds": 0.08723843842744827,
+          "owner_containers_checked": 23960,
+          "bytes": 26147937,
+          "sha256": "a3c5dd3c34a09ad3028ad92061af9936727d1214229e8ec362dcb8ab109d9698",
+          "operation": {
+            "shortcut_used": true,
+            "fallback_reason": null,
+            "unique_reference_objects": 63,
+            "expected_replacements": 1019,
+            "actual_default_calls": 1019,
+            "token_expected": {
+              "0": 8,
+              "1": 8,
+              "2": 8,
+              "3": 8,
+              "4": 8,
+              "5": 8,
+              "6": 8,
+              "7": 8,
+              "8": 8,
+              "9": 8,
+              "10": 8,
+              "11": 8,
+              "12": 8,
+              "13": 8,
+              "14": 8,
+              "15": 8,
+              "16": 8,
+              "17": 8,
+              "18": 8,
+              "19": 8,
+              "20": 8,
+              "21": 8,
+              "22": 8,
+              "23": 8,
+              "24": 8,
+              "25": 8,
+              "26": 8,
+              "27": 8,
+              "28": 8,
+              "29": 8,
+              "30": 8,
+              "31": 8,
+              "32": 8,
+              "33": 8,
+              "34": 8,
+              "35": 8,
+              "36": 8,
+              "37": 8,
+              "38": 8,
+              "39": 8,
+              "40": 38,
+              "41": 38,
+              "42": 41,
+              "43": 38,
+              "44": 38,
+              "45": 38,
+              "46": 3,
+              "47": 3,
+              "48": 33,
+              "49": 30,
+              "50": 30,
+              "51": 33,
+              "52": 30,
+              "53": 30,
+              "54": 30,
+              "55": 30,
+              "56": 30,
+              "57": 30,
+              "58": 30,
+              "59": 33,
+              "60": 30,
+              "61": 30,
+              "62": 33
+            },
+            "token_actual": {
+              "0": 8,
+              "1": 8,
+              "2": 8,
+              "3": 8,
+              "4": 8,
+              "5": 8,
+              "6": 8,
+              "7": 8,
+              "8": 8,
+              "9": 8,
+              "10": 8,
+              "11": 8,
+              "12": 8,
+              "13": 8,
+              "14": 8,
+              "15": 8,
+              "16": 8,
+              "17": 8,
+              "18": 8,
+              "19": 8,
+              "20": 8,
+              "21": 8,
+              "22": 8,
+              "23": 8,
+              "24": 8,
+              "25": 8,
+              "26": 8,
+              "27": 8,
+              "28": 8,
+              "29": 8,
+              "30": 8,
+              "31": 8,
+              "32": 8,
+              "33": 8,
+              "34": 8,
+              "35": 8,
+              "36": 8,
+              "37": 8,
+              "38": 8,
+              "39": 8,
+              "40": 38,
+              "41": 38,
+              "42": 41,
+              "43": 38,
+              "44": 38,
+              "45": 38,
+              "46": 3,
+              "47": 3,
+              "48": 33,
+              "49": 30,
+              "50": 30,
+              "51": 33,
+              "52": 30,
+              "53": 30,
+              "54": 30,
+              "55": 30,
+              "56": 30,
+              "57": 30,
+              "58": 30,
+              "59": 33,
+              "60": 30,
+              "61": 30,
+              "62": 33
+            },
+            "reference_encode_calls": 63,
+            "reference_encode_seconds": 0.027256086468696594,
+            "projection_seconds_includes_reference_encoding": 0.031294696033000946,
+            "template_seconds": 0.07518135011196136,
+            "token_check_seconds": 0.07308249175548553,
+            "replace_seconds": 0.7992645427584648,
+            "final_token_check_seconds": 0.5064892545342445,
+            "final_utf8_encode_seconds": 0.051698602735996246,
+            "template_length_chars_or_bytes": 3669380,
+            "encoded_bytes": 26147937,
+            "registered_reference_bytes": 1387465
+          },
+          "seconds_includes_owner_exit": 1.6439905911684036,
+          "exact_bytes_equal": true
+        },
+        "bytes": {
+          "seconds_includes_fresh_owner_and_hash": 1.0797932595014572,
+          "owner_prepare_seconds": 0.08732907474040985,
+          "owner_containers_checked": 23960,
+          "bytes": 26147937,
+          "sha256": "a3c5dd3c34a09ad3028ad92061af9936727d1214229e8ec362dcb8ab109d9698",
+          "operation": {
+            "shortcut_used": true,
+            "fallback_reason": null,
+            "unique_reference_objects": 63,
+            "expected_replacements": 1019,
+            "actual_default_calls": 1019,
+            "token_expected": {
+              "0": 8,
+              "1": 8,
+              "2": 8,
+              "3": 8,
+              "4": 8,
+              "5": 8,
+              "6": 8,
+              "7": 8,
+              "8": 8,
+              "9": 8,
+              "10": 8,
+              "11": 8,
+              "12": 8,
+              "13": 8,
+              "14": 8,
+              "15": 8,
+              "16": 8,
+              "17": 8,
+              "18": 8,
+              "19": 8,
+              "20": 8,
+              "21": 8,
+              "22": 8,
+              "23": 8,
+              "24": 8,
+              "25": 8,
+              "26": 8,
+              "27": 8,
+              "28": 8,
+              "29": 8,
+              "30": 8,
+              "31": 8,
+              "32": 8,
+              "33": 8,
+              "34": 8,
+              "35": 8,
+              "36": 8,
+              "37": 8,
+              "38": 8,
+              "39": 8,
+              "40": 38,
+              "41": 38,
+              "42": 41,
+              "43": 38,
+              "44": 38,
+              "45": 38,
+              "46": 3,
+              "47": 3,
+              "48": 33,
+              "49": 30,
+              "50": 30,
+              "51": 33,
+              "52": 30,
+              "53": 30,
+              "54": 30,
+              "55": 30,
+              "56": 30,
+              "57": 30,
+              "58": 30,
+              "59": 33,
+              "60": 30,
+              "61": 30,
+              "62": 33
+            },
+            "token_actual": {
+              "0": 8,
+              "1": 8,
+              "2": 8,
+              "3": 8,
+              "4": 8,
+              "5": 8,
+              "6": 8,
+              "7": 8,
+              "8": 8,
+              "9": 8,
+              "10": 8,
+              "11": 8,
+              "12": 8,
+              "13": 8,
+              "14": 8,
+              "15": 8,
+              "16": 8,
+              "17": 8,
+              "18": 8,
+              "19": 8,
+              "20": 8,
+              "21": 8,
+              "22": 8,
+              "23": 8,
+              "24": 8,
+              "25": 8,
+              "26": 8,
+              "27": 8,
+              "28": 8,
+              "29": 8,
+              "30": 8,
+              "31": 8,
+              "32": 8,
+              "33": 8,
+              "34": 8,
+              "35": 8,
+              "36": 8,
+              "37": 8,
+              "38": 8,
+              "39": 8,
+              "40": 38,
+              "41": 38,
+              "42": 41,
+              "43": 38,
+              "44": 38,
+              "45": 38,
+              "46": 3,
+              "47": 3,
+              "48": 33,
+              "49": 30,
+              "50": 30,
+              "51": 33,
+              "52": 30,
+              "53": 30,
+              "54": 30,
+              "55": 30,
+              "56": 30,
+              "57": 30,
+              "58": 30,
+              "59": 33,
+              "60": 30,
+              "61": 30,
+              "62": 33
+            },
+            "reference_encode_calls": 63,
+            "reference_encode_seconds": 0.027380138635635376,
+            "projection_seconds_includes_reference_encoding": 0.03143511712551117,
+            "template_seconds": 0.08166871964931488,
+            "token_check_seconds": 0.059849731624126434,
+            "replace_seconds": 0.38906635344028473,
+            "final_token_check_seconds": 0.41158607602119446,
+            "final_utf8_encode_seconds": 1.8998980522155762e-06,
+            "template_length_chars_or_bytes": 3744205,
+            "encoded_bytes": 26147937,
+            "registered_reference_bytes": 1387465
+          },
+          "seconds_includes_owner_exit": 1.0798802077770233,
+          "exact_bytes_equal": true
+        }
+      }
+    },
+    {
+      "kernel": "sleep_strength_current_fact_hash",
+      "profile": "fact",
+      "baseline": {
+        "seconds": 0.3860575556755066,
+        "bytes": 17574929,
+        "sha256": "702c58f09abef9fc124470baddf4bef44e5f9721a2e248e44636366b99b20bb5"
+      },
+      "variants": {
+        "str": {
+          "seconds_includes_fresh_owner_and_hash": 0.4935641288757324,
+          "owner_prepare_seconds": 0.04610500484704971,
+          "owner_containers_checked": 12215,
+          "bytes": 17574929,
+          "sha256": "702c58f09abef9fc124470baddf4bef44e5f9721a2e248e44636366b99b20bb5",
+          "operation": {
+            "shortcut_used": true,
+            "fallback_reason": null,
+            "unique_reference_objects": 21,
+            "expected_replacements": 693,
+            "actual_default_calls": 693,
+            "token_expected": {
+              "0": 38,
+              "1": 38,
+              "2": 41,
+              "3": 38,
+              "4": 38,
+              "5": 38,
+              "6": 33,
+              "7": 30,
+              "8": 30,
+              "9": 33,
+              "10": 30,
+              "11": 30,
+              "12": 30,
+              "13": 30,
+              "14": 30,
+              "15": 30,
+              "16": 30,
+              "17": 33,
+              "18": 30,
+              "19": 30,
+              "20": 33
+            },
+            "token_actual": {
+              "0": 38,
+              "1": 38,
+              "2": 41,
+              "3": 38,
+              "4": 38,
+              "5": 38,
+              "6": 33,
+              "7": 30,
+              "8": 30,
+              "9": 33,
+              "10": 30,
+              "11": 30,
+              "12": 30,
+              "13": 30,
+              "14": 30,
+              "15": 30,
+              "16": 30,
+              "17": 33,
+              "18": 30,
+              "19": 30,
+              "20": 33
+            },
+            "reference_encode_calls": 21,
+            "reference_encode_seconds": 0.009054526686668396,
+            "projection_seconds_includes_reference_encoding": 0.01202361285686493,
+            "template_seconds": 0.047903090715408325,
+            "token_check_seconds": 0.013166002929210663,
+            "replace_seconds": 0.2189709022641182,
+            "final_token_check_seconds": 0.10862009972333908,
+            "final_utf8_encode_seconds": 0.034329235553741455,
+            "template_length_chars_or_bytes": 2288147,
+            "encoded_bytes": 17574929,
+            "registered_reference_bytes": 463101
+          },
+          "seconds_includes_owner_exit": 0.4936138093471527,
+          "exact_bytes_equal": true
+        },
+        "bytes": {
+          "seconds_includes_fresh_owner_and_hash": 0.3417375683784485,
+          "owner_prepare_seconds": 0.046271972358226776,
+          "owner_containers_checked": 12215,
+          "bytes": 17574929,
+          "sha256": "702c58f09abef9fc124470baddf4bef44e5f9721a2e248e44636366b99b20bb5",
+          "operation": {
+            "shortcut_used": true,
+            "fallback_reason": null,
+            "unique_reference_objects": 21,
+            "expected_replacements": 693,
+            "actual_default_calls": 693,
+            "token_expected": {
+              "0": 38,
+              "1": 38,
+              "2": 41,
+              "3": 38,
+              "4": 38,
+              "5": 38,
+              "6": 33,
+              "7": 30,
+              "8": 30,
+              "9": 33,
+              "10": 30,
+              "11": 30,
+              "12": 30,
+              "13": 30,
+              "14": 30,
+              "15": 30,
+              "16": 30,
+              "17": 33,
+              "18": 30,
+              "19": 30,
+              "20": 33
+            },
+            "token_actual": {
+              "0": 38,
+              "1": 38,
+              "2": 41,
+              "3": 38,
+              "4": 38,
+              "5": 38,
+              "6": 33,
+              "7": 30,
+              "8": 30,
+              "9": 33,
+              "10": 30,
+              "11": 30,
+              "12": 30,
+              "13": 30,
+              "14": 30,
+              "15": 30,
+              "16": 30,
+              "17": 33,
+              "18": 30,
+              "19": 30,
+              "20": 33
+            },
+            "reference_encode_calls": 21,
+            "reference_encode_seconds": 0.009088873863220215,
+            "projection_seconds_includes_reference_encoding": 0.012093782424926758,
+            "template_seconds": 0.05252628028392792,
+            "token_check_seconds": 0.010660596191883087,
+            "replace_seconds": 0.13392681628465652,
+            "final_token_check_seconds": 0.07466602325439453,
+            "final_utf8_encode_seconds": 1.7583370208740234e-06,
+            "template_length_chars_or_bytes": 2328632,
+            "encoded_bytes": 17574929,
+            "registered_reference_bytes": 463101
+          },
+          "seconds_includes_owner_exit": 0.34177415817976,
+          "exact_bytes_equal": true
+        }
+      }
+    },
+    {
+      "kernel": "raw_child_multi_members_canonical_encoding",
+      "profile": "member",
+      "not_final_generated_report": true,
+      "baseline": {
+        "seconds": 1.4801746681332588,
+        "member_bytes": {
+          "version": 27,
+          "window": 272,
+          "periods": 5843,
+          "findings": 6762,
+          "strength": 3524038,
+          "body": 4125205,
+          "reading_strength_groups": 13176,
+          "context": 2668169,
+          "sleep_strength": 24881638,
+          "sleep_strength_current": 16728181,
+          "training_longitudinal_profile": 4485228,
+          "sleep_strength_current_scope": 109,
+          "focus": 141,
+          "focus_fact": 260,
+          "load_transitions": 2,
+          "coverage": 156,
+          "raw_training_records": 6135258,
+          "raw_body_records": 2881257,
+          "body_source_revisions": 76579,
+          "raw_subjective_records": 2,
+          "raw_workout_records": 2,
+          "limitations": 399,
+          "training_report_summary": 1442,
+          "fact_id": 66
+        },
+        "member_sha256": {
+          "version": "dc9a3e63e75e81ed52c5a37c2f2286557d350880c664477942e98934bf448c30",
+          "window": "7941dfca92950da3aeee8cbd46ab06fca294a92bb71fa59588d8c29fffaa571e",
+          "periods": "0b57953922cf177e9c990b12f7fb11568961ad931b743bc4b135856500852506",
+          "findings": "3db233ab12ee94f21919cdc3b9b1d516c1e059a662fcb435e515471d2002a78b",
+          "strength": "e8478361d3f2330978608df88ac548340f1cd2f0189a8777a511a62a8da9d995",
+          "body": "ad9316c57879bfab8ad12176e6847c9e4022b4c9073e558ed65751ba79cfb409",
+          "reading_strength_groups": "3d468af5ca7fb32c4406725d96d08eb3586d6f1e7b9538a6b6d62b7fcfc9f9fa",
+          "context": "001a7b58523a65711cf27689ee2ef8f0855b49eaa70c345f64181e018685e9c6",
+          "sleep_strength": "897fd5a4007a2cc4574498cc69bf54bba8b8136c85fdf79de165837f18411d19",
+          "sleep_strength_current": "39e112914a7a9af091a344cc4c5dbc72db0d496f527ebd71a240dbe9498308db",
+          "training_longitudinal_profile": "8b20dc8905a1ba4fd37354acebd1d2395ee9e48a3a2182373e88b602fcc64281",
+          "sleep_strength_current_scope": "bc65897a9a539033866611c2807291d024faf9680dedb08b8134b406679bec75",
+          "focus": "5eaefb0881599b8e74154460b2f78090442b7ae21f8d7d2cb65d4427c44e70a1",
+          "focus_fact": "3ca52bb1b20af5d27cc253a2ad490f4a1fb75c4d5b208c83a14a05b7b6c9a1b3",
+          "load_transitions": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "coverage": "434cfbc535740b3b847068015a757002e3cd6eb96c08a7d88401da6a18a0c3fa",
+          "raw_training_records": "35c7461100780a4eff1933e62ff8b0fcd020cdfc11398c905ba204c319a53518",
+          "raw_body_records": "8477e5ec05de70fa44160bb9f76d34f15e216b75693bcd85a3fabaf4bc0f34ab",
+          "body_source_revisions": "74b924bb7afd7ffa734c60167b416cf533ae043ad83e6fca81ccbaf5372de715",
+          "raw_subjective_records": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "raw_workout_records": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "limitations": "ae4a8ee02a0fe8378e18a99eab6c102ffca403937e1269319fb3dce5fed2ae0c",
+          "training_report_summary": "690683d3e6287ecb3bed4f73f1882a199c4161e43ebbc8ce09d235f7e13e2f5a",
+          "fact_id": "9bec0bff0aa31b89ebdd5315b46f3d4502b07f7720b1e69db34096821a7351e5"
+        },
+        "bytes": 65534212
+      },
+      "variants": {
+        "str": {
+          "seconds_includes_fresh_owner_and_hash": 2.959899142384529,
+          "owner_prepare_seconds": 0.5139965564012527,
+          "owner_containers_checked": 117651,
+          "member_bytes": {
+            "version": 27,
+            "window": 272,
+            "periods": 5843,
+            "findings": 6762,
+            "strength": 3524038,
+            "body": 4125205,
+            "reading_strength_groups": 13176,
+            "context": 2668169,
+            "sleep_strength": 24881638,
+            "sleep_strength_current": 16728181,
+            "training_longitudinal_profile": 4485228,
+            "sleep_strength_current_scope": 109,
+            "focus": 141,
+            "focus_fact": 260,
+            "load_transitions": 2,
+            "coverage": 156,
+            "raw_training_records": 6135258,
+            "raw_body_records": 2881257,
+            "body_source_revisions": 76579,
+            "raw_subjective_records": 2,
+            "raw_workout_records": 2,
+            "limitations": 399,
+            "training_report_summary": 1442,
+            "fact_id": 66
+          },
+          "member_sha256": {
+            "version": "dc9a3e63e75e81ed52c5a37c2f2286557d350880c664477942e98934bf448c30",
+            "window": "7941dfca92950da3aeee8cbd46ab06fca294a92bb71fa59588d8c29fffaa571e",
+            "periods": "0b57953922cf177e9c990b12f7fb11568961ad931b743bc4b135856500852506",
+            "findings": "3db233ab12ee94f21919cdc3b9b1d516c1e059a662fcb435e515471d2002a78b",
+            "strength": "e8478361d3f2330978608df88ac548340f1cd2f0189a8777a511a62a8da9d995",
+            "body": "ad9316c57879bfab8ad12176e6847c9e4022b4c9073e558ed65751ba79cfb409",
+            "reading_strength_groups": "3d468af5ca7fb32c4406725d96d08eb3586d6f1e7b9538a6b6d62b7fcfc9f9fa",
+            "context": "001a7b58523a65711cf27689ee2ef8f0855b49eaa70c345f64181e018685e9c6",
+            "sleep_strength": "897fd5a4007a2cc4574498cc69bf54bba8b8136c85fdf79de165837f18411d19",
+            "sleep_strength_current": "39e112914a7a9af091a344cc4c5dbc72db0d496f527ebd71a240dbe9498308db",
+            "training_longitudinal_profile": "8b20dc8905a1ba4fd37354acebd1d2395ee9e48a3a2182373e88b602fcc64281",
+            "sleep_strength_current_scope": "bc65897a9a539033866611c2807291d024faf9680dedb08b8134b406679bec75",
+            "focus": "5eaefb0881599b8e74154460b2f78090442b7ae21f8d7d2cb65d4427c44e70a1",
+            "focus_fact": "3ca52bb1b20af5d27cc253a2ad490f4a1fb75c4d5b208c83a14a05b7b6c9a1b3",
+            "load_transitions": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "coverage": "434cfbc535740b3b847068015a757002e3cd6eb96c08a7d88401da6a18a0c3fa",
+            "raw_training_records": "35c7461100780a4eff1933e62ff8b0fcd020cdfc11398c905ba204c319a53518",
+            "raw_body_records": "8477e5ec05de70fa44160bb9f76d34f15e216b75693bcd85a3fabaf4bc0f34ab",
+            "body_source_revisions": "74b924bb7afd7ffa734c60167b416cf533ae043ad83e6fca81ccbaf5372de715",
+            "raw_subjective_records": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "raw_workout_records": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "limitations": "ae4a8ee02a0fe8378e18a99eab6c102ffca403937e1269319fb3dce5fed2ae0c",
+            "training_report_summary": "690683d3e6287ecb3bed4f73f1882a199c4161e43ebbc8ce09d235f7e13e2f5a",
+            "fact_id": "9bec0bff0aa31b89ebdd5315b46f3d4502b07f7720b1e69db34096821a7351e5"
+          },
+          "bytes": 65534212,
+          "operations": {
+            "version": {
+              "shortcut_used": false,
+              "fallback_reason": "no_controlled_references",
+              "unique_reference_objects": 0,
+              "expected_replacements": 0,
+              "actual_default_calls": 0
+            },
+            "window": {
+              "shortcut_used": false,
+              "fallback_reason": "no_controlled_references",
+              "unique_reference_objects": 0,
+              "expected_replacements": 0,
+              "actual_default_calls": 0
+            },
+            "periods": {
+              "shortcut_used": false,
+              "fallback_reason": "no_controlled_references",
+              "unique_reference_objects": 0,
+              "expected_replacements": 0,
+              "actual_default_calls": 0
+            },
+            "findings": {
+              "shortcut_used": false,
+              "fallback_reason": "no_controlled_references",
+              "unique_reference_objects": 0,
+              "expected_replacements": 0,
+              "actual_default_calls": 0
+            },
+            "strength": {
+              "shortcut_used": false,
+              "fallback_reason": "no_controlled_references",
+              "unique_reference_objects": 0,
+              "expected_replacements": 0,
+              "actual_default_calls": 0
+            },
+            "body": {
+              "shortcut_used": false,
+              "fallback_reason": "no_controlled_references",
+              "unique_reference_objects": 0,
+              "expected_replacements": 0,
+              "actual_default_calls": 0
+            },
+            "reading_strength_groups": {
+              "shortcut_used": false,
+              "fallback_reason": "no_controlled_references",
+              "unique_reference_objects": 0,
+              "expected_replacements": 0,
+              "actual_default_calls": 0
+            },
+            "context": {
+              "shortcut_used": false,
+              "fallback_reason": "no_controlled_references",
+              "unique_reference_objects": 0,
+              "expected_replacements": 0,
+              "actual_default_calls": 0
+            },
+            "sleep_strength": {
+              "shortcut_used": true,
+              "fallback_reason": null,
+              "unique_reference_objects": 63,
+              "expected_replacements": 1019,
+              "actual_default_calls": 1019,
+              "token_expected": {
+                "0": 8,
+                "1": 8,
+                "2": 8,
+                "3": 8,
+                "4": 8,
+                "5": 8,
+                "6": 8,
+                "7": 8,
+                "8": 8,
+                "9": 8,
+                "10": 8,
+                "11": 8,
+                "12": 8,
+                "13": 8,
+                "14": 8,
+                "15": 8,
+                "16": 8,
+                "17": 8,
+                "18": 8,
+                "19": 8,
+                "20": 8,
+                "21": 8,
+                "22": 8,
+                "23": 8,
+                "24": 8,
+                "25": 8,
+                "26": 8,
+                "27": 8,
+                "28": 8,
+                "29": 8,
+                "30": 8,
+                "31": 8,
+                "32": 8,
+                "33": 8,
+                "34": 8,
+                "35": 8,
+                "36": 8,
+                "37": 8,
+                "38": 8,
+                "39": 8,
+                "40": 38,
+                "41": 38,
+                "42": 41,
+                "43": 38,
+                "44": 38,
+                "45": 38,
+                "46": 3,
+                "47": 3,
+                "48": 33,
+                "49": 30,
+                "50": 30,
+                "51": 33,
+                "52": 30,
+                "53": 30,
+                "54": 30,
+                "55": 30,
+                "56": 30,
+                "57": 30,
+                "58": 30,
+                "59": 33,
+                "60": 30,
+                "61": 30,
+                "62": 33
+              },
+              "token_actual": {
+                "0": 8,
+                "1": 8,
+                "2": 8,
+                "3": 8,
+                "4": 8,
+                "5": 8,
+                "6": 8,
+                "7": 8,
+                "8": 8,
+                "9": 8,
+                "10": 8,
+                "11": 8,
+                "12": 8,
+                "13": 8,
+                "14": 8,
+                "15": 8,
+                "16": 8,
+                "17": 8,
+                "18": 8,
+                "19": 8,
+                "20": 8,
+                "21": 8,
+                "22": 8,
+                "23": 8,
+                "24": 8,
+                "25": 8,
+                "26": 8,
+                "27": 8,
+                "28": 8,
+                "29": 8,
+                "30": 8,
+                "31": 8,
+                "32": 8,
+                "33": 8,
+                "34": 8,
+                "35": 8,
+                "36": 8,
+                "37": 8,
+                "38": 8,
+                "39": 8,
+                "40": 38,
+                "41": 38,
+                "42": 41,
+                "43": 38,
+                "44": 38,
+                "45": 38,
+                "46": 3,
+                "47": 3,
+                "48": 33,
+                "49": 30,
+                "50": 30,
+                "51": 33,
+                "52": 30,
+                "53": 30,
+                "54": 30,
+                "55": 30,
+                "56": 30,
+                "57": 30,
+                "58": 30,
+                "59": 33,
+                "60": 30,
+                "61": 30,
+                "62": 33
+              },
+              "reference_encode_calls": 63,
+              "reference_encode_seconds": 0.027741752564907074,
+              "projection_seconds_includes_reference_encoding": 0.03197013586759567,
+              "template_seconds": 0.07554832845926285,
+              "token_check_seconds": 0.07046963274478912,
+              "replace_seconds": 0.7507788836956024,
+              "final_token_check_seconds": 0.4764285981655121,
+              "final_utf8_encode_seconds": 0.049640752375125885,
+              "template_length_chars_or_bytes": 3525931,
+              "encoded_bytes": 24881638,
+              "registered_reference_bytes": 1318039
+            },
+            "sleep_strength_current": {
+              "shortcut_used": true,
+              "fallback_reason": null,
+              "unique_reference_objects": 21,
+              "expected_replacements": 693,
+              "actual_default_calls": 693,
+              "token_expected": {
+                "63": 38,
+                "64": 38,
+                "65": 41,
+                "66": 38,
+                "67": 38,
+                "68": 38,
+                "69": 33,
+                "70": 30,
+                "71": 30,
+                "72": 33,
+                "73": 30,
+                "74": 30,
+                "75": 30,
+                "76": 30,
+                "77": 30,
+                "78": 30,
+                "79": 30,
+                "80": 33,
+                "81": 30,
+                "82": 30,
+                "83": 33
+              },
+              "token_actual": {
+                "63": 38,
+                "64": 38,
+                "65": 41,
+                "66": 38,
+                "67": 38,
+                "68": 38,
+                "69": 33,
+                "70": 30,
+                "71": 30,
+                "72": 33,
+                "73": 30,
+                "74": 30,
+                "75": 30,
+                "76": 30,
+                "77": 30,
+                "78": 30,
+                "79": 30,
+                "80": 33,
+                "81": 30,
+                "82": 30,
+                "83": 33
+              },
+              "reference_encode_calls": 21,
+              "reference_encode_seconds": 0.00896388292312622,
+              "projection_seconds_includes_reference_encoding": 0.012170270085334778,
+              "template_seconds": 0.04755183309316635,
+              "token_check_seconds": 0.01313769817352295,
+              "replace_seconds": 0.19400934129953384,
+              "final_token_check_seconds": 0.10401597619056702,
+              "final_utf8_encode_seconds": 0.035842008888721466,
+              "template_length_chars_or_bytes": 2204997,
+              "encoded_bytes": 16728181,
+              "registered_reference_bytes": 439959
+            },
+            "training_longitudinal_profile": {
+              "shortcut_used": false,
+              "fallback_reason": "no_controlled_references",
+              "unique_reference_objects": 84,
+              "expected_replacements": 0,
+              "actual_default_calls": 0
+            },
+            "sleep_strength_current_scope": {
+              "shortcut_used": false,
+              "fallback_reason": "no_controlled_references",
+              "unique_reference_objects": 84,
+              "expected_replacements": 0,
+              "actual_default_calls": 0
+            },
+            "focus": {
+              "shortcut_used": false,
+              "fallback_reason": "no_controlled_references",
+              "unique_reference_objects": 84,
+              "expected_replacements": 0,
+              "actual_default_calls": 0
+            },
+            "focus_fact": {
+              "shortcut_used": false,
+              "fallback_reason": "no_controlled_references",
+              "unique_reference_objects": 84,
+              "expected_replacements": 0,
+              "actual_default_calls": 0
+            },
+            "load_transitions": {
+              "shortcut_used": false,
+              "fallback_reason": "no_controlled_references",
+              "unique_reference_objects": 84,
+              "expected_replacements": 0,
+              "actual_default_calls": 0
+            },
+            "coverage": {
+              "shortcut_used": false,
+              "fallback_reason": "no_controlled_references",
+              "unique_reference_objects": 84,
+              "expected_replacements": 0,
+              "actual_default_calls": 0
+            },
+            "raw_training_records": {
+              "shortcut_used": false,
+              "fallback_reason": "no_controlled_references",
+              "unique_reference_objects": 84,
+              "expected_replacements": 0,
+              "actual_default_calls": 0
+            },
+            "raw_body_records": {
+              "shortcut_used": false,
+              "fallback_reason": "no_controlled_references",
+              "unique_reference_objects": 84,
+              "expected_replacements": 0,
+              "actual_default_calls": 0
+            },
+            "body_source_revisions": {
+              "shortcut_used": false,
+              "fallback_reason": "no_controlled_references",
+              "unique_reference_objects": 84,
+              "expected_replacements": 0,
+              "actual_default_calls": 0
+            },
+            "raw_subjective_records": {
+              "shortcut_used": false,
+              "fallback_reason": "no_controlled_references",
+              "unique_reference_objects": 84,
+              "expected_replacements": 0,
+              "actual_default_calls": 0
+            },
+            "raw_workout_records": {
+              "shortcut_used": false,
+              "fallback_reason": "no_controlled_references",
+              "unique_reference_objects": 84,
+              "expected_replacements": 0,
+              "actual_default_calls": 0
+            },
+            "limitations": {
+              "shortcut_used": false,
+              "fallback_reason": "no_controlled_references",
+              "unique_reference_objects": 84,
+              "expected_replacements": 0,
+              "actual_default_calls": 0
+            },
+            "training_report_summary": {
+              "shortcut_used": false,
+              "fallback_reason": "no_controlled_references",
+              "unique_reference_objects": 84,
+              "expected_replacements": 0,
+              "actual_default_calls": 0
+            },
+            "fact_id": {
+              "shortcut_used": false,
+              "fallback_reason": "no_controlled_references",
+              "unique_reference_objects": 84,
+              "expected_replacements": 0,
+              "actual_default_calls": 0
+            }
+          },
+          "reference_encode_calls": 84,
+          "seconds_includes_owner_exit": 2.9600813686847687,
+          "exact_bytes_equal": true
+        },
+        "bytes": {
+          "seconds_includes_fresh_owner_and_hash": 2.2558336034417152,
+          "owner_prepare_seconds": 0.5116377547383308,
+          "owner_containers_checked": 117651,
+          "member_bytes": {
+            "version": 27,
+            "window": 272,
+            "periods": 5843,
+            "findings": 6762,
+            "strength": 3524038,
+            "body": 4125205,
+            "reading_strength_groups": 13176,
+            "context": 2668169,
+            "sleep_strength": 24881638,
+            "sleep_strength_current": 16728181,
+            "training_longitudinal_profile": 4485228,
+            "sleep_strength_current_scope": 109,
+            "focus": 141,
+            "focus_fact": 260,
+            "load_transitions": 2,
+            "coverage": 156,
+            "raw_training_records": 6135258,
+            "raw_body_records": 2881257,
+            "body_source_revisions": 76579,
+            "raw_subjective_records": 2,
+            "raw_workout_records": 2,
+            "limitations": 399,
+            "training_report_summary": 1442,
+            "fact_id": 66
+          },
+          "member_sha256": {
+            "version": "dc9a3e63e75e81ed52c5a37c2f2286557d350880c664477942e98934bf448c30",
+            "window": "7941dfca92950da3aeee8cbd46ab06fca294a92bb71fa59588d8c29fffaa571e",
+            "periods": "0b57953922cf177e9c990b12f7fb11568961ad931b743bc4b135856500852506",
+            "findings": "3db233ab12ee94f21919cdc3b9b1d516c1e059a662fcb435e515471d2002a78b",
+            "strength": "e8478361d3f2330978608df88ac548340f1cd2f0189a8777a511a62a8da9d995",
+            "body": "ad9316c57879bfab8ad12176e6847c9e4022b4c9073e558ed65751ba79cfb409",
+            "reading_strength_groups": "3d468af5ca7fb32c4406725d96d08eb3586d6f1e7b9538a6b6d62b7fcfc9f9fa",
+            "context": "001a7b58523a65711cf27689ee2ef8f0855b49eaa70c345f64181e018685e9c6",
+            "sleep_strength": "897fd5a4007a2cc4574498cc69bf54bba8b8136c85fdf79de165837f18411d19",
+            "sleep_strength_current": "39e112914a7a9af091a344cc4c5dbc72db0d496f527ebd71a240dbe9498308db",
+            "training_longitudinal_profile": "8b20dc8905a1ba4fd37354acebd1d2395ee9e48a3a2182373e88b602fcc64281",
+            "sleep_strength_current_scope": "bc65897a9a539033866611c2807291d024faf9680dedb08b8134b406679bec75",
+            "focus": "5eaefb0881599b8e74154460b2f78090442b7ae21f8d7d2cb65d4427c44e70a1",
+            "focus_fact": "3ca52bb1b20af5d27cc253a2ad490f4a1fb75c4d5b208c83a14a05b7b6c9a1b3",
+            "load_transitions": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "coverage": "434cfbc535740b3b847068015a757002e3cd6eb96c08a7d88401da6a18a0c3fa",
+            "raw_training_records": "35c7461100780a4eff1933e62ff8b0fcd020cdfc11398c905ba204c319a53518",
+            "raw_body_records": "8477e5ec05de70fa44160bb9f76d34f15e216b75693bcd85a3fabaf4bc0f34ab",
+            "body_source_revisions": "74b924bb7afd7ffa734c60167b416cf533ae043ad83e6fca81ccbaf5372de715",
+            "raw_subjective_records": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "raw_workout_records": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "limitations": "ae4a8ee02a0fe8378e18a99eab6c102ffca403937e1269319fb3dce5fed2ae0c",
+            "training_report_summary": "690683d3e6287ecb3bed4f73f1882a199c4161e43ebbc8ce09d235f7e13e2f5a",
+            "fact_id": "9bec0bff0aa31b89ebdd5315b46f3d4502b07f7720b1e69db34096821a7351e5"
+          },
+          "bytes": 65534212,
+          "operations": {
+            "version": {
+              "shortcut_used": false,
+              "fallback_reason": "no_controlled_references",
+              "unique_reference_objects": 0,
+              "expected_replacements": 0,
+              "actual_default_calls": 0
+            },
+            "window": {
+              "shortcut_used": false,
+              "fallback_reason": "no_controlled_references",
+              "unique_reference_objects": 0,
+              "expected_replacements": 0,
+              "actual_default_calls": 0
+            },
+            "periods": {
+              "shortcut_used": false,
+              "fallback_reason": "no_controlled_references",
+              "unique_reference_objects": 0,
+              "expected_replacements": 0,
+              "actual_default_calls": 0
+            },
+            "findings": {
+              "shortcut_used": false,
+              "fallback_reason": "no_controlled_references",
+              "unique_reference_objects": 0,
+              "expected_replacements": 0,
+              "actual_default_calls": 0
+            },
+            "strength": {
+              "shortcut_used": false,
+              "fallback_reason": "no_controlled_references",
+              "unique_reference_objects": 0,
+              "expected_replacements": 0,
+              "actual_default_calls": 0
+            },
+            "body": {
+              "shortcut_used": false,
+              "fallback_reason": "no_controlled_references",
+              "unique_reference_objects": 0,
+              "expected_replacements": 0,
+              "actual_default_calls": 0
+            },
+            "reading_strength_groups": {
+              "shortcut_used": false,
+              "fallback_reason": "no_controlled_references",
+              "unique_reference_objects": 0,
+              "expected_replacements": 0,
+              "actual_default_calls": 0
+            },
+            "context": {
+              "shortcut_used": false,
+              "fallback_reason": "no_controlled_references",
+              "unique_reference_objects": 0,
+              "expected_replacements": 0,
+              "actual_default_calls": 0
+            },
+            "sleep_strength": {
+              "shortcut_used": true,
+              "fallback_reason": null,
+              "unique_reference_objects": 63,
+              "expected_replacements": 1019,
+              "actual_default_calls": 1019,
+              "token_expected": {
+                "0": 8,
+                "1": 8,
+                "2": 8,
+                "3": 8,
+                "4": 8,
+                "5": 8,
+                "6": 8,
+                "7": 8,
+                "8": 8,
+                "9": 8,
+                "10": 8,
+                "11": 8,
+                "12": 8,
+                "13": 8,
+                "14": 8,
+                "15": 8,
+                "16": 8,
+                "17": 8,
+                "18": 8,
+                "19": 8,
+                "20": 8,
+                "21": 8,
+                "22": 8,
+                "23": 8,
+                "24": 8,
+                "25": 8,
+                "26": 8,
+                "27": 8,
+                "28": 8,
+                "29": 8,
+                "30": 8,
+                "31": 8,
+                "32": 8,
+                "33": 8,
+                "34": 8,
+                "35": 8,
+                "36": 8,
+                "37": 8,
+                "38": 8,
+                "39": 8,
+                "40": 38,
+                "41": 38,
+                "42": 41,
+                "43": 38,
+                "44": 38,
+                "45": 38,
+                "46": 3,
+                "47": 3,
+                "48": 33,
+                "49": 30,
+                "50": 30,
+                "51": 33,
+                "52": 30,
+                "53": 30,
+                "54": 30,
+                "55": 30,
+                "56": 30,
+                "57": 30,
+                "58": 30,
+                "59": 33,
+                "60": 30,
+                "61": 30,
+                "62": 33
+              },
+              "token_actual": {
+                "0": 8,
+                "1": 8,
+                "2": 8,
+                "3": 8,
+                "4": 8,
+                "5": 8,
+                "6": 8,
+                "7": 8,
+                "8": 8,
+                "9": 8,
+                "10": 8,
+                "11": 8,
+                "12": 8,
+                "13": 8,
+                "14": 8,
+                "15": 8,
+                "16": 8,
+                "17": 8,
+                "18": 8,
+                "19": 8,
+                "20": 8,
+                "21": 8,
+                "22": 8,
+                "23": 8,
+                "24": 8,
+                "25": 8,
+                "26": 8,
+                "27": 8,
+                "28": 8,
+                "29": 8,
+                "30": 8,
+                "31": 8,
+                "32": 8,
+                "33": 8,
+                "34": 8,
+                "35": 8,
+                "36": 8,
+                "37": 8,
+                "38": 8,
+                "39": 8,
+                "40": 38,
+                "41": 38,
+                "42": 41,
+                "43": 38,
+                "44": 38,
+                "45": 38,
+                "46": 3,
+                "47": 3,
+                "48": 33,
+                "49": 30,
+                "50": 30,
+                "51": 33,
+                "52": 30,
+                "53": 30,
+                "54": 30,
+                "55": 30,
+                "56": 30,
+                "57": 30,
+                "58": 30,
+                "59": 33,
+                "60": 30,
+                "61": 30,
+                "62": 33
+              },
+              "reference_encode_calls": 63,
+              "reference_encode_seconds": 0.027191050350666046,
+              "projection_seconds_includes_reference_encoding": 0.031979016959667206,
+              "template_seconds": 0.08294451981782913,
+              "token_check_seconds": 0.058334410190582275,
+              "replace_seconds": 0.3481648862361908,
+              "final_token_check_seconds": 0.33490367978811264,
+              "final_utf8_encode_seconds": 1.6391277313232422e-06,
+              "template_length_chars_or_bytes": 3600844,
+              "encoded_bytes": 24881638,
+              "registered_reference_bytes": 1318039
+            },
+            "sleep_strength_current": {
+              "shortcut_used": true,
+              "fallback_reason": null,
+              "unique_reference_objects": 21,
+              "expected_replacements": 693,
+              "actual_default_calls": 693,
+              "token_expected": {
+                "63": 38,
+                "64": 38,
+                "65": 41,
+                "66": 38,
+                "67": 38,
+                "68": 38,
+                "69": 33,
+                "70": 30,
+                "71": 30,
+                "72": 33,
+                "73": 30,
+                "74": 30,
+                "75": 30,
+                "76": 30,
+                "77": 30,
+                "78": 30,
+                "79": 30,
+                "80": 33,
+                "81": 30,
+                "82": 30,
+                "83": 33
+              },
+              "token_actual": {
+                "63": 38,
+                "64": 38,
+                "65": 41,
+                "66": 38,
+                "67": 38,
+                "68": 38,
+                "69": 33,
+                "70": 30,
+                "71": 30,
+                "72": 33,
+                "73": 30,
+                "74": 30,
+                "75": 30,
+                "76": 30,
+                "77": 30,
+                "78": 30,
+                "79": 30,
+                "80": 33,
+                "81": 30,
+                "82": 30,
+                "83": 33
+              },
+              "reference_encode_calls": 21,
+              "reference_encode_seconds": 0.009016714990139008,
+              "projection_seconds_includes_reference_encoding": 0.07463963329792023,
+              "template_seconds": 0.05206095427274704,
+              "token_check_seconds": 0.010250501334667206,
+              "replace_seconds": 0.10366135090589523,
+              "final_token_check_seconds": 0.06473378837108612,
+              "final_utf8_encode_seconds": 1.3560056686401367e-06,
+              "template_length_chars_or_bytes": 2245570,
+              "encoded_bytes": 16728181,
+              "registered_reference_bytes": 439959
+            },
+            "training_longitudinal_profile": {
+              "shortcut_used": false,
+              "fallback_reason": "no_controlled_references",
+              "unique_reference_objects": 84,
+              "expected_replacements": 0,
+              "actual_default_calls": 0
+            },
+            "sleep_strength_current_scope": {
+              "shortcut_used": false,
+              "fallback_reason": "no_controlled_references",
+              "unique_reference_objects": 84,
+              "expected_replacements": 0,
+              "actual_default_calls": 0
+            },
+            "focus": {
+              "shortcut_used": false,
+              "fallback_reason": "no_controlled_references",
+              "unique_reference_objects": 84,
+              "expected_replacements": 0,
+              "actual_default_calls": 0
+            },
+            "focus_fact": {
+              "shortcut_used": false,
+              "fallback_reason": "no_controlled_references",
+              "unique_reference_objects": 84,
+              "expected_replacements": 0,
+              "actual_default_calls": 0
+            },
+            "load_transitions": {
+              "shortcut_used": false,
+              "fallback_reason": "no_controlled_references",
+              "unique_reference_objects": 84,
+              "expected_replacements": 0,
+              "actual_default_calls": 0
+            },
+            "coverage": {
+              "shortcut_used": false,
+              "fallback_reason": "no_controlled_references",
+              "unique_reference_objects": 84,
+              "expected_replacements": 0,
+              "actual_default_calls": 0
+            },
+            "raw_training_records": {
+              "shortcut_used": false,
+              "fallback_reason": "no_controlled_references",
+              "unique_reference_objects": 84,
+              "expected_replacements": 0,
+              "actual_default_calls": 0
+            },
+            "raw_body_records": {
+              "shortcut_used": false,
+              "fallback_reason": "no_controlled_references",
+              "unique_reference_objects": 84,
+              "expected_replacements": 0,
+              "actual_default_calls": 0
+            },
+            "body_source_revisions": {
+              "shortcut_used": false,
+              "fallback_reason": "no_controlled_references",
+              "unique_reference_objects": 84,
+              "expected_replacements": 0,
+              "actual_default_calls": 0
+            },
+            "raw_subjective_records": {
+              "shortcut_used": false,
+              "fallback_reason": "no_controlled_references",
+              "unique_reference_objects": 84,
+              "expected_replacements": 0,
+              "actual_default_calls": 0
+            },
+            "raw_workout_records": {
+              "shortcut_used": false,
+              "fallback_reason": "no_controlled_references",
+              "unique_reference_objects": 84,
+              "expected_replacements": 0,
+              "actual_default_calls": 0
+            },
+            "limitations": {
+              "shortcut_used": false,
+              "fallback_reason": "no_controlled_references",
+              "unique_reference_objects": 84,
+              "expected_replacements": 0,
+              "actual_default_calls": 0
+            },
+            "training_report_summary": {
+              "shortcut_used": false,
+              "fallback_reason": "no_controlled_references",
+              "unique_reference_objects": 84,
+              "expected_replacements": 0,
+              "actual_default_calls": 0
+            },
+            "fact_id": {
+              "shortcut_used": false,
+              "fallback_reason": "no_controlled_references",
+              "unique_reference_objects": 84,
+              "expected_replacements": 0,
+              "actual_default_calls": 0
+            }
+          },
+          "reference_encode_calls": 84,
+          "seconds_includes_owner_exit": 2.2559823244810104,
+          "exact_bytes_equal": true
+        }
+      }
+    }
+  ],
+  "iterations_per_kernel_variant": 1,
+  "driver_bundle_before": {
+    "run.py": "09eded21042b89d923940b9605c8fbf16cf3aef8d187868fbc0e9ee561d930e9",
+    "fragment_codec.py": "631069facac6192319e6ee3ba2871369f1546edb661db2e17b39e86bde1ce601",
+    "conformance_cases.py": "38e7a7e280af0362c69a499e152c57bd429909da2e81f1d6731efb72853a7021",
+    "PLAN.md": "11bfc73fadd51e63ad00bbb155b8e876a027aaaa3d9c35d749229c8c29d7c56c"
+  },
+  "preparation_sha256": "b9f115c39eaaf449c6bff5ef6dd76614dc67395be93c35cbadab547aad2f3e20",
+  "report_generations": 0,
+  "DB_opens": 0,
+  "model_calls": 0,
+  "actual_product_or_formal_P95_or_15_second_acceptance_claimed": false,
+  "baseline_bytes_retained_during_candidate": true,
+  "byte_equality_validation_outside_kernel_timer": true,
+  "fresh_owner_total_includes_full_type_proof_reference_encoding_projection_and_all_collision_checks": true,
+  "conformance": {
+    "identity": "pure_synthetic_fragment_codec_conformance_not_report_or_latency_test",
+    "complete": true,
+    "cases": [
+      {
+        "case": "actual_three_reference_paths",
+        "mode": "str",
+        "passed": true,
+        "evidence": {
+          "placements": 4,
+          "unique_reference_objects": 1,
+          "three_actual_schema_paths_checked": true
+        }
+      },
+      {
+        "case": "same_row_multiple_serialized_edges",
+        "mode": "str",
+        "passed": true,
+        "evidence": {
+          "shortcut_used": true,
+          "fallback_reason": null,
+          "unique_reference_objects": 1,
+          "expected_replacements": 4,
+          "actual_default_calls": 4,
+          "token_expected": {
+            "0": 4
+          },
+          "token_actual": {
+            "0": 4
+          },
+          "outcome": "bytes"
+        }
+      },
+      {
+        "case": "same_value_different_identity",
+        "mode": "str",
+        "passed": true,
+        "evidence": {
+          "shortcut_used": true,
+          "fallback_reason": null,
+          "unique_reference_objects": 2,
+          "expected_replacements": 4,
+          "actual_default_calls": 4,
+          "token_expected": {
+            "0": 2,
+            "1": 2
+          },
+          "token_actual": {
+            "1": 2,
+            "0": 2
+          },
+          "outcome": "bytes",
+          "equal_inputs_remain_mutably_independent": true
+        }
+      },
+      {
+        "case": "nan_allowed_or_strict_original_error",
+        "mode": "str",
+        "passed": true,
+        "evidence": {
+          "fact": {
+            "shortcut_used": false,
+            "fallback_reason": "strict_nonfinite",
+            "unique_reference_objects": 0,
+            "expected_replacements": 0,
+            "actual_default_calls": 0,
+            "token_expected": null,
+            "token_actual": null,
+            "outcome": "exception",
+            "original_exception_type": "builtins.ValueError",
+            "original_exception_message": "Out of range float values are not JSON compliant"
+          },
+          "member": {
+            "shortcut_used": true,
+            "fallback_reason": null,
+            "unique_reference_objects": 1,
+            "expected_replacements": 4,
+            "actual_default_calls": 4,
+            "token_expected": {
+              "0": 4
+            },
+            "token_actual": {
+              "0": 4
+            },
+            "outcome": "bytes"
+          }
+        }
+      },
+      {
+        "case": "positive_inf_allowed_or_strict_original_error",
+        "mode": "str",
+        "passed": true,
+        "evidence": {
+          "fact": {
+            "shortcut_used": false,
+            "fallback_reason": "strict_nonfinite",
+            "unique_reference_objects": 0,
+            "expected_replacements": 0,
+            "actual_default_calls": 0,
+            "token_expected": null,
+            "token_actual": null,
+            "outcome": "exception",
+            "original_exception_type": "builtins.ValueError",
+            "original_exception_message": "Out of range float values are not JSON compliant"
+          },
+          "member": {
+            "shortcut_used": true,
+            "fallback_reason": null,
+            "unique_reference_objects": 1,
+            "expected_replacements": 4,
+            "actual_default_calls": 4,
+            "token_expected": {
+              "0": 4
+            },
+            "token_actual": {
+              "0": 4
+            },
+            "outcome": "bytes"
+          }
+        }
+      },
+      {
+        "case": "negative_inf_allowed_or_strict_original_error",
+        "mode": "str",
+        "passed": true,
+        "evidence": {
+          "fact": {
+            "shortcut_used": false,
+            "fallback_reason": "strict_nonfinite",
+            "unique_reference_objects": 0,
+            "expected_replacements": 0,
+            "actual_default_calls": 0,
+            "token_expected": null,
+            "token_actual": null,
+            "outcome": "exception",
+            "original_exception_type": "builtins.ValueError",
+            "original_exception_message": "Out of range float values are not JSON compliant"
+          },
+          "member": {
+            "shortcut_used": true,
+            "fallback_reason": null,
+            "unique_reference_objects": 1,
+            "expected_replacements": 4,
+            "actual_default_calls": 4,
+            "token_expected": {
+              "0": 4
+            },
+            "token_actual": {
+              "0": 4
+            },
+            "outcome": "bytes"
+          }
+        }
+      },
+      {
+        "case": "big_integer_preserved",
+        "mode": "str",
+        "passed": true,
+        "evidence": {
+          "fact": {
+            "shortcut_used": true,
+            "fallback_reason": null,
+            "unique_reference_objects": 1,
+            "expected_replacements": 4,
+            "actual_default_calls": 4,
+            "token_expected": {
+              "0": 4
+            },
+            "token_actual": {
+              "0": 4
+            },
+            "outcome": "bytes"
+          },
+          "member": {
+            "shortcut_used": true,
+            "fallback_reason": null,
+            "unique_reference_objects": 1,
+            "expected_replacements": 4,
+            "actual_default_calls": 4,
+            "token_expected": {
+              "0": 4
+            },
+            "token_actual": {
+              "0": 4
+            },
+            "outcome": "bytes"
+          }
+        }
+      },
+      {
+        "case": "negative_zero_preserved",
+        "mode": "str",
+        "passed": true,
+        "evidence": {
+          "fact": {
+            "shortcut_used": true,
+            "fallback_reason": null,
+            "unique_reference_objects": 1,
+            "expected_replacements": 4,
+            "actual_default_calls": 4,
+            "token_expected": {
+              "0": 4
+            },
+            "token_actual": {
+              "0": 4
+            },
+            "outcome": "bytes"
+          },
+          "member": {
+            "shortcut_used": true,
+            "fallback_reason": null,
+            "unique_reference_objects": 1,
+            "expected_replacements": 4,
+            "actual_default_calls": 4,
+            "token_expected": {
+              "0": 4
+            },
+            "token_actual": {
+              "0": 4
+            },
+            "outcome": "bytes"
+          }
+        }
+      },
+      {
+        "case": "nonfinite_outside_reference",
+        "mode": "str",
+        "passed": true,
+        "evidence": {
+          "fact": {
+            "shortcut_used": false,
+            "fallback_reason": "strict_nonfinite",
+            "unique_reference_objects": 0,
+            "expected_replacements": 0,
+            "actual_default_calls": 0,
+            "token_expected": null,
+            "token_actual": null,
+            "outcome": "exception",
+            "original_exception_type": "builtins.ValueError",
+            "original_exception_message": "Out of range float values are not JSON compliant"
+          },
+          "member": {
+            "shortcut_used": true,
+            "fallback_reason": null,
+            "unique_reference_objects": 1,
+            "expected_replacements": 4,
+            "actual_default_calls": 4,
+            "token_expected": {
+              "0": 4
+            },
+            "token_actual": {
+              "0": 4
+            },
+            "outcome": "bytes"
+          }
+        }
+      },
+      {
+        "case": "unicode_and_escaping",
+        "mode": "str",
+        "passed": true,
+        "evidence": {
+          "fact": {
+            "shortcut_used": true,
+            "fallback_reason": null,
+            "unique_reference_objects": 1,
+            "expected_replacements": 4,
+            "actual_default_calls": 4,
+            "token_expected": {
+              "0": 4
+            },
+            "token_actual": {
+              "0": 4
+            },
+            "outcome": "bytes"
+          },
+          "member": {
+            "shortcut_used": true,
+            "fallback_reason": null,
+            "unique_reference_objects": 1,
+            "expected_replacements": 4,
+            "actual_default_calls": 4,
+            "token_expected": {
+              "0": 4
+            },
+            "token_actual": {
+              "0": 4
+            },
+            "outcome": "bytes"
+          }
+        }
+      },
+      {
+        "case": "original_surrogate_error",
+        "mode": "str",
+        "passed": true,
+        "evidence": {
+          "original_unicode_error_preserved": true
+        }
+      },
+      {
+        "case": "legitimate_marker_string_collision",
+        "mode": "str",
+        "passed": true,
+        "evidence": {
+          "fact": {
+            "shortcut_used": false,
+            "fallback_reason": "template_token_collision_or_count_mismatch",
+            "unique_reference_objects": 1,
+            "expected_replacements": 4,
+            "actual_default_calls": 4,
+            "token_expected": {
+              "0": 4
+            },
+            "token_actual": {
+              "0": 4
+            },
+            "outcome": "bytes"
+          },
+          "member": {
+            "shortcut_used": false,
+            "fallback_reason": "template_token_collision_or_count_mismatch",
+            "unique_reference_objects": 1,
+            "expected_replacements": 4,
+            "actual_default_calls": 4,
+            "token_expected": {
+              "0": 4
+            },
+            "token_actual": {
+              "0": 4
+            },
+            "outcome": "bytes"
+          }
+        }
+      },
+      {
+        "case": "legitimate_marker_key_collision",
+        "mode": "str",
+        "passed": true,
+        "evidence": {
+          "fact": {
+            "shortcut_used": false,
+            "fallback_reason": "template_token_collision_or_count_mismatch",
+            "unique_reference_objects": 1,
+            "expected_replacements": 4,
+            "actual_default_calls": 4,
+            "token_expected": {
+              "0": 4
+            },
+            "token_actual": {
+              "0": 4
+            },
+            "outcome": "bytes"
+          },
+          "member": {
+            "shortcut_used": false,
+            "fallback_reason": "template_token_collision_or_count_mismatch",
+            "unique_reference_objects": 1,
+            "expected_replacements": 4,
+            "actual_default_calls": 4,
+            "token_expected": {
+              "0": 4
+            },
+            "token_actual": {
+              "0": 4
+            },
+            "outcome": "bytes"
+          }
+        }
+      },
+      {
+        "case": "reference_fragment_contains_active_token",
+        "mode": "str",
+        "passed": true,
+        "evidence": {
+          "fact": {
+            "shortcut_used": false,
+            "fallback_reason": "reference_fragment_token_collision",
+            "unique_reference_objects": 2,
+            "expected_replacements": 4,
+            "actual_default_calls": 4,
+            "token_expected": {
+              "0": 2,
+              "1": 2
+            },
+            "token_actual": {
+              "1": 2,
+              "0": 2
+            },
+            "outcome": "bytes"
+          },
+          "member": {
+            "shortcut_used": false,
+            "fallback_reason": "reference_fragment_token_collision",
+            "unique_reference_objects": 2,
+            "expected_replacements": 4,
+            "actual_default_calls": 4,
+            "token_expected": {
+              "0": 2,
+              "1": 2
+            },
+            "token_actual": {
+              "1": 2,
+              "0": 2
+            },
+            "outcome": "bytes"
+          }
+        }
+      },
+      {
+        "case": "escaped_marker_text_is_never_corrupted",
+        "mode": "str",
+        "passed": true,
+        "evidence": {
+          "fact": {
+            "shortcut_used": false,
+            "fallback_reason": "template_token_collision_or_count_mismatch",
+            "unique_reference_objects": 1,
+            "expected_replacements": 4,
+            "actual_default_calls": 4,
+            "token_expected": {
+              "0": 4
+            },
+            "token_actual": {
+              "0": 4
+            },
+            "outcome": "bytes"
+          },
+          "member": {
+            "shortcut_used": false,
+            "fallback_reason": "template_token_collision_or_count_mismatch",
+            "unique_reference_objects": 1,
+            "expected_replacements": 4,
+            "actual_default_calls": 4,
+            "token_expected": {
+              "0": 4
+            },
+            "token_actual": {
+              "0": 4
+            },
+            "outcome": "bytes"
+          }
+        }
+      },
+      {
+        "case": "custom_inside_reference_default_call_count",
+        "mode": "str",
+        "passed": true,
+        "evidence": {
+          "fact": {
+            "shortcut_used": false,
+            "fallback_reason": "extension_graph",
+            "unique_reference_objects": 0,
+            "expected_replacements": 0,
+            "actual_default_calls": 0,
+            "token_expected": null,
+            "token_actual": null,
+            "original_and_candidate_hook_calls": 4,
+            "outcome": "bytes"
+          },
+          "member": {
+            "shortcut_used": false,
+            "fallback_reason": "extension_graph",
+            "unique_reference_objects": 0,
+            "expected_replacements": 0,
+            "actual_default_calls": 0,
+            "token_expected": null,
+            "token_actual": null,
+            "original_and_candidate_hook_calls": 0,
+            "outcome": "exception",
+            "original_exception_type": "builtins.TypeError",
+            "original_exception_message": "Object of type RecordedString is not JSON serializable"
+          }
+        }
+      },
+      {
+        "case": "custom_outside_reference_default_call_count",
+        "mode": "str",
+        "passed": true,
+        "evidence": {
+          "fact": {
+            "shortcut_used": false,
+            "fallback_reason": "extension_graph",
+            "unique_reference_objects": 0,
+            "expected_replacements": 0,
+            "actual_default_calls": 0,
+            "token_expected": null,
+            "token_actual": null,
+            "original_and_candidate_hook_calls": 1,
+            "outcome": "bytes"
+          },
+          "member": {
+            "shortcut_used": false,
+            "fallback_reason": "extension_graph",
+            "unique_reference_objects": 0,
+            "expected_replacements": 0,
+            "actual_default_calls": 0,
+            "token_expected": null,
+            "token_actual": null,
+            "original_and_candidate_hook_calls": 0,
+            "outcome": "exception",
+            "original_exception_type": "builtins.TypeError",
+            "original_exception_message": "Object of type RecordedString is not JSON serializable"
+          }
+        }
+      },
+      {
+        "case": "original_default_exception",
+        "mode": "str",
+        "passed": true,
+        "evidence": {
+          "shortcut_used": false,
+          "fallback_reason": "extension_graph",
+          "unique_reference_objects": 0,
+          "expected_replacements": 0,
+          "actual_default_calls": 0,
+          "token_expected": null,
+          "token_actual": null,
+          "original_and_candidate_hook_calls": 1,
+          "outcome": "exception",
+          "original_exception_type": "builtins.RuntimeError",
+          "original_exception_message": "synthetic-original-default-failure"
+        }
+      },
+      {
+        "case": "container_subclass_hooks",
+        "mode": "str",
+        "passed": true,
+        "evidence": {
+          "fact": {
+            "shortcut_used": false,
+            "fallback_reason": "extension_graph",
+            "unique_reference_objects": 0,
+            "expected_replacements": 0,
+            "actual_default_calls": 0,
+            "token_expected": null,
+            "token_actual": null,
+            "original_and_candidate_hook_calls": 1,
+            "outcome": "bytes"
+          },
+          "member": {
+            "shortcut_used": false,
+            "fallback_reason": "extension_graph",
+            "unique_reference_objects": 0,
+            "expected_replacements": 0,
+            "actual_default_calls": 0,
+            "token_expected": null,
+            "token_actual": null,
+            "original_and_candidate_hook_calls": 1,
+            "outcome": "bytes"
+          }
+        }
+      },
+      {
+        "case": "metaclass_comparison_is_never_used_as_type_proof",
+        "mode": "str",
+        "passed": true,
+        "evidence": {
+          "fact": {
+            "shortcut_used": false,
+            "fallback_reason": "extension_graph",
+            "unique_reference_objects": 0,
+            "expected_replacements": 0,
+            "actual_default_calls": 0,
+            "token_expected": null,
+            "token_actual": null,
+            "original_and_candidate_hook_calls": 0,
+            "outcome": "bytes"
+          },
+          "member": {
+            "shortcut_used": false,
+            "fallback_reason": "extension_graph",
+            "unique_reference_objects": 0,
+            "expected_replacements": 0,
+            "actual_default_calls": 0,
+            "token_expected": null,
+            "token_actual": null,
+            "original_and_candidate_hook_calls": 0,
+            "outcome": "exception",
+            "original_exception_type": "builtins.TypeError",
+            "original_exception_message": "Object of type RecordedExtension is not JSON serializable"
+          }
+        }
+      },
+      {
+        "case": "mixed_key_sort_failure",
+        "mode": "str",
+        "passed": true,
+        "evidence": {
+          "original_mixed_key_sort_exception_preserved": true
+        }
+      },
+      {
+        "case": "numeric_key_original_order",
+        "mode": "str",
+        "passed": true,
+        "evidence": {
+          "fact": {
+            "shortcut_used": false,
+            "fallback_reason": "non_string_or_extension_key",
+            "unique_reference_objects": 0,
+            "expected_replacements": 0,
+            "actual_default_calls": 0,
+            "token_expected": null,
+            "token_actual": null,
+            "outcome": "bytes"
+          },
+          "member": {
+            "shortcut_used": false,
+            "fallback_reason": "non_string_or_extension_key",
+            "unique_reference_objects": 0,
+            "expected_replacements": 0,
+            "actual_default_calls": 0,
+            "token_expected": null,
+            "token_actual": null,
+            "outcome": "bytes"
+          }
+        }
+      },
+      {
+        "case": "cycle_original_error",
+        "mode": "str",
+        "passed": true,
+        "evidence": {
+          "original_cycle_exception_preserved": true
+        }
+      },
+      {
+        "case": "metric_and_sleep_hash_projectors",
+        "mode": "str",
+        "passed": true,
+        "evidence": {
+          "metric": {
+            "shortcut_used": true,
+            "fallback_reason": null,
+            "unique_reference_objects": 1,
+            "expected_replacements": 4,
+            "actual_default_calls": 4,
+            "token_expected": {
+              "0": 4
+            },
+            "token_actual": {
+              "0": 4
+            },
+            "outcome": "bytes"
+          },
+          "sleep_hash_input": {
+            "shortcut_used": true,
+            "fallback_reason": null,
+            "unique_reference_objects": 1,
+            "expected_replacements": 4,
+            "actual_default_calls": 4,
+            "token_expected": {
+              "0": 4
+            },
+            "token_actual": {
+              "0": 4
+            },
+            "outcome": "bytes"
+          }
+        }
+      },
+      {
+        "case": "owner_cache_distinguishes_profiles",
+        "mode": "str",
+        "passed": true,
+        "evidence": {
+          "same_owner_distinct_profiles_preserved": true
+        }
+      },
+      {
+        "case": "new_owner_mutation_visibility_and_closed_owner",
+        "mode": "str",
+        "passed": true,
+        "evidence": {
+          "new_owner_reads_new_value": true,
+          "closed_owner_rejected": true,
+          "unsupported_active_owner_concurrent_mutation_not_claimed_safe": true
+        }
+      },
+      {
+        "case": "actual_three_reference_paths",
+        "mode": "bytes",
+        "passed": true,
+        "evidence": {
+          "placements": 4,
+          "unique_reference_objects": 1,
+          "three_actual_schema_paths_checked": true
+        }
+      },
+      {
+        "case": "same_row_multiple_serialized_edges",
+        "mode": "bytes",
+        "passed": true,
+        "evidence": {
+          "shortcut_used": true,
+          "fallback_reason": null,
+          "unique_reference_objects": 1,
+          "expected_replacements": 4,
+          "actual_default_calls": 4,
+          "token_expected": {
+            "0": 4
+          },
+          "token_actual": {
+            "0": 4
+          },
+          "outcome": "bytes"
+        }
+      },
+      {
+        "case": "same_value_different_identity",
+        "mode": "bytes",
+        "passed": true,
+        "evidence": {
+          "shortcut_used": true,
+          "fallback_reason": null,
+          "unique_reference_objects": 2,
+          "expected_replacements": 4,
+          "actual_default_calls": 4,
+          "token_expected": {
+            "0": 2,
+            "1": 2
+          },
+          "token_actual": {
+            "1": 2,
+            "0": 2
+          },
+          "outcome": "bytes",
+          "equal_inputs_remain_mutably_independent": true
+        }
+      },
+      {
+        "case": "nan_allowed_or_strict_original_error",
+        "mode": "bytes",
+        "passed": true,
+        "evidence": {
+          "fact": {
+            "shortcut_used": false,
+            "fallback_reason": "strict_nonfinite",
+            "unique_reference_objects": 0,
+            "expected_replacements": 0,
+            "actual_default_calls": 0,
+            "token_expected": null,
+            "token_actual": null,
+            "outcome": "exception",
+            "original_exception_type": "builtins.ValueError",
+            "original_exception_message": "Out of range float values are not JSON compliant"
+          },
+          "member": {
+            "shortcut_used": true,
+            "fallback_reason": null,
+            "unique_reference_objects": 1,
+            "expected_replacements": 4,
+            "actual_default_calls": 4,
+            "token_expected": {
+              "0": 4
+            },
+            "token_actual": {
+              "0": 4
+            },
+            "outcome": "bytes"
+          }
+        }
+      },
+      {
+        "case": "positive_inf_allowed_or_strict_original_error",
+        "mode": "bytes",
+        "passed": true,
+        "evidence": {
+          "fact": {
+            "shortcut_used": false,
+            "fallback_reason": "strict_nonfinite",
+            "unique_reference_objects": 0,
+            "expected_replacements": 0,
+            "actual_default_calls": 0,
+            "token_expected": null,
+            "token_actual": null,
+            "outcome": "exception",
+            "original_exception_type": "builtins.ValueError",
+            "original_exception_message": "Out of range float values are not JSON compliant"
+          },
+          "member": {
+            "shortcut_used": true,
+            "fallback_reason": null,
+            "unique_reference_objects": 1,
+            "expected_replacements": 4,
+            "actual_default_calls": 4,
+            "token_expected": {
+              "0": 4
+            },
+            "token_actual": {
+              "0": 4
+            },
+            "outcome": "bytes"
+          }
+        }
+      },
+      {
+        "case": "negative_inf_allowed_or_strict_original_error",
+        "mode": "bytes",
+        "passed": true,
+        "evidence": {
+          "fact": {
+            "shortcut_used": false,
+            "fallback_reason": "strict_nonfinite",
+            "unique_reference_objects": 0,
+            "expected_replacements": 0,
+            "actual_default_calls": 0,
+            "token_expected": null,
+            "token_actual": null,
+            "outcome": "exception",
+            "original_exception_type": "builtins.ValueError",
+            "original_exception_message": "Out of range float values are not JSON compliant"
+          },
+          "member": {
+            "shortcut_used": true,
+            "fallback_reason": null,
+            "unique_reference_objects": 1,
+            "expected_replacements": 4,
+            "actual_default_calls": 4,
+            "token_expected": {
+              "0": 4
+            },
+            "token_actual": {
+              "0": 4
+            },
+            "outcome": "bytes"
+          }
+        }
+      },
+      {
+        "case": "big_integer_preserved",
+        "mode": "bytes",
+        "passed": true,
+        "evidence": {
+          "fact": {
+            "shortcut_used": true,
+            "fallback_reason": null,
+            "unique_reference_objects": 1,
+            "expected_replacements": 4,
+            "actual_default_calls": 4,
+            "token_expected": {
+              "0": 4
+            },
+            "token_actual": {
+              "0": 4
+            },
+            "outcome": "bytes"
+          },
+          "member": {
+            "shortcut_used": true,
+            "fallback_reason": null,
+            "unique_reference_objects": 1,
+            "expected_replacements": 4,
+            "actual_default_calls": 4,
+            "token_expected": {
+              "0": 4
+            },
+            "token_actual": {
+              "0": 4
+            },
+            "outcome": "bytes"
+          }
+        }
+      },
+      {
+        "case": "negative_zero_preserved",
+        "mode": "bytes",
+        "passed": true,
+        "evidence": {
+          "fact": {
+            "shortcut_used": true,
+            "fallback_reason": null,
+            "unique_reference_objects": 1,
+            "expected_replacements": 4,
+            "actual_default_calls": 4,
+            "token_expected": {
+              "0": 4
+            },
+            "token_actual": {
+              "0": 4
+            },
+            "outcome": "bytes"
+          },
+          "member": {
+            "shortcut_used": true,
+            "fallback_reason": null,
+            "unique_reference_objects": 1,
+            "expected_replacements": 4,
+            "actual_default_calls": 4,
+            "token_expected": {
+              "0": 4
+            },
+            "token_actual": {
+              "0": 4
+            },
+            "outcome": "bytes"
+          }
+        }
+      },
+      {
+        "case": "nonfinite_outside_reference",
+        "mode": "bytes",
+        "passed": true,
+        "evidence": {
+          "fact": {
+            "shortcut_used": false,
+            "fallback_reason": "strict_nonfinite",
+            "unique_reference_objects": 0,
+            "expected_replacements": 0,
+            "actual_default_calls": 0,
+            "token_expected": null,
+            "token_actual": null,
+            "outcome": "exception",
+            "original_exception_type": "builtins.ValueError",
+            "original_exception_message": "Out of range float values are not JSON compliant"
+          },
+          "member": {
+            "shortcut_used": true,
+            "fallback_reason": null,
+            "unique_reference_objects": 1,
+            "expected_replacements": 4,
+            "actual_default_calls": 4,
+            "token_expected": {
+              "0": 4
+            },
+            "token_actual": {
+              "0": 4
+            },
+            "outcome": "bytes"
+          }
+        }
+      },
+      {
+        "case": "unicode_and_escaping",
+        "mode": "bytes",
+        "passed": true,
+        "evidence": {
+          "fact": {
+            "shortcut_used": true,
+            "fallback_reason": null,
+            "unique_reference_objects": 1,
+            "expected_replacements": 4,
+            "actual_default_calls": 4,
+            "token_expected": {
+              "0": 4
+            },
+            "token_actual": {
+              "0": 4
+            },
+            "outcome": "bytes"
+          },
+          "member": {
+            "shortcut_used": true,
+            "fallback_reason": null,
+            "unique_reference_objects": 1,
+            "expected_replacements": 4,
+            "actual_default_calls": 4,
+            "token_expected": {
+              "0": 4
+            },
+            "token_actual": {
+              "0": 4
+            },
+            "outcome": "bytes"
+          }
+        }
+      },
+      {
+        "case": "original_surrogate_error",
+        "mode": "bytes",
+        "passed": true,
+        "evidence": {
+          "original_unicode_error_preserved": true
+        }
+      },
+      {
+        "case": "legitimate_marker_string_collision",
+        "mode": "bytes",
+        "passed": true,
+        "evidence": {
+          "fact": {
+            "shortcut_used": false,
+            "fallback_reason": "template_token_collision_or_count_mismatch",
+            "unique_reference_objects": 1,
+            "expected_replacements": 4,
+            "actual_default_calls": 4,
+            "token_expected": {
+              "0": 4
+            },
+            "token_actual": {
+              "0": 4
+            },
+            "outcome": "bytes"
+          },
+          "member": {
+            "shortcut_used": false,
+            "fallback_reason": "template_token_collision_or_count_mismatch",
+            "unique_reference_objects": 1,
+            "expected_replacements": 4,
+            "actual_default_calls": 4,
+            "token_expected": {
+              "0": 4
+            },
+            "token_actual": {
+              "0": 4
+            },
+            "outcome": "bytes"
+          }
+        }
+      },
+      {
+        "case": "legitimate_marker_key_collision",
+        "mode": "bytes",
+        "passed": true,
+        "evidence": {
+          "fact": {
+            "shortcut_used": false,
+            "fallback_reason": "template_token_collision_or_count_mismatch",
+            "unique_reference_objects": 1,
+            "expected_replacements": 4,
+            "actual_default_calls": 4,
+            "token_expected": {
+              "0": 4
+            },
+            "token_actual": {
+              "0": 4
+            },
+            "outcome": "bytes"
+          },
+          "member": {
+            "shortcut_used": false,
+            "fallback_reason": "template_token_collision_or_count_mismatch",
+            "unique_reference_objects": 1,
+            "expected_replacements": 4,
+            "actual_default_calls": 4,
+            "token_expected": {
+              "0": 4
+            },
+            "token_actual": {
+              "0": 4
+            },
+            "outcome": "bytes"
+          }
+        }
+      },
+      {
+        "case": "reference_fragment_contains_active_token",
+        "mode": "bytes",
+        "passed": true,
+        "evidence": {
+          "fact": {
+            "shortcut_used": false,
+            "fallback_reason": "reference_fragment_token_collision",
+            "unique_reference_objects": 2,
+            "expected_replacements": 4,
+            "actual_default_calls": 4,
+            "token_expected": {
+              "0": 2,
+              "1": 2
+            },
+            "token_actual": {
+              "1": 2,
+              "0": 2
+            },
+            "outcome": "bytes"
+          },
+          "member": {
+            "shortcut_used": false,
+            "fallback_reason": "reference_fragment_token_collision",
+            "unique_reference_objects": 2,
+            "expected_replacements": 4,
+            "actual_default_calls": 4,
+            "token_expected": {
+              "0": 2,
+              "1": 2
+            },
+            "token_actual": {
+              "1": 2,
+              "0": 2
+            },
+            "outcome": "bytes"
+          }
+        }
+      },
+      {
+        "case": "escaped_marker_text_is_never_corrupted",
+        "mode": "bytes",
+        "passed": true,
+        "evidence": {
+          "fact": {
+            "shortcut_used": false,
+            "fallback_reason": "template_token_collision_or_count_mismatch",
+            "unique_reference_objects": 1,
+            "expected_replacements": 4,
+            "actual_default_calls": 4,
+            "token_expected": {
+              "0": 4
+            },
+            "token_actual": {
+              "0": 4
+            },
+            "outcome": "bytes"
+          },
+          "member": {
+            "shortcut_used": false,
+            "fallback_reason": "template_token_collision_or_count_mismatch",
+            "unique_reference_objects": 1,
+            "expected_replacements": 4,
+            "actual_default_calls": 4,
+            "token_expected": {
+              "0": 4
+            },
+            "token_actual": {
+              "0": 4
+            },
+            "outcome": "bytes"
+          }
+        }
+      },
+      {
+        "case": "custom_inside_reference_default_call_count",
+        "mode": "bytes",
+        "passed": true,
+        "evidence": {
+          "fact": {
+            "shortcut_used": false,
+            "fallback_reason": "extension_graph",
+            "unique_reference_objects": 0,
+            "expected_replacements": 0,
+            "actual_default_calls": 0,
+            "token_expected": null,
+            "token_actual": null,
+            "original_and_candidate_hook_calls": 4,
+            "outcome": "bytes"
+          },
+          "member": {
+            "shortcut_used": false,
+            "fallback_reason": "extension_graph",
+            "unique_reference_objects": 0,
+            "expected_replacements": 0,
+            "actual_default_calls": 0,
+            "token_expected": null,
+            "token_actual": null,
+            "original_and_candidate_hook_calls": 0,
+            "outcome": "exception",
+            "original_exception_type": "builtins.TypeError",
+            "original_exception_message": "Object of type RecordedString is not JSON serializable"
+          }
+        }
+      },
+      {
+        "case": "custom_outside_reference_default_call_count",
+        "mode": "bytes",
+        "passed": true,
+        "evidence": {
+          "fact": {
+            "shortcut_used": false,
+            "fallback_reason": "extension_graph",
+            "unique_reference_objects": 0,
+            "expected_replacements": 0,
+            "actual_default_calls": 0,
+            "token_expected": null,
+            "token_actual": null,
+            "original_and_candidate_hook_calls": 1,
+            "outcome": "bytes"
+          },
+          "member": {
+            "shortcut_used": false,
+            "fallback_reason": "extension_graph",
+            "unique_reference_objects": 0,
+            "expected_replacements": 0,
+            "actual_default_calls": 0,
+            "token_expected": null,
+            "token_actual": null,
+            "original_and_candidate_hook_calls": 0,
+            "outcome": "exception",
+            "original_exception_type": "builtins.TypeError",
+            "original_exception_message": "Object of type RecordedString is not JSON serializable"
+          }
+        }
+      },
+      {
+        "case": "original_default_exception",
+        "mode": "bytes",
+        "passed": true,
+        "evidence": {
+          "shortcut_used": false,
+          "fallback_reason": "extension_graph",
+          "unique_reference_objects": 0,
+          "expected_replacements": 0,
+          "actual_default_calls": 0,
+          "token_expected": null,
+          "token_actual": null,
+          "original_and_candidate_hook_calls": 1,
+          "outcome": "exception",
+          "original_exception_type": "builtins.RuntimeError",
+          "original_exception_message": "synthetic-original-default-failure"
+        }
+      },
+      {
+        "case": "container_subclass_hooks",
+        "mode": "bytes",
+        "passed": true,
+        "evidence": {
+          "fact": {
+            "shortcut_used": false,
+            "fallback_reason": "extension_graph",
+            "unique_reference_objects": 0,
+            "expected_replacements": 0,
+            "actual_default_calls": 0,
+            "token_expected": null,
+            "token_actual": null,
+            "original_and_candidate_hook_calls": 1,
+            "outcome": "bytes"
+          },
+          "member": {
+            "shortcut_used": false,
+            "fallback_reason": "extension_graph",
+            "unique_reference_objects": 0,
+            "expected_replacements": 0,
+            "actual_default_calls": 0,
+            "token_expected": null,
+            "token_actual": null,
+            "original_and_candidate_hook_calls": 1,
+            "outcome": "bytes"
+          }
+        }
+      },
+      {
+        "case": "metaclass_comparison_is_never_used_as_type_proof",
+        "mode": "bytes",
+        "passed": true,
+        "evidence": {
+          "fact": {
+            "shortcut_used": false,
+            "fallback_reason": "extension_graph",
+            "unique_reference_objects": 0,
+            "expected_replacements": 0,
+            "actual_default_calls": 0,
+            "token_expected": null,
+            "token_actual": null,
+            "original_and_candidate_hook_calls": 0,
+            "outcome": "bytes"
+          },
+          "member": {
+            "shortcut_used": false,
+            "fallback_reason": "extension_graph",
+            "unique_reference_objects": 0,
+            "expected_replacements": 0,
+            "actual_default_calls": 0,
+            "token_expected": null,
+            "token_actual": null,
+            "original_and_candidate_hook_calls": 0,
+            "outcome": "exception",
+            "original_exception_type": "builtins.TypeError",
+            "original_exception_message": "Object of type RecordedExtension is not JSON serializable"
+          }
+        }
+      },
+      {
+        "case": "mixed_key_sort_failure",
+        "mode": "bytes",
+        "passed": true,
+        "evidence": {
+          "original_mixed_key_sort_exception_preserved": true
+        }
+      },
+      {
+        "case": "numeric_key_original_order",
+        "mode": "bytes",
+        "passed": true,
+        "evidence": {
+          "fact": {
+            "shortcut_used": false,
+            "fallback_reason": "non_string_or_extension_key",
+            "unique_reference_objects": 0,
+            "expected_replacements": 0,
+            "actual_default_calls": 0,
+            "token_expected": null,
+            "token_actual": null,
+            "outcome": "bytes"
+          },
+          "member": {
+            "shortcut_used": false,
+            "fallback_reason": "non_string_or_extension_key",
+            "unique_reference_objects": 0,
+            "expected_replacements": 0,
+            "actual_default_calls": 0,
+            "token_expected": null,
+            "token_actual": null,
+            "outcome": "bytes"
+          }
+        }
+      },
+      {
+        "case": "cycle_original_error",
+        "mode": "bytes",
+        "passed": true,
+        "evidence": {
+          "original_cycle_exception_preserved": true
+        }
+      },
+      {
+        "case": "metric_and_sleep_hash_projectors",
+        "mode": "bytes",
+        "passed": true,
+        "evidence": {
+          "metric": {
+            "shortcut_used": true,
+            "fallback_reason": null,
+            "unique_reference_objects": 1,
+            "expected_replacements": 4,
+            "actual_default_calls": 4,
+            "token_expected": {
+              "0": 4
+            },
+            "token_actual": {
+              "0": 4
+            },
+            "outcome": "bytes"
+          },
+          "sleep_hash_input": {
+            "shortcut_used": true,
+            "fallback_reason": null,
+            "unique_reference_objects": 1,
+            "expected_replacements": 4,
+            "actual_default_calls": 4,
+            "token_expected": {
+              "0": 4
+            },
+            "token_actual": {
+              "0": 4
+            },
+            "outcome": "bytes"
+          }
+        }
+      },
+      {
+        "case": "owner_cache_distinguishes_profiles",
+        "mode": "bytes",
+        "passed": true,
+        "evidence": {
+          "same_owner_distinct_profiles_preserved": true
+        }
+      },
+      {
+        "case": "new_owner_mutation_visibility_and_closed_owner",
+        "mode": "bytes",
+        "passed": true,
+        "evidence": {
+          "new_owner_reads_new_value": true,
+          "closed_owner_rejected": true,
+          "unsupported_active_owner_concurrent_mutation_not_claimed_safe": true
+        }
+      }
+    ],
+    "expected_cases": 52,
+    "executed_cases": 52,
+    "modes": [
+      "str",
+      "bytes"
+    ],
+    "product_builders_invoked": false,
+    "public_builder_copy_contract_not_executed": true,
+    "active_owner_external_mutation_not_guaranteed": true
+  },
+  "cpu_affinity": [
+    84,
+    85,
+    86,
+    87,
+    88,
+    89
+  ],
+  "fixed_payload_read_digest_and_unpickle_seconds_excluded_from_encoder_kernels": 0.3006059154868126,
+  "driver_bundle_after": {
+    "run.py": "09eded21042b89d923940b9605c8fbf16cf3aef8d187868fbc0e9ee561d930e9",
+    "fragment_codec.py": "631069facac6192319e6ee3ba2871369f1546edb661db2e17b39e86bde1ce601",
+    "conformance_cases.py": "38e7a7e280af0362c69a499e152c57bd429909da2e81f1d6731efb72853a7021",
+    "PLAN.md": "11bfc73fadd51e63ad00bbb155b8e876a027aaaa3d9c35d749229c8c29d7c56c"
+  },
+  "bundle_stable": true,
+  "preparation_stable": true,
+  "child_receipt_stable": true,
+  "schema_source_stable": true,
+  "finished_at": "2026-12-11T12:25:45.805924+00:00"
+}

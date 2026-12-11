@@ -1,0 +1,442 @@
+"""Synthetic correctness cases only; importing this module runs no cases.
+
+No product builders, databases or payloads are imported here. The parent
+driver may call run_conformance() only after its separate release.
+"""
+from fragment_codec import (
+    FACT,
+    MEMBER,
+    FragmentOwner,
+    marker_for_index,
+    project_metric,
+    project_multi,
+    project_sleep_hash_input,
+    standard_bytes,
+)
+
+VERSION = "pretraining-sleep-original-work-set-1.3"
+
+
+def _reference(value=0):
+    return {
+        "baseline_days": 28,
+        "position": "shorter",
+        "daily_points": [{"date": "2026-11-01", "value": 400.0 + value, "n": 1}],
+        "coverage_text": "前28日：有效1日／28日",
+        "limits": [None, True, False, -0.0],
+    }
+
+
+def _fixture(references=None):
+    references = references if references is not None else [_reference()]
+    first = {"record_refs": ["set-a"], "reference": references[0], "reps": 5}
+    second = {"record_refs": ["set-b"], "reference": references[-1], "reps": 6}
+    group = {
+        "series_id": "synthetic-series",
+        "rows": [first, second],
+        # Actual producer schema: these lists contain the rows' original p
+        # objects; reference occurrences must be counted on all three paths.
+        "support": [first],
+        "counterexamples": [second],
+        "groups": {"shorter": {"reps": [5]}, "typical": {"reps": [6]}},
+        "adjacent_changes": [{"reps_difference": 1}],
+        "comparable_training_sessions": [{"session_id": "synthetic-session"}],
+    }
+    metric = {
+        "metric_id": "STR-12",
+        "algorithm_version": "science-global-version-not-sleep-version",
+        "parameter_set_id": VERSION,
+        "cutoff_time": "2026-11-30T16:00:00+00:00",
+        "window": {"start": "2026-11-01T00:00:00+08:00", "end": "2026-12-01T00:00:00+08:00",
+                   "timezone": "Asia/Shanghai", "closure": "[start,end)"},
+        "value": {"version": VERSION, "groups": [group], "summary": ["合成描述"]},
+    }
+    return {"sleep_strength": metric, "sleep_strength_current": None, "ordinary": {"value": 1}}
+
+
+def _row(root):
+    return root["sleep_strength"]["value"]["groups"][0]["rows"][0]
+
+
+def _snapshot(value):
+    """Record plain graph values/identities without calling extension hooks."""
+    rows, seen, pending = [], set(), [value]
+
+    def token(item):
+        kind = type(item)
+        if kind is float:
+            return ("float", item.hex())
+        if kind is str or kind is int or kind is bool or item is None:
+            return (kind.__name__, item)
+        return (kind.__module__, kind.__qualname__, id(item))
+
+    while pending:
+        item = pending.pop()
+        kind = type(item)
+        if (kind is not dict and kind is not list and kind is not tuple) or id(item) in seen:
+            continue
+        seen.add(id(item))
+        if kind is dict:
+            rows.append((id(item), "dict", tuple((token(key), token(child)) for key, child in item.items())))
+            pending.extend(item.values())
+        else:
+            rows.append((id(item), kind.__name__, tuple(token(child) for child in item)))
+            pending.extend(item)
+    return tuple(rows)
+
+
+def _capture(function):
+    try:
+        return ("bytes", function())
+    except Exception as error:
+        return ("exception", type(error).__module__ + "." + type(error).__qualname__, str(error))
+
+
+def _stats_summary(stats):
+    assert type(stats) is dict
+    result = {key: stats.get(key) for key in (
+        "shortcut_used", "fallback_reason", "unique_reference_objects", "expected_replacements",
+        "actual_default_calls", "token_expected", "token_actual")}
+    assert type(result["shortcut_used"]) is bool
+    return result
+
+
+def _compare(root, profile, mode, projector=project_multi, *, shortcut=None, reason=None, counter=None):
+    original = _snapshot(root)
+    if counter is not None:
+        counter["calls"] = 0
+    expected = _capture(lambda: standard_bytes(root, profile))
+    baseline_calls = counter["calls"] if counter is not None else None
+    if counter is not None:
+        counter["calls"] = 0
+    with FragmentOwner(root) as owner:
+        try:
+            encoded, stats = owner.encode(root, profile, projector, mode=mode)
+            actual = ("bytes", encoded)
+        except Exception as error:
+            actual = ("exception", type(error).__module__ + "." + type(error).__qualname__, str(error))
+            stats = owner.last_stats
+        summary = _stats_summary(stats)
+    assert actual == expected, "candidate differs from original bytes or original exception"
+    assert _snapshot(root) == original, "serialization changed original values or aliases"
+    if shortcut is not None:
+        assert summary["shortcut_used"] is shortcut
+    if shortcut is False:
+        assert type(summary["fallback_reason"]) is str and summary["fallback_reason"]
+    if reason is not None:
+        assert summary["fallback_reason"] == reason
+    if summary["shortcut_used"]:
+        assert summary["expected_replacements"] == summary["actual_default_calls"]
+        assert summary["token_expected"] == summary["token_actual"]
+    if counter is not None:
+        assert counter["calls"] == baseline_calls, "candidate changed original default/hook call count"
+        summary["original_and_candidate_hook_calls"] = baseline_calls
+    summary["outcome"] = expected[0]
+    if expected[0] == "exception":
+        summary["original_exception_type"] = expected[1]
+        summary["original_exception_message"] = expected[2]
+    return summary
+
+
+def _plain_aliases(mode):
+    root = _fixture()
+    for profile in (FACT, MEMBER):
+        stats = _compare(root, profile, mode, shortcut=True)
+        assert stats["unique_reference_objects"] == 1
+        assert stats["expected_replacements"] == stats["actual_default_calls"] == 4
+    return {"placements": 4, "unique_reference_objects": 1, "three_actual_schema_paths_checked": True}
+
+
+def _same_row_aliases(mode):
+    root = _fixture()
+    group = root["sleep_strength"]["value"]["groups"][0]
+    row = group["rows"][0]
+    group["rows"], group["support"], group["counterexamples"] = [row, row], [row], [row]
+    stats = _compare(root, FACT, mode, shortcut=True)
+    assert stats["unique_reference_objects"] == 1
+    assert stats["expected_replacements"] == stats["actual_default_calls"] == 4
+    return stats
+
+
+def _equal_different_identity(mode):
+    first, second = _reference(), _reference()
+    assert first == second and first is not second
+    root = _fixture([first, second])
+    stats = _compare(root, MEMBER, mode, shortcut=True)
+    assert stats["unique_reference_objects"] == 2
+    assert stats["expected_replacements"] == stats["actual_default_calls"] == 4
+    first["daily_points"][0]["value"] = 123.0
+    assert second["daily_points"][0]["value"] == 400.0
+    return {**stats, "equal_inputs_remain_mutably_independent": True}
+
+
+def _number_case(mode, value):
+    root = _fixture()
+    _row(root)["reference"]["number"] = value
+    member = _compare(root, MEMBER, mode)
+    if type(value) is float and (value != value or value in (float("inf"), -float("inf"))):
+        fact = _compare(root, FACT, mode, shortcut=False, reason="strict_nonfinite")
+        assert fact["original_exception_type"] == "builtins.ValueError"
+    else:
+        fact = _compare(root, FACT, mode)
+    return {"fact": fact, "member": member}
+
+
+def _outside_nonfinite(mode):
+    root = _fixture()
+    root["outside_multi_reference"] = float("nan")
+    fact = _compare(root, FACT, mode, shortcut=False, reason="strict_nonfinite")
+    assert fact["original_exception_type"] == "builtins.ValueError"
+    return {"fact": fact, "member": _compare(root, MEMBER, mode)}
+
+
+def _unicode(mode):
+    root = _fixture()
+    _row(root)["reference"]["original"] = "中文😀\u2028\n\r\t\\\"/é"
+    root["ordinary"]["原始\\key\""] = "不改转义与Unicode"
+    return {"fact": _compare(root, FACT, mode, shortcut=True),
+            "member": _compare(root, MEMBER, mode, shortcut=True)}
+
+
+def _surrogate(mode):
+    root = _fixture()
+    _row(root)["reference"]["original"] = "\ud800"
+    for profile in (FACT, MEMBER):
+        outcome = _compare(root, profile, mode, shortcut=False)
+        assert outcome["original_exception_type"] == "builtins.UnicodeEncodeError"
+    return {"original_unicode_error_preserved": True}
+
+
+def _collision(mode, kind):
+    root = _fixture()
+    if kind == "string":
+        root["ordinary"]["legitimate"] = marker_for_index(0)
+    elif kind == "key":
+        root[marker_for_index(0)] = "legitimate original key"
+    elif kind == "fragment":
+        first, second = _reference(1), _reference(2)
+        # With two active identities, this contains both possible active
+        # markers, including one belonging to the other reference object.
+        first["legitimate"] = [marker_for_index(0), marker_for_index(1)]
+        root = _fixture([first, second])
+    else:
+        raise AssertionError(kind)
+    return {"fact": _compare(root, FACT, mode, shortcut=False),
+            "member": _compare(root, MEMBER, mode, shortcut=False)}
+
+
+def _escaped_marker_text(mode):
+    root = _fixture()
+    root["ordinary"]["legitimate"] = "literal quote prefix: \"" + marker_for_index(0)
+    # Raw substring matching may conservatively reject this case. It must
+    # still preserve the original bytes; fast-path eligibility is not assumed.
+    return {"fact": _compare(root, FACT, mode), "member": _compare(root, MEMBER, mode)}
+
+
+def _custom_default(mode):
+    counter = {"calls": 0}
+
+    class RecordedString:
+        def __str__(self):
+            counter["calls"] += 1
+            return "original-default-call-" + str(counter["calls"])
+
+    root = _fixture()
+    _row(root)["reference"]["extension"] = RecordedString()
+    fact = _compare(root, FACT, mode, shortcut=False, counter=counter)
+    assert fact["original_and_candidate_hook_calls"] == 4
+    member = _compare(root, MEMBER, mode, shortcut=False, counter=counter)
+    assert member["original_exception_type"] == "builtins.TypeError"
+    assert member["original_and_candidate_hook_calls"] == 0
+    return {"fact": fact, "member": member}
+
+
+def _outside_custom_default(mode):
+    counter = {"calls": 0}
+
+    class RecordedString:
+        def __str__(self):
+            counter["calls"] += 1
+            return "outside-default-" + str(counter["calls"])
+
+    root = _fixture()
+    root["outside_extension"] = RecordedString()
+    fact = _compare(root, FACT, mode, shortcut=False, counter=counter)
+    assert fact["original_and_candidate_hook_calls"] == 1
+    member = _compare(root, MEMBER, mode, shortcut=False, counter=counter)
+    assert member["original_exception_type"] == "builtins.TypeError"
+    return {"fact": fact, "member": member}
+
+
+def _raising_default(mode):
+    counter = {"calls": 0}
+
+    class RecordedFailure:
+        def __str__(self):
+            counter["calls"] += 1
+            raise RuntimeError("synthetic-original-default-failure")
+
+    root = _fixture()
+    _row(root)["reference"]["extension"] = RecordedFailure()
+    stats = _compare(root, FACT, mode, shortcut=False, counter=counter)
+    assert stats["original_exception_type"] == "builtins.RuntimeError"
+    assert stats["original_and_candidate_hook_calls"] == 1
+    return stats
+
+
+def _container_subclass(mode):
+    counter = {"calls": 0}
+
+    class RecordedMapping(dict):
+        def items(self):
+            counter["calls"] += 1
+            return super().items()
+
+    root = _fixture()
+    root["outside_extension"] = RecordedMapping({"original": [1, 2]})
+    return {"fact": _compare(root, FACT, mode, shortcut=False, counter=counter),
+            "member": _compare(root, MEMBER, mode, shortcut=False, counter=counter)}
+
+
+def _metaclass_comparison(mode):
+    counter = {"calls": 0}
+
+    class RecordedMeta(type):
+        def __eq__(cls, other):
+            counter["calls"] += 1
+            return type.__eq__(cls, other)
+
+        __hash__ = type.__hash__
+
+    class RecordedExtension(metaclass=RecordedMeta):
+        def __str__(self):
+            return "original-metaclass-extension"
+
+    root = _fixture()
+    root["outside_extension"] = RecordedExtension()
+    result = {"fact": _compare(root, FACT, mode, shortcut=False, counter=counter),
+              "member": _compare(root, MEMBER, mode, shortcut=False, counter=counter)}
+    assert counter["calls"] == 0
+    return result
+
+
+def _mixed_keys(mode):
+    root = _fixture()
+    _row(root)["reference"]["values"] = {2: "original", "2": "last"}
+    for profile in (FACT, MEMBER):
+        stats = _compare(root, profile, mode, shortcut=False)
+        assert stats["original_exception_type"] == "builtins.TypeError"
+    return {"original_mixed_key_sort_exception_preserved": True}
+
+
+def _numeric_keys(mode):
+    root = _fixture()
+    _row(root)["reference"]["values"] = {2: "two", 10: "ten"}
+    return {"fact": _compare(root, FACT, mode, shortcut=False),
+            "member": _compare(root, MEMBER, mode, shortcut=False)}
+
+
+def _cycle(mode):
+    root = _fixture()
+    reference = _row(root)["reference"]
+    reference["cycle"] = reference
+    for profile in (FACT, MEMBER):
+        stats = _compare(root, profile, mode, shortcut=False)
+        assert stats["original_exception_type"] == "builtins.ValueError"
+        assert "Circular reference" in stats["original_exception_message"]
+    return {"original_cycle_exception_preserved": True}
+
+
+def _projector_profiles(mode):
+    root = _fixture()
+    metric = root["sleep_strength"]
+    metric_result = _compare(metric, MEMBER, mode, projector=project_metric, shortcut=True)
+    sleep_hash_input = [metric["value"]["version"], metric["window"], metric["cutoff_time"], metric["value"]]
+    hash_result = _compare(sleep_hash_input, FACT, mode, projector=project_sleep_hash_input, shortcut=True)
+    assert metric["algorithm_version"] != metric["value"]["version"]
+    assert metric_result["expected_replacements"] == hash_result["expected_replacements"] == 4
+    return {"metric": metric_result, "sleep_hash_input": hash_result}
+
+
+def _profiles_not_mixed(mode):
+    root = _fixture()
+    expected_fact, expected_member = standard_bytes(root, FACT), standard_bytes(root, MEMBER)
+    assert expected_fact != expected_member
+    before = _snapshot(root)
+    with FragmentOwner(root) as owner:
+        first, first_stats = owner.encode(root, FACT, project_multi, mode=mode)
+        first_summary = _stats_summary(first_stats)
+        second, second_stats = owner.encode(root, MEMBER, project_multi, mode=mode)
+        second_summary = _stats_summary(second_stats)
+        assert first == expected_fact and second == expected_member
+        assert first_summary["shortcut_used"] and second_summary["shortcut_used"]
+    assert _snapshot(root) == before
+    return {"same_owner_distinct_profiles_preserved": True}
+
+
+def _new_owner_and_closed_owner(mode):
+    root = _fixture()
+    reference = _row(root)["reference"]
+    before = _snapshot(root)
+    owner = FragmentOwner(root)
+    with owner:
+        first, stats = owner.encode(root, MEMBER, project_multi, mode=mode)
+        assert stats["shortcut_used"] and first == standard_bytes(root, MEMBER)
+    assert _snapshot(root) == before
+    closed = _capture(lambda: owner.encode(root, MEMBER, project_multi, mode=mode))
+    assert closed[0] == "exception" and closed[1] == "builtins.RuntimeError"
+    reference["daily_points"][0]["value"] = 499.0
+    with FragmentOwner(root) as fresh:
+        second, stats = fresh.encode(root, MEMBER, project_multi, mode=mode)
+        assert stats["shortcut_used"] and second == standard_bytes(root, MEMBER)
+    assert second != first and reference["daily_points"][0]["value"] == 499.0
+    return {"new_owner_reads_new_value": True, "closed_owner_rejected": True,
+            "unsupported_active_owner_concurrent_mutation_not_claimed_safe": True}
+
+
+def run_conformance():
+    """Return JSON-safe correctness evidence; contains no benchmark loop."""
+    cases = [
+        ("actual_three_reference_paths", _plain_aliases),
+        ("same_row_multiple_serialized_edges", _same_row_aliases),
+        ("same_value_different_identity", _equal_different_identity),
+        ("nan_allowed_or_strict_original_error", lambda mode: _number_case(mode, float("nan"))),
+        ("positive_inf_allowed_or_strict_original_error", lambda mode: _number_case(mode, float("inf"))),
+        ("negative_inf_allowed_or_strict_original_error", lambda mode: _number_case(mode, -float("inf"))),
+        ("big_integer_preserved", lambda mode: _number_case(mode, 2**100)),
+        ("negative_zero_preserved", lambda mode: _number_case(mode, -0.0)),
+        ("nonfinite_outside_reference", _outside_nonfinite),
+        ("unicode_and_escaping", _unicode),
+        ("original_surrogate_error", _surrogate),
+        ("legitimate_marker_string_collision", lambda mode: _collision(mode, "string")),
+        ("legitimate_marker_key_collision", lambda mode: _collision(mode, "key")),
+        ("reference_fragment_contains_active_token", lambda mode: _collision(mode, "fragment")),
+        ("escaped_marker_text_is_never_corrupted", _escaped_marker_text),
+        ("custom_inside_reference_default_call_count", _custom_default),
+        ("custom_outside_reference_default_call_count", _outside_custom_default),
+        ("original_default_exception", _raising_default),
+        ("container_subclass_hooks", _container_subclass),
+        ("metaclass_comparison_is_never_used_as_type_proof", _metaclass_comparison),
+        ("mixed_key_sort_failure", _mixed_keys),
+        ("numeric_key_original_order", _numeric_keys),
+        ("cycle_original_error", _cycle),
+        ("metric_and_sleep_hash_projectors", _projector_profiles),
+        ("owner_cache_distinguishes_profiles", _profiles_not_mixed),
+        ("new_owner_mutation_visibility_and_closed_owner", _new_owner_and_closed_owner),
+    ]
+    results = []
+    for mode in ("str", "bytes"):
+        for name, function in cases:
+            try:
+                evidence = function(mode)
+                results.append({"case": name, "mode": mode, "passed": True, "evidence": evidence})
+            except Exception as error:
+                results.append({"case": name, "mode": mode, "passed": False,
+                                "error_type": type(error).__module__ + "." + type(error).__qualname__,
+                                "error": str(error)})
+    return {"identity": "pure_synthetic_fragment_codec_conformance_not_report_or_latency_test",
+            "complete": all(row["passed"] for row in results), "cases": results,
+            "expected_cases": len(cases) * 2, "executed_cases": len(results),
+            "modes": ["str", "bytes"], "product_builders_invoked": False,
+            "public_builder_copy_contract_not_executed": True,
+            "active_owner_external_mutation_not_guaranteed": True}
