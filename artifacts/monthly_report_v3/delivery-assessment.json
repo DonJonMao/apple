@@ -151,7 +151,7 @@
     "note": "Historical browser/layout matrices retain their exact UI/report hashes, including54 completed scenario views and36 performance-phase views. Current e450 full09 and serial04 output equivalence are software evidence, not a new browser matrix. Interruptions/locator failures remain; physical Safari is untested."
   },
   "personal_and_declared_target_scale_performance": {
-    "status": "failed_current_serial_worker04_cold25_291_formal_retest_pending",
+    "status": "failed_current_serial_worker04_cold25_291_runtime_experiment19_042_not_integrated_formal_retest_pending",
     "evidence": [
       "candidate-worker-02/receipt.json",
       "candidate-worker-01/receipt.json",
@@ -168,12 +168,16 @@
       "tested-code-11da352.json",
       "performance-reuse-software-02/receipt.json",
       "candidate-worker-04/receipt.json",
-      "freeze-session-software-03/receipt.json"
+      "freeze-session-software-03/receipt.json",
+      "process-feasibility-01/receipt.json",
+      "process-feasibility-01/export-receipt.json",
+      "process-feasibility-01-postreview-01.json",
+      "process-feasibility-01-independent-review-02.json"
     ],
-    "note": "Current e450 source serial04 cold25.2910221815s, two hot0.04209796/0.04101839s; all complete multi/MD/raw/fullKB/audit/source/ledger checks pass and0 model/network attempts. Still exceeds15s; one cold/two hot is not browser P95 or stable gain. Latest formal browser08 belongs to a28 and target cold41.452s failed, with personal-month overlap disclosed. Process experiment is pre-run software review only, not acceptance. Prepare copy/hash began after serial04 finished; full09 may overlap that untimed preparation I/O."
+    "note": "Current e450 source serial04 cold25.2910221815s, two hot0.04209796/0.04101839s; complete multi/MD/raw/fullKB/audit/source/ledger checks pass and0 model/network attempts. Still exceeds15s; one cold/two hot is not browser P95 or stable gain. Same-source process-feasibility-01 runtime-hook experiment cold19.0421525389s, hot0.08949483/0.04399664s, complete multi and MD exactly equal08; source/ledger/authority/raw/KB/audit checks pass and child reaped. Not integrated product; no complete report/questions/readlinks comparison, cancellation/error/authority-change/concurrent-request or actual parent SIGKILL validation. Latest formal browser08 remains a28 target cold41.452s failed; no formal09 measured. Historical preparation overlap disclosure remains."
   },
   "pytest_ruff_and_frontend_checks": {
-    "status": "passed_e450_full09_and_scoped_static_checks_historical_failures_preserved",
+    "status": "passed_e450_full09_and_ruff_incremental_frozen_text_whitespace_failure_preserved",
     "evidence": [
       "pytest-full-07/summary.json",
       "tested-code-e9d7bbe.json",
@@ -190,9 +194,11 @@
       "tested-code-e450528.json",
       "freeze-session-software-03/receipt.json",
       "session-readonly-01/receipt.json",
-      "static-checks-07.json"
+      "static-checks-07.json",
+      "passed-pytest-temp-cleanup-receipt-01.json",
+      "static-checks-08.json"
     ],
-    "note": "Current e450 full09:3833 collected/executed/finished exactly once, no missing/duplicate nodes, unchanged source. Product/tests/tools/app Ruff and source diff checks passed before code push. Frontend runtime evidence keeps prior source identity. static06 separately verifies all871 tracked full08 archive files plus6 generated metadata paths; its initial scope/count assumptions are recorded. Historical frozen-log whitespace failures remain in static04/05; no rewritten transcript or all-history lint pass claimed."
+    "note": "Current e450 full09:3833 collected/executed/finished exactly once, no missing/duplicate nodes, unchanged source. Product/tests/tools/app Ruff and source diff checks passed before code push. Frontend runtime evidence keeps prior source identity. static06 separately verifies all871 tracked full08 archive files plus6 generated metadata paths; its initial scope/count assumptions are recorded. Historical frozen-log whitespace failures remain in static04/05; no rewritten transcript or all-history lint pass claimed. Passed-fixture cleanup removed144 regenerable temp roots only;486 outer evidence files and failed batches were SHA-verified unchanged; not a new test execution. New experiment evidence static08 full staged check failed on five original patch/driver whitespace snapshots; supplementary check excluding only those five passed, original/export hashes retained. Latest Ruff src/tests/tools/app passed and snapshot still equals full09."
   },
   "frozen_history_compatibility": {
     "status": "passed_current_private_isolation_public_compatibility_and_frozen_output_checks",
@@ -219,7 +225,7 @@
     "request_local_copy_and_storage_status": "passed_scoped_software_and_independent_code_review_no_latency_acceptance"
   },
   "local_commits_and_github_push": {
-    "status": "source_11da352_committed_pushed_and_ls_remote_verified_evidence_commit_separate",
+    "status": "source_e450528_committed_pushed_and_ls_remote_verified_evidence_commit_separate",
     "evidence": [
       "tested-code-e9d7bbe.json",
       "implementation-change-map-e9d7bbe.json",

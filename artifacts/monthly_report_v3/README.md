@@ -4,7 +4,7 @@
 
 当前源码检查点 `e450528e733de942cd758253695b21d99b13d597` 已提交、推送并以 `ls-remote` 核对；`pytest-full-09` 为 **3833/3833**，完整节点及源码稳定。见 [`tested-code-e450528.json`](tested-code-e450528.json)。实际 worker04 冷生成 **25.291 秒**，完整 multi／Markdown／raw／完整 KB／审计／源码／账本均核对通过，但仍超过15秒；一冷两热不是正式浏览器p95。M01真实模型仍绑定e9的一次首答及独立审核，AI合同未变，完整矩阵未验证。
 
-私有只读历史会话和detached冻结引用已在e450回归与诊断。独立进程实验仍仅准备／审阅，未计作产品能力或性能通过；所有历史11da／worker03／profile04身份保留。
+私有只读历史会话和detached冻结引用已在e450回归与诊断。独立进程runtime hooks实验已完成一次冷19.042秒、两次缓存热生成；完整multi及Markdown一致，仍超过15秒且未集成产品。它不证明整个report/questions/readlinks对象等价，也未验证并发、取消或失败路径；所有历史11da／worker03／profile04身份保留。
 
 同源码 worker03 一次冷生成 **26.6389188543 秒**、两次热 **0.04262567／0.04058950 秒**，完整 multi／Markdown 与08逐字段／字节相同，输入、全库、审计、源码、账本和0网络核对通过。该工作树随后映射到11da352，原执行HEAD为fdef020；一次观察比worker02低4.806秒，仍超15秒，不是正式浏览器p95或总体稳定收益。profile04唯一一次为39.3809442669仪器秒，只定位热点；原第08批正式浏览器性能目标规模冷生成41.452秒失败保留，未运行final09。
 
@@ -12,6 +12,9 @@
 
 | 工件 | 身份与范围 |
 | --- | --- |
+| [`process-feasibility-01/`](process-feasibility-01/receipt.json)、[`process-feasibility-01-postreview-01.md`](process-feasibility-01-postreview-01.md) | 同e450源码的runtime hooks实验，一冷19.0421525389秒、两热0.08949483/0.04399664秒；三个完整multi及MD精确一致、输入/源码/账本/0网络通过。全局hooks、固定成功路径及未对照的内部对象限制明确保留；不是产品、正式p95或15秒达标。原blocked/修订/harness失败原件及公开投影SHA一并保留。 |
+| [`passed-pytest-temp-cleanup-receipt-01.md`](passed-pytest-temp-cleanup-receipt-01.md) | 精确范围删除144个已通过测试的可再生临时fixture根，实际释放17.846GiB；486份外层证据、失败批次、全部产品/模型/性能DB与08参照保留且SHA复核。 |
+| [`static-checks-08.json`](static-checks-08.json)、[`privacy-review-08.json`](privacy-review-08.json) | 本次工件内容扫描0匹配，源码仍对应full09；全量暂存检查在五个冻结文本的原空白处失败，仅排除这五处文件的补充检查通过，Ruff通过。失败与原字节均保留，不改写成全部静态检查通过。 |
 | [`pytest-full-09/`](pytest-full-09/summary.json)、[`tested-code-e450528.json`](tested-code-e450528.json) | 当前3833/3833，节点exact、源码前后稳定；真实模型依然只是e9单份M01、AI合同不变。 |
 | [`candidate-worker-04/`](candidate-worker-04/receipt.json)、[`freeze-session-software-03/`](freeze-session-software-03/receipt.json)、[`session-readonly-01/`](session-readonly-01/receipt.json) | 当前隔离快照／历史目标私有读通过专项、相邻和全量；冷25.291秒仍失败。完整输出及输入等价，不是正式p95。 |
 | [`implementation-change-map-e450528.json`](implementation-change-map-e450528.json) | 当前源码历史映射，所有旧map保留；路径登记不是验收通过。 |
@@ -98,4 +101,4 @@ PYTHONPATH=src:. .venv/bin/python tools/monthly_report_v3_artifacts.py --invento
 
 Prompt 2.7.1 在e9d7bbe的真实单例及审核（与11da352 AI合同相同，未扩成新检查点矩阵）：[M01 生成报告](compatibility-probe-01/M01-1/month.md)、[独立完整语义审核](compatibility-probe-01-assistant-review/review.md)。已授权的单份探测结束，实际1调用；完整矩阵仍未验证，也未获准继续调用。
 
-当前 e450／full09／worker04 证据新增后的内容检查见 [privacy-review-07.json](privacy-review-07.json)。当前源码已通过3833项；独立进程实验仍需运行前修订和审阅，不计产品验收。
+当前 e450／full09／worker04 证据新增后的内容检查见 [privacy-review-07.json](privacy-review-07.json)。当前源码已通过3833项；新独立进程实验另有公开投影和后审阅，仍不计产品验收。

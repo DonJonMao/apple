@@ -1,0 +1,38 @@
+{
+  "identity": "pure_stdlib_pipe_liveness_harness_not_product_or_performance_execution",
+  "started_at": "2026-12-11T11:21:43.508285+00:00",
+  "complete": false,
+  "cases": [
+    {
+      "case": "eof-after-start",
+      "exit_code": 72,
+      "expected_exit_code": 72,
+      "reaped": true,
+      "stderr_bytes": 0,
+      "parent_pipe_closed": true
+    },
+    {
+      "case": "normal-cleanup",
+      "exit_code": -6,
+      "expected_exit_code": 0,
+      "reaped": true,
+      "stderr_bytes": 303,
+      "parent_pipe_held_until_child_exit": true
+    }
+  ],
+  "product_imports": 0,
+  "database_imports_or_opens": 0,
+  "network_or_model_calls": 0,
+  "actual_product_parent_SIGKILL_tested": false,
+  "race_uses_supervised_pipe_writer_owner_process_not_watchdog_OS_ppid": true,
+  "watchdog_module_sha256": "43350a142a830db78cb80264bd5bd6bf8473dce526f67111bab387b76863b245",
+  "harness_sha256": "91047a0739f3392959097813626c353fc6afe3f1435c03f42d630cd3127ae92b",
+  "child_program_sha256": "72ecad5abafce6fbfef73b16e06723ac08afa22d47bb41e860dfcf4724801bc8",
+  "errors": [
+    {
+      "error_type": "AssertionError"
+    }
+  ],
+  "all_owned_children_reaped": true,
+  "finished_at": "2026-12-11T11:21:44.824407+00:00"
+}

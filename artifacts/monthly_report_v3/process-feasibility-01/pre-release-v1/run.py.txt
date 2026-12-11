@@ -1,0 +1,388 @@
+"""Prepare, then separately run an explicitly hooked process experiment.
+
+RUN requires root's explicit frozen-source release. This modifies in-memory
+execution order; it is not unmodified product or formal browser/P95 evidence.
+CHILD is an internal phase for this driver's own fixed, private fact IPC only.
+"""
+import argparse
+import hashlib
+import json
+import os
+import socket
+import sqlite3
+import subprocess
+import sys
+import traceback
+from contextlib import closing
+from datetime import datetime, timezone
+from pathlib import Path
+from time import perf_counter
+
+ROOT = Path(__file__).resolve().parents[3]
+FOLDER = Path(__file__).resolve().parent
+SOURCE_DB = ROOT / '.local/monthly-report-v3/scale-input/synthetic-two-year-v3-targets.sqlite3'
+SOURCE_KNOWLEDGE = Path('<local-synthetic-path>')
+WORKSPACE = FOLDER / 'workspace'
+DATABASE = WORKSPACE / 'synthetic.sqlite3'
+KNOWLEDGE = WORKSPACE / 'knowledge'
+LEDGER = ROOT / '.local/monthly-report-v3/model-budget.json'
+REFERENCE_ROOT = ROOT / '.local/monthly-report-v3/performance-final08-target-scale-month'
+CUTOFF = '2026-11-30T16:00:00+00:00'
+MONTH = '2026-11'
+EXPECTED_MARKDOWN = '62d8fceb4c1a0f2e8d2b9825b52ce646ff3842dce671998b5c9d52a69a64c16c'
+RAW_TABLES = ('health_sample', 'source_revision', 'strength_session', 'strength_set',
+              'training_event', 'training_session_exercise', 'subjective_log', 'body_measurement', 'workout')
+
+for name in tuple(os.environ):
+    if name.startswith('HEALTHZIP_AI_'):
+        del os.environ[name]
+sys.path[:0] = [str(ROOT), str(ROOT / 'src')]
+
+
+def stamp():
+    return datetime.now(timezone.utc).isoformat()
+
+
+def sha(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def driver_bundle():
+    return {name: sha(FOLDER / name) for name in ('run.py', 'process_hooks.py', 'PLAN.md')}
+
+
+def write(path, value):
+    path.write_text(json.dumps(value, ensure_ascii=False, indent=2, allow_nan=False) + '\n')
+
+
+def readonly(path):
+    return sqlite3.connect(path.resolve().as_uri() + '?mode=ro', uri=True)
+
+
+def table_identity(conn, name, limit=None):
+    if not conn.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?", (name,)).fetchone():
+        return None
+    assert name.replace('_', '').isalnum()
+    digest, count = hashlib.sha256(), 0
+    query = f'SELECT * FROM "{name}" ORDER BY rowid'
+    if limit is not None:
+        query += f' LIMIT {int(limit)}'
+    for row in conn.execute(query):
+        values = [{'blob_hex': value.hex()} if isinstance(value, bytes) else value for value in row]
+        digest.update(json.dumps(values, ensure_ascii=False, separators=(',', ':')).encode())
+        digest.update(b'\n')
+        count += 1
+    return {'rows': count, 'sha256': digest.hexdigest()}
+
+
+def raw_identity(path):
+    with closing(readonly(path)) as conn:
+        return {name: table_identity(conn, name) for name in RAW_TABLES}
+
+
+def knowledge_identity(root):
+    from healthzip.knowledge.revisions import TABLES
+    result = {}
+    for kind, names in TABLES.items():
+        with closing(readonly(root / (kind + '.sqlite3'))) as conn:
+            result[kind] = {name: table_identity(conn, name) for name in names}
+    return result
+
+
+def audit_identity(root, limit=None):
+    with closing(readonly(root / 'sources.sqlite3')) as conn:
+        return table_identity(conn, 'metric_retrieval_audit', limit)
+
+
+def clone(source, target):
+    with closing(readonly(source)) as original:
+        with closing(sqlite3.connect(target)) as copied:
+            original.backup(copied)
+
+
+def reference_identity(database, report_id):
+    # Read frozen outer/reading bytes through SQL only; no product computation.
+    with closing(readonly(database)) as conn:
+        row = conn.execute('SELECT payload_json,markdown FROM joint_period_report WHERE report_id=?',
+                           (report_id,)).fetchone()
+        assert row is not None
+        reading = conn.execute('SELECT payload_json FROM report_content_object WHERE object_id=?',
+                               (json.loads(row[0])['reading_ref'],)).fetchone()[0]
+        value = json.loads(reading)
+        return {'cutoff_time': value['cutoff_time'], 'report_month': value['report_month'],
+                'outer_and_reading_sha256': hashlib.sha256(('\n'.join((*row, reading))).encode()).hexdigest(),
+                'markdown_bytes': len(row[1].encode()),
+                'markdown_sha256': hashlib.sha256(row[1].encode()).hexdigest()}
+
+
+def prepare():
+    assert not WORKSPACE.exists() and not (FOLDER / 'preparation.json').exists()
+    WORKSPACE.mkdir()
+    KNOWLEDGE.mkdir()
+    started = stamp()
+    with closing(readonly(SOURCE_DB)) as conn:
+        assert conn.execute('SELECT file_sha256 FROM import_batch').fetchall() == [('synthetic-personal-two-years-27112026',)]
+    clone(SOURCE_DB, DATABASE)
+    for name in ('sources.sqlite3', 'theories.sqlite3'):
+        clone(SOURCE_KNOWLEDGE / name, KNOWLEDGE / name)
+    original_raw, copied_raw = raw_identity(SOURCE_DB), raw_identity(DATABASE)
+    original_knowledge = knowledge_identity(SOURCE_KNOWLEDGE)
+    copied_knowledge = knowledge_identity(KNOWLEDGE)
+    assert original_raw == copied_raw and original_knowledge == copied_knowledge
+    generation = json.loads((REFERENCE_ROOT / 'generation.json').read_text())
+    summary = json.loads((REFERENCE_ROOT / 'summary.json').read_text())
+    reference_database = Path(summary['retained_synthetic_workspace']) / '.local/healthzip.sqlite3'
+    reference_id = generation['distinct_new_report_ids'][0]
+    identity = reference_identity(reference_database, reference_id)
+    assert identity['cutoff_time'] == CUTOFF and identity['report_month'] == MONTH
+    assert identity['markdown_sha256'] == EXPECTED_MARKDOWN and identity['markdown_bytes'] == 519752
+    value = {'synthetic_only': True, 'identity': 'complete_input_copy_preparation_no_product_execution',
+             'started_at': started, 'finished_at': stamp(), 'product_generation_started': False,
+             'original_database': str(SOURCE_DB), 'original_knowledge': str(SOURCE_KNOWLEDGE),
+             'workspace': str(WORKSPACE), 'original_raw': original_raw, 'copied_raw': copied_raw,
+             'original_knowledge_authority': original_knowledge, 'copied_knowledge_authority': copied_knowledge,
+             'original_audit': audit_identity(SOURCE_KNOWLEDGE), 'copied_audit': audit_identity(KNOWLEDGE),
+             'reference_database': str(reference_database), 'reference_report_id': reference_id,
+             'reference_frozen_identity': identity, 'script_sha256': sha(Path(__file__)),
+             'driver_bundle': driver_bundle(), 'plan': str(FOLDER / 'PLAN.md'),
+             'experiment_only_no_child_started': True}
+    with closing(readonly(DATABASE)) as conn:
+        exists = conn.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='joint_period_report'").fetchone()
+        value['initial_frozen_reports'] = (conn.execute('SELECT count(*) FROM joint_period_report').fetchone()[0]
+                                           if exists else 0)
+    write(FOLDER / 'preparation.json', value)
+    print(json.dumps({'preparation_complete': True, 'product_generation_started': False,
+                      'health_points': copied_raw['health_sample']['rows'], 'sets': copied_raw['strength_set']['rows'],
+                      'sources': copied_knowledge['sources']['source']['rows'],
+                      'spans': copied_knowledge['sources']['span']['rows'], 'reference_actual_UTC_cutoff': CUTOFF}), flush=True)
+
+
+def recursive_diff(actual, expected, path='$', output=None):
+    output = [] if output is None else output
+    if type(actual) is not type(expected):
+        output.append({'path': path, 'kind': 'type', 'actual': type(actual).__name__, 'expected': type(expected).__name__})
+    elif isinstance(actual, dict):
+        for key in sorted(actual.keys() | expected.keys(), key=str):
+            if key not in actual or key not in expected:
+                output.append({'path': path + '.' + str(key), 'kind': 'key',
+                               'actual_present': key in actual, 'expected_present': key in expected})
+            else:
+                recursive_diff(actual[key], expected[key], path + '.' + str(key), output)
+    elif isinstance(actual, (list, tuple)):
+        if len(actual) != len(expected):
+            output.append({'path': path, 'kind': 'length', 'actual': len(actual), 'expected': len(expected)})
+        for index, (left, right) in enumerate(zip(actual, expected)):
+            recursive_diff(left, right, f'{path}[{index}]', output)
+    elif actual != expected:
+        output.append({'path': path, 'kind': 'value', 'actual': actual, 'expected': expected})
+    return output
+
+
+def read_frozen(database, report_id):
+    from healthzip.db.repository import Repository
+    from healthzip.workflows.period_report import load_report
+    from healthzip.workflows.report_objects import read_multi_period
+    # Use the normal frozen readers on a strictly read-only connection. No
+    # migration, reanalysis, status refresh, or model request is possible here.
+    repo = Repository.__new__(Repository)
+    repo.path, repo.conn = database.resolve(), readonly(database)
+    repo.conn.row_factory = sqlite3.Row
+    try:
+        report = load_report(repo, report_id)
+        return read_multi_period(repo, report), report['markdown'].encode()
+    finally:
+        repo.conn.close()
+
+
+def run():
+    assert (FOLDER / 'preparation.json').is_file() and not (FOLDER / 'receipt.json').exists()
+    from healthzip.ai import muscle_judgment
+    from healthzip.analytics.cache import clear
+    from healthzip.db.repository import Repository
+    from healthzip.science.contracts import canonical_hash
+    from healthzip.workflows.period_report import create_report
+    from tools.monthly_pytest_shards import snapshot
+    from tools.monthly_report_v3_acceptance import source_tree_digest
+    preparation = json.loads((FOLDER / 'preparation.json').read_text())
+    assert preparation['driver_bundle'] == driver_bundle()
+    code_before = snapshot(ROOT)
+    head = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip()
+    driver = sha(Path(__file__))
+    ledger = sha(LEDGER)
+    result = {'synthetic_only': True, 'identity': 'one_cold_two_warm_runtime_hook_process_feasibility_experiment_not_unmodified_product_or_formal_P95',
+              'started_at': stamp(), 'head_before': head, 'source_before_sha256': code_before['sha256'],
+              'src_python_sha256_before': source_tree_digest(), 'driver_sha256_before': driver,
+              'ledger_sha256_before': ledger, 'cpu_affinity': sorted(os.sched_getaffinity(0)),
+              'host_load_before': os.getloadavg(), 'cutoff_time': CUTOFF, 'report_month': MONTH,
+              'timezone': 'Asia/Shanghai', 'selection_context': {}, 'selected_plan': None,
+              'model_endpoint_environment_removed': True, 'model_transport_attempts': 0, 'network_attempts': 0,
+              'instrumentation': 'explicit runtime process and question-order hooks; perf_counter; no cProfile',
+              'experimental_runtime_hooks': True, 'unmodified_product_performance_claimed': False,
+              'original_progress_labels_do_not_measure_serial_phase_costs': True,
+              'child_spawn_count': 0, 'driver_bundle_before': driver_bundle(),
+              'clock': 'before Repository construction through create_report return, including all new hook/child imports, spawn, IPC, validation and joins',
+              'timing_excludes': ['input copying', 'input fingerprints', 'cache clear', 'frozen readback', 'output comparisons', 'post-run audits'],
+              'OS_page_cache_cleared': False, 'input_preparation_read_all_tables': True,
+              'large_knowledge_prehash_immediately_before_timing': False, 'samples': [], 'errors': [],
+              'sampling_complete': False, 'equivalence_complete': False, 'complete': False,
+              'old_performance08_samples_or_failures_replaced': False,
+              'old_cprofile_current02_failure_replaced': False}
+    receipt = FOLDER / 'receipt.json'
+    write(receipt, result)
+    def deny_network(*unused, **ignored):
+        result['network_attempts'] += 1
+        raise RuntimeError('diagnostic_network_forbidden')
+    def deny_model(*unused, **ignored):
+        result['model_transport_attempts'] += 1
+        raise RuntimeError('diagnostic_model_transport_forbidden')
+    socket.socket.connect = deny_network
+    socket.socket.connect_ex = deny_network
+    socket.socket.sendto = deny_network
+    socket.create_connection = deny_network
+    socket.getaddrinfo = deny_network
+    muscle_judgment._send = deny_model
+    clear()
+    try:
+        for label in ('cold', 'warm-01', 'warm-02'):
+            sample = {'kind': label, 'request_id': 'process-feasibility-01:' + label, 'stages': []}
+            started = perf_counter()
+            from process_hooks import ProcessExperiment
+            experiment = ProcessExperiment(sys.modules[__name__], sample, result, started, code_before['sha256'], ledger)
+            experiment.event('runtime_hooks_imported')
+            def progress(stage):
+                sample['stages'].append({'stage': stage, 'seconds': perf_counter() - started})
+                experiment.progress(stage)
+            repo = None
+            try:
+                repo = Repository(DATABASE)
+                with experiment.install(repo):
+                    report = create_report(repo, {'cutoff_time': CUTOFF, 'timezone': 'Asia/Shanghai', 'selection_context': {}},
+                        period='month', report_month=MONTH, knowledge_root=KNOWLEDGE,
+                        request_id=sample['request_id'], progress=progress, judgment_request=None)
+                    # Successful child wait/IPC/source-scope closure already
+                    # completed inside the real create_report call.
+                    returned_seconds = perf_counter() - started
+                sample.update(seconds=returned_seconds, report_id=report['report_id'], completed=True)
+            except Exception as exc:
+                sample.update(seconds=perf_counter() - started, completed=False, error_type=type(exc).__name__)
+                raise
+            finally:
+                if repo is not None:
+                    repo.close()
+                result['samples'].append(sample)
+                write(receipt, result)
+            print(json.dumps({'sample': label, 'seconds': sample['seconds'], 'completed': True}), flush=True)
+        assert result['child_spawn_count'] == 1
+        result['sampling_complete'] = True
+        reference_database = Path(preparation['reference_database'])
+        reference_id = preparation['reference_report_id']
+        expected_multi, expected_markdown = read_frozen(reference_database, reference_id)
+        result['reference_report_id'] = reference_id
+        result['reference_full_multi_sha256'] = canonical_hash(expected_multi)
+        result['reference_markdown_sha256'] = hashlib.sha256(expected_markdown).hexdigest()
+        result['reference_frozen_identity_unchanged'] = (reference_identity(reference_database, reference_id)
+                                                       == preparation['reference_frozen_identity'])
+        if not result['reference_frozen_identity_unchanged']:
+            result['errors'].append({'check': 'reference_frozen_identity_unchanged'})
+        comparisons = []
+        for sample in result['samples']:
+            multi, markdown = read_frozen(DATABASE, sample['report_id'])
+            differences = recursive_diff(multi, expected_multi)
+            comparison = {'sample': sample['kind'], 'report_id': sample['report_id'],
+                          'full_multi_exactly_equal': not differences, 'difference_count': len(differences),
+                          'full_multi_sha256': canonical_hash(multi), 'markdown_bytes': len(markdown),
+                          'markdown_sha256': hashlib.sha256(markdown).hexdigest(),
+                          'markdown_bytes_exactly_equal': markdown == expected_markdown,
+                          'fields_ignored_in_full_multi_comparison': []}
+            (FOLDER / (sample['kind'] + '-month.md')).write_bytes(markdown)
+            if differences:
+                filename = sample['kind'] + '-full-multi-differences.json'
+                write(FOLDER / filename, {'synthetic_only': True, 'sample': sample['kind'], 'differences': differences})
+                comparison['differences_file'] = filename
+                result['errors'].append({'check': 'full_multi_exactly_equal', 'sample': sample['kind']})
+            if markdown != expected_markdown:
+                result['errors'].append({'check': 'markdown_bytes_exactly_equal', 'sample': sample['kind']})
+            comparisons.append(comparison)
+        result['output_comparisons'] = comparisons
+        result['equivalence_complete'] = all(item['full_multi_exactly_equal'] and item['markdown_bytes_exactly_equal']
+                                             for item in comparisons)
+        ids = [sample['report_id'] for sample in result['samples']]
+        result['three_distinct_new_report_ids'] = len(set(ids)) == 3
+        with closing(readonly(DATABASE)) as conn:
+            result['new_report_count'] = conn.execute('SELECT count(*) FROM joint_period_report').fetchone()[0] - preparation['initial_frozen_reports']
+        if not result['three_distinct_new_report_ids'] or result['new_report_count'] != 3:
+            result['errors'].append({'check': 'three_explicit_requests_create_three_reports'})
+    except Exception as exc:
+        result['errors'].append({'phase': 'generation_or_equivalence', 'error_type': type(exc).__name__,
+                                 'frames': [{'file': item.filename, 'line': item.lineno, 'name': item.name}
+                                            for item in traceback.extract_tb(exc.__traceback__)]})
+    finally:
+        # All large integrity work follows all timed calls, even after failure.
+        checks = {}
+        for name, compute in (
+            ('original_raw_unchanged', lambda: raw_identity(SOURCE_DB) == preparation['original_raw']),
+            ('copied_raw_unchanged', lambda: raw_identity(DATABASE) == preparation['copied_raw']),
+            ('original_knowledge_authority_unchanged', lambda: knowledge_identity(SOURCE_KNOWLEDGE) == preparation['original_knowledge_authority']),
+            ('copied_knowledge_authority_unchanged', lambda: knowledge_identity(KNOWLEDGE) == preparation['copied_knowledge_authority']),
+            ('original_audit_unchanged', lambda: audit_identity(SOURCE_KNOWLEDGE) == preparation['original_audit']),
+            ('copied_audit_prefix_unchanged', lambda: audit_identity(KNOWLEDGE, preparation['copied_audit']['rows']) == preparation['copied_audit']),
+        ):
+            try:
+                checks[name] = compute()
+            except Exception as exc:
+                checks[name] = False
+                result['errors'].append({'check': name, 'error_type': type(exc).__name__})
+        result['input_integrity_checks'] = checks
+        result['copied_audit_after'] = audit_identity(KNOWLEDGE)
+        result['copied_audit_entries_added'] = (result['copied_audit_after']['rows']
+                                               - preparation['copied_audit']['rows'])
+        result['source_after_sha256'] = snapshot(ROOT)['sha256']
+        result['src_python_sha256_after'] = source_tree_digest()
+        result['head_after'] = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip()
+        result['driver_sha256_after'] = sha(Path(__file__))
+        result['ledger_sha256_after'] = sha(LEDGER)
+        result['code_head_driver_stable'] = (result['source_after_sha256'] == code_before['sha256']
+            and result['head_after'] == head and result['driver_sha256_after'] == driver)
+        result['ledger_stable'] = result['ledger_sha256_after'] == ledger
+        result['driver_bundle_after'] = driver_bundle()
+        result['driver_bundle_stable'] = result['driver_bundle_before'] == result['driver_bundle_after']
+        result['all_runtime_hooks_restored'] = all(sample.get('process_experiment', {}).get('hooks_restored', False)
+                                                  for sample in result['samples'])
+        result['zero_network_and_model_attempts'] = result['network_attempts'] == result['model_transport_attempts'] == 0
+        for name, passed in {**checks, 'code_head_driver_stable': result['code_head_driver_stable'],
+                             'ledger_stable': result['ledger_stable'],
+                             'driver_bundle_stable': result['driver_bundle_stable'],
+                             'all_runtime_hooks_restored': result['all_runtime_hooks_restored'],
+                             'zero_network_and_model_attempts': result['zero_network_and_model_attempts']}.items():
+            if not passed:
+                result['errors'].append({'check': name})
+        result['finished_at'] = stamp()
+        result['host_load_after'] = os.getloadavg()
+        result['complete'] = result['sampling_complete'] and result['equivalence_complete'] and not result['errors']
+        write(receipt, result)
+    print(json.dumps({'diagnostic_complete': result['complete'], 'samples': len(result['samples']),
+                      'exact_complete_multi_and_markdown_equivalence': result['equivalence_complete'],
+                      'errors': len(result['errors']), 'no_formal_p95_claim': True}), flush=True)
+    if not result['complete']:
+        raise SystemExit(1)
+
+
+parser = argparse.ArgumentParser()
+parser.add_argument('phase', choices=('prepare', 'run', 'child'))
+arguments = parser.parse_args()
+if arguments.phase == 'prepare':
+    prepare()
+elif arguments.phase == 'run':
+    run()
+else:
+    try:
+        from process_hooks import child
+        child(sys.modules[__name__])
+    except BaseException as error:
+        # Avoid raw exception messages, stderr, environment or command lines.
+        write(FOLDER / 'private-ipc/child-phase-exit.json', {
+            'error_type': type(error).__name__,
+            'frames': [{'file': frame.filename, 'line': frame.lineno, 'name': frame.name}
+                       for frame in traceback.extract_tb(error.__traceback__)]})
+        raise SystemExit(1)
+

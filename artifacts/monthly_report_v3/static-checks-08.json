@@ -1,0 +1,27 @@
+{
+  "synthetic_only": true,
+  "identity": "incremental_experiment_evidence_static_check_preserving_original_whitespace_not_all_history_pass",
+  "recorded_at": "2026-12-11T11:50:43.791701+00:00",
+  "code_checkpoint": "e450528e733de942cd758253695b21d99b13d597",
+  "head_during_check": "4f03f7429be1c48bfbc5e32bd02889ab77bbfd54",
+  "complete_source_snapshot_sha256": "81b4c6736b3b6c6c1a30f094e1adb1280a893906f27df802bcd46c3c045ad2e7",
+  "matches_pytest_full09": true,
+  "pytest_not_reexecuted_for_evidence_only_change": true,
+  "ruff_scope": "src tests tools app.py",
+  "ruff_result": "All checks passed",
+  "full_current_staged_diff_check_returncode": 2,
+  "full_current_staged_diff_check_passed": false,
+  "full_current_staged_diff_check_output": "artifacts/monthly_report_v3/process-feasibility-01/diff-from-pre-release-v1-02.patch.txt:4: trailing whitespace.\n+ \nartifacts/monthly_report_v3/process-feasibility-01/diff-from-pre-release-v1-02.patch.txt:5: trailing whitespace.\n+ \nartifacts/monthly_report_v3/process-feasibility-01/diff-from-pre-release-v1-02.patch.txt:32: trailing whitespace.\n+ \nartifacts/monthly_report_v3/process-feasibility-01/diff-from-pre-release-v1-02.patch.txt:33: trailing whitespace.\n+ \nartifacts/monthly_report_v3/process-feasibility-01/diff-from-pre-release-v1-02.patch.txt:134: trailing whitespace.\n+ \nartifacts/monthly_report_v3/process-feasibility-01/diff-from-pre-release-v1-02.patch.txt:135: trailing whitespace.\n+ \nartifacts/monthly_report_v3/process-feasibility-01/diff-from-pre-release-v1-02.patch.txt:139: trailing whitespace.\n+ \nartifacts/monthly_report_v3/process-feasibility-01/diff-from-pre-release-v1-02.patch.txt:140: trailing whitespace.\n+ \nartifacts/monthly_report_v3/process-feasibility-01/diff-from-pre-release-v1-02.patch.txt:150: trailing whitespace.\n+ \nartifacts/monthly_report_v3/process-feasibility-01/diff-from-pre-release-v1-02.patch.txt:189: trailing whitespace.\n+ \nartifacts/monthly_report_v3/process-feasibility-01/diff-from-pre-release-v1-02.patch.txt:190: trailing whitespace.\n+ \nartifacts/monthly_report_v3/process-feasibility-01/diff-from-pre-release-v1-02.patch.txt:195: trailing whitespace.\n+ \nartifacts/monthly_report_v3/process-feasibility-01/diff-from-pre-release-v1-02.patch.txt:211: trailing whitespace.\n+ \nartifacts/monthly_report_v3/process-feasibility-01/diff-from-pre-release-v1-02.patch.txt:239: trailing whitespace.\n+ \nartifacts/monthly_report_v3/process-feasibility-01/diff-from-pre-release-v1-02.patch.txt:271: trailing whitespace.\n+ \nartifacts/monthly_report_v3/process-feasibility-01/diff-from-pre-release-v1-02.patch.txt:308: trailing whitespace.\n+ \nartifacts/monthly_report_v3/process-feasibility-01/diff-from-pre-release-v1-02.patch.txt:318: trailing whitespace.\n+ \nartifacts/monthly_report_v3/process-feasibility-01/diff-from-worker03.patch.txt:17: trailing whitespace.\n+ \nartifacts/monthly_report_v3/process-feasibility-01/diff-from-worker03.patch.txt:24: trailing whitespace.\n+ \nartifacts/monthly_report_v3/process-feasibility-01/diff-from-worker03.patch.txt:25: trailing whitespace.\n+ \nartifacts/monthly_report_v3/process-feasibility-01/diff-from-worker03.patch.txt:39: trailing whitespace.\n+ \nartifacts/monthly_report_v3/process-feasibility-01/diff-from-worker03.patch.txt:132: trailing whitespace.\n+ \nartifacts/monthly_report_v3/process-feasibility-01/diff-from-worker03.patch.txt:133: trailing whitespace.\n+ \nartifacts/monthly_report_v3/process-feasibility-01/pre-release-v1/diff-from-worker03.patch.txt:17: trailing whitespace.\n+ \nartifacts/monthly_report_v3/process-feasibility-01/pre-release-v1/diff-from-worker03.patch.txt:24: trailing whitespace.\n+ \nartifacts/monthly_report_v3/process-feasibility-01/pre-release-v1/diff-from-worker03.patch.txt:25: trailing whitespace.\n+ \nartifacts/monthly_report_v3/process-feasibility-01/pre-release-v1/diff-from-worker03.patch.txt:39: trailing whitespace.\n+ \nartifacts/monthly_report_v3/process-feasibility-01/pre-release-v1/diff-from-worker03.patch.txt:132: trailing whitespace.\n+ \nartifacts/monthly_report_v3/process-feasibility-01/pre-release-v1/diff-from-worker03.patch.txt:133: trailing whitespace.\n+ \nartifacts/monthly_report_v3/process-feasibility-01/pre-release-v1/run.py.txt:388: new blank line at EOF.\nartifacts/monthly_report_v3/process-feasibility-01/run.py.txt:425: new blank line at EOF.\n",
+  "exact_frozen_snapshots_excluded_for_supplementary_check": [
+    "artifacts/monthly_report_v3/process-feasibility-01/diff-from-pre-release-v1-02.patch.txt",
+    "artifacts/monthly_report_v3/process-feasibility-01/diff-from-worker03.patch.txt",
+    "artifacts/monthly_report_v3/process-feasibility-01/pre-release-v1/diff-from-worker03.patch.txt",
+    "artifacts/monthly_report_v3/process-feasibility-01/pre-release-v1/run.py.txt",
+    "artifacts/monthly_report_v3/process-feasibility-01/run.py.txt"
+  ],
+  "supplementary_scoped_check_returncode": 0,
+  "supplementary_scoped_check_passed": true,
+  "product_source_test_tool_paths_staged": [],
+  "original_frozen_bytes_rewritten": false,
+  "scope_note": "Three patch text snapshots retain their literal context blank lines and two original driver text snapshots retain an extra EOF blank. Entire incremental check therefore failed. Only these five exact text snapshots are excluded from the supplementary check; source and all remaining evidence/docs pass. Public export receipt records original and projected hashes. Older static04/05/06 failures remain unchanged."
+}

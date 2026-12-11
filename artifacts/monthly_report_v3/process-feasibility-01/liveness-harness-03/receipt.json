@@ -1,0 +1,44 @@
+{
+  "identity": "pure_stdlib_pipe_liveness_harness_not_product_or_performance_execution",
+  "started_at": "2026-12-11T11:22:39.444930+00:00",
+  "complete": true,
+  "cases": [
+    {
+      "case": "eof-after-start",
+      "exit_code": 72,
+      "expected_exit_code": 72,
+      "reaped": true,
+      "stderr_bytes": 0,
+      "parent_pipe_closed": true
+    },
+    {
+      "case": "normal-cleanup",
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "reaped": true,
+      "stderr_bytes": 0,
+      "parent_pipe_held_until_child_exit": true
+    },
+    {
+      "case": "owner-exited-before-watchdog",
+      "exit_code": 72,
+      "expected_exit_code": 72,
+      "reaped": true,
+      "stderr_bytes": 0,
+      "writer_owner_exit_code": 0,
+      "owner_exited_before_gate": true,
+      "seconds_after_owner_exit": 0.00024025142192840576
+    }
+  ],
+  "product_imports": 0,
+  "database_imports_or_opens": 0,
+  "network_or_model_calls": 0,
+  "actual_product_parent_SIGKILL_tested": false,
+  "race_uses_supervised_pipe_writer_owner_process_not_watchdog_OS_ppid": true,
+  "watchdog_module_sha256": "39c3bfa6b9668e389834ed11b8517383c2107f8fff32c3e1d8ba75bc541ccdcc",
+  "harness_sha256": "0719c7f6f211dd60568f5fac5b81928162032909d1996844ab2b9aaa6942c976",
+  "child_program_sha256": "72ecad5abafce6fbfef73b16e06723ac08afa22d47bb41e860dfcf4724801bc8",
+  "errors": [],
+  "all_owned_children_reaped": true,
+  "finished_at": "2026-12-11T11:22:39.657829+00:00"
+}

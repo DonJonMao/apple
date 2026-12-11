@@ -1,0 +1,120 @@
+{
+  "synthetic_only": true,
+  "identity": "independent_readonly_postreview_of_runtime_process_feasibility_not_model_or_formal_performance_acceptance",
+  "reviewer_task": "/root/final_audit",
+  "reviewed_at": "2026-12-11T11:45:38.283618+00:00",
+  "experiment_head": "4f03f7429be1c48bfbc5e32bd02889ab77bbfd54",
+  "experiment_source_snapshot_sha256": "81b4c6736b3b6c6c1a30f094e1adb1280a893906f27df802bcd46c3c045ad2e7",
+  "result": "recorded_fixed_case_experiment_supported_with_integration_gaps",
+  "direct_runtime_hook_integration_ready": false,
+  "worth_a_request_isolated_product_candidate": true,
+  "latency_target_met": false,
+  "formal_p95_established": false,
+  "scope": "Read only run.py, process_hooks.py, parent_liveness.py, parent/child receipts, request metadata, amendment and liveness receipts. Hash existing payload and Markdown bytes without deserializing or executing the driver.",
+  "independent_consistency_checks": {
+    "child_receipt_embedded_exact": true,
+    "child_nonce_matches_request": true,
+    "driver_bundle_matches_current_files": true,
+    "child_payload_size_matches": true,
+    "child_payload_sha_matches": true,
+    "child_before_after_authority_equals_request": true,
+    "child_source_and_ledger_match_parent": true,
+    "all_markdown_files_match_recorded_hash_and_size": true
+  },
+  "supported_observations": {
+    "cold_seconds": 19.042152538895607,
+    "warm_seconds": [
+      0.08949483186006546,
+      0.04399663954973221
+    ],
+    "samples": 3,
+    "cold_samples": 1,
+    "child_spawns": 1,
+    "warm_samples_with_child": 0,
+    "timing_includes": "Before Repository construction and first hooks import through create_report plus install exit, cleanup waits and hook restoration. Interpreter startup, process join, IPC and guards are on this sample clock.",
+    "timing_excludes": [
+      "Repository close after the sample timestamp",
+      "input copying and fingerprints",
+      "initial cache clear",
+      "frozen readback and output comparisons",
+      "post-run integrity scans and receipt writes"
+    ],
+    "cold_definition": "Application cache cleared; OS page cache not cleared, preparation read all input tables. Fixed six-CPU affinity and recorded host load; no matched paired counterfactual is established by this one run.",
+    "child_function_seconds_is_not_total_process_latency": 11.009654380381107,
+    "parent_questions_observed_interval_seconds": 5.716301314532757,
+    "join_wait_payload_digest_deserialization_validation_interval_seconds": 2.7703910395503044,
+    "child_validated_to_sample_completion_seconds": 6.339102864265442,
+    "recorded_full_multi_and_markdown_equivalence": true,
+    "full_multi_sha256": "00048f6cf7399e98b2ed67a36fc5dc81cc27adc3e21fa2a95c12daf9bd6bb141",
+    "markdown_sha256": "62d8fceb4c1a0f2e8d2b9825b52ce646ff3842dce671998b5c9d52a69a64c16c",
+    "equivalence_scope": "Complete multi_period values and complete Markdown for this fixed input. This is not a comparison of every frozen outer/report/question/reading object.",
+    "normal_success_child_reaped": true,
+    "driver_restored": true,
+    "source_head_driver_and_ledger_stable": true,
+    "network_and_model_guards": "Parent sockets/model transport patched; child removes model endpoint environment and installs socket/model deny hooks before product work. Child zero counters are also required at join.",
+    "child_database_scope": "Fixed three SQLite paths, mode=ro, query_only and authorizer write-denial. Authority uses fresh independent read-only connections outside transactions before/after work.",
+    "parent_writes_are_expected": "Three new frozen reports and nine copied knowledge audit entries; zero child write attempts is not a claim that the whole parent execution is read-only.",
+    "input_integrity_recorded": {
+      "original_raw_unchanged": true,
+      "copied_raw_unchanged": true,
+      "original_knowledge_authority_unchanged": true,
+      "copied_knowledge_authority_unchanged": true,
+      "original_audit_unchanged": true,
+      "copied_audit_prefix_unchanged": true
+    },
+    "actual_product_parent_SIGKILL_tested": false,
+    "liveness_harness_scope": "Stdlib pipe EOF after watchdog start, normal disarm, and pipe-writer-owner exit before watchdog starts. This is not actual product parent SIGKILL or an OS absolute no-orphan guarantee."
+  },
+  "key_gaps": [
+    {
+      "id": "P1",
+      "severity": "blocks_direct_integration",
+      "finding": "Runtime hooks replace module-level functions for an entire interpreter. A second Streamlit request could enter these wrappers with another repo/current/root and fail assertions or touch the experiment source scope. The successful isolated script does not establish concurrent request isolation.",
+      "required_for_candidate": "Implement an explicit request-owned internal orchestration path with no global monkeypatch; bind cancellation and resource ownership to that request."
+    },
+    {
+      "id": "P2",
+      "severity": "integration_validation_needed",
+      "finding": "Only the successful computing child was exercised in the actual report experiment. Static timeout/terminate/kill, digest mismatch, source/authority rejection and cleanup branches were not executed here. The separate liveness harness does not exercise the product computing child or actual parent SIGKILL.",
+      "required_for_candidate": "Offline fault tests for child crash, timeout/cancellation, partial/corrupt/oversized IPC and concurrent authority changes; verify both cleanup and no partial publication while retaining the final transactional authority guard."
+    },
+    {
+      "id": "P3",
+      "severity": "equivalence_scope_limit",
+      "finding": "run.py compares full multi_period and Markdown. It verifies the old reference outer/reading bytes remain unchanged, but does not compare the new complete report/question/evidence/reading/finding-link objects against serial generation. Matching text alone cannot establish all those structured bindings.",
+      "required_for_candidate": "Compare full relevant frozen semantic objects and lazy read/download/followup behavior, retaining legitimate new request/report identities and recording exactly which identity fields differ."
+    },
+    {
+      "id": "P4",
+      "severity": "scope_limit",
+      "finding": "The driver asserts one month, Shanghai timezone, empty source/selection context, no current selected plan and no model request. The source/permission/owner checks support that actual case; other scopes and interleavings remain untested.",
+      "required_for_candidate": "Exercise different cutoffs, filters, timezones, selected plans, independent simultaneous requests, source permission/revision changes and cache-hit paths without transporting live connections or owner objects."
+    },
+    {
+      "id": "P5",
+      "severity": "performance_not_met",
+      "finding": "19.042 seconds exceeds 15 seconds. The two warm samples reuse cached content and spawn no child; one cold plus two warm samples is not formal p95. Source stability does not mean unmodified runtime execution because the hooks intentionally change ordering.",
+      "required_for_candidate": "After code and correctness review, measure the integrated unmodified candidate using the existing full benchmark protocol. Do not splice this timing into historical formal samples or claim a causal percentage gain from unmatched runs."
+    }
+  ],
+  "recommendation": "The fixed-case overlap and exact multi/Markdown result justify considering a small request-isolated candidate. Do not merge the runtime hooks or claim the 15-second target. Keep the current authority, owner lifetime, bounded private IPC and deterministic child cleanup design; establish concurrent/failure correctness and full structured output equivalence before a new formal candidate measurement.",
+  "reviewer_actions": {
+    "product_or_driver_execution": 0,
+    "new_performance_runs": 0,
+    "model_calls": 0,
+    "network_calls": 0,
+    "product_src_tests_tools_edits": 0,
+    "existing_evidence_edits": 0
+  },
+  "evidence_sha256": {
+    "receipt.json": "63632182cb3c6c051a04861158da1451d65743e9841b82ae72d26a5f48a877b6",
+    "run.py": "40a6d55fc7674f81feae3d5ebf86a4b8b15c82a31816ad4e68b670f68e1fb35a",
+    "process_hooks.py": "7ea9b0f1c39d91bb7f96b36b6d7365e8fe8d349ab06bc9558e2b0c0b00819b23",
+    "parent_liveness.py": "39c3bfa6b9668e389834ed11b8517383c2107f8fff32c3e1d8ba75bc541ccdcc",
+    "private-ipc/request.json": "46f9d0305e2aee6b21a22065b4dad547da035edc19e735bd77db5a591c254442",
+    "private-ipc/child-receipt.json": "6fab16024bfdd59407c732d807f0efea8ebc528eedfe6c0364e3c9e5082d31ab",
+    "preparation-driver-amendment-02.json": "f6e1b0def51b8b59f6c92be96a4b851c357e69f5ecaa7d7611a7bdf6ec553636",
+    "driver-review-02.json": "2e6762914672d515fae5ec388d3df2f6276d7ce7703226204ebc20b8a19c407d",
+    "liveness-harness-03/receipt.json": "58a2cb26a9f9a09de9259f5fe0cedb2e0a5f5d68192a7b5d01cc0f0e1fb9e6ca"
+  }
+}

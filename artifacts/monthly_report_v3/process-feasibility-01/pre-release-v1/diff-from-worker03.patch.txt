@@ -1,0 +1,154 @@
+--- .local/monthly-report-v3/candidate-worker-03/run.py
++++ .local/monthly-report-v3/process-feasibility-01/run.py
+@@ -1,7 +1,8 @@
+-"""Prepare, then separately run one cold and two hot diagnostic report requests.
+-
+-The run phase requires root's explicit source/HEAD freeze. It is not a formal
+-browser latency sample and never computes a p95 from its two warm requests.
++"""Prepare, then separately run an explicitly hooked process experiment.
++
++RUN requires root's explicit frozen-source release. This modifies in-memory
++execution order; it is not unmodified product or formal browser/P95 evidence.
++CHILD is an internal phase for this driver's own fixed, private fact IPC only.
+ """
+ import argparse
+ import hashlib
+@@ -44,6 +45,10 @@
+ 
+ def sha(path):
+     return hashlib.sha256(path.read_bytes()).hexdigest()
++
++
++def driver_bundle():
++    return {name: sha(FOLDER / name) for name in ('run.py', 'process_hooks.py', 'PLAN.md')}
+ 
+ 
+ def write(path, value):
+@@ -138,7 +143,9 @@
+              'original_knowledge_authority': original_knowledge, 'copied_knowledge_authority': copied_knowledge,
+              'original_audit': audit_identity(SOURCE_KNOWLEDGE), 'copied_audit': audit_identity(KNOWLEDGE),
+              'reference_database': str(reference_database), 'reference_report_id': reference_id,
+-             'reference_frozen_identity': identity, 'script_sha256': sha(Path(__file__))}
++             'reference_frozen_identity': identity, 'script_sha256': sha(Path(__file__)),
++             'driver_bundle': driver_bundle(), 'plan': str(FOLDER / 'PLAN.md'),
++             'experiment_only_no_child_started': True}
+     with closing(readonly(DATABASE)) as conn:
+         exists = conn.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='joint_period_report'").fetchone()
+         value['initial_frozen_reports'] = (conn.execute('SELECT count(*) FROM joint_period_report').fetchone()[0]
+@@ -189,27 +196,31 @@
+ 
+ def run():
+     assert (FOLDER / 'preparation.json').is_file() and not (FOLDER / 'receipt.json').exists()
+-    from tools.monthly_pytest_shards import snapshot
+-    from tools.monthly_report_v3_acceptance import source_tree_digest
++    from healthzip.ai import muscle_judgment
+     from healthzip.analytics.cache import clear
+     from healthzip.db.repository import Repository
+     from healthzip.science.contracts import canonical_hash
+     from healthzip.workflows.period_report import create_report
+-    from healthzip.ai import muscle_judgment
++    from tools.monthly_pytest_shards import snapshot
++    from tools.monthly_report_v3_acceptance import source_tree_digest
+     preparation = json.loads((FOLDER / 'preparation.json').read_text())
++    assert preparation['driver_bundle'] == driver_bundle()
+     code_before = snapshot(ROOT)
+     head = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip()
+     driver = sha(Path(__file__))
+     ledger = sha(LEDGER)
+-    result = {'synthetic_only': True, 'identity': 'one_cold_two_warm_nonprofile_worker_diagnostic_not_formal_browser_P95',
++    result = {'synthetic_only': True, 'identity': 'one_cold_two_warm_runtime_hook_process_feasibility_experiment_not_unmodified_product_or_formal_P95',
+               'started_at': stamp(), 'head_before': head, 'source_before_sha256': code_before['sha256'],
+               'src_python_sha256_before': source_tree_digest(), 'driver_sha256_before': driver,
+               'ledger_sha256_before': ledger, 'cpu_affinity': sorted(os.sched_getaffinity(0)),
+               'host_load_before': os.getloadavg(), 'cutoff_time': CUTOFF, 'report_month': MONTH,
+               'timezone': 'Asia/Shanghai', 'selection_context': {}, 'selected_plan': None,
+               'model_endpoint_environment_removed': True, 'model_transport_attempts': 0, 'network_attempts': 0,
+-              'instrumentation': 'perf_counter and in-memory progress labels only; no cProfile',
+-              'clock': 'before Repository construction through create_report return; same report_jobs worker boundary as08',
++              'instrumentation': 'explicit runtime process and question-order hooks; perf_counter; no cProfile',
++              'experimental_runtime_hooks': True, 'unmodified_product_performance_claimed': False,
++              'original_progress_labels_do_not_measure_serial_phase_costs': True,
++              'child_spawn_count': 0, 'driver_bundle_before': driver_bundle(),
++              'clock': 'before Repository construction through create_report return, including all new hook/child imports, spawn, IPC, validation and joins',
+               'timing_excludes': ['input copying', 'input fingerprints', 'cache clear', 'frozen readback', 'output comparisons', 'post-run audits'],
+               'OS_page_cache_cleared': False, 'input_preparation_read_all_tables': True,
+               'large_knowledge_prehash_immediately_before_timing': False, 'samples': [], 'errors': [],
+@@ -233,17 +244,25 @@
+     clear()
+     try:
+         for label in ('cold', 'warm-01', 'warm-02'):
+-            sample = {'kind': label, 'request_id': 'candidate-worker-03:' + label, 'stages': []}
++            sample = {'kind': label, 'request_id': 'process-feasibility-01:' + label, 'stages': []}
+             started = perf_counter()
++            from process_hooks import ProcessExperiment
++            experiment = ProcessExperiment(sys.modules[__name__], sample, result, started, code_before['sha256'], ledger)
++            experiment.event('runtime_hooks_imported')
+             def progress(stage):
+                 sample['stages'].append({'stage': stage, 'seconds': perf_counter() - started})
++                experiment.progress(stage)
+             repo = None
+             try:
+                 repo = Repository(DATABASE)
+-                report = create_report(repo, {'cutoff_time': CUTOFF, 'timezone': 'Asia/Shanghai', 'selection_context': {}},
+-                    period='month', report_month=MONTH, knowledge_root=KNOWLEDGE,
+-                    request_id=sample['request_id'], progress=progress, judgment_request=None)
+-                sample.update(seconds=perf_counter() - started, report_id=report['report_id'], completed=True)
++                with experiment.install(repo):
++                    report = create_report(repo, {'cutoff_time': CUTOFF, 'timezone': 'Asia/Shanghai', 'selection_context': {}},
++                        period='month', report_month=MONTH, knowledge_root=KNOWLEDGE,
++                        request_id=sample['request_id'], progress=progress, judgment_request=None)
++                    # Successful child wait/IPC/source-scope closure already
++                    # completed inside the real create_report call.
++                    returned_seconds = perf_counter() - started
++                sample.update(seconds=returned_seconds, report_id=report['report_id'], completed=True)
+             except Exception as exc:
+                 sample.update(seconds=perf_counter() - started, completed=False, error_type=type(exc).__name__)
+                 raise
+@@ -253,6 +272,7 @@
+                 result['samples'].append(sample)
+                 write(receipt, result)
+             print(json.dumps({'sample': label, 'seconds': sample['seconds'], 'completed': True}), flush=True)
++        assert result['child_spawn_count'] == 1
+         result['sampling_complete'] = True
+         reference_database = Path(preparation['reference_database'])
+         reference_id = preparation['reference_report_id']
+@@ -324,9 +344,15 @@
+         result['code_head_driver_stable'] = (result['source_after_sha256'] == code_before['sha256']
+             and result['head_after'] == head and result['driver_sha256_after'] == driver)
+         result['ledger_stable'] = result['ledger_sha256_after'] == ledger
++        result['driver_bundle_after'] = driver_bundle()
++        result['driver_bundle_stable'] = result['driver_bundle_before'] == result['driver_bundle_after']
++        result['all_runtime_hooks_restored'] = all(sample.get('process_experiment', {}).get('hooks_restored', False)
++                                                  for sample in result['samples'])
+         result['zero_network_and_model_attempts'] = result['network_attempts'] == result['model_transport_attempts'] == 0
+         for name, passed in {**checks, 'code_head_driver_stable': result['code_head_driver_stable'],
+                              'ledger_stable': result['ledger_stable'],
++                             'driver_bundle_stable': result['driver_bundle_stable'],
++                             'all_runtime_hooks_restored': result['all_runtime_hooks_restored'],
+                              'zero_network_and_model_attempts': result['zero_network_and_model_attempts']}.items():
+             if not passed:
+                 result['errors'].append({'check': name})
+@@ -342,6 +368,21 @@
+ 
+ 
+ parser = argparse.ArgumentParser()
+-parser.add_argument('phase', choices=('prepare', 'run'))
++parser.add_argument('phase', choices=('prepare', 'run', 'child'))
+ arguments = parser.parse_args()
+-prepare() if arguments.phase == 'prepare' else run()
++if arguments.phase == 'prepare':
++    prepare()
++elif arguments.phase == 'run':
++    run()
++else:
++    try:
++        from process_hooks import child
++        child(sys.modules[__name__])
++    except BaseException as error:
++        # Avoid raw exception messages, stderr, environment or command lines.
++        write(FOLDER / 'private-ipc/child-phase-exit.json', {
++            'error_type': type(error).__name__,
++            'frames': [{'file': frame.filename, 'line': frame.lineno, 'name': frame.name}
++                       for frame in traceback.extract_tb(error.__traceback__)]})
++        raise SystemExit(1)
++

@@ -6,7 +6,7 @@
 
 当前已提交并推送的软件检查点为 `e450528e733de942cd758253695b21d99b13d597`，已以 `ls-remote` 核对远端相同，分支为 [`feat/healthzip-monthly-v3`](https://github.com/DonJonMao/apple/tree/feat/healthzip-monthly-v3)。`pytest-full-09` 为 **3833/3833** 通过，完整节点集合核对收集、执行、结束恰好一次，源码、测试、工具及配置前后稳定。源码 SHA 为 `53201e05f3e8edb6b9014b327c375e37f4e1bb0e81bb5594d0e809af4da205de`，完整测试快照为 `81b4c6736b3b6c6c1a30f094e1adb1280a893906f27df802bcd46c3c045ad2e7`，见 [`tested-code-e450528.json`](../artifacts/monthly_report_v3/tested-code-e450528.json)。私有冻结快照和报告内历史会话复用已通过目标、相邻、合并及完整回归；同输入 worker04 冷生成 **25.291 秒**，完整输出和输入审计通过，但仍未满足 15 秒。真实模型仍仅有 e9 检查点 M01 的一次首答及独立语义通过，AI 合同未改，当前完整矩阵未验证。
 
-以下各历史检查点的测试和测量保留原身份。另一个独立进程并行实验仍在运行前审阅，不是已交付产品能力，也未计作性能通过；不会用实验 runtime hooks 的结果替换未修改产品的正式计时。
+以下各历史检查点的测试和测量保留原身份。独立进程并行实验已完成一次冷生成和两次缓存热生成，冷值 **19.042 秒**；它使用 runtime hooks，尚未集成产品，仍超过15秒，不替换未修改产品的正式计时。完整 multi 与 Markdown 精确一致的范围及并发、取消等未验证边界见下文。
 
 当前逐文件变更见 [`implementation-change-map-e450528.json`](../artifacts/monthly_report_v3/implementation-change-map-e450528.json)，上一检查点 [`11da352` 映射](../artifacts/monthly_report_v3/implementation-change-map-11da352.json) 和 [`implementation-change-map-e9d7bbe.json`](../artifacts/monthly_report_v3/implementation-change-map-e9d7bbe.json)。历史 `b1eef16` 映射保留在 [`implementation-change-map-b1eef16.json`](../artifacts/monthly_report_v3/implementation-change-map-b1eef16.json)：相对原基线 168 个代码、测试、夹具及工具路径，相对上游 `76fed69` 为 156 个，相对 `a28e4cc` 为 62 个；这些数量只属于该历史检查点。原 `a28e4cc` 映射也保留在 `implementation-change-map.json`。事实计算集中于 analytics 与 workflows，模型契约和发布校验位于 ai，阅读与冻结链路位于 report 相关模块，设置交互位于 [review_page.py](../src/healthzip/ui/review_page.py)，任务作用域在 [report_jobs.py](../src/healthzip/ui/report_jobs.py)。
 
@@ -140,6 +140,18 @@ Prompt 2.7.0 把现有方向、比较范围和置信度的依赖加入 JSON Sche
 
 `candidate-worker-04` 实际一次冷生成 **25.2910221815 秒**，两热 **0.04209796／0.04101839 秒**。三个完整 multi 逐字段与 08 相同，Markdown 均为 519,752 字节且逐字节相同；原／副本 raw、完整 KB 权威表和审计前缀未变，源码、HEAD 和模型账本在运行中稳定，网络／模型尝试均 0。该轮实际运行的 HEAD 是 `11da352` 加后来提交为 e450 的同一工作树，测试／提交映射独立保留。其单冷观察比 worker03 低约 1.348 秒，不能解释为稳定收益或正式浏览器 p95；15 秒仍失败。见 [`candidate-worker-04/receipt.json`](../artifacts/monthly_report_v3/candidate-worker-04/receipt.json)。独立进程实验的复制／全表 hash 在 worker04 完全结束后才启动；本轮后续完整回归可能与 prepare I/O 重叠，不属于性能计时。
 
+### 同源码的独立进程可行性实验 01
+
+固定目标输入、字面 UTC 截止、上海时区、2026-11、空选择及无计划下，实验让独立只读 Python 子进程计算多期／日历事实，父进程保留本期事实、真实问题证据、判断、渲染及原最终事务门禁。实际仅运行一次，冷 **19.0421525389 秒**，缓存热 **0.08949483／0.04399664 秒**；热路径均未启动子进程。计时包含新增守卫、子进程回收及 hook 恢复，比原服务返回边界额外包含实验收尾。见 [`process-feasibility-01/receipt.json`](../artifacts/monthly_report_v3/process-feasibility-01/receipt.json)。
+
+三份完整 multi 无忽略字段、逐值等于08，Markdown均为519,752字节且逐字节相同；原／副本 raw、完整KB权威、审计前缀、源码、HEAD及模型账本核对通过。仅一个实际子进程，正常退出已回收；父子网络／模型尝试均0，子进程SQLite写尝试0，父进程正常保存三份报告并追加九条副本知识审计。**未逐项比较整个冻结 report、questions及阅读链接对象**，因此不把上述两项等价扩大为所有内部对象等价。
+
+这次父进程真实问题计算为5.716秒；子进程等待／读取／摘要核对合计1.387秒，随后反序列化和图校验1.383秒；保存进度到实验完成仍需5.543秒。进度标签受执行顺序改变影响，不能按相邻标签计算原串行各阶段成本，也不能把一冷两热称为正式浏览器p95或稳定收益。
+
+独立后审阅仅认可固定输入成功路径的实验结论。脚本全局替换函数，不能直接用于并发产品请求；子进程失败、取消、并发资料变更及真实产品父进程SIGKILL均未执行验证。运行前修订和原blocked审阅、BufferedReader watchdog正常退出-6的失败以及raw-fd harness后续72／0／72结果均保留；小型harness不等于真实产品父进程终止验证。见 [`process-feasibility-01-postreview-01.md`](../artifacts/monthly_report_v3/process-feasibility-01-postreview-01.md)。当前产品仍为e450串行实现，15秒和当前完整模型矩阵两项验收未完成。
+
+为恢复本机空间，另经精确范围核对删除144个已通过测试的可再生临时fixture根，实际释放17.846GiB。全部失败批次、486份外层验收文件、源快照、日志、节点、模型／性能／事实数据库及08参照保留并复核SHA；未修改产品或测试结论。见 [`passed-pytest-temp-cleanup-receipt-01.md`](../artifacts/monthly_report_v3/passed-pytest-temp-cleanup-receipt-01.md)。
+
 ## 软件回归与页面事实
 
 历史实现 `21ccc0b` 的全量 `pytest-full-03` 为 3624/3624 通过。生成页修复后的历史 `a28e4cc` 全量 `pytest-full-04` 为 **3629/3629 通过**，完整节点集合逐项核对收集、执行、结束恰好一次，源码、测试、工具及关键配置前后散列一致。提交后的工作树快照与各自测试快照完全相同，映射证据分别见 `tested-code-21ccc0b.json` 和 `tested-code-a28e4cc.json`。
@@ -157,6 +169,8 @@ Prompt 2.7.0 把现有方向、比较范围和置信度的依赖加入 JSON Sche
 本次 `e9d7bbe` 证据提交的完整暂存检查另发现 `pytest-full-05/worker-04/pytest.txt` 中 3 处历史失败日志空白；它是本次新增的单个冻结记录，不是先前 04 批四份日志的 9 处。原字节保留，完整暂存检查因此失败；仅排除这一精确文件后，本次其余暂存文档和工件检查通过，产品候选源码未暂存。见 [`static-checks-05.json`](../artifacts/monthly_report_v3/static-checks-05.json)。
 
 对已提交 `11da352` 另以 Git archive 核对：full08 的 877 个快照路径中，871 个已跟踪源码／测试／工具／配置逐文件 SHA 全部匹配；另 6 个是未跟踪的 editable-install egg-info 生成元数据，独立核对也与测试时相同，不进入提交。初次把全部 877 个都视为 Git 路径的额外断言失败及修正范围保留于 [`static-checks-06.json`](../artifacts/monthly_report_v3/static-checks-06.json)。该额外检查不授予当时后续候选回归结论；后续e450另有3833项完整回归及worker04证据。
+
+本次实验工件增量的全量暂存差异检查在三个原patch文本的空白上下文行、两个原driver文本的末尾空行处失败；共五个精确快照保留原导出字节及SHA。只排除这五个文件后的补充检查通过，产品／测试／工具Ruff通过，完整源码快照仍与full09相同；没有因此重跑或改记pytest。详见 [`static-checks-08.json`](../artifacts/monthly_report_v3/static-checks-08.json)，不能把补充检查称为本次全部暂存文件无空白问题。
 
 功能浏览器共两套各 10 页：历史正式模型冻结报告与该次事实报告各覆盖 M01、M04、M06、M07、M08 的 1440／390 px；首条发现、无横溢出、原组 ID/修订、完整轨迹、完整附录和下载、只读账本均通过。主矩阵 UI 源码为 `4886703c…`，冻结模型报告来自 `486851f`；修复后的额外 20 页关键表检查源码为 `433bb959…`，直接核对浏览器收到的 Arrow 数据：默认和仅展开为 0 行，显式读取后完整 18 行且逐值相同。各批次身份单独记录，不混称同一个源码散列。
 

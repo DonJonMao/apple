@@ -1,0 +1,407 @@
+"""Explicit local experiment hooks; never imported by product source."""
+import hashlib
+import io
+import json
+import os
+import pickle
+import socket
+import sqlite3
+import subprocess
+import sys
+import traceback
+import uuid
+from contextlib import contextmanager
+from pathlib import Path
+from time import perf_counter
+from urllib.parse import unquote, urlsplit
+
+PAYLOAD_LIMIT = 256 * 1024 * 1024
+CHILD_TIMEOUT = 120
+HOOKS = [
+    'period_report._assemble_for_freeze: capture exact validated scope and authority',
+    'first original fact progress: start one separate interpreter',
+    'multi_period._build_multi_period_for_freeze: real parent questions then child join',
+    'period_report.period_questions: verify and reuse same parent list once',
+    'reports.report_question_sources: retain same live source scope until original exit',
+]
+
+
+def plain(value):
+    return json.loads(json.dumps(value, ensure_ascii=False, sort_keys=True, allow_nan=False))
+
+
+def json_fact_graph(value):
+    """Reject extensions/cycles without invoking pickle hooks or JSON coercion."""
+    active, complete = set(), set()
+    stack = [(iter((value,)), None)]
+    containers = 0
+    while stack:
+        children, parent = stack[-1]
+        try:
+            item = next(children)
+        except StopIteration:
+            stack.pop()
+            if parent is not None:
+                active.remove(parent)
+                complete.add(parent)
+            continue
+        kind = type(item)
+        if kind in (str, int, float, bool) or item is None:
+            continue
+        if kind not in (dict, list, tuple):
+            raise ValueError('experiment_non_json_builtin_fact')
+        identity = id(item)
+        if identity in active:
+            raise ValueError('experiment_cyclic_fact')
+        if identity in complete:
+            continue
+        if kind is dict and any(type(key) is not str for key in item):
+            raise ValueError('experiment_non_string_fact_key')
+        containers += 1
+        active.add(identity)
+        stack.append((iter(item.values() if kind is dict else item), identity))
+    return containers
+
+
+def authority(base, repo):
+    from healthzip.training.anatomy import AnatomyReview
+    from healthzip.training.service import TrainingService
+    from healthzip.ui.preferences import load_preferences
+    from healthzip.workflows.dependencies import input_version
+    from healthzip.workflows.period_report import _knowledge_identity
+
+    paths = (base.DATABASE, base.KNOWLEDGE / 'sources.sqlite3', base.KNOWLEDGE / 'theories.sqlite3')
+    return plain({
+        'inputs': input_version(repo, None, include_sleep_selection=True, include_target_attribution=True),
+        'knowledge': _knowledge_identity(base.KNOWLEDGE),
+        'mapping': AnatomyReview(TrainingService(repo)).revision(),
+        'cycle_enabled': bool(load_preferences(repo.path).get('cycle_enabled')),
+        'files': {str(path.resolve()): [path.stat().st_dev, path.stat().st_ino] for path in paths},
+    })
+
+
+def multi_scope(current):
+    return plain({key: current.get(key) for key in (
+        'cutoff_time', 'timezone', 'source_filter', 'selection_context', 'retrospective')})
+
+
+class PlainUnpickler(pickle.Unpickler):
+    def find_class(self, module, name):
+        raise ValueError('experiment_pickle_global_forbidden')
+
+    def persistent_load(self, identity):
+        raise ValueError('experiment_pickle_persistent_reference_forbidden')
+
+
+class CappedWriter:
+    def __init__(self, stream):
+        self.stream, self.size = stream, 0
+
+    def write(self, raw):
+        if self.size + len(raw) > PAYLOAD_LIMIT:
+            raise ValueError('experiment_payload_byte_limit')
+        written = self.stream.write(raw)
+        self.size += written
+        return written
+
+
+class ProcessExperiment:
+    def __init__(self, base, sample, result, started, code_sha, ledger_sha):
+        self.base, self.sample, self.result, self.started = base, sample, result, started
+        self.code_sha, self.ledger_sha = code_sha, ledger_sha
+        self.process = None
+        self.captured = None
+        self.source_scope = None
+        self.early_questions = False
+        self.questions = None
+        self.question_current = None
+        self.question_kwargs = None
+        self.replayed = False
+        self.data = sample['process_experiment'] = {'hooks': HOOKS, 'events': [], 'child_started': False,
+            'child_joined_before_multi_return': False, 'questions_computed_early_once': False,
+            'questions_replayed_once': False, 'hooks_restored': False, 'serial_fallback': False}
+
+    def event(self, name, **fields):
+        self.data['events'].append({'event': name, 'seconds': perf_counter() - self.started, **fields})
+
+    @contextmanager
+    def install(self, repo):
+        from healthzip.workflows import multi_period, period_report, reports
+
+        self.repo, self.reports = repo, reports
+        original_assemble = period_report._assemble_for_freeze
+        original_multi = multi_period._build_multi_period_for_freeze
+        original_questions = period_report.period_questions
+        original_sources = reports.report_question_sources
+
+        def assemble(*args, **kwargs):
+            assert self.captured is None and args[0] is repo
+            assert args[1] == {'cutoff_time': self.base.CUTOFF, 'timezone': 'Asia/Shanghai', 'selection_context': {}}
+            assert args[2] == 'month' and Path(args[3]).resolve() == self.base.KNOWLEDGE.resolve()
+            assert kwargs['report_month'] == self.base.MONTH and kwargs['report_date'] is None
+            assert kwargs['judgment_request'] is None and kwargs['preceding_fact_report_id'] is None
+            owner = kwargs['_freeze_owner']
+            owner.require_active()
+            self.captured = {'before': plain(args[4]), 'knowledge': plain(args[5]),
+                'cycle_enabled': args[7], 'display_count': args[8], 'owner': owner}
+            try:
+                return original_assemble(*args, **kwargs)
+            except BaseException:
+                self.cleanup()
+                raise
+
+        @contextmanager
+        def sources(root):
+            assert Path(root).resolve() == self.base.KNOWLEDGE.resolve()
+            if self.source_scope is None:
+                self.source_scope = reports._QuestionSources(root)
+            token = reports._REPORT_QUESTION_SOURCES.set(self.source_scope)
+            try:
+                yield
+            finally:
+                reports._REPORT_QUESTION_SOURCES.reset(token)
+                if not self.early_questions:
+                    self.close_sources()
+
+        def multi(call_repo, current, **kwargs):
+            assert call_repo is repo and self.process is not None
+            assert kwargs['_freeze_owner'] is self.captured['owner']
+            kwargs['_freeze_owner'].require_active()
+            actual = {key: str(Path(value).resolve()) if key == 'knowledge_root' else value
+                      for key, value in kwargs.items() if key != '_freeze_owner'}
+            assert plain(actual) == self.spec['builder_kwargs']
+            assert multi_scope(current) == self.spec['current']
+            self.check_authority()
+            self.question_current = current
+            self.question_kwargs = {'period': 'month', 'knowledge_root': self.base.KNOWLEDGE,
+                'source_filter': (), 'cycle_enabled': self.captured['cycle_enabled']}
+            self.event('parent_period_questions_start')
+            self.early_questions = True
+            try:
+                with sources(self.base.KNOWLEDGE):
+                    self.questions = original_questions(repo, current, **self.question_kwargs)
+            finally:
+                self.early_questions = False
+            self.data['questions_computed_early_once'] = True
+            self.event('parent_period_questions_complete')
+            value = self.join()
+            self.check_authority()
+            self.data['actual_scope_and_all_builder_kwargs_match'] = True
+            return value
+
+        def questions(call_repo, current, **kwargs):
+            assert call_repo is repo and current is self.question_current
+            assert kwargs == self.question_kwargs and self.questions is not None and not self.replayed
+            self.replayed = self.data['questions_replayed_once'] = True
+            self.event('original_questions_call_reuses_parent_result')
+            return self.questions
+
+        period_report._assemble_for_freeze = assemble
+        multi_period._build_multi_period_for_freeze = multi
+        period_report.period_questions = questions
+        reports.report_question_sources = sources
+        try:
+            yield
+            if self.data['child_started']:
+                assert self.process.poll() == 0 and self.data['child_joined_before_multi_return']
+                assert self.replayed and self.source_scope is None
+            elif self.sample['kind'] == 'cold':
+                raise ValueError('experiment_cold_assembly_was_not_executed')
+        finally:
+            try:
+                self.cleanup()
+            finally:
+                period_report._assemble_for_freeze = original_assemble
+                multi_period._build_multi_period_for_freeze = original_multi
+                period_report.period_questions = original_questions
+                reports.report_question_sources = original_sources
+                self.data['hooks_restored'] = True
+
+    def close_sources(self):
+        if self.source_scope is not None:
+            self.source_scope.close()
+            self.source_scope = None
+
+    def cleanup(self):
+        if self.process is not None:
+            if self.process.poll() is None:
+                self.process.terminate()
+                try:
+                    self.process.wait(timeout=5)
+                except subprocess.TimeoutExpired:
+                    self.process.kill()
+                    self.process.wait(timeout=5)
+            else:
+                self.process.wait()
+        self.close_sources()
+
+    def check_authority(self):
+        if authority(self.base, self.repo) != self.spec['authority']:
+            raise ValueError('experiment_concurrent_authority_changed')
+
+    def progress(self, stage):
+        if stage != '读取本期事实':
+            return
+        assert self.captured is not None and not self.data['child_started']
+        assert self.result['child_spawn_count'] == 0 and self.sample['kind'] == 'cold'
+        captured = authority(self.base, self.repo)
+        assert captured['inputs'] == self.captured['before'] and captured['knowledge'] == self.captured['knowledge']
+        assert captured['cycle_enabled'] == self.captured['cycle_enabled']
+        self.ipc = self.base.FOLDER / 'private-ipc'
+        self.ipc.mkdir(mode=0o700)
+        os.chmod(self.ipc, 0o700)
+        self.spec = {'nonce': uuid.uuid4().hex, 'database': str(self.base.DATABASE.resolve()),
+            'knowledge': str(self.base.KNOWLEDGE.resolve()), 'authority': captured,
+            'current': {'cutoff_time': self.base.CUTOFF, 'timezone': 'Asia/Shanghai', 'source_filter': None,
+                        'selection_context': {}, 'retrospective': False},
+            'builder_kwargs': {'period': 'month', 'display_count': self.captured['display_count'],
+                'knowledge_root': str(self.base.KNOWLEDGE.resolve()), 'with_calendar_facts': True,
+                'with_judgment_history': True, 'report_month': self.base.MONTH},
+            'source_sha256': self.code_sha, 'ledger_sha256': self.ledger_sha,
+            'driver_bundle': self.base.driver_bundle(), 'payload_limit': PAYLOAD_LIMIT,
+            'cpu_affinity': sorted(os.sched_getaffinity(0))}
+        path = self.ipc / 'request.json'
+        with path.open('x') as stream:
+            json.dump(self.spec, stream, ensure_ascii=False, allow_nan=False)
+        os.chmod(path, 0o600)
+        self.event('child_spawn_start')
+        self.spawned_at = perf_counter()
+        self.process = subprocess.Popen([sys.executable, str(self.base.FOLDER / 'run.py'), 'child'],
+            cwd=self.base.ROOT, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        self.result['child_spawn_count'] += 1
+        self.data['child_started'] = True
+        self.event('child_spawn_returned')
+
+    def join(self):
+        self.event('child_join_start')
+        remaining = max(0.01, CHILD_TIMEOUT - (perf_counter() - self.spawned_at))
+        self.process.wait(timeout=remaining)
+        receipt = json.loads((self.ipc / 'child-receipt.json').read_text())
+        self.data['child_receipt'] = receipt
+        assert self.process.returncode == 0 and receipt['complete'] and receipt['nonce'] == self.spec['nonce']
+        assert receipt['source_before'] == receipt['source_after'] == self.code_sha
+        assert receipt['ledger_before'] == receipt['ledger_after'] == self.ledger_sha
+        assert receipt['driver_bundle'] == self.spec['driver_bundle']
+        assert receipt['network_attempts'] == receipt['model_attempts'] == receipt['sqlite_write_attempts'] == 0
+        assert receipt['authority_before'] == receipt['authority_after'] == self.spec['authority']
+        payload = self.ipc / 'child-facts.pickle'
+        assert 0 < payload.stat().st_size == receipt['payload_bytes'] <= PAYLOAD_LIMIT
+        raw = payload.read_bytes()
+        assert hashlib.sha256(raw).hexdigest() == receipt['payload_sha256']
+        self.event('child_payload_read_and_digest_checked', bytes=len(raw))
+        stream = io.BytesIO(raw)
+        value = PlainUnpickler(stream).load()
+        assert not stream.read(1)
+        self.data['parent_fact_containers_checked'] = json_fact_graph(value)
+        self.data['child_joined_before_multi_return'] = True
+        self.data['spawn_to_join_seconds'] = perf_counter() - self.spawned_at
+        self.event('child_deserialized_and_validated')
+        return value
+
+
+def child(base):
+    """Only this root-owned driver's own fixed fact IPC is accepted."""
+    os.umask(0o077)
+    ipc = base.FOLDER / 'private-ipc'
+    spec = json.loads((ipc / 'request.json').read_text())
+    assert spec['database'] == str(base.DATABASE.resolve()) and spec['knowledge'] == str(base.KNOWLEDGE.resolve())
+    assert spec['driver_bundle'] == base.driver_bundle() and spec['payload_limit'] == PAYLOAD_LIMIT
+    stats = {'complete': False, 'nonce': spec['nonce'], 'network_attempts': 0, 'model_attempts': 0,
+             'sqlite_write_attempts': 0, 'driver_bundle': base.driver_bundle(), 'errors': [],
+             'cpu_affinity': sorted(os.sched_getaffinity(0)), 'model_endpoints_removed': True}
+    assert stats['cpu_affinity'] == spec['cpu_affinity'] == list(range(84, 90))
+    started = perf_counter()
+    repo = None
+
+    def deny_network(*args, **kwargs):
+        stats['network_attempts'] += 1
+        raise RuntimeError('experiment_child_network_forbidden')
+
+    def deny_model(*args, **kwargs):
+        stats['model_attempts'] += 1
+        raise RuntimeError('experiment_child_model_forbidden')
+
+    for name in ('connect', 'connect_ex', 'sendto'):
+        setattr(socket.socket, name, deny_network)
+    socket.create_connection = socket.getaddrinfo = deny_network
+    real_connect = sqlite3.connect
+    allowed = {base.DATABASE.resolve(), (base.KNOWLEDGE / 'sources.sqlite3').resolve(),
+               (base.KNOWLEDGE / 'theories.sqlite3').resolve()}
+    forbidden = {getattr(sqlite3, name) for name in (
+        'SQLITE_INSERT', 'SQLITE_UPDATE', 'SQLITE_DELETE', 'SQLITE_CREATE_INDEX', 'SQLITE_CREATE_TABLE',
+        'SQLITE_CREATE_TEMP_INDEX', 'SQLITE_CREATE_TEMP_TABLE', 'SQLITE_CREATE_TEMP_TRIGGER',
+        'SQLITE_CREATE_TEMP_VIEW', 'SQLITE_CREATE_TRIGGER', 'SQLITE_CREATE_VIEW', 'SQLITE_DROP_INDEX',
+        'SQLITE_DROP_TABLE', 'SQLITE_DROP_TEMP_INDEX', 'SQLITE_DROP_TEMP_TABLE', 'SQLITE_DROP_TEMP_TRIGGER',
+        'SQLITE_DROP_TEMP_VIEW', 'SQLITE_DROP_TRIGGER', 'SQLITE_DROP_VIEW', 'SQLITE_ALTER_TABLE',
+        'SQLITE_ATTACH', 'SQLITE_DETACH', 'SQLITE_REINDEX', 'SQLITE_ANALYZE')}
+
+    def authorize(action, arg1, arg2, dbname, source):
+        if action in forbidden:
+            stats['sqlite_write_attempts'] += 1
+            return sqlite3.SQLITE_DENY
+        return sqlite3.SQLITE_OK
+
+    def query_only(database, *args, **kwargs):
+        text = str(database)
+        path = Path(unquote(urlsplit(text).path) if text.startswith('file:') else text).resolve()
+        if path not in allowed or not path.is_file():
+            raise ValueError('experiment_child_database_outside_fixed_inputs')
+        kwargs['uri'] = True
+        conn = real_connect(path.as_uri() + '?mode=ro', *args, **kwargs)
+        conn.execute('PRAGMA query_only=ON')
+        conn.set_authorizer(authorize)
+        return conn
+
+    sqlite3.connect = query_only
+    try:
+        from healthzip.ai import muscle_judgment
+        from healthzip.analytics.sleep_strength import _SleepReferenceFreeze
+        from healthzip.db.repository import Repository
+        from healthzip.training.history_candidates import register_history_functions
+        from healthzip.workflows.evidence import report_evidence
+        from healthzip.workflows.multi_period import _build_multi_period_for_freeze
+        from healthzip.workflows.report_inputs import shared_report_inputs
+        from tools.monthly_pytest_shards import snapshot
+
+        muscle_judgment._send = deny_model
+        stats['source_before'] = snapshot(base.ROOT)['sha256']
+        stats['ledger_before'] = base.sha(base.LEDGER)
+        assert stats['source_before'] == spec['source_sha256'] and stats['ledger_before'] == spec['ledger_sha256']
+        repo = Repository.__new__(Repository)
+        repo.path, repo.conn = base.DATABASE.resolve(), sqlite3.connect(base.DATABASE)
+        repo.conn.row_factory = sqlite3.Row
+        repo.conn.execute('PRAGMA foreign_keys=ON')
+        register_history_functions(repo.conn)
+        stats['authority_before'] = authority(base, repo)
+        assert stats['authority_before'] == spec['authority']
+        with shared_report_inputs(repo), report_evidence(base.KNOWLEDGE), _SleepReferenceFreeze() as owner:
+            value = _build_multi_period_for_freeze(repo, spec['current'], _freeze_owner=owner, **spec['builder_kwargs'])
+            stats['fact_containers_checked'] = json_fact_graph(value)
+            owner.require_active()
+            output = ipc / 'child-facts.pickle'
+            with output.open('xb') as stream:
+                pickle.dump(value, CappedWriter(stream), protocol=5)
+            stats['payload_bytes'] = output.stat().st_size
+            assert stats['payload_bytes'] <= PAYLOAD_LIMIT
+            stats['payload_sha256'] = base.sha(output)
+            stats['detached_reference_owner_active_through_serialization'] = True
+        stats['authority_after'] = authority(base, repo)
+        stats['source_after'] = snapshot(base.ROOT)['sha256']
+        stats['ledger_after'] = base.sha(base.LEDGER)
+        assert stats['authority_before'] == stats['authority_after']
+        assert stats['source_before'] == stats['source_after']
+        assert stats['ledger_before'] == stats['ledger_after']
+        assert stats['driver_bundle'] == base.driver_bundle()
+        assert stats['network_attempts'] == stats['model_attempts'] == stats['sqlite_write_attempts'] == 0
+        stats['complete'] = True
+    except BaseException as error:
+        stats['errors'].append({'type': type(error).__name__,
+            'frames': [{'file': frame.filename, 'line': frame.lineno, 'name': frame.name}
+                       for frame in traceback.extract_tb(error.__traceback__)]})
+    finally:
+        if repo is not None:
+            repo.conn.close()
+        stats['child_function_seconds_excluding_preentry_interpreter_imports'] = perf_counter() - started
+        base.write(ipc / 'child-receipt.json', stats)
+    if not stats['complete']:
+        raise SystemExit(1)

@@ -1,0 +1,16 @@
+{
+  "synthetic_only": true,
+  "identity": "preparation_IO_disclosure_not_performance_sample",
+  "copy_and_full_table_hash_actual_start_UTC": "2026-12-11T10:44:57.909705+00:00",
+  "copy_and_full_table_hash_actual_end_UTC": null,
+  "serial_worker04_receipt": ".local/monthly-report-v3/candidate-worker-04/receipt.json",
+  "serial_worker04_started_at": "2026-12-11T10:39:39.061733+00:00",
+  "serial_worker04_finished_at": "2026-12-11T10:41:22.409650+00:00",
+  "serial_worker04_cold_seconds": 25.291022181510925,
+  "copy_or_full_table_hash_overlapped_worker04_receipt_window": false,
+  "reason": "Copy/hash preparation begins strictly after worker04 complete receipt finished_at. Before this record only driver/plan writes, AST/Ruff and read-only source review occurred.",
+  "driver_writes_or_static_review_may_overlap_worker04": true,
+  "root_full09_regression_may_overlap_this_preparation_IO": true,
+  "no_claim_of_globally_idle_host_or_absence_of_background_IO": true,
+  "product_or_child_execution_started": false
+}

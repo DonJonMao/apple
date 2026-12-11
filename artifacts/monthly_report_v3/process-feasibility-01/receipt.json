@@ -1,0 +1,411 @@
+{
+  "synthetic_only": true,
+  "identity": "one_cold_two_warm_runtime_hook_process_feasibility_experiment_not_unmodified_product_or_formal_P95",
+  "started_at": "2026-12-11T11:34:30.648093+00:00",
+  "head_before": "4f03f7429be1c48bfbc5e32bd02889ab77bbfd54",
+  "source_before_sha256": "81b4c6736b3b6c6c1a30f094e1adb1280a893906f27df802bcd46c3c045ad2e7",
+  "src_python_sha256_before": "53201e05f3e8edb6b9014b327c375e37f4e1bb0e81bb5594d0e809af4da205de",
+  "driver_sha256_before": "40a6d55fc7674f81feae3d5ebf86a4b8b15c82a31816ad4e68b670f68e1fb35a",
+  "ledger_sha256_before": "37d0e09c79c2f534759376601ff89d21cb2960236d774618eb73e33ae63daaca",
+  "cpu_affinity": [
+    84,
+    85,
+    86,
+    87,
+    88,
+    89
+  ],
+  "host_load_before": [
+    19.58251953125,
+    17.61279296875,
+    15.4208984375
+  ],
+  "cutoff_time": "2026-11-30T16:00:00+00:00",
+  "report_month": "2026-11",
+  "timezone": "Asia/Shanghai",
+  "selection_context": {},
+  "selected_plan": null,
+  "model_endpoint_environment_removed": true,
+  "model_transport_attempts": 0,
+  "network_attempts": 0,
+  "instrumentation": "explicit runtime process and question-order hooks; perf_counter; no cProfile",
+  "experimental_runtime_hooks": true,
+  "unmodified_product_performance_claimed": false,
+  "original_progress_labels_do_not_measure_serial_phase_costs": true,
+  "child_spawn_count": 1,
+  "driver_bundle_before": {
+    "run.py": "40a6d55fc7674f81feae3d5ebf86a4b8b15c82a31816ad4e68b670f68e1fb35a",
+    "process_hooks.py": "7ea9b0f1c39d91bb7f96b36b6d7365e8fe8d349ab06bc9558e2b0c0b00819b23",
+    "PLAN.md": "c0e4812b5aadd3b946b5e0913dcf5ba4498cc9d7ebb18e55efc628ad17093dba",
+    "parent_liveness.py": "39c3bfa6b9668e389834ed11b8517383c2107f8fff32c3e1d8ba75bc541ccdcc"
+  },
+  "driver_amendment_sha256_before": "f6e1b0def51b8b59f6c92be96a4b851c357e69f5ecaa7d7611a7bdf6ec553636",
+  "clock": "before Repository construction through experiment.install exit after create_report, including new guards, cleanup wait and hook restoration; conservative extra cost beyond UI return",
+  "experiment_cleanup_included_beyond_original_UI_return": true,
+  "parent_liveness": "stdin PIPE held by parent; early daemon EOF watchdog; close and reap during cleanup",
+  "actual_product_parent_SIGKILL_tested": false,
+  "timing_excludes": [
+    "input copying",
+    "input fingerprints",
+    "cache clear",
+    "frozen readback",
+    "output comparisons",
+    "post-run audits"
+  ],
+  "OS_page_cache_cleared": false,
+  "input_preparation_read_all_tables": true,
+  "large_knowledge_prehash_immediately_before_timing": false,
+  "samples": [
+    {
+      "kind": "cold",
+      "request_id": "process-feasibility-01:cold",
+      "stages": [
+        {
+          "stage": "读取本期事实",
+          "seconds": 0.043587811291217804
+        },
+        {
+          "stage": "比较多期实际记录",
+          "seconds": 4.20789160579443
+        },
+        {
+          "stage": "分析本期实际问题与适用说明",
+          "seconds": 12.71172709017992
+        },
+        {
+          "stage": "整理可追溯报告",
+          "seconds": 12.922278299927711
+        },
+        {
+          "stage": "保存冻结版本",
+          "seconds": 13.499254569411278
+        }
+      ],
+      "process_experiment": {
+        "hooks": [
+          "period_report._assemble_for_freeze: capture exact validated scope and authority",
+          "first original fact progress: start one separate interpreter",
+          "multi_period._build_multi_period_for_freeze: real parent questions then child join",
+          "period_report.period_questions: verify and reuse same parent list once",
+          "reports.report_question_sources: retain same live source scope until original exit"
+        ],
+        "events": [
+          {
+            "event": "runtime_hooks_imported",
+            "seconds": 0.010964766144752502
+          },
+          {
+            "event": "child_spawn_start",
+            "seconds": 0.05248838663101196
+          },
+          {
+            "event": "child_spawn_returned",
+            "seconds": 0.05299624800682068
+          },
+          {
+            "event": "parent_period_questions_start",
+            "seconds": 4.216352894902229
+          },
+          {
+            "event": "parent_period_questions_complete",
+            "seconds": 9.932654209434986
+          },
+          {
+            "event": "child_join_start",
+            "seconds": 9.93265863507986
+          },
+          {
+            "event": "child_payload_read_and_digest_checked",
+            "seconds": 11.320094965398312,
+            "bytes": 17296206
+          },
+          {
+            "event": "child_deserialized_and_validated",
+            "seconds": 12.703049674630165
+          },
+          {
+            "event": "original_questions_call_reuses_parent_result",
+            "seconds": 12.712008222937584
+          }
+        ],
+        "child_started": true,
+        "child_joined_before_multi_return": true,
+        "questions_computed_early_once": true,
+        "questions_replayed_once": true,
+        "hooks_restored": true,
+        "serial_fallback": false,
+        "child_receipt": {
+          "complete": true,
+          "nonce": "7edda406f7274c45b2877f4162da1368",
+          "network_attempts": 0,
+          "model_attempts": 0,
+          "sqlite_write_attempts": 0,
+          "driver_bundle": {
+            "run.py": "40a6d55fc7674f81feae3d5ebf86a4b8b15c82a31816ad4e68b670f68e1fb35a",
+            "process_hooks.py": "7ea9b0f1c39d91bb7f96b36b6d7365e8fe8d349ab06bc9558e2b0c0b00819b23",
+            "PLAN.md": "c0e4812b5aadd3b946b5e0913dcf5ba4498cc9d7ebb18e55efc628ad17093dba",
+            "parent_liveness.py": "39c3bfa6b9668e389834ed11b8517383c2107f8fff32c3e1d8ba75bc541ccdcc"
+          },
+          "errors": [],
+          "cpu_affinity": [
+            84,
+            85,
+            86,
+            87,
+            88,
+            89
+          ],
+          "model_endpoints_removed": true,
+          "amendment_before": "f6e1b0def51b8b59f6c92be96a4b851c357e69f5ecaa7d7611a7bdf6ec553636",
+          "parent_liveness": "early stdin EOF daemon; best effort after external parent death, not OS absolute guarantee",
+          "source_before": "81b4c6736b3b6c6c1a30f094e1adb1280a893906f27df802bcd46c3c045ad2e7",
+          "ledger_before": "37d0e09c79c2f534759376601ff89d21cb2960236d774618eb73e33ae63daaca",
+          "authority_before": {
+            "authority_transaction_after": false,
+            "authority_transaction_before": false,
+            "cycle_enabled": false,
+            "files": {
+              "<local-synthetic-path-key-001>": [
+                66306,
+                3402448001
+              ],
+              "<local-synthetic-path-key-002>": [
+                66306,
+                3402526947
+              ],
+              "<local-synthetic-path-key-003>": [
+                66306,
+                3402448000
+              ]
+            },
+            "fresh_readonly_authority_connection": true,
+            "inputs": {
+              "advice_profile_version": "0",
+              "catalog_data_version": "0",
+              "review_action_version": "0",
+              "sleep_selection_version": "0",
+              "source_data_version": "23360",
+              "training_data_version": "5898"
+            },
+            "knowledge": [
+              "dc3b7a09ff127aaf192e6191c0e331f5b0b71e9c9256714d97acb19a46e57d4f",
+              "knowledge-authority-revision-1"
+            ],
+            "mapping": 0
+          },
+          "fact_containers_checked": 146255,
+          "payload_bytes": 17296206,
+          "payload_sha256": "9bddb3f5a74dc0889650f70ba7e4a76ff644307bea06584f9567f1722aea54f3",
+          "detached_reference_owner_active_through_serialization": true,
+          "authority_after": {
+            "authority_transaction_after": false,
+            "authority_transaction_before": false,
+            "cycle_enabled": false,
+            "files": {
+              "<local-synthetic-path-key-001>": [
+                66306,
+                3402448001
+              ],
+              "<local-synthetic-path-key-002>": [
+                66306,
+                3402526947
+              ],
+              "<local-synthetic-path-key-003>": [
+                66306,
+                3402448000
+              ]
+            },
+            "fresh_readonly_authority_connection": true,
+            "inputs": {
+              "advice_profile_version": "0",
+              "catalog_data_version": "0",
+              "review_action_version": "0",
+              "sleep_selection_version": "0",
+              "source_data_version": "23360",
+              "training_data_version": "5898"
+            },
+            "knowledge": [
+              "dc3b7a09ff127aaf192e6191c0e331f5b0b71e9c9256714d97acb19a46e57d4f",
+              "knowledge-authority-revision-1"
+            ],
+            "mapping": 0
+          },
+          "source_after": "81b4c6736b3b6c6c1a30f094e1adb1280a893906f27df802bcd46c3c045ad2e7",
+          "ledger_after": "37d0e09c79c2f534759376601ff89d21cb2960236d774618eb73e33ae63daaca",
+          "amendment_after": "f6e1b0def51b8b59f6c92be96a4b851c357e69f5ecaa7d7611a7bdf6ec553636",
+          "child_function_seconds_excluding_preentry_interpreter_imports": 11.009654380381107
+        },
+        "parent_fact_containers_checked": 146255,
+        "spawn_to_join_seconds": 12.65053939819336,
+        "actual_scope_and_all_builder_kwargs_match": true,
+        "child_cleanup_reaped": true,
+        "amendment_guards_inside_sample": true
+      },
+      "seconds": 19.042152538895607,
+      "report_id": "5e565cd603c5491535b0202bc2fe139c968ebf690bf206693d0304aa6bf01555",
+      "completed": true
+    },
+    {
+      "kind": "warm-01",
+      "request_id": "process-feasibility-01:warm-01",
+      "stages": [
+        {
+          "stage": "复用已核对的报告内容",
+          "seconds": 0.02620452642440796
+        },
+        {
+          "stage": "保存冻结版本",
+          "seconds": 0.026218287646770477
+        }
+      ],
+      "process_experiment": {
+        "hooks": [
+          "period_report._assemble_for_freeze: capture exact validated scope and authority",
+          "first original fact progress: start one separate interpreter",
+          "multi_period._build_multi_period_for_freeze: real parent questions then child join",
+          "period_report.period_questions: verify and reuse same parent list once",
+          "reports.report_question_sources: retain same live source scope until original exit"
+        ],
+        "events": [
+          {
+            "event": "runtime_hooks_imported",
+            "seconds": 0.008916951715946198
+          }
+        ],
+        "child_started": false,
+        "child_joined_before_multi_return": false,
+        "questions_computed_early_once": false,
+        "questions_replayed_once": false,
+        "hooks_restored": true,
+        "serial_fallback": false,
+        "amendment_guards_inside_sample": true
+      },
+      "seconds": 0.08949483186006546,
+      "report_id": "805bbf028c77f758ab51d9585c34c7f7e44023515f98b19a6c9de983526cf33e",
+      "completed": true
+    },
+    {
+      "kind": "warm-02",
+      "request_id": "process-feasibility-01:warm-02",
+      "stages": [
+        {
+          "stage": "复用已核对的报告内容",
+          "seconds": 0.016640707850456238
+        },
+        {
+          "stage": "保存冻结版本",
+          "seconds": 0.016657978296279907
+        }
+      ],
+      "process_experiment": {
+        "hooks": [
+          "period_report._assemble_for_freeze: capture exact validated scope and authority",
+          "first original fact progress: start one separate interpreter",
+          "multi_period._build_multi_period_for_freeze: real parent questions then child join",
+          "period_report.period_questions: verify and reuse same parent list once",
+          "reports.report_question_sources: retain same live source scope until original exit"
+        ],
+        "events": [
+          {
+            "event": "runtime_hooks_imported",
+            "seconds": 2.431124448776245e-05
+          }
+        ],
+        "child_started": false,
+        "child_joined_before_multi_return": false,
+        "questions_computed_early_once": false,
+        "questions_replayed_once": false,
+        "hooks_restored": true,
+        "serial_fallback": false,
+        "amendment_guards_inside_sample": true
+      },
+      "seconds": 0.04399663954973221,
+      "report_id": "61fc168dc8b5bd34fcff7642fb957193e109804bc1a0fceb3ef9e07c531a2562",
+      "completed": true
+    }
+  ],
+  "errors": [],
+  "sampling_complete": true,
+  "equivalence_complete": true,
+  "complete": true,
+  "old_performance08_samples_or_failures_replaced": false,
+  "old_cprofile_current02_failure_replaced": false,
+  "reference_report_id": "b21dc7712c43b8a2a8918cf2f10ce9bf17b4ff3e650e94c9be6dd2bc21f5f1ee",
+  "reference_full_multi_sha256": "00048f6cf7399e98b2ed67a36fc5dc81cc27adc3e21fa2a95c12daf9bd6bb141",
+  "reference_markdown_sha256": "62d8fceb4c1a0f2e8d2b9825b52ce646ff3842dce671998b5c9d52a69a64c16c",
+  "reference_frozen_identity_unchanged": true,
+  "output_comparisons": [
+    {
+      "sample": "cold",
+      "report_id": "5e565cd603c5491535b0202bc2fe139c968ebf690bf206693d0304aa6bf01555",
+      "full_multi_exactly_equal": true,
+      "difference_count": 0,
+      "full_multi_sha256": "00048f6cf7399e98b2ed67a36fc5dc81cc27adc3e21fa2a95c12daf9bd6bb141",
+      "markdown_bytes": 519752,
+      "markdown_sha256": "62d8fceb4c1a0f2e8d2b9825b52ce646ff3842dce671998b5c9d52a69a64c16c",
+      "markdown_bytes_exactly_equal": true,
+      "fields_ignored_in_full_multi_comparison": []
+    },
+    {
+      "sample": "warm-01",
+      "report_id": "805bbf028c77f758ab51d9585c34c7f7e44023515f98b19a6c9de983526cf33e",
+      "full_multi_exactly_equal": true,
+      "difference_count": 0,
+      "full_multi_sha256": "00048f6cf7399e98b2ed67a36fc5dc81cc27adc3e21fa2a95c12daf9bd6bb141",
+      "markdown_bytes": 519752,
+      "markdown_sha256": "62d8fceb4c1a0f2e8d2b9825b52ce646ff3842dce671998b5c9d52a69a64c16c",
+      "markdown_bytes_exactly_equal": true,
+      "fields_ignored_in_full_multi_comparison": []
+    },
+    {
+      "sample": "warm-02",
+      "report_id": "61fc168dc8b5bd34fcff7642fb957193e109804bc1a0fceb3ef9e07c531a2562",
+      "full_multi_exactly_equal": true,
+      "difference_count": 0,
+      "full_multi_sha256": "00048f6cf7399e98b2ed67a36fc5dc81cc27adc3e21fa2a95c12daf9bd6bb141",
+      "markdown_bytes": 519752,
+      "markdown_sha256": "62d8fceb4c1a0f2e8d2b9825b52ce646ff3842dce671998b5c9d52a69a64c16c",
+      "markdown_bytes_exactly_equal": true,
+      "fields_ignored_in_full_multi_comparison": []
+    }
+  ],
+  "three_distinct_new_report_ids": true,
+  "new_report_count": 3,
+  "input_integrity_checks": {
+    "original_raw_unchanged": true,
+    "copied_raw_unchanged": true,
+    "original_knowledge_authority_unchanged": true,
+    "copied_knowledge_authority_unchanged": true,
+    "original_audit_unchanged": true,
+    "copied_audit_prefix_unchanged": true
+  },
+  "copied_audit_after": {
+    "rows": 1765,
+    "sha256": "fdc16cd33addec431f9812265d75860737a5dc6da1cf5838b28a8be30a30d73f"
+  },
+  "copied_audit_entries_added": 9,
+  "source_after_sha256": "81b4c6736b3b6c6c1a30f094e1adb1280a893906f27df802bcd46c3c045ad2e7",
+  "src_python_sha256_after": "53201e05f3e8edb6b9014b327c375e37f4e1bb0e81bb5594d0e809af4da205de",
+  "head_after": "4f03f7429be1c48bfbc5e32bd02889ab77bbfd54",
+  "driver_sha256_after": "40a6d55fc7674f81feae3d5ebf86a4b8b15c82a31816ad4e68b670f68e1fb35a",
+  "ledger_sha256_after": "37d0e09c79c2f534759376601ff89d21cb2960236d774618eb73e33ae63daaca",
+  "code_head_driver_stable": true,
+  "ledger_stable": true,
+  "driver_bundle_after": {
+    "run.py": "40a6d55fc7674f81feae3d5ebf86a4b8b15c82a31816ad4e68b670f68e1fb35a",
+    "process_hooks.py": "7ea9b0f1c39d91bb7f96b36b6d7365e8fe8d349ab06bc9558e2b0c0b00819b23",
+    "PLAN.md": "c0e4812b5aadd3b946b5e0913dcf5ba4498cc9d7ebb18e55efc628ad17093dba",
+    "parent_liveness.py": "39c3bfa6b9668e389834ed11b8517383c2107f8fff32c3e1d8ba75bc541ccdcc"
+  },
+  "driver_bundle_stable": true,
+  "driver_amendment_sha256_after": "f6e1b0def51b8b59f6c92be96a4b851c357e69f5ecaa7d7611a7bdf6ec553636",
+  "driver_amendment_stable": true,
+  "all_runtime_hooks_restored": true,
+  "zero_network_and_model_attempts": true,
+  "finished_at": "2026-12-11T11:36:07.395662+00:00",
+  "host_load_after": [
+    17.7490234375,
+    17.33154296875,
+    15.52099609375
+  ]
+}

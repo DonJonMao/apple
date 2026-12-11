@@ -1,0 +1,328 @@
+--- pre-release-v1/run.py
++++ run.py
+@@ -48,7 +48,30 @@
+ 
+ 
+ def driver_bundle():
+-    return {name: sha(FOLDER / name) for name in ('run.py', 'process_hooks.py', 'PLAN.md')}
++    return {name: sha(FOLDER / name) for name in ('run.py', 'process_hooks.py', 'PLAN.md', 'parent_liveness.py')}
++
++
++def validate_amendment():
++    original_preparation = '9e6b4680962daa6a842c89778df1c4720e4e0ea55a63883d84e1a2da26a834dd'
++    original_bundle = {
++        'run.py': '87f58d52f15e87c6b1786dc7c949f68b791584b212ba49257ee67d9c46b13cfc',
++        'process_hooks.py': 'f62ec19f389bb1d49df08231053f66eb702a83afc9e3bdf8f426c12f0a1899e3',
++        'PLAN.md': '52086e8c92ab3b770af0df3ecd85ecda910fd9655b8b2cd4340f6b287c98c779',
++    }
++    assert sha(FOLDER / 'preparation.json') == original_preparation
++    assert sha(FOLDER / 'pre-release-v1/preparation.json') == original_preparation
++    preparation = json.loads((FOLDER / 'preparation.json').read_text())
++    assert preparation['driver_bundle'] == original_bundle
++    assert {name: sha(FOLDER / 'pre-release-v1' / name) for name in original_bundle} == original_bundle
++    path = FOLDER / 'preparation-driver-amendment-02.json'
++    amendment = json.loads(path.read_text())
++    assert amendment['identity'] == 'pre_release_driver_amendment_02_no_new_product_or_model_authorization'
++    assert amendment['original_preparation_sha256'] == original_preparation
++    assert amendment['original_driver_bundle'] == original_bundle
++    assert amendment['new_driver_bundle'] == driver_bundle()
++    assert amendment['reasons'] == ['include_install_exit_in_sample', 'fresh_readonly_authority_connections',
++                                     'stdin_parent_liveness_watchdog']
++    return sha(path)
+ 
+ 
+ def write(path, value):
+@@ -204,7 +227,7 @@
+     from tools.monthly_pytest_shards import snapshot
+     from tools.monthly_report_v3_acceptance import source_tree_digest
+     preparation = json.loads((FOLDER / 'preparation.json').read_text())
+-    assert preparation['driver_bundle'] == driver_bundle()
++    amendment_sha = validate_amendment()
+     code_before = snapshot(ROOT)
+     head = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip()
+     driver = sha(Path(__file__))
+@@ -220,7 +243,11 @@
+               'experimental_runtime_hooks': True, 'unmodified_product_performance_claimed': False,
+               'original_progress_labels_do_not_measure_serial_phase_costs': True,
+               'child_spawn_count': 0, 'driver_bundle_before': driver_bundle(),
+-              'clock': 'before Repository construction through create_report return, including all new hook/child imports, spawn, IPC, validation and joins',
++              'driver_amendment_sha256_before': amendment_sha,
++              'clock': 'before Repository construction through experiment.install exit after create_report, including new guards, cleanup wait and hook restoration; conservative extra cost beyond UI return',
++              'experiment_cleanup_included_beyond_original_UI_return': True,
++              'parent_liveness': 'stdin PIPE held by parent; early daemon EOF watchdog; close and reap during cleanup',
++              'actual_product_parent_SIGKILL_tested': False,
+               'timing_excludes': ['input copying', 'input fingerprints', 'cache clear', 'frozen readback', 'output comparisons', 'post-run audits'],
+               'OS_page_cache_cleared': False, 'input_preparation_read_all_tables': True,
+               'large_knowledge_prehash_immediately_before_timing': False, 'samples': [], 'errors': [],
+@@ -259,10 +286,9 @@
+                     report = create_report(repo, {'cutoff_time': CUTOFF, 'timezone': 'Asia/Shanghai', 'selection_context': {}},
+                         period='month', report_month=MONTH, knowledge_root=KNOWLEDGE,
+                         request_id=sample['request_id'], progress=progress, judgment_request=None)
+-                    # Successful child wait/IPC/source-scope closure already
+-                    # completed inside the real create_report call.
+-                    returned_seconds = perf_counter() - started
+-                sample.update(seconds=returned_seconds, report_id=report['report_id'], completed=True)
++                # Include install's final guards, stdin closure, process wait
++                # and hook restoration after the real create_report returns.
++                sample.update(seconds=perf_counter() - started, report_id=report['report_id'], completed=True)
+             except Exception as exc:
+                 sample.update(seconds=perf_counter() - started, completed=False, error_type=type(exc).__name__)
+                 raise
+@@ -346,12 +372,15 @@
+         result['ledger_stable'] = result['ledger_sha256_after'] == ledger
+         result['driver_bundle_after'] = driver_bundle()
+         result['driver_bundle_stable'] = result['driver_bundle_before'] == result['driver_bundle_after']
++        result['driver_amendment_sha256_after'] = validate_amendment()
++        result['driver_amendment_stable'] = result['driver_amendment_sha256_after'] == amendment_sha
+         result['all_runtime_hooks_restored'] = all(sample.get('process_experiment', {}).get('hooks_restored', False)
+                                                   for sample in result['samples'])
+         result['zero_network_and_model_attempts'] = result['network_attempts'] == result['model_transport_attempts'] == 0
+         for name, passed in {**checks, 'code_head_driver_stable': result['code_head_driver_stable'],
+                              'ledger_stable': result['ledger_stable'],
+                              'driver_bundle_stable': result['driver_bundle_stable'],
++                             'driver_amendment_stable': result['driver_amendment_stable'],
+                              'all_runtime_hooks_restored': result['all_runtime_hooks_restored'],
+                              'zero_network_and_model_attempts': result['zero_network_and_model_attempts']}.items():
+             if not passed:
+@@ -375,7 +404,12 @@
+ elif arguments.phase == 'run':
+     run()
+ else:
++    watchdog_done = None
+     try:
++        # Start before any product/DB imports. EOF already pending because the
++        # parent exited before this point is handled by the same daemon read.
++        from parent_liveness import start_parent_watchdog
++        watchdog_done = start_parent_watchdog()
+         from process_hooks import child
+         child(sys.modules[__name__])
+     except BaseException as error:
+@@ -385,4 +419,7 @@
+             'frames': [{'file': frame.filename, 'line': frame.lineno, 'name': frame.name}
+                        for frame in traceback.extract_tb(error.__traceback__)]})
+         raise SystemExit(1)
+-
++    finally:
++        if watchdog_done is not None:
++            watchdog_done.set()
++
+--- pre-release-v1/process_hooks.py
++++ process_hooks.py
+@@ -24,6 +24,25 @@
+     'period_report.period_questions: verify and reuse same parent list once',
+     'reports.report_question_sources: retain same live source scope until original exit',
+ ]
++_CHILD_SQLITE_STATS = None
++_WRITE_ACTIONS = {getattr(sqlite3, name) for name in (
++    'SQLITE_INSERT', 'SQLITE_UPDATE', 'SQLITE_DELETE', 'SQLITE_CREATE_INDEX', 'SQLITE_CREATE_TABLE',
++    'SQLITE_CREATE_TEMP_INDEX', 'SQLITE_CREATE_TEMP_TABLE', 'SQLITE_CREATE_TEMP_TRIGGER',
++    'SQLITE_CREATE_TEMP_VIEW', 'SQLITE_CREATE_TRIGGER', 'SQLITE_CREATE_VIEW', 'SQLITE_DROP_INDEX',
++    'SQLITE_DROP_TABLE', 'SQLITE_DROP_TEMP_INDEX', 'SQLITE_DROP_TEMP_TABLE', 'SQLITE_DROP_TEMP_TRIGGER',
++    'SQLITE_DROP_TEMP_VIEW', 'SQLITE_DROP_TRIGGER', 'SQLITE_DROP_VIEW', 'SQLITE_ALTER_TABLE',
++    'SQLITE_ATTACH', 'SQLITE_DETACH', 'SQLITE_REINDEX', 'SQLITE_ANALYZE')}
++
++
++def write_guard(stats):
++    def authorize(action, arg1, arg2, dbname, source):
++        if action in _WRITE_ACTIONS:
++            stats['sqlite_write_attempts'] += 1
++            if _CHILD_SQLITE_STATS is not None and _CHILD_SQLITE_STATS is not stats:
++                _CHILD_SQLITE_STATS['sqlite_write_attempts'] += 1
++            return sqlite3.SQLITE_DENY
++        return sqlite3.SQLITE_OK
++    return authorize
+ 
+ 
+ def plain(value):
+@@ -63,21 +82,45 @@
+     return containers
+ 
+ 
+-def authority(base, repo):
++def authority(base, computing_repo):
++    """Fresh committed reads; never validate a computing connection's snapshot."""
++    from healthzip.db.repository import Repository
+     from healthzip.training.anatomy import AnatomyReview
+     from healthzip.training.service import TrainingService
+     from healthzip.ui.preferences import load_preferences
+     from healthzip.workflows.dependencies import input_version
+     from healthzip.workflows.period_report import _knowledge_identity
+ 
+-    paths = (base.DATABASE, base.KNOWLEDGE / 'sources.sqlite3', base.KNOWLEDGE / 'theories.sqlite3')
+-    return plain({
+-        'inputs': input_version(repo, None, include_sleep_selection=True, include_target_attribution=True),
+-        'knowledge': _knowledge_identity(base.KNOWLEDGE),
+-        'mapping': AnatomyReview(TrainingService(repo)).revision(),
+-        'cycle_enabled': bool(load_preferences(repo.path).get('cycle_enabled')),
+-        'files': {str(path.resolve()): [path.stat().st_dev, path.stat().st_ino] for path in paths},
+-    })
++    assert computing_repo.path.resolve() == base.DATABASE.resolve()
++    assert not computing_repo.conn.in_transaction
++    fresh = Repository.__new__(Repository)
++    fresh.path = base.DATABASE.resolve()
++    fresh.conn = sqlite3.connect(fresh.path.as_uri() + '?mode=ro', uri=True)
++    fresh.conn.row_factory = sqlite3.Row
++    attempts = {'sqlite_write_attempts': 0}
++    try:
++        fresh.conn.execute('PRAGMA query_only=ON')
++        fresh.conn.set_authorizer(write_guard(attempts))
++        assert fresh.conn.execute('PRAGMA query_only').fetchone()[0] == 1
++        assert not fresh.conn.in_transaction
++        paths = (base.DATABASE, base.KNOWLEDGE / 'sources.sqlite3', base.KNOWLEDGE / 'theories.sqlite3')
++        value = plain({
++            'inputs': input_version(fresh, None, include_sleep_selection=True, include_target_attribution=True),
++            # This existing helper independently opens/closes fresh mode=ro
++            # knowledge connections; it does not use a library's read snapshot.
++            'knowledge': _knowledge_identity(base.KNOWLEDGE),
++            'mapping': AnatomyReview(TrainingService(fresh)).revision(),
++            'cycle_enabled': bool(load_preferences(fresh.path).get('cycle_enabled')),
++            'files': {str(path.resolve()): [path.stat().st_dev, path.stat().st_ino] for path in paths},
++            'fresh_readonly_authority_connection': True,
++            'authority_transaction_before': False, 'authority_transaction_after': False,
++        })
++        assert not fresh.conn.in_transaction and attempts['sqlite_write_attempts'] == 0
++        return value
++    finally:
++        was_in_transaction = fresh.conn.in_transaction
++        fresh.conn.close()
++        assert not was_in_transaction
+ 
+ 
+ def multi_scope(current):
+@@ -128,6 +171,7 @@
+     def install(self, repo):
+         from healthzip.workflows import multi_period, period_report, reports
+ 
++        assert self.base.validate_amendment() == self.result['driver_amendment_sha256_before']
+         self.repo, self.reports = repo, reports
+         original_assemble = period_report._assemble_for_freeze
+         original_multi = multi_period._build_multi_period_for_freeze
+@@ -210,6 +254,8 @@
+         finally:
+             try:
+                 self.cleanup()
++                assert self.base.validate_amendment() == self.result['driver_amendment_sha256_before']
++                self.data['amendment_guards_inside_sample'] = True
+             finally:
+                 period_report._assemble_for_freeze = original_assemble
+                 multi_period._build_multi_period_for_freeze = original_multi
+@@ -223,17 +269,24 @@
+             self.source_scope = None
+ 
+     def cleanup(self):
+-        if self.process is not None:
+-            if self.process.poll() is None:
+-                self.process.terminate()
++        try:
++            if self.process is not None:
++                # The parent is the only pipe writer. EOF asks the early
++                # daemon to exit even when the parent is otherwise unwinding.
++                if self.process.stdin is not None and not self.process.stdin.closed:
++                    self.process.stdin.close()
+                 try:
+                     self.process.wait(timeout=5)
+                 except subprocess.TimeoutExpired:
+-                    self.process.kill()
+-                    self.process.wait(timeout=5)
+-            else:
+-                self.process.wait()
+-        self.close_sources()
++                    self.process.terminate()
++                    try:
++                        self.process.wait(timeout=5)
++                    except subprocess.TimeoutExpired:
++                        self.process.kill()
++                        self.process.wait(timeout=5)
++                self.data['child_cleanup_reaped'] = self.process.poll() is not None
++        finally:
++            self.close_sources()
+ 
+     def check_authority(self):
+         if authority(self.base, self.repo) != self.spec['authority']:
+@@ -259,7 +312,9 @@
+                 'with_judgment_history': True, 'report_month': self.base.MONTH},
+             'source_sha256': self.code_sha, 'ledger_sha256': self.ledger_sha,
+             'driver_bundle': self.base.driver_bundle(), 'payload_limit': PAYLOAD_LIMIT,
++            'driver_amendment_sha256': self.base.validate_amendment(),
+             'cpu_affinity': sorted(os.sched_getaffinity(0))}
++        assert self.spec['driver_amendment_sha256'] == self.result['driver_amendment_sha256_before']
+         path = self.ipc / 'request.json'
+         with path.open('x') as stream:
+             json.dump(self.spec, stream, ensure_ascii=False, allow_nan=False)
+@@ -267,7 +322,7 @@
+         self.event('child_spawn_start')
+         self.spawned_at = perf_counter()
+         self.process = subprocess.Popen([sys.executable, str(self.base.FOLDER / 'run.py'), 'child'],
+-            cwd=self.base.ROOT, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
++            cwd=self.base.ROOT, stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+         self.result['child_spawn_count'] += 1
+         self.data['child_started'] = True
+         self.event('child_spawn_returned')
+@@ -282,6 +337,8 @@
+         assert receipt['source_before'] == receipt['source_after'] == self.code_sha
+         assert receipt['ledger_before'] == receipt['ledger_after'] == self.ledger_sha
+         assert receipt['driver_bundle'] == self.spec['driver_bundle']
++        assert receipt['amendment_before'] == receipt['amendment_after'] == self.spec['driver_amendment_sha256']
++        assert self.base.validate_amendment() == self.spec['driver_amendment_sha256']
+         assert receipt['network_attempts'] == receipt['model_attempts'] == receipt['sqlite_write_attempts'] == 0
+         assert receipt['authority_before'] == receipt['authority_after'] == self.spec['authority']
+         payload = self.ipc / 'child-facts.pickle'
+@@ -301,14 +358,20 @@
+ 
+ def child(base):
+     """Only this root-owned driver's own fixed fact IPC is accepted."""
++    global _CHILD_SQLITE_STATS
+     os.umask(0o077)
+     ipc = base.FOLDER / 'private-ipc'
+     spec = json.loads((ipc / 'request.json').read_text())
+     assert spec['database'] == str(base.DATABASE.resolve()) and spec['knowledge'] == str(base.KNOWLEDGE.resolve())
+     assert spec['driver_bundle'] == base.driver_bundle() and spec['payload_limit'] == PAYLOAD_LIMIT
++    amendment = base.validate_amendment()
++    assert spec['driver_amendment_sha256'] == amendment
+     stats = {'complete': False, 'nonce': spec['nonce'], 'network_attempts': 0, 'model_attempts': 0,
+              'sqlite_write_attempts': 0, 'driver_bundle': base.driver_bundle(), 'errors': [],
+              'cpu_affinity': sorted(os.sched_getaffinity(0)), 'model_endpoints_removed': True}
++    stats['amendment_before'] = amendment
++    stats['parent_liveness'] = 'early stdin EOF daemon; best effort after external parent death, not OS absolute guarantee'
++    _CHILD_SQLITE_STATS = stats
+     assert stats['cpu_affinity'] == spec['cpu_affinity'] == list(range(84, 90))
+     started = perf_counter()
+     repo = None
+@@ -327,19 +390,6 @@
+     real_connect = sqlite3.connect
+     allowed = {base.DATABASE.resolve(), (base.KNOWLEDGE / 'sources.sqlite3').resolve(),
+                (base.KNOWLEDGE / 'theories.sqlite3').resolve()}
+-    forbidden = {getattr(sqlite3, name) for name in (
+-        'SQLITE_INSERT', 'SQLITE_UPDATE', 'SQLITE_DELETE', 'SQLITE_CREATE_INDEX', 'SQLITE_CREATE_TABLE',
+-        'SQLITE_CREATE_TEMP_INDEX', 'SQLITE_CREATE_TEMP_TABLE', 'SQLITE_CREATE_TEMP_TRIGGER',
+-        'SQLITE_CREATE_TEMP_VIEW', 'SQLITE_CREATE_TRIGGER', 'SQLITE_CREATE_VIEW', 'SQLITE_DROP_INDEX',
+-        'SQLITE_DROP_TABLE', 'SQLITE_DROP_TEMP_INDEX', 'SQLITE_DROP_TEMP_TABLE', 'SQLITE_DROP_TEMP_TRIGGER',
+-        'SQLITE_DROP_TEMP_VIEW', 'SQLITE_DROP_TRIGGER', 'SQLITE_DROP_VIEW', 'SQLITE_ALTER_TABLE',
+-        'SQLITE_ATTACH', 'SQLITE_DETACH', 'SQLITE_REINDEX', 'SQLITE_ANALYZE')}
+-
+-    def authorize(action, arg1, arg2, dbname, source):
+-        if action in forbidden:
+-            stats['sqlite_write_attempts'] += 1
+-            return sqlite3.SQLITE_DENY
+-        return sqlite3.SQLITE_OK
+ 
+     def query_only(database, *args, **kwargs):
+         text = str(database)
+@@ -349,7 +399,7 @@
+         kwargs['uri'] = True
+         conn = real_connect(path.as_uri() + '?mode=ro', *args, **kwargs)
+         conn.execute('PRAGMA query_only=ON')
+-        conn.set_authorizer(authorize)
++        conn.set_authorizer(write_guard(stats))
+         return conn
+ 
+     sqlite3.connect = query_only
+@@ -392,6 +442,8 @@
+         assert stats['source_before'] == stats['source_after']
+         assert stats['ledger_before'] == stats['ledger_after']
+         assert stats['driver_bundle'] == base.driver_bundle()
++        stats['amendment_after'] = base.validate_amendment()
++        assert stats['amendment_after'] == stats['amendment_before']
+         assert stats['network_attempts'] == stats['model_attempts'] == stats['sqlite_write_attempts'] == 0
+         stats['complete'] = True
+     except BaseException as error:

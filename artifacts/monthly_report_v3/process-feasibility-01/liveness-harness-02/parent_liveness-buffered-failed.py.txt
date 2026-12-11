@@ -1,0 +1,25 @@
+"""Stdlib-only private pipe watchdog; no product, database or network imports."""
+import os
+import sys
+from threading import Event, Thread
+
+PARENT_EOF_EXIT = 72
+
+
+def start_parent_watchdog():
+    finished = Event()
+
+    def watch():
+        try:
+            while sys.stdin.buffer.read(1):
+                pass
+        except (OSError, ValueError):
+            pass
+        if not finished.is_set():
+            os._exit(PARENT_EOF_EXIT)
+
+    thread = Thread(target=watch, name='experiment-parent-pipe', daemon=True)
+    thread.start()
+    # Disarm after normal child receipt completion, before interpreter teardown.
+    # The daemon itself is never joined and cannot delay a normal exit.
+    return finished

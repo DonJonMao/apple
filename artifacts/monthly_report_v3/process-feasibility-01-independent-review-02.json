@@ -1,0 +1,134 @@
+{
+  "synthetic_only": true,
+  "version": "process-feasibility-01-independent-review-2",
+  "review_identity": "independent_assistant_readonly_static_driver_revision_review_not_human_or_professional_review",
+  "reviewer_task": "/root/probe01_review",
+  "second_readonly_reviewer_task": "/root/probe01_review/process_lifecycle_check",
+  "reviewed_at": "2026-12-11T11:32:34.248794+00:00",
+  "result": "no_blockers_in_declared_static_scope_pending_root_release_decision",
+  "independent_static_review_passed": true,
+  "blocking_findings": [],
+  "ready_for_root_single_experiment_release_decision": true,
+  "release_recommended": true,
+  "release_recommendation_scope": "Recommend root release only this exact fixed synthetic bundle for one bounded cold plus two warm experiment; runtime acceptance guards must all pass and every failure must be retained.",
+  "execution_authorized_by_this_review": false,
+  "runtime_execution_performed": false,
+  "reviewed_source_tree_sha256": "53201e05f3e8edb6b9014b327c375e37f4e1bb0e81bb5594d0e809af4da205de",
+  "source_python_file_count": 212,
+  "reviewed_src_tests_tools_snapshot_sha256": "81b4c6736b3b6c6c1a30f094e1adb1280a893906f27df802bcd46c3c045ad2e7",
+  "snapshot_file_count": 879,
+  "snapshot_algorithm": "Independent stdlib file hashing reproduces the read source algorithms; no project or tool module imported.",
+  "model_ledger_sha256_at_review": "37d0e09c79c2f534759376601ff89d21cb2960236d774618eb73e33ae63daaca",
+  "reviewed_driver_inputs_sha256": {
+    "run.py": "40a6d55fc7674f81feae3d5ebf86a4b8b15c82a31816ad4e68b670f68e1fb35a",
+    "process_hooks.py": "7ea9b0f1c39d91bb7f96b36b6d7365e8fe8d349ab06bc9558e2b0c0b00819b23",
+    "PLAN.md": "c0e4812b5aadd3b946b5e0913dcf5ba4498cc9d7ebb18e55efc628ad17093dba",
+    "parent_liveness.py": "39c3bfa6b9668e389834ed11b8517383c2107f8fff32c3e1d8ba75bc541ccdcc"
+  },
+  "reviewed_evidence_sha256": {
+    "preparation-driver-amendment-02.json": "f6e1b0def51b8b59f6c92be96a4b851c357e69f5ecaa7d7611a7bdf6ec553636",
+    "driver-review-02.json": "2e6762914672d515fae5ec388d3df2f6276d7ce7703226204ebc20b8a19c407d",
+    "diff-from-pre-release-v1-02.patch": "02e53d3e3f8ed357098fa3df328785db7c64ca00543156a3d23c43ce2e15df1f",
+    "preparation.json": "9e6b4680962daa6a842c89778df1c4720e4e0ea55a63883d84e1a2da26a834dd",
+    "pre-release-v1/preserved-sha256.json": "f64fb147ef9b3f9431405301c559de78a3f2c60145197bd6cd600686e1d16beb",
+    "preparation-io-disclosure.json": "dd0dd5db8c31682d23799bae3100807b5cba73bd81303ae6721f9d89df809064",
+    "preparation-io-complete.json": "9848d3dc07dce37b09e2aa23cbc5ddf9e26d08b5654455a2f503e6231519dd03",
+    "liveness-harness-03.py": "0719c7f6f211dd60568f5fac5b81928162032909d1996844ab2b9aaa6942c976",
+    "liveness-harness-03/receipt.json": "58a2cb26a9f9a09de9259f5fe0cedb2e0a5f5d68192a7b5d01cc0f0e1fb9e6ca",
+    "liveness-harness-02.py": "91047a0739f3392959097813626c353fc6afe3f1435c03f42d630cd3127ae92b",
+    "liveness-harness-02/receipt.json": "aa440c545d7f556f4131c71a2f8610b12ad942f3d8651a32bb544da92662e13f",
+    "liveness-harness-02/parent_liveness-buffered-failed.py": "43350a142a830db78cb80264bd5bd6bf8473dce526f67111bab387b76863b245",
+    "liveness-harness-02/normal-cleanup-stderr.txt": "92f94b7d7fe2072489bfe3a74ef483bcf14a54ede28393aea09d4bfaf31dd5a1"
+  },
+  "v1_archived_bytes_sha256": {
+    "run.py": "87f58d52f15e87c6b1786dc7c949f68b791584b212ba49257ee67d9c46b13cfc",
+    "process_hooks.py": "f62ec19f389bb1d49df08231053f66eb702a83afc9e3bdf8f426c12f0a1899e3",
+    "PLAN.md": "52086e8c92ab3b770af0df3ecd85ecda910fd9655b8b2cd4340f6b287c98c779",
+    "preparation.json": "9e6b4680962daa6a842c89778df1c4720e4e0ea55a63883d84e1a2da26a834dd",
+    "driver-review.json": "e89831098e95b49e5f230d86a45cecf2380d55965bdd608359d82eaff5deb8c6",
+    "diff-from-worker03.patch": "c6746feab3626d03cc2dcafffe8bef7ac01da62af2ef048a64b401be4e5f38e4"
+  },
+  "initial_blocked_review_preserved_sha256": {
+    "process-feasibility-01-independent-review.json": "7ea95d82a3bf6178b2acd2088e73d55f2d9562dac91be58c5c4947d0c51fb28d",
+    "process-feasibility-01-independent-review.md": "62523200b9132824396fd1baa379c4ca5b3eb1e8d503250782f98d3f1f2e444f"
+  },
+  "prior_findings_disposition": [
+    {
+      "id": "P01-TIMING",
+      "status": "closed_by_static_revision",
+      "locations": [
+        "run.py:275",
+        "run.py:285",
+        "run.py:291",
+        "process_hooks.py:247",
+        "process_hooks.py:254"
+      ],
+      "finding": "Successful sample seconds are captured after experiment.install exits. Its post-yield acceptance checks, stdin close/wait/reap, source cleanup, amendment check and hook restoration are inside this elapsed boundary.",
+      "boundary": "The sample starts before hook import and Repository construction. It conservatively includes experimental cleanup beyond the original UI create_report return; it is not an unchanged product-latency definition."
+    },
+    {
+      "id": "P02-FRESH-AUTHORITY",
+      "status": "closed_in_static_scope_runtime_queries_unverified",
+      "locations": [
+        "process_hooks.py:85",
+        "process_hooks.py:94",
+        "process_hooks.py:98",
+        "process_hooks.py:118",
+        "process_hooks.py:291"
+      ],
+      "finding": "Each authority check uses a new independent Repository facade and mode=ro/query_only/write-denied connection, rejects a computing connection in a transaction, checks its own transaction/write state and closes the fresh connection. The existing knowledge helper opens fresh read-only KB connections. The original final BEGIN IMMEDIATE publication guard remains unchanged.",
+      "runtime_boundary": "Actual authority DB queries were not executed by this review or by the recorded v2 amendment checks. Existing ready-marker/schema paths were reviewed statically. Any unexpected DDL or unsupported open must fail; DENY must not be relaxed."
+    },
+    {
+      "id": "P03-PARENT-DEATH",
+      "status": "mitigated_with_explicit_best_effort_boundary",
+      "locations": [
+        "run.py:407",
+        "process_hooks.py:271",
+        "process_hooks.py:324",
+        "parent_liveness.py:10"
+      ],
+      "finding": "The parent owns stdin PIPE writer. Before product imports the child starts a stdlib daemon raw-fd read, exiting 72 on EOF unless disarmed. Parent Python-controlled cleanup closes writer, waits, then terminates/kills/waits if required, closes sources and restores hooks.",
+      "boundary": "External parent death protection is best effort. No absolute OS no-survivor guarantee, actual product parent SIGKILL validation or cross-platform product execution is established."
+    }
+  ],
+  "retained_static_chain": [
+    "Exact cutoff/month/timezone/empty selection/no plan/no judgment request and actual assemble scope/all multi kwargs remain asserted. The minimal child current contains all fields the actual multi builder reads.",
+    "The experiment explicitly computes real parent questions earlier, verifies the original later repo/current/kwargs and reuses the same list once. The same live _QuestionSources remains through the original later append and closes at its original context exit.",
+    "Child socket/DNS/model denial precedes product imports. SQLite opens are restricted to the three copied existing DBs, mode=ro/query_only and write/attach DENY; authority write attempts also count in child totals.",
+    "Private 0700/0600 own-child IPC retains nonce, byte cap, SHA, length, returncode, authority checks, restricted unpickler and exact-builtin acyclic graph checks.",
+    "At most one cold child; warm cache hits do not assemble/spawn. Unexpected warm assembly rejects before spawn; no silent serial fallback or retry.",
+    "Source/tests/tools, HEAD, ledger and all four runtime bundle files are guarded. Amendment binds unchanged original preparation and archived v1 bytes, is passed to child and checked before/after; parent timed stages and final checks also compare it.",
+    "Complete recursive multi comparison has no ignored fields; exact Markdown bytes and three distinct new IDs/count are required. Large raw/KB/audit hashes follow all timed requests.",
+    "Preparation can warm OS caches and may overlap full09 I/O; recorded start/end excludes overlap with serial04 timing. Global host idleness and cleared OS cache are not claimed. Prior serial/model/performance receipts and failures remain historical evidence."
+  ],
+  "existing_harness_evidence_readonly_validation": {
+    "reviewer_reran_harness": false,
+    "harness03_complete": true,
+    "harness03_exit_codes": [
+      72,
+      0,
+      72
+    ],
+    "harness03_all_owned_children_reaped": true,
+    "harness03_all_stderr_bytes_zero": true,
+    "harness03_scope": "Existing stdlib-only pipe EOF/normal cleanup/owner-exit-before-watchdog receipt. The race is supervised writer ownership and pending EOF, not OS ppid reparenting or actual product parent SIGKILL.",
+    "harness03_seconds_after_owner_exit": "Calculated before wait; metadata only, not child exit latency or product performance.",
+    "harness02_failure_retained": true,
+    "harness02_normal_exit_code": -6,
+    "harness02_normal_stderr_bytes": 303,
+    "harness02_failure": "BufferedReader _enter_buffered_busy at interpreter shutdown with a daemon thread; failed helper, stdout/stderr and original receipt are preserved.",
+    "metadata_positive_negative_checks": "driver-review-02.json records metadata-only validation/rejection checks; independently read and hash-bound, not rerun by this reviewer."
+  },
+  "reviewer_product_driver_child_runs": 0,
+  "reviewer_harness_test_model_network_benchmark_runs": 0,
+  "reviewer_project_or_driver_imports": 0,
+  "reviewer_database_opens_or_queries": 0,
+  "reviewer_files_modified": [
+    ".local/monthly-report-v3/process-feasibility-01-independent-review-02.json",
+    ".local/monthly-report-v3/process-feasibility-01-independent-review-02.md"
+  ],
+  "actual_performance_judgment": "none; static review is not experiment execution or observed equivalence",
+  "formal_browser_P95_or_15s_claim": false,
+  "followup": "Root may decide whether to release the single bounded experiment on this exact frozen bundle. This review neither grants nor initiates execution. Any changed hash needs re-review; any run failure remains a failure without fallback."
+}

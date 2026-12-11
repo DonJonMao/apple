@@ -1,0 +1,74 @@
+{
+  "identity": "pre_release_driver_amendment_02_no_new_product_or_model_authorization",
+  "recorded_at": "2026-12-11T11:25:06.621085+00:00",
+  "original_preparation_sha256": "9e6b4680962daa6a842c89778df1c4720e4e0ea55a63883d84e1a2da26a834dd",
+  "original_driver_bundle": {
+    "run.py": "87f58d52f15e87c6b1786dc7c949f68b791584b212ba49257ee67d9c46b13cfc",
+    "process_hooks.py": "f62ec19f389bb1d49df08231053f66eb702a83afc9e3bdf8f426c12f0a1899e3",
+    "PLAN.md": "52086e8c92ab3b770af0df3ecd85ecda910fd9655b8b2cd4340f6b287c98c779"
+  },
+  "new_driver_bundle": {
+    "run.py": "40a6d55fc7674f81feae3d5ebf86a4b8b15c82a31816ad4e68b670f68e1fb35a",
+    "process_hooks.py": "7ea9b0f1c39d91bb7f96b36b6d7365e8fe8d349ab06bc9558e2b0c0b00819b23",
+    "PLAN.md": "c0e4812b5aadd3b946b5e0913dcf5ba4498cc9d7ebb18e55efc628ad17093dba",
+    "parent_liveness.py": "39c3bfa6b9668e389834ed11b8517383c2107f8fff32c3e1d8ba75bc541ccdcc"
+  },
+  "reasons": [
+    "include_install_exit_in_sample",
+    "fresh_readonly_authority_connections",
+    "stdin_parent_liveness_watchdog"
+  ],
+  "original_preparation_unchanged": true,
+  "v1_original_bytes_backup": "pre-release-v1",
+  "original_preparation_recomputed_or_DB_recopied": false,
+  "experiment_sample_includes_guard_cleanup_wait_and_restore_beyond_original_UI_return": true,
+  "authority_policy": "new independent mode=ro/query_only/write-denied repo per check; computing and guard connections must be outside transactions; original final BEGIN IMMEDIATE guard retained",
+  "liveness_helper_uses_raw_os_read_not_buffered_stdin": true,
+  "liveness_harness_pass": {
+    "receipt": "liveness-harness-03/receipt.json",
+    "receipt_sha256": "58a2cb26a9f9a09de9259f5fe0cedb2e0a5f5d68192a7b5d01cc0f0e1fb9e6ca",
+    "script": "liveness-harness-03.py",
+    "script_sha256": "0719c7f6f211dd60568f5fac5b81928162032909d1996844ab2b9aaa6942c976",
+    "cases": [
+      {
+        "case": "eof-after-start",
+        "exit_code": 72,
+        "expected_exit_code": 72,
+        "reaped": true,
+        "stderr_bytes": 0,
+        "parent_pipe_closed": true
+      },
+      {
+        "case": "normal-cleanup",
+        "exit_code": 0,
+        "expected_exit_code": 0,
+        "reaped": true,
+        "stderr_bytes": 0,
+        "parent_pipe_held_until_child_exit": true
+      },
+      {
+        "case": "owner-exited-before-watchdog",
+        "exit_code": 72,
+        "expected_exit_code": 72,
+        "reaped": true,
+        "stderr_bytes": 0,
+        "writer_owner_exit_code": 0,
+        "owner_exited_before_gate": true,
+        "seconds_after_owner_exit": 0.00024025142192840576
+      }
+    ]
+  },
+  "initial_liveness_failure_preserved": {
+    "receipt": "liveness-harness-02/receipt.json",
+    "receipt_sha256": "aa440c545d7f556f4131c71a2f8610b12ad942f3d8651a32bb544da92662e13f",
+    "failed_helper": "liveness-harness-02/parent_liveness-buffered-failed.py",
+    "failed_helper_sha256": "43350a142a830db78cb80264bd5bd6bf8473dce526f67111bab387b76863b245",
+    "normal_exit_code": -6,
+    "stderr": "liveness-harness-02/normal-cleanup-stderr.txt",
+    "stderr_sha256": "92f94b7d7fe2072489bfe3a74ef483bcf14a54ede28393aea09d4bfaf31dd5a1"
+  },
+  "actual_product_parent_SIGKILL_tested": false,
+  "pipe_writer_owner_exit_race_not_OS_ppid_reparenting_test": true,
+  "no_OS_absolute_no_survivor_guarantee_claimed": true,
+  "actual_experiment_or_product_or_model_execution_authorized_by_this_amendment": false
+}
