@@ -10,6 +10,8 @@ from time import perf_counter
 from urllib.error import HTTPError
 from urllib.parse import urlsplit
 
+from tests.muscle_judgment_selection_fixture import selection_schema_fields
+
 
 def _digest(value, *, sort_keys=True):
     serialized = json.dumps(value, ensure_ascii=False, allow_nan=False, sort_keys=sort_keys, separators=(",", ":"))
@@ -26,7 +28,8 @@ def _action_refs(schema, field="action_ref"):
 def _paired_manifest(payload, packet):
     case = packet["case"]
     response_format = payload["response_format"]
-    schema = response_format.get("json_schema", {}).get("schema", {}).get("properties", {}).get("observe", {})
+    document = response_format.get("json_schema", {}).get("schema")
+    schema = selection_schema_fields(document).get("observe", {}) if document else {}
     actions = case["action_options"]
     offerings = case.get("observation_options", {})
     bound_choices = {ref: row["action_ref"] for ref, row in offerings.items()}

@@ -12,7 +12,10 @@ from healthzip.ai.consent import NetworkConsent
 from healthzip.ai.muscle_judgment import MuscleJudgmentClient, existing_candidates
 from healthzip.science.contracts import canonical_hash
 from tests.muscle_judgment_model_fixture import controlled_response
-from tests.muscle_judgment_selection_fixture import controlled_selection_response
+from tests.muscle_judgment_selection_fixture import (
+    controlled_selection_response,
+    selection_schema_fields,
+)
 from tests.unit.test_muscle_judgment_model import _case, _source
 
 
@@ -261,7 +264,7 @@ def test_pretraining_does_not_offer_an_order_retest_on_another_apparatus():
 
 def test_month_without_a_turn_disallows_a_false_one_on_real_originals():
     def respond(_, __, request, ___):
-        schema = request["response_format"]["json_schema"]["schema"]["properties"]["transition"]
+        schema = selection_schema_fields(request["response_format"]["json_schema"]["schema"])["transition"]
         assert schema == {"type": "null"}
         reply = _mixed_reply(request)
         reply["transition"] = {"points": ["P1", "P2", "P3"], "kind": "trough"}
@@ -310,7 +313,7 @@ def test_pretraining_restored_order_does_not_force_a_competing_planned_action(ac
         probes = [probe for choice in wire_case["comparisons"].values()
                   if (probe := choice.get("planned_order_probe"))]
         assert probes and any("A2" in probe for probe in probes)
-        schema = request["response_format"]["json_schema"]["schema"]["properties"]
+        schema = selection_schema_fields(request["response_format"]["json_schema"]["schema"])
         observations = wire_case["observation_options"]
         allowed = {observations[ref]["action_ref"] for option in schema["observe"]["anyOf"]
                    for ref in option["properties"]["choice"]["enum"]}

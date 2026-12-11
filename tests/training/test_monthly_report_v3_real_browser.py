@@ -103,10 +103,13 @@ def test_actual_generated_real_wrapper_reaches_transport_and_readonly_wrapper_bl
 
 def test_browser_schema_rejection_keeps_exact_payload_and_bounded_redacted_error(tmp_path, monkeypatch):
     secret = "do-not-write-this-key"
-    raw_error = ('{"error":"allOf unsupported; ' + secret + '"}').encode()
+    raw_error = ('{"error":"schema unsupported; ' + secret + '"}').encode()
+    sent_payloads = []
 
     def rejected(endpoint, _, payload, __):
-        assert payload["response_format"]["json_schema"]["schema"]["allOf"]
+        schema = payload["response_format"]["json_schema"]["schema"]
+        assert schema["anyOf"] and schema["$defs"] and "allOf" not in schema
+        sent_payloads.append(json.loads(json.dumps(payload, ensure_ascii=False)))
         raise HTTPError(endpoint, 400, "Invalid schema", None, BytesIO(raw_error))
 
     monkeypatch.setattr(muscle_judgment, "_send", rejected)
@@ -121,9 +124,11 @@ def test_browser_schema_rejection_keeps_exact_payload_and_bounded_redacted_error
     assert budget.repairs_used == 0
     entry, = [json.loads(line) for line in trace.read_text().splitlines()]
     assert entry["error_type"] == "HTTPError" and entry["http_status"] == 400
-    assert entry["http_error_body"] == '{"error":"allOf unsupported; [REDACTED]"}'
+    assert entry["http_error_body"] == '{"error":"schema unsupported; [REDACTED]"}'
     assert entry["http_error_body_sha256"] == sha256(raw_error).hexdigest()
-    assert entry["request_payload"]["response_format"]["json_schema"]["schema"]["allOf"]
+    assert len(sent_payloads) == 1 and entry["request_payload"] == sent_payloads[0]
+    wire = json.dumps(sent_payloads[0], ensure_ascii=False, allow_nan=False, separators=(",", ":")).encode()
+    assert entry["wire_sha256"] == sha256(wire).hexdigest()
     assert secret not in trace.read_text() and "Authorization" not in entry["request_payload"]
 
 

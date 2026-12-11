@@ -1,8 +1,79 @@
 """Analysis refresh, calendar reports and pages share the workflow service."""
 
+from contextlib import contextmanager
+from contextvars import ContextVar
+from pathlib import Path
+
 from .contracts import WorkflowRequest
 from .report_inputs import period_facts
 from .service import run_workflow
+
+_REPORT_QUESTION_SOURCES = ContextVar("healthzip_report_question_sources", default=None)
+
+
+class _QuestionSources:
+    """One report's open library; its existing live authority gates stay active."""
+
+    def __init__(self, root):
+        self.root = Path(root).resolve()
+        self.workbench = None
+        self.file_identity = None
+
+    def close(self):
+        if self.workbench is not None:
+            self.workbench.close()
+            self.workbench = None
+        self.file_identity = None
+
+    def open(self):
+        import sqlite3
+
+        from healthzip.knowledge import KnowledgeWorkbench
+
+        try:
+            paths = [self.root / name for name in ("sources.sqlite3", "theories.sqlite3")]
+            if not all(path.is_file() for path in paths):
+                self.close()
+                return None, None
+            stats = [path.stat() for path in paths]
+            identity = tuple((stat.st_dev, stat.st_ino) for stat in stats)
+            # Replacing a database between question producers must open its new
+            # inode, just as the formerly separate Workbench constructors did.
+            if self.workbench is not None and identity != self.file_identity:
+                self.close()
+            if self.workbench is None:
+                self.workbench = KnowledgeWorkbench(self.root)
+                self.file_identity = identity
+            return self.workbench, None
+        except (OSError, sqlite3.Error, ValueError) as exc:
+            return None, type(exc).__name__
+
+
+@contextmanager
+def report_question_sources(knowledge_root):
+    """Share only an explicit report's library, never a cross-request answer."""
+    scope = _QuestionSources(knowledge_root)
+    token = _REPORT_QUESTION_SOURCES.set(scope)
+    try:
+        yield
+    finally:
+        try:
+            scope.close()
+        finally:
+            _REPORT_QUESTION_SOURCES.reset(token)
+
+
+@contextmanager
+def _question_workbench(knowledge_root):
+    scope = _REPORT_QUESTION_SOURCES.get()
+    owned = scope is None or scope.root != Path(knowledge_root).resolve()
+    if owned:
+        scope = _QuestionSources(knowledge_root)
+    try:
+        yield scope.open()
+    finally:
+        if owned:
+            scope.close()
 
 
 def review_analysis(repo, analysis, *, period=None, include_background=False, knowledge_root=".local/knowledge", include_session_background=False,
@@ -123,11 +194,9 @@ def period_questions(repo, current, *, period, knowledge_root, source_filter=(),
     claim cannot erase an observation or rewrite a historical result.
     """
     import sqlite3
-    from pathlib import Path
 
     from healthzip.analytics.body_metrics import analyze_questions
     from healthzip.analytics.body_questions import QUESTIONS
-    from healthzip.knowledge import KnowledgeWorkbench
     from healthzip.knowledge.topics import question_sources
     from healthzip.ui.preferences import load_preferences
 
@@ -151,13 +220,7 @@ def period_questions(repo, current, *, period, knowledge_root, source_filter=(),
         questions = analyze_questions(repo, window_start=current["window_start"], window_end=current["window_end"],
             cutoff_time=current["cutoff_time"], timezone_name=current["timezone"], source_filter=source_filter,
             question_ids=list(QUESTIONS), period=period, cycle_enabled=enabled)
-    w, opening_failure = None, None
-    try:
-        if all((Path(knowledge_root) / name).is_file() for name in ("sources.sqlite3", "theories.sqlite3")):
-            try:
-                w = KnowledgeWorkbench(knowledge_root)
-            except (OSError, sqlite3.Error, ValueError) as exc:
-                opening_failure = type(exc).__name__
+    with _question_workbench(knowledge_root) as (w, opening_failure):
         for question in questions:
             question["report_comparison_context"] = {
                 "canonical_retrospective": bool(current.get("retrospective")),
@@ -179,9 +242,6 @@ def period_questions(repo, current, *, period, knowledge_root, source_filter=(),
                                                         computed_question=question)
             except (OSError, sqlite3.Error, ValueError) as exc:
                 question["evidence"] = {"status": "service_failure", "items": [], "reason": type(exc).__name__}
-    finally:
-        if w is not None:
-            w.close()
     return questions
 
 
@@ -192,9 +252,7 @@ def append_sleep_strength_question(questions, sleep_strength, knowledge_root):
     values and dates stay in the local frozen facts, never in this public query.
     """
     import sqlite3
-    from pathlib import Path
 
-    from healthzip.knowledge import KnowledgeWorkbench
     from healthzip.knowledge.topics import question_sources
 
     if any(q.get("id") == "SLEEP-STRENGTH" for q in questions):
@@ -207,19 +265,16 @@ def append_sleep_strength_question(questions, sleep_strength, knowledge_root):
         "rows": [], "steps": [], "evidence_scope": "sleep_strength_display_window",
         "evidence_fact_refs": [sleep_strength.get("fact_id")],
         "analysis_identity": {"visibility_mode": "as_of", "source_query": "fixed_public_sleep_strength"}}
-    w = None
     try:
-        if not all((Path(knowledge_root) / name).is_file() for name in ("sources.sqlite3", "theories.sqlite3")):
-            question["evidence"] = {"status": "not_configured", "items": [], "reason": "local_knowledge_store_missing"}
-        else:
-            w = KnowledgeWorkbench(knowledge_root)
-            question["evidence"] = question_sources(w, "SLEEP-STRENGTH", include_evidence=True,
-                required_purposes=["measurement", "comparison", "mechanism_or_exception"])
+        with _question_workbench(knowledge_root) as (w, opening_failure):
+            if w is None:
+                question["evidence"] = {"status": "service_failure" if opening_failure else "not_configured",
+                    "items": [], "reason": opening_failure or "local_knowledge_store_missing"}
+            else:
+                question["evidence"] = question_sources(w, "SLEEP-STRENGTH", include_evidence=True,
+                    required_purposes=["measurement", "comparison", "mechanism_or_exception"])
     except (OSError, sqlite3.Error, ValueError) as exc:
         question["evidence"] = {"status": "service_failure", "items": [], "reason": type(exc).__name__}
-    finally:
-        if w is not None:
-            w.close()
     questions.append(question)
     return questions
 

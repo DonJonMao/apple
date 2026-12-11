@@ -66,12 +66,16 @@ SESSION_SCALES = {**SCALES, "Foster_modified_CR10": (0, 10)}
 TRAINING_INITIALIZATION_VERSION = "training-service-init-v2"
 TRAINING_INITIALIZATION_KEY = "training_service_initialization"
 _REPORT_EVENT_READS = ContextVar("healthzip_report_training_events", default=None)
+_REPORT_EVENT_ROW_CACHE_LIMIT = 32768
 
 
 @contextmanager
 def report_event_reads(repo):
     """Bounded, read-only replay input sharing for one explicit report."""
-    token = _REPORT_EVENT_READS.set((repo, OrderedDict()))
+    # Complete query results and pure row decodes have separate lifetimes.
+    # A transaction must re-read SQL after a savepoint rollback, while an exact
+    # row value remains safe to decode once across different query windows.
+    token = _REPORT_EVENT_READS.set((repo, OrderedDict(), OrderedDict()))
     try:
         yield
     finally:
@@ -2571,8 +2575,16 @@ class TrainingService:
         else:
             clauses.append("entity_type IN ('session','session_exercise','set','conflict')")
         scope = _REPORT_EVENT_READS.get()
-        cache = scope[1] if scope and scope[0] is self.repo else None
-        key = (self.data_version(), _summary_projection, _replay_only, tuple(clauses), tuple([args[0], cutoff.astimezone(timezone.utc).isoformat(), *args[2:]]))
+        active_scope = scope if scope and scope[0] is self.repo else None
+        # total_changes catches this connection's raw writes; data_version
+        # catches other connections. Never retain whole query results inside a
+        # transaction: rollback does not rewind total_changes.
+        cache = active_scope[1] if active_scope and not self.conn.in_transaction else None
+        row_cache = active_scope[2] if active_scope else None
+        key = ((self.data_version(), self.conn.execute("PRAGMA data_version").fetchone()[0],
+                self.conn.total_changes, _summary_projection, _replay_only, tuple(clauses),
+                tuple([args[0], cutoff.astimezone(timezone.utc).isoformat(), *args[2:]]))
+               if cache is not None else None)
         if cache is not None and key in cache:
             cache.move_to_end(key)
             return cache[key] if _share_report_readonly else isolated_copy(cache[key])
@@ -2609,12 +2621,30 @@ class TrainingService:
         rows = [row for row in self.conn.execute(sql, (*args, self.user_id, cutoff_time))
                 if datetime.fromisoformat(row["recorded_at"]) <= cutoff]
         rows.sort(key=lambda row: (datetime.fromisoformat(row["recorded_at"]), row["event_order"]))
-        decoded = [_decode(row) for row in rows]
+        if row_cache is None:
+            decoded = [_decode(row) for row in rows]
+        else:
+            decoded = []
+            for row in rows:
+                # Include every selected scalar, not merely an event ID or its
+                # ordering. Direct edits, rollback and projection differences
+                # cannot reuse a differently valued after/result snapshot.
+                row_key = (self.user_id, _summary_projection, _replay_only,
+                           tuple(row.keys()), tuple(row))
+                if row_key in row_cache:
+                    row_cache.move_to_end(row_key)
+                    value = row_cache[row_key]
+                else:
+                    value = _decode(row)
+                    row_cache[row_key] = value
+                    while len(row_cache) > _REPORT_EVENT_ROW_CACHE_LIMIT:
+                        row_cache.popitem(last=False)
+                decoded.append(value)
         if cache is not None:
             cache[key] = decoded
             while len(cache) > 4:
                 cache.popitem(last=False)
-        return isolated_copy(decoded) if cache is not None and not _share_report_readonly else decoded
+        return isolated_copy(decoded) if active_scope and not _share_report_readonly else decoded
 
     def history_summary_as_of(self, *, cutoff_time, window_start, window_end):
         """Minimal calendar facts with the exact normal event replay semantics."""

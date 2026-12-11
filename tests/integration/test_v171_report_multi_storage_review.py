@@ -1,5 +1,6 @@
 """Large frozen reports preserve original evidence and publish atomically."""
 import json
+import math
 import sqlite3
 from contextlib import closing
 
@@ -20,6 +21,102 @@ def publication_counts(repo):
 def publish(repo, knowledge, request_id):
     return create_report(repo, {"cutoff_time": CUTOFF, "timezone": "Asia/Shanghai"},
                          period="month", knowledge_root=knowledge, request_id=request_id)
+
+
+@pytest.mark.parametrize("value,fast", [(2**100, False), (float("inf"), False),
+                                       (float("nan"), False), (-0.0, True)])
+def test_inspected_members_preserve_numeric_decoder_and_key_collision_semantics(value, fast):
+    import hashlib
+
+    class RecordedMapping(dict):
+        pass
+
+    multi = {"records": RecordedMapping({2: "replaced", "2": "last", None: (value, "中文")})}
+    inspection = report_multi_storage.JsonInspection({"multi": multi}, members=multi)
+    assert inspection.fast_compatible is fast
+    expected = json.loads(json.dumps(multi, ensure_ascii=False))
+    stored = {}
+
+    def store(encoded):
+        identity = hashlib.sha256(encoded).hexdigest()
+        stored[identity] = encoded
+        return {"$frozen_object": identity}
+
+    manifest = report_multi_storage.make_manifest(multi, budget=1024, store=store, _inspection=inspection)
+    restored = report_multi_storage.restore_members(manifest,
+        fetch=lambda ref: stored[ref["$frozen_object"]], decode=json.loads)
+    # JSON text compares NaN/Infinity deliberately; Python NaN != NaN.
+    assert json.dumps(restored, sort_keys=True) == json.dumps(expected, sort_keys=True)
+    assert restored["records"]["2"] == "last"
+    if isinstance(value, int):
+        assert type(restored["records"]["null"][0]) is int
+        assert restored["records"]["null"][0] == value
+    elif math.isnan(value):
+        assert math.isnan(restored["records"]["null"][0])
+
+
+def test_shared_json_edges_still_count_toward_whole_object_byte_limit(monkeypatch):
+    import hashlib
+
+    shared = {"original": "x" * 350}
+    multi = {"first": [shared] * 10, "second": (shared, shared)}
+    payload = {"multi": multi, "unsafe_sibling": [2**100]}
+    inspection = report_multi_storage.JsonInspection(payload, members=multi)
+    assert not inspection.fast_compatible
+    expected = json.loads(json.dumps(multi))
+    original_encoder = report_multi_storage.json.dumps
+
+    def bounded_encoder(value, *args, **kwargs):
+        # A whole-object serialization exceeds this encoder's capacity even
+        # though its shared leaf fits. Part storage must preserve every edge.
+        if value is multi:
+            raise MemoryError("synthetic whole-object encoder capacity")
+        return original_encoder(value, *args, **kwargs)
+
+    monkeypatch.setattr(report_multi_storage.json, "dumps", bounded_encoder)
+    assert report_multi_storage.monolithic_encoding(multi, budget=2048, _inspection=inspection) is None
+    stored = {}
+
+    def store(encoded):
+        identity = hashlib.sha256(encoded).hexdigest()
+        stored[identity] = encoded
+        return {"$frozen_object": identity}
+
+    manifest = report_multi_storage.make_manifest(multi, budget=1024, store=store, _inspection=inspection)
+    assert max(map(len, stored.values())) <= 1024
+    assert report_multi_storage.restore_members(manifest,
+        fetch=lambda ref: stored[ref["$frozen_object"]], decode=json.loads) == expected
+
+
+def test_small_inspected_graph_retains_legacy_monolithic_encoding():
+    shared = {"原值": "中文、控制\n字符", "integer": 2**64 - 1}
+    multi = {"first": [shared], "second": (shared,)}
+    inspection = report_multi_storage.JsonInspection(multi, members=multi)
+    expected = json.dumps(multi, ensure_ascii=False, sort_keys=True)
+    assert report_multi_storage.monolithic_encoding(multi, budget=32768, _inspection=inspection) == expected
+
+
+def test_new_save_rechecks_changed_input_and_preserves_prior_frozen_object(tmp_path, monkeypatch):
+    monkeypatch.setattr(report_multi_storage, "MONOLITHIC_BYTES", 1024)
+    multi = {"original": {"value": 3}}
+    with closing(Repository(tmp_path / "synthetic-content.sqlite3")) as repo:
+        first = report_objects._save_multi_period(repo, multi)
+        multi["original"]["value"] = 2**100
+        multi["original"]["extra"] = "新原文" * 1500
+        second = report_objects._save_multi_period(repo, multi)
+        assert first != second
+        assert report_objects._read_multi_period(repo, first) == {"original": {"value": 3}}
+        assert report_objects._read_multi_period(repo, second) == multi
+
+
+def test_inspected_cycle_keeps_legacy_encoder_rejection():
+    cycle = []
+    cycle.append(cycle)
+    multi = {"cycle": cycle}
+    inspection = report_multi_storage.JsonInspection({"multi": multi, "unsafe": [2**100]}, members=multi)
+    assert not inspection.fast_compatible
+    with pytest.raises(ValueError, match="Circular reference"):
+        report_multi_storage.monolithic_encoding(multi, budget=1024, _inspection=inspection)
 
 
 @pytest.mark.parametrize("source", [
@@ -82,7 +179,7 @@ def test_month_members_survive_sqlite_row_limit_and_preserve_auditable_originals
     original_writer = report_objects._save_multi_period
     row_limit = 16 * 1024
 
-    def write_under_limit(repo, multi):
+    def write_under_limit(repo, multi, **options):
         whole_multi.update(json.loads(json.dumps(multi)))
         limit = sqlite3.SQLITE_LIMIT_LENGTH
         previous = repo.conn.setlimit(limit, row_limit)
@@ -90,7 +187,7 @@ def test_month_members_survive_sqlite_row_limit_and_preserve_auditable_originals
             # The old monolithic row really fails at the individual-row limit.
             with pytest.raises(sqlite3.DataError, match="string or blob too big"):
                 report_objects.save_object(repo, "report-multi-period", multi)
-            return original_writer(repo, multi)
+            return original_writer(repo, multi, **options)
         finally:
             repo.conn.setlimit(limit, previous)
 

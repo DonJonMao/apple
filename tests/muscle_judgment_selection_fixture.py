@@ -99,6 +99,26 @@ def _allows_item(rule, evidence):
     return False
 
 
+def selection_schema_fields(schema):
+    """Read the uncoupled offered fields, resolving only document-local refs.
+
+    Controlled replies still select their own evidence from the packet. This
+    helper does not select a direction branch or repair an invalid reply.
+    """
+    def expand(rule):
+        if isinstance(rule, list):
+            return [expand(item) for item in rule]
+        if not isinstance(rule, dict):
+            return rule
+        if "$ref" in rule:
+            prefix = "#/$defs/"
+            assert rule["$ref"].startswith(prefix)
+            return expand(schema["$defs"][rule["$ref"][len(prefix):]])
+        return {name: expand(value) for name, value in rule.items()}
+
+    return expand(schema["properties"])
+
+
 def controlled_selection_response(request, *, direction="improving", confidence="moderate", action=None,
                                   mode="valid", candidate=None):
     """Supply a controlled response for the same browser paths as the prose fixture."""
@@ -109,7 +129,7 @@ def controlled_selection_response(request, *, direction="improving", confidence=
         from healthzip.ai.muscle_selection_input import selection_schema
 
         response_format = selection_schema(packet)
-    response_fields = response_format["json_schema"]["schema"]["properties"]
+    response_fields = selection_schema_fields(response_format["json_schema"]["schema"])
     schema = response_fields["evidence"]
     evidence_shapes = schema.get("anyOf", [schema])
     has_primary = any("primary" in shape.get("properties", {}) for shape in evidence_shapes)

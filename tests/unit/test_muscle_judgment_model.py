@@ -21,6 +21,7 @@ from healthzip.ai.muscle_judgment import (
 from healthzip.workflows.muscle_judgment import JudgmentRequest
 from tests.muscle_judgment_fixture import BENCH, CHEST, INCLINE, MONTH_CUTOFF, ZONE
 from tests.muscle_judgment_model_fixture import controlled_response, expand_timeline_records
+from tests.muscle_judgment_selection_fixture import selection_schema_fields
 
 
 def _case(values=((8, 9, 10), (12, 11, 10)), *, kind="month", revision=2):
@@ -250,7 +251,7 @@ def test_optional_schema_uses_current_originals_and_action_measure():
         packet = json.loads(request["messages"][1]["content"])
         expected = _response_schema(packet)
         assert request["response_format"] == (expected if config.muscle_judgment_schema else {"type":"json_object"})
-        schema = expected["json_schema"]["schema"]["properties"]
+        schema = selection_schema_fields(expected["json_schema"]["schema"])
         assert schema["change"] == schema["transition"] == {"type":"null"}
         assert set(expected["json_schema"]["schema"]["required"]) == set(schema)
         assert list(schema).index("evidence") < list(schema).index("direction")

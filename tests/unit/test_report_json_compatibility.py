@@ -4,6 +4,7 @@ import math
 import pytest
 
 from healthzip.workflows.period_report import _fast_json_compatible
+from healthzip.workflows.report_multi_storage import JsonInspection
 
 
 class RecordedInteger(int):
@@ -23,6 +24,7 @@ class RecordedFloat(float):
 def test_numeric_boundary_inside_shared_tuple_and_list(value, expected):
     shared = {"vendor metadata": ["原始值", None, True, (value,)]}
     assert _fast_json_compatible({"first": shared, "same": shared}) is expected
+    assert JsonInspection({"first": shared, "same": shared}, members=shared).fast_compatible is expected
 
 
 def test_deep_containers_do_not_require_python_recursion():
@@ -30,6 +32,7 @@ def test_deep_containers_do_not_require_python_recursion():
     for _ in range(1500):
         root = [root]
     assert not _fast_json_compatible(root)
+    assert not JsonInspection(root, members=root).fast_compatible
 
 
 def test_shared_cycles_terminate_but_do_not_hide_unsafe_sibling():
@@ -39,3 +42,5 @@ def test_shared_cycles_terminate_but_do_not_hide_unsafe_sibling():
     # separately rejects cyclic payloads, exactly as before this optimization.
     assert _fast_json_compatible(cycle)
     assert not _fast_json_compatible({"cycle": cycle, "sibling": [2**100]})
+    assert JsonInspection({"cycle": cycle}, members=cycle).fast_compatible
+    assert not JsonInspection({"cycle": cycle, "sibling": [2**100]}, members=cycle).fast_compatible

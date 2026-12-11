@@ -1,5 +1,6 @@
 """Offer de-identified, unscored comparisons for a compact model selection."""
 
+import json
 from copy import deepcopy
 from datetime import date
 
@@ -572,6 +573,85 @@ def _selection_joint_constraints(case, evidence_shapes):
     return {"anyOf": branches}
 
 
+def _selection_complete_branches(fields, case, evidence_shapes):
+    """Distribute the existing joint restrictions into complete object choices.
+
+    Every branch requires the whole reply. Document-local references share the
+    unchanged contracts and comparison choices; they do not choose a direction
+    or weaken the independent publication checks.
+    """
+    definitions, references = {}, {}
+
+    def obj(properties):
+        return {"type": "object", "properties": properties, "required": list(properties),
+                "additionalProperties": False}
+
+    def reference(rule, stem):
+        key = json.dumps(rule, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+        if key not in references:
+            name = f"{stem}_{len(definitions) + 1}"
+            references[key] = {"$ref": f"#/$defs/{name}"}
+            definitions[name] = rule
+        return references[key]
+
+    def narrow(choice, restriction):
+        if not restriction:
+            return choice
+        properties = dict(choice["properties"])
+        for name, rule in restriction.get("properties", {}).items():
+            values = [value for value in properties[name]["enum"] if value in rule["enum"]]
+            if not values:
+                return None
+            properties[name] = {**properties[name], "enum": values}
+        return {**choice, "properties": properties}
+
+    def evidence_contract(restriction):
+        variants = []
+        for shape in evidence_shapes:
+            properties = dict(shape["properties"])
+            primary = [item for choice in properties["primary"]["anyOf"]
+                       if (item := narrow(choice, restriction.get("primary"))) is not None]
+            if not primary:
+                continue
+            secondary = dict(properties["secondary"])
+            secondary_limit = restriction.get("secondary", {})
+            secondary["minItems"] = max(secondary["minItems"], secondary_limit.get("minItems", 0))
+            if secondary["minItems"] > secondary["maxItems"]:
+                continue
+            if item_limit := secondary_limit.get("items"):
+                allowed = [item for choice in secondary["items"].get("anyOf", ())
+                           if (item := narrow(choice, item_limit)) is not None]
+                if not allowed:
+                    if secondary["minItems"]:
+                        continue
+                    secondary.update(items={"type": "null"}, maxItems=0)
+                else:
+                    secondary["items"] = {"anyOf": allowed}
+            if "anyOf" in secondary["items"]:
+                secondary["items"] = {"anyOf": [reference(choice, "comparison")
+                                                    for choice in secondary["items"]["anyOf"]]}
+            variants.append(reference(obj({
+                "primary": reference({"anyOf": [reference(choice, "comparison") for choice in primary]}, "primary"),
+                "secondary": reference(secondary, "secondary"),
+                "exception": reference(properties["exception"], "exception"),
+            }), "evidence_shape"))
+        return reference({"anyOf": variants}, "evidence") if variants else None
+
+    # Retain the complete uncoupled contract at the root, as well as in every
+    # union branch. A backend selecting any one branch still sees every field.
+    base = {name: reference(rule, name) if name not in ("evidence", "direction", "confidence", "judgment_scope")
+            else rule for name, rule in fields.items()}
+    base["evidence"] = evidence_contract({})
+    branches = []
+    for joint in _selection_joint_constraints(case, evidence_shapes)["anyOf"]:
+        properties = {**base, **{name: rule for name, rule in joint["properties"].items() if name != "evidence"}}
+        restriction = joint["properties"].get("evidence", {}).get("properties", {})
+        if evidence := evidence_contract(restriction):
+            properties["evidence"] = evidence
+            branches.append(obj(properties))
+    return {**obj(base), "anyOf": branches, "$defs": definitions}
+
+
 def selection_schema(wire_dict):
     """Describe the compact response structure for providers that support a schema."""
     from .muscle_judgment import (
@@ -685,6 +765,6 @@ def selection_schema(wire_dict):
               "direction":enum(DIRECTIONS), "confidence":enum(CONFIDENCE),
               "judgment_scope":enum(JUDGMENT_SCOPES), "recent":recent, "transition":transition,
               "change":change, "sensitivity":comparison}
-    schema = obj({"observe":observe, **fields} if case["entry"] == "pretraining" else {**fields, "observe":observe})
-    schema["allOf"] = [_selection_joint_constraints(case, evidence_shapes)]
+    ordered = {"observe":observe, **fields} if case["entry"] == "pretraining" else {**fields, "observe":observe}
+    schema = _selection_complete_branches(ordered, case, evidence_shapes)
     return {"type":"json_schema", "json_schema":{"name":"muscle_judgment_selection", "strict":True, "schema":schema}}

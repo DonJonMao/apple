@@ -1,7 +1,6 @@
 """Frozen calendar reports composed from the existing metric/workflow services."""
 import hashlib
 import json
-import math
 import sqlite3
 from contextlib import closing, nullcontext
 from datetime import datetime, timezone
@@ -44,32 +43,9 @@ DAY_REPORT_VERSION = "joint-period-report-4.12.0"
 
 def _fast_json_compatible(value):
     """Reject parser edge cases once per content build, preserving stdlib types."""
-    # Visit containers once and inspect their scalars in place. Keeping every
-    # string/number on the work stack repeated millions of Python operations
-    # for large frozen reports without adding any compatibility checks.
-    pending = [(value,)]
-    seen = set()
-    while pending:
-        for item in pending.pop():
-            kind = type(item)
-            if kind is str or item is None or kind is bool:
-                continue
-            if kind is int:
-                if not -(2**63) <= item <= 2**64-1:
-                    return False
-            elif kind is float:
-                if not math.isfinite(item):
-                    return False
-            elif isinstance(item, (dict, list, tuple)):
-                if id(item) in seen:
-                    continue
-                seen.add(id(item))
-                pending.append(item.values() if isinstance(item, dict) else item)
-            elif isinstance(item, int) and not -(2**63) <= item <= 2**64-1:
-                return False
-            elif isinstance(item, float) and not math.isfinite(item):
-                return False
-    return True
+    from .report_multi_storage import fast_json_compatible
+
+    return fast_json_compatible(value)
 
 
 def _decode_content(payload_json, fast_compatible):
@@ -378,17 +354,20 @@ def _assemble(repo, analysis, period, knowledge_root, before, knowledge_before, 
                                           report_month=report_month)
         calendar_facts = multi_period.pop("calendar_facts")
     notify("分析本期实际问题与适用说明")
-    questions = period_questions(repo, current, period=period if period != "day" else None, knowledge_root=knowledge_root,
-        source_filter=selected_context.get("source_filter") or (), cycle_enabled=cycle_enabled)
-    sleep_evidence = {}
-    if multi_period:
-        from healthzip.knowledge.sleep_strength import sleep_strength_receipt
+    from .reports import report_question_sources
 
-        from .reports import append_sleep_strength_question
+    with report_question_sources(knowledge_root):
+        questions = period_questions(repo, current, period=period if period != "day" else None, knowledge_root=knowledge_root,
+            source_filter=selected_context.get("source_filter") or (), cycle_enabled=cycle_enabled)
+        sleep_evidence = {}
+        if multi_period:
+            from healthzip.knowledge.sleep_strength import sleep_strength_receipt
 
-        append_sleep_strength_question(questions, multi_period["sleep_strength"], knowledge_root)
-        sleep_evidence = {key: sleep_strength_receipt(multi_period[key], questions)
-                          for key in ("sleep_strength", "sleep_strength_current")}
+            from .reports import append_sleep_strength_question
+
+            append_sleep_strength_question(questions, multi_period["sleep_strength"], knowledge_root)
+            sleep_evidence = {key: sleep_strength_receipt(multi_period[key], questions)
+                              for key in ("sleep_strength", "sleep_strength_current")}
     notify("整理可追溯报告")
     payload = {"version": DAY_REPORT_VERSION if period == "day" else REPORT_VERSION,
         "preceding_fact_report_id": preceding_fact_report_id,
