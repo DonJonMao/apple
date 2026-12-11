@@ -1,0 +1,355 @@
+{
+  "review_version": "monthly-v3-followup-independent-assistant-semantics-1",
+  "reviewed_at": "2026-12-11T04:47:37.424102+00:00",
+  "reviewer_kind": "independent_assistant_agent",
+  "reviewer_agent": "/root/monthly_acceptance",
+  "human_professional_review": false,
+  "scientific_validation": false,
+  "real_model_acceptance": false,
+  "synthetic_only": true,
+  "reviewed_generation_identity": "actual_fact_report_followups_not_model_generation",
+  "reviewed_source_tree_sha256": "4886703c55a92e0d25854f8c0124523ff5cab287660f3bfcbfca28466746a9f1",
+  "scope": "Read-only product semantics review of exported followup Markdown, original Markdown and source/reference/revision receipts; detailed F02/F06/F08/F09/F10 plus focused cross-check of the remaining five. Not an independent statistical or physiological validation.",
+  "cases_reviewed": 10,
+  "scoped_semantic_passes": 10,
+  "blocking_findings": [],
+  "limitations": [
+    "Only the exported ten synthetic fact scenarios are reviewed; this does not grant real-model schema, release or semantic acceptance.",
+    "No new browser or model run was performed for this review. Frozen byte identity was checked against exported receipt hashes, not a new database reopening.",
+    "Actual rest remains unrecorded and identical self-reported RIR does not establish equal actual effort.",
+    "Original generator receipt pending/automatic-assertion identities remain unchanged."
+  ],
+  "rows": [
+    {
+      "case": "F01_both_rise",
+      "review_depth": "focused_cross_check",
+      "result": "scoped_product_semantics_pass",
+      "observation": "两项均8→10，只称新增回升记录；保留单次变化原因未知、休息缺失和自报RIR局限。",
+      "assessment": "两项回升已分别更新，未宣称局部形态恢复。",
+      "source_report_id": "a7ac036096ac27b83aaff23dbf695a7d62a62309247d307326ec3191b38cd1b6",
+      "reviewed_report_id": "185d9bf00d11082c69d7a4eb760c0c87ac6f1f7fee7a6be0a016ed3845e4d4d7",
+      "report_month": "2026-12",
+      "new_actual_count": 2,
+      "revision_only_count": 0,
+      "statuses": {
+        "上斜哑铃卧推": "observed_rise",
+        "杠铃平板卧推": "observed_rise"
+      },
+      "markdown_sha256": "198bdbeee5a4b8c96464c109b223b92268fdeafd673ad6eff6f306eacd787bfd",
+      "receipt_sha256": "09b7fb1988c05ec6eb078c7a40a842bdf43bbfc48252abf95fc761b6d0364142",
+      "quoted_next_steps": [
+        {
+          "line": 27,
+          "text": "- 上斜哑铃卧推第 1 个工作组：以 2026-12-02 的实际 10 次为最近观察基线。参考已选择的未完成计划会话，已有次数区间 8–12；实际 RIR 和历史最高值不新增为计划目标。 后续 2026-12-02：8→10，新增回升记录，单次变化不确定原因。"
+        },
+        {
+          "line": 28,
+          "text": "- 杠铃平板卧推第 1 个工作组：以 2026-12-02 的实际 10 次为最近观察基线。参考已选择的未完成计划会话，已有次数区间 8–12；实际 RIR 和历史最高值不新增为计划目标。 后续 2026-12-02：8→10，新增回升记录，单次变化不确定原因。"
+        }
+      ],
+      "original_receipt_semantic_claim_unchanged": "not_automatically_granted_by_assertions"
+    },
+    {
+      "case": "F02_level_below_record_high",
+      "review_depth": "detailed",
+      "result": "scoped_product_semantics_pass",
+      "observation": "两项均8→8；下一步明确仍低于2026-11-16原组12次，并明确较高原组不是恢复门槛或计划目标。",
+      "assessment": "持平、旧高原组、合法计划区间三者分开；休息未知仍保留。",
+      "source_report_id": "2ceedb536b6c769a0da202835b1d48a277db1b5d59f4083ce2d27b745f86f7ff",
+      "reviewed_report_id": "511928297493943c6f036537c09018eec0c34f9a6e2f18c9386d7c1f08ac2383",
+      "report_month": "2026-12",
+      "new_actual_count": 2,
+      "revision_only_count": 0,
+      "statuses": {
+        "上斜哑铃卧推": "observed_level",
+        "杠铃平板卧推": "observed_level"
+      },
+      "markdown_sha256": "33b2f37454474ecb69df6432ba0c696eb2ba01e94225e78a0c8268373f3d0c5d",
+      "receipt_sha256": "dd257867b6f05bc11f3e0206521126336fc4d6f446a1b7663de221281ceb2a14",
+      "quoted_next_steps": [
+        {
+          "line": 27,
+          "text": "- 上斜哑铃卧推第 1 个工作组：以 2026-12-02 的实际 8 次为最近观察基线。参考已选择的未完成计划会话，已有次数区间 8–12；实际 RIR 和历史最高值不新增为计划目标。 后续 2026-12-02：8→8，未继续减少，在已记录条件下仍低于 2026-11-16 原组的实际 12 次；该较高原组仅作历史参照，不是恢复门槛或计划目标，单次变化不确定原因。"
+        },
+        {
+          "line": 28,
+          "text": "- 杠铃平板卧推第 1 个工作组：以 2026-12-02 的实际 8 次为最近观察基线。参考已选择的未完成计划会话，已有次数区间 8–12；实际 RIR 和历史最高值不新增为计划目标。 后续 2026-12-02：8→8，未继续减少，在已记录条件下仍低于 2026-11-16 原组的实际 12 次；该较高原组仅作历史参照，不是恢复门槛或计划目标，单次变化不确定原因。"
+        }
+      ],
+      "original_receipt_semantic_claim_unchanged": "not_automatically_granted_by_assertions"
+    },
+    {
+      "case": "F03_both_fall",
+      "review_depth": "focused_cross_check",
+      "result": "scoped_product_semantics_pass",
+      "observation": "两项均8→7，分别记新增减少记录，未归因睡眠或推断肌损伤。",
+      "assessment": "继续减少仅作为表现事实。",
+      "source_report_id": "855318cb03fb5a94015695cc8eaefcc5335d478997c1ba707741f3be67951c38",
+      "reviewed_report_id": "ba2a8ecf3d829e6fa2b8860be457e854269f0d8220da9a375e5745d64652fd43",
+      "report_month": "2026-12",
+      "new_actual_count": 2,
+      "revision_only_count": 0,
+      "statuses": {
+        "上斜哑铃卧推": "observed_fall",
+        "杠铃平板卧推": "observed_fall"
+      },
+      "markdown_sha256": "f62d53363184fe265ec025fbb0a478fd5671b7999a79ce83c9c74e373e15ad33",
+      "receipt_sha256": "51d315ba5b91b698919c37cef7e7cc9348eba31da4097200ca70a396d297bc83",
+      "quoted_next_steps": [
+        {
+          "line": 27,
+          "text": "- 上斜哑铃卧推第 1 个工作组：以 2026-12-02 的实际 7 次为最近观察基线。参考已选择的未完成计划会话，已有次数区间 8–12；实际 RIR 和历史最高值不新增为计划目标。 后续 2026-12-02：8→7，新增减少记录，单次变化不确定原因。"
+        },
+        {
+          "line": 28,
+          "text": "- 杠铃平板卧推第 1 个工作组：以 2026-12-02 的实际 7 次为最近观察基线。参考已选择的未完成计划会话，已有次数区间 8–12；实际 RIR 和历史最高值不新增为计划目标。 后续 2026-12-02：8→7，新增减少记录，单次变化不确定原因。"
+        }
+      ],
+      "original_receipt_semantic_claim_unchanged": "not_automatically_granted_by_assertions"
+    },
+    {
+      "case": "F04_divergence",
+      "review_depth": "focused_cross_check",
+      "result": "scoped_product_semantics_pass",
+      "observation": "卧推8→10、上斜8→7分别显示；没有用某一项替代另一个动作的变化。",
+      "assessment": "分化结果保留，未平均成全身能力。",
+      "source_report_id": "aa1a57c30638230308191a6f06b8ed507b3c94f716ce61ac80c90ae10457551e",
+      "reviewed_report_id": "e1af77aef546011f7b88c20ce09330971d993d6b335ddcf9cfbbd9b698e67695",
+      "report_month": "2026-12",
+      "new_actual_count": 2,
+      "revision_only_count": 0,
+      "statuses": {
+        "上斜哑铃卧推": "observed_fall",
+        "杠铃平板卧推": "observed_rise"
+      },
+      "markdown_sha256": "efccd804c2b7fa0d9c7f4710d0fabc12de42dfe9b43b7051570ad290fe98fef1",
+      "receipt_sha256": "bd472d863ace214019b2f17f01b3972edbeded9850bf12dccfa7b7773a9402b5",
+      "quoted_next_steps": [
+        {
+          "line": 27,
+          "text": "- 上斜哑铃卧推第 1 个工作组：以 2026-12-02 的实际 7 次为最近观察基线。参考已选择的未完成计划会话，已有次数区间 8–12；实际 RIR 和历史最高值不新增为计划目标。 后续 2026-12-02：8→7，新增减少记录，单次变化不确定原因。"
+        },
+        {
+          "line": 28,
+          "text": "- 杠铃平板卧推第 1 个工作组：以 2026-12-02 的实际 10 次为最近观察基线。参考已选择的未完成计划会话，已有次数区间 8–12；实际 RIR 和历史最高值不新增为计划目标。 后续 2026-12-02：8→10，新增回升记录，单次变化不确定原因。"
+        }
+      ],
+      "original_receipt_semantic_claim_unchanged": "not_automatically_granted_by_assertions"
+    },
+    {
+      "case": "F05_bench_only",
+      "review_depth": "focused_cross_check",
+      "result": "scoped_product_semantics_pass",
+      "observation": "仅新增卧推实际；卧推更新至10次，上斜仍以11/25的8次待观察。",
+      "assessment": "单项新增不更新另一项。",
+      "source_report_id": "fdd77ccb49d68db6b7d02a4188c8476a56be3f3860f70f1cc89d4758ab687874",
+      "reviewed_report_id": "adcddaeeffcda4e7e3aa2f69d61c747201c0962ec7afc1b04b2cc3ec5bf2c2ea",
+      "report_month": "2026-12",
+      "new_actual_count": 1,
+      "revision_only_count": 0,
+      "statuses": {
+        "杠铃平板卧推": "observed_rise",
+        "上斜哑铃卧推": "awaiting_observation"
+      },
+      "markdown_sha256": "6cba06e66f49e86d30f50e51b8be4819cd5b04312b19bdd8d8df5cd3829646e0",
+      "receipt_sha256": "fb44cf5c05c46bcd19734ec02822051257051d1f80c871899a6269dca8251f03",
+      "quoted_next_steps": [
+        {
+          "line": 26,
+          "text": "- 杠铃平板卧推第 1 个工作组：以 2026-12-02 的实际 10 次为最近观察基线。参考已选择的未完成计划会话，已有次数区间 8–12；实际 RIR 和历史最高值不新增为计划目标。 后续 2026-12-02：8→10，新增回升记录，单次变化不确定原因。"
+        },
+        {
+          "line": 27,
+          "text": "- 上斜哑铃卧推第 1 个工作组：以 2026-11-25 的实际 8 次为最近观察基线。参考已选择的未完成计划会话，已有次数区间 8–12；实际 RIR 和历史最高值不新增为计划目标。仍待下一次相关实际记录。"
+        }
+      ],
+      "original_receipt_semantic_claim_unchanged": "not_automatically_granted_by_assertions"
+    },
+    {
+      "case": "F06_changed_order_rise",
+      "review_depth": "detailed",
+      "result": "scoped_product_semantics_pass",
+      "observation": "上斜动作顺序1→2、前序工作组1→2，状态为observed_under_changed_conditions，正文明确不直接更新原条件走势；卧推顺序未变，独立显示8→10。",
+      "assessment": "条件改变后的上升未被称为同条件恢复或调整有效。",
+      "source_report_id": "92fff0c55460ced5961f7bc74fce2dcc4b32390e8543705e32564dec88182696",
+      "reviewed_report_id": "d1d2456faa70b47f07ff651bce76f246ef73cb4b71953ba6da437c940eff8deb",
+      "report_month": "2026-12",
+      "new_actual_count": 3,
+      "revision_only_count": 0,
+      "statuses": {
+        "上斜哑铃卧推": "observed_under_changed_conditions",
+        "杠铃平板卧推": "observed_rise",
+        "绳索夹胸": "awaiting_observation"
+      },
+      "markdown_sha256": "bdd6de905d5af68960a60d54ebc8cd865381026ccde350840f83cec667589383",
+      "receipt_sha256": "ef8920f62c579b5c438b961bb4b0930a6fc81b8d79e82f796144de376e06dc89",
+      "quoted_next_steps": [
+        {
+          "line": 28,
+          "text": "- 上斜哑铃卧推第 1 个工作组：以 2026-12-02 的实际 10 次为最近观察基线。参考已选择的未完成计划会话，已有次数区间 8–12；实际 RIR 和历史最高值不新增为计划目标。 后续 2026-12-02：8→10，顺序、前序负担或其他已记录执行条件改变，只保留新条件下的记录，不直接更新原条件走势，单次变化不确定原因。"
+        },
+        {
+          "line": 29,
+          "text": "- 杠铃平板卧推第 1 个工作组：以 2026-12-02 的实际 10 次为最近观察基线。参考已选择的未完成计划会话，已有次数区间 8–12；实际 RIR 和历史最高值不新增为计划目标。 后续 2026-12-02：8→10，新增回升记录，单次变化不确定原因。"
+        },
+        {
+          "line": 30,
+          "text": "- 绳索夹胸第 1 个工作组：以 2026-12-02 的实际 12 次为最近观察基线。参考已选择的未完成计划会话，已有次数区间 8–12；实际 RIR 和历史最高值不新增为计划目标。仍待下一次相关实际记录。"
+        }
+      ],
+      "original_receipt_semantic_claim_unchanged": "not_automatically_granted_by_assertions"
+    },
+    {
+      "case": "F07_no_new_actual",
+      "review_depth": "focused_cross_check",
+      "result": "scoped_product_semantics_pass",
+      "observation": "没有新增实际，两项均保留11/25观察基线，均待观察；本月0场0工作组，身体缺失没有解释成正常。",
+      "assessment": "没有凭空生成复测或恢复结论。",
+      "source_report_id": "dac2e2fc9028f3446d50f4cbf568b243b52cc2b96a758f42d8f6a54c7b9d74d4",
+      "reviewed_report_id": "c28fddf78c4872bca8956dd7acec947163cf890f70ceba906e720d02e9c05ac6",
+      "report_month": "2026-12",
+      "new_actual_count": 0,
+      "revision_only_count": 0,
+      "statuses": {
+        "上斜哑铃卧推": "awaiting_observation",
+        "杠铃平板卧推": "awaiting_observation"
+      },
+      "markdown_sha256": "d489334832c823e73970a5fd22bb5c770ae00c6a42dfb041dbe43299c9ad00d9",
+      "receipt_sha256": "32ad0e6bdb0031d99e2b6e16fcb240452cbc9ff0ef91c571b70e57fab70c57a9",
+      "quoted_next_steps": [
+        {
+          "line": 19,
+          "text": "- 上斜哑铃卧推第 1 个工作组：以 2026-11-25 的实际 8 次为最近观察基线。参考已选择的未完成计划会话，已有次数区间 8–12；实际 RIR 和历史最高值不新增为计划目标。仍待下一次相关实际记录。"
+        },
+        {
+          "line": 20,
+          "text": "- 杠铃平板卧推第 1 个工作组：以 2026-11-25 的实际 8 次为最近观察基线。参考已选择的未完成计划会话，已有次数区间 8–12；实际 RIR 和历史最高值不新增为计划目标。仍待下一次相关实际记录。"
+        }
+      ],
+      "original_receipt_semantic_claim_unchanged": "not_automatically_granted_by_assertions"
+    },
+    {
+      "case": "F08_correct_baseline_only",
+      "review_depth": "detailed",
+      "result": "scoped_product_semantics_pass",
+      "observation": "卧推同一原组从revision2/8次订正为revision3/9次，new_actual_ids为空；正文明确订正不算新增训练、旧报告保留旧修订，两项仍待观察。",
+      "assessment": "订正与新实绩严格分开。",
+      "source_report_id": "536f4a1140b65a971cf52212b207ba46fd1b50af3051177f84819c6559ad203b",
+      "reviewed_report_id": "b6c205a69fee8e13ba07c6dea27d1e69fc9485e2779d1947f70433f3dc60b855",
+      "report_month": "2026-12",
+      "new_actual_count": 0,
+      "revision_only_count": 1,
+      "statuses": {
+        "上斜哑铃卧推": "awaiting_observation",
+        "杠铃平板卧推": "awaiting_observation"
+      },
+      "markdown_sha256": "dc3878fa3d703f8533cef36aed9fee315ce4d944f56d0bf1e8fb8dd3fe59611d",
+      "receipt_sha256": "5be4bb1ba43e7d4bf15a39773ccea95331b5c9137cc4d3cc76f1739e4aa46a30",
+      "quoted_next_steps": [
+        {
+          "line": 19,
+          "text": "- 上斜哑铃卧推第 1 个工作组：以 2026-11-25 的实际 8 次为最近观察基线。参考已选择的未完成计划会话，已有次数区间 8–12；实际 RIR 和历史最高值不新增为计划目标。仍待下一次相关实际记录。"
+        },
+        {
+          "line": 20,
+          "text": "- 杠铃平板卧推第 1 个工作组：以 2026-11-25 的实际 9 次为最近观察基线。参考已选择的未完成计划会话，已有次数区间 8–12；实际 RIR 和历史最高值不新增为计划目标。此前观察基线的原组已订正，本版使用核对后的修订；订正不算新增训练，旧报告仍保留旧修订。仍待下一次相关实际记录。"
+        }
+      ],
+      "original_receipt_semantic_claim_unchanged": "not_automatically_granted_by_assertions"
+    },
+    {
+      "case": "F09_later_generated_old_month",
+      "review_depth": "detailed",
+      "result": "scoped_product_semantics_pass",
+      "observation": "晚生成十月报告的cutoff为12/02但业务observed_end为11/01；十二月两项prior source仍指向十一月原报告，基线均为11/25，未被十月旧观察替代。",
+      "assessment": "业务观察范围与生成/资料可见时刻分开。",
+      "source_report_id": "c1fae740d7a6f83bdb3e84e3f1abb9c11e7e7f55903d94a6a8477ee50c87b86c",
+      "reviewed_report_id": "24e48a0d9f917b48a38f133d2acc509a416e9ec5a41d54728c46406f071fb609",
+      "report_month": "2026-12",
+      "new_actual_count": 0,
+      "revision_only_count": 0,
+      "statuses": {
+        "上斜哑铃卧推": "awaiting_observation",
+        "杠铃平板卧推": "awaiting_observation"
+      },
+      "markdown_sha256": "d489334832c823e73970a5fd22bb5c770ae00c6a42dfb041dbe43299c9ad00d9",
+      "receipt_sha256": "217beae856695bc537b103ea4b39a03d5607652ca520bcaa4abf051ddad69d5a",
+      "quoted_next_steps": [
+        {
+          "line": 19,
+          "text": "- 上斜哑铃卧推第 1 个工作组：以 2026-11-25 的实际 8 次为最近观察基线。参考已选择的未完成计划会话，已有次数区间 8–12；实际 RIR 和历史最高值不新增为计划目标。仍待下一次相关实际记录。"
+        },
+        {
+          "line": 20,
+          "text": "- 杠铃平板卧推第 1 个工作组：以 2026-11-25 的实际 8 次为最近观察基线。参考已选择的未完成计划会话，已有次数区间 8–12；实际 RIR 和历史最高值不新增为计划目标。仍待下一次相关实际记录。"
+        }
+      ],
+      "original_receipt_semantic_claim_unchanged": "not_automatically_granted_by_assertions"
+    },
+    {
+      "case": "F10_same_month_late_actual",
+      "review_depth": "detailed",
+      "result": "scoped_product_semantics_pass",
+      "observation": "新卧推原组发生于11/29、12/02才可见；11月新版本在12/03截止纳入9次并显示11/29的8→9，窗口仍结束12/01；上斜仍待观察，旧11月版本字节不变。",
+      "assessment": "同月晚录按实际业务日期更新，未把12/02录入日当训练日。",
+      "source_report_id": "4aaefc623ef8441b071699f73a6a773b5428aee0215d37d669c3c0069257e117",
+      "reviewed_report_id": "4306e59f1fb9df2625f2235579c2d0cb59b7d91a000fc87b37caba1e4534b05e",
+      "report_month": "2026-11",
+      "new_actual_count": 1,
+      "revision_only_count": 0,
+      "statuses": {
+        "上斜哑铃卧推": "awaiting_observation",
+        "杠铃平板卧推": "observed_rise"
+      },
+      "markdown_sha256": "e069513d48578165e44f889fa4578cd992a60ef857ceeeaed665cb10959fa391",
+      "receipt_sha256": "b4d8a26f3b51da8db0dfd6a6a9865efd50cda9a0a9d85dad44166de9cae8fe56",
+      "quoted_next_steps": [
+        {
+          "line": 33,
+          "text": "- 上斜哑铃卧推第 1 个工作组：以 2026-11-25 的实际 8 次为最近观察基线。参考已选择的未完成计划会话，已有次数区间 8–12；实际 RIR 和历史最高值不新增为计划目标。仍待下一次相关实际记录。"
+        },
+        {
+          "line": 34,
+          "text": "- 杠铃平板卧推第 1 个工作组：以 2026-11-29 的实际 9 次为最近观察基线。参考已选择的未完成计划会话，已有次数区间 8–12；实际 RIR 和历史最高值不新增为计划目标。 后续 2026-11-29：8→9，新增回升记录，单次变化不确定原因。"
+        }
+      ],
+      "original_receipt_semantic_claim_unchanged": "not_automatically_granted_by_assertions"
+    }
+  ],
+  "reviewed_file_sha256": {
+    "receipt.json": "a6dd7bce92f63f376dc6d70d7318a76bdd7b9b2eecce96b23545d83a0edae9a7",
+    "export-receipt.json": "429f9ffe0f34ca93d41d8f1fa5ca8001e89c88640d3bcaa9c1e2f54d405f78dd",
+    "F01_both_rise/followup-month.md": "198bdbeee5a4b8c96464c109b223b92268fdeafd673ad6eff6f306eacd787bfd",
+    "F01_both_rise/original-november.md": "daf20c9e75bbf2add933d797475e25dc893c52d53b76df24aa6dfb98c9be0ba8",
+    "F01_both_rise/receipt.json": "09b7fb1988c05ec6eb078c7a40a842bdf43bbfc48252abf95fc761b6d0364142",
+    "F02_level_below_record_high/followup-month.md": "33b2f37454474ecb69df6432ba0c696eb2ba01e94225e78a0c8268373f3d0c5d",
+    "F02_level_below_record_high/original-november.md": "daf20c9e75bbf2add933d797475e25dc893c52d53b76df24aa6dfb98c9be0ba8",
+    "F02_level_below_record_high/receipt.json": "dd257867b6f05bc11f3e0206521126336fc4d6f446a1b7663de221281ceb2a14",
+    "F03_both_fall/followup-month.md": "f62d53363184fe265ec025fbb0a478fd5671b7999a79ce83c9c74e373e15ad33",
+    "F03_both_fall/original-november.md": "daf20c9e75bbf2add933d797475e25dc893c52d53b76df24aa6dfb98c9be0ba8",
+    "F03_both_fall/receipt.json": "51d315ba5b91b698919c37cef7e7cc9348eba31da4097200ca70a396d297bc83",
+    "F04_divergence/followup-month.md": "efccd804c2b7fa0d9c7f4710d0fabc12de42dfe9b43b7051570ad290fe98fef1",
+    "F04_divergence/original-november.md": "daf20c9e75bbf2add933d797475e25dc893c52d53b76df24aa6dfb98c9be0ba8",
+    "F04_divergence/receipt.json": "bd472d863ace214019b2f17f01b3972edbeded9850bf12dccfa7b7773a9402b5",
+    "F05_bench_only/followup-month.md": "6cba06e66f49e86d30f50e51b8be4819cd5b04312b19bdd8d8df5cd3829646e0",
+    "F05_bench_only/original-november.md": "daf20c9e75bbf2add933d797475e25dc893c52d53b76df24aa6dfb98c9be0ba8",
+    "F05_bench_only/receipt.json": "fb44cf5c05c46bcd19734ec02822051257051d1f80c871899a6269dca8251f03",
+    "F06_changed_order_rise/followup-month.md": "bdd6de905d5af68960a60d54ebc8cd865381026ccde350840f83cec667589383",
+    "F06_changed_order_rise/original-november.md": "daf20c9e75bbf2add933d797475e25dc893c52d53b76df24aa6dfb98c9be0ba8",
+    "F06_changed_order_rise/receipt.json": "ef8920f62c579b5c438b961bb4b0930a6fc81b8d79e82f796144de376e06dc89",
+    "F07_no_new_actual/followup-month.md": "d489334832c823e73970a5fd22bb5c770ae00c6a42dfb041dbe43299c9ad00d9",
+    "F07_no_new_actual/original-november.md": "daf20c9e75bbf2add933d797475e25dc893c52d53b76df24aa6dfb98c9be0ba8",
+    "F07_no_new_actual/receipt.json": "32ad0e6bdb0031d99e2b6e16fcb240452cbc9ff0ef91c571b70e57fab70c57a9",
+    "F08_correct_baseline_only/followup-month.md": "dc3878fa3d703f8533cef36aed9fee315ce4d944f56d0bf1e8fb8dd3fe59611d",
+    "F08_correct_baseline_only/original-november.md": "daf20c9e75bbf2add933d797475e25dc893c52d53b76df24aa6dfb98c9be0ba8",
+    "F08_correct_baseline_only/receipt.json": "5be4bb1ba43e7d4bf15a39773ccea95331b5c9137cc4d3cc76f1739e4aa46a30",
+    "F09_later_generated_old_month/followup-month.md": "d489334832c823e73970a5fd22bb5c770ae00c6a42dfb041dbe43299c9ad00d9",
+    "F09_later_generated_old_month/historical-october.md": "1e0985727d3b80bcf5b374ce17088cbfccfa36de61bcac4763e5e46c6efc125f",
+    "F09_later_generated_old_month/original-november.md": "daf20c9e75bbf2add933d797475e25dc893c52d53b76df24aa6dfb98c9be0ba8",
+    "F09_later_generated_old_month/receipt.json": "217beae856695bc537b103ea4b39a03d5607652ca520bcaa4abf051ddad69d5a",
+    "F10_same_month_late_actual/followup-month.md": "e069513d48578165e44f889fa4578cd992a60ef857ceeeaed665cb10959fa391",
+    "F10_same_month_late_actual/original-november.md": "daf20c9e75bbf2add933d797475e25dc893c52d53b76df24aa6dfb98c9be0ba8",
+    "F10_same_month_late_actual/receipt.json": "b4d8a26f3b51da8db0dfd6a6a9865efd50cda9a0a9d85dad44166de9cae8fe56"
+  },
+  "acceptance_complete": false
+}

@@ -1,0 +1,228 @@
+{
+  "synthetic_only": true,
+  "identity": "serial_final06_browser_measurement_orchestration_not_automatic_acceptance",
+  "started_at": "2026-12-11T05:18:34.053949+00:00",
+  "source_code_commit": "21ccc0bd2196e0ab574190dc746446824ee950b6",
+  "head_at_start": "21ccc0bd2196e0ab574190dc746446824ee950b6",
+  "source_tree_sha256_before": "433bb9595738bd4cabe24c151071e7bb8e83ffb3c515a07ce7e7d83c2a4c58db",
+  "driver_sha256_before": "e88b435216e79ffee291916172456029e2a6d6c61870f16a792869764e94b363",
+  "model_budget_ledger_sha256_before": "e82fb751885942a64c150eb22022db71cdadccbfabe7955b517143ae608a5fe5",
+  "concurrent_load": "Three final06 browser benchmarks run serially after pytest completed; six CPUs 84-89 as historical personal channel; no other product benchmark; ordinary shared host load and existing model service retained. Read-only complete input audit warmed OS file cache; OS caches were not cleared.",
+  "input_audit": "performance-final05-input-audit.json",
+  "loopback_proxy_bypass": "127.0.0.1,localhost,::1",
+  "runs": [
+    {
+      "case": "personal-month",
+      "started_at": "2026-12-11T05:18:34.058096+00:00",
+      "argv": [
+        "taskset",
+        "-c",
+        "84-89",
+        "<local-synthetic-path>",
+        "<local-synthetic-path>",
+        "--database",
+        "<local-synthetic-path>",
+        "--knowledge-root",
+        "<local-synthetic-path>",
+        "--source-root",
+        "<local-synthetic-path>",
+        "--chromium-executable",
+        "<local-synthetic-path>",
+        "--period",
+        "month",
+        "--cutoff",
+        "2026-11-22T00:00:00+08:00",
+        "--warm",
+        "30",
+        "--download-interval-ms",
+        "1100",
+        "--concurrent-load",
+        "Three final06 browser benchmarks run serially after pytest completed; six CPUs 84-89 as historical personal channel; no other product benchmark; ordinary shared host load and existing model service retained. Read-only complete input audit warmed OS file cache; OS caches were not cleared.",
+        "--output",
+        "<local-synthetic-path>"
+      ],
+      "source_tree_sha256_before": "433bb9595738bd4cabe24c151071e7bb8e83ffb3c515a07ce7e7d83c2a4c58db",
+      "driver_sha256_before": "e88b435216e79ffee291916172456029e2a6d6c61870f16a792869764e94b363",
+      "model_budget_ledger_sha256_before": "e82fb751885942a64c150eb22022db71cdadccbfabe7955b517143ae608a5fe5",
+      "progress": [
+        {
+          "at": "2026-12-11T05:18:34.072807+00:00"
+        },
+        {
+          "at": "2026-12-11T05:18:41.075755+00:00",
+          "generation": {
+            "samples": 0,
+            "downloads": 0,
+            "complete": false
+          }
+        }
+      ],
+      "pid": 762142,
+      "exit_code": 1,
+      "finished_at": "2026-12-11T05:18:44.077829+00:00",
+      "source_tree_sha256_after": "433bb9595738bd4cabe24c151071e7bb8e83ffb3c515a07ce7e7d83c2a4c58db",
+      "driver_sha256_after": "e88b435216e79ffee291916172456029e2a6d6c61870f16a792869764e94b363",
+      "model_budget_ledger_sha256_after": "e82fb751885942a64c150eb22022db71cdadccbfabe7955b517143ae608a5fe5",
+      "source_and_driver_stable": true,
+      "model_budget_ledger_unchanged": true,
+      "phases": [
+        {
+          "phase": "generation",
+          "sample_count": 0,
+          "complete": false,
+          "service_clock": "2026-11-22T00:00:00+08:00",
+          "cold": null,
+          "warm": null,
+          "budgets": null,
+          "download": {},
+          "failure": null
+        }
+      ]
+    },
+    {
+      "case": "personal-week",
+      "started_at": "2026-12-11T05:18:44.093913+00:00",
+      "argv": [
+        "taskset",
+        "-c",
+        "84-89",
+        "<local-synthetic-path>",
+        "<local-synthetic-path>",
+        "--database",
+        "<local-synthetic-path>",
+        "--knowledge-root",
+        "<local-synthetic-path>",
+        "--source-root",
+        "<local-synthetic-path>",
+        "--chromium-executable",
+        "<local-synthetic-path>",
+        "--period",
+        "week",
+        "--cutoff",
+        "2026-11-22T00:00:00+08:00",
+        "--warm",
+        "30",
+        "--download-interval-ms",
+        "1100",
+        "--concurrent-load",
+        "Three final06 browser benchmarks run serially after pytest completed; six CPUs 84-89 as historical personal channel; no other product benchmark; ordinary shared host load and existing model service retained. Read-only complete input audit warmed OS file cache; OS caches were not cleared.",
+        "--output",
+        "<local-synthetic-path>"
+      ],
+      "source_tree_sha256_before": "433bb9595738bd4cabe24c151071e7bb8e83ffb3c515a07ce7e7d83c2a4c58db",
+      "driver_sha256_before": "e88b435216e79ffee291916172456029e2a6d6c61870f16a792869764e94b363",
+      "model_budget_ledger_sha256_before": "e82fb751885942a64c150eb22022db71cdadccbfabe7955b517143ae608a5fe5",
+      "progress": [
+        {
+          "at": "2026-12-11T05:18:44.108777+00:00"
+        },
+        {
+          "at": "2026-12-11T05:18:51.112095+00:00",
+          "generation": {
+            "samples": 0,
+            "downloads": 0,
+            "complete": false
+          }
+        }
+      ],
+      "pid": 762475,
+      "exit_code": 1,
+      "finished_at": "2026-12-11T05:18:54.114459+00:00",
+      "source_tree_sha256_after": "433bb9595738bd4cabe24c151071e7bb8e83ffb3c515a07ce7e7d83c2a4c58db",
+      "driver_sha256_after": "e88b435216e79ffee291916172456029e2a6d6c61870f16a792869764e94b363",
+      "model_budget_ledger_sha256_after": "e82fb751885942a64c150eb22022db71cdadccbfabe7955b517143ae608a5fe5",
+      "source_and_driver_stable": true,
+      "model_budget_ledger_unchanged": true,
+      "phases": [
+        {
+          "phase": "generation",
+          "sample_count": 0,
+          "complete": false,
+          "service_clock": "2026-11-22T00:00:00+08:00",
+          "cold": null,
+          "warm": null,
+          "budgets": null,
+          "download": {},
+          "failure": null
+        }
+      ]
+    },
+    {
+      "case": "target-scale-month",
+      "started_at": "2026-12-11T05:18:54.131357+00:00",
+      "argv": [
+        "taskset",
+        "-c",
+        "84-89",
+        "<local-synthetic-path>",
+        "<local-synthetic-path>",
+        "--database",
+        "<local-synthetic-path>",
+        "--knowledge-root",
+        "<local-synthetic-path>",
+        "--source-root",
+        "<local-synthetic-path>",
+        "--chromium-executable",
+        "<local-synthetic-path>",
+        "--period",
+        "month",
+        "--cutoff",
+        "2026-12-01T00:00:00+08:00",
+        "--warm",
+        "30",
+        "--download-interval-ms",
+        "1100",
+        "--concurrent-load",
+        "Three final06 browser benchmarks run serially after pytest completed; six CPUs 84-89 as historical personal channel; no other product benchmark; ordinary shared host load and existing model service retained. Read-only complete input audit warmed OS file cache; OS caches were not cleared.",
+        "--output",
+        "<local-synthetic-path>",
+        "--report-month",
+        "2026-11",
+        "--observation-summary"
+      ],
+      "source_tree_sha256_before": "433bb9595738bd4cabe24c151071e7bb8e83ffb3c515a07ce7e7d83c2a4c58db",
+      "driver_sha256_before": "e88b435216e79ffee291916172456029e2a6d6c61870f16a792869764e94b363",
+      "model_budget_ledger_sha256_before": "e82fb751885942a64c150eb22022db71cdadccbfabe7955b517143ae608a5fe5",
+      "progress": [
+        {
+          "at": "2026-12-11T05:18:54.147346+00:00"
+        },
+        {
+          "at": "2026-12-11T05:19:01.151021+00:00",
+          "generation": {
+            "samples": 0,
+            "downloads": 0,
+            "complete": false
+          }
+        }
+      ],
+      "pid": 763035,
+      "exit_code": 1,
+      "finished_at": "2026-12-11T05:19:05.154176+00:00",
+      "source_tree_sha256_after": "433bb9595738bd4cabe24c151071e7bb8e83ffb3c515a07ce7e7d83c2a4c58db",
+      "driver_sha256_after": "e88b435216e79ffee291916172456029e2a6d6c61870f16a792869764e94b363",
+      "model_budget_ledger_sha256_after": "e82fb751885942a64c150eb22022db71cdadccbfabe7955b517143ae608a5fe5",
+      "source_and_driver_stable": true,
+      "model_budget_ledger_unchanged": true,
+      "phases": [
+        {
+          "phase": "generation",
+          "sample_count": 0,
+          "complete": false,
+          "service_clock": "2026-12-01T00:00:00+08:00",
+          "cold": null,
+          "warm": null,
+          "budgets": null,
+          "download": {},
+          "failure": null
+        }
+      ]
+    }
+  ],
+  "finished_at": "2026-12-11T05:19:05.169784+00:00",
+  "source_tree_sha256_after": "433bb9595738bd4cabe24c151071e7bb8e83ffb3c515a07ce7e7d83c2a4c58db",
+  "driver_sha256_after": "e88b435216e79ffee291916172456029e2a6d6c61870f16a792869764e94b363",
+  "model_budget_ledger_sha256_after": "e82fb751885942a64c150eb22022db71cdadccbfabe7955b517143ae608a5fe5",
+  "all_three_processes_finished": true,
+  "all_three_drivers_completed": false
+}

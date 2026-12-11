@@ -1,0 +1,42 @@
+........................................................................ [ 23%]
+........................................................................ [ 47%]
+........................................................................ [ 71%]
+...........F............................................................ [ 95%]
+.............                                                            [100%]
+=================================== FAILURES ===================================
+_ test_daily_median_resolves_all_same_date_raw_values_and_full_reconstruction __
+
+tmp_path = PosixPath('<local-synthetic-path>')
+
+    def test_daily_median_resolves_all_same_date_raw_values_and_full_reconstruction(tmp_path):
+        with closing(Repository(tmp_path / "daily.sqlite3")) as repo:
+            heart_records(repo)
+            before = build_multi_period(repo, FIELDS, period="week", knowledge_root=tmp_path / "missing", with_calendar_facts=True)
+            before.pop("calendar_facts")
+            saved = deepcopy(before)
+            preview = compact_multi_period(before)["body"][0]
+            assert before == saved
+            assert preview["point_projection"] == DAILY_PROJECTION
+            assert [(p["date"], p["value"], p["n"], p["complete_day"]) for p in preview["points"]] == [
+                ("2026-11-28", 90, 3, True), ("2026-11-29", 90, 2, False)]
+            assert all(p["fact_id"] and "source_ids" not in p and "record_refs" not in p for p in preview["points"])
+            selected = frozen_body_point_details(before, preview, 1)
+            assert [p["value"] for p in selected["original_points"]] == [70, 110]
+            assert [p["value"] for p in selected["observations"]] == [70, 110]
+            assert selected["record_refs"] == ["health_sample:4", "health_sample:5"]
+            report = create_report(repo, FIELDS, period="week", knowledge_root=tmp_path / "missing")
+            assert report["version"] == REPORT_VERSION
+            assert report["reading_view"]["version"] == "report-reading-view-4"
+            full = load_report(repo, report["report_id"], include_details=True)
+>           assert full["multi_period"] == saved
+E           AssertionError: assert {'body': [{'c... 0, ...}, ...} == {'version': '...完整日比较。'], ...}
+E             
+E             Omitting 24 identical items, use -vv to show
+E             Left contains 1 more item:
+E             {'report_plan': {'actions': [], 'status': 'not_selected'}}
+E             Use -v to get more diff
+
+tests/integration/test_report_daily_reading_projection.py:58: AssertionError
+=========================== short test summary info ============================
+FAILED tests/integration/test_report_daily_reading_projection.py::test_daily_median_resolves_all_same_date_raw_values_and_full_reconstruction
+1 failed, 300 passed in 75.03s (0:01:15)

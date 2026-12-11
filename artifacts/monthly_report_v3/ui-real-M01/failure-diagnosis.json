@@ -1,0 +1,22 @@
+{
+  "synthetic_only": true,
+  "identity": "ui_driver_configuration_failure_not_backend_schema_validation",
+  "actual_outbound_model_requests": 0,
+  "attempted_client_calls": 1,
+  "original_diagnostic_reservation_retained": true,
+  "reserved_diagnostic_report_requests": 12,
+  "source_tree_sha256": "0da3cb713baa593ba2efcdc4e8e2d6ba4954907b02dbe6727a6f42073614abf1",
+  "original_wrapper_sha256": "a9c3711a5c2327a3a0e958c5ac534cebaeee7d5e31b3e710ade98f89a6920989",
+  "original_transport_trace_sha256": "cf0a0b5e8d98d94ce06d64bd3aac498592aed26aa376929130e128975f8a9bd8",
+  "cause": "The generated wrapper installed the read-only deny transport before the trace recorder captured it; RuntimeError occurred before the HTTP transport.",
+  "first_fact_visible_seconds": 1.4172995164990425,
+  "fact_report_id": "864cb2929a7207ab26c6db60d96b2ecac7f8fb6b7eda0b8c8fe166226e98da32",
+  "fact_sha256": "daf20c9e75bbf2add933d797475e25dc893c52d53b76df24aa6dfb98c9be0ba8",
+  "model_schema_support_verified": false,
+  "model_semantics_verified": false,
+  "ui_model_timeout": false,
+  "ui_wait_for_nonexistent_final_report_timed_out": true,
+  "retry_performed": false,
+  "acceptance_complete": false,
+  "correction": "Explicit allow_model parameter for the real generation wrapper; read-only wrapper keeps the deny guard. Both generated scripts are executed under a controlled transport test."
+}

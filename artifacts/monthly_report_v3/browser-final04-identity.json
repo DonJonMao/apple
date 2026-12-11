@@ -1,0 +1,351 @@
+{
+  "verification_kind": "functional_browser_not_performance_acceptance",
+  "synthetic_only": true,
+  "concurrent_workload": "Full repository pytest in 12 shards; functional timing is not performance acceptance.",
+  "started_at": "2026-12-11T04:49:41.383569+00:00",
+  "status": "functional_checks_complete_for_the_recorded_code_and_report_versions",
+  "expected_views_per_matrix": 10,
+  "expected_views_total": 20,
+  "cases": [
+    "M01",
+    "M04",
+    "M06",
+    "M07",
+    "M08"
+  ],
+  "widths": [
+    1440,
+    390
+  ],
+  "source_tree_sha256_before": "4886703c55a92e0d25854f8c0124523ff5cab287660f3bfcbfca28466746a9f1",
+  "test_tree_sha256_before": "1fde4ffa75d00d0cfe2947521dd4ad9c641c3fc9636f96dba5cb6442fc9a3fd4",
+  "model_requests_permitted": false,
+  "expected_new_model_requests": 0,
+  "historical_model_report_identity": {
+    "mode": "formal",
+    "batch": 2,
+    "code_commit": "486851f1c38a95cc5fc14d9a47770aea4c43d17d",
+    "source_tree_sha256": "cab0b93110257fe89d531cd2e190b281b47005693b50c29ad79bef3c3611a19e",
+    "started_at": "2026-12-11T03:44:01.518904+00:00",
+    "finished_at": "2026-12-11T03:50:02.508669+00:00"
+  },
+  "historical_source_manifest_sha256": "708845331818ec5f69cd86401c70b67b9d50302645746c94d6da39baa6df967c",
+  "historical_reports": [
+    {
+      "case": "M01",
+      "report_id": "8a9d610e97d744cd84a1b27a742e0a12ded151211c07570f3d2edbcce4c69399",
+      "receipt_sha256": "1d976d8798dd822fadc5fa5b5bb9e133ea7606eca2d793dc059bf431bd14a39c",
+      "markdown_sha256": "44d4af0c36527c2b4f075d7d2a2964fb103317434c609100906f3d4f866b1f45"
+    },
+    {
+      "case": "M04",
+      "report_id": "a04739b415f82a8afdc2ee93c1f829752703aa3d1f20bd6ba1c8293ebc1cd338",
+      "receipt_sha256": "2a224bdf67e4f13b04a048582d5c027d231fd5a00236bfc00ea02ef68c791d63",
+      "markdown_sha256": "5dfaf879ca2dcc7ff80bfe3b160127d9d2312f04894ffcdf7f915be681b7df5e"
+    },
+    {
+      "case": "M06",
+      "report_id": "fdf0e4d8073c0453233aef0aa77316fd167151268f6e84a889d8c1fa72834e52",
+      "receipt_sha256": "de68f8af6a24a7356af60e0c4ca53716f5aa9157041fb4f3c713a74153a7b3e3",
+      "markdown_sha256": "32051595ba7e99e8e8a518b73210998be0fe37a0ea0ccdb70a33a4888ad6fb14"
+    },
+    {
+      "case": "M07",
+      "report_id": "dd6cdf783d5b8e1435c8d5d0c594c09af89883aea6aaf9be75ed8f28faefc377",
+      "receipt_sha256": "e7bcce3629331af5f35509bf7f6b0bf6e7b02ad75834bb494f87b028d5cc62a0",
+      "markdown_sha256": "2c6c44fac7ee7b5d739e6532126013b3f3db6dbdf4909ca6b50c0b9451cfc0d9"
+    },
+    {
+      "case": "M08",
+      "report_id": "f1078be82083036f1279ad5ea5e529eb01c22e0814a98652d440609f0c2c60e0",
+      "receipt_sha256": "709cc9e919ed48a32b1d2c3c5fdac2561f9e889de5eaad458ce9a0a15695451c",
+      "markdown_sha256": "a8de7064e96365f73a6f25c800f684839b08a73748e1f2d3e3a5d073cf6c8506"
+    }
+  ],
+  "matrices": {
+    "historical_frozen_model": "browser-final04-formal02-model-frozen",
+    "current_facts": "browser-final04-current-facts"
+  },
+  "acceptance_complete": false,
+  "raw_input_checks": [
+    {
+      "matrix": "historical_frozen_model",
+      "case": "M01",
+      "source_raw_table_sha256": {
+        "health_sample": "01bcca93b58e626de3aa5bead9329d5b33000b416676b7ec37a89c82ed9ad955",
+        "body_measurement": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "workout": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "subjective_log": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "strength_session": "686f2ec6c7b135e57070d73dfb6e09be8eef502598996bd5feacfd76daaa48eb",
+        "strength_set": "ceb81ef3dc23f921f0ee8657d1ba169466c6f778ed7857c974f4e69875630855",
+        "training_event": "0eb32914443bc54025b35e67c5d8a7e8656bc6ba35de497d7a70c73d244d72e0",
+        "source_revision": "9034937b7f631ee3ae880b6f87d43016f3e5e4cb881f669c6bbc32a020caa9bb"
+      },
+      "workspace_raw_table_sha256": {
+        "health_sample": "01bcca93b58e626de3aa5bead9329d5b33000b416676b7ec37a89c82ed9ad955",
+        "body_measurement": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "workout": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "subjective_log": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "strength_session": "686f2ec6c7b135e57070d73dfb6e09be8eef502598996bd5feacfd76daaa48eb",
+        "strength_set": "ceb81ef3dc23f921f0ee8657d1ba169466c6f778ed7857c974f4e69875630855",
+        "training_event": "0eb32914443bc54025b35e67c5d8a7e8656bc6ba35de497d7a70c73d244d72e0",
+        "source_revision": "9034937b7f631ee3ae880b6f87d43016f3e5e4cb881f669c6bbc32a020caa9bb"
+      },
+      "raw_inputs_unchanged": true
+    },
+    {
+      "matrix": "historical_frozen_model",
+      "case": "M04",
+      "source_raw_table_sha256": {
+        "health_sample": "0e2f504b5c84ed48188d0cf34126153af0846ce3b8af0363e2b63331310c0b8a",
+        "body_measurement": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "workout": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "subjective_log": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "strength_session": "686f2ec6c7b135e57070d73dfb6e09be8eef502598996bd5feacfd76daaa48eb",
+        "strength_set": "d926a07a96ae2473b90d5fda192a672729a4e17218fbe42fece69e0854b004e0",
+        "training_event": "468734828517c08e78a58060ad058cadff49102a8a4a5ef9e3e0c77ad82104e6",
+        "source_revision": "acb6a0ced221992db39450e83eb7ac2d5f36577447aa55ba172f03799a653941"
+      },
+      "workspace_raw_table_sha256": {
+        "health_sample": "0e2f504b5c84ed48188d0cf34126153af0846ce3b8af0363e2b63331310c0b8a",
+        "body_measurement": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "workout": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "subjective_log": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "strength_session": "686f2ec6c7b135e57070d73dfb6e09be8eef502598996bd5feacfd76daaa48eb",
+        "strength_set": "d926a07a96ae2473b90d5fda192a672729a4e17218fbe42fece69e0854b004e0",
+        "training_event": "468734828517c08e78a58060ad058cadff49102a8a4a5ef9e3e0c77ad82104e6",
+        "source_revision": "acb6a0ced221992db39450e83eb7ac2d5f36577447aa55ba172f03799a653941"
+      },
+      "raw_inputs_unchanged": true
+    },
+    {
+      "matrix": "historical_frozen_model",
+      "case": "M06",
+      "source_raw_table_sha256": {
+        "health_sample": "b9a9779908f88422e701859c38b8c9cb258f91c02fc25e48772c910e25f42f0f",
+        "body_measurement": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "workout": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "subjective_log": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "strength_session": "686f2ec6c7b135e57070d73dfb6e09be8eef502598996bd5feacfd76daaa48eb",
+        "strength_set": "b7d79b81aff84e8aeaeb0334e919257583af851a9e3a91c5bc16fb528c49b85d",
+        "training_event": "ee914a74c1e07d816546ac5ca76d8c17d4c1c2c77831ce139c330ed06df7c7ac",
+        "source_revision": "3376505a132a5384c1b8f743815516eaad4dd7f0f8af57a26380bcc239465a09"
+      },
+      "workspace_raw_table_sha256": {
+        "health_sample": "b9a9779908f88422e701859c38b8c9cb258f91c02fc25e48772c910e25f42f0f",
+        "body_measurement": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "workout": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "subjective_log": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "strength_session": "686f2ec6c7b135e57070d73dfb6e09be8eef502598996bd5feacfd76daaa48eb",
+        "strength_set": "b7d79b81aff84e8aeaeb0334e919257583af851a9e3a91c5bc16fb528c49b85d",
+        "training_event": "ee914a74c1e07d816546ac5ca76d8c17d4c1c2c77831ce139c330ed06df7c7ac",
+        "source_revision": "3376505a132a5384c1b8f743815516eaad4dd7f0f8af57a26380bcc239465a09"
+      },
+      "raw_inputs_unchanged": true
+    },
+    {
+      "matrix": "historical_frozen_model",
+      "case": "M07",
+      "source_raw_table_sha256": {
+        "health_sample": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "body_measurement": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "workout": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "subjective_log": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "strength_session": "686f2ec6c7b135e57070d73dfb6e09be8eef502598996bd5feacfd76daaa48eb",
+        "strength_set": "ceb81ef3dc23f921f0ee8657d1ba169466c6f778ed7857c974f4e69875630855",
+        "training_event": "0eb32914443bc54025b35e67c5d8a7e8656bc6ba35de497d7a70c73d244d72e0",
+        "source_revision": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "workspace_raw_table_sha256": {
+        "health_sample": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "body_measurement": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "workout": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "subjective_log": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "strength_session": "686f2ec6c7b135e57070d73dfb6e09be8eef502598996bd5feacfd76daaa48eb",
+        "strength_set": "ceb81ef3dc23f921f0ee8657d1ba169466c6f778ed7857c974f4e69875630855",
+        "training_event": "0eb32914443bc54025b35e67c5d8a7e8656bc6ba35de497d7a70c73d244d72e0",
+        "source_revision": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "raw_inputs_unchanged": true
+    },
+    {
+      "matrix": "historical_frozen_model",
+      "case": "M08",
+      "source_raw_table_sha256": {
+        "health_sample": "e1f5036f3b452e015b945ce8e1094fea21ccbfe5e5e0f27c0e48ab39bfbc6580",
+        "body_measurement": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "workout": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "subjective_log": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "strength_session": "686f2ec6c7b135e57070d73dfb6e09be8eef502598996bd5feacfd76daaa48eb",
+        "strength_set": "ceb81ef3dc23f921f0ee8657d1ba169466c6f778ed7857c974f4e69875630855",
+        "training_event": "0eb32914443bc54025b35e67c5d8a7e8656bc6ba35de497d7a70c73d244d72e0",
+        "source_revision": "b4f27ab546ed55194d67489cc092ef961b29d38011d43a696da2a2a1573b8934"
+      },
+      "workspace_raw_table_sha256": {
+        "health_sample": "e1f5036f3b452e015b945ce8e1094fea21ccbfe5e5e0f27c0e48ab39bfbc6580",
+        "body_measurement": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "workout": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "subjective_log": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "strength_session": "686f2ec6c7b135e57070d73dfb6e09be8eef502598996bd5feacfd76daaa48eb",
+        "strength_set": "ceb81ef3dc23f921f0ee8657d1ba169466c6f778ed7857c974f4e69875630855",
+        "training_event": "0eb32914443bc54025b35e67c5d8a7e8656bc6ba35de497d7a70c73d244d72e0",
+        "source_revision": "b4f27ab546ed55194d67489cc092ef961b29d38011d43a696da2a2a1573b8934"
+      },
+      "raw_inputs_unchanged": true
+    },
+    {
+      "matrix": "current_facts",
+      "case": "M01",
+      "source_raw_table_sha256": {
+        "health_sample": "89fad9f566cbd5dcc83e00d8fedfc2b6b2866f2e6d282b71e0684fb54534c895",
+        "body_measurement": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "workout": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "subjective_log": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "strength_session": "686f2ec6c7b135e57070d73dfb6e09be8eef502598996bd5feacfd76daaa48eb",
+        "strength_set": "ceb81ef3dc23f921f0ee8657d1ba169466c6f778ed7857c974f4e69875630855",
+        "training_event": "0eb32914443bc54025b35e67c5d8a7e8656bc6ba35de497d7a70c73d244d72e0",
+        "source_revision": "e95fb821351c11313a820d909642519f22189c9f541a5d58f0602fc0215d6188"
+      },
+      "workspace_raw_table_sha256": {
+        "health_sample": "89fad9f566cbd5dcc83e00d8fedfc2b6b2866f2e6d282b71e0684fb54534c895",
+        "body_measurement": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "workout": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "subjective_log": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "strength_session": "686f2ec6c7b135e57070d73dfb6e09be8eef502598996bd5feacfd76daaa48eb",
+        "strength_set": "ceb81ef3dc23f921f0ee8657d1ba169466c6f778ed7857c974f4e69875630855",
+        "training_event": "0eb32914443bc54025b35e67c5d8a7e8656bc6ba35de497d7a70c73d244d72e0",
+        "source_revision": "e95fb821351c11313a820d909642519f22189c9f541a5d58f0602fc0215d6188"
+      },
+      "raw_inputs_unchanged": true
+    },
+    {
+      "matrix": "current_facts",
+      "case": "M04",
+      "source_raw_table_sha256": {
+        "health_sample": "6be17a96a0493916d2efa834a628e5c4021ea3748ab4d35d0daaa74d98a146a4",
+        "body_measurement": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "workout": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "subjective_log": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "strength_session": "686f2ec6c7b135e57070d73dfb6e09be8eef502598996bd5feacfd76daaa48eb",
+        "strength_set": "d926a07a96ae2473b90d5fda192a672729a4e17218fbe42fece69e0854b004e0",
+        "training_event": "468734828517c08e78a58060ad058cadff49102a8a4a5ef9e3e0c77ad82104e6",
+        "source_revision": "7aaf7f225fa3073d5ca85bf7150b716b4e4dabd60c9c55a94d8fefbbeb4ab69a"
+      },
+      "workspace_raw_table_sha256": {
+        "health_sample": "6be17a96a0493916d2efa834a628e5c4021ea3748ab4d35d0daaa74d98a146a4",
+        "body_measurement": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "workout": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "subjective_log": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "strength_session": "686f2ec6c7b135e57070d73dfb6e09be8eef502598996bd5feacfd76daaa48eb",
+        "strength_set": "d926a07a96ae2473b90d5fda192a672729a4e17218fbe42fece69e0854b004e0",
+        "training_event": "468734828517c08e78a58060ad058cadff49102a8a4a5ef9e3e0c77ad82104e6",
+        "source_revision": "7aaf7f225fa3073d5ca85bf7150b716b4e4dabd60c9c55a94d8fefbbeb4ab69a"
+      },
+      "raw_inputs_unchanged": true
+    },
+    {
+      "matrix": "current_facts",
+      "case": "M06",
+      "source_raw_table_sha256": {
+        "health_sample": "5655d2bb269242729ac67f370280655dae2b8f36c6a6ac09f207914d576855ea",
+        "body_measurement": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "workout": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "subjective_log": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "strength_session": "686f2ec6c7b135e57070d73dfb6e09be8eef502598996bd5feacfd76daaa48eb",
+        "strength_set": "b7d79b81aff84e8aeaeb0334e919257583af851a9e3a91c5bc16fb528c49b85d",
+        "training_event": "ee914a74c1e07d816546ac5ca76d8c17d4c1c2c77831ce139c330ed06df7c7ac",
+        "source_revision": "0de142ca8f40efd6cc08a6b8b03133b33534e94012e901742d0ff2dfc185c672"
+      },
+      "workspace_raw_table_sha256": {
+        "health_sample": "5655d2bb269242729ac67f370280655dae2b8f36c6a6ac09f207914d576855ea",
+        "body_measurement": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "workout": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "subjective_log": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "strength_session": "686f2ec6c7b135e57070d73dfb6e09be8eef502598996bd5feacfd76daaa48eb",
+        "strength_set": "b7d79b81aff84e8aeaeb0334e919257583af851a9e3a91c5bc16fb528c49b85d",
+        "training_event": "ee914a74c1e07d816546ac5ca76d8c17d4c1c2c77831ce139c330ed06df7c7ac",
+        "source_revision": "0de142ca8f40efd6cc08a6b8b03133b33534e94012e901742d0ff2dfc185c672"
+      },
+      "raw_inputs_unchanged": true
+    },
+    {
+      "matrix": "current_facts",
+      "case": "M07",
+      "source_raw_table_sha256": {
+        "health_sample": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "body_measurement": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "workout": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "subjective_log": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "strength_session": "686f2ec6c7b135e57070d73dfb6e09be8eef502598996bd5feacfd76daaa48eb",
+        "strength_set": "ceb81ef3dc23f921f0ee8657d1ba169466c6f778ed7857c974f4e69875630855",
+        "training_event": "0eb32914443bc54025b35e67c5d8a7e8656bc6ba35de497d7a70c73d244d72e0",
+        "source_revision": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "workspace_raw_table_sha256": {
+        "health_sample": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "body_measurement": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "workout": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "subjective_log": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "strength_session": "686f2ec6c7b135e57070d73dfb6e09be8eef502598996bd5feacfd76daaa48eb",
+        "strength_set": "ceb81ef3dc23f921f0ee8657d1ba169466c6f778ed7857c974f4e69875630855",
+        "training_event": "0eb32914443bc54025b35e67c5d8a7e8656bc6ba35de497d7a70c73d244d72e0",
+        "source_revision": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "raw_inputs_unchanged": true
+    },
+    {
+      "matrix": "current_facts",
+      "case": "M08",
+      "source_raw_table_sha256": {
+        "health_sample": "7126f346bba3af3770e2fdcb4968ade4aaeffc81372e1111d5169d60ac7d341f",
+        "body_measurement": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "workout": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "subjective_log": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "strength_session": "686f2ec6c7b135e57070d73dfb6e09be8eef502598996bd5feacfd76daaa48eb",
+        "strength_set": "ceb81ef3dc23f921f0ee8657d1ba169466c6f778ed7857c974f4e69875630855",
+        "training_event": "0eb32914443bc54025b35e67c5d8a7e8656bc6ba35de497d7a70c73d244d72e0",
+        "source_revision": "d916047143d61416308c30ae27a770932ad219be5ac55d2201e818223c299bd0"
+      },
+      "workspace_raw_table_sha256": {
+        "health_sample": "7126f346bba3af3770e2fdcb4968ade4aaeffc81372e1111d5169d60ac7d341f",
+        "body_measurement": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "workout": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "subjective_log": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "strength_session": "686f2ec6c7b135e57070d73dfb6e09be8eef502598996bd5feacfd76daaa48eb",
+        "strength_set": "ceb81ef3dc23f921f0ee8657d1ba169466c6f778ed7857c974f4e69875630855",
+        "training_event": "0eb32914443bc54025b35e67c5d8a7e8656bc6ba35de497d7a70c73d244d72e0",
+        "source_revision": "d916047143d61416308c30ae27a770932ad219be5ac55d2201e818223c299bd0"
+      },
+      "raw_inputs_unchanged": true
+    }
+  ],
+  "source_tree_sha256_after_main_matrices": "4886703c55a92e0d25854f8c0124523ff5cab287660f3bfcbfca28466746a9f1",
+  "source_tree_unchanged_main_matrices": true,
+  "test_tree_sha256_after_main_matrices": "1fde4ffa75d00d0cfe2947521dd4ad9c641c3fc9636f96dba5cb6442fc9a3fd4",
+  "test_tree_unchanged_main_matrices": true,
+  "main_matrices_finished_at": "2026-12-11T04:52:47.250547+00:00",
+  "main_matrices_pass": true,
+  "main_matrices_complete": true,
+  "main_matrix_views": 20,
+  "main_matrix_model_calls": 0,
+  "supplemental_dom_node_assertion": {
+    "status": "driver_assumption_rejected_not_product_failure",
+    "evidence": "browser-final04-key-table-lazy-check.json",
+    "reason": "The UI mounts an empty stDataFrame by default; the lazy-loading contract concerns actual record rows, not absence of its DOM shell."
+  },
+  "finished_at": "2026-12-11T04:59:42.287219+00:00",
+  "supplemental_key_table_data_check": {
+    "artifact": "browser-final04-key-table-data-check.json",
+    "views": 20,
+    "actual_data_not_dom_shell": true,
+    "all_actual_values_match_frozen_records": true,
+    "source_tree_sha256_before": "433bb9595738bd4cabe24c151071e7bb8e83ffb3c515a07ce7e7d83c2a4c58db",
+    "source_tree_sha256_after": "433bb9595738bd4cabe24c151071e7bb8e83ffb3c515a07ce7e7d83c2a4c58db",
+    "source_tree_unchanged": true,
+    "new_model_calls": 0,
+    "source_identity_note": "This supplemental row-loading/read-only check has its own newer source identity; it does not relabel the 20 main views run under source 4886703c."
+  },
+  "functional_scope_pass": true,
+  "performance_acceptance_claimed": false,
+  "new_model_requests": 0
+}

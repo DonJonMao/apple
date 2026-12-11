@@ -1,0 +1,494 @@
+{
+  "synthetic_only": true,
+  "identity": "native_date_whole_group_commit_actual_UI_not_performance_acceptance",
+  "started_at": "2026-12-11T06:24:24.888452+00:00",
+  "source_tree_sha256_before": "0a2674f2de931c1bce322d028f2cb3333c9aa7694ab4d8d90e8a52969052a84f",
+  "head_commit_before": "a28e4cc51012edd5abac0c93c1aebf1eeaa802ed",
+  "model_budget_ledger_sha256_before": "e82fb751885942a64c150eb22022db71cdadccbfabe7955b517143ae608a5fe5",
+  "performance08_finished_at": "2026-12-11T06:21:10.312201+00:00",
+  "model_calls": 0,
+  "whole_driver_complete": true,
+  "acceptance_complete": false,
+  "chromium_version": "159.0.8154.6",
+  "original_report": {
+    "report_id": "6b54b3fd9eeab9fa93c55081d34866ef8a812f1f9bc93dc14dd6c08f6143c4f9",
+    "report_month": "2026-11",
+    "job": "period-report:cb9425b71423ec2410ea0aa3bc4ac62e0eaa583b7c4eba56d145d30e3344ca0e",
+    "markdown_sha256": "daf20c9e75bbf2add933d797475e25dc893c52d53b76df24aa6dfb98c9be0ba8",
+    "download": {
+      "seconds": 0.05089380592107773,
+      "bytes": 44143,
+      "sha256": "daf20c9e75bbf2add933d797475e25dc893c52d53b76df24aa6dfb98c9be0ba8",
+      "frozen_exact": true
+    },
+    "signed_plan": {
+      "actions": [
+        {
+          "applicability": "included_in_current_plan",
+          "condition": {
+            "comparability_status": "user_confirmed",
+            "condition_key": "f7d860c756a5c06e76e95366a179ab9e571110883fee5b0ddcc2dd5e28049910",
+            "definition_version": 1,
+            "equipment_instance_id": "synthetic-judgment-barbell",
+            "equipment_type": "barbell",
+            "exercise_id": "psa.ex.barbell_bench_press",
+            "load_basis": "external_total_kg",
+            "load_basis_confirmed": true,
+            "measurement_mode": "repetitions",
+            "missing_comparability_fields": [],
+            "reference_protocol": {
+              "effort_protocol": "self_reported_RIR",
+              "protocol_id": "standard",
+              "reference_policy_id": "first_work_set",
+              "rest_protocol": null,
+              "tempo": "controlled",
+              "version": "1"
+            },
+            "repetition_semantics": "simultaneous",
+            "rom_protocol": "full",
+            "settings": {
+              "bench_angle": 0,
+              "grip": "overhand"
+            },
+            "settings_confirmed": true,
+            "side": "both",
+            "user_id": "local"
+          },
+          "exercise": "杠铃平板卧推",
+          "exercise_id": "psa.ex.barbell_bench_press",
+          "instance_id": "47445213-9405-5c5e-a054-47eecaefc593",
+          "position": 0,
+          "session_id": 9,
+          "session_revision": 1,
+          "targets": {
+            "muscle_target_ids": [
+              "muscle.pectoralis_major"
+            ],
+            "outcome_selections": [
+              {
+                "domain_evidence_status": "not_yet_supported",
+                "domain_id": "local_muscular_endurance",
+                "effective_from": "2026-10-01T00:00:00+08:00",
+                "effective_to": null,
+                "numeric_advice_scope": null,
+                "priority": 1,
+                "registry_version": "outcome-domain-registry-1.0.0",
+                "revision": "1",
+                "target_source": "user_explicit"
+              }
+            ],
+            "sets": [
+              {
+                "load_basis": "external_total_kg",
+                "load_unit": "kg",
+                "load_value": 60.0,
+                "reps_max": 12,
+                "reps_min": 8
+              }
+            ]
+          },
+          "template_id": "v3-synthetic-chest-plan",
+          "template_version": 1
+        },
+        {
+          "applicability": "included_in_current_plan",
+          "condition": {
+            "comparability_status": "user_confirmed",
+            "condition_key": "c2c3f3ad1f66311aac85057c304f58fffaada68bf3b0b63b00f27b24545b8cb0",
+            "definition_version": 1,
+            "equipment_instance_id": "synthetic-judgment-dumbbell",
+            "equipment_type": "dumbbell",
+            "exercise_id": "psa.ex.dumbbell_incline_press",
+            "load_basis": "per_dumbbell_kg",
+            "load_basis_confirmed": true,
+            "measurement_mode": "repetitions",
+            "missing_comparability_fields": [],
+            "reference_protocol": {
+              "effort_protocol": "self_reported_RIR",
+              "protocol_id": "standard",
+              "reference_policy_id": "first_work_set",
+              "rest_protocol": null,
+              "tempo": "controlled",
+              "version": "1"
+            },
+            "repetition_semantics": "simultaneous",
+            "rom_protocol": "full",
+            "settings": {
+              "bench_angle": 30,
+              "grip": "neutral"
+            },
+            "settings_confirmed": true,
+            "side": "both",
+            "user_id": "local"
+          },
+          "exercise": "上斜哑铃卧推",
+          "exercise_id": "psa.ex.dumbbell_incline_press",
+          "instance_id": "39fe878f-095a-5ee9-a15b-41b359aa293c",
+          "position": 1,
+          "session_id": 9,
+          "session_revision": 1,
+          "targets": {
+            "muscle_target_ids": [
+              "muscle.pectoralis_major"
+            ],
+            "outcome_selections": [
+              {
+                "domain_evidence_status": "not_yet_supported",
+                "domain_id": "local_muscular_endurance",
+                "effective_from": "2026-10-01T00:00:00+08:00",
+                "effective_to": null,
+                "numeric_advice_scope": null,
+                "registry_version": "outcome-domain-registry-1.0.0",
+                "revision": "1",
+                "target_source": "user_explicit"
+              }
+            ],
+            "sets": [
+              {
+                "load_basis": "per_dumbbell_kg",
+                "load_unit": "kg",
+                "load_value": 20.0,
+                "reps_max": 12,
+                "reps_min": 8
+              }
+            ]
+          },
+          "template_id": "v3-synthetic-chest-plan",
+          "template_version": 1
+        },
+        {
+          "applicability": "included_in_current_plan",
+          "condition": {
+            "comparability_status": "user_confirmed",
+            "condition_key": "10be9b159033adfbaf6feed2e321971feb3b36d1a966745b90b435c021e81ad8",
+            "definition_version": 1,
+            "equipment_instance_id": "synthetic-judgment-cables",
+            "equipment_type": "cable",
+            "exercise_id": "psa.ex.cable_chest_fly",
+            "load_basis": "machine_setting",
+            "load_basis_confirmed": true,
+            "measurement_mode": "repetitions",
+            "missing_comparability_fields": [],
+            "reference_protocol": {
+              "effort_protocol": "self_reported_RIR",
+              "protocol_id": "standard",
+              "reference_policy_id": "first_work_set",
+              "rest_protocol": null,
+              "tempo": "controlled",
+              "version": "1"
+            },
+            "repetition_semantics": "simultaneous",
+            "rom_protocol": "full",
+            "settings": {
+              "bench_angle": 0,
+              "grip": "neutral"
+            },
+            "settings_confirmed": true,
+            "side": "both",
+            "user_id": "local"
+          },
+          "exercise": "绳索夹胸",
+          "exercise_id": "psa.ex.cable_chest_fly",
+          "instance_id": "165919cf-7b07-5fd9-8c5d-100ed7afbd1e",
+          "position": 2,
+          "session_id": 9,
+          "session_revision": 1,
+          "targets": {
+            "muscle_target_ids": [
+              "muscle.pectoralis_major"
+            ],
+            "outcome_selections": [
+              {
+                "domain_evidence_status": "not_yet_supported",
+                "domain_id": "local_muscular_endurance",
+                "effective_from": "2026-10-01T00:00:00+08:00",
+                "effective_to": null,
+                "numeric_advice_scope": null,
+                "registry_version": "outcome-domain-registry-1.0.0",
+                "revision": "1",
+                "target_source": "user_explicit"
+              }
+            ],
+            "sets": [
+              {
+                "load_basis": "machine_setting",
+                "load_unit": "level",
+                "load_value": 4.0,
+                "reps_max": 12,
+                "reps_min": 8
+              }
+            ]
+          },
+          "template_id": "v3-synthetic-chest-plan",
+          "template_version": 1
+        }
+      ],
+      "available_at": "2026-11-30T17:00:00+08:00",
+      "session_id": 9,
+      "status": "selected_unfinished_session",
+      "template_id": "v3-synthetic-chest-plan",
+      "template_version": 1
+    }
+  },
+  "native_edit": {
+    "month_segment_before": 11,
+    "month_segment_after": 10,
+    "commit_action": "Click the non-interactive Review heading to blur the entire date group",
+    "old_result_removed": true,
+    "old_task_url_cleared": true,
+    "edit_did_not_submit_an_implicit_job": true,
+    "october_generate_button_visible": true
+  },
+  "october_report": {
+    "report_id": "301244dcc626dfc05340d066076da570cd836b63c4d58f5826914ed263bd5205",
+    "report_month": "2026-10",
+    "job": "period-report:d3d60eac33acbf6d6c0cffabd24de8784c0df1b8310a61286b333d70e5ee50be",
+    "signed_plan": {
+      "actions": [
+        {
+          "applicability": "included_in_current_plan",
+          "condition": {
+            "comparability_status": "user_confirmed",
+            "condition_key": "f7d860c756a5c06e76e95366a179ab9e571110883fee5b0ddcc2dd5e28049910",
+            "definition_version": 1,
+            "equipment_instance_id": "synthetic-judgment-barbell",
+            "equipment_type": "barbell",
+            "exercise_id": "psa.ex.barbell_bench_press",
+            "load_basis": "external_total_kg",
+            "load_basis_confirmed": true,
+            "measurement_mode": "repetitions",
+            "missing_comparability_fields": [],
+            "reference_protocol": {
+              "effort_protocol": "self_reported_RIR",
+              "protocol_id": "standard",
+              "reference_policy_id": "first_work_set",
+              "rest_protocol": null,
+              "tempo": "controlled",
+              "version": "1"
+            },
+            "repetition_semantics": "simultaneous",
+            "rom_protocol": "full",
+            "settings": {
+              "bench_angle": 0,
+              "grip": "overhand"
+            },
+            "settings_confirmed": true,
+            "side": "both",
+            "user_id": "local"
+          },
+          "exercise": "杠铃平板卧推",
+          "exercise_id": "psa.ex.barbell_bench_press",
+          "instance_id": "47445213-9405-5c5e-a054-47eecaefc593",
+          "position": 0,
+          "session_id": 9,
+          "session_revision": 1,
+          "targets": {
+            "muscle_target_ids": [
+              "muscle.pectoralis_major"
+            ],
+            "outcome_selections": [
+              {
+                "domain_evidence_status": "not_yet_supported",
+                "domain_id": "local_muscular_endurance",
+                "effective_from": "2026-10-01T00:00:00+08:00",
+                "effective_to": null,
+                "numeric_advice_scope": null,
+                "priority": 1,
+                "registry_version": "outcome-domain-registry-1.0.0",
+                "revision": "1",
+                "target_source": "user_explicit"
+              }
+            ],
+            "sets": [
+              {
+                "load_basis": "external_total_kg",
+                "load_unit": "kg",
+                "load_value": 60.0,
+                "reps_max": 12,
+                "reps_min": 8
+              }
+            ]
+          },
+          "template_id": "v3-synthetic-chest-plan",
+          "template_version": 1
+        },
+        {
+          "applicability": "included_in_current_plan",
+          "condition": {
+            "comparability_status": "user_confirmed",
+            "condition_key": "c2c3f3ad1f66311aac85057c304f58fffaada68bf3b0b63b00f27b24545b8cb0",
+            "definition_version": 1,
+            "equipment_instance_id": "synthetic-judgment-dumbbell",
+            "equipment_type": "dumbbell",
+            "exercise_id": "psa.ex.dumbbell_incline_press",
+            "load_basis": "per_dumbbell_kg",
+            "load_basis_confirmed": true,
+            "measurement_mode": "repetitions",
+            "missing_comparability_fields": [],
+            "reference_protocol": {
+              "effort_protocol": "self_reported_RIR",
+              "protocol_id": "standard",
+              "reference_policy_id": "first_work_set",
+              "rest_protocol": null,
+              "tempo": "controlled",
+              "version": "1"
+            },
+            "repetition_semantics": "simultaneous",
+            "rom_protocol": "full",
+            "settings": {
+              "bench_angle": 30,
+              "grip": "neutral"
+            },
+            "settings_confirmed": true,
+            "side": "both",
+            "user_id": "local"
+          },
+          "exercise": "上斜哑铃卧推",
+          "exercise_id": "psa.ex.dumbbell_incline_press",
+          "instance_id": "39fe878f-095a-5ee9-a15b-41b359aa293c",
+          "position": 1,
+          "session_id": 9,
+          "session_revision": 1,
+          "targets": {
+            "muscle_target_ids": [
+              "muscle.pectoralis_major"
+            ],
+            "outcome_selections": [
+              {
+                "domain_evidence_status": "not_yet_supported",
+                "domain_id": "local_muscular_endurance",
+                "effective_from": "2026-10-01T00:00:00+08:00",
+                "effective_to": null,
+                "numeric_advice_scope": null,
+                "registry_version": "outcome-domain-registry-1.0.0",
+                "revision": "1",
+                "target_source": "user_explicit"
+              }
+            ],
+            "sets": [
+              {
+                "load_basis": "per_dumbbell_kg",
+                "load_unit": "kg",
+                "load_value": 20.0,
+                "reps_max": 12,
+                "reps_min": 8
+              }
+            ]
+          },
+          "template_id": "v3-synthetic-chest-plan",
+          "template_version": 1
+        },
+        {
+          "applicability": "included_in_current_plan",
+          "condition": {
+            "comparability_status": "user_confirmed",
+            "condition_key": "10be9b159033adfbaf6feed2e321971feb3b36d1a966745b90b435c021e81ad8",
+            "definition_version": 1,
+            "equipment_instance_id": "synthetic-judgment-cables",
+            "equipment_type": "cable",
+            "exercise_id": "psa.ex.cable_chest_fly",
+            "load_basis": "machine_setting",
+            "load_basis_confirmed": true,
+            "measurement_mode": "repetitions",
+            "missing_comparability_fields": [],
+            "reference_protocol": {
+              "effort_protocol": "self_reported_RIR",
+              "protocol_id": "standard",
+              "reference_policy_id": "first_work_set",
+              "rest_protocol": null,
+              "tempo": "controlled",
+              "version": "1"
+            },
+            "repetition_semantics": "simultaneous",
+            "rom_protocol": "full",
+            "settings": {
+              "bench_angle": 0,
+              "grip": "neutral"
+            },
+            "settings_confirmed": true,
+            "side": "both",
+            "user_id": "local"
+          },
+          "exercise": "绳索夹胸",
+          "exercise_id": "psa.ex.cable_chest_fly",
+          "instance_id": "165919cf-7b07-5fd9-8c5d-100ed7afbd1e",
+          "position": 2,
+          "session_id": 9,
+          "session_revision": 1,
+          "targets": {
+            "muscle_target_ids": [
+              "muscle.pectoralis_major"
+            ],
+            "outcome_selections": [
+              {
+                "domain_evidence_status": "not_yet_supported",
+                "domain_id": "local_muscular_endurance",
+                "effective_from": "2026-10-01T00:00:00+08:00",
+                "effective_to": null,
+                "numeric_advice_scope": null,
+                "registry_version": "outcome-domain-registry-1.0.0",
+                "revision": "1",
+                "target_source": "user_explicit"
+              }
+            ],
+            "sets": [
+              {
+                "load_basis": "machine_setting",
+                "load_unit": "level",
+                "load_value": 4.0,
+                "reps_max": 12,
+                "reps_min": 8
+              }
+            ]
+          },
+          "template_id": "v3-synthetic-chest-plan",
+          "template_version": 1
+        }
+      ],
+      "available_at": "2026-11-30T17:00:00+08:00",
+      "session_id": 9,
+      "status": "selected_unfinished_session",
+      "template_id": "v3-synthetic-chest-plan",
+      "template_version": 1
+    },
+    "markdown_sha256": "e5b803cf2da78fb4ea4dab0488278dfad6fb9235899f87c2b4cda896ee2b7022",
+    "download": {
+      "seconds": 0.04596523940563202,
+      "bytes": 26335,
+      "sha256": "e5b803cf2da78fb4ea4dab0488278dfad6fb9235899f87c2b4cda896ee2b7022",
+      "frozen_exact": true
+    }
+  },
+  "two_explicit_requests_two_reports": true,
+  "original_report_bytes_unchanged": true,
+  "reopened": [
+    {
+      "report_id": "6b54b3fd9eeab9fa93c55081d34866ef8a812f1f9bc93dc14dd6c08f6143c4f9",
+      "download": {
+        "seconds": 0.23582571744918823,
+        "bytes": 44143,
+        "sha256": "daf20c9e75bbf2add933d797475e25dc893c52d53b76df24aa6dfb98c9be0ba8",
+        "frozen_exact": true
+      },
+      "read_only_ledger_unchanged": true,
+      "new_model_calls": 0
+    },
+    {
+      "report_id": "301244dcc626dfc05340d066076da570cd836b63c4d58f5826914ed263bd5205",
+      "download": {
+        "seconds": 0.1622457280755043,
+        "bytes": 26335,
+        "sha256": "e5b803cf2da78fb4ea4dab0488278dfad6fb9235899f87c2b4cda896ee2b7022",
+        "frozen_exact": true
+      },
+      "read_only_ledger_unchanged": true,
+      "new_model_calls": 0
+    }
+  ],
+  "console_errors": [],
+  "finished_at": "2026-12-11T06:24:36.348612+00:00",
+  "source_tree_sha256_after": "0a2674f2de931c1bce322d028f2cb3333c9aa7694ab4d8d90e8a52969052a84f",
+  "model_budget_ledger_sha256_after": "e82fb751885942a64c150eb22022db71cdadccbfabe7955b517143ae608a5fe5",
+  "source_tree_unchanged": true,
+  "model_budget_ledger_unchanged": true
+}

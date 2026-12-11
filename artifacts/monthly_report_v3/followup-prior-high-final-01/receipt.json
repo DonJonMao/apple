@@ -1,0 +1,101 @@
+{
+  "synthetic_only": true,
+  "identity": "actual_fact_report_followups_not_model_generation",
+  "started_at": "2026-12-11T04:43:59.216470+00:00",
+  "code_commit": "486851f1c38a95cc5fc14d9a47770aea4c43d17d",
+  "source_tree_sha256_before": "4886703c55a92e0d25854f8c0124523ff5cab287660f3bfcbfca28466746a9f1",
+  "runner_sha256_before": "b6ab358ec9cb1d2f9440cb2cab9d9dac14f28b20d4e8ecac325c215960ce24c9",
+  "model_calls": 0,
+  "network_attempts": 0,
+  "transport_guard": "raise_before_outbound",
+  "cases": [
+    {
+      "id": "F01_both_rise",
+      "title": "两项回升",
+      "software_assertions_pass": true,
+      "model_calls": 0,
+      "original_report_reopened_byte_identical": true,
+      "current_report_reopened_byte_identical": true
+    },
+    {
+      "id": "F02_level_below_record_high",
+      "title": "持平且仍低于月中记录",
+      "software_assertions_pass": true,
+      "model_calls": 0,
+      "original_report_reopened_byte_identical": true,
+      "current_report_reopened_byte_identical": true
+    },
+    {
+      "id": "F03_both_fall",
+      "title": "两项继续减少",
+      "software_assertions_pass": true,
+      "model_calls": 0,
+      "original_report_reopened_byte_identical": true,
+      "current_report_reopened_byte_identical": true
+    },
+    {
+      "id": "F04_divergence",
+      "title": "卧推回升而上斜继续减少",
+      "software_assertions_pass": true,
+      "model_calls": 0,
+      "original_report_reopened_byte_identical": true,
+      "current_report_reopened_byte_identical": true
+    },
+    {
+      "id": "F05_bench_only",
+      "title": "只新增卧推",
+      "software_assertions_pass": true,
+      "model_calls": 0,
+      "original_report_reopened_byte_identical": true,
+      "current_report_reopened_byte_identical": true
+    },
+    {
+      "id": "F06_changed_order_rise",
+      "title": "顺序改变后回升",
+      "software_assertions_pass": true,
+      "model_calls": 0,
+      "original_report_reopened_byte_identical": true,
+      "current_report_reopened_byte_identical": true
+    },
+    {
+      "id": "F07_no_new_actual",
+      "title": "没有新实际记录",
+      "software_assertions_pass": true,
+      "model_calls": 0,
+      "original_report_reopened_byte_identical": true,
+      "current_report_reopened_byte_identical": true
+    },
+    {
+      "id": "F08_correct_baseline_only",
+      "title": "只订正旧卧推基线",
+      "software_assertions_pass": true,
+      "model_calls": 0,
+      "original_report_reopened_byte_identical": true,
+      "current_report_reopened_byte_identical": true
+    },
+    {
+      "id": "F09_later_generated_old_month",
+      "title": "十一月后晚生成十月，再读十二月",
+      "software_assertions_pass": true,
+      "model_calls": 0,
+      "original_report_reopened_byte_identical": true,
+      "current_report_reopened_byte_identical": true
+    },
+    {
+      "id": "F10_same_month_late_actual",
+      "title": "同一历史月晚录完成值",
+      "software_assertions_pass": true,
+      "model_calls": 0,
+      "original_report_reopened_byte_identical": true,
+      "current_report_reopened_byte_identical": true
+    }
+  ],
+  "independent_semantic_review": "pending",
+  "acceptance_complete": false,
+  "source_tree_sha256_after": "4886703c55a92e0d25854f8c0124523ff5cab287660f3bfcbfca28466746a9f1",
+  "runner_sha256_after": "b6ab358ec9cb1d2f9440cb2cab9d9dac14f28b20d4e8ecac325c215960ce24c9",
+  "source_tree_unchanged_during_run": true,
+  "runner_unchanged_during_run": true,
+  "software_assertions_pass": true,
+  "finished_at": "2026-12-11T04:44:15.199381+00:00"
+}

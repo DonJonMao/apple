@@ -1,0 +1,26 @@
+{
+  "synthetic_only": true,
+  "identity": "current_implementation_static_checks_and_unchanged_full_test_snapshot",
+  "recorded_at": "2026-12-11T06:24:48.452552+00:00",
+  "implementation_commit": "a28e4cc51012edd5abac0c93c1aebf1eeaa802ed",
+  "src_python_sha256": "0a2674f2de931c1bce322d028f2cb3333c9aa7694ab4d8d90e8a52969052a84f",
+  "src_tests_tools_config_sha256": "ea8b9731b8e2bd3fd65db613d2995f09ce868db1c5b720a6d667e5b0a20829ee",
+  "matches_pytest_full_04_snapshot": true,
+  "checks": [
+    {
+      "command": "ruff check src tests tools app.py",
+      "exit": 0
+    },
+    {
+      "command": "node --check src/healthzip/ui/strength_component/workbench.js",
+      "exit": 0
+    },
+    {
+      "command": "git diff --check",
+      "exit": 0
+    }
+  ],
+  "scope": "README-required product/tests plus all tools; unchanged historical evidence fragments retain broader lint failures",
+  "expanded_historical_scan_receipt": "static-checks-01.json",
+  "full_pytest_repeated_for_docs_only_changes": false
+}

@@ -1,0 +1,402 @@
+{
+  "synthetic_only": true,
+  "identity": "assistant_review_of_complete_browser_measurement_with_failures_preserved",
+  "source_code_commit": "21ccc0bd2196e0ab574190dc746446824ee950b6",
+  "source_tree_sha256_before_after": "433bb9595738bd4cabe24c151071e7bb8e83ffb3c515a07ce7e7d83c2a4c58db",
+  "driver_sha256_before_after": "e88b435216e79ffee291916172456029e2a6d6c61870f16a792869764e94b363",
+  "model_budget_ledger_sha256_before_after": "e82fb751885942a64c150eb22022db71cdadccbfabe7955b517143ae608a5fe5",
+  "AI_endpoint_environment_configured": false,
+  "model_budget_consumed": 0,
+  "actual_model_transport_counter_in_this_driver": false,
+  "all_original_inputs_and_full_knowledge_unchanged": true,
+  "post_measurement_audit": "performance-final07-after-audit.json",
+  "before_measurement_audit": "performance-final05-input-audit.json",
+  "cpu_affinity": [
+    84,
+    85,
+    86,
+    87,
+    88,
+    89
+  ],
+  "three_runs_serial": true,
+  "os_cache_cleared": false,
+  "pre_measurement_read_only_input_audit_warmed_os_cache": true,
+  "download_operation_interval_ms": 1100,
+  "download_interval_outside_click_to_file_timing": true,
+  "physical_safari_tested": false,
+  "cases": [
+    {
+      "case": "personal-month",
+      "period": "month",
+      "source_and_driver_stable": true,
+      "phases": [
+        {
+          "phase": "generation",
+          "service_clock": "2026-11-22T00:00:00+08:00",
+          "sample_count": 31,
+          "warm_sample_count": 30,
+          "cold_interactive_seconds": 14.654099998474122,
+          "warm_interactive_seconds": {
+            "p50": 1.304,
+            "p95": 1.460400001525879
+          },
+          "cold_worker_seconds": 13.21,
+          "budgets": {
+            "cold_interactive_within_budget": true,
+            "warm_30_p95_within_budget": true,
+            "cold_limit_ms": 15000,
+            "warm_limit_ms": 3000
+          },
+          "download": {
+            "cold_sample_count": 1,
+            "warm_sample_count": 30,
+            "report_id": "889968dc500b1cebb07de10b8ed88870260e60666c0382541539f433ea584d08",
+            "bytes": 168086,
+            "sha256": "c14611476386d01c082374b16bc900707e4ec395652914080a0ca4c8a14b532b",
+            "timing": "actual download click through save_as completion; byte/SHA verification outside download timer; independent of report latency",
+            "body_artifact": "generation-report.md",
+            "budget": "none specified",
+            "operation_interval_ms": 1100,
+            "interval_outside_timing": true,
+            "sample_count": 31,
+            "cold_seconds": 0.06918702274560928,
+            "warm": {
+              "n": 30,
+              "p50_seconds": 0.03936992585659027,
+              "p95_seconds": 0.05368942767381668,
+              "quantile_method": "nearest-rank"
+            }
+          },
+          "frozen_download_bytes_match": true,
+          "existing_frozen_reports_unchanged": true,
+          "single_reading_path": true,
+          "reading_captures_pass": true,
+          "no_horizontal_overflow_all_six_widths": true,
+          "complete_first_finding_in_viewport_all_widths": false,
+          "failed_first_finding_viewport_widths": [
+            320,
+            375,
+            390,
+            430,
+            768,
+            1440
+          ],
+          "personal_native_point_checked": true,
+          "target_frozen_original_checked": false
+        },
+        {
+          "phase": "reopen",
+          "service_clock": "2026-11-22T00:00:00+08:00",
+          "sample_count": 31,
+          "warm_sample_count": 30,
+          "cold_interactive_seconds": 1.0010999984741211,
+          "warm_interactive_seconds": {
+            "p50": 0.6841999969482422,
+            "p95": 0.7640999984741211
+          },
+          "cold_worker_seconds": null,
+          "budgets": {
+            "cold_interactive_within_budget": true,
+            "warm_30_p95_within_budget": true,
+            "cold_limit_ms": 3000,
+            "warm_limit_ms": 1000
+          },
+          "download": {
+            "cold_sample_count": 1,
+            "warm_sample_count": 30,
+            "report_id": "889968dc500b1cebb07de10b8ed88870260e60666c0382541539f433ea584d08",
+            "bytes": 168086,
+            "sha256": "c14611476386d01c082374b16bc900707e4ec395652914080a0ca4c8a14b532b",
+            "timing": "actual download click through save_as completion; byte/SHA verification outside download timer; independent of report latency",
+            "body_artifact": "reopen-report.md",
+            "budget": "none specified",
+            "operation_interval_ms": 1100,
+            "interval_outside_timing": true,
+            "sample_count": 31,
+            "cold_seconds": 0.057588644325733185,
+            "warm": {
+              "n": 30,
+              "p50_seconds": 0.0404977947473526,
+              "p95_seconds": 0.055910624563694,
+              "quantile_method": "nearest-rank"
+            }
+          },
+          "frozen_download_bytes_match": true,
+          "existing_frozen_reports_unchanged": true,
+          "single_reading_path": true,
+          "reading_captures_pass": true,
+          "no_horizontal_overflow_all_six_widths": true,
+          "complete_first_finding_in_viewport_all_widths": true,
+          "failed_first_finding_viewport_widths": [],
+          "personal_native_point_checked": true,
+          "target_frozen_original_checked": false
+        }
+      ]
+    },
+    {
+      "case": "personal-week",
+      "period": "week",
+      "source_and_driver_stable": true,
+      "phases": [
+        {
+          "phase": "generation",
+          "service_clock": "2026-11-22T00:00:00+08:00",
+          "sample_count": 31,
+          "warm_sample_count": 30,
+          "cold_interactive_seconds": 10.169399993896484,
+          "warm_interactive_seconds": {
+            "p50": 1.2814000015258789,
+            "p95": 1.351099998474121
+          },
+          "cold_worker_seconds": 8.7,
+          "budgets": {
+            "cold_interactive_within_budget": true,
+            "warm_30_p95_within_budget": true,
+            "cold_limit_ms": 15000,
+            "warm_limit_ms": 3000
+          },
+          "download": {
+            "cold_sample_count": 1,
+            "warm_sample_count": 30,
+            "report_id": "53045aed1d1d06d677ae2b16f7db2d6d9182fc6e6068fb915d70f77c3bb09dac",
+            "bytes": 93692,
+            "sha256": "9b0b09b85edeb22b84d6886852a092c6d19ce56ee117c6e7dccba143d4b075be",
+            "timing": "actual download click through save_as completion; byte/SHA verification outside download timer; independent of report latency",
+            "body_artifact": "generation-report.md",
+            "budget": "none specified",
+            "operation_interval_ms": 1100,
+            "interval_outside_timing": true,
+            "sample_count": 31,
+            "cold_seconds": 0.0658610463142395,
+            "warm": {
+              "n": 30,
+              "p50_seconds": 0.04247932881116867,
+              "p95_seconds": 0.044248245656490326,
+              "quantile_method": "nearest-rank"
+            }
+          },
+          "frozen_download_bytes_match": true,
+          "existing_frozen_reports_unchanged": true,
+          "single_reading_path": true,
+          "reading_captures_pass": true,
+          "no_horizontal_overflow_all_six_widths": true,
+          "complete_first_finding_in_viewport_all_widths": false,
+          "failed_first_finding_viewport_widths": [
+            320,
+            375,
+            390
+          ],
+          "personal_native_point_checked": true,
+          "target_frozen_original_checked": false
+        },
+        {
+          "phase": "reopen",
+          "service_clock": "2026-11-22T00:00:00+08:00",
+          "sample_count": 31,
+          "warm_sample_count": 30,
+          "cold_interactive_seconds": 0.9511999969482422,
+          "warm_interactive_seconds": {
+            "p50": 0.6884000015258789,
+            "p95": 0.7650999984741211
+          },
+          "cold_worker_seconds": null,
+          "budgets": {
+            "cold_interactive_within_budget": true,
+            "warm_30_p95_within_budget": true,
+            "cold_limit_ms": 3000,
+            "warm_limit_ms": 1000
+          },
+          "download": {
+            "cold_sample_count": 1,
+            "warm_sample_count": 30,
+            "report_id": "53045aed1d1d06d677ae2b16f7db2d6d9182fc6e6068fb915d70f77c3bb09dac",
+            "bytes": 93692,
+            "sha256": "9b0b09b85edeb22b84d6886852a092c6d19ce56ee117c6e7dccba143d4b075be",
+            "timing": "actual download click through save_as completion; byte/SHA verification outside download timer; independent of report latency",
+            "body_artifact": "reopen-report.md",
+            "budget": "none specified",
+            "operation_interval_ms": 1100,
+            "interval_outside_timing": true,
+            "sample_count": 31,
+            "cold_seconds": 0.07254258543252945,
+            "warm": {
+              "n": 30,
+              "p50_seconds": 0.04597783833742142,
+              "p95_seconds": 0.0610707625746727,
+              "quantile_method": "nearest-rank"
+            }
+          },
+          "frozen_download_bytes_match": true,
+          "existing_frozen_reports_unchanged": true,
+          "single_reading_path": true,
+          "reading_captures_pass": true,
+          "no_horizontal_overflow_all_six_widths": true,
+          "complete_first_finding_in_viewport_all_widths": true,
+          "failed_first_finding_viewport_widths": [],
+          "personal_native_point_checked": true,
+          "target_frozen_original_checked": false
+        }
+      ]
+    },
+    {
+      "case": "target-scale-month",
+      "period": "month",
+      "source_and_driver_stable": true,
+      "phases": [
+        {
+          "phase": "generation",
+          "service_clock": "2026-12-01T00:00:00+08:00",
+          "sample_count": 31,
+          "warm_sample_count": 30,
+          "cold_interactive_seconds": 42.105399993896484,
+          "warm_interactive_seconds": {
+            "p50": 0.9724000015258789,
+            "p95": 1.2410999984741211
+          },
+          "cold_worker_seconds": 40.68,
+          "budgets": {
+            "cold_interactive_within_budget": false,
+            "warm_30_p95_within_budget": true,
+            "cold_limit_ms": 15000,
+            "warm_limit_ms": 3000
+          },
+          "download": {
+            "cold_sample_count": 1,
+            "warm_sample_count": 30,
+            "report_id": "01d399be4341836f8a8a8198bff6ef8b0a46d18350b8dc98476261fdd8d8280f",
+            "bytes": 519752,
+            "sha256": "62d8fceb4c1a0f2e8d2b9825b52ce646ff3842dce671998b5c9d52a69a64c16c",
+            "timing": "actual download click through save_as completion; byte/SHA verification outside download timer; independent of report latency",
+            "body_artifact": "generation-report.md",
+            "budget": "none specified",
+            "operation_interval_ms": 1100,
+            "interval_outside_timing": true,
+            "sample_count": 31,
+            "cold_seconds": 0.05862031131982803,
+            "warm": {
+              "n": 30,
+              "p50_seconds": 0.03180498629808426,
+              "p95_seconds": 0.04286162555217743,
+              "quantile_method": "nearest-rank"
+            }
+          },
+          "frozen_download_bytes_match": true,
+          "existing_frozen_reports_unchanged": true,
+          "single_reading_path": true,
+          "reading_captures_pass": true,
+          "no_horizontal_overflow_all_six_widths": true,
+          "complete_first_finding_in_viewport_all_widths": false,
+          "failed_first_finding_viewport_widths": [
+            320,
+            375,
+            390,
+            430,
+            768,
+            1440
+          ],
+          "personal_native_point_checked": false,
+          "target_frozen_original_checked": true
+        },
+        {
+          "phase": "reopen",
+          "service_clock": "2026-12-01T00:00:00+08:00",
+          "sample_count": 31,
+          "warm_sample_count": 30,
+          "cold_interactive_seconds": 1.0155,
+          "warm_interactive_seconds": {
+            "p50": 0.3352999954223633,
+            "p95": 0.41469999694824217
+          },
+          "cold_worker_seconds": null,
+          "budgets": {
+            "cold_interactive_within_budget": true,
+            "warm_30_p95_within_budget": true,
+            "cold_limit_ms": 3000,
+            "warm_limit_ms": 1000
+          },
+          "download": {
+            "cold_sample_count": 1,
+            "warm_sample_count": 30,
+            "report_id": "01d399be4341836f8a8a8198bff6ef8b0a46d18350b8dc98476261fdd8d8280f",
+            "bytes": 519752,
+            "sha256": "62d8fceb4c1a0f2e8d2b9825b52ce646ff3842dce671998b5c9d52a69a64c16c",
+            "timing": "actual download click through save_as completion; byte/SHA verification outside download timer; independent of report latency",
+            "body_artifact": "reopen-report.md",
+            "budget": "none specified",
+            "operation_interval_ms": 1100,
+            "interval_outside_timing": true,
+            "sample_count": 31,
+            "cold_seconds": 0.06317348778247833,
+            "warm": {
+              "n": 30,
+              "p50_seconds": 0.03408379852771759,
+              "p95_seconds": 0.05070224404335022,
+              "quantile_method": "nearest-rank"
+            }
+          },
+          "frozen_download_bytes_match": true,
+          "existing_frozen_reports_unchanged": true,
+          "single_reading_path": true,
+          "reading_captures_pass": true,
+          "no_horizontal_overflow_all_six_widths": true,
+          "complete_first_finding_in_viewport_all_widths": true,
+          "failed_first_finding_viewport_widths": [],
+          "personal_native_point_checked": false,
+          "target_frozen_original_checked": true
+        }
+      ]
+    }
+  ],
+  "failed_budgets": [
+    {
+      "case": "target-scale-month",
+      "phase": "generation",
+      "check": "cold_interactive_within_budget"
+    }
+  ],
+  "generation_first_screen_failures": [
+    {
+      "case": "personal-month",
+      "widths": [
+        320,
+        375,
+        390,
+        430,
+        768,
+        1440
+      ]
+    },
+    {
+      "case": "personal-week",
+      "widths": [
+        320,
+        375,
+        390
+      ]
+    },
+    {
+      "case": "target-scale-month",
+      "widths": [
+        320,
+        375,
+        390,
+        430,
+        768,
+        1440
+      ]
+    }
+  ],
+  "pre_sample_environment_failures_preserved": [
+    "performance-final05-personal-month",
+    "performance-final06-personal-month",
+    "performance-final06-personal-week",
+    "performance-final06-target-scale-month"
+  ],
+  "interactive_samples_total": 186,
+  "download_samples_total": 186,
+  "all_latency_budgets_pass": false,
+  "all_layout_requirements_pass": false,
+  "overall_acceptance_complete": false,
+  "acceptance_limit": "Target-scale cold generation exceeds 15 seconds, and each generation page fails the complete-first-finding-in-initial-viewport check at one or more widths. Completed collection, downloads and identity checks do not override these failures."
+}

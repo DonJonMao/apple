@@ -1,0 +1,80 @@
+{
+  "synthetic_only": true,
+  "identity": "software_and_performance_diagnostics_not_model_or_scientific_validation",
+  "scope": ["same_day_distinct_sessions", "explicit_appendix_loading", "frozen_multi_period_storage"],
+  "fixes": [
+    "Keep both chronological transitions between distinct sessions on the same date; preserve the distinct-date denominator and reject repeated instances within one session.",
+    "Enqueue the complete frozen appendix only after the report-specific explicit read button is selected; preserve the complete frozen Markdown and downloads.",
+    "Normalize actual non-string JSON mapping keys once per top-level frozen member, rather than matching ordinary numeric-looking string IDs in encoded bytes.",
+    "Inspect nested member width to depth 4 with a 256-child threshold before trial-encoding large parents; preserve the 1024-item batches, 8 MiB part budget, manifest format and complete restore semantics.",
+    "Reject an impossible index byte budget explicitly instead of recursively wrapping two fixed-size descriptors indefinitely.",
+    "Use string body-source revision map keys before canonical hashing, matching JSON storage key semantics."
+  ],
+  "target_scale_input": {
+    "health_sample_rows": 11680,
+    "strength_session_rows": 518,
+    "strength_set_rows": 2599,
+    "training_event_rows": 6210,
+    "source_revision_rows": 11680,
+    "original_report_rows": 0,
+    "original_input_unchanged": true,
+    "independent_sqlite_backups": true,
+    "cpu_affinity": [84, 85, 86, 87, 88, 89]
+  },
+  "unprofiled_worker_smoke": [
+    {"configuration": "one_normalization_per_member", "cold_seconds": 55.90586298704147, "hot_seconds": [0.05209197849035263, 0.05118376761674881]},
+    {"configuration": "one_normalization_plus_nested_width_detection", "cold_seconds": 46.550651267170906, "hot_seconds": [0.0553901270031929, 0.05425018072128296],
+      "component_seconds": {"assemble": 36.52882047742605, "make_manifest": 4.402107611298561, "save_multi_period": 6.320495575666428, "save_content": 8.841783560812473}}
+  ],
+  "storage_only_equivalence": {
+    "complete_multi_sha256_before_after": "0c798019477d6c2f9562dd40588ce3fcbe3661be306228d8b52092570864ffae",
+    "complete_markdown_sha256_before_after": "62d8fceb4c1a0f2e8d2b9825b52ce646ff3842dce671998b5c9d52a69a64c16c",
+    "markdown_utf8_bytes": 519752,
+    "raw_inputs_logically_identical_before_after": true,
+    "knowledge_signature_note": "Independent knowledge backup paths change the knowledge signature; complete calculated multi-period facts and Markdown bytes remain identical."
+  },
+  "in_memory_storage_probe": {
+    "identity": "in_memory_diagnostic_not_worker_or_browser_latency",
+    "before": {"seconds": 11.080738790333271, "store_calls": 226, "encoded_bytes": 65864802, "unique_parts": 208},
+    "selected": {"seconds": 3.518464982509613, "store_calls": 6237, "encoded_bytes": 66918807, "unique_parts": 4051, "largest_part_bytes": 6571985},
+    "tradeoff": "More small immutable objects and about 1.1 MB of structural encoding overhead; no input or frozen evidence is removed."
+  },
+  "appendix_browser_check": {
+    "case": "M06",
+    "viewport_widths": [1440, 390],
+    "explicit_read_seconds": [0.6648025363683701, 0.5529252365231514],
+    "headings_checked_each": 16,
+    "table_rows_checked_each": 94,
+    "prose_lines_checked_each": 88,
+    "default_and_expander_only_do_not_render_appendix": true,
+    "read_only_ledger_unchanged": true,
+    "model_calls": 0,
+    "complete_download_bytes": 43539,
+    "complete_download_sha256": "98b6651ce36a3868f396b184edd8e1a1e1e92265644017a0391e429ccaebabb3"
+  },
+  "regression": {
+    "tests_passed": 51,
+    "seconds": 31.51,
+    "test_modules": [
+      "tests/integration/test_v171_report_multi_storage_review.py",
+      "tests/integration/test_monthly_same_day_sessions.py",
+      "tests/integration/test_monthly_appendix_loading.py",
+      "tests/unit/test_report_observations.py",
+      "tests/integration/test_monthly_observation_summary.py",
+      "tests/integration/test_report_month_identity.py",
+      "tests/integration/test_monthly_observation_boundaries.py",
+      "tests/integration/test_observation_followup_index.py"
+    ],
+    "ruff_pass": true,
+    "git_diff_check_pass": true,
+    "scope_note": "This run predates the later F02 prior-higher-record follow-up addition; that change has separate regression evidence."
+  },
+  "limits": [
+    "The 46.55-second worker smoke does not meet the 15-second cold requirement.",
+    "Two worker hot reads are smoke checks and do not establish the browser 3-second or formal repeated-hot requirements.",
+    "The successful full-appendix browser check uses M06, not the two-year scale report.",
+    "cProfile timing has profiling overhead and is retained only as hotspot diagnosis.",
+    "Later assemble optimizations and final browser acceptance must be measured and reported separately.",
+    "Earlier browser helper timing and GFM parser failures remain preserved as failed local diagnostics."
+  ]
+}

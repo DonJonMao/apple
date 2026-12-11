@@ -1,0 +1,124 @@
+{
+  "specified_month_and_time_identity": {
+    "status": "passed_software",
+    "evidence": [
+      "facts-final-05/M01-1/fixture.json",
+      "pytest-full-04/summary.json"
+    ],
+    "note": "Complete month, cutoff, coverage and issuance time remain distinct."
+  },
+  "complete_fact_sequence_and_scope": {
+    "status": "passed_software",
+    "evidence": [
+      "facts-final-05-assistant-review.json",
+      "pytest-full-04/summary.json"
+    ],
+    "note": "Nine generated variants and 216 exact raw set references checked; projection limits do not truncate facts."
+  },
+  "core_turning_report": {
+    "status": "passed_fact_report_current_model_pending",
+    "evidence": [
+      "baseline/month.md",
+      "facts-final-05/M01-1/month.md",
+      "formal-02/M01-1/month.md"
+    ],
+    "note": "Historical model report uses prompt 2.6.1; current 2.7.0 has no new real generation acceptance."
+  },
+  "body_joint_opposite_missing_controls": {
+    "status": "passed_facts_current_model_pending",
+    "evidence": [
+      "facts-final-05/M07-1/month.md",
+      "facts-final-05/M08-1/month.md",
+      "facts-final-05/M09-1/month.md",
+      "facts-final-05-assistant-review.json"
+    ],
+    "note": "Missing, cochange and opposing observations retain their scope and visibility."
+  },
+  "current_plan_and_two_action_links": {
+    "status": "passed_software_native_plan_and_month_cases",
+    "evidence": [
+      "followup-prior-high-final-01/receipt.json",
+      "pytest-full-04/summary.json",
+      "report-settings-edit-interactions-02/receipt.json",
+      "report-settings-native-month-final-01/receipt.json"
+    ],
+    "note": "Per-action baseline/plan conditions checked. Native plan9 selection and date-group November-to-October commit generate distinct scoped reports; prior report/download bytes remain frozen. This is not all native setting combinations."
+  },
+  "independent_followup_updates": {
+    "status": "passed_software_and_assistant_review",
+    "evidence": [
+      "followup-prior-high-final-01/receipt.json",
+      "followup-prior-high-final-01-semantic-review.json"
+    ],
+    "note": "10 scenarios checked including one-action updates, corrections and later generated historical months."
+  },
+  "real_model_first_responses_and_bounded_repairs": {
+    "status": "not_complete_explicit_additional_budget_pending",
+    "evidence": [
+      "formal-01-semantic-review.json",
+      "formal-02-semantic-review.json",
+      "model-budget-review-01.json",
+      "ui-real-M01/failure-diagnosis.json"
+    ],
+    "note": "Two original batches exhausted. Current schema is software-only validated; no third authorization or model requests."
+  },
+  "independent_semantic_review": {
+    "status": "partial_current_real_model_pending",
+    "evidence": [
+      "formal-02-semantic-review.json",
+      "followup-prior-high-final-01-semantic-review.json",
+      "facts-final-05-assistant-review.json"
+    ],
+    "note": "Assistant reviews are not human/professional validation. Current real-model cohort remains unrun."
+  },
+  "mobile_desktop_originals_exports": {
+    "status": "passed_declared_software_browser_matrix",
+    "evidence": [
+      "ui-generation-settings-layout-aggregate-01/receipt.json",
+      "browser-final04-identity.json",
+      "browser-final04-key-table-data-check.json",
+      "performance-final08-measurement-review.json",
+      "report-settings-native-month-final-01/receipt.json"
+    ],
+    "note": "54 completed new-layout scenario views plus 36 current performance-phase views passed. Historical read-only matrices keep distinct source identities. The earlier interrupted process and locator failures remain preserved; physical Safari not tested."
+  },
+  "personal_and_declared_target_scale_performance": {
+    "status": "failed_target_scale_cold_generation_budget",
+    "evidence": [
+      "performance-final08-measurement-review.json",
+      "performance-final08-after-audit.json",
+      "performance-final08-concurrency-disclosure.json",
+      "performance-final07-measurement-review.json",
+      "assembly-reuse-review-01.json"
+    ],
+    "note": "Current a28e4cc complete186 interactions+186 downloads;11/12 latency checks and all36 layout checks pass. Target cold41.452s exceeds15s; no sample removed. Initial personal-month40–42s functional-UI overlap disclosed without correction. Full input/corpus audit passed; earlier failures retained."
+  },
+  "pytest_ruff_and_frontend_checks": {
+    "status": "passed_product_software_frozen_failure_log_whitespace_recorded",
+    "evidence": [
+      "pytest-full-04/summary.json",
+      "tested-code-a28e4cc.json",
+      "static-checks-03.json",
+      "static-checks-04.json"
+    ],
+    "note": "3629 collected, executed and finished exactly once. Product/tests/tools Ruff, frontend syntax and tested snapshot pass. Full staged diff check reports9 trailing spaces in4 immutable historical failure transcripts; those exact bytes retained, scoped check excluding only those4 passes. Broader immutable historical-fragment lint failures remain in static-checks-01."
+  },
+  "frozen_history_compatibility": {
+    "status": "passed_software",
+    "evidence": [
+      "pytest-full-04/summary.json",
+      "followup-prior-high-final-01/receipt.json",
+      "browser-final04-key-table-data-check.json"
+    ],
+    "note": "Database and offline reconstruction preserve public content; internal empty index does not alter old reports."
+  },
+  "local_commits_and_github_push": {
+    "status": "implementation_push_verified_evidence_in_this_commit",
+    "evidence": [
+      "tested-code-21ccc0b.json",
+      "tested-code-a28e4cc.json",
+      "implementation-change-map.json"
+    ],
+    "note": "Implementation commits21ccc0b and a28e4cc were verified on remote. This assessment and final evidence are delivered in a separate branch commit; final evidence commit/remote identity is verified after commit and reported with actual Git history. No claim of full acceptance."
+  }
+}

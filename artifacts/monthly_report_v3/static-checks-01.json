@@ -1,0 +1,27 @@
+{
+  "synthetic_only": true,
+  "identity": "static_source_checks_no_health_data",
+  "recorded_at": "2026-12-11T04:49:41.276426+00:00",
+  "source_tree_sha256": "4886703c55a92e0d25854f8c0124523ff5cab287660f3bfcbfca28466746a9f1",
+  "required_lint_command": "ruff check src app.py tests",
+  "required_lint_exit": 0,
+  "extended_product_lint_command": "ruff check src tests tools app.py",
+  "extended_product_lint_exit": 0,
+  "node_syntax_command": "node --check src/healthzip/ui/strength_component/workbench.js",
+  "node_syntax_exit": 0,
+  "git_diff_check_exit": 0,
+  "additional_root_scan": {
+    "command": "ruff check .",
+    "exit": 1,
+    "diagnostics": 675,
+    "diagnostics_in_src_tests_tools_app": 0,
+    "diagnostics_in_modified_files": 0,
+    "by_top_directory": {
+      "Apple_v1.4_Codex_Execution_Pack": 34,
+      "artifacts": 640,
+      "specs": 1
+    },
+    "identity": "expanded_scan_of_unchanged_historical_evidence_and_spec_scripts_not_the_README_lint_scope",
+    "historical_files_not_rewritten": true
+  }
+}

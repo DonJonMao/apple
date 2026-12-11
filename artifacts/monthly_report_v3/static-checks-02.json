@@ -1,0 +1,27 @@
+{
+  "synthetic_only": true,
+  "identity": "final_implementation_static_checks_no_health_data",
+  "recorded_at": "2026-12-11T05:13:04.014778+00:00",
+  "implementation_commit": "21ccc0bd2196e0ab574190dc746446824ee950b6",
+  "src_python_sha256": "433bb9595738bd4cabe24c151071e7bb8e83ffb3c515a07ce7e7d83c2a4c58db",
+  "checks": [
+    {
+      "command": "ruff check src tests tools app.py",
+      "exit": 0
+    },
+    {
+      "command": "node --check src/healthzip/ui/strength_component/workbench.js",
+      "exit": 0
+    },
+    {
+      "command": "git diff --check",
+      "exit": 0
+    },
+    {
+      "command": "git diff --cached --check",
+      "exit": 0
+    }
+  ],
+  "scope": "README-required product/tests plus all tools; historical evidence fragments excluded from lint scope",
+  "expanded_historical_scan_receipt": "static-checks-01.json"
+}

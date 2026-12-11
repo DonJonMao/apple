@@ -1,0 +1,64 @@
+{
+  "synthetic_only": true,
+  "identity": "final_staged_diff_check_retains_frozen_failed_pytest_transcript_whitespace",
+  "recorded_at": "2026-12-11T07:08:04.359824+00:00",
+  "implementation_commit": "a28e4cc51012edd5abac0c93c1aebf1eeaa802ed",
+  "full_staged_check": {
+    "command": [
+      "git",
+      "diff",
+      "--cached",
+      "--check"
+    ],
+    "exit": 2,
+    "trailing_whitespace_locations": [
+      "artifacts/monthly_report_v3/pytest-full-01/worker-02/pytest.txt:20",
+      "artifacts/monthly_report_v3/pytest-full-01/worker-02/pytest.txt:25",
+      "artifacts/monthly_report_v3/pytest-full-01/worker-07/pytest.txt:15",
+      "artifacts/monthly_report_v3/pytest-full-01/worker-07/pytest.txt:21",
+      "artifacts/monthly_report_v3/pytest-full-01/worker-07/pytest.txt:25",
+      "artifacts/monthly_report_v3/pytest-full-01/worker-07/pytest.txt:40",
+      "artifacts/monthly_report_v3/pytest-full-01/worker-10/pytest.txt:33",
+      "artifacts/monthly_report_v3/pytest-full-02/worker-11/pytest.txt:17",
+      "artifacts/monthly_report_v3/pytest-full-02/worker-11/pytest.txt:18"
+    ],
+    "count": 9,
+    "passed": false
+  },
+  "scoped_staged_check": {
+    "command": [
+      "git",
+      "diff",
+      "--cached",
+      "--check",
+      "--",
+      ".",
+      ":(exclude)artifacts/monthly_report_v3/pytest-full-01/worker-02/pytest.txt",
+      ":(exclude)artifacts/monthly_report_v3/pytest-full-01/worker-07/pytest.txt",
+      ":(exclude)artifacts/monthly_report_v3/pytest-full-01/worker-10/pytest.txt",
+      ":(exclude)artifacts/monthly_report_v3/pytest-full-02/worker-11/pytest.txt"
+    ],
+    "exit": 0,
+    "passed": true
+  },
+  "excluded_frozen_failed_test_logs": [
+    {
+      "path": "artifacts/monthly_report_v3/pytest-full-01/worker-02/pytest.txt",
+      "sha256": "1b1be43c58c67cd987f4a7a9e8689dc2a79d361abb6dde44def58e3c737006ec"
+    },
+    {
+      "path": "artifacts/monthly_report_v3/pytest-full-01/worker-07/pytest.txt",
+      "sha256": "dd1fee0befce1205223a1a9274d28d8d47acb24a1327dfa3e4f1054e7b422338"
+    },
+    {
+      "path": "artifacts/monthly_report_v3/pytest-full-01/worker-10/pytest.txt",
+      "sha256": "cee03b835ae25abc24690f893f0d0cafa930a961127471a0a039b552baa390ce"
+    },
+    {
+      "path": "artifacts/monthly_report_v3/pytest-full-02/worker-11/pytest.txt",
+      "sha256": "50ec7f4c8beb87c124b728792cc6e7d2709dd8ecb36fb9718648fcb3c6601b72"
+    }
+  ],
+  "frozen_originals_unchanged": true,
+  "interpretation": "Nine trailing whitespace diagnostics are confined to four previously frozen projected failure transcripts. Preserve exact exported transcript bytes. Product/code/docs and every other staged artifact pass; do not claim the full staged check passed."
+}

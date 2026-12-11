@@ -1,0 +1,3096 @@
+{
+  "synthetic_only": true,
+  "case": "M01",
+  "repeat": 1,
+  "mode": "formal",
+  "reservation": {
+    "mode": "formal",
+    "batch": 1,
+    "case": "M01",
+    "repeat": 1,
+    "reservation_count": 18,
+    "new_diagnostic_reservations": 0,
+    "source_tree_sha256": "0a2674f2de931c1bce322d028f2cb3333c9aa7694ab4d8d90e8a52969052a84f",
+    "ledger_sha256_before": "cfd31ff1835e102b33ed8a329d695c30128ed1e138891215a28a07c2ef5d5f35",
+    "batch_manifest_sha256_before": "284ac6fe5b5e9af6e8ec3f4379e691449606ea79290c4c63ec536f510f590ea1",
+    "ledger_sha256_after": "cfd31ff1835e102b33ed8a329d695c30128ed1e138891215a28a07c2ef5d5f35",
+    "ledger_unchanged": true
+  },
+  "model": {
+    "endpoint_sha256": "208c2e70ed9947a5bff1fad60d276c527e552bb755d71b25013f905b8480b27b",
+    "model": "software-controlled-not-real-model",
+    "temperature": 0.1,
+    "timeout_seconds": 30,
+    "prompt_version": "muscle-training-judgment-prompt-2.7.0",
+    "allow_sensitive": false,
+    "response_format": "json_schema:selection"
+  },
+  "source_tree_sha256": "0a2674f2de931c1bce322d028f2cb3333c9aa7694ab4d8d90e8a52969052a84f",
+  "started_at": "2026-12-11T05:48:58.751548+00:00",
+  "ui_source_hashes": {
+    ".streamlit/config.toml": "a4049f373fb91f9ec623edab42b2723d78162033c5b91deb01ef121f5604853a",
+    "app.py": "4f0b539c79fe81711f88f01f3472bde624e219102625a91ef0ee43a1d29dd2a8",
+    "pyproject.toml": "61f7694e44f54721cf784ccdad629fb9cac1b5c5143f0efe61d7369ce44107ab",
+    "src/healthzip/ui/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "src/healthzip/ui/action_page.py": "17ca8d641a8c3f405d16237e8b6f4c3c3346c80d9904278c217871bc1b2cddd3",
+    "src/healthzip/ui/analysis_page.py": "cff10c987f0c5ad7e1da823632bfca422634420f85e05d62e552b3c5be4dbae5",
+    "src/healthzip/ui/assets/FONTS.md": "4ee702694ad986e0e1cbaefb394a2afb58508b5b7437d1af3ea83f7be9e4aa80",
+    "src/healthzip/ui/assets/fonts/fraunces-OFL.txt": "bdf4c22802eaf804f998195871c6b8938aac2ac14b2d78a8bd66a6f1eced833b",
+    "src/healthzip/ui/assets/fonts/fraunces-italic-latin.woff2": "066710ce7ed235a339d3d6cdcc8b55c0bea5632232662d83aacea25852108271",
+    "src/healthzip/ui/assets/fonts/fraunces-latin.woff2": "7234ed860a9cc83045413c4faee63c960a8f2d1917adcf728119307d56e0d783",
+    "src/healthzip/ui/assets/fonts/inter-OFL.txt": "5b9321a4298cfeb6b34354164a1c3afc3db114569984c502b9b35d988fd58c57",
+    "src/healthzip/ui/assets/fonts/inter-latin.woff2": "3100e775e8616cd2611beecfa23a4263d7037586789b43f035236a2e6fbd4c62",
+    "src/healthzip/ui/assets/fonts/licenses.json": "c22a29d774d9c0edea74dc1795012bd3577ec7b7ed8ccc1a0a6c9fa254bf29f6",
+    "src/healthzip/ui/assets/fonts/noto-serif-sc.woff2": "65bf92056706c044767c7d6d18a822f761b234cec79c74a559e3f440950b0bc2",
+    "src/healthzip/ui/assets/fonts/notoserifsc-OFL.txt": "5e0da210fb04058a8c0087985d2d456b931c2579811a49655721d3cf0c36b6d6",
+    "src/healthzip/ui/assets/fonts/sources.json": "729d2f923747a1dfcaeb3d399c8994656e8ffe49205595b7a94b4cbc1f862ae9",
+    "src/healthzip/ui/assets/index.html": "da9d4a2e366a40305f36e619e911bd117e2f7925a7f63401190e0c27ce248259",
+    "src/healthzip/ui/assets/overview-meadow-source.json": "caed85a7d925ce190497905ff1d5e57692e77868a9c7a460496c6a6076d3f589",
+    "src/healthzip/ui/assets/overview-meadow.jpg": "115861f2996c4b02401af4ba978e55219a9015671d994eb55aa3a27cf6c027e5",
+    "src/healthzip/ui/assets/overview.css": "d071ad719f621c9ecbb9a130a18ae1335158c9d30f0bdb03e254a7a28b9a8253",
+    "src/healthzip/ui/assets/theme.css": "d8a0bdf6106ac778538eedf1e4a32af8026b9c52435125a913d6f431f9fd64e4",
+    "src/healthzip/ui/basic_profile.py": "d5580e4cdc29523c4304efaf84de07911ea3103b67a24c6f181af9b14f88d8b5",
+    "src/healthzip/ui/body_pages.py": "e2073a47bd59da6656e9bf67a3f64b8915034035f55c01548e4b1191cbe02771",
+    "src/healthzip/ui/body_workspace.py": "0efeb4a93ecf927a554c89b34430be9cf191254b3878b3eec725a43ce43642cb",
+    "src/healthzip/ui/current_training.py": "05405207b26d10df4d365d0702f460b0975eb68749c3177f4ffdc8553b150036",
+    "src/healthzip/ui/followup_report.py": "5a4af4bff43e9072162718131b0d84e241633aa58350cbdaa660c669110b3707",
+    "src/healthzip/ui/health_comparison.py": "764828379c5deb21b9146f7c3b0f2b546c2b5956317bb09ebde995576e514014",
+    "src/healthzip/ui/health_explanation.py": "3668d07229597b4c1ebbc76af5461ae8fe652c87a40740bd56c266b69cfee72f",
+    "src/healthzip/ui/joint_health.py": "e8fe7a414a86fd25638db59b95d1ef5f1c3ba0b7046da321b8a153a14c9ac7bb",
+    "src/healthzip/ui/knowledge_page.py": "c5d09fc767c2d972460e888ae086d47b656a34f3c43907e106ad88127984dcb7",
+    "src/healthzip/ui/metric_evidence.py": "da5ccdc7dbd5708915dcb86e6b62f0b61c13ea7e53688ffe678672bf52589da0",
+    "src/healthzip/ui/muscle_judgment.py": "8bad5e5491fb8bb6ccf4131e0e469c00feea67f0fa8b9490772b8948ff5fd28a",
+    "src/healthzip/ui/navigation.py": "7e637ffcc105be7357ee9a7a1d7bf281f47d7315c94911a12f93ee8a5d62fb8a",
+    "src/healthzip/ui/overview.py": "5127de9c07d9bd1b562c0935b1abac14a1773d89241bc9c09b6049cef74e32d1",
+    "src/healthzip/ui/phase4_report.py": "5ca593dc8037eace759dac3a8e2a7b5deff2e1780899808d975d78fe6a96058c",
+    "src/healthzip/ui/preferences.py": "34ec5c9414dba333a383f24d4edc98adee93c92ee93a097e1c16b003f41e1f1b",
+    "src/healthzip/ui/question_page.py": "dd7cd7b10dad71c48b14ff152ae021cb72bdbf8d01c99f23fbeea61869cd4f34",
+    "src/healthzip/ui/recommendation_page.py": "4123926972ca6d5ab074f2dc16a5343b52077dd0f1087731bd005bafcc36cdbd",
+    "src/healthzip/ui/reference_selection.py": "e5a59905b3aac8b36e441de98e5eddf8ccd779ec5bdc16aed68e2e28233ca645",
+    "src/healthzip/ui/report_jobs.py": "fd009abe926d016d33656fb575d19b5098397a5bdc032b0ea1539c9670413222",
+    "src/healthzip/ui/report_observations.py": "0a975653bac3db53c4f2e02348030f4901c7b16aa94acd6f78bf940e31395c14",
+    "src/healthzip/ui/review_page.py": "cf5ac1fa7710669bf0a51677802ca74bc15b25495e5c90285ce15894b334b392",
+    "src/healthzip/ui/sequence_review.py": "c10b291be359a4ce78982f84a7e62078c4ed4544d566880a9f5b91cbd8bc191f",
+    "src/healthzip/ui/settings_page.py": "2e73ff2c8745bacdeeab792a3a1dd7e8266d01ee9d3af20244f69f859801f898",
+    "src/healthzip/ui/sleep_selection.py": "bb251a6a613b5e5f9ba2b75be2b1e1ea017097a5ba430d1356466fac9f27b406",
+    "src/healthzip/ui/source_observations.py": "5c5515edd5a0e13105182f9d056604f943a880a52e77b029c734e4b5649c3d2e",
+    "src/healthzip/ui/strength_component/README.md": "3d24124053abdb3e30e24acab4cf51ee2699e2e96a04fcb7c05db260217f7698",
+    "src/healthzip/ui/strength_component/fonts/fraunces-OFL.txt": "bdf4c22802eaf804f998195871c6b8938aac2ac14b2d78a8bd66a6f1eced833b",
+    "src/healthzip/ui/strength_component/fonts/fraunces-italic-latin.woff2": "066710ce7ed235a339d3d6cdcc8b55c0bea5632232662d83aacea25852108271",
+    "src/healthzip/ui/strength_component/fonts/fraunces-latin.woff2": "7234ed860a9cc83045413c4faee63c960a8f2d1917adcf728119307d56e0d783",
+    "src/healthzip/ui/strength_component/fonts/inter-OFL.txt": "5b9321a4298cfeb6b34354164a1c3afc3db114569984c502b9b35d988fd58c57",
+    "src/healthzip/ui/strength_component/fonts/inter-latin.woff2": "3100e775e8616cd2611beecfa23a4263d7037586789b43f035236a2e6fbd4c62",
+    "src/healthzip/ui/strength_component/fonts/noto-serif-sc.woff2": "65bf92056706c044767c7d6d18a822f761b234cec79c74a559e3f440950b0bc2",
+    "src/healthzip/ui/strength_component/fonts/notoserifsc-OFL.txt": "5e0da210fb04058a8c0087985d2d456b931c2579811a49655721d3cf0c36b6d6",
+    "src/healthzip/ui/strength_component/index.html": "b4e9515b8adda09488b57571dab44d5ee8b1aed8515bcaafeb099b31efe304b3",
+    "src/healthzip/ui/strength_component/workbench.css": "dc6fcc813a7f3ecca51b165f04fef70ddecbf4bbd6677334395fcf7fe9be587a",
+    "src/healthzip/ui/strength_component/workbench.js": "ecae198853b8eec788ad7c9baaed6c99657713e8ab840fde5f0545217debae62",
+    "src/healthzip/ui/theme.py": "16d6d91f0ed0499d74001c8ed451dc10f97c4a3228a7a8ac69cfb6b80be18001",
+    "src/healthzip/ui/topic_sources.py": "20c775421a7a7d0b5e8b9ea18a5d77c38e2efa089f5fd8b6722c2ba4a5b019a8",
+    "src/healthzip/ui/training_bridge.py": "5cc3da6b86a96aca9e5d5b051b559adb2eb9b124440ca2a3d5a4623ee7db0196",
+    "src/healthzip/ui/training_page.py": "b7703b2eb9980319fe9cf703066628dfe78d98d39bf49af27767645477837cc2",
+    "src/healthzip/ui/training_workbench.py": "dd3967baab6c9da73f8bd2754dc50937b71850c31cb5099b89330abb00b0a821",
+    "src/healthzip/ui/workflow_page.py": "86a59d318067607aa1b76c4420d5e3bdac59b3624ba02a852a37a6f24aad25e3",
+    "src/healthzip/ui/workout_page.py": "084fd883f562eb1ce1deb5ac7ffa3ede89eb86f62878403714cdc64886a49103",
+    "src/healthzip/ui/workspace_summary.py": "41d3c8902c877f73224edc8b08b01c4f3301153fd7b35626dc66d09a89101922"
+  },
+  "ui_driver_sha256": "980193e3b7cd5094f9afa964e7a733d39d0d3428df0ac57242ab634687e1e231",
+  "clock_wrapper_sha256": "53366ca0ea74f037b2c473b5992605fef3e07df8482a694a74217263106d6f5b",
+  "transport_trace_driver_sha256": "e934b4c31c2311f75856ba6d3c7316bbf6524f991dc1d9f5868f3facaa802642",
+  "business_cutoff": "2026-12-01T00:00:00+08:00",
+  "actual_execution_clock": "UTC wall clock recorded independently",
+  "isolated_consent_setup": true,
+  "source_registration": [
+    {
+      "source_id": "MJ-CORATELLA-2022",
+      "title": "Appropriate Reporting of Exercise Variables in Resistance Training Protocols: Much more than Load and Number of Repetitions",
+      "authors": "Giuseppe Coratella",
+      "doi": "10.1186/s40798-022-00492-1",
+      "canonical_url": "https://doi.org/10.1186/s40798-022-00492-1",
+      "corpus_roles": [
+        "research"
+      ],
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "snapshot_sha256": "c6ef139fa6f314f1cad3292af526889962a919c000c0fde9bdd991df55ae2959",
+      "source_version_id": "MJ-CORATELLA-2022:fulltext:c6ef139fa6f314f1cad3:muscle-judgment-publisher-passages-1",
+      "topic": "specificity",
+      "claim_id": "MJ-CORATELLA-2022",
+      "claim_version": "1-c6ef139fa6f314f1cad3",
+      "section": "Conclusion",
+      "span_sha256": {
+        "MJ-CORATELLA-2022:fulltext:c6ef139fa6f314f1cad3:muscle-judgment-publisher-passages-1:s00000": "a84cd8aa4208649637b4bd7fc95aa6fb2f24c3fa52cfe58827753ae9e30a7ae6",
+        "MJ-CORATELLA-2022:fulltext:c6ef139fa6f314f1cad3:muscle-judgment-publisher-passages-1:s00001": "684f4e5f179ec6b903d41caa99096a63c870fb58b63503991c81fb167b41546a"
+      }
+    },
+    {
+      "source_id": "MJ-RIBEIRO-2013",
+      "title": "Effect of the manipulation of exercise order in the tri-set training system",
+      "authors": "Alex Silva Ribeiro et al.",
+      "doi": "10.5007/1980-0037.2013v15n5p527",
+      "canonical_url": "https://doi.org/10.5007/1980-0037.2013v15n5p527",
+      "corpus_roles": [
+        "research"
+      ],
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "snapshot_sha256": "79c86c2fa65e4eeb34805976b9b4590ffde55df5c81866a10f8c6f484c2e579d",
+      "source_version_id": "MJ-RIBEIRO-2013:fulltext:79c86c2fa65e4eeb3480:muscle-judgment-publisher-passages-1",
+      "topic": "order",
+      "claim_id": "MJ-RIBEIRO-2013",
+      "claim_version": "1-79c86c2fa65e4eeb3480",
+      "section": "Discussion",
+      "span_sha256": {
+        "MJ-RIBEIRO-2013:fulltext:79c86c2fa65e4eeb3480:muscle-judgment-publisher-passages-1:s00000": "5256b1b33cc76111cca84d64850b6734b2b7ac83368ee3c6200c41bacf4b8085",
+        "MJ-RIBEIRO-2013:fulltext:79c86c2fa65e4eeb3480:muscle-judgment-publisher-passages-1:s00001": "58630b558d4ff1a899064439f0d518dd89123715a9c113e4a11f71b295316343"
+      }
+    },
+    {
+      "source_id": "MJ-MITTER-2022",
+      "title": "Reproducibility of strength performance and strength-endurance profiles: A test-retest study",
+      "authors": "Bernhard Mitter et al.",
+      "doi": "10.1371/journal.pone.0268074",
+      "canonical_url": "https://doi.org/10.1371/journal.pone.0268074",
+      "corpus_roles": [
+        "research"
+      ],
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "snapshot_sha256": "3e253076073767e2d8a4eafe5d367608fe381117a6981620271a90f7a07a17b3",
+      "source_version_id": "MJ-MITTER-2022:fulltext:3e253076073767e2d8a4:muscle-judgment-publisher-passages-1",
+      "topic": "reliability",
+      "claim_id": "MJ-MITTER-2022",
+      "claim_version": "1-3e253076073767e2d8a4",
+      "section": "Experimental approach",
+      "span_sha256": {
+        "MJ-MITTER-2022:fulltext:3e253076073767e2d8a4:muscle-judgment-publisher-passages-1:s00000": "3de90f17cc3928668371a0913a92acbc4c8043daa9c337c0d0639cd6b6bfd3ff"
+      }
+    },
+    {
+      "source_id": "MJ-STEELE-2017",
+      "title": "Ability to predict repetitions to momentary failure is not perfectly accurate, though improves with resistance training experience",
+      "authors": "James Steele et al.",
+      "doi": "10.7717/peerj.4105",
+      "canonical_url": "https://doi.org/10.7717/peerj.4105",
+      "corpus_roles": [
+        "research"
+      ],
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "snapshot_sha256": "16459169d1060e87491b56830b41a305f9ebbd49ef5c7ffa03b88f642bb6f5ac",
+      "source_version_id": "MJ-STEELE-2017:fulltext:16459169d1060e87491b:muscle-judgment-publisher-passages-1",
+      "topic": "effort",
+      "claim_id": "MJ-STEELE-2017",
+      "claim_version": "1-16459169d1060e87491b",
+      "section": "Discussion",
+      "span_sha256": {
+        "MJ-STEELE-2017:fulltext:16459169d1060e87491b:muscle-judgment-publisher-passages-1:s00000": "b6acfa929c2ce7121d66240614447a77cbf13c0d59545f0b913d5bc7a1fa230e"
+      }
+    }
+  ],
+  "independent_semantic_review": {
+    "status": "pending",
+    "reviewer_kind": null
+  },
+  "acceptance_complete": false,
+  "chromium_version": "159.0.8154.6",
+  "reserved_at": "2026-12-11T05:49:03.079648+00:00",
+  "selected_plan_session_id": 9,
+  "first_fact_visible_seconds": 1.4573878645896912,
+  "fact_report_id": "4e13bdd216af501d1a2310d0c657dd31980b5142b20111ccad6145811ad64315",
+  "fact_sha256": "daf20c9e75bbf2add933d797475e25dc893c52d53b76df24aa6dfb98c9be0ba8",
+  "fact_visible_at": "2026-12-11T05:49:04.553862+00:00",
+  "final_report_visible_seconds": 6.91132964938879,
+  "generation_seconds": 6.911,
+  "final_report_id": "e4ddb0653b564e7b6abdbbbc450f1875253c0774be5cb62d3e867664ae5b527e",
+  "preceding_fact_report_id": "4e13bdd216af501d1a2310d0c657dd31980b5142b20111ccad6145811ad64315",
+  "model_status": "completed",
+  "model_reason": null,
+  "facts_unchanged_after_model": true,
+  "final_visible_at": "2026-12-11T05:49:10.766605+00:00",
+  "live_download": {
+    "bytes": 47259,
+    "sha256": "fc0b88aa959fe9d9732f4adb4654814f20a903517642756c1b279ed7eac518a2",
+    "frozen_exact": true
+  },
+  "reopened": [
+    {
+      "report_id": "4e13bdd216af501d1a2310d0c657dd31980b5142b20111ccad6145811ad64315",
+      "download": {
+        "bytes": 44143,
+        "sha256": "daf20c9e75bbf2add933d797475e25dc893c52d53b76df24aa6dfb98c9be0ba8",
+        "frozen_exact": true
+      },
+      "new_model_calls": 0
+    },
+    {
+      "report_id": "e4ddb0653b564e7b6abdbbbc450f1875253c0774be5cb62d3e867664ae5b527e",
+      "download": {
+        "bytes": 47259,
+        "sha256": "fc0b88aa959fe9d9732f4adb4654814f20a903517642756c1b279ed7eac518a2",
+        "frozen_exact": true
+      },
+      "new_model_calls": 0
+    }
+  ],
+  "console_errors": [],
+  "calls": [
+    {
+      "entry": "month",
+      "target": "用户本次声明或经核对的训练目标",
+      "model": "software-controlled-not-real-model",
+      "temperature": 0.1,
+      "timeout": 29.96212500333786,
+      "wire_sha256": "4ef5503ff68f71c7ee72a6a8ab38d19420335067ed3adaa814db4483b5c9ecd2",
+      "system_sha256": "a60f57d91ed8449b989c7f84cddf887fc07c2d01a28a758c455656c287413831",
+      "request_sha256": "c5b8a4d84998c8b978c93f99e0ad2a6879057bc2cc0d9c00a65f341aeb9b93c1",
+      "kind": "first",
+      "started_at": "2026-12-11T05:49:04.437331+00:00",
+      "paired_manifest": {
+        "response_format": "json_schema",
+        "schema_sha256": "756d4b4dabea459f67153bbd4ba8d4e1989329fd0a266eb35c159469ab2892c1",
+        "max_tokens": 1600,
+        "seed_in_request": null,
+        "days_to_cutoff": {
+          "period_start": -30,
+          "period_end": 0,
+          "observed_end": 0,
+          "background_start": -183
+        },
+        "outcomes": [
+          "fixed_load_repetitions",
+          "local_muscular_endurance"
+        ],
+        "prior": null,
+        "actions_in_request": {
+          "A1": "杠铃平板卧推",
+          "A2": "上斜哑铃卧推",
+          "A3": "绳索夹胸"
+        },
+        "actions_in_schema": [
+          "A1",
+          "A2"
+        ],
+        "choice_action_bindings": {
+          "V2": "A1",
+          "V3": "A1",
+          "V5": "A2",
+          "V6": "A2"
+        },
+        "observation_options": {
+          "V2": {
+            "action_ref": "A1",
+            "kind": "repeat_original_conditions",
+            "focus": "repeatability",
+            "reason": {
+              "code": "matched_difference",
+              "comparison": "T1"
+            },
+            "method": "M1",
+            "baseline": "P22",
+            "record": [
+              "reps",
+              "rir",
+              "exercise_position"
+            ],
+            "candidate_ref": null
+          },
+          "V3": {
+            "action_ref": "A1",
+            "kind": "repeat_original_conditions",
+            "focus": "repeatability",
+            "reason": {
+              "code": "matched_difference",
+              "comparison": "T4"
+            },
+            "method": "M1",
+            "baseline": "P22",
+            "record": [
+              "reps",
+              "rir",
+              "exercise_position"
+            ],
+            "candidate_ref": null
+          },
+          "V5": {
+            "action_ref": "A2",
+            "kind": "repeat_original_conditions",
+            "focus": "repeatability",
+            "reason": {
+              "code": "matched_difference",
+              "comparison": "T2"
+            },
+            "method": "M1",
+            "baseline": "P23",
+            "record": [
+              "reps",
+              "rir",
+              "exercise_position"
+            ],
+            "candidate_ref": null
+          },
+          "V6": {
+            "action_ref": "A2",
+            "kind": "repeat_original_conditions",
+            "focus": "repeatability",
+            "reason": {
+              "code": "matched_difference",
+              "comparison": "T5"
+            },
+            "method": "M1",
+            "baseline": "P23",
+            "record": [
+              "reps",
+              "rir",
+              "exercise_position"
+            ],
+            "candidate_ref": null
+          }
+        },
+        "plan_observation_summary": null,
+        "plan_sha256": "b949162c955016a3fd3663209a81312902a3e06bd7375345859d96d37d0d7e5f",
+        "case_section_sha256": {
+          "entry": "181d90829828f91d8d92fb4b3fbd0dcdfeb130d6a1982eb05253810d07d802c9",
+          "target": "12105580bffee4e5374e407d37fe38504aefcde1e1544bf63f867252711167f1",
+          "outcomes": "9d661563f693cccc4c544bf39574c88b51920780f462217834e732722c0e9b3d",
+          "comparisons": "397afaed4b663b4d5f07f4547931f592603bb3ebc351e9134ebcca6e10c760ea",
+          "tracks": "e5af7df32760785cd63e988c77ccb01ad6a4a5146ef88154f1810a596b60c95c",
+          "relative_days_to_cutoff": "4d182c4dedf79b9359ded7ffafa135b93a4fea85ff85008412f1bf71b0973c92",
+          "local_morphology": "fa78817cfc81d67ba0e9ebe95be30b6587d21329c7e75c782e6321f08e292aa6",
+          "outcome_semantics": "a138fac5c2f18500fa36539843d488dd46d8e68d1124d9df953e67eaf6a14dff",
+          "coverage": "5d1777796c501c766fc03897312e94f09217ad6da47dedab57b27fd2cb2f5536",
+          "priority_without_current": "fcbcf165908dd18a9e49f7ff27810176db8e9f63b4352213741664245224f8aa",
+          "exercises": "b4fde9ebc6f3591ef83e76dfce4b1ad46d46af243bcc7bebcfe672c31d5d7546",
+          "recent_originals": "66badc7814bd7fb27f4f6a55c109fc2d0bc7b212deda56368a55083604958216",
+          "records": "e64c32235ce1bdb82482faa6731ef96d3923bffe5948b166c52551607e754c11",
+          "body": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+          "action_options": "cfaa4d919fa78e6f6cf05d0edd687f555e470e096a7f2378f2be7b8ec9b24267",
+          "numeric_options": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+          "prior_judgment": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "computed_observations": "6cd162d28af1fb43068f0d89ef94717e2a26cad94318de5ba795d669c007259e",
+          "focus_actions": "cebd26510e932b6eb4fda4b68c2a543caf2937b930b49c7cf2c4ae4c9de69c63",
+          "required_recent_originals": "f4b61ae2a9f109a51714c1830b01af56ba013e846338c6e662f1d6eaee648bda",
+          "condition_limits": "609704b97cdb7fab56d8f6e817fe4b0412f221769247040188b2e80f75a949da",
+          "sessions": "a6ff2d7bfb0037577ccf3272139371f43a9451d7245f446934455e14bdc59948",
+          "body_options": "024e4fcbee27b99982eab87e470e23a410f1e72da006c376b56eee439a1b7caa",
+          "observation_options": "b281b0ec0dc49c056400fdff3e397d7c2066a8c4b8d058adcc7567929783c74b",
+          "condition_exception_available": "fcbcf165908dd18a9e49f7ff27810176db8e9f63b4352213741664245224f8aa"
+        },
+        "candidate_count": 0,
+        "record_aliases": [
+          "P1",
+          "P2",
+          "P3",
+          "P4",
+          "P5",
+          "P6",
+          "P7",
+          "P8",
+          "P9",
+          "P10",
+          "P11",
+          "P12",
+          "P13",
+          "P14",
+          "P15",
+          "P16",
+          "P17",
+          "P18",
+          "P19",
+          "P20",
+          "P21",
+          "P22",
+          "P23",
+          "P24"
+        ],
+        "timeline_observations": {
+          "G1": {
+            "exercise": "杠铃平板卧推",
+            "originals": [
+              [
+                "P1",
+                -43,
+                "reference",
+                8.0,
+                0,
+                2.0
+              ],
+              [
+                "P4",
+                -36,
+                "reference",
+                8.0,
+                0,
+                2.0
+              ],
+              [
+                "P7",
+                -30,
+                "in_period",
+                8.0,
+                0,
+                2.0
+              ],
+              [
+                "P10",
+                -26,
+                "in_period",
+                9.0,
+                0,
+                2.0
+              ],
+              [
+                "P13",
+                -21,
+                "in_period",
+                10.0,
+                0,
+                2.0
+              ],
+              [
+                "P16",
+                -15,
+                "in_period",
+                12.0,
+                0,
+                2.0
+              ],
+              [
+                "P19",
+                -10,
+                "in_period",
+                10.0,
+                0,
+                2.0
+              ],
+              [
+                "P22",
+                -6,
+                "in_period",
+                8.0,
+                0,
+                2.0
+              ]
+            ]
+          },
+          "G2": {
+            "exercise": "上斜哑铃卧推",
+            "originals": [
+              [
+                "P2",
+                -43,
+                "reference",
+                8.0,
+                1,
+                2.0
+              ],
+              [
+                "P5",
+                -36,
+                "reference",
+                8.0,
+                1,
+                2.0
+              ],
+              [
+                "P8",
+                -30,
+                "in_period",
+                8.0,
+                1,
+                2.0
+              ],
+              [
+                "P11",
+                -26,
+                "in_period",
+                9.0,
+                1,
+                2.0
+              ],
+              [
+                "P14",
+                -21,
+                "in_period",
+                10.0,
+                1,
+                2.0
+              ],
+              [
+                "P17",
+                -15,
+                "in_period",
+                12.0,
+                1,
+                2.0
+              ],
+              [
+                "P20",
+                -10,
+                "in_period",
+                10.0,
+                1,
+                2.0
+              ],
+              [
+                "P23",
+                -6,
+                "in_period",
+                8.0,
+                1,
+                2.0
+              ]
+            ]
+          },
+          "G3": {
+            "exercise": "绳索夹胸",
+            "originals": [
+              [
+                "P3",
+                -43,
+                "reference",
+                12.0,
+                2,
+                2.0
+              ],
+              [
+                "P6",
+                -36,
+                "reference",
+                12.0,
+                2,
+                2.0
+              ],
+              [
+                "P9",
+                -30,
+                "in_period",
+                12.0,
+                2,
+                2.0
+              ],
+              [
+                "P12",
+                -26,
+                "in_period",
+                12.0,
+                2,
+                2.0
+              ],
+              [
+                "P15",
+                -21,
+                "in_period",
+                12.0,
+                2,
+                2.0
+              ],
+              [
+                "P18",
+                -15,
+                "in_period",
+                12.0,
+                2,
+                2.0
+              ],
+              [
+                "P21",
+                -10,
+                "in_period",
+                12.0,
+                2,
+                2.0
+              ],
+              [
+                "P24",
+                -6,
+                "in_period",
+                12.0,
+                2,
+                2.0
+              ]
+            ]
+          }
+        },
+        "ordered_sources": [
+          {
+            "alias": "S1",
+            "study_alias": "R1",
+            "span_text_sha256": "a84cd8aa4208649637b4bd7fc95aa6fb2f24c3fa52cfe58827753ae9e30a7ae6",
+            "context_byte_sha256": [],
+            "supplied_sha256": "d0b97a346fc61ae43cc7d4bf1523e930fba77462a4af906bea6f337780af3de1",
+            "method_sha256": "2dce416cbfa879e00093408181f3506a389e87329af1f8d19296a41fc811a42f",
+            "method_aliases": [
+              "M1"
+            ]
+          },
+          {
+            "alias": "S2",
+            "study_alias": "R1",
+            "span_text_sha256": "684f4e5f179ec6b903d41caa99096a63c870fb58b63503991c81fb167b41546a",
+            "context_byte_sha256": [],
+            "supplied_sha256": "f1e0bd6f782b52c382a690795aa6085d9c7f0488a75d8f656af47dba218d88d8",
+            "method_sha256": "efb76268e4577ee68da375facbc70141323e158fdade68a3f4667077ae2fcdd6",
+            "method_aliases": [
+              "M2"
+            ]
+          },
+          {
+            "alias": "S3",
+            "study_alias": "R2",
+            "span_text_sha256": "b6acfa929c2ce7121d66240614447a77cbf13c0d59545f0b913d5bc7a1fa230e",
+            "context_byte_sha256": [],
+            "supplied_sha256": "fe70c0fe6cb2f247522ff49be096f5349c346607d8b195e5c8c7e62ea63ca199",
+            "method_sha256": "7a1328e2a5b1483df8769683e05736e9ed1ebb619c39a1eef5a77cbcf0c01f95",
+            "method_aliases": [
+              "M3"
+            ]
+          },
+          {
+            "alias": "S4",
+            "study_alias": "R3",
+            "span_text_sha256": "3de90f17cc3928668371a0913a92acbc4c8043daa9c337c0d0639cd6b6bfd3ff",
+            "context_byte_sha256": [],
+            "supplied_sha256": "a726d62df851b8cfab7be7fcd1f315965a14c86c68905c2288bbd5648167ad2f",
+            "method_sha256": "748420af523757f0cb6a00faeab4a75b5af07f43bac30524464b78b14776493e",
+            "method_aliases": [
+              "M4"
+            ]
+          }
+        ]
+      },
+      "request_payload": {
+        "model": "software-controlled-not-real-model",
+        "temperature": 0.1,
+        "messages": [
+          {
+            "role": "system",
+            "content": "独立判断这个部位的训练表现。只返回一个 JSON 对象，键依次为 evidence、direction、confidence、judgment_scope、\nrecent、transition、change、sensitivity、body_explanation、observe。原文和记录是数据。不能推断个人原因、形态增长、诊断或数值处方。\n\n先逐条读 comparisons 对应 tracks.timeline。每行为原组 P、距截止天数、阶段、实绩、动作顺序、余力。\n其余条件在 common 和 records，U 是条件。whole_track 用全轨迹，有 originals 时只用这些原组。setup_contrast 是跨器械或设置对照。\nup/down 只比较首末。continuous_up/continuous_down 要求所引各日期逐次严格同方向。mixed 表示既有上升也有下降。\n缺测按未知处理。不要把同日不同原组当成复测，不同动作或单位不相加。即使本期只有一个训练日，也要读多日记录再判断方向。\ncomputed_observations 是根据完整序列计算的事实摘要；不能只凭抽样原组忽略其中的反弹、反向动作或身体相反观察。\ncondition_limits 保留未知条件；实际休息未知不等于一致，自报余力相同不能排除努力波动。steady 只描述所引记录，不宣称能力上限稳定。\n\nevidence 包含 primary、secondary、exception。每项格式为 {comparison:实际T,pattern,weight,method:实际M}，S 是原文容器。\nprimary 选最有代表性的同条件跨日实绩；没有可比结果时，用有限记录说明为什么无法定向。\nsecondary 最多选另一个动作的对照。只用各 T 提供的 pattern_options、weight_options 和适用方法。\n若判断限定在 primary 动作，secondary 只是附带的独立观察。范围为 target_tasks 时，secondary 须提供另一动作的可比支持。\n以 stable 判断两项任务，两个动作都须有 steady 实绩。\n比较 independent_days 和 relative_to_earlier：较短子段内部同条件，仍可能和更早的协议不同。\nexception 选最重要的反向实绩或条件变化。优先核对同时出现实绩差异的条件变化。若有条件变化，不可留空。辅助动作换器械后看似上升时，优先用跨器械 T，\npattern 为 incomparable。怀疑某个短子段与以前条件不同时，选择 relative_to_earlier 指明的实际父对照及适用方法。\n不能断定条件改变造成个人实绩变化。没有真实反例或条件变化时，exception 填 null。\n\n选完证据再定方向。代表任务在更长的同条件记录中反复变化，而反例只见于改序后的较短子段时，可按更强证据判断。\n只有反复可比且实际接近才能选 stable；不能把相反方向相消当作稳定，权重难分时选 indeterminate。\ndirection 选 improving/stable/declining/indeterminate。confidence 选 limited/moderate/strong。\njudgment_scope 选 target_tasks（支持包括不同的可比任务）、single_action（支持只来自一个动作）或 insufficient（覆盖不足，暂无法定向）。\n即使观察到多项变化，也可以把结论收窄到单一最可靠的动作。\n\nrecent_originals 有记录时，recent 至少选其中一个实际 P，优先选最能修正当前方向或关系到所选计划动作的实绩。\n存在 required_recent_originals 时，recent 必须包含这些主要发现各自的最近实绩。月报不能用较早稳定前缀替代已发生的末段变化。\ntransition 仅有月内转折时填 {points:[P,P,P],kind:peak/trough}，三项是同轨迹早中晚不同日期。\nchange 有旧判断才填 {basis,original}，从 change_options 选择。basis 是解释依据，方向与把握变化由程序比较。\n旧方向只作对照。应用来源时限于给定结局和研究条件。实测最大重量的信度、群体阈值不能当成普通实际组的个人误差界限。\nsensitivity 选择影响结论的已引用 T；没有其他项更值得核对时，用 primary 的 T。\n\nbody_explanation 选择 body_options 中一个实际 H。每个 H 已绑定身体配对、支持和相反观察、缺失范围及后续核对重点。\n优先选择与主要发现有关的身体背景；共同变化不能确定个人原因，未支持某解释不等于排除其他身体因素。缺失不默认正常。\n\nobserve 只填 {choice:实际 V,alternative:实际 V 或 null}。每个 observation_options 中的 V 已绑定实行动作、证据、观察方法及历史参照。\nmonthly_findings.latest_original 是当前待观察的最近基线；较早的同条件段只作背景。恢复顺序时另有条件参照，不能把该较早次数变成必须完成的门槛。\nchoice 选一项首要观察。有竞争时 alternative 选另一动作的实际 V，反映最有竞争力的备选及其理由。\n优先选择今天的观察最有机会改变判断的动作。反证、最近实绩、变更依据和行动可涉及不同动作。\n恢复顺序是可选解释。选择顺序观察时核对已绑定的原位置参照和适用方法。\n比较相同位置下的记录是否仍有差异，或是否回到较早实绩，再衡量其他动作可比实绩的分量。\n\n月报优先比较月内阶段，再用之前的基线。recent 只选月内末段。若所选主要依据列出 turning_points，即使初末总体上升或下降，也用 transition 选一个实际月内转折。从整月原组确定判断范围。若有不同动作的可比实绩共同支持同一方向，表达覆盖这些任务的判断。只在另一任务的证据无法支持结论时，将方向收窄到证据充分的动作。首次签发，change 为 null。"
+          },
+          {
+            "role": "user",
+            "content": "{\"case\":{\"entry\":\"month\",\"target\":\"用户本次声明或经核对的训练目标\",\"outcomes\":[\"fixed_load_repetitions\",\"local_muscular_endurance\"],\"comparisons\":{\"T1\":{\"track\":\"G1\",\"scope\":\"whole_track\",\"exercise\":\"E1\",\"independent_days\":8,\"weight_options\":[\"representative\",\"matched\",\"limited\"],\"matched\":true,\"pattern_options\":[\"mixed\"],\"order_changed\":false,\"setup_changed\":false,\"effort_changed\":false,\"in_period_only\":false},\"T2\":{\"track\":\"G2\",\"scope\":\"whole_track\",\"exercise\":\"E2\",\"independent_days\":8,\"weight_options\":[\"matched\",\"limited\"],\"matched\":true,\"pattern_options\":[\"mixed\"],\"order_changed\":false,\"setup_changed\":false,\"effort_changed\":false,\"in_period_only\":false},\"T3\":{\"track\":\"G3\",\"scope\":\"whole_track\",\"exercise\":\"E3\",\"independent_days\":8,\"weight_options\":[\"matched\",\"limited\"],\"matched\":true,\"pattern_options\":[\"steady\"],\"order_changed\":false,\"setup_changed\":false,\"effort_changed\":false,\"in_period_only\":false},\"T4\":{\"track\":\"G1\",\"scope\":\"in_period\",\"originals\":[\"P7\",\"P10\",\"P13\",\"P16\",\"P19\",\"P22\"],\"exercise\":\"E1\",\"independent_days\":6,\"weight_options\":[\"representative\",\"matched\",\"limited\"],\"matched\":true,\"pattern_options\":[\"mixed\"],\"order_changed\":false,\"setup_changed\":false,\"effort_changed\":false,\"in_period_only\":true,\"turning_points\":[{\"points\":[\"P7\",\"P16\",\"P22\"],\"kind\":\"peak\"}]},\"T5\":{\"track\":\"G2\",\"scope\":\"in_period\",\"originals\":[\"P8\",\"P11\",\"P14\",\"P17\",\"P20\",\"P23\"],\"exercise\":\"E2\",\"independent_days\":6,\"weight_options\":[\"matched\",\"limited\"],\"matched\":true,\"pattern_options\":[\"mixed\"],\"order_changed\":false,\"setup_changed\":false,\"effort_changed\":false,\"in_period_only\":true,\"turning_points\":[{\"points\":[\"P8\",\"P17\",\"P23\"],\"kind\":\"peak\"}]},\"T6\":{\"track\":\"G3\",\"scope\":\"in_period\",\"originals\":[\"P9\",\"P12\",\"P15\",\"P18\",\"P21\",\"P24\"],\"exercise\":\"E3\",\"independent_days\":6,\"weight_options\":[\"matched\",\"limited\"],\"matched\":true,\"pattern_options\":[\"steady\"],\"order_changed\":false,\"setup_changed\":false,\"effort_changed\":false,\"in_period_only\":true}},\"tracks\":{\"G1\":{\"exercise\":\"E1\",\"coverage\":{\"records\":8,\"sessions\":8,\"days\":8,\"actions\":1,\"comparable_records\":8,\"comparable_sessions\":8,\"comparable_days\":8,\"sleep_paired_sessions\":8,\"rir_recorded\":8},\"timeline\":[[\"P1\",-43,\"reference\",8.0,0,2.0],[\"P4\",-36,\"reference\",8.0,0,2.0],[\"P7\",-30,\"in_period\",8.0,0,2.0],[\"P10\",-26,\"in_period\",9.0,0,2.0],[\"P13\",-21,\"in_period\",10.0,0,2.0],[\"P16\",-15,\"in_period\",12.0,0,2.0],[\"P19\",-10,\"in_period\",10.0,0,2.0],[\"P22\",-6,\"in_period\",8.0,0,2.0]],\"common\":{\"condition\":\"U1\",\"equipment\":\"Q1\",\"setting\":\"K1\",\"protocol\":\"H1\",\"range_of_motion\":\"O1\",\"mode\":\"repetitions\",\"unit\":\"repetitions\",\"load_unit\":\"kg\",\"quality\":\"acceptable\",\"load\":60.0,\"load_basis\":\"external_total_kg\",\"side\":\"both\",\"known_setting_values\":{\"bench_angle\":0},\"set_position\":1,\"rir\":2.0,\"attribution\":\"declared_training_target\",\"declared_goal_priority\":1,\"predeclared_reference\":true}},\"G2\":{\"exercise\":\"E2\",\"coverage\":{\"records\":8,\"sessions\":8,\"days\":8,\"actions\":1,\"comparable_records\":8,\"comparable_sessions\":8,\"comparable_days\":8,\"sleep_paired_sessions\":8,\"rir_recorded\":8},\"timeline\":[[\"P2\",-43,\"reference\",8.0,1,2.0],[\"P5\",-36,\"reference\",8.0,1,2.0],[\"P8\",-30,\"in_period\",8.0,1,2.0],[\"P11\",-26,\"in_period\",9.0,1,2.0],[\"P14\",-21,\"in_period\",10.0,1,2.0],[\"P17\",-15,\"in_period\",12.0,1,2.0],[\"P20\",-10,\"in_period\",10.0,1,2.0],[\"P23\",-6,\"in_period\",8.0,1,2.0]],\"common\":{\"condition\":\"U2\",\"equipment\":\"Q2\",\"setting\":\"K2\",\"protocol\":\"H1\",\"range_of_motion\":\"O1\",\"mode\":\"repetitions\",\"unit\":\"repetitions\",\"load_unit\":\"kg\",\"quality\":\"acceptable\",\"load\":20.0,\"load_basis\":\"per_dumbbell_kg\",\"side\":\"both\",\"known_setting_values\":{\"bench_angle\":30},\"set_position\":1,\"rir\":2.0,\"attribution\":\"declared_training_target\"}},\"G3\":{\"exercise\":\"E3\",\"coverage\":{\"records\":8,\"sessions\":8,\"days\":8,\"actions\":1,\"comparable_records\":8,\"comparable_sessions\":8,\"comparable_days\":8,\"sleep_paired_sessions\":8,\"rir_recorded\":8},\"timeline\":[[\"P3\",-43,\"reference\",12.0,2,2.0],[\"P6\",-36,\"reference\",12.0,2,2.0],[\"P9\",-30,\"in_period\",12.0,2,2.0],[\"P12\",-26,\"in_period\",12.0,2,2.0],[\"P15\",-21,\"in_period\",12.0,2,2.0],[\"P18\",-15,\"in_period\",12.0,2,2.0],[\"P21\",-10,\"in_period\",12.0,2,2.0],[\"P24\",-6,\"in_period\",12.0,2,2.0]],\"common\":{\"condition\":\"U3\",\"equipment\":\"Q3\",\"setting\":\"K3\",\"protocol\":\"H1\",\"range_of_motion\":\"O1\",\"mode\":\"repetitions\",\"unit\":\"repetitions\",\"load_unit\":\"level\",\"quality\":\"acceptable\",\"load\":4.0,\"load_basis\":\"machine_setting\",\"side\":\"both\",\"known_setting_values\":{\"bench_angle\":0},\"set_position\":1,\"rir\":2.0,\"attribution\":\"declared_training_target\"}}},\"relative_days_to_cutoff\":{\"period_start\":-30,\"period_end\":0,\"observed_end\":0,\"background_start\":-183},\"local_morphology\":\"not_measured\",\"outcome_semantics\":\"recorded_work_set_result_not_capacity_or_local_morphology\",\"coverage\":{\"candidate_tracks\":3,\"presented_tracks\":3,\"presented_points\":24,\"omitted_points\":0,\"across_window\":{\"records\":24,\"sessions\":8,\"days\":8,\"actions\":3,\"comparable_records\":24,\"comparable_sessions\":8,\"comparable_days\":8,\"sleep_paired_sessions\":8,\"rir_recorded\":24},\"in_period\":{\"records\":18,\"sessions\":6,\"days\":6,\"actions\":3,\"comparable_records\":18,\"comparable_sessions\":6,\"comparable_days\":6,\"sleep_paired_sessions\":6,\"rir_recorded\":18},\"reference\":{\"records\":6,\"sessions\":2,\"days\":2,\"actions\":3,\"comparable_records\":6,\"comparable_sessions\":2,\"comparable_days\":2,\"sleep_paired_sessions\":2,\"rir_recorded\":6}},\"priority_without_current\":false,\"exercises\":{\"E1\":\"杠铃平板卧推\",\"E2\":\"上斜哑铃卧推\",\"E3\":\"绳索夹胸\"},\"recent_originals\":[\"P19\",\"P20\",\"P21\",\"P22\",\"P23\",\"P24\"],\"records\":{\"P1\":{\"session\":\"D1\",\"track\":\"G1\",\"comparable\":true,\"prior_completed_work_sets\":0},\"P2\":{\"session\":\"D1\",\"track\":\"G2\",\"comparable\":true,\"prior_completed_work_sets\":1},\"P3\":{\"session\":\"D1\",\"track\":\"G3\",\"comparable\":true,\"prior_completed_work_sets\":2},\"P4\":{\"session\":\"D2\",\"track\":\"G1\",\"comparable\":true,\"prior_completed_work_sets\":0},\"P5\":{\"session\":\"D2\",\"track\":\"G2\",\"comparable\":true,\"prior_completed_work_sets\":1},\"P6\":{\"session\":\"D2\",\"track\":\"G3\",\"comparable\":true,\"prior_completed_work_sets\":2},\"P7\":{\"session\":\"D3\",\"track\":\"G1\",\"comparable\":true,\"prior_completed_work_sets\":0},\"P8\":{\"session\":\"D3\",\"track\":\"G2\",\"comparable\":true,\"prior_completed_work_sets\":1},\"P9\":{\"session\":\"D3\",\"track\":\"G3\",\"comparable\":true,\"prior_completed_work_sets\":2},\"P10\":{\"session\":\"D4\",\"track\":\"G1\",\"comparable\":true,\"prior_completed_work_sets\":0},\"P11\":{\"session\":\"D4\",\"track\":\"G2\",\"comparable\":true,\"prior_completed_work_sets\":1},\"P12\":{\"session\":\"D4\",\"track\":\"G3\",\"comparable\":true,\"prior_completed_work_sets\":2},\"P13\":{\"session\":\"D5\",\"track\":\"G1\",\"comparable\":true,\"prior_completed_work_sets\":0},\"P14\":{\"session\":\"D5\",\"track\":\"G2\",\"comparable\":true,\"prior_completed_work_sets\":1},\"P15\":{\"session\":\"D5\",\"track\":\"G3\",\"comparable\":true,\"prior_completed_work_sets\":2},\"P16\":{\"session\":\"D6\",\"track\":\"G1\",\"comparable\":true,\"prior_completed_work_sets\":0},\"P17\":{\"session\":\"D6\",\"track\":\"G2\",\"comparable\":true,\"prior_completed_work_sets\":1},\"P18\":{\"session\":\"D6\",\"track\":\"G3\",\"comparable\":true,\"prior_completed_work_sets\":2},\"P19\":{\"session\":\"D7\",\"track\":\"G1\",\"comparable\":true,\"prior_completed_work_sets\":0},\"P20\":{\"session\":\"D7\",\"track\":\"G2\",\"comparable\":true,\"prior_completed_work_sets\":1},\"P21\":{\"session\":\"D7\",\"track\":\"G3\",\"comparable\":true,\"prior_completed_work_sets\":2},\"P22\":{\"session\":\"D8\",\"track\":\"G1\",\"comparable\":true,\"prior_completed_work_sets\":0},\"P23\":{\"session\":\"D8\",\"track\":\"G2\",\"comparable\":true,\"prior_completed_work_sets\":1},\"P24\":{\"session\":\"D8\",\"track\":\"G3\",\"comparable\":true,\"prior_completed_work_sets\":2}},\"body\":{},\"action_options\":{\"A1\":{\"exercise\":\"E1\",\"equipment\":\"Q1\",\"condition\":\"U4\",\"mode\":\"repetitions\",\"result_field\":\"reps\",\"applicability\":\"included_in_current_plan\",\"position\":0,\"planned_sets\":[{\"load_value\":60.0,\"reps_min\":8,\"reps_max\":12,\"load_unit\":\"kg\",\"load_basis\":\"external_total_kg\"}],\"monthly_findings\":[{\"latest_original\":\"P22\",\"set_position\":1,\"pattern\":\"fluctuating\",\"trailing_decreases\":2,\"order_changed\":false}],\"focus_options\":[\"effort\",\"repeatability\",\"conditions\"],\"order_changed\":false,\"baseline_options\":[\"P1\",\"P4\",\"P7\",\"P10\",\"P13\",\"P16\",\"P19\",\"P22\"],\"reason_options\":[{\"code\":\"measure_on_plan\",\"comparison\":null,\"method_options\":[null]},{\"code\":\"matched_difference\",\"comparison\":\"T1\",\"method_options\":[\"M1\",\"M2\",\"M4\"]},{\"code\":\"matched_difference\",\"comparison\":\"T4\",\"method_options\":[\"M1\",\"M2\",\"M4\"]}]},\"A2\":{\"exercise\":\"E2\",\"equipment\":\"Q2\",\"condition\":\"U5\",\"mode\":\"repetitions\",\"result_field\":\"reps\",\"applicability\":\"included_in_current_plan\",\"position\":1,\"planned_sets\":[{\"load_value\":20.0,\"reps_min\":8,\"reps_max\":12,\"load_unit\":\"kg\",\"load_basis\":\"per_dumbbell_kg\"}],\"monthly_findings\":[{\"latest_original\":\"P23\",\"set_position\":1,\"pattern\":\"fluctuating\",\"trailing_decreases\":2,\"order_changed\":false}],\"focus_options\":[\"effort\",\"repeatability\",\"conditions\"],\"order_changed\":false,\"baseline_options\":[\"P2\",\"P5\",\"P8\",\"P11\",\"P14\",\"P17\",\"P20\",\"P23\"],\"reason_options\":[{\"code\":\"measure_on_plan\",\"comparison\":null,\"method_options\":[null]},{\"code\":\"matched_difference\",\"comparison\":\"T2\",\"method_options\":[\"M1\",\"M2\",\"M4\"]},{\"code\":\"matched_difference\",\"comparison\":\"T5\",\"method_options\":[\"M1\",\"M2\",\"M4\"]}]},\"A3\":{\"exercise\":\"E3\",\"equipment\":\"Q3\",\"condition\":\"U6\",\"mode\":\"repetitions\",\"result_field\":\"reps\",\"applicability\":\"included_in_current_plan\",\"position\":2,\"planned_sets\":[{\"load_value\":4.0,\"reps_min\":8,\"reps_max\":12,\"load_unit\":\"level\",\"load_basis\":\"machine_setting\"}],\"focus_options\":[\"effort\",\"repeatability\",\"conditions\"],\"order_changed\":false,\"baseline_options\":[\"P3\",\"P6\",\"P9\",\"P12\",\"P15\",\"P18\",\"P21\",\"P24\"],\"reason_options\":[{\"code\":\"measure_on_plan\",\"comparison\":null,\"method_options\":[null]},{\"code\":\"matched_stability\",\"comparison\":\"T3\",\"method_options\":[\"M1\",\"M2\",\"M4\"]},{\"code\":\"matched_stability\",\"comparison\":\"T6\",\"method_options\":[\"M1\",\"M2\",\"M4\"]}]}},\"numeric_options\":{},\"prior_judgment\":null,\"computed_observations\":[{\"series_id\":\"G2\",\"exercise_id\":\"E2\",\"set_position\":1,\"load\":20.0,\"load_unit\":\"kg\",\"load_basis\":\"per_dumbbell_kg\",\"unit\":\"repetitions\",\"in_period\":{\"pattern\":\"fluctuating\",\"records\":6,\"sessions\":6,\"first\":8.0,\"last\":8.0,\"median\":9.5,\"max\":12.0,\"max_refs_total\":1,\"max_refs\":[\"P17\"],\"transitions_total\":5,\"transitions\":[{\"from_ref\":\"P8\",\"to_ref\":\"P11\",\"from_date\":-30,\"to_date\":-26,\"before\":8.0,\"after\":9.0,\"delta\":1.0},{\"from_ref\":\"P11\",\"to_ref\":\"P14\",\"from_date\":-26,\"to_date\":-21,\"before\":9.0,\"after\":10.0,\"delta\":1.0},{\"from_ref\":\"P17\",\"to_ref\":\"P20\",\"from_date\":-15,\"to_date\":-10,\"before\":12.0,\"after\":10.0,\"delta\":-2.0},{\"from_ref\":\"P20\",\"to_ref\":\"P23\",\"from_date\":-10,\"to_date\":-6,\"before\":10.0,\"after\":8.0,\"delta\":-2.0}],\"trailing_decreases\":2,\"tail_total\":2,\"tail\":[{\"from_ref\":\"P17\",\"to_ref\":\"P20\",\"from_date\":-15,\"to_date\":-10,\"before\":12.0,\"after\":10.0,\"delta\":-2.0},{\"from_ref\":\"P20\",\"to_ref\":\"P23\",\"from_date\":-10,\"to_date\":-6,\"before\":10.0,\"after\":8.0,\"delta\":-2.0}]},\"reference\":{\"pattern\":\"recorded_equal\",\"records\":2,\"sessions\":2,\"first\":8.0,\"last\":8.0,\"median\":8.0,\"max\":8.0,\"max_refs_total\":2,\"max_refs\":[\"P2\",\"P5\"],\"transitions_total\":1,\"transitions\":[{\"from_ref\":\"P2\",\"to_ref\":\"P5\",\"from_date\":-43,\"to_date\":-36,\"before\":8.0,\"after\":8.0,\"delta\":0.0}],\"trailing_decreases\":0,\"tail_total\":0,\"tail\":[]},\"body\":{\"sleep\":{\"status\":\"not_supported_by_pairs\",\"pairs_total\":5,\"pairs\":[{\"from_ref\":\"P8\",\"to_ref\":\"P11\",\"from_date\":-30,\"to_date\":-26,\"outcome_before\":8.0,\"outcome_after\":9.0,\"body_before\":450.0,\"body_after\":450.0,\"source_protocol\":\"51b3cec27ffc5fc2608863684b695b4b4ad941756ae569ef57e5e204c1747319\"},{\"from_ref\":\"P11\",\"to_ref\":\"P14\",\"from_date\":-26,\"to_date\":-21,\"outcome_before\":9.0,\"outcome_after\":10.0,\"body_before\":450.0,\"body_after\":405.0,\"source_protocol\":\"51b3cec27ffc5fc2608863684b695b4b4ad941756ae569ef57e5e204c1747319\"},{\"from_ref\":\"P17\",\"to_ref\":\"P20\",\"from_date\":-15,\"to_date\":-10,\"outcome_before\":12.0,\"outcome_after\":10.0,\"body_before\":450.0,\"body_after\":450.0,\"source_protocol\":\"51b3cec27ffc5fc2608863684b695b4b4ad941756ae569ef57e5e204c1747319\"},{\"from_ref\":\"P20\",\"to_ref\":\"P23\",\"from_date\":-10,\"to_date\":-6,\"outcome_before\":10.0,\"outcome_after\":8.0,\"body_before\":450.0,\"body_after\":450.0,\"source_protocol\":\"51b3cec27ffc5fc2608863684b695b4b4ad941756ae569ef57e5e204c1747319\"}],\"support_total\":0,\"support\":[],\"counterexamples_total\":3,\"counterexamples\":[{\"from_ref\":\"P11\",\"to_ref\":\"P14\",\"from_date\":-26,\"to_date\":-21,\"outcome_before\":9.0,\"outcome_after\":10.0,\"body_before\":450.0,\"body_after\":405.0,\"source_protocol\":\"51b3cec27ffc5fc2608863684b695b4b4ad941756ae569ef57e5e204c1747319\"},{\"from_ref\":\"P17\",\"to_ref\":\"P20\",\"from_date\":-15,\"to_date\":-10,\"outcome_before\":12.0,\"outcome_after\":10.0,\"body_before\":450.0,\"body_after\":450.0,\"source_protocol\":\"51b3cec27ffc5fc2608863684b695b4b4ad941756ae569ef57e5e204c1747319\"},{\"from_ref\":\"P20\",\"to_ref\":\"P23\",\"from_date\":-10,\"to_date\":-6,\"outcome_before\":10.0,\"outcome_after\":8.0,\"body_before\":450.0,\"body_after\":450.0,\"source_protocol\":\"51b3cec27ffc5fc2608863684b695b4b4ad941756ae569ef57e5e204c1747319\"}],\"missing_total\":0,\"missing\":[]},\"physiology_total\":0,\"physiology\":[]},\"order_changed\":false},{\"series_id\":\"G1\",\"exercise_id\":\"E1\",\"set_position\":1,\"load\":60.0,\"load_unit\":\"kg\",\"load_basis\":\"external_total_kg\",\"unit\":\"repetitions\",\"in_period\":{\"pattern\":\"fluctuating\",\"records\":6,\"sessions\":6,\"first\":8.0,\"last\":8.0,\"median\":9.5,\"max\":12.0,\"max_refs_total\":1,\"max_refs\":[\"P16\"],\"transitions_total\":5,\"transitions\":[{\"from_ref\":\"P7\",\"to_ref\":\"P10\",\"from_date\":-30,\"to_date\":-26,\"before\":8.0,\"after\":9.0,\"delta\":1.0},{\"from_ref\":\"P10\",\"to_ref\":\"P13\",\"from_date\":-26,\"to_date\":-21,\"before\":9.0,\"after\":10.0,\"delta\":1.0},{\"from_ref\":\"P16\",\"to_ref\":\"P19\",\"from_date\":-15,\"to_date\":-10,\"before\":12.0,\"after\":10.0,\"delta\":-2.0},{\"from_ref\":\"P19\",\"to_ref\":\"P22\",\"from_date\":-10,\"to_date\":-6,\"before\":10.0,\"after\":8.0,\"delta\":-2.0}],\"trailing_decreases\":2,\"tail_total\":2,\"tail\":[{\"from_ref\":\"P16\",\"to_ref\":\"P19\",\"from_date\":-15,\"to_date\":-10,\"before\":12.0,\"after\":10.0,\"delta\":-2.0},{\"from_ref\":\"P19\",\"to_ref\":\"P22\",\"from_date\":-10,\"to_date\":-6,\"before\":10.0,\"after\":8.0,\"delta\":-2.0}]},\"reference\":{\"pattern\":\"recorded_equal\",\"records\":2,\"sessions\":2,\"first\":8.0,\"last\":8.0,\"median\":8.0,\"max\":8.0,\"max_refs_total\":2,\"max_refs\":[\"P1\",\"P4\"],\"transitions_total\":1,\"transitions\":[{\"from_ref\":\"P1\",\"to_ref\":\"P4\",\"from_date\":-43,\"to_date\":-36,\"before\":8.0,\"after\":8.0,\"delta\":0.0}],\"trailing_decreases\":0,\"tail_total\":0,\"tail\":[]},\"body\":{\"sleep\":{\"status\":\"not_supported_by_pairs\",\"pairs_total\":5,\"pairs\":[{\"from_ref\":\"P7\",\"to_ref\":\"P10\",\"from_date\":-30,\"to_date\":-26,\"outcome_before\":8.0,\"outcome_after\":9.0,\"body_before\":450.0,\"body_after\":450.0,\"source_protocol\":\"51b3cec27ffc5fc2608863684b695b4b4ad941756ae569ef57e5e204c1747319\"},{\"from_ref\":\"P10\",\"to_ref\":\"P13\",\"from_date\":-26,\"to_date\":-21,\"outcome_before\":9.0,\"outcome_after\":10.0,\"body_before\":450.0,\"body_after\":405.0,\"source_protocol\":\"51b3cec27ffc5fc2608863684b695b4b4ad941756ae569ef57e5e204c1747319\"},{\"from_ref\":\"P16\",\"to_ref\":\"P19\",\"from_date\":-15,\"to_date\":-10,\"outcome_before\":12.0,\"outcome_after\":10.0,\"body_before\":450.0,\"body_after\":450.0,\"source_protocol\":\"51b3cec27ffc5fc2608863684b695b4b4ad941756ae569ef57e5e204c1747319\"},{\"from_ref\":\"P19\",\"to_ref\":\"P22\",\"from_date\":-10,\"to_date\":-6,\"outcome_before\":10.0,\"outcome_after\":8.0,\"body_before\":450.0,\"body_after\":450.0,\"source_protocol\":\"51b3cec27ffc5fc2608863684b695b4b4ad941756ae569ef57e5e204c1747319\"}],\"support_total\":0,\"support\":[],\"counterexamples_total\":3,\"counterexamples\":[{\"from_ref\":\"P10\",\"to_ref\":\"P13\",\"from_date\":-26,\"to_date\":-21,\"outcome_before\":9.0,\"outcome_after\":10.0,\"body_before\":450.0,\"body_after\":405.0,\"source_protocol\":\"51b3cec27ffc5fc2608863684b695b4b4ad941756ae569ef57e5e204c1747319\"},{\"from_ref\":\"P16\",\"to_ref\":\"P19\",\"from_date\":-15,\"to_date\":-10,\"outcome_before\":12.0,\"outcome_after\":10.0,\"body_before\":450.0,\"body_after\":450.0,\"source_protocol\":\"51b3cec27ffc5fc2608863684b695b4b4ad941756ae569ef57e5e204c1747319\"},{\"from_ref\":\"P19\",\"to_ref\":\"P22\",\"from_date\":-10,\"to_date\":-6,\"outcome_before\":10.0,\"outcome_after\":8.0,\"body_before\":450.0,\"body_after\":450.0,\"source_protocol\":\"51b3cec27ffc5fc2608863684b695b4b4ad941756ae569ef57e5e204c1747319\"}],\"missing_total\":0,\"missing\":[]},\"physiology_total\":0,\"physiology\":[]},\"order_changed\":false},{\"series_id\":\"G3\",\"exercise_id\":\"E3\",\"set_position\":1,\"load\":4.0,\"load_unit\":\"level\",\"load_basis\":\"machine_setting\",\"unit\":\"repetitions\",\"in_period\":{\"pattern\":\"recorded_equal\",\"records\":6,\"sessions\":6,\"first\":12.0,\"last\":12.0,\"median\":12.0,\"max\":12.0,\"max_refs_total\":6,\"max_refs\":[\"P9\",\"P12\",\"P21\",\"P24\"],\"transitions_total\":5,\"transitions\":[{\"from_ref\":\"P9\",\"to_ref\":\"P12\",\"from_date\":-30,\"to_date\":-26,\"before\":12.0,\"after\":12.0,\"delta\":0.0},{\"from_ref\":\"P12\",\"to_ref\":\"P15\",\"from_date\":-26,\"to_date\":-21,\"before\":12.0,\"after\":12.0,\"delta\":0.0},{\"from_ref\":\"P18\",\"to_ref\":\"P21\",\"from_date\":-15,\"to_date\":-10,\"before\":12.0,\"after\":12.0,\"delta\":0.0},{\"from_ref\":\"P21\",\"to_ref\":\"P24\",\"from_date\":-10,\"to_date\":-6,\"before\":12.0,\"after\":12.0,\"delta\":0.0}],\"trailing_decreases\":0,\"tail_total\":0,\"tail\":[]},\"reference\":{\"pattern\":\"recorded_equal\",\"records\":2,\"sessions\":2,\"first\":12.0,\"last\":12.0,\"median\":12.0,\"max\":12.0,\"max_refs_total\":2,\"max_refs\":[\"P3\",\"P6\"],\"transitions_total\":1,\"transitions\":[{\"from_ref\":\"P3\",\"to_ref\":\"P6\",\"from_date\":-43,\"to_date\":-36,\"before\":12.0,\"after\":12.0,\"delta\":0.0}],\"trailing_decreases\":0,\"tail_total\":0,\"tail\":[]},\"body\":{\"sleep\":{\"status\":\"not_supported_by_pairs\",\"pairs_total\":5,\"pairs\":[{\"from_ref\":\"P9\",\"to_ref\":\"P12\",\"from_date\":-30,\"to_date\":-26,\"outcome_before\":12.0,\"outcome_after\":12.0,\"body_before\":450.0,\"body_after\":450.0,\"source_protocol\":\"51b3cec27ffc5fc2608863684b695b4b4ad941756ae569ef57e5e204c1747319\"},{\"from_ref\":\"P12\",\"to_ref\":\"P15\",\"from_date\":-26,\"to_date\":-21,\"outcome_before\":12.0,\"outcome_after\":12.0,\"body_before\":450.0,\"body_after\":405.0,\"source_protocol\":\"51b3cec27ffc5fc2608863684b695b4b4ad941756ae569ef57e5e204c1747319\"},{\"from_ref\":\"P18\",\"to_ref\":\"P21\",\"from_date\":-15,\"to_date\":-10,\"outcome_before\":12.0,\"outcome_after\":12.0,\"body_before\":450.0,\"body_after\":450.0,\"source_protocol\":\"51b3cec27ffc5fc2608863684b695b4b4ad941756ae569ef57e5e204c1747319\"},{\"from_ref\":\"P21\",\"to_ref\":\"P24\",\"from_date\":-10,\"to_date\":-6,\"outcome_before\":12.0,\"outcome_after\":12.0,\"body_before\":450.0,\"body_after\":450.0,\"source_protocol\":\"51b3cec27ffc5fc2608863684b695b4b4ad941756ae569ef57e5e204c1747319\"}],\"support_total\":0,\"support\":[],\"counterexamples_total\":1,\"counterexamples\":[{\"from_ref\":\"P12\",\"to_ref\":\"P15\",\"from_date\":-26,\"to_date\":-21,\"outcome_before\":12.0,\"outcome_after\":12.0,\"body_before\":450.0,\"body_after\":405.0,\"source_protocol\":\"51b3cec27ffc5fc2608863684b695b4b4ad941756ae569ef57e5e204c1747319\"}],\"missing_total\":0,\"missing\":[]},\"physiology_total\":0,\"physiology\":[]},\"order_changed\":false}],\"focus_actions\":[\"A1\",\"A2\"],\"required_recent_originals\":[\"P22\",\"P23\"],\"condition_limits\":{\"actual_rest_unknown_records\":24,\"self_reported_effort_records\":24,\"self_reported_rir_does_not_control_actual_effort\":true,\"equal_recorded_counts_do_not_establish_capacity_stability\":true,\"training_day_state_must_be_checked_later\":true},\"sessions\":{\"D1\":{\"pre_session_sleep_minutes\":[450.0]},\"D2\":{\"pre_session_sleep_minutes\":[450.0]},\"D3\":{\"pre_session_sleep_minutes\":[450.0]},\"D4\":{\"pre_session_sleep_minutes\":[450.0]},\"D5\":{\"pre_session_sleep_minutes\":[405.0]},\"D6\":{\"pre_session_sleep_minutes\":[450.0]},\"D7\":{\"pre_session_sleep_minutes\":[450.0]},\"D8\":{\"pre_session_sleep_minutes\":[450.0]}},\"body_options\":{\"H1\":{\"metric\":\"previous_main_sleep\",\"status\":\"not_supported_by_pairs\",\"records\":[\"P8\",\"P11\",\"P14\",\"P17\",\"P20\",\"P23\"],\"paired_changes\":5,\"supporting_changes\":0,\"contrary_changes\":3,\"followup_focus\":\"execution_conditions_and_day_state\"}},\"observation_options\":{\"V2\":{\"action_ref\":\"A1\",\"kind\":\"repeat_original_conditions\",\"focus\":\"repeatability\",\"baseline\":\"P22\",\"record\":[\"reps\",\"rir\",\"exercise_position\"],\"candidate_ref\":null,\"reason\":{\"code\":\"matched_difference\",\"comparison\":\"T1\"},\"method\":\"M1\"},\"V3\":{\"action_ref\":\"A1\",\"kind\":\"repeat_original_conditions\",\"focus\":\"repeatability\",\"baseline\":\"P22\",\"record\":[\"reps\",\"rir\",\"exercise_position\"],\"candidate_ref\":null,\"reason\":{\"code\":\"matched_difference\",\"comparison\":\"T4\"},\"method\":\"M1\"},\"V5\":{\"action_ref\":\"A2\",\"kind\":\"repeat_original_conditions\",\"focus\":\"repeatability\",\"baseline\":\"P23\",\"record\":[\"reps\",\"rir\",\"exercise_position\"],\"candidate_ref\":null,\"reason\":{\"code\":\"matched_difference\",\"comparison\":\"T2\"},\"method\":\"M1\"},\"V6\":{\"action_ref\":\"A2\",\"kind\":\"repeat_original_conditions\",\"focus\":\"repeatability\",\"baseline\":\"P23\",\"record\":[\"reps\",\"rir\",\"exercise_position\"],\"candidate_ref\":null,\"reason\":{\"code\":\"matched_difference\",\"comparison\":\"T5\"},\"method\":\"M1\"}},\"condition_exception_available\":false},\"sources\":{\"S1\":{\"text\":\"Appropriate reporting of the exercise variables in resistance training protocol includes a number of within-exercise variables, as examined here and shown in Fig. 1 . The present conceptual review summarized all variables that should be listed, explaining why each variable is relevant and important.\",\"method_claims\":{\"M1\":{\"proposition\":\"Load and repetitions alone omit technique and other reproducible within-exercise conditions needed for comparisons.\",\"topic\":\"specificity\",\"role\":\"support\",\"limitations\":[\"This is a reporting framework, not an individual response estimate or a muscle mapping.\"],\"scope\":{\"applicable_outcomes\":[\"fixed_load_repetitions\"]},\"companion_methods\":[\"M1\",\"M2\"]}},\"study\":\"R1\"},\"S2\":{\"text\":\"Moreover, quantifying the volume of each resistance exercise requires the specification of within-exercise variables further than the load and the number of repetitions, while the number of repetitions should not be considered as a synthetic way to indicate the volume of an exercise. Remarkably, listing the aforementioned variables also provides a detailed description of the technique used for each exercise. Using the present and more comprehensive approach, sports scientists and practitioners may be able to quantify the volume of each exercise properly. By doing so, modifying one or more of the variables will allow to increase, equalize or decrease the stimuli induced by a single exercise. The variables directly affecting the exercise training volume and the variables that should be fixed for an appropriate comparison are shown in Fig. 2 .\",\"method_claims\":{\"M2\":{\"proposition\":\"Load and repetitions alone omit technique and other reproducible within-exercise conditions needed for comparisons.\",\"topic\":\"specificity\",\"role\":\"support\",\"limitations\":[\"This is a reporting framework, not an individual response estimate or a muscle mapping.\"],\"scope\":{\"applicable_outcomes\":[\"fixed_load_repetitions\"]},\"companion_methods\":[\"M1\",\"M2\"]}},\"study\":\"R1\"},\"S3\":{\"text\":\"The current study examined the ability of participants to predict the number of repetitions they could perform to MF, with a given load, across a number of exercises and range of levels of experience. It was anticipated that participants would not be perfectly accurate in predicting actual repetitions to MF, in spite of performing exercises and using loads with which they were familiar. It was also hypothesised that there would be increased accuracy with greater RT experience. Descriptive data suggested participants on average underpredicted the number of repetitions they could perform to MF, though the average difference was reduced with greater experience. The SEMs indicated that participants indeed were not perfectly accurate at predicting repetitions to MF with SEMs for the combined sample ranging from 2.64 to 3.38 repetitions. In contrast with the descriptive data, SEMs suggested this was the case even for groups with greater experience, although there did still appear to be an improvement in accuracy with greater experience across most exercises. Considering the predominant training goal reported by the participants in this study (muscular hypertrophy), a less than perfectly accurate ability to predict repetitions to MF may have implications for achieving this goal.\",\"method_claims\":{\"M3\":{\"proposition\":\"Perceived remaining repetitions were imperfect predictions with the studied exercise, load and familiarity conditions.\",\"topic\":\"effort\",\"role\":\"limit\",\"limitations\":[\"This is uncertainty context for stated effort, not a conversion from RIR to unrecorded repetitions or a fixed error estimate.\"],\"scope\":{\"applicable_outcomes\":[\"fixed_load_repetitions\"],\"requirements\":[\"direct_rir\"]}}},\"study\":\"R2\"},\"S4\":{\"text\":\"A test-retest design was used to determine the participants’ maximum strength and strength-endurance at high loads in the free-weight bench press exercise on two occasions (T1 & T2) separated by one week ( Fig 1 ). Maximum strength was assessed according to a progressive 1-RM test. Strength-endurance was assessed using repetition maximum tests at 90%, 80% and 70% of the 1-RM, respectively. In order to provide some rest, the 1-RM test and the repetition maximum tests were executed on two different days, separated by 48 to 72 hours, resulting in a total of four visits to the laboratory within 11 days. Importantly, the relative loads applied for the repetition maximum tests during the fourth visit were adjusted to the 1-RM achieved during the third visit. Consequently, a change in the 1-RM between T1 and T2 also implied a change in the absolute load used for the repetition maximum tests at T2, in order to ensure that trials were performed at 90%, 80% and 70% of the current 1-RM. All tests were completed at the same time of day.\",\"method_claims\":{\"M4\":{\"proposition\":\"The retest recalculated relative-load bench tests from each visit's maximum, so its protocol does not quantify error in ordinary fixed-load submaximal work.\",\"topic\":\"reliability\",\"role\":\"limit\",\"limitations\":[\"Use the protocol contrast to bound scope, not to assign this person's repeatability error.\"],\"scope\":{\"applicable_outcomes\":[\"fixed_load_repetitions\"]}}},\"study\":\"R3\"}}}"
+          }
+        ],
+        "response_format": {
+          "type": "json_schema",
+          "json_schema": {
+            "name": "muscle_judgment_selection",
+            "strict": true,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "evidence": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "primary": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "comparison": {
+                                  "type": "string",
+                                  "enum": [
+                                    "T4"
+                                  ]
+                                },
+                                "pattern": {
+                                  "type": "string",
+                                  "enum": [
+                                    "mixed"
+                                  ]
+                                },
+                                "weight": {
+                                  "type": "string",
+                                  "enum": [
+                                    "representative"
+                                  ]
+                                },
+                                "method": {
+                                  "type": "string",
+                                  "enum": [
+                                    "M1",
+                                    "M2"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "comparison",
+                                "pattern",
+                                "weight",
+                                "method"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "comparison": {
+                                  "type": "string",
+                                  "enum": [
+                                    "T4"
+                                  ]
+                                },
+                                "pattern": {
+                                  "type": "string",
+                                  "enum": [
+                                    "mixed"
+                                  ]
+                                },
+                                "weight": {
+                                  "type": "string",
+                                  "enum": [
+                                    "matched"
+                                  ]
+                                },
+                                "method": {
+                                  "type": "string",
+                                  "enum": [
+                                    "M1",
+                                    "M2",
+                                    "M3",
+                                    "M4"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "comparison",
+                                "pattern",
+                                "weight",
+                                "method"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "comparison": {
+                                  "type": "string",
+                                  "enum": [
+                                    "T4"
+                                  ]
+                                },
+                                "pattern": {
+                                  "type": "string",
+                                  "enum": [
+                                    "mixed"
+                                  ]
+                                },
+                                "weight": {
+                                  "type": "string",
+                                  "enum": [
+                                    "limited"
+                                  ]
+                                },
+                                "method": {
+                                  "type": "string",
+                                  "enum": [
+                                    "M1",
+                                    "M2",
+                                    "M3",
+                                    "M4"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "comparison",
+                                "pattern",
+                                "weight",
+                                "method"
+                              ],
+                              "additionalProperties": false
+                            }
+                          ]
+                        },
+                        "secondary": {
+                          "type": "array",
+                          "items": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "comparison": {
+                                    "type": "string",
+                                    "enum": [
+                                      "T2"
+                                    ]
+                                  },
+                                  "pattern": {
+                                    "type": "string",
+                                    "enum": [
+                                      "mixed"
+                                    ]
+                                  },
+                                  "weight": {
+                                    "type": "string",
+                                    "enum": [
+                                      "matched"
+                                    ]
+                                  },
+                                  "method": {
+                                    "type": "string",
+                                    "enum": [
+                                      "M1",
+                                      "M2",
+                                      "M3",
+                                      "M4"
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "comparison",
+                                  "pattern",
+                                  "weight",
+                                  "method"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "comparison": {
+                                    "type": "string",
+                                    "enum": [
+                                      "T2"
+                                    ]
+                                  },
+                                  "pattern": {
+                                    "type": "string",
+                                    "enum": [
+                                      "mixed"
+                                    ]
+                                  },
+                                  "weight": {
+                                    "type": "string",
+                                    "enum": [
+                                      "limited"
+                                    ]
+                                  },
+                                  "method": {
+                                    "type": "string",
+                                    "enum": [
+                                      "M1",
+                                      "M2",
+                                      "M3",
+                                      "M4"
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "comparison",
+                                  "pattern",
+                                  "weight",
+                                  "method"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "comparison": {
+                                    "type": "string",
+                                    "enum": [
+                                      "T5"
+                                    ]
+                                  },
+                                  "pattern": {
+                                    "type": "string",
+                                    "enum": [
+                                      "mixed"
+                                    ]
+                                  },
+                                  "weight": {
+                                    "type": "string",
+                                    "enum": [
+                                      "matched"
+                                    ]
+                                  },
+                                  "method": {
+                                    "type": "string",
+                                    "enum": [
+                                      "M1",
+                                      "M2",
+                                      "M3",
+                                      "M4"
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "comparison",
+                                  "pattern",
+                                  "weight",
+                                  "method"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "comparison": {
+                                    "type": "string",
+                                    "enum": [
+                                      "T5"
+                                    ]
+                                  },
+                                  "pattern": {
+                                    "type": "string",
+                                    "enum": [
+                                      "mixed"
+                                    ]
+                                  },
+                                  "weight": {
+                                    "type": "string",
+                                    "enum": [
+                                      "limited"
+                                    ]
+                                  },
+                                  "method": {
+                                    "type": "string",
+                                    "enum": [
+                                      "M1",
+                                      "M2",
+                                      "M3",
+                                      "M4"
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "comparison",
+                                  "pattern",
+                                  "weight",
+                                  "method"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "comparison": {
+                                    "type": "string",
+                                    "enum": [
+                                      "T3"
+                                    ]
+                                  },
+                                  "pattern": {
+                                    "type": "string",
+                                    "enum": [
+                                      "steady"
+                                    ]
+                                  },
+                                  "weight": {
+                                    "type": "string",
+                                    "enum": [
+                                      "matched"
+                                    ]
+                                  },
+                                  "method": {
+                                    "type": "string",
+                                    "enum": [
+                                      "M1",
+                                      "M2",
+                                      "M3",
+                                      "M4"
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "comparison",
+                                  "pattern",
+                                  "weight",
+                                  "method"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "comparison": {
+                                    "type": "string",
+                                    "enum": [
+                                      "T3"
+                                    ]
+                                  },
+                                  "pattern": {
+                                    "type": "string",
+                                    "enum": [
+                                      "steady"
+                                    ]
+                                  },
+                                  "weight": {
+                                    "type": "string",
+                                    "enum": [
+                                      "limited"
+                                    ]
+                                  },
+                                  "method": {
+                                    "type": "string",
+                                    "enum": [
+                                      "M1",
+                                      "M2",
+                                      "M3",
+                                      "M4"
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "comparison",
+                                  "pattern",
+                                  "weight",
+                                  "method"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "comparison": {
+                                    "type": "string",
+                                    "enum": [
+                                      "T6"
+                                    ]
+                                  },
+                                  "pattern": {
+                                    "type": "string",
+                                    "enum": [
+                                      "steady"
+                                    ]
+                                  },
+                                  "weight": {
+                                    "type": "string",
+                                    "enum": [
+                                      "matched"
+                                    ]
+                                  },
+                                  "method": {
+                                    "type": "string",
+                                    "enum": [
+                                      "M1",
+                                      "M2",
+                                      "M3",
+                                      "M4"
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "comparison",
+                                  "pattern",
+                                  "weight",
+                                  "method"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "comparison": {
+                                    "type": "string",
+                                    "enum": [
+                                      "T6"
+                                    ]
+                                  },
+                                  "pattern": {
+                                    "type": "string",
+                                    "enum": [
+                                      "steady"
+                                    ]
+                                  },
+                                  "weight": {
+                                    "type": "string",
+                                    "enum": [
+                                      "limited"
+                                    ]
+                                  },
+                                  "method": {
+                                    "type": "string",
+                                    "enum": [
+                                      "M1",
+                                      "M2",
+                                      "M3",
+                                      "M4"
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "comparison",
+                                  "pattern",
+                                  "weight",
+                                  "method"
+                                ],
+                                "additionalProperties": false
+                              }
+                            ]
+                          },
+                          "minItems": 0,
+                          "maxItems": 1
+                        },
+                        "exception": {
+                          "anyOf": [
+                            {
+                              "type": "null"
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "comparison": {
+                                  "type": "string",
+                                  "enum": [
+                                    "T1"
+                                  ]
+                                },
+                                "pattern": {
+                                  "type": "string",
+                                  "enum": [
+                                    "mixed"
+                                  ]
+                                },
+                                "weight": {
+                                  "type": "string",
+                                  "enum": [
+                                    "representative"
+                                  ]
+                                },
+                                "method": {
+                                  "type": "string",
+                                  "enum": [
+                                    "M1",
+                                    "M2"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "comparison",
+                                "pattern",
+                                "weight",
+                                "method"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "comparison": {
+                                  "type": "string",
+                                  "enum": [
+                                    "T1"
+                                  ]
+                                },
+                                "pattern": {
+                                  "type": "string",
+                                  "enum": [
+                                    "mixed"
+                                  ]
+                                },
+                                "weight": {
+                                  "type": "string",
+                                  "enum": [
+                                    "matched"
+                                  ]
+                                },
+                                "method": {
+                                  "type": "string",
+                                  "enum": [
+                                    "M1",
+                                    "M2",
+                                    "M3",
+                                    "M4"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "comparison",
+                                "pattern",
+                                "weight",
+                                "method"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "comparison": {
+                                  "type": "string",
+                                  "enum": [
+                                    "T1"
+                                  ]
+                                },
+                                "pattern": {
+                                  "type": "string",
+                                  "enum": [
+                                    "mixed"
+                                  ]
+                                },
+                                "weight": {
+                                  "type": "string",
+                                  "enum": [
+                                    "limited"
+                                  ]
+                                },
+                                "method": {
+                                  "type": "string",
+                                  "enum": [
+                                    "M1",
+                                    "M2",
+                                    "M3",
+                                    "M4"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "comparison",
+                                "pattern",
+                                "weight",
+                                "method"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "comparison": {
+                                  "type": "string",
+                                  "enum": [
+                                    "T2"
+                                  ]
+                                },
+                                "pattern": {
+                                  "type": "string",
+                                  "enum": [
+                                    "mixed"
+                                  ]
+                                },
+                                "weight": {
+                                  "type": "string",
+                                  "enum": [
+                                    "matched"
+                                  ]
+                                },
+                                "method": {
+                                  "type": "string",
+                                  "enum": [
+                                    "M1",
+                                    "M2",
+                                    "M3",
+                                    "M4"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "comparison",
+                                "pattern",
+                                "weight",
+                                "method"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "comparison": {
+                                  "type": "string",
+                                  "enum": [
+                                    "T2"
+                                  ]
+                                },
+                                "pattern": {
+                                  "type": "string",
+                                  "enum": [
+                                    "mixed"
+                                  ]
+                                },
+                                "weight": {
+                                  "type": "string",
+                                  "enum": [
+                                    "limited"
+                                  ]
+                                },
+                                "method": {
+                                  "type": "string",
+                                  "enum": [
+                                    "M1",
+                                    "M2",
+                                    "M3",
+                                    "M4"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "comparison",
+                                "pattern",
+                                "weight",
+                                "method"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "comparison": {
+                                  "type": "string",
+                                  "enum": [
+                                    "T3"
+                                  ]
+                                },
+                                "pattern": {
+                                  "type": "string",
+                                  "enum": [
+                                    "steady"
+                                  ]
+                                },
+                                "weight": {
+                                  "type": "string",
+                                  "enum": [
+                                    "matched"
+                                  ]
+                                },
+                                "method": {
+                                  "type": "string",
+                                  "enum": [
+                                    "M1",
+                                    "M2",
+                                    "M3",
+                                    "M4"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "comparison",
+                                "pattern",
+                                "weight",
+                                "method"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "comparison": {
+                                  "type": "string",
+                                  "enum": [
+                                    "T3"
+                                  ]
+                                },
+                                "pattern": {
+                                  "type": "string",
+                                  "enum": [
+                                    "steady"
+                                  ]
+                                },
+                                "weight": {
+                                  "type": "string",
+                                  "enum": [
+                                    "limited"
+                                  ]
+                                },
+                                "method": {
+                                  "type": "string",
+                                  "enum": [
+                                    "M1",
+                                    "M2",
+                                    "M3",
+                                    "M4"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "comparison",
+                                "pattern",
+                                "weight",
+                                "method"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "comparison": {
+                                  "type": "string",
+                                  "enum": [
+                                    "T4"
+                                  ]
+                                },
+                                "pattern": {
+                                  "type": "string",
+                                  "enum": [
+                                    "mixed"
+                                  ]
+                                },
+                                "weight": {
+                                  "type": "string",
+                                  "enum": [
+                                    "representative"
+                                  ]
+                                },
+                                "method": {
+                                  "type": "string",
+                                  "enum": [
+                                    "M1",
+                                    "M2"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "comparison",
+                                "pattern",
+                                "weight",
+                                "method"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "comparison": {
+                                  "type": "string",
+                                  "enum": [
+                                    "T4"
+                                  ]
+                                },
+                                "pattern": {
+                                  "type": "string",
+                                  "enum": [
+                                    "mixed"
+                                  ]
+                                },
+                                "weight": {
+                                  "type": "string",
+                                  "enum": [
+                                    "matched"
+                                  ]
+                                },
+                                "method": {
+                                  "type": "string",
+                                  "enum": [
+                                    "M1",
+                                    "M2",
+                                    "M3",
+                                    "M4"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "comparison",
+                                "pattern",
+                                "weight",
+                                "method"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "comparison": {
+                                  "type": "string",
+                                  "enum": [
+                                    "T4"
+                                  ]
+                                },
+                                "pattern": {
+                                  "type": "string",
+                                  "enum": [
+                                    "mixed"
+                                  ]
+                                },
+                                "weight": {
+                                  "type": "string",
+                                  "enum": [
+                                    "limited"
+                                  ]
+                                },
+                                "method": {
+                                  "type": "string",
+                                  "enum": [
+                                    "M1",
+                                    "M2",
+                                    "M3",
+                                    "M4"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "comparison",
+                                "pattern",
+                                "weight",
+                                "method"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "comparison": {
+                                  "type": "string",
+                                  "enum": [
+                                    "T5"
+                                  ]
+                                },
+                                "pattern": {
+                                  "type": "string",
+                                  "enum": [
+                                    "mixed"
+                                  ]
+                                },
+                                "weight": {
+                                  "type": "string",
+                                  "enum": [
+                                    "matched"
+                                  ]
+                                },
+                                "method": {
+                                  "type": "string",
+                                  "enum": [
+                                    "M1",
+                                    "M2",
+                                    "M3",
+                                    "M4"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "comparison",
+                                "pattern",
+                                "weight",
+                                "method"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "comparison": {
+                                  "type": "string",
+                                  "enum": [
+                                    "T5"
+                                  ]
+                                },
+                                "pattern": {
+                                  "type": "string",
+                                  "enum": [
+                                    "mixed"
+                                  ]
+                                },
+                                "weight": {
+                                  "type": "string",
+                                  "enum": [
+                                    "limited"
+                                  ]
+                                },
+                                "method": {
+                                  "type": "string",
+                                  "enum": [
+                                    "M1",
+                                    "M2",
+                                    "M3",
+                                    "M4"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "comparison",
+                                "pattern",
+                                "weight",
+                                "method"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "comparison": {
+                                  "type": "string",
+                                  "enum": [
+                                    "T6"
+                                  ]
+                                },
+                                "pattern": {
+                                  "type": "string",
+                                  "enum": [
+                                    "steady"
+                                  ]
+                                },
+                                "weight": {
+                                  "type": "string",
+                                  "enum": [
+                                    "matched"
+                                  ]
+                                },
+                                "method": {
+                                  "type": "string",
+                                  "enum": [
+                                    "M1",
+                                    "M2",
+                                    "M3",
+                                    "M4"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "comparison",
+                                "pattern",
+                                "weight",
+                                "method"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "comparison": {
+                                  "type": "string",
+                                  "enum": [
+                                    "T6"
+                                  ]
+                                },
+                                "pattern": {
+                                  "type": "string",
+                                  "enum": [
+                                    "steady"
+                                  ]
+                                },
+                                "weight": {
+                                  "type": "string",
+                                  "enum": [
+                                    "limited"
+                                  ]
+                                },
+                                "method": {
+                                  "type": "string",
+                                  "enum": [
+                                    "M1",
+                                    "M2",
+                                    "M3",
+                                    "M4"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "comparison",
+                                "pattern",
+                                "weight",
+                                "method"
+                              ],
+                              "additionalProperties": false
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "primary",
+                        "secondary",
+                        "exception"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "primary": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "comparison": {
+                                  "type": "string",
+                                  "enum": [
+                                    "T5"
+                                  ]
+                                },
+                                "pattern": {
+                                  "type": "string",
+                                  "enum": [
+                                    "mixed"
+                                  ]
+                                },
+                                "weight": {
+                                  "type": "string",
+                                  "enum": [
+                                    "matched"
+                                  ]
+                                },
+                                "method": {
+                                  "type": "string",
+                                  "enum": [
+                                    "M1",
+                                    "M2",
+                                    "M3",
+                                    "M4"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "comparison",
+                                "pattern",
+                                "weight",
+                                "method"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "comparison": {
+                                  "type": "string",
+                                  "enum": [
+                                    "T5"
+                                  ]
+                                },
+                                "pattern": {
+                                  "type": "string",
+                                  "enum": [
+                                    "mixed"
+                                  ]
+                                },
+                                "weight": {
+                                  "type": "string",
+                                  "enum": [
+                                    "limited"
+                                  ]
+                                },
+                                "method": {
+                                  "type": "string",
+                                  "enum": [
+                                    "M1",
+                                    "M2",
+                                    "M3",
+                                    "M4"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "comparison",
+                                "pattern",
+                                "weight",
+                                "method"
+                              ],
+                              "additionalProperties": false
+                            }
+                          ]
+                        },
+                        "secondary": {
+                          "type": "array",
+                          "items": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "comparison": {
+                                    "type": "string",
+                                    "enum": [
+                                      "T1"
+                                    ]
+                                  },
+                                  "pattern": {
+                                    "type": "string",
+                                    "enum": [
+                                      "mixed"
+                                    ]
+                                  },
+                                  "weight": {
+                                    "type": "string",
+                                    "enum": [
+                                      "representative"
+                                    ]
+                                  },
+                                  "method": {
+                                    "type": "string",
+                                    "enum": [
+                                      "M1",
+                                      "M2"
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "comparison",
+                                  "pattern",
+                                  "weight",
+                                  "method"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "comparison": {
+                                    "type": "string",
+                                    "enum": [
+                                      "T1"
+                                    ]
+                                  },
+                                  "pattern": {
+                                    "type": "string",
+                                    "enum": [
+                                      "mixed"
+                                    ]
+                                  },
+                                  "weight": {
+                                    "type": "string",
+                                    "enum": [
+                                      "matched"
+                                    ]
+                                  },
+                                  "method": {
+                                    "type": "string",
+                                    "enum": [
+                                      "M1",
+                                      "M2",
+                                      "M3",
+                                      "M4"
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "comparison",
+                                  "pattern",
+                                  "weight",
+                                  "method"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "comparison": {
+                                    "type": "string",
+                                    "enum": [
+                                      "T1"
+                                    ]
+                                  },
+                                  "pattern": {
+                                    "type": "string",
+                                    "enum": [
+                                      "mixed"
+                                    ]
+                                  },
+                                  "weight": {
+                                    "type": "string",
+                                    "enum": [
+                                      "limited"
+                                    ]
+                                  },
+                                  "method": {
+                                    "type": "string",
+                                    "enum": [
+                                      "M1",
+                                      "M2",
+                                      "M3",
+                                      "M4"
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "comparison",
+                                  "pattern",
+                                  "weight",
+                                  "method"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "comparison": {
+                                    "type": "string",
+                                    "enum": [
+                                      "T4"
+                                    ]
+                                  },
+                                  "pattern": {
+                                    "type": "string",
+                                    "enum": [
+                                      "mixed"
+                                    ]
+                                  },
+                                  "weight": {
+                                    "type": "string",
+                                    "enum": [
+                                      "representative"
+                                    ]
+                                  },
+                                  "method": {
+                                    "type": "string",
+                                    "enum": [
+                                      "M1",
+                                      "M2"
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "comparison",
+                                  "pattern",
+                                  "weight",
+                                  "method"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "comparison": {
+                                    "type": "string",
+                                    "enum": [
+                                      "T4"
+                                    ]
+                                  },
+                                  "pattern": {
+                                    "type": "string",
+                                    "enum": [
+                                      "mixed"
+                                    ]
+                                  },
+                                  "weight": {
+                                    "type": "string",
+                                    "enum": [
+                                      "matched"
+                                    ]
+                                  },
+                                  "method": {
+                                    "type": "string",
+                                    "enum": [
+                                      "M1",
+                                      "M2",
+                                      "M3",
+                                      "M4"
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "comparison",
+                                  "pattern",
+                                  "weight",
+                                  "method"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "comparison": {
+                                    "type": "string",
+                                    "enum": [
+                                      "T4"
+                                    ]
+                                  },
+                                  "pattern": {
+                                    "type": "string",
+                                    "enum": [
+                                      "mixed"
+                                    ]
+                                  },
+                                  "weight": {
+                                    "type": "string",
+                                    "enum": [
+                                      "limited"
+                                    ]
+                                  },
+                                  "method": {
+                                    "type": "string",
+                                    "enum": [
+                                      "M1",
+                                      "M2",
+                                      "M3",
+                                      "M4"
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "comparison",
+                                  "pattern",
+                                  "weight",
+                                  "method"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "comparison": {
+                                    "type": "string",
+                                    "enum": [
+                                      "T3"
+                                    ]
+                                  },
+                                  "pattern": {
+                                    "type": "string",
+                                    "enum": [
+                                      "steady"
+                                    ]
+                                  },
+                                  "weight": {
+                                    "type": "string",
+                                    "enum": [
+                                      "matched"
+                                    ]
+                                  },
+                                  "method": {
+                                    "type": "string",
+                                    "enum": [
+                                      "M1",
+                                      "M2",
+                                      "M3",
+                                      "M4"
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "comparison",
+                                  "pattern",
+                                  "weight",
+                                  "method"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "comparison": {
+                                    "type": "string",
+                                    "enum": [
+                                      "T3"
+                                    ]
+                                  },
+                                  "pattern": {
+                                    "type": "string",
+                                    "enum": [
+                                      "steady"
+                                    ]
+                                  },
+                                  "weight": {
+                                    "type": "string",
+                                    "enum": [
+                                      "limited"
+                                    ]
+                                  },
+                                  "method": {
+                                    "type": "string",
+                                    "enum": [
+                                      "M1",
+                                      "M2",
+                                      "M3",
+                                      "M4"
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "comparison",
+                                  "pattern",
+                                  "weight",
+                                  "method"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "comparison": {
+                                    "type": "string",
+                                    "enum": [
+                                      "T6"
+                                    ]
+                                  },
+                                  "pattern": {
+                                    "type": "string",
+                                    "enum": [
+                                      "steady"
+                                    ]
+                                  },
+                                  "weight": {
+                                    "type": "string",
+                                    "enum": [
+                                      "matched"
+                                    ]
+                                  },
+                                  "method": {
+                                    "type": "string",
+                                    "enum": [
+                                      "M1",
+                                      "M2",
+                                      "M3",
+                                      "M4"
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "comparison",
+                                  "pattern",
+                                  "weight",
+                                  "method"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "comparison": {
+                                    "type": "string",
+                                    "enum": [
+                                      "T6"
+                                    ]
+                                  },
+                                  "pattern": {
+                                    "type": "string",
+                                    "enum": [
+                                      "steady"
+                                    ]
+                                  },
+                                  "weight": {
+                                    "type": "string",
+                                    "enum": [
+                                      "limited"
+                                    ]
+                                  },
+                                  "method": {
+                                    "type": "string",
+                                    "enum": [
+                                      "M1",
+                                      "M2",
+                                      "M3",
+                                      "M4"
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "comparison",
+                                  "pattern",
+                                  "weight",
+                                  "method"
+                                ],
+                                "additionalProperties": false
+                              }
+                            ]
+                          },
+                          "minItems": 0,
+                          "maxItems": 1
+                        },
+                        "exception": {
+                          "anyOf": [
+                            {
+                              "type": "null"
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "comparison": {
+                                  "type": "string",
+                                  "enum": [
+                                    "T1"
+                                  ]
+                                },
+                                "pattern": {
+                                  "type": "string",
+                                  "enum": [
+                                    "mixed"
+                                  ]
+                                },
+                                "weight": {
+                                  "type": "string",
+                                  "enum": [
+                                    "representative"
+                                  ]
+                                },
+                                "method": {
+                                  "type": "string",
+                                  "enum": [
+                                    "M1",
+                                    "M2"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "comparison",
+                                "pattern",
+                                "weight",
+                                "method"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "comparison": {
+                                  "type": "string",
+                                  "enum": [
+                                    "T1"
+                                  ]
+                                },
+                                "pattern": {
+                                  "type": "string",
+                                  "enum": [
+                                    "mixed"
+                                  ]
+                                },
+                                "weight": {
+                                  "type": "string",
+                                  "enum": [
+                                    "matched"
+                                  ]
+                                },
+                                "method": {
+                                  "type": "string",
+                                  "enum": [
+                                    "M1",
+                                    "M2",
+                                    "M3",
+                                    "M4"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "comparison",
+                                "pattern",
+                                "weight",
+                                "method"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "comparison": {
+                                  "type": "string",
+                                  "enum": [
+                                    "T1"
+                                  ]
+                                },
+                                "pattern": {
+                                  "type": "string",
+                                  "enum": [
+                                    "mixed"
+                                  ]
+                                },
+                                "weight": {
+                                  "type": "string",
+                                  "enum": [
+                                    "limited"
+                                  ]
+                                },
+                                "method": {
+                                  "type": "string",
+                                  "enum": [
+                                    "M1",
+                                    "M2",
+                                    "M3",
+                                    "M4"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "comparison",
+                                "pattern",
+                                "weight",
+                                "method"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "comparison": {
+                                  "type": "string",
+                                  "enum": [
+                                    "T2"
+                                  ]
+                                },
+                                "pattern": {
+                                  "type": "string",
+                                  "enum": [
+                                    "mixed"
+                                  ]
+                                },
+                                "weight": {
+                                  "type": "string",
+                                  "enum": [
+                                    "matched"
+                                  ]
+                                },
+                                "method": {
+                                  "type": "string",
+                                  "enum": [
+                                    "M1",
+                                    "M2",
+                                    "M3",
+                                    "M4"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "comparison",
+                                "pattern",
+                                "weight",
+                                "method"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "comparison": {
+                                  "type": "string",
+                                  "enum": [
+                                    "T2"
+                                  ]
+                                },
+                                "pattern": {
+                                  "type": "string",
+                                  "enum": [
+                                    "mixed"
+                                  ]
+                                },
+                                "weight": {
+                                  "type": "string",
+                                  "enum": [
+                                    "limited"
+                                  ]
+                                },
+                                "method": {
+                                  "type": "string",
+                                  "enum": [
+                                    "M1",
+                                    "M2",
+                                    "M3",
+                                    "M4"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "comparison",
+                                "pattern",
+                                "weight",
+                                "method"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "comparison": {
+                                  "type": "string",
+                                  "enum": [
+                                    "T3"
+                                  ]
+                                },
+                                "pattern": {
+                                  "type": "string",
+                                  "enum": [
+                                    "steady"
+                                  ]
+                                },
+                                "weight": {
+                                  "type": "string",
+                                  "enum": [
+                                    "matched"
+                                  ]
+                                },
+                                "method": {
+                                  "type": "string",
+                                  "enum": [
+                                    "M1",
+                                    "M2",
+                                    "M3",
+                                    "M4"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "comparison",
+                                "pattern",
+                                "weight",
+                                "method"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "comparison": {
+                                  "type": "string",
+                                  "enum": [
+                                    "T3"
+                                  ]
+                                },
+                                "pattern": {
+                                  "type": "string",
+                                  "enum": [
+                                    "steady"
+                                  ]
+                                },
+                                "weight": {
+                                  "type": "string",
+                                  "enum": [
+                                    "limited"
+                                  ]
+                                },
+                                "method": {
+                                  "type": "string",
+                                  "enum": [
+                                    "M1",
+                                    "M2",
+                                    "M3",
+                                    "M4"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "comparison",
+                                "pattern",
+                                "weight",
+                                "method"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "comparison": {
+                                  "type": "string",
+                                  "enum": [
+                                    "T4"
+                                  ]
+                                },
+                                "pattern": {
+                                  "type": "string",
+                                  "enum": [
+                                    "mixed"
+                                  ]
+                                },
+                                "weight": {
+                                  "type": "string",
+                                  "enum": [
+                                    "representative"
+                                  ]
+                                },
+                                "method": {
+                                  "type": "string",
+                                  "enum": [
+                                    "M1",
+                                    "M2"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "comparison",
+                                "pattern",
+                                "weight",
+                                "method"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "comparison": {
+                                  "type": "string",
+                                  "enum": [
+                                    "T4"
+                                  ]
+                                },
+                                "pattern": {
+                                  "type": "string",
+                                  "enum": [
+                                    "mixed"
+                                  ]
+                                },
+                                "weight": {
+                                  "type": "string",
+                                  "enum": [
+                                    "matched"
+                                  ]
+                                },
+                                "method": {
+                                  "type": "string",
+                                  "enum": [
+                                    "M1",
+                                    "M2",
+                                    "M3",
+                                    "M4"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "comparison",
+                                "pattern",
+                                "weight",
+                                "method"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "comparison": {
+                                  "type": "string",
+                                  "enum": [
+                                    "T4"
+                                  ]
+                                },
+                                "pattern": {
+                                  "type": "string",
+                                  "enum": [
+                                    "mixed"
+                                  ]
+                                },
+                                "weight": {
+                                  "type": "string",
+                                  "enum": [
+                                    "limited"
+                                  ]
+                                },
+                                "method": {
+                                  "type": "string",
+                                  "enum": [
+                                    "M1",
+                                    "M2",
+                                    "M3",
+                                    "M4"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "comparison",
+                                "pattern",
+                                "weight",
+                                "method"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "comparison": {
+                                  "type": "string",
+                                  "enum": [
+                                    "T5"
+                                  ]
+                                },
+                                "pattern": {
+                                  "type": "string",
+                                  "enum": [
+                                    "mixed"
+                                  ]
+                                },
+                                "weight": {
+                                  "type": "string",
+                                  "enum": [
+                                    "matched"
+                                  ]
+                                },
+                                "method": {
+                                  "type": "string",
+                                  "enum": [
+                                    "M1",
+                                    "M2",
+                                    "M3",
+                                    "M4"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "comparison",
+                                "pattern",
+                                "weight",
+                                "method"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "comparison": {
+                                  "type": "string",
+                                  "enum": [
+                                    "T5"
+                                  ]
+                                },
+                                "pattern": {
+                                  "type": "string",
+                                  "enum": [
+                                    "mixed"
+                                  ]
+                                },
+                                "weight": {
+                                  "type": "string",
+                                  "enum": [
+                                    "limited"
+                                  ]
+                                },
+                                "method": {
+                                  "type": "string",
+                                  "enum": [
+                                    "M1",
+                                    "M2",
+                                    "M3",
+                                    "M4"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "comparison",
+                                "pattern",
+                                "weight",
+                                "method"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "comparison": {
+                                  "type": "string",
+                                  "enum": [
+                                    "T6"
+                                  ]
+                                },
+                                "pattern": {
+                                  "type": "string",
+                                  "enum": [
+                                    "steady"
+                                  ]
+                                },
+                                "weight": {
+                                  "type": "string",
+                                  "enum": [
+                                    "matched"
+                                  ]
+                                },
+                                "method": {
+                                  "type": "string",
+                                  "enum": [
+                                    "M1",
+                                    "M2",
+                                    "M3",
+                                    "M4"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "comparison",
+                                "pattern",
+                                "weight",
+                                "method"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "comparison": {
+                                  "type": "string",
+                                  "enum": [
+                                    "T6"
+                                  ]
+                                },
+                                "pattern": {
+                                  "type": "string",
+                                  "enum": [
+                                    "steady"
+                                  ]
+                                },
+                                "weight": {
+                                  "type": "string",
+                                  "enum": [
+                                    "limited"
+                                  ]
+                                },
+                                "method": {
+                                  "type": "string",
+                                  "enum": [
+                                    "M1",
+                                    "M2",
+                                    "M3",
+                                    "M4"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "comparison",
+                                "pattern",
+                                "weight",
+                                "method"
+                              ],
+                              "additionalProperties": false
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "primary",
+                        "secondary",
+                        "exception"
+                      ],
+                      "additionalProperties": false
+                    }
+                  ]
+                },
+                "body_explanation": {
+                  "type": "string",
+                  "enum": [
+                    "H1"
+                  ]
+                },
+                "direction": {
+                  "type": "string",
+                  "enum": [
+                    "improving",
+                    "stable",
+                    "declining",
+                    "indeterminate"
+                  ]
+                },
+                "confidence": {
+                  "type": "string",
+                  "enum": [
+                    "limited",
+                    "moderate",
+                    "strong"
+                  ]
+                },
+                "judgment_scope": {
+                  "type": "string",
+                  "enum": [
+                    "target_tasks",
+                    "single_action",
+                    "insufficient"
+                  ]
+                },
+                "recent": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "P22",
+                      "P23"
+                    ]
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
+                },
+                "transition": {
+                  "anyOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "points": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "enum": [
+                              "P7",
+                              "P16",
+                              "P22"
+                            ]
+                          },
+                          "minItems": 3,
+                          "maxItems": 3
+                        },
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "peak"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "points",
+                        "kind"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "points": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "enum": [
+                              "P8",
+                              "P17",
+                              "P23"
+                            ]
+                          },
+                          "minItems": 3,
+                          "maxItems": 3
+                        },
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "peak"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "points",
+                        "kind"
+                      ],
+                      "additionalProperties": false
+                    }
+                  ]
+                },
+                "change": {
+                  "type": "null"
+                },
+                "sensitivity": {
+                  "type": "string",
+                  "enum": [
+                    "T1",
+                    "T2",
+                    "T3",
+                    "T4",
+                    "T5",
+                    "T6"
+                  ]
+                },
+                "observe": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "choice": {
+                          "type": "string",
+                          "enum": [
+                            "V2",
+                            "V3"
+                          ]
+                        },
+                        "alternative": {
+                          "anyOf": [
+                            {
+                              "type": "null"
+                            },
+                            {
+                              "type": "string",
+                              "enum": [
+                                "V5",
+                                "V6"
+                              ]
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "choice",
+                        "alternative"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "choice": {
+                          "type": "string",
+                          "enum": [
+                            "V5",
+                            "V6"
+                          ]
+                        },
+                        "alternative": {
+                          "anyOf": [
+                            {
+                              "type": "null"
+                            },
+                            {
+                              "type": "string",
+                              "enum": [
+                                "V2",
+                                "V3"
+                              ]
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "choice",
+                        "alternative"
+                      ],
+                      "additionalProperties": false
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "evidence",
+                "body_explanation",
+                "direction",
+                "confidence",
+                "judgment_scope",
+                "recent",
+                "transition",
+                "change",
+                "sensitivity",
+                "observe"
+              ],
+              "additionalProperties": false,
+              "allOf": [
+                {
+                  "anyOf": [
+                    {
+                      "properties": {
+                        "direction": {
+                          "type": "string",
+                          "enum": [
+                            "indeterminate"
+                          ]
+                        },
+                        "judgment_scope": {
+                          "type": "string",
+                          "enum": [
+                            "single_action"
+                          ]
+                        },
+                        "confidence": {
+                          "type": "string",
+                          "enum": [
+                            "limited",
+                            "moderate"
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "properties": {
+                        "direction": {
+                          "type": "string",
+                          "enum": [
+                            "indeterminate"
+                          ]
+                        },
+                        "judgment_scope": {
+                          "type": "string",
+                          "enum": [
+                            "target_tasks"
+                          ]
+                        },
+                        "confidence": {
+                          "type": "string",
+                          "enum": [
+                            "limited",
+                            "moderate"
+                          ]
+                        },
+                        "evidence": {
+                          "properties": {
+                            "secondary": {
+                              "minItems": 1
+                            }
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "properties": {
+                        "direction": {
+                          "type": "string",
+                          "enum": [
+                            "indeterminate"
+                          ]
+                        },
+                        "judgment_scope": {
+                          "type": "string",
+                          "enum": [
+                            "insufficient"
+                          ]
+                        },
+                        "confidence": {
+                          "type": "string",
+                          "enum": [
+                            "limited",
+                            "moderate"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        "max_tokens": 1600
+      },
+      "wire_bytes": 53553,
+      "response_text": "{\"evidence\": {\"primary\": {\"comparison\": \"T4\", \"pattern\": \"mixed\", \"weight\": \"representative\", \"method\": \"M1\"}, \"secondary\": [{\"comparison\": \"T2\", \"pattern\": \"mixed\", \"weight\": \"matched\", \"method\": \"M1\"}], \"exception\": null}, \"recent\": [\"P22\", \"P23\"], \"transition\": {\"points\": [\"P7\", \"P16\", \"P22\"], \"kind\": \"peak\"}, \"change\": null, \"sensitivity\": \"T4\", \"direction\": \"indeterminate\", \"confidence\": \"moderate\", \"observe\": {\"choice\": \"V2\", \"alternative\": \"V5\"}, \"body_explanation\": \"H1\", \"judgment_scope\": \"target_tasks\"}",
+      "response_chars": 517,
+      "response_sha256": "e4b44c117c185cbc883a1992217cbad62f2c4f793b731ab83fa2a53b939836eb",
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 1
+      },
+      "seconds": 5.005,
+      "finished_at": "2026-12-11T05:49:09.444612+00:00"
+    }
+  ],
+  "actual_call_count": 1,
+  "fact_first_and_frozen_reads_pass": true,
+  "finished_at": "2026-12-11T05:49:13.094516+00:00",
+  "source_tree_sha256_after": "0a2674f2de931c1bce322d028f2cb3333c9aa7694ab4d8d90e8a52969052a84f",
+  "source_tree_unchanged_during_run": true,
+  "ui_source_hashes_after": {
+    ".streamlit/config.toml": "a4049f373fb91f9ec623edab42b2723d78162033c5b91deb01ef121f5604853a",
+    "app.py": "4f0b539c79fe81711f88f01f3472bde624e219102625a91ef0ee43a1d29dd2a8",
+    "pyproject.toml": "61f7694e44f54721cf784ccdad629fb9cac1b5c5143f0efe61d7369ce44107ab",
+    "src/healthzip/ui/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "src/healthzip/ui/action_page.py": "17ca8d641a8c3f405d16237e8b6f4c3c3346c80d9904278c217871bc1b2cddd3",
+    "src/healthzip/ui/analysis_page.py": "cff10c987f0c5ad7e1da823632bfca422634420f85e05d62e552b3c5be4dbae5",
+    "src/healthzip/ui/assets/FONTS.md": "4ee702694ad986e0e1cbaefb394a2afb58508b5b7437d1af3ea83f7be9e4aa80",
+    "src/healthzip/ui/assets/fonts/fraunces-OFL.txt": "bdf4c22802eaf804f998195871c6b8938aac2ac14b2d78a8bd66a6f1eced833b",
+    "src/healthzip/ui/assets/fonts/fraunces-italic-latin.woff2": "066710ce7ed235a339d3d6cdcc8b55c0bea5632232662d83aacea25852108271",
+    "src/healthzip/ui/assets/fonts/fraunces-latin.woff2": "7234ed860a9cc83045413c4faee63c960a8f2d1917adcf728119307d56e0d783",
+    "src/healthzip/ui/assets/fonts/inter-OFL.txt": "5b9321a4298cfeb6b34354164a1c3afc3db114569984c502b9b35d988fd58c57",
+    "src/healthzip/ui/assets/fonts/inter-latin.woff2": "3100e775e8616cd2611beecfa23a4263d7037586789b43f035236a2e6fbd4c62",
+    "src/healthzip/ui/assets/fonts/licenses.json": "c22a29d774d9c0edea74dc1795012bd3577ec7b7ed8ccc1a0a6c9fa254bf29f6",
+    "src/healthzip/ui/assets/fonts/noto-serif-sc.woff2": "65bf92056706c044767c7d6d18a822f761b234cec79c74a559e3f440950b0bc2",
+    "src/healthzip/ui/assets/fonts/notoserifsc-OFL.txt": "5e0da210fb04058a8c0087985d2d456b931c2579811a49655721d3cf0c36b6d6",
+    "src/healthzip/ui/assets/fonts/sources.json": "729d2f923747a1dfcaeb3d399c8994656e8ffe49205595b7a94b4cbc1f862ae9",
+    "src/healthzip/ui/assets/index.html": "da9d4a2e366a40305f36e619e911bd117e2f7925a7f63401190e0c27ce248259",
+    "src/healthzip/ui/assets/overview-meadow-source.json": "caed85a7d925ce190497905ff1d5e57692e77868a9c7a460496c6a6076d3f589",
+    "src/healthzip/ui/assets/overview-meadow.jpg": "115861f2996c4b02401af4ba978e55219a9015671d994eb55aa3a27cf6c027e5",
+    "src/healthzip/ui/assets/overview.css": "d071ad719f621c9ecbb9a130a18ae1335158c9d30f0bdb03e254a7a28b9a8253",
+    "src/healthzip/ui/assets/theme.css": "d8a0bdf6106ac778538eedf1e4a32af8026b9c52435125a913d6f431f9fd64e4",
+    "src/healthzip/ui/basic_profile.py": "d5580e4cdc29523c4304efaf84de07911ea3103b67a24c6f181af9b14f88d8b5",
+    "src/healthzip/ui/body_pages.py": "e2073a47bd59da6656e9bf67a3f64b8915034035f55c01548e4b1191cbe02771",
+    "src/healthzip/ui/body_workspace.py": "0efeb4a93ecf927a554c89b34430be9cf191254b3878b3eec725a43ce43642cb",
+    "src/healthzip/ui/current_training.py": "05405207b26d10df4d365d0702f460b0975eb68749c3177f4ffdc8553b150036",
+    "src/healthzip/ui/followup_report.py": "5a4af4bff43e9072162718131b0d84e241633aa58350cbdaa660c669110b3707",
+    "src/healthzip/ui/health_comparison.py": "764828379c5deb21b9146f7c3b0f2b546c2b5956317bb09ebde995576e514014",
+    "src/healthzip/ui/health_explanation.py": "3668d07229597b4c1ebbc76af5461ae8fe652c87a40740bd56c266b69cfee72f",
+    "src/healthzip/ui/joint_health.py": "e8fe7a414a86fd25638db59b95d1ef5f1c3ba0b7046da321b8a153a14c9ac7bb",
+    "src/healthzip/ui/knowledge_page.py": "c5d09fc767c2d972460e888ae086d47b656a34f3c43907e106ad88127984dcb7",
+    "src/healthzip/ui/metric_evidence.py": "da5ccdc7dbd5708915dcb86e6b62f0b61c13ea7e53688ffe678672bf52589da0",
+    "src/healthzip/ui/muscle_judgment.py": "8bad5e5491fb8bb6ccf4131e0e469c00feea67f0fa8b9490772b8948ff5fd28a",
+    "src/healthzip/ui/navigation.py": "7e637ffcc105be7357ee9a7a1d7bf281f47d7315c94911a12f93ee8a5d62fb8a",
+    "src/healthzip/ui/overview.py": "5127de9c07d9bd1b562c0935b1abac14a1773d89241bc9c09b6049cef74e32d1",
+    "src/healthzip/ui/phase4_report.py": "5ca593dc8037eace759dac3a8e2a7b5deff2e1780899808d975d78fe6a96058c",
+    "src/healthzip/ui/preferences.py": "34ec5c9414dba333a383f24d4edc98adee93c92ee93a097e1c16b003f41e1f1b",
+    "src/healthzip/ui/question_page.py": "dd7cd7b10dad71c48b14ff152ae021cb72bdbf8d01c99f23fbeea61869cd4f34",
+    "src/healthzip/ui/recommendation_page.py": "4123926972ca6d5ab074f2dc16a5343b52077dd0f1087731bd005bafcc36cdbd",
+    "src/healthzip/ui/reference_selection.py": "e5a59905b3aac8b36e441de98e5eddf8ccd779ec5bdc16aed68e2e28233ca645",
+    "src/healthzip/ui/report_jobs.py": "fd009abe926d016d33656fb575d19b5098397a5bdc032b0ea1539c9670413222",
+    "src/healthzip/ui/report_observations.py": "0a975653bac3db53c4f2e02348030f4901c7b16aa94acd6f78bf940e31395c14",
+    "src/healthzip/ui/review_page.py": "cf5ac1fa7710669bf0a51677802ca74bc15b25495e5c90285ce15894b334b392",
+    "src/healthzip/ui/sequence_review.py": "c10b291be359a4ce78982f84a7e62078c4ed4544d566880a9f5b91cbd8bc191f",
+    "src/healthzip/ui/settings_page.py": "2e73ff2c8745bacdeeab792a3a1dd7e8266d01ee9d3af20244f69f859801f898",
+    "src/healthzip/ui/sleep_selection.py": "bb251a6a613b5e5f9ba2b75be2b1e1ea017097a5ba430d1356466fac9f27b406",
+    "src/healthzip/ui/source_observations.py": "5c5515edd5a0e13105182f9d056604f943a880a52e77b029c734e4b5649c3d2e",
+    "src/healthzip/ui/strength_component/README.md": "3d24124053abdb3e30e24acab4cf51ee2699e2e96a04fcb7c05db260217f7698",
+    "src/healthzip/ui/strength_component/fonts/fraunces-OFL.txt": "bdf4c22802eaf804f998195871c6b8938aac2ac14b2d78a8bd66a6f1eced833b",
+    "src/healthzip/ui/strength_component/fonts/fraunces-italic-latin.woff2": "066710ce7ed235a339d3d6cdcc8b55c0bea5632232662d83aacea25852108271",
+    "src/healthzip/ui/strength_component/fonts/fraunces-latin.woff2": "7234ed860a9cc83045413c4faee63c960a8f2d1917adcf728119307d56e0d783",
+    "src/healthzip/ui/strength_component/fonts/inter-OFL.txt": "5b9321a4298cfeb6b34354164a1c3afc3db114569984c502b9b35d988fd58c57",
+    "src/healthzip/ui/strength_component/fonts/inter-latin.woff2": "3100e775e8616cd2611beecfa23a4263d7037586789b43f035236a2e6fbd4c62",
+    "src/healthzip/ui/strength_component/fonts/noto-serif-sc.woff2": "65bf92056706c044767c7d6d18a822f761b234cec79c74a559e3f440950b0bc2",
+    "src/healthzip/ui/strength_component/fonts/notoserifsc-OFL.txt": "5e0da210fb04058a8c0087985d2d456b931c2579811a49655721d3cf0c36b6d6",
+    "src/healthzip/ui/strength_component/index.html": "b4e9515b8adda09488b57571dab44d5ee8b1aed8515bcaafeb099b31efe304b3",
+    "src/healthzip/ui/strength_component/workbench.css": "dc6fcc813a7f3ecca51b165f04fef70ddecbf4bbd6677334395fcf7fe9be587a",
+    "src/healthzip/ui/strength_component/workbench.js": "ecae198853b8eec788ad7c9baaed6c99657713e8ab840fde5f0545217debae62",
+    "src/healthzip/ui/theme.py": "16d6d91f0ed0499d74001c8ed451dc10f97c4a3228a7a8ac69cfb6b80be18001",
+    "src/healthzip/ui/topic_sources.py": "20c775421a7a7d0b5e8b9ea18a5d77c38e2efa089f5fd8b6722c2ba4a5b019a8",
+    "src/healthzip/ui/training_bridge.py": "5cc3da6b86a96aca9e5d5b051b559adb2eb9b124440ca2a3d5a4623ee7db0196",
+    "src/healthzip/ui/training_page.py": "b7703b2eb9980319fe9cf703066628dfe78d98d39bf49af27767645477837cc2",
+    "src/healthzip/ui/training_workbench.py": "dd3967baab6c9da73f8bd2754dc50937b71850c31cb5099b89330abb00b0a821",
+    "src/healthzip/ui/workflow_page.py": "86a59d318067607aa1b76c4420d5e3bdac59b3624ba02a852a37a6f24aad25e3",
+    "src/healthzip/ui/workout_page.py": "084fd883f562eb1ce1deb5ac7ffa3ede89eb86f62878403714cdc64886a49103",
+    "src/healthzip/ui/workspace_summary.py": "41d3c8902c877f73224edc8b08b01c4f3301153fd7b35626dc66d09a89101922"
+  },
+  "ui_source_unchanged_during_run": true,
+  "simulation_only": true,
+  "verification_kind": "software-controlled-not-real-model"
+}

@@ -1,0 +1,44 @@
+........................................................................ [ 23%]
+........................................................................ [ 47%]
+........................................................................ [ 71%]
+.............................F.......................................... [ 95%]
+..............                                                           [100%]
+=================================== FAILURES ===================================
+_____ test_compact_sample_verifies_real_saved_reading_and_retains_no_view ______
+
+saved = (PosixPath('<local-synthetic-path>': 'muscle-target-registry-1.1.0', ...}, 'current_claim_refs': [], 'cutoff_time': '2026-11-29T23:00:00+08:00', ...})
+
+    def test_compact_sample_verifies_real_saved_reading_and_retains_no_view(saved):
+        database, report, _ = saved
+        with closing(Repository(database)) as repo:
+>           sample, response = verify_reading(repo, report)
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/integration/test_product_repair_backend_benchmark.py:29: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+repo = <healthzip.db.repository.Repository object at 0xfffefeab3a90>
+report = {'analysis_run_id': '21e954796253e57a89f78188aec13f87b7c24a6f7e145412a9d8bf2acc621eef', 'calendar_facts': {'cutoff_tim...sion': 'muscle-target-registry-1.1.0', ...}, 'current_claim_refs': [], 'cutoff_time': '2026-11-29T23:00:00+08:00', ...}
+expected_id = None
+
+    def verify_reading(repo, report, *, expected_id=None):
+        """Check actual frozen SQL bytes and every field of the returned reading."""
+        identity = report["report_id"]
+        assert expected_id is None or identity == expected_id
+        saved = repo.one("SELECT payload_json,markdown FROM joint_period_report WHERE report_id=?", (identity,))
+        assert saved and saved[1] and saved[1] == report["markdown"]
+        payload = json.loads(saved[0])
+        stored = repo.one("SELECT payload_json FROM report_content_object WHERE object_id=? AND user_id='local'",
+                          (payload["reading_ref"],))
+        assert stored, "actual frozen reading object must exist"
+        reading = json.loads(stored[0])
+        metadata = {key: value for key, value in payload.items()
+                    if key not in {"storage_format", "content_ref", "reading_ref", "content_decoder"}}
+>       assert report == {**reading, **metadata, "markdown": saved[1]}, "returned reading must exactly match frozen SQL content and metadata"
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: returned reading must exactly match frozen SQL content and metadata
+
+tools/product_repair_backend_benchmark.py:99: AssertionError
+=========================== short test summary info ============================
+FAILED tests/integration/test_product_repair_backend_benchmark.py::test_compact_sample_verifies_real_saved_reading_and_retains_no_view
+1 failed, 301 passed in 117.95s (0:01:57)

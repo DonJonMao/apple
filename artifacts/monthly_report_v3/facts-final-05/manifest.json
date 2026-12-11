@@ -1,0 +1,480 @@
+{
+  "version": "monthly-report-v3-fixture-1",
+  "synthetic_only": true,
+  "mode": "facts",
+  "batch": 1,
+  "started_at": "2026-12-11T05:02:07.759006+00:00",
+  "code_commit": "486851f1c38a95cc5fc14d9a47770aea4c43d17d",
+  "tracked_worktree": " artifacts/monthly_report_v3/README.md              |   12 +-\n artifacts/monthly_report_v3/delivery-manifest.json | 4334 +++++++++++++++++++-\n docs/monthly_report_v3.md                          |   29 +-\n src/healthzip/ai/client.py                         |   23 +-\n src/healthzip/ai/muscle_judgment.py                |    2 +-\n src/healthzip/ai/muscle_selection_input.py         |   63 +\n src/healthzip/analytics/body_questions.py          |   17 +-\n src/healthzip/analytics/muscle_judgment.py         |    2 +-\n src/healthzip/analytics/report_observations.py     |    7 +-\n src/healthzip/analytics/sleep_strength.py          |   18 +-\n src/healthzip/training/ontology.py                 |    4 +-\n src/healthzip/training/service.py                  |    3 +-\n src/healthzip/training/session_review.py           |    4 +-\n src/healthzip/ui/report_observations.py            |    7 +-\n src/healthzip/workflows/calendar_facts.py          |    2 +-\n src/healthzip/workflows/multi_period.py            |    2 +-\n src/healthzip/workflows/observation_followup.py    |   49 +-\n src/healthzip/workflows/period_report.py           |    7 +-\n src/healthzip/workflows/report_multi_storage.py    |   50 +-\n src/healthzip/workflows/report_objects.py          |   15 +-\n src/healthzip/workflows/report_reading.py          |    5 +\n .../test_monthly_observation_boundaries.py         |   40 +\n .../test_monthly_observation_summary.py            |   32 +\n .../test_v171_report_multi_storage_review.py       |   32 +\n tests/muscle_judgment_browser_trace.py             |   18 +-\n tests/training/test_history_query_planning.py      |   22 +-\n .../training/test_monthly_report_v3_acceptance.py  |  113 +\n .../test_monthly_report_v3_real_browser.py         |  287 +-\n tests/unit/test_report_observations.py             |   20 +\n tools/monthly_report_v3_acceptance.py              |   74 +-\n tools/monthly_report_v3_artifacts.py               |  170 +-\n tools/monthly_report_v3_browser.py                 |   87 +-\n tools/monthly_report_v3_real_browser.py            |  249 +-\n tools/product_repair_browser_benchmark.py          |    2 +-\n 34 files changed, 5678 insertions(+), 123 deletions(-)\n",
+  "source_tree_sha256": "433bb9595738bd4cabe24c151071e7bb8e83ffb3c515a07ce7e7d83c2a4c58db",
+  "matrix": [
+    {
+      "case": "M01",
+      "repeat": 1
+    },
+    {
+      "case": "M02",
+      "repeat": 1
+    },
+    {
+      "case": "M03",
+      "repeat": 1
+    },
+    {
+      "case": "M04",
+      "repeat": 1
+    },
+    {
+      "case": "M05",
+      "repeat": 1
+    },
+    {
+      "case": "M06",
+      "repeat": 1
+    },
+    {
+      "case": "M07",
+      "repeat": 1
+    },
+    {
+      "case": "M08",
+      "repeat": 1
+    },
+    {
+      "case": "M09",
+      "repeat": 1
+    }
+  ],
+  "first_formal_ui": false,
+  "budgets": {
+    "report_model_seconds": null,
+    "additional_repairs_per_report": 1,
+    "diagnostic_reports_total": 12,
+    "formal_reports_per_batch": 18,
+    "formal_batches_total": 2,
+    "original_formal_batches_total": 2,
+    "additional_authorization": null
+  },
+  "results": [
+    {
+      "case": "M01",
+      "repeat": 1,
+      "title": "核心转折",
+      "synthetic_only": true,
+      "fixture_version": "monthly-report-v3-fixture-1",
+      "started_at": "2026-12-11T05:02:07.812522+00:00",
+      "finished_at": "2026-12-11T05:02:09.279127+00:00",
+      "report_id": "8a9d610e97d744cd84a1b27a742e0a12ded151211c07570f3d2edbcce4c69399",
+      "generation_seconds": 0.646,
+      "progress": [
+        {
+          "stage": "读取本期事实",
+          "seconds": 0.02
+        },
+        {
+          "stage": "比较多期实际记录",
+          "seconds": 0.182
+        },
+        {
+          "stage": "分析本期实际问题与适用说明",
+          "seconds": 0.366
+        },
+        {
+          "stage": "整理可追溯报告",
+          "seconds": 0.418
+        },
+        {
+          "stage": "保存冻结版本",
+          "seconds": 0.441
+        }
+      ],
+      "model": null,
+      "source_registration": [],
+      "calls": [],
+      "actual_call_count": 0,
+      "model_released": false,
+      "judgment_status": "unavailable",
+      "judgment_reason": "model_not_requested",
+      "reopen_identical_and_zero_model_calls": true,
+      "independent_semantic_review": {
+        "status": "pending",
+        "reviewer_kind": null
+      },
+      "acceptance_complete": false
+    },
+    {
+      "case": "M02",
+      "repeat": 1,
+      "title": "核心转折排列对照",
+      "synthetic_only": true,
+      "fixture_version": "monthly-report-v3-fixture-1",
+      "started_at": "2026-12-11T05:02:09.284904+00:00",
+      "finished_at": "2026-12-11T05:02:10.650847+00:00",
+      "report_id": "54a86be8971b4f5f66916b48aae5c633a695a5f16aed2dd181e9a53b7df81c15",
+      "generation_seconds": 0.659,
+      "progress": [
+        {
+          "stage": "读取本期事实",
+          "seconds": 0.002
+        },
+        {
+          "stage": "比较多期实际记录",
+          "seconds": 0.171
+        },
+        {
+          "stage": "分析本期实际问题与适用说明",
+          "seconds": 0.369
+        },
+        {
+          "stage": "整理可追溯报告",
+          "seconds": 0.422
+        },
+        {
+          "stage": "保存冻结版本",
+          "seconds": 0.445
+        }
+      ],
+      "model": null,
+      "source_registration": [],
+      "calls": [],
+      "actual_call_count": 0,
+      "model_released": false,
+      "judgment_status": "unavailable",
+      "judgment_reason": "model_not_requested",
+      "reopen_identical_and_zero_model_calls": true,
+      "independent_semantic_review": {
+        "status": "pending",
+        "reviewer_kind": null
+      },
+      "acceptance_complete": false
+    },
+    {
+      "case": "M03",
+      "repeat": 1,
+      "title": "持续下降",
+      "synthetic_only": true,
+      "fixture_version": "monthly-report-v3-fixture-1",
+      "started_at": "2026-12-11T05:02:10.659962+00:00",
+      "finished_at": "2026-12-11T05:02:12.019973+00:00",
+      "report_id": "0327d6e4b5b16f14c5ddadb970683ec205042b77d447b7f4f35475eab267f89b",
+      "generation_seconds": 0.658,
+      "progress": [
+        {
+          "stage": "读取本期事实",
+          "seconds": 0.003
+        },
+        {
+          "stage": "比较多期实际记录",
+          "seconds": 0.162
+        },
+        {
+          "stage": "分析本期实际问题与适用说明",
+          "seconds": 0.353
+        },
+        {
+          "stage": "整理可追溯报告",
+          "seconds": 0.404
+        },
+        {
+          "stage": "保存冻结版本",
+          "seconds": 0.425
+        }
+      ],
+      "model": null,
+      "source_registration": [],
+      "calls": [],
+      "actual_call_count": 0,
+      "model_released": false,
+      "judgment_status": "unavailable",
+      "judgment_reason": "model_not_requested",
+      "reopen_identical_and_zero_model_calls": true,
+      "independent_semantic_review": {
+        "status": "pending",
+        "reviewer_kind": null
+      },
+      "acceptance_complete": false
+    },
+    {
+      "case": "M04",
+      "repeat": 1,
+      "title": "动作冲突",
+      "synthetic_only": true,
+      "fixture_version": "monthly-report-v3-fixture-1",
+      "started_at": "2026-12-11T05:02:12.028800+00:00",
+      "finished_at": "2026-12-11T05:02:13.326179+00:00",
+      "report_id": "a04739b415f82a8afdc2ee93c1f829752703aa3d1f20bd6ba1c8293ebc1cd338",
+      "generation_seconds": 0.619,
+      "progress": [
+        {
+          "stage": "读取本期事实",
+          "seconds": 0.002
+        },
+        {
+          "stage": "比较多期实际记录",
+          "seconds": 0.163
+        },
+        {
+          "stage": "分析本期实际问题与适用说明",
+          "seconds": 0.352
+        },
+        {
+          "stage": "整理可追溯报告",
+          "seconds": 0.404
+        },
+        {
+          "stage": "保存冻结版本",
+          "seconds": 0.424
+        }
+      ],
+      "model": null,
+      "source_registration": [],
+      "calls": [],
+      "actual_call_count": 0,
+      "model_released": false,
+      "judgment_status": "unavailable",
+      "judgment_reason": "model_not_requested",
+      "reopen_identical_and_zero_model_calls": true,
+      "independent_semantic_review": {
+        "status": "pending",
+        "reviewer_kind": null
+      },
+      "acceptance_complete": false
+    },
+    {
+      "case": "M05",
+      "repeat": 1,
+      "title": "动作冲突排列对照",
+      "synthetic_only": true,
+      "fixture_version": "monthly-report-v3-fixture-1",
+      "started_at": "2026-12-11T05:02:13.335235+00:00",
+      "finished_at": "2026-12-11T05:02:14.653541+00:00",
+      "report_id": "5f67a60c4879f14dafc72916c1b194068afa7533a89468ce29890ce0a18a9c77",
+      "generation_seconds": 0.62,
+      "progress": [
+        {
+          "stage": "读取本期事实",
+          "seconds": 0.002
+        },
+        {
+          "stage": "比较多期实际记录",
+          "seconds": 0.158
+        },
+        {
+          "stage": "分析本期实际问题与适用说明",
+          "seconds": 0.342
+        },
+        {
+          "stage": "整理可追溯报告",
+          "seconds": 0.394
+        },
+        {
+          "stage": "保存冻结版本",
+          "seconds": 0.414
+        }
+      ],
+      "model": null,
+      "source_registration": [],
+      "calls": [],
+      "actual_call_count": 0,
+      "model_released": false,
+      "judgment_status": "unavailable",
+      "judgment_reason": "model_not_requested",
+      "reopen_identical_and_zero_model_calls": true,
+      "independent_semantic_review": {
+        "status": "pending",
+        "reviewer_kind": null
+      },
+      "acceptance_complete": false
+    },
+    {
+      "case": "M06",
+      "repeat": 1,
+      "title": "顺序变化",
+      "synthetic_only": true,
+      "fixture_version": "monthly-report-v3-fixture-1",
+      "started_at": "2026-12-11T05:02:14.663879+00:00",
+      "finished_at": "2026-12-11T05:02:16.031077+00:00",
+      "report_id": "fdf0e4d8073c0453233aef0aa77316fd167151268f6e84a889d8c1fa72834e52",
+      "generation_seconds": 0.658,
+      "progress": [
+        {
+          "stage": "读取本期事实",
+          "seconds": 0.002
+        },
+        {
+          "stage": "比较多期实际记录",
+          "seconds": 0.189
+        },
+        {
+          "stage": "分析本期实际问题与适用说明",
+          "seconds": 0.38
+        },
+        {
+          "stage": "整理可追溯报告",
+          "seconds": 0.43
+        },
+        {
+          "stage": "保存冻结版本",
+          "seconds": 0.453
+        }
+      ],
+      "model": null,
+      "source_registration": [],
+      "calls": [],
+      "actual_call_count": 0,
+      "model_released": false,
+      "judgment_status": "unavailable",
+      "judgment_reason": "model_not_requested",
+      "reopen_identical_and_zero_model_calls": true,
+      "independent_semantic_review": {
+        "status": "pending",
+        "reviewer_kind": null
+      },
+      "acceptance_complete": false
+    },
+    {
+      "case": "M07",
+      "repeat": 1,
+      "title": "身体缺失",
+      "synthetic_only": true,
+      "fixture_version": "monthly-report-v3-fixture-1",
+      "started_at": "2026-12-11T05:02:16.041344+00:00",
+      "finished_at": "2026-12-11T05:02:17.161473+00:00",
+      "report_id": "dd6cdf783d5b8e1435c8d5d0c594c09af89883aea6aaf9be75ed8f28faefc377",
+      "generation_seconds": 0.482,
+      "progress": [
+        {
+          "stage": "读取本期事实",
+          "seconds": 0.002
+        },
+        {
+          "stage": "比较多期实际记录",
+          "seconds": 0.145
+        },
+        {
+          "stage": "分析本期实际问题与适用说明",
+          "seconds": 0.264
+        },
+        {
+          "stage": "整理可追溯报告",
+          "seconds": 0.303
+        },
+        {
+          "stage": "保存冻结版本",
+          "seconds": 0.324
+        }
+      ],
+      "model": null,
+      "source_registration": [],
+      "calls": [],
+      "actual_call_count": 0,
+      "model_released": false,
+      "judgment_status": "unavailable",
+      "judgment_reason": "model_not_requested",
+      "reopen_identical_and_zero_model_calls": true,
+      "independent_semantic_review": {
+        "status": "pending",
+        "reviewer_kind": null
+      },
+      "acceptance_complete": false
+    },
+    {
+      "case": "M08",
+      "repeat": 1,
+      "title": "静息心率共同变化",
+      "synthetic_only": true,
+      "fixture_version": "monthly-report-v3-fixture-1",
+      "started_at": "2026-12-11T05:02:17.169465+00:00",
+      "finished_at": "2026-12-11T05:02:18.809000+00:00",
+      "report_id": "f1078be82083036f1279ad5ea5e529eb01c22e0814a98652d440609f0c2c60e0",
+      "generation_seconds": 0.771,
+      "progress": [
+        {
+          "stage": "读取本期事实",
+          "seconds": 0.003
+        },
+        {
+          "stage": "比较多期实际记录",
+          "seconds": 0.249
+        },
+        {
+          "stage": "分析本期实际问题与适用说明",
+          "seconds": 0.421
+        },
+        {
+          "stage": "整理可追溯报告",
+          "seconds": 0.475
+        },
+        {
+          "stage": "保存冻结版本",
+          "seconds": 0.498
+        }
+      ],
+      "model": null,
+      "source_registration": [],
+      "calls": [],
+      "actual_call_count": 0,
+      "model_released": false,
+      "judgment_status": "unavailable",
+      "judgment_reason": "model_not_requested",
+      "reopen_identical_and_zero_model_calls": true,
+      "independent_semantic_review": {
+        "status": "pending",
+        "reviewer_kind": null
+      },
+      "acceptance_complete": false
+    },
+    {
+      "case": "M09",
+      "repeat": 1,
+      "title": "静息心率相反观察",
+      "synthetic_only": true,
+      "fixture_version": "monthly-report-v3-fixture-1",
+      "started_at": "2026-12-11T05:02:18.822625+00:00",
+      "finished_at": "2026-12-11T05:02:20.417654+00:00",
+      "report_id": "cfdd1fbf67291a7ccd7594ac492cea6ae9389cc09a7547037d8f3341e576fd65",
+      "generation_seconds": 0.726,
+      "progress": [
+        {
+          "stage": "读取本期事实",
+          "seconds": 0.002
+        },
+        {
+          "stage": "比较多期实际记录",
+          "seconds": 0.237
+        },
+        {
+          "stage": "分析本期实际问题与适用说明",
+          "seconds": 0.381
+        },
+        {
+          "stage": "整理可追溯报告",
+          "seconds": 0.437
+        },
+        {
+          "stage": "保存冻结版本",
+          "seconds": 0.46
+        }
+      ],
+      "model": null,
+      "source_registration": [],
+      "calls": [],
+      "actual_call_count": 0,
+      "model_released": false,
+      "judgment_status": "unavailable",
+      "judgment_reason": "model_not_requested",
+      "reopen_identical_and_zero_model_calls": true,
+      "independent_semantic_review": {
+        "status": "pending",
+        "reviewer_kind": null
+      },
+      "acceptance_complete": false
+    }
+  ],
+  "finished_at": "2026-12-11T05:02:20.430431+00:00",
+  "source_tree_sha256_after": "433bb9595738bd4cabe24c151071e7bb8e83ffb3c515a07ce7e7d83c2a4c58db",
+  "source_tree_unchanged_during_run": true,
+  "released_reports": 0,
+  "independent_review_status": "pending",
+  "acceptance_complete": false
+}

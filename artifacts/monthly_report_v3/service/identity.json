@@ -1,0 +1,39 @@
+{
+  "captured_at": "2026-12-11T03:26:29.063262+00:00",
+  "synthetic_only": true,
+  "client": {
+    "endpoint_sha256": "c2d31ac146a04e4e985c0dab3871e759948512954fc85d8736586cb6c7334439",
+    "model": "deepseek-v4-flash",
+    "temperature": 0.1,
+    "timeout_seconds": 120.0,
+    "prompt_version": "muscle-training-judgment-prompt-2.6.0",
+    "allow_sensitive": false,
+    "response_format": "json_schema:selection"
+  },
+  "services": [
+    {
+      "runtime": "vllm",
+      "pid": 1067773,
+      "process_start_ticks": "4408357401",
+      "allowed_launch_parameters": {
+        "max-model-len": "32768",
+        "quantization": "ascend",
+        "tensor-parallel-size": "8",
+        "gpu-memory-utilization": "0.85",
+        "max-num-seqs": "8",
+        "max-num-batched-tokens": "4096",
+        "served-model-name": "deepseek-v4-flash",
+        "port": "8006"
+      },
+      "weights_location_sha256": "9515fc13f4667937010c957ee75825f53e89879be37fbf559bbfb44cafe56b40",
+      "weights_content_hash": "not_measured",
+      "shared_service_reconfigured": false
+    }
+  ],
+  "machine": {
+    "system": "Linux",
+    "architecture": "aarch64",
+    "python": "3.11.7"
+  },
+  "credentials_recorded": false
+}

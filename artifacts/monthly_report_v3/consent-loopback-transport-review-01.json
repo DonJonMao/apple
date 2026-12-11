@@ -1,0 +1,64 @@
+{
+  "synthetic_only": true,
+  "identity": "controlled_loopback_software_transport_and_consent_regression_not_real_model_validation",
+  "historical_failure": {
+    "test": "tests/knowledge/test_async_explanation_consent.py::test_settings_withdrawal_during_real_retrieval_prevents_first_model_request[none]",
+    "full_suite_log": "pytest-full-01/worker-02/pytest.log",
+    "original_log_sha256": "9dfce0f41436fb1e506aaa40ec03acf406735d2bf3ce44d38bf6a129f5a0dce9",
+    "positive_control_failed_to_reach_loopback": true,
+    "proxy_environment_present": {
+      "HTTP_PROXY": true,
+      "HTTPS_PROXY": true,
+      "NO_PROXY": false,
+      "no_proxy": false
+    }
+  },
+  "controlled_root_cause_reproduction": [
+    {
+      "host": "127.0.0.1",
+      "endpoint_received": 0,
+      "proxy_received": 1,
+      "fallback_reason": "HTTPError",
+      "controlled_proxy_status": 502
+    },
+    {
+      "host": "localhost",
+      "endpoint_received": 0,
+      "proxy_received": 1,
+      "fallback_reason": "HTTPError",
+      "controlled_proxy_status": 502
+    }
+  ],
+  "change": "AIClient local endpoint transport bypasses environment proxy, remote endpoints retain configured proxies, and redirects cannot move credentials/evidence to another endpoint; replaceable client.urlopen test seam retained",
+  "consent_logic_changed": false,
+  "original_consent_test_changed": false,
+  "shard_proxy_environment_changed": false,
+  "verification": [
+    {
+      "scope": "new controlled local/proxy/redirect tests, existing AIClient tests and all three original async consent branches",
+      "passed": 30,
+      "seconds": 6.03
+    },
+    {
+      "scope": "health explanation lifecycle and NetworkConsent adjacency",
+      "passed": 7,
+      "seconds": 4.73
+    }
+  ],
+  "controlled_network_scope": "Every new transport test uses local synthetic endpoint/proxy servers; remote-model.example.test is handled only by a controlled loopback proxy, never contacted directly",
+  "redirect_statuses_blocked": [
+    302,
+    307,
+    308
+  ],
+  "module_transport_replacement_compatible": true,
+  "ruff_pass": true,
+  "diff_check_pass": true,
+  "real_model_requests": 0,
+  "full_suite_result": "requires a new complete suite after all three fixes; original full-suite failure retained",
+  "source_files": {
+    "src/healthzip/ai/client.py": "77069388d8ffe816e724f657c81e52a044d179c82006639f2342377fbdce3722",
+    "tests/unit/test_ai_client_transport.py": "d3093884d7fca3191f6265206acb2d7e7859176f97dc20c87b78a0d09002d292"
+  },
+  "head_before_parent_final_commit": "486851f1c38a95cc5fc14d9a47770aea4c43d17d"
+}

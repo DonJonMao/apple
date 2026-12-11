@@ -1,0 +1,19 @@
+{
+  "identity": "retained_driver_assumption_failure_not_a_product_failure",
+  "native_receipt": {
+    "synthetic_only": true,
+    "model_calls": 0,
+    "verification_kind": "functional_browser_not_performance_acceptance",
+    "concurrent_workload": "Full repository pytest in 12 shards; not a performance measurement.",
+    "started_at": "2026-12-11T04:52:15.673057+00:00",
+    "source_tree_sha256_before": "4886703c55a92e0d25854f8c0124523ff5cab287660f3bfcbfca28466746a9f1",
+    "views": [],
+    "complete": false,
+    "error_type": "AssertionError",
+    "error": "Locator expected to have count '0'\nActual value: 1 \nCall log:\n  - Expect \"to_have_count\" get_by_test_id(\"stDataFrame\") with timeout 5000ms\n  - waiting for get_by_test_id(\"stDataFrame\")\n    14 × locator resolved to 1 element\n       - unexpected value \"1\"\n",
+    "finished_at": "2026-12-11T04:52:25.873970+00:00"
+  },
+  "correction": "A default empty stDataFrame DOM shell is allowed; actual Arrow payload rows are checked separately.",
+  "superseding_scoped_evidence": "browser-final04-key-table-data-check.json",
+  "acceptance_complete": false
+}

@@ -1,0 +1,1016 @@
+{
+  "synthetic_only": true,
+  "identity": "assistant_review_of_complete_final08_browser_measurement_with_cold_failure_preserved",
+  "source_code_commit": "a28e4cc51012edd5abac0c93c1aebf1eeaa802ed",
+  "source_tree_sha256_before_after": "0a2674f2de931c1bce322d028f2cb3333c9aa7694ab4d8d90e8a52969052a84f",
+  "driver_sha256_before_after": "e88b435216e79ffee291916172456029e2a6d6c61870f16a792869764e94b363",
+  "model_budget_ledger_sha256_before_after": "e82fb751885942a64c150eb22022db71cdadccbfabe7955b517143ae608a5fe5",
+  "AI_endpoint_environment_configured": false,
+  "model_budget_consumed": 0,
+  "actual_model_transport_counter_in_this_driver": false,
+  "before_measurement_audit_reused_without_large_rehash": "performance-final05-input-audit.json",
+  "previous_unchanged_input_audit": "performance-final07-after-audit.json",
+  "post_measurement_audit": "performance-final08-after-audit.json",
+  "concurrency_disclosure": "performance-final08-concurrency-disclosure.json",
+  "initial_personal_month_functional_ui_overlap": {
+    "synthetic_only": true,
+    "identity": "supplemental_concurrency_disclosure_not_a_change_to_measured_samples",
+    "affected_run": "performance-final08-personal-month",
+    "benchmark_started_at": "2026-12-11T06:09:25.776610+00:00",
+    "other_functional_ui_session": "70598",
+    "other_functional_ui_ended_at_reported": "2026-12-11T06:10:06Z",
+    "overlap": "Approximately 40–42 seconds from the start of the personal-month benchmark process, including its initial cold phase.",
+    "reported_other_activity": "A functional browser interaction was primarily waiting for a button locator after native date editing; its second plan-report generation had completed. The other agent reported no model calls and opened no new process afterward.",
+    "original_concurrent_load_field_preserved": true,
+    "interpretation": "The three performance benchmarks themselves ran serially. The initial personal-month interval nevertheless overlapped another product functional UI process. It must not be described as free of all other product UI load.",
+    "latency_adjusted_or_samples_removed": false,
+    "effect_on_latency": "Not quantified; no causal correction or exclusion applied.",
+    "subsequent_phase_load": "Other agent reported no further active product process, only lightweight read-only receipt checks.",
+    "source_or_driver_changed": false,
+    "reported_by": "monthly_acceptance_to_month_window_and_root"
+  },
+  "cpu_affinity": [
+    84,
+    85,
+    86,
+    87,
+    88,
+    89
+  ],
+  "three_performance_runs_serial": true,
+  "os_cache_cleared": false,
+  "large_corpus_rehashed_before_final08": false,
+  "download_operation_interval_ms": 1100,
+  "download_interval_outside_click_to_file_timing": true,
+  "physical_safari_tested": false,
+  "cases": [
+    {
+      "case": "personal-month",
+      "period": "month",
+      "source_and_driver_stable": true,
+      "phases": [
+        {
+          "phase": "generation",
+          "service_clock": "2026-11-22T00:00:00+08:00",
+          "sample_count": 31,
+          "warm_sample_count": 30,
+          "cold_interactive_seconds": 14.220200004577636,
+          "warm_interactive_seconds": {
+            "p50": 1.324,
+            "p95": 1.4124000015258789
+          },
+          "cold_worker_seconds": 13.11,
+          "budgets": {
+            "cold_interactive_within_budget": true,
+            "warm_30_p95_within_budget": true,
+            "cold_limit_ms": 15000,
+            "warm_limit_ms": 3000
+          },
+          "download": {
+            "cold_sample_count": 1,
+            "warm_sample_count": 30,
+            "report_id": "c1724c6d1954d4b3e9f45747a0ed218449628e405afede34626396548f324a47",
+            "bytes": 168086,
+            "sha256": "c14611476386d01c082374b16bc900707e4ec395652914080a0ca4c8a14b532b",
+            "timing": "actual download click through save_as completion; byte/SHA verification outside download timer; independent of report latency",
+            "body_artifact": "generation-report.md",
+            "budget": "none specified",
+            "operation_interval_ms": 1100,
+            "interval_outside_timing": true,
+            "sample_count": 31,
+            "cold_seconds": 0.05993036925792694,
+            "warm": {
+              "n": 30,
+              "p50_seconds": 0.03959748148918152,
+              "p95_seconds": 0.05381990224123001,
+              "quantile_method": "nearest-rank"
+            }
+          },
+          "frozen_download_bytes_match": true,
+          "existing_frozen_reports_unchanged": true,
+          "single_reading_path": true,
+          "reading_captures_pass": true,
+          "layout_pass": true,
+          "layout_checks": [
+            {
+              "width": 320,
+              "dimensions": {
+                "width": 320,
+                "height": 844,
+                "document": 320,
+                "body": 320,
+                "main": 320
+              },
+              "first_finding_box": {
+                "x": 34.390625,
+                "y": 685.703125,
+                "width": 269.609375,
+                "height": 153.5625
+              },
+              "no_page_horizontal_overflow": true,
+              "complete_first_finding_in_viewport": true
+            },
+            {
+              "width": 375,
+              "dimensions": {
+                "width": 375,
+                "height": 844,
+                "document": 375,
+                "body": 375,
+                "main": 375
+              },
+              "first_finding_box": {
+                "x": 34.390625,
+                "y": 664.921875,
+                "width": 324.609375,
+                "height": 127.96875
+              },
+              "no_page_horizontal_overflow": true,
+              "complete_first_finding_in_viewport": true
+            },
+            {
+              "width": 390,
+              "dimensions": {
+                "width": 390,
+                "height": 844,
+                "document": 390,
+                "body": 390,
+                "main": 390
+              },
+              "first_finding_box": {
+                "x": 34.390625,
+                "y": 664.921875,
+                "width": 339.609375,
+                "height": 102.375
+              },
+              "no_page_horizontal_overflow": true,
+              "complete_first_finding_in_viewport": true
+            },
+            {
+              "width": 430,
+              "dimensions": {
+                "width": 430,
+                "height": 844,
+                "document": 430,
+                "body": 430,
+                "main": 430
+              },
+              "first_finding_box": {
+                "x": 34.390625,
+                "y": 642.53125,
+                "width": 379.609375,
+                "height": 102.375
+              },
+              "no_page_horizontal_overflow": true,
+              "complete_first_finding_in_viewport": true
+            },
+            {
+              "width": 768,
+              "dimensions": {
+                "width": 768,
+                "height": 1000,
+                "document": 768,
+                "body": 768,
+                "main": 768
+              },
+              "first_finding_box": {
+                "x": 42.390625,
+                "y": 673.75,
+                "width": 701.609375,
+                "height": 51.1875
+              },
+              "no_page_horizontal_overflow": true,
+              "complete_first_finding_in_viewport": true
+            },
+            {
+              "width": 1440,
+              "dimensions": {
+                "width": 1440,
+                "height": 1000,
+                "document": 1440,
+                "body": 1440,
+                "main": 1440
+              },
+              "first_finding_box": {
+                "x": 114.390625,
+                "y": 655.359375,
+                "width": 1229.609375,
+                "height": 51.1875
+              },
+              "no_page_horizontal_overflow": true,
+              "complete_first_finding_in_viewport": true
+            }
+          ],
+          "personal_native_point_checked": true,
+          "target_frozen_original_checked": false
+        },
+        {
+          "phase": "reopen",
+          "service_clock": "2026-11-22T00:00:00+08:00",
+          "sample_count": 31,
+          "warm_sample_count": 30,
+          "cold_interactive_seconds": 0.9527000045776367,
+          "warm_interactive_seconds": {
+            "p50": 0.6662000045776367,
+            "p95": 0.7506999969482422
+          },
+          "cold_worker_seconds": null,
+          "budgets": {
+            "cold_interactive_within_budget": true,
+            "warm_30_p95_within_budget": true,
+            "cold_limit_ms": 3000,
+            "warm_limit_ms": 1000
+          },
+          "download": {
+            "cold_sample_count": 1,
+            "warm_sample_count": 30,
+            "report_id": "c1724c6d1954d4b3e9f45747a0ed218449628e405afede34626396548f324a47",
+            "bytes": 168086,
+            "sha256": "c14611476386d01c082374b16bc900707e4ec395652914080a0ca4c8a14b532b",
+            "timing": "actual download click through save_as completion; byte/SHA verification outside download timer; independent of report latency",
+            "body_artifact": "reopen-report.md",
+            "budget": "none specified",
+            "operation_interval_ms": 1100,
+            "interval_outside_timing": true,
+            "sample_count": 31,
+            "cold_seconds": 0.05372022092342377,
+            "warm": {
+              "n": 30,
+              "p50_seconds": 0.04228848218917847,
+              "p95_seconds": 0.053716666996479034,
+              "quantile_method": "nearest-rank"
+            }
+          },
+          "frozen_download_bytes_match": true,
+          "existing_frozen_reports_unchanged": true,
+          "single_reading_path": true,
+          "reading_captures_pass": true,
+          "layout_pass": true,
+          "layout_checks": [
+            {
+              "width": 320,
+              "dimensions": {
+                "width": 320,
+                "height": 844,
+                "document": 320,
+                "body": 320,
+                "main": 320
+              },
+              "first_finding_box": {
+                "x": 34.390625,
+                "y": 685.703125,
+                "width": 269.609375,
+                "height": 153.5625
+              },
+              "no_page_horizontal_overflow": true,
+              "complete_first_finding_in_viewport": true
+            },
+            {
+              "width": 375,
+              "dimensions": {
+                "width": 375,
+                "height": 844,
+                "document": 375,
+                "body": 375,
+                "main": 375
+              },
+              "first_finding_box": {
+                "x": 34.390625,
+                "y": 664.921875,
+                "width": 324.609375,
+                "height": 127.96875
+              },
+              "no_page_horizontal_overflow": true,
+              "complete_first_finding_in_viewport": true
+            },
+            {
+              "width": 390,
+              "dimensions": {
+                "width": 390,
+                "height": 844,
+                "document": 390,
+                "body": 390,
+                "main": 390
+              },
+              "first_finding_box": {
+                "x": 34.390625,
+                "y": 664.921875,
+                "width": 339.609375,
+                "height": 102.375
+              },
+              "no_page_horizontal_overflow": true,
+              "complete_first_finding_in_viewport": true
+            },
+            {
+              "width": 430,
+              "dimensions": {
+                "width": 430,
+                "height": 844,
+                "document": 430,
+                "body": 430,
+                "main": 430
+              },
+              "first_finding_box": {
+                "x": 34.390625,
+                "y": 642.53125,
+                "width": 379.609375,
+                "height": 102.375
+              },
+              "no_page_horizontal_overflow": true,
+              "complete_first_finding_in_viewport": true
+            },
+            {
+              "width": 768,
+              "dimensions": {
+                "width": 768,
+                "height": 1000,
+                "document": 768,
+                "body": 768,
+                "main": 768
+              },
+              "first_finding_box": {
+                "x": 42.390625,
+                "y": 673.75,
+                "width": 701.609375,
+                "height": 51.1875
+              },
+              "no_page_horizontal_overflow": true,
+              "complete_first_finding_in_viewport": true
+            },
+            {
+              "width": 1440,
+              "dimensions": {
+                "width": 1440,
+                "height": 1000,
+                "document": 1440,
+                "body": 1440,
+                "main": 1440
+              },
+              "first_finding_box": {
+                "x": 114.390625,
+                "y": 655.359375,
+                "width": 1229.609375,
+                "height": 51.1875
+              },
+              "no_page_horizontal_overflow": true,
+              "complete_first_finding_in_viewport": true
+            }
+          ],
+          "personal_native_point_checked": true,
+          "target_frozen_original_checked": false
+        }
+      ]
+    },
+    {
+      "case": "personal-week",
+      "period": "week",
+      "source_and_driver_stable": true,
+      "phases": [
+        {
+          "phase": "generation",
+          "service_clock": "2026-11-22T00:00:00+08:00",
+          "sample_count": 31,
+          "warm_sample_count": 30,
+          "cold_interactive_seconds": 10.125199996948242,
+          "warm_interactive_seconds": {
+            "p50": 1.3061999969482423,
+            "p95": 1.488400001525879
+          },
+          "cold_worker_seconds": 8.61,
+          "budgets": {
+            "cold_interactive_within_budget": true,
+            "warm_30_p95_within_budget": true,
+            "cold_limit_ms": 15000,
+            "warm_limit_ms": 3000
+          },
+          "download": {
+            "cold_sample_count": 1,
+            "warm_sample_count": 30,
+            "report_id": "cfd471008e95240df2281af600bc97570347906611e3ddf42e0314a15a8d0893",
+            "bytes": 93692,
+            "sha256": "9b0b09b85edeb22b84d6886852a092c6d19ce56ee117c6e7dccba143d4b075be",
+            "timing": "actual download click through save_as completion; byte/SHA verification outside download timer; independent of report latency",
+            "body_artifact": "generation-report.md",
+            "budget": "none specified",
+            "operation_interval_ms": 1100,
+            "interval_outside_timing": true,
+            "sample_count": 31,
+            "cold_seconds": 0.06534893065690994,
+            "warm": {
+              "n": 30,
+              "p50_seconds": 0.04245021194219589,
+              "p95_seconds": 0.05897262692451477,
+              "quantile_method": "nearest-rank"
+            }
+          },
+          "frozen_download_bytes_match": true,
+          "existing_frozen_reports_unchanged": true,
+          "single_reading_path": true,
+          "reading_captures_pass": true,
+          "layout_pass": true,
+          "layout_checks": [
+            {
+              "width": 320,
+              "dimensions": {
+                "width": 320,
+                "height": 844,
+                "document": 320,
+                "body": 320,
+                "main": 320
+              },
+              "first_finding_box": {
+                "x": 34.390625,
+                "y": 685.703125,
+                "width": 269.609375,
+                "height": 153.5625
+              },
+              "no_page_horizontal_overflow": true,
+              "complete_first_finding_in_viewport": true
+            },
+            {
+              "width": 375,
+              "dimensions": {
+                "width": 375,
+                "height": 844,
+                "document": 375,
+                "body": 375,
+                "main": 375
+              },
+              "first_finding_box": {
+                "x": 34.390625,
+                "y": 664.921875,
+                "width": 324.609375,
+                "height": 127.96875
+              },
+              "no_page_horizontal_overflow": true,
+              "complete_first_finding_in_viewport": true
+            },
+            {
+              "width": 390,
+              "dimensions": {
+                "width": 390,
+                "height": 844,
+                "document": 390,
+                "body": 390,
+                "main": 390
+              },
+              "first_finding_box": {
+                "x": 34.390625,
+                "y": 664.921875,
+                "width": 339.609375,
+                "height": 127.96875
+              },
+              "no_page_horizontal_overflow": true,
+              "complete_first_finding_in_viewport": true
+            },
+            {
+              "width": 430,
+              "dimensions": {
+                "width": 430,
+                "height": 844,
+                "document": 430,
+                "body": 430,
+                "main": 430
+              },
+              "first_finding_box": {
+                "x": 34.390625,
+                "y": 642.53125,
+                "width": 379.609375,
+                "height": 102.375
+              },
+              "no_page_horizontal_overflow": true,
+              "complete_first_finding_in_viewport": true
+            },
+            {
+              "width": 768,
+              "dimensions": {
+                "width": 768,
+                "height": 1000,
+                "document": 768,
+                "body": 768,
+                "main": 768
+              },
+              "first_finding_box": {
+                "x": 42.390625,
+                "y": 651.359375,
+                "width": 701.609375,
+                "height": 51.1875
+              },
+              "no_page_horizontal_overflow": true,
+              "complete_first_finding_in_viewport": true
+            },
+            {
+              "width": 1440,
+              "dimensions": {
+                "width": 1440,
+                "height": 1000,
+                "document": 1440,
+                "body": 1440,
+                "main": 1440
+              },
+              "first_finding_box": {
+                "x": 114.390625,
+                "y": 655.359375,
+                "width": 1229.609375,
+                "height": 51.1875
+              },
+              "no_page_horizontal_overflow": true,
+              "complete_first_finding_in_viewport": true
+            }
+          ],
+          "personal_native_point_checked": true,
+          "target_frozen_original_checked": false
+        },
+        {
+          "phase": "reopen",
+          "service_clock": "2026-11-22T00:00:00+08:00",
+          "sample_count": 31,
+          "warm_sample_count": 30,
+          "cold_interactive_seconds": 0.9385,
+          "warm_interactive_seconds": {
+            "p50": 0.6617999954223632,
+            "p95": 0.7370999984741211
+          },
+          "cold_worker_seconds": null,
+          "budgets": {
+            "cold_interactive_within_budget": true,
+            "warm_30_p95_within_budget": true,
+            "cold_limit_ms": 3000,
+            "warm_limit_ms": 1000
+          },
+          "download": {
+            "cold_sample_count": 1,
+            "warm_sample_count": 30,
+            "report_id": "cfd471008e95240df2281af600bc97570347906611e3ddf42e0314a15a8d0893",
+            "bytes": 93692,
+            "sha256": "9b0b09b85edeb22b84d6886852a092c6d19ce56ee117c6e7dccba143d4b075be",
+            "timing": "actual download click through save_as completion; byte/SHA verification outside download timer; independent of report latency",
+            "body_artifact": "reopen-report.md",
+            "budget": "none specified",
+            "operation_interval_ms": 1100,
+            "interval_outside_timing": true,
+            "sample_count": 31,
+            "cold_seconds": 0.0684124082326889,
+            "warm": {
+              "n": 30,
+              "p50_seconds": 0.04635106027126312,
+              "p95_seconds": 0.056915365159511566,
+              "quantile_method": "nearest-rank"
+            }
+          },
+          "frozen_download_bytes_match": true,
+          "existing_frozen_reports_unchanged": true,
+          "single_reading_path": true,
+          "reading_captures_pass": true,
+          "layout_pass": true,
+          "layout_checks": [
+            {
+              "width": 320,
+              "dimensions": {
+                "width": 320,
+                "height": 844,
+                "document": 320,
+                "body": 320,
+                "main": 320
+              },
+              "first_finding_box": {
+                "x": 34.390625,
+                "y": 685.703125,
+                "width": 269.609375,
+                "height": 153.5625
+              },
+              "no_page_horizontal_overflow": true,
+              "complete_first_finding_in_viewport": true
+            },
+            {
+              "width": 375,
+              "dimensions": {
+                "width": 375,
+                "height": 844,
+                "document": 375,
+                "body": 375,
+                "main": 375
+              },
+              "first_finding_box": {
+                "x": 34.390625,
+                "y": 664.921875,
+                "width": 324.609375,
+                "height": 127.96875
+              },
+              "no_page_horizontal_overflow": true,
+              "complete_first_finding_in_viewport": true
+            },
+            {
+              "width": 390,
+              "dimensions": {
+                "width": 390,
+                "height": 844,
+                "document": 390,
+                "body": 390,
+                "main": 390
+              },
+              "first_finding_box": {
+                "x": 34.390625,
+                "y": 664.921875,
+                "width": 339.609375,
+                "height": 127.96875
+              },
+              "no_page_horizontal_overflow": true,
+              "complete_first_finding_in_viewport": true
+            },
+            {
+              "width": 430,
+              "dimensions": {
+                "width": 430,
+                "height": 844,
+                "document": 430,
+                "body": 430,
+                "main": 430
+              },
+              "first_finding_box": {
+                "x": 34.390625,
+                "y": 642.53125,
+                "width": 379.609375,
+                "height": 102.375
+              },
+              "no_page_horizontal_overflow": true,
+              "complete_first_finding_in_viewport": true
+            },
+            {
+              "width": 768,
+              "dimensions": {
+                "width": 768,
+                "height": 1000,
+                "document": 768,
+                "body": 768,
+                "main": 768
+              },
+              "first_finding_box": {
+                "x": 42.390625,
+                "y": 651.359375,
+                "width": 701.609375,
+                "height": 51.1875
+              },
+              "no_page_horizontal_overflow": true,
+              "complete_first_finding_in_viewport": true
+            },
+            {
+              "width": 1440,
+              "dimensions": {
+                "width": 1440,
+                "height": 1000,
+                "document": 1440,
+                "body": 1440,
+                "main": 1440
+              },
+              "first_finding_box": {
+                "x": 114.390625,
+                "y": 655.359375,
+                "width": 1229.609375,
+                "height": 51.1875
+              },
+              "no_page_horizontal_overflow": true,
+              "complete_first_finding_in_viewport": true
+            }
+          ],
+          "personal_native_point_checked": true,
+          "target_frozen_original_checked": false
+        }
+      ]
+    },
+    {
+      "case": "target-scale-month",
+      "period": "month",
+      "source_and_driver_stable": true,
+      "phases": [
+        {
+          "phase": "generation",
+          "service_clock": "2026-12-01T00:00:00+08:00",
+          "sample_count": 31,
+          "warm_sample_count": 30,
+          "cold_interactive_seconds": 41.45240000152588,
+          "warm_interactive_seconds": {
+            "p50": 0.9714000015258789,
+            "p95": 1.2385999984741212
+          },
+          "cold_worker_seconds": 40.49,
+          "budgets": {
+            "cold_interactive_within_budget": false,
+            "warm_30_p95_within_budget": true,
+            "cold_limit_ms": 15000,
+            "warm_limit_ms": 3000
+          },
+          "download": {
+            "cold_sample_count": 1,
+            "warm_sample_count": 30,
+            "report_id": "63c38c44c1fe098f13425a79b2de23d8cc237c21dc88b8d5f60f8e21bdf90b97",
+            "bytes": 519752,
+            "sha256": "62d8fceb4c1a0f2e8d2b9825b52ce646ff3842dce671998b5c9d52a69a64c16c",
+            "timing": "actual download click through save_as completion; byte/SHA verification outside download timer; independent of report latency",
+            "body_artifact": "generation-report.md",
+            "budget": "none specified",
+            "operation_interval_ms": 1100,
+            "interval_outside_timing": true,
+            "sample_count": 31,
+            "cold_seconds": 0.05795302987098694,
+            "warm": {
+              "n": 30,
+              "p50_seconds": 0.03206877410411835,
+              "p95_seconds": 0.03405062109231949,
+              "quantile_method": "nearest-rank"
+            }
+          },
+          "frozen_download_bytes_match": true,
+          "existing_frozen_reports_unchanged": true,
+          "single_reading_path": true,
+          "reading_captures_pass": true,
+          "layout_pass": true,
+          "layout_checks": [
+            {
+              "width": 320,
+              "dimensions": {
+                "width": 320,
+                "height": 844,
+                "document": 320,
+                "body": 320,
+                "main": 320
+              },
+              "first_finding_box": {
+                "x": 16,
+                "y": 688.125,
+                "width": 288,
+                "height": 127.96875
+              },
+              "no_page_horizontal_overflow": true,
+              "complete_first_finding_in_viewport": true
+            },
+            {
+              "width": 375,
+              "dimensions": {
+                "width": 375,
+                "height": 844,
+                "document": 375,
+                "body": 375,
+                "main": 375
+              },
+              "first_finding_box": {
+                "x": 16,
+                "y": 644.953125,
+                "width": 343,
+                "height": 102.375
+              },
+              "no_page_horizontal_overflow": true,
+              "complete_first_finding_in_viewport": true
+            },
+            {
+              "width": 390,
+              "dimensions": {
+                "width": 390,
+                "height": 844,
+                "document": 390,
+                "body": 390,
+                "main": 390
+              },
+              "first_finding_box": {
+                "x": 16,
+                "y": 644.953125,
+                "width": 358,
+                "height": 102.375
+              },
+              "no_page_horizontal_overflow": true,
+              "complete_first_finding_in_viewport": true
+            },
+            {
+              "width": 430,
+              "dimensions": {
+                "width": 430,
+                "height": 844,
+                "document": 430,
+                "body": 430,
+                "main": 430
+              },
+              "first_finding_box": {
+                "x": 16,
+                "y": 644.953125,
+                "width": 398,
+                "height": 102.375
+              },
+              "no_page_horizontal_overflow": true,
+              "complete_first_finding_in_viewport": true
+            },
+            {
+              "width": 768,
+              "dimensions": {
+                "width": 768,
+                "height": 1000,
+                "document": 768,
+                "body": 768,
+                "main": 768
+              },
+              "first_finding_box": {
+                "x": 24,
+                "y": 684.171875,
+                "width": 720,
+                "height": 51.1875
+              },
+              "no_page_horizontal_overflow": true,
+              "complete_first_finding_in_viewport": true
+            },
+            {
+              "width": 1440,
+              "dimensions": {
+                "width": 1440,
+                "height": 1000,
+                "document": 1440,
+                "body": 1440,
+                "main": 1440
+              },
+              "first_finding_box": {
+                "x": 96,
+                "y": 688.171875,
+                "width": 1248,
+                "height": 25.59375
+              },
+              "no_page_horizontal_overflow": true,
+              "complete_first_finding_in_viewport": true
+            }
+          ],
+          "personal_native_point_checked": false,
+          "target_frozen_original_checked": true
+        },
+        {
+          "phase": "reopen",
+          "service_clock": "2026-12-01T00:00:00+08:00",
+          "sample_count": 31,
+          "warm_sample_count": 30,
+          "cold_interactive_seconds": 0.9616000061035156,
+          "warm_interactive_seconds": {
+            "p50": 0.32579999542236326,
+            "p95": 0.4211999969482422
+          },
+          "cold_worker_seconds": null,
+          "budgets": {
+            "cold_interactive_within_budget": true,
+            "warm_30_p95_within_budget": true,
+            "cold_limit_ms": 3000,
+            "warm_limit_ms": 1000
+          },
+          "download": {
+            "cold_sample_count": 1,
+            "warm_sample_count": 30,
+            "report_id": "63c38c44c1fe098f13425a79b2de23d8cc237c21dc88b8d5f60f8e21bdf90b97",
+            "bytes": 519752,
+            "sha256": "62d8fceb4c1a0f2e8d2b9825b52ce646ff3842dce671998b5c9d52a69a64c16c",
+            "timing": "actual download click through save_as completion; byte/SHA verification outside download timer; independent of report latency",
+            "body_artifact": "reopen-report.md",
+            "budget": "none specified",
+            "operation_interval_ms": 1100,
+            "interval_outside_timing": true,
+            "sample_count": 31,
+            "cold_seconds": 0.058308497071266174,
+            "warm": {
+              "n": 30,
+              "p50_seconds": 0.034873977303504944,
+              "p95_seconds": 0.042031705379486084,
+              "quantile_method": "nearest-rank"
+            }
+          },
+          "frozen_download_bytes_match": true,
+          "existing_frozen_reports_unchanged": true,
+          "single_reading_path": true,
+          "reading_captures_pass": true,
+          "layout_pass": true,
+          "layout_checks": [
+            {
+              "width": 320,
+              "dimensions": {
+                "width": 320,
+                "height": 844,
+                "document": 320,
+                "body": 320,
+                "main": 320
+              },
+              "first_finding_box": {
+                "x": 16,
+                "y": 688.125,
+                "width": 288,
+                "height": 127.96875
+              },
+              "no_page_horizontal_overflow": true,
+              "complete_first_finding_in_viewport": true
+            },
+            {
+              "width": 375,
+              "dimensions": {
+                "width": 375,
+                "height": 844,
+                "document": 375,
+                "body": 375,
+                "main": 375
+              },
+              "first_finding_box": {
+                "x": 16,
+                "y": 644.953125,
+                "width": 343,
+                "height": 102.375
+              },
+              "no_page_horizontal_overflow": true,
+              "complete_first_finding_in_viewport": true
+            },
+            {
+              "width": 390,
+              "dimensions": {
+                "width": 390,
+                "height": 844,
+                "document": 390,
+                "body": 390,
+                "main": 390
+              },
+              "first_finding_box": {
+                "x": 16,
+                "y": 644.953125,
+                "width": 358,
+                "height": 102.375
+              },
+              "no_page_horizontal_overflow": true,
+              "complete_first_finding_in_viewport": true
+            },
+            {
+              "width": 430,
+              "dimensions": {
+                "width": 430,
+                "height": 844,
+                "document": 430,
+                "body": 430,
+                "main": 430
+              },
+              "first_finding_box": {
+                "x": 16,
+                "y": 644.953125,
+                "width": 398,
+                "height": 102.375
+              },
+              "no_page_horizontal_overflow": true,
+              "complete_first_finding_in_viewport": true
+            },
+            {
+              "width": 768,
+              "dimensions": {
+                "width": 768,
+                "height": 1000,
+                "document": 768,
+                "body": 768,
+                "main": 768
+              },
+              "first_finding_box": {
+                "x": 24,
+                "y": 684.171875,
+                "width": 720,
+                "height": 51.1875
+              },
+              "no_page_horizontal_overflow": true,
+              "complete_first_finding_in_viewport": true
+            },
+            {
+              "width": 1440,
+              "dimensions": {
+                "width": 1440,
+                "height": 1000,
+                "document": 1440,
+                "body": 1440,
+                "main": 1440
+              },
+              "first_finding_box": {
+                "x": 96,
+                "y": 688.171875,
+                "width": 1248,
+                "height": 25.59375
+              },
+              "no_page_horizontal_overflow": true,
+              "complete_first_finding_in_viewport": true
+            }
+          ],
+          "personal_native_point_checked": false,
+          "target_frozen_original_checked": true
+        }
+      ]
+    }
+  ],
+  "failed_budgets": [
+    {
+      "case": "target-scale-month",
+      "phase": "generation",
+      "check": "cold_interactive_within_budget"
+    }
+  ],
+  "layout_failures": [],
+  "interactive_samples_total": 186,
+  "download_samples_total": 186,
+  "layout_checks_total": 36,
+  "all_latency_budgets_pass": false,
+  "all_layout_requirements_pass": true,
+  "all_original_inputs_and_full_knowledge_unchanged": true,
+  "all_generated_workspace_raw_inputs_and_corpus_unchanged": true,
+  "overall_acceptance_complete": false,
+  "acceptance_limit": "Target-scale cold generation exceeds 15 seconds; complete collection and passing layouts do not override this remaining failure."
+}

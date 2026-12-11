@@ -1,0 +1,17 @@
+{
+  "synthetic_only": true,
+  "identity": "supplemental_concurrency_disclosure_not_a_change_to_measured_samples",
+  "affected_run": "performance-final08-personal-month",
+  "benchmark_started_at": "2026-12-11T06:09:25.776610+00:00",
+  "other_functional_ui_session": "70598",
+  "other_functional_ui_ended_at_reported": "2026-12-11T06:10:06Z",
+  "overlap": "Approximately 40–42 seconds from the start of the personal-month benchmark process, including its initial cold phase.",
+  "reported_other_activity": "A functional browser interaction was primarily waiting for a button locator after native date editing; its second plan-report generation had completed. The other agent reported no model calls and opened no new process afterward.",
+  "original_concurrent_load_field_preserved": true,
+  "interpretation": "The three performance benchmarks themselves ran serially. The initial personal-month interval nevertheless overlapped another product functional UI process. It must not be described as free of all other product UI load.",
+  "latency_adjusted_or_samples_removed": false,
+  "effect_on_latency": "Not quantified; no causal correction or exclusion applied.",
+  "subsequent_phase_load": "Other agent reported no further active product process, only lightweight read-only receipt checks.",
+  "source_or_driver_changed": false,
+  "reported_by": "monthly_acceptance_to_month_window_and_root"
+}

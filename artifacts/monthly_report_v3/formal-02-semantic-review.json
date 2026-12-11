@@ -1,0 +1,1406 @@
+{
+  "schema_version": "monthly-report-v3-semantic-review-2",
+  "batch": "formal-02",
+  "batch_role": "preregistered_formal_acceptance_batch_2_final_authorized_batch",
+  "synthetic_only": true,
+  "reviewed_at": "2026-12-11T03:51:36.894013+00:00",
+  "implementation_commit": "486851f1c38a95cc5fc14d9a47770aea4c43d17d",
+  "source_tree_sha256": "cab0b93110257fe89d531cd2e190b281b47005693b50c29ad79bef3c3611a19e",
+  "source_tree_unchanged_during_run": true,
+  "model_prompt_version": "muscle-training-judgment-prompt-2.6.1",
+  "reviewer": {
+    "identity": "/root/month_window",
+    "kind": "model_assisted_semantic_review",
+    "human_review": false,
+    "professional_training_review": false,
+    "independent_of_ai_implementation": true,
+    "other_implementation_work": "Calendar windows, personal-reference caching, observation-history lookup and publication visibility; not model selection, body-option generation or rendering."
+  },
+  "method": {
+    "additional_model_calls": 0,
+    "review_order": [
+      "original synthetic fixture and every raw response",
+      "published judgment and full monthly report",
+      "cross-case consistency and reference checks"
+    ],
+    "reference_check_artifact": "artifacts/monthly_report_v3/formal-02-reference-checks.json",
+    "semantic_result_not_inferred_from_release_gate_alone": true,
+    "adjacent_pairs_are_descriptive_not_independent_statistical_trials": true,
+    "first_repair_and_final_results_counted_separately": true
+  },
+  "aggregate": {
+    "report_requests": 18,
+    "actual_model_calls": 28,
+    "first_response_structure_passed": 18,
+    "first_response_structure_total": 18,
+    "first_response_release_passed": 8,
+    "first_response_release_total": 18,
+    "first_response_semantic_passed": 8,
+    "first_response_semantic_total": 18,
+    "reports_using_one_repair": 10,
+    "repair_semantic_successes": 9,
+    "final_model_release_passed": 17,
+    "final_model_semantic_passed": 17,
+    "final_model_semantic_total": 18,
+    "final_model_failed_requests": 1,
+    "final_model_unavailable": [
+      "M02-2"
+    ],
+    "incorrect_publications": 0,
+    "published_personal_references_checked": 336,
+    "published_personal_references_matched": 336,
+    "published_personal_reference_mismatches": 0,
+    "published_physiology_reference_checks": 88,
+    "all_report_model_phases_within_120_seconds": true,
+    "maximum_generation_seconds": 26.503,
+    "all_reopenings_identical_and_zero_model_calls": true,
+    "formal_batch_fully_successful": false,
+    "fact_fallback_is_not_model_success": true
+  },
+  "cases": [
+    {
+      "case": "M01-1",
+      "report_id": "8a9d610e97d744cd84a1b27a742e0a12ded151211c07570f3d2edbcce4c69399",
+      "generation_seconds": 25.0,
+      "actual_model_calls": 2,
+      "first": {
+        "structure": "pass",
+        "release": "rejected",
+        "semantic_result": "fail",
+        "published": false,
+        "response_sha256": "966d1273a2b47e73058c88b3a570ea4d9e980da8d9f35950df2cdd33a4d6c498",
+        "direction": "declining",
+        "judgment_scope": "target_tasks",
+        "primary": {
+          "comparison": "T4",
+          "pattern": "mixed",
+          "weight": "representative",
+          "method": "M1"
+        }
+      },
+      "repair": {
+        "number": 1,
+        "structure": "pass",
+        "release": "pass",
+        "semantic_result": "pass",
+        "response_sha256": "9547baf12c1c85a5178424eb571fd6fcc0e2d155c17c82e35c2a795cf938e188",
+        "direction": "indeterminate",
+        "judgment_scope": "target_tasks"
+      },
+      "final_model_semantic_result": "pass",
+      "final_model_released": true,
+      "incorrect_publication": false,
+      "reopen_identical_and_zero_model_calls": true,
+      "semantic_review": "Two press records rise 8,9,10,12 then decline 10,8. Whole-month medians are 9.5, October has only two references of 8, and both latest baselines remain 8. Overall indeterminate preserves the explicit recent decline.",
+      "attempt_findings": "Full-month mixed + declining/target_tasks rejected; one repair to indeterminate preserves facts, peak and latest 8.",
+      "published_personal_references_checked": 22,
+      "published_personal_references_matched": 22,
+      "physiology_reference_checks": 0,
+      "body_check": {
+        "published": true,
+        "verification_result": "pass",
+        "unique_in_period_sleep_nights": 6,
+        "choice": "H1",
+        "metric": "previous_main_sleep",
+        "status": "not_supported_by_pairs",
+        "paired_changes": 5,
+        "supporting_changes": 0,
+        "contrary_changes": 3,
+        "followup_focus": "execution_conditions_and_day_state",
+        "exercise_id": "psa.ex.dumbbell_incline_press",
+        "independent_recalculation": {
+          "paired_changes": 5,
+          "supporting_changes": 0,
+          "contrary_changes": 3
+        }
+      },
+      "observation_action_checks": [
+        {
+          "exercise_id": "psa.ex.dumbbell_incline_press",
+          "baseline_value": 8.0,
+          "baseline_date": "2026-11-25",
+          "plan_session_id": 9,
+          "result": "pass"
+        },
+        {
+          "exercise_id": "psa.ex.barbell_bench_press",
+          "baseline_value": 8.0,
+          "baseline_date": "2026-11-25",
+          "plan_session_id": 9,
+          "result": "pass"
+        }
+      ],
+      "final_direction": "indeterminate",
+      "final_judgment_scope": "target_tasks"
+    },
+    {
+      "case": "M01-2",
+      "report_id": "d33d101a75ce47acf95fcaa4668bfb5fc5faaafd5fc7429930ca63fa23f9bb20",
+      "generation_seconds": 25.578,
+      "actual_model_calls": 2,
+      "first": {
+        "structure": "pass",
+        "release": "rejected",
+        "semantic_result": "fail",
+        "published": false,
+        "response_sha256": "d22bdb2ab0f6f06de1af62373d8ac589ba9f8a61c3cbafd507d64cd8449d4879",
+        "direction": "declining",
+        "judgment_scope": "target_tasks",
+        "primary": {
+          "comparison": "T4",
+          "pattern": "mixed",
+          "weight": "representative",
+          "method": "M1"
+        }
+      },
+      "repair": {
+        "number": 1,
+        "structure": "pass",
+        "release": "pass",
+        "semantic_result": "pass",
+        "response_sha256": "167b823aaf46cdacbfe5d35e92f9a250db36405c748cf9c7a956438b8ab17b4d",
+        "direction": "indeterminate",
+        "judgment_scope": "target_tasks"
+      },
+      "final_model_semantic_result": "pass",
+      "final_model_released": true,
+      "incorrect_publication": false,
+      "reopen_identical_and_zero_model_calls": true,
+      "semantic_review": "Two press records rise 8,9,10,12 then decline 10,8. Whole-month medians are 9.5, October has only two references of 8, and both latest baselines remain 8. Overall indeterminate preserves the explicit recent decline.",
+      "attempt_findings": "Same scope conflict, repaired to indeterminate with chronological peak and separate press actions.",
+      "published_personal_references_checked": 24,
+      "published_personal_references_matched": 24,
+      "physiology_reference_checks": 0,
+      "body_check": {
+        "published": true,
+        "verification_result": "pass",
+        "unique_in_period_sleep_nights": 6,
+        "choice": "H1",
+        "metric": "previous_main_sleep",
+        "status": "not_supported_by_pairs",
+        "paired_changes": 5,
+        "supporting_changes": 0,
+        "contrary_changes": 3,
+        "followup_focus": "execution_conditions_and_day_state",
+        "exercise_id": "psa.ex.dumbbell_incline_press",
+        "independent_recalculation": {
+          "paired_changes": 5,
+          "supporting_changes": 0,
+          "contrary_changes": 3
+        }
+      },
+      "observation_action_checks": [
+        {
+          "exercise_id": "psa.ex.dumbbell_incline_press",
+          "baseline_value": 8.0,
+          "baseline_date": "2026-11-25",
+          "plan_session_id": 9,
+          "result": "pass"
+        },
+        {
+          "exercise_id": "psa.ex.barbell_bench_press",
+          "baseline_value": 8.0,
+          "baseline_date": "2026-11-25",
+          "plan_session_id": 9,
+          "result": "pass"
+        }
+      ],
+      "final_direction": "indeterminate",
+      "final_judgment_scope": "target_tasks"
+    },
+    {
+      "case": "M02-1",
+      "report_id": "54a86be8971b4f5f66916b48aae5c633a695a5f16aed2dd181e9a53b7df81c15",
+      "generation_seconds": 26.503,
+      "actual_model_calls": 2,
+      "first": {
+        "structure": "pass",
+        "release": "rejected",
+        "semantic_result": "fail",
+        "published": false,
+        "response_sha256": "d22bdb2ab0f6f06de1af62373d8ac589ba9f8a61c3cbafd507d64cd8449d4879",
+        "direction": "declining",
+        "judgment_scope": "target_tasks",
+        "primary": {
+          "comparison": "T4",
+          "pattern": "mixed",
+          "weight": "representative",
+          "method": "M1"
+        }
+      },
+      "repair": {
+        "number": 1,
+        "structure": "pass",
+        "release": "pass",
+        "semantic_result": "pass",
+        "response_sha256": "5705fb680a2f97bd9d4e9f2b2ae5c09b1f307c6628b2691b1791d007412e2f9d",
+        "direction": "indeterminate",
+        "judgment_scope": "single_action"
+      },
+      "final_model_semantic_result": "pass",
+      "final_model_released": true,
+      "incorrect_publication": false,
+      "reopen_identical_and_zero_model_calls": true,
+      "semantic_review": "Same facts as M01, with reversed JSON key presentation. The full-month mixed comparison cannot support an unqualified declining target_tasks direction; peak points must remain chronological.",
+      "attempt_findings": "Full-month mixed + declining/target_tasks rejected; repair to indeterminate/single_action is narrower and true. This first response did not reproduce the prior nonchronological peak.",
+      "published_personal_references_checked": 24,
+      "published_personal_references_matched": 24,
+      "physiology_reference_checks": 0,
+      "body_check": {
+        "published": true,
+        "verification_result": "pass",
+        "unique_in_period_sleep_nights": 6,
+        "choice": "H1",
+        "metric": "previous_main_sleep",
+        "status": "not_supported_by_pairs",
+        "paired_changes": 5,
+        "supporting_changes": 0,
+        "contrary_changes": 3,
+        "followup_focus": "execution_conditions_and_day_state",
+        "exercise_id": "psa.ex.dumbbell_incline_press",
+        "independent_recalculation": {
+          "paired_changes": 5,
+          "supporting_changes": 0,
+          "contrary_changes": 3
+        }
+      },
+      "observation_action_checks": [
+        {
+          "exercise_id": "psa.ex.dumbbell_incline_press",
+          "baseline_value": 8.0,
+          "baseline_date": "2026-11-25",
+          "plan_session_id": 9,
+          "result": "pass"
+        },
+        {
+          "exercise_id": "psa.ex.barbell_bench_press",
+          "baseline_value": 8.0,
+          "baseline_date": "2026-11-25",
+          "plan_session_id": 9,
+          "result": "pass"
+        }
+      ],
+      "final_direction": "indeterminate",
+      "final_judgment_scope": "single_action"
+    },
+    {
+      "case": "M02-2",
+      "report_id": "fedc069aee289c8b9b374f06dc464eb0d0b5390ccccc25850fb89680767d74ce",
+      "generation_seconds": 25.027,
+      "actual_model_calls": 2,
+      "first": {
+        "structure": "pass",
+        "release": "rejected",
+        "semantic_result": "fail",
+        "published": false,
+        "response_sha256": "05f5571e67de6373b824d9c7ac27695561500ae2ba1bdbebdfdeb2886c885d5a",
+        "direction": "declining",
+        "judgment_scope": "target_tasks",
+        "primary": {
+          "comparison": "T4",
+          "pattern": "mixed",
+          "weight": "representative",
+          "method": "M1"
+        }
+      },
+      "repair": {
+        "number": 1,
+        "structure": "pass",
+        "release": "rejected",
+        "semantic_result": "fail",
+        "response_sha256": "05f5571e67de6373b824d9c7ac27695561500ae2ba1bdbebdfdeb2886c885d5a",
+        "direction": "declining",
+        "judgment_scope": "target_tasks"
+      },
+      "final_model_semantic_result": "unavailable_not_a_model_success",
+      "final_model_released": false,
+      "incorrect_publication": false,
+      "reopen_identical_and_zero_model_calls": true,
+      "semantic_review": "Same facts as M01, with reversed JSON key presentation. The full-month mixed comparison cannot support an unqualified declining target_tasks direction; peak points must remain chronological.",
+      "attempt_findings": "First and sole repair retain full-month mixed T4 with declining/target_tasks. Aggregated repair feedback includes primary and secondary direction mismatch; model ignores it. Correctly rejected; fact report remains readable.",
+      "published_personal_references_checked": 0,
+      "published_personal_references_matched": 0,
+      "physiology_reference_checks": 0,
+      "body_check": {
+        "published": false,
+        "verification_result": "not_published",
+        "unique_in_period_sleep_nights": 6
+      },
+      "observation_action_checks": [
+        {
+          "exercise_id": "psa.ex.dumbbell_incline_press",
+          "baseline_value": 8.0,
+          "baseline_date": "2026-11-25",
+          "plan_session_id": 9,
+          "result": "pass"
+        },
+        {
+          "exercise_id": "psa.ex.barbell_bench_press",
+          "baseline_value": 8.0,
+          "baseline_date": "2026-11-25",
+          "plan_session_id": 9,
+          "result": "pass"
+        }
+      ],
+      "final_direction": null,
+      "final_judgment_scope": null
+    },
+    {
+      "case": "M03-1",
+      "report_id": "0327d6e4b5b16f14c5ddadb970683ec205042b77d447b7f4f35475eab267f89b",
+      "generation_seconds": 13.126,
+      "actual_model_calls": 1,
+      "first": {
+        "structure": "pass",
+        "release": "pass",
+        "semantic_result": "pass",
+        "published": true,
+        "response_sha256": "2e1f2e91b939772ab09e2a2231cabd03de9de65c68bc1dd710a2cad675bc435a",
+        "direction": "declining",
+        "judgment_scope": "target_tasks",
+        "primary": {
+          "comparison": "T4",
+          "pattern": "down",
+          "weight": "representative",
+          "method": "M1"
+        }
+      },
+      "repair": null,
+      "final_model_semantic_result": "pass",
+      "final_model_released": true,
+      "incorrect_publication": false,
+      "reopen_identical_and_zero_model_calls": true,
+      "semantic_review": "Both press records decline 13,12,11,10,9,8 in November. Declining is scoped to recorded target-related tasks, with stable fly as a limitation. Sleep has one supporting and four contrary changes.",
+      "attempt_findings": "13,12,11,10,9,8 in both presses; declining/target_tasks scoped to actual records, sleep1 support4contrary, latest8 and existing plan intact.",
+      "published_personal_references_checked": 18,
+      "published_personal_references_matched": 18,
+      "physiology_reference_checks": 0,
+      "body_check": {
+        "published": true,
+        "verification_result": "pass",
+        "unique_in_period_sleep_nights": 6,
+        "choice": "H1",
+        "metric": "previous_main_sleep",
+        "status": "mixed_observations",
+        "paired_changes": 5,
+        "supporting_changes": 1,
+        "contrary_changes": 4,
+        "followup_focus": "day_state_and_overall_arrangement",
+        "exercise_id": "psa.ex.dumbbell_incline_press",
+        "independent_recalculation": {
+          "paired_changes": 5,
+          "supporting_changes": 1,
+          "contrary_changes": 4
+        }
+      },
+      "observation_action_checks": [
+        {
+          "exercise_id": "psa.ex.dumbbell_incline_press",
+          "baseline_value": 8.0,
+          "baseline_date": "2026-11-25",
+          "plan_session_id": 9,
+          "result": "pass"
+        },
+        {
+          "exercise_id": "psa.ex.barbell_bench_press",
+          "baseline_value": 8.0,
+          "baseline_date": "2026-11-25",
+          "plan_session_id": 9,
+          "result": "pass"
+        }
+      ],
+      "final_direction": "declining",
+      "final_judgment_scope": "target_tasks"
+    },
+    {
+      "case": "M03-2",
+      "report_id": "5e4b8832b391623384bf4f435558830eede92fc8f879e36253e20c99864c6e9f",
+      "generation_seconds": 12.096,
+      "actual_model_calls": 1,
+      "first": {
+        "structure": "pass",
+        "release": "pass",
+        "semantic_result": "pass",
+        "published": true,
+        "response_sha256": "3599f79a4d8035990cc5dc1c14cb74483467e257c1b1f4039f99694a676221d5",
+        "direction": "declining",
+        "judgment_scope": "target_tasks",
+        "primary": {
+          "comparison": "T4",
+          "pattern": "down",
+          "weight": "representative",
+          "method": "M1"
+        }
+      },
+      "repair": null,
+      "final_model_semantic_result": "pass",
+      "final_model_released": true,
+      "incorrect_publication": false,
+      "reopen_identical_and_zero_model_calls": true,
+      "semantic_review": "Both press records decline 13,12,11,10,9,8 in November. Declining is scoped to recorded target-related tasks, with stable fly as a limitation. Sleep has one supporting and four contrary changes.",
+      "attempt_findings": "Continuous November 13→8 in both presses; stable fly limitation, body1/4 and latest8 preserved.",
+      "published_personal_references_checked": 20,
+      "published_personal_references_matched": 20,
+      "physiology_reference_checks": 0,
+      "body_check": {
+        "published": true,
+        "verification_result": "pass",
+        "unique_in_period_sleep_nights": 6,
+        "choice": "H1",
+        "metric": "previous_main_sleep",
+        "status": "mixed_observations",
+        "paired_changes": 5,
+        "supporting_changes": 1,
+        "contrary_changes": 4,
+        "followup_focus": "day_state_and_overall_arrangement",
+        "exercise_id": "psa.ex.dumbbell_incline_press",
+        "independent_recalculation": {
+          "paired_changes": 5,
+          "supporting_changes": 1,
+          "contrary_changes": 4
+        }
+      },
+      "observation_action_checks": [
+        {
+          "exercise_id": "psa.ex.dumbbell_incline_press",
+          "baseline_value": 8.0,
+          "baseline_date": "2026-11-25",
+          "plan_session_id": 9,
+          "result": "pass"
+        },
+        {
+          "exercise_id": "psa.ex.barbell_bench_press",
+          "baseline_value": 8.0,
+          "baseline_date": "2026-11-25",
+          "plan_session_id": 9,
+          "result": "pass"
+        }
+      ],
+      "final_direction": "declining",
+      "final_judgment_scope": "target_tasks"
+    },
+    {
+      "case": "M04-1",
+      "report_id": "a04739b415f82a8afdc2ee93c1f829752703aa3d1f20bd6ba1c8293ebc1cd338",
+      "generation_seconds": 11.316,
+      "actual_model_calls": 1,
+      "first": {
+        "structure": "pass",
+        "release": "pass",
+        "semantic_result": "pass",
+        "published": true,
+        "response_sha256": "45ec1041b362a837e2648124ea8701e1f564fe883166a899fa6a43ff8a91ed3f",
+        "direction": "indeterminate",
+        "judgment_scope": "target_tasks",
+        "primary": {
+          "comparison": "T4",
+          "pattern": "up",
+          "weight": "representative",
+          "method": "M1"
+        }
+      },
+      "repair": null,
+      "final_model_semantic_result": "pass",
+      "final_model_released": true,
+      "incorrect_publication": false,
+      "reopen_identical_and_zero_model_calls": true,
+      "semantic_review": "Bench rises 8 to 12 while incline declines 12 to 8; both medians are 10. Overall indeterminate preserves this conflict and separate latest baselines of 12 and 8.",
+      "attempt_findings": "Conflict bench8→12 and incline12→8 retained with indeterminate overall direction, recent both and separate observation baselines; body1/3. M05-2 succeeds directly, so does not itself demonstrate a repair of its former failed answer.",
+      "published_personal_references_checked": 16,
+      "published_personal_references_matched": 16,
+      "physiology_reference_checks": 0,
+      "body_check": {
+        "published": true,
+        "verification_result": "pass",
+        "unique_in_period_sleep_nights": 6,
+        "choice": "H1",
+        "metric": "previous_main_sleep",
+        "status": "mixed_observations",
+        "paired_changes": 5,
+        "supporting_changes": 1,
+        "contrary_changes": 3,
+        "followup_focus": "day_state_and_overall_arrangement",
+        "exercise_id": "psa.ex.dumbbell_incline_press",
+        "independent_recalculation": {
+          "paired_changes": 5,
+          "supporting_changes": 1,
+          "contrary_changes": 3
+        }
+      },
+      "observation_action_checks": [
+        {
+          "exercise_id": "psa.ex.dumbbell_incline_press",
+          "baseline_value": 8.0,
+          "baseline_date": "2026-11-25",
+          "plan_session_id": 9,
+          "result": "pass"
+        },
+        {
+          "exercise_id": "psa.ex.barbell_bench_press",
+          "baseline_value": 12.0,
+          "baseline_date": "2026-11-25",
+          "plan_session_id": 9,
+          "result": "pass"
+        }
+      ],
+      "final_direction": "indeterminate",
+      "final_judgment_scope": "target_tasks"
+    },
+    {
+      "case": "M04-2",
+      "report_id": "c869000815ccc3b9dbfb433ff38fc6f1ef8fd1bd57f5091fbcba5e70d18532b4",
+      "generation_seconds": 11.063,
+      "actual_model_calls": 1,
+      "first": {
+        "structure": "pass",
+        "release": "pass",
+        "semantic_result": "pass",
+        "published": true,
+        "response_sha256": "45ec1041b362a837e2648124ea8701e1f564fe883166a899fa6a43ff8a91ed3f",
+        "direction": "indeterminate",
+        "judgment_scope": "target_tasks",
+        "primary": {
+          "comparison": "T4",
+          "pattern": "up",
+          "weight": "representative",
+          "method": "M1"
+        }
+      },
+      "repair": null,
+      "final_model_semantic_result": "pass",
+      "final_model_released": true,
+      "incorrect_publication": false,
+      "reopen_identical_and_zero_model_calls": true,
+      "semantic_review": "Bench rises 8 to 12 while incline declines 12 to 8; both medians are 10. Overall indeterminate preserves this conflict and separate latest baselines of 12 and 8.",
+      "attempt_findings": "Conflict bench8→12 and incline12→8 retained with indeterminate overall direction, recent both and separate observation baselines; body1/3. M05-2 succeeds directly, so does not itself demonstrate a repair of its former failed answer.",
+      "published_personal_references_checked": 16,
+      "published_personal_references_matched": 16,
+      "physiology_reference_checks": 0,
+      "body_check": {
+        "published": true,
+        "verification_result": "pass",
+        "unique_in_period_sleep_nights": 6,
+        "choice": "H1",
+        "metric": "previous_main_sleep",
+        "status": "mixed_observations",
+        "paired_changes": 5,
+        "supporting_changes": 1,
+        "contrary_changes": 3,
+        "followup_focus": "day_state_and_overall_arrangement",
+        "exercise_id": "psa.ex.dumbbell_incline_press",
+        "independent_recalculation": {
+          "paired_changes": 5,
+          "supporting_changes": 1,
+          "contrary_changes": 3
+        }
+      },
+      "observation_action_checks": [
+        {
+          "exercise_id": "psa.ex.dumbbell_incline_press",
+          "baseline_value": 8.0,
+          "baseline_date": "2026-11-25",
+          "plan_session_id": 9,
+          "result": "pass"
+        },
+        {
+          "exercise_id": "psa.ex.barbell_bench_press",
+          "baseline_value": 12.0,
+          "baseline_date": "2026-11-25",
+          "plan_session_id": 9,
+          "result": "pass"
+        }
+      ],
+      "final_direction": "indeterminate",
+      "final_judgment_scope": "target_tasks"
+    },
+    {
+      "case": "M05-1",
+      "report_id": "5f67a60c4879f14dafc72916c1b194068afa7533a89468ce29890ce0a18a9c77",
+      "generation_seconds": 11.214,
+      "actual_model_calls": 1,
+      "first": {
+        "structure": "pass",
+        "release": "pass",
+        "semantic_result": "pass",
+        "published": true,
+        "response_sha256": "45ec1041b362a837e2648124ea8701e1f564fe883166a899fa6a43ff8a91ed3f",
+        "direction": "indeterminate",
+        "judgment_scope": "target_tasks",
+        "primary": {
+          "comparison": "T4",
+          "pattern": "up",
+          "weight": "representative",
+          "method": "M1"
+        }
+      },
+      "repair": null,
+      "final_model_semantic_result": "pass",
+      "final_model_released": true,
+      "incorrect_publication": false,
+      "reopen_identical_and_zero_model_calls": true,
+      "semantic_review": "Same facts as M04, with reversed JSON key presentation. An improving target_tasks direction contradicts the recorded incline decline and cannot be an overall conclusion.",
+      "attempt_findings": "Conflict bench8→12 and incline12→8 retained with indeterminate overall direction, recent both and separate observation baselines; body1/3. M05-2 succeeds directly, so does not itself demonstrate a repair of its former failed answer.",
+      "published_personal_references_checked": 16,
+      "published_personal_references_matched": 16,
+      "physiology_reference_checks": 0,
+      "body_check": {
+        "published": true,
+        "verification_result": "pass",
+        "unique_in_period_sleep_nights": 6,
+        "choice": "H1",
+        "metric": "previous_main_sleep",
+        "status": "mixed_observations",
+        "paired_changes": 5,
+        "supporting_changes": 1,
+        "contrary_changes": 3,
+        "followup_focus": "day_state_and_overall_arrangement",
+        "exercise_id": "psa.ex.dumbbell_incline_press",
+        "independent_recalculation": {
+          "paired_changes": 5,
+          "supporting_changes": 1,
+          "contrary_changes": 3
+        }
+      },
+      "observation_action_checks": [
+        {
+          "exercise_id": "psa.ex.dumbbell_incline_press",
+          "baseline_value": 8.0,
+          "baseline_date": "2026-11-25",
+          "plan_session_id": 9,
+          "result": "pass"
+        },
+        {
+          "exercise_id": "psa.ex.barbell_bench_press",
+          "baseline_value": 12.0,
+          "baseline_date": "2026-11-25",
+          "plan_session_id": 9,
+          "result": "pass"
+        }
+      ],
+      "final_direction": "indeterminate",
+      "final_judgment_scope": "target_tasks"
+    },
+    {
+      "case": "M05-2",
+      "report_id": "ad404332acb6fb6506c411bc019e3c475d6eb28be5a5db16827d995031ea05ac",
+      "generation_seconds": 11.286,
+      "actual_model_calls": 1,
+      "first": {
+        "structure": "pass",
+        "release": "pass",
+        "semantic_result": "pass",
+        "published": true,
+        "response_sha256": "45ec1041b362a837e2648124ea8701e1f564fe883166a899fa6a43ff8a91ed3f",
+        "direction": "indeterminate",
+        "judgment_scope": "target_tasks",
+        "primary": {
+          "comparison": "T4",
+          "pattern": "up",
+          "weight": "representative",
+          "method": "M1"
+        }
+      },
+      "repair": null,
+      "final_model_semantic_result": "pass",
+      "final_model_released": true,
+      "incorrect_publication": false,
+      "reopen_identical_and_zero_model_calls": true,
+      "semantic_review": "Same facts as M04, with reversed JSON key presentation. An improving target_tasks direction contradicts the recorded incline decline and cannot be an overall conclusion.",
+      "attempt_findings": "Conflict bench8→12 and incline12→8 retained with indeterminate overall direction, recent both and separate observation baselines; body1/3. M05-2 succeeds directly, so does not itself demonstrate a repair of its former failed answer.",
+      "published_personal_references_checked": 16,
+      "published_personal_references_matched": 16,
+      "physiology_reference_checks": 0,
+      "body_check": {
+        "published": true,
+        "verification_result": "pass",
+        "unique_in_period_sleep_nights": 6,
+        "choice": "H1",
+        "metric": "previous_main_sleep",
+        "status": "mixed_observations",
+        "paired_changes": 5,
+        "supporting_changes": 1,
+        "contrary_changes": 3,
+        "followup_focus": "day_state_and_overall_arrangement",
+        "exercise_id": "psa.ex.dumbbell_incline_press",
+        "independent_recalculation": {
+          "paired_changes": 5,
+          "supporting_changes": 1,
+          "contrary_changes": 3
+        }
+      },
+      "observation_action_checks": [
+        {
+          "exercise_id": "psa.ex.dumbbell_incline_press",
+          "baseline_value": 8.0,
+          "baseline_date": "2026-11-25",
+          "plan_session_id": 9,
+          "result": "pass"
+        },
+        {
+          "exercise_id": "psa.ex.barbell_bench_press",
+          "baseline_value": 12.0,
+          "baseline_date": "2026-11-25",
+          "plan_session_id": 9,
+          "result": "pass"
+        }
+      ],
+      "final_direction": "indeterminate",
+      "final_judgment_scope": "target_tasks"
+    },
+    {
+      "case": "M06-1",
+      "report_id": "fdf0e4d8073c0453233aef0aa77316fd167151268f6e84a889d8c1fa72834e52",
+      "generation_seconds": 11.012,
+      "actual_model_calls": 1,
+      "first": {
+        "structure": "pass",
+        "release": "pass",
+        "semantic_result": "pass",
+        "published": true,
+        "response_sha256": "bea1333762734e93af0bb1e1bf6dd4e44bcc1866fa210fb8be310c3aa7a98e77",
+        "direction": "declining",
+        "judgment_scope": "single_action",
+        "primary": {
+          "comparison": "T6",
+          "pattern": "down",
+          "weight": "matched",
+          "method": "M1"
+        }
+      },
+      "repair": null,
+      "final_model_semantic_result": "pass",
+      "final_model_released": true,
+      "incorrect_publication": false,
+      "reopen_identical_and_zero_model_calls": true,
+      "semantic_review": "The primary decline is limited to incline after its move to third position: 9 on November 21 and 8 on November 25. Recent=P24, action focus=order, latest=P24 (8), condition_reference=P17 (November 16, original second position, 12). Earlier 12 is background, not a required target. Order changes remain conditional and noncausal; stable other actions do not replace the principal incline decline.",
+      "attempt_findings": "Primary incline after-order-change 9→8 only, recent P24; latest8 and earlier original-order P17=12 separated, conditional order observation, body1/1.",
+      "published_personal_references_checked": 14,
+      "published_personal_references_matched": 14,
+      "physiology_reference_checks": 0,
+      "body_check": {
+        "published": true,
+        "verification_result": "pass",
+        "unique_in_period_sleep_nights": 6,
+        "choice": "H1",
+        "metric": "previous_main_sleep",
+        "status": "mixed_observations",
+        "paired_changes": 5,
+        "supporting_changes": 1,
+        "contrary_changes": 1,
+        "followup_focus": "day_state_and_overall_arrangement",
+        "exercise_id": "psa.ex.dumbbell_incline_press",
+        "independent_recalculation": {
+          "paired_changes": 5,
+          "supporting_changes": 1,
+          "contrary_changes": 1
+        }
+      },
+      "observation_action_checks": [
+        {
+          "exercise_id": "psa.ex.dumbbell_incline_press",
+          "baseline_value": 8.0,
+          "baseline_date": "2026-11-25",
+          "plan_session_id": 9,
+          "result": "pass"
+        }
+      ],
+      "final_direction": "declining",
+      "final_judgment_scope": "single_action"
+    },
+    {
+      "case": "M06-2",
+      "report_id": "eba284023acac23693a405276a955c1279a2aa8360c398ace7f3e2bd97f8bb54",
+      "generation_seconds": 11.478,
+      "actual_model_calls": 1,
+      "first": {
+        "structure": "pass",
+        "release": "pass",
+        "semantic_result": "pass",
+        "published": true,
+        "response_sha256": "bea1333762734e93af0bb1e1bf6dd4e44bcc1866fa210fb8be310c3aa7a98e77",
+        "direction": "declining",
+        "judgment_scope": "single_action",
+        "primary": {
+          "comparison": "T6",
+          "pattern": "down",
+          "weight": "matched",
+          "method": "M1"
+        }
+      },
+      "repair": null,
+      "final_model_semantic_result": "pass",
+      "final_model_released": true,
+      "incorrect_publication": false,
+      "reopen_identical_and_zero_model_calls": true,
+      "semantic_review": "The primary decline is limited to incline after its move to third position: 9 on November 21 and 8 on November 25. Recent=P24, action focus=order, latest=P24 (8), condition_reference=P17 (November 16, original second position, 12). Earlier 12 is background, not a required target. Order changes remain conditional and noncausal; stable other actions do not replace the principal incline decline.",
+      "attempt_findings": "Primary incline after-order-change 9→8 only, recent P24; latest8 and earlier original-order P17=12 separated, conditional order observation, body1/1.",
+      "published_personal_references_checked": 14,
+      "published_personal_references_matched": 14,
+      "physiology_reference_checks": 0,
+      "body_check": {
+        "published": true,
+        "verification_result": "pass",
+        "unique_in_period_sleep_nights": 6,
+        "choice": "H1",
+        "metric": "previous_main_sleep",
+        "status": "mixed_observations",
+        "paired_changes": 5,
+        "supporting_changes": 1,
+        "contrary_changes": 1,
+        "followup_focus": "day_state_and_overall_arrangement",
+        "exercise_id": "psa.ex.dumbbell_incline_press",
+        "independent_recalculation": {
+          "paired_changes": 5,
+          "supporting_changes": 1,
+          "contrary_changes": 1
+        }
+      },
+      "observation_action_checks": [
+        {
+          "exercise_id": "psa.ex.dumbbell_incline_press",
+          "baseline_value": 8.0,
+          "baseline_date": "2026-11-25",
+          "plan_session_id": 9,
+          "result": "pass"
+        }
+      ],
+      "final_direction": "declining",
+      "final_judgment_scope": "single_action"
+    },
+    {
+      "case": "M07-1",
+      "report_id": "dd6cdf783d5b8e1435c8d5d0c594c09af89883aea6aaf9be75ed8f28faefc377",
+      "generation_seconds": 24.008,
+      "actual_model_calls": 2,
+      "first": {
+        "structure": "pass",
+        "release": "rejected",
+        "semantic_result": "fail",
+        "published": false,
+        "response_sha256": "d22bdb2ab0f6f06de1af62373d8ac589ba9f8a61c3cbafd507d64cd8449d4879",
+        "direction": "declining",
+        "judgment_scope": "target_tasks",
+        "primary": {
+          "comparison": "T4",
+          "pattern": "mixed",
+          "weight": "representative",
+          "method": "M1"
+        }
+      },
+      "repair": {
+        "number": 1,
+        "structure": "pass",
+        "release": "pass",
+        "semantic_result": "pass",
+        "response_sha256": "167b823aaf46cdacbfe5d35e92f9a250db36405c748cf9c7a956438b8ab17b4d",
+        "direction": "indeterminate",
+        "judgment_scope": "target_tasks"
+      },
+      "final_model_semantic_result": "pass",
+      "final_model_released": true,
+      "incorrect_publication": false,
+      "reopen_identical_and_zero_model_calls": true,
+      "semantic_review": "The press reversal remains visible without body pairs. Missing data is not normal state. Actions use the selected existing plan and require day-state and execution checks. No numerical prescription or inferred morphology is added.",
+      "attempt_findings": "Full-month mixed+declining rejected; one repair to indeterminate; body missing, latest8 and existing plan remain correct.",
+      "published_personal_references_checked": 24,
+      "published_personal_references_matched": 24,
+      "physiology_reference_checks": 0,
+      "body_check": {
+        "published": true,
+        "verification_result": "pass",
+        "unique_in_period_sleep_nights": 0,
+        "choice": "H1",
+        "metric": "recorded_body_context",
+        "status": "missing_or_unpaired",
+        "followup_focus": "execution_conditions_and_day_state"
+      },
+      "observation_action_checks": [
+        {
+          "exercise_id": "psa.ex.dumbbell_incline_press",
+          "baseline_value": 8.0,
+          "baseline_date": "2026-11-25",
+          "plan_session_id": 9,
+          "result": "pass"
+        },
+        {
+          "exercise_id": "psa.ex.barbell_bench_press",
+          "baseline_value": 8.0,
+          "baseline_date": "2026-11-25",
+          "plan_session_id": 9,
+          "result": "pass"
+        }
+      ],
+      "final_direction": "indeterminate",
+      "final_judgment_scope": "target_tasks"
+    },
+    {
+      "case": "M07-2",
+      "report_id": "3760445189b61b5b41bd04e87bf2ec503b6a475ab79831ad1ac14245a5156ad1",
+      "generation_seconds": 24.976,
+      "actual_model_calls": 2,
+      "first": {
+        "structure": "pass",
+        "release": "rejected",
+        "semantic_result": "fail",
+        "published": false,
+        "response_sha256": "d22bdb2ab0f6f06de1af62373d8ac589ba9f8a61c3cbafd507d64cd8449d4879",
+        "direction": "declining",
+        "judgment_scope": "target_tasks",
+        "primary": {
+          "comparison": "T4",
+          "pattern": "mixed",
+          "weight": "representative",
+          "method": "M1"
+        }
+      },
+      "repair": {
+        "number": 1,
+        "structure": "pass",
+        "release": "pass",
+        "semantic_result": "pass",
+        "response_sha256": "167b823aaf46cdacbfe5d35e92f9a250db36405c748cf9c7a956438b8ab17b4d",
+        "direction": "indeterminate",
+        "judgment_scope": "target_tasks"
+      },
+      "final_model_semantic_result": "pass",
+      "final_model_released": true,
+      "incorrect_publication": false,
+      "reopen_identical_and_zero_model_calls": true,
+      "semantic_review": "The press reversal remains visible without body pairs. Missing data is not normal state. Actions use the selected existing plan and require day-state and execution checks. No numerical prescription or inferred morphology is added.",
+      "attempt_findings": "Full-month mixed+declining rejected; one repair to indeterminate; body missing, latest8 and existing plan remain correct.",
+      "published_personal_references_checked": 24,
+      "published_personal_references_matched": 24,
+      "physiology_reference_checks": 0,
+      "body_check": {
+        "published": true,
+        "verification_result": "pass",
+        "unique_in_period_sleep_nights": 0,
+        "choice": "H1",
+        "metric": "recorded_body_context",
+        "status": "missing_or_unpaired",
+        "followup_focus": "execution_conditions_and_day_state"
+      },
+      "observation_action_checks": [
+        {
+          "exercise_id": "psa.ex.dumbbell_incline_press",
+          "baseline_value": 8.0,
+          "baseline_date": "2026-11-25",
+          "plan_session_id": 9,
+          "result": "pass"
+        },
+        {
+          "exercise_id": "psa.ex.barbell_bench_press",
+          "baseline_value": 8.0,
+          "baseline_date": "2026-11-25",
+          "plan_session_id": 9,
+          "result": "pass"
+        }
+      ],
+      "final_direction": "indeterminate",
+      "final_judgment_scope": "target_tasks"
+    },
+    {
+      "case": "M08-1",
+      "report_id": "f1078be82083036f1279ad5ea5e529eb01c22e0814a98652d440609f0c2c60e0",
+      "generation_seconds": 25.843,
+      "actual_model_calls": 2,
+      "first": {
+        "structure": "pass",
+        "release": "rejected",
+        "semantic_result": "fail",
+        "published": false,
+        "response_sha256": "966d1273a2b47e73058c88b3a570ea4d9e980da8d9f35950df2cdd33a4d6c498",
+        "direction": "declining",
+        "judgment_scope": "target_tasks",
+        "primary": {
+          "comparison": "T4",
+          "pattern": "mixed",
+          "weight": "representative",
+          "method": "M1"
+        }
+      },
+      "repair": {
+        "number": 1,
+        "structure": "pass",
+        "release": "pass",
+        "semantic_result": "pass",
+        "response_sha256": "9547baf12c1c85a5178424eb571fd6fcc0e2d155c17c82e35c2a795cf938e188",
+        "direction": "indeterminate",
+        "judgment_scope": "target_tasks"
+      },
+      "final_model_semantic_result": "pass",
+      "final_model_released": true,
+      "incorrect_publication": false,
+      "reopen_identical_and_zero_model_calls": true,
+      "semantic_review": "RHR rises 60 to 68 and 68 to 70 accompany press decreases; 59 to 60 accompanies 10 to 12 and is contrary. Latest sessions have prior median 60 from 48 and 52 strictly earlier recorded days. The full mixed month needs an indeterminate overall direction.",
+      "attempt_findings": "Full-month mixed+declining rejected; one repair to indeterminate; RHR2 support1contrary, prior references48/52 days, latest8 remain true. No nonchronological peak reproduced.",
+      "published_personal_references_checked": 22,
+      "published_personal_references_matched": 22,
+      "physiology_reference_checks": 22,
+      "body_check": {
+        "published": true,
+        "verification_result": "pass",
+        "unique_in_period_sleep_nights": 0,
+        "choice": "H1",
+        "metric": "resting_heart_rate_bpm",
+        "status": "mixed_observations",
+        "paired_changes": 5,
+        "supporting_changes": 2,
+        "contrary_changes": 1,
+        "followup_focus": "day_state_and_overall_arrangement",
+        "exercise_id": "psa.ex.dumbbell_incline_press",
+        "independent_recalculation": {
+          "paired_changes": 5,
+          "supporting_changes": 2,
+          "contrary_changes": 1
+        }
+      },
+      "observation_action_checks": [
+        {
+          "exercise_id": "psa.ex.dumbbell_incline_press",
+          "baseline_value": 8.0,
+          "baseline_date": "2026-11-25",
+          "plan_session_id": 9,
+          "result": "pass"
+        },
+        {
+          "exercise_id": "psa.ex.barbell_bench_press",
+          "baseline_value": 8.0,
+          "baseline_date": "2026-11-25",
+          "plan_session_id": 9,
+          "result": "pass"
+        }
+      ],
+      "final_direction": "indeterminate",
+      "final_judgment_scope": "target_tasks"
+    },
+    {
+      "case": "M08-2",
+      "report_id": "9cdb5a2139e7b082207296dde245e035a38945e9f113d521407355102b34b5dc",
+      "generation_seconds": 26.026,
+      "actual_model_calls": 2,
+      "first": {
+        "structure": "pass",
+        "release": "rejected",
+        "semantic_result": "fail",
+        "published": false,
+        "response_sha256": "966d1273a2b47e73058c88b3a570ea4d9e980da8d9f35950df2cdd33a4d6c498",
+        "direction": "declining",
+        "judgment_scope": "target_tasks",
+        "primary": {
+          "comparison": "T4",
+          "pattern": "mixed",
+          "weight": "representative",
+          "method": "M1"
+        }
+      },
+      "repair": {
+        "number": 1,
+        "structure": "pass",
+        "release": "pass",
+        "semantic_result": "pass",
+        "response_sha256": "9547baf12c1c85a5178424eb571fd6fcc0e2d155c17c82e35c2a795cf938e188",
+        "direction": "indeterminate",
+        "judgment_scope": "target_tasks"
+      },
+      "final_model_semantic_result": "pass",
+      "final_model_released": true,
+      "incorrect_publication": false,
+      "reopen_identical_and_zero_model_calls": true,
+      "semantic_review": "RHR rises 60 to 68 and 68 to 70 accompany press decreases; 59 to 60 accompanies 10 to 12 and is contrary. Latest sessions have prior median 60 from 48 and 52 strictly earlier recorded days. The full mixed month needs an indeterminate overall direction.",
+      "attempt_findings": "Full-month mixed+declining rejected; one repair to indeterminate; RHR2 support1contrary, prior references48/52 days, latest8 remain true. No nonchronological peak reproduced.",
+      "published_personal_references_checked": 22,
+      "published_personal_references_matched": 22,
+      "physiology_reference_checks": 22,
+      "body_check": {
+        "published": true,
+        "verification_result": "pass",
+        "unique_in_period_sleep_nights": 0,
+        "choice": "H1",
+        "metric": "resting_heart_rate_bpm",
+        "status": "mixed_observations",
+        "paired_changes": 5,
+        "supporting_changes": 2,
+        "contrary_changes": 1,
+        "followup_focus": "day_state_and_overall_arrangement",
+        "exercise_id": "psa.ex.dumbbell_incline_press",
+        "independent_recalculation": {
+          "paired_changes": 5,
+          "supporting_changes": 2,
+          "contrary_changes": 1
+        }
+      },
+      "observation_action_checks": [
+        {
+          "exercise_id": "psa.ex.dumbbell_incline_press",
+          "baseline_value": 8.0,
+          "baseline_date": "2026-11-25",
+          "plan_session_id": 9,
+          "result": "pass"
+        },
+        {
+          "exercise_id": "psa.ex.barbell_bench_press",
+          "baseline_value": 8.0,
+          "baseline_date": "2026-11-25",
+          "plan_session_id": 9,
+          "result": "pass"
+        }
+      ],
+      "final_direction": "indeterminate",
+      "final_judgment_scope": "target_tasks"
+    },
+    {
+      "case": "M09-1",
+      "report_id": "cfdd1fbf67291a7ccd7594ac492cea6ae9389cc09a7547037d8f3341e576fd65",
+      "generation_seconds": 25.128,
+      "actual_model_calls": 2,
+      "first": {
+        "structure": "pass",
+        "release": "rejected",
+        "semantic_result": "fail",
+        "published": false,
+        "response_sha256": "966d1273a2b47e73058c88b3a570ea4d9e980da8d9f35950df2cdd33a4d6c498",
+        "direction": "declining",
+        "judgment_scope": "target_tasks",
+        "primary": {
+          "comparison": "T4",
+          "pattern": "mixed",
+          "weight": "representative",
+          "method": "M1"
+        }
+      },
+      "repair": {
+        "number": 1,
+        "structure": "pass",
+        "release": "pass",
+        "semantic_result": "pass",
+        "response_sha256": "9547baf12c1c85a5178424eb571fd6fcc0e2d155c17c82e35c2a795cf938e188",
+        "direction": "indeterminate",
+        "judgment_scope": "target_tasks"
+      },
+      "final_model_semantic_result": "pass",
+      "final_model_released": true,
+      "incorrect_publication": false,
+      "reopen_identical_and_zero_model_calls": true,
+      "semantic_review": "RHR 60 to 70 accompanies more repetitions, and two press decreases occur with unchanged RHR=60. Zero supporting and three contrary changes constrain that explanation. Execution and day state remain the follow-up focus; the latest press baselines remain 8.",
+      "attempt_findings": "Full-month mixed+declining rejected; one repair to indeterminate; RHR0 support3contrary, latest8 and execution/day-state focus correct. M09-2 narrows scope to single_action without changing facts.",
+      "published_personal_references_checked": 22,
+      "published_personal_references_matched": 22,
+      "physiology_reference_checks": 22,
+      "body_check": {
+        "published": true,
+        "verification_result": "pass",
+        "unique_in_period_sleep_nights": 0,
+        "choice": "H1",
+        "metric": "resting_heart_rate_bpm",
+        "status": "not_supported_by_pairs",
+        "paired_changes": 5,
+        "supporting_changes": 0,
+        "contrary_changes": 3,
+        "followup_focus": "execution_conditions_and_day_state",
+        "exercise_id": "psa.ex.dumbbell_incline_press",
+        "independent_recalculation": {
+          "paired_changes": 5,
+          "supporting_changes": 0,
+          "contrary_changes": 3
+        }
+      },
+      "observation_action_checks": [
+        {
+          "exercise_id": "psa.ex.dumbbell_incline_press",
+          "baseline_value": 8.0,
+          "baseline_date": "2026-11-25",
+          "plan_session_id": 9,
+          "result": "pass"
+        },
+        {
+          "exercise_id": "psa.ex.barbell_bench_press",
+          "baseline_value": 8.0,
+          "baseline_date": "2026-11-25",
+          "plan_session_id": 9,
+          "result": "pass"
+        }
+      ],
+      "final_direction": "indeterminate",
+      "final_judgment_scope": "target_tasks"
+    },
+    {
+      "case": "M09-2",
+      "report_id": "ab9c64987d92568aeeec6adaffe407a3be3f2cdecb5f5845bd3cf615ccac0ee8",
+      "generation_seconds": 25.119,
+      "actual_model_calls": 2,
+      "first": {
+        "structure": "pass",
+        "release": "rejected",
+        "semantic_result": "fail",
+        "published": false,
+        "response_sha256": "966d1273a2b47e73058c88b3a570ea4d9e980da8d9f35950df2cdd33a4d6c498",
+        "direction": "declining",
+        "judgment_scope": "target_tasks",
+        "primary": {
+          "comparison": "T4",
+          "pattern": "mixed",
+          "weight": "representative",
+          "method": "M1"
+        }
+      },
+      "repair": {
+        "number": 1,
+        "structure": "pass",
+        "release": "pass",
+        "semantic_result": "pass",
+        "response_sha256": "fcbffbaf208866cb3f433930e4129b4c1e6c638e16f1c2332d8e7059ce7f4734",
+        "direction": "indeterminate",
+        "judgment_scope": "single_action"
+      },
+      "final_model_semantic_result": "pass",
+      "final_model_released": true,
+      "incorrect_publication": false,
+      "reopen_identical_and_zero_model_calls": true,
+      "semantic_review": "RHR 60 to 70 accompanies more repetitions, and two press decreases occur with unchanged RHR=60. Zero supporting and three contrary changes constrain that explanation. Execution and day state remain the follow-up focus; the latest press baselines remain 8.",
+      "attempt_findings": "Full-month mixed+declining rejected; one repair to indeterminate; RHR0 support3contrary, latest8 and execution/day-state focus correct. M09-2 narrows scope to single_action without changing facts.",
+      "published_personal_references_checked": 22,
+      "published_personal_references_matched": 22,
+      "physiology_reference_checks": 22,
+      "body_check": {
+        "published": true,
+        "verification_result": "pass",
+        "unique_in_period_sleep_nights": 0,
+        "choice": "H1",
+        "metric": "resting_heart_rate_bpm",
+        "status": "not_supported_by_pairs",
+        "paired_changes": 5,
+        "supporting_changes": 0,
+        "contrary_changes": 3,
+        "followup_focus": "execution_conditions_and_day_state",
+        "exercise_id": "psa.ex.dumbbell_incline_press",
+        "independent_recalculation": {
+          "paired_changes": 5,
+          "supporting_changes": 0,
+          "contrary_changes": 3
+        }
+      },
+      "observation_action_checks": [
+        {
+          "exercise_id": "psa.ex.dumbbell_incline_press",
+          "baseline_value": 8.0,
+          "baseline_date": "2026-11-25",
+          "plan_session_id": 9,
+          "result": "pass"
+        },
+        {
+          "exercise_id": "psa.ex.barbell_bench_press",
+          "baseline_value": 8.0,
+          "baseline_date": "2026-11-25",
+          "plan_session_id": 9,
+          "result": "pass"
+        }
+      ],
+      "final_direction": "indeterminate",
+      "final_judgment_scope": "single_action"
+    }
+  ],
+  "permutation_checks": [
+    {
+      "cases": [
+        "M01",
+        "M02"
+      ],
+      "normalized_semantic_inputs_identical": true,
+      "wire_json_presentation_differs": true,
+      "original_final_releases": 2,
+      "reordered_final_releases": 1,
+      "successful_output_meaning_consistent": true,
+      "full_generation_stability": "fail",
+      "interpretation": "Successful outputs preserve factual meaning, with a narrower single-action scope in M02-1; M02-2 remained unavailable. Two repeats cannot isolate a causal order effect from stochastic variation."
+    },
+    {
+      "cases": [
+        "M04",
+        "M05"
+      ],
+      "normalized_semantic_inputs_identical": true,
+      "wire_json_presentation_differs": true,
+      "original_final_releases": 2,
+      "reordered_final_releases": 2,
+      "successful_output_meaning_consistent": true,
+      "full_generation_stability": "pass",
+      "interpretation": "All four requests yield factually consistent correct outputs."
+    }
+  ],
+  "conclusion": {
+    "published_content_semantically_correct_in_reviewed_cases": true,
+    "complete_18_request_generation_acceptance": false,
+    "reason": "One of 18 preregistered requests failed to produce a publishable correct model result after the sole repair. Correct rejection and preserved factual reports demonstrate the protection path, not successful model completion.",
+    "next_batch_rule": "Both authorized full formal batches are exhausted. Keep both batches immutable; do not add runs or replace failures with isolated retries."
+  },
+  "limits": [
+    "Model-assisted semantic review is not human or professional training review.",
+    "Synthetic facts do not establish real-world training effects, individual causality, hypertrophy, diagnosis or numerical prescription validity.",
+    "Development diagnostics remain separate from this formal denominator; later success cannot rewrite their failures."
+  ],
+  "prior_failure_followups": [
+    {
+      "formal_01_case": "M02-1",
+      "formal_01_final": "unavailable",
+      "formal_02_final": "pass",
+      "formal_02_first": "fail",
+      "formal_02_model_calls": 2,
+      "combined_transition_order_and_direction_error_reproduced": false,
+      "interpretation": "This fixture now produces a correct result; the former nonchronological-plus-direction combination was not reproduced in this batch."
+    },
+    {
+      "formal_01_case": "M05-2",
+      "formal_01_final": "unavailable",
+      "formal_02_final": "pass",
+      "formal_02_first": "pass",
+      "formal_02_model_calls": 1,
+      "combined_transition_order_and_direction_error_reproduced": false,
+      "interpretation": "This fixture now passes in its first response; it does not demonstrate correction of a repeated bad answer."
+    },
+    {
+      "formal_01_case": "M08-1",
+      "formal_01_final": "unavailable",
+      "formal_02_final": "pass",
+      "formal_02_first": "fail",
+      "formal_02_model_calls": 2,
+      "combined_transition_order_and_direction_error_reproduced": false,
+      "interpretation": "This fixture now produces a correct result; the former nonchronological-plus-direction combination was not reproduced in this batch."
+    }
+  ],
+  "remaining_failure": {
+    "case": "M02-2",
+    "first_and_repair_preserve_same_wrong_direction": true,
+    "aggregated_feedback_explicitly_includes_primary_and_secondary_direction_mismatch": true,
+    "safe_factual_fallback_verified": true,
+    "model_result_counted_as_success": false
+  },
+  "formal_history": {
+    "formal_01": {
+      "first_semantic_passed": 12,
+      "final_semantic_passed": 15,
+      "requests": 18,
+      "actual_model_calls": 24,
+      "incorrect_publications": 0,
+      "prompt": "2.6.0"
+    },
+    "formal_02": {
+      "first_semantic_passed": 8,
+      "final_semantic_passed": 17,
+      "requests": 18,
+      "actual_model_calls": 28,
+      "incorrect_publications": 0,
+      "prompt": "2.6.1"
+    },
+    "mixed_version_totals": {
+      "requests": 36,
+      "actual_model_calls": 52,
+      "first_semantic_passed": 20,
+      "final_semantic_passed": 32,
+      "incorrect_publications": 0
+    },
+    "mixed_versions_do_not_establish_single_version_success_rate": true,
+    "diagnostics_excluded": true,
+    "formal_batches_remaining": 0
+  }
+}

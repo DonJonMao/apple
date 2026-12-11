@@ -1,0 +1,19 @@
+{
+  "synthetic_only": true,
+  "identity": "controlled_redirect_fixture_strengthening_after_review_01",
+  "previous_review": "consent-loopback-transport-review-01.json",
+  "previous_review_and_original_failures_unchanged": true,
+  "change": "Controlled target records GET as well as POST, so a 302 method conversion cannot hide a second-endpoint request",
+  "product_source_changed_since_review_01": false,
+  "source_client_sha256": "77069388d8ffe816e724f657c81e52a044d179c82006639f2342377fbdce3722",
+  "test_file": "tests/unit/test_ai_client_transport.py",
+  "test_source_sha256": "e7ed9ac36fccc4477433004a93b19620ec3cefd98866e6fb827a85a585f02452",
+  "verification": {
+    "passed": 6,
+    "seconds": 0.23,
+    "ruff_pass": true,
+    "diff_check_pass": true
+  },
+  "real_model_requests": 0,
+  "full_suite_status": "parent will run complete second suite after all source/test fixes"
+}
