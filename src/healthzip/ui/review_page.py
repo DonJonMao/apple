@@ -244,36 +244,55 @@ def _render_period_preview(repo, timezone_name, section):
     from healthzip.ui.overview import _select_cards, _trend
     if "review_period" not in st.session_state and st.query_params.get("report_mode") == "month":
         st.session_state["review_period"] = "本月"
-    label = st.radio("复盘范围", ["本周", "本月"], horizontal=True, key="review_period")
-    period = "week" if label == "本周" else "month"
-    report_month = None
-    plan_session_id = None
     today = workspaces.datetime.now(timezone.utc).astimezone(ZoneInfo(timezone_name)).date()
-    if period == "month":
-        try:
-            initial = min(today, date.fromisoformat(st.query_params.get("report_month", "") + "-01"))
-        except ValueError:
-            initial = today.replace(day=1)
-        selected = st.date_input("报告月份（选择该月任一天）", value=initial, max_value=today,
-                                 key="review_report_month")
-        report_month = selected.strftime("%Y-%m") if selected else today.strftime("%Y-%m")
-        from healthzip.training.service import TrainingService
+    try:
+        initial = min(today, date.fromisoformat(st.query_params.get("report_month", "") + "-01"))
+    except ValueError:
+        initial = today.replace(day=1)
+    # Widget events update session_state before this rerun. Peek at that exact
+    # existing scope once so ready/pending results can lead with their facts.
+    period = "month" if st.session_state.get("review_period") == "本月" else "week"
+    selected = st.session_state.get("review_report_month", initial)
+    report_month = (selected.strftime("%Y-%m") if selected else today.strftime("%Y-%m")) if period == "month" else None
+    plan_session_id = st.session_state.get("review_report_plan") if period == "month" else None
+    display_count = int(st.session_state.get("report_display_count:" + period) or (8 if period == "week" else 6))
+    before_widgets = (period, report_month, plan_session_id, display_count)
+    current = _calendar_job(repo, timezone_name, period, display_count=display_count,
+                            report_month=report_month, plan_session_id=plan_session_id)
+    compact = current[2] and current[2]["status"] in {"pending", "ready"}
+    settings_key = "report_settings:" + str(repo.path.resolve()) + ":" + str((current[1] or {}).get("key", "select"))
+    with st.expander("报告设置", expanded=not compact, key=settings_key):
+        label = st.radio("复盘范围", ["本周", "本月"], horizontal=True, key="review_period",
+                         on_change=_clear_report_job_location)
+        period = "week" if label == "本周" else "month"
+        report_month, plan_session_id = None, None
+        if period == "month":
+            selected = st.date_input("报告月份（选择该月任一天）", value=initial, max_value=today,
+                                     key="review_report_month", on_change=_clear_report_job_location)
+            report_month = selected.strftime("%Y-%m") if selected else today.strftime("%Y-%m")
+            from healthzip.training.service import TrainingService
 
-        plans = {row["id"]: row for row in TrainingService(repo).list_sessions(active_only=True)
-                 if row.get("plan_snapshot") and row.get("session_status") in {"draft", "in_progress", "paused"}}
-        plan_session_id = st.selectbox("本次建议参考的计划会话", [None, *plans],
-            format_func=lambda identity: ("未选择当前计划" if identity is None else
-                f"{plans[identity].get('name') or '计划会话'} · {plans[identity].get('session_date') or ''}"),
-            key="review_report_plan")
-        st.caption("可选择尚未结束或已暂停的计划会话；不选择时，报告保留观察事项，不据历史重量编造计划。")
-    default_count = 8 if period == "week" else 6
-    with st.popover("比较范围"):
-        count_key = "report_display_count:" + period
-        st.session_state.setdefault(count_key, default_count)
-        display_count = int(st.number_input("显示日历周数" if period == "week" else "显示日历月数",
-            min_value=2, max_value=52 if period == "week" else 24, value=None, key=count_key) or default_count)
-    slot, job, status = _calendar_job(repo, timezone_name, period, display_count=display_count,
-                                     report_month=report_month, plan_session_id=plan_session_id)
+            plans = {row["id"]: row for row in TrainingService(repo).list_sessions(active_only=True)
+                     if row.get("plan_snapshot") and row.get("session_status") in {"draft", "in_progress", "paused"}}
+            plan_session_id = st.selectbox("本次建议参考的计划会话", [None, *plans],
+                format_func=lambda identity: ("未选择当前计划" if identity is None else
+                    f"{plans[identity].get('name') or '计划会话'} · {plans[identity].get('session_date') or ''}"),
+                key="review_report_plan", on_change=_clear_report_job_location)
+            st.caption("可选择尚未结束或已暂停的计划会话；不选择时，报告保留观察事项，不据历史重量编造计划。")
+        default_count = 8 if period == "week" else 6
+        with st.popover("比较范围"):
+            count_key = "report_display_count:" + period
+            st.session_state.setdefault(count_key, default_count)
+            display_count = int(st.number_input("显示日历周数" if period == "week" else "显示日历月数",
+                min_value=2, max_value=52 if period == "week" else 24, value=None, key=count_key,
+                on_change=_clear_report_job_location) or default_count)
+    if (period, report_month, plan_session_id, display_count) != before_widgets:
+        # A widget can normalize a removed option. Do not use a result from the
+        # pre-normalization scope, even for the first render after that change.
+        _clear_report_job_location()
+        current = _calendar_job(repo, timezone_name, period, display_count=display_count,
+                                report_month=report_month, plan_session_id=plan_session_id)
+    slot, job, status = current
     if not status or status["status"] not in {"pending", "ready"}:
         if report_month is not None and report_month != today.strftime("%Y-%m"):
             from healthzip.workflows.calendar_facts import month_window
@@ -303,6 +322,11 @@ def _render_period_preview(repo, timezone_name, section):
         st.caption("生成复盘后，这份阅读内容会补充多期变化、训练背景、适用说明与冻结依据。")
     _render_calendar_job(repo, timezone_name, period, display_count=display_count,
         report_month=report_month, plan_session_id=plan_session_id, current=(slot, job, status))
+
+
+def _clear_report_job_location():
+    """A changed setting must resolve its own scope, not a previous job URL."""
+    st.query_params.pop("report_job", None)
 
 
 def _calendar_job(repo, timezone_name, period, *, display_count=None, report_date=None,
