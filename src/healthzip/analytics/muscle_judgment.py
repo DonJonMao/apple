@@ -8,7 +8,7 @@ from zoneinfo import ZoneInfo
 from healthzip.science.contracts import Window, canonical_hash, finite, instant
 from healthzip.training.ontology import muscle_target_registry
 
-VERSION = "muscle-judgment-facts-1.1.0"
+VERSION = "muscle-judgment-facts-1.2.0"
 BACKGROUND_DAYS = 42
 MAX_TRACKS = 12
 MAX_POINTS = 96
@@ -111,27 +111,80 @@ def _sleep_index(result):
 def _physiology(context, body_revisions):
     findings = {}
     for observation in context.get("physiology", ()):
-        if observation.get("known_before_training") is not True or observation.get("id") is None:
+        reference = observation.get("id") or observation.get("source_record_id")
+        if observation.get("known_before_training") is not True or reference is None:
             continue
-        reference = observation["id"]
         metric = observation.get("metric")
         context_key = (metric, tuple(observation.get("source_identity") or ()))
         findings[context_key] = {"metric": metric, "value": observation["value"], "unit": observation.get("unit"),
                                  "date": context.get("date"), "record_ref": reference,
                                  "revision": body_revisions.get(reference),
+                                 "observed_at": observation.get("end") or observation.get("event_end"),
+                                 "available_at": observation.get("available_at"),
                                  "source_protocol": observation.get("source_identity")}
-    return [findings[key] for key in sorted(findings, key=str)[:4]]
+    return [findings[key] for key in sorted(findings, key=str)]
 
 
-def _apply_context(rows, sleep, context=(), body_revisions=None):
+def _apply_context(rows, sleep, context=(), body_revisions=None, body_series=()):
+    from bisect import bisect_left
+    from statistics import median
+
     by_original = _sleep_index(sleep)
     sessions = (context or {}).get("sessions", {})
     body_revisions = body_revisions or {}
+    # Calendar facts already separate sources/protocols and daily observations.
+    # Parse each visibility timestamp once, then reuse a session's reference for
+    # all original groups. Neither model budgets nor display ordering limit it.
+    wanted = {(o.get("metric"), tuple(o.get("source_identity") or ()))
+              for visible in sessions.values() for o in visible.get("physiology", ())
+              if o.get("known_before_training") is True and o.get("id") is not None}
+    streams = defaultdict(list)
+    for series in body_series:
+        key = (series.get("metric"), tuple(series.get("source_identity") or ()))
+        if key not in wanted:
+            continue
+        for point in series.get("points", ()):
+            observed = []
+            for item in point.get("observations", ()):
+                ended, available = item.get("end") or item.get("event_end"), item.get("available_at")
+                if ended and available:
+                    observed.append((instant(ended), instant(available), item))
+            if observed:
+                streams[key].append((point["date"], observed))
+    for points in streams.values():
+        points.sort(key=lambda item: item[0])
+    stream_days = {key: [day for day, _ in points] for key, points in streams.items()}
+    physiology_cache, reference_cache, start_cache = {}, {}, {}
     for row in rows:
         if row["comparison_eligible"]:
             row["sleep"] = by_original.get((row["id"], row["revision"]))
-        if visible := sessions.get(str(row["session_id"])):
-            row["physiology"] = _physiology(visible, body_revisions)
+        sid = str(row["session_id"])
+        if visible := sessions.get(sid):
+            if sid not in physiology_cache:
+                physiology_cache[sid] = _physiology(visible, body_revisions)
+                started = visible.get("training_started_at")
+                start_cache[sid] = instant(started) if started else None
+            row["physiology"] = []
+            for observed in physiology_cache[sid]:
+                stream = (observed["metric"], tuple(observed.get("source_protocol") or ()))
+                key = (sid, row["date"], *stream)
+                if key not in reference_cache:
+                    reference = {}
+                    started = start_cache[sid]
+                    if started is not None:
+                        points = streams.get(stream, ())
+                        end = bisect_left(stream_days.get(stream, ()), row["date"])
+                        for day, observations in points[:end]:
+                            eligible = [p for ended, available, p in observations
+                                        if available <= started and ended < started]
+                            if eligible:
+                                reference[day] = {"value": median(p["value"] for p in eligible),
+                                    "record_refs": [p.get("id") or p["source_record_id"] for p in eligible]}
+                    reference_cache[key] = {"kind": "prior_visible_recorded_days_same_source_protocol",
+                        "days": len(reference), "median": median(p["value"] for p in reference.values()) if reference else None,
+                        "date_range": [min(reference), max(reference)] if reference else [],
+                        "record_refs": [ref for p in reference.values() for ref in p["record_refs"]]}
+                row["physiology"].append({**observed, "personal_reference": reference_cache[key]})
 
 
 def _rows(series, scope, event_bindings=None):
@@ -353,6 +406,22 @@ def _questions(rows, tracks, scope, target):
 
 
 def _case(meta, scope, rows, plan, declarations, *, body=(), priority_missing=False, corrections=()):
+    from .report_observations import describe_case
+
+    references, bounded_rows = {}, []
+    for row in rows:
+        physiology = []
+        for observation in row.get("physiology", ()):
+            reference = observation.get("personal_reference")
+            if reference:
+                identity = canonical_hash(reference)
+                references[identity] = reference
+                observation = {**observation, "personal_reference": {
+                    **{key: value for key, value in reference.items() if key != "record_refs"},
+                    "fact_id": identity, "source_record_count": len(reference.get("record_refs", ()))}}
+            physiology.append(observation)
+        bounded_rows.append({**row, "physiology": physiology})
+    rows = bounded_rows
     selected, total_tracks = _selected_tracks(rows)
     per_track = max(1, MAX_POINTS // max(len(selected), 1))
     chosen = [sorted(_representatives(track)[:per_track], key=_point_order) for track in selected]
@@ -383,6 +452,10 @@ def _case(meta, scope, rows, plan, declarations, *, body=(), priority_missing=Fa
                          "denominator": "distinct_sessions_and_local_days_not_independent_sets"},
             "judgment_scope": _SCOPE, "points": points, "tracks": tracks, "plan": plan, "body": list(body),
             "questions": _questions(rows, selected, scope, meta)}
+    descriptive, actions = describe_case(rows, plan, scope)
+    case.update(all_points=sorted(rows, key=_point_order), descriptive_facts=descriptive,
+                observation_actions=actions, focus_exercise_ids=sorted({a["exercise_id"] for a in actions}),
+                body_reference_facts=references)
     facts = sorted(([row.get(key) for key in fingerprint_fields] for row in rows), key=lambda item: item[0])
     inputs = [facts, *[case[key] for key in ("scope", "attribution", "plan", "body")]]
     if corrections:
@@ -395,6 +468,7 @@ def _case(meta, scope, rows, plan, declarations, *, body=(), priority_missing=Fa
 def _planned_action(action):
     return {"exercise_id": action["exercise_id"], "exercise": action["exercise_name"],
             "instance_id": action["instance_id"], "position": action.get("position"), "condition": _condition(action),
+            "targets": action.get("planned") or action.get("targets") or {},
             "applicability": "included_in_current_plan"}
 
 
@@ -447,13 +521,17 @@ def prepare_report_judgments(multi, *, with_observed_ids=False):
     bounds = windows[-1]
     scope = _scope(window["period"], window["cutoff_time"], window["timezone"], bounds["start"],
                    bounds["end"], bounds["observed_end"])
+    # The calendar report already loaded this complete visible history. A
+    # separate 42-day model convenience bound must not erase October records.
+    scope["background_start"] = min(scope["background_start"], window["start"], key=instant)
     profile = multi["training_longitudinal_profile"]
     history = multi.get("judgment_history") or multi
     earlier = history.get("extended_bindings") or {}
     refs = {str(row["set_uuid"]): row for row in (*profile["source_bindings"]["training_records"],
                                                   *earlier.get("training_records", ()))}
     rows = _rows(history["strength"], scope, refs)
-    _apply_context(rows.values(), history.get("sleep_strength"), multi.get("context"), multi.get("body_source_revisions"))
+    _apply_context(rows.values(), history.get("sleep_strength"), multi.get("context"), multi.get("body_source_revisions"),
+                   multi.get("body", ()))
     _apply_same_task_repeatability(rows, profile)
     memberships = _report_membership(profile)
     memberships.update(_report_membership(earlier))
@@ -474,7 +552,8 @@ def prepare_report_judgments(multi, *, with_observed_ids=False):
                        for entry in (row["attribution"] for row in observations))
         if has_current or priority or changes[target]:
             declarations = [p["attribution"] for p in observations] or historical[target]
-            output.append(_case(meta[target], scope, observations, _observed_actions(observations),
+            plan = (multi.get("report_plan") or {}).get("actions")
+            output.append(_case(meta[target], scope, observations, plan or _observed_actions(observations),
                                 declarations, priority_missing=priority and not has_current, corrections=changes[target]))
     return (output, set(rows)) if with_observed_ids else output
 

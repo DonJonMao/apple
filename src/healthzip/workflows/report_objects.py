@@ -156,10 +156,14 @@ def compact_multi_period(multi):
     """Ordinary reading carries trends; raw rows require an explicit detail read."""
     result = {key: value for key, value in multi.items() if key in {
         "version", "window", "periods", "findings", "coverage", "limitations", "focus", "focus_fact", "fact_id",
-        "load_transitions", "sleep_strength_current_scope", "training_report_summary"}}
+        "load_transitions", "sleep_strength_current_scope", "training_report_summary", "observation_summary", "report_plan"}}
     if "training_report_summary" in result:
         result["training_report_summary"] = {key: value for key, value in result["training_report_summary"].items()
                                              if key != "findings"}
+    if "observation_summary" in result:
+        summary = result["observation_summary"]
+        result["observation_summary"] = {key: value for key, value in summary.items() if key != "records"}
+        result["observation_summary"]["record_count"] = len(summary.get("records", ()))
     from collections import Counter
     coverage = multi.get("coverage") or {}
     result["coverage"] = {key: value for key, value in coverage.items() if key not in {"excluded_body_records", "conflicted_set_refs"}}
@@ -416,6 +420,7 @@ def _read_multi_period(repo, reference, *, user_id="local", fast_compatible=Fals
 
 
 def save_content(repo, payload, *, commit=True):
+    from .observation_followup import report_observation_index
     from .period_report import _fast_json_compatible
     # Validate the full graph once. An equivalent encoded-byte check was
     # measured on the complete workload and rejected because it was slower.
@@ -426,7 +431,8 @@ def save_content(repo, payload, *, commit=True):
     content["current_ref"] = {"table": "analysis_run", "id": payload["analysis_run_id"]}
     judgments = payload.get("muscle_judgments", ())
     if judgments:
-        content["muscle_judgments"] = [save_object(repo, "muscle-judgment", entry) if entry["status"] == "completed" else entry
+        content["muscle_judgments"] = [save_object(repo, "muscle-judgment", entry)
+                                       if entry["status"] == "completed" or entry.get("descriptive_facts") else entry
                                        for entry in judgments]
     questions = []
     ordinary_objects = {}
@@ -469,8 +475,8 @@ def save_content(repo, payload, *, commit=True):
     if judgments:
         small["muscle_judgments"] = [
             {**{key: value for key, value in entry.items() if key not in {
-                "personal_refs", "input_record_refs", "source_refs", "audit", "source_selection"}},
-             "details_ref": reference} if entry["status"] == "completed" else entry
+                "personal_refs", "input_record_refs", "source_refs", "audit", "source_selection", "descriptive_facts", "body_reference_facts"}},
+             "details_ref": reference} if "$frozen_object" in reference else entry
             for entry, reference in zip(judgments, content["muscle_judgments"], strict=True)]
     if calendar:
         small["calendar_facts"] = {**content["calendar_facts"], "periods": [{**entry, "exposure": {
@@ -495,8 +501,10 @@ def save_content(repo, payload, *, commit=True):
         repo.conn.commit()
     return {"storage_format": FORMAT, "content_ref": identity,
             "reading_ref": reading,
+            "observation_index": report_observation_index(judgments, content.get("muscle_judgments", ())),
             "version": payload["version"], "period": payload["period"],
             **({"report_date": payload["report_date"]} if payload.get("report_date") else {}),
+            **({"report_month": payload["report_month"]} if payload.get("report_month") else {}),
             "content_decoder": "orjson-compatible-1" if fast_compatible else "stdlib"}
 
 

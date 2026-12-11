@@ -72,6 +72,8 @@ def render_report_judgments(repo, report, key, *, include_unavailable=True, deta
                     st.caption(line)
             continue
         st.write(entry["summary"]["text"])
+        if body := entry.get("body_explanation"):
+            st.write("身体解释 · " + body["text"])
         if counter := entry.get("counterevidence"):
             st.write("最重要的例外 · " + counter[0]["text"])
         if recent := entry.get("recent"):

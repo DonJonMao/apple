@@ -190,14 +190,15 @@ def phase(args, folder, database, phase_name):
     started_service = time.perf_counter()
     with isolated_app(app_root, folder) as base, sync_playwright() as playwright:
         result["service_ready_ms"] = (time.perf_counter() - started_service) * 1000
-        browser = playwright.chromium.launch(headless=True, args=["--no-sandbox"])
+        browser = playwright.chromium.launch(headless=True, args=["--no-sandbox"],
+            **({"executable_path": str(args.chromium_executable)} if args.chromium_executable else {}))
         context = browser.new_context(viewport={"width": 1440, "height": 1000}, accept_downloads=True)
         context.route("http**/*", lambda route: route.continue_() if route.request.url.startswith(base + "/") else route.abort())
         context.add_init_script("document.addEventListener('click',()=>{if(window.__reportArmed&&window.__reportClick==null)window.__reportClick=performance.now()},true)")
         page = context.new_page()
         page.set_default_timeout(RENDER_TIMEOUT_MS)
         generate = page.locator(".st-key-generate_period_report[data-stale=false]").get_by_role(
-            "button", name="生成当前周期复盘", exact=True)
+            "button", name=re.compile(r"^生成(当前周期复盘| \d{4}-\d{2} 月报)$"))
         return_to_current = page.locator(".st-key-close_saved_report[data-stale=false]").get_by_role(
             "button", name="返回当前周期复盘", exact=True)
         history_label = page.get_by_text("已保存的复盘", exact=True)
@@ -220,20 +221,24 @@ def phase(args, folder, database, phase_name):
             assert requested is None or report_id == requested, {"requested_report": requested, "opened_report": report_id}
             reading_version = page.locator("[data-hz-report-id]").get_attribute("data-reading-view")
             modern = reading_version in {"report-reading-view-3", "report-reading-view-4"}
-            heading = page.get_by_role("heading", name="本期主要发现", exact=True)
-            first_finding = heading.locator("xpath=ancestor::*[@data-testid='stMarkdownContainer'][1]").locator("li").first
+            heading = page.get_by_role("heading", name="本月判断" if args.observation_summary else "本期主要发现", exact=True)
+            first_finding = (page.locator("[data-hz-monthly-first-finding]") if args.observation_summary else
+                heading.locator("xpath=ancestor::*[@data-testid='stMarkdownContainer'][1]").locator("li").first)
             first_finding.wait_for()
             painted_finding = first_finding.inner_text()
             first = elapsed()
             result["active_observation"] = {"report_id": report_id, "first_fact_ms": first}
             # Capture browser milestones before reading frozen data in the
             # Python driver. Validate the actual painted data against it below.
-            page.wait_for_function("({id,modern})=>{const es=[...document.querySelectorAll('.js-plotly-plot')]"
+            if args.observation_summary:
+                page.get_by_text("关键记录与实际 RIR", exact=True).wait_for()
+            else:
+                page.wait_for_function("({id,modern})=>{const es=[...document.querySelectorAll('.js-plotly-plot')]"
                 ".filter(e=>!e.closest('[data-stale=true]')&&(modern?"
                 "[...(e.closest('[data-testid=stElementContainer]')?.classList??[])].some(key=>key.startsWith('st-key-multi_period_plot-')&&key.includes(id)):"
                 "!window.__oldReportPlots.has(e)));"
                 "return es.length===1&&Array.isArray(es[0].data)&&es[0].getBoundingClientRect().height>0}",
-                arg={"id": report_id, "modern": modern}, timeout=RENDER_TIMEOUT_MS)
+                    arg={"id": report_id, "modern": modern}, timeout=RENDER_TIMEOUT_MS)
             trend = elapsed()
             result["active_observation"]["facts_and_trend_ms"] = trend
             page.wait_for_function("()=>{const main=document.querySelector('[data-testid=stMain]');"
@@ -251,7 +256,7 @@ def phase(args, folder, database, phase_name):
             findings = reading.get("findings", [])
             assert findings and painted_finding == findings[0].replace("**", "")
             if modern:
-                expected = frozen_plot_traces(reading)
+                expected = [] if args.observation_summary else frozen_plot_traces(reading)
                 assert all(finding in markdown for finding in reading["findings"])
                 assert "上次行动观察" not in markdown
             else:
@@ -266,11 +271,14 @@ def phase(args, folder, database, phase_name):
                                          "y": [p["value"] / chart["scale"] for p in points]})
             assert reading_version == reading["version"]
             assert not page.get_by_test_id("stException").count()
-            assert page.get_by_role("heading", name="本期主要发现", exact=True).count() == 1
+            assert heading.count() == 1
             assert not page.get_by_text("生成复盘后，这份阅读内容会补充", exact=False).count()
             plots = page.locator(".js-plotly-plot").evaluate_all("es=>es.map(e=>e.data.map(t=>({name:t.name??null,x:Array.from(t.x??[]),y:Array.from(t.y??[])})))")
-            assert len(plots) == 1, "generated/history reader must show one selected frozen chart"
-            assert plots[0] == expected, (plots, expected)
+            if args.observation_summary:
+                assert not plots, "v3 summary uses an expandable key-record table; plots remain in full trajectories"
+            else:
+                assert len(plots) == 1, "generated/history reader must show one selected frozen chart"
+                assert plots[0] == expected, (plots, expected)
             sample = {"report_id": report_id, "first_fact_ms": first, "facts_and_trend_ms": trend,
                       "interactive_ms": interactive, "final_cleanup_ms": interactive - trend,
                       "report_received_ms": report_received_ms,
@@ -281,7 +289,8 @@ def phase(args, folder, database, phase_name):
                       "report_version": stored.get("version"),
                       "reading_ref": stored["reading_ref"], "markdown_sha256": hashlib.sha256(markdown.encode()).hexdigest(),
                       "render_identity": render.get_attribute("data-hz-render"),
-                      "new_plot_dom_verified": True,
+                      "new_plot_dom_verified": not args.observation_summary,
+                      "key_record_access_verified": args.observation_summary,
                       "final_rerun_stale_nodes_removed": True,
                       "one_reading_path": True, "selected_period": stored["period"]}
             if phase_name == "generation":
@@ -295,7 +304,7 @@ def phase(args, folder, database, phase_name):
             return report_id
 
         try:
-            page.goto(base + "/?workspace=review")
+            page.goto(base + "/?workspace=review" + ("&report_month=" + args.report_month if args.report_month else ""))
             generate.wait_for(timeout=90000)
             page.wait_for_function("()=>document.querySelector('[data-hz-render]')?.dataset.workspace==='review'", timeout=90000)
             page.get_by_test_id("stStatusWidget").wait_for(state="hidden", timeout=30000)
@@ -425,7 +434,7 @@ def phase(args, folder, database, phase_name):
                     result["reading_captures"].append({"section": section, "width": width, "screenshot": filename,
                         "report_id": identity, "visible_section_text": content.inner_text(), "box": locator.bounding_box()})
 
-                capture("next-steps", page.get_by_role("heading", name="下期关注", exact=True).first)
+                capture("next-steps", page.get_by_role("heading", name="下一步" if args.observation_summary else "下期关注", exact=True).first)
                 restrictions = page.get_by_test_id("stAlert").filter(has_text="这份历史报告")
                 if restrictions.count():
                     capture("current-sources", restrictions.first)
@@ -455,7 +464,12 @@ def phase(args, folder, database, phase_name):
                     selector.press("Escape")
                 write(output, result)
             result["reading_captures_pass"] = not any(row.get("failure") for row in result["reading_captures"])
-            result["native_point_selection"] = check_native_point(page, database, result["samples"][-1]["report_id"])
+            if args.observation_summary:
+                page.get_by_role("button", name="核对关注动作的冻结原组", exact=True).click()
+                page.locator("[data-hz-selected-set-id]").wait_for()
+                result["frozen_observation_original"] = page.locator("[data-hz-selected-set-id]").first.get_attribute("data-hz-selected-set-id")
+            else:
+                result["native_point_selection"] = check_native_point(page, database, result["samples"][-1]["report_id"])
             reports_after = report_identity(database)
             result["existing_frozen_reports_unchanged"] = all(reports_after.get(identity) == digest
                 for identity, digest in reports_before.items())
@@ -488,9 +502,14 @@ def main():
     parser.add_argument("--knowledge-root", type=Path)
     parser.add_argument("--shared-knowledge-root", type=Path)
     parser.add_argument("--source-root", type=Path, default=ROOT)
+    parser.add_argument("--chromium-executable", type=Path,
+        help="Reuse an existing Chromium executable without downloading or changing shared services")
+    parser.add_argument("--observation-summary", action="store_true",
+        help="Separate v3 declared-target scale input: measure key-record access in place of the old overview chart")
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--cutoff", default="2026-11-22T00:00:00+08:00")
     parser.add_argument("--period", choices=["week", "month"], default="week")
+    parser.add_argument("--report-month", help="Explicit historical month for the separate v3 target-scale input")
     parser.add_argument("--warm", type=int, default=30)
     parser.add_argument("--download-interval-ms", type=int, default=1100,
         help="Disclosed user-operation interval outside click-to-file timing; no retry of canceled downloads")
@@ -528,6 +547,9 @@ def main():
               "smoke_driver_trial_only": args.smoke,
               "clock": "actual DOM generate/open click to new frozen report identity, main finding, real chart and interactive UI",
               "phases": []}
+    if args.observation_summary:
+        result["clock"] = "actual DOM generate/open click to new frozen report identity, main finding, key-record access and interactive UI"
+        result["old_chart_clock_difference"] = "Separate v3 declared-target load input; overview table replaces chart, full trajectory interaction is verified separately"
     temporary = tempfile.mkdtemp(prefix="followup-report-browser-")
     result["retained_synthetic_workspace"] = temporary
     write(args.output / "summary.json", result)

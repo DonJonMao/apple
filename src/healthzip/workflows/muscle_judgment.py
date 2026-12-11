@@ -6,13 +6,12 @@ from contextlib import closing, contextmanager
 from dataclasses import dataclass, field
 from pathlib import Path
 from threading import Lock
-from time import monotonic
 
 from healthzip.ai.consent import ConsentGrant
 from healthzip.analytics.cache import cached
 from healthzip.science.contracts import canonical_hash, instant
 
-VERSION = "muscle-judgment-issuance-2"
+VERSION = "muscle-judgment-issuance-3"
 _ISSUANCE_LOCK = Lock()
 _PENDING_ISSUANCE = {}
 
@@ -199,11 +198,18 @@ def run_muscle_judgments(repo, cases, *, request, knowledge_root, still_current,
     """External work stays outside write transactions and uses one browser grant."""
     if not cases:
         return []
+    from .observation_followup import bind_observation_followups
+
+    bind_observation_followups(repo, cases, selection=selection, context_id=context_id)
     if request is None or not request.allowed():
         reason = request.unavailable_reason() if request else "model_unconfigured"
         return [_unavailable(case, reason) for case in cases]
     if repo.conn.in_transaction:
         raise RuntimeError("muscle_judgment_requires_read_only_request")
+
+    from healthzip.ai.muscle_judgment import JudgmentBudget
+
+    budget = JudgmentBudget(request.client.timeout_seconds)
 
     from healthzip.knowledge import KnowledgeWorkbench
     from healthzip.knowledge.muscle_judgment import (
@@ -218,7 +224,6 @@ def run_muscle_judgments(repo, cases, *, request, knowledge_root, still_current,
     sources = sorted(set((selection or {}).get("source_filter") or ()))
     comparison_scope = canonical_hash([context_id, sources, scope_selection, str(Path(knowledge_root).resolve())])
     previous = _prior_judgments(repo, cases, comparison_scope)
-    deadline = monotonic() + request.client.timeout_seconds
     try:
         with closing(KnowledgeWorkbench(knowledge_root, readonly=True)) as library:
             result = []
@@ -237,7 +242,7 @@ def run_muscle_judgments(repo, cases, *, request, knowledge_root, still_current,
                 if not case["points"]:
                     result.append(_unavailable(case, "no_personal_observations"))
                     continue
-                if monotonic() >= deadline:
+                if budget.remaining() <= 0:
                     result.append(_unavailable(case, "time_budget_exhausted"))
                     continue
                 retrieved = retrieve_muscle_judgment(library, **_scope_for_retrieval(case),
@@ -267,11 +272,11 @@ def run_muscle_judgments(repo, cases, *, request, knowledge_root, still_current,
                 def adjudicate():
                     nonlocal computed
                     computed = True
-                    remaining = deadline - monotonic()
+                    remaining = budget.remaining()
                     if remaining <= 0:
                         raise _DoNotCache(_unavailable(case, "time_budget_exhausted"))
                     entry = request.client.judge(enriched, sources, allow_network=request.grant,
-                                                 still_current=verified, timeout_seconds=remaining)
+                                                 still_current=verified, timeout_seconds=remaining, budget=budget)
                     if entry["status"] != "completed":
                         raise _DoNotCache(entry)
                     return entry

@@ -20,27 +20,32 @@ def report_progress(key):
         return _PROGRESS.get(key, "任务正在排队")
 
 
-def _scope(database, timezone_name, period, context_id, display_count, report_date, authority):
-    return (str(Path(database).resolve()), timezone_name, period, context_id, display_count, report_date, authority)
+def _scope(database, timezone_name, period, context_id, display_count, report_date, authority,
+           report_month=None, plan_session_id=None):
+    return (str(Path(database).resolve()), timezone_name, period, context_id, display_count, report_date, authority,
+            report_month, plan_session_id)
 
 
 def recent_report_job(database, *, timezone_name, period, context_id, display_count=None, report_date=None,
-                      judgment_authority=None):
+                      judgment_authority=None, report_month=None, plan_session_id=None):
     """Recover the latest report task in this local workspace after a page reload."""
     with _LOCK:
-        job = _RECENT.get(_scope(database, timezone_name, period, context_id, display_count, report_date, judgment_authority))
+        job = _RECENT.get(_scope(database, timezone_name, period, context_id, display_count, report_date, judgment_authority,
+                                report_month, plan_session_id))
         return dict(job) if job else None
 
 
 def submit_report(database, *, cutoff_time, timezone_name, period, context_id, revision, attempt=0,
-                  display_count=None, report_date=None, judgment_request=None):
+                  display_count=None, report_date=None, judgment_request=None, report_month=None, plan_session_id=None):
     if period == "day":
         judgment_request = None
     authority = judgment_request.identity() if judgment_request else None
-    scope = _scope(database, timezone_name, period, context_id, display_count, report_date, authority)
+    scope = _scope(database, timezone_name, period, context_id, display_count, report_date, authority,
+                   report_month, plan_session_id)
     knowledge = knowledge_clock(".local/knowledge")
     key = "period-report:" + _digest({"database": str(database), "cutoff": cutoff_time, "zone": timezone_name,
         "period": period, "display_count": display_count, "report_date": report_date,
+        "report_month": report_month, "plan_session_id": plan_session_id,
         "context_id": context_id, "revision": revision, "attempt": attempt, "knowledge": knowledge,
         **({"judgment_authority": authority} if authority else {})})
 
@@ -57,11 +62,13 @@ def submit_report(database, *, cutoff_time, timezone_name, period, context_id, r
         repo = Repository(database)
         try:
             progress("读取本期事实")
-            context = {"workflow_context_id": context_id} if context_id else None
+            context = {"workflow_context_id": context_id} if context_id else {}
+            if plan_session_id is not None:
+                context["report_plan_session_id"] = plan_session_id
             analysis = {"cutoff_time": cutoff_time, "timezone": timezone_name, "selection_context": context or {}}
             options = {"judgment_request": judgment_request} if judgment_request else {}
             result = create_report(repo, analysis, period=period, progress=progress, display_count=display_count,
-                                   report_date=report_date, request_id=key, **options)
+                                   report_date=report_date, report_month=report_month, request_id=key, **options)
             result["job_elapsed_seconds"] = perf_counter()-started
             progress("已保存，可以查看和下载")
             return result

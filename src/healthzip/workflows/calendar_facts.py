@@ -1,4 +1,5 @@
 """Calendar reading projections from the report's single as-of fact inventory."""
+import re
 from collections import Counter, defaultdict
 from datetime import date, datetime, time, timedelta
 from zoneinfo import ZoneInfo
@@ -25,6 +26,26 @@ def day_window(day, cutoff_time, timezone_name):
     return {"start": start.isoformat(), "end": end.isoformat(),
             "observed_end": min(end, cutoff).isoformat(), "cutoff_time": cutoff_time,
             "timezone": timezone_name, "closure": "[start,end)"}
+
+
+def month_window(month, cutoff_time, timezone_name):
+    """A selected calendar month is independent of the evidence visibility clock."""
+    if not isinstance(month, str) or not re.fullmatch(r"\d{4}-\d{2}", month):
+        raise ValueError("report_month_requires_yyyy_mm")
+    try:
+        first = date.fromisoformat(month + "-01")
+        following = (first.replace(day=28) + timedelta(days=4)).replace(day=1)
+    except (ValueError, OverflowError) as exc:
+        raise ValueError("invalid_report_month") from exc
+    zone = ZoneInfo(timezone_name)
+    start = datetime.combine(first, time.min, tzinfo=zone)
+    end = datetime.combine(following, time.min, tzinfo=zone)
+    cutoff = instant(cutoff_time).astimezone(zone)
+    if start > cutoff:
+        raise ValueError("report_month_is_after_cutoff")
+    return {"report_month": month, "start": start.isoformat(), "end": end.isoformat(),
+            "observed_end": min(end, cutoff).isoformat(), "cutoff_time": cutoff_time,
+            "timezone": timezone_name, "closure": "[start,end)", "complete": end <= cutoff}
 
 
 def _allocated(row):

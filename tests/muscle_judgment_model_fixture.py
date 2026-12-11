@@ -74,15 +74,18 @@ def controlled_response(request, *, direction="improving", confidence="moderate"
     decisive = [ref for refs in list(actions.values())[:3] for ref in (refs[0], *refs[-2:])]
     decisive = list(dict.fromkeys(decisive)) or list(records)[:4]
     recent_records = sorted(records, key=lambda key: records[key].get("relative_day", -999))[-4:]
+    paired_body = [ref for ref, row in records.items() if row.get("pre_session_sleep_minutes") or row.get("pre_session_body")]
+    body_records = paired_body[-4:] or list(case.get("body", {}))[:4] or recent_records[-2:]
     current_records = (case.get("recent_originals", recent_records) or [])[-4:]
     counter = next((refs[-2:] for refs in viable.values() if len(refs) >= 2
                     and records[refs[-1]].get("value", 0) < records[refs[0]].get("value", 0)), None)
     if narrative.get("counterevidence") and not counter:
         counter = recent_records[-2:]
-    target_action = action or next(iter(plans))
+    target_action = action or next(iter(case.get("focus_actions") or plans))
     if target_action not in plans:
         target_action = next(key for key, plan in plans.items() if plan["exercise"] == action)
     mode = plans[target_action].get("mode") or plans[target_action].get("measurement_mode")
+    observed_only = plans[target_action].get("applicability") == "observed_action_only"
     measure = {"duration": "duration_s", "distance": "distance_m"}.get(mode, "reps")
     month_tracks = [(track[0] == plans[target_action]["exercise"], filtered) for track, group in viable.items()
                     if len(filtered := [ref for ref in group if records[ref].get("phase") == "in_period"]) >= 3]
@@ -104,6 +107,8 @@ def controlled_response(request, *, direction="improving", confidence="moderate"
         "support": [statement("support", "部分记录保留了能够反复核对的任务条件。", decisive, cited)],
         "counterevidence": ([statement("counterevidence", "有动作的观察和整体判断并不一致，仍需按原条件复测。",
                                        counter, cited)] if counter else []),
+        "body_explanation": statement("body_explanation", "身体背景仅在配对且当时已知的范围内解释，未知不按正常处理。",
+                                      body_records, cited),
         "recent": (statement("recent", "最近的场次提供了需要独立核对的观察。", current_records)
                    if current_records else None),
         "transition": (statement("transition", "月内阶段变化需要沿原组轨迹查看。",
@@ -115,8 +120,11 @@ def controlled_response(request, *, direction="improving", confidence="moderate"
                       "文献仅帮助限定比较范围，个人观察须回到实际原组。")}
                     for ref in cited],
         "next_step": {"action_ref": target_action,
-                      "kind": "review_existing_candidate" if candidate else "repeat_original_conditions",
-                      "condition": narrative.get("condition", "沿用原条件并记录首个工作组的实际表现和努力程度。"),
+                      "kind": "review_existing_candidate" if candidate else "record_missing_condition" if observed_only else
+                              "repeat_original_conditions",
+                      "condition": narrative.get("condition", "尚无当前计划，先确认下次是否安排该动作及当日状态。" if observed_only else
+                                                 "当日状态接近平常、无相关不适且热身无异常，并且计划允许时核对实际表现。" if case["entry"] == "month" else
+                                                 "沿用原条件并记录首个工作组的实际表现和努力程度。"),
                       "record": [measure, "equipment", "exercise_position"],
                       "would_support": narrative.get("would_support", "相同任务条件下重复出现的变化支持现有判断。"),
                       "would_weaken": narrative.get("would_weaken", "匹配后若变化方向不同，需要降低对原判断的把握。"),

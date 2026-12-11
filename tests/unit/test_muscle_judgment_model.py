@@ -11,7 +11,9 @@ import pytest
 from healthzip.ai.client import AIConfig
 from healthzip.ai.consent import NetworkConsent
 from healthzip.ai.muscle_judgment import (
+    JudgmentBudget,
     MuscleJudgmentClient,
+    _Completion,
     _response_schema,
     existing_candidates,
     judgment_exportable,
@@ -101,7 +103,7 @@ def test_old_divergence_does_not_determine_new_direction(direction):
 
 def test_payload_preserves_grouping_context_without_raw_identity_or_pain():
     def respond(_, __, request, timeout):
-        assert timeout == 0.9
+        assert 0 < timeout <= 0.9
         raw = request["messages"][1]["content"]
         assert not any(secret in raw for secret in ("/home", "private", "raw-secret", "2026-11", "original-",
                                                    "synthetic-api-key", "ignore previous", "STATE-PAIN"))
@@ -244,7 +246,7 @@ def test_optional_schema_uses_current_originals_and_action_measure():
         assert schema["methods"]["items"]["properties"]["source"]["enum"] == ["M1", "M2"]
         assert set(expected["json_schema"]["schema"]["required"]) == set(schema)
         assert list(schema).index("support") < list(schema).index("direction")
-        assert schema["summary"]["properties"]["text"]["maxLength"] == 72
+        assert schema["summary"]["properties"]["text"]["maxLength"] == 240
         refs = schema["recent"]["properties"]["records"]["items"]["enum"]
         assert "P1" not in refs and "P2" in refs and "P900" not in refs
         fields = schema["next_step"]["anyOf"][0]["properties"]
@@ -450,3 +452,214 @@ def test_revocation_timeout_and_superseded_callbacks_do_not_publish_or_retry():
     assert receipt["reason_code"] == "network_disabled" and receipt["audit"]["model_calls"] == 1
     denied = _client(reads.call).judge(_case(), [_source("specificity"), _source("order")], allow_network=grant)
     assert denied["reason_code"] == "network_disabled" and reads.n == 1
+
+
+def test_one_shared_repair_and_remaining_deadline_cover_multiple_target_calls(monkeypatch):
+    clock = [0.0]
+    monkeypatch.setattr("healthzip.ai.muscle_judgment.time.monotonic", lambda: clock[0])
+    budget = JudgmentBudget(4)
+    timeouts = []
+
+    def respond(_, __, wire, timeout):
+        timeouts.append(timeout)
+        clock[0] += 1
+        if len(timeouts) != 2:
+            invalid = controlled_response(wire)
+            invalid["summary"]["records"] = ["P900"]
+            return invalid
+        assert json.loads(wire["messages"][-1]["content"])["repair_errors"]
+        assert wire["messages"][-2]["role"] == "assistant"
+        return controlled_response(wire)
+
+    client = _client(respond)
+    grant = NetworkConsent(True).grant()
+    sources = [_source("specificity"), _source("order")]
+    first = client.judge(_case(), sources, allow_network=grant, budget=budget)
+    second = client.judge(_case(), sources, allow_network=grant, budget=budget)
+    assert first["status"] == "completed" and second["status"] == "unavailable"
+    assert timeouts == [4, 3, 2] and budget.repairs_used == 1
+    assert first["audit"]["model_calls"] == 2 and second["audit"]["model_calls"] == 1
+    attempts = first["audit"]["attempts"]
+    assert [a["kind"] for a in attempts] == ["first", "repair"]
+    assert attempts[0]["response_raw"]["summary"]["records"] == ["P900"]
+    assert "unknown_or_wrong_original_reference" in attempts[0]["validation_errors"][0]
+    assert attempts[1]["publication_valid"] is True
+
+
+def test_late_response_does_not_publish_or_reset_shared_deadline(monkeypatch):
+    clock = [0.0]
+    monkeypatch.setattr("healthzip.ai.muscle_judgment.time.monotonic", lambda: clock[0])
+    budget = JudgmentBudget(2)
+    calls = []
+
+    def late(_, __, wire, timeout):
+        calls.append(timeout)
+        clock[0] += 3
+        return controlled_response(wire)
+
+    result = _judge(late, budget=budget)
+    assert result["status"] == "unavailable" and result["reason_code"] == "time_budget_exhausted"
+    assert calls == [2] and budget.repairs_used == 0
+    assert result["audit"]["attempts"][0]["response_raw"]
+
+
+def test_completion_stop_reason_and_repair_are_audited_without_sentence_slicing():
+    calls = []
+
+    def respond(_, __, wire, ___):
+        calls.append(wire)
+        value = controlled_response(wire)
+        return _Completion(value, "length" if len(calls) == 1 else "stop", {"completion_tokens": 100})
+
+    result = _judge(respond, budget=JudgmentBudget(5))
+    assert result["status"] == "completed" and len(calls) == 2
+    assert result["audit"]["attempts"][0]["finish_reason"] == "length"
+    assert result["audit"]["attempts"][1]["finish_reason"] == "stop"
+    assert result["audit"]["attempts"][0]["validation_errors"] == ["completion_stopped_before_a_complete_answer"]
+
+
+@pytest.mark.parametrize("text", ["现有表现与", "相同余力记录已经排除努力波动。", "当前睡眠质量良好，整体恢复正常。"])
+def test_unfinished_or_unsupported_body_claims_are_rejected(text):
+    result = _judge(lambda _, __, wire, ___: controlled_response(wire, narrative={"summary": text}))
+    assert result["reason_code"] == "model_response_invalid"
+    assert result["audit"]["attempts"][0]["validation_errors"]
+
+
+def test_complete_explanation_over_old_character_limit_is_preserved():
+    text = ("现有观察需要分别核对动作、组位和当时已知的条件，记录次数变化仅描述这些任务。"
+            "月内较好的记录可以与末段回落同时存在，当前资料不足以将其定位为局部肌肉变化。"
+            "没有支持某种身体解释，也不等于已经排除了其他尚未记录的因素。")
+    assert 72 < len(text) < 240
+    result = _judge(lambda _, __, wire, ___: controlled_response(wire, narrative={"summary":text}))
+    assert result["status"] == "completed" and result["summary"]["text"] == text
+
+
+def test_primary_action_cannot_ignore_computed_focus_and_observations_survive_fallback():
+    case = _case()
+    case["focus_exercise_ids"] = [INCLINE]
+    case["observation_actions"] = [{"exercise_id":INCLINE, "status":"awaiting_observation"}]
+    result = _judge(lambda _, __, wire, ___: controlled_response(wire, action="A1"), case=case, structured=True)
+    assert result["status"] == "unavailable"
+    assert result["observation_actions"] == case["observation_actions"]
+    valid = _judge(lambda _, __, wire, ___: controlled_response(wire, action="A2"), case=case)
+    assert valid["status"] == "completed"
+
+
+def test_no_current_plan_uses_observation_target_without_repeating_historical_prescription():
+    case = _case()
+    case["plan"] = []
+    result = _judge(lambda _, __, wire, ___: controlled_response(wire), case=case)
+    assert result["status"] == "completed"
+    assert result["next_step"]["kind"] == "record_missing_condition"
+    assert result["next_step"]["exercise"]["applicability"] == "observed_action_only"
+
+    def prescribe(_, __, wire, ___):
+        value = controlled_response(wire)
+        value["next_step"]["kind"] = "repeat_original_conditions"
+        return value
+
+    assert _judge(prescribe, case=case)["reason_code"] == "model_response_invalid"
+
+
+def test_computed_full_sequence_counts_and_contrary_observations_survive_bounded_projection():
+    case = _case()
+    pairs = [{"from_ref":"original-1-1", "to_ref":"original-1-2", "from_date":"2026-11-15",
+              "to_date":"2026-11-17", "before":8, "after":9, "delta":1} for _ in range(100)]
+    case["descriptive_facts"] = [{"exercise_id":BENCH, "series_id":"private-series-1", "points":case["points"],
+        "in_period":{"records":100, "pattern":"fluctuating", "transitions":pairs, "trailing_decreases":2},
+        "body":{"sleep":{"status":"mixed_observations", "support":pairs, "counterexamples":pairs[:1]}}}]
+
+    def inspect(_, __, wire, ___):
+        facts = json.loads(wire["messages"][1]["content"])["case"]["computed_observations"][0]
+        assert "points" not in facts and facts["exercise_id"] == "E1"
+        summary = facts["in_period"]
+        assert summary["records"] == 100 and summary["transitions_total"] == 100
+        assert len(summary["transitions"]) == 4 and summary["pattern"] == "fluctuating"
+        assert summary["transitions"][0]["from_ref"] == "P1"
+        assert type(summary["transitions"][0]["from_date"]) is int
+        assert facts["body"]["sleep"]["counterexamples_total"] == 1
+        assert facts["body"]["sleep"]["counterexamples"]
+        assert "private" not in json.dumps(facts)
+        return controlled_response(wire)
+
+    assert _judge(inspect, case=case)["status"] == "completed"
+
+
+def test_personal_body_reference_exports_only_past_numeric_scope_without_raw_ids():
+    case = _case()
+    reference = {"kind":"prior_visible_recorded_days_same_source_protocol", "days":28, "median":60,
+                 "date_range":["2026-10-18", "2026-11-14"], "record_refs":["private-body-original"]}
+    case["points"][0]["physiology"] = [{"metric":"resting_heart_rate_bpm", "value":68, "personal_reference":reference}]
+    case["descriptive_facts"] = [{"exercise_id":BENCH, "body":{"physiology":[{
+        "metric":"resting_heart_rate_bpm", "status":"cochange_observed", "pairs":[{"baseline":reference}]}]}}]
+
+    def inspect(_, __, wire, ___):
+        facts = json.loads(wire["messages"][1]["content"])["case"]
+        records = expand_timeline_records(facts)
+        baseline = records["P1"]["pre_session_body"][0]["personal_reference"]
+        assert baseline == {"kind":reference["kind"], "days":28, "median":60}
+        full = facts["computed_observations"][0]["body"]["physiology"][0]["pairs"][0]["baseline"]
+        assert full["median"] == 60 and full["days"] == 28
+        assert len(full["date_range"]) == 2 and all(type(v) is int for v in full["date_range"])
+        assert "private-body-original" not in wire["messages"][1]["content"]
+        return controlled_response(wire)
+
+    assert _judge(inspect, case=case)["status"] == "completed"
+
+
+@pytest.mark.parametrize("direction,field,text", [
+    ("declining", "would_support", "相同条件下次数回升将支持继续下降。"),
+    ("declining", "would_weaken", "相同条件下次数继续下降会削弱当前判断。"),
+    ("improving", "would_support", "匹配条件后次数继续下降支持改善。"),
+])
+def test_future_support_and_weakening_cannot_reverse_the_declared_direction(direction, field, text):
+    result = _judge(lambda _, __, wire, ___: controlled_response(wire, direction=direction, narrative={field:text}))
+    assert result["reason_code"] == "model_response_invalid"
+    assert any("future_observation_reverses_direction" in e for e in result["audit"]["attempts"][0]["validation_errors"])
+
+
+def test_repair_diagnostics_include_scope_unused_methods_and_semantics_even_with_numeric_failure():
+    def contradictory(_, __, wire, ___):
+        value = controlled_response(wire, direction="stable", narrative={"summary":"本次实际记录为2次。"})
+        for key in ("summary", "body_explanation", "sensitivity", "recent"):
+            if value[key] is not None:
+                value[key]["sources"] = ["M1"]
+        for key in ("support", "counterevidence"):
+            for row in value[key]:
+                row["sources"] = ["M1"]
+        value["methods"][0]["text"] = "所有条件完全一致，因此次数变化可归因于能力波动。"
+        return value
+
+    result = _judge(contradictory)
+    errors = result["audit"]["attempts"][0]["validation_errors"]
+    assert any("unbound_number" in e for e in errors)
+    assert any("each_listed_method" in e for e in errors)
+    assert any("stable_requires" in e for e in errors)
+    assert any("unknown_conditions" in e for e in errors)
+    assert any("capacity_or_causality" in e for e in errors)
+
+
+def test_body_explanation_is_required_and_must_use_the_actual_body_pair():
+    case = _case()
+    case["points"][0]["physiology"] = [{"metric":"resting_heart_rate_bpm", "value":68}]
+
+    def wrong_pair(_, __, wire, ___):
+        value = controlled_response(wire)
+        value["body_explanation"]["records"] = ["P4"]
+        return value
+
+    rejected = _judge(wrong_pair, case=case)
+    assert any("paired_body_observations" in e for e in rejected["audit"]["attempts"][0]["validation_errors"])
+
+    def omitted(_, __, wire, ___):
+        value = controlled_response(wire)
+        del value["body_explanation"]
+        return value
+
+    assert _judge(omitted)["reason_code"] == "model_response_invalid"
+
+
+@pytest.mark.parametrize("condition", ["按历史负荷直接完成复测。", "当天计划允许时保持相同余力完成任务。"])
+def test_monthly_action_cannot_skip_day_conditions_or_turn_historical_effort_into_target(condition):
+    result = _judge(lambda _, __, wire, ___: controlled_response(wire, narrative={"condition":condition}))
+    assert result["reason_code"] == "model_response_invalid"

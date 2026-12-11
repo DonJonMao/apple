@@ -248,6 +248,110 @@ def build_training_report_summary(calendar, windows, longitudinal, strength):
             "findings": findings}
 
 
+def build_observation_summary(cases, window):
+    """Freeze a readable projection of the same full facts sent for explanation."""
+    from healthzip.analytics.report_observations import body_reading, fact_reading
+
+    targets, actions, body, records, seen, sleep_nights = [], [], [], {}, set(), set()
+    for case in cases:
+        facts = case.get("descriptive_facts") or []
+        current = [f for f in facts if f["in_period"]["records"]]
+        # Sorting changes reading priority only; every trajectory remains below.
+        current.sort(key=lambda f: (not f["order_changed"], not f["in_period"]["trailing_decreases"],
+                                    f["exercise_id"], f["set_position"] or 0, f["series_id"]))
+        readings = [fact_reading(f) for f in current]
+        if readings:
+            targets.append({"target_id": case["target_id"], "label": case["target_label"],
+                            "findings": readings,
+                            "limitation": "以上描述相关动作的记录表现；当前没有适用局部形态测量，不能据此定位肌肉增长、流失或局部恢复状态。"
+                            + ("实际休息未记录；相同自报 RIR 不排除实际努力波动。" if any(
+                                p.get("rest_seconds") is None for f in current for p in f["points"] if p["phase"] == "in_period") else "")})
+        for fact in current:
+            if fact["series_id"] not in seen and fact["exercise_id"] in case.get("focus_exercise_ids", ()):
+                body.extend(body_reading(fact))
+                seen.add(fact["series_id"])
+            for p in fact["points"]:
+                if p["phase"] == "in_period":
+                    sleep_nights.update(s["episode_id"] for s in p.get("sleep") or ())
+                    records[p["id"]] = {k: p[k] for k in ("id", "revision", "date", "session_id", "exercise_id", "exercise",
+                                                            "set_position", "value", "unit", "load", "load_unit", "rir")}
+        for a in case.get("observation_actions", ()):
+            if not any(old["id"] == a["id"] for old in actions):
+                actions.append(a)
+    body = list(dict.fromkeys(body))
+    if body:
+        body.append("身体与表现的共同变化不证明原因；睡眠质量、未测生活因素和实际努力仍可能影响解释。")
+    dates = sorted({p["date"] for p in records.values()})
+    training = window.get("training") or {}
+    return {"version": "observation-reading-1", "window": window, "targets": targets,
+            "body": body, "actions": actions, "records": sorted(records.values(), key=lambda p: (p["date"], p["exercise_id"], p["set_position"] or 0)),
+            "last_training_date": (training.get("actual_training_dates") or dates or [None])[-1],
+            "coverage": {"sessions": training.get("completed_sessions", len({p["session_id"] for p in records.values()})),
+                         "recorded_work_sets": training.get("completed_work_sets", len(records)),
+                         "distinct_main_sleep_nights": len(sleep_nights)}}
+
+
+def observation_action_reading(action):
+    baseline = action["baseline"]
+    unit = outcome_unit_label(baseline.get("unit", "repetitions"))
+    first = (f"{action['exercise']}第 {action['set_position']} 个工作组：以 {baseline['date']} 的实际 "
+             f"{number(baseline['value'])} {unit}为最近观察基线。")
+    if action.get("plan"):
+        plan = action["plan"]
+        targets = plan.get("targets") or {}
+        sets = targets.get("sets") or []
+        selected = next((s for i, s in enumerate(sets, 1) if i == action["set_position"]), {})
+        planned = ""
+        if selected.get("reps_min") is not None and selected.get("reps_max") is not None:
+            planned = f"，已有次数区间 {number(selected['reps_min'])}–{number(selected['reps_max'])}"
+        first += f"参考已选择的未完成计划会话{planned}；实际 RIR 和历史最高值不新增为计划目标。"
+        if action.get("plan_status") == "conditions_changed":
+            first += "现计划的器械、负荷或其他条件已改变，不能直接沿用这条轨迹判升降，应保留新条件。"
+    else:
+        first += "未选择适用的当前计划；先核对下一次安排，不直接套用历史负荷或新增训练。"
+        if action.get("plan_status") == "ambiguous_instances":
+            first += "该动作在计划中有多个实例，需要先确认对应实例。"
+    if action.get("order_changed"):
+        first += "已记录顺序变化，计划允许且当天适合时优先核对原顺序下的表现，不据此认定原因。"
+    followup = action.get("followup")
+    if followup:
+        labels = {"observed_rise": "新增回升记录", "observed_fall": "新增减少记录", "observed_level": "未继续减少，仍需对照此前记录水平"}
+        first += (f" 后续 {followup['to_date']}：{number(followup['before'])}→{number(followup['after'])}，"
+                  f"{labels.get(action['status'], '分别核对')}，单次变化不确定原因。")
+    elif action["status"] == "incompatible_conditions":
+        first += "新记录条件不同，不能直接更新这条观察。"
+    else:
+        first += "仍待下一次相关实际记录。"
+    return first
+
+
+def observation_summary_lines(summary):
+    """Shared brief export/UI prose; full references stay in the frozen summary."""
+    lines = ["## 本月判断", ""]
+    if summary.get("last_training_date"):
+        lines.append(f"实际训练记录截至 {summary['last_training_date']}；统计窗口完整不表示每天都有记录。")
+    coverage = summary["coverage"]
+    lines.append(f"本期 {coverage['sessions']} 场、{coverage['recorded_work_sets']} 个已记录工作组；不换算为局部肌肉有效组。")
+    for target in summary["targets"]:
+        lines += ["", f"### {target['label']}", "", *("- " + s for s in target["findings"]), target["limitation"]]
+    lines += ["", "## 身体背景", "", *("- " + s for s in summary["body"])]
+    if not summary["body"]:
+        lines.append("本期没有足以配对的身体记录；缺失不等于状态正常。")
+    lines += ["", "## 下一步", "", *("- " + observation_action_reading(a) for a in summary["actions"])]
+    if summary["actions"]:
+        lines += ["", "训练当天感受接近平常、无相关不适且热身无明显异常时，在已有计划和规则内观察；"
+                  "明显疲劳或热身异常时按已有调整规则处理，没有合法数值候选就不给减量比例；"
+                  "动作不适时不为复测继续该任务。状态未知先核对，本场未安排相关动作则保留待观察。",
+                  "分别更新各动作：回升增加回升事实，持平不等于恢复，继续减少增加下行记录；"
+                  "只记录一项只更新一项，条件改变后回升不能单独证明调整有效。"]
+    lines += [f"身体配对包含 {coverage.get('distinct_main_sleep_nights', 0)} 个不同主睡眠夜，关联多个动作不增加独立夜晚数。"]
+    lines += ["", "## 关键记录", "", "|日期|动作／工作组位|负荷原值|实际值|自报 RIR|", "|---|---|---|---|---|"]
+    for p in summary["records"]:
+        lines.append(f"|{p['date']}|{p['exercise']}／{p['set_position']}|{number(p['load'])} {p['load_unit'] or ''}|"
+                     f"{number(p['value'])}|{number(p['rir']) if p['rir'] is not None else '未记录'}|")
+    return lines
+
+
 def day_activity_label(row):
     """Summarize one frozen Workout in the everyday reading units."""
     from healthzip.analytics.workouts import activity_name

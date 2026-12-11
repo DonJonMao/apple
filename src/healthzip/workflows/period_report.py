@@ -38,7 +38,7 @@ BODY = ("STATE-SLEEP-MAIN", "STATE-SLEEP-24H", "STATE-SLEEP-COVERAGE", "STATE-SL
         "ENERGY-RECORD-COVERAGE", "ENERGY-IDENTIFIABILITY")
 
 
-REPORT_VERSION = "joint-period-report-4.13.0"
+REPORT_VERSION = "joint-period-report-4.14.0"
 DAY_REPORT_VERSION = "joint-period-report-4.12.0"
 
 
@@ -126,10 +126,16 @@ def _report_for_request(repo, identity, signature, *, include_details):
 
 
 def create_report(repo, analysis, *, period, knowledge_root=".local/knowledge", progress=None, include_details=False,
-                  display_count=None, report_date=None, request_id=None, judgment_request=None):
+                  display_count=None, report_date=None, report_month=None, request_id=None, judgment_request=None):
     """Freeze a fresh version per explicit request; share its verified content."""
     if period not in {"day", "week", "month"}:
         raise ValueError("calendar_day_week_or_month_required")
+    if report_month is not None:
+        if period != "month":
+            raise ValueError("report_month_only_for_month")
+        from .calendar_facts import month_window
+
+        month_window(report_month, analysis["cutoff_time"], analysis["timezone"])
     if period == "day":
         from .calendar_facts import day_window
 
@@ -153,6 +159,8 @@ def create_report(repo, analysis, *, period, knowledge_root=".local/knowledge", 
     request_authority = judgment_request.identity() if judgment_request else None
     identity = report_identity_for_request(request_id) if request_id is not None else None
     inputs = [period, report_date, display_count, fields, str(Path(knowledge_root).resolve())]
+    if report_month is not None:
+        inputs.append({"report_month": report_month})
     if request_authority:
         inputs.append(request_authority)
     request_signature = canonical_hash(inputs)
@@ -188,6 +196,7 @@ def create_report(repo, analysis, *, period, knowledge_root=".local/knowledge", 
     from .multi_period import VERSION as MULTI_PERIOD_VERSION
     version = DAY_REPORT_VERSION if period == "day" else REPORT_VERSION
     key = {"version": version, "period": period, "display_count": display_count, "report_date": report_date,
+           "report_month": report_month,
            "selection": fields, "inputs": before,
            "mapping_review_revision": mapping_revision,
            "knowledge": knowledge_before, "cycle_enabled": cycle_enabled,
@@ -258,7 +267,7 @@ def create_report(repo, analysis, *, period, knowledge_root=".local/knowledge", 
         with shared_report_inputs(repo), report_evidence(knowledge_root):
             payload, text, temporarily_unavailable = _assemble(
                 repo, analysis, period, knowledge_root, before, knowledge_before, notify, cycle_enabled, display_count,
-                report_date=report_date, judgment_request=judgment_request,
+                report_date=report_date, report_month=report_month, judgment_request=judgment_request,
                 judgment_inputs_current=lambda: inputs_current(for_judgment=True))
         published_id, result = publish(text, payload=payload)
         if temporarily_unavailable:
@@ -312,7 +321,7 @@ def _report_attribution_guard(repo, cutoff, observed_ids, captured, revision):
 
 
 def _assemble(repo, analysis, period, knowledge_root, before, knowledge_before, notify, cycle_enabled, display_count,
-              *, report_date=None, judgment_request=None, judgment_inputs_current=lambda: True):
+              *, report_date=None, report_month=None, judgment_request=None, judgment_inputs_current=lambda: True):
     context_id = (analysis.get("selection_context") or {}).get("workflow_context_id")
     notify("读取本期事实")
     selected_context = dict(analysis.get("selection_context") or {})
@@ -323,6 +332,16 @@ def _assemble(repo, analysis, period, knowledge_root, before, knowledge_before, 
 
         window = day_window(report_date, analysis["cutoff_time"], analysis["timezone"])
         scope = {"window_start": window["start"], "window_end": window["end"]}
+    elif period == "month" and report_month is not None:
+        from .calendar_facts import month_window
+        from .multi_period import calendar_windows
+
+        window = month_window(report_month, analysis["cutoff_time"], analysis["timezone"])
+        scope = {"window_start": window["start"], "window_end": window["end"]}
+        if not selected_context.get("comparison_window"):
+            prior = calendar_windows(analysis["cutoff_time"], analysis["timezone"], "month", 2,
+                                     report_month=report_month)[0]
+            selected_context["comparison_window"] = {"start": prior["start"], "end": prior["fair_end"]}
     else:
         scope = {"period": period}
     current = period_facts(repo, cutoff_time=analysis["cutoff_time"], timezone_name=analysis["timezone"],
@@ -336,7 +355,8 @@ def _assemble(repo, analysis, period, knowledge_root, before, knowledge_before, 
         from .multi_period import build_multi_period
 
         multi_period = build_multi_period(repo, current, period=period, display_count=display_count,
-                                          knowledge_root=knowledge_root, with_calendar_facts=True, with_judgment_history=True)
+                                          knowledge_root=knowledge_root, with_calendar_facts=True, with_judgment_history=True,
+                                          report_month=report_month)
         calendar_facts = multi_period.pop("calendar_facts")
     notify("分析本期实际问题与适用说明")
     questions = period_questions(repo, current, period=period if period != "day" else None, knowledge_root=knowledge_root,
@@ -359,11 +379,24 @@ def _assemble(repo, analysis, period, knowledge_root, before, knowledge_before, 
         "workflow_run_ids": [], "historical_run_ids": [], "objective_comparisons": [],
         "period_identity": "local_calendar_multi_period_as_of", "input_revision": before,
         "knowledge_signature": knowledge_before[0], "knowledge_signature_algorithm": knowledge_before[1]}
+    if period == "month":
+        period_window = multi_period["periods"][-1]
+        coverage = period_window["training"]["actual_training_dates"]
+        payload["report_month"] = period_window["start"][:7]
+        payload["report_window"] = {"start": period_window["start"], "end": period_window["end"],
+            "observed_end": period_window["observed_end"], "timezone": current["timezone"],
+            "closure": "[start,end)", "complete": period_window["complete"]}
+        payload["record_coverage"] = {"training_dates": coverage,
+            "first_training_date": coverage[0] if coverage else None,
+            "last_training_date": coverage[-1] if coverage else None}
+        payload["period_identity"] = "selected_local_calendar_month_as_of"
     if multi_period:
         from healthzip.analytics.muscle_judgment import prepare_report_judgments
+        from healthzip.analytics.report_observations import attach_report_plan
 
         from .muscle_judgment import run_muscle_judgments
 
+        attach_report_plan(multi_period, repo, selected_context)
         cases, observed_ids = prepare_report_judgments(
             {**multi_period, "calendar_facts": calendar_facts}, with_observed_ids=True)
         multi_period.pop("judgment_history", None)
@@ -377,6 +410,16 @@ def _assemble(repo, analysis, period, knowledge_root, before, knowledge_before, 
             payload["muscle_judgments"] = run_muscle_judgments(repo, cases, request=judgment_request,
                 knowledge_root=knowledge_root, still_current=judgment_inputs_current, context_id=context_id,
                 selection=selected_context, case_is_current=attribution_current)
+        if period == "month" and cases:
+            from .report_reading import build_observation_summary
+
+            multi_period["observation_summary"] = build_observation_summary(cases, multi_period["periods"][-1])
+            summary = multi_period["observation_summary"]
+            multi_period["findings"] = [s for t in summary["targets"] for s in t["findings"]] or multi_period["findings"]
+            if summary["actions"]:
+                from .report_reading import observation_action_reading
+
+                multi_period["focus"] = "\n".join(observation_action_reading(a) for a in summary["actions"])
         payload["multi_period"] = multi_period
     from healthzip.knowledge.claim_status import frozen_claim_references
     payload["current_claim_refs"] = frozen_claim_references(questions=questions, runs=())
@@ -1175,11 +1218,28 @@ def render_report(repo, report, *, runs=None):
     window = multi.get("window") or {}
     questions = report.get("questions", [])
     source_bindings, help_items = _report_source_bindings(report)
+    period_window = report.get("report_window") or {}
+    period_end = period_window.get("observed_end", current["cutoff_time"])
     lines = ["# 身体与力量联合" + ("周报" if report["period"] == "week" else "月报"), "",
-        f"本期 {local_timestamp(current['window_start'], zone)} 至 {local_timestamp(current['cutoff_time'], zone)}（结束时刻不含，{zone}）。",
+        f"本期 {local_timestamp(current['window_start'], zone)} 至 {local_timestamp(period_end, zone)}（结束时刻不含，{zone}）。",
         f"显示近 {window.get('display_count', 8 if report['period'] == 'week' else 6)} 个日历{'周' if report['period'] == 'week' else '月'}，含本期；"
         f"实际范围 {local_timestamp(window.get('start', current['window_start']), zone)} 至 {local_timestamp(window.get('end', current['window_end']), zone)}。",
         "本期是否完整及各期可观察天数按所列日期判断；缺记录不填零，变化不自动归因于训练。"]
+    if report.get("report_month"):
+        coverage = report.get("record_coverage") or {}
+        lines[2:2] = [f"报告月份 {report['report_month']}；统计窗口 "
+            f"[{local_timestamp(period_window['start'], zone)}, {local_timestamp(period_window['end'], zone)})；"
+            f"{'已覆盖完整自然月时间范围' if period_window['complete'] else '本月观察尚未结束'}。",
+            f"资料可见截止 {local_timestamp(report['cutoff_time'], zone)}；"
+            + (f"本月实际训练记录覆盖 {coverage['first_training_date']} 至 {coverage['last_training_date']}。"
+               if coverage.get("last_training_date") else "本月尚无已完成工作组记录。")
+            + "时间范围完整不表示每天都有记录。"]
+    observation_summary = multi.get("observation_summary")
+    if observation_summary:
+        from .report_reading import observation_summary_lines
+
+        lines += ["", *observation_summary_lines(observation_summary), "",
+                  "<details>", "<summary>完整证据、逐组记录与计算口径</summary>", ""]
     lines.extend(export_lines(report.get("muscle_judgments", ())))
     lines += ["", "## " + REPORT_SECTIONS[0], ""]
     findings = multi.get("findings") or ["本期可比记录不足；以下保留已有的实际日期、数值与覆盖。"]
@@ -1242,7 +1302,7 @@ def render_report(repo, report, *, runs=None):
     if evidence_states & {"not_configured", "service_failure", "no_applicable_sources", "conflicting", "partial_conflict"}:
         lines.append("部分问题未取得当前适用且可用的已审核资料；实际记录、比较及缺失配对仍保留。撤销、冲突与未命中原因见冻结依据，不能据此补推个人原因。")
     lines += ["", "## " + REPORT_SECTIONS[4], "", str(multi.get("focus") or "下次查看同条件记录的实际值与日期，确认目前观察是否再次出现。")]
-    if training_summary.get("focus"):
+    if training_summary.get("focus") and not observation_summary:
         lines.append(training_summary["focus"])
     focus_fact = multi.get("focus_fact") or {}
     if focus_fact.get("fact_id"):
@@ -1250,4 +1310,6 @@ def render_report(repo, report, *, runs=None):
     lines.extend("- " + str(text) for text in multi.get("limitations", []))
     lines += ["", "后续周报和月报直接使用新增实际数据；这条关注不创建任务，也不要求打卡。",
         "原始组、来源修订、完整问题与适用依据保存在冻结明细；再次生成另存独立版本，后续更正不会改写此正文。"]
+    if observation_summary:
+        lines += ["", "</details>"]
     return "\n".join(lines)

@@ -1,0 +1,78 @@
+"""Record patterns must not acquire stronger meanings through summarization."""
+from copy import deepcopy
+
+import pytest
+
+from healthzip.analytics.report_observations import bind_action_plan, body_observations, describe_case, segment
+
+
+def rows(values):
+    return [{"id": f"set-{i}", "revision": 1, "series_id": "track", "exercise_id": "action", "exercise": "动作",
+             "set_position": 1, "session_id": str(i), "date": f"2026-11-{i + 1:02}",
+             "occurred_at": f"2026-11-{i + 1:02}T18:00:00+08:00", "value": value,
+             "phase": "in_period", "comparison_eligible": True, "unit": "repetitions", "condition": {"equipment_instance_id": "one"},
+             "load": 60, "load_unit": "kg", "load_basis": "external_total_kg", "limitations": [],
+             "exercise_position": 0, "sleep": None, "physiology": []} for i, value in enumerate(values)]
+
+
+@pytest.mark.parametrize(("values", "pattern", "tail"), [
+    ([11, 8, 7, 6], "falling", 3), ([13, 13, 13, 13, 13, 12], "falling", 1),
+    ([11, 8, 10, 7], "fluctuating", 1), ([8, 9, 10, 12, 10, 8], "fluctuating", 2),
+    ([12] * 4, "recorded_equal", 0),
+])
+def test_all_transitions_and_real_tail(values, pattern, tail):
+    fact = segment(rows(values))
+    assert fact["pattern"] == pattern
+    assert fact["trailing_decreases"] == tail
+    assert len(fact["transitions"]) == len(values) - 1
+
+
+def test_within_session_sets_and_ambiguous_instances_are_not_independent_retests():
+    points = rows([11, 8, 7, 6])
+    for p in points:
+        p.update(session_id="same", date="2026-11-01")
+    assert segment(points)["transitions"] == []
+    points = rows([10, 5, 6])
+    points[1].update(session_id=points[0]["session_id"], date=points[0]["date"])
+    assert segment(points)["transitions"] == []
+
+
+def test_ineligible_middle_point_is_retained_and_breaks_continuous_decline():
+    points = rows([10, 9, 8, 7])
+    points[2]["comparison_eligible"] = False
+    fact = segment(points)
+    assert fact["records"] == 4
+    assert fact["trailing_decreases"] == 0
+    assert len(fact["transitions"]) == 1
+
+
+def test_sleep_sources_cannot_be_silently_paired():
+    points = rows([10, 8])
+    for i, point in enumerate(points):
+        point["sleep"] = [{"minutes": 450 - i * 45, "protocol": ["source-" + str(i)], "record_refs": [str(i)]}]
+    body = body_observations(points)["sleep"]
+    assert body["pairs"] == []
+    assert body["missing"][0]["reason"] == "source_protocol_changed"
+
+
+def test_plan_duplicate_instances_and_changed_load_are_explicit():
+    action = {"exercise_id": "action", "set_position": 1, "recorded_load": 60, "recorded_load_unit": "kg",
+              "comparison_condition": {"equipment_instance_id": "one"}}
+    plan = {"exercise_id": "action", "applicability": "included_in_current_plan",
+            "condition": {"equipment_instance_id": "two"}, "targets": {"sets": [{"load_value": 65, "load_unit": "kg"}]}}
+    bind_action_plan(action, [plan])
+    assert action["plan_status"] == "conditions_changed"
+    assert set(action["plan_condition_changes"]) == {"equipment_instance_id", "load_value"}
+    bind_action_plan(action, [plan, deepcopy(plan)])
+    assert action["plan"] is None and action["plan_status"] == "ambiguous_instances"
+
+
+def test_full_facts_keep_tracks_beyond_model_presentation_budget():
+    points = []
+    for i in range(15):
+        for p in rows([8, 10, 9]):
+            points.append({**p, "id": f"{i}-" + p["id"], "series_id": f"track-{i}", "exercise_id": f"action-{i}"})
+    facts, actions = describe_case(points, [], {"kind": "month"})
+    assert len(facts) == 15 and len(actions) == 15
+    assert all(f["in_period"]["pattern"] == "fluctuating" for f in facts)
+    assert all(f["in_period"]["trailing_decreases"] == 1 for f in facts)

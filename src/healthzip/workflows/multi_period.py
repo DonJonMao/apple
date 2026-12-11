@@ -27,7 +27,7 @@ from healthzip.training.service import TrainingService
 
 from .longitudinal import ordinary_review
 
-VERSION = "calendar-multi-period-1.3"
+VERSION = "calendar-multi-period-1.4"
 
 
 def _shift(start, period, count):
@@ -37,19 +37,26 @@ def _shift(start, period, count):
     return start.replace(year=ordinal // 12, month=ordinal % 12 + 1, day=1)
 
 
-def calendar_windows(cutoff_time, timezone_name, period, display_count=None):
+def calendar_windows(cutoff_time, timezone_name, period, display_count=None, *, report_month=None):
     """Include this calendar period and a fair elapsed-length prior window."""
     if period not in {"week", "month"}:
         raise ValueError("calendar_week_or_month_required")
+    if report_month is not None and period != "month":
+        raise ValueError("report_month_only_for_month")
     count = display_count if display_count is not None else (8 if period == "week" else 6)
     if isinstance(count, bool) or not isinstance(count, int) or not 2 <= count <= (52 if period == "week" else 24):
         raise ValueError("display_count_outside_calendar_range")
     cutoff = instant(cutoff_time).astimezone(ZoneInfo(timezone_name))
     start = cutoff.replace(hour=0, minute=0, second=0, microsecond=0)
     start = start - timedelta(days=start.weekday()) if period == "week" else start.replace(day=1)
+    if report_month is not None:
+        from .calendar_facts import month_window
+
+        start = instant(month_window(report_month, cutoff_time, timezone_name)["start"]).astimezone(ZoneInfo(timezone_name))
     # Wall-clock elapsed days ensure Wednesday is compared with Wednesday even
     # across DST. Calendar month lengths are capped and explicitly reported.
-    elapsed = cutoff.replace(tzinfo=None) - start.replace(tzinfo=None)
+    observation_end = min(_shift(start, period, 1), cutoff)
+    elapsed = observation_end.replace(tzinfo=None) - start.replace(tzinfo=None)
     windows = []
     for offset in range(1 - count, 1):
         a, b = _shift(start, period, offset), _shift(start, period, offset + 1)
@@ -310,7 +317,7 @@ def strength_facts(rows, events, windows, cutoff_time, *, separate_protocols=Fal
     from .report_reading import outcome_unit_label, rir_label, rir_present, within_period_outcome
 
     ordinary = ordinary_review([r for r in rows if not r.get("conflicted")],
-        {"start": windows[0]["start"], "end": cutoff_time}, separate_protocols=separate_protocols)
+        {"start": windows[0]["start"], "end": windows[-1]["observed_end"]}, separate_protocols=separate_protocols)
     context = _training_context(events, rows)
     raw_by_ref = {row["set_uuid"]: row for row in rows}
     output, transitions = [], []
@@ -391,7 +398,7 @@ def strength_facts(rows, events, windows, cutoff_time, *, separate_protocols=Fal
 
 
 def body_facts(rows, windows, cutoff_time, *, workouts=()):
-    bounds = Window(windows[0]["start"], cutoff_time, cutoff_time, windows[0]["timezone"])
+    bounds = Window(windows[0]["start"], windows[-1]["observed_end"], cutoff_time, windows[0]["timezone"])
     first, last = instant(bounds.start), instant(bounds.end)
     period_starts = [instant(p["start"]) for p in windows]
     period_ends = [instant(p["end"]) for p in windows]
@@ -626,9 +633,11 @@ def common_context(strength, episodes, subjective, timezone_name, *, body=(), se
 
 
 def build_multi_period(repo, current, *, period, display_count=None, knowledge_root=None, with_calendar_facts=False,
-                       with_judgment_history=False):
-    windows = calendar_windows(current["cutoff_time"], current["timezone"], period, display_count)
-    start, end, cutoff = instant(windows[0]["start"]), instant(current["cutoff_time"]), current["cutoff_time"]
+                       with_judgment_history=False, report_month=None):
+    windows = calendar_windows(current["cutoff_time"], current["timezone"], period, display_count,
+                               report_month=report_month)
+    start, end, cutoff = instant(windows[0]["start"]), instant(windows[-1]["observed_end"]), current["cutoff_time"]
+    observed_end = windows[-1]["observed_end"]
     history_start = min(start, end - timedelta(days=42)) if with_judgment_history else start
     sources = current.get("source_filter") or current.get("selection_context", {}).get("source_filter") or ()
     rows = []
@@ -641,7 +650,7 @@ def build_multi_period(repo, current, *, period, display_count=None, knowledge_r
     service = TrainingService(repo)
     # These request-local event snapshots are consumed read-only. History makes
     # independent row headers; the source scope ends before the report escapes.
-    events = service.events_as_of(cutoff_time=cutoff, window_start=history_start.isoformat(), window_end=cutoff,
+    events = service.events_as_of(cutoff_time=cutoff, window_start=history_start.isoformat(), window_end=observed_end,
         _replay_only=True, _share_report_readonly=True)
     # The bounded event query nominates relevant sessions and already includes
     # all their visible revisions. Preserve whole selected sessions for point
@@ -671,20 +680,20 @@ def build_multi_period(repo, current, *, period, display_count=None, knowledge_r
             "session_refs": [s["id"] for s in active],
             "scope": "recorded_actual_opportunities_unknown_missing_days_not_rest"}
     from healthzip.db.temporal_schema import samples_as_of
-    subjective = samples_as_of(repo, cutoff, "subjective_log", window_start=start.isoformat(), window_end=cutoff,
+    subjective = samples_as_of(repo, cutoff, "subjective_log", window_start=start.isoformat(), window_end=observed_end,
                                 include_revision_ids=True)
     context = common_context(strength, episodes, subjective, current["timezone"], body=body, sessions=sessions)
     from healthzip.analytics.sleep_strength import build_sleep_strength
-    sleep_args = {"sessions": sessions, "window_end": cutoff, "cutoff_time": cutoff,
+    sleep_args = {"sessions": sessions, "window_end": observed_end, "cutoff_time": cutoff,
         "timezone_name": current["timezone"], "source_filter": sources}
     sleep_strength = build_sleep_strength(repo, strength, window_start=windows[0]["start"], **sleep_args)
-    elapsed_current = instant(windows[-1]["start"]) < instant(cutoff)
+    elapsed_current = instant(windows[-1]["start"]) < end
     sleep_strength_current = (build_sleep_strength(repo, strength, window_start=windows[-1]["start"], **sleep_args)
         if elapsed_current else None)
     from healthzip.analytics.training_progress import build_training_longitudinal_profile
     from healthzip.analytics.workouts import calendar_workouts, workout_revisions_as_of
 
-    workout_window = {"cutoff_time": cutoff, "window_start": windows[0]["start"], "window_end": cutoff}
+    workout_window = {"cutoff_time": cutoff, "window_start": windows[0]["start"], "window_end": observed_end}
     workout_revisions = workout_revisions_as_of(repo, **workout_window) if with_calendar_facts else None
     longitudinal = build_training_longitudinal_profile(
         repo, **workout_window,
@@ -707,7 +716,7 @@ def build_multi_period(repo, current, *, period, display_count=None, knowledge_r
         findings = [f"{subjective_date(r)} 已填疲劳 {r['fatigue']}；这是主观记录，现有资料不足以判断原因。" for r in recent_subjective[-2:]] or [
             "所选截止前没有可用的身体日值或已完成训练；请核对日期、来源和已有导入记录。"]
     focus, focus_fact = focus_from_facts(strength, body, context)
-    payload = {"version": VERSION, "window": {"start": windows[0]["start"], "end": cutoff,
+    payload = {"version": VERSION, "window": {"start": windows[0]["start"], "end": observed_end,
         "cutoff_time": cutoff, "timezone": current["timezone"], "display_count": len(windows), "period": period,
         "reference_end": windows[-1]["start"], "source_filter": list(sources),
         "visibility": "retrospective" if current.get("retrospective") else "as_of_available_at"},
@@ -719,7 +728,7 @@ def build_multi_period(repo, current, *, period, display_count=None, knowledge_r
             "positions": [item["position"] for item in items]} for items in strength_groups(strength)],
         "context": context, "sleep_strength": sleep_strength, "sleep_strength_current": sleep_strength_current,
         "training_longitudinal_profile": longitudinal,
-        "sleep_strength_current_scope": {"start": windows[-1]["start"], "end": cutoff,
+        "sleep_strength_current_scope": {"start": windows[-1]["start"], "end": observed_end,
             "status": "elapsed_observation_window" if elapsed_current else "no_elapsed_current_period"},
         "focus": focus, "focus_fact": focus_fact, "load_transitions": transitions,
         "coverage": {"effective_training_periods": sum(p["training"]["completed_work_sets"] > 0 for p in windows),
@@ -762,8 +771,8 @@ def build_multi_period(repo, current, *, period, display_count=None, knowledge_r
     if history_start < start:
         # The additional context uses the same replayed rows. Its observations
         # never extend the dates or denominators of the displayed calendar.
-        evidence_window = {**windows[0], "start": history_start.isoformat(), "end": cutoff,
-                           "observed_end": cutoff, "fair_end": cutoff}
+        evidence_window = {**windows[0], "start": history_start.isoformat(), "end": observed_end,
+                           "observed_end": observed_end, "fair_end": observed_end}
         earlier_strength, _ = strength_facts(history, events, [evidence_window], cutoff, separate_protocols=True)
         earlier_sleep = build_sleep_strength(repo, earlier_strength, window_start=history_start.isoformat(), **sleep_args)
         from healthzip.analytics.muscle_judgment import extended_judgment_bindings

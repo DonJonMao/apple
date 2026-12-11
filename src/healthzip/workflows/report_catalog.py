@@ -81,8 +81,9 @@ def report_history_page(repo, *, query="", date_from=None, date_to=None, timezon
     first, last = _date_range(date_from, date_to)
     zone = ZoneInfo(timezone_name)
     scope = "CASE WHEN json_valid(payload_json) THEN json_extract(payload_json,'$.report_date') END"
+    month_scope = "CASE WHEN json_valid(payload_json) THEN json_extract(payload_json,'$.report_month') END"
     period_field = "CASE WHEN json_valid(payload_json) THEN json_extract(payload_json,'$.period') END"
-    day = f"COALESCE({scope},report_local_day(created_at))"
+    day = f"COALESCE({scope},{month_scope} || '-01',report_local_day(created_at))"
     repo.conn.create_function("report_local_day", 1, lambda value: _local_date(value, zone), deterministic=True)
     repo.conn.create_function("report_text_fold", 1, lambda value: (value or "").casefold(), deterministic=True)
     filters, parameters = ["user_id=?"], [user_id]
@@ -96,7 +97,7 @@ def report_history_page(repo, *, query="", date_from=None, date_to=None, timezon
     where = " AND ".join(filters)
     total = repo.one(f"SELECT count(*) FROM joint_period_report WHERE {where}", parameters)[0]
     result = _page(total, page, page_size)
-    rows = repo.rows(f"SELECT report_id,created_at,{period_field} AS period,{day} AS report_date "
+    rows = repo.rows(f"SELECT report_id,created_at,{period_field} AS period,{day} AS report_date,{month_scope} AS report_month "
                      f"FROM joint_period_report WHERE {where} ORDER BY created_at DESC,report_id DESC LIMIT ? OFFSET ?",
                      (*parameters, page_size, (result["page"] - 1) * page_size))
     return {**result, "items": [dict(row) for row in rows]}

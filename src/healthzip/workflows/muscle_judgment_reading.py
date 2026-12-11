@@ -43,6 +43,8 @@ def statement_rows(entry):
     if entry.get("status") != "completed":
         return []
     rows = [("个案判断", entry["summary"])]
+    if entry.get("body_explanation"):
+        rows.append(("身体解释", entry["body_explanation"]))
     rows.extend(("支持", row) for row in entry.get("support", ()))
     rows.extend(("反证或限制", row) for row in entry.get("counterevidence", ()))
     rows.extend((label, entry[key]) for key, label in (

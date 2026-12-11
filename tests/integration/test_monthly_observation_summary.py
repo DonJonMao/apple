@@ -1,0 +1,76 @@
+"""The full report path binds changes, body evidence and independent actions."""
+from contextlib import closing
+
+from healthzip.db.repository import Repository
+from healthzip.workflows.period_report import create_report, load_report
+from healthzip.workflows.report_objects import read_muscle_judgment
+from tests.monthly_report_v3_fixture import append_monthly_v3_followup, seed_monthly_v3
+from tests.muscle_judgment_fixture import BENCH, INCLINE
+
+
+def generate(repo, seeded, **kwargs):
+    return create_report(repo, seeded["analysis"], period="month", report_month="2026-11",
+                         knowledge_root=repo.path.parent / "no-knowledge", **kwargs)
+
+
+def test_complete_month_summarizes_two_pushes_and_uses_two_october_references(tmp_path):
+    with closing(Repository(tmp_path / "core.db")) as repo:
+        seeded = seed_monthly_v3(repo)
+        report = generate(repo, seeded)
+        summary = report["multi_period"]["observation_summary"]
+        entry, = report["muscle_judgments"]
+        entry = read_muscle_judgment(repo, report, entry["target_id"])
+        assert summary["coverage"] == {"sessions": 6, "recorded_work_sets": 18, "distinct_main_sleep_nights": 6}
+        assert {a["exercise_id"] for a in summary["actions"]} == {BENCH, INCLINE}
+        assert all(a["plan"]["session_id"] == seeded["plan_session_id"] for a in summary["actions"])
+        facts = {f["exercise_id"]: f for f in entry["descriptive_facts"]}
+        for key in (BENCH, INCLINE):
+            assert facts[key]["in_period"]["median"] == 9.5
+            assert facts[key]["in_period"]["trailing_decreases"] == 2
+            assert facts[key]["reference"]["records"] == 2
+            assert facts[key]["reference"]["median"] == 8
+        assert "历史 2 条参照" in report["markdown"]
+        assert "每只20 kg" in report["markdown"]
+        assert "增至 12" not in "\n".join(summary["body"])
+        assert "2026-11-21" in "\n".join(summary["body"])
+        assert report["markdown"] == load_report(repo, report["report_id"])["markdown"]
+
+
+def test_non_sleep_observations_change_explanation_without_changing_training(tmp_path):
+    results = {}
+    for case in ("M07", "M08", "M09"):
+        with closing(Repository(tmp_path / (case + ".db"))) as repo:
+            seeded = seed_monthly_v3(repo, case)
+            report = generate(repo, seeded)
+            results[case] = report["multi_period"]["observation_summary"]
+    assert results["M07"]["targets"] == results["M08"]["targets"] == results["M09"]["targets"]
+    assert "没有可用的练前身体配对" in "\n".join(results["M07"]["body"])
+    assert "共同出现" in "\n".join(results["M08"]["body"])
+    assert "限制了" in "\n".join(results["M09"]["body"])
+    assert {a["exercise_id"] for a in results["M08"]["actions"]} == {BENCH, INCLINE}
+
+
+def test_no_plan_does_not_relabel_historical_values_as_current_targets(tmp_path):
+    with closing(Repository(tmp_path / "no-plan.db")) as repo:
+        seeded = seed_monthly_v3(repo, with_plan=False)
+        report = generate(repo, seeded)
+        assert all(a["plan"] is None for a in report["multi_period"]["observation_summary"]["actions"])
+        assert "未选择适用的当前计划" in report["markdown"]
+
+
+def test_model_unavailable_still_updates_only_the_action_with_a_new_actual(tmp_path):
+    with closing(Repository(tmp_path / "followup.db")) as repo:
+        seeded = seed_monthly_v3(repo)
+        original = generate(repo, seeded)
+        old_markdown = original["markdown"]
+        append_monthly_v3_followup(repo, bench=10)
+        later = {**seeded, "analysis": {**seeded["analysis"], "cutoff_time": "2026-12-03T00:00:00+08:00"}}
+        report = create_report(repo, later["analysis"], period="month", report_month="2026-12",
+                               knowledge_root=tmp_path / "no-knowledge")
+        actions = {a["exercise_id"]: a for a in report["multi_period"]["observation_summary"]["actions"]}
+        assert actions[BENCH]["status"] == "observed_rise"
+        assert actions[BENCH]["followup"]["before"] == 8
+        assert actions[BENCH]["followup"]["after"] == 10
+        assert actions[INCLINE]["status"] == "awaiting_observation"
+        assert actions[INCLINE]["baseline"]["date"] == "2026-11-25"
+        assert old_markdown == load_report(repo, original["report_id"])["markdown"]
