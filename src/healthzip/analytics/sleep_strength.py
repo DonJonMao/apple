@@ -27,6 +27,100 @@ from .body_metrics import _rows
 VERSION = "pretraining-sleep-original-work-set-1.3"
 RELATIONSHIP = "sleep_before_same_load_original_work_position_actual_repetitions"
 
+# Eligibility limits for an implementation shortcut, never analysis limits.
+_REFERENCE_NONE_TYPE = type(None)
+_REFERENCE_COPY_MAX_DEPTH = 16
+_REFERENCE_COPY_MAX_NODES = 4096
+_REFERENCE_COPY_MAX_ENTRIES = 262144
+
+
+def _reference_atomic_type(value_type):
+    # Membership tests can invoke custom metaclass __hash__ or __eq__ hooks.
+    return (value_type is str or value_type is int or value_type is float
+            or value_type is bool or value_type is _REFERENCE_NONE_TYPE)
+
+
+class _ReferenceCopyPlan:
+    """Copy one private, unchanged prototype without revisiting its atoms."""
+
+    __slots__ = ("prototype", "_nodes", "_edges")
+
+    def __init__(self, prototype, nodes, edges):
+        # Strong references prevent identity reuse for the lifetime of a build.
+        self.prototype = prototype
+        self._nodes = tuple(nodes)
+        self._edges = tuple(edges)
+
+    def copy(self):
+        cloned = [node.copy() for node in self._nodes]
+        for parent, slot, child in self._edges:
+            cloned[parent][slot] = cloned[child]
+        return cloned[0]
+
+
+def _reference_copy_plan(prototype):
+    """Certify exact containers without invoking any extension hooks.
+
+    Every container edge is patched after all row-local nodes exist, preserving
+    aliases and cycles. Shallow builtin copies retain atomic object identities,
+    nonfinite numbers and dictionary order. Rejected graphs use isolated_copy
+    from the original root, including its original traversal and exceptions.
+    """
+    if type(prototype) is not dict and type(prototype) is not list:
+        return None
+    nodes, edges, identities = [prototype], [], {id(prototype): 0}
+
+    def entries(node):
+        return iter(node.items()) if type(node) is dict else enumerate(node)
+
+    stack = [(0, entries(prototype), 1)]
+    entry_count = 0
+    while stack:
+        parent, iterator, depth = stack[-1]
+        try:
+            slot, item = next(iterator)
+        except StopIteration:
+            stack.pop()
+            continue
+        entry_count += 1
+        if entry_count > _REFERENCE_COPY_MAX_ENTRIES:
+            return None
+        if type(nodes[parent]) is dict and not _reference_atomic_type(type(slot)):
+            return None
+        item_type = type(item)
+        if _reference_atomic_type(item_type):
+            continue
+        if (item_type is not dict and item_type is not list) or depth >= _REFERENCE_COPY_MAX_DEPTH:
+            return None
+        identity = id(item)
+        child = identities.get(identity)
+        if child is None:
+            if len(nodes) >= _REFERENCE_COPY_MAX_NODES:
+                return None
+            child = len(nodes)
+            identities[identity] = child
+            nodes.append(item)
+            stack.append((child, entries(item), depth + 1))
+        edges.append((parent, slot, child))
+    return _ReferenceCopyPlan(prototype, nodes, edges)
+
+
+class _ReferenceCopies:
+    """Keep a reference prototype and its copy plan within one build only."""
+
+    __slots__ = ("prototype", "_used", "_plan")
+
+    def __init__(self, prototype):
+        self.prototype, self._used, self._plan = prototype, False, None
+
+    def copy(self):
+        if not self._used:
+            self._used = True
+            return isolated_copy(self.prototype)
+        if self._plan is None:
+            self._plan = _reference_copy_plan(self.prototype) or False
+        return self._plan.copy() if self._plan else isolated_copy(self.prototype)
+
 
 def _reference(episode, episodes, timezone_name, baseline_days):
     zone = ZoneInfo(timezone_name)
@@ -267,8 +361,11 @@ def build_sleep_strength(repo, strength, sessions=(), *, window_start, window_en
                     continue
                 episode = options[0]
                 if id(episode) not in reference_by_episode:
-                    reference_by_episode[id(episode)] = _reference(episode, episodes, timezone_name, baseline_days)
-                reference = isolated_copy(reference_by_episode[id(episode)])
+                    # These private prototypes and their episode fields are
+                    # read-only until return; only independent row copies escape.
+                    reference_by_episode[id(episode)] = _ReferenceCopies(
+                        _reference(episode, episodes, timezone_name, baseline_days))
+                reference = reference_by_episode[id(episode)].copy()
                 known = (instant(episode["available_at"]) <= started
                     if episode.get("available_at") and not episode.get("historical_visibility_unknown") else None)
                 confirmation = episode.get("user_confirmation")

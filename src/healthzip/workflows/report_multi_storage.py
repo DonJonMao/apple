@@ -12,6 +12,7 @@ MONOLITHIC_BYTES = 32 * 1024 * 1024
 BATCH_ITEMS = 1024
 _SHAPE_DEPTH = 4
 _SHAPE_WIDTH = BATCH_ITEMS // 4
+_SHAPE_WORK = 512
 
 
 class JsonInspection:
@@ -29,7 +30,6 @@ class JsonInspection:
         self.fast_compatible = True
         self.string_keys = True
         self.ordinary_json = True
-        self.minimum_hint = 0
         self._encoded_members = None
         self.compact_bytes = None
         if members is not None:
@@ -71,33 +71,24 @@ class JsonInspection:
         while pending:
             for item in pending.pop():
                 kind = type(item)
-                if kind is str:
-                    self.minimum_hint += len(item) + 2
-                elif item is None:
-                    self.minimum_hint += 4
-                elif kind is bool:
-                    self.minimum_hint += 4 if item else 5
-                elif kind is int:
-                    self.minimum_hint += 1
+                if kind is str or item is None or kind is bool:
+                    continue
+                if kind is int:
                     if not -(2**63) <= item <= 2**64 - 1:
                         self.fast_compatible = False
                 elif kind is float:
-                    self.minimum_hint += 1
                     if not math.isfinite(item):
                         self.fast_compatible = False
                 elif isinstance(item, (dict, list, tuple)):
                     if id(item) in self._seen:
                         continue
                     self._seen.add(id(item))
-                    if kind in (dict, list, tuple):
-                        self.minimum_hint += 2 + max(0, len(item) - 1)
-                        if kind is dict:
-                            for key in item:
-                                self.string_keys &= isinstance(key, str)
-                                self.ordinary_json &= type(key) is str
-                                if type(key) is str:
-                                    self.minimum_hint += len(key) + 3
-                    else:
+                    if kind is dict:
+                        if self.ordinary_json and any(type(key) is not str for key in item):
+                            self.ordinary_json = False
+                        if not self.ordinary_json and self.string_keys and any(not isinstance(key, str) for key in item):
+                            self.string_keys = False
+                    elif kind not in (list, tuple):
                         # Custom containers retain the old normalization and
                         # encoder behavior, without extra method assumptions.
                         self.ordinary_json = False
@@ -108,8 +99,6 @@ class JsonInspection:
                         self.fast_compatible = False
                     elif isinstance(item, float) and not math.isfinite(item):
                         self.fast_compatible = False
-        # This unique-container hint deliberately undercounts shared subtrees.
-        # It only chooses encoding order; it never establishes a row fit/skip.
 
     def can_cache_members(self, multi):
         return self._members is multi and type(multi) is dict and self.string_keys and self.ordinary_json
@@ -159,6 +148,32 @@ def _wide(value, depth=_SHAPE_DEPTH, width=_SHAPE_WIDTH):
             if _wide(child, depth - 1, width):
                 return True
     return False
+
+
+def _prepare_members_first(value):
+    """Bounded routing only; actual encoded bytes still establish every fit."""
+    pending = [(iter((value,)), _SHAPE_DEPTH)]
+    for _ in range(_SHAPE_WORK):
+        while pending:
+            children, depth = pending[-1]
+            try:
+                item = next(children)
+                break
+            except StopIteration:
+                pending.pop()
+        else:
+            return False
+        kind = type(item)
+        if kind in (dict, list, tuple):
+            if len(item) > _SHAPE_WIDTH:
+                return True
+            if depth:
+                children = item.values() if kind is dict else item
+                pending.append((iter(children), depth - 1))
+        elif kind is str and len(item) > PART_BYTES // 4:
+            return True
+    # An inconclusive lookahead may prepare real bytes, never skip encoding.
+    return bool(pending)
 
 
 def _normalized_member(value):
@@ -240,6 +255,105 @@ def _save(value, budget, store, *, encoded=None):
     raise ValueError("frozen_multi_period_member_exceeds_storage_limit")
 
 
+def _commit_buffer(plan, store):
+    if isinstance(plan, bytes):
+        return {"reference": store(plan), "sha256": _digest(plan)}
+    return plan
+
+
+def _mapping_buffer(pending):
+    parts = [b"{"]
+    for _, key, value in pending:
+        if len(parts) > 1:
+            parts.append(b",")
+        parts.extend((key, b":", value))
+    parts.append(b"}")
+    return b"".join(parts)
+
+
+def _plan_mapping(value, budget, store):
+    pending, fields, size, oversized = [], {}, 2, False
+    for key in sorted(value):
+        encoded_key = _canonical(key)
+        child = _buffer_plan(value[key], budget, store)
+        if isinstance(child, bytes):
+            size += len(encoded_key) + 1 + len(child) + bool(pending or fields)
+        else:
+            oversized = True
+        if oversized or size > budget:
+            # Only an actual byte overflow (or an oversized child) permits
+            # writing temporary children. A fitting mapping has no orphan rows.
+            oversized = True
+            for name, _, item in pending:
+                fields[name] = _commit_buffer(item, store)
+            pending.clear()
+            fields[key] = _commit_buffer(child, store)
+        else:
+            pending.append((key, encoded_key, child))
+    if oversized or size > budget:
+        return _index("fields", fields, budget, store)
+    return _mapping_buffer(pending)
+
+
+def _plan_sequence(value, budget, store):
+    pending, chunks, size, oversized = [], [], 2, False
+
+    def flush():
+        nonlocal size
+        if pending:
+            chunks.append(_commit_buffer(b"[" + b",".join(pending) + b"]", store))
+            pending.clear()
+        size = 2
+
+    for item in value:
+        # Encode each original item once, not successive overlapping halves.
+        # An item that fits stays whole, even if a nested array is very wide.
+        encoded = _canonical(item)
+        if len(encoded) + 2 > budget:
+            oversized = True
+            flush()
+            child = _buffer_plan(item, budget, store, encoded=encoded)
+            chunks.append(_index("item", _commit_buffer(child, store), budget, store))
+        else:
+            extra = len(encoded) + bool(pending)
+            if size + extra > budget:
+                oversized = True
+                flush()
+                extra = len(encoded)
+            pending.append(encoded)
+            size += extra
+    if not oversized and size <= budget:
+        return b"[" + b",".join(pending) + b"]"
+    flush()
+    return _index("list", chunks, budget, store)
+
+
+def _buffer_plan(value, budget, store, *, encoded=None):
+    """Return a fitting buffer or an existing FORMAT1 oversized-value node.
+
+    Only ordinary string-key JSON reaches this path, after complete member
+    encoding has also checked cycles. Shape selects a shallow buffer frontier;
+    it cannot prove overflow or force a fitting parent into persistent parts.
+    No per-container metadata survives this recursion. Pending byte prefixes
+    are flushed once actual lengths prove overflow, not accumulated for the
+    entire member. Unknown narrow children retain the stdlib trial/fallback.
+    """
+    if encoded is None and (type(value) not in (dict, list, tuple) or not _prepare_members_first(value)):
+        encoded = _canonical(value)
+    if encoded is not None and len(encoded) <= budget:
+        return encoded
+    if type(value) is dict:
+        return _plan_mapping(value, budget, store)
+    if type(value) in (list, tuple):
+        return _plan_sequence(value, budget, store)
+    if type(value) is str and len(value) > 1:
+        middle = len(value) // 2
+        children = [_commit_buffer(_buffer_plan(part, budget, store), store)
+                    for part in (value[:middle], value[middle:])]
+        return _index("text", children, budget, store)
+    raise ValueError("frozen_multi_period_member_exceeds_storage_limit")
+
+
 def make_manifest(multi, *, budget, store, _inspection=None):
     inspection = _inspection or JsonInspection(multi, members=multi)
     cached = inspection.encoded_members(multi)
@@ -247,8 +361,10 @@ def make_manifest(multi, *, budget, store, _inspection=None):
     for key, value in multi.items():
         # Ordinary string-key JSON members are already canonical byte buffers.
         # Other graphs retain whole-member JSON key conversion/collision rules.
-        member = value if cached is not None else _normalized_member(value)
-        fields[key] = _save(member, budget, store, encoded=cached[key] if cached is not None else None)
+        if cached is not None:
+            fields[key] = _commit_buffer(_buffer_plan(value, budget, store, encoded=cached[key]), store)
+        else:
+            fields[key] = _save(_normalized_member(value), budget, store)
     return {"version": FORMAT, "fields": fields, "sha256": _digest(_canonical(fields))}
 
 
@@ -256,9 +372,9 @@ def monolithic_encoding(multi, *, budget, _inspection=None):
     """Keep small normal reports on the exact legacy single-encoding path."""
     if _inspection is not None and _inspection.can_cache_members(multi):
         # Small reports at the normal 32 MiB limit try their old encoder first.
-        # Only a real size hint or a constrained SQLite row budget prepares
-        # member encodings early; no fixture or analytical threshold is used.
-        if _inspection.minimum_hint > budget or budget < MONOLITHIC_BYTES:
+        # A bounded shape lookahead or constrained row budget may prepare
+        # member encodings early, but only actual bytes prove a skip.
+        if budget < MONOLITHIC_BYTES or _prepare_members_first(multi):
             _inspection.encoded_members(multi)
             if _inspection.compact_bytes > budget:
                 return None
