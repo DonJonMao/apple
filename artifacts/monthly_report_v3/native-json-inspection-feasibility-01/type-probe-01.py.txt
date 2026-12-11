@@ -1,0 +1,18 @@
+import dataclasses,datetime,enum,json,uuid
+import orjson
+class S(str): pass
+class I(int): pass
+class F(float): pass
+class D(dict): pass
+class L(list): pass
+class T(tuple): pass
+class E(enum.Enum): TEXT='x'
+class N(enum.IntEnum): SMALL=1; BIG=2**100
+@dataclasses.dataclass
+class C: x:int=1
+opts=orjson.OPT_PASSTHROUGH_DATACLASS|orjson.OPT_PASSTHROUGH_DATETIME|orjson.OPT_PASSTHROUGH_SUBCLASS
+cases={'tuple':(1,2),'str_sub':S('x'),'str_sub_key':{S('x'):1},'int_sub':I(1),'float_sub':F(1.0),'dict_sub':D(x=1),'list_sub':L([1]),'tuple_sub':T((1,2)),'enum':E.TEXT,'int_enum':N.SMALL,'big_int_enum':N.BIG,'uuid':uuid.UUID(int=0),'fragment':orjson.Fragment(b'{"x":1}'),'dataclass':C(),'datetime':datetime.datetime(2026,1,1),'nan':float('nan'),'big':2**100}
+for label,value in cases.items():
+ try: result={'accepted':True,'bytes':orjson.dumps(value,option=opts).decode()}
+ except Exception as e: result={'accepted':False,'exception':type(e).__name__}
+ print(json.dumps({'case':label,**result}))

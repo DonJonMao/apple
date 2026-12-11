@@ -1,0 +1,1160 @@
+{
+  "synthetic_only": true,
+  "identity": "complete_formal_browser09_and_post_audit_evidence_not_complete_v3_acceptance",
+  "recorded_at": "2026-12-11T12:17:53.703847+00:00",
+  "implementation_checkpoint": "e450528e733de942cd758253695b21d99b13d597",
+  "execution_head": "e8edcf0c16ea441eddaaa58b0c402bab24bed202",
+  "source_snapshot": "81b4c6736b3b6c6c1a30f094e1adb1280a893906f27df802bcd46c3c045ad2e7",
+  "samples": 186,
+  "downloads": 186,
+  "layout_checks": 36,
+  "all_case_drivers_completed": true,
+  "target_cold_budget_passed": false,
+  "target_cold_interactive_seconds": 27.349199996948244,
+  "actual_model_calls": 0,
+  "raw_databases_compared": 8,
+  "raw_tables_each": 9,
+  "knowledge_roots_compared": 7,
+  "knowledge_tables_each": {
+    "sources.sqlite3": 19,
+    "theories.sqlite3": 11
+  },
+  "new_frozen_report_ids_covered": 93,
+  "full_graph_traversals": 3,
+  "full_multi_and_markdown_equal_to08": true,
+  "audit_pass": true,
+  "model_ledger_unchanged": true,
+  "private_absolute_dictionary_keys_projected": 22,
+  "limitations": [
+    "Target cold browser generation27.3492s still exceeds15s; older08 failure and19.042s runtime experiment remain separate.",
+    "All93 IDs have exact Markdown and saved-reference checks; full multi graph traversal occurs once for each of3 distinct saved readings, with equality inherited only through identical full reading text in the same stable database snapshot.",
+    "No full report/question/evidence/reading/finding-link semantic equivalence or new real-model matrix is claimed.",
+    "Post-audit uses a newly named typed-row primitive and directly re-compares retained08 workspaces; it does not claim to reproduce unrecovered05/08 hash encoding. Old8-table gap is extended to9 with explicit training_session_exercise coverage.",
+    "Audit v1 was never executed; original bytes and root pre-run amendment remain. Root reviewed the amended script; this is not an independent-agent post-audit review.",
+    "Sources/JSON are explicit public projections with dual SHA; no DB/KB/pickle or credentials exported. Physical Safari and current full model matrix remain unverified.",
+    "The native17-case type probe is semantics only, with no recorded UTC execution interval and no single-graph speed benchmark. Canonical reference prototype preparation is outside this export."
+  ],
+  "file_count": 112,
+  "files": [
+    {
+      "path": "performance-final09-personal-month/generation-00-1440.png",
+      "source": ".local/monthly-report-v3/performance-final09-personal-month/generation-00-1440.png",
+      "identity": "original_bytes",
+      "original_bytes": 175853,
+      "original_sha256": "292ed887c8fd73c3983b882bc709dad157ca628a0523dfe2d1434bc312157d5f",
+      "exported_bytes": 175853,
+      "exported_sha256": "292ed887c8fd73c3983b882bc709dad157ca628a0523dfe2d1434bc312157d5f",
+      "byte_identical": true
+    },
+    {
+      "path": "performance-final09-personal-month/generation-1440-history-versions.png",
+      "source": ".local/monthly-report-v3/performance-final09-personal-month/generation-1440-history-versions.png",
+      "identity": "original_bytes",
+      "original_bytes": 70457,
+      "original_sha256": "78018ddd33ef6535b2babe9cb6cdecb2ae8af4aa5e97057551a2f920d790775c",
+      "exported_bytes": 70457,
+      "exported_sha256": "78018ddd33ef6535b2babe9cb6cdecb2ae8af4aa5e97057551a2f920d790775c",
+      "byte_identical": true
+    },
+    {
+      "path": "performance-final09-personal-month/generation-1440-next-steps.png",
+      "source": ".local/monthly-report-v3/performance-final09-personal-month/generation-1440-next-steps.png",
+      "identity": "original_bytes",
+      "original_bytes": 139784,
+      "original_sha256": "058f5ce01b5410a4c9c3e14ec1adf017422964a806b1ccb82509bcfc2d5bbab2",
+      "exported_bytes": 139784,
+      "exported_sha256": "058f5ce01b5410a4c9c3e14ec1adf017422964a806b1ccb82509bcfc2d5bbab2",
+      "byte_identical": true
+    },
+    {
+      "path": "performance-final09-personal-month/generation-1440.png",
+      "source": ".local/monthly-report-v3/performance-final09-personal-month/generation-1440.png",
+      "identity": "original_bytes",
+      "original_bytes": 175821,
+      "original_sha256": "fb6d276a009010879dcdffcd83963bd497dc404dce59dbd46fef6f12a7ca8126",
+      "exported_bytes": 175821,
+      "exported_sha256": "fb6d276a009010879dcdffcd83963bd497dc404dce59dbd46fef6f12a7ca8126",
+      "byte_identical": true
+    },
+    {
+      "path": "performance-final09-personal-month/generation-30-1440.png",
+      "source": ".local/monthly-report-v3/performance-final09-personal-month/generation-30-1440.png",
+      "identity": "original_bytes",
+      "original_bytes": 175852,
+      "original_sha256": "7bfa1994c74fb32a9f86b2e3227afc3391b3ed2fe1d59df27a266c72c9959521",
+      "exported_bytes": 175852,
+      "exported_sha256": "7bfa1994c74fb32a9f86b2e3227afc3391b3ed2fe1d59df27a266c72c9959521",
+      "byte_identical": true
+    },
+    {
+      "path": "performance-final09-personal-month/generation-320.png",
+      "source": ".local/monthly-report-v3/performance-final09-personal-month/generation-320.png",
+      "identity": "original_bytes",
+      "original_bytes": 58200,
+      "original_sha256": "fbc6d656635d388f98e343732b3c61c8941ca2807b8e5cbacb66b511803e5548",
+      "exported_bytes": 58200,
+      "exported_sha256": "fbc6d656635d388f98e343732b3c61c8941ca2807b8e5cbacb66b511803e5548",
+      "byte_identical": true
+    },
+    {
+      "path": "performance-final09-personal-month/generation-375.png",
+      "source": ".local/monthly-report-v3/performance-final09-personal-month/generation-375.png",
+      "identity": "original_bytes",
+      "original_bytes": 68059,
+      "original_sha256": "ff387415b5e6f66d9ecc68703b6379d38ab504c8d3f99d7f55885d5b4a2194be",
+      "exported_bytes": 68059,
+      "exported_sha256": "ff387415b5e6f66d9ecc68703b6379d38ab504c8d3f99d7f55885d5b4a2194be",
+      "byte_identical": true
+    },
+    {
+      "path": "performance-final09-personal-month/generation-390-history-versions.png",
+      "source": ".local/monthly-report-v3/performance-final09-personal-month/generation-390-history-versions.png",
+      "identity": "original_bytes",
+      "original_bytes": 51833,
+      "original_sha256": "c328377ec576ba9f218e99c3307009a81c318ac8a9d585cd90703024575d350a",
+      "exported_bytes": 51833,
+      "exported_sha256": "c328377ec576ba9f218e99c3307009a81c318ac8a9d585cd90703024575d350a",
+      "byte_identical": true
+    },
+    {
+      "path": "performance-final09-personal-month/generation-390-next-steps.png",
+      "source": ".local/monthly-report-v3/performance-final09-personal-month/generation-390-next-steps.png",
+      "identity": "original_bytes",
+      "original_bytes": 108965,
+      "original_sha256": "e99c4b80530bda4d24741fa0f2f3c26af3d04e502425f1aaa03ae78018286042",
+      "exported_bytes": 108965,
+      "exported_sha256": "e99c4b80530bda4d24741fa0f2f3c26af3d04e502425f1aaa03ae78018286042",
+      "byte_identical": true
+    },
+    {
+      "path": "performance-final09-personal-month/generation-390.png",
+      "source": ".local/monthly-report-v3/performance-final09-personal-month/generation-390.png",
+      "identity": "original_bytes",
+      "original_bytes": 71899,
+      "original_sha256": "8ec158153fc36c7999ecccb1f3b4fd4777212f414a0f723d4b2a4020400559f7",
+      "exported_bytes": 71899,
+      "exported_sha256": "8ec158153fc36c7999ecccb1f3b4fd4777212f414a0f723d4b2a4020400559f7",
+      "byte_identical": true
+    },
+    {
+      "path": "performance-final09-personal-month/generation-430.png",
+      "source": ".local/monthly-report-v3/performance-final09-personal-month/generation-430.png",
+      "identity": "original_bytes",
+      "original_bytes": 77721,
+      "original_sha256": "e23e3d5cf8509e5c7e49438cb44875fa87b03c3af89d41fbc5735e76c1e00dc6",
+      "exported_bytes": 77721,
+      "exported_sha256": "e23e3d5cf8509e5c7e49438cb44875fa87b03c3af89d41fbc5735e76c1e00dc6",
+      "byte_identical": true
+    },
+    {
+      "path": "performance-final09-personal-month/generation-768.png",
+      "source": ".local/monthly-report-v3/performance-final09-personal-month/generation-768.png",
+      "identity": "original_bytes",
+      "original_bytes": 121910,
+      "original_sha256": "f0c0e325edc3a0edfc14d4faa5ff65e4c552b7a3cde5b11f0c132c24b5342660",
+      "exported_bytes": 121910,
+      "exported_sha256": "f0c0e325edc3a0edfc14d4faa5ff65e4c552b7a3cde5b11f0c132c24b5342660",
+      "byte_identical": true
+    },
+    {
+      "path": "performance-final09-personal-month/generation-report.md",
+      "source": ".local/monthly-report-v3/performance-final09-personal-month/generation-report.md",
+      "identity": "original_bytes",
+      "original_bytes": 168086,
+      "original_sha256": "c14611476386d01c082374b16bc900707e4ec395652914080a0ca4c8a14b532b",
+      "exported_bytes": 168086,
+      "exported_sha256": "c14611476386d01c082374b16bc900707e4ec395652914080a0ca4c8a14b532b",
+      "byte_identical": true
+    },
+    {
+      "path": "performance-final09-personal-month/generation.json",
+      "source": ".local/monthly-report-v3/performance-final09-personal-month/generation.json",
+      "identity": "explicit_public_json_projection",
+      "original_bytes": 265442,
+      "original_sha256": "baf3228f73e40371ef0020136b0269b37dec1beaa2ce856d85c42bc0358637a9",
+      "exported_bytes": 265442,
+      "exported_sha256": "baf3228f73e40371ef0020136b0269b37dec1beaa2ce856d85c42bc0358637a9",
+      "byte_identical": true
+    },
+    {
+      "path": "performance-final09-personal-month/measured-source-manifest.json",
+      "source": ".local/monthly-report-v3/performance-final09-personal-month/measured-source-manifest.json",
+      "identity": "explicit_public_json_projection",
+      "original_bytes": 31639,
+      "original_sha256": "e70c1717a32c6ecb9ff0a5261d8fa689e2021507ef358a52c4452f0aa3eb8045",
+      "exported_bytes": 31639,
+      "exported_sha256": "e70c1717a32c6ecb9ff0a5261d8fa689e2021507ef358a52c4452f0aa3eb8045",
+      "byte_identical": true
+    },
+    {
+      "path": "performance-final09-personal-month/reopen-00-1440.png",
+      "source": ".local/monthly-report-v3/performance-final09-personal-month/reopen-00-1440.png",
+      "identity": "original_bytes",
+      "original_bytes": 338415,
+      "original_sha256": "aaaa00416c631c180dbd3f9b1c8785cf20a9fa700295873efd5583f06e0ec2dc",
+      "exported_bytes": 338415,
+      "exported_sha256": "aaaa00416c631c180dbd3f9b1c8785cf20a9fa700295873efd5583f06e0ec2dc",
+      "byte_identical": true
+    },
+    {
+      "path": "performance-final09-personal-month/reopen-1440-history-versions.png",
+      "source": ".local/monthly-report-v3/performance-final09-personal-month/reopen-1440-history-versions.png",
+      "identity": "original_bytes",
+      "original_bytes": 122788,
+      "original_sha256": "3054f18d33c63d4d33a9559a49b42d982c574b338d09caeaeb7b82c05c0e25c3",
+      "exported_bytes": 122788,
+      "exported_sha256": "3054f18d33c63d4d33a9559a49b42d982c574b338d09caeaeb7b82c05c0e25c3",
+      "byte_identical": true
+    },
+    {
+      "path": "performance-final09-personal-month/reopen-1440-next-steps.png",
+      "source": ".local/monthly-report-v3/performance-final09-personal-month/reopen-1440-next-steps.png",
+      "identity": "original_bytes",
+      "original_bytes": 174287,
+      "original_sha256": "6f85798788aed5bed70420a485bbb763355a9baf13569ec96938dd7b496520bb",
+      "exported_bytes": 174287,
+      "exported_sha256": "6f85798788aed5bed70420a485bbb763355a9baf13569ec96938dd7b496520bb",
+      "byte_identical": true
+    },
+    {
+      "path": "performance-final09-personal-month/reopen-1440.png",
+      "source": ".local/monthly-report-v3/performance-final09-personal-month/reopen-1440.png",
+      "identity": "original_bytes",
+      "original_bytes": 176486,
+      "original_sha256": "f8cef910cdba00f5b04861fbc39770a049a9995f8fbc4cfb311d0ec2882d0953",
+      "exported_bytes": 176486,
+      "exported_sha256": "f8cef910cdba00f5b04861fbc39770a049a9995f8fbc4cfb311d0ec2882d0953",
+      "byte_identical": true
+    },
+    {
+      "path": "performance-final09-personal-month/reopen-30-1440.png",
+      "source": ".local/monthly-report-v3/performance-final09-personal-month/reopen-30-1440.png",
+      "identity": "original_bytes",
+      "original_bytes": 342187,
+      "original_sha256": "4790cd1345ec872006fcc44676fa540567ad9b3fc046354f8843934d00e50d0f",
+      "exported_bytes": 342187,
+      "exported_sha256": "4790cd1345ec872006fcc44676fa540567ad9b3fc046354f8843934d00e50d0f",
+      "byte_identical": true
+    },
+    {
+      "path": "performance-final09-personal-month/reopen-320.png",
+      "source": ".local/monthly-report-v3/performance-final09-personal-month/reopen-320.png",
+      "identity": "original_bytes",
+      "original_bytes": 58738,
+      "original_sha256": "9d5b638297d28cb93e65f208212764c5f085734aba9c51ef54a16b4be30ea2e0",
+      "exported_bytes": 58738,
+      "exported_sha256": "9d5b638297d28cb93e65f208212764c5f085734aba9c51ef54a16b4be30ea2e0",
+      "byte_identical": true
+    },
+    {
+      "path": "performance-final09-personal-month/reopen-375.png",
+      "source": ".local/monthly-report-v3/performance-final09-personal-month/reopen-375.png",
+      "identity": "original_bytes",
+      "original_bytes": 68630,
+      "original_sha256": "3879e9837099e9d24f43f4fbc0865b20a8e924d087e55596750781fea0dcbd0a",
+      "exported_bytes": 68630,
+      "exported_sha256": "3879e9837099e9d24f43f4fbc0865b20a8e924d087e55596750781fea0dcbd0a",
+      "byte_identical": true
+    },
+    {
+      "path": "performance-final09-personal-month/reopen-390-history-versions.png",
+      "source": ".local/monthly-report-v3/performance-final09-personal-month/reopen-390-history-versions.png",
+      "identity": "original_bytes",
+      "original_bytes": 63975,
+      "original_sha256": "29100526e2e7621397e245eb8fa4e3d32c450635a447a027b21bb1ce4faf57bd",
+      "exported_bytes": 63975,
+      "exported_sha256": "29100526e2e7621397e245eb8fa4e3d32c450635a447a027b21bb1ce4faf57bd",
+      "byte_identical": true
+    },
+    {
+      "path": "performance-final09-personal-month/reopen-390-next-steps.png",
+      "source": ".local/monthly-report-v3/performance-final09-personal-month/reopen-390-next-steps.png",
+      "identity": "original_bytes",
+      "original_bytes": 107101,
+      "original_sha256": "838cdb17e5483714135a585a5047f343e5d23166a74264be320d60ba3c0e97b2",
+      "exported_bytes": 107101,
+      "exported_sha256": "838cdb17e5483714135a585a5047f343e5d23166a74264be320d60ba3c0e97b2",
+      "byte_identical": true
+    },
+    {
+      "path": "performance-final09-personal-month/reopen-390.png",
+      "source": ".local/monthly-report-v3/performance-final09-personal-month/reopen-390.png",
+      "identity": "original_bytes",
+      "original_bytes": 72472,
+      "original_sha256": "cd5b2c8fb52f5743e3f881a181d91aff6d8c2893d18334d72b00469700af7d14",
+      "exported_bytes": 72472,
+      "exported_sha256": "cd5b2c8fb52f5743e3f881a181d91aff6d8c2893d18334d72b00469700af7d14",
+      "byte_identical": true
+    },
+    {
+      "path": "performance-final09-personal-month/reopen-430.png",
+      "source": ".local/monthly-report-v3/performance-final09-personal-month/reopen-430.png",
+      "identity": "original_bytes",
+      "original_bytes": 78309,
+      "original_sha256": "91670b3f62c85ca0d95dbe2c9722f2ebadbd6297536c2347b979e40cac1ecbf9",
+      "exported_bytes": 78309,
+      "exported_sha256": "91670b3f62c85ca0d95dbe2c9722f2ebadbd6297536c2347b979e40cac1ecbf9",
+      "byte_identical": true
+    },
+    {
+      "path": "performance-final09-personal-month/reopen-768.png",
+      "source": ".local/monthly-report-v3/performance-final09-personal-month/reopen-768.png",
+      "identity": "original_bytes",
+      "original_bytes": 122512,
+      "original_sha256": "cb9c696052ee5c23f8a5641d39dc68a1661676f8c07cdcdba716e82bd7a9416b",
+      "exported_bytes": 122512,
+      "exported_sha256": "cb9c696052ee5c23f8a5641d39dc68a1661676f8c07cdcdba716e82bd7a9416b",
+      "byte_identical": true
+    },
+    {
+      "path": "performance-final09-personal-month/reopen-report.md",
+      "source": ".local/monthly-report-v3/performance-final09-personal-month/reopen-report.md",
+      "identity": "original_bytes",
+      "original_bytes": 168086,
+      "original_sha256": "c14611476386d01c082374b16bc900707e4ec395652914080a0ca4c8a14b532b",
+      "exported_bytes": 168086,
+      "exported_sha256": "c14611476386d01c082374b16bc900707e4ec395652914080a0ca4c8a14b532b",
+      "byte_identical": true
+    },
+    {
+      "path": "performance-final09-personal-month/reopen.json",
+      "source": ".local/monthly-report-v3/performance-final09-personal-month/reopen.json",
+      "identity": "explicit_public_json_projection",
+      "original_bytes": 879484,
+      "original_sha256": "18c26ba967b843efb595bce6893699b6bc80dd2f484a1c9a4778a4b67025502d",
+      "exported_bytes": 879484,
+      "exported_sha256": "18c26ba967b843efb595bce6893699b6bc80dd2f484a1c9a4778a4b67025502d",
+      "byte_identical": true
+    },
+    {
+      "path": "performance-final09-personal-month/source-manifest.json",
+      "source": ".local/monthly-report-v3/performance-final09-personal-month/source-manifest.json",
+      "identity": "explicit_public_json_projection",
+      "original_bytes": 32697,
+      "original_sha256": "05e27137f88136c63746a3308eda99417dbd5d41babd22d1f1d0687c2eb6880a",
+      "exported_bytes": 32697,
+      "exported_sha256": "05e27137f88136c63746a3308eda99417dbd5d41babd22d1f1d0687c2eb6880a",
+      "byte_identical": true
+    },
+    {
+      "path": "performance-final09-personal-month/summary.json",
+      "source": ".local/monthly-report-v3/performance-final09-personal-month/summary.json",
+      "identity": "explicit_public_json_projection",
+      "original_bytes": 5081,
+      "original_sha256": "08483b86cad2900aa438ca0cdef99439942d9c39ba52610af2c66626b1aa20f6",
+      "exported_bytes": 5005,
+      "exported_sha256": "2402647b6efdf60abbb1fe52fb97e4488f998ea2a5942b0436697da7ee03fbb9",
+      "byte_identical": false
+    },
+    {
+      "path": "performance-final09-evidence/personal-month-guard.txt",
+      "source": ".local/monthly-report-v3/performance-final09-personal-month-guard.jsonl",
+      "identity": "original_bytes",
+      "original_bytes": 297,
+      "original_sha256": "01b3439defa445a62af30d9e18ab1c631490b7d674d1f8d81956a88982e3943f",
+      "exported_bytes": 297,
+      "exported_sha256": "01b3439defa445a62af30d9e18ab1c631490b7d674d1f8d81956a88982e3943f",
+      "byte_identical": true
+    },
+    {
+      "path": "performance-final09-personal-week/generation-00-1440.png",
+      "source": ".local/monthly-report-v3/performance-final09-personal-week/generation-00-1440.png",
+      "identity": "original_bytes",
+      "original_bytes": 178249,
+      "original_sha256": "017de2b59af93795a743cd910514ff3cbad39058aed5d3588cb23961822392db",
+      "exported_bytes": 178249,
+      "exported_sha256": "017de2b59af93795a743cd910514ff3cbad39058aed5d3588cb23961822392db",
+      "byte_identical": true
+    },
+    {
+      "path": "performance-final09-personal-week/generation-1440-history-versions.png",
+      "source": ".local/monthly-report-v3/performance-final09-personal-week/generation-1440-history-versions.png",
+      "identity": "original_bytes",
+      "original_bytes": 72746,
+      "original_sha256": "ac7071fc290195e86d19f663d6e28b24a0d41f38211ccc2b12926989ce045fc3",
+      "exported_bytes": 72746,
+      "exported_sha256": "ac7071fc290195e86d19f663d6e28b24a0d41f38211ccc2b12926989ce045fc3",
+      "byte_identical": true
+    },
+    {
+      "path": "performance-final09-personal-week/generation-1440-next-steps.png",
+      "source": ".local/monthly-report-v3/performance-final09-personal-week/generation-1440-next-steps.png",
+      "identity": "original_bytes",
+      "original_bytes": 139439,
+      "original_sha256": "6cc967cde6560cc8fc887b72c589ba678484b1e14e10e42b993df1b878fd5085",
+      "exported_bytes": 139439,
+      "exported_sha256": "6cc967cde6560cc8fc887b72c589ba678484b1e14e10e42b993df1b878fd5085",
+      "byte_identical": true
+    },
+    {
+      "path": "performance-final09-personal-week/generation-1440.png",
+      "source": ".local/monthly-report-v3/performance-final09-personal-week/generation-1440.png",
+      "identity": "original_bytes",
+      "original_bytes": 178217,
+      "original_sha256": "2e557b229df8b2b1dc935d89aa0c88a9ab18a18b1b5ad0e0d258a532680eb9a9",
+      "exported_bytes": 178217,
+      "exported_sha256": "2e557b229df8b2b1dc935d89aa0c88a9ab18a18b1b5ad0e0d258a532680eb9a9",
+      "byte_identical": true
+    },
+    {
+      "path": "performance-final09-personal-week/generation-30-1440.png",
+      "source": ".local/monthly-report-v3/performance-final09-personal-week/generation-30-1440.png",
+      "identity": "original_bytes",
+      "original_bytes": 178249,
+      "original_sha256": "017de2b59af93795a743cd910514ff3cbad39058aed5d3588cb23961822392db",
+      "exported_bytes": 178249,
+      "exported_sha256": "017de2b59af93795a743cd910514ff3cbad39058aed5d3588cb23961822392db",
+      "byte_identical": true
+    },
+    {
+      "path": "performance-final09-personal-week/generation-320.png",
+      "source": ".local/monthly-report-v3/performance-final09-personal-week/generation-320.png",
+      "identity": "original_bytes",
+      "original_bytes": 59466,
+      "original_sha256": "7998f88ed9ad6465453c2cba37d2e7b0a69b77778f3452ef98b308cb76720785",
+      "exported_bytes": 59466,
+      "exported_sha256": "7998f88ed9ad6465453c2cba37d2e7b0a69b77778f3452ef98b308cb76720785",
+      "byte_identical": true
+    },
+    {
+      "path": "performance-final09-personal-week/generation-375.png",
+      "source": ".local/monthly-report-v3/performance-final09-personal-week/generation-375.png",
+      "identity": "original_bytes",
+      "original_bytes": 69896,
+      "original_sha256": "b218038c03dbce2d32c066c451f18c093e4993c8a8e289f0a7c61d9839f16bb2",
+      "exported_bytes": 69896,
+      "exported_sha256": "b218038c03dbce2d32c066c451f18c093e4993c8a8e289f0a7c61d9839f16bb2",
+      "byte_identical": true
+    },
+    {
+      "path": "performance-final09-personal-week/generation-390-history-versions.png",
+      "source": ".local/monthly-report-v3/performance-final09-personal-week/generation-390-history-versions.png",
+      "identity": "original_bytes",
+      "original_bytes": 51804,
+      "original_sha256": "9fbd76f33085c943145aac79ee7f1f38555c6bee5b83d256c799d2db52e56f6c",
+      "exported_bytes": 51804,
+      "exported_sha256": "9fbd76f33085c943145aac79ee7f1f38555c6bee5b83d256c799d2db52e56f6c",
+      "byte_identical": true
+    },
+    {
+      "path": "performance-final09-personal-week/generation-390-next-steps.png",
+      "source": ".local/monthly-report-v3/performance-final09-personal-week/generation-390-next-steps.png",
+      "identity": "original_bytes",
+      "original_bytes": 108983,
+      "original_sha256": "574ab234e8ab490498ee2e4963629f033caaf10bda429886fc8f59c3b1fe52cb",
+      "exported_bytes": 108983,
+      "exported_sha256": "574ab234e8ab490498ee2e4963629f033caaf10bda429886fc8f59c3b1fe52cb",
+      "byte_identical": true
+    },
+    {
+      "path": "performance-final09-personal-week/generation-390.png",
+      "source": ".local/monthly-report-v3/performance-final09-personal-week/generation-390.png",
+      "identity": "original_bytes",
+      "original_bytes": 70694,
+      "original_sha256": "4f11b2e9c4c9b8d837337420027a63d83a0becf72b5a0418319edb5f28ea2b03",
+      "exported_bytes": 70694,
+      "exported_sha256": "4f11b2e9c4c9b8d837337420027a63d83a0becf72b5a0418319edb5f28ea2b03",
+      "byte_identical": true
+    },
+    {
+      "path": "performance-final09-personal-week/generation-430.png",
+      "source": ".local/monthly-report-v3/performance-final09-personal-week/generation-430.png",
+      "identity": "original_bytes",
+      "original_bytes": 80104,
+      "original_sha256": "7d3a65a31cc6ad794e60bdba750ac012d6fe834b37c2d7636f35bff4f822cb33",
+      "exported_bytes": 80104,
+      "exported_sha256": "7d3a65a31cc6ad794e60bdba750ac012d6fe834b37c2d7636f35bff4f822cb33",
+      "byte_identical": true
+    },
+    {
+      "path": "performance-final09-personal-week/generation-768.png",
+      "source": ".local/monthly-report-v3/performance-final09-personal-week/generation-768.png",
+      "identity": "original_bytes",
+      "original_bytes": 125247,
+      "original_sha256": "9264bba742dad1383b6a95794a94e81b3d18f1ccf64c41d5c961cb733921d8fb",
+      "exported_bytes": 125247,
+      "exported_sha256": "9264bba742dad1383b6a95794a94e81b3d18f1ccf64c41d5c961cb733921d8fb",
+      "byte_identical": true
+    },
+    {
+      "path": "performance-final09-personal-week/generation-report.md",
+      "source": ".local/monthly-report-v3/performance-final09-personal-week/generation-report.md",
+      "identity": "original_bytes",
+      "original_bytes": 93692,
+      "original_sha256": "9b0b09b85edeb22b84d6886852a092c6d19ce56ee117c6e7dccba143d4b075be",
+      "exported_bytes": 93692,
+      "exported_sha256": "9b0b09b85edeb22b84d6886852a092c6d19ce56ee117c6e7dccba143d4b075be",
+      "byte_identical": true
+    },
+    {
+      "path": "performance-final09-personal-week/generation.json",
+      "source": ".local/monthly-report-v3/performance-final09-personal-week/generation.json",
+      "identity": "explicit_public_json_projection",
+      "original_bytes": 177940,
+      "original_sha256": "05b6140a3bd5f23f4efaa5890d1dc8bf29a1aecf302a72e1e3e9c3a8344143f9",
+      "exported_bytes": 177940,
+      "exported_sha256": "05b6140a3bd5f23f4efaa5890d1dc8bf29a1aecf302a72e1e3e9c3a8344143f9",
+      "byte_identical": true
+    },
+    {
+      "path": "performance-final09-personal-week/measured-source-manifest.json",
+      "source": ".local/monthly-report-v3/performance-final09-personal-week/measured-source-manifest.json",
+      "identity": "explicit_public_json_projection",
+      "original_bytes": 31639,
+      "original_sha256": "e70c1717a32c6ecb9ff0a5261d8fa689e2021507ef358a52c4452f0aa3eb8045",
+      "exported_bytes": 31639,
+      "exported_sha256": "e70c1717a32c6ecb9ff0a5261d8fa689e2021507ef358a52c4452f0aa3eb8045",
+      "byte_identical": true
+    },
+    {
+      "path": "performance-final09-personal-week/reopen-00-1440.png",
+      "source": ".local/monthly-report-v3/performance-final09-personal-week/reopen-00-1440.png",
+      "identity": "original_bytes",
+      "original_bytes": 143405,
+      "original_sha256": "d4502375dcbf3ba48153fe3e4e2cf16e2ce9ccdc53cdfc78cb96cff2670804cb",
+      "exported_bytes": 143405,
+      "exported_sha256": "d4502375dcbf3ba48153fe3e4e2cf16e2ce9ccdc53cdfc78cb96cff2670804cb",
+      "byte_identical": true
+    },
+    {
+      "path": "performance-final09-personal-week/reopen-1440-history-versions.png",
+      "source": ".local/monthly-report-v3/performance-final09-personal-week/reopen-1440-history-versions.png",
+      "identity": "original_bytes",
+      "original_bytes": 127568,
+      "original_sha256": "c23ecef7677beb01bd598b6c3ce676c72b948a83afa5d7f874721bb52e6e9057",
+      "exported_bytes": 127568,
+      "exported_sha256": "c23ecef7677beb01bd598b6c3ce676c72b948a83afa5d7f874721bb52e6e9057",
+      "byte_identical": true
+    },
+    {
+      "path": "performance-final09-personal-week/reopen-1440-next-steps.png",
+      "source": ".local/monthly-report-v3/performance-final09-personal-week/reopen-1440-next-steps.png",
+      "identity": "original_bytes",
+      "original_bytes": 175202,
+      "original_sha256": "ba00676323860aa2ecb152d23c382d6679550fd0c5d7087c55fe3c9cb7b5bbfd",
+      "exported_bytes": 175202,
+      "exported_sha256": "ba00676323860aa2ecb152d23c382d6679550fd0c5d7087c55fe3c9cb7b5bbfd",
+      "byte_identical": true
+    },
+    {
+      "path": "performance-final09-personal-week/reopen-1440.png",
+      "source": ".local/monthly-report-v3/performance-final09-personal-week/reopen-1440.png",
+      "identity": "original_bytes",
+      "original_bytes": 178774,
+      "original_sha256": "d94967b34088d28a9a6f9b69f4b1d530847f2c7e7395bdb8cf391ba9ae528698",
+      "exported_bytes": 178774,
+      "exported_sha256": "d94967b34088d28a9a6f9b69f4b1d530847f2c7e7395bdb8cf391ba9ae528698",
+      "byte_identical": true
+    },
+    {
+      "path": "performance-final09-personal-week/reopen-30-1440.png",
+      "source": ".local/monthly-report-v3/performance-final09-personal-week/reopen-30-1440.png",
+      "identity": "original_bytes",
+      "original_bytes": 148794,
+      "original_sha256": "6c484666323e4688b7df2ade7e914ffdb8292579729823b9140e92ca29347607",
+      "exported_bytes": 148794,
+      "exported_sha256": "6c484666323e4688b7df2ade7e914ffdb8292579729823b9140e92ca29347607",
+      "byte_identical": true
+    },
+    {
+      "path": "performance-final09-personal-week/reopen-320.png",
+      "source": ".local/monthly-report-v3/performance-final09-personal-week/reopen-320.png",
+      "identity": "original_bytes",
+      "original_bytes": 59908,
+      "original_sha256": "dc5d3886b26c05f80139f50685c80667b425ef7aa10c9076e7730fb18fcd9f60",
+      "exported_bytes": 59908,
+      "exported_sha256": "dc5d3886b26c05f80139f50685c80667b425ef7aa10c9076e7730fb18fcd9f60",
+      "byte_identical": true
+    },
+    {
+      "path": "performance-final09-personal-week/reopen-375.png",
+      "source": ".local/monthly-report-v3/performance-final09-personal-week/reopen-375.png",
+      "identity": "original_bytes",
+      "original_bytes": 70367,
+      "original_sha256": "677f43973f30fdbd6a41f58201d5ccfd535a321efcb7ecbe12a8c9d28e4ddb0c",
+      "exported_bytes": 70367,
+      "exported_sha256": "677f43973f30fdbd6a41f58201d5ccfd535a321efcb7ecbe12a8c9d28e4ddb0c",
+      "byte_identical": true
+    },
+    {
+      "path": "performance-final09-personal-week/reopen-390-history-versions.png",
+      "source": ".local/monthly-report-v3/performance-final09-personal-week/reopen-390-history-versions.png",
+      "identity": "original_bytes",
+      "original_bytes": 63908,
+      "original_sha256": "9623ea2e0e571ef562b6abca5be87aeb65ee0046cf9604dfdf1503a33f27758a",
+      "exported_bytes": 63908,
+      "exported_sha256": "9623ea2e0e571ef562b6abca5be87aeb65ee0046cf9604dfdf1503a33f27758a",
+      "byte_identical": true
+    },
+    {
+      "path": "performance-final09-personal-week/reopen-390-next-steps.png",
+      "source": ".local/monthly-report-v3/performance-final09-personal-week/reopen-390-next-steps.png",
+      "identity": "original_bytes",
+      "original_bytes": 107205,
+      "original_sha256": "ea5b3d10507b2018c7575c62c61cdad05a0fffee12a68e993f9fcd3749f58665",
+      "exported_bytes": 107205,
+      "exported_sha256": "ea5b3d10507b2018c7575c62c61cdad05a0fffee12a68e993f9fcd3749f58665",
+      "byte_identical": true
+    },
+    {
+      "path": "performance-final09-personal-week/reopen-390.png",
+      "source": ".local/monthly-report-v3/performance-final09-personal-week/reopen-390.png",
+      "identity": "original_bytes",
+      "original_bytes": 71193,
+      "original_sha256": "e6c490be10fe788d6c27f0d923fc05dc56193cc63c0d5662a60167f5dbb2cdfa",
+      "exported_bytes": 71193,
+      "exported_sha256": "e6c490be10fe788d6c27f0d923fc05dc56193cc63c0d5662a60167f5dbb2cdfa",
+      "byte_identical": true
+    },
+    {
+      "path": "performance-final09-personal-week/reopen-430.png",
+      "source": ".local/monthly-report-v3/performance-final09-personal-week/reopen-430.png",
+      "identity": "original_bytes",
+      "original_bytes": 80578,
+      "original_sha256": "cf9234fd027aa4e86dc51a462d4ae69809eaabfe29f1818b9f7d91ad3402cdb8",
+      "exported_bytes": 80578,
+      "exported_sha256": "cf9234fd027aa4e86dc51a462d4ae69809eaabfe29f1818b9f7d91ad3402cdb8",
+      "byte_identical": true
+    },
+    {
+      "path": "performance-final09-personal-week/reopen-768.png",
+      "source": ".local/monthly-report-v3/performance-final09-personal-week/reopen-768.png",
+      "identity": "original_bytes",
+      "original_bytes": 125737,
+      "original_sha256": "14f94c09432aedf8a3030dc8afb4307bc7f414e96a005bca8334d26c11d8adbd",
+      "exported_bytes": 125737,
+      "exported_sha256": "14f94c09432aedf8a3030dc8afb4307bc7f414e96a005bca8334d26c11d8adbd",
+      "byte_identical": true
+    },
+    {
+      "path": "performance-final09-personal-week/reopen-report.md",
+      "source": ".local/monthly-report-v3/performance-final09-personal-week/reopen-report.md",
+      "identity": "original_bytes",
+      "original_bytes": 93692,
+      "original_sha256": "9b0b09b85edeb22b84d6886852a092c6d19ce56ee117c6e7dccba143d4b075be",
+      "exported_bytes": 93692,
+      "exported_sha256": "9b0b09b85edeb22b84d6886852a092c6d19ce56ee117c6e7dccba143d4b075be",
+      "byte_identical": true
+    },
+    {
+      "path": "performance-final09-personal-week/reopen.json",
+      "source": ".local/monthly-report-v3/performance-final09-personal-week/reopen.json",
+      "identity": "explicit_public_json_projection",
+      "original_bytes": 791508,
+      "original_sha256": "4bebc5174ee83e4ac32367a31f34c7570bb4106650834054b3eb52c511968dc9",
+      "exported_bytes": 791508,
+      "exported_sha256": "4bebc5174ee83e4ac32367a31f34c7570bb4106650834054b3eb52c511968dc9",
+      "byte_identical": true
+    },
+    {
+      "path": "performance-final09-personal-week/source-manifest.json",
+      "source": ".local/monthly-report-v3/performance-final09-personal-week/source-manifest.json",
+      "identity": "explicit_public_json_projection",
+      "original_bytes": 32697,
+      "original_sha256": "05e27137f88136c63746a3308eda99417dbd5d41babd22d1f1d0687c2eb6880a",
+      "exported_bytes": 32697,
+      "exported_sha256": "05e27137f88136c63746a3308eda99417dbd5d41babd22d1f1d0687c2eb6880a",
+      "byte_identical": true
+    },
+    {
+      "path": "performance-final09-personal-week/summary.json",
+      "source": ".local/monthly-report-v3/performance-final09-personal-week/summary.json",
+      "identity": "explicit_public_json_projection",
+      "original_bytes": 5095,
+      "original_sha256": "23f8dc4e2564de0d0b71d6d635f11d1d2ba19043130d6ffce7398f70cdeab4fb",
+      "exported_bytes": 5019,
+      "exported_sha256": "2b5628d8e1019cb0ff9e3da04c122f0f1961ea3a2fad45cd153d61efa7b98aa1",
+      "byte_identical": false
+    },
+    {
+      "path": "performance-final09-evidence/personal-week-guard.txt",
+      "source": ".local/monthly-report-v3/performance-final09-personal-week-guard.jsonl",
+      "identity": "original_bytes",
+      "original_bytes": 297,
+      "original_sha256": "68c4b6e9aeefb9e3a5c0bc7a32931f0410fd9fadad4b8bb11f3e4dc06cee760b",
+      "exported_bytes": 297,
+      "exported_sha256": "68c4b6e9aeefb9e3a5c0bc7a32931f0410fd9fadad4b8bb11f3e4dc06cee760b",
+      "byte_identical": true
+    },
+    {
+      "path": "performance-final09-target-scale-month/generation-00-1440.png",
+      "source": ".local/monthly-report-v3/performance-final09-target-scale-month/generation-00-1440.png",
+      "identity": "original_bytes",
+      "original_bytes": 137562,
+      "original_sha256": "97cad71df5b9abb082763c852bf43de4a1135f40b35340337707e4871ca3df2a",
+      "exported_bytes": 137562,
+      "exported_sha256": "97cad71df5b9abb082763c852bf43de4a1135f40b35340337707e4871ca3df2a",
+      "byte_identical": true
+    },
+    {
+      "path": "performance-final09-target-scale-month/generation-1440-history-versions.png",
+      "source": ".local/monthly-report-v3/performance-final09-target-scale-month/generation-1440-history-versions.png",
+      "identity": "original_bytes",
+      "original_bytes": 71653,
+      "original_sha256": "2b5afcb291d4f9321d130dcbe277441bb119f95811a048b8cd3249c088f1c6c6",
+      "exported_bytes": 71653,
+      "exported_sha256": "2b5afcb291d4f9321d130dcbe277441bb119f95811a048b8cd3249c088f1c6c6",
+      "byte_identical": true
+    },
+    {
+      "path": "performance-final09-target-scale-month/generation-1440-next-steps.png",
+      "source": ".local/monthly-report-v3/performance-final09-target-scale-month/generation-1440-next-steps.png",
+      "identity": "original_bytes",
+      "original_bytes": 171231,
+      "original_sha256": "427665316251ed8294d775520004a2bae53b485f8b337d7842fb38a2017118f1",
+      "exported_bytes": 171231,
+      "exported_sha256": "427665316251ed8294d775520004a2bae53b485f8b337d7842fb38a2017118f1",
+      "byte_identical": true
+    },
+    {
+      "path": "performance-final09-target-scale-month/generation-1440.png",
+      "source": ".local/monthly-report-v3/performance-final09-target-scale-month/generation-1440.png",
+      "identity": "original_bytes",
+      "original_bytes": 137529,
+      "original_sha256": "cd96910ab32a6ccd6bc2dd8ae20b008bc9408073265ef0416e5f5aa1f4b12dd9",
+      "exported_bytes": 137529,
+      "exported_sha256": "cd96910ab32a6ccd6bc2dd8ae20b008bc9408073265ef0416e5f5aa1f4b12dd9",
+      "byte_identical": true
+    },
+    {
+      "path": "performance-final09-target-scale-month/generation-30-1440.png",
+      "source": ".local/monthly-report-v3/performance-final09-target-scale-month/generation-30-1440.png",
+      "identity": "original_bytes",
+      "original_bytes": 137562,
+      "original_sha256": "97cad71df5b9abb082763c852bf43de4a1135f40b35340337707e4871ca3df2a",
+      "exported_bytes": 137562,
+      "exported_sha256": "97cad71df5b9abb082763c852bf43de4a1135f40b35340337707e4871ca3df2a",
+      "byte_identical": true
+    },
+    {
+      "path": "performance-final09-target-scale-month/generation-320.png",
+      "source": ".local/monthly-report-v3/performance-final09-target-scale-month/generation-320.png",
+      "identity": "original_bytes",
+      "original_bytes": 55035,
+      "original_sha256": "d2a04a7f0024fdbccdade5dee8ef9b6fcfddcf484ca8fa57d9968ded55d68e4b",
+      "exported_bytes": 55035,
+      "exported_sha256": "d2a04a7f0024fdbccdade5dee8ef9b6fcfddcf484ca8fa57d9968ded55d68e4b",
+      "byte_identical": true
+    },
+    {
+      "path": "performance-final09-target-scale-month/generation-375.png",
+      "source": ".local/monthly-report-v3/performance-final09-target-scale-month/generation-375.png",
+      "identity": "original_bytes",
+      "original_bytes": 68693,
+      "original_sha256": "757a4f0b79838f740f95b779ed63055cb4214eaf75586c044707632ea9a3d81e",
+      "exported_bytes": 68693,
+      "exported_sha256": "757a4f0b79838f740f95b779ed63055cb4214eaf75586c044707632ea9a3d81e",
+      "byte_identical": true
+    },
+    {
+      "path": "performance-final09-target-scale-month/generation-390-history-versions.png",
+      "source": ".local/monthly-report-v3/performance-final09-target-scale-month/generation-390-history-versions.png",
+      "identity": "original_bytes",
+      "original_bytes": 52722,
+      "original_sha256": "59c8b97f44f8011a17b794fb45b464c463803301ff8d20b77f097745d5c60ac9",
+      "exported_bytes": 52722,
+      "exported_sha256": "59c8b97f44f8011a17b794fb45b464c463803301ff8d20b77f097745d5c60ac9",
+      "byte_identical": true
+    },
+    {
+      "path": "performance-final09-target-scale-month/generation-390-next-steps.png",
+      "source": ".local/monthly-report-v3/performance-final09-target-scale-month/generation-390-next-steps.png",
+      "identity": "original_bytes",
+      "original_bytes": 110994,
+      "original_sha256": "1002c401f3801d9d74eae41e812b88ba576515a30c7a92db1f17b91d498590b2",
+      "exported_bytes": 110994,
+      "exported_sha256": "1002c401f3801d9d74eae41e812b88ba576515a30c7a92db1f17b91d498590b2",
+      "byte_identical": true
+    },
+    {
+      "path": "performance-final09-target-scale-month/generation-390.png",
+      "source": ".local/monthly-report-v3/performance-final09-target-scale-month/generation-390.png",
+      "identity": "original_bytes",
+      "original_bytes": 68553,
+      "original_sha256": "f04fda6bc2577599962d179cfdd57200dd4bfc8c676e548d2d419415a207bab9",
+      "exported_bytes": 68553,
+      "exported_sha256": "f04fda6bc2577599962d179cfdd57200dd4bfc8c676e548d2d419415a207bab9",
+      "byte_identical": true
+    },
+    {
+      "path": "performance-final09-target-scale-month/generation-430.png",
+      "source": ".local/monthly-report-v3/performance-final09-target-scale-month/generation-430.png",
+      "identity": "original_bytes",
+      "original_bytes": 70551,
+      "original_sha256": "832d01091e830185c51a2cef3d4399266aafa32f36eeb61797a02c372f7ae122",
+      "exported_bytes": 70551,
+      "exported_sha256": "832d01091e830185c51a2cef3d4399266aafa32f36eeb61797a02c372f7ae122",
+      "byte_identical": true
+    },
+    {
+      "path": "performance-final09-target-scale-month/generation-768.png",
+      "source": ".local/monthly-report-v3/performance-final09-target-scale-month/generation-768.png",
+      "identity": "original_bytes",
+      "original_bytes": 113737,
+      "original_sha256": "dc0e92edf4eaee543c0c6832772ffaf12c7bcdfb3e33846eb02fd179968060ee",
+      "exported_bytes": 113737,
+      "exported_sha256": "dc0e92edf4eaee543c0c6832772ffaf12c7bcdfb3e33846eb02fd179968060ee",
+      "byte_identical": true
+    },
+    {
+      "path": "performance-final09-target-scale-month/generation-report.md",
+      "source": ".local/monthly-report-v3/performance-final09-target-scale-month/generation-report.md",
+      "identity": "original_bytes",
+      "original_bytes": 519752,
+      "original_sha256": "62d8fceb4c1a0f2e8d2b9825b52ce646ff3842dce671998b5c9d52a69a64c16c",
+      "exported_bytes": 519752,
+      "exported_sha256": "62d8fceb4c1a0f2e8d2b9825b52ce646ff3842dce671998b5c9d52a69a64c16c",
+      "byte_identical": true
+    },
+    {
+      "path": "performance-final09-target-scale-month/generation.json",
+      "source": ".local/monthly-report-v3/performance-final09-target-scale-month/generation.json",
+      "identity": "explicit_public_json_projection",
+      "original_bytes": 120867,
+      "original_sha256": "3c115cad3ce229fdc3ff19806e21b8b50cdc7e994ed0aa9589cc4727aadd8a85",
+      "exported_bytes": 120867,
+      "exported_sha256": "3c115cad3ce229fdc3ff19806e21b8b50cdc7e994ed0aa9589cc4727aadd8a85",
+      "byte_identical": true
+    },
+    {
+      "path": "performance-final09-target-scale-month/measured-source-manifest.json",
+      "source": ".local/monthly-report-v3/performance-final09-target-scale-month/measured-source-manifest.json",
+      "identity": "explicit_public_json_projection",
+      "original_bytes": 31639,
+      "original_sha256": "e70c1717a32c6ecb9ff0a5261d8fa689e2021507ef358a52c4452f0aa3eb8045",
+      "exported_bytes": 31639,
+      "exported_sha256": "e70c1717a32c6ecb9ff0a5261d8fa689e2021507ef358a52c4452f0aa3eb8045",
+      "byte_identical": true
+    },
+    {
+      "path": "performance-final09-target-scale-month/reopen-00-1440.png",
+      "source": ".local/monthly-report-v3/performance-final09-target-scale-month/reopen-00-1440.png",
+      "identity": "original_bytes",
+      "original_bytes": 267177,
+      "original_sha256": "294a3925c5cb15d22e18427c3631130d904a98cb9db2e5f79a63bebd92b8b82a",
+      "exported_bytes": 267177,
+      "exported_sha256": "294a3925c5cb15d22e18427c3631130d904a98cb9db2e5f79a63bebd92b8b82a",
+      "byte_identical": true
+    },
+    {
+      "path": "performance-final09-target-scale-month/reopen-1440-history-versions.png",
+      "source": ".local/monthly-report-v3/performance-final09-target-scale-month/reopen-1440-history-versions.png",
+      "identity": "original_bytes",
+      "original_bytes": 122989,
+      "original_sha256": "8e742aac596f648b1edae066d329d7bb55d88255e88d48b67afb632a01a9520f",
+      "exported_bytes": 122989,
+      "exported_sha256": "8e742aac596f648b1edae066d329d7bb55d88255e88d48b67afb632a01a9520f",
+      "byte_identical": true
+    },
+    {
+      "path": "performance-final09-target-scale-month/reopen-1440-next-steps.png",
+      "source": ".local/monthly-report-v3/performance-final09-target-scale-month/reopen-1440-next-steps.png",
+      "identity": "original_bytes",
+      "original_bytes": 171067,
+      "original_sha256": "399abd681c8122261064fb70ddb3684aa6d57a15fd90cb13217c61d3b07b2560",
+      "exported_bytes": 171067,
+      "exported_sha256": "399abd681c8122261064fb70ddb3684aa6d57a15fd90cb13217c61d3b07b2560",
+      "byte_identical": true
+    },
+    {
+      "path": "performance-final09-target-scale-month/reopen-1440.png",
+      "source": ".local/monthly-report-v3/performance-final09-target-scale-month/reopen-1440.png",
+      "identity": "original_bytes",
+      "original_bytes": 138289,
+      "original_sha256": "bd6c5ee29e17c904bcc8e431107bf4a9d48148fef05bd3eafc8f49ff8ca7ff31",
+      "exported_bytes": 138289,
+      "exported_sha256": "bd6c5ee29e17c904bcc8e431107bf4a9d48148fef05bd3eafc8f49ff8ca7ff31",
+      "byte_identical": true
+    },
+    {
+      "path": "performance-final09-target-scale-month/reopen-30-1440.png",
+      "source": ".local/monthly-report-v3/performance-final09-target-scale-month/reopen-30-1440.png",
+      "identity": "original_bytes",
+      "original_bytes": 138314,
+      "original_sha256": "e8b4879d7a610ef3fc2d92a1df796012ef93f8ed2a603d0e66d8abfca026f55e",
+      "exported_bytes": 138314,
+      "exported_sha256": "e8b4879d7a610ef3fc2d92a1df796012ef93f8ed2a603d0e66d8abfca026f55e",
+      "byte_identical": true
+    },
+    {
+      "path": "performance-final09-target-scale-month/reopen-320.png",
+      "source": ".local/monthly-report-v3/performance-final09-target-scale-month/reopen-320.png",
+      "identity": "original_bytes",
+      "original_bytes": 55578,
+      "original_sha256": "462f5a8ab80a1ce37a5ae18410d026ee9d93cd59a2c9a8bf269ff395a3d09298",
+      "exported_bytes": 55578,
+      "exported_sha256": "462f5a8ab80a1ce37a5ae18410d026ee9d93cd59a2c9a8bf269ff395a3d09298",
+      "byte_identical": true
+    },
+    {
+      "path": "performance-final09-target-scale-month/reopen-375.png",
+      "source": ".local/monthly-report-v3/performance-final09-target-scale-month/reopen-375.png",
+      "identity": "original_bytes",
+      "original_bytes": 69289,
+      "original_sha256": "0a3ce3b0ade079e2e5337b6f0215360b9827999c89dee91e99e8f5536dfa05ef",
+      "exported_bytes": 69289,
+      "exported_sha256": "0a3ce3b0ade079e2e5337b6f0215360b9827999c89dee91e99e8f5536dfa05ef",
+      "byte_identical": true
+    },
+    {
+      "path": "performance-final09-target-scale-month/reopen-390-history-versions.png",
+      "source": ".local/monthly-report-v3/performance-final09-target-scale-month/reopen-390-history-versions.png",
+      "identity": "original_bytes",
+      "original_bytes": 62918,
+      "original_sha256": "8640010c70629f91e3364219eab258be160e0185fc0c42076b229d0898d00c7e",
+      "exported_bytes": 62918,
+      "exported_sha256": "8640010c70629f91e3364219eab258be160e0185fc0c42076b229d0898d00c7e",
+      "byte_identical": true
+    },
+    {
+      "path": "performance-final09-target-scale-month/reopen-390-next-steps.png",
+      "source": ".local/monthly-report-v3/performance-final09-target-scale-month/reopen-390-next-steps.png",
+      "identity": "original_bytes",
+      "original_bytes": 110818,
+      "original_sha256": "91c6de423a611c389266d85b1b8aa872b57c063c946c34c0b9dc7dd77bb11bda",
+      "exported_bytes": 110818,
+      "exported_sha256": "91c6de423a611c389266d85b1b8aa872b57c063c946c34c0b9dc7dd77bb11bda",
+      "byte_identical": true
+    },
+    {
+      "path": "performance-final09-target-scale-month/reopen-390.png",
+      "source": ".local/monthly-report-v3/performance-final09-target-scale-month/reopen-390.png",
+      "identity": "original_bytes",
+      "original_bytes": 69160,
+      "original_sha256": "a6c736a3bf1f02fadb6aa875a513d148afc437fda175610801e317c2fb7a93b4",
+      "exported_bytes": 69160,
+      "exported_sha256": "a6c736a3bf1f02fadb6aa875a513d148afc437fda175610801e317c2fb7a93b4",
+      "byte_identical": true
+    },
+    {
+      "path": "performance-final09-target-scale-month/reopen-430.png",
+      "source": ".local/monthly-report-v3/performance-final09-target-scale-month/reopen-430.png",
+      "identity": "original_bytes",
+      "original_bytes": 71136,
+      "original_sha256": "ac9a55cc063560775aa9fef37209443a1b47e02be070c19e3f7bfd9617c601ef",
+      "exported_bytes": 71136,
+      "exported_sha256": "ac9a55cc063560775aa9fef37209443a1b47e02be070c19e3f7bfd9617c601ef",
+      "byte_identical": true
+    },
+    {
+      "path": "performance-final09-target-scale-month/reopen-768.png",
+      "source": ".local/monthly-report-v3/performance-final09-target-scale-month/reopen-768.png",
+      "identity": "original_bytes",
+      "original_bytes": 114342,
+      "original_sha256": "507d4f1b73555ca149c0c1aea8ce5b805d81153fa62e3586bce83c1cb134df4f",
+      "exported_bytes": 114342,
+      "exported_sha256": "507d4f1b73555ca149c0c1aea8ce5b805d81153fa62e3586bce83c1cb134df4f",
+      "byte_identical": true
+    },
+    {
+      "path": "performance-final09-target-scale-month/reopen-report.md",
+      "source": ".local/monthly-report-v3/performance-final09-target-scale-month/reopen-report.md",
+      "identity": "original_bytes",
+      "original_bytes": 519752,
+      "original_sha256": "62d8fceb4c1a0f2e8d2b9825b52ce646ff3842dce671998b5c9d52a69a64c16c",
+      "exported_bytes": 519752,
+      "exported_sha256": "62d8fceb4c1a0f2e8d2b9825b52ce646ff3842dce671998b5c9d52a69a64c16c",
+      "byte_identical": true
+    },
+    {
+      "path": "performance-final09-target-scale-month/reopen.json",
+      "source": ".local/monthly-report-v3/performance-final09-target-scale-month/reopen.json",
+      "identity": "explicit_public_json_projection",
+      "original_bytes": 734700,
+      "original_sha256": "c439d31f22cb1d275eb8b3c8534b42643f08992817c6a75989b53d7cfbaabd70",
+      "exported_bytes": 734700,
+      "exported_sha256": "c439d31f22cb1d275eb8b3c8534b42643f08992817c6a75989b53d7cfbaabd70",
+      "byte_identical": true
+    },
+    {
+      "path": "performance-final09-target-scale-month/source-manifest.json",
+      "source": ".local/monthly-report-v3/performance-final09-target-scale-month/source-manifest.json",
+      "identity": "explicit_public_json_projection",
+      "original_bytes": 32697,
+      "original_sha256": "05e27137f88136c63746a3308eda99417dbd5d41babd22d1f1d0687c2eb6880a",
+      "exported_bytes": 32697,
+      "exported_sha256": "05e27137f88136c63746a3308eda99417dbd5d41babd22d1f1d0687c2eb6880a",
+      "byte_identical": true
+    },
+    {
+      "path": "performance-final09-target-scale-month/summary.json",
+      "source": ".local/monthly-report-v3/performance-final09-target-scale-month/summary.json",
+      "identity": "explicit_public_json_projection",
+      "original_bytes": 5191,
+      "original_sha256": "96c317e9f9d783ef2a5c18c0b80761bf6c0e59642f53a3f6f6125cbfe9f83e71",
+      "exported_bytes": 5115,
+      "exported_sha256": "7eee32a4f001eac186b7da79b31188856e6722f65359f4e6f9d299ef8b72a6ef",
+      "byte_identical": false
+    },
+    {
+      "path": "performance-final09-evidence/target-scale-month-guard.txt",
+      "source": ".local/monthly-report-v3/performance-final09-target-scale-month-guard.jsonl",
+      "identity": "original_bytes",
+      "original_bytes": 297,
+      "original_sha256": "0083d1029cd3542379b57712f7180741972619d7c4c53d4762631ec7b9fb9f35",
+      "exported_bytes": 297,
+      "exported_sha256": "0083d1029cd3542379b57712f7180741972619d7c4c53d4762631ec7b9fb9f35",
+      "byte_identical": true
+    },
+    {
+      "path": "performance-final09-evidence/performance-final09-preparation/plan.json",
+      "source": ".local/monthly-report-v3/performance-final09-preparation/plan.json",
+      "identity": "explicit_public_json_projection",
+      "original_bytes": 7838,
+      "original_sha256": "de378bdfb1c74c9e477707124dc94000add5b1baf229bc2ad657bd00083cb29c",
+      "exported_bytes": 6884,
+      "exported_sha256": "c9bfb491c5ba554966b4507853382405a64cee5a92a5c1a9389cb39b21af72f6",
+      "byte_identical": false
+    },
+    {
+      "path": "performance-final09-evidence/performance-final09-preparation/root-release-01.json",
+      "source": ".local/monthly-report-v3/performance-final09-preparation/root-release-01.json",
+      "identity": "explicit_public_json_projection",
+      "original_bytes": 921,
+      "original_sha256": "554963bb618d9015697aa4922e26085dfaddcabd7c8a6c82cdb19a498688acac",
+      "exported_bytes": 921,
+      "exported_sha256": "554963bb618d9015697aa4922e26085dfaddcabd7c8a6c82cdb19a498688acac",
+      "byte_identical": true
+    },
+    {
+      "path": "performance-final09-evidence/performance-final09-preparation/run.py.txt",
+      "source": ".local/monthly-report-v3/performance-final09-preparation/run.py",
+      "identity": "review_only_public_text_projection_not_executable_source",
+      "original_bytes": 12941,
+      "original_sha256": "47d130098ed458232e575d27fa1cf64e9d86c39cada807a6448f9826425a2b03",
+      "exported_bytes": 12900,
+      "exported_sha256": "25ee5b214dbb43fc862d8413f8c4f4a224c10dcf9370e7f85e1cfcb2308d848a",
+      "byte_identical": false
+    },
+    {
+      "path": "performance-final09-evidence/performance-final09-orchestration/receipt.json",
+      "source": ".local/monthly-report-v3/performance-final09-orchestration/receipt.json",
+      "identity": "explicit_public_json_projection",
+      "original_bytes": 25464,
+      "original_sha256": "c52865448c9664cc84d9769faaacaf082495dc8d64c25a268b10fbd544402542",
+      "exported_bytes": 25245,
+      "exported_sha256": "95dde354d4464529468302de3b00cd2f6f5e9416488812e6df9b3997ff80234f",
+      "byte_identical": false
+    },
+    {
+      "path": "performance-final09-evidence/performance-final09-post-audit-preparation/PLAN.md",
+      "source": ".local/monthly-report-v3/performance-final09-post-audit-preparation/PLAN.md",
+      "identity": "original_bytes",
+      "original_bytes": 6775,
+      "original_sha256": "a897771d79cf21cd03411d42b36746ed50577971f7a246f0283522c2dca2ed06",
+      "exported_bytes": 6775,
+      "exported_sha256": "a897771d79cf21cd03411d42b36746ed50577971f7a246f0283522c2dca2ed06",
+      "byte_identical": true
+    },
+    {
+      "path": "performance-final09-evidence/performance-final09-post-audit-preparation/pre-release-v1/PLAN.md",
+      "source": ".local/monthly-report-v3/performance-final09-post-audit-preparation/pre-release-v1/PLAN.md",
+      "identity": "original_bytes",
+      "original_bytes": 6281,
+      "original_sha256": "07dbf86ec60f9cc66801d2e865e160479a706bcb91f5f25251ff2a2542aa3494",
+      "exported_bytes": 6281,
+      "exported_sha256": "07dbf86ec60f9cc66801d2e865e160479a706bcb91f5f25251ff2a2542aa3494",
+      "byte_identical": true
+    },
+    {
+      "path": "performance-final09-evidence/performance-final09-post-audit-preparation/pre-release-v1/preserved-sha256.json",
+      "source": ".local/monthly-report-v3/performance-final09-post-audit-preparation/pre-release-v1/preserved-sha256.json",
+      "identity": "explicit_public_json_projection",
+      "original_bytes": 310,
+      "original_sha256": "97901a73830cc598ddcf3dc4225856595e45339a79cc58af9e0bf923cee3996c",
+      "exported_bytes": 310,
+      "exported_sha256": "97901a73830cc598ddcf3dc4225856595e45339a79cc58af9e0bf923cee3996c",
+      "byte_identical": true
+    },
+    {
+      "path": "performance-final09-evidence/performance-final09-post-audit-preparation/pre-release-v1/run.py.txt",
+      "source": ".local/monthly-report-v3/performance-final09-post-audit-preparation/pre-release-v1/run.py",
+      "identity": "review_only_public_text_projection_not_executable_source",
+      "original_bytes": 26378,
+      "original_sha256": "2f31abe5223d077065cba3e9ca727a22df7847f9d85913ba6ea2cc772de9e6d2",
+      "exported_bytes": 26378,
+      "exported_sha256": "2f31abe5223d077065cba3e9ca727a22df7847f9d85913ba6ea2cc772de9e6d2",
+      "byte_identical": true
+    },
+    {
+      "path": "performance-final09-evidence/performance-final09-post-audit-preparation/result.json",
+      "source": ".local/monthly-report-v3/performance-final09-post-audit-preparation/result.json",
+      "identity": "explicit_public_json_projection",
+      "original_bytes": 829735,
+      "original_sha256": "6061b1fdf258550cabfe8f3705301b02190f3b6b21051d13ae7ea775577dbba4",
+      "exported_bytes": 824015,
+      "exported_sha256": "754315bf34a03da7e78a9baffa9cb070da14028631a82f8c8308a70d49f480cf",
+      "byte_identical": false
+    },
+    {
+      "path": "performance-final09-evidence/performance-final09-post-audit-preparation/root-release-02.json",
+      "source": ".local/monthly-report-v3/performance-final09-post-audit-preparation/root-release-02.json",
+      "identity": "explicit_public_json_projection",
+      "original_bytes": 772,
+      "original_sha256": "7182ab07927464cc4b4058b8321543561c279524c49e80dbe9bd3d9d0a9ac5d1",
+      "exported_bytes": 772,
+      "exported_sha256": "7182ab07927464cc4b4058b8321543561c279524c49e80dbe9bd3d9d0a9ac5d1",
+      "byte_identical": true
+    },
+    {
+      "path": "performance-final09-evidence/performance-final09-post-audit-preparation/root-static-review-amendment-02.json",
+      "source": ".local/monthly-report-v3/performance-final09-post-audit-preparation/root-static-review-amendment-02.json",
+      "identity": "explicit_public_json_projection",
+      "original_bytes": 1289,
+      "original_sha256": "f5730b8e424783a2dcff25d9a6bf4a40d94769ca75016207d23b539fb49e0676",
+      "exported_bytes": 1289,
+      "exported_sha256": "f5730b8e424783a2dcff25d9a6bf4a40d94769ca75016207d23b539fb49e0676",
+      "byte_identical": true
+    },
+    {
+      "path": "performance-final09-evidence/performance-final09-post-audit-preparation/run.py.txt",
+      "source": ".local/monthly-report-v3/performance-final09-post-audit-preparation/run.py",
+      "identity": "review_only_public_text_projection_not_executable_source",
+      "original_bytes": 28284,
+      "original_sha256": "415f84cf2aece5c05e83619183e67d84db816ffab27c6e5c050d06c0ec6bca32",
+      "exported_bytes": 28284,
+      "exported_sha256": "415f84cf2aece5c05e83619183e67d84db816ffab27c6e5c050d06c0ec6bca32",
+      "byte_identical": true
+    },
+    {
+      "path": "process-feasibility-01-optimization-review-01.md",
+      "source": ".local/monthly-report-v3/process-feasibility-01-optimization-review-01.md",
+      "identity": "original_bytes",
+      "original_bytes": 13927,
+      "original_sha256": "65cce957dbd0a65ab9e01f05ef532a899c2d7533ca1fe54ba8cdb2df79bce146",
+      "exported_bytes": 13927,
+      "exported_sha256": "65cce957dbd0a65ab9e01f05ef532a899c2d7533ca1fe54ba8cdb2df79bce146",
+      "byte_identical": true
+    },
+    {
+      "path": "native-json-inspection-feasibility-01/type-probe-01-receipt.json",
+      "source": ".local/monthly-report-v3/native-json-inspection-feasibility-01/type-probe-01-receipt.json",
+      "identity": "explicit_public_json_projection",
+      "original_bytes": 2679,
+      "original_sha256": "776f30995c3de16199af94ca9fa889b5f68bfca826fbd0f9cdf45640b5a7215b",
+      "exported_bytes": 2679,
+      "exported_sha256": "776f30995c3de16199af94ca9fa889b5f68bfca826fbd0f9cdf45640b5a7215b",
+      "byte_identical": true
+    },
+    {
+      "path": "native-json-inspection-feasibility-01/type-probe-01-stdout.jsonl.txt",
+      "source": ".local/monthly-report-v3/native-json-inspection-feasibility-01/type-probe-01-stdout.jsonl",
+      "identity": "original_bytes",
+      "original_bytes": 1089,
+      "original_sha256": "4a5fc35aef50165e47205cde078a6263d6cdc87036158f67ee610db1a894b32b",
+      "exported_bytes": 1089,
+      "exported_sha256": "4a5fc35aef50165e47205cde078a6263d6cdc87036158f67ee610db1a894b32b",
+      "byte_identical": true
+    },
+    {
+      "path": "native-json-inspection-feasibility-01/type-probe-01.py.txt",
+      "source": ".local/monthly-report-v3/native-json-inspection-feasibility-01/type-probe-01.py",
+      "identity": "review_only_public_text_projection_not_executable_source",
+      "original_bytes": 987,
+      "original_sha256": "8e3439477845a0c9d1bcc5823add4f084afea7963bb4db7eca4cbe7e89020690",
+      "exported_bytes": 987,
+      "exported_sha256": "8e3439477845a0c9d1bcc5823add4f084afea7963bb4db7eca4cbe7e89020690",
+      "byte_identical": true
+    }
+  ]
+}

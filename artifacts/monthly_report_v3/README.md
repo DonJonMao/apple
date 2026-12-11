@@ -4,14 +4,20 @@
 
 当前源码检查点 `e450528e733de942cd758253695b21d99b13d597` 已提交、推送并以 `ls-remote` 核对；`pytest-full-09` 为 **3833/3833**，完整节点及源码稳定。见 [`tested-code-e450528.json`](tested-code-e450528.json)。实际 worker04 冷生成 **25.291 秒**，完整 multi／Markdown／raw／完整 KB／审计／源码／账本均核对通过，但仍超过15秒；一冷两热不是正式浏览器p95。M01真实模型仍绑定e9的一次首答及独立审核，AI合同未变，完整矩阵未验证。
 
+当前源码的正式浏览器09已完成186次报告操作／186次下载／36个布局及阅读检查，测后完整输入审计通过。个人月／周四项延迟通过；目标规模生成冷 **27.349 秒**失败、30热p95 **0.979秒**通过，重开冷／热p95 **0.988／0.331秒**通过。执行HEAD为e8edcf0文档／证据检查点，产品仍与e450/full09快照相同；0模型调用，没有新增模型授权。
+
 私有只读历史会话和detached冻结引用已在e450回归与诊断。独立进程runtime hooks实验已完成一次冷19.042秒、两次缓存热生成；完整multi及Markdown一致，仍超过15秒且未集成产品。它不证明整个report/questions/readlinks对象等价，也未验证并发、取消或失败路径；所有历史11da／worker03／profile04身份保留。
 
-同源码 worker03 一次冷生成 **26.6389188543 秒**、两次热 **0.04262567／0.04058950 秒**，完整 multi／Markdown 与08逐字段／字节相同，输入、全库、审计、源码、账本和0网络核对通过。该工作树随后映射到11da352，原执行HEAD为fdef020；一次观察比worker02低4.806秒，仍超15秒，不是正式浏览器p95或总体稳定收益。profile04唯一一次为39.3809442669仪器秒，只定位热点；原第08批正式浏览器性能目标规模冷生成41.452秒失败保留，未运行final09。
+同源码 worker03 一次冷生成 **26.6389188543 秒**、两次热 **0.04262567／0.04058950 秒**，完整 multi／Markdown 与08逐字段／字节相同，输入、全库、审计、源码、账本和0网络核对通过。该工作树随后映射到11da352，原执行HEAD为fdef020；一次观察比worker02低4.806秒，仍超15秒，不是正式浏览器p95或总体稳定收益。profile04唯一一次为39.3809442669仪器秒，只定位热点；原第08批正式浏览器性能目标规模冷生成41.452秒失败保留，当前09另存。
 
 最近九例事实仍为e9d7bbe的facts07，0模型并经独立审核；Prompt2.7.1实际M01探测也仍在e9d7bbe，一次调用、四门独审通过。AI合同与11da352相同，但未在11da352重跑模型或完整矩阵。用户仅授权probe_only，已消费1报告/1调用，不得继续调用或启动formal4。第三轮2.7.0的 **0/18、36调用、0错误发布**以及diagnostic02的4份错误发布全部保留。模型和冷生成两项完整验收仍未完成。
 
 | 工件 | 身份与范围 |
 | --- | --- |
+| [`performance-final09-evidence/`](performance-final09-evidence/export-receipt.json)、[`performance-final09-target-scale-month/`](performance-final09-target-scale-month/summary.json) | 当前e450源码正式09：186操作／186下载／36六宽完成，个人月／周延迟通过；目标冷27.349秒仍失败，其余延迟通过。拒绝守卫、源码／账本稳定，模型调用0，完整输入与冻结输出审计通过；双SHA公开投影，不覆盖旧失败。 |
+| [`performance-final09-evidence/performance-final09-post-audit-preparation/result.json`](performance-final09-evidence/performance-final09-post-audit-preparation/result.json) | 新typed算法直接重比08／原库／09：8库×9 raw、7 KB各19/11表、1756audit前缀及各副本追加9条、42连接稳定零写；93个新ID逐MD/ref核对，3次独立全multi重建与canonicalSHA相等，其他仅按完全相同reading文本继承。旧8表覆盖缺口和不能复现旧SHA算法均披露。 |
+| [`process-feasibility-01-optimization-review-01.md`](process-feasibility-01-optimization-review-01.md)、[`native-json-inspection-feasibility-01/`](native-json-inspection-feasibility-01/type-probe-01-receipt.json) | 只读热点复核及17项已执行类型语义探测；NaN→null、Enum/UUID/Fragment接受等证实不能把native成功当finite/exact-builtin证书。无图微基准、无产品实现或收益声明；canonical-reference候选仍在本地准备。 |
+| [`static-checks-09.json`](static-checks-09.json)、[`privacy-review-09.json`](privacy-review-09.json) | 当前正式09证据增量完整暂存检查通过、无排除，源码仍对应3833项full09；新增内容凭据／私人路径／禁止文件匹配0。历史static08及更早冻结文本失败保留，不宣称全历史清洁。 |
 | [`process-feasibility-01/`](process-feasibility-01/receipt.json)、[`process-feasibility-01-postreview-01.md`](process-feasibility-01-postreview-01.md) | 同e450源码的runtime hooks实验，一冷19.0421525389秒、两热0.08949483/0.04399664秒；三个完整multi及MD精确一致、输入/源码/账本/0网络通过。全局hooks、固定成功路径及未对照的内部对象限制明确保留；不是产品、正式p95或15秒达标。原blocked/修订/harness失败原件及公开投影SHA一并保留。 |
 | [`passed-pytest-temp-cleanup-receipt-01.md`](passed-pytest-temp-cleanup-receipt-01.md) | 精确范围删除144个已通过测试的可再生临时fixture根，实际释放17.846GiB；486份外层证据、失败批次、全部产品/模型/性能DB与08参照保留且SHA复核。 |
 | [`static-checks-08.json`](static-checks-08.json)、[`privacy-review-08.json`](privacy-review-08.json) | 本次工件内容扫描0匹配，源码仍对应full09；全量暂存检查在五个冻结文本的原空白处失败，仅排除这五处文件的补充检查通过，Ruff通过。失败与原字节均保留，不改写成全部静态检查通过。 |

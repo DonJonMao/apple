@@ -146,12 +146,15 @@
       "tested-code-11da352.json",
       "pytest-full-09/summary.json",
       "tested-code-e450528.json",
-      "freeze-session-software-03/receipt.json"
+      "freeze-session-software-03/receipt.json",
+      "performance-final09-personal-month/summary.json",
+      "performance-final09-personal-week/summary.json",
+      "performance-final09-target-scale-month/summary.json"
     ],
-    "note": "Historical browser/layout matrices retain their exact UI/report hashes, including54 completed scenario views and36 performance-phase views. Current e450 full09 and serial04 output equivalence are software evidence, not a new browser matrix. Interruptions/locator failures remain; physical Safari is untested."
+    "note": "Historical browser/layout matrices retain their exact UI/report hashes, including54 completed scenario views and36 performance-phase views. Current e450 full09 and serial04 output equivalence are software evidence, not a new browser matrix. Interruptions/locator failures remain; physical Safari is untested. Current-source formal09 additionally completed36 six-width views, all original findings within viewport/no horizontal overflow,186 exact downloads and saved-reading captures; full input and output post-audit passed. This is Chromium, not physical Safari."
   },
   "personal_and_declared_target_scale_performance": {
-    "status": "failed_current_serial_worker04_cold25_291_runtime_experiment19_042_not_integrated_formal_retest_pending",
+    "status": "failed_current_formal09_target_cold27_349_personal_and_other_latency_passed_post_audit_passed",
     "evidence": [
       "candidate-worker-02/receipt.json",
       "candidate-worker-01/receipt.json",
@@ -172,9 +175,17 @@
       "process-feasibility-01/receipt.json",
       "process-feasibility-01/export-receipt.json",
       "process-feasibility-01-postreview-01.json",
-      "process-feasibility-01-independent-review-02.json"
+      "process-feasibility-01-independent-review-02.json",
+      "performance-final09-evidence/export-receipt.json",
+      "performance-final09-evidence/performance-final09-orchestration/receipt.json",
+      "performance-final09-evidence/performance-final09-post-audit-preparation/result.json",
+      "performance-final09-personal-month/summary.json",
+      "performance-final09-personal-week/summary.json",
+      "performance-final09-target-scale-month/summary.json",
+      "process-feasibility-01-optimization-review-01.md",
+      "native-json-inspection-feasibility-01/type-probe-01-receipt.json"
     ],
-    "note": "Current e450 source serial04 cold25.2910221815s, two hot0.04209796/0.04101839s; complete multi/MD/raw/fullKB/audit/source/ledger checks pass and0 model/network attempts. Still exceeds15s; one cold/two hot is not browser P95 or stable gain. Same-source process-feasibility-01 runtime-hook experiment cold19.0421525389s, hot0.08949483/0.04399664s, complete multi and MD exactly equal08; source/ledger/authority/raw/KB/audit checks pass and child reaped. Not integrated product; no complete report/questions/readlinks comparison, cancellation/error/authority-change/concurrent-request or actual parent SIGKILL validation. Latest formal browser08 remains a28 target cold41.452s failed; no formal09 measured. Historical preparation overlap disclosure remains."
+    "note": "Current e450 product/source snapshot, execution e8ed documentation head. Formal browser09 completed186 interactions/186 full downloads/36 layout+reading checks. Personal month generation12.051700/1.292 and reopen.867/.651800; week generation8.009/1.257900 and reopen.865900/.625200 seconds, cold/hot30 nearest-rankp95. Target generation27.349200/.978500 and reopen.987700/.331400: target cold exceeds15s, all other budgets pass. Guarded backend zero model/network attempts, source and ledger stable. Full post-audit:8 rawDB x9tables,7fullKB x19source/11theorytables,1756auditprefix,copy+9,42readonlystable0write. Newly named typed-row method directly re-compares08; old05SHA encoding not reproduced and old8-table gap disclosed.93newIDs MD/ref matched,3distinct fullmultigraph traversals/canonicalSHA matched; remaining identical reading text inherits equality within same stable DB transaction. Runtime19.042 experiment remains unintegrated, not browser P95. Historical03/07/08 failures unchanged; full current model matrix still unverified."
   },
   "pytest_ruff_and_frontend_checks": {
     "status": "passed_e450_full09_and_ruff_incremental_frozen_text_whitespace_failure_preserved",
@@ -196,9 +207,10 @@
       "session-readonly-01/receipt.json",
       "static-checks-07.json",
       "passed-pytest-temp-cleanup-receipt-01.json",
-      "static-checks-08.json"
+      "static-checks-08.json",
+      "static-checks-09.json"
     ],
-    "note": "Current e450 full09:3833 collected/executed/finished exactly once, no missing/duplicate nodes, unchanged source. Product/tests/tools/app Ruff and source diff checks passed before code push. Frontend runtime evidence keeps prior source identity. static06 separately verifies all871 tracked full08 archive files plus6 generated metadata paths; its initial scope/count assumptions are recorded. Historical frozen-log whitespace failures remain in static04/05; no rewritten transcript or all-history lint pass claimed. Passed-fixture cleanup removed144 regenerable temp roots only;486 outer evidence files and failed batches were SHA-verified unchanged; not a new test execution. New experiment evidence static08 full staged check failed on five original patch/driver whitespace snapshots; supplementary check excluding only those five passed, original/export hashes retained. Latest Ruff src/tests/tools/app passed and snapshot still equals full09."
+    "note": "Current e450 full09:3833 collected/executed/finished exactly once, no missing/duplicate nodes, unchanged source. Product/tests/tools/app Ruff and source diff checks passed before code push. Frontend runtime evidence keeps prior source identity. static06 separately verifies all871 tracked full08 archive files plus6 generated metadata paths; its initial scope/count assumptions are recorded. Historical frozen-log whitespace failures remain in static04/05; no rewritten transcript or all-history lint pass claimed. Passed-fixture cleanup removed144 regenerable temp roots only;486 outer evidence files and failed batches were SHA-verified unchanged; not a new test execution. New experiment evidence static08 full staged check failed on five original patch/driver whitespace snapshots; supplementary check excluding only those five passed, original/export hashes retained. Latest Ruff src/tests/tools/app passed and snapshot still equals full09. Formal09 evidence-only incremental staged check09 passed with no exclusions; complete snapshot still equals full09, no repeated pytest or source changes. Historical static08 frozen-text failure preserved."
   },
   "frozen_history_compatibility": {
     "status": "passed_current_private_isolation_public_compatibility_and_frozen_output_checks",
@@ -219,9 +231,10 @@
       "performance-reuse-software-02/performance-candidate-independent-review-02.json",
       "pytest-full-09/summary.json",
       "tested-code-e450528.json",
-      "freeze-session-software-03/receipt.json"
+      "freeze-session-software-03/receipt.json",
+      "performance-final09-evidence/performance-final09-post-audit-preparation/result.json"
     ],
-    "note": "Current private freeze owner detaches each eligible reference once, spans assembly/render/save/publish and cleans references on all exits; public/default/reentrant results remain isolated. Report-only historical goal reads borrow only in the same repo scope without an active transaction; default/transaction/savepoint paths still copy and goal DTOs are rebuilt. No new session cache or cross-cutoff merge.22/17 target,77/108 adjacent,56 combined and3833 full checks plus independent code review pass. Full serial04 frozen output exactly matches08. FORMAT1/readers and old frozen reports remain compatible.",
+    "note": "Current private freeze owner detaches each eligible reference once, spans assembly/render/save/publish and cleans references on all exits; public/default/reentrant results remain isolated. Report-only historical goal reads borrow only in the same repo scope without an active transaction; default/transaction/savepoint paths still copy and goal DTOs are rebuilt. No new session cache or cross-cutoff merge.22/17 target,77/108 adjacent,56 combined and3833 full checks plus independent code review pass. Full serial04 frozen output exactly matches08. FORMAT1/readers and old frozen reports remain compatible. Current09 audit also rechecked original08/03 artifacts and complete graph/MD equality by explicit saved-reference identity, with full-object semantic scope limitations retained.",
     "request_local_copy_and_storage_status": "passed_scoped_software_and_independent_code_review_no_latency_acceptance"
   },
   "local_commits_and_github_push": {

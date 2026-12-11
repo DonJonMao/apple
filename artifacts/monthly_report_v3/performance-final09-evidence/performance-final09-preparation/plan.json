@@ -1,0 +1,152 @@
+{
+  "synthetic_only": true,
+  "identity": "formal_browser09_preparation_only_no_product_test_or_model_execution",
+  "prepared_at": "2026-12-11T11:52:53.326640+00:00",
+  "status": "not_run_pending_explicit_root_release",
+  "executed": false,
+  "root_release_received": false,
+  "implementation_checkpoint": "e450528e733de942cd758253695b21d99b13d597",
+  "head_policy": "Record actual execution HEAD; later docs/artifacts-only commits are allowed when the complete tested source snapshot is identical.",
+  "expected_src_python_sha256": "53201e05f3e8edb6b9014b327c375e37f4e1bb0e81bb5594d0e809af4da205de",
+  "expected_src_tests_tools_config_sha256": "81b4c6736b3b6c6c1a30f094e1adb1280a893906f27df802bcd46c3c045ad2e7",
+  "tested_code_mapping": "artifacts/monthly_report_v3/tested-code-e450528.json",
+  "existing_full_test_run": "pytest-full-09",
+  "existing_full_test_passed": 3833,
+  "pytest_will_be_run": false,
+  "benchmark": "tools/product_repair_browser_benchmark.py",
+  "benchmark_sha256": "e88b435216e79ffee291916172456029e2a6d6c61870f16a792869764e94b363",
+  "cpu_affinity": [
+    84,
+    85,
+    86,
+    87,
+    88,
+    89
+  ],
+  "execution": "Three complete cases serially, one benchmark process per case; each benchmark starts separate generation and reopen app processes. No profile/native experiment/pytest/other product benchmark may overlap. Existing model service and ordinary shared-host load remain disclosed.",
+  "warm_per_phase": 30,
+  "phases": [
+    "generation",
+    "reopen"
+  ],
+  "downloads_per_phase": 31,
+  "download_interval_ms": 1100,
+  "download_interval_outside_timer": true,
+  "expected_report_interactions": 186,
+  "expected_downloads": 186,
+  "layout_widths": [
+    320,
+    375,
+    390,
+    430,
+    768,
+    1440
+  ],
+  "expected_layout_checks": 36,
+  "budgets_ms": {
+    "generation_cold": 15000,
+    "generation_warm_nearest_rank_p95": 3000,
+    "reopen_cold": 3000,
+    "reopen_warm_nearest_rank_p95": 1000
+  },
+  "clock": "Keep existing DOM click through report identity/finding/actual chart or target key-record access/interactive markers; do not use backend completion as browser latency.",
+  "input_policy": "Reuse the exact08 original DBs and complete large public KB. Benchmark uses independent copies. No large input/corpus prehash during this preparation or immediately before timings. OS page cache is not cleared.",
+  "input_audits_reused": [
+    ".local/monthly-report-v3/performance-final05-input-audit.json",
+    ".local/monthly-report-v3/performance-final08-after-audit.json"
+  ],
+  "post_measurement_audit": "After all three serial processes: complete raw input and full KB authority/corpus table equality, original audit-prefix equality with allowed appended copied audit rows, original/copy frozen identities, all six phase shapes, source/driver/ledger stability and zero model attempts. This is a separate required root-coordinated audit, not silently marked complete by the run driver.",
+  "preflight_reference": ".local/monthly-report-v3/performance-final08-preflight.json",
+  "network_policy": "Remove HEALTHZIP_AI_* variables; deny model _send in benchmark and Streamlit Python processes, deny non-loopback Python sockets, and retain the original browser same-app request route. Never print env or credentials.",
+  "source_or_tool_changes_by_preparation": false,
+  "copies_or_large_input_hashes_by_preparation": false,
+  "new_model_calls": 0,
+  "old_samples_replaced": false,
+  "cases": [
+    {
+      "case": "personal-month",
+      "database": "<local-synthetic-path>",
+      "knowledge_root": "<local-synthetic-path>",
+      "chromium_executable": "<local-synthetic-path>",
+      "period": "month",
+      "cli_cutoff_text": "2026-11-22T00:00:00+08:00",
+      "report_month_argument": null,
+      "observation_summary": false,
+      "required_actual_worker_cutoff": null,
+      "expected_equivalent_utc_instant": "2026-11-21T16:00:00+00:00",
+      "effective_month_if_month": "2026-11",
+      "selection_context": {},
+      "status": "not_started",
+      "output": "<local-synthetic-path>"
+    },
+    {
+      "case": "personal-week",
+      "database": "<local-synthetic-path>",
+      "knowledge_root": "<local-synthetic-path>",
+      "chromium_executable": "<local-synthetic-path>",
+      "period": "week",
+      "cli_cutoff_text": "2026-11-22T00:00:00+08:00",
+      "report_month_argument": null,
+      "observation_summary": false,
+      "required_actual_worker_cutoff": null,
+      "expected_equivalent_utc_instant": "2026-11-21T16:00:00+00:00",
+      "effective_month_if_month": null,
+      "selection_context": {},
+      "status": "not_started",
+      "output": "<local-synthetic-path>"
+    },
+    {
+      "case": "target-scale-month",
+      "database": "<local-synthetic-path>",
+      "knowledge_root": "<local-synthetic-path>",
+      "chromium_executable": "<local-synthetic-path>",
+      "period": "month",
+      "cli_cutoff_text": "2026-12-01T00:00:00+08:00",
+      "report_month_argument": "2026-11",
+      "observation_summary": true,
+      "required_actual_worker_cutoff": "2026-11-30T16:00:00+00:00",
+      "expected_equivalent_utc_instant": "2026-11-30T16:00:00+00:00",
+      "effective_month_if_month": "2026-11",
+      "selection_context": {},
+      "status": "not_started",
+      "output": "<local-synthetic-path>"
+    }
+  ],
+  "release_required_fields": [
+    "explicit_root_release=true",
+    "native_microbenchmark_running=false",
+    "plan_sha256",
+    "driver_sha256",
+    "tested_snapshot_sha256"
+  ],
+  "static_preflight": {
+    "driver_AST_valid": true,
+    "embedded_guard_AST_valid": true,
+    "record_separator_value_is_single_LF": true,
+    "runpy_import_paths_explicit": [
+      "tools",
+      "repository_root",
+      "src"
+    ],
+    "child_PYTHONPATH_explicit": [
+      "src",
+      "repository_root",
+      "tools"
+    ],
+    "module_specs_resolved_without_import": {
+      "followup_history_interaction": "tools/followup_history_interaction.py",
+      "followup_page_benchmark": "tools/followup_page_benchmark.py",
+      "followup_report_benchmark": "tools/followup_report_benchmark.py",
+      "repair_preview_benchmark": "tools/repair_preview_benchmark.py",
+      "strength_workbench_browser_check": "tests/training/strength_workbench_browser_check.py"
+    },
+    "fixture_copy_DB_layout": ".local/healthzip.sqlite3",
+    "scope_check_only_new_generated_ids": 31,
+    "personal_cli_cutoff_preserves_08_text": true,
+    "actual_worker_cutoff_literals_recorded_separately": true,
+    "product_benchmark_or_main_imported": false,
+    "product_or_test_or_browser_execution": false,
+    "large_input_copy_or_hash": false
+  },
+  "guard_disclosure": "Deny-only socket/model guards are local harness code. isolated_app resets PYTHONPATH, so the driver injects its local sitecustomize path into only the actual Streamlit subprocess environment. No analytical or report-clock hooks are introduced."
+}

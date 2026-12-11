@@ -1,0 +1,17 @@
+{"case": "tuple", "accepted": true, "bytes": "[1,2]"}
+{"case": "str_sub", "accepted": false, "exception": "TypeError"}
+{"case": "str_sub_key", "accepted": false, "exception": "TypeError"}
+{"case": "int_sub", "accepted": false, "exception": "TypeError"}
+{"case": "float_sub", "accepted": false, "exception": "TypeError"}
+{"case": "dict_sub", "accepted": false, "exception": "TypeError"}
+{"case": "list_sub", "accepted": false, "exception": "TypeError"}
+{"case": "tuple_sub", "accepted": false, "exception": "TypeError"}
+{"case": "enum", "accepted": true, "bytes": "\"x\""}
+{"case": "int_enum", "accepted": true, "bytes": "1"}
+{"case": "big_int_enum", "accepted": false, "exception": "TypeError"}
+{"case": "uuid", "accepted": true, "bytes": "\"00000000-0000-0000-0000-000000000000\""}
+{"case": "fragment", "accepted": true, "bytes": "{\"x\":1}"}
+{"case": "dataclass", "accepted": false, "exception": "TypeError"}
+{"case": "datetime", "accepted": false, "exception": "TypeError"}
+{"case": "nan", "accepted": true, "bytes": "null"}
+{"case": "big", "accepted": false, "exception": "TypeError"}

@@ -1,0 +1,113 @@
+{
+  "identity": "synthetic_codec_semantics_probe_not_latency_or_report_or_model_execution",
+  "execution": "Exact Python stdin source and stdout preserved from exec_command tool chunk 8672a0; not rerun during this archival step.",
+  "orjson_version": "3.13.0",
+  "options": [
+    "OPT_PASSTHROUGH_DATACLASS",
+    "OPT_PASSTHROUGH_DATETIME",
+    "OPT_PASSTHROUGH_SUBCLASS"
+  ],
+  "source_sha256": "8e3439477845a0c9d1bcc5823add4f084afea7963bb4db7eca4cbe7e89020690",
+  "stdout_sha256": "4a5fc35aef50165e47205cde078a6263d6cdc87036158f67ee610db1a894b32b",
+  "cases": 17,
+  "results": [
+    {
+      "case": "tuple",
+      "accepted": true,
+      "bytes": "[1,2]"
+    },
+    {
+      "case": "str_sub",
+      "accepted": false,
+      "exception": "TypeError"
+    },
+    {
+      "case": "str_sub_key",
+      "accepted": false,
+      "exception": "TypeError"
+    },
+    {
+      "case": "int_sub",
+      "accepted": false,
+      "exception": "TypeError"
+    },
+    {
+      "case": "float_sub",
+      "accepted": false,
+      "exception": "TypeError"
+    },
+    {
+      "case": "dict_sub",
+      "accepted": false,
+      "exception": "TypeError"
+    },
+    {
+      "case": "list_sub",
+      "accepted": false,
+      "exception": "TypeError"
+    },
+    {
+      "case": "tuple_sub",
+      "accepted": false,
+      "exception": "TypeError"
+    },
+    {
+      "case": "enum",
+      "accepted": true,
+      "bytes": "\"x\""
+    },
+    {
+      "case": "int_enum",
+      "accepted": true,
+      "bytes": "1"
+    },
+    {
+      "case": "big_int_enum",
+      "accepted": false,
+      "exception": "TypeError"
+    },
+    {
+      "case": "uuid",
+      "accepted": true,
+      "bytes": "\"00000000-0000-0000-0000-000000000000\""
+    },
+    {
+      "case": "fragment",
+      "accepted": true,
+      "bytes": "{\"x\":1}"
+    },
+    {
+      "case": "dataclass",
+      "accepted": false,
+      "exception": "TypeError"
+    },
+    {
+      "case": "datetime",
+      "accepted": false,
+      "exception": "TypeError"
+    },
+    {
+      "case": "nan",
+      "accepted": true,
+      "bytes": "null"
+    },
+    {
+      "case": "big",
+      "accepted": false,
+      "exception": "TypeError"
+    }
+  ],
+  "timing_measurement": false,
+  "actual_start_end_UTC_not_recorded": true,
+  "single_graph_microbenchmark_started": false,
+  "report_generation_runs": 0,
+  "model_calls": 0,
+  "unprobed_boundaries": [
+    "Infinity/-Infinity",
+    "int64/uint64 exact endpoints",
+    "cycles",
+    "custom extension hook ordering",
+    "nonfinite values outside multi members"
+  ],
+  "conclusion": "Native acceptance is not an exact builtin or finite-number certificate. No product implementation or speed claim established."
+}

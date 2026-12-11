@@ -1,0 +1,519 @@
+"""Prepared read-only browser09 post-audit; execution requires root release."""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import sqlite3
+import struct
+from contextlib import contextmanager
+from datetime import datetime, timezone
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[3]
+HERE = Path(__file__).resolve().parent
+BASE = HERE.parent
+CASES = ("personal-month", "personal-week", "target-scale-month")
+RAW = ("health_sample", "source_revision", "strength_session", "strength_set",
+       "training_event", "training_session_exercise", "subjective_log",
+       "body_measurement", "workout")
+METHOD = "browser09-schema-typed-row-multiset-1"
+PREFIX_ROWS = 1756
+MULTI_FORMAT = "report-multi-period-members-1"
+ALLOWED_DATABASES = set()
+DB_GUARDS = []
+DENIED_ACTIONS = {getattr(sqlite3, name) for name in (
+    "SQLITE_INSERT", "SQLITE_UPDATE", "SQLITE_DELETE", "SQLITE_CREATE_INDEX",
+    "SQLITE_CREATE_TABLE", "SQLITE_CREATE_TEMP_INDEX", "SQLITE_CREATE_TEMP_TABLE",
+    "SQLITE_CREATE_TEMP_TRIGGER", "SQLITE_CREATE_TEMP_VIEW", "SQLITE_CREATE_TRIGGER",
+    "SQLITE_CREATE_VIEW", "SQLITE_DROP_INDEX", "SQLITE_DROP_TABLE",
+    "SQLITE_DROP_TEMP_INDEX", "SQLITE_DROP_TEMP_TABLE", "SQLITE_DROP_TEMP_TRIGGER",
+    "SQLITE_DROP_TEMP_VIEW", "SQLITE_DROP_TRIGGER", "SQLITE_DROP_VIEW",
+    "SQLITE_ALTER_TABLE", "SQLITE_ATTACH", "SQLITE_DETACH", "SQLITE_REINDEX",
+    "SQLITE_ANALYZE")}
+
+
+def stamp():
+    return datetime.now(timezone.utc).isoformat()
+
+
+def sha(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def file_sha(path):
+    return sha(path.read_bytes())
+
+
+def read(path):
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def canonical(value):
+    return json.dumps(value, ensure_ascii=False, sort_keys=True,
+                      separators=(",", ":"), allow_nan=False).encode()
+
+
+def quoted(name):
+    return '"' + name.replace('"', '""') + '"'
+
+
+def physical_identity(path):
+    stat = path.stat()
+    return [stat.st_dev, stat.st_ino, stat.st_size, stat.st_mtime_ns]
+
+
+@contextmanager
+def readonly(path):
+    path = path.resolve(strict=True)
+    assert path in ALLOWED_DATABASES, "database outside reviewed allowlist"
+    before = physical_identity(path)
+    attempts = []
+
+    def authorize(action, arg1, arg2, database, source):
+        if action in DENIED_ACTIONS:
+            attempts.append(action)
+            return sqlite3.SQLITE_DENY
+        return sqlite3.SQLITE_OK
+
+    conn = sqlite3.connect(path.as_uri() + "?mode=ro", uri=True)
+    try:
+        conn.enable_load_extension(False)
+        conn.execute("PRAGMA query_only=ON")
+        conn.set_authorizer(authorize)
+        assert conn.execute("PRAGMA query_only").fetchone()[0] == 1
+        version = conn.execute("PRAGMA data_version").fetchone()[0]
+        conn.execute("BEGIN")
+        yield conn
+        conn.rollback()
+        stable = (version == conn.execute("PRAGMA data_version").fetchone()[0]
+                  and before == physical_identity(path))
+        DB_GUARDS.append({"database": str(path), "stable_during_read": stable,
+                          "write_attempts": len(attempts), "total_changes": conn.total_changes})
+        assert stable and not attempts and conn.total_changes == 0
+    finally:
+        conn.close()
+
+
+def tables(conn):
+    return [row[0] for row in conn.execute(
+        "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name")]
+
+
+def typed(value):
+    if value is None:
+        tag, payload = b"n", b""
+    elif type(value) is int:
+        tag, payload = b"i", str(value).encode("ascii")
+    elif type(value) is float:
+        tag, payload = b"f", struct.pack(">d", value)
+    elif type(value) is str:
+        tag, payload = b"s", value.encode("utf-8")
+    elif type(value) is bytes:
+        tag, payload = b"b", value
+    else:
+        raise TypeError("unsupported SQLite storage value")
+    return tag + len(payload).to_bytes(8, "big") + payload
+
+
+def table_hash(conn, name, *, prefix=None):
+    schema = [list(row) for row in conn.execute("PRAGMA table_info(" + quoted(name) + ")")]
+    assert schema, "required table missing"
+    query = "SELECT * FROM " + quoted(name)
+    args = ()
+    if prefix is not None:
+        query += " ORDER BY rowid LIMIT ?"
+        args = (prefix,)
+    row_hashes = []
+    for row in conn.execute(query, args):
+        digest = hashlib.sha256()
+        for value in row:
+            digest.update(typed(value))
+        row_hashes.append(digest.digest())
+    row_hashes.sort()
+    digest = hashlib.sha256(METHOD.encode() + b"\0")
+    encoded_schema = canonical(schema)
+    digest.update(len(encoded_schema).to_bytes(8, "big"))
+    digest.update(encoded_schema)
+    digest.update(len(row_hashes).to_bytes(8, "big"))
+    for row_digest in row_hashes:
+        digest.update(row_digest)
+    return {"rows": len(row_hashes), "sha256": digest.hexdigest(), "schema": schema}
+
+
+def worker04_rowid_hash(conn, name, *, prefix=None):
+    """Independent exact worker04 JSON rowid primitive; never import its driver."""
+    query = "SELECT * FROM " + quoted(name) + " ORDER BY rowid"
+    args = ()
+    if prefix is not None:
+        query += " LIMIT ?"
+        args = (prefix,)
+    digest, count = hashlib.sha256(), 0
+    for row in conn.execute(query, args):
+        values = [{"blob_hex": value.hex()} if isinstance(value, bytes) else value for value in row]
+        digest.update(json.dumps(values, ensure_ascii=False, separators=(",", ":")).encode())
+        digest.update(b"\n")
+        count += 1
+    return {"rows": count, "sha256": digest.hexdigest()}
+
+
+def raw_database(path, *, cross_anchor=False):
+    with readonly(path) as conn:
+        assert set(RAW) <= set(tables(conn))
+        result = {name: table_hash(conn, name) for name in RAW}
+        anchor = {name: worker04_rowid_hash(conn, name) for name in RAW} if cross_anchor else None
+    return result, anchor
+
+
+def knowledge(root, expected_tables):
+    result, audit = {}, None
+    internal = {}
+    for filename, expected in expected_tables.items():
+        with readonly(root / filename) as conn:
+            assert set(tables(conn)) == set(expected), "unexpected or missing corpus/authority table"
+            result[filename] = {name: table_hash(conn, name) for name in sorted(expected)}
+            internal[filename] = [row[0] for row in conn.execute(
+                "SELECT name FROM sqlite_master WHERE type='table' AND name LIKE 'sqlite_%' ORDER BY name")]
+            if "sqlite_sequence" in internal[filename]:
+                internal[filename] = {"tables": internal[filename],
+                                      "sequences_informational_only": list(conn.execute("SELECT name,seq FROM sqlite_sequence"))}
+            if filename == "sources.sqlite3":
+                audit = {"typed_prefix": table_hash(conn, "metric_retrieval_audit", prefix=PREFIX_ROWS),
+                         "worker04_prefix": worker04_rowid_hash(conn, "metric_retrieval_audit", prefix=PREFIX_ROWS)}
+    assert audit is not None
+    return {"tables": result, "audit": audit, "internal_sqlite_metadata_not_scientific_inputs": internal}
+
+
+def object_text(conn, reference):
+    assert type(reference) is dict and set(reference) == {"$frozen_object"}
+    row = conn.execute("SELECT payload_json FROM report_content_object WHERE object_id=? AND user_id='local'",
+                       (reference["$frozen_object"],)).fetchone()
+    assert row is not None, "saved frozen object missing"
+    return row[0]
+
+
+def restore_multi(conn, stored):
+    if stored.get("version") != MULTI_FORMAT:
+        assert type(stored) is dict
+        return stored
+    fields = stored["fields"]
+    assert sha(canonical(fields)) == stored["sha256"]
+
+    def restore(node):
+        reference = node.get("reference") or node.get("index")
+        if reference:
+            encoded = object_text(conn, reference).encode()
+            assert sha(encoded) == node["sha256"], "saved multi part digest mismatch"
+            value = json.loads(encoded)
+            return restore(value) if "index" in node else value
+        if "fields" in node:
+            return {key: restore(child) for key, child in node["fields"].items()}
+        if "map" in node:
+            return {key: value for child in node["map"] for key, value in restore(child).items()}
+        if "item" in node:
+            return [restore(node["item"])]
+        if "list" in node:
+            return [value for child in node["list"] for value in restore(child)]
+        if "text" in node:
+            return "".join(restore(child) for child in node["text"])
+        raise ValueError("unsupported saved multi descriptor")
+
+    return {key: restore(value) for key, value in fields.items()}
+
+
+def frozen(conn, report_id, *, full_multi=False):
+    row = conn.execute("SELECT payload_json,markdown FROM joint_period_report WHERE report_id=? AND user_id='local'",
+                       (report_id,)).fetchone()
+    assert row is not None
+    outer = json.loads(row[0])
+    reading_text = None
+    if outer.get("reading_ref"):
+        reading_text = object_text(conn, {"$frozen_object": outer["reading_ref"]})
+        reading = json.loads(reading_text)
+    elif outer.get("storage_format"):
+        raise ValueError("unsupported historical report without saved reading object")
+    else:
+        reading = outer
+    markdown = row[1].encode()
+    identity = {"outer_and_markdown_sha256": sha((row[0] + "\n" + row[1]).encode()),
+                "reading_sha256": sha(reading_text.encode()) if reading_text is not None else None,
+                "markdown_sha256": sha(markdown), "markdown_bytes": len(markdown),
+                "content_ref": outer.get("content_ref"), "reading_ref": outer.get("reading_ref"),
+                "version": outer.get("version")}
+    if reading_text is not None:
+        identity["worker04_reference_identity"] = {
+            "cutoff_time": reading["cutoff_time"], "report_month": reading.get("report_month"),
+            "outer_and_reading_sha256": sha((row[0] + "\n" + row[1] + "\n" + reading_text).encode()),
+            "markdown_bytes": len(markdown), "markdown_sha256": sha(markdown)}
+    if not full_multi:
+        return identity
+    reference = reading.get("multi_period_details_ref")
+    multi = restore_multi(conn, json.loads(object_text(conn, reference))) if reference else reading.get("multi_period", {})
+    return identity, multi, markdown
+
+
+def difference_count(actual, expected):
+    """Visit every value; retain only100 paths, never full differing records."""
+    count, paths = 0, []
+    pending = [(actual, expected, "$")]
+    while pending:
+        left, right, path = pending.pop()
+        mismatch = False
+        if type(left) is not type(right):
+            mismatch = True
+        elif isinstance(left, dict):
+            for key in left.keys() | right.keys():
+                if key not in left or key not in right:
+                    count += 1
+                    if len(paths) < 100:
+                        paths.append(path + "." + str(key))
+                else:
+                    pending.append((left[key], right[key], path + "." + str(key)))
+        elif isinstance(left, list):
+            if len(left) != len(right):
+                mismatch = True
+            pending.extend((a, b, f"{path}[{index}]") for index, (a, b) in enumerate(zip(left, right)))
+        else:
+            mismatch = left != right
+        if mismatch:
+            count += 1
+            if len(paths) < 100:
+                paths.append(path)
+    return count, paths
+
+
+def phase_inputs(version, case):
+    folder = BASE / f"performance-final{version}-{case}"
+    summary, generation, reopen = (read(folder / name) for name in ("summary.json", "generation.json", "reopen.json"))
+    assert summary["synthetic_only"] and summary["complete"] and summary["original_reports_unchanged"]
+    ids = generation["distinct_new_report_ids"]
+    assert len(ids) == len(set(ids)) == 31
+    for phase in (generation, reopen):
+        assert phase["complete"] and phase["existing_frozen_reports_unchanged"]
+        assert len(phase["samples"]) == len(phase["download"]["samples"]) == 31
+        assert phase["download_frozen_markdown_exact"]
+        assert [row["width"] for row in phase["layout_checks"]] == [320, 375, 390, 430, 768, 1440]
+    assert [row["report_id"] for row in generation["samples"]] == ids
+    workspace = Path(summary["retained_synthetic_workspace"]).resolve(strict=True)
+    assert workspace.is_relative_to(BASE.resolve())
+    return {"folder": folder, "summary": summary, "phases": [generation, reopen],
+            "ids": ids, "database": workspace / ".local/healthzip.sqlite3",
+            "knowledge": workspace / ".local/knowledge"}
+
+
+def check_frozen(case_input):
+    with readonly(case_input["database"]) as conn:
+        ids = {row[0] for row in conn.execute("SELECT report_id FROM joint_period_report WHERE user_id='local'")}
+        assert ids == set(case_input["ids"]), "frozen report IDs differ from the31 generated identities"
+        identities = {report_id: frozen(conn, report_id) for report_id in sorted(ids)}
+        for phase in case_input["phases"]:
+            for sample in phase["samples"]:
+                identity = identities[sample["report_id"]]
+                for key in ("content_ref", "reading_ref", "markdown_sha256"):
+                    assert identity[key] == sample[key]
+                assert identity["version"] == sample["report_version"]
+            for sample in phase["download"]["samples"]:
+                identity = identities[sample["report_id"]]
+                assert identity["markdown_sha256"] == sample["sha256"]
+                assert identity["markdown_bytes"] == sample["bytes"] and sample["frozen_markdown_bytes_exact"]
+    return identities
+
+
+def preserve03():
+    records = []
+    for case in CASES:
+        export = read(ROOT / "artifacts/monthly_report_v3" / f"performance-final03-{case}" / "export-receipt.json")
+        for item in export["files"]:
+            original = BASE / f"performance-final03-{case}" / item["path"]
+            public = ROOT / "artifacts/monthly_report_v3" / f"performance-final03-{case}" / item["path"]
+            assert file_sha(original) == item["original_sha256"]
+            assert file_sha(public) == item["exported_sha256"]
+            records.append({"path": str(original.relative_to(ROOT)), "sha256": item["original_sha256"]})
+    failure = read(BASE / "performance-final03-target-scale-month/generation.json")
+    assert not failure.get("complete") and failure.get("failure"), "historical03 failure must remain a failure"
+    return records
+
+
+def source_snapshot():
+    files = {}
+    for folder in ("src", "tests", "tools"):
+        for path in sorted((ROOT / folder).rglob("*")):
+            if path.is_file() and path.suffix != ".pyc" and not {"__pycache__", ".pytest_cache"}.intersection(path.parts):
+                files[str(path.relative_to(ROOT))] = file_sha(path)
+    for name in ("app.py", "pyproject.toml", ".streamlit/config.toml", "tools/monthly_pytest_shards.py", "tools/monthly_pytest_shard_plugin.py"):
+        if (ROOT / name).is_file():
+            files[name] = file_sha(ROOT / name)
+    return sha(json.dumps(files, sort_keys=True, separators=(",", ":")).encode())
+
+
+def checked_release(path):
+    release = read(path)
+    assert release["explicit_root_release"] is True
+    assert release["all_three_formal_browser_cases_finished"] is True
+    assert release["no_formal_measurement_or_competing_experiment_running"] is True
+    assert release["audit_script_sha256"] == file_sha(Path(__file__))
+    assert release["audit_plan_sha256"] == file_sha(HERE / "PLAN.md")
+    orchestration_path = BASE / "performance-final09-orchestration/receipt.json"
+    assert release["formal_orchestration_receipt_sha256"] == file_sha(orchestration_path)
+    orchestration = read(orchestration_path)
+    assert orchestration["status"] == "browser_runs_finished_post_audit_pending"
+    assert orchestration["all_three_drivers_completed"] is True
+    assert [row["case"] for row in orchestration["runs"]] == list(CASES)
+    assert all(row["status"] == "completed" and row["exit_code"] == 0 for row in orchestration["runs"])
+    plan_path = BASE / "performance-final09-preparation/plan.json"
+    assert orchestration["plan_sha256"] == file_sha(plan_path)
+    return read(plan_path), orchestration
+
+
+def audit(result, plan, orchestration):
+    baseline05 = read(BASE / "performance-final05-input-audit.json")
+    baseline08 = read(BASE / "performance-final08-after-audit.json")
+    worker04 = read(BASE / "candidate-worker-04/preparation.json")
+    assert baseline05["audit_pass"] and baseline08["audit_pass"]
+    result["historical_row_hash_method_not_reused"] = baseline05["row_hash_method"]
+    result["historical05_08_sha_direct_algorithm_bridge_claimed"] = False
+    result["historical_bridge"] = "Direct retained08/original/09 recomparison using the same explicitly new full-row primitive."
+    cases = {case: {version: phase_inputs(version, case) for version in ("08", "09")} for case in CASES}
+    entries = {row["case"]: row for row in plan["cases"]}
+    assert entries["personal-month"]["database"] == entries["personal-week"]["database"]
+    assert len({row["knowledge_root"] for row in entries.values()}) == 1
+    originals = {"personal_original": Path(entries["personal-month"]["database"]),
+                 "target_original": Path(entries["target-scale-month"]["database"])}
+    kb_roots = {"original_full_knowledge": Path(entries["personal-month"]["knowledge_root"])}
+    raw_paths = dict(originals)
+    for case, versions in cases.items():
+        for version, entry in versions.items():
+            raw_paths[version + ":" + case] = entry["database"]
+            kb_roots[version + ":" + case] = entry["knowledge"]
+    resolved_raw = [path.resolve(strict=True) for path in raw_paths.values()]
+    assert len(set(resolved_raw)) == len(resolved_raw), "original/08/09 workspaces must be independent"
+    all_paths = resolved_raw + [(root / name).resolve(strict=True) for root in kb_roots.values()
+                                for name in ("sources.sqlite3", "theories.sqlite3")]
+    assert len(set(all_paths)) == len(all_paths), "knowledge copies must be independent"
+    ALLOWED_DATABASES.update(all_paths)
+    snapshot_before = source_snapshot()
+    assert snapshot_before == plan["expected_src_tests_tools_config_sha256"] == orchestration["source_snapshot"]
+    ledger_before = file_sha(BASE / "model-budget.json")
+    assert ledger_before == orchestration["ledger_sha256_before"] == orchestration["ledger_sha256_after"]
+    references = [BASE / "performance-final05-input-audit.json", BASE / "performance-final08-after-audit.json",
+                  BASE / "candidate-worker-04/preparation.json", BASE / "performance-final09-preparation/plan.json"]
+    references += [entry["folder"] / name for versions in cases.values() for entry in versions.values()
+                   for name in ("summary.json", "generation.json", "reopen.json")]
+    reference_hashes = {str(path): file_sha(path) for path in references}
+    result["historical03_preserved"] = preserve03()
+    result["raw_inputs"], result["worker04_target_cross_anchors"] = {}, {}
+    for name, path in raw_paths.items():
+        anchor_needed = name == "target_original" or name.endswith(":target-scale-month")
+        value, anchor = raw_database(path, cross_anchor=anchor_needed)
+        result["raw_inputs"][name] = value
+        if anchor is not None:
+            assert anchor == worker04["original_raw"]
+            result["worker04_target_cross_anchors"][name] = anchor
+        old_key = "target_scale_original" if anchor_needed else "personal_month_original"
+        for table, old in baseline05["raw_inputs"][old_key].items():
+            if table != "full_report_rows":
+                assert value[table]["rows"] == old["rows"]
+    for case in CASES:
+        original = result["raw_inputs"]["target_original" if case == "target-scale-month" else "personal_original"]
+        assert original == result["raw_inputs"]["08:" + case] == result["raw_inputs"]["09:" + case]
+    expected_tables = {filename: set(tables) for filename, tables in baseline05["knowledge"]["personal_month_original"].items()}
+    assert set(expected_tables) == {"sources.sqlite3", "theories.sqlite3"}
+    result["knowledge"], result["retrieval_audit_additions"] = {}, []
+    for name, path in kb_roots.items():
+        value = knowledge(path, expected_tables)
+        result["knowledge"][name] = value
+        assert value["audit"]["worker04_prefix"] == worker04["original_audit"]
+    original = result["knowledge"]["original_full_knowledge"]
+    assert original["tables"]["sources.sqlite3"]["metric_retrieval_audit"]["rows"] == PREFIX_ROWS
+    for name, value in result["knowledge"].items():
+        for filename, names in expected_tables.items():
+            for table in names:
+                if filename == "sources.sqlite3" and table == "metric_retrieval_audit":
+                    continue
+                assert value["tables"][filename][table] == original["tables"][filename][table]
+        assert value["audit"]["typed_prefix"] == original["audit"]["typed_prefix"]
+        after = value["tables"]["sources.sqlite3"]["metric_retrieval_audit"]["rows"]
+        assert after >= PREFIX_ROWS
+        if name != "original_full_knowledge":
+            result["retrieval_audit_additions"].append({"case": name, "before": PREFIX_ROWS,
+                                                       "after": after, "added": after - PREFIX_ROWS,
+                                                       "expected_nine_rows_observed": after - PREFIX_ROWS == 9})
+            assert after - PREFIX_ROWS == 9
+    result["frozen_identities"], result["full_multi_and_markdown_comparisons"] = {}, []
+    for name, path in originals.items():
+        with readonly(path) as conn:
+            count = (conn.execute("SELECT count(*) FROM joint_period_report").fetchone()[0]
+                     if "joint_period_report" in tables(conn) else 0)
+            assert count == 0
+            result["frozen_identities"][name] = {"report_rows": count}
+    for case, versions in cases.items():
+        for version, entry in versions.items():
+            result["frozen_identities"][version + ":" + case] = check_frozen(entry)
+        old, new = versions["08"], versions["09"]
+        with readonly(old["database"]) as conn:
+            identity, expected, expected_markdown = frozen(conn, old["ids"][0], full_multi=True)
+        if case == "target-scale-month":
+            assert identity["worker04_reference_identity"] == worker04["reference_frozen_identity"]
+        with readonly(new["database"]) as conn:
+            for report_id in new["ids"]:
+                identity, actual, markdown = frozen(conn, report_id, full_multi=True)
+                count, paths = difference_count(actual, expected)
+                result["full_multi_and_markdown_comparisons"].append({
+                    "case": case, "report_id": report_id, "reference_report_id": old["ids"][0],
+                    "full_multi_exactly_equal": count == 0, "difference_count": count,
+                    "first_difference_paths_at_most100": paths, "ignored_fields": [],
+                    "markdown_bytes_exactly_equal": markdown == expected_markdown,
+                    "markdown_sha256": identity["markdown_sha256"]})
+                assert count == 0 and markdown == expected_markdown
+                del actual
+        del expected
+    assert len(result["full_multi_and_markdown_comparisons"]) == 93
+    assert result["historical03_preserved"] == preserve03()
+    assert reference_hashes == {str(path): file_sha(path) for path in references}
+    for case, versions in cases.items():
+        for version, entry in versions.items():
+            assert result["frozen_identities"][version + ":" + case] == check_frozen(entry)
+    assert file_sha(BASE / "model-budget.json") == ledger_before
+    assert source_snapshot() == snapshot_before
+    result.update(reference_evidence_sha256=reference_hashes,
+                  source_snapshot_before_after=snapshot_before,
+                  model_budget_ledger_sha256_before_after=ledger_before,
+                  database_read_guards=DB_GUARDS,
+                  all_defined_checks_observed_pass=True)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--root-release", type=Path, required=True)
+    args = parser.parse_args()
+    output = HERE / "result.json"
+    assert not output.exists(), "never overwrite an existing audit result"
+    plan, orchestration = checked_release(args.root_release)
+    result = {"synthetic_only": True, "identity": "released_readonly_post_measurement_input_audit_not_latency",
+              "started_at": stamp(), "row_hash_method": METHOD,
+              "raw_table_count": len(RAW), "raw_tables": list(RAW),
+              "historical05_08_raw_table_coverage": "eight tables; training_session_exercise added here and directly compared to retained08",
+              "complete": False, "audit_pass": False, "errors": [],
+              "script_sha256": file_sha(Path(__file__)), "plan_sha256": file_sha(HERE / "PLAN.md"),
+              "root_release_sha256": file_sha(args.root_release),
+              "timing": "All input/corpus reads follow all three formal browser cases and are outside their sample clocks.",
+              "equivalence_scope": "Complete multi_period values and Markdown bytes only; not full report/question/evidence/reading/finding-link semantic equivalence.",
+              "product_test_model_network_benchmark_calls": 0}
+    try:
+        audit(result, plan, orchestration)
+        result.update(complete=True, audit_pass=True)
+    except Exception as error:
+        result["errors"].append({"type": type(error).__name__})
+    finally:
+        result["database_read_guards"] = DB_GUARDS
+        result["finished_at"] = stamp()
+        with output.open("x", encoding="utf-8") as handle:
+            handle.write(json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False) + "\n")
+    print(json.dumps({"result": str(output.relative_to(ROOT)), "complete": result["complete"],
+                      "audit_pass": result["audit_pass"], "errors": len(result["errors"])}))
+    if not result["audit_pass"]:
+        raise SystemExit(1)
+
+
+if __name__ == "__main__":
+    main()

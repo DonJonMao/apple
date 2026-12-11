@@ -6,7 +6,7 @@
 
 当前已提交并推送的软件检查点为 `e450528e733de942cd758253695b21d99b13d597`，已以 `ls-remote` 核对远端相同，分支为 [`feat/healthzip-monthly-v3`](https://github.com/DonJonMao/apple/tree/feat/healthzip-monthly-v3)。`pytest-full-09` 为 **3833/3833** 通过，完整节点集合核对收集、执行、结束恰好一次，源码、测试、工具及配置前后稳定。源码 SHA 为 `53201e05f3e8edb6b9014b327c375e37f4e1bb0e81bb5594d0e809af4da205de`，完整测试快照为 `81b4c6736b3b6c6c1a30f094e1adb1280a893906f27df802bcd46c3c045ad2e7`，见 [`tested-code-e450528.json`](../artifacts/monthly_report_v3/tested-code-e450528.json)。私有冻结快照和报告内历史会话复用已通过目标、相邻、合并及完整回归；同输入 worker04 冷生成 **25.291 秒**，完整输出和输入审计通过，但仍未满足 15 秒。真实模型仍仅有 e9 检查点 M01 的一次首答及独立语义通过，AI 合同未改，当前完整矩阵未验证。
 
-以下各历史检查点的测试和测量保留原身份。独立进程并行实验已完成一次冷生成和两次缓存热生成，冷值 **19.042 秒**；它使用 runtime hooks，尚未集成产品，仍超过15秒，不替换未修改产品的正式计时。完整 multi 与 Markdown 精确一致的范围及并发、取消等未验证边界见下文。
+当前产品已完成第09批正式浏览器复测：186次报告操作、186次下载和36个布局检查完成；个人月／周延迟通过，目标规模冷生成 **27.349 秒**仍超过15秒，其余热生成及重开延迟通过。测后完整输入与冻结输出审计通过。下文保留各历史检查点的原身份。另有冷值 **19.042 秒**的独立进程runtime hooks实验，尚未集成产品；它不替换正式计时，也未验证并发、取消等产品边界。
 
 当前逐文件变更见 [`implementation-change-map-e450528.json`](../artifacts/monthly_report_v3/implementation-change-map-e450528.json)，上一检查点 [`11da352` 映射](../artifacts/monthly_report_v3/implementation-change-map-11da352.json) 和 [`implementation-change-map-e9d7bbe.json`](../artifacts/monthly_report_v3/implementation-change-map-e9d7bbe.json)。历史 `b1eef16` 映射保留在 [`implementation-change-map-b1eef16.json`](../artifacts/monthly_report_v3/implementation-change-map-b1eef16.json)：相对原基线 168 个代码、测试、夹具及工具路径，相对上游 `76fed69` 为 156 个，相对 `a28e4cc` 为 62 个；这些数量只属于该历史检查点。原 `a28e4cc` 映射也保留在 `implementation-change-map.json`。事实计算集中于 analytics 与 workflows，模型契约和发布校验位于 ai，阅读与冻结链路位于 report 相关模块，设置交互位于 [review_page.py](../src/healthzip/ui/review_page.py)，任务作用域在 [report_jobs.py](../src/healthzip/ui/report_jobs.py)。
 
@@ -130,7 +130,7 @@ Prompt 2.7.0 把现有方向、比较范围和置信度的依赖加入 JSON Sche
 
 存储移除 minimum hint，保留数值、decoder、mixed-key／custom-container 回退和原小报告 legacy 字节。临时 buffer 按实际编码字节判 fit，数组按字节贪心分块，超大项保留 FORMAT1 的 item wrapper；可 fit 父图不写临时子行，旧 reader、audit、行限制及事务回滚保留。专项 **70 项**通过；最终 equivalence05 为 80 输入×3 预算的 **240 次 codec 比较**及 **80 次默认预算 legacy 比较**，**151 次布局改变**，不宣称 manifest／part 树字节相同。普通小图保留原单次 legacy 编码；宽但仍小的图可能先准备成员再做 legacy 编码，不声称任意 JSON 单遍或总内存仅 8 MiB。独立只读审核未发现阻断问题；软件回执及审核见 [`performance-reuse-software-02/receipt.json`](../artifacts/monthly_report_v3/performance-reuse-software-02/receipt.json)，不构成实际性能判定。
 
-同一源码的 `candidate-worker-03` 已 exit 0：一次冷生成 **26.6389188543 秒**，两次热生成 **0.04262567／0.04058950 秒**。其执行 HEAD 为提交前的 `fdef020` 工作树，源码及完整测试快照与后续提交 `11da352` 相同，不能改写原回执中的 HEAD。计时仍从 Repository 构造前到服务返回，与 UI worker 的 `job_elapsed_seconds` 边界相同；不是浏览器交互。相较 worker02 的 31.4447763860 秒，本次观察值低 **4.806 秒**，但只有一冷两热，不能据此认定总体稳定收益或正式 p95，仍未达到 15 秒。完整 multi 无忽略字段、逐字段等于 08，Markdown 为 519,752 字节、逐字节等于 08；原始表、完整知识库权威表、审计前缀、源码、账本及 0 网络／模型核对全部通过。见 [`candidate-worker-03/receipt.json`](../artifacts/monthly_report_v3/candidate-worker-03/receipt.json)。原第08批正式浏览器性能的41.452秒失败仍保留，未运行 final09。
+同一源码的 `candidate-worker-03` 已 exit 0：一次冷生成 **26.6389188543 秒**，两次热生成 **0.04262567／0.04058950 秒**。其执行 HEAD 为提交前的 `fdef020` 工作树，源码及完整测试快照与后续提交 `11da352` 相同，不能改写原回执中的 HEAD。计时仍从 Repository 构造前到服务返回，与 UI worker 的 `job_elapsed_seconds` 边界相同；不是浏览器交互。相较 worker02 的 31.4447763860 秒，本次观察值低 **4.806 秒**，但只有一冷两热，不能据此认定总体稳定收益或正式 p95，仍未达到 15 秒。完整 multi 无忽略字段、逐字段等于 08，Markdown 为 519,752 字节、逐字节等于 08；原始表、完整知识库权威表、审计前缀、源码、账本及 0 网络／模型核对全部通过。见 [`candidate-worker-03/receipt.json`](../artifacts/monthly_report_v3/candidate-worker-03/receipt.json)。原第08批正式浏览器性能的41.452秒失败仍保留；当前产品的第09批另存，不改记成11da的实跑。
 
 `candidate-profile-04` 在 `11da352` 唯一一次 instrumented 请求为 **39.3809442669 秒**，完整输出／输入／源码／账本核对通过且 0 网络。它只定位热点，不能当作实际 latency 或从两份 profile 相减推算净收益。图检查为 4.060 仪器秒（`_scan_members` 3.475），multi 保存 3.179 秒，睡眠关联 4.528 秒，ReferenceCopies 1.136 秒；后者与旧 2.225 秒仅是不同仪器运行观察。见 [`candidate-profile-04/receipt.json`](../artifacts/monthly_report_v3/candidate-profile-04/receipt.json)。该历史检查点的完整回归以 [`pytest-full-08/summary.json`](../artifacts/monthly_report_v3/pytest-full-08/summary.json) 的 **3809/3809** 和完整稳定源快照为准。
 
@@ -139,6 +139,22 @@ Prompt 2.7.0 把现有方向、比较范围和置信度的依赖加入 JSON Sche
 冻结流程每个睡眠参考先完整复制一次，再仅在明确私有 owner 内共享已与 episodes/case 脱离的快照。owner 覆盖装配、渲染和保存／发布，所有退出清理引用；公共 builders、直接 `_assemble` 和重入仍保持原独立结果。历史目标消费者仅在同 repo 的报告 scope 且无活动事务时借用会话，目标 DTO 经验证重建，默认公共调用、事务和 savepoint 仍复制；没有跨截止合并或新增 session 缓存。新目标 22／17、相邻 77／108 及根合并 56 项通过，随后完整 `pytest-full-09` **3833/3833** 通过。独立代码审阅未发现阻断，见 [`freeze-session-software-03/`](../artifacts/monthly_report_v3/freeze-session-software-03/receipt.json)。
 
 `candidate-worker-04` 实际一次冷生成 **25.2910221815 秒**，两热 **0.04209796／0.04101839 秒**。三个完整 multi 逐字段与 08 相同，Markdown 均为 519,752 字节且逐字节相同；原／副本 raw、完整 KB 权威表和审计前缀未变，源码、HEAD 和模型账本在运行中稳定，网络／模型尝试均 0。该轮实际运行的 HEAD 是 `11da352` 加后来提交为 e450 的同一工作树，测试／提交映射独立保留。其单冷观察比 worker03 低约 1.348 秒，不能解释为稳定收益或正式浏览器 p95；15 秒仍失败。见 [`candidate-worker-04/receipt.json`](../artifacts/monthly_report_v3/candidate-worker-04/receipt.json)。独立进程实验的复制／全表 hash 在 worker04 完全结束后才启动；本轮后续完整回归可能与 prepare I/O 重叠，不属于性能计时。
+
+### 当前产品的第09批正式浏览器复测
+
+执行HEAD为仅追加文档／证据的 `e8edcf0c16ea441eddaaa58b0c402bab24bed202`，产品源码仍与e450及3833项full09快照完全相同。三组原始数据库、完整大知识库、CLI时钟文本及实际worker截止、空选择、六核84–89、原DOM点击计时和下载间隔均沿用08；三组串行运行，期间没有pytest、profile或其他性能实验。后端只增加拒绝模型与外网的守卫，不改分析或报告时钟。每组生成／重开各1冷＋30热、各31次下载；热p95取30样本nearest-rank，冷值独立列示。
+
+| 输入 | 生成冷／热p95（秒） | 重开冷／热p95（秒） | 延迟预算 |
+| --- | --- | --- | --- |
+| 个人月报 | 12.052／1.292 | 0.867／0.652 | 四项通过 |
+| 个人周报 | 8.009／1.258 | 0.866／0.625 | 四项通过 |
+| 目标规模月报 | **27.349**／0.979 | 0.988／0.331 | 冷生成超过15秒，其余通过 |
+
+全部186次操作、186次完整下载、六页各六宽共36个布局及阅读检查完成；36个视图均无横向溢出且首条发现完整进入首屏。目标下载仍为519,752字节，SHA与08相同。每组benchmark及两个实际Streamlit进程均安装拒绝守卫，记录中模型／外网尝试0，模型账本及源码稳定。测后每份新目标报告都核对字面截止 `2026-11-30T16:00:00+00:00`、月份2026-11。见 [`performance-final09-evidence/export-receipt.json`](../artifacts/monthly_report_v3/performance-final09-evidence/export-receipt.json) 及各case的原投影；这仍是失败的目标规模冷生成验收，不与19秒实验混成达标。
+
+测后只读审计使用明确命名的新typed全行算法，直接重比08保留工作区、原库和09工作区：8份数据库×9张raw表、7份完整知识库各19张sources／11张theories表一致；仅检索audit允许每副本追加9条，原1756条前缀不变。旧05／08只登记8张raw表，本次补入training_session_exercise；未恢复旧算法，不声称新SHA等于旧05／08SHA，另以worker04的原rowid口径交叉锚定target。42次只读连接检查稳定、0写入。
+
+93个新报告ID均检查保存引用及逐字节Markdown；每组一次独立重建完整multi、无忽略字段递归比较及canonical SHA相等，其余ID仅在同一稳定事务中**完整reading文本完全相同**时继承对应图的校验。实际全图遍历3次，不能写成93次独立重建。完整report／questions／evidence／阅读链接语义仍不在此等价范围。审计原v1未运行即保留，root在运行前消除重复遍历并审核修订；没有将root审核写成另一独立助手审核。见 [`result.json`](../artifacts/monthly_report_v3/performance-final09-evidence/performance-final09-post-audit-preparation/result.json)。
 
 ### 同源码的独立进程可行性实验 01
 
@@ -151,6 +167,8 @@ Prompt 2.7.0 把现有方向、比较范围和置信度的依赖加入 JSON Sche
 独立后审阅仅认可固定输入成功路径的实验结论。脚本全局替换函数，不能直接用于并发产品请求；子进程失败、取消、并发资料变更及真实产品父进程SIGKILL均未执行验证。运行前修订和原blocked审阅、BufferedReader watchdog正常退出-6的失败以及raw-fd harness后续72／0／72结果均保留；小型harness不等于真实产品父进程终止验证。见 [`process-feasibility-01-postreview-01.md`](../artifacts/monthly_report_v3/process-feasibility-01-postreview-01.md)。当前产品仍为e450串行实现，15秒和当前完整模型矩阵两项验收未完成。
 
 为恢复本机空间，另经精确范围核对删除144个已通过测试的可再生临时fixture根，实际释放17.846GiB。全部失败批次、486份外层验收文件、源快照、日志、节点、模型／性能／事实数据库及08参照保留并复核SHA；未修改产品或测试结论。见 [`passed-pytest-temp-cleanup-receipt-01.md`](../artifacts/monthly_report_v3/passed-pytest-temp-cleanup-receipt-01.md)。
+
+剩余瓶颈的只读分析及17项native类型探测另存于 [`optimization-review-01.md`](../artifacts/monthly_report_v3/process-feasibility-01-optimization-review-01.md)。保存段约5.543秒并非大图返回copy；native成功也不能代替原类型／有限数校验，已观察到NaN被转null等边界。没有实施native捷径或声称其收益，后续canonical-reference候选仍仅本地准备，未计作产品改造或性能通过。
 
 ## 软件回归与页面事实
 
@@ -171,6 +189,8 @@ Prompt 2.7.0 把现有方向、比较范围和置信度的依赖加入 JSON Sche
 对已提交 `11da352` 另以 Git archive 核对：full08 的 877 个快照路径中，871 个已跟踪源码／测试／工具／配置逐文件 SHA 全部匹配；另 6 个是未跟踪的 editable-install egg-info 生成元数据，独立核对也与测试时相同，不进入提交。初次把全部 877 个都视为 Git 路径的额外断言失败及修正范围保留于 [`static-checks-06.json`](../artifacts/monthly_report_v3/static-checks-06.json)。该额外检查不授予当时后续候选回归结论；后续e450另有3833项完整回归及worker04证据。
 
 本次实验工件增量的全量暂存差异检查在三个原patch文本的空白上下文行、两个原driver文本的末尾空行处失败；共五个精确快照保留原导出字节及SHA。只排除这五个文件后的补充检查通过，产品／测试／工具Ruff通过，完整源码快照仍与full09相同；没有因此重跑或改记pytest。详见 [`static-checks-08.json`](../artifacts/monthly_report_v3/static-checks-08.json)，不能把补充检查称为本次全部暂存文件无空白问题。
+
+第09批浏览器与审计证据增量的完整暂存检查通过，无排除文件，完整源码快照仍对应3833项full09；旧冻结文本和旧失败不变。见 [`static-checks-09.json`](../artifacts/monthly_report_v3/static-checks-09.json)。新增113个公开工件的内容扫描见 [`privacy-review-09.json`](../artifacts/monthly_report_v3/privacy-review-09.json)，凭据、私人路径及禁止文件匹配均0；清单重建后另做最终verify-only。这不是撤回历史工具输出中已披露的代理认证字段事件。
 
 功能浏览器共两套各 10 页：历史正式模型冻结报告与该次事实报告各覆盖 M01、M04、M06、M07、M08 的 1440／390 px；首条发现、无横溢出、原组 ID/修订、完整轨迹、完整附录和下载、只读账本均通过。主矩阵 UI 源码为 `4886703c…`，冻结模型报告来自 `486851f`；修复后的额外 20 页关键表检查源码为 `433bb959…`，直接核对浏览器收到的 Arrow 数据：默认和仅展开为 0 行，显式读取后完整 18 行且逐值相同。各批次身份单独记录，不混称同一个源码散列。
 
@@ -209,7 +229,7 @@ Prompt 2.7.0 把现有方向、比较范围和置信度的依赖加入 JSON Sche
 | 真实模型可发布且语义正确 | 尚未完成。三轮分别 15/18、17/18、0/18，Prompt 不同不得合并；2.7.0 的 36 段不完整原答全部拒绝；2.7.1 单份 M01 首答已过完整结构及发布校验、独立语义通过，仍仅 M01 一份，未验证完整矩阵 |
 | 故障、共享预算、依赖拒绝、完整语言 | 模型、签发、旧冻结与共享预算已纳入当前 3833 项全量通过；真实生成仍有上表限制 |
 | 桌面/390 px、原组准确修订、关键表和导出 | 两套各 10 页主矩阵及额外 20 页关键表实际数据验证通过；源码身份如上 |
-| 原个人规模与新增部位规模性能 | 最近正式浏览器批次仍为历史 `a28e4cc` 的 08，目标规模冷生成 41.452 秒失败；当前worker04冷生成25.291秒，完整输出及输入审计通过但仍超15秒；一冷两热不是正式浏览器p95或稳定收益。07／08原失败保留，未运行final09 |
+| 原个人规模与新增部位规模性能 | 当前e450源码的正式09已完成186操作／186下载／36布局及完整测后审计；个人月／周延迟通过，目标冷27.349秒超过15秒，其余热／重开通过。25.291 worker与19.042 runtime实验各自保留，一冷两热不冒充正式p95；07／08原失败不变 |
 | pytest、Ruff、前端语法、差异检查 | 当前 `pytest-full-09` 3833/3833且源稳定；本次copy15/同生产51、storage70及240codec+80legacy通过，历史science313、storage65和预算工具155保留原身份。Ruff 范围及历史前端检查分别见原回执；四份历史失败日志的 9 处空白仍保留，不宣称完整历史暂存检查通过 |
 | 本地提交与 GitHub 推送 | 当前源码 `e450528e733de942cd758253695b21d99b13d597` 已提交、推送并以 `ls-remote` 核对；本次文档／证据提交另行记录 |
 

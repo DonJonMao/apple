@@ -1,0 +1,610 @@
+{
+  "synthetic_only": true,
+  "started_at": "2026-12-11T12:00:29.033717+00:00",
+  "status": "browser_runs_finished_post_audit_pending",
+  "head_at_execution": "e8edcf0c16ea441eddaaa58b0c402bab24bed202",
+  "source_snapshot": "81b4c6736b3b6c6c1a30f094e1adb1280a893906f27df802bcd46c3c045ad2e7",
+  "ledger_sha256_before": "37d0e09c79c2f534759376601ff89d21cb2960236d774618eb73e33ae63daaca",
+  "plan_sha256": "de378bdfb1c74c9e477707124dc94000add5b1baf229bc2ad657bd00083cb29c",
+  "driver_sha256": "47d130098ed458232e575d27fa1cf64e9d86c39cada807a6448f9826425a2b03",
+  "runs": [
+    {
+      "case": "personal-month",
+      "started_at": "2026-12-11T12:00:29.159520+00:00",
+      "status": "completed",
+      "exit_code": 0,
+      "finished_at": "2026-12-11T12:04:12.141735+00:00",
+      "checks": {
+        "phases": [
+          {
+            "phase": "generation",
+            "samples": 31,
+            "downloads": 31,
+            "budgets": {
+              "cold_interactive_within_budget": true,
+              "warm_30_p95_within_budget": true,
+              "cold_limit_ms": 15000,
+              "warm_limit_ms": 3000
+            },
+            "layout_pass": true,
+            "reading_captures_pass": true
+          },
+          {
+            "phase": "reopen",
+            "samples": 31,
+            "downloads": 31,
+            "budgets": {
+              "cold_interactive_within_budget": true,
+              "warm_30_p95_within_budget": true,
+              "cold_limit_ms": 3000,
+              "warm_limit_ms": 1000
+            },
+            "layout_pass": true,
+            "reading_captures_pass": true
+          }
+        ],
+        "guard_installed_in_benchmark_and_app_processes": true,
+        "network_model_attempts": 0,
+        "actual_generated_scopes": [
+          {
+            "report_id": "3f29e418067b2bfea8e4966ee731f88a00a14048f968cca4be0dc849c68e03db",
+            "actual_cutoff_literal": "2026-11-21T16:00:00+00:00",
+            "report_month": "2026-11"
+          },
+          {
+            "report_id": "2d18619b8e1637da0a5e56408a551f35fe55f8e52ae40c9badb6f3e30121ce53",
+            "actual_cutoff_literal": "2026-11-21T16:00:00+00:00",
+            "report_month": "2026-11"
+          },
+          {
+            "report_id": "9f8b56f0959e929e983e655bec0695abb05cefed0a481470df4b71e575e6f360",
+            "actual_cutoff_literal": "2026-11-21T16:00:00+00:00",
+            "report_month": "2026-11"
+          },
+          {
+            "report_id": "928de5aa64b0af1efd98a6ccb0ea20d1a200a1477e9d68b2472914b9c856752d",
+            "actual_cutoff_literal": "2026-11-21T16:00:00+00:00",
+            "report_month": "2026-11"
+          },
+          {
+            "report_id": "2dddb69baf5b59424a52993c8d9ad09ea6f7f0d6a9f0786590dcd04c1d73c5a6",
+            "actual_cutoff_literal": "2026-11-21T16:00:00+00:00",
+            "report_month": "2026-11"
+          },
+          {
+            "report_id": "f9b5fa6f7bcbc5c4275d823606caa4f37e9b62556d60dd276c6e435765f5fa7d",
+            "actual_cutoff_literal": "2026-11-21T16:00:00+00:00",
+            "report_month": "2026-11"
+          },
+          {
+            "report_id": "f730774989b9476b5abb75d50bea43c6ec923aa31613e24539fa87ca3f03b3db",
+            "actual_cutoff_literal": "2026-11-21T16:00:00+00:00",
+            "report_month": "2026-11"
+          },
+          {
+            "report_id": "420d1e0bfae878b932a93ae7f1f62bc17da7dbb975486f08242976d5247cd8f5",
+            "actual_cutoff_literal": "2026-11-21T16:00:00+00:00",
+            "report_month": "2026-11"
+          },
+          {
+            "report_id": "16c1d843c651d615d5661874cb4d1bd0256a73921a5821da1fa9367616332e22",
+            "actual_cutoff_literal": "2026-11-21T16:00:00+00:00",
+            "report_month": "2026-11"
+          },
+          {
+            "report_id": "ca51b948582b246a2caeedb4758089ffdd705f38d576aa4c298d0409876c00e3",
+            "actual_cutoff_literal": "2026-11-21T16:00:00+00:00",
+            "report_month": "2026-11"
+          },
+          {
+            "report_id": "6497674cd0dc44031345ce72a6392619eb638b03d4ec3b1e526a53ae1a301d3a",
+            "actual_cutoff_literal": "2026-11-21T16:00:00+00:00",
+            "report_month": "2026-11"
+          },
+          {
+            "report_id": "f8945d297ed966bfaafe7678e10aac306ab7a7f7bc6a068798c99b248e754ba9",
+            "actual_cutoff_literal": "2026-11-21T16:00:00+00:00",
+            "report_month": "2026-11"
+          },
+          {
+            "report_id": "e51a011d0d9273eee830297d362cf1e6ddecf47c1cfd714d177f0d9e399fec97",
+            "actual_cutoff_literal": "2026-11-21T16:00:00+00:00",
+            "report_month": "2026-11"
+          },
+          {
+            "report_id": "5edfc5b22a5eb2913b4028302b75f355cb814d2fc305a9e7c6d6b877674c78a7",
+            "actual_cutoff_literal": "2026-11-21T16:00:00+00:00",
+            "report_month": "2026-11"
+          },
+          {
+            "report_id": "554259b0e277e5bd790df1ebb2df80edaafc55fa427abc86f267e33281e87faf",
+            "actual_cutoff_literal": "2026-11-21T16:00:00+00:00",
+            "report_month": "2026-11"
+          },
+          {
+            "report_id": "389a8da30c20170d6c8946fd80ca19befc2f188c4d4d325d6c0fcf22cafe467b",
+            "actual_cutoff_literal": "2026-11-21T16:00:00+00:00",
+            "report_month": "2026-11"
+          },
+          {
+            "report_id": "02004a375fe0e21713573ebc472930f2e8e426e91b981dcea9a95b9c90972041",
+            "actual_cutoff_literal": "2026-11-21T16:00:00+00:00",
+            "report_month": "2026-11"
+          },
+          {
+            "report_id": "6d18462d00ae3aa158c9cb8ec1e24b8087e4b4a7fa09f09e0d1c1741dbad76b1",
+            "actual_cutoff_literal": "2026-11-21T16:00:00+00:00",
+            "report_month": "2026-11"
+          },
+          {
+            "report_id": "208b9220b923872677d5ff33eb44002c20529e56a16c3e17cf4236a41381211b",
+            "actual_cutoff_literal": "2026-11-21T16:00:00+00:00",
+            "report_month": "2026-11"
+          },
+          {
+            "report_id": "c99deea2e8285b21e7de3d65d74372de27a74826fe9cbe052e4b9ad94bc94718",
+            "actual_cutoff_literal": "2026-11-21T16:00:00+00:00",
+            "report_month": "2026-11"
+          },
+          {
+            "report_id": "1f957ce9ba6653d3c20e2bf46989ffd1b1cdcac3571925f9c4cf5f04b3cdf2fe",
+            "actual_cutoff_literal": "2026-11-21T16:00:00+00:00",
+            "report_month": "2026-11"
+          },
+          {
+            "report_id": "5b7acd8995f119f45925edd0207b04a7c0e1e5098b838b3c4e9d33de50f6f21b",
+            "actual_cutoff_literal": "2026-11-21T16:00:00+00:00",
+            "report_month": "2026-11"
+          },
+          {
+            "report_id": "3de8dc458e4743667d4aa8214adf099365e228515121fe1df5ab5f65572c8e1d",
+            "actual_cutoff_literal": "2026-11-21T16:00:00+00:00",
+            "report_month": "2026-11"
+          },
+          {
+            "report_id": "a07318b9d201207889a07013f25d38bf5700d1e30fca47d6381bf275f288e4dc",
+            "actual_cutoff_literal": "2026-11-21T16:00:00+00:00",
+            "report_month": "2026-11"
+          },
+          {
+            "report_id": "e3503180be70b0b3f0757d59123b2337eafb9d689e6465fcbb2c9f442adf6fe1",
+            "actual_cutoff_literal": "2026-11-21T16:00:00+00:00",
+            "report_month": "2026-11"
+          },
+          {
+            "report_id": "2477fea0f35ac0fb9362ed101831964463c594a1240edb9b87e9d72599869cdb",
+            "actual_cutoff_literal": "2026-11-21T16:00:00+00:00",
+            "report_month": "2026-11"
+          },
+          {
+            "report_id": "45b67832f2348c0b0aa476eb500b4361a80802f3afab99052bdd3ef3dcba90e3",
+            "actual_cutoff_literal": "2026-11-21T16:00:00+00:00",
+            "report_month": "2026-11"
+          },
+          {
+            "report_id": "31ce279444325431ff6066038aa0cfd17fc2a3f53c9cc524ec21c9ae4561e9d5",
+            "actual_cutoff_literal": "2026-11-21T16:00:00+00:00",
+            "report_month": "2026-11"
+          },
+          {
+            "report_id": "3bddd45ee2a6af800be996292a8c52ab4f550cedcbf0a97baafdd5075c43c3ef",
+            "actual_cutoff_literal": "2026-11-21T16:00:00+00:00",
+            "report_month": "2026-11"
+          },
+          {
+            "report_id": "21de35a6295f7ed5dab9165398fe877715501b696c6d9f44261d63899ea91835",
+            "actual_cutoff_literal": "2026-11-21T16:00:00+00:00",
+            "report_month": "2026-11"
+          },
+          {
+            "report_id": "4bd5145c05d6d26f72c05bb1969d08f2776b48c26105084663ffe909ab75d653",
+            "actual_cutoff_literal": "2026-11-21T16:00:00+00:00",
+            "report_month": "2026-11"
+          }
+        ],
+        "retained_workspace": "<local-synthetic-path>"
+      }
+    },
+    {
+      "case": "personal-week",
+      "started_at": "2026-12-11T12:04:13.017681+00:00",
+      "status": "completed",
+      "exit_code": 0,
+      "finished_at": "2026-12-11T12:07:45.903867+00:00",
+      "checks": {
+        "phases": [
+          {
+            "phase": "generation",
+            "samples": 31,
+            "downloads": 31,
+            "budgets": {
+              "cold_interactive_within_budget": true,
+              "warm_30_p95_within_budget": true,
+              "cold_limit_ms": 15000,
+              "warm_limit_ms": 3000
+            },
+            "layout_pass": true,
+            "reading_captures_pass": true
+          },
+          {
+            "phase": "reopen",
+            "samples": 31,
+            "downloads": 31,
+            "budgets": {
+              "cold_interactive_within_budget": true,
+              "warm_30_p95_within_budget": true,
+              "cold_limit_ms": 3000,
+              "warm_limit_ms": 1000
+            },
+            "layout_pass": true,
+            "reading_captures_pass": true
+          }
+        ],
+        "guard_installed_in_benchmark_and_app_processes": true,
+        "network_model_attempts": 0,
+        "actual_generated_scopes": [
+          {
+            "report_id": "9b579b465899e46e3c00879c0648f4378d2cc43339fc5b7463f658cfaa28bd0e",
+            "actual_cutoff_literal": "2026-11-21T16:00:00+00:00",
+            "report_month": null
+          },
+          {
+            "report_id": "af78c727637169e48652f0a75e2d33d096b340b85ce02d91f3135befabd7ecb2",
+            "actual_cutoff_literal": "2026-11-21T16:00:00+00:00",
+            "report_month": null
+          },
+          {
+            "report_id": "348c3f4a9d76b28a84f850417f7ca63a5df51bc67424f6414455b89b189bc15f",
+            "actual_cutoff_literal": "2026-11-21T16:00:00+00:00",
+            "report_month": null
+          },
+          {
+            "report_id": "2a8547b10b659198c7fd772cbaa608ba306c1fd57921a2f6ced872fdcf76f677",
+            "actual_cutoff_literal": "2026-11-21T16:00:00+00:00",
+            "report_month": null
+          },
+          {
+            "report_id": "62bc98846244ba4a8c716fc46722412de15d0bb910b80302fcae8945bf5e7e69",
+            "actual_cutoff_literal": "2026-11-21T16:00:00+00:00",
+            "report_month": null
+          },
+          {
+            "report_id": "7af20253a6ae399c9c28ccb413b3f6548608260ee408ecc1c628f801ce5f4325",
+            "actual_cutoff_literal": "2026-11-21T16:00:00+00:00",
+            "report_month": null
+          },
+          {
+            "report_id": "9c212f2f6347688fcd0f42976285f311d558d06982c9404d6b014e2d47a4f963",
+            "actual_cutoff_literal": "2026-11-21T16:00:00+00:00",
+            "report_month": null
+          },
+          {
+            "report_id": "8257a1f214875fdd3d00fc8184f06b070bd5a94029eaa943163dd9da7902497d",
+            "actual_cutoff_literal": "2026-11-21T16:00:00+00:00",
+            "report_month": null
+          },
+          {
+            "report_id": "c72c1b17eaffdf53deced3d3c93d566a93457b25f3809d46b9b46ded5904e8b2",
+            "actual_cutoff_literal": "2026-11-21T16:00:00+00:00",
+            "report_month": null
+          },
+          {
+            "report_id": "9ea9b4992df75712ce89cb4dbd5a04a7ac84bf302351aa6dacfb27d96221010f",
+            "actual_cutoff_literal": "2026-11-21T16:00:00+00:00",
+            "report_month": null
+          },
+          {
+            "report_id": "6a9b135b3a27872147a3ffcd419cd6013ddcaf50c1fb72a07e9b8ac88209ac82",
+            "actual_cutoff_literal": "2026-11-21T16:00:00+00:00",
+            "report_month": null
+          },
+          {
+            "report_id": "e3366475e10acccd67d2ef8fdefc2a7397a3ea3d196710614940ce02b1ff1673",
+            "actual_cutoff_literal": "2026-11-21T16:00:00+00:00",
+            "report_month": null
+          },
+          {
+            "report_id": "ac2f410fb52200448795d7826906c2165f2f90fc059ccf0421d072730f1ae992",
+            "actual_cutoff_literal": "2026-11-21T16:00:00+00:00",
+            "report_month": null
+          },
+          {
+            "report_id": "f685891d708d00051aef76cc187df1a160f071b0f193c4e45836c08a84356a3d",
+            "actual_cutoff_literal": "2026-11-21T16:00:00+00:00",
+            "report_month": null
+          },
+          {
+            "report_id": "87adca6ea47c3b099680212a8fb714a8e52c0141fd43992ef6e3d4f0146cda0f",
+            "actual_cutoff_literal": "2026-11-21T16:00:00+00:00",
+            "report_month": null
+          },
+          {
+            "report_id": "9181512e96c6ad00636a374ff14aa24c3785da8c08a25dfd56ceb357efb9a317",
+            "actual_cutoff_literal": "2026-11-21T16:00:00+00:00",
+            "report_month": null
+          },
+          {
+            "report_id": "b0582691d72042e0d5e921b43a4a535600a1300e6e3a2c730589f005a65941b6",
+            "actual_cutoff_literal": "2026-11-21T16:00:00+00:00",
+            "report_month": null
+          },
+          {
+            "report_id": "ff276ce4612e8d16b64eeb724ebf6dbf68e1b3bdb84c74849e278fc55a624a05",
+            "actual_cutoff_literal": "2026-11-21T16:00:00+00:00",
+            "report_month": null
+          },
+          {
+            "report_id": "06fd02245457f70c3439a3e37ee889516a596c01b1cdb64188d57a483bbe9aaa",
+            "actual_cutoff_literal": "2026-11-21T16:00:00+00:00",
+            "report_month": null
+          },
+          {
+            "report_id": "9fbcfe6cd9c5a790c15a697458f262cd7f45d800d8d6c850630370d65f4f7358",
+            "actual_cutoff_literal": "2026-11-21T16:00:00+00:00",
+            "report_month": null
+          },
+          {
+            "report_id": "cb6d03378f24097a276892f9d1862e9806d8ec7b43d7daf14d694ef7e269f6cc",
+            "actual_cutoff_literal": "2026-11-21T16:00:00+00:00",
+            "report_month": null
+          },
+          {
+            "report_id": "a2c266f9199dd6ee05fde158f413aaa8df551179d6095bd98ae1a5b34b31a2b0",
+            "actual_cutoff_literal": "2026-11-21T16:00:00+00:00",
+            "report_month": null
+          },
+          {
+            "report_id": "f1eeb1a32aa6eeb070b058e33a57792ca82c0edf18b299175d0fb6397a52750a",
+            "actual_cutoff_literal": "2026-11-21T16:00:00+00:00",
+            "report_month": null
+          },
+          {
+            "report_id": "4aa5a52d030a9dd43e838d036da58496514dec8b44e25b8170aa8c0ec20e090f",
+            "actual_cutoff_literal": "2026-11-21T16:00:00+00:00",
+            "report_month": null
+          },
+          {
+            "report_id": "c894b2f8af3a60bc73ffa8bbbf9767241b7597a619646dc9bad64d413198f1c6",
+            "actual_cutoff_literal": "2026-11-21T16:00:00+00:00",
+            "report_month": null
+          },
+          {
+            "report_id": "545166692b1a40fadd53bb91683d7260b7d8e54de7c1d0a7ddbd7f7d54979bad",
+            "actual_cutoff_literal": "2026-11-21T16:00:00+00:00",
+            "report_month": null
+          },
+          {
+            "report_id": "e97902dea8ffe46af2491c12cb53e10a8dc1c6e82aba44eb9fd509e3b300ce92",
+            "actual_cutoff_literal": "2026-11-21T16:00:00+00:00",
+            "report_month": null
+          },
+          {
+            "report_id": "633f9a925b79fd0f00e719b48c881e25c9375ff230735b1909155a12777bc717",
+            "actual_cutoff_literal": "2026-11-21T16:00:00+00:00",
+            "report_month": null
+          },
+          {
+            "report_id": "4ff3bd90325aa0ecd98de0a80407d5cb13162377d25b3e42d3cee3736c64ff3b",
+            "actual_cutoff_literal": "2026-11-21T16:00:00+00:00",
+            "report_month": null
+          },
+          {
+            "report_id": "d5178a4e5c9ee7b0f8c50523944cf2dafe9b2fa7b3adacd7bc2913bc87acefc2",
+            "actual_cutoff_literal": "2026-11-21T16:00:00+00:00",
+            "report_month": null
+          },
+          {
+            "report_id": "739085e70e5f6f17bd0bc9919e91ed9cddd1f6a39a7b1bfd31ce1af91ad4fa4b",
+            "actual_cutoff_literal": "2026-11-21T16:00:00+00:00",
+            "report_month": null
+          }
+        ],
+        "retained_workspace": "<local-synthetic-path>"
+      }
+    },
+    {
+      "case": "target-scale-month",
+      "started_at": "2026-12-11T12:07:46.606344+00:00",
+      "status": "completed",
+      "exit_code": 0,
+      "finished_at": "2026-12-11T12:11:13.779242+00:00",
+      "checks": {
+        "phases": [
+          {
+            "phase": "generation",
+            "samples": 31,
+            "downloads": 31,
+            "budgets": {
+              "cold_interactive_within_budget": false,
+              "warm_30_p95_within_budget": true,
+              "cold_limit_ms": 15000,
+              "warm_limit_ms": 3000
+            },
+            "layout_pass": true,
+            "reading_captures_pass": true
+          },
+          {
+            "phase": "reopen",
+            "samples": 31,
+            "downloads": 31,
+            "budgets": {
+              "cold_interactive_within_budget": true,
+              "warm_30_p95_within_budget": true,
+              "cold_limit_ms": 3000,
+              "warm_limit_ms": 1000
+            },
+            "layout_pass": true,
+            "reading_captures_pass": true
+          }
+        ],
+        "guard_installed_in_benchmark_and_app_processes": true,
+        "network_model_attempts": 0,
+        "actual_generated_scopes": [
+          {
+            "report_id": "6745173fe1b7be8c38561ca7b52aff0cd4a016bf03a0c188106eb5c3ce39a773",
+            "actual_cutoff_literal": "2026-11-30T16:00:00+00:00",
+            "report_month": "2026-11"
+          },
+          {
+            "report_id": "960040102fd139955d952ee7fca3a648beb1a29723d22247ffb8d64e6328211d",
+            "actual_cutoff_literal": "2026-11-30T16:00:00+00:00",
+            "report_month": "2026-11"
+          },
+          {
+            "report_id": "cd66801391c6ecd00a9aae43e11a63d8b63acdeca6ede2cbbbbdfadc5fcb31f9",
+            "actual_cutoff_literal": "2026-11-30T16:00:00+00:00",
+            "report_month": "2026-11"
+          },
+          {
+            "report_id": "43c5eb49e6ab75ec80c7ace0f269717e525357ce62ff4ea58b52c3df841f04b3",
+            "actual_cutoff_literal": "2026-11-30T16:00:00+00:00",
+            "report_month": "2026-11"
+          },
+          {
+            "report_id": "3a5940a11d2a9cfd3b897e13fdc8e50db2c5aeffe0e343fcbcd79a8667aad211",
+            "actual_cutoff_literal": "2026-11-30T16:00:00+00:00",
+            "report_month": "2026-11"
+          },
+          {
+            "report_id": "51e77603158b4f2a286efc5b098397fa8a382fe42e920da496962ecabe7e78c5",
+            "actual_cutoff_literal": "2026-11-30T16:00:00+00:00",
+            "report_month": "2026-11"
+          },
+          {
+            "report_id": "d4b3a9ba2bc63257f4e0e1f803c59ce04308c3e22033e551e3436468568895ac",
+            "actual_cutoff_literal": "2026-11-30T16:00:00+00:00",
+            "report_month": "2026-11"
+          },
+          {
+            "report_id": "ffec7402ab56f594df604c5f5988aa6851af68e0d89fad12bbc32cf301521466",
+            "actual_cutoff_literal": "2026-11-30T16:00:00+00:00",
+            "report_month": "2026-11"
+          },
+          {
+            "report_id": "4532bfb34b17c6563a275b9247bfe71eeee4a53e79c796c563841e8cc54389ee",
+            "actual_cutoff_literal": "2026-11-30T16:00:00+00:00",
+            "report_month": "2026-11"
+          },
+          {
+            "report_id": "6260e65bf648a0685d0eff02e7eb1d59d2a9a18ad94aff050c2122f397077872",
+            "actual_cutoff_literal": "2026-11-30T16:00:00+00:00",
+            "report_month": "2026-11"
+          },
+          {
+            "report_id": "df08b6616ed1eaa66d33a52f49764403e6a0e75109b1c300600c89a452cbe0da",
+            "actual_cutoff_literal": "2026-11-30T16:00:00+00:00",
+            "report_month": "2026-11"
+          },
+          {
+            "report_id": "ec967e65446986335b24189eb05e85d59840ca7550671a17cce97ba418267abd",
+            "actual_cutoff_literal": "2026-11-30T16:00:00+00:00",
+            "report_month": "2026-11"
+          },
+          {
+            "report_id": "0d6ac20f4bed9f6bc37b7cfeecd75b6498172075eb6fa818b6b521fa7dd4e11d",
+            "actual_cutoff_literal": "2026-11-30T16:00:00+00:00",
+            "report_month": "2026-11"
+          },
+          {
+            "report_id": "80319a6ba1ece537e207d35df9b96b12c1b83db723da9d702cd8e8a9105ff7b2",
+            "actual_cutoff_literal": "2026-11-30T16:00:00+00:00",
+            "report_month": "2026-11"
+          },
+          {
+            "report_id": "5c517ce87c75fd699b3d5a51972c508a7e016597dd03f9cd42215c746f52d53f",
+            "actual_cutoff_literal": "2026-11-30T16:00:00+00:00",
+            "report_month": "2026-11"
+          },
+          {
+            "report_id": "09fc995e95f2466c46c8fe2d57b6fca57cc14351eb46cb8c04776322cfb40134",
+            "actual_cutoff_literal": "2026-11-30T16:00:00+00:00",
+            "report_month": "2026-11"
+          },
+          {
+            "report_id": "10370d2454bbd871c9e18aba601f50f21c9b52a1212f983dd8f026adbe1be5e9",
+            "actual_cutoff_literal": "2026-11-30T16:00:00+00:00",
+            "report_month": "2026-11"
+          },
+          {
+            "report_id": "c0b695b5b704c7533dfc4df25a51012e93da85d805182381f3b8d3292223110b",
+            "actual_cutoff_literal": "2026-11-30T16:00:00+00:00",
+            "report_month": "2026-11"
+          },
+          {
+            "report_id": "c2fb18e0cb47a67c7453aa7fd09f73b2979523beceddd4726f8b71492cf2a4a1",
+            "actual_cutoff_literal": "2026-11-30T16:00:00+00:00",
+            "report_month": "2026-11"
+          },
+          {
+            "report_id": "3222fcafebae7873dc7dd91ce8aa91099b47af8e40ac21c1b04020693b07624e",
+            "actual_cutoff_literal": "2026-11-30T16:00:00+00:00",
+            "report_month": "2026-11"
+          },
+          {
+            "report_id": "a8ef27b1f843ae960a3421e62ef57473ec617ea06f7f48ff4135b3e4e2e830ba",
+            "actual_cutoff_literal": "2026-11-30T16:00:00+00:00",
+            "report_month": "2026-11"
+          },
+          {
+            "report_id": "05bb5dca2f1d5aab9cd15337e3a6dba8830f5621ea2f507a318cd2bdb2422a58",
+            "actual_cutoff_literal": "2026-11-30T16:00:00+00:00",
+            "report_month": "2026-11"
+          },
+          {
+            "report_id": "909111712abd30c70a6b9b966f81420b6aabc1a30cfa01d993089e0ed8c0f747",
+            "actual_cutoff_literal": "2026-11-30T16:00:00+00:00",
+            "report_month": "2026-11"
+          },
+          {
+            "report_id": "8486e1ffb7fed76fb0cb2085f2a853360ce87451153ecf76d8c6d814b58af7d2",
+            "actual_cutoff_literal": "2026-11-30T16:00:00+00:00",
+            "report_month": "2026-11"
+          },
+          {
+            "report_id": "9a53816641491b89f58d42b07ae6ac98f4e8a3901bfbf58f932229201c14cd1d",
+            "actual_cutoff_literal": "2026-11-30T16:00:00+00:00",
+            "report_month": "2026-11"
+          },
+          {
+            "report_id": "63a7c7bf2b72dee1d52e08c4591a648165b5c0bc7f6a7be05c6cfdea7658bb68",
+            "actual_cutoff_literal": "2026-11-30T16:00:00+00:00",
+            "report_month": "2026-11"
+          },
+          {
+            "report_id": "78cb12a2bb58ffd7169be6cd099d55f1dc3e8b5e87685b01f260e0df5b3407df",
+            "actual_cutoff_literal": "2026-11-30T16:00:00+00:00",
+            "report_month": "2026-11"
+          },
+          {
+            "report_id": "359383c86af8dd1aef913a405789a334904f9b95b10d962c8a48784e427408ec",
+            "actual_cutoff_literal": "2026-11-30T16:00:00+00:00",
+            "report_month": "2026-11"
+          },
+          {
+            "report_id": "f614d3e7922ec29aeac280f650ba9f9e2e6960653d281f54cb3ed223f7c3a9ac",
+            "actual_cutoff_literal": "2026-11-30T16:00:00+00:00",
+            "report_month": "2026-11"
+          },
+          {
+            "report_id": "cb5ca802bcd77c7ec6fdad71df6bf4e1b86ae426687f087668da7ad71a6b6c83",
+            "actual_cutoff_literal": "2026-11-30T16:00:00+00:00",
+            "report_month": "2026-11"
+          },
+          {
+            "report_id": "e27f825dfde82566b318bdfea6b41e96ff406124a540eac12832fd1d496690bc",
+            "actual_cutoff_literal": "2026-11-30T16:00:00+00:00",
+            "report_month": "2026-11"
+          }
+        ],
+        "retained_workspace": "<local-synthetic-path>"
+      }
+    }
+  ],
+  "post_measurement_full_audit_complete": false,
+  "pytest_run_by_this_driver": false,
+  "new_real_model_calls": 0,
+  "finished_at": "2026-12-11T12:11:14.804052+00:00",
+  "all_three_drivers_completed": true,
+  "ledger_sha256_after": "37d0e09c79c2f534759376601ff89d21cb2960236d774618eb73e33ae63daaca",
+  "full_acceptance_complete": false
+}

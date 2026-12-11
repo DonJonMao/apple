@@ -1,0 +1,149 @@
+{
+  "synthetic_only": true,
+  "platform": "Linux-5.15.0-25-generic-aarch64-with-glibc2.35",
+  "logical_cpu": 192,
+  "effective_cpu_affinity": [
+    84,
+    85,
+    86,
+    87,
+    88,
+    89
+  ],
+  "driver_source_sha256_before": "e88b435216e79ffee291916172456029e2a6d6c61870f16a792869764e94b363",
+  "concurrent_load": "Three complete cases serially, one benchmark process per case; each benchmark starts separate generation and reopen app processes. No profile/native experiment/pytest/other product benchmark may overlap. Existing model service and ordinary shared-host load remain disclosed.",
+  "source_root": "<local-synthetic-path>",
+  "initial_host_load": [
+    12.61181640625,
+    15.0224609375,
+    16.736328125
+  ],
+  "period": "week",
+  "physical_safari": "not tested",
+  "report_product": "joint-period-report-4.15.0",
+  "os_cache_cleared": false,
+  "download_operation_interval_ms": 1100,
+  "render_observation_timeout_ms": 300000,
+  "smoke_driver_trial_only": false,
+  "clock": "actual DOM generate/open click to new frozen report identity, main finding, real chart and interactive UI",
+  "phases": [
+    {
+      "phase": "generation",
+      "complete": true,
+      "warm": {
+        "n": 30,
+        "quantile_method": "nearest-rank",
+        "first_fact_ms": {
+          "p50": 1175.900001525879,
+          "p95": 1246.099998474121
+        },
+        "facts_and_trend_ms": {
+          "p50": 1181.599998474121,
+          "p95": 1254.1000061035156
+        },
+        "interactive_ms": {
+          "p50": 1188.1999969482422,
+          "p95": 1257.900001525879
+        }
+      },
+      "budgets": {
+        "cold_interactive_within_budget": true,
+        "warm_30_p95_within_budget": true,
+        "cold_limit_ms": 15000,
+        "warm_limit_ms": 3000
+      },
+      "download": {
+        "cold_sample_count": 1,
+        "warm_sample_count": 30,
+        "report_id": "739085e70e5f6f17bd0bc9919e91ed9cddd1f6a39a7b1bfd31ce1af91ad4fa4b",
+        "bytes": 93692,
+        "sha256": "9b0b09b85edeb22b84d6886852a092c6d19ce56ee117c6e7dccba143d4b075be",
+        "timing": "actual download click through save_as completion; byte/SHA verification outside download timer; independent of report latency",
+        "body_artifact": "generation-report.md",
+        "budget": "none specified",
+        "operation_interval_ms": 1100,
+        "interval_outside_timing": true,
+        "sample_count": 31,
+        "cold_seconds": 0.05338897556066513,
+        "warm": {
+          "n": 30,
+          "p50_seconds": 0.031711921095848083,
+          "p95_seconds": 0.0468117892742157,
+          "quantile_method": "nearest-rank"
+        }
+      },
+      "layout_pass": true,
+      "reading_captures_pass": true,
+      "existing_frozen_reports_unchanged": true
+    },
+    {
+      "phase": "reopen",
+      "complete": true,
+      "warm": {
+        "n": 30,
+        "quantile_method": "nearest-rank",
+        "first_fact_ms": {
+          "p50": 564.1999969482422,
+          "p95": 614.3000030517578
+        },
+        "facts_and_trend_ms": {
+          "p50": 567.7999954223633,
+          "p95": 618.3000030517578
+        },
+        "interactive_ms": {
+          "p50": 571.0999984741211,
+          "p95": 625.1999969482422
+        }
+      },
+      "budgets": {
+        "cold_interactive_within_budget": true,
+        "warm_30_p95_within_budget": true,
+        "cold_limit_ms": 3000,
+        "warm_limit_ms": 1000
+      },
+      "download": {
+        "cold_sample_count": 1,
+        "warm_sample_count": 30,
+        "report_id": "739085e70e5f6f17bd0bc9919e91ed9cddd1f6a39a7b1bfd31ce1af91ad4fa4b",
+        "bytes": 93692,
+        "sha256": "9b0b09b85edeb22b84d6886852a092c6d19ce56ee117c6e7dccba143d4b075be",
+        "timing": "actual download click through save_as completion; byte/SHA verification outside download timer; independent of report latency",
+        "body_artifact": "reopen-report.md",
+        "budget": "none specified",
+        "operation_interval_ms": 1100,
+        "interval_outside_timing": true,
+        "sample_count": 31,
+        "cold_seconds": 0.061413392424583435,
+        "warm": {
+          "n": 30,
+          "p50_seconds": 0.03921660780906677,
+          "p95_seconds": 0.04087092727422714,
+          "quantile_method": "nearest-rank"
+        }
+      },
+      "layout_pass": true,
+      "reading_captures_pass": true,
+      "existing_frozen_reports_unchanged": true
+    }
+  ],
+  "retained_synthetic_workspace": "<local-synthetic-path>",
+  "counts": {
+    "health_sample_count": 11680,
+    "training_set_count": 1672,
+    "full_report_count_before": 0
+  },
+  "original_reports_unchanged": true,
+  "source_changed": false,
+  "driver_source_sha256_after": "e88b435216e79ffee291916172456029e2a6d6c61870f16a792869764e94b363",
+  "driver_source_stable": true,
+  "measured_source_changed": false,
+  "measured_source_differences": [],
+  "validation_tools_or_tests_changed": false,
+  "product_source_stable": true,
+  "complete": true,
+  "final_host_load": [
+    19.615234375,
+    16.54931640625,
+    16.8779296875
+  ]
+}
