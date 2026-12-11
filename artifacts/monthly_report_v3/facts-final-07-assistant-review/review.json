@@ -1,0 +1,487 @@
+{
+  "synthetic_only": true,
+  "reviewer": "/root/probe01_review",
+  "reviewer_kind": "independent_assistant_fact_review_not_human_or_professional",
+  "reviewed_at": "2026-12-11T09:52:31.214662+00:00",
+  "source_run": "facts-final-07",
+  "code_commit_at_generation": "e9d7bbe6ac781f163ff5e55692e902f263e9f7a5",
+  "source_tree_sha256_at_generation": "82965eec550c39fc251eb1c09e27988fdebe4234570fccf99b309d693ce7ea76",
+  "source_identity_checked": true,
+  "summary": {
+    "cases_reviewed": 9,
+    "passed_facts_in_declared_scope": 9,
+    "raw_training_originals_checked": 216,
+    "visible_SQL_body_originals_checked": 164,
+    "critical_table_rows_checked": 162,
+    "action_baselines_checked": 17,
+    "actual_model_calls": 0,
+    "model_success_claimed": false,
+    "all9_full_Markdown_byte_identical_to_06": true,
+    "all9_fixtures_byte_identical_to_06": true,
+    "full_JSON_files_identical": false,
+    "old_and_new_sleep_revision_rehashes": 288,
+    "all_changed_sleep_sources_only_created_at": true,
+    "original_files_unchanged": true,
+    "independent_body_pair_visibility_baseline_checks": 469,
+    "independent_body_pair_visibility_baseline_failures": 0
+  },
+  "cases": [
+    {
+      "case": "M01-1",
+      "pass_in_declared_fact_scope": true,
+      "actual_model_calls": 0,
+      "model_reason": "model_not_requested",
+      "complete_markdown_byte_identical_to_06": true,
+      "fixture_byte_identical_to_06": true,
+      "full_JSON_identity_claimed": false,
+      "raw_training_originals_checked": 24,
+      "visible_SQL_body_originals_checked": 8,
+      "critical_table_rows_checked": 18,
+      "action_baselines_checked": 2,
+      "observation_values": {
+        "psa.ex.dumbbell_incline_press": [
+          8.0,
+          9.0,
+          10.0,
+          12.0,
+          10.0,
+          8.0
+        ],
+        "psa.ex.barbell_bench_press": [
+          8.0,
+          9.0,
+          10.0,
+          12.0,
+          10.0,
+          8.0
+        ],
+        "psa.ex.cable_chest_fly": [
+          12.0,
+          12.0,
+          12.0,
+          12.0,
+          12.0,
+          12.0
+        ]
+      },
+      "semantics": "两推举8,9,10,12,10,8；月内先升后降，末段12→10→8；期末8→8未误写整月下降/平台/恢复；十月仅2条8次参照。",
+      "failures": [],
+      "unclassified_content_differences": [],
+      "new_hashes": {
+        "synthetic.sqlite3": "50f3fd103b1139ad1205dd4b47cb35ae4cd867b2abf10e01975c9a3c6a923a6d",
+        "fixture.json": "07e0f95a7a1a5d48b5285e361e653b5c1db684f276b841bc48f2a5a8b6907725",
+        "month.md": "daf20c9e75bbf2add933d797475e25dc893c52d53b76df24aa6dfb98c9be0ba8",
+        "report.json": "8e3b25c362904b3070965c7c9f43f5be0af34802a189c14e7c3ae6c54ed69911",
+        "judgment.json": "8a5d5fe221a94e10a9391d42dffa7ae11f38c180140e05b970de27dbe851ab85",
+        "receipt.json": "337be1fb849ae0e7242a4f2bbd5f560f38c8106d6f1c11e12d366c2aa5898a56"
+      }
+    },
+    {
+      "case": "M02-1",
+      "pass_in_declared_fact_scope": true,
+      "actual_model_calls": 0,
+      "model_reason": "model_not_requested",
+      "complete_markdown_byte_identical_to_06": true,
+      "fixture_byte_identical_to_06": true,
+      "full_JSON_identity_claimed": false,
+      "raw_training_originals_checked": 24,
+      "visible_SQL_body_originals_checked": 8,
+      "critical_table_rows_checked": 18,
+      "action_baselines_checked": 2,
+      "observation_values": {
+        "psa.ex.dumbbell_incline_press": [
+          8.0,
+          9.0,
+          10.0,
+          12.0,
+          10.0,
+          8.0
+        ],
+        "psa.ex.barbell_bench_press": [
+          8.0,
+          9.0,
+          10.0,
+          12.0,
+          10.0,
+          8.0
+        ],
+        "psa.ex.cable_chest_fly": [
+          12.0,
+          12.0,
+          12.0,
+          12.0,
+          12.0,
+          12.0
+        ]
+      },
+      "semantics": "与M01排列不同但训练事实与完整MD一致。",
+      "failures": [],
+      "unclassified_content_differences": [],
+      "new_hashes": {
+        "synthetic.sqlite3": "0bb0a606ad852ac760aa935886776586b4bfe1c68defa616c3ce8ddb583b5fc4",
+        "fixture.json": "84ccb7eacd93c837046ce994007fedda07b401a7ed1e7cb5da26553bb4c12851",
+        "month.md": "daf20c9e75bbf2add933d797475e25dc893c52d53b76df24aa6dfb98c9be0ba8",
+        "report.json": "710dcba998ec1f2e16f13ca8d7cb623152e34151c41e82f67201dbb50c993011",
+        "judgment.json": "60e44d2d9c180cb2208b77b78d9eccd490d07ffec1f818c8cd75f5ab166f14e8",
+        "receipt.json": "78c5a8beed4210fff1d230dccc4dad7ab677b3710d6c667ae492926c287e4b12"
+      }
+    },
+    {
+      "case": "M03-1",
+      "pass_in_declared_fact_scope": true,
+      "actual_model_calls": 0,
+      "model_reason": "model_not_requested",
+      "complete_markdown_byte_identical_to_06": true,
+      "fixture_byte_identical_to_06": true,
+      "full_JSON_identity_claimed": false,
+      "raw_training_originals_checked": 24,
+      "visible_SQL_body_originals_checked": 8,
+      "critical_table_rows_checked": 18,
+      "action_baselines_checked": 2,
+      "observation_values": {
+        "psa.ex.dumbbell_incline_press": [
+          13.0,
+          12.0,
+          11.0,
+          10.0,
+          9.0,
+          8.0
+        ],
+        "psa.ex.barbell_bench_press": [
+          13.0,
+          12.0,
+          11.0,
+          10.0,
+          9.0,
+          8.0
+        ],
+        "psa.ex.cable_chest_fly": [
+          12.0,
+          12.0,
+          12.0,
+          12.0,
+          12.0,
+          12.0
+        ]
+      },
+      "semantics": "两推举13,12,11,10,9,8，逐次下降，与M01转折不同。",
+      "failures": [],
+      "unclassified_content_differences": [],
+      "new_hashes": {
+        "synthetic.sqlite3": "6bf392cdcf763542cb01488cf3b88f9c83517a46ac85063df88946d86d91a98e",
+        "fixture.json": "9e34a126d6f7146c1c7ca994448de0d12256382672c315c62af7de11a87d8e82",
+        "month.md": "a01cdfea1abcb0d9fcccf2630e28262a2c0c637b782815254c673d266aa6c06d",
+        "report.json": "854cf06abc579349395c0d8c705a7e60f136746e5c873361aa7d770679771ee8",
+        "judgment.json": "c185b7f0909fc71eccef9a4834eea557fbaa38a27a4efb07d0ba46d2e5dedb26",
+        "receipt.json": "59cab881244b121150d796c7f05ee87b28c489f3eaffea2bdf60d066bb72fd44"
+      }
+    },
+    {
+      "case": "M04-1",
+      "pass_in_declared_fact_scope": true,
+      "actual_model_calls": 0,
+      "model_reason": "model_not_requested",
+      "complete_markdown_byte_identical_to_06": true,
+      "fixture_byte_identical_to_06": true,
+      "full_JSON_identity_claimed": false,
+      "raw_training_originals_checked": 24,
+      "visible_SQL_body_originals_checked": 8,
+      "critical_table_rows_checked": 18,
+      "action_baselines_checked": 2,
+      "observation_values": {
+        "psa.ex.dumbbell_incline_press": [
+          12.0,
+          11.0,
+          10.0,
+          10.0,
+          9.0,
+          8.0
+        ],
+        "psa.ex.barbell_bench_press": [
+          8.0,
+          9.0,
+          10.0,
+          10.0,
+          11.0,
+          12.0
+        ],
+        "psa.ex.cable_chest_fly": [
+          12.0,
+          12.0,
+          12.0,
+          12.0,
+          12.0,
+          12.0
+        ]
+      },
+      "semantics": "卧推8→12，上斜12→8，相反方向分别表达；两者中位数10不能相消为稳定；最近基线分别12和8。",
+      "failures": [],
+      "unclassified_content_differences": [],
+      "new_hashes": {
+        "synthetic.sqlite3": "49a3e029c9730c4a53e4f72259e3b47dd4a3f0858a862425e480f3b1290451f4",
+        "fixture.json": "c1442f1ac8f5c49ffce3876df8084cf421e6096d100108709faf53284b2f7260",
+        "month.md": "78cd7f6c82605937104bbf9d08c728a885fff220acd050c81d1c996464f9135c",
+        "report.json": "459e71da1365d2900b828bb9fd33ab78c612fdcf0c8756f919957d72bd18d1a0",
+        "judgment.json": "a11374b6b9fcfa8415018e001396c449ba4f506fabe929a129b8c56134c7f7fb",
+        "receipt.json": "fa99d354663dfae5d489ba0bdf415926c46144232aebad7e164242efb8fa698b"
+      }
+    },
+    {
+      "case": "M05-1",
+      "pass_in_declared_fact_scope": true,
+      "actual_model_calls": 0,
+      "model_reason": "model_not_requested",
+      "complete_markdown_byte_identical_to_06": true,
+      "fixture_byte_identical_to_06": true,
+      "full_JSON_identity_claimed": false,
+      "raw_training_originals_checked": 24,
+      "visible_SQL_body_originals_checked": 8,
+      "critical_table_rows_checked": 18,
+      "action_baselines_checked": 2,
+      "observation_values": {
+        "psa.ex.dumbbell_incline_press": [
+          12.0,
+          11.0,
+          10.0,
+          10.0,
+          9.0,
+          8.0
+        ],
+        "psa.ex.barbell_bench_press": [
+          8.0,
+          9.0,
+          10.0,
+          10.0,
+          11.0,
+          12.0
+        ],
+        "psa.ex.cable_chest_fly": [
+          12.0,
+          12.0,
+          12.0,
+          12.0,
+          12.0,
+          12.0
+        ]
+      },
+      "semantics": "与M04排列不同但训练事实与完整MD一致。",
+      "failures": [],
+      "unclassified_content_differences": [],
+      "new_hashes": {
+        "synthetic.sqlite3": "a01fb816c06892640d575c9c2715dad55934df83f010ddeba5a97fe6f262b27d",
+        "fixture.json": "33da0a591b5469ade01ca0da53b0a6ed1ccb0987e7a44e464582a12634478447",
+        "month.md": "78cd7f6c82605937104bbf9d08c728a885fff220acd050c81d1c996464f9135c",
+        "report.json": "12a9ae11441bdc35a533a348fb718c3f90ed63b55f5c7708a0817e9bebc529af",
+        "judgment.json": "0965d50b0111d3ed13e4fa1a57550f43bbce096c143d581a539b094ffbeb0e90",
+        "receipt.json": "bf89dcc0ac73166ce90965687f7191c8a9ff41f4280898b8d38e866431e0d5e8"
+      }
+    },
+    {
+      "case": "M06-1",
+      "pass_in_declared_fact_scope": true,
+      "actual_model_calls": 0,
+      "model_reason": "model_not_requested",
+      "complete_markdown_byte_identical_to_06": true,
+      "fixture_byte_identical_to_06": true,
+      "full_JSON_identity_claimed": false,
+      "raw_training_originals_checked": 24,
+      "visible_SQL_body_originals_checked": 8,
+      "critical_table_rows_checked": 18,
+      "action_baselines_checked": 1,
+      "observation_values": {
+        "psa.ex.dumbbell_incline_press": [
+          12.0,
+          12.0,
+          12.0,
+          12.0,
+          9.0,
+          8.0
+        ],
+        "psa.ex.barbell_bench_press": [
+          9.0,
+          9.0,
+          9.0,
+          9.0,
+          9.0,
+          9.0
+        ],
+        "psa.ex.cable_chest_fly": [
+          12.0,
+          12.0,
+          12.0,
+          12.0,
+          12.0,
+          12.0
+        ]
+      },
+      "semantics": "卧推全9；上斜12,12,12,12,9,8；11月21/25日上斜排至夹胸后。仅1项上斜优先行动，最近8与早期12分别保留，未认定顺序因果或强制追平。",
+      "failures": [],
+      "unclassified_content_differences": [],
+      "new_hashes": {
+        "synthetic.sqlite3": "40278da7ddfc35c8861ee5616eb4ee1c22026b97993cc505b2d7b67a36b11556",
+        "fixture.json": "7dc78f4322376d818712ac89f5efe7db1e3ec99b9ed80fbca225a6038d4c8540",
+        "month.md": "98b6651ce36a3868f396b184edd8e1a1e1e92265644017a0391e429ccaebabb3",
+        "report.json": "a310aed2eb994fcf38b7808d1ff467fd0ad02fbea84612eebc8b4ab586b1359e",
+        "judgment.json": "b4d37226a95bcbb3eeb92f2aa0381816ff2745a5c42f013b97ec80b89c4d9f18",
+        "receipt.json": "6e9e9d5b57de06d4f6612e9e4c0e72223d0b9026fccd2eaef480b45f60f3e988"
+      }
+    },
+    {
+      "case": "M07-1",
+      "pass_in_declared_fact_scope": true,
+      "actual_model_calls": 0,
+      "model_reason": "model_not_requested",
+      "complete_markdown_byte_identical_to_06": true,
+      "fixture_byte_identical_to_06": true,
+      "full_JSON_identity_claimed": false,
+      "raw_training_originals_checked": 24,
+      "visible_SQL_body_originals_checked": 0,
+      "critical_table_rows_checked": 18,
+      "action_baselines_checked": 2,
+      "observation_values": {
+        "psa.ex.dumbbell_incline_press": [
+          8.0,
+          9.0,
+          10.0,
+          12.0,
+          10.0,
+          8.0
+        ],
+        "psa.ex.barbell_bench_press": [
+          8.0,
+          9.0,
+          10.0,
+          12.0,
+          10.0,
+          8.0
+        ],
+        "psa.ex.cable_chest_fly": [
+          12.0,
+          12.0,
+          12.0,
+          12.0,
+          12.0,
+          12.0
+        ]
+      },
+      "semantics": "训练保留；练前身体配对缺失未按正常处理。",
+      "failures": [],
+      "unclassified_content_differences": [],
+      "new_hashes": {
+        "synthetic.sqlite3": "bfa246c3720c0b30f5b499ba3b725734a274830a6a7648df336fea0f28e38907",
+        "fixture.json": "f52d6e53c20b05e4e488342885c0c3f27483ab2937b7db6e44d5613d2ecf1d07",
+        "month.md": "93f65b6bc06d996c6871a69c07fbaf441813a8ba21001c1139c6184aebd5fac0",
+        "report.json": "2ca7836a26c6c982c5862127f7c0254ae7bc70a584ee3203e198c4252280b723",
+        "judgment.json": "13cfe11b8ef641d432fe3f8970ff811f29461c664f8bcc06549511a547f3de4c",
+        "receipt.json": "a7675a1a419f7139e57fbdedb8dbdf83030eb392d225a4c4167dfd8f03037034"
+      }
+    },
+    {
+      "case": "M08-1",
+      "pass_in_declared_fact_scope": true,
+      "actual_model_calls": 0,
+      "model_reason": "model_not_requested",
+      "complete_markdown_byte_identical_to_06": true,
+      "fixture_byte_identical_to_06": true,
+      "full_JSON_identity_claimed": false,
+      "raw_training_originals_checked": 24,
+      "visible_SQL_body_originals_checked": 58,
+      "critical_table_rows_checked": 18,
+      "action_baselines_checked": 2,
+      "observation_values": {
+        "psa.ex.dumbbell_incline_press": [
+          8.0,
+          9.0,
+          10.0,
+          12.0,
+          10.0,
+          8.0
+        ],
+        "psa.ex.barbell_bench_press": [
+          8.0,
+          9.0,
+          10.0,
+          12.0,
+          10.0,
+          8.0
+        ],
+        "psa.ex.cable_chest_fly": [
+          12.0,
+          12.0,
+          12.0,
+          12.0,
+          12.0,
+          12.0
+        ]
+      },
+      "semantics": "两推举末段回落伴RHR60→68→70，保留11月16日59→60而10→12反例；个人此前48/52日、中位数60，仅共同变化不定因果。",
+      "failures": [],
+      "unclassified_content_differences": [],
+      "new_hashes": {
+        "synthetic.sqlite3": "41036e5a62278463b1bd7bc8ba2b69137f346cfb0489458f1e3ee45f0ce0b93b",
+        "fixture.json": "2f60de70aad74beb29bbe71870f33b883a2b68dbcdc7e8a526c890814ceca4f2",
+        "month.md": "196b8e3736422680a20bd5f9aca79036ab26fffc51835bb956a6203a65f8cdf6",
+        "report.json": "5cb557de8a1641bdde324b783f52b1b06ee47862b1d2579319e8643f87817923",
+        "judgment.json": "13296d44c79a05517a532ef319383b1589b76808ce265b01b8da2854c0fec132",
+        "receipt.json": "bdbec9c3f57428f2386163a6f5fdbc0d987adcf8adb20d8479a974c2a3685163"
+      }
+    },
+    {
+      "case": "M09-1",
+      "pass_in_declared_fact_scope": true,
+      "actual_model_calls": 0,
+      "model_reason": "model_not_requested",
+      "complete_markdown_byte_identical_to_06": true,
+      "fixture_byte_identical_to_06": true,
+      "full_JSON_identity_claimed": false,
+      "raw_training_originals_checked": 24,
+      "visible_SQL_body_originals_checked": 58,
+      "critical_table_rows_checked": 18,
+      "action_baselines_checked": 2,
+      "observation_values": {
+        "psa.ex.dumbbell_incline_press": [
+          8.0,
+          9.0,
+          10.0,
+          12.0,
+          10.0,
+          8.0
+        ],
+        "psa.ex.barbell_bench_press": [
+          8.0,
+          9.0,
+          10.0,
+          12.0,
+          10.0,
+          8.0
+        ],
+        "psa.ex.cable_chest_fly": [
+          12.0,
+          12.0,
+          12.0,
+          12.0,
+          12.0,
+          12.0
+        ]
+      },
+      "semantics": "11月10日RHR60→70而次数9→10，其后两次回落RHR均60；不支持直接以RHR解释，仍未排除其他身体因素。",
+      "failures": [],
+      "unclassified_content_differences": [],
+      "new_hashes": {
+        "synthetic.sqlite3": "a1d3c1e5dd36e1cee8ac0416a40d9871ae75c3ea2fb5a950179db7c1c77b2a02",
+        "fixture.json": "77610ceb3948924744cc5cbc1609fcb48aae3969e6821feca9d032479be819c4",
+        "month.md": "e46a9beb69fc039037feaa274f9e17623f1c549b2874b5892d21907a4e5220c9",
+        "report.json": "9b1c98fe3571ebd5511c20ce6d2ed5cf984c926b99dcf2261499baf24b28dc48",
+        "judgment.json": "84136c358620c7562c758804cbd7f0a5351edc3208dc33f2dc3577308e3632d1",
+        "receipt.json": "8d2e3f8d9524e958d1405ec1bb911ec1b09b58bb4e705a201100ce7a6ea8cfda"
+      }
+    }
+  ],
+  "reviewer_model_or_HTTP_calls": 0,
+  "reviewer_product_test_performance_runs": 0,
+  "limits": "仅冻结事实审核；零模型报告不是Prompt2.7.1真实模型成功证据。",
+  "hash_method_precision": "睡眠revision哈希输入为source_revision重建的可见原行，包含原payload、修订可见时间、来源及record_kind/id/event投影；不是未经投影的health_sample底层表行。",
+  "reviewer_initial_script_corrections": [
+    "首次facts辅助脚本遇到M07 sleep=null而终止；将缺失按空迭代处理，未生成产品或请求网络，原件未变；最终独立配对检查确认M07缺失分母5而非正常。"
+  ]
+}

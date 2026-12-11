@@ -1,0 +1,7 @@
+# 请求内事件解码与问题资料库复用
+
+仅改训练service、问题资料producer及period_report的问题调用块，不改变输入、证据或发布标准。既有整查询cache之外新增完整原row/mode/user/repo范围的纯解码memo；显式事务仍每次重新查SQL，回滚后的不同原row不会错用结果。默认返回继续隔离复制，仅既有private只读路径共享。
+
+两问题producer在同一报告内沿用一个lazy Workbench，正常case全库excluded tally从两次降为一次，检索审计没有减少；每次仍执行既有来源/权限/claim即时检查。根路径不同或数据库inode替换不复用旧连接。
+
+76项目标和相邻回归通过，Ruff及本组diff检查通过。初轮21/22中外部测试连接缺既有SQLite函数的失败原记录保留，修正测试连接初始化，未放宽断言。诊断计数见receipt，不能把小夹具计数当成冷耗时或15秒达标证据。未运行新worker、浏览器、profile或模型。

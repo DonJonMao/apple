@@ -1,0 +1,65 @@
+{
+  "identity": "offline_staged_probe_and_conditional_formal4_tool_support_no_real_authorization",
+  "created_at": "2026-12-11T09:29:54.396687+00:00",
+  "source_files_frozen": true,
+  "files_sha256": {
+    "tools/monthly_report_v3_acceptance.py": "5df4e5a7fdf1da3f84688caed2e7f86ac6c7dd2a4d64e7c41bf8e579a0236eac",
+    "tools/monthly_report_v3_real_browser.py": "7a02a033a5e5a0396597f2803b9e74062b3a04319e8b35020a5ae52460aa5a60",
+    "tests/training/test_monthly_report_v3_acceptance.py": "8c2ac36f4f8edba60f270883fe5b102e28f87f1cbbf5d57ac57fb5840dbe568c",
+    "tests/training/test_monthly_report_v3_real_browser.py": "7148d317ac6826b9da76b4231eacf3b7adb90994e365de3fdd19fa1328fa657a"
+  },
+  "validation": {
+    "pytest_passed": 155,
+    "pytest_failed": 0,
+    "seconds": 8.33,
+    "test_modules": {
+      "tests.training.test_monthly_report_v3_acceptance": 44,
+      "tests.training.test_monthly_report_v3_real_browser": 17,
+      "tests.integration.test_monthly_report_v3_fixture": 3,
+      "tests.unit.test_muscle_judgment_model": 91
+    },
+    "ruff": "passed",
+    "prior_target_run_passed": 59
+  },
+  "scope": {
+    "actual_v2_authorization_created": false,
+    "actual_reservations_added": 0,
+    "actual_model_calls": 0,
+    "default_legacy_diagnostic_limit": 12,
+    "default_formal_batches": [
+      1,
+      2
+    ],
+    "existing_batch3_authorization_preserved": true,
+    "fixed_extra_probe_reports": 1,
+    "conditional_formal_batch": 4,
+    "conditional_formal_reports": 18,
+    "maximum_new_reports": 19,
+    "maximum_new_calls": 38,
+    "shared_report_seconds": 120,
+    "maximum_repairs": 1
+  },
+  "actual_ledger_read_only_observation": {
+    "sha256": "868f0a1fde54e6d26b2391e184f704a78e02630284223346fd82b3f43ed052c9",
+    "counts": {
+      "diagnostic": 12,
+      "formal": 54
+    },
+    "contains_new_probe": false,
+    "contains_conditional_formal4": false
+  },
+  "notes": [
+    "Only actual new user consent may cause an operator to create a real v2 receipt. A file does not itself grant consent.",
+    "All test authorizations and reservations were in pytest temporary directories using controlled or injected execution.",
+    "The probe and formal4 modes are fixed exceptions in the original ledger; unknown modes fail and old caps remain unchanged.",
+    "Probe originals are frozen once in the ledger after termination; all failed attempts remain included.",
+    "Formal4 requires same source, driver, fixture, model configuration and public-source content plus frozen evidence and independent complete assistant review.",
+    "Formal4 reserves the entire original matrix once and consumes its first entry via real UI; UI failure cannot fall back to a service retry.",
+    "No real backend or model success is established by this software work."
+  ],
+  "logs_sha256": {
+    ".local/monthly-report-v3/formal-03-review-part-a/staged-budget-final-01.log": "cfc6b24574d0929ac42bef302e1c79cf3e2227292b23e28eb367dbfd43af25bf",
+    ".local/monthly-report-v3/formal-03-review-part-a/staged-budget-final-01.xml": "109db76a867d2c5302c0ab17eb04a25e4a37b042556bf2780876c783ce5aab46",
+    ".local/monthly-report-v3/formal-03-review-part-a/staged-budget-ruff-final-01.log": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+  }
+}

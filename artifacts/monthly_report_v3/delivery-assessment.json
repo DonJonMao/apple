@@ -2,47 +2,69 @@
   "specified_month_and_time_identity": {
     "status": "passed_software",
     "evidence": [
-      "facts-final-05/M01-1/fixture.json",
-      "pytest-full-04/summary.json"
+      "facts-final-06/M01-1/fixture.json",
+      "pytest-full-07/summary.json",
+      "tested-code-e9d7bbe.json",
+      "facts-final-07/manifest.json",
+      "facts-final-07-assistant-review/review.json"
     ],
-    "note": "Complete month, cutoff, coverage and issuance time remain distinct."
+    "note": "Complete month, cutoff, coverage and issuance remain distinct. Latest nine-case fact run was generated at b1eef16/source9ad5fa6b; current e9d7bbe passed3789 exact nodes and preserves complete target-worker facts separately. Current e9d7bbe facts07 independently checked9 cases,216 sets,164 body originals,162 key rows,17 action baselines and469 paired-body/reference checks. All9 Markdown/fixtures byte-match06; full JSON metadata/revision-derived differences retained path by path.0 model calls in this facts batch."
   },
   "complete_fact_sequence_and_scope": {
     "status": "passed_software",
     "evidence": [
-      "facts-final-05-assistant-review.json",
-      "pytest-full-04/summary.json"
+      "facts-final-06-assistant-review/review.json",
+      "facts-final-06-assistant-review/byte-comparison.json",
+      "facts-final-06-assistant-review/provenance-link-check.json",
+      "pytest-full-07/summary.json",
+      "candidate-worker-02/receipt.json",
+      "facts-final-07/manifest.json",
+      "facts-final-07-assistant-review/review.json"
     ],
-    "note": "Nine generated variants and 216 exact raw set references checked; projection limits do not truncate facts."
+    "note": "Nine frozen facts at b1eef16:216 raw training references,164 visible body originals,162 critical table rows and17 action baselines independently checked. All nine Markdown/fixture bytes match05; full JSON differs only in independently classified metadata/source revisions and derived identities. Current worker preserves complete multi fields and Markdown bytes against08; not a new e9d7bbe nine-case generation. Current e9d7bbe facts07 independently checked9 cases,216 sets,164 body originals,162 key rows,17 action baselines and469 paired-body/reference checks. All9 Markdown/fixtures byte-match06; full JSON metadata/revision-derived differences retained path by path.0 model calls in this facts batch."
   },
   "core_turning_report": {
-    "status": "passed_fact_report_current_model_pending",
+    "status": "passed_prompt271_M01_probe_only_full_current_matrix_unverified",
     "evidence": [
       "baseline/month.md",
-      "facts-final-05/M01-1/month.md",
-      "formal-02/M01-1/month.md"
+      "facts-final-06/M01-1/month.md",
+      "facts-final-06-assistant-review/review.json",
+      "formal-02/M01-1/month.md",
+      "formal-03/M01-1/month.md",
+      "formal-03-semantic-review.json",
+      "schema-271-software-review-01/export-receipt.json",
+      "compatibility-probe-01/M01-1/month.md",
+      "compatibility-probe-01-assistant-review/review.json",
+      "model-budget-review-04.json"
     ],
-    "note": "Historical model report uses prompt 2.6.1; current 2.7.0 has no new real generation acceptance."
+    "note": "Historical formal02 success and formal03 complete failure remain separate. Prompt2.7.1 M01 single probe now released a complete answer preserving mixed month, peak and8-to8 endpoints; complete independent semantic review passed for M01 only. No full current model matrix acceptance."
   },
   "body_joint_opposite_missing_controls": {
-    "status": "passed_facts_current_model_pending",
+    "status": "passed_facts_formal03_model_controls_failed_new_candidate_pending",
     "evidence": [
-      "facts-final-05/M07-1/month.md",
-      "facts-final-05/M08-1/month.md",
-      "facts-final-05/M09-1/month.md",
-      "facts-final-05-assistant-review.json"
+      "facts-final-06/M07-1/month.md",
+      "facts-final-06/M08-1/month.md",
+      "facts-final-06/M09-1/month.md",
+      "facts-final-06-assistant-review/review.json",
+      "formal-03-cross-body-review.json",
+      "formal-03-semantic-review.json",
+      "facts-final-07/manifest.json",
+      "facts-final-07-assistant-review/review.json"
     ],
-    "note": "Missing, cochange and opposing observations retain their scope and visibility."
+    "note": "Independently reviewed b1eef16 facts retain missing/cochange/opposing body observations with unchanged training. Third cohort produced no complete model body explanations. Current software regression does not complete real-model body-control acceptance. Current e9d7bbe facts07 independently checked9 cases,216 sets,164 body originals,162 key rows,17 action baselines and469 paired-body/reference checks. All9 Markdown/fixtures byte-match06; full JSON metadata/revision-derived differences retained path by path.0 model calls in this facts batch."
   },
   "current_plan_and_two_action_links": {
     "status": "passed_software_native_plan_and_month_cases",
     "evidence": [
+      "facts-final-06-assistant-review/review.json",
       "followup-prior-high-final-01/receipt.json",
-      "pytest-full-04/summary.json",
+      "pytest-full-07/summary.json",
       "report-settings-edit-interactions-02/receipt.json",
-      "report-settings-native-month-final-01/receipt.json"
+      "report-settings-native-month-final-01/receipt.json",
+      "facts-final-07/manifest.json",
+      "facts-final-07-assistant-review/review.json"
     ],
-    "note": "Per-action baseline/plan conditions checked. Native plan9 selection and date-group November-to-October commit generate distinct scoped reports; prior report/download bytes remain frozen. This is not all native setting combinations."
+    "note": "Per-action baseline/plan conditions checked. Native plan9 selection and date-group November-to-October commit generate distinct scoped reports; prior report/download bytes remain frozen. This is not all native setting combinations. Current e9d7bbe facts07 independently checked9 cases,216 sets,164 body originals,162 key rows,17 action baselines and469 paired-body/reference checks. All9 Markdown/fixtures byte-match06; full JSON metadata/revision-derived differences retained path by path.0 model calls in this facts batch."
   },
   "independent_followup_updates": {
     "status": "passed_software_and_assistant_review",
@@ -53,72 +75,106 @@
     "note": "10 scenarios checked including one-action updates, corrections and later generated historical months."
   },
   "real_model_first_responses_and_bounded_repairs": {
-    "status": "not_complete_explicit_additional_budget_pending",
+    "status": "passed_prompt271_M01_probe_only_full_current_matrix_unverified",
     "evidence": [
       "formal-01-semantic-review.json",
       "formal-02-semantic-review.json",
-      "model-budget-review-01.json",
-      "ui-real-M01/failure-diagnosis.json"
+      "formal-03-semantic-review.json",
+      "formal-03-user-authorization.json",
+      "model-budget-review-02.json",
+      "formal-03/M01-1/receipt.json",
+      "schema-271-software-review-01/export-receipt.json",
+      "pytest-full-07/summary.json",
+      "compatibility-probe-01/manifest.json",
+      "compatibility-probe-01/M01-1/receipt.json",
+      "probe-user-authorization-01.json",
+      "model-budget-review-03.json",
+      "compatibility-probe-01-assistant-review/review.json",
+      "model-budget-review-04.json"
     ],
-    "note": "Two original batches exhausted. Current schema is software-only validated; no third authorization or model requests."
+    "note": "Original formal03 remains0/18 delivery with36 calls and0 wrong publications. User subsequently approved only one probe/max2 calls. Current e9d7bbe Prompt2.7.1 M01 finished with one real first call, complete schema and original publication guard passed; independent semantics passed for M01 only. No formal4 authorization/reservation/run and no further report request allowed. Diagnostic-class reservations12+1=13, formal54 preserved. Unused repair is not a new report. Historical diagnostic02 retains4 erroneous publications."
   },
   "independent_semantic_review": {
-    "status": "partial_current_real_model_pending",
+    "status": "completed_formal03_failed_and_single_prompt271_probe_passed_full_matrix_unverified",
     "evidence": [
-      "formal-02-semantic-review.json",
+      "formal-03-semantic-review.json",
+      "formal-03-review-part-a.json",
+      "formal-03-review-part-b.json",
       "followup-prior-high-final-01-semantic-review.json",
-      "facts-final-05-assistant-review.json"
+      "facts-final-06-assistant-review/review.json",
+      "facts-final-06-assistant-review/byte-comparison.json",
+      "facts-final-06-assistant-review/provenance-link-check.json",
+      "compatibility-probe-01-assistant-review/review.json",
+      "facts-final-07-assistant-review/review.json",
+      "facts-final-07-assistant-review/body-pair-checks.json",
+      "facts-final-07-assistant-review/byte-comparison.json",
+      "facts-final-07-assistant-review/provenance-link-check.json"
     ],
-    "note": "Assistant reviews are not human/professional validation. Current real-model cohort remains unrun."
+    "note": "Two independent assistants reviewed8+10 formal03 reports and all36 original responses; generation remained failed. Independent facts06 review checked216 training references/body originals/action baselines and classified full-JSON differences without claiming byte equality. No human/professional review was conducted. Prompt2.7.1 single M01 probe subsequently passed independent complete structure/references/guard/semantic review.36 frozen-chain checks and SQL24 sets/8 body rows/18 key rows/2 action baselines matched. Initial reviewer raw-sample hash assumption failure is retained; source_revision reconstruction matched24 hashes. No wider matrix or human/professional validity established."
   },
   "mobile_desktop_originals_exports": {
-    "status": "passed_declared_software_browser_matrix",
+    "status": "passed_declared_historical_browser_matrix_current_software_regressed",
     "evidence": [
       "ui-generation-settings-layout-aggregate-01/receipt.json",
       "browser-final04-identity.json",
       "browser-final04-key-table-data-check.json",
       "performance-final08-measurement-review.json",
-      "report-settings-native-month-final-01/receipt.json"
+      "report-settings-native-month-final-01/receipt.json",
+      "analytics-identities-sleep-01/public-export-integrity.json",
+      "pytest-full-07/summary.json"
     ],
-    "note": "54 completed new-layout scenario views plus 36 current performance-phase views passed. Historical read-only matrices keep distinct source identities. The earlier interrupted process and locator failures remain preserved; physical Safari not tested."
+    "note": "Historical a28e4cc layout/browser receipts retain their original source identities:54 completed scenario views plus36 performance-phase views. Current e9d7bbe has3789-node software regression, not a new browser matrix. Interruptions/locator failures retained; physical Safari not tested. New facts06/software exports preserve original Markdown and declare JSON projections with original/public hashes."
   },
   "personal_and_declared_target_scale_performance": {
-    "status": "failed_target_scale_cold_generation_budget",
+    "status": "failed_current_worker_cold_budget_no_net_improvement_formal_browser_retest_pending",
     "evidence": [
+      "candidate-worker-02/receipt.json",
+      "candidate-worker-01/receipt.json",
+      "candidate-profile-02/receipt.json",
       "performance-final08-measurement-review.json",
       "performance-final08-after-audit.json",
       "performance-final08-concurrency-disclosure.json",
       "performance-final07-measurement-review.json",
-      "assembly-reuse-review-01.json"
+      "encoded-members-implementation-02.json",
+      "analytics-identities-sleep-01/receipt.json",
+      "candidate-profile-03/receipt.json"
     ],
-    "note": "Current a28e4cc complete186 interactions+186 downloads;11/12 latency checks and all36 layout checks pass. Target cold41.452s exceeds15s; no sample removed. Initial personal-month40–42s functional-UI overlap disclosed without correction. Full input/corpus audit passed; earlier failures retained."
+    "note": "Current e9d7bbe worker02 exited0: cold31.4447763860s and two hot0.04300035/0.04114054s; full multi and Markdown exactly match08, raw/full-KB-authority/audit-prefix/source/ledger and zero-socket checks pass. No net improvement demonstrated versus31.0514685214s worker01; exceeds15s and is not browser latency or30-sample P95. Latest formal browser cohort08 belongs to historical a28e4cc:186 interactions/downloads, target cold41.452s fails, personal-month overlap disclosed. Candidate-profile03 finished one instrumented47.067924s run with full-output/input/source/ledger checks passing and0 network; not latency acceptance. Scan7.120 and multi save6.848 instrumented seconds remain hotspots. Earlier samples/failures retained."
   },
   "pytest_ruff_and_frontend_checks": {
-    "status": "passed_product_software_frozen_failure_log_whitespace_recorded",
+    "status": "passed_current_full07_and_scoped_static_checks_historical_frontend_evidence_retained",
     "evidence": [
-      "pytest-full-04/summary.json",
-      "tested-code-a28e4cc.json",
+      "pytest-full-07/summary.json",
+      "tested-code-e9d7bbe.json",
+      "analytics-identities-sleep-01/receipt.json",
+      "encoded-members-implementation-02.json",
       "static-checks-03.json",
-      "static-checks-04.json"
+      "static-checks-04.json",
+      "static-checks-05.json"
     ],
-    "note": "3629 collected, executed and finished exactly once. Product/tests/tools Ruff, frontend syntax and tested snapshot pass. Full staged diff check reports9 trailing spaces in4 immutable historical failure transcripts; those exact bytes retained, scoped check excluding only those4 passes. Broader immutable historical-fragment lint failures remain in static-checks-01."
+    "note": "Current e9d7bbe:3789 nodes collected/executed/finished exactly once; src SHA82965eec550c39fc251eb1c09e27988fdebe4234570fccf99b309d693ce7ea76 and full src/tests/tools/config snapshot1e35af5fba7b6aa373555b824a33c75ea1dd82a038c54a0e06a0f7e2326faa98 stable and matched. Science313, encoded-storage65 and budget-tool155 scoped regressions pass; current science/storage Ruff and diff checks pass. Frontend/static03/04 retain historical identities. Four immutable failure transcripts retain9 trailing spaces; no claim that complete historical staged check passes. This evidence-only checkpoint staged check separately finds3 trailing spaces in one new frozen full05 failure transcript; exact bytes retained, excluding only that file passes. Earlier4 transcripts/9 lines remain recorded by static04. In-progress source is not staged or covered by the e9 full07 claim."
   },
   "frozen_history_compatibility": {
     "status": "passed_software",
     "evidence": [
-      "pytest-full-04/summary.json",
+      "pytest-full-07/summary.json",
+      "encoded-members-equivalence-02.json",
+      "encoded-members-implementation-02.json",
+      "candidate-worker-02/receipt.json",
       "followup-prior-high-final-01/receipt.json",
       "browser-final04-key-table-data-check.json"
     ],
-    "note": "Database and offline reconstruction preserve public content; internal empty index does not alter old reports."
+    "note": "80 codec inputs at3 budgets yield240 passing comparisons, accepted by old/current readers and audit reconstruction; full restored JSON values and legacy monolithic bytes/error classes preserved, part rows within budget.111 partition layouts changed: manifest/part-tree byte identity explicitly not claimed. Current worker full multi/Markdown match08; historical reports remain frozen."
   },
   "local_commits_and_github_push": {
-    "status": "implementation_push_verified_evidence_in_this_commit",
+    "status": "source_e9d7bbe_committed_pushed_and_ls_remote_verified_evidence_commit_separate",
     "evidence": [
-      "tested-code-21ccc0b.json",
+      "tested-code-e9d7bbe.json",
+      "implementation-change-map-e9d7bbe.json",
+      "tested-code-b1eef16.json",
       "tested-code-a28e4cc.json",
       "implementation-change-map.json"
     ],
-    "note": "Implementation commits21ccc0b and a28e4cc were verified on remote. This assessment and final evidence are delivered in a separate branch commit; final evidence commit/remote identity is verified after commit and reported with actual Git history. No claim of full acceptance."
+    "note": "Current source commit e9d7bbe6ac781f163ff5e55692e902f263e9f7a5 was committed,pushed and verified with ls-remote. Full07 tested source/config snapshot matches. New documents/evidence are delivered separately and their later branch identity requires its own Git/remote verification. Earlier commits and failures remain traceable; source push does not imply model/performance completion."
   }
 }

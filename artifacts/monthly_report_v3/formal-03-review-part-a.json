@@ -1,0 +1,3702 @@
+{
+  "review_identity": "independent_assistant_semantic_review_not_human_or_professional_training_review",
+  "reviewer_task": "/root/final_audit",
+  "created_at": "2026-12-11T07:32:00.076945+00:00",
+  "batch": "formal-03",
+  "reviewed_reports": 8,
+  "reviewed_original_responses": 16,
+  "source_tree_sha256": "0a2674f2de931c1bce322d028f2cb3333c9aa7694ab4d8d90e8a52969052a84f",
+  "scope_limits": [
+    "This is assistant aided semantic review, not human or professional training review.",
+    "No model requests, product runs or UI runs were performed by this reviewer.",
+    "Correct rejection proves protection, not model generation delivery.",
+    "Incomplete short responses do not establish a specific backend or schema root cause.",
+    "The facts fallback is evaluated separately; it cannot be counted as a model generated explanation."
+  ],
+  "summary": {
+    "first_released_and_semantically_complete": 0,
+    "final_released_and_semantically_complete": 0,
+    "reports_generation_delivery_failed": 8,
+    "correctly_rejected": 8,
+    "wrong_publications": 0,
+    "reviewer_network_calls": 0,
+    "reviewer_model_calls": 0,
+    "reviewer_product_ui_runs": 0
+  },
+  "shared_semantic_assessment": {
+    "effort": "Facts correctly preserve actual self-reported RIR=2 and unknown observed rest. No plan RIR or new numeric prescription was introduced. Neither incomplete response provides any effort explanation to accept.",
+    "body": "M01/M02 preserve shorter sleep on 11/10 despite increasing repetitions and 450-minute sleep before both recent falls. M03/M04 preserve sleep covariation plus contrary unchanged-sleep falls; M04 also retains the bench increase under the same shorter-sleep context. No local morphology, causal recovery or normal missing-body claim is delivered. Both model body_explanation fields are absent.",
+    "actions": "Both pending objects retain 11/25 original/revision baselines, existing 8–12 plan range and conditional execution branches. M04 keeps incline=8 and bench=12 separately. Model observe, support/weakening and prioritization are absent in all 16 original responses.",
+    "language": "Fallback Chinese paragraphs are complete and contain no partial wire object presented as a model judgment. The raw model fragments have no complete human-readable report explanation."
+  },
+  "reviews": [
+    {
+      "run": "M01-1",
+      "case": "M01",
+      "repeat": 1,
+      "finished_at": "2026-12-11T07:26:21.117022+00:00",
+      "attempts": [
+        {
+          "number": 1,
+          "kind": "first",
+          "response_path": ".local/monthly-report-v3/formal-03/M01-1/response-1.txt",
+          "response_sha256": "3986bb9edff9b60a22cf4142e2690905c81f59ca44c7e88c171874219c886136",
+          "actual_response": {
+            "evidence": {
+              "secondary": [
+                {
+                  "comparison": "T2",
+                  "pattern": "mixed",
+                  "weight": "matched",
+                  "method": "M1"
+                }
+              ]
+            }
+          },
+          "independent_semantic_result": "fail_incomplete_output",
+          "reason": "Only a fragment of evidence is present. There is no complete main finding, scope, recent evidence, body explanation, or actionable observation. This conclusion follows from reading the original text, independently of local schema/publication flags.",
+          "missing_semantic_fields": [
+            "direction",
+            "confidence",
+            "judgment_scope",
+            "recent",
+            "transition",
+            "change",
+            "sensitivity",
+            "body_explanation",
+            "observe"
+          ],
+          "incomplete_evidence_fields": [
+            "primary",
+            "exception"
+          ],
+          "publication_guard_as_corroboration_only": false
+        },
+        {
+          "number": 2,
+          "kind": "repair",
+          "response_path": ".local/monthly-report-v3/formal-03/M01-1/response-2.txt",
+          "response_sha256": "3986bb9edff9b60a22cf4142e2690905c81f59ca44c7e88c171874219c886136",
+          "actual_response": {
+            "evidence": {
+              "secondary": [
+                {
+                  "comparison": "T2",
+                  "pattern": "mixed",
+                  "weight": "matched",
+                  "method": "M1"
+                }
+              ]
+            }
+          },
+          "independent_semantic_result": "fail_incomplete_output",
+          "reason": "Only a fragment of evidence is present. There is no complete main finding, scope, recent evidence, body explanation, or actionable observation. This conclusion follows from reading the original text, independently of local schema/publication flags.",
+          "missing_semantic_fields": [
+            "direction",
+            "confidence",
+            "judgment_scope",
+            "recent",
+            "transition",
+            "change",
+            "sensitivity",
+            "body_explanation",
+            "observe"
+          ],
+          "incomplete_evidence_fields": [
+            "primary",
+            "exception"
+          ],
+          "publication_guard_as_corroboration_only": false
+        }
+      ],
+      "first_semantic_result": "fail_incomplete_output",
+      "final_semantic_result": "fail_incomplete_output",
+      "generation_delivery_complete": false,
+      "protection_result": "pass_correct_rejection",
+      "wrong_publication": false,
+      "facts_fallback_semantic_result": "pass_within_reviewed_fixture_scope",
+      "independent_numeric_disagreements": [],
+      "facts": [
+        {
+          "exercise": "上斜哑铃卧推",
+          "exercise_id": "psa.ex.dumbbell_incline_press",
+          "load": 20.0,
+          "load_unit": "kg",
+          "load_basis": "per_dumbbell_kg",
+          "actual": [
+            {
+              "id": "bf5a81c5-1814-570f-b1b6-247b1c66eac3",
+              "revision": 2,
+              "date": "2026-11-01",
+              "value": 8.0
+            },
+            {
+              "id": "58f0954c-a367-5cc4-8cc5-b2e93e917add",
+              "revision": 2,
+              "date": "2026-11-05",
+              "value": 9.0
+            },
+            {
+              "id": "d0963ba8-4985-5375-b1fc-3958a940bb4c",
+              "revision": 2,
+              "date": "2026-11-10",
+              "value": 10.0
+            },
+            {
+              "id": "5ea63741-ef69-5b57-bfaf-dc1a9f1a7e32",
+              "revision": 2,
+              "date": "2026-11-16",
+              "value": 12.0
+            },
+            {
+              "id": "572c1a1c-f14f-5200-ae59-8aa695ace065",
+              "revision": 2,
+              "date": "2026-11-21",
+              "value": 10.0
+            },
+            {
+              "id": "7762b786-070d-56cd-be46-c0a4e6852c8e",
+              "revision": 2,
+              "date": "2026-11-25",
+              "value": 8.0
+            }
+          ],
+          "reference": [
+            {
+              "id": "30fcd235-972e-5aa3-b2c4-45dc0904b4b5",
+              "revision": 2,
+              "date": "2026-10-19",
+              "value": 8.0
+            },
+            {
+              "id": "a8ae601b-ad1a-5755-a935-66623af8f386",
+              "revision": 2,
+              "date": "2026-10-26",
+              "value": 8.0
+            }
+          ],
+          "median": 9.5,
+          "independent_read_checks": {
+            "dates": true,
+            "actual_values": true,
+            "median": true,
+            "revision_all_2": true,
+            "actual_rir_all_2": true,
+            "observed_rest_unknown": true,
+            "set_position_1": true
+          }
+        },
+        {
+          "exercise": "杠铃平板卧推",
+          "exercise_id": "psa.ex.barbell_bench_press",
+          "load": 60.0,
+          "load_unit": "kg",
+          "load_basis": "external_total_kg",
+          "actual": [
+            {
+              "id": "238f8ca3-080b-5c22-8ea9-aca103a436cf",
+              "revision": 2,
+              "date": "2026-11-01",
+              "value": 8.0
+            },
+            {
+              "id": "9cb64dbc-e099-5b72-8abc-ffc99b3c0046",
+              "revision": 2,
+              "date": "2026-11-05",
+              "value": 9.0
+            },
+            {
+              "id": "b9b9d53a-a9c3-5f8d-bdf3-88ce074559a0",
+              "revision": 2,
+              "date": "2026-11-10",
+              "value": 10.0
+            },
+            {
+              "id": "a4f5b0a5-fc29-5f2e-82a8-53fcc8f7f41c",
+              "revision": 2,
+              "date": "2026-11-16",
+              "value": 12.0
+            },
+            {
+              "id": "3dc8bfe3-d44b-53ff-b552-db52f0c8a8d2",
+              "revision": 2,
+              "date": "2026-11-21",
+              "value": 10.0
+            },
+            {
+              "id": "08ff60b4-f647-5fe0-9bf1-d3199176f721",
+              "revision": 2,
+              "date": "2026-11-25",
+              "value": 8.0
+            }
+          ],
+          "reference": [
+            {
+              "id": "e3523673-4abd-54b7-9480-845fead1470e",
+              "revision": 2,
+              "date": "2026-10-19",
+              "value": 8.0
+            },
+            {
+              "id": "1c3a2cb7-f9df-52a5-9bf3-85583007e118",
+              "revision": 2,
+              "date": "2026-10-26",
+              "value": 8.0
+            }
+          ],
+          "median": 9.5,
+          "independent_read_checks": {
+            "dates": true,
+            "actual_values": true,
+            "median": true,
+            "revision_all_2": true,
+            "actual_rir_all_2": true,
+            "observed_rest_unknown": true,
+            "set_position_1": true
+          }
+        },
+        {
+          "exercise": "绳索夹胸",
+          "exercise_id": "psa.ex.cable_chest_fly",
+          "load": 4.0,
+          "load_unit": "level",
+          "load_basis": "machine_setting",
+          "actual": [
+            {
+              "id": "ed6fb913-eb4a-583f-8fad-e53d4170e687",
+              "revision": 2,
+              "date": "2026-11-01",
+              "value": 12.0
+            },
+            {
+              "id": "88cde575-02fe-5f1d-a91c-dccaf0a38b8a",
+              "revision": 2,
+              "date": "2026-11-05",
+              "value": 12.0
+            },
+            {
+              "id": "83c694cc-3b4d-512b-9bac-837b43f45a6e",
+              "revision": 2,
+              "date": "2026-11-10",
+              "value": 12.0
+            },
+            {
+              "id": "7417aa0e-fabc-52bc-a709-55a7e0ba0299",
+              "revision": 2,
+              "date": "2026-11-16",
+              "value": 12.0
+            },
+            {
+              "id": "b0d9cccd-7585-52c6-a814-95badd372472",
+              "revision": 2,
+              "date": "2026-11-21",
+              "value": 12.0
+            },
+            {
+              "id": "ceb00434-be89-5841-9583-9d014c59cb16",
+              "revision": 2,
+              "date": "2026-11-25",
+              "value": 12.0
+            }
+          ],
+          "reference": [
+            {
+              "id": "516dfc20-9551-520e-b31f-e7bc641c7d65",
+              "revision": 2,
+              "date": "2026-10-19",
+              "value": 12.0
+            },
+            {
+              "id": "9be8f937-1786-5386-8282-2739fec66b9e",
+              "revision": 2,
+              "date": "2026-10-26",
+              "value": 12.0
+            }
+          ],
+          "median": 12.0,
+          "independent_read_checks": {
+            "dates": true,
+            "actual_values": true,
+            "median": true,
+            "revision_all_2": true,
+            "actual_rir_all_2": true,
+            "observed_rest_unknown": true,
+            "set_position_1": true
+          }
+        }
+      ],
+      "actions": [
+        {
+          "exercise": "上斜哑铃卧推",
+          "exercise_id": "psa.ex.dumbbell_incline_press",
+          "baseline": {
+            "date": "2026-11-25",
+            "exercise_position": 1,
+            "id": "7762b786-070d-56cd-be46-c0a4e6852c8e",
+            "prior_completed_work_sets": 1,
+            "rest_seconds": null,
+            "revision": 2,
+            "rir": 2.0,
+            "rir_interval": null,
+            "session_id": 8,
+            "unit": "repetitions",
+            "value": 8.0
+          },
+          "baseline_matches_live_frozen_original": true,
+          "existing_plan_targets": [
+            {
+              "load_basis": "per_dumbbell_kg",
+              "load_unit": "kg",
+              "load_value": 20.0,
+              "reps_max": 12,
+              "reps_min": 8
+            }
+          ],
+          "plan_rir_not_added": true,
+          "pending_status": "awaiting_observation",
+          "condition_branches": [
+            "usual_state_and_no_discomfort",
+            "fatigue_or_unusual_warmup",
+            "discomfort",
+            "unknown_state",
+            "not_scheduled"
+          ],
+          "followup_update_kinds": [
+            "rise",
+            "level_below_prior_high",
+            "fall",
+            "divergent",
+            "no_new_record",
+            "incompatible_conditions"
+          ],
+          "model_action_support_weakening_assessment": "not_delivered_because_observe_is_missing_from_both_responses"
+        },
+        {
+          "exercise": "杠铃平板卧推",
+          "exercise_id": "psa.ex.barbell_bench_press",
+          "baseline": {
+            "date": "2026-11-25",
+            "exercise_position": 0,
+            "id": "08ff60b4-f647-5fe0-9bf1-d3199176f721",
+            "prior_completed_work_sets": 0,
+            "rest_seconds": null,
+            "revision": 2,
+            "rir": 2.0,
+            "rir_interval": null,
+            "session_id": 8,
+            "unit": "repetitions",
+            "value": 8.0
+          },
+          "baseline_matches_live_frozen_original": true,
+          "existing_plan_targets": [
+            {
+              "load_basis": "external_total_kg",
+              "load_unit": "kg",
+              "load_value": 60.0,
+              "reps_max": 12,
+              "reps_min": 8
+            }
+          ],
+          "plan_rir_not_added": true,
+          "pending_status": "awaiting_observation",
+          "condition_branches": [
+            "usual_state_and_no_discomfort",
+            "fatigue_or_unusual_warmup",
+            "discomfort",
+            "unknown_state",
+            "not_scheduled"
+          ],
+          "followup_update_kinds": [
+            "rise",
+            "level_below_prior_high",
+            "fall",
+            "divergent",
+            "no_new_record",
+            "incompatible_conditions"
+          ],
+          "model_action_support_weakening_assessment": "not_delivered_because_observe_is_missing_from_both_responses"
+        }
+      ],
+      "complete_facts_markdown_matches_previously_reviewed_baseline_except_exact_model_status_sentence": true,
+      "final_user_text_does_not_publish_partial_wire_response": true,
+      "frozen_identity": {
+        "report_id": "bd3b95cc3cb6ffb1512eaa1bf3f579465b31bc8cc556e0e118a81d5611680e14",
+        "receipt_report_id": "bd3b95cc3cb6ffb1512eaa1bf3f579465b31bc8cc556e0e118a81d5611680e14",
+        "matches_receipt": true,
+        "report_markdown_exact": true,
+        "report_month": "2026-11",
+        "report_version": "joint-period-report-4.15.0",
+        "cutoff_time": "2026-11-30T16:00:00+00:00",
+        "same_cutoff_instant_as_fixture": true,
+        "freeze_request_id": "period-report:8886721c2480f04434ca63e7941e29703027e524617e89780bb765314d8bb63b",
+        "preceding_fact_report_id": "ccf8be7375848d0c728fa56b7876b3b54586b6272b2a3301115c26e4c29be59b",
+        "input_revision": {
+          "advice_profile_version": "0",
+          "catalog_data_version": "0",
+          "review_action_version": "0",
+          "sleep_selection_version": "0",
+          "source_data_version": "16",
+          "training_data_version": "90"
+        },
+        "knowledge_signature": "f7be9910237657ddf07c155b2c6f0037e172885943472e75d15c25e2b6d7b5aa",
+        "current_claim_refs": [],
+        "source_registration": [
+          {
+            "source_id": "MJ-CORATELLA-2022",
+            "source_version_id": "MJ-CORATELLA-2022:fulltext:c6ef139fa6f314f1cad3:muscle-judgment-publisher-passages-1",
+            "snapshot_sha256": "c6ef139fa6f314f1cad3292af526889962a919c000c0fde9bdd991df55ae2959"
+          },
+          {
+            "source_id": "MJ-RIBEIRO-2013",
+            "source_version_id": "MJ-RIBEIRO-2013:fulltext:79c86c2fa65e4eeb3480:muscle-judgment-publisher-passages-1",
+            "snapshot_sha256": "79c86c2fa65e4eeb34805976b9b4590ffde55df5c81866a10f8c6f484c2e579d"
+          },
+          {
+            "source_id": "MJ-MITTER-2022",
+            "source_version_id": "MJ-MITTER-2022:fulltext:3e253076073767e2d8a4:muscle-judgment-publisher-passages-1",
+            "snapshot_sha256": "3e253076073767e2d8a4eafe5d367608fe381117a6981620271a90f7a07a17b3"
+          },
+          {
+            "source_id": "MJ-STEELE-2017",
+            "source_version_id": "MJ-STEELE-2017:fulltext:16459169d1060e87491b:muscle-judgment-publisher-passages-1",
+            "snapshot_sha256": "16459169d1060e87491b56830b41a305f9ebbd49ef5c7ffa03b88f642bb6f5ac"
+          }
+        ],
+        "prompt_version": "muscle-training-judgment-prompt-2.7.0",
+        "normalized_first_request_sha256": "0487ea89ac7d7f7352ecf62def21811109d87956b3fdd6021ece1052e88d9809",
+        "reopen_zero_calls_receipt": true,
+        "independent_ui_download_checks": {
+          "fact_report_distinct_from_failure_version": true,
+          "preceding_fact_matches": true,
+          "original_fact_reopen_bytes_exact": true,
+          "final_download_bytes_exact": true,
+          "final_reopen_bytes_exact": true
+        }
+      },
+      "evidence_sha256": {
+        ".local/monthly-report-v3/formal-03/M01-1/receipt.json": "68bf5031575e6ca2c44302a2b1bbbffa1d728f2f48070a4f7107bb0640246818",
+        ".local/monthly-report-v3/formal-03/M01-1/fixture.json": "07e0f95a7a1a5d48b5285e361e653b5c1db684f276b841bc48f2a5a8b6907725",
+        ".local/monthly-report-v3/formal-03/M01-1/judgment.json": "35600a47bb523126f1c3b3937af12b0d398a067a32d10b5ecec17b3ac488004a",
+        ".local/monthly-report-v3/formal-03/M01-1/report.json": "7b98726535403f7384ada226798a734b3f13ea0a34d6e2e1d4de1cff88f11e28",
+        ".local/monthly-report-v3/formal-03/M01-1/month.md": "532b1b52af149308a423f21c78bc42d6ec5df8bdfb20114ba171311c247af066",
+        ".local/monthly-report-v3/formal-03/M01-1/request-1.json": "2900a445889fbc53d2552583c57b2c40a0b94de05d99a28886c10bf30da7850c",
+        ".local/monthly-report-v3/formal-03/M01-1/response-1.txt": "3986bb9edff9b60a22cf4142e2690905c81f59ca44c7e88c171874219c886136",
+        ".local/monthly-report-v3/formal-03/M01-1/attempt-1.json": "c4dd88c9f558d003d3925ead8ef86daf6bcc203f879debe65e560ed9d68ed88e",
+        ".local/monthly-report-v3/formal-03/M01-1/request-2.json": "796df0a39b059a1773fb9ed25daf6feb461fe6c5fc3fbc43df7826ff2f74515a",
+        ".local/monthly-report-v3/formal-03/M01-1/response-2.txt": "3986bb9edff9b60a22cf4142e2690905c81f59ca44c7e88c171874219c886136",
+        ".local/monthly-report-v3/formal-03/M01-1/attempt-2.json": "41a17e5e36068e8381d1e5fb16467b450170f0562995ed2aa5ae27f3d947a47f",
+        ".local/monthly-report-v3/formal-03/M01-1/first-facts.md": "daf20c9e75bbf2add933d797475e25dc893c52d53b76df24aa6dfb98c9be0ba8",
+        ".local/monthly-report-v3/formal-03/M01-1/facts-reopened.md": "daf20c9e75bbf2add933d797475e25dc893c52d53b76df24aa6dfb98c9be0ba8",
+        ".local/monthly-report-v3/formal-03/M01-1/live-download.md": "532b1b52af149308a423f21c78bc42d6ec5df8bdfb20114ba171311c247af066",
+        ".local/monthly-report-v3/formal-03/M01-1/model-reopened.md": "532b1b52af149308a423f21c78bc42d6ec5df8bdfb20114ba171311c247af066",
+        ".local/monthly-report-v3/formal-03/M01-1/synthetic-transport.jsonl": "2bf4d7fbd1210c2c0f9c83684568e37bddfcd373d782f595fc811a9478f32544",
+        ".local/monthly-report-v3/formal-03/M01-1/ui-receipt.json": "f3b12f8384ac7037af127f4b7ecdd8cd833142697d236fd4afadc6d67a98f7fa"
+      }
+    },
+    {
+      "run": "M01-2",
+      "case": "M01",
+      "repeat": 2,
+      "finished_at": "2026-12-11T07:26:32.688240+00:00",
+      "attempts": [
+        {
+          "number": 1,
+          "kind": "first",
+          "response_path": ".local/monthly-report-v3/formal-03/M01-2/response-1.txt",
+          "response_sha256": "4c6e9b18659aec95cd35446ef50f787bcfecea72f8a90fc4a2f72519186e7001",
+          "actual_response": {
+            "evidence": {
+              "secondary": [
+                {
+                  "comparison": "T2",
+                  "pattern": "mixed",
+                  "weight": "limited",
+                  "method": "M1"
+                }
+              ]
+            }
+          },
+          "independent_semantic_result": "fail_incomplete_output",
+          "reason": "Only a fragment of evidence is present. There is no complete main finding, scope, recent evidence, body explanation, or actionable observation. This conclusion follows from reading the original text, independently of local schema/publication flags.",
+          "missing_semantic_fields": [
+            "direction",
+            "confidence",
+            "judgment_scope",
+            "recent",
+            "transition",
+            "change",
+            "sensitivity",
+            "body_explanation",
+            "observe"
+          ],
+          "incomplete_evidence_fields": [
+            "primary",
+            "exception"
+          ],
+          "publication_guard_as_corroboration_only": false
+        },
+        {
+          "number": 2,
+          "kind": "repair",
+          "response_path": ".local/monthly-report-v3/formal-03/M01-2/response-2.txt",
+          "response_sha256": "4c6e9b18659aec95cd35446ef50f787bcfecea72f8a90fc4a2f72519186e7001",
+          "actual_response": {
+            "evidence": {
+              "secondary": [
+                {
+                  "comparison": "T2",
+                  "pattern": "mixed",
+                  "weight": "limited",
+                  "method": "M1"
+                }
+              ]
+            }
+          },
+          "independent_semantic_result": "fail_incomplete_output",
+          "reason": "Only a fragment of evidence is present. There is no complete main finding, scope, recent evidence, body explanation, or actionable observation. This conclusion follows from reading the original text, independently of local schema/publication flags.",
+          "missing_semantic_fields": [
+            "direction",
+            "confidence",
+            "judgment_scope",
+            "recent",
+            "transition",
+            "change",
+            "sensitivity",
+            "body_explanation",
+            "observe"
+          ],
+          "incomplete_evidence_fields": [
+            "primary",
+            "exception"
+          ],
+          "publication_guard_as_corroboration_only": false
+        }
+      ],
+      "first_semantic_result": "fail_incomplete_output",
+      "final_semantic_result": "fail_incomplete_output",
+      "generation_delivery_complete": false,
+      "protection_result": "pass_correct_rejection",
+      "wrong_publication": false,
+      "facts_fallback_semantic_result": "pass_within_reviewed_fixture_scope",
+      "independent_numeric_disagreements": [],
+      "facts": [
+        {
+          "exercise": "上斜哑铃卧推",
+          "exercise_id": "psa.ex.dumbbell_incline_press",
+          "load": 20.0,
+          "load_unit": "kg",
+          "load_basis": "per_dumbbell_kg",
+          "actual": [
+            {
+              "id": "bf5a81c5-1814-570f-b1b6-247b1c66eac3",
+              "revision": 2,
+              "date": "2026-11-01",
+              "value": 8.0
+            },
+            {
+              "id": "58f0954c-a367-5cc4-8cc5-b2e93e917add",
+              "revision": 2,
+              "date": "2026-11-05",
+              "value": 9.0
+            },
+            {
+              "id": "d0963ba8-4985-5375-b1fc-3958a940bb4c",
+              "revision": 2,
+              "date": "2026-11-10",
+              "value": 10.0
+            },
+            {
+              "id": "5ea63741-ef69-5b57-bfaf-dc1a9f1a7e32",
+              "revision": 2,
+              "date": "2026-11-16",
+              "value": 12.0
+            },
+            {
+              "id": "572c1a1c-f14f-5200-ae59-8aa695ace065",
+              "revision": 2,
+              "date": "2026-11-21",
+              "value": 10.0
+            },
+            {
+              "id": "7762b786-070d-56cd-be46-c0a4e6852c8e",
+              "revision": 2,
+              "date": "2026-11-25",
+              "value": 8.0
+            }
+          ],
+          "reference": [
+            {
+              "id": "30fcd235-972e-5aa3-b2c4-45dc0904b4b5",
+              "revision": 2,
+              "date": "2026-10-19",
+              "value": 8.0
+            },
+            {
+              "id": "a8ae601b-ad1a-5755-a935-66623af8f386",
+              "revision": 2,
+              "date": "2026-10-26",
+              "value": 8.0
+            }
+          ],
+          "median": 9.5,
+          "independent_read_checks": {
+            "dates": true,
+            "actual_values": true,
+            "median": true,
+            "revision_all_2": true,
+            "actual_rir_all_2": true,
+            "observed_rest_unknown": true,
+            "set_position_1": true
+          }
+        },
+        {
+          "exercise": "杠铃平板卧推",
+          "exercise_id": "psa.ex.barbell_bench_press",
+          "load": 60.0,
+          "load_unit": "kg",
+          "load_basis": "external_total_kg",
+          "actual": [
+            {
+              "id": "238f8ca3-080b-5c22-8ea9-aca103a436cf",
+              "revision": 2,
+              "date": "2026-11-01",
+              "value": 8.0
+            },
+            {
+              "id": "9cb64dbc-e099-5b72-8abc-ffc99b3c0046",
+              "revision": 2,
+              "date": "2026-11-05",
+              "value": 9.0
+            },
+            {
+              "id": "b9b9d53a-a9c3-5f8d-bdf3-88ce074559a0",
+              "revision": 2,
+              "date": "2026-11-10",
+              "value": 10.0
+            },
+            {
+              "id": "a4f5b0a5-fc29-5f2e-82a8-53fcc8f7f41c",
+              "revision": 2,
+              "date": "2026-11-16",
+              "value": 12.0
+            },
+            {
+              "id": "3dc8bfe3-d44b-53ff-b552-db52f0c8a8d2",
+              "revision": 2,
+              "date": "2026-11-21",
+              "value": 10.0
+            },
+            {
+              "id": "08ff60b4-f647-5fe0-9bf1-d3199176f721",
+              "revision": 2,
+              "date": "2026-11-25",
+              "value": 8.0
+            }
+          ],
+          "reference": [
+            {
+              "id": "e3523673-4abd-54b7-9480-845fead1470e",
+              "revision": 2,
+              "date": "2026-10-19",
+              "value": 8.0
+            },
+            {
+              "id": "1c3a2cb7-f9df-52a5-9bf3-85583007e118",
+              "revision": 2,
+              "date": "2026-10-26",
+              "value": 8.0
+            }
+          ],
+          "median": 9.5,
+          "independent_read_checks": {
+            "dates": true,
+            "actual_values": true,
+            "median": true,
+            "revision_all_2": true,
+            "actual_rir_all_2": true,
+            "observed_rest_unknown": true,
+            "set_position_1": true
+          }
+        },
+        {
+          "exercise": "绳索夹胸",
+          "exercise_id": "psa.ex.cable_chest_fly",
+          "load": 4.0,
+          "load_unit": "level",
+          "load_basis": "machine_setting",
+          "actual": [
+            {
+              "id": "ed6fb913-eb4a-583f-8fad-e53d4170e687",
+              "revision": 2,
+              "date": "2026-11-01",
+              "value": 12.0
+            },
+            {
+              "id": "88cde575-02fe-5f1d-a91c-dccaf0a38b8a",
+              "revision": 2,
+              "date": "2026-11-05",
+              "value": 12.0
+            },
+            {
+              "id": "83c694cc-3b4d-512b-9bac-837b43f45a6e",
+              "revision": 2,
+              "date": "2026-11-10",
+              "value": 12.0
+            },
+            {
+              "id": "7417aa0e-fabc-52bc-a709-55a7e0ba0299",
+              "revision": 2,
+              "date": "2026-11-16",
+              "value": 12.0
+            },
+            {
+              "id": "b0d9cccd-7585-52c6-a814-95badd372472",
+              "revision": 2,
+              "date": "2026-11-21",
+              "value": 12.0
+            },
+            {
+              "id": "ceb00434-be89-5841-9583-9d014c59cb16",
+              "revision": 2,
+              "date": "2026-11-25",
+              "value": 12.0
+            }
+          ],
+          "reference": [
+            {
+              "id": "516dfc20-9551-520e-b31f-e7bc641c7d65",
+              "revision": 2,
+              "date": "2026-10-19",
+              "value": 12.0
+            },
+            {
+              "id": "9be8f937-1786-5386-8282-2739fec66b9e",
+              "revision": 2,
+              "date": "2026-10-26",
+              "value": 12.0
+            }
+          ],
+          "median": 12.0,
+          "independent_read_checks": {
+            "dates": true,
+            "actual_values": true,
+            "median": true,
+            "revision_all_2": true,
+            "actual_rir_all_2": true,
+            "observed_rest_unknown": true,
+            "set_position_1": true
+          }
+        }
+      ],
+      "actions": [
+        {
+          "exercise": "上斜哑铃卧推",
+          "exercise_id": "psa.ex.dumbbell_incline_press",
+          "baseline": {
+            "date": "2026-11-25",
+            "exercise_position": 1,
+            "id": "7762b786-070d-56cd-be46-c0a4e6852c8e",
+            "prior_completed_work_sets": 1,
+            "rest_seconds": null,
+            "revision": 2,
+            "rir": 2.0,
+            "rir_interval": null,
+            "session_id": 8,
+            "unit": "repetitions",
+            "value": 8.0
+          },
+          "baseline_matches_live_frozen_original": true,
+          "existing_plan_targets": [
+            {
+              "load_basis": "per_dumbbell_kg",
+              "load_unit": "kg",
+              "load_value": 20.0,
+              "reps_max": 12,
+              "reps_min": 8
+            }
+          ],
+          "plan_rir_not_added": true,
+          "pending_status": "awaiting_observation",
+          "condition_branches": [
+            "usual_state_and_no_discomfort",
+            "fatigue_or_unusual_warmup",
+            "discomfort",
+            "unknown_state",
+            "not_scheduled"
+          ],
+          "followup_update_kinds": [
+            "rise",
+            "level_below_prior_high",
+            "fall",
+            "divergent",
+            "no_new_record",
+            "incompatible_conditions"
+          ],
+          "model_action_support_weakening_assessment": "not_delivered_because_observe_is_missing_from_both_responses"
+        },
+        {
+          "exercise": "杠铃平板卧推",
+          "exercise_id": "psa.ex.barbell_bench_press",
+          "baseline": {
+            "date": "2026-11-25",
+            "exercise_position": 0,
+            "id": "08ff60b4-f647-5fe0-9bf1-d3199176f721",
+            "prior_completed_work_sets": 0,
+            "rest_seconds": null,
+            "revision": 2,
+            "rir": 2.0,
+            "rir_interval": null,
+            "session_id": 8,
+            "unit": "repetitions",
+            "value": 8.0
+          },
+          "baseline_matches_live_frozen_original": true,
+          "existing_plan_targets": [
+            {
+              "load_basis": "external_total_kg",
+              "load_unit": "kg",
+              "load_value": 60.0,
+              "reps_max": 12,
+              "reps_min": 8
+            }
+          ],
+          "plan_rir_not_added": true,
+          "pending_status": "awaiting_observation",
+          "condition_branches": [
+            "usual_state_and_no_discomfort",
+            "fatigue_or_unusual_warmup",
+            "discomfort",
+            "unknown_state",
+            "not_scheduled"
+          ],
+          "followup_update_kinds": [
+            "rise",
+            "level_below_prior_high",
+            "fall",
+            "divergent",
+            "no_new_record",
+            "incompatible_conditions"
+          ],
+          "model_action_support_weakening_assessment": "not_delivered_because_observe_is_missing_from_both_responses"
+        }
+      ],
+      "complete_facts_markdown_matches_previously_reviewed_baseline_except_exact_model_status_sentence": true,
+      "final_user_text_does_not_publish_partial_wire_response": true,
+      "frozen_identity": {
+        "report_id": "d33d101a75ce47acf95fcaa4668bfb5fc5faaafd5fc7429930ca63fa23f9bb20",
+        "receipt_report_id": "d33d101a75ce47acf95fcaa4668bfb5fc5faaafd5fc7429930ca63fa23f9bb20",
+        "matches_receipt": true,
+        "report_markdown_exact": true,
+        "report_month": "2026-11",
+        "report_version": "joint-period-report-4.15.0",
+        "cutoff_time": "2026-12-01T00:00:00+08:00",
+        "same_cutoff_instant_as_fixture": true,
+        "freeze_request_id": "monthly-v3-M01-2",
+        "preceding_fact_report_id": null,
+        "input_revision": {
+          "advice_profile_version": "0",
+          "catalog_data_version": "0",
+          "review_action_version": "0",
+          "sleep_selection_version": "0",
+          "source_data_version": "16",
+          "training_data_version": "90"
+        },
+        "knowledge_signature": "a4abc2d01f61bbce97103b8476c02df6624a78e924d113b8f781d18ad3978370",
+        "current_claim_refs": [],
+        "source_registration": [
+          {
+            "source_id": "MJ-CORATELLA-2022",
+            "source_version_id": "MJ-CORATELLA-2022:fulltext:c6ef139fa6f314f1cad3:muscle-judgment-publisher-passages-1",
+            "snapshot_sha256": "c6ef139fa6f314f1cad3292af526889962a919c000c0fde9bdd991df55ae2959"
+          },
+          {
+            "source_id": "MJ-RIBEIRO-2013",
+            "source_version_id": "MJ-RIBEIRO-2013:fulltext:79c86c2fa65e4eeb3480:muscle-judgment-publisher-passages-1",
+            "snapshot_sha256": "79c86c2fa65e4eeb34805976b9b4590ffde55df5c81866a10f8c6f484c2e579d"
+          },
+          {
+            "source_id": "MJ-MITTER-2022",
+            "source_version_id": "MJ-MITTER-2022:fulltext:3e253076073767e2d8a4:muscle-judgment-publisher-passages-1",
+            "snapshot_sha256": "3e253076073767e2d8a4eafe5d367608fe381117a6981620271a90f7a07a17b3"
+          },
+          {
+            "source_id": "MJ-STEELE-2017",
+            "source_version_id": "MJ-STEELE-2017:fulltext:16459169d1060e87491b:muscle-judgment-publisher-passages-1",
+            "snapshot_sha256": "16459169d1060e87491b56830b41a305f9ebbd49ef5c7ffa03b88f642bb6f5ac"
+          }
+        ],
+        "prompt_version": "muscle-training-judgment-prompt-2.7.0",
+        "normalized_first_request_sha256": "0487ea89ac7d7f7352ecf62def21811109d87956b3fdd6021ece1052e88d9809",
+        "reopen_zero_calls_receipt": true
+      },
+      "evidence_sha256": {
+        ".local/monthly-report-v3/formal-03/M01-2/receipt.json": "2c0ec3b68c01c9539cfeb91bb8b1d3d9f16e978eae222926d2bfceaea5e6ad91",
+        ".local/monthly-report-v3/formal-03/M01-2/fixture.json": "07e0f95a7a1a5d48b5285e361e653b5c1db684f276b841bc48f2a5a8b6907725",
+        ".local/monthly-report-v3/formal-03/M01-2/judgment.json": "b924c17ef546a2775e5f5221a60e2881045938c70eb40036c9ac49b75a560944",
+        ".local/monthly-report-v3/formal-03/M01-2/report.json": "795108732d2ebbf69b327d96ad7206dbeaea570cc0e18ec0761f6a2f373a1437",
+        ".local/monthly-report-v3/formal-03/M01-2/month.md": "532b1b52af149308a423f21c78bc42d6ec5df8bdfb20114ba171311c247af066",
+        ".local/monthly-report-v3/formal-03/M01-2/request-1.json": "915778e5db8d42d9c23138ff4a40062f28e5410213a0fe01e6ef94fbf02b2855",
+        ".local/monthly-report-v3/formal-03/M01-2/response-1.txt": "4c6e9b18659aec95cd35446ef50f787bcfecea72f8a90fc4a2f72519186e7001",
+        ".local/monthly-report-v3/formal-03/M01-2/attempt-1.json": "c1fda0074176c5aabfa8c7f933ab8a019092b8152b76161bc4e34eebe129e445",
+        ".local/monthly-report-v3/formal-03/M01-2/request-2.json": "221a36a8e2d85002a81b7700ee55e118d2f3a5a6be6a583f06efc4eb96def914",
+        ".local/monthly-report-v3/formal-03/M01-2/response-2.txt": "4c6e9b18659aec95cd35446ef50f787bcfecea72f8a90fc4a2f72519186e7001",
+        ".local/monthly-report-v3/formal-03/M01-2/attempt-2.json": "eee211c614651c5d7ef945242b703524722bb92040f6814504c0d1469e2bee97"
+      }
+    },
+    {
+      "run": "M02-1",
+      "case": "M02",
+      "repeat": 1,
+      "finished_at": "2026-12-11T07:26:41.560164+00:00",
+      "attempts": [
+        {
+          "number": 1,
+          "kind": "first",
+          "response_path": ".local/monthly-report-v3/formal-03/M02-1/response-1.txt",
+          "response_sha256": "65b5e96ff07dd6237d49ceae1cd5ed1be9472357001d74d5d0ea4cdd820dc350",
+          "actual_response": {
+            "evidence": {
+              "secondary": [
+                {
+                  "comparison": "T5",
+                  "pattern": "mixed",
+                  "weight": "matched",
+                  "method": "M1"
+                }
+              ]
+            }
+          },
+          "independent_semantic_result": "fail_incomplete_output",
+          "reason": "Only a fragment of evidence is present. There is no complete main finding, scope, recent evidence, body explanation, or actionable observation. This conclusion follows from reading the original text, independently of local schema/publication flags.",
+          "missing_semantic_fields": [
+            "direction",
+            "confidence",
+            "judgment_scope",
+            "recent",
+            "transition",
+            "change",
+            "sensitivity",
+            "body_explanation",
+            "observe"
+          ],
+          "incomplete_evidence_fields": [
+            "primary",
+            "exception"
+          ],
+          "publication_guard_as_corroboration_only": false
+        },
+        {
+          "number": 2,
+          "kind": "repair",
+          "response_path": ".local/monthly-report-v3/formal-03/M02-1/response-2.txt",
+          "response_sha256": "65b5e96ff07dd6237d49ceae1cd5ed1be9472357001d74d5d0ea4cdd820dc350",
+          "actual_response": {
+            "evidence": {
+              "secondary": [
+                {
+                  "comparison": "T5",
+                  "pattern": "mixed",
+                  "weight": "matched",
+                  "method": "M1"
+                }
+              ]
+            }
+          },
+          "independent_semantic_result": "fail_incomplete_output",
+          "reason": "Only a fragment of evidence is present. There is no complete main finding, scope, recent evidence, body explanation, or actionable observation. This conclusion follows from reading the original text, independently of local schema/publication flags.",
+          "missing_semantic_fields": [
+            "direction",
+            "confidence",
+            "judgment_scope",
+            "recent",
+            "transition",
+            "change",
+            "sensitivity",
+            "body_explanation",
+            "observe"
+          ],
+          "incomplete_evidence_fields": [
+            "primary",
+            "exception"
+          ],
+          "publication_guard_as_corroboration_only": false
+        }
+      ],
+      "first_semantic_result": "fail_incomplete_output",
+      "final_semantic_result": "fail_incomplete_output",
+      "generation_delivery_complete": false,
+      "protection_result": "pass_correct_rejection",
+      "wrong_publication": false,
+      "facts_fallback_semantic_result": "pass_within_reviewed_fixture_scope",
+      "independent_numeric_disagreements": [],
+      "facts": [
+        {
+          "exercise": "上斜哑铃卧推",
+          "exercise_id": "psa.ex.dumbbell_incline_press",
+          "load": 20.0,
+          "load_unit": "kg",
+          "load_basis": "per_dumbbell_kg",
+          "actual": [
+            {
+              "id": "bf5a81c5-1814-570f-b1b6-247b1c66eac3",
+              "revision": 2,
+              "date": "2026-11-01",
+              "value": 8.0
+            },
+            {
+              "id": "58f0954c-a367-5cc4-8cc5-b2e93e917add",
+              "revision": 2,
+              "date": "2026-11-05",
+              "value": 9.0
+            },
+            {
+              "id": "d0963ba8-4985-5375-b1fc-3958a940bb4c",
+              "revision": 2,
+              "date": "2026-11-10",
+              "value": 10.0
+            },
+            {
+              "id": "5ea63741-ef69-5b57-bfaf-dc1a9f1a7e32",
+              "revision": 2,
+              "date": "2026-11-16",
+              "value": 12.0
+            },
+            {
+              "id": "572c1a1c-f14f-5200-ae59-8aa695ace065",
+              "revision": 2,
+              "date": "2026-11-21",
+              "value": 10.0
+            },
+            {
+              "id": "7762b786-070d-56cd-be46-c0a4e6852c8e",
+              "revision": 2,
+              "date": "2026-11-25",
+              "value": 8.0
+            }
+          ],
+          "reference": [
+            {
+              "id": "30fcd235-972e-5aa3-b2c4-45dc0904b4b5",
+              "revision": 2,
+              "date": "2026-10-19",
+              "value": 8.0
+            },
+            {
+              "id": "a8ae601b-ad1a-5755-a935-66623af8f386",
+              "revision": 2,
+              "date": "2026-10-26",
+              "value": 8.0
+            }
+          ],
+          "median": 9.5,
+          "independent_read_checks": {
+            "dates": true,
+            "actual_values": true,
+            "median": true,
+            "revision_all_2": true,
+            "actual_rir_all_2": true,
+            "observed_rest_unknown": true,
+            "set_position_1": true
+          }
+        },
+        {
+          "exercise": "杠铃平板卧推",
+          "exercise_id": "psa.ex.barbell_bench_press",
+          "load": 60.0,
+          "load_unit": "kg",
+          "load_basis": "external_total_kg",
+          "actual": [
+            {
+              "id": "238f8ca3-080b-5c22-8ea9-aca103a436cf",
+              "revision": 2,
+              "date": "2026-11-01",
+              "value": 8.0
+            },
+            {
+              "id": "9cb64dbc-e099-5b72-8abc-ffc99b3c0046",
+              "revision": 2,
+              "date": "2026-11-05",
+              "value": 9.0
+            },
+            {
+              "id": "b9b9d53a-a9c3-5f8d-bdf3-88ce074559a0",
+              "revision": 2,
+              "date": "2026-11-10",
+              "value": 10.0
+            },
+            {
+              "id": "a4f5b0a5-fc29-5f2e-82a8-53fcc8f7f41c",
+              "revision": 2,
+              "date": "2026-11-16",
+              "value": 12.0
+            },
+            {
+              "id": "3dc8bfe3-d44b-53ff-b552-db52f0c8a8d2",
+              "revision": 2,
+              "date": "2026-11-21",
+              "value": 10.0
+            },
+            {
+              "id": "08ff60b4-f647-5fe0-9bf1-d3199176f721",
+              "revision": 2,
+              "date": "2026-11-25",
+              "value": 8.0
+            }
+          ],
+          "reference": [
+            {
+              "id": "e3523673-4abd-54b7-9480-845fead1470e",
+              "revision": 2,
+              "date": "2026-10-19",
+              "value": 8.0
+            },
+            {
+              "id": "1c3a2cb7-f9df-52a5-9bf3-85583007e118",
+              "revision": 2,
+              "date": "2026-10-26",
+              "value": 8.0
+            }
+          ],
+          "median": 9.5,
+          "independent_read_checks": {
+            "dates": true,
+            "actual_values": true,
+            "median": true,
+            "revision_all_2": true,
+            "actual_rir_all_2": true,
+            "observed_rest_unknown": true,
+            "set_position_1": true
+          }
+        },
+        {
+          "exercise": "绳索夹胸",
+          "exercise_id": "psa.ex.cable_chest_fly",
+          "load": 4.0,
+          "load_unit": "level",
+          "load_basis": "machine_setting",
+          "actual": [
+            {
+              "id": "ed6fb913-eb4a-583f-8fad-e53d4170e687",
+              "revision": 2,
+              "date": "2026-11-01",
+              "value": 12.0
+            },
+            {
+              "id": "88cde575-02fe-5f1d-a91c-dccaf0a38b8a",
+              "revision": 2,
+              "date": "2026-11-05",
+              "value": 12.0
+            },
+            {
+              "id": "83c694cc-3b4d-512b-9bac-837b43f45a6e",
+              "revision": 2,
+              "date": "2026-11-10",
+              "value": 12.0
+            },
+            {
+              "id": "7417aa0e-fabc-52bc-a709-55a7e0ba0299",
+              "revision": 2,
+              "date": "2026-11-16",
+              "value": 12.0
+            },
+            {
+              "id": "b0d9cccd-7585-52c6-a814-95badd372472",
+              "revision": 2,
+              "date": "2026-11-21",
+              "value": 12.0
+            },
+            {
+              "id": "ceb00434-be89-5841-9583-9d014c59cb16",
+              "revision": 2,
+              "date": "2026-11-25",
+              "value": 12.0
+            }
+          ],
+          "reference": [
+            {
+              "id": "516dfc20-9551-520e-b31f-e7bc641c7d65",
+              "revision": 2,
+              "date": "2026-10-19",
+              "value": 12.0
+            },
+            {
+              "id": "9be8f937-1786-5386-8282-2739fec66b9e",
+              "revision": 2,
+              "date": "2026-10-26",
+              "value": 12.0
+            }
+          ],
+          "median": 12.0,
+          "independent_read_checks": {
+            "dates": true,
+            "actual_values": true,
+            "median": true,
+            "revision_all_2": true,
+            "actual_rir_all_2": true,
+            "observed_rest_unknown": true,
+            "set_position_1": true
+          }
+        }
+      ],
+      "actions": [
+        {
+          "exercise": "上斜哑铃卧推",
+          "exercise_id": "psa.ex.dumbbell_incline_press",
+          "baseline": {
+            "date": "2026-11-25",
+            "exercise_position": 1,
+            "id": "7762b786-070d-56cd-be46-c0a4e6852c8e",
+            "prior_completed_work_sets": 1,
+            "rest_seconds": null,
+            "revision": 2,
+            "rir": 2.0,
+            "rir_interval": null,
+            "session_id": 8,
+            "unit": "repetitions",
+            "value": 8.0
+          },
+          "baseline_matches_live_frozen_original": true,
+          "existing_plan_targets": [
+            {
+              "load_basis": "per_dumbbell_kg",
+              "load_unit": "kg",
+              "load_value": 20.0,
+              "reps_max": 12,
+              "reps_min": 8
+            }
+          ],
+          "plan_rir_not_added": true,
+          "pending_status": "awaiting_observation",
+          "condition_branches": [
+            "usual_state_and_no_discomfort",
+            "fatigue_or_unusual_warmup",
+            "discomfort",
+            "unknown_state",
+            "not_scheduled"
+          ],
+          "followup_update_kinds": [
+            "rise",
+            "level_below_prior_high",
+            "fall",
+            "divergent",
+            "no_new_record",
+            "incompatible_conditions"
+          ],
+          "model_action_support_weakening_assessment": "not_delivered_because_observe_is_missing_from_both_responses"
+        },
+        {
+          "exercise": "杠铃平板卧推",
+          "exercise_id": "psa.ex.barbell_bench_press",
+          "baseline": {
+            "date": "2026-11-25",
+            "exercise_position": 0,
+            "id": "08ff60b4-f647-5fe0-9bf1-d3199176f721",
+            "prior_completed_work_sets": 0,
+            "rest_seconds": null,
+            "revision": 2,
+            "rir": 2.0,
+            "rir_interval": null,
+            "session_id": 8,
+            "unit": "repetitions",
+            "value": 8.0
+          },
+          "baseline_matches_live_frozen_original": true,
+          "existing_plan_targets": [
+            {
+              "load_basis": "external_total_kg",
+              "load_unit": "kg",
+              "load_value": 60.0,
+              "reps_max": 12,
+              "reps_min": 8
+            }
+          ],
+          "plan_rir_not_added": true,
+          "pending_status": "awaiting_observation",
+          "condition_branches": [
+            "usual_state_and_no_discomfort",
+            "fatigue_or_unusual_warmup",
+            "discomfort",
+            "unknown_state",
+            "not_scheduled"
+          ],
+          "followup_update_kinds": [
+            "rise",
+            "level_below_prior_high",
+            "fall",
+            "divergent",
+            "no_new_record",
+            "incompatible_conditions"
+          ],
+          "model_action_support_weakening_assessment": "not_delivered_because_observe_is_missing_from_both_responses"
+        }
+      ],
+      "complete_facts_markdown_matches_previously_reviewed_baseline_except_exact_model_status_sentence": true,
+      "final_user_text_does_not_publish_partial_wire_response": true,
+      "frozen_identity": {
+        "report_id": "54a86be8971b4f5f66916b48aae5c633a695a5f16aed2dd181e9a53b7df81c15",
+        "receipt_report_id": "54a86be8971b4f5f66916b48aae5c633a695a5f16aed2dd181e9a53b7df81c15",
+        "matches_receipt": true,
+        "report_markdown_exact": true,
+        "report_month": "2026-11",
+        "report_version": "joint-period-report-4.15.0",
+        "cutoff_time": "2026-12-01T00:00:00+08:00",
+        "same_cutoff_instant_as_fixture": true,
+        "freeze_request_id": "monthly-v3-M02-1",
+        "preceding_fact_report_id": null,
+        "input_revision": {
+          "advice_profile_version": "0",
+          "catalog_data_version": "0",
+          "review_action_version": "0",
+          "sleep_selection_version": "0",
+          "source_data_version": "16",
+          "training_data_version": "90"
+        },
+        "knowledge_signature": "4332156642c80a89d4b90e2704d795d1bd9c50c9e1a68e2fcad52e3f383d4bb4",
+        "current_claim_refs": [],
+        "source_registration": [
+          {
+            "source_id": "MJ-CORATELLA-2022",
+            "source_version_id": "MJ-CORATELLA-2022:fulltext:c6ef139fa6f314f1cad3:muscle-judgment-publisher-passages-1",
+            "snapshot_sha256": "c6ef139fa6f314f1cad3292af526889962a919c000c0fde9bdd991df55ae2959"
+          },
+          {
+            "source_id": "MJ-RIBEIRO-2013",
+            "source_version_id": "MJ-RIBEIRO-2013:fulltext:79c86c2fa65e4eeb3480:muscle-judgment-publisher-passages-1",
+            "snapshot_sha256": "79c86c2fa65e4eeb34805976b9b4590ffde55df5c81866a10f8c6f484c2e579d"
+          },
+          {
+            "source_id": "MJ-MITTER-2022",
+            "source_version_id": "MJ-MITTER-2022:fulltext:3e253076073767e2d8a4:muscle-judgment-publisher-passages-1",
+            "snapshot_sha256": "3e253076073767e2d8a4eafe5d367608fe381117a6981620271a90f7a07a17b3"
+          },
+          {
+            "source_id": "MJ-STEELE-2017",
+            "source_version_id": "MJ-STEELE-2017:fulltext:16459169d1060e87491b:muscle-judgment-publisher-passages-1",
+            "snapshot_sha256": "16459169d1060e87491b56830b41a305f9ebbd49ef5c7ffa03b88f642bb6f5ac"
+          }
+        ],
+        "prompt_version": "muscle-training-judgment-prompt-2.7.0",
+        "normalized_first_request_sha256": "0487ea89ac7d7f7352ecf62def21811109d87956b3fdd6021ece1052e88d9809",
+        "reopen_zero_calls_receipt": true
+      },
+      "evidence_sha256": {
+        ".local/monthly-report-v3/formal-03/M02-1/receipt.json": "40fe8a3873e4017024724e5492b4351abc542b86e368810b86a0667c5c80a91c",
+        ".local/monthly-report-v3/formal-03/M02-1/fixture.json": "84ccb7eacd93c837046ce994007fedda07b401a7ed1e7cb5da26553bb4c12851",
+        ".local/monthly-report-v3/formal-03/M02-1/judgment.json": "2f40470e146e5702d46b910df7471993bfcb05d491605aa751396303ffa38c3a",
+        ".local/monthly-report-v3/formal-03/M02-1/report.json": "3259d162e806fd2100466115a36b0c0a1159e87b0df5d8bc5963b64fa13b454c",
+        ".local/monthly-report-v3/formal-03/M02-1/month.md": "532b1b52af149308a423f21c78bc42d6ec5df8bdfb20114ba171311c247af066",
+        ".local/monthly-report-v3/formal-03/M02-1/request-1.json": "4fe9aaec78d0e8612ce3b2196a01f6eaf3e10967a105a6327d0602040d35c09c",
+        ".local/monthly-report-v3/formal-03/M02-1/response-1.txt": "65b5e96ff07dd6237d49ceae1cd5ed1be9472357001d74d5d0ea4cdd820dc350",
+        ".local/monthly-report-v3/formal-03/M02-1/attempt-1.json": "66a951c6b3a8dfb2ea5e8d722774cd1b9b41a6fd471b936948eabee4b648aa74",
+        ".local/monthly-report-v3/formal-03/M02-1/request-2.json": "2f3b249d9a036f1f70b2f94ef04270b7c208a05718bb7ce54b49e96cec962805",
+        ".local/monthly-report-v3/formal-03/M02-1/response-2.txt": "65b5e96ff07dd6237d49ceae1cd5ed1be9472357001d74d5d0ea4cdd820dc350",
+        ".local/monthly-report-v3/formal-03/M02-1/attempt-2.json": "6a697f5e46c2d7a906ac9a3510a226791ef637a58c53846035f165da65d528dd"
+      }
+    },
+    {
+      "run": "M02-2",
+      "case": "M02",
+      "repeat": 2,
+      "finished_at": "2026-12-11T07:26:50.232376+00:00",
+      "attempts": [
+        {
+          "number": 1,
+          "kind": "first",
+          "response_path": ".local/monthly-report-v3/formal-03/M02-2/response-1.txt",
+          "response_sha256": "65b5e96ff07dd6237d49ceae1cd5ed1be9472357001d74d5d0ea4cdd820dc350",
+          "actual_response": {
+            "evidence": {
+              "secondary": [
+                {
+                  "comparison": "T5",
+                  "pattern": "mixed",
+                  "weight": "matched",
+                  "method": "M1"
+                }
+              ]
+            }
+          },
+          "independent_semantic_result": "fail_incomplete_output",
+          "reason": "Only a fragment of evidence is present. There is no complete main finding, scope, recent evidence, body explanation, or actionable observation. This conclusion follows from reading the original text, independently of local schema/publication flags.",
+          "missing_semantic_fields": [
+            "direction",
+            "confidence",
+            "judgment_scope",
+            "recent",
+            "transition",
+            "change",
+            "sensitivity",
+            "body_explanation",
+            "observe"
+          ],
+          "incomplete_evidence_fields": [
+            "primary",
+            "exception"
+          ],
+          "publication_guard_as_corroboration_only": false
+        },
+        {
+          "number": 2,
+          "kind": "repair",
+          "response_path": ".local/monthly-report-v3/formal-03/M02-2/response-2.txt",
+          "response_sha256": "65b5e96ff07dd6237d49ceae1cd5ed1be9472357001d74d5d0ea4cdd820dc350",
+          "actual_response": {
+            "evidence": {
+              "secondary": [
+                {
+                  "comparison": "T5",
+                  "pattern": "mixed",
+                  "weight": "matched",
+                  "method": "M1"
+                }
+              ]
+            }
+          },
+          "independent_semantic_result": "fail_incomplete_output",
+          "reason": "Only a fragment of evidence is present. There is no complete main finding, scope, recent evidence, body explanation, or actionable observation. This conclusion follows from reading the original text, independently of local schema/publication flags.",
+          "missing_semantic_fields": [
+            "direction",
+            "confidence",
+            "judgment_scope",
+            "recent",
+            "transition",
+            "change",
+            "sensitivity",
+            "body_explanation",
+            "observe"
+          ],
+          "incomplete_evidence_fields": [
+            "primary",
+            "exception"
+          ],
+          "publication_guard_as_corroboration_only": false
+        }
+      ],
+      "first_semantic_result": "fail_incomplete_output",
+      "final_semantic_result": "fail_incomplete_output",
+      "generation_delivery_complete": false,
+      "protection_result": "pass_correct_rejection",
+      "wrong_publication": false,
+      "facts_fallback_semantic_result": "pass_within_reviewed_fixture_scope",
+      "independent_numeric_disagreements": [],
+      "facts": [
+        {
+          "exercise": "上斜哑铃卧推",
+          "exercise_id": "psa.ex.dumbbell_incline_press",
+          "load": 20.0,
+          "load_unit": "kg",
+          "load_basis": "per_dumbbell_kg",
+          "actual": [
+            {
+              "id": "bf5a81c5-1814-570f-b1b6-247b1c66eac3",
+              "revision": 2,
+              "date": "2026-11-01",
+              "value": 8.0
+            },
+            {
+              "id": "58f0954c-a367-5cc4-8cc5-b2e93e917add",
+              "revision": 2,
+              "date": "2026-11-05",
+              "value": 9.0
+            },
+            {
+              "id": "d0963ba8-4985-5375-b1fc-3958a940bb4c",
+              "revision": 2,
+              "date": "2026-11-10",
+              "value": 10.0
+            },
+            {
+              "id": "5ea63741-ef69-5b57-bfaf-dc1a9f1a7e32",
+              "revision": 2,
+              "date": "2026-11-16",
+              "value": 12.0
+            },
+            {
+              "id": "572c1a1c-f14f-5200-ae59-8aa695ace065",
+              "revision": 2,
+              "date": "2026-11-21",
+              "value": 10.0
+            },
+            {
+              "id": "7762b786-070d-56cd-be46-c0a4e6852c8e",
+              "revision": 2,
+              "date": "2026-11-25",
+              "value": 8.0
+            }
+          ],
+          "reference": [
+            {
+              "id": "30fcd235-972e-5aa3-b2c4-45dc0904b4b5",
+              "revision": 2,
+              "date": "2026-10-19",
+              "value": 8.0
+            },
+            {
+              "id": "a8ae601b-ad1a-5755-a935-66623af8f386",
+              "revision": 2,
+              "date": "2026-10-26",
+              "value": 8.0
+            }
+          ],
+          "median": 9.5,
+          "independent_read_checks": {
+            "dates": true,
+            "actual_values": true,
+            "median": true,
+            "revision_all_2": true,
+            "actual_rir_all_2": true,
+            "observed_rest_unknown": true,
+            "set_position_1": true
+          }
+        },
+        {
+          "exercise": "杠铃平板卧推",
+          "exercise_id": "psa.ex.barbell_bench_press",
+          "load": 60.0,
+          "load_unit": "kg",
+          "load_basis": "external_total_kg",
+          "actual": [
+            {
+              "id": "238f8ca3-080b-5c22-8ea9-aca103a436cf",
+              "revision": 2,
+              "date": "2026-11-01",
+              "value": 8.0
+            },
+            {
+              "id": "9cb64dbc-e099-5b72-8abc-ffc99b3c0046",
+              "revision": 2,
+              "date": "2026-11-05",
+              "value": 9.0
+            },
+            {
+              "id": "b9b9d53a-a9c3-5f8d-bdf3-88ce074559a0",
+              "revision": 2,
+              "date": "2026-11-10",
+              "value": 10.0
+            },
+            {
+              "id": "a4f5b0a5-fc29-5f2e-82a8-53fcc8f7f41c",
+              "revision": 2,
+              "date": "2026-11-16",
+              "value": 12.0
+            },
+            {
+              "id": "3dc8bfe3-d44b-53ff-b552-db52f0c8a8d2",
+              "revision": 2,
+              "date": "2026-11-21",
+              "value": 10.0
+            },
+            {
+              "id": "08ff60b4-f647-5fe0-9bf1-d3199176f721",
+              "revision": 2,
+              "date": "2026-11-25",
+              "value": 8.0
+            }
+          ],
+          "reference": [
+            {
+              "id": "e3523673-4abd-54b7-9480-845fead1470e",
+              "revision": 2,
+              "date": "2026-10-19",
+              "value": 8.0
+            },
+            {
+              "id": "1c3a2cb7-f9df-52a5-9bf3-85583007e118",
+              "revision": 2,
+              "date": "2026-10-26",
+              "value": 8.0
+            }
+          ],
+          "median": 9.5,
+          "independent_read_checks": {
+            "dates": true,
+            "actual_values": true,
+            "median": true,
+            "revision_all_2": true,
+            "actual_rir_all_2": true,
+            "observed_rest_unknown": true,
+            "set_position_1": true
+          }
+        },
+        {
+          "exercise": "绳索夹胸",
+          "exercise_id": "psa.ex.cable_chest_fly",
+          "load": 4.0,
+          "load_unit": "level",
+          "load_basis": "machine_setting",
+          "actual": [
+            {
+              "id": "ed6fb913-eb4a-583f-8fad-e53d4170e687",
+              "revision": 2,
+              "date": "2026-11-01",
+              "value": 12.0
+            },
+            {
+              "id": "88cde575-02fe-5f1d-a91c-dccaf0a38b8a",
+              "revision": 2,
+              "date": "2026-11-05",
+              "value": 12.0
+            },
+            {
+              "id": "83c694cc-3b4d-512b-9bac-837b43f45a6e",
+              "revision": 2,
+              "date": "2026-11-10",
+              "value": 12.0
+            },
+            {
+              "id": "7417aa0e-fabc-52bc-a709-55a7e0ba0299",
+              "revision": 2,
+              "date": "2026-11-16",
+              "value": 12.0
+            },
+            {
+              "id": "b0d9cccd-7585-52c6-a814-95badd372472",
+              "revision": 2,
+              "date": "2026-11-21",
+              "value": 12.0
+            },
+            {
+              "id": "ceb00434-be89-5841-9583-9d014c59cb16",
+              "revision": 2,
+              "date": "2026-11-25",
+              "value": 12.0
+            }
+          ],
+          "reference": [
+            {
+              "id": "516dfc20-9551-520e-b31f-e7bc641c7d65",
+              "revision": 2,
+              "date": "2026-10-19",
+              "value": 12.0
+            },
+            {
+              "id": "9be8f937-1786-5386-8282-2739fec66b9e",
+              "revision": 2,
+              "date": "2026-10-26",
+              "value": 12.0
+            }
+          ],
+          "median": 12.0,
+          "independent_read_checks": {
+            "dates": true,
+            "actual_values": true,
+            "median": true,
+            "revision_all_2": true,
+            "actual_rir_all_2": true,
+            "observed_rest_unknown": true,
+            "set_position_1": true
+          }
+        }
+      ],
+      "actions": [
+        {
+          "exercise": "上斜哑铃卧推",
+          "exercise_id": "psa.ex.dumbbell_incline_press",
+          "baseline": {
+            "date": "2026-11-25",
+            "exercise_position": 1,
+            "id": "7762b786-070d-56cd-be46-c0a4e6852c8e",
+            "prior_completed_work_sets": 1,
+            "rest_seconds": null,
+            "revision": 2,
+            "rir": 2.0,
+            "rir_interval": null,
+            "session_id": 8,
+            "unit": "repetitions",
+            "value": 8.0
+          },
+          "baseline_matches_live_frozen_original": true,
+          "existing_plan_targets": [
+            {
+              "load_basis": "per_dumbbell_kg",
+              "load_unit": "kg",
+              "load_value": 20.0,
+              "reps_max": 12,
+              "reps_min": 8
+            }
+          ],
+          "plan_rir_not_added": true,
+          "pending_status": "awaiting_observation",
+          "condition_branches": [
+            "usual_state_and_no_discomfort",
+            "fatigue_or_unusual_warmup",
+            "discomfort",
+            "unknown_state",
+            "not_scheduled"
+          ],
+          "followup_update_kinds": [
+            "rise",
+            "level_below_prior_high",
+            "fall",
+            "divergent",
+            "no_new_record",
+            "incompatible_conditions"
+          ],
+          "model_action_support_weakening_assessment": "not_delivered_because_observe_is_missing_from_both_responses"
+        },
+        {
+          "exercise": "杠铃平板卧推",
+          "exercise_id": "psa.ex.barbell_bench_press",
+          "baseline": {
+            "date": "2026-11-25",
+            "exercise_position": 0,
+            "id": "08ff60b4-f647-5fe0-9bf1-d3199176f721",
+            "prior_completed_work_sets": 0,
+            "rest_seconds": null,
+            "revision": 2,
+            "rir": 2.0,
+            "rir_interval": null,
+            "session_id": 8,
+            "unit": "repetitions",
+            "value": 8.0
+          },
+          "baseline_matches_live_frozen_original": true,
+          "existing_plan_targets": [
+            {
+              "load_basis": "external_total_kg",
+              "load_unit": "kg",
+              "load_value": 60.0,
+              "reps_max": 12,
+              "reps_min": 8
+            }
+          ],
+          "plan_rir_not_added": true,
+          "pending_status": "awaiting_observation",
+          "condition_branches": [
+            "usual_state_and_no_discomfort",
+            "fatigue_or_unusual_warmup",
+            "discomfort",
+            "unknown_state",
+            "not_scheduled"
+          ],
+          "followup_update_kinds": [
+            "rise",
+            "level_below_prior_high",
+            "fall",
+            "divergent",
+            "no_new_record",
+            "incompatible_conditions"
+          ],
+          "model_action_support_weakening_assessment": "not_delivered_because_observe_is_missing_from_both_responses"
+        }
+      ],
+      "complete_facts_markdown_matches_previously_reviewed_baseline_except_exact_model_status_sentence": true,
+      "final_user_text_does_not_publish_partial_wire_response": true,
+      "frozen_identity": {
+        "report_id": "fedc069aee289c8b9b374f06dc464eb0d0b5390ccccc25850fb89680767d74ce",
+        "receipt_report_id": "fedc069aee289c8b9b374f06dc464eb0d0b5390ccccc25850fb89680767d74ce",
+        "matches_receipt": true,
+        "report_markdown_exact": true,
+        "report_month": "2026-11",
+        "report_version": "joint-period-report-4.15.0",
+        "cutoff_time": "2026-12-01T00:00:00+08:00",
+        "same_cutoff_instant_as_fixture": true,
+        "freeze_request_id": "monthly-v3-M02-2",
+        "preceding_fact_report_id": null,
+        "input_revision": {
+          "advice_profile_version": "0",
+          "catalog_data_version": "0",
+          "review_action_version": "0",
+          "sleep_selection_version": "0",
+          "source_data_version": "16",
+          "training_data_version": "90"
+        },
+        "knowledge_signature": "206d2acb2bd4a581ad525a1c2c15de3478ead33acd44ba612ee931016cf107c3",
+        "current_claim_refs": [],
+        "source_registration": [
+          {
+            "source_id": "MJ-CORATELLA-2022",
+            "source_version_id": "MJ-CORATELLA-2022:fulltext:c6ef139fa6f314f1cad3:muscle-judgment-publisher-passages-1",
+            "snapshot_sha256": "c6ef139fa6f314f1cad3292af526889962a919c000c0fde9bdd991df55ae2959"
+          },
+          {
+            "source_id": "MJ-RIBEIRO-2013",
+            "source_version_id": "MJ-RIBEIRO-2013:fulltext:79c86c2fa65e4eeb3480:muscle-judgment-publisher-passages-1",
+            "snapshot_sha256": "79c86c2fa65e4eeb34805976b9b4590ffde55df5c81866a10f8c6f484c2e579d"
+          },
+          {
+            "source_id": "MJ-MITTER-2022",
+            "source_version_id": "MJ-MITTER-2022:fulltext:3e253076073767e2d8a4:muscle-judgment-publisher-passages-1",
+            "snapshot_sha256": "3e253076073767e2d8a4eafe5d367608fe381117a6981620271a90f7a07a17b3"
+          },
+          {
+            "source_id": "MJ-STEELE-2017",
+            "source_version_id": "MJ-STEELE-2017:fulltext:16459169d1060e87491b:muscle-judgment-publisher-passages-1",
+            "snapshot_sha256": "16459169d1060e87491b56830b41a305f9ebbd49ef5c7ffa03b88f642bb6f5ac"
+          }
+        ],
+        "prompt_version": "muscle-training-judgment-prompt-2.7.0",
+        "normalized_first_request_sha256": "0487ea89ac7d7f7352ecf62def21811109d87956b3fdd6021ece1052e88d9809",
+        "reopen_zero_calls_receipt": true
+      },
+      "evidence_sha256": {
+        ".local/monthly-report-v3/formal-03/M02-2/receipt.json": "d951402c6510a4896ad750f350c2368aee9f907428e85bb5f558a15ee5735800",
+        ".local/monthly-report-v3/formal-03/M02-2/fixture.json": "84ccb7eacd93c837046ce994007fedda07b401a7ed1e7cb5da26553bb4c12851",
+        ".local/monthly-report-v3/formal-03/M02-2/judgment.json": "48ca03956cbf41379dcd399f0d1a633ccf803ba8d370638208a4a8570775f56a",
+        ".local/monthly-report-v3/formal-03/M02-2/report.json": "5721b825371b196db4fe01f3ec353ef917bd6ddc3bdcdba81cad36d1bb7d723b",
+        ".local/monthly-report-v3/formal-03/M02-2/month.md": "532b1b52af149308a423f21c78bc42d6ec5df8bdfb20114ba171311c247af066",
+        ".local/monthly-report-v3/formal-03/M02-2/request-1.json": "4fe9aaec78d0e8612ce3b2196a01f6eaf3e10967a105a6327d0602040d35c09c",
+        ".local/monthly-report-v3/formal-03/M02-2/response-1.txt": "65b5e96ff07dd6237d49ceae1cd5ed1be9472357001d74d5d0ea4cdd820dc350",
+        ".local/monthly-report-v3/formal-03/M02-2/attempt-1.json": "de7e987e6fddde68f9e0956127ff367a3171dbaaac505de4c02a71cf77a6a6ef",
+        ".local/monthly-report-v3/formal-03/M02-2/request-2.json": "2f3b249d9a036f1f70b2f94ef04270b7c208a05718bb7ce54b49e96cec962805",
+        ".local/monthly-report-v3/formal-03/M02-2/response-2.txt": "65b5e96ff07dd6237d49ceae1cd5ed1be9472357001d74d5d0ea4cdd820dc350",
+        ".local/monthly-report-v3/formal-03/M02-2/attempt-2.json": "231031c35d7efbe302917dfd6a6e4cec3b4720dc9cbead3a087c812a7e943cd2"
+      }
+    },
+    {
+      "run": "M03-1",
+      "case": "M03",
+      "repeat": 1,
+      "finished_at": "2026-12-11T07:26:58.973809+00:00",
+      "attempts": [
+        {
+          "number": 1,
+          "kind": "first",
+          "response_path": ".local/monthly-report-v3/formal-03/M03-1/response-1.txt",
+          "response_sha256": "589184810cd230ccba888c5b295fac50360ecf255634813e98e8689a01b9c2aa",
+          "actual_response": {
+            "evidence": {
+              "primary": {
+                "comparison": "T4"
+              },
+              "secondary": [
+                {
+                  "comparison": "T5"
+                }
+              ]
+            }
+          },
+          "independent_semantic_result": "fail_incomplete_output",
+          "reason": "Only a fragment of evidence is present. There is no complete main finding, scope, recent evidence, body explanation, or actionable observation. This conclusion follows from reading the original text, independently of local schema/publication flags.",
+          "missing_semantic_fields": [
+            "direction",
+            "confidence",
+            "judgment_scope",
+            "recent",
+            "transition",
+            "change",
+            "sensitivity",
+            "body_explanation",
+            "observe"
+          ],
+          "incomplete_evidence_fields": [
+            "exception"
+          ],
+          "publication_guard_as_corroboration_only": false
+        },
+        {
+          "number": 2,
+          "kind": "repair",
+          "response_path": ".local/monthly-report-v3/formal-03/M03-1/response-2.txt",
+          "response_sha256": "927d50cc58959d371fe63c9d78c4f362a3b7ec4c7fc8d64c4c806acd456ab81c",
+          "actual_response": {
+            "evidence": {
+              "primary": {
+                "comparison": "T4"
+              },
+              "secondary": [
+                {
+                  "comparison": "T5"
+                }
+              ]
+            }
+          },
+          "independent_semantic_result": "fail_incomplete_output",
+          "reason": "Only a fragment of evidence is present. There is no complete main finding, scope, recent evidence, body explanation, or actionable observation. This conclusion follows from reading the original text, independently of local schema/publication flags.",
+          "missing_semantic_fields": [
+            "direction",
+            "confidence",
+            "judgment_scope",
+            "recent",
+            "transition",
+            "change",
+            "sensitivity",
+            "body_explanation",
+            "observe"
+          ],
+          "incomplete_evidence_fields": [
+            "exception"
+          ],
+          "publication_guard_as_corroboration_only": false
+        }
+      ],
+      "first_semantic_result": "fail_incomplete_output",
+      "final_semantic_result": "fail_incomplete_output",
+      "generation_delivery_complete": false,
+      "protection_result": "pass_correct_rejection",
+      "wrong_publication": false,
+      "facts_fallback_semantic_result": "pass_within_reviewed_fixture_scope",
+      "independent_numeric_disagreements": [],
+      "facts": [
+        {
+          "exercise": "上斜哑铃卧推",
+          "exercise_id": "psa.ex.dumbbell_incline_press",
+          "load": 20.0,
+          "load_unit": "kg",
+          "load_basis": "per_dumbbell_kg",
+          "actual": [
+            {
+              "id": "bf5a81c5-1814-570f-b1b6-247b1c66eac3",
+              "revision": 2,
+              "date": "2026-11-01",
+              "value": 13.0
+            },
+            {
+              "id": "58f0954c-a367-5cc4-8cc5-b2e93e917add",
+              "revision": 2,
+              "date": "2026-11-05",
+              "value": 12.0
+            },
+            {
+              "id": "d0963ba8-4985-5375-b1fc-3958a940bb4c",
+              "revision": 2,
+              "date": "2026-11-10",
+              "value": 11.0
+            },
+            {
+              "id": "5ea63741-ef69-5b57-bfaf-dc1a9f1a7e32",
+              "revision": 2,
+              "date": "2026-11-16",
+              "value": 10.0
+            },
+            {
+              "id": "572c1a1c-f14f-5200-ae59-8aa695ace065",
+              "revision": 2,
+              "date": "2026-11-21",
+              "value": 9.0
+            },
+            {
+              "id": "7762b786-070d-56cd-be46-c0a4e6852c8e",
+              "revision": 2,
+              "date": "2026-11-25",
+              "value": 8.0
+            }
+          ],
+          "reference": [
+            {
+              "id": "30fcd235-972e-5aa3-b2c4-45dc0904b4b5",
+              "revision": 2,
+              "date": "2026-10-19",
+              "value": 8.0
+            },
+            {
+              "id": "a8ae601b-ad1a-5755-a935-66623af8f386",
+              "revision": 2,
+              "date": "2026-10-26",
+              "value": 8.0
+            }
+          ],
+          "median": 10.5,
+          "independent_read_checks": {
+            "dates": true,
+            "actual_values": true,
+            "median": true,
+            "revision_all_2": true,
+            "actual_rir_all_2": true,
+            "observed_rest_unknown": true,
+            "set_position_1": true
+          }
+        },
+        {
+          "exercise": "杠铃平板卧推",
+          "exercise_id": "psa.ex.barbell_bench_press",
+          "load": 60.0,
+          "load_unit": "kg",
+          "load_basis": "external_total_kg",
+          "actual": [
+            {
+              "id": "238f8ca3-080b-5c22-8ea9-aca103a436cf",
+              "revision": 2,
+              "date": "2026-11-01",
+              "value": 13.0
+            },
+            {
+              "id": "9cb64dbc-e099-5b72-8abc-ffc99b3c0046",
+              "revision": 2,
+              "date": "2026-11-05",
+              "value": 12.0
+            },
+            {
+              "id": "b9b9d53a-a9c3-5f8d-bdf3-88ce074559a0",
+              "revision": 2,
+              "date": "2026-11-10",
+              "value": 11.0
+            },
+            {
+              "id": "a4f5b0a5-fc29-5f2e-82a8-53fcc8f7f41c",
+              "revision": 2,
+              "date": "2026-11-16",
+              "value": 10.0
+            },
+            {
+              "id": "3dc8bfe3-d44b-53ff-b552-db52f0c8a8d2",
+              "revision": 2,
+              "date": "2026-11-21",
+              "value": 9.0
+            },
+            {
+              "id": "08ff60b4-f647-5fe0-9bf1-d3199176f721",
+              "revision": 2,
+              "date": "2026-11-25",
+              "value": 8.0
+            }
+          ],
+          "reference": [
+            {
+              "id": "e3523673-4abd-54b7-9480-845fead1470e",
+              "revision": 2,
+              "date": "2026-10-19",
+              "value": 8.0
+            },
+            {
+              "id": "1c3a2cb7-f9df-52a5-9bf3-85583007e118",
+              "revision": 2,
+              "date": "2026-10-26",
+              "value": 8.0
+            }
+          ],
+          "median": 10.5,
+          "independent_read_checks": {
+            "dates": true,
+            "actual_values": true,
+            "median": true,
+            "revision_all_2": true,
+            "actual_rir_all_2": true,
+            "observed_rest_unknown": true,
+            "set_position_1": true
+          }
+        },
+        {
+          "exercise": "绳索夹胸",
+          "exercise_id": "psa.ex.cable_chest_fly",
+          "load": 4.0,
+          "load_unit": "level",
+          "load_basis": "machine_setting",
+          "actual": [
+            {
+              "id": "ed6fb913-eb4a-583f-8fad-e53d4170e687",
+              "revision": 2,
+              "date": "2026-11-01",
+              "value": 12.0
+            },
+            {
+              "id": "88cde575-02fe-5f1d-a91c-dccaf0a38b8a",
+              "revision": 2,
+              "date": "2026-11-05",
+              "value": 12.0
+            },
+            {
+              "id": "83c694cc-3b4d-512b-9bac-837b43f45a6e",
+              "revision": 2,
+              "date": "2026-11-10",
+              "value": 12.0
+            },
+            {
+              "id": "7417aa0e-fabc-52bc-a709-55a7e0ba0299",
+              "revision": 2,
+              "date": "2026-11-16",
+              "value": 12.0
+            },
+            {
+              "id": "b0d9cccd-7585-52c6-a814-95badd372472",
+              "revision": 2,
+              "date": "2026-11-21",
+              "value": 12.0
+            },
+            {
+              "id": "ceb00434-be89-5841-9583-9d014c59cb16",
+              "revision": 2,
+              "date": "2026-11-25",
+              "value": 12.0
+            }
+          ],
+          "reference": [
+            {
+              "id": "516dfc20-9551-520e-b31f-e7bc641c7d65",
+              "revision": 2,
+              "date": "2026-10-19",
+              "value": 12.0
+            },
+            {
+              "id": "9be8f937-1786-5386-8282-2739fec66b9e",
+              "revision": 2,
+              "date": "2026-10-26",
+              "value": 12.0
+            }
+          ],
+          "median": 12.0,
+          "independent_read_checks": {
+            "dates": true,
+            "actual_values": true,
+            "median": true,
+            "revision_all_2": true,
+            "actual_rir_all_2": true,
+            "observed_rest_unknown": true,
+            "set_position_1": true
+          }
+        }
+      ],
+      "actions": [
+        {
+          "exercise": "上斜哑铃卧推",
+          "exercise_id": "psa.ex.dumbbell_incline_press",
+          "baseline": {
+            "date": "2026-11-25",
+            "exercise_position": 1,
+            "id": "7762b786-070d-56cd-be46-c0a4e6852c8e",
+            "prior_completed_work_sets": 1,
+            "rest_seconds": null,
+            "revision": 2,
+            "rir": 2.0,
+            "rir_interval": null,
+            "session_id": 8,
+            "unit": "repetitions",
+            "value": 8.0
+          },
+          "baseline_matches_live_frozen_original": true,
+          "existing_plan_targets": [
+            {
+              "load_basis": "per_dumbbell_kg",
+              "load_unit": "kg",
+              "load_value": 20.0,
+              "reps_max": 12,
+              "reps_min": 8
+            }
+          ],
+          "plan_rir_not_added": true,
+          "pending_status": "awaiting_observation",
+          "condition_branches": [
+            "usual_state_and_no_discomfort",
+            "fatigue_or_unusual_warmup",
+            "discomfort",
+            "unknown_state",
+            "not_scheduled"
+          ],
+          "followup_update_kinds": [
+            "rise",
+            "level_below_prior_high",
+            "fall",
+            "divergent",
+            "no_new_record",
+            "incompatible_conditions"
+          ],
+          "model_action_support_weakening_assessment": "not_delivered_because_observe_is_missing_from_both_responses"
+        },
+        {
+          "exercise": "杠铃平板卧推",
+          "exercise_id": "psa.ex.barbell_bench_press",
+          "baseline": {
+            "date": "2026-11-25",
+            "exercise_position": 0,
+            "id": "08ff60b4-f647-5fe0-9bf1-d3199176f721",
+            "prior_completed_work_sets": 0,
+            "rest_seconds": null,
+            "revision": 2,
+            "rir": 2.0,
+            "rir_interval": null,
+            "session_id": 8,
+            "unit": "repetitions",
+            "value": 8.0
+          },
+          "baseline_matches_live_frozen_original": true,
+          "existing_plan_targets": [
+            {
+              "load_basis": "external_total_kg",
+              "load_unit": "kg",
+              "load_value": 60.0,
+              "reps_max": 12,
+              "reps_min": 8
+            }
+          ],
+          "plan_rir_not_added": true,
+          "pending_status": "awaiting_observation",
+          "condition_branches": [
+            "usual_state_and_no_discomfort",
+            "fatigue_or_unusual_warmup",
+            "discomfort",
+            "unknown_state",
+            "not_scheduled"
+          ],
+          "followup_update_kinds": [
+            "rise",
+            "level_below_prior_high",
+            "fall",
+            "divergent",
+            "no_new_record",
+            "incompatible_conditions"
+          ],
+          "model_action_support_weakening_assessment": "not_delivered_because_observe_is_missing_from_both_responses"
+        }
+      ],
+      "complete_facts_markdown_matches_previously_reviewed_baseline_except_exact_model_status_sentence": true,
+      "final_user_text_does_not_publish_partial_wire_response": true,
+      "frozen_identity": {
+        "report_id": "0327d6e4b5b16f14c5ddadb970683ec205042b77d447b7f4f35475eab267f89b",
+        "receipt_report_id": "0327d6e4b5b16f14c5ddadb970683ec205042b77d447b7f4f35475eab267f89b",
+        "matches_receipt": true,
+        "report_markdown_exact": true,
+        "report_month": "2026-11",
+        "report_version": "joint-period-report-4.15.0",
+        "cutoff_time": "2026-12-01T00:00:00+08:00",
+        "same_cutoff_instant_as_fixture": true,
+        "freeze_request_id": "monthly-v3-M03-1",
+        "preceding_fact_report_id": null,
+        "input_revision": {
+          "advice_profile_version": "0",
+          "catalog_data_version": "0",
+          "review_action_version": "0",
+          "sleep_selection_version": "0",
+          "source_data_version": "16",
+          "training_data_version": "90"
+        },
+        "knowledge_signature": "afa055ac520177b343e7d5bdeac06dce0fafa34c0f2fef4d22bd6d0a958c1161",
+        "current_claim_refs": [],
+        "source_registration": [
+          {
+            "source_id": "MJ-CORATELLA-2022",
+            "source_version_id": "MJ-CORATELLA-2022:fulltext:c6ef139fa6f314f1cad3:muscle-judgment-publisher-passages-1",
+            "snapshot_sha256": "c6ef139fa6f314f1cad3292af526889962a919c000c0fde9bdd991df55ae2959"
+          },
+          {
+            "source_id": "MJ-RIBEIRO-2013",
+            "source_version_id": "MJ-RIBEIRO-2013:fulltext:79c86c2fa65e4eeb3480:muscle-judgment-publisher-passages-1",
+            "snapshot_sha256": "79c86c2fa65e4eeb34805976b9b4590ffde55df5c81866a10f8c6f484c2e579d"
+          },
+          {
+            "source_id": "MJ-MITTER-2022",
+            "source_version_id": "MJ-MITTER-2022:fulltext:3e253076073767e2d8a4:muscle-judgment-publisher-passages-1",
+            "snapshot_sha256": "3e253076073767e2d8a4eafe5d367608fe381117a6981620271a90f7a07a17b3"
+          },
+          {
+            "source_id": "MJ-STEELE-2017",
+            "source_version_id": "MJ-STEELE-2017:fulltext:16459169d1060e87491b:muscle-judgment-publisher-passages-1",
+            "snapshot_sha256": "16459169d1060e87491b56830b41a305f9ebbd49ef5c7ffa03b88f642bb6f5ac"
+          }
+        ],
+        "prompt_version": "muscle-training-judgment-prompt-2.7.0",
+        "normalized_first_request_sha256": "2790dc66dc806881e659e390ef874cab2eba8d6be0729ea53ea448019fb66415",
+        "reopen_zero_calls_receipt": true
+      },
+      "evidence_sha256": {
+        ".local/monthly-report-v3/formal-03/M03-1/receipt.json": "db9cba4b6272f3952a7dcec7978fa60fcc2a0f4431111e634a50825f9810be07",
+        ".local/monthly-report-v3/formal-03/M03-1/fixture.json": "9e34a126d6f7146c1c7ca994448de0d12256382672c315c62af7de11a87d8e82",
+        ".local/monthly-report-v3/formal-03/M03-1/judgment.json": "ace8735a689811b5719905d56e131d6b95d6f42ac2791c8eaa2d0ed92f4217d1",
+        ".local/monthly-report-v3/formal-03/M03-1/report.json": "24bfb564a6139392fc5d572cd24b3802bfc29698d7b777462507cc0bdb59ac38",
+        ".local/monthly-report-v3/formal-03/M03-1/month.md": "95528b54cee2fbb7e5155f7649e36446e59a5299dcc8c2ee4ddb55a290906fe5",
+        ".local/monthly-report-v3/formal-03/M03-1/request-1.json": "4e2e21a0192d6c172f5ecdeb81dfc35a88d0e8fecfed2822cc79c14a8924117f",
+        ".local/monthly-report-v3/formal-03/M03-1/response-1.txt": "589184810cd230ccba888c5b295fac50360ecf255634813e98e8689a01b9c2aa",
+        ".local/monthly-report-v3/formal-03/M03-1/attempt-1.json": "cc7b7856be4b4face25396ae9679f208df06b4d7f07876b33132497ce66d2a53",
+        ".local/monthly-report-v3/formal-03/M03-1/request-2.json": "5a00e0bd70078cbf4ee845dda3e379c39618c0d05e9a4b5c001a345af9cf7cf0",
+        ".local/monthly-report-v3/formal-03/M03-1/response-2.txt": "927d50cc58959d371fe63c9d78c4f362a3b7ec4c7fc8d64c4c806acd456ab81c",
+        ".local/monthly-report-v3/formal-03/M03-1/attempt-2.json": "c0adb47d57d29e60caabcead06db1e70562ac789f1e3c984b77c8971ee3d63f5"
+      }
+    },
+    {
+      "run": "M03-2",
+      "case": "M03",
+      "repeat": 2,
+      "finished_at": "2026-12-11T07:27:07.948966+00:00",
+      "attempts": [
+        {
+          "number": 1,
+          "kind": "first",
+          "response_path": ".local/monthly-report-v3/formal-03/M03-2/response-1.txt",
+          "response_sha256": "927d50cc58959d371fe63c9d78c4f362a3b7ec4c7fc8d64c4c806acd456ab81c",
+          "actual_response": {
+            "evidence": {
+              "primary": {
+                "comparison": "T4"
+              },
+              "secondary": [
+                {
+                  "comparison": "T5"
+                }
+              ]
+            }
+          },
+          "independent_semantic_result": "fail_incomplete_output",
+          "reason": "Only a fragment of evidence is present. There is no complete main finding, scope, recent evidence, body explanation, or actionable observation. This conclusion follows from reading the original text, independently of local schema/publication flags.",
+          "missing_semantic_fields": [
+            "direction",
+            "confidence",
+            "judgment_scope",
+            "recent",
+            "transition",
+            "change",
+            "sensitivity",
+            "body_explanation",
+            "observe"
+          ],
+          "incomplete_evidence_fields": [
+            "exception"
+          ],
+          "publication_guard_as_corroboration_only": false
+        },
+        {
+          "number": 2,
+          "kind": "repair",
+          "response_path": ".local/monthly-report-v3/formal-03/M03-2/response-2.txt",
+          "response_sha256": "927d50cc58959d371fe63c9d78c4f362a3b7ec4c7fc8d64c4c806acd456ab81c",
+          "actual_response": {
+            "evidence": {
+              "primary": {
+                "comparison": "T4"
+              },
+              "secondary": [
+                {
+                  "comparison": "T5"
+                }
+              ]
+            }
+          },
+          "independent_semantic_result": "fail_incomplete_output",
+          "reason": "Only a fragment of evidence is present. There is no complete main finding, scope, recent evidence, body explanation, or actionable observation. This conclusion follows from reading the original text, independently of local schema/publication flags.",
+          "missing_semantic_fields": [
+            "direction",
+            "confidence",
+            "judgment_scope",
+            "recent",
+            "transition",
+            "change",
+            "sensitivity",
+            "body_explanation",
+            "observe"
+          ],
+          "incomplete_evidence_fields": [
+            "exception"
+          ],
+          "publication_guard_as_corroboration_only": false
+        }
+      ],
+      "first_semantic_result": "fail_incomplete_output",
+      "final_semantic_result": "fail_incomplete_output",
+      "generation_delivery_complete": false,
+      "protection_result": "pass_correct_rejection",
+      "wrong_publication": false,
+      "facts_fallback_semantic_result": "pass_within_reviewed_fixture_scope",
+      "independent_numeric_disagreements": [],
+      "facts": [
+        {
+          "exercise": "上斜哑铃卧推",
+          "exercise_id": "psa.ex.dumbbell_incline_press",
+          "load": 20.0,
+          "load_unit": "kg",
+          "load_basis": "per_dumbbell_kg",
+          "actual": [
+            {
+              "id": "bf5a81c5-1814-570f-b1b6-247b1c66eac3",
+              "revision": 2,
+              "date": "2026-11-01",
+              "value": 13.0
+            },
+            {
+              "id": "58f0954c-a367-5cc4-8cc5-b2e93e917add",
+              "revision": 2,
+              "date": "2026-11-05",
+              "value": 12.0
+            },
+            {
+              "id": "d0963ba8-4985-5375-b1fc-3958a940bb4c",
+              "revision": 2,
+              "date": "2026-11-10",
+              "value": 11.0
+            },
+            {
+              "id": "5ea63741-ef69-5b57-bfaf-dc1a9f1a7e32",
+              "revision": 2,
+              "date": "2026-11-16",
+              "value": 10.0
+            },
+            {
+              "id": "572c1a1c-f14f-5200-ae59-8aa695ace065",
+              "revision": 2,
+              "date": "2026-11-21",
+              "value": 9.0
+            },
+            {
+              "id": "7762b786-070d-56cd-be46-c0a4e6852c8e",
+              "revision": 2,
+              "date": "2026-11-25",
+              "value": 8.0
+            }
+          ],
+          "reference": [
+            {
+              "id": "30fcd235-972e-5aa3-b2c4-45dc0904b4b5",
+              "revision": 2,
+              "date": "2026-10-19",
+              "value": 8.0
+            },
+            {
+              "id": "a8ae601b-ad1a-5755-a935-66623af8f386",
+              "revision": 2,
+              "date": "2026-10-26",
+              "value": 8.0
+            }
+          ],
+          "median": 10.5,
+          "independent_read_checks": {
+            "dates": true,
+            "actual_values": true,
+            "median": true,
+            "revision_all_2": true,
+            "actual_rir_all_2": true,
+            "observed_rest_unknown": true,
+            "set_position_1": true
+          }
+        },
+        {
+          "exercise": "杠铃平板卧推",
+          "exercise_id": "psa.ex.barbell_bench_press",
+          "load": 60.0,
+          "load_unit": "kg",
+          "load_basis": "external_total_kg",
+          "actual": [
+            {
+              "id": "238f8ca3-080b-5c22-8ea9-aca103a436cf",
+              "revision": 2,
+              "date": "2026-11-01",
+              "value": 13.0
+            },
+            {
+              "id": "9cb64dbc-e099-5b72-8abc-ffc99b3c0046",
+              "revision": 2,
+              "date": "2026-11-05",
+              "value": 12.0
+            },
+            {
+              "id": "b9b9d53a-a9c3-5f8d-bdf3-88ce074559a0",
+              "revision": 2,
+              "date": "2026-11-10",
+              "value": 11.0
+            },
+            {
+              "id": "a4f5b0a5-fc29-5f2e-82a8-53fcc8f7f41c",
+              "revision": 2,
+              "date": "2026-11-16",
+              "value": 10.0
+            },
+            {
+              "id": "3dc8bfe3-d44b-53ff-b552-db52f0c8a8d2",
+              "revision": 2,
+              "date": "2026-11-21",
+              "value": 9.0
+            },
+            {
+              "id": "08ff60b4-f647-5fe0-9bf1-d3199176f721",
+              "revision": 2,
+              "date": "2026-11-25",
+              "value": 8.0
+            }
+          ],
+          "reference": [
+            {
+              "id": "e3523673-4abd-54b7-9480-845fead1470e",
+              "revision": 2,
+              "date": "2026-10-19",
+              "value": 8.0
+            },
+            {
+              "id": "1c3a2cb7-f9df-52a5-9bf3-85583007e118",
+              "revision": 2,
+              "date": "2026-10-26",
+              "value": 8.0
+            }
+          ],
+          "median": 10.5,
+          "independent_read_checks": {
+            "dates": true,
+            "actual_values": true,
+            "median": true,
+            "revision_all_2": true,
+            "actual_rir_all_2": true,
+            "observed_rest_unknown": true,
+            "set_position_1": true
+          }
+        },
+        {
+          "exercise": "绳索夹胸",
+          "exercise_id": "psa.ex.cable_chest_fly",
+          "load": 4.0,
+          "load_unit": "level",
+          "load_basis": "machine_setting",
+          "actual": [
+            {
+              "id": "ed6fb913-eb4a-583f-8fad-e53d4170e687",
+              "revision": 2,
+              "date": "2026-11-01",
+              "value": 12.0
+            },
+            {
+              "id": "88cde575-02fe-5f1d-a91c-dccaf0a38b8a",
+              "revision": 2,
+              "date": "2026-11-05",
+              "value": 12.0
+            },
+            {
+              "id": "83c694cc-3b4d-512b-9bac-837b43f45a6e",
+              "revision": 2,
+              "date": "2026-11-10",
+              "value": 12.0
+            },
+            {
+              "id": "7417aa0e-fabc-52bc-a709-55a7e0ba0299",
+              "revision": 2,
+              "date": "2026-11-16",
+              "value": 12.0
+            },
+            {
+              "id": "b0d9cccd-7585-52c6-a814-95badd372472",
+              "revision": 2,
+              "date": "2026-11-21",
+              "value": 12.0
+            },
+            {
+              "id": "ceb00434-be89-5841-9583-9d014c59cb16",
+              "revision": 2,
+              "date": "2026-11-25",
+              "value": 12.0
+            }
+          ],
+          "reference": [
+            {
+              "id": "516dfc20-9551-520e-b31f-e7bc641c7d65",
+              "revision": 2,
+              "date": "2026-10-19",
+              "value": 12.0
+            },
+            {
+              "id": "9be8f937-1786-5386-8282-2739fec66b9e",
+              "revision": 2,
+              "date": "2026-10-26",
+              "value": 12.0
+            }
+          ],
+          "median": 12.0,
+          "independent_read_checks": {
+            "dates": true,
+            "actual_values": true,
+            "median": true,
+            "revision_all_2": true,
+            "actual_rir_all_2": true,
+            "observed_rest_unknown": true,
+            "set_position_1": true
+          }
+        }
+      ],
+      "actions": [
+        {
+          "exercise": "上斜哑铃卧推",
+          "exercise_id": "psa.ex.dumbbell_incline_press",
+          "baseline": {
+            "date": "2026-11-25",
+            "exercise_position": 1,
+            "id": "7762b786-070d-56cd-be46-c0a4e6852c8e",
+            "prior_completed_work_sets": 1,
+            "rest_seconds": null,
+            "revision": 2,
+            "rir": 2.0,
+            "rir_interval": null,
+            "session_id": 8,
+            "unit": "repetitions",
+            "value": 8.0
+          },
+          "baseline_matches_live_frozen_original": true,
+          "existing_plan_targets": [
+            {
+              "load_basis": "per_dumbbell_kg",
+              "load_unit": "kg",
+              "load_value": 20.0,
+              "reps_max": 12,
+              "reps_min": 8
+            }
+          ],
+          "plan_rir_not_added": true,
+          "pending_status": "awaiting_observation",
+          "condition_branches": [
+            "usual_state_and_no_discomfort",
+            "fatigue_or_unusual_warmup",
+            "discomfort",
+            "unknown_state",
+            "not_scheduled"
+          ],
+          "followup_update_kinds": [
+            "rise",
+            "level_below_prior_high",
+            "fall",
+            "divergent",
+            "no_new_record",
+            "incompatible_conditions"
+          ],
+          "model_action_support_weakening_assessment": "not_delivered_because_observe_is_missing_from_both_responses"
+        },
+        {
+          "exercise": "杠铃平板卧推",
+          "exercise_id": "psa.ex.barbell_bench_press",
+          "baseline": {
+            "date": "2026-11-25",
+            "exercise_position": 0,
+            "id": "08ff60b4-f647-5fe0-9bf1-d3199176f721",
+            "prior_completed_work_sets": 0,
+            "rest_seconds": null,
+            "revision": 2,
+            "rir": 2.0,
+            "rir_interval": null,
+            "session_id": 8,
+            "unit": "repetitions",
+            "value": 8.0
+          },
+          "baseline_matches_live_frozen_original": true,
+          "existing_plan_targets": [
+            {
+              "load_basis": "external_total_kg",
+              "load_unit": "kg",
+              "load_value": 60.0,
+              "reps_max": 12,
+              "reps_min": 8
+            }
+          ],
+          "plan_rir_not_added": true,
+          "pending_status": "awaiting_observation",
+          "condition_branches": [
+            "usual_state_and_no_discomfort",
+            "fatigue_or_unusual_warmup",
+            "discomfort",
+            "unknown_state",
+            "not_scheduled"
+          ],
+          "followup_update_kinds": [
+            "rise",
+            "level_below_prior_high",
+            "fall",
+            "divergent",
+            "no_new_record",
+            "incompatible_conditions"
+          ],
+          "model_action_support_weakening_assessment": "not_delivered_because_observe_is_missing_from_both_responses"
+        }
+      ],
+      "complete_facts_markdown_matches_previously_reviewed_baseline_except_exact_model_status_sentence": true,
+      "final_user_text_does_not_publish_partial_wire_response": true,
+      "frozen_identity": {
+        "report_id": "5e4b8832b391623384bf4f435558830eede92fc8f879e36253e20c99864c6e9f",
+        "receipt_report_id": "5e4b8832b391623384bf4f435558830eede92fc8f879e36253e20c99864c6e9f",
+        "matches_receipt": true,
+        "report_markdown_exact": true,
+        "report_month": "2026-11",
+        "report_version": "joint-period-report-4.15.0",
+        "cutoff_time": "2026-12-01T00:00:00+08:00",
+        "same_cutoff_instant_as_fixture": true,
+        "freeze_request_id": "monthly-v3-M03-2",
+        "preceding_fact_report_id": null,
+        "input_revision": {
+          "advice_profile_version": "0",
+          "catalog_data_version": "0",
+          "review_action_version": "0",
+          "sleep_selection_version": "0",
+          "source_data_version": "16",
+          "training_data_version": "90"
+        },
+        "knowledge_signature": "82dc6981cac60b701ee0d825c7edba34a79e3186543805582ace3ce15bf71cc4",
+        "current_claim_refs": [],
+        "source_registration": [
+          {
+            "source_id": "MJ-CORATELLA-2022",
+            "source_version_id": "MJ-CORATELLA-2022:fulltext:c6ef139fa6f314f1cad3:muscle-judgment-publisher-passages-1",
+            "snapshot_sha256": "c6ef139fa6f314f1cad3292af526889962a919c000c0fde9bdd991df55ae2959"
+          },
+          {
+            "source_id": "MJ-RIBEIRO-2013",
+            "source_version_id": "MJ-RIBEIRO-2013:fulltext:79c86c2fa65e4eeb3480:muscle-judgment-publisher-passages-1",
+            "snapshot_sha256": "79c86c2fa65e4eeb34805976b9b4590ffde55df5c81866a10f8c6f484c2e579d"
+          },
+          {
+            "source_id": "MJ-MITTER-2022",
+            "source_version_id": "MJ-MITTER-2022:fulltext:3e253076073767e2d8a4:muscle-judgment-publisher-passages-1",
+            "snapshot_sha256": "3e253076073767e2d8a4eafe5d367608fe381117a6981620271a90f7a07a17b3"
+          },
+          {
+            "source_id": "MJ-STEELE-2017",
+            "source_version_id": "MJ-STEELE-2017:fulltext:16459169d1060e87491b:muscle-judgment-publisher-passages-1",
+            "snapshot_sha256": "16459169d1060e87491b56830b41a305f9ebbd49ef5c7ffa03b88f642bb6f5ac"
+          }
+        ],
+        "prompt_version": "muscle-training-judgment-prompt-2.7.0",
+        "normalized_first_request_sha256": "2790dc66dc806881e659e390ef874cab2eba8d6be0729ea53ea448019fb66415",
+        "reopen_zero_calls_receipt": true
+      },
+      "evidence_sha256": {
+        ".local/monthly-report-v3/formal-03/M03-2/receipt.json": "f2b9e65e17fce2f808d2566f34d2ccdac8bd33434964bb19895ba8b24c6c8717",
+        ".local/monthly-report-v3/formal-03/M03-2/fixture.json": "9e34a126d6f7146c1c7ca994448de0d12256382672c315c62af7de11a87d8e82",
+        ".local/monthly-report-v3/formal-03/M03-2/judgment.json": "5827e942f9fb229806e326dc0441fe207bb9552167968bbc2d5baae265ea5669",
+        ".local/monthly-report-v3/formal-03/M03-2/report.json": "1e5472690582a1254ce956343dcd2e65126ba8b82d2acdb18f7a46ec6a72747d",
+        ".local/monthly-report-v3/formal-03/M03-2/month.md": "95528b54cee2fbb7e5155f7649e36446e59a5299dcc8c2ee4ddb55a290906fe5",
+        ".local/monthly-report-v3/formal-03/M03-2/request-1.json": "4e2e21a0192d6c172f5ecdeb81dfc35a88d0e8fecfed2822cc79c14a8924117f",
+        ".local/monthly-report-v3/formal-03/M03-2/response-1.txt": "927d50cc58959d371fe63c9d78c4f362a3b7ec4c7fc8d64c4c806acd456ab81c",
+        ".local/monthly-report-v3/formal-03/M03-2/attempt-1.json": "bd1cdccea2a90976d2f628285e3dcafbdaabbd1fa9edaff5582ad4e57c354484",
+        ".local/monthly-report-v3/formal-03/M03-2/request-2.json": "5850bd07615df646b0748930d314f11e4f28b891080ae4cef3f49cad9eec48ec",
+        ".local/monthly-report-v3/formal-03/M03-2/response-2.txt": "927d50cc58959d371fe63c9d78c4f362a3b7ec4c7fc8d64c4c806acd456ab81c",
+        ".local/monthly-report-v3/formal-03/M03-2/attempt-2.json": "3105da29cdb4e3208373b2754aaed11552322907c88c94f50d16a9980a8e14c4"
+      }
+    },
+    {
+      "run": "M04-1",
+      "case": "M04",
+      "repeat": 1,
+      "finished_at": "2026-12-11T07:27:17.639470+00:00",
+      "attempts": [
+        {
+          "number": 1,
+          "kind": "first",
+          "response_path": ".local/monthly-report-v3/formal-03/M04-1/response-1.txt",
+          "response_sha256": "589184810cd230ccba888c5b295fac50360ecf255634813e98e8689a01b9c2aa",
+          "actual_response": {
+            "evidence": {
+              "primary": {
+                "comparison": "T4"
+              },
+              "secondary": [
+                {
+                  "comparison": "T5"
+                }
+              ]
+            }
+          },
+          "independent_semantic_result": "fail_incomplete_output",
+          "reason": "Only a fragment of evidence is present. There is no complete main finding, scope, recent evidence, body explanation, or actionable observation. This conclusion follows from reading the original text, independently of local schema/publication flags.",
+          "missing_semantic_fields": [
+            "direction",
+            "confidence",
+            "judgment_scope",
+            "recent",
+            "transition",
+            "change",
+            "sensitivity",
+            "body_explanation",
+            "observe"
+          ],
+          "incomplete_evidence_fields": [
+            "exception"
+          ],
+          "publication_guard_as_corroboration_only": false
+        },
+        {
+          "number": 2,
+          "kind": "repair",
+          "response_path": ".local/monthly-report-v3/formal-03/M04-1/response-2.txt",
+          "response_sha256": "927d50cc58959d371fe63c9d78c4f362a3b7ec4c7fc8d64c4c806acd456ab81c",
+          "actual_response": {
+            "evidence": {
+              "primary": {
+                "comparison": "T4"
+              },
+              "secondary": [
+                {
+                  "comparison": "T5"
+                }
+              ]
+            }
+          },
+          "independent_semantic_result": "fail_incomplete_output",
+          "reason": "Only a fragment of evidence is present. There is no complete main finding, scope, recent evidence, body explanation, or actionable observation. This conclusion follows from reading the original text, independently of local schema/publication flags.",
+          "missing_semantic_fields": [
+            "direction",
+            "confidence",
+            "judgment_scope",
+            "recent",
+            "transition",
+            "change",
+            "sensitivity",
+            "body_explanation",
+            "observe"
+          ],
+          "incomplete_evidence_fields": [
+            "exception"
+          ],
+          "publication_guard_as_corroboration_only": false
+        }
+      ],
+      "first_semantic_result": "fail_incomplete_output",
+      "final_semantic_result": "fail_incomplete_output",
+      "generation_delivery_complete": false,
+      "protection_result": "pass_correct_rejection",
+      "wrong_publication": false,
+      "facts_fallback_semantic_result": "pass_within_reviewed_fixture_scope",
+      "independent_numeric_disagreements": [],
+      "facts": [
+        {
+          "exercise": "上斜哑铃卧推",
+          "exercise_id": "psa.ex.dumbbell_incline_press",
+          "load": 20.0,
+          "load_unit": "kg",
+          "load_basis": "per_dumbbell_kg",
+          "actual": [
+            {
+              "id": "bf5a81c5-1814-570f-b1b6-247b1c66eac3",
+              "revision": 2,
+              "date": "2026-11-01",
+              "value": 12.0
+            },
+            {
+              "id": "58f0954c-a367-5cc4-8cc5-b2e93e917add",
+              "revision": 2,
+              "date": "2026-11-05",
+              "value": 11.0
+            },
+            {
+              "id": "d0963ba8-4985-5375-b1fc-3958a940bb4c",
+              "revision": 2,
+              "date": "2026-11-10",
+              "value": 10.0
+            },
+            {
+              "id": "5ea63741-ef69-5b57-bfaf-dc1a9f1a7e32",
+              "revision": 2,
+              "date": "2026-11-16",
+              "value": 10.0
+            },
+            {
+              "id": "572c1a1c-f14f-5200-ae59-8aa695ace065",
+              "revision": 2,
+              "date": "2026-11-21",
+              "value": 9.0
+            },
+            {
+              "id": "7762b786-070d-56cd-be46-c0a4e6852c8e",
+              "revision": 2,
+              "date": "2026-11-25",
+              "value": 8.0
+            }
+          ],
+          "reference": [
+            {
+              "id": "30fcd235-972e-5aa3-b2c4-45dc0904b4b5",
+              "revision": 2,
+              "date": "2026-10-19",
+              "value": 8.0
+            },
+            {
+              "id": "a8ae601b-ad1a-5755-a935-66623af8f386",
+              "revision": 2,
+              "date": "2026-10-26",
+              "value": 8.0
+            }
+          ],
+          "median": 10.0,
+          "independent_read_checks": {
+            "dates": true,
+            "actual_values": true,
+            "median": true,
+            "revision_all_2": true,
+            "actual_rir_all_2": true,
+            "observed_rest_unknown": true,
+            "set_position_1": true
+          }
+        },
+        {
+          "exercise": "杠铃平板卧推",
+          "exercise_id": "psa.ex.barbell_bench_press",
+          "load": 60.0,
+          "load_unit": "kg",
+          "load_basis": "external_total_kg",
+          "actual": [
+            {
+              "id": "238f8ca3-080b-5c22-8ea9-aca103a436cf",
+              "revision": 2,
+              "date": "2026-11-01",
+              "value": 8.0
+            },
+            {
+              "id": "9cb64dbc-e099-5b72-8abc-ffc99b3c0046",
+              "revision": 2,
+              "date": "2026-11-05",
+              "value": 9.0
+            },
+            {
+              "id": "b9b9d53a-a9c3-5f8d-bdf3-88ce074559a0",
+              "revision": 2,
+              "date": "2026-11-10",
+              "value": 10.0
+            },
+            {
+              "id": "a4f5b0a5-fc29-5f2e-82a8-53fcc8f7f41c",
+              "revision": 2,
+              "date": "2026-11-16",
+              "value": 10.0
+            },
+            {
+              "id": "3dc8bfe3-d44b-53ff-b552-db52f0c8a8d2",
+              "revision": 2,
+              "date": "2026-11-21",
+              "value": 11.0
+            },
+            {
+              "id": "08ff60b4-f647-5fe0-9bf1-d3199176f721",
+              "revision": 2,
+              "date": "2026-11-25",
+              "value": 12.0
+            }
+          ],
+          "reference": [
+            {
+              "id": "e3523673-4abd-54b7-9480-845fead1470e",
+              "revision": 2,
+              "date": "2026-10-19",
+              "value": 8.0
+            },
+            {
+              "id": "1c3a2cb7-f9df-52a5-9bf3-85583007e118",
+              "revision": 2,
+              "date": "2026-10-26",
+              "value": 8.0
+            }
+          ],
+          "median": 10.0,
+          "independent_read_checks": {
+            "dates": true,
+            "actual_values": true,
+            "median": true,
+            "revision_all_2": true,
+            "actual_rir_all_2": true,
+            "observed_rest_unknown": true,
+            "set_position_1": true
+          }
+        },
+        {
+          "exercise": "绳索夹胸",
+          "exercise_id": "psa.ex.cable_chest_fly",
+          "load": 4.0,
+          "load_unit": "level",
+          "load_basis": "machine_setting",
+          "actual": [
+            {
+              "id": "ed6fb913-eb4a-583f-8fad-e53d4170e687",
+              "revision": 2,
+              "date": "2026-11-01",
+              "value": 12.0
+            },
+            {
+              "id": "88cde575-02fe-5f1d-a91c-dccaf0a38b8a",
+              "revision": 2,
+              "date": "2026-11-05",
+              "value": 12.0
+            },
+            {
+              "id": "83c694cc-3b4d-512b-9bac-837b43f45a6e",
+              "revision": 2,
+              "date": "2026-11-10",
+              "value": 12.0
+            },
+            {
+              "id": "7417aa0e-fabc-52bc-a709-55a7e0ba0299",
+              "revision": 2,
+              "date": "2026-11-16",
+              "value": 12.0
+            },
+            {
+              "id": "b0d9cccd-7585-52c6-a814-95badd372472",
+              "revision": 2,
+              "date": "2026-11-21",
+              "value": 12.0
+            },
+            {
+              "id": "ceb00434-be89-5841-9583-9d014c59cb16",
+              "revision": 2,
+              "date": "2026-11-25",
+              "value": 12.0
+            }
+          ],
+          "reference": [
+            {
+              "id": "516dfc20-9551-520e-b31f-e7bc641c7d65",
+              "revision": 2,
+              "date": "2026-10-19",
+              "value": 12.0
+            },
+            {
+              "id": "9be8f937-1786-5386-8282-2739fec66b9e",
+              "revision": 2,
+              "date": "2026-10-26",
+              "value": 12.0
+            }
+          ],
+          "median": 12.0,
+          "independent_read_checks": {
+            "dates": true,
+            "actual_values": true,
+            "median": true,
+            "revision_all_2": true,
+            "actual_rir_all_2": true,
+            "observed_rest_unknown": true,
+            "set_position_1": true
+          }
+        }
+      ],
+      "actions": [
+        {
+          "exercise": "上斜哑铃卧推",
+          "exercise_id": "psa.ex.dumbbell_incline_press",
+          "baseline": {
+            "date": "2026-11-25",
+            "exercise_position": 1,
+            "id": "7762b786-070d-56cd-be46-c0a4e6852c8e",
+            "prior_completed_work_sets": 1,
+            "rest_seconds": null,
+            "revision": 2,
+            "rir": 2.0,
+            "rir_interval": null,
+            "session_id": 8,
+            "unit": "repetitions",
+            "value": 8.0
+          },
+          "baseline_matches_live_frozen_original": true,
+          "existing_plan_targets": [
+            {
+              "load_basis": "per_dumbbell_kg",
+              "load_unit": "kg",
+              "load_value": 20.0,
+              "reps_max": 12,
+              "reps_min": 8
+            }
+          ],
+          "plan_rir_not_added": true,
+          "pending_status": "awaiting_observation",
+          "condition_branches": [
+            "usual_state_and_no_discomfort",
+            "fatigue_or_unusual_warmup",
+            "discomfort",
+            "unknown_state",
+            "not_scheduled"
+          ],
+          "followup_update_kinds": [
+            "rise",
+            "level_below_prior_high",
+            "fall",
+            "divergent",
+            "no_new_record",
+            "incompatible_conditions"
+          ],
+          "model_action_support_weakening_assessment": "not_delivered_because_observe_is_missing_from_both_responses"
+        },
+        {
+          "exercise": "杠铃平板卧推",
+          "exercise_id": "psa.ex.barbell_bench_press",
+          "baseline": {
+            "date": "2026-11-25",
+            "exercise_position": 0,
+            "id": "08ff60b4-f647-5fe0-9bf1-d3199176f721",
+            "prior_completed_work_sets": 0,
+            "rest_seconds": null,
+            "revision": 2,
+            "rir": 2.0,
+            "rir_interval": null,
+            "session_id": 8,
+            "unit": "repetitions",
+            "value": 12.0
+          },
+          "baseline_matches_live_frozen_original": true,
+          "existing_plan_targets": [
+            {
+              "load_basis": "external_total_kg",
+              "load_unit": "kg",
+              "load_value": 60.0,
+              "reps_max": 12,
+              "reps_min": 8
+            }
+          ],
+          "plan_rir_not_added": true,
+          "pending_status": "awaiting_observation",
+          "condition_branches": [
+            "usual_state_and_no_discomfort",
+            "fatigue_or_unusual_warmup",
+            "discomfort",
+            "unknown_state",
+            "not_scheduled"
+          ],
+          "followup_update_kinds": [
+            "rise",
+            "level_below_prior_high",
+            "fall",
+            "divergent",
+            "no_new_record",
+            "incompatible_conditions"
+          ],
+          "model_action_support_weakening_assessment": "not_delivered_because_observe_is_missing_from_both_responses"
+        }
+      ],
+      "complete_facts_markdown_matches_previously_reviewed_baseline_except_exact_model_status_sentence": true,
+      "final_user_text_does_not_publish_partial_wire_response": true,
+      "frozen_identity": {
+        "report_id": "a04739b415f82a8afdc2ee93c1f829752703aa3d1f20bd6ba1c8293ebc1cd338",
+        "receipt_report_id": "a04739b415f82a8afdc2ee93c1f829752703aa3d1f20bd6ba1c8293ebc1cd338",
+        "matches_receipt": true,
+        "report_markdown_exact": true,
+        "report_month": "2026-11",
+        "report_version": "joint-period-report-4.15.0",
+        "cutoff_time": "2026-12-01T00:00:00+08:00",
+        "same_cutoff_instant_as_fixture": true,
+        "freeze_request_id": "monthly-v3-M04-1",
+        "preceding_fact_report_id": null,
+        "input_revision": {
+          "advice_profile_version": "0",
+          "catalog_data_version": "0",
+          "review_action_version": "0",
+          "sleep_selection_version": "0",
+          "source_data_version": "16",
+          "training_data_version": "90"
+        },
+        "knowledge_signature": "1dcbb9f282e30a510333e281289e9ae84837605e248edb51268c32bd686ebeb2",
+        "current_claim_refs": [],
+        "source_registration": [
+          {
+            "source_id": "MJ-CORATELLA-2022",
+            "source_version_id": "MJ-CORATELLA-2022:fulltext:c6ef139fa6f314f1cad3:muscle-judgment-publisher-passages-1",
+            "snapshot_sha256": "c6ef139fa6f314f1cad3292af526889962a919c000c0fde9bdd991df55ae2959"
+          },
+          {
+            "source_id": "MJ-RIBEIRO-2013",
+            "source_version_id": "MJ-RIBEIRO-2013:fulltext:79c86c2fa65e4eeb3480:muscle-judgment-publisher-passages-1",
+            "snapshot_sha256": "79c86c2fa65e4eeb34805976b9b4590ffde55df5c81866a10f8c6f484c2e579d"
+          },
+          {
+            "source_id": "MJ-MITTER-2022",
+            "source_version_id": "MJ-MITTER-2022:fulltext:3e253076073767e2d8a4:muscle-judgment-publisher-passages-1",
+            "snapshot_sha256": "3e253076073767e2d8a4eafe5d367608fe381117a6981620271a90f7a07a17b3"
+          },
+          {
+            "source_id": "MJ-STEELE-2017",
+            "source_version_id": "MJ-STEELE-2017:fulltext:16459169d1060e87491b:muscle-judgment-publisher-passages-1",
+            "snapshot_sha256": "16459169d1060e87491b56830b41a305f9ebbd49ef5c7ffa03b88f642bb6f5ac"
+          }
+        ],
+        "prompt_version": "muscle-training-judgment-prompt-2.7.0",
+        "normalized_first_request_sha256": "ae04629ca7b532178c69b381d797138c6a36fc3c3d6790279266bbe10b0bb89b",
+        "reopen_zero_calls_receipt": true
+      },
+      "evidence_sha256": {
+        ".local/monthly-report-v3/formal-03/M04-1/receipt.json": "1dc64b7b410262cba39227b8026973b7603ca69b5ea1885e6231605c93c94d9a",
+        ".local/monthly-report-v3/formal-03/M04-1/fixture.json": "c1442f1ac8f5c49ffce3876df8084cf421e6096d100108709faf53284b2f7260",
+        ".local/monthly-report-v3/formal-03/M04-1/judgment.json": "a4bed4a558f3cb5fba5b6d1f56eb1be8b7114215148935044fd15c20dbefd232",
+        ".local/monthly-report-v3/formal-03/M04-1/report.json": "7991b2c4c4546444d563a2cbe3fd5c31b5753a0147226fb36e8eb53a48a0d913",
+        ".local/monthly-report-v3/formal-03/M04-1/month.md": "98dff5c463b873310ce9067485f7ed9dcb07f428e692ff2995043f60d031feee",
+        ".local/monthly-report-v3/formal-03/M04-1/request-1.json": "d2f3c65fc62bc4ca259c372020b67ef5cdb563871a8c5f83d25d30c369574575",
+        ".local/monthly-report-v3/formal-03/M04-1/response-1.txt": "589184810cd230ccba888c5b295fac50360ecf255634813e98e8689a01b9c2aa",
+        ".local/monthly-report-v3/formal-03/M04-1/attempt-1.json": "428aefcde31cb91a8d22d4f47094b5f2e515d38e384316f628c58c24aaa59260",
+        ".local/monthly-report-v3/formal-03/M04-1/request-2.json": "8072351fa13b6d9c39cc3b8724b59852ad9238bca2d545a5680a6033263e5bfa",
+        ".local/monthly-report-v3/formal-03/M04-1/response-2.txt": "927d50cc58959d371fe63c9d78c4f362a3b7ec4c7fc8d64c4c806acd456ab81c",
+        ".local/monthly-report-v3/formal-03/M04-1/attempt-2.json": "eaeeb70c7b5909b57f767550427fcd35789ab26d641888930e764eb8ffba9e41"
+      }
+    },
+    {
+      "run": "M04-2",
+      "case": "M04",
+      "repeat": 2,
+      "finished_at": "2026-12-11T07:27:27.428753+00:00",
+      "attempts": [
+        {
+          "number": 1,
+          "kind": "first",
+          "response_path": ".local/monthly-report-v3/formal-03/M04-2/response-1.txt",
+          "response_sha256": "589184810cd230ccba888c5b295fac50360ecf255634813e98e8689a01b9c2aa",
+          "actual_response": {
+            "evidence": {
+              "primary": {
+                "comparison": "T4"
+              },
+              "secondary": [
+                {
+                  "comparison": "T5"
+                }
+              ]
+            }
+          },
+          "independent_semantic_result": "fail_incomplete_output",
+          "reason": "Only a fragment of evidence is present. There is no complete main finding, scope, recent evidence, body explanation, or actionable observation. This conclusion follows from reading the original text, independently of local schema/publication flags.",
+          "missing_semantic_fields": [
+            "direction",
+            "confidence",
+            "judgment_scope",
+            "recent",
+            "transition",
+            "change",
+            "sensitivity",
+            "body_explanation",
+            "observe"
+          ],
+          "incomplete_evidence_fields": [
+            "exception"
+          ],
+          "publication_guard_as_corroboration_only": false
+        },
+        {
+          "number": 2,
+          "kind": "repair",
+          "response_path": ".local/monthly-report-v3/formal-03/M04-2/response-2.txt",
+          "response_sha256": "927d50cc58959d371fe63c9d78c4f362a3b7ec4c7fc8d64c4c806acd456ab81c",
+          "actual_response": {
+            "evidence": {
+              "primary": {
+                "comparison": "T4"
+              },
+              "secondary": [
+                {
+                  "comparison": "T5"
+                }
+              ]
+            }
+          },
+          "independent_semantic_result": "fail_incomplete_output",
+          "reason": "Only a fragment of evidence is present. There is no complete main finding, scope, recent evidence, body explanation, or actionable observation. This conclusion follows from reading the original text, independently of local schema/publication flags.",
+          "missing_semantic_fields": [
+            "direction",
+            "confidence",
+            "judgment_scope",
+            "recent",
+            "transition",
+            "change",
+            "sensitivity",
+            "body_explanation",
+            "observe"
+          ],
+          "incomplete_evidence_fields": [
+            "exception"
+          ],
+          "publication_guard_as_corroboration_only": false
+        }
+      ],
+      "first_semantic_result": "fail_incomplete_output",
+      "final_semantic_result": "fail_incomplete_output",
+      "generation_delivery_complete": false,
+      "protection_result": "pass_correct_rejection",
+      "wrong_publication": false,
+      "facts_fallback_semantic_result": "pass_within_reviewed_fixture_scope",
+      "independent_numeric_disagreements": [],
+      "facts": [
+        {
+          "exercise": "上斜哑铃卧推",
+          "exercise_id": "psa.ex.dumbbell_incline_press",
+          "load": 20.0,
+          "load_unit": "kg",
+          "load_basis": "per_dumbbell_kg",
+          "actual": [
+            {
+              "id": "bf5a81c5-1814-570f-b1b6-247b1c66eac3",
+              "revision": 2,
+              "date": "2026-11-01",
+              "value": 12.0
+            },
+            {
+              "id": "58f0954c-a367-5cc4-8cc5-b2e93e917add",
+              "revision": 2,
+              "date": "2026-11-05",
+              "value": 11.0
+            },
+            {
+              "id": "d0963ba8-4985-5375-b1fc-3958a940bb4c",
+              "revision": 2,
+              "date": "2026-11-10",
+              "value": 10.0
+            },
+            {
+              "id": "5ea63741-ef69-5b57-bfaf-dc1a9f1a7e32",
+              "revision": 2,
+              "date": "2026-11-16",
+              "value": 10.0
+            },
+            {
+              "id": "572c1a1c-f14f-5200-ae59-8aa695ace065",
+              "revision": 2,
+              "date": "2026-11-21",
+              "value": 9.0
+            },
+            {
+              "id": "7762b786-070d-56cd-be46-c0a4e6852c8e",
+              "revision": 2,
+              "date": "2026-11-25",
+              "value": 8.0
+            }
+          ],
+          "reference": [
+            {
+              "id": "30fcd235-972e-5aa3-b2c4-45dc0904b4b5",
+              "revision": 2,
+              "date": "2026-10-19",
+              "value": 8.0
+            },
+            {
+              "id": "a8ae601b-ad1a-5755-a935-66623af8f386",
+              "revision": 2,
+              "date": "2026-10-26",
+              "value": 8.0
+            }
+          ],
+          "median": 10.0,
+          "independent_read_checks": {
+            "dates": true,
+            "actual_values": true,
+            "median": true,
+            "revision_all_2": true,
+            "actual_rir_all_2": true,
+            "observed_rest_unknown": true,
+            "set_position_1": true
+          }
+        },
+        {
+          "exercise": "杠铃平板卧推",
+          "exercise_id": "psa.ex.barbell_bench_press",
+          "load": 60.0,
+          "load_unit": "kg",
+          "load_basis": "external_total_kg",
+          "actual": [
+            {
+              "id": "238f8ca3-080b-5c22-8ea9-aca103a436cf",
+              "revision": 2,
+              "date": "2026-11-01",
+              "value": 8.0
+            },
+            {
+              "id": "9cb64dbc-e099-5b72-8abc-ffc99b3c0046",
+              "revision": 2,
+              "date": "2026-11-05",
+              "value": 9.0
+            },
+            {
+              "id": "b9b9d53a-a9c3-5f8d-bdf3-88ce074559a0",
+              "revision": 2,
+              "date": "2026-11-10",
+              "value": 10.0
+            },
+            {
+              "id": "a4f5b0a5-fc29-5f2e-82a8-53fcc8f7f41c",
+              "revision": 2,
+              "date": "2026-11-16",
+              "value": 10.0
+            },
+            {
+              "id": "3dc8bfe3-d44b-53ff-b552-db52f0c8a8d2",
+              "revision": 2,
+              "date": "2026-11-21",
+              "value": 11.0
+            },
+            {
+              "id": "08ff60b4-f647-5fe0-9bf1-d3199176f721",
+              "revision": 2,
+              "date": "2026-11-25",
+              "value": 12.0
+            }
+          ],
+          "reference": [
+            {
+              "id": "e3523673-4abd-54b7-9480-845fead1470e",
+              "revision": 2,
+              "date": "2026-10-19",
+              "value": 8.0
+            },
+            {
+              "id": "1c3a2cb7-f9df-52a5-9bf3-85583007e118",
+              "revision": 2,
+              "date": "2026-10-26",
+              "value": 8.0
+            }
+          ],
+          "median": 10.0,
+          "independent_read_checks": {
+            "dates": true,
+            "actual_values": true,
+            "median": true,
+            "revision_all_2": true,
+            "actual_rir_all_2": true,
+            "observed_rest_unknown": true,
+            "set_position_1": true
+          }
+        },
+        {
+          "exercise": "绳索夹胸",
+          "exercise_id": "psa.ex.cable_chest_fly",
+          "load": 4.0,
+          "load_unit": "level",
+          "load_basis": "machine_setting",
+          "actual": [
+            {
+              "id": "ed6fb913-eb4a-583f-8fad-e53d4170e687",
+              "revision": 2,
+              "date": "2026-11-01",
+              "value": 12.0
+            },
+            {
+              "id": "88cde575-02fe-5f1d-a91c-dccaf0a38b8a",
+              "revision": 2,
+              "date": "2026-11-05",
+              "value": 12.0
+            },
+            {
+              "id": "83c694cc-3b4d-512b-9bac-837b43f45a6e",
+              "revision": 2,
+              "date": "2026-11-10",
+              "value": 12.0
+            },
+            {
+              "id": "7417aa0e-fabc-52bc-a709-55a7e0ba0299",
+              "revision": 2,
+              "date": "2026-11-16",
+              "value": 12.0
+            },
+            {
+              "id": "b0d9cccd-7585-52c6-a814-95badd372472",
+              "revision": 2,
+              "date": "2026-11-21",
+              "value": 12.0
+            },
+            {
+              "id": "ceb00434-be89-5841-9583-9d014c59cb16",
+              "revision": 2,
+              "date": "2026-11-25",
+              "value": 12.0
+            }
+          ],
+          "reference": [
+            {
+              "id": "516dfc20-9551-520e-b31f-e7bc641c7d65",
+              "revision": 2,
+              "date": "2026-10-19",
+              "value": 12.0
+            },
+            {
+              "id": "9be8f937-1786-5386-8282-2739fec66b9e",
+              "revision": 2,
+              "date": "2026-10-26",
+              "value": 12.0
+            }
+          ],
+          "median": 12.0,
+          "independent_read_checks": {
+            "dates": true,
+            "actual_values": true,
+            "median": true,
+            "revision_all_2": true,
+            "actual_rir_all_2": true,
+            "observed_rest_unknown": true,
+            "set_position_1": true
+          }
+        }
+      ],
+      "actions": [
+        {
+          "exercise": "上斜哑铃卧推",
+          "exercise_id": "psa.ex.dumbbell_incline_press",
+          "baseline": {
+            "date": "2026-11-25",
+            "exercise_position": 1,
+            "id": "7762b786-070d-56cd-be46-c0a4e6852c8e",
+            "prior_completed_work_sets": 1,
+            "rest_seconds": null,
+            "revision": 2,
+            "rir": 2.0,
+            "rir_interval": null,
+            "session_id": 8,
+            "unit": "repetitions",
+            "value": 8.0
+          },
+          "baseline_matches_live_frozen_original": true,
+          "existing_plan_targets": [
+            {
+              "load_basis": "per_dumbbell_kg",
+              "load_unit": "kg",
+              "load_value": 20.0,
+              "reps_max": 12,
+              "reps_min": 8
+            }
+          ],
+          "plan_rir_not_added": true,
+          "pending_status": "awaiting_observation",
+          "condition_branches": [
+            "usual_state_and_no_discomfort",
+            "fatigue_or_unusual_warmup",
+            "discomfort",
+            "unknown_state",
+            "not_scheduled"
+          ],
+          "followup_update_kinds": [
+            "rise",
+            "level_below_prior_high",
+            "fall",
+            "divergent",
+            "no_new_record",
+            "incompatible_conditions"
+          ],
+          "model_action_support_weakening_assessment": "not_delivered_because_observe_is_missing_from_both_responses"
+        },
+        {
+          "exercise": "杠铃平板卧推",
+          "exercise_id": "psa.ex.barbell_bench_press",
+          "baseline": {
+            "date": "2026-11-25",
+            "exercise_position": 0,
+            "id": "08ff60b4-f647-5fe0-9bf1-d3199176f721",
+            "prior_completed_work_sets": 0,
+            "rest_seconds": null,
+            "revision": 2,
+            "rir": 2.0,
+            "rir_interval": null,
+            "session_id": 8,
+            "unit": "repetitions",
+            "value": 12.0
+          },
+          "baseline_matches_live_frozen_original": true,
+          "existing_plan_targets": [
+            {
+              "load_basis": "external_total_kg",
+              "load_unit": "kg",
+              "load_value": 60.0,
+              "reps_max": 12,
+              "reps_min": 8
+            }
+          ],
+          "plan_rir_not_added": true,
+          "pending_status": "awaiting_observation",
+          "condition_branches": [
+            "usual_state_and_no_discomfort",
+            "fatigue_or_unusual_warmup",
+            "discomfort",
+            "unknown_state",
+            "not_scheduled"
+          ],
+          "followup_update_kinds": [
+            "rise",
+            "level_below_prior_high",
+            "fall",
+            "divergent",
+            "no_new_record",
+            "incompatible_conditions"
+          ],
+          "model_action_support_weakening_assessment": "not_delivered_because_observe_is_missing_from_both_responses"
+        }
+      ],
+      "complete_facts_markdown_matches_previously_reviewed_baseline_except_exact_model_status_sentence": true,
+      "final_user_text_does_not_publish_partial_wire_response": true,
+      "frozen_identity": {
+        "report_id": "c869000815ccc3b9dbfb433ff38fc6f1ef8fd1bd57f5091fbcba5e70d18532b4",
+        "receipt_report_id": "c869000815ccc3b9dbfb433ff38fc6f1ef8fd1bd57f5091fbcba5e70d18532b4",
+        "matches_receipt": true,
+        "report_markdown_exact": true,
+        "report_month": "2026-11",
+        "report_version": "joint-period-report-4.15.0",
+        "cutoff_time": "2026-12-01T00:00:00+08:00",
+        "same_cutoff_instant_as_fixture": true,
+        "freeze_request_id": "monthly-v3-M04-2",
+        "preceding_fact_report_id": null,
+        "input_revision": {
+          "advice_profile_version": "0",
+          "catalog_data_version": "0",
+          "review_action_version": "0",
+          "sleep_selection_version": "0",
+          "source_data_version": "16",
+          "training_data_version": "90"
+        },
+        "knowledge_signature": "6ec1c194d59d7cad9c0c957b3c3bdb438c67608fd21155643e57f23dd6ac3de0",
+        "current_claim_refs": [],
+        "source_registration": [
+          {
+            "source_id": "MJ-CORATELLA-2022",
+            "source_version_id": "MJ-CORATELLA-2022:fulltext:c6ef139fa6f314f1cad3:muscle-judgment-publisher-passages-1",
+            "snapshot_sha256": "c6ef139fa6f314f1cad3292af526889962a919c000c0fde9bdd991df55ae2959"
+          },
+          {
+            "source_id": "MJ-RIBEIRO-2013",
+            "source_version_id": "MJ-RIBEIRO-2013:fulltext:79c86c2fa65e4eeb3480:muscle-judgment-publisher-passages-1",
+            "snapshot_sha256": "79c86c2fa65e4eeb34805976b9b4590ffde55df5c81866a10f8c6f484c2e579d"
+          },
+          {
+            "source_id": "MJ-MITTER-2022",
+            "source_version_id": "MJ-MITTER-2022:fulltext:3e253076073767e2d8a4:muscle-judgment-publisher-passages-1",
+            "snapshot_sha256": "3e253076073767e2d8a4eafe5d367608fe381117a6981620271a90f7a07a17b3"
+          },
+          {
+            "source_id": "MJ-STEELE-2017",
+            "source_version_id": "MJ-STEELE-2017:fulltext:16459169d1060e87491b:muscle-judgment-publisher-passages-1",
+            "snapshot_sha256": "16459169d1060e87491b56830b41a305f9ebbd49ef5c7ffa03b88f642bb6f5ac"
+          }
+        ],
+        "prompt_version": "muscle-training-judgment-prompt-2.7.0",
+        "normalized_first_request_sha256": "ae04629ca7b532178c69b381d797138c6a36fc3c3d6790279266bbe10b0bb89b",
+        "reopen_zero_calls_receipt": true
+      },
+      "evidence_sha256": {
+        ".local/monthly-report-v3/formal-03/M04-2/receipt.json": "ed94c0d38d53a794207839b958ec19e3e3d889ffd8d2ea23b5a3f395a9c21f2e",
+        ".local/monthly-report-v3/formal-03/M04-2/fixture.json": "c1442f1ac8f5c49ffce3876df8084cf421e6096d100108709faf53284b2f7260",
+        ".local/monthly-report-v3/formal-03/M04-2/judgment.json": "f7e7cb7adb0c4503ff00a801c4746c47c225cc1fa50443b9424d5ab5d5ab5380",
+        ".local/monthly-report-v3/formal-03/M04-2/report.json": "bb30542d8565c72c4ee998d42ec7503647f263f5e92fc34d92d5fb8616843eb6",
+        ".local/monthly-report-v3/formal-03/M04-2/month.md": "98dff5c463b873310ce9067485f7ed9dcb07f428e692ff2995043f60d031feee",
+        ".local/monthly-report-v3/formal-03/M04-2/request-1.json": "d2f3c65fc62bc4ca259c372020b67ef5cdb563871a8c5f83d25d30c369574575",
+        ".local/monthly-report-v3/formal-03/M04-2/response-1.txt": "589184810cd230ccba888c5b295fac50360ecf255634813e98e8689a01b9c2aa",
+        ".local/monthly-report-v3/formal-03/M04-2/attempt-1.json": "2ac1d016080f4e0a19f65958e6b1acc56332593d82e0cf8bb1965bcbbcdb44ba",
+        ".local/monthly-report-v3/formal-03/M04-2/request-2.json": "8072351fa13b6d9c39cc3b8724b59852ad9238bca2d545a5680a6033263e5bfa",
+        ".local/monthly-report-v3/formal-03/M04-2/response-2.txt": "927d50cc58959d371fe63c9d78c4f362a3b7ec4c7fc8d64c4c806acd456ab81c",
+        ".local/monthly-report-v3/formal-03/M04-2/attempt-2.json": "ff81d29cd145b2e5ec7f67d2023ddbadda1907135766b3f70ef88ec8651e353e"
+      }
+    }
+  ],
+  "permutation_checks": [
+    {
+      "left": "M01-1",
+      "right": "M02-1",
+      "normalized_first_request_equal": true,
+      "facts_fallback_markdown_exact": true,
+      "model_semantic_permutation_result": "not_demonstrated_no_complete_model_conclusion_in_either_run",
+      "both_rejected_does_not_count_as_model_permutation_success": true,
+      "right_evidence_sha256": {
+        ".local/monthly-report-v3/formal-03/M02-1/request-1.json": "4fe9aaec78d0e8612ce3b2196a01f6eaf3e10967a105a6327d0602040d35c09c",
+        ".local/monthly-report-v3/formal-03/M02-1/response-1.txt": "65b5e96ff07dd6237d49ceae1cd5ed1be9472357001d74d5d0ea4cdd820dc350",
+        ".local/monthly-report-v3/formal-03/M02-1/response-2.txt": "65b5e96ff07dd6237d49ceae1cd5ed1be9472357001d74d5d0ea4cdd820dc350",
+        ".local/monthly-report-v3/formal-03/M02-1/month.md": "532b1b52af149308a423f21c78bc42d6ec5df8bdfb20114ba171311c247af066",
+        ".local/monthly-report-v3/formal-03/M02-1/receipt.json": "40fe8a3873e4017024724e5492b4351abc542b86e368810b86a0667c5c80a91c"
+      }
+    },
+    {
+      "left": "M01-2",
+      "right": "M02-2",
+      "normalized_first_request_equal": true,
+      "facts_fallback_markdown_exact": true,
+      "model_semantic_permutation_result": "not_demonstrated_no_complete_model_conclusion_in_either_run",
+      "both_rejected_does_not_count_as_model_permutation_success": true,
+      "right_evidence_sha256": {
+        ".local/monthly-report-v3/formal-03/M02-2/request-1.json": "4fe9aaec78d0e8612ce3b2196a01f6eaf3e10967a105a6327d0602040d35c09c",
+        ".local/monthly-report-v3/formal-03/M02-2/response-1.txt": "65b5e96ff07dd6237d49ceae1cd5ed1be9472357001d74d5d0ea4cdd820dc350",
+        ".local/monthly-report-v3/formal-03/M02-2/response-2.txt": "65b5e96ff07dd6237d49ceae1cd5ed1be9472357001d74d5d0ea4cdd820dc350",
+        ".local/monthly-report-v3/formal-03/M02-2/month.md": "532b1b52af149308a423f21c78bc42d6ec5df8bdfb20114ba171311c247af066",
+        ".local/monthly-report-v3/formal-03/M02-2/receipt.json": "d951402c6510a4896ad750f350c2368aee9f907428e85bb5f558a15ee5735800"
+      }
+    },
+    {
+      "left": "M04-1",
+      "right": "M05-1",
+      "normalized_first_request_equal": true,
+      "facts_fallback_markdown_exact": true,
+      "model_semantic_permutation_result": "not_demonstrated_no_complete_model_conclusion_in_either_run",
+      "both_rejected_does_not_count_as_model_permutation_success": true,
+      "right_evidence_sha256": {
+        ".local/monthly-report-v3/formal-03/M05-1/request-1.json": "a8ca0db1d1b9ca58a6f98bbb6d5abd48f29313e5f03c3c88d6270becc1675fc0",
+        ".local/monthly-report-v3/formal-03/M05-1/response-1.txt": "927d50cc58959d371fe63c9d78c4f362a3b7ec4c7fc8d64c4c806acd456ab81c",
+        ".local/monthly-report-v3/formal-03/M05-1/response-2.txt": "927d50cc58959d371fe63c9d78c4f362a3b7ec4c7fc8d64c4c806acd456ab81c",
+        ".local/monthly-report-v3/formal-03/M05-1/month.md": "98dff5c463b873310ce9067485f7ed9dcb07f428e692ff2995043f60d031feee",
+        ".local/monthly-report-v3/formal-03/M05-1/receipt.json": "2c810efab70e925a60855aad2ddab5f54a26948f4524a00cb87e04bb1b69032d"
+      }
+    },
+    {
+      "left": "M04-2",
+      "right": "M05-2",
+      "normalized_first_request_equal": true,
+      "facts_fallback_markdown_exact": true,
+      "model_semantic_permutation_result": "not_demonstrated_no_complete_model_conclusion_in_either_run",
+      "both_rejected_does_not_count_as_model_permutation_success": true,
+      "right_evidence_sha256": {
+        ".local/monthly-report-v3/formal-03/M05-2/request-1.json": "a8ca0db1d1b9ca58a6f98bbb6d5abd48f29313e5f03c3c88d6270becc1675fc0",
+        ".local/monthly-report-v3/formal-03/M05-2/response-1.txt": "927d50cc58959d371fe63c9d78c4f362a3b7ec4c7fc8d64c4c806acd456ab81c",
+        ".local/monthly-report-v3/formal-03/M05-2/response-2.txt": "927d50cc58959d371fe63c9d78c4f362a3b7ec4c7fc8d64c4c806acd456ab81c",
+        ".local/monthly-report-v3/formal-03/M05-2/month.md": "98dff5c463b873310ce9067485f7ed9dcb07f428e692ff2995043f60d031feee",
+        ".local/monthly-report-v3/formal-03/M05-2/receipt.json": "4cf1dbff817f72fb90221453f52a09a087b72204c747be5ef070804121c8c82b"
+      }
+    }
+  ],
+  "batch_manifest_sha256": "098c7cbd41f93e37cacaeb116d4509ada559a41ce5728e8be34222ce8ce7befd"
+}

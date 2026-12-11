@@ -1,0 +1,27 @@
+{
+  "synthetic_only": true,
+  "identity": "record_of_independent_assistant_readonly_code_review_not_runtime_or_model_validation",
+  "recorded_at": "2026-12-11T08:07:46.389667+00:00",
+  "reviewer": "/root/formal03_review_body",
+  "reviewer_kind": "independent_assistant",
+  "reviewed_source_sha256": {
+    "src/healthzip/ai/muscle_selection_input.py": "3d9b9191e38521531620ca042e4ab4e81680a02c2ad642046aee2a374bb0d106",
+    "src/healthzip/ai/muscle_judgment.py": "6cc2d546fb3858114b234aacb1dbb1a7ea0085d33aaf597625130a765c8799ac",
+    "src/healthzip/workflows/report_multi_storage.py": "649753c099ccf375ea69b28796f35d029346b8e809a40d4b3e0025b335152339",
+    "src/healthzip/workflows/report_objects.py": "62b7422f63f0afb325267a3a1e1f549cf91e31213b8cde411a598764f9c0b6ff"
+  },
+  "blocking_findings": [],
+  "findings": [
+    "Schema complete-branch rewrite preserves intersection with the original joint restrictions; no observed legal-choice omissions or constraint weakening.",
+    "Root and every anyOf branch retain full typed, required, no-additional-properties object contracts; references stay document-local.",
+    "Byte lower bound remains conservative for Unicode, escaping and every shared edge; mixed keys still use original normalization.",
+    "Unsafe numbers, cyclic/custom containers and temporary partition identities preserve the original fallback boundaries.",
+    "Current save_content replaces references in fresh content/preview mappings, while inspected multi remains owned and read-only; every save creates a new inspection.",
+    "Encoder, codec and legacy frozen reading paths are unchanged."
+  ],
+  "scope_limit": "Review assumes one owned input graph is read-only during this save; active analytics edits and runtime performance are outside this review.",
+  "server_anyOf_defs_support_proven": false,
+  "human_or_professional_review": false,
+  "reviewer_ran_product_tests_model_network": false,
+  "source_files_modified_by_reviewer": false
+}

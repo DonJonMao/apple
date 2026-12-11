@@ -1,0 +1,28 @@
+{
+  "synthetic_only": true,
+  "identity": "evidence_checkpoint_staged_checks_not_in_progress_performance_source_regression",
+  "recorded_at": "2026-12-11T09:56:39.694948+00:00",
+  "published_code_checkpoint": "e9d7bbe6ac781f163ff5e55692e902f263e9f7a5",
+  "staged_product_source_test_or_tool_paths": [],
+  "full_staged_diff_check": {
+    "returncode": 2,
+    "output": "artifacts/monthly_report_v3/pytest-full-05/worker-04/pytest.txt:15: trailing whitespace.\n+    \nartifacts/monthly_report_v3/pytest-full-05/worker-04/pytest.txt:19: trailing whitespace.\n+    \nartifacts/monthly_report_v3/pytest-full-05/worker-04/pytest.txt:33: trailing whitespace.\n+E         \n",
+    "passed": false
+  },
+  "exact_excluded_frozen_transcript": {
+    "path": "artifacts/monthly_report_v3/pytest-full-05/worker-04/pytest.txt",
+    "sha256": "b474d0c8e76826fb207a55df312951aa52e0c8c71e61804ad50f3da1e0a46c2f",
+    "trailing_whitespace_lines": [
+      15,
+      19,
+      33
+    ],
+    "bytes_rewritten": false
+  },
+  "scoped_staged_diff_check_excluding_only_that_file": {
+    "returncode": 0,
+    "passed": true
+  },
+  "previous_committed_failure_logs": "static-checks-04.json records9 lines in4 earlier files; those are not additions in this staged diff and remain frozen.",
+  "scope_note": "Only docs and monthly_report_v3 evidence are staged. Subsequent storage/reference-copy code remains outside this commit and needs separate regression. No current-WIP all-tests or latency pass is asserted."
+}

@@ -1,0 +1,70 @@
+{
+  "version": "joint-period-report-4.15.0",
+  "report_id": "0327d6e4b5b16f14c5ddadb970683ec205042b77d447b7f4f35475eab267f89b",
+  "analysis_run_id": "72b6dce56c7eca1edaa4bc44800de9e5060df48622cc398a69a12cc3c5d70b61",
+  "source_run_id": "72b6dce56c7eca1edaa4bc44800de9e5060df48622cc398a69a12cc3c5d70b61",
+  "created_at": "2026-12-11T07:26:58.726055+00:00",
+  "cutoff_time": "2026-12-01T00:00:00+08:00",
+  "period": "month",
+  "period_identity": "selected_local_calendar_month_as_of",
+  "report_date": null,
+  "report_month": "2026-11",
+  "report_window": {
+    "closure": "[start,end)",
+    "complete": true,
+    "end": "2026-12-01T00:00:00+08:00",
+    "observed_end": "2026-12-01T00:00:00+08:00",
+    "start": "2026-11-01T00:00:00+08:00",
+    "timezone": "Asia/Shanghai"
+  },
+  "record_coverage": {
+    "first_training_date": "2026-11-01",
+    "last_training_date": "2026-11-25",
+    "training_dates": [
+      "2026-11-01",
+      "2026-11-05",
+      "2026-11-10",
+      "2026-11-16",
+      "2026-11-21",
+      "2026-11-25"
+    ]
+  },
+  "input_revision": {
+    "advice_profile_version": "0",
+    "catalog_data_version": "0",
+    "review_action_version": "0",
+    "sleep_selection_version": "0",
+    "source_data_version": "16",
+    "training_data_version": "90"
+  },
+  "knowledge_signature": "afa055ac520177b343e7d5bdeac06dce0fafa34c0f2fef4d22bd6d0a958c1161",
+  "content_signature": "c49169c969a6e491e0427ea09afce606e9d1478e7f2bba98143d230f6bcd76e6",
+  "preceding_fact_report_id": null,
+  "observation_index": {
+    "version": "report-observation-index-2",
+    "entries": [
+      {
+        "target_id": "muscle.pectoralis_major",
+        "cutoff_time": "2026-12-01T00:00:00+08:00",
+        "observed_end": "2026-12-01T00:00:00+08:00",
+        "timezone": "Asia/Shanghai",
+        "outcomes": [
+          "fixed_load_repetitions",
+          "local_muscular_endurance"
+        ],
+        "goal_domains": [
+          [
+            "local_muscular_endurance",
+            "1"
+          ]
+        ],
+        "context_fingerprint": "f9e3151c9097bd3fc1738e50070ba932aad1c74720faecd5b0acc291d623d457",
+        "action_count": 2,
+        "details_ref": {
+          "$frozen_object": "cc956557d9171822461fc91cf3a6a429728f3e245ea7c3cb8ad47447584f2ae7"
+        }
+      }
+    ]
+  },
+  "export_identity": "report_identity_projection_not_full_report_object"
+}

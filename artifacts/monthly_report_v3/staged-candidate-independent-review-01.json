@@ -1,0 +1,143 @@
+{
+  "synthetic_only": true,
+  "identity": "independent_assistant_read_only_code_review_not_model_scientific_or_performance_acceptance",
+  "reviewer_task": "/root/final_audit",
+  "created_at": "2026-12-11T09:36:51.039896+00:00",
+  "base_commit": "b1eef16c693c3db5798f3811283c50a9e8932d53",
+  "observed_head": "e9d7bbe6ac781f163ff5e55692e902f263e9f7a5",
+  "observed_source_tree_sha256": "82965eec550c39fc251eb1c09e27988fdebe4234570fccf99b309d693ce7ea76",
+  "reviewed_files_sha256": {
+    "src/healthzip/science/semantics.py": "45ed7e2b0901b8a244cb0fe039de5a7c65f051780f8e0df17983322cd71230c6",
+    "src/healthzip/science/strength.py": "1688ddf64a19be2e098ff79b2b532b084fff9d6a29cf9ce2ff8477475ba807d1",
+    "src/healthzip/science/engine.py": "7b50550fca62cea5121bc263615588446bbaa2be1f57b1d005d9477fb4d733e5",
+    "src/healthzip/analytics/sleep_strength.py": "882feb215ae02ac6c20c70c64207a96763e888383fc680d66e5c1986224b62cd",
+    "tests/science/test_strength_identity_reuse.py": "2591689702db0e7eb3e360e940a2a588dd8d55d67aae1a1cb6965afd3b544515",
+    "tests/science/test_sleep_strength_episode_reuse.py": "e6b51a12f59c6937a312ca93df6bcbc8a548d7705cb5a47d3925550c135de43d",
+    "src/healthzip/workflows/report_multi_storage.py": "9fdd51f76fbe8319715db428e35b15ddff81a9846b5dc83d1c50ce46a25bb37a",
+    "src/healthzip/workflows/report_objects.py": "813d5234c5a8b50031b1aa1ecc7d654f265e79f1d239bec95e17f90b4f38aef9",
+    "tests/integration/test_v171_report_multi_storage_review.py": "d8195f8c5607063ed56ea884dc62ae3f5973ab13f61bfce17553c5972f56ed97",
+    "tests/unit/test_report_json_compatibility.py": "c30e8b1da7ea4171e2ecd6390132e7e558a04c4ebc144869abf5e2e5dd6af89b"
+  },
+  "result": "no_blocking_issue_found_in_reviewed_scope",
+  "blockers": [],
+  "independence": "The reviewer did not implement these six science/analytics/storage modules or their three new/expanded regression files. This is assistant code review, not human or professional training review.",
+  "method": "Read the b1 baseline diff, current callers and restored-value branches, regression sources and existing evidence. No test, product generation, profile, worker, browser or model was run during this review.",
+  "findings": [
+    {
+      "area": "science identity cache ownership",
+      "assessment": "No cross-request or cross-row reuse found. The memo is constructed inside one evaluation selection scope, keyed by identity kind and id(row), and retains the exact row as a strong reference. Public wrappers still normalize freshly. Same physical identity with a different label remains row-specific.",
+      "evidence": [
+        "src/healthzip/science/semantics.py:_identity_lookup/_identity_store",
+        "src/healthzip/science/engine.py:evaluate/evaluate_all",
+        "tests/science/test_strength_identity_reuse.py"
+      ]
+    },
+    {
+      "area": "context and reference eligibility",
+      "assessment": "Nomination, declaration time, visibility, first-work position and conflict checks still execute per context. Derived series share only immutable identity metadata; their selection/preparation caches are fresh. Task-group selection caches remain separate. No permission, source visibility or reference selection has been replaced by the identity memo.",
+      "evidence": [
+        "src/healthzip/science/strength.py:reference_rows",
+        "src/healthzip/science/engine.py:_series_metric/evaluate_all"
+      ]
+    },
+    {
+      "area": "returned metadata alias isolation",
+      "assessment": "Memo values are isolated on store and hit. Protocol dictionaries and reason lists are copied; unexpected nested metadata falls back to isolated_copy. Original normalized snapshots remain the internal immutable ownership boundary. No new mutation of selected source rows was found in the changed production callers.",
+      "evidence": [
+        "src/healthzip/science/semantics.py:_identity_copy",
+        "tests/science/test_strength_identity_reuse.py:test_mutating_returned_protocol_reasons_or_legacy_metadata_cannot_poison_identity_memo"
+      ]
+    },
+    {
+      "area": "pretraining sleep matching and exception order",
+      "assessment": "The memo is local to one build and one fixed episode list. Cache keys are exact normalized training instants; the predicate remains (start minus 24 elapsed hours, start], positive duration, in original episode order. Endpoint parsing is lazy and ordered, so ineligible points do not newly parse bad sleep inputs and earlier malformed values fail before later endpoints. Consumers filter into new lists and keep independent reference copies.",
+      "evidence": [
+        "src/healthzip/analytics/sleep_strength.py:_pretraining_episode_matches/build_sleep_strength",
+        "tests/science/test_sleep_strength_episode_reuse.py"
+      ]
+    },
+    {
+      "area": "encoding scope and aliases",
+      "assessment": "JsonInspection and member byte buffers belong to one save graph, not global or repository caches. Custom containers and non-string keys disable the ordinary-member fast path. Complete-member normalization retains JSON key-coercion and collision behavior before splitting. release_encodings executes in finally for both monolithic success and split/error paths.",
+      "evidence": [
+        "src/healthzip/workflows/report_multi_storage.py:JsonInspection/make_manifest",
+        "src/healthzip/workflows/report_objects.py:_save_multi_period/save_content"
+      ]
+    },
+    {
+      "area": "row limits and storage layout",
+      "assessment": "Unique-container hints only choose encoding order. Actual compact member byte lengths establish compact overflow; the legacy-spaced encoding is still checked before a monolithic row is accepted. Members that fit a part are not split by width alone, while actual smaller SQLite row limits still partition. The 32 MiB / 8 MiB limits and 1024-byte row margin are unchanged.",
+      "evidence": [
+        "src/healthzip/workflows/report_multi_storage.py:monolithic_encoding/_save",
+        "tests/integration/test_v171_report_multi_storage_review.py"
+      ]
+    },
+    {
+      "area": "old freezes, lazy reads, corruption and reconstruction",
+      "assessment": "FORMAT identifiers and reader branches are unchanged. Reference/index digest verification, list/map/item/text reconstruction, selected-field lazy reads and user-scoped fetches remain in place. Existing freezes remain readable; candidate internal part layouts may legitimately differ and are not claimed byte-identical.",
+      "evidence": [
+        "src/healthzip/workflows/report_multi_storage.py:restore_members/restore_audit_members",
+        "src/healthzip/workflows/report_objects.py:_read_multi_period",
+        "tests/integration/test_v171_report_multi_storage_review.py"
+      ]
+    }
+  ],
+  "existing_evidence_read": {
+    "science": {
+      "source_receipt": "artifacts/monthly_report_v3/analytics-identities-sleep-01/receipt.json",
+      "source_hashes_match_current": true,
+      "final_xml": ".local/monthly-report-v3/pytest-identity-sleep-final-01.xml",
+      "tests": 313,
+      "failures": 0,
+      "errors": 0,
+      "earlier_fixture_failure_preserved": true,
+      "reviewer_reran_tests": false
+    },
+    "storage": {
+      "implementation_receipt": ".local/monthly-report-v3/encoded-members-implementation-02.json",
+      "source_hashes_match_current": true,
+      "targeted_regression_passed": 65,
+      "codec_receipt": ".local/monthly-report-v3/encoded-members-equivalence-02.json",
+      "recorded_cases": 80,
+      "recorded_comparisons": 240,
+      "actual_results_rows": 240,
+      "unique_case_budget_pairs": 240,
+      "derived_changed_layout_count": 111,
+      "reported_changed_layout_count": 111,
+      "complete_restored_json_equivalent": true,
+      "audit_reconstruction_equivalent": true,
+      "legacy_monolithic_bytes_or_exception_classes_equal": true,
+      "all_part_rows_within_budget": true,
+      "old_part_layout_bytes_claimed_identical": false,
+      "reviewer_reran_codec": false
+    }
+  },
+  "limits": [
+    "This is a finite static code review plus inspection of existing synthetic software evidence, not a proof over arbitrary extension graphs.",
+    "The private memos assume their documented internally owned immutable input snapshot; mutable external cache reuse is not a new public API.",
+    "No net performance improvement or 15-second target pass is established here.",
+    "No real-model/backend compatibility or complete model report generation is established here."
+  ],
+  "reviewer_actions": {
+    "src_tests_tools_edits": 0,
+    "new_tests_runs": 0,
+    "product_generations": 0,
+    "model_calls": 0,
+    "network_calls": 0,
+    "profile_worker_browser_runs": 0
+  },
+  "budget_tool_export": {
+    "destination": "artifacts/monthly_report_v3/staged-model-budget-software-01",
+    "exporter": "tools.monthly_report_v3_artifacts.export_measurements",
+    "exported_files": 4,
+    "projection_hashes_match": true,
+    "export_receipt_sha256": "cb253337745eab76a9eb48ec6d85e53d06d1886d521b956175b7081db5a13e3f",
+    "global_manifest_or_docs_written": false
+  },
+  "evidence_sha256": {
+    ".local/monthly-report-v3/encoded-members-equivalence-02.json": "2ec646d4a5b617af9f656e93dd620b38d987604809757b877e8b61e4fd74c894",
+    ".local/monthly-report-v3/encoded-members-implementation-02.json": "f0afdd7d6fc6f4c2a05263a471da3342bc6b89eb8877b63a79fcc543c8956afb",
+    ".local/monthly-report-v3/pytest-identity-sleep-final-01.xml": "35c1f5227b90af891de571732468997fac0c59caa83f185f7e242ca47cb69478",
+    "artifacts/monthly_report_v3/analytics-identities-sleep-01/receipt.json": "7670941a6c18f0827905635a52c80b662b9fdb372e3768c0315ecf4398e3c7e0"
+  }
+}

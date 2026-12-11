@@ -1,0 +1,3763 @@
+{
+  "version": "monthly-report-v3-fixture-1",
+  "synthetic_only": true,
+  "mode": "formal",
+  "batch": 3,
+  "started_at": "2026-12-11T07:26:03.347610+00:00",
+  "code_commit": "7ba6db21de15016ecf1d0dfdb2999abb2b9eedc8",
+  "tracked_worktree": "",
+  "source_tree_sha256": "0a2674f2de931c1bce322d028f2cb3333c9aa7694ab4d8d90e8a52969052a84f",
+  "matrix": [
+    {
+      "case": "M01",
+      "repeat": 1
+    },
+    {
+      "case": "M01",
+      "repeat": 2
+    },
+    {
+      "case": "M02",
+      "repeat": 1
+    },
+    {
+      "case": "M02",
+      "repeat": 2
+    },
+    {
+      "case": "M03",
+      "repeat": 1
+    },
+    {
+      "case": "M03",
+      "repeat": 2
+    },
+    {
+      "case": "M04",
+      "repeat": 1
+    },
+    {
+      "case": "M04",
+      "repeat": 2
+    },
+    {
+      "case": "M05",
+      "repeat": 1
+    },
+    {
+      "case": "M05",
+      "repeat": 2
+    },
+    {
+      "case": "M06",
+      "repeat": 1
+    },
+    {
+      "case": "M06",
+      "repeat": 2
+    },
+    {
+      "case": "M07",
+      "repeat": 1
+    },
+    {
+      "case": "M07",
+      "repeat": 2
+    },
+    {
+      "case": "M08",
+      "repeat": 1
+    },
+    {
+      "case": "M08",
+      "repeat": 2
+    },
+    {
+      "case": "M09",
+      "repeat": 1
+    },
+    {
+      "case": "M09",
+      "repeat": 2
+    }
+  ],
+  "first_formal_ui": true,
+  "budgets": {
+    "report_model_seconds": 120.0,
+    "additional_repairs_per_report": 1,
+    "diagnostic_reports_total": 12,
+    "formal_reports_per_batch": 18,
+    "formal_batches_total": 3,
+    "original_formal_batches_total": 2,
+    "additional_authorization": {
+      "version": "monthly-v3-additional-formal-budget-1",
+      "authorization_source": "explicit_user_instruction",
+      "authorized_batch": 3,
+      "additional_report_requests": 18,
+      "maximum_additional_repairs_per_report": 1,
+      "report_model_seconds": 120,
+      "maximum_model_calls": 36,
+      "user_instruction": "授权追加一轮 18 份",
+      "recorded_at": "2026-12-11T07:18:50.881878+00:00",
+      "question_item_id": "[\"request_user_input_async\",\"call_20b291a243b9455e8fa2d4fbcc89391e\",0]",
+      "user_was_told": {
+        "original_formal_budget_exhausted": true,
+        "original_formal_reports": 36,
+        "candidate_prompt": "2.7.0",
+        "synthetic_data_only": true,
+        "existing_loopback_endpoint_only": true,
+        "report_shared_budget_seconds": 120,
+        "maximum_additional_repairs_per_report": 1,
+        "maximum_model_calls": 36
+      },
+      "route": "first M01-1 real UI; remaining17 same service runner; no new diagnostic reservation",
+      "not_authorized": "additional rounds beyond this fixed18-report cohort or changes to shared model service",
+      "authorization_receipt_sha256": "042b2905c22d07669b69c5f4064e3295bbb71496bc8efba20d8c9aa5911fe6cf"
+    }
+  },
+  "results": [
+    {
+      "synthetic_only": true,
+      "case": "M01",
+      "repeat": 1,
+      "mode": "formal",
+      "reservation": {
+        "mode": "formal",
+        "batch": 3,
+        "case": "M01",
+        "repeat": 1,
+        "reservation_count": 18,
+        "new_diagnostic_reservations": 0,
+        "source_tree_sha256": "0a2674f2de931c1bce322d028f2cb3333c9aa7694ab4d8d90e8a52969052a84f",
+        "ledger_sha256_before": "868f0a1fde54e6d26b2391e184f704a78e02630284223346fd82b3f43ed052c9",
+        "batch_manifest_sha256_before": "9f093735589adc3724e23132ebcc894f325f0467defb92e361baf298b8924329",
+        "ledger_sha256_after": "868f0a1fde54e6d26b2391e184f704a78e02630284223346fd82b3f43ed052c9",
+        "ledger_unchanged": true
+      },
+      "model": {
+        "endpoint_sha256": "c2d31ac146a04e4e985c0dab3871e759948512954fc85d8736586cb6c7334439",
+        "model": "deepseek-v4-flash",
+        "temperature": 0.1,
+        "timeout_seconds": 120.0,
+        "prompt_version": "muscle-training-judgment-prompt-2.7.0",
+        "allow_sensitive": false,
+        "response_format": "json_schema:selection"
+      },
+      "source_tree_sha256": "0a2674f2de931c1bce322d028f2cb3333c9aa7694ab4d8d90e8a52969052a84f",
+      "started_at": "2026-12-11T07:26:04.074172+00:00",
+      "ui_source_hashes": {
+        ".streamlit/config.toml": "a4049f373fb91f9ec623edab42b2723d78162033c5b91deb01ef121f5604853a",
+        "app.py": "4f0b539c79fe81711f88f01f3472bde624e219102625a91ef0ee43a1d29dd2a8",
+        "pyproject.toml": "61f7694e44f54721cf784ccdad629fb9cac1b5c5143f0efe61d7369ce44107ab",
+        "src/healthzip/ui/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "src/healthzip/ui/action_page.py": "17ca8d641a8c3f405d16237e8b6f4c3c3346c80d9904278c217871bc1b2cddd3",
+        "src/healthzip/ui/analysis_page.py": "cff10c987f0c5ad7e1da823632bfca422634420f85e05d62e552b3c5be4dbae5",
+        "src/healthzip/ui/assets/FONTS.md": "4ee702694ad986e0e1cbaefb394a2afb58508b5b7437d1af3ea83f7be9e4aa80",
+        "src/healthzip/ui/assets/fonts/fraunces-OFL.txt": "bdf4c22802eaf804f998195871c6b8938aac2ac14b2d78a8bd66a6f1eced833b",
+        "src/healthzip/ui/assets/fonts/fraunces-italic-latin.woff2": "066710ce7ed235a339d3d6cdcc8b55c0bea5632232662d83aacea25852108271",
+        "src/healthzip/ui/assets/fonts/fraunces-latin.woff2": "7234ed860a9cc83045413c4faee63c960a8f2d1917adcf728119307d56e0d783",
+        "src/healthzip/ui/assets/fonts/inter-OFL.txt": "5b9321a4298cfeb6b34354164a1c3afc3db114569984c502b9b35d988fd58c57",
+        "src/healthzip/ui/assets/fonts/inter-latin.woff2": "3100e775e8616cd2611beecfa23a4263d7037586789b43f035236a2e6fbd4c62",
+        "src/healthzip/ui/assets/fonts/licenses.json": "c22a29d774d9c0edea74dc1795012bd3577ec7b7ed8ccc1a0a6c9fa254bf29f6",
+        "src/healthzip/ui/assets/fonts/noto-serif-sc.woff2": "65bf92056706c044767c7d6d18a822f761b234cec79c74a559e3f440950b0bc2",
+        "src/healthzip/ui/assets/fonts/notoserifsc-OFL.txt": "5e0da210fb04058a8c0087985d2d456b931c2579811a49655721d3cf0c36b6d6",
+        "src/healthzip/ui/assets/fonts/sources.json": "729d2f923747a1dfcaeb3d399c8994656e8ffe49205595b7a94b4cbc1f862ae9",
+        "src/healthzip/ui/assets/index.html": "da9d4a2e366a40305f36e619e911bd117e2f7925a7f63401190e0c27ce248259",
+        "src/healthzip/ui/assets/overview-meadow-source.json": "caed85a7d925ce190497905ff1d5e57692e77868a9c7a460496c6a6076d3f589",
+        "src/healthzip/ui/assets/overview-meadow.jpg": "115861f2996c4b02401af4ba978e55219a9015671d994eb55aa3a27cf6c027e5",
+        "src/healthzip/ui/assets/overview.css": "d071ad719f621c9ecbb9a130a18ae1335158c9d30f0bdb03e254a7a28b9a8253",
+        "src/healthzip/ui/assets/theme.css": "d8a0bdf6106ac778538eedf1e4a32af8026b9c52435125a913d6f431f9fd64e4",
+        "src/healthzip/ui/basic_profile.py": "d5580e4cdc29523c4304efaf84de07911ea3103b67a24c6f181af9b14f88d8b5",
+        "src/healthzip/ui/body_pages.py": "e2073a47bd59da6656e9bf67a3f64b8915034035f55c01548e4b1191cbe02771",
+        "src/healthzip/ui/body_workspace.py": "0efeb4a93ecf927a554c89b34430be9cf191254b3878b3eec725a43ce43642cb",
+        "src/healthzip/ui/current_training.py": "05405207b26d10df4d365d0702f460b0975eb68749c3177f4ffdc8553b150036",
+        "src/healthzip/ui/followup_report.py": "5a4af4bff43e9072162718131b0d84e241633aa58350cbdaa660c669110b3707",
+        "src/healthzip/ui/health_comparison.py": "764828379c5deb21b9146f7c3b0f2b546c2b5956317bb09ebde995576e514014",
+        "src/healthzip/ui/health_explanation.py": "3668d07229597b4c1ebbc76af5461ae8fe652c87a40740bd56c266b69cfee72f",
+        "src/healthzip/ui/joint_health.py": "e8fe7a414a86fd25638db59b95d1ef5f1c3ba0b7046da321b8a153a14c9ac7bb",
+        "src/healthzip/ui/knowledge_page.py": "c5d09fc767c2d972460e888ae086d47b656a34f3c43907e106ad88127984dcb7",
+        "src/healthzip/ui/metric_evidence.py": "da5ccdc7dbd5708915dcb86e6b62f0b61c13ea7e53688ffe678672bf52589da0",
+        "src/healthzip/ui/muscle_judgment.py": "8bad5e5491fb8bb6ccf4131e0e469c00feea67f0fa8b9490772b8948ff5fd28a",
+        "src/healthzip/ui/navigation.py": "7e637ffcc105be7357ee9a7a1d7bf281f47d7315c94911a12f93ee8a5d62fb8a",
+        "src/healthzip/ui/overview.py": "5127de9c07d9bd1b562c0935b1abac14a1773d89241bc9c09b6049cef74e32d1",
+        "src/healthzip/ui/phase4_report.py": "5ca593dc8037eace759dac3a8e2a7b5deff2e1780899808d975d78fe6a96058c",
+        "src/healthzip/ui/preferences.py": "34ec5c9414dba333a383f24d4edc98adee93c92ee93a097e1c16b003f41e1f1b",
+        "src/healthzip/ui/question_page.py": "dd7cd7b10dad71c48b14ff152ae021cb72bdbf8d01c99f23fbeea61869cd4f34",
+        "src/healthzip/ui/recommendation_page.py": "4123926972ca6d5ab074f2dc16a5343b52077dd0f1087731bd005bafcc36cdbd",
+        "src/healthzip/ui/reference_selection.py": "e5a59905b3aac8b36e441de98e5eddf8ccd779ec5bdc16aed68e2e28233ca645",
+        "src/healthzip/ui/report_jobs.py": "fd009abe926d016d33656fb575d19b5098397a5bdc032b0ea1539c9670413222",
+        "src/healthzip/ui/report_observations.py": "0a975653bac3db53c4f2e02348030f4901c7b16aa94acd6f78bf940e31395c14",
+        "src/healthzip/ui/review_page.py": "cf5ac1fa7710669bf0a51677802ca74bc15b25495e5c90285ce15894b334b392",
+        "src/healthzip/ui/sequence_review.py": "c10b291be359a4ce78982f84a7e62078c4ed4544d566880a9f5b91cbd8bc191f",
+        "src/healthzip/ui/settings_page.py": "2e73ff2c8745bacdeeab792a3a1dd7e8266d01ee9d3af20244f69f859801f898",
+        "src/healthzip/ui/sleep_selection.py": "bb251a6a613b5e5f9ba2b75be2b1e1ea017097a5ba430d1356466fac9f27b406",
+        "src/healthzip/ui/source_observations.py": "5c5515edd5a0e13105182f9d056604f943a880a52e77b029c734e4b5649c3d2e",
+        "src/healthzip/ui/strength_component/README.md": "3d24124053abdb3e30e24acab4cf51ee2699e2e96a04fcb7c05db260217f7698",
+        "src/healthzip/ui/strength_component/fonts/fraunces-OFL.txt": "bdf4c22802eaf804f998195871c6b8938aac2ac14b2d78a8bd66a6f1eced833b",
+        "src/healthzip/ui/strength_component/fonts/fraunces-italic-latin.woff2": "066710ce7ed235a339d3d6cdcc8b55c0bea5632232662d83aacea25852108271",
+        "src/healthzip/ui/strength_component/fonts/fraunces-latin.woff2": "7234ed860a9cc83045413c4faee63c960a8f2d1917adcf728119307d56e0d783",
+        "src/healthzip/ui/strength_component/fonts/inter-OFL.txt": "5b9321a4298cfeb6b34354164a1c3afc3db114569984c502b9b35d988fd58c57",
+        "src/healthzip/ui/strength_component/fonts/inter-latin.woff2": "3100e775e8616cd2611beecfa23a4263d7037586789b43f035236a2e6fbd4c62",
+        "src/healthzip/ui/strength_component/fonts/noto-serif-sc.woff2": "65bf92056706c044767c7d6d18a822f761b234cec79c74a559e3f440950b0bc2",
+        "src/healthzip/ui/strength_component/fonts/notoserifsc-OFL.txt": "5e0da210fb04058a8c0087985d2d456b931c2579811a49655721d3cf0c36b6d6",
+        "src/healthzip/ui/strength_component/index.html": "b4e9515b8adda09488b57571dab44d5ee8b1aed8515bcaafeb099b31efe304b3",
+        "src/healthzip/ui/strength_component/workbench.css": "dc6fcc813a7f3ecca51b165f04fef70ddecbf4bbd6677334395fcf7fe9be587a",
+        "src/healthzip/ui/strength_component/workbench.js": "ecae198853b8eec788ad7c9baaed6c99657713e8ab840fde5f0545217debae62",
+        "src/healthzip/ui/theme.py": "16d6d91f0ed0499d74001c8ed451dc10f97c4a3228a7a8ac69cfb6b80be18001",
+        "src/healthzip/ui/topic_sources.py": "20c775421a7a7d0b5e8b9ea18a5d77c38e2efa089f5fd8b6722c2ba4a5b019a8",
+        "src/healthzip/ui/training_bridge.py": "5cc3da6b86a96aca9e5d5b051b559adb2eb9b124440ca2a3d5a4623ee7db0196",
+        "src/healthzip/ui/training_page.py": "b7703b2eb9980319fe9cf703066628dfe78d98d39bf49af27767645477837cc2",
+        "src/healthzip/ui/training_workbench.py": "dd3967baab6c9da73f8bd2754dc50937b71850c31cb5099b89330abb00b0a821",
+        "src/healthzip/ui/workflow_page.py": "86a59d318067607aa1b76c4420d5e3bdac59b3624ba02a852a37a6f24aad25e3",
+        "src/healthzip/ui/workout_page.py": "084fd883f562eb1ce1deb5ac7ffa3ede89eb86f62878403714cdc64886a49103",
+        "src/healthzip/ui/workspace_summary.py": "41d3c8902c877f73224edc8b08b01c4f3301153fd7b35626dc66d09a89101922"
+      },
+      "ui_driver_sha256": "980193e3b7cd5094f9afa964e7a733d39d0d3428df0ac57242ab634687e1e231",
+      "clock_wrapper_sha256": "fb123ae212cfc842032ab1490e8b7ddf65bdc2ad359900de39ba318c9572a156",
+      "transport_trace_driver_sha256": "e934b4c31c2311f75856ba6d3c7316bbf6524f991dc1d9f5868f3facaa802642",
+      "business_cutoff": "2026-12-01T00:00:00+08:00",
+      "actual_execution_clock": "UTC wall clock recorded independently",
+      "isolated_consent_setup": true,
+      "source_registration": [
+        {
+          "source_id": "MJ-CORATELLA-2022",
+          "title": "Appropriate Reporting of Exercise Variables in Resistance Training Protocols: Much more than Load and Number of Repetitions",
+          "authors": "Giuseppe Coratella",
+          "doi": "10.1186/s40798-022-00492-1",
+          "canonical_url": "https://doi.org/10.1186/s40798-022-00492-1",
+          "corpus_roles": [
+            "research"
+          ],
+          "license_url": "https://creativecommons.org/licenses/by/4.0/",
+          "snapshot_sha256": "c6ef139fa6f314f1cad3292af526889962a919c000c0fde9bdd991df55ae2959",
+          "source_version_id": "MJ-CORATELLA-2022:fulltext:c6ef139fa6f314f1cad3:muscle-judgment-publisher-passages-1",
+          "topic": "specificity",
+          "claim_id": "MJ-CORATELLA-2022",
+          "claim_version": "1-c6ef139fa6f314f1cad3",
+          "section": "Conclusion",
+          "span_sha256": {
+            "MJ-CORATELLA-2022:fulltext:c6ef139fa6f314f1cad3:muscle-judgment-publisher-passages-1:s00000": "a84cd8aa4208649637b4bd7fc95aa6fb2f24c3fa52cfe58827753ae9e30a7ae6",
+            "MJ-CORATELLA-2022:fulltext:c6ef139fa6f314f1cad3:muscle-judgment-publisher-passages-1:s00001": "684f4e5f179ec6b903d41caa99096a63c870fb58b63503991c81fb167b41546a"
+          }
+        },
+        {
+          "source_id": "MJ-RIBEIRO-2013",
+          "title": "Effect of the manipulation of exercise order in the tri-set training system",
+          "authors": "Alex Silva Ribeiro et al.",
+          "doi": "10.5007/1980-0037.2013v15n5p527",
+          "canonical_url": "https://doi.org/10.5007/1980-0037.2013v15n5p527",
+          "corpus_roles": [
+            "research"
+          ],
+          "license_url": "https://creativecommons.org/licenses/by/4.0/",
+          "snapshot_sha256": "79c86c2fa65e4eeb34805976b9b4590ffde55df5c81866a10f8c6f484c2e579d",
+          "source_version_id": "MJ-RIBEIRO-2013:fulltext:79c86c2fa65e4eeb3480:muscle-judgment-publisher-passages-1",
+          "topic": "order",
+          "claim_id": "MJ-RIBEIRO-2013",
+          "claim_version": "1-79c86c2fa65e4eeb3480",
+          "section": "Discussion",
+          "span_sha256": {
+            "MJ-RIBEIRO-2013:fulltext:79c86c2fa65e4eeb3480:muscle-judgment-publisher-passages-1:s00000": "5256b1b33cc76111cca84d64850b6734b2b7ac83368ee3c6200c41bacf4b8085",
+            "MJ-RIBEIRO-2013:fulltext:79c86c2fa65e4eeb3480:muscle-judgment-publisher-passages-1:s00001": "58630b558d4ff1a899064439f0d518dd89123715a9c113e4a11f71b295316343"
+          }
+        },
+        {
+          "source_id": "MJ-MITTER-2022",
+          "title": "Reproducibility of strength performance and strength-endurance profiles: A test-retest study",
+          "authors": "Bernhard Mitter et al.",
+          "doi": "10.1371/journal.pone.0268074",
+          "canonical_url": "https://doi.org/10.1371/journal.pone.0268074",
+          "corpus_roles": [
+            "research"
+          ],
+          "license_url": "https://creativecommons.org/licenses/by/4.0/",
+          "snapshot_sha256": "3e253076073767e2d8a4eafe5d367608fe381117a6981620271a90f7a07a17b3",
+          "source_version_id": "MJ-MITTER-2022:fulltext:3e253076073767e2d8a4:muscle-judgment-publisher-passages-1",
+          "topic": "reliability",
+          "claim_id": "MJ-MITTER-2022",
+          "claim_version": "1-3e253076073767e2d8a4",
+          "section": "Experimental approach",
+          "span_sha256": {
+            "MJ-MITTER-2022:fulltext:3e253076073767e2d8a4:muscle-judgment-publisher-passages-1:s00000": "3de90f17cc3928668371a0913a92acbc4c8043daa9c337c0d0639cd6b6bfd3ff"
+          }
+        },
+        {
+          "source_id": "MJ-STEELE-2017",
+          "title": "Ability to predict repetitions to momentary failure is not perfectly accurate, though improves with resistance training experience",
+          "authors": "James Steele et al.",
+          "doi": "10.7717/peerj.4105",
+          "canonical_url": "https://doi.org/10.7717/peerj.4105",
+          "corpus_roles": [
+            "research"
+          ],
+          "license_url": "https://creativecommons.org/licenses/by/4.0/",
+          "snapshot_sha256": "16459169d1060e87491b56830b41a305f9ebbd49ef5c7ffa03b88f642bb6f5ac",
+          "source_version_id": "MJ-STEELE-2017:fulltext:16459169d1060e87491b:muscle-judgment-publisher-passages-1",
+          "topic": "effort",
+          "claim_id": "MJ-STEELE-2017",
+          "claim_version": "1-16459169d1060e87491b",
+          "section": "Discussion",
+          "span_sha256": {
+            "MJ-STEELE-2017:fulltext:16459169d1060e87491b:muscle-judgment-publisher-passages-1:s00000": "b6acfa929c2ce7121d66240614447a77cbf13c0d59545f0b913d5bc7a1fa230e"
+          }
+        }
+      ],
+      "independent_semantic_review": {
+        "status": "pending",
+        "reviewer_kind": null
+      },
+      "acceptance_complete": false,
+      "chromium_version": "159.0.8154.6",
+      "reserved_at": "2026-12-11T07:26:08.158122+00:00",
+      "selected_plan_session_id": 9,
+      "first_fact_visible_seconds": 1.448138952255249,
+      "fact_report_id": "ccf8be7375848d0c728fa56b7876b3b54586b6272b2a3301115c26e4c29be59b",
+      "fact_sha256": "daf20c9e75bbf2add933d797475e25dc893c52d53b76df24aa6dfb98c9be0ba8",
+      "fact_visible_at": "2026-12-11T07:26:09.620342+00:00",
+      "final_report_visible_seconds": 9.922569952905178,
+      "generation_seconds": 9.923,
+      "final_report_id": "bd3b95cc3cb6ffb1512eaa1bf3f579465b31bc8cc556e0e118a81d5611680e14",
+      "preceding_fact_report_id": "ccf8be7375848d0c728fa56b7876b3b54586b6272b2a3301115c26e4c29be59b",
+      "model_status": "unavailable",
+      "model_reason": "model_response_invalid",
+      "facts_unchanged_after_model": true,
+      "final_visible_at": "2026-12-11T07:26:18.807272+00:00",
+      "live_download": {
+        "bytes": 44134,
+        "sha256": "532b1b52af149308a423f21c78bc42d6ec5df8bdfb20114ba171311c247af066",
+        "frozen_exact": true
+      },
+      "reopened": [
+        {
+          "report_id": "ccf8be7375848d0c728fa56b7876b3b54586b6272b2a3301115c26e4c29be59b",
+          "download": {
+            "bytes": 44143,
+            "sha256": "daf20c9e75bbf2add933d797475e25dc893c52d53b76df24aa6dfb98c9be0ba8",
+            "frozen_exact": true
+          },
+          "new_model_calls": 0
+        },
+        {
+          "report_id": "bd3b95cc3cb6ffb1512eaa1bf3f579465b31bc8cc556e0e118a81d5611680e14",
+          "download": {
+            "bytes": 44134,
+            "sha256": "532b1b52af149308a423f21c78bc42d6ec5df8bdfb20114ba171311c247af066",
+            "frozen_exact": true
+          },
+          "new_model_calls": 0
+        }
+      ],
+      "console_errors": [],
+      "calls": [
+        {
+          "number": 1,
+          "started_at": "2026-12-11T07:26:09.532853+00:00",
+          "finished_at": "2026-12-11T07:26:13.492810+00:00",
+          "seconds": 3.957,
+          "timeout_seconds": 119.96067607402802,
+          "wire_sha256": "2900a445889fbc53d2552583c57b2c40a0b94de05d99a28886c10bf30da7850c",
+          "semantic_sha256": "0e47226810c400c6c1e7745deefd6ccb20cde54cf708ed9e17f417e119f1ea2a",
+          "real_outbound": true,
+          "kind": "first",
+          "ui_trace_entry": 1,
+          "finish_reason": "stop",
+          "usage": {
+            "prompt_tokens": 9846,
+            "total_tokens": 9898,
+            "completion_tokens": 52
+          },
+          "response_sha256": "3986bb9edff9b60a22cf4142e2690905c81f59ca44c7e88c171874219c886136",
+          "response_characters": 172,
+          "structure": {
+            "json_object": true,
+            "schema_valid": false,
+            "failure": "required",
+            "path": []
+          },
+          "json_object": true
+        },
+        {
+          "number": 2,
+          "started_at": "2026-12-11T07:26:13.514913+00:00",
+          "finished_at": "2026-12-11T07:26:17.337495+00:00",
+          "seconds": 3.82,
+          "timeout_seconds": 115.9789512977004,
+          "wire_sha256": "796df0a39b059a1773fb9ed25daf6feb461fe6c5fc3fbc43df7826ff2f74515a",
+          "semantic_sha256": "ed4085892248d73e8530c1b4f21b3a20645212a0d5c420868eaf96256195c8d8",
+          "real_outbound": true,
+          "kind": "repair",
+          "ui_trace_entry": 2,
+          "finish_reason": "stop",
+          "usage": {
+            "prompt_tokens": 9993,
+            "total_tokens": 10045,
+            "completion_tokens": 52
+          },
+          "response_sha256": "3986bb9edff9b60a22cf4142e2690905c81f59ca44c7e88c171874219c886136",
+          "response_characters": 172,
+          "structure": {
+            "json_object": true,
+            "schema_valid": false,
+            "failure": "required",
+            "path": []
+          },
+          "json_object": true
+        }
+      ],
+      "actual_call_count": 2,
+      "fact_first_and_frozen_reads_pass": true,
+      "finished_at": "2026-12-11T07:26:21.117022+00:00",
+      "source_tree_sha256_after": "0a2674f2de931c1bce322d028f2cb3333c9aa7694ab4d8d90e8a52969052a84f",
+      "source_tree_unchanged_during_run": true,
+      "ui_source_hashes_after": {
+        ".streamlit/config.toml": "a4049f373fb91f9ec623edab42b2723d78162033c5b91deb01ef121f5604853a",
+        "app.py": "4f0b539c79fe81711f88f01f3472bde624e219102625a91ef0ee43a1d29dd2a8",
+        "pyproject.toml": "61f7694e44f54721cf784ccdad629fb9cac1b5c5143f0efe61d7369ce44107ab",
+        "src/healthzip/ui/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "src/healthzip/ui/action_page.py": "17ca8d641a8c3f405d16237e8b6f4c3c3346c80d9904278c217871bc1b2cddd3",
+        "src/healthzip/ui/analysis_page.py": "cff10c987f0c5ad7e1da823632bfca422634420f85e05d62e552b3c5be4dbae5",
+        "src/healthzip/ui/assets/FONTS.md": "4ee702694ad986e0e1cbaefb394a2afb58508b5b7437d1af3ea83f7be9e4aa80",
+        "src/healthzip/ui/assets/fonts/fraunces-OFL.txt": "bdf4c22802eaf804f998195871c6b8938aac2ac14b2d78a8bd66a6f1eced833b",
+        "src/healthzip/ui/assets/fonts/fraunces-italic-latin.woff2": "066710ce7ed235a339d3d6cdcc8b55c0bea5632232662d83aacea25852108271",
+        "src/healthzip/ui/assets/fonts/fraunces-latin.woff2": "7234ed860a9cc83045413c4faee63c960a8f2d1917adcf728119307d56e0d783",
+        "src/healthzip/ui/assets/fonts/inter-OFL.txt": "5b9321a4298cfeb6b34354164a1c3afc3db114569984c502b9b35d988fd58c57",
+        "src/healthzip/ui/assets/fonts/inter-latin.woff2": "3100e775e8616cd2611beecfa23a4263d7037586789b43f035236a2e6fbd4c62",
+        "src/healthzip/ui/assets/fonts/licenses.json": "c22a29d774d9c0edea74dc1795012bd3577ec7b7ed8ccc1a0a6c9fa254bf29f6",
+        "src/healthzip/ui/assets/fonts/noto-serif-sc.woff2": "65bf92056706c044767c7d6d18a822f761b234cec79c74a559e3f440950b0bc2",
+        "src/healthzip/ui/assets/fonts/notoserifsc-OFL.txt": "5e0da210fb04058a8c0087985d2d456b931c2579811a49655721d3cf0c36b6d6",
+        "src/healthzip/ui/assets/fonts/sources.json": "729d2f923747a1dfcaeb3d399c8994656e8ffe49205595b7a94b4cbc1f862ae9",
+        "src/healthzip/ui/assets/index.html": "da9d4a2e366a40305f36e619e911bd117e2f7925a7f63401190e0c27ce248259",
+        "src/healthzip/ui/assets/overview-meadow-source.json": "caed85a7d925ce190497905ff1d5e57692e77868a9c7a460496c6a6076d3f589",
+        "src/healthzip/ui/assets/overview-meadow.jpg": "115861f2996c4b02401af4ba978e55219a9015671d994eb55aa3a27cf6c027e5",
+        "src/healthzip/ui/assets/overview.css": "d071ad719f621c9ecbb9a130a18ae1335158c9d30f0bdb03e254a7a28b9a8253",
+        "src/healthzip/ui/assets/theme.css": "d8a0bdf6106ac778538eedf1e4a32af8026b9c52435125a913d6f431f9fd64e4",
+        "src/healthzip/ui/basic_profile.py": "d5580e4cdc29523c4304efaf84de07911ea3103b67a24c6f181af9b14f88d8b5",
+        "src/healthzip/ui/body_pages.py": "e2073a47bd59da6656e9bf67a3f64b8915034035f55c01548e4b1191cbe02771",
+        "src/healthzip/ui/body_workspace.py": "0efeb4a93ecf927a554c89b34430be9cf191254b3878b3eec725a43ce43642cb",
+        "src/healthzip/ui/current_training.py": "05405207b26d10df4d365d0702f460b0975eb68749c3177f4ffdc8553b150036",
+        "src/healthzip/ui/followup_report.py": "5a4af4bff43e9072162718131b0d84e241633aa58350cbdaa660c669110b3707",
+        "src/healthzip/ui/health_comparison.py": "764828379c5deb21b9146f7c3b0f2b546c2b5956317bb09ebde995576e514014",
+        "src/healthzip/ui/health_explanation.py": "3668d07229597b4c1ebbc76af5461ae8fe652c87a40740bd56c266b69cfee72f",
+        "src/healthzip/ui/joint_health.py": "e8fe7a414a86fd25638db59b95d1ef5f1c3ba0b7046da321b8a153a14c9ac7bb",
+        "src/healthzip/ui/knowledge_page.py": "c5d09fc767c2d972460e888ae086d47b656a34f3c43907e106ad88127984dcb7",
+        "src/healthzip/ui/metric_evidence.py": "da5ccdc7dbd5708915dcb86e6b62f0b61c13ea7e53688ffe678672bf52589da0",
+        "src/healthzip/ui/muscle_judgment.py": "8bad5e5491fb8bb6ccf4131e0e469c00feea67f0fa8b9490772b8948ff5fd28a",
+        "src/healthzip/ui/navigation.py": "7e637ffcc105be7357ee9a7a1d7bf281f47d7315c94911a12f93ee8a5d62fb8a",
+        "src/healthzip/ui/overview.py": "5127de9c07d9bd1b562c0935b1abac14a1773d89241bc9c09b6049cef74e32d1",
+        "src/healthzip/ui/phase4_report.py": "5ca593dc8037eace759dac3a8e2a7b5deff2e1780899808d975d78fe6a96058c",
+        "src/healthzip/ui/preferences.py": "34ec5c9414dba333a383f24d4edc98adee93c92ee93a097e1c16b003f41e1f1b",
+        "src/healthzip/ui/question_page.py": "dd7cd7b10dad71c48b14ff152ae021cb72bdbf8d01c99f23fbeea61869cd4f34",
+        "src/healthzip/ui/recommendation_page.py": "4123926972ca6d5ab074f2dc16a5343b52077dd0f1087731bd005bafcc36cdbd",
+        "src/healthzip/ui/reference_selection.py": "e5a59905b3aac8b36e441de98e5eddf8ccd779ec5bdc16aed68e2e28233ca645",
+        "src/healthzip/ui/report_jobs.py": "fd009abe926d016d33656fb575d19b5098397a5bdc032b0ea1539c9670413222",
+        "src/healthzip/ui/report_observations.py": "0a975653bac3db53c4f2e02348030f4901c7b16aa94acd6f78bf940e31395c14",
+        "src/healthzip/ui/review_page.py": "cf5ac1fa7710669bf0a51677802ca74bc15b25495e5c90285ce15894b334b392",
+        "src/healthzip/ui/sequence_review.py": "c10b291be359a4ce78982f84a7e62078c4ed4544d566880a9f5b91cbd8bc191f",
+        "src/healthzip/ui/settings_page.py": "2e73ff2c8745bacdeeab792a3a1dd7e8266d01ee9d3af20244f69f859801f898",
+        "src/healthzip/ui/sleep_selection.py": "bb251a6a613b5e5f9ba2b75be2b1e1ea017097a5ba430d1356466fac9f27b406",
+        "src/healthzip/ui/source_observations.py": "5c5515edd5a0e13105182f9d056604f943a880a52e77b029c734e4b5649c3d2e",
+        "src/healthzip/ui/strength_component/README.md": "3d24124053abdb3e30e24acab4cf51ee2699e2e96a04fcb7c05db260217f7698",
+        "src/healthzip/ui/strength_component/fonts/fraunces-OFL.txt": "bdf4c22802eaf804f998195871c6b8938aac2ac14b2d78a8bd66a6f1eced833b",
+        "src/healthzip/ui/strength_component/fonts/fraunces-italic-latin.woff2": "066710ce7ed235a339d3d6cdcc8b55c0bea5632232662d83aacea25852108271",
+        "src/healthzip/ui/strength_component/fonts/fraunces-latin.woff2": "7234ed860a9cc83045413c4faee63c960a8f2d1917adcf728119307d56e0d783",
+        "src/healthzip/ui/strength_component/fonts/inter-OFL.txt": "5b9321a4298cfeb6b34354164a1c3afc3db114569984c502b9b35d988fd58c57",
+        "src/healthzip/ui/strength_component/fonts/inter-latin.woff2": "3100e775e8616cd2611beecfa23a4263d7037586789b43f035236a2e6fbd4c62",
+        "src/healthzip/ui/strength_component/fonts/noto-serif-sc.woff2": "65bf92056706c044767c7d6d18a822f761b234cec79c74a559e3f440950b0bc2",
+        "src/healthzip/ui/strength_component/fonts/notoserifsc-OFL.txt": "5e0da210fb04058a8c0087985d2d456b931c2579811a49655721d3cf0c36b6d6",
+        "src/healthzip/ui/strength_component/index.html": "b4e9515b8adda09488b57571dab44d5ee8b1aed8515bcaafeb099b31efe304b3",
+        "src/healthzip/ui/strength_component/workbench.css": "dc6fcc813a7f3ecca51b165f04fef70ddecbf4bbd6677334395fcf7fe9be587a",
+        "src/healthzip/ui/strength_component/workbench.js": "ecae198853b8eec788ad7c9baaed6c99657713e8ab840fde5f0545217debae62",
+        "src/healthzip/ui/theme.py": "16d6d91f0ed0499d74001c8ed451dc10f97c4a3228a7a8ac69cfb6b80be18001",
+        "src/healthzip/ui/topic_sources.py": "20c775421a7a7d0b5e8b9ea18a5d77c38e2efa089f5fd8b6722c2ba4a5b019a8",
+        "src/healthzip/ui/training_bridge.py": "5cc3da6b86a96aca9e5d5b051b559adb2eb9b124440ca2a3d5a4623ee7db0196",
+        "src/healthzip/ui/training_page.py": "b7703b2eb9980319fe9cf703066628dfe78d98d39bf49af27767645477837cc2",
+        "src/healthzip/ui/training_workbench.py": "dd3967baab6c9da73f8bd2754dc50937b71850c31cb5099b89330abb00b0a821",
+        "src/healthzip/ui/workflow_page.py": "86a59d318067607aa1b76c4420d5e3bdac59b3624ba02a852a37a6f24aad25e3",
+        "src/healthzip/ui/workout_page.py": "084fd883f562eb1ce1deb5ac7ffa3ede89eb86f62878403714cdc64886a49103",
+        "src/healthzip/ui/workspace_summary.py": "41d3c8902c877f73224edc8b08b01c4f3301153fd7b35626dc66d09a89101922"
+      },
+      "ui_source_unchanged_during_run": true,
+      "title": "核心转折",
+      "fixture_version": "monthly-report-v3-fixture-1",
+      "verification_kind": "real_model",
+      "simulation_only": false,
+      "generation_entrypoint": "real_isolated_ui",
+      "model_released": false,
+      "judgment_status": "unavailable",
+      "judgment_reason": "model_response_invalid",
+      "reopen_identical_and_zero_model_calls": true,
+      "canonical_report_recovered_read_only": false,
+      "report_id": "bd3b95cc3cb6ffb1512eaa1bf3f579465b31bc8cc556e0e118a81d5611680e14"
+    },
+    {
+      "case": "M01",
+      "repeat": 2,
+      "title": "核心转折",
+      "synthetic_only": true,
+      "fixture_version": "monthly-report-v3-fixture-1",
+      "started_at": "2026-12-11T07:26:22.702578+00:00",
+      "finished_at": "2026-12-11T07:26:32.688240+00:00",
+      "report_id": "d33d101a75ce47acf95fcaa4668bfb5fc5faaafd5fc7429930ca63fa23f9bb20",
+      "generation_seconds": 9.325,
+      "progress": [
+        {
+          "stage": "读取本期事实",
+          "seconds": 0.031
+        },
+        {
+          "stage": "比较多期实际记录",
+          "seconds": 0.18
+        },
+        {
+          "stage": "分析本期实际问题与适用说明",
+          "seconds": 0.358
+        },
+        {
+          "stage": "整理可追溯报告",
+          "seconds": 0.472
+        },
+        {
+          "stage": "研判有记录的部位表现",
+          "seconds": 0.487
+        },
+        {
+          "stage": "保存冻结版本",
+          "seconds": 9.083
+        }
+      ],
+      "model": {
+        "endpoint_sha256": "c2d31ac146a04e4e985c0dab3871e759948512954fc85d8736586cb6c7334439",
+        "model": "deepseek-v4-flash",
+        "temperature": 0.1,
+        "timeout_seconds": 120.0,
+        "prompt_version": "muscle-training-judgment-prompt-2.7.0",
+        "allow_sensitive": false,
+        "response_format": "json_schema:selection"
+      },
+      "source_registration": [
+        {
+          "source_id": "MJ-CORATELLA-2022",
+          "title": "Appropriate Reporting of Exercise Variables in Resistance Training Protocols: Much more than Load and Number of Repetitions",
+          "authors": "Giuseppe Coratella",
+          "doi": "10.1186/s40798-022-00492-1",
+          "canonical_url": "https://doi.org/10.1186/s40798-022-00492-1",
+          "corpus_roles": [
+            "research"
+          ],
+          "license_url": "https://creativecommons.org/licenses/by/4.0/",
+          "snapshot_sha256": "c6ef139fa6f314f1cad3292af526889962a919c000c0fde9bdd991df55ae2959",
+          "source_version_id": "MJ-CORATELLA-2022:fulltext:c6ef139fa6f314f1cad3:muscle-judgment-publisher-passages-1",
+          "topic": "specificity",
+          "claim_id": "MJ-CORATELLA-2022",
+          "claim_version": "1-c6ef139fa6f314f1cad3",
+          "section": "Conclusion",
+          "span_sha256": {
+            "MJ-CORATELLA-2022:fulltext:c6ef139fa6f314f1cad3:muscle-judgment-publisher-passages-1:s00000": "a84cd8aa4208649637b4bd7fc95aa6fb2f24c3fa52cfe58827753ae9e30a7ae6",
+            "MJ-CORATELLA-2022:fulltext:c6ef139fa6f314f1cad3:muscle-judgment-publisher-passages-1:s00001": "684f4e5f179ec6b903d41caa99096a63c870fb58b63503991c81fb167b41546a"
+          }
+        },
+        {
+          "source_id": "MJ-RIBEIRO-2013",
+          "title": "Effect of the manipulation of exercise order in the tri-set training system",
+          "authors": "Alex Silva Ribeiro et al.",
+          "doi": "10.5007/1980-0037.2013v15n5p527",
+          "canonical_url": "https://doi.org/10.5007/1980-0037.2013v15n5p527",
+          "corpus_roles": [
+            "research"
+          ],
+          "license_url": "https://creativecommons.org/licenses/by/4.0/",
+          "snapshot_sha256": "79c86c2fa65e4eeb34805976b9b4590ffde55df5c81866a10f8c6f484c2e579d",
+          "source_version_id": "MJ-RIBEIRO-2013:fulltext:79c86c2fa65e4eeb3480:muscle-judgment-publisher-passages-1",
+          "topic": "order",
+          "claim_id": "MJ-RIBEIRO-2013",
+          "claim_version": "1-79c86c2fa65e4eeb3480",
+          "section": "Discussion",
+          "span_sha256": {
+            "MJ-RIBEIRO-2013:fulltext:79c86c2fa65e4eeb3480:muscle-judgment-publisher-passages-1:s00000": "5256b1b33cc76111cca84d64850b6734b2b7ac83368ee3c6200c41bacf4b8085",
+            "MJ-RIBEIRO-2013:fulltext:79c86c2fa65e4eeb3480:muscle-judgment-publisher-passages-1:s00001": "58630b558d4ff1a899064439f0d518dd89123715a9c113e4a11f71b295316343"
+          }
+        },
+        {
+          "source_id": "MJ-MITTER-2022",
+          "title": "Reproducibility of strength performance and strength-endurance profiles: A test-retest study",
+          "authors": "Bernhard Mitter et al.",
+          "doi": "10.1371/journal.pone.0268074",
+          "canonical_url": "https://doi.org/10.1371/journal.pone.0268074",
+          "corpus_roles": [
+            "research"
+          ],
+          "license_url": "https://creativecommons.org/licenses/by/4.0/",
+          "snapshot_sha256": "3e253076073767e2d8a4eafe5d367608fe381117a6981620271a90f7a07a17b3",
+          "source_version_id": "MJ-MITTER-2022:fulltext:3e253076073767e2d8a4:muscle-judgment-publisher-passages-1",
+          "topic": "reliability",
+          "claim_id": "MJ-MITTER-2022",
+          "claim_version": "1-3e253076073767e2d8a4",
+          "section": "Experimental approach",
+          "span_sha256": {
+            "MJ-MITTER-2022:fulltext:3e253076073767e2d8a4:muscle-judgment-publisher-passages-1:s00000": "3de90f17cc3928668371a0913a92acbc4c8043daa9c337c0d0639cd6b6bfd3ff"
+          }
+        },
+        {
+          "source_id": "MJ-STEELE-2017",
+          "title": "Ability to predict repetitions to momentary failure is not perfectly accurate, though improves with resistance training experience",
+          "authors": "James Steele et al.",
+          "doi": "10.7717/peerj.4105",
+          "canonical_url": "https://doi.org/10.7717/peerj.4105",
+          "corpus_roles": [
+            "research"
+          ],
+          "license_url": "https://creativecommons.org/licenses/by/4.0/",
+          "snapshot_sha256": "16459169d1060e87491b56830b41a305f9ebbd49ef5c7ffa03b88f642bb6f5ac",
+          "source_version_id": "MJ-STEELE-2017:fulltext:16459169d1060e87491b:muscle-judgment-publisher-passages-1",
+          "topic": "effort",
+          "claim_id": "MJ-STEELE-2017",
+          "claim_version": "1-16459169d1060e87491b",
+          "section": "Discussion",
+          "span_sha256": {
+            "MJ-STEELE-2017:fulltext:16459169d1060e87491b:muscle-judgment-publisher-passages-1:s00000": "b6acfa929c2ce7121d66240614447a77cbf13c0d59545f0b913d5bc7a1fa230e"
+          }
+        }
+      ],
+      "calls": [
+        {
+          "number": 1,
+          "started_at": "2026-12-11T07:26:23.703910+00:00",
+          "timeout_seconds": 119.96635245531797,
+          "wire_sha256": "915778e5db8d42d9c23138ff4a40062f28e5410213a0fe01e6ef94fbf02b2855",
+          "semantic_sha256": "0e47226810c400c6c1e7745deefd6ccb20cde54cf708ed9e17f417e119f1ea2a",
+          "real_outbound": true,
+          "response_sha256": "4c6e9b18659aec95cd35446ef50f787bcfecea72f8a90fc4a2f72519186e7001",
+          "response_characters": 172,
+          "finish_reason": "stop",
+          "usage": {
+            "prompt_tokens": 9846,
+            "total_tokens": 9898,
+            "completion_tokens": 52
+          },
+          "structure": {
+            "json_object": true,
+            "schema_valid": false,
+            "failure": "required",
+            "path": []
+          },
+          "json_object": true,
+          "finished_at": "2026-12-11T07:26:27.966589+00:00",
+          "seconds": 4.262
+        },
+        {
+          "number": 2,
+          "started_at": "2026-12-11T07:26:27.987846+00:00",
+          "timeout_seconds": 115.68308648467064,
+          "wire_sha256": "221a36a8e2d85002a81b7700ee55e118d2f3a5a6be6a583f06efc4eb96def914",
+          "semantic_sha256": "8469ae96a264024f9792db678bdb38718eebf9db01391318b2a3811bec4885d4",
+          "real_outbound": true,
+          "response_sha256": "4c6e9b18659aec95cd35446ef50f787bcfecea72f8a90fc4a2f72519186e7001",
+          "response_characters": 172,
+          "finish_reason": "stop",
+          "usage": {
+            "prompt_tokens": 9993,
+            "total_tokens": 10045,
+            "completion_tokens": 52
+          },
+          "structure": {
+            "json_object": true,
+            "schema_valid": false,
+            "failure": "required",
+            "path": []
+          },
+          "json_object": true,
+          "finished_at": "2026-12-11T07:26:32.240477+00:00",
+          "seconds": 4.252
+        }
+      ],
+      "actual_call_count": 2,
+      "model_released": false,
+      "judgment_status": "unavailable",
+      "judgment_reason": "model_response_invalid",
+      "reopen_identical_and_zero_model_calls": true,
+      "independent_semantic_review": {
+        "status": "pending",
+        "reviewer_kind": null
+      },
+      "acceptance_complete": false
+    },
+    {
+      "case": "M02",
+      "repeat": 1,
+      "title": "核心转折排列对照",
+      "synthetic_only": true,
+      "fixture_version": "monthly-report-v3-fixture-1",
+      "started_at": "2026-12-11T07:26:32.790258+00:00",
+      "finished_at": "2026-12-11T07:26:41.560164+00:00",
+      "report_id": "54a86be8971b4f5f66916b48aae5c633a695a5f16aed2dd181e9a53b7df81c15",
+      "generation_seconds": 8.097,
+      "progress": [
+        {
+          "stage": "读取本期事实",
+          "seconds": 0.015
+        },
+        {
+          "stage": "比较多期实际记录",
+          "seconds": 0.164
+        },
+        {
+          "stage": "分析本期实际问题与适用说明",
+          "seconds": 0.34
+        },
+        {
+          "stage": "整理可追溯报告",
+          "seconds": 0.457
+        },
+        {
+          "stage": "研判有记录的部位表现",
+          "seconds": 0.471
+        },
+        {
+          "stage": "保存冻结版本",
+          "seconds": 7.901
+        }
+      ],
+      "model": {
+        "endpoint_sha256": "c2d31ac146a04e4e985c0dab3871e759948512954fc85d8736586cb6c7334439",
+        "model": "deepseek-v4-flash",
+        "temperature": 0.1,
+        "timeout_seconds": 120.0,
+        "prompt_version": "muscle-training-judgment-prompt-2.7.0",
+        "allow_sensitive": false,
+        "response_format": "json_schema:selection"
+      },
+      "source_registration": [
+        {
+          "source_id": "MJ-CORATELLA-2022",
+          "title": "Appropriate Reporting of Exercise Variables in Resistance Training Protocols: Much more than Load and Number of Repetitions",
+          "authors": "Giuseppe Coratella",
+          "doi": "10.1186/s40798-022-00492-1",
+          "canonical_url": "https://doi.org/10.1186/s40798-022-00492-1",
+          "corpus_roles": [
+            "research"
+          ],
+          "license_url": "https://creativecommons.org/licenses/by/4.0/",
+          "snapshot_sha256": "c6ef139fa6f314f1cad3292af526889962a919c000c0fde9bdd991df55ae2959",
+          "source_version_id": "MJ-CORATELLA-2022:fulltext:c6ef139fa6f314f1cad3:muscle-judgment-publisher-passages-1",
+          "topic": "specificity",
+          "claim_id": "MJ-CORATELLA-2022",
+          "claim_version": "1-c6ef139fa6f314f1cad3",
+          "section": "Conclusion",
+          "span_sha256": {
+            "MJ-CORATELLA-2022:fulltext:c6ef139fa6f314f1cad3:muscle-judgment-publisher-passages-1:s00000": "a84cd8aa4208649637b4bd7fc95aa6fb2f24c3fa52cfe58827753ae9e30a7ae6",
+            "MJ-CORATELLA-2022:fulltext:c6ef139fa6f314f1cad3:muscle-judgment-publisher-passages-1:s00001": "684f4e5f179ec6b903d41caa99096a63c870fb58b63503991c81fb167b41546a"
+          }
+        },
+        {
+          "source_id": "MJ-RIBEIRO-2013",
+          "title": "Effect of the manipulation of exercise order in the tri-set training system",
+          "authors": "Alex Silva Ribeiro et al.",
+          "doi": "10.5007/1980-0037.2013v15n5p527",
+          "canonical_url": "https://doi.org/10.5007/1980-0037.2013v15n5p527",
+          "corpus_roles": [
+            "research"
+          ],
+          "license_url": "https://creativecommons.org/licenses/by/4.0/",
+          "snapshot_sha256": "79c86c2fa65e4eeb34805976b9b4590ffde55df5c81866a10f8c6f484c2e579d",
+          "source_version_id": "MJ-RIBEIRO-2013:fulltext:79c86c2fa65e4eeb3480:muscle-judgment-publisher-passages-1",
+          "topic": "order",
+          "claim_id": "MJ-RIBEIRO-2013",
+          "claim_version": "1-79c86c2fa65e4eeb3480",
+          "section": "Discussion",
+          "span_sha256": {
+            "MJ-RIBEIRO-2013:fulltext:79c86c2fa65e4eeb3480:muscle-judgment-publisher-passages-1:s00000": "5256b1b33cc76111cca84d64850b6734b2b7ac83368ee3c6200c41bacf4b8085",
+            "MJ-RIBEIRO-2013:fulltext:79c86c2fa65e4eeb3480:muscle-judgment-publisher-passages-1:s00001": "58630b558d4ff1a899064439f0d518dd89123715a9c113e4a11f71b295316343"
+          }
+        },
+        {
+          "source_id": "MJ-MITTER-2022",
+          "title": "Reproducibility of strength performance and strength-endurance profiles: A test-retest study",
+          "authors": "Bernhard Mitter et al.",
+          "doi": "10.1371/journal.pone.0268074",
+          "canonical_url": "https://doi.org/10.1371/journal.pone.0268074",
+          "corpus_roles": [
+            "research"
+          ],
+          "license_url": "https://creativecommons.org/licenses/by/4.0/",
+          "snapshot_sha256": "3e253076073767e2d8a4eafe5d367608fe381117a6981620271a90f7a07a17b3",
+          "source_version_id": "MJ-MITTER-2022:fulltext:3e253076073767e2d8a4:muscle-judgment-publisher-passages-1",
+          "topic": "reliability",
+          "claim_id": "MJ-MITTER-2022",
+          "claim_version": "1-3e253076073767e2d8a4",
+          "section": "Experimental approach",
+          "span_sha256": {
+            "MJ-MITTER-2022:fulltext:3e253076073767e2d8a4:muscle-judgment-publisher-passages-1:s00000": "3de90f17cc3928668371a0913a92acbc4c8043daa9c337c0d0639cd6b6bfd3ff"
+          }
+        },
+        {
+          "source_id": "MJ-STEELE-2017",
+          "title": "Ability to predict repetitions to momentary failure is not perfectly accurate, though improves with resistance training experience",
+          "authors": "James Steele et al.",
+          "doi": "10.7717/peerj.4105",
+          "canonical_url": "https://doi.org/10.7717/peerj.4105",
+          "corpus_roles": [
+            "research"
+          ],
+          "license_url": "https://creativecommons.org/licenses/by/4.0/",
+          "snapshot_sha256": "16459169d1060e87491b56830b41a305f9ebbd49ef5c7ffa03b88f642bb6f5ac",
+          "source_version_id": "MJ-STEELE-2017:fulltext:16459169d1060e87491b:muscle-judgment-publisher-passages-1",
+          "topic": "effort",
+          "claim_id": "MJ-STEELE-2017",
+          "claim_version": "1-16459169d1060e87491b",
+          "section": "Discussion",
+          "span_sha256": {
+            "MJ-STEELE-2017:fulltext:16459169d1060e87491b:muscle-judgment-publisher-passages-1:s00000": "b6acfa929c2ce7121d66240614447a77cbf13c0d59545f0b913d5bc7a1fa230e"
+          }
+        }
+      ],
+      "calls": [
+        {
+          "number": 1,
+          "started_at": "2026-12-11T07:26:33.784253+00:00",
+          "timeout_seconds": 119.96946875751019,
+          "wire_sha256": "4fe9aaec78d0e8612ce3b2196a01f6eaf3e10967a105a6327d0602040d35c09c",
+          "semantic_sha256": "0e47226810c400c6c1e7745deefd6ccb20cde54cf708ed9e17f417e119f1ea2a",
+          "real_outbound": true,
+          "response_sha256": "65b5e96ff07dd6237d49ceae1cd5ed1be9472357001d74d5d0ea4cdd820dc350",
+          "response_characters": 172,
+          "finish_reason": "stop",
+          "usage": {
+            "prompt_tokens": 9847,
+            "total_tokens": 9899,
+            "completion_tokens": 52
+          },
+          "structure": {
+            "json_object": true,
+            "schema_valid": false,
+            "failure": "required",
+            "path": []
+          },
+          "json_object": true,
+          "finished_at": "2026-12-11T07:26:37.598798+00:00",
+          "seconds": 3.814
+        },
+        {
+          "number": 2,
+          "started_at": "2026-12-11T07:26:37.621587+00:00",
+          "timeout_seconds": 116.13274613022804,
+          "wire_sha256": "2f3b249d9a036f1f70b2f94ef04270b7c208a05718bb7ce54b49e96cec962805",
+          "semantic_sha256": "17b1c641284ffb4278cd2ec9cdcae33fa4d262380ee14204b771c895ed349ac5",
+          "real_outbound": true,
+          "response_sha256": "65b5e96ff07dd6237d49ceae1cd5ed1be9472357001d74d5d0ea4cdd820dc350",
+          "response_characters": 172,
+          "finish_reason": "stop",
+          "usage": {
+            "prompt_tokens": 9993,
+            "total_tokens": 10045,
+            "completion_tokens": 52
+          },
+          "structure": {
+            "json_object": true,
+            "schema_valid": false,
+            "failure": "required",
+            "path": []
+          },
+          "json_object": true,
+          "finished_at": "2026-12-11T07:26:41.153619+00:00",
+          "seconds": 3.532
+        }
+      ],
+      "actual_call_count": 2,
+      "model_released": false,
+      "judgment_status": "unavailable",
+      "judgment_reason": "model_response_invalid",
+      "reopen_identical_and_zero_model_calls": true,
+      "independent_semantic_review": {
+        "status": "pending",
+        "reviewer_kind": null
+      },
+      "acceptance_complete": false
+    },
+    {
+      "case": "M02",
+      "repeat": 2,
+      "title": "核心转折排列对照",
+      "synthetic_only": true,
+      "fixture_version": "monthly-report-v3-fixture-1",
+      "started_at": "2026-12-11T07:26:41.669659+00:00",
+      "finished_at": "2026-12-11T07:26:50.232376+00:00",
+      "report_id": "fedc069aee289c8b9b374f06dc464eb0d0b5390ccccc25850fb89680767d74ce",
+      "generation_seconds": 7.873,
+      "progress": [
+        {
+          "stage": "读取本期事实",
+          "seconds": 0.015
+        },
+        {
+          "stage": "比较多期实际记录",
+          "seconds": 0.169
+        },
+        {
+          "stage": "分析本期实际问题与适用说明",
+          "seconds": 0.349
+        },
+        {
+          "stage": "整理可追溯报告",
+          "seconds": 0.464
+        },
+        {
+          "stage": "研判有记录的部位表现",
+          "seconds": 0.477
+        },
+        {
+          "stage": "保存冻结版本",
+          "seconds": 7.652
+        }
+      ],
+      "model": {
+        "endpoint_sha256": "c2d31ac146a04e4e985c0dab3871e759948512954fc85d8736586cb6c7334439",
+        "model": "deepseek-v4-flash",
+        "temperature": 0.1,
+        "timeout_seconds": 120.0,
+        "prompt_version": "muscle-training-judgment-prompt-2.7.0",
+        "allow_sensitive": false,
+        "response_format": "json_schema:selection"
+      },
+      "source_registration": [
+        {
+          "source_id": "MJ-CORATELLA-2022",
+          "title": "Appropriate Reporting of Exercise Variables in Resistance Training Protocols: Much more than Load and Number of Repetitions",
+          "authors": "Giuseppe Coratella",
+          "doi": "10.1186/s40798-022-00492-1",
+          "canonical_url": "https://doi.org/10.1186/s40798-022-00492-1",
+          "corpus_roles": [
+            "research"
+          ],
+          "license_url": "https://creativecommons.org/licenses/by/4.0/",
+          "snapshot_sha256": "c6ef139fa6f314f1cad3292af526889962a919c000c0fde9bdd991df55ae2959",
+          "source_version_id": "MJ-CORATELLA-2022:fulltext:c6ef139fa6f314f1cad3:muscle-judgment-publisher-passages-1",
+          "topic": "specificity",
+          "claim_id": "MJ-CORATELLA-2022",
+          "claim_version": "1-c6ef139fa6f314f1cad3",
+          "section": "Conclusion",
+          "span_sha256": {
+            "MJ-CORATELLA-2022:fulltext:c6ef139fa6f314f1cad3:muscle-judgment-publisher-passages-1:s00000": "a84cd8aa4208649637b4bd7fc95aa6fb2f24c3fa52cfe58827753ae9e30a7ae6",
+            "MJ-CORATELLA-2022:fulltext:c6ef139fa6f314f1cad3:muscle-judgment-publisher-passages-1:s00001": "684f4e5f179ec6b903d41caa99096a63c870fb58b63503991c81fb167b41546a"
+          }
+        },
+        {
+          "source_id": "MJ-RIBEIRO-2013",
+          "title": "Effect of the manipulation of exercise order in the tri-set training system",
+          "authors": "Alex Silva Ribeiro et al.",
+          "doi": "10.5007/1980-0037.2013v15n5p527",
+          "canonical_url": "https://doi.org/10.5007/1980-0037.2013v15n5p527",
+          "corpus_roles": [
+            "research"
+          ],
+          "license_url": "https://creativecommons.org/licenses/by/4.0/",
+          "snapshot_sha256": "79c86c2fa65e4eeb34805976b9b4590ffde55df5c81866a10f8c6f484c2e579d",
+          "source_version_id": "MJ-RIBEIRO-2013:fulltext:79c86c2fa65e4eeb3480:muscle-judgment-publisher-passages-1",
+          "topic": "order",
+          "claim_id": "MJ-RIBEIRO-2013",
+          "claim_version": "1-79c86c2fa65e4eeb3480",
+          "section": "Discussion",
+          "span_sha256": {
+            "MJ-RIBEIRO-2013:fulltext:79c86c2fa65e4eeb3480:muscle-judgment-publisher-passages-1:s00000": "5256b1b33cc76111cca84d64850b6734b2b7ac83368ee3c6200c41bacf4b8085",
+            "MJ-RIBEIRO-2013:fulltext:79c86c2fa65e4eeb3480:muscle-judgment-publisher-passages-1:s00001": "58630b558d4ff1a899064439f0d518dd89123715a9c113e4a11f71b295316343"
+          }
+        },
+        {
+          "source_id": "MJ-MITTER-2022",
+          "title": "Reproducibility of strength performance and strength-endurance profiles: A test-retest study",
+          "authors": "Bernhard Mitter et al.",
+          "doi": "10.1371/journal.pone.0268074",
+          "canonical_url": "https://doi.org/10.1371/journal.pone.0268074",
+          "corpus_roles": [
+            "research"
+          ],
+          "license_url": "https://creativecommons.org/licenses/by/4.0/",
+          "snapshot_sha256": "3e253076073767e2d8a4eafe5d367608fe381117a6981620271a90f7a07a17b3",
+          "source_version_id": "MJ-MITTER-2022:fulltext:3e253076073767e2d8a4:muscle-judgment-publisher-passages-1",
+          "topic": "reliability",
+          "claim_id": "MJ-MITTER-2022",
+          "claim_version": "1-3e253076073767e2d8a4",
+          "section": "Experimental approach",
+          "span_sha256": {
+            "MJ-MITTER-2022:fulltext:3e253076073767e2d8a4:muscle-judgment-publisher-passages-1:s00000": "3de90f17cc3928668371a0913a92acbc4c8043daa9c337c0d0639cd6b6bfd3ff"
+          }
+        },
+        {
+          "source_id": "MJ-STEELE-2017",
+          "title": "Ability to predict repetitions to momentary failure is not perfectly accurate, though improves with resistance training experience",
+          "authors": "James Steele et al.",
+          "doi": "10.7717/peerj.4105",
+          "canonical_url": "https://doi.org/10.7717/peerj.4105",
+          "corpus_roles": [
+            "research"
+          ],
+          "license_url": "https://creativecommons.org/licenses/by/4.0/",
+          "snapshot_sha256": "16459169d1060e87491b56830b41a305f9ebbd49ef5c7ffa03b88f642bb6f5ac",
+          "source_version_id": "MJ-STEELE-2017:fulltext:16459169d1060e87491b:muscle-judgment-publisher-passages-1",
+          "topic": "effort",
+          "claim_id": "MJ-STEELE-2017",
+          "claim_version": "1-16459169d1060e87491b",
+          "section": "Discussion",
+          "span_sha256": {
+            "MJ-STEELE-2017:fulltext:16459169d1060e87491b:muscle-judgment-publisher-passages-1:s00000": "b6acfa929c2ce7121d66240614447a77cbf13c0d59545f0b913d5bc7a1fa230e"
+          }
+        }
+      ],
+      "calls": [
+        {
+          "number": 1,
+          "started_at": "2026-12-11T07:26:42.683765+00:00",
+          "timeout_seconds": 119.96838818490505,
+          "wire_sha256": "4fe9aaec78d0e8612ce3b2196a01f6eaf3e10967a105a6327d0602040d35c09c",
+          "semantic_sha256": "0e47226810c400c6c1e7745deefd6ccb20cde54cf708ed9e17f417e119f1ea2a",
+          "real_outbound": true,
+          "response_sha256": "65b5e96ff07dd6237d49ceae1cd5ed1be9472357001d74d5d0ea4cdd820dc350",
+          "response_characters": 172,
+          "finish_reason": "stop",
+          "usage": {
+            "prompt_tokens": 9847,
+            "total_tokens": 9899,
+            "completion_tokens": 52
+          },
+          "structure": {
+            "json_object": true,
+            "schema_valid": false,
+            "failure": "required",
+            "path": []
+          },
+          "json_object": true,
+          "finished_at": "2026-12-11T07:26:46.210269+00:00",
+          "seconds": 3.526
+        },
+        {
+          "number": 2,
+          "started_at": "2026-12-11T07:26:46.232959+00:00",
+          "timeout_seconds": 116.4198783710599,
+          "wire_sha256": "2f3b249d9a036f1f70b2f94ef04270b7c208a05718bb7ce54b49e96cec962805",
+          "semantic_sha256": "17b1c641284ffb4278cd2ec9cdcae33fa4d262380ee14204b771c895ed349ac5",
+          "real_outbound": true,
+          "response_sha256": "65b5e96ff07dd6237d49ceae1cd5ed1be9472357001d74d5d0ea4cdd820dc350",
+          "response_characters": 172,
+          "finish_reason": "stop",
+          "usage": {
+            "prompt_tokens": 9993,
+            "total_tokens": 10045,
+            "completion_tokens": 52
+          },
+          "structure": {
+            "json_object": true,
+            "schema_valid": false,
+            "failure": "required",
+            "path": []
+          },
+          "json_object": true,
+          "finished_at": "2026-12-11T07:26:49.795908+00:00",
+          "seconds": 3.563
+        }
+      ],
+      "actual_call_count": 2,
+      "model_released": false,
+      "judgment_status": "unavailable",
+      "judgment_reason": "model_response_invalid",
+      "reopen_identical_and_zero_model_calls": true,
+      "independent_semantic_review": {
+        "status": "pending",
+        "reviewer_kind": null
+      },
+      "acceptance_complete": false
+    },
+    {
+      "case": "M03",
+      "repeat": 1,
+      "title": "持续下降",
+      "synthetic_only": true,
+      "fixture_version": "monthly-report-v3-fixture-1",
+      "started_at": "2026-12-11T07:26:50.337821+00:00",
+      "finished_at": "2026-12-11T07:26:58.973809+00:00",
+      "report_id": "0327d6e4b5b16f14c5ddadb970683ec205042b77d447b7f4f35475eab267f89b",
+      "generation_seconds": 7.947,
+      "progress": [
+        {
+          "stage": "读取本期事实",
+          "seconds": 0.015
+        },
+        {
+          "stage": "比较多期实际记录",
+          "seconds": 0.166
+        },
+        {
+          "stage": "分析本期实际问题与适用说明",
+          "seconds": 0.346
+        },
+        {
+          "stage": "整理可追溯报告",
+          "seconds": 0.458
+        },
+        {
+          "stage": "研判有记录的部位表现",
+          "seconds": 0.47
+        },
+        {
+          "stage": "保存冻结版本",
+          "seconds": 7.753
+        }
+      ],
+      "model": {
+        "endpoint_sha256": "c2d31ac146a04e4e985c0dab3871e759948512954fc85d8736586cb6c7334439",
+        "model": "deepseek-v4-flash",
+        "temperature": 0.1,
+        "timeout_seconds": 120.0,
+        "prompt_version": "muscle-training-judgment-prompt-2.7.0",
+        "allow_sensitive": false,
+        "response_format": "json_schema:selection"
+      },
+      "source_registration": [
+        {
+          "source_id": "MJ-CORATELLA-2022",
+          "title": "Appropriate Reporting of Exercise Variables in Resistance Training Protocols: Much more than Load and Number of Repetitions",
+          "authors": "Giuseppe Coratella",
+          "doi": "10.1186/s40798-022-00492-1",
+          "canonical_url": "https://doi.org/10.1186/s40798-022-00492-1",
+          "corpus_roles": [
+            "research"
+          ],
+          "license_url": "https://creativecommons.org/licenses/by/4.0/",
+          "snapshot_sha256": "c6ef139fa6f314f1cad3292af526889962a919c000c0fde9bdd991df55ae2959",
+          "source_version_id": "MJ-CORATELLA-2022:fulltext:c6ef139fa6f314f1cad3:muscle-judgment-publisher-passages-1",
+          "topic": "specificity",
+          "claim_id": "MJ-CORATELLA-2022",
+          "claim_version": "1-c6ef139fa6f314f1cad3",
+          "section": "Conclusion",
+          "span_sha256": {
+            "MJ-CORATELLA-2022:fulltext:c6ef139fa6f314f1cad3:muscle-judgment-publisher-passages-1:s00000": "a84cd8aa4208649637b4bd7fc95aa6fb2f24c3fa52cfe58827753ae9e30a7ae6",
+            "MJ-CORATELLA-2022:fulltext:c6ef139fa6f314f1cad3:muscle-judgment-publisher-passages-1:s00001": "684f4e5f179ec6b903d41caa99096a63c870fb58b63503991c81fb167b41546a"
+          }
+        },
+        {
+          "source_id": "MJ-RIBEIRO-2013",
+          "title": "Effect of the manipulation of exercise order in the tri-set training system",
+          "authors": "Alex Silva Ribeiro et al.",
+          "doi": "10.5007/1980-0037.2013v15n5p527",
+          "canonical_url": "https://doi.org/10.5007/1980-0037.2013v15n5p527",
+          "corpus_roles": [
+            "research"
+          ],
+          "license_url": "https://creativecommons.org/licenses/by/4.0/",
+          "snapshot_sha256": "79c86c2fa65e4eeb34805976b9b4590ffde55df5c81866a10f8c6f484c2e579d",
+          "source_version_id": "MJ-RIBEIRO-2013:fulltext:79c86c2fa65e4eeb3480:muscle-judgment-publisher-passages-1",
+          "topic": "order",
+          "claim_id": "MJ-RIBEIRO-2013",
+          "claim_version": "1-79c86c2fa65e4eeb3480",
+          "section": "Discussion",
+          "span_sha256": {
+            "MJ-RIBEIRO-2013:fulltext:79c86c2fa65e4eeb3480:muscle-judgment-publisher-passages-1:s00000": "5256b1b33cc76111cca84d64850b6734b2b7ac83368ee3c6200c41bacf4b8085",
+            "MJ-RIBEIRO-2013:fulltext:79c86c2fa65e4eeb3480:muscle-judgment-publisher-passages-1:s00001": "58630b558d4ff1a899064439f0d518dd89123715a9c113e4a11f71b295316343"
+          }
+        },
+        {
+          "source_id": "MJ-MITTER-2022",
+          "title": "Reproducibility of strength performance and strength-endurance profiles: A test-retest study",
+          "authors": "Bernhard Mitter et al.",
+          "doi": "10.1371/journal.pone.0268074",
+          "canonical_url": "https://doi.org/10.1371/journal.pone.0268074",
+          "corpus_roles": [
+            "research"
+          ],
+          "license_url": "https://creativecommons.org/licenses/by/4.0/",
+          "snapshot_sha256": "3e253076073767e2d8a4eafe5d367608fe381117a6981620271a90f7a07a17b3",
+          "source_version_id": "MJ-MITTER-2022:fulltext:3e253076073767e2d8a4:muscle-judgment-publisher-passages-1",
+          "topic": "reliability",
+          "claim_id": "MJ-MITTER-2022",
+          "claim_version": "1-3e253076073767e2d8a4",
+          "section": "Experimental approach",
+          "span_sha256": {
+            "MJ-MITTER-2022:fulltext:3e253076073767e2d8a4:muscle-judgment-publisher-passages-1:s00000": "3de90f17cc3928668371a0913a92acbc4c8043daa9c337c0d0639cd6b6bfd3ff"
+          }
+        },
+        {
+          "source_id": "MJ-STEELE-2017",
+          "title": "Ability to predict repetitions to momentary failure is not perfectly accurate, though improves with resistance training experience",
+          "authors": "James Steele et al.",
+          "doi": "10.7717/peerj.4105",
+          "canonical_url": "https://doi.org/10.7717/peerj.4105",
+          "corpus_roles": [
+            "research"
+          ],
+          "license_url": "https://creativecommons.org/licenses/by/4.0/",
+          "snapshot_sha256": "16459169d1060e87491b56830b41a305f9ebbd49ef5c7ffa03b88f642bb6f5ac",
+          "source_version_id": "MJ-STEELE-2017:fulltext:16459169d1060e87491b:muscle-judgment-publisher-passages-1",
+          "topic": "effort",
+          "claim_id": "MJ-STEELE-2017",
+          "claim_version": "1-16459169d1060e87491b",
+          "section": "Discussion",
+          "span_sha256": {
+            "MJ-STEELE-2017:fulltext:16459169d1060e87491b:muscle-judgment-publisher-passages-1:s00000": "b6acfa929c2ce7121d66240614447a77cbf13c0d59545f0b913d5bc7a1fa230e"
+          }
+        }
+      ],
+      "calls": [
+        {
+          "number": 1,
+          "started_at": "2026-12-11T07:26:51.340353+00:00",
+          "timeout_seconds": 119.97072856873274,
+          "wire_sha256": "4e2e21a0192d6c172f5ecdeb81dfc35a88d0e8fecfed2822cc79c14a8924117f",
+          "semantic_sha256": "aa7a9a2c0eaee0d367ed8ae1e751c3e600edd802a12dbda407116db4c9d1496c",
+          "real_outbound": true,
+          "response_sha256": "589184810cd230ccba888c5b295fac50360ecf255634813e98e8689a01b9c2aa",
+          "response_characters": 151,
+          "finish_reason": "stop",
+          "usage": {
+            "prompt_tokens": 10368,
+            "total_tokens": 10419,
+            "completion_tokens": 51
+          },
+          "structure": {
+            "json_object": true,
+            "schema_valid": false,
+            "failure": "required",
+            "path": []
+          },
+          "json_object": true,
+          "finished_at": "2026-12-11T07:26:55.152001+00:00",
+          "seconds": 3.811
+        },
+        {
+          "number": 2,
+          "started_at": "2026-12-11T07:26:55.173488+00:00",
+          "timeout_seconds": 116.13853798806667,
+          "wire_sha256": "5a00e0bd70078cbf4ee845dda3e379c39618c0d05e9a4b5c001a345af9cf7cf0",
+          "semantic_sha256": "163a267db43e44d0f037a8d4fa3f3a1e361ad5d977f4eb6bcd0ced13a28919d4",
+          "real_outbound": true,
+          "response_sha256": "927d50cc58959d371fe63c9d78c4f362a3b7ec4c7fc8d64c4c806acd456ab81c",
+          "response_characters": 140,
+          "finish_reason": "stop",
+          "usage": {
+            "prompt_tokens": 10510,
+            "total_tokens": 10556,
+            "completion_tokens": 46
+          },
+          "structure": {
+            "json_object": true,
+            "schema_valid": false,
+            "failure": "required",
+            "path": []
+          },
+          "json_object": true,
+          "finished_at": "2026-12-11T07:26:58.565809+00:00",
+          "seconds": 3.392
+        }
+      ],
+      "actual_call_count": 2,
+      "model_released": false,
+      "judgment_status": "unavailable",
+      "judgment_reason": "model_response_invalid",
+      "reopen_identical_and_zero_model_calls": true,
+      "independent_semantic_review": {
+        "status": "pending",
+        "reviewer_kind": null
+      },
+      "acceptance_complete": false
+    },
+    {
+      "case": "M03",
+      "repeat": 2,
+      "title": "持续下降",
+      "synthetic_only": true,
+      "fixture_version": "monthly-report-v3-fixture-1",
+      "started_at": "2026-12-11T07:26:59.086587+00:00",
+      "finished_at": "2026-12-11T07:27:07.948966+00:00",
+      "report_id": "5e4b8832b391623384bf4f435558830eede92fc8f879e36253e20c99864c6e9f",
+      "generation_seconds": 8.162,
+      "progress": [
+        {
+          "stage": "读取本期事实",
+          "seconds": 0.015
+        },
+        {
+          "stage": "比较多期实际记录",
+          "seconds": 0.166
+        },
+        {
+          "stage": "分析本期实际问题与适用说明",
+          "seconds": 0.346
+        },
+        {
+          "stage": "整理可追溯报告",
+          "seconds": 0.461
+        },
+        {
+          "stage": "研判有记录的部位表现",
+          "seconds": 0.474
+        },
+        {
+          "stage": "保存冻结版本",
+          "seconds": 7.923
+        }
+      ],
+      "model": {
+        "endpoint_sha256": "c2d31ac146a04e4e985c0dab3871e759948512954fc85d8736586cb6c7334439",
+        "model": "deepseek-v4-flash",
+        "temperature": 0.1,
+        "timeout_seconds": 120.0,
+        "prompt_version": "muscle-training-judgment-prompt-2.7.0",
+        "allow_sensitive": false,
+        "response_format": "json_schema:selection"
+      },
+      "source_registration": [
+        {
+          "source_id": "MJ-CORATELLA-2022",
+          "title": "Appropriate Reporting of Exercise Variables in Resistance Training Protocols: Much more than Load and Number of Repetitions",
+          "authors": "Giuseppe Coratella",
+          "doi": "10.1186/s40798-022-00492-1",
+          "canonical_url": "https://doi.org/10.1186/s40798-022-00492-1",
+          "corpus_roles": [
+            "research"
+          ],
+          "license_url": "https://creativecommons.org/licenses/by/4.0/",
+          "snapshot_sha256": "c6ef139fa6f314f1cad3292af526889962a919c000c0fde9bdd991df55ae2959",
+          "source_version_id": "MJ-CORATELLA-2022:fulltext:c6ef139fa6f314f1cad3:muscle-judgment-publisher-passages-1",
+          "topic": "specificity",
+          "claim_id": "MJ-CORATELLA-2022",
+          "claim_version": "1-c6ef139fa6f314f1cad3",
+          "section": "Conclusion",
+          "span_sha256": {
+            "MJ-CORATELLA-2022:fulltext:c6ef139fa6f314f1cad3:muscle-judgment-publisher-passages-1:s00000": "a84cd8aa4208649637b4bd7fc95aa6fb2f24c3fa52cfe58827753ae9e30a7ae6",
+            "MJ-CORATELLA-2022:fulltext:c6ef139fa6f314f1cad3:muscle-judgment-publisher-passages-1:s00001": "684f4e5f179ec6b903d41caa99096a63c870fb58b63503991c81fb167b41546a"
+          }
+        },
+        {
+          "source_id": "MJ-RIBEIRO-2013",
+          "title": "Effect of the manipulation of exercise order in the tri-set training system",
+          "authors": "Alex Silva Ribeiro et al.",
+          "doi": "10.5007/1980-0037.2013v15n5p527",
+          "canonical_url": "https://doi.org/10.5007/1980-0037.2013v15n5p527",
+          "corpus_roles": [
+            "research"
+          ],
+          "license_url": "https://creativecommons.org/licenses/by/4.0/",
+          "snapshot_sha256": "79c86c2fa65e4eeb34805976b9b4590ffde55df5c81866a10f8c6f484c2e579d",
+          "source_version_id": "MJ-RIBEIRO-2013:fulltext:79c86c2fa65e4eeb3480:muscle-judgment-publisher-passages-1",
+          "topic": "order",
+          "claim_id": "MJ-RIBEIRO-2013",
+          "claim_version": "1-79c86c2fa65e4eeb3480",
+          "section": "Discussion",
+          "span_sha256": {
+            "MJ-RIBEIRO-2013:fulltext:79c86c2fa65e4eeb3480:muscle-judgment-publisher-passages-1:s00000": "5256b1b33cc76111cca84d64850b6734b2b7ac83368ee3c6200c41bacf4b8085",
+            "MJ-RIBEIRO-2013:fulltext:79c86c2fa65e4eeb3480:muscle-judgment-publisher-passages-1:s00001": "58630b558d4ff1a899064439f0d518dd89123715a9c113e4a11f71b295316343"
+          }
+        },
+        {
+          "source_id": "MJ-MITTER-2022",
+          "title": "Reproducibility of strength performance and strength-endurance profiles: A test-retest study",
+          "authors": "Bernhard Mitter et al.",
+          "doi": "10.1371/journal.pone.0268074",
+          "canonical_url": "https://doi.org/10.1371/journal.pone.0268074",
+          "corpus_roles": [
+            "research"
+          ],
+          "license_url": "https://creativecommons.org/licenses/by/4.0/",
+          "snapshot_sha256": "3e253076073767e2d8a4eafe5d367608fe381117a6981620271a90f7a07a17b3",
+          "source_version_id": "MJ-MITTER-2022:fulltext:3e253076073767e2d8a4:muscle-judgment-publisher-passages-1",
+          "topic": "reliability",
+          "claim_id": "MJ-MITTER-2022",
+          "claim_version": "1-3e253076073767e2d8a4",
+          "section": "Experimental approach",
+          "span_sha256": {
+            "MJ-MITTER-2022:fulltext:3e253076073767e2d8a4:muscle-judgment-publisher-passages-1:s00000": "3de90f17cc3928668371a0913a92acbc4c8043daa9c337c0d0639cd6b6bfd3ff"
+          }
+        },
+        {
+          "source_id": "MJ-STEELE-2017",
+          "title": "Ability to predict repetitions to momentary failure is not perfectly accurate, though improves with resistance training experience",
+          "authors": "James Steele et al.",
+          "doi": "10.7717/peerj.4105",
+          "canonical_url": "https://doi.org/10.7717/peerj.4105",
+          "corpus_roles": [
+            "research"
+          ],
+          "license_url": "https://creativecommons.org/licenses/by/4.0/",
+          "snapshot_sha256": "16459169d1060e87491b56830b41a305f9ebbd49ef5c7ffa03b88f642bb6f5ac",
+          "source_version_id": "MJ-STEELE-2017:fulltext:16459169d1060e87491b:muscle-judgment-publisher-passages-1",
+          "topic": "effort",
+          "claim_id": "MJ-STEELE-2017",
+          "claim_version": "1-16459169d1060e87491b",
+          "section": "Discussion",
+          "span_sha256": {
+            "MJ-STEELE-2017:fulltext:16459169d1060e87491b:muscle-judgment-publisher-passages-1:s00000": "b6acfa929c2ce7121d66240614447a77cbf13c0d59545f0b913d5bc7a1fa230e"
+          }
+        }
+      ],
+      "calls": [
+        {
+          "number": 1,
+          "started_at": "2026-12-11T07:27:00.096504+00:00",
+          "timeout_seconds": 119.96823286265135,
+          "wire_sha256": "4e2e21a0192d6c172f5ecdeb81dfc35a88d0e8fecfed2822cc79c14a8924117f",
+          "semantic_sha256": "aa7a9a2c0eaee0d367ed8ae1e751c3e600edd802a12dbda407116db4c9d1496c",
+          "real_outbound": true,
+          "response_sha256": "927d50cc58959d371fe63c9d78c4f362a3b7ec4c7fc8d64c4c806acd456ab81c",
+          "response_characters": 140,
+          "finish_reason": "stop",
+          "usage": {
+            "prompt_tokens": 10368,
+            "total_tokens": 10414,
+            "completion_tokens": 46
+          },
+          "structure": {
+            "json_object": true,
+            "schema_valid": false,
+            "failure": "required",
+            "path": []
+          },
+          "json_object": true,
+          "finished_at": "2026-12-11T07:27:03.491550+00:00",
+          "seconds": 3.395
+        },
+        {
+          "number": 2,
+          "started_at": "2026-12-11T07:27:03.513264+00:00",
+          "timeout_seconds": 116.5521325841546,
+          "wire_sha256": "5850bd07615df646b0748930d314f11e4f28b891080ae4cef3f49cad9eec48ec",
+          "semantic_sha256": "163a267db43e44d0f037a8d4fa3f3a1e361ad5d977f4eb6bcd0ced13a28919d4",
+          "real_outbound": true,
+          "response_sha256": "927d50cc58959d371fe63c9d78c4f362a3b7ec4c7fc8d64c4c806acd456ab81c",
+          "response_characters": 140,
+          "finish_reason": "stop",
+          "usage": {
+            "prompt_tokens": 10509,
+            "total_tokens": 10555,
+            "completion_tokens": 46
+          },
+          "structure": {
+            "json_object": true,
+            "schema_valid": false,
+            "failure": "required",
+            "path": []
+          },
+          "json_object": true,
+          "finished_at": "2026-12-11T07:27:07.485307+00:00",
+          "seconds": 3.972
+        }
+      ],
+      "actual_call_count": 2,
+      "model_released": false,
+      "judgment_status": "unavailable",
+      "judgment_reason": "model_response_invalid",
+      "reopen_identical_and_zero_model_calls": true,
+      "independent_semantic_review": {
+        "status": "pending",
+        "reviewer_kind": null
+      },
+      "acceptance_complete": false
+    },
+    {
+      "case": "M04",
+      "repeat": 1,
+      "title": "动作冲突",
+      "synthetic_only": true,
+      "fixture_version": "monthly-report-v3-fixture-1",
+      "started_at": "2026-12-11T07:27:08.063889+00:00",
+      "finished_at": "2026-12-11T07:27:17.639470+00:00",
+      "report_id": "a04739b415f82a8afdc2ee93c1f829752703aa3d1f20bd6ba1c8293ebc1cd338",
+      "generation_seconds": 8.869,
+      "progress": [
+        {
+          "stage": "读取本期事实",
+          "seconds": 0.015
+        },
+        {
+          "stage": "比较多期实际记录",
+          "seconds": 0.175
+        },
+        {
+          "stage": "分析本期实际问题与适用说明",
+          "seconds": 0.362
+        },
+        {
+          "stage": "整理可追溯报告",
+          "seconds": 0.483
+        },
+        {
+          "stage": "研判有记录的部位表现",
+          "seconds": 0.497
+        },
+        {
+          "stage": "保存冻结版本",
+          "seconds": 8.67
+        }
+      ],
+      "model": {
+        "endpoint_sha256": "c2d31ac146a04e4e985c0dab3871e759948512954fc85d8736586cb6c7334439",
+        "model": "deepseek-v4-flash",
+        "temperature": 0.1,
+        "timeout_seconds": 120.0,
+        "prompt_version": "muscle-training-judgment-prompt-2.7.0",
+        "allow_sensitive": false,
+        "response_format": "json_schema:selection"
+      },
+      "source_registration": [
+        {
+          "source_id": "MJ-CORATELLA-2022",
+          "title": "Appropriate Reporting of Exercise Variables in Resistance Training Protocols: Much more than Load and Number of Repetitions",
+          "authors": "Giuseppe Coratella",
+          "doi": "10.1186/s40798-022-00492-1",
+          "canonical_url": "https://doi.org/10.1186/s40798-022-00492-1",
+          "corpus_roles": [
+            "research"
+          ],
+          "license_url": "https://creativecommons.org/licenses/by/4.0/",
+          "snapshot_sha256": "c6ef139fa6f314f1cad3292af526889962a919c000c0fde9bdd991df55ae2959",
+          "source_version_id": "MJ-CORATELLA-2022:fulltext:c6ef139fa6f314f1cad3:muscle-judgment-publisher-passages-1",
+          "topic": "specificity",
+          "claim_id": "MJ-CORATELLA-2022",
+          "claim_version": "1-c6ef139fa6f314f1cad3",
+          "section": "Conclusion",
+          "span_sha256": {
+            "MJ-CORATELLA-2022:fulltext:c6ef139fa6f314f1cad3:muscle-judgment-publisher-passages-1:s00000": "a84cd8aa4208649637b4bd7fc95aa6fb2f24c3fa52cfe58827753ae9e30a7ae6",
+            "MJ-CORATELLA-2022:fulltext:c6ef139fa6f314f1cad3:muscle-judgment-publisher-passages-1:s00001": "684f4e5f179ec6b903d41caa99096a63c870fb58b63503991c81fb167b41546a"
+          }
+        },
+        {
+          "source_id": "MJ-RIBEIRO-2013",
+          "title": "Effect of the manipulation of exercise order in the tri-set training system",
+          "authors": "Alex Silva Ribeiro et al.",
+          "doi": "10.5007/1980-0037.2013v15n5p527",
+          "canonical_url": "https://doi.org/10.5007/1980-0037.2013v15n5p527",
+          "corpus_roles": [
+            "research"
+          ],
+          "license_url": "https://creativecommons.org/licenses/by/4.0/",
+          "snapshot_sha256": "79c86c2fa65e4eeb34805976b9b4590ffde55df5c81866a10f8c6f484c2e579d",
+          "source_version_id": "MJ-RIBEIRO-2013:fulltext:79c86c2fa65e4eeb3480:muscle-judgment-publisher-passages-1",
+          "topic": "order",
+          "claim_id": "MJ-RIBEIRO-2013",
+          "claim_version": "1-79c86c2fa65e4eeb3480",
+          "section": "Discussion",
+          "span_sha256": {
+            "MJ-RIBEIRO-2013:fulltext:79c86c2fa65e4eeb3480:muscle-judgment-publisher-passages-1:s00000": "5256b1b33cc76111cca84d64850b6734b2b7ac83368ee3c6200c41bacf4b8085",
+            "MJ-RIBEIRO-2013:fulltext:79c86c2fa65e4eeb3480:muscle-judgment-publisher-passages-1:s00001": "58630b558d4ff1a899064439f0d518dd89123715a9c113e4a11f71b295316343"
+          }
+        },
+        {
+          "source_id": "MJ-MITTER-2022",
+          "title": "Reproducibility of strength performance and strength-endurance profiles: A test-retest study",
+          "authors": "Bernhard Mitter et al.",
+          "doi": "10.1371/journal.pone.0268074",
+          "canonical_url": "https://doi.org/10.1371/journal.pone.0268074",
+          "corpus_roles": [
+            "research"
+          ],
+          "license_url": "https://creativecommons.org/licenses/by/4.0/",
+          "snapshot_sha256": "3e253076073767e2d8a4eafe5d367608fe381117a6981620271a90f7a07a17b3",
+          "source_version_id": "MJ-MITTER-2022:fulltext:3e253076073767e2d8a4:muscle-judgment-publisher-passages-1",
+          "topic": "reliability",
+          "claim_id": "MJ-MITTER-2022",
+          "claim_version": "1-3e253076073767e2d8a4",
+          "section": "Experimental approach",
+          "span_sha256": {
+            "MJ-MITTER-2022:fulltext:3e253076073767e2d8a4:muscle-judgment-publisher-passages-1:s00000": "3de90f17cc3928668371a0913a92acbc4c8043daa9c337c0d0639cd6b6bfd3ff"
+          }
+        },
+        {
+          "source_id": "MJ-STEELE-2017",
+          "title": "Ability to predict repetitions to momentary failure is not perfectly accurate, though improves with resistance training experience",
+          "authors": "James Steele et al.",
+          "doi": "10.7717/peerj.4105",
+          "canonical_url": "https://doi.org/10.7717/peerj.4105",
+          "corpus_roles": [
+            "research"
+          ],
+          "license_url": "https://creativecommons.org/licenses/by/4.0/",
+          "snapshot_sha256": "16459169d1060e87491b56830b41a305f9ebbd49ef5c7ffa03b88f642bb6f5ac",
+          "source_version_id": "MJ-STEELE-2017:fulltext:16459169d1060e87491b:muscle-judgment-publisher-passages-1",
+          "topic": "effort",
+          "claim_id": "MJ-STEELE-2017",
+          "claim_version": "1-16459169d1060e87491b",
+          "section": "Discussion",
+          "span_sha256": {
+            "MJ-STEELE-2017:fulltext:16459169d1060e87491b:muscle-judgment-publisher-passages-1:s00000": "b6acfa929c2ce7121d66240614447a77cbf13c0d59545f0b913d5bc7a1fa230e"
+          }
+        }
+      ],
+      "calls": [
+        {
+          "number": 1,
+          "started_at": "2026-12-11T07:27:09.110247+00:00",
+          "timeout_seconds": 119.96981707215309,
+          "wire_sha256": "d2f3c65fc62bc4ca259c372020b67ef5cdb563871a8c5f83d25d30c369574575",
+          "semantic_sha256": "b05daf5fff3432e801937705b13cf7eae5677e4137188c878f349075d6d02b0e",
+          "real_outbound": true,
+          "response_sha256": "589184810cd230ccba888c5b295fac50360ecf255634813e98e8689a01b9c2aa",
+          "response_characters": 151,
+          "finish_reason": "stop",
+          "usage": {
+            "prompt_tokens": 9676,
+            "total_tokens": 9727,
+            "completion_tokens": 51
+          },
+          "structure": {
+            "json_object": true,
+            "schema_valid": false,
+            "failure": "required",
+            "path": []
+          },
+          "json_object": true,
+          "finished_at": "2026-12-11T07:27:13.443034+00:00",
+          "seconds": 4.332
+        },
+        {
+          "number": 2,
+          "started_at": "2026-12-11T07:27:13.465517+00:00",
+          "timeout_seconds": 115.61549081653357,
+          "wire_sha256": "8072351fa13b6d9c39cc3b8724b59852ad9238bca2d545a5680a6033263e5bfa",
+          "semantic_sha256": "77dfb579c0192bd22424c9e9f10ae82a00cf24f5a02017e0ac9740a32676fc22",
+          "real_outbound": true,
+          "response_sha256": "927d50cc58959d371fe63c9d78c4f362a3b7ec4c7fc8d64c4c806acd456ab81c",
+          "response_characters": 140,
+          "finish_reason": "stop",
+          "usage": {
+            "prompt_tokens": 9818,
+            "total_tokens": 9864,
+            "completion_tokens": 46
+          },
+          "structure": {
+            "json_object": true,
+            "schema_valid": false,
+            "failure": "required",
+            "path": []
+          },
+          "json_object": true,
+          "finished_at": "2026-12-11T07:27:17.223150+00:00",
+          "seconds": 3.757
+        }
+      ],
+      "actual_call_count": 2,
+      "model_released": false,
+      "judgment_status": "unavailable",
+      "judgment_reason": "model_response_invalid",
+      "reopen_identical_and_zero_model_calls": true,
+      "independent_semantic_review": {
+        "status": "pending",
+        "reviewer_kind": null
+      },
+      "acceptance_complete": false
+    },
+    {
+      "case": "M04",
+      "repeat": 2,
+      "title": "动作冲突",
+      "synthetic_only": true,
+      "fixture_version": "monthly-report-v3-fixture-1",
+      "started_at": "2026-12-11T07:27:17.755699+00:00",
+      "finished_at": "2026-12-11T07:27:27.428753+00:00",
+      "report_id": "c869000815ccc3b9dbfb433ff38fc6f1ef8fd1bd57f5091fbcba5e70d18532b4",
+      "generation_seconds": 8.959,
+      "progress": [
+        {
+          "stage": "读取本期事实",
+          "seconds": 0.015
+        },
+        {
+          "stage": "比较多期实际记录",
+          "seconds": 0.173
+        },
+        {
+          "stage": "分析本期实际问题与适用说明",
+          "seconds": 0.364
+        },
+        {
+          "stage": "整理可追溯报告",
+          "seconds": 0.485
+        },
+        {
+          "stage": "研判有记录的部位表现",
+          "seconds": 0.499
+        },
+        {
+          "stage": "保存冻结版本",
+          "seconds": 8.707
+        }
+      ],
+      "model": {
+        "endpoint_sha256": "c2d31ac146a04e4e985c0dab3871e759948512954fc85d8736586cb6c7334439",
+        "model": "deepseek-v4-flash",
+        "temperature": 0.1,
+        "timeout_seconds": 120.0,
+        "prompt_version": "muscle-training-judgment-prompt-2.7.0",
+        "allow_sensitive": false,
+        "response_format": "json_schema:selection"
+      },
+      "source_registration": [
+        {
+          "source_id": "MJ-CORATELLA-2022",
+          "title": "Appropriate Reporting of Exercise Variables in Resistance Training Protocols: Much more than Load and Number of Repetitions",
+          "authors": "Giuseppe Coratella",
+          "doi": "10.1186/s40798-022-00492-1",
+          "canonical_url": "https://doi.org/10.1186/s40798-022-00492-1",
+          "corpus_roles": [
+            "research"
+          ],
+          "license_url": "https://creativecommons.org/licenses/by/4.0/",
+          "snapshot_sha256": "c6ef139fa6f314f1cad3292af526889962a919c000c0fde9bdd991df55ae2959",
+          "source_version_id": "MJ-CORATELLA-2022:fulltext:c6ef139fa6f314f1cad3:muscle-judgment-publisher-passages-1",
+          "topic": "specificity",
+          "claim_id": "MJ-CORATELLA-2022",
+          "claim_version": "1-c6ef139fa6f314f1cad3",
+          "section": "Conclusion",
+          "span_sha256": {
+            "MJ-CORATELLA-2022:fulltext:c6ef139fa6f314f1cad3:muscle-judgment-publisher-passages-1:s00000": "a84cd8aa4208649637b4bd7fc95aa6fb2f24c3fa52cfe58827753ae9e30a7ae6",
+            "MJ-CORATELLA-2022:fulltext:c6ef139fa6f314f1cad3:muscle-judgment-publisher-passages-1:s00001": "684f4e5f179ec6b903d41caa99096a63c870fb58b63503991c81fb167b41546a"
+          }
+        },
+        {
+          "source_id": "MJ-RIBEIRO-2013",
+          "title": "Effect of the manipulation of exercise order in the tri-set training system",
+          "authors": "Alex Silva Ribeiro et al.",
+          "doi": "10.5007/1980-0037.2013v15n5p527",
+          "canonical_url": "https://doi.org/10.5007/1980-0037.2013v15n5p527",
+          "corpus_roles": [
+            "research"
+          ],
+          "license_url": "https://creativecommons.org/licenses/by/4.0/",
+          "snapshot_sha256": "79c86c2fa65e4eeb34805976b9b4590ffde55df5c81866a10f8c6f484c2e579d",
+          "source_version_id": "MJ-RIBEIRO-2013:fulltext:79c86c2fa65e4eeb3480:muscle-judgment-publisher-passages-1",
+          "topic": "order",
+          "claim_id": "MJ-RIBEIRO-2013",
+          "claim_version": "1-79c86c2fa65e4eeb3480",
+          "section": "Discussion",
+          "span_sha256": {
+            "MJ-RIBEIRO-2013:fulltext:79c86c2fa65e4eeb3480:muscle-judgment-publisher-passages-1:s00000": "5256b1b33cc76111cca84d64850b6734b2b7ac83368ee3c6200c41bacf4b8085",
+            "MJ-RIBEIRO-2013:fulltext:79c86c2fa65e4eeb3480:muscle-judgment-publisher-passages-1:s00001": "58630b558d4ff1a899064439f0d518dd89123715a9c113e4a11f71b295316343"
+          }
+        },
+        {
+          "source_id": "MJ-MITTER-2022",
+          "title": "Reproducibility of strength performance and strength-endurance profiles: A test-retest study",
+          "authors": "Bernhard Mitter et al.",
+          "doi": "10.1371/journal.pone.0268074",
+          "canonical_url": "https://doi.org/10.1371/journal.pone.0268074",
+          "corpus_roles": [
+            "research"
+          ],
+          "license_url": "https://creativecommons.org/licenses/by/4.0/",
+          "snapshot_sha256": "3e253076073767e2d8a4eafe5d367608fe381117a6981620271a90f7a07a17b3",
+          "source_version_id": "MJ-MITTER-2022:fulltext:3e253076073767e2d8a4:muscle-judgment-publisher-passages-1",
+          "topic": "reliability",
+          "claim_id": "MJ-MITTER-2022",
+          "claim_version": "1-3e253076073767e2d8a4",
+          "section": "Experimental approach",
+          "span_sha256": {
+            "MJ-MITTER-2022:fulltext:3e253076073767e2d8a4:muscle-judgment-publisher-passages-1:s00000": "3de90f17cc3928668371a0913a92acbc4c8043daa9c337c0d0639cd6b6bfd3ff"
+          }
+        },
+        {
+          "source_id": "MJ-STEELE-2017",
+          "title": "Ability to predict repetitions to momentary failure is not perfectly accurate, though improves with resistance training experience",
+          "authors": "James Steele et al.",
+          "doi": "10.7717/peerj.4105",
+          "canonical_url": "https://doi.org/10.7717/peerj.4105",
+          "corpus_roles": [
+            "research"
+          ],
+          "license_url": "https://creativecommons.org/licenses/by/4.0/",
+          "snapshot_sha256": "16459169d1060e87491b56830b41a305f9ebbd49ef5c7ffa03b88f642bb6f5ac",
+          "source_version_id": "MJ-STEELE-2017:fulltext:16459169d1060e87491b:muscle-judgment-publisher-passages-1",
+          "topic": "effort",
+          "claim_id": "MJ-STEELE-2017",
+          "claim_version": "1-16459169d1060e87491b",
+          "section": "Discussion",
+          "span_sha256": {
+            "MJ-STEELE-2017:fulltext:16459169d1060e87491b:muscle-judgment-publisher-passages-1:s00000": "b6acfa929c2ce7121d66240614447a77cbf13c0d59545f0b913d5bc7a1fa230e"
+          }
+        }
+      ],
+      "calls": [
+        {
+          "number": 1,
+          "started_at": "2026-12-11T07:27:18.814489+00:00",
+          "timeout_seconds": 119.96766989678144,
+          "wire_sha256": "d2f3c65fc62bc4ca259c372020b67ef5cdb563871a8c5f83d25d30c369574575",
+          "semantic_sha256": "b05daf5fff3432e801937705b13cf7eae5677e4137188c878f349075d6d02b0e",
+          "real_outbound": true,
+          "response_sha256": "589184810cd230ccba888c5b295fac50360ecf255634813e98e8689a01b9c2aa",
+          "response_characters": 151,
+          "finish_reason": "stop",
+          "usage": {
+            "prompt_tokens": 9676,
+            "total_tokens": 9726,
+            "completion_tokens": 50
+          },
+          "structure": {
+            "json_object": true,
+            "schema_valid": false,
+            "failure": "required",
+            "path": []
+          },
+          "json_object": true,
+          "finished_at": "2026-12-11T07:27:22.982069+00:00",
+          "seconds": 4.167
+        },
+        {
+          "number": 2,
+          "started_at": "2026-12-11T07:27:23.004235+00:00",
+          "timeout_seconds": 115.77845014631748,
+          "wire_sha256": "8072351fa13b6d9c39cc3b8724b59852ad9238bca2d545a5680a6033263e5bfa",
+          "semantic_sha256": "77dfb579c0192bd22424c9e9f10ae82a00cf24f5a02017e0ac9740a32676fc22",
+          "real_outbound": true,
+          "response_sha256": "927d50cc58959d371fe63c9d78c4f362a3b7ec4c7fc8d64c4c806acd456ab81c",
+          "response_characters": 140,
+          "finish_reason": "stop",
+          "usage": {
+            "prompt_tokens": 9818,
+            "total_tokens": 9864,
+            "completion_tokens": 46
+          },
+          "structure": {
+            "json_object": true,
+            "schema_valid": false,
+            "failure": "required",
+            "path": []
+          },
+          "json_object": true,
+          "finished_at": "2026-12-11T07:27:26.960582+00:00",
+          "seconds": 3.956
+        }
+      ],
+      "actual_call_count": 2,
+      "model_released": false,
+      "judgment_status": "unavailable",
+      "judgment_reason": "model_response_invalid",
+      "reopen_identical_and_zero_model_calls": true,
+      "independent_semantic_review": {
+        "status": "pending",
+        "reviewer_kind": null
+      },
+      "acceptance_complete": false
+    },
+    {
+      "case": "M05",
+      "repeat": 1,
+      "title": "动作冲突排列对照",
+      "synthetic_only": true,
+      "fixture_version": "monthly-report-v3-fixture-1",
+      "started_at": "2026-12-11T07:27:27.548952+00:00",
+      "finished_at": "2026-12-11T07:27:37.132922+00:00",
+      "report_id": "5f67a60c4879f14dafc72916c1b194068afa7533a89468ce29890ce0a18a9c77",
+      "generation_seconds": 8.851,
+      "progress": [
+        {
+          "stage": "读取本期事实",
+          "seconds": 0.015
+        },
+        {
+          "stage": "比较多期实际记录",
+          "seconds": 0.172
+        },
+        {
+          "stage": "分析本期实际问题与适用说明",
+          "seconds": 0.36
+        },
+        {
+          "stage": "整理可追溯报告",
+          "seconds": 0.482
+        },
+        {
+          "stage": "研判有记录的部位表现",
+          "seconds": 0.496
+        },
+        {
+          "stage": "保存冻结版本",
+          "seconds": 8.65
+        }
+      ],
+      "model": {
+        "endpoint_sha256": "c2d31ac146a04e4e985c0dab3871e759948512954fc85d8736586cb6c7334439",
+        "model": "deepseek-v4-flash",
+        "temperature": 0.1,
+        "timeout_seconds": 120.0,
+        "prompt_version": "muscle-training-judgment-prompt-2.7.0",
+        "allow_sensitive": false,
+        "response_format": "json_schema:selection"
+      },
+      "source_registration": [
+        {
+          "source_id": "MJ-CORATELLA-2022",
+          "title": "Appropriate Reporting of Exercise Variables in Resistance Training Protocols: Much more than Load and Number of Repetitions",
+          "authors": "Giuseppe Coratella",
+          "doi": "10.1186/s40798-022-00492-1",
+          "canonical_url": "https://doi.org/10.1186/s40798-022-00492-1",
+          "corpus_roles": [
+            "research"
+          ],
+          "license_url": "https://creativecommons.org/licenses/by/4.0/",
+          "snapshot_sha256": "c6ef139fa6f314f1cad3292af526889962a919c000c0fde9bdd991df55ae2959",
+          "source_version_id": "MJ-CORATELLA-2022:fulltext:c6ef139fa6f314f1cad3:muscle-judgment-publisher-passages-1",
+          "topic": "specificity",
+          "claim_id": "MJ-CORATELLA-2022",
+          "claim_version": "1-c6ef139fa6f314f1cad3",
+          "section": "Conclusion",
+          "span_sha256": {
+            "MJ-CORATELLA-2022:fulltext:c6ef139fa6f314f1cad3:muscle-judgment-publisher-passages-1:s00000": "a84cd8aa4208649637b4bd7fc95aa6fb2f24c3fa52cfe58827753ae9e30a7ae6",
+            "MJ-CORATELLA-2022:fulltext:c6ef139fa6f314f1cad3:muscle-judgment-publisher-passages-1:s00001": "684f4e5f179ec6b903d41caa99096a63c870fb58b63503991c81fb167b41546a"
+          }
+        },
+        {
+          "source_id": "MJ-RIBEIRO-2013",
+          "title": "Effect of the manipulation of exercise order in the tri-set training system",
+          "authors": "Alex Silva Ribeiro et al.",
+          "doi": "10.5007/1980-0037.2013v15n5p527",
+          "canonical_url": "https://doi.org/10.5007/1980-0037.2013v15n5p527",
+          "corpus_roles": [
+            "research"
+          ],
+          "license_url": "https://creativecommons.org/licenses/by/4.0/",
+          "snapshot_sha256": "79c86c2fa65e4eeb34805976b9b4590ffde55df5c81866a10f8c6f484c2e579d",
+          "source_version_id": "MJ-RIBEIRO-2013:fulltext:79c86c2fa65e4eeb3480:muscle-judgment-publisher-passages-1",
+          "topic": "order",
+          "claim_id": "MJ-RIBEIRO-2013",
+          "claim_version": "1-79c86c2fa65e4eeb3480",
+          "section": "Discussion",
+          "span_sha256": {
+            "MJ-RIBEIRO-2013:fulltext:79c86c2fa65e4eeb3480:muscle-judgment-publisher-passages-1:s00000": "5256b1b33cc76111cca84d64850b6734b2b7ac83368ee3c6200c41bacf4b8085",
+            "MJ-RIBEIRO-2013:fulltext:79c86c2fa65e4eeb3480:muscle-judgment-publisher-passages-1:s00001": "58630b558d4ff1a899064439f0d518dd89123715a9c113e4a11f71b295316343"
+          }
+        },
+        {
+          "source_id": "MJ-MITTER-2022",
+          "title": "Reproducibility of strength performance and strength-endurance profiles: A test-retest study",
+          "authors": "Bernhard Mitter et al.",
+          "doi": "10.1371/journal.pone.0268074",
+          "canonical_url": "https://doi.org/10.1371/journal.pone.0268074",
+          "corpus_roles": [
+            "research"
+          ],
+          "license_url": "https://creativecommons.org/licenses/by/4.0/",
+          "snapshot_sha256": "3e253076073767e2d8a4eafe5d367608fe381117a6981620271a90f7a07a17b3",
+          "source_version_id": "MJ-MITTER-2022:fulltext:3e253076073767e2d8a4:muscle-judgment-publisher-passages-1",
+          "topic": "reliability",
+          "claim_id": "MJ-MITTER-2022",
+          "claim_version": "1-3e253076073767e2d8a4",
+          "section": "Experimental approach",
+          "span_sha256": {
+            "MJ-MITTER-2022:fulltext:3e253076073767e2d8a4:muscle-judgment-publisher-passages-1:s00000": "3de90f17cc3928668371a0913a92acbc4c8043daa9c337c0d0639cd6b6bfd3ff"
+          }
+        },
+        {
+          "source_id": "MJ-STEELE-2017",
+          "title": "Ability to predict repetitions to momentary failure is not perfectly accurate, though improves with resistance training experience",
+          "authors": "James Steele et al.",
+          "doi": "10.7717/peerj.4105",
+          "canonical_url": "https://doi.org/10.7717/peerj.4105",
+          "corpus_roles": [
+            "research"
+          ],
+          "license_url": "https://creativecommons.org/licenses/by/4.0/",
+          "snapshot_sha256": "16459169d1060e87491b56830b41a305f9ebbd49ef5c7ffa03b88f642bb6f5ac",
+          "source_version_id": "MJ-STEELE-2017:fulltext:16459169d1060e87491b:muscle-judgment-publisher-passages-1",
+          "topic": "effort",
+          "claim_id": "MJ-STEELE-2017",
+          "claim_version": "1-16459169d1060e87491b",
+          "section": "Discussion",
+          "span_sha256": {
+            "MJ-STEELE-2017:fulltext:16459169d1060e87491b:muscle-judgment-publisher-passages-1:s00000": "b6acfa929c2ce7121d66240614447a77cbf13c0d59545f0b913d5bc7a1fa230e"
+          }
+        }
+      ],
+      "calls": [
+        {
+          "number": 1,
+          "started_at": "2026-12-11T07:27:28.624017+00:00",
+          "timeout_seconds": 119.96947164088488,
+          "wire_sha256": "a8ca0db1d1b9ca58a6f98bbb6d5abd48f29313e5f03c3c88d6270becc1675fc0",
+          "semantic_sha256": "b05daf5fff3432e801937705b13cf7eae5677e4137188c878f349075d6d02b0e",
+          "real_outbound": true,
+          "response_sha256": "927d50cc58959d371fe63c9d78c4f362a3b7ec4c7fc8d64c4c806acd456ab81c",
+          "response_characters": 140,
+          "finish_reason": "stop",
+          "usage": {
+            "prompt_tokens": 9677,
+            "total_tokens": 9723,
+            "completion_tokens": 46
+          },
+          "structure": {
+            "json_object": true,
+            "schema_valid": false,
+            "failure": "required",
+            "path": []
+          },
+          "json_object": true,
+          "finished_at": "2026-12-11T07:27:32.607904+00:00",
+          "seconds": 3.984
+        },
+        {
+          "number": 2,
+          "started_at": "2026-12-11T07:27:32.631289+00:00",
+          "timeout_seconds": 115.96285528689623,
+          "wire_sha256": "2604590e69982d03299be5a78637c4b0b351354b357c47ee9353e5c71681f66d",
+          "semantic_sha256": "77dfb579c0192bd22424c9e9f10ae82a00cf24f5a02017e0ac9740a32676fc22",
+          "real_outbound": true,
+          "response_sha256": "927d50cc58959d371fe63c9d78c4f362a3b7ec4c7fc8d64c4c806acd456ab81c",
+          "response_characters": 140,
+          "finish_reason": "stop",
+          "usage": {
+            "prompt_tokens": 9817,
+            "total_tokens": 9863,
+            "completion_tokens": 46
+          },
+          "structure": {
+            "json_object": true,
+            "schema_valid": false,
+            "failure": "required",
+            "path": []
+          },
+          "json_object": true,
+          "finished_at": "2026-12-11T07:27:36.717018+00:00",
+          "seconds": 4.085
+        }
+      ],
+      "actual_call_count": 2,
+      "model_released": false,
+      "judgment_status": "unavailable",
+      "judgment_reason": "model_response_invalid",
+      "reopen_identical_and_zero_model_calls": true,
+      "independent_semantic_review": {
+        "status": "pending",
+        "reviewer_kind": null
+      },
+      "acceptance_complete": false
+    },
+    {
+      "case": "M05",
+      "repeat": 2,
+      "title": "动作冲突排列对照",
+      "synthetic_only": true,
+      "fixture_version": "monthly-report-v3-fixture-1",
+      "started_at": "2026-12-11T07:27:37.251050+00:00",
+      "finished_at": "2026-12-11T07:27:47.255034+00:00",
+      "report_id": "ad404332acb6fb6506c411bc019e3c475d6eb28be5a5db16827d995031ea05ac",
+      "generation_seconds": 9.288,
+      "progress": [
+        {
+          "stage": "读取本期事实",
+          "seconds": 0.015
+        },
+        {
+          "stage": "比较多期实际记录",
+          "seconds": 0.174
+        },
+        {
+          "stage": "分析本期实际问题与适用说明",
+          "seconds": 0.366
+        },
+        {
+          "stage": "整理可追溯报告",
+          "seconds": 0.492
+        },
+        {
+          "stage": "研判有记录的部位表现",
+          "seconds": 0.506
+        },
+        {
+          "stage": "保存冻结版本",
+          "seconds": 9.041
+        }
+      ],
+      "model": {
+        "endpoint_sha256": "c2d31ac146a04e4e985c0dab3871e759948512954fc85d8736586cb6c7334439",
+        "model": "deepseek-v4-flash",
+        "temperature": 0.1,
+        "timeout_seconds": 120.0,
+        "prompt_version": "muscle-training-judgment-prompt-2.7.0",
+        "allow_sensitive": false,
+        "response_format": "json_schema:selection"
+      },
+      "source_registration": [
+        {
+          "source_id": "MJ-CORATELLA-2022",
+          "title": "Appropriate Reporting of Exercise Variables in Resistance Training Protocols: Much more than Load and Number of Repetitions",
+          "authors": "Giuseppe Coratella",
+          "doi": "10.1186/s40798-022-00492-1",
+          "canonical_url": "https://doi.org/10.1186/s40798-022-00492-1",
+          "corpus_roles": [
+            "research"
+          ],
+          "license_url": "https://creativecommons.org/licenses/by/4.0/",
+          "snapshot_sha256": "c6ef139fa6f314f1cad3292af526889962a919c000c0fde9bdd991df55ae2959",
+          "source_version_id": "MJ-CORATELLA-2022:fulltext:c6ef139fa6f314f1cad3:muscle-judgment-publisher-passages-1",
+          "topic": "specificity",
+          "claim_id": "MJ-CORATELLA-2022",
+          "claim_version": "1-c6ef139fa6f314f1cad3",
+          "section": "Conclusion",
+          "span_sha256": {
+            "MJ-CORATELLA-2022:fulltext:c6ef139fa6f314f1cad3:muscle-judgment-publisher-passages-1:s00000": "a84cd8aa4208649637b4bd7fc95aa6fb2f24c3fa52cfe58827753ae9e30a7ae6",
+            "MJ-CORATELLA-2022:fulltext:c6ef139fa6f314f1cad3:muscle-judgment-publisher-passages-1:s00001": "684f4e5f179ec6b903d41caa99096a63c870fb58b63503991c81fb167b41546a"
+          }
+        },
+        {
+          "source_id": "MJ-RIBEIRO-2013",
+          "title": "Effect of the manipulation of exercise order in the tri-set training system",
+          "authors": "Alex Silva Ribeiro et al.",
+          "doi": "10.5007/1980-0037.2013v15n5p527",
+          "canonical_url": "https://doi.org/10.5007/1980-0037.2013v15n5p527",
+          "corpus_roles": [
+            "research"
+          ],
+          "license_url": "https://creativecommons.org/licenses/by/4.0/",
+          "snapshot_sha256": "79c86c2fa65e4eeb34805976b9b4590ffde55df5c81866a10f8c6f484c2e579d",
+          "source_version_id": "MJ-RIBEIRO-2013:fulltext:79c86c2fa65e4eeb3480:muscle-judgment-publisher-passages-1",
+          "topic": "order",
+          "claim_id": "MJ-RIBEIRO-2013",
+          "claim_version": "1-79c86c2fa65e4eeb3480",
+          "section": "Discussion",
+          "span_sha256": {
+            "MJ-RIBEIRO-2013:fulltext:79c86c2fa65e4eeb3480:muscle-judgment-publisher-passages-1:s00000": "5256b1b33cc76111cca84d64850b6734b2b7ac83368ee3c6200c41bacf4b8085",
+            "MJ-RIBEIRO-2013:fulltext:79c86c2fa65e4eeb3480:muscle-judgment-publisher-passages-1:s00001": "58630b558d4ff1a899064439f0d518dd89123715a9c113e4a11f71b295316343"
+          }
+        },
+        {
+          "source_id": "MJ-MITTER-2022",
+          "title": "Reproducibility of strength performance and strength-endurance profiles: A test-retest study",
+          "authors": "Bernhard Mitter et al.",
+          "doi": "10.1371/journal.pone.0268074",
+          "canonical_url": "https://doi.org/10.1371/journal.pone.0268074",
+          "corpus_roles": [
+            "research"
+          ],
+          "license_url": "https://creativecommons.org/licenses/by/4.0/",
+          "snapshot_sha256": "3e253076073767e2d8a4eafe5d367608fe381117a6981620271a90f7a07a17b3",
+          "source_version_id": "MJ-MITTER-2022:fulltext:3e253076073767e2d8a4:muscle-judgment-publisher-passages-1",
+          "topic": "reliability",
+          "claim_id": "MJ-MITTER-2022",
+          "claim_version": "1-3e253076073767e2d8a4",
+          "section": "Experimental approach",
+          "span_sha256": {
+            "MJ-MITTER-2022:fulltext:3e253076073767e2d8a4:muscle-judgment-publisher-passages-1:s00000": "3de90f17cc3928668371a0913a92acbc4c8043daa9c337c0d0639cd6b6bfd3ff"
+          }
+        },
+        {
+          "source_id": "MJ-STEELE-2017",
+          "title": "Ability to predict repetitions to momentary failure is not perfectly accurate, though improves with resistance training experience",
+          "authors": "James Steele et al.",
+          "doi": "10.7717/peerj.4105",
+          "canonical_url": "https://doi.org/10.7717/peerj.4105",
+          "corpus_roles": [
+            "research"
+          ],
+          "license_url": "https://creativecommons.org/licenses/by/4.0/",
+          "snapshot_sha256": "16459169d1060e87491b56830b41a305f9ebbd49ef5c7ffa03b88f642bb6f5ac",
+          "source_version_id": "MJ-STEELE-2017:fulltext:16459169d1060e87491b:muscle-judgment-publisher-passages-1",
+          "topic": "effort",
+          "claim_id": "MJ-STEELE-2017",
+          "claim_version": "1-16459169d1060e87491b",
+          "section": "Discussion",
+          "span_sha256": {
+            "MJ-STEELE-2017:fulltext:16459169d1060e87491b:muscle-judgment-publisher-passages-1:s00000": "b6acfa929c2ce7121d66240614447a77cbf13c0d59545f0b913d5bc7a1fa230e"
+          }
+        }
+      ],
+      "calls": [
+        {
+          "number": 1,
+          "started_at": "2026-12-11T07:27:38.320473+00:00",
+          "timeout_seconds": 119.96846716850996,
+          "wire_sha256": "a8ca0db1d1b9ca58a6f98bbb6d5abd48f29313e5f03c3c88d6270becc1675fc0",
+          "semantic_sha256": "b05daf5fff3432e801937705b13cf7eae5677e4137188c878f349075d6d02b0e",
+          "real_outbound": true,
+          "response_sha256": "927d50cc58959d371fe63c9d78c4f362a3b7ec4c7fc8d64c4c806acd456ab81c",
+          "response_characters": 140,
+          "finish_reason": "stop",
+          "usage": {
+            "prompt_tokens": 9677,
+            "total_tokens": 9723,
+            "completion_tokens": 46
+          },
+          "structure": {
+            "json_object": true,
+            "schema_valid": false,
+            "failure": "required",
+            "path": []
+          },
+          "json_object": true,
+          "finished_at": "2026-12-11T07:27:42.884800+00:00",
+          "seconds": 4.564
+        },
+        {
+          "number": 2,
+          "started_at": "2026-12-11T07:27:42.908066+00:00",
+          "timeout_seconds": 115.38111465424299,
+          "wire_sha256": "2604590e69982d03299be5a78637c4b0b351354b357c47ee9353e5c71681f66d",
+          "semantic_sha256": "77dfb579c0192bd22424c9e9f10ae82a00cf24f5a02017e0ac9740a32676fc22",
+          "real_outbound": true,
+          "response_sha256": "927d50cc58959d371fe63c9d78c4f362a3b7ec4c7fc8d64c4c806acd456ab81c",
+          "response_characters": 140,
+          "finish_reason": "stop",
+          "usage": {
+            "prompt_tokens": 9817,
+            "total_tokens": 9863,
+            "completion_tokens": 46
+          },
+          "structure": {
+            "json_object": true,
+            "schema_valid": false,
+            "failure": "required",
+            "path": []
+          },
+          "json_object": true,
+          "finished_at": "2026-12-11T07:27:46.792832+00:00",
+          "seconds": 3.884
+        }
+      ],
+      "actual_call_count": 2,
+      "model_released": false,
+      "judgment_status": "unavailable",
+      "judgment_reason": "model_response_invalid",
+      "reopen_identical_and_zero_model_calls": true,
+      "independent_semantic_review": {
+        "status": "pending",
+        "reviewer_kind": null
+      },
+      "acceptance_complete": false
+    },
+    {
+      "case": "M06",
+      "repeat": 1,
+      "title": "顺序变化",
+      "synthetic_only": true,
+      "fixture_version": "monthly-report-v3-fixture-1",
+      "started_at": "2026-12-11T07:27:47.379718+00:00",
+      "finished_at": "2026-12-11T07:27:56.948144+00:00",
+      "report_id": "fdf0e4d8073c0453233aef0aa77316fd167151268f6e84a889d8c1fa72834e52",
+      "generation_seconds": 8.857,
+      "progress": [
+        {
+          "stage": "读取本期事实",
+          "seconds": 0.015
+        },
+        {
+          "stage": "比较多期实际记录",
+          "seconds": 0.174
+        },
+        {
+          "stage": "分析本期实际问题与适用说明",
+          "seconds": 0.366
+        },
+        {
+          "stage": "整理可追溯报告",
+          "seconds": 0.487
+        },
+        {
+          "stage": "研判有记录的部位表现",
+          "seconds": 0.501
+        },
+        {
+          "stage": "保存冻结版本",
+          "seconds": 8.654
+        }
+      ],
+      "model": {
+        "endpoint_sha256": "c2d31ac146a04e4e985c0dab3871e759948512954fc85d8736586cb6c7334439",
+        "model": "deepseek-v4-flash",
+        "temperature": 0.1,
+        "timeout_seconds": 120.0,
+        "prompt_version": "muscle-training-judgment-prompt-2.7.0",
+        "allow_sensitive": false,
+        "response_format": "json_schema:selection"
+      },
+      "source_registration": [
+        {
+          "source_id": "MJ-CORATELLA-2022",
+          "title": "Appropriate Reporting of Exercise Variables in Resistance Training Protocols: Much more than Load and Number of Repetitions",
+          "authors": "Giuseppe Coratella",
+          "doi": "10.1186/s40798-022-00492-1",
+          "canonical_url": "https://doi.org/10.1186/s40798-022-00492-1",
+          "corpus_roles": [
+            "research"
+          ],
+          "license_url": "https://creativecommons.org/licenses/by/4.0/",
+          "snapshot_sha256": "c6ef139fa6f314f1cad3292af526889962a919c000c0fde9bdd991df55ae2959",
+          "source_version_id": "MJ-CORATELLA-2022:fulltext:c6ef139fa6f314f1cad3:muscle-judgment-publisher-passages-1",
+          "topic": "specificity",
+          "claim_id": "MJ-CORATELLA-2022",
+          "claim_version": "1-c6ef139fa6f314f1cad3",
+          "section": "Conclusion",
+          "span_sha256": {
+            "MJ-CORATELLA-2022:fulltext:c6ef139fa6f314f1cad3:muscle-judgment-publisher-passages-1:s00000": "a84cd8aa4208649637b4bd7fc95aa6fb2f24c3fa52cfe58827753ae9e30a7ae6",
+            "MJ-CORATELLA-2022:fulltext:c6ef139fa6f314f1cad3:muscle-judgment-publisher-passages-1:s00001": "684f4e5f179ec6b903d41caa99096a63c870fb58b63503991c81fb167b41546a"
+          }
+        },
+        {
+          "source_id": "MJ-RIBEIRO-2013",
+          "title": "Effect of the manipulation of exercise order in the tri-set training system",
+          "authors": "Alex Silva Ribeiro et al.",
+          "doi": "10.5007/1980-0037.2013v15n5p527",
+          "canonical_url": "https://doi.org/10.5007/1980-0037.2013v15n5p527",
+          "corpus_roles": [
+            "research"
+          ],
+          "license_url": "https://creativecommons.org/licenses/by/4.0/",
+          "snapshot_sha256": "79c86c2fa65e4eeb34805976b9b4590ffde55df5c81866a10f8c6f484c2e579d",
+          "source_version_id": "MJ-RIBEIRO-2013:fulltext:79c86c2fa65e4eeb3480:muscle-judgment-publisher-passages-1",
+          "topic": "order",
+          "claim_id": "MJ-RIBEIRO-2013",
+          "claim_version": "1-79c86c2fa65e4eeb3480",
+          "section": "Discussion",
+          "span_sha256": {
+            "MJ-RIBEIRO-2013:fulltext:79c86c2fa65e4eeb3480:muscle-judgment-publisher-passages-1:s00000": "5256b1b33cc76111cca84d64850b6734b2b7ac83368ee3c6200c41bacf4b8085",
+            "MJ-RIBEIRO-2013:fulltext:79c86c2fa65e4eeb3480:muscle-judgment-publisher-passages-1:s00001": "58630b558d4ff1a899064439f0d518dd89123715a9c113e4a11f71b295316343"
+          }
+        },
+        {
+          "source_id": "MJ-MITTER-2022",
+          "title": "Reproducibility of strength performance and strength-endurance profiles: A test-retest study",
+          "authors": "Bernhard Mitter et al.",
+          "doi": "10.1371/journal.pone.0268074",
+          "canonical_url": "https://doi.org/10.1371/journal.pone.0268074",
+          "corpus_roles": [
+            "research"
+          ],
+          "license_url": "https://creativecommons.org/licenses/by/4.0/",
+          "snapshot_sha256": "3e253076073767e2d8a4eafe5d367608fe381117a6981620271a90f7a07a17b3",
+          "source_version_id": "MJ-MITTER-2022:fulltext:3e253076073767e2d8a4:muscle-judgment-publisher-passages-1",
+          "topic": "reliability",
+          "claim_id": "MJ-MITTER-2022",
+          "claim_version": "1-3e253076073767e2d8a4",
+          "section": "Experimental approach",
+          "span_sha256": {
+            "MJ-MITTER-2022:fulltext:3e253076073767e2d8a4:muscle-judgment-publisher-passages-1:s00000": "3de90f17cc3928668371a0913a92acbc4c8043daa9c337c0d0639cd6b6bfd3ff"
+          }
+        },
+        {
+          "source_id": "MJ-STEELE-2017",
+          "title": "Ability to predict repetitions to momentary failure is not perfectly accurate, though improves with resistance training experience",
+          "authors": "James Steele et al.",
+          "doi": "10.7717/peerj.4105",
+          "canonical_url": "https://doi.org/10.7717/peerj.4105",
+          "corpus_roles": [
+            "research"
+          ],
+          "license_url": "https://creativecommons.org/licenses/by/4.0/",
+          "snapshot_sha256": "16459169d1060e87491b56830b41a305f9ebbd49ef5c7ffa03b88f642bb6f5ac",
+          "source_version_id": "MJ-STEELE-2017:fulltext:16459169d1060e87491b:muscle-judgment-publisher-passages-1",
+          "topic": "effort",
+          "claim_id": "MJ-STEELE-2017",
+          "claim_version": "1-16459169d1060e87491b",
+          "section": "Discussion",
+          "span_sha256": {
+            "MJ-STEELE-2017:fulltext:16459169d1060e87491b:muscle-judgment-publisher-passages-1:s00000": "b6acfa929c2ce7121d66240614447a77cbf13c0d59545f0b913d5bc7a1fa230e"
+          }
+        }
+      ],
+      "calls": [
+        {
+          "number": 1,
+          "started_at": "2026-12-11T07:27:48.437668+00:00",
+          "timeout_seconds": 119.96388524025679,
+          "wire_sha256": "8804166d5c6142452b6c1e74d3e3fe95acc3fa5fd2c2d37b283a9e61d1c967bc",
+          "semantic_sha256": "38a16c5ac5b2f74e4b62ae06f945fb790d2eec603a367ac953f4198449c3a126",
+          "real_outbound": true,
+          "response_sha256": "7bc60048712e353778be3e6be65ffe32c7c5589a39bf3bbaac9243474e7fca76",
+          "response_characters": 151,
+          "finish_reason": "stop",
+          "usage": {
+            "prompt_tokens": 10585,
+            "total_tokens": 10635,
+            "completion_tokens": 50
+          },
+          "structure": {
+            "json_object": true,
+            "schema_valid": false,
+            "failure": "required",
+            "path": []
+          },
+          "json_object": true,
+          "finished_at": "2026-12-11T07:27:52.653546+00:00",
+          "seconds": 4.216
+        },
+        {
+          "number": 2,
+          "started_at": "2026-12-11T07:27:52.678620+00:00",
+          "timeout_seconds": 115.72358655184507,
+          "wire_sha256": "886035c40203591ed48410c9e4f10eef677ae5acbff466e0da2f7069df5d2ffb",
+          "semantic_sha256": "6c7776b2e175b07875691360b8f2306f79edc2dcaac7e4df08be3f0d9674f9e7",
+          "real_outbound": true,
+          "response_sha256": "ef2b3e6e730d32ba46200d540c04cb8deb4625a6676478e27a487e6e384beb25",
+          "response_characters": 140,
+          "finish_reason": "stop",
+          "usage": {
+            "prompt_tokens": 10727,
+            "total_tokens": 10773,
+            "completion_tokens": 46
+          },
+          "structure": {
+            "json_object": true,
+            "schema_valid": false,
+            "failure": "required",
+            "path": []
+          },
+          "json_object": true,
+          "finished_at": "2026-12-11T07:27:56.522265+00:00",
+          "seconds": 3.843
+        }
+      ],
+      "actual_call_count": 2,
+      "model_released": false,
+      "judgment_status": "unavailable",
+      "judgment_reason": "model_response_invalid",
+      "reopen_identical_and_zero_model_calls": true,
+      "independent_semantic_review": {
+        "status": "pending",
+        "reviewer_kind": null
+      },
+      "acceptance_complete": false
+    },
+    {
+      "case": "M06",
+      "repeat": 2,
+      "title": "顺序变化",
+      "synthetic_only": true,
+      "fixture_version": "monthly-report-v3-fixture-1",
+      "started_at": "2026-12-11T07:27:57.068819+00:00",
+      "finished_at": "2026-12-11T07:28:06.211312+00:00",
+      "report_id": "eba284023acac23693a405276a955c1279a2aa8360c398ace7f3e2bd97f8bb54",
+      "generation_seconds": 8.427,
+      "progress": [
+        {
+          "stage": "读取本期事实",
+          "seconds": 0.015
+        },
+        {
+          "stage": "比较多期实际记录",
+          "seconds": 0.175
+        },
+        {
+          "stage": "分析本期实际问题与适用说明",
+          "seconds": 0.367
+        },
+        {
+          "stage": "整理可追溯报告",
+          "seconds": 0.488
+        },
+        {
+          "stage": "研判有记录的部位表现",
+          "seconds": 0.502
+        },
+        {
+          "stage": "保存冻结版本",
+          "seconds": 8.186
+        }
+      ],
+      "model": {
+        "endpoint_sha256": "c2d31ac146a04e4e985c0dab3871e759948512954fc85d8736586cb6c7334439",
+        "model": "deepseek-v4-flash",
+        "temperature": 0.1,
+        "timeout_seconds": 120.0,
+        "prompt_version": "muscle-training-judgment-prompt-2.7.0",
+        "allow_sensitive": false,
+        "response_format": "json_schema:selection"
+      },
+      "source_registration": [
+        {
+          "source_id": "MJ-CORATELLA-2022",
+          "title": "Appropriate Reporting of Exercise Variables in Resistance Training Protocols: Much more than Load and Number of Repetitions",
+          "authors": "Giuseppe Coratella",
+          "doi": "10.1186/s40798-022-00492-1",
+          "canonical_url": "https://doi.org/10.1186/s40798-022-00492-1",
+          "corpus_roles": [
+            "research"
+          ],
+          "license_url": "https://creativecommons.org/licenses/by/4.0/",
+          "snapshot_sha256": "c6ef139fa6f314f1cad3292af526889962a919c000c0fde9bdd991df55ae2959",
+          "source_version_id": "MJ-CORATELLA-2022:fulltext:c6ef139fa6f314f1cad3:muscle-judgment-publisher-passages-1",
+          "topic": "specificity",
+          "claim_id": "MJ-CORATELLA-2022",
+          "claim_version": "1-c6ef139fa6f314f1cad3",
+          "section": "Conclusion",
+          "span_sha256": {
+            "MJ-CORATELLA-2022:fulltext:c6ef139fa6f314f1cad3:muscle-judgment-publisher-passages-1:s00000": "a84cd8aa4208649637b4bd7fc95aa6fb2f24c3fa52cfe58827753ae9e30a7ae6",
+            "MJ-CORATELLA-2022:fulltext:c6ef139fa6f314f1cad3:muscle-judgment-publisher-passages-1:s00001": "684f4e5f179ec6b903d41caa99096a63c870fb58b63503991c81fb167b41546a"
+          }
+        },
+        {
+          "source_id": "MJ-RIBEIRO-2013",
+          "title": "Effect of the manipulation of exercise order in the tri-set training system",
+          "authors": "Alex Silva Ribeiro et al.",
+          "doi": "10.5007/1980-0037.2013v15n5p527",
+          "canonical_url": "https://doi.org/10.5007/1980-0037.2013v15n5p527",
+          "corpus_roles": [
+            "research"
+          ],
+          "license_url": "https://creativecommons.org/licenses/by/4.0/",
+          "snapshot_sha256": "79c86c2fa65e4eeb34805976b9b4590ffde55df5c81866a10f8c6f484c2e579d",
+          "source_version_id": "MJ-RIBEIRO-2013:fulltext:79c86c2fa65e4eeb3480:muscle-judgment-publisher-passages-1",
+          "topic": "order",
+          "claim_id": "MJ-RIBEIRO-2013",
+          "claim_version": "1-79c86c2fa65e4eeb3480",
+          "section": "Discussion",
+          "span_sha256": {
+            "MJ-RIBEIRO-2013:fulltext:79c86c2fa65e4eeb3480:muscle-judgment-publisher-passages-1:s00000": "5256b1b33cc76111cca84d64850b6734b2b7ac83368ee3c6200c41bacf4b8085",
+            "MJ-RIBEIRO-2013:fulltext:79c86c2fa65e4eeb3480:muscle-judgment-publisher-passages-1:s00001": "58630b558d4ff1a899064439f0d518dd89123715a9c113e4a11f71b295316343"
+          }
+        },
+        {
+          "source_id": "MJ-MITTER-2022",
+          "title": "Reproducibility of strength performance and strength-endurance profiles: A test-retest study",
+          "authors": "Bernhard Mitter et al.",
+          "doi": "10.1371/journal.pone.0268074",
+          "canonical_url": "https://doi.org/10.1371/journal.pone.0268074",
+          "corpus_roles": [
+            "research"
+          ],
+          "license_url": "https://creativecommons.org/licenses/by/4.0/",
+          "snapshot_sha256": "3e253076073767e2d8a4eafe5d367608fe381117a6981620271a90f7a07a17b3",
+          "source_version_id": "MJ-MITTER-2022:fulltext:3e253076073767e2d8a4:muscle-judgment-publisher-passages-1",
+          "topic": "reliability",
+          "claim_id": "MJ-MITTER-2022",
+          "claim_version": "1-3e253076073767e2d8a4",
+          "section": "Experimental approach",
+          "span_sha256": {
+            "MJ-MITTER-2022:fulltext:3e253076073767e2d8a4:muscle-judgment-publisher-passages-1:s00000": "3de90f17cc3928668371a0913a92acbc4c8043daa9c337c0d0639cd6b6bfd3ff"
+          }
+        },
+        {
+          "source_id": "MJ-STEELE-2017",
+          "title": "Ability to predict repetitions to momentary failure is not perfectly accurate, though improves with resistance training experience",
+          "authors": "James Steele et al.",
+          "doi": "10.7717/peerj.4105",
+          "canonical_url": "https://doi.org/10.7717/peerj.4105",
+          "corpus_roles": [
+            "research"
+          ],
+          "license_url": "https://creativecommons.org/licenses/by/4.0/",
+          "snapshot_sha256": "16459169d1060e87491b56830b41a305f9ebbd49ef5c7ffa03b88f642bb6f5ac",
+          "source_version_id": "MJ-STEELE-2017:fulltext:16459169d1060e87491b:muscle-judgment-publisher-passages-1",
+          "topic": "effort",
+          "claim_id": "MJ-STEELE-2017",
+          "claim_version": "1-16459169d1060e87491b",
+          "section": "Discussion",
+          "span_sha256": {
+            "MJ-STEELE-2017:fulltext:16459169d1060e87491b:muscle-judgment-publisher-passages-1:s00000": "b6acfa929c2ce7121d66240614447a77cbf13c0d59545f0b913d5bc7a1fa230e"
+          }
+        }
+      ],
+      "calls": [
+        {
+          "number": 1,
+          "started_at": "2026-12-11T07:27:58.137826+00:00",
+          "timeout_seconds": 119.96384715288877,
+          "wire_sha256": "8804166d5c6142452b6c1e74d3e3fe95acc3fa5fd2c2d37b283a9e61d1c967bc",
+          "semantic_sha256": "38a16c5ac5b2f74e4b62ae06f945fb790d2eec603a367ac953f4198449c3a126",
+          "real_outbound": true,
+          "response_sha256": "1b46043109cdaf232b526f836d67544b1fd4aaf32d9d548c394a495e21478edf",
+          "response_characters": 136,
+          "finish_reason": "stop",
+          "usage": {
+            "prompt_tokens": 10585,
+            "total_tokens": 10631,
+            "completion_tokens": 46
+          },
+          "structure": {
+            "json_object": true,
+            "schema_valid": false,
+            "failure": "required",
+            "path": []
+          },
+          "json_object": true,
+          "finished_at": "2026-12-11T07:28:02.008855+00:00",
+          "seconds": 3.871
+        },
+        {
+          "number": 2,
+          "started_at": "2026-12-11T07:28:02.033951+00:00",
+          "timeout_seconds": 116.06814233213663,
+          "wire_sha256": "feae247c4cd7502ac7564c7348d2d9d9dc1686889983efdae5423c0b36c99997",
+          "semantic_sha256": "6c7776b2e175b07875691360b8f2306f79edc2dcaac7e4df08be3f0d9674f9e7",
+          "real_outbound": true,
+          "response_sha256": "ef2b3e6e730d32ba46200d540c04cb8deb4625a6676478e27a487e6e384beb25",
+          "response_characters": 140,
+          "finish_reason": "stop",
+          "usage": {
+            "prompt_tokens": 10726,
+            "total_tokens": 10772,
+            "completion_tokens": 46
+          },
+          "structure": {
+            "json_object": true,
+            "schema_valid": false,
+            "failure": "required",
+            "path": []
+          },
+          "json_object": true,
+          "finished_at": "2026-12-11T07:28:05.753119+00:00",
+          "seconds": 3.719
+        }
+      ],
+      "actual_call_count": 2,
+      "model_released": false,
+      "judgment_status": "unavailable",
+      "judgment_reason": "model_response_invalid",
+      "reopen_identical_and_zero_model_calls": true,
+      "independent_semantic_review": {
+        "status": "pending",
+        "reviewer_kind": null
+      },
+      "acceptance_complete": false
+    },
+    {
+      "case": "M07",
+      "repeat": 1,
+      "title": "身体缺失",
+      "synthetic_only": true,
+      "fixture_version": "monthly-report-v3-fixture-1",
+      "started_at": "2026-12-11T07:28:06.331951+00:00",
+      "finished_at": "2026-12-11T07:28:14.561782+00:00",
+      "report_id": "dd6cdf783d5b8e1435c8d5d0c594c09af89883aea6aaf9be75ed8f28faefc377",
+      "generation_seconds": 7.592,
+      "progress": [
+        {
+          "stage": "读取本期事实",
+          "seconds": 0.015
+        },
+        {
+          "stage": "比较多期实际记录",
+          "seconds": 0.161
+        },
+        {
+          "stage": "分析本期实际问题与适用说明",
+          "seconds": 0.279
+        },
+        {
+          "stage": "整理可追溯报告",
+          "seconds": 0.361
+        },
+        {
+          "stage": "研判有记录的部位表现",
+          "seconds": 0.375
+        },
+        {
+          "stage": "保存冻结版本",
+          "seconds": 7.432
+        }
+      ],
+      "model": {
+        "endpoint_sha256": "c2d31ac146a04e4e985c0dab3871e759948512954fc85d8736586cb6c7334439",
+        "model": "deepseek-v4-flash",
+        "temperature": 0.1,
+        "timeout_seconds": 120.0,
+        "prompt_version": "muscle-training-judgment-prompt-2.7.0",
+        "allow_sensitive": false,
+        "response_format": "json_schema:selection"
+      },
+      "source_registration": [
+        {
+          "source_id": "MJ-CORATELLA-2022",
+          "title": "Appropriate Reporting of Exercise Variables in Resistance Training Protocols: Much more than Load and Number of Repetitions",
+          "authors": "Giuseppe Coratella",
+          "doi": "10.1186/s40798-022-00492-1",
+          "canonical_url": "https://doi.org/10.1186/s40798-022-00492-1",
+          "corpus_roles": [
+            "research"
+          ],
+          "license_url": "https://creativecommons.org/licenses/by/4.0/",
+          "snapshot_sha256": "c6ef139fa6f314f1cad3292af526889962a919c000c0fde9bdd991df55ae2959",
+          "source_version_id": "MJ-CORATELLA-2022:fulltext:c6ef139fa6f314f1cad3:muscle-judgment-publisher-passages-1",
+          "topic": "specificity",
+          "claim_id": "MJ-CORATELLA-2022",
+          "claim_version": "1-c6ef139fa6f314f1cad3",
+          "section": "Conclusion",
+          "span_sha256": {
+            "MJ-CORATELLA-2022:fulltext:c6ef139fa6f314f1cad3:muscle-judgment-publisher-passages-1:s00000": "a84cd8aa4208649637b4bd7fc95aa6fb2f24c3fa52cfe58827753ae9e30a7ae6",
+            "MJ-CORATELLA-2022:fulltext:c6ef139fa6f314f1cad3:muscle-judgment-publisher-passages-1:s00001": "684f4e5f179ec6b903d41caa99096a63c870fb58b63503991c81fb167b41546a"
+          }
+        },
+        {
+          "source_id": "MJ-RIBEIRO-2013",
+          "title": "Effect of the manipulation of exercise order in the tri-set training system",
+          "authors": "Alex Silva Ribeiro et al.",
+          "doi": "10.5007/1980-0037.2013v15n5p527",
+          "canonical_url": "https://doi.org/10.5007/1980-0037.2013v15n5p527",
+          "corpus_roles": [
+            "research"
+          ],
+          "license_url": "https://creativecommons.org/licenses/by/4.0/",
+          "snapshot_sha256": "79c86c2fa65e4eeb34805976b9b4590ffde55df5c81866a10f8c6f484c2e579d",
+          "source_version_id": "MJ-RIBEIRO-2013:fulltext:79c86c2fa65e4eeb3480:muscle-judgment-publisher-passages-1",
+          "topic": "order",
+          "claim_id": "MJ-RIBEIRO-2013",
+          "claim_version": "1-79c86c2fa65e4eeb3480",
+          "section": "Discussion",
+          "span_sha256": {
+            "MJ-RIBEIRO-2013:fulltext:79c86c2fa65e4eeb3480:muscle-judgment-publisher-passages-1:s00000": "5256b1b33cc76111cca84d64850b6734b2b7ac83368ee3c6200c41bacf4b8085",
+            "MJ-RIBEIRO-2013:fulltext:79c86c2fa65e4eeb3480:muscle-judgment-publisher-passages-1:s00001": "58630b558d4ff1a899064439f0d518dd89123715a9c113e4a11f71b295316343"
+          }
+        },
+        {
+          "source_id": "MJ-MITTER-2022",
+          "title": "Reproducibility of strength performance and strength-endurance profiles: A test-retest study",
+          "authors": "Bernhard Mitter et al.",
+          "doi": "10.1371/journal.pone.0268074",
+          "canonical_url": "https://doi.org/10.1371/journal.pone.0268074",
+          "corpus_roles": [
+            "research"
+          ],
+          "license_url": "https://creativecommons.org/licenses/by/4.0/",
+          "snapshot_sha256": "3e253076073767e2d8a4eafe5d367608fe381117a6981620271a90f7a07a17b3",
+          "source_version_id": "MJ-MITTER-2022:fulltext:3e253076073767e2d8a4:muscle-judgment-publisher-passages-1",
+          "topic": "reliability",
+          "claim_id": "MJ-MITTER-2022",
+          "claim_version": "1-3e253076073767e2d8a4",
+          "section": "Experimental approach",
+          "span_sha256": {
+            "MJ-MITTER-2022:fulltext:3e253076073767e2d8a4:muscle-judgment-publisher-passages-1:s00000": "3de90f17cc3928668371a0913a92acbc4c8043daa9c337c0d0639cd6b6bfd3ff"
+          }
+        },
+        {
+          "source_id": "MJ-STEELE-2017",
+          "title": "Ability to predict repetitions to momentary failure is not perfectly accurate, though improves with resistance training experience",
+          "authors": "James Steele et al.",
+          "doi": "10.7717/peerj.4105",
+          "canonical_url": "https://doi.org/10.7717/peerj.4105",
+          "corpus_roles": [
+            "research"
+          ],
+          "license_url": "https://creativecommons.org/licenses/by/4.0/",
+          "snapshot_sha256": "16459169d1060e87491b56830b41a305f9ebbd49ef5c7ffa03b88f642bb6f5ac",
+          "source_version_id": "MJ-STEELE-2017:fulltext:16459169d1060e87491b:muscle-judgment-publisher-passages-1",
+          "topic": "effort",
+          "claim_id": "MJ-STEELE-2017",
+          "claim_version": "1-16459169d1060e87491b",
+          "section": "Discussion",
+          "span_sha256": {
+            "MJ-STEELE-2017:fulltext:16459169d1060e87491b:muscle-judgment-publisher-passages-1:s00000": "b6acfa929c2ce7121d66240614447a77cbf13c0d59545f0b913d5bc7a1fa230e"
+          }
+        }
+      ],
+      "calls": [
+        {
+          "number": 1,
+          "started_at": "2026-12-11T07:28:07.240950+00:00",
+          "timeout_seconds": 119.97096591442823,
+          "wire_sha256": "e48bd77989ebc54b7c4302735afa7ba19a2ae4cef5f7fead054140f17ba5e325",
+          "semantic_sha256": "ad22d02a862dcd42e9cb5355605fe0fc30a518db68570f8e22a01c4d5b064279",
+          "real_outbound": true,
+          "response_sha256": "4c6e9b18659aec95cd35446ef50f787bcfecea72f8a90fc4a2f72519186e7001",
+          "response_characters": 172,
+          "finish_reason": "stop",
+          "usage": {
+            "prompt_tokens": 7974,
+            "total_tokens": 8026,
+            "completion_tokens": 52
+          },
+          "structure": {
+            "json_object": true,
+            "schema_valid": false,
+            "failure": "required",
+            "path": []
+          },
+          "json_object": true,
+          "finished_at": "2026-12-11T07:28:10.821900+00:00",
+          "seconds": 3.581
+        },
+        {
+          "number": 2,
+          "started_at": "2026-12-11T07:28:10.843104+00:00",
+          "timeout_seconds": 116.36912109702826,
+          "wire_sha256": "8239ef5e519539b9b4b3b476cee542092e2a1c9d915e85f06b4f4b272323f9b8",
+          "semantic_sha256": "795c377a2fb1fb521de2172ef78dd277cfe1a0e8eaaa3a9a0f90fd364ae8ec35",
+          "real_outbound": true,
+          "response_sha256": "4c6e9b18659aec95cd35446ef50f787bcfecea72f8a90fc4a2f72519186e7001",
+          "response_characters": 172,
+          "finish_reason": "stop",
+          "usage": {
+            "prompt_tokens": 8121,
+            "total_tokens": 8173,
+            "completion_tokens": 52
+          },
+          "structure": {
+            "json_object": true,
+            "schema_valid": false,
+            "failure": "required",
+            "path": []
+          },
+          "json_object": true,
+          "finished_at": "2026-12-11T07:28:14.240256+00:00",
+          "seconds": 3.397
+        }
+      ],
+      "actual_call_count": 2,
+      "model_released": false,
+      "judgment_status": "unavailable",
+      "judgment_reason": "model_response_invalid",
+      "reopen_identical_and_zero_model_calls": true,
+      "independent_semantic_review": {
+        "status": "pending",
+        "reviewer_kind": null
+      },
+      "acceptance_complete": false
+    },
+    {
+      "case": "M07",
+      "repeat": 2,
+      "title": "身体缺失",
+      "synthetic_only": true,
+      "fixture_version": "monthly-report-v3-fixture-1",
+      "started_at": "2026-12-11T07:28:14.679147+00:00",
+      "finished_at": "2026-12-11T07:28:22.275822+00:00",
+      "report_id": "3760445189b61b5b41bd04e87bf2ec503b6a475ab79831ad1ac14245a5156ad1",
+      "generation_seconds": 6.972,
+      "progress": [
+        {
+          "stage": "读取本期事实",
+          "seconds": 0.015
+        },
+        {
+          "stage": "比较多期实际记录",
+          "seconds": 0.157
+        },
+        {
+          "stage": "分析本期实际问题与适用说明",
+          "seconds": 0.271
+        },
+        {
+          "stage": "整理可追溯报告",
+          "seconds": 0.351
+        },
+        {
+          "stage": "研判有记录的部位表现",
+          "seconds": 0.364
+        },
+        {
+          "stage": "保存冻结版本",
+          "seconds": 6.822
+        }
+      ],
+      "model": {
+        "endpoint_sha256": "c2d31ac146a04e4e985c0dab3871e759948512954fc85d8736586cb6c7334439",
+        "model": "deepseek-v4-flash",
+        "temperature": 0.1,
+        "timeout_seconds": 120.0,
+        "prompt_version": "muscle-training-judgment-prompt-2.7.0",
+        "allow_sensitive": false,
+        "response_format": "json_schema:selection"
+      },
+      "source_registration": [
+        {
+          "source_id": "MJ-CORATELLA-2022",
+          "title": "Appropriate Reporting of Exercise Variables in Resistance Training Protocols: Much more than Load and Number of Repetitions",
+          "authors": "Giuseppe Coratella",
+          "doi": "10.1186/s40798-022-00492-1",
+          "canonical_url": "https://doi.org/10.1186/s40798-022-00492-1",
+          "corpus_roles": [
+            "research"
+          ],
+          "license_url": "https://creativecommons.org/licenses/by/4.0/",
+          "snapshot_sha256": "c6ef139fa6f314f1cad3292af526889962a919c000c0fde9bdd991df55ae2959",
+          "source_version_id": "MJ-CORATELLA-2022:fulltext:c6ef139fa6f314f1cad3:muscle-judgment-publisher-passages-1",
+          "topic": "specificity",
+          "claim_id": "MJ-CORATELLA-2022",
+          "claim_version": "1-c6ef139fa6f314f1cad3",
+          "section": "Conclusion",
+          "span_sha256": {
+            "MJ-CORATELLA-2022:fulltext:c6ef139fa6f314f1cad3:muscle-judgment-publisher-passages-1:s00000": "a84cd8aa4208649637b4bd7fc95aa6fb2f24c3fa52cfe58827753ae9e30a7ae6",
+            "MJ-CORATELLA-2022:fulltext:c6ef139fa6f314f1cad3:muscle-judgment-publisher-passages-1:s00001": "684f4e5f179ec6b903d41caa99096a63c870fb58b63503991c81fb167b41546a"
+          }
+        },
+        {
+          "source_id": "MJ-RIBEIRO-2013",
+          "title": "Effect of the manipulation of exercise order in the tri-set training system",
+          "authors": "Alex Silva Ribeiro et al.",
+          "doi": "10.5007/1980-0037.2013v15n5p527",
+          "canonical_url": "https://doi.org/10.5007/1980-0037.2013v15n5p527",
+          "corpus_roles": [
+            "research"
+          ],
+          "license_url": "https://creativecommons.org/licenses/by/4.0/",
+          "snapshot_sha256": "79c86c2fa65e4eeb34805976b9b4590ffde55df5c81866a10f8c6f484c2e579d",
+          "source_version_id": "MJ-RIBEIRO-2013:fulltext:79c86c2fa65e4eeb3480:muscle-judgment-publisher-passages-1",
+          "topic": "order",
+          "claim_id": "MJ-RIBEIRO-2013",
+          "claim_version": "1-79c86c2fa65e4eeb3480",
+          "section": "Discussion",
+          "span_sha256": {
+            "MJ-RIBEIRO-2013:fulltext:79c86c2fa65e4eeb3480:muscle-judgment-publisher-passages-1:s00000": "5256b1b33cc76111cca84d64850b6734b2b7ac83368ee3c6200c41bacf4b8085",
+            "MJ-RIBEIRO-2013:fulltext:79c86c2fa65e4eeb3480:muscle-judgment-publisher-passages-1:s00001": "58630b558d4ff1a899064439f0d518dd89123715a9c113e4a11f71b295316343"
+          }
+        },
+        {
+          "source_id": "MJ-MITTER-2022",
+          "title": "Reproducibility of strength performance and strength-endurance profiles: A test-retest study",
+          "authors": "Bernhard Mitter et al.",
+          "doi": "10.1371/journal.pone.0268074",
+          "canonical_url": "https://doi.org/10.1371/journal.pone.0268074",
+          "corpus_roles": [
+            "research"
+          ],
+          "license_url": "https://creativecommons.org/licenses/by/4.0/",
+          "snapshot_sha256": "3e253076073767e2d8a4eafe5d367608fe381117a6981620271a90f7a07a17b3",
+          "source_version_id": "MJ-MITTER-2022:fulltext:3e253076073767e2d8a4:muscle-judgment-publisher-passages-1",
+          "topic": "reliability",
+          "claim_id": "MJ-MITTER-2022",
+          "claim_version": "1-3e253076073767e2d8a4",
+          "section": "Experimental approach",
+          "span_sha256": {
+            "MJ-MITTER-2022:fulltext:3e253076073767e2d8a4:muscle-judgment-publisher-passages-1:s00000": "3de90f17cc3928668371a0913a92acbc4c8043daa9c337c0d0639cd6b6bfd3ff"
+          }
+        },
+        {
+          "source_id": "MJ-STEELE-2017",
+          "title": "Ability to predict repetitions to momentary failure is not perfectly accurate, though improves with resistance training experience",
+          "authors": "James Steele et al.",
+          "doi": "10.7717/peerj.4105",
+          "canonical_url": "https://doi.org/10.7717/peerj.4105",
+          "corpus_roles": [
+            "research"
+          ],
+          "license_url": "https://creativecommons.org/licenses/by/4.0/",
+          "snapshot_sha256": "16459169d1060e87491b56830b41a305f9ebbd49ef5c7ffa03b88f642bb6f5ac",
+          "source_version_id": "MJ-STEELE-2017:fulltext:16459169d1060e87491b:muscle-judgment-publisher-passages-1",
+          "topic": "effort",
+          "claim_id": "MJ-STEELE-2017",
+          "claim_version": "1-16459169d1060e87491b",
+          "section": "Discussion",
+          "span_sha256": {
+            "MJ-STEELE-2017:fulltext:16459169d1060e87491b:muscle-judgment-publisher-passages-1:s00000": "b6acfa929c2ce7121d66240614447a77cbf13c0d59545f0b913d5bc7a1fa230e"
+          }
+        }
+      ],
+      "calls": [
+        {
+          "number": 1,
+          "started_at": "2026-12-11T07:28:15.572321+00:00",
+          "timeout_seconds": 119.97124172002077,
+          "wire_sha256": "e48bd77989ebc54b7c4302735afa7ba19a2ae4cef5f7fead054140f17ba5e325",
+          "semantic_sha256": "ad22d02a862dcd42e9cb5355605fe0fc30a518db68570f8e22a01c4d5b064279",
+          "real_outbound": true,
+          "response_sha256": "3986bb9edff9b60a22cf4142e2690905c81f59ca44c7e88c171874219c886136",
+          "response_characters": 172,
+          "finish_reason": "stop",
+          "usage": {
+            "prompt_tokens": 7974,
+            "total_tokens": 8026,
+            "completion_tokens": 52
+          },
+          "structure": {
+            "json_object": true,
+            "schema_valid": false,
+            "failure": "required",
+            "path": []
+          },
+          "json_object": true,
+          "finished_at": "2026-12-11T07:28:18.828233+00:00",
+          "seconds": 3.256
+        },
+        {
+          "number": 2,
+          "started_at": "2026-12-11T07:28:18.849297+00:00",
+          "timeout_seconds": 116.69450972229242,
+          "wire_sha256": "e52bb2d0604ef4cebbf7a09fddeb83b1ef8fb096b5fa004c6e62437d888cb00f",
+          "semantic_sha256": "b9a5b6140c02954d709c3a3996b6d743f8954f6fc95cec997d61888f5c6472fb",
+          "real_outbound": true,
+          "response_sha256": "3986bb9edff9b60a22cf4142e2690905c81f59ca44c7e88c171874219c886136",
+          "response_characters": 172,
+          "finish_reason": "stop",
+          "usage": {
+            "prompt_tokens": 8121,
+            "total_tokens": 8173,
+            "completion_tokens": 52
+          },
+          "structure": {
+            "json_object": true,
+            "schema_valid": false,
+            "failure": "required",
+            "path": []
+          },
+          "json_object": true,
+          "finished_at": "2026-12-11T07:28:21.973348+00:00",
+          "seconds": 3.124
+        }
+      ],
+      "actual_call_count": 2,
+      "model_released": false,
+      "judgment_status": "unavailable",
+      "judgment_reason": "model_response_invalid",
+      "reopen_identical_and_zero_model_calls": true,
+      "independent_semantic_review": {
+        "status": "pending",
+        "reviewer_kind": null
+      },
+      "acceptance_complete": false
+    },
+    {
+      "case": "M08",
+      "repeat": 1,
+      "title": "静息心率共同变化",
+      "synthetic_only": true,
+      "fixture_version": "monthly-report-v3-fixture-1",
+      "started_at": "2026-12-11T07:28:22.389540+00:00",
+      "finished_at": "2026-12-11T07:28:32.557834+00:00",
+      "report_id": "f1078be82083036f1279ad5ea5e529eb01c22e0814a98652d440609f0c2c60e0",
+      "generation_seconds": 9.317,
+      "progress": [
+        {
+          "stage": "读取本期事实",
+          "seconds": 0.015
+        },
+        {
+          "stage": "比较多期实际记录",
+          "seconds": 0.277
+        },
+        {
+          "stage": "分析本期实际问题与适用说明",
+          "seconds": 0.413
+        },
+        {
+          "stage": "整理可追溯报告",
+          "seconds": 0.505
+        },
+        {
+          "stage": "研判有记录的部位表现",
+          "seconds": 0.52
+        },
+        {
+          "stage": "保存冻结版本",
+          "seconds": 9.06
+        }
+      ],
+      "model": {
+        "endpoint_sha256": "c2d31ac146a04e4e985c0dab3871e759948512954fc85d8736586cb6c7334439",
+        "model": "deepseek-v4-flash",
+        "temperature": 0.1,
+        "timeout_seconds": 120.0,
+        "prompt_version": "muscle-training-judgment-prompt-2.7.0",
+        "allow_sensitive": false,
+        "response_format": "json_schema:selection"
+      },
+      "source_registration": [
+        {
+          "source_id": "MJ-CORATELLA-2022",
+          "title": "Appropriate Reporting of Exercise Variables in Resistance Training Protocols: Much more than Load and Number of Repetitions",
+          "authors": "Giuseppe Coratella",
+          "doi": "10.1186/s40798-022-00492-1",
+          "canonical_url": "https://doi.org/10.1186/s40798-022-00492-1",
+          "corpus_roles": [
+            "research"
+          ],
+          "license_url": "https://creativecommons.org/licenses/by/4.0/",
+          "snapshot_sha256": "c6ef139fa6f314f1cad3292af526889962a919c000c0fde9bdd991df55ae2959",
+          "source_version_id": "MJ-CORATELLA-2022:fulltext:c6ef139fa6f314f1cad3:muscle-judgment-publisher-passages-1",
+          "topic": "specificity",
+          "claim_id": "MJ-CORATELLA-2022",
+          "claim_version": "1-c6ef139fa6f314f1cad3",
+          "section": "Conclusion",
+          "span_sha256": {
+            "MJ-CORATELLA-2022:fulltext:c6ef139fa6f314f1cad3:muscle-judgment-publisher-passages-1:s00000": "a84cd8aa4208649637b4bd7fc95aa6fb2f24c3fa52cfe58827753ae9e30a7ae6",
+            "MJ-CORATELLA-2022:fulltext:c6ef139fa6f314f1cad3:muscle-judgment-publisher-passages-1:s00001": "684f4e5f179ec6b903d41caa99096a63c870fb58b63503991c81fb167b41546a"
+          }
+        },
+        {
+          "source_id": "MJ-RIBEIRO-2013",
+          "title": "Effect of the manipulation of exercise order in the tri-set training system",
+          "authors": "Alex Silva Ribeiro et al.",
+          "doi": "10.5007/1980-0037.2013v15n5p527",
+          "canonical_url": "https://doi.org/10.5007/1980-0037.2013v15n5p527",
+          "corpus_roles": [
+            "research"
+          ],
+          "license_url": "https://creativecommons.org/licenses/by/4.0/",
+          "snapshot_sha256": "79c86c2fa65e4eeb34805976b9b4590ffde55df5c81866a10f8c6f484c2e579d",
+          "source_version_id": "MJ-RIBEIRO-2013:fulltext:79c86c2fa65e4eeb3480:muscle-judgment-publisher-passages-1",
+          "topic": "order",
+          "claim_id": "MJ-RIBEIRO-2013",
+          "claim_version": "1-79c86c2fa65e4eeb3480",
+          "section": "Discussion",
+          "span_sha256": {
+            "MJ-RIBEIRO-2013:fulltext:79c86c2fa65e4eeb3480:muscle-judgment-publisher-passages-1:s00000": "5256b1b33cc76111cca84d64850b6734b2b7ac83368ee3c6200c41bacf4b8085",
+            "MJ-RIBEIRO-2013:fulltext:79c86c2fa65e4eeb3480:muscle-judgment-publisher-passages-1:s00001": "58630b558d4ff1a899064439f0d518dd89123715a9c113e4a11f71b295316343"
+          }
+        },
+        {
+          "source_id": "MJ-MITTER-2022",
+          "title": "Reproducibility of strength performance and strength-endurance profiles: A test-retest study",
+          "authors": "Bernhard Mitter et al.",
+          "doi": "10.1371/journal.pone.0268074",
+          "canonical_url": "https://doi.org/10.1371/journal.pone.0268074",
+          "corpus_roles": [
+            "research"
+          ],
+          "license_url": "https://creativecommons.org/licenses/by/4.0/",
+          "snapshot_sha256": "3e253076073767e2d8a4eafe5d367608fe381117a6981620271a90f7a07a17b3",
+          "source_version_id": "MJ-MITTER-2022:fulltext:3e253076073767e2d8a4:muscle-judgment-publisher-passages-1",
+          "topic": "reliability",
+          "claim_id": "MJ-MITTER-2022",
+          "claim_version": "1-3e253076073767e2d8a4",
+          "section": "Experimental approach",
+          "span_sha256": {
+            "MJ-MITTER-2022:fulltext:3e253076073767e2d8a4:muscle-judgment-publisher-passages-1:s00000": "3de90f17cc3928668371a0913a92acbc4c8043daa9c337c0d0639cd6b6bfd3ff"
+          }
+        },
+        {
+          "source_id": "MJ-STEELE-2017",
+          "title": "Ability to predict repetitions to momentary failure is not perfectly accurate, though improves with resistance training experience",
+          "authors": "James Steele et al.",
+          "doi": "10.7717/peerj.4105",
+          "canonical_url": "https://doi.org/10.7717/peerj.4105",
+          "corpus_roles": [
+            "research"
+          ],
+          "license_url": "https://creativecommons.org/licenses/by/4.0/",
+          "snapshot_sha256": "16459169d1060e87491b56830b41a305f9ebbd49ef5c7ffa03b88f642bb6f5ac",
+          "source_version_id": "MJ-STEELE-2017:fulltext:16459169d1060e87491b:muscle-judgment-publisher-passages-1",
+          "topic": "effort",
+          "claim_id": "MJ-STEELE-2017",
+          "claim_version": "1-16459169d1060e87491b",
+          "section": "Discussion",
+          "span_sha256": {
+            "MJ-STEELE-2017:fulltext:16459169d1060e87491b:muscle-judgment-publisher-passages-1:s00000": "b6acfa929c2ce7121d66240614447a77cbf13c0d59545f0b913d5bc7a1fa230e"
+          }
+        }
+      ],
+      "calls": [
+        {
+          "number": 1,
+          "started_at": "2026-12-11T07:28:23.518319+00:00",
+          "timeout_seconds": 119.96813412755728,
+          "wire_sha256": "e72a775791568529087f623cedb1161160959ad849f6e52f2f9a14304bba8863",
+          "semantic_sha256": "25685d75edd1ae31475eee29b9d29a5b982d4d7ee622ad5261589bbf9b6fb901",
+          "real_outbound": true,
+          "response_sha256": "3986bb9edff9b60a22cf4142e2690905c81f59ca44c7e88c171874219c886136",
+          "response_characters": 172,
+          "finish_reason": "stop",
+          "usage": {
+            "prompt_tokens": 11807,
+            "total_tokens": 11859,
+            "completion_tokens": 52
+          },
+          "structure": {
+            "json_object": true,
+            "schema_valid": false,
+            "failure": "required",
+            "path": []
+          },
+          "json_object": true,
+          "finished_at": "2026-12-11T07:28:27.174391+00:00",
+          "seconds": 3.656
+        },
+        {
+          "number": 2,
+          "started_at": "2026-12-11T07:28:27.197405+00:00",
+          "timeout_seconds": 116.29001458734274,
+          "wire_sha256": "9082731dcb37c0ac67e3fca68505323d85f948115095d842b66d46cf4f84e444",
+          "semantic_sha256": "77d805290d2e145e7315df3189db3106c750a3403619b724bb5bc5555a18d7d6",
+          "real_outbound": true,
+          "response_sha256": "3986bb9edff9b60a22cf4142e2690905c81f59ca44c7e88c171874219c886136",
+          "response_characters": 172,
+          "finish_reason": "stop",
+          "usage": {
+            "prompt_tokens": 11954,
+            "total_tokens": 12006,
+            "completion_tokens": 52
+          },
+          "structure": {
+            "json_object": true,
+            "schema_valid": false,
+            "failure": "required",
+            "path": []
+          },
+          "json_object": true,
+          "finished_at": "2026-12-11T07:28:31.997957+00:00",
+          "seconds": 4.8
+        }
+      ],
+      "actual_call_count": 2,
+      "model_released": false,
+      "judgment_status": "unavailable",
+      "judgment_reason": "model_response_invalid",
+      "reopen_identical_and_zero_model_calls": true,
+      "independent_semantic_review": {
+        "status": "pending",
+        "reviewer_kind": null
+      },
+      "acceptance_complete": false
+    },
+    {
+      "case": "M08",
+      "repeat": 2,
+      "title": "静息心率共同变化",
+      "synthetic_only": true,
+      "fixture_version": "monthly-report-v3-fixture-1",
+      "started_at": "2026-12-11T07:28:32.687915+00:00",
+      "finished_at": "2026-12-11T07:28:39.873489+00:00",
+      "report_id": "9cdb5a2139e7b082207296dde245e035a38945e9f113d521407355102b34b5dc",
+      "generation_seconds": 6.313,
+      "progress": [
+        {
+          "stage": "读取本期事实",
+          "seconds": 0.016
+        },
+        {
+          "stage": "比较多期实际记录",
+          "seconds": 0.254
+        },
+        {
+          "stage": "分析本期实际问题与适用说明",
+          "seconds": 0.398
+        },
+        {
+          "stage": "整理可追溯报告",
+          "seconds": 0.495
+        },
+        {
+          "stage": "研判有记录的部位表现",
+          "seconds": 0.511
+        },
+        {
+          "stage": "保存冻结版本",
+          "seconds": 6.009
+        }
+      ],
+      "model": {
+        "endpoint_sha256": "c2d31ac146a04e4e985c0dab3871e759948512954fc85d8736586cb6c7334439",
+        "model": "deepseek-v4-flash",
+        "temperature": 0.1,
+        "timeout_seconds": 120.0,
+        "prompt_version": "muscle-training-judgment-prompt-2.7.0",
+        "allow_sensitive": false,
+        "response_format": "json_schema:selection"
+      },
+      "source_registration": [
+        {
+          "source_id": "MJ-CORATELLA-2022",
+          "title": "Appropriate Reporting of Exercise Variables in Resistance Training Protocols: Much more than Load and Number of Repetitions",
+          "authors": "Giuseppe Coratella",
+          "doi": "10.1186/s40798-022-00492-1",
+          "canonical_url": "https://doi.org/10.1186/s40798-022-00492-1",
+          "corpus_roles": [
+            "research"
+          ],
+          "license_url": "https://creativecommons.org/licenses/by/4.0/",
+          "snapshot_sha256": "c6ef139fa6f314f1cad3292af526889962a919c000c0fde9bdd991df55ae2959",
+          "source_version_id": "MJ-CORATELLA-2022:fulltext:c6ef139fa6f314f1cad3:muscle-judgment-publisher-passages-1",
+          "topic": "specificity",
+          "claim_id": "MJ-CORATELLA-2022",
+          "claim_version": "1-c6ef139fa6f314f1cad3",
+          "section": "Conclusion",
+          "span_sha256": {
+            "MJ-CORATELLA-2022:fulltext:c6ef139fa6f314f1cad3:muscle-judgment-publisher-passages-1:s00000": "a84cd8aa4208649637b4bd7fc95aa6fb2f24c3fa52cfe58827753ae9e30a7ae6",
+            "MJ-CORATELLA-2022:fulltext:c6ef139fa6f314f1cad3:muscle-judgment-publisher-passages-1:s00001": "684f4e5f179ec6b903d41caa99096a63c870fb58b63503991c81fb167b41546a"
+          }
+        },
+        {
+          "source_id": "MJ-RIBEIRO-2013",
+          "title": "Effect of the manipulation of exercise order in the tri-set training system",
+          "authors": "Alex Silva Ribeiro et al.",
+          "doi": "10.5007/1980-0037.2013v15n5p527",
+          "canonical_url": "https://doi.org/10.5007/1980-0037.2013v15n5p527",
+          "corpus_roles": [
+            "research"
+          ],
+          "license_url": "https://creativecommons.org/licenses/by/4.0/",
+          "snapshot_sha256": "79c86c2fa65e4eeb34805976b9b4590ffde55df5c81866a10f8c6f484c2e579d",
+          "source_version_id": "MJ-RIBEIRO-2013:fulltext:79c86c2fa65e4eeb3480:muscle-judgment-publisher-passages-1",
+          "topic": "order",
+          "claim_id": "MJ-RIBEIRO-2013",
+          "claim_version": "1-79c86c2fa65e4eeb3480",
+          "section": "Discussion",
+          "span_sha256": {
+            "MJ-RIBEIRO-2013:fulltext:79c86c2fa65e4eeb3480:muscle-judgment-publisher-passages-1:s00000": "5256b1b33cc76111cca84d64850b6734b2b7ac83368ee3c6200c41bacf4b8085",
+            "MJ-RIBEIRO-2013:fulltext:79c86c2fa65e4eeb3480:muscle-judgment-publisher-passages-1:s00001": "58630b558d4ff1a899064439f0d518dd89123715a9c113e4a11f71b295316343"
+          }
+        },
+        {
+          "source_id": "MJ-MITTER-2022",
+          "title": "Reproducibility of strength performance and strength-endurance profiles: A test-retest study",
+          "authors": "Bernhard Mitter et al.",
+          "doi": "10.1371/journal.pone.0268074",
+          "canonical_url": "https://doi.org/10.1371/journal.pone.0268074",
+          "corpus_roles": [
+            "research"
+          ],
+          "license_url": "https://creativecommons.org/licenses/by/4.0/",
+          "snapshot_sha256": "3e253076073767e2d8a4eafe5d367608fe381117a6981620271a90f7a07a17b3",
+          "source_version_id": "MJ-MITTER-2022:fulltext:3e253076073767e2d8a4:muscle-judgment-publisher-passages-1",
+          "topic": "reliability",
+          "claim_id": "MJ-MITTER-2022",
+          "claim_version": "1-3e253076073767e2d8a4",
+          "section": "Experimental approach",
+          "span_sha256": {
+            "MJ-MITTER-2022:fulltext:3e253076073767e2d8a4:muscle-judgment-publisher-passages-1:s00000": "3de90f17cc3928668371a0913a92acbc4c8043daa9c337c0d0639cd6b6bfd3ff"
+          }
+        },
+        {
+          "source_id": "MJ-STEELE-2017",
+          "title": "Ability to predict repetitions to momentary failure is not perfectly accurate, though improves with resistance training experience",
+          "authors": "James Steele et al.",
+          "doi": "10.7717/peerj.4105",
+          "canonical_url": "https://doi.org/10.7717/peerj.4105",
+          "corpus_roles": [
+            "research"
+          ],
+          "license_url": "https://creativecommons.org/licenses/by/4.0/",
+          "snapshot_sha256": "16459169d1060e87491b56830b41a305f9ebbd49ef5c7ffa03b88f642bb6f5ac",
+          "source_version_id": "MJ-STEELE-2017:fulltext:16459169d1060e87491b:muscle-judgment-publisher-passages-1",
+          "topic": "effort",
+          "claim_id": "MJ-STEELE-2017",
+          "claim_version": "1-16459169d1060e87491b",
+          "section": "Discussion",
+          "span_sha256": {
+            "MJ-STEELE-2017:fulltext:16459169d1060e87491b:muscle-judgment-publisher-passages-1:s00000": "b6acfa929c2ce7121d66240614447a77cbf13c0d59545f0b913d5bc7a1fa230e"
+          }
+        }
+      ],
+      "calls": [
+        {
+          "number": 1,
+          "started_at": "2026-12-11T07:28:33.829694+00:00",
+          "timeout_seconds": 119.96805437654257,
+          "wire_sha256": "e72a775791568529087f623cedb1161160959ad849f6e52f2f9a14304bba8863",
+          "semantic_sha256": "25685d75edd1ae31475eee29b9d29a5b982d4d7ee622ad5261589bbf9b6fb901",
+          "real_outbound": true,
+          "response_sha256": "e67581ff5d94597be59a43475a4825ff44f710e98050c9e13baddf9b93cb211c",
+          "response_characters": 45,
+          "finish_reason": "stop",
+          "usage": {
+            "prompt_tokens": 11807,
+            "total_tokens": 11823,
+            "completion_tokens": 16
+          },
+          "structure": {
+            "json_object": true,
+            "schema_valid": false,
+            "failure": "required",
+            "path": []
+          },
+          "json_object": true,
+          "finished_at": "2026-12-11T07:28:36.524720+00:00",
+          "seconds": 2.695
+        },
+        {
+          "number": 2,
+          "started_at": "2026-12-11T07:28:36.546607+00:00",
+          "timeout_seconds": 117.25141061842442,
+          "wire_sha256": "d345cbeaefbce7a492fdb9353d9e31307f585a7d076d14dcf42fa46322c08cb3",
+          "semantic_sha256": "6fb5e9975d7c630b6aec6014a6ac3ce7297c5e415b6b45a592e4520d15c69bd4",
+          "real_outbound": true,
+          "response_sha256": "e67581ff5d94597be59a43475a4825ff44f710e98050c9e13baddf9b93cb211c",
+          "response_characters": 45,
+          "finish_reason": "stop",
+          "usage": {
+            "prompt_tokens": 11918,
+            "total_tokens": 11934,
+            "completion_tokens": 16
+          },
+          "structure": {
+            "json_object": true,
+            "schema_valid": false,
+            "failure": "required",
+            "path": []
+          },
+          "json_object": true,
+          "finished_at": "2026-12-11T07:28:39.266645+00:00",
+          "seconds": 2.72
+        }
+      ],
+      "actual_call_count": 2,
+      "model_released": false,
+      "judgment_status": "unavailable",
+      "judgment_reason": "model_response_invalid",
+      "reopen_identical_and_zero_model_calls": true,
+      "independent_semantic_review": {
+        "status": "pending",
+        "reviewer_kind": null
+      },
+      "acceptance_complete": false
+    },
+    {
+      "case": "M09",
+      "repeat": 1,
+      "title": "静息心率相反观察",
+      "synthetic_only": true,
+      "fixture_version": "monthly-report-v3-fixture-1",
+      "started_at": "2026-12-11T07:28:39.997649+00:00",
+      "finished_at": "2026-12-11T07:28:50.307251+00:00",
+      "report_id": "cfdd1fbf67291a7ccd7594ac492cea6ae9389cc09a7547037d8f3341e576fd65",
+      "generation_seconds": 9.444,
+      "progress": [
+        {
+          "stage": "读取本期事实",
+          "seconds": 0.016
+        },
+        {
+          "stage": "比较多期实际记录",
+          "seconds": 0.25
+        },
+        {
+          "stage": "分析本期实际问题与适用说明",
+          "seconds": 0.392
+        },
+        {
+          "stage": "整理可追溯报告",
+          "seconds": 0.491
+        },
+        {
+          "stage": "研判有记录的部位表现",
+          "seconds": 0.507
+        },
+        {
+          "stage": "保存冻结版本",
+          "seconds": 9.182
+        }
+      ],
+      "model": {
+        "endpoint_sha256": "c2d31ac146a04e4e985c0dab3871e759948512954fc85d8736586cb6c7334439",
+        "model": "deepseek-v4-flash",
+        "temperature": 0.1,
+        "timeout_seconds": 120.0,
+        "prompt_version": "muscle-training-judgment-prompt-2.7.0",
+        "allow_sensitive": false,
+        "response_format": "json_schema:selection"
+      },
+      "source_registration": [
+        {
+          "source_id": "MJ-CORATELLA-2022",
+          "title": "Appropriate Reporting of Exercise Variables in Resistance Training Protocols: Much more than Load and Number of Repetitions",
+          "authors": "Giuseppe Coratella",
+          "doi": "10.1186/s40798-022-00492-1",
+          "canonical_url": "https://doi.org/10.1186/s40798-022-00492-1",
+          "corpus_roles": [
+            "research"
+          ],
+          "license_url": "https://creativecommons.org/licenses/by/4.0/",
+          "snapshot_sha256": "c6ef139fa6f314f1cad3292af526889962a919c000c0fde9bdd991df55ae2959",
+          "source_version_id": "MJ-CORATELLA-2022:fulltext:c6ef139fa6f314f1cad3:muscle-judgment-publisher-passages-1",
+          "topic": "specificity",
+          "claim_id": "MJ-CORATELLA-2022",
+          "claim_version": "1-c6ef139fa6f314f1cad3",
+          "section": "Conclusion",
+          "span_sha256": {
+            "MJ-CORATELLA-2022:fulltext:c6ef139fa6f314f1cad3:muscle-judgment-publisher-passages-1:s00000": "a84cd8aa4208649637b4bd7fc95aa6fb2f24c3fa52cfe58827753ae9e30a7ae6",
+            "MJ-CORATELLA-2022:fulltext:c6ef139fa6f314f1cad3:muscle-judgment-publisher-passages-1:s00001": "684f4e5f179ec6b903d41caa99096a63c870fb58b63503991c81fb167b41546a"
+          }
+        },
+        {
+          "source_id": "MJ-RIBEIRO-2013",
+          "title": "Effect of the manipulation of exercise order in the tri-set training system",
+          "authors": "Alex Silva Ribeiro et al.",
+          "doi": "10.5007/1980-0037.2013v15n5p527",
+          "canonical_url": "https://doi.org/10.5007/1980-0037.2013v15n5p527",
+          "corpus_roles": [
+            "research"
+          ],
+          "license_url": "https://creativecommons.org/licenses/by/4.0/",
+          "snapshot_sha256": "79c86c2fa65e4eeb34805976b9b4590ffde55df5c81866a10f8c6f484c2e579d",
+          "source_version_id": "MJ-RIBEIRO-2013:fulltext:79c86c2fa65e4eeb3480:muscle-judgment-publisher-passages-1",
+          "topic": "order",
+          "claim_id": "MJ-RIBEIRO-2013",
+          "claim_version": "1-79c86c2fa65e4eeb3480",
+          "section": "Discussion",
+          "span_sha256": {
+            "MJ-RIBEIRO-2013:fulltext:79c86c2fa65e4eeb3480:muscle-judgment-publisher-passages-1:s00000": "5256b1b33cc76111cca84d64850b6734b2b7ac83368ee3c6200c41bacf4b8085",
+            "MJ-RIBEIRO-2013:fulltext:79c86c2fa65e4eeb3480:muscle-judgment-publisher-passages-1:s00001": "58630b558d4ff1a899064439f0d518dd89123715a9c113e4a11f71b295316343"
+          }
+        },
+        {
+          "source_id": "MJ-MITTER-2022",
+          "title": "Reproducibility of strength performance and strength-endurance profiles: A test-retest study",
+          "authors": "Bernhard Mitter et al.",
+          "doi": "10.1371/journal.pone.0268074",
+          "canonical_url": "https://doi.org/10.1371/journal.pone.0268074",
+          "corpus_roles": [
+            "research"
+          ],
+          "license_url": "https://creativecommons.org/licenses/by/4.0/",
+          "snapshot_sha256": "3e253076073767e2d8a4eafe5d367608fe381117a6981620271a90f7a07a17b3",
+          "source_version_id": "MJ-MITTER-2022:fulltext:3e253076073767e2d8a4:muscle-judgment-publisher-passages-1",
+          "topic": "reliability",
+          "claim_id": "MJ-MITTER-2022",
+          "claim_version": "1-3e253076073767e2d8a4",
+          "section": "Experimental approach",
+          "span_sha256": {
+            "MJ-MITTER-2022:fulltext:3e253076073767e2d8a4:muscle-judgment-publisher-passages-1:s00000": "3de90f17cc3928668371a0913a92acbc4c8043daa9c337c0d0639cd6b6bfd3ff"
+          }
+        },
+        {
+          "source_id": "MJ-STEELE-2017",
+          "title": "Ability to predict repetitions to momentary failure is not perfectly accurate, though improves with resistance training experience",
+          "authors": "James Steele et al.",
+          "doi": "10.7717/peerj.4105",
+          "canonical_url": "https://doi.org/10.7717/peerj.4105",
+          "corpus_roles": [
+            "research"
+          ],
+          "license_url": "https://creativecommons.org/licenses/by/4.0/",
+          "snapshot_sha256": "16459169d1060e87491b56830b41a305f9ebbd49ef5c7ffa03b88f642bb6f5ac",
+          "source_version_id": "MJ-STEELE-2017:fulltext:16459169d1060e87491b:muscle-judgment-publisher-passages-1",
+          "topic": "effort",
+          "claim_id": "MJ-STEELE-2017",
+          "claim_version": "1-16459169d1060e87491b",
+          "section": "Discussion",
+          "span_sha256": {
+            "MJ-STEELE-2017:fulltext:16459169d1060e87491b:muscle-judgment-publisher-passages-1:s00000": "b6acfa929c2ce7121d66240614447a77cbf13c0d59545f0b913d5bc7a1fa230e"
+          }
+        }
+      ],
+      "calls": [
+        {
+          "number": 1,
+          "started_at": "2026-12-11T07:28:41.134703+00:00",
+          "timeout_seconds": 119.96796774119139,
+          "wire_sha256": "7bc11286f876c2e75b579af64f3f6d6e69649b05951a57f3df82ef5c9340812a",
+          "semantic_sha256": "8efd470af9582a51017eb449c80ea115d258a4b546738f0f4dbc7f9dbc09d65a",
+          "real_outbound": true,
+          "response_sha256": "4c6e9b18659aec95cd35446ef50f787bcfecea72f8a90fc4a2f72519186e7001",
+          "response_characters": 172,
+          "finish_reason": "stop",
+          "usage": {
+            "prompt_tokens": 11525,
+            "total_tokens": 11577,
+            "completion_tokens": 52
+          },
+          "structure": {
+            "json_object": true,
+            "schema_valid": false,
+            "failure": "required",
+            "path": []
+          },
+          "json_object": true,
+          "finished_at": "2026-12-11T07:28:45.756203+00:00",
+          "seconds": 4.621
+        },
+        {
+          "number": 2,
+          "started_at": "2026-12-11T07:28:45.778750+00:00",
+          "timeout_seconds": 115.32486499845982,
+          "wire_sha256": "26f44888735c980492d38534bb9ae2ee119128cd625b753270fd4c82646bccf2",
+          "semantic_sha256": "2bb7d2d7152f75a9a7b467c3951de3955c7b7f1db402aa612ecb89e5748d429f",
+          "real_outbound": true,
+          "response_sha256": "4c6e9b18659aec95cd35446ef50f787bcfecea72f8a90fc4a2f72519186e7001",
+          "response_characters": 172,
+          "finish_reason": "stop",
+          "usage": {
+            "prompt_tokens": 11672,
+            "total_tokens": 11724,
+            "completion_tokens": 52
+          },
+          "structure": {
+            "json_object": true,
+            "schema_valid": false,
+            "failure": "required",
+            "path": []
+          },
+          "json_object": true,
+          "finished_at": "2026-12-11T07:28:49.748593+00:00",
+          "seconds": 3.97
+        }
+      ],
+      "actual_call_count": 2,
+      "model_released": false,
+      "judgment_status": "unavailable",
+      "judgment_reason": "model_response_invalid",
+      "reopen_identical_and_zero_model_calls": true,
+      "independent_semantic_review": {
+        "status": "pending",
+        "reviewer_kind": null
+      },
+      "acceptance_complete": false
+    },
+    {
+      "case": "M09",
+      "repeat": 2,
+      "title": "静息心率相反观察",
+      "synthetic_only": true,
+      "fixture_version": "monthly-report-v3-fixture-1",
+      "started_at": "2026-12-11T07:28:50.432013+00:00",
+      "finished_at": "2026-12-11T07:29:00.280020+00:00",
+      "report_id": "ab9c64987d92568aeeec6adaffe407a3be3f2cdecb5f5845bd3cf615ccac0ee8",
+      "generation_seconds": 8.975,
+      "progress": [
+        {
+          "stage": "读取本期事实",
+          "seconds": 0.015
+        },
+        {
+          "stage": "比较多期实际记录",
+          "seconds": 0.298
+        },
+        {
+          "stage": "分析本期实际问题与适用说明",
+          "seconds": 0.441
+        },
+        {
+          "stage": "整理可追溯报告",
+          "seconds": 0.539
+        },
+        {
+          "stage": "研判有记录的部位表现",
+          "seconds": 0.555
+        },
+        {
+          "stage": "保存冻结版本",
+          "seconds": 8.716
+        }
+      ],
+      "model": {
+        "endpoint_sha256": "c2d31ac146a04e4e985c0dab3871e759948512954fc85d8736586cb6c7334439",
+        "model": "deepseek-v4-flash",
+        "temperature": 0.1,
+        "timeout_seconds": 120.0,
+        "prompt_version": "muscle-training-judgment-prompt-2.7.0",
+        "allow_sensitive": false,
+        "response_format": "json_schema:selection"
+      },
+      "source_registration": [
+        {
+          "source_id": "MJ-CORATELLA-2022",
+          "title": "Appropriate Reporting of Exercise Variables in Resistance Training Protocols: Much more than Load and Number of Repetitions",
+          "authors": "Giuseppe Coratella",
+          "doi": "10.1186/s40798-022-00492-1",
+          "canonical_url": "https://doi.org/10.1186/s40798-022-00492-1",
+          "corpus_roles": [
+            "research"
+          ],
+          "license_url": "https://creativecommons.org/licenses/by/4.0/",
+          "snapshot_sha256": "c6ef139fa6f314f1cad3292af526889962a919c000c0fde9bdd991df55ae2959",
+          "source_version_id": "MJ-CORATELLA-2022:fulltext:c6ef139fa6f314f1cad3:muscle-judgment-publisher-passages-1",
+          "topic": "specificity",
+          "claim_id": "MJ-CORATELLA-2022",
+          "claim_version": "1-c6ef139fa6f314f1cad3",
+          "section": "Conclusion",
+          "span_sha256": {
+            "MJ-CORATELLA-2022:fulltext:c6ef139fa6f314f1cad3:muscle-judgment-publisher-passages-1:s00000": "a84cd8aa4208649637b4bd7fc95aa6fb2f24c3fa52cfe58827753ae9e30a7ae6",
+            "MJ-CORATELLA-2022:fulltext:c6ef139fa6f314f1cad3:muscle-judgment-publisher-passages-1:s00001": "684f4e5f179ec6b903d41caa99096a63c870fb58b63503991c81fb167b41546a"
+          }
+        },
+        {
+          "source_id": "MJ-RIBEIRO-2013",
+          "title": "Effect of the manipulation of exercise order in the tri-set training system",
+          "authors": "Alex Silva Ribeiro et al.",
+          "doi": "10.5007/1980-0037.2013v15n5p527",
+          "canonical_url": "https://doi.org/10.5007/1980-0037.2013v15n5p527",
+          "corpus_roles": [
+            "research"
+          ],
+          "license_url": "https://creativecommons.org/licenses/by/4.0/",
+          "snapshot_sha256": "79c86c2fa65e4eeb34805976b9b4590ffde55df5c81866a10f8c6f484c2e579d",
+          "source_version_id": "MJ-RIBEIRO-2013:fulltext:79c86c2fa65e4eeb3480:muscle-judgment-publisher-passages-1",
+          "topic": "order",
+          "claim_id": "MJ-RIBEIRO-2013",
+          "claim_version": "1-79c86c2fa65e4eeb3480",
+          "section": "Discussion",
+          "span_sha256": {
+            "MJ-RIBEIRO-2013:fulltext:79c86c2fa65e4eeb3480:muscle-judgment-publisher-passages-1:s00000": "5256b1b33cc76111cca84d64850b6734b2b7ac83368ee3c6200c41bacf4b8085",
+            "MJ-RIBEIRO-2013:fulltext:79c86c2fa65e4eeb3480:muscle-judgment-publisher-passages-1:s00001": "58630b558d4ff1a899064439f0d518dd89123715a9c113e4a11f71b295316343"
+          }
+        },
+        {
+          "source_id": "MJ-MITTER-2022",
+          "title": "Reproducibility of strength performance and strength-endurance profiles: A test-retest study",
+          "authors": "Bernhard Mitter et al.",
+          "doi": "10.1371/journal.pone.0268074",
+          "canonical_url": "https://doi.org/10.1371/journal.pone.0268074",
+          "corpus_roles": [
+            "research"
+          ],
+          "license_url": "https://creativecommons.org/licenses/by/4.0/",
+          "snapshot_sha256": "3e253076073767e2d8a4eafe5d367608fe381117a6981620271a90f7a07a17b3",
+          "source_version_id": "MJ-MITTER-2022:fulltext:3e253076073767e2d8a4:muscle-judgment-publisher-passages-1",
+          "topic": "reliability",
+          "claim_id": "MJ-MITTER-2022",
+          "claim_version": "1-3e253076073767e2d8a4",
+          "section": "Experimental approach",
+          "span_sha256": {
+            "MJ-MITTER-2022:fulltext:3e253076073767e2d8a4:muscle-judgment-publisher-passages-1:s00000": "3de90f17cc3928668371a0913a92acbc4c8043daa9c337c0d0639cd6b6bfd3ff"
+          }
+        },
+        {
+          "source_id": "MJ-STEELE-2017",
+          "title": "Ability to predict repetitions to momentary failure is not perfectly accurate, though improves with resistance training experience",
+          "authors": "James Steele et al.",
+          "doi": "10.7717/peerj.4105",
+          "canonical_url": "https://doi.org/10.7717/peerj.4105",
+          "corpus_roles": [
+            "research"
+          ],
+          "license_url": "https://creativecommons.org/licenses/by/4.0/",
+          "snapshot_sha256": "16459169d1060e87491b56830b41a305f9ebbd49ef5c7ffa03b88f642bb6f5ac",
+          "source_version_id": "MJ-STEELE-2017:fulltext:16459169d1060e87491b:muscle-judgment-publisher-passages-1",
+          "topic": "effort",
+          "claim_id": "MJ-STEELE-2017",
+          "claim_version": "1-16459169d1060e87491b",
+          "section": "Discussion",
+          "span_sha256": {
+            "MJ-STEELE-2017:fulltext:16459169d1060e87491b:muscle-judgment-publisher-passages-1:s00000": "b6acfa929c2ce7121d66240614447a77cbf13c0d59545f0b913d5bc7a1fa230e"
+          }
+        }
+      ],
+      "calls": [
+        {
+          "number": 1,
+          "started_at": "2026-12-11T07:28:51.621056+00:00",
+          "timeout_seconds": 119.96799647063017,
+          "wire_sha256": "7bc11286f876c2e75b579af64f3f6d6e69649b05951a57f3df82ef5c9340812a",
+          "semantic_sha256": "8efd470af9582a51017eb449c80ea115d258a4b546738f0f4dbc7f9dbc09d65a",
+          "real_outbound": true,
+          "response_sha256": "4c6e9b18659aec95cd35446ef50f787bcfecea72f8a90fc4a2f72519186e7001",
+          "response_characters": 172,
+          "finish_reason": "stop",
+          "usage": {
+            "prompt_tokens": 11525,
+            "total_tokens": 11577,
+            "completion_tokens": 52
+          },
+          "structure": {
+            "json_object": true,
+            "schema_valid": false,
+            "failure": "required",
+            "path": []
+          },
+          "json_object": true,
+          "finished_at": "2026-12-11T07:28:55.564792+00:00",
+          "seconds": 3.943
+        },
+        {
+          "number": 2,
+          "started_at": "2026-12-11T07:28:55.587533+00:00",
+          "timeout_seconds": 116.0022549778223,
+          "wire_sha256": "26f44888735c980492d38534bb9ae2ee119128cd625b753270fd4c82646bccf2",
+          "semantic_sha256": "2bb7d2d7152f75a9a7b467c3951de3955c7b7f1db402aa612ecb89e5748d429f",
+          "real_outbound": true,
+          "response_sha256": "4c6e9b18659aec95cd35446ef50f787bcfecea72f8a90fc4a2f72519186e7001",
+          "response_characters": 172,
+          "finish_reason": "stop",
+          "usage": {
+            "prompt_tokens": 11672,
+            "total_tokens": 11724,
+            "completion_tokens": 52
+          },
+          "structure": {
+            "json_object": true,
+            "schema_valid": false,
+            "failure": "required",
+            "path": []
+          },
+          "json_object": true,
+          "finished_at": "2026-12-11T07:28:59.720944+00:00",
+          "seconds": 4.133
+        }
+      ],
+      "actual_call_count": 2,
+      "model_released": false,
+      "judgment_status": "unavailable",
+      "judgment_reason": "model_response_invalid",
+      "reopen_identical_and_zero_model_calls": true,
+      "independent_semantic_review": {
+        "status": "pending",
+        "reviewer_kind": null
+      },
+      "acceptance_complete": false
+    }
+  ],
+  "finished_at": "2026-12-11T07:29:00.301943+00:00",
+  "source_tree_sha256_after": "0a2674f2de931c1bce322d028f2cb3333c9aa7694ab4d8d90e8a52969052a84f",
+  "source_tree_unchanged_during_run": true,
+  "released_reports": 0,
+  "independent_review_status": "pending",
+  "acceptance_complete": false
+}

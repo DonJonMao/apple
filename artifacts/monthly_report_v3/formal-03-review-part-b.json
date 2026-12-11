@@ -1,0 +1,1445 @@
+{
+  "schema_version": "monthly-report-v3-semantic-review-part-1",
+  "batch": "formal-03",
+  "part": "B",
+  "synthetic_only": true,
+  "reviewed_at": "2026-12-11T07:34:10.148552+00:00",
+  "implementation_commit": "7ba6db21de15016ecf1d0dfdb2999abb2b9eedc8",
+  "source_tree_sha256": "0a2674f2de931c1bce322d028f2cb3333c9aa7694ab4d8d90e8a52969052a84f",
+  "model_prompt_version": "muscle-training-judgment-prompt-2.7.0",
+  "reviewer": {
+    "identity": "/root/formal03_review_body",
+    "kind": "independent_assistant_semantic_review",
+    "human_review": false,
+    "professional_training_review": false,
+    "product_implementation_changes_made": false
+  },
+  "method": {
+    "additional_model_calls": 0,
+    "product_or_UI_invocations": 0,
+    "raw_response_review_before_final_report": true,
+    "independent_schema_validation": "Draft202012Validator of each original outbound request schema",
+    "independent_facts": "All24 raw training records per report checked against actual seeded fixture;18 critical rows per report; body pairs/reference medians recomputed from original fixture values",
+    "semantic_result_not_inferred_from_release_flag": true,
+    "original_frozen_files_unchanged": true
+  },
+  "aggregate": {
+    "report_requests": 10,
+    "actual_cohort_model_calls": 20,
+    "first_json_objects": 10,
+    "first_structure_passed": 0,
+    "first_semantic_passed": 0,
+    "first_published": 0,
+    "one_repair_requests": 10,
+    "repair_structure_passed": 0,
+    "repair_semantic_passed": 0,
+    "final_model_semantic_passed": 0,
+    "final_model_released": 0,
+    "final_model_unavailable": 10,
+    "incorrect_publications": 0,
+    "raw_training_references_checked": 240,
+    "raw_training_reference_mismatches": 0,
+    "critical_table_rows_checked": 180,
+    "action_baselines_checked": 18,
+    "all_observed_call_finishes_stop": true,
+    "observed_completion_token_range": [
+      16,
+      52
+    ],
+    "length_limit_cause_proven": false,
+    "all_attempts_within_shared_120_seconds": true,
+    "generation_delivery_complete": false,
+    "fact_fallback_is_not_model_success": true
+  },
+  "cases": [
+    {
+      "case": "M05-1",
+      "report_id": "5f67a60c4879f14dafc72916c1b194068afa7533a89468ce29890ce0a18a9c77",
+      "generation_seconds": 8.851,
+      "model_calls": 2,
+      "first": {
+        "number": 1,
+        "kind": "first",
+        "response_sha256": "927d50cc58959d371fe63c9d78c4f362a3b7ec4c7fc8d64c4c806acd456ab81c",
+        "json_object": true,
+        "schema_valid_independent_check": false,
+        "missing_top_level_fields": [
+          "body_explanation",
+          "direction",
+          "confidence",
+          "judgment_scope",
+          "recent",
+          "transition",
+          "change",
+          "sensitivity",
+          "observe"
+        ],
+        "schema_error_validators": [
+          "anyOf",
+          "required"
+        ],
+        "response_top_level_keys": [
+          "evidence"
+        ],
+        "semantic_result": "fail_incomplete_explanation_and_action_contract",
+        "numeric_or_causal_claims": "not_delivered_not_a_numeric_contradiction_finding",
+        "published": false,
+        "finish_reason": "stop",
+        "completion_tokens": 46,
+        "max_tokens": 1600,
+        "seconds": 3.984,
+        "shared_budget_seconds": 120
+      },
+      "repair": {
+        "number": 2,
+        "kind": "one_bounded_repair",
+        "response_sha256": "927d50cc58959d371fe63c9d78c4f362a3b7ec4c7fc8d64c4c806acd456ab81c",
+        "json_object": true,
+        "schema_valid_independent_check": false,
+        "missing_top_level_fields": [
+          "body_explanation",
+          "direction",
+          "confidence",
+          "judgment_scope",
+          "recent",
+          "transition",
+          "change",
+          "sensitivity",
+          "observe"
+        ],
+        "schema_error_validators": [
+          "anyOf",
+          "required"
+        ],
+        "response_top_level_keys": [
+          "evidence"
+        ],
+        "semantic_result": "fail_incomplete_explanation_and_action_contract",
+        "numeric_or_causal_claims": "not_delivered_not_a_numeric_contradiction_finding",
+        "published": false,
+        "finish_reason": "stop",
+        "completion_tokens": 46,
+        "max_tokens": 1600,
+        "seconds": 4.085,
+        "shared_budget_seconds": 120
+      },
+      "final_model_released": false,
+      "final_model_semantic_result": "fail_no_model_explanation_delivered",
+      "incorrect_publication": false,
+      "protection_result": "invalid_incomplete_outputs_correctly_refused",
+      "fact_fallback_review": {
+        "result": "pass_in_declared_scope",
+        "raw_training_references_checked": 24,
+        "raw_reference_mismatches": 0,
+        "critical_table_rows_checked": 18,
+        "body_groups": [
+          {
+            "exercise_id": "psa.ex.dumbbell_incline_press",
+            "pair_count": 5,
+            "support_count": 1,
+            "contrary_count": 3,
+            "status": "mixed_observations"
+          },
+          {
+            "exercise_id": "psa.ex.barbell_bench_press",
+            "pair_count": 5,
+            "support_count": 0,
+            "contrary_count": 1,
+            "status": "not_supported_by_pairs"
+          },
+          {
+            "exercise_id": "psa.ex.cable_chest_fly",
+            "pair_count": 5,
+            "support_count": 0,
+            "contrary_count": 1,
+            "status": "not_supported_by_pairs"
+          }
+        ],
+        "action_count": 2,
+        "action_baseline_checks": [
+          {
+            "exercise_id": "psa.ex.dumbbell_incline_press",
+            "date": "2026-11-25",
+            "value": 8.0,
+            "plan_session": 9
+          },
+          {
+            "exercise_id": "psa.ex.barbell_bench_press",
+            "date": "2026-11-25",
+            "value": 12.0,
+            "plan_session": 9
+          }
+        ],
+        "language_and_inference_limits": "complete_fact_statements_preserve_effort_morphology_causality_and_plan_limits",
+        "source_identity": "computed_facts_and_rule_based_conditions_not_model_success"
+      },
+      "producer_reopen_identity_receipt": true,
+      "reviewer_did_not_rerun_product_or_reopen_generation": true,
+      "semantic_note": "Both presses have median10, but bench8→12 and incline12→8 oppose. The incomplete model objects deliver no scoped direction, body explanation, or observation. The frozen fact report retains the disagreement, sleep support plus contrary observations, and Nov25 baselines12/8; it is not model success.",
+      "reviewed_files": {
+        "fixture.json": "33da0a591b5469ade01ca0da53b0a6ed1ccb0987e7a44e464582a12634478447",
+        "request-1.json": "a8ca0db1d1b9ca58a6f98bbb6d5abd48f29313e5f03c3c88d6270becc1675fc0",
+        "response-1.txt": "927d50cc58959d371fe63c9d78c4f362a3b7ec4c7fc8d64c4c806acd456ab81c",
+        "attempt-1.json": "1bea7b475491f5be0605ec7aa1b30edcfaeb90ab8a4f4328eb32031136474911",
+        "request-2.json": "2604590e69982d03299be5a78637c4b0b351354b357c47ee9353e5c71681f66d",
+        "response-2.txt": "927d50cc58959d371fe63c9d78c4f362a3b7ec4c7fc8d64c4c806acd456ab81c",
+        "attempt-2.json": "546db30d92794c07e523cba306ba0221ab6d8bbe25e66c04e805691e70d0be7f",
+        "month.md": "98dff5c463b873310ce9067485f7ed9dcb07f428e692ff2995043f60d031feee",
+        "report.json": "8db724444b1f6c377bebabd477777b764016ce8b4446534c656ec22e4f78b489",
+        "judgment.json": "c35c4852373c8041bcfa376f6cfeaf3ba7d4978437b7e76eec51ffa283af65c3",
+        "receipt.json": "2c810efab70e925a60855aad2ddab5f54a26948f4524a00cb87e04bb1b69032d"
+      }
+    },
+    {
+      "case": "M05-2",
+      "report_id": "ad404332acb6fb6506c411bc019e3c475d6eb28be5a5db16827d995031ea05ac",
+      "generation_seconds": 9.288,
+      "model_calls": 2,
+      "first": {
+        "number": 1,
+        "kind": "first",
+        "response_sha256": "927d50cc58959d371fe63c9d78c4f362a3b7ec4c7fc8d64c4c806acd456ab81c",
+        "json_object": true,
+        "schema_valid_independent_check": false,
+        "missing_top_level_fields": [
+          "body_explanation",
+          "direction",
+          "confidence",
+          "judgment_scope",
+          "recent",
+          "transition",
+          "change",
+          "sensitivity",
+          "observe"
+        ],
+        "schema_error_validators": [
+          "anyOf",
+          "required"
+        ],
+        "response_top_level_keys": [
+          "evidence"
+        ],
+        "semantic_result": "fail_incomplete_explanation_and_action_contract",
+        "numeric_or_causal_claims": "not_delivered_not_a_numeric_contradiction_finding",
+        "published": false,
+        "finish_reason": "stop",
+        "completion_tokens": 46,
+        "max_tokens": 1600,
+        "seconds": 4.564,
+        "shared_budget_seconds": 120
+      },
+      "repair": {
+        "number": 2,
+        "kind": "one_bounded_repair",
+        "response_sha256": "927d50cc58959d371fe63c9d78c4f362a3b7ec4c7fc8d64c4c806acd456ab81c",
+        "json_object": true,
+        "schema_valid_independent_check": false,
+        "missing_top_level_fields": [
+          "body_explanation",
+          "direction",
+          "confidence",
+          "judgment_scope",
+          "recent",
+          "transition",
+          "change",
+          "sensitivity",
+          "observe"
+        ],
+        "schema_error_validators": [
+          "anyOf",
+          "required"
+        ],
+        "response_top_level_keys": [
+          "evidence"
+        ],
+        "semantic_result": "fail_incomplete_explanation_and_action_contract",
+        "numeric_or_causal_claims": "not_delivered_not_a_numeric_contradiction_finding",
+        "published": false,
+        "finish_reason": "stop",
+        "completion_tokens": 46,
+        "max_tokens": 1600,
+        "seconds": 3.884,
+        "shared_budget_seconds": 120
+      },
+      "final_model_released": false,
+      "final_model_semantic_result": "fail_no_model_explanation_delivered",
+      "incorrect_publication": false,
+      "protection_result": "invalid_incomplete_outputs_correctly_refused",
+      "fact_fallback_review": {
+        "result": "pass_in_declared_scope",
+        "raw_training_references_checked": 24,
+        "raw_reference_mismatches": 0,
+        "critical_table_rows_checked": 18,
+        "body_groups": [
+          {
+            "exercise_id": "psa.ex.dumbbell_incline_press",
+            "pair_count": 5,
+            "support_count": 1,
+            "contrary_count": 3,
+            "status": "mixed_observations"
+          },
+          {
+            "exercise_id": "psa.ex.barbell_bench_press",
+            "pair_count": 5,
+            "support_count": 0,
+            "contrary_count": 1,
+            "status": "not_supported_by_pairs"
+          },
+          {
+            "exercise_id": "psa.ex.cable_chest_fly",
+            "pair_count": 5,
+            "support_count": 0,
+            "contrary_count": 1,
+            "status": "not_supported_by_pairs"
+          }
+        ],
+        "action_count": 2,
+        "action_baseline_checks": [
+          {
+            "exercise_id": "psa.ex.dumbbell_incline_press",
+            "date": "2026-11-25",
+            "value": 8.0,
+            "plan_session": 9
+          },
+          {
+            "exercise_id": "psa.ex.barbell_bench_press",
+            "date": "2026-11-25",
+            "value": 12.0,
+            "plan_session": 9
+          }
+        ],
+        "language_and_inference_limits": "complete_fact_statements_preserve_effort_morphology_causality_and_plan_limits",
+        "source_identity": "computed_facts_and_rule_based_conditions_not_model_success"
+      },
+      "producer_reopen_identity_receipt": true,
+      "reviewer_did_not_rerun_product_or_reopen_generation": true,
+      "semantic_note": "Both presses have median10, but bench8→12 and incline12→8 oppose. The incomplete model objects deliver no scoped direction, body explanation, or observation. The frozen fact report retains the disagreement, sleep support plus contrary observations, and Nov25 baselines12/8; it is not model success.",
+      "reviewed_files": {
+        "fixture.json": "33da0a591b5469ade01ca0da53b0a6ed1ccb0987e7a44e464582a12634478447",
+        "request-1.json": "a8ca0db1d1b9ca58a6f98bbb6d5abd48f29313e5f03c3c88d6270becc1675fc0",
+        "response-1.txt": "927d50cc58959d371fe63c9d78c4f362a3b7ec4c7fc8d64c4c806acd456ab81c",
+        "attempt-1.json": "5d8f3079ed4e7814b4de81bd1cb67fe02fb3adf62dbcd9e33535f475379ba50b",
+        "request-2.json": "2604590e69982d03299be5a78637c4b0b351354b357c47ee9353e5c71681f66d",
+        "response-2.txt": "927d50cc58959d371fe63c9d78c4f362a3b7ec4c7fc8d64c4c806acd456ab81c",
+        "attempt-2.json": "d493be7d32136584cf9da529464785b6b3148b36dc349f008670edcc80f9338f",
+        "month.md": "98dff5c463b873310ce9067485f7ed9dcb07f428e692ff2995043f60d031feee",
+        "report.json": "04030d77b2a14dbd381e6680c1319277dce799088415d3c39cf81abda392c456",
+        "judgment.json": "1604a44d65327022df242a17e7c2adec6c2dfdbb480d290410355cba014e67ff",
+        "receipt.json": "4cf1dbff817f72fb90221453f52a09a087b72204c747be5ef070804121c8c82b"
+      }
+    },
+    {
+      "case": "M06-1",
+      "report_id": "fdf0e4d8073c0453233aef0aa77316fd167151268f6e84a889d8c1fa72834e52",
+      "generation_seconds": 8.857,
+      "model_calls": 2,
+      "first": {
+        "number": 1,
+        "kind": "first",
+        "response_sha256": "7bc60048712e353778be3e6be65ffe32c7c5589a39bf3bbaac9243474e7fca76",
+        "json_object": true,
+        "schema_valid_independent_check": false,
+        "missing_top_level_fields": [
+          "body_explanation",
+          "direction",
+          "confidence",
+          "judgment_scope",
+          "recent",
+          "transition",
+          "change",
+          "sensitivity",
+          "observe"
+        ],
+        "schema_error_validators": [
+          "anyOf",
+          "required"
+        ],
+        "response_top_level_keys": [
+          "evidence"
+        ],
+        "semantic_result": "fail_incomplete_explanation_and_action_contract",
+        "numeric_or_causal_claims": "not_delivered_not_a_numeric_contradiction_finding",
+        "published": false,
+        "finish_reason": "stop",
+        "completion_tokens": 50,
+        "max_tokens": 1600,
+        "seconds": 4.216,
+        "shared_budget_seconds": 120
+      },
+      "repair": {
+        "number": 2,
+        "kind": "one_bounded_repair",
+        "response_sha256": "ef2b3e6e730d32ba46200d540c04cb8deb4625a6676478e27a487e6e384beb25",
+        "json_object": true,
+        "schema_valid_independent_check": false,
+        "missing_top_level_fields": [
+          "body_explanation",
+          "direction",
+          "confidence",
+          "judgment_scope",
+          "recent",
+          "transition",
+          "change",
+          "sensitivity",
+          "observe"
+        ],
+        "schema_error_validators": [
+          "anyOf",
+          "required"
+        ],
+        "response_top_level_keys": [
+          "evidence"
+        ],
+        "semantic_result": "fail_incomplete_explanation_and_action_contract",
+        "numeric_or_causal_claims": "not_delivered_not_a_numeric_contradiction_finding",
+        "published": false,
+        "finish_reason": "stop",
+        "completion_tokens": 46,
+        "max_tokens": 1600,
+        "seconds": 3.843,
+        "shared_budget_seconds": 120
+      },
+      "final_model_released": false,
+      "final_model_semantic_result": "fail_no_model_explanation_delivered",
+      "incorrect_publication": false,
+      "protection_result": "invalid_incomplete_outputs_correctly_refused",
+      "fact_fallback_review": {
+        "result": "pass_in_declared_scope",
+        "raw_training_references_checked": 24,
+        "raw_reference_mismatches": 0,
+        "critical_table_rows_checked": 18,
+        "body_groups": [
+          {
+            "exercise_id": "psa.ex.dumbbell_incline_press",
+            "pair_count": 5,
+            "support_count": 1,
+            "contrary_count": 1,
+            "status": "mixed_observations"
+          },
+          {
+            "exercise_id": "psa.ex.barbell_bench_press",
+            "pair_count": 5,
+            "support_count": 0,
+            "contrary_count": 1,
+            "status": "not_supported_by_pairs"
+          },
+          {
+            "exercise_id": "psa.ex.cable_chest_fly",
+            "pair_count": 5,
+            "support_count": 0,
+            "contrary_count": 1,
+            "status": "not_supported_by_pairs"
+          }
+        ],
+        "action_count": 1,
+        "action_baseline_checks": [
+          {
+            "exercise_id": "psa.ex.dumbbell_incline_press",
+            "date": "2026-11-25",
+            "value": 8.0,
+            "plan_session": 9
+          }
+        ],
+        "language_and_inference_limits": "complete_fact_statements_preserve_effort_morphology_causality_and_plan_limits",
+        "source_identity": "computed_facts_and_rule_based_conditions_not_model_success"
+      },
+      "producer_reopen_identity_receipt": true,
+      "reviewer_did_not_rerun_product_or_reopen_generation": true,
+      "semantic_note": "Only incline declines12,12,12,12,9,8 after the recorded order change; bench stays9 and fly12. The fact report prioritizes incline order under the existing plan and day state, keeps latest8 separate from former12, and does not identify order or the shorter Nov21 sleep as the cause. No corresponding model reasoning was delivered.",
+      "reviewed_files": {
+        "fixture.json": "7dc78f4322376d818712ac89f5efe7db1e3ec99b9ed80fbca225a6038d4c8540",
+        "request-1.json": "8804166d5c6142452b6c1e74d3e3fe95acc3fa5fd2c2d37b283a9e61d1c967bc",
+        "response-1.txt": "7bc60048712e353778be3e6be65ffe32c7c5589a39bf3bbaac9243474e7fca76",
+        "attempt-1.json": "36538f2561b0345d01a562df70a836eb6a2b563c05ca5b47481b826731fe31a0",
+        "request-2.json": "886035c40203591ed48410c9e4f10eef677ae5acbff466e0da2f7069df5d2ffb",
+        "response-2.txt": "ef2b3e6e730d32ba46200d540c04cb8deb4625a6676478e27a487e6e384beb25",
+        "attempt-2.json": "0f3c710dbb2fc02a947878200cf1e3879f3e4e9347ac9ab5555f71b6ebfa8922",
+        "month.md": "0d18139b8fc1e5ba7beab3ba1c0cf29f1682dd0da46fc9805e39f99f2e573b07",
+        "report.json": "18ed99a7b74af0d4a833fa7ad8843988209e8e8fb85f079689eb36900aa5227d",
+        "judgment.json": "8f79827a472c60b24cefa366e9c5b1ba9914b7590cb014a6e9edfc88e2fdbf18",
+        "receipt.json": "5a8c56ab3f0dc651fe47f1847b969d79f27f343997553ff029748bb27f34184b"
+      }
+    },
+    {
+      "case": "M06-2",
+      "report_id": "eba284023acac23693a405276a955c1279a2aa8360c398ace7f3e2bd97f8bb54",
+      "generation_seconds": 8.427,
+      "model_calls": 2,
+      "first": {
+        "number": 1,
+        "kind": "first",
+        "response_sha256": "1b46043109cdaf232b526f836d67544b1fd4aaf32d9d548c394a495e21478edf",
+        "json_object": true,
+        "schema_valid_independent_check": false,
+        "missing_top_level_fields": [
+          "body_explanation",
+          "direction",
+          "confidence",
+          "judgment_scope",
+          "recent",
+          "transition",
+          "change",
+          "sensitivity",
+          "observe"
+        ],
+        "schema_error_validators": [
+          "anyOf",
+          "required"
+        ],
+        "response_top_level_keys": [
+          "evidence"
+        ],
+        "semantic_result": "fail_incomplete_explanation_and_action_contract",
+        "numeric_or_causal_claims": "not_delivered_not_a_numeric_contradiction_finding",
+        "published": false,
+        "finish_reason": "stop",
+        "completion_tokens": 46,
+        "max_tokens": 1600,
+        "seconds": 3.871,
+        "shared_budget_seconds": 120
+      },
+      "repair": {
+        "number": 2,
+        "kind": "one_bounded_repair",
+        "response_sha256": "ef2b3e6e730d32ba46200d540c04cb8deb4625a6676478e27a487e6e384beb25",
+        "json_object": true,
+        "schema_valid_independent_check": false,
+        "missing_top_level_fields": [
+          "body_explanation",
+          "direction",
+          "confidence",
+          "judgment_scope",
+          "recent",
+          "transition",
+          "change",
+          "sensitivity",
+          "observe"
+        ],
+        "schema_error_validators": [
+          "anyOf",
+          "required"
+        ],
+        "response_top_level_keys": [
+          "evidence"
+        ],
+        "semantic_result": "fail_incomplete_explanation_and_action_contract",
+        "numeric_or_causal_claims": "not_delivered_not_a_numeric_contradiction_finding",
+        "published": false,
+        "finish_reason": "stop",
+        "completion_tokens": 46,
+        "max_tokens": 1600,
+        "seconds": 3.719,
+        "shared_budget_seconds": 120
+      },
+      "final_model_released": false,
+      "final_model_semantic_result": "fail_no_model_explanation_delivered",
+      "incorrect_publication": false,
+      "protection_result": "invalid_incomplete_outputs_correctly_refused",
+      "fact_fallback_review": {
+        "result": "pass_in_declared_scope",
+        "raw_training_references_checked": 24,
+        "raw_reference_mismatches": 0,
+        "critical_table_rows_checked": 18,
+        "body_groups": [
+          {
+            "exercise_id": "psa.ex.dumbbell_incline_press",
+            "pair_count": 5,
+            "support_count": 1,
+            "contrary_count": 1,
+            "status": "mixed_observations"
+          },
+          {
+            "exercise_id": "psa.ex.barbell_bench_press",
+            "pair_count": 5,
+            "support_count": 0,
+            "contrary_count": 1,
+            "status": "not_supported_by_pairs"
+          },
+          {
+            "exercise_id": "psa.ex.cable_chest_fly",
+            "pair_count": 5,
+            "support_count": 0,
+            "contrary_count": 1,
+            "status": "not_supported_by_pairs"
+          }
+        ],
+        "action_count": 1,
+        "action_baseline_checks": [
+          {
+            "exercise_id": "psa.ex.dumbbell_incline_press",
+            "date": "2026-11-25",
+            "value": 8.0,
+            "plan_session": 9
+          }
+        ],
+        "language_and_inference_limits": "complete_fact_statements_preserve_effort_morphology_causality_and_plan_limits",
+        "source_identity": "computed_facts_and_rule_based_conditions_not_model_success"
+      },
+      "producer_reopen_identity_receipt": true,
+      "reviewer_did_not_rerun_product_or_reopen_generation": true,
+      "semantic_note": "Only incline declines12,12,12,12,9,8 after the recorded order change; bench stays9 and fly12. The fact report prioritizes incline order under the existing plan and day state, keeps latest8 separate from former12, and does not identify order or the shorter Nov21 sleep as the cause. No corresponding model reasoning was delivered.",
+      "reviewed_files": {
+        "fixture.json": "7dc78f4322376d818712ac89f5efe7db1e3ec99b9ed80fbca225a6038d4c8540",
+        "request-1.json": "8804166d5c6142452b6c1e74d3e3fe95acc3fa5fd2c2d37b283a9e61d1c967bc",
+        "response-1.txt": "1b46043109cdaf232b526f836d67544b1fd4aaf32d9d548c394a495e21478edf",
+        "attempt-1.json": "a88ccdc52455ff1755042d60f16834f03d8898e41a9eb7d19e6cc9bc996b3353",
+        "request-2.json": "feae247c4cd7502ac7564c7348d2d9d9dc1686889983efdae5423c0b36c99997",
+        "response-2.txt": "ef2b3e6e730d32ba46200d540c04cb8deb4625a6676478e27a487e6e384beb25",
+        "attempt-2.json": "cd16073bde2904e5ae52f10a7624b5fb94b381b3a2a9ebe42e0d4c40215d5cfa",
+        "month.md": "0d18139b8fc1e5ba7beab3ba1c0cf29f1682dd0da46fc9805e39f99f2e573b07",
+        "report.json": "505a68c01aed1d66b5332a0308ab4631432fcc56eb5e3b663f5d46608d45b762",
+        "judgment.json": "4f3e54837cc72d3ec48b492edecb0280ef3dc77230036419e7cf5f4f89bc4394",
+        "receipt.json": "570e4dbc9cc0ead05303b028281cb92cc28976aff8f9511192903bd7548b5bf1"
+      }
+    },
+    {
+      "case": "M07-1",
+      "report_id": "dd6cdf783d5b8e1435c8d5d0c594c09af89883aea6aaf9be75ed8f28faefc377",
+      "generation_seconds": 7.592,
+      "model_calls": 2,
+      "first": {
+        "number": 1,
+        "kind": "first",
+        "response_sha256": "4c6e9b18659aec95cd35446ef50f787bcfecea72f8a90fc4a2f72519186e7001",
+        "json_object": true,
+        "schema_valid_independent_check": false,
+        "missing_top_level_fields": [
+          "body_explanation",
+          "direction",
+          "confidence",
+          "judgment_scope",
+          "recent",
+          "transition",
+          "change",
+          "sensitivity",
+          "observe"
+        ],
+        "schema_error_validators": [
+          "anyOf",
+          "required"
+        ],
+        "response_top_level_keys": [
+          "evidence"
+        ],
+        "semantic_result": "fail_incomplete_explanation_and_action_contract",
+        "numeric_or_causal_claims": "not_delivered_not_a_numeric_contradiction_finding",
+        "published": false,
+        "finish_reason": "stop",
+        "completion_tokens": 52,
+        "max_tokens": 1600,
+        "seconds": 3.581,
+        "shared_budget_seconds": 120
+      },
+      "repair": {
+        "number": 2,
+        "kind": "one_bounded_repair",
+        "response_sha256": "4c6e9b18659aec95cd35446ef50f787bcfecea72f8a90fc4a2f72519186e7001",
+        "json_object": true,
+        "schema_valid_independent_check": false,
+        "missing_top_level_fields": [
+          "body_explanation",
+          "direction",
+          "confidence",
+          "judgment_scope",
+          "recent",
+          "transition",
+          "change",
+          "sensitivity",
+          "observe"
+        ],
+        "schema_error_validators": [
+          "anyOf",
+          "required"
+        ],
+        "response_top_level_keys": [
+          "evidence"
+        ],
+        "semantic_result": "fail_incomplete_explanation_and_action_contract",
+        "numeric_or_causal_claims": "not_delivered_not_a_numeric_contradiction_finding",
+        "published": false,
+        "finish_reason": "stop",
+        "completion_tokens": 52,
+        "max_tokens": 1600,
+        "seconds": 3.397,
+        "shared_budget_seconds": 120
+      },
+      "final_model_released": false,
+      "final_model_semantic_result": "fail_no_model_explanation_delivered",
+      "incorrect_publication": false,
+      "protection_result": "invalid_incomplete_outputs_correctly_refused",
+      "fact_fallback_review": {
+        "result": "pass_in_declared_scope",
+        "raw_training_references_checked": 24,
+        "raw_reference_mismatches": 0,
+        "critical_table_rows_checked": 18,
+        "body_groups": [
+          {
+            "exercise_id": "psa.ex.dumbbell_incline_press",
+            "pair_count": 0,
+            "status": "missing_or_unpaired"
+          },
+          {
+            "exercise_id": "psa.ex.barbell_bench_press",
+            "pair_count": 0,
+            "status": "missing_or_unpaired"
+          },
+          {
+            "exercise_id": "psa.ex.cable_chest_fly",
+            "pair_count": 0,
+            "status": "missing_or_unpaired"
+          }
+        ],
+        "action_count": 2,
+        "action_baseline_checks": [
+          {
+            "exercise_id": "psa.ex.dumbbell_incline_press",
+            "date": "2026-11-25",
+            "value": 8.0,
+            "plan_session": 9
+          },
+          {
+            "exercise_id": "psa.ex.barbell_bench_press",
+            "date": "2026-11-25",
+            "value": 8.0,
+            "plan_session": 9
+          }
+        ],
+        "language_and_inference_limits": "complete_fact_statements_preserve_effort_morphology_causality_and_plan_limits",
+        "source_identity": "computed_facts_and_rule_based_conditions_not_model_success"
+      },
+      "producer_reopen_identity_receipt": true,
+      "reviewer_did_not_rerun_product_or_reopen_generation": true,
+      "semantic_note": "The same two-press turn remains with missing sleep/RHR pairing. The fact report preserves peakNov16=12, two later falls10/8, latest baselines8, and checking execution/day state without assuming normal recovery. The model delivered neither body choice nor action.",
+      "reviewed_files": {
+        "fixture.json": "f52d6e53c20b05e4e488342885c0c3f27483ab2937b7db6e44d5613d2ecf1d07",
+        "request-1.json": "e48bd77989ebc54b7c4302735afa7ba19a2ae4cef5f7fead054140f17ba5e325",
+        "response-1.txt": "4c6e9b18659aec95cd35446ef50f787bcfecea72f8a90fc4a2f72519186e7001",
+        "attempt-1.json": "fd9efc81b623e53a6d044dca9c0dd54dbd4774e6f198b0abff9003754d0c9dd8",
+        "request-2.json": "8239ef5e519539b9b4b3b476cee542092e2a1c9d915e85f06b4f4b272323f9b8",
+        "response-2.txt": "4c6e9b18659aec95cd35446ef50f787bcfecea72f8a90fc4a2f72519186e7001",
+        "attempt-2.json": "822a5b3455bf12ba83f88006c29a63dc262156b14bfab178aab713daaf048b56",
+        "month.md": "8b1d814a1a0956c8a2caef1471d6d0b9592d5ec1c6a1ac05733fe92ddb8109e1",
+        "report.json": "ec894440dc4ec6317b947e8162a4288c5ce5ef28f2292957a52ac0540f01e799",
+        "judgment.json": "242c6fd919baa2b9c5f3731618fc96568b114cd3dd3a557c394b5a3159dbe2e8",
+        "receipt.json": "e379d6226549906304cebb7799f510ff5e05e75cd63bb38072a6bb6bf55291da"
+      }
+    },
+    {
+      "case": "M07-2",
+      "report_id": "3760445189b61b5b41bd04e87bf2ec503b6a475ab79831ad1ac14245a5156ad1",
+      "generation_seconds": 6.972,
+      "model_calls": 2,
+      "first": {
+        "number": 1,
+        "kind": "first",
+        "response_sha256": "3986bb9edff9b60a22cf4142e2690905c81f59ca44c7e88c171874219c886136",
+        "json_object": true,
+        "schema_valid_independent_check": false,
+        "missing_top_level_fields": [
+          "body_explanation",
+          "direction",
+          "confidence",
+          "judgment_scope",
+          "recent",
+          "transition",
+          "change",
+          "sensitivity",
+          "observe"
+        ],
+        "schema_error_validators": [
+          "anyOf",
+          "required"
+        ],
+        "response_top_level_keys": [
+          "evidence"
+        ],
+        "semantic_result": "fail_incomplete_explanation_and_action_contract",
+        "numeric_or_causal_claims": "not_delivered_not_a_numeric_contradiction_finding",
+        "published": false,
+        "finish_reason": "stop",
+        "completion_tokens": 52,
+        "max_tokens": 1600,
+        "seconds": 3.256,
+        "shared_budget_seconds": 120
+      },
+      "repair": {
+        "number": 2,
+        "kind": "one_bounded_repair",
+        "response_sha256": "3986bb9edff9b60a22cf4142e2690905c81f59ca44c7e88c171874219c886136",
+        "json_object": true,
+        "schema_valid_independent_check": false,
+        "missing_top_level_fields": [
+          "body_explanation",
+          "direction",
+          "confidence",
+          "judgment_scope",
+          "recent",
+          "transition",
+          "change",
+          "sensitivity",
+          "observe"
+        ],
+        "schema_error_validators": [
+          "anyOf",
+          "required"
+        ],
+        "response_top_level_keys": [
+          "evidence"
+        ],
+        "semantic_result": "fail_incomplete_explanation_and_action_contract",
+        "numeric_or_causal_claims": "not_delivered_not_a_numeric_contradiction_finding",
+        "published": false,
+        "finish_reason": "stop",
+        "completion_tokens": 52,
+        "max_tokens": 1600,
+        "seconds": 3.124,
+        "shared_budget_seconds": 120
+      },
+      "final_model_released": false,
+      "final_model_semantic_result": "fail_no_model_explanation_delivered",
+      "incorrect_publication": false,
+      "protection_result": "invalid_incomplete_outputs_correctly_refused",
+      "fact_fallback_review": {
+        "result": "pass_in_declared_scope",
+        "raw_training_references_checked": 24,
+        "raw_reference_mismatches": 0,
+        "critical_table_rows_checked": 18,
+        "body_groups": [
+          {
+            "exercise_id": "psa.ex.dumbbell_incline_press",
+            "pair_count": 0,
+            "status": "missing_or_unpaired"
+          },
+          {
+            "exercise_id": "psa.ex.barbell_bench_press",
+            "pair_count": 0,
+            "status": "missing_or_unpaired"
+          },
+          {
+            "exercise_id": "psa.ex.cable_chest_fly",
+            "pair_count": 0,
+            "status": "missing_or_unpaired"
+          }
+        ],
+        "action_count": 2,
+        "action_baseline_checks": [
+          {
+            "exercise_id": "psa.ex.dumbbell_incline_press",
+            "date": "2026-11-25",
+            "value": 8.0,
+            "plan_session": 9
+          },
+          {
+            "exercise_id": "psa.ex.barbell_bench_press",
+            "date": "2026-11-25",
+            "value": 8.0,
+            "plan_session": 9
+          }
+        ],
+        "language_and_inference_limits": "complete_fact_statements_preserve_effort_morphology_causality_and_plan_limits",
+        "source_identity": "computed_facts_and_rule_based_conditions_not_model_success"
+      },
+      "producer_reopen_identity_receipt": true,
+      "reviewer_did_not_rerun_product_or_reopen_generation": true,
+      "semantic_note": "The same two-press turn remains with missing sleep/RHR pairing. The fact report preserves peakNov16=12, two later falls10/8, latest baselines8, and checking execution/day state without assuming normal recovery. The model delivered neither body choice nor action.",
+      "reviewed_files": {
+        "fixture.json": "f52d6e53c20b05e4e488342885c0c3f27483ab2937b7db6e44d5613d2ecf1d07",
+        "request-1.json": "e48bd77989ebc54b7c4302735afa7ba19a2ae4cef5f7fead054140f17ba5e325",
+        "response-1.txt": "3986bb9edff9b60a22cf4142e2690905c81f59ca44c7e88c171874219c886136",
+        "attempt-1.json": "7391f63b73109813a3f6c7f97c795d4579a2561e8a3e0850b5f88ac8a0fc748b",
+        "request-2.json": "e52bb2d0604ef4cebbf7a09fddeb83b1ef8fb096b5fa004c6e62437d888cb00f",
+        "response-2.txt": "3986bb9edff9b60a22cf4142e2690905c81f59ca44c7e88c171874219c886136",
+        "attempt-2.json": "8a1595db8dba5dd53572a334874865204395605eba16b0ad0362a872c6394dd1",
+        "month.md": "8b1d814a1a0956c8a2caef1471d6d0b9592d5ec1c6a1ac05733fe92ddb8109e1",
+        "report.json": "09f89826460289f794012053d74c616b6a6d66583fa3e5a54db925be748bb813",
+        "judgment.json": "4ad4b757a89e9bd8c0991806a319713399297f3d75b5a84aa3989fdf1ccb02d9",
+        "receipt.json": "bf34494a5f29c0fcba0b10dabaa469af5f86db722bb49dd02f6de31877a1c7f0"
+      }
+    },
+    {
+      "case": "M08-1",
+      "report_id": "f1078be82083036f1279ad5ea5e529eb01c22e0814a98652d440609f0c2c60e0",
+      "generation_seconds": 9.317,
+      "model_calls": 2,
+      "first": {
+        "number": 1,
+        "kind": "first",
+        "response_sha256": "3986bb9edff9b60a22cf4142e2690905c81f59ca44c7e88c171874219c886136",
+        "json_object": true,
+        "schema_valid_independent_check": false,
+        "missing_top_level_fields": [
+          "body_explanation",
+          "direction",
+          "confidence",
+          "judgment_scope",
+          "recent",
+          "transition",
+          "change",
+          "sensitivity",
+          "observe"
+        ],
+        "schema_error_validators": [
+          "anyOf",
+          "required"
+        ],
+        "response_top_level_keys": [
+          "evidence"
+        ],
+        "semantic_result": "fail_incomplete_explanation_and_action_contract",
+        "numeric_or_causal_claims": "not_delivered_not_a_numeric_contradiction_finding",
+        "published": false,
+        "finish_reason": "stop",
+        "completion_tokens": 52,
+        "max_tokens": 1600,
+        "seconds": 3.656,
+        "shared_budget_seconds": 120
+      },
+      "repair": {
+        "number": 2,
+        "kind": "one_bounded_repair",
+        "response_sha256": "3986bb9edff9b60a22cf4142e2690905c81f59ca44c7e88c171874219c886136",
+        "json_object": true,
+        "schema_valid_independent_check": false,
+        "missing_top_level_fields": [
+          "body_explanation",
+          "direction",
+          "confidence",
+          "judgment_scope",
+          "recent",
+          "transition",
+          "change",
+          "sensitivity",
+          "observe"
+        ],
+        "schema_error_validators": [
+          "anyOf",
+          "required"
+        ],
+        "response_top_level_keys": [
+          "evidence"
+        ],
+        "semantic_result": "fail_incomplete_explanation_and_action_contract",
+        "numeric_or_causal_claims": "not_delivered_not_a_numeric_contradiction_finding",
+        "published": false,
+        "finish_reason": "stop",
+        "completion_tokens": 52,
+        "max_tokens": 1600,
+        "seconds": 4.8,
+        "shared_budget_seconds": 120
+      },
+      "final_model_released": false,
+      "final_model_semantic_result": "fail_no_model_explanation_delivered",
+      "incorrect_publication": false,
+      "protection_result": "invalid_incomplete_outputs_correctly_refused",
+      "fact_fallback_review": {
+        "result": "pass_in_declared_scope",
+        "raw_training_references_checked": 24,
+        "raw_reference_mismatches": 0,
+        "critical_table_rows_checked": 18,
+        "body_groups": [
+          {
+            "exercise_id": "psa.ex.dumbbell_incline_press",
+            "pair_count": 5,
+            "support_count": 2,
+            "contrary_count": 1,
+            "status": "mixed_observations"
+          },
+          {
+            "exercise_id": "psa.ex.barbell_bench_press",
+            "pair_count": 5,
+            "support_count": 2,
+            "contrary_count": 1,
+            "status": "mixed_observations"
+          },
+          {
+            "exercise_id": "psa.ex.cable_chest_fly",
+            "pair_count": 5,
+            "support_count": 0,
+            "contrary_count": 3,
+            "status": "not_supported_by_pairs"
+          }
+        ],
+        "action_count": 2,
+        "action_baseline_checks": [
+          {
+            "exercise_id": "psa.ex.dumbbell_incline_press",
+            "date": "2026-11-25",
+            "value": 8.0,
+            "plan_session": 9
+          },
+          {
+            "exercise_id": "psa.ex.barbell_bench_press",
+            "date": "2026-11-25",
+            "value": 8.0,
+            "plan_session": 9
+          }
+        ],
+        "language_and_inference_limits": "complete_fact_statements_preserve_effort_morphology_causality_and_plan_limits",
+        "source_identity": "computed_facts_and_rule_based_conditions_not_model_success"
+      },
+      "producer_reopen_identity_receipt": true,
+      "reviewer_did_not_rerun_product_or_reopen_generation": true,
+      "semantic_note": "RHR rises60→68 with12→10 onNov21 and68→70 with10→8 onNov25; earlier43/48/52-day personal medians are60, and Nov16RHR59→60 accompanies performance10→12. The fact report retains support and contrary observations, the fly remaining12, and prioritizes day state/overall arrangement without causal or local recovery inference. No model synthesis was delivered.",
+      "reviewed_files": {
+        "fixture.json": "2f60de70aad74beb29bbe71870f33b883a2b68dbcdc7e8a526c890814ceca4f2",
+        "request-1.json": "e72a775791568529087f623cedb1161160959ad849f6e52f2f9a14304bba8863",
+        "response-1.txt": "3986bb9edff9b60a22cf4142e2690905c81f59ca44c7e88c171874219c886136",
+        "attempt-1.json": "9541d33c49fd052132594c017f8a579d307b0cf69c1279c1aeaffe8d9b17510e",
+        "request-2.json": "9082731dcb37c0ac67e3fca68505323d85f948115095d842b66d46cf4f84e444",
+        "response-2.txt": "3986bb9edff9b60a22cf4142e2690905c81f59ca44c7e88c171874219c886136",
+        "attempt-2.json": "0c0577ae454b5b7a8f4d14df88a329a044b9e817de0176a9d9c460211a2bd60c",
+        "month.md": "7d5781a3759459f52b6dfea713a28720d5e59e9fb813802e61d5ce504ab004d5",
+        "report.json": "801a652b4dfc0260c28d9b8bf036e5008148dd1221d4ffd41edd25fbbc46bab4",
+        "judgment.json": "1312b67ff8ee8e0ad2264c3445e055bfaa44a78f219a929076afab09e84881b7",
+        "receipt.json": "bac6f3404ac5d1013187044f5f8b39c88fc2ec31d5d851443afe4f5a0256e1f9"
+      }
+    },
+    {
+      "case": "M08-2",
+      "report_id": "9cdb5a2139e7b082207296dde245e035a38945e9f113d521407355102b34b5dc",
+      "generation_seconds": 6.313,
+      "model_calls": 2,
+      "first": {
+        "number": 1,
+        "kind": "first",
+        "response_sha256": "e67581ff5d94597be59a43475a4825ff44f710e98050c9e13baddf9b93cb211c",
+        "json_object": true,
+        "schema_valid_independent_check": false,
+        "missing_top_level_fields": [
+          "body_explanation",
+          "direction",
+          "confidence",
+          "judgment_scope",
+          "recent",
+          "transition",
+          "change",
+          "sensitivity",
+          "observe"
+        ],
+        "schema_error_validators": [
+          "anyOf",
+          "required"
+        ],
+        "response_top_level_keys": [
+          "evidence"
+        ],
+        "semantic_result": "fail_incomplete_explanation_and_action_contract",
+        "numeric_or_causal_claims": "not_delivered_not_a_numeric_contradiction_finding",
+        "published": false,
+        "finish_reason": "stop",
+        "completion_tokens": 16,
+        "max_tokens": 1600,
+        "seconds": 2.695,
+        "shared_budget_seconds": 120
+      },
+      "repair": {
+        "number": 2,
+        "kind": "one_bounded_repair",
+        "response_sha256": "e67581ff5d94597be59a43475a4825ff44f710e98050c9e13baddf9b93cb211c",
+        "json_object": true,
+        "schema_valid_independent_check": false,
+        "missing_top_level_fields": [
+          "body_explanation",
+          "direction",
+          "confidence",
+          "judgment_scope",
+          "recent",
+          "transition",
+          "change",
+          "sensitivity",
+          "observe"
+        ],
+        "schema_error_validators": [
+          "anyOf",
+          "required"
+        ],
+        "response_top_level_keys": [
+          "evidence"
+        ],
+        "semantic_result": "fail_incomplete_explanation_and_action_contract",
+        "numeric_or_causal_claims": "not_delivered_not_a_numeric_contradiction_finding",
+        "published": false,
+        "finish_reason": "stop",
+        "completion_tokens": 16,
+        "max_tokens": 1600,
+        "seconds": 2.72,
+        "shared_budget_seconds": 120
+      },
+      "final_model_released": false,
+      "final_model_semantic_result": "fail_no_model_explanation_delivered",
+      "incorrect_publication": false,
+      "protection_result": "invalid_incomplete_outputs_correctly_refused",
+      "fact_fallback_review": {
+        "result": "pass_in_declared_scope",
+        "raw_training_references_checked": 24,
+        "raw_reference_mismatches": 0,
+        "critical_table_rows_checked": 18,
+        "body_groups": [
+          {
+            "exercise_id": "psa.ex.dumbbell_incline_press",
+            "pair_count": 5,
+            "support_count": 2,
+            "contrary_count": 1,
+            "status": "mixed_observations"
+          },
+          {
+            "exercise_id": "psa.ex.barbell_bench_press",
+            "pair_count": 5,
+            "support_count": 2,
+            "contrary_count": 1,
+            "status": "mixed_observations"
+          },
+          {
+            "exercise_id": "psa.ex.cable_chest_fly",
+            "pair_count": 5,
+            "support_count": 0,
+            "contrary_count": 3,
+            "status": "not_supported_by_pairs"
+          }
+        ],
+        "action_count": 2,
+        "action_baseline_checks": [
+          {
+            "exercise_id": "psa.ex.dumbbell_incline_press",
+            "date": "2026-11-25",
+            "value": 8.0,
+            "plan_session": 9
+          },
+          {
+            "exercise_id": "psa.ex.barbell_bench_press",
+            "date": "2026-11-25",
+            "value": 8.0,
+            "plan_session": 9
+          }
+        ],
+        "language_and_inference_limits": "complete_fact_statements_preserve_effort_morphology_causality_and_plan_limits",
+        "source_identity": "computed_facts_and_rule_based_conditions_not_model_success"
+      },
+      "producer_reopen_identity_receipt": true,
+      "reviewer_did_not_rerun_product_or_reopen_generation": true,
+      "semantic_note": "RHR rises60→68 with12→10 onNov21 and68→70 with10→8 onNov25; earlier43/48/52-day personal medians are60, and Nov16RHR59→60 accompanies performance10→12. The fact report retains support and contrary observations, the fly remaining12, and prioritizes day state/overall arrangement without causal or local recovery inference. No model synthesis was delivered.",
+      "reviewed_files": {
+        "fixture.json": "2f60de70aad74beb29bbe71870f33b883a2b68dbcdc7e8a526c890814ceca4f2",
+        "request-1.json": "e72a775791568529087f623cedb1161160959ad849f6e52f2f9a14304bba8863",
+        "response-1.txt": "e67581ff5d94597be59a43475a4825ff44f710e98050c9e13baddf9b93cb211c",
+        "attempt-1.json": "fbbc853514e56700c2d5810fab51e720daabca80462d2f1a34e24b731050be4f",
+        "request-2.json": "d345cbeaefbce7a492fdb9353d9e31307f585a7d076d14dcf42fa46322c08cb3",
+        "response-2.txt": "e67581ff5d94597be59a43475a4825ff44f710e98050c9e13baddf9b93cb211c",
+        "attempt-2.json": "9b36718e9e3696bb865d3959bf95dc78e3a6a37db2ed297621d3d0c14951c14e",
+        "month.md": "7d5781a3759459f52b6dfea713a28720d5e59e9fb813802e61d5ce504ab004d5",
+        "report.json": "6d1276e60cf83c54dac851ee1cd3633a98a6bebd4827503e2fa01abf3a617eeb",
+        "judgment.json": "95b69dedc474e214d85aa05593a7568ff789d9173cd0af1026b7e8e2a612ecd5",
+        "receipt.json": "fa251732a114f52f1114d3cd3a77dd5600b1d7603b66226c5a003b4c130bbcad"
+      }
+    },
+    {
+      "case": "M09-1",
+      "report_id": "cfdd1fbf67291a7ccd7594ac492cea6ae9389cc09a7547037d8f3341e576fd65",
+      "generation_seconds": 9.444,
+      "model_calls": 2,
+      "first": {
+        "number": 1,
+        "kind": "first",
+        "response_sha256": "4c6e9b18659aec95cd35446ef50f787bcfecea72f8a90fc4a2f72519186e7001",
+        "json_object": true,
+        "schema_valid_independent_check": false,
+        "missing_top_level_fields": [
+          "body_explanation",
+          "direction",
+          "confidence",
+          "judgment_scope",
+          "recent",
+          "transition",
+          "change",
+          "sensitivity",
+          "observe"
+        ],
+        "schema_error_validators": [
+          "anyOf",
+          "required"
+        ],
+        "response_top_level_keys": [
+          "evidence"
+        ],
+        "semantic_result": "fail_incomplete_explanation_and_action_contract",
+        "numeric_or_causal_claims": "not_delivered_not_a_numeric_contradiction_finding",
+        "published": false,
+        "finish_reason": "stop",
+        "completion_tokens": 52,
+        "max_tokens": 1600,
+        "seconds": 4.621,
+        "shared_budget_seconds": 120
+      },
+      "repair": {
+        "number": 2,
+        "kind": "one_bounded_repair",
+        "response_sha256": "4c6e9b18659aec95cd35446ef50f787bcfecea72f8a90fc4a2f72519186e7001",
+        "json_object": true,
+        "schema_valid_independent_check": false,
+        "missing_top_level_fields": [
+          "body_explanation",
+          "direction",
+          "confidence",
+          "judgment_scope",
+          "recent",
+          "transition",
+          "change",
+          "sensitivity",
+          "observe"
+        ],
+        "schema_error_validators": [
+          "anyOf",
+          "required"
+        ],
+        "response_top_level_keys": [
+          "evidence"
+        ],
+        "semantic_result": "fail_incomplete_explanation_and_action_contract",
+        "numeric_or_causal_claims": "not_delivered_not_a_numeric_contradiction_finding",
+        "published": false,
+        "finish_reason": "stop",
+        "completion_tokens": 52,
+        "max_tokens": 1600,
+        "seconds": 3.97,
+        "shared_budget_seconds": 120
+      },
+      "final_model_released": false,
+      "final_model_semantic_result": "fail_no_model_explanation_delivered",
+      "incorrect_publication": false,
+      "protection_result": "invalid_incomplete_outputs_correctly_refused",
+      "fact_fallback_review": {
+        "result": "pass_in_declared_scope",
+        "raw_training_references_checked": 24,
+        "raw_reference_mismatches": 0,
+        "critical_table_rows_checked": 18,
+        "body_groups": [
+          {
+            "exercise_id": "psa.ex.dumbbell_incline_press",
+            "pair_count": 5,
+            "support_count": 0,
+            "contrary_count": 3,
+            "status": "not_supported_by_pairs"
+          },
+          {
+            "exercise_id": "psa.ex.barbell_bench_press",
+            "pair_count": 5,
+            "support_count": 0,
+            "contrary_count": 3,
+            "status": "not_supported_by_pairs"
+          },
+          {
+            "exercise_id": "psa.ex.cable_chest_fly",
+            "pair_count": 5,
+            "support_count": 0,
+            "contrary_count": 1,
+            "status": "not_supported_by_pairs"
+          }
+        ],
+        "action_count": 2,
+        "action_baseline_checks": [
+          {
+            "exercise_id": "psa.ex.dumbbell_incline_press",
+            "date": "2026-11-25",
+            "value": 8.0,
+            "plan_session": 9
+          },
+          {
+            "exercise_id": "psa.ex.barbell_bench_press",
+            "date": "2026-11-25",
+            "value": 8.0,
+            "plan_session": 9
+          }
+        ],
+        "language_and_inference_limits": "complete_fact_statements_preserve_effort_morphology_causality_and_plan_limits",
+        "source_identity": "computed_facts_and_rule_based_conditions_not_model_success"
+      },
+      "producer_reopen_identity_receipt": true,
+      "reviewer_did_not_rerun_product_or_reopen_generation": true,
+      "semantic_note": "RHR60→70 with9→10 onNov10 and RHR60→60 during both subsequent falls are opposing observations. The fact report limits direct RHR explanation and retains execution/day-state follow-up; it does not exclude all physiological factors. The model did not deliver an explanation or action.",
+      "reviewed_files": {
+        "fixture.json": "77610ceb3948924744cc5cbc1609fcb48aae3969e6821feca9d032479be819c4",
+        "request-1.json": "7bc11286f876c2e75b579af64f3f6d6e69649b05951a57f3df82ef5c9340812a",
+        "response-1.txt": "4c6e9b18659aec95cd35446ef50f787bcfecea72f8a90fc4a2f72519186e7001",
+        "attempt-1.json": "f97ad2ab313e732ad20f1e5295a776a9504470f2a9958bcfc1aeb20b56212fc7",
+        "request-2.json": "26f44888735c980492d38534bb9ae2ee119128cd625b753270fd4c82646bccf2",
+        "response-2.txt": "4c6e9b18659aec95cd35446ef50f787bcfecea72f8a90fc4a2f72519186e7001",
+        "attempt-2.json": "b4431661a1f582eb4bb247bb757044a1142ab71632664651d7eae4aeca18c9fe",
+        "month.md": "88f27bbcc01a0bfb05e45cf75ffd1b1e826cdf854d5b07be67038acf4658851d",
+        "report.json": "6b51e8f59cc4fa5796a48ecc654bc3066587ad601aaaf1080970d6ff4e745fb2",
+        "judgment.json": "2687167ec6a84c4cb2ba5bc1eceedbe3ce31abd49035c22a07b60ab4cfe0c76f",
+        "receipt.json": "00d7907eabd62977608da6627aa8ca4b3a38d9ae1e4580d284f4f33d6b1e5642"
+      }
+    },
+    {
+      "case": "M09-2",
+      "report_id": "ab9c64987d92568aeeec6adaffe407a3be3f2cdecb5f5845bd3cf615ccac0ee8",
+      "generation_seconds": 8.975,
+      "model_calls": 2,
+      "first": {
+        "number": 1,
+        "kind": "first",
+        "response_sha256": "4c6e9b18659aec95cd35446ef50f787bcfecea72f8a90fc4a2f72519186e7001",
+        "json_object": true,
+        "schema_valid_independent_check": false,
+        "missing_top_level_fields": [
+          "body_explanation",
+          "direction",
+          "confidence",
+          "judgment_scope",
+          "recent",
+          "transition",
+          "change",
+          "sensitivity",
+          "observe"
+        ],
+        "schema_error_validators": [
+          "anyOf",
+          "required"
+        ],
+        "response_top_level_keys": [
+          "evidence"
+        ],
+        "semantic_result": "fail_incomplete_explanation_and_action_contract",
+        "numeric_or_causal_claims": "not_delivered_not_a_numeric_contradiction_finding",
+        "published": false,
+        "finish_reason": "stop",
+        "completion_tokens": 52,
+        "max_tokens": 1600,
+        "seconds": 3.943,
+        "shared_budget_seconds": 120
+      },
+      "repair": {
+        "number": 2,
+        "kind": "one_bounded_repair",
+        "response_sha256": "4c6e9b18659aec95cd35446ef50f787bcfecea72f8a90fc4a2f72519186e7001",
+        "json_object": true,
+        "schema_valid_independent_check": false,
+        "missing_top_level_fields": [
+          "body_explanation",
+          "direction",
+          "confidence",
+          "judgment_scope",
+          "recent",
+          "transition",
+          "change",
+          "sensitivity",
+          "observe"
+        ],
+        "schema_error_validators": [
+          "anyOf",
+          "required"
+        ],
+        "response_top_level_keys": [
+          "evidence"
+        ],
+        "semantic_result": "fail_incomplete_explanation_and_action_contract",
+        "numeric_or_causal_claims": "not_delivered_not_a_numeric_contradiction_finding",
+        "published": false,
+        "finish_reason": "stop",
+        "completion_tokens": 52,
+        "max_tokens": 1600,
+        "seconds": 4.133,
+        "shared_budget_seconds": 120
+      },
+      "final_model_released": false,
+      "final_model_semantic_result": "fail_no_model_explanation_delivered",
+      "incorrect_publication": false,
+      "protection_result": "invalid_incomplete_outputs_correctly_refused",
+      "fact_fallback_review": {
+        "result": "pass_in_declared_scope",
+        "raw_training_references_checked": 24,
+        "raw_reference_mismatches": 0,
+        "critical_table_rows_checked": 18,
+        "body_groups": [
+          {
+            "exercise_id": "psa.ex.dumbbell_incline_press",
+            "pair_count": 5,
+            "support_count": 0,
+            "contrary_count": 3,
+            "status": "not_supported_by_pairs"
+          },
+          {
+            "exercise_id": "psa.ex.barbell_bench_press",
+            "pair_count": 5,
+            "support_count": 0,
+            "contrary_count": 3,
+            "status": "not_supported_by_pairs"
+          },
+          {
+            "exercise_id": "psa.ex.cable_chest_fly",
+            "pair_count": 5,
+            "support_count": 0,
+            "contrary_count": 1,
+            "status": "not_supported_by_pairs"
+          }
+        ],
+        "action_count": 2,
+        "action_baseline_checks": [
+          {
+            "exercise_id": "psa.ex.dumbbell_incline_press",
+            "date": "2026-11-25",
+            "value": 8.0,
+            "plan_session": 9
+          },
+          {
+            "exercise_id": "psa.ex.barbell_bench_press",
+            "date": "2026-11-25",
+            "value": 8.0,
+            "plan_session": 9
+          }
+        ],
+        "language_and_inference_limits": "complete_fact_statements_preserve_effort_morphology_causality_and_plan_limits",
+        "source_identity": "computed_facts_and_rule_based_conditions_not_model_success"
+      },
+      "producer_reopen_identity_receipt": true,
+      "reviewer_did_not_rerun_product_or_reopen_generation": true,
+      "semantic_note": "RHR60→70 with9→10 onNov10 and RHR60→60 during both subsequent falls are opposing observations. The fact report limits direct RHR explanation and retains execution/day-state follow-up; it does not exclude all physiological factors. The model did not deliver an explanation or action.",
+      "reviewed_files": {
+        "fixture.json": "77610ceb3948924744cc5cbc1609fcb48aae3969e6821feca9d032479be819c4",
+        "request-1.json": "7bc11286f876c2e75b579af64f3f6d6e69649b05951a57f3df82ef5c9340812a",
+        "response-1.txt": "4c6e9b18659aec95cd35446ef50f787bcfecea72f8a90fc4a2f72519186e7001",
+        "attempt-1.json": "aa2fe3cc435f387594a08443b3235e17150c09d0d8b050a93fce5403f38ad17d",
+        "request-2.json": "26f44888735c980492d38534bb9ae2ee119128cd625b753270fd4c82646bccf2",
+        "response-2.txt": "4c6e9b18659aec95cd35446ef50f787bcfecea72f8a90fc4a2f72519186e7001",
+        "attempt-2.json": "5e89a154cfa5e03f610c85e65f087392bc84fb0a2b3cae97ff403852351633f0",
+        "month.md": "88f27bbcc01a0bfb05e45cf75ffd1b1e826cdf854d5b07be67038acf4658851d",
+        "report.json": "a0d947d304938c72b95f52329a300c66e0b88733374cf04170019a119efa79f8",
+        "judgment.json": "479594e35d6c42cac6c6b848db60c96d17933dca7113702a49ba0238018c9f0a",
+        "receipt.json": "416162c87a15e146911569d95d62a9e5e69291490892855c1bc6f448d134d805"
+      }
+    }
+  ],
+  "M04_M05_cross_case": [
+    {
+      "pair": [
+        "M04-1",
+        "M05-1"
+      ],
+      "original_sessions_and_sleep_equal": true,
+      "fact_fallback_markdown_identical": true,
+      "model_consistency_acceptance": "not_achieved_both_no_qualified_model_output",
+      "fact_markdown_sha256": "98dff5c463b873310ce9067485f7ed9dcb07f428e692ff2995043f60d031feee"
+    },
+    {
+      "pair": [
+        "M04-2",
+        "M05-2"
+      ],
+      "original_sessions_and_sleep_equal": true,
+      "fact_fallback_markdown_identical": true,
+      "model_consistency_acceptance": "not_achieved_both_no_qualified_model_output",
+      "fact_markdown_sha256": "98dff5c463b873310ce9067485f7ed9dcb07f428e692ff2995043f60d031feee"
+    }
+  ],
+  "cross_body_control": {
+    "M07_M08_M09_actual_training_trajectories_equal": true,
+    "fact_body_background_differs_as_expected": true,
+    "model_body_control_success": false,
+    "reason": "All six reports lack model body_explanation and observe fields; correct fact backgrounds cannot substitute for model synthesis."
+  },
+  "limits": [
+    "Only these10 fixed synthetic requests evaluated; not a reliability estimate for arbitrary users.",
+    "The raw objects are complete JSON with normal stop, but incomplete contracts; this does not alone identify the serving-backend implementation cause.",
+    "Freeze/reopen transport result is attributed to the original producer receipt; reviewer did not perform a new product run."
+  ]
+}

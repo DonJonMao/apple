@@ -1,0 +1,87 @@
+{
+  "kind": "synthetic_software_verification_and_implementation_review",
+  "base_head": "b1eef16c693c3db5798f3811283c50a9e8932d53",
+  "scope": [
+    "src/healthzip/science/semantics.py",
+    "src/healthzip/science/strength.py",
+    "src/healthzip/science/engine.py",
+    "src/healthzip/analytics/sleep_strength.py",
+    "tests/science/test_strength_identity_reuse.py",
+    "tests/science/test_sleep_strength_episode_reuse.py"
+  ],
+  "source_sha256": {
+    "src/healthzip/science/semantics.py": "45ed7e2b0901b8a244cb0fe039de5a7c65f051780f8e0df17983322cd71230c6",
+    "src/healthzip/science/strength.py": "1688ddf64a19be2e098ff79b2b532b084fff9d6a29cf9ce2ff8477475ba807d1",
+    "src/healthzip/science/engine.py": "7b50550fca62cea5121bc263615588446bbaa2be1f57b1d005d9477fb4d733e5",
+    "src/healthzip/analytics/sleep_strength.py": "882feb215ae02ac6c20c70c64207a96763e888383fc680d66e5c1986224b62cd",
+    "tests/science/test_strength_identity_reuse.py": "2591689702db0e7eb3e360e940a2a588dd8d55d67aae1a1cb6965afd3b544515",
+    "tests/science/test_sleep_strength_episode_reuse.py": "e6b51a12f59c6937a312ca93df6bcbc8a548d7705cb5a47d3925550c135de43d"
+  },
+  "implementation": {
+    "identities": "Request-local metadata keyed by kind and id(row), retaining the same row as a strong reference; only explicit normalized internal paths use the memo.",
+    "selection": "Nomination, declaration timing, visibility, first-position inventory and conflicts still run in each context. Derived series reuse only metadata, with fresh selection/preparation maps.",
+    "metadata_isolation": "Copied task protocols, outcome reason lists and unexpected nested legacy fields prevent returned metadata from poisoning subsequent hits.",
+    "sleep": "Single-build exact-start matching and episode-end parsing reuse preserve episode order and the original (started - 24 elapsed hours, started] positive-value predicate. Parsing stays lazy and in original failure order. Main/nap/precision eligibility and reference deep copies are unchanged."
+  },
+  "verification": [
+    {
+      "receipt": "pytest-strength-identities-01.xml",
+      "passed": 10,
+      "failed": 0,
+      "seconds": 1.7
+    },
+    {
+      "receipt": "pytest-strength-identities-02.xml",
+      "passed": 266,
+      "failed": 0,
+      "seconds": 4.14
+    },
+    {
+      "receipt": "pytest-sleep-episodes-01.xml",
+      "passed": 6,
+      "failed": 1,
+      "seconds": 1.55,
+      "failure": "New no-eligible-point test fixture lacked the pre-existing required series_id and other series header fields. Original failure retained. Fixture completed without changing production behavior."
+    },
+    {
+      "receipt": "pytest-sleep-episodes-02.xml",
+      "passed": 46,
+      "failed": 0,
+      "seconds": 23.69
+    },
+    {
+      "receipt": "pytest-identity-sleep-final-01.xml",
+      "passed": 313,
+      "failed": 0,
+      "seconds": 28.61,
+      "checks": "30 STR public executions, all-metric/task aggregate comparison, identity dimensions and mutation isolation, reference-context changes, exact time boundaries/offsets, malformed input failure order, independent original sleep-loop full-result equality and report integrations."
+    }
+  ],
+  "ruff": {
+    "scope": [
+      "src/healthzip/science/semantics.py",
+      "src/healthzip/science/strength.py",
+      "src/healthzip/science/engine.py",
+      "src/healthzip/analytics/sleep_strength.py",
+      "tests/science/test_strength_identity_reuse.py",
+      "tests/science/test_sleep_strength_episode_reuse.py"
+    ],
+    "exit_code": 0
+  },
+  "git_diff_check": {
+    "scope": [
+      "src/healthzip/science/semantics.py",
+      "src/healthzip/science/strength.py",
+      "src/healthzip/science/engine.py",
+      "src/healthzip/analytics/sleep_strength.py",
+      "tests/science/test_strength_identity_reuse.py",
+      "tests/science/test_sleep_strength_episode_reuse.py"
+    ],
+    "exit_code": 0
+  },
+  "performance_status": "Not measured by this batch. Existing cProfile costs are diagnostic only; parent owns new cold-worker measurements and complete multi/Markdown/data/ledger equality.",
+  "external_model_calls": 0,
+  "browser_or_worker_or_profile_runs": 0,
+  "full_repository_tests_run": false,
+  "frozen": true
+}

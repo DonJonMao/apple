@@ -1,0 +1,21 @@
+{
+  "version": "monthly-v3-probe-formal4-budget-2",
+  "authorization_source": "explicit_user_instruction",
+  "scope": "probe_only",
+  "probe_case": "M01",
+  "response_format": "selection",
+  "prompt_version": "muscle-training-judgment-prompt-2.7.1",
+  "ai_contract_sha256": "aacf92d5e5e68cfd8626e05ce40ddcd54ed0be9b8d5d1fbb910317892b96198f",
+  "additional_report_requests": 1,
+  "maximum_additional_calls": 2,
+  "report_model_seconds": 120,
+  "maximum_additional_repairs_per_report": 1,
+  "user_instruction": "仅授权 1 份探测，最多 2 次调用",
+  "question": "v3 第十七 B 节的原两轮及你追加的 18 份预算均已用尽，第三轮交付为 0/18。新 Prompt 2.7.1 已通过离线检查，当前代码已推送且 3789 项回归通过，但仍缺真实服务验证。是否追加：先做 1 份兼容性探测，完整结构、引用、发布校验和独立语义审核均通过后，才以同一源码/配置跑完整 18 份；探测失败即停？全部仅合成数据、原本机端点，每份共用 120 秒且最多修复一次，总计最多 19 份、38 次调用。",
+  "question_item_id": "[\"request_user_input_async\",\"call_85011a747b1a44d3b48eec60943109cd\",0]",
+  "recorded_at": "2026-12-11T09:42:41.706783+00:00",
+  "code_commit_at_authorization": "e9d7bbe6ac781f163ff5e55692e902f263e9f7a5",
+  "synthetic_only": true,
+  "formal4_authorized": false,
+  "permission_created_by_receipt_itself": false
+}

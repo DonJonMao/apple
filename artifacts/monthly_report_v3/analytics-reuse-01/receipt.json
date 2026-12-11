@@ -1,0 +1,136 @@
+{
+  "synthetic_only": true,
+  "identity": "request_local_event_row_decode_and_question_workbench_software_review_not_latency_acceptance",
+  "recorded_at": "2026-12-11T08:08:38.864248+00:00",
+  "base_head": "7ba6db21de15016ecf1d0dfdb2999abb2b9eedc8",
+  "implementation_identity": "uncommitted_candidate_exact_owned_file_hashes; final commit and complete test mapping owned by parent",
+  "files_sha256": {
+    "src/healthzip/training/service.py": "ed199a772dc7a5f7dd6fa7eac6191416853ba7dd2635c532a9584a33b0e90560",
+    "src/healthzip/workflows/reports.py": "23a20f64f84c40f1a4d64460cdd796d0b9aa6300930ab25576853573050e5151",
+    "src/healthzip/workflows/period_report.py": "32b8dddb86377cac4d52990aa9fcdda494af156504093ffb11d471cc250486df",
+    "tests/training/test_report_event_row_reuse.py": "5e21d4a9af27042e23fd84496982f8f873c7d73327e229411833c28aea428249",
+    "tests/knowledge/test_report_question_source_scope.py": "a1cae6862e57dc16cf80b7fdd1b41d799126400b091c9f36214625eb490cebb7"
+  },
+  "period_report_ownership": "Only source-question scope call block changed; concurrent JsonInspection changes are outside this patch ownership",
+  "changes": [
+    "Share a lazy library context across period questions and the appended sleep question, with file-inode replacement detection and per-call existing authority checks",
+    "Memoize pure event decoding by complete selected scalar row, user and projection mode within one repo-scoped report; keep whole-query cache separate and disable it inside explicit transactions",
+    "Include same-connection total_changes and other-connection data_version in whole-query cache identity",
+    "Preserve default isolated returned objects; only pre-existing explicitly read-only private consumers share cached graphs"
+  ],
+  "checks": {
+    "new_tests_first_run": {
+      "passed": 21,
+      "failed": 1,
+      "receipt": ".local/monthly-report-v3/pytest-event-source-reuse-01.xml",
+      "failure": "External test SQLite connection lacked the existing healthzip_instant_us expression-index function; registered official history functions, original assertions retained"
+    },
+    "new_and_adjacent_final_run": {
+      "passed": 76,
+      "failed": 0,
+      "seconds": 17.21,
+      "receipt": ".local/monthly-report-v3/pytest-event-source-reuse-02.xml"
+    },
+    "ruff": {
+      "exit": 0,
+      "scope": [
+        "src/healthzip/training/service.py",
+        "src/healthzip/workflows/reports.py",
+        "src/healthzip/workflows/period_report.py",
+        "tests/training/test_report_event_row_reuse.py",
+        "tests/knowledge/test_report_question_source_scope.py"
+      ]
+    },
+    "git_diff_check": {
+      "exit": 0,
+      "scope": [
+        "src/healthzip/training/service.py",
+        "src/healthzip/workflows/reports.py",
+        "src/healthzip/workflows/period_report.py",
+        "tests/training/test_report_event_row_reuse.py",
+        "tests/knowledge/test_report_question_source_scope.py"
+      ]
+    }
+  },
+  "actual_test_properties": {
+    "cross_window_decode_reuse_tx_False_readonly_False": {
+      "two_uncached_query_rows": 6,
+      "actual_unique_row_decodes": 4,
+      "full_values_equal": true
+    },
+    "cross_window_decode_reuse_tx_False_readonly_True": {
+      "two_uncached_query_rows": 6,
+      "actual_unique_row_decodes": 4,
+      "full_values_equal": true
+    },
+    "cross_window_decode_reuse_tx_True_readonly_False": {
+      "two_uncached_query_rows": 6,
+      "actual_unique_row_decodes": 4,
+      "full_values_equal": true
+    },
+    "cross_window_decode_reuse_tx_True_readonly_True": {
+      "two_uncached_query_rows": 6,
+      "actual_unique_row_decodes": 4,
+      "full_values_equal": true
+    },
+    "report_source_scope_counts": {
+      "separate_workbenches": 2,
+      "shared_workbenches": 1,
+      "separate_tally_scans": 2,
+      "shared_tally_scans": 1,
+      "retrieval_audits_preserved": 2
+    },
+    "actual_assemble_source_scope": {
+      "source_scope_workbenches": 1,
+      "tally_scans": 1,
+      "actual_frozen_report_generated": true
+    },
+    "event_reuse_counts_legacy_False": {
+      "legacy_boundary_fallback": false,
+      "before": {
+        "decoded_rows": 5,
+        "json_values": 4,
+        "selects": 5
+      },
+      "after": {
+        "decoded_rows": 1,
+        "json_values": 0,
+        "selects": 2
+      }
+    },
+    "event_reuse_counts_legacy_True": {
+      "legacy_boundary_fallback": true,
+      "before": {
+        "decoded_rows": 5,
+        "json_values": 4,
+        "selects": 6
+      },
+      "after": {
+        "decoded_rows": 5,
+        "json_values": 4,
+        "selects": 4
+      }
+    }
+  },
+  "verified_boundaries": [
+    "normal and explicit-transaction cross-window row cache hits with full output equality",
+    "default-return nested mutation isolation across query windows",
+    "same-connection and other-connection raw edits to the same event ID",
+    "savepoint rollback with unchanged total_changes",
+    "cutoff microseconds and half-open window membership",
+    "full/replay/summary projection separation",
+    "user and repo/workspace isolation and scope exit",
+    "conflict resolution, session tombstone and undo historical equality",
+    "same-connection and other-connection claim or source-rights revocation between question producers",
+    "atomic source database inode replacement",
+    "separate knowledge roots, exceptional scope exit, missing and failed library statuses",
+    "actual frozen report assembly with one open question-source scope and one excluded tally scan"
+  ],
+  "model_generation_requests": 0,
+  "standalone_product_worker_runs": 0,
+  "browser_runs": 0,
+  "new_profile_runs": 0,
+  "latency_acceptance_claim": false,
+  "target_15_second_budget_proven": false,
+  "source_frozen_for_parent_measurement": true
+}

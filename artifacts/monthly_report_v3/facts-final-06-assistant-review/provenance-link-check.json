@@ -1,0 +1,540 @@
+{
+  "synthetic_only": true,
+  "identity": "independent_plain_sleep_revision_provenance_link_check_not_semantic_data_change",
+  "source_run": "facts-final-06",
+  "code_commit_at_generation": "b1eef16c693c3db5798f3811283c50a9e8932d53",
+  "source_tree_sha256_at_generation": "9ad5fa6b648a1990595342fb982543e7e511c493553031eb242ad353346a4097",
+  "reviewer": "/root/formal03_review_body",
+  "canonical_hash_definition": "sha256(stdlib json.dumps(row,sort_keys=True,ensure_ascii=False,default=str,allow_nan=False).encode()); read from frozen b1eef16 contracts.py without invoking product code",
+  "point_revision_pairs": 144,
+  "individual_rehashes": 288,
+  "unique_sleep_source_rows_across_cases": 48,
+  "cause": "Fresh independent imports have new created_at metadata in otherwise equal original rows. Canonical row hashes therefore change; this does not change sleep duration, event time, visibility time, protocol or training facts. Every changed descriptive-fact revision path is retained in byte-comparison.json.",
+  "checks": [
+    {
+      "case": "M01-1",
+      "unique_source_rows": 8,
+      "source_rows": [
+        {
+          "record_ref": "health_sample:1",
+          "source_record_id": "v3-synthetic-sleep-exporter:sleep-2026-10-19",
+          "same_original_values_source_protocol_and_visible_time": true,
+          "only_raw_row_difference": "created_at",
+          "before_created_at": "2026-12-11T05:02:07.949152+00:00",
+          "after_created_at": "2026-12-11T08:49:02.221934+00:00",
+          "before_plain_row_canonical_sha256": "ea5a8298be0fe86eb0a327e8376992687b87e707bcdec053174bd3eb5c10c561",
+          "after_plain_row_canonical_sha256": "da8d23765b5ce1685f4a8d1e78deeec6bb5ae3103ae80349953c11539c8b60ae"
+        },
+        {
+          "record_ref": "health_sample:2",
+          "source_record_id": "v3-synthetic-sleep-exporter:sleep-2026-10-26",
+          "same_original_values_source_protocol_and_visible_time": true,
+          "only_raw_row_difference": "created_at",
+          "before_created_at": "2026-12-11T05:02:08.079921+00:00",
+          "after_created_at": "2026-12-11T08:49:02.263705+00:00",
+          "before_plain_row_canonical_sha256": "bcbdb1b8b743c4be31f55b33351f775f41b55749b1d2a7e026aa29bac10440ff",
+          "after_plain_row_canonical_sha256": "26c377cc4f82d9eab50de2f7bcd963b1f694839532b8522c0d1e57f49839b8c8"
+        },
+        {
+          "record_ref": "health_sample:3",
+          "source_record_id": "v3-synthetic-sleep-exporter:sleep-2026-11-01",
+          "same_original_values_source_protocol_and_visible_time": true,
+          "only_raw_row_difference": "created_at",
+          "before_created_at": "2026-12-11T05:02:08.129441+00:00",
+          "after_created_at": "2026-12-11T08:49:02.303446+00:00",
+          "before_plain_row_canonical_sha256": "8eadf42b8c0980290e6fb13a40f4a84468a124ad2fbc000a77e29733915b4972",
+          "after_plain_row_canonical_sha256": "c3b97aad133dd02fee2b4e2758345de4e947decf9ceeac0b1ba0e39578a650f8"
+        },
+        {
+          "record_ref": "health_sample:4",
+          "source_record_id": "v3-synthetic-sleep-exporter:sleep-2026-11-05",
+          "same_original_values_source_protocol_and_visible_time": true,
+          "only_raw_row_difference": "created_at",
+          "before_created_at": "2026-12-11T05:02:08.183403+00:00",
+          "after_created_at": "2026-12-11T08:49:02.347022+00:00",
+          "before_plain_row_canonical_sha256": "65bbd9ba2b2850571252250a75f1d3b65ee24108c9c2a9d84606183726dce893",
+          "after_plain_row_canonical_sha256": "06e9ff5c15551e4d4fbc786567bc6fd6875f879c397ef420706885b42ad4668d"
+        },
+        {
+          "record_ref": "health_sample:5",
+          "source_record_id": "v3-synthetic-sleep-exporter:sleep-2026-11-10",
+          "same_original_values_source_protocol_and_visible_time": true,
+          "only_raw_row_difference": "created_at",
+          "before_created_at": "2026-12-11T05:02:08.230562+00:00",
+          "after_created_at": "2026-12-11T08:49:02.386066+00:00",
+          "before_plain_row_canonical_sha256": "545d7662c5a141cb811f08cc96c95592b27e430147ab7d9317ef0a52349201a6",
+          "after_plain_row_canonical_sha256": "98a49a29dbd575116e0fda9cfd7b54644a5b31466dc01435c405b65b024440b5"
+        },
+        {
+          "record_ref": "health_sample:6",
+          "source_record_id": "v3-synthetic-sleep-exporter:sleep-2026-11-16",
+          "same_original_values_source_protocol_and_visible_time": true,
+          "only_raw_row_difference": "created_at",
+          "before_created_at": "2026-12-11T05:02:08.277721+00:00",
+          "after_created_at": "2026-12-11T08:49:02.425364+00:00",
+          "before_plain_row_canonical_sha256": "534e545c319b15357479ac42d10c024ae9a62b575228a0816825a2bf0068f8bf",
+          "after_plain_row_canonical_sha256": "f966f22f6b016708102c34a0d1fabd5d8b3fb5518847fcda31787069ea652002"
+        },
+        {
+          "record_ref": "health_sample:7",
+          "source_record_id": "v3-synthetic-sleep-exporter:sleep-2026-11-21",
+          "same_original_values_source_protocol_and_visible_time": true,
+          "only_raw_row_difference": "created_at",
+          "before_created_at": "2026-12-11T05:02:08.333658+00:00",
+          "after_created_at": "2026-12-11T08:49:02.472422+00:00",
+          "before_plain_row_canonical_sha256": "185fdfbceff92882b068e8f29e6bfe75a46f4e973b0362ea2e67b77eade4ccb7",
+          "after_plain_row_canonical_sha256": "f65efdb8910007408ad78e9a52875c00104b26ffc8f941276444b7f935160d11"
+        },
+        {
+          "record_ref": "health_sample:8",
+          "source_record_id": "v3-synthetic-sleep-exporter:sleep-2026-11-25",
+          "same_original_values_source_protocol_and_visible_time": true,
+          "only_raw_row_difference": "created_at",
+          "before_created_at": "2026-12-11T05:02:08.382350+00:00",
+          "after_created_at": "2026-12-11T08:49:02.512793+00:00",
+          "before_plain_row_canonical_sha256": "9702c590e347066a5fe07300e6304e193e1207ec6f038c632f02293970ea7d2b",
+          "after_plain_row_canonical_sha256": "d4a58dffb628128766f264baa6e39da32aa90f4af8cd98c4da2cc429c0603cfc"
+        }
+      ],
+      "point_revision_sha_pairs_recomputed": 24
+    },
+    {
+      "case": "M02-1",
+      "unique_source_rows": 8,
+      "source_rows": [
+        {
+          "record_ref": "health_sample:1",
+          "source_record_id": "v3-synthetic-sleep-exporter:sleep-2026-10-19",
+          "same_original_values_source_protocol_and_visible_time": true,
+          "only_raw_row_difference": "created_at",
+          "before_created_at": "2026-12-11T05:02:09.397157+00:00",
+          "after_created_at": "2026-12-11T08:49:03.480539+00:00",
+          "before_plain_row_canonical_sha256": "ecee69c35cbf212fd10eb93723a41ea4792f4f1f9cf1c4959418e97a433082d4",
+          "after_plain_row_canonical_sha256": "728177600421675bb23fda7c97441485d27f1d4d58e7dd953284bc1f42ac9e2b"
+        },
+        {
+          "record_ref": "health_sample:2",
+          "source_record_id": "v3-synthetic-sleep-exporter:sleep-2026-10-26",
+          "same_original_values_source_protocol_and_visible_time": true,
+          "only_raw_row_difference": "created_at",
+          "before_created_at": "2026-12-11T05:02:09.441607+00:00",
+          "after_created_at": "2026-12-11T08:49:03.520120+00:00",
+          "before_plain_row_canonical_sha256": "1c1378a2f5c2c3a04cf20edb6f1fffc5e08edb0c0355c8aaf82cbd19ad66669a",
+          "after_plain_row_canonical_sha256": "d712bdfd7fe750bb0ddea7c6b6926edf6ce4681e2de44206b7b30e7f98504381"
+        },
+        {
+          "record_ref": "health_sample:3",
+          "source_record_id": "v3-synthetic-sleep-exporter:sleep-2026-11-01",
+          "same_original_values_source_protocol_and_visible_time": true,
+          "only_raw_row_difference": "created_at",
+          "before_created_at": "2026-12-11T05:02:09.488950+00:00",
+          "after_created_at": "2026-12-11T08:49:03.559821+00:00",
+          "before_plain_row_canonical_sha256": "771aeede16603e6647eaa3b73d8aa5865fcd855a58e0e06563b123319b37d6a4",
+          "after_plain_row_canonical_sha256": "5c5700110e9a3c91da22744804492f5426b5e28876ad86963ab565d7f1e18987"
+        },
+        {
+          "record_ref": "health_sample:4",
+          "source_record_id": "v3-synthetic-sleep-exporter:sleep-2026-11-05",
+          "same_original_values_source_protocol_and_visible_time": true,
+          "only_raw_row_difference": "created_at",
+          "before_created_at": "2026-12-11T05:02:09.542439+00:00",
+          "after_created_at": "2026-12-11T08:49:03.603400+00:00",
+          "before_plain_row_canonical_sha256": "24d40ae09162527b4109e383d89249b0edda2e7b431d51ccc51d58ef6842949c",
+          "after_plain_row_canonical_sha256": "cb016ae6e559466846427df9acd57a43906fab437f5ac5e401cc7b021cd34dbd"
+        },
+        {
+          "record_ref": "health_sample:5",
+          "source_record_id": "v3-synthetic-sleep-exporter:sleep-2026-11-10",
+          "same_original_values_source_protocol_and_visible_time": true,
+          "only_raw_row_difference": "created_at",
+          "before_created_at": "2026-12-11T05:02:09.586943+00:00",
+          "after_created_at": "2026-12-11T08:49:03.642565+00:00",
+          "before_plain_row_canonical_sha256": "d69e8ba26fe8cb24d25c00ff2ee65a8e235dbdd665da7409b3ff9145c6d99291",
+          "after_plain_row_canonical_sha256": "b068d37fa164060d087fdcfa3994f2a2e42455a40a3d7ff826d854f63a52d542"
+        },
+        {
+          "record_ref": "health_sample:6",
+          "source_record_id": "v3-synthetic-sleep-exporter:sleep-2026-11-16",
+          "same_original_values_source_protocol_and_visible_time": true,
+          "only_raw_row_difference": "created_at",
+          "before_created_at": "2026-12-11T05:02:09.631707+00:00",
+          "after_created_at": "2026-12-11T08:49:03.682262+00:00",
+          "before_plain_row_canonical_sha256": "447a98906e48f7ef7e04ddc979fc5e8e5f9b988f420cf55020d31f8d0868e533",
+          "after_plain_row_canonical_sha256": "52c91224f3a0d4dbfd3eb621fa6e32fa19dd0166c41096ed47a429f384561045"
+        },
+        {
+          "record_ref": "health_sample:7",
+          "source_record_id": "v3-synthetic-sleep-exporter:sleep-2026-11-21",
+          "same_original_values_source_protocol_and_visible_time": true,
+          "only_raw_row_difference": "created_at",
+          "before_created_at": "2026-12-11T05:02:09.682051+00:00",
+          "after_created_at": "2026-12-11T08:49:03.724944+00:00",
+          "before_plain_row_canonical_sha256": "bb71d7e0da90e2e18853358e7bdac753c7ab2ce2578786b89d4a9da5c2d2c2d1",
+          "after_plain_row_canonical_sha256": "5676ca1ed62f785f7783a0792e863d9eb590abc7b311c02929370445110676c4"
+        },
+        {
+          "record_ref": "health_sample:8",
+          "source_record_id": "v3-synthetic-sleep-exporter:sleep-2026-11-25",
+          "same_original_values_source_protocol_and_visible_time": true,
+          "only_raw_row_difference": "created_at",
+          "before_created_at": "2026-12-11T05:02:09.726854+00:00",
+          "after_created_at": "2026-12-11T08:49:03.765355+00:00",
+          "before_plain_row_canonical_sha256": "9f8eb25ccd5f005030aac122f9b793aaab6fc7a150493c148a46a90df365bec1",
+          "after_plain_row_canonical_sha256": "825c0e723ff933ce34681af40565a96d9a6c2a0ca1e0a94ff4e9a87e3a29edc7"
+        }
+      ],
+      "point_revision_sha_pairs_recomputed": 24
+    },
+    {
+      "case": "M03-1",
+      "unique_source_rows": 8,
+      "source_rows": [
+        {
+          "record_ref": "health_sample:1",
+          "source_record_id": "v3-synthetic-sleep-exporter:sleep-2026-10-19",
+          "same_original_values_source_protocol_and_visible_time": true,
+          "only_raw_row_difference": "created_at",
+          "before_created_at": "2026-12-11T05:02:10.775866+00:00",
+          "after_created_at": "2026-12-11T08:49:04.680275+00:00",
+          "before_plain_row_canonical_sha256": "abc87940944c973a6d931593834ba5e12b0fee173d6d7a9193773c49e8e7c5bc",
+          "after_plain_row_canonical_sha256": "da3a9e520aa6439ee4a9f9c6cf2fe1a51195dc83dc30dfbece25ea93a1cbe545"
+        },
+        {
+          "record_ref": "health_sample:2",
+          "source_record_id": "v3-synthetic-sleep-exporter:sleep-2026-10-26",
+          "same_original_values_source_protocol_and_visible_time": true,
+          "only_raw_row_difference": "created_at",
+          "before_created_at": "2026-12-11T05:02:10.820731+00:00",
+          "after_created_at": "2026-12-11T08:49:04.720116+00:00",
+          "before_plain_row_canonical_sha256": "edc1a82e74414a67eb8aab025bd4952600d1a1039720ac494af73a05b0461db8",
+          "after_plain_row_canonical_sha256": "bba0b1a744493ca909917fae38ce12827b298aee5f7226362f1cfcd9d3797adc"
+        },
+        {
+          "record_ref": "health_sample:3",
+          "source_record_id": "v3-synthetic-sleep-exporter:sleep-2026-11-01",
+          "same_original_values_source_protocol_and_visible_time": true,
+          "only_raw_row_difference": "created_at",
+          "before_created_at": "2026-12-11T05:02:10.866392+00:00",
+          "after_created_at": "2026-12-11T08:49:04.760239+00:00",
+          "before_plain_row_canonical_sha256": "24759e999c428a65dfad48c1fee41523349cb3eeab4a8ed4acb1aeb3d8c5b36f",
+          "after_plain_row_canonical_sha256": "c27a0811bf435c3fb6f787f1dcaeaf5f934eef4817da5a5117111cc1f6b0e5f3"
+        },
+        {
+          "record_ref": "health_sample:4",
+          "source_record_id": "v3-synthetic-sleep-exporter:sleep-2026-11-05",
+          "same_original_values_source_protocol_and_visible_time": true,
+          "only_raw_row_difference": "created_at",
+          "before_created_at": "2026-12-11T05:02:10.917395+00:00",
+          "after_created_at": "2026-12-11T08:49:04.803978+00:00",
+          "before_plain_row_canonical_sha256": "8c0df6373a8a33736fdf6e08858ef73c8f24ed6ab1f4dfad41c233ce835ccd72",
+          "after_plain_row_canonical_sha256": "307b5deeea748f9468caf6c284f8d170dc9a0e5c2b9c3385578dc31b95b0ad9f"
+        },
+        {
+          "record_ref": "health_sample:5",
+          "source_record_id": "v3-synthetic-sleep-exporter:sleep-2026-11-10",
+          "same_original_values_source_protocol_and_visible_time": true,
+          "only_raw_row_difference": "created_at",
+          "before_created_at": "2026-12-11T05:02:10.960537+00:00",
+          "after_created_at": "2026-12-11T08:49:04.843519+00:00",
+          "before_plain_row_canonical_sha256": "1bbac82151c98febbd176f968222b31f2fb2d6b6c75c97b22ee8297dd5439acd",
+          "after_plain_row_canonical_sha256": "a1c1b99e92d0baefe1dc8074a1f530d6213c592b891f0fd4568328b5b747a091"
+        },
+        {
+          "record_ref": "health_sample:6",
+          "source_record_id": "v3-synthetic-sleep-exporter:sleep-2026-11-16",
+          "same_original_values_source_protocol_and_visible_time": true,
+          "only_raw_row_difference": "created_at",
+          "before_created_at": "2026-12-11T05:02:11.004368+00:00",
+          "after_created_at": "2026-12-11T08:49:04.883365+00:00",
+          "before_plain_row_canonical_sha256": "0bf5e1285bd5bbcd1606780bdf4e7adfd0c6c740a1aa9ad2c612c8a89469dd68",
+          "after_plain_row_canonical_sha256": "bc2822945eb8ac990522ee3f887443de3102ddd42b20b0baabff620b2e497e37"
+        },
+        {
+          "record_ref": "health_sample:7",
+          "source_record_id": "v3-synthetic-sleep-exporter:sleep-2026-11-21",
+          "same_original_values_source_protocol_and_visible_time": true,
+          "only_raw_row_difference": "created_at",
+          "before_created_at": "2026-12-11T05:02:11.053079+00:00",
+          "after_created_at": "2026-12-11T08:49:04.928236+00:00",
+          "before_plain_row_canonical_sha256": "64ec615a911256755d11c64bd296ebd2abf1b962902757dd0227cc23af2a4c3f",
+          "after_plain_row_canonical_sha256": "fe5993acef85d8cd07517b7e9223811fc27e2cc9deaef66dc286427866ebab65"
+        },
+        {
+          "record_ref": "health_sample:8",
+          "source_record_id": "v3-synthetic-sleep-exporter:sleep-2026-11-25",
+          "same_original_values_source_protocol_and_visible_time": true,
+          "only_raw_row_difference": "created_at",
+          "before_created_at": "2026-12-11T05:02:11.098243+00:00",
+          "after_created_at": "2026-12-11T08:49:04.969257+00:00",
+          "before_plain_row_canonical_sha256": "ece6325c400060fcae818f1cbeac3d62e6b840dcdb0d216033a55a86d60845b6",
+          "after_plain_row_canonical_sha256": "3cfdac11c3e8de9a37948b4f19b43c75bbd94f4f6aa42cb24fffecb8f2e83bcb"
+        }
+      ],
+      "point_revision_sha_pairs_recomputed": 24
+    },
+    {
+      "case": "M04-1",
+      "unique_source_rows": 8,
+      "source_rows": [
+        {
+          "record_ref": "health_sample:1",
+          "source_record_id": "v3-synthetic-sleep-exporter:sleep-2026-10-19",
+          "same_original_values_source_protocol_and_visible_time": true,
+          "only_raw_row_difference": "created_at",
+          "before_created_at": "2026-12-11T05:02:12.138027+00:00",
+          "after_created_at": "2026-12-11T08:49:05.904387+00:00",
+          "before_plain_row_canonical_sha256": "235440b05759cee00f3e978c216cfe0f066c11ef8dab5dc1e5e602ccd1c502e0",
+          "after_plain_row_canonical_sha256": "e29f4b481c72640377184fecb9c4786d97bac0be0edb104cd2eec57e5e95e825"
+        },
+        {
+          "record_ref": "health_sample:2",
+          "source_record_id": "v3-synthetic-sleep-exporter:sleep-2026-10-26",
+          "same_original_values_source_protocol_and_visible_time": true,
+          "only_raw_row_difference": "created_at",
+          "before_created_at": "2026-12-11T05:02:12.180055+00:00",
+          "after_created_at": "2026-12-11T08:49:05.944684+00:00",
+          "before_plain_row_canonical_sha256": "6676a4fd929883dbd3b9cd9bc897c258763cf4799a84bd104d693230f52efe60",
+          "after_plain_row_canonical_sha256": "365e032d67125d9e75f9bb790857cb2b437de98af66711edf4176d14945177ed"
+        },
+        {
+          "record_ref": "health_sample:3",
+          "source_record_id": "v3-synthetic-sleep-exporter:sleep-2026-11-01",
+          "same_original_values_source_protocol_and_visible_time": true,
+          "only_raw_row_difference": "created_at",
+          "before_created_at": "2026-12-11T05:02:12.222879+00:00",
+          "after_created_at": "2026-12-11T08:49:05.984937+00:00",
+          "before_plain_row_canonical_sha256": "6349d6476dc3e444fa973713fd34d5b39f92967959986b48c90b9122fb31047d",
+          "after_plain_row_canonical_sha256": "cf23d538b2b29e3dec043666c251a5c4e8c358b131c8f037ea22401f1ee794ac"
+        },
+        {
+          "record_ref": "health_sample:4",
+          "source_record_id": "v3-synthetic-sleep-exporter:sleep-2026-11-05",
+          "same_original_values_source_protocol_and_visible_time": true,
+          "only_raw_row_difference": "created_at",
+          "before_created_at": "2026-12-11T05:02:12.270350+00:00",
+          "after_created_at": "2026-12-11T08:49:06.029302+00:00",
+          "before_plain_row_canonical_sha256": "7d6cb7a1c8aad93f8f0ea86ab87ff6a00c8efe336c9e37cb82fb8028099655e4",
+          "after_plain_row_canonical_sha256": "47625a97b0510d0cdec3eed07fc55f2698f364fb50030473a217e0fbc90e2cb0"
+        },
+        {
+          "record_ref": "health_sample:5",
+          "source_record_id": "v3-synthetic-sleep-exporter:sleep-2026-11-10",
+          "same_original_values_source_protocol_and_visible_time": true,
+          "only_raw_row_difference": "created_at",
+          "before_created_at": "2026-12-11T05:02:12.313302+00:00",
+          "after_created_at": "2026-12-11T08:49:06.068991+00:00",
+          "before_plain_row_canonical_sha256": "0d7922931f73b3202d3fd2234ff4dcafa372da423c4aa57bbde174e2c0ebfa29",
+          "after_plain_row_canonical_sha256": "8731e603395b94322e65417a19d064c474fad45c1ce715d287bfe3bae05ac7ef"
+        },
+        {
+          "record_ref": "health_sample:6",
+          "source_record_id": "v3-synthetic-sleep-exporter:sleep-2026-11-16",
+          "same_original_values_source_protocol_and_visible_time": true,
+          "only_raw_row_difference": "created_at",
+          "before_created_at": "2026-12-11T05:02:12.357036+00:00",
+          "after_created_at": "2026-12-11T08:49:06.109039+00:00",
+          "before_plain_row_canonical_sha256": "c2360cc13ad84340c40653a763e144f96df65f1e42e6c0f23cb6133c3512ea87",
+          "after_plain_row_canonical_sha256": "c8945cfd338d52f80be0f0de34388e28f4962579244f7067a5e7abcc98d1f47a"
+        },
+        {
+          "record_ref": "health_sample:7",
+          "source_record_id": "v3-synthetic-sleep-exporter:sleep-2026-11-21",
+          "same_original_values_source_protocol_and_visible_time": true,
+          "only_raw_row_difference": "created_at",
+          "before_created_at": "2026-12-11T05:02:12.403799+00:00",
+          "after_created_at": "2026-12-11T08:49:06.152218+00:00",
+          "before_plain_row_canonical_sha256": "20ee4a8b698b8e09908e2a5c7e7a1ef28f5000f1ec62c6bdeb9fc4a7a9a72d24",
+          "after_plain_row_canonical_sha256": "efa02e6ba55c60ec79385e7bcb9939ead24730cdb9a87953a14bc39bfa11bf25"
+        },
+        {
+          "record_ref": "health_sample:8",
+          "source_record_id": "v3-synthetic-sleep-exporter:sleep-2026-11-25",
+          "same_original_values_source_protocol_and_visible_time": true,
+          "only_raw_row_difference": "created_at",
+          "before_created_at": "2026-12-11T05:02:12.448508+00:00",
+          "after_created_at": "2026-12-11T08:49:06.193001+00:00",
+          "before_plain_row_canonical_sha256": "114f886089f07cba399862e195ed6166aa9b428db6bb3db5db5481b80b058c21",
+          "after_plain_row_canonical_sha256": "90acc2e2a604aff78ac38c1baed9c64f9ebc0676fd5d738bc549fb8c6de734f5"
+        }
+      ],
+      "point_revision_sha_pairs_recomputed": 24
+    },
+    {
+      "case": "M05-1",
+      "unique_source_rows": 8,
+      "source_rows": [
+        {
+          "record_ref": "health_sample:1",
+          "source_record_id": "v3-synthetic-sleep-exporter:sleep-2026-10-19",
+          "same_original_values_source_protocol_and_visible_time": true,
+          "only_raw_row_difference": "created_at",
+          "before_created_at": "2026-12-11T05:02:13.448097+00:00",
+          "after_created_at": "2026-12-11T08:49:07.107592+00:00",
+          "before_plain_row_canonical_sha256": "bde9b40601e74b3e052d6588f002088b04a5ad085ad815e21c95a6ed2a7e7ba3",
+          "after_plain_row_canonical_sha256": "3ca15995f795d17bbd3b0a89111583d2c1ad1ab7551c804f02c3bef0ab6086dd"
+        },
+        {
+          "record_ref": "health_sample:2",
+          "source_record_id": "v3-synthetic-sleep-exporter:sleep-2026-10-26",
+          "same_original_values_source_protocol_and_visible_time": true,
+          "only_raw_row_difference": "created_at",
+          "before_created_at": "2026-12-11T05:02:13.492844+00:00",
+          "after_created_at": "2026-12-11T08:49:07.147682+00:00",
+          "before_plain_row_canonical_sha256": "df1d57cfd46c186fe452a9f541b884559c1d92d9d4841a525c249a6424492e19",
+          "after_plain_row_canonical_sha256": "2e7bed3288be5191fc338aa260d3ff075a9cc5c659fcf5326ab9170c8323b6d8"
+        },
+        {
+          "record_ref": "health_sample:3",
+          "source_record_id": "v3-synthetic-sleep-exporter:sleep-2026-11-01",
+          "same_original_values_source_protocol_and_visible_time": true,
+          "only_raw_row_difference": "created_at",
+          "before_created_at": "2026-12-11T05:02:13.537552+00:00",
+          "after_created_at": "2026-12-11T08:49:07.188107+00:00",
+          "before_plain_row_canonical_sha256": "62a4ddf2aa39ea6e1f1a511aa15cea14f91f486a24e78c78fcfc83788b4fa79f",
+          "after_plain_row_canonical_sha256": "0229da5ced1a45e1beaf786fa91d2d05ab09b5ab98acd1eaabda68c1269974ea"
+        },
+        {
+          "record_ref": "health_sample:4",
+          "source_record_id": "v3-synthetic-sleep-exporter:sleep-2026-11-05",
+          "same_original_values_source_protocol_and_visible_time": true,
+          "only_raw_row_difference": "created_at",
+          "before_created_at": "2026-12-11T05:02:13.586026+00:00",
+          "after_created_at": "2026-12-11T08:49:07.232106+00:00",
+          "before_plain_row_canonical_sha256": "6dd4d62c824852964b61b3165444ee8643be1cdc0ae28ce0e95e47cf4053e714",
+          "after_plain_row_canonical_sha256": "c123ba8033ab19e50e7849080bb4d0b4b6a7a9b502799d01ce652effe3522233"
+        },
+        {
+          "record_ref": "health_sample:5",
+          "source_record_id": "v3-synthetic-sleep-exporter:sleep-2026-11-10",
+          "same_original_values_source_protocol_and_visible_time": true,
+          "only_raw_row_difference": "created_at",
+          "before_created_at": "2026-12-11T05:02:13.629270+00:00",
+          "after_created_at": "2026-12-11T08:49:07.271813+00:00",
+          "before_plain_row_canonical_sha256": "c456c852387da9f81dd3c3259215771d9125b5bfd257cca6bcb8b882b2d0f068",
+          "after_plain_row_canonical_sha256": "a5ab6329d6ee2da66ca3ea78a3e47dd5e588533419791063a856ca0e1aeac119"
+        },
+        {
+          "record_ref": "health_sample:6",
+          "source_record_id": "v3-synthetic-sleep-exporter:sleep-2026-11-16",
+          "same_original_values_source_protocol_and_visible_time": true,
+          "only_raw_row_difference": "created_at",
+          "before_created_at": "2026-12-11T05:02:13.672501+00:00",
+          "after_created_at": "2026-12-11T08:49:07.312014+00:00",
+          "before_plain_row_canonical_sha256": "1ce7b1a76923fc68cc416567de240fdcdd32c264637f3c99fd1f4a9989709e76",
+          "after_plain_row_canonical_sha256": "3b677d56d926454cbcedd34697c8f34623f8cc92f90e2e0a57549e128ea60729"
+        },
+        {
+          "record_ref": "health_sample:7",
+          "source_record_id": "v3-synthetic-sleep-exporter:sleep-2026-11-21",
+          "same_original_values_source_protocol_and_visible_time": true,
+          "only_raw_row_difference": "created_at",
+          "before_created_at": "2026-12-11T05:02:13.719301+00:00",
+          "after_created_at": "2026-12-11T08:49:07.359082+00:00",
+          "before_plain_row_canonical_sha256": "705997d97806f6f8963172f56883c209801a53bc489b6c054eeecb06d38d9ebb",
+          "after_plain_row_canonical_sha256": "d980b508e8d40db6007ae662a18dbcc4380639b7a6f72f1c1ee6f0940f1e9a48"
+        },
+        {
+          "record_ref": "health_sample:8",
+          "source_record_id": "v3-synthetic-sleep-exporter:sleep-2026-11-25",
+          "same_original_values_source_protocol_and_visible_time": true,
+          "only_raw_row_difference": "created_at",
+          "before_created_at": "2026-12-11T05:02:13.764220+00:00",
+          "after_created_at": "2026-12-11T08:49:07.400178+00:00",
+          "before_plain_row_canonical_sha256": "788ae5115e379504561379f4ca6c59cc2112b811dae3e05e07a5f1249e254347",
+          "after_plain_row_canonical_sha256": "ca03cc9ac0ed0ee35330cc0c6429b3b4f4694e331b4bb2b40d7c6a871ca0bae9"
+        }
+      ],
+      "point_revision_sha_pairs_recomputed": 24
+    },
+    {
+      "case": "M06-1",
+      "unique_source_rows": 8,
+      "source_rows": [
+        {
+          "record_ref": "health_sample:1",
+          "source_record_id": "v3-synthetic-sleep-exporter:sleep-2026-10-19",
+          "same_original_values_source_protocol_and_visible_time": true,
+          "only_raw_row_difference": "created_at",
+          "before_created_at": "2026-12-11T05:02:14.778592+00:00",
+          "after_created_at": "2026-12-11T08:49:08.337214+00:00",
+          "before_plain_row_canonical_sha256": "3c4f6199e5d5f608a46f9515b938a1f7933383c7bba9c479ebe010abf1a63b54",
+          "after_plain_row_canonical_sha256": "cd19b1bb54d2317c93522691652d58d463afd8eb7503a5210fb9222acb61f80b"
+        },
+        {
+          "record_ref": "health_sample:2",
+          "source_record_id": "v3-synthetic-sleep-exporter:sleep-2026-10-26",
+          "same_original_values_source_protocol_and_visible_time": true,
+          "only_raw_row_difference": "created_at",
+          "before_created_at": "2026-12-11T05:02:14.823585+00:00",
+          "after_created_at": "2026-12-11T08:49:08.377257+00:00",
+          "before_plain_row_canonical_sha256": "ab2530d804cdd4bc944c3c26150792755777809914a6b617eae11eb7f7c6d2e4",
+          "after_plain_row_canonical_sha256": "6c4c1dbae79943d2282ff0db9de9504723830de01a8eabaeb748fc4e052a4b09"
+        },
+        {
+          "record_ref": "health_sample:3",
+          "source_record_id": "v3-synthetic-sleep-exporter:sleep-2026-11-01",
+          "same_original_values_source_protocol_and_visible_time": true,
+          "only_raw_row_difference": "created_at",
+          "before_created_at": "2026-12-11T05:02:14.869389+00:00",
+          "after_created_at": "2026-12-11T08:49:08.417467+00:00",
+          "before_plain_row_canonical_sha256": "5721a8d31bb6f32ad3bf5d4ed2fa20401a110e808f111f944a967af6960e6060",
+          "after_plain_row_canonical_sha256": "0bb2fa16be2ff8444c3277150be85a7b6b73173930c99fd891e1cc7ff8dc632c"
+        },
+        {
+          "record_ref": "health_sample:4",
+          "source_record_id": "v3-synthetic-sleep-exporter:sleep-2026-11-05",
+          "same_original_values_source_protocol_and_visible_time": true,
+          "only_raw_row_difference": "created_at",
+          "before_created_at": "2026-12-11T05:02:14.919892+00:00",
+          "after_created_at": "2026-12-11T08:49:08.461439+00:00",
+          "before_plain_row_canonical_sha256": "daf2979f0847409b8a2ba3e4522069e3053ed3e0c1f6741912bc237b78c52b30",
+          "after_plain_row_canonical_sha256": "ac1ec8a9c0f6c0dfba78228f8d93942cff9034817039bf4d2a16702064c58ec2"
+        },
+        {
+          "record_ref": "health_sample:5",
+          "source_record_id": "v3-synthetic-sleep-exporter:sleep-2026-11-10",
+          "same_original_values_source_protocol_and_visible_time": true,
+          "only_raw_row_difference": "created_at",
+          "before_created_at": "2026-12-11T05:02:14.963923+00:00",
+          "after_created_at": "2026-12-11T08:49:08.501220+00:00",
+          "before_plain_row_canonical_sha256": "1699b599823046f19b64441f9e8076dc2fa83d59c33181c8c41ea9faf36c8980",
+          "after_plain_row_canonical_sha256": "5615d3254b12a73575293f0ce076550a2866382e34a9f98277322cc382bc96f1"
+        },
+        {
+          "record_ref": "health_sample:6",
+          "source_record_id": "v3-synthetic-sleep-exporter:sleep-2026-11-16",
+          "same_original_values_source_protocol_and_visible_time": true,
+          "only_raw_row_difference": "created_at",
+          "before_created_at": "2026-12-11T05:02:15.008446+00:00",
+          "after_created_at": "2026-12-11T08:49:08.541407+00:00",
+          "before_plain_row_canonical_sha256": "79935a78afc8ff580b5c7f5b9c9a200938c2de868fc694846336e279ece37888",
+          "after_plain_row_canonical_sha256": "7eeada5068befd7f2c784cce80972fcbde2218dc288eb112c081d6ae77288587"
+        },
+        {
+          "record_ref": "health_sample:7",
+          "source_record_id": "v3-synthetic-sleep-exporter:sleep-2026-11-21",
+          "same_original_values_source_protocol_and_visible_time": true,
+          "only_raw_row_difference": "created_at",
+          "before_created_at": "2026-12-11T05:02:15.057524+00:00",
+          "after_created_at": "2026-12-11T08:49:08.587302+00:00",
+          "before_plain_row_canonical_sha256": "dff18e302a67c09c1dc2492aefac90aab107d9d2a0124e2ee821ff0d299d6560",
+          "after_plain_row_canonical_sha256": "adb9b9afbbbe9fff0f9bba4f7bdbb8530f538b726654101595e3c1b850a7a955"
+        },
+        {
+          "record_ref": "health_sample:8",
+          "source_record_id": "v3-synthetic-sleep-exporter:sleep-2026-11-25",
+          "same_original_values_source_protocol_and_visible_time": true,
+          "only_raw_row_difference": "created_at",
+          "before_created_at": "2026-12-11T05:02:15.104054+00:00",
+          "after_created_at": "2026-12-11T08:49:08.628482+00:00",
+          "before_plain_row_canonical_sha256": "b3ecf523bfef988711ed2b96dd2ec0d86a7a6419767fb7abc32ababc8c576afc",
+          "after_plain_row_canonical_sha256": "31d47a9e07e529d129914ab4d58c1c628bb831620c80a7a49099ccca33e2f73a"
+        }
+      ],
+      "point_revision_sha_pairs_recomputed": 24
+    }
+  ],
+  "model_calls": 0,
+  "product_calls": 0,
+  "original_files_modified": false
+}

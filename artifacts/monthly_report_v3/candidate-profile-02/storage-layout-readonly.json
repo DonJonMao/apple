@@ -1,0 +1,164 @@
+{
+  "synthetic_only": true,
+  "identity": "readonly_stored_partition_size_inventory_not_product_or_performance_run",
+  "source_profile": "candidate-profile-02",
+  "profile_json_unchanged": true,
+  "source_or_data_mutations": false,
+  "part_limit_bytes": 8388608,
+  "top_level_members": 25,
+  "members_proven_to_fit_single_part": 23,
+  "stored_unique_parts": 4050,
+  "method": "Sum canonical leaf byte lengths and conservative JSON container/key overhead, counting each reference occurrence. List/map/text indices retain extra delimiters in the sum, so the result is an upper bound, not an exact byte size. No full multi deserialization or generation.",
+  "fields": [
+    {
+      "field": "body",
+      "canonical_encoded_byte_upper_bound": 4125343,
+      "leaf_occurrences": 429,
+      "proven_within_8MiB_part_limit": true
+    },
+    {
+      "field": "body_source_revisions",
+      "canonical_encoded_byte_upper_bound": 76585,
+      "leaf_occurrences": 2816,
+      "proven_within_8MiB_part_limit": true
+    },
+    {
+      "field": "context",
+      "canonical_encoded_byte_upper_bound": 2668249,
+      "leaf_occurrences": 463,
+      "proven_within_8MiB_part_limit": true
+    },
+    {
+      "field": "coverage",
+      "canonical_encoded_byte_upper_bound": 156,
+      "leaf_occurrences": 1,
+      "proven_within_8MiB_part_limit": true
+    },
+    {
+      "field": "fact_id",
+      "canonical_encoded_byte_upper_bound": 66,
+      "leaf_occurrences": 1,
+      "proven_within_8MiB_part_limit": true
+    },
+    {
+      "field": "findings",
+      "canonical_encoded_byte_upper_bound": 660,
+      "leaf_occurrences": 1,
+      "proven_within_8MiB_part_limit": true
+    },
+    {
+      "field": "focus",
+      "canonical_encoded_byte_upper_bound": 472,
+      "leaf_occurrences": 1,
+      "proven_within_8MiB_part_limit": true
+    },
+    {
+      "field": "focus_fact",
+      "canonical_encoded_byte_upper_bound": 260,
+      "leaf_occurrences": 1,
+      "proven_within_8MiB_part_limit": true
+    },
+    {
+      "field": "limitations",
+      "canonical_encoded_byte_upper_bound": 399,
+      "leaf_occurrences": 1,
+      "proven_within_8MiB_part_limit": true
+    },
+    {
+      "field": "load_transitions",
+      "canonical_encoded_byte_upper_bound": 2,
+      "leaf_occurrences": 1,
+      "proven_within_8MiB_part_limit": true
+    },
+    {
+      "field": "observation_summary",
+      "canonical_encoded_byte_upper_bound": 300912,
+      "leaf_occurrences": 64,
+      "proven_within_8MiB_part_limit": true
+    },
+    {
+      "field": "periods",
+      "canonical_encoded_byte_upper_bound": 5855,
+      "leaf_occurrences": 21,
+      "proven_within_8MiB_part_limit": true
+    },
+    {
+      "field": "raw_body_records",
+      "canonical_encoded_byte_upper_bound": 2881299,
+      "leaf_occurrences": 12,
+      "proven_within_8MiB_part_limit": true
+    },
+    {
+      "field": "raw_subjective_records",
+      "canonical_encoded_byte_upper_bound": 2,
+      "leaf_occurrences": 1,
+      "proven_within_8MiB_part_limit": true
+    },
+    {
+      "field": "raw_training_records",
+      "canonical_encoded_byte_upper_bound": 6135286,
+      "leaf_occurrences": 8,
+      "proven_within_8MiB_part_limit": true
+    },
+    {
+      "field": "raw_workout_records",
+      "canonical_encoded_byte_upper_bound": 2,
+      "leaf_occurrences": 1,
+      "proven_within_8MiB_part_limit": true
+    },
+    {
+      "field": "reading_strength_groups",
+      "canonical_encoded_byte_upper_bound": 13176,
+      "leaf_occurrences": 1,
+      "proven_within_8MiB_part_limit": true
+    },
+    {
+      "field": "sleep_strength",
+      "canonical_encoded_byte_upper_bound": 24881714,
+      "leaf_occurrences": 150,
+      "proven_within_8MiB_part_limit": false
+    },
+    {
+      "field": "sleep_strength_current",
+      "canonical_encoded_byte_upper_bound": 16728225,
+      "leaf_occurrences": 142,
+      "proven_within_8MiB_part_limit": false
+    },
+    {
+      "field": "sleep_strength_current_scope",
+      "canonical_encoded_byte_upper_bound": 109,
+      "leaf_occurrences": 1,
+      "proven_within_8MiB_part_limit": true
+    },
+    {
+      "field": "strength",
+      "canonical_encoded_byte_upper_bound": 3524118,
+      "leaf_occurrences": 135,
+      "proven_within_8MiB_part_limit": true
+    },
+    {
+      "field": "training_longitudinal_profile",
+      "canonical_encoded_byte_upper_bound": 4485508,
+      "leaf_occurrences": 1661,
+      "proven_within_8MiB_part_limit": true
+    },
+    {
+      "field": "training_report_summary",
+      "canonical_encoded_byte_upper_bound": 1442,
+      "leaf_occurrences": 1,
+      "proven_within_8MiB_part_limit": true
+    },
+    {
+      "field": "version",
+      "canonical_encoded_byte_upper_bound": 27,
+      "leaf_occurrences": 1,
+      "proven_within_8MiB_part_limit": true
+    },
+    {
+      "field": "window",
+      "canonical_encoded_byte_upper_bound": 272,
+      "leaf_occurrences": 1,
+      "proven_within_8MiB_part_limit": true
+    }
+  ]
+}

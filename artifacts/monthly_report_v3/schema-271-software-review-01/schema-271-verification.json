@@ -1,0 +1,146 @@
+{
+  "identity": "schema-2.7.1-offline-software-verification-not-real-model-acceptance",
+  "reviewer_task": "/root/final_audit",
+  "created_at": "2026-12-11T07:44:37.991784+00:00",
+  "candidate_prompt_version": "muscle-training-judgment-prompt-2.7.1",
+  "source_and_tests_frozen": true,
+  "production_changes": {
+    "src/healthzip/ai/muscle_selection_input.py": "Distribute the existing joint contract into complete object anyOf branches with document-local references, preserving the complete root contract.",
+    "src/healthzip/ai/muscle_judgment.py": "Prompt identity only, 2.7.0 to 2.7.1. Publication parser and guards unchanged."
+  },
+  "retained_contract": [
+    "Every response and direction/scope branch requires all response fields.",
+    "Root allOf removed; no allOf remains anywhere in returned schemas.",
+    "Primary evidence patterns and matched comparisons retain the same direction constraints.",
+    "target_tasks still requires a compatible secondary task; single_action auxiliary evidence remains independent.",
+    "Indeterminate confidence remains limited/moderate; no local model direction correction or weakened publication guard.",
+    "Existing observation choices, body bindings, prior/recent/transition fields and absence semantics remain intact."
+  ],
+  "verification": {
+    "final_adjacent_pytest": {
+      "passed": 371,
+      "failed": 0,
+      "seconds": 99.26,
+      "log": ".local/monthly-report-v3/formal-03-review-part-a/pytest-schema-271-final.log",
+      "junit": ".local/monthly-report-v3/formal-03-review-part-a/pytest-schema-271-final.xml"
+    },
+    "earlier_adjacent_pytest": {
+      "passed": 241,
+      "failed": 0,
+      "seconds": 36.53
+    },
+    "expanded_contract_pytest": {
+      "passed": 163,
+      "failed": 0,
+      "seconds": 24.31
+    },
+    "historical_complete_originals": {
+      "legal": 32,
+      "rejected": 20,
+      "old_and_new_schema_results_equal": true
+    },
+    "dependent_field_combinations": {
+      "combinations": 1152,
+      "new_schema_equals_captured_2_7_0_and_independent_oracle": true
+    },
+    "formal03_exact_incomplete_originals": {
+      "originals": 36,
+      "all_still_rejected": true,
+      "raw_bytes_preserved": true,
+      "local_guard_preserves_original_response_without_repairing_it": true
+    },
+    "complete_branch_and_document_local_reference_checks": true,
+    "ruff": {
+      "result": "passed",
+      "log": ".local/monthly-report-v3/formal-03-review-part-a/ruff-schema-271-final.log"
+    },
+    "owned_paths_git_diff_check": "passed",
+    "wire_size": {
+      "actual_original_requests_measured": 36,
+      "replacement_scope": "Only schema replaced in original first and repair requests; this is not a generated model result.",
+      "all_within_75000_bytes": true,
+      "new_range_bytes": [
+        47646,
+        59611
+      ],
+      "M01_first_bytes": 52388,
+      "evidence": ".local/monthly-report-v3/formal-03-review-part-a/schema-271-wire-measurement.json"
+    }
+  },
+  "fixture": {
+    "path": "tests/fixtures/monthly_v3/formal_03_incomplete",
+    "files": 45,
+    "originals_provenance": "Exact 36 response byte strings from the authorized complete formal03 synthetic batch. Seven deduplicated JSON packet and captured 2.7.0 schema contracts match all 52 historical packets."
+  },
+  "limitations": [
+    "Root anyOf and document-local $defs/$ref compatibility with the configured serving backend has not been demonstrated by real generation.",
+    "formal03 short incomplete responses do not prove the actual backend root cause.",
+    "No new real-model request, network diagnostic call or shared-service change was made.",
+    "This is a software candidate; it does not improve or replace the frozen formal03 denominator.",
+    "No human or professional training review is claimed."
+  ],
+  "real_model_calls_added": 0,
+  "network_calls_added": 0,
+  "files_sha256": {
+    "src/healthzip/ai/muscle_selection_input.py": "3d9b9191e38521531620ca042e4ab4e81680a02c2ad642046aee2a374bb0d106",
+    "src/healthzip/ai/muscle_judgment.py": "6cc2d546fb3858114b234aacb1dbb1a7ea0085d33aaf597625130a765c8799ac",
+    "tests/muscle_judgment_selection_fixture.py": "6dfa1e6f5cf77291bd114f4890cd94622eeae432f605d80ac6458fcfbbbbb389",
+    "tests/muscle_judgment_browser_trace.py": "9d58c731be166e4aeb85c45d72743fe3203851c3a88c6832c81c52be11924e8b",
+    "tests/unit/test_muscle_selection.py": "94e19b479422894c54b11d32f892373ed1927535e1fe3764185576f34fe8ecb4",
+    "tests/unit/test_muscle_judgment_model.py": "f255b7ee013a7693b66bec181a37cea23c6ed14979bf3571d0e9868d1c906708",
+    "tests/unit/test_muscle_selection_dependencies.py": "3a8988b0136561dd673b8e8d37765481160c519c02ac82d3ee1ae95ce546d26a"
+  },
+  "fixtures_sha256": {
+    "tests/fixtures/monthly_v3/formal_03_incomplete/M01-1-response-1.txt": "3986bb9edff9b60a22cf4142e2690905c81f59ca44c7e88c171874219c886136",
+    "tests/fixtures/monthly_v3/formal_03_incomplete/M01-1-response-2.txt": "3986bb9edff9b60a22cf4142e2690905c81f59ca44c7e88c171874219c886136",
+    "tests/fixtures/monthly_v3/formal_03_incomplete/M01-2-response-1.txt": "4c6e9b18659aec95cd35446ef50f787bcfecea72f8a90fc4a2f72519186e7001",
+    "tests/fixtures/monthly_v3/formal_03_incomplete/M01-2-response-2.txt": "4c6e9b18659aec95cd35446ef50f787bcfecea72f8a90fc4a2f72519186e7001",
+    "tests/fixtures/monthly_v3/formal_03_incomplete/M01-contract.json": "1a75cebffbd3458e085c57d12973da2fa4d51fd1c82e609a42a5efa03c17c593",
+    "tests/fixtures/monthly_v3/formal_03_incomplete/M02-1-response-1.txt": "65b5e96ff07dd6237d49ceae1cd5ed1be9472357001d74d5d0ea4cdd820dc350",
+    "tests/fixtures/monthly_v3/formal_03_incomplete/M02-1-response-2.txt": "65b5e96ff07dd6237d49ceae1cd5ed1be9472357001d74d5d0ea4cdd820dc350",
+    "tests/fixtures/monthly_v3/formal_03_incomplete/M02-2-response-1.txt": "65b5e96ff07dd6237d49ceae1cd5ed1be9472357001d74d5d0ea4cdd820dc350",
+    "tests/fixtures/monthly_v3/formal_03_incomplete/M02-2-response-2.txt": "65b5e96ff07dd6237d49ceae1cd5ed1be9472357001d74d5d0ea4cdd820dc350",
+    "tests/fixtures/monthly_v3/formal_03_incomplete/M03-1-response-1.txt": "589184810cd230ccba888c5b295fac50360ecf255634813e98e8689a01b9c2aa",
+    "tests/fixtures/monthly_v3/formal_03_incomplete/M03-1-response-2.txt": "927d50cc58959d371fe63c9d78c4f362a3b7ec4c7fc8d64c4c806acd456ab81c",
+    "tests/fixtures/monthly_v3/formal_03_incomplete/M03-2-response-1.txt": "927d50cc58959d371fe63c9d78c4f362a3b7ec4c7fc8d64c4c806acd456ab81c",
+    "tests/fixtures/monthly_v3/formal_03_incomplete/M03-2-response-2.txt": "927d50cc58959d371fe63c9d78c4f362a3b7ec4c7fc8d64c4c806acd456ab81c",
+    "tests/fixtures/monthly_v3/formal_03_incomplete/M03-contract.json": "62ca0dbba451e71dd485667348bbe7be491e9faaad7f9104e73bb47fde2c1455",
+    "tests/fixtures/monthly_v3/formal_03_incomplete/M04-1-response-1.txt": "589184810cd230ccba888c5b295fac50360ecf255634813e98e8689a01b9c2aa",
+    "tests/fixtures/monthly_v3/formal_03_incomplete/M04-1-response-2.txt": "927d50cc58959d371fe63c9d78c4f362a3b7ec4c7fc8d64c4c806acd456ab81c",
+    "tests/fixtures/monthly_v3/formal_03_incomplete/M04-2-response-1.txt": "589184810cd230ccba888c5b295fac50360ecf255634813e98e8689a01b9c2aa",
+    "tests/fixtures/monthly_v3/formal_03_incomplete/M04-2-response-2.txt": "927d50cc58959d371fe63c9d78c4f362a3b7ec4c7fc8d64c4c806acd456ab81c",
+    "tests/fixtures/monthly_v3/formal_03_incomplete/M04-contract.json": "53010ee25acec93b8d3c9d7433b0ac2822c3ddffe8a9fcb07eedb65232cefeea",
+    "tests/fixtures/monthly_v3/formal_03_incomplete/M05-1-response-1.txt": "927d50cc58959d371fe63c9d78c4f362a3b7ec4c7fc8d64c4c806acd456ab81c",
+    "tests/fixtures/monthly_v3/formal_03_incomplete/M05-1-response-2.txt": "927d50cc58959d371fe63c9d78c4f362a3b7ec4c7fc8d64c4c806acd456ab81c",
+    "tests/fixtures/monthly_v3/formal_03_incomplete/M05-2-response-1.txt": "927d50cc58959d371fe63c9d78c4f362a3b7ec4c7fc8d64c4c806acd456ab81c",
+    "tests/fixtures/monthly_v3/formal_03_incomplete/M05-2-response-2.txt": "927d50cc58959d371fe63c9d78c4f362a3b7ec4c7fc8d64c4c806acd456ab81c",
+    "tests/fixtures/monthly_v3/formal_03_incomplete/M06-1-response-1.txt": "7bc60048712e353778be3e6be65ffe32c7c5589a39bf3bbaac9243474e7fca76",
+    "tests/fixtures/monthly_v3/formal_03_incomplete/M06-1-response-2.txt": "ef2b3e6e730d32ba46200d540c04cb8deb4625a6676478e27a487e6e384beb25",
+    "tests/fixtures/monthly_v3/formal_03_incomplete/M06-2-response-1.txt": "1b46043109cdaf232b526f836d67544b1fd4aaf32d9d548c394a495e21478edf",
+    "tests/fixtures/monthly_v3/formal_03_incomplete/M06-2-response-2.txt": "ef2b3e6e730d32ba46200d540c04cb8deb4625a6676478e27a487e6e384beb25",
+    "tests/fixtures/monthly_v3/formal_03_incomplete/M06-contract.json": "5433c2787baf070609ac4d30ec0008bcfaec816ca82a5a8f84b89a3da23631b4",
+    "tests/fixtures/monthly_v3/formal_03_incomplete/M07-1-response-1.txt": "4c6e9b18659aec95cd35446ef50f787bcfecea72f8a90fc4a2f72519186e7001",
+    "tests/fixtures/monthly_v3/formal_03_incomplete/M07-1-response-2.txt": "4c6e9b18659aec95cd35446ef50f787bcfecea72f8a90fc4a2f72519186e7001",
+    "tests/fixtures/monthly_v3/formal_03_incomplete/M07-2-response-1.txt": "3986bb9edff9b60a22cf4142e2690905c81f59ca44c7e88c171874219c886136",
+    "tests/fixtures/monthly_v3/formal_03_incomplete/M07-2-response-2.txt": "3986bb9edff9b60a22cf4142e2690905c81f59ca44c7e88c171874219c886136",
+    "tests/fixtures/monthly_v3/formal_03_incomplete/M07-contract.json": "372d73729f7bc249287610e89f27dfc7dab5d45c156bc835ee17de60f66938fe",
+    "tests/fixtures/monthly_v3/formal_03_incomplete/M08-1-response-1.txt": "3986bb9edff9b60a22cf4142e2690905c81f59ca44c7e88c171874219c886136",
+    "tests/fixtures/monthly_v3/formal_03_incomplete/M08-1-response-2.txt": "3986bb9edff9b60a22cf4142e2690905c81f59ca44c7e88c171874219c886136",
+    "tests/fixtures/monthly_v3/formal_03_incomplete/M08-2-response-1.txt": "e67581ff5d94597be59a43475a4825ff44f710e98050c9e13baddf9b93cb211c",
+    "tests/fixtures/monthly_v3/formal_03_incomplete/M08-2-response-2.txt": "e67581ff5d94597be59a43475a4825ff44f710e98050c9e13baddf9b93cb211c",
+    "tests/fixtures/monthly_v3/formal_03_incomplete/M08-contract.json": "91e240394d55a9d0bba68de92430b847f5f769af6ef8a7a25fb2a336b7f04c26",
+    "tests/fixtures/monthly_v3/formal_03_incomplete/M09-1-response-1.txt": "4c6e9b18659aec95cd35446ef50f787bcfecea72f8a90fc4a2f72519186e7001",
+    "tests/fixtures/monthly_v3/formal_03_incomplete/M09-1-response-2.txt": "4c6e9b18659aec95cd35446ef50f787bcfecea72f8a90fc4a2f72519186e7001",
+    "tests/fixtures/monthly_v3/formal_03_incomplete/M09-2-response-1.txt": "4c6e9b18659aec95cd35446ef50f787bcfecea72f8a90fc4a2f72519186e7001",
+    "tests/fixtures/monthly_v3/formal_03_incomplete/M09-2-response-2.txt": "4c6e9b18659aec95cd35446ef50f787bcfecea72f8a90fc4a2f72519186e7001",
+    "tests/fixtures/monthly_v3/formal_03_incomplete/M09-contract.json": "10a4196b2baa8e161a86fe13f19c034fd860cc008d81f1ba9c9de4ebecf1d8cb",
+    "tests/fixtures/monthly_v3/formal_03_incomplete/README.md": "9fd4b0e3818c1ead932df25fb46b4895221a322ed3a3eaca8b447ef6e7ccf517",
+    "tests/fixtures/monthly_v3/formal_03_incomplete/manifest.json": "bff78e016add0ceb49bf81fc6e27c34c7b8ad16b765159ad56115d3b59e9e6a6"
+  },
+  "evidence_sha256": {
+    ".local/monthly-report-v3/formal-03-review-part-a/pytest-schema-271-final.log": "665c4ad9077790ebc12a64c733a9f6e942ba05a2f5310af0d85b0a192343118e",
+    ".local/monthly-report-v3/formal-03-review-part-a/pytest-schema-271-final.xml": "4a14fa01a975ea781036c9b7f3c9a3efc530a370c6b6be258d5dc4ec2e096384",
+    ".local/monthly-report-v3/formal-03-review-part-a/ruff-schema-271-final.log": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    ".local/monthly-report-v3/formal-03-review-part-a/schema-271-wire-measurement.json": "ea388341a33c78661879bddffca3064706b2d6587fb721592e89c845cb735699"
+  }
+}

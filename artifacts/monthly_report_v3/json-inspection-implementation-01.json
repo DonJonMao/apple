@@ -1,0 +1,33 @@
+{
+  "synthetic_only": true,
+  "identity": "request_local_json_inspection_implementation_and_targeted_software_regression_not_performance_acceptance",
+  "recorded_at": "2026-12-11T07:51:37.583357+00:00",
+  "owned_files_sha256": {
+    "src/healthzip/workflows/report_multi_storage.py": "649753c099ccf375ea69b28796f35d029346b8e809a40d4b3e0025b335152339",
+    "src/healthzip/workflows/report_objects.py": "62b7422f63f0afb325267a3a1e1f549cf91e31213b8cde411a598764f9c0b6ff",
+    "src/healthzip/workflows/period_report.py": "2897155cf181414d00ccabe4dffc74fbb953a666284d4274816a09b159226235",
+    "tests/integration/test_v171_report_multi_storage_review.py": "8474c5de125a2d492f63fb9421c29aceda204586ef34537e79d828deedb458f9",
+    "tests/unit/test_report_json_compatibility.py": "c30e8b1da7ea4171e2ecd6390132e7e558a04c4ebc144869abf5e2e5dd6af89b"
+  },
+  "targeted_regression": {
+    "passed": 60,
+    "seconds": 14.86,
+    "run": "pytest-json-inspection-04",
+    "files": [
+      "tests/unit/test_report_json_compatibility.py",
+      "tests/integration/test_v171_report_multi_storage_review.py",
+      "tests/integration/test_workflow_frozen_training.py",
+      "tests/integration/test_master_report_performance_contract.py"
+    ]
+  },
+  "ruff_owned_scope_exit": 0,
+  "diff_check_owned_scope_exit": 0,
+  "serialization_equivalence_file": "json-inspection-equivalence-01.json",
+  "serialization_equivalence_scope_note": "240 baseline comparisons preceded final addition of explicit root/member strong references; final60 regression tests ran afterward. No storage encoding branch changed after those240 comparisons.",
+  "encoding_format_or_content_contract_changed": false,
+  "global_or_cross_request_inspection_cache": false,
+  "product_or_model_generations": 0,
+  "formal_performance_rerun_by_this_agent": false,
+  "scope_frozen_after_receipt": true,
+  "remaining": "Root will compare complete multi/Markdown using the exact UTC cutoff text used by08 and coordinate formal performance; no15second pass claimed."
+}

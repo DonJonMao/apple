@@ -1,0 +1,40 @@
+........................................................................ [ 23%]
+........................................................................ [ 46%]
+.........................................................F.............. [ 69%]
+........................................................................ [ 92%]
+.......................                                                  [100%]
+=================================== FAILURES ===================================
+_ test_browser_schema_rejection_keeps_exact_payload_and_bounded_redacted_error _
+
+tmp_path = PosixPath('<local-synthetic-path>')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xfffdc4575190>
+
+    def test_browser_schema_rejection_keeps_exact_payload_and_bounded_redacted_error(tmp_path, monkeypatch):
+        secret = "do-not-write-this-key"
+        raw_error = ('{"error":"allOf unsupported; ' + secret + '"}').encode()
+    
+        def rejected(endpoint, _, payload, __):
+            assert payload["response_format"]["json_schema"]["schema"]["allOf"]
+            raise HTTPError(endpoint, 400, "Invalid schema", None, BytesIO(raw_error))
+    
+        monkeypatch.setattr(muscle_judgment, "_send", rejected)
+        trace = tmp_path / "failure.jsonl"
+        install(trace, paired=True, capture_payload=True)
+        client = muscle_judgment.MuscleJudgmentClient(AIConfig(
+            "http://127.0.0.1:9", "controlled", secret, muscle_judgment_selection=True))
+        budget = muscle_judgment.JudgmentBudget(5)
+        result = client.judge(_case(), [_source("specificity"), _source("order")],
+            allow_network=NetworkConsent(True).grant(), budget=budget)
+        assert result["status"] == "unavailable" and result["audit"]["model_calls"] == 1
+        assert budget.repairs_used == 0
+        entry, = [json.loads(line) for line in trace.read_text().splitlines()]
+>       assert entry["error_type"] == "HTTPError" and entry["http_status"] == 400
+E       AssertionError: assert ('KeyError' == 'HTTPError'
+E         
+E         - HTTPError
+E         + KeyError)
+
+tests/training/test_monthly_report_v3_real_browser.py:123: AssertionError
+=========================== short test summary info ============================
+FAILED tests/training/test_monthly_report_v3_real_browser.py::test_browser_schema_rejection_keeps_exact_payload_and_bounded_redacted_error
+1 failed, 310 passed in 116.31s (0:01:56)

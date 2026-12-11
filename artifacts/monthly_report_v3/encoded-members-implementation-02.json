@@ -1,0 +1,41 @@
+{
+  "synthetic_only": true,
+  "identity": "encoded_member_storage_software_implementation_not_net_performance_acceptance",
+  "recorded_at": "2026-12-11T09:21:56.291830+00:00",
+  "owned_files_sha256": {
+    "src/healthzip/workflows/report_multi_storage.py": "9fdd51f76fbe8319715db428e35b15ddff81a9846b5dc83d1c50ce46a25bb37a",
+    "src/healthzip/workflows/report_objects.py": "813d5234c5a8b50031b1aa1ecc7d654f265e79f1d239bec95e17f90b4f38aef9",
+    "tests/integration/test_v171_report_multi_storage_review.py": "d8195f8c5607063ed56ea884dc62ae3f5973ab13f61bfce17553c5972f56ed97"
+  },
+  "targeted_regression": {
+    "passed": 65,
+    "seconds": 15.54,
+    "run": "pytest-encoded-members-02",
+    "files": [
+      "tests/unit/test_report_json_compatibility.py",
+      "tests/integration/test_v171_report_multi_storage_review.py",
+      "tests/integration/test_workflow_frozen_training.py",
+      "tests/integration/test_master_report_performance_contract.py"
+    ]
+  },
+  "ruff_owned_scope_exit": 0,
+  "diff_check_owned_scope_exit": 0,
+  "semantic_and_legacy_reader_equivalence": "encoded-members-equivalence-02.json",
+  "serialization_comparisons": 240,
+  "layouts_changed_in_comparisons": 111,
+  "old_240_part_tree_bytes_claimed_applicable_to_new_layout": false,
+  "storage_format_and_readers_unchanged": true,
+  "per_container_features_removed": true,
+  "normal_small_save_still_uses_exact_legacy_single_encoding": true,
+  "skip_monolithic_proof": "Only actual cached compact encoded-member byte lengths can prove the full compact object exceeds the monolithic budget; the conservative unique-container hint chooses encoding order only.",
+  "unchanged_limits": {
+    "monolithic_bytes": 33554432,
+    "part_bytes": 8388608,
+    "sqlite_row_safety_margin": 1024
+  },
+  "inspection_and_encoded_member_caches_cross_request": false,
+  "software_regression_uses_real_product_services": true,
+  "standalone_worker_profile_browser_or_real_model_runs_by_this_task": 0,
+  "full_data_and_freeze_equivalence_worker_and_net_performance": "Root coordinates separately using exact08 UTC fields. No net latency or15second pass claimed.",
+  "scope_frozen": true
+}

@@ -1,0 +1,574 @@
+{
+  "synthetic_only": true,
+  "identity": "aggregate_of_two_independent_assistant_semantic_reviews_not_human_or_professional_review",
+  "recorded_at": "2026-12-11T07:36:54.786875+00:00",
+  "batch": 3,
+  "prompt": "2.7.0",
+  "code_commit": "7ba6db21de15016ecf1d0dfdb2999abb2b9eedc8",
+  "source_tree_sha256": "0a2674f2de931c1bce322d028f2cb3333c9aa7694ab4d8d90e8a52969052a84f",
+  "source_stable_during_model_cohort": true,
+  "original_manifest_sha256": "098c7cbd41f93e37cacaeb116d4509ada559a41ce5728e8be34222ce8ce7befd",
+  "authorization": "formal-03-user-authorization.json",
+  "reports": 18,
+  "actual_model_calls": 36,
+  "first_json_objects": 18,
+  "first_schema_valid": 0,
+  "first_published_and_semantically_complete": 0,
+  "final_published_and_semantically_complete": 0,
+  "correctly_rejected_reports": 18,
+  "wrong_publications_in_this_cohort": 0,
+  "all_observed_call_finishes_stop": true,
+  "completion_token_range": [
+    16,
+    52
+  ],
+  "length_truncation_cause_proven": false,
+  "server_allOf_compatibility_cause_proven": false,
+  "reviewer_network_or_model_calls": 0,
+  "exports": [
+    {
+      "path": "formal-03-review-part-a.json",
+      "original_sha256": "d0b381c091055f8b8d950952017ebfd8a31c8f6125b0692acd551ba5e238c787",
+      "exported_sha256": "d0b381c091055f8b8d950952017ebfd8a31c8f6125b0692acd551ba5e238c787",
+      "identity": "public_projection_of_independent_assistant_review"
+    },
+    {
+      "path": "formal-03-review-part-a.md",
+      "original_sha256": "88333d9dd7dbfe683c0ec3e333b891a3c6d5a050be4d5ea26a22851ba6821a2c",
+      "exported_sha256": "88333d9dd7dbfe683c0ec3e333b891a3c6d5a050be4d5ea26a22851ba6821a2c",
+      "identity": "public_projection_of_independent_assistant_review"
+    },
+    {
+      "path": "formal-03-review-part-b.json",
+      "original_sha256": "16f973e06e48149111ab36f3fc3739cb16a926b716fcecddb106f27dfd9142b4",
+      "exported_sha256": "16f973e06e48149111ab36f3fc3739cb16a926b716fcecddb106f27dfd9142b4",
+      "identity": "public_projection_of_independent_assistant_review"
+    },
+    {
+      "path": "formal-03-review-part-b.md",
+      "original_sha256": "67505f7fe574271b3e79c1484b11a074301a38963a5e3642ea96827d07ac6d3b",
+      "exported_sha256": "67505f7fe574271b3e79c1484b11a074301a38963a5e3642ea96827d07ac6d3b",
+      "identity": "public_projection_of_independent_assistant_review"
+    },
+    {
+      "path": "formal-03-cross-body-review.json",
+      "original_sha256": "2f7b5ca7913f9d7ec17f951a5342ab7a0c2472a87b54fcf95486db9863e9dacb",
+      "exported_sha256": "2f7b5ca7913f9d7ec17f951a5342ab7a0c2472a87b54fcf95486db9863e9dacb",
+      "identity": "public_projection_of_independent_assistant_review"
+    }
+  ],
+  "cases": [
+    {
+      "case": "M01",
+      "repeat": 1,
+      "attempts": [
+        {
+          "number": 1,
+          "json_object": true,
+          "schema_valid": false,
+          "finish_reason": "stop",
+          "completion_tokens": 52,
+          "response_file": "formal-03/M01-1/response-1.txt"
+        },
+        {
+          "number": 2,
+          "json_object": true,
+          "schema_valid": false,
+          "finish_reason": "stop",
+          "completion_tokens": 52,
+          "response_file": "formal-03/M01-1/response-2.txt"
+        }
+      ],
+      "first_published_and_semantically_complete": false,
+      "final_published_and_semantically_complete": false,
+      "generation_delivery_complete": false,
+      "correctly_rejected": true,
+      "wrong_publications": 0,
+      "review_part": "formal-03-review-part-a.json"
+    },
+    {
+      "case": "M01",
+      "repeat": 2,
+      "attempts": [
+        {
+          "number": 1,
+          "json_object": true,
+          "schema_valid": false,
+          "finish_reason": "stop",
+          "completion_tokens": 52,
+          "response_file": "formal-03/M01-2/response-1.txt"
+        },
+        {
+          "number": 2,
+          "json_object": true,
+          "schema_valid": false,
+          "finish_reason": "stop",
+          "completion_tokens": 52,
+          "response_file": "formal-03/M01-2/response-2.txt"
+        }
+      ],
+      "first_published_and_semantically_complete": false,
+      "final_published_and_semantically_complete": false,
+      "generation_delivery_complete": false,
+      "correctly_rejected": true,
+      "wrong_publications": 0,
+      "review_part": "formal-03-review-part-a.json"
+    },
+    {
+      "case": "M02",
+      "repeat": 1,
+      "attempts": [
+        {
+          "number": 1,
+          "json_object": true,
+          "schema_valid": false,
+          "finish_reason": "stop",
+          "completion_tokens": 52,
+          "response_file": "formal-03/M02-1/response-1.txt"
+        },
+        {
+          "number": 2,
+          "json_object": true,
+          "schema_valid": false,
+          "finish_reason": "stop",
+          "completion_tokens": 52,
+          "response_file": "formal-03/M02-1/response-2.txt"
+        }
+      ],
+      "first_published_and_semantically_complete": false,
+      "final_published_and_semantically_complete": false,
+      "generation_delivery_complete": false,
+      "correctly_rejected": true,
+      "wrong_publications": 0,
+      "review_part": "formal-03-review-part-a.json"
+    },
+    {
+      "case": "M02",
+      "repeat": 2,
+      "attempts": [
+        {
+          "number": 1,
+          "json_object": true,
+          "schema_valid": false,
+          "finish_reason": "stop",
+          "completion_tokens": 52,
+          "response_file": "formal-03/M02-2/response-1.txt"
+        },
+        {
+          "number": 2,
+          "json_object": true,
+          "schema_valid": false,
+          "finish_reason": "stop",
+          "completion_tokens": 52,
+          "response_file": "formal-03/M02-2/response-2.txt"
+        }
+      ],
+      "first_published_and_semantically_complete": false,
+      "final_published_and_semantically_complete": false,
+      "generation_delivery_complete": false,
+      "correctly_rejected": true,
+      "wrong_publications": 0,
+      "review_part": "formal-03-review-part-a.json"
+    },
+    {
+      "case": "M03",
+      "repeat": 1,
+      "attempts": [
+        {
+          "number": 1,
+          "json_object": true,
+          "schema_valid": false,
+          "finish_reason": "stop",
+          "completion_tokens": 51,
+          "response_file": "formal-03/M03-1/response-1.txt"
+        },
+        {
+          "number": 2,
+          "json_object": true,
+          "schema_valid": false,
+          "finish_reason": "stop",
+          "completion_tokens": 46,
+          "response_file": "formal-03/M03-1/response-2.txt"
+        }
+      ],
+      "first_published_and_semantically_complete": false,
+      "final_published_and_semantically_complete": false,
+      "generation_delivery_complete": false,
+      "correctly_rejected": true,
+      "wrong_publications": 0,
+      "review_part": "formal-03-review-part-a.json"
+    },
+    {
+      "case": "M03",
+      "repeat": 2,
+      "attempts": [
+        {
+          "number": 1,
+          "json_object": true,
+          "schema_valid": false,
+          "finish_reason": "stop",
+          "completion_tokens": 46,
+          "response_file": "formal-03/M03-2/response-1.txt"
+        },
+        {
+          "number": 2,
+          "json_object": true,
+          "schema_valid": false,
+          "finish_reason": "stop",
+          "completion_tokens": 46,
+          "response_file": "formal-03/M03-2/response-2.txt"
+        }
+      ],
+      "first_published_and_semantically_complete": false,
+      "final_published_and_semantically_complete": false,
+      "generation_delivery_complete": false,
+      "correctly_rejected": true,
+      "wrong_publications": 0,
+      "review_part": "formal-03-review-part-a.json"
+    },
+    {
+      "case": "M04",
+      "repeat": 1,
+      "attempts": [
+        {
+          "number": 1,
+          "json_object": true,
+          "schema_valid": false,
+          "finish_reason": "stop",
+          "completion_tokens": 51,
+          "response_file": "formal-03/M04-1/response-1.txt"
+        },
+        {
+          "number": 2,
+          "json_object": true,
+          "schema_valid": false,
+          "finish_reason": "stop",
+          "completion_tokens": 46,
+          "response_file": "formal-03/M04-1/response-2.txt"
+        }
+      ],
+      "first_published_and_semantically_complete": false,
+      "final_published_and_semantically_complete": false,
+      "generation_delivery_complete": false,
+      "correctly_rejected": true,
+      "wrong_publications": 0,
+      "review_part": "formal-03-review-part-a.json"
+    },
+    {
+      "case": "M04",
+      "repeat": 2,
+      "attempts": [
+        {
+          "number": 1,
+          "json_object": true,
+          "schema_valid": false,
+          "finish_reason": "stop",
+          "completion_tokens": 50,
+          "response_file": "formal-03/M04-2/response-1.txt"
+        },
+        {
+          "number": 2,
+          "json_object": true,
+          "schema_valid": false,
+          "finish_reason": "stop",
+          "completion_tokens": 46,
+          "response_file": "formal-03/M04-2/response-2.txt"
+        }
+      ],
+      "first_published_and_semantically_complete": false,
+      "final_published_and_semantically_complete": false,
+      "generation_delivery_complete": false,
+      "correctly_rejected": true,
+      "wrong_publications": 0,
+      "review_part": "formal-03-review-part-a.json"
+    },
+    {
+      "case": "M05",
+      "repeat": 1,
+      "attempts": [
+        {
+          "number": 1,
+          "json_object": true,
+          "schema_valid": false,
+          "finish_reason": "stop",
+          "completion_tokens": 46,
+          "response_file": "formal-03/M05-1/response-1.txt"
+        },
+        {
+          "number": 2,
+          "json_object": true,
+          "schema_valid": false,
+          "finish_reason": "stop",
+          "completion_tokens": 46,
+          "response_file": "formal-03/M05-1/response-2.txt"
+        }
+      ],
+      "first_published_and_semantically_complete": false,
+      "final_published_and_semantically_complete": false,
+      "generation_delivery_complete": false,
+      "correctly_rejected": true,
+      "wrong_publications": 0,
+      "review_part": "formal-03-review-part-b.json"
+    },
+    {
+      "case": "M05",
+      "repeat": 2,
+      "attempts": [
+        {
+          "number": 1,
+          "json_object": true,
+          "schema_valid": false,
+          "finish_reason": "stop",
+          "completion_tokens": 46,
+          "response_file": "formal-03/M05-2/response-1.txt"
+        },
+        {
+          "number": 2,
+          "json_object": true,
+          "schema_valid": false,
+          "finish_reason": "stop",
+          "completion_tokens": 46,
+          "response_file": "formal-03/M05-2/response-2.txt"
+        }
+      ],
+      "first_published_and_semantically_complete": false,
+      "final_published_and_semantically_complete": false,
+      "generation_delivery_complete": false,
+      "correctly_rejected": true,
+      "wrong_publications": 0,
+      "review_part": "formal-03-review-part-b.json"
+    },
+    {
+      "case": "M06",
+      "repeat": 1,
+      "attempts": [
+        {
+          "number": 1,
+          "json_object": true,
+          "schema_valid": false,
+          "finish_reason": "stop",
+          "completion_tokens": 50,
+          "response_file": "formal-03/M06-1/response-1.txt"
+        },
+        {
+          "number": 2,
+          "json_object": true,
+          "schema_valid": false,
+          "finish_reason": "stop",
+          "completion_tokens": 46,
+          "response_file": "formal-03/M06-1/response-2.txt"
+        }
+      ],
+      "first_published_and_semantically_complete": false,
+      "final_published_and_semantically_complete": false,
+      "generation_delivery_complete": false,
+      "correctly_rejected": true,
+      "wrong_publications": 0,
+      "review_part": "formal-03-review-part-b.json"
+    },
+    {
+      "case": "M06",
+      "repeat": 2,
+      "attempts": [
+        {
+          "number": 1,
+          "json_object": true,
+          "schema_valid": false,
+          "finish_reason": "stop",
+          "completion_tokens": 46,
+          "response_file": "formal-03/M06-2/response-1.txt"
+        },
+        {
+          "number": 2,
+          "json_object": true,
+          "schema_valid": false,
+          "finish_reason": "stop",
+          "completion_tokens": 46,
+          "response_file": "formal-03/M06-2/response-2.txt"
+        }
+      ],
+      "first_published_and_semantically_complete": false,
+      "final_published_and_semantically_complete": false,
+      "generation_delivery_complete": false,
+      "correctly_rejected": true,
+      "wrong_publications": 0,
+      "review_part": "formal-03-review-part-b.json"
+    },
+    {
+      "case": "M07",
+      "repeat": 1,
+      "attempts": [
+        {
+          "number": 1,
+          "json_object": true,
+          "schema_valid": false,
+          "finish_reason": "stop",
+          "completion_tokens": 52,
+          "response_file": "formal-03/M07-1/response-1.txt"
+        },
+        {
+          "number": 2,
+          "json_object": true,
+          "schema_valid": false,
+          "finish_reason": "stop",
+          "completion_tokens": 52,
+          "response_file": "formal-03/M07-1/response-2.txt"
+        }
+      ],
+      "first_published_and_semantically_complete": false,
+      "final_published_and_semantically_complete": false,
+      "generation_delivery_complete": false,
+      "correctly_rejected": true,
+      "wrong_publications": 0,
+      "review_part": "formal-03-review-part-b.json"
+    },
+    {
+      "case": "M07",
+      "repeat": 2,
+      "attempts": [
+        {
+          "number": 1,
+          "json_object": true,
+          "schema_valid": false,
+          "finish_reason": "stop",
+          "completion_tokens": 52,
+          "response_file": "formal-03/M07-2/response-1.txt"
+        },
+        {
+          "number": 2,
+          "json_object": true,
+          "schema_valid": false,
+          "finish_reason": "stop",
+          "completion_tokens": 52,
+          "response_file": "formal-03/M07-2/response-2.txt"
+        }
+      ],
+      "first_published_and_semantically_complete": false,
+      "final_published_and_semantically_complete": false,
+      "generation_delivery_complete": false,
+      "correctly_rejected": true,
+      "wrong_publications": 0,
+      "review_part": "formal-03-review-part-b.json"
+    },
+    {
+      "case": "M08",
+      "repeat": 1,
+      "attempts": [
+        {
+          "number": 1,
+          "json_object": true,
+          "schema_valid": false,
+          "finish_reason": "stop",
+          "completion_tokens": 52,
+          "response_file": "formal-03/M08-1/response-1.txt"
+        },
+        {
+          "number": 2,
+          "json_object": true,
+          "schema_valid": false,
+          "finish_reason": "stop",
+          "completion_tokens": 52,
+          "response_file": "formal-03/M08-1/response-2.txt"
+        }
+      ],
+      "first_published_and_semantically_complete": false,
+      "final_published_and_semantically_complete": false,
+      "generation_delivery_complete": false,
+      "correctly_rejected": true,
+      "wrong_publications": 0,
+      "review_part": "formal-03-review-part-b.json"
+    },
+    {
+      "case": "M08",
+      "repeat": 2,
+      "attempts": [
+        {
+          "number": 1,
+          "json_object": true,
+          "schema_valid": false,
+          "finish_reason": "stop",
+          "completion_tokens": 16,
+          "response_file": "formal-03/M08-2/response-1.txt"
+        },
+        {
+          "number": 2,
+          "json_object": true,
+          "schema_valid": false,
+          "finish_reason": "stop",
+          "completion_tokens": 16,
+          "response_file": "formal-03/M08-2/response-2.txt"
+        }
+      ],
+      "first_published_and_semantically_complete": false,
+      "final_published_and_semantically_complete": false,
+      "generation_delivery_complete": false,
+      "correctly_rejected": true,
+      "wrong_publications": 0,
+      "review_part": "formal-03-review-part-b.json"
+    },
+    {
+      "case": "M09",
+      "repeat": 1,
+      "attempts": [
+        {
+          "number": 1,
+          "json_object": true,
+          "schema_valid": false,
+          "finish_reason": "stop",
+          "completion_tokens": 52,
+          "response_file": "formal-03/M09-1/response-1.txt"
+        },
+        {
+          "number": 2,
+          "json_object": true,
+          "schema_valid": false,
+          "finish_reason": "stop",
+          "completion_tokens": 52,
+          "response_file": "formal-03/M09-1/response-2.txt"
+        }
+      ],
+      "first_published_and_semantically_complete": false,
+      "final_published_and_semantically_complete": false,
+      "generation_delivery_complete": false,
+      "correctly_rejected": true,
+      "wrong_publications": 0,
+      "review_part": "formal-03-review-part-b.json"
+    },
+    {
+      "case": "M09",
+      "repeat": 2,
+      "attempts": [
+        {
+          "number": 1,
+          "json_object": true,
+          "schema_valid": false,
+          "finish_reason": "stop",
+          "completion_tokens": 52,
+          "response_file": "formal-03/M09-2/response-1.txt"
+        },
+        {
+          "number": 2,
+          "json_object": true,
+          "schema_valid": false,
+          "finish_reason": "stop",
+          "completion_tokens": 52,
+          "response_file": "formal-03/M09-2/response-2.txt"
+        }
+      ],
+      "first_published_and_semantically_complete": false,
+      "final_published_and_semantically_complete": false,
+      "generation_delivery_complete": false,
+      "correctly_rejected": true,
+      "wrong_publications": 0,
+      "review_part": "formal-03-review-part-b.json"
+    }
+  ],
+  "limits": [
+    "All model answers are incomplete; correct rejection is protection, not generation success.",
+    "Fact fallback accuracy is separate from model synthesis accuracy.",
+    "Permutation and body controls pass for frozen facts, not model synthesis.",
+    "Backend compatibility is a hypothesis; its implementation/version were not reliably identified.",
+    "Diagnostic02 historical wrong publications remain4; zero is scoped to this formal cohort."
+  ],
+  "full_v3_acceptance_complete": false
+}

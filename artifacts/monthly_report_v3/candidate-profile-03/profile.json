@@ -1,0 +1,2287 @@
+{
+  "synthetic_only": true,
+  "identity": "one_current_candidate_cProfile_worker_diagnostic_not_formal_browser_latency_or_P95",
+  "started_at": "2026-12-11T09:36:37.436942+00:00",
+  "head_before": "e9d7bbe6ac781f163ff5e55692e902f263e9f7a5",
+  "source_before_sha256": "1e35af5fba7b6aa373555b824a33c75ea1dd82a038c54a0e06a0f7e2326faa98",
+  "src_python_sha256_before": "82965eec550c39fc251eb1c09e27988fdebe4234570fccf99b309d693ce7ea76",
+  "driver_sha256_before": "3ff9330e64ee3ccb801b26056c98911f494eabe75d83a62c4711d8bdb454ae81",
+  "ledger_sha256_before": "868f0a1fde54e6d26b2391e184f704a78e02630284223346fd82b3f43ed052c9",
+  "cpu_affinity": [
+    84,
+    85,
+    86,
+    87,
+    88,
+    89
+  ],
+  "host_load_before": [
+    15.98583984375,
+    19.66748046875,
+    19.68896484375
+  ],
+  "cutoff_time": "2026-11-30T16:00:00+00:00",
+  "report_month": "2026-11",
+  "timezone": "Asia/Shanghai",
+  "selection_context": {},
+  "selected_plan": null,
+  "request_id": "candidate-profile-03:only-profiled-request",
+  "model_endpoint_environment_removed": true,
+  "model_transport_attempts": 0,
+  "network_attempts": 0,
+  "instrumentation": "cProfile one synchronous request; in-memory progress labels only; no timing acceptance claim",
+  "clock": "before Repository construction through create_report return; same report_jobs worker boundary as08",
+  "timing_excludes": [
+    "input copying",
+    "input fingerprints",
+    "cache clear",
+    "frozen readback",
+    "output comparisons",
+    "pstats export",
+    "post-run audits"
+  ],
+  "OS_page_cache_cleared": false,
+  "input_preparation_read_all_tables": true,
+  "large_knowledge_prehash_immediately_before_timing": false,
+  "profile_overhead_measured_independently": false,
+  "prior_nonprofile_worker_diagnostic": {
+    "run": "candidate-worker-01",
+    "src_python_sha256": "9ad5fa6b648a1990595342fb982543e7e511c493553031eb242ad353346a4097",
+    "cold_seconds": 31.051468521356583,
+    "use": "separately measured diagnostic only; do not infer exact cProfile overhead or formal browser latency"
+  },
+  "stages": [
+    {
+      "stage": "读取本期事实",
+      "seconds": 0.04095044732093811
+    },
+    {
+      "stage": "比较多期实际记录",
+      "seconds": 6.345504678785801
+    },
+    {
+      "stage": "分析本期实际问题与适用说明",
+      "seconds": 21.58088283240795
+    },
+    {
+      "stage": "整理可追溯报告",
+      "seconds": 29.522692754864693
+    },
+    {
+      "stage": "保存冻结版本",
+      "seconds": 30.669421553611755
+    }
+  ],
+  "errors": [],
+  "profile_service_completed": true,
+  "equivalence_complete": true,
+  "complete": true,
+  "old_performance08_samples_or_failures_replaced": false,
+  "old_cprofile_current02_failure_replaced": false,
+  "new_profile_or_generation_retry_performed": false,
+  "profiled_worker_seconds": 47.06792386621237,
+  "report_id": "dafb5ce131422882021c874dfe40291c21ec4f9a44de011f81f29e5d34ea6471",
+  "top_cumulative": [
+    {
+      "file": "<local-synthetic-path>",
+      "line": 104,
+      "name": "create_report",
+      "primitive_calls": 1,
+      "calls": 1,
+      "own_seconds": 0.00020673200000000003,
+      "cumulative_seconds": 47.064255514
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 263,
+      "name": "publish_cached",
+      "primitive_calls": 1,
+      "calls": 1,
+      "own_seconds": 2.1490000000000003e-05,
+      "cumulative_seconds": 47.013872188
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 50,
+      "name": "cached",
+      "primitive_calls": 1,
+      "calls": 2,
+      "own_seconds": 0.094835002,
+      "cumulative_seconds": 47.013850698000006
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 246,
+      "name": "assemble",
+      "primitive_calls": 1,
+      "calls": 1,
+      "own_seconds": 0.0010668560000000001,
+      "cumulative_seconds": 46.915519527
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 317,
+      "name": "_assemble",
+      "primitive_calls": 1,
+      "calls": 1,
+      "own_seconds": 0.0060441240000000005,
+      "cumulative_seconds": 30.581940034000002
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 198,
+      "name": "publish",
+      "primitive_calls": 1,
+      "calls": 1,
+      "own_seconds": 0.002350813,
+      "cumulative_seconds": 16.286706584
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 426,
+      "name": "save_content",
+      "primitive_calls": 1,
+      "calls": 1,
+      "own_seconds": 0.000811982,
+      "cumulative_seconds": 15.501595722000001
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 635,
+      "name": "build_multi_period",
+      "primitive_calls": 1,
+      "calls": 1,
+      "own_seconds": 0.011813629,
+      "cumulative_seconds": 15.232735662000001
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 183,
+      "name": "dumps",
+      "primitive_calls": 40913,
+      "calls": 40913,
+      "own_seconds": 0.158764287,
+      "cumulative_seconds": 12.934354707
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 183,
+      "name": "encode",
+      "primitive_calls": 40913,
+      "calls": 40913,
+      "own_seconds": 0.118971593,
+      "cumulative_seconds": 12.734462971000001
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 205,
+      "name": "iterencode",
+      "primitive_calls": 40710,
+      "calls": 40710,
+      "own_seconds": 12.262612149,
+      "cumulative_seconds": 12.262612149
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 190,
+      "name": "period_questions",
+      "primitive_calls": 1,
+      "calls": 1,
+      "own_seconds": 0.000340116,
+      "cumulative_seconds": 7.6731870120000005
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 25,
+      "name": "__init__",
+      "primitive_calls": 1,
+      "calls": 1,
+      "own_seconds": 4.833e-05,
+      "cumulative_seconds": 7.120324303
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 391,
+      "name": "_save_multi_period",
+      "primitive_calls": 1,
+      "calls": 1,
+      "own_seconds": 4.2850000000000005e-05,
+      "cumulative_seconds": 6.847753691
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 69,
+      "name": "_scan_members",
+      "primitive_calls": 1,
+      "calls": 1,
+      "own_seconds": 5.217284209000001,
+      "cumulative_seconds": 6.551697226000001
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 137,
+      "name": "_canonical",
+      "primitive_calls": 145,
+      "calls": 145,
+      "own_seconds": 0.013209492000000001,
+      "cumulative_seconds": 6.345858755
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 26,
+      "name": "period_facts",
+      "primitive_calls": 1,
+      "calls": 1,
+      "own_seconds": 5.754e-05,
+      "cumulative_seconds": 6.303780025
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 245,
+      "name": "analyze",
+      "primitive_calls": 1,
+      "calls": 1,
+      "own_seconds": 3.325e-05,
+      "cumulative_seconds": 6.3035080820000005
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 261,
+      "name": "compute",
+      "primitive_calls": 1,
+      "calls": 1,
+      "own_seconds": 0.005857612000000001,
+      "cumulative_seconds": 6.302926374
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 286,
+      "name": "_analyze_uncached",
+      "primitive_calls": 1,
+      "calls": 1,
+      "own_seconds": 0.020019679000000002,
+      "cumulative_seconds": 6.297068762
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 180,
+      "name": "build_sleep_strength",
+      "primitive_calls": 2,
+      "calls": 2,
+      "own_seconds": 0.124538012,
+      "cumulative_seconds": 5.638804305000001
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 243,
+      "name": "make_manifest",
+      "primitive_calls": 1,
+      "calls": 1,
+      "own_seconds": 0.000158292,
+      "cumulative_seconds": 5.218302658000001
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 215,
+      "name": "_save",
+      "primitive_calls": 25,
+      "calls": 107,
+      "own_seconds": 0.000943804,
+      "cumulative_seconds": 5.217932943
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 335,
+      "name": "question_sources",
+      "primitive_calls": 5,
+      "calls": 5,
+      "own_seconds": 0.009538277000000001,
+      "cumulative_seconds": 5.092168132
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 222,
+      "name": "<dictcomp>",
+      "primitive_calls": 2,
+      "calls": 4,
+      "own_seconds": 0.006284627,
+      "cumulative_seconds": 5.0438279040000005
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 746,
+      "name": "_retrieve_for_metric",
+      "primitive_calls": 9,
+      "calls": 9,
+      "own_seconds": 0.010741358000000001,
+      "cumulative_seconds": 5.026101560000001
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 81,
+      "name": "canonical_hash",
+      "primitive_calls": 19757,
+      "calls": 19757,
+      "own_seconds": 0.08394486400000001,
+      "cumulative_seconds": 4.849867519
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 10,
+      "name": "isolated_copy",
+      "primitive_calls": 3417,
+      "calls": 3417,
+      "own_seconds": 0.033135377,
+      "cumulative_seconds": 4.223093943
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 29,
+      "name": "_copy_json",
+      "primitive_calls": 3417,
+      "calls": 517004,
+      "own_seconds": 2.7135251190000003,
+      "cumulative_seconds": 4.189919666000001
+    },
+    {
+      "file": "~",
+      "line": 0,
+      "name": "<method 'extend' of 'list' objects>",
+      "primitive_calls": 28418,
+      "calls": 311068,
+      "own_seconds": 0.370551671,
+      "cumulative_seconds": 4.002704785000001
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 46,
+      "name": "<genexpr>",
+      "primitive_calls": 181166,
+      "calls": 975044,
+      "own_seconds": 0.542839112,
+      "cumulative_seconds": 3.946860537
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 434,
+      "name": "evaluate_all",
+      "primitive_calls": 1,
+      "calls": 1,
+      "own_seconds": 0.0031777930000000004,
+      "cumulative_seconds": 3.741358373
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 214,
+      "name": "eligible_candidates",
+      "primitive_calls": 9,
+      "calls": 9,
+      "own_seconds": 0.10290347700000001,
+      "cumulative_seconds": 3.622259135
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 231,
+      "name": "evaluate",
+      "primitive_calls": 98,
+      "calls": 98,
+      "own_seconds": 0.023552625,
+      "cumulative_seconds": 3.589859987
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 444,
+      "name": "safe_evaluate",
+      "primitive_calls": 96,
+      "calls": 96,
+      "own_seconds": 0.001998128,
+      "cumulative_seconds": 3.4454673500000004
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 13,
+      "name": "build_training_longitudinal_profile",
+      "primitive_calls": 1,
+      "calls": 1,
+      "own_seconds": 0.023442623000000003,
+      "cumulative_seconds": 3.098501129
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 233,
+      "name": "<listcomp>",
+      "primitive_calls": 2,
+      "calls": 8,
+      "own_seconds": 0.006350267000000001,
+      "cumulative_seconds": 3.0309810450000003
+    },
+    {
+      "file": "~",
+      "line": 0,
+      "name": "<method 'execute' of 'sqlite3.Connection' objects>",
+      "primitive_calls": 61703,
+      "calls": 61703,
+      "own_seconds": 2.8838684530000003,
+      "cumulative_seconds": 2.8838684530000003
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 887,
+      "name": "analyze_questions",
+      "primitive_calls": 1,
+      "calls": 1,
+      "own_seconds": 4.1621e-05,
+      "cumulative_seconds": 2.8413277210000003
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 1035,
+      "name": "question_views",
+      "primitive_calls": 1,
+      "calls": 1,
+      "own_seconds": 0.000103072,
+      "cumulative_seconds": 2.8412839400000003
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 456,
+      "name": "<dictcomp>",
+      "primitive_calls": 1,
+      "calls": 1,
+      "own_seconds": 0.00039667500000000003,
+      "cumulative_seconds": 2.742879659
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 1084,
+      "name": "compute",
+      "primitive_calls": 1,
+      "calls": 1,
+      "own_seconds": 0.000991525,
+      "cumulative_seconds": 2.727362834
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 749,
+      "name": "build_performance_profiles",
+      "primitive_calls": 1,
+      "calls": 1,
+      "own_seconds": 0.000588236,
+      "cumulative_seconds": 2.5824355690000003
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 299,
+      "name": "loads",
+      "primitive_calls": 105242,
+      "calls": 105242,
+      "own_seconds": 0.203142441,
+      "cumulative_seconds": 2.460078122
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 2520,
+      "name": "events_as_of",
+      "primitive_calls": 54,
+      "calls": 54,
+      "own_seconds": 0.623949426,
+      "cumulative_seconds": 2.217038822
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 332,
+      "name": "decode",
+      "primitive_calls": 105242,
+      "calls": 105242,
+      "own_seconds": 0.342944633,
+      "cumulative_seconds": 2.168518432
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 196,
+      "name": "_claim",
+      "primitive_calls": 1899,
+      "calls": 1899,
+      "own_seconds": 0.029562661,
+      "cumulative_seconds": 2.081806729
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 3065,
+      "name": "session_as_of",
+      "primitive_calls": 1842,
+      "calls": 1842,
+      "own_seconds": 0.069652274,
+      "cumulative_seconds": 1.9620096390000001
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 232,
+      "name": "build_calendar_facts",
+      "primitive_calls": 1,
+      "calls": 1,
+      "own_seconds": 0.038328468000000004,
+      "cumulative_seconds": 1.9033227730000002
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 112,
+      "name": "_spans",
+      "primitive_calls": 1809,
+      "calls": 1809,
+      "own_seconds": 0.108552646,
+      "cumulative_seconds": 1.8582229380000002
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 27,
+      "name": "flatten_record",
+      "primitive_calls": 30511,
+      "calls": 30511,
+      "own_seconds": 0.787990862,
+      "cumulative_seconds": 1.75659743
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 255,
+      "name": "monolithic_encoding",
+      "primitive_calls": 1,
+      "calls": 1,
+      "own_seconds": 8.900000000000001e-06,
+      "cumulative_seconds": 1.6208004040000001
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 117,
+      "name": "encoded_members",
+      "primitive_calls": 2,
+      "calls": 2,
+      "own_seconds": 2.2970000000000002e-05,
+      "cumulative_seconds": 1.620793504
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 121,
+      "name": "<dictcomp>",
+      "primitive_calls": 1,
+      "calls": 1,
+      "own_seconds": 0.000123711,
+      "cumulative_seconds": 1.620523291
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 173,
+      "name": "_claim_links",
+      "primitive_calls": 9,
+      "calls": 9,
+      "own_seconds": 0.048030059,
+      "cumulative_seconds": 1.6073518580000001
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 184,
+      "name": "_session_fact",
+      "primitive_calls": 359,
+      "calls": 359,
+      "own_seconds": 0.025326257,
+      "cumulative_seconds": 1.5886646150000001
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 343,
+      "name": "raw_decode",
+      "primitive_calls": 105242,
+      "calls": 105242,
+      "own_seconds": 1.555891825,
+      "cumulative_seconds": 1.555891825
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 159,
+      "name": "_analysis_task",
+      "primitive_calls": 15043,
+      "calls": 15043,
+      "own_seconds": 0.112231359,
+      "cumulative_seconds": 1.554337102
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 14,
+      "name": "ordinary_review",
+      "primitive_calls": 3,
+      "calls": 3,
+      "own_seconds": 0.12219415500000001,
+      "cumulative_seconds": 1.532978731
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 59,
+      "name": "instant",
+      "primitive_calls": 406320,
+      "calls": 406320,
+      "own_seconds": 0.828209313,
+      "cumulative_seconds": 1.5306714760000002
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 1192,
+      "name": "<listcomp>",
+      "primitive_calls": 1,
+      "calls": 1,
+      "own_seconds": 0.000506957,
+      "cumulative_seconds": 1.4916897180000002
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 664,
+      "name": "_render_question",
+      "primitive_calls": 9,
+      "calls": 9,
+      "own_seconds": 0.0049068340000000005,
+      "cumulative_seconds": 1.4911827610000001
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 155,
+      "name": "analysis_task",
+      "primitive_calls": 7589,
+      "calls": 7589,
+      "own_seconds": 0.018364714,
+      "cumulative_seconds": 1.449507748
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 315,
+      "name": "strength_metric",
+      "primitive_calls": 43,
+      "calls": 51,
+      "own_seconds": 0.036093721,
+      "cumulative_seconds": 1.3545547690000002
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 166,
+      "name": "condition_snapshot",
+      "primitive_calls": 18599,
+      "calls": 18599,
+      "own_seconds": 0.2662697,
+      "cumulative_seconds": 1.335095404
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 93,
+      "name": "snapshot",
+      "primitive_calls": 1,
+      "calls": 1,
+      "own_seconds": 0.017141778,
+      "cumulative_seconds": 1.272948572
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 758,
+      "name": "<dictcomp>",
+      "primitive_calls": 1,
+      "calls": 1,
+      "own_seconds": 0.0034517000000000003,
+      "cumulative_seconds": 1.2360217210000002
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 97,
+      "name": "_historical_goal",
+      "primitive_calls": 1324,
+      "calls": 1324,
+      "own_seconds": 0.022513588,
+      "cumulative_seconds": 1.23086044
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 114,
+      "name": "_condition_key",
+      "primitive_calls": 17413,
+      "calls": 17413,
+      "own_seconds": 0.041424478,
+      "cumulative_seconds": 1.2000557630000002
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 371,
+      "name": "save_object",
+      "primitive_calls": 338,
+      "calls": 338,
+      "own_seconds": 0.002508394,
+      "cumulative_seconds": 1.196945457
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 81,
+      "name": "reference_rows",
+      "primitive_calls": 38,
+      "calls": 38,
+      "own_seconds": 0.074013561,
+      "cumulative_seconds": 1.157968694
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 121,
+      "name": "_condition_key_uncached",
+      "primitive_calls": 13991,
+      "calls": 13991,
+      "own_seconds": 0.050092642,
+      "cumulative_seconds": 1.137909306
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 313,
+      "name": "strength_facts",
+      "primitive_calls": 1,
+      "calls": 1,
+      "own_seconds": 0.021577684,
+      "cumulative_seconds": 1.1164331060000001
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 406,
+      "name": "_metric_claims",
+      "primitive_calls": 35,
+      "calls": 35,
+      "own_seconds": 0.022905284,
+      "cumulative_seconds": 1.0672551060000002
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 100,
+      "name": "prefiltered_version_groups",
+      "primitive_calls": 9,
+      "calls": 9,
+      "own_seconds": 0.00036823700000000005,
+      "cumulative_seconds": 1.016354865
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 229,
+      "name": "span",
+      "primitive_calls": 12087,
+      "calls": 12087,
+      "own_seconds": 0.18333909,
+      "cumulative_seconds": 1.013265753
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 523,
+      "name": "prepare_report_judgments",
+      "primitive_calls": 1,
+      "calls": 1,
+      "own_seconds": 0.004719714000000001,
+      "cumulative_seconds": 1.0113483520000002
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 185,
+      "name": "result",
+      "primitive_calls": 120,
+      "calls": 120,
+      "own_seconds": 0.004294340000000001,
+      "cumulative_seconds": 1.005572445
+    },
+    {
+      "file": "~",
+      "line": 0,
+      "name": "<method 'get' of 'dict' objects>",
+      "primitive_calls": 5385137,
+      "calls": 5385137,
+      "own_seconds": 0.9924786510000001,
+      "cumulative_seconds": 0.9924786510000001
+    },
+    {
+      "file": "~",
+      "line": 0,
+      "name": "<method 'encode' of 'str' objects>",
+      "primitive_calls": 40303,
+      "calls": 40303,
+      "own_seconds": 0.9763050950000001,
+      "cumulative_seconds": 0.9763050950000001
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 154,
+      "name": "historical_session",
+      "primitive_calls": 1124,
+      "calls": 1124,
+      "own_seconds": 0.0032063390000000003,
+      "cumulative_seconds": 0.9718748680000001
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 194,
+      "name": "sleep_sdnn_associations",
+      "primitive_calls": 2,
+      "calls": 2,
+      "own_seconds": 0.002628933,
+      "cumulative_seconds": 0.9622631340000001
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 13,
+      "name": "fit_daily",
+      "primitive_calls": 2,
+      "calls": 2,
+      "own_seconds": 0.001222924,
+      "cumulative_seconds": 0.950635482
+    },
+    {
+      "file": "<frozen importlib._bootstrap>",
+      "line": 1165,
+      "name": "_find_and_load",
+      "primitive_calls": 38,
+      "calls": 650,
+      "own_seconds": 0.006548927,
+      "cumulative_seconds": 0.9420562790000001
+    },
+    {
+      "file": "<frozen importlib._bootstrap>",
+      "line": 1120,
+      "name": "_find_and_load_unlocked",
+      "primitive_calls": 35,
+      "calls": 627,
+      "own_seconds": 0.0056384700000000005,
+      "cumulative_seconds": 0.9399899460000001
+    },
+    {
+      "file": "<frozen importlib._bootstrap>",
+      "line": 666,
+      "name": "_load_unlocked",
+      "primitive_calls": 37,
+      "calls": 606,
+      "own_seconds": 0.004189429000000001,
+      "cumulative_seconds": 0.9328965130000001
+    },
+    {
+      "file": "<frozen importlib._bootstrap_external>",
+      "line": 934,
+      "name": "exec_module",
+      "primitive_calls": 37,
+      "calls": 500,
+      "own_seconds": 0.0023485900000000002,
+      "cumulative_seconds": 0.930030275
+    },
+    {
+      "file": "<frozen importlib._bootstrap>",
+      "line": 233,
+      "name": "_call_with_frames_removed",
+      "primitive_calls": 70,
+      "calls": 1550,
+      "own_seconds": 0.0017787240000000002,
+      "cumulative_seconds": 0.91681438
+    },
+    {
+      "file": "~",
+      "line": 0,
+      "name": "<built-in method builtins.exec>",
+      "primitive_calls": 37,
+      "calls": 783,
+      "own_seconds": 0.058857273,
+      "cumulative_seconds": 0.914303673
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 233,
+      "name": "binding_as_of",
+      "primitive_calls": 359,
+      "calls": 359,
+      "own_seconds": 0.007917453,
+      "cumulative_seconds": 0.911837811
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 267,
+      "name": "_save_series_directory",
+      "primitive_calls": 1,
+      "calls": 1,
+      "own_seconds": 0.00437988,
+      "cumulative_seconds": 0.8333660300000001
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 222,
+      "name": "validate_result",
+      "primitive_calls": 227,
+      "calls": 227,
+      "own_seconds": 0.0038725710000000004,
+      "cumulative_seconds": 0.8295472650000001
+    },
+    {
+      "file": "~",
+      "line": 0,
+      "name": "<built-in method builtins.sorted>",
+      "primitive_calls": 139568,
+      "calls": 139568,
+      "own_seconds": 0.21010208000000002,
+      "cumulative_seconds": 0.8275764050000001
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 284,
+      "name": "build_trajectory_directory",
+      "primitive_calls": 1,
+      "calls": 1,
+      "own_seconds": 0.034989331000000005,
+      "cumulative_seconds": 0.8244392970000001
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 85,
+      "name": "_decode",
+      "primitive_calls": 4348,
+      "calls": 4348,
+      "own_seconds": 0.066314941,
+      "cumulative_seconds": 0.799350691
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 309,
+      "name": "prepare_strength",
+      "primitive_calls": 13,
+      "calls": 13,
+      "own_seconds": 0.00041225500000000004,
+      "cumulative_seconds": 0.7706260930000001
+    },
+    {
+      "file": "~",
+      "line": 0,
+      "name": "<built-in method builtins.isinstance>",
+      "primitive_calls": 4363784,
+      "calls": 4363784,
+      "own_seconds": 0.749066533,
+      "cumulative_seconds": 0.750382623
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 361,
+      "name": "_save_encoded_object",
+      "primitive_calls": 456,
+      "calls": 456,
+      "own_seconds": 0.005778384,
+      "cumulative_seconds": 0.742661919
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 400,
+      "name": "body_facts",
+      "primitive_calls": 1,
+      "calls": 1,
+      "own_seconds": 0.009546032000000001,
+      "cumulative_seconds": 0.7398765060000001
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 241,
+      "name": "eligible",
+      "primitive_calls": 6976,
+      "calls": 6976,
+      "own_seconds": 0.08581611,
+      "cumulative_seconds": 0.721692623
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 136,
+      "name": "_apply_context",
+      "primitive_calls": 1,
+      "calls": 1,
+      "own_seconds": 0.244926725,
+      "cumulative_seconds": 0.6503915880000001
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 272,
+      "name": "<lambda>",
+      "primitive_calls": 94,
+      "calls": 94,
+      "own_seconds": 0.000221713,
+      "cumulative_seconds": 0.607062611
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 189,
+      "name": "source",
+      "primitive_calls": 5857,
+      "calls": 5857,
+      "own_seconds": 0.069580733,
+      "cumulative_seconds": 0.599294371
+    },
+    {
+      "file": "~",
+      "line": 0,
+      "name": "<built-in method builtins.__import__>",
+      "primitive_calls": 88,
+      "calls": 544,
+      "own_seconds": 0.001959513,
+      "cumulative_seconds": 0.597875614
+    },
+    {
+      "file": "<frozen importlib._bootstrap>",
+      "line": 1207,
+      "name": "_handle_fromlist",
+      "primitive_calls": 411,
+      "calls": 920,
+      "own_seconds": 0.0029262930000000004,
+      "cumulative_seconds": 0.5874316620000001
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 21,
+      "name": "daily_identity",
+      "primitive_calls": 4608,
+      "calls": 4608,
+      "own_seconds": 0.03410752,
+      "cumulative_seconds": 0.565904442
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 32,
+      "name": "json_text",
+      "primitive_calls": 18532,
+      "calls": 18532,
+      "own_seconds": 0.024250615000000003,
+      "cumulative_seconds": 0.554978721
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 40,
+      "name": "_scan_fast",
+      "primitive_calls": 1,
+      "calls": 1,
+      "own_seconds": 0.437053263,
+      "cumulative_seconds": 0.548927175
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 2621,
+      "name": "<listcomp>",
+      "primitive_calls": 54,
+      "calls": 54,
+      "own_seconds": 0.5268039520000001,
+      "cumulative_seconds": 0.5334601600000001
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 148,
+      "name": "sleep_training_pairs",
+      "primitive_calls": 3,
+      "calls": 3,
+      "own_seconds": 0.012238182,
+      "cumulative_seconds": 0.5050195270000001
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 372,
+      "name": "_claim_requirements",
+      "primitive_calls": 547,
+      "calls": 547,
+      "own_seconds": 0.012151083,
+      "cumulative_seconds": 0.5033834730000001
+    },
+    {
+      "file": "~",
+      "line": 0,
+      "name": "<built-in method builtins.len>",
+      "primitive_calls": 3666915,
+      "calls": 3667146,
+      "own_seconds": 0.494838647,
+      "cumulative_seconds": 0.494958899
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 364,
+      "name": "_training",
+      "primitive_calls": 1,
+      "calls": 1,
+      "own_seconds": 0.0020641,
+      "cumulative_seconds": 0.48707220900000003
+    },
+    {
+      "file": "~",
+      "line": 0,
+      "name": "<method 'items' of 'dict' objects>",
+      "primitive_calls": 265136,
+      "calls": 265136,
+      "own_seconds": 0.47780802800000005,
+      "cumulative_seconds": 0.47780802800000005
+    },
+    {
+      "file": "~",
+      "line": 0,
+      "name": "<method 'commit' of 'sqlite3.Connection' objects>",
+      "primitive_calls": 9,
+      "calls": 9,
+      "own_seconds": 0.46074207500000003,
+      "cumulative_seconds": 0.46074207500000003
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 246,
+      "name": "load_change",
+      "primitive_calls": 968,
+      "calls": 968,
+      "own_seconds": 0.007059249,
+      "cumulative_seconds": 0.454374814
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 584,
+      "name": "_action_profiles",
+      "primitive_calls": 2,
+      "calls": 2,
+      "own_seconds": 0.008078338000000001,
+      "cumulative_seconds": 0.441247064
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 174,
+      "name": "observed_sleep_episodes",
+      "primitive_calls": 8,
+      "calls": 8,
+      "own_seconds": 0.039934343000000004,
+      "cumulative_seconds": 0.440240601
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 407,
+      "name": "<lambda>",
+      "primitive_calls": 107,
+      "calls": 107,
+      "own_seconds": 0.000309731,
+      "cumulative_seconds": 0.436236461
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 1,
+      "name": "<module>",
+      "primitive_calls": 1,
+      "calls": 1,
+      "own_seconds": 0.000330074,
+      "cumulative_seconds": 0.43582911900000004
+    }
+  ],
+  "top_exclusive": [
+    {
+      "file": "<local-synthetic-path>",
+      "line": 205,
+      "name": "iterencode",
+      "primitive_calls": 40710,
+      "calls": 40710,
+      "own_seconds": 12.262612149,
+      "cumulative_seconds": 12.262612149
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 69,
+      "name": "_scan_members",
+      "primitive_calls": 1,
+      "calls": 1,
+      "own_seconds": 5.217284209000001,
+      "cumulative_seconds": 6.551697226000001
+    },
+    {
+      "file": "~",
+      "line": 0,
+      "name": "<method 'execute' of 'sqlite3.Connection' objects>",
+      "primitive_calls": 61703,
+      "calls": 61703,
+      "own_seconds": 2.8838684530000003,
+      "cumulative_seconds": 2.8838684530000003
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 29,
+      "name": "_copy_json",
+      "primitive_calls": 3417,
+      "calls": 517004,
+      "own_seconds": 2.7135251190000003,
+      "cumulative_seconds": 4.189919666000001
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 343,
+      "name": "raw_decode",
+      "primitive_calls": 105242,
+      "calls": 105242,
+      "own_seconds": 1.555891825,
+      "cumulative_seconds": 1.555891825
+    },
+    {
+      "file": "~",
+      "line": 0,
+      "name": "<method 'get' of 'dict' objects>",
+      "primitive_calls": 5385137,
+      "calls": 5385137,
+      "own_seconds": 0.9924786510000001,
+      "cumulative_seconds": 0.9924786510000001
+    },
+    {
+      "file": "~",
+      "line": 0,
+      "name": "<method 'encode' of 'str' objects>",
+      "primitive_calls": 40303,
+      "calls": 40303,
+      "own_seconds": 0.9763050950000001,
+      "cumulative_seconds": 0.9763050950000001
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 59,
+      "name": "instant",
+      "primitive_calls": 406320,
+      "calls": 406320,
+      "own_seconds": 0.828209313,
+      "cumulative_seconds": 1.5306714760000002
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 27,
+      "name": "flatten_record",
+      "primitive_calls": 30511,
+      "calls": 30511,
+      "own_seconds": 0.787990862,
+      "cumulative_seconds": 1.75659743
+    },
+    {
+      "file": "~",
+      "line": 0,
+      "name": "<built-in method builtins.isinstance>",
+      "primitive_calls": 4363784,
+      "calls": 4363784,
+      "own_seconds": 0.749066533,
+      "cumulative_seconds": 0.750382623
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 2520,
+      "name": "events_as_of",
+      "primitive_calls": 54,
+      "calls": 54,
+      "own_seconds": 0.623949426,
+      "cumulative_seconds": 2.217038822
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 46,
+      "name": "<genexpr>",
+      "primitive_calls": 181166,
+      "calls": 975044,
+      "own_seconds": 0.542839112,
+      "cumulative_seconds": 3.946860537
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 2621,
+      "name": "<listcomp>",
+      "primitive_calls": 54,
+      "calls": 54,
+      "own_seconds": 0.5268039520000001,
+      "cumulative_seconds": 0.5334601600000001
+    },
+    {
+      "file": "~",
+      "line": 0,
+      "name": "<built-in method builtins.len>",
+      "primitive_calls": 3666915,
+      "calls": 3667146,
+      "own_seconds": 0.494838647,
+      "cumulative_seconds": 0.494958899
+    },
+    {
+      "file": "~",
+      "line": 0,
+      "name": "<method 'items' of 'dict' objects>",
+      "primitive_calls": 265136,
+      "calls": 265136,
+      "own_seconds": 0.47780802800000005,
+      "cumulative_seconds": 0.47780802800000005
+    },
+    {
+      "file": "~",
+      "line": 0,
+      "name": "<method 'commit' of 'sqlite3.Connection' objects>",
+      "primitive_calls": 9,
+      "calls": 9,
+      "own_seconds": 0.46074207500000003,
+      "cumulative_seconds": 0.46074207500000003
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 40,
+      "name": "_scan_fast",
+      "primitive_calls": 1,
+      "calls": 1,
+      "own_seconds": 0.437053263,
+      "cumulative_seconds": 0.548927175
+    },
+    {
+      "file": "~",
+      "line": 0,
+      "name": "<method 'fetchone' of 'sqlite3.Cursor' objects>",
+      "primitive_calls": 54191,
+      "calls": 54191,
+      "own_seconds": 0.38928770700000004,
+      "cumulative_seconds": 0.38928770700000004
+    },
+    {
+      "file": "~",
+      "line": 0,
+      "name": "<method 'astimezone' of 'datetime.datetime' objects>",
+      "primitive_calls": 428522,
+      "calls": 428522,
+      "own_seconds": 0.372189376,
+      "cumulative_seconds": 0.372189376
+    },
+    {
+      "file": "~",
+      "line": 0,
+      "name": "<method 'extend' of 'list' objects>",
+      "primitive_calls": 28418,
+      "calls": 311068,
+      "own_seconds": 0.370551671,
+      "cumulative_seconds": 4.002704785000001
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 332,
+      "name": "decode",
+      "primitive_calls": 105242,
+      "calls": 105242,
+      "own_seconds": 0.342944633,
+      "cumulative_seconds": 2.168518432
+    },
+    {
+      "file": "~",
+      "line": 0,
+      "name": "<method 'join' of 'str' objects>",
+      "primitive_calls": 57531,
+      "calls": 57531,
+      "own_seconds": 0.33838336700000005,
+      "cumulative_seconds": 0.343801309
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 298,
+      "name": "<dictcomp>",
+      "primitive_calls": 2304,
+      "calls": 2304,
+      "own_seconds": 0.328712502,
+      "cumulative_seconds": 0.330622582
+    },
+    {
+      "file": "~",
+      "line": 0,
+      "name": "<built-in method builtins.id>",
+      "primitive_calls": 1610156,
+      "calls": 1610156,
+      "own_seconds": 0.30389362000000003,
+      "cumulative_seconds": 0.30389362000000003
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 166,
+      "name": "condition_snapshot",
+      "primitive_calls": 18599,
+      "calls": 18599,
+      "own_seconds": 0.2662697,
+      "cumulative_seconds": 1.335095404
+    },
+    {
+      "file": "~",
+      "line": 0,
+      "name": "<built-in method _hashlib.openssl_sha256>",
+      "primitive_calls": 39831,
+      "calls": 39831,
+      "own_seconds": 0.261506146,
+      "cumulative_seconds": 0.261506146
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 136,
+      "name": "_apply_context",
+      "primitive_calls": 1,
+      "calls": 1,
+      "own_seconds": 0.244926725,
+      "cumulative_seconds": 0.6503915880000001
+    },
+    {
+      "file": "~",
+      "line": 0,
+      "name": "<built-in method builtins.sorted>",
+      "primitive_calls": 139568,
+      "calls": 139568,
+      "own_seconds": 0.21010208000000002,
+      "cumulative_seconds": 0.8275764050000001
+    },
+    {
+      "file": "~",
+      "line": 0,
+      "name": "<method 'match' of 're.Pattern' objects>",
+      "primitive_calls": 210848,
+      "calls": 210848,
+      "own_seconds": 0.20320785300000002,
+      "cumulative_seconds": 0.20320785300000002
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 299,
+      "name": "loads",
+      "primitive_calls": 105242,
+      "calls": 105242,
+      "own_seconds": 0.203142441,
+      "cumulative_seconds": 2.460078122
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 229,
+      "name": "span",
+      "primitive_calls": 12087,
+      "calls": 12087,
+      "own_seconds": 0.18333909,
+      "cumulative_seconds": 1.013265753
+    },
+    {
+      "file": "~",
+      "line": 0,
+      "name": "<built-in method builtins.max>",
+      "primitive_calls": 376310,
+      "calls": 376310,
+      "own_seconds": 0.177142885,
+      "cumulative_seconds": 0.20690724000000002
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 183,
+      "name": "dumps",
+      "primitive_calls": 40913,
+      "calls": 40913,
+      "own_seconds": 0.158764287,
+      "cumulative_seconds": 12.934354707
+    },
+    {
+      "file": "~",
+      "line": 0,
+      "name": "<method 'isoformat' of 'datetime.datetime' objects>",
+      "primitive_calls": 47029,
+      "calls": 47029,
+      "own_seconds": 0.158495669,
+      "cumulative_seconds": 0.158495669
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 282,
+      "name": "<setcomp>",
+      "primitive_calls": 886,
+      "calls": 886,
+      "own_seconds": 0.154576085,
+      "cumulative_seconds": 0.22870245400000003
+    },
+    {
+      "file": "~",
+      "line": 0,
+      "name": "<method 'update' of 'dict' objects>",
+      "primitive_calls": 92677,
+      "calls": 92677,
+      "own_seconds": 0.14897511400000002,
+      "cumulative_seconds": 0.14897511400000002
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 102,
+      "name": "select_as_of",
+      "primitive_calls": 41,
+      "calls": 41,
+      "own_seconds": 0.14616420000000002,
+      "cumulative_seconds": 0.38505940600000005
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 81,
+      "name": "_identity_copy",
+      "primitive_calls": 15714,
+      "calls": 15714,
+      "own_seconds": 0.136724877,
+      "cumulative_seconds": 0.215976352
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 158,
+      "name": "<genexpr>",
+      "primitive_calls": 1602,
+      "calls": 1602,
+      "own_seconds": 0.134907998,
+      "cumulative_seconds": 0.281730423
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 110,
+      "name": "<listcomp>",
+      "primitive_calls": 1,
+      "calls": 1,
+      "own_seconds": 0.134040095,
+      "cumulative_seconds": 0.134040095
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 40,
+      "name": "identity",
+      "primitive_calls": 6132,
+      "calls": 6132,
+      "own_seconds": 0.128576578,
+      "cumulative_seconds": 0.132531602
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 307,
+      "name": "<listcomp>",
+      "primitive_calls": 1324,
+      "calls": 1324,
+      "own_seconds": 0.12520520200000002,
+      "cumulative_seconds": 0.12520520200000002
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 180,
+      "name": "build_sleep_strength",
+      "primitive_calls": 2,
+      "calls": 2,
+      "own_seconds": 0.124538012,
+      "cumulative_seconds": 5.638804305000001
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 211,
+      "name": "<dictcomp>",
+      "primitive_calls": 18599,
+      "calls": 18599,
+      "own_seconds": 0.12320541800000001,
+      "cumulative_seconds": 0.166540574
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 14,
+      "name": "ordinary_review",
+      "primitive_calls": 3,
+      "calls": 3,
+      "own_seconds": 0.12219415500000001,
+      "cumulative_seconds": 1.532978731
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 183,
+      "name": "encode",
+      "primitive_calls": 40913,
+      "calls": 40913,
+      "own_seconds": 0.118971593,
+      "cumulative_seconds": 12.734462971000001
+    },
+    {
+      "file": "~",
+      "line": 0,
+      "name": "<method 'append' of 'list' objects>",
+      "primitive_calls": 773204,
+      "calls": 773204,
+      "own_seconds": 0.114184591,
+      "cumulative_seconds": 0.114184591
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 159,
+      "name": "_analysis_task",
+      "primitive_calls": 15043,
+      "calls": 15043,
+      "own_seconds": 0.112231359,
+      "cumulative_seconds": 1.554337102
+    },
+    {
+      "file": "~",
+      "line": 0,
+      "name": "<method 'add' of 'set' objects>",
+      "primitive_calls": 476744,
+      "calls": 476744,
+      "own_seconds": 0.109506923,
+      "cumulative_seconds": 0.109506923
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 112,
+      "name": "_spans",
+      "primitive_calls": 1809,
+      "calls": 1809,
+      "own_seconds": 0.108552646,
+      "cumulative_seconds": 1.8582229380000002
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 214,
+      "name": "eligible_candidates",
+      "primitive_calls": 9,
+      "calls": 9,
+      "own_seconds": 0.10290347700000001,
+      "cumulative_seconds": 3.622259135
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 31,
+      "name": "_completed",
+      "primitive_calls": 26882,
+      "calls": 26882,
+      "own_seconds": 0.097163833,
+      "cumulative_seconds": 0.196051306
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 50,
+      "name": "cached",
+      "primitive_calls": 1,
+      "calls": 2,
+      "own_seconds": 0.094835002,
+      "cumulative_seconds": 47.013850698000006
+    },
+    {
+      "file": "~",
+      "line": 0,
+      "name": "<method 'isoformat' of 'datetime.date' objects>",
+      "primitive_calls": 109023,
+      "calls": 109023,
+      "own_seconds": 0.09348590700000001,
+      "cumulative_seconds": 0.09348590700000001
+    },
+    {
+      "file": "~",
+      "line": 0,
+      "name": "<method 'poll' of 'select.poll' objects>",
+      "primitive_calls": 2,
+      "calls": 2,
+      "own_seconds": 0.091456535,
+      "cumulative_seconds": 0.091456535
+    },
+    {
+      "file": "~",
+      "line": 0,
+      "name": "<method 'replace' of 'str' objects>",
+      "primitive_calls": 438688,
+      "calls": 438688,
+      "own_seconds": 0.088794257,
+      "cumulative_seconds": 0.088794257
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 241,
+      "name": "eligible",
+      "primitive_calls": 6976,
+      "calls": 6976,
+      "own_seconds": 0.08581611,
+      "cumulative_seconds": 0.721692623
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 2656,
+      "name": "history_as_of",
+      "primitive_calls": 3,
+      "calls": 3,
+      "own_seconds": 0.085438917,
+      "cumulative_seconds": 0.145634445
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 549,
+      "name": "median",
+      "primitive_calls": 83319,
+      "calls": 83319,
+      "own_seconds": 0.084092423,
+      "cumulative_seconds": 0.267597324
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 81,
+      "name": "canonical_hash",
+      "primitive_calls": 19757,
+      "calls": 19757,
+      "own_seconds": 0.08394486400000001,
+      "cumulative_seconds": 4.849867519
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 128,
+      "name": "deepcopy",
+      "primitive_calls": 2927,
+      "calls": 41690,
+      "own_seconds": 0.083847927,
+      "cumulative_seconds": 0.162144233
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 208,
+      "name": "<setcomp>",
+      "primitive_calls": 120,
+      "calls": 120,
+      "own_seconds": 0.08296923,
+      "cumulative_seconds": 0.130672526
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 71,
+      "name": "finite",
+      "primitive_calls": 81534,
+      "calls": 81534,
+      "own_seconds": 0.078568547,
+      "cumulative_seconds": 0.10977473200000001
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 81,
+      "name": "reference_rows",
+      "primitive_calls": 38,
+      "calls": 38,
+      "own_seconds": 0.074013561,
+      "cumulative_seconds": 1.157968694
+    },
+    {
+      "file": "~",
+      "line": 0,
+      "name": "<method 'startswith' of 'str' objects>",
+      "primitive_calls": 118812,
+      "calls": 118812,
+      "own_seconds": 0.073515228,
+      "cumulative_seconds": 0.073515228
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 188,
+      "name": "<dictcomp>",
+      "primitive_calls": 12934,
+      "calls": 12934,
+      "own_seconds": 0.06986305400000001,
+      "cumulative_seconds": 0.095547066
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 3065,
+      "name": "session_as_of",
+      "primitive_calls": 1842,
+      "calls": 1842,
+      "own_seconds": 0.069652274,
+      "cumulative_seconds": 1.9620096390000001
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 189,
+      "name": "source",
+      "primitive_calls": 5857,
+      "calls": 5857,
+      "own_seconds": 0.069580733,
+      "cumulative_seconds": 0.599294371
+    },
+    {
+      "file": "~",
+      "line": 0,
+      "name": "<method 'update' of '_hashlib.HASH' objects>",
+      "primitive_calls": 458,
+      "calls": 458,
+      "own_seconds": 0.067366772,
+      "cumulative_seconds": 0.067366772
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 43,
+      "name": "<dictcomp>",
+      "primitive_calls": 6629,
+      "calls": 6629,
+      "own_seconds": 0.067322212,
+      "cumulative_seconds": 0.08566301100000001
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 85,
+      "name": "_decode",
+      "primitive_calls": 4348,
+      "calls": 4348,
+      "own_seconds": 0.066314941,
+      "cumulative_seconds": 0.799350691
+    },
+    {
+      "file": "~",
+      "line": 0,
+      "name": "<built-in method marshal.loads>",
+      "primitive_calls": 500,
+      "calls": 500,
+      "own_seconds": 0.06631250600000001,
+      "cumulative_seconds": 0.06631250600000001
+    },
+    {
+      "file": "~",
+      "line": 0,
+      "name": "<method 'pop' of 'list' objects>",
+      "primitive_calls": 449482,
+      "calls": 449482,
+      "own_seconds": 0.064143925,
+      "cumulative_seconds": 0.064143925
+    },
+    {
+      "file": "~",
+      "line": 0,
+      "name": "<built-in method builtins.any>",
+      "primitive_calls": 34492,
+      "calls": 35502,
+      "own_seconds": 0.062968098,
+      "cumulative_seconds": 0.220346602
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 36,
+      "name": "<listcomp>",
+      "primitive_calls": 84,
+      "calls": 84,
+      "own_seconds": 0.06264936,
+      "cumulative_seconds": 0.108004867
+    },
+    {
+      "file": "~",
+      "line": 0,
+      "name": "<built-in method builtins.exec>",
+      "primitive_calls": 37,
+      "calls": 783,
+      "own_seconds": 0.058857273,
+      "cumulative_seconds": 0.914303673
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 162,
+      "name": "_pretraining_episode_matches",
+      "primitive_calls": 2258,
+      "calls": 2258,
+      "own_seconds": 0.055141305,
+      "cumulative_seconds": 0.06612103600000001
+    },
+    {
+      "file": "~",
+      "line": 0,
+      "name": "<built-in method builtins.all>",
+      "primitive_calls": 32988,
+      "calls": 33034,
+      "own_seconds": 0.053102016,
+      "cumulative_seconds": 0.41375323
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 13,
+      "name": "docformat",
+      "primitive_calls": 406,
+      "calls": 406,
+      "own_seconds": 0.05126063,
+      "cumulative_seconds": 0.12396425200000001
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 190,
+      "name": "<listcomp>",
+      "primitive_calls": 79310,
+      "calls": 79310,
+      "own_seconds": 0.050717126,
+      "cumulative_seconds": 0.062384405000000004
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 121,
+      "name": "_condition_key_uncached",
+      "primitive_calls": 13991,
+      "calls": 13991,
+      "own_seconds": 0.050092642,
+      "cumulative_seconds": 1.137909306
+    },
+    {
+      "file": "~",
+      "line": 0,
+      "name": "<method 'hexdigest' of '_hashlib.HASH' objects>",
+      "primitive_calls": 39831,
+      "calls": 39831,
+      "own_seconds": 0.048061471,
+      "cumulative_seconds": 0.048061471
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 173,
+      "name": "_claim_links",
+      "primitive_calls": 9,
+      "calls": 9,
+      "own_seconds": 0.048030059,
+      "cumulative_seconds": 1.6073518580000001
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 162,
+      "name": "<genexpr>",
+      "primitive_calls": 1569,
+      "calls": 1569,
+      "own_seconds": 0.046347076,
+      "cumulative_seconds": 0.18964218000000002
+    },
+    {
+      "file": "~",
+      "line": 0,
+      "name": "<method 'reset' of '_contextvars.ContextVar' objects>",
+      "primitive_calls": 10,
+      "calls": 10,
+      "own_seconds": 0.045391289,
+      "cumulative_seconds": 0.045391289
+    },
+    {
+      "file": "~",
+      "line": 0,
+      "name": "<method 'values' of 'dict' objects>",
+      "primitive_calls": 252359,
+      "calls": 252359,
+      "own_seconds": 0.045066581,
+      "cumulative_seconds": 0.045066581
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 141,
+      "name": "samples_as_of",
+      "primitive_calls": 41,
+      "calls": 41,
+      "own_seconds": 0.044562791000000004,
+      "cumulative_seconds": 0.16390426800000002
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 186,
+      "name": "<listcomp>",
+      "primitive_calls": 79310,
+      "calls": 79310,
+      "own_seconds": 0.043999783,
+      "cumulative_seconds": 0.043999783
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 66,
+      "name": "load_semantics",
+      "primitive_calls": 8100,
+      "calls": 8100,
+      "own_seconds": 0.043532771000000005,
+      "cumulative_seconds": 0.09394680100000001
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 203,
+      "name": "<listcomp>",
+      "primitive_calls": 18599,
+      "calls": 18599,
+      "own_seconds": 0.043308786,
+      "cumulative_seconds": 0.054668978
+    },
+    {
+      "file": "~",
+      "line": 0,
+      "name": "<built-in method _imp.create_dynamic>",
+      "primitive_calls": 105,
+      "calls": 105,
+      "own_seconds": 0.04250471,
+      "cumulative_seconds": 0.0443824
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 50,
+      "name": "numeric",
+      "primitive_calls": 8716,
+      "calls": 8716,
+      "own_seconds": 0.042231393000000006,
+      "cumulative_seconds": 0.046719611
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 119,
+      "name": "load_change",
+      "primitive_calls": 985,
+      "calls": 985,
+      "own_seconds": 0.04216671,
+      "cumulative_seconds": 0.127569399
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 234,
+      "name": "<listcomp>",
+      "primitive_calls": 1,
+      "calls": 1,
+      "own_seconds": 0.041478404,
+      "cumulative_seconds": 0.041478404
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 114,
+      "name": "_condition_key",
+      "primitive_calls": 17413,
+      "calls": 17413,
+      "own_seconds": 0.041424478,
+      "cumulative_seconds": 1.2000557630000002
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 3080,
+      "name": "<listcomp>",
+      "primitive_calls": 1842,
+      "calls": 1842,
+      "own_seconds": 0.041288513000000006,
+      "cumulative_seconds": 0.046265435
+    },
+    {
+      "file": "~",
+      "line": 0,
+      "name": "<method 'decode' of 'bytes' objects>",
+      "primitive_calls": 143,
+      "calls": 143,
+      "own_seconds": 0.04124324,
+      "cumulative_seconds": 0.04124324
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 105,
+      "name": "__init__",
+      "primitive_calls": 40537,
+      "calls": 40537,
+      "own_seconds": 0.041127449,
+      "cumulative_seconds": 0.041127449
+    },
+    {
+      "file": "~",
+      "line": 0,
+      "name": "<method 'end' of 're.Match' objects>",
+      "primitive_calls": 210510,
+      "calls": 210510,
+      "own_seconds": 0.041026192,
+      "cumulative_seconds": 0.041026192
+    },
+    {
+      "file": "~",
+      "line": 0,
+      "name": "<method 'sort' of 'list' objects>",
+      "primitive_calls": 7311,
+      "calls": 7311,
+      "own_seconds": 0.040825596000000006,
+      "cumulative_seconds": 0.13128109000000002
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 184,
+      "name": "<genexpr>",
+      "primitive_calls": 90538,
+      "calls": 90538,
+      "own_seconds": 0.040148695000000005,
+      "cumulative_seconds": 0.048694814
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 174,
+      "name": "observed_sleep_episodes",
+      "primitive_calls": 8,
+      "calls": 8,
+      "own_seconds": 0.039934343000000004,
+      "cumulative_seconds": 0.440240601
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 232,
+      "name": "build_calendar_facts",
+      "primitive_calls": 1,
+      "calls": 1,
+      "own_seconds": 0.038328468000000004,
+      "cumulative_seconds": 1.9033227730000002
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 43,
+      "name": "_point",
+      "primitive_calls": 1324,
+      "calls": 1324,
+      "own_seconds": 0.037870716000000006,
+      "cumulative_seconds": 0.124166099
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 741,
+      "name": "<dictcomp>",
+      "primitive_calls": 2816,
+      "calls": 2816,
+      "own_seconds": 0.03725338,
+      "cumulative_seconds": 0.03725338
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 175,
+      "name": "quantity_value",
+      "primitive_calls": 4340,
+      "calls": 4340,
+      "own_seconds": 0.037084058,
+      "cumulative_seconds": 0.099166686
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 164,
+      "name": "<dictcomp>",
+      "primitive_calls": 11371,
+      "calls": 11371,
+      "own_seconds": 0.037049437000000005,
+      "cumulative_seconds": 0.049383029
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 189,
+      "name": "<genexpr>",
+      "primitive_calls": 158620,
+      "calls": 158620,
+      "own_seconds": 0.036265331000000005,
+      "cumulative_seconds": 0.036265331000000005
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 315,
+      "name": "strength_metric",
+      "primitive_calls": 43,
+      "calls": 51,
+      "own_seconds": 0.036093721,
+      "cumulative_seconds": 1.3545547690000002
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 233,
+      "name": "_original_rows",
+      "primitive_calls": 47,
+      "calls": 47,
+      "own_seconds": 0.035833846,
+      "cumulative_seconds": 0.078882879
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 739,
+      "name": "<dictcomp>",
+      "primitive_calls": 1327,
+      "calls": 1327,
+      "own_seconds": 0.035318590000000004,
+      "cumulative_seconds": 0.035318590000000004
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 284,
+      "name": "build_trajectory_directory",
+      "primitive_calls": 1,
+      "calls": 1,
+      "own_seconds": 0.034989331000000005,
+      "cumulative_seconds": 0.8244392970000001
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 161,
+      "name": "resolve_review_goals",
+      "primitive_calls": 2310,
+      "calls": 2310,
+      "own_seconds": 0.034699536,
+      "cumulative_seconds": 0.26470048900000004
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 211,
+      "name": "_load_components",
+      "primitive_calls": 6124,
+      "calls": 6124,
+      "own_seconds": 0.034603086000000005,
+      "cumulative_seconds": 0.11600766500000001
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 21,
+      "name": "daily_identity",
+      "primitive_calls": 4608,
+      "calls": 4608,
+      "own_seconds": 0.03410752,
+      "cumulative_seconds": 0.565904442
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 285,
+      "name": "daily_values",
+      "primitive_calls": 33,
+      "calls": 33,
+      "own_seconds": 0.033360551,
+      "cumulative_seconds": 0.186986105
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 10,
+      "name": "isolated_copy",
+      "primitive_calls": 3417,
+      "calls": 3417,
+      "own_seconds": 0.033135377,
+      "cumulative_seconds": 4.223093943
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 3034,
+      "name": "sessions_as_of",
+      "primitive_calls": 1845,
+      "calls": 1845,
+      "own_seconds": 0.032663342000000005,
+      "cumulative_seconds": 0.062720738
+    },
+    {
+      "file": "~",
+      "line": 0,
+      "name": "<built-in method math.isfinite>",
+      "primitive_calls": 234043,
+      "calls": 234043,
+      "own_seconds": 0.032613585,
+      "cumulative_seconds": 0.032613585
+    },
+    {
+      "file": "<local-synthetic-path>",
+      "line": 187,
+      "name": "<listcomp>",
+      "primitive_calls": 5857,
+      "calls": 5857,
+      "own_seconds": 0.031856148,
+      "cumulative_seconds": 0.031856148
+    }
+  ],
+  "reference_report_id": "b21dc7712c43b8a2a8918cf2f10ce9bf17b4ff3e650e94c9be6dd2bc21f5f1ee",
+  "reference_full_multi_sha256": "00048f6cf7399e98b2ed67a36fc5dc81cc27adc3e21fa2a95c12daf9bd6bb141",
+  "actual_full_multi_sha256": "00048f6cf7399e98b2ed67a36fc5dc81cc27adc3e21fa2a95c12daf9bd6bb141",
+  "reference_markdown_sha256": "62d8fceb4c1a0f2e8d2b9825b52ce646ff3842dce671998b5c9d52a69a64c16c",
+  "actual_markdown_sha256": "62d8fceb4c1a0f2e8d2b9825b52ce646ff3842dce671998b5c9d52a69a64c16c",
+  "actual_markdown_bytes": 519752,
+  "full_multi_difference_count": 0,
+  "full_multi_exactly_equal": true,
+  "markdown_bytes_exactly_equal": true,
+  "fields_ignored_in_full_multi_comparison": [],
+  "reference_frozen_identity_unchanged": true,
+  "new_report_count": 1,
+  "input_integrity_checks": {
+    "original_raw_unchanged": true,
+    "copied_raw_unchanged": true,
+    "original_knowledge_authority_unchanged": true,
+    "copied_knowledge_authority_unchanged": true,
+    "original_audit_unchanged": true,
+    "copied_audit_prefix_unchanged": true
+  },
+  "copied_audit_after": {
+    "rows": 1765,
+    "sha256": "008cc5c831071e401bd13d784d526ec21d7f3ba380289d08e087b68084d8c975"
+  },
+  "copied_audit_entries_added": 9,
+  "source_after_sha256": "1e35af5fba7b6aa373555b824a33c75ea1dd82a038c54a0e06a0f7e2326faa98",
+  "src_python_sha256_after": "82965eec550c39fc251eb1c09e27988fdebe4234570fccf99b309d693ce7ea76",
+  "head_after": "e9d7bbe6ac781f163ff5e55692e902f263e9f7a5",
+  "driver_sha256_after": "3ff9330e64ee3ccb801b26056c98911f494eabe75d83a62c4711d8bdb454ae81",
+  "ledger_sha256_after": "868f0a1fde54e6d26b2391e184f704a78e02630284223346fd82b3f43ed052c9",
+  "code_head_driver_stable": true,
+  "ledger_stable": true,
+  "zero_network_and_model_attempts": true,
+  "finished_at": "2026-12-11T09:38:28.912858+00:00",
+  "host_load_after": [
+    14.359375,
+    17.7607421875,
+    18.97998046875
+  ]
+}

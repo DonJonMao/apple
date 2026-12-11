@@ -1,0 +1,59 @@
+{
+  "synthetic_only": true,
+  "source_measurement": "facts-final-06-assistant-review",
+  "identity": "assistant_software_or_fact_review_export_not_model_or_scientific_validation",
+  "synthetic_scope_proof": {
+    "source_marker": "review.json",
+    "original_marker_kind": null,
+    "original_marker_synthetic_only": true
+  },
+  "exporter": "tools/monthly_report_v3_artifacts.py:public_json/immutable_write",
+  "acceptance_status": "unchanged_from_original_receipts",
+  "excluded": [
+    "databases",
+    "knowledge stores",
+    "profiles",
+    "workspaces",
+    "credentials",
+    "request headers",
+    "raw traces/logs"
+  ],
+  "files": [
+    {
+      "path": "byte-comparison.json",
+      "original_bytes": 1396882,
+      "original_sha256": "093ef32469a20739ec13d7302db9c4c07cfe304b52614c0b8bddad216cef1c4a",
+      "exported_bytes": 1396882,
+      "exported_sha256": "093ef32469a20739ec13d7302db9c4c07cfe304b52614c0b8bddad216cef1c4a",
+      "byte_identical": true,
+      "identity": "public_json_projection"
+    },
+    {
+      "path": "provenance-link-check.json",
+      "original_bytes": 32084,
+      "original_sha256": "0132892cb016b9a1cf8f0ab7b2f9eb00bee12cafe7ff4910f6a1fec2299a9b26",
+      "exported_bytes": 32084,
+      "exported_sha256": "0132892cb016b9a1cf8f0ab7b2f9eb00bee12cafe7ff4910f6a1fec2299a9b26",
+      "byte_identical": true,
+      "identity": "public_json_projection"
+    },
+    {
+      "path": "review.json",
+      "original_bytes": 30575,
+      "original_sha256": "a22088e2b5782cef971f84a4b6da9d66d4b7514fd0910f63a47be4efc9d057ae",
+      "exported_bytes": 30575,
+      "exported_sha256": "a22088e2b5782cef971f84a4b6da9d66d4b7514fd0910f63a47be4efc9d057ae",
+      "byte_identical": true,
+      "identity": "public_json_projection"
+    },
+    {
+      "path": "review.md",
+      "original_bytes": 3859,
+      "original_sha256": "563e3f99801482869106e811848d18ff48bd6b1b824b8be8dfe8cde36795cad8",
+      "exported_bytes": 3859,
+      "exported_sha256": "563e3f99801482869106e811848d18ff48bd6b1b824b8be8dfe8cde36795cad8",
+      "byte_identical": true,
+      "identity": "original_bytes"
+    }
+  ]
+}

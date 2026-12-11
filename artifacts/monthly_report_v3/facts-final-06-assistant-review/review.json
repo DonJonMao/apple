@@ -1,0 +1,935 @@
+{
+  "synthetic_only": true,
+  "reviewer": "/root/formal03_review_body",
+  "reviewer_kind": "independent_assistant_fact_review_not_human_or_professional",
+  "source_run": "facts-final-06",
+  "code_commit_at_generation": "b1eef16c693c3db5798f3811283c50a9e8932d53",
+  "source_tree_sha256_at_generation": "9ad5fa6b648a1990595342fb982543e7e511c493553031eb242ad353346a4097",
+  "reviewed_at": "2026-12-11T09:11:18.296496+00:00",
+  "source_identity_limit": "Review binds frozen b1eef16 outputs; active source not used to regenerate content.",
+  "identity": "independent_frozen_actual_fact_review_not_model_generation_success",
+  "summary": {
+    "cases_reviewed": 9,
+    "passed_facts_in_declared_scope": 9,
+    "actual_model_calls": 0,
+    "model_success_claimed": false,
+    "raw_training_references_checked": 216,
+    "raw_training_reference_mismatches": 0,
+    "visible_SQL_body_originals_checked": 164,
+    "critical_table_rows_checked": 162,
+    "action_baselines_checked": 17,
+    "plain_sleep_point_revision_hashes_recomputed": 144,
+    "all9_full_markdown_byte_identical_to_05": true,
+    "full_JSON_files_identical": false,
+    "original_files_unchanged": true,
+    "old_and_new_sleep_point_revision_rehashes": 288
+  },
+  "cases": [
+    {
+      "case": "M01-1",
+      "fact_semantic_result": "pass_in_declared_scope",
+      "report_id": "8a9d610e97d744cd84a1b27a742e0a12ded151211c07570f3d2edbcce4c69399",
+      "actual_model_calls": 0,
+      "model_result_success": false,
+      "judgment_reason": "model_not_requested",
+      "observations": {
+        "psa.ex.barbell_bench_press": [
+          8,
+          9,
+          10,
+          12,
+          10,
+          8
+        ],
+        "psa.ex.dumbbell_incline_press": [
+          8,
+          9,
+          10,
+          12,
+          10,
+          8
+        ],
+        "psa.ex.cable_chest_fly": [
+          12,
+          12,
+          12,
+          12,
+          12,
+          12
+        ]
+      },
+      "raw_training_references_checked": 24,
+      "sql_training_originals_matched": 24,
+      "visible_SQL_body_originals_checked": 8,
+      "critical_table_rows_checked": 18,
+      "plain_sleep_point_revision_hashes_recomputed": 24,
+      "body_pair_checks": [
+        {
+          "exercise_id": "psa.ex.dumbbell_incline_press",
+          "metric": "sleep_minutes",
+          "pairs": 5,
+          "support": 0,
+          "contrary": 3,
+          "status": "not_supported_by_pairs"
+        },
+        {
+          "exercise_id": "psa.ex.barbell_bench_press",
+          "metric": "sleep_minutes",
+          "pairs": 5,
+          "support": 0,
+          "contrary": 3,
+          "status": "not_supported_by_pairs"
+        },
+        {
+          "exercise_id": "psa.ex.cable_chest_fly",
+          "metric": "sleep_minutes",
+          "pairs": 5,
+          "support": 0,
+          "contrary": 1,
+          "status": "not_supported_by_pairs"
+        }
+      ],
+      "action_baselines": [
+        {
+          "exercise_id": "psa.ex.dumbbell_incline_press",
+          "date": "2026-11-25",
+          "revision": 2,
+          "value": 8.0,
+          "plan_session": 9,
+          "order_changed": false
+        },
+        {
+          "exercise_id": "psa.ex.barbell_bench_press",
+          "date": "2026-11-25",
+          "revision": 2,
+          "value": 8.0,
+          "plan_session": 9,
+          "order_changed": false
+        }
+      ],
+      "window_cutoff_coverage_and_issuance_distinct": true,
+      "SQL_frozen_markdown_and_reading_references_match": true,
+      "producer_reopen_identical_zero_calls_receipt": true,
+      "independent_product_reopen_executed": false,
+      "files": {
+        "fixture.json": "07e0f95a7a1a5d48b5285e361e653b5c1db684f276b841bc48f2a5a8b6907725",
+        "month.md": "daf20c9e75bbf2add933d797475e25dc893c52d53b76df24aa6dfb98c9be0ba8",
+        "report.json": "d38785dd49c0b677ef526e12494a2a9f3df7c3fc0c36e42171cbe90057c8e426",
+        "judgment.json": "13dba40318ca64d85e0547077c4342c80b9489e30ef9e68d03799c882ad48437",
+        "receipt.json": "f864c70e5bd39c5a353e695bd4d1c005c8ab3c255dce8c6c53a817b7a125051c"
+      }
+    },
+    {
+      "case": "M02-1",
+      "fact_semantic_result": "pass_in_declared_scope",
+      "report_id": "54a86be8971b4f5f66916b48aae5c633a695a5f16aed2dd181e9a53b7df81c15",
+      "actual_model_calls": 0,
+      "model_result_success": false,
+      "judgment_reason": "model_not_requested",
+      "observations": {
+        "psa.ex.barbell_bench_press": [
+          8,
+          9,
+          10,
+          12,
+          10,
+          8
+        ],
+        "psa.ex.dumbbell_incline_press": [
+          8,
+          9,
+          10,
+          12,
+          10,
+          8
+        ],
+        "psa.ex.cable_chest_fly": [
+          12,
+          12,
+          12,
+          12,
+          12,
+          12
+        ]
+      },
+      "raw_training_references_checked": 24,
+      "sql_training_originals_matched": 24,
+      "visible_SQL_body_originals_checked": 8,
+      "critical_table_rows_checked": 18,
+      "plain_sleep_point_revision_hashes_recomputed": 24,
+      "body_pair_checks": [
+        {
+          "exercise_id": "psa.ex.dumbbell_incline_press",
+          "metric": "sleep_minutes",
+          "pairs": 5,
+          "support": 0,
+          "contrary": 3,
+          "status": "not_supported_by_pairs"
+        },
+        {
+          "exercise_id": "psa.ex.barbell_bench_press",
+          "metric": "sleep_minutes",
+          "pairs": 5,
+          "support": 0,
+          "contrary": 3,
+          "status": "not_supported_by_pairs"
+        },
+        {
+          "exercise_id": "psa.ex.cable_chest_fly",
+          "metric": "sleep_minutes",
+          "pairs": 5,
+          "support": 0,
+          "contrary": 1,
+          "status": "not_supported_by_pairs"
+        }
+      ],
+      "action_baselines": [
+        {
+          "exercise_id": "psa.ex.dumbbell_incline_press",
+          "date": "2026-11-25",
+          "revision": 2,
+          "value": 8.0,
+          "plan_session": 9,
+          "order_changed": false
+        },
+        {
+          "exercise_id": "psa.ex.barbell_bench_press",
+          "date": "2026-11-25",
+          "revision": 2,
+          "value": 8.0,
+          "plan_session": 9,
+          "order_changed": false
+        }
+      ],
+      "window_cutoff_coverage_and_issuance_distinct": true,
+      "SQL_frozen_markdown_and_reading_references_match": true,
+      "producer_reopen_identical_zero_calls_receipt": true,
+      "independent_product_reopen_executed": false,
+      "files": {
+        "fixture.json": "84ccb7eacd93c837046ce994007fedda07b401a7ed1e7cb5da26553bb4c12851",
+        "month.md": "daf20c9e75bbf2add933d797475e25dc893c52d53b76df24aa6dfb98c9be0ba8",
+        "report.json": "afce43f759dccbdd9c259ac4d3c6abfa841f0978067bfc8bd5f76d6b0fd61499",
+        "judgment.json": "2386e4a3b0eff3c4f9e046b3773e72d6ed33233840eea1c68c1cc3d3296d68a9",
+        "receipt.json": "8ac5f0d60bbff734aa08c704e05959b639af961339a9432902d375d3a16ebda8"
+      }
+    },
+    {
+      "case": "M03-1",
+      "fact_semantic_result": "pass_in_declared_scope",
+      "report_id": "0327d6e4b5b16f14c5ddadb970683ec205042b77d447b7f4f35475eab267f89b",
+      "actual_model_calls": 0,
+      "model_result_success": false,
+      "judgment_reason": "model_not_requested",
+      "observations": {
+        "psa.ex.barbell_bench_press": [
+          13,
+          12,
+          11,
+          10,
+          9,
+          8
+        ],
+        "psa.ex.dumbbell_incline_press": [
+          13,
+          12,
+          11,
+          10,
+          9,
+          8
+        ],
+        "psa.ex.cable_chest_fly": [
+          12,
+          12,
+          12,
+          12,
+          12,
+          12
+        ]
+      },
+      "raw_training_references_checked": 24,
+      "sql_training_originals_matched": 24,
+      "visible_SQL_body_originals_checked": 8,
+      "critical_table_rows_checked": 18,
+      "plain_sleep_point_revision_hashes_recomputed": 24,
+      "body_pair_checks": [
+        {
+          "exercise_id": "psa.ex.dumbbell_incline_press",
+          "metric": "sleep_minutes",
+          "pairs": 5,
+          "support": 1,
+          "contrary": 4,
+          "status": "mixed_observations"
+        },
+        {
+          "exercise_id": "psa.ex.barbell_bench_press",
+          "metric": "sleep_minutes",
+          "pairs": 5,
+          "support": 1,
+          "contrary": 4,
+          "status": "mixed_observations"
+        },
+        {
+          "exercise_id": "psa.ex.cable_chest_fly",
+          "metric": "sleep_minutes",
+          "pairs": 5,
+          "support": 0,
+          "contrary": 1,
+          "status": "not_supported_by_pairs"
+        }
+      ],
+      "action_baselines": [
+        {
+          "exercise_id": "psa.ex.dumbbell_incline_press",
+          "date": "2026-11-25",
+          "revision": 2,
+          "value": 8.0,
+          "plan_session": 9,
+          "order_changed": false
+        },
+        {
+          "exercise_id": "psa.ex.barbell_bench_press",
+          "date": "2026-11-25",
+          "revision": 2,
+          "value": 8.0,
+          "plan_session": 9,
+          "order_changed": false
+        }
+      ],
+      "window_cutoff_coverage_and_issuance_distinct": true,
+      "SQL_frozen_markdown_and_reading_references_match": true,
+      "producer_reopen_identical_zero_calls_receipt": true,
+      "independent_product_reopen_executed": false,
+      "files": {
+        "fixture.json": "9e34a126d6f7146c1c7ca994448de0d12256382672c315c62af7de11a87d8e82",
+        "month.md": "a01cdfea1abcb0d9fcccf2630e28262a2c0c637b782815254c673d266aa6c06d",
+        "report.json": "7438fc4ba8937f519b7d28a84e70d2c5c99c5c2186f57c0008715984d4b9b49e",
+        "judgment.json": "3ccd98db78c21bd7f67e2457d8aec5a4a0dcdf3e56226e814715ec71d90009c1",
+        "receipt.json": "0eb0c780fb74826ef7c7fcdf0dd2ed40e25dd1682b896641a18e45aa9d31cdc5"
+      }
+    },
+    {
+      "case": "M04-1",
+      "fact_semantic_result": "pass_in_declared_scope",
+      "report_id": "a04739b415f82a8afdc2ee93c1f829752703aa3d1f20bd6ba1c8293ebc1cd338",
+      "actual_model_calls": 0,
+      "model_result_success": false,
+      "judgment_reason": "model_not_requested",
+      "observations": {
+        "psa.ex.barbell_bench_press": [
+          8,
+          9,
+          10,
+          10,
+          11,
+          12
+        ],
+        "psa.ex.dumbbell_incline_press": [
+          12,
+          11,
+          10,
+          10,
+          9,
+          8
+        ],
+        "psa.ex.cable_chest_fly": [
+          12,
+          12,
+          12,
+          12,
+          12,
+          12
+        ]
+      },
+      "raw_training_references_checked": 24,
+      "sql_training_originals_matched": 24,
+      "visible_SQL_body_originals_checked": 8,
+      "critical_table_rows_checked": 18,
+      "plain_sleep_point_revision_hashes_recomputed": 24,
+      "body_pair_checks": [
+        {
+          "exercise_id": "psa.ex.dumbbell_incline_press",
+          "metric": "sleep_minutes",
+          "pairs": 5,
+          "support": 1,
+          "contrary": 3,
+          "status": "mixed_observations"
+        },
+        {
+          "exercise_id": "psa.ex.barbell_bench_press",
+          "metric": "sleep_minutes",
+          "pairs": 5,
+          "support": 0,
+          "contrary": 1,
+          "status": "not_supported_by_pairs"
+        },
+        {
+          "exercise_id": "psa.ex.cable_chest_fly",
+          "metric": "sleep_minutes",
+          "pairs": 5,
+          "support": 0,
+          "contrary": 1,
+          "status": "not_supported_by_pairs"
+        }
+      ],
+      "action_baselines": [
+        {
+          "exercise_id": "psa.ex.dumbbell_incline_press",
+          "date": "2026-11-25",
+          "revision": 2,
+          "value": 8.0,
+          "plan_session": 9,
+          "order_changed": false
+        },
+        {
+          "exercise_id": "psa.ex.barbell_bench_press",
+          "date": "2026-11-25",
+          "revision": 2,
+          "value": 12.0,
+          "plan_session": 9,
+          "order_changed": false
+        }
+      ],
+      "window_cutoff_coverage_and_issuance_distinct": true,
+      "SQL_frozen_markdown_and_reading_references_match": true,
+      "producer_reopen_identical_zero_calls_receipt": true,
+      "independent_product_reopen_executed": false,
+      "files": {
+        "fixture.json": "c1442f1ac8f5c49ffce3876df8084cf421e6096d100108709faf53284b2f7260",
+        "month.md": "78cd7f6c82605937104bbf9d08c728a885fff220acd050c81d1c996464f9135c",
+        "report.json": "38ec54639581f01fd595f3d57f94ce0f68b3b1cf182e52b187f5e52bdef06801",
+        "judgment.json": "2b06da047c4fe5c4a0b8ad94bb8fa0be770d2b5f59bfa4c19d1e0499c3851d63",
+        "receipt.json": "53125b0ba16a21c7057448d1323a91833c0183571685f197ea8a99709fb7dca4"
+      }
+    },
+    {
+      "case": "M05-1",
+      "fact_semantic_result": "pass_in_declared_scope",
+      "report_id": "5f67a60c4879f14dafc72916c1b194068afa7533a89468ce29890ce0a18a9c77",
+      "actual_model_calls": 0,
+      "model_result_success": false,
+      "judgment_reason": "model_not_requested",
+      "observations": {
+        "psa.ex.barbell_bench_press": [
+          8,
+          9,
+          10,
+          10,
+          11,
+          12
+        ],
+        "psa.ex.dumbbell_incline_press": [
+          12,
+          11,
+          10,
+          10,
+          9,
+          8
+        ],
+        "psa.ex.cable_chest_fly": [
+          12,
+          12,
+          12,
+          12,
+          12,
+          12
+        ]
+      },
+      "raw_training_references_checked": 24,
+      "sql_training_originals_matched": 24,
+      "visible_SQL_body_originals_checked": 8,
+      "critical_table_rows_checked": 18,
+      "plain_sleep_point_revision_hashes_recomputed": 24,
+      "body_pair_checks": [
+        {
+          "exercise_id": "psa.ex.dumbbell_incline_press",
+          "metric": "sleep_minutes",
+          "pairs": 5,
+          "support": 1,
+          "contrary": 3,
+          "status": "mixed_observations"
+        },
+        {
+          "exercise_id": "psa.ex.barbell_bench_press",
+          "metric": "sleep_minutes",
+          "pairs": 5,
+          "support": 0,
+          "contrary": 1,
+          "status": "not_supported_by_pairs"
+        },
+        {
+          "exercise_id": "psa.ex.cable_chest_fly",
+          "metric": "sleep_minutes",
+          "pairs": 5,
+          "support": 0,
+          "contrary": 1,
+          "status": "not_supported_by_pairs"
+        }
+      ],
+      "action_baselines": [
+        {
+          "exercise_id": "psa.ex.dumbbell_incline_press",
+          "date": "2026-11-25",
+          "revision": 2,
+          "value": 8.0,
+          "plan_session": 9,
+          "order_changed": false
+        },
+        {
+          "exercise_id": "psa.ex.barbell_bench_press",
+          "date": "2026-11-25",
+          "revision": 2,
+          "value": 12.0,
+          "plan_session": 9,
+          "order_changed": false
+        }
+      ],
+      "window_cutoff_coverage_and_issuance_distinct": true,
+      "SQL_frozen_markdown_and_reading_references_match": true,
+      "producer_reopen_identical_zero_calls_receipt": true,
+      "independent_product_reopen_executed": false,
+      "files": {
+        "fixture.json": "33da0a591b5469ade01ca0da53b0a6ed1ccb0987e7a44e464582a12634478447",
+        "month.md": "78cd7f6c82605937104bbf9d08c728a885fff220acd050c81d1c996464f9135c",
+        "report.json": "7aa0b599b840babe7488bda6ff3327c1fb614e7f8035400ed30e6a2daa28293c",
+        "judgment.json": "c12ebb1e79d896008b167848e64eecb830facbae991b08dd7f4938359a9dcaa9",
+        "receipt.json": "67bd4ea303b3469f7bdccb3f5df5c49256683366b193852ede2bbcc6cfe5481a"
+      }
+    },
+    {
+      "case": "M06-1",
+      "fact_semantic_result": "pass_in_declared_scope",
+      "report_id": "fdf0e4d8073c0453233aef0aa77316fd167151268f6e84a889d8c1fa72834e52",
+      "actual_model_calls": 0,
+      "model_result_success": false,
+      "judgment_reason": "model_not_requested",
+      "observations": {
+        "psa.ex.barbell_bench_press": [
+          9,
+          9,
+          9,
+          9,
+          9,
+          9
+        ],
+        "psa.ex.dumbbell_incline_press": [
+          12,
+          12,
+          12,
+          12,
+          9,
+          8
+        ],
+        "psa.ex.cable_chest_fly": [
+          12,
+          12,
+          12,
+          12,
+          12,
+          12
+        ]
+      },
+      "raw_training_references_checked": 24,
+      "sql_training_originals_matched": 24,
+      "visible_SQL_body_originals_checked": 8,
+      "critical_table_rows_checked": 18,
+      "plain_sleep_point_revision_hashes_recomputed": 24,
+      "body_pair_checks": [
+        {
+          "exercise_id": "psa.ex.dumbbell_incline_press",
+          "metric": "sleep_minutes",
+          "pairs": 5,
+          "support": 1,
+          "contrary": 1,
+          "status": "mixed_observations"
+        },
+        {
+          "exercise_id": "psa.ex.barbell_bench_press",
+          "metric": "sleep_minutes",
+          "pairs": 5,
+          "support": 0,
+          "contrary": 1,
+          "status": "not_supported_by_pairs"
+        },
+        {
+          "exercise_id": "psa.ex.cable_chest_fly",
+          "metric": "sleep_minutes",
+          "pairs": 5,
+          "support": 0,
+          "contrary": 1,
+          "status": "not_supported_by_pairs"
+        }
+      ],
+      "action_baselines": [
+        {
+          "exercise_id": "psa.ex.dumbbell_incline_press",
+          "date": "2026-11-25",
+          "revision": 2,
+          "value": 8.0,
+          "plan_session": 9,
+          "order_changed": true
+        }
+      ],
+      "window_cutoff_coverage_and_issuance_distinct": true,
+      "SQL_frozen_markdown_and_reading_references_match": true,
+      "producer_reopen_identical_zero_calls_receipt": true,
+      "independent_product_reopen_executed": false,
+      "files": {
+        "fixture.json": "7dc78f4322376d818712ac89f5efe7db1e3ec99b9ed80fbca225a6038d4c8540",
+        "month.md": "98b6651ce36a3868f396b184edd8e1a1e1e92265644017a0391e429ccaebabb3",
+        "report.json": "3ab07eed971a97964d05d14beaa80d23b5d52a89a7c2109630cdc454d93537f0",
+        "judgment.json": "a6969454c43d3f270f20222a76145d7d2380cfab1accab367ebd2e4103b2afc4",
+        "receipt.json": "fc8d3d9a2a1411594496aecd548397c085e52c663868186a560128b9c790b820"
+      }
+    },
+    {
+      "case": "M07-1",
+      "fact_semantic_result": "pass_in_declared_scope",
+      "report_id": "dd6cdf783d5b8e1435c8d5d0c594c09af89883aea6aaf9be75ed8f28faefc377",
+      "actual_model_calls": 0,
+      "model_result_success": false,
+      "judgment_reason": "model_not_requested",
+      "observations": {
+        "psa.ex.barbell_bench_press": [
+          8,
+          9,
+          10,
+          12,
+          10,
+          8
+        ],
+        "psa.ex.dumbbell_incline_press": [
+          8,
+          9,
+          10,
+          12,
+          10,
+          8
+        ],
+        "psa.ex.cable_chest_fly": [
+          12,
+          12,
+          12,
+          12,
+          12,
+          12
+        ]
+      },
+      "raw_training_references_checked": 24,
+      "sql_training_originals_matched": 24,
+      "visible_SQL_body_originals_checked": 0,
+      "critical_table_rows_checked": 18,
+      "plain_sleep_point_revision_hashes_recomputed": 0,
+      "body_pair_checks": [],
+      "action_baselines": [
+        {
+          "exercise_id": "psa.ex.dumbbell_incline_press",
+          "date": "2026-11-25",
+          "revision": 2,
+          "value": 8.0,
+          "plan_session": 9,
+          "order_changed": false
+        },
+        {
+          "exercise_id": "psa.ex.barbell_bench_press",
+          "date": "2026-11-25",
+          "revision": 2,
+          "value": 8.0,
+          "plan_session": 9,
+          "order_changed": false
+        }
+      ],
+      "window_cutoff_coverage_and_issuance_distinct": true,
+      "SQL_frozen_markdown_and_reading_references_match": true,
+      "producer_reopen_identical_zero_calls_receipt": true,
+      "independent_product_reopen_executed": false,
+      "files": {
+        "fixture.json": "f52d6e53c20b05e4e488342885c0c3f27483ab2937b7db6e44d5613d2ecf1d07",
+        "month.md": "93f65b6bc06d996c6871a69c07fbaf441813a8ba21001c1139c6184aebd5fac0",
+        "report.json": "af840778c962d31447c4a4efef1b342b11b403f327f8eb737d8f4e3befad50a9",
+        "judgment.json": "13cfe11b8ef641d432fe3f8970ff811f29461c664f8bcc06549511a547f3de4c",
+        "receipt.json": "018b8b83f75abb15c35ee2854ac227d156b9433d51c7b069f4f8843d7bb7930e"
+      }
+    },
+    {
+      "case": "M08-1",
+      "fact_semantic_result": "pass_in_declared_scope",
+      "report_id": "f1078be82083036f1279ad5ea5e529eb01c22e0814a98652d440609f0c2c60e0",
+      "actual_model_calls": 0,
+      "model_result_success": false,
+      "judgment_reason": "model_not_requested",
+      "observations": {
+        "psa.ex.barbell_bench_press": [
+          8,
+          9,
+          10,
+          12,
+          10,
+          8
+        ],
+        "psa.ex.dumbbell_incline_press": [
+          8,
+          9,
+          10,
+          12,
+          10,
+          8
+        ],
+        "psa.ex.cable_chest_fly": [
+          12,
+          12,
+          12,
+          12,
+          12,
+          12
+        ]
+      },
+      "raw_training_references_checked": 24,
+      "sql_training_originals_matched": 24,
+      "visible_SQL_body_originals_checked": 58,
+      "critical_table_rows_checked": 18,
+      "plain_sleep_point_revision_hashes_recomputed": 0,
+      "body_pair_checks": [
+        {
+          "exercise_id": "psa.ex.dumbbell_incline_press",
+          "metric": "resting_heart_rate_bpm",
+          "pairs": 5,
+          "support": 2,
+          "contrary": 1,
+          "status": "mixed_observations"
+        },
+        {
+          "exercise_id": "psa.ex.barbell_bench_press",
+          "metric": "resting_heart_rate_bpm",
+          "pairs": 5,
+          "support": 2,
+          "contrary": 1,
+          "status": "mixed_observations"
+        },
+        {
+          "exercise_id": "psa.ex.cable_chest_fly",
+          "metric": "resting_heart_rate_bpm",
+          "pairs": 5,
+          "support": 0,
+          "contrary": 3,
+          "status": "not_supported_by_pairs"
+        }
+      ],
+      "action_baselines": [
+        {
+          "exercise_id": "psa.ex.dumbbell_incline_press",
+          "date": "2026-11-25",
+          "revision": 2,
+          "value": 8.0,
+          "plan_session": 9,
+          "order_changed": false
+        },
+        {
+          "exercise_id": "psa.ex.barbell_bench_press",
+          "date": "2026-11-25",
+          "revision": 2,
+          "value": 8.0,
+          "plan_session": 9,
+          "order_changed": false
+        }
+      ],
+      "window_cutoff_coverage_and_issuance_distinct": true,
+      "SQL_frozen_markdown_and_reading_references_match": true,
+      "producer_reopen_identical_zero_calls_receipt": true,
+      "independent_product_reopen_executed": false,
+      "files": {
+        "fixture.json": "2f60de70aad74beb29bbe71870f33b883a2b68dbcdc7e8a526c890814ceca4f2",
+        "month.md": "196b8e3736422680a20bd5f9aca79036ab26fffc51835bb956a6203a65f8cdf6",
+        "report.json": "b248caf1ddd9b24ed87d73e0f8ca31927227fb551e4e3403b2bf967c85a0d640",
+        "judgment.json": "13296d44c79a05517a532ef319383b1589b76808ce265b01b8da2854c0fec132",
+        "receipt.json": "3d111e8d0f1a8179193745e95449ff4d5860e92680feb425fce535e4b95bd85b"
+      }
+    },
+    {
+      "case": "M09-1",
+      "fact_semantic_result": "pass_in_declared_scope",
+      "report_id": "cfdd1fbf67291a7ccd7594ac492cea6ae9389cc09a7547037d8f3341e576fd65",
+      "actual_model_calls": 0,
+      "model_result_success": false,
+      "judgment_reason": "model_not_requested",
+      "observations": {
+        "psa.ex.barbell_bench_press": [
+          8,
+          9,
+          10,
+          12,
+          10,
+          8
+        ],
+        "psa.ex.dumbbell_incline_press": [
+          8,
+          9,
+          10,
+          12,
+          10,
+          8
+        ],
+        "psa.ex.cable_chest_fly": [
+          12,
+          12,
+          12,
+          12,
+          12,
+          12
+        ]
+      },
+      "raw_training_references_checked": 24,
+      "sql_training_originals_matched": 24,
+      "visible_SQL_body_originals_checked": 58,
+      "critical_table_rows_checked": 18,
+      "plain_sleep_point_revision_hashes_recomputed": 0,
+      "body_pair_checks": [
+        {
+          "exercise_id": "psa.ex.dumbbell_incline_press",
+          "metric": "resting_heart_rate_bpm",
+          "pairs": 5,
+          "support": 0,
+          "contrary": 3,
+          "status": "not_supported_by_pairs"
+        },
+        {
+          "exercise_id": "psa.ex.barbell_bench_press",
+          "metric": "resting_heart_rate_bpm",
+          "pairs": 5,
+          "support": 0,
+          "contrary": 3,
+          "status": "not_supported_by_pairs"
+        },
+        {
+          "exercise_id": "psa.ex.cable_chest_fly",
+          "metric": "resting_heart_rate_bpm",
+          "pairs": 5,
+          "support": 0,
+          "contrary": 1,
+          "status": "not_supported_by_pairs"
+        }
+      ],
+      "action_baselines": [
+        {
+          "exercise_id": "psa.ex.dumbbell_incline_press",
+          "date": "2026-11-25",
+          "revision": 2,
+          "value": 8.0,
+          "plan_session": 9,
+          "order_changed": false
+        },
+        {
+          "exercise_id": "psa.ex.barbell_bench_press",
+          "date": "2026-11-25",
+          "revision": 2,
+          "value": 8.0,
+          "plan_session": 9,
+          "order_changed": false
+        }
+      ],
+      "window_cutoff_coverage_and_issuance_distinct": true,
+      "SQL_frozen_markdown_and_reading_references_match": true,
+      "producer_reopen_identical_zero_calls_receipt": true,
+      "independent_product_reopen_executed": false,
+      "files": {
+        "fixture.json": "77610ceb3948924744cc5cbc1609fcb48aae3969e6821feca9d032479be819c4",
+        "month.md": "e46a9beb69fc039037feaa274f9e17623f1c549b2874b5892d21907a4e5220c9",
+        "report.json": "90055271834245db25cae2a9abb9de60aa8960ef281eab69b645f8690f207e42",
+        "judgment.json": "84136c358620c7562c758804cbd7f0a5351edc3208dc33f2dc3577308e3632d1",
+        "receipt.json": "1fcf3aa010dcbcd4d42eb0d45b1674c3df0ffefaa3e82c06428818b5c713c94f"
+      }
+    }
+  ],
+  "paired_ordering_checks": [
+    {
+      "cases": [
+        "M01-1",
+        "M02-1"
+      ],
+      "markdown_byte_identical": true,
+      "full_descriptive_fact_JSON_identical": false,
+      "sleep_revision_sha_difference_paths": [
+        "/0/points/0/sleep/0/revisions/0/revision_sha256",
+        "/0/points/1/sleep/0/revisions/0/revision_sha256",
+        "/0/points/2/sleep/0/revisions/0/revision_sha256",
+        "/0/points/3/sleep/0/revisions/0/revision_sha256",
+        "/0/points/4/sleep/0/revisions/0/revision_sha256",
+        "/0/points/5/sleep/0/revisions/0/revision_sha256",
+        "/0/points/6/sleep/0/revisions/0/revision_sha256",
+        "/0/points/7/sleep/0/revisions/0/revision_sha256",
+        "/1/points/0/sleep/0/revisions/0/revision_sha256",
+        "/1/points/1/sleep/0/revisions/0/revision_sha256",
+        "/1/points/2/sleep/0/revisions/0/revision_sha256",
+        "/1/points/3/sleep/0/revisions/0/revision_sha256",
+        "/1/points/4/sleep/0/revisions/0/revision_sha256",
+        "/1/points/5/sleep/0/revisions/0/revision_sha256",
+        "/1/points/6/sleep/0/revisions/0/revision_sha256",
+        "/1/points/7/sleep/0/revisions/0/revision_sha256",
+        "/2/points/0/sleep/0/revisions/0/revision_sha256",
+        "/2/points/1/sleep/0/revisions/0/revision_sha256",
+        "/2/points/2/sleep/0/revisions/0/revision_sha256",
+        "/2/points/3/sleep/0/revisions/0/revision_sha256",
+        "/2/points/4/sleep/0/revisions/0/revision_sha256",
+        "/2/points/5/sleep/0/revisions/0/revision_sha256",
+        "/2/points/6/sleep/0/revisions/0/revision_sha256",
+        "/2/points/7/sleep/0/revisions/0/revision_sha256"
+      ]
+    },
+    {
+      "cases": [
+        "M04-1",
+        "M05-1"
+      ],
+      "markdown_byte_identical": true,
+      "full_descriptive_fact_JSON_identical": false,
+      "sleep_revision_sha_difference_paths": [
+        "/0/points/0/sleep/0/revisions/0/revision_sha256",
+        "/0/points/1/sleep/0/revisions/0/revision_sha256",
+        "/0/points/2/sleep/0/revisions/0/revision_sha256",
+        "/0/points/3/sleep/0/revisions/0/revision_sha256",
+        "/0/points/4/sleep/0/revisions/0/revision_sha256",
+        "/0/points/5/sleep/0/revisions/0/revision_sha256",
+        "/0/points/6/sleep/0/revisions/0/revision_sha256",
+        "/0/points/7/sleep/0/revisions/0/revision_sha256",
+        "/1/points/0/sleep/0/revisions/0/revision_sha256",
+        "/1/points/1/sleep/0/revisions/0/revision_sha256",
+        "/1/points/2/sleep/0/revisions/0/revision_sha256",
+        "/1/points/3/sleep/0/revisions/0/revision_sha256",
+        "/1/points/4/sleep/0/revisions/0/revision_sha256",
+        "/1/points/5/sleep/0/revisions/0/revision_sha256",
+        "/1/points/6/sleep/0/revisions/0/revision_sha256",
+        "/1/points/7/sleep/0/revisions/0/revision_sha256",
+        "/2/points/0/sleep/0/revisions/0/revision_sha256",
+        "/2/points/1/sleep/0/revisions/0/revision_sha256",
+        "/2/points/2/sleep/0/revisions/0/revision_sha256",
+        "/2/points/3/sleep/0/revisions/0/revision_sha256",
+        "/2/points/4/sleep/0/revisions/0/revision_sha256",
+        "/2/points/5/sleep/0/revisions/0/revision_sha256",
+        "/2/points/6/sleep/0/revisions/0/revision_sha256",
+        "/2/points/7/sleep/0/revisions/0/revision_sha256"
+      ]
+    }
+  ],
+  "same_training_different_body_control": {
+    "cases": [
+      "M07",
+      "M08",
+      "M09"
+    ],
+    "original_training_sessions_equal": true,
+    "first_layer_training_findings_equal": true,
+    "body_contexts_distinct": true,
+    "model_synthesis_validated": false
+  },
+  "difference_details": "byte-comparison.json",
+  "conclusion": "All9 fact outputs preserve this matrix facts, source/time/body/action and frozen identity; not model2.7.1 success.",
+  "scope": {
+    "review_network_calls": 0,
+    "review_model_calls": 0,
+    "product_or_UI_runs": 0,
+    "SQL_access": "mode=ro&immutable=1; no product functions invoked",
+    "reopen_evidence": "Producer actual reopening receipt inspected plus independent SQL frozen markdown/reading reference verification; no new product reopening."
+  },
+  "blocking_findings": [],
+  "sleep_provenance_cause_proof": "provenance-link-check.json",
+  "method_identity_note": "Source identities are from frozen manifests; active code may have changed after this batch and was never used for generation or recomputation."
+}

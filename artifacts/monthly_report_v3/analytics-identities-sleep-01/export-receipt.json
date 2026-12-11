@@ -1,0 +1,41 @@
+{
+  "synthetic_only": true,
+  "source_measurement": "analytics-identities-sleep-01",
+  "identity": "assistant_software_or_fact_review_export_not_model_or_scientific_validation",
+  "synthetic_scope_proof": {
+    "source_marker": "receipt.json",
+    "original_marker_kind": "synthetic_software_verification_and_implementation_review",
+    "original_marker_synthetic_only": null
+  },
+  "exporter": "tools/monthly_report_v3_artifacts.py:public_json/immutable_write",
+  "acceptance_status": "unchanged_from_original_receipts",
+  "excluded": [
+    "databases",
+    "knowledge stores",
+    "profiles",
+    "workspaces",
+    "credentials",
+    "request headers",
+    "raw traces/logs"
+  ],
+  "files": [
+    {
+      "path": "receipt.json",
+      "original_bytes": 4216,
+      "original_sha256": "7670941a6c18f0827905635a52c80b662b9fdb372e3768c0315ecf4398e3c7e0",
+      "exported_bytes": 4216,
+      "exported_sha256": "7670941a6c18f0827905635a52c80b662b9fdb372e3768c0315ecf4398e3c7e0",
+      "byte_identical": true,
+      "identity": "public_json_projection"
+    },
+    {
+      "path": "review.md",
+      "original_bytes": 2020,
+      "original_sha256": "d88c9c2bef916048e7089f773944e4e6b611735f16df7f9e41f72ebca7cddf6c",
+      "exported_bytes": 2020,
+      "exported_sha256": "d88c9c2bef916048e7089f773944e4e6b611735f16df7f9e41f72ebca7cddf6c",
+      "byte_identical": true,
+      "identity": "original_bytes"
+    }
+  ]
+}
