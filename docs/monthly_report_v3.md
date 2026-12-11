@@ -6,7 +6,7 @@
 
 当前实现提交为 `a28e4cc51012edd5abac0c93c1aebf1eeaa802ed`，包含前一实现 `21ccc0b` 以及后续生成页布局／设置任务隔离修复，已经推送至 [`feat/healthzip-monthly-v3`](https://github.com/DonJonMao/apple/tree/feat/healthzip-monthly-v3)，并以 `ls-remote` 核对远端提交相同。本文与完整验收工件在后续独立提交交付，最终分支 SHA 以 Git 历史和实际推送核对为准。代码与工件推送不表示下述真实模型和目标规模性能全部验收完成。
 
-代码、测试与工具的逐文件变更见 [`implementation-change-map.json`](../artifacts/monthly_report_v3/implementation-change-map.json)：相对原基线共 119 个路径，其中包含保留的上游工作；相对合入的上游 `76fed69` 共 106 个路径。事实计算集中于 analytics 与 workflows，模型契约和发布校验位于 ai，阅读与冻结链路位于 report 相关模块，设置交互位于 `src/healthzip/ui/review_page.py`，任务作用域在 `src/healthzip/workflows/report_jobs.py`；相邻回归与独立验收工具同在列表中。
+代码、测试与工具的逐文件变更见 [`implementation-change-map.json`](../artifacts/monthly_report_v3/implementation-change-map.json)：相对原基线共 119 个路径，其中包含保留的上游工作；相对合入的上游 `76fed69` 共 106 个路径。事实计算集中于 analytics 与 workflows，模型契约和发布校验位于 ai，阅读与冻结链路位于 report 相关模块，设置交互位于 [review_page.py](../src/healthzip/ui/review_page.py)，任务作用域在 [report_jobs.py](../src/healthzip/ui/report_jobs.py)；相邻回归与独立验收工具同在列表中。
 
 ## 行为
 
