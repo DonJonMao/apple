@@ -19,15 +19,23 @@ def render_observation_report(repo, report, summary, key, *, original_records=No
                f"实际训练记录截至 {summary.get('last_training_date') or '暂无记录'}")
     st.markdown("### 本月判断")
     first = True
+    multi_target = len(summary["targets"]) > 1
     for target in summary["targets"]:
         st.write(target["label"])
-        for line in target["findings"]:
+        overview = target["findings"][:1] if multi_target else target["findings"]
+        for line in overview:
             if first:
                 st.markdown('<div data-hz-monthly-first-finding="true">' + escape(line) + '</div>', unsafe_allow_html=True)
                 first = False
             else:
                 st.write(line)
-        st.caption(target["limitation"])
+        if multi_target and len(target["findings"]) > 1:
+            with st.expander(target["label"] + "的其他动作变化与范围"):
+                for line in target["findings"][1:]:
+                    st.write(line)
+                st.caption(target["limitation"])
+        else:
+            st.caption(target["limitation"])
     if not summary["targets"]:
         st.write("本月没有相关实际记录；已有历史记录另列，不据此判断没有训练。")
     counts = summary["coverage"]

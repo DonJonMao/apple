@@ -541,6 +541,7 @@ def main():
     from healthzip.workflows.period_report import REPORT_VERSION
 
     result = {"synthetic_only": True, "platform": platform.platform(), "logical_cpu": os.cpu_count(),
+              "effective_cpu_affinity": sorted(os.sched_getaffinity(0)) if hasattr(os, "sched_getaffinity") else None,
               "concurrent_load": args.concurrent_load, "source_root": str(args.source_root),
               "initial_host_load": os.getloadavg(), "period": args.period, "physical_safari": "not tested", "report_product": REPORT_VERSION, "os_cache_cleared": False,
               "download_operation_interval_ms": args.download_interval_ms, "render_observation_timeout_ms": RENDER_TIMEOUT_MS,

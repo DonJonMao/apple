@@ -21,6 +21,7 @@ _REASONS = {"model_unconfigured": "模型服务尚未配置", "model_not_request
             "no_eligible_source_text": "缺少适用且获准发送的原文", "no_permitted_source": "缺少适用且获准发送的原文",
             "no_personal_observations": "缺少可核对的个人训练", "insufficient_personal_records": "缺少可核对的个人训练",
             "model_timeout": "模型未在本次等待时间内返回", "time_budget_exhausted": "本次模型等待时间已用完",
+            "context_budget_exceeded": "完整证据超出本次模型可核验的输入范围，完整事实与观察事项仍可查看",
             "model_response_invalid": "模型输出未通过依据核验", "model_unreachable": "模型服务暂不可用",
             "inputs_changed": "签发前的训练或依据已经更新", "context_changed": "签发前的训练或依据已经更新",
             "frozen_model_judgment_restricted": "当前用途限制了这项研判的阅读"}

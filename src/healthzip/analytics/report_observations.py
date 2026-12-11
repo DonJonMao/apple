@@ -104,7 +104,7 @@ def body_observations(points):
                 (p["body_after"] < p["body_before"] and p["outcome_after"] >= p["outcome_before"])]
     result = {"sleep": {"status": "missing_or_unpaired" if not sleep_pairs else
                          "mixed_observations" if support and contrary else
-                         "cochange_observed" if support else "not_supported_by_pairs",
+                         "cochange_observed" if support else "not_supported_by_pairs" if contrary else "observed_pairs",
                          "pairs": sleep_pairs, "support": support, "counterexamples": contrary,
                          "missing": missing}, "physiology": []}
     identities = {(o["metric"], tuple(o.get("source_protocol") or ()))
@@ -264,7 +264,7 @@ def body_reading(fact):
         elif any(p["outcome_after"] < p["outcome_before"] for p in sleep["pairs"]):
             lines.append("这些配对不支持直接将回落归因于前夜睡眠时长减少。")
         else:
-            lines.append("这些睡眠配对没有支持把记录值未变解释为能力持平或恢复充分。")
+            lines.append("这些配对只描述睡眠时长与实际表现共同出现的情况，不足以确定个人因果或恢复状态。")
     for item in fact["body"]["physiology"]:
         if item["metric"] == "STATE-FATIGUE":
             lines.append("已有训练前可见的主观疲劳记录；量表或协议未明确，不能把数值自动归类为明显疲劳，也不据此推断局部恢复。")

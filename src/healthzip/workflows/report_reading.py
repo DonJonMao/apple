@@ -365,7 +365,13 @@ def observation_summary_lines(summary):
     coverage = summary["coverage"]
     lines.append(f"本期 {coverage['sessions']} 场、{coverage['recorded_work_sets']} 个已记录工作组；不换算为局部肌肉有效组。")
     for target in summary["targets"]:
-        lines += ["", f"### {target['label']}", "", *("- " + s for s in target["findings"]), target["limitation"]]
+        lines += ["", f"### {target['label']}", "", "- " + target["findings"][0]]
+        folded = len(summary["targets"]) > 1 and len(target["findings"]) > 1
+        if folded:
+            lines += ["", "<details>", f"<summary>{target['label']}的其他动作变化与范围</summary>", ""]
+        lines += [*("- " + s for s in target["findings"][1:]), target["limitation"]]
+        if folded:
+            lines += ["", "</details>"]
     lines += ["", "## 身体背景", "", *("- " + s for s in summary["body"])]
     if not summary["body"]:
         lines.append("本期没有足以配对的身体记录；缺失不等于状态正常。")

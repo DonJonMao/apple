@@ -8,7 +8,7 @@ from zoneinfo import ZoneInfo
 from healthzip.science.contracts import Window, canonical_hash, finite, instant
 from healthzip.training.ontology import muscle_target_registry
 
-VERSION = "muscle-judgment-facts-1.2.0"
+VERSION = "muscle-judgment-facts-1.2.1"
 BACKGROUND_DAYS = 42
 MAX_TRACKS = 12
 MAX_POINTS = 96
@@ -465,7 +465,7 @@ def _case(meta, scope, rows, plan, declarations, *, body=(), priority_missing=Fa
                 observation_actions=actions, focus_exercise_ids=sorted({a["exercise_id"] for a in actions}),
                 body_reference_facts=references)
     facts = sorted(([row.get(key) for key in fingerprint_fields] for row in rows), key=lambda item: item[0])
-    inputs = [facts, *[case[key] for key in ("scope", "attribution", "plan", "body")]]
+    inputs = [VERSION, facts, *[case[key] for key in ("scope", "attribution", "plan", "body")]]
     if corrections:
         case["target_attribution_changes"] = sorted(corrections, key=lambda row: (row["recorded_at"], row["set_uuid"]))
         inputs.append(case["target_attribution_changes"])

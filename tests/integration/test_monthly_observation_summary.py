@@ -35,6 +35,8 @@ def test_complete_month_summarizes_two_pushes_and_uses_two_october_references(tm
         assert "每只20 kg" in report["markdown"]
         assert "增至 12" not in "\n".join(summary["body"])
         assert "2026-11-21" in "\n".join(summary["body"])
+        assert "这里估计条件关联" not in report["markdown"]
+        assert "近 8 周探索性关联；尚无同条件配对日" not in report["markdown"]
         assert report["markdown"] == load_report(repo, report["report_id"])["markdown"]
 
 

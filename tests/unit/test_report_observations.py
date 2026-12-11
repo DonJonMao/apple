@@ -110,3 +110,20 @@ def test_body_mass_is_reported_separately_from_local_muscle_morphology():
         "source": "synthetic scale", "periods": [{"value": 80}]}])
     assert "80" in summary["body"][0]
     assert "不能拆成某块肌肉" in summary["body"][0]
+
+
+def test_sleep_pair_without_support_or_counterexample_stays_neutral():
+    from healthzip.ai.muscle_body import selected_body
+    from healthzip.analytics.report_observations import body_reading
+
+    points = rows([8, 9])
+    for p in points:
+        p["sleep"] = [{"minutes": 450, "protocol": ["same-watch", "main"], "record_refs": [p["id"] + "-sleep"]}]
+    facts, _ = describe_case(points, [], {"kind": "month"})
+    sleep = facts[0]["body"]["sleep"]
+    assert sleep["status"] == "observed_pairs" and not sleep["support"] and not sleep["counterexamples"]
+    reading = "\n".join(body_reading(facts[0]))
+    assert "记录值未变" not in reading and "相反观察" not in reading
+    text, _ = selected_body("H1", {"H1": {"metric": "previous_main_sleep", "status": sleep["status"],
+                                        "records": [p["id"] for p in points]}}, {p["id"]: p for p in points})
+    assert "相反观察" not in text["text"]

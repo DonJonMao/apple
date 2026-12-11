@@ -38,7 +38,7 @@ BODY = ("STATE-SLEEP-MAIN", "STATE-SLEEP-24H", "STATE-SLEEP-COVERAGE", "STATE-SL
         "ENERGY-RECORD-COVERAGE", "ENERGY-IDENTIFIABILITY")
 
 
-REPORT_VERSION = "joint-period-report-4.14.0"
+REPORT_VERSION = "joint-period-report-4.14.1"
 DAY_REPORT_VERSION = "joint-period-report-4.12.0"
 
 
@@ -818,6 +818,21 @@ def _source_lines(questions):
     return lines
 
 
+def _association_activity(association):
+    nodes = [association]
+    paired, estimated = False, False
+    while nodes:
+        item = nodes.pop()
+        coverage = item.get("coverage") or {}
+        groups = item.get("groups") or []
+        paired = paired or bool(coverage.get("paired_dates") or coverage.get("paired_observations") or any(
+            group.get("pairs") or (group.get("identity") or {}).get("paired_dates") for group in groups))
+        estimated = estimated or any(group.get("status") == "estimated" for group in groups)
+        if history := item.get("exploratory_history"):
+            nodes.append(history)
+    return paired, estimated
+
+
 def _association_lines(association):
     lines = []
     for group in association.get("groups", []):
@@ -1312,9 +1327,20 @@ def render_report(repo, report, *, runs=None):
     for question in questions:
         if question["id"] not in {"W2", "W3", "W6", "W8", "E"} or question.get("report_status") not in {"available", "background_only"}:
             continue
+        association = question.get("association") or {}
+        has_pairs, estimated = _association_activity(association)
+        if association and not has_pairs:
+            # The related missing metric is already stated above. Keep the
+            # exact empty analysis object in frozen details, not as fake prose.
+            continue
         lines += ["", "### " + question["title"], "", question["observation"]]
-        lines += _association_lines(question.get("association") or {})
-        lines.extend("- " + str(text) for text in question.get("limitations", []))
+        lines += _association_lines(association)
+        for text in question.get("limitations", []):
+            if association and not estimated:
+                if "模型只调整经过时间" in text:
+                    continue
+                text = text.replace("这里估计条件关联", "当前尚未估计条件关联")
+            lines.append("- " + str(text))
         # Each question keeps its own observation and applicability. Sources for
         # measured facts were attached above rather than copied by W number.
     if help_items:

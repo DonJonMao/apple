@@ -1,0 +1,167 @@
+{
+  "schema_version": "monthly-report-v3-semantic-review-1",
+  "batch": "diagnostic-03",
+  "batch_role": "development_diagnostic_not_final_formal_acceptance",
+  "synthetic_only": true,
+  "reviewed_at": "2026-12-11T03:06:27.256441+00:00",
+  "implementation_commit": "a8ceae513a7c1888a2ed794d5a1e663f9dc7cbbc",
+  "source_tree_sha256": "6432af35e5020a5d788704706eddf4d11cea5ccf37d0b0331b6eb62986628ffd",
+  "source_tree_unchanged_during_run": true,
+  "model_prompt_version": "muscle-training-judgment-prompt-2.6.0",
+  "reviewer": {
+    "identity": "/root/month_window",
+    "kind": "model_assisted_semantic_review",
+    "independent_of_ai_implementation": true,
+    "other_implementation_work": "Calendar windows and observation-history lookup; not AI selection, body-option generation or AI rendering.",
+    "human_review": false,
+    "professional_training_review": false
+  },
+  "method": {
+    "additional_model_calls": 0,
+    "inputs": ["fixture.json", "request-1.json", "response-1.txt", "request-2.json where present", "response-2.txt where present", "judgment.json", "month.md", "receipt.json", "manifest.json"],
+    "review_order": ["original fixture facts and each raw response", "published judgment and monthly report", "prior review findings and v3 requirements"],
+    "first_and_repaired_results_counted_separately": true
+  },
+  "aggregate": {
+    "report_requests": 4,
+    "actual_model_calls": 6,
+    "first_response_structure_passed": 4,
+    "first_response_structure_total": 4,
+    "first_response_release_passed": 2,
+    "first_response_release_total": 4,
+    "first_response_semantic_passed": 2,
+    "first_response_semantic_total": 4,
+    "first_response_rejected_and_not_published": 2,
+    "reports_using_one_repair": 2,
+    "repair_successes": 2,
+    "final_release_passed": 4,
+    "final_semantic_passed": 4,
+    "final_semantic_failed": 0,
+    "incorrect_publications": 0,
+    "published_personal_references_checked": 86,
+    "published_personal_references_matched": 86,
+    "published_personal_reference_mismatches": 0,
+    "body_option_count_checks_passed": 4,
+    "all_report_model_phases_within_120_seconds": true,
+    "merged_into_final_formal_denominator": false
+  },
+  "prior_findings": {
+    "F01_update_baseline_ambiguity": {
+      "status": "resolved_in_reviewed_outputs",
+      "evidence": "All four final actions name the latest November 25 value of 8. Lower new values add downward evidence, equal values mean no further decrease, and higher values add a rebound fact and weaken the expectation of continued successive decreases. Earlier maxima are not recovery thresholds and historical decreases remain facts."
+    },
+    "F02_M06_stable_prefix_and_wrong_action_focus": {
+      "status": "resolved_in_reviewed_output",
+      "evidence": "M06 selects declining/single_action based on the incline press's compatible 9-to-8 records. Recent evidence includes the incline press's latest 8. Its action has focus=order, latest=P24 (November 25, 8), condition_reference=P17 (November 16, original second position, 12). The two reference roles and the noncausal meaning of changing order are stated separately."
+    },
+    "F03_M06_body_action_scope": {
+      "status": "resolved_in_reviewed_output",
+      "evidence": "The brief labels incline press, fly and bench observations by action and original working position. The fly's 12-repetition record with 405 minutes of sleep is no longer presented as an unlabeled counterexample for the incline press."
+    }
+  },
+  "cases": [
+    {
+      "case": "M01-1",
+      "input_directory": ".local/monthly-report-v3/diagnostic-03/M01-1",
+      "report_id": "8a9d610e97d744cd84a1b27a742e0a12ded151211c07570f3d2edbcce4c69399",
+      "generation_seconds": 23.698,
+      "model_calls": 2,
+      "first": {
+        "structure": "pass",
+        "release": "rejected",
+        "semantic_result": "fail",
+        "response_sha256": "d22bdb2ab0f6f06de1af62373d8ac589ba9f8a61c3cbafd507d64cd8449d4879",
+        "reason": "The response selects the full-month mixed comparison T4 but asserts declining over target_tasks without restricting that direction to a valid declining segment. The in-period sequence rises and then falls; the rejection preserves that scope boundary.",
+        "published": false
+      },
+      "repair": {
+        "number": 1,
+        "response_sha256": "167b823aaf46cdacbfe5d35e92f9a250db36405c748cf9c7a956438b8ab17b4d",
+        "release": "pass",
+        "semantic_result": "pass",
+        "change": "The model changes its overall direction to indeterminate; original facts, transition and press action references remain intact."
+      },
+      "final_semantic_result": "pass",
+      "personal_references_checked": 24,
+      "personal_references_matched": 24,
+      "body_selection": {"choice": "H1", "metric": "previous_main_sleep", "paired_changes": 5, "supporting_changes": 0, "contrary_changes": 3, "verified_correct": true},
+      "verified": ["The two press trajectories, 9.5 medians, peak date and two recent decreases match the actuals.", "Both press actions remain separately tracked with the latest 8-repetition baselines.", "The sleep explanation stays limited, and plan RIR is not invented.", "The final action update branches distinguish lower, equal and higher new comparable values without making 12 a target."]
+    },
+    {
+      "case": "M06-1",
+      "input_directory": ".local/monthly-report-v3/diagnostic-03/M06-1",
+      "report_id": "fdf0e4d8073c0453233aef0aa77316fd167151268f6e84a889d8c1fa72834e52",
+      "generation_seconds": 12.217,
+      "model_calls": 1,
+      "first": {
+        "structure": "pass",
+        "release": "pass",
+        "semantic_result": "pass",
+        "response_sha256": "ddb437d94af6ced4e18f36c6ebfb7abfb364d9fad8c446f020474cf9f4e7e0cb",
+        "published": true
+      },
+      "repair": null,
+      "final_semantic_result": "pass",
+      "personal_references_checked": 16,
+      "personal_references_matched": 16,
+      "body_selection": {"choice": "H1", "metric": "previous_main_sleep", "paired_changes": 5, "supporting_changes": 1, "contrary_changes": 1, "verified_correct": true},
+      "latest_observation": {"reference": "P24", "date": "2026-11-25", "value": 8, "role": "latest_observation_baseline"},
+      "original_order_reference": {"reference": "P17", "date": "2026-11-16", "value": 12, "exercise_position": 2, "role": "condition_reference_not_required_repetition_target"},
+      "verified": ["Declining is limited to the incline press and the matching later-order 9-to-8 records; the report does not label the whole muscle as declining.", "Recent evidence names the principal incline-press record, rather than only the unchanged bench.", "The planned original-order observation is conditional on day state and the plan; changing order is recorded and not treated as causal proof.", "The latest 8 and older original-order 12 have separate declared purposes.", "Body statements preserve action labels, and the fly's unchanged 12 is not misattributed to the incline press."]
+    },
+    {
+      "case": "M08-1",
+      "input_directory": ".local/monthly-report-v3/diagnostic-03/M08-1",
+      "report_id": "f1078be82083036f1279ad5ea5e529eb01c22e0814a98652d440609f0c2c60e0",
+      "generation_seconds": 25.781,
+      "model_calls": 2,
+      "first": {
+        "structure": "pass",
+        "release": "rejected",
+        "semantic_result": "fail",
+        "response_sha256": "966d1273a2b47e73058c88b3a570ea4d9e980da8d9f35950df2cdd33a4d6c498",
+        "reason": "As in M01, a whole-month mixed comparison was paired with an unqualified declining target_tasks direction. It was rejected before publication.",
+        "published": false
+      },
+      "repair": {
+        "number": 1,
+        "response_sha256": "9547baf12c1c85a5178424eb571fd6fcc0e2d155c17c82e35c2a795cf938e188",
+        "release": "pass",
+        "semantic_result": "pass",
+        "change": "The overall direction is corrected to indeterminate while the observed press reversal and non-sleep body selection are retained."
+      },
+      "final_semantic_result": "pass",
+      "personal_references_checked": 22,
+      "personal_references_matched": 22,
+      "body_selection": {"choice": "H1", "metric": "resting_heart_rate_bpm", "paired_changes": 5, "supporting_changes": 2, "contrary_changes": 1, "verified_correct": true},
+      "verified": ["The two RHR increases with decreases and the contrary increase in both RHR and repetitions are retained.", "Day-state and overall-arrangement attention is conditional and does not become a causal recovery diagnosis or numerical prescription.", "Press facts and the latest 8-repetition action/update baselines match the fixture."]
+    },
+    {
+      "case": "M09-1",
+      "input_directory": ".local/monthly-report-v3/diagnostic-03/M09-1",
+      "report_id": "cfdd1fbf67291a7ccd7594ac492cea6ae9389cc09a7547037d8f3341e576fd65",
+      "generation_seconds": 12.286,
+      "model_calls": 1,
+      "first": {
+        "structure": "pass",
+        "release": "pass",
+        "semantic_result": "pass",
+        "response_sha256": "85f7a0d1499f72fc022f8b7779745fde96585a74831f18830c1dfd4f25def251",
+        "published": true
+      },
+      "repair": null,
+      "final_semantic_result": "pass",
+      "personal_references_checked": 24,
+      "personal_references_matched": 24,
+      "body_selection": {"choice": "H1", "metric": "resting_heart_rate_bpm", "paired_changes": 5, "supporting_changes": 0, "contrary_changes": 3, "verified_correct": true},
+      "verified": ["The RHR increase accompanies more repetitions, and both decreases have unchanged RHR, correctly limiting that explanation.", "The follow-up attention shifts to execution conditions and day state, with both press actions retained.", "The final support/weaken/equal branches consistently compare with the latest 8 and preserve historical facts."]
+    }
+  ],
+  "formal_recommendation": {
+    "model_output_semantics_ready_for_preregistered_18_request_matrix": true,
+    "does_not_prove_final_acceptance": true,
+    "first_response_stability_not_proven": true,
+    "separate_software_issue_to_resolve_before_final_freeze": "The independent observation-history helper currently lacks report-publication visibility checks for pretraining cases. This is separate from the four diagnostic model outputs, each generated without a prior report."
+  },
+  "limits": ["This is a four-case development diagnostic, not the final 18-request batch.", "Two repaired outputs are not first-response successes.", "Model-assisted review is not a human or professional training review.", "The frozen diagnostic-02 failures remain failures and are not rewritten by this subsequent pass."]
+}

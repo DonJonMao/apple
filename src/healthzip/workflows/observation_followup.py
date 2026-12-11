@@ -46,6 +46,8 @@ def _compatible(index, case):
     return bool(index.get("action_count") and index.get("target_id") == case["target_id"] and when
                 and instant(when) < instant(case["scope"]["cutoff_time"])
                 and (not index.get("available_at") or instant(index["available_at"]) <= instant(case["scope"]["cutoff_time"]))
+                and (case["scope"]["kind"] != "pretraining" or not index.get("report_created_at")
+                     or instant(index["report_created_at"]) <= instant(case["scope"]["cutoff_time"]))
                 and index.get("timezone") == case["scope"].get("timezone")
                 and index.get("outcomes") == sorted(case.get("outcomes") or ())
                 and index.get("goal_domains") == [list(item) for item in _goal_domains(case.get("attribution"))]
@@ -94,7 +96,7 @@ def _legacy_report_indexes(repo, identity, *, user_id="local"):
 
 
 def _report_candidates(repo, *, user_id="local"):
-    cursor = repo.conn.execute("SELECT report_id,json_extract(payload_json,'$.observation_index') AS observation_index "
+    cursor = repo.conn.execute("SELECT report_id,created_at,json_extract(payload_json,'$.observation_index') AS observation_index "
         "FROM joint_period_report WHERE user_id=? AND json_valid(payload_json) "
         "AND json_extract(payload_json,'$.period') IN ('week','month') ORDER BY rowid DESC", (user_id,))
     while batch := cursor.fetchmany(_PAGE_SIZE):
@@ -103,7 +105,9 @@ def _report_candidates(repo, *, user_id="local"):
             entries = (index["entries"] if index and index.get("version") == INDEX_VERSION else
                        _legacy_report_indexes(repo, row["report_id"], user_id=user_id))
             for entry in entries:
-                yield row["report_id"], entry
+                # Evidence can predate publication. Only a retrospective report
+                # may use an observation that had not yet been signed at cutoff.
+                yield row["report_id"], {**entry, "report_created_at": row["created_at"]}
 
 
 def _session_candidates(repo, cases, *, user_id="local"):

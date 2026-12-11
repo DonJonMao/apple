@@ -13,7 +13,7 @@ from healthzip.ai.consent import ConsentGrant
 from healthzip.analytics.cache import cached
 from healthzip.science.contracts import canonical_hash, instant
 
-VERSION = "muscle-judgment-issuance-3"
+VERSION = "muscle-judgment-issuance-4"
 _ISSUANCE_LOCK = Lock()
 _PENDING_ISSUANCE = {}
 
@@ -372,7 +372,7 @@ def run_muscle_judgments(repo, cases, *, request, knowledge_root, still_current,
                     comparison_receipt, comparison = boundaries[target], None
                 enriched = {**case, "prior": comparison, "prior_comparison": comparison_receipt}
                 receipts = [{key: value for key, value in entry.items() if key != "text"} for entry in sources]
-                scope = [VERSION, user_id, request.identity(), comparison_scope, case["target_id"], cutoff,
+                scope = [VERSION, case.get("version"), user_id, request.identity(), comparison_scope, case["target_id"], cutoff,
                          case.get("evidence_digest") or canonical_hash(case), case["scope"], case.get("attribution"),
                          case.get("plan"), case.get("body"), case.get("candidates"), receipts,
                          comparison_receipt if prior else None, comparison, changed, removed]

@@ -4,6 +4,7 @@ from __future__ import annotations
 import hashlib
 import json
 import threading
+from datetime import datetime, timezone
 from pathlib import Path
 from time import perf_counter
 from urllib.parse import urlsplit
@@ -76,20 +77,22 @@ def install(path: Path, *, paired=False, reorder_records=False):
     def traced(endpoint, config, payload, timeout):
         if urlsplit(endpoint).hostname not in {"127.0.0.1", "localhost", "::1"}:
             raise ValueError("Synthetic browser tracing only permits loopback inference")
-        system, user = payload["messages"]
+        system, user = payload["messages"][:2]
         model_input = user["content"]
         packet = json.loads(model_input)
         case = packet["case"]
         if reorder_records:
             case["records"] = dict(reversed(list(case["records"].items())))
             model_input = json.dumps(packet, ensure_ascii=False, allow_nan=False, separators=(",", ":"))
-            payload = {**payload, "messages": [system, {**user, "content": model_input}]}
+            payload = {**payload, "messages": [system, {**user, "content": model_input}, *payload["messages"][2:]]}
         wire = json.dumps(payload, ensure_ascii=False, allow_nan=False, separators=(",", ":")).encode()
         receipt = {"entry": case["entry"], "target": case["target"], "model": payload["model"],
                    "temperature": payload["temperature"], "timeout": timeout,
                    "wire_sha256": hashlib.sha256(wire).hexdigest(),
                    "system_sha256": hashlib.sha256(payload["messages"][0]["content"].encode()).hexdigest(),
-                   "request_sha256": hashlib.sha256(model_input.encode()).hexdigest()}
+                   "request_sha256": hashlib.sha256(model_input.encode()).hexdigest(),
+                   "kind":"repair" if len(payload["messages"]) > 2 else "first",
+                   "started_at":datetime.now(timezone.utc).isoformat()}
         if paired:
             receipt["paired_manifest"] = _paired_manifest(payload, packet)
         started = perf_counter()
@@ -98,15 +101,21 @@ def install(path: Path, *, paired=False, reorder_records=False):
                                                          b"J07", b"2026-11-", b"2026-12-")):
                 raise ValueError("Synthetic fixture identifiers or local paths escaped the wire boundary")
             reply = send(endpoint, config, payload, timeout)
-            receipt["response_text"] = reply
-            receipt["response_chars"] = len(reply)
-            receipt["response_sha256"] = hashlib.sha256(reply.encode()).hexdigest()
+            content = reply.content if isinstance(reply, muscle_judgment._Completion) else reply
+            text = content if isinstance(content, str) else json.dumps(content, ensure_ascii=False, allow_nan=False)
+            receipt["response_text"] = text
+            receipt["response_chars"] = len(text)
+            receipt["response_sha256"] = hashlib.sha256(text.encode()).hexdigest()
+            if isinstance(reply, muscle_judgment._Completion):
+                receipt["finish_reason"] = reply.finish_reason
+                receipt["usage"] = reply.usage
             return reply
         except Exception as error:
             receipt["error_type"] = type(error).__name__
             raise
         finally:
             receipt["seconds"] = round(perf_counter() - started, 3)
+            receipt["finished_at"] = datetime.now(timezone.utc).isoformat()
             with lock, path.open("a", encoding="utf-8") as stream:
                 stream.write(json.dumps(receipt, ensure_ascii=False) + "\n")
 

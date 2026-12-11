@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import json
 import os
 import re
 import shutil
@@ -27,8 +28,9 @@ from strength_workbench_browser_check import isolated_app  # noqa: E402
 
 from healthzip.db.repository import Repository  # noqa: E402
 from healthzip.workflows.period_report import load_report  # noqa: E402
-from healthzip.workflows.report_objects import read_multi_period  # noqa: E402
+from healthzip.workflows.report_objects import read_multi_period, read_muscle_judgment  # noqa: E402
 from tests.monthly_report_v3_fixture import CUTOFF  # noqa: E402
+from tests.muscle_judgment_fixture import CHEST  # noqa: E402
 
 CHROMIUM = Path("/home/sn_maozhifang/.cache/ms-playwright/chromium_headless_shell-1255/chrome-headless-shell-linux-arm64/chrome-headless-shell")
 
@@ -184,18 +186,69 @@ def check_trajectory(page, database, identity):
             "original_refs": sorted(actual_refs), "record_count": references.count()}
 
 
+def check_model_reading(page, database, identity):
+    from healthzip.ui.muscle_judgment import _visible_record
+    from healthzip.workflows.muscle_judgment_reading import step_reading
+
+    with closing(Repository(database)) as repo:
+        report = load_report(repo, identity)
+        judgment = read_muscle_judgment(repo, report, CHEST)
+    assert judgment["status"] == "completed", "Only a released real-model result can satisfy model-page verification"
+    page.get_by_text("综合解释与依据", exact=True).click()
+    expect(page.get_by_role("heading", name="部位表现研判", exact=True)).to_be_visible()
+    settled(page)
+    text = page.get_by_test_id("stMain").inner_text()
+    assert judgment["summary"]["text"] in text
+    body = judgment.get("body_explanation")
+    assert body and body["text"] in text
+    step = step_reading(judgment["next_step"])
+    assert step["exercise"] in text and step["condition"] in text
+    page.get_by_role("button", name="读取研判依据", exact=True).click()
+    settled(page)
+    baseline = step.get("baseline_record_ref")
+    baseline_result = None
+    if baseline is not None:
+        original = judgment["personal_refs"][baseline]
+        label = _visible_record(original)
+        expect(page.get_by_text(label, exact=True).first).to_be_visible()
+        baseline_result = {"ref": baseline, "id": original["id"], "date": original["date"],
+                           "revision": original.get("revision"), "visible_label": label}
+    return {"status": judgment["status"], "body_text": body["text"], "summary_text": judgment["summary"]["text"],
+            "action_exercise": step["exercise"], "action_condition": step["condition"],
+            "baseline": baseline_result, "read_only_frozen_model": True}
+
+
 def functional(args):
     result = {"synthetic_only": True, "model_calls": 0, "source_tree_sha256": source_tree_digest(), "views": []}
+    if args.existing_root:
+        source_manifest = json.loads((args.existing_root / "manifest.json").read_text())
+        assert source_manifest["synthetic_only"]
+        result["source_run_mode"] = source_manifest["mode"]
     with sync_playwright() as playwright:
         browser = browser_launch(playwright)
         result["chromium_version"] = browser.version
         for case in args.cases:
             case_folder = args.output / case
-            receipt = generate_case(case_folder, case, 1, None, None)
+            if args.existing_root:
+                source = args.existing_root / f"{case}-1"
+                receipt = json.loads((source / "receipt.json").read_text())
+                assert receipt["synthetic_only"] and receipt["model_released"]
+                case_folder.mkdir()
+                write_json(case_folder / "source-receipt.json", receipt)
+            else:
+                receipt = generate_case(case_folder, case, 1, None, None)
+                source = case_folder
             work = case_folder / "workspace"
             work.mkdir()
             database = work / ".local/healthzip.sqlite3"
-            copy_database(case_folder / "synthetic.sqlite3", database)
+            copy_database(source / "synthetic.sqlite3", database)
+            if args.existing_root and (source / "knowledge").is_dir():
+                knowledge = work / ".local/knowledge"
+                knowledge.mkdir()
+                for filename in ("sources.sqlite3", "theories.sqlite3"):
+                    copy_database(source / "knowledge" / filename, knowledge / filename)
+                if (source / "knowledge/blobs").exists():
+                    shutil.copytree(source / "knowledge/blobs", knowledge / "blobs")
             script = wrapper(work, cutoff=CUTOFF)
             with isolated_app(ROOT, work, script=script) as base:
                 for width in (1440, 390):
@@ -219,6 +272,10 @@ def functional(args):
                     expect(page.get_by_test_id("stDataFrame")).to_have_count(1)
                     view["key_table_rows_expected"] = len(summary["records"])
                     page.screenshot(path=str(prefix) + "-key-records.png")
+                    if args.existing_root:
+                        view["model_reading"] = check_model_reading(page, database, identity)
+                        page.get_by_role("heading", name="部位表现研判", exact=True).scroll_into_view_if_needed()
+                        page.screenshot(path=str(prefix) + "-model-explanation.png")
                     view["full_trajectory"] = check_trajectory(page, database, identity)
                     page.screenshot(path=str(prefix) + "-trajectory.png")
                     view["read_only_ledger_before"] = before
@@ -228,7 +285,7 @@ def functional(args):
                     result["views"].append(view)
                     write_json(args.output / "browser.json", result)
                     context.close()
-                if case == "M01":
+                if case == "M01" and not args.existing_root:
                     context, page, errors = connect_page(browser, base)
                     page.goto(base + "/?workspace=review&report_mode=month&report_month=2026-11")
                     generate = page.get_by_role("button", name="生成 2026-11 月报", exact=True)
@@ -270,6 +327,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--cases", nargs="+", default=["M01", "M04", "M06", "M07", "M08"])
+    parser.add_argument("--existing-root", type=Path,
+                        help="Read released synthetic model reports from an existing run; never generate another model result")
     args = parser.parse_args()
     args.output = args.output.resolve()
     args.output.mkdir(parents=True, exist_ok=False)
