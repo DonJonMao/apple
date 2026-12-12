@@ -33,7 +33,7 @@ def _fact(repo, report, exercise=BENCH):
 
 @pytest.mark.parametrize("case,expected", [
     ("W03", "较上周同期高"), ("W04", "分化"), ("W05", "移到绳索夹胸之后"), ("W06", "背阔肌"),
-    ("W07", "上次关注"), ("W08", "上次关注"), ("W09", "尚无工作组实绩"), ("W10", "先作起点"),
+    ("W07", "历史"), ("W08", "历史"), ("W09", "尚无工作组实绩"), ("W10", "先作起点"),
     ("W11", "68→70 bpm"), ("W12", "先记一项"), ("flat", "60→60 bpm"), ("body", "睡眠"),
     ("load", "65 kg→合计外重60 kg")])
 def test_public_weekly_writer(tmp_path, case, expected):
@@ -46,7 +46,11 @@ def test_public_weekly_writer(tmp_path, case, expected):
         assert not any(word in str(brief) for word in ("本月", "月初", "返回月报"))
         if case in ("W07", "W08", "W09", "body"):
             assert s["coverage"]["recorded_work_sets"] == 0 and "下降" not in str(brief)
-            assert ("上次关注" in brief["finding"]) == (case in {"W07", "W08"})
+            assert "上次关注" not in brief["finding"]
+            if case in {"W07", "W08"}:
+                assert all(word in brief["finding"] for word in ("历史", "平板", "上斜", "夹胸"))
+                assert any("上斜" in p["exercise"] for p in s["records"])
+                assert any(e["refs"] for e in s["evidence"])
         if case in ("W04", "W05"):
             assert "上斜" in brief["action"]
             assert s["actions"][0]["exercise_id"] == INCLINE
@@ -145,7 +149,8 @@ def test_historical_week_and_month_end_plan_do_not_move_cutoff_or_original(tmp_p
         s = _full(repo, r)
         assert all(p["date"] <= "2026-11-22" for p in s["records"])
         assert s["coverage"]["recorded_work_sets"] == 6
-        assert "今天的计划" in s["brief"]["action"] and "12→10" in s["brief"]["finding"]
+        assert "11 月 30 日" in s["brief"]["action"] and "12→10" in s["brief"]["finding"]
+        assert "今天" not in s["brief"]["action"]
         assert issue(repo, data["analysis"], **opts)["report_id"] == r["report_id"]
         with pytest.raises(ValueError):
             issue(repo, data["analysis"], **dict(opts, week_start="2026-11-23"))

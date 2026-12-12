@@ -1,0 +1,29 @@
+FFFFF                                                                    [100%]
+=================================== FAILURES ===================================
+_ test_ordinary_records_use_same_work_positions_without_certifying_a_protocol[ordinary] _
+$ROOT/tests/integration/test_pretraining_reading_419.py:185: in test_ordinary_records_use_same_work_positions_without_certifying_a_protocol
+    assert "12、10、8 次" in text and "60 kg" in text and "休息" in text
+E   AssertionError: assert ('12、10、8 次' in '杠铃平板卧推｜暂不可比 近 30 天，合计外重60 kg，第 1 组 12、10、8 次，尚未确认执行条件一致。 杠铃平板卧推，先核对疲劳、不适和热身反应。核对顺序与前序完成量，按新条件另记起点。  ' and '60 kg' in '杠铃平板卧推｜暂不可比 近 30 天，合计外重60 kg，第 1 组 12、10、8 次，尚未确认执行条件一致。 杠铃平板卧推，先核对疲劳、不适和热身反应。核对顺序与前序完成量，按新条件另记起点。  ' and '休息' in '杠铃平板卧推｜暂不可比 近 30 天，合计外重60 kg，第 1 组 12、10、8 次，尚未确认执行条件一致。 杠铃平板卧推，先核对疲劳、不适和热身反应。核对顺序与前序完成量，按新条件另记起点。  ')
+_ test_ordinary_records_use_same_work_positions_without_certifying_a_protocol[no_protocol] _
+$ROOT/tests/integration/test_pretraining_reading_419.py:185: in test_ordinary_records_use_same_work_positions_without_certifying_a_protocol
+    assert "12、10、8 次" in text and "60 kg" in text and "休息" in text
+E   AssertionError: assert ('12、10、8 次' in '杠铃平板卧推｜暂不可比 近 30 天，合计外重60 kg，第 1 组 12、10、8 次，尚未确认执行条件一致。 杠铃平板卧推，先核对疲劳、不适和热身反应。核对顺序与前序完成量，按新条件另记起点。  ' and '60 kg' in '杠铃平板卧推｜暂不可比 近 30 天，合计外重60 kg，第 1 组 12、10、8 次，尚未确认执行条件一致。 杠铃平板卧推，先核对疲劳、不适和热身反应。核对顺序与前序完成量，按新条件另记起点。  ' and '休息' in '杠铃平板卧推｜暂不可比 近 30 天，合计外重60 kg，第 1 组 12、10、8 次，尚未确认执行条件一致。 杠铃平板卧推，先核对疲劳、不适和热身反应。核对顺序与前序完成量，按新条件另记起点。  ')
+_ test_ordinary_records_use_same_work_positions_without_certifying_a_protocol[warmup] _
+$ROOT/tests/integration/test_pretraining_reading_419.py:185: in test_ordinary_records_use_same_work_positions_without_certifying_a_protocol
+    assert "12、10、8 次" in text and "60 kg" in text and "休息" in text
+E   AssertionError: assert ('12、10、8 次' in '杠铃平板卧推｜暂不可比 近 30 天，合计外重60 kg，第 1 组 12、10、8 次，尚未确认执行条件一致。 杠铃平板卧推，先核对疲劳、不适和热身反应。核对顺序与前序完成量，按新条件另记起点。  ' and '60 kg' in '杠铃平板卧推｜暂不可比 近 30 天，合计外重60 kg，第 1 组 12、10、8 次，尚未确认执行条件一致。 杠铃平板卧推，先核对疲劳、不适和热身反应。核对顺序与前序完成量，按新条件另记起点。  ' and '休息' in '杠铃平板卧推｜暂不可比 近 30 天，合计外重60 kg，第 1 组 12、10、8 次，尚未确认执行条件一致。 杠铃平板卧推，先核对疲劳、不适和热身反应。核对顺序与前序完成量，按新条件另记起点。  ')
+_ test_ordinary_records_use_same_work_positions_without_certifying_a_protocol[new_load] _
+$ROOT/tests/integration/test_pretraining_reading_419.py:185: in test_ordinary_records_use_same_work_positions_without_certifying_a_protocol
+    assert "12、10、8 次" in text and "60 kg" in text and "休息" in text
+E   AssertionError: assert ('12、10、8 次' in '杠铃平板卧推｜暂不可比 近 30 天，合计外重60 kg，第 1 组 12、10、8 次，尚未确认执行条件一致。 杠铃平板卧推，先核对疲劳、不适和热身反应。核对顺序与前序完成量，按新条件另记起点。  ' and '60 kg' in '杠铃平板卧推｜暂不可比 近 30 天，合计外重60 kg，第 1 组 12、10、8 次，尚未确认执行条件一致。 杠铃平板卧推，先核对疲劳、不适和热身反应。核对顺序与前序完成量，按新条件另记起点。  ' and '休息' in '杠铃平板卧推｜暂不可比 近 30 天，合计外重60 kg，第 1 组 12、10、8 次，尚未确认执行条件一致。 杠铃平板卧推，先核对疲劳、不适和热身反应。核对顺序与前序完成量，按新条件另记起点。  ')
+__________ test_repeated_refresh_cannot_resubmit_optional_explanation __________
+tests/integration/test_pretraining_reading_419.py:219: in test_repeated_refresh_cannot_resubmit_optional_explanation
+    assert new_explanation is None and result["review"] == original["review"]
+E   AssertionError: assert (_PendingExplanation(session_id=7, request_event_id='f08b1617cc06fc665985ced74165663413a80dfd1674460ea4ad523f68e37ff5',...g/apple/.local/hz419/tmp/pytest-of-sn_maozhifang/pytest-12/test_repeated_refresh_cannot_r0/knowledge', context_id=None) is None)
+=========================== short test summary info ============================
+FAILED tests/integration/test_pretraining_reading_419.py::test_ordinary_records_use_same_work_positions_without_certifying_a_protocol[ordinary]
+FAILED tests/integration/test_pretraining_reading_419.py::test_ordinary_records_use_same_work_positions_without_certifying_a_protocol[no_protocol]
+FAILED tests/integration/test_pretraining_reading_419.py::test_ordinary_records_use_same_work_positions_without_certifying_a_protocol[warmup]
+FAILED tests/integration/test_pretraining_reading_419.py::test_ordinary_records_use_same_work_positions_without_certifying_a_protocol[new_load]
+FAILED tests/integration/test_pretraining_reading_419.py::test_repeated_refresh_cannot_resubmit_optional_explanation
+5 failed, 29 deselected in 3.09s

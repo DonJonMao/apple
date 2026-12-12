@@ -188,7 +188,10 @@ def _start_session_review(repo, command, state, session, review, *, refresh):
         state["session_review_job_public"] = {"session_id": session["id"], "status": "error", "message": message}
         return {**ack, "status": "error", "message": message}
     state.pop("session_explanation_job", None)
-    state.pop("session_explanation", None)
+    # Retain an already completed attachment on a no-change refresh. Its
+    # grant, exact review ID and signed hash are rechecked on every render.
+    if review.get("status") != "ready" or not refresh:
+        state.pop("session_explanation", None)
     state["session_review_job"] = {"session_id": session["id"], "request_id": identity,
                                    "future": future, "started": time.monotonic()}
     state["session_review_job_public"] = {"session_id": session["id"], "status": "running"}
@@ -429,12 +432,16 @@ def _pre_state(repo):
             st.success("已保存。")
 
 
-def _target_attribution_editor(svc, row):
+def _target_attribution_editor(svc, row, *, confirmation_only=False):
     from healthzip.training.ontology import muscle_target_registry
     from healthzip.training.target_attribution import target_attribution_options
 
     current = target_attribution_options(svc, row)
-    if not current or not current["target_ids"]:
+    if not current:
+        return
+    initial = not current["target_ids"]
+    if confirmation_only and not initial:
+        st.caption("此组已有部位归属。重新签发后可核对，旧报告保持原样。")
         return
     registry = muscle_target_registry()
     labels = {item["target_id"]: item["label_zh"]
@@ -443,29 +450,35 @@ def _target_attribution_editor(svc, row):
     if not remaining:
         return
     key = f"target_attribution_{row['set_uuid']}_{row['revision']}_{current['revision']}"
-    with st.expander("部位研判归属更正"):
-        st.caption("更正自保存时生效，供后续部位研判取证。")
+    with st.container() if confirmation_only else st.expander("确认部位（可选）" if initial else "部位研判归属更正"):
+        st.caption("只为这一个工作组确认训练目标，供之后的报告使用。不填也可继续记录和复盘。"
+                   if initial else "更正自保存时生效，供后续部位研判取证。")
         if current.get("recorded_at"):
             st.caption(f"最近更正 {current['recorded_at']}")
         with st.form(key):
-            previous = st.selectbox("原目标部位", current["target_ids"], format_func=lambda target: labels.get(target, target))
-            replacement = st.selectbox("更正为", [None, *remaining],
+            if not initial:
+                previous = st.selectbox("原目标部位", current["target_ids"], format_func=lambda target: labels.get(target, target))
+            replacement = st.selectbox("本组训练目标" if initial else "更正为", [None, *remaining],
                                        format_func=lambda target: labels.get(target, "请选择目标部位"))
-            if not st.form_submit_button("保存部位归属更正"):
+            if not st.form_submit_button("确认本组部位" if initial else "保存部位归属更正"):
                 return
             if replacement is None:
-                st.error("请选择更正后的目标部位")
+                st.error("请选择本组训练目标" if initial else "请选择更正后的目标部位")
                 return
             try:
-                receipt = svc.correct_set_target_attribution(row["set_uuid"], previous, replacement,
-                    base_revision=row["revision"], attribution_revision=current["revision"], event_id=str(uuid4()))
+                options = dict(base_revision=row["revision"], attribution_revision=current["revision"], event_id=str(uuid4()))
+                if initial:
+                    receipt = svc.confirm_set_target_attribution(row["set_uuid"], replacement, **options)
+                else:
+                    receipt = svc.correct_set_target_attribution(row["set_uuid"], previous, replacement, **options)
             except ValueError as exc:
                 st.error(str(exc))
                 return
             if receipt["status"] != "saved":
                 st.error("归属已经变化，请重新打开本组核对")
                 return
-            st.session_state["training_notice"] = "已保存部位归属更正"
+            if not confirmation_only:
+                st.session_state["training_notice"] = "已确认本组部位" if initial else "已保存部位归属更正"
             st.rerun()
 
 

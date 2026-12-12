@@ -91,13 +91,7 @@ def target_reading(facts):
     for group in groups.values():
         first = group[0]
         subject = first["order_note"] if first in order else _names(group)
-        if first in order and first["in_period"]["tail"]:
-            run = first["in_period"]["tail"]
-            values = "、".join(f"{p['after']:g}" for p in run) if len(run) < 4 else f"{run[-1]['after']:g}"
-            unit = {"s": "秒", "m": "米", "repetitions": "次"}.get(first["unit"], "")
-            parts.append(f"{subject}，从 {run[0]['before']:g} {unit}回落到 {values} {unit}")
-        else:
-            parts.append(subject + " " + change_reading(first, short=True))
+        parts.append(subject + ("，" if first in order else " ") + change_reading(first, short=True))
     return "。".join(parts) + "。", ("order" if order else "divergent" if divergent else "conditions" if split else "")
 
 
@@ -200,7 +194,13 @@ def brief_reading(targets, actions, overall, facts, training):
             "body": "缺记录不能推断身体状态。" if empty else "保留各项实际记录，身体数据不能补足部位归属。",
             "action": "下次按原计划训练时，记录器械、负荷和实际完成量。" if empty else "先核对动作与训练部位的对应关系。",
             "update": "同条件下再有一场记录，就能开始核对变化。", "safety": ""}
-    if followups:
+    # Signing a week within this month can leave every baseline unchanged.
+    # Keep the monthly runs, and retain the individual pending states in details.
+    unchanged = bool(targets and followups) and all(
+        a["status"] == "awaiting_observation" and a["series_id"] in facts
+        and not any(a.get(k) for k in ("baseline_revision_change", "historical_additions", "interrupted", "followup"))
+        and not a["prior_observation"].get("retired_baseline") for a in followups)
+    if followups and not unchanged:
         finding = "上次关注的动作 · " + "".join(followup_reading(a) for a in followups)
         focus = "followup"
         body = "只更新有新证据的动作，单次表现不能确定恢复情况。"
@@ -232,9 +232,16 @@ def brief_reading(targets, actions, overall, facts, training):
         moving = falling or [f for f in relevant if _direction(f) == "rise"] or relevant
         focus, body = _body_priority(moving)
         focus = main["priority"] or focus
-        if focus == "order":
+        split = [f for f in falling if any(other["exercise_id"] == f["exercise_id"]
+                 and other["set_position"] != f["set_position"] and _direction(other) == "rise" for other in relevant)]
+        if split and focus not in {"order", "conditions", "divergent"}:
+            focus = "divergent"
+            body = "同一动作不同组位有升有降，不能用单次身体记录解释。"
+            action = f"先核对{_names(split)}的实际休息、前序完成量和动作执行。"
+            update = "同条件回升会削弱继续下降的判断。各组分别更新。"
+        elif focus == "order":
             body = "顺序和前序负担已变，身体记录不能把这两种影响分开。"
-            action = "计划允许时先按原顺序观察，记录实际顺序和当天感受。"
+            action = "计划允许时按原顺序对照。若沿用新位置，只和新位置比。记录实际顺序和当天感受。"
             update = "恢复原顺序后若回升，值得继续核对，但一次不能确定原因。"
         elif focus == "divergent":
             body = "同一部位的动作方向不同，不能用身体记录统一解释。"
@@ -261,14 +268,25 @@ def brief_reading(targets, actions, overall, facts, training):
                       "先核对动作执行，保持器械、负荷和顺序可比，记下实际休息和练前疲劳。")
             if falling:
                 action = f"下次看{_names(falling)}能否回升，不必追平高点。" + action
-            update = ("原条件下回升会削弱继续下降的判断。持平仅说明未再降，若再降先核对执行条件。"
-                      if falling else "下次同条件记录若改变，单独更新这一项。一次增加不代表长期改善。")
+            if falling:
+                update = "原条件下回升会削弱继续下降的判断。持平仅说明未再降，若再降先核对执行条件。"
+            elif any(_direction(f) == "rise" for f in relevant):
+                action = "下次看同条件下的增加能否保持，记录实际休息与努力程度。"
+                update = "能持续保持，再按当前计划核对进阶条件。只有一项回落就分开看。"
+            else:
+                update = "下次同条件记录若改变，单独更新这一项。"
             if len(falling) > 1:
                 update += "只回升一项就分开看。"
+    if unchanged:
+        finding += "上次关注的组还没有新实绩。"
     if actions and not any(a.get("plan_status") == "selected" for a in actions):
         statuses = {a.get("plan_status") for a in actions}
         if "conditions_changed" in statuses:
-            action = "计划条件已改，先核对新条件，再单独记录这次实绩。"
+            if focus == "order" and all(set(a.get("plan_condition_changes", ())) == {"exercise_position"}
+                                        for a in actions):
+                action = "计划顺序与末次不同。若恢复原顺序，只和原顺序记录对照。继续后置则单独看。"
+            else:
+                action = "计划条件已改，先核对新条件，再单独记录这次实绩。"
         elif statuses & {"not_scheduled", "group_not_scheduled"}:
             action = "本场未安排对应组，不额外加练，保留待观察。"
         elif focus != "conditions":

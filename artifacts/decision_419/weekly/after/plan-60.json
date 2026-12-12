@@ -1,0 +1,2315 @@
+{
+  "report_id": "09d06d54da8543d1ffabb58cd4ad93a4c660c207ef3e0b8496e9dac9b55bd7f9",
+  "created_at": "2026-11-30T09:16:00+00:00",
+  "version": "joint-period-report-4.19.0",
+  "report_window": {
+    "closure": "[start,end)",
+    "complete": true,
+    "end": "2026-11-30T00:00:00+08:00",
+    "observed_end": "2026-11-30T00:00:00+08:00",
+    "start": "2026-11-23T00:00:00+08:00",
+    "timezone": "Asia/Shanghai"
+  },
+  "cutoff_time": "2026-11-30T17:15:00+08:00",
+  "content_signature": "5abd429b1cc4e865d6d135ffe2664b1edcfe846da61194968345b9077b07cd59",
+  "input_snapshot": "4e8ce74bdd3ab6589795d9ff141e3f53367910ef3e3fb57667a89c08fc5684e4",
+  "report_plan": {
+    "actions": [
+      {
+        "applicability": "included_in_current_plan",
+        "condition": {
+          "comparability_status": "user_confirmed",
+          "condition_key": "f7d860c756a5c06e76e95366a179ab9e571110883fee5b0ddcc2dd5e28049910",
+          "definition_version": 1,
+          "equipment_instance_id": "synthetic-judgment-barbell",
+          "equipment_type": "barbell",
+          "exercise_id": "psa.ex.barbell_bench_press",
+          "load_basis": "external_total_kg",
+          "load_basis_confirmed": true,
+          "measurement_mode": "repetitions",
+          "missing_comparability_fields": [],
+          "reference_protocol": {
+            "effort_protocol": "self_reported_RIR",
+            "protocol_id": "standard",
+            "reference_policy_id": "first_work_set",
+            "rest_protocol": null,
+            "tempo": "controlled",
+            "version": "1"
+          },
+          "repetition_semantics": "simultaneous",
+          "rom_protocol": "full",
+          "settings": {
+            "bench_angle": 0,
+            "grip": "overhand"
+          },
+          "settings_confirmed": true,
+          "side": "both",
+          "user_id": "local"
+        },
+        "exercise": "杠铃平板卧推",
+        "exercise_id": "psa.ex.barbell_bench_press",
+        "has_explicit_targets": true,
+        "instance_id": "47445213-9405-5c5e-a054-47eecaefc593",
+        "position": 0,
+        "session_id": 9,
+        "session_revision": 1,
+        "target_version": "5829811c6c2c910995915fcada2cc0ac470391389f376c287d7d887659b31796",
+        "targets": {
+          "muscle_target_ids": [
+            "muscle.pectoralis_major"
+          ],
+          "outcome_selections": [
+            {
+              "domain_evidence_status": "not_yet_supported",
+              "domain_id": "local_muscular_endurance",
+              "effective_from": "2026-10-01T00:00:00+08:00",
+              "effective_to": null,
+              "numeric_advice_scope": null,
+              "priority": 1,
+              "registry_version": "outcome-domain-registry-1.0.0",
+              "revision": "1",
+              "target_source": "user_explicit"
+            }
+          ],
+          "sets": [
+            {
+              "load_basis": "external_total_kg",
+              "load_unit": "kg",
+              "load_value": 60.0,
+              "reps_max": 12,
+              "reps_min": 8
+            }
+          ]
+        },
+        "template_id": "v3-synthetic-chest-plan",
+        "template_version": 1,
+        "work_sets": [
+          {
+            "completion_state": "draft",
+            "revision": 1,
+            "set_number": 1,
+            "set_uuid": "0c5e6817-90fe-57ab-a7db-313103ae5599"
+          }
+        ]
+      },
+      {
+        "applicability": "included_in_current_plan",
+        "condition": {
+          "comparability_status": "user_confirmed",
+          "condition_key": "c2c3f3ad1f66311aac85057c304f58fffaada68bf3b0b63b00f27b24545b8cb0",
+          "definition_version": 1,
+          "equipment_instance_id": "synthetic-judgment-dumbbell",
+          "equipment_type": "dumbbell",
+          "exercise_id": "psa.ex.dumbbell_incline_press",
+          "load_basis": "per_dumbbell_kg",
+          "load_basis_confirmed": true,
+          "measurement_mode": "repetitions",
+          "missing_comparability_fields": [],
+          "reference_protocol": {
+            "effort_protocol": "self_reported_RIR",
+            "protocol_id": "standard",
+            "reference_policy_id": "first_work_set",
+            "rest_protocol": null,
+            "tempo": "controlled",
+            "version": "1"
+          },
+          "repetition_semantics": "simultaneous",
+          "rom_protocol": "full",
+          "settings": {
+            "bench_angle": 30,
+            "grip": "neutral"
+          },
+          "settings_confirmed": true,
+          "side": "both",
+          "user_id": "local"
+        },
+        "exercise": "上斜哑铃卧推",
+        "exercise_id": "psa.ex.dumbbell_incline_press",
+        "has_explicit_targets": true,
+        "instance_id": "39fe878f-095a-5ee9-a15b-41b359aa293c",
+        "position": 1,
+        "session_id": 9,
+        "session_revision": 1,
+        "target_version": "10dd4492c39bbf0ed6ec8e6c612e08a94d4f1d4a2bf4aa27c1a7b5f6a86f5be2",
+        "targets": {
+          "muscle_target_ids": [
+            "muscle.pectoralis_major"
+          ],
+          "outcome_selections": [
+            {
+              "domain_evidence_status": "not_yet_supported",
+              "domain_id": "local_muscular_endurance",
+              "effective_from": "2026-10-01T00:00:00+08:00",
+              "effective_to": null,
+              "numeric_advice_scope": null,
+              "registry_version": "outcome-domain-registry-1.0.0",
+              "revision": "1",
+              "target_source": "user_explicit"
+            }
+          ],
+          "sets": [
+            {
+              "load_basis": "per_dumbbell_kg",
+              "load_unit": "kg",
+              "load_value": 20.0,
+              "reps_max": 12,
+              "reps_min": 8
+            }
+          ]
+        },
+        "template_id": "v3-synthetic-chest-plan",
+        "template_version": 1,
+        "work_sets": [
+          {
+            "completion_state": "draft",
+            "revision": 1,
+            "set_number": 1,
+            "set_uuid": "4d191eb6-4e01-5b17-9c38-a208a4142dd0"
+          }
+        ]
+      },
+      {
+        "applicability": "included_in_current_plan",
+        "condition": {
+          "comparability_status": "user_confirmed",
+          "condition_key": "10be9b159033adfbaf6feed2e321971feb3b36d1a966745b90b435c021e81ad8",
+          "definition_version": 1,
+          "equipment_instance_id": "synthetic-judgment-cables",
+          "equipment_type": "cable",
+          "exercise_id": "psa.ex.cable_chest_fly",
+          "load_basis": "machine_setting",
+          "load_basis_confirmed": true,
+          "measurement_mode": "repetitions",
+          "missing_comparability_fields": [],
+          "reference_protocol": {
+            "effort_protocol": "self_reported_RIR",
+            "protocol_id": "standard",
+            "reference_policy_id": "first_work_set",
+            "rest_protocol": null,
+            "tempo": "controlled",
+            "version": "1"
+          },
+          "repetition_semantics": "simultaneous",
+          "rom_protocol": "full",
+          "settings": {
+            "bench_angle": 0,
+            "grip": "neutral"
+          },
+          "settings_confirmed": true,
+          "side": "both",
+          "user_id": "local"
+        },
+        "exercise": "绳索夹胸",
+        "exercise_id": "psa.ex.cable_chest_fly",
+        "has_explicit_targets": true,
+        "instance_id": "165919cf-7b07-5fd9-8c5d-100ed7afbd1e",
+        "position": 2,
+        "session_id": 9,
+        "session_revision": 1,
+        "target_version": "4c1a64f53e77cbceffd95a8106c0532c3fca4938ab5ba9e039a77aa8d8bfda90",
+        "targets": {
+          "muscle_target_ids": [
+            "muscle.pectoralis_major"
+          ],
+          "outcome_selections": [
+            {
+              "domain_evidence_status": "not_yet_supported",
+              "domain_id": "local_muscular_endurance",
+              "effective_from": "2026-10-01T00:00:00+08:00",
+              "effective_to": null,
+              "numeric_advice_scope": null,
+              "registry_version": "outcome-domain-registry-1.0.0",
+              "revision": "1",
+              "target_source": "user_explicit"
+            }
+          ],
+          "sets": [
+            {
+              "load_basis": "machine_setting",
+              "load_unit": "level",
+              "load_value": 4.0,
+              "reps_max": 12,
+              "reps_min": 8
+            }
+          ]
+        },
+        "template_id": "v3-synthetic-chest-plan",
+        "template_version": 1,
+        "work_sets": [
+          {
+            "completion_state": "draft",
+            "revision": 1,
+            "set_number": 1,
+            "set_uuid": "062e9fa6-dc70-57cc-bedc-5ca9821853ef"
+          }
+        ]
+      }
+    ],
+    "available_at": "2026-11-30T17:00:00+08:00",
+    "local_date": "2026-11-30",
+    "session_id": 9,
+    "started_at": "2026-11-30T17:00:00+08:00",
+    "status": "selected_unfinished_session",
+    "template_id": "v3-synthetic-chest-plan",
+    "template_version": 1
+  },
+  "observation_summary": {
+    "action_groups": [],
+    "actions": [
+      {
+        "baseline": {
+          "comparison_eligible": true,
+          "date": "2026-11-25",
+          "exercise_position": 0,
+          "id": "08ff60b4-f647-5fe0-9bf1-d3199176f721",
+          "occurred_at": "2026-11-25T18:03:40+08:00",
+          "prior_completed_work_sets": 0,
+          "rest_seconds": null,
+          "revision": 2,
+          "rir": 2.0,
+          "rir_interval": null,
+          "session_id": 8,
+          "unit": "repetitions",
+          "value": 8.0
+        },
+        "body_evidence": [
+          3
+        ],
+        "comparison_condition": {
+          "assistance_method": null,
+          "definition_version": 1,
+          "effective_bar_mass_kg": null,
+          "equipment_instance_id": "synthetic-judgment-barbell",
+          "equipment_type": "barbell",
+          "implement_count": null,
+          "load_basis": "external_total_kg",
+          "measurement_mode": "repetitions",
+          "protocol": {
+            "effort_protocol": "self_reported_RIR",
+            "protocol_id": "standard",
+            "reference_policy_id": "first_work_set",
+            "rest_protocol": null,
+            "tempo": "controlled",
+            "version": "1"
+          },
+          "repetition_semantics": "simultaneous",
+          "rom_protocol": "full",
+          "settings": {
+            "bench_angle": 0,
+            "grip": "overhand"
+          },
+          "side": "both",
+          "symmetric_loading": null,
+          "variant_id": null
+        },
+        "condition_key": "5c8edae3c9f9c61b6c409931f03fcd7ad0bc91016749d6e355aa73606c804613",
+        "conditions": [
+          "usual_state_and_no_discomfort",
+          "fatigue_or_unusual_warmup",
+          "discomfort",
+          "unknown_state",
+          "not_scheduled"
+        ],
+        "display_exercise": "杠铃平板卧推",
+        "exercise": "杠铃平板卧推",
+        "exercise_id": "psa.ex.barbell_bench_press",
+        "finding_refs": [
+          "08ff60b4-f647-5fe0-9bf1-d3199176f721"
+        ],
+        "id": "75257fedca4795bc0581d9790ea2e0749a29d365b854946a6308034872fe44b8",
+        "order_changed": false,
+        "plan": {
+          "applicability": "included_in_current_plan",
+          "condition": {
+            "comparability_status": "user_confirmed",
+            "condition_key": "f7d860c756a5c06e76e95366a179ab9e571110883fee5b0ddcc2dd5e28049910",
+            "definition_version": 1,
+            "equipment_instance_id": "synthetic-judgment-barbell",
+            "equipment_type": "barbell",
+            "exercise_id": "psa.ex.barbell_bench_press",
+            "load_basis": "external_total_kg",
+            "load_basis_confirmed": true,
+            "measurement_mode": "repetitions",
+            "missing_comparability_fields": [],
+            "reference_protocol": {
+              "effort_protocol": "self_reported_RIR",
+              "protocol_id": "standard",
+              "reference_policy_id": "first_work_set",
+              "rest_protocol": null,
+              "tempo": "controlled",
+              "version": "1"
+            },
+            "repetition_semantics": "simultaneous",
+            "rom_protocol": "full",
+            "settings": {
+              "bench_angle": 0,
+              "grip": "overhand"
+            },
+            "settings_confirmed": true,
+            "side": "both",
+            "user_id": "local"
+          },
+          "exercise": "杠铃平板卧推",
+          "exercise_id": "psa.ex.barbell_bench_press",
+          "has_explicit_targets": true,
+          "instance_id": "47445213-9405-5c5e-a054-47eecaefc593",
+          "position": 0,
+          "session_id": 9,
+          "session_revision": 1,
+          "target_version": "5829811c6c2c910995915fcada2cc0ac470391389f376c287d7d887659b31796",
+          "targets": {
+            "muscle_target_ids": [
+              "muscle.pectoralis_major"
+            ],
+            "outcome_selections": [
+              {
+                "domain_evidence_status": "not_yet_supported",
+                "domain_id": "local_muscular_endurance",
+                "effective_from": "2026-10-01T00:00:00+08:00",
+                "effective_to": null,
+                "numeric_advice_scope": null,
+                "priority": 1,
+                "registry_version": "outcome-domain-registry-1.0.0",
+                "revision": "1",
+                "target_source": "user_explicit"
+              }
+            ],
+            "sets": [
+              {
+                "load_basis": "external_total_kg",
+                "load_unit": "kg",
+                "load_value": 60.0,
+                "reps_max": 12,
+                "reps_min": 8
+              }
+            ]
+          },
+          "template_id": "v3-synthetic-chest-plan",
+          "template_version": 1,
+          "work_sets": [
+            {
+              "completion_state": "draft",
+              "revision": 1,
+              "set_number": 1,
+              "set_uuid": "0c5e6817-90fe-57ab-a7db-313103ae5599"
+            }
+          ]
+        },
+        "plan_condition_changes": [],
+        "plan_status": "selected",
+        "reading_version": 3,
+        "recorded_load": 60.0,
+        "recorded_load_unit": "kg",
+        "review_focus": "execution",
+        "series_id": "6e2a9f05594881708f6956758013a3e68a0ffe410cc0f9d4b7bb31bd474927b7",
+        "set_position": 1,
+        "status": "awaiting_observation",
+        "target_id": "muscle.pectoralis_major",
+        "updates": [
+          "rise",
+          "level_below_prior_high",
+          "fall",
+          "divergent",
+          "no_new_record",
+          "incompatible_conditions"
+        ]
+      },
+      {
+        "baseline": {
+          "comparison_eligible": true,
+          "date": "2026-11-25",
+          "exercise_position": 1,
+          "id": "7762b786-070d-56cd-be46-c0a4e6852c8e",
+          "occurred_at": "2026-11-25T18:08:40+08:00",
+          "prior_completed_work_sets": 1,
+          "rest_seconds": null,
+          "revision": 2,
+          "rir": 2.0,
+          "rir_interval": null,
+          "session_id": 8,
+          "unit": "repetitions",
+          "value": 8.0
+        },
+        "body_evidence": [
+          4
+        ],
+        "comparison_condition": {
+          "assistance_method": null,
+          "definition_version": 1,
+          "effective_bar_mass_kg": null,
+          "equipment_instance_id": "synthetic-judgment-dumbbell",
+          "equipment_type": "dumbbell",
+          "implement_count": null,
+          "load_basis": "per_dumbbell_kg",
+          "measurement_mode": "repetitions",
+          "protocol": {
+            "effort_protocol": "self_reported_RIR",
+            "protocol_id": "standard",
+            "reference_policy_id": "first_work_set",
+            "rest_protocol": null,
+            "tempo": "controlled",
+            "version": "1"
+          },
+          "repetition_semantics": "simultaneous",
+          "rom_protocol": "full",
+          "settings": {
+            "bench_angle": 30,
+            "grip": "neutral"
+          },
+          "side": "both",
+          "symmetric_loading": null,
+          "variant_id": null
+        },
+        "condition_key": "da57a5c7ee03cc265ef4c416c4e213e44e7e1afd96d4466fbf23d5ed65424b75",
+        "conditions": [
+          "usual_state_and_no_discomfort",
+          "fatigue_or_unusual_warmup",
+          "discomfort",
+          "unknown_state",
+          "not_scheduled"
+        ],
+        "display_exercise": "上斜哑铃卧推",
+        "exercise": "上斜哑铃卧推",
+        "exercise_id": "psa.ex.dumbbell_incline_press",
+        "finding_refs": [
+          "7762b786-070d-56cd-be46-c0a4e6852c8e"
+        ],
+        "id": "4664011ed1a547f2f8e8b777b069f16a842d617a5c0b40c01fb7851b23673e61",
+        "order_changed": false,
+        "plan": {
+          "applicability": "included_in_current_plan",
+          "condition": {
+            "comparability_status": "user_confirmed",
+            "condition_key": "c2c3f3ad1f66311aac85057c304f58fffaada68bf3b0b63b00f27b24545b8cb0",
+            "definition_version": 1,
+            "equipment_instance_id": "synthetic-judgment-dumbbell",
+            "equipment_type": "dumbbell",
+            "exercise_id": "psa.ex.dumbbell_incline_press",
+            "load_basis": "per_dumbbell_kg",
+            "load_basis_confirmed": true,
+            "measurement_mode": "repetitions",
+            "missing_comparability_fields": [],
+            "reference_protocol": {
+              "effort_protocol": "self_reported_RIR",
+              "protocol_id": "standard",
+              "reference_policy_id": "first_work_set",
+              "rest_protocol": null,
+              "tempo": "controlled",
+              "version": "1"
+            },
+            "repetition_semantics": "simultaneous",
+            "rom_protocol": "full",
+            "settings": {
+              "bench_angle": 30,
+              "grip": "neutral"
+            },
+            "settings_confirmed": true,
+            "side": "both",
+            "user_id": "local"
+          },
+          "exercise": "上斜哑铃卧推",
+          "exercise_id": "psa.ex.dumbbell_incline_press",
+          "has_explicit_targets": true,
+          "instance_id": "39fe878f-095a-5ee9-a15b-41b359aa293c",
+          "position": 1,
+          "session_id": 9,
+          "session_revision": 1,
+          "target_version": "10dd4492c39bbf0ed6ec8e6c612e08a94d4f1d4a2bf4aa27c1a7b5f6a86f5be2",
+          "targets": {
+            "muscle_target_ids": [
+              "muscle.pectoralis_major"
+            ],
+            "outcome_selections": [
+              {
+                "domain_evidence_status": "not_yet_supported",
+                "domain_id": "local_muscular_endurance",
+                "effective_from": "2026-10-01T00:00:00+08:00",
+                "effective_to": null,
+                "numeric_advice_scope": null,
+                "registry_version": "outcome-domain-registry-1.0.0",
+                "revision": "1",
+                "target_source": "user_explicit"
+              }
+            ],
+            "sets": [
+              {
+                "load_basis": "per_dumbbell_kg",
+                "load_unit": "kg",
+                "load_value": 20.0,
+                "reps_max": 12,
+                "reps_min": 8
+              }
+            ]
+          },
+          "template_id": "v3-synthetic-chest-plan",
+          "template_version": 1,
+          "work_sets": [
+            {
+              "completion_state": "draft",
+              "revision": 1,
+              "set_number": 1,
+              "set_uuid": "4d191eb6-4e01-5b17-9c38-a208a4142dd0"
+            }
+          ]
+        },
+        "plan_condition_changes": [],
+        "plan_status": "selected",
+        "reading_version": 3,
+        "recorded_load": 20.0,
+        "recorded_load_unit": "kg",
+        "review_focus": "missing",
+        "series_id": "6affe698d71163daa48719727996c01c925f384c0c3fe3648274c9d2df1c446d",
+        "set_position": 1,
+        "status": "awaiting_observation",
+        "target_id": "muscle.pectoralis_major",
+        "updates": [
+          "rise",
+          "level_below_prior_high",
+          "fall",
+          "divergent",
+          "no_new_record",
+          "incompatible_conditions"
+        ]
+      },
+      {
+        "baseline": {
+          "comparison_eligible": true,
+          "date": "2026-11-25",
+          "exercise_position": 2,
+          "id": "ceb00434-be89-5841-9583-9d014c59cb16",
+          "occurred_at": "2026-11-25T18:13:40+08:00",
+          "prior_completed_work_sets": 2,
+          "rest_seconds": null,
+          "revision": 2,
+          "rir": 2.0,
+          "rir_interval": null,
+          "session_id": 8,
+          "unit": "repetitions",
+          "value": 12.0
+        },
+        "body_evidence": [
+          5
+        ],
+        "comparison_condition": {
+          "assistance_method": null,
+          "definition_version": 1,
+          "effective_bar_mass_kg": null,
+          "equipment_instance_id": "synthetic-judgment-cables",
+          "equipment_type": "cable",
+          "implement_count": null,
+          "load_basis": "machine_setting",
+          "measurement_mode": "repetitions",
+          "protocol": {
+            "effort_protocol": "self_reported_RIR",
+            "protocol_id": "standard",
+            "reference_policy_id": "first_work_set",
+            "rest_protocol": null,
+            "tempo": "controlled",
+            "version": "1"
+          },
+          "repetition_semantics": "simultaneous",
+          "rom_protocol": "full",
+          "settings": {
+            "bench_angle": 0,
+            "grip": "neutral"
+          },
+          "side": "both",
+          "symmetric_loading": null,
+          "variant_id": null
+        },
+        "condition_key": "19a523515f0917b6f23df70ac04ef3ca2a192292c32e86e06b0bb0ecb00dc9c2",
+        "conditions": [
+          "usual_state_and_no_discomfort",
+          "fatigue_or_unusual_warmup",
+          "discomfort",
+          "unknown_state",
+          "not_scheduled"
+        ],
+        "display_exercise": "绳索夹胸",
+        "exercise": "绳索夹胸",
+        "exercise_id": "psa.ex.cable_chest_fly",
+        "finding_refs": [
+          "ceb00434-be89-5841-9583-9d014c59cb16"
+        ],
+        "id": "2215e6f5d2a1a40812c4411411558b91c424569e48b509c7643ced49a635d528",
+        "order_changed": false,
+        "plan": {
+          "applicability": "included_in_current_plan",
+          "condition": {
+            "comparability_status": "user_confirmed",
+            "condition_key": "10be9b159033adfbaf6feed2e321971feb3b36d1a966745b90b435c021e81ad8",
+            "definition_version": 1,
+            "equipment_instance_id": "synthetic-judgment-cables",
+            "equipment_type": "cable",
+            "exercise_id": "psa.ex.cable_chest_fly",
+            "load_basis": "machine_setting",
+            "load_basis_confirmed": true,
+            "measurement_mode": "repetitions",
+            "missing_comparability_fields": [],
+            "reference_protocol": {
+              "effort_protocol": "self_reported_RIR",
+              "protocol_id": "standard",
+              "reference_policy_id": "first_work_set",
+              "rest_protocol": null,
+              "tempo": "controlled",
+              "version": "1"
+            },
+            "repetition_semantics": "simultaneous",
+            "rom_protocol": "full",
+            "settings": {
+              "bench_angle": 0,
+              "grip": "neutral"
+            },
+            "settings_confirmed": true,
+            "side": "both",
+            "user_id": "local"
+          },
+          "exercise": "绳索夹胸",
+          "exercise_id": "psa.ex.cable_chest_fly",
+          "has_explicit_targets": true,
+          "instance_id": "165919cf-7b07-5fd9-8c5d-100ed7afbd1e",
+          "position": 2,
+          "session_id": 9,
+          "session_revision": 1,
+          "target_version": "4c1a64f53e77cbceffd95a8106c0532c3fca4938ab5ba9e039a77aa8d8bfda90",
+          "targets": {
+            "muscle_target_ids": [
+              "muscle.pectoralis_major"
+            ],
+            "outcome_selections": [
+              {
+                "domain_evidence_status": "not_yet_supported",
+                "domain_id": "local_muscular_endurance",
+                "effective_from": "2026-10-01T00:00:00+08:00",
+                "effective_to": null,
+                "numeric_advice_scope": null,
+                "registry_version": "outcome-domain-registry-1.0.0",
+                "revision": "1",
+                "target_source": "user_explicit"
+              }
+            ],
+            "sets": [
+              {
+                "load_basis": "machine_setting",
+                "load_unit": "level",
+                "load_value": 4.0,
+                "reps_max": 12,
+                "reps_min": 8
+              }
+            ]
+          },
+          "template_id": "v3-synthetic-chest-plan",
+          "template_version": 1,
+          "work_sets": [
+            {
+              "completion_state": "draft",
+              "revision": 1,
+              "set_number": 1,
+              "set_uuid": "062e9fa6-dc70-57cc-bedc-5ca9821853ef"
+            }
+          ]
+        },
+        "plan_condition_changes": [],
+        "plan_status": "selected",
+        "reading_version": 3,
+        "recorded_load": 4.0,
+        "recorded_load_unit": "level",
+        "review_focus": "missing",
+        "series_id": "a892ce6fbe2e78cd49f54a2b2d4f0459d73e5180b7579315ac1d6e5c96bca0ea",
+        "set_position": 1,
+        "status": "awaiting_observation",
+        "target_id": "muscle.pectoralis_major",
+        "updates": [
+          "rise",
+          "level_below_prior_high",
+          "fall",
+          "divergent",
+          "no_new_record",
+          "incompatible_conditions"
+        ]
+      }
+    ],
+    "body": [
+      "本周睡眠事件、时长与分期代表值 7.5 小时（v3 合成主睡眠手表）。",
+      "杠铃平板卧推第 1 个工作组、上斜哑铃卧推第 1 个工作组：2026-11-25 次数回落前主睡眠 450 分钟，未比前一场缩短。",
+      "杠铃平板卧推第 1 个工作组、上斜哑铃卧推第 1 个工作组：这些配对不支持直接将回落归因于前夜睡眠时长减少。",
+      "绳索夹胸第 1 个工作组：这些配对只描述睡眠时长与实际表现共同出现的情况，不足以确定个人因果或恢复状态。",
+      "身体与表现的共同变化不证明原因。睡眠质量、未测生活因素和实际努力仍可能影响解释。"
+    ],
+    "brief": {
+      "action": "签发时所选的 2026 年 11 月 30 日计划中，杠铃平板卧推、上斜哑铃卧推，先核对实际休息和动作执行，复核计划范围和前序完成量。",
+      "body": "11-21 和 11-25，练前主睡眠均为 7 小时 30 分钟，这次没有睡得更短。",
+      "finding": "胸大肌｜本周 1 场，无周内走势。21 日到 25 日，杠铃平板卧推（合计外重60 kg）、上斜哑铃卧推（每只20 kg） 10→8 次（均为第 1 组），比上次各少 2 次，从上周 16 日高点 12 次起跨周连续 2 次回落。本周中位数较上周同期各低 3 次。绳索夹胸持平（12 次）。",
+      "safety": "状态如常、无相关不适且热身正常才对照。有不适或明显疲劳先处理，不勉强复测。",
+      "update": "同条件回升会削弱继续回落的判断。仅一项回升就分开看。"
+    },
+    "brief_claims": [
+      {
+        "evidence": [
+          0,
+          1,
+          2
+        ],
+        "role": "finding",
+        "series_ids": [
+          "6e2a9f05594881708f6956758013a3e68a0ffe410cc0f9d4b7bb31bd474927b7",
+          "6affe698d71163daa48719727996c01c925f384c0c3fe3648274c9d2df1c446d",
+          "a892ce6fbe2e78cd49f54a2b2d4f0459d73e5180b7579315ac1d6e5c96bca0ea"
+        ],
+        "text": "本周 1 场，无周内走势。21 日到 25 日，"
+      },
+      {
+        "evidence": [
+          0,
+          1
+        ],
+        "role": "finding",
+        "series_ids": [
+          "6e2a9f05594881708f6956758013a3e68a0ffe410cc0f9d4b7bb31bd474927b7",
+          "6affe698d71163daa48719727996c01c925f384c0c3fe3648274c9d2df1c446d"
+        ],
+        "text": "杠铃平板卧推（合计外重60 kg）、上斜哑铃卧推（每只20 kg） 10→8 次（均为第 1 组），比上次各少 2 次，从上周 16 日高点 12 次起跨周连续 2 次回落。本周中位数较上周同期各低 3 次。"
+      },
+      {
+        "evidence": [
+          2
+        ],
+        "role": "finding",
+        "series_ids": [
+          "a892ce6fbe2e78cd49f54a2b2d4f0459d73e5180b7579315ac1d6e5c96bca0ea"
+        ],
+        "text": "绳索夹胸持平（12 次）。"
+      },
+      {
+        "evidence": [
+          3,
+          4
+        ],
+        "metric": "main_sleep_minutes",
+        "role": "body",
+        "series_ids": [
+          "6e2a9f05594881708f6956758013a3e68a0ffe410cc0f9d4b7bb31bd474927b7",
+          "6affe698d71163daa48719727996c01c925f384c0c3fe3648274c9d2df1c446d"
+        ],
+        "text": "11-21 和 11-25，练前主睡眠均为 7 小时 30 分钟，这次没有睡得更短。"
+      },
+      {
+        "evidence": [
+          6,
+          7
+        ],
+        "role": "action",
+        "series_ids": [
+          "6e2a9f05594881708f6956758013a3e68a0ffe410cc0f9d4b7bb31bd474927b7",
+          "6affe698d71163daa48719727996c01c925f384c0c3fe3648274c9d2df1c446d"
+        ],
+        "text": "签发时所选的 2026 年 11 月 30 日计划中，杠铃平板卧推、上斜哑铃卧推，先核对实际休息和动作执行，复核计划范围和前序完成量。"
+      }
+    ],
+    "brief_links": {
+      "action": [
+        6,
+        7
+      ],
+      "body": [
+        3,
+        4
+      ],
+      "finding": [
+        0,
+        1,
+        2
+      ]
+    },
+    "comparison_sleep_nights": 2,
+    "coverage": {
+      "distinct_main_sleep_nights": 1,
+      "recorded_work_sets": 3,
+      "sessions": 1
+    },
+    "evidence": [
+      {
+        "refs": [
+          "08ff60b4-f647-5fe0-9bf1-d3199176f721",
+          "3dc8bfe3-d44b-53ff-b552-db52f0c8a8d2",
+          "a4f5b0a5-fc29-5f2e-82a8-53fcc8f7f41c"
+        ],
+        "role": "finding",
+        "series_id": "6e2a9f05594881708f6956758013a3e68a0ffe410cc0f9d4b7bb31bd474927b7",
+        "target_id": "muscle.pectoralis_major",
+        "text": "杠铃平板卧推 · 合计外重60 kg · 原第 1 组。周内记录 25 日 8 次。周内只有一场，尚无周内走势。杠铃平板卧推 21 日到 25 日，10→8 次，比上次少 2 次，从上周 16 日高点 12 次起跨周连续 2 次回落。本周中位数较上周同期低 3 次。本周 [2026-11-23T00:00:00+08:00, 2026-11-30T00:00:00+08:00)，1 场可比，中位数 8 次。上周同期 [2026-11-16T00:00:00+08:00, 2026-11-23T00:00:00+08:00)，2 场可比，中位数 11 次。同期中位数相差 3 次。"
+      },
+      {
+        "refs": [
+          "7762b786-070d-56cd-be46-c0a4e6852c8e",
+          "572c1a1c-f14f-5200-ae59-8aa695ace065",
+          "5ea63741-ef69-5b57-bfaf-dc1a9f1a7e32"
+        ],
+        "role": "finding",
+        "series_id": "6affe698d71163daa48719727996c01c925f384c0c3fe3648274c9d2df1c446d",
+        "target_id": "muscle.pectoralis_major",
+        "text": "上斜哑铃卧推 · 每只20 kg · 原第 1 组。周内记录 25 日 8 次。周内只有一场，尚无周内走势。上斜哑铃卧推 21 日到 25 日，10→8 次，比上次少 2 次，从上周 16 日高点 12 次起跨周连续 2 次回落。本周中位数较上周同期低 3 次。本周 [2026-11-23T00:00:00+08:00, 2026-11-30T00:00:00+08:00)，1 场可比，中位数 8 次。上周同期 [2026-11-16T00:00:00+08:00, 2026-11-23T00:00:00+08:00)，2 场可比，中位数 11 次。同期中位数相差 3 次。"
+      },
+      {
+        "refs": [
+          "ceb00434-be89-5841-9583-9d014c59cb16",
+          "b0d9cccd-7585-52c6-a814-95badd372472",
+          "7417aa0e-fabc-52bc-a709-55a7e0ba0299",
+          "83c694cc-3b4d-512b-9bac-837b43f45a6e",
+          "88cde575-02fe-5f1d-a91c-dccaf0a38b8a",
+          "ed6fb913-eb4a-583f-8fad-e53d4170e687",
+          "9be8f937-1786-5386-8282-2739fec66b9e",
+          "516dfc20-9551-520e-b31f-e7bc641c7d65"
+        ],
+        "role": "finding",
+        "series_id": "a892ce6fbe2e78cd49f54a2b2d4f0459d73e5180b7579315ac1d6e5c96bca0ea",
+        "target_id": "muscle.pectoralis_major",
+        "text": "绳索夹胸 · 第 4 档 · 原第 1 组。周内记录 25 日 12 次。周内只有一场，尚无周内走势。绳索夹胸21 日到 25 日，持平（12 次）。本周 [2026-11-23T00:00:00+08:00, 2026-11-30T00:00:00+08:00)，1 场可比，中位数 12 次。上周同期 [2026-11-16T00:00:00+08:00, 2026-11-23T00:00:00+08:00)，2 场可比，中位数 12 次。同期中位数相差 0 次。"
+      },
+      {
+        "body_refs": [
+          [
+            "health_sample:7"
+          ],
+          [
+            "health_sample:8"
+          ]
+        ],
+        "body_revisions": [
+          [
+            {
+              "available_at": "2026-11-21T07:05:00+08:00",
+              "record_ref": "health_sample:7",
+              "revision_sha256": "1d83550139930e150dd9b8c4e07b1db054d33b220ab0915a36528a9377d8197f",
+              "source_record_id": "v3-synthetic-sleep-exporter:sleep-2026-11-21"
+            }
+          ],
+          [
+            {
+              "available_at": "2026-11-25T07:05:00+08:00",
+              "record_ref": "health_sample:8",
+              "revision_sha256": "6781673894e1ab6a87b2f95090d8a3960bba3b0b45315b969bcedfc57f2c28af",
+              "source_record_id": "v3-synthetic-sleep-exporter:sleep-2026-11-25"
+            }
+          ]
+        ],
+        "metric": "main_sleep_minutes",
+        "refs": [
+          "3dc8bfe3-d44b-53ff-b552-db52f0c8a8d2",
+          "08ff60b4-f647-5fe0-9bf1-d3199176f721"
+        ],
+        "role": "body",
+        "series_id": "6e2a9f05594881708f6956758013a3e68a0ffe410cc0f9d4b7bb31bd474927b7",
+        "target_id": "muscle.pectoralis_major",
+        "text": "杠铃平板卧推第 1 个工作组 · 主睡眠反例 · 2026-11-21 至 2026-11-25，450→450 分钟"
+      },
+      {
+        "body_refs": [
+          [
+            "health_sample:7"
+          ],
+          [
+            "health_sample:8"
+          ]
+        ],
+        "body_revisions": [
+          [
+            {
+              "available_at": "2026-11-21T07:05:00+08:00",
+              "record_ref": "health_sample:7",
+              "revision_sha256": "1d83550139930e150dd9b8c4e07b1db054d33b220ab0915a36528a9377d8197f",
+              "source_record_id": "v3-synthetic-sleep-exporter:sleep-2026-11-21"
+            }
+          ],
+          [
+            {
+              "available_at": "2026-11-25T07:05:00+08:00",
+              "record_ref": "health_sample:8",
+              "revision_sha256": "6781673894e1ab6a87b2f95090d8a3960bba3b0b45315b969bcedfc57f2c28af",
+              "source_record_id": "v3-synthetic-sleep-exporter:sleep-2026-11-25"
+            }
+          ]
+        ],
+        "metric": "main_sleep_minutes",
+        "refs": [
+          "572c1a1c-f14f-5200-ae59-8aa695ace065",
+          "7762b786-070d-56cd-be46-c0a4e6852c8e"
+        ],
+        "role": "body",
+        "series_id": "6affe698d71163daa48719727996c01c925f384c0c3fe3648274c9d2df1c446d",
+        "target_id": "muscle.pectoralis_major",
+        "text": "上斜哑铃卧推第 1 个工作组 · 主睡眠反例 · 2026-11-21 至 2026-11-25，450→450 分钟"
+      },
+      {
+        "body_refs": [
+          [
+            "health_sample:7"
+          ],
+          [
+            "health_sample:8"
+          ]
+        ],
+        "body_revisions": [
+          [
+            {
+              "available_at": "2026-11-21T07:05:00+08:00",
+              "record_ref": "health_sample:7",
+              "revision_sha256": "1d83550139930e150dd9b8c4e07b1db054d33b220ab0915a36528a9377d8197f",
+              "source_record_id": "v3-synthetic-sleep-exporter:sleep-2026-11-21"
+            }
+          ],
+          [
+            {
+              "available_at": "2026-11-25T07:05:00+08:00",
+              "record_ref": "health_sample:8",
+              "revision_sha256": "6781673894e1ab6a87b2f95090d8a3960bba3b0b45315b969bcedfc57f2c28af",
+              "source_record_id": "v3-synthetic-sleep-exporter:sleep-2026-11-25"
+            }
+          ]
+        ],
+        "metric": "main_sleep_minutes",
+        "refs": [
+          "b0d9cccd-7585-52c6-a814-95badd372472",
+          "ceb00434-be89-5841-9583-9d014c59cb16"
+        ],
+        "role": "body",
+        "series_id": "a892ce6fbe2e78cd49f54a2b2d4f0459d73e5180b7579315ac1d6e5c96bca0ea",
+        "target_id": "muscle.pectoralis_major",
+        "text": "绳索夹胸第 1 个工作组 · 主睡眠对照 · 2026-11-21 至 2026-11-25，450→450 分钟"
+      },
+      {
+        "refs": [
+          "08ff60b4-f647-5fe0-9bf1-d3199176f721",
+          "3dc8bfe3-d44b-53ff-b552-db52f0c8a8d2",
+          "a4f5b0a5-fc29-5f2e-82a8-53fcc8f7f41c"
+        ],
+        "role": "action",
+        "series_id": "6e2a9f05594881708f6956758013a3e68a0ffe410cc0f9d4b7bb31bd474927b7",
+        "target_id": "muscle.pectoralis_major",
+        "text": "杠铃平板卧推第 1 个工作组，2026-11-25 实际记录为 8 次。已有计划为 8–12 次。"
+      },
+      {
+        "refs": [
+          "7762b786-070d-56cd-be46-c0a4e6852c8e",
+          "572c1a1c-f14f-5200-ae59-8aa695ace065",
+          "5ea63741-ef69-5b57-bfaf-dc1a9f1a7e32"
+        ],
+        "role": "action",
+        "series_id": "6affe698d71163daa48719727996c01c925f384c0c3fe3648274c9d2df1c446d",
+        "target_id": "muscle.pectoralis_major",
+        "text": "上斜哑铃卧推第 1 个工作组，2026-11-25 实际记录为 8 次。已有计划为 8–12 次。"
+      },
+      {
+        "refs": [
+          "ceb00434-be89-5841-9583-9d014c59cb16",
+          "b0d9cccd-7585-52c6-a814-95badd372472",
+          "7417aa0e-fabc-52bc-a709-55a7e0ba0299",
+          "83c694cc-3b4d-512b-9bac-837b43f45a6e",
+          "88cde575-02fe-5f1d-a91c-dccaf0a38b8a",
+          "ed6fb913-eb4a-583f-8fad-e53d4170e687",
+          "9be8f937-1786-5386-8282-2739fec66b9e",
+          "516dfc20-9551-520e-b31f-e7bc641c7d65"
+        ],
+        "role": "action",
+        "series_id": "a892ce6fbe2e78cd49f54a2b2d4f0459d73e5180b7579315ac1d6e5c96bca0ea",
+        "target_id": "muscle.pectoralis_major",
+        "text": "绳索夹胸第 1 个工作组，2026-11-25 实际记录为 12 次。已有计划为 8–12 次。"
+      }
+    ],
+    "last_training_date": "2026-11-25",
+    "overall_review": {
+      "exercise_ids": [],
+      "limitations": [
+        "不同部位关联的同一身体记录仍是同一次观察，不增加独立身体样本。",
+        "共同变化不能确定原因，也不证明全身或局部恢复异常；各动作及相反观察仍需分别核对。"
+      ],
+      "pairs": [],
+      "priority": "individual_task_review",
+      "reading": [],
+      "status": "not_established",
+      "target_ids": [],
+      "version": "cross-target-body-observations-1"
+    },
+    "period": "week",
+    "period_label": "2026-11-23 至 11-29 · 完整周 · 已记 1 场 · 最近 11-25",
+    "records": [
+      {
+        "available_at": "2026-11-25T18:03:40+08:00",
+        "comparison_eligible": true,
+        "condition": {
+          "assistance_method": null,
+          "definition_version": 1,
+          "effective_bar_mass_kg": null,
+          "equipment_instance_id": "synthetic-judgment-barbell",
+          "equipment_type": "barbell",
+          "implement_count": null,
+          "load_basis": "external_total_kg",
+          "measurement_mode": "repetitions",
+          "protocol": {
+            "effort_protocol": "self_reported_RIR",
+            "protocol_id": "standard",
+            "reference_policy_id": "first_work_set",
+            "rest_protocol": null,
+            "tempo": "controlled",
+            "version": "1"
+          },
+          "repetition_semantics": "simultaneous",
+          "rom_protocol": "full",
+          "settings": {
+            "bench_angle": 0,
+            "grip": "overhand"
+          },
+          "side": "both",
+          "symmetric_loading": null,
+          "variant_id": null
+        },
+        "date": "2026-11-25",
+        "display_exercise": "杠铃平板卧推",
+        "exercise": "杠铃平板卧推",
+        "exercise_id": "psa.ex.barbell_bench_press",
+        "exercise_position": 0,
+        "id": "08ff60b4-f647-5fe0-9bf1-d3199176f721",
+        "late_body": [],
+        "limitations": [],
+        "load": 60.0,
+        "load_basis": "external_total_kg",
+        "load_unit": "kg",
+        "local_time": "18:03",
+        "mode": "repetitions",
+        "occurred_at": "2026-11-25T18:03:40+08:00",
+        "pain_flag": false,
+        "phase": "in_period",
+        "physiology": [],
+        "prior_completed_work_sets": 0,
+        "quality": "acceptable",
+        "record_group": "current",
+        "rest_seconds": null,
+        "revision": 2,
+        "rir": 2.0,
+        "rir_interval": null,
+        "series_id": "6e2a9f05594881708f6956758013a3e68a0ffe410cc0f9d4b7bb31bd474927b7",
+        "session_exercise_id": "6f5b8617-6af6-50e6-9e40-01448f96e44a",
+        "session_id": 8,
+        "set_position": 1,
+        "sleep": [
+          {
+            "available_at": "2026-11-25T07:05:00+08:00",
+            "ended_at": "2026-11-24T23:00:00+00:00",
+            "episode_id": "observed-sleep:95ffbdff0301a7d99d66aa2f6591198feb69f003a2c0a928823353f02870feca",
+            "minutes": 450.0,
+            "protocol": [
+              "v3 合成主睡眠手表",
+              "synthetic-watch",
+              "synthetic-confirmed-main-v1",
+              "synthetic-v1"
+            ],
+            "record_refs": [
+              "health_sample:8"
+            ],
+            "revisions": [
+              {
+                "available_at": "2026-11-25T07:05:00+08:00",
+                "record_ref": "health_sample:8",
+                "revision_sha256": "6781673894e1ab6a87b2f95090d8a3960bba3b0b45315b969bcedfc57f2c28af",
+                "source_record_id": "v3-synthetic-sleep-exporter:sleep-2026-11-25"
+              }
+            ]
+          }
+        ],
+        "source_event_id": "v3-complete-2026-11-25-psa.ex.barbell_bench_press",
+        "unit": "repetitions",
+        "value": 8.0
+      },
+      {
+        "available_at": "2026-11-25T18:08:40+08:00",
+        "comparison_eligible": true,
+        "condition": {
+          "assistance_method": null,
+          "definition_version": 1,
+          "effective_bar_mass_kg": null,
+          "equipment_instance_id": "synthetic-judgment-dumbbell",
+          "equipment_type": "dumbbell",
+          "implement_count": null,
+          "load_basis": "per_dumbbell_kg",
+          "measurement_mode": "repetitions",
+          "protocol": {
+            "effort_protocol": "self_reported_RIR",
+            "protocol_id": "standard",
+            "reference_policy_id": "first_work_set",
+            "rest_protocol": null,
+            "tempo": "controlled",
+            "version": "1"
+          },
+          "repetition_semantics": "simultaneous",
+          "rom_protocol": "full",
+          "settings": {
+            "bench_angle": 30,
+            "grip": "neutral"
+          },
+          "side": "both",
+          "symmetric_loading": null,
+          "variant_id": null
+        },
+        "date": "2026-11-25",
+        "display_exercise": "上斜哑铃卧推",
+        "exercise": "上斜哑铃卧推",
+        "exercise_id": "psa.ex.dumbbell_incline_press",
+        "exercise_position": 1,
+        "id": "7762b786-070d-56cd-be46-c0a4e6852c8e",
+        "late_body": [],
+        "limitations": [],
+        "load": 20.0,
+        "load_basis": "per_dumbbell_kg",
+        "load_unit": "kg",
+        "local_time": "18:08",
+        "mode": "repetitions",
+        "occurred_at": "2026-11-25T18:08:40+08:00",
+        "pain_flag": false,
+        "phase": "in_period",
+        "physiology": [],
+        "prior_completed_work_sets": 1,
+        "quality": "acceptable",
+        "record_group": "current",
+        "rest_seconds": null,
+        "revision": 2,
+        "rir": 2.0,
+        "rir_interval": null,
+        "series_id": "6affe698d71163daa48719727996c01c925f384c0c3fe3648274c9d2df1c446d",
+        "session_exercise_id": "3937f015-6ad2-5a73-8861-588ec06d0558",
+        "session_id": 8,
+        "set_position": 1,
+        "sleep": [
+          {
+            "available_at": "2026-11-25T07:05:00+08:00",
+            "ended_at": "2026-11-24T23:00:00+00:00",
+            "episode_id": "observed-sleep:95ffbdff0301a7d99d66aa2f6591198feb69f003a2c0a928823353f02870feca",
+            "minutes": 450.0,
+            "protocol": [
+              "v3 合成主睡眠手表",
+              "synthetic-watch",
+              "synthetic-confirmed-main-v1",
+              "synthetic-v1"
+            ],
+            "record_refs": [
+              "health_sample:8"
+            ],
+            "revisions": [
+              {
+                "available_at": "2026-11-25T07:05:00+08:00",
+                "record_ref": "health_sample:8",
+                "revision_sha256": "6781673894e1ab6a87b2f95090d8a3960bba3b0b45315b969bcedfc57f2c28af",
+                "source_record_id": "v3-synthetic-sleep-exporter:sleep-2026-11-25"
+              }
+            ]
+          }
+        ],
+        "source_event_id": "v3-complete-2026-11-25-psa.ex.dumbbell_incline_press",
+        "unit": "repetitions",
+        "value": 8.0
+      },
+      {
+        "available_at": "2026-11-25T18:13:40+08:00",
+        "comparison_eligible": true,
+        "condition": {
+          "assistance_method": null,
+          "definition_version": 1,
+          "effective_bar_mass_kg": null,
+          "equipment_instance_id": "synthetic-judgment-cables",
+          "equipment_type": "cable",
+          "implement_count": null,
+          "load_basis": "machine_setting",
+          "measurement_mode": "repetitions",
+          "protocol": {
+            "effort_protocol": "self_reported_RIR",
+            "protocol_id": "standard",
+            "reference_policy_id": "first_work_set",
+            "rest_protocol": null,
+            "tempo": "controlled",
+            "version": "1"
+          },
+          "repetition_semantics": "simultaneous",
+          "rom_protocol": "full",
+          "settings": {
+            "bench_angle": 0,
+            "grip": "neutral"
+          },
+          "side": "both",
+          "symmetric_loading": null,
+          "variant_id": null
+        },
+        "date": "2026-11-25",
+        "display_exercise": "绳索夹胸",
+        "exercise": "绳索夹胸",
+        "exercise_id": "psa.ex.cable_chest_fly",
+        "exercise_position": 2,
+        "id": "ceb00434-be89-5841-9583-9d014c59cb16",
+        "late_body": [],
+        "limitations": [],
+        "load": 4.0,
+        "load_basis": "machine_setting",
+        "load_unit": "level",
+        "local_time": "18:13",
+        "mode": "repetitions",
+        "occurred_at": "2026-11-25T18:13:40+08:00",
+        "pain_flag": false,
+        "phase": "in_period",
+        "physiology": [],
+        "prior_completed_work_sets": 2,
+        "quality": "acceptable",
+        "record_group": "current",
+        "rest_seconds": null,
+        "revision": 2,
+        "rir": 2.0,
+        "rir_interval": null,
+        "series_id": "a892ce6fbe2e78cd49f54a2b2d4f0459d73e5180b7579315ac1d6e5c96bca0ea",
+        "session_exercise_id": "f05e0033-ed3c-5eb9-b01f-af948b8707ca",
+        "session_id": 8,
+        "set_position": 1,
+        "sleep": [
+          {
+            "available_at": "2026-11-25T07:05:00+08:00",
+            "ended_at": "2026-11-24T23:00:00+00:00",
+            "episode_id": "observed-sleep:95ffbdff0301a7d99d66aa2f6591198feb69f003a2c0a928823353f02870feca",
+            "minutes": 450.0,
+            "protocol": [
+              "v3 合成主睡眠手表",
+              "synthetic-watch",
+              "synthetic-confirmed-main-v1",
+              "synthetic-v1"
+            ],
+            "record_refs": [
+              "health_sample:8"
+            ],
+            "revisions": [
+              {
+                "available_at": "2026-11-25T07:05:00+08:00",
+                "record_ref": "health_sample:8",
+                "revision_sha256": "6781673894e1ab6a87b2f95090d8a3960bba3b0b45315b969bcedfc57f2c28af",
+                "source_record_id": "v3-synthetic-sleep-exporter:sleep-2026-11-25"
+              }
+            ]
+          }
+        ],
+        "source_event_id": "v3-complete-2026-11-25-psa.ex.cable_chest_fly",
+        "unit": "repetitions",
+        "value": 12.0
+      },
+      {
+        "available_at": "2026-11-16T18:03:40+08:00",
+        "comparison_eligible": true,
+        "condition": {
+          "assistance_method": null,
+          "definition_version": 1,
+          "effective_bar_mass_kg": null,
+          "equipment_instance_id": "synthetic-judgment-barbell",
+          "equipment_type": "barbell",
+          "implement_count": null,
+          "load_basis": "external_total_kg",
+          "measurement_mode": "repetitions",
+          "protocol": {
+            "effort_protocol": "self_reported_RIR",
+            "protocol_id": "standard",
+            "reference_policy_id": "first_work_set",
+            "rest_protocol": null,
+            "tempo": "controlled",
+            "version": "1"
+          },
+          "repetition_semantics": "simultaneous",
+          "rom_protocol": "full",
+          "settings": {
+            "bench_angle": 0,
+            "grip": "overhand"
+          },
+          "side": "both",
+          "symmetric_loading": null,
+          "variant_id": null
+        },
+        "date": "2026-11-16",
+        "display_exercise": "杠铃平板卧推",
+        "exercise": "杠铃平板卧推",
+        "exercise_id": "psa.ex.barbell_bench_press",
+        "exercise_position": 0,
+        "id": "a4f5b0a5-fc29-5f2e-82a8-53fcc8f7f41c",
+        "late_body": [],
+        "limitations": [],
+        "load": 60.0,
+        "load_basis": "external_total_kg",
+        "load_unit": "kg",
+        "local_time": "18:03",
+        "mode": "repetitions",
+        "occurred_at": "2026-11-16T18:03:40+08:00",
+        "pain_flag": false,
+        "phase": "reference",
+        "physiology": [],
+        "prior_completed_work_sets": 0,
+        "quality": "acceptable",
+        "record_group": "comparison",
+        "rest_seconds": null,
+        "revision": 2,
+        "rir": 2.0,
+        "rir_interval": null,
+        "series_id": "6e2a9f05594881708f6956758013a3e68a0ffe410cc0f9d4b7bb31bd474927b7",
+        "session_exercise_id": "0e9f7230-9585-546d-90fa-fa2d01b87f58",
+        "session_id": 6,
+        "set_position": 1,
+        "sleep": [
+          {
+            "available_at": "2026-11-16T07:05:00+08:00",
+            "ended_at": "2026-11-15T23:00:00+00:00",
+            "episode_id": "observed-sleep:ffbe08f03f2b7ba4d52099bac81cbf881c2bc2d4cb1a0bae87fae65d0e62a42a",
+            "minutes": 450.0,
+            "protocol": [
+              "v3 合成主睡眠手表",
+              "synthetic-watch",
+              "synthetic-confirmed-main-v1",
+              "synthetic-v1"
+            ],
+            "record_refs": [
+              "health_sample:6"
+            ],
+            "revisions": [
+              {
+                "available_at": "2026-11-16T07:05:00+08:00",
+                "record_ref": "health_sample:6",
+                "revision_sha256": "13dd8d471baa17ca7ccc63b2ea6a00e87c2e3252f5657e77cae9f4abe270670f",
+                "source_record_id": "v3-synthetic-sleep-exporter:sleep-2026-11-16"
+              }
+            ]
+          }
+        ],
+        "source_event_id": "v3-complete-2026-11-16-psa.ex.barbell_bench_press",
+        "unit": "repetitions",
+        "value": 12.0
+      },
+      {
+        "available_at": "2026-11-16T18:08:40+08:00",
+        "comparison_eligible": true,
+        "condition": {
+          "assistance_method": null,
+          "definition_version": 1,
+          "effective_bar_mass_kg": null,
+          "equipment_instance_id": "synthetic-judgment-dumbbell",
+          "equipment_type": "dumbbell",
+          "implement_count": null,
+          "load_basis": "per_dumbbell_kg",
+          "measurement_mode": "repetitions",
+          "protocol": {
+            "effort_protocol": "self_reported_RIR",
+            "protocol_id": "standard",
+            "reference_policy_id": "first_work_set",
+            "rest_protocol": null,
+            "tempo": "controlled",
+            "version": "1"
+          },
+          "repetition_semantics": "simultaneous",
+          "rom_protocol": "full",
+          "settings": {
+            "bench_angle": 30,
+            "grip": "neutral"
+          },
+          "side": "both",
+          "symmetric_loading": null,
+          "variant_id": null
+        },
+        "date": "2026-11-16",
+        "display_exercise": "上斜哑铃卧推",
+        "exercise": "上斜哑铃卧推",
+        "exercise_id": "psa.ex.dumbbell_incline_press",
+        "exercise_position": 1,
+        "id": "5ea63741-ef69-5b57-bfaf-dc1a9f1a7e32",
+        "late_body": [],
+        "limitations": [],
+        "load": 20.0,
+        "load_basis": "per_dumbbell_kg",
+        "load_unit": "kg",
+        "local_time": "18:08",
+        "mode": "repetitions",
+        "occurred_at": "2026-11-16T18:08:40+08:00",
+        "pain_flag": false,
+        "phase": "reference",
+        "physiology": [],
+        "prior_completed_work_sets": 1,
+        "quality": "acceptable",
+        "record_group": "comparison",
+        "rest_seconds": null,
+        "revision": 2,
+        "rir": 2.0,
+        "rir_interval": null,
+        "series_id": "6affe698d71163daa48719727996c01c925f384c0c3fe3648274c9d2df1c446d",
+        "session_exercise_id": "74cfe555-d8da-52c5-8190-9deb830eb682",
+        "session_id": 6,
+        "set_position": 1,
+        "sleep": [
+          {
+            "available_at": "2026-11-16T07:05:00+08:00",
+            "ended_at": "2026-11-15T23:00:00+00:00",
+            "episode_id": "observed-sleep:ffbe08f03f2b7ba4d52099bac81cbf881c2bc2d4cb1a0bae87fae65d0e62a42a",
+            "minutes": 450.0,
+            "protocol": [
+              "v3 合成主睡眠手表",
+              "synthetic-watch",
+              "synthetic-confirmed-main-v1",
+              "synthetic-v1"
+            ],
+            "record_refs": [
+              "health_sample:6"
+            ],
+            "revisions": [
+              {
+                "available_at": "2026-11-16T07:05:00+08:00",
+                "record_ref": "health_sample:6",
+                "revision_sha256": "13dd8d471baa17ca7ccc63b2ea6a00e87c2e3252f5657e77cae9f4abe270670f",
+                "source_record_id": "v3-synthetic-sleep-exporter:sleep-2026-11-16"
+              }
+            ]
+          }
+        ],
+        "source_event_id": "v3-complete-2026-11-16-psa.ex.dumbbell_incline_press",
+        "unit": "repetitions",
+        "value": 12.0
+      },
+      {
+        "available_at": "2026-11-21T18:03:40+08:00",
+        "comparison_eligible": true,
+        "condition": {
+          "assistance_method": null,
+          "definition_version": 1,
+          "effective_bar_mass_kg": null,
+          "equipment_instance_id": "synthetic-judgment-barbell",
+          "equipment_type": "barbell",
+          "implement_count": null,
+          "load_basis": "external_total_kg",
+          "measurement_mode": "repetitions",
+          "protocol": {
+            "effort_protocol": "self_reported_RIR",
+            "protocol_id": "standard",
+            "reference_policy_id": "first_work_set",
+            "rest_protocol": null,
+            "tempo": "controlled",
+            "version": "1"
+          },
+          "repetition_semantics": "simultaneous",
+          "rom_protocol": "full",
+          "settings": {
+            "bench_angle": 0,
+            "grip": "overhand"
+          },
+          "side": "both",
+          "symmetric_loading": null,
+          "variant_id": null
+        },
+        "date": "2026-11-21",
+        "display_exercise": "杠铃平板卧推",
+        "exercise": "杠铃平板卧推",
+        "exercise_id": "psa.ex.barbell_bench_press",
+        "exercise_position": 0,
+        "id": "3dc8bfe3-d44b-53ff-b552-db52f0c8a8d2",
+        "late_body": [],
+        "limitations": [],
+        "load": 60.0,
+        "load_basis": "external_total_kg",
+        "load_unit": "kg",
+        "local_time": "18:03",
+        "mode": "repetitions",
+        "occurred_at": "2026-11-21T18:03:40+08:00",
+        "pain_flag": false,
+        "phase": "reference",
+        "physiology": [],
+        "prior_completed_work_sets": 0,
+        "quality": "acceptable",
+        "record_group": "comparison",
+        "rest_seconds": null,
+        "revision": 2,
+        "rir": 2.0,
+        "rir_interval": null,
+        "series_id": "6e2a9f05594881708f6956758013a3e68a0ffe410cc0f9d4b7bb31bd474927b7",
+        "session_exercise_id": "836d02f4-defb-54b7-a00c-11069b0ad873",
+        "session_id": 7,
+        "set_position": 1,
+        "sleep": [
+          {
+            "available_at": "2026-11-21T07:05:00+08:00",
+            "ended_at": "2026-11-20T23:00:00+00:00",
+            "episode_id": "observed-sleep:37d2465e5293813acb5f7b43aafc153bd61b617be3476cb371b9d0e0b25dea21",
+            "minutes": 450.0,
+            "protocol": [
+              "v3 合成主睡眠手表",
+              "synthetic-watch",
+              "synthetic-confirmed-main-v1",
+              "synthetic-v1"
+            ],
+            "record_refs": [
+              "health_sample:7"
+            ],
+            "revisions": [
+              {
+                "available_at": "2026-11-21T07:05:00+08:00",
+                "record_ref": "health_sample:7",
+                "revision_sha256": "1d83550139930e150dd9b8c4e07b1db054d33b220ab0915a36528a9377d8197f",
+                "source_record_id": "v3-synthetic-sleep-exporter:sleep-2026-11-21"
+              }
+            ]
+          }
+        ],
+        "source_event_id": "v3-complete-2026-11-21-psa.ex.barbell_bench_press",
+        "unit": "repetitions",
+        "value": 10.0
+      },
+      {
+        "available_at": "2026-11-21T18:08:40+08:00",
+        "comparison_eligible": true,
+        "condition": {
+          "assistance_method": null,
+          "definition_version": 1,
+          "effective_bar_mass_kg": null,
+          "equipment_instance_id": "synthetic-judgment-dumbbell",
+          "equipment_type": "dumbbell",
+          "implement_count": null,
+          "load_basis": "per_dumbbell_kg",
+          "measurement_mode": "repetitions",
+          "protocol": {
+            "effort_protocol": "self_reported_RIR",
+            "protocol_id": "standard",
+            "reference_policy_id": "first_work_set",
+            "rest_protocol": null,
+            "tempo": "controlled",
+            "version": "1"
+          },
+          "repetition_semantics": "simultaneous",
+          "rom_protocol": "full",
+          "settings": {
+            "bench_angle": 30,
+            "grip": "neutral"
+          },
+          "side": "both",
+          "symmetric_loading": null,
+          "variant_id": null
+        },
+        "date": "2026-11-21",
+        "display_exercise": "上斜哑铃卧推",
+        "exercise": "上斜哑铃卧推",
+        "exercise_id": "psa.ex.dumbbell_incline_press",
+        "exercise_position": 1,
+        "id": "572c1a1c-f14f-5200-ae59-8aa695ace065",
+        "late_body": [],
+        "limitations": [],
+        "load": 20.0,
+        "load_basis": "per_dumbbell_kg",
+        "load_unit": "kg",
+        "local_time": "18:08",
+        "mode": "repetitions",
+        "occurred_at": "2026-11-21T18:08:40+08:00",
+        "pain_flag": false,
+        "phase": "reference",
+        "physiology": [],
+        "prior_completed_work_sets": 1,
+        "quality": "acceptable",
+        "record_group": "comparison",
+        "rest_seconds": null,
+        "revision": 2,
+        "rir": 2.0,
+        "rir_interval": null,
+        "series_id": "6affe698d71163daa48719727996c01c925f384c0c3fe3648274c9d2df1c446d",
+        "session_exercise_id": "33333b87-8043-59da-8f25-4df6077ded33",
+        "session_id": 7,
+        "set_position": 1,
+        "sleep": [
+          {
+            "available_at": "2026-11-21T07:05:00+08:00",
+            "ended_at": "2026-11-20T23:00:00+00:00",
+            "episode_id": "observed-sleep:37d2465e5293813acb5f7b43aafc153bd61b617be3476cb371b9d0e0b25dea21",
+            "minutes": 450.0,
+            "protocol": [
+              "v3 合成主睡眠手表",
+              "synthetic-watch",
+              "synthetic-confirmed-main-v1",
+              "synthetic-v1"
+            ],
+            "record_refs": [
+              "health_sample:7"
+            ],
+            "revisions": [
+              {
+                "available_at": "2026-11-21T07:05:00+08:00",
+                "record_ref": "health_sample:7",
+                "revision_sha256": "1d83550139930e150dd9b8c4e07b1db054d33b220ab0915a36528a9377d8197f",
+                "source_record_id": "v3-synthetic-sleep-exporter:sleep-2026-11-21"
+              }
+            ]
+          }
+        ],
+        "source_event_id": "v3-complete-2026-11-21-psa.ex.dumbbell_incline_press",
+        "unit": "repetitions",
+        "value": 10.0
+      },
+      {
+        "available_at": "2026-11-21T18:13:40+08:00",
+        "comparison_eligible": true,
+        "condition": {
+          "assistance_method": null,
+          "definition_version": 1,
+          "effective_bar_mass_kg": null,
+          "equipment_instance_id": "synthetic-judgment-cables",
+          "equipment_type": "cable",
+          "implement_count": null,
+          "load_basis": "machine_setting",
+          "measurement_mode": "repetitions",
+          "protocol": {
+            "effort_protocol": "self_reported_RIR",
+            "protocol_id": "standard",
+            "reference_policy_id": "first_work_set",
+            "rest_protocol": null,
+            "tempo": "controlled",
+            "version": "1"
+          },
+          "repetition_semantics": "simultaneous",
+          "rom_protocol": "full",
+          "settings": {
+            "bench_angle": 0,
+            "grip": "neutral"
+          },
+          "side": "both",
+          "symmetric_loading": null,
+          "variant_id": null
+        },
+        "date": "2026-11-21",
+        "display_exercise": "绳索夹胸",
+        "exercise": "绳索夹胸",
+        "exercise_id": "psa.ex.cable_chest_fly",
+        "exercise_position": 2,
+        "id": "b0d9cccd-7585-52c6-a814-95badd372472",
+        "late_body": [],
+        "limitations": [],
+        "load": 4.0,
+        "load_basis": "machine_setting",
+        "load_unit": "level",
+        "local_time": "18:13",
+        "mode": "repetitions",
+        "occurred_at": "2026-11-21T18:13:40+08:00",
+        "pain_flag": false,
+        "phase": "reference",
+        "physiology": [],
+        "prior_completed_work_sets": 2,
+        "quality": "acceptable",
+        "record_group": "comparison",
+        "rest_seconds": null,
+        "revision": 2,
+        "rir": 2.0,
+        "rir_interval": null,
+        "series_id": "a892ce6fbe2e78cd49f54a2b2d4f0459d73e5180b7579315ac1d6e5c96bca0ea",
+        "session_exercise_id": "528046e8-2dd8-5670-a7be-e56364de51a1",
+        "session_id": 7,
+        "set_position": 1,
+        "sleep": [
+          {
+            "available_at": "2026-11-21T07:05:00+08:00",
+            "ended_at": "2026-11-20T23:00:00+00:00",
+            "episode_id": "observed-sleep:37d2465e5293813acb5f7b43aafc153bd61b617be3476cb371b9d0e0b25dea21",
+            "minutes": 450.0,
+            "protocol": [
+              "v3 合成主睡眠手表",
+              "synthetic-watch",
+              "synthetic-confirmed-main-v1",
+              "synthetic-v1"
+            ],
+            "record_refs": [
+              "health_sample:7"
+            ],
+            "revisions": [
+              {
+                "available_at": "2026-11-21T07:05:00+08:00",
+                "record_ref": "health_sample:7",
+                "revision_sha256": "1d83550139930e150dd9b8c4e07b1db054d33b220ab0915a36528a9377d8197f",
+                "source_record_id": "v3-synthetic-sleep-exporter:sleep-2026-11-21"
+              }
+            ]
+          }
+        ],
+        "source_event_id": "v3-complete-2026-11-21-psa.ex.cable_chest_fly",
+        "unit": "repetitions",
+        "value": 12.0
+      },
+      {
+        "available_at": "2026-10-19T18:13:40+08:00",
+        "comparison_eligible": true,
+        "condition": {
+          "assistance_method": null,
+          "definition_version": 1,
+          "effective_bar_mass_kg": null,
+          "equipment_instance_id": "synthetic-judgment-cables",
+          "equipment_type": "cable",
+          "implement_count": null,
+          "load_basis": "machine_setting",
+          "measurement_mode": "repetitions",
+          "protocol": {
+            "effort_protocol": "self_reported_RIR",
+            "protocol_id": "standard",
+            "reference_policy_id": "first_work_set",
+            "rest_protocol": null,
+            "tempo": "controlled",
+            "version": "1"
+          },
+          "repetition_semantics": "simultaneous",
+          "rom_protocol": "full",
+          "settings": {
+            "bench_angle": 0,
+            "grip": "neutral"
+          },
+          "side": "both",
+          "symmetric_loading": null,
+          "variant_id": null
+        },
+        "date": "2026-10-19",
+        "display_exercise": "绳索夹胸",
+        "exercise": "绳索夹胸",
+        "exercise_id": "psa.ex.cable_chest_fly",
+        "exercise_position": 2,
+        "id": "516dfc20-9551-520e-b31f-e7bc641c7d65",
+        "late_body": [],
+        "limitations": [],
+        "load": 4.0,
+        "load_basis": "machine_setting",
+        "load_unit": "level",
+        "local_time": "18:13",
+        "mode": "repetitions",
+        "occurred_at": "2026-10-19T18:13:40+08:00",
+        "pain_flag": false,
+        "phase": "reference",
+        "physiology": [],
+        "prior_completed_work_sets": 2,
+        "quality": "acceptable",
+        "record_group": "context",
+        "rest_seconds": null,
+        "revision": 2,
+        "rir": 2.0,
+        "rir_interval": null,
+        "series_id": "a892ce6fbe2e78cd49f54a2b2d4f0459d73e5180b7579315ac1d6e5c96bca0ea",
+        "session_exercise_id": "47d40c7d-5513-5938-a8dd-2c7b7529913c",
+        "session_id": 1,
+        "set_position": 1,
+        "sleep": [
+          {
+            "available_at": "2026-10-19T07:05:00+08:00",
+            "ended_at": "2026-10-18T23:00:00+00:00",
+            "episode_id": "observed-sleep:cf146090ae72df5707eb26a3d0fb7f8abf60b070479d7fe84026eb12c34a1457",
+            "minutes": 450.0,
+            "protocol": [
+              "v3 合成主睡眠手表",
+              "synthetic-watch",
+              "synthetic-confirmed-main-v1",
+              "synthetic-v1"
+            ],
+            "record_refs": [
+              "health_sample:1"
+            ],
+            "revisions": [
+              {
+                "available_at": "2026-10-19T07:05:00+08:00",
+                "record_ref": "health_sample:1",
+                "revision_sha256": "02e67a5ab582f3e96f70ed906b7028a5a18aae73780bf2de0394561e9580f10f",
+                "source_record_id": "v3-synthetic-sleep-exporter:sleep-2026-10-19"
+              }
+            ]
+          }
+        ],
+        "source_event_id": "v3-complete-2026-10-19-psa.ex.cable_chest_fly",
+        "unit": "repetitions",
+        "value": 12.0
+      },
+      {
+        "available_at": "2026-10-26T18:13:40+08:00",
+        "comparison_eligible": true,
+        "condition": {
+          "assistance_method": null,
+          "definition_version": 1,
+          "effective_bar_mass_kg": null,
+          "equipment_instance_id": "synthetic-judgment-cables",
+          "equipment_type": "cable",
+          "implement_count": null,
+          "load_basis": "machine_setting",
+          "measurement_mode": "repetitions",
+          "protocol": {
+            "effort_protocol": "self_reported_RIR",
+            "protocol_id": "standard",
+            "reference_policy_id": "first_work_set",
+            "rest_protocol": null,
+            "tempo": "controlled",
+            "version": "1"
+          },
+          "repetition_semantics": "simultaneous",
+          "rom_protocol": "full",
+          "settings": {
+            "bench_angle": 0,
+            "grip": "neutral"
+          },
+          "side": "both",
+          "symmetric_loading": null,
+          "variant_id": null
+        },
+        "date": "2026-10-26",
+        "display_exercise": "绳索夹胸",
+        "exercise": "绳索夹胸",
+        "exercise_id": "psa.ex.cable_chest_fly",
+        "exercise_position": 2,
+        "id": "9be8f937-1786-5386-8282-2739fec66b9e",
+        "late_body": [],
+        "limitations": [],
+        "load": 4.0,
+        "load_basis": "machine_setting",
+        "load_unit": "level",
+        "local_time": "18:13",
+        "mode": "repetitions",
+        "occurred_at": "2026-10-26T18:13:40+08:00",
+        "pain_flag": false,
+        "phase": "reference",
+        "physiology": [],
+        "prior_completed_work_sets": 2,
+        "quality": "acceptable",
+        "record_group": "context",
+        "rest_seconds": null,
+        "revision": 2,
+        "rir": 2.0,
+        "rir_interval": null,
+        "series_id": "a892ce6fbe2e78cd49f54a2b2d4f0459d73e5180b7579315ac1d6e5c96bca0ea",
+        "session_exercise_id": "d291f5b9-7c6e-58a4-a460-b4375706b168",
+        "session_id": 2,
+        "set_position": 1,
+        "sleep": [
+          {
+            "available_at": "2026-10-26T07:05:00+08:00",
+            "ended_at": "2026-10-25T23:00:00+00:00",
+            "episode_id": "observed-sleep:ad4b0e8ffd3b966589010391e4f2d166036563cd9e32956fa3495efa019c0f73",
+            "minutes": 450.0,
+            "protocol": [
+              "v3 合成主睡眠手表",
+              "synthetic-watch",
+              "synthetic-confirmed-main-v1",
+              "synthetic-v1"
+            ],
+            "record_refs": [
+              "health_sample:2"
+            ],
+            "revisions": [
+              {
+                "available_at": "2026-10-26T07:05:00+08:00",
+                "record_ref": "health_sample:2",
+                "revision_sha256": "abf9e314aa497d96ec413fd3905e6b8e52b8d453ec0a37e729c0c1a8a3e30237",
+                "source_record_id": "v3-synthetic-sleep-exporter:sleep-2026-10-26"
+              }
+            ]
+          }
+        ],
+        "source_event_id": "v3-complete-2026-10-26-psa.ex.cable_chest_fly",
+        "unit": "repetitions",
+        "value": 12.0
+      },
+      {
+        "available_at": "2026-11-01T18:13:40+08:00",
+        "comparison_eligible": true,
+        "condition": {
+          "assistance_method": null,
+          "definition_version": 1,
+          "effective_bar_mass_kg": null,
+          "equipment_instance_id": "synthetic-judgment-cables",
+          "equipment_type": "cable",
+          "implement_count": null,
+          "load_basis": "machine_setting",
+          "measurement_mode": "repetitions",
+          "protocol": {
+            "effort_protocol": "self_reported_RIR",
+            "protocol_id": "standard",
+            "reference_policy_id": "first_work_set",
+            "rest_protocol": null,
+            "tempo": "controlled",
+            "version": "1"
+          },
+          "repetition_semantics": "simultaneous",
+          "rom_protocol": "full",
+          "settings": {
+            "bench_angle": 0,
+            "grip": "neutral"
+          },
+          "side": "both",
+          "symmetric_loading": null,
+          "variant_id": null
+        },
+        "date": "2026-11-01",
+        "display_exercise": "绳索夹胸",
+        "exercise": "绳索夹胸",
+        "exercise_id": "psa.ex.cable_chest_fly",
+        "exercise_position": 2,
+        "id": "ed6fb913-eb4a-583f-8fad-e53d4170e687",
+        "late_body": [],
+        "limitations": [],
+        "load": 4.0,
+        "load_basis": "machine_setting",
+        "load_unit": "level",
+        "local_time": "18:13",
+        "mode": "repetitions",
+        "occurred_at": "2026-11-01T18:13:40+08:00",
+        "pain_flag": false,
+        "phase": "reference",
+        "physiology": [],
+        "prior_completed_work_sets": 2,
+        "quality": "acceptable",
+        "record_group": "context",
+        "rest_seconds": null,
+        "revision": 2,
+        "rir": 2.0,
+        "rir_interval": null,
+        "series_id": "a892ce6fbe2e78cd49f54a2b2d4f0459d73e5180b7579315ac1d6e5c96bca0ea",
+        "session_exercise_id": "f5c68d7f-e654-5111-82f6-5d1a545e95bf",
+        "session_id": 3,
+        "set_position": 1,
+        "sleep": [
+          {
+            "available_at": "2026-11-01T07:05:00+08:00",
+            "ended_at": "2026-10-31T23:00:00+00:00",
+            "episode_id": "observed-sleep:9d1d23a33afdf5ff4fa20c8e6d17aae9c42a31cb98b430c85a8a7be0cf868abb",
+            "minutes": 450.0,
+            "protocol": [
+              "v3 合成主睡眠手表",
+              "synthetic-watch",
+              "synthetic-confirmed-main-v1",
+              "synthetic-v1"
+            ],
+            "record_refs": [
+              "health_sample:3"
+            ],
+            "revisions": [
+              {
+                "available_at": "2026-11-01T07:05:00+08:00",
+                "record_ref": "health_sample:3",
+                "revision_sha256": "b9df40978bd9e44587a7e695e226b7057b15b4ea01f953c6b91315e4734dc604",
+                "source_record_id": "v3-synthetic-sleep-exporter:sleep-2026-11-01"
+              }
+            ]
+          }
+        ],
+        "source_event_id": "v3-complete-2026-11-01-psa.ex.cable_chest_fly",
+        "unit": "repetitions",
+        "value": 12.0
+      },
+      {
+        "available_at": "2026-11-05T18:13:40+08:00",
+        "comparison_eligible": true,
+        "condition": {
+          "assistance_method": null,
+          "definition_version": 1,
+          "effective_bar_mass_kg": null,
+          "equipment_instance_id": "synthetic-judgment-cables",
+          "equipment_type": "cable",
+          "implement_count": null,
+          "load_basis": "machine_setting",
+          "measurement_mode": "repetitions",
+          "protocol": {
+            "effort_protocol": "self_reported_RIR",
+            "protocol_id": "standard",
+            "reference_policy_id": "first_work_set",
+            "rest_protocol": null,
+            "tempo": "controlled",
+            "version": "1"
+          },
+          "repetition_semantics": "simultaneous",
+          "rom_protocol": "full",
+          "settings": {
+            "bench_angle": 0,
+            "grip": "neutral"
+          },
+          "side": "both",
+          "symmetric_loading": null,
+          "variant_id": null
+        },
+        "date": "2026-11-05",
+        "display_exercise": "绳索夹胸",
+        "exercise": "绳索夹胸",
+        "exercise_id": "psa.ex.cable_chest_fly",
+        "exercise_position": 2,
+        "id": "88cde575-02fe-5f1d-a91c-dccaf0a38b8a",
+        "late_body": [],
+        "limitations": [],
+        "load": 4.0,
+        "load_basis": "machine_setting",
+        "load_unit": "level",
+        "local_time": "18:13",
+        "mode": "repetitions",
+        "occurred_at": "2026-11-05T18:13:40+08:00",
+        "pain_flag": false,
+        "phase": "reference",
+        "physiology": [],
+        "prior_completed_work_sets": 2,
+        "quality": "acceptable",
+        "record_group": "context",
+        "rest_seconds": null,
+        "revision": 2,
+        "rir": 2.0,
+        "rir_interval": null,
+        "series_id": "a892ce6fbe2e78cd49f54a2b2d4f0459d73e5180b7579315ac1d6e5c96bca0ea",
+        "session_exercise_id": "e1c648d0-459a-523b-a621-37780509a9a8",
+        "session_id": 4,
+        "set_position": 1,
+        "sleep": [
+          {
+            "available_at": "2026-11-05T07:05:00+08:00",
+            "ended_at": "2026-11-04T23:00:00+00:00",
+            "episode_id": "observed-sleep:c889ca4c61132bc913f70cf4ec6d2c6acaffaefb094c7175373109c7f8b3dcc8",
+            "minutes": 450.0,
+            "protocol": [
+              "v3 合成主睡眠手表",
+              "synthetic-watch",
+              "synthetic-confirmed-main-v1",
+              "synthetic-v1"
+            ],
+            "record_refs": [
+              "health_sample:4"
+            ],
+            "revisions": [
+              {
+                "available_at": "2026-11-05T07:05:00+08:00",
+                "record_ref": "health_sample:4",
+                "revision_sha256": "e5e41df8da0e8ee09bcf7df15d10ec6a6cf7e50b7643b1293f9f1d1e341a54d8",
+                "source_record_id": "v3-synthetic-sleep-exporter:sleep-2026-11-05"
+              }
+            ]
+          }
+        ],
+        "source_event_id": "v3-complete-2026-11-05-psa.ex.cable_chest_fly",
+        "unit": "repetitions",
+        "value": 12.0
+      },
+      {
+        "available_at": "2026-11-10T18:13:40+08:00",
+        "comparison_eligible": true,
+        "condition": {
+          "assistance_method": null,
+          "definition_version": 1,
+          "effective_bar_mass_kg": null,
+          "equipment_instance_id": "synthetic-judgment-cables",
+          "equipment_type": "cable",
+          "implement_count": null,
+          "load_basis": "machine_setting",
+          "measurement_mode": "repetitions",
+          "protocol": {
+            "effort_protocol": "self_reported_RIR",
+            "protocol_id": "standard",
+            "reference_policy_id": "first_work_set",
+            "rest_protocol": null,
+            "tempo": "controlled",
+            "version": "1"
+          },
+          "repetition_semantics": "simultaneous",
+          "rom_protocol": "full",
+          "settings": {
+            "bench_angle": 0,
+            "grip": "neutral"
+          },
+          "side": "both",
+          "symmetric_loading": null,
+          "variant_id": null
+        },
+        "date": "2026-11-10",
+        "display_exercise": "绳索夹胸",
+        "exercise": "绳索夹胸",
+        "exercise_id": "psa.ex.cable_chest_fly",
+        "exercise_position": 2,
+        "id": "83c694cc-3b4d-512b-9bac-837b43f45a6e",
+        "late_body": [],
+        "limitations": [],
+        "load": 4.0,
+        "load_basis": "machine_setting",
+        "load_unit": "level",
+        "local_time": "18:13",
+        "mode": "repetitions",
+        "occurred_at": "2026-11-10T18:13:40+08:00",
+        "pain_flag": false,
+        "phase": "reference",
+        "physiology": [],
+        "prior_completed_work_sets": 2,
+        "quality": "acceptable",
+        "record_group": "context",
+        "rest_seconds": null,
+        "revision": 2,
+        "rir": 2.0,
+        "rir_interval": null,
+        "series_id": "a892ce6fbe2e78cd49f54a2b2d4f0459d73e5180b7579315ac1d6e5c96bca0ea",
+        "session_exercise_id": "470a7b91-8feb-5f84-b74b-bc594216c7c0",
+        "session_id": 5,
+        "set_position": 1,
+        "sleep": [
+          {
+            "available_at": "2026-11-10T07:05:00+08:00",
+            "ended_at": "2026-11-09T23:00:00+00:00",
+            "episode_id": "observed-sleep:5c9147722155d80c8397156a98976798a10f979458ad9190b9b29909ac1ba0be",
+            "minutes": 405.0,
+            "protocol": [
+              "v3 合成主睡眠手表",
+              "synthetic-watch",
+              "synthetic-confirmed-main-v1",
+              "synthetic-v1"
+            ],
+            "record_refs": [
+              "health_sample:5"
+            ],
+            "revisions": [
+              {
+                "available_at": "2026-11-10T07:05:00+08:00",
+                "record_ref": "health_sample:5",
+                "revision_sha256": "d562406e8a15ca652ab431acd7799957ea393f0172a858d16cb7e7a1f783b529",
+                "source_record_id": "v3-synthetic-sleep-exporter:sleep-2026-11-10"
+              }
+            ]
+          }
+        ],
+        "source_event_id": "v3-complete-2026-11-10-psa.ex.cable_chest_fly",
+        "unit": "repetitions",
+        "value": 12.0
+      },
+      {
+        "available_at": "2026-11-16T18:13:40+08:00",
+        "comparison_eligible": true,
+        "condition": {
+          "assistance_method": null,
+          "definition_version": 1,
+          "effective_bar_mass_kg": null,
+          "equipment_instance_id": "synthetic-judgment-cables",
+          "equipment_type": "cable",
+          "implement_count": null,
+          "load_basis": "machine_setting",
+          "measurement_mode": "repetitions",
+          "protocol": {
+            "effort_protocol": "self_reported_RIR",
+            "protocol_id": "standard",
+            "reference_policy_id": "first_work_set",
+            "rest_protocol": null,
+            "tempo": "controlled",
+            "version": "1"
+          },
+          "repetition_semantics": "simultaneous",
+          "rom_protocol": "full",
+          "settings": {
+            "bench_angle": 0,
+            "grip": "neutral"
+          },
+          "side": "both",
+          "symmetric_loading": null,
+          "variant_id": null
+        },
+        "date": "2026-11-16",
+        "display_exercise": "绳索夹胸",
+        "exercise": "绳索夹胸",
+        "exercise_id": "psa.ex.cable_chest_fly",
+        "exercise_position": 2,
+        "id": "7417aa0e-fabc-52bc-a709-55a7e0ba0299",
+        "late_body": [],
+        "limitations": [],
+        "load": 4.0,
+        "load_basis": "machine_setting",
+        "load_unit": "level",
+        "local_time": "18:13",
+        "mode": "repetitions",
+        "occurred_at": "2026-11-16T18:13:40+08:00",
+        "pain_flag": false,
+        "phase": "reference",
+        "physiology": [],
+        "prior_completed_work_sets": 2,
+        "quality": "acceptable",
+        "record_group": "context",
+        "rest_seconds": null,
+        "revision": 2,
+        "rir": 2.0,
+        "rir_interval": null,
+        "series_id": "a892ce6fbe2e78cd49f54a2b2d4f0459d73e5180b7579315ac1d6e5c96bca0ea",
+        "session_exercise_id": "717b469d-3e35-5d71-8bca-5c33190073c1",
+        "session_id": 6,
+        "set_position": 1,
+        "sleep": [
+          {
+            "available_at": "2026-11-16T07:05:00+08:00",
+            "ended_at": "2026-11-15T23:00:00+00:00",
+            "episode_id": "observed-sleep:ffbe08f03f2b7ba4d52099bac81cbf881c2bc2d4cb1a0bae87fae65d0e62a42a",
+            "minutes": 450.0,
+            "protocol": [
+              "v3 合成主睡眠手表",
+              "synthetic-watch",
+              "synthetic-confirmed-main-v1",
+              "synthetic-v1"
+            ],
+            "record_refs": [
+              "health_sample:6"
+            ],
+            "revisions": [
+              {
+                "available_at": "2026-11-16T07:05:00+08:00",
+                "record_ref": "health_sample:6",
+                "revision_sha256": "13dd8d471baa17ca7ccc63b2ea6a00e87c2e3252f5657e77cae9f4abe270670f",
+                "source_record_id": "v3-synthetic-sleep-exporter:sleep-2026-11-16"
+              }
+            ]
+          }
+        ],
+        "source_event_id": "v3-complete-2026-11-16-psa.ex.cable_chest_fly",
+        "unit": "repetitions",
+        "value": 12.0
+      }
+    ],
+    "review_focus": "execution",
+    "targets": [
+      {
+        "conclusion": "本周 1 场，无周内走势。21 日到 25 日，杠铃平板卧推（合计外重60 kg）、上斜哑铃卧推（每只20 kg） 10→8 次（均为第 1 组），比上次各少 2 次，从上周 16 日高点 12 次起跨周连续 2 次回落。本周中位数较上周同期各低 3 次。绳索夹胸持平（12 次）。",
+        "findings": [
+          "杠铃平板卧推 · 合计外重60 kg · 原第 1 组。周内记录 25 日 8 次。周内只有一场，尚无周内走势。杠铃平板卧推 21 日到 25 日，10→8 次，比上次少 2 次，从上周 16 日高点 12 次起跨周连续 2 次回落。本周中位数较上周同期低 3 次。本周 [2026-11-23T00:00:00+08:00, 2026-11-30T00:00:00+08:00)，1 场可比，中位数 8 次。上周同期 [2026-11-16T00:00:00+08:00, 2026-11-23T00:00:00+08:00)，2 场可比，中位数 11 次。同期中位数相差 3 次。",
+          "上斜哑铃卧推 · 每只20 kg · 原第 1 组。周内记录 25 日 8 次。周内只有一场，尚无周内走势。上斜哑铃卧推 21 日到 25 日，10→8 次，比上次少 2 次，从上周 16 日高点 12 次起跨周连续 2 次回落。本周中位数较上周同期低 3 次。本周 [2026-11-23T00:00:00+08:00, 2026-11-30T00:00:00+08:00)，1 场可比，中位数 8 次。上周同期 [2026-11-16T00:00:00+08:00, 2026-11-23T00:00:00+08:00)，2 场可比，中位数 11 次。同期中位数相差 3 次。",
+          "绳索夹胸 · 第 4 档 · 原第 1 组。周内记录 25 日 12 次。周内只有一场，尚无周内走势。绳索夹胸21 日到 25 日，持平（12 次）。本周 [2026-11-23T00:00:00+08:00, 2026-11-30T00:00:00+08:00)，1 场可比，中位数 12 次。上周同期 [2026-11-16T00:00:00+08:00, 2026-11-23T00:00:00+08:00)，2 场可比，中位数 12 次。同期中位数相差 0 次。"
+        ],
+        "headline": "胸大肌｜本周 1 场，无周内走势。21 日到 25 日，杠铃平板卧推（合计外重60 kg）、上斜哑铃卧推（每只20 kg） 10→8 次（均为第 1 组），比上次各少 2 次，从上周 16 日高点 12 次起跨周连续 2 次回落。本周中位数较上周同期各低 3 次。绳索夹胸持平（12 次）。",
+        "label": "胸大肌",
+        "limitation": "以上是动作实绩。缺少可靠的局部测量，不能据此判断肌肉增长、流失或局部恢复。缺少实际休息记录，无法确认休息是否相同。RIR 是自报还能做几次，不能排除实际努力波动。已标记参考组的动作有杠铃平板卧推，不能代替其他动作。",
+        "priority": "",
+        "series_ids": [
+          "6e2a9f05594881708f6956758013a3e68a0ffe410cc0f9d4b7bb31bd474927b7",
+          "6affe698d71163daa48719727996c01c925f384c0c3fe3648274c9d2df1c446d",
+          "a892ce6fbe2e78cd49f54a2b2d4f0459d73e5180b7579315ac1d6e5c96bca0ea"
+        ],
+        "shared_target_ids": [
+          "muscle.pectoralis_major"
+        ],
+        "target_id": "muscle.pectoralis_major"
+      }
+    ],
+    "version": "observation-reading-5",
+    "window": {
+      "calendar_days": 7,
+      "complete": true,
+      "end": "2026-11-30T00:00:00+08:00",
+      "fair_end": "2026-11-30T00:00:00+08:00",
+      "fair_observable_days": 7,
+      "observable_days": 7,
+      "observed_end": "2026-11-30T00:00:00+08:00",
+      "start": "2026-11-23T00:00:00+08:00",
+      "timezone": "Asia/Shanghai",
+      "training": {
+        "actual_training_dates": [
+          "2026-11-25"
+        ],
+        "completed_sessions": 1,
+        "completed_sessions_per_observable_day": 0.14285714285714285,
+        "completed_work_sets": 3,
+        "fair_completed_sessions": 1,
+        "fair_completed_work_sets": 3,
+        "scope": "recorded_actual_opportunities_unknown_missing_days_not_rest",
+        "session_refs": [
+          8
+        ],
+        "started_sessions": 1,
+        "work_dates": [
+          "2026-11-25"
+        ],
+        "work_sessions": 1
+      }
+    }
+  },
+  "sha256": "27dd11be9b4c354119fcd481737b58867303bee3ca5737cccd6c151e92fa62cd",
+  "synthetic": true,
+  "reopened_equal": true,
+  "model_calls": 0
+}

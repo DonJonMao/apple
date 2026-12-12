@@ -9,6 +9,16 @@ def number(value):
     return f"{value:g}" if type(value) in (int, float) else str(value)
 
 
+def load_basis_text(basis, *, compact=False):
+    return {
+        "plates_per_side_kg": "单边" if compact else "单边片重", "external_total_kg": "合计外重",
+        "assistance_setting": "辅助负荷", "added_load_kg": "附重",
+        "per_dumbbell_kg": "每只", "per_hand_kg": "每只", "dumbbells_total_kg": "哑铃合计",
+        "single_implement_kg": "单件重量", "machine_setting": "器械刻度",
+        "bodyweight_no_external": "徒手／无外加负荷", "band_configuration": "弹力带配置",
+    }.get(basis, "负荷口径未知")
+
+
 def _current_report_explanations(longitudinal, current_sessions, bounds):
     from zoneinfo import ZoneInfo
 
@@ -250,7 +260,81 @@ def build_training_report_summary(calendar, windows, longitudinal, strength):
             "findings": findings}
 
 
-def build_observation_summary(cases, window, *, body_series=(), period="month"):
+def _brief_links(evidence, references):
+    """Only the same series and both exact endpoints can support a brief pair."""
+    index = defaultdict(list)
+    for i, item in enumerate(evidence):
+        if item["refs"]:
+            key = (item["role"], item["series_id"])
+            if item["role"] == "body":
+                key += (item["metric"], *item["refs"])
+            index[key].append(i)
+    links = {}
+    for role in ("finding", "body", "action"):
+        matches = []
+        for ref in references[role]:
+            key = ((role, ref["series_id"], ref["metric"], ref["from_ref"], ref["to_ref"])
+                   if role == "body" else (role, ref))
+            matches.extend(index.get(key, ()))
+        links[role] = list(dict.fromkeys(matches))
+    return links
+
+
+def _record(p, display):
+    return {**{k: p.get(k) for k in (
+        "id", "revision", "date", "occurred_at", "local_time", "session_id", "session_exercise_id",
+        "exercise_id", "exercise", "exercise_position", "prior_completed_work_sets", "set_position",
+        "value", "unit", "load", "load_unit", "load_basis", "rir", "rir_interval", "rest_seconds", "sleep",
+        "physiology", "comparison_eligible", "limitations", "late_body", "mode", "phase", "source_event_id",
+        "available_at", "condition", "quality", "pain_flag", "series_id")}, "display_exercise": display}
+
+
+def _history_evidence(groups, records, evidence):
+    """A history link is a signed original, even when there was never a signed question."""
+    seen = set()
+    for group in groups:
+        for fact in group["descriptive_facts"]:
+            sid = fact["series_id"]
+            if sid in seen:
+                continue
+            seen.add(sid)
+            points = list(reversed(fact["points"]))
+            refs = []
+            for point in points:
+                records[point["id"]] = _record(point, point["exercise"])
+                refs.append(point["id"])
+            if refs:
+                evidence.append({"role": "finding", "target_id": group["target_id"], "series_id": sid,
+                                 "text": f"历史实绩 · {fact['exercise']}第 {fact['set_position']} 个工作组。",
+                                 "refs": refs})
+
+
+def _scoped_tracks(groups):
+    """A task can be assigned for some sets only. Keep its subsets distinct
+    during prose selection, then persist the physical series IDs on all links.
+    Identical memberships across targets can still share a headline.
+    """
+    memberships, aliases = {}, {}
+    scoped = []
+    for group in groups:
+        facts, mapping = [], {}
+        for f in group["descriptive_facts"]:
+            sid = f["series_id"]
+            refs = tuple(p["id"] for p in f["points"])
+            choices = memberships.setdefault(sid, {})
+            if refs not in choices:
+                key = f"{sid}:{len(choices)}" if choices else sid
+                choices[refs] = key
+                aliases[key] = sid
+            mapping[sid] = choices[refs]
+            facts.append({**f, "series_id": choices[refs]})
+        actions = [{**action, "series_id": mapping.get(action["series_id"], action["series_id"])}
+                   for action in group.get("observation_actions", ())]
+        scoped.append({**group, "descriptive_facts": facts, "observation_actions": actions})
+    return scoped, aliases
+
+
+def build_observation_summary(cases, window, *, body_series=(), period="month", ordinary=None, plan_date=None):
     """Freeze a readable projection of the same full facts sent for explanation."""
     from healthzip.analytics.cross_target_report import cross_target_review
     from healthzip.analytics.display_format import format_measurement
@@ -270,6 +354,7 @@ def build_observation_summary(cases, window, *, body_series=(), period="month"):
         week_brief,
         week_details,
         week_label,
+        week_primary_refs,
         week_refs,
     )
 
@@ -277,8 +362,15 @@ def build_observation_summary(cases, window, *, body_series=(), period="month"):
 
     cases = tuple(cases)
     overall = cross_target_review(cases)
-    inventory = {p["id"]: p for case in cases for f in case["descriptive_facts"] for p in f["points"]}
-    historical = [f["exercise"] for case in cases for f in case["descriptive_facts"] if f["reference"]["records"]]
+    # Ordinary actions share the reader, never the target or model population.
+    groups = list(cases)
+    if ordinary:
+        groups.append({**ordinary, "target_id": None, "target_label": "按动作看"})
+    if weekly:
+        groups, sources = _scoped_tracks(groups)
+    inventory = {p["id"]: p for case in groups for f in case["descriptive_facts"] for p in f["points"]}
+    historical = [f["exercise"] for case in groups for f in case["descriptive_facts"] if f["reference"]["records"]]
+    claims, primary_refs = [], set()
     overview = []
     if weekly:
         for series in body_series:
@@ -288,7 +380,7 @@ def build_observation_summary(cases, window, *, body_series=(), period="month"):
                 overview.append(f"本周{series['title']}代表值 {measured}（{series['source']}）。")
     targets, body, records, evidence, sleep_nights = [], [], {}, [], set()
     body_scopes, actions, all_facts = defaultdict(list), {}, {}
-    for case in cases:
+    for case in groups:
         current = [dict(f) for f in case.get("descriptive_facts", ()) if f["in_period"]["records"]]
         # Presentation follows scope and execution, then the recorded order.
         current.sort(key=lambda f: (
@@ -304,7 +396,7 @@ def build_observation_summary(cases, window, *, body_series=(), period="month"):
         label_tracks(current)
         tid = case["target_id"]
         if current:
-            conclusion, issue = target_week(current, inventory) if weekly else target_reading(current)
+            conclusion, issue = target_week(current, inventory, claims=claims) if weekly else target_reading(current)
             points = [p for f in current for p in current_points(f)]
             limitation = "以上是动作实绩。缺少可靠的局部测量，不能据此判断肌肉增长、流失或局部恢复。"
             if any(p.get("rest_seconds") is None for p in points):
@@ -324,6 +416,7 @@ def build_observation_summary(cases, window, *, body_series=(), period="month"):
             name = f"{fact['display_exercise']}第 {fact['set_position']} 个工作组"
             refs = week_refs(fact) if weekly else [p["id"] for p in points]
             if weekly:
+                primary_refs.update(week_primary_refs(fact))
                 refs.sort(key=lambda ref: instant(inventory[ref]["occurred_at"]), reverse=True)
             finding = {"target_id": tid, "series_id": sid, "role": "finding", "text": line, "refs": refs}
             evidence.append(finding)
@@ -340,23 +433,19 @@ def build_observation_summary(cases, window, *, body_series=(), period="month"):
                 metric = item.get("metric", "main_sleep_minutes")
                 label = {"main_sleep_minutes": "主睡眠", "resting_heart_rate_bpm": "静息心率",
                          "hrv_sdnn_ms": "SDNN"}.get(metric, "身体记录")
+                unit = {"main_sleep_minutes": "分钟", "resting_heart_rate_bpm": "bpm", "hrv_sdnn_ms": "ms"}.get(metric, "")
                 for pair in item["pairs"]:
                     relation = "反例" if pair in item["counterexamples"] else "共同变化" if pair in item["support"] else "对照"
                     evidence.append({**finding, "role": "body", "metric": metric,
                         "text": (f"{name} · {label}{relation} · {pair['from_date']} 至 {pair['to_date']}，"
-                                 f"{number(pair['body_before'])}→{number(pair['body_after'])}"),
-                        "refs": [pair["from_ref"], pair["to_ref"]], "body_refs": pair["body_refs"]})
+                                 f"{number(pair['body_before'])}→{number(pair['body_after'])} {unit}").rstrip(),
+                        "body_revisions": pair["body_revisions"], "refs": [pair["from_ref"], pair["to_ref"]], "body_refs": pair["body_refs"]})
             for ref in refs:
                 p = inventory[ref]
                 sleep_nights.update(instant(s["ended_at"]).astimezone(ZoneInfo(window["timezone"])).date().isoformat()
                                     for s in p.get("sleep") or () if p["phase"] == "in_period" and s.get("ended_at"))
-                records[p["id"]] = {**{k: p.get(k) for k in (
-                    "id", "revision", "date", "occurred_at", "local_time", "session_id", "session_exercise_id",
-                    "exercise_id", "exercise", "exercise_position", "prior_completed_work_sets", "set_position",
-                    "value", "unit", "load", "load_unit", "load_basis", "rir", "rest_seconds", "sleep", "physiology",
-                    "comparison_eligible", "limitations", "late_body", "mode", "phase", "source_event_id",
-                    "available_at", "condition", "quality", "pain_flag")}, "series_id": p["series_id"],
-                    "display_exercise": fact["display_exercise"] if p["series_id"] == sid else p["exercise"]}
+                physical = sources[sid] if weekly else sid
+                records[p["id"]] = _record(p, fact["display_exercise"] if p["series_id"] == physical else p["exercise"])
         for action in case.get("observation_actions", ()):
             actions.setdefault(action["id"], {**action, "reading_version": 3, "target_id": tid})
     targets.sort(key=lambda t: (not t["priority"], not any(
@@ -401,7 +490,16 @@ def build_observation_summary(cases, window, *, body_series=(), period="month"):
     if weekly:
         actions.sort(key=lambda a: (a["series_id"] not in all_facts,
             priority(all_facts[a["series_id"]]) if a["series_id"] in all_facts else ()))
-        focus, brief = week_brief(targets, actions, overall, all_facts, training, historical, next(iter(overview), ""))
+        focus, brief = week_brief(targets, actions, overall, all_facts, training, historical, next(iter(overview), ""),
+                                  plan_date=plan_date, claims=claims)
+        references = brief.pop("references")
+        primary_action = next(iter(references["action"]), None)
+        if primary_action in references["finding"]:
+            references["finding"].sort(key=lambda sid: sid != primary_action)
+        if not targets and historical and not training.get("completed_work_sets"):
+            _history_evidence(groups, records, evidence)
+            if not references["finding"]:
+                references["finding"] = [item["series_id"] for item in evidence]
     else:
         focus, brief = brief_reading(targets, actions, overall, all_facts, training)
         if targets:
@@ -416,12 +514,16 @@ def build_observation_summary(cases, window, *, body_series=(), period="month"):
 
     def pair_order(item):
         if item["role"] != "body":
-            return (False, weekly and item["series_id"] != first)
+            return (False, item["series_id"] != first)
         return (True, item["series_id"] != first, bool(preferred_metric and item["metric"] != preferred_metric),
                 item["metric"] not in {"main_sleep_minutes", "resting_heart_rate_bpm"},
                 -instant(records[item["refs"][-1]]["occurred_at"]).timestamp())
 
     evidence.sort(key=pair_order)
+    if weekly:
+        matched = set(_brief_links(evidence, references)["body"])
+        evidence = [item for _, item in sorted(enumerate(evidence), key=lambda row: (
+            row[1]["role"] == "body", row[1]["role"] == "body" and row[0] not in matched))]
     for action in actions:
         sid = action["series_id"]
         fact = all_facts.get(sid)
@@ -446,11 +548,37 @@ def build_observation_summary(cases, window, *, body_series=(), period="month"):
         sessions = training.get("work_sessions", sessions)
         if "work_dates" in training:
             last_date = (training["work_dates"] or [None])[-1]
-    return {"version": "observation-reading-4", "period": period, "window": window, "targets": targets,
-            **({"period_label": week_label(window, sessions, last_date)} if weekly else {}),
-            "brief": brief, "review_focus": focus, "evidence": evidence,
-            "body": body, "actions": actions, "records": sorted(records.values(), key=lambda p: (
-                instant(p["occurred_at"]), p["exercise_position"] or 0, p["set_position"] or 0)),
+    extra = {}
+    ordered = sorted(records.values(), key=lambda p: (
+        instant(p["occurred_at"]), p["exercise_position"] or 0, p["set_position"] or 0))
+    if weekly:
+        links = _brief_links(evidence, references)
+        bound_claims = []
+        for claim in references.get("claims", ()):
+            role = claim["role"]
+            matches = [i for i in links[role] if evidence[i]["series_id"] in claim["series_ids"]
+                       and (not claim.get("metric") or evidence[i].get("metric") == claim["metric"])]
+            bound_claims.append({**claim, "evidence": matches})
+        pair_dates = {instant(sleep["ended_at"]).astimezone(ZoneInfo(window["timezone"])).date()
+                      for i in links["body"] if evidence[i]["metric"] == "main_sleep_minutes"
+                      for ref in evidence[i]["refs"] for sleep in records[ref].get("sleep") or ()
+                      if sleep.get("ended_at")}
+        for p in ordered:
+            p["record_group"] = ("current" if p["phase"] == "in_period" else
+                                 "comparison" if p["id"] in primary_refs else "context")
+        ordered.sort(key=lambda p: ("current", "comparison", "context").index(p["record_group"]))
+        for item in [*evidence, *actions]:
+            item["series_id"] = sources.get(item["series_id"], item["series_id"])
+        for item in [*targets, *bound_claims]:
+            item["series_ids"] = [sources.get(sid, sid) for sid in item["series_ids"]]
+        extra = {"period_label": week_label(window, sessions, last_date), "brief_links": links,
+                 "brief_claims": bound_claims, "comparison_sleep_nights": len(pair_dates)}
+    if weekly or ordinary:
+        extra["action_groups"] = [t for t in targets if t["target_id"] is None]
+        targets = [t for t in targets if t["target_id"] is not None]
+    return {"version": "observation-reading-5", "period": period, "window": window, "targets": targets,
+            **extra, "brief": brief, "review_focus": focus, "evidence": evidence,
+            "body": body, "actions": actions, "records": ordered,
             "overall_review": overall,
             "last_training_date": last_date,
             "coverage": {"sessions": sessions,
@@ -546,18 +674,60 @@ def observation_load_label(row):
     return load_label(row.get("load"), row.get("load_unit"), row.get("load_basis"))
 
 
+def record_sections(records):
+    """An ordered, reversible partition. The source row numbers use the same order."""
+    from itertools import groupby
+
+    sections = {"current": "本周实绩", "comparison": "本周判断用到的历史", "context": "其余历史记录"}
+    for group, rows in groupby(records, key=lambda p: p.get("record_group")):
+        yield sections.get(group, "关键记录"), list(rows)
+
+
+def _record_table(summary):
+    lines = []
+    count = 0
+    for label, rows in record_sections(summary["records"]):
+        if label == "其余历史记录":
+            lines += ["", "<details><summary>其余历史记录</summary>"]
+        lines += ["", "### " + label, "", "|行|日期与时刻|动作／工作组位|负荷原值|实际值|自报 RIR|",
+                  "|---|---|---|---|---|---|"]
+        for p in rows:
+            count += 1
+            when = p["date"] + " " + p["local_time"]
+            actual = (number(p["value"]) + " " + outcome_unit_label(p["unit"])
+                      if p["value"] is not None else "未记录")
+            name = p["display_exercise"].replace("|", r"\|").replace("\n", " ")
+            lines.append(f"|{count}|{when}|{name}／{p['set_position']}|{observation_load_label(p)}|"
+                         f"{actual}|{rir_label(p)}|")
+        lines.append("")
+        if label == "其余历史记录":
+            lines += ["</details>", ""]
+    return lines
+
+
 def observation_summary_lines(summary):
     """The signed brief is also the opening of the standalone download."""
     if not summary.get("brief"):
         return _legacy_summary_lines(summary)
     brief, coverage = summary["brief"], summary["coverage"]
     opening = "## 本周判断 · " + summary["period_label"] if summary.get("period") == "week" else "## 本月判断"
-    if summary.get("period") == "week" and not summary["targets"] and not summary["actions"]:
+    weekly = summary.get("period") == "week"
+    groups = [*summary["targets"], *summary.get("action_groups", ())]
+    if weekly and not groups and not summary["actions"]:
         return ["### " + opening[3:], "", brief["finding"], brief["body"], "",
                 "### 下一步", "", brief["action"], brief["safety"], brief["update"],
-                *("- " + item for item in summary["body"] if item != brief["body"])]
+                *("- " + item for item in summary["body"] if item != brief["body"]), *_record_table(summary)]
     lines = [opening, "", brief["finding"], "", brief["body"], "",
              "## 下一步", "", brief["action"], brief["safety"], brief["update"], ""]
+    if not summary["targets"]:
+        # The five existing report sections remain intact for ordinary records.
+        lines = ["#" + line if line.startswith("## ") else line for line in lines]
+    if weekly:
+        lines.extend(_record_table(summary))
+        if nights := coverage.get("distinct_main_sleep_nights"):
+            lines.append(f"本周实绩涉及 {nights} 个不同主睡眠夜。")
+        if paired := summary.get("comparison_sleep_nights"):
+            lines.append(f"首屏对照共用 {paired} 个不同主睡眠夜，多个动作同晚只计一次。")
     lines.extend((summary.get("overall_review") or {}).get("reading", ()))
     if summary["actions"]:
         lines.extend("- " + observation_action_reading(a) for a in summary["actions"])
@@ -566,15 +736,20 @@ def observation_summary_lines(summary):
         lines += ["", "## 任务表现与训练负担", "",
                   f"本期 {coverage['sessions']} 场、{coverage['recorded_work_sets']} 个已记录工作组。"
                   "工作组数不等于局部有效组数，也不能单独说明耐受情况。"]
-    for target in summary["targets"]:
-        lines += ["", "### " + target.get("headline", target["label"]), ""]
+    for target in groups:
+        lines += ["", "### " + (target["label"] if weekly else target.get("headline", target["label"])), ""]
         if not brief["finding"].endswith(target["conclusion"]):
             lines.append(target["conclusion"])
         lines += [*("- " + line for line in target["findings"]), target["limitation"]]
     if summary["body"]:
-        lines += ["", "## 身体背景", "", *("- " + s for s in summary["body"])]
+        lines += ["", "### 身体背景" if not summary["targets"] else "## 身体背景",
+                  "", *("- " + s for s in summary["body"])]
+    if weekly:
+        return lines
     if nights := coverage.get("distinct_main_sleep_nights"):
         lines.append(f"共 {nights} 个不同主睡眠夜。关联多个动作不增加独立夜晚数。")
+    if summary.get("action_groups"):
+        return [*lines, *_record_table(summary)]
     lines += ["", "## 关键记录", "", "|日期|动作／工作组位|负荷原值|实际值|自报 RIR|", "|---|---|---|---|---|"]
     for p in summary["records"]:
         when = p["date"] + " " + p["local_time"]
@@ -955,8 +1130,7 @@ def strength_findings(series):
         comparison = first.get("comparison") or {}
         current = comparison.get("current")
         change = comparison.get("difference")
-        basis = {"plates_per_side_kg": "单边", "external_total_kg": "合计外重", "assistance_setting": "辅助负荷",
-            "per_dumbbell_kg": "每只", "machine_setting": "器械刻度"}.get(first.get("load_basis"), first.get("load_basis") or "负荷口径未知")
+        basis = load_basis_text(first.get("load_basis"), compact=True)
         load_value = latest[0].get("recorded_load") if latest else None
         load_unit = latest[0].get("recorded_unit") if latest else None
         if load_value is None and latest:

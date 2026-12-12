@@ -1708,6 +1708,15 @@ class TrainingService:
             raise TrainingError("找不到此训练组")
         return _decode(row)
 
+    def confirm_set_target_attribution(self, set_id, target_id, *, base_revision: int,
+                                       attribution_revision: int, event_id=None) -> dict:
+        """First explicit assignment is a separate, as-of event on an unassigned set."""
+        from .target_attribution import correct_target_attribution
+
+        return correct_target_attribution(self, set_id, None, target_id, base_revision=base_revision,
+                                          attribution_revision=attribution_revision, event_id=event_id,
+                                          first_assignment=True)
+
     def correct_set_target_attribution(self, set_id, from_target_id, to_target_id, *, base_revision: int,
                                        attribution_revision: int, event_id=None) -> dict:
         from .target_attribution import correct_target_attribution

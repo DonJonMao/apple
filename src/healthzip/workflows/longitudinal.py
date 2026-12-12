@@ -1,4 +1,5 @@
 """Descriptive component comparisons, independent of statistical plateau inference."""
+from bisect import bisect_left
 from collections import Counter, defaultdict
 from datetime import timedelta
 from statistics import median
@@ -9,6 +10,32 @@ from healthzip.science.state import sleep_intervals, stream_key
 from healthzip.training.daily_history import daily_identity
 
 from .report_inputs import report_value, source_snapshot
+
+
+def with_work_positions(rows):
+    """Translate list numbers using only explicit earlier non-work slots.
+
+    Keep original numbers and holes. A skipped work group retains its slot,
+    and missing ordinals, tied slots or another instance cannot shift it.
+    """
+    slots = defaultdict(lambda: defaultdict(list))
+    for row in rows:
+        instance, number = row.get("session_exercise_id"), row.get("set_number")
+        if instance and type(number) is int and number > 0 and not row.get("deleted_at"):
+            slots[instance][number].append(row)
+    excluded = {key: sorted(n for n, members in numbered.items()
+                            if len(members) == 1 and not members[0].get("conflicted")
+                            and members[0].get("set_type") in {"warmup", "assessment", "other"})
+                for key, numbered in slots.items()}
+    result = []
+    for row in rows:
+        number = row.get("set_number")
+        if row.get("set_type") == "work" and "set_position" not in row and type(number) is int:
+            offset = bisect_left(excluded.get(row.get("session_exercise_id"), ()), number)
+            if offset:
+                row = {**row, "set_position": number - offset}
+        result.append(row)
+    return result
 
 
 def ordinary_review(records, window, *, separate_protocols=False):

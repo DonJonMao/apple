@@ -1,0 +1,14 @@
+changed-plan-pain passed
+missing-protocol passed
+fatigue passed
+usual passed
+Traceback (most recent call last):
+  File "$REPO/tests/training/monthly_handoff_browser.py", line 179, in <module>
+    main()
+  File "$REPO/tests/training/monthly_handoff_browser.py", line 170, in main
+    results.append(_verify(root, browser, output, name, strict=strict, load=load, state=state, variant=variant))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "$REPO/tests/training/monthly_handoff_browser.py", line 73, in _verify
+    assert "8→10" in summary and "待观察" in summary and "上斜" in summary
+                                                         ^^^^^^^^^^^^^^^^^
+AssertionError

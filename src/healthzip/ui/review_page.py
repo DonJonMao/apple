@@ -1207,8 +1207,10 @@ def _render_selected_training_sets(point, rows, report_id):
         reference = str(row.get("set_uuid") or row.get("id"))
         with st.container(border=True):
             st.markdown('<span hidden data-hz-selected-set-id="' + escape(reference, quote=True) + '"></span>', unsafe_allow_html=True)
-            st.write(str(row.get("exercise_name") or row.get("exercise_id") or "实际动作")
-                + " · 第 " + number(row.get("set_number")) + " 组")
+            position = "第 " + number(row.get("set_number")) + " 组"
+            if point.get("display_exercise") and point.get("set_position") and point["set_position"] != row.get("set_number"):
+                position = f"第 {point['set_position']} 个工作组（本项{position}）"
+            st.write(str(row.get("exercise_name") or row.get("exercise_id") or "实际动作") + " · " + position)
             condition = row.get("condition") or {}
             no_external = (row.get("load_basis", condition.get("load_basis")) == "bodyweight_no_external"
                 and row.get("load_basis_confirmed", condition.get("load_basis_confirmed")) is True)

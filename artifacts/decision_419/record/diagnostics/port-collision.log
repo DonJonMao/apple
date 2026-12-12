@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "$REPO/tests/training/monthly_handoff_browser.py", line 180, in <module>
+    main()
+  File "$REPO/tests/training/monthly_handoff_browser.py", line 171, in main
+    results.append(_verify(root, browser, output, name, strict=strict, load=load, state=state, variant=variant))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "$REPO/tests/training/monthly_handoff_browser.py", line 116, in _verify
+    assert len(issues) == 1
+           ^^^^^^^^^^^^^^^^
+AssertionError

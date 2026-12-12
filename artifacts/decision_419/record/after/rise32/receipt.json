@@ -1,0 +1,957 @@
+{
+  "case": "rise32",
+  "checks": {
+    "initial-reflow": true,
+    "headline-and-action": true,
+    "reassessment": true,
+    "live-order": true,
+    "reason": true,
+    "read-only-history": true,
+    "record-390-target": true,
+    "record-390-label": true,
+    "record-390-action-context": true,
+    "record-390-units": true,
+    "record-390-visible": true,
+    "record-390-reflow": true,
+    "read-only-navigation": true,
+    "desktop-card": true,
+    "reflow-1440": true,
+    "record-1440-target": true,
+    "record-1440-label": true,
+    "record-1440-action-context": true,
+    "record-1440-units": true,
+    "record-1440-visible": true,
+    "record-1440-reflow": true,
+    "reflow-320": true,
+    "record-320-target": true,
+    "record-320-label": true,
+    "record-320-action-context": true,
+    "record-320-units": true,
+    "record-320-visible": true,
+    "record-320-reflow": true,
+    "reflow-390-150": true,
+    "record-390-150-target": true,
+    "record-390-150-label": true,
+    "record-390-150-action-context": true,
+    "record-390-150-units": true,
+    "record-390-150-visible": true,
+    "record-390-150-reflow": true,
+    "reload": true,
+    "no-page-errors": true
+  },
+  "errors": [],
+  "status": "ready",
+  "review_id": "6a570710dc75e50459623a39be89a31a581c95bbdad3ff602c23fd00e0cdd475",
+  "before": {
+    "session": {
+      "id": 4,
+      "session_uuid": "3a6c7287-1763-5430-b907-928426d61d2e",
+      "revision": 1,
+      "template_id": "235a3d51-960f-50ce-addd-afa92a0054fc",
+      "template_version": 1,
+      "session_status": "in_progress"
+    },
+    "plan_revision": "28fd8ab2b642abf033cb0346ba2cf4670f0e77977e86d0e92bbbfaa2fa6c580c",
+    "instances": [
+      {
+        "id": "5b529c4e-fe27-58e8-929b-3b08a8fc02e1",
+        "position": 0,
+        "catalog_id": "psa.ex.barbell_bench_press",
+        "revision": 1,
+        "equipment": "synthetic-judgment-barbell",
+        "name": "杠铃平板卧推",
+        "sets": [
+          {
+            "set_uuid": "ed990636-7d3a-5142-af06-74aa804833b8",
+            "set_number": 1,
+            "set_type": "work",
+            "completion_state": "draft",
+            "revision": 1,
+            "planned": {
+              "load_basis": "external_total_kg",
+              "load_unit": "kg",
+              "load_value": 60.0,
+              "reps_max": 12,
+              "reps_min": 8
+            },
+            "started_at": null,
+            "ended_at": null,
+            "load_value": null,
+            "load_unit": null,
+            "reps": null,
+            "rir": null,
+            "deleted_at": null,
+            "rest_recorded_s": null,
+            "rest_recorded_method": null
+          }
+        ]
+      },
+      {
+        "id": "38010682-ba20-5015-ba9f-24c3c1d67edd",
+        "position": 1,
+        "catalog_id": "psa.ex.dumbbell_incline_press",
+        "revision": 1,
+        "equipment": "synthetic-judgment-dumbbell",
+        "name": "上斜哑铃卧推",
+        "sets": [
+          {
+            "set_uuid": "429ecd02-58ab-5589-8313-627eb2f92baa",
+            "set_number": 1,
+            "set_type": "work",
+            "completion_state": "draft",
+            "revision": 1,
+            "planned": {
+              "load_basis": "per_dumbbell_kg",
+              "load_unit": "kg",
+              "load_value": 20.0,
+              "reps_max": 12,
+              "reps_min": 8
+            },
+            "started_at": null,
+            "ended_at": null,
+            "load_value": null,
+            "load_unit": null,
+            "reps": null,
+            "rir": null,
+            "deleted_at": null,
+            "rest_recorded_s": null,
+            "rest_recorded_method": null
+          }
+        ]
+      },
+      {
+        "id": "19075491-a39d-516a-b955-95e303ae8dc7",
+        "position": 2,
+        "catalog_id": "psa.ex.cable_chest_fly",
+        "revision": 1,
+        "equipment": "synthetic-judgment-cables",
+        "name": "绳索夹胸",
+        "sets": [
+          {
+            "set_uuid": "228e35df-474d-52ae-9ed7-701db0c25221",
+            "set_number": 1,
+            "set_type": "work",
+            "completion_state": "draft",
+            "revision": 1,
+            "planned": {
+              "load_basis": "machine_setting",
+              "load_unit": "level",
+              "load_value": 4.0,
+              "reps_max": 12,
+              "reps_min": 8
+            },
+            "started_at": null,
+            "ended_at": null,
+            "load_value": null,
+            "load_unit": null,
+            "reps": null,
+            "rir": null,
+            "deleted_at": null,
+            "rest_recorded_s": null,
+            "rest_recorded_method": null
+          }
+        ]
+      }
+    ],
+    "events": 42
+  },
+  "summary": "训练前回顾\n记录截止 · 2026/12/5 17:10\n胸大肌｜3 项最近都多做 2 次，2 项连续提高\n\n杠铃平板卧推，热身正常且状态未变时，按计划看第 1 组的改善能否保持，不追历史次数。\n\n近 30 天，杠铃平板卧推 合计外重 60 kg，第 1 组 8→10→12 次。上斜哑铃卧推 每只 20 kg，第 1 组 8→10→12 次。绳索夹胸 第 4 档，第 1 组 10→12 次（只有 2 次可比记录）。\n\n记录杠铃平板卧推第 1 组\n查看最近实绩\n核对今日状态\n\n继续保持再按当前计划核对进阶条件。单次下降分开看。\n\n为何先看这个动作\n其他动作、状态与依据\n刷新本场回顾",
+  "review": {
+    "width": 358,
+    "scroll": 358,
+    "boxes": {
+      "[data-testid=\"session-review\"]": {
+        "top": 300,
+        "bottom": 862.796875,
+        "left": 0,
+        "right": 358,
+        "text": "训练前回顾\n记录截止 · 2026/12/5 17:10\n胸大肌｜3 项最近都多做 2 次，2 项连续提高\n\n杠铃平板卧推，热身正常且状态未变时，按计划看第 1 组的改善能否保持，不追历史次数。\n\n近 30 天，杠铃平板卧推 合计外重 60 kg，第 1 组 8→10→12 次。上斜哑铃卧推 每只 20 kg，第 1 组 8→10→12 次。绳索夹胸 第 4 档，第 1 组 10→12 次（只有 2 次可比记录）。\n\n记录杠铃平板卧推第 1 组\n查看最近实绩\n核对今日状态\n\n继续保持再按当前计划核对进阶条件。单次下降分开看。\n\n为何先看这个动作\n其他动作、状态与依据\n刷新本场回顾",
+        "disclosure": false,
+        "rendered": true,
+        "font": "15px"
+      },
+      "[data-testid=\"review-headline\"]": {
+        "top": 348.796875,
+        "bottom": 402.796875,
+        "left": 15,
+        "right": 343,
+        "text": "胸大肌｜3 项最近都多做 2 次，2 项连续提高",
+        "disclosure": false,
+        "rendered": true,
+        "font": "18px"
+      },
+      "[data-testid=\"review-action\"]": {
+        "top": 409.796875,
+        "bottom": 456.296875,
+        "left": 15,
+        "right": 343,
+        "text": "杠铃平板卧推，热身正常且状态未变时，按计划看第 1 组的改善能否保持，不追历史次数。",
+        "disclosure": false,
+        "rendered": true,
+        "font": "15px"
+      },
+      "[data-testid=\"review-brief\"]": {
+        "top": 463.296875,
+        "bottom": 556.296875,
+        "left": 15,
+        "right": 343,
+        "text": "近 30 天，杠铃平板卧推 合计外重 60 kg，第 1 组 8→10→12 次。上斜哑铃卧推 每只 20 kg，第 1 组 8→10→12 次。绳索夹胸 第 4 档，第 1 组 10→12 次（只有 2 次可比记录）。",
+        "disclosure": false,
+        "rendered": true,
+        "font": "15px"
+      },
+      "[data-testid=\"review-reassessment\"]": {
+        "top": 669.296875,
+        "bottom": 715.796875,
+        "left": 15,
+        "right": 343,
+        "text": "继续保持再按当前计划核对进阶条件。单次下降分开看。",
+        "disclosure": false,
+        "rendered": true,
+        "font": "15px"
+      },
+      "[data-testid=\"review-today\"]": {
+        "top": 809.796875,
+        "bottom": 857.796875,
+        "left": 15,
+        "right": 343,
+        "text": "",
+        "disclosure": true,
+        "rendered": false,
+        "font": "15px"
+      },
+      "[data-testid=\"review-target-performance\"]": {
+        "top": 1106.46875,
+        "bottom": 1284.46875,
+        "left": 15,
+        "right": 343,
+        "text": "",
+        "disclosure": true,
+        "rendered": false,
+        "font": "12px"
+      },
+      "[data-action=\"record-next\"]": {
+        "top": 568.296875,
+        "bottom": 612.296875,
+        "left": 15,
+        "right": 216.4375,
+        "text": "记录杠铃平板卧推第 1 组",
+        "disclosure": false,
+        "rendered": true,
+        "font": "15px"
+      },
+      "[data-action=\"recent-sets\"]": {
+        "top": 568.296875,
+        "bottom": 612.296875,
+        "left": 222.4375,
+        "right": 343,
+        "text": "查看最近实绩",
+        "disclosure": false,
+        "rendered": true,
+        "font": "15px"
+      },
+      "[data-action=\"pre-state\"]": {
+        "top": 618.296875,
+        "bottom": 662.296875,
+        "left": 15,
+        "right": 343,
+        "text": "核对今日状态",
+        "disclosure": false,
+        "rendered": true,
+        "font": "15px"
+      },
+      "[data-testid=\"review-no-candidate\"]": {
+        "top": 1425.46875,
+        "bottom": 1461.46875,
+        "left": 15,
+        "right": 343,
+        "text": "",
+        "disclosure": true,
+        "rendered": false,
+        "font": "12px"
+      },
+      "[data-action=\"complete-set\"]": {
+        "top": 1568.6875,
+        "bottom": 1612.6875,
+        "left": 45,
+        "right": 344.984375,
+        "text": "",
+        "disclosure": false,
+        "rendered": true,
+        "font": "15px"
+      }
+    },
+    "badControls": [],
+    "page_width": 390,
+    "page_scroll": 390,
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "sha256": "15b0c6eeb85010e6f86b4021e931ea89ad98baf575cf4b1f98762a2e1c78b837",
+    "file": "review-390.png"
+  },
+  "history": {
+    "instance": "5b529c4e-fe27-58e8-929b-3b08a8fc02e1",
+    "text": "杠铃平板卧推｜提高\n\n合计外重 60 kg，第 1 组 8→10→12 次\n\n2026/11/25 18:03 · 原第 1 个工作组\n\n60 kg × 12 次 · RIR 2\n\n外部总重 · 原器械 synthetic-judgment-barbell\n\n场次 3 · 原组修订 2\n\n原组 2337c119-d9d0-5fb8-a38f-de14c4be9ce2\n\n2026/11/21 18:03 · 原第 1 个工作组\n\n60 kg × 10 次 · RIR 2\n\n外部总重 · 原器械 synthetic-judgment-barbell\n\n场次 2 · 原组修订 2\n\n原组 6b98a824-b165-55af-8abf-f56cbb88bc8a\n\n2026/11/16 18:03 · 原第 1 个工作组\n\n60 kg × 8 次 · RIR 2\n\n外部总重 · 原器械 synthetic-judgment-barbell\n\n场次 1 · 原组修订 2\n\n原组 7292fbb8-2156-5c27-bd5f-6565ed3648f7",
+    "first_source": "2337c119-d9d0-5fb8-a38f-de14c4be9ce2"
+  },
+  "focus": {
+    "instance": "5b529c4e-fe27-58e8-929b-3b08a8fc02e1",
+    "set": "ed990636-7d3a-5142-af06-74aa804833b8",
+    "focus": {
+      "text": "",
+      "top": 397.6875,
+      "bottom": 445.6875,
+      "font": "16px"
+    },
+    "context": {
+      "text": "杠铃平板卧推\n计划第 1 项\n第 1 个工作组\n外部总重\n实际单位待确认",
+      "top": 320.6875,
+      "bottom": 364.6875,
+      "font": "14px"
+    },
+    "unit": "",
+    "width": 358,
+    "scroll": 358,
+    "overflow": [],
+    "expected": {
+      "item": 1,
+      "list_index": 1,
+      "name": "杠铃平板卧推",
+      "instance": "5b529c4e-fe27-58e8-929b-3b08a8fc02e1",
+      "set": "ed990636-7d3a-5142-af06-74aa804833b8",
+      "type": "work",
+      "basis": "external_total_kg",
+      "equipment": "synthetic-judgment-barbell",
+      "role_number": 1
+    },
+    "caption": "记录杠铃平板卧推第 1 组",
+    "accessible_name": "记录杠铃平板卧推第 1 组"
+  },
+  "after": {
+    "session": {
+      "id": 4,
+      "session_uuid": "3a6c7287-1763-5430-b907-928426d61d2e",
+      "revision": 1,
+      "template_id": "235a3d51-960f-50ce-addd-afa92a0054fc",
+      "template_version": 1,
+      "session_status": "in_progress"
+    },
+    "plan_revision": "28fd8ab2b642abf033cb0346ba2cf4670f0e77977e86d0e92bbbfaa2fa6c580c",
+    "instances": [
+      {
+        "id": "5b529c4e-fe27-58e8-929b-3b08a8fc02e1",
+        "position": 0,
+        "catalog_id": "psa.ex.barbell_bench_press",
+        "revision": 1,
+        "equipment": "synthetic-judgment-barbell",
+        "name": "杠铃平板卧推",
+        "sets": [
+          {
+            "set_uuid": "ed990636-7d3a-5142-af06-74aa804833b8",
+            "set_number": 1,
+            "set_type": "work",
+            "completion_state": "draft",
+            "revision": 1,
+            "planned": {
+              "load_basis": "external_total_kg",
+              "load_unit": "kg",
+              "load_value": 60.0,
+              "reps_max": 12,
+              "reps_min": 8
+            },
+            "started_at": null,
+            "ended_at": null,
+            "load_value": null,
+            "load_unit": null,
+            "reps": null,
+            "rir": null,
+            "deleted_at": null,
+            "rest_recorded_s": null,
+            "rest_recorded_method": null
+          }
+        ]
+      },
+      {
+        "id": "38010682-ba20-5015-ba9f-24c3c1d67edd",
+        "position": 1,
+        "catalog_id": "psa.ex.dumbbell_incline_press",
+        "revision": 1,
+        "equipment": "synthetic-judgment-dumbbell",
+        "name": "上斜哑铃卧推",
+        "sets": [
+          {
+            "set_uuid": "429ecd02-58ab-5589-8313-627eb2f92baa",
+            "set_number": 1,
+            "set_type": "work",
+            "completion_state": "draft",
+            "revision": 1,
+            "planned": {
+              "load_basis": "per_dumbbell_kg",
+              "load_unit": "kg",
+              "load_value": 20.0,
+              "reps_max": 12,
+              "reps_min": 8
+            },
+            "started_at": null,
+            "ended_at": null,
+            "load_value": null,
+            "load_unit": null,
+            "reps": null,
+            "rir": null,
+            "deleted_at": null,
+            "rest_recorded_s": null,
+            "rest_recorded_method": null
+          }
+        ]
+      },
+      {
+        "id": "19075491-a39d-516a-b955-95e303ae8dc7",
+        "position": 2,
+        "catalog_id": "psa.ex.cable_chest_fly",
+        "revision": 1,
+        "equipment": "synthetic-judgment-cables",
+        "name": "绳索夹胸",
+        "sets": [
+          {
+            "set_uuid": "228e35df-474d-52ae-9ed7-701db0c25221",
+            "set_number": 1,
+            "set_type": "work",
+            "completion_state": "draft",
+            "revision": 1,
+            "planned": {
+              "load_basis": "machine_setting",
+              "load_unit": "level",
+              "load_value": 4.0,
+              "reps_max": 12,
+              "reps_min": 8
+            },
+            "started_at": null,
+            "ended_at": null,
+            "load_value": null,
+            "load_unit": null,
+            "reps": null,
+            "rir": null,
+            "deleted_at": null,
+            "rest_recorded_s": null,
+            "rest_recorded_method": null
+          }
+        ]
+      }
+    ],
+    "events": 42
+  },
+  "layouts": [
+    {
+      "screen": {
+        "width": 1248,
+        "scroll": 1248,
+        "boxes": {
+          "[data-testid=\"session-review\"]": {
+            "top": 332,
+            "bottom": 689.546875,
+            "left": 0,
+            "right": 1248,
+            "text": "训练前回顾\n记录截止 · 2026/12/5 17:10\n胸大肌｜3 项最近都多做 2 次，2 项连续提高\n\n杠铃平板卧推，热身正常且状态未变时，按计划看第 1 组的改善能否保持，不追历史次数。\n\n近 30 天，杠铃平板卧推 合计外重 60 kg，第 1 组 8→10→12 次。上斜哑铃卧推 每只 20 kg，第 1 组 8→10→12 次。绳索夹胸 第 4 档，第 1 组 10→12 次（只有 2 次可比记录）。\n\n记录杠铃平板卧推第 1 组\n查看最近实绩\n核对今日状态\n\n继续保持再按当前计划核对进阶条件。单次下降分开看。\n\n为何先看这个动作\n其他动作、状态与依据\n 刷新本场回顾",
+            "disclosure": false,
+            "rendered": true,
+            "font": "15px"
+          },
+          "[data-testid=\"review-headline\"]": {
+            "top": 384.796875,
+            "bottom": 411.796875,
+            "left": 19,
+            "right": 1229,
+            "text": "胸大肌｜3 项最近都多做 2 次，2 项连续提高",
+            "disclosure": false,
+            "rendered": true,
+            "font": "18px"
+          },
+          "[data-testid=\"review-action\"]": {
+            "top": 418.796875,
+            "bottom": 442.046875,
+            "left": 19,
+            "right": 1229,
+            "text": "杠铃平板卧推，热身正常且状态未变时，按计划看第 1 组的改善能否保持，不追历史次数。",
+            "disclosure": false,
+            "rendered": true,
+            "font": "15px"
+          },
+          "[data-testid=\"review-brief\"]": {
+            "top": 449.046875,
+            "bottom": 495.546875,
+            "left": 19,
+            "right": 1229,
+            "text": "近 30 天，杠铃平板卧推 合计外重 60 kg，第 1 组 8→10→12 次。上斜哑铃卧推 每只 20 kg，第 1 组 8→10→12 次。绳索夹胸 第 4 档，第 1 组 10→12 次（只有 2 次可比记录）。",
+            "disclosure": false,
+            "rendered": true,
+            "font": "15px"
+          },
+          "[data-testid=\"review-reassessment\"]": {
+            "top": 558.546875,
+            "bottom": 581.796875,
+            "left": 19,
+            "right": 1229,
+            "text": "继续保持再按当前计划核对进阶条件。单次下降分开看。",
+            "disclosure": false,
+            "rendered": true,
+            "font": "15px"
+          },
+          "[data-testid=\"review-today\"]": {
+            "top": 676.546875,
+            "bottom": 772.546875,
+            "left": 19,
+            "right": 184.890625,
+            "text": "",
+            "disclosure": true,
+            "rendered": false,
+            "font": "15px"
+          },
+          "[data-testid=\"review-target-performance\"]": {
+            "top": 1118.71875,
+            "bottom": 1394.21875,
+            "left": 19,
+            "right": 184.890625,
+            "text": "",
+            "disclosure": true,
+            "rendered": false,
+            "font": "12px"
+          },
+          "[data-action=\"record-next\"]": {
+            "top": 507.546875,
+            "bottom": 551.546875,
+            "left": 19,
+            "right": 211.890625,
+            "text": "记录杠铃平板卧推第 1 组",
+            "disclosure": false,
+            "rendered": true,
+            "font": "15px"
+          },
+          "[data-action=\"recent-sets\"]": {
+            "top": 507.546875,
+            "bottom": 551.546875,
+            "left": 217.890625,
+            "right": 329.890625,
+            "text": "查看最近实绩",
+            "disclosure": false,
+            "rendered": true,
+            "font": "15px"
+          },
+          "[data-action=\"pre-state\"]": {
+            "top": 507.546875,
+            "bottom": 551.546875,
+            "left": 335.890625,
+            "right": 447.890625,
+            "text": "核对今日状态",
+            "disclosure": false,
+            "rendered": true,
+            "font": "15px"
+          },
+          "[data-testid=\"review-no-candidate\"]": {
+            "top": 1589.21875,
+            "bottom": 1643.21875,
+            "left": 19,
+            "right": 184.890625,
+            "text": "",
+            "disclosure": true,
+            "rendered": false,
+            "font": "12px"
+          },
+          "[data-action=\"complete-set\"]": {
+            "top": 1251.4375,
+            "bottom": 1295.4375,
+            "left": 1179,
+            "right": 1223,
+            "text": "",
+            "disclosure": false,
+            "rendered": true,
+            "font": "15px"
+          }
+        },
+        "badControls": [],
+        "page_width": 1440,
+        "page_scroll": 1440,
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "sha256": "653d02a203a35b79b040fcf8616d43f4a1fbff218065a8a26f92e6c9d3fc6b2b",
+        "file": "review-1440.png"
+      },
+      "focus": {
+        "instance": "5b529c4e-fe27-58e8-929b-3b08a8fc02e1",
+        "set": "ed990636-7d3a-5142-af06-74aa804833b8",
+        "focus": {
+          "text": "",
+          "top": 428.4375,
+          "bottom": 472.4375,
+          "font": "16px"
+        },
+        "context": {
+          "text": "杠铃平板卧推\n计划第 1 项\n第 1 个工作组\n外部总重\n实际单位待确认",
+          "top": 368.4375,
+          "bottom": 412.4375,
+          "font": "14px"
+        },
+        "unit": "",
+        "width": 1248,
+        "scroll": 1248,
+        "overflow": [],
+        "expected": {
+          "item": 1,
+          "list_index": 1,
+          "name": "杠铃平板卧推",
+          "instance": "5b529c4e-fe27-58e8-929b-3b08a8fc02e1",
+          "set": "ed990636-7d3a-5142-af06-74aa804833b8",
+          "type": "work",
+          "basis": "external_total_kg",
+          "equipment": "synthetic-judgment-barbell",
+          "role_number": 1
+        },
+        "caption": "记录杠铃平板卧推第 1 组",
+        "accessible_name": "记录杠铃平板卧推第 1 组"
+      }
+    },
+    {
+      "screen": {
+        "width": 288,
+        "scroll": 288,
+        "boxes": {
+          "[data-testid=\"session-review\"]": {
+            "top": 318,
+            "bottom": 950.796875,
+            "left": 0,
+            "right": 288,
+            "text": "训练前回顾\n记录截止 · 2026/12/5 17:10\n胸大肌｜3 项最近都多做 2 次，2 项连续提高\n\n杠铃平板卧推，热身正常且状态未变时，按计划看第 1 组的改善能否保持，不追历史次数。\n\n近 30 天，杠铃平板卧推 合计外重 60 kg，第 1 组 8→10→12 次。上斜哑铃卧推 每只 20 kg，第 1 组 8→10→12 次。绳索夹胸 第 4 档，第 1 组 10→12 次（只有 2 次可比记录）。\n\n记录杠铃平板卧推第 1 组\n查看最近实绩\n核对今日状态\n\n继续保持再按当前计划核对进阶条件。单次下降分开看。\n\n为何先看这个动作\n其他动作、状态与依据\n刷新本场回顾",
+            "disclosure": false,
+            "rendered": true,
+            "font": "15px"
+          },
+          "[data-testid=\"review-headline\"]": {
+            "top": 390.296875,
+            "bottom": 444.296875,
+            "left": 15,
+            "right": 273,
+            "text": "胸大肌｜3 项最近都多做 2 次，2 项连续提高",
+            "disclosure": false,
+            "rendered": true,
+            "font": "18px"
+          },
+          "[data-testid=\"review-action\"]": {
+            "top": 451.296875,
+            "bottom": 521.046875,
+            "left": 15,
+            "right": 273,
+            "text": "杠铃平板卧推，热身正常且状态未变时，按计划看第 1 组的改善能否保持，不追历史次数。",
+            "disclosure": false,
+            "rendered": true,
+            "font": "15px"
+          },
+          "[data-testid=\"review-brief\"]": {
+            "top": 528.046875,
+            "bottom": 644.296875,
+            "left": 15,
+            "right": 273,
+            "text": "近 30 天，杠铃平板卧推 合计外重 60 kg，第 1 组 8→10→12 次。上斜哑铃卧推 每只 20 kg，第 1 组 8→10→12 次。绳索夹胸 第 4 档，第 1 组 10→12 次（只有 2 次可比记录）。",
+            "disclosure": false,
+            "rendered": true,
+            "font": "15px"
+          },
+          "[data-testid=\"review-reassessment\"]": {
+            "top": 757.296875,
+            "bottom": 803.796875,
+            "left": 15,
+            "right": 273,
+            "text": "继续保持再按当前计划核对进阶条件。单次下降分开看。",
+            "disclosure": false,
+            "rendered": true,
+            "font": "15px"
+          },
+          "[data-testid=\"review-today\"]": {
+            "top": 897.796875,
+            "bottom": 969.796875,
+            "left": 15,
+            "right": 273,
+            "text": "",
+            "disclosure": true,
+            "rendered": false,
+            "font": "15px"
+          },
+          "[data-testid=\"review-target-performance\"]": {
+            "top": 1290.46875,
+            "bottom": 1486.46875,
+            "left": 15,
+            "right": 273,
+            "text": "",
+            "disclosure": true,
+            "rendered": false,
+            "font": "12px"
+          },
+          "[data-action=\"record-next\"]": {
+            "top": 656.296875,
+            "bottom": 700.296875,
+            "left": 15,
+            "right": 273,
+            "text": "记录杠铃平板卧推第 1 组",
+            "disclosure": false,
+            "rendered": true,
+            "font": "15px"
+          },
+          "[data-action=\"recent-sets\"]": {
+            "top": 706.296875,
+            "bottom": 750.296875,
+            "left": 15,
+            "right": 141,
+            "text": "查看最近实绩",
+            "disclosure": false,
+            "rendered": true,
+            "font": "15px"
+          },
+          "[data-action=\"pre-state\"]": {
+            "top": 706.296875,
+            "bottom": 750.296875,
+            "left": 147,
+            "right": 273,
+            "text": "核对今日状态",
+            "disclosure": false,
+            "rendered": true,
+            "font": "15px"
+          },
+          "[data-testid=\"review-no-candidate\"]": {
+            "top": 1645.46875,
+            "bottom": 1681.46875,
+            "left": 15,
+            "right": 273,
+            "text": "",
+            "disclosure": true,
+            "rendered": false,
+            "font": "12px"
+          },
+          "[data-action=\"complete-set\"]": {
+            "top": 1717.390625,
+            "bottom": 1761.390625,
+            "left": 45,
+            "right": 275,
+            "text": "",
+            "disclosure": false,
+            "rendered": true,
+            "font": "15px"
+          }
+        },
+        "badControls": [],
+        "page_width": 320,
+        "page_scroll": 320,
+        "viewport": {
+          "width": 320,
+          "height": 844
+        },
+        "sha256": "e761c15620a9282ba518d62e8a413d8265ac8e62e943ad00340f9d6920cc2403",
+        "file": "review-320.png"
+      },
+      "focus": {
+        "instance": "5b529c4e-fe27-58e8-929b-3b08a8fc02e1",
+        "set": "ed990636-7d3a-5142-af06-74aa804833b8",
+        "focus": {
+          "text": "",
+          "top": 398.390625,
+          "bottom": 446.390625,
+          "font": "16px"
+        },
+        "context": {
+          "text": "杠铃平板卧推\n计划第 1 项\n第 1 个工作组\n外部总重\n实际单位待确认",
+          "top": 298.390625,
+          "bottom": 365.390625,
+          "font": "14px"
+        },
+        "unit": "",
+        "width": 288,
+        "scroll": 288,
+        "overflow": [],
+        "expected": {
+          "item": 1,
+          "list_index": 1,
+          "name": "杠铃平板卧推",
+          "instance": "5b529c4e-fe27-58e8-929b-3b08a8fc02e1",
+          "set": "ed990636-7d3a-5142-af06-74aa804833b8",
+          "type": "work",
+          "basis": "external_total_kg",
+          "equipment": "synthetic-judgment-barbell",
+          "role_number": 1
+        },
+        "caption": "记录杠铃平板卧推第 1 组",
+        "accessible_name": "记录杠铃平板卧推第 1 组"
+      }
+    },
+    {
+      "screen": {
+        "width": 358,
+        "scroll": 358,
+        "boxes": {
+          "[data-testid=\"session-review\"]": {
+            "top": 388.78125,
+            "bottom": 1300.96875,
+            "left": 0,
+            "right": 358,
+            "text": "训练前回顾\n记录截止 · 2026/12/5 17:10\n胸大肌｜3 项最近都多做 2 次，2 项连续提高\n\n杠铃平板卧推，热身正常且状态未变时，按计划看第 1 组的改善能否保持，不追历史次数。\n\n近 30 天，杠铃平板卧推 合计外重 60 kg，第 1 组 8→10→12 次。上斜哑铃卧推 每只 20 kg，第 1 组 8→10→12 次。绳索夹胸 第 4 档，第 1 组 10→12 次（只有 2 次可比记录）。\n\n记录杠铃平板卧推第 1 组\n查看最近实绩\n核对今日状态\n\n继续保持再按当前计划核对进阶条件。单次下降分开看。\n\n为何先看这个动作\n其他动作、状态与依据\n刷新本场回顾",
+            "disclosure": false,
+            "rendered": true,
+            "font": "22.5px"
+          },
+          "[data-testid=\"review-headline\"]": {
+            "top": 482.71875,
+            "bottom": 563.71875,
+            "left": 15,
+            "right": 343,
+            "text": "胸大肌｜3 项最近都多做 2 次，2 项连续提高",
+            "disclosure": false,
+            "rendered": true,
+            "font": "27px"
+          },
+          "[data-testid=\"review-action\"]": {
+            "top": 570.71875,
+            "bottom": 675.34375,
+            "left": 15,
+            "right": 343,
+            "text": "杠铃平板卧推，热身正常且状态未变时，按计划看第 1 组的改善能否保持，不追历史次数。",
+            "disclosure": false,
+            "rendered": true,
+            "font": "22.5px"
+          },
+          "[data-testid=\"review-brief\"]": {
+            "top": 682.34375,
+            "bottom": 926.46875,
+            "left": 15,
+            "right": 343,
+            "text": "近 30 天，杠铃平板卧推 合计外重 60 kg，第 1 组 8→10→12 次。上斜哑铃卧推 每只 20 kg，第 1 组 8→10→12 次。绳索夹胸 第 4 档，第 1 组 10→12 次（只有 2 次可比记录）。",
+            "disclosure": false,
+            "rendered": true,
+            "font": "22.5px"
+          },
+          "[data-testid=\"review-reassessment\"]": {
+            "top": 1054.96875,
+            "bottom": 1124.71875,
+            "left": 15,
+            "right": 343,
+            "text": "继续保持再按当前计划核对进阶条件。单次下降分开看。",
+            "disclosure": false,
+            "rendered": true,
+            "font": "22.5px"
+          },
+          "[data-testid=\"review-today\"]": {
+            "top": 1238.21875,
+            "bottom": 1346.21875,
+            "left": 15,
+            "right": 343,
+            "text": "",
+            "disclosure": true,
+            "rendered": false,
+            "font": "22.5px"
+          },
+          "[data-testid=\"review-target-performance\"]": {
+            "top": 1785.25,
+            "bottom": 2123.75,
+            "left": 15,
+            "right": 343,
+            "text": "",
+            "disclosure": true,
+            "rendered": false,
+            "font": "18px"
+          },
+          "[data-action=\"record-next\"]": {
+            "top": 938.46875,
+            "bottom": 990.21875,
+            "left": 15,
+            "right": 343,
+            "text": "记录杠铃平板卧推第 1 组",
+            "disclosure": false,
+            "rendered": true,
+            "font": "22.5px"
+          },
+          "[data-action=\"recent-sets\"]": {
+            "top": 996.21875,
+            "bottom": 1047.96875,
+            "left": 15,
+            "right": 176,
+            "text": "查看最近实绩",
+            "disclosure": false,
+            "rendered": true,
+            "font": "22.5px"
+          },
+          "[data-action=\"pre-state\"]": {
+            "top": 996.21875,
+            "bottom": 1047.96875,
+            "left": 182,
+            "right": 343,
+            "text": "核对今日状态",
+            "disclosure": false,
+            "rendered": true,
+            "font": "22.5px"
+          },
+          "[data-testid=\"review-no-candidate\"]": {
+            "top": 2395.25,
+            "bottom": 2449.25,
+            "left": 15,
+            "right": 343,
+            "text": "",
+            "disclosure": true,
+            "rendered": false,
+            "font": "18px"
+          },
+          "[data-action=\"complete-set\"]": {
+            "top": 2348.5625,
+            "bottom": 2392.5625,
+            "left": 45,
+            "right": 344.984375,
+            "text": "",
+            "disclosure": false,
+            "rendered": true,
+            "font": "22.5px"
+          }
+        },
+        "badControls": [],
+        "page_width": 390,
+        "page_scroll": 390,
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "sha256": "f6f9dadbbaf478a9087ac6c2c119cb1f246c07028b5ee5b7bdde437274fc4c42",
+        "file": "review-390-150.png"
+      },
+      "focus": {
+        "instance": "5b529c4e-fe27-58e8-929b-3b08a8fc02e1",
+        "set": "ed990636-7d3a-5142-af06-74aa804833b8",
+        "focus": {
+          "text": "",
+          "top": 397.5625,
+          "bottom": 445.5625,
+          "font": "24px"
+        },
+        "context": {
+          "text": "杠铃平板卧推\n计划第 1 项\n第 1 个工作组\n外部总重\n实际单位待确认",
+          "top": 257.0625,
+          "bottom": 355.5625,
+          "font": "21px"
+        },
+        "unit": "",
+        "width": 358,
+        "scroll": 358,
+        "overflow": [],
+        "expected": {
+          "item": 1,
+          "list_index": 1,
+          "name": "杠铃平板卧推",
+          "instance": "5b529c4e-fe27-58e8-929b-3b08a8fc02e1",
+          "set": "ed990636-7d3a-5142-af06-74aa804833b8",
+          "type": "work",
+          "basis": "external_total_kg",
+          "equipment": "synthetic-judgment-barbell",
+          "role_number": 1
+        },
+        "caption": "记录杠铃平板卧推第 1 组",
+        "accessible_name": "记录杠铃平板卧推第 1 组"
+      }
+    }
+  ]
+}

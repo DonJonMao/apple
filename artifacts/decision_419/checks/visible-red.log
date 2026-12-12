@@ -1,0 +1,129 @@
+TAP version 13
+# Subtest: ordinary history keeps previous conditions and effort boundaries while advice shows signed body facts
+ok 1 - ordinary history keeps previous conditions and effort boundaries while advice shows signed body facts
+  ---
+  duration_ms: 51.478342
+  ...
+# Subtest: one selection returns to training, expands the acknowledged action and preserves inputs
+ok 2 - one selection returns to training, expands the acknowledged action and preserves inputs
+  ---
+  duration_ms: 9.143367
+  ...
+# Subtest: closing without selecting cancels queued search and preserves all existing fields
+ok 3 - closing without selecting cancels queued search and preserves all existing fields
+  ---
+  duration_ms: 3.60978
+  ...
+# Subtest: failed addition stays in picker, accepts retry and makes repeated action explicit
+ok 4 - failed addition stays in picker, accepts retry and makes repeated action explicit
+  ---
+  duration_ms: 5.402664
+  ...
+# Subtest: observation follows incline in either plan order, recording follows the first input item
+ok 5 - observation follows incline in either plan order, recording follows the first input item
+  ---
+  duration_ms: 14.974167
+  ...
+# Subtest: work-position history does not skip earlier work or warmup rows
+ok 6 - work-position history does not skip earlier work or warmup rows
+  ---
+  duration_ms: 6.50563
+  ...
+# Subtest: the first in-progress, local or saved draft takes priority over an untouched earlier row
+ok 7 - the first in-progress, local or saved draft takes priority over an untouched earlier row
+  ---
+  duration_ms: 15.621336
+  ...
+# Subtest: deleted/replaced actions and terminal sets are never recording targets
+ok 8 - deleted/replaced actions and terminal sets are never recording targets
+  ---
+  duration_ms: 6.862005
+  ...
+# Subtest: manual selection resolves the exact same-name instance but keeps a plan-order way back
+ok 9 - manual selection resolves the exact same-name instance but keeps a plan-order way back
+  ---
+  duration_ms: 5.06345
+  ...
+# Subtest: unplanned empty draft has no implied category or unit, new draft is explicit and separate
+ok 10 - unplanned empty draft has no implied category or unit, new draft is explicit and separate
+  ---
+  duration_ms: 3.502398
+  ...
+# Subtest: machine levels read as settings in the plan and history, actual unit awaits confirmation
+ok 11 - machine levels read as settings in the plan and history, actual unit awaits confirmation
+  ---
+  duration_ms: 3.792212
+  ...
+# Subtest: live explanation distinguishes the planned start from the observation; selected rows are respected
+not ok 12 - live explanation distinguishes the planned start from the observation; selected rows are respected
+  ---
+  duration_ms: 7.811718
+  location: '$HOME/apple/tests/training/strength_picker_events_check.cjs:337:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input did not match the regular expression /按计划先记录划船/. Input:
+    
+    '<main class="shell" data-testid="training-workbench"><header class="topbar"><button type="button" class="icon" data-action="home" data-control="back" aria-label="返回"><svg class="hz-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button><div class="title"><button type="button" class="session-name" data-action="rename" aria-label="修改训练名称">Synthetic training <svg class="hz-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l4-1L21 6l-4-4L4 15v5"/><path d="M14 5l4 4"/></svg></button><div class="caption"><span data-clock="session">01:00:00</span> · 0 组完成 · 3 个动作</div></div><button type="button" class="end-button" data-action="open-finish" data-testid="end-training">结束训练</button></header><section class="scroll " aria-label="训练内容"><div data-testid="operation-status"></div><section class="form-panel session-review" data-testid="session-review" data-review-status="ready"\n' +
+      '        data-review-id="">\n' +
+      '      <div class="row between wrap"><h2>训练前回顾</h2>\n' +
+      '        \n' +
+      '      </div>\n' +
+      '      \n' +
+      '      \n' +
+      '      \n' +
+      '      \n' +
+      '      <div class="today-reading" data-testid="today-reading" data-instance-id="c">\n' +
+      '      \n' +
+      '      <h3 data-testid="review-headline">训练记录</h3>\n' +
+      '      \n' +
+      '      \n' +
+      '      \n' +
+      '      \n' +
+      '      <div class="review-links" data-testid="record-controls">\n' +
+      '      <button type="button" class="primary" data-action="record-next" data-id="a" data-set-id="a1" data-scope="[&quot;session-1&quot;,&quot;plan-1&quot;]">记录划船第 1 组</button>\n' +
+      '      <button type="button" class="secondary" data-action="recent-sets" data-id="c">查看弯举 · 计划第 3 项</button><button type="button" class="quiet" data-action="pre-state" >核对今日状态</button></div>\n' +
+      '      '
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: |-
+    <main class="shell" data-testid="training-workbench"><header class="topbar"><button type="button" class="icon" data-action="home" data-control="back" aria-label="返回"><svg class="hz-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button><div class="title"><button type="button" class="session-name" data-action="rename" aria-label="修改训练名称">Synthetic training <svg class="hz-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l4-1L21 6l-4-4L4 15v5"/><path d="M14 5l4 4"/></svg></button><div class="caption"><span data-clock="session">01:00:00</span> · 0 组完成 · 3 个动作</div></div><button type="button" class="end-button" data-action="open-finish" data-testid="end-training">结束训练</button></header><section class="scroll " aria-label="训练内容"><div data-testid="operation-status"></div><section class="form-panel session-review" data-testid="session-review" data-review-status="ready"
+            data-review-id="">
+          <div class="row between wrap"><h2>训练前回顾</h2>
+            
+          </div>
+          
+          
+          
+          
+          <div class="today-reading" data-testid="today-reading" data-instance-id="c">
+          
+          <h3 data-testid="review-headline">训练记录</h3>
+          
+          
+          
+          
+          <div class="review-links" data-testid="record-controls">
+          <button type="button" class="primary" data-action="record-next" data-id="a" data-set-id="a1" data-scope="[&quot;session-1&quot;,&quot;plan-1&quot;]">记录划船第 1 组</button>
+          <button type="button" class="secondary" data-action="recent-sets" data-id="c">查看弯举 · 计划第 3 项</button><button type="button" class="quiet" data-action="pre-state" >核对今日状态</button></div>
+          
+  operator: 'match'
+  stack: |-
+    TestContext.<anonymous> ($HOME/apple/tests/training/strength_picker_events_check.cjs:344:10)
+    Test.runInAsyncScope (node:async_hooks:206:9)
+    Test.run (node:internal/test_runner/test:796:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:526:18)
+    Test.postRun (node:internal/test_runner/test:889:19)
+    Test.run (node:internal/test_runner/test:835:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:526:7)
+  ...
+1..12
+# tests 12
+# suites 0
+# pass 11
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 234.14038

@@ -1,0 +1,25 @@
+........................................................................ [ 20%]
+........................................................................ [ 41%]
+........................................................................ [ 62%]
+................................................F....................... [ 82%]
+............................................................             [100%]
+=================================== FAILURES ===================================
+__ test_representative_original_pounds_are_not_joined_to_normalized_kilograms __
+
+tmp_path = PosixPath('$HOME/apple/.local/hz419/full-05/worker-10/pytest-base/test_representative_original_p0')
+
+    def test_representative_original_pounds_are_not_joined_to_normalized_kilograms(tmp_path):
+        path = tmp_path / "load-unit.sqlite3"
+        fields = make_trajectory(path, [11, 10])
+        with closing(Repository(path)) as repo:
+            multi = build_multi_period(repo, fields, period="week")
+        first = next(item for item in multi["strength"] if item["position"] == 1)
+        first["points"][-1].update(recorded_load=66.14, recorded_unit="lb", load=30, unit="kg")
+        text = strength_findings(multi["strength"])[0]
+>       assert "单边 66.14 lb" in text and "单边 30 lb" not in text
+E       AssertionError: assert ('单边 66.14 lb' in '上斜史密斯卧推的 3 个可比原组位次数均减少。代表原第 1 组：单边片重 66.14 lb，RIR 2；本期 10 次（较上期-1），记录 1 场。完整实际日期、相邻变化和覆盖见逐组记录。')
+
+tests/integration/test_product_repair_report_reading.py:208: AssertionError
+=========================== short test summary info ============================
+FAILED tests/integration/test_product_repair_report_reading.py::test_representative_original_pounds_are_not_joined_to_normalized_kilograms
+1 failed, 347 passed in 191.40s (0:03:11)

@@ -8,10 +8,11 @@ from __future__ import annotations
 
 from collections import Counter, defaultdict
 from statistics import median
+from zoneinfo import ZoneInfo
 
 from healthzip.science.contracts import canonical_hash, instant
 
-VERSION = "report-observations-4"
+VERSION = "report-observations-5"
 
 
 def _n(value):
@@ -318,6 +319,30 @@ def change_reading(fact, *, short=False):
         if s["last_eligible_ref"] != s["latest_ref"]:
             return text + "，末次受执行条件、质量或实例限制，不用于判升降"
         return text + ("，前后记录不能唯一比较" if s["excluded_transitions"] else "，跨场记录不足")
+    if fact.get("order_changed") and s["pattern"] != "recorded_equal":
+        # Monthly observations also retain raw transitions across a move.
+        # Describe only the eligible tail in the latest position as a run.
+        end = points[-1]
+        start = len(points) - 1
+        connected = {(pair["from_ref"], pair["to_ref"]) for pair in s["recent"]}
+        while start:
+            prev, curr = points[start - 1], points[start]
+            if ((prev["id"], curr["id"]) not in connected or curr["exercise_position"] is None
+                    or prev["exercise_position"] != curr["exercise_position"]
+                    or prev.get("prior_completed_work_sets") != curr.get("prior_completed_work_sets")):
+                break
+            start -= 1
+        text = f"{when(end)} 记录 {last}，新位置暂无连续对照"
+        if start < len(points) - 1:
+            text = (f"同一位置 {when(points[start])}至{when(end)}，"
+                    f"{_n(points[start]['value'])}→{last}")
+        previous = next((p for p in reversed(points[:start])
+                         if p["exercise_position"] is not None and end["exercise_position"] is not None
+                         and p["exercise_position"] != end["exercise_position"] and p["value"] is not None
+                         and p["id"] not in s["ambiguous_refs"] and p.get("comparison_eligible", True)), None)
+        if previous:
+            text += f"，{when(previous)} 原位置 {_n(previous['value'])} {unit}另看"
+        return text
     if s["pattern"] == "recorded_equal":
         return f"{s['sessions']} 场均为 {last}" + ("" if short else "，记录值未变不等于已测出能力持平")
     run = s["recent"]
@@ -457,19 +482,36 @@ def attach_report_plan(multi, repo, selection):
     if identity is None:
         multi.pop("report_plan", None)
         return
-    sessions = TrainingService(repo).sessions_as_of(cutoff_time=multi["window"]["cutoff_time"])
-    session = next((s for s in sessions if str(s["id"]) == str(identity)
-                    or str(s.get("session_uuid")) == str(identity)), None)
-    if session is None or session.get("session_status") not in {"in_progress", "draft", "paused"}:
+    from healthzip.training.semantics import TrainingError
+
+    service = TrainingService(repo)
+    try:
+        session = service.session_as_of(identity, cutoff_time=multi["window"]["cutoff_time"])
+    except TrainingError as exc:
+        raise ValueError("report_plan_session_not_visible_or_unfinished") from exc
+    if session.get("session_status") not in {"in_progress", "draft", "paused"}:
         raise ValueError("report_plan_session_not_visible_or_unfinished")
     actions = []
     for action in session.get("exercises", ()):
+        if action.get("deleted_at") or action.get("replaced_by_instance_id"):
+            continue
+        effective = service.targets_from_instance(action, session=session)
+        work = [row for row in action["sets"] if row.get("set_type") == "work" and not row.get("deleted_at")]
+        targets = {**(action.get("planned") or {}), "sets": [row.get("planned") or {} for row in work]}
         actions.append({"exercise_id": action["catalog_id"], "exercise": action["exercise"]["name"],
                         "instance_id": action["id"], "position": action["position"],
-                        "condition": action["condition"], "targets": action.get("planned") or {},
+                        "condition": action["condition"], "targets": targets,
+                        "target_version": effective["revision"], "has_explicit_targets": any(targets["sets"]),
+                        "work_sets": [{k: row.get(k) for k in ("set_uuid", "revision", "set_number", "completion_state")}
+                                      for row in work],
                         "applicability": "included_in_current_plan",
                         "session_id": session["id"], "template_id": session.get("template_id"),
                         "template_version": session.get("template_version"), "session_revision": session.get("revision")})
-    multi["report_plan"] = {"status": "selected_unfinished_session", "session_id": session["id"],
+
+    started = session.get("started_at")
+    local_date = (instant(started).astimezone(ZoneInfo(multi["window"]["timezone"])).date().isoformat()
+                  if started else None)
+    multi["report_plan"] = {"started_at": started, "local_date": local_date,
+                            "status": "selected_unfinished_session", "session_id": session["id"],
                             "template_id": session.get("template_id"), "template_version": session.get("template_version"),
                             "available_at": session.get("available_at"), "actions": actions}

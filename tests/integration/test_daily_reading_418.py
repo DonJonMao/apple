@@ -62,7 +62,7 @@ def test_signed_direction_and_all_original_revisions_without_prior_report(tmp_pa
         assert target["comparable_exercise_count"] == 3
         assert target["direction"] == direction
         assert word in signed["today_reading"]["headline"]
-        assert "、".join(map(str, trajectory)) in signed["today_reading"]["brief"]
+        assert "→".join(map(str, trajectory)) in signed["today_reading"]["brief"]
         assert "本月" not in str(signed["today_reading"])
         for action in signed["actions"]:
             records = action["recent_reading"]["records"]
@@ -123,7 +123,7 @@ def test_protocol_missing_retains_raw_m01_even_without_period_report(tmp_path, m
         target, = signed["target_performance"]["targets"]
         assert target["status"] == "insufficient"
         assert "12、10、8 次" in signed["today_reading"]["brief"]
-        assert "条件" in signed["today_reading"]["brief"]
+        assert "未记录休息约定，本场先核对" in signed["today_reading"]["brief"]
         assert "都回落" not in signed["today_reading"]["headline"]
 
 

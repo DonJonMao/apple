@@ -150,6 +150,7 @@ def test_r02_three_sessions_from_page_produce_protocol_identified_trend(tmp_path
         legacy(app, "set_details", set_id=row["set_uuid"])
         prefix = "set_" + row["set_uuid"]
         app.button(key=prefix + "_reference").click().run()
+        app.selectbox(key=prefix + "_unit").set_value("kg")
         app.text_input(key=prefix + "_load_value").set_value("30")
         app.text_input(key=prefix + "_reps").set_value(str(reps))
         app.text_input(key=prefix + "_rir").set_value("2")

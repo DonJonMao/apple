@@ -1,0 +1,167 @@
+FFF.FFFFFFFFFF.FF.FFF....FFFF                                            [100%]
+=================================== FAILURES ===================================
+________ test_recent_direction_before_coverage_and_name[rise32-\u591a] _________
+$ROOT/.local/hz419/base/tests/integration/test_pretraining_reading_419.py:39: in test_recent_direction_before_coverage_and_name
+    assert "分化" not in text
+E   AssertionError: assert '分化' not in '目标｜动作分化，改名动...绳索夹胸 10、12 次'
+E     
+E     '分化' is contained here:
+E       目标｜动作分化，改名动作、上斜哑铃卧推提高，绳索夹胸较上次同条件多改名动作、上斜哑铃卧推 8、10、12 次。绳索夹胸 10、12 次
+E     ?      ++
+________ test_recent_direction_before_coverage_and_name[down32-\u5c11] _________
+$ROOT/.local/hz419/base/tests/integration/test_pretraining_reading_419.py:39: in test_recent_direction_before_coverage_and_name
+    assert "分化" not in text
+E   AssertionError: assert '分化' not in '目标｜动作分化，改名动...。绳索夹胸 10、8 次'
+E     
+E     '分化' is contained here:
+E       目标｜动作分化，改名动作、上斜哑铃卧推回落，绳索夹胸较上次同条件少改名动作、上斜哑铃卧推 12、10、8 次。绳索夹胸 10、8 次
+E     ?      ++
+________________ test_common_direction_is_not_common_magnitude _________________
+$ROOT/.local/hz419/base/tests/integration/test_pretraining_reading_419.py:47: in test_common_direction_is_not_common_magnitude
+    assert "分化" not in text and "都多做" not in text and "各多" not in text
+E   AssertionError: assert ('分化' not in '胸大肌｜动作分化，杠铃...实绩，不追历史次数。  '
+E     
+E     '分化' is contained here:
+E       胸大肌｜动作分化，杠铃平板卧推、上斜哑铃卧推提高，绳索夹胸较上次同条件多 近 30 天，杠铃平板卧推 8、10、12 次。上斜哑铃卧推 8、9、12 次。绳索夹胸 10、11 次。 今天先看杠铃平板卧推。热身正常且状态未变时，按计划记实绩，不追历史次数。  
+E     ?       ++)
+_______ test_rebound_below_prior_peak_can_coexist_with_latest_agreement ________
+$ROOT/.local/hz419/base/tests/integration/test_pretraining_reading_419.py:63: in test_rebound_below_prior_peak_can_coexist_with_latest_agreement
+    assert "分化" not in text and "回升" in text and "高点" in text and "14→8→10" in text
+E   AssertionError: assert ('分化' not in '胸大肌｜动作分化，杠铃...实绩，不追历史次数。  '
+E     
+E     '分化' is contained here:
+E       胸大肌｜动作分化，杠铃平板卧推先降后回升，上斜哑铃卧推提高，绳索夹胸较上次同条件多 近 30 天，杠铃平板卧推 14、8、10 次。上斜哑铃卧推 8、10、12 次。绳索夹胸 10、12 次。 今天先看杠铃平板卧推。热身正常且状态未变时，按计划记实绩，不追历史次数。  
+E     ?       ++)
+_____________ test_identical_sequences_are_explicitly_per_exercise _____________
+$ROOT/.local/hz419/base/tests/integration/test_pretraining_reading_419.py:68: in test_identical_sequences_are_explicitly_per_exercise
+    assert "各自" in text and "12→10→8" in text and "第 1 组" in text
+E   AssertionError: assert ('各自' in '胸大肌｜3 项动作都回落 近 30 天，杠铃平板卧推、上斜哑铃卧推、绳索夹胸 12、10、8 次。 今天先看杠铃平板卧推。热身正常且状态未变时，按计划记实绩，不追历史次数。  ')
+____ test_no_new_actual_keeps_all_positions_and_distinct_question[diverge] _____
+$ROOT/.local/hz419/base/tests/integration/test_pretraining_reading_419.py:79: in test_no_new_actual_keeps_all_positions_and_distinct_question
+    assert re.search(rf"第 {position} (?:个工作)?组[^，。]*?{old}→{latest}", text), text
+E   AssertionError: 胸大肌｜杠铃平板卧推组位分化 近 30 天，杠铃平板卧推 第 1 组 8、10、12 次，第 2 组 8、7、6 次，第 3 组 8、7、5 次。 今天先看杠铃平板卧推。热身正常且状态未变时，按计划记实绩，不追历史次数。  
+E   assert None
+E    +  where None = <function search at 0xffffb7134c20>('第 1 (?:个工作)?组[^，。]*?10→12', '胸大肌｜杠铃平板卧推组位分化 近 30 天，杠铃平板卧推 第 1 组 8、10、12 次，第 2 组 8、7、6 次，第 3 组 8、7、5 次。 今天先看杠铃平板卧推。热身正常且状态未变时，按计划记实绩，不追历史次数。  ')
+E    +    where <function search at 0xffffb7134c20> = re.search
+____ test_no_new_actual_keeps_all_positions_and_distinct_question[reverse] _____
+$ROOT/.local/hz419/base/tests/integration/test_pretraining_reading_419.py:79: in test_no_new_actual_keeps_all_positions_and_distinct_question
+    assert re.search(rf"第 {position} (?:个工作)?组[^，。]*?{old}→{latest}", text), text
+E   AssertionError: 胸大肌｜杠铃平板卧推组位分化 近 30 天，杠铃平板卧推 第 1 组 12、10、8 次，第 2 组 6、7、8 次，第 3 组 5、7、8 次。 今天先看杠铃平板卧推。热身正常且状态未变时，按计划记实绩，不追历史次数。  
+E   assert None
+E    +  where None = <function search at 0xffffb7134c20>('第 1 (?:个工作)?组[^，。]*?10→8', '胸大肌｜杠铃平板卧推组位分化 近 30 天，杠铃平板卧推 第 1 组 12、10、8 次，第 2 组 6、7、8 次，第 3 组 5、7、8 次。 今天先看杠铃平板卧推。热身正常且状态未变时，按计划记实绩，不追历史次数。  ')
+E    +    where <function search at 0xffffb7134c20> = re.search
+______ test_no_new_actual_keeps_all_positions_and_distinct_question[fall] ______
+$ROOT/.local/hz419/base/tests/integration/test_pretraining_reading_419.py:79: in test_no_new_actual_keeps_all_positions_and_distinct_question
+    assert re.search(rf"第 {position} (?:个工作)?组[^，。]*?{old}→{latest}", text), text
+E   AssertionError: 胸大肌｜杠铃平板卧推回落 近 30 天，杠铃平板卧推 12、10、8 次。 今天先看杠铃平板卧推。热身正常且状态未变时，按计划记实绩，不追历史次数。  
+E   assert None
+E    +  where None = <function search at 0xffffb7134c20>('第 1 (?:个工作)?组[^，。]*?10→8', '胸大肌｜杠铃平板卧推回落 近 30 天，杠铃平板卧推 12、10、8 次。 今天先看杠铃平板卧推。热身正常且状态未变时，按计划记实绩，不追历史次数。  ')
+E    +    where <function search at 0xffffb7134c20> = re.search
+______ test_no_new_actual_keeps_all_positions_and_distinct_question[rise] ______
+$ROOT/.local/hz419/base/tests/integration/test_pretraining_reading_419.py:79: in test_no_new_actual_keeps_all_positions_and_distinct_question
+    assert re.search(rf"第 {position} (?:个工作)?组[^，。]*?{old}→{latest}", text), text
+E   AssertionError: 胸大肌｜杠铃平板卧推提高 近 30 天，杠铃平板卧推 8、10、12 次。 今天先看杠铃平板卧推。热身正常且状态未变时，按计划记实绩，不追历史次数。  
+E   assert None
+E    +  where None = <function search at 0xffffb7134c20>('第 1 (?:个工作)?组[^，。]*?10→12', '胸大肌｜杠铃平板卧推提高 近 30 天，杠铃平板卧推 8、10、12 次。 今天先看杠铃平板卧推。热身正常且状态未变时，按计划记实绩，不追历史次数。  ')
+E    +    where <function search at 0xffffb7134c20> = re.search
+_____ test_no_new_actual_keeps_all_positions_and_distinct_question[level] ______
+$ROOT/.local/hz419/base/tests/integration/test_pretraining_reading_419.py:79: in test_no_new_actual_keeps_all_positions_and_distinct_question
+    assert re.search(rf"第 {position} (?:个工作)?组[^，。]*?{old}→{latest}", text), text
+E   AssertionError: 胸大肌｜杠铃平板卧推持平 近 30 天，杠铃平板卧推 9、9、9 次。 今天先看杠铃平板卧推。热身正常且状态未变时，按计划记实绩，不追历史次数。  
+E   assert None
+E    +  where None = <function search at 0xffffb7134c20>('第 1 (?:个工作)?组[^，。]*?9→9', '胸大肌｜杠铃平板卧推持平 近 30 天，杠铃平板卧推 9、9、9 次。 今天先看杠铃平板卧推。热身正常且状态未变时，按计划记实绩，不追历史次数。  ')
+E    +    where <function search at 0xffffb7134c20> = re.search
+______ test_no_new_actual_keeps_all_positions_and_distinct_question[dip] _______
+$ROOT/.local/hz419/base/tests/integration/test_pretraining_reading_419.py:79: in test_no_new_actual_keeps_all_positions_and_distinct_question
+    assert re.search(rf"第 {position} (?:个工作)?组[^，。]*?{old}→{latest}", text), text
+E   AssertionError: 胸大肌｜杠铃平板卧推组位分化 近 30 天，杠铃平板卧推 第 1 组 10、10、8 次，第 2 组 10、10、10 次，第 3 组 9、9、9 次。 今天先看杠铃平板卧推。热身正常且状态未变时，按计划记实绩，不追历史次数。  
+E   assert None
+E    +  where None = <function search at 0xffffb7134c20>('第 1 (?:个工作)?组[^，。]*?10→8', '胸大肌｜杠铃平板卧推组位分化 近 30 天，杠铃平板卧推 第 1 组 10、10、8 次，第 2 组 10、10、10 次，第 3 组 9、9、9 次。 今天先看杠铃平板卧推。热身正常且状态未变时，按计划记实绩，不追历史次数。  ')
+E    +    where <function search at 0xffffb7134c20> = re.search
+______________ test_one_condition_at_a_time[only_first-required0] ______________
+$ROOT/.local/hz419/base/tests/integration/test_pretraining_reading_419.py:104: in test_one_condition_at_a_time
+    assert all(word in text for word in required), text
+E   AssertionError: 胸大肌｜杠铃平板卧推组位分化  今天先看杠铃平板卧推。热身正常且状态未变时，按计划记实绩，不追历史次数。 杠铃平板卧推第 1 个工作组 合计外重60 kg 8→10 次，一次回升仍需观察。杠铃平板卧推第 2 个工作组还没有新实绩，待观察。杠铃平板卧推第 3 个工作组还没有新实绩，待观察。 
+E   assert False
+E    +  where False = all(<generator object test_one_condition_at_a_time.<locals>.<genexpr> at 0xffffb56c1620>)
+_________________ test_one_condition_at_a_time[load-required1] _________________
+$ROOT/.local/hz419/base/tests/integration/test_pretraining_reading_419.py:104: in test_one_condition_at_a_time
+    assert all(word in text for word in required), text
+E   AssertionError: 胸大肌｜杠铃平板卧推回落  今天先看杠铃平板卧推。计划改为合计外重65 kg，不接续原负荷。热身正常且状态未变时，按计划记实绩，不追历史次数。 杠铃平板卧推第 1 个工作组还没有新实绩，待观察。杠铃平板卧推第 2 个工作组还没有新实绩，待观察。杠铃平板卧推第 3 个工作组还没有新实绩，待观察。 
+E   assert False
+E    +  where False = all(<generator object test_one_condition_at_a_time.<locals>.<genexpr> at 0xffffb1ffb680>)
+_______________ test_one_condition_at_a_time[repeated-required3] _______________
+$ROOT/.local/hz419/base/tests/integration/test_pretraining_reading_419.py:104: in test_one_condition_at_a_time
+    assert all(word in text for word in required), text
+E   AssertionError: 胸大肌｜杠铃平板卧推末两次持平  今天先看杠铃平板卧推。热身正常且状态未变时，按计划记实绩，不追历史次数。 杠铃平板卧推第 1 个工作组 合计外重60 kg 8→8 次。杠铃平板卧推第 2 个工作组 合计外重60 kg 7→7 次。杠铃平板卧推第 3 个工作组 合计外重60 kg 6→6 次。 
+E   assert False
+E    +  where False = all(<generator object test_one_condition_at_a_time.<locals>.<genexpr> at 0xffffb1fbec00>)
+_______________ test_one_condition_at_a_time[revised-required4] ________________
+$ROOT/.local/hz419/base/tests/integration/test_pretraining_reading_419.py:104: in test_one_condition_at_a_time
+    assert all(word in text for word in required), text
+E   AssertionError: 胸大肌｜杠铃平板卧推回落  今天先看杠铃平板卧推。热身正常且状态未变时，按计划记实绩，不追历史次数。 杠铃平板卧推第 1 个工作组还没有新实绩，待观察。杠铃平板卧推第 2 个工作组还没有新实绩，待观察。杠铃平板卧推第 3 个工作组还没有新实绩，待观察。 
+E   assert False
+E    +  where False = all(<generator object test_one_condition_at_a_time.<locals>.<genexpr> at 0xffffb1fbec00>)
+_______________ test_one_condition_at_a_time[backfill-required6] _______________
+$ROOT/.local/hz419/base/tests/integration/test_pretraining_reading_419.py:104: in test_one_condition_at_a_time
+    assert all(word in text for word in required), text
+E   AssertionError: 胸大肌｜先看最近实绩，条件待核对  今天先看杠铃平板卧推。热身正常且状态未变时，按计划记实绩，不追历史次数。 杠铃平板卧推第 1 个工作组 合计外重60 kg 8→11 次，执行条件已变。杠铃平板卧推第 2 个工作组 合计外重60 kg 7→10 次，执行条件已变。杠铃平板卧推第 3 个工作组 合计外重60 kg 6→9 次，执行条件已变。 
+E   assert False
+E    +  where False = all(<generator object test_one_condition_at_a_time.<locals>.<genexpr> at 0xffffb1fbe960>)
+_________________ test_one_condition_at_a_time[one-required7] __________________
+$ROOT/.local/hz419/base/tests/integration/test_pretraining_reading_419.py:104: in test_one_condition_at_a_time
+    assert all(word in text for word in required), text
+E   AssertionError: 胸大肌｜先看最近实绩，条件待核对 近 30 天，杠铃平板卧推 8 次，可比训练日不足。 今天先看杠铃平板卧推。热身正常且状态未变时，按计划记实绩，不追历史次数。  
+E   assert False
+E    +  where False = all(<generator object test_one_condition_at_a_time.<locals>.<genexpr> at 0xffffb1eaba00>)
+________________ test_one_condition_at_a_time[first-required8] _________________
+$ROOT/.local/hz419/base/tests/integration/test_pretraining_reading_419.py:104: in test_one_condition_at_a_time
+    assert all(word in text for word in required), text
+E   AssertionError: 胸大肌｜尚无可比训练 近 30 天，杠铃平板卧推 尚无工作组记录。 今天先看杠铃平板卧推。热身正常且状态未变时，按计划记实绩，不追历史次数。  
+E   assert False
+E    +  where False = all(<generator object test_one_condition_at_a_time.<locals>.<genexpr> at 0xffffb1eaaa40>)
+____________ test_actual_issue_clock_not_just_cutoff_controls_prior ____________
+$ROOT/.local/hz419/base/tests/integration/test_pretraining_reading_419.py:118: in test_actual_issue_clock_not_just_cutoff_controls_prior
+    assert not signed["today_reading"]["source_question_ids"]
+E   AssertionError: assert not ['328187810b91ef9edf70a3674b84304760e181977bfcd382a06e454f5c92df43']
+_______________ test_week_month_deduplication_and_repeat_refresh _______________
+$ROOT/.local/hz419/base/tests/integration/test_pretraining_reading_419.py:129: in test_week_month_deduplication_and_repeat_refresh
+    assert initial["followup"].count("10→8") == 1
+E   AssertionError: assert 0 == 1
+E    +  where 0 = <built-in method count of str object at 0xffffab36b750>('10→8')
+E    +    where <built-in method count of str object at 0xffffab36b750> = '杠铃平板卧推第 1 个工作组还没有新实绩，待观察。杠铃平板卧推第 2 个工作组还没有新实绩，待观察。杠铃平板卧推第 3 个工作组还没有新实绩，待观察。'.count
+____________ test_sleep_is_context_with_its_own_coverage_and_units _____________
+$ROOT/.local/hz419/base/tests/integration/test_pretraining_reading_419.py:138: in test_sleep_is_context_with_its_own_coverage_and_units
+    assert all(s in text for s in ("07:00", "3 小时 45 分", "3 晚", "7 小时 30 分", "自评", "完整", "热身"))
+E   assert False
+E    +  where False = all(<generator object test_sleep_is_context_with_its_own_coverage_and_units.<locals>.<genexpr> at 0xffffb56c1c40>)
+____ test_body_projection_keeps_raw_fields_without_printing_internal_units _____
+$ROOT/.local/hz419/base/tests/integration/test_pretraining_reading_419.py:157: in test_body_projection_keeps_raw_fields_without_printing_internal_units
+    assert by_key[key].get("display_unit", by_key[key]["unit"]) not in {"ordinal", "categorical"}
+E   AssertionError: assert 'categorical' not in {'categorical', 'ordinal'}
+E    +  where 'categorical' = <built-in method get of dict object at 0xffffa8f2f980>('display_unit', 'categorical')
+E    +    where <built-in method get of dict object at 0xffffa8f2f980> = {'metric_id': 'STATE-PAIN', 'title': '疼痛自评', 'unit': 'categorical', 'observations': [{'value': 'reported', 'at': '2026...description': '胸 · healthzip_original_ordinal_5_v1 · subjective_log:2 · 来源修订 5 · 记录到达 2026-12-05T09:05:00.000Z'}], ...}.get
+=========================== short test summary info ============================
+FAILED tests/integration/test_pretraining_reading_419.py::test_recent_direction_before_coverage_and_name[rise32-\u591a]
+FAILED tests/integration/test_pretraining_reading_419.py::test_recent_direction_before_coverage_and_name[down32-\u5c11]
+FAILED tests/integration/test_pretraining_reading_419.py::test_common_direction_is_not_common_magnitude
+FAILED tests/integration/test_pretraining_reading_419.py::test_rebound_below_prior_peak_can_coexist_with_latest_agreement
+FAILED tests/integration/test_pretraining_reading_419.py::test_identical_sequences_are_explicitly_per_exercise
+FAILED tests/integration/test_pretraining_reading_419.py::test_no_new_actual_keeps_all_positions_and_distinct_question[diverge]
+FAILED tests/integration/test_pretraining_reading_419.py::test_no_new_actual_keeps_all_positions_and_distinct_question[reverse]
+FAILED tests/integration/test_pretraining_reading_419.py::test_no_new_actual_keeps_all_positions_and_distinct_question[fall]
+FAILED tests/integration/test_pretraining_reading_419.py::test_no_new_actual_keeps_all_positions_and_distinct_question[rise]
+FAILED tests/integration/test_pretraining_reading_419.py::test_no_new_actual_keeps_all_positions_and_distinct_question[level]
+FAILED tests/integration/test_pretraining_reading_419.py::test_no_new_actual_keeps_all_positions_and_distinct_question[dip]
+FAILED tests/integration/test_pretraining_reading_419.py::test_one_condition_at_a_time[only_first-required0]
+FAILED tests/integration/test_pretraining_reading_419.py::test_one_condition_at_a_time[load-required1]
+FAILED tests/integration/test_pretraining_reading_419.py::test_one_condition_at_a_time[repeated-required3]
+FAILED tests/integration/test_pretraining_reading_419.py::test_one_condition_at_a_time[revised-required4]
+FAILED tests/integration/test_pretraining_reading_419.py::test_one_condition_at_a_time[backfill-required6]
+FAILED tests/integration/test_pretraining_reading_419.py::test_one_condition_at_a_time[one-required7]
+FAILED tests/integration/test_pretraining_reading_419.py::test_one_condition_at_a_time[first-required8]
+FAILED tests/integration/test_pretraining_reading_419.py::test_actual_issue_clock_not_just_cutoff_controls_prior
+FAILED tests/integration/test_pretraining_reading_419.py::test_week_month_deduplication_and_repeat_refresh
+FAILED tests/integration/test_pretraining_reading_419.py::test_sleep_is_context_with_its_own_coverage_and_units
+FAILED tests/integration/test_pretraining_reading_419.py::test_body_projection_keeps_raw_fields_without_printing_internal_units
+22 failed, 7 passed in 17.31s

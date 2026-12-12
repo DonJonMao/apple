@@ -28,7 +28,7 @@ from healthzip.training.service import TrainingService
 
 from .longitudinal import ordinary_review
 
-VERSION = "calendar-multi-period-1.5"
+VERSION = "calendar-multi-period-1.6"
 # A chart/request revision cannot rename a physical track. Historical model
 # packets use its stable ID to bind the same original groups and positions.
 SERIES_IDENTITY = "calendar-multi-period-1.4"
@@ -336,9 +336,16 @@ def strength_facts(rows, events, windows, cutoff_time, *, separate_protocols=Fal
     """Reuse canonical physical identity and all original set positions."""
     from healthzip.analytics.training_performance import ENDPOINTS, _series
 
-    from .report_reading import outcome_unit_label, rir_label, rir_present, within_period_outcome
+    from .longitudinal import with_work_positions
+    from .report_reading import (
+        load_basis_text,
+        outcome_unit_label,
+        rir_label,
+        rir_present,
+        within_period_outcome,
+    )
 
-    ordinary = ordinary_review([r for r in rows if not r.get("conflicted")],
+    ordinary = ordinary_review([r for r in with_work_positions(rows) if not r.get("conflicted")],
         {"start": windows[0]["start"], "end": windows[-1]["observed_end"]}, separate_protocols=separate_protocols)
     context = _training_context(events, rows)
     raw_by_ref = {row["set_uuid"]: row for row in rows}
@@ -384,8 +391,7 @@ def strength_facts(rows, events, windows, cutoff_time, *, separate_protocols=Fal
                 periods.append({**bounds, **_stats(chosen), "fair": _stats(fair_chosen),
                     "session_count": len({p["session_id"] for p in chosen}),
                     "records": [{k: p.get(k) for k in ("date", "occurred_at", "value", "rir", "rir_interval", "session_id", "record_refs")} for p in chosen]})
-            basis = {"plates_per_side_kg": "单边片重", "external_total_kg": "合计外重",
-                "assistance_setting": "辅助负荷", "added_load_kg": "附重"}.get(group["load_basis"], group["load_basis"] or "负荷口径未知")
+            basis = load_basis_text(group["load_basis"])
             label = f"{group['exercise']}（{basis} {load:g} {unit}，原第 {group['position']} 组）" if load is not None else f"{group['exercise']}（原第 {group['position']} 组）"
             if group["load_basis"] == "machine_setting" and unit == "level" and load is not None:
                 label = f"{group['exercise']}（第 {load:g} 档，原第 {group['position']} 组）"

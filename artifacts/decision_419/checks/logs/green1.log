@@ -1,0 +1,10 @@
+..F..........                                                            [100%]
+=================================== FAILURES ===================================
+_ test_ordinary_has_its_own_originals_without_inventing_an_attribution[no_protocol] _
+tests/integration/test_decision_419.py:54: in test_ordinary_has_its_own_originals_without_inventing_an_attribution
+    assert all(not p["condition"].get("protocol") for p in s["records"])
+E   assert False
+E    +  where False = all(<generator object test_ordinary_has_its_own_originals_without_inventing_an_attribution.<locals>.<genexpr> at 0xffff9e1697e0>)
+=========================== short test summary info ============================
+FAILED tests/integration/test_decision_419.py::test_ordinary_has_its_own_originals_without_inventing_an_attribution[no_protocol]
+1 failed, 12 passed in 6.10s

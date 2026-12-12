@@ -1,0 +1,99 @@
+{
+  "report_id": "930f3d254b99b14fc9f93e000127839356ee6d311b7d9feccc3e10cd9dc26537",
+  "version": "joint-period-report-4.18.0",
+  "content_signature": "28e49176e9551ac7241343a1495df9bc012fbfb669760fa94d87f22643add268",
+  "created_at": "2026-12-12T10:43:13.778507+00:00",
+  "report_window": {
+    "closure": "[start,end)",
+    "complete": false,
+    "end": "2026-11-30T00:00:00+08:00",
+    "observed_end": "2026-11-29T23:59:59+08:00",
+    "start": "2026-11-23T00:00:00+08:00",
+    "timezone": "Asia/Shanghai"
+  },
+  "cutoff_time": "2026-11-29T23:59:59+08:00",
+  "input_snapshot": "f1a84f14f88c8171202a14cee6f53a025ddd36db4cb100d38c9d19cc0d979695",
+  "freeze_request_id": "adec284b42f54fa09ba088d689f1d12f",
+  "finding_links": [
+    {
+      "date": "2026-11-25",
+      "record_ref": "health_sample:1",
+      "series_ids": [
+        "e53d59a998f2914210dd2b3277f9019ab0b8616e0a7de7d2e27a6a3d30f503b9"
+      ],
+      "series_labels": {
+        "e53d59a998f2914210dd2b3277f9019ab0b8616e0a7de7d2e27a6a3d30f503b9": "睡眠事件、时长与分期 · 合成主睡眠手表 / synthetic-watch / synthetic-confirmed-main-v1 / synthetic-v1"
+      },
+      "session_id": null,
+      "statement": "睡眠事件、时长与分期仅有 1 个有效周期，按实际日期查看，尚不足以概括多期走势。本期或上期没有可比记录，环比留空。本期仅有 1 个完整记录日用于比较，不代表其余日期。"
+    }
+  ],
+  "sha256": "5f6184fe837abd2ca0a724774368adf5431b1f0946866f5d53c9840c3c54b029",
+  "synthetic": true,
+  "reopened_equal": true,
+  "view": "report-reading-view-6",
+  "observation_summary": {
+    "actions": [],
+    "body": [
+      "本周睡眠事件、时长与分期代表值 7.5 小时（合成主睡眠手表）。",
+      "身体与表现的共同变化不证明原因。睡眠质量、未测生活因素和实际努力仍可能影响解释。"
+    ],
+    "brief": {
+      "action": "下期核对睡眠事件、时长与分期的同来源日期、完整日覆盖与测量条件。",
+      "body": "本周睡眠事件、时长与分期代表值 7.5 小时（合成主睡眠手表）。",
+      "finding": "本周尚无工作组实绩。",
+      "safety": "状态如常、无相关不适且热身正常时再对照。有不适或明显疲劳先处理状态，不为复测硬做。",
+      "update": "同条件下再有实绩，才可核对变化。"
+    },
+    "coverage": {
+      "distinct_main_sleep_nights": 0,
+      "recorded_work_sets": 0,
+      "sessions": 0
+    },
+    "evidence": [],
+    "last_training_date": null,
+    "overall_review": {
+      "exercise_ids": [],
+      "limitations": [
+        "不同部位关联的同一身体记录仍是同一次观察，不增加独立身体样本。",
+        "共同变化不能确定原因，也不证明全身或局部恢复异常；各动作及相反观察仍需分别核对。"
+      ],
+      "pairs": [],
+      "priority": "individual_task_review",
+      "reading": [],
+      "status": "not_established",
+      "target_ids": [],
+      "version": "cross-target-body-observations-1"
+    },
+    "period": "week",
+    "period_label": "2026-11-23 至 11-29 · 截至周日23:59 · 已记 0 场",
+    "records": [],
+    "review_focus": "start",
+    "targets": [],
+    "version": "observation-reading-4",
+    "window": {
+      "calendar_days": 7,
+      "complete": false,
+      "end": "2026-11-30T00:00:00+08:00",
+      "fair_end": "2026-11-29T23:59:59+08:00",
+      "fair_observable_days": 7,
+      "observable_days": 7,
+      "observed_end": "2026-11-29T23:59:59+08:00",
+      "start": "2026-11-23T00:00:00+08:00",
+      "timezone": "Asia/Shanghai",
+      "training": {
+        "actual_training_dates": [],
+        "completed_sessions": 0,
+        "completed_sessions_per_observable_day": 0.0,
+        "completed_work_sets": 0,
+        "fair_completed_sessions": 0,
+        "fair_completed_work_sets": 0,
+        "scope": "recorded_actual_opportunities_unknown_missing_days_not_rest",
+        "session_refs": [],
+        "started_sessions": 0,
+        "work_dates": [],
+        "work_sessions": 0
+      }
+    }
+  }
+}

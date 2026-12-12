@@ -1,0 +1,14 @@
+...........F...............................................              [100%]
+=================================== FAILURES ===================================
+__ test_revised_plan_uses_the_selected_set_version_only_after_it_was_visible ___
+tests/integration/test_weekly_419.py:207: in test_revised_plan_uses_the_selected_set_version_only_after_it_was_visible
+    assert service.get_set(row["set_uuid"]) == revised
+E   AssertionError: assert {'id': 25, 'f...6-11-30', ...} == {'status': 's...n_id': 9, ...}
+E     
+E     Omitting 69 identical items, use -vv to show
+E     Right contains 2 more items:
+E     {'event_id': '95ff3131-6ba9-4be6-8fde-15a5f2cb92ad', 'status': 'saved'}
+E     Use -v to get more diff
+=========================== short test summary info ============================
+FAILED tests/integration/test_weekly_419.py::test_revised_plan_uses_the_selected_set_version_only_after_it_was_visible
+1 failed, 58 passed in 54.83s

@@ -1,0 +1,174 @@
+........................................................................ [ 20%]
+........................................................................ [ 41%]
+........................................................................ [ 62%]
+...................................................FFFF................. [ 82%]
+............................................................             [100%]
+=================================== FAILURES ===================================
+_ test_formal_pretraining_checks_report_publication_time[2026-12-02T15:59:59.999999+00:00-True-False] _
+
+tmp_path = PosixPath('$HOME/apple/.local/hz419/full-01/worker-05/pytest-base/test_formal_pretraining_checks0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xffff8b9fff90>
+legacy = False, signed_at = '2026-12-02T15:59:59.999999+00:00', visible = True
+
+    @pytest.mark.parametrize("legacy", [False, True])
+    @pytest.mark.parametrize("signed_at,visible", [
+        ("2026-12-02T15:59:59.999999+00:00", True),
+        ("2026-12-02T16:00:00+00:00", True),
+        ("2026-12-02T16:00:00.000001+00:00", False),
+        (LATE_SIGNATURE, False),
+    ])
+    def test_formal_pretraining_checks_report_publication_time(tmp_path, monkeypatch, legacy, signed_at, visible):
+        with closing(Repository(tmp_path / "pretraining-publication.db")) as repo:
+            seeded = seed_monthly_v3(repo)
+            identity, frozen = _signed_report(repo, seeded, monkeypatch, signed_at=signed_at, legacy=legacy)
+            monkeypatch.setattr(session_review, "timestamp",
+                lambda value=None: timestamp(value) if value is not None else PRETRAINING_CUTOFF)
+            with training_clock(PRETRAINING_CUTOFF):
+                request = session_review.capture_request(repo, seeded["plan_session_id"],
+                    request_id="pretraining-publication-boundary", knowledge_root=tmp_path / "no-knowledge")
+                assert request["status"] == "queued"
+                issued = session_review.issue_review(repo, request)
+            assert issued["status"] == "ready"
+            entry, = issued["review"]["muscle_judgments"]
+            assert entry["target_id"] == CHEST
+            actions = entry["observation_actions"]
+            assert actions
+            if visible:
+>               assert {action["prior_observation"]["source_id"] for action in actions
+                        if action.get("prior_observation")} == {identity}
+E               AssertionError: assert set() == {'4f4846c6c70...3a6a4efdfa09'}
+E                 
+E                 Extra items in the right set:
+E                 '4f4846c6c70b616e2104a646460fd20e44acd19ee6c6f11377693a6a4efdfa09'
+E                 Use -v to get more diff
+
+tests/integration/test_observation_publication_visibility.py:66: AssertionError
+_ test_formal_pretraining_checks_report_publication_time[2026-12-02T15:59:59.999999+00:00-True-True] _
+
+tmp_path = PosixPath('$HOME/apple/.local/hz419/full-01/worker-05/pytest-base/test_formal_pretraining_checks1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xffff8bfb1410>
+legacy = True, signed_at = '2026-12-02T15:59:59.999999+00:00', visible = True
+
+    @pytest.mark.parametrize("legacy", [False, True])
+    @pytest.mark.parametrize("signed_at,visible", [
+        ("2026-12-02T15:59:59.999999+00:00", True),
+        ("2026-12-02T16:00:00+00:00", True),
+        ("2026-12-02T16:00:00.000001+00:00", False),
+        (LATE_SIGNATURE, False),
+    ])
+    def test_formal_pretraining_checks_report_publication_time(tmp_path, monkeypatch, legacy, signed_at, visible):
+        with closing(Repository(tmp_path / "pretraining-publication.db")) as repo:
+            seeded = seed_monthly_v3(repo)
+            identity, frozen = _signed_report(repo, seeded, monkeypatch, signed_at=signed_at, legacy=legacy)
+            monkeypatch.setattr(session_review, "timestamp",
+                lambda value=None: timestamp(value) if value is not None else PRETRAINING_CUTOFF)
+            with training_clock(PRETRAINING_CUTOFF):
+                request = session_review.capture_request(repo, seeded["plan_session_id"],
+                    request_id="pretraining-publication-boundary", knowledge_root=tmp_path / "no-knowledge")
+                assert request["status"] == "queued"
+                issued = session_review.issue_review(repo, request)
+            assert issued["status"] == "ready"
+            entry, = issued["review"]["muscle_judgments"]
+            assert entry["target_id"] == CHEST
+            actions = entry["observation_actions"]
+            assert actions
+            if visible:
+>               assert {action["prior_observation"]["source_id"] for action in actions
+                        if action.get("prior_observation")} == {identity}
+E               AssertionError: assert set() == {'legacy-publ...-observation'}
+E                 
+E                 Extra items in the right set:
+E                 'legacy-published-observation'
+E                 Use -v to get more diff
+
+tests/integration/test_observation_publication_visibility.py:66: AssertionError
+_ test_formal_pretraining_checks_report_publication_time[2026-12-02T16:00:00+00:00-True-False] _
+
+tmp_path = PosixPath('$HOME/apple/.local/hz419/full-01/worker-05/pytest-base/test_formal_pretraining_checks2')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xffff8c4e8a90>
+legacy = False, signed_at = '2026-12-02T16:00:00+00:00', visible = True
+
+    @pytest.mark.parametrize("legacy", [False, True])
+    @pytest.mark.parametrize("signed_at,visible", [
+        ("2026-12-02T15:59:59.999999+00:00", True),
+        ("2026-12-02T16:00:00+00:00", True),
+        ("2026-12-02T16:00:00.000001+00:00", False),
+        (LATE_SIGNATURE, False),
+    ])
+    def test_formal_pretraining_checks_report_publication_time(tmp_path, monkeypatch, legacy, signed_at, visible):
+        with closing(Repository(tmp_path / "pretraining-publication.db")) as repo:
+            seeded = seed_monthly_v3(repo)
+            identity, frozen = _signed_report(repo, seeded, monkeypatch, signed_at=signed_at, legacy=legacy)
+            monkeypatch.setattr(session_review, "timestamp",
+                lambda value=None: timestamp(value) if value is not None else PRETRAINING_CUTOFF)
+            with training_clock(PRETRAINING_CUTOFF):
+                request = session_review.capture_request(repo, seeded["plan_session_id"],
+                    request_id="pretraining-publication-boundary", knowledge_root=tmp_path / "no-knowledge")
+                assert request["status"] == "queued"
+                issued = session_review.issue_review(repo, request)
+            assert issued["status"] == "ready"
+            entry, = issued["review"]["muscle_judgments"]
+            assert entry["target_id"] == CHEST
+            actions = entry["observation_actions"]
+            assert actions
+            if visible:
+>               assert {action["prior_observation"]["source_id"] for action in actions
+                        if action.get("prior_observation")} == {identity}
+E               AssertionError: assert set() == {'160bff679b8...8912067348ac'}
+E                 
+E                 Extra items in the right set:
+E                 '160bff679b89bbd2056b7de807fbd1255560b4a5c60c920dbe958912067348ac'
+E                 Use -v to get more diff
+
+tests/integration/test_observation_publication_visibility.py:66: AssertionError
+_ test_formal_pretraining_checks_report_publication_time[2026-12-02T16:00:00+00:00-True-True] _
+
+tmp_path = PosixPath('$HOME/apple/.local/hz419/full-01/worker-05/pytest-base/test_formal_pretraining_checks3')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xffff8b8d1390>
+legacy = True, signed_at = '2026-12-02T16:00:00+00:00', visible = True
+
+    @pytest.mark.parametrize("legacy", [False, True])
+    @pytest.mark.parametrize("signed_at,visible", [
+        ("2026-12-02T15:59:59.999999+00:00", True),
+        ("2026-12-02T16:00:00+00:00", True),
+        ("2026-12-02T16:00:00.000001+00:00", False),
+        (LATE_SIGNATURE, False),
+    ])
+    def test_formal_pretraining_checks_report_publication_time(tmp_path, monkeypatch, legacy, signed_at, visible):
+        with closing(Repository(tmp_path / "pretraining-publication.db")) as repo:
+            seeded = seed_monthly_v3(repo)
+            identity, frozen = _signed_report(repo, seeded, monkeypatch, signed_at=signed_at, legacy=legacy)
+            monkeypatch.setattr(session_review, "timestamp",
+                lambda value=None: timestamp(value) if value is not None else PRETRAINING_CUTOFF)
+            with training_clock(PRETRAINING_CUTOFF):
+                request = session_review.capture_request(repo, seeded["plan_session_id"],
+                    request_id="pretraining-publication-boundary", knowledge_root=tmp_path / "no-knowledge")
+                assert request["status"] == "queued"
+                issued = session_review.issue_review(repo, request)
+            assert issued["status"] == "ready"
+            entry, = issued["review"]["muscle_judgments"]
+            assert entry["target_id"] == CHEST
+            actions = entry["observation_actions"]
+            assert actions
+            if visible:
+>               assert {action["prior_observation"]["source_id"] for action in actions
+                        if action.get("prior_observation")} == {identity}
+E               AssertionError: assert set() == {'legacy-publ...-observation'}
+E                 
+E                 Extra items in the right set:
+E                 'legacy-published-observation'
+E                 Use -v to get more diff
+
+tests/integration/test_observation_publication_visibility.py:66: AssertionError
+=============================== warnings summary ===============================
+tests/integration/test_current_training_three_repairs.py::test_real_app_ordinary_plan_update_and_deleted_history
+  tests/integration/test_current_training_three_repairs.py:232: PytestWarning: record_property is incompatible with junit_family 'xunit2' (use 'legacy' or 'xunit1')
+    def test_real_app_ordinary_plan_update_and_deleted_history(tmp_path, monkeypatch, record_property):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/integration/test_observation_publication_visibility.py::test_formal_pretraining_checks_report_publication_time[2026-12-02T15:59:59.999999+00:00-True-False]
+FAILED tests/integration/test_observation_publication_visibility.py::test_formal_pretraining_checks_report_publication_time[2026-12-02T15:59:59.999999+00:00-True-True]
+FAILED tests/integration/test_observation_publication_visibility.py::test_formal_pretraining_checks_report_publication_time[2026-12-02T16:00:00+00:00-True-False]
+FAILED tests/integration/test_observation_publication_visibility.py::test_formal_pretraining_checks_report_publication_time[2026-12-02T16:00:00+00:00-True-True]
+4 failed, 344 passed, 1 warning in 184.54s (0:03:04)

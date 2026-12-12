@@ -1,0 +1,18 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+______ test_same_work_position_after_a_warmup_is_not_the_second_work_set _______
+tests/integration/test_decision_419.py:127: in test_same_work_position_after_a_warmup_is_not_the_second_work_set
+    assert {p["set_position"] for p in s["records"]} == {1}
+E   assert {1, 2} == {1}
+E     
+E     Extra items in the left set:
+E     2
+E     Use -v to get more diff
+_________ test_skipped_work_slots_and_missing_ordinals_do_not_collapse _________
+tests/integration/test_decision_419.py:133: in test_skipped_work_slots_and_missing_ordinals_do_not_collapse
+    from healthzip.workflows.longitudinal import with_work_positions
+E   ImportError: cannot import name 'with_work_positions' from 'healthzip.workflows.longitudinal' ($HOME/apple/.local/hz419/base/src/healthzip/workflows/longitudinal.py)
+=========================== short test summary info ============================
+FAILED tests/integration/test_decision_419.py::test_same_work_position_after_a_warmup_is_not_the_second_work_set
+FAILED tests/integration/test_decision_419.py::test_skipped_work_slots_and_missing_ordinals_do_not_collapse
+2 failed, 13 deselected in 0.76s

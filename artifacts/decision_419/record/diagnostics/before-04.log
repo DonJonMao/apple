@@ -1,0 +1,45 @@
+swapped ['reason', 'record-390-target', 'record-390-label', 'record-390-action-context', 'record-390-units', 'record-390-visible', 'record-1440-target', 'record-1440-label', 'record-1440-action-context', 'record-1440-units', 'record-1440-visible', 'record-320-target', 'record-320-label', 'record-320-action-context', 'record-320-units', 'record-320-visible', 'record-390-150-target', 'record-390-150-label', 'record-390-150-action-context', 'record-390-150-units', 'record-390-150-visible']
+usual ['reason', 'record-390-target', 'record-390-label', 'record-390-action-context', 'record-390-units', 'record-390-visible', 'record-1440-target', 'record-1440-label', 'record-1440-action-context', 'record-1440-units', 'record-1440-visible', 'record-320-target', 'record-320-label', 'record-320-action-context', 'record-320-units', 'record-320-visible', 'record-390-150-target', 'record-390-150-label', 'record-390-150-action-context', 'record-390-150-units', 'record-390-150-visible']
+diverge ['reason', 'record-390-target', 'record-390-label', 'record-390-action-context', 'record-390-units', 'record-390-visible', 'record-1440-target', 'record-1440-label', 'record-1440-action-context', 'record-1440-units', 'record-1440-visible', 'record-320-target', 'record-320-label', 'record-320-action-context', 'record-320-units', 'record-320-visible', 'record-390-150-target', 'record-390-150-label', 'record-390-150-action-context', 'record-390-150-units', 'record-390-150-visible']
+signed ['reason', 'record-390-target', 'record-390-label', 'record-390-action-context', 'record-390-units', 'record-390-visible', 'record-1440-target', 'record-1440-label', 'record-1440-action-context', 'record-1440-units', 'record-1440-visible', 'record-320-target', 'record-320-label', 'record-320-action-context', 'record-320-units', 'record-320-visible', 'record-390-150-target', 'record-390-150-label', 'record-390-150-action-context', 'record-390-150-units', 'record-390-150-visible', 'locked-next-label', 'locked-next-action-context', 'locked-next-units', 'locked-next-visible', 'no-false-order-change']
+partial ['reason', 'partial-update', 'record-390-target', 'record-390-label', 'record-390-action-context', 'record-390-units', 'record-390-visible', 'record-1440-target', 'record-1440-label', 'record-1440-action-context', 'record-1440-units', 'record-1440-visible', 'record-320-target', 'record-320-label', 'record-320-action-context', 'record-320-units', 'record-320-visible', 'record-390-150-target', 'record-390-150-label', 'record-390-150-action-context', 'record-390-150-units', 'record-390-150-visible']
+pain ['reason', 'safety-first-button', 'record-390-target', 'record-390-label', 'record-390-action-context', 'record-390-units', 'record-390-visible', 'record-1440-target', 'record-1440-label', 'record-1440-action-context', 'record-1440-units', 'record-1440-visible', 'record-320-target', 'record-320-label', 'record-320-action-context', 'record-320-units', 'record-320-visible', 'record-390-150-target', 'record-390-150-label', 'record-390-150-action-context', 'record-390-150-units', 'record-390-150-visible']
+fatigue ['reason', 'safety-first-button', 'record-390-target', 'record-390-label', 'record-390-action-context', 'record-390-units', 'record-390-visible', 'record-1440-target', 'record-1440-label', 'record-1440-action-context', 'record-1440-units', 'record-1440-visible', 'record-320-target', 'record-320-label', 'record-320-action-context', 'record-320-units', 'record-320-visible', 'record-390-150-target', 'record-390-150-label', 'record-390-150-action-context', 'record-390-150-units', 'record-390-150-visible']
+load ['reason', 'safety-first-button', 'record-390-label', 'record-390-action-context', 'record-390-units', 'record-390-visible', 'record-1440-label', 'record-1440-action-context', 'record-1440-units', 'record-1440-visible', 'record-320-label', 'record-320-action-context', 'record-320-units', 'record-320-visible', 'record-390-150-label', 'record-390-150-action-context', 'record-390-150-units', 'record-390-150-visible']
+manual ['reason', 'record-390-label', 'record-390-action-context', 'record-390-units', 'record-390-visible', 'back-to-plan']
+draft ['reason', 'record-390-label', 'record-390-action-context', 'record-390-units', 'record-390-visible', 'back-to-plan']
+Traceback (most recent call last):
+  File "$REPO/tests/training/record_navigation_browser.py", line 490, in <module>
+    if not args.baseline:
+    ^^^^^^
+  File "$REPO/tests/training/record_navigation_browser.py", line 480, in main
+    with sync_playwright() as playwright:
+                             ^^^^^^^^^^^^^
+  File "$REPO/tests/training/record_navigation_browser.py", line 371, in exercise
+    else:
+          
+  File "$REPO/.venv/lib/python3.11/site-packages/playwright/sync_api/_generated.py", line 12447, in inner_text
+    self._sync(self._impl_obj.inner_text(timeout=to_milliseconds(timeout)))
+  File "$REPO/.venv/lib/python3.11/site-packages/playwright/_impl/_sync_base.py", line 124, in _sync
+    return task.result()
+           ^^^^^^^^^^^^^
+  File "$REPO/.venv/lib/python3.11/site-packages/playwright/_impl/locator.py", line 656, in inner_text
+    return await self._frame.inner_text(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "$REPO/.venv/lib/python3.11/site-packages/playwright/_impl/frame.py", line 903, in inner_text
+    await self._channel.innerText(
+  File "$REPO/.venv/lib/python3.11/site-packages/playwright/_impl/channel_owner.py", line 398, in _mapped
+    return mapper(await awaitable)
+                  ^^^^^^^^^^^^^^^
+  File "$REPO/.venv/lib/python3.11/site-packages/playwright/_impl/channel_owner.py", line 387, in finish
+    raise e from None
+  File "$REPO/.venv/lib/python3.11/site-packages/playwright/_impl/channel_owner.py", line 352, in finish
+    result = await zone.run_async(lambda: awaitable)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "$REPO/.venv/lib/python3.11/site-packages/playwright/_impl/utils/zones.py", line 58, in run_async
+    return await func()
+           ^^^^^^^^^^^^
+playwright._impl._errors.TimeoutError: Locator.inner_text: Timeout 5500ms exceeded.
+Call log:
+  - waiting for get_by_test_id("review-body")
+

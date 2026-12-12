@@ -1,0 +1,30 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_______________ test_rest_entry_does_not_assume_actual_load_unit _______________
+
+tmp_path = PosixPath('$REPO/.local/hz419/tmp/pytest-of-user/pytest-22/test_rest_entry_does_not_assum0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xffff9e643a50>
+
+    def test_rest_entry_does_not_assume_actual_load_unit(tmp_path, monkeypatch):
+        initial = {"reps_min": 8, "load_value": 20, "load_unit": "kg", "load_basis": "external_total_kg"}
+        app, path, session, _ = setup_app(tmp_path, monkeypatch, "repetitions", initial)
+        row = session["sets"][0]
+        prefix = "set_" + row["set_uuid"]
+>       assert app.selectbox(key=prefix + "_unit").value is None
+E       AssertionError: assert 'kg' is None
+E        +  where 'kg' = Selectbox(key='set_d18ab8a6-d837-57f0-abd6-e6aa1b2dd344_unit', _value=InitialValue(), label='单位', options=['kg', 'lb', 'stack_level', 'level']).value
+E        +    where Selectbox(key='set_d18ab8a6-d837-57f0-abd6-e6aa1b2dd344_unit', _value=InitialValue(), label='单位', options=['kg', 'lb', 'stack_level', 'level']) = WidgetList(_list=[Selectbox(key='set_d18ab8a6-d837-57f0-abd6-e6aa1b2dd344_unit', _value=InitialValue(), label='单位', op...ons=['未明确', '尚不明确', '含杆/器械的外部总重', '单边配重片', '每只哑铃', '哑铃合计', '单件器械重量', '本台器械刻度', '自重（无额外负重）', '额外负重', '助力大小', '弹力带设置'])])(key=('set_d18ab8a6-d837-57f0-abd6-e6aa1b2dd344' + '_unit'))
+E        +      where WidgetList(_list=[Selectbox(key='set_d18ab8a6-d837-57f0-abd6-e6aa1b2dd344_unit', _value=InitialValue(), label='单位', op...ons=['未明确', '尚不明确', '含杆/器械的外部总重', '单边配重片', '每只哑铃', '哑铃合计', '单件器械重量', '本台器械刻度', '自重（无额外负重）', '额外负重', '助力大小', '弹力带设置'])]) = AppTest(\n    _script_path='$REPO/.local/hz419/tmp/tmpoeq0d8tj/56c6494063779abb332751ee1d446c9c',\n ...SpecialBlock(\n            type='sidebar'\n        ),\n        2: SpecialBlock(\n            type='event'\n        )\n    }\n).selectbox
+
+$REPO/tests/integration/test_training_mode_targets_ui.py:141: AssertionError
+----------------------------- Captured stderr call -----------------------------
+2026-12-12 18:58:52.757 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-12 18:58:52.918 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-12 18:58:53.965 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call -------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+=========================== short test summary info ============================
+FAILED tests/integration/test_training_mode_targets_ui.py::test_rest_entry_does_not_assume_actual_load_unit
+1 failed, 6 deselected in 2.24s

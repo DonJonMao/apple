@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "$ROOT/tests/training/pretraining_explanation_browser.py", line 229, in <module>
+    main()
+  File "$ROOT/tests/training/pretraining_explanation_browser.py", line 222, in main
+    result["scenarios"][name] = exercise(root, browser, out / name, first_work=name == "locked")
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "$ROOT/tests/training/pretraining_explanation_browser.py", line 106, in exercise
+    check.wait(lambda: (folder / "attempts.txt").exists(), "in-memory transport")
+  File "$ROOT/tests/training/strength_workbench_browser_check.py", line 139, in wait
+    raise AssertionError(f"Timed out waiting for {message}; last error: {last}")
+AssertionError: Timed out waiting for in-memory transport; last error: None

@@ -1,0 +1,44 @@
+FFFFF                                                                    [100%]
+=================================== FAILURES ===================================
+_ test_ordinary_records_use_same_work_positions_without_certifying_a_protocol[ordinary] _
+$ROOT/tests/integration/test_pretraining_reading_419.py:184: in test_ordinary_records_use_same_work_positions_without_certifying_a_protocol
+    assert [r["set_number"] for r in records] == ([1, 2, 2] if variant == "warmup" else [1, 1, 1])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+$ROOT/tests/integration/test_pretraining_reading_419.py:184: in <listcomp>
+    assert [r["set_number"] for r in records] == ([1, 2, 2] if variant == "warmup" else [1, 1, 1])
+            ^^^^^^^^^^^^^^^
+E   KeyError: 'set_number'
+_ test_ordinary_records_use_same_work_positions_without_certifying_a_protocol[no_protocol] _
+$ROOT/tests/integration/test_pretraining_reading_419.py:184: in test_ordinary_records_use_same_work_positions_without_certifying_a_protocol
+    assert [r["set_number"] for r in records] == ([1, 2, 2] if variant == "warmup" else [1, 1, 1])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+$ROOT/tests/integration/test_pretraining_reading_419.py:184: in <listcomp>
+    assert [r["set_number"] for r in records] == ([1, 2, 2] if variant == "warmup" else [1, 1, 1])
+            ^^^^^^^^^^^^^^^
+E   KeyError: 'set_number'
+_ test_ordinary_records_use_same_work_positions_without_certifying_a_protocol[warmup] _
+$ROOT/tests/integration/test_pretraining_reading_419.py:182: in test_ordinary_records_use_same_work_positions_without_certifying_a_protocol
+    assert [r["position"] for r in records] == [1, 1, 1]
+E   assert [1, 2, 2] == [1, 1, 1]
+E     
+E     At index 1 diff: 2 != 1
+E     Use -v to get more diff
+_ test_ordinary_records_use_same_work_positions_without_certifying_a_protocol[new_load] _
+$ROOT/tests/integration/test_pretraining_reading_419.py:184: in test_ordinary_records_use_same_work_positions_without_certifying_a_protocol
+    assert [r["set_number"] for r in records] == ([1, 2, 2] if variant == "warmup" else [1, 1, 1])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+$ROOT/tests/integration/test_pretraining_reading_419.py:184: in <listcomp>
+    assert [r["set_number"] for r in records] == ([1, 2, 2] if variant == "warmup" else [1, 1, 1])
+            ^^^^^^^^^^^^^^^
+E   KeyError: 'set_number'
+__________ test_repeated_refresh_cannot_resubmit_optional_explanation __________
+tests/integration/test_pretraining_reading_419.py:219: in test_repeated_refresh_cannot_resubmit_optional_explanation
+    assert new_explanation is None and result["review"] == original["review"]
+E   AssertionError: assert (_PendingExplanation(session_id=7, request_event_id='f08b1617cc06fc665985ced74165663413a80dfd1674460ea4ad523f68e37ff5',...g/apple/.local/hz419/tmp/pytest-of-sn_maozhifang/pytest-11/test_repeated_refresh_cannot_r0/knowledge', context_id=None) is None)
+=========================== short test summary info ============================
+FAILED tests/integration/test_pretraining_reading_419.py::test_ordinary_records_use_same_work_positions_without_certifying_a_protocol[ordinary]
+FAILED tests/integration/test_pretraining_reading_419.py::test_ordinary_records_use_same_work_positions_without_certifying_a_protocol[no_protocol]
+FAILED tests/integration/test_pretraining_reading_419.py::test_ordinary_records_use_same_work_positions_without_certifying_a_protocol[warmup]
+FAILED tests/integration/test_pretraining_reading_419.py::test_ordinary_records_use_same_work_positions_without_certifying_a_protocol[new_load]
+FAILED tests/integration/test_pretraining_reading_419.py::test_repeated_refresh_cannot_resubmit_optional_explanation
+5 failed, 29 deselected in 3.41s

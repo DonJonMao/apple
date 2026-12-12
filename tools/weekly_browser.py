@@ -55,7 +55,11 @@ def check_originals(page, base, folder, identity, db):
         summary = web.read_multi_period(repo, report, fields=("observation_summary",))["observation_summary"]
     receipt = {}
     for role in ("action", "finding", "body"):
-        link = next((e for e in summary["evidence"] if e["role"] == role), None)
+        if "brief_links" in summary:
+            links = summary["brief_links"][role]
+            link = summary["evidence"][links[0]] if links else None
+        else:
+            link = next((e for e in summary["evidence"] if e["role"] == role), None)
         if not link:
             continue
         page.goto(base + "/?workspace=review&report=" + identity)

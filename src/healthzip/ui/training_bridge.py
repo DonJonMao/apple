@@ -132,7 +132,10 @@ def _catalog_item(svc, item, *, include_media=True):
 
 def _session(svc, identity):
     session = svc.get_session(identity)
+    equipment = {entry["id"]: entry["label"] for entry in svc.list_equipment()} if any(
+        item["condition"].get("equipment_instance_id") for item in session["exercises"]) else {}
     for item in session["exercises"]:
+        item["equipment_instance_label"] = equipment.get(item["condition"].get("equipment_instance_id"))
         item["thumbnail"], item["media"] = _media(svc, item["catalog_id"])
         item["load_label"] = LOAD_LABELS.get(item["condition"].get("load_basis"), "口径待确认")
         item["equipment_label"] = EQUIPMENT_LABELS.get(item["exercise"].get("equipment_type"), "其他／待确认")
@@ -325,14 +328,16 @@ def advice_body_reading(advice):
                     details.append(point.get("location"))
                 if mid == "STATE-PAIN":
                     details.append(point.get("movement_impact"))
-                details.extend([point.get("scale_version"), point.get("id")])
                 if revision := answer.get("source_revision_id"):
                     details.append(f"来源修订 {revision}")
                 if arrived := point.get("available_at"):
                     details.append(f"记录到达 {arrived}")
                 observations.append({"value": point["value"], "at": point.get("observed_at"),
+                    "scale_version": point.get("scale_version"), "record_id": point.get("id"),
                     "description": " · ".join(str(x) for x in details if x)})
-        cards.append({"metric_id": mid, "title": title, "unit": metric.get("unit"),
+        unit = metric.get("unit")
+        cards.append({"metric_id": mid, "title": title, "unit": unit,
+            "display_unit": "" if unit in {"ordinal", "categorical"} else unit,
             "observations": observations, "valid_n": metric.get("valid_n"),
             "total_n": metric.get("total_n"), "window": metric.get("window"),
             "cutoff_time": metric.get("cutoff_time"), "source_record_ids": metric.get("source_record_ids", [])})

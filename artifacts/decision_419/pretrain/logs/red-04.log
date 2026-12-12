@@ -1,0 +1,24 @@
+FFFF                                                                     [100%]
+=================================== FAILURES ===================================
+_ test_ordinary_records_use_same_work_positions_without_certifying_a_protocol[ordinary] _
+$ROOT/tests/integration/test_pretraining_reading_419.py:174: in test_ordinary_records_use_same_work_positions_without_certifying_a_protocol
+    assert "本场条件待核对" in text and "暂不可比" not in text
+E   AssertionError: assert ('本场条件待核对' in '杠铃平板卧推｜暂不可比 近 30 天，合计外重 60 kg，第 1 组 12、10、8 次，节奏、努力或休息条件待核对。 杠铃平板卧推，先核对疲劳、不适和热身反应。核对节奏、努力和实际休息，留下可比起点。  ')
+_ test_ordinary_records_use_same_work_positions_without_certifying_a_protocol[no_protocol] _
+$ROOT/tests/integration/test_pretraining_reading_419.py:174: in test_ordinary_records_use_same_work_positions_without_certifying_a_protocol
+    assert "本场条件待核对" in text and "暂不可比" not in text
+E   AssertionError: assert ('本场条件待核对' in '杠铃平板卧推｜暂不可比 近 30 天，合计外重 60 kg，第 1 组 12、10、8 次，节奏、努力或休息条件待核对。 杠铃平板卧推，先核对疲劳、不适和热身反应。核对节奏、努力和实际休息，留下可比起点。  ')
+_ test_ordinary_records_use_same_work_positions_without_certifying_a_protocol[warmup] _
+$ROOT/tests/integration/test_pretraining_reading_419.py:174: in test_ordinary_records_use_same_work_positions_without_certifying_a_protocol
+    assert "本场条件待核对" in text and "暂不可比" not in text
+E   AssertionError: assert ('本场条件待核对' in '杠铃平板卧推｜暂不可比 近 30 天，合计外重 60 kg，第 1 组 12、10、8 次，节奏、努力或休息条件待核对。 杠铃平板卧推，先核对疲劳、不适和热身反应。核对节奏、努力和实际休息，留下可比起点。  ')
+_ test_ordinary_records_use_same_work_positions_without_certifying_a_protocol[new_load] _
+$ROOT/tests/integration/test_pretraining_reading_419.py:174: in test_ordinary_records_use_same_work_positions_without_certifying_a_protocol
+    assert "本场条件待核对" in text and "暂不可比" not in text
+E   AssertionError: assert ('本场条件待核对' in '杠铃平板卧推｜暂不可比 近 30 天，合计外重 60 kg，第 1 组 12、10、8 次，节奏、努力或休息条件待核对。 杠铃平板卧推，先核对疲劳、不适和热身反应。计划改为合计外重 65 kg，按新负荷另记。先核对安排，不强行复测。  ')
+=========================== short test summary info ============================
+FAILED tests/integration/test_pretraining_reading_419.py::test_ordinary_records_use_same_work_positions_without_certifying_a_protocol[ordinary]
+FAILED tests/integration/test_pretraining_reading_419.py::test_ordinary_records_use_same_work_positions_without_certifying_a_protocol[no_protocol]
+FAILED tests/integration/test_pretraining_reading_419.py::test_ordinary_records_use_same_work_positions_without_certifying_a_protocol[warmup]
+FAILED tests/integration/test_pretraining_reading_419.py::test_ordinary_records_use_same_work_positions_without_certifying_a_protocol[new_load]
+4 failed, 32 deselected in 2.02s

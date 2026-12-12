@@ -1,0 +1,42 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+_ test_signing_a_week_does_not_replace_the_monthly_trajectory_with_repeated_waits _
+
+tmp_path = PosixPath('$HOME/apple/.local/hz419/tmp/pytest-of-sn_maozhifang/pytest-28/test_signing_a_week_does_not_r0')
+
+    def test_signing_a_week_does_not_replace_the_monthly_trajectory_with_repeated_waits(tmp_path):
+        from tests.pretraining_fixture_419 import MONTH_CUTOFF, WEEK_CUTOFF, _report, scenario
+    
+        with closing(Repository(tmp_path / "series.db")) as repo:
+            scenario(repo, "diverge-plain", issue=False)
+            week = _report(repo, "week", WEEK_CUTOFF)
+            month = _report(repo, "month", MONTH_CUTOFF)
+            s = summary(repo, month)
+            assert {a["prior_observation"]["source_id"] for a in s["actions"]} == {week["report_id"]}
+            brief = s["brief"]
+>           assert "第 2 组" in brief["finding"] and "第 3 组" in brief["finding"]
+E           AssertionError: assert ('第 2 组' in '胸大肌｜1 项组位分化 · 跨期核对。上次关注的动作 · 杠铃平板卧推第 2 个工作组，还没有新记录，仍待观察。杠铃平板卧推第 3 个工作组，还没有新记录，仍待观察。杠铃平板卧推第 1 个工作组，还没有新记录，仍待观察。')
+
+tests/integration/test_decision_419.py:185: AssertionError
+_________ test_opposite_positions_of_one_lift_with_another_stable_lift _________
+
+tmp_path = PosixPath('$HOME/apple/.local/hz419/tmp/pytest-of-sn_maozhifang/pytest-28/test_opposite_positions_of_one0')
+
+    def test_opposite_positions_of_one_lift_with_another_stable_lift(tmp_path):
+        from tools.decision_holdout_419 import populate
+    
+        with closing(Repository(tmp_path / "mix.db")) as repo:
+            week, month = populate(repo, tmp_path)
+            s = summary(repo, week)
+>           assert "动作方向分化" not in s["brief"]["finding"]
+E           AssertionError: assert '动作方向分化' not in '背阔肌｜本周 1 场，...2 组）持平（9 次）。'
+E             
+E             '动作方向分化' is contained here:
+E               背阔肌｜本周 1 场，无周内走势。动作方向分化。21 日到 28 日，高位下拉（第 2 组） 9→7 次，比上次少 2 次，从14 日高点 11 次起跨周连续 2 次回落。高位下拉（第 1 组） 10→11 次，比上次多 1 次，跨周连续 2 次增加。坐姿绳索划船（第 1 组）持平（11 次）。坐姿绳索划船（第 2 组）持平（9 次）。
+E             ?                  ++++++
+
+tests/integration/test_decision_419.py:197: AssertionError
+=========================== short test summary info ============================
+FAILED tests/integration/test_decision_419.py::test_signing_a_week_does_not_replace_the_monthly_trajectory_with_repeated_waits
+FAILED tests/integration/test_decision_419.py::test_opposite_positions_of_one_lift_with_another_stable_lift
+2 failed, 16 deselected in 11.14s

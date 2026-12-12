@@ -120,6 +120,8 @@ def picture(check, name, width, zoom=False):
       };
       const selectors = ['[data-testid="session-review"]','[data-testid="review-headline"]',
          '[data-testid="review-action"]','[data-testid="review-brief"]','[data-testid="review-followup"]',
+         '[data-testid="review-body"]','[data-action="locate-action"]','[data-action="new-draft"]',
+         '[data-testid="record-order"]','[data-testid="review-reassessment"]',
          '[data-testid="review-today"]','[data-testid="review-target-performance"]',
          '[data-action="record-next"]','[data-action="recent-sets"]','[data-action="pre-state"]',
          '[data-testid="review-no-candidate"]','[data-testid="advice"]','[data-action="complete-set"]'];
@@ -262,8 +264,12 @@ def test_case(root, browser, out, case):
                     detail.locator("summary").first.click()
                 if check.action("record-next").count():
                     next_btn = check.action("record-next").first
-                    instance_id = next_btn.get_attribute("data-id")
-                    uid = next_btn.get_attribute("data-set-id")
+                    first_planned = session["exercises"][0]
+                    instance_id = first_planned["id"]
+                    uid = first_planned["sets"][0]["set_uuid"]
+                    checks["plan_order"] = (next_btn.get_attribute("data-id") == str(instance_id)
+                        and next_btn.get_attribute("data-set-id") == uid
+                        and first_planned["exercise"]["name"] in next_btn.inner_text())
                     check.click("record-next")
                     check.wait(lambda: check.frame.evaluate("document.activeElement.dataset.set") == uid, "input focused")
                     assert check.testid("exercise-card-" + instance_id).locator(f'[data-set-id="{uid}"]').count() == 1

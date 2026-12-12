@@ -1,0 +1,98 @@
+FFFFFFFFFFFFF                                                            [100%]
+=================================== FAILURES ===================================
+_ test_ordinary_has_its_own_originals_without_inventing_an_attribution[ordinary] _
+tests/integration/test_decision_419.py:30: in test_ordinary_has_its_own_originals_without_inventing_an_attribution
+    s = summary(repo, saved)
+        ^^^^^^^^^^^^^^^^^^^^
+tests/integration/test_decision_419.py:19: in summary
+    return read_multi_period(repo, report, fields=("observation_summary",))["observation_summary"]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'observation_summary'
+_ test_ordinary_has_its_own_originals_without_inventing_an_attribution[category] _
+tests/integration/test_decision_419.py:30: in test_ordinary_has_its_own_originals_without_inventing_an_attribution
+    s = summary(repo, saved)
+        ^^^^^^^^^^^^^^^^^^^^
+tests/integration/test_decision_419.py:19: in summary
+    return read_multi_period(repo, report, fields=("observation_summary",))["observation_summary"]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'observation_summary'
+_ test_ordinary_has_its_own_originals_without_inventing_an_attribution[no_protocol] _
+tests/integration/test_decision_419.py:30: in test_ordinary_has_its_own_originals_without_inventing_an_attribution
+    s = summary(repo, saved)
+        ^^^^^^^^^^^^^^^^^^^^
+tests/integration/test_decision_419.py:19: in summary
+    return read_multi_period(repo, report, fields=("observation_summary",))["observation_summary"]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'observation_summary'
+__ test_ordinary_has_its_own_originals_without_inventing_an_attribution[free] __
+tests/integration/test_decision_419.py:30: in test_ordinary_has_its_own_originals_without_inventing_an_attribution
+    s = summary(repo, saved)
+        ^^^^^^^^^^^^^^^^^^^^
+tests/integration/test_decision_419.py:19: in summary
+    return read_multi_period(repo, report, fields=("observation_summary",))["observation_summary"]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'observation_summary'
+_ test_ordinary_has_its_own_originals_without_inventing_an_attribution[single] _
+tests/integration/test_decision_419.py:30: in test_ordinary_has_its_own_originals_without_inventing_an_attribution
+    s = summary(repo, saved)
+        ^^^^^^^^^^^^^^^^^^^^
+tests/integration/test_decision_419.py:19: in summary
+    return read_multi_period(repo, report, fields=("observation_summary",))["observation_summary"]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'observation_summary'
+_ test_ordinary_has_its_own_originals_without_inventing_an_attribution[mixed] __
+tests/integration/test_decision_419.py:47: in test_ordinary_has_its_own_originals_without_inventing_an_attribution
+    assert "10→8" in s["brief"]["finding"] and "60 kg" in s["brief"]["finding"]
+E   AssertionError: assert ('10→8' in '胸大肌｜21 日到 25 日，杠铃平板卧推 10→8 次，比上次少 2 次。' and '60 kg' in '胸大肌｜21 日到 25 日，杠铃平板卧推 10→8 次，比上次少 2 次。')
+_ test_ordinary_has_its_own_originals_without_inventing_an_attribution[session] _
+tests/integration/test_decision_419.py:47: in test_ordinary_has_its_own_originals_without_inventing_an_attribution
+    assert "10→8" in s["brief"]["finding"] and "60 kg" in s["brief"]["finding"]
+E   AssertionError: assert ('10→8' in '胸大肌｜21 日到 25 日，杠铃平板卧推 10→8 次，比上次少 2 次。' and '60 kg' in '胸大肌｜21 日到 25 日，杠铃平板卧推 10→8 次，比上次少 2 次。')
+_ test_ordinary_has_its_own_originals_without_inventing_an_attribution[exercise] _
+tests/integration/test_decision_419.py:47: in test_ordinary_has_its_own_originals_without_inventing_an_attribution
+    assert "10→8" in s["brief"]["finding"] and "60 kg" in s["brief"]["finding"]
+E   AssertionError: assert ('10→8' in '胸大肌｜21 日到 25 日，杠铃平板卧推 10→8 次，比上次少 2 次。' and '60 kg' in '胸大肌｜21 日到 25 日，杠铃平板卧推 10→8 次，比上次少 2 次。')
+_ test_ordinary_has_its_own_originals_without_inventing_an_attribution[history] _
+tests/integration/test_decision_419.py:36: in test_ordinary_has_its_own_originals_without_inventing_an_attribution
+    assert "平板" in s["brief"]["finding"]
+E   AssertionError: assert '平板' in '本周尚无工作组实绩。'
+_________ test_load_change_is_not_a_reason_to_open_the_stable_exercise _________
+tests/integration/test_decision_419.py:77: in test_load_change_is_not_a_reason_to_open_the_stable_exercise
+    assert "上斜" in body["text"] and "450→450 分钟" in body["text"]
+E   AssertionError: assert ('上斜' in '绳索夹胸第 1 个工作组 · 主睡眠对照 · 2026-11-21 至 2026-11-25，450→450')
+__________________ test_history_is_not_a_signed_followup[W07] __________________
+tests/integration/test_decision_419.py:94: in test_history_is_not_a_signed_followup
+    assert "上次关注" not in s["brief"]["finding"]
+E   AssertionError: assert '上次关注' not in '本周尚无工作组实绩。上...卧推、绳索夹胸仍待观察。'
+E     
+E     '上次关注' is contained here:
+E       本周尚无工作组实绩。上次关注 · 上斜哑铃卧推、杠铃平板卧推、绳索夹胸仍待观察。
+E     ?           ++++
+__________________ test_history_is_not_a_signed_followup[W08] __________________
+tests/integration/test_decision_419.py:94: in test_history_is_not_a_signed_followup
+    assert "上次关注" not in s["brief"]["finding"]
+E   AssertionError: assert '上次关注' not in '本周尚无工作组实绩。上...卧推、绳索夹胸仍待观察。'
+E     
+E     '上次关注' is contained here:
+E       本周尚无工作组实绩。上次关注 · 上斜哑铃卧推、杠铃平板卧推、绳索夹胸仍待观察。
+E     ?           ++++
+_ test_first_assignment_is_explicit_versioned_and_does_not_modify_frozen_sets __
+tests/integration/test_decision_419.py:107: in test_first_assignment_is_explicit_versioned_and_does_not_modify_frozen_sets
+    receipt = svc.confirm_set_target_attribution(row["id"], CHEST, event_id="confirm", **kwargs)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: 'TrainingService' object has no attribute 'confirm_set_target_attribution'
+=========================== short test summary info ============================
+FAILED tests/integration/test_decision_419.py::test_ordinary_has_its_own_originals_without_inventing_an_attribution[ordinary]
+FAILED tests/integration/test_decision_419.py::test_ordinary_has_its_own_originals_without_inventing_an_attribution[category]
+FAILED tests/integration/test_decision_419.py::test_ordinary_has_its_own_originals_without_inventing_an_attribution[no_protocol]
+FAILED tests/integration/test_decision_419.py::test_ordinary_has_its_own_originals_without_inventing_an_attribution[free]
+FAILED tests/integration/test_decision_419.py::test_ordinary_has_its_own_originals_without_inventing_an_attribution[single]
+FAILED tests/integration/test_decision_419.py::test_ordinary_has_its_own_originals_without_inventing_an_attribution[mixed]
+FAILED tests/integration/test_decision_419.py::test_ordinary_has_its_own_originals_without_inventing_an_attribution[session]
+FAILED tests/integration/test_decision_419.py::test_ordinary_has_its_own_originals_without_inventing_an_attribution[exercise]
+FAILED tests/integration/test_decision_419.py::test_ordinary_has_its_own_originals_without_inventing_an_attribution[history]
+FAILED tests/integration/test_decision_419.py::test_load_change_is_not_a_reason_to_open_the_stable_exercise
+FAILED tests/integration/test_decision_419.py::test_history_is_not_a_signed_followup[W07]
+FAILED tests/integration/test_decision_419.py::test_history_is_not_a_signed_followup[W08]
+FAILED tests/integration/test_decision_419.py::test_first_assignment_is_explicit_versioned_and_does_not_modify_frozen_sets
+13 failed in 5.80s

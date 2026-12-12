@@ -8,7 +8,7 @@ from zoneinfo import ZoneInfo
 from healthzip.science.contracts import Window, canonical_hash, finite, instant
 from healthzip.training.ontology import muscle_target_registry
 
-VERSION = "muscle-judgment-facts-1.4.0"
+VERSION = "muscle-judgment-facts-1.5.0"
 BACKGROUND_DAYS = 42
 MAX_TRACKS = 12
 MAX_POINTS = 96
@@ -36,7 +36,11 @@ def _condition(row):
     primary = row.get("condition") or {}
     physical = row.get("physical_condition") or {}
     values = {key: primary.get(key, physical.get(key, row.get(key))) for key in _CONDITION_FIELDS}
-    values["protocol"] = primary.get("reference_protocol") or row.get("protocol")
+    protocol = row.get("protocol") or {}
+    # analysis_task includes the original ordinal even in the absence of
+    # any protocol. That ordinal is already separate from the protocol.
+    recorded = any(v is not None for key, v in protocol.items() if key != "set_position")
+    values["protocol"] = primary.get("reference_protocol") or (protocol if recorded else None)
     return values
 
 
@@ -559,11 +563,17 @@ def _report_target_corrections(rows, memberships, corrections):
 
 
 def prepare_report_judgments(multi, *, with_observed_ids=False):
-    """Use the current calendar period and its shared as-of record inventory."""
+    cases, observed, _ = prepare_report_inputs(multi, include_ordinary=False)
+    return (cases, observed) if with_observed_ids else cases
+
+
+def prepare_report_inputs(multi, *, include_ordinary=True):
+    """Share one as-of inventory without adding undeclared sets to any muscle case."""
+
     windows = multi.get("periods") or []
     window = multi.get("window") or {}
     if window.get("period") not in {"week", "month"} or not windows:
-        return ([], set()) if with_observed_ids else []
+        return [], set(), {}
     bounds = windows[-1]
     scope = _scope(window["period"], window["cutoff_time"], window["timezone"], bounds["start"],
                    bounds["end"], bounds["observed_end"])
@@ -584,9 +594,11 @@ def prepare_report_judgments(multi, *, with_observed_ids=False):
         lookup = {**scope, "background_start": history["start"]}
     rows = _rows(history["strength"], lookup, refs)
     if scope["kind"] == "week":
+        from healthzip.workflows.longitudinal import with_work_positions
+
         from .weekly_observations import bind_neighbors
 
-        bind_neighbors(rows, multi.get("raw_training_records", ()), end=scope["observed_end"])
+        bind_neighbors(rows, with_work_positions(multi.get("raw_training_records", ())), end=scope["observed_end"])
         # A distant predecessor is needed only for an actual this week. Do
         # not add an unrelated late import to another target's model input.
         lower = instant(scope["background_start"])
@@ -627,7 +639,21 @@ def prepare_report_judgments(multi, *, with_observed_ids=False):
                     target_scope = {**scope, "background_start": oldest}
             output.append(_case(meta[target], target_scope, observations, plan or _observed_actions(observations),
                                 declarations, priority_missing=priority and not has_current, corrections=changes[target]))
-    return (output, set(rows)) if with_observed_ids else output
+    ordinary = {}
+    if include_ordinary and (scope["kind"] == "week" or not output):
+        from .report_observations import describe_case
+
+        # Declarations partition the display only. Adjacency was established
+        # before partitioning, so an omitted intervening group is a barrier.
+        covered = {p["id"] for case in output for p in case["all_points"]}
+        unassigned = [p for p in rows.values() if p["id"] not in covered]
+        if unassigned:
+            zone = ZoneInfo(scope["timezone"])
+            for point in unassigned:
+                point["local_time"] = instant(point["occurred_at"]).astimezone(zone).strftime("%H:%M")
+            facts, actions = describe_case(unassigned, (multi.get("report_plan") or {}).get("actions", []), scope)
+            ordinary = {"descriptive_facts": facts, "observation_actions": actions}
+    return output, set(rows), ordinary
 
 
 def _session_body(body, *, cutoff_time=None, timezone_name="Asia/Shanghai"):

@@ -14,7 +14,7 @@ from .schema import EVENT_SESSION_SQL
 from .semantics import TrainingError, json_text, timestamp
 from .service import TrainingService
 
-VERSION = "session-pretraining-review-1.5.0"
+VERSION = "session-pretraining-review-1.6.0"
 _EVENT_ID_VERSION = "session-pretraining-review-1.0.0"
 ACTIVE = {"draft", "in_progress", "paused"}
 _KIND = "session_pretraining_review"
@@ -331,6 +331,7 @@ def _dependency_state(svc, session, at, *, knowledge_root, context_id, window_da
     from .anatomy import AnatomyReview
     from .current import equipment_settings_signature, knowledge_signature
     from .ontology import resolve_review_goals
+    from .session_review_reading import VERSION as reading_version
     from .state_scope import visible_answer_versions
 
     versions = input_version(svc.repo, context_id, include_sleep_selection=True)
@@ -345,7 +346,7 @@ def _dependency_state(svc, session, at, *, knowledge_root, context_id, window_da
     # Replay this session's applied ledger entries. During the first work save,
     # the new actual row already exists but its event is not yet visible here.
     events = svc.events_as_of(cutoff_time=at, _session_ids=[session["id"]], _share_report_readonly=True)
-    authority = {"plan_source": _plan_source(events),
+    authority = {"plan_source": _plan_source(events), "pretraining_reading_version": reading_version,
                  "questionnaire_versions": visible_answer_versions(svc.repo, at),
                  "profile": versions.get("advice_profile_version"),
                  "catalog": versions.get("catalog_data_version"),
@@ -377,7 +378,8 @@ def _usable(review, revision, dependencies, context_id, knowledge_root, at):
         return False
     # Same-day self-reports cannot be carried as an active state into the
     # next local day. Locked reviews remain readable at their signed time.
-    if any((a.get("local_applicability") or {}).get("observations") for a in review.get("actions", ())):
+    if ((review.get("today_reading") or {}).get("body")
+            or any((a.get("local_applicability") or {}).get("observations") for a in review.get("actions", ()))):
         zone = ZoneInfo(review["timezone_name"])
         if instant(review["cutoff_time"]).astimezone(zone).date() != instant(at).astimezone(zone).date():
             return False
@@ -487,6 +489,25 @@ def _receipt(svc, result, *, replayed=False):
     return {**result, **({"replayed": True} if replayed else {})}
 
 
+def _reuse_explanation(svc, latest, request):
+    """A new refresh ID is not a new reason for a network call.
+
+    The caller already matched the session, plan, consent grant, source
+    revisions, knowledge authority and preferences. Also guard the clock
+    against a different day or revisions that only just became visible.
+    """
+    from .review_binding import _has_source_changes
+
+    if not latest.get("judgment_request"):
+        return False
+    first, current = instant(latest["cutoff_time"]), instant(request["cutoff_time"])
+    tz = ZoneInfo(latest["timezone_name"])
+    return (instant(latest["generated_at"]) <= current
+            and first.astimezone(tz).date() == current.astimezone(tz).date()
+            and not _has_source_changes(svc, first, current, latest["window_days"], latest["timezone_name"],
+                                        include_rmssd=True))
+
+
 def _decision(svc, session, request, at):
     revision = plan_revision(session)
     boundary = _boundary(svc, session, at)
@@ -508,7 +529,8 @@ def _decision(svc, session, request, at):
             and latest["timezone_name"] == request["timezone_name"]
             and latest["window_days"] == request["window_days"]
             and latest.get("focus_preferences") == request.get("focus_preferences")) and (
-            not request["refresh"] or latest["review_id"] != request["previous_review_id"]):
+            not request["refresh"] or latest["review_id"] != request["previous_review_id"]
+            or _reuse_explanation(svc, latest, request)):
         return {**_state("ready", revision), "review_id": latest["review_id"]}
     return None
 

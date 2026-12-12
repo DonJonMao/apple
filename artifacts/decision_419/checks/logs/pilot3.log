@@ -1,0 +1,41 @@
+source $HOME/apple
+Traceback (most recent call last):
+  File "$HOME/apple/tools/decision_replay_419.py", line 270, in <module>
+    main()
+  File "$HOME/apple/tools/decision_replay_419.py", line 263, in main
+    report_case(browser, path, db, name, out, args.before, args.mode == "generate", archive)
+  File "$HOME/apple/tools/decision_replay_419.py", line 154, in report_case
+    report = issue(repo, options, period, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "$HOME/apple/tools/weekly_replay.py", line 18, in issue
+    return create_report(repo, analysis, period=period, knowledge_root=repo.path.parent / "missing",
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "$HOME/apple/src/healthzip/workflows/period_report.py", line 325, in create_report
+    publish_cached()
+  File "$HOME/apple/src/healthzip/workflows/period_report.py", line 316, in publish_cached
+    verified = cached(repo, "full-calendar-report", cache_key, assemble, knowledge_root=knowledge_root)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "$HOME/apple/src/healthzip/analytics/cache.py", line 80, in cached
+    value = compute()
+            ^^^^^^^^^
+  File "$HOME/apple/src/healthzip/workflows/period_report.py", line 291, in assemble
+    payload, text, temporarily_unavailable = _assemble_for_freeze(
+                                             ^^^^^^^^^^^^^^^^^^^^^
+  File "$HOME/apple/src/healthzip/workflows/period_report.py", line 358, in _assemble_for_freeze
+    return _assemble(*args, _freeze_owner=_freeze_owner, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "$HOME/apple/src/healthzip/workflows/period_report.py", line 406, in _assemble
+    multi_period = multi_builder(repo, current, period=period, display_count=display_count,
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "$HOME/apple/src/healthzip/workflows/multi_period.py", line 669, in _build_multi_period_for_freeze
+    return _build_multi_period(repo, current, _freeze_owner=_freeze_owner, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "$HOME/apple/src/healthzip/workflows/multi_period.py", line 710, in _build_multi_period
+    strength, transitions = strength_facts(history, events, windows, cutoff, separate_protocols=True)
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "$HOME/apple/src/healthzip/workflows/multi_period.py", line 340, in strength_facts
+    from .report_reading import outcome_unit_label, rir_label, rir_present, within_period_outcome
+  File "$HOME/apple/src/healthzip/workflows/report_reading.py", line 651
+    name = p["display_exercise"].replace("|", r"\|").replace("
+                                                             ^
+SyntaxError: unterminated string literal (detected at line 651)

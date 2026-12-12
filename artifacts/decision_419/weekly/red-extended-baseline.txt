@@ -1,0 +1,27 @@
+FFFF                                                                     [100%]
+=================================== FAILURES ===================================
+__ test_revised_plan_uses_the_selected_set_version_only_after_it_was_visible ___
+tests/integration/test_weekly_419.py:199: in test_revised_plan_uses_the_selected_set_version_only_after_it_was_visible
+    assert bench["plan_status"] == expected and plan["target_version"] == snapshot["revision"]
+                                                ^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'target_version'
+__ test_combined_metrics_use_only_their_own_originals_and_order_is_immaterial __
+tests/integration/test_weekly_419.py:218: in test_combined_metrics_use_only_their_own_originals_and_order_is_immaterial
+    claims = [c for c in summary["brief_claims"] if c["role"] == "body"]
+                         ^^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'brief_claims'
+________ test_unrelated_stable_pair_cannot_become_the_opening_body_link ________
+tests/integration/test_weekly_419.py:240: in test_unrelated_stable_pair_cannot_become_the_opening_body_link
+    assert not s["brief_links"]["body"] and "平板" in s["brief"]["body"]
+               ^^^^^^^^^^^^^^^^
+E   KeyError: 'brief_links'
+_____ test_week_crosses_new_year_without_making_a_second_session_this_week _____
+tests/integration/test_weekly_419.py:255: in test_week_crosses_new_year_without_making_a_second_session_this_week
+    assert "上周 2026-12-21" in s["brief"]["finding"] and "跨周连续 2 次" in s["brief"]["finding"]
+E   AssertionError: assert ('上周 2026-12-21' in '胸大肌｜2026-12-26到 2027-01-01，杠铃平板卧推 9→8 次，比上次少 1 次。')
+=========================== short test summary info ============================
+FAILED tests/integration/test_weekly_419.py::test_revised_plan_uses_the_selected_set_version_only_after_it_was_visible
+FAILED tests/integration/test_weekly_419.py::test_combined_metrics_use_only_their_own_originals_and_order_is_immaterial
+FAILED tests/integration/test_weekly_419.py::test_unrelated_stable_pair_cannot_become_the_opening_body_link
+FAILED tests/integration/test_weekly_419.py::test_week_crosses_new_year_without_making_a_second_session_this_week
+4 failed, 11 deselected in 3.66s

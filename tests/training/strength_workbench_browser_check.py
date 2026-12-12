@@ -11,6 +11,7 @@ its knowledge directory can resolve to the production .local directory.
 from __future__ import annotations
 
 import argparse
+import errno
 import hashlib
 import json
 import os
@@ -66,9 +67,28 @@ def isolated_app(root, folder, *, script=None):
         target = folder / ".streamlit/config.toml"
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(public_config.read_bytes())
-    with socket.socket() as connection:
-        connection.bind(("127.0.0.1", 0))
-        port = connection.getsockname()[1]
+    # Hold the matching UDP number until shutdown. Streamlit binds TCP
+    # itself, so closing a temporary TCP socket alone leaves a race where
+    # two concurrent tests can address the same synthetic database.
+    for _ in range(100):
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as reservation:
+            reservation.bind(("127.0.0.1", 0))
+            address = reservation.getsockname()
+            with socket.socket() as probe:
+                try:
+                    probe.bind(address)
+                except OSError as error:
+                    if error.errno == errno.EADDRINUSE:
+                        continue
+                    raise
+            with _running_app(root, folder, script, address[1]) as base:
+                yield base
+            return
+    raise RuntimeError("No loopback port available for the isolated app")
+
+
+@contextmanager
+def _running_app(root, folder, script, port):
     environment = {**os.environ, "PYTHONPATH": str(root / "src")}
     command = [
         sys.executable, "-m", "streamlit", "run", str(script or root / "app.py"),

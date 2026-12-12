@@ -1,0 +1,206 @@
+........................................................................ [ 20%]
+........................................................................ [ 41%]
+........................................................................ [ 62%]
+........................................................................ [ 82%]
+.....................FFFFF.................................              [100%]
+=================================== FAILURES ===================================
+___________ test_frozen_compact_reading_retains_actual_missing_week ____________
+
+tmp_path = PosixPath('$HOME/apple/.local/hz419/full-01/worker-10/pytest-base/test_frozen_compact_reading_re0')
+
+    def test_frozen_compact_reading_retains_actual_missing_week(tmp_path):
+        path, _, report = make_report(tmp_path)
+        series = report["reading_view"]["multi_period"]["strength"][0]
+        assert [point["value"] for point in report_line_points(series)] == [10, None, 10]
+        app = AppTest.from_string(script(path, report["report_id"])).run(timeout=60)
+        assert not app.exception
+>       traces = json.loads(app.get("plotly_chart")[0].proto.spec)["data"]
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       IndexError: list index out of range
+
+tests/integration/test_report_full_catalog.py:39: IndexError
+----------------------------- Captured stderr call -----------------------------
+2026-12-12 19:09:01.356 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call -------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+________ test_ordinary_page_offers_full_catalog_beyond_twelve_per_kind _________
+
+tmp_path = PosixPath('$HOME/apple/.local/hz419/full-01/worker-10/pytest-base/test_ordinary_page_offers_full0')
+
+    def test_ordinary_page_offers_full_catalog_beyond_twelve_per_kind(tmp_path):
+        path, fields, report = make_report(tmp_path)
+        with closing(Repository(path)) as repo:
+            frozen = read_multi_period(repo, report)
+        assert len(frozen["strength"]) == len(frozen["body"]) == 17
+        app = AppTest.from_string(script(path, report["report_id"])).run(timeout=60)
+        assert not app.exception
+        scope = next((radio for radio in app.radio if "全部轨迹" in radio.options), None)
+>       assert scope is not None, "ordinary chart has no complete frozen catalog entrance"
+E       AssertionError: ordinary chart has no complete frozen catalog entrance
+E       assert None is not None
+
+tests/integration/test_report_full_catalog.py:52: AssertionError
+----------------------------- Captured stderr call -----------------------------
+2026-12-12 19:09:04.156 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call -------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+___ test_default_and_refresh_read_only_small_projection_then_catalog_members ___
+
+tmp_path = PosixPath('$HOME/apple/.local/hz419/full-01/worker-10/pytest-base/test_default_and_refresh_read_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xffffb474e250>
+
+    def test_default_and_refresh_read_only_small_projection_then_catalog_members(tmp_path, monkeypatch):
+        from healthzip.workflows import report_objects
+        path, _, report = make_report(tmp_path)
+        actual = report_objects.read_object
+        reads = []
+        with closing(Repository(path)) as repo:
+            kinds = {row[0]: row[1] for row in repo.conn.execute("SELECT object_id,kind FROM report_content_object")}
+    
+        def counted(repo, reference, **kwargs):
+            reads.append(kinds[reference["$frozen_object"]])
+            return actual(repo, reference, **kwargs)
+    
+        monkeypatch.setattr(report_objects, "read_object", counted)
+        app = AppTest.from_string(script(path, report["report_id"])).run(timeout=60)
+        app.run(timeout=60)
+        assert not app.exception
+        assert "report-multi-period" not in reads
+        assert "report-series-directory" not in reads
+        assert "report-series-reading" not in reads
+>       app.radio(key="multi_period_scope:catalog").set_value("全部轨迹").run(timeout=60)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/integration/test_report_full_catalog.py:86: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = WidgetList(), key = 'multi_period_scope:catalog'
+
+    def __call__(self, key: str) -> El_co:
+        """Return the first element in this collection with the given user key.
+    
+        The same key can appear on different element types, so this returns the
+        first match in this collection. Use ``get_by_key`` when an ambiguous
+        key should raise.
+        """
+        for e in self._list:
+            if getattr(e, "key", None) == key:
+                return e
+>       raise KeyError(key)
+E       KeyError: 'multi_period_scope:catalog'
+
+.venv/lib/python3.11/site-packages/streamlit/testing/v1/element_tree.py:602: KeyError
+----------------------------- Captured stderr call -----------------------------
+2026-12-12 19:09:06.867 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call -------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+_ test_legacy_full_reference_and_partial_inline_report_keep_actual_saved_scope _
+
+tmp_path = PosixPath('$HOME/apple/.local/hz419/full-01/worker-10/pytest-base/test_legacy_full_reference_and0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xffffa32f4390>
+
+    def test_legacy_full_reference_and_partial_inline_report_keep_actual_saved_scope(tmp_path, monkeypatch):
+        from healthzip.workflows import report_objects
+        path, _, report = make_report(tmp_path)
+        with closing(Repository(path)) as repo:
+            for complete in (True, False):
+                old = deepcopy(report)
+                old.pop("multi_period_directory_ref")
+                old.pop("markdown")
+                if not complete:
+                    old.pop("multi_period_details_ref")
+                old["report_id"] = "legacy-full" if complete else "legacy-partial"
+                old["version"] = "joint-period-report-4.3.0"
+                original = json.dumps(old, ensure_ascii=False)
+                markdown = "旧正文 原字节 60 bpm 与 DOI 10.1000/182"
+                repo.conn.execute("INSERT INTO joint_period_report VALUES(?,?,?,?,?)",
+                    (old["report_id"], "local", "2026-11-22T23:00:00+08:00", original, markdown))
+                repo.conn.commit()
+                loaded = load_report(repo, old["report_id"])
+                reads = []
+                actual = report_objects.read_multi_period
+                with monkeypatch.context() as scoped:
+                    def counted(*args):
+                        reads.append(True)
+                        return actual(*args)
+                    scoped.setattr(report_objects, "read_multi_period", counted)
+                    app = AppTest.from_string(script(path, old["report_id"])).run(timeout=60)
+                    app.run(timeout=60)
+                    assert not app.exception
+                    assert reads == []
+                directory = read_series_directory(repo, loaded)
+                assert len(directory["entries"]) == (34 if complete else 24)
+                assert "当前数据库" in directory["limitation"]
+>               app.radio(key="multi_period_scope:catalog").set_value("全部轨迹").run(timeout=60)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/integration/test_report_full_catalog.py:126: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = WidgetList(), key = 'multi_period_scope:catalog'
+
+    def __call__(self, key: str) -> El_co:
+        """Return the first element in this collection with the given user key.
+    
+        The same key can appear on different element types, so this returns the
+        first match in this collection. Use ``get_by_key`` when an ambiguous
+        key should raise.
+        """
+        for e in self._list:
+            if getattr(e, "key", None) == key:
+                return e
+>       raise KeyError(key)
+E       KeyError: 'multi_period_scope:catalog'
+
+.venv/lib/python3.11/site-packages/streamlit/testing/v1/element_tree.py:602: KeyError
+----------------------------- Captured stderr call -----------------------------
+2026-12-12 19:09:09.903 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call -------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+_______ test_sleep_chart_hover_preserves_imported_partial_main_semantics _______
+
+tmp_path = PosixPath('$HOME/apple/.local/hz419/full-01/worker-10/pytest-base/test_sleep_chart_hover_preserv0')
+
+    def test_sleep_chart_hover_preserves_imported_partial_main_semantics(tmp_path):
+        from tests.repair_sleep_strength_fixture import make_goal_fixture
+        path = tmp_path / "sleep-hover.sqlite3"
+        fields = make_goal_fixture(path, complete=False)
+        with closing(Repository(path)) as repo:
+            report = create_report(repo, fields, period="week", knowledge_root=tmp_path / "missing")
+        series = next(item for item in report["multi_period"]["body"] if item["metric"] == "sleep_stage")
+        partial = next(point for point in series["points"] if point["date"] == "2026-11-17")
+        assert partial["sleep_observation_text"] == "该次主睡眠记录到 355 分钟，整夜时长未知"
+        app = AppTest.from_string(script(path, report["report_id"])).run(timeout=60)
+>       menu = app.selectbox(key="multi_period_chart:catalog")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/integration/test_report_full_catalog.py:149: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = WidgetList(), key = 'multi_period_chart:catalog'
+
+    def __call__(self, key: str) -> El_co:
+        """Return the first element in this collection with the given user key.
+    
+        The same key can appear on different element types, so this returns the
+        first match in this collection. Use ``get_by_key`` when an ambiguous
+        key should raise.
+        """
+        for e in self._list:
+            if getattr(e, "key", None) == key:
+                return e
+>       raise KeyError(key)
+E       KeyError: 'multi_period_chart:catalog'
+
+.venv/lib/python3.11/site-packages/streamlit/testing/v1/element_tree.py:602: KeyError
+----------------------------- Captured stderr call -----------------------------
+2026-12-12 19:09:12.155 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call -------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+=========================== short test summary info ============================
+FAILED tests/integration/test_report_full_catalog.py::test_frozen_compact_reading_retains_actual_missing_week
+FAILED tests/integration/test_report_full_catalog.py::test_ordinary_page_offers_full_catalog_beyond_twelve_per_kind
+FAILED tests/integration/test_report_full_catalog.py::test_default_and_refresh_read_only_small_projection_then_catalog_members
+FAILED tests/integration/test_report_full_catalog.py::test_legacy_full_reference_and_partial_inline_report_keep_actual_saved_scope
+FAILED tests/integration/test_report_full_catalog.py::test_sleep_chart_hover_preserves_imported_partial_main_semantics
+5 failed, 342 passed in 159.19s (0:02:39)

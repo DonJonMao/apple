@@ -1,0 +1,34 @@
+........................................................................ [ 20%]
+........................................................................ [ 41%]
+........................................................................ [ 62%]
+........................................................................ [ 82%]
+.....F.....................................................              [100%]
+=================================== FAILURES ===================================
+___ test_reserved_combination_order_change_aligned_signals_and_extra_source ____
+
+tmp_path = PosixPath('$HOME/apple/.local/hz419/full-01/worker-08/pytest-base/test_reserved_combination_orde0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xffff833f1810>
+
+    def test_reserved_combination_order_change_aligned_signals_and_extra_source(tmp_path, monkeypatch):
+        """Prespecified holdout. Execution before co-occurrence, separate night counts."""
+        from tests.monthly_report_v3_fixture import CASES, INCLINE
+    
+        monkeypatch.setitem(CASES, "M07", {**CASES["M06"], "sleep": False})
+        with closing(Repository(tmp_path / "holdout.db")) as repo:
+            analysis = mixed_input(repo, "aligned")
+            options = dict(period="month", report_month="2026-11", knowledge_root=tmp_path / "none", include_details=True)
+            first = create_report(repo, analysis, **options)
+            import_sleep(repo, datetime.fromisoformat(DAYS[-1] + "T18:00:00+08:00"), 375,
+                         source="second device", namespace="second-exporter", device="another-watch")
+            second = create_report(repo, analysis, **options)
+        for report in (first, second):
+            summary = report["multi_period"]["observation_summary"]
+>           assert summary["review_focus"] == "order" and "原顺序" in summary["brief"]["action"]
+E           AssertionError: assert ('order' == 'order'
+E             
+E               order and '原顺序' in '计划条件已改，先核对新条件，再单独记录这次实绩。')
+
+tests/integration/test_monthly_combined_evidence.py:113: AssertionError
+=========================== short test summary info ============================
+FAILED tests/integration/test_monthly_combined_evidence.py::test_reserved_combination_order_change_aligned_signals_and_extra_source
+1 failed, 346 passed in 101.96s (0:01:41)

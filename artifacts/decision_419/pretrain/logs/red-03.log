@@ -1,0 +1,22 @@
+.FFF                                                                     [100%]
+=================================== FAILURES ===================================
+_______________ test_one_condition_at_a_time[backfill-required6] _______________
+$ROOT/tests/integration/test_pretraining_reading_419.py:113: in test_one_condition_at_a_time
+    assert history.count("补录") == 1 and all(f"第 {i} 组 {v} 次" in history for i, v in enumerate((8, 7, 6), 1))
+E   AssertionError: assert (3 == 1)
+E    +  where 3 = <built-in method count of str object at 0xffffb5ed5fb0>('补录')
+E    +    where <built-in method count of str object at 0xffffb5ed5fb0> = '杠铃平板卧推 合计外重 60 kg，第 1 组有签发前的补录，仅作历史，第 2 组有签发前的补录，仅作历史，第 3 组有签发前的补录，仅作历史。'.count
+_ test_missing_session_time_or_execution_measurement_cannot_confirm_an_order_or_change _
+tests/integration/test_pretraining_reading_419.py:220: in test_missing_session_time_or_execution_measurement_cannot_confirm_an_order_or_change
+    assert not visible_before_session({"_session_started_at": None}, time)
+E   AssertionError: assert not True
+E    +  where True = <function visible_before_session at 0xffffb5f1afc0>({'_session_started_at': None}, '2026-12-05T17:05:00+08:00')
+_________ test_identical_recent_values_do_not_hide_a_higher_prior_peak _________
+$ROOT/tests/integration/test_pretraining_reading_419.py:239: in test_identical_recent_values_do_not_hide_a_higher_prior_peak
+    assert "未回到此前高点" in text and target["exercises"][0]["exercise_name"] in text
+E   AssertionError: assert ('未回到此前高点' in '3 个动作的第 1 组，各自最近 3 次均为 8→10→12 次')
+=========================== short test summary info ============================
+FAILED tests/integration/test_pretraining_reading_419.py::test_one_condition_at_a_time[backfill-required6]
+FAILED tests/integration/test_pretraining_reading_419.py::test_missing_session_time_or_execution_measurement_cannot_confirm_an_order_or_change
+FAILED tests/integration/test_pretraining_reading_419.py::test_identical_recent_values_do_not_hide_a_higher_prior_peak
+3 failed, 1 passed, 32 deselected in 1.94s

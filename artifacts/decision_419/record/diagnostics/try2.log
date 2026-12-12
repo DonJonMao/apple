@@ -1,0 +1,20 @@
+sleep225 passed
+sleep480 passed
+sleep_missing passed
+rise32 passed
+down32 passed
+swapped passed
+pain passed
+fatigue passed
+load passed
+Traceback (most recent call last):
+  File "$REPO/tests/training/record_navigation_browser.py", line 378, in <module>
+    main()
+  File "$REPO/tests/training/record_navigation_browser.py", line 368, in main
+    failures[name] = exercise(root, browser, out / name, name)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "$REPO/tests/training/record_navigation_browser.py", line 260, in exercise
+    check.wait(lambda: review().get_attribute("data-review-status") in {"ready", "locked_without_review"},
+  File "$REPO/tests/training/strength_workbench_browser_check.py", line 139, in wait
+    raise AssertionError(f"Timed out waiting for {message}; last error: {last}")
+AssertionError: Timed out waiting for asynchronous review; last error: None

@@ -1,0 +1,34 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_ordinary_month_cannot_hide_a_declining_second_group_behind_a_flat_first _
+
+tmp_path = PosixPath('$HOME/apple/.local/hz419/tmp/pytest-of-sn_maozhifang/pytest-44/test_ordinary_month_cannot_hid0')
+
+    def test_ordinary_month_cannot_hide_a_declining_second_group_behind_a_flat_first(tmp_path):
+        from tests.muscle_judgment_fixture import training_clock
+        from tests.pretraining_fixture_419 import MONTH_CUTOFF
+    
+        with closing(Repository(tmp_path / "month.db")) as repo:
+            inputs, rows = seed_ordinary(repo, "two_positions")
+            issue(repo, inputs)
+            with training_clock(MONTH_CUTOFF):
+                month = issue(repo, dict(inputs, cutoff_time=MONTH_CUTOFF), "month")
+            assert not month.get("muscle_judgments")
+>           s = summary(repo, month)
+                ^^^^^^^^^^^^^^^^^^^^
+
+tests/integration/test_decision_419.py:258: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+repo = <healthzip.db.repository.Repository object at 0xffff84ff7050>
+report = {'analysis_run_id': 'cab29acee513c035061dfbf7b3b494661783c3a8400b92bff5198a982df6497c', 'calendar_facts': {'cutoff_tim...sion': 'muscle-target-registry-1.1.0', ...}, 'current_claim_refs': [], 'cutoff_time': '2026-11-30T23:59:59+08:00', ...}
+
+    def summary(repo, report):
+>       return read_multi_period(repo, report, fields=("observation_summary",))["observation_summary"]
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'observation_summary'
+
+tests/integration/test_decision_419.py:19: KeyError
+=========================== short test summary info ============================
+FAILED tests/integration/test_decision_419.py::test_ordinary_month_cannot_hide_a_declining_second_group_behind_a_flat_first
+1 failed, 24 deselected in 0.96s

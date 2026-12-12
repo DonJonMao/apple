@@ -1,0 +1,18 @@
+F....                                                                    [100%]
+=================================== FAILURES ===================================
+____________ test_first_signed_original_and_shared_loads_are_clear _____________
+
+tmp_path = PosixPath('$HOME/apple/.local/hz419/tmp/pytest-of-sn_maozhifang/pytest-34/test_first_signed_original_and0')
+
+    def test_first_signed_original_and_shared_loads_are_clear(tmp_path):
+        with closing(Repository(tmp_path / "couple.db")) as repo:
+            load = summary(repo, issue(repo, seed_week(repo, "load")))
+            for role in ("finding", "body", "action"):
+                first = load["evidence"][load["brief_links"][role][0]]
+>               assert "上斜" in first["text"]
+E               AssertionError: assert '上斜' in '杠铃平板卧推 · 合计外重60 kg · 原第 1 组。周内记录 25 日 8 次。周内只有一场，尚无周内走势。杠铃平板卧推 21 日至 25 日，合计外重65 kg→合计外重60 kg，本次 8 次另看。本周 [2026-11-23...8:00)，1 场可比，中位数 8 次。上周同期 [2026-11-16T00:00:00+08:00, 2026-11-22T23:59:59+08:00)，1 场可比，中位数 12 次。同期条件或组位不连续，不能直接比较两个中位数。'
+
+tests/integration/test_decision_419.py:209: AssertionError
+=========================== short test summary info ============================
+FAILED tests/integration/test_decision_419.py::test_first_signed_original_and_shared_loads_are_clear
+1 failed, 4 passed, 18 deselected in 1.93s

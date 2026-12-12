@@ -50,6 +50,12 @@ def report_observation_index(entries, references):
             for entry, reference in zip(entries, references, strict=True) if entry.get("observation_actions")]}
 
 
+def visible_before_session(case, issued_at):
+    """An earlier reporting period does not imply an earlier signature."""
+    started = case.get("_session_started_at")
+    return "_session_started_at" not in case or bool(started and issued_at and instant(issued_at) < instant(started))
+
+
 def _compatible(index, case):
     when = index.get("cutoff_time")
     observed_end, current_end = index.get("observed_end") or when, _observed_end(case["scope"])
@@ -58,7 +64,8 @@ def _compatible(index, case):
                 and observed_end and current_end and instant(observed_end) <= instant(current_end)
                 and (not index.get("available_at") or instant(index["available_at"]) <= instant(case["scope"]["cutoff_time"]))
                 and (case["scope"]["kind"] != "pretraining" or not index.get("report_created_at")
-                     or instant(index["report_created_at"]) <= instant(case["scope"]["cutoff_time"]))
+                     or (instant(index["report_created_at"]) <= instant(case["scope"]["cutoff_time"])
+                         and visible_before_session(case, index["report_created_at"])))
                 and index.get("timezone") == case["scope"].get("timezone")
                 and index.get("outcomes") == sorted(case.get("outcomes") or ())
                 and index.get("goal_domains") == [list(item) for item in _goal_domains(case.get("attribution"))]
@@ -268,11 +275,14 @@ def bind_observation_followups(repo, cases, *, selection=None, context_id=None, 
             key = original["condition_key"]
             action = deepcopy(current.get(key) or original)
             for field in ("followup", "baseline_revision_change", "followup_condition_changes",
-                          "latest_actual", "new_actuals", "baseline_issue", "prior_observation", "restart", "interrupted"):
+                          "latest_actual", "new_actuals", "baseline_issue", "prior_observation", "restart", "interrupted",
+                          "historical_additions"):
                 action.pop(field, None)
             bind_action_plan(action, case.get("plan") or [])
             action["prior_observation"] = {"source_id": identity, "cutoff_time": index["cutoff_time"],
                 "kind": previous["scope"]["kind"], "id": original["id"], "baseline": original["baseline"]}
+            if case["scope"]["kind"] == "pretraining":
+                action["prior_observation"]["issued_at"] = index.get("report_created_at") or index.get("available_at")
             if original.get("restart"):
                 # A new, signed starting point has a separate question. Never
                 # compare against the retired group or describe it as recovery.
@@ -319,6 +329,17 @@ def _update_action(action, previous, fact, known, case, index):
                    key=lambda p: instant(p["occurred_at"]))
     later = [p for p in peers if origin and instant(p["occurred_at"]) > instant(origin)]
     new = [p for p in later if p["id"] not in known]
+    if prior.get("issued_at"):
+        issued = instant(prior["issued_at"])
+        # A newly visible old workout belongs in history, never among retests.
+        # In a pretraining → next-session chain the first work set may begin
+        # after its own session was opened, so use its actual occurrence.
+        starts = case.get("_training_starts", {}) if index.get("report_created_at") else {}
+        additions = [p for p in new if instant(p["occurred_at"]) <= issued or
+                     ((start := starts.get(str(p["session_id"]))) and instant(start) <= issued)]
+        if additions:
+            action["historical_additions"] = [_point_ref(p) for p in additions]
+            new = [p for p in new if p not in additions]
     ambiguous = ambiguity(peers)
     if new:
         action["new_actuals"] = [_point_ref(p) for p in new]
@@ -346,6 +367,13 @@ def _update_action(action, previous, fact, known, case, index):
     action["baseline"] = action.get("baseline_revision_change", {}).get("current", baseline)
     if not new:
         action["status"] = "awaiting_observation"
+        return
+    # Never erase an interrupted sequence by filtering out a backfill.
+    if action.get("historical_additions"):
+        action["status"] = "incompatible_conditions"
+        action["interrupted"] = True
+        if _record_status(new[-1], ambiguous) == "eligible":
+            action["restart"] = _point_ref(new[-1])
         return
     intervening = [p for p in later if not _same_fields(anchor, p, _IDENTITY)]
     if intervening:
@@ -401,6 +429,19 @@ def _update_action(action, previous, fact, known, case, index):
             result["preceding_record"] = _point_ref(before)
 
 
+def execution_change(action):
+    """A missing measurement cannot establish a different execution."""
+    changes = action["followup_condition_changes"]
+    followup = action["followup"]
+    affected = next(field for field in ("exercise_position", "prior_completed_work_sets", "rest_seconds",
+                                        "rir", "rir_interval") if field in changes)
+    name = {"exercise_position": "动作顺序", "prior_completed_work_sets": "前序工作组数",
+            "rest_seconds": "休息"}.get(affected, "自报余力")
+    origin = followup.get("from_ref") or (action.get("prior_observation") or {}).get("baseline") or {}
+    missing = any(p.get(affected) is None for p in (origin, *followup["points"]))
+    return name, "待确认" if missing else "已变"
+
+
 def followup_reading(action):
     """One signed-evidence interpretation for the report and next-session views."""
     prior = action.get("prior_observation")
@@ -435,6 +476,8 @@ def followup_reading(action):
         return text + "下次先核对原组与执行条件。"
     followup = action.get("followup")
     if not followup:
+        if action.get("historical_additions"):
+            return prefix + "签发前的补录仅作历史。另核对实际先后和条件，不作跟进判断。"
         if action.get("interrupted"):
             return prefix + "中途更换过条件，不跨段判升降。回到原条件后另行观察。"
         return prefix + ("新条件另记，原条件仍待观察。" if status == "incompatible_conditions" else
@@ -448,11 +491,8 @@ def followup_reading(action):
                 f"这次 {followup['to_date']} 记录 {values[-1]:g} {unit}。中途更换过条件，不跨段判升降。")
     text = prefix + f"{followup['from_date']} 至 {followup['to_date']}，" + "→".join(f"{v:g}" for v in values) + f" {unit}。"
     if status == "observed_under_changed_conditions":
-        changed = action["followup_condition_changes"]
-        cause = ("动作顺序" if "exercise_position" in changed else
-                 "前序工作组数" if "prior_completed_work_sets" in changed else
-                 "休息" if "rest_seconds" in changed else "自报余力")
-        return text + f"{cause}已变，不直接更新原条件走势。下次记录{cause}，再看表现能否重现，单次变化不能确认原因。"
+        cause, state = execution_change(action)
+        return text + f"{cause}{state}，不直接更新原条件走势。下次记录{cause}，再看表现能否重现，单次变化不能确认原因。"
     if status == "descriptive_difference":
         return text + "可核对记录值。严格复测还需核对执行和休息约定。"
     delta = values[-1] - values[-2]

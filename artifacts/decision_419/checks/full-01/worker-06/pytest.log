@@ -1,0 +1,48 @@
+........................................................................ [ 20%]
+........................................................................ [ 41%]
+........................................................................ [ 62%]
+........................................................................ [ 82%]
+.....................F......................................             [100%]
+=================================== FAILURES ===================================
+_______ test_report_sentence_lazy_loads_frozen_nights_and_original_sets ________
+
+tmp_path = PosixPath('$HOME/apple/.local/hz419/full-01/worker-06/pytest-base/test_report_sentence_lazy_load0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xffff661dcad0>
+
+    def test_report_sentence_lazy_loads_frozen_nights_and_original_sets(tmp_path, monkeypatch):
+        path = tmp_path / "synthetic.sqlite3"
+        fields = make_sleep_strength(path)
+        with closing(Repository(path)) as repo:
+            report = create_report(repo, fields, period="week", knowledge_root=tmp_path / "missing")
+        group = report["reading_view"]["multi_period"]["sleep_strength"]["value"]["groups"][0]
+        from healthzip.workflows import report_objects
+        actual = report_objects.read_multi_period
+        reads = []
+    
+        def counted(repo, selected, **options):
+            reads.append(selected["report_id"])
+            assert options["fields"] == ("sleep_strength", "raw_training_records")
+            return actual(repo, selected, **options)
+    
+        monkeypatch.setattr(report_objects, "read_multi_period", counted)
+        script = ("from healthzip.db.repository import Repository\n"
+            "from healthzip.workflows.period_report import load_report\n"
+            "from healthzip.ui.review_page import _render_readable_report\n"
+            f"repo=Repository({str(path)!r})\n"
+            f"report=load_report(repo,{report['report_id']!r})\n"
+            "_render_readable_report(report,'longitudinal',repo=repo)\nrepo.close()\n")
+        app = AppTest.from_string(script).run(timeout=30)
+        assert not app.exception
+        assert reads == []
+>       button = next(item for item in app.button if item.label == group["summary"])
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       StopIteration
+
+tests/integration/test_longitudinal_report_reading.py:38: StopIteration
+----------------------------- Captured stderr call -----------------------------
+2026-12-12 19:08:51.854 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call -------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+=========================== short test summary info ============================
+FAILED tests/integration/test_longitudinal_report_reading.py::test_report_sentence_lazy_loads_frozen_nights_and_original_sets
+1 failed, 347 passed in 121.00s (0:02:00)

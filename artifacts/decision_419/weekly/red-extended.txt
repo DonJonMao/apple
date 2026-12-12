@@ -1,0 +1,15 @@
+F.F.                                                                     [100%]
+=================================== FAILURES ===================================
+__ test_revised_plan_uses_the_selected_set_version_only_after_it_was_visible ___
+tests/integration/test_weekly_419.py:204: in test_revised_plan_uses_the_selected_set_version_only_after_it_was_visible
+    changed, = [c for c in summary["brief_claims"] if c["role"] == "action" and "负荷" in c["text"]]
+    ^^^^^^^^
+E   ValueError: not enough values to unpack (expected 1, got 0)
+________ test_unrelated_stable_pair_cannot_become_the_opening_body_link ________
+tests/integration/test_weekly_419.py:240: in test_unrelated_stable_pair_cannot_become_the_opening_body_link
+    assert not s["brief_links"]["body"] and "平板" in s["brief"]["body"]
+E   AssertionError: assert (not [] and '平板' in '缺少可比的练前身体配对，不能据此判断恢复。')
+=========================== short test summary info ============================
+FAILED tests/integration/test_weekly_419.py::test_revised_plan_uses_the_selected_set_version_only_after_it_was_visible
+FAILED tests/integration/test_weekly_419.py::test_unrelated_stable_pair_cannot_become_the_opening_body_link
+2 failed, 2 passed, 11 deselected in 3.64s

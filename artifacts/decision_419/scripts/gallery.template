@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>从周报到当天第一组 · HealthZIP 4.19</title>
+<style>
+*{box-sizing:border-box}html{scroll-padding-top:1rem}body{margin:0;font:16px/1.65 system-ui,"PingFang SC",sans-serif;color:#122e32;background:#f1f5f4;overflow-wrap:anywhere}
+header{background:#103331;color:white;border-top:5px solid #34c4a3}main,.inner{max-width:1190px;margin:auto;padding:22px clamp(12px,3vw,42px)}
+small,footer,.note{color:#486365}h1,h2,h3,p{margin:.28em 0}h1{font-size:clamp(1.6rem,4vw,2.45rem);line-height:1.3;letter-spacing:.02em}
+h2{font-size:1.32rem}h3{font-size:1.06rem}.eyebrow{font-size:.85rem;letter-spacing:.09em;font-weight:700;color:#8ee7cd}nav,.links,.row,.tabs{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+a,button,summary{color:#026159;text-underline-offset:4px;cursor:pointer}a:hover{color:#a8441e}header a{color:#a3f0d9}header a:hover{color:white}nav{margin:12px 0 0;gap:8px 22px}
+.tabs a,.links a,button{padding:.4rem .72rem;border-radius:.55rem;background:#e3f2ed;text-decoration:none;font-weight:600}button{background:white;border:1px solid #b7d7ce;font:inherit;min-height:44px}
+:focus-visible{outline:3px solid #b66b20;outline-offset:3px}button:hover,.links a:hover,.tabs a:hover{background:#d3e9e2}
+.tabs{margin:.65em 0 1em}.tabs a[aria-current=true]{background:#0d6559;color:white}
+section,article{background:white;border-radius:14px;border:1px solid #d4e3df;margin:.85em 0;padding:clamp(.75rem,2vw,1.4rem);min-width:0}
+#choose{margin-top:0}label{display:grid;flex:1 1 160px;min-width:0;color:#405c5b;font-size:.9rem;font-weight:600}label:nth-child(2){flex-grow:2}
+select,input{max-width:100%;width:100%;font:normal 1rem/1.5 system-ui;color:#143838;background:#fcfefd;border:1px solid #bcd2cf;border-radius:8px;padding:.5rem;min-height:44px}
+#step{align-items:end}.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1em}.pair article{margin:0;border-top:4px solid #738b8c}
+.pair article:last-child{border-top:4px solid #188768}.photo{display:block;margin:.9em 0;background:#eff3f2;border-radius:8px}
+img{max-width:100%;height:auto;display:block;margin:auto;border-radius:8px}.links{font-size:.93rem}.note{font-size:.92rem}summary{padding:.55rem 0;font-weight:600}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;margin:.25em 0}.file{display:block;line-height:1.5;margin:.45em 0;font-size:.93rem}footer{padding:1em 0;font-size:.88rem}
+#count{font-size:.92rem}.muted{color:#d4e8e2;font-size:.95rem}#selected{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;margin:.7em 0}
+@media(max-width:740px){.pair{grid-template-columns:1fr}label{flex-basis:100%}.pair article:last-child{grid-row:1}.inner{padding-block:14px}nav{gap:6px 14px}#selected h2{width:100%}}
+@media(max-width:740px){#step{display:grid;grid-template-columns:minmax(0,1fr) auto}#step label:nth-child(1){grid-column:1}#next{grid-column:2;grid-row:1}#step label:nth-child(2){grid-column:1/3}#step label:nth-child(3){grid-column:1/3}#step label{grid-template-columns:4.8em minmax(0,1fr);align-items:center}#trail a:nth-child(n+4){display:none}#trail a{padding:.25em .48em;font-size:.94rem}#selected .note{font-size:.85rem}.note+article{margin-top:0}#trail{margin-bottom:.5em}#choose{margin-bottom:0}#tip{font-size:.95rem}nav a:nth-child(4){display:none}#selected{gap:0}#selected h2{margin:0}#selected .note{margin:0}main{padding-top:12px}}
+</style>
+<header><div class="inner"><div class="eyebrow">HealthZIP　/　4.19　/　离线验收</div>
+<h1>从周报到当天第一组</h1>
+<p class="muted">隔离合成训练 · 本地正式签发 · Chromium 截图 · 真实模型请求 0 次 · 未做真人盲读</p>
+<nav><a href="acceptance.md">逐项验收</a><a href="record/index.html">记录落点 25 例</a><a href="pretrain/index.html">训前对照 48 例</a><a href="weekly/README.md">周报专项</a><a href="#files">检索文件</a></nav>
+</div></header>
+<main>
+<section id="choose">
+<div class="row" id="step">
+<label>范围<select id="group"></select></label><label>样本<select id="sample"></select></label><label>截图<select id="view"></select></label>
+<button id="next">下一例 →</button>
+</div>
+<div id="trail" class="tabs"></div>
+<p id="tip"></p>
+</section>
+<div id="selected"><h2 id="title"></h2><span class="note">点图打开原尺寸。窄屏优先显示修后。</span></div>
+<div id="pair" class="pair"></div>
+<section><h2>实操一遍，核对实绩回传</h2>
+<p>三组平板的首组提升，后两组回落。12 月 5 日先记第 1 组，填入 60 kg、9 次、RIR 2，结束训练后重读周报。</p>
+<div class="tabs"><a href="record/after/signed/prior.md">① 上周报告</a><a href="record/after/signed/review-390.png">② 训前回顾</a><a href="record/after/signed/record-390.png">③ 实际落点</a><a href="record/after/signed/locked-next.png">④ 锁定后</a><a href="record/after/signed/next-week.md">⑤ 下一份周报</a><a href="record/after/signed/next-week-rows.json">回传原组</a></div>
+<p class="note">后两组仍待查。首组快捷完成没有填写开始时刻，前序量待确认。若只想核对导航，查看<a href="record/index.html#swapped">重点动作排第三的例子</a>。</p>
+</section>
+<section><h2>评审与复验</h2>
+<div class="tabs"><a href="independent-review.md">两轮试读</a><a href="independent/README.md">独立后蹲样本</a><a href="blind.md">盲读方案</a><a href="confirmation/receipt.json">部位确认回执</a><a href="checks/semantic.json">语义核验</a><a href="checks/full-06/summary.json">全量测试</a><a href="scale/summary.json">历史重开</a><a href="replay.md">复现命令</a><a href="healthzip-4.19.patch">代码补丁</a><a href="rollback.md">回滚说明</a><a href="SHA256SUMS">校验清单</a></div>
+<p class="note">前后两次重放使用独立临时库，原组 ID 在各自库内查证。旧报告栏目复用原签发。单独生成的服务报告与页面报告各有签发回执。部分合成回执保留本机临时路径。评审中的中间结果与最终复验已分开。</p>
+</section>
+<section id="files"><h2>检索归档文件</h2><label>按路径或文件名输入，可用空格组合关键词<input id="search" placeholder="例如 load body 或 signed next-week"></label><p id="count" role="status"></p><div id="results"></div><button id="more">再显示 50 项</button></section>
+<footer>本地工作树 · 基线 d1210885 · 未提交、未推送。像素与自动化落点不能用于推断真人理解率。</footer>
+</main>
+<script>
+const [cases,views,allFiles]=INLINE_DATA;
+const el=id=>document.getElementById(id), ids=Object.keys(cases), group=el("group"), sample=el("sample"), view=el("view");
+function tag(t,text,parent){const n=document.createElement(t);n.textContent=text;parent.append(n);return n}
+function link(parent,text,url,cls=""){const a=tag("a",text,parent);a.href=url;a.className=cls;return a}
+function options(select,list){select.replaceChildren();for(const [id,name] of list)select.add(new Option(name,id))}
+const groups=[...new Set(ids.map(k=>cases[k].group))];
+options(group,groups.map(g=>[g,g+" · "+ids.filter(k=>cases[k].group===g).length]));
+function openCase(k,v){
+ if(!Object.hasOwn(cases,k))k="holdout-week";
+ const c=cases[k];group.value=c.group;
+ options(sample,ids.filter(i=>cases[i].group===c.group).map(i=>[i,cases[i].title]));sample.value=k;
+ const modes=Object.keys(c.sides[1].pics);options(view,modes.map(key=>[key,views[key]]));view.value=modes.includes(v)?v:modes[0];
+ const trail=el("trail");trail.replaceChildren();
+ const keys=c.group==="连续决策"?ids.filter(i=>i.split("-")[0]===k.split("-")[0]):["holdout-week","independent-month","ordinary","load","W05","M06","today-diverge","today-sleep225"];
+ for(const i of keys){const a=link(trail,cases[i].title.split(" · ")[c.group==="连续决策"?1:0],"#"+i);a.setAttribute("aria-current",String(k===i))}
+ const tips={holdout:"先记坐姿绳索划船第 1 组。下拉第 1 组提高，第 2 组连续回落，轮到第 2 组再核对。",arms:"弯举最近三场都提高，上周没有同组记录。四组分开核对。",independent:"第 1 组保持 11 次，第 2 组 10→9→8 次。月报保留这两条走势，开场先记第 1 组。",ordinary:"未声明部位也能按动作比较，确认部位由用户决定。",load:"平板换重后分开看。点开上斜配对，两个端点都是 450 分钟。",M06:"后置后 9→8 次，原位置 12 次另看。",W02:"本周 1 场。比上次各少 2 次，较上周同期中位数各低 3 次。"};
+ el("tip").textContent=tips[k.split("-")[0]]||"从首屏核对事实、下一步和改判条件。可切换到原组或配对，详见本例原件。";
+ el("title").textContent=c.title;paint()
+}
+function paint(){
+ const k=sample.value,c=cases[k],p=el("pair"),mode=view.value;p.replaceChildren();
+ c.sides.forEach(({folder,pics,summary,files},i)=>{
+ const box=tag("article","",p),old=c.group==="旧报告";
+ tag("h3",old?(i?"4.19 只读重开":"原版打开"):(i?"修后 · 4.19":"修前 · 4.18"),box);
+ const nav=tag("div","",box);nav.className="links";
+ for(const [name,title] of Object.entries({"report.md":"签发原文","review.txt":"回顾原文","signature.json":"签发回执","inputs.json":"输入","history.md":"历史下载","history.json":"定位与尺寸","receipt.json":"重开回执","geometry.json":"尺寸","result.json":"运行记录"})){
+ if(files.includes(folder+name))link(nav,title,folder+name)}
+ const src=pics[mode];if(src){const a=link(box,"",folder+src,"photo");a.target="_blank";a.rel="noopener";const img=tag("img","",a);img.alt=c.title+" · "+views[mode];img.src=folder+src;
+ const raw=folder+src.replace(/png$/,"txt");if(files.includes(raw))link(box,"这张图的页面文字",raw);
+ }else tag("p","该版本没有对应截图，保留原始页面与下载件。",box);
+ if(summary){const d=tag("details","",box);tag("summary","展开签发摘要或回顾原文",d);tag("pre",summary,d)}
+ const d=tag("details","",box);tag("summary","本例全部文件 · "+files.length,d);for(const f of files)link(d,f,f,"file")
+ })
+}
+function go(k){if(location.hash.slice(1)===k)openCase(k);else location.hash=k}
+group.onchange=()=>go(ids.find(k=>cases[k].group===group.value));
+sample.onchange=()=>go(sample.value);view.onchange=paint;
+el("next").onclick=()=>go(ids[(ids.indexOf(sample.value)+1)%ids.length]);
+window.onhashchange=()=>{const k=location.hash.slice(1);if(k!=="files")openCase(k)};
+openCase(location.hash.slice(1));
+let limit=50;
+function find(){const words=el("search").value.toLowerCase().trim().split(/\s+/),res=el("results");res.replaceChildren();
+ const found=words[0]?allFiles.filter(f=>words.every(w=>f.toLowerCase().includes(w))):[];
+ el("count").textContent=words[0]?"匹配 "+found.length+" 个文件":"共 "+allFiles.length+" 个文件可检索";
+ found.slice(0,limit).forEach(f=>link(res,f,f,"file"));el("more").hidden=found.length<=limit}
+el("search").oninput=()=>{limit=50;find()};el("more").onclick=()=>{limit+=50;find()};find()
+</script>
+</html>

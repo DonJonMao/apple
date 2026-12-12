@@ -1,5 +1,6 @@
 """Independent original-set expectations for ordinary frozen report prose."""
 import json
+import re
 from contextlib import closing
 from datetime import datetime, timedelta
 from unittest.mock import patch
@@ -117,6 +118,9 @@ def test_new_signed_body_and_reading_omit_internal_values_but_audit_keeps_them(t
     # Hidden receipt attributes deliberately carry identities for provenance.
     visible = "\n".join(item.value for item in app.markdown if 'style="display:none"' not in item.value
         and "<span hidden" not in item.value)
+    # New ordinary reports link to exact frozen versions. Exclude only the
+    # routing attributes. Keep the actual anchor text and accessible labels.
+    visible = re.sub(r' (?:data-hz-report-id|href)="[^"]*"', "", visible)
     assert all(value not in visible for value in internal)
 
 

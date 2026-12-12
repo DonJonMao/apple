@@ -1,0 +1,41 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_one_task_with_two_declarations_in_the_same_week_does_not_merge_evidence _
+
+tmp_path = PosixPath('$HOME/apple/.local/hz419/tmp/pytest-of-sn_maozhifang/pytest-23/test_one_task_with_two_declara0')
+
+    def test_one_task_with_two_declarations_in_the_same_week_does_not_merge_evidence(tmp_path):
+        from tests.muscle_judgment_fixture import training_clock
+    
+        with closing(Repository(tmp_path / "partial.db")) as repo:
+            options, rows = seed_ordinary(repo)
+            svc = TrainingService(repo)
+            with training_clock("2026-11-28T10:00:00+08:00"):
+                last = rows[-1]
+                svc.confirm_set_target_attribution(last["id"], CHEST, base_revision=last["revision"],
+                                                   attribution_revision=0, event_id="assign-one")
+            report = issue(repo, options, "week", week_start="2026-11-23")
+            signed = summary(repo, report)
+            assert signed["coverage"]["recorded_work_sets"] == 1
+            assert not signed["action_groups"]
+            assert "10→8" not in signed["brief"]["finding"]
+            assert [p["id"] for p in signed["records"] if p["phase"] == "in_period"] == [last["id"]]
+        with closing(Repository(tmp_path / "partial2.db")) as repo:
+            options, rows = seed_ordinary(repo, "partial")
+            signed = summary(repo, issue(repo, options))
+            assert signed["coverage"]["recorded_work_sets"] == 2
+            assert signed["targets"] and signed["action_groups"]
+            assert "按动作看" in signed["brief"]["finding"] and "胸大肌" in signed["brief"]["finding"]
+            by_id = {r["id"]: r for r in rows}
+            for item in signed["evidence"]:
+                for ref in item["refs"]:
+>                   assert bool(item["target_id"]) == bool(by_id[ref]["declared"]), item
+E                   AssertionError: {'refs': ['8399a18f-6345-5193-aec0-e2aa638c0e4e'], 'role': 'action', 'series_id': '6e2a9f05594881708f6956758013a3e68a0ffe410cc0f9d4b7bb31bd474927b7', 'target_id': None, ...}
+E                   assert False == True
+E                    +  where False = bool(None)
+E                    +  and   True = bool({'muscle_target_ids': ['muscle.pectoralis_major'], 'outcome_selections': [{'domain_id': 'local_muscular_endurance', 'revision': '1', 'target_source': 'user_explicit', 'effective_from': '2026-10-01T00:00:00+08:00', ...}]})
+
+tests/integration/test_decision_419.py:169: AssertionError
+=========================== short test summary info ============================
+FAILED tests/integration/test_decision_419.py::test_one_task_with_two_declarations_in_the_same_week_does_not_merge_evidence
+1 failed, 15 deselected in 0.99s

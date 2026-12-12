@@ -1,0 +1,9 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_monthly_order_change_separates_the_same_position_run_from_the_old_value _
+tests/integration/test_decision_419.py:274: in test_monthly_order_change_separates_the_same_position_run_from_the_old_value
+    assert "9→8 次" in brief["finding"] and "16 日" in brief["finding"] and "12 次" in brief["finding"]
+E   AssertionError: assert ('9→8 次' in '胸大肌｜2 项顺序已变，1 项持平。先看动作顺序。上斜哑铃卧推移到绳索夹胸之后，从 12 次回落到 9、8 次。绳索夹胸 6 场均为 12 次。杠铃平板卧推 6 场均为 9 次。')
+=========================== short test summary info ============================
+FAILED tests/integration/test_decision_419.py::test_monthly_order_change_separates_the_same_position_run_from_the_old_value
+1 failed, 25 deselected in 1.36s

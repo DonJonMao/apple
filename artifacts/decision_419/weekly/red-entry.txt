@@ -1,0 +1,12 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+______ test_unrecorded_prior_count_does_not_prove_that_the_count_changed _______
+tests/integration/test_weekly_419.py:158: in test_unrecorded_prior_count_does_not_prove_that_the_count_changed
+    assert "8→10" not in text and "前序" in text and "待确认" in text and "已变" not in text
+E   AssertionError: assert ('8→10' not in '12-05起前序工作组...0 次，不跨条件判升降。'
+E     
+E     '8→10' is contained here:
+E        次，不跨条件判升降。 and '前序' in '12-05起前序工作组数改变，分开对照。下拉11-25至12-05，前序工作组已变，本次10 次，不跨条件判升降。' and '待确认' in '12-05起前序工作组数改变，分开对照。下拉11-25至12-05，前序工作组已变，本次10 次，不跨条件判升降。')
+=========================== short test summary info ============================
+FAILED tests/integration/test_weekly_419.py::test_unrecorded_prior_count_does_not_prove_that_the_count_changed
+1 failed, 10 deselected in 0.30s

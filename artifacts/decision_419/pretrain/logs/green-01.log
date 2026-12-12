@@ -1,0 +1,45 @@
+.............................FFFFF...................................... [ 52%]
+.................................................................        [100%]
+=================================== FAILURES ===================================
+_ test_signed_direction_and_all_original_revisions_without_prior_report[trajectory0-higher-3 \u9879\u52a8\u4f5c\u90fd\u63d0\u9ad8] _
+$ROOT/tests/integration/test_daily_reading_418.py:65: in test_signed_direction_and_all_original_revisions_without_prior_report
+    assert "、".join(map(str, trajectory)) in signed["today_reading"]["brief"]
+E   AssertionError: assert '10、11、12' in '近 30 天，3 个动作的第 1 组，各自最近 3 次均为 10→11→12 次。'
+E    +  where '10、11、12' = <built-in method join of str object at 0xffffaba6fd20>(<map object at 0xffffa7675360>)
+E    +    where <built-in method join of str object at 0xffffaba6fd20> = '、'.join
+E    +    and   <map object at 0xffffa7675360> = map(str, (10, 11, 12))
+_ test_signed_direction_and_all_original_revisions_without_prior_report[trajectory1-lower-3 \u9879\u52a8\u4f5c\u90fd\u56de\u843d] _
+$ROOT/tests/integration/test_daily_reading_418.py:65: in test_signed_direction_and_all_original_revisions_without_prior_report
+    assert "、".join(map(str, trajectory)) in signed["today_reading"]["brief"]
+E   AssertionError: assert '9、8、7' in '近 30 天，3 个动作的第 1 组，各自最近 3 次均为 9→8→7 次。'
+E    +  where '9、8、7' = <built-in method join of str object at 0xffffaba6fd20>(<map object at 0xffffa7675210>)
+E    +    where <built-in method join of str object at 0xffffaba6fd20> = '、'.join
+E    +    and   <map object at 0xffffa7675210> = map(str, (9, 8, 7))
+_ test_signed_direction_and_all_original_revisions_without_prior_report[trajectory2-stable-3 \u9879\u52a8\u4f5c\u90fd\u6301\u5e73] _
+$ROOT/tests/integration/test_daily_reading_418.py:65: in test_signed_direction_and_all_original_revisions_without_prior_report
+    assert "、".join(map(str, trajectory)) in signed["today_reading"]["brief"]
+E   AssertionError: assert '9、9、9' in '近 30 天，3 个动作的第 1 组，各自最近 3 次均为 9→9→9 次。'
+E    +  where '9、9、9' = <built-in method join of str object at 0xffffaba6fd20>(<map object at 0xffffaece3d30>)
+E    +    where <built-in method join of str object at 0xffffaba6fd20> = '、'.join
+E    +    and   <map object at 0xffffaece3d30> = map(str, (9, 9, 9))
+_ test_signed_direction_and_all_original_revisions_without_prior_report[trajectory3-mixed-\u5148\u5347\u540e\u56de\u843d] _
+$ROOT/tests/integration/test_daily_reading_418.py:65: in test_signed_direction_and_all_original_revisions_without_prior_report
+    assert "、".join(map(str, trajectory)) in signed["today_reading"]["brief"]
+E   AssertionError: assert '8、12、10' in '近 30 天，3 个动作的第 1 组，各自最近 3 次均为 8→12→10 次。'
+E    +  where '8、12、10' = <built-in method join of str object at 0xffffaba6fd20>(<map object at 0xffffa9b54dc0>)
+E    +    where <built-in method join of str object at 0xffffaba6fd20> = '、'.join
+E    +    and   <map object at 0xffffa9b54dc0> = map(str, (8, 12, 10))
+_ test_signed_direction_and_all_original_revisions_without_prior_report[trajectory4-lower-\u672b\u4e24\u6b21\u6301\u5e73] _
+$ROOT/tests/integration/test_daily_reading_418.py:65: in test_signed_direction_and_all_original_revisions_without_prior_report
+    assert "、".join(map(str, trajectory)) in signed["today_reading"]["brief"]
+E   AssertionError: assert '9、7、7' in '近 30 天，3 个动作的第 1 组，各自最近 3 次均为 9→7→7 次。'
+E    +  where '9、7、7' = <built-in method join of str object at 0xffffaba6fd20>(<map object at 0xffffaece39d0>)
+E    +    where <built-in method join of str object at 0xffffaba6fd20> = '、'.join
+E    +    and   <map object at 0xffffaece39d0> = map(str, (9, 7, 7))
+=========================== short test summary info ============================
+FAILED tests/integration/test_daily_reading_418.py::test_signed_direction_and_all_original_revisions_without_prior_report[trajectory0-higher-3 \u9879\u52a8\u4f5c\u90fd\u63d0\u9ad8]
+FAILED tests/integration/test_daily_reading_418.py::test_signed_direction_and_all_original_revisions_without_prior_report[trajectory1-lower-3 \u9879\u52a8\u4f5c\u90fd\u56de\u843d]
+FAILED tests/integration/test_daily_reading_418.py::test_signed_direction_and_all_original_revisions_without_prior_report[trajectory2-stable-3 \u9879\u52a8\u4f5c\u90fd\u6301\u5e73]
+FAILED tests/integration/test_daily_reading_418.py::test_signed_direction_and_all_original_revisions_without_prior_report[trajectory3-mixed-\u5148\u5347\u540e\u56de\u843d]
+FAILED tests/integration/test_daily_reading_418.py::test_signed_direction_and_all_original_revisions_without_prior_report[trajectory4-lower-\u672b\u4e24\u6b21\u6301\u5e73]
+5 failed, 132 passed in 118.64s (0:01:58)

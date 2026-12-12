@@ -58,9 +58,20 @@ def _verify(root, browser, output, name, *, strict, load, state, variant=None):
                 review_id = check.testid("session-review").get_attribute("data-review-id")
                 summary = check.testid("session-review").inner_text()
                 detail = check.testid("review-detail").locator("summary").first
-                assert "记录本组" in summary and "查看最近实绩" in summary
+                controls = check.testid("record-controls")
+                assert controls.locator('[data-action="recent-sets"]').count() == 1
+                first_item = session["exercises"][0]
+                if variant == "no-plan":
+                    assert "新建空白草稿" in summary and not check.action("record-next").count()
+                else:
+                    next_row = check.action("record-next")
+                    assert next_row.get_attribute("data-set-id") == first_item["sets"][0]["set_uuid"]
+                    assert first_item["exercise"]["name"] in next_row.inner_text()
+                    if variant == "third-set":
+                        assert "热身" in next_row.inner_text()
+                followup = {"omit": "本场未安排，不加练", "repeat": "多个同名动作"}.get(variant, "待观察")
                 if not third:
-                    assert "8→10" in summary and "待观察" in summary and "上斜" in summary
+                    assert "8→10" in summary and followup in summary and "上斜" in summary
                 detail.click()
                 text = check.testid("session-review").inner_text()
                 detail.click()
@@ -70,7 +81,7 @@ def _verify(root, browser, output, name, *, strict, load, state, variant=None):
                         assert "可沿用原计划" not in text
                     assert ("尚未选定" if variant == "no-plan" else "不为复测加组") in text
                 else:
-                    assert "8→10" in text and "待观察" in text and "上斜" in text
+                    assert "8→10" in text and followup in text and "上斜" in text
                 assert ("条件已改" in text and "65 kg" in text) if load == 65 else "65 kg" not in text
                 if not strict:
                     assert "严格复测" in text and "休息" in text
@@ -115,7 +126,7 @@ def _verify(root, browser, output, name, *, strict, load, state, variant=None):
                     assert records == expected, (records, expected)
                 if variant == "no-plan":
                     assert "按计划记录" not in summary and "第 3" in summary
-                    check.click("record-next")
+                    check.click("new-draft")
                     check.wait(lambda: check.frame.evaluate("Boolean(document.activeElement.dataset.set)"), "new draft")
                     created = check.active()["exercises"][0]["sets"]
                     assert len(created) == 1 and created[0]["completion_state"] == "draft"

@@ -12,6 +12,8 @@ from healthzip.workflows.report_reading import (
     observation_action_reading,
     observation_load_label,
     outcome_unit_label,
+    record_sections,
+    rir_label,
 )
 
 
@@ -19,6 +21,13 @@ def render_observation_report(repo, report, summary, key, *, original_records=No
     if summary.get("brief"):
         _brief(report, summary)
         _details(repo, report, summary, key)
+        if repo is not None and summary.get("action_groups"):
+            from healthzip.ui.review_page import _render_focus_records, _render_multi_period_chart
+
+            with st.expander("其他轨迹与原场次"):
+                _render_multi_period_chart(report["multi_period"], key, repo=repo, report=report)
+                st.write(report["multi_period"]["focus"])
+                _render_focus_records(repo, report, key)
     else:
         _legacy(repo, report, summary, key)
     _appendix(repo, report, key, original_records)
@@ -136,6 +145,38 @@ def _anchor(report, finding, label):
             f'{escape(label)}</a>')
 
 
+def _claim_links(report, summary, role):
+    """Bind each signed sentence without guessing from names or changing its text."""
+    line = summary["brief"][role]
+    spans = []
+    for index, claim in enumerate(summary.get("brief_claims", ())):
+        if claim["role"] != role or not claim["text"]:
+            continue
+        start = line.find(claim["text"])
+        while start >= 0 and any(a <= start < b for a, b, *_ in spans):
+            start = line.find(claim["text"], start + 1)
+        if start >= 0:
+            spans.append((start, start + len(claim["text"]), index, claim["evidence"]))
+    if not any(e and e != summary["brief_links"][role] for _, _, _, e in spans):
+        return _anchor(report, role, line)
+    fragments, offset = [], 0
+    for start, end, index, links in sorted(spans):
+        if start < offset:
+            continue
+        fragments.append(escape(line[offset:start]))
+        text = escape(line[start:end])
+        if links:
+            url = escape(_report_url(report, f"claim-{index}"))
+            text = f'<a class="hz-observation-claim" target="_self" href="{url}">{text}</a>'
+        fragments.append(text)
+        offset = end
+    fragments.append(escape(line[offset:]))
+    label = {"body": "看配对", "finding": "看原组", "action": "看依据"}[role]
+    fragments.append(f'<a class="hz-observation-link" target="_self" aria-label="{label}" '
+                     f'href="{escape(_report_url(report, role))}"></a>')
+    return "".join(fragments)
+
+
 def _brief(report, summary, *, preview=False):
     """One signed first screen, also used while the explanation is pending."""
     brief = summary["brief"]
@@ -145,11 +186,12 @@ def _brief(report, summary, *, preview=False):
     meta = summary.get("period_label") or (month + " 月报　·　" + last)
     version = (report.get("reading_view") or {}).get("version", "legacy")
     identity = "data-hz-fact-preview" if preview else "data-hz-report-id"
-    roles = {e["role"] for e in summary["evidence"] if e["refs"]}
+    roles = ({role for role, links in summary["brief_links"].items() if links}
+             if "brief_links" in summary else {e["role"] for e in summary["evidence"] if e["refs"]})
 
     def content(role):
         line = brief[role]
-        return _anchor(report, role, line) if role in roles else escape(line)
+        return _claim_links(report, summary, role) if role in roles else escape(line)
 
     # Only escaped, signed strings are interpolated. The group links are also
     # ordinary keyboard-accessible URLs to the exact frozen version.
@@ -221,12 +263,17 @@ def _details(repo, report, summary, key):
     count = f"{coverage['sessions']} 场 · {coverage['recorded_work_sets']} 个已记录工作组"
     if nights := coverage.get("distinct_main_sleep_nights"):
         count += f" · {nights} 个主睡眠夜"
-    if summary["targets"]:
+    targets = [*summary["targets"], *summary.get("action_groups", ())]
+    if targets:
+        if summary.get("comparison_sleep_nights"):
+            count += f"。首屏对照共用 {summary['comparison_sleep_nights']} 个主睡眠夜，同晚只计一次"
         st.caption(count + "。工作组数不能直接换算为局部有效组，也不能说明耐受情况。")
+    if summary.get("action_groups"):
+        st.caption("未确认部位的训练按动作展示。可点「看原组」确认部位，不填也能记录和复盘。")
     findings = {(item.get("target_id"), item.get("series_id")): i
                 for i, item in enumerate(summary["evidence"]) if item["role"] == "finding"}
     records = None
-    for n, target in enumerate(summary["targets"]):
+    for n, target in enumerate(targets):
         title = (target["label"] + " · 展开上次实绩、周内与上周同期对照" if summary.get("period") == "week"
                  else target.get("headline") or (target["label"] + " · 动作变化和对照条件"))
         panel = st.expander(title, key=f"{key}:muscle:{n}", on_change="rerun")
@@ -240,7 +287,9 @@ def _details(repo, report, summary, key):
             for index, (series, line) in enumerate(zip(target["series_ids"], target["findings"], strict=True)):
                 identifier = findings[(target["target_id"], series)]
                 st.write(line)
-                _chart([point for point in records if point["series_id"] == series], f"{key}:curve:{n}:{index}")
+                refs = set(summary["evidence"][identifier]["refs"])
+                points = [p for p in records if p["series_id"] == series and p["id"] in refs]
+                _chart(sorted(points, key=lambda p: (p["date"], p["local_time"])), f"{key}:curve:{n}:{index}")
                 st.markdown(_anchor(report, identifier, "核对这个动作的原组和修订"), unsafe_allow_html=True)
     if summary["body"]:
         with st.expander("身体证据与反例"):
@@ -249,10 +298,15 @@ def _details(repo, report, summary, key):
             for line in (summary.get("overall_review") or {}).get("reading", ()):
                 st.write(line)
             if any(item["role"] == "body" for item in summary["evidence"]):
-                st.markdown(_anchor(report, "body", "核对配对两场的身体记录"), unsafe_allow_html=True)
+                st.markdown(_anchor(report, "all-body" if "brief_links" in summary else "body",
+                                    "核对配对两场的身体记录"), unsafe_allow_html=True)
     statements = dict.fromkeys(item["statement"] for receipt in (report.get("sleep_strength_evidence") or {}).values()
                                for item in (receipt or {}).get("statements", ()) if item.get("statement"))
-    if statements and repo is not None:
+    multi = report.get("multi_period") or {}
+    has_pairs = summary.get("action_groups") and any(
+        ((multi.get(name) or {}).get("value") or {}).get("groups")
+        for name in ("sleep_strength", "sleep_strength_current"))
+    if (statements or has_pairs) and repo is not None:
         from healthzip.ui.review_page import _render_sleep_strength_observations
 
         with st.expander("睡眠研究的适用范围与原始引证"):
@@ -271,11 +325,15 @@ def _details(repo, report, summary, key):
                 st.caption("RIR 表示自报还能做几次。表内保留原工作组位和负荷口径，可横向滚动。")
                 if records is None:
                     records = _records(repo, report, summary)
-                st.dataframe([{"日期与时刻": p["date"] + " " + p["local_time"], "动作": p["display_exercise"],
-                               "实际值": _value(p), "工作组位": p["set_position"], "负荷": observation_load_label(p),
-                               "自报 RIR": p["rir"], "修订": p["revision"]} for p in records],
-                             hide_index=True, width="stretch")
-                st.markdown(_anchor(report, "finding", "逐组核对原始记录"), unsafe_allow_html=True)
+                for label, group in record_sections(records):
+                    if label != "关键记录":
+                        st.markdown(f"**{label} · {len(group)} 组**")
+                    st.dataframe([{"日期与时刻": p["date"] + " " + p["local_time"], "动作": p["display_exercise"],
+                                   "实际值": _value(p), "工作组位": p["set_position"], "负荷": observation_load_label(p),
+                                   "自报 RIR": rir_label(p), "修订": p["revision"]} for p in group],
+                                 hide_index=True, width="stretch")
+                st.markdown(_anchor(report, "all-finding" if "brief_links" in summary else "finding",
+                                    "逐组核对原始记录"), unsafe_allow_html=True)
 
 
 def _actions(summary):
@@ -328,6 +386,34 @@ def _body_originals(point, location, zone):
         st.warning("未找到这条配对使用的身体记录，请核对完整证据。")
 
 
+def _confirm_target(repo, point, key):
+    """Resolve live identity only on request. No edits to the historical report."""
+    from healthzip.training.service import TrainingService
+
+    state_key = f"{key}:confirm:{point['id']}:{point['revision']}"
+    panel = st.expander("确认部位（可选）", key=state_key, on_change="rerun")
+    if not panel.open:
+        return
+    with panel:
+        _edit_target(TrainingService(repo), point)
+
+
+def _edit_target(service, point):
+    from healthzip.training.semantics import TrainingError
+    from healthzip.ui.training_workbench import _target_attribution_editor
+
+    try:
+        live = service.get_set(point["id"])
+    except TrainingError:
+        live = {}
+    if (live.get("revision") != point["revision"] or live.get("deleted_at")
+            or live.get("session_exercise_id") != point["session_exercise_id"]
+            or str(live.get("session_id")) != str(point["session_id"])):
+        st.warning("这份报告签发后原组已有变化，请先核对当前记录。")
+        return
+    _target_attribution_editor(service, live, confirmation_only=True)
+
+
 def render_evidence(repo, report, key, selection):
     """Resolve only signed links and records of the requested report."""
     from healthzip.ui.review_page import _render_selected_training_sets
@@ -338,8 +424,18 @@ def render_evidence(repo, report, key, selection):
     by_category = selection in {"finding", "body", "action"}
     label = "周报" if summary.get("period") == "week" else "月报"
     st.markdown(_anchor(report, None, f"← 返回{label}概览"), unsafe_allow_html=True)
-    if by_category:
-        selected = [link for link in links if link["observation_role"] == selection]
+    claim = None
+    index_text = selection.removeprefix("claim-")
+    if (selection.startswith("claim-") and index_text.isascii() and index_text.isdecimal()
+            and len(index_text) <= 8 and int(index_text) < len(summary.get("brief_claims", ()))):
+        claim = summary["brief_claims"][int(index_text)]
+        selected = [links[i] for i in claim["evidence"]
+                    if 0 <= i < len(links) and links[i]["observation_role"] == claim["role"]]
+    elif by_category and "brief_links" in summary:
+        selected = [links[index] for index in summary["brief_links"].get(selection, ())
+                    if 0 <= index < len(links) and links[index]["observation_role"] == selection]
+    elif by_category or selection in ("all-finding", "all-body"):
+        selected = [link for link in links if link["observation_role"] == selection.removeprefix("all-")]
     elif selection.isascii() and selection.isdecimal() and len(selection) <= 8 and int(selection) < len(links):
         selected = [links[int(selection)]]
     else:
@@ -349,7 +445,9 @@ def render_evidence(repo, report, key, selection):
         return
     role = selected[0]["observation_role"]
     st.subheader({"finding": "动作实绩", "body": "身体配对与反例", "action": "观察依据"}[role])
-    if by_category:
+    if claim:
+        st.write(claim["text"])
+    elif by_category:
         st.write(summary["brief"][role])
     points = {point["id"]: point for point in _records(repo, report, summary)}
 
@@ -362,16 +460,18 @@ def render_evidence(repo, report, key, selection):
         # Actions open at their newest signed group. A date range still
         # reads from the earliest to the latest date, independent of menu order.
         dates = [entry["date"] for entry in locations]
-        start, end = min(dates)[5:], max(dates)[5:]
+        offset = 5 if min(dates)[:4] == max(dates)[:4] else 0
+        start, end = min(dates)[offset:], max(dates)[offset:]
         return f"{name} · {start}" if start == end else f"{name} · {start} 至 {end}"
 
     if len(selected) > 1:
         chosen = st.selectbox("选择要核对的结论", range(len(selected)),
-                              format_func=label, key=f"{key}:finding:{role}")
+                              format_func=label, key=f"{key}:finding:{selection}")
     else:
         chosen = 0
     link = selected[chosen]
-    st.write(link["statement"])
+    if role != "action":
+        st.write(link["statement"])
     locations = {item["record_ref"]: item for item in link["observations"]}
     evidence = [points[ref] for ref in locations]
     reference = st.selectbox("核对原组的日期与时刻", list(locations), format_func=lambda ref: _point_label(points[ref]),
@@ -398,15 +498,19 @@ def render_evidence(repo, report, key, selection):
     if not point.get("comparison_eligible"):
         st.caption("此组的比较条件受限。原始记录保留，不用于直接判断升降。")
     _render_selected_training_sets({**point, "timezone": zone}, rows, report["report_id"])
+    if ("target_id" in location and location["target_id"] is None
+            and point["phase"] == "in_period" and summary.get("action_groups")):
+        _confirm_target(repo, point, key)
     if role == "body":
         for item in evidence:
             st.write(_point_label(item))
             _body_originals(item, locations[item["id"]], zone)
-    elif role == "action":
-        _actions(summary)
     else:
-        if any(a.get("prior_observation") for a in summary["actions"]):
-            _actions(summary)
+        related = [a for a in summary["actions"] if a["baseline"]["id"] in locations
+                   and (role == "action" or a.get("prior_observation"))]
+        _actions({**summary, "actions": related})
+        if role == "action":
+            return
         _chart(evidence, f"{key}:originals:{chosen}")
         for item in evidence:
             st.write(_point_label(item))

@@ -1,0 +1,87 @@
+{
+  "inputs": {
+    "case": "later-started",
+    "state": {
+      "muscle": "chest",
+      "pain": "denied",
+      "fatigue": 0
+    },
+    "training_start": "2026-12-05T17:00:00+08:00",
+    "cutoff": "2026-12-05T17:10:00+08:00",
+    "plan": [
+      {
+        "exercise_id": "psa.ex.barbell_bench_press",
+        "condition": {
+          "equipment_instance_id": "fixture-bar-1",
+          "equipment_type": "barbell",
+          "load_basis": "external_total_kg",
+          "load_basis_confirmed": true,
+          "settings_confirmed": true,
+          "side": "both",
+          "repetition_semantics": "simultaneous",
+          "rom_protocol": "full",
+          "settings": {
+            "bench_angle": 0,
+            "grip": "overhand"
+          },
+          "reference_protocol": {
+            "protocol_id": "standard",
+            "version": "1",
+            "reference_policy_id": "first_work_set",
+            "effort_protocol": "self_reported_RIR",
+            "tempo": "controlled",
+            "rest_protocol": "180s"
+          }
+        },
+        "targets": {
+          "muscle_target_ids": [
+            "muscle.pectoralis_major"
+          ],
+          "outcome_selections": [
+            {
+              "domain_id": "local_muscular_endurance",
+              "revision": "1",
+              "target_source": "user_explicit",
+              "effective_from": "2026-10-01T00:00:00+08:00",
+              "priority": 1
+            }
+          ],
+          "sets": [
+            {
+              "load_value": 60,
+              "load_unit": "kg",
+              "load_basis": "external_total_kg",
+              "reps_min": 8,
+              "reps_max": 12
+            },
+            {
+              "load_value": 60,
+              "load_unit": "kg",
+              "load_basis": "external_total_kg",
+              "reps_min": 8,
+              "reps_max": 12
+            },
+            {
+              "load_value": 60,
+              "load_unit": "kg",
+              "load_basis": "external_total_kg",
+              "reps_min": 8,
+              "reps_max": 12
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "expectation": {
+    "item": 1,
+    "list_index": 2,
+    "name": "杠铃平板卧推",
+    "instance": "c9d1fc68-bc36-5660-a6cb-5a32369bd757",
+    "set": "aa456f35-28d9-55de-abde-17201fcd12b7",
+    "type": "work",
+    "basis": "external_total_kg",
+    "equipment": "fixture-bar-1",
+    "role_number": 2
+  }
+}

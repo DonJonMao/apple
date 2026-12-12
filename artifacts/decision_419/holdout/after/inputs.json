@@ -1,0 +1,166 @@
+{
+  "plan": [
+    {
+      "exercise_id": "psa.ex.seated_cable_row",
+      "condition": {
+        "equipment_instance_id": "synthetic-judgment-row",
+        "equipment_type": "cable",
+        "load_basis": "machine_setting",
+        "load_basis_confirmed": true,
+        "settings_confirmed": true,
+        "side": "both",
+        "repetition_semantics": "simultaneous",
+        "rom_protocol": "full",
+        "settings": {
+          "bench_angle": 0,
+          "grip": "neutral"
+        },
+        "reference_protocol": {
+          "protocol_id": "standard",
+          "version": "1",
+          "reference_policy_id": "first_work_set",
+          "effort_protocol": "self_reported_RIR",
+          "tempo": "controlled",
+          "rest_protocol": "180s"
+        }
+      },
+      "targets": {
+        "muscle_target_ids": [
+          "muscle.latissimus_dorsi"
+        ],
+        "outcome_selections": [
+          {
+            "domain_id": "local_muscular_endurance",
+            "revision": "1",
+            "target_source": "user_explicit",
+            "effective_from": "2026-10-01T00:00:00+08:00"
+          }
+        ],
+        "sets": [
+          {
+            "load_value": 4,
+            "load_unit": "level",
+            "load_basis": "machine_setting",
+            "reps_min": 8,
+            "reps_max": 12
+          },
+          {
+            "load_value": 4,
+            "load_unit": "level",
+            "load_basis": "machine_setting",
+            "reps_min": 8,
+            "reps_max": 12
+          }
+        ]
+      }
+    },
+    {
+      "exercise_id": "psa.ex.lat_pulldown",
+      "condition": {
+        "equipment_instance_id": "synthetic-judgment-pulldown",
+        "equipment_type": "cable",
+        "load_basis": "machine_setting",
+        "load_basis_confirmed": true,
+        "settings_confirmed": true,
+        "side": "both",
+        "repetition_semantics": "simultaneous",
+        "rom_protocol": "full",
+        "settings": {
+          "bench_angle": 0,
+          "grip": "neutral"
+        },
+        "reference_protocol": {
+          "protocol_id": "standard",
+          "version": "1",
+          "reference_policy_id": "first_work_set",
+          "effort_protocol": "self_reported_RIR",
+          "tempo": "controlled",
+          "rest_protocol": "180s"
+        }
+      },
+      "targets": {
+        "muscle_target_ids": [
+          "muscle.latissimus_dorsi"
+        ],
+        "outcome_selections": [
+          {
+            "domain_id": "local_muscular_endurance",
+            "revision": "1",
+            "target_source": "user_explicit",
+            "effective_from": "2026-10-01T00:00:00+08:00",
+            "priority": 1
+          }
+        ],
+        "sets": [
+          {
+            "load_value": 5,
+            "load_unit": "level",
+            "load_basis": "machine_setting",
+            "reps_min": 8,
+            "reps_max": 12
+          },
+          {
+            "load_value": 5,
+            "load_unit": "level",
+            "load_basis": "machine_setting",
+            "reps_min": 8,
+            "reps_max": 12
+          }
+        ]
+      }
+    }
+  ],
+  "history": {
+    "2026-10-14": [
+      [
+        11,
+        9
+      ],
+      [
+        9,
+        11
+      ]
+    ],
+    "2026-10-21": [
+      [
+        11,
+        9
+      ],
+      [
+        10,
+        9
+      ]
+    ],
+    "2026-10-28": [
+      [
+        11,
+        9
+      ],
+      [
+        11,
+        7
+      ]
+    ]
+  },
+  "days": [
+    "2026-10-14",
+    "2026-10-21",
+    "2026-10-28"
+  ],
+  "reports": {
+    "week": "2026-10-31T20:00:00+08:00",
+    "month": "2026-11-01T08:15:00+08:00"
+  },
+  "start": "2026-11-04T17:00:00+08:00",
+  "check": "2026-11-04T17:10:00+08:00",
+  "sleep": [
+    410,
+    435,
+    425,
+    430
+  ],
+  "fatigue": 0,
+  "pain": "denied",
+  "muscle": "back",
+  "expected": "本周一场四组。划船两组持平。下拉第1组增加、第2组连续减少。按计划先记划船第1组。"
+}

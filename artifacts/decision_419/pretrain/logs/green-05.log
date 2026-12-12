@@ -1,0 +1,9 @@
+.............................................F.......................... [100%]
+=================================== FAILURES ===================================
+_______ test_protocol_missing_retains_raw_m01_even_without_period_report _______
+$ROOT/tests/integration/test_daily_reading_418.py:126: in test_protocol_missing_retains_raw_m01_even_without_period_report
+    assert "条件" in signed["today_reading"]["brief"]
+E   AssertionError: assert '条件' in '近 30 天，杠铃平板卧推 合计外重 60 kg，第 1 组 12、10、8 次，上次未记录休息约定，本场先核对。上斜哑铃卧推 每只 20 kg，第 1 组 12、10、8 次，上次未记录休息约定，本场先核对。绳索夹胸 第 4 档，第 1 组 12、12、12 次，上次未记录休息约定，本场先核对。'
+=========================== short test summary info ============================
+FAILED tests/integration/test_daily_reading_418.py::test_protocol_missing_retains_raw_m01_even_without_period_report
+1 failed, 71 passed in 64.78s (0:01:04)

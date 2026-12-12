@@ -1,0 +1,213 @@
+...................................FF.......                             [100%]
+=================================== FAILURES ===================================
+______________ test_chest_template_smith_two_sessions_end_to_end _______________
+
+tmp_path = PosixPath('$REPO/.local/hz419/tmp/pytest-of-user/pytest-29/test_chest_template_smith_two_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xffff830979d0>
+
+    def test_chest_template_smith_two_sessions_end_to_end(tmp_path, monkeypatch):
+        from streamlit.testing.v1 import AppTest
+    
+        path = tmp_path / "ui.sqlite3"
+        monkeypatch.chdir(tmp_path)
+        UI["install"](monkeypatch)
+        script = (
+            "from healthzip.db.repository import Repository\n"
+            "from healthzip.ui.training_page import render_training\n"
+            f"repo=Repository({str(path)!r})\nrender_training(repo)\nrepo.close()"
+        )
+        app = AppTest.from_string(script, default_timeout=30).run()
+        assert not app.exception
+        UI["management"](app, "模板")
+        app.text_input(key="template_name_None").set_value("胸部计划")
+        app.text_input(key="template_selector_query").set_value("上斜史密斯").run()
+        app.text_input(key="template_condition_new_machine").set_value("合成验收史密斯")
+        app.button(key="template_condition_add_machine").click().run()
+        repo = Repository(path)
+        machine = TrainingService(repo).list_equipment()[0]["id"]
+        repo.close()
+        app.selectbox(key="template_condition_instance").set_value(machine)
+        app.selectbox(key="template_condition_basis").set_value("plates_per_side_kg")
+        app.checkbox(key="template_condition_confirmed").check()
+        app.selectbox(key="template_condition_side").set_value("both")
+        app.selectbox(key="template_condition_repmeaning").set_value("simultaneous")
+        app.text_input(key="template_condition_rom").set_value("用户确认全幅")
+        app.text_input(key="template_condition_settings").set_value("上斜30度")
+        app.checkbox(key="template_condition_settings_ok").check()
+        app.checkbox(key="template_condition_symmetric").check()
+        app.text_input(key="template_targets_low").set_value("8")
+        app.text_input(key="template_targets_high").set_value("10")
+        app.text_input(key="template_targets_rir").set_value("2")
+        app.button(key="template_save").click().run()
+        assert not app.exception and not app.error
+        repo = Repository(path)
+        plan = TrainingService(repo).list_templates()[0]["id"]
+        repo.close()
+        app.run()
+        UI["send"](app, "start_session", {"template_id": plan, "name": "第一次胸部"})
+        assert not app.exception
+        repo = Repository(path)
+        svc = TrainingService(repo)
+        first = svc.get_session(svc.list_sessions()[0]["id"])
+        set_id = first["sets"][0]["set_uuid"]
+        assert first["completed_sets"] == 0
+        repo.close()
+        UI["legacy"](app, "set_details", set_id=set_id)
+        for field, value in (("load_value", "30"), ("reps", "10"), ("rir", "2")):
+            app.text_input(key=f"set_{set_id}_{field}").set_value(value).run()
+            assert not app.exception and not app.error
+        app.selectbox(key=f"set_{set_id}_stop").set_value("plan_target")
+        app.button(key=f"set_{set_id}_completed").click().run()
+>       assert not app.exception and not app.error
+E       AssertionError: assert (not ElementList() and not ElementList(_list=[Error()]))
+E        +  where ElementList() = AppTest(\n    _script_path='$REPO/.local/hz419/tmp/tmp67o4sldu/6d5f6eb07218329324ee0e10fd799434',\n ...SpecialBlock(\n            type='sidebar'\n        ),\n        2: SpecialBlock(\n            type='event'\n        )\n    }\n).exception
+E        +  and   ElementList(_list=[Error()]) = AppTest(\n    _script_path='$REPO/.local/hz419/tmp/tmp67o4sldu/6d5f6eb07218329324ee0e10fd799434',\n ...SpecialBlock(\n            type='sidebar'\n        ),\n        2: SpecialBlock(\n            type='event'\n        )\n    }\n).error
+
+$REPO/tests/integration/test_v13_training_ui.py:65: AssertionError
+----------------------------- Captured stderr call -----------------------------
+2026-12-12 19:03:09.792 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-12 19:03:10.874 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-12 19:03:11.063 Please replace `use_container_width` with `width`.
+
+`use_container_width` will be removed after 2025-12-31.
+
+For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'`.
+2026-12-12 19:03:11.607 Please replace `use_container_width` with `width`.
+
+`use_container_width` will be removed after 2025-12-31.
+
+For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'`.
+2026-12-12 19:03:11.656 Please replace `use_container_width` with `width`.
+
+`use_container_width` will be removed after 2025-12-31.
+
+For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'`.
+2026-12-12 19:03:11.684 Please replace `use_container_width` with `width`.
+
+`use_container_width` will be removed after 2025-12-31.
+
+For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'`.
+2026-12-12 19:03:11.734 Please replace `use_container_width` with `width`.
+
+`use_container_width` will be removed after 2025-12-31.
+
+For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'`.
+2026-12-12 19:03:11.793 Please replace `use_container_width` with `width`.
+
+`use_container_width` will be removed after 2025-12-31.
+
+For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'`.
+2026-12-12 19:03:11.838 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-12 19:03:11.912 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call -------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+WARNING  streamlit.deprecation_util:deprecation_util.py:81 Please replace `use_container_width` with `width`.
+
+`use_container_width` will be removed after 2025-12-31.
+
+For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'`.
+WARNING  streamlit.deprecation_util:deprecation_util.py:81 Please replace `use_container_width` with `width`.
+
+`use_container_width` will be removed after 2025-12-31.
+
+For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'`.
+WARNING  streamlit.deprecation_util:deprecation_util.py:81 Please replace `use_container_width` with `width`.
+
+`use_container_width` will be removed after 2025-12-31.
+
+For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'`.
+WARNING  streamlit.deprecation_util:deprecation_util.py:81 Please replace `use_container_width` with `width`.
+
+`use_container_width` will be removed after 2025-12-31.
+
+For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'`.
+WARNING  streamlit.deprecation_util:deprecation_util.py:81 Please replace `use_container_width` with `width`.
+
+`use_container_width` will be removed after 2025-12-31.
+
+For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'`.
+WARNING  streamlit.deprecation_util:deprecation_util.py:81 Please replace `use_container_width` with `width`.
+
+`use_container_width` will be removed after 2025-12-31.
+
+For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'`.
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+____ test_training_ui_condition_target_replacement_order_and_numeric_errors ____
+
+tmp_path = PosixPath('$REPO/.local/hz419/tmp/pytest-of-user/pytest-29/test_training_ui_condition_tar0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xffff5f933b10>
+
+    def test_training_ui_condition_target_replacement_order_and_numeric_errors(tmp_path, monkeypatch):
+        from streamlit.testing.v1 import AppTest
+    
+        monkeypatch.chdir(tmp_path)
+        UI["install"](monkeypatch)
+        path = tmp_path / "maintenance.sqlite3"
+        repo = Repository(path)
+        svc = TrainingService(repo)
+        session = svc.start_session("合成条件维护")
+        original = svc.add_exercise(session["id"], "psa.ex.smith_incline_press", {})
+        one = svc.add_set(original["id"])
+        two = svc.add_set(original["id"])
+        repo.close()
+        script = (
+            "from healthzip.db.repository import Repository\n"
+            "from healthzip.ui.training_page import render_training\n"
+            f"repo=Repository({str(path)!r})\nrender_training(repo)\nrepo.close()"
+        )
+        app = AppTest.from_string(script, default_timeout=30).run()
+        assert not app.exception
+        UI["legacy"](app, "instance_settings", instance_id=original["id"])
+        prefix = "instance_" + original["id"]
+        app.text_input(key=prefix + "_condition_rom").set_value("合成完整幅度")
+        app.button(key=prefix + "_condition_save").click().run()
+        assert not app.exception and not app.error
+        UI["legacy"](app, "set_details", set_id=one["set_uuid"])
+        set_prefix = "set_" + one["set_uuid"]
+        app.text_input(key=set_prefix + "_target_low").set_value("6")
+        app.text_input(key=set_prefix + "_target_high").set_value("8")
+        app.button(key=set_prefix + "_target_save").click().run()
+        assert not app.exception and not app.error
+        app.text_input(key=set_prefix + "_load_value").set_value("30").run()
+        app.text_input(key=set_prefix + "_reps").set_value("8").run()
+        app.button(key=set_prefix + "_completed").click().run()
+>       assert not app.exception and not app.error
+E       AssertionError: assert (not ElementList() and not ElementList(_list=[Error()]))
+E        +  where ElementList() = AppTest(\n    _script_path='$REPO/.local/hz419/tmp/tmp67o4sldu/e2afbc82b2ba48f3dda7f36055647c2f',\n ...SpecialBlock(\n            type='sidebar'\n        ),\n        2: SpecialBlock(\n            type='event'\n        )\n    }\n).exception
+E        +  and   ElementList(_list=[Error()]) = AppTest(\n    _script_path='$REPO/.local/hz419/tmp/tmp67o4sldu/e2afbc82b2ba48f3dda7f36055647c2f',\n ...SpecialBlock(\n            type='sidebar'\n        ),\n        2: SpecialBlock(\n            type='event'\n        )\n    }\n).error
+
+$REPO/tests/integration/test_v13_training_ui.py:180: AssertionError
+----------------------------- Captured stderr call -----------------------------
+2026-12-12 19:03:12.383 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-12 19:03:13.367 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-12 19:03:13.403 Please replace `use_container_width` with `width`.
+
+`use_container_width` will be removed after 2025-12-31.
+
+For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'`.
+2026-12-12 19:03:13.503 Please replace `use_container_width` with `width`.
+
+`use_container_width` will be removed after 2025-12-31.
+
+For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'`.
+2026-12-12 19:03:13.556 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call -------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+WARNING  streamlit.deprecation_util:deprecation_util.py:81 Please replace `use_container_width` with `width`.
+
+`use_container_width` will be removed after 2025-12-31.
+
+For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'`.
+WARNING  streamlit.deprecation_util:deprecation_util.py:81 Please replace `use_container_width` with `width`.
+
+`use_container_width` will be removed after 2025-12-31.
+
+For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'`.
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+=========================== short test summary info ============================
+FAILED tests/integration/test_v13_training_ui.py::test_chest_template_smith_two_sessions_end_to_end
+FAILED tests/integration/test_v13_training_ui.py::test_training_ui_condition_target_replacement_order_and_numeric_errors
+2 failed, 42 passed in 22.58s

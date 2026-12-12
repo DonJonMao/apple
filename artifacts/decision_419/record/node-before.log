@@ -1,0 +1,451 @@
+TAP version 13
+# Subtest: ordinary history keeps previous conditions and effort boundaries while advice shows signed body facts
+ok 1 - ordinary history keeps previous conditions and effort boundaries while advice shows signed body facts
+  ---
+  duration_ms: 54.529664
+  ...
+# Subtest: one selection returns to training, expands the acknowledged action and preserves inputs
+ok 2 - one selection returns to training, expands the acknowledged action and preserves inputs
+  ---
+  duration_ms: 8.413766
+  ...
+# Subtest: closing without selecting cancels queued search and preserves all existing fields
+ok 3 - closing without selecting cancels queued search and preserves all existing fields
+  ---
+  duration_ms: 3.511908
+  ...
+# Subtest: failed addition stays in picker, accepts retry and makes repeated action explicit
+ok 4 - failed addition stays in picker, accepts retry and makes repeated action explicit
+  ---
+  duration_ms: 5.391045
+  ...
+# Subtest: observation follows incline in either plan order, recording follows the first input item
+not ok 5 - observation follows incline in either plan order, recording follows the first input item
+  ---
+  duration_ms: 6.233217
+  location: '$REPO/tests/training/strength_picker_events_check.cjs:227:1'
+  failureType: 'testCodeFailure'
+  error: '<button type="button" class="primary" data-action="record-next" data-id="i" data-set-id="inc" aria-label="记录本组 · 上斜第 1 组">记录本组</button>'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    recordEntry ($REPO/tests/training/strength_picker_events_check.cjs:220:10)
+    TestContext.<anonymous> ($REPO/tests/training/strength_picker_events_check.cjs:232:5)
+    Test.runInAsyncScope (node:async_hooks:206:9)
+    Test.run (node:internal/test_runner/test:796:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:526:18)
+    Test.postRun (node:internal/test_runner/test:889:19)
+    Test.run (node:internal/test_runner/test:835:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:526:7)
+  ...
+# Subtest: work-position history does not skip earlier work or warmup rows
+not ok 6 - work-position history does not skip earlier work or warmup rows
+  ---
+  duration_ms: 2.635006
+  location: '$REPO/tests/training/strength_picker_events_check.cjs:243:1'
+  failureType: 'testCodeFailure'
+  error: '<button type="button" class="primary" data-action="record-next" data-id="bench" data-set-id="b" aria-label="记录本组 · 推举第 2 组">记录本组</button>'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    recordEntry ($REPO/tests/training/strength_picker_events_check.cjs:221:10)
+    TestContext.<anonymous> ($REPO/tests/training/strength_picker_events_check.cjs:245:3)
+    Test.runInAsyncScope (node:async_hooks:206:9)
+    Test.run (node:internal/test_runner/test:796:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:526:18)
+    Test.postRun (node:internal/test_runner/test:889:19)
+    Test.run (node:internal/test_runner/test:835:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:526:7)
+  ...
+# Subtest: the first in-progress, local or saved draft takes priority over an untouched earlier row
+not ok 7 - the first in-progress, local or saved draft takes priority over an untouched earlier row
+  ---
+  duration_ms: 2.787218
+  location: '$REPO/tests/training/strength_picker_events_check.cjs:256:1'
+  failureType: 'testCodeFailure'
+  error: '<button type="button" class="primary" data-action="record-next" data-id="a" data-set-id="a1" aria-label="记录本组 · 划船第 1 组">记录本组</button>'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    recordEntry ($REPO/tests/training/strength_picker_events_check.cjs:220:10)
+    TestContext.<anonymous> ($REPO/tests/training/strength_picker_events_check.cjs:259:5)
+    Test.runInAsyncScope (node:async_hooks:206:9)
+    Test.run (node:internal/test_runner/test:796:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:526:18)
+    Test.postRun (node:internal/test_runner/test:889:19)
+    Test.run (node:internal/test_runner/test:835:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:526:7)
+  ...
+# Subtest: deleted/replaced actions and terminal sets are never recording targets
+not ok 8 - deleted/replaced actions and terminal sets are never recording targets
+  ---
+  duration_ms: 4.079757
+  location: '$REPO/tests/training/strength_picker_events_check.cjs:274:1'
+  failureType: 'testCodeFailure'
+  error: '<button type="button" class="primary" data-action="record-next" data-id="old" data-set-id="old1" aria-label="记录本组 · 旧动作第 1 组">记录本组</button>'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    recordEntry ($REPO/tests/training/strength_picker_events_check.cjs:220:10)
+    TestContext.<anonymous> ($REPO/tests/training/strength_picker_events_check.cjs:282:3)
+    Test.runInAsyncScope (node:async_hooks:206:9)
+    Test.run (node:internal/test_runner/test:796:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:526:18)
+    Test.postRun (node:internal/test_runner/test:889:19)
+    Test.run (node:internal/test_runner/test:835:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:526:7)
+  ...
+# Subtest: manual selection resolves the exact same-name instance but keeps a plan-order way back
+not ok 9 - manual selection resolves the exact same-name instance but keeps a plan-order way back
+  ---
+  duration_ms: 4.053646
+  location: '$REPO/tests/training/strength_picker_events_check.cjs:292:1'
+  failureType: 'testCodeFailure'
+  error: '<button type="button" class="primary" data-action="record-next" data-id="B" data-set-id="B1" aria-label="记录本组 · 卧推（第 2 个动作）第 1 组">记录本组</button>'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    recordEntry ($REPO/tests/training/strength_picker_events_check.cjs:220:10)
+    TestContext.<anonymous> ($REPO/tests/training/strength_picker_events_check.cjs:294:3)
+    Test.runInAsyncScope (node:async_hooks:206:9)
+    Test.run (node:internal/test_runner/test:796:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:526:18)
+    Test.postRun (node:internal/test_runner/test:889:19)
+    Test.run (node:internal/test_runner/test:835:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:526:7)
+  ...
+# Subtest: unplanned empty draft has no implied category or unit, new draft is explicit and separate
+not ok 10 - unplanned empty draft has no implied category or unit, new draft is explicit and separate
+  ---
+  duration_ms: 3.330516
+  location: '$REPO/tests/training/strength_picker_events_check.cjs:307:1'
+  failureType: 'testCodeFailure'
+  error: '<button type="button" class="primary" data-action="record-next" data-id="e" data-new-draft="true" >记录本组 · 新建草稿</button>'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    recordEntry ($REPO/tests/training/strength_picker_events_check.cjs:220:10)
+    TestContext.<anonymous> ($REPO/tests/training/strength_picker_events_check.cjs:309:3)
+    Test.runInAsyncScope (node:async_hooks:206:9)
+    Test.run (node:internal/test_runner/test:796:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:526:18)
+    Test.postRun (node:internal/test_runner/test:889:19)
+    Test.run (node:internal/test_runner/test:835:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:526:7)
+  ...
+# Subtest: machine levels read as settings in the plan and history, actual unit awaits confirmation
+not ok 11 - machine levels read as settings in the plan and history, actual unit awaits confirmation
+  ---
+  duration_ms: 6.001503
+  location: '$REPO/tests/training/strength_picker_events_check.cjs:320:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input did not match the regular expression /本组计划：第 4 档/. Input:
+    
+    '<main class="shell" data-testid="training-workbench"><header class="topbar"><button type="button" class="icon" data-action="home" data-control="back" aria-label="返回"><svg class="hz-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button><div class="title"><button type="button" class="session-name" data-action="rename" aria-label="修改训练名称">Synthetic training <svg class="hz-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l4-1L21 6l-4-4L4 15v5"/><path d="M14 5l4 4"/></svg></button><div class="caption"><span data-clock="session">01:00:00</span> · 0 组完成 · 1 个动作</div></div><button type="button" class="end-button" data-action="open-finish" data-testid="end-training">结束训练</button></header><section class="scroll " aria-label="训练内容"><div data-testid="operation-status"></div><section class="form-panel session-review" data-testid="session-review" data-review-status="ready"\n' +
+      '        data-review-id="">\n' +
+      '      <div class="row between wrap"><h2>训练前回顾</h2>\n' +
+      '        \n' +
+      '      </div>\n' +
+      '      \n' +
+      '      \n' +
+      '      \n' +
+      '      <div class="today-reading" data-testid="today-reading" data-instance-id="a">\n' +
+      '      \n' +
+      '      <h3 data-testid="review-headline">训练记录</h3>\n' +
+      '      \n' +
+      '      \n' +
+      '      \n' +
+      '      <div class="review-links"><button type="button" class="primary" data-action="record-next" data-id="a" data-set-id="a1" aria-label="记录本组 · 划船第 1 组">记录本组</button><button type="button" class="secondary" data-action="recent-sets" data-id="a" aria-label="查看最近实绩 · 划船 · 本场第 1 个动作">查看最近实绩</button><button type="button" class="quiet" data-action="pre-state" >核对今日状态</button></div>\n' +
+      '      </div>\n' +
+      '      <details data-testid="review-detail"><summary>其他动作、状态与依据</summary>\n' +
+      '      \n' +
+      '      \n' +
+      '      \n' +
+      '      \n' +
+      '      \n' +
+      '      <p class="helper" data-testid="review-action-order">动作顺序 · 划船</p>\n' +
+      '      \n' +
+      '      \n' +
+      '      \n' +
+      '      \n' +
+      '      <p class="helper" data-testid="review-no-candidate">目前没有获许可的调整。可继续记录实际情况，历史实绩不作为今天的目标。</p>\n' +
+      '      \n' +
+      '      </details>\n' +
+      '      \n' +
+      '      <button type="button" class="quiet" data-action="refresh-advice" >刷新本场回顾</button>\n' +
+      '    </section><div class="workout-summary"><span>逐组记录本次实际</span><span>RIR 可留空，0 表示无剩余次数</span></div><article class="exercise-card expanded" data-testid="exercise-card-a" id="exercise-card-a"><div class="exercise-header"><button class="card-toggle" data-action="toggle-card" data-id="a" aria-expanded="true" aria-label="划船，0组完成，共1组"><span class="thumbnail placeholder"><svg class="hz-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 5v14"/><path d="M3 8v8"/><path d="M18 5v14"/><path d="M21 8v8"/><path d="M6 12h12"/></svg></span><span class="grow"><span class="exercise-name">划船</span><span class="exercise-caption"><span>器械待确认 · 器械刻度</span><span>0 / 1 组完成</span></span><span class="progress-dots"><i class="progress-dot draft" title="草稿"></i></span></span></button><button type="button" class="icon" data-action="instance-more" data-id="a" aria-label="划船设置"><svg class="hz-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h.01"/><path d="M12 12h.01"/><path d="M19 12h.01"/></svg></button></div><div class="card-body" data-testid="expanded-exercise">\n' +
+      '      <section class="action-recent" data-testid="action-recent-a">\n' +
+      '      <strong></strong>\n' +
+      '      \n' +
+      '    </section>\n' +
+      '      <div class="review-columns" data-testid="review-action-a" data-equipment-instance-id="">\n' +
+      '      <section data-testid="original-plan-a"><h3>本次原计划</h3><p>4 level × 8–12 次 × 1 组</p><small>器械刻度</small>\n' +
+      '        </section>\n' +
+      '      <section data-testid="previous-actual-a"><h3>上次实际完成</h3>\n' +
+      '        <p class="helper">2026/11/15 · 1 个实际组</p>\n' +
+      '          <p>第 1 组 · 4 level × 9 次 · RIR 未填</p>\n' +
+      '          <button type="button" class="quiet" data-action="review-history" data-id="a">查看历史组</button>\n' +
+      '      </section>\n' +
+      '    </div>\n' +
+      '      <div class="review-links">\n' +
+      '        <button type="button" class="secondary" data-action="recent-sets" data-id="a" aria-label="查看最近实绩 · 划船 · 本场第 1 个动作">查看最近实绩</button>\n' +
+      '        <button type="button" class="quiet" data-action="advice" data-id="a">查看可选建议</button></div>\n' +
+      '      <div class="measurement-caption">本次实际 · 器械刻度</div><div class="sets-header"><span>组</span><span>刻度</span><span>次数</span><span>RIR</span><span>完成</span></div><div class="set-block " id="set-row-a1" data-testid="set-row-a1" data-set-id="a1"><div class="set-main"><span class="set-number " title="工作组">1</span><label><span class="field-label">刻度</span><input type="text" inputmode="decimal" autocomplete="off" data-set="a1" data-field="load_value" value="" aria-label="刻度第1组" placeholder="—" ></label><label><span class="field-label">次数</span><input type="text" inputmode="numeric" autocomplete="off" data-set="a1" data-field="reps" value="" aria-label="次数第1组" placeholder="—" ></label><label><span class="field-label">RIR</span><input type="text" inputmode="decimal" autocomplete="off" data-set="a1" data-field="rir" value="" aria-label="RIR第1组" placeholder="—" ></label><button type="button" class="complete-button  " data-action="complete-set" data-id="a1" data-instance="a" data-state-label="完成本组" aria-label="完成第1组" ><svg class="hz-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l4 4L19 6"/></svg></button></div><div class="set-subline"><div class="row"><select data-set="a1" data-field="load_unit" aria-label="重量单位第1组" ><option value="">单位未知</option><option value="kg" >kg</option><option value="lb" >lb</option><option value="level" >刻度</option><option value="stack_level" >配重刻度</option></select><span class="set-state " data-draft-state="a1">已存草稿</span></div><button type="button" class="set-menu-button" data-action="set-menu" data-id="a1" aria-label="第1组更多"><svg class="hz-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h.01"/><path d="M12 12h.01"/><path d="M19 12h.01"/></svg> 更多</button></div><div class="plan-line">本组计划：4 level · </div></div><button type="button" class="add-row" data-action="add-set" data-id="a"><svg class="hz-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>添加组</button><div class="card-actions"><button type="button" class="quiet" data-action="progress" data-id="划船">动作进展</button><button type="button" class="quiet" data-action="history" data-id="a"><svg class="hz-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v6h6"/><path d="M3.5 9a9 9 0 1 1 .2 7"/><path d="M12 7v5l3 2"/></svg>动作历史</button><button type="button" class="quiet" data-action="copy-last" data-id="a">沿用上一组为草稿</button></div><div class="exercise-order"><button type="button" class="quiet" data-action="move-up" data-id="a" disabled>上移</button><button type="button" class="quiet" data-action="move-down" data-id="a" disabled>下移</button></div></div></article></section><footer class="footer"><button type="button" class="primary" data-action="open-catalog" id="add-exercises-entry" data-testid="add-exercises"><svg class="hz-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>添加动作</button><button type="button" class="icon-label" data-action="notes" ><svg class="hz-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h12v15H4V6h4"/><path d="M9 3h6v5H9z"/><path d="M8 12h8"/><path d="M8 16h6"/></svg><span>训练备注</span></button><button type="button" class="icon-label" data-action="workout-more" ><svg class="hz-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h.01"/><path d="M12 12h.01"/><path d="M19 12h.01"/></svg><span>更多</span></button></footer></main>'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: |-
+    <main class="shell" data-testid="training-workbench"><header class="topbar"><button type="button" class="icon" data-action="home" data-control="back" aria-label="返回"><svg class="hz-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button><div class="title"><button type="button" class="session-name" data-action="rename" aria-label="修改训练名称">Synthetic training <svg class="hz-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l4-1L21 6l-4-4L4 15v5"/><path d="M14 5l4 4"/></svg></button><div class="caption"><span data-clock="session">01:00:00</span> · 0 组完成 · 1 个动作</div></div><button type="button" class="end-button" data-action="open-finish" data-testid="end-training">结束训练</button></header><section class="scroll " aria-label="训练内容"><div data-testid="operation-status"></div><section class="form-panel session-review" data-testid="session-review" data-review-status="ready"
+            data-review-id="">
+          <div class="row between wrap"><h2>训练前回顾</h2>
+            
+          </div>
+          
+          
+          
+          <div class="today-reading" data-testid="today-reading" data-instance-id="a">
+          
+          <h3 data-testid="review-headline">训练记录</h3>
+          
+          
+          
+          <div class="review-links"><button type="button" class="primary" data-action="record-next" data-id="a" data-set-id="a1" aria-label="记录本组 · 划船第 1 组">记录本组</button><button type="button" class="secondary" data-action="recent-sets" data-id="a" aria-label="查看最近实绩 · 划船 · 本场第 1 个动作">查看最近实绩</button><button type="button" class="quiet" data-action="pre-state" >核对今日状态</button></div>
+          </div>
+          <details data-testid="review-detail"><summary>其他动作、状态与依据</summary>
+          
+          
+          
+          
+          
+          <p class="helper" data-testid="review-action-order">动作顺序 · 划船</p>
+          
+          
+          
+          
+          <p class="helper" data-testid="review-no-candidate">目前没有获许可的调整。可继续记录实际情况，历史实绩不作为今天的目标。</p>
+          
+          </details>
+          
+          <button type="button" class="quiet" data-action="refresh-advice" >刷新本场回顾</button>
+        </section><div class="workout-summary"><span>逐组记录本次实际</span><span>RIR 可留空，0 表示无剩余次数</span></div><article class="exercise-card expanded" data-testid="exercise-card-a" id="exercise-card-a"><div class="exercise-header"><button class="card-toggle" data-action="toggle-card" data-id="a" aria-expanded="true" aria-label="划船，0组完成，共1组"><span class="thumbnail placeholder"><svg class="hz-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 5v14"/><path d="M3 8v8"/><path d="M18 5v14"/><path d="M21 8v8"/><path d="M6 12h12"/></svg></span><span class="grow"><span class="exercise-name">划船</span><span class="exercise-caption"><span>器械待确认 · 器械刻度</span><span>0 / 1 组完成</span></span><span class="progress-dots"><i class="progress-dot draft" title="草稿"></i></span></span></button><button type="button" class="icon" data-action="instance-more" data-id="a" aria-label="划船设置"><svg class="hz-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h.01"/><path d="M12 12h.01"/><path d="M19 12h.01"/></svg></button></div><div class="card-body" data-testid="expanded-exercise">
+          <section class="action-recent" data-testid="action-recent-a">
+          <strong></strong>
+          
+        </section>
+          <div class="review-columns" data-testid="review-action-a" data-equipment-instance-id="">
+          <section data-testid="original-plan-a"><h3>本次原计划</h3><p>4 level × 8–12 次 × 1 组</p><small>器械刻度</small>
+            </section>
+          <section data-testid="previous-actual-a"><h3>上次实际完成</h3>
+            <p class="helper">2026/11/15 · 1 个实际组</p>
+              <p>第 1 组 · 4 level × 9 次 · RIR 未填</p>
+              <button type="button" class="quiet" data-action="review-history" data-id="a">查看历史组</button>
+          </section>
+        </div>
+          <div class="review-links">
+            <button type="button" class="secondary" data-action="recent-sets" data-id="a" aria-label="查看最近实绩 · 划船 · 本场第 1 个动作">查看最近实绩</button>
+            <button type="button" class="quiet" data-action="advice" data-id="a">查看可选建议</button></div>
+          <div class="measurement-caption">本次实际 · 器械刻度</div><div class="sets-header"><span>组</span><span>刻度</span><span>次数</span><span>RIR</span><span>完成</span></div><div class="set-block " id="set-row-a1" data-testid="set-row-a1" data-set-id="a1"><div class="set-main"><span class="set-number " title="工作组">1</span><label><span class="field-label">刻度</span><input type="text" inputmode="decimal" autocomplete="off" data-set="a1" data-field="load_value" value="" aria-label="刻度第1组" placeholder="—" ></label><label><span class="field-label">次数</span><input type="text" inputmode="numeric" autocomplete="off" data-set="a1" data-field="reps" value="" aria-label="次数第1组" placeholder="—" ></label><label><span class="field-label">RIR</span><input type="text" inputmode="decimal" autocomplete="off" data-set="a1" data-field="rir" value="" aria-label="RIR第1组" placeholder="—" ></label><button type="button" class="complete-button  " data-action="complete-set" data-id="a1" data-instance="a" data-state-label="完成本组" aria-label="完成第1组" ><svg class="hz-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l4 4L19 6"/></svg></button></div><div class="set-subline"><div class="row"><select data-set="a1" data-field="load_unit" aria-label="重量单位第1组" ><option value="">单位未知</option><option value="kg" >kg</option><option value="lb" >lb</option><option value="level" >刻度</option><option value="stack_level" >配重刻度</option></select><span class="set-state " data-draft-state="a1">已存草稿</span></div><button type="button" class="set-menu-button" data-action="set-menu" data-id="a1" aria-label="第1组更多"><svg class="hz-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h.01"/><path d="M12 12h.01"/><path d="M19 12h.01"/></svg> 更多</button></div><div class="plan-line">本组计划：4 level · </div></div><button type="button" class="add-row" data-action="add-set" data-id="a"><svg class="hz-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>添加组</button><div class="card-actions"><button type="button" class="quiet" data-action="progress" data-id="划船">动作进展</button><button type="button" class="quiet" data-action="history" data-id="a"><svg class="hz-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v6h6"/><path d="M3.5 9a9 9 0 1 1 .2 7"/><path d="M12 7v5l3 2"/></svg>动作历史</button><button type="button" class="quiet" data-action="copy-last" data-id="a">沿用上一组为草稿</button></div><div class="exercise-order"><button type="button" class="quiet" data-action="move-up" data-id="a" disabled>上移</button><button type="button" class="quiet" data-action="move-down" data-id="a" disabled>下移</button></div></div></article></section><footer class="footer"><button type="button" class="primary" data-action="open-catalog" id="add-exercises-entry" data-testid="add-exercises"><svg class="hz-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>添加动作</button><button type="button" class="icon-label" data-action="notes" ><svg class="hz-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h12v15H4V6h4"/><path d="M9 3h6v5H9z"/><path d="M8 12h8"/><path d="M8 16h6"/></svg><span>训练备注</span></button><button type="button" class="icon-label" data-action="workout-more" ><svg class="hz-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h.01"/><path d="M12 12h.01"/><path d="M19 12h.01"/></svg><span>更多</span></button></footer></main>
+  operator: 'match'
+  stack: |-
+    TestContext.<anonymous> ($REPO/tests/training/strength_picker_events_check.cjs:328:10)
+    Test.runInAsyncScope (node:async_hooks:206:9)
+    Test.run (node:internal/test_runner/test:796:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:526:18)
+    Test.postRun (node:internal/test_runner/test:889:19)
+    Test.run (node:internal/test_runner/test:835:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:526:7)
+  ...
+# Subtest: live explanation distinguishes the planned start from the observation; selected rows are respected
+not ok 12 - live explanation distinguishes the planned start from the observation; selected rows are respected
+  ---
+  duration_ms: 4.116867
+  location: '$REPO/tests/training/strength_picker_events_check.cjs:337:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input did not match the regular expression /按计划先记录划船第 1 组。轮到弯举时再核对/. Input:
+    
+    '<main class="shell" data-testid="training-workbench"><header class="topbar"><button type="button" class="icon" data-action="home" data-control="back" aria-label="返回"><svg class="hz-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button><div class="title"><button type="button" class="session-name" data-action="rename" aria-label="修改训练名称">Synthetic training <svg class="hz-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l4-1L21 6l-4-4L4 15v5"/><path d="M14 5l4 4"/></svg></button><div class="caption"><span data-clock="session">01:00:00</span> · 0 组完成 · 3 个动作</div></div><button type="button" class="end-button" data-action="open-finish" data-testid="end-training">结束训练</button></header><section class="scroll " aria-label="训练内容"><div data-testid="operation-status"></div><section class="form-panel session-review" data-testid="session-review" data-review-status="ready"\n' +
+      '        data-review-id="">\n' +
+      '      <div class="row between wrap"><h2>训练前回顾</h2>\n' +
+      '        \n' +
+      '      </div>\n' +
+      '      \n' +
+      '      \n' +
+      '      \n' +
+      '      <div class="today-reading" data-testid="today-reading" data-instance-id="c">\n' +
+      '      \n' +
+      '      <h3 data-testid="review-headline">训练记录</h3>\n' +
+      '      \n' +
+      '      \n' +
+      '      \n' +
+      '      <div class="review-links"><button type="button" class="primary" data-action="record-next" data-id="c" data-set-id="c1" aria-label="记录本组 · 弯举第 1 组">记录本组</button><button type="button" class="secondary" data-action="recent-sets" data-id="c" aria-label="查看最近实绩 · 弯举 · 本场第 3 个动作">查看最近实绩</button><button type="button" class="quiet" data-action="pre-state" >核对今日状态</button></div>\n' +
+      '      </div>\n' +
+      '      <details data-testid="review-detail"><summary>其他动作、状态与依据</summary>\n' +
+      '      \n' +
+      '      \n' +
+      '      \n' +
+      '      \n' +
+      '      \n' +
+      '      <p class="helper" data-testid="review-action-order">动作顺序 · 划船 → 下拉 → 弯举</p>\n' +
+      '      \n' +
+      '      \n' +
+      '      \n' +
+      '      \n' +
+      '      <p class="helper" data-testid="review-no-candidate">目前没有获许可的调整。尚未选定本场工作组目标，可按实际情况记录。</p>\n' +
+      '      \n' +
+      '      </details>\n' +
+      '      \n' +
+      '      <button type="button" class="quiet" data-action="refresh-advice" >刷新本场回顾</button>\n' +
+      '    </section><div class="workout-summary"><span>逐组记录本次实际</span><span>RIR 可留空，0 表示无剩余次数</span></div><article class="exercise-card expanded" data-testid="exercise-card-a" id="exercise-card-a"><div class="exercise-header"><button class="card-toggle" data-action="toggle-card" data-id="a" aria-expanded="true" aria-label="划船，0组完成，共1组"><span class="thumbnail placeholder"><svg class="hz-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 5v14"/><path d="M3 8v8"/><path d="M18 5v14"/><path d="M21 8v8"/><path d="M6 12h12"/></svg></span><span class="grow"><span class="exercise-name">划船</span><span class="exercise-caption"><span>器械待确认 · 外部总重</span><span>0 / 1 组完成</span></span><span class="progress-dots"><i class="progress-dot draft" title="草稿"></i></span></span></button><button type="button" class="icon" data-action="instance-more" data-id="a" aria-label="划船设置"><svg class="hz-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h.01"/><path d="M12 12h.01"/><path d="M19 12h.01"/></svg></button></div><div class="card-body" data-testid="expanded-exercise">\n' +
+      '      <section class="action-recent" data-testid="action-recent-a">\n' +
+      '      <strong></strong>\n' +
+      '      \n' +
+      '    </section>\n' +
+      '      <div class="review-columns" data-testid="review-action-a" data-equipment-instance-id="">\n' +
+      '      <section data-testid="original-plan-a"><h3>本次原计划</h3><p class="helper">未填写组目标，可直接录入实际。</p><small>外部总重</small>\n' +
+      '        </section>\n' +
+      '      <section data-testid="previous-actual-a"><h3>暂无可核对的历史参考</h3>\n' +
+      '        <p class="helper">可打开动作历史查看原记录。</p>\n' +
+      '      </section>\n' +
+      '    </div>\n' +
+      '      <div class="review-links">\n' +
+      '        <button type="button" class="secondary" data-action="recent-sets" data-id="a" aria-label="查看最近实绩 · 划船 · 本场第 1 个动作">查看最近实绩</button>\n' +
+      '        <button type="button" class="quiet" data-action="advice" data-id="a">查看可选建议</button></div>\n' +
+      '      <div class="measurement-caption">本次实际 · 外部总重</div><div class="sets-header"><span>组</span><span>重量</span><span>次数</span><span>RIR</span><span>完成</span></div><div class="set-block " id="set-row-a1" data-testid="set-row-a1" data-set-id="a1"><div class="set-main"><span class="set-number " title="工作组">1</span><label><span class="field-label">重量</span><input type="text" inputmode="decimal" autocomplete="off" data-set="a1" data-field="load_value" value="" aria-label="重量第1组" placeholder="—" ></label><label><span class="field-label">次数</span><input type="text" inputmode="numeric" autocomplete="off" data-set="a1" data-field="reps" value="" aria-label="次数第1组" placeholder="—" ></label><label><span class="field-label">RIR</span><input type="text" inputmode="decimal" autocomplete="off" data-set="a1" data-field="rir" value="" aria-label="RIR第1组" placeholder="—" ></label><button type="button" class="complete-button  " data-action="complete-set" data-id="a1" data-instance="a" data-state-label="完成本组" aria-label="完成第1组" ><svg class="hz-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l4 4L19 6"/></svg></button></div><div class="set-subline"><div class="row"><select data-set="a1" data-field="load_unit" aria-label="重量单位第1组" ><option value="">单位未知</option><option value="kg" >kg</option><option value="lb" >lb</option><option value="level" >刻度</option><option value="stack_level" >配重刻度</option></select><span class="set-state " data-draft-state="a1">已存草稿</span></div><button type="button" class="set-menu-button" data-action="set-menu" data-id="a1" aria-label="第1组更多"><svg class="hz-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h.01"/><path d="M12 12h.01"/><path d="M19 12h.01"/></svg> 更多</button></div><div class="plan-line">本组计划：20 kg · </div></div><button type="button" class="add-row" data-action="add-set" data-id="a"><svg class="hz-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>添加组</button><div class="card-actions"><button type="button" class="quiet" data-action="progress" data-id="划船">动作进展</button><button type="button" class="quiet" data-action="history" data-id="a"><svg class="hz-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v6h6"/><path d="M3.5 9a9 9 0 1 1 .2 7"/><path d="M12 7v5l3 2"/></svg>动作历史</button><button type="button" class="quiet" data-action="copy-last" data-id="a">沿用上一组为草稿</button></div><div class="exercise-order"><button type="button" class="quiet" data-action="move-up" data-id="a" disabled>上移</button><button type="button" class="quiet" data-action="move-down" data-id="a" >下移</button></div></div></article><article class="exercise-card expanded" data-testid="exercise-card-b" id="exercise-card-b"><div class="exercise-header"><button class="card-toggle" data-action="toggle-card" data-id="b" aria-expanded="true" aria-label="下拉，0组完成，共1组"><span class="thumbnail placeholder"><svg class="hz-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 5v14"/><path d="M3 8v8"/><path d="M18 5v14"/><path d="M21 8v8"/><path d="M6 12h12"/></svg></span><span class="grow"><span class="exercise-name">下拉</span><span class="exercise-caption"><span>器械待确认 · 外部总重</span><span>0 / 1 组完成</span></span><span class="progress-dots"><i class="progress-dot draft" title="草稿"></i></span></span></button><button type="button" class="icon" data-action="instance-more" data-id="b" aria-label="下拉设置"><svg class="hz-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h.01"/><path d="M12 12h.01"/><path d="M19 12h.01"/></svg></button></div><div class="card-body" data-testid="expanded-exercise">\n' +
+      '      <section class="action-recent" data-testid="action-recent-b">\n' +
+      '      <strong></strong>\n' +
+      '      \n' +
+      '    </section>\n' +
+      '      <div class="review-columns" data-testid="review-action-b" data-equipment-instance-id="">\n' +
+      '      <section data-testid="original-plan-b"><h3>本次原计划</h3><p class="helper">未填写组目标，可直接录入实际。</p><small>外部总重</small>\n' +
+      '        </section>\n' +
+      '      <section data-testid="previous-actual-b"><h3>暂无可核对的历史参考</h3>\n' +
+      '        <p class="helper">可打开动作历史查看原记录。</p>\n' +
+      '      </section>\n' +
+      '    </div>\n' +
+      '      <div class="review-links">\n' +
+      '        <button type="button" class="secondary" data-action="recent-sets" data-id="b" aria-label="查看最近实绩 · 下拉 · 本场第 2 个动作">查看最近实绩</button>\n' +
+      '        <button type="button" class="quiet" data-action="advice" data-id="b">查看可选建议</button></div>\n' +
+      '      <div class="measurement-caption">本次实际 · 外部总重</div><div class="sets-header"><span>组</span><span>重量</span><span>次数</span><span>RIR</span><span>完成</span></div><div class="set-block " id="set-row-b1" data-testid="set-row-b1" data-set-id="b1"><div class="set-main"><span class="set-number " title="工作组">1</span><label><span class="field-label">重量</span><input type="text" inputmode="decimal" autocomplete="off" data-set="b1" data-field="load_value" value="" aria-label="重量第1组" placeholder="—" ></label><label><span class="field-label">次数</span><input type="text" inputmode="nume'... 8736 more characters
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: |-
+    <main class="shell" data-testid="training-workbench"><header class="topbar"><button type="button" class="icon" data-action="home" data-control="back" aria-label="返回"><svg class="hz-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button><div class="title"><button type="button" class="session-name" data-action="rename" aria-label="修改训练名称">Synthetic training <svg class="hz-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l4-1L21 6l-4-4L4 15v5"/><path d="M14 5l4 4"/></svg></button><div class="caption"><span data-clock="session">01:00:00</span> · 0 组完成 · 3 个动作</div></div><button type="button" class="end-button" data-action="open-finish" data-testid="end-training">结束训练</button></header><section class="scroll " aria-label="训练内容"><div data-testid="operation-status"></div><section class="form-panel session-review" data-testid="session-review" data-review-status="ready"
+            data-review-id="">
+          <div class="row between wrap"><h2>训练前回顾</h2>
+            
+          </div>
+          
+          
+          
+          <div class="today-reading" data-testid="today-reading" data-instance-id="c">
+          
+          <h3 data-testid="review-headline">训练记录</h3>
+          
+          
+          
+          <div class="review-links"><button type="button" class="primary" data-action="record-next" data-id="c" data-set-id="c1" aria-label="记录本组 · 弯举第 1 组">记录本组</button><button type="button" class="secondary" data-action="recent-sets" data-id="c" aria-label="查看最近实绩 · 弯举 · 本场第 3 个动作">查看最近实绩</button><button type="button" class="quiet" data-action="pre-state" >核对今日状态</button></div>
+          </div>
+          <details data-testid="review-detail"><summary>其他动作、状态与依据</summary>
+          
+          
+          
+          
+          
+          <p class="helper" data-testid="review-action-order">动作顺序 · 划船 → 下拉 → 弯举</p>
+          
+          
+          
+          
+          <p class="helper" data-testid="review-no-candidate">目前没有获许可的调整。尚未选定本场工作组目标，可按实际情况记录。</p>
+          
+          </details>
+          
+          <button type="button" class="quiet" data-action="refresh-advice" >刷新本场回顾</button>
+        </section><div class="workout-summary"><span>逐组记录本次实际</span><span>RIR 可留空，0 表示无剩余次数</span></div><article class="exercise-card expanded" data-testid="exercise-card-a" id="exercise-card-a"><div class="exercise-header"><button class="card-toggle" data-action="toggle-card" data-id="a" aria-expanded="true" aria-label="划船，0组完成，共1组"><span class="thumbnail placeholder"><svg class="hz-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 5v14"/><path d="M3 8v8"/><path d="M18 5v14"/><path d="M21 8v8"/><path d="M6 12h12"/></svg></span><span class="grow"><span class="exercise-name">划船</span><span class="exercise-caption"><span>器械待确认 · 外部总重</span><span>0 / 1 组完成</span></span><span class="progress-dots"><i class="progress-dot draft" title="草稿"></i></span></span></button><button type="button" class="icon" data-action="instance-more" data-id="a" aria-label="划船设置"><svg class="hz-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h.01"/><path d="M12 12h.01"/><path d="M19 12h.01"/></svg></button></div><div class="card-body" data-testid="expanded-exercise">
+          <section class="action-recent" data-testid="action-recent-a">
+          <strong></strong>
+          
+        </section>
+          <div class="review-columns" data-testid="review-action-a" data-equipment-instance-id="">
+          <section data-testid="original-plan-a"><h3>本次原计划</h3><p class="helper">未填写组目标，可直接录入实际。</p><small>外部总重</small>
+            </section>
+          <section data-testid="previous-actual-a"><h3>暂无可核对的历史参考</h3>
+            <p class="helper">可打开动作历史查看原记录。</p>
+          </section>
+        </div>
+          <div class="review-links">
+            <button type="button" class="secondary" data-action="recent-sets" data-id="a" aria-label="查看最近实绩 · 划船 · 本场第 1 个动作">查看最近实绩</button>
+            <button type="button" class="quiet" data-action="advice" data-id="a">查看可选建议</button></div>
+          <div class="measurement-caption">本次实际 · 外部总重</div><div class="sets-header"><span>组</span><span>重量</span><span>次数</span><span>RIR</span><span>完成</span></div><div class="set-block " id="set-row-a1" data-testid="set-row-a1" data-set-id="a1"><div class="set-main"><span class="set-number " title="工作组">1</span><label><span class="field-label">重量</span><input type="text" inputmode="decimal" autocomplete="off" data-set="a1" data-field="load_value" value="" aria-label="重量第1组" placeholder="—" ></label><label><span class="field-label">次数</span><input type="text" inputmode="numeric" autocomplete="off" data-set="a1" data-field="reps" value="" aria-label="次数第1组" placeholder="—" ></label><label><span class="field-label">RIR</span><input type="text" inputmode="decimal" autocomplete="off" data-set="a1" data-field="rir" value="" aria-label="RIR第1组" placeholder="—" ></label><button type="button" class="complete-button  " data-action="complete-set" data-id="a1" data-instance="a" data-state-label="完成本组" aria-label="完成第1组" ><svg class="hz-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l4 4L19 6"/></svg></button></div><div class="set-subline"><div class="row"><select data-set="a1" data-field="load_unit" aria-label="重量单位第1组" ><option value="">单位未知</option><option value="kg" >kg</option><option value="lb" >lb</option><option value="level" >刻度</option><option value="stack_level" >配重刻度</option></select><span class="set-state " data-draft-state="a1">已存草稿</span></div><button type="button" class="set-menu-button" data-action="set-menu" data-id="a1" aria-label="第1组更多"><svg class="hz-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h.01"/><path d="M12 12h.01"/><path d="M19 12h.01"/></svg> 更多</button></div><div class="plan-line">本组计划：20 kg · </div></div><button type="button" class="add-row" data-action="add-set" data-id="a"><svg class="hz-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>添加组</button><div class="card-actions"><button type="button" class="quiet" data-action="progress" data-id="划船">动作进展</button><button type="button" class="quiet" data-action="history" data-id="a"><svg class="hz-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v6h6"/><path d="M3.5 9a9 9 0 1 1 .2 7"/><path d="M12 7v5l3 2"/></svg>动作历史</button><button type="button" class="quiet" data-action="copy-last" data-id="a">沿用上一组为草稿</button></div><div class="exercise-order"><button type="button" class="quiet" data-action="move-up" data-id="a" disabled>上移</button><button type="button" class="quiet" data-action="move-down" data-id="a" >下移</button></div></div></article><article class="exercise-card expanded" data-testid="exercise-card-b" id="exercise-card-b"><div class="exercise-header"><button class="card-toggle" data-action="toggle-card" data-id="b" aria-expanded="true" aria-label="下拉，0组完成，共1组"><span class="thumbnail placeholder"><svg class="hz-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 5v14"/><path d="M3 8v8"/><path d="M18 5v14"/><path d="M21 8v8"/><path d="M6 12h12"/></svg></span><span class="grow"><span class="exercise-name">下拉</span><span class="exercise-caption"><span>器械待确认 · 外部总重</span><span>0 / 1 组完成</span></span><span class="progress-dots"><i class="progress-dot draft" title="草稿"></i></span></span></button><button type="button" class="icon" data-action="instance-more" data-id="b" aria-label="下拉设置"><svg class="hz-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h.01"/><path d="M12 12h.01"/><path d="M19 12h.01"/></svg></button></div><div class="card-body" data-testid="expanded-exercise">
+          <section class="action-recent" data-testid="action-recent-b">
+          <strong></strong>
+          
+        </section>
+          <div class="review-columns" data-testid="review-action-b" data-equipment-instance-id="">
+          <section data-testid="original-plan-b"><h3>本次原计划</h3><p class="helper">未填写组目标，可直接录入实际。</p><small>外部总重</small>
+            </section>
+          <section data-testid="previous-actual-b"><h3>暂无可核对的历史参考</h3>
+            <p class="helper">可打开动作历史查看原记录。</p>
+          </section>
+        </div>
+          <div class="review-links">
+            <button type="button" class="secondary" data-action="recent-sets" data-id="b" aria-label="查看最近实绩 · 下拉 · 本场第 2 个动作">查看最近实绩</button>
+            <button type="button" class="quiet" data-action="advice" data-id="b">查看可选建议</button></div>
+          <div class="measurement-caption">本次实际 · 外部总重</div><div class="sets-header"><span>组</span><span>重量</span><span>次数</span><span>RIR</span><span>完成</span></div><div class="set-block " id="set-row-b1" data-testid="set-row-b1" data-set-id="b1"><div class="set-main"><span class="set-number " title="工作组">1</span><label><span class="field-label">重量</span><input type="text" inputmode="decimal" autocomplete="off" data-set="b1" data-field="load_value" value="" aria-label="重量第1组" placeholder="—" ></label><label><span class="field-label">次数</span><input type="text" inputmode="numeric" autocomplete="off" data-set="b1" data-field="reps" value="" aria-label="次数第1组" placeholder="—" ></label><label><span class="field-label">RIR</span><input type="text" inputmode="decimal" autocomplete="off" data-set="b1" data-field="rir" value="" aria-label="RIR第1组" placeholder="—" ></label><button type="button" class="complete-button  " data-action="complete-set" data-id="b1" data-instance="b" data-state-label="完成本组" aria-label="完成第1组" ><svg class="hz-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l4 4L19 6"/></svg></button></div><div class="set-subline"><div class="row"><select data-set="b1" data-field="load_unit" aria-label="重量单位第1组" ><option value="">单位未知</option><option value="kg" >kg</option><option value="lb" >lb</option><option value="level" >刻度</option><option value="stack_level" >配重刻度</option></select><span class="set-state " data-draft-state="b1">已存草稿</span></div><button type="button" class="set-menu-button" data-action="set-menu" data-id="b1" aria-label="第1组更多"><svg class="hz-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h.01"/><path d="M12 12h.01"/><path d="M19 12h.01"/></svg> 更多</button></div><div class="plan-line">本组计划：20 kg · </div></div><button type="button" class="add-row" data-action="add-set" data-id="b"><svg class="hz-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>添加组</button><div class="card-actions"><button type="button" class="quiet" data-action="progress" data-id="下拉">动作进展</button><button type="button" class="quiet" data-action="history" data-id="b"><svg class="hz-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v6h6"/><path d="M3.5 9a9 9 0 1 1 .2 7"/><path d="M12 7v5l3 2"/></svg>动作历史</button><button type="button" class="quiet" data-action="copy-last" data-id="b">沿用上一组为草稿</button></div><div class="exercise-order"><button type="button" class="quiet" data-action="move-up" data-id="b" >上移</button><button type="button" class="quiet" data-action="move-down" data-id="b" >下移</button></div></div></article><article class="exercise-card expanded" data-testid="exercise-card-c" id="exercise-card-c"><div class="exercise-header"><button class="card-toggle" data-action="toggle-card" data-id="c" aria-expanded="true" aria-label="弯举，0组完成，共1组"><span class="thumbnail placeholder"><svg class="hz-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 5v14"/><path d="M3 8v8"/><path d="M18 5v14"/><path d="M21 8v8"/><path d="M6 12h12"/></svg></span><span class="grow"><span class="exercise-name">弯举</span><span class="exercise-caption"><span>器械待确认 · 外部总重</span><span>0 / 1 组完成</span></span><span class="progress-dots"><i class="progress-dot draft" title="草稿"></i></span></span></button><button type="button" class="icon" data-action="instance-more" data-id="c" aria-label="弯举设置"><svg class="hz-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h.01"/><path d="M12 12h.01"/><path d="M19 12h.01"/></svg></button></div><div class="card-body" data-testid="expanded-exercise">
+          <section class="action-recent" data-testid="action-recent-c">
+          <strong></strong>
+          
+        </section>
+          <div class="review-columns" data-testid="review-action-c" data-equipment-instance-id="">
+          <section data-testid="original-plan-c"><h3>本次原计划</h3><p class="helper">未填写组目标，可直接录入实际。</p><small>外部总重</small>
+            </section>
+          <section data-testid="previous-actual-c"><h3>暂无可核对的历史参考</h3>
+            <p class="helper">可打开动作历史查看原记录。</p>
+          </section>
+        </div>
+          <div class="review-links">
+            <button type="button" class="secondary" data-action="recent-sets" data-id="c" aria-label="查看最近实绩 · 弯举 · 本场第 3 个动作">查看最近实绩</button>
+            <button type="button" class="quiet" data-action="advice" data-id="c">查看可选建议</button></div>
+          <div class="measurement-caption">本次实际 · 外部总重</div><div class="sets-header"><span>组</span><span>重量</span><span>次数</span><span>RIR</span><span>完成</span></div><div class="set-block " id="set-row-c1" data-testid="set-row-c1" data-set-id="c1"><div class="set-main"><span class="set-number " title="工作组">1</span><label><span class="field-label">重量</span><input type="text" inputmode="decimal" autocomplete="off" data-set="c1" data-field="load_value" value="" aria-label="重量第1组" placeholder="—" ></label><label><span class="field-label">次数</span><input type="text" inputmode="numeric" autocomplete="off" data-set="c1" data-field="reps" value="" aria-label="次数第1组" placeholder="—" ></label><label><span class="field-label">RIR</span><input type="text" inputmode="decimal" autocomplete="off" data-set="c1" data-field="rir" value="" aria-label="RIR第1组" placeholder="—" ></label><button type="button" class="complete-button  " data-action="complete-set" data-id="c1" data-instance="c" data-state-label="完成本组" aria-label="完成第1组" ><svg class="hz-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l4 4L19 6"/></svg></button></div><div class="set-subline"><div class="row"><select data-set="c1" data-field="load_unit" aria-label="重量单位第1组" ><option value="">单位未知</option><option value="kg" >kg</option><option value="lb" >lb</option><option value="level" >刻度</option><option value="stack_level" >配重刻度</option></select><span class="set-state " data-draft-state="c1">已存草稿</span></div><button type="button" class="set-menu-button" data-action="set-menu" data-id="c1" aria-label="第1组更多"><svg class="hz-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h.01"/><path d="M12 12h.01"/><path d="M19 12h.01"/></svg> 更多</button></div><div class="plan-line">本组计划：20 kg · </div></div><button type="button" class="add-row" data-action="add-set" data-id="c"><svg class="hz-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>添加组</button><div class="card-actions"><button type="button" class="quiet" data-action="progress" data-id="弯举">动作进展</button><button type="button" class="quiet" data-action="history" data-id="c"><svg class="hz-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v6h6"/><path d="M3.5 9a9 9 0 1 1 .2 7"/><path d="M12 7v5l3 2"/></svg>动作历史</button><button type="button" class="quiet" data-action="copy-last" data-id="c">沿用上一组为草稿</button></div><div class="exercise-order"><button type="button" class="quiet" data-action="move-up" data-id="c" >上移</button><button type="button" class="quiet" data-action="move-down" data-id="c" disabled>下移</button></div></div></article></section><footer class="footer"><button type="button" class="primary" data-action="open-catalog" id="add-exercises-entry" data-testid="add-exercises"><svg class="hz-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>添加动作</button><button type="button" class="icon-label" data-action="notes" ><svg class="hz-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h12v15H4V6h4"/><path d="M9 3h6v5H9z"/><path d="M8 12h8"/><path d="M8 16h6"/></svg><span>训练备注</span></button><button type="button" class="icon-label" data-action="workout-more" ><svg class="hz-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h.01"/><path d="M12 12h.01"/><path d="M19 12h.01"/></svg><span>更多</span></button></footer></main>
+  operator: 'match'
+  stack: |-
+    TestContext.<anonymous> ($REPO/tests/training/strength_picker_events_check.cjs:341:10)
+    Test.runInAsyncScope (node:async_hooks:206:9)
+    Test.run (node:internal/test_runner/test:796:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:526:18)
+    Test.postRun (node:internal/test_runner/test:889:19)
+    Test.run (node:internal/test_runner/test:835:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:526:7)
+  ...
+1..12
+# tests 12
+# suites 0
+# pass 4
+# fail 8
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 223.529983

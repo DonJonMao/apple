@@ -102,6 +102,17 @@ def add_week_comparisons(facts, rows, scope):
             pair.update(from_revision=recent[0]["revision"], to_revision=recent[1]["revision"],
                         from_time=recent[0]["occurred_at"], to_time=recent[1]["occurred_at"],
                         within_week=recent[0]["phase"] == "in_period")
+        # The display may explain a turn or a peak only within this verified
+        # chain. A different load/order (even if followed by a return to the
+        # old load), absent set or unresolved time cannot supply either end.
+        preceding, high_ref = None, None
+        if pair:
+            if len(run["transitions"]) > 1:
+                candidate = run["transitions"][-2]
+                if candidate["to_ref"] == pair["from_ref"]:
+                    preceding = candidate
+            if run["max"] > last["value"]:
+                high_ref = run["max_refs"][-1]
         changed = barrier in {"order", "prior_work", "conditions"}
         # An old change outside either comparison is not today's question.
         relevant = bool(barrier and (not pair or (stopped and instant(chain[0]["occurred_at"]) >= instant(window["start"]))))
@@ -128,6 +139,7 @@ def add_week_comparisons(facts, rows, scope):
         fact["week"] = {
             "latest_variant": latest, "pair": pair,
             "connected_refs": [p["id"] for p in chain],
+            "preceding": preceding, "high_ref": high_ref,
             "direction": run["recent_direction"], "recent": run["recent"],
             "barrier": barrier if relevant else None,
             "stopped_ref": stopped["id"] if stopped and relevant else None,

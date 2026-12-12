@@ -10,6 +10,7 @@ from healthzip.analytics.sleep_strength import build_sleep_strength
 from healthzip.science.contracts import canonical_hash, instant
 from healthzip.science.semantics import flatten_record
 from healthzip.science.strength import _completed
+from healthzip.workflows.longitudinal import with_work_positions
 from healthzip.workflows.multi_period import common_context, strength_facts
 
 from .daily_history import daily_identity
@@ -106,6 +107,7 @@ def _phase2_series(service, history, events, instances, start, cutoff, timezone_
                 raw = records[point["record_refs"][0]]
                 points.append({**point, "comparison_eligible": not reasons,
                     "session_exercise_id": raw.get("session_exercise_id"), "available_at": raw.get("available_at"),
+                    "set_number": raw.get("set_number"),
                     "source_event_id": raw.get("source_training_event_id"),
                     "local_time": instant(point["occurred_at"]).astimezone(ZoneInfo(timezone_name)).strftime("%H:%M"),
                     "comparison_limitations": list(dict.fromkeys(reasons)),
@@ -150,7 +152,7 @@ def _trajectory_tracks(series):
     point_fields = (
         "date", "occurred_at", "value", "reps", "duration_s", "distance_m", "recorded_load", "recorded_unit",
         "rir", "rir_interval", "rpe", "rpe_scale", "exercise_position", "prior_completed_work_sets", "record_refs", "session_id",
-        "session_exercise_id", "source_record_id", "source_event_id", "available_at", "revision",
+        "session_exercise_id", "set_number", "source_record_id", "source_event_id", "available_at", "revision",
         "quality_status", "pain_flag", "comparison_eligible", "comparison_limitations", "local_time", "target_change",
     )
     # Bind actual neighbors across conditions before projecting each series.
@@ -407,7 +409,7 @@ def build_session_review(repo, session, *, cutoff_time, dependencies, knowledge_
                                      timezone_name=timezone_name, knowledge_signature_override=knowledge,
                                      review_baselines=True)
     personal = prepared["profile"]
-    history = prepared["history"]
+    history = with_work_positions(prepared["history"])
     events = prepared["training_events"]
     historical_sessions = [item for item in service.sessions_as_of(cutoff_time=cutoff_time, _events=events)
                            if item["id"] != session["id"] and item["session_status"] == "completed"]
@@ -478,8 +480,14 @@ def build_session_review(repo, session, *, cutoff_time, dependencies, knowledge_
         cases = prepare_session_judgments(cutoff_time=cutoff_time, timezone_name=timezone_name, actions=actions,
             series_by_instance=all_series, exposure=exposure, sleep=sleep, body=body, session_goals=goals, history=observed,
             corrections=corrections)
+        starts = {item["id"]: item.get("started_at") for item in historical_sessions}
         for case in cases:
             case["_session_uuid"] = session.get("session_uuid") or str(session["id"])
+            # A signed question can guide only a later workout. These local
+            # clocks never enter an explanation prompt or grant authority.
+            case["_session_started_at"] = session.get("started_at")
+            case["_training_starts"] = {str(point["session_id"]): starts.get(point["session_id"])
+                                        for fact in case.get("descriptive_facts", ()) for point in fact["points"]}
             plan_ids = {str(row.get("instance_id")) for row in case.get("plan", [])}
             case["candidates"] = [row for row in candidates if str(row["instance_id"]) in plan_ids]
             observations = case.get("observation_actions") or []

@@ -1,0 +1,32 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+_ test_download_labels_the_load_without_losing_original_basis[free-unknown-\u8d1f\u8377\u53e3\u5f84\u672a\u77e5] _
+tests/integration/test_decision_419.py:287: in test_download_labels_the_load_without_losing_original_basis
+    assert code not in report["markdown"] and label in report["markdown"]
+E   AssertionError: assert ('unknown' not in '# 身体与力量联合周报...\n</details>'
+E     
+E     'unknown' is contained here:
+E       。
+E       
+E       杠铃平板卧推（unknown 60 kg，原第 1 组）：1 个候选场次中，0 场配到训练前睡眠，来自 0 个不同未分类睡眠观测事件（未确认主睡眠）。逐场缺项与剔除原因保留；尚无可配对原值。
+E     ?        +++++++
+E       ...
+E     
+E     ...Full output truncated, use '-vv' to show)
+_ test_download_labels_the_load_without_losing_original_basis[load-per_dumbbell_kg-\u6bcf\u53ea] _
+tests/integration/test_decision_419.py:287: in test_download_labels_the_load_without_losing_original_basis
+    assert code not in report["markdown"] and label in report["markdown"]
+E   AssertionError: assert ('per_dumbbell_kg' not in '# 身体与力量联合周报...\n</details>'
+E     
+E     'per_dumbbell_kg' is contained here:
+E       |
+E       
+E     ?        ^^^^
+E       上斜哑铃卧推（per_dumbbell_kg 20 kg，原第 1 组） · 节奏 controlled：1 个候选场次中，1 场配到训练前睡眠，来自 1 个不同完整主睡眠夜。这些场次都是 20 kg × 8 次，记录的 RIR 都是 2。已记录参考四分位范围组 1 场／1 夜，实际次数 [8.0] 次，中位数 8 次。2026-11-25 对照已记录的 5 次参考（2026-11-01 450 分钟、2026-11-05 450 分钟、2026-11-10 405 分钟、2026-11-16 450 分钟、2026-11-21 450 分钟）；参考覆盖 5/28 天；前28日：有效5日／28日。逐场睡眠分钟、实际次数和个人参考差值见明细；没有两组齐备的次数差。个人同口径已记录参考覆盖：前28日：有效5日／28日。这是这些记录的描述，不能把睡眠写成个人次数变化或停滞的原因。
+E     ?        ^^^^^^^^^^^^^  ++++++...
+E     
+E     ...Full output truncated, use '-vv' to show)
+=========================== short test summary info ============================
+FAILED tests/integration/test_decision_419.py::test_download_labels_the_load_without_losing_original_basis[free-unknown-\u8d1f\u8377\u53e3\u5f84\u672a\u77e5]
+FAILED tests/integration/test_decision_419.py::test_download_labels_the_load_without_losing_original_basis[load-per_dumbbell_kg-\u6bcf\u53ea]
+2 failed, 26 deselected in 1.63s

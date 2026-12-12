@@ -101,7 +101,9 @@ def verify(check, template_id, history_id, history_rows, history_date):
     summary = check.testid("session-review")
     review_id = summary.get_attribute("data-review-id")
     assert review_id
-    assert "核对今日状态" in summary.inner_text() and "记录本组" in summary.inner_text()
+    assert "核对今日状态" in summary.inner_text()
+    assert bench["exercise"]["name"] in check.action("record-next").inner_text()
+    assert check.action("record-next").get_attribute("data-set-id") == bench["sets"][0]["set_uuid"]
     open_review_details(check)
     assert check.testid("review-muscle-coverage").count() == 1
     coverage = check.testid("review-muscle-coverage").inner_text()

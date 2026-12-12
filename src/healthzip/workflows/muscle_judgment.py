@@ -13,7 +13,7 @@ from healthzip.ai.consent import ConsentGrant
 from healthzip.analytics.cache import cached
 from healthzip.science.contracts import canonical_hash, instant
 
-VERSION = "muscle-judgment-issuance-5"
+VERSION = "muscle-judgment-issuance-6"
 _ISSUANCE_LOCK = Lock()
 _PENDING_ISSUANCE = {}
 
@@ -142,6 +142,8 @@ def _prior_judgments(repo, cases, comparison_scope, *, legacy_scope=None, user_i
     """Find the nearest eligible verdict per target across all formal entry points."""
     from healthzip.training.session_review import judgment_previews_as_of
 
+    from .observation_followup import visible_before_session
+
     scopes = {scope for scope in (comparison_scope, legacy_scope) if scope is not None}
     by_target = {case["target_id"]: case for case in cases}
     if not by_target:
@@ -166,7 +168,7 @@ def _prior_judgments(repo, cases, comparison_scope, *, legacy_scope=None, user_i
             continue
         if evidence_at >= as_of:
             continue
-        if recorded > as_of:
+        if recorded > as_of or (row["kind"] == "report" and not visible_before_session(case, row["recorded_at"])):
             invisible.add(target)
             continue
         # Issuance time orders versions of the same evidence cutoff. The

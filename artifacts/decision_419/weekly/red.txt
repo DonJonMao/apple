@@ -1,0 +1,82 @@
+FFFFFFFFFF....FF.......................F..............                   [100%]
+=================================== FAILURES ===================================
+____________ test_lone_session_has_two_distinct_comparisons[W01-4] _____________
+tests/integration/test_weekly_419.py:32: in test_lone_session_has_two_distinct_comparisons
+    assert "1 场" in text and "无周内走势" in text
+E   AssertionError: assert ('1 场' in '胸大肌｜21 日到 25 日，杠铃平板卧推、上斜哑铃卧推 10→8 次，比上次各少 2 次。绳索夹胸 持平（12 次）。')
+____________ test_lone_session_has_two_distinct_comparisons[W02-3] _____________
+tests/integration/test_weekly_419.py:32: in test_lone_session_has_two_distinct_comparisons
+    assert "1 场" in text and "无周内走势" in text
+E   AssertionError: assert ('1 场' in '胸大肌｜21 日到 25 日，杠铃平板卧推、上斜哑铃卧推 10→8 次，比上次各少 2 次。绳索夹胸 持平（12 次）。')
+__________ test_recently_identical_pairs_require_different_decisions ___________
+tests/integration/test_weekly_419.py:48: in test_recently_identical_pairs_require_different_decisions
+    assert "跨周连续 2 次回落" in reports["drop"]["finding"]
+E   AssertionError: assert '跨周连续 2 次回落' in '胸大肌｜21 日到 25 日，杠铃平板卧推、上斜哑铃卧推 10→8 次，比上次各少 2 次。绳索夹胸 持平（12 次）。'
+____________________ test_load_barrier_is_local_to_the_lift ____________________
+tests/integration/test_weekly_419.py:68: in test_load_barrier_is_local_to_the_lift
+    assert "上斜" in brief["finding"] and "每只20 kg" in brief["finding"]
+E   AssertionError: assert ('上斜' in '胸大肌｜杠铃平板卧推21 日至25 日，合计外重65 kg→合计外重60 kg，器械、负荷或执行条件已变，本次8 次，不跨条件判升降。上斜哑铃卧推 21 日到 25 日，10→8 次，比上次少 2 次。绳索夹胸 21 日到 25 日，持平（12 次）。' and '每只20 kg' in '胸大肌｜杠铃平板卧推21 日至25 日，合计外重65 kg→合计外重60 kg，器械、负荷或执行条件已变，本次8 次，不跨条件判升降。上斜哑铃卧推 21 日到 25 日，10→8 次，比上次少 2 次。绳索夹胸 21 日到 25 日，持平（12 次）。')
+____ test_plan_means_the_local_date_attached_to_its_selected_session[plan1] ____
+tests/integration/test_weekly_419.py:85: in test_plan_means_the_local_date_attached_to_its_selected_session
+    assert "签发时所选" in brief["action"] and "11 月 30 日" in brief["action"]
+E   AssertionError: assert ('签发时所选' in '今天的计划中，针对杠铃平板卧推、上斜哑铃卧推，先核对实际休息、动作执行和练前疲劳。')
+___ test_plan_means_the_local_date_attached_to_its_selected_session[plan12] ____
+tests/integration/test_weekly_419.py:85: in test_plan_means_the_local_date_attached_to_its_selected_session
+    assert "签发时所选" in brief["action"] and "11 月 30 日" in brief["action"]
+E   AssertionError: assert ('签发时所选' in '今天的计划中，针对杠铃平板卧推、上斜哑铃卧推，先核对实际休息、动作执行和练前疲劳。')
+_ test_plan_means_the_local_date_attached_to_its_selected_session[order_plan] __
+tests/integration/test_weekly_419.py:85: in test_plan_means_the_local_date_attached_to_its_selected_session
+    assert "签发时所选" in brief["action"] and "11 月 30 日" in brief["action"]
+E   AssertionError: assert ('签发时所选' in '今天的计划中，针对上斜哑铃卧推，先核对顺序和前序负担，按相同顺序分开观察。')
+______ test_steady_improving_and_first_actual_do_not_imply_the_same_task _______
+tests/integration/test_weekly_419.py:100: in test_steady_improving_and_first_actual_do_not_imply_the_same_task
+    assert len({x["action"] for x in reports.values()}) == 3
+E   AssertionError: assert 2 == 3
+E    +  where 2 = len({'下次有安排时，针对杠铃平板卧推，先核对实际休息、动作执行和练前疲劳。', '下次有安排时，针对杠铃平板卧推，先确认器械、负荷与组位，再记录实际完成量。'})
+___ test_history_needs_a_signed_unresolved_question_to_be_called_a_followup ____
+tests/integration/test_weekly_419.py:112: in test_history_needs_a_signed_unresolved_question_to_be_called_a_followup
+    assert "上次关注" not in before["brief"]["finding"]
+E   AssertionError: assert '上次关注' not in '本周尚无工作组实绩。上...卧推、绳索夹胸仍待观察。'
+E     
+E     '上次关注' is contained here:
+E       本周尚无工作组实绩。上次关注 · 上斜哑铃卧推、杠铃平板卧推、绳索夹胸仍待观察。
+E     ?           ++++
+______ test_unknown_date_and_retired_questions_use_conservative_language _______
+tests/integration/test_weekly_419.py:129: in test_unknown_date_and_retired_questions_use_conservative_language
+    assert "历史" in brief["finding"] and "上次关注" not in brief["finding"]
+E   AssertionError: assert ('历史' in '本周尚无工作组实绩。上次关注 · 划船仍待观察。')
+_________________ test_public_weekly_writer[W07-\u5386\u53f2] __________________
+tests/integration/test_weekly_counterexamples.py:44: in test_public_weekly_writer
+    assert expected in "".join(brief.values())
+E   AssertionError: assert '历史' in '下次有安排时，记录器械、负荷和实际完成量。未安排不加练。身体记录不足，不能推断今天的状态。本周尚无工作组实绩。上次关注 · 上斜哑铃卧推、杠铃平板卧推、绳索夹胸仍待观察。状态如常、无相关不适且热身正常时再对照。有不适或明显疲劳先处理状态，不为复测硬做。同条件下再有实绩，才可核对变化。'
+E    +  where '下次有安排时，记录器械、负荷和实际完成量。未安排不加练。身体记录不足，不能推断今天的状态。本周尚无工作组实绩。上次关注 · 上斜哑铃卧推、杠铃平板卧推、绳索夹胸仍待观察。状态如常、无相关不适且热身正常时再对照。有不适或明显疲劳先处理状态，不为复测硬做。同条件下再有实绩，才可核对变化。' = <built-in method join of str object at 0x889428>(dict_values(['下次有安排时，记录器械、负荷和实际完成量。未安排不加练。', '身体记录不足，不能推断今天的状态。', '本周尚无工作组实绩。上次关注 · 上斜哑铃卧推、杠铃平板卧推、绳索夹胸仍待观察。', '状态如常、无相关不适且热身正常时再对照。有不适或明显疲劳先处理状态，不为复测硬做。', '同条件下再有实绩，才可核对变化。']))
+E    +    where <built-in method join of str object at 0x889428> = ''.join
+E    +    and   dict_values(['下次有安排时，记录器械、负荷和实际完成量。未安排不加练。', '身体记录不足，不能推断今天的状态。', '本周尚无工作组实绩。上次关注 · 上斜哑铃卧推、杠铃平板卧推、绳索夹胸仍待观察。', '状态如常、无相关不适且热身正常时再对照。有不适或明显疲劳先处理状态，不为复测硬做。', '同条件下再有实绩，才可核对变化。']) = <built-in method values of dict object at 0xffff9b06b300>()
+E    +      where <built-in method values of dict object at 0xffff9b06b300> = {'action': '下次有安排时，记录器械、负荷和实际完成量。未安排不加练。', 'body': '身体记录不足，不能推断今天的状态。', 'finding': '本周尚无工作组实绩。上次关注 · 上斜哑铃卧推、杠铃平板卧推、绳索夹胸仍待观察。', 'safety': '状态如常、无相关不适且热身正常时再对照。有不适或明显疲劳先处理状态，不为复测硬做。', ...}.values
+_________________ test_public_weekly_writer[W08-\u5386\u53f2] __________________
+tests/integration/test_weekly_counterexamples.py:44: in test_public_weekly_writer
+    assert expected in "".join(brief.values())
+E   AssertionError: assert '历史' in '下次有安排时，记录器械、负荷和实际完成量。未安排不加练。身体记录不足，不能推断今天的状态。本周尚无工作组实绩。上次关注 · 上斜哑铃卧推、杠铃平板卧推、绳索夹胸仍待观察。状态如常、无相关不适且热身正常时再对照。有不适或明显疲劳先处理状态，不为复测硬做。同条件下再有实绩，才可核对变化。'
+E    +  where '下次有安排时，记录器械、负荷和实际完成量。未安排不加练。身体记录不足，不能推断今天的状态。本周尚无工作组实绩。上次关注 · 上斜哑铃卧推、杠铃平板卧推、绳索夹胸仍待观察。状态如常、无相关不适且热身正常时再对照。有不适或明显疲劳先处理状态，不为复测硬做。同条件下再有实绩，才可核对变化。' = <built-in method join of str object at 0x889428>(dict_values(['下次有安排时，记录器械、负荷和实际完成量。未安排不加练。', '身体记录不足，不能推断今天的状态。', '本周尚无工作组实绩。上次关注 · 上斜哑铃卧推、杠铃平板卧推、绳索夹胸仍待观察。', '状态如常、无相关不适且热身正常时再对照。有不适或明显疲劳先处理状态，不为复测硬做。', '同条件下再有实绩，才可核对变化。']))
+E    +    where <built-in method join of str object at 0x889428> = ''.join
+E    +    and   dict_values(['下次有安排时，记录器械、负荷和实际完成量。未安排不加练。', '身体记录不足，不能推断今天的状态。', '本周尚无工作组实绩。上次关注 · 上斜哑铃卧推、杠铃平板卧推、绳索夹胸仍待观察。', '状态如常、无相关不适且热身正常时再对照。有不适或明显疲劳先处理状态，不为复测硬做。', '同条件下再有实绩，才可核对变化。']) = <built-in method values of dict object at 0xffff9b4cf5c0>()
+E    +      where <built-in method values of dict object at 0xffff9b4cf5c0> = {'action': '下次有安排时，记录器械、负荷和实际完成量。未安排不加练。', 'body': '身体记录不足，不能推断今天的状态。', 'finding': '本周尚无工作组实绩。上次关注 · 上斜哑铃卧推、杠铃平板卧推、绳索夹胸仍待观察。', 'safety': '状态如常、无相关不适且热身正常时再对照。有不适或明显疲劳先处理状态，不为复测硬做。', ...}.values
+____ test_historical_week_and_month_end_plan_do_not_move_cutoff_or_original ____
+tests/integration/test_weekly_counterexamples.py:152: in test_historical_week_and_month_end_plan_do_not_move_cutoff_or_original
+    assert "11 月 30 日" in s["brief"]["action"] and "12→10" in s["brief"]["finding"]
+E   AssertionError: assert ('11 月 30 日' in '今天的计划中，针对杠铃平板卧推、上斜哑铃卧推，先核对实际休息、动作执行和练前疲劳。')
+=========================== short test summary info ============================
+FAILED tests/integration/test_weekly_419.py::test_lone_session_has_two_distinct_comparisons[W01-4]
+FAILED tests/integration/test_weekly_419.py::test_lone_session_has_two_distinct_comparisons[W02-3]
+FAILED tests/integration/test_weekly_419.py::test_recently_identical_pairs_require_different_decisions
+FAILED tests/integration/test_weekly_419.py::test_load_barrier_is_local_to_the_lift
+FAILED tests/integration/test_weekly_419.py::test_plan_means_the_local_date_attached_to_its_selected_session[plan1]
+FAILED tests/integration/test_weekly_419.py::test_plan_means_the_local_date_attached_to_its_selected_session[plan12]
+FAILED tests/integration/test_weekly_419.py::test_plan_means_the_local_date_attached_to_its_selected_session[order_plan]
+FAILED tests/integration/test_weekly_419.py::test_steady_improving_and_first_actual_do_not_imply_the_same_task
+FAILED tests/integration/test_weekly_419.py::test_history_needs_a_signed_unresolved_question_to_be_called_a_followup
+FAILED tests/integration/test_weekly_419.py::test_unknown_date_and_retired_questions_use_conservative_language
+FAILED tests/integration/test_weekly_counterexamples.py::test_public_weekly_writer[W07-\u5386\u53f2]
+FAILED tests/integration/test_weekly_counterexamples.py::test_public_weekly_writer[W08-\u5386\u53f2]
+FAILED tests/integration/test_weekly_counterexamples.py::test_historical_week_and_month_end_plan_do_not_move_cutoff_or_original
+13 failed, 41 passed in 48.30s

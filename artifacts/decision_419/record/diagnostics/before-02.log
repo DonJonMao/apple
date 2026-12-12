@@ -1,0 +1,16 @@
+swapped ['record-390-target', 'record-390-label', 'record-390-action-context', 'record-390-units', 'record-390-visible', 'record-1440-target', 'record-1440-label', 'record-1440-action-context', 'record-1440-units', 'record-1440-visible', 'record-320-target', 'record-320-label', 'record-320-action-context', 'record-320-units', 'record-320-visible', 'record-390-150-target', 'record-390-150-label', 'record-390-150-action-context', 'record-390-150-units']
+usual ['record-390-target', 'record-390-label', 'record-390-action-context', 'record-390-units', 'record-390-visible', 'record-1440-target', 'record-1440-label', 'record-1440-action-context', 'record-1440-units', 'record-1440-visible', 'record-320-target', 'record-320-label', 'record-320-action-context', 'record-320-units', 'record-320-visible', 'record-390-150-target', 'record-390-150-label', 'record-390-150-action-context', 'record-390-150-units']
+diverge ['record-390-target', 'record-390-label', 'record-390-action-context', 'record-390-units', 'record-390-visible', 'record-1440-target', 'record-1440-label', 'record-1440-action-context', 'record-1440-units', 'record-1440-visible', 'record-320-target', 'record-320-label', 'record-320-action-context', 'record-320-units', 'record-320-visible', 'record-390-150-target', 'record-390-150-label', 'record-390-150-action-context', 'record-390-150-units', 'record-390-150-visible']
+Traceback (most recent call last):
+  File "$REPO/tests/training/record_navigation_browser.py", line 371, in <module>
+    main()
+  File "$REPO/tests/training/record_navigation_browser.py", line 361, in main
+    failures[name] = exercise(root, browser, out / name, name)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "$REPO/tests/training/record_navigation_browser.py", line 329, in exercise
+    result["handoff"] = save_and_follow(check, out, folder, initial, exp, checks)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "$REPO/tests/training/record_navigation_browser.py", line 220, in save_and_follow
+    rows = report["multi_period"]["observation_summary"]["records"]
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^
+KeyError: 'records'

@@ -37,7 +37,7 @@ BODY = ("STATE-SLEEP-MAIN", "STATE-SLEEP-24H", "STATE-SLEEP-COVERAGE", "STATE-SL
         "ENERGY-RECORD-COVERAGE", "ENERGY-IDENTIFIABILITY")
 
 
-REPORT_VERSION = "joint-period-report-4.18.0"
+REPORT_VERSION = "joint-period-report-4.19.0"
 DAY_REPORT_VERSION = "joint-period-report-4.12.0"
 
 
@@ -447,21 +447,21 @@ def _assemble(repo, analysis, period, knowledge_root, before, knowledge_before, 
             "last_training_date": coverage[-1] if coverage else None}
         payload["period_identity"] = f"selected_local_calendar_{period}_as_of"
     if multi_period:
-        from healthzip.analytics.muscle_judgment import prepare_report_judgments
+        from healthzip.analytics.muscle_judgment import prepare_report_inputs
         from healthzip.analytics.report_observations import attach_report_plan
 
         from .muscle_judgment import run_muscle_judgments
 
         attach_report_plan(multi_period, repo, selected_context)
-        cases, observed_ids = prepare_report_judgments(
-            {**multi_period, "calendar_facts": calendar_facts}, with_observed_ids=True)
+        cases, observed_ids, ordinary = prepare_report_inputs(
+            {**multi_period, "calendar_facts": calendar_facts})
         multi_period.pop("judgment_history", None)
         captured = multi_period.pop("target_attribution_corrections", {})
         # Include plan instances and every original (also those outside the
         # model projection). Check actual evidence as well as revision clocks.
         payload["fact_evidence"] = canonical_hash([
             payload.get("report_window"), multi_period.get("report_plan"),
-            [(case["target_id"], case["evidence_digest"]) for case in cases]])
+            [(case["target_id"], case["evidence_digest"]) for case in cases], ordinary])
         if preceding_fact_report_id and preceding_evidence != payload["fact_evidence"]:
             raise ValueError("preceding_fact_report_evidence_mismatch")
         if cases:
@@ -473,19 +473,19 @@ def _assemble(repo, analysis, period, knowledge_root, before, knowledge_before, 
             payload["muscle_judgments"] = run_muscle_judgments(repo, cases, request=judgment_request,
                 knowledge_root=knowledge_root, still_current=judgment_inputs_current, context_id=context_id,
                 selection=selected_context, case_is_current=attribution_current)
-        # Reports with actuals but no declared/reviewed muscle scope keep the
-        # ordinary trajectory and claim-by-claim reader (and its citations).
-        if cases or not period_window["training"]["completed_work_sets"]:
+        # The action-only projection is local. Never send it as a muscle case.
+        if period == "week" or cases or ordinary or not period_window["training"]["completed_work_sets"]:
             from .report_reading import build_observation_summary
 
-            multi_period["observation_summary"] = build_observation_summary(cases, multi_period["periods"][-1],
-                                                                           body_series=multi_period.get("body", ()), period=period)
+            multi_period["observation_summary"] = build_observation_summary(
+                cases, period_window, body_series=multi_period.get("body", ()), period=period,
+                ordinary=ordinary, plan_date=(multi_period.get("report_plan") or {}).get("local_date"))
             summary = multi_period["observation_summary"]
             if summary["targets"]:
                 multi_period["findings"] = [t["conclusion"] for t in summary["targets"]]
-            if period == "week" and not summary["targets"] and (multi_period.get("focus_fact") or {}).get("kind") == "body_record":
+            if period == "week" and not summary["coverage"]["recorded_work_sets"] and (multi_period.get("focus_fact") or {}).get("kind") == "body_record":
                 summary["brief"]["action"] = multi_period["focus"]
-            if summary["actions"] or not summary["coverage"]["recorded_work_sets"]:
+            if (summary["actions"] and summary["targets"]) or not summary["coverage"]["recorded_work_sets"]:
                 multi_period["focus"] = summary["brief"]["action"]
         payload["multi_period"] = multi_period
     from healthzip.knowledge.claim_status import frozen_claim_references
@@ -1412,7 +1412,7 @@ def render_report(repo, report, *, runs=None):
     if evidence_states & {"not_configured", "service_failure", "no_applicable_sources", "conflicting", "partial_conflict"}:
         lines.append("部分问题未取得当前适用且可用的已审核资料；实际记录、比较及缺失配对仍保留。撤销、冲突与未命中原因见冻结依据，不能据此补推个人原因。")
     lines += ["", "## " + REPORT_SECTIONS[4], ""]
-    if not observation_summary or (multi.get("focus_fact") or {}).get("kind") == "body_record":
+    if not observation_summary or not observation_summary.get("targets") or (multi.get("focus_fact") or {}).get("kind") == "body_record":
         lines.append(str(multi.get("focus") or "下次查看同条件记录的实际值与日期，确认目前观察是否再次出现。"))
     if training_summary.get("focus") and not observation_summary:
         lines.append(training_summary["focus"])

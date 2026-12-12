@@ -1,0 +1,40 @@
+FFFF......                                                               [100%]
+=================================== FAILURES ===================================
+_ test_formal_pretraining_checks_report_publication_time[2026-12-02T15:59:59.999999+00:00-True-False] _
+tests/integration/test_observation_publication_visibility.py:66: in test_formal_pretraining_checks_report_publication_time
+    assert {action["prior_observation"]["source_id"] for action in actions
+E   AssertionError: assert set() == {'68157d9b245...8f0513dd6348'}
+E     
+E     Extra items in the right set:
+E     '68157d9b245438862d6d21d11e8ed383743dd2932ca1e4e046c38f0513dd6348'
+E     Use -v to get more diff
+_ test_formal_pretraining_checks_report_publication_time[2026-12-02T15:59:59.999999+00:00-True-True] _
+tests/integration/test_observation_publication_visibility.py:66: in test_formal_pretraining_checks_report_publication_time
+    assert {action["prior_observation"]["source_id"] for action in actions
+E   AssertionError: assert set() == {'legacy-publ...-observation'}
+E     
+E     Extra items in the right set:
+E     'legacy-published-observation'
+E     Use -v to get more diff
+_ test_formal_pretraining_checks_report_publication_time[2026-12-02T16:00:00+00:00-True-False] _
+tests/integration/test_observation_publication_visibility.py:66: in test_formal_pretraining_checks_report_publication_time
+    assert {action["prior_observation"]["source_id"] for action in actions
+E   AssertionError: assert set() == {'7997f2901cd...16a945cc12f1'}
+E     
+E     Extra items in the right set:
+E     '7997f2901cd6f40891c99a1707412dccca1c358d025902b5dd0616a945cc12f1'
+E     Use -v to get more diff
+_ test_formal_pretraining_checks_report_publication_time[2026-12-02T16:00:00+00:00-True-True] _
+tests/integration/test_observation_publication_visibility.py:66: in test_formal_pretraining_checks_report_publication_time
+    assert {action["prior_observation"]["source_id"] for action in actions
+E   AssertionError: assert set() == {'legacy-publ...-observation'}
+E     
+E     Extra items in the right set:
+E     'legacy-published-observation'
+E     Use -v to get more diff
+=========================== short test summary info ============================
+FAILED tests/integration/test_observation_publication_visibility.py::test_formal_pretraining_checks_report_publication_time[2026-12-02T15:59:59.999999+00:00-True-False]
+FAILED tests/integration/test_observation_publication_visibility.py::test_formal_pretraining_checks_report_publication_time[2026-12-02T15:59:59.999999+00:00-True-True]
+FAILED tests/integration/test_observation_publication_visibility.py::test_formal_pretraining_checks_report_publication_time[2026-12-02T16:00:00+00:00-True-False]
+FAILED tests/integration/test_observation_publication_visibility.py::test_formal_pretraining_checks_report_publication_time[2026-12-02T16:00:00+00:00-True-True]
+4 failed, 6 passed in 13.02s

@@ -1,0 +1,136 @@
+........................................................................ [ 20%]
+........................................................................ [ 41%]
+........................................................................ [ 62%]
+........................................................................ [ 82%]
+.......FFFF.................................................             [100%]
+=================================== FAILURES ===================================
+_ test_old_summary_and_all_views_break_only_the_actual_missing_week[2026-11-22T23:00:00+08:00-True] _
+
+tmp_path = PosixPath('$HOME/apple/.local/hz419/full-01/worker-00/pytest-base/test_old_summary_and_all_views0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xffff7bcc5990>
+complete = True, cutoff = '2026-11-22T23:00:00+08:00'
+
+    @pytest.mark.parametrize("complete", [True, False])
+    @pytest.mark.parametrize("cutoff", ["2026-11-22T23:00:00+08:00", "2026-11-17T23:00:00+08:00"])
+    def test_old_summary_and_all_views_break_only_the_actual_missing_week(tmp_path, monkeypatch, complete, cutoff):
+        from healthzip.workflows import report_objects
+    
+        path, identity, original = legacy_report(tmp_path, complete=complete, cutoff=cutoff)
+        read = report_objects.read_object
+        reads = []
+        def counted(repo, reference, **kwargs):
+            reads.append(repo.one("SELECT kind FROM report_content_object WHERE object_id=?", (reference["$frozen_object"],))[0])
+            return read(repo, reference, **kwargs)
+        monkeypatch.setattr(report_objects, "read_object", counted)
+        app = AppTest.from_string(script(path, identity)).run(timeout=60)
+        app.run(timeout=60)
+        assert not app.exception
+        assert "report-multi-period" not in reads
+>       traces = json.loads(app.get("plotly_chart")[0].proto.spec)["data"]
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       IndexError: list index out of range
+
+tests/integration/test_legacy_summary_calendar.py:63: IndexError
+----------------------------- Captured stderr call -----------------------------
+2026-12-12 19:07:59.755 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call -------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+_ test_old_summary_and_all_views_break_only_the_actual_missing_week[2026-11-22T23:00:00+08:00-False] _
+
+tmp_path = PosixPath('$HOME/apple/.local/hz419/full-01/worker-00/pytest-base/test_old_summary_and_all_views1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xffff80252650>
+complete = False, cutoff = '2026-11-22T23:00:00+08:00'
+
+    @pytest.mark.parametrize("complete", [True, False])
+    @pytest.mark.parametrize("cutoff", ["2026-11-22T23:00:00+08:00", "2026-11-17T23:00:00+08:00"])
+    def test_old_summary_and_all_views_break_only_the_actual_missing_week(tmp_path, monkeypatch, complete, cutoff):
+        from healthzip.workflows import report_objects
+    
+        path, identity, original = legacy_report(tmp_path, complete=complete, cutoff=cutoff)
+        read = report_objects.read_object
+        reads = []
+        def counted(repo, reference, **kwargs):
+            reads.append(repo.one("SELECT kind FROM report_content_object WHERE object_id=?", (reference["$frozen_object"],))[0])
+            return read(repo, reference, **kwargs)
+        monkeypatch.setattr(report_objects, "read_object", counted)
+        app = AppTest.from_string(script(path, identity)).run(timeout=60)
+        app.run(timeout=60)
+        assert not app.exception
+        assert "report-multi-period" not in reads
+>       traces = json.loads(app.get("plotly_chart")[0].proto.spec)["data"]
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       IndexError: list index out of range
+
+tests/integration/test_legacy_summary_calendar.py:63: IndexError
+----------------------------- Captured stderr call -----------------------------
+2026-12-12 19:08:02.672 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call -------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+_ test_old_summary_and_all_views_break_only_the_actual_missing_week[2026-11-17T23:00:00+08:00-True] _
+
+tmp_path = PosixPath('$HOME/apple/.local/hz419/full-01/worker-00/pytest-base/test_old_summary_and_all_views2')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xffff80086e10>
+complete = True, cutoff = '2026-11-17T23:00:00+08:00'
+
+    @pytest.mark.parametrize("complete", [True, False])
+    @pytest.mark.parametrize("cutoff", ["2026-11-22T23:00:00+08:00", "2026-11-17T23:00:00+08:00"])
+    def test_old_summary_and_all_views_break_only_the_actual_missing_week(tmp_path, monkeypatch, complete, cutoff):
+        from healthzip.workflows import report_objects
+    
+        path, identity, original = legacy_report(tmp_path, complete=complete, cutoff=cutoff)
+        read = report_objects.read_object
+        reads = []
+        def counted(repo, reference, **kwargs):
+            reads.append(repo.one("SELECT kind FROM report_content_object WHERE object_id=?", (reference["$frozen_object"],))[0])
+            return read(repo, reference, **kwargs)
+        monkeypatch.setattr(report_objects, "read_object", counted)
+        app = AppTest.from_string(script(path, identity)).run(timeout=60)
+        app.run(timeout=60)
+        assert not app.exception
+        assert "report-multi-period" not in reads
+>       traces = json.loads(app.get("plotly_chart")[0].proto.spec)["data"]
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       IndexError: list index out of range
+
+tests/integration/test_legacy_summary_calendar.py:63: IndexError
+----------------------------- Captured stderr call -----------------------------
+2026-12-12 19:08:05.574 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call -------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+_ test_old_summary_and_all_views_break_only_the_actual_missing_week[2026-11-17T23:00:00+08:00-False] _
+
+tmp_path = PosixPath('$HOME/apple/.local/hz419/full-01/worker-00/pytest-base/test_old_summary_and_all_views3')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xffff904b6390>
+complete = False, cutoff = '2026-11-17T23:00:00+08:00'
+
+    @pytest.mark.parametrize("complete", [True, False])
+    @pytest.mark.parametrize("cutoff", ["2026-11-22T23:00:00+08:00", "2026-11-17T23:00:00+08:00"])
+    def test_old_summary_and_all_views_break_only_the_actual_missing_week(tmp_path, monkeypatch, complete, cutoff):
+        from healthzip.workflows import report_objects
+    
+        path, identity, original = legacy_report(tmp_path, complete=complete, cutoff=cutoff)
+        read = report_objects.read_object
+        reads = []
+        def counted(repo, reference, **kwargs):
+            reads.append(repo.one("SELECT kind FROM report_content_object WHERE object_id=?", (reference["$frozen_object"],))[0])
+            return read(repo, reference, **kwargs)
+        monkeypatch.setattr(report_objects, "read_object", counted)
+        app = AppTest.from_string(script(path, identity)).run(timeout=60)
+        app.run(timeout=60)
+        assert not app.exception
+        assert "report-multi-period" not in reads
+>       traces = json.loads(app.get("plotly_chart")[0].proto.spec)["data"]
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       IndexError: list index out of range
+
+tests/integration/test_legacy_summary_calendar.py:63: IndexError
+----------------------------- Captured stderr call -----------------------------
+2026-12-12 19:08:08.608 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call -------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+=========================== short test summary info ============================
+FAILED tests/integration/test_legacy_summary_calendar.py::test_old_summary_and_all_views_break_only_the_actual_missing_week[2026-11-22T23:00:00+08:00-True]
+FAILED tests/integration/test_legacy_summary_calendar.py::test_old_summary_and_all_views_break_only_the_actual_missing_week[2026-11-22T23:00:00+08:00-False]
+FAILED tests/integration/test_legacy_summary_calendar.py::test_old_summary_and_all_views_break_only_the_actual_missing_week[2026-11-17T23:00:00+08:00-True]
+FAILED tests/integration/test_legacy_summary_calendar.py::test_old_summary_and_all_views_break_only_the_actual_missing_week[2026-11-17T23:00:00+08:00-False]
+4 failed, 344 passed in 116.15s (0:01:56)

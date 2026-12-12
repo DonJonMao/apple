@@ -79,8 +79,10 @@ def target_attribution_options(service, row, *, cutoff_time=None):
 
 
 def correct_target_attribution(service, set_id, from_target_id, to_target_id, *, base_revision,
-                               attribution_revision, event_id=None):
-    if (not isinstance(from_target_id, str) or not isinstance(to_target_id, str)
+                               attribution_revision, event_id=None, first_assignment=False):
+    if first_assignment and (from_target_id is not None or attribution_revision != 0):
+        raise TrainingError("仅能首次确认未归属的原组")
+    if ((not first_assignment and not isinstance(from_target_id, str)) or not isinstance(to_target_id, str)
             or from_target_id == to_target_id or to_target_id not in muscle_target_ids()):
         raise TrainingError("请选择不同的、当前可用的训练目标部位")
     if (type(base_revision) is not int or base_revision < 1
@@ -106,22 +108,29 @@ def correct_target_attribution(service, set_id, from_target_id, to_target_id, *,
                 or current.get("recorded_at") and instant(current["recorded_at"]) > instant(recorded)):
             raise TrainingError("工作组或上次更正尚不可见")
         assignments = dict(current.get("assignments") or {target: target for target in _declared_at_observation(service, row)})
-        original = next((old for old, value in assignments.items() if value == from_target_id), None)
-        if original is None or to_target_id in assignments.values():
-            raise TrainingError("原目标归属已变化或新目标已归属此组")
+        if first_assignment:
+            if assignments:
+                raise TrainingError("原组已有部位，请重新打开核对")
+            original = to_target_id
+        else:
+            original = next((old for old, value in assignments.items() if value == from_target_id), None)
+            if original is None or to_target_id in assignments.values():
+                raise TrainingError("原目标归属已变化或新目标已归属此组")
         assignments[original] = to_target_id
         change = {"set_uuid": identity, "event_id": eid, "recorded_at": recorded,
                   "occurred_at": row["ended_at"], "set_revision": base_revision,
                   "from_target_id": from_target_id, "to_target_id": to_target_id}
         changes = dict(current.get("changes", {}))
-        changes[from_target_id] = {**change, "change_kind": "moved_out"}
+        if not first_assignment:
+            changes[from_target_id] = {**change, "change_kind": "moved_out"}
         changes[to_target_id] = {**change, "change_kind": "moved_in"}
         service.conn.execute("INSERT INTO schema_meta(key,value) VALUES(?, '1') "
             "ON CONFLICT(key) DO UPDATE SET value=CAST(value AS INTEGER)+1", (VERSION_KEY,))
         return {**change, "session_id": row["session_id"], "catalog_id": row["catalog_id"],
                 "revision": attribution_revision + 1, "assignments": assignments, "changes": changes}
 
-    return service._mutate("correct_set_target_attribution", EVENT_KIND, identity, payload, apply,
+    action = "confirm_set_target_attribution" if first_assignment else "correct_set_target_attribution"
+    return service._mutate(action, EVENT_KIND, identity, payload, apply,
                            event_id=event_id, before=before, invalidates=False)
 
 

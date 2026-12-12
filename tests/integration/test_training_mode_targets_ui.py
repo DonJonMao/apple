@@ -131,3 +131,21 @@ def test_repetition_target_keeps_keys_and_explicit_load_semantics(tmp_path, monk
         assert saved["planned"] == {**original, "reps_min": 6, "reps_max": 8,
                                     "load_value": 0, "load_unit": "level", "load_basis": "assistance_setting"}
         assert saved["reps"] is None and saved["load_value"] is None
+
+
+def test_rest_entry_does_not_assume_actual_load_unit(tmp_path, monkeypatch):
+    initial = {"reps_min": 8, "load_value": 20, "load_unit": "kg", "load_basis": "external_total_kg"}
+    app, path, session, _ = setup_app(tmp_path, monkeypatch, "repetitions", initial)
+    row = session["sets"][0]
+    prefix = "set_" + row["set_uuid"]
+    assert app.selectbox(key=prefix + "_unit").value is None
+    assert any("组前休息" in section.label for section in app.expander)
+    app.text_input(key=prefix + "_extra_rest_recorded_s").set_value("145")
+    app.text_input(key=prefix + "_extra_rest_recorded_method").set_value("秒表")
+    app.button(key=prefix + "_save_fields").click().run(timeout=30)
+    assert not app.exception and not app.error
+    with closing(Repository(path)) as repo:
+        saved = TrainingService(repo).get_set(row["set_uuid"])
+    assert saved["planned"] == row["planned"] and saved["load_unit"] is None
+    assert saved["rest_recorded_s"] == 145 and saved["rest_recorded_method"] == "秒表"
+    assert saved["completion_state"] == "draft" and saved["revision"] == row["revision"] + 1

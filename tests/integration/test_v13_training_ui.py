@@ -57,6 +57,8 @@ def test_chest_template_smith_two_sessions_end_to_end(tmp_path, monkeypatch):
     assert first["completed_sets"] == 0
     repo.close()
     UI["legacy"](app, "set_details", set_id=set_id)
+    assert app.selectbox(key=f"set_{set_id}_unit").value is None
+    app.selectbox(key=f"set_{set_id}_unit").set_value("kg").run()
     for field, value in (("load_value", "30"), ("reps", "10"), ("rir", "2")):
         app.text_input(key=f"set_{set_id}_{field}").set_value(value).run()
         assert not app.exception and not app.error
@@ -65,6 +67,7 @@ def test_chest_template_smith_two_sessions_end_to_end(tmp_path, monkeypatch):
     assert not app.exception and not app.error
     repo = Repository(path)
     actual = TrainingService(repo).get_set(set_id)
+    assert actual["load_unit"] == "kg"
     assert (actual["load_value"], actual["reps"], actual["rir"], actual["stop_reason"]) == (
         "30",
         10,
@@ -174,6 +177,7 @@ def test_training_ui_condition_target_replacement_order_and_numeric_errors(tmp_p
     app.text_input(key=set_prefix + "_target_high").set_value("8")
     app.button(key=set_prefix + "_target_save").click().run()
     assert not app.exception and not app.error
+    app.selectbox(key=set_prefix + "_unit").set_value("kg").run()
     app.text_input(key=set_prefix + "_load_value").set_value("30").run()
     app.text_input(key=set_prefix + "_reps").set_value("8").run()
     app.button(key=set_prefix + "_completed").click().run()

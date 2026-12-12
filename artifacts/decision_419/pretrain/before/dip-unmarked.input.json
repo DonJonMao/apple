@@ -1,0 +1,105 @@
+{
+  "sessions": {
+    "2026-11-16": {
+      "psa.ex.barbell_bench_press": [
+        10,
+        10,
+        9
+      ]
+    },
+    "2026-11-21": {
+      "psa.ex.barbell_bench_press": [
+        10,
+        10,
+        9
+      ]
+    },
+    "2026-11-25": {
+      "psa.ex.barbell_bench_press": [
+        8,
+        10,
+        9
+      ]
+    }
+  },
+  "new_sessions": {},
+  "plan": [
+    {
+      "exercise_id": "psa.ex.barbell_bench_press",
+      "condition": {
+        "equipment_instance_id": "synthetic-judgment-barbell",
+        "equipment_type": "barbell",
+        "load_basis": "external_total_kg",
+        "load_basis_confirmed": true,
+        "settings_confirmed": true,
+        "side": "both",
+        "repetition_semantics": "simultaneous",
+        "rom_protocol": "full",
+        "settings": {
+          "bench_angle": 0,
+          "grip": "overhand"
+        },
+        "reference_protocol": {
+          "protocol_id": "standard",
+          "version": "1",
+          "reference_policy_id": "first_work_set",
+          "effort_protocol": "self_reported_RIR",
+          "tempo": "controlled",
+          "rest_protocol": "180s"
+        }
+      },
+      "targets": {
+        "muscle_target_ids": [
+          "muscle.pectoralis_major"
+        ],
+        "outcome_selections": [
+          {
+            "domain_id": "local_muscular_endurance",
+            "revision": "1",
+            "target_source": "user_explicit",
+            "effective_from": "2026-10-01T00:00:00+08:00",
+            "priority": 1
+          }
+        ],
+        "sets": [
+          {
+            "load_value": 60,
+            "load_unit": "kg",
+            "load_basis": "external_total_kg",
+            "reps_min": 8,
+            "reps_max": 12
+          },
+          {
+            "load_value": 60,
+            "load_unit": "kg",
+            "load_basis": "external_total_kg",
+            "reps_min": 8,
+            "reps_max": 12
+          },
+          {
+            "load_value": 60,
+            "load_unit": "kg",
+            "load_basis": "external_total_kg",
+            "reps_min": 8,
+            "reps_max": 12
+          }
+        ]
+      }
+    }
+  ],
+  "state": {
+    "fatigue": 0,
+    "muscle": "chest",
+    "pain": "denied"
+  },
+  "pretraining_sleep": null,
+  "previous_sleep_minutes": 450,
+  "reference_first": false,
+  "week": true,
+  "month": false,
+  "report_at": "2026-11-29T23:59:59+08:00",
+  "revision": null,
+  "training_start": "2026-12-05T17:00:00+08:00",
+  "cutoff": "2026-12-05T17:10:00+08:00",
+  "rir": 2
+}

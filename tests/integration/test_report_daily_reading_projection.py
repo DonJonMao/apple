@@ -53,7 +53,7 @@ def test_daily_median_resolves_all_same_date_raw_values_and_full_reconstruction(
         assert selected["record_refs"] == ["health_sample:4", "health_sample:5"]
         report = create_report(repo, FIELDS, period="week", knowledge_root=tmp_path / "missing")
         assert report["version"] == REPORT_VERSION
-        assert report["reading_view"]["version"] == "report-reading-view-6"
+        assert report["reading_view"]["version"] == "report-reading-view-7"
         summary = report["multi_period"]["observation_summary"]
         assert summary["period"] == "week" and summary["coverage"]["recorded_work_sets"] == 0
         assert "心率" in summary["brief"]["body"]

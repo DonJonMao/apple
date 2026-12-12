@@ -46,7 +46,7 @@ def reading_view(payload, *, multi_preview=None):
     )
     if payload.get("multi_period"):
         multi = multi_preview if multi_preview is not None else compact_multi_period(payload["multi_period"])
-        return {"version": "report-reading-view-6" if multi.get("observation_summary") else READING_VERSION,
+        return {"version": "report-reading-view-7" if multi.get("observation_summary") else READING_VERSION,
             "window": multi.get("window", {}),
             "findings": multi.get("findings", []), "multi_period": multi, "charts": [],
             "global_metric_count": len(payload["current"].get("metrics", {}))}

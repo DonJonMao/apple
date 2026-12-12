@@ -1,0 +1,29 @@
+I001 [*] Import block is un-sorted or un-formatted
+   --> src/healthzip/workflows/multi_period.py:337:5
+    |
+335 |   def strength_facts(rows, events, windows, cutoff_time, *, separate_protocols=False):
+336 |       """Reuse canonical physical identity and all original set positions."""
+337 | /     from healthzip.analytics.training_performance import ENDPOINTS, _series
+338 | |
+339 | |     from .longitudinal import with_work_positions
+340 | |     from .report_reading import load_basis_text, outcome_unit_label, rir_label, rir_present, within_period_outcome
+    | |__________________________________________________________________________________________________________________^
+341 |
+342 |       ordinary = ordinary_review([r for r in with_work_positions(rows) if not r.get("conflicted")],
+    |
+help: Organize imports
+    |
+339 |     from .longitudinal import with_work_positions
+    -     from .report_reading import load_basis_text, outcome_unit_label, rir_label, rir_present, within_period_outcome
+340 +     from .report_reading import (
+341 +         load_basis_text,
+342 +         outcome_unit_label,
+343 +         rir_label,
+344 +         rir_present,
+345 +         within_period_outcome,
+346 +     )
+347 |
+    |
+
+Found 1 error.
+[*] 1 fixable with `--fix`.

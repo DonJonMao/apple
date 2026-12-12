@@ -1,0 +1,19 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_previous_visit_before_an_empty_week_and_maintaining_multiple_increases __
+
+tmp_path = PosixPath('$HOME/apple/.local/hz419/tmp/pytest-of-sn_maozhifang/pytest-42/test_previous_visit_before_an_0')
+
+    def test_previous_visit_before_an_empty_week_and_maintaining_multiple_increases(tmp_path):
+        from tests.transfer_fixture_419 import populate
+    
+        with closing(Repository(tmp_path / "gap.db")) as repo:
+            (week, month), *_ = populate(repo, curl=True)
+            w, m = summary(repo, week)["brief"], summary(repo, month)["brief"]
+>           assert "15 日到 27 日" in w["finding"] and "上周无同组记录" in w["finding"]
+E           AssertionError: assert ('15 日到 27 日' in '肱二头肌｜本周 1 场，无周内走势。15 日到 27 日，杠铃弯举 合计外重22.5 kg。第 1 组 9→10 次，第 2 组 9→10 次，第 3 组 8→9 次，第 4 组 8→9 次，均跨周连续 2 次增加。' and '上周无同组记录' in '肱二头肌｜本周 1 场，无周内走势。15 日到 27 日，杠铃弯举 合计外重22.5 kg。第 1 组 9→10 次，第 2 组 9→10 次，第 3 组 8→9 次，第 4 组 8→9 次，均跨周连续 2 次增加。')
+
+tests/integration/test_decision_419.py:242: AssertionError
+=========================== short test summary info ============================
+FAILED tests/integration/test_decision_419.py::test_previous_visit_before_an_empty_week_and_maintaining_multiple_increases
+1 failed, 23 deselected in 1.30s

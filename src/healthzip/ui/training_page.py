@@ -128,7 +128,7 @@ def _set_form_fields(row, mode):
         "pain_flag",
         "relation_kind",
     }
-    defaults = {"load_unit": "kg", "stop_reason": "unknown", "set_type": "work"}
+    defaults = {"stop_reason": "unknown", "set_type": "work"}
     values = {}
     for field in suffixes:
         value = row.get(field)
@@ -230,7 +230,7 @@ def _draft_change(db_path, set_id, revision, widget_key, field, prefix, mode):
         changes = {field: None if value == "" else value}
         if field == "load_value":
             changes["load_unit"] = st.session_state.get(
-                widget_key.removesuffix("load_value") + "unit", "kg"
+                widget_key.removesuffix("load_value") + "unit"
             )
         result = TrainingService(repo).edit_set(
             set_id, changes, base_revision=revision, event_id=str(uuid4())
@@ -686,6 +686,8 @@ def _targets(key, mode="repetitions"):
 
 
 def _set_editor(repo, svc, row, instance, key_prefix="set"):
+    from healthzip.workflows.longitudinal import with_work_positions
+
     identity = row["set_uuid"] or row["id"]
     prefix = f"{key_prefix}_{identity}"
     if row.get("deleted_at"):
@@ -694,7 +696,15 @@ def _set_editor(repo, svc, row, instance, key_prefix="set"):
     state = row.get("completion_state")
     state_label = {"draft": "待记录", "in_progress": "进行中", "completed": "已完成",
                    "aborted": "已中止", "failed": "失败", "skipped": "已跳过"}.get(state, "历史记录")
-    st.markdown(f"**第 {row['set_number']} 组 · {state_label}**")
+    types = {"work": "工作组", "warmup": "热身组", "assessment": "测试组", "other": "其他组"}
+    kind = row.get("set_type") or "work"
+    if kind == "work":
+        current = next((r for r in with_work_positions(instance["sets"]) if r["id"] == row["id"]), row)
+        ordinal = current.get("set_position", row["set_number"])
+    else:
+        ordinal = 1 + sum(1 for r in instance["sets"] if r.get("set_type") == kind
+                          and not r.get("deleted_at") and r["set_number"] < row["set_number"])
+    st.markdown(f"**第 {ordinal} 个{types[kind]} · {state_label}**")
     planned = row.get("planned") or {}
     mode = instance["condition"]["measurement_mode"]
     if planned:
@@ -725,10 +735,15 @@ def _set_editor(repo, svc, row, instance, key_prefix="set"):
             on_change=_draft_change,
             args=(str(repo.path), identity, revision, key, field, prefix, mode),
         )
+    units = [None, "kg", "lb", "stack_level", "level"]
+    if row.get("load_unit") not in units:
+        units.append(row["load_unit"])
     unit = st.selectbox(
-        "单位",
-        ["kg", "lb", "stack_level", "level"],
-        index=["kg", "lb", "stack_level", "level"].index(row.get("load_unit") or "kg"),
+        "实际单位",
+        units,
+        format_func=lambda value: {None: "单位待确认", "stack_level": "配重刻度", "level": "刻度"}.get(value, value),
+        placeholder="单位待确认",
+        index=units.index(row.get("load_unit")),
         key=prefix + "_unit",
         on_change=_draft_change,
         args=(str(repo.path), identity, revision, prefix + "_unit", "load_unit", prefix, mode),
@@ -744,9 +759,10 @@ def _set_editor(repo, svc, row, instance, key_prefix="set"):
     )
     kind = st.selectbox(
         "组类型",
-        ["work", "warmup", "assessment", "other"],
+        list(types),
+        format_func=types.get,
         key=prefix + "_type",
-        index=["work", "warmup", "assessment", "other"].index(row.get("set_type") or "work"),
+        index=list(types).index(kind),
     )
     quality = st.selectbox(
         "动作质量",
@@ -757,10 +773,25 @@ def _set_editor(repo, svc, row, instance, key_prefix="set"):
             "technique_limited": "技术限制",
             "unknown": "无法判断",
         }[x],
+        placeholder="未记录",
         key=prefix + "_quality",
         index=[None, "acceptable", "technique_limited", "unknown"].index(row.get("quality_status")),
     )
-    with st.expander("余力、量表、体重与助力"):
+    with st.expander("组前休息、余力、量表、体重与助力"):
+        def extra_field(field, label):
+            return st.text_input(
+                label + "（未知留空）",
+                value="" if row.get(field) is None else str(row[field]),
+                key=prefix + "_extra_" + field,
+            )
+
+        additional = {
+            "rest_recorded_s": extra_field("rest_recorded_s", "主动记录的组前休息秒数"),
+            "rest_recorded_method": extra_field("rest_recorded_method", "主动休息记录方法（如秒表或回忆）"),
+        }
+        rest = row.get("rest_actual_s")
+        derived = f"根据相邻两组时间推算，休息了 {rest:g} 秒" if rest is not None else "相邻两组时间不足以推算休息"
+        st.caption(f"{derived}。手动记录的休息单独保存。")
         rir_qualifier = st.selectbox(
             "RIR 记录含义",
             [None, "exact", "at_least"],
@@ -768,6 +799,7 @@ def _set_editor(repo, svc, row, instance, key_prefix="set"):
                 x
             ],
             index=[None, "exact", "at_least"].index(row.get("rir_qualifier")),
+            placeholder="未记录",
             key=prefix + "_rir_qualifier",
         )
         rpe = st.text_input(
@@ -779,25 +811,19 @@ def _set_editor(repo, svc, row, instance, key_prefix="set"):
             "逐组 RPE 量表",
             [None, "cr10", "borg6_20", "rir_rpe10"],
             index=[None, "cr10", "borg6_20", "rir_rpe10"].index(row.get("rpe_scale")),
+            placeholder="未记录",
             key=prefix + "_rpe_scale",
         )
-        additional = {}
         for field, label in (
             ("body_mass_kg", "体重 kg"),
             ("added_load_kg", "额外负重 kg"),
             ("assistance_value", "独立记录助力大小"),
             ("duration_s", "实际持续秒数"),
             ("distance_m", "实际距离米"),
-            ("rest_recorded_s", "主动记录的组前休息秒数"),
-            ("rest_recorded_method", "主动休息记录方法（如秒表或回忆）"),
         ):
             if field in {x[0] for x in fields}:
                 continue
-            additional[field] = st.text_input(
-                label + "（未知留空）",
-                value="" if row.get(field) is None else str(row[field]),
-                key=prefix + "_extra_" + field,
-            )
+            additional[field] = extra_field(field, label)
         pain = st.selectbox(
             "此组疼痛/不适",
             [None, True, False],
@@ -805,10 +831,8 @@ def _set_editor(repo, svc, row, instance, key_prefix="set"):
             index=[None, True, False].index(
                 None if row.get("pain_flag") is None else bool(row["pain_flag"])
             ),
+            placeholder="未记录",
             key=prefix + "_pain",
-        )
-        st.caption(
-            f"由相邻实际端点派生的组前休息：{row.get('rest_actual_s') if row.get('rest_actual_s') is not None else '未知'} 秒。主动记录与派生值分开保存。"
         )
     with st.expander("时间、特殊组和补充信息"):
         started = st.text_input(
@@ -821,6 +845,7 @@ def _set_editor(repo, svc, row, instance, key_prefix="set"):
             "组间关系",
             [None, "drop", "superset"],
             format_func=lambda x: {None: "普通组", "drop": "递减组", "superset": "超级组"}[x],
+            placeholder="未记录",
             key=prefix + "_relation",
             index=[None, "drop", "superset"].index(row.get("relation_kind")),
         )

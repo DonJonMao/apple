@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "$REPO/tests/training/phase3_session_review_browser.py", line 229, in <module>
+    main()
+  File "$REPO/tests/training/phase3_session_review_browser.py", line 192, in main
+    with isolated_app(root, folder) as base, sync_playwright() as playwright:
+  File "$HOME/anaconda3/lib/python3.11/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "$REPO/tests/training/strength_workbench_browser_check.py", line 93, in isolated_app
+    raise RuntimeError("Synthetic Streamlit did not become ready")
+RuntimeError: Synthetic Streamlit did not become ready

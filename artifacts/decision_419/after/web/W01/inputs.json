@@ -1,0 +1,607 @@
+{
+  "case": "W01",
+  "options": {
+    "cutoff_time": "2026-11-25T19:00:00+08:00",
+    "timezone": "Asia/Shanghai",
+    "selection_context": {}
+  },
+  "period": "week",
+  "rows": null,
+  "kwargs": {},
+  "events": [
+    {
+      "event_id": "v3-create-synthetic-judgment-barbell",
+      "action": "create_equipment",
+      "recorded_at": "2026-10-01T00:00:00+08:00",
+      "payload_json": "{\"configuration\":{},\"equipment_type\":\"barbell\",\"label\":\"synthetic-judgment-barbell\"}"
+    },
+    {
+      "event_id": "v3-create-synthetic-judgment-dumbbell",
+      "action": "create_equipment",
+      "recorded_at": "2026-10-01T00:00:00+08:00",
+      "payload_json": "{\"configuration\":{},\"equipment_type\":\"dumbbell\",\"label\":\"synthetic-judgment-dumbbell\"}"
+    },
+    {
+      "event_id": "v3-create-synthetic-judgment-cables",
+      "action": "create_equipment",
+      "recorded_at": "2026-10-01T00:00:00+08:00",
+      "payload_json": "{\"configuration\":{},\"equipment_type\":\"cable\",\"label\":\"synthetic-judgment-cables\"}"
+    },
+    {
+      "event_id": "v3-session-2026-10-19",
+      "action": "start_session",
+      "recorded_at": "2026-10-19T18:00:00+08:00",
+      "payload_json": "{\"client_plan_slots\":null,\"name\":\"v3 合成实际训练\",\"populate_template\":true,\"session_goals\":{\"muscle_target_ids\":[\"muscle.pectoralis_major\"]},\"session_id\":\"ad5abe00-3697-5776-a604-9084b17e8b30\",\"started_at\":\"2026-10-19T18:00:00+08:00\",\"template_id\":null,\"template_version\":null}"
+    },
+    {
+      "event_id": "v3-action-2026-10-19-psa.ex.barbell_bench_press",
+      "action": "add_exercise",
+      "recorded_at": "2026-10-19T18:00:00+08:00",
+      "payload_json": "{\"condition\":{\"comparability_status\":\"user_confirmed\",\"condition_key\":\"f7d860c756a5c06e76e95366a179ab9e571110883fee5b0ddcc2dd5e28049910\",\"definition_version\":1,\"equipment_instance_id\":\"synthetic-judgment-barbell\",\"equipment_type\":\"barbell\",\"exercise_id\":\"psa.ex.barbell_bench_press\",\"load_basis\":\"external_total_kg\",\"load_basis_confirmed\":true,\"measurement_mode\":\"repetitions\",\"missing_comparability_fields\":[],\"reference_protocol\":{\"effort_protocol\":\"self_reported_RIR\",\"protocol_id\":\"standard\",\"reference_policy_id\":\"first_work_set\",\"rest_protocol\":null,\"tempo\":\"controlled\",\"version\":\"1\"},\"repetition_semantics\":\"simultaneous\",\"rom_protocol\":\"full\",\"settings\":{\"bench_angle\":0,\"grip\":\"overhand\"},\"settings_confirmed\":true,\"side\":\"both\",\"user_id\":\"local\"},\"definition_version\":null,\"exercise_id\":\"psa.ex.barbell_bench_press\",\"populate_sets\":false,\"position\":null,\"replaced_from_exercise_id\":null,\"replacement_reason\":null,\"session_id\":1,\"targets\":{\"muscle_target_ids\":[\"muscle.pectoralis_major\"],\"outcome_selections\":[{\"domain_evidence_status\":\"not_yet_supported\",\"domain_id\":\"local_muscular_endurance\",\"effective_from\":\"2026-10-01T00:00:00+08:00\",\"effective_to\":null,\"numeric_advice_scope\":null,\"priority\":1,\"registry_version\":\"outcome-domain-registry-1.0.0\",\"revision\":\"1\",\"target_source\":\"user_explicit\"}],\"sets\":[{\"load_basis\":\"external_total_kg\",\"load_unit\":\"kg\",\"load_value\":60.0,\"reps_max\":12,\"reps_min\":8}]}}"
+    },
+    {
+      "event_id": "v3-draft-2026-10-19-psa.ex.barbell_bench_press",
+      "action": "add_set",
+      "recorded_at": "2026-10-19T18:02:00+08:00",
+      "payload_json": "{\"actual\":{\"completion_state\":\"draft\",\"reference_set\":true,\"set_type\":\"work\"},\"allow_completed_session\":false,\"planned\":{},\"session_exercise_id\":\"8ea4d37a-c42e-5564-a8ad-5d45cc1c17e7\"}"
+    },
+    {
+      "event_id": "2139c957dda26739065802dcee935643d17120d3bf6155e4b752ff89c73f5010",
+      "action": "close_session_pretraining_review",
+      "recorded_at": "2026-10-19T18:03:40+08:00",
+      "payload_json": "{\"event_id\":\"v3-complete-2026-10-19-psa.ex.barbell_bench_press\"}"
+    },
+    {
+      "event_id": "v3-complete-2026-10-19-psa.ex.barbell_bench_press",
+      "action": "edit_set",
+      "recorded_at": "2026-10-19T18:03:40+08:00",
+      "payload_json": "{\"completion_state\":\"completed\",\"ended_at\":\"2026-10-19T18:03:40+08:00\",\"load_unit\":\"kg\",\"load_value\":60,\"pain_flag\":false,\"quality_status\":\"acceptable\",\"reps\":8,\"rir\":2,\"set_type\":\"work\",\"started_at\":\"2026-10-19T18:03:00+08:00\"}"
+    },
+    {
+      "event_id": "v3-action-2026-10-19-psa.ex.dumbbell_incline_press",
+      "action": "add_exercise",
+      "recorded_at": "2026-10-19T18:03:40+08:00",
+      "payload_json": "{\"condition\":{\"comparability_status\":\"user_confirmed\",\"condition_key\":\"c2c3f3ad1f66311aac85057c304f58fffaada68bf3b0b63b00f27b24545b8cb0\",\"definition_version\":1,\"equipment_instance_id\":\"synthetic-judgment-dumbbell\",\"equipment_type\":\"dumbbell\",\"exercise_id\":\"psa.ex.dumbbell_incline_press\",\"load_basis\":\"per_dumbbell_kg\",\"load_basis_confirmed\":true,\"measurement_mode\":\"repetitions\",\"missing_comparability_fields\":[],\"reference_protocol\":{\"effort_protocol\":\"self_reported_RIR\",\"protocol_id\":\"standard\",\"reference_policy_id\":\"first_work_set\",\"rest_protocol\":null,\"tempo\":\"controlled\",\"version\":\"1\"},\"repetition_semantics\":\"simultaneous\",\"rom_protocol\":\"full\",\"settings\":{\"bench_angle\":30,\"grip\":\"neutral\"},\"settings_confirmed\":true,\"side\":\"both\",\"user_id\":\"local\"},\"definition_version\":null,\"exercise_id\":\"psa.ex.dumbbell_incline_press\",\"populate_sets\":false,\"position\":null,\"replaced_from_exercise_id\":null,\"replacement_reason\":null,\"session_id\":1,\"targets\":{\"muscle_target_ids\":[\"muscle.pectoralis_major\"],\"outcome_selections\":[{\"domain_evidence_status\":\"not_yet_supported\",\"domain_id\":\"local_muscular_endurance\",\"effective_from\":\"2026-10-01T00:00:00+08:00\",\"effective_to\":null,\"numeric_advice_scope\":null,\"registry_version\":\"outcome-domain-registry-1.0.0\",\"revision\":\"1\",\"target_source\":\"user_explicit\"}],\"sets\":[{\"load_basis\":\"per_dumbbell_kg\",\"load_unit\":\"kg\",\"load_value\":20.0,\"reps_max\":12,\"reps_min\":8}]}}"
+    },
+    {
+      "event_id": "v3-draft-2026-10-19-psa.ex.dumbbell_incline_press",
+      "action": "add_set",
+      "recorded_at": "2026-10-19T18:07:00+08:00",
+      "payload_json": "{\"actual\":{\"completion_state\":\"draft\",\"set_type\":\"work\"},\"allow_completed_session\":false,\"planned\":{},\"session_exercise_id\":\"b14aa931-7659-5098-88cf-089aa1b1d3f7\"}"
+    },
+    {
+      "event_id": "v3-complete-2026-10-19-psa.ex.dumbbell_incline_press",
+      "action": "edit_set",
+      "recorded_at": "2026-10-19T18:08:40+08:00",
+      "payload_json": "{\"completion_state\":\"completed\",\"ended_at\":\"2026-10-19T18:08:40+08:00\",\"load_unit\":\"kg\",\"load_value\":20,\"pain_flag\":false,\"quality_status\":\"acceptable\",\"reps\":8,\"rir\":2,\"set_type\":\"work\",\"started_at\":\"2026-10-19T18:08:00+08:00\"}"
+    },
+    {
+      "event_id": "v3-action-2026-10-19-psa.ex.cable_chest_fly",
+      "action": "add_exercise",
+      "recorded_at": "2026-10-19T18:08:40+08:00",
+      "payload_json": "{\"condition\":{\"comparability_status\":\"user_confirmed\",\"condition_key\":\"10be9b159033adfbaf6feed2e321971feb3b36d1a966745b90b435c021e81ad8\",\"definition_version\":1,\"equipment_instance_id\":\"synthetic-judgment-cables\",\"equipment_type\":\"cable\",\"exercise_id\":\"psa.ex.cable_chest_fly\",\"load_basis\":\"machine_setting\",\"load_basis_confirmed\":true,\"measurement_mode\":\"repetitions\",\"missing_comparability_fields\":[],\"reference_protocol\":{\"effort_protocol\":\"self_reported_RIR\",\"protocol_id\":\"standard\",\"reference_policy_id\":\"first_work_set\",\"rest_protocol\":null,\"tempo\":\"controlled\",\"version\":\"1\"},\"repetition_semantics\":\"simultaneous\",\"rom_protocol\":\"full\",\"settings\":{\"bench_angle\":0,\"grip\":\"neutral\"},\"settings_confirmed\":true,\"side\":\"both\",\"user_id\":\"local\"},\"definition_version\":null,\"exercise_id\":\"psa.ex.cable_chest_fly\",\"populate_sets\":false,\"position\":null,\"replaced_from_exercise_id\":null,\"replacement_reason\":null,\"session_id\":1,\"targets\":{\"muscle_target_ids\":[\"muscle.pectoralis_major\"],\"outcome_selections\":[{\"domain_evidence_status\":\"not_yet_supported\",\"domain_id\":\"local_muscular_endurance\",\"effective_from\":\"2026-10-01T00:00:00+08:00\",\"effective_to\":null,\"numeric_advice_scope\":null,\"registry_version\":\"outcome-domain-registry-1.0.0\",\"revision\":\"1\",\"target_source\":\"user_explicit\"}],\"sets\":[{\"load_basis\":\"machine_setting\",\"load_unit\":\"level\",\"load_value\":4.0,\"reps_max\":12,\"reps_min\":8}]}}"
+    },
+    {
+      "event_id": "v3-draft-2026-10-19-psa.ex.cable_chest_fly",
+      "action": "add_set",
+      "recorded_at": "2026-10-19T18:12:00+08:00",
+      "payload_json": "{\"actual\":{\"completion_state\":\"draft\",\"set_type\":\"work\"},\"allow_completed_session\":false,\"planned\":{},\"session_exercise_id\":\"47d40c7d-5513-5938-a8dd-2c7b7529913c\"}"
+    },
+    {
+      "event_id": "v3-complete-2026-10-19-psa.ex.cable_chest_fly",
+      "action": "edit_set",
+      "recorded_at": "2026-10-19T18:13:40+08:00",
+      "payload_json": "{\"completion_state\":\"completed\",\"ended_at\":\"2026-10-19T18:13:40+08:00\",\"load_unit\":\"level\",\"load_value\":4,\"pain_flag\":false,\"quality_status\":\"acceptable\",\"reps\":12,\"rir\":2,\"set_type\":\"work\",\"started_at\":\"2026-10-19T18:13:00+08:00\"}"
+    },
+    {
+      "event_id": "v3-end-2026-10-19",
+      "action": "update_session",
+      "recorded_at": "2026-10-19T18:25:00+08:00",
+      "payload_json": "{\"duration_protocol\":null,\"duration_seconds\":null,\"ended_at\":\"2026-10-19T18:25:00+08:00\",\"feedback\":{},\"session_rpe\":null,\"session_rpe_collected_at\":null,\"session_rpe_scale\":null,\"session_status\":\"completed\"}"
+    },
+    {
+      "event_id": "v3-session-2026-10-26",
+      "action": "start_session",
+      "recorded_at": "2026-10-26T18:00:00+08:00",
+      "payload_json": "{\"client_plan_slots\":null,\"name\":\"v3 合成实际训练\",\"populate_template\":true,\"session_goals\":{\"muscle_target_ids\":[\"muscle.pectoralis_major\"]},\"session_id\":\"29197a0e-1738-5c45-a71c-320675fd0b7e\",\"started_at\":\"2026-10-26T18:00:00+08:00\",\"template_id\":null,\"template_version\":null}"
+    },
+    {
+      "event_id": "v3-action-2026-10-26-psa.ex.barbell_bench_press",
+      "action": "add_exercise",
+      "recorded_at": "2026-10-26T18:00:00+08:00",
+      "payload_json": "{\"condition\":{\"comparability_status\":\"user_confirmed\",\"condition_key\":\"f7d860c756a5c06e76e95366a179ab9e571110883fee5b0ddcc2dd5e28049910\",\"definition_version\":1,\"equipment_instance_id\":\"synthetic-judgment-barbell\",\"equipment_type\":\"barbell\",\"exercise_id\":\"psa.ex.barbell_bench_press\",\"load_basis\":\"external_total_kg\",\"load_basis_confirmed\":true,\"measurement_mode\":\"repetitions\",\"missing_comparability_fields\":[],\"reference_protocol\":{\"effort_protocol\":\"self_reported_RIR\",\"protocol_id\":\"standard\",\"reference_policy_id\":\"first_work_set\",\"rest_protocol\":null,\"tempo\":\"controlled\",\"version\":\"1\"},\"repetition_semantics\":\"simultaneous\",\"rom_protocol\":\"full\",\"settings\":{\"bench_angle\":0,\"grip\":\"overhand\"},\"settings_confirmed\":true,\"side\":\"both\",\"user_id\":\"local\"},\"definition_version\":null,\"exercise_id\":\"psa.ex.barbell_bench_press\",\"populate_sets\":false,\"position\":null,\"replaced_from_exercise_id\":null,\"replacement_reason\":null,\"session_id\":2,\"targets\":{\"muscle_target_ids\":[\"muscle.pectoralis_major\"],\"outcome_selections\":[{\"domain_evidence_status\":\"not_yet_supported\",\"domain_id\":\"local_muscular_endurance\",\"effective_from\":\"2026-10-01T00:00:00+08:00\",\"effective_to\":null,\"numeric_advice_scope\":null,\"priority\":1,\"registry_version\":\"outcome-domain-registry-1.0.0\",\"revision\":\"1\",\"target_source\":\"user_explicit\"}],\"sets\":[{\"load_basis\":\"external_total_kg\",\"load_unit\":\"kg\",\"load_value\":60.0,\"reps_max\":12,\"reps_min\":8}]}}"
+    },
+    {
+      "event_id": "v3-draft-2026-10-26-psa.ex.barbell_bench_press",
+      "action": "add_set",
+      "recorded_at": "2026-10-26T18:02:00+08:00",
+      "payload_json": "{\"actual\":{\"completion_state\":\"draft\",\"reference_set\":true,\"set_type\":\"work\"},\"allow_completed_session\":false,\"planned\":{},\"session_exercise_id\":\"f3badd44-8152-542c-a69d-764a61ef1e27\"}"
+    },
+    {
+      "event_id": "d0c06a6c21966cadbe107f90005fc7a0c645d25cf4d0761bae64844ef0809ba8",
+      "action": "close_session_pretraining_review",
+      "recorded_at": "2026-10-26T18:03:40+08:00",
+      "payload_json": "{\"event_id\":\"v3-complete-2026-10-26-psa.ex.barbell_bench_press\"}"
+    },
+    {
+      "event_id": "v3-complete-2026-10-26-psa.ex.barbell_bench_press",
+      "action": "edit_set",
+      "recorded_at": "2026-10-26T18:03:40+08:00",
+      "payload_json": "{\"completion_state\":\"completed\",\"ended_at\":\"2026-10-26T18:03:40+08:00\",\"load_unit\":\"kg\",\"load_value\":60,\"pain_flag\":false,\"quality_status\":\"acceptable\",\"reps\":8,\"rir\":2,\"set_type\":\"work\",\"started_at\":\"2026-10-26T18:03:00+08:00\"}"
+    },
+    {
+      "event_id": "v3-action-2026-10-26-psa.ex.dumbbell_incline_press",
+      "action": "add_exercise",
+      "recorded_at": "2026-10-26T18:03:40+08:00",
+      "payload_json": "{\"condition\":{\"comparability_status\":\"user_confirmed\",\"condition_key\":\"c2c3f3ad1f66311aac85057c304f58fffaada68bf3b0b63b00f27b24545b8cb0\",\"definition_version\":1,\"equipment_instance_id\":\"synthetic-judgment-dumbbell\",\"equipment_type\":\"dumbbell\",\"exercise_id\":\"psa.ex.dumbbell_incline_press\",\"load_basis\":\"per_dumbbell_kg\",\"load_basis_confirmed\":true,\"measurement_mode\":\"repetitions\",\"missing_comparability_fields\":[],\"reference_protocol\":{\"effort_protocol\":\"self_reported_RIR\",\"protocol_id\":\"standard\",\"reference_policy_id\":\"first_work_set\",\"rest_protocol\":null,\"tempo\":\"controlled\",\"version\":\"1\"},\"repetition_semantics\":\"simultaneous\",\"rom_protocol\":\"full\",\"settings\":{\"bench_angle\":30,\"grip\":\"neutral\"},\"settings_confirmed\":true,\"side\":\"both\",\"user_id\":\"local\"},\"definition_version\":null,\"exercise_id\":\"psa.ex.dumbbell_incline_press\",\"populate_sets\":false,\"position\":null,\"replaced_from_exercise_id\":null,\"replacement_reason\":null,\"session_id\":2,\"targets\":{\"muscle_target_ids\":[\"muscle.pectoralis_major\"],\"outcome_selections\":[{\"domain_evidence_status\":\"not_yet_supported\",\"domain_id\":\"local_muscular_endurance\",\"effective_from\":\"2026-10-01T00:00:00+08:00\",\"effective_to\":null,\"numeric_advice_scope\":null,\"registry_version\":\"outcome-domain-registry-1.0.0\",\"revision\":\"1\",\"target_source\":\"user_explicit\"}],\"sets\":[{\"load_basis\":\"per_dumbbell_kg\",\"load_unit\":\"kg\",\"load_value\":20.0,\"reps_max\":12,\"reps_min\":8}]}}"
+    },
+    {
+      "event_id": "v3-draft-2026-10-26-psa.ex.dumbbell_incline_press",
+      "action": "add_set",
+      "recorded_at": "2026-10-26T18:07:00+08:00",
+      "payload_json": "{\"actual\":{\"completion_state\":\"draft\",\"set_type\":\"work\"},\"allow_completed_session\":false,\"planned\":{},\"session_exercise_id\":\"6ddca174-78a0-5abf-9c8c-22241aaeb2e5\"}"
+    },
+    {
+      "event_id": "v3-complete-2026-10-26-psa.ex.dumbbell_incline_press",
+      "action": "edit_set",
+      "recorded_at": "2026-10-26T18:08:40+08:00",
+      "payload_json": "{\"completion_state\":\"completed\",\"ended_at\":\"2026-10-26T18:08:40+08:00\",\"load_unit\":\"kg\",\"load_value\":20,\"pain_flag\":false,\"quality_status\":\"acceptable\",\"reps\":8,\"rir\":2,\"set_type\":\"work\",\"started_at\":\"2026-10-26T18:08:00+08:00\"}"
+    },
+    {
+      "event_id": "v3-action-2026-10-26-psa.ex.cable_chest_fly",
+      "action": "add_exercise",
+      "recorded_at": "2026-10-26T18:08:40+08:00",
+      "payload_json": "{\"condition\":{\"comparability_status\":\"user_confirmed\",\"condition_key\":\"10be9b159033adfbaf6feed2e321971feb3b36d1a966745b90b435c021e81ad8\",\"definition_version\":1,\"equipment_instance_id\":\"synthetic-judgment-cables\",\"equipment_type\":\"cable\",\"exercise_id\":\"psa.ex.cable_chest_fly\",\"load_basis\":\"machine_setting\",\"load_basis_confirmed\":true,\"measurement_mode\":\"repetitions\",\"missing_comparability_fields\":[],\"reference_protocol\":{\"effort_protocol\":\"self_reported_RIR\",\"protocol_id\":\"standard\",\"reference_policy_id\":\"first_work_set\",\"rest_protocol\":null,\"tempo\":\"controlled\",\"version\":\"1\"},\"repetition_semantics\":\"simultaneous\",\"rom_protocol\":\"full\",\"settings\":{\"bench_angle\":0,\"grip\":\"neutral\"},\"settings_confirmed\":true,\"side\":\"both\",\"user_id\":\"local\"},\"definition_version\":null,\"exercise_id\":\"psa.ex.cable_chest_fly\",\"populate_sets\":false,\"position\":null,\"replaced_from_exercise_id\":null,\"replacement_reason\":null,\"session_id\":2,\"targets\":{\"muscle_target_ids\":[\"muscle.pectoralis_major\"],\"outcome_selections\":[{\"domain_evidence_status\":\"not_yet_supported\",\"domain_id\":\"local_muscular_endurance\",\"effective_from\":\"2026-10-01T00:00:00+08:00\",\"effective_to\":null,\"numeric_advice_scope\":null,\"registry_version\":\"outcome-domain-registry-1.0.0\",\"revision\":\"1\",\"target_source\":\"user_explicit\"}],\"sets\":[{\"load_basis\":\"machine_setting\",\"load_unit\":\"level\",\"load_value\":4.0,\"reps_max\":12,\"reps_min\":8}]}}"
+    },
+    {
+      "event_id": "v3-draft-2026-10-26-psa.ex.cable_chest_fly",
+      "action": "add_set",
+      "recorded_at": "2026-10-26T18:12:00+08:00",
+      "payload_json": "{\"actual\":{\"completion_state\":\"draft\",\"set_type\":\"work\"},\"allow_completed_session\":false,\"planned\":{},\"session_exercise_id\":\"d291f5b9-7c6e-58a4-a460-b4375706b168\"}"
+    },
+    {
+      "event_id": "v3-complete-2026-10-26-psa.ex.cable_chest_fly",
+      "action": "edit_set",
+      "recorded_at": "2026-10-26T18:13:40+08:00",
+      "payload_json": "{\"completion_state\":\"completed\",\"ended_at\":\"2026-10-26T18:13:40+08:00\",\"load_unit\":\"level\",\"load_value\":4,\"pain_flag\":false,\"quality_status\":\"acceptable\",\"reps\":12,\"rir\":2,\"set_type\":\"work\",\"started_at\":\"2026-10-26T18:13:00+08:00\"}"
+    },
+    {
+      "event_id": "v3-end-2026-10-26",
+      "action": "update_session",
+      "recorded_at": "2026-10-26T18:25:00+08:00",
+      "payload_json": "{\"duration_protocol\":null,\"duration_seconds\":null,\"ended_at\":\"2026-10-26T18:25:00+08:00\",\"feedback\":{},\"session_rpe\":null,\"session_rpe_collected_at\":null,\"session_rpe_scale\":null,\"session_status\":\"completed\"}"
+    },
+    {
+      "event_id": "v3-session-2026-11-01",
+      "action": "start_session",
+      "recorded_at": "2026-11-01T18:00:00+08:00",
+      "payload_json": "{\"client_plan_slots\":null,\"name\":\"v3 合成实际训练\",\"populate_template\":true,\"session_goals\":{\"muscle_target_ids\":[\"muscle.pectoralis_major\"]},\"session_id\":\"ef65db05-4d98-5253-8ce9-f45039b5a388\",\"started_at\":\"2026-11-01T18:00:00+08:00\",\"template_id\":null,\"template_version\":null}"
+    },
+    {
+      "event_id": "v3-action-2026-11-01-psa.ex.barbell_bench_press",
+      "action": "add_exercise",
+      "recorded_at": "2026-11-01T18:00:00+08:00",
+      "payload_json": "{\"condition\":{\"comparability_status\":\"user_confirmed\",\"condition_key\":\"f7d860c756a5c06e76e95366a179ab9e571110883fee5b0ddcc2dd5e28049910\",\"definition_version\":1,\"equipment_instance_id\":\"synthetic-judgment-barbell\",\"equipment_type\":\"barbell\",\"exercise_id\":\"psa.ex.barbell_bench_press\",\"load_basis\":\"external_total_kg\",\"load_basis_confirmed\":true,\"measurement_mode\":\"repetitions\",\"missing_comparability_fields\":[],\"reference_protocol\":{\"effort_protocol\":\"self_reported_RIR\",\"protocol_id\":\"standard\",\"reference_policy_id\":\"first_work_set\",\"rest_protocol\":null,\"tempo\":\"controlled\",\"version\":\"1\"},\"repetition_semantics\":\"simultaneous\",\"rom_protocol\":\"full\",\"settings\":{\"bench_angle\":0,\"grip\":\"overhand\"},\"settings_confirmed\":true,\"side\":\"both\",\"user_id\":\"local\"},\"definition_version\":null,\"exercise_id\":\"psa.ex.barbell_bench_press\",\"populate_sets\":false,\"position\":null,\"replaced_from_exercise_id\":null,\"replacement_reason\":null,\"session_id\":3,\"targets\":{\"muscle_target_ids\":[\"muscle.pectoralis_major\"],\"outcome_selections\":[{\"domain_evidence_status\":\"not_yet_supported\",\"domain_id\":\"local_muscular_endurance\",\"effective_from\":\"2026-10-01T00:00:00+08:00\",\"effective_to\":null,\"numeric_advice_scope\":null,\"priority\":1,\"registry_version\":\"outcome-domain-registry-1.0.0\",\"revision\":\"1\",\"target_source\":\"user_explicit\"}],\"sets\":[{\"load_basis\":\"external_total_kg\",\"load_unit\":\"kg\",\"load_value\":60.0,\"reps_max\":12,\"reps_min\":8}]}}"
+    },
+    {
+      "event_id": "v3-draft-2026-11-01-psa.ex.barbell_bench_press",
+      "action": "add_set",
+      "recorded_at": "2026-11-01T18:02:00+08:00",
+      "payload_json": "{\"actual\":{\"completion_state\":\"draft\",\"reference_set\":true,\"set_type\":\"work\"},\"allow_completed_session\":false,\"planned\":{},\"session_exercise_id\":\"c774cbd0-1835-5a28-91bd-719c43e444c4\"}"
+    },
+    {
+      "event_id": "dbb607ce975a7ea67df270edb9a707eaae2438f51141b17449e70076aafe7b37",
+      "action": "close_session_pretraining_review",
+      "recorded_at": "2026-11-01T18:03:40+08:00",
+      "payload_json": "{\"event_id\":\"v3-complete-2026-11-01-psa.ex.barbell_bench_press\"}"
+    },
+    {
+      "event_id": "v3-complete-2026-11-01-psa.ex.barbell_bench_press",
+      "action": "edit_set",
+      "recorded_at": "2026-11-01T18:03:40+08:00",
+      "payload_json": "{\"completion_state\":\"completed\",\"ended_at\":\"2026-11-01T18:03:40+08:00\",\"load_unit\":\"kg\",\"load_value\":60,\"pain_flag\":false,\"quality_status\":\"acceptable\",\"reps\":8,\"rir\":2,\"set_type\":\"work\",\"started_at\":\"2026-11-01T18:03:00+08:00\"}"
+    },
+    {
+      "event_id": "v3-action-2026-11-01-psa.ex.dumbbell_incline_press",
+      "action": "add_exercise",
+      "recorded_at": "2026-11-01T18:03:40+08:00",
+      "payload_json": "{\"condition\":{\"comparability_status\":\"user_confirmed\",\"condition_key\":\"c2c3f3ad1f66311aac85057c304f58fffaada68bf3b0b63b00f27b24545b8cb0\",\"definition_version\":1,\"equipment_instance_id\":\"synthetic-judgment-dumbbell\",\"equipment_type\":\"dumbbell\",\"exercise_id\":\"psa.ex.dumbbell_incline_press\",\"load_basis\":\"per_dumbbell_kg\",\"load_basis_confirmed\":true,\"measurement_mode\":\"repetitions\",\"missing_comparability_fields\":[],\"reference_protocol\":{\"effort_protocol\":\"self_reported_RIR\",\"protocol_id\":\"standard\",\"reference_policy_id\":\"first_work_set\",\"rest_protocol\":null,\"tempo\":\"controlled\",\"version\":\"1\"},\"repetition_semantics\":\"simultaneous\",\"rom_protocol\":\"full\",\"settings\":{\"bench_angle\":30,\"grip\":\"neutral\"},\"settings_confirmed\":true,\"side\":\"both\",\"user_id\":\"local\"},\"definition_version\":null,\"exercise_id\":\"psa.ex.dumbbell_incline_press\",\"populate_sets\":false,\"position\":null,\"replaced_from_exercise_id\":null,\"replacement_reason\":null,\"session_id\":3,\"targets\":{\"muscle_target_ids\":[\"muscle.pectoralis_major\"],\"outcome_selections\":[{\"domain_evidence_status\":\"not_yet_supported\",\"domain_id\":\"local_muscular_endurance\",\"effective_from\":\"2026-10-01T00:00:00+08:00\",\"effective_to\":null,\"numeric_advice_scope\":null,\"registry_version\":\"outcome-domain-registry-1.0.0\",\"revision\":\"1\",\"target_source\":\"user_explicit\"}],\"sets\":[{\"load_basis\":\"per_dumbbell_kg\",\"load_unit\":\"kg\",\"load_value\":20.0,\"reps_max\":12,\"reps_min\":8}]}}"
+    },
+    {
+      "event_id": "v3-draft-2026-11-01-psa.ex.dumbbell_incline_press",
+      "action": "add_set",
+      "recorded_at": "2026-11-01T18:07:00+08:00",
+      "payload_json": "{\"actual\":{\"completion_state\":\"draft\",\"set_type\":\"work\"},\"allow_completed_session\":false,\"planned\":{},\"session_exercise_id\":\"c3fade2a-34f8-5cf3-a537-a2e69b430d8f\"}"
+    },
+    {
+      "event_id": "v3-complete-2026-11-01-psa.ex.dumbbell_incline_press",
+      "action": "edit_set",
+      "recorded_at": "2026-11-01T18:08:40+08:00",
+      "payload_json": "{\"completion_state\":\"completed\",\"ended_at\":\"2026-11-01T18:08:40+08:00\",\"load_unit\":\"kg\",\"load_value\":20,\"pain_flag\":false,\"quality_status\":\"acceptable\",\"reps\":8,\"rir\":2,\"set_type\":\"work\",\"started_at\":\"2026-11-01T18:08:00+08:00\"}"
+    },
+    {
+      "event_id": "v3-action-2026-11-01-psa.ex.cable_chest_fly",
+      "action": "add_exercise",
+      "recorded_at": "2026-11-01T18:08:40+08:00",
+      "payload_json": "{\"condition\":{\"comparability_status\":\"user_confirmed\",\"condition_key\":\"10be9b159033adfbaf6feed2e321971feb3b36d1a966745b90b435c021e81ad8\",\"definition_version\":1,\"equipment_instance_id\":\"synthetic-judgment-cables\",\"equipment_type\":\"cable\",\"exercise_id\":\"psa.ex.cable_chest_fly\",\"load_basis\":\"machine_setting\",\"load_basis_confirmed\":true,\"measurement_mode\":\"repetitions\",\"missing_comparability_fields\":[],\"reference_protocol\":{\"effort_protocol\":\"self_reported_RIR\",\"protocol_id\":\"standard\",\"reference_policy_id\":\"first_work_set\",\"rest_protocol\":null,\"tempo\":\"controlled\",\"version\":\"1\"},\"repetition_semantics\":\"simultaneous\",\"rom_protocol\":\"full\",\"settings\":{\"bench_angle\":0,\"grip\":\"neutral\"},\"settings_confirmed\":true,\"side\":\"both\",\"user_id\":\"local\"},\"definition_version\":null,\"exercise_id\":\"psa.ex.cable_chest_fly\",\"populate_sets\":false,\"position\":null,\"replaced_from_exercise_id\":null,\"replacement_reason\":null,\"session_id\":3,\"targets\":{\"muscle_target_ids\":[\"muscle.pectoralis_major\"],\"outcome_selections\":[{\"domain_evidence_status\":\"not_yet_supported\",\"domain_id\":\"local_muscular_endurance\",\"effective_from\":\"2026-10-01T00:00:00+08:00\",\"effective_to\":null,\"numeric_advice_scope\":null,\"registry_version\":\"outcome-domain-registry-1.0.0\",\"revision\":\"1\",\"target_source\":\"user_explicit\"}],\"sets\":[{\"load_basis\":\"machine_setting\",\"load_unit\":\"level\",\"load_value\":4.0,\"reps_max\":12,\"reps_min\":8}]}}"
+    },
+    {
+      "event_id": "v3-draft-2026-11-01-psa.ex.cable_chest_fly",
+      "action": "add_set",
+      "recorded_at": "2026-11-01T18:12:00+08:00",
+      "payload_json": "{\"actual\":{\"completion_state\":\"draft\",\"set_type\":\"work\"},\"allow_completed_session\":false,\"planned\":{},\"session_exercise_id\":\"f5c68d7f-e654-5111-82f6-5d1a545e95bf\"}"
+    },
+    {
+      "event_id": "v3-complete-2026-11-01-psa.ex.cable_chest_fly",
+      "action": "edit_set",
+      "recorded_at": "2026-11-01T18:13:40+08:00",
+      "payload_json": "{\"completion_state\":\"completed\",\"ended_at\":\"2026-11-01T18:13:40+08:00\",\"load_unit\":\"level\",\"load_value\":4,\"pain_flag\":false,\"quality_status\":\"acceptable\",\"reps\":12,\"rir\":2,\"set_type\":\"work\",\"started_at\":\"2026-11-01T18:13:00+08:00\"}"
+    },
+    {
+      "event_id": "v3-end-2026-11-01",
+      "action": "update_session",
+      "recorded_at": "2026-11-01T18:25:00+08:00",
+      "payload_json": "{\"duration_protocol\":null,\"duration_seconds\":null,\"ended_at\":\"2026-11-01T18:25:00+08:00\",\"feedback\":{},\"session_rpe\":null,\"session_rpe_collected_at\":null,\"session_rpe_scale\":null,\"session_status\":\"completed\"}"
+    },
+    {
+      "event_id": "v3-session-2026-11-05",
+      "action": "start_session",
+      "recorded_at": "2026-11-05T18:00:00+08:00",
+      "payload_json": "{\"client_plan_slots\":null,\"name\":\"v3 合成实际训练\",\"populate_template\":true,\"session_goals\":{\"muscle_target_ids\":[\"muscle.pectoralis_major\"]},\"session_id\":\"91dc593b-c5c9-5f4c-948d-ddffec9ac017\",\"started_at\":\"2026-11-05T18:00:00+08:00\",\"template_id\":null,\"template_version\":null}"
+    },
+    {
+      "event_id": "v3-action-2026-11-05-psa.ex.barbell_bench_press",
+      "action": "add_exercise",
+      "recorded_at": "2026-11-05T18:00:00+08:00",
+      "payload_json": "{\"condition\":{\"comparability_status\":\"user_confirmed\",\"condition_key\":\"f7d860c756a5c06e76e95366a179ab9e571110883fee5b0ddcc2dd5e28049910\",\"definition_version\":1,\"equipment_instance_id\":\"synthetic-judgment-barbell\",\"equipment_type\":\"barbell\",\"exercise_id\":\"psa.ex.barbell_bench_press\",\"load_basis\":\"external_total_kg\",\"load_basis_confirmed\":true,\"measurement_mode\":\"repetitions\",\"missing_comparability_fields\":[],\"reference_protocol\":{\"effort_protocol\":\"self_reported_RIR\",\"protocol_id\":\"standard\",\"reference_policy_id\":\"first_work_set\",\"rest_protocol\":null,\"tempo\":\"controlled\",\"version\":\"1\"},\"repetition_semantics\":\"simultaneous\",\"rom_protocol\":\"full\",\"settings\":{\"bench_angle\":0,\"grip\":\"overhand\"},\"settings_confirmed\":true,\"side\":\"both\",\"user_id\":\"local\"},\"definition_version\":null,\"exercise_id\":\"psa.ex.barbell_bench_press\",\"populate_sets\":false,\"position\":null,\"replaced_from_exercise_id\":null,\"replacement_reason\":null,\"session_id\":4,\"targets\":{\"muscle_target_ids\":[\"muscle.pectoralis_major\"],\"outcome_selections\":[{\"domain_evidence_status\":\"not_yet_supported\",\"domain_id\":\"local_muscular_endurance\",\"effective_from\":\"2026-10-01T00:00:00+08:00\",\"effective_to\":null,\"numeric_advice_scope\":null,\"priority\":1,\"registry_version\":\"outcome-domain-registry-1.0.0\",\"revision\":\"1\",\"target_source\":\"user_explicit\"}],\"sets\":[{\"load_basis\":\"external_total_kg\",\"load_unit\":\"kg\",\"load_value\":60.0,\"reps_max\":12,\"reps_min\":8}]}}"
+    },
+    {
+      "event_id": "v3-draft-2026-11-05-psa.ex.barbell_bench_press",
+      "action": "add_set",
+      "recorded_at": "2026-11-05T18:02:00+08:00",
+      "payload_json": "{\"actual\":{\"completion_state\":\"draft\",\"reference_set\":true,\"set_type\":\"work\"},\"allow_completed_session\":false,\"planned\":{},\"session_exercise_id\":\"cf9cfa82-d964-596b-9d0c-d061860c8864\"}"
+    },
+    {
+      "event_id": "6166da85e774a50ee693cffb97c9f8bf4ae9bbe207d34f9f56ae06317238fa6e",
+      "action": "close_session_pretraining_review",
+      "recorded_at": "2026-11-05T18:03:40+08:00",
+      "payload_json": "{\"event_id\":\"v3-complete-2026-11-05-psa.ex.barbell_bench_press\"}"
+    },
+    {
+      "event_id": "v3-complete-2026-11-05-psa.ex.barbell_bench_press",
+      "action": "edit_set",
+      "recorded_at": "2026-11-05T18:03:40+08:00",
+      "payload_json": "{\"completion_state\":\"completed\",\"ended_at\":\"2026-11-05T18:03:40+08:00\",\"load_unit\":\"kg\",\"load_value\":60,\"pain_flag\":false,\"quality_status\":\"acceptable\",\"reps\":9,\"rir\":2,\"set_type\":\"work\",\"started_at\":\"2026-11-05T18:03:00+08:00\"}"
+    },
+    {
+      "event_id": "v3-action-2026-11-05-psa.ex.dumbbell_incline_press",
+      "action": "add_exercise",
+      "recorded_at": "2026-11-05T18:03:40+08:00",
+      "payload_json": "{\"condition\":{\"comparability_status\":\"user_confirmed\",\"condition_key\":\"c2c3f3ad1f66311aac85057c304f58fffaada68bf3b0b63b00f27b24545b8cb0\",\"definition_version\":1,\"equipment_instance_id\":\"synthetic-judgment-dumbbell\",\"equipment_type\":\"dumbbell\",\"exercise_id\":\"psa.ex.dumbbell_incline_press\",\"load_basis\":\"per_dumbbell_kg\",\"load_basis_confirmed\":true,\"measurement_mode\":\"repetitions\",\"missing_comparability_fields\":[],\"reference_protocol\":{\"effort_protocol\":\"self_reported_RIR\",\"protocol_id\":\"standard\",\"reference_policy_id\":\"first_work_set\",\"rest_protocol\":null,\"tempo\":\"controlled\",\"version\":\"1\"},\"repetition_semantics\":\"simultaneous\",\"rom_protocol\":\"full\",\"settings\":{\"bench_angle\":30,\"grip\":\"neutral\"},\"settings_confirmed\":true,\"side\":\"both\",\"user_id\":\"local\"},\"definition_version\":null,\"exercise_id\":\"psa.ex.dumbbell_incline_press\",\"populate_sets\":false,\"position\":null,\"replaced_from_exercise_id\":null,\"replacement_reason\":null,\"session_id\":4,\"targets\":{\"muscle_target_ids\":[\"muscle.pectoralis_major\"],\"outcome_selections\":[{\"domain_evidence_status\":\"not_yet_supported\",\"domain_id\":\"local_muscular_endurance\",\"effective_from\":\"2026-10-01T00:00:00+08:00\",\"effective_to\":null,\"numeric_advice_scope\":null,\"registry_version\":\"outcome-domain-registry-1.0.0\",\"revision\":\"1\",\"target_source\":\"user_explicit\"}],\"sets\":[{\"load_basis\":\"per_dumbbell_kg\",\"load_unit\":\"kg\",\"load_value\":20.0,\"reps_max\":12,\"reps_min\":8}]}}"
+    },
+    {
+      "event_id": "v3-draft-2026-11-05-psa.ex.dumbbell_incline_press",
+      "action": "add_set",
+      "recorded_at": "2026-11-05T18:07:00+08:00",
+      "payload_json": "{\"actual\":{\"completion_state\":\"draft\",\"set_type\":\"work\"},\"allow_completed_session\":false,\"planned\":{},\"session_exercise_id\":\"ee40122a-c52a-5228-bf78-e8bff358015f\"}"
+    },
+    {
+      "event_id": "v3-complete-2026-11-05-psa.ex.dumbbell_incline_press",
+      "action": "edit_set",
+      "recorded_at": "2026-11-05T18:08:40+08:00",
+      "payload_json": "{\"completion_state\":\"completed\",\"ended_at\":\"2026-11-05T18:08:40+08:00\",\"load_unit\":\"kg\",\"load_value\":20,\"pain_flag\":false,\"quality_status\":\"acceptable\",\"reps\":9,\"rir\":2,\"set_type\":\"work\",\"started_at\":\"2026-11-05T18:08:00+08:00\"}"
+    },
+    {
+      "event_id": "v3-action-2026-11-05-psa.ex.cable_chest_fly",
+      "action": "add_exercise",
+      "recorded_at": "2026-11-05T18:08:40+08:00",
+      "payload_json": "{\"condition\":{\"comparability_status\":\"user_confirmed\",\"condition_key\":\"10be9b159033adfbaf6feed2e321971feb3b36d1a966745b90b435c021e81ad8\",\"definition_version\":1,\"equipment_instance_id\":\"synthetic-judgment-cables\",\"equipment_type\":\"cable\",\"exercise_id\":\"psa.ex.cable_chest_fly\",\"load_basis\":\"machine_setting\",\"load_basis_confirmed\":true,\"measurement_mode\":\"repetitions\",\"missing_comparability_fields\":[],\"reference_protocol\":{\"effort_protocol\":\"self_reported_RIR\",\"protocol_id\":\"standard\",\"reference_policy_id\":\"first_work_set\",\"rest_protocol\":null,\"tempo\":\"controlled\",\"version\":\"1\"},\"repetition_semantics\":\"simultaneous\",\"rom_protocol\":\"full\",\"settings\":{\"bench_angle\":0,\"grip\":\"neutral\"},\"settings_confirmed\":true,\"side\":\"both\",\"user_id\":\"local\"},\"definition_version\":null,\"exercise_id\":\"psa.ex.cable_chest_fly\",\"populate_sets\":false,\"position\":null,\"replaced_from_exercise_id\":null,\"replacement_reason\":null,\"session_id\":4,\"targets\":{\"muscle_target_ids\":[\"muscle.pectoralis_major\"],\"outcome_selections\":[{\"domain_evidence_status\":\"not_yet_supported\",\"domain_id\":\"local_muscular_endurance\",\"effective_from\":\"2026-10-01T00:00:00+08:00\",\"effective_to\":null,\"numeric_advice_scope\":null,\"registry_version\":\"outcome-domain-registry-1.0.0\",\"revision\":\"1\",\"target_source\":\"user_explicit\"}],\"sets\":[{\"load_basis\":\"machine_setting\",\"load_unit\":\"level\",\"load_value\":4.0,\"reps_max\":12,\"reps_min\":8}]}}"
+    },
+    {
+      "event_id": "v3-draft-2026-11-05-psa.ex.cable_chest_fly",
+      "action": "add_set",
+      "recorded_at": "2026-11-05T18:12:00+08:00",
+      "payload_json": "{\"actual\":{\"completion_state\":\"draft\",\"set_type\":\"work\"},\"allow_completed_session\":false,\"planned\":{},\"session_exercise_id\":\"e1c648d0-459a-523b-a621-37780509a9a8\"}"
+    },
+    {
+      "event_id": "v3-complete-2026-11-05-psa.ex.cable_chest_fly",
+      "action": "edit_set",
+      "recorded_at": "2026-11-05T18:13:40+08:00",
+      "payload_json": "{\"completion_state\":\"completed\",\"ended_at\":\"2026-11-05T18:13:40+08:00\",\"load_unit\":\"level\",\"load_value\":4,\"pain_flag\":false,\"quality_status\":\"acceptable\",\"reps\":12,\"rir\":2,\"set_type\":\"work\",\"started_at\":\"2026-11-05T18:13:00+08:00\"}"
+    },
+    {
+      "event_id": "v3-end-2026-11-05",
+      "action": "update_session",
+      "recorded_at": "2026-11-05T18:25:00+08:00",
+      "payload_json": "{\"duration_protocol\":null,\"duration_seconds\":null,\"ended_at\":\"2026-11-05T18:25:00+08:00\",\"feedback\":{},\"session_rpe\":null,\"session_rpe_collected_at\":null,\"session_rpe_scale\":null,\"session_status\":\"completed\"}"
+    },
+    {
+      "event_id": "v3-session-2026-11-10",
+      "action": "start_session",
+      "recorded_at": "2026-11-10T18:00:00+08:00",
+      "payload_json": "{\"client_plan_slots\":null,\"name\":\"v3 合成实际训练\",\"populate_template\":true,\"session_goals\":{\"muscle_target_ids\":[\"muscle.pectoralis_major\"]},\"session_id\":\"e33b13f6-da4e-5548-9891-2fdc0d4c2c15\",\"started_at\":\"2026-11-10T18:00:00+08:00\",\"template_id\":null,\"template_version\":null}"
+    },
+    {
+      "event_id": "v3-action-2026-11-10-psa.ex.barbell_bench_press",
+      "action": "add_exercise",
+      "recorded_at": "2026-11-10T18:00:00+08:00",
+      "payload_json": "{\"condition\":{\"comparability_status\":\"user_confirmed\",\"condition_key\":\"f7d860c756a5c06e76e95366a179ab9e571110883fee5b0ddcc2dd5e28049910\",\"definition_version\":1,\"equipment_instance_id\":\"synthetic-judgment-barbell\",\"equipment_type\":\"barbell\",\"exercise_id\":\"psa.ex.barbell_bench_press\",\"load_basis\":\"external_total_kg\",\"load_basis_confirmed\":true,\"measurement_mode\":\"repetitions\",\"missing_comparability_fields\":[],\"reference_protocol\":{\"effort_protocol\":\"self_reported_RIR\",\"protocol_id\":\"standard\",\"reference_policy_id\":\"first_work_set\",\"rest_protocol\":null,\"tempo\":\"controlled\",\"version\":\"1\"},\"repetition_semantics\":\"simultaneous\",\"rom_protocol\":\"full\",\"settings\":{\"bench_angle\":0,\"grip\":\"overhand\"},\"settings_confirmed\":true,\"side\":\"both\",\"user_id\":\"local\"},\"definition_version\":null,\"exercise_id\":\"psa.ex.barbell_bench_press\",\"populate_sets\":false,\"position\":null,\"replaced_from_exercise_id\":null,\"replacement_reason\":null,\"session_id\":5,\"targets\":{\"muscle_target_ids\":[\"muscle.pectoralis_major\"],\"outcome_selections\":[{\"domain_evidence_status\":\"not_yet_supported\",\"domain_id\":\"local_muscular_endurance\",\"effective_from\":\"2026-10-01T00:00:00+08:00\",\"effective_to\":null,\"numeric_advice_scope\":null,\"priority\":1,\"registry_version\":\"outcome-domain-registry-1.0.0\",\"revision\":\"1\",\"target_source\":\"user_explicit\"}],\"sets\":[{\"load_basis\":\"external_total_kg\",\"load_unit\":\"kg\",\"load_value\":60.0,\"reps_max\":12,\"reps_min\":8}]}}"
+    },
+    {
+      "event_id": "v3-draft-2026-11-10-psa.ex.barbell_bench_press",
+      "action": "add_set",
+      "recorded_at": "2026-11-10T18:02:00+08:00",
+      "payload_json": "{\"actual\":{\"completion_state\":\"draft\",\"reference_set\":true,\"set_type\":\"work\"},\"allow_completed_session\":false,\"planned\":{},\"session_exercise_id\":\"ae97f92d-b0c0-55c7-8cf9-ceb42e8d531d\"}"
+    },
+    {
+      "event_id": "7fc657aba1f9bda2dde674db3dfbf8e21adfa311e31c7792e89c8a0247adfd3c",
+      "action": "close_session_pretraining_review",
+      "recorded_at": "2026-11-10T18:03:40+08:00",
+      "payload_json": "{\"event_id\":\"v3-complete-2026-11-10-psa.ex.barbell_bench_press\"}"
+    },
+    {
+      "event_id": "v3-complete-2026-11-10-psa.ex.barbell_bench_press",
+      "action": "edit_set",
+      "recorded_at": "2026-11-10T18:03:40+08:00",
+      "payload_json": "{\"completion_state\":\"completed\",\"ended_at\":\"2026-11-10T18:03:40+08:00\",\"load_unit\":\"kg\",\"load_value\":60,\"pain_flag\":false,\"quality_status\":\"acceptable\",\"reps\":10,\"rir\":2,\"set_type\":\"work\",\"started_at\":\"2026-11-10T18:03:00+08:00\"}"
+    },
+    {
+      "event_id": "v3-action-2026-11-10-psa.ex.dumbbell_incline_press",
+      "action": "add_exercise",
+      "recorded_at": "2026-11-10T18:03:40+08:00",
+      "payload_json": "{\"condition\":{\"comparability_status\":\"user_confirmed\",\"condition_key\":\"c2c3f3ad1f66311aac85057c304f58fffaada68bf3b0b63b00f27b24545b8cb0\",\"definition_version\":1,\"equipment_instance_id\":\"synthetic-judgment-dumbbell\",\"equipment_type\":\"dumbbell\",\"exercise_id\":\"psa.ex.dumbbell_incline_press\",\"load_basis\":\"per_dumbbell_kg\",\"load_basis_confirmed\":true,\"measurement_mode\":\"repetitions\",\"missing_comparability_fields\":[],\"reference_protocol\":{\"effort_protocol\":\"self_reported_RIR\",\"protocol_id\":\"standard\",\"reference_policy_id\":\"first_work_set\",\"rest_protocol\":null,\"tempo\":\"controlled\",\"version\":\"1\"},\"repetition_semantics\":\"simultaneous\",\"rom_protocol\":\"full\",\"settings\":{\"bench_angle\":30,\"grip\":\"neutral\"},\"settings_confirmed\":true,\"side\":\"both\",\"user_id\":\"local\"},\"definition_version\":null,\"exercise_id\":\"psa.ex.dumbbell_incline_press\",\"populate_sets\":false,\"position\":null,\"replaced_from_exercise_id\":null,\"replacement_reason\":null,\"session_id\":5,\"targets\":{\"muscle_target_ids\":[\"muscle.pectoralis_major\"],\"outcome_selections\":[{\"domain_evidence_status\":\"not_yet_supported\",\"domain_id\":\"local_muscular_endurance\",\"effective_from\":\"2026-10-01T00:00:00+08:00\",\"effective_to\":null,\"numeric_advice_scope\":null,\"registry_version\":\"outcome-domain-registry-1.0.0\",\"revision\":\"1\",\"target_source\":\"user_explicit\"}],\"sets\":[{\"load_basis\":\"per_dumbbell_kg\",\"load_unit\":\"kg\",\"load_value\":20.0,\"reps_max\":12,\"reps_min\":8}]}}"
+    },
+    {
+      "event_id": "v3-draft-2026-11-10-psa.ex.dumbbell_incline_press",
+      "action": "add_set",
+      "recorded_at": "2026-11-10T18:07:00+08:00",
+      "payload_json": "{\"actual\":{\"completion_state\":\"draft\",\"set_type\":\"work\"},\"allow_completed_session\":false,\"planned\":{},\"session_exercise_id\":\"aa47ac02-c512-5743-a24f-e8f0dcf242af\"}"
+    },
+    {
+      "event_id": "v3-complete-2026-11-10-psa.ex.dumbbell_incline_press",
+      "action": "edit_set",
+      "recorded_at": "2026-11-10T18:08:40+08:00",
+      "payload_json": "{\"completion_state\":\"completed\",\"ended_at\":\"2026-11-10T18:08:40+08:00\",\"load_unit\":\"kg\",\"load_value\":20,\"pain_flag\":false,\"quality_status\":\"acceptable\",\"reps\":10,\"rir\":2,\"set_type\":\"work\",\"started_at\":\"2026-11-10T18:08:00+08:00\"}"
+    },
+    {
+      "event_id": "v3-action-2026-11-10-psa.ex.cable_chest_fly",
+      "action": "add_exercise",
+      "recorded_at": "2026-11-10T18:08:40+08:00",
+      "payload_json": "{\"condition\":{\"comparability_status\":\"user_confirmed\",\"condition_key\":\"10be9b159033adfbaf6feed2e321971feb3b36d1a966745b90b435c021e81ad8\",\"definition_version\":1,\"equipment_instance_id\":\"synthetic-judgment-cables\",\"equipment_type\":\"cable\",\"exercise_id\":\"psa.ex.cable_chest_fly\",\"load_basis\":\"machine_setting\",\"load_basis_confirmed\":true,\"measurement_mode\":\"repetitions\",\"missing_comparability_fields\":[],\"reference_protocol\":{\"effort_protocol\":\"self_reported_RIR\",\"protocol_id\":\"standard\",\"reference_policy_id\":\"first_work_set\",\"rest_protocol\":null,\"tempo\":\"controlled\",\"version\":\"1\"},\"repetition_semantics\":\"simultaneous\",\"rom_protocol\":\"full\",\"settings\":{\"bench_angle\":0,\"grip\":\"neutral\"},\"settings_confirmed\":true,\"side\":\"both\",\"user_id\":\"local\"},\"definition_version\":null,\"exercise_id\":\"psa.ex.cable_chest_fly\",\"populate_sets\":false,\"position\":null,\"replaced_from_exercise_id\":null,\"replacement_reason\":null,\"session_id\":5,\"targets\":{\"muscle_target_ids\":[\"muscle.pectoralis_major\"],\"outcome_selections\":[{\"domain_evidence_status\":\"not_yet_supported\",\"domain_id\":\"local_muscular_endurance\",\"effective_from\":\"2026-10-01T00:00:00+08:00\",\"effective_to\":null,\"numeric_advice_scope\":null,\"registry_version\":\"outcome-domain-registry-1.0.0\",\"revision\":\"1\",\"target_source\":\"user_explicit\"}],\"sets\":[{\"load_basis\":\"machine_setting\",\"load_unit\":\"level\",\"load_value\":4.0,\"reps_max\":12,\"reps_min\":8}]}}"
+    },
+    {
+      "event_id": "v3-draft-2026-11-10-psa.ex.cable_chest_fly",
+      "action": "add_set",
+      "recorded_at": "2026-11-10T18:12:00+08:00",
+      "payload_json": "{\"actual\":{\"completion_state\":\"draft\",\"set_type\":\"work\"},\"allow_completed_session\":false,\"planned\":{},\"session_exercise_id\":\"470a7b91-8feb-5f84-b74b-bc594216c7c0\"}"
+    },
+    {
+      "event_id": "v3-complete-2026-11-10-psa.ex.cable_chest_fly",
+      "action": "edit_set",
+      "recorded_at": "2026-11-10T18:13:40+08:00",
+      "payload_json": "{\"completion_state\":\"completed\",\"ended_at\":\"2026-11-10T18:13:40+08:00\",\"load_unit\":\"level\",\"load_value\":4,\"pain_flag\":false,\"quality_status\":\"acceptable\",\"reps\":12,\"rir\":2,\"set_type\":\"work\",\"started_at\":\"2026-11-10T18:13:00+08:00\"}"
+    },
+    {
+      "event_id": "v3-end-2026-11-10",
+      "action": "update_session",
+      "recorded_at": "2026-11-10T18:25:00+08:00",
+      "payload_json": "{\"duration_protocol\":null,\"duration_seconds\":null,\"ended_at\":\"2026-11-10T18:25:00+08:00\",\"feedback\":{},\"session_rpe\":null,\"session_rpe_collected_at\":null,\"session_rpe_scale\":null,\"session_status\":\"completed\"}"
+    },
+    {
+      "event_id": "v3-session-2026-11-16",
+      "action": "start_session",
+      "recorded_at": "2026-11-16T18:00:00+08:00",
+      "payload_json": "{\"client_plan_slots\":null,\"name\":\"v3 合成实际训练\",\"populate_template\":true,\"session_goals\":{\"muscle_target_ids\":[\"muscle.pectoralis_major\"]},\"session_id\":\"f5657ea5-7ae3-5bc2-9150-447c66cc818a\",\"started_at\":\"2026-11-16T18:00:00+08:00\",\"template_id\":null,\"template_version\":null}"
+    },
+    {
+      "event_id": "v3-action-2026-11-16-psa.ex.barbell_bench_press",
+      "action": "add_exercise",
+      "recorded_at": "2026-11-16T18:00:00+08:00",
+      "payload_json": "{\"condition\":{\"comparability_status\":\"user_confirmed\",\"condition_key\":\"f7d860c756a5c06e76e95366a179ab9e571110883fee5b0ddcc2dd5e28049910\",\"definition_version\":1,\"equipment_instance_id\":\"synthetic-judgment-barbell\",\"equipment_type\":\"barbell\",\"exercise_id\":\"psa.ex.barbell_bench_press\",\"load_basis\":\"external_total_kg\",\"load_basis_confirmed\":true,\"measurement_mode\":\"repetitions\",\"missing_comparability_fields\":[],\"reference_protocol\":{\"effort_protocol\":\"self_reported_RIR\",\"protocol_id\":\"standard\",\"reference_policy_id\":\"first_work_set\",\"rest_protocol\":null,\"tempo\":\"controlled\",\"version\":\"1\"},\"repetition_semantics\":\"simultaneous\",\"rom_protocol\":\"full\",\"settings\":{\"bench_angle\":0,\"grip\":\"overhand\"},\"settings_confirmed\":true,\"side\":\"both\",\"user_id\":\"local\"},\"definition_version\":null,\"exercise_id\":\"psa.ex.barbell_bench_press\",\"populate_sets\":false,\"position\":null,\"replaced_from_exercise_id\":null,\"replacement_reason\":null,\"session_id\":6,\"targets\":{\"muscle_target_ids\":[\"muscle.pectoralis_major\"],\"outcome_selections\":[{\"domain_evidence_status\":\"not_yet_supported\",\"domain_id\":\"local_muscular_endurance\",\"effective_from\":\"2026-10-01T00:00:00+08:00\",\"effective_to\":null,\"numeric_advice_scope\":null,\"priority\":1,\"registry_version\":\"outcome-domain-registry-1.0.0\",\"revision\":\"1\",\"target_source\":\"user_explicit\"}],\"sets\":[{\"load_basis\":\"external_total_kg\",\"load_unit\":\"kg\",\"load_value\":60.0,\"reps_max\":12,\"reps_min\":8}]}}"
+    },
+    {
+      "event_id": "v3-draft-2026-11-16-psa.ex.barbell_bench_press",
+      "action": "add_set",
+      "recorded_at": "2026-11-16T18:02:00+08:00",
+      "payload_json": "{\"actual\":{\"completion_state\":\"draft\",\"reference_set\":true,\"set_type\":\"work\"},\"allow_completed_session\":false,\"planned\":{},\"session_exercise_id\":\"0e9f7230-9585-546d-90fa-fa2d01b87f58\"}"
+    },
+    {
+      "event_id": "697510a121e3c8d50e24de5e0a8afc7212219d13fc0eabf67003276da276ef21",
+      "action": "close_session_pretraining_review",
+      "recorded_at": "2026-11-16T18:03:40+08:00",
+      "payload_json": "{\"event_id\":\"v3-complete-2026-11-16-psa.ex.barbell_bench_press\"}"
+    },
+    {
+      "event_id": "v3-complete-2026-11-16-psa.ex.barbell_bench_press",
+      "action": "edit_set",
+      "recorded_at": "2026-11-16T18:03:40+08:00",
+      "payload_json": "{\"completion_state\":\"completed\",\"ended_at\":\"2026-11-16T18:03:40+08:00\",\"load_unit\":\"kg\",\"load_value\":60,\"pain_flag\":false,\"quality_status\":\"acceptable\",\"reps\":12,\"rir\":2,\"set_type\":\"work\",\"started_at\":\"2026-11-16T18:03:00+08:00\"}"
+    },
+    {
+      "event_id": "v3-action-2026-11-16-psa.ex.dumbbell_incline_press",
+      "action": "add_exercise",
+      "recorded_at": "2026-11-16T18:03:40+08:00",
+      "payload_json": "{\"condition\":{\"comparability_status\":\"user_confirmed\",\"condition_key\":\"c2c3f3ad1f66311aac85057c304f58fffaada68bf3b0b63b00f27b24545b8cb0\",\"definition_version\":1,\"equipment_instance_id\":\"synthetic-judgment-dumbbell\",\"equipment_type\":\"dumbbell\",\"exercise_id\":\"psa.ex.dumbbell_incline_press\",\"load_basis\":\"per_dumbbell_kg\",\"load_basis_confirmed\":true,\"measurement_mode\":\"repetitions\",\"missing_comparability_fields\":[],\"reference_protocol\":{\"effort_protocol\":\"self_reported_RIR\",\"protocol_id\":\"standard\",\"reference_policy_id\":\"first_work_set\",\"rest_protocol\":null,\"tempo\":\"controlled\",\"version\":\"1\"},\"repetition_semantics\":\"simultaneous\",\"rom_protocol\":\"full\",\"settings\":{\"bench_angle\":30,\"grip\":\"neutral\"},\"settings_confirmed\":true,\"side\":\"both\",\"user_id\":\"local\"},\"definition_version\":null,\"exercise_id\":\"psa.ex.dumbbell_incline_press\",\"populate_sets\":false,\"position\":null,\"replaced_from_exercise_id\":null,\"replacement_reason\":null,\"session_id\":6,\"targets\":{\"muscle_target_ids\":[\"muscle.pectoralis_major\"],\"outcome_selections\":[{\"domain_evidence_status\":\"not_yet_supported\",\"domain_id\":\"local_muscular_endurance\",\"effective_from\":\"2026-10-01T00:00:00+08:00\",\"effective_to\":null,\"numeric_advice_scope\":null,\"registry_version\":\"outcome-domain-registry-1.0.0\",\"revision\":\"1\",\"target_source\":\"user_explicit\"}],\"sets\":[{\"load_basis\":\"per_dumbbell_kg\",\"load_unit\":\"kg\",\"load_value\":20.0,\"reps_max\":12,\"reps_min\":8}]}}"
+    },
+    {
+      "event_id": "v3-draft-2026-11-16-psa.ex.dumbbell_incline_press",
+      "action": "add_set",
+      "recorded_at": "2026-11-16T18:07:00+08:00",
+      "payload_json": "{\"actual\":{\"completion_state\":\"draft\",\"set_type\":\"work\"},\"allow_completed_session\":false,\"planned\":{},\"session_exercise_id\":\"74cfe555-d8da-52c5-8190-9deb830eb682\"}"
+    },
+    {
+      "event_id": "v3-complete-2026-11-16-psa.ex.dumbbell_incline_press",
+      "action": "edit_set",
+      "recorded_at": "2026-11-16T18:08:40+08:00",
+      "payload_json": "{\"completion_state\":\"completed\",\"ended_at\":\"2026-11-16T18:08:40+08:00\",\"load_unit\":\"kg\",\"load_value\":20,\"pain_flag\":false,\"quality_status\":\"acceptable\",\"reps\":12,\"rir\":2,\"set_type\":\"work\",\"started_at\":\"2026-11-16T18:08:00+08:00\"}"
+    },
+    {
+      "event_id": "v3-action-2026-11-16-psa.ex.cable_chest_fly",
+      "action": "add_exercise",
+      "recorded_at": "2026-11-16T18:08:40+08:00",
+      "payload_json": "{\"condition\":{\"comparability_status\":\"user_confirmed\",\"condition_key\":\"10be9b159033adfbaf6feed2e321971feb3b36d1a966745b90b435c021e81ad8\",\"definition_version\":1,\"equipment_instance_id\":\"synthetic-judgment-cables\",\"equipment_type\":\"cable\",\"exercise_id\":\"psa.ex.cable_chest_fly\",\"load_basis\":\"machine_setting\",\"load_basis_confirmed\":true,\"measurement_mode\":\"repetitions\",\"missing_comparability_fields\":[],\"reference_protocol\":{\"effort_protocol\":\"self_reported_RIR\",\"protocol_id\":\"standard\",\"reference_policy_id\":\"first_work_set\",\"rest_protocol\":null,\"tempo\":\"controlled\",\"version\":\"1\"},\"repetition_semantics\":\"simultaneous\",\"rom_protocol\":\"full\",\"settings\":{\"bench_angle\":0,\"grip\":\"neutral\"},\"settings_confirmed\":true,\"side\":\"both\",\"user_id\":\"local\"},\"definition_version\":null,\"exercise_id\":\"psa.ex.cable_chest_fly\",\"populate_sets\":false,\"position\":null,\"replaced_from_exercise_id\":null,\"replacement_reason\":null,\"session_id\":6,\"targets\":{\"muscle_target_ids\":[\"muscle.pectoralis_major\"],\"outcome_selections\":[{\"domain_evidence_status\":\"not_yet_supported\",\"domain_id\":\"local_muscular_endurance\",\"effective_from\":\"2026-10-01T00:00:00+08:00\",\"effective_to\":null,\"numeric_advice_scope\":null,\"registry_version\":\"outcome-domain-registry-1.0.0\",\"revision\":\"1\",\"target_source\":\"user_explicit\"}],\"sets\":[{\"load_basis\":\"machine_setting\",\"load_unit\":\"level\",\"load_value\":4.0,\"reps_max\":12,\"reps_min\":8}]}}"
+    },
+    {
+      "event_id": "v3-draft-2026-11-16-psa.ex.cable_chest_fly",
+      "action": "add_set",
+      "recorded_at": "2026-11-16T18:12:00+08:00",
+      "payload_json": "{\"actual\":{\"completion_state\":\"draft\",\"set_type\":\"work\"},\"allow_completed_session\":false,\"planned\":{},\"session_exercise_id\":\"717b469d-3e35-5d71-8bca-5c33190073c1\"}"
+    },
+    {
+      "event_id": "v3-complete-2026-11-16-psa.ex.cable_chest_fly",
+      "action": "edit_set",
+      "recorded_at": "2026-11-16T18:13:40+08:00",
+      "payload_json": "{\"completion_state\":\"completed\",\"ended_at\":\"2026-11-16T18:13:40+08:00\",\"load_unit\":\"level\",\"load_value\":4,\"pain_flag\":false,\"quality_status\":\"acceptable\",\"reps\":12,\"rir\":2,\"set_type\":\"work\",\"started_at\":\"2026-11-16T18:13:00+08:00\"}"
+    },
+    {
+      "event_id": "v3-end-2026-11-16",
+      "action": "update_session",
+      "recorded_at": "2026-11-16T18:25:00+08:00",
+      "payload_json": "{\"duration_protocol\":null,\"duration_seconds\":null,\"ended_at\":\"2026-11-16T18:25:00+08:00\",\"feedback\":{},\"session_rpe\":null,\"session_rpe_collected_at\":null,\"session_rpe_scale\":null,\"session_status\":\"completed\"}"
+    },
+    {
+      "event_id": "v3-session-2026-11-21",
+      "action": "start_session",
+      "recorded_at": "2026-11-21T18:00:00+08:00",
+      "payload_json": "{\"client_plan_slots\":null,\"name\":\"v3 合成实际训练\",\"populate_template\":true,\"session_goals\":{\"muscle_target_ids\":[\"muscle.pectoralis_major\"]},\"session_id\":\"a031abe6-81d8-5ea6-8d4e-e39d116d85e1\",\"started_at\":\"2026-11-21T18:00:00+08:00\",\"template_id\":null,\"template_version\":null}"
+    },
+    {
+      "event_id": "v3-action-2026-11-21-psa.ex.barbell_bench_press",
+      "action": "add_exercise",
+      "recorded_at": "2026-11-21T18:00:00+08:00",
+      "payload_json": "{\"condition\":{\"comparability_status\":\"user_confirmed\",\"condition_key\":\"f7d860c756a5c06e76e95366a179ab9e571110883fee5b0ddcc2dd5e28049910\",\"definition_version\":1,\"equipment_instance_id\":\"synthetic-judgment-barbell\",\"equipment_type\":\"barbell\",\"exercise_id\":\"psa.ex.barbell_bench_press\",\"load_basis\":\"external_total_kg\",\"load_basis_confirmed\":true,\"measurement_mode\":\"repetitions\",\"missing_comparability_fields\":[],\"reference_protocol\":{\"effort_protocol\":\"self_reported_RIR\",\"protocol_id\":\"standard\",\"reference_policy_id\":\"first_work_set\",\"rest_protocol\":null,\"tempo\":\"controlled\",\"version\":\"1\"},\"repetition_semantics\":\"simultaneous\",\"rom_protocol\":\"full\",\"settings\":{\"bench_angle\":0,\"grip\":\"overhand\"},\"settings_confirmed\":true,\"side\":\"both\",\"user_id\":\"local\"},\"definition_version\":null,\"exercise_id\":\"psa.ex.barbell_bench_press\",\"populate_sets\":false,\"position\":null,\"replaced_from_exercise_id\":null,\"replacement_reason\":null,\"session_id\":7,\"targets\":{\"muscle_target_ids\":[\"muscle.pectoralis_major\"],\"outcome_selections\":[{\"domain_evidence_status\":\"not_yet_supported\",\"domain_id\":\"local_muscular_endurance\",\"effective_from\":\"2026-10-01T00:00:00+08:00\",\"effective_to\":null,\"numeric_advice_scope\":null,\"priority\":1,\"registry_version\":\"outcome-domain-registry-1.0.0\",\"revision\":\"1\",\"target_source\":\"user_explicit\"}],\"sets\":[{\"load_basis\":\"external_total_kg\",\"load_unit\":\"kg\",\"load_value\":60.0,\"reps_max\":12,\"reps_min\":8}]}}"
+    },
+    {
+      "event_id": "v3-draft-2026-11-21-psa.ex.barbell_bench_press",
+      "action": "add_set",
+      "recorded_at": "2026-11-21T18:02:00+08:00",
+      "payload_json": "{\"actual\":{\"completion_state\":\"draft\",\"reference_set\":true,\"set_type\":\"work\"},\"allow_completed_session\":false,\"planned\":{},\"session_exercise_id\":\"836d02f4-defb-54b7-a00c-11069b0ad873\"}"
+    },
+    {
+      "event_id": "1c5ad96e220672de564f3e9fc7ca5e16edcf25ffb92de726bd62c314b63ec8f0",
+      "action": "close_session_pretraining_review",
+      "recorded_at": "2026-11-21T18:03:40+08:00",
+      "payload_json": "{\"event_id\":\"v3-complete-2026-11-21-psa.ex.barbell_bench_press\"}"
+    },
+    {
+      "event_id": "v3-complete-2026-11-21-psa.ex.barbell_bench_press",
+      "action": "edit_set",
+      "recorded_at": "2026-11-21T18:03:40+08:00",
+      "payload_json": "{\"completion_state\":\"completed\",\"ended_at\":\"2026-11-21T18:03:40+08:00\",\"load_unit\":\"kg\",\"load_value\":60,\"pain_flag\":false,\"quality_status\":\"acceptable\",\"reps\":10,\"rir\":2,\"set_type\":\"work\",\"started_at\":\"2026-11-21T18:03:00+08:00\"}"
+    },
+    {
+      "event_id": "v3-action-2026-11-21-psa.ex.dumbbell_incline_press",
+      "action": "add_exercise",
+      "recorded_at": "2026-11-21T18:03:40+08:00",
+      "payload_json": "{\"condition\":{\"comparability_status\":\"user_confirmed\",\"condition_key\":\"c2c3f3ad1f66311aac85057c304f58fffaada68bf3b0b63b00f27b24545b8cb0\",\"definition_version\":1,\"equipment_instance_id\":\"synthetic-judgment-dumbbell\",\"equipment_type\":\"dumbbell\",\"exercise_id\":\"psa.ex.dumbbell_incline_press\",\"load_basis\":\"per_dumbbell_kg\",\"load_basis_confirmed\":true,\"measurement_mode\":\"repetitions\",\"missing_comparability_fields\":[],\"reference_protocol\":{\"effort_protocol\":\"self_reported_RIR\",\"protocol_id\":\"standard\",\"reference_policy_id\":\"first_work_set\",\"rest_protocol\":null,\"tempo\":\"controlled\",\"version\":\"1\"},\"repetition_semantics\":\"simultaneous\",\"rom_protocol\":\"full\",\"settings\":{\"bench_angle\":30,\"grip\":\"neutral\"},\"settings_confirmed\":true,\"side\":\"both\",\"user_id\":\"local\"},\"definition_version\":null,\"exercise_id\":\"psa.ex.dumbbell_incline_press\",\"populate_sets\":false,\"position\":null,\"replaced_from_exercise_id\":null,\"replacement_reason\":null,\"session_id\":7,\"targets\":{\"muscle_target_ids\":[\"muscle.pectoralis_major\"],\"outcome_selections\":[{\"domain_evidence_status\":\"not_yet_supported\",\"domain_id\":\"local_muscular_endurance\",\"effective_from\":\"2026-10-01T00:00:00+08:00\",\"effective_to\":null,\"numeric_advice_scope\":null,\"registry_version\":\"outcome-domain-registry-1.0.0\",\"revision\":\"1\",\"target_source\":\"user_explicit\"}],\"sets\":[{\"load_basis\":\"per_dumbbell_kg\",\"load_unit\":\"kg\",\"load_value\":20.0,\"reps_max\":12,\"reps_min\":8}]}}"
+    },
+    {
+      "event_id": "v3-draft-2026-11-21-psa.ex.dumbbell_incline_press",
+      "action": "add_set",
+      "recorded_at": "2026-11-21T18:07:00+08:00",
+      "payload_json": "{\"actual\":{\"completion_state\":\"draft\",\"set_type\":\"work\"},\"allow_completed_session\":false,\"planned\":{},\"session_exercise_id\":\"33333b87-8043-59da-8f25-4df6077ded33\"}"
+    },
+    {
+      "event_id": "v3-complete-2026-11-21-psa.ex.dumbbell_incline_press",
+      "action": "edit_set",
+      "recorded_at": "2026-11-21T18:08:40+08:00",
+      "payload_json": "{\"completion_state\":\"completed\",\"ended_at\":\"2026-11-21T18:08:40+08:00\",\"load_unit\":\"kg\",\"load_value\":20,\"pain_flag\":false,\"quality_status\":\"acceptable\",\"reps\":10,\"rir\":2,\"set_type\":\"work\",\"started_at\":\"2026-11-21T18:08:00+08:00\"}"
+    },
+    {
+      "event_id": "v3-action-2026-11-21-psa.ex.cable_chest_fly",
+      "action": "add_exercise",
+      "recorded_at": "2026-11-21T18:08:40+08:00",
+      "payload_json": "{\"condition\":{\"comparability_status\":\"user_confirmed\",\"condition_key\":\"10be9b159033adfbaf6feed2e321971feb3b36d1a966745b90b435c021e81ad8\",\"definition_version\":1,\"equipment_instance_id\":\"synthetic-judgment-cables\",\"equipment_type\":\"cable\",\"exercise_id\":\"psa.ex.cable_chest_fly\",\"load_basis\":\"machine_setting\",\"load_basis_confirmed\":true,\"measurement_mode\":\"repetitions\",\"missing_comparability_fields\":[],\"reference_protocol\":{\"effort_protocol\":\"self_reported_RIR\",\"protocol_id\":\"standard\",\"reference_policy_id\":\"first_work_set\",\"rest_protocol\":null,\"tempo\":\"controlled\",\"version\":\"1\"},\"repetition_semantics\":\"simultaneous\",\"rom_protocol\":\"full\",\"settings\":{\"bench_angle\":0,\"grip\":\"neutral\"},\"settings_confirmed\":true,\"side\":\"both\",\"user_id\":\"local\"},\"definition_version\":null,\"exercise_id\":\"psa.ex.cable_chest_fly\",\"populate_sets\":false,\"position\":null,\"replaced_from_exercise_id\":null,\"replacement_reason\":null,\"session_id\":7,\"targets\":{\"muscle_target_ids\":[\"muscle.pectoralis_major\"],\"outcome_selections\":[{\"domain_evidence_status\":\"not_yet_supported\",\"domain_id\":\"local_muscular_endurance\",\"effective_from\":\"2026-10-01T00:00:00+08:00\",\"effective_to\":null,\"numeric_advice_scope\":null,\"registry_version\":\"outcome-domain-registry-1.0.0\",\"revision\":\"1\",\"target_source\":\"user_explicit\"}],\"sets\":[{\"load_basis\":\"machine_setting\",\"load_unit\":\"level\",\"load_value\":4.0,\"reps_max\":12,\"reps_min\":8}]}}"
+    },
+    {
+      "event_id": "v3-draft-2026-11-21-psa.ex.cable_chest_fly",
+      "action": "add_set",
+      "recorded_at": "2026-11-21T18:12:00+08:00",
+      "payload_json": "{\"actual\":{\"completion_state\":\"draft\",\"set_type\":\"work\"},\"allow_completed_session\":false,\"planned\":{},\"session_exercise_id\":\"528046e8-2dd8-5670-a7be-e56364de51a1\"}"
+    },
+    {
+      "event_id": "v3-complete-2026-11-21-psa.ex.cable_chest_fly",
+      "action": "edit_set",
+      "recorded_at": "2026-11-21T18:13:40+08:00",
+      "payload_json": "{\"completion_state\":\"completed\",\"ended_at\":\"2026-11-21T18:13:40+08:00\",\"load_unit\":\"level\",\"load_value\":4,\"pain_flag\":false,\"quality_status\":\"acceptable\",\"reps\":12,\"rir\":2,\"set_type\":\"work\",\"started_at\":\"2026-11-21T18:13:00+08:00\"}"
+    },
+    {
+      "event_id": "v3-end-2026-11-21",
+      "action": "update_session",
+      "recorded_at": "2026-11-21T18:25:00+08:00",
+      "payload_json": "{\"duration_protocol\":null,\"duration_seconds\":null,\"ended_at\":\"2026-11-21T18:25:00+08:00\",\"feedback\":{},\"session_rpe\":null,\"session_rpe_collected_at\":null,\"session_rpe_scale\":null,\"session_status\":\"completed\"}"
+    },
+    {
+      "event_id": "v3-session-2026-11-25",
+      "action": "start_session",
+      "recorded_at": "2026-11-25T18:00:00+08:00",
+      "payload_json": "{\"client_plan_slots\":null,\"name\":\"v3 合成实际训练\",\"populate_template\":true,\"session_goals\":{\"muscle_target_ids\":[\"muscle.pectoralis_major\"]},\"session_id\":\"73b93bdf-b182-5984-9b2e-a3d73d189c5d\",\"started_at\":\"2026-11-25T18:00:00+08:00\",\"template_id\":null,\"template_version\":null}"
+    },
+    {
+      "event_id": "v3-action-2026-11-25-psa.ex.barbell_bench_press",
+      "action": "add_exercise",
+      "recorded_at": "2026-11-25T18:00:00+08:00",
+      "payload_json": "{\"condition\":{\"comparability_status\":\"user_confirmed\",\"condition_key\":\"f7d860c756a5c06e76e95366a179ab9e571110883fee5b0ddcc2dd5e28049910\",\"definition_version\":1,\"equipment_instance_id\":\"synthetic-judgment-barbell\",\"equipment_type\":\"barbell\",\"exercise_id\":\"psa.ex.barbell_bench_press\",\"load_basis\":\"external_total_kg\",\"load_basis_confirmed\":true,\"measurement_mode\":\"repetitions\",\"missing_comparability_fields\":[],\"reference_protocol\":{\"effort_protocol\":\"self_reported_RIR\",\"protocol_id\":\"standard\",\"reference_policy_id\":\"first_work_set\",\"rest_protocol\":null,\"tempo\":\"controlled\",\"version\":\"1\"},\"repetition_semantics\":\"simultaneous\",\"rom_protocol\":\"full\",\"settings\":{\"bench_angle\":0,\"grip\":\"overhand\"},\"settings_confirmed\":true,\"side\":\"both\",\"user_id\":\"local\"},\"definition_version\":null,\"exercise_id\":\"psa.ex.barbell_bench_press\",\"populate_sets\":false,\"position\":null,\"replaced_from_exercise_id\":null,\"replacement_reason\":null,\"session_id\":8,\"targets\":{\"muscle_target_ids\":[\"muscle.pectoralis_major\"],\"outcome_selections\":[{\"domain_evidence_status\":\"not_yet_supported\",\"domain_id\":\"local_muscular_endurance\",\"effective_from\":\"2026-10-01T00:00:00+08:00\",\"effective_to\":null,\"numeric_advice_scope\":null,\"priority\":1,\"registry_version\":\"outcome-domain-registry-1.0.0\",\"revision\":\"1\",\"target_source\":\"user_explicit\"}],\"sets\":[{\"load_basis\":\"external_total_kg\",\"load_unit\":\"kg\",\"load_value\":60.0,\"reps_max\":12,\"reps_min\":8}]}}"
+    },
+    {
+      "event_id": "v3-draft-2026-11-25-psa.ex.barbell_bench_press",
+      "action": "add_set",
+      "recorded_at": "2026-11-25T18:02:00+08:00",
+      "payload_json": "{\"actual\":{\"completion_state\":\"draft\",\"reference_set\":true,\"set_type\":\"work\"},\"allow_completed_session\":false,\"planned\":{},\"session_exercise_id\":\"6f5b8617-6af6-50e6-9e40-01448f96e44a\"}"
+    },
+    {
+      "event_id": "07c0e88a1a751fb43ee5a2eb56e4da3678f33138d6b73ce15463e536c44d66a4",
+      "action": "close_session_pretraining_review",
+      "recorded_at": "2026-11-25T18:03:40+08:00",
+      "payload_json": "{\"event_id\":\"v3-complete-2026-11-25-psa.ex.barbell_bench_press\"}"
+    },
+    {
+      "event_id": "v3-complete-2026-11-25-psa.ex.barbell_bench_press",
+      "action": "edit_set",
+      "recorded_at": "2026-11-25T18:03:40+08:00",
+      "payload_json": "{\"completion_state\":\"completed\",\"ended_at\":\"2026-11-25T18:03:40+08:00\",\"load_unit\":\"kg\",\"load_value\":60,\"pain_flag\":false,\"quality_status\":\"acceptable\",\"reps\":8,\"rir\":2,\"set_type\":\"work\",\"started_at\":\"2026-11-25T18:03:00+08:00\"}"
+    },
+    {
+      "event_id": "v3-action-2026-11-25-psa.ex.dumbbell_incline_press",
+      "action": "add_exercise",
+      "recorded_at": "2026-11-25T18:03:40+08:00",
+      "payload_json": "{\"condition\":{\"comparability_status\":\"user_confirmed\",\"condition_key\":\"c2c3f3ad1f66311aac85057c304f58fffaada68bf3b0b63b00f27b24545b8cb0\",\"definition_version\":1,\"equipment_instance_id\":\"synthetic-judgment-dumbbell\",\"equipment_type\":\"dumbbell\",\"exercise_id\":\"psa.ex.dumbbell_incline_press\",\"load_basis\":\"per_dumbbell_kg\",\"load_basis_confirmed\":true,\"measurement_mode\":\"repetitions\",\"missing_comparability_fields\":[],\"reference_protocol\":{\"effort_protocol\":\"self_reported_RIR\",\"protocol_id\":\"standard\",\"reference_policy_id\":\"first_work_set\",\"rest_protocol\":null,\"tempo\":\"controlled\",\"version\":\"1\"},\"repetition_semantics\":\"simultaneous\",\"rom_protocol\":\"full\",\"settings\":{\"bench_angle\":30,\"grip\":\"neutral\"},\"settings_confirmed\":true,\"side\":\"both\",\"user_id\":\"local\"},\"definition_version\":null,\"exercise_id\":\"psa.ex.dumbbell_incline_press\",\"populate_sets\":false,\"position\":null,\"replaced_from_exercise_id\":null,\"replacement_reason\":null,\"session_id\":8,\"targets\":{\"muscle_target_ids\":[\"muscle.pectoralis_major\"],\"outcome_selections\":[{\"domain_evidence_status\":\"not_yet_supported\",\"domain_id\":\"local_muscular_endurance\",\"effective_from\":\"2026-10-01T00:00:00+08:00\",\"effective_to\":null,\"numeric_advice_scope\":null,\"registry_version\":\"outcome-domain-registry-1.0.0\",\"revision\":\"1\",\"target_source\":\"user_explicit\"}],\"sets\":[{\"load_basis\":\"per_dumbbell_kg\",\"load_unit\":\"kg\",\"load_value\":20.0,\"reps_max\":12,\"reps_min\":8}]}}"
+    },
+    {
+      "event_id": "v3-draft-2026-11-25-psa.ex.dumbbell_incline_press",
+      "action": "add_set",
+      "recorded_at": "2026-11-25T18:07:00+08:00",
+      "payload_json": "{\"actual\":{\"completion_state\":\"draft\",\"set_type\":\"work\"},\"allow_completed_session\":false,\"planned\":{},\"session_exercise_id\":\"3937f015-6ad2-5a73-8861-588ec06d0558\"}"
+    },
+    {
+      "event_id": "v3-complete-2026-11-25-psa.ex.dumbbell_incline_press",
+      "action": "edit_set",
+      "recorded_at": "2026-11-25T18:08:40+08:00",
+      "payload_json": "{\"completion_state\":\"completed\",\"ended_at\":\"2026-11-25T18:08:40+08:00\",\"load_unit\":\"kg\",\"load_value\":20,\"pain_flag\":false,\"quality_status\":\"acceptable\",\"reps\":8,\"rir\":2,\"set_type\":\"work\",\"started_at\":\"2026-11-25T18:08:00+08:00\"}"
+    },
+    {
+      "event_id": "v3-action-2026-11-25-psa.ex.cable_chest_fly",
+      "action": "add_exercise",
+      "recorded_at": "2026-11-25T18:08:40+08:00",
+      "payload_json": "{\"condition\":{\"comparability_status\":\"user_confirmed\",\"condition_key\":\"10be9b159033adfbaf6feed2e321971feb3b36d1a966745b90b435c021e81ad8\",\"definition_version\":1,\"equipment_instance_id\":\"synthetic-judgment-cables\",\"equipment_type\":\"cable\",\"exercise_id\":\"psa.ex.cable_chest_fly\",\"load_basis\":\"machine_setting\",\"load_basis_confirmed\":true,\"measurement_mode\":\"repetitions\",\"missing_comparability_fields\":[],\"reference_protocol\":{\"effort_protocol\":\"self_reported_RIR\",\"protocol_id\":\"standard\",\"reference_policy_id\":\"first_work_set\",\"rest_protocol\":null,\"tempo\":\"controlled\",\"version\":\"1\"},\"repetition_semantics\":\"simultaneous\",\"rom_protocol\":\"full\",\"settings\":{\"bench_angle\":0,\"grip\":\"neutral\"},\"settings_confirmed\":true,\"side\":\"both\",\"user_id\":\"local\"},\"definition_version\":null,\"exercise_id\":\"psa.ex.cable_chest_fly\",\"populate_sets\":false,\"position\":null,\"replaced_from_exercise_id\":null,\"replacement_reason\":null,\"session_id\":8,\"targets\":{\"muscle_target_ids\":[\"muscle.pectoralis_major\"],\"outcome_selections\":[{\"domain_evidence_status\":\"not_yet_supported\",\"domain_id\":\"local_muscular_endurance\",\"effective_from\":\"2026-10-01T00:00:00+08:00\",\"effective_to\":null,\"numeric_advice_scope\":null,\"registry_version\":\"outcome-domain-registry-1.0.0\",\"revision\":\"1\",\"target_source\":\"user_explicit\"}],\"sets\":[{\"load_basis\":\"machine_setting\",\"load_unit\":\"level\",\"load_value\":4.0,\"reps_max\":12,\"reps_min\":8}]}}"
+    },
+    {
+      "event_id": "v3-draft-2026-11-25-psa.ex.cable_chest_fly",
+      "action": "add_set",
+      "recorded_at": "2026-11-25T18:12:00+08:00",
+      "payload_json": "{\"actual\":{\"completion_state\":\"draft\",\"set_type\":\"work\"},\"allow_completed_session\":false,\"planned\":{},\"session_exercise_id\":\"f05e0033-ed3c-5eb9-b01f-af948b8707ca\"}"
+    },
+    {
+      "event_id": "v3-complete-2026-11-25-psa.ex.cable_chest_fly",
+      "action": "edit_set",
+      "recorded_at": "2026-11-25T18:13:40+08:00",
+      "payload_json": "{\"completion_state\":\"completed\",\"ended_at\":\"2026-11-25T18:13:40+08:00\",\"load_unit\":\"level\",\"load_value\":4,\"pain_flag\":false,\"quality_status\":\"acceptable\",\"reps\":12,\"rir\":2,\"set_type\":\"work\",\"started_at\":\"2026-11-25T18:13:00+08:00\"}"
+    },
+    {
+      "event_id": "v3-end-2026-11-25",
+      "action": "update_session",
+      "recorded_at": "2026-11-25T18:25:00+08:00",
+      "payload_json": "{\"duration_protocol\":null,\"duration_seconds\":null,\"ended_at\":\"2026-11-25T18:25:00+08:00\",\"feedback\":{},\"session_rpe\":null,\"session_rpe_collected_at\":null,\"session_rpe_scale\":null,\"session_status\":\"completed\"}"
+    }
+  ]
+}

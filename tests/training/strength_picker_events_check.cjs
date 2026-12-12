@@ -6,7 +6,7 @@ const { readFileSync } = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const test = require('node:test');
-const source = readFileSync(path.join(__dirname,
+const source = readFileSync(process.env.HEALTHZIP_COMPONENT_SOURCE || path.join(__dirname,
   '../../src/healthzip/ui/strength_component/workbench.js'), 'utf8');
 
 function exercise(id, catalogId, setId) {
@@ -52,12 +52,12 @@ function harness() {
       args: { snapshot, receipt } } });
     while (microtasks.length) microtasks.shift()();
   }
-  function click(action, id) {
-    const target = { dataset: { action, id }, disabled: false };
+  function click(action, id, extra = {}) {
+    const target = { dataset: { action, id, ...extra }, disabled: false };
     appEvents.click({ target: { closest: () => target } });
   }
-  function input(field, value) {
-    appEvents.input({ target: { dataset: { set: 'original-set', field }, value } });
+  function input(field, value, set = 'original-set') {
+    appEvents.input({ target: { dataset: { set, field }, value } });
   }
   const state = () => JSON.parse(storage.get('healthzip.strength.v1:synthetic-picker'));
   const commands = () => messages.filter(m => m.type === 'streamlit:setComponentValue').map(m => m.value);
@@ -187,4 +187,168 @@ test('failed addition stays in picker, accepts retry and makes repeated action e
   h.acknowledge('add_exercises', { added_instance_ids: ['repeated-instance'] });
   assert.equal(h.state().view, 'workbench');
   assert.equal(h.state().expanded, 'repeated-instance'); assertDraft(h);
+});
+
+// Treat the server order, typed rows and real session/revision as inputs.
+// No expected identity comes from the button or the recommendation.
+function planned(order, observed, position = 1) {
+  const h = harness();
+  h.snapshot.session.exercises = order.map(([id, name, rows]) => {
+    const item = exercise(id, name, null);
+    item.condition = {equipment_instance_id: '设备-' + id, load_basis: 'external_total_kg'};
+    item.sets = rows.map(([set_uuid, changes = {}], index) => ({
+      set_uuid, session_exercise_id: id, revision: 1, set_number: index + 1,
+      set_type: 'work', completion_state: 'draft', planned: {load_value: 20, load_unit:'kg'},
+      ...changes,
+    }));
+    return item;
+  });
+  h.snapshot.session.template_id = 'template';
+  h.snapshot.session_review = {status:'ready', plan_revision:'plan-1',
+    review:{today_reading: {instance_id: observed, set_position: position, headline: '训练记录'},
+      actions: h.snapshot.session.exercises.map((inst, i) => ({
+        instance_id: inst.id, position:i, exercise_name:inst.exercise.name, original_plan:[],
+        recent_reading:{focus_position:1, records:[{position:1}]}
+      }))}};
+  h.render();
+  return h;
+}
+
+function recordEntry(h, instance, set, text) {
+  const entry = h.html().match(/<button [^>]*data-action="record-next"[^>]*>[^<]+<\/button>/)?.[0];
+  assert.ok(entry, 'missing recording button');
+  assert.ok(entry.includes('data-id="' + instance + '"'), entry);
+  assert.ok(entry.includes('data-set-id="' + set + '"'), entry);
+  assert.match(entry, text);
+  const accessibleName = entry.match(/aria-label="([^"]+)"/)?.[1];
+  if (accessibleName) assert.equal(accessibleName, entry.split('>')[1].split('<')[0]);
+}
+
+test('observation follows incline in either plan order, recording follows the first input item', () => {
+  const incline = ['i', '上斜', [['inc']]], bench = ['b','平板',[['flat']]], fly = ['f','夹胸',[['fly']]];
+  for (const items of [[bench,fly,incline],[fly,incline,bench],[incline,bench,fly]]) {
+    const h = planned(items, 'i');
+    const [first, label, [[id]]] = items[0];
+    recordEntry(h, first, id, new RegExp('记录' + label + '第 1 组'));
+    if (first !== 'i') assert.match(h.html(), new RegExp('查看上斜 · 计划第 ' + (items.indexOf(incline)+1) + ' 项'));
+    else assert.doesNotMatch(h.html(), /查看上斜 · 计划第/);
+    h.click('recent-sets', 'i');
+    assert.match(h.html(), /data-testid="recent-originals" data-instance-id="i"/);
+    h.click('history-back');
+    recordEntry(h, first, id, /第 1 组/);
+    assert.equal(h.commands().length, 0);
+  }
+});
+
+test('work-position history does not skip earlier work or warmup rows', () => {
+  const h = planned([['bench','推举',[['a'], ['b'], ['c']]]], 'bench', 2);
+  recordEntry(h, 'bench', 'a', /记录推举第 1 组/);
+  assert.match(h.html(), /查看推举[^<]*第 2 个工作组/);
+  const withWarmup = planned([['press','推举', [['warm', {set_type:'warmup'}], ['work1'], ['work2']]]], 'press', 2);
+  recordEntry(withWarmup, 'press', 'warm', /热身/);
+  withWarmup.snapshot.session.exercises[0].sets[0].completion_state = 'completed';
+  withWarmup.snapshot.session_review.status = 'locked';
+  withWarmup.render();
+  recordEntry(withWarmup, 'press', 'work1', /第 1 个工作组/);
+  assert.doesNotMatch(withWarmup.html(), /data-action="refresh-advice"/);
+});
+
+test('the first in-progress, local or saved draft takes priority over an untouched earlier row', () => {
+  for (const fields of [{completion_state:'in_progress'}, {reps:5}, {load_value:0}]) {
+    const h = planned([['a','划船',[['a1']]], ['b','下拉',[['b1', fields]]]], 'a');
+    recordEntry(h, 'b', 'b1', /下拉/);
+  }
+  const h = planned([['a','划船',[['a1']]], ['b','下拉',[['b1']]], ['c','弯举',[['c1']]]], 'b');
+  h.input('reps', '9', 'c1');
+  h.render();
+  h.click('recent-sets', 'b');
+  h.click('history-back');
+  recordEntry(h,'c','c1',/弯举/);
+  assert.deepEqual(h.state().drafts['session-1:c1'].values, {reps:'9'});
+  h.snapshot.session.exercises[2].sets[0].completion_state = 'skipped';
+  h.render();
+  recordEntry(h,'a','a1',/划船/);
+  assert.equal(h.commands().length, 0);
+});
+
+test('deleted/replaced actions and terminal sets are never recording targets', () => {
+  const h = planned([['old','旧动作',[['old1']]],['x','已删',[['deleted']]],['a','划船',[
+    ['a1',{completion_state:'skipped'}],['a2',{completion_state:'completed'}],['a3',{completion_state:'aborted'}],
+    ['a4',{deleted_at:'2026-11-20'}],['a5']]]], 'old');
+  const [old, removed, live] = h.snapshot.session.exercises;
+  old.replaced_by_instance_id = live.id;
+  removed.deleted_at = '2026-11-20';
+  h.render();
+  recordEntry(h,'a','a5',/划船/);
+  live.sets.at(-1).completion_state = 'completed';
+  h.render();
+  assert.doesNotMatch(h.html(), /data-action="record-next"/);
+  h.snapshot.session.session_status = 'completed';
+  live.sets.at(-1).completion_state = 'draft';
+  h.render();
+  assert.doesNotMatch(h.html(), /data-action="record-next"/);
+});
+
+test('manual selection resolves the exact same-name instance but keeps a plan-order way back', () => {
+  const h = planned([['A','卧推',[['A1']]], ['B','卧推',[['B1']]]], 'B');
+  recordEntry(h,'A','A1',/第 1 项/);
+  h.click('toggle-card', 'B'); // collapse, then intentionally reopen
+  h.click('toggle-card', 'B');
+  recordEntry(h,'B','B1',/第 2 项/);
+  assert.match(h.html(), /data-action="record-plan"[^>]*data-set-id="A1"/);
+  assert.match(h.html(), /设备-A/);
+  assert.match(h.html(), /设备-B/);
+  h.snapshot.session_review.plan_revision = 'different-plan';
+  h.render();
+  recordEntry(h,'A','A1',/第 1 项/);
+  assert.equal(h.commands().length, 0);
+});
+
+test('unplanned empty draft has no implied category or unit, new draft is explicit and separate', () => {
+  const h = planned([['e','器械推举',[]],['a','肩推',[['a1',{planned:{},load_unit:null}]]]],'e');
+  recordEntry(h,'a','a1',/肩推/);
+  assert.match(h.html(), /单位待确认/);
+  assert.doesNotMatch(h.html(), /data-new-draft="true"/);
+  h.snapshot.session.exercises.pop();
+  h.render();
+  assert.match(h.html(), /新建[^<]*草稿/);
+  assert.doesNotMatch(h.html(), /data-action="record-next"/);
+  h.click('record-next', 'e', {newDraft:'true'});
+  assert.equal(h.commands().length, 0);
+});
+
+test('machine levels read as settings in the plan and history, actual unit awaits confirmation', () => {
+  const h = planned([['a','划船',[['a1',{planned:{load_value:4, load_unit:'level'}}]]]], 'a');
+  h.snapshot.session.exercises[0].condition.load_basis = 'machine_setting';
+  const action = h.snapshot.session_review.review.actions[0];
+  action.original_plan = [{target: {load_value:4, load_unit:'level', reps_min:8, reps_max:12}}];
+  action.history = {latest_session:{occurred_at:'2026-11-15T12:00:00+08:00'},
+    records: [{reps:9, load_value:4, load_unit:'level', set_number:1}]};
+  h.render();
+  assert.match(h.html(), /本组计划：第 4 档/);
+  assert.match(h.html(), /第 4 档 × 8–12 次/);
+  assert.match(h.html(), /第 4 档 × 9 次/);
+  assert.doesNotMatch(h.html(), /4 (level|kg)/);
+  assert.match(h.html(), /实际单位待确认/);
+  assert.doesNotMatch(h.html(), /value="level" selected/);
+  assert.equal(h.commands().length, 0);
+});
+
+test('live explanation distinguishes the planned start from the observation; selected rows are respected', () => {
+  const h = planned([['a','划船',[['a1']]], ['b','下拉',[['b1']]], ['c','弯举',[['c1']]]], 'c');
+  h.snapshot.session_review.review.today_reading.reason = '弯举最近一次回落。';
+  h.snapshot.session_review.review.today_reading.reassess = '恢复原水平时重新判断。';
+  h.render();
+  assert.match(h.html(), /按计划先记录划船第 1 组。轮到弯举时再核对/);
+  const visible = h.html().split('<details class="review-reasons">')[0];
+  assert.match(visible, /按计划先记录划船/);
+  assert.match(visible, /恢复原水平时重新判断/);
+  h.click('toggle-card', 'b');
+  h.click('toggle-card', 'b');
+  assert.match(h.html(), /当前记录入口指向下拉第 1 组/);
+  assert.doesNotMatch(h.html(), /按计划先记录划船/);
+  h.snapshot.session_review.review.actions[2].local_applicability = {status:'restricted',limitations:['pain']};
+  h.render();
+  assert.doesNotMatch(h.html(), /按计划先记录|轮到弯举/);
+  assert.equal(h.commands().length, 0);
 });

@@ -1,6 +1,7 @@
 """Real local Streamlit + Chromium. Only the clock and in-process transport are fixtures."""
 
 import argparse
+import gzip
 import json
 import os
 from contextlib import chdir, closing
@@ -41,7 +42,9 @@ def controlled(_endpoint, _config, body, timeout):
     reply = _checked(body)
     Path('returned').touch()
     return reply
-health_explanation.muscle_judgment_request = lambda: _runtime(controlled)
+if not hasattr(health_explanation, "_fixture_runtime"):
+    health_explanation._fixture_runtime = _runtime(controlled)
+health_explanation.muscle_judgment_request = lambda: health_explanation._fixture_runtime
 if hasattr(session_review, "explain_live_review") and not hasattr(session_review, "_original_explanation"):
     session_review._original_explanation = session_review.explain_live_review
 def traced(*args, **kwargs):
@@ -55,7 +58,7 @@ if hasattr(session_review, "_original_explanation"):
     return script
 
 
-def exercise(root, browser, destination, *, first_work, baseline=False):
+def exercise(root, browser, destination, *, first_work, baseline=False, handoff=False):
     destination.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory() as temp, chdir(temp):
         folder = Path(temp)
@@ -111,7 +114,14 @@ def exercise(root, browser, destination, *, first_work, baseline=False):
                           "pending": [picture(check, "pending", width) for width in (390, 1440)]}
                 assert original["today_reading"]["action"] in check.testid("session-review").inner_text()
                 assert not check.action("apply-review-option").count()
-                uid = check.action("record-next").first.get_attribute("data-set-id")
+                uid = session["exercises"][0]["sets"][0]["set_uuid"]
+                selected = check.action("record-next").first.get_attribute("data-set-id")
+                result["first_in_plan"] = uid
+                result["first_button"] = selected
+                if handoff:
+                    uid = selected
+                else:
+                    assert selected == uid
                 check.click("record-next")
                 check.wait(lambda: check.frame.evaluate("document.activeElement.dataset.set") == uid)
                 check.fill_row(uid, load="16", quantity="6", rir="2")
@@ -152,6 +162,32 @@ def exercise(root, browser, destination, *, first_work, baseline=False):
                 assert read_issues(db) == [original]
                 assert result["locked"] == first_work and not result["late_explanation_visible"]
                 assert not result["candidates"] and result["calls"] == ["in-memory"] and not errors
+
+                def receipts():
+                    with closing(Repository(db)) as connection:
+                        return [row[0] for row in connection.rows(
+                            "SELECT result_json FROM training_event WHERE action='issue_session_pretraining_review' ORDER BY rowid")]
+
+                if not first_work:
+                    # One real browser grant throughout, no change in data.
+                    # The in-memory transport counts attempts; no socket.
+                    (folder / "instant.txt").write_text("2026-12-02T17:01:00+08:00")
+                    check.click("refresh-advice")
+                    check.wait(lambda: len(receipts()) == 2, "second request receipt")
+                    check.wait(lambda: check.testid("muscle-judgment-priority").count() > 0 and
+                               check.action("refresh-advice").count() > 0, "post-refresh attachment")
+                    result["refreshed"] = picture(check, "refreshed", 390)
+                    result["refresh_calls"] = (folder / "attempts.txt").read_text().splitlines()
+                    latest = json.loads(receipts()[-1])
+                    result["refresh_id"] = latest.get("review_id")
+                    result["same_signed_facts"] = result["refresh_id"] == result["id"]
+                    if not handoff:
+                        assert result["same_signed_facts"] and result["refresh_calls"] == ["in-memory"]
+                        assert check.testid("muscle-judgment-priority").text_content() == result["attached"]
+                        assert check.row(uid).locator('[data-field="reps"]').input_value() == "6"
+                for index, raw in enumerate(receipts(), start=1):
+                    (destination / f"issue-{index}.json.gz").write_bytes(gzip.compress(raw.encode(), mtime=0))
+                assert not errors
                 return result
             except Exception:
                 page.screenshot(path=str(destination / "error.png"))
@@ -168,6 +204,7 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--chromium")
     parser.add_argument("--baseline", type=Path)
+    parser.add_argument("--handoff-baseline", type=Path)
     args = parser.parse_args()
     os.environ["NO_PROXY"] = os.environ["no_proxy"] = "127.0.0.1,localhost"
     out = args.output.resolve()
@@ -178,6 +215,9 @@ def main():
         if args.baseline:
             result["scenarios"]["before"] = exercise(args.baseline.resolve(), browser, out / "before",
                                                       first_work=False, baseline=True)
+        if args.handoff_baseline:
+            result["scenarios"]["before418"] = exercise(args.handoff_baseline.resolve(), browser, out / "before418",
+                                                         first_work=False, handoff=True)
         for name in ("attached", "locked"):
             result["scenarios"][name] = exercise(root, browser, out / name, first_work=name == "locked")
             (out / "receipt.json").write_text(json.dumps(result, ensure_ascii=False, indent=2))
