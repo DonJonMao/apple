@@ -1,0 +1,66 @@
+{
+  "version": "monthly-generation-time-requirement-change-1",
+  "recorded_at": "2026-12-12T01:50:11.115711+00:00",
+  "identity": "explicit_user_requirement_revision_not_performance_improvement",
+  "user_instruction": "月报生成无所谓时间，去掉这个限制。你只需要生成好再给用户就行了，不用生成那么快",
+  "github_instruction": "结束后就推送到github",
+  "scope": {
+    "monthly_cold_generation_seconds_limit": null,
+    "monthly_hot_generation_seconds_limit": null,
+    "historical_limits_removed_from_current_acceptance_seconds": {
+      "cold": 15,
+      "hot": 3
+    },
+    "complete_report_quality_citations_body_analysis_followup_and_exports_required": true,
+    "reopen_reading_requirements_retained": true,
+    "real_model_call_authorization_unchanged": true,
+    "bounded_model_report_120_seconds_and_one_repair_unchanged": true
+  },
+  "previous_performance_assessment_status": "failed_current_formal09_target_cold27_349_personal_and_other_latency_passed_post_audit_passed",
+  "current_performance_assessment_status": "monthly_generation_time_requirement_removed_by_user_reading_and_integrity_checks_passed",
+  "historical_measurements_and_failed_results_rewritten": false,
+  "historical_target_scale_cold_seconds": 27.3492,
+  "product": {
+    "implementation_checkpoint": "e450528e733de942cd758253695b21d99b13d597",
+    "reviewed_documentation_head": "c9e99cb",
+    "source_changed_for_this_requirement_revision": false,
+    "generation_job_has_15_second_abort": false,
+    "pending_job_state": "pending_until_future_completes",
+    "queue_eviction_scope": "completed_futures_only",
+    "completion": "saved_report_available_for_reading_and_download",
+    "implementation_paths_checked": [
+      "src/healthzip/ui/health_explanation.py",
+      "src/healthzip/ui/report_jobs.py",
+      "src/healthzip/ui/review_page.py"
+    ]
+  },
+  "parallel_candidate": {
+    "branch": "perf/monthly-request-local-process",
+    "status": "integration_stopped_after_user_removed_speed_requirement",
+    "merged_into_stable_product": false,
+    "wip_preserved": true,
+    "complete_equivalence_concurrency_and_guard_review_passed": false,
+    "candidate_tests_are_not_product_acceptance": true
+  },
+  "existing_software_regression": {
+    "passed": 3833,
+    "evidence": "pytest-full-09/summary.json"
+  },
+  "new_pytest_or_benchmark_or_model_execution_for_revision": false,
+  "current_full_real_model_matrix_verified": false,
+  "extra_model_requests_made": 0,
+  "independent_readonly_review": {
+    "reviewer": "assistant_report_equivalence",
+    "result": "passed_no_blocker",
+    "scope": [
+      "requirement_scope",
+      "historical_results_retained",
+      "product_no_15s_abort",
+      "pending_queue_and_completed_delivery",
+      "unchanged_model_authorization",
+      "unmerged_candidate",
+      "full_model_matrix_unverified"
+    ],
+    "runtime_or_model_tests_executed": false
+  }
+}

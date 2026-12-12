@@ -5,8 +5,8 @@
   "files": [
     {
       "path": "README.md",
-      "bytes": 24449,
-      "sha256": "2bcdf74eaec039b862e26e1648a1cfa79b560dc0f512d0ceaf70841ef88d126a"
+      "bytes": 25414,
+      "sha256": "a5a4b8701cd7b562f9f7489142899b8f47b4c06eb4367626ae3cb891202fbd46"
     },
     {
       "path": "analytics-identities-sleep-01/export-receipt.json",
@@ -1380,8 +1380,8 @@
     },
     {
       "path": "delivery-assessment.json",
-      "bytes": 17316,
-      "sha256": "66c68865d2b9f7737e874c12fc03edd673c29bf456c2da5433568c3f4a59492b"
+      "bytes": 18542,
+      "sha256": "3d54f84b2ed0a4dc7410897b73ffc8b459b82d01431f4cce47d2de4ef1aae5ce"
     },
     {
       "path": "diagnostic-01/M01-1/receipt.json",
@@ -5779,6 +5779,11 @@
       "sha256": "d98eb2aa093c22b1739d408ba0d4d11622dac377180ab2e4c0d13d0feec31854"
     },
     {
+      "path": "generation-time-requirement-change-01.json",
+      "bytes": 2928,
+      "sha256": "38fc4ed0aaeac1440160d37916745e7c5ecdf9ed1abbdd860fe362deb37b145d"
+    },
+    {
       "path": "implementation-change-map-11da352.json",
       "bytes": 55681,
       "sha256": "e1e9af48500fcd00923c66581b5b98147e9cf25e87469b8cdd4c776f98f161a1"
@@ -8329,6 +8334,11 @@
       "sha256": "01193548b5d5649f3667e59e4e176b6c4858e2ef799140998e58e638c7a96596"
     },
     {
+      "path": "privacy-review-11.json",
+      "bytes": 1207,
+      "sha256": "38d7fbba0059ea10596ca58ebdeae9cef0b4f7b82e01e96377ba662917fb3902"
+    },
+    {
       "path": "probe-user-authorization-01.json",
       "bytes": 1434,
       "sha256": "0568a2ff2d3382956e1dd4e0ffd2ec5fa49ec4de0e61a4c3d5ef52f7260af526"
@@ -10674,6 +10684,11 @@
       "sha256": "88f2c08e26173e50eaef473d7d249bded09c8cb56833aafb992a37ec6fa769d5"
     },
     {
+      "path": "static-checks-11.json",
+      "bytes": 788,
+      "sha256": "5fc5018d30933c8c27f4f6f4f557e4d1d0afbe528f4a5a797acf6caa86e478cb"
+    },
+    {
       "path": "storage-window-review-01.json",
       "bytes": 5017,
       "sha256": "9d5236ea6627a1fe45bd1e2104f15b0c1e2bfef8c467b01d2226d2561ff0c8c1"
@@ -11364,7 +11379,7 @@
     },
     {
       "requirement": "personal_and_declared_target_scale_performance",
-      "reported_status": "failed_current_formal09_target_cold27_349_personal_and_other_latency_passed_post_audit_passed",
+      "reported_status": "monthly_generation_time_requirement_removed_by_user_reading_and_integrity_checks_passed",
       "evidence": [
         "candidate-worker-02/receipt.json",
         "candidate-worker-01/receipt.json",
@@ -11394,10 +11409,11 @@
         "performance-final09-target-scale-month/summary.json",
         "process-feasibility-01-optimization-review-01.md",
         "native-json-inspection-feasibility-01/type-probe-01-receipt.json",
-        "canonical-reference-feasibility-01/export-receipt.json"
+        "canonical-reference-feasibility-01/export-receipt.json",
+        "generation-time-requirement-change-01.json"
       ],
       "missing_evidence": [],
-      "note": "Current e450 product/source snapshot, execution e8ed documentation head. Formal browser09 completed186 interactions/186 full downloads/36 layout+reading checks. Personal month generation12.051700/1.292 and reopen.867/.651800; week generation8.009/1.257900 and reopen.865900/.625200 seconds, cold/hot30 nearest-rankp95. Target generation27.349200/.978500 and reopen.987700/.331400: target cold exceeds15s, all other budgets pass. Guarded backend zero model/network attempts, source and ledger stable. Full post-audit:8 rawDB x9tables,7fullKB x19source/11theorytables,1756auditprefix,copy+9,42readonlystable0write. Newly named typed-row method directly re-compares08; old05SHA encoding not reproduced and old8-table gap disclosed.93newIDs MD/ref matched,3distinct fullmultigraph traversals/canonicalSHA matched; remaining identical reading text inherits equality within same stable DB transaction. Runtime19.042 experiment remains unintegrated, not browser P95. Historical03/07/08 failures unchanged; full current model matrix still unverified. Later offline canonical-reference experiment01 passed52 compatibility cases and4kernel byte/hash equalities, but wholemulti/members got materially slower; implementation rejected, source unchanged. One current-sleep bytes observation slightly lower does not establish a general gain. Single-pass candidate remains unexecuted. No new model/report/DB calls."
+      "note": "Current e450 product/source snapshot, execution e8ed documentation head. Formal browser09 completed186 interactions/186 full downloads/36 layout+reading checks. Personal month generation12.051700/1.292 and reopen.867/.651800; week generation8.009/1.257900 and reopen.865900/.625200 seconds, cold/hot30 nearest-rankp95. Target generation27.349200/.978500 and reopen.987700/.331400: target cold exceeds15s, all other budgets pass. Guarded backend zero model/network attempts, source and ledger stable. Full post-audit:8 rawDB x9tables,7fullKB x19source/11theorytables,1756auditprefix,copy+9,42readonlystable0write. Newly named typed-row method directly re-compares08; old05SHA encoding not reproduced and old8-table gap disclosed.93newIDs MD/ref matched,3distinct fullmultigraph traversals/canonicalSHA matched; remaining identical reading text inherits equality within same stable DB transaction. Runtime19.042 experiment remains unintegrated, not browser P95. Historical03/07/08 failures unchanged; full current model matrix still unverified. Later offline canonical-reference experiment01 passed52 compatibility cases and4kernel byte/hash equalities, but wholemulti/members got materially slower; implementation rejected, source unchanged. One current-sleep bytes observation slightly lower does not establish a general gain. Single-pass candidate remains unexecuted. No new model/report/DB calls. Requirement revision 2026-12-12: the user explicitly removed monthly generation latency limits. Monthly cold15/hot3 seconds are no longer current release gates; existing measurements and historical failures remain unchanged. This is a removed requirement, not a newly passed speed measurement. Reading/reopen, complete-content, citations and frozen-export checks still apply. Unmerged request-local process work is paused and excluded from the product. Current complete real-model matrix remains unverified; no extra model calls are authorized by this change."
     },
     {
       "requirement": "pytest_ruff_and_frontend_checks",
@@ -11422,10 +11438,12 @@
         "passed-pytest-temp-cleanup-receipt-01.json",
         "static-checks-08.json",
         "static-checks-09.json",
-        "static-checks-10.json"
+        "static-checks-10.json",
+        "static-checks-11.json",
+        "privacy-review-11.json"
       ],
       "missing_evidence": [],
-      "note": "Current e450 full09:3833 collected/executed/finished exactly once, no missing/duplicate nodes, unchanged source. Product/tests/tools/app Ruff and source diff checks passed before code push. Frontend runtime evidence keeps prior source identity. static06 separately verifies all871 tracked full08 archive files plus6 generated metadata paths; its initial scope/count assumptions are recorded. Historical frozen-log whitespace failures remain in static04/05; no rewritten transcript or all-history lint pass claimed. Passed-fixture cleanup removed144 regenerable temp roots only;486 outer evidence files and failed batches were SHA-verified unchanged; not a new test execution. New experiment evidence static08 full staged check failed on five original patch/driver whitespace snapshots; supplementary check excluding only those five passed, original/export hashes retained. Latest Ruff src/tests/tools/app passed and snapshot still equals full09. Formal09 evidence-only incremental staged check09 passed with no exclusions; complete snapshot still equals full09, no repeated pytest or source changes. Historical static08 frozen-text failure preserved. Serialization experiment52 standalone cases passed, not added to3833pytest count; candidate slower and rejected, no source changes, incremental static10 passed without exclusions."
+      "note": "Current e450 full09:3833 collected/executed/finished exactly once, no missing/duplicate nodes, unchanged source. Product/tests/tools/app Ruff and source diff checks passed before code push. Frontend runtime evidence keeps prior source identity. static06 separately verifies all871 tracked full08 archive files plus6 generated metadata paths; its initial scope/count assumptions are recorded. Historical frozen-log whitespace failures remain in static04/05; no rewritten transcript or all-history lint pass claimed. Passed-fixture cleanup removed144 regenerable temp roots only;486 outer evidence files and failed batches were SHA-verified unchanged; not a new test execution. New experiment evidence static08 full staged check failed on five original patch/driver whitespace snapshots; supplementary check excluding only those five passed, original/export hashes retained. Latest Ruff src/tests/tools/app passed and snapshot still equals full09. Formal09 evidence-only incremental staged check09 passed with no exclusions; complete snapshot still equals full09, no repeated pytest or source changes. Historical static08 frozen-text failure preserved. Serialization experiment52 standalone cases passed, not added to3833pytest count; candidate slower and rejected, no source changes, incremental static10 passed without exclusions. Requirement-change11 is documentation only: full09 source/tests/tools/config snapshot exactly matches, Ruff and incremental difference checks passed, new pytest/benchmark/model executions0. Content check11 found0 credential/private-path/forbidden-file matches."
     },
     {
       "requirement": "frozen_history_compatibility",
@@ -11468,7 +11486,7 @@
         "implementation-change-map-e450528.json"
       ],
       "missing_evidence": [],
-      "note": "Latest code e450528e733de942cd758253695b21d99b13d597 actually pushed to feat/healthzip-monthly-v3 and ls-remote verified. Previous11da/e9 and every historical failure remain. New documentation/evidence is a separate commit; code/evidence publication does not mean complete model/performance acceptance."
+      "note": "Latest code e450528e733de942cd758253695b21d99b13d597 actually pushed to feat/healthzip-monthly-v3 and ls-remote verified. Previous11da/e9 and every historical failure remain. New documentation/evidence is a separate commit; code/evidence publication does not mean complete model/performance acceptance. Generation-time requirement revision is a separate documentation-only commit; user removed monthly generation limits, while current complete model matrix remains unverified."
     }
   ],
   "assessment_provided": true,

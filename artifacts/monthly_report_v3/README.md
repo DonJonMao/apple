@@ -2,7 +2,9 @@
 
 本目录只包含合成训练、合成身体记录和已获准公开资料的验证工件。数据库、凭据、请求头和本机私人绝对路径不进入提交。各批次保留原身份和失败，当前不能据此宣布最终验收完成。
 
-当前源码检查点 `e450528e733de942cd758253695b21d99b13d597` 已提交、推送并以 `ls-remote` 核对；`pytest-full-09` 为 **3833/3833**，完整节点及源码稳定。见 [`tested-code-e450528.json`](tested-code-e450528.json)。实际 worker04 冷生成 **25.291 秒**，完整 multi／Markdown／raw／完整 KB／审计／源码／账本均核对通过，但仍超过15秒；一冷两热不是正式浏览器p95。M01真实模型仍绑定e9的一次首答及独立审核，AI合同未变，完整矩阵未验证。
+2026-12-12 用户已取消月报生成耗时限制，生成质量和完整交付继续验收；月报冷15秒／热3秒改为历史门槛，原测量与失败不改写为性能通过。并行提速候选停止集成，产品继续使用稳定实现。需求范围及原话见 [`generation-time-requirement-change-01.json`](generation-time-requirement-change-01.json)。模型调用预算和单份120秒合同保持原授权，不新增请求。
+
+当前源码检查点 `e450528e733de942cd758253695b21d99b13d597` 已提交、推送并以 `ls-remote` 核对；`pytest-full-09` 为 **3833/3833**，完整节点及源码稳定。见 [`tested-code-e450528.json`](tested-code-e450528.json)。实际 worker04 冷生成 **25.291 秒**，完整 multi／Markdown／raw／完整 KB／审计／源码／账本均核对通过，原15秒判定保留；一冷两热不是正式浏览器p95。M01真实模型仍绑定e9的一次首答及独立审核，AI合同未变，完整矩阵未验证。
 
 当前源码的正式浏览器09已完成186次报告操作／186次下载／36个布局及阅读检查，测后完整输入审计通过。个人月／周四项延迟通过；目标规模生成冷 **27.349 秒**失败、30热p95 **0.979秒**通过，重开冷／热p95 **0.988／0.331秒**通过。执行HEAD为e8edcf0文档／证据检查点，产品仍与e450/full09快照相同；0模型调用，没有新增模型授权。
 
@@ -10,10 +12,11 @@
 
 同源码 worker03 一次冷生成 **26.6389188543 秒**、两次热 **0.04262567／0.04058950 秒**，完整 multi／Markdown 与08逐字段／字节相同，输入、全库、审计、源码、账本和0网络核对通过。该工作树随后映射到11da352，原执行HEAD为fdef020；一次观察比worker02低4.806秒，仍超15秒，不是正式浏览器p95或总体稳定收益。profile04唯一一次为39.3809442669仪器秒，只定位热点；原第08批正式浏览器性能目标规模冷生成41.452秒失败保留，当前09另存。
 
-最近九例事实仍为e9d7bbe的facts07，0模型并经独立审核；Prompt2.7.1实际M01探测也仍在e9d7bbe，一次调用、四门独审通过。AI合同与11da352相同，但未在11da352重跑模型或完整矩阵。用户仅授权probe_only，已消费1报告/1调用，不得继续调用或启动formal4。第三轮2.7.0的 **0/18、36调用、0错误发布**以及diagnostic02的4份错误发布全部保留。模型和冷生成两项完整验收仍未完成。
+最近九例事实仍为e9d7bbe的facts07，0模型并经独立审核；Prompt2.7.1实际M01探测也仍在e9d7bbe，一次调用、四门独审通过。AI合同与11da352相同，但未在11da352重跑模型或完整矩阵。用户仅授权probe_only，已消费1报告/1调用，不得继续调用或启动formal4。第三轮2.7.0的 **0/18、36调用、0错误发布**以及diagnostic02的4份错误发布全部保留。当前完整模型矩阵仍未验证；月报生成时限已按新要求取消。
 
 | 工件 | 身份与范围 |
 | --- | --- |
+| [`generation-time-requirement-change-01.json`](generation-time-requirement-change-01.json)、[`static-checks-11.json`](static-checks-11.json)、[`privacy-review-11.json`](privacy-review-11.json) | 用户取消月报生成耗时门槛，独立只读核对无15秒中止；产品、测试、工具及配置与3833项full09快照相同，Ruff及本次差异检查通过。本次仅更新文档与验收状态，0新增模型／性能／pytest执行，候选未合入。 |
 | [`performance-final09-evidence/`](performance-final09-evidence/export-receipt.json)、[`performance-final09-target-scale-month/`](performance-final09-target-scale-month/summary.json) | 当前e450源码正式09：186操作／186下载／36六宽完成，个人月／周延迟通过；目标冷27.349秒仍失败，其余延迟通过。拒绝守卫、源码／账本稳定，模型调用0，完整输入与冻结输出审计通过；双SHA公开投影，不覆盖旧失败。 |
 | [`performance-final09-evidence/performance-final09-post-audit-preparation/result.json`](performance-final09-evidence/performance-final09-post-audit-preparation/result.json) | 新typed算法直接重比08／原库／09：8库×9 raw、7 KB各19/11表、1756audit前缀及各副本追加9条、42连接稳定零写；93个新ID逐MD/ref核对，3次独立全multi重建与canonicalSHA相等，其他仅按完全相同reading文本继承。旧8表覆盖缺口和不能复现旧SHA算法均披露。 |
 | [`process-feasibility-01-optimization-review-01.md`](process-feasibility-01-optimization-review-01.md)、[`native-json-inspection-feasibility-01/`](native-json-inspection-feasibility-01/type-probe-01-receipt.json) | 只读热点复核及17项已执行类型语义探测；NaN→null、Enum/UUID/Fragment接受等证实不能把native成功当finite/exact-builtin证书。该native方向未跑单图速度基准、未进入产品；后续canonical-reference为下行独立实验。 |
@@ -74,7 +77,7 @@
 | [`privacy-review-05.json`](privacy-review-05.json) | 新增probe/facts07/回归及诊断证据后的内容检查：凭据内容、私人路径和禁止数据文件匹配均0。旧工具输出事件仍披露；清单重建后再verify-only。 |
 | [`privacy-review-02.json`](privacy-review-02.json) | 工具输出事件与该时点内容检查。一次环境检查实际输出了代理认证字段；未写入仓库，工具历史无法撤回，后续仅在内存中核对，未修改共享凭据。 |
 | [`privacy-review-03.json`](privacy-review-03.json)、[`privacy-review-04.json`](privacy-review-04.json) | 新增工件及补充暂存检查后的最终工件、代码和性能元数据内存比对，内容无凭据匹配、无公开工件私人路径或禁止数据文件；不撤销上行已披露的工具输出事件。 |
-| [`delivery-assessment.json`](delivery-assessment.json) | 13 项要求的实际状态与证据映射，明确当前模型验收和目标规模冷生成未完成；不是自动完成认证。 |
+| [`delivery-assessment.json`](delivery-assessment.json) | 13 项要求的实际状态与证据映射；月报生成时限按用户要求取消，完整模型矩阵仍未验证；不是自动完成认证。 |
 | `delivery-manifest.json` | 文件字节数、散列和逐项证据登记。登记不代替软件、模型语义或完成标准审核。 |
 
 `diagnostic-01` 的三份诊断使用本机 DeepSeek V4 Flash、`json_schema:bounded` 和提示契约 1.5.0。配置以端点散列标识，保留预算、耗时、停止原因、使用量、拒绝原因和原始响应。它们消费本轮 12 份开发诊断预算中的 3 份；修复调用另外计数。这不是前次评审的六次模型请求，也不是最终合并版本的正式模型验收。

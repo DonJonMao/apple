@@ -4,9 +4,13 @@
 
 推送前核对发现远端产品分支已推进至 `76fed69bc30d0bd9f3a1aeb2846926111a0670a4`，它包含基线之后的 16 个提交。本轮先以 `c5f4cf0` 保存本地修改，再合并这些后续工作，保留其结构化证据选择、行动观察和跨报告比较链路。合并前的诊断属于旧链路开发记录，最终结果须重新验收。
 
-当前已提交并推送的软件检查点为 `e450528e733de942cd758253695b21d99b13d597`，已以 `ls-remote` 核对远端相同，分支为 [`feat/healthzip-monthly-v3`](https://github.com/DonJonMao/apple/tree/feat/healthzip-monthly-v3)。`pytest-full-09` 为 **3833/3833** 通过，完整节点集合核对收集、执行、结束恰好一次，源码、测试、工具及配置前后稳定。源码 SHA 为 `53201e05f3e8edb6b9014b327c375e37f4e1bb0e81bb5594d0e809af4da205de`，完整测试快照为 `81b4c6736b3b6c6c1a30f094e1adb1280a893906f27df802bcd46c3c045ad2e7`，见 [`tested-code-e450528.json`](../artifacts/monthly_report_v3/tested-code-e450528.json)。私有冻结快照和报告内历史会话复用已通过目标、相邻、合并及完整回归；同输入 worker04 冷生成 **25.291 秒**，完整输出和输入审计通过，但仍未满足 15 秒。真实模型仍仅有 e9 检查点 M01 的一次首答及独立语义通过，AI 合同未改，当前完整矩阵未验证。
+2026-12-12 用户明确取消月报生成耗时限制，以生成质量和完整交付为准。因此月报冷生成的 15 秒、热生成的 3 秒不再是当前验收门槛；生成时间继续作为观测值保留，不把撤销要求记为性能优化通过。报告内容、来源引用、身体联合分析、后续观察、冻结及下载完整性继续验收，重开阅读要求保留。原模型每份 120 秒、最多一次修复及实际调用授权是独立约束，本次不追加模型调用。完整原话及范围见 [`需求变更回执`](../artifacts/monthly_report_v3/generation-time-requirement-change-01.json)。
 
-当前产品已完成第09批正式浏览器复测：186次报告操作、186次下载和36个布局检查完成；个人月／周延迟通过，目标规模冷生成 **27.349 秒**仍超过15秒，其余热生成及重开延迟通过。测后完整输入与冻结输出审计通过。下文保留各历史检查点的原身份。另有冷值 **19.042 秒**的独立进程runtime hooks实验，尚未集成产品；它不替换正式计时，也未验证并发、取消等产品边界。
+当前已提交并推送的软件检查点为 `e450528e733de942cd758253695b21d99b13d597`，已以 `ls-remote` 核对远端相同，分支为 [`feat/healthzip-monthly-v3`](https://github.com/DonJonMao/apple/tree/feat/healthzip-monthly-v3)。`pytest-full-09` 为 **3833/3833** 通过，完整节点集合核对收集、执行、结束恰好一次，源码、测试、工具及配置前后稳定。源码 SHA 为 `53201e05f3e8edb6b9014b327c375e37f4e1bb0e81bb5594d0e809af4da205de`，完整测试快照为 `81b4c6736b3b6c6c1a30f094e1adb1280a893906f27df802bcd46c3c045ad2e7`，见 [`tested-code-e450528.json`](../artifacts/monthly_report_v3/tested-code-e450528.json)。私有冻结快照和报告内历史会话复用已通过目标、相邻、合并及完整回归；同输入 worker04 冷生成 **25.291 秒**，完整输出和输入审计通过，其原 15 秒判定作为历史记录保留。真实模型仍仅有 e9 检查点 M01 的一次首答及独立语义通过，AI 合同未改，当前完整矩阵未验证。
+
+当前产品已完成第09批正式浏览器复测：186次报告操作、186次下载和36个布局检查完成；目标规模冷生成 **27.349 秒**，当时超过原 15 秒门槛，其余热生成及重开延迟通过。测后完整输入与冻结输出审计通过。下文保留各历史检查点的原身份及当时判定。冷值 **19.042 秒**的独立进程 runtime hooks 实验及后续请求隔离并行候选均未合入产品；用户取消生成时限后停止其集成，未完成的候选一致性、并发和守卫检查不计为产品验收。
+
+产品后台任务没有 15 秒中止逻辑：未完成任务持续返回等待状态，任务队列只回收已完成条目；可切页后返回查看。报告完成后保存并提供阅读与下载。现有独立事实版及后续解释的冻结关系保持原合同，不以缩减计算或省略证据换取生成速度。
 
 当前逐文件变更见 [`implementation-change-map-e450528.json`](../artifacts/monthly_report_v3/implementation-change-map-e450528.json)，上一检查点 [`11da352` 映射](../artifacts/monthly_report_v3/implementation-change-map-11da352.json) 和 [`implementation-change-map-e9d7bbe.json`](../artifacts/monthly_report_v3/implementation-change-map-e9d7bbe.json)。历史 `b1eef16` 映射保留在 [`implementation-change-map-b1eef16.json`](../artifacts/monthly_report_v3/implementation-change-map-b1eef16.json)：相对原基线 168 个代码、测试、夹具及工具路径，相对上游 `76fed69` 为 156 个，相对 `a28e4cc` 为 62 个；这些数量只属于该历史检查点。原 `a28e4cc` 映射也保留在 `implementation-change-map.json`。事实计算集中于 analytics 与 workflows，模型契约和发布校验位于 ai，阅读与冻结链路位于 report 相关模块，设置交互位于 [review_page.py](../src/healthzip/ui/review_page.py)，任务作用域在 [report_jobs.py](../src/healthzip/ui/report_jobs.py)。
 
@@ -65,6 +69,8 @@ Prompt 2.7.0 把现有方向、比较范围和置信度的依赖加入 JSON Sche
 当前账本仍保留原诊断 12、正式 54，单独新增 probe 1，诊断类合计 13。实际新增调用为 1；本报告未使用的修复机会不能转成另一份报告。没有 formal4 授权、预留或运行，也没有获准的后续模型请求。见 [`model-budget-review-03.json`](../artifacts/monthly_report_v3/model-budget-review-03.json) 和审核后的 [`model-budget-review-04.json`](../artifacts/monthly_report_v3/model-budget-review-04.json)。只读服务元数据返回模型可用及版本 0.18.0；没有据此声称已确定 guided backend 或第三轮根因。
 
 ## 已发现的规模问题
+
+以下计时和“未通过”均保留测量时的原门槛及判定；2026-12-12 起月报生成耗时不再阻断交付，不能据本次需求变更改写历史原件。
 
 `486851f` 的原个人合成规模月报／周报均通过原预算。新增部位目标规模（11,680 身体点、2,599 组）的冷生成为 86.962 秒、30 次热生成 p95 为 9.897 秒，超过 15／3 秒预算，不能用小案例或原个人路径的通过覆盖。31 次生成和 31 次逐字节下载完整保留。
 
@@ -164,7 +170,7 @@ Prompt 2.7.0 把现有方向、比较范围和置信度的依赖加入 JSON Sche
 
 这次父进程真实问题计算为5.716秒；子进程等待／读取／摘要核对合计1.387秒，随后反序列化和图校验1.383秒；保存进度到实验完成仍需5.543秒。进度标签受执行顺序改变影响，不能按相邻标签计算原串行各阶段成本，也不能把一冷两热称为正式浏览器p95或稳定收益。
 
-独立后审阅仅认可固定输入成功路径的实验结论。脚本全局替换函数，不能直接用于并发产品请求；子进程失败、取消、并发资料变更及真实产品父进程SIGKILL均未执行验证。运行前修订和原blocked审阅、BufferedReader watchdog正常退出-6的失败以及raw-fd harness后续72／0／72结果均保留；小型harness不等于真实产品父进程终止验证。见 [`process-feasibility-01-postreview-01.md`](../artifacts/monthly_report_v3/process-feasibility-01-postreview-01.md)。当前产品仍为e450串行实现，15秒和当前完整模型矩阵两项验收未完成。
+独立后审阅仅认可固定输入成功路径的实验结论。脚本全局替换函数，不能直接用于并发产品请求；子进程失败、取消、并发资料变更及真实产品父进程SIGKILL均未执行验证。运行前修订和原blocked审阅、BufferedReader watchdog正常退出-6的失败以及raw-fd harness后续72／0／72结果均保留；小型harness不等于真实产品父进程终止验证。见 [`process-feasibility-01-postreview-01.md`](../artifacts/monthly_report_v3/process-feasibility-01-postreview-01.md)。该实验时仍有15秒及完整模型矩阵两项未完成；2026-12-12 用户已取消月报生成时限，当前产品继续使用e450串行实现，完整模型矩阵仍未验证。
 
 为恢复本机空间，另经精确范围核对删除144个已通过测试的可再生临时fixture根，实际释放17.846GiB。全部失败批次、486份外层验收文件、源快照、日志、节点、模型／性能／事实数据库及08参照保留并复核SHA；未修改产品或测试结论。见 [`passed-pytest-temp-cleanup-receipt-01.md`](../artifacts/monthly_report_v3/passed-pytest-temp-cleanup-receipt-01.md)。
 
@@ -231,7 +237,7 @@ Prompt 2.7.0 把现有方向、比较范围和置信度的依赖加入 JSON Sche
 | 真实模型可发布且语义正确 | 尚未完成。三轮分别 15/18、17/18、0/18，Prompt 不同不得合并；2.7.0 的 36 段不完整原答全部拒绝；2.7.1 单份 M01 首答已过完整结构及发布校验、独立语义通过，仍仅 M01 一份，未验证完整矩阵 |
 | 故障、共享预算、依赖拒绝、完整语言 | 模型、签发、旧冻结与共享预算已纳入当前 3833 项全量通过；真实生成仍有上表限制 |
 | 桌面/390 px、原组准确修订、关键表和导出 | 两套各 10 页主矩阵及额外 20 页关键表实际数据验证通过；源码身份如上 |
-| 原个人规模与新增部位规模性能 | 当前e450源码的正式09已完成186操作／186下载／36布局及完整测后审计；个人月／周延迟通过，目标冷27.349秒超过15秒，其余热／重开通过。25.291 worker与19.042 runtime实验各自保留，一冷两热不冒充正式p95；07／08原失败不变 |
+| 原个人规模与新增部位规模性能 | 2026-12-12 用户取消月报生成耗时门槛；正式09的186操作／186下载／36布局、完整输入及冻结输出审计保留，重开延迟通过。目标冷27.349秒记录为观测值，原15秒失败不改写为性能通过；独立并行候选停止集成，产品使用已回归的稳定实现 |
 | pytest、Ruff、前端语法、差异检查 | 当前 `pytest-full-09` 3833/3833且源稳定；本次copy15/同生产51、storage70及240codec+80legacy通过，历史science313、storage65和预算工具155保留原身份。Ruff 范围及历史前端检查分别见原回执；四份历史失败日志的 9 处空白仍保留，不宣称完整历史暂存检查通过 |
 | 本地提交与 GitHub 推送 | 当前源码 `e450528e733de942cd758253695b21d99b13d597` 已提交、推送并以 `ls-remote` 核对；本次文档／证据提交另行记录 |
 
