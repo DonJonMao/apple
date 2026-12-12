@@ -1,0 +1,49 @@
+{
+  "identity": "independent_assistant_software_code_review_not_human_or_professional_validation",
+  "reviewer_task": "cross_target_audit",
+  "recorded_at": "2026-12-12T02:10:31.723173+00:00",
+  "source_sha256": {
+    "src/healthzip/analytics/cross_target_report.py": "a3f59b85dbe8d0343b55d15d0bc2c35308e79eec6a23b487e04c2d76427ce866",
+    "src/healthzip/analytics/report_observations.py": "b0f023018384470ad65395d3eb0de22bd7b6b881a5a672226bd2bd0188bef393",
+    "src/healthzip/analytics/muscle_judgment.py": "6f214afdf2b1afeefb336281c398d11f80c322940ec24561d3a86e75c0bc03fd",
+    "src/healthzip/science/state.py": "59044df8ec2ee2ad44a14ab7f0eaf37b2696bf84774a0171478fe6c749631437",
+    "src/healthzip/training/ontology.py": "db00530141b6b57f77dccd4b930b0402db25c9d0235e89d3429179a1f600f8fb",
+    "src/healthzip/training/muscle_target_registry.json": "5a833246d90c779b3614341e1e53ee129a4c3bc5bdf1495a408f9bfa4e25b9e5",
+    "src/healthzip/workflows/report_reading.py": "4346b9432ec0fbef47be4c9c5c1bdec63608296d663e0cda8cc602929f0df5d7",
+    "src/healthzip/workflows/period_report.py": "04337e64936cf5f0705d5b6c63f8defcb741496176d03e01b28fdd4f331ee874",
+    "src/healthzip/workflows/report_objects.py": "813d5234c5a8b50031b1aa1ecc7d654f265e79f1d239bec95e17f90b4f38aef9",
+    "src/healthzip/ui/report_observations.py": "170a7a147ba19de0af91fb5581ed9906febc71f29e88316baeb1a4b70409ffaa",
+    "src/healthzip/ui/review_page.py": "cf5ac1fa7710669bf0a51677802ca74bc15b25495e5c90285ce15894b334b392",
+    "tests/unit/test_cross_target_report_provenance.py": "56f758bf77f212da6b532cbbfa5a168b98a5585221f95864c7721b5f6bb65881"
+  },
+  "result": "no_remaining_code_blocker_found_in_reviewed_scope",
+  "fixed_findings": [
+    "Body provenance requires exactly two nonempty original-reference groups containing nonempty string IDs.",
+    "Known protocol checks use the official four-part stream identity; absent/unknown/context-only base protocol cannot be promoted through matching unknown values or appended physiology context.",
+    "Anatomy portions are resolved to their parent muscle; one muscle parent/portion or multiple portions are not multiple independent muscle scopes, and unknown anatomy identities do not qualify."
+  ],
+  "findings": [
+    "Shared body pairs require matching dates, metric, complete source stream identity, original body record references and measured values.",
+    "Original full stream identity remains in grouping after checking the known base protocol.",
+    "Support is anchored to each contributing task latest in-period point; later rebound retires priority based on an old falling pair without erasing that history.",
+    "Identical or nested exercise evidence across muscle attributions cannot independently establish cross-target support.",
+    "Opposing task observations remain explicit rather than being cancelled through voting or averaging.",
+    "Result requests review of day state and overall arrangement, without diagnosing whole-body/local recovery or introducing numerical prescriptions.",
+    "Page and Markdown use the same frozen overall_review.reading; absent legacy fields default to no extra reading.",
+    "Report version is bumped; stored payload/Markdown and previous source snapshots are preserved rather than recomputing old reports."
+  ],
+  "unit_execution": {
+    "passed": 37,
+    "duration_seconds": 0.19,
+    "product_source_stable": true,
+    "scope": "pure_function_negative_controls_not_formal_service_or_model_validation",
+    "stdout": "pytest.log",
+    "junit": "junit.xml",
+    "receipt": "receipt.json",
+    "ruff_passed": true,
+    "includes_original_16_tests": true
+  },
+  "previous_run_preserved": "cross-target-provenance-unit-01",
+  "network_model_performance_calls": 0,
+  "scope_limit": "Independent service-path, current browser/layout, full-suite and model evidence remain separate; these 37 checks do not replace them."
+}

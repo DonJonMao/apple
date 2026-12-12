@@ -1,0 +1,52 @@
+{
+  "identity": "synthetic_offline_unrelated_body_control_targeted_software_not_model_acceptance",
+  "started_at": "2026-12-12T02:01:07.406959+00:00",
+  "finished_at": "2026-12-12T02:01:11.771614+00:00",
+  "command": [
+    "<local-synthetic-path>",
+    "-m",
+    "pytest",
+    "-q",
+    "tests/integration/test_monthly_irrelevant_body_input.py",
+    "--basetemp",
+    "<local-synthetic-path>",
+    "--junitxml",
+    "<local-synthetic-path>"
+  ],
+  "returncode": 0,
+  "sources_before": {
+    "src/healthzip/analytics/report_observations.py": "b0f023018384470ad65395d3eb0de22bd7b6b881a5a672226bd2bd0188bef393",
+    "src/healthzip/analytics/muscle_judgment.py": "6f214afdf2b1afeefb336281c398d11f80c322940ec24561d3a86e75c0bc03fd",
+    "src/healthzip/workflows/period_report.py": "04337e64936cf5f0705d5b6c63f8defcb741496176d03e01b28fdd4f331ee874",
+    "src/healthzip/workflows/report_reading.py": "b040d9118a4fca8428f68255d48f195a53087a1b8970d1fdc476a8c82d12541f",
+    "tests/integration/test_monthly_irrelevant_body_input.py": "86edfafd388bf809839988120c5cb9762d098462747017d767e215c0120f5ef8"
+  },
+  "sources_after": {
+    "src/healthzip/analytics/report_observations.py": "b0f023018384470ad65395d3eb0de22bd7b6b881a5a672226bd2bd0188bef393",
+    "src/healthzip/analytics/muscle_judgment.py": "6f214afdf2b1afeefb336281c398d11f80c322940ec24561d3a86e75c0bc03fd",
+    "src/healthzip/workflows/period_report.py": "04337e64936cf5f0705d5b6c63f8defcb741496176d03e01b28fdd4f331ee874",
+    "src/healthzip/workflows/report_reading.py": "b040d9118a4fca8428f68255d48f195a53087a1b8970d1fdc476a8c82d12541f",
+    "tests/integration/test_monthly_irrelevant_body_input.py": "86edfafd388bf809839988120c5cb9762d098462747017d767e215c0120f5ef8"
+  },
+  "sources_stable": true,
+  "model_calls_expected": 0,
+  "temporary_scope": "<local-synthetic-path>",
+  "previous_failures_preserved": [
+    "irrelevant-body-control-01",
+    "irrelevant-body-control-02"
+  ],
+  "targeted_tests_passed": 2,
+  "actual_model_calls": 0,
+  "ruff": {
+    "command": ".venv/bin/ruff check tests/integration/test_monthly_irrelevant_body_input.py",
+    "returncode": 0,
+    "stdout": "All checks passed!"
+  },
+  "scope": "M01 sleep-counterexample and M08 RHR-cochange reports before/after one public respiratory-rate import; complete target judgment and observation_summary exact equality; actual new source version and frozen raw/body background; both versions exact reopen",
+  "not_claimed": [
+    "full pytest rerun",
+    "real-model matrix",
+    "multi-target joint body synthesis",
+    "new performance measurement"
+  ]
+}

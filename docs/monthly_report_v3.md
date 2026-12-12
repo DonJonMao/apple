@@ -4,15 +4,31 @@
 
 推送前核对发现远端产品分支已推进至 `76fed69bc30d0bd9f3a1aeb2846926111a0670a4`，它包含基线之后的 16 个提交。本轮先以 `c5f4cf0` 保存本地修改，再合并这些后续工作，保留其结构化证据选择、行动观察和跨报告比较链路。合并前的诊断属于旧链路开发记录，最终结果须重新验收。
 
+## 2026-12-12 最终边界补齐
+
+当前实现提交 [`9b0b3a0`](https://github.com/DonJonMao/apple/commit/9b0b3a0ca457fdc44e60ca51150895555ada3954) 已推送并核对远端一致，代码与测试快照完全相同；本次文档／证据另行提交。逐文件变更见 [最新映射](../artifacts/monthly_report_v3/implementation-change-map-cross-target-01.json)。当前报告版本为 `joint-period-report-4.16.0`，观察摘要为 `observation-reading-2`。`pytest-full-10` **3898/3898** 通过，收集、执行、结束节点恰好一次，源码前后稳定。当前 Python 源码 SHA 为 `013e6f76735dabc294f02611509a2472836a4c84e41444b874a932c10ce2bbbe`，完整测试快照为 `bebbe6db63537218ea250360d1dbd2415072a4d8a4ddb35b868cf6f358ba601f`，见 [本次测试身份](../artifacts/monthly_report_v3/tested-code-cross-target-01.json)。下文 e450/full09 及更早记录继续保留各自历史身份。
+
+最终逐项核对发现，旧版虽逐动作提示核对整体安排，但缺少明确的跨部位联合下一步。现从完整事实中的最近相邻配对生成冻结的 `overall_review`：日期段、原始身体记录、数值、来源和已知协议相同，且不同肌肉有可区分的动作证据时，才扩大核对当日感受、热身及整体安排的范围。父肌肉与其局部、同一复合动作的重复归属不增加范围；未知协议、仅一个身体点、来源或协议改变均不提升优先级。后续回升会撤销依据旧回落配对形成的联合优先级，历史事实仍保留。实现见 [cross_target_report.py](../src/healthzip/analytics/cross_target_report.py)。
+
+实际合成例中，胸大肌的卧推和背阔肌的高位下拉在 11 月 21→25 日分别由 10→8 次，同一练前静息心率配对为 68→70 bpm，报告明确扩大整体安排的复核范围；第三部位推举改善时，反例仍同时呈现，不按动作数量投票。该提示不诊断全身或局部恢复、不确定原因，也不新增减量比例或完整训练计划。[联合变化完整月报](../artifacts/monthly_report_v3/cross-target-validation-01/multibody-service-01/joint-month.md)、[第三部位相反观察](../artifacts/monthly_report_v3/cross-target-validation-01/multibody-service-01/third_target_counterexample-month.md)、[身体缺失](../artifacts/monthly_report_v3/cross-target-validation-01/multibody-service-01/missing_body-month.md)均为正式服务生成的事实版，模型调用为 0。
+
+本次补充的真实服务回归为 12 种情境／26 项，另有 37 项纯函数引用、协议与解剖边界负控；这些已包含在 3898 项中，不重复相加。M01/M08 的两例无关身体输入控制也通过：正式导入无配对的白天呼吸率后，背景原始记录确实变化，但完整部位事实、身体反例、行动及观察摘要精确不变。原版缺联合总结的失败和测试工具假设错误均保留，详见 [边界证据](../artifacts/monthly_report_v3/cross-target-validation-01/receipt.json)。
+
+当前核心 M01 完整月报从这次已通过的真实服务测试所保存的冻结报告导出，未重新生成或调用模型，见 [当前事实版](../artifacts/monthly_report_v3/cross-target-current-core-01/month.md) 与 [身份回执](../artifacts/monthly_report_v3/cross-target-current-core-01/receipt.json)。它保留两推举先升后降、9.5 次中位数、两条历史参照、睡眠反例和正确的两个行动对象。历史真实模型版与手写目标稿仍按原身份保存。
+
+当前源码的桌面／390 px 小矩阵也已完成：4 个新情境与 1 份旧 4.15 报告各两个宽度，共 10 个视图、40 张截图、20 次逐字节一致的下载；132 行实际 Arrow 关键表值、22 次关注原组修订和 14 条联合正文均逐项核对，5 个隔离库各 13 张相关表的完整行散列不变。旧报告未被插入新联合结论。第02进程完成8页后以143退出，原 `complete:false` 保留并另做只读核对，第03进程正常补齐旧版2页；这是同源码分阶段汇总。见 [浏览器回执](../artifacts/monthly_report_v3/cross-target-browser-final-01/receipt.json)。本轮不重跑性能或真实模型，不将这些功能视图当作性能p95、实体Safari或模型验证。
+
+用户已明确回复“**不追加，保留完整矩阵未验证状态**”，见 [用户决定](../artifacts/monthly_report_v3/model-matrix-deferred-by-user-01.json)。因此本轮不追加真实模型调用，原账本 SHA 未变。当前 AI 合同与旧 M01 探测逐字节相同；该探测仍只证明一份旧源码上的合成案例，不能称当前完整情境矩阵或全部原 v3 模型验收通过。
+
 2026-12-12 用户明确取消月报生成耗时限制，以生成质量和完整交付为准。因此月报冷生成的 15 秒、热生成的 3 秒不再是当前验收门槛；生成时间继续作为观测值保留，不把撤销要求记为性能优化通过。报告内容、来源引用、身体联合分析、后续观察、冻结及下载完整性继续验收，重开阅读要求保留。原模型每份 120 秒、最多一次修复及实际调用授权是独立约束，本次不追加模型调用。完整原话及范围见 [`需求变更回执`](../artifacts/monthly_report_v3/generation-time-requirement-change-01.json)。
 
-当前已提交并推送的软件检查点为 `e450528e733de942cd758253695b21d99b13d597`，已以 `ls-remote` 核对远端相同，分支为 [`feat/healthzip-monthly-v3`](https://github.com/DonJonMao/apple/tree/feat/healthzip-monthly-v3)。`pytest-full-09` 为 **3833/3833** 通过，完整节点集合核对收集、执行、结束恰好一次，源码、测试、工具及配置前后稳定。源码 SHA 为 `53201e05f3e8edb6b9014b327c375e37f4e1bb0e81bb5594d0e809af4da205de`，完整测试快照为 `81b4c6736b3b6c6c1a30f094e1adb1280a893906f27df802bcd46c3c045ad2e7`，见 [`tested-code-e450528.json`](../artifacts/monthly_report_v3/tested-code-e450528.json)。私有冻结快照和报告内历史会话复用已通过目标、相邻、合并及完整回归；同输入 worker04 冷生成 **25.291 秒**，完整输出和输入审计通过，其原 15 秒判定作为历史记录保留。真实模型仍仅有 e9 检查点 M01 的一次首答及独立语义通过，AI 合同未改，当前完整矩阵未验证。
+此前已提交并推送的软件检查点为 `e450528e733de942cd758253695b21d99b13d597`，已以 `ls-remote` 核对远端相同，分支为 [`feat/healthzip-monthly-v3`](https://github.com/DonJonMao/apple/tree/feat/healthzip-monthly-v3)。`pytest-full-09` 为 **3833/3833** 通过，完整节点集合核对收集、执行、结束恰好一次，源码、测试、工具及配置前后稳定。源码 SHA 为 `53201e05f3e8edb6b9014b327c375e37f4e1bb0e81bb5594d0e809af4da205de`，完整测试快照为 `81b4c6736b3b6c6c1a30f094e1adb1280a893906f27df802bcd46c3c045ad2e7`，见 [`tested-code-e450528.json`](../artifacts/monthly_report_v3/tested-code-e450528.json)。私有冻结快照和报告内历史会话复用已通过目标、相邻、合并及完整回归；同输入 worker04 冷生成 **25.291 秒**，完整输出和输入审计通过，其原 15 秒判定作为历史记录保留。真实模型仍仅有 e9 检查点 M01 的一次首答及独立语义通过，AI 合同未改，当前完整矩阵未验证。
 
-当前产品已完成第09批正式浏览器复测：186次报告操作、186次下载和36个布局检查完成；目标规模冷生成 **27.349 秒**，当时超过原 15 秒门槛，其余热生成及重开延迟通过。测后完整输入与冻结输出审计通过。下文保留各历史检查点的原身份及当时判定。冷值 **19.042 秒**的独立进程 runtime hooks 实验及后续请求隔离并行候选均未合入产品；用户取消生成时限后停止其集成，未完成的候选一致性、并发和守卫检查不计为产品验收。
+此前 e450 产品已完成第09批正式浏览器复测：186次报告操作、186次下载和36个布局检查完成；目标规模冷生成 **27.349 秒**，当时超过原 15 秒门槛，其余热生成及重开延迟通过。测后完整输入与冻结输出审计通过。下文保留各历史检查点的原身份及当时判定。冷值 **19.042 秒**的独立进程 runtime hooks 实验及后续请求隔离并行候选均未合入产品；用户取消生成时限后停止其集成，未完成的候选一致性、并发和守卫检查不计为产品验收。
 
 产品后台任务没有 15 秒中止逻辑：未完成任务持续返回等待状态，任务队列只回收已完成条目；可切页后返回查看。报告完成后保存并提供阅读与下载。现有独立事实版及后续解释的冻结关系保持原合同，不以缩减计算或省略证据换取生成速度。
 
-当前逐文件变更见 [`implementation-change-map-e450528.json`](../artifacts/monthly_report_v3/implementation-change-map-e450528.json)，上一检查点 [`11da352` 映射](../artifacts/monthly_report_v3/implementation-change-map-11da352.json) 和 [`implementation-change-map-e9d7bbe.json`](../artifacts/monthly_report_v3/implementation-change-map-e9d7bbe.json)。历史 `b1eef16` 映射保留在 [`implementation-change-map-b1eef16.json`](../artifacts/monthly_report_v3/implementation-change-map-b1eef16.json)：相对原基线 168 个代码、测试、夹具及工具路径，相对上游 `76fed69` 为 156 个，相对 `a28e4cc` 为 62 个；这些数量只属于该历史检查点。原 `a28e4cc` 映射也保留在 `implementation-change-map.json`。事实计算集中于 analytics 与 workflows，模型契约和发布校验位于 ai，阅读与冻结链路位于 report 相关模块，设置交互位于 [review_page.py](../src/healthzip/ui/review_page.py)，任务作用域在 [report_jobs.py](../src/healthzip/ui/report_jobs.py)。
+历史 e450 逐文件变更见 [`implementation-change-map-e450528.json`](../artifacts/monthly_report_v3/implementation-change-map-e450528.json)，上一检查点 [`11da352` 映射](../artifacts/monthly_report_v3/implementation-change-map-11da352.json) 和 [`implementation-change-map-e9d7bbe.json`](../artifacts/monthly_report_v3/implementation-change-map-e9d7bbe.json)。历史 `b1eef16` 映射保留在 [`implementation-change-map-b1eef16.json`](../artifacts/monthly_report_v3/implementation-change-map-b1eef16.json)：相对原基线 168 个代码、测试、夹具及工具路径，相对上游 `76fed69` 为 156 个，相对 `a28e4cc` 为 62 个；这些数量只属于该历史检查点。原 `a28e4cc` 映射也保留在 `implementation-change-map.json`。事实计算集中于 analytics 与 workflows，模型契约和发布校验位于 ai，阅读与冻结链路位于 report 相关模块，设置交互位于 [review_page.py](../src/healthzip/ui/review_page.py)，任务作用域在 [report_jobs.py](../src/healthzip/ui/report_jobs.py)。
 
 ## 行为
 
@@ -62,7 +78,7 @@ Prompt 2.7.0 把现有方向、比较范围和置信度的依赖加入 JSON Sche
 
 第三轮的实际 UI 首例另外证明：事实版 1.448 秒可见，9.923 秒显示后续模型失败状态版，两版 ID 不同，原事实与导出保持冻结，重开及下载不新增调用。这证明实际两版阅读链路，模型结果仍为 unavailable，不能称真实模型生成成功。
 
-检查点 Prompt **2.7.1** 将联合约束分配为完整对象分支，并用文档内 `$defs/$ref` 复用合同；根对象和每个分支都有全部必填字段，没有 `allOf`。发布解析及 guard 不变。32 份历史合法答复、20 次旧拒绝、1152 种组合的新旧合同及独立 oracle 对照通过，本轮 36 段缺字段原文仍拒绝。该修复当时的 371 项相邻回归及 `b1eef16` 的 3733 项全量通过；历史 `e9d7bbe` 全量为 3789 项通过，历史 `11da352` 为 3809 项通过，当前 `e450528` 为 3833 项通过。36 份冻结请求仅替换 schema 后为 47,646–59,611 字节，均小于 75,000 字节。这些是离线软件证据，不能据此补计第三轮成功或超预算调用。见 [`schema-271-software-review-01/`](../artifacts/monthly_report_v3/schema-271-software-review-01/export-receipt.json)。预算扩展工具另有 155 项受控软件回归通过，合成测试回执本身不产生实际许可。
+检查点 Prompt **2.7.1** 将联合约束分配为完整对象分支，并用文档内 `$defs/$ref` 复用合同；根对象和每个分支都有全部必填字段，没有 `allOf`。发布解析及 guard 不变。32 份历史合法答复、20 次旧拒绝、1152 种组合的新旧合同及独立 oracle 对照通过，本轮 36 段缺字段原文仍拒绝。该修复当时的 371 项相邻回归及 `b1eef16` 的 3733 项全量通过；历史 `e9d7bbe` 全量为 3789 项通过，历史 `11da352` 为 3809 项通过，历史 `e450528` 为 3833 项通过；当前 4.16 为 3898 项通过。36 份冻结请求仅替换 schema 后为 47,646–59,611 字节，均小于 75,000 字节。这些是离线软件证据，不能据此补计第三轮成功或超预算调用。见 [`schema-271-software-review-01/`](../artifacts/monthly_report_v3/schema-271-software-review-01/export-receipt.json)。预算扩展工具另有 155 项受控软件回归通过，合成测试回执本身不产生实际许可。
 
 用户随后明确只授权“仅授权 1 份探测，最多 2 次调用”，不包含完整 18 份，见 [`probe-user-authorization-01.json`](../artifacts/monthly_report_v3/probe-user-authorization-01.json)。`e9d7bbe` 上的 [`compatibility-probe-01/`](../artifacts/monthly_report_v3/compatibility-probe-01/manifest.json) 已实际完成：M01 首答一次真实调用即满足完整 schema 并通过原发布校验，未调用修复；服务生成耗时 13.318 秒。原文为 mixed、indeterminate、target_tasks、limited，引用月内先升后降及 8→8 的首尾，而非未限定下降。外置独立助手已逐项核对完整结构、24 条原训练组、8 条身体来源、18 行关键记录、2 项行动基线和完整语义，四项均通过；36 项冻结链检查及 24 次来源修订重哈希匹配。审核曾误用底层样本直接重哈希，原方法失败记录保留，按可见修订重建后通过，产品原件未改。不能用 completed 状态自证语义，不能将单例当完整矩阵或准确率。见 [`独立审核`](../artifacts/monthly_report_v3/compatibility-probe-01-assistant-review/review.md)。原件和全部源码／配置身份在运行中稳定，原账本冻结探测原件 SHA 一次。该实际探测仍绑定 `e9d7bbe`；`11da352` 的 AI 合同与其完全相同，但没有在新检查点重跑模型或完整矩阵。
 
@@ -136,11 +152,11 @@ Prompt 2.7.0 把现有方向、比较范围和置信度的依赖加入 JSON Sche
 
 存储移除 minimum hint，保留数值、decoder、mixed-key／custom-container 回退和原小报告 legacy 字节。临时 buffer 按实际编码字节判 fit，数组按字节贪心分块，超大项保留 FORMAT1 的 item wrapper；可 fit 父图不写临时子行，旧 reader、audit、行限制及事务回滚保留。专项 **70 项**通过；最终 equivalence05 为 80 输入×3 预算的 **240 次 codec 比较**及 **80 次默认预算 legacy 比较**，**151 次布局改变**，不宣称 manifest／part 树字节相同。普通小图保留原单次 legacy 编码；宽但仍小的图可能先准备成员再做 legacy 编码，不声称任意 JSON 单遍或总内存仅 8 MiB。独立只读审核未发现阻断问题；软件回执及审核见 [`performance-reuse-software-02/receipt.json`](../artifacts/monthly_report_v3/performance-reuse-software-02/receipt.json)，不构成实际性能判定。
 
-同一源码的 `candidate-worker-03` 已 exit 0：一次冷生成 **26.6389188543 秒**，两次热生成 **0.04262567／0.04058950 秒**。其执行 HEAD 为提交前的 `fdef020` 工作树，源码及完整测试快照与后续提交 `11da352` 相同，不能改写原回执中的 HEAD。计时仍从 Repository 构造前到服务返回，与 UI worker 的 `job_elapsed_seconds` 边界相同；不是浏览器交互。相较 worker02 的 31.4447763860 秒，本次观察值低 **4.806 秒**，但只有一冷两热，不能据此认定总体稳定收益或正式 p95，仍未达到 15 秒。完整 multi 无忽略字段、逐字段等于 08，Markdown 为 519,752 字节、逐字节等于 08；原始表、完整知识库权威表、审计前缀、源码、账本及 0 网络／模型核对全部通过。见 [`candidate-worker-03/receipt.json`](../artifacts/monthly_report_v3/candidate-worker-03/receipt.json)。原第08批正式浏览器性能的41.452秒失败仍保留；当前产品的第09批另存，不改记成11da的实跑。
+同一源码的 `candidate-worker-03` 已 exit 0：一次冷生成 **26.6389188543 秒**，两次热生成 **0.04262567／0.04058950 秒**。其执行 HEAD 为提交前的 `fdef020` 工作树，源码及完整测试快照与后续提交 `11da352` 相同，不能改写原回执中的 HEAD。计时仍从 Repository 构造前到服务返回，与 UI worker 的 `job_elapsed_seconds` 边界相同；不是浏览器交互。相较 worker02 的 31.4447763860 秒，本次观察值低 **4.806 秒**，但只有一冷两热，不能据此认定总体稳定收益或正式 p95，仍未达到 15 秒。完整 multi 无忽略字段、逐字段等于 08，Markdown 为 519,752 字节、逐字节等于 08；原始表、完整知识库权威表、审计前缀、源码、账本及 0 网络／模型核对全部通过。见 [`candidate-worker-03/receipt.json`](../artifacts/monthly_report_v3/candidate-worker-03/receipt.json)。原第08批正式浏览器性能的41.452秒失败仍保留；e450 产品的第09批另存，不改记成11da的实跑。
 
 `candidate-profile-04` 在 `11da352` 唯一一次 instrumented 请求为 **39.3809442669 秒**，完整输出／输入／源码／账本核对通过且 0 网络。它只定位热点，不能当作实际 latency 或从两份 profile 相减推算净收益。图检查为 4.060 仪器秒（`_scan_members` 3.475），multi 保存 3.179 秒，睡眠关联 4.528 秒，ReferenceCopies 1.136 秒；后者与旧 2.225 秒仅是不同仪器运行观察。见 [`candidate-profile-04/receipt.json`](../artifacts/monthly_report_v3/candidate-profile-04/receipt.json)。该历史检查点的完整回归以 [`pytest-full-08/summary.json`](../artifacts/monthly_report_v3/pytest-full-08/summary.json) 的 **3809/3809** 和完整稳定源快照为准。
 
-### 当前检查点 `e450528` 的隔离快照与 worker04
+### 历史检查点 `e450528` 的隔离快照与 worker04
 
 冻结流程每个睡眠参考先完整复制一次，再仅在明确私有 owner 内共享已与 episodes/case 脱离的快照。owner 覆盖装配、渲染和保存／发布，所有退出清理引用；公共 builders、直接 `_assemble` 和重入仍保持原独立结果。历史目标消费者仅在同 repo 的报告 scope 且无活动事务时借用会话，目标 DTO 经验证重建，默认公共调用、事务和 savepoint 仍复制；没有跨截止合并或新增 session 缓存。新目标 22／17、相邻 77／108 及根合并 56 项通过，随后完整 `pytest-full-09` **3833/3833** 通过。独立代码审阅未发现阻断，见 [`freeze-session-software-03/`](../artifacts/monthly_report_v3/freeze-session-software-03/receipt.json)。
 
@@ -170,7 +186,7 @@ Prompt 2.7.0 把现有方向、比较范围和置信度的依赖加入 JSON Sche
 
 这次父进程真实问题计算为5.716秒；子进程等待／读取／摘要核对合计1.387秒，随后反序列化和图校验1.383秒；保存进度到实验完成仍需5.543秒。进度标签受执行顺序改变影响，不能按相邻标签计算原串行各阶段成本，也不能把一冷两热称为正式浏览器p95或稳定收益。
 
-独立后审阅仅认可固定输入成功路径的实验结论。脚本全局替换函数，不能直接用于并发产品请求；子进程失败、取消、并发资料变更及真实产品父进程SIGKILL均未执行验证。运行前修订和原blocked审阅、BufferedReader watchdog正常退出-6的失败以及raw-fd harness后续72／0／72结果均保留；小型harness不等于真实产品父进程终止验证。见 [`process-feasibility-01-postreview-01.md`](../artifacts/monthly_report_v3/process-feasibility-01-postreview-01.md)。该实验时仍有15秒及完整模型矩阵两项未完成；2026-12-12 用户已取消月报生成时限，当前产品继续使用e450串行实现，完整模型矩阵仍未验证。
+独立后审阅仅认可固定输入成功路径的实验结论。脚本全局替换函数，不能直接用于并发产品请求；子进程失败、取消、并发资料变更及真实产品父进程SIGKILL均未执行验证。运行前修订和原blocked审阅、BufferedReader watchdog正常退出-6的失败以及raw-fd harness后续72／0／72结果均保留；小型harness不等于真实产品父进程终止验证。见 [`process-feasibility-01-postreview-01.md`](../artifacts/monthly_report_v3/process-feasibility-01-postreview-01.md)。该实验时仍有15秒及完整模型矩阵两项未完成；2026-12-12 用户已取消月报生成时限，当前4.16基于原串行路径补齐联合阅读，未合入并行候选；完整模型矩阵按用户决定保留未验证。
 
 为恢复本机空间，另经精确范围核对删除144个已通过测试的可再生临时fixture根，实际释放17.846GiB。全部失败批次、486份外层验收文件、源快照、日志、节点、模型／性能／事实数据库及08参照保留并复核SHA；未修改产品或测试结论。见 [`passed-pytest-temp-cleanup-receipt-01.md`](../artifacts/monthly_report_v3/passed-pytest-temp-cleanup-receipt-01.md)。
 
@@ -188,7 +204,7 @@ Prompt 2.7.0 把现有方向、比较范围和置信度的依赖加入 JSON Sche
 
 仓库 README 要求的 Ruff 范围以及全部 `tools` 均通过，力量组件 JavaScript 语法通过。另做的根目录全扫描在未修改的历史工件／执行包代码片段中发现 675 条问题，范围与来源保留于 `static-checks-01.json`；未重写历史证据，也不把该额外扫描称为通过。
 
-历史 `a28e4cc` 的静态复核见 `static-checks-03.json`，当时完整散列与其 3629 项全量快照相同。历史 `11da352` 的节点和源身份以 `pytest-full-08`、`tested-code-11da352.json` 为准；当前以 `pytest-full-09`、`tested-code-e450528.json` 为准；本次两处窄改的作用域 Ruff 和定向差异检查通过，回执见 `performance-reuse-software-02/receipt.json`。历史 `e9d7bbe` 的 `pytest-full-07`、科学313项与存储65项保留各自身份。前端及历史页面检查保留原测试身份，未把旧检查改写成新执行。
+历史 `a28e4cc` 的静态复核见 `static-checks-03.json`，当时完整散列与其 3629 项全量快照相同。历史 `11da352` 的节点和源身份以 `pytest-full-08`、`tested-code-11da352.json` 为准；历史 e450 以 `pytest-full-09`、`tested-code-e450528.json` 为准；该历史批次两处窄改的作用域 Ruff 和定向差异检查通过，回执见 `performance-reuse-software-02/receipt.json`。历史 `e9d7bbe` 的 `pytest-full-07`、科学313项与存储65项保留各自身份。前端及历史页面检查保留原测试身份，未把旧检查改写成新执行。最新4.16的全量与静态检查以 `pytest-full-10`、`tested-code-cross-target-01.json` 及 `static-checks-12.json` 为准。
 
 历史验收工件暂存后，`git diff --cached --check` 在 01／02 两批的四份冻结失败测试日志中发现 9 处尾随空白；完整检查因此未通过。为保留导出时原有日志字节，不改写这些历史证据。只排除这四个精确文件后的同一检查通过，涵盖产品、文档及其余全部暂存工件。逐处位置、原散列和检查范围见 `static-checks-04.json`；先前未暂存新文件时的工作树检查通过，不能概括为最终完整暂存检查通过。
 
@@ -229,17 +245,17 @@ Prompt 2.7.0 把现有方向、比较范围和置信度的依赖加入 JSON Sche
 
 | v3 要求 | 当前证据/待办 |
 | --- | --- |
-| 指定完整历史月、月中截止、半开边界、DST、晚录 | `test_report_month_identity.py`，正式 UI 参数贯通；当前 `pytest-full-09` 3833/3833 通过 |
+| 指定完整历史月、月中截止、半开边界、DST、晚录 | `test_report_month_identity.py`，正式 UI 参数贯通；当前 `pytest-full-10` 3898/3898 通过 |
 | 核心完整事实、转折、历史两条参照和正确行动对象 | `facts-final-07` 九变体、216 原组／164 身体原值／162 关键行／17 行动基线及 469 项配对核对；完整 MD 相等、JSON 差异逐路径保留 |
 | 完整序列、不同组位、同场重复、输入预算 | `test_report_observations.py`、原模型/事实边界及新摘要投影测试 |
-| 身体共同变化/相反/缺失、来源与可见时间 | M07–M09 的事实对照与服务回归通过；第三轮模型输出不完整，模型身体解释对照未完成 |
+| 身体共同变化/相反/缺失、来源与可见时间 | M07–M09 历史事实对照保留；当前多部位12情境／26项、无关身体输入2项及协议/引用/解剖37项边界已含于3898回归通过；完整真实模型矩阵按用户决定保留未验证 |
 | 当前计划、条件改变、双动作关联、后续单项更新 | `followup-prior-high-final-01` 十种实际跟进与独立助手审核通过；原生计划 9 选择与 11→10 月签发、旧任务隔离已另行通过 |
-| 真实模型可发布且语义正确 | 尚未完成。三轮分别 15/18、17/18、0/18，Prompt 不同不得合并；2.7.0 的 36 段不完整原答全部拒绝；2.7.1 单份 M01 首答已过完整结构及发布校验、独立语义通过，仍仅 M01 一份，未验证完整矩阵 |
-| 故障、共享预算、依赖拒绝、完整语言 | 模型、签发、旧冻结与共享预算已纳入当前 3833 项全量通过；真实生成仍有上表限制 |
+| 真实模型可发布且语义正确 | 用户明确接受当前完整矩阵未验证，不追加调用；未记为模型验收通过。三轮分别 15/18、17/18、0/18，Prompt 不同不得合并；2.7.0 的 36 段不完整原答全部拒绝；2.7.1 单份 M01 首答已过完整结构及发布校验、独立语义通过，仍仅 M01 一份，未验证完整矩阵 |
+| 故障、共享预算、依赖拒绝、完整语言 | 模型、签发、旧冻结与共享预算已纳入当前 3898 项全量通过；真实生成仍有上表限制 |
 | 桌面/390 px、原组准确修订、关键表和导出 | 两套各 10 页主矩阵及额外 20 页关键表实际数据验证通过；源码身份如上 |
 | 原个人规模与新增部位规模性能 | 2026-12-12 用户取消月报生成耗时门槛；正式09的186操作／186下载／36布局、完整输入及冻结输出审计保留，重开延迟通过。目标冷27.349秒记录为观测值，原15秒失败不改写为性能通过；独立并行候选停止集成，产品使用已回归的稳定实现 |
-| pytest、Ruff、前端语法、差异检查 | 当前 `pytest-full-09` 3833/3833且源稳定；本次copy15/同生产51、storage70及240codec+80legacy通过，历史science313、storage65和预算工具155保留原身份。Ruff 范围及历史前端检查分别见原回执；四份历史失败日志的 9 处空白仍保留，不宣称完整历史暂存检查通过 |
-| 本地提交与 GitHub 推送 | 当前源码 `e450528e733de942cd758253695b21d99b13d597` 已提交、推送并以 `ls-remote` 核对；本次文档／证据提交另行记录 |
+| pytest、Ruff、前端语法、差异检查 | 当前 `pytest-full-10` 3898/3898且源稳定；本次copy15/同生产51、storage70及240codec+80legacy通过，历史science313、storage65和预算工具155保留原身份。Ruff 范围及历史前端检查分别见原回执；四份历史失败日志的 9 处空白仍保留，不宣称完整历史暂存检查通过 |
+| 本地提交与 GitHub 推送 | 当前实现 `9b0b3a0ca457fdc44e60ca51150895555ada3954` 已提交、推送并以 `ls-remote` 核对，当前3898测试快照一致；最新变更映射及发布回执另存，本次文档／证据单独提交 |
 
 ## 结论身份
 

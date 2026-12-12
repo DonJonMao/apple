@@ -1,32 +1,40 @@
 # 月报 v3 证据
 
-本目录只包含合成训练、合成身体记录和已获准公开资料的验证工件。数据库、凭据、请求头和本机私人绝对路径不进入提交。各批次保留原身份和失败，当前不能据此宣布最终验收完成。
+本目录只包含合成训练、合成身体记录和已获准公开资料的验证工件。数据库、凭据、请求头和本机私人绝对路径不进入提交。各批次保留原身份和失败；软件、页面、真实模型与科学验证分别记录，不将用户接受未验证状态写成模型通过。
+
+当前报告4.16／阅读摘要2的完整回归为 **3898/3898**，源码及完整测试快照稳定，见 [tested-code-cross-target-01.json](tested-code-cross-target-01.json) 与 [pytest-full-10](pytest-full-10/summary.json)。新增多部位联合下一步、相反观察、重复归属／未知协议及最新回升守卫，当前核心事实版见 [cross-target-current-core-01/month.md](cross-target-current-core-01/month.md)，12种真实服务情境及独立边界审核见 [cross-target-validation-01](cross-target-validation-01/receipt.json)。
+
+用户明确决定 [不追加，保留完整矩阵未验证状态](model-matrix-deferred-by-user-01.json)。原账本未变，本次新增模型调用为0；M01单份真实探测仍只绑定原e9源码和自身完整审核，不扩成当前矩阵。
 
 2026-12-12 用户已取消月报生成耗时限制，生成质量和完整交付继续验收；月报冷15秒／热3秒改为历史门槛，原测量与失败不改写为性能通过。并行提速候选停止集成，产品继续使用稳定实现。需求范围及原话见 [`generation-time-requirement-change-01.json`](generation-time-requirement-change-01.json)。模型调用预算和单份120秒合同保持原授权，不新增请求。
 
-当前源码检查点 `e450528e733de942cd758253695b21d99b13d597` 已提交、推送并以 `ls-remote` 核对；`pytest-full-09` 为 **3833/3833**，完整节点及源码稳定。见 [`tested-code-e450528.json`](tested-code-e450528.json)。实际 worker04 冷生成 **25.291 秒**，完整 multi／Markdown／raw／完整 KB／审计／源码／账本均核对通过，原15秒判定保留；一冷两热不是正式浏览器p95。M01真实模型仍绑定e9的一次首答及独立审核，AI合同未变，完整矩阵未验证。
+此前源码检查点 `e450528e733de942cd758253695b21d99b13d597` 已提交、推送并以 `ls-remote` 核对；`pytest-full-09` 为 **3833/3833**，完整节点及源码稳定。见 [`tested-code-e450528.json`](tested-code-e450528.json)。实际 worker04 冷生成 **25.291 秒**，完整 multi／Markdown／raw／完整 KB／审计／源码／账本均核对通过，原15秒判定保留；一冷两热不是正式浏览器p95。M01真实模型仍绑定e9的一次首答及独立审核，AI合同未变，完整矩阵未验证。
 
-当前源码的正式浏览器09已完成186次报告操作／186次下载／36个布局及阅读检查，测后完整输入审计通过。个人月／周四项延迟通过；目标规模生成冷 **27.349 秒**失败、30热p95 **0.979秒**通过，重开冷／热p95 **0.988／0.331秒**通过。执行HEAD为e8edcf0文档／证据检查点，产品仍与e450/full09快照相同；0模型调用，没有新增模型授权。
+此前 e450 源码的正式浏览器09已完成186次报告操作／186次下载／36个布局及阅读检查，测后完整输入审计通过。个人月／周四项延迟通过；目标规模生成冷 **27.349 秒**失败、30热p95 **0.979秒**通过，重开冷／热p95 **0.988／0.331秒**通过。执行HEAD为e8edcf0文档／证据检查点，产品仍与e450/full09快照相同；0模型调用，没有新增模型授权。
 
 私有只读历史会话和detached冻结引用已在e450回归与诊断。独立进程runtime hooks实验已完成一次冷19.042秒、两次缓存热生成；完整multi及Markdown一致，仍超过15秒且未集成产品。它不证明整个report/questions/readlinks对象等价，也未验证并发、取消或失败路径；所有历史11da／worker03／profile04身份保留。
 
 同源码 worker03 一次冷生成 **26.6389188543 秒**、两次热 **0.04262567／0.04058950 秒**，完整 multi／Markdown 与08逐字段／字节相同，输入、全库、审计、源码、账本和0网络核对通过。该工作树随后映射到11da352，原执行HEAD为fdef020；一次观察比worker02低4.806秒，仍超15秒，不是正式浏览器p95或总体稳定收益。profile04唯一一次为39.3809442669仪器秒，只定位热点；原第08批正式浏览器性能目标规模冷生成41.452秒失败保留，当前09另存。
 
-最近九例事实仍为e9d7bbe的facts07，0模型并经独立审核；Prompt2.7.1实际M01探测也仍在e9d7bbe，一次调用、四门独审通过。AI合同与11da352相同，但未在11da352重跑模型或完整矩阵。用户仅授权probe_only，已消费1报告/1调用，不得继续调用或启动formal4。第三轮2.7.0的 **0/18、36调用、0错误发布**以及diagnostic02的4份错误发布全部保留。当前完整模型矩阵仍未验证；月报生成时限已按新要求取消。
+历史九例事实批次仍为e9d7bbe的facts07，0模型并经独立审核；Prompt2.7.1实际M01探测也仍在e9d7bbe，一次调用、四门独审通过。AI合同与11da352相同，但未在11da352重跑模型或完整矩阵。用户仅授权probe_only，已消费1报告/1调用，不得继续调用或启动formal4。第三轮2.7.0的 **0/18、36调用、0错误发布**以及diagnostic02的4份错误发布全部保留。当前完整模型矩阵仍未验证；月报生成时限已按新要求取消。
 
 | 工件 | 身份与范围 |
 | --- | --- |
+| [tested-code-cross-target-01.json](tested-code-cross-target-01.json)、[pytest-full-10](pytest-full-10/summary.json) | 当前4.16源码3898项完整回归通过，节点精确一次，源码及测试快照稳定；新增65项包含在3898内，不重复计数。 |
+| [cross-target-validation-01](cross-target-validation-01/receipt.json)、[cross-target-current-core-01](cross-target-current-core-01/receipt.json) | 多部位正式服务12情境／26项、引用/协议/解剖37项负控、无关身体输入2项；当前M01事实版取自full10真实冻结，不是模型生成。失败及测试工具假设错误原件保留。 |
+| [cross-target-browser-final-01](cross-target-browser-final-01/receipt.json) | 同源码分两阶段完成10个桌面／390px视图、40截图、20次完整下载、132关键表行、22原组修订及14联合正文；02的143中断保留，8完成页另审核，03补旧2页。旧4.15不加新结论，0模型／后台网络。 |
+| [model-matrix-deferred-by-user-01.json](model-matrix-deferred-by-user-01.json) | 用户明确不追加并接受完整矩阵未验证状态；原账本未变，0新增调用，不记作完整原v3模型验收通过。 |
 | [`generation-time-requirement-change-01.json`](generation-time-requirement-change-01.json)、[`static-checks-11.json`](static-checks-11.json)、[`privacy-review-11.json`](privacy-review-11.json) | 用户取消月报生成耗时门槛，独立只读核对无15秒中止；产品、测试、工具及配置与3833项full09快照相同，Ruff及本次差异检查通过。本次仅更新文档与验收状态，0新增模型／性能／pytest执行，候选未合入。 |
-| [`performance-final09-evidence/`](performance-final09-evidence/export-receipt.json)、[`performance-final09-target-scale-month/`](performance-final09-target-scale-month/summary.json) | 当前e450源码正式09：186操作／186下载／36六宽完成，个人月／周延迟通过；目标冷27.349秒仍失败，其余延迟通过。拒绝守卫、源码／账本稳定，模型调用0，完整输入与冻结输出审计通过；双SHA公开投影，不覆盖旧失败。 |
+| [`performance-final09-evidence/`](performance-final09-evidence/export-receipt.json)、[`performance-final09-target-scale-month/`](performance-final09-target-scale-month/summary.json) | 历史e450源码正式09：186操作／186下载／36六宽完成，个人月／周延迟通过；目标冷27.349秒仍失败，其余延迟通过。拒绝守卫、源码／账本稳定，模型调用0，完整输入与冻结输出审计通过；双SHA公开投影，不覆盖旧失败。 |
 | [`performance-final09-evidence/performance-final09-post-audit-preparation/result.json`](performance-final09-evidence/performance-final09-post-audit-preparation/result.json) | 新typed算法直接重比08／原库／09：8库×9 raw、7 KB各19/11表、1756audit前缀及各副本追加9条、42连接稳定零写；93个新ID逐MD/ref核对，3次独立全multi重建与canonicalSHA相等，其他仅按完全相同reading文本继承。旧8表覆盖缺口和不能复现旧SHA算法均披露。 |
 | [`process-feasibility-01-optimization-review-01.md`](process-feasibility-01-optimization-review-01.md)、[`native-json-inspection-feasibility-01/`](native-json-inspection-feasibility-01/type-probe-01-receipt.json) | 只读热点复核及17项已执行类型语义探测；NaN→null、Enum/UUID/Fragment接受等证实不能把native成功当finite/exact-builtin证书。该native方向未跑单图速度基准、未进入产品；后续canonical-reference为下行独立实验。 |
 | [`canonical-reference-feasibility-01/`](canonical-reference-feasibility-01/RESULT.md) | 后续一次纯本地微实验：52兼容检查及4kernel精确字节／SHA通过，但wholemulti1.550秒基线对候选9.453／6.962秒，members1.480对2.960／2.256秒，拒绝集成。单次观察、非最终报告、无DB／报告／模型调用；全部原件和退化结果保留。 |
 | [`static-checks-10.json`](static-checks-10.json)、[`privacy-review-10.json`](privacy-review-10.json) | 负向微实验工件增量检查通过、无排除，新增内容扫描0匹配；源码／账本未变。52是独立codec实验，不加到3833项pytest分母。 |
-| [`static-checks-09.json`](static-checks-09.json)、[`privacy-review-09.json`](privacy-review-09.json) | 当前正式09证据增量完整暂存检查通过、无排除，源码仍对应3833项full09；新增内容凭据／私人路径／禁止文件匹配0。历史static08及更早冻结文本失败保留，不宣称全历史清洁。 |
+| [`static-checks-09.json`](static-checks-09.json)、[`privacy-review-09.json`](privacy-review-09.json) | 该历史正式09证据增量完整暂存检查通过、无排除，源码仍对应3833项full09；新增内容凭据／私人路径／禁止文件匹配0。历史static08及更早冻结文本失败保留，不宣称全历史清洁。 |
 | [`process-feasibility-01/`](process-feasibility-01/receipt.json)、[`process-feasibility-01-postreview-01.md`](process-feasibility-01-postreview-01.md) | 同e450源码的runtime hooks实验，一冷19.0421525389秒、两热0.08949483/0.04399664秒；三个完整multi及MD精确一致、输入/源码/账本/0网络通过。全局hooks、固定成功路径及未对照的内部对象限制明确保留；不是产品、正式p95或15秒达标。原blocked/修订/harness失败原件及公开投影SHA一并保留。 |
 | [`passed-pytest-temp-cleanup-receipt-01.md`](passed-pytest-temp-cleanup-receipt-01.md) | 精确范围删除144个已通过测试的可再生临时fixture根，实际释放17.846GiB；486份外层证据、失败批次、全部产品/模型/性能DB与08参照保留且SHA复核。 |
 | [`static-checks-08.json`](static-checks-08.json)、[`privacy-review-08.json`](privacy-review-08.json) | 本次工件内容扫描0匹配，源码仍对应full09；全量暂存检查在五个冻结文本的原空白处失败，仅排除这五处文件的补充检查通过，Ruff通过。失败与原字节均保留，不改写成全部静态检查通过。 |
-| [`pytest-full-09/`](pytest-full-09/summary.json)、[`tested-code-e450528.json`](tested-code-e450528.json) | 当前3833/3833，节点exact、源码前后稳定；真实模型依然只是e9单份M01、AI合同不变。 |
+| [`pytest-full-09/`](pytest-full-09/summary.json)、[`tested-code-e450528.json`](tested-code-e450528.json) | 历史e450的3833/3833，节点exact、源码前后稳定；真实模型依然只是e9单份M01、AI合同不变。 |
 | [`candidate-worker-04/`](candidate-worker-04/receipt.json)、[`freeze-session-software-03/`](freeze-session-software-03/receipt.json)、[`session-readonly-01/`](session-readonly-01/receipt.json) | 当前隔离快照／历史目标私有读通过专项、相邻和全量；冷25.291秒仍失败。完整输出及输入等价，不是正式p95。 |
 | [`implementation-change-map-e450528.json`](implementation-change-map-e450528.json) | 当前源码历史映射，所有旧map保留；路径登记不是验收通过。 |
 | `baseline/month.md` | `499c2db` 评审时已保存的合成事实报告，逐字节复制，不重新生成。其结束时刻是上海时间 `2026-11-30T23:59:59+08:00`，结束不含，仍属未完整自然月。 |
@@ -39,7 +47,7 @@
 | [`formal-03-user-authorization.json`](formal-03-user-authorization.json)、[`model-budget-review-02.json`](model-budget-review-02.json) | 实际用户回复及第三轮完整账本，追加18份已经用尽；无获准后续模型调用，原预算/失败不重置。 |
 | [`compatibility-probe-01/`](compatibility-probe-01/manifest.json)、[`probe-user-authorization-01.json`](probe-user-authorization-01.json)、[`model-budget-review-03.json`](model-budget-review-03.json) | 用户仅追加1份probe/最多2调用，实际M01首答1调用通过完整schema和原发布校验，独立完整语义通过，原文和逐项核对另存；未获准或运行formal4，单例不代表矩阵。原诊断12+新probe1=13诊断类、正式54均保留。 |
 | [`compatibility-probe-01-assistant-review/`](compatibility-probe-01-assistant-review/review.md)、[`model-budget-review-04.json`](model-budget-review-04.json) | 独立助手核对36项冻结链、24原组/8身体/18关键行/2行动基线及完整原文，四项审核通过；错误SQL重哈希假设原检查保留，正确可见修订重建后24项匹配。仅1份M01，不是真人/专业审核或正式矩阵。 |
-| [`pytest-full-08/`](pytest-full-08/summary.json)、[`tested-code-11da352.json`](tested-code-11da352.json)、[`implementation-change-map-11da352.json`](implementation-change-map-11da352.json) | 当前11da352完整3809/3809回归，收集/执行/结束节点恰好一次，完整877路径快照及源码稳定；提交后快照与测试相同，已核对推送。不是模型或性能达标证明。 |
+| [`pytest-full-08/`](pytest-full-08/summary.json)、[`tested-code-11da352.json`](tested-code-11da352.json)、[`implementation-change-map-11da352.json`](implementation-change-map-11da352.json) | 历史11da352完整3809/3809回归，收集/执行/结束节点恰好一次，完整877路径快照及源码稳定；提交后快照与测试相同，已核对推送。不是模型或性能达标证明。 |
 | [`performance-reuse-software-02/`](performance-reuse-software-02/receipt.json) | 当前两处窄改的软件及独立只读审核：CopyPlan目标15/同生产51、storage70、最终equivalence05的240codec+80legacy比较通过，151布局改变；equivalence04原结果另存，不冒称最终源码。普通小图保留legacy单编码，宽小图可能预编码再legacy，不宣称任意JSON单遍或8MiB总内存。 |
 | [`candidate-worker-03/`](candidate-worker-03/receipt.json) | 同源码提交前工作树一次冷26.6389188543秒、两热0.04262567/0.04058950秒，计时边界与UI worker相同；完整multi无忽略字段、MD519752字节均等于08。原始输入/全KB/审计/源码/账本/0网络通过；观察比worker02低4.806秒，仍超15秒，一冷两热不作p95或稳定收益。 |
 | [`candidate-profile-04/`](candidate-profile-04/receipt.json) | 11da352唯一一次cProfile39.3809442669秒，完整输出/输入/source/ledger通过、0网络。scan4.060（成员3.475）、multi保存3.179、sleep4.528、ReferenceCopies1.136均为仪器热点，不是实际latency或精确收益。 |
@@ -112,4 +120,4 @@ PYTHONPATH=src:. .venv/bin/python tools/monthly_report_v3_artifacts.py --invento
 
 Prompt 2.7.1 在e9d7bbe的真实单例及审核（与11da352 AI合同相同，未扩成新检查点矩阵）：[M01 生成报告](compatibility-probe-01/M01-1/month.md)、[独立完整语义审核](compatibility-probe-01-assistant-review/review.md)。已授权的单份探测结束，实际1调用；完整矩阵仍未验证，也未获准继续调用。
 
-当前 e450／full09／worker04 证据新增后的内容检查见 [privacy-review-07.json](privacy-review-07.json)。当前源码已通过3833项；新独立进程实验另有公开投影和后审阅，仍不计产品验收。
+历史 e450／full09／worker04 证据新增后的内容检查见 [privacy-review-07.json](privacy-review-07.json)。该时点源码通过3833项；当时独立进程实验另有公开投影和后审阅，仍不计产品验收。

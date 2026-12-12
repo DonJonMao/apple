@@ -1,0 +1,820 @@
+{
+  "identity": "same_source_two_stage_browser_aggregate_8_new_plus_2_legacy_views_not_single_process_completion",
+  "synthetic_only": true,
+  "recorded_at": "2026-12-12T02:16:51.635436+00:00",
+  "source_sha256": "013e6f76735dabc294f02611509a2472836a4c84e41444b874a932c10ce2bbbe",
+  "source_check": "same source before02,after interrupted02 read-only audit,before03,after03 and aggregate",
+  "outcome": "all10_declared_views_pass_with_interrupted02_preserved",
+  "single_process_ten_view_completion_claimed": false,
+  "components": [
+    {
+      "run": "multibody-browser-01",
+      "outcome": "startup import omission and asynchronous Arrow driver assertion failure preserved",
+      "used_as_pass": false
+    },
+    {
+      "run": "multibody-browser-02",
+      "outcome": "eight declared new views completed, then exit143 during legacy; reason unknown; original complete:false retained",
+      "exit_code": 143,
+      "original_result_sha256": "c751beb0157350c348caebe9a710a657e4db34542f540dba38c04f8336e30204",
+      "driver_sha256": "e018f60a645ff6d191960a05615470a9f6d7923ddec5f1a3897877e42878564a",
+      "completed_views": 8,
+      "readonly_audit_sha256": "abaf99da42e263de7a0a06e7c9b05ce7cda30a754fe1ffde3e7483e7a7abc49f"
+    },
+    {
+      "run": "multibody-browser-03",
+      "outcome": "two legacy views completed and finalized",
+      "exit_code": 0,
+      "result_sha256": "09cbb6ae9e4341e6591ab82cfa7c3117b4b029c72a8124ec993637aa3671b205",
+      "driver_sha256": "17494b5a2271eeee7b7c879984b4765a16a5117722dc71ecdbc47b8d93da45a9",
+      "completed_views": 2
+    }
+  ],
+  "totals": {
+    "completed_views": 10,
+    "new_report_views": 8,
+    "legacy_report_views": 2,
+    "screenshots": 40,
+    "frozen_downloads": 20,
+    "exact_Arrow_key_record_rows_across_views": 132,
+    "exact_focus_originals_across_views": 22,
+    "overall_review_UI_MD_line_checks": 14,
+    "distinct_isolated_databases": 5,
+    "raw_and_report_tables_per_database": 13,
+    "actual_model_calls": 0,
+    "backend_network_attempts": 0
+  },
+  "legacy": {
+    "generation_source": "53201e05f3e8edb6b9014b327c375e37f4e1bb0e81bb5594d0e809af4da205de",
+    "report_version": "joint-period-report-4.15.0",
+    "overall_review_absent": true,
+    "current_UI_did_not_add_new_conclusion": true,
+    "original_markdown_sha256": "aa39b7da51815e0c5c3f097fb90fd05743a53f63f616e28ab0457d3247d14275",
+    "original_source_files_unchanged": true
+  },
+  "browser": "Chromium 159.0.8154.6",
+  "physical_safari_tested": false,
+  "performance_acceptance_claimed": false,
+  "real_model_acceptance_claimed": false,
+  "views": [
+    {
+      "case": "joint",
+      "width": 1440,
+      "report_id": "8d4ee787a2cefc4acf891d452da987a17348a933f6a62c37f573e7a8ea9095bd",
+      "first_screen": {
+        "dimensions": {
+          "width": 1440,
+          "height": 1000,
+          "document": 1440,
+          "body": 1440,
+          "main": 1440
+        },
+        "first_finding_box": {
+          "x": 96,
+          "y": 688.171875,
+          "width": 1248,
+          "height": 51.1875
+        },
+        "no_horizontal_overflow": true,
+        "complete_first_finding_in_viewport": true
+      },
+      "overall_review_status": "cochange_observed",
+      "overall_review_lines_exact_in_UI_and_MD": 3,
+      "all_action_lines_exact": 2,
+      "key_table": {
+        "default_rows": 0,
+        "expanded_before_read_rows": 0,
+        "actual_rows": 12,
+        "all_values_exact": true,
+        "measurement": "decoded_server_to_browser_Arrow_payload"
+      },
+      "originals": [
+        {
+          "exercise_id": "psa.ex.lat_pulldown",
+          "original_id": "4dd3ff95-b113-5902-84c9-d7f0b30e87ac",
+          "revision": 2,
+          "date": "2026-11-25",
+          "frozen_match": true
+        },
+        {
+          "exercise_id": "psa.ex.barbell_bench_press",
+          "original_id": "04eb9a9c-3dd0-573a-bdf4-b72fa4e556ae",
+          "revision": 2,
+          "date": "2026-11-25",
+          "frozen_match": true
+        }
+      ],
+      "download": {
+        "seconds": 0.40515314042568207,
+        "bytes": 20031,
+        "sha256": "7980996fcd699d9194ce490101bca195a5a7cdfe4fdba2a39c4fc1f3cd202e81",
+        "frozen_exact": true
+      },
+      "full_evidence": {
+        "explicit_read_seconds": 0.426559142768383,
+        "default_appendix_not_rendered": true,
+        "headings_checked": 15,
+        "table_rows_checked": 30,
+        "prose_lines_checked": 73,
+        "read_only_ledger_unchanged": true,
+        "new_model_calls": 0,
+        "download_after_read": {
+          "seconds": 0.9200374409556389,
+          "bytes": 20031,
+          "sha256": "7980996fcd699d9194ce490101bca195a5a7cdfe4fdba2a39c4fc1f3cd202e81",
+          "frozen_exact": true
+        }
+      },
+      "exact_data_snapshot_unchanged": true,
+      "full_reopen_exact": true,
+      "new_model_calls": 0,
+      "backend_network_attempts": 0,
+      "console_errors": []
+    },
+    {
+      "case": "joint",
+      "width": 390,
+      "report_id": "8d4ee787a2cefc4acf891d452da987a17348a933f6a62c37f573e7a8ea9095bd",
+      "first_screen": {
+        "dimensions": {
+          "width": 390,
+          "height": 844,
+          "document": 390,
+          "body": 390,
+          "main": 390
+        },
+        "first_finding_box": {
+          "x": 16,
+          "y": 644.953125,
+          "width": 358,
+          "height": 127.96875
+        },
+        "no_horizontal_overflow": true,
+        "complete_first_finding_in_viewport": true
+      },
+      "overall_review_status": "cochange_observed",
+      "overall_review_lines_exact_in_UI_and_MD": 3,
+      "all_action_lines_exact": 2,
+      "key_table": {
+        "default_rows": 0,
+        "expanded_before_read_rows": 0,
+        "actual_rows": 12,
+        "all_values_exact": true,
+        "measurement": "decoded_server_to_browser_Arrow_payload"
+      },
+      "originals": [
+        {
+          "exercise_id": "psa.ex.lat_pulldown",
+          "original_id": "4dd3ff95-b113-5902-84c9-d7f0b30e87ac",
+          "revision": 2,
+          "date": "2026-11-25",
+          "frozen_match": true
+        },
+        {
+          "exercise_id": "psa.ex.barbell_bench_press",
+          "original_id": "04eb9a9c-3dd0-573a-bdf4-b72fa4e556ae",
+          "revision": 2,
+          "date": "2026-11-25",
+          "frozen_match": true
+        }
+      ],
+      "download": {
+        "seconds": 0.9263792335987091,
+        "bytes": 20031,
+        "sha256": "7980996fcd699d9194ce490101bca195a5a7cdfe4fdba2a39c4fc1f3cd202e81",
+        "frozen_exact": true
+      },
+      "full_evidence": {
+        "explicit_read_seconds": 0.40156057476997375,
+        "default_appendix_not_rendered": true,
+        "headings_checked": 15,
+        "table_rows_checked": 30,
+        "prose_lines_checked": 73,
+        "read_only_ledger_unchanged": true,
+        "new_model_calls": 0,
+        "download_after_read": {
+          "seconds": 0.9199786335229874,
+          "bytes": 20031,
+          "sha256": "7980996fcd699d9194ce490101bca195a5a7cdfe4fdba2a39c4fc1f3cd202e81",
+          "frozen_exact": true
+        }
+      },
+      "exact_data_snapshot_unchanged": true,
+      "full_reopen_exact": true,
+      "new_model_calls": 0,
+      "backend_network_attempts": 0,
+      "console_errors": []
+    },
+    {
+      "case": "divergent_target",
+      "width": 1440,
+      "report_id": "bbf13aa3e698f24576f5e950c1d75b6f691cd40a3f5b46a8c0d2489bfda80c00",
+      "first_screen": {
+        "dimensions": {
+          "width": 1440,
+          "height": 1000,
+          "document": 1440,
+          "body": 1440,
+          "main": 1440
+        },
+        "first_finding_box": {
+          "x": 96,
+          "y": 688.171875,
+          "width": 1248,
+          "height": 25.59375
+        },
+        "no_horizontal_overflow": true,
+        "complete_first_finding_in_viewport": true
+      },
+      "overall_review_status": "not_established",
+      "overall_review_lines_exact_in_UI_and_MD": 0,
+      "all_action_lines_exact": 2,
+      "key_table": {
+        "default_rows": 0,
+        "expanded_before_read_rows": 0,
+        "actual_rows": 12,
+        "all_values_exact": true,
+        "measurement": "decoded_server_to_browser_Arrow_payload"
+      },
+      "originals": [
+        {
+          "exercise_id": "psa.ex.lat_pulldown",
+          "original_id": "4dd3ff95-b113-5902-84c9-d7f0b30e87ac",
+          "revision": 2,
+          "date": "2026-11-25",
+          "frozen_match": true
+        },
+        {
+          "exercise_id": "psa.ex.barbell_bench_press",
+          "original_id": "04eb9a9c-3dd0-573a-bdf4-b72fa4e556ae",
+          "revision": 2,
+          "date": "2026-11-25",
+          "frozen_match": true
+        }
+      ],
+      "download": {
+        "seconds": 0.412692628800869,
+        "bytes": 18876,
+        "sha256": "eaa72b7c95d846c6bc613620e8e7230ba071f4d7ae6c81961055703a92c60949",
+        "frozen_exact": true
+      },
+      "full_evidence": {
+        "explicit_read_seconds": 0.414730466902256,
+        "default_appendix_not_rendered": true,
+        "headings_checked": 15,
+        "table_rows_checked": 30,
+        "prose_lines_checked": 71,
+        "read_only_ledger_unchanged": true,
+        "new_model_calls": 0,
+        "download_after_read": {
+          "seconds": 0.9172014147043228,
+          "bytes": 18876,
+          "sha256": "eaa72b7c95d846c6bc613620e8e7230ba071f4d7ae6c81961055703a92c60949",
+          "frozen_exact": true
+        }
+      },
+      "exact_data_snapshot_unchanged": true,
+      "full_reopen_exact": true,
+      "new_model_calls": 0,
+      "backend_network_attempts": 0,
+      "console_errors": []
+    },
+    {
+      "case": "divergent_target",
+      "width": 390,
+      "report_id": "bbf13aa3e698f24576f5e950c1d75b6f691cd40a3f5b46a8c0d2489bfda80c00",
+      "first_screen": {
+        "dimensions": {
+          "width": 390,
+          "height": 844,
+          "document": 390,
+          "body": 390,
+          "main": 390
+        },
+        "first_finding_box": {
+          "x": 16,
+          "y": 644.953125,
+          "width": 358,
+          "height": 102.375
+        },
+        "no_horizontal_overflow": true,
+        "complete_first_finding_in_viewport": true
+      },
+      "overall_review_status": "not_established",
+      "overall_review_lines_exact_in_UI_and_MD": 0,
+      "all_action_lines_exact": 2,
+      "key_table": {
+        "default_rows": 0,
+        "expanded_before_read_rows": 0,
+        "actual_rows": 12,
+        "all_values_exact": true,
+        "measurement": "decoded_server_to_browser_Arrow_payload"
+      },
+      "originals": [
+        {
+          "exercise_id": "psa.ex.lat_pulldown",
+          "original_id": "4dd3ff95-b113-5902-84c9-d7f0b30e87ac",
+          "revision": 2,
+          "date": "2026-11-25",
+          "frozen_match": true
+        },
+        {
+          "exercise_id": "psa.ex.barbell_bench_press",
+          "original_id": "04eb9a9c-3dd0-573a-bdf4-b72fa4e556ae",
+          "revision": 2,
+          "date": "2026-11-25",
+          "frozen_match": true
+        }
+      ],
+      "download": {
+        "seconds": 0.9160239920020103,
+        "bytes": 18876,
+        "sha256": "eaa72b7c95d846c6bc613620e8e7230ba071f4d7ae6c81961055703a92c60949",
+        "frozen_exact": true
+      },
+      "full_evidence": {
+        "explicit_read_seconds": 0.4065936803817749,
+        "default_appendix_not_rendered": true,
+        "headings_checked": 15,
+        "table_rows_checked": 30,
+        "prose_lines_checked": 71,
+        "read_only_ledger_unchanged": true,
+        "new_model_calls": 0,
+        "download_after_read": {
+          "seconds": 0.9269506856799126,
+          "bytes": 18876,
+          "sha256": "eaa72b7c95d846c6bc613620e8e7230ba071f4d7ae6c81961055703a92c60949",
+          "frozen_exact": true
+        }
+      },
+      "exact_data_snapshot_unchanged": true,
+      "full_reopen_exact": true,
+      "new_model_calls": 0,
+      "backend_network_attempts": 0,
+      "console_errors": []
+    },
+    {
+      "case": "missing_body",
+      "width": 1440,
+      "report_id": "6520bbdadf36281c40f7c2e332979d004d59770326bbe9be464cf7e878ec5725",
+      "first_screen": {
+        "dimensions": {
+          "width": 1440,
+          "height": 1000,
+          "document": 1440,
+          "body": 1440,
+          "main": 1440
+        },
+        "first_finding_box": {
+          "x": 96,
+          "y": 688.171875,
+          "width": 1248,
+          "height": 51.1875
+        },
+        "no_horizontal_overflow": true,
+        "complete_first_finding_in_viewport": true
+      },
+      "overall_review_status": "not_established",
+      "overall_review_lines_exact_in_UI_and_MD": 0,
+      "all_action_lines_exact": 2,
+      "key_table": {
+        "default_rows": 0,
+        "expanded_before_read_rows": 0,
+        "actual_rows": 12,
+        "all_values_exact": true,
+        "measurement": "decoded_server_to_browser_Arrow_payload"
+      },
+      "originals": [
+        {
+          "exercise_id": "psa.ex.lat_pulldown",
+          "original_id": "4dd3ff95-b113-5902-84c9-d7f0b30e87ac",
+          "revision": 2,
+          "date": "2026-11-25",
+          "frozen_match": true
+        },
+        {
+          "exercise_id": "psa.ex.barbell_bench_press",
+          "original_id": "04eb9a9c-3dd0-573a-bdf4-b72fa4e556ae",
+          "revision": 2,
+          "date": "2026-11-25",
+          "frozen_match": true
+        }
+      ],
+      "download": {
+        "seconds": 0.39946116507053375,
+        "bytes": 17125,
+        "sha256": "7d08cbe8123e73c6dadce6ece645c221653651aec7e240186685b50a26d435be",
+        "frozen_exact": true
+      },
+      "full_evidence": {
+        "explicit_read_seconds": 0.40286441892385483,
+        "default_appendix_not_rendered": true,
+        "headings_checked": 14,
+        "table_rows_checked": 23,
+        "prose_lines_checked": 63,
+        "read_only_ledger_unchanged": true,
+        "new_model_calls": 0,
+        "download_after_read": {
+          "seconds": 0.929071694612503,
+          "bytes": 17125,
+          "sha256": "7d08cbe8123e73c6dadce6ece645c221653651aec7e240186685b50a26d435be",
+          "frozen_exact": true
+        }
+      },
+      "exact_data_snapshot_unchanged": true,
+      "full_reopen_exact": true,
+      "new_model_calls": 0,
+      "backend_network_attempts": 0,
+      "console_errors": []
+    },
+    {
+      "case": "missing_body",
+      "width": 390,
+      "report_id": "6520bbdadf36281c40f7c2e332979d004d59770326bbe9be464cf7e878ec5725",
+      "first_screen": {
+        "dimensions": {
+          "width": 390,
+          "height": 844,
+          "document": 390,
+          "body": 390,
+          "main": 390
+        },
+        "first_finding_box": {
+          "x": 16,
+          "y": 644.953125,
+          "width": 358,
+          "height": 127.96875
+        },
+        "no_horizontal_overflow": true,
+        "complete_first_finding_in_viewport": true
+      },
+      "overall_review_status": "not_established",
+      "overall_review_lines_exact_in_UI_and_MD": 0,
+      "all_action_lines_exact": 2,
+      "key_table": {
+        "default_rows": 0,
+        "expanded_before_read_rows": 0,
+        "actual_rows": 12,
+        "all_values_exact": true,
+        "measurement": "decoded_server_to_browser_Arrow_payload"
+      },
+      "originals": [
+        {
+          "exercise_id": "psa.ex.lat_pulldown",
+          "original_id": "4dd3ff95-b113-5902-84c9-d7f0b30e87ac",
+          "revision": 2,
+          "date": "2026-11-25",
+          "frozen_match": true
+        },
+        {
+          "exercise_id": "psa.ex.barbell_bench_press",
+          "original_id": "04eb9a9c-3dd0-573a-bdf4-b72fa4e556ae",
+          "revision": 2,
+          "date": "2026-11-25",
+          "frozen_match": true
+        }
+      ],
+      "download": {
+        "seconds": 0.9155492410063744,
+        "bytes": 17125,
+        "sha256": "7d08cbe8123e73c6dadce6ece645c221653651aec7e240186685b50a26d435be",
+        "frozen_exact": true
+      },
+      "full_evidence": {
+        "explicit_read_seconds": 0.3660961911082268,
+        "default_appendix_not_rendered": true,
+        "headings_checked": 14,
+        "table_rows_checked": 23,
+        "prose_lines_checked": 63,
+        "read_only_ledger_unchanged": true,
+        "new_model_calls": 0,
+        "download_after_read": {
+          "seconds": 0.9185667932033539,
+          "bytes": 17125,
+          "sha256": "7d08cbe8123e73c6dadce6ece645c221653651aec7e240186685b50a26d435be",
+          "frozen_exact": true
+        }
+      },
+      "exact_data_snapshot_unchanged": true,
+      "full_reopen_exact": true,
+      "new_model_calls": 0,
+      "backend_network_attempts": 0,
+      "console_errors": []
+    },
+    {
+      "case": "third_target_counterexample",
+      "width": 1440,
+      "report_id": "190ba98925aab8690fcefbbb8d4a3b3819a3b57792b5ba4acd14871ed726b04f",
+      "first_screen": {
+        "dimensions": {
+          "width": 1440,
+          "height": 1000,
+          "document": 1440,
+          "body": 1440,
+          "main": 1440
+        },
+        "first_finding_box": {
+          "x": 96,
+          "y": 688.171875,
+          "width": 1248,
+          "height": 25.59375
+        },
+        "no_horizontal_overflow": true,
+        "complete_first_finding_in_viewport": true
+      },
+      "overall_review_status": "mixed_observations",
+      "overall_review_lines_exact_in_UI_and_MD": 4,
+      "all_action_lines_exact": 3,
+      "key_table": {
+        "default_rows": 0,
+        "expanded_before_read_rows": 0,
+        "actual_rows": 18,
+        "all_values_exact": true,
+        "measurement": "decoded_server_to_browser_Arrow_payload"
+      },
+      "originals": [
+        {
+          "exercise_id": "psa.ex.dumbbell_seated_shoulder_press",
+          "original_id": "716854aa-b00c-59ff-a47e-cb5e1c35297b",
+          "revision": 2,
+          "date": "2026-11-25",
+          "frozen_match": true
+        },
+        {
+          "exercise_id": "psa.ex.lat_pulldown",
+          "original_id": "4dd3ff95-b113-5902-84c9-d7f0b30e87ac",
+          "revision": 2,
+          "date": "2026-11-25",
+          "frozen_match": true
+        },
+        {
+          "exercise_id": "psa.ex.barbell_bench_press",
+          "original_id": "04eb9a9c-3dd0-573a-bdf4-b72fa4e556ae",
+          "revision": 2,
+          "date": "2026-11-25",
+          "frozen_match": true
+        }
+      ],
+      "download": {
+        "seconds": 0.40424128621816635,
+        "bytes": 25086,
+        "sha256": "7d1523a7dfc98f02b1c3b3340fef37e26558910190ac34089bda3619700948bc",
+        "frozen_exact": true
+      },
+      "full_evidence": {
+        "explicit_read_seconds": 0.5816317796707153,
+        "default_appendix_not_rendered": true,
+        "headings_checked": 16,
+        "table_rows_checked": 40,
+        "prose_lines_checked": 87,
+        "read_only_ledger_unchanged": true,
+        "new_model_calls": 0,
+        "download_after_read": {
+          "seconds": 0.39862416684627533,
+          "bytes": 25086,
+          "sha256": "7d1523a7dfc98f02b1c3b3340fef37e26558910190ac34089bda3619700948bc",
+          "frozen_exact": true
+        }
+      },
+      "exact_data_snapshot_unchanged": true,
+      "full_reopen_exact": true,
+      "new_model_calls": 0,
+      "backend_network_attempts": 0,
+      "console_errors": []
+    },
+    {
+      "case": "third_target_counterexample",
+      "width": 390,
+      "report_id": "190ba98925aab8690fcefbbb8d4a3b3819a3b57792b5ba4acd14871ed726b04f",
+      "first_screen": {
+        "dimensions": {
+          "width": 390,
+          "height": 844,
+          "document": 390,
+          "body": 390,
+          "main": 390
+        },
+        "first_finding_box": {
+          "x": 16,
+          "y": 644.953125,
+          "width": 358,
+          "height": 102.375
+        },
+        "no_horizontal_overflow": true,
+        "complete_first_finding_in_viewport": true
+      },
+      "overall_review_status": "mixed_observations",
+      "overall_review_lines_exact_in_UI_and_MD": 4,
+      "all_action_lines_exact": 3,
+      "key_table": {
+        "default_rows": 0,
+        "expanded_before_read_rows": 0,
+        "actual_rows": 18,
+        "all_values_exact": true,
+        "measurement": "decoded_server_to_browser_Arrow_payload"
+      },
+      "originals": [
+        {
+          "exercise_id": "psa.ex.dumbbell_seated_shoulder_press",
+          "original_id": "716854aa-b00c-59ff-a47e-cb5e1c35297b",
+          "revision": 2,
+          "date": "2026-11-25",
+          "frozen_match": true
+        },
+        {
+          "exercise_id": "psa.ex.lat_pulldown",
+          "original_id": "4dd3ff95-b113-5902-84c9-d7f0b30e87ac",
+          "revision": 2,
+          "date": "2026-11-25",
+          "frozen_match": true
+        },
+        {
+          "exercise_id": "psa.ex.barbell_bench_press",
+          "original_id": "04eb9a9c-3dd0-573a-bdf4-b72fa4e556ae",
+          "revision": 2,
+          "date": "2026-11-25",
+          "frozen_match": true
+        }
+      ],
+      "download": {
+        "seconds": 0.9168167263269424,
+        "bytes": 25086,
+        "sha256": "7d1523a7dfc98f02b1c3b3340fef37e26558910190ac34089bda3619700948bc",
+        "frozen_exact": true
+      },
+      "full_evidence": {
+        "explicit_read_seconds": 0.4568089693784714,
+        "default_appendix_not_rendered": true,
+        "headings_checked": 16,
+        "table_rows_checked": 40,
+        "prose_lines_checked": 87,
+        "read_only_ledger_unchanged": true,
+        "new_model_calls": 0,
+        "download_after_read": {
+          "seconds": 0.9256583228707314,
+          "bytes": 25086,
+          "sha256": "7d1523a7dfc98f02b1c3b3340fef37e26558910190ac34089bda3619700948bc",
+          "frozen_exact": true
+        }
+      },
+      "exact_data_snapshot_unchanged": true,
+      "full_reopen_exact": true,
+      "new_model_calls": 0,
+      "backend_network_attempts": 0,
+      "console_errors": []
+    },
+    {
+      "case": "legacy_joint_415",
+      "width": 1440,
+      "report_id": "8d4ee787a2cefc4acf891d452da987a17348a933f6a62c37f573e7a8ea9095bd",
+      "first_screen": {
+        "dimensions": {
+          "width": 1440,
+          "height": 1000,
+          "document": 1440,
+          "body": 1440,
+          "main": 1440
+        },
+        "first_finding_box": {
+          "x": 96,
+          "y": 688.171875,
+          "width": 1248,
+          "height": 51.1875
+        },
+        "no_horizontal_overflow": true,
+        "complete_first_finding_in_viewport": true
+      },
+      "overall_review_status": "absent_in_legacy",
+      "overall_review_lines_exact_in_UI_and_MD": 0,
+      "all_action_lines_exact": 2,
+      "key_table": {
+        "default_rows": 0,
+        "expanded_before_read_rows": 0,
+        "actual_rows": 12,
+        "all_values_exact": true,
+        "measurement": "decoded_server_to_browser_Arrow_payload"
+      },
+      "originals": [
+        {
+          "exercise_id": "psa.ex.lat_pulldown",
+          "original_id": "4dd3ff95-b113-5902-84c9-d7f0b30e87ac",
+          "revision": 2,
+          "date": "2026-11-25",
+          "frozen_match": true
+        },
+        {
+          "exercise_id": "psa.ex.barbell_bench_press",
+          "original_id": "04eb9a9c-3dd0-573a-bdf4-b72fa4e556ae",
+          "revision": 2,
+          "date": "2026-11-25",
+          "frozen_match": true
+        }
+      ],
+      "download": {
+        "seconds": 0.4199083223938942,
+        "bytes": 19553,
+        "sha256": "aa39b7da51815e0c5c3f097fb90fd05743a53f63f616e28ab0457d3247d14275",
+        "frozen_exact": true
+      },
+      "full_evidence": {
+        "explicit_read_seconds": 0.3913656994700432,
+        "default_appendix_not_rendered": true,
+        "headings_checked": 15,
+        "table_rows_checked": 30,
+        "prose_lines_checked": 73,
+        "read_only_ledger_unchanged": true,
+        "new_model_calls": 0,
+        "download_after_read": {
+          "seconds": 0.9265362024307251,
+          "bytes": 19553,
+          "sha256": "aa39b7da51815e0c5c3f097fb90fd05743a53f63f616e28ab0457d3247d14275",
+          "frozen_exact": true
+        }
+      },
+      "exact_data_snapshot_unchanged": true,
+      "full_reopen_exact": true,
+      "new_model_calls": 0,
+      "backend_network_attempts": 0,
+      "console_errors": []
+    },
+    {
+      "case": "legacy_joint_415",
+      "width": 390,
+      "report_id": "8d4ee787a2cefc4acf891d452da987a17348a933f6a62c37f573e7a8ea9095bd",
+      "first_screen": {
+        "dimensions": {
+          "width": 390,
+          "height": 844,
+          "document": 390,
+          "body": 390,
+          "main": 390
+        },
+        "first_finding_box": {
+          "x": 16,
+          "y": 644.953125,
+          "width": 358,
+          "height": 127.96875
+        },
+        "no_horizontal_overflow": true,
+        "complete_first_finding_in_viewport": true
+      },
+      "overall_review_status": "absent_in_legacy",
+      "overall_review_lines_exact_in_UI_and_MD": 0,
+      "all_action_lines_exact": 2,
+      "key_table": {
+        "default_rows": 0,
+        "expanded_before_read_rows": 0,
+        "actual_rows": 12,
+        "all_values_exact": true,
+        "measurement": "decoded_server_to_browser_Arrow_payload"
+      },
+      "originals": [
+        {
+          "exercise_id": "psa.ex.lat_pulldown",
+          "original_id": "4dd3ff95-b113-5902-84c9-d7f0b30e87ac",
+          "revision": 2,
+          "date": "2026-11-25",
+          "frozen_match": true
+        },
+        {
+          "exercise_id": "psa.ex.barbell_bench_press",
+          "original_id": "04eb9a9c-3dd0-573a-bdf4-b72fa4e556ae",
+          "revision": 2,
+          "date": "2026-11-25",
+          "frozen_match": true
+        }
+      ],
+      "download": {
+        "seconds": 0.9143329486250877,
+        "bytes": 19553,
+        "sha256": "aa39b7da51815e0c5c3f097fb90fd05743a53f63f616e28ab0457d3247d14275",
+        "frozen_exact": true
+      },
+      "full_evidence": {
+        "explicit_read_seconds": 0.4079703837633133,
+        "default_appendix_not_rendered": true,
+        "headings_checked": 15,
+        "table_rows_checked": 30,
+        "prose_lines_checked": 73,
+        "read_only_ledger_unchanged": true,
+        "new_model_calls": 0,
+        "download_after_read": {
+          "seconds": 0.9252834692597389,
+          "bytes": 19553,
+          "sha256": "aa39b7da51815e0c5c3f097fb90fd05743a53f63f616e28ab0457d3247d14275",
+          "frozen_exact": true
+        }
+      },
+      "exact_data_snapshot_unchanged": true,
+      "full_reopen_exact": true,
+      "new_model_calls": 0,
+      "backend_network_attempts": 0,
+      "console_errors": []
+    }
+  ],
+  "visual_inspection": [
+    "joint390 first finding and next steps",
+    "third_target_counterexample390 next steps preserves contrary shoulder task",
+    "legacy390 next steps retains old individual actions without added cross-target advice"
+  ]
+}

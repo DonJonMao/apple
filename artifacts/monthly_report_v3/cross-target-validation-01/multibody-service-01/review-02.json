@@ -1,0 +1,153 @@
+{
+  "version": "monthly-multibody-public-service-review-2",
+  "created_at": "2026-12-12T02:09:32.241706+00:00",
+  "synthetic_only": true,
+  "identity": "final_targeted_source_frozen_software_check_not_real_model_validation",
+  "previous_review": "review.json",
+  "current_run": "pytest-05.receipt.json",
+  "passed": 26,
+  "unique_nodes": 26,
+  "failures": 0,
+  "errors": 0,
+  "small_databases": 12,
+  "source_stable": true,
+  "source_tree_sha256": "013e6f76735dabc294f02611509a2472836a4c84e41444b874a932c10ce2bbbe",
+  "test_sha256": "f2f669affedc04bbadebce70af7ec686f245940c654f1aba2b0303f1bd8199f2",
+  "model_calls": 0,
+  "network_calls": 0,
+  "large_database_or_performance_runs": 0,
+  "change_since_review1": "Added public-import missing_protocol case with protocol_id omitted, unchanged training and RHR raw values versus joint; actual derived physiology protocol is None and overall priority remains individual_task_review. Product ontology/source-protocol guards are owned and tested by root and unit agent separately.",
+  "preserved_runs": [
+    "pytest-01",
+    "pytest-02",
+    "pytest-03",
+    "pytest-04"
+  ],
+  "scenario_results": {
+    "divergent_target": {
+      "status": "not_established",
+      "priority": "individual_task_review",
+      "target_ids": [],
+      "exercise_ids": [],
+      "pairs": 0,
+      "reading": []
+    },
+    "duplicate_compound": {
+      "status": "not_established",
+      "priority": "individual_task_review",
+      "target_ids": [],
+      "exercise_ids": [],
+      "pairs": 0,
+      "reading": []
+    },
+    "joint": {
+      "status": "cochange_observed",
+      "priority": "day_state_and_overall_arrangement",
+      "target_ids": [
+        "muscle.latissimus_dorsi",
+        "muscle.pectoralis_major"
+      ],
+      "exercise_ids": [
+        "psa.ex.barbell_bench_press",
+        "psa.ex.lat_pulldown"
+      ],
+      "pairs": 1,
+      "reading": [
+        "2026-11-21 至 2026-11-25，背阔肌、胸大肌相关的不同动作记录同时减少，并与同来源同协议静息心率 68→70 bpm共同出现；优先扩大核对训练当天感受、热身及整体安排，同时分别保留各动作的观察。",
+        "不同部位关联的同一身体记录仍是同一次观察，不增加独立身体样本。",
+        "共同变化不能确定原因，也不证明全身或局部恢复异常；各动作及相反观察仍需分别核对。"
+      ]
+    },
+    "latest_rebound": {
+      "status": "not_established",
+      "priority": "individual_task_review",
+      "target_ids": [],
+      "exercise_ids": [],
+      "pairs": 0,
+      "reading": []
+    },
+    "missing_body": {
+      "status": "not_established",
+      "priority": "individual_task_review",
+      "target_ids": [],
+      "exercise_ids": [],
+      "pairs": 0,
+      "reading": []
+    },
+    "missing_protocol": {
+      "status": "not_established",
+      "priority": "individual_task_review",
+      "target_ids": [],
+      "exercise_ids": [],
+      "pairs": 0,
+      "reading": []
+    },
+    "one_body_point": {
+      "status": "not_established",
+      "priority": "individual_task_review",
+      "target_ids": [],
+      "exercise_ids": [],
+      "pairs": 0,
+      "reading": []
+    },
+    "opposite_body": {
+      "status": "not_established",
+      "priority": "individual_task_review",
+      "target_ids": [],
+      "exercise_ids": [],
+      "pairs": 0,
+      "reading": []
+    },
+    "protocol_changed": {
+      "status": "not_established",
+      "priority": "individual_task_review",
+      "target_ids": [],
+      "exercise_ids": [],
+      "pairs": 0,
+      "reading": []
+    },
+    "single_target": {
+      "status": "not_established",
+      "priority": "individual_task_review",
+      "target_ids": [],
+      "exercise_ids": [],
+      "pairs": 0,
+      "reading": []
+    },
+    "source_changed": {
+      "status": "not_established",
+      "priority": "individual_task_review",
+      "target_ids": [],
+      "exercise_ids": [],
+      "pairs": 0,
+      "reading": []
+    },
+    "third_target_counterexample": {
+      "status": "mixed_observations",
+      "priority": "day_state_and_overall_arrangement",
+      "target_ids": [
+        "muscle.latissimus_dorsi",
+        "muscle.pectoralis_major"
+      ],
+      "exercise_ids": [
+        "psa.ex.barbell_bench_press",
+        "psa.ex.lat_pulldown"
+      ],
+      "pairs": 1,
+      "reading": [
+        "2026-11-21 至 2026-11-25，背阔肌、胸大肌相关的不同动作记录同时减少，并与同来源同协议静息心率 68→70 bpm共同出现；优先扩大核对训练当天感受、热身及整体安排，同时分别保留各动作的观察。",
+        "同一身体配对中，坐姿哑铃推举还有相反观察，限制了用该指标统一解释各部位变化。",
+        "不同部位关联的同一身体记录仍是同一次观察，不增加独立身体样本。",
+        "共同变化不能确定原因，也不证明全身或局部恢复异常；各动作及相反观察仍需分别核对。"
+      ]
+    }
+  },
+  "browser_fixtures": "browser-fixtures-01.json",
+  "test_file": "tests/integration/test_monthly_multibody_scope.py",
+  "limitations": [
+    "No browser or model execution by this reviewer.",
+    "Historical arrival simulation only touches newly imported synthetic source revisions; downstream cases and summaries are never injected.",
+    "Parent/portion ancestry is covered by the separate unit agent, not by this integration matrix.",
+    "The retained baseline failure still binds old source53201e05; it is not attributed to the new product source."
+  ]
+}

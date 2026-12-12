@@ -1,0 +1,184 @@
+{
+  "version": "monthly-multibody-public-service-review-1",
+  "created_at": "2026-12-12T02:06:16.254810+00:00",
+  "identity": "software_real_service_synthetic_regression_not_model_or_scientific_validation",
+  "synthetic_only": true,
+  "changed_files_by_reviewer": [
+    "tests/integration/test_monthly_multibody_scope.py"
+  ],
+  "product_changes_by_reviewer": [],
+  "model_calls": 0,
+  "network_calls": 0,
+  "performance_or_large_database_runs": 0,
+  "source_review": {
+    "old_monthly_nine_case_fixture": "All nine monthly_v3 cases explicitly target chest; previous back tests verify target/history isolation, not this chest/back joint-priority pair.",
+    "original_behavior": "Per-task body prose can mention overall arrangements, but there is no cross-target summary or next-step priority response.",
+    "original_committed_source_sha256": "53201e05f3e8edb6b9014b327c375e37f4e1bb0e81bb5594d0e809af4da205de"
+  },
+  "baseline_control": {
+    "receipt": "pytest-03.receipt.json",
+    "junit": "pytest-03.xml",
+    "stdout": "pytest-03.stdout",
+    "after_snapshot": "pytest-03.after.json",
+    "result": "1 failed,23 deselected; missing overall_review assertion through actual create_report",
+    "real_service_small_databases_generated": 11,
+    "training_values_identical_between_body_controls": true,
+    "body_prose_changed": true,
+    "action_prose_identical_between_body_controls": true
+  },
+  "current_validation": {
+    "receipt": "pytest-04.receipt.json",
+    "junit": "pytest-04.xml",
+    "stdout": "pytest-04.stdout",
+    "passed": 24,
+    "unique_nodes": 24,
+    "failures": 0,
+    "errors": 0,
+    "source_stable": true,
+    "source_tree_sha256": "4837c5069d06ba4429355a1201ff517a12114a92d29821026b51d491e4648906",
+    "test_sha256": "b8439062c038a5076b9887d7c93040451947b9b7ba4be8a03e4e4c9ccc82e69f",
+    "ruff": "passed",
+    "git_diff_check": "passed"
+  },
+  "scenarios": {
+    "divergent_target": {
+      "status": "not_established",
+      "priority": "individual_task_review",
+      "target_ids": [],
+      "exercise_ids": [],
+      "pairs": 0,
+      "counterexamples": 0,
+      "reading": []
+    },
+    "duplicate_compound": {
+      "status": "not_established",
+      "priority": "individual_task_review",
+      "target_ids": [],
+      "exercise_ids": [],
+      "pairs": 0,
+      "counterexamples": 0,
+      "reading": []
+    },
+    "joint": {
+      "status": "cochange_observed",
+      "priority": "day_state_and_overall_arrangement",
+      "target_ids": [
+        "muscle.latissimus_dorsi",
+        "muscle.pectoralis_major"
+      ],
+      "exercise_ids": [
+        "psa.ex.barbell_bench_press",
+        "psa.ex.lat_pulldown"
+      ],
+      "pairs": 1,
+      "counterexamples": 0,
+      "reading": [
+        "2026-11-21 至 2026-11-25，背阔肌、胸大肌相关的不同动作记录同时减少，并与同来源同协议静息心率 68→70 bpm共同出现；优先扩大核对训练当天感受、热身及整体安排，同时分别保留各动作的观察。",
+        "不同部位关联的同一身体记录仍是同一次观察，不增加独立身体样本。",
+        "共同变化不能确定原因，也不证明全身或局部恢复异常；各动作及相反观察仍需分别核对。"
+      ]
+    },
+    "latest_rebound": {
+      "status": "not_established",
+      "priority": "individual_task_review",
+      "target_ids": [],
+      "exercise_ids": [],
+      "pairs": 0,
+      "counterexamples": 0,
+      "reading": []
+    },
+    "missing_body": {
+      "status": "not_established",
+      "priority": "individual_task_review",
+      "target_ids": [],
+      "exercise_ids": [],
+      "pairs": 0,
+      "counterexamples": 0,
+      "reading": []
+    },
+    "one_body_point": {
+      "status": "not_established",
+      "priority": "individual_task_review",
+      "target_ids": [],
+      "exercise_ids": [],
+      "pairs": 0,
+      "counterexamples": 0,
+      "reading": []
+    },
+    "opposite_body": {
+      "status": "not_established",
+      "priority": "individual_task_review",
+      "target_ids": [],
+      "exercise_ids": [],
+      "pairs": 0,
+      "counterexamples": 0,
+      "reading": []
+    },
+    "protocol_changed": {
+      "status": "not_established",
+      "priority": "individual_task_review",
+      "target_ids": [],
+      "exercise_ids": [],
+      "pairs": 0,
+      "counterexamples": 0,
+      "reading": []
+    },
+    "single_target": {
+      "status": "not_established",
+      "priority": "individual_task_review",
+      "target_ids": [],
+      "exercise_ids": [],
+      "pairs": 0,
+      "counterexamples": 0,
+      "reading": []
+    },
+    "source_changed": {
+      "status": "not_established",
+      "priority": "individual_task_review",
+      "target_ids": [],
+      "exercise_ids": [],
+      "pairs": 0,
+      "counterexamples": 0,
+      "reading": []
+    },
+    "third_target_counterexample": {
+      "status": "mixed_observations",
+      "priority": "day_state_and_overall_arrangement",
+      "target_ids": [
+        "muscle.latissimus_dorsi",
+        "muscle.pectoralis_major"
+      ],
+      "exercise_ids": [
+        "psa.ex.barbell_bench_press",
+        "psa.ex.lat_pulldown"
+      ],
+      "pairs": 1,
+      "counterexamples": 1,
+      "reading": [
+        "2026-11-21 至 2026-11-25，背阔肌、胸大肌相关的不同动作记录同时减少，并与同来源同协议静息心率 68→70 bpm共同出现；优先扩大核对训练当天感受、热身及整体安排，同时分别保留各动作的观察。",
+        "同一身体配对中，坐姿哑铃推举还有相反观察，限制了用该指标统一解释各部位变化。",
+        "不同部位关联的同一身体记录仍是同一次观察，不增加独立身体样本。",
+        "共同变化不能确定原因，也不证明全身或局部恢复异常；各动作及相反观察仍需分别核对。"
+      ]
+    }
+  },
+  "facts_checked": [
+    "At least two distinct actual exercises and muscle targets, rather than repeated attribution of one compound task.",
+    "Training records remain identical for cochange, opposing-body and missing-body controls.",
+    "Latest pair dates, exact original training UUIDs, body record IDs, shared source/protocol,68-to70 RHR and10-to8 repetitions are checked.",
+    "Joint next-step priority and all reading sentences appear in actual frozen Markdown; plan8-to12 remains existing plan scope.",
+    "A third independently improving shoulder exercise remains an explicit opposite observation with original UUIDs and11-to12 values.",
+    "Single target, one body point, changed source/protocol, divergent targets, compound duplicate attribution and a latest rebound do not expand scope."
+  ],
+  "preserved_prior_runs": {
+    "pytest-01": "Fixture error only: incorrect unavailable-judgment reason key;9 setup errors before full matrix, corrected reason_code and preserved logs.",
+    "pytest-02": "10 initial route checks passed on source29999c24; less complete assertions and9 scenarios, not substituted for the final24-node11-scenario run."
+  },
+  "limits": [
+    "Software regression and source reading only; no real model generation or human/professional scientific validation.",
+    "Historical source arrival times are explicit synthetic simulation edits only to revisions created by normal import; no body values, cases, actions, target attribution or summaries are injected downstream.",
+    "Every synthetic report uses no requested model and absent knowledge; this does not prove retrieval/model compatibility for multiple targets.",
+    "The task does not run a complete suite or browser UI. Markdown is the actual frozen service export; parent owns UI and full regression.",
+    "Parent-muscle versus portion targets are not tested here. Target IDs with ancestor relationships may require a product scope decision before treating them as distinct body regions."
+  ]
+}
