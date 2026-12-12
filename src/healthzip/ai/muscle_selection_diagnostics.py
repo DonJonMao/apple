@@ -100,7 +100,7 @@ def selection_diagnostics(response, *, choices, model_case, exception_weights, p
                if role != "exception" and index in verified and (scope != "single_action" or role == "primary")]
     if isinstance(direction, str) and (required := _DIRECTION_SUPPORT.get(direction)):
         for _, role, item, choice in support:
-            allowed = required if role == "primary" else required | {"steady"}
+            allowed = required
             if not choice["matched"] or choice["pattern"] not in allowed:
                 receipt = InvalidComparison(item["comparison"], direction,
                     [records[ref] for ref in choices[item["comparison"]]],

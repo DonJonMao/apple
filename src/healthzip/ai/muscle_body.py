@@ -1,7 +1,50 @@
 """Bind selected body context to computed pairs without generating new facts."""
 from __future__ import annotations
 
-from healthzip.science.contracts import canonical_hash
+from healthzip.science.contracts import canonical_hash, instant
+
+
+class BodyProjectionExceeded(ValueError):
+    """A complete diagnostic projection cannot fit the signed citation budget."""
+
+
+def _reading(record, metric, protocol):
+    candidates = (record.get("sleep") or ()) if metric == "previous_main_sleep" else (
+        row for row in record.get("physiology") or () if row.get("metric") == metric)
+    matched = [row for row in candidates if canonical_hash(row.get("source_protocol") or row.get("protocol")) == protocol]
+    if len(matched) != 1 or not record.get("comparison_eligible"):
+        raise ValueError("selection_body_source_protocol_or_original_mismatch")
+    reading = matched[0]
+    if not reading.get("available_at") or instant(reading["available_at"]) > instant(record["occurred_at"]):
+        raise ValueError("selection_body_not_available_at_training")
+    return reading
+
+
+def _pair_aliases(group, records, members, metric):
+    """Keep complete edges. Never split a counterexample while bounding citations."""
+    edges = {}
+    for role in ("support", "counterexamples", "pairs"):
+        for pair in reversed(group.get(role, ())):
+            key = pair.get("from_ref"), pair.get("to_ref")
+            if not set(key) <= members:
+                raise ValueError("selection_body_pair_outside_track")
+            left, right = (records[alias] for alias in key)
+            if (left["value"], right["value"]) != (pair["outcome_before"], pair["outcome_after"]):
+                raise ValueError("selection_body_pair_outcome_mismatch")
+            protocol = pair.get("source_protocol")
+            for point, field in ((left, "body_before"), (right, "body_after")):
+                reading = _reading(point, metric, protocol)
+                if reading.get("value", reading.get("minutes")) != pair.get(field):
+                    raise ValueError("selection_body_pair_reading_mismatch")
+            edges.setdefault(key, (role, protocol))
+    # Ensure both types of diagnostic evidence have priority over background.
+    seen = set()
+    for (left, right), (role, protocol) in edges.items():
+        if len(seen | {left, right}) <= 12:
+            seen.update((left, right))
+            yield [left, right, role, protocol]
+        elif role != "pairs":
+            raise BodyProjectionExceeded("diagnostic_body_originals_exceed_citation_limit")
 
 
 def body_options(case, records):
@@ -10,25 +53,31 @@ def body_options(case, records):
     for fact in case.get("computed_observations", ()):
         if focus and fact.get("exercise_id") not in focus:
             continue
+        track = case.get("tracks", {}).get(fact.get("series_id"))
+        if not track or track["exercise"] != fact.get("exercise_id"):
+            continue
+        members = [ref for ref, _, phase, *_ in track["timeline"] if phase == "in_period" or case["entry"] == "pretraining"]
         body = fact.get("body") or {}
         groups = [("previous_main_sleep", body.get("sleep") or {}),
                   *((item.get("metric"), item) for item in body.get("physiology", ()))]
         for metric, group in groups:
             if not group.get("pairs_total"):
                 continue
-            pairs = [*group.get("pairs", ()), *group.get("support", ()), *group.get("counterexamples", ())]
-            refs = list(dict.fromkeys(ref for pair in pairs for key in ("from_ref", "to_ref")
-                                      if (ref := pair.get(key)) in records))
-            if not refs:
+            pairs = list(_pair_aliases(group, records, set(members), metric))
+            if not pairs:
                 continue
+            refs = {ref for edge in pairs for ref in edge[:2]}
             status = group["status"]
-            identity = canonical_hash([metric, status, group.get("source_protocol"),
-                [(p.get("from_date"), p.get("to_date"), p.get("body_before"), p.get("body_after")) for p in pairs]])
+            # A single night can be relevant to several distinct tasks. The
+            # task and its paired originals must survive even when values tie.
+            identity = canonical_hash([fact["series_id"], metric, status, pairs])
             if identity in identities:
                 continue
             identities.add(identity)
-            options[f"H{len(options) + 1}"] = {"metric":metric, "status":status, "records":refs[:12],
-                "paired_changes":group["pairs_total"], "supporting_changes":group.get("support_total", 0),
+            options[f"H{len(options) + 1}"] = {
+                "exercise": fact["exercise_id"], "track": fact["series_id"], "set_position": fact.get("set_position"),
+                "metric":metric, "status":status, "records":[ref for ref in members if ref in refs],
+                "pairs":pairs, "cited_changes":len(pairs), "paired_changes":group["pairs_total"], "supporting_changes":group.get("support_total", 0),
                 "contrary_changes":group.get("counterexamples_total", 0),
                 "followup_focus":"day_state_and_overall_arrangement" if group.get("support_total") else
                                  "execution_conditions_and_day_state"}
@@ -41,7 +90,22 @@ def body_options(case, records):
     return options
 
 
-def selected_body(ref, options, records):
+def _pair_originals(selection, records):
+    """Resolve protocol and both signed body readings locally, never on the wire."""
+    metric = selection["metric"]
+    for left, right, role, protocol in selection["pairs"]:
+        endpoints = []
+        for ref in (left, right):
+            record = records[ref]
+            reading = _reading(record, metric, protocol)
+            endpoints.append({"original":ref, "revision":record["revision"], "value":reading.get("value", reading.get("minutes")),
+                              "body_records":reading.get("record_refs") or [reading.get("record_ref")],
+                              "body_revisions":reading.get("revisions") or [reading.get("revision")],
+                              "available_at":reading.get("available_at")})
+        yield {"role":role, "source_protocol":protocol, "endpoints":endpoints}
+
+
+def selected_body(ref, options, records, *, support=None, action=None):
     if not isinstance(ref, str) or ref not in options:
         raise ValueError("selection_body_context_must_use_a_supplied_option")
     option = options[ref]
@@ -49,6 +113,14 @@ def selected_body(ref, options, records):
     if not refs or any(original not in records for original in refs):
         raise ValueError("selection_body_context_originals")
     status, metric = option["status"], option["metric"]
+    binding = {}
+    if option.get("pairs") and support is not None:
+        if not any(set(refs) <= set(choice["points"]) for choice in support):
+            raise ValueError("selection_body_outside_supported_task_or_window")
+        row = records[refs[0]]
+        binding = {"exercise_id":row["exercise_id"], "series_id":row["series_id"],
+                   "original_pairs":list(_pair_originals(option, records)),
+                   "applies_to_observation":action is not None and action.get("baseline") in refs}
     if status == "missing_or_unpaired":
         text = "当前没有可用的练前身体配对，缺失不代表状态正常；先核对已记录执行条件，训练当天再确认状态。"
     elif status == "recorded_unpaired_context":
@@ -67,14 +139,29 @@ def selected_body(ref, options, records):
         }.get(status, "静息心率配对保留原值与个人参照，只提供背景，不能据此认定恢复状态或确定原因。")
     else:
         text = "身体记录只在已配对且当时可见的范围内提供背景，支持、相反观察及缺项分别核对，不能据此定位局部肌肉状态。"
+    if binding:
+        from .muscle_selection import _label
+
+        text = f"就{_label(records[refs[0]])}而言，" + text
+        if not binding["applies_to_observation"]:
+            text += "这组配对只说明该段记录的背景，不据此调整其他动作。"
     if len(options) > 1:
         text += "其他身体配对及相反观察见完整证据。"
     return {"text":text, "records":list(refs), "sources":[]}, {
-        "choice":ref, **option, "valid_option_count":len(options),
-        "rendering":"model_selected_context_rendered_from_verified_facts",
+        "choice":ref, **option, **binding, "valid_option_count":len(options),
+        "rendering":"model_selected_context_rendered_from_verified_facts" if len(options) > 1 else "only_available_context",
         "other_context_options":[key for key in options if key != ref]}
 
 
 def body_action_hint(selection):
-    return ("先核对当日感受、热身与整体安排。" if selection["followup_focus"] == "day_state_and_overall_arrangement"
-            else "先核对已记录执行条件与当日感受。")
+    if selection.get("applies_to_observation") is False:
+        return ""
+    if selection["status"] == "missing_or_unpaired":
+        return "下次可先补记练前疲劳感。"
+    if selection["metric"] == "previous_main_sleep" and selection.get("supporting_changes"):
+        return "下次睡眠接近平常时再核对表现，若仍偏低则削弱单一睡眠解释。"
+    if selection["metric"] == "resting_heart_rate_bpm" and selection.get("supporting_changes"):
+        return "先核对当日感受、热身与近期安排。静息心率接近平常时若表现仍偏低，就削弱了两者同步变化的解释。"
+    if selection["metric"] == "resting_heart_rate_bpm" and selection.get("contrary_changes"):
+        return "先核对动作执行与休息，不因心率单项变化调整全部训练。"
+    return "先核对实际休息时长、动作执行和练前感受。"

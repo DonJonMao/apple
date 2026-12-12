@@ -331,6 +331,38 @@
         ${reviewTracks(action.comparison_trajectories,`${assigned?'action':'unassigned'}-${inst.id}`)}
       </details>`:''}${reviewClues(action)}`;
   }
+  function trainingState(actions) {
+    const byMessage=new Map();
+    for(const action of actions||[]) {
+      if(!action.state_reading)continue;
+      const names=byMessage.get(action.state_reading)||new Set();
+      names.add(action.exercise_name);
+      byMessage.set(action.state_reading,names);
+    }
+    return Array.from(byMessage,([message,names])=>
+      `<p data-testid="review-today"><strong>${esc(byMessage.size>1?[...names].join('、'):'本场状态')}</strong> · ${esc(message)}</p>`).join('');
+  }
+  function noCandidateReading(actions) {
+    if(actions.some(a=>['restricted','fatigue'].includes(a.local_applicability?.status)))
+      return '先处理不适或疲劳。';
+    if(!actions.some(a=>a.original_plan?.some(row=>Object.keys(row.target||{}).length)))
+      return '尚未选定本场工作组目标，可按实际情况记录。';
+    return '确认无相关不适、状态和热身正常后，可沿用原计划或自由记录。';
+  }
+  function observationReading(rows, prefix) {
+    return (rows||[]).filter(row=>row.prior_source_id||row.plan_status!=='selected').map(row=>{
+      const label=({month:'月报',week:'周报',pretraining:'上次练前回顾'})[row.prior_kind];
+      return `<div id="${esc(prefix+row.id)}" data-testid="review-observation">
+        <p>${label?`<strong>${label}跟进</strong> · `:''}${esc(row.reading)}</p>
+        ${row.plan_status!=='selected'?`<p>${esc(row.plan_reading)}</p>`:''}
+        <details class="tight"><summary>核对${esc(row.exercise)}原组</summary>
+        ${row.records.map(record=>`<p class="helper evidence-refs" data-review-original="${esc(record.id)}">
+          ${esc(record.date)} · ${esc(record.value??'未记录')} ${esc(({repetitions:'次',m:'米',s:'秒'})[record.unit]||record.unit||'')}
+          · 原组 ${esc(record.id)} · 修订 ${esc(record.revision)}</p>`).join('')}
+        </details>
+      </div>`;
+    }).join('');
+  }
   function muscleJudgmentReading(entries, historical=false) {
     if(!entries?.length)return '';
     const firstLegacy=entries.find(row=>row.status==='completed'&&!row.next_step?.reason);
@@ -370,7 +402,8 @@
             ${source.status==='permitted'?`<p class="helper">${esc(source.text)}</p>`:'<p class="helper">当前许可限制了这段原文。</p>'}</details>`;
         }).join('');
         const attribution=(row.attribution_changes||[]).map(line=>`<p class="helper">${esc(line)}</p>`).join('');
-        return `<div><p><strong>${esc(row.headline)}</strong></p>
+        return `<div>${observationReading(row.observation_actions,detailId('observation',''))}
+          ${row.observation_actions?.length&&row.status!=='completed'?`<details class="tight"><summary>查看解释状态</summary><p>${esc(row.headline)}</p></details>`:`<p><strong>${esc(row.headline)}</strong></p>` }
           ${row.statements?.length?`<p>${esc(row.statements[0][1].text)}</p>`:''}${recommendation}
           ${attribution?`<div data-testid="muscle-judgment-attribution-changes">${attribution}</div>`:''}
           ${row.status==='completed'?`<details class="tight"><summary>依据哪些训练</summary>${statements}${records}</details>
@@ -405,6 +438,7 @@
       ${boundary?.kind==='session_ended_without_work_boundary'
         ?`<p class="helper" data-testid="review-close-timing">实际结束 ${boundary.ended_at?date(boundary.ended_at,true):'时间未能核实'} · 记录保存 ${date(boundary.recorded_at,true)}</p>`:''}
       ${review?.reading_permission&&review.reading_permission!=='permitted'?'<p class="helper">当前权限限制了原回顾的建议与依据。</p>':''}
+      ${trainingState(review?.actions)}
       ${muscleJudgmentReading(review?.muscle_judgment_reading,frozen)}
       ${singleExercise?`<p class="helper" data-testid="review-single-exercise-coverage">可比训练记录仅覆盖${esc(singleExercise)}，肌群层面的证据有限。</p>`:''}
       ${targetPerformanceReading(review?.target_performance,review?.labels)}
@@ -415,9 +449,10 @@
       ${review?.goals&&(review.goals.outcome_status!=='unspecified'||review.goals.muscle_target_ids?.length)?
         `<details class="tight"><summary>本场训练目标</summary>${goalReading(review.goals,review.labels)}</details>`:''}
       ${review&&!(review.actions||[]).some(action=>reviewOptions(action).length)?
-        '<p class="helper" data-testid="review-no-candidate">目前没有获许可的调整，可沿用原计划或自由记录。</p>':''}
+        `<p class="helper" data-testid="review-no-candidate">目前没有获许可的调整。${esc(noCandidateReading(review.actions||[]))}</p>`:''}
       ${review?.body_reading?.length?`<details class="tight"><summary>训练前身体记录</summary>${bodyReading(review)}</details>`:''}
       ${historical?`<details class="tight"><summary>查看旧回顾 · ${date(historical.cutoff_time,true)}</summary>
+        ${trainingState(historical.actions)}
         ${muscleJudgmentReading(historical.muscle_judgment_reading,true)}
         ${(historical.actions||[]).map(action=>`<h3>${esc(action.exercise_name)}</h3>${planReading(action.original_plan)}
           <p class="helper">${esc(historyLabel(action.history||{}))}</p>
@@ -554,6 +589,7 @@
       session_outcome_expired:'训练目标已超出有效期',no_comparable_completed_work_history:'暂无符合条件的已完成工作组',
       confirmed_equipment_steps_required:'缺少已确认的器械档位',local_knowledge_store_missing:'此工作区没有可用的已审核规则',
       knowledge_authority_unavailable:'暂时无法读取规则权限',latest_body_pain_report_requires_current_review:'已有不适记录需要核对',
+      fatigue_requires_current_review:'已记录明显疲劳，先核对当天状态',fatigue_scale_unknown:'疲劳量表需核对',
       body_pain_scope_or_status_requires_clarification:'不适范围或状态待确认'};
     const optionReasons=(action?.groups||[]).flatMap(group=>(group.options||[]).flatMap(option=>
       option.metric?.candidate_applicability?.reason_codes||[]));
@@ -571,6 +607,7 @@
       ${['running','slow'].includes(view.job?.status)?'<p class="helper" role="status">正在核对回顾，可返回继续记录。</p>':''}
       ${view.status==='locked_without_review'?'<p class="helper">本场未生成有效的训练前建议。</p>':''}
       ${view.status==='stale'?'<p class="helper">原回顾已过期，需重新核对。</p>':''}
+      ${trainingState(action?[action]:[])}
       ${action?.goals?`<details class="tight"><summary>本动作的目标与来源</summary>${goalReading(action.goals,review.labels)}</details>`:''}
       ${options.map(({group,groupIndex,option,optionIndex})=>{const row=rowById(group.set_uuid),basis=option.basis||{};
         const source=basis.source_observation||{},canWrite=mayApply&&row?.completion_state==='draft'&&!row.started_at&&!row.ended_at;
@@ -586,7 +623,7 @@
             `data-id="${esc(row.set_uuid)}" data-group-index="${groupIndex}" data-option-index="${optionIndex}"
               data-control="${groupIndex}-${optionIndex}"`):''}
         </div>`;
-      }).join('')||`<div class="empty"><h3>当前没有获许可的数值选项</h3><p>可沿用原计划或自由记录。</p>${adviceRefusals(action)}</div>`}
+      }).join('')||`<div class="empty"><h3>当前没有获许可的数值选项</h3><p>${esc(noCandidateReading(action?[action]:[]))}</p>${adviceRefusals(action)}</div>`}
       ${mayRefresh?button('refresh-advice','重新核对本场','quiet spaced'):''}
       ${button('history-back','返回继续记录','primary full spaced')}`};
   }

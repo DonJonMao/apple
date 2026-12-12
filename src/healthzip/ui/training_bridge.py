@@ -381,7 +381,7 @@ def _review_registry_labels():
 def _session_review_reading(repo, session, state):
     """Project the persisted review without evaluating or issuing advice."""
     from healthzip.training.session_review import load_review, review_reading_status, review_state
-    from healthzip.workflows.muscle_judgment_reading import workbench_reading
+    from healthzip.workflows.muscle_judgment_reading import state_reading, workbench_reading
 
     saved = review_state(repo, session["id"], context_id=state.get("context_id"))
     review = saved.get("review")
@@ -398,6 +398,8 @@ def _session_review_reading(repo, session, state):
             action = {**action, "history": {key: history[key] for key in (
                 "status", "latest_session", "records", "limitations", "reason_codes",
             ) if key in history}}
+            if check := action.get("local_applicability"):
+                action["state_reading"] = state_reading(check)
             if permission != "permitted":
                 action.update(groups=[], daily_decisions={}, rule_authority={}, comparison_trajectories=[])
             actions.append(action)

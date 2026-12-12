@@ -13,7 +13,7 @@ from healthzip.ai.consent import ConsentGrant
 from healthzip.analytics.cache import cached
 from healthzip.science.contracts import canonical_hash, instant
 
-VERSION = "muscle-judgment-issuance-4"
+VERSION = "muscle-judgment-issuance-5"
 _ISSUANCE_LOCK = Lock()
 _PENDING_ISSUANCE = {}
 
@@ -341,6 +341,9 @@ def run_muscle_judgments(repo, cases, *, request, knowledge_root, still_current,
                     continue
                 if not current():
                     result.append(_unavailable(case, "inputs_changed"))
+                    continue
+                if case.get("local_action_restriction"):
+                    result.append(_unavailable(case, case["local_action_restriction"]))
                     continue
                 if not case["points"]:
                     result.append(_unavailable(case, "no_personal_observations"))

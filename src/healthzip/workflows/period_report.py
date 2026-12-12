@@ -37,7 +37,7 @@ BODY = ("STATE-SLEEP-MAIN", "STATE-SLEEP-24H", "STATE-SLEEP-COVERAGE", "STATE-SL
         "ENERGY-RECORD-COVERAGE", "ENERGY-IDENTIFIABILITY")
 
 
-REPORT_VERSION = "joint-period-report-4.16.0"
+REPORT_VERSION = "joint-period-report-4.17.0"
 DAY_REPORT_VERSION = "joint-period-report-4.12.0"
 
 
@@ -103,7 +103,7 @@ def _report_for_request(repo, identity, signature, *, include_details):
 
 def create_report(repo, analysis, *, period, knowledge_root=".local/knowledge", progress=None, include_details=False,
                   display_count=None, report_date=None, report_month=None, request_id=None, judgment_request=None,
-                  preceding_fact_report_id=None):
+                  preceding_fact_report_id=None, request_owner=None, request_scope=None):
     """Freeze a fresh version per explicit request; share its verified content."""
     if period not in {"day", "week", "month"}:
         raise ValueError("calendar_day_week_or_month_required")
@@ -148,6 +148,9 @@ def create_report(repo, analysis, *, period, knowledge_root=".local/knowledge", 
         inputs.append({"preceding_fact_report_id": preceding_fact_report_id})
     if request_authority:
         inputs.append(request_authority)
+    ownership = {k: v for k, v in (("request_owner", request_owner), ("request_scope", request_scope)) if v is not None}
+    if ownership:
+        inputs.append(ownership)
     request_signature = canonical_hash(inputs)
     if identity:
         existing = _report_for_request(repo, identity, request_signature, include_details=include_details)
@@ -187,11 +190,33 @@ def create_report(repo, analysis, *, period, knowledge_root=".local/knowledge", 
            "knowledge": knowledge_before, "cycle_enabled": cycle_enabled,
            "question_algorithm": QUESTION_VERSION, "question_guidance": GUIDANCE_VERSION,
            "evidence_retrieval": RETRIEVAL_VERSION, "question_answer_needs": ANSWER_NEEDS_VERSION, "multi_period_algorithm": MULTI_PERIOD_VERSION}
+    def prior_issues():
+        # A retrospectively signed question may appear after the facts were
+        # saved. Same-cutoff copies cannot be a prior observation.
+        cutoff = instant(fields["cutoff_time"])
+        rows = repo.conn.execute("""SELECT report_id, coalesce(json_extract(payload_json,'$.history.cutoff_time'),
+                   json_extract(payload_json,'$.observation_index.entries[0].cutoff_time'),
+                   json_extract(payload_json,'$.cutoff_time'))
+            FROM joint_period_report WHERE user_id='local' AND json_valid(payload_json)
+            AND json_extract(payload_json,'$.period') IN ('week','month') ORDER BY rowid""")
+        return canonical_hash([rid for rid, when in rows if when and instant(when) < cutoff])
+
+    if period == "month":
+        key["prior_issues"] = prior_issues()
+    # Compare the complete input authority before any optional transport.
+    # Per-request identity and the explanation itself do not alter the facts.
+    snapshot = canonical_hash({k: v for k, v in key.items() if k != "preceding_fact_report_id"})
+    if preceding_fact_report_id is not None and (
+            previous_fact.get("input_snapshot") != snapshot or previous_fact.get("preceding_fact_report_id")
+            or previous_fact.get("request_owner") != request_owner or previous_fact.get("request_scope") != request_scope
+            or any(entry.get("status") == "completed" for entry in previous_fact.get("muscle_judgments", ()))):
+        raise ValueError("preceding_fact_report_snapshot_mismatch")
     published_id = None
 
     def inputs_current(*, for_judgment=False):
         options = {**input_options, "include_target_attribution": period != "day" and not for_judgment}
-        return (input_version(repo, context_id, **options) == (common_before if for_judgment else before)
+        return ((period != "month" or prior_issues() == key["prior_issues"])
+                and input_version(repo, context_id, **options) == (common_before if for_judgment else before)
                 and _knowledge_identity(knowledge_root) == knowledge_before and anatomy_review.revision() == mapping_revision
                 and bool(load_preferences(repo.path).get("cycle_enabled")) == cycle_enabled)
 
@@ -228,6 +253,8 @@ def create_report(repo, analysis, *, period, knowledge_root=".local/knowledge", 
                 metadata.update(freeze_request_signature=request_signature,
                                 report_id_signature_algorithm="calendar-report-request-1")
             report_id = identity or canonical_hash({"version": version, **metadata})
+            metadata.update(ownership)
+            metadata["input_snapshot"] = snapshot
             metadata["report_id"] = report_id
             saved_json = payload_json[:-1] + ", " + json.dumps(metadata, ensure_ascii=False)[1:]
             repo.conn.execute("INSERT INTO joint_period_report VALUES(?,?,?,?,?)", (report_id, "local",
@@ -257,6 +284,7 @@ def create_report(repo, analysis, *, period, knowledge_root=".local/knowledge", 
                     repo, analysis, period, knowledge_root, before, knowledge_before, notify, cycle_enabled, display_count,
                     report_date=report_date, report_month=report_month, preceding_fact_report_id=preceding_fact_report_id,
                     judgment_request=judgment_request,
+                    preceding_evidence=previous_fact.get("fact_evidence") if preceding_fact_report_id else None,
                     judgment_inputs_current=lambda: inputs_current(for_judgment=True), _freeze_owner=freeze_owner)
             published_id, result = publish(text, payload=payload)
         if temporarily_unavailable:
@@ -324,7 +352,7 @@ def _assemble_for_freeze(*args, _freeze_owner, **kwargs):
 
 def _assemble(repo, analysis, period, knowledge_root, before, knowledge_before, notify, cycle_enabled, display_count,
               *, report_date=None, report_month=None, preceding_fact_report_id=None,
-              judgment_request=None, judgment_inputs_current=lambda: True, _freeze_owner=None):
+              judgment_request=None, judgment_inputs_current=lambda: True, _freeze_owner=None, preceding_evidence=None):
     context_id = (analysis.get("selection_context") or {}).get("workflow_context_id")
     notify("读取本期事实")
     selected_context = dict(analysis.get("selection_context") or {})
@@ -410,6 +438,13 @@ def _assemble(repo, analysis, period, knowledge_root, before, knowledge_before, 
             {**multi_period, "calendar_facts": calendar_facts}, with_observed_ids=True)
         multi_period.pop("judgment_history", None)
         captured = multi_period.pop("target_attribution_corrections", {})
+        # Include plan instances and every original (also those outside the
+        # model projection). Check actual evidence as well as revision clocks.
+        payload["fact_evidence"] = canonical_hash([
+            payload.get("report_window"), multi_period.get("report_plan"),
+            [(case["target_id"], case["evidence_digest"]) for case in cases]])
+        if preceding_fact_report_id and preceding_evidence != payload["fact_evidence"]:
+            raise ValueError("preceding_fact_report_evidence_mismatch")
         if cases:
             if judgment_request and judgment_request.allowed():
                 notify("研判有记录的部位表现")
@@ -419,17 +454,18 @@ def _assemble(repo, analysis, period, knowledge_root, before, knowledge_before, 
             payload["muscle_judgments"] = run_muscle_judgments(repo, cases, request=judgment_request,
                 knowledge_root=knowledge_root, still_current=judgment_inputs_current, context_id=context_id,
                 selection=selected_context, case_is_current=attribution_current)
-        if period == "month" and cases:
+        # Reports with actuals but no declared/reviewed muscle scope keep the
+        # ordinary trajectory and claim-by-claim reader (and its citations).
+        if period == "month" and (cases or not period_window["training"]["completed_work_sets"]):
             from .report_reading import build_observation_summary
 
             multi_period["observation_summary"] = build_observation_summary(cases, multi_period["periods"][-1],
                                                                            body_series=multi_period.get("body", ()))
             summary = multi_period["observation_summary"]
-            multi_period["findings"] = [s for t in summary["targets"] for s in t["findings"]] or multi_period["findings"]
-            if summary["actions"]:
-                from .report_reading import observation_action_reading
-
-                multi_period["focus"] = "\n".join(observation_action_reading(a) for a in summary["actions"])
+            if summary["targets"]:
+                multi_period["findings"] = [t["conclusion"] for t in summary["targets"]]
+            if summary["actions"] or not summary["coverage"]["recorded_work_sets"]:
+                multi_period["focus"] = summary["brief"]["action"]
         payload["multi_period"] = multi_period
     from healthzip.knowledge.claim_status import frozen_claim_references
     payload["current_claim_refs"] = frozen_claim_references(questions=questions, runs=())
@@ -916,6 +952,8 @@ def _strength_series_lines(series, source_bindings):
         load = sample.get("recorded_load", first.get("load"))
         load_description = ("徒手／无外加负荷" if first.get("load_basis") == "bodyweight_no_external" else
             f"{basis} {number(load) if load is not None else '未填'} {unit}")
+        if first.get("load_basis") == "machine_setting" and unit == "level" and load is not None:
+            load_description = f"第 {number(load)} 档"
         title = str(first.get("exercise") or "实际动作") + f"（{load_description}）"
         # An ordinal distinguishes independently frozen conditions without
         # exposing an internal equipment/condition hash as ordinary prose.
@@ -926,19 +964,24 @@ def _strength_series_lines(series, source_bindings):
         end = previous.get("fair_end") or previous.get("observed_end") or previous.get("end")
         if previous.get("start") and end:
             lines.append("上期可比范围（相同已过长度，结束不含）：" + previous["start"] + "—" + end + "。")
-        sessions = list(dict.fromkeys(point.get("session_id") for _, point in sorted(rows,
-            key=lambda row: (row[1].get("occurred_at") or row[1]["date"], str(row[1].get("session_id"))))))
+        def point_time(row):
+            p = row[1]
+            return instant(p.get("occurred_at") or p.get("training_started_at") or p["date"] + "T00:00:00Z")
+
+        sessions = list(dict.fromkeys(point.get("session_id") for _, point in sorted(rows, key=point_time)))
         chosen = set(sessions[-8:])
         shown = [(item, point) for item, point in rows if point.get("session_id") in chosen]
-        shown.sort(key=lambda row: (row[1].get("occurred_at") or row[1]["date"], str(row[1].get("session_id")),
-            row[0].get("position") or 0, str(row[1].get("session_exercise_id") or "")))
+        shown.sort(key=lambda row: (point_time(row), row[0].get("position") or 0))
         if shown:
             by_day = {}
+            starts = {}
             instances = {}
             for _, point in shown:
                 daily = by_day.setdefault(point["date"], [])
                 if point.get("session_id") not in daily:
                     daily.append(point.get("session_id"))
+                    start = point.get("training_started_at") or point.get("occurred_at")
+                    starts[point.get("session_id")] = instant(start) if start else None
                 instance_order = instances.setdefault(point.get("session_id"), [])
                 if point.get("session_exercise_id") not in instance_order:
                     instance_order.append(point.get("session_exercise_id"))
@@ -952,13 +995,19 @@ def _strength_series_lines(series, source_bindings):
                     date = local_timestamp(point["training_started_at"], zone)
                 daily = by_day[point["date"]]
                 if len(daily) > 1:
-                    date += f"（当日第 {daily.index(point.get('session_id')) + 1} 场）"
+                    if None in {starts[s] for s in daily} or len({starts[s] for s in daily}) < len(daily):
+                        date += "（当日多场，先后待核对）"
+                    else:
+                        rank = sorted(daily, key=starts.get).index(point.get("session_id")) + 1
+                        date += f"（当日第 {rank} 场）"
                 instance_order = instances[point.get("session_id")]
                 if len(instance_order) > 1:
                     date += f" · 本动作第 {instance_order.index(point.get('session_exercise_id')) + 1} 次实例"
                 load = point.get("recorded_load", point.get("load", item.get("load")))
                 load_description = ("徒手／无外加负荷" if item.get("load_basis") == "bodyweight_no_external" else
                     f"{number(load) if load is not None else '未填'} {point.get('recorded_unit') or '单位未填'}")
+                if item.get("load_basis") == "machine_setting" and point.get("recorded_unit") == "level" and load is not None:
+                    load_description = f"第 {number(load)} 档"
                 actual = number(point.get("value"))
                 if outcome_unit and point.get("value") is not None:
                     actual += f" {outcome_unit}"
@@ -1260,14 +1309,15 @@ def render_report(repo, report, *, runs=None):
             + "时间范围完整不表示每天都有记录。"]
     observation_summary = multi.get("observation_summary")
     if observation_summary:
-        from .report_reading import observation_summary_lines
+        from .report_reading import observation_reference_lines, observation_summary_lines
 
         lines += ["", *observation_summary_lines(observation_summary), "",
-                  "<details>", "<summary>完整证据、逐组记录与计算口径</summary>", ""]
+                  "<details>", "<summary>完整证据、逐组记录与计算口径</summary>", "", *observation_reference_lines(observation_summary)]
     lines.extend(export_lines(report.get("muscle_judgments", ())))
     lines += ["", "## " + REPORT_SECTIONS[0], ""]
     findings = multi.get("findings") or ["本期可比记录不足；以下保留已有的实际日期、数值与覆盖。"]
-    lines.extend("- " + str(text) for text in findings)
+    if not observation_summary or not observation_summary.get("targets"):
+        lines.extend("- " + str(text) for text in findings)
     training_summary = multi.get("training_report_summary") or {}
     if training_summary.get("training"):
         lines += ["", "### 本期肌群与动作覆盖", "", *("- " + line for line in training_summary["training"])]
@@ -1278,6 +1328,8 @@ def render_report(repo, report, *, runs=None):
         lines.append(declaration["limitation"])
     lines += _calendar_coverage_lines(multi)
     lines += ["", "## " + REPORT_SECTIONS[1], ""]
+    if observation_summary and observation_summary.get("targets"):
+        lines.append("下表比较期间代表值。跨月原组有订正或换条件时，请以上方逐组复核为准。")
     lines += _series_lines(multi.get("strength") or [], "当前范围内没有可唯一配对的完成训练；已开始的场次和草稿不计实际完成量。", source_bindings)
     lines.extend("- " + str(item.get("summary") or item) for item in multi.get("load_transitions", []))
     lines += ["", "## " + REPORT_SECTIONS[2], ""]
@@ -1336,7 +1388,9 @@ def render_report(repo, report, *, runs=None):
     evidence_states = {q.get("evidence", {}).get("status") for q in questions}
     if evidence_states & {"not_configured", "service_failure", "no_applicable_sources", "conflicting", "partial_conflict"}:
         lines.append("部分问题未取得当前适用且可用的已审核资料；实际记录、比较及缺失配对仍保留。撤销、冲突与未命中原因见冻结依据，不能据此补推个人原因。")
-    lines += ["", "## " + REPORT_SECTIONS[4], "", str(multi.get("focus") or "下次查看同条件记录的实际值与日期，确认目前观察是否再次出现。")]
+    lines += ["", "## " + REPORT_SECTIONS[4], ""]
+    if not observation_summary:
+        lines.append(str(multi.get("focus") or "下次查看同条件记录的实际值与日期，确认目前观察是否再次出现。"))
     if training_summary.get("focus") and not observation_summary:
         lines.append(training_summary["focus"])
     focus_fact = multi.get("focus_fact") or {}

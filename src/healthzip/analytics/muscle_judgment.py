@@ -8,7 +8,7 @@ from zoneinfo import ZoneInfo
 from healthzip.science.contracts import Window, canonical_hash, finite, instant
 from healthzip.training.ontology import muscle_target_registry
 
-VERSION = "muscle-judgment-facts-1.2.2"
+VERSION = "muscle-judgment-facts-1.3.0"
 BACKGROUND_DAYS = 42
 MAX_TRACKS = 12
 MAX_POINTS = 96
@@ -115,7 +115,7 @@ def _physiology(context, body_revisions):
         if observation.get("known_before_training") is not True or reference is None:
             continue
         metric = observation.get("metric")
-        context_key = (metric, tuple(observation.get("source_identity") or ()))
+        context_key = (metric, tuple(observation.get("source_identity") or ()), str(reference))
         findings[context_key] = {"metric": metric, "value": observation["value"], "unit": observation.get("unit"),
                                  "date": context.get("date"), "record_ref": reference,
                                  "revision": body_revisions.get(reference),
@@ -172,6 +172,19 @@ def _apply_context(rows, sleep, context=(), body_revisions=None, body_series=())
                 physiology_cache[sid] = _physiology(visible, body_revisions)
                 started = visible.get("training_started_at")
                 start_cache[sid] = instant(started) if started else None
+            started = start_cache[sid]
+            # Late observations remain distinguishable in the local audit,
+            # without becoming inputs to a pre-training comparison.
+            row["late_body"] = [
+                {"metric": o.get("metric", default), "available_at": o["available_at"],
+                 "record_ref": o.get("id") or o.get("record_ref") or o.get("source_record_id")}
+                for default, items in (("physiology", visible.get("physiology", ())),
+                                       ("STATE-FATIGUE", visible.get("fatigue", ())),
+                                       ("main_sleep_minutes", (event for group in visible.get("sleep", ())
+                                                               for event in group.get("events", ()))))
+                for o in items if started and o.get("available_at") and instant(o["available_at"]) > started
+                and (end := o.get("end") or o.get("event_end") or o.get("observed_at"))
+                and instant(end) <= started]
             row["physiology"] = []
             for observed in physiology_cache[sid]:
                 stream = (observed["metric"], tuple(observed.get("source_protocol") or ()))
@@ -346,8 +359,8 @@ def _representatives(track):
     eligible = [point for point in track if point["comparison_eligible"]]
     comparable = eligible or track
     current = [point for point in comparable if point["phase"] == "in_period"]
-    recent = list({point["date"]: point for point in comparable}.values())[-2:]
-    selected = [comparable[0], comparable[-1], *recent]
+    recent = track[-2:]
+    selected = [track[-1], comparable[0], comparable[-1], *recent]
     if current:
         selected.extend((current[0], current[-1], current[len(current) // 2]))
     if eligible:
@@ -369,9 +382,10 @@ def _trajectory_summary(track, selected):
     valid = [point for point in track if point["comparison_eligible"]]
     counts = _counts(track)
     summaries = {}
+    last_dates = set(sorted({p["date"] for p in valid})[-2:])
     for label, segment in (("reference", [p for p in valid if p["phase"] != "in_period"]),
                            ("in_period", [p for p in valid if p["phase"] == "in_period"]),
-                           ("last_two_dates", list({point["date"]: point for point in valid}.values())[-2:]),
+                           ("last_two_dates", [p for p in valid if p["date"] in last_dates]),
                            ("last_four_weeks", [p for p in valid if p["relative_day"] >= -28]), ("whole_window", valid)):
         values = [p["value"] for p in segment]
         if values:
@@ -414,7 +428,7 @@ def _questions(rows, tracks, scope, target):
 
 
 def _case(meta, scope, rows, plan, declarations, *, body=(), priority_missing=False, corrections=()):
-    from .report_observations import describe_case
+    from .report_observations import ambiguity, describe_case
 
     references, bounded_rows = {}, []
     for row in rows:
@@ -429,7 +443,18 @@ def _case(meta, scope, rows, plan, declarations, *, body=(), priority_missing=Fa
                     "fact_id": identity, "source_record_count": len(reference.get("record_refs", ()))}}
             physiology.append(observation)
         bounded_rows.append({**row, "physiology": physiology})
-    rows = bounded_rows
+    rows = sorted(bounded_rows, key=_point_order)
+    by_series = defaultdict(list)
+    zone = ZoneInfo(scope["timezone"])
+    for row in rows:
+        row["local_time"] = instant(row["occurred_at"]).astimezone(zone).strftime("%H:%M")
+        by_series[row["series_id"]].append(row)
+    for track in by_series.values():
+        barriers = ambiguity(track)
+        for row in track:
+            if reason := barriers.get(row["id"]):
+                row["comparison_eligible"] = False
+                row["limitations"] = sorted(set(row["limitations"]) | {reason})
     selected, total_tracks = _selected_tracks(rows)
     per_track = max(1, MAX_POINTS // max(len(selected), 1))
     chosen = [sorted(_representatives(track)[:per_track], key=_point_order) for track in selected]
@@ -442,8 +467,10 @@ def _case(meta, scope, rows, plan, declarations, *, body=(), priority_missing=Fa
     bases = {entry["basis"] for entry in unique.values()}
     if any(entry.get("reviewed_mapping") for entry in unique.values()):
         bases.add("reviewed_anatomical_participation")
-    fingerprint_fields = ("id", "revision", "series_id", "comparison_eligible", "available_at", "date", "value", "rir",
-                          "exercise_position", "prior_completed_work_sets", "attribution", "sleep", "physiology",
+    fingerprint_fields = ("id", "revision", "series_id", "session_id", "session_exercise_id", "occurred_at",
+                          "exercise_id", "set_position", "condition", "mode", "load", "load_unit", "unit",
+                          "rest_seconds", "quality", "pain_flag", "limitations", "comparison_eligible", "available_at", "date", "value", "rir",
+                          "exercise_position", "prior_completed_work_sets", "attribution", "sleep", "physiology", "late_body",
                           "same_task_repeatability")
     case = {"version": VERSION, "target_id": meta["target_id"], "target_label": meta["label_zh"], "scope": scope,
             "attribution": {"basis": sorted(bases),
@@ -474,10 +501,19 @@ def _case(meta, scope, rows, plan, declarations, *, body=(), priority_missing=Fa
 
 
 def _planned_action(action):
+    """Bind the selected session's current work sets, never substitute historical values."""
+    targets = dict(action.get("recorded_plan_definition") or action.get("planned") or action.get("targets") or {})
+    meta = {k: action[k] for k in ("session_id", "session_revision", "template_id", "template_version",
+                                    "target_version", "plan_recorded_at", "local_applicability") if k in action}
+    if "original_plan" in action:
+        work_ids = action.get("plan_work_set_ids")
+        rows = [r for r in action["original_plan"] if work_ids is None or r["set_uuid"] in work_ids]
+        targets["sets"] = [r.get("target") or {} for r in rows]
+        meta.update(work_sets=[{k: row.get(k) for k in ("set_uuid", "revision", "set_number", "completion_state")}
+                               for row in rows], has_explicit_targets=any(targets["sets"]))
     return {"exercise_id": action["exercise_id"], "exercise": action["exercise_name"],
             "instance_id": action["instance_id"], "position": action.get("position"), "condition": _condition(action),
-            "targets": action.get("planned") or action.get("targets") or {},
-            "applicability": "included_in_current_plan"}
+            "targets": targets, **meta, "applicability": "included_in_current_plan"}
 
 
 def _observed_actions(rows):
@@ -566,15 +602,17 @@ def prepare_report_judgments(multi, *, with_observed_ids=False):
     return (output, set(rows)) if with_observed_ids else output
 
 
-def _session_body(body):
-    result = []
+def _session_body(body, *, cutoff_time=None, timezone_name="Asia/Shanghai"):
+    from healthzip.training.daily_decisions import session_state_observations
+
+    result = session_state_observations(body, cutoff_time, timezone_name) if cutoff_time else []
     baseline = (body or {}).get("review_baselines", {})
     if (main := baseline.get("main_sleep")) and main.get("current_source_ids") and main.get("status") != "incomplete_episode":
         result.append({"metric": "previous_main_sleep", "value": main.get("value"), "unit": "min",
                        "record_refs": main["current_source_ids"], "source_protocol": main.get("protocol"),
                        "baseline_median": main.get("baseline_median"), "status": main["status"], "date": main.get("date")})
     metrics = (body or {}).get("metrics", {})
-    for name, unit in (("STATE-RHR", "count/min"), ("STATE-SDNN", "ms"), ("STATE-PAIN", None), ("STATE-FATIGUE", None)):
+    for name, unit in (("STATE-RHR", "count/min"), ("STATE-SDNN", "ms")):
         metric = metrics.get(name, {})
         value = metric.get("value")
         if isinstance(value, dict):
@@ -608,8 +646,9 @@ def prepare_session_judgments(*, cutoff_time, timezone_name, actions, series_by_
             if target not in meta:
                 continue
             plan = _planned_action(action)
-            plan_key = canonical_hash([plan["exercise_id"], plan["condition"]])
-            plans[target].setdefault(plan_key, plan)
+            # Each planned instance owns a distinct set list and version. History
+            # remains deduplicated by original record below.
+            plans[target][plan["instance_id"]] = plan
             if selected:
                 declarations[target].append(declaration)
             for key, point in original.items():
@@ -634,10 +673,12 @@ def prepare_session_judgments(*, cutoff_time, timezone_name, actions, series_by_
                 if saved is None or (point["comparison_eligible"] and not saved["comparison_eligible"]):
                     by_target[target][key] = {**point, "attribution": basis}
     summaries = []
-    reading = _session_body(body)
+    reading = _session_body(body, cutoff_time=cutoff_time, timezone_name=timezone_name)
     for target in sorted(plans):
         points = list(by_target[target].values())
         _apply_context(points, sleep)
+        refs = {ref for p in plans[target].values() for ref in (p.get("local_applicability") or {}).get("record_refs", ())}
+        relevant = [r for r in reading if not r.get("local_only") or refs.intersection(r["record_refs"])]
         summaries.append(_case(meta[target], scope, points, list(plans[target].values()), declarations[target],
-                               body=reading, corrections=correction_by_target[target].values()))
+                               body=relevant, corrections=correction_by_target[target].values()))
     return summaries

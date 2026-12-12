@@ -123,7 +123,7 @@ def test_repeated_planned_exercise_and_ui_array_order_do_not_inflate_history_j06
     first, = prepare_session_judgments(actions=actions, **args)
     second, = prepare_session_judgments(actions=list(reversed(actions)), **args)
     assert first["evidence_digest"] == second["evidence_digest"]
-    assert len(first["plan"]) == 1 and first["plan"][0]["instance_id"] == "one"
+    assert [p["instance_id"] for p in first["plan"]] == ["one", "duplicate"]
     assert first["coverage"]["across_window"]["sessions"] == 5
     assert len(first["points"]) == 5 and first["points"][0]["load"] == 60
 
@@ -133,7 +133,8 @@ def test_persisted_duplicate_draft_does_not_inflate_any_judgment_denominator(tmp
         seeded = seed_judgment_user(repo)
         review = _draft(repo, seeded["templates"][CHEST], duplicate=True)
     prep, = review["_muscle_judgment_cases"]
-    assert len(review["actions"]) == 4 and len(prep["plan"]) == 3
+    assert len(review["actions"]) == len(prep["plan"]) == 4
+    assert {a["instance_id"] for a in review["actions"]} == {p["instance_id"] for p in prep["plan"]}
     assert len([point for point in prep["points"] if point["exercise_id"] == BENCH]) == 5
     assert prep["coverage"]["across_window"]["sessions"] == 5
     assert all(point["date"] <= "2026-12-01" for point in prep["points"])

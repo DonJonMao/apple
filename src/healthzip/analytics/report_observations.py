@@ -11,64 +11,78 @@ from statistics import median
 
 from healthzip.science.contracts import canonical_hash, instant
 
-VERSION = "report-observations-2"
+VERSION = "report-observations-3"
 
 
 def _n(value):
     return f"{value:g}" if isinstance(value, (int, float)) else str(value)
 
 
+def ambiguity(points):
+    """IDs distinguish originals, never the order of two simultaneous sets."""
+    times = Counter(instant(p["occurred_at"]) for p in points)
+    sessions = Counter(p["session_id"] for p in points)
+    return {p["id"]: ("ambiguous_time" if times[instant(p["occurred_at"])] > 1 else "repeated_session_instance")
+            for p in points if times[instant(p["occurred_at"])] > 1 or sessions[p["session_id"]] > 1}
+
+
 def segment(points):
-    points = sorted((p for p in points if p.get("value") is not None),
-                    key=lambda p: (instant(p["occurred_at"]), p["id"]))
-    transitions, excluded = [], []
-    session_counts = Counter(p["session_id"] for p in points)
+    points = sorted(points, key=lambda p: instant(p["occurred_at"]))
+    ambiguous = ambiguity(points)
+    eligible = [p for p in points if p.get("value") is not None
+                and p.get("comparison_eligible", True) and p["id"] not in ambiguous]
+    usable = {p["id"] for p in eligible}
+    transitions, excluded, runs = [], [], []
     for before, after in zip(points, points[1:]):
-        # Distinct sessions keep their actual order, including on one day.
-        # Repeated instances in one session are not independent retests.
-        if before["session_id"] == after["session_id"]:
+        refs = {"from_ref": before["id"], "to_ref": after["id"]}
+        if before["id"] not in usable or after["id"] not in usable:
+            excluded.append({**refs, "reason": "ambiguous_or_ineligible_conditions"})
             continue
-        if (not before.get("comparison_eligible", True) or not after.get("comparison_eligible", True)
-                or session_counts[before["session_id"]] != 1 or session_counts[after["session_id"]] != 1):
-            excluded.append({"from_ref": before["id"], "to_ref": after["id"], "reason": "ambiguous_or_ineligible_conditions"})
-            continue
-        transitions.append({"from_ref": before["id"], "to_ref": after["id"],
-                            "from_date": before["date"], "to_date": after["date"],
-                            "before": before["value"], "after": after["value"],
-                            "delta": after["value"] - before["value"]})
-    deltas = [p["delta"] for p in transitions]
-    up, down = any(d > 0 for d in deltas), any(d < 0 for d in deltas)
-    pattern = ("insufficient" if not transitions else "fluctuating" if up and down else
-               "rising" if up else "falling" if down else "recorded_equal")
-    if excluded:
-        pattern = "partly_incomparable"
-    tail = []
-    for pair in reversed(transitions):
-        if tail and pair["to_ref"] != tail[-1]["from_ref"]:
-            break
-        if pair["delta"] >= 0:
-            break
-        tail.append(pair)
-    if tail and tail[0]["to_ref"] != points[-1]["id"]:
-        tail = []
-    values = [p["value"] for p in points]
-    return {"pattern": pattern, "records": len(points),
+        delta = after["value"] - before["value"]
+        direction = "rise" if delta > 0 else "fall" if delta < 0 else "level"
+        pair = {**refs, "from_date": before["date"], "to_date": after["date"],
+                "before": before["value"], "after": after["value"], "delta": delta}
+        transitions.append(pair)
+        if not runs or runs[-1]["direction"] != direction or runs[-1]["end"] != before["id"]:
+            runs.append({"direction": direction, "start": before["id"], "length": 0})
+        runs[-1]["end"] = after["id"]
+        runs[-1]["length"] += 1
+    directions = {run["direction"] for run in runs}
+    pattern = ("partly_incomparable" if excluded else "insufficient" if not transitions else
+               "fluctuating" if {"rise", "fall"} <= directions else "rising" if "rise" in directions else
+               "falling" if "fall" in directions else "recorded_equal")
+    latest = points[-1] if points and ambiguous.get(points[-1]["id"]) != "ambiguous_time" else {}
+    first = points[0] if points and ambiguous.get(points[0]["id"]) != "ambiguous_time" else {}
+    final = runs[-1] if runs and runs[-1]["end"] == latest.get("id") else {}
+    recent = transitions[-final["length"]:] if final else []
+    tail = recent if final.get("direction") == "fall" else []
+    values = [p["value"] for p in points if p.get("value") is not None]
+    high, low = max(values, default=None), min(values, default=None)
+    return {"pattern": pattern, "records": len(points), "runs": runs,
             "sessions": len({p["session_id"] for p in points}),
             "dates": sorted({p["date"] for p in points}),
-            "first": values[0] if values else None, "last": values[-1] if values else None,
-            "median": median(values) if values else None, "max": max(values) if values else None,
-            "max_refs": [p["id"] for p in points if p["value"] == max(values)] if values else [],
+            "first": first.get("value"), "last": latest.get("value"), "latest_ref": latest.get("id"),
+            "last_eligible_ref": eligible[-1]["id"] if eligible else None,
+            "ambiguous_refs": sorted(ambiguous), "recent_direction": final.get("direction"), "recent": recent,
+            "median": median(values) if values else None, "max": high, "min": low,
+            "max_refs": [p["id"] for p in points if high is not None and p["value"] == high],
+            "min_refs": [p["id"] for p in points if low is not None and p["value"] == low],
             "transitions": transitions, "excluded_transitions": excluded, "trailing_decreases": len(tail),
-            "tail": list(reversed(tail))}
+            "tail": tail}
 
 
 def _paired_changes(points, observations):
     """Pair one source/protocol with distinct successive training sessions."""
+    from .cross_target_report import _known_protocol
+
     pairs, missing = [], []
+    ambiguous = ambiguity(points)
     for before, after in zip(points, points[1:]):
         if before["session_id"] == after["session_id"] or before["date"] == after["date"]:
             continue
-        if not before.get("comparison_eligible", True) or not after.get("comparison_eligible", True):
+        if (not before.get("comparison_eligible", True) or not after.get("comparison_eligible", True)
+                or before["id"] in ambiguous or after["id"] in ambiguous
+                or before.get("value") is None or after.get("value") is None):
             missing.append({"from_ref": before["id"], "to_ref": after["id"], "reason": "conditions_not_eligible"})
             continue
         left, right = observations(before), observations(after)
@@ -80,10 +94,16 @@ def _paired_changes(points, observations):
         if not left_protocol or not right_protocol or left_protocol != right_protocol:
             missing.append({"from_ref": before["id"], "to_ref": after["id"], "reason": "source_protocol_changed"})
             continue
+        if len(left_protocol) == 4 and not _known_protocol(left_protocol):
+            missing.append({"from_ref": before["id"], "to_ref": after["id"], "reason": "protocol_unknown"})
+            continue
         pairs.append({"from_ref": before["id"], "to_ref": after["id"],
                       "from_date": before["date"], "to_date": after["date"],
                       "outcome_before": before["value"], "outcome_after": after["value"],
-                            "outcome_unit": after.get("unit"),
+                      "outcome_unit": after.get("unit"),
+                      "from_revision": before.get("revision"), "to_revision": after.get("revision"),
+                      "available_at": [a.get("available_at"), b.get("available_at")],
+                      "body_revisions": [o.get("revisions", [o.get("revision")]) for o in (a, b)],
                       "body_before": a["value"], "body_after": b["value"],
                       "body_refs": [a.get("record_refs", [a.get("record_ref")]),
                                     b.get("record_refs", [b.get("record_ref")])],
@@ -93,6 +113,8 @@ def _paired_changes(points, observations):
 
 
 def body_observations(points):
+    points = sorted(points, key=lambda p: instant(p["occurred_at"]))
+
     def sleep(p):
         return [{**s, "value": s["minutes"]} for s in p.get("sleep") or ()]
 
@@ -133,8 +155,16 @@ def bind_action_plan(action, plan, condition=None):
     """Keep duplicate plan instances and condition changes explicit."""
     candidates = [p for p in plan if p["exercise_id"] == action["exercise_id"]
                   and p.get("applicability") == "included_in_current_plan"]
-    action["plan"] = None
-    action["plan_status"] = "not_scheduled" if plan else "not_selected"
+    action.update(plan=None, plan_condition_changes=[])
+    action.pop("local_applicability", None)
+    scheduled = [p for p in plan if p.get("applicability") == "included_in_current_plan"]
+    action["plan_status"] = "not_scheduled" if scheduled else "not_selected"
+    if candidates and candidates[0].get("local_applicability"):
+        # Multiple identical exercises may each carry their own check. Never
+        # treat one favorable instance as clearance for the others.
+        checks = [p["local_applicability"] for p in candidates if p.get("local_applicability")]
+        action["local_applicability"] = next((c for c in checks if c["status"] == "restricted"),
+            next((c for c in checks if c["status"] == "fatigue"), checks[0]))
     if len(candidates) != 1:
         if candidates:
             action["plan_status"] = "ambiguous_instances"
@@ -142,23 +172,34 @@ def bind_action_plan(action, plan, condition=None):
     selected = candidates[0]
     position = action["set_position"]
     sets = (selected.get("targets") or {}).get("sets") or []
-    if sets and (not position or position > len(sets)):
+    if selected.get("has_explicit_targets") is False and not sets:
+        action["plan_status"] = "not_selected"
+        return
+    if sets and (not position or position < 1 or position > len(sets)):
         action["plan_status"] = "group_not_scheduled"
+        return
+    if "work_sets" in selected and (not sets[position - 1] or selected["work_sets"][position - 1]["completion_state"] != "draft"):
+        action["plan_status"] = "not_selected" if not sets[position - 1] else "group_not_scheduled"
         return
     changes = []
     before = condition or action.get("comparison_condition") or {}
     after = selected.get("condition") or {}
     for key, value in before.items():
-        other = after.get("reference_protocol") if key == "protocol" else after.get(key)
+        other = after.get("reference_protocol", after.get("protocol")) if key == "protocol" else after.get(key)
         if value is not None and other is not None and value != other:
             changes.append(key)
     target = sets[position - 1] if sets and position else {}
-    for key, previous in (("load_value", action.get("recorded_load")), ("load_unit", action.get("recorded_load_unit"))):
+    if "work_sets" in selected:
+        old_position = (action.get("baseline") or {}).get("exercise_position")
+        if old_position is not None and selected.get("position") is not None and old_position != selected["position"]:
+            changes.append("exercise_position")
+    for key, previous in (("load_value", action.get("recorded_load")), ("load_unit", action.get("recorded_load_unit")),
+                          ("load_basis", before.get("load_basis"))):
         if target.get(key) is not None and previous is not None and target[key] != previous:
             changes.append(key)
     action["plan"] = selected
     action["plan_status"] = "conditions_changed" if changes else "selected"
-    action["plan_condition_changes"] = changes
+    action["plan_condition_changes"] = list(dict.fromkeys(changes))
 
 
 def describe_case(rows, plan, scope):
@@ -186,14 +227,32 @@ def describe_case(rows, plan, scope):
     # unchanged auxiliary task cannot displace the task whose values changed.
     changed = [f for f in active if f["in_period"]["pattern"] not in {"recorded_equal", "insufficient"}]
     focus = changed or active
+    # A previous load or device stays readable but does not generate a
+    # competing instruction for the same position when conditions changed.
+    if scope["kind"] == "month":
+        by_task = defaultdict(list)
+        for fact in active:
+            by_task[(fact["exercise_id"], fact["set_position"], fact["unit"],
+                     fact["points"][0]["condition"].get("side"))].append(fact)
+        focus = []
+        for variants in by_task.values():
+            variants.sort(key=lambda f: instant(f["points"][0]["occurred_at"]))
+            newest = max(instant(f["points"][-1]["occurred_at"]) for f in variants)
+            for fact in variants:
+                # Coexisting conditions remain separate even on the last day.
+                if instant(fact["points"][-1]["occurred_at"]) == newest and (
+                        len(variants) > 1 or not changed or fact in changed):
+                    focus.append(fact)
     actions = []
     for fact in focus:
         points = [p for p in fact["points"] if p["phase"] == "in_period"] or fact["points"]
         last = points[-1]
+        if fact["in_period"]["latest_ref"] is None or last["id"] in fact["in_period"]["ambiguous_refs"]:
+            continue
         action = {"id": canonical_hash([VERSION, fact["condition_key"], last["id"], last["revision"]]),
             "exercise_id": fact["exercise_id"], "exercise": fact["exercise"], "series_id": fact["series_id"],
             "set_position": fact["set_position"], "condition_key": fact["condition_key"],
-            "baseline": {k: last.get(k) for k in ("id", "revision", "date", "value", "unit", "session_id",
+            "baseline": {k: last.get(k) for k in ("id", "revision", "date", "value", "unit", "session_id", "occurred_at", "comparison_eligible",
                                                 "exercise_position", "prior_completed_work_sets", "rir", "rir_interval", "rest_seconds")},
             "finding_refs": [p["id"] for p in points], "comparison_condition": last["condition"],
             "recorded_load": last["load"], "recorded_load_unit": last["load_unit"],
@@ -205,44 +264,123 @@ def describe_case(rows, plan, scope):
     return facts, actions
 
 
+def load_label(value, unit, basis):
+    if basis == "bodyweight_no_external":
+        return "徒手／无外加负荷"
+    if value is None:
+        return "负荷未记录"
+    if unit == "level":
+        return ("助力" if basis == "assistance_setting" else "") + f"第 {_n(value)} 档"
+    prefix = {"per_hand": "每只", "per_implement": "每只", "per_dumbbell_kg": "每只",
+              "per_hand_kg": "每只", "total_external": "合计外重", "external_total_kg": "合计外重",
+              "plates_per_side_kg": "每侧片重", "assistance_setting": "助力"}.get(basis, "")
+    return f"{prefix}{_n(value)} {unit or '单位未记录'}"
+
+
+def change_reading(fact, *, short=False):
+    """Describe only the most recent connected run, relative to this track's own history."""
+    s = fact["in_period"]
+    points = [p for p in fact["points"] if p["phase"] == "in_period"]
+    if not points:
+        return "本月没有已记录实际组，历史记录另列"
+    unit = {"repetitions": "次", "s": "秒", "m": "米"}.get(fact["unit"], fact["unit"] or "")
+    repeated_days = Counter(p["date"] for p in points)
+
+    def when(p):
+        label = f"{int(p['date'][-2:])} 日" if short else p["date"]
+        if repeated_days[p["date"]] > 1:
+            label += " " + (p.get("local_time") or p["occurred_at"][11:16])
+        return label
+
+    if not s["latest_ref"]:
+        return f"{when(points[-1])} 有同时记录，先后不明，不能指定唯一末次"
+    if s["last"] is None:
+        return f"{when(points[-1])} 末次未填实际值，不能延续此前走势"
+    last = f"{_n(s['last'])} {unit}"
+    if not s["recent"]:
+        text = f"{when(points[-1])} 记录 {last}"
+        if s["last_eligible_ref"] != s["latest_ref"]:
+            return text + "，末次受执行条件、质量或实例限制，不用于判升降"
+        return text + ("，前后记录不能唯一比较" if s["excluded_transitions"] else "，跨场记录不足")
+    if s["pattern"] == "recorded_equal":
+        return f"{s['sessions']} 场均为 {last}" + ("" if short else "，记录值未变不等于已测出能力持平")
+    run = s["recent"]
+    start = points[-len(run) - 1]
+    motion = s["recent_direction"]
+    count = len(run)
+    uninterrupted = not s["excluded_transitions"]
+    high = s["max"]
+    parts = []
+    if not uninterrupted:
+        parts.append("部分组不可比，仅看最近可比段")
+    elif s["pattern"] == "fluctuating" and not short:
+        parts.append("月内有升有降")
+    if uninterrupted and high > s["last"]:
+        peaks = [p for p in points if p["id"] in s["max_refs"]]
+        if len(peaks) > 2 and len(peaks) == len(points) - 1 and motion == "fall":
+            parts.append(f"前 {len(peaks)} 场都是 {_n(high)} {unit}")
+        elif len(peaks) > 1:
+            parts.append(f"{when(peaks[0])}、{when(peaks[-1])} 等并列最高 {_n(high)} {unit}"
+                         if len(peaks) > 2 else f"{when(peaks[0])}、{when(peaks[-1])} 并列最高 {_n(high)} {unit}")
+        elif motion == "fall" and start["id"] == peaks[0]["id"]:
+            parts.append(f"{when(start)}达到高点 {_n(high)} {unit}")
+    if motion == "level":
+        if s["pattern"] == "falling":
+            parts.append(f"月内从 {_n(s['first'])} {unit} 分步减少")
+        elif s["pattern"] == "rising":
+            parts.append(f"月内从 {_n(s['first'])} {unit} 分步增加")
+        previous = s["runs"][-2] if len(s["runs"]) > 1 else {}
+        phrase = f"最后 {count + 1} 场均为 {last}"
+        if previous.get("direction") == "fall" and previous["end"] == s["runs"][-1]["start"]:
+            phrase += "，暂未再降"
+        parts.append(phrase)
+    elif (uninterrupted and s["pattern"] in ("rising", "falling")
+          and (count > 1 or len(s["runs"]) == 1 or len([r for r in s["runs"] if r["direction"] != "level"]) > 1)):
+        verb = "增加" if motion == "rise" else "回落"
+        parts = [f"{when(points[0])}至{when(points[-1])}，从 {_n(s['first'])} {unit}{verb}到 {last}"]
+        if count > 1 and not short:
+            if count == len(points) - 1:
+                parts.append("各次记录逐次增加" if motion == "rise" else "各次记录逐次减少")
+            else:
+                parts.append(f"最近连续 {count} 次{'增加' if motion == 'rise' else '减少'}")
+    else:
+        verb = "回落" if motion == "fall" else "回升" if s["pattern"] == "fluctuating" else "增加"
+        if count == 1:
+            parts.append(f"末次从 {_n(start['value'])} {unit}{verb}至 {last}")
+        else:
+            sequence = "、".join(_n(p["after"]) for p in run) if count <= 3 else _n(s["last"])
+            parts.append(f"连续 {count} 次{verb}至 {sequence} {unit}")
+        if short and when(points[-1]) != when(start) and repeated_days[points[-1]["date"]] > 1:
+            parts[-1] += f"（{when(points[-1])}）"
+    if uninterrupted and motion != "fall" and s["last"] < high:
+        parts.append(f"仍低于此前的 {_n(high)} {unit}")
+    if uninterrupted and s["first"] == s["last"] and motion == "fall":
+        parts.append("回到月初记录" if points[0]["date"].endswith("-01") else "回到本月首次记录")
+    return "，".join(parts)
+
+
 def fact_reading(fact):
     s = fact["in_period"]
     points = [p for p in fact["points"] if p["phase"] == "in_period"]
     if not points:
         return f"{fact['exercise']}：本月没有已记录实际组，历史记录另列。"
-    unit = {"repetitions": "次", "s": "秒", "m": "米"}.get(fact["unit"], fact["unit"])
-    basis = {"per_hand": "每只", "per_implement": "每只", "per_dumbbell_kg": "每只",
-             "total_external": "合计外重", "external_total_kg": "合计外重"}.get(fact.get("load_basis"), "")
-    load = f"{basis}{_n(fact['load'])} {fact.get('load_unit') or ''}" if fact.get("load") is not None else "负荷口径见原组"
-    if fact.get("load_basis") == "bodyweight_no_external":
-        load = "徒手／无外加负荷"
-    prefix = f"{fact['exercise']}（{load}，第 {fact['set_position']} 个工作组）"
-    if s["pattern"] == "partly_incomparable":
-        text = (f"{points[0]['date']} 至 {points[-1]['date']} 保留 {len(points)} 条实际记录，"
-                f"首末值 {_n(s['first'])}→{_n(s['last'])} {unit}；部分组的条件或实例不能唯一配对，不能把它们连成可比升降轨迹。")
-    elif not s["transitions"]:
-        text = f"{points[-1]['date']} 记录 {_n(points[-1]['value'])} {unit}，跨场记录不足。"
-    elif s["trailing_decreases"] and s["pattern"] == "fluctuating":
-        first = s["tail"][0]
-        maxima = [p for p in points if p["id"] in s["max_refs"]]
-        top = maxima[-1]
-        text = (f"月内有升有降，{top['date']} 达到记录最高值 {_n(s['max'])} {unit}；"
-                f"{first['from_date']} 至 {points[-1]['date']} 连续 {s['trailing_decreases']} 次相邻减少，"
-                f"最近记录为 {_n(s['last'])} {unit}。")
-    elif s["pattern"] == "recorded_equal":
-        text = f"{s['sessions']} 场记录均为 {_n(s['last'])} {unit}；记录值未变不等于已测出能力持平。"
-    else:
-        changes = s["transitions"]
-        nonzero = [p for p in changes if p["delta"]]
-        label = ("各次记录逐次增加" if all(p["delta"] > 0 for p in changes) else
-                 "各次记录逐次减少" if all(p["delta"] < 0 for p in changes) else
-                 "最后一场首次减少" if len(nonzero) == 1 and nonzero[-1] == changes[-1] and nonzero[-1]["delta"] < 0 else
-                 "记录有升有降" if s["pattern"] == "fluctuating" else "记录分步增加" if s["pattern"] == "rising" else "记录分步减少")
-        text = f"{points[0]['date']} 至 {points[-1]['date']}，{_n(s['first'])}→{_n(s['last'])} {unit}，{label}。"
-    text += f" 本期中位数 {_n(s['median'])} {unit}。"
+    unit = {"repetitions": "次", "s": "秒", "m": "米"}.get(fact["unit"], fact["unit"] or "")
+    load = load_label(fact["load"], fact.get("load_unit"), fact.get("load_basis"))
+    prefix = f"{fact.get('display_exercise', fact['exercise'])}（{load}，第 {fact['set_position']} 个工作组）"
+    text = change_reading(fact) + "。"
+    if s["median"] is not None:
+        text += f" 本期中位数 {_n(s['median'])} {unit}。"
     ref = fact["reference"]
-    if ref["records"]:
-        text += f" 历史 {ref['records']} 条参照中位数 {_n(ref['median'])} {unit}，不代表完整上月能力。"
+    if ref["records"] and (ref["excluded_transitions"] or not ref["last_eligible_ref"]):
+        text += " 历史记录中有不可比较的原组，不用这组历史中位数判升降。"
+    elif ref["median"] is not None:
+        text += f" 历史 {ref['records']} 条参照中位数 {_n(ref['median'])} {unit}"
+        if (s["median"] is not None and not s["excluded_transitions"] and not ref["excluded_transitions"]
+                and ref["last_eligible_ref"] and s["last_eligible_ref"] and s["records"] > 1):
+            delta = s["median"] - ref["median"]
+            if delta:
+                text += f"，本期{'高' if delta > 0 else '低'} {_n(abs(delta))} {unit}，不能代替近期走势"
+        text += "，不代表完整上月能力。"
     if fact["order_changed"]:
         text += " 动作顺序发生改变，应先核对对应日期与前序任务。"
     return prefix + "：" + text
@@ -284,6 +422,12 @@ def body_reading(fact):
                     lines.append(f"该时点此前同来源同协议有 {baseline['days']} 个已记录日，个人参照中位数 {_n(baseline['median'])} bpm；参照覆盖不是恢复阈值。")
         for pair in item["counterexamples"]:
             lines.append(f"{pair['to_date']} 静息心率 {_n(pair['body_before'])}→{_n(pair['body_after'])} bpm、{outcome} {_n(pair['outcome_before'])}→{_n(pair['outcome_after'])}，限制了用该指标直接解释回落。")
+    late = [p["date"] for p in fact["points"] if p.get("late_body") and p["phase"] == "in_period"]
+    if late:
+        lines.append(f"{'、'.join(dict.fromkeys(late))} 有事后到达的身体记录，未用作训练前已知状态。")
+    if not sleep["pairs"] and fact["body"]["physiology"] and not any(
+            item["pairs"] for item in fact["body"]["physiology"]):
+        lines.append("有练前记录，但来源、协议或配对点不足，缺少可比的身体对照。")
     if not sleep["pairs"] and not fact["body"]["physiology"]:
         lines.append("没有可用的练前身体配对，先核对已记录执行条件，并在训练当天确认状态。")
     return lines

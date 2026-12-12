@@ -187,7 +187,7 @@ def _staged_setup(tmp_path, monkeypatch, *, scope="probe_then_formal4"):
     authorization_path = tmp_path / "synthetic-staged-instruction.json"
     authorization_path.write_text(json.dumps({"version": "monthly-v3-probe-formal4-budget-2",
         "authorization_source": "explicit_user_instruction", "scope": scope, "probe_case": "M01",
-        "response_format": "selection", "prompt_version": "muscle-training-judgment-prompt-2.7.1",
+        "response_format": "selection", "prompt_version": runner.PROMPT_VERSION,
         "ai_contract_sha256": runner.ai_contract_digest(), "report_model_seconds": 120,
         "maximum_additional_repairs_per_report": 1,
         "additional_report_requests": 1 if scope == "probe_only" else 19,
@@ -382,7 +382,7 @@ def test_staged_cli_without_user_instruction_refuses_before_config_or_network(tm
     {"scope": "unlimited"}, {"additional_report_requests": 20}, {"maximum_additional_calls": 39},
     {"maximum_additional_repairs_per_report": True}, {"report_model_seconds": 121},
     {"response_format": "json"}, {"probe_case": "M02"}, {"user_instruction": ""},
-    {"authorization_source": "inferred_from_goal"},
+    {"authorization_source": "inferred_from_goal"}, {"prompt_version": "muscle-training-judgment-prompt-2.7.1"},
 ])
 def test_staged_receipt_rejects_inferred_or_expanded_authorization(tmp_path, monkeypatch, changes):
     from tools import monthly_report_v3_acceptance as runner

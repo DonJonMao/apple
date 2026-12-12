@@ -41,12 +41,9 @@ def _comparison_options(case, records):
     for alias, comparison in case["comparisons"].items():
         track = case["tracks"].get(comparison.get("track"), {})
         originals = comparison.get("originals", [row[0] for row in track.get("timeline", ())])
-        daily = {}
-        for ref in originals:
-            row = records[ref]
-            if isinstance(row.get("relative_day"), (int, float)) and isinstance(row.get("value"), (int, float)):
-                daily[row["relative_day"]] = row
-        ordered = [daily[day] for day in sorted(daily)]
+        ordered = [records[ref] for ref in originals if isinstance(records[ref].get("relative_day"), (int, float))
+                   and isinstance(records[ref].get("value"), (int, float))]
+        ordered.sort(key=lambda row: row["relative_day"])  # chronology within days comes from tracks.timeline
         exercise = track.get("exercise") or records[originals[0]]["action"]
         pattern, weight = "incomparable", "limited"
         if comparison["scope"] == "setup_contrast":
@@ -150,8 +147,14 @@ def controlled_selection_response(request, *, direction="improving", confidence=
         direction = "indeterminate"
     expected = _DIRECTION_PATTERN.get(direction)
     options = _comparison_options(case, records)
-    supports = sorted(options, key=lambda row: (row.pattern == expected, row.weight in _MATCHED, row.days, row.recent),
-                      reverse=True)
+    def support_key(row):
+        # Change the display order freely without changing the controlled
+        # evidence. Prefer the declared reference and complete changed tracks.
+        return (row.pattern == expected, row.weight in _MATCHED, row.pattern != "steady",
+                row.weight == "representative", case["comparisons"][row.alias].get("complete_period", False),
+                row.days, row.recent)
+
+    supports = sorted(options, key=support_key, reverse=True)
 
     def evidence(row, role):
         topic = _NEEDED_TOPIC.get(row.weight, "specificity")
@@ -195,6 +198,10 @@ def controlled_selection_response(request, *, direction="improving", confidence=
     if not has_primary and counter and counter.days > 0:
         covered.add(counter.exercise)
     scope = "target_tasks" if len(covered) > 1 else "single_action" if covered else "insufficient"
+    if case.get("timeline_scope") and scope == "target_tasks" and expected is not None:
+        if any(row.pattern != expected or case["comparisons"][row.alias]["scope"] == "matched_conditions"
+               for row in chosen):
+            scope = "single_action"  # auxiliary evidence is not a second directional support
     if mode == "foreign":
         observations[0]["comparison"] = "T999"
     if has_primary:
@@ -215,7 +222,8 @@ def controlled_selection_response(request, *, direction="improving", confidence=
     def reason_key(ref):
         reason = action_observations[ref]["reason"]
         return (reason["code"] in {"restored_difference", "restored_reference"}, reason["code"] in order_codes,
-                reason["code"] in {"matched_difference", "matched_stability"}, reason["comparison"] is not None)
+                reason["code"] in {"matched_difference", "matched_stability"}, reason["comparison"] is not None,
+                case["comparisons"].get(reason["comparison"], {}).get("complete_period", False))
 
     choice = max((ref for ref, option in action_observations.items() if option["action_ref"] == action_ref
                   and option["candidate_ref"] == candidate), key=reason_key, default="V99999")
@@ -227,7 +235,7 @@ def controlled_selection_response(request, *, direction="improving", confidence=
         runner_up = action_observations.get(alternative, {}).get("alternative_bases", ())
         observe.update(priority_basis=priority[0], alternative_basis=runner_up[0] if runner_up else None)
     recent_allowed = response_fields["recent"]["items"].get("enum", case["recent_originals"])
-    recent = [ref for ref in case["recent_originals"] if ref in recent_allowed][-3:]
+    recent = case.get("required_recent_originals") or [ref for ref in case["recent_originals"] if ref in recent_allowed][-3:]
     prior = case.get("prior_judgment")
     change = None
     if prior:
@@ -239,9 +247,12 @@ def controlled_selection_response(request, *, direction="improving", confidence=
                   else "different_window", "original": original}
     turns = case["comparisons"][chosen[0].alias].get("turning_points") if chosen[0].pattern != "steady" else None
     transition = turns[0] if turns else _transition(case, records) if mode == "turning_month" else None
+    task = case["comparisons"][chosen[0].alias].get("track")
+    contexts = case.get("body_options", {"H1":{}})
+    body = next((ref for ref, row in contexts.items() if row.get("track") == task), next(iter(contexts)))
     result = {"evidence": observations, "recent": recent, "transition": transition,
               "change": change, "sensitivity": chosen[0].alias, "direction": direction, "confidence": confidence,
-              "observe": observe, "body_explanation":next(iter(case.get("body_options", {"H1":{}})))}
+              "observe": observe, "body_explanation":body}
     if "judgment_scope" in response_fields:
         result["judgment_scope"] = scope
     return result

@@ -6,6 +6,7 @@ import math
 import re
 import time
 import unicodedata
+from collections import Counter
 from dataclasses import dataclass
 from dataclasses import field as dataclass_field
 from functools import lru_cache
@@ -22,10 +23,12 @@ from healthzip.training.ontology import muscle_target_registry, outcome_domain_i
 
 from .client import AIConfig, _endpoint
 from .consent import NetworkPermission, network_allowed
+from .muscle_body import BodyProjectionExceeded
 from .muscle_change import valid_direction_change
+from .muscle_selection_contract import matches_selection, monthly_witnesses
 
-VERSION = "muscle-training-judgment-1.2.0"
-PROMPT_VERSION = "muscle-training-judgment-prompt-2.7.1"
+VERSION = "muscle-training-judgment-1.3.0"
+PROMPT_VERSION = "muscle-training-judgment-prompt-2.8.0"
 TEMPERATURE = 0.1
 REQUEST_TIMEOUT = 120.0
 
@@ -235,7 +238,8 @@ def _point_projection(row, *, actions, sessions, conditions, equipment, settings
 
 def _body_projection(row, allow_sensitive):
     metric = row.get("metric")
-    if metric not in _BODY_METRICS or (metric == "STATE-PAIN" and not allow_sensitive):
+    if (row.get("local_only") or metric not in _BODY_METRICS
+            or (metric in {"STATE-PAIN", "STATE-FATIGUE"} and not allow_sensitive)):
         return None
     number = _numeric_row(row, ("value", "baseline_median"))
     if "value" not in number:
@@ -276,10 +280,17 @@ def _share_observations(records, tracks):
             if (common := _shared_observations(points, _SESSION_FIELDS))}
 
 
-def _track_projection(row, exercises, point_ids, records):
+def _actual_order(row):
+    """Order by the real instant. Old dated fixtures only resolve different days."""
+    if row.get("occurred_at"):
+        return instant(row["occurred_at"])
+    return instant((row.get("date") or "0001-01-01") + "T00:00:00+00:00")
+
+
+def _track_projection(row, exercises, point_ids, records, originals):
     members = [point_ids[point] for point in row["point_ids"] if point in point_ids]
     timed = [ref for ref in members if _number(records[ref].get("relative_day"))]
-    chronological = sorted(timed, key=lambda ref: records[ref]["relative_day"])
+    chronological = sorted(timed, key=lambda ref: _actual_order(originals[ref]))
     timeline = [[ref, *(records[ref].get(field) for field in _TIMELINE_FIELDS)] for ref in chronological]
     scope = {"records":members, "exercise":exercises.get(row.get("exercise_id")),
              "coverage":_numeric_row(row.get("coverage") or {}, _COUNTS), "timeline":timeline}
@@ -310,15 +321,18 @@ def _recent_originals(records, kind):
     if kind == "week":
         return [ref for ref, row in originals.items() if row.get("phase") == "in_period"]
     dated = {ref: row for ref, row in originals.items() if row.get("date")}
-    if kind == "month":
-        current = {ref: row["date"] for ref, row in dated.items() if row.get("phase") == "in_period"}
-        recent_days = set(sorted(set(current.values()))[-2:])
-        return [ref for ref, day in current.items() if day in recent_days]
-    latest_by_exercise = {}
-    for row in dated.values():
-        exercise = row.get("exercise_id")
-        latest_by_exercise[exercise] = max(latest_by_exercise.get(exercise, ""), row["date"])
-    return [ref for ref, row in dated.items() if row["date"] == latest_by_exercise[row.get("exercise_id")]]
+    current = {ref: row for ref, row in dated.items()
+               if kind != "month" or row.get("phase") == "in_period"}
+    # The last two calendar days of the *target* can omit the last actual
+    # session of an earlier task. Keep the latest real instant of each track,
+    # including tied or ineligible originals for the local limitation notice.
+    latest = {}
+    for row in current.values():
+        key = row.get("series_id") or row.get("exercise_id")
+        at = _actual_order(row)
+        latest[key] = max(latest.get(key, at), at)
+    return [ref for ref, row in current.items()
+            if _actual_order(row) == latest[row.get("series_id") or row.get("exercise_id")]]
 
 
 _MEASUREMENT_FIELDS = {"repetitions": "reps", "fixed_load_repetitions": "reps", "duration": "duration_s",
@@ -331,11 +345,11 @@ def _allowed_action_fields(mode):
     return tuple(field for field in RECORD_FIELDS if not measure or field == measure or field not in _MEASUREMENT_FIELDS.values())
 
 
-def _computed_projection(facts, point_ids, exercises, tracks, scope):
+def _computed_projection(facts, point_ids, exercises, tracks, scope, allow_sensitive):
     """Export computed descriptors without free labels, local IDs or date strings."""
     zone = ZoneInfo(scope.get("timezone") or "UTC")
     cutoff_day = instant(scope["cutoff_time"]).astimezone(zone).date()
-    scalar_keys = {"pattern", "status", "metric", "unit", "kind"}
+    scalar_keys = {"pattern", "status", "metric", "unit", "kind", "recent_direction"}
     structural_keys = {"in_period", "reference", "body", "sleep", "physiology", "transitions", "pairs",
                        "decline_pairs", "support", "counterexamples", "missing", "trailing_decreases",
                        "median", "first", "last", "max", "min", "value", "before", "after", "delta",
@@ -346,11 +360,13 @@ def _computed_projection(facts, point_ids, exercises, tracks, scope):
                        "from_ref", "to_ref", "record_ref", "record_refs", "max_refs", "tail", "id", "revision", "exercise_id",
                        "series_id", "date", "from_date", "to_date", "first_date", "last_date", "max_date",
                        "outcome_before", "outcome_after", "body_before", "body_after", "order_changed", "source_protocol",
-                       "baseline", "personal_reference", "date_range"}
+                       "baseline", "personal_reference", "date_range", "latest_ref", "last_eligible_ref", "ambiguous_refs"}
 
     def project(value, key=None):
         if isinstance(value, dict):
             result = {}
+            if value.get("local_only") or (not allow_sensitive and value.get("metric") in {"STATE-PAIN", "STATE-FATIGUE"}):
+                return None
             for name, item in value.items():
                 if name not in structural_keys | scalar_keys:
                     continue
@@ -358,11 +374,14 @@ def _computed_projection(facts, point_ids, exercises, tracks, scope):
                     result[name] = canonical_hash(item)
                     continue
                 if isinstance(item, (list, tuple)):
+                    if name == "physiology":
+                        item = [row for row in item if not row.get("local_only") and
+                                (allow_sensitive or row.get("metric") not in {"STATE-PAIN", "STATE-FATIGUE"})]
                     result[name + "_total"] = len(item)
                     # Preserve complete counts and both ends of every category,
                     # including contrary observations, without exporting all raw
                     # points again. Full sequences remain in frozen local facts.
-                    if name not in {"physiology"} and len(item) > 4:
+                    if name not in {"physiology", "support", "counterexamples"} and len(item) > 4:
                         item = [*item[:2], *item[-2:]]
                 rendered = project(item, name)
                 if rendered is not None:
@@ -374,7 +393,7 @@ def _computed_projection(facts, point_ids, exercises, tracks, scope):
             return value
         if not isinstance(value, str):
             return None
-        if key in {"id", "from_ref", "to_ref", "record_ref", "record_refs", "max_refs"}:
+        if key in {"id", "from_ref", "to_ref", "record_ref", "record_refs", "max_refs", "latest_ref", "last_eligible_ref", "ambiguous_refs"}:
             return point_ids.get(value)
         if key == "exercise_id":
             return exercises.get(value)
@@ -414,13 +433,17 @@ def _case_packet(case, allow_sensitive):
     protocols = _aliases((_section_identity(condition.get("protocol")) for condition in physical), "H")
     rom = _aliases((_section_identity(condition.get("rom_protocol")) for condition in physical), "O")
     tracks = _aliases((row.get("series_id") for row in rows), "G")
-    records = {f"P{index}": row for index,row in enumerate(rows,1)}
+    zone = ZoneInfo(case["scope"].get("timezone") or "UTC")
+    same_day = Counter((row.get("series_id"), row.get("date")) for row in rows)
+    records = {f"P{index}": {**row, "intraday_time": _actual_order(row).astimezone(zone).strftime("%H:%M:%S")}
+               if row.get("occurred_at") and same_day[(row.get("series_id"), row.get("date"))] > 1 else row
+               for index, row in enumerate(rows, 1)}
     observed_body = [{**row, "record_kind": "body"} for row in case.get("body", ())
                      if _body_projection(row, allow_sensitive) and row.get("record_refs")]
     body = {f"B{index}": row for index, row in enumerate(observed_body, 1)}
     action_rows = {f"A{index}": {**row, "requires_day_condition":case["scope"]["kind"] == "month"}
                    for index,row in enumerate(plans,1)}
-    exercises_public, targets = _public_names()
+    exercises_public, public_targets = _public_names()
     point_ids = {row["id"]:key for key,row in records.items()}
     action_options = {}
     for key, row in action_rows.items():
@@ -461,12 +484,13 @@ def _case_packet(case, allow_sensitive):
                                          equipment=equipment, settings=settings, protocols=protocols, rom=rom,
                                          tracks=tracks, allow_sensitive=allow_sensitive)
                     for key,row in records.items()}
-    wire_tracks = {tracks[row["id"]]: _track_projection(row, exercises, point_ids, wire_records)
+    wire_tracks = {tracks[row["id"]]: _track_projection(row, exercises, point_ids, wire_records, records)
                    for row in case.get("tracks", ()) if row.get("id") in tracks}
     shape = {
         "entry": case["scope"]["kind"],
+        "timeline_scope": "per_track_actual_sessions",
         "relative_days_to_cutoff": _days_from_cutoff(case["scope"]),
-        "target": targets.get(case["target_id"], "用户本次声明或经核对的训练目标"),
+        "target": public_targets.get(case["target_id"], "用户本次声明或经核对的训练目标"),
         "outcomes": [value for value in case.get("outcomes", ()) if isinstance(value, str)
                      and value in domains],
         "local_morphology": "not_measured",
@@ -485,7 +509,7 @@ def _case_packet(case, allow_sensitive):
     }
     if case.get("descriptive_facts"):
         shape["computed_observations"] = _computed_projection(case["descriptive_facts"], point_ids, exercises,
-                                                             tracks, case["scope"])
+                                                             tracks, case["scope"], allow_sensitive)
     focus = set(case.get("focus_exercise_ids") or ())
     if focus:
         shape["focus_actions"] = [alias for alias, row in action_rows.items() if row.get("exercise_id") in focus]
@@ -508,7 +532,7 @@ def _case_packet(case, allow_sensitive):
                 findings.append({"latest_original":latest, "set_position":observation.get("set_position"),
                     "pattern":segment.get("pattern"), "trailing_decreases":segment.get("trailing_decreases", 0),
                     "order_changed":observation.get("order_changed") is True})
-                if action_ref in shape.get("focus_actions", ()) and records[latest].get("phase") == "in_period":
+                if action_ref in shape.get("focus_actions", ()) and latest in shape["recent_originals"]:
                     required_recent.append(latest)
             if findings:
                 shape["action_options"][action_ref]["monthly_findings"] = findings
@@ -520,6 +544,8 @@ def _case_packet(case, allow_sensitive):
         "self_reported_rir_does_not_control_actual_effort":True,
         "equal_recorded_counts_do_not_establish_capacity_stability":True,
         "training_day_state_must_be_checked_later":case["scope"]["kind"] == "month"}
+    if len(point_ids) != len(records):
+        raise ValueError("duplicate_original_identity")
     if shared_sessions := _share_observations(shape["records"], shape["tracks"]):
         shape["sessions"] = shared_sessions
     _remove_repeated_timeline_fields(wire_tracks, wire_records)
@@ -910,8 +936,12 @@ class _NoRedirect(HTTPRedirectHandler):
         return None
 
 
+def _wire_bytes(body):
+    return json.dumps(body, ensure_ascii=False, allow_nan=False, separators=(",", ":")).encode("utf-8")
+
+
 def _send(endpoint, config, body, timeout_seconds):
-    request = Request(endpoint, data=json.dumps(body, ensure_ascii=False, allow_nan=False, separators=(",", ":")).encode("utf-8"),
+    request = Request(endpoint, data=_wire_bytes(body),
                       headers={"Authorization":"Bearer " + config.api_key, "Content-Type":"application/json"}, method="POST")
     handlers = [_NoRedirect()]
     try:
@@ -1020,10 +1050,13 @@ class MuscleJudgmentClient:
             exception_weights = selection_exception_weights(model_case, topics)
             primary_options = selection_primary_options(model_case)
             prompt = selection_prompt(facts)
+            structured = selection_schema(packet)
+            schema = structured["json_schema"]["schema"]
             if self.config.muscle_judgment_selection:
-                response_format = selection_schema(packet)
+                response_format = structured
             elif self.config.muscle_judgment_schema:
-                response_format = _response_schema(packet)
+                response_format = structured
+                response_format["json_schema"]["name"] = "muscle_judgment"
             else:
                 response_format = {"type": "json_object"}
             token_limit = 1600
@@ -1034,6 +1067,8 @@ class MuscleJudgmentClient:
             if (parsed_endpoint.scheme not in {"http","https"} or not parsed_endpoint.hostname
                     or parsed_endpoint.username is not None or parsed_endpoint.query or parsed_endpoint.fragment):
                 return unavailable_judgment(case,"model_configuration_invalid")
+        except BodyProjectionExceeded as exc:
+            return unavailable_judgment(case, "context_budget_exceeded", {"model_calls":0, "input_budget_reason":str(exc)})
         except (AttributeError,TypeError,ValueError,KeyError):
             return unavailable_judgment(case,"invalid_input")
         payload = {"model":self.config.model,"temperature":TEMPERATURE,"messages":[
@@ -1042,12 +1077,36 @@ class MuscleJudgmentClient:
         audit = {"model":self.identity,"supplied_sources":supplied,"payload_sha256":canonical_hash(compact),"model_calls":0,
                  "timeout_seconds":timeout, "report_budget_seconds":budget.timeout_seconds, "attempts":[],
                  "generation_contract":"verified_comparison_and_body_context_selection"}
+        audit["request_bytes"] = len(_wire_bytes(payload))
+        if audit["request_bytes"] > 75000:
+            return unavailable_judgment(case, "context_budget_exceeded", audit)
         if not network_allowed(still_current):
             return unavailable_judgment(case,"context_changed",audit)
         if not network_allowed(allow_network):
             return unavailable_judgment(case,"network_disabled",audit)
         excerpts = ["".join(unicodedata.normalize("NFKC",line).split()).casefold()
                     for row in source_packet.values() for line in (row["text"],*row.get("context", ()))]
+        def validate(raw):
+            valid, errors, conflict = _checked_selection(
+                raw, choices=choices, model_case=model_case, exception_weights=exception_weights,
+                primary_options=primary_options, records=records, methods=methods, actions=actions,
+                candidates=candidates, prior=case.get("prior") or {}, excerpts=excerpts, companions=companions,
+                kind=case["scope"]["kind"], new_aliases=set((facts.get("prior_judgment") or {}).get("new_records", ())),
+                recent_aliases=set(facts["recent_originals"]))
+            if valid is not None and not matches_selection(_read_response(raw), schema):
+                return None, ["selection_not_in_offered_schema"], None
+            return valid, errors, conflict
+
+        if model_case["entry"] == "month":
+            audit["contract_satisfiable"] = False
+            for example in monthly_witnesses(schema, model_case, choices):
+                if budget.remaining() <= 0:
+                    return unavailable_judgment(case, "time_budget_exhausted", audit)
+                if validate(example)[0] is not None:
+                    audit["contract_satisfiable"] = True
+                    break
+            else:
+                return unavailable_judgment(case, "selection_contract_unsatisfiable", audit)
         started = time.monotonic()
         repaired = False
         while True:
@@ -1094,12 +1153,7 @@ class MuscleJudgmentClient:
             if error:
                 attempt["error"] = error
                 return unavailable_judgment(case, error, audit)
-            valid, errors, conflict = _checked_selection(
-                raw, choices=choices, model_case=model_case, exception_weights=exception_weights,
-                primary_options=primary_options, records=records, methods=methods, actions=actions,
-                candidates=candidates, prior=case.get("prior") or {}, excerpts=excerpts, companions=companions,
-                kind=case["scope"]["kind"], new_aliases=set((facts.get("prior_judgment") or {}).get("new_records", ())),
-                recent_aliases=set(facts["recent_originals"]))
+            valid, errors, conflict = validate(raw)
             if conflict:
                 attempt["fact_conflict"] = conflict
                 audit["fact_conflict"] = conflict

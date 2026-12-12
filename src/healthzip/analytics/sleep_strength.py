@@ -247,6 +247,8 @@ def _summary(group):
     reps = [p["reps"] for p in rows]
     rirs = [p["rir"] for p in rows]
     load_text = f"{group['load']:g} {group['load_unit']}" if group["load"] is not None else "已记录自重口径"
+    if group.get("load_basis") == "machine_setting" and group["load_unit"] == "level" and group["load"] is not None:
+        load_text = f"第 {group['load']:g} 档"
     if len(set(reps)) == 1:
         prefix += f"这些场次都是 {load_text} × {reps[0]:g} 次"
         if all(v is not None for v in rirs) and len(set(rirs)) == 1:

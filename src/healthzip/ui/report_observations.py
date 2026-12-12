@@ -1,16 +1,31 @@
 """Read the signed observation summary; details never query current actuals."""
 from __future__ import annotations
 
+from html import escape
+from urllib.parse import urlencode
+
 import streamlit as st
+
+from healthzip.analytics.display_format import local_timestamp
+from healthzip.workflows.report_reading import (
+    number,
+    observation_action_reading,
+    observation_load_label,
+    outcome_unit_label,
+)
 
 
 def render_observation_report(repo, report, summary, key, *, original_records=None):
-    from html import escape
+    if summary.get("brief"):
+        _brief(report, summary)
+        _details(repo, report, summary, key)
+    else:
+        _legacy(repo, report, summary, key)
+    _appendix(repo, report, key, original_records)
 
-    from healthzip.workflows.report_reading import (
-        observation_action_reading,
-        observation_load_label,
-    )
+
+def _legacy(repo, report, summary, key):
+    from healthzip.workflows.report_reading import _legacy_load_label
 
     st.markdown('<span hidden data-hz-monthly-summary="' + escape(summary.get("version", "observation-reading-1"), quote=True)
                 + '" data-hz-report-id="'
@@ -66,7 +81,7 @@ def render_observation_report(repo, report, summary, key, *, original_records=No
 
                 records = read_multi_period(repo, report, fields=("observation_summary",))["observation_summary"]["records"]
         st.dataframe([{"日期": p["date"], "动作": p["exercise"], "工作组位": p["set_position"],
-                       "负荷": observation_load_label(p), "实际值": p["value"],
+                       "负荷": _legacy_load_label(p), "实际值": p["value"],
                        "自报RIR": p["rir"]} for p in records], hide_index=True, width="stretch")
     if repo is not None and summary["actions"]:
         if st.button("核对关注动作的冻结原组", key=key + ":observation_originals"):
@@ -87,6 +102,9 @@ def render_observation_report(repo, report, summary, key, *, original_records=No
             st.caption(f"原组修订 {baseline['revision']} · {chosen}")
             _render_selected_training_sets({"session_id": baseline["session_id"], "date": baseline["date"],
                                             "timezone": summary["window"]["timezone"]}, rows, report["report_id"])
+
+
+def _appendix(repo, report, key, original_records):
     judgments = report.get("muscle_judgments") or []
     if repo is not None and judgments:
         from healthzip.ui.muscle_judgment import render_report_judgments
@@ -103,6 +121,288 @@ def render_observation_report(repo, report, summary, key, *, original_records=No
             st.markdown(content.removesuffix("</details>") if content else report["markdown"])
     st.caption("报告及导出为签发时的冻结内容；新实绩更新新的报告或练前回顾。")
     if previous := report.get("preceding_fact_report_id"):
-        from urllib.parse import urlencode
-
         st.link_button("查看先行保存的事实版", "?" + urlencode({"workspace": "review", "report": previous}))
+
+
+def _report_url(report, finding=None):
+    query = {"workspace": "review", "report": report["report_id"]}
+    if finding is not None:
+        query["finding"] = finding
+    return "?" + urlencode(query)
+
+
+def _anchor(report, finding, label):
+    return (f'<a class="hz-observation-link" target="_self" href="{escape(_report_url(report, finding))}">'
+            f'{escape(label)}</a>')
+
+
+def _brief(report, summary, *, preview=False):
+    """One signed first screen, also used while the explanation is pending."""
+    brief = summary["brief"]
+    month = report.get("report_month") or summary["window"]["start"][:7]
+    until = summary.get("last_training_date")
+    last = f"实绩截至 {until}" if until else "本月暂无实绩"
+    version = (report.get("reading_view") or {}).get("version", "legacy")
+    identity = "data-hz-fact-preview" if preview else "data-hz-report-id"
+    roles = {e["role"] for e in summary["evidence"] if e["refs"]}
+
+    def content(role):
+        line = brief[role]
+        return _anchor(report, role, line) if role in roles else escape(line)
+
+    # Only escaped, signed strings are interpolated. The group links are also
+    # ordinary keyboard-accessible URLs to the exact frozen version.
+    st.markdown(
+        f'<article class="hz-month" data-hz-monthly-summary="{escape(summary["version"])}" '
+        f'{identity}="{escape(report["report_id"])}" data-reading-view="{escape(version)}">'
+        f'<div class="hz-month-meta">{escape(month)} 月报　·　{escape(last)}</div>'
+        f'<h2 data-hz-monthly-first-finding="true" data-hz-brief="finding">{content("finding")}</h2>'
+        f'<p data-hz-brief="body">{content("body")}</p>'
+        '<section><h3>下一步</h3>'
+        f'<p data-hz-brief="action">{content("action")}</p>'
+        f'<p data-hz-brief="safety">{escape(brief["safety"])}</p></section>'
+        f'<p data-hz-brief="update">{escape(brief["update"])}</p>'
+        '</article>', unsafe_allow_html=True)
+
+
+def render_fact_preview(preview, *, pending):
+    """The immutable fact report stays usable after an explanation failure."""
+    status = "事实版已保存，正在生成综合解释。" if pending else "综合解释未完成，已保存的事实版仍可阅读和下载。"
+    st.markdown(f'<div role="status" aria-live="polite">{status}</div>', unsafe_allow_html=True)
+    summary = (preview.get("multi_period") or {}).get("observation_summary") or {}
+    if summary.get("brief"):
+        _brief(preview, summary, preview=True)
+    else:
+        for line in (preview.get("reading_view") or {}).get("findings", ()):
+            st.write(line)
+    st.link_button("打开已保存的事实版", _report_url(preview))
+    st.download_button("下载已保存的事实版", preview["markdown"], file_name="healthzip-facts.md",
+                       mime="text/markdown", on_click="ignore")
+
+
+def _value(row):
+    if row.get("value") is None:
+        return "未记录"
+    return number(row["value"]) + " " + outcome_unit_label(row["unit"])
+
+
+def _point_label(row):
+    return (f"{row['date']} {row['local_time']} · {row['display_exercise']} · 第 {row['set_position']} 组"
+            f" · {observation_load_label(row)} · {_value(row)}")
+
+
+def _records(repo, report, summary):
+    if "records" in summary:
+        return summary["records"]
+    from healthzip.workflows.report_objects import read_multi_period
+
+    return read_multi_period(repo, report, fields=("observation_summary",))["observation_summary"]["records"]
+
+
+def _chart(points, key):
+    """Plot signed point times. Markers do not imply continuity across gaps."""
+    import plotly.graph_objects as go
+
+    if not points:
+        return
+    labels = [p["date"][5:] + " " + p["local_time"] for p in points]
+    figure = go.Figure(go.Scatter(x=[p["date"] + "T" + p["local_time"] for p in points], y=[p["value"] for p in points],
+                       mode="markers", marker={"color": "#38BFA3", "size": 9}, text=labels,
+                       hovertemplate="%{text} · %{y}<extra></extra>"))
+    figure.update_layout(height=205, margin={"l": 8, "t": 8, "b": 8, "r": 8},
+                         yaxis_title=outcome_unit_label(points[0]["unit"]),
+                         xaxis={"tickformat": "%m/%d", "nticks": 5})
+    st.plotly_chart(figure, key=key, config={"displayModeBar": False, "scrollZoom": False})
+
+
+def _details(repo, report, summary, key):
+    coverage = summary["coverage"]
+    count = f"{coverage['sessions']} 场 · {coverage['recorded_work_sets']} 个已记录工作组"
+    if nights := coverage.get("distinct_main_sleep_nights"):
+        count += f" · {nights} 个主睡眠夜"
+    if summary["targets"]:
+        st.caption(count + "。工作组数不能直接换算为局部有效组，也不能说明耐受情况。")
+    findings = {(item.get("target_id"), item.get("series_id")): i
+                for i, item in enumerate(summary["evidence"]) if item["role"] == "finding"}
+    records = None
+    for n, target in enumerate(summary["targets"]):
+        panel = st.expander(target["label"] + " · 动作变化和对照条件", key=f"{key}:muscle:{n}", on_change="rerun")
+        if not panel.open:
+            continue
+        with panel:
+            st.write(target["conclusion"])
+            st.caption(target["limitation"])
+            if records is None:
+                records = _records(repo, report, summary)
+            for index, (series, line) in enumerate(zip(target["series_ids"], target["findings"], strict=True)):
+                identifier = findings[(target["target_id"], series)]
+                st.write(line)
+                _chart([point for point in records if point["series_id"] == series], f"{key}:curve:{n}:{index}")
+                st.markdown(_anchor(report, identifier, "核对这个动作的原组和修订"), unsafe_allow_html=True)
+    if summary["body"]:
+        with st.expander("身体证据与反例"):
+            for line in summary["body"]:
+                st.write(line)
+            for line in (summary.get("overall_review") or {}).get("reading", ()):
+                st.write(line)
+            if any(item["role"] == "body" for item in summary["evidence"]):
+                st.markdown(_anchor(report, "body", "核对配对两场的身体记录"), unsafe_allow_html=True)
+    statements = dict.fromkeys(item["statement"] for receipt in (report.get("sleep_strength_evidence") or {}).values()
+                               for item in (receipt or {}).get("statements", ()) if item.get("statement"))
+    if statements and repo is not None:
+        from healthzip.ui.review_page import _render_sleep_strength_observations
+
+        with st.expander("睡眠研究的适用范围与原始引证"):
+            for statement in statements:
+                st.write(statement)
+            _render_sleep_strength_observations(repo, report, report["multi_period"], key)
+    if summary["actions"]:
+        actions = st.expander("计划、执行与后续复核", key=key + ":plans", on_change="rerun")
+        if actions.open:
+            with actions:
+                _actions(summary)
+    if summary.get("record_count") or summary.get("records"):
+        table = st.expander("关键记录与实际 RIR", key=key + ":key_records", on_change="rerun")
+        if table.open:
+            with table:
+                st.caption("RIR 表示自报还能做几次。表内保留原工作组位和负荷口径，可横向滚动。")
+                if records is None:
+                    records = _records(repo, report, summary)
+                st.dataframe([{"日期与时刻": p["date"] + " " + p["local_time"], "动作": p["display_exercise"],
+                               "实际值": _value(p), "工作组位": p["set_position"], "负荷": observation_load_label(p),
+                               "自报 RIR": p["rir"], "修订": p["revision"]} for p in records],
+                             hide_index=True, width="stretch")
+                st.markdown(_anchor(report, "finding", "逐组核对原始记录"), unsafe_allow_html=True)
+
+
+def _actions(summary):
+    for action in summary["actions"]:
+        st.write(observation_action_reading(action))
+        if plan := action.get("plan"):
+            with st.expander(f"{action['exercise']} · 计划与原组条件"):
+                st.json({"已选计划": plan, "基线": action["baseline"],
+                         "原组条件": action.get("comparison_condition")}, expanded=False)
+        if prior := action.get("prior_observation"):
+            if prior.get("kind") in {"week", "month"}:
+                st.markdown(_anchor({"report_id": prior["source_id"]}, None, "查看上一次签发的报告"),
+                            unsafe_allow_html=True)
+            with st.expander(f"{action['exercise']} · 此前依据和新记录"):
+                new = action.get("new_actuals") or (action.get("followup") or {}).get("points") or []
+                revision = (action.get("baseline_revision_change") or {}).get("current")
+                for label, row in [("上次签发", prior["baseline"]), ("本次订正", revision),
+                                   *(("新增实绩", point) for point in new)]:
+                    if row:
+                        stamp = (local_timestamp(row["occurred_at"], summary["window"]["timezone"])
+                                 if row.get("occurred_at") else row["date"])
+                        st.write(f"{label} · {stamp} · {_value(row)} · 修订 {row['revision']}")
+                        st.caption(f"原组 {row['id']}")
+                st.json({"上次依据": prior["baseline"], "订正": revision, "本期新增": new}, expanded=False)
+
+
+def _body_originals(point, location, zone):
+    shown = False
+    for row in [*(point.get("sleep") or ()), *(point.get("physiology") or ())]:
+        refs = row.get("record_refs") or [row.get("record_ref")]
+        if "body_refs" in location and (refs != location["body_refs"]
+                or location["metric"] != row.get("metric", "main_sleep_minutes")):
+            continue
+        shown = True
+        when = row.get("ended_at") or row.get("observed_at")
+        stamp = local_timestamp(when, zone) if when else "时刻未记录"
+        available = local_timestamp(row["available_at"], zone) if row.get("available_at") else "未知"
+        if "minutes" in row:
+            value = f"主睡眠 {number(row['minutes'])} 分钟"
+        else:
+            metric = {"resting_heart_rate_bpm": "静息心率", "hrv_sdnn_ms": "SDNN"}.get(row.get("metric"), "身体记录")
+            value = f"{metric} {number(row['value'])} {row.get('unit') or ''}"
+        protocol = row.get("protocol") or row.get("source_protocol") or ()
+        source = " / ".join(str(field or "未记录") for field in protocol) or "来源与协议未记录"
+        st.write(f"{value} · {stamp}")
+        st.caption(f"到达 {available} · {source} · " + "、".join(map(str, refs)))
+        with st.expander(f"{value} · 来源与修订"):
+            st.json(row, expanded=True)
+    if not shown:
+        st.warning("未找到这条配对使用的身体记录，请核对完整证据。")
+
+
+def render_evidence(repo, report, key, selection):
+    """Resolve only signed links and records of the requested report."""
+    from healthzip.ui.review_page import _render_selected_training_sets
+    from healthzip.workflows.report_objects import read_multi_period
+
+    summary = report["multi_period"]["observation_summary"]
+    links = [link for link in report.get("finding_links", ()) if link.get("observation_role")]
+    by_category = selection in {"finding", "body", "action"}
+    st.markdown(_anchor(report, None, "← 返回月报概览"), unsafe_allow_html=True)
+    if by_category:
+        selected = [link for link in links if link["observation_role"] == selection]
+    elif selection.isascii() and selection.isdecimal() and len(selection) <= 8 and int(selection) < len(links):
+        selected = [links[int(selection)]]
+    else:
+        selected = []
+    if not selected:
+        st.info("这份月报没有保存所选结论的原始依据。")
+        return
+    role = selected[0]["observation_role"]
+    st.subheader({"finding": "动作实绩", "body": "身体配对与反例", "action": "观察依据"}[role])
+    if by_category:
+        st.write(summary["brief"][role])
+    points = {point["id"]: point for point in _records(repo, report, summary)}
+
+    def label(index):
+        if role == "body":
+            return selected[index]["statement"]
+        locations = selected[index]["observations"]
+        point = points[locations[0]["record_ref"]]
+        name = point["display_exercise"] + f" · 第 {point['set_position']} 组"
+        # Actions open at their newest signed group. A date range still
+        # reads from the earliest to the latest date, independent of menu order.
+        dates = [entry["date"] for entry in locations]
+        start, end = min(dates)[5:], max(dates)[5:]
+        return f"{name} · {start}" if start == end else f"{name} · {start} 至 {end}"
+
+    if len(selected) > 1:
+        chosen = st.selectbox("选择要核对的结论", range(len(selected)),
+                              format_func=label, key=f"{key}:finding:{role}")
+    else:
+        chosen = 0
+    link = selected[chosen]
+    st.write(link["statement"])
+    locations = {item["record_ref"]: item for item in link["observations"]}
+    evidence = [points[ref] for ref in locations]
+    reference = st.selectbox("核对原组的日期与时刻", list(locations), format_func=lambda ref: _point_label(points[ref]),
+                             key=f"{key}:record:{selection}:{chosen}")
+    point = points[reference]
+    location = locations[reference]
+    frozen = read_multi_period(repo, report, fields=("raw_training_records",))
+    rows = [row for row in frozen.get("raw_training_records", ())
+            if row.get("set_uuid") == reference and row.get("revision") == point["revision"] == location["revision"]
+            and str(row.get("session_id")) == str(point["session_id"]) == str(location["session_id"])]
+    if len(rows) != 1:
+        st.warning("无法匹配所选原组的签发修订，请从完整证据核对。")
+        return
+    zone = summary["window"]["timezone"]
+    st.write(_point_label(point))
+    st.caption(f"原组修订 {point['revision']} · {reference}")
+    order = point.get("exercise_position")
+    rest = point.get("rest_seconds")
+    context = f"动作顺序第 {order + 1} 项" if order is not None else "动作顺序未记录"
+    if point.get("prior_completed_work_sets") is not None:
+        context += f" · 此前已完成 {point['prior_completed_work_sets']} 个工作组"
+    context += f" · 实际休息 {number(rest)} 秒" if rest is not None else " · 实际休息未记录"
+    st.caption(context)
+    if not point.get("comparison_eligible"):
+        st.caption("此组的比较条件受限。原始记录保留，不用于直接判断升降。")
+    _render_selected_training_sets({**point, "timezone": zone}, rows, report["report_id"])
+    if role == "body":
+        for item in evidence:
+            st.write(_point_label(item))
+            _body_originals(item, locations[item["id"]], zone)
+    elif role == "action":
+        _actions(summary)
+    else:
+        if any(a.get("prior_observation") for a in summary["actions"]):
+            _actions(summary)
+        _chart(evidence, f"{key}:originals:{chosen}")
+        for item in evidence:
+            st.write(_point_label(item))

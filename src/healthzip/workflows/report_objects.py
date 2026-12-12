@@ -46,7 +46,8 @@ def reading_view(payload, *, multi_preview=None):
     )
     if payload.get("multi_period"):
         multi = multi_preview if multi_preview is not None else compact_multi_period(payload["multi_period"])
-        return {"version": READING_VERSION, "window": multi.get("window", {}),
+        return {"version": "report-reading-view-5" if multi.get("observation_summary") else READING_VERSION,
+            "window": multi.get("window", {}),
             "findings": multi.get("findings", []), "multi_period": multi, "charts": [],
             "global_metric_count": len(payload["current"].get("metrics", {}))}
     current = payload["current"]
@@ -479,11 +480,19 @@ def save_content(repo, payload, *, commit=True):
     identity = save_object(repo, FORMAT, content)["$frozen_object"]
     small = {k: v for k, v in payload.items() if k not in {"current", "questions", "objective_comparisons"}}
     if judgments:
+        from .muscle_judgment_reading import headline
+
         small["muscle_judgments"] = [
             {**{key: value for key, value in entry.items() if key not in {
                 "personal_refs", "input_record_refs", "source_refs", "audit", "source_selection", "descriptive_facts", "body_reference_facts"}},
              "details_ref": reference} if "$frozen_object" in reference else entry
             for entry, reference in zip(judgments, content["muscle_judgments"], strict=True)]
+        # Compute once from the verified complete evidence. The compact view
+        # intentionally omits personal_refs and the detailed trajectories.
+        for preview, entry in zip(small["muscle_judgments"], judgments, strict=True):
+            if (payload["period"] == "month" and preview.get("details_ref")
+                    and entry.get("scope_inventory") and entry.get("status") == "completed"):
+                preview["signed_headline"] = headline(entry)
     if calendar:
         small["calendar_facts"] = {**content["calendar_facts"], "periods": [{**entry, "exposure": {
             key: value for key, value in entry["exposure"].items() if key != "parent_sets"}}
@@ -505,7 +514,12 @@ def save_content(repo, payload, *, commit=True):
     reading = save_object(repo, "report-reading-view", small)["$frozen_object"]
     if commit:
         repo.conn.commit()
+    history = {"cutoff_time": payload.get("cutoff_time"), **{
+        key: (payload.get("record_coverage") or {}).get(key) for key in ("first_training_date", "last_training_date")},
+        "completed_judgments": sum(entry.get("status") == "completed" for entry in judgments),
+        "total_judgments": len(judgments), "preceding_fact_report_id": payload.get("preceding_fact_report_id")}
     return {"storage_format": FORMAT, "content_ref": identity,
+            **({"history": history} if payload.get("period") == "month" else {}),
             "reading_ref": reading,
             "observation_index": report_observation_index(judgments, content.get("muscle_judgments", ())),
             "version": payload["version"], "period": payload["period"],

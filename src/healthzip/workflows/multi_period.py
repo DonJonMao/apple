@@ -365,6 +365,8 @@ def strength_facts(rows, events, windows, cutoff_time, *, separate_protocols=Fal
             basis = {"plates_per_side_kg": "单边片重", "external_total_kg": "合计外重",
                 "assistance_setting": "辅助负荷", "added_load_kg": "附重"}.get(group["load_basis"], group["load_basis"] or "负荷口径未知")
             label = f"{group['exercise']}（{basis} {load:g} {unit}，原第 {group['position']} 组）" if load is not None else f"{group['exercise']}（原第 {group['position']} 组）"
+            if group["load_basis"] == "machine_setting" and unit == "level" and load is not None:
+                label = f"{group['exercise']}（第 {load:g} 档，原第 {group['position']} 组）"
             protocol = group.get("protocol") or {}
             if protocol.get("tempo"):
                 label += f" · 节奏 {protocol['tempo']}"

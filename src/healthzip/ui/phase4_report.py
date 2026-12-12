@@ -15,7 +15,7 @@ from healthzip.analytics.display_format import (
 
 _LAYERS = ("概览", "肌群与动作", "身体", "证据", "完整轨迹", "审计")
 _LABELS = {"day": "训练日", "week": "周报", "month": "月报"}
-REPORT_LOCATION_PARAMS = ("day", "series", "series_day", "session", "record")
+REPORT_LOCATION_PARAMS = ("day", "series", "series_day", "session", "record", "finding")
 
 
 def _marker(**fields):
@@ -60,7 +60,9 @@ def _open_frozen_link(report, state):
     if state.get("seen_link") == incoming:
         return
     state["seen_link"] = incoming
-    day, series, observed, session, record = incoming
+    day, series, observed, session, record, finding = incoming
+    if finding:
+        state.update(panel="概览", day_open=False)
     if series and len(series) <= 160:
         state.update(panel="完整轨迹", active_series=series, detail_page=1)
         state["finding"] = {"statement": "已保存的轨迹位置", "series_ids": [series], "date": observed,
@@ -73,7 +75,7 @@ def _report_link(report, **location):
     return "?" + urlencode({"workspace": "review", "report": report["report_id"], **location})
 
 
-def render_frozen_workspace(repo, report, key):
+def render_frozen_workspace(repo, report, key, *, toolbar=None):
     from healthzip.ui.review_page import (
         _render_frozen_details,
         _render_readable_report,
@@ -85,8 +87,9 @@ def render_frozen_workspace(repo, report, key):
     panel_key = "report_layer:" + key
     if st.session_state.get(panel_key) != state.get("panel", "概览"):
         st.session_state[panel_key] = state.get("panel", "概览")
-    panel = st.radio("报告阅读", _LAYERS, horizontal=True, key=panel_key,
-                     on_change=_remember, args=(state, "panel", panel_key))
+    control = toolbar.popover("阅读") if toolbar else st
+    panel = control.radio("报告阅读", _LAYERS, horizontal=True, key=panel_key,
+                          on_change=_remember, args=(state, "panel", panel_key))
     if panel != "概览" or report.get("period") == "day":
         _mark_workspace(report, panel)
     if panel == "概览":
@@ -97,6 +100,12 @@ def render_frozen_workspace(repo, report, key):
         else:
             from healthzip.workflows.calendar_facts import report_day_dates
 
+            brief = ((report.get("multi_period") or {}).get("observation_summary") or {}).get("brief")
+            if brief and st.query_params.get("report") == report["report_id"] and st.query_params.get("finding"):
+                _mark_workspace(report, "核对")
+                _finding_routes(repo, report, state, key)
+                return
+
             def original_records():
                 if report.get("calendar_facts") and report_day_dates(report):
                     st.button("打开报告内的训练日", key="open_report_day:" + key, on_click=state.update,
@@ -104,7 +113,8 @@ def render_frozen_workspace(repo, report, key):
                 elif report.get("multi_period") or report.get("multi_period_details_ref"):
                     st.button("读取旧报告的日期目录", key="open_historical_dates:" + key, on_click=state.update,
                               args=({"day_open": True, "legacy_days": True},))
-                _finding_routes(repo, report, state, key)
+                if not brief:
+                    _finding_routes(repo, report, state, key)
 
             _render_readable_report(report, key, repo=repo, original_records=original_records)
     elif panel == "完整轨迹":
@@ -124,6 +134,11 @@ def _finding_routes(repo, report, state, key):
     from healthzip.ui.review_page import _paged_report_rows
     from healthzip.workflows.report_catalog import report_finding_links
 
+    if ((report.get("multi_period") or {}).get("observation_summary") or {}).get("brief"):
+        from healthzip.ui.report_observations import render_evidence
+
+        render_evidence(repo, report, key, st.query_params.get("finding", ""))
+        return
     if "finding_links" not in report:
         if not (report.get("multi_period") or report.get("multi_period_details_ref")):
             return
@@ -469,7 +484,10 @@ def _plan_values(row):
     else:
         target = "次数或时长未填写"
     if row.get("load_value") is not None:
-        target = f"{number(row['load_value'])} {row.get('load_unit') or '单位未填'} × {target}"
+        if row.get("load_unit") == "level":
+            target = f"第 {number(row['load_value'])} 档 × {target}"
+        else:
+            target = f"{number(row['load_value'])} {row.get('load_unit') or '单位未填'} × {target}"
     return target
 
 
@@ -831,7 +849,7 @@ def _trajectory_records(repo, report, state, key, series_id):
                     st.write("保存的轨迹点 " + format_measurement(point["value"], series.get("unit")))
             elif detail.get("kind") == "strength" or row.get("set_uuid"):
                 _work_record(row, zone)
-                if (series.get("daily_original_records") or series.get("measurement_mode") in {"duration", "distance"}) and row.get("revision") is not None:
+                if row.get("revision") is not None:
                     st.caption(f"原组修订 {row['revision']}")
             elif detail.get("kind") == "activity":
                 _activity_record(row, zone, series, item.get("point") or {})

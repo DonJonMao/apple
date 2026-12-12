@@ -15,13 +15,15 @@ CHANGE = {"unchanged": "维持先前观察", "strengthened": "先前观察得到
 RECORD_FIELDS = {"reps": "次数", "duration_s": "时长", "distance_m": "距离", "rir": "余力（RIR）", "rpe": "实际 RPE",
                  "equipment": "器械", "settings": "设置", "exercise_position": "动作顺序", "set_position": "原组位",
                  "load": "负荷", "quality": "动作质量", "pain": "不适记录"}
-_REASONS = {"model_unconfigured": "模型服务尚未配置", "model_not_requested": "本版保留事实，未请求模型解释",
+_REASONS = {"pretraining_action_not_applicable": "请先核对当天状态与本场安排，已保留本地记录",
+            "model_unconfigured": "模型服务尚未配置", "model_not_requested": "本版保留事实，未请求模型解释",
             "network_consent_unavailable": "当前会话未授权外发或已撤回授权",
             "network_disabled": "当前会话未授权外发或已撤回授权", "knowledge_unavailable": "资料库暂不可读取",
             "no_eligible_source_text": "缺少适用且获准发送的原文", "no_permitted_source": "缺少适用且获准发送的原文",
             "no_personal_observations": "缺少可核对的个人训练", "insufficient_personal_records": "缺少可核对的个人训练",
             "model_timeout": "模型未在本次等待时间内返回", "time_budget_exhausted": "本次模型等待时间已用完",
             "context_budget_exceeded": "完整证据超出本次模型可核验的输入范围，完整事实与观察事项仍可查看",
+            "selection_contract_unsatisfiable": "可选证据与行动无法形成可验证的完整解释，已保留本地事实",
             "model_response_invalid": "模型输出未通过依据核验", "model_unreachable": "模型服务暂不可用",
             "inputs_changed": "签发前的训练或依据已经更新", "context_changed": "签发前的训练或依据已经更新",
             "frozen_model_judgment_restricted": "当前用途限制了这项研判的阅读"}
@@ -110,6 +112,8 @@ def statement_rows(entry):
 
 
 def recent_label(entry):
+    if entry.get("scope_inventory") and entry.get("recent_scope") == "late_period":
+        return "各任务末次实绩"
     return {"in_period": "本周实绩", "late_period": "月内近期实绩", "before_session": "最近训练实绩"}.get(
         entry.get("recent_scope"), "近期表现")
 
@@ -138,6 +142,48 @@ def headline(entry):
     target = entry.get("target_label") or "训练部位"
     if entry["status"] != "completed":
         return f"{target} · 本次研判未完成。{unavailable_message(entry)}。"
+    if entry.get("details_ref") and entry.get("signed_headline") and "descriptive_facts" not in entry:
+        return entry["signed_headline"]
+    inventory = entry.get("scope_inventory")
+    if inventory and entry.get("scope", {}).get("kind") == "month":
+        from healthzip.analytics.report_observations import change_reading, load_label
+
+        scope = entry["judgment_scope"]
+        primary = entry["verified_comparisons"][entry["primary_comparison"]]
+        first = primary["originals"][0]
+        facts = {fact["series_id"]:fact for fact in entry.get("descriptive_facts", ())}
+        labels = {"up":"末次高于首次", "down":"末次低于首次", "steady":"多日记录相近",
+                  "mixed":"所引记录有升有降", "incomparable":"需分条件核对"}
+
+        def label(item):
+            name = item["exercise"]
+            if sum(row["exercise_id"] == item["exercise_id"] for row in inventory) > 1:
+                point = entry["personal_refs"][item["records"][0]]
+                load = load_label(point.get("load"), point.get("load_unit"), point.get("load_basis"))
+                name += f"（第 {item['set_position']} 组，{load}）"
+            return name
+
+        if scope == "single_action":
+            exercise = next((label(item) for item in inventory if item["series_id"] == first["series_id"]), "该动作")
+            detail = DIRECTION[entry["direction"]]
+            fact = facts.get(first["series_id"])
+            if fact and primary["originals"][-1]["id"] == fact["in_period"].get("latest_ref"):
+                detail = change_reading(fact, short=True)
+            return f"{target} · 仅看{exercise}，{detail}（{CONFIDENCE[entry['confidence']]}）"
+        if scope == "target_tasks":
+            divergent = {"up", "down"} <= {item["pattern"] for item in inventory}
+            details = []
+            for item in sorted(inventory, key=lambda row: row["series_id"] != first["series_id"]):
+                fact = facts.get(item["series_id"])
+                if fact and fact.get("in_period", {}).get("records"):
+                    change = change_reading(fact, short=True)
+                    if fact.get("order_changed"):
+                        change += "（动作顺序有变）"
+                else:
+                    change = labels[item["pattern"]]
+                details.append(label(item) + " " + change)
+            lead = "动作表现分化，" if divergent else ""
+            return f"{target} · {lead}{'。'.join(details)}（{CONFIDENCE[entry['confidence']]}）"
     return f"{target} · {DIRECTION[entry['direction']]}（{_SCOPE[entry['judgment_scope']]}，{CONFIDENCE[entry['confidence']]}）"
 
 
@@ -204,11 +250,83 @@ def current_source_readings(entry, knowledge_root):
         return withheld
 
 
+def state_reading(check):
+    """The latest explicit report informs today's check, never an exercise prescription."""
+    if not check:
+        return ""
+    status = check["status"]
+    if status == "restricted":
+        return "已记录相关不适，不为复测继续或追平历史次数。"
+    if status == "fatigue":
+        return "已记录明显疲劳，先核对当天状态和热身反应，按已有规则调整，不为复测硬做。"
+    if status == "conditional":
+        return "已记录无相关不适、无疲劳。热身正常、状态未变且计划允许时才观察。"
+    if any(row.get("applicable") is not True for row in check.get("checks", ())):
+        return "尚待核对。已有状态记录需确认，先核对是否仍有相关不适或明显疲劳。"
+    return "尚待核对。先确认不适、疲劳和热身反应。有相关不适时不为复测继续。"
+
+
+def _plan_reading(action):
+    from healthzip.analytics.report_observations import load_label
+
+    status = action.get("plan_status")
+    if status == "conditions_changed":
+        changes = action.get("plan_condition_changes", ())
+        if "load_value" in changes:
+            target = action["plan"]["targets"]["sets"][action["set_position"] - 1]
+            before = load_label(action.get("recorded_load"), action.get("recorded_load_unit"),
+                                (action.get("comparison_condition") or {}).get("load_basis"))
+            after = load_label(target.get("load_value"), target.get("load_unit"), target.get("load_basis"))
+            return f"条件已改，原记录为{before}，这次计划为{after}，不按旧负荷复测。"
+        return "条件已改，先核对本场器械、顺序和执行方式，新条件下另记。"
+    return {"not_scheduled": "本场不安排这个动作，不额外加练。",
+            "group_not_scheduled": "本场不安排这个组位，不为复测加组。",
+            "not_selected": "尚未选定这项计划，不直接套用历史结果。",
+            "ambiguous_instances": "本场有多个同名动作，先核对具体位置和安排。",
+            "selected": "计划有这一组，按当天状态决定是否观察。"}.get(status, "")
+
+
+def _observation_reading(action):
+    from .observation_followup import followup_reading
+
+    check = action.get("local_applicability") or {}
+    prior = action.get("prior_observation") or {}
+    latest = action.get("latest_actual")
+    status = action["status"]
+    baseline = action["baseline"]
+    before = prior.get("baseline") or baseline
+    records = [before]
+    if revision := action.get("baseline_revision_change"):
+        records.append(revision["current"])
+    if points := (action.get("followup") or {}).get("points"):
+        records.extend(points)
+    elif latest:
+        records.append(latest)
+    text = followup_reading(action)
+    if not text:
+        unit = {"repetitions": "次", "s": "秒", "m": "米"}.get(before.get("unit"), before.get("unit") or "")
+        text = f"{action['exercise']}第 {action['set_position']} 个工作组"
+        if before.get("value") is not None:
+            text += f"，上次记录 {before['value']:g} {unit}。"
+    return {"id": action["id"], "exercise_id": action["exercise_id"], "exercise": action["exercise"], "status": status,
+            "prior_source_id": prior.get("source_id"), "prior_kind": prior.get("kind"),
+            "plan_status": action.get("plan_status"), "plan_reading": _plan_reading(action),
+            "local_applicability": {"status": check.get("status"), "record_refs": check.get("record_refs", ()),
+                                    "reading": state_reading(check)},
+            "reading": text, "records": [{key: r.get(key) for key in ("date", "occurred_at", "id", "revision", "value", "unit")}
+                                           for r in records]}
+
+
 def workbench_reading(entries, knowledge_root, *, active=False):
     output = []
     for entry in priority_entries(entries):
         row = {"target_id": entry["target_id"], "headline": headline(entry), "status": entry["status"],
                "coverage": entry.get("coverage"), "scope": entry.get("scope")}
+        observations = [_observation_reading(a) for a in entry.get("observation_actions", ())
+                        if a.get("local_applicability") or (a.get("prior_observation") or {}).get("kind")]
+        if observations:
+            row["observation_actions"] = sorted(observations, key=lambda a: (
+                not a["prior_source_id"], a["status"] == "awaiting_observation"))
         if changes := attribution_change_lines(entry):
             row["attribution_changes"] = changes
         if row["status"] == "completed":

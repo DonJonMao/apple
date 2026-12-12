@@ -4,14 +4,18 @@ Selection is separate from strict research reference sampling. Arithmetic and
 reviewed-rule gates are shared with STR-25/26; these business results have their
 own identity and do not claim to be those unchanged scientific metrics.
 """
+import json
+from zoneinfo import ZoneInfo
+
 from healthzip.science.applicability import candidate_applicability
-from healthzip.science.contracts import instant
+from healthzip.science.contracts import finite, instant
 from healthzip.science.semantics import flatten_record
 from healthzip.science.strength import _completed, progression_candidate
+from healthzip.state_log import ANCHORS, SCALE_VERSION
 
 from .ontology import progression_domain_refusal
 
-VERSION = "daily-set-options-1.0.0"
+VERSION = "daily-set-options-1.1.0"
 STRATEGIES = ("double_progression", "heavier_lower_reps", "repetition_progression")
 
 
@@ -70,6 +74,91 @@ def _body_checks(records, action_scopes):
     return checks
 
 
+def session_state_observations(body, cutoff_time, timezone_name):
+    """Return the latest dated local self-reports per metric and exact scope.
+
+    A same-day answer describes its observation time, never a clearance for
+    the rest of the day. Older symptoms remain in the separate safety ledger.
+    """
+    cutoff = instant(cutoff_time)
+    zone = ZoneInfo(timezone_name)
+    latest = {}
+    for metric_id in ("STATE-PAIN", "STATE-FATIGUE"):
+        metric = ((body or {}).get("metrics") or {}).get(metric_id) or {}
+        value = metric.get("value")
+        if not isinstance(value, dict):
+            continue
+        sources = set(metric.get("source_record_ids") or ())
+        for row in value.get("observations") or ():
+            if not isinstance(row, dict) or not isinstance(row.get("id"), str) or row["id"] not in sources:
+                continue
+            if (not row["id"].startswith("subjective_log:") or row.get("quality") in ("invalid", "restricted")
+                    or not row.get("observed_at") or not row.get("available_at")):
+                continue
+            try:
+                at, visible = instant(row["observed_at"]), instant(row["available_at"])
+            except (ValueError, TypeError, AttributeError):
+                continue
+            if at > cutoff or visible > cutoff or at.astimezone(zone).date() != cutoff.astimezone(zone).date():
+                continue
+            raw = row.get("value")
+            label = None
+            if metric_id == "STATE-PAIN":
+                if raw not in ("reported", "denied", "unknown"):
+                    continue
+            else:
+                number = finite(raw)
+                if number is None or isinstance(raw, bool):
+                    continue
+                anchors = row.get("anchors")
+                if isinstance(anchors, str):
+                    try:
+                        anchors = json.loads(anchors)
+                    except ValueError:
+                        anchors = None
+                if row.get("scale_version") == SCALE_VERSION and anchors == ANCHORS and number in range(5):
+                    label = ANCHORS[str(int(number))]
+            scope = tuple(row.get(k) for k in ("muscle", "side", "location"))
+            if any(v is not None and not isinstance(v, str) for v in scope):
+                continue
+            key = (metric_id, *scope)
+            item = {"metric": metric_id, "value": raw, "unit": metric.get("unit"),
+                    "record_refs": [row["id"]], "observed_at": row["observed_at"],
+                    "available_at": row["available_at"], "muscle": row.get("muscle"), "side": row.get("side"),
+                    "scale_version": row.get("scale_version"), "response_label": label, "local_only": True}
+            if key not in latest or at > latest[key][0]:
+                latest[key] = (at, [item])
+            elif at == latest[key][0] and item not in latest[key][1]:
+                latest[key][1].append(item)
+    return sorted([item for _, group in latest.values() for item in group],
+                  key=lambda item: (instant(item["observed_at"]), item["metric"], item["record_refs"]))
+
+
+def session_applicability(observations, symptoms, action_scopes):
+    """Use the existing pain check and the questionnaire's own fatigue labels."""
+    checks = _body_checks(symptoms, action_scopes)
+    rows = [r for r in observations if not r.get("muscle") or r["muscle"] in action_scopes]
+    pain = [r for r in rows if r["metric"] == "STATE-PAIN"]
+    fatigue = [r for r in rows if r["metric"] == "STATE-FATIGUE"]
+    for row in fatigue:
+        label = row.get("response_label")
+        if label in ("明显", "很强") or not label:
+            checks.append({"group": "body_self_report", "record_id": row["record_refs"][0],
+                           "applicable": False if label else None, "observations": row,
+                           "reason_codes": ["fatigue_requires_current_review" if label else "fatigue_scale_unknown"]})
+    status = "verify"
+    if any(r["value"] == "reported" for r in pain):
+        status = "restricted"
+    elif any(r["response_label"] in ("明显", "很强") for r in fatigue):
+        status = "fatigue"
+    elif (pain and fatigue and all(r["value"] == "denied" for r in pain)
+          and all(r["response_label"] == "无" for r in fatigue)
+          and all(check["applicable"] is True for check in checks)):
+        status = "conditional"
+    return {"status": status, "record_refs": sorted({ref for r in rows for ref in r["record_refs"]}),
+            "checks": checks, "observations": rows}
+
+
 def option(record, history, target, loads, strategy, authority, context, *, target_set_uuid=None):
     """Evaluate one recorded work set; every observation also informs restrictions."""
     row = flatten_record(record) if record else None
@@ -77,7 +166,9 @@ def option(record, history, target, loads, strategy, authority, context, *, targ
         and (r.get("completion_state") in {"completed", "aborted", "failed", "in_progress"}
              or r.get("started_at") or r.get("ended_at"))]
     check = candidate_applicability(row, all_observations + context.get("current_session_observations", []))
-    body_checks = _body_checks(context.get("body_observations", []), context.get("body_action_scopes", []))
+    decision = context.get("local_applicability")
+    body_checks = (decision["checks"] if decision is not None else
+                   _body_checks(context.get("body_observations", []), context.get("body_action_scopes", [])))
     check["checks"].extend(body_checks)
     check["reason_codes"] = sorted(set(check["reason_codes"]) | {r for c in body_checks for r in c["reason_codes"]})
     if any(c["applicable"] is False for c in body_checks):

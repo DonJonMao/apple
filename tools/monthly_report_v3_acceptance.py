@@ -191,7 +191,7 @@ def _validate_staged_authorization(value):
             or value.get("version") != "monthly-v3-probe-formal4-budget-2"
             or value.get("authorization_source") != "explicit_user_instruction"
             or value.get("probe_case") != "M01" or value.get("response_format") != "selection"
-            or value.get("prompt_version") != "muscle-training-judgment-prompt-2.7.1"
+            or value.get("prompt_version") != PROMPT_VERSION
             or any(type(value.get(key)) is not int or value[key] != expected for key, expected in quantities.items())
             or not isinstance(value.get("user_instruction"), str) or not value["user_instruction"].strip()
             or not isinstance(value.get("ai_contract_sha256"), str)

@@ -24,8 +24,8 @@ from healthzip.training.service import TrainingError, TrainingService
 from healthzip.workflows import WorkflowRequest, run_workflow
 from healthzip.workflows.dependencies import input_version
 
-VERSION = "current-training-2.1.2"
-SESSION_ACTION_VERSION = "session-review-action-1.0.0"
+VERSION = "current-training-2.1.3"
+SESSION_ACTION_VERSION = "session-review-action-1.1.0"
 STRATEGIES = ("double_progression", "heavier_lower_reps", "repetition_progression")
 _KNOWLEDGE_SIGNATURES = OrderedDict()
 _KNOWLEDGE_SIGNATURE_LOCK = RLock()
@@ -181,7 +181,10 @@ def prepare_action_review(repo, *, cutoff_time, knowledge_root=".local/knowledge
                           review_baselines=False):
     """Read one cutoff-visible body, profile and training fact set per request."""
     from healthzip.db.temporal_schema import samples_as_of
-    from healthzip.training.daily_decisions import latest_symptom_reports
+    from healthzip.training.daily_decisions import (
+        latest_symptom_reports,
+        session_state_observations,
+    )
     from healthzip.training.daily_history import session_review_history_facts
     from healthzip.workflows.longitudinal import body_context
 
@@ -208,6 +211,7 @@ def prepare_action_review(repo, *, cutoff_time, knowledge_root=".local/knowledge
     return {**session_review_history_facts(svc, cutoff_time=cutoff_time),
             "cutoff_time": cutoff_time, "timezone": timezone_name, "user_id": user_id,
             "body": body, "symptom_reports": symptom_reports, "knowledge_root": knowledge_root,
+            "state_observations": session_state_observations(body, cutoff_time, timezone_name),
             "knowledge_reason": knowledge_reason, "knowledge_signature": knowledge,
             "profile": profile(repo, user_id, cutoff_time=cutoff_time)}
 
@@ -255,6 +259,7 @@ def evaluate_action_review(repo, session, instance, *, prepared, goals=None):
     from healthzip.science.semantics import analysis_task
     from healthzip.training.daily_decisions import (
         decisions,
+        session_applicability,
         session_review_conflicted_targets,
         session_review_observations,
     )
@@ -281,6 +286,8 @@ def evaluate_action_review(repo, session, instance, *, prepared, goals=None):
                "body_context": prepared["body"], "body_observations": prepared["symptom_reports"],
                "body_action_scopes": instance["exercise"].get("display_regions") or [],
                "equipment_load_unit": settings["load_unit"], "current_session_observations": observed}
+    context["local_applicability"] = session_applicability(
+        prepared["state_observations"], prepared["symptom_reports"], context["body_action_scopes"])
     refusals = []
     if goal_status != "selected":
         refusals.append("session_outcome_" + goal_status)
@@ -309,6 +316,7 @@ def evaluate_action_review(repo, session, instance, *, prepared, goals=None):
               "history": history, "daily_history": history, "effective_targets": effective, "groups": groups,
               "daily_decisions": decisions(history, groups), "settings": settings, "rule_authority": authority_receipts,
               "reason_codes": refusals, "knowledge_signature": prepared["knowledge_signature"],
+              "local_applicability": context["local_applicability"],
               "scope": "single_optional_draft_target_set_user_confirmation_required"}
     return {**result, "action_signature": canonical_hash(result)}
 
@@ -486,6 +494,11 @@ def current_advice(repo, instance_id, *, context_id=None, window_days=30, baseli
                              recent_related_training=recent_training,
                              body_observations=symptom_reports, equipment_load_unit=settings.get("load_unit"),
                              body_action_scopes=instance["exercise"].get("display_regions") or [])
+    from healthzip.training.daily_decisions import session_applicability, session_state_observations
+
+    advice["context"]["local_applicability"] = session_applicability(
+        session_state_observations(advice["context"]["body_context"], cutoff, timezone_name),
+        symptom_reports, advice["context"]["body_action_scopes"])
     # A historical report is a navigation reference only. Its cutoff, selected
     # declaration and comparison windows never replace this current request.
     from healthzip.knowledge import KnowledgeWorkbench

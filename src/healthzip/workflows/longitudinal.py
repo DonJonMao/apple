@@ -118,6 +118,8 @@ def ordinary_review(records, window, *, separate_protocols=False):
         first, last = points[0], points[-1]
         def actual(point):
             load = f"{float(point['recorded_load']):g} {point['recorded_unit']}" if finite(point["recorded_load"]) is not None else "自重或未填写负荷"
+            if key[4] == "machine_setting" and point["recorded_unit"] == "level" and finite(point["recorded_load"]) is not None:
+                load = f"第 {float(point['recorded_load']):g} 档"
             return f"{load} × {point['reps']:g} 次" if point["reps"] is not None else load
         summary = f"{last['exercise']}第 {key[2] or '未知'} 组，{len(points)} 条实际记录；{first['date'][:10]} {actual(first)}"
         if len(points) > 1:

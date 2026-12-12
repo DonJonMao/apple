@@ -13,7 +13,7 @@ from .schema import EVENT_SESSION_SQL
 from .semantics import TrainingError, json_text, timestamp
 from .service import TrainingService
 
-VERSION = "session-pretraining-review-1.3.0"
+VERSION = "session-pretraining-review-1.4.0"
 _EVENT_ID_VERSION = "session-pretraining-review-1.0.0"
 ACTIVE = {"draft", "in_progress", "paused"}
 _KIND = "session_pretraining_review"
@@ -367,7 +367,13 @@ def _fact_revisions(svc, session_id, versions, *, attribution=()):
             **({"target_attribution": attribution} if attribution else {})}
 
 
-def _usable(review, revision, dependencies, context_id, knowledge_root):
+def _usable(review, revision, dependencies, context_id, knowledge_root, at):
+    # Same-day self-reports cannot be carried as an active state into the
+    # next local day. Locked reviews remain readable at their signed time.
+    if any((a.get("local_applicability") or {}).get("observations") for a in review.get("actions", ())):
+        zone = ZoneInfo(review["timezone_name"])
+        if instant(review["cutoff_time"]).astimezone(zone).date() != instant(at).astimezone(zone).date():
+            return False
     return (review["plan_revision"] == revision and review.get("context_id") == context_id
             and review["knowledge_root"] == knowledge_root
             and review["dependencies"]["authority"] == dependencies["authority"]
@@ -401,7 +407,7 @@ def review_state(repo, session_id, *, knowledge_root=".local/knowledge", context
     root = str(Path(knowledge_root).resolve())
     dependencies = _dependency_state(svc, session, at, knowledge_root=root, context_id=context_id,
                                      window_days=latest.get("window_days", 30))
-    if _usable(latest, revision, dependencies, context_id, root):
+    if _usable(latest, revision, dependencies, context_id, root, at):
         return _state("ready", revision, review=latest)
     return _state("stale", revision, previous_review_id=prior)
 
@@ -490,7 +496,7 @@ def _decision(svc, session, request, at):
         return _state("dependencies_changed", revision)
     latest = _latest_review(svc, session)
     if (latest and latest.get("schema_version") == VERSION
-            and _usable(latest, revision, dependencies, context_id, root)
+            and _usable(latest, revision, dependencies, context_id, root, at)
             and latest.get("judgment_request") == request.get("judgment_request")
             and latest["timezone_name"] == request["timezone_name"]
             and latest["window_days"] == request["window_days"]

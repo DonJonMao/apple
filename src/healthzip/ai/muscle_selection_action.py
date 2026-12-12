@@ -72,7 +72,12 @@ def observation_options(case, comparisons, records):
                 options[key].update(_decision_bases(reason["code"], kind))
 
         def latest(members):
-            return max(members, key=lambda original: records[original]["date"], default=None)
+            from .muscle_judgment import _actual_order
+
+            ordered = sorted(members, key=lambda original: _actual_order(records[original]))
+            if not ordered or (len(ordered) > 1 and _actual_order(records[ordered[-2]]) == _actual_order(records[ordered[-1]])):
+                return None
+            return ordered[-1]
 
         for reason in action["reason_options"]:
             code = reason["code"]
@@ -258,7 +263,8 @@ def selection_action(observe, records, actions, candidates, *, options, choices,
         if focus == "order":
             condition += "若后续计划安排该动作、当日状态适合且计划允许，可按参照原组的动作顺序复测。"
     elif entry == "month":
-        condition = "训练当天状态接近平常、无相关不适且热身无明显异常，并且计划允许时，" + condition
+        condition = ("训练当天状态接近平常、无相关不适且热身无明显异常，并且计划允许时，"
+                     + condition.removeprefix("在计划允许时"))
     fields = observe["record"]
     if focus == "order" and isinstance(fields, list) and "exercise_position" not in fields:
         fields = [*fields, "exercise_position"]

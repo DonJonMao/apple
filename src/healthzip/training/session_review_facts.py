@@ -87,6 +87,8 @@ def _phase2_series(service, history, events, instances, start, cutoff, timezone_
             for point in series["points"]:
                 recorded_protocol = (point.get("condition") or {}).get("reference_protocol") or {}
                 reasons = list(point.get("outcome_limitations") or [])
+                if not point["comparison_eligible"] and not reasons:
+                    reasons.append("review_original_group_not_unique")
                 if not matching:
                     reasons.append("review_physical_condition_incompatible")
                 if not complete_protocol or recorded_protocol != protocol:
@@ -95,8 +97,6 @@ def _phase2_series(service, history, events, instances, start, cutoff, timezone_
                     reasons.append("outcome_series_observation_restricted")
                 if point.get("value") is None:
                     reasons.append("outcome_series_measurement_missing")
-                if not point["comparison_eligible"] and not reasons:
-                    reasons.append("review_original_group_not_unique")
                 points.append({**point, "comparison_eligible": not reasons,
                     "comparison_limitations": list(dict.fromkeys(reasons)),
                     "exercise_position": observed_position(point),
@@ -382,6 +382,8 @@ def build_session_review(repo, session, *, cutoff_time, dependencies, knowledge_
         action_goals = resolve_review_goals(session, instance, personal, cutoff_time=cutoff_time)
         result = evaluate_action_review(repo, session, instance, prepared=prepared, goals=action_goals)
         positions = {row["set_uuid"]: row.get("set_number") for row in instance["sets"]}
+        work_targets = [row for row in instance["sets"] if row.get("set_type") == "work"
+                        and not row.get("deleted_at")]
         plan = [{**row, "set_number": positions.get(row["set_uuid"])} for row in result["effective_targets"]["sets"]]
         comparable = series[instance["id"]]
         clues = [clue for clue in (_order_clues(comparable, historical_sessions, timezone_name),
@@ -391,6 +393,9 @@ def build_session_review(repo, session, *, cutoff_time, dependencies, knowledge_
                         "exercise_name": instance["exercise"]["name"], "condition": instance["condition"],
                         "plan_recorded_at": instance.get("available_at") or instance.get("recorded_at"),
                         "original_plan": plan, "goals": action_goals, "clues": clues,
+                        "plan_work_set_ids": [row["set_uuid"] for row in work_targets],
+                        "template_id": session.get("template_id"), "template_version": session.get("template_version"),
+                        "session_revision": session.get("revision"),
                         "comparison_trajectories": _trajectory_tracks(comparable),
                         "recorded_plan_definition": instance.get("planned") or {}})
     body = prepared["body"]
@@ -426,6 +431,15 @@ def build_session_review(repo, session, *, cutoff_time, dependencies, knowledge_
         for case in cases:
             plan_ids = {str(row.get("instance_id")) for row in case.get("plan", [])}
             case["candidates"] = [row for row in candidates if str(row["instance_id"]) in plan_ids]
+            observations = case.get("observation_actions") or []
+            planned = case.get("plan") or []
+            blocked = any((p.get("local_applicability") or {}).get("status") in {"restricted", "fatigue"}
+                          for p in planned)
+            if blocked or (observations and not any(
+                a.get("plan_status") == "selected" or (a.get("plan_condition_changes") == ["exercise_position"])
+                for a in observations
+            )):
+                case["local_action_restriction"] = "pretraining_action_not_applicable"
         judgment_facts["_muscle_judgment_cases"] = cases
     return {"actions": actions, "goals": goals, "cutoff_time": cutoff_time, "timezone": timezone_name,
             "session_plan_snapshot": session.get("plan_snapshot"), "session_notes": session.get("notes"),

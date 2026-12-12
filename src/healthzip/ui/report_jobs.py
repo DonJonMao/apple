@@ -21,18 +21,26 @@ def report_progress(key):
         return _PROGRESS.get(key, "任务正在排队")
 
 
-def _scope(database, timezone_name, period, context_id, display_count, report_date, authority,
-           report_month=None, plan_session_id=None):
-    return (str(Path(database).resolve()), timezone_name, period, context_id, display_count, report_date, authority,
-            report_month, plan_session_id)
+def _owner(database, authority):
+    """Bind a receipt to this local user, file instance, workspace and grant."""
+    path = Path(database).resolve()
+    stat = path.stat()
+    return _digest(("local", str(path), stat.st_dev, stat.st_ino, str(Path.cwd().resolve()), authority))
+
+
+def request_scope(timezone_name, period, context_id, display_count=None, report_date=None,
+                  report_month=None, plan_session_id=None):
+    return _digest((timezone_name, period, context_id, display_count, report_date, report_month, plan_session_id))
 
 
 def recent_report_job(database, *, timezone_name, period, context_id, display_count=None, report_date=None,
                       judgment_authority=None, report_month=None, plan_session_id=None):
     """Recover the latest report task in this local workspace after a page reload."""
+    if not Path(database).is_file():
+        return None
+    scope = request_scope(timezone_name, period, context_id, display_count, report_date, report_month, plan_session_id)
     with _LOCK:
-        job = _RECENT.get(_scope(database, timezone_name, period, context_id, display_count, report_date, judgment_authority,
-                                report_month, plan_session_id))
+        job = _RECENT.get((_owner(database, judgment_authority), scope))
         return dict(job) if job else None
 
 
@@ -41,14 +49,14 @@ def submit_report(database, *, cutoff_time, timezone_name, period, context_id, r
     if period == "day":
         judgment_request = None
     authority = judgment_request.identity() if judgment_request else None
-    scope = _scope(database, timezone_name, period, context_id, display_count, report_date, authority,
-                   report_month, plan_session_id)
+    if not Path(database).is_file():
+        Repository(database).close()
+    owner = _owner(database, authority)
+    scope = request_scope(timezone_name, period, context_id, display_count, report_date, report_month, plan_session_id)
+    ownership = {"request_owner": owner, "request_scope": scope}
     knowledge = knowledge_clock(".local/knowledge")
-    key = "period-report:" + _digest({"database": str(database), "cutoff": cutoff_time, "zone": timezone_name,
-        "period": period, "display_count": display_count, "report_date": report_date,
-        "report_month": report_month, "plan_session_id": plan_session_id,
-        "context_id": context_id, "revision": revision, "attempt": attempt, "knowledge": knowledge,
-        **({"judgment_authority": authority} if authority else {})})
+    key = "period-report:" + _digest({**ownership, "cutoff": cutoff_time,
+        "revision": revision, "attempt": attempt, "knowledge": knowledge})
 
     def progress(stage):
         with _LOCK:
@@ -62,6 +70,8 @@ def submit_report(database, *, cutoff_time, timezone_name, period, context_id, r
         started = perf_counter()
         repo = Repository(database)
         try:
+            if _owner(database, authority) != owner:
+                raise ValueError("report_workspace_changed")
             progress("读取本期事实")
             context = {"workflow_context_id": context_id} if context_id else {}
             if plan_session_id is not None:
@@ -72,7 +82,7 @@ def submit_report(database, *, cutoff_time, timezone_name, period, context_id, r
             if judgment_request is not None and judgment_request.allowed():
                 fact_preview = create_report(repo, analysis, period=period, progress=progress,
                     display_count=display_count, report_date=report_date, report_month=report_month,
-                    request_id=key + ":facts")
+                    request_id=key + ":facts", **ownership)
                 fact_preview["job_fact_elapsed_seconds"] = perf_counter() - started
                 with _LOCK:
                     _FACT_PREVIEWS[key] = fact_preview
@@ -82,7 +92,7 @@ def submit_report(database, *, cutoff_time, timezone_name, period, context_id, r
                 progress("事实版已保存，正在生成综合解释")
             result = create_report(repo, analysis, period=period, progress=progress, display_count=display_count,
                                    report_date=report_date, report_month=report_month, request_id=key,
-                                   preceding_fact_report_id=fact_preview["report_id"] if fact_preview else None, **options)
+                                   preceding_fact_report_id=fact_preview["report_id"] if fact_preview else None, **ownership, **options)
             if fact_preview is not None:
                 result["fact_preview_report_id"] = fact_preview["report_id"]
                 result["fact_available_seconds"] = fact_preview.get("job_fact_elapsed_seconds")
@@ -92,13 +102,13 @@ def submit_report(database, *, cutoff_time, timezone_name, period, context_id, r
         finally:
             repo.close()
     with _LOCK:
-        existing = _RECENT.get(scope)
+        existing = _RECENT.get((owner, scope))
         if existing and job_result(existing["key"])["status"] == "pending":
             return existing["key"]
         submit_job(key, compute)
-        _RECENT[scope] = {"key": key, "revision": revision, "attempt": attempt, "knowledge": knowledge}
-        _OWNERS[key] = (scope[0], authority)
-        _RECENT.move_to_end(scope)
+        _RECENT[owner, scope] = {"key": key, "revision": revision, "attempt": attempt, "knowledge": knowledge}
+        _OWNERS[key] = (owner, scope)
+        _RECENT.move_to_end((owner, scope))
         _OWNERS.move_to_end(key)
         while len(_RECENT) > 64:
             _RECENT.popitem(last=False)
@@ -107,27 +117,41 @@ def submit_report(database, *, cutoff_time, timezone_name, period, context_id, r
         return key
 
 
-def poll_report(key, *, database=None, judgment_authority=None):
-    with _LOCK:
-        owner = _OWNERS.get(key)
-    status = (job_result(key) if database is None or owner == (str(Path(database).resolve()), judgment_authority)
-              else {"status": "expired"})
-    if status["status"] in {"pending", "failed"}:
-        with _LOCK:
-            preview = _FACT_PREVIEWS.get(key)
-        if preview is not None:
-            return {**status, "fact_preview": preview}
-    if status["status"] != "expired" or database is None:
-        return status
+def poll_report(key, *, database=None, judgment_authority=None, request_scope=None):
+    """A job URL alone never authorizes access to a report or its fact preview."""
     from contextlib import closing
 
     from healthzip.workflows.period_report import load_report, report_identity_for_request
 
+    expired = {"status": "expired"}
+    if not database or not Path(database).is_file():
+        return expired
+    owner = _owner(database, judgment_authority)
+    with _LOCK:
+        registered = _OWNERS.get(key)
+        if registered and (registered[0] != owner or (request_scope and registered[1] != request_scope)):
+            return expired
+        preview = _FACT_PREVIEWS.get(key) if registered else None
+    status = job_result(key) if registered else expired
+    if status["status"] in {"pending", "failed"} and preview is not None:
+        return {**status, "fact_preview": preview}
+    if status["status"] in {"pending", "ready"}:
+        return status
+
+    # Both phases use durable, independently signed request IDs. Verify the
+    # receipt before decoding its content, including after process restart.
     with closing(Repository(database)) as repo:
-        try:
-            result = load_report(repo, report_identity_for_request(key))
-        except ValueError as exc:
-            if str(exc) != "joint_report_not_found":
-                raise
-            return status
-    return {"status": "ready", "result": result}
+        for request in (key, key + ":facts"):
+            identity = report_identity_for_request(request)
+            row = repo.one("""SELECT json_extract(payload_json,'$.request_owner'),
+                         json_extract(payload_json,'$.request_scope'), json_extract(payload_json,'$.freeze_request_id')
+                         FROM joint_period_report WHERE user_id='local' AND report_id=?""", (identity,))
+            if row is None:
+                continue
+            if row[0] != owner or (request_scope and row[1] != request_scope) or row[2] != request:
+                return expired
+            report = load_report(repo, identity)
+            if request == key:
+                return {"status": "ready", "result": report}
+            return {**status, "fact_preview": report}
+    return status

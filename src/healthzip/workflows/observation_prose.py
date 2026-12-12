@@ -1,0 +1,276 @@
+"""Project frozen task segments and their paired observations into the monthly reading."""
+from collections import defaultdict
+
+from healthzip.analytics.report_observations import change_reading, load_label
+from healthzip.science.contracts import instant
+
+from .observation_followup import followup_reading
+
+
+def current_points(fact):
+    return [p for p in fact["points"] if p["phase"] == "in_period"]
+
+
+def _name(fact):
+    return fact.get("display_exercise") or fact["exercise"]
+
+
+def _names(facts):
+    return "、".join(dict.fromkeys(_name(f) for f in facts))
+
+
+def _order_change(fact, sessions):
+    points = current_points(fact)
+    for before, after in reversed(list(zip(points, points[1:]))):
+        a, b = before["exercise_position"], after["exercise_position"]
+        if a is None or b is None or a == b:
+            continue
+        crossed = [name for name, position in sessions[after["session_id"]].items()
+                   if position is not None and a <= position < b
+                   and (sessions[before["session_id"]].get(name) or 0) > a]
+        if crossed:
+            return f"{_name(fact)}移到{'、'.join(crossed)}之后"
+        return f"{_name(fact)}从第 {a + 1} 项移至第 {b + 1} 项"
+    return ""
+
+
+def label_tracks(facts):
+    """Separate equipment/loads by their recorded conditions and dates of use."""
+    tasks, sessions = defaultdict(list), defaultdict(dict)
+    for fact in facts:
+        for point in current_points(fact):
+            sessions[point["session_id"]][point["exercise"]] = point["exercise_position"]
+        tasks[fact["exercise_id"]].append(fact)
+    for variants in tasks.values():
+        variants.sort(key=lambda f: instant(current_points(f)[0]["occurred_at"]))
+        equipment = list(dict.fromkeys(f["points"][0]["condition"].get("equipment_instance_id") for f in variants))
+        loads = {(f["load"], f["load_unit"], f["load_basis"]) for f in variants}
+        positions = {f["set_position"] for f in variants}
+        for i, fact in enumerate(variants):
+            qualifiers = []
+            if len(equipment) > 1:
+                device = fact["points"][0]["condition"].get("equipment_instance_id")
+                qualifiers.append(f"器械 {equipment.index(device) + 1}" if device else "器械待核对")
+            if len(loads) > 1:
+                qualifiers.append(load_label(fact["load"], fact["load_unit"], fact["load_basis"]))
+            if len(positions) > 1:
+                qualifiers.append(f"第 {fact['set_position']} 组")
+            if len(variants) > len(equipment) * len(positions) * len(loads):
+                qualifiers.append(f"条件 {i + 1}")
+            fact["display_exercise"] = fact["exercise"] + ("（" + "，".join(qualifiers) + "）" if qualifiers else "")
+            fact["condition_split"] = len(variants) > len(positions)
+            fact["order_note"] = _order_change(fact, sessions) if fact["order_changed"] else ""
+
+
+def _direction(f):
+    return f["in_period"]["recent_direction"]
+
+
+def target_reading(facts):
+    groups = defaultdict(list)
+    for fact in facts:
+        # Only merge records sharing the same actual sessions, work position
+        # and observed trajectory. Staggered tasks retain their own dates.
+        s = fact["in_period"]
+        signature = (tuple((p["session_id"], p["value"]) for p in current_points(fact)),
+                     fact["set_position"], fact["unit"], s["pattern"], _direction(fact), fact["order_note"])
+        groups[signature].append(fact)
+    rising = [f for f in facts if _direction(f) == "rise"]
+    falling = [f for f in facts if _direction(f) == "fall"]
+    split = any(f["condition_split"] for f in facts)
+    divergent = any(f["exercise_id"] != g["exercise_id"] for f in rising for g in falling)
+    order = [f for f in falling if f["order_note"]]
+    parts = []
+    if order:
+        parts.append("先看动作顺序")
+    elif divergent:
+        parts.append("近期方向不同")
+    if split:
+        devices = {f["points"][0]["condition"].get("equipment_instance_id") for f in facts if f["condition_split"]}
+        parts.append(("器械改变" if len(devices) > 1 else "负荷或执行条件改变") + "，分开看，不能跨条件判升降")
+    for group in groups.values():
+        first = group[0]
+        subject = first["order_note"] if first in order else _names(group)
+        if first in order and first["in_period"]["tail"]:
+            run = first["in_period"]["tail"]
+            values = "、".join(f"{p['after']:g}" for p in run) if len(run) < 4 else f"{run[-1]['after']:g}"
+            unit = {"s": "秒", "m": "米", "repetitions": "次"}.get(first["unit"], "")
+            parts.append(f"{subject}，从 {run[0]['before']:g} {unit}回落到 {values} {unit}")
+        else:
+            parts.append(subject + " " + change_reading(first, short=True))
+    return "。".join(parts) + "。", ("order" if order else "divergent" if divergent else "conditions" if split else "")
+
+
+def _duration(minutes):
+    hours, remain = divmod(minutes, 60)
+    return (f"{hours:g} 小时" if hours else "") + (f" {remain:g} 分钟" if remain or not hours else "")
+
+
+def _exposure_reading(item, metric, fact):
+    sleep = metric == "sleep"
+    title = "睡眠" if sleep else "静息心率"
+    tail = {pair["to_ref"] for pair in fact["in_period"]["tail"]}
+    paired = [p for p in item["pairs"] if p["to_ref"] in tail]
+    if not paired:
+        return None
+    supports = [p for p in item["support"] if p["to_ref"] in tail]
+    counter = [p for p in item["counterexamples"] if p["outcome_after"] > p["outcome_before"]]
+    before, last = paired[0]["body_before"], paired[-1]["body_after"]
+    if len(supports) == len(tail):
+        values = [before, *(p["body_after"] for p in paired)]
+        sequence = "→".join(map(_duration, values)) if sleep else "→".join(f"{v:g}" for v in values) + " bpm"
+        change = "缩短" if sleep else "升高"
+        text = f"近 {len(paired)} 次回落与练前{title}{change}共同出现（{sequence}），不能认定原因。"
+        if counter:
+            text += f"此前也有{title}{change}而表现增加的反例。"
+        return metric, text
+    elif supports or len(paired) != len(tail):
+        return "execution", f"近期回落与{title}变化并不完全对应，无法单独解释。"
+    elif sleep:
+        times = {p["body_after"] for p in paired}
+        amount = f"均睡了 {_duration(last)}" if len(times) == 1 else "睡眠没有缩短"
+        text = f"{len(paired)} 次回落前{amount}。"
+    else:
+        text = "回落前静息心率未升高。"
+    if counter:
+        p = counter[-1]
+        when = f"睡眠缩至 {_duration(p['body_after'])}" if sleep else f"静息心率升至 {p['body_after']:g} bpm"
+        unit = {"s": "秒", "m": "米", "repetitions": "次"}.get(p.get("outcome_unit"), "")
+        text += f"{when} 时，记录反而从 {p['outcome_before']:g} 增至 {p['outcome_after']:g} {unit}。"
+    return "execution", text + f"仅凭{title}解释不足，不能判断整体恢复。"
+
+
+def _body_priority(facts):
+    signals = {}
+    for fact in facts:
+        body = fact["body"]
+        observations = [("sleep", body["sleep"])]
+        observations.extend(("heart_rate", item) for item in body["physiology"]
+                            if item["metric"] == "resting_heart_rate_bpm")
+        for metric, item in observations:
+            if claim := _exposure_reading(item, metric, fact):
+                signals.setdefault(claim, []).append(fact)
+    if signals:
+        kinds = {kind for kind, _ in signals}
+        if len(signals) == 1:
+            (kind, text), matched = next(iter(signals.items()))
+            return kind, ("" if len(matched) == len(facts) else _names(matched) + "：") + text
+        if kinds == {"sleep", "heart_rate"} and all(
+                any(fact in matches for (k, _), matches in signals.items() if k == kind)
+                for fact in facts for kind in kinds):
+            return "combined", "回落时同时出现睡眠缩短和练前静息心率升高，不能据此确定原因或诊断恢复异常。"
+        if len(kinds) > 1:
+            return "execution", "身体记录给出的线索不一致。分开核对睡眠、心率和动作执行，不据此判断恢复。"
+        if kinds == {"execution"}:
+            return "execution", "回落与练前身体变化没有稳定对应。先核对执行差异，不能据此排除恢复问题。"
+        return next(iter(kinds)), "各动作的身体记录变化幅度不同，须分别复核，不能判断整体恢复。"
+    points = [p for f in facts for p in current_points(f)]
+    if any(p.get("late_body") for p in points):
+        return "missing", "有训练后才到达的身体记录，不能用来判断当时的状态。"
+    if any(p.get("sleep") or p.get("physiology") for p in points):
+        if not any(f["body"]["sleep"]["pairs"] or any(
+                item["pairs"] for item in f["body"]["physiology"]) for f in facts):
+            return "missing", "有身体记录，但缺少同来源、同协议的有效对照。"
+        return "execution", "练前身体记录只作背景，不能据此判断恢复或解释全部变化。"
+    return "missing", "没有可用的练前身体配对，仍能核对动作实绩。"
+
+
+def _joint_reading(overall):
+    pair = overall["pairs"][-1]
+    supports = "、".join(dict.fromkeys(p["exercise"] for p in pair["supports"]))
+    finding = f"{pair['from_date'][-2:]} 至 {pair['to_date'][-2:]} 日，{supports}都回落"
+    for counter in pair["counterexamples"]:
+        verb = "增加" if counter["outcome_after"] > counter["outcome_before"] else "未减少"
+        finding += f"，{counter['exercise']}却{verb}（{counter['outcome_before']:g}→{counter['outcome_after']:g}）"
+    sleep = pair["metric"] == "main_sleep_minutes"
+    measure = "主睡眠" if sleep else "练前静息心率"
+    unit = "分钟" if sleep else "bpm"
+    body = f"共用一对{measure}记录（{pair['body_before']:g}→{pair['body_after']:g} {unit}），不能据此判断全身恢复异常。"
+    return finding + "。", body
+
+
+def brief_reading(targets, actions, overall, facts, training):
+    """Choose the question to test from scope, execution and matching pairs."""
+    safety = "仅在计划有安排、状态如常且热身正常时观察。有不适就停，明显疲劳或热身异常按原规则调整。"
+    followups = [a for a in actions if a.get("prior_observation")]
+    if not targets and not followups:
+        empty = not training.get("completed_work_sets")
+        return "start", {
+            "finding": "本月还没有已完成的训练记录。" if empty else "已有训练记录，尚无可归到具体部位的工作组。",
+            "body": "缺记录不能推断身体状态。" if empty else "保留各项实际记录，身体数据不能补足部位归属。",
+            "action": "下次按原计划训练时，记录器械、负荷和实际完成量。" if empty else "先核对动作与训练部位的对应关系。",
+            "update": "同条件下再有一场记录，就能开始核对变化。", "safety": ""}
+    if followups:
+        finding = "上次关注的动作 · " + "".join(followup_reading(a) for a in followups)
+        focus = "followup"
+        body = "只更新有新证据的动作，单次表现不能确定恢复情况。"
+        action = "下次先核对器械、负荷、顺序和实际休息，再看同条件记录能否保持。"
+        update = "条件改变的实绩另记，未安排的动作不加练。"
+        restricted = [a for a in followups if a["status"] in {"baseline_ineligible", "baseline_not_in_current_evidence"}]
+        declining = [a for a in followups if a["status"] == "observed_fall"]
+        if restricted:
+            action = f"先核对{_names(restricted)}的原组和执行质量。保留本次实绩，等同条件记录再比较。"
+        elif declining:
+            action = f"下次先核对{_names(declining)}的实际休息、执行顺序和练前状态。"
+            update = "原条件下回升会削弱继续下降的判断。各项分开复核。"
+    elif overall["pairs"]:
+        finding, body = _joint_reading(overall)
+        focus = "overall"
+        action = "先核对当天感受、热身和近期整体安排，再分别看同条件表现。"
+        update = "若只有一项回升，就分开复核，减少对共同原因的依赖。"
+    else:
+        main = targets[0]
+        relevant = [facts[sid] for sid in main["series_ids"]]
+        finding = main["label"] + "相关动作 · " + main["conclusion"]
+        seen = set(main["series_ids"])
+        for other in targets[1:]:
+            extra = [facts[sid] for sid in other["series_ids"] if sid not in seen]
+            if extra and any(_direction(f) in {"fall", "rise"} or f["in_period"]["transitions"] for f in extra):
+                finding += other["label"] + "相关动作 · " + target_reading(extra)[0]
+                seen.update(other["series_ids"])
+        falling = [f for f in relevant if _direction(f) == "fall"]
+        moving = falling or [f for f in relevant if _direction(f) == "rise"] or relevant
+        focus, body = _body_priority(moving)
+        focus = main["priority"] or focus
+        if focus == "order":
+            body = "顺序和前序负担已变，身体记录不能把这两种影响分开。"
+            action = "计划允许时先按原顺序观察，记录实际顺序和当天感受。"
+            update = "恢复原顺序后若回升，值得继续核对，但一次不能确定原因。"
+        elif focus == "divergent":
+            body = "同一部位的动作方向不同，不能用身体记录统一解释。"
+            action = f"先核对{_names(falling)}的动作执行、实际休息和前序负担。"
+            update = "下次分别核对。回落的动作若回升，会削弱继续下降的判断。"
+        elif focus == "conditions":
+            action = "先确认计划采用哪套器械与负荷，在相同条件下记录实际完成量。"
+            update = "只用新条件下的连续记录看变化，旧高点不作为目标。"
+        elif focus == "combined":
+            action = "先看练前感受和热身，核对近期安排，并分别记录睡眠和静息心率。"
+            update = "若两项都接近平常而表现仍低，优先复核执行条件。只变一项时分开看。"
+        elif focus == "sleep":
+            action = "下次睡眠接近平常时，核对同器械、负荷和顺序下的表现。"
+            update = "睡眠接近平常而表现仍低，会削弱单一睡眠解释。同步回升也不证明因果。"
+        elif focus == "heart_rate":
+            action = "先核对当天感受、热身和近期安排，记录静息心率是否接近平常。"
+            update = "若心率接近平常而表现仍低，会削弱单一心率解释。"
+        elif not any(f["in_period"]["transitions"] for f in relevant):
+            focus = "start"
+            action = "先核对器械、负荷、组位和执行质量，再记录同条件下的实际完成量。"
+            update = "至少两场能明确比较的实绩才可说明记录变化。"
+        else:
+            action = ("下次先记下练前疲劳感受，核对同条件表现。" if focus == "missing" else
+                      "先核对动作执行，保持器械、负荷和顺序可比，记下实际休息和练前疲劳。")
+            if falling:
+                action = f"下次看{_names(falling)}能否回升，不必追平高点。" + action
+            update = ("原条件下回升会削弱继续下降的判断。持平仅说明未再降，若再降先核对执行条件。"
+                      if falling else "下次同条件记录若改变，单独更新这一项。一次增加不代表长期改善。")
+            if len(falling) > 1:
+                update += "只回升一项就分开看。"
+    if actions and not any(a.get("plan_status") == "selected" for a in actions):
+        statuses = {a.get("plan_status") for a in actions}
+        if "conditions_changed" in statuses:
+            action = "计划条件已改，先核对新条件，再单独记录这次实绩。"
+        elif statuses & {"not_scheduled", "group_not_scheduled"}:
+            action = "本场未安排对应组，不额外加练，保留待观察。"
+        elif focus != "conditions":
+            action = "先确认下一次安排，不直接沿用历史负荷。" + action
+    return focus, {"finding": finding, "body": body, "action": action, "update": update, "safety": safety}

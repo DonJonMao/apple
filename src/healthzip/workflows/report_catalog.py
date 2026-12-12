@@ -98,9 +98,17 @@ def report_history_page(repo, *, query="", date_from=None, date_to=None, timezon
     total = repo.one(f"SELECT count(*) FROM joint_period_report WHERE {where}", parameters)[0]
     result = _page(total, page, page_size)
     rows = repo.rows(f"SELECT report_id,created_at,{period_field} AS period,{day} AS report_date,{month_scope} AS report_month "
+                     ",CASE WHEN json_valid(payload_json) THEN json_extract(payload_json,'$.history') END AS history "
                      f"FROM joint_period_report WHERE {where} ORDER BY created_at DESC,report_id DESC LIMIT ? OFFSET ?",
                      (*parameters, page_size, (result["page"] - 1) * page_size))
-    return {**result, "items": [dict(row) for row in rows]}
+    items = []
+    for row in rows:
+        item = dict(row)
+        history = item.pop("history")
+        if history:
+            item["history"] = json.loads(history)
+        items.append(item)
+    return {**result, "items": items}
 
 
 def _report_header(repo, report_id, user_id):
@@ -554,6 +562,29 @@ def trajectory_detail(repo, report_id, series_id, *, date=None, session_id=None,
             "points": series.get("points", []), "label": entry["label"], "kind": entry["kind"], "limitation": limitation}
 
 
+def _observation_links(summary):
+    """Preserve every signed working set, including both ends of body pairs.
+
+    A single series can contribute multiple visits on one date. A location
+    keyed only by series or day would lose those distinct original records.
+    """
+    records = {point["id"]: point for point in summary.get("records", ())}
+    for evidence in summary.get("evidence", ()):
+        observations = []
+        labels = {}
+        for position, ref in enumerate(dict.fromkeys(evidence["refs"])):
+            point = records[ref]
+            location = {field: point[field] for field in (
+                "series_id", "date", "session_id", "revision", "local_time", "set_position")}
+            if evidence.get("body_refs"):
+                location.update(metric=evidence["metric"], body_refs=evidence["body_refs"][position])
+            observations.append({**location, "record_ref": ref})
+            labels[point["series_id"]] = point.get("display_exercise") or point["exercise"]
+        if observations:
+            yield {"statement": evidence["text"], "observation_role": evidence["role"],
+                   "series_ids": list(labels), "series_labels": labels, "observations": observations}
+
+
 def build_report_finding_links(multi):
     from .report_objects import _series_directory_label
 
@@ -567,7 +598,7 @@ def build_report_finding_links(multi):
     targets = [entry for entry in current if entry.get("kind") != "current_action"]
     groups = [*groups[:1], *targets[:1], *actions, *targets[1:], *groups[1:]]
     groups = [*groups, *({"statement": series.get("summary"), "series_ids": [identity]} for identity, series in body.items())]
-    links = []
+    links = list(_observation_links(multi.get("observation_summary") or {}))
     for group in groups:
         statement = group.get("statement")
         identities = [identity for identity in group.get("series_ids", []) if identity in index]
