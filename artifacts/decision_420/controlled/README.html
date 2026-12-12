@@ -1,0 +1,37 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>训前解释的两个受控时序 · HealthZIP 4.20</title><style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5f0;color:#162e2b;font:16px/1.65 system-ui,"PingFang SC",sans-serif}a{color:#086356;text-underline-offset:4px;overflow-wrap:anywhere}a:hover{color:#b34216}header{background:#102e2b;color:#f6fcf6}header a{color:#adf0d6}header a:hover{color:white}main,.wrap{max-width:1190px;margin:auto;padding:22px 32px}.bar,.links,.menu{display:flex;align-items:center;flex-wrap:wrap;gap:8px 20px}.bar{justify-content:space-between}.bar b{font-size:20px;letter-spacing:.5px}small,.kicker{font:600 13px/1.7 ui-monospace,monospace;letter-spacing:.05em}.kicker{color:#8edcbd}h1{font-size:clamp(26px,3.2vw,40px);letter-spacing:-.03em;margin:18px 0 4px;line-height:1.35}h2{font-size:22px;line-height:1.45;margin:24px 0 12px}h3{font-size:18px}button,select{color:inherit;font:inherit;border:1px solid #c4d5cc;border-radius:9px;background:white;padding:9px 14px;cursor:pointer;max-width:100%}select{font-weight:600}button[aria-pressed=true]{background:#115947;color:white;border-color:#115947}.menu{gap:8px;margin-bottom:18px}.menu button{flex:1;white-space:nowrap}.menu span{opacity:.72;font:13px monospace;margin-right:9px}.cards{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px}.card,article,.panel{background:white;border:1px solid #d5dfd9;border-radius:16px;padding:22px;min-width:0}.card.new{border-top:4px solid #128669}.card.old{border-top:4px solid #af9a75}.card img{display:block;width:100%;max-width:390px;margin:auto;border-radius:10px}.card .links{font-size:14px;margin:12px 0 16px;gap:6px 14px}.muted{color:#536c63}p{margin:9px 0 14px}.info{font-weight:630;font-size:17px}.card{display:flex;flex-direction:column}.media{display:flex;flex-direction:column;margin-top:auto}.panel{margin-top:20px}blockquote{border-left:3px solid #16a283;padding:2px 16px;margin:16px 0;background:#f2f8f4}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#142c2a;color:#e0fff2;padding:16px;border-radius:10px}article{max-width:940px;margin:auto;overflow-wrap:anywhere}article img{max-width:100%}table{border-collapse:collapse;display:block;overflow:auto}td,th{border:1px solid #dae5dd;padding:10px 14px;text-align:left;vertical-align:top}td:first-child{min-width:7em}th{background:#eef5f1}article h2{padding-top:8px;border-top:1px solid #d5dfd9;margin-top:28px}article h1{font-size:28px}.pair{display:grid;grid-template-columns:1fr 1fr;gap:18px}.pair a{font-weight:600}footer{margin:24px 0 12px;color:#536c63;font-size:14px}
+@media(max-width:830px){main,.wrap{padding:16px}.cards,.pair{grid-template-columns:1fr}.card,article,.panel{padding:14px}.card.new{grid-row:1}.menu button{font-size:14px;padding:9px 7px}.links{gap:7px 13px}h1{margin-top:12px}body{font-size:15px}article ul,article ol{padding-left:21px}}
+</style><body><header><div class="wrap bar"><a href="../index.html">← HealthZIP 4.20 · 手机对照</a><a href="README.md">Markdown</a></div></header><main><article><h1>训前解释的两个受控时序</h1>
+<blockquote>
+<p>本地回顾已可读，正在核对可选解释。</p>
+<p>已锁定 · 仅回看开练时的记录。</p>
+</blockquote>
+<p><a href="attached/pending-390.png">等待时的首卡</a> · <a href="attached/annotation.png">只读说明</a> · <a href="attached/refreshed-390.png">刷新后</a> · <a href="locked/result-390.png">首组保存后</a> · <a href="receipt.json">回执</a> · <a href="../checks/controlled.txt">日志</a></p>
+<p>两个独立临时数据库，Chromium 159.0.8154.6，正式本机工作台。页面只访问本机回环服务。通过进程内函数返回预先构造的解释，使用合成配置，无真实密钥或外部模型请求。每例都在放行受控回复前检查首卡和本地签发，再点击记录第 1 组。两种时序各观察一次，390 和 1440 宽是重复查看。</p>
+<table>
+<thead>
+<tr>
+<th>时序</th>
+<th>返回前</th>
+<th>返回后</th>
+<th style="text-align: right;">进程内调用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>先输入，保留草稿</td>
+<td>输入重量 16、6 次、RIR 2，未确认</td>
+<td>只读说明出现，三个输入值未变。点击刷新沿用原事实与同一份说明</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr>
+<td>先明确保存首组</td>
+<td>保存重量 16、6 次、RIR 2，组修订为 2，回顾锁定</td>
+<td>工作线程拒绝迟到回复，回顾仍锁定，页面无迟到说明</td>
+<td style="text-align: right;">1</td>
+</tr>
+</tbody>
+</table>
+<p><a href="attached/issue-1.json.gz">草稿案例原签发</a> · <a href="attached/issue-2.json.gz">刷新回执</a> · <a href="locked/issue-1.json.gz">锁定案例原签发</a></p>
+<p>刷新后第二条事件引用同一签发 ID，未重新生成事实。两例均无采纳按钮，记录入口都对应计划首组。受控浏览器 2/2，受控函数共调用 2 次，真实模型 0 次，真人 0 人。仅验证先签本地事实、解释只读、刷新复用和锁定边界，未评估真实模型回答质量、耗时或可靠性。这里的次数只统计本目录的两条工作台路径，未把 pytest 内的受控传输测试相加。</p>
+<p><a href="../../../tests/training/pretraining_explanation_browser.py">运行脚本</a>使用与<a href="../flow/README.html">完整工作台回放</a>相同的 Python 环境。重新执行时请为 <code>--output</code> 指定空目录，并使用<a href="../checks/controlled.txt">日志</a>中显式指定的本机 Chromium 无头程序或等效路径。</p></article></main></body></html>

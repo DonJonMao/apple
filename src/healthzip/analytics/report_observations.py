@@ -10,13 +10,36 @@ from collections import Counter, defaultdict
 from statistics import median
 from zoneinfo import ZoneInfo
 
-from healthzip.science.contracts import canonical_hash, instant
+from healthzip.science.contracts import canonical_hash, finite, instant
 
-VERSION = "report-observations-5"
+VERSION = "report-observations-6"
 
 
 def _n(value):
     return f"{value:g}" if isinstance(value, (int, float)) else str(value)
+
+
+def direct_rir_series(points):
+    """Exact self-reports only, on an already qualified run of equal reps.
+
+    Callers bind the same work position, task, load and execution order.
+    Missing or bounded observations break the comparison, including interior
+    gaps. An RPE or the lower end of an interval is not an exact RIR.
+    """
+    if len(points) < 2:
+        return ()
+    reps = finite(points[0].get("value"))
+    if reps is None:
+        return ()
+    values = []
+    for p in points:
+        reserve = finite(p.get("rir"))
+        if (reserve is None or reserve < 0 or p.get("rir_interval")
+                or p.get("rir_qualifier") not in (None, "exact")
+                or finite(p.get("value")) != reps):
+            return ()
+        values.append(reserve)
+    return tuple(values)
 
 
 def ambiguity(points):

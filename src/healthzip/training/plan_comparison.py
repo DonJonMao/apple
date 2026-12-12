@@ -1,0 +1,195 @@
+"""Read-only links between this plan revision and already qualified observations."""
+
+from healthzip.analytics.report_observations import direct_rir_series
+from healthzip.science.contracts import finite
+
+
+def _evidence(action, selection, track):
+    """Never transfer a physical record to a different instance or work slot."""
+    position = track["position"]
+    if (
+        selection["ambiguous"]
+        or position not in selection["allowed"]
+        or track["measurement_mode"] != "repetitions"
+        or track["direction"] == "insufficient"
+        or track["load_basis"] in (None, "", "unknown", "assistance_setting")
+    ):
+        return None
+    relevant = [o for o in selection["observations"] if o["set_position"] == position]
+    if any(
+        o.get("historical_additions")
+        or o.get("interrupted")
+        or o["status"]
+        in {
+            "baseline_ineligible",
+            "baseline_not_in_current_evidence",
+            "new_record_ineligible",
+            "observed_under_changed_conditions",
+            "descriptive_difference",
+            "incompatible_conditions",
+        }
+        or o["plan_status"] != "selected"
+        for o in relevant
+    ):
+        return None
+    current_id = action["plan_work_set_ids"][position - 1]
+    row = next((r for r in action["original_plan"] if r["set_uuid"] == current_id), None)
+    if not row or row["completion_state"] not in {"draft", "in_progress"}:
+        return None
+    target = row.get("target") or {}
+    condition = action["condition"]
+    unit, load = target.get("load_unit"), finite(target.get("load_value"))
+    if (
+        load is None
+        or unit in (None, "", "unknown")
+        or target.get("set_type", "work") != "work"
+        or target.get("load_basis") != track["load_basis"]
+        or condition.get("load_basis") != track["load_basis"]
+        or track["equipment_instance_id"] != condition.get("equipment_instance_id")
+        or track["training_protocol"] != condition.get("reference_protocol")
+    ):
+        return None
+    points = track["points"][track["qualified_start"] :][-3:]
+    if len(points) < 2 or any(
+        p.get("ambiguous")
+        or not p["comparison_eligible"]
+        or p.get("target_change")
+        or p["position"] != position
+        or p.get("exercise_position") != action["position"]
+        or p.get("recorded_unit") != unit
+        or finite(p.get("recorded_load")) != load
+        or p.get("side") != condition.get("side")
+        or finite(p["value"]) is None
+        for p in points
+    ):
+        return None
+    return {
+        "instance_id": action["instance_id"],
+        "exercise": action["exercise_name"],
+        "set_position": position,
+        "set_uuid": current_id,
+        "revision": row["revision"],
+        "series_id": track["series_id"],
+        "equipment_instance_id": track["equipment_instance_id"],
+        "load_basis": track["load_basis"],
+        "load_unit": unit,
+        "load_value": load,
+        "records": [
+            {
+                k: p.get(k)
+                for k in (
+                    "id",
+                    "revision",
+                    "source_event_id",
+                    "session_exercise_id",
+                    "date",
+                    "occurred_at",
+                    "value",
+                    "rir",
+                    "rir_interval",
+                    "rir_qualifier",
+                )
+            }
+            for p in points
+        ],
+        "source_question_ids": list(
+            dict.fromkeys(
+                o["prior_observation"]["source_id"] for o in relevant if o.get("prior_observation")
+            )
+        ),
+    }
+
+
+def bind_comparisons(action, selection):
+    """The record identity is independent of the range, effort and next question."""
+    targets = {r["set_uuid"]: r.get("target") or {} for r in action["original_plan"]}
+    comparisons = {}
+    for t in selection["tracks"]:
+        if evidence := _evidence(action, selection, t):
+            target = targets[evidence["set_uuid"]]
+            evidence["lower"] = finite(target.get("reps_min"))
+            evidence["upper"] = finite(target.get("reps_max"))
+            comparisons[t["position"]] = evidence
+    return comparisons
+
+
+def plan_comparison(evidence):
+    if not evidence:
+        return None
+    lo, hi = evidence["lower"], evidence["upper"]
+    if lo is None and hi is None or lo is not None and hi is not None and lo > hi:
+        return None
+    value = evidence["records"][-1]["value"]
+    if lo is not None and value < lo:
+        relation = "below"
+    elif hi is not None and value > hi:
+        relation = "above"
+    elif lo == hi:
+        relation = "exact"
+    elif value == hi:
+        relation = "ceiling"
+    elif value == lo:
+        relation = "floor"
+    else:
+        relation = "inside"
+    return {**evidence, "relation": relation}
+
+
+def range_text(comparison):
+    lo, hi = comparison["lower"], comparison["upper"]
+    value = comparison["records"][-1]["value"]
+    if lo is None:
+        bounds = f"上限 {hi:g} 次"
+    elif hi is None:
+        bounds = f"下限 {lo:g} 次"
+    elif hi == lo:
+        bounds = f" {lo:g} 次"
+    else:
+        bounds = f" {lo:g}–{hi:g} 次"
+    prefix = f"第 {comparison['set_position']} 组今天计划{bounds}，"
+    relation = comparison["relation"]
+    if relation == "below":
+        return prefix + f"下限比上次的 {value:g} 次多 {lo - value:g} 次。"
+    if relation == "above":
+        return prefix + f"上次 {value:g} 次，超出上限 {value - hi:g} 次。"
+    phrase = {
+        "exact": "与计划相同",
+        "floor": "恰到下限",
+        "ceiling": "恰到上限",
+        "inside": "在范围内",
+    }
+    return prefix + f"上次 {value:g} 次{phrase[relation]}。"
+
+
+def changed_efforts(comparisons):
+    result = []
+    for item in comparisons.values():
+        records = item["records"]
+        start = len(records) - 1
+        while start and records[start - 1]["value"] == records[-1]["value"]:
+            start -= 1
+        records = records[start:]
+        values = direct_rir_series(records)
+        if values and len(set(values)) > 1:
+            result.append({**item, "records": records, "values": list(values)})
+    return result
+
+
+def effort_text(efforts):
+    first = efforts[0]
+    values = first["values"]
+    same = [
+        e
+        for e in efforts
+        if e["values"] == values
+        and e["set_position"] == first["set_position"]
+        and e["records"][-1]["value"] == first["records"][-1]["value"]
+    ]
+    label = "、".join(e["exercise"] for e in same)
+    direction = "增加" if values[-1] > values[0] else "减少" if values[-1] < values[0] else "有波动"
+    sequence = "→".join(f"{v:g}" for v in values)
+    scope = "各项的" if len(same) > 1 else ""
+    return (
+        f"{label}第 {first['set_position']} 组次数没变，{scope}自报余力{direction}（{sequence} 次）。"
+        "一起记余力和实际休息，看变化是否重复。"
+    )

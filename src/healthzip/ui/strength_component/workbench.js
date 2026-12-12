@@ -544,8 +544,14 @@
     const stateLink=locked?'':button('pre-state','核对今日状态',stateFirst?'primary':'quiet');
     const planLink=planFirst?button('locate-action','核对本场安排',stateFirst?'secondary':'primary',
       `data-id="${esc(inst.id)}"`):'';
+    // A plan check and a later observation may have different subjects.
+    // Only the read-only history link follows the latter.
+    const later=planFirst&&!stateFirst&&view.status==='ready'&&view.review.today_reading.later_observation;
+    const subject=later&&focusInstance(later);
+    const history=subject?reviewAction(subject.id):action;
     let caption='查看最近实绩';
-    if(inst&&target){
+    if(subject)caption='查看'+displayName(subject)+' · '+itemPosition(subject);
+    else if(inst&&target){
       if(inst!==target.inst)caption='查看'+displayName(inst)+' · '+itemPosition(inst);
       else if(position&&(roleOf(target.row)!=='work'||roleNumber(inst,target.row)!==position))
         caption='查看'+itemTitle(inst)+' · 原第 '+position+' 个工作组';
@@ -555,7 +561,7 @@
       `data-id="${esc(empty.id)}" data-scope="${esc(recordScope())}" ${pending?'disabled':''}`):'';
     return `<div class="review-links" data-testid="record-controls">
       ${stateFirst?stateLink:''}${planLink}${recordLink(target,false,limited)}${other}${create}
-      ${recentLink(action,caption)}${stateFirst?'':stateLink}</div>`;
+      ${recentLink(history,caption)}${stateFirst?'':stateLink}</div>`;
   }
   function focusInstance(today) {
     const named=instance(today?.instance_id);
@@ -566,7 +572,7 @@
   // copies must not acquire a new instruction from the session on screen.
   function recordOrder(today) {
     const inst=focusInstance(today),check=reviewAction(inst?.id)?.local_applicability;
-    if(!activeSession(current())||!inst||today.plan_check||check?.limitations?.length||check?.pending?.length||
+    if(!activeSession(current())||!inst||(today.plan_check&&!today.plan_comparison)||check?.limitations?.length||check?.pending?.length||
        check?.candidate_permitted===false||['restricted','fatigue'].includes(check?.status))return '';
     const {target,first}=recordChoices();
     if(!target||!first||!planned(first.row))return '';
@@ -752,7 +758,7 @@
       ambiguous_main_sleep:'有多个可能的主睡眠来源或记录，无法选择可比对象。',
       main_sleep_not_available:'此前 24 小时没有可核实的主睡眠记录。',
       metric_not_available:'截止时尚无此指标的可用记录。'};
-    const baseline=(row,unit)=>!row?'':row.status!=='available'?`<p class="helper">${esc(reasons[row.status]||'本人基线不可用。')}</p>`:
+    const baseline=(row,unit)=>!row?'':row.status!=='available'?`<p class="helper">${esc(row.status==='incomplete_episode'&&row.episode_complete===null?'完整性未知，无法用整晚主睡眠作比较。':reasons[row.status]||'本人基线不可用。')}</p>`:
       `<details class="tight" data-testid="review-body-baseline"><summary>本人同来源、设备和协议基线 · 中位数 ${esc(row.baseline_median)} ${esc(unit||'')}</summary>
         <p class="helper">${esc((row.protocol||[]).join(' · '))}</p>
         <p class="helper">有效记录日 ${esc(row.baseline_daily_n)}${row.baseline_window_days!=null?' / '+esc(row.baseline_window_days):''}
@@ -827,7 +833,8 @@
   function recentSets() {
     const action=reviewAction(ui.historyInstance),reading=action?.recent_reading;
     const today=reviewState().review?.today_reading;
-    const position=String(today?.instance_id)===String(ui.historyInstance)&&today?.set_position||reading?.focus_position;
+    const observed=today?.later_observation?.instance_id===ui.historyInstance?today.later_observation:today;
+    const position=String(observed?.instance_id)===String(ui.historyInstance)&&observed?.set_position||reading?.focus_position;
     const rows=[...(reading?.records||[])].reverse();
     const records=position?[...rows.filter(p=>p.position===position),...rows.filter(p=>p.position!==position)]:rows;
     const unit={repetitions:'次',reps:'次',m:'米',s:'秒',distance:'米',duration:'秒'};

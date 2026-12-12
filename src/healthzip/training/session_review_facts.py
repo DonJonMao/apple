@@ -151,7 +151,7 @@ def _trajectory_tracks(series):
 
     point_fields = (
         "date", "occurred_at", "value", "reps", "duration_s", "distance_m", "recorded_load", "recorded_unit",
-        "rir", "rir_interval", "rpe", "rpe_scale", "exercise_position", "prior_completed_work_sets", "record_refs", "session_id",
+        "rir", "rir_interval", "rir_qualifier", "rpe", "rpe_scale", "exercise_position", "prior_completed_work_sets", "record_refs", "session_id",
         "session_exercise_id", "set_number", "source_record_id", "source_event_id", "available_at", "revision",
         "quality_status", "pain_flag", "comparison_eligible", "comparison_limitations", "local_time", "target_change",
     )

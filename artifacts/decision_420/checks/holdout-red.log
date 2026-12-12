@@ -1,0 +1,19 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+________ test_later_plan_gap_does_not_hide_first_exercise_inside_range _________
+$HOME/apple/tests/integration/test_training_decision_420.py:357: in test_later_plan_gap_does_not_hide_first_exercise_inside_range
+    assert all(x in card["action"] for x in ("平板", "5–7 次", "范围内", "上斜", "8–12 次", "多 2 次"))
+E   assert False
+E    +  where False = all(<generator object test_later_plan_gap_does_not_hide_first_exercise_inside_range.<locals>.<genexpr> at 0xffffb48350e0>)
+_____________ test_unconfirmed_state_does_not_suggest_progression ______________
+$HOME/apple/tests/integration/test_training_decision_420.py:371: in test_unconfirmed_state_does_not_suggest_progression
+    assert "有意进阶" not in updated["action"]
+E   AssertionError: assert '有意进阶' not in '杠铃平板卧推，先核对疲...阶，按实际完成情况记录。'
+E     
+E     '有意进阶' is contained here:
+E        2 次。先确认是否有意进阶，按实际完成情况记录。
+E     ?           ++++
+=========================== short test summary info ============================
+FAILED tests/integration/test_training_decision_420.py::test_later_plan_gap_does_not_hide_first_exercise_inside_range
+FAILED tests/integration/test_training_decision_420.py::test_unconfirmed_state_does_not_suggest_progression
+2 failed, 66 deselected in 1.59s

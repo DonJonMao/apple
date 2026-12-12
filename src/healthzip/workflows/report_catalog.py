@@ -577,7 +577,7 @@ def _observation_links(summary):
             point = records[ref]
             location = {field: point[field] for field in (
                 "series_id", "date", "session_id", "revision", "local_time", "set_position")}
-            if summary.get("version") == "observation-reading-5":
+            if summary.get("version") in {"observation-reading-5", "observation-reading-6"}:
                 location.update({field: point.get(field) for field in (
                     "exercise_id", "session_exercise_id", "occurred_at", "available_at", "source_event_id")})
                 location["target_id"] = evidence.get("target_id")

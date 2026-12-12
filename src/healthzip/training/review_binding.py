@@ -131,7 +131,12 @@ def _training_changes(svc, session_id, first, last, window_days, catalog_ids):
     return False
 
 
-def _body_identity(body):
+def _body_identity(body, *, legacy_sleep=False):
+    if legacy_sleep and (sleep := body.get("review_baselines", {}).get("main_sleep")):
+        # Older issues kept the eligibility status but not the tri-state
+        # source declaration. Compare exactly their frozen field set.
+        body = {**body, "review_baselines": {**body["review_baselines"],
+                "main_sleep": {key: value for key, value in sleep.items() if key != "episode_complete"}}}
     return canonical_hash({**body, "metrics": {
         name: {key: value for key, value in metric.items() if key != "computed_at"}
         for name, metric in body.get("metrics", {}).items()
@@ -222,7 +227,9 @@ def dependency_reasons(svc, session, events, review, at):
 
             replay = body_context(svc.repo, first.isoformat(), {"mode": "prospective", "timezone": tz,
                 "baseline_days": saved_body.get("baseline_days", 28), "review_baselines": has_review_baselines})
-            if _body_identity(replay) != _body_identity(saved_body):
+            saved_sleep = saved_body.get("review_baselines", {}).get("main_sleep", {})
+            legacy_sleep = "at" in saved_sleep and "episode_complete" not in saved_sleep
+            if _body_identity(replay, legacy_sleep=legacy_sleep) != _body_identity(saved_body):
                 reasons.append("body_source_revision_history_unverified")
     mapped = {item["exercise_id"] for item in (review.get("muscle_coverage") or {}).get("mapping_versions", ())}
     if _mapping_change(svc, first, at, catalog_ids, mapped):

@@ -1,0 +1,11 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_____ test_confirming_the_main_fragment_does_not_declare_a_missing_segment _____
+$ROOT/tests/integration/test_pretraining_sleep_420.py:218: in test_confirming_the_main_fragment_does_not_declare_a_missing_segment
+    assert row["value"] == 420 and row["episode_complete"] is None
+E   assert (420.0 == 420 and False is None)
+----------------------------- Captured stderr call -----------------------------
+2026-12-12 22:41:23.558 WARNING streamlit.runtime.scriptrunner_utils.script_run_context: Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+=========================== short test summary info ============================
+FAILED tests/integration/test_pretraining_sleep_420.py::test_confirming_the_main_fragment_does_not_declare_a_missing_segment
+1 failed, 21 deselected in 3.23s

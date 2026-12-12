@@ -1,0 +1,1862 @@
+{
+  "history": {
+    "publication_dates": [
+      "2026-11-10",
+      "2026-11-16",
+      "2026-11-21",
+      "2026-11-25"
+    ],
+    "bench": [
+      8,
+      9,
+      10,
+      11
+    ],
+    "incline": [
+      13,
+      12,
+      10,
+      8
+    ],
+    "fly": [
+      10,
+      10,
+      10,
+      10
+    ],
+    "incline_last_after": 10
+  },
+  "states": {
+    "fatigue": 0,
+    "pain": "denied",
+    "muscle": "chest"
+  },
+  "bench_weight": 65,
+  "prior": "1fba1f031357a2f70a48903c942e16a68cb71702e1d770477248f1ad41ecea96",
+  "session": {
+    "id": 5,
+    "fingerprint": "v13:e20b37c6-c5de-5c99-bebf-3820b9727e75",
+    "session_date": "2026-12-05",
+    "started_at": "2026-12-05T17:00:00+08:00",
+    "name": "合成胸部训练",
+    "source": "manual_v13",
+    "notes": "",
+    "import_batch_id": null,
+    "session_uuid": "e20b37c6-c5de-5c99-bebf-3820b9727e75",
+    "user_id": "local",
+    "revision": 1,
+    "session_status": "in_progress",
+    "template_id": "synthetic-judgment-chest",
+    "template_version": 1,
+    "plan_snapshot_json": "{\"created_at\":\"2026-10-01T00:00:00+08:00\",\"current_version\":1,\"deleted_at\":null,\"id\":\"synthetic-judgment-chest\",\"items\":[{\"condition\":{\"comparability_status\":\"user_confirmed\",\"condition_key\":\"d608034925e4628ce083ce2811055d6b3e47b0b4f1dfa2ca4eb5a9e3ec84b3da\",\"definition_version\":1,\"equipment_instance_id\":\"synthetic-judgment-barbell\",\"equipment_type\":\"barbell\",\"exercise_id\":\"psa.ex.barbell_bench_press\",\"load_basis\":\"external_total_kg\",\"load_basis_confirmed\":true,\"measurement_mode\":\"repetitions\",\"missing_comparability_fields\":[],\"reference_protocol\":{\"effort_protocol\":\"self_reported_RIR\",\"protocol_id\":\"standard\",\"reference_policy_id\":\"first_work_set\",\"rest_protocol\":\"180s\",\"tempo\":\"controlled\",\"version\":\"1\"},\"repetition_semantics\":\"simultaneous\",\"rom_protocol\":\"full\",\"settings\":{\"bench_angle\":0,\"grip\":\"overhand\"},\"settings_confirmed\":true,\"side\":\"both\",\"user_id\":\"local\"},\"definition_version\":1,\"exercise_id\":\"psa.ex.barbell_bench_press\",\"exercise_snapshot\":{\"active\":true,\"aliases_zh\":[\"平板杠铃卧推\",\"卧推\"],\"comparability_dimensions\":[\"exercise_definition_version\",\"equipment_instance_id\",\"load_basis\",\"laterality_and_rep_semantics\",\"rom_protocol\",\"mechanically_relevant_settings\"],\"contraction_or_task_type\":\"dynamic\",\"custom\":false,\"default_load_basis\":\"external_total_kg\",\"definition_version\":1,\"display_regions\":[\"chest\"],\"e1rm_policy\":\"not_authorized_by_catalog; route through measurement eligibility contract\",\"equipment_type\":\"barbell\",\"exercise_id\":\"psa.ex.barbell_bench_press\",\"history_display_policy\":\"preserve raw records; compare only within reviewed or explicit user-confirmed measurement conditions\",\"laterality\":\"bilateral\",\"load_basis_must_be_user_confirmed\":true,\"load_fields\":[\"load_value\",\"load_unit\",\"load_basis\"],\"media\":[],\"movement_patterns\":[\"horizontal_push\"],\"muscle_participation_proposals\":[{\"muscle_id\":\"pectoralis_major\",\"proposed_role\":\"direct\",\"quantitative_use_allowed\":false,\"review_status\":\"unreviewed\",\"source_ids\":[]},{\"muscle_id\":\"triceps_brachii\",\"proposed_role\":\"direct\",\"quantitative_use_allowed\":false,\"review_status\":\"unreviewed\",\"source_ids\":[]},{\"muscle_id\":\"anterior_deltoid\",\"proposed_role\":\"indirect\",\"quantitative_use_allowed\":false,\"review_status\":\"unreviewed\",\"source_ids\":[]}],\"name\":\"杠铃平板卧推\",\"name_zh\":\"杠铃平板卧推\",\"optional_actual_fields\":[\"rir\",\"rpe_with_scale\",\"stop_reason\",\"quality_note\",\"pain_flag\",\"actual_rest_s\"],\"owner_id\":\"public\",\"recording_mode\":\"repetitions\",\"required_actual_fields\":[\"reps\",\"completion_state\"],\"revision\":1,\"scientific_review\":{\"reviewed_at\":null,\"reviewer\":null,\"source_ids\":[],\"status\":\"unreviewed\"},\"technique_cues\":[]},\"targets\":{\"muscle_target_ids\":[\"muscle.pectoralis_major\"],\"outcome_selections\":[{\"domain_evidence_status\":\"not_yet_supported\",\"domain_id\":\"local_muscular_endurance\",\"effective_from\":\"2026-10-01T00:00:00+08:00\",\"effective_to\":null,\"numeric_advice_scope\":null,\"priority\":1,\"registry_version\":\"outcome-domain-registry-1.0.0\",\"revision\":\"1\",\"target_source\":\"user_explicit\"}],\"sets\":[{\"load_basis\":\"external_total_kg\",\"load_unit\":\"kg\",\"load_value\":60.0,\"reps_max\":12,\"reps_min\":8}]}},{\"condition\":{\"comparability_status\":\"user_confirmed\",\"condition_key\":\"5916730661ae84e3692b720daaf85dae56224d75848ebe5dda1fbd2358837303\",\"definition_version\":1,\"equipment_instance_id\":\"synthetic-judgment-dumbbell\",\"equipment_type\":\"dumbbell\",\"exercise_id\":\"psa.ex.dumbbell_incline_press\",\"load_basis\":\"per_dumbbell_kg\",\"load_basis_confirmed\":true,\"measurement_mode\":\"repetitions\",\"missing_comparability_fields\":[],\"reference_protocol\":{\"effort_protocol\":\"self_reported_RIR\",\"protocol_id\":\"standard\",\"reference_policy_id\":\"first_work_set\",\"rest_protocol\":\"180s\",\"tempo\":\"controlled\",\"version\":\"1\"},\"repetition_semantics\":\"simultaneous\",\"rom_protocol\":\"full\",\"settings\":{\"bench_angle\":30,\"grip\":\"neutral\"},\"settings_confirmed\":true,\"side\":\"both\",\"user_id\":\"local\"},\"definition_version\":1,\"exercise_id\":\"psa.ex.dumbbell_incline_press\",\"exercise_snapshot\":{\"active\":true,\"aliases_zh\":[\"哑铃上斜卧推\"],\"comparability_dimensions\":[\"exercise_definition_version\",\"equipment_instance_id\",\"load_basis\",\"laterality_and_rep_semantics\",\"rom_protocol\",\"mechanically_relevant_settings\",\"bench_angle\"],\"contraction_or_task_type\":\"dynamic\",\"custom\":false,\"default_load_basis\":\"per_dumbbell_kg\",\"definition_version\":1,\"display_regions\":[\"chest\"],\"e1rm_policy\":\"not_authorized_by_catalog; route through measurement eligibility contract\",\"equipment_type\":\"dumbbell\",\"exercise_id\":\"psa.ex.dumbbell_incline_press\",\"history_display_policy\":\"preserve raw records; compare only within reviewed or explicit user-confirmed measurement conditions\",\"laterality\":\"paired\",\"load_basis_must_be_user_confirmed\":true,\"load_fields\":[\"load_value\",\"load_unit\",\"load_basis\"],\"media\":[],\"movement_patterns\":[\"horizontal_push\"],\"muscle_participation_proposals\":[{\"muscle_id\":\"pectoralis_major\",\"proposed_role\":\"direct\",\"quantitative_use_allowed\":false,\"review_status\":\"unreviewed\",\"source_ids\":[]},{\"muscle_id\":\"triceps_brachii\",\"proposed_role\":\"indirect\",\"quantitative_use_allowed\":false,\"review_status\":\"unreviewed\",\"source_ids\":[]},{\"muscle_id\":\"anterior_deltoid\",\"proposed_role\":\"indirect\",\"quantitative_use_allowed\":false,\"review_status\":\"unreviewed\",\"source_ids\":[]}],\"name\":\"上斜哑铃卧推\",\"name_zh\":\"上斜哑铃卧推\",\"optional_actual_fields\":[\"rir\",\"rpe_with_scale\",\"stop_reason\",\"quality_note\",\"pain_flag\",\"actual_rest_s\"],\"owner_id\":\"public\",\"recording_mode\":\"repetitions\",\"required_actual_fields\":[\"reps\",\"completion_state\"],\"revision\":1,\"scientific_review\":{\"reviewed_at\":null,\"reviewer\":null,\"source_ids\":[],\"status\":\"unreviewed\"},\"technique_cues\":[]},\"targets\":{\"muscle_target_ids\":[\"muscle.pectoralis_major\"],\"outcome_selections\":[{\"domain_evidence_status\":\"not_yet_supported\",\"domain_id\":\"local_muscular_endurance\",\"effective_from\":\"2026-10-01T00:00:00+08:00\",\"effective_to\":null,\"numeric_advice_scope\":null,\"registry_version\":\"outcome-domain-registry-1.0.0\",\"revision\":\"1\",\"target_source\":\"user_explicit\"}],\"sets\":[{\"load_basis\":\"per_dumbbell_kg\",\"load_unit\":\"kg\",\"load_value\":20.0,\"reps_max\":12,\"reps_min\":8}]}},{\"condition\":{\"comparability_status\":\"user_confirmed\",\"condition_key\":\"a91aeb39505cbf5fc216cc8f9057edfd216efce46d1ac2f65cd06826c9acbf14\",\"definition_version\":1,\"equipment_instance_id\":\"synthetic-judgment-cables\",\"equipment_type\":\"cable\",\"exercise_id\":\"psa.ex.cable_chest_fly\",\"load_basis\":\"machine_setting\",\"load_basis_confirmed\":true,\"measurement_mode\":\"repetitions\",\"missing_comparability_fields\":[],\"reference_protocol\":{\"effort_protocol\":\"self_reported_RIR\",\"protocol_id\":\"standard\",\"reference_policy_id\":\"first_work_set\",\"rest_protocol\":\"180s\",\"tempo\":\"controlled\",\"version\":\"1\"},\"repetition_semantics\":\"simultaneous\",\"rom_protocol\":\"full\",\"settings\":{\"bench_angle\":0,\"grip\":\"neutral\"},\"settings_confirmed\":true,\"side\":\"both\",\"user_id\":\"local\"},\"definition_version\":1,\"exercise_id\":\"psa.ex.cable_chest_fly\",\"exercise_snapshot\":{\"active\":true,\"aliases_zh\":[\"龙门架夹胸\"],\"comparability_dimensions\":[\"exercise_definition_version\",\"equipment_instance_id\",\"load_basis\",\"laterality_and_rep_semantics\",\"rom_protocol\",\"mechanically_relevant_settings\",\"pulley_configuration\",\"attachment\",\"cable_height\"],\"contraction_or_task_type\":\"dynamic\",\"custom\":false,\"default_load_basis\":\"machine_setting\",\"definition_version\":1,\"display_regions\":[\"chest\"],\"e1rm_policy\":\"not_authorized_by_catalog; route through measurement eligibility contract\",\"equipment_type\":\"cable\",\"exercise_id\":\"psa.ex.cable_chest_fly\",\"history_display_policy\":\"preserve raw records; compare only within reviewed or explicit user-confirmed measurement conditions\",\"laterality\":\"bilateral\",\"load_basis_must_be_user_confirmed\":true,\"load_fields\":[\"load_value\",\"load_unit\",\"load_basis\"],\"media\":[],\"movement_patterns\":[\"shoulder_adduction\"],\"muscle_participation_proposals\":[{\"muscle_id\":\"pectoralis_major\",\"proposed_role\":\"direct\",\"quantitative_use_allowed\":false,\"review_status\":\"unreviewed\",\"source_ids\":[]}],\"name\":\"绳索夹胸\",\"name_zh\":\"绳索夹胸\",\"optional_actual_fields\":[\"rir\",\"rpe_with_scale\",\"stop_reason\",\"quality_note\",\"pain_flag\",\"actual_rest_s\"],\"owner_id\":\"public\",\"recording_mode\":\"repetitions\",\"required_actual_fields\":[\"reps\",\"completion_state\"],\"revision\":1,\"scientific_review\":{\"reviewed_at\":null,\"reviewer\":null,\"source_ids\":[],\"status\":\"unreviewed\"},\"technique_cues\":[]},\"targets\":{\"muscle_target_ids\":[\"muscle.pectoralis_major\"],\"outcome_selections\":[{\"domain_evidence_status\":\"not_yet_supported\",\"domain_id\":\"local_muscular_endurance\",\"effective_from\":\"2026-10-01T00:00:00+08:00\",\"effective_to\":null,\"numeric_advice_scope\":null,\"registry_version\":\"outcome-domain-registry-1.0.0\",\"revision\":\"1\",\"target_source\":\"user_explicit\"}],\"sets\":[{\"load_basis\":\"machine_setting\",\"load_unit\":\"level\",\"load_value\":4.0,\"reps_max\":12,\"reps_min\":8}]}}],\"items_json\":\"{\\\"items\\\":[{\\\"condition\\\":{\\\"comparability_status\\\":\\\"user_confirmed\\\",\\\"condition_key\\\":\\\"d608034925e4628ce083ce2811055d6b3e47b0b4f1dfa2ca4eb5a9e3ec84b3da\\\",\\\"definition_version\\\":1,\\\"equipment_instance_id\\\":\\\"synthetic-judgment-barbell\\\",\\\"equipment_type\\\":\\\"barbell\\\",\\\"exercise_id\\\":\\\"psa.ex.barbell_bench_press\\\",\\\"load_basis\\\":\\\"external_total_kg\\\",\\\"load_basis_confirmed\\\":true,\\\"measurement_mode\\\":\\\"repetitions\\\",\\\"missing_comparability_fields\\\":[],\\\"reference_protocol\\\":{\\\"effort_protocol\\\":\\\"self_reported_RIR\\\",\\\"protocol_id\\\":\\\"standard\\\",\\\"reference_policy_id\\\":\\\"first_work_set\\\",\\\"rest_protocol\\\":\\\"180s\\\",\\\"tempo\\\":\\\"controlled\\\",\\\"version\\\":\\\"1\\\"},\\\"repetition_semantics\\\":\\\"simultaneous\\\",\\\"rom_protocol\\\":\\\"full\\\",\\\"settings\\\":{\\\"bench_angle\\\":0,\\\"grip\\\":\\\"overhand\\\"},\\\"settings_confirmed\\\":true,\\\"side\\\":\\\"both\\\",\\\"user_id\\\":\\\"local\\\"},\\\"definition_version\\\":1,\\\"exercise_id\\\":\\\"psa.ex.barbell_bench_press\\\",\\\"exercise_snapshot\\\":{\\\"active\\\":true,\\\"aliases_zh\\\":[\\\"平板杠铃卧推\\\",\\\"卧推\\\"],\\\"comparability_dimensions\\\":[\\\"exercise_definition_version\\\",\\\"equipment_instance_id\\\",\\\"load_basis\\\",\\\"laterality_and_rep_semantics\\\",\\\"rom_protocol\\\",\\\"mechanically_relevant_settings\\\"],\\\"contraction_or_task_type\\\":\\\"dynamic\\\",\\\"custom\\\":false,\\\"default_load_basis\\\":\\\"external_total_kg\\\",\\\"definition_version\\\":1,\\\"display_regions\\\":[\\\"chest\\\"],\\\"e1rm_policy\\\":\\\"not_authorized_by_catalog; route through measurement eligibility contract\\\",\\\"equipment_type\\\":\\\"barbell\\\",\\\"exercise_id\\\":\\\"psa.ex.barbell_bench_press\\\",\\\"history_display_policy\\\":\\\"preserve raw records; compare only within reviewed or explicit user-confirmed measurement conditions\\\",\\\"laterality\\\":\\\"bilateral\\\",\\\"load_basis_must_be_user_confirmed\\\":true,\\\"load_fields\\\":[\\\"load_value\\\",\\\"load_unit\\\",\\\"load_basis\\\"],\\\"media\\\":[],\\\"movement_patterns\\\":[\\\"horizontal_push\\\"],\\\"muscle_participation_proposals\\\":[{\\\"muscle_id\\\":\\\"pectoralis_major\\\",\\\"proposed_role\\\":\\\"direct\\\",\\\"quantitative_use_allowed\\\":false,\\\"review_status\\\":\\\"unreviewed\\\",\\\"source_ids\\\":[]},{\\\"muscle_id\\\":\\\"triceps_brachii\\\",\\\"proposed_role\\\":\\\"direct\\\",\\\"quantitative_use_allowed\\\":false,\\\"review_status\\\":\\\"unreviewed\\\",\\\"source_ids\\\":[]},{\\\"muscle_id\\\":\\\"anterior_deltoid\\\",\\\"proposed_role\\\":\\\"indirect\\\",\\\"quantitative_use_allowed\\\":false,\\\"review_status\\\":\\\"unreviewed\\\",\\\"source_ids\\\":[]}],\\\"name\\\":\\\"杠铃平板卧推\\\",\\\"name_zh\\\":\\\"杠铃平板卧推\\\",\\\"optional_actual_fields\\\":[\\\"rir\\\",\\\"rpe_with_scale\\\",\\\"stop_reason\\\",\\\"quality_note\\\",\\\"pain_flag\\\",\\\"actual_rest_s\\\"],\\\"owner_id\\\":\\\"public\\\",\\\"recording_mode\\\":\\\"repetitions\\\",\\\"required_actual_fields\\\":[\\\"reps\\\",\\\"completion_state\\\"],\\\"revision\\\":1,\\\"scientific_review\\\":{\\\"reviewed_at\\\":null,\\\"reviewer\\\":null,\\\"source_ids\\\":[],\\\"status\\\":\\\"unreviewed\\\"},\\\"technique_cues\\\":[]},\\\"targets\\\":{\\\"muscle_target_ids\\\":[\\\"muscle.pectoralis_major\\\"],\\\"outcome_selections\\\":[{\\\"domain_evidence_status\\\":\\\"not_yet_supported\\\",\\\"domain_id\\\":\\\"local_muscular_endurance\\\",\\\"effective_from\\\":\\\"2026-10-01T00:00:00+08:00\\\",\\\"effective_to\\\":null,\\\"numeric_advice_scope\\\":null,\\\"priority\\\":1,\\\"registry_version\\\":\\\"outcome-domain-registry-1.0.0\\\",\\\"revision\\\":\\\"1\\\",\\\"target_source\\\":\\\"user_explicit\\\"}],\\\"sets\\\":[{\\\"load_basis\\\":\\\"external_total_kg\\\",\\\"load_unit\\\":\\\"kg\\\",\\\"load_value\\\":60.0,\\\"reps_max\\\":12,\\\"reps_min\\\":8}]}},{\\\"condition\\\":{\\\"comparability_status\\\":\\\"user_confirmed\\\",\\\"condition_key\\\":\\\"5916730661ae84e3692b720daaf85dae56224d75848ebe5dda1fbd2358837303\\\",\\\"definition_version\\\":1,\\\"equipment_instance_id\\\":\\\"synthetic-judgment-dumbbell\\\",\\\"equipment_type\\\":\\\"dumbbell\\\",\\\"exercise_id\\\":\\\"psa.ex.dumbbell_incline_press\\\",\\\"load_basis\\\":\\\"per_dumbbell_kg\\\",\\\"load_basis_confirmed\\\":true,\\\"measurement_mode\\\":\\\"repetitions\\\",\\\"missing_comparability_fields\\\":[],\\\"reference_protocol\\\":{\\\"effort_protocol\\\":\\\"self_reported_RIR\\\",\\\"protocol_id\\\":\\\"standard\\\",\\\"reference_policy_id\\\":\\\"first_work_set\\\",\\\"rest_protocol\\\":\\\"180s\\\",\\\"tempo\\\":\\\"controlled\\\",\\\"version\\\":\\\"1\\\"},\\\"repetition_semantics\\\":\\\"simultaneous\\\",\\\"rom_protocol\\\":\\\"full\\\",\\\"settings\\\":{\\\"bench_angle\\\":30,\\\"grip\\\":\\\"neutral\\\"},\\\"settings_confirmed\\\":true,\\\"side\\\":\\\"both\\\",\\\"user_id\\\":\\\"local\\\"},\\\"definition_version\\\":1,\\\"exercise_id\\\":\\\"psa.ex.dumbbell_incline_press\\\",\\\"exercise_snapshot\\\":{\\\"active\\\":true,\\\"aliases_zh\\\":[\\\"哑铃上斜卧推\\\"],\\\"comparability_dimensions\\\":[\\\"exercise_definition_version\\\",\\\"equipment_instance_id\\\",\\\"load_basis\\\",\\\"laterality_and_rep_semantics\\\",\\\"rom_protocol\\\",\\\"mechanically_relevant_settings\\\",\\\"bench_angle\\\"],\\\"contraction_or_task_type\\\":\\\"dynamic\\\",\\\"custom\\\":false,\\\"default_load_basis\\\":\\\"per_dumbbell_kg\\\",\\\"definition_version\\\":1,\\\"display_regions\\\":[\\\"chest\\\"],\\\"e1rm_policy\\\":\\\"not_authorized_by_catalog; route through measurement eligibility contract\\\",\\\"equipment_type\\\":\\\"dumbbell\\\",\\\"exercise_id\\\":\\\"psa.ex.dumbbell_incline_press\\\",\\\"history_display_policy\\\":\\\"preserve raw records; compare only within reviewed or explicit user-confirmed measurement conditions\\\",\\\"laterality\\\":\\\"paired\\\",\\\"load_basis_must_be_user_confirmed\\\":true,\\\"load_fields\\\":[\\\"load_value\\\",\\\"load_unit\\\",\\\"load_basis\\\"],\\\"media\\\":[],\\\"movement_patterns\\\":[\\\"horizontal_push\\\"],\\\"muscle_participation_proposals\\\":[{\\\"muscle_id\\\":\\\"pectoralis_major\\\",\\\"proposed_role\\\":\\\"direct\\\",\\\"quantitative_use_allowed\\\":false,\\\"review_status\\\":\\\"unreviewed\\\",\\\"source_ids\\\":[]},{\\\"muscle_id\\\":\\\"triceps_brachii\\\",\\\"proposed_role\\\":\\\"indirect\\\",\\\"quantitative_use_allowed\\\":false,\\\"review_status\\\":\\\"unreviewed\\\",\\\"source_ids\\\":[]},{\\\"muscle_id\\\":\\\"anterior_deltoid\\\",\\\"proposed_role\\\":\\\"indirect\\\",\\\"quantitative_use_allowed\\\":false,\\\"review_status\\\":\\\"unreviewed\\\",\\\"source_ids\\\":[]}],\\\"name\\\":\\\"上斜哑铃卧推\\\",\\\"name_zh\\\":\\\"上斜哑铃卧推\\\",\\\"optional_actual_fields\\\":[\\\"rir\\\",\\\"rpe_with_scale\\\",\\\"stop_reason\\\",\\\"quality_note\\\",\\\"pain_flag\\\",\\\"actual_rest_s\\\"],\\\"owner_id\\\":\\\"public\\\",\\\"recording_mode\\\":\\\"repetitions\\\",\\\"required_actual_fields\\\":[\\\"reps\\\",\\\"completion_state\\\"],\\\"revision\\\":1,\\\"scientific_review\\\":{\\\"reviewed_at\\\":null,\\\"reviewer\\\":null,\\\"source_ids\\\":[],\\\"status\\\":\\\"unreviewed\\\"},\\\"technique_cues\\\":[]},\\\"targets\\\":{\\\"muscle_target_ids\\\":[\\\"muscle.pectoralis_major\\\"],\\\"outcome_selections\\\":[{\\\"domain_evidence_status\\\":\\\"not_yet_supported\\\",\\\"domain_id\\\":\\\"local_muscular_endurance\\\",\\\"effective_from\\\":\\\"2026-10-01T00:00:00+08:00\\\",\\\"effective_to\\\":null,\\\"numeric_advice_scope\\\":null,\\\"registry_version\\\":\\\"outcome-domain-registry-1.0.0\\\",\\\"revision\\\":\\\"1\\\",\\\"target_source\\\":\\\"user_explicit\\\"}],\\\"sets\\\":[{\\\"load_basis\\\":\\\"per_dumbbell_kg\\\",\\\"load_unit\\\":\\\"kg\\\",\\\"load_value\\\":20.0,\\\"reps_max\\\":12,\\\"reps_min\\\":8}]}},{\\\"condition\\\":{\\\"comparability_status\\\":\\\"user_confirmed\\\",\\\"condition_key\\\":\\\"a91aeb39505cbf5fc216cc8f9057edfd216efce46d1ac2f65cd06826c9acbf14\\\",\\\"definition_version\\\":1,\\\"equipment_instance_id\\\":\\\"synthetic-judgment-cables\\\",\\\"equipment_type\\\":\\\"cable\\\",\\\"exercise_id\\\":\\\"psa.ex.cable_chest_fly\\\",\\\"load_basis\\\":\\\"machine_setting\\\",\\\"load_basis_confirmed\\\":true,\\\"measurement_mode\\\":\\\"repetitions\\\",\\\"missing_comparability_fields\\\":[],\\\"reference_protocol\\\":{\\\"effort_protocol\\\":\\\"self_reported_RIR\\\",\\\"protocol_id\\\":\\\"standard\\\",\\\"reference_policy_id\\\":\\\"first_work_set\\\",\\\"rest_protocol\\\":\\\"180s\\\",\\\"tempo\\\":\\\"controlled\\\",\\\"version\\\":\\\"1\\\"},\\\"repetition_semantics\\\":\\\"simultaneous\\\",\\\"rom_protocol\\\":\\\"full\\\",\\\"settings\\\":{\\\"bench_angle\\\":0,\\\"grip\\\":\\\"neutral\\\"},\\\"settings_confirmed\\\":true,\\\"side\\\":\\\"both\\\",\\\"user_id\\\":\\\"local\\\"},\\\"definition_version\\\":1,\\\"exercise_id\\\":\\\"psa.ex.cable_chest_fly\\\",\\\"exercise_snapshot\\\":{\\\"active\\\":true,\\\"aliases_zh\\\":[\\\"龙门架夹胸\\\"],\\\"comparability_dimensions\\\":[\\\"exercise_definition_version\\\",\\\"equipment_instance_id\\\",\\\"load_basis\\\",\\\"laterality_and_rep_semantics\\\",\\\"rom_protocol\\\",\\\"mechanically_relevant_settings\\\",\\\"pulley_configuration\\\",\\\"attachment\\\",\\\"cable_height\\\"],\\\"contraction_or_task_type\\\":\\\"dynamic\\\",\\\"custom\\\":false,\\\"default_load_basis\\\":\\\"machine_setting\\\",\\\"definition_version\\\":1,\\\"display_regions\\\":[\\\"chest\\\"],\\\"e1rm_policy\\\":\\\"not_authorized_by_catalog; route through measurement eligibility contract\\\",\\\"equipment_type\\\":\\\"cable\\\",\\\"exercise_id\\\":\\\"psa.ex.cable_chest_fly\\\",\\\"history_display_policy\\\":\\\"preserve raw records; compare only within reviewed or explicit user-confirmed measurement conditions\\\",\\\"laterality\\\":\\\"bilateral\\\",\\\"load_basis_must_be_user_confirmed\\\":true,\\\"load_fields\\\":[\\\"load_value\\\",\\\"load_unit\\\",\\\"load_basis\\\"],\\\"media\\\":[],\\\"movement_patterns\\\":[\\\"shoulder_adduction\\\"],\\\"muscle_participation_proposals\\\":[{\\\"muscle_id\\\":\\\"pectoralis_major\\\",\\\"proposed_role\\\":\\\"direct\\\",\\\"quantitative_use_allowed\\\":false,\\\"review_status\\\":\\\"unreviewed\\\",\\\"source_ids\\\":[]}],\\\"name\\\":\\\"绳索夹胸\\\",\\\"name_zh\\\":\\\"绳索夹胸\\\",\\\"optional_actual_fields\\\":[\\\"rir\\\",\\\"rpe_with_scale\\\",\\\"stop_reason\\\",\\\"quality_note\\\",\\\"pain_flag\\\",\\\"actual_rest_s\\\"],\\\"owner_id\\\":\\\"public\\\",\\\"recording_mode\\\":\\\"repetitions\\\",\\\"required_actual_fields\\\":[\\\"reps\\\",\\\"completion_state\\\"],\\\"revision\\\":1,\\\"scientific_review\\\":{\\\"reviewed_at\\\":null,\\\"reviewer\\\":null,\\\"source_ids\\\":[],\\\"status\\\":\\\"unreviewed\\\"},\\\"technique_cues\\\":[]},\\\"targets\\\":{\\\"muscle_target_ids\\\":[\\\"muscle.pectoralis_major\\\"],\\\"outcome_selections\\\":[{\\\"domain_evidence_status\\\":\\\"not_yet_supported\\\",\\\"domain_id\\\":\\\"local_muscular_endurance\\\",\\\"effective_from\\\":\\\"2026-10-01T00:00:00+08:00\\\",\\\"effective_to\\\":null,\\\"numeric_advice_scope\\\":null,\\\"registry_version\\\":\\\"outcome-domain-registry-1.0.0\\\",\\\"revision\\\":\\\"1\\\",\\\"target_source\\\":\\\"user_explicit\\\"}],\\\"sets\\\":[{\\\"load_basis\\\":\\\"machine_setting\\\",\\\"load_unit\\\":\\\"level\\\",\\\"load_value\\\":4.0,\\\"reps_max\\\":12,\\\"reps_min\\\":8}]}}],\\\"template_goals\\\":{\\\"muscle_target_ids\\\":[\\\"muscle.pectoralis_major\\\"]}}\",\"name\":\"合成胸部训练\",\"revision\":1,\"template_goals\":{\"muscle_target_ids\":[\"muscle.pectoralis_major\"]},\"template_id\":\"synthetic-judgment-chest\",\"user_id\":\"local\",\"version\":1}",
+    "ended_at": null,
+    "recorded_at": "2026-12-05T17:00:00+08:00",
+    "available_at": "2026-12-05T17:00:00+08:00",
+    "feedback_json": null,
+    "session_rpe": null,
+    "session_rpe_scale": null,
+    "session_rpe_collected_at": null,
+    "duration_seconds": null,
+    "duration_protocol": null,
+    "deleted_at": null,
+    "plan_snapshot": {
+      "created_at": "2026-10-01T00:00:00+08:00",
+      "current_version": 1,
+      "deleted_at": null,
+      "id": "synthetic-judgment-chest",
+      "items": [
+        {
+          "condition": {
+            "comparability_status": "user_confirmed",
+            "condition_key": "d608034925e4628ce083ce2811055d6b3e47b0b4f1dfa2ca4eb5a9e3ec84b3da",
+            "definition_version": 1,
+            "equipment_instance_id": "synthetic-judgment-barbell",
+            "equipment_type": "barbell",
+            "exercise_id": "psa.ex.barbell_bench_press",
+            "load_basis": "external_total_kg",
+            "load_basis_confirmed": true,
+            "measurement_mode": "repetitions",
+            "missing_comparability_fields": [],
+            "reference_protocol": {
+              "effort_protocol": "self_reported_RIR",
+              "protocol_id": "standard",
+              "reference_policy_id": "first_work_set",
+              "rest_protocol": "180s",
+              "tempo": "controlled",
+              "version": "1"
+            },
+            "repetition_semantics": "simultaneous",
+            "rom_protocol": "full",
+            "settings": {
+              "bench_angle": 0,
+              "grip": "overhand"
+            },
+            "settings_confirmed": true,
+            "side": "both",
+            "user_id": "local"
+          },
+          "definition_version": 1,
+          "exercise_id": "psa.ex.barbell_bench_press",
+          "exercise_snapshot": {
+            "active": true,
+            "aliases_zh": [
+              "平板杠铃卧推",
+              "卧推"
+            ],
+            "comparability_dimensions": [
+              "exercise_definition_version",
+              "equipment_instance_id",
+              "load_basis",
+              "laterality_and_rep_semantics",
+              "rom_protocol",
+              "mechanically_relevant_settings"
+            ],
+            "contraction_or_task_type": "dynamic",
+            "custom": false,
+            "default_load_basis": "external_total_kg",
+            "definition_version": 1,
+            "display_regions": [
+              "chest"
+            ],
+            "e1rm_policy": "not_authorized_by_catalog; route through measurement eligibility contract",
+            "equipment_type": "barbell",
+            "exercise_id": "psa.ex.barbell_bench_press",
+            "history_display_policy": "preserve raw records; compare only within reviewed or explicit user-confirmed measurement conditions",
+            "laterality": "bilateral",
+            "load_basis_must_be_user_confirmed": true,
+            "load_fields": [
+              "load_value",
+              "load_unit",
+              "load_basis"
+            ],
+            "media": [],
+            "movement_patterns": [
+              "horizontal_push"
+            ],
+            "muscle_participation_proposals": [
+              {
+                "muscle_id": "pectoralis_major",
+                "proposed_role": "direct",
+                "quantitative_use_allowed": false,
+                "review_status": "unreviewed",
+                "source_ids": []
+              },
+              {
+                "muscle_id": "triceps_brachii",
+                "proposed_role": "direct",
+                "quantitative_use_allowed": false,
+                "review_status": "unreviewed",
+                "source_ids": []
+              },
+              {
+                "muscle_id": "anterior_deltoid",
+                "proposed_role": "indirect",
+                "quantitative_use_allowed": false,
+                "review_status": "unreviewed",
+                "source_ids": []
+              }
+            ],
+            "name": "杠铃平板卧推",
+            "name_zh": "杠铃平板卧推",
+            "optional_actual_fields": [
+              "rir",
+              "rpe_with_scale",
+              "stop_reason",
+              "quality_note",
+              "pain_flag",
+              "actual_rest_s"
+            ],
+            "owner_id": "public",
+            "recording_mode": "repetitions",
+            "required_actual_fields": [
+              "reps",
+              "completion_state"
+            ],
+            "revision": 1,
+            "scientific_review": {
+              "reviewed_at": null,
+              "reviewer": null,
+              "source_ids": [],
+              "status": "unreviewed"
+            },
+            "technique_cues": []
+          },
+          "targets": {
+            "muscle_target_ids": [
+              "muscle.pectoralis_major"
+            ],
+            "outcome_selections": [
+              {
+                "domain_evidence_status": "not_yet_supported",
+                "domain_id": "local_muscular_endurance",
+                "effective_from": "2026-10-01T00:00:00+08:00",
+                "effective_to": null,
+                "numeric_advice_scope": null,
+                "priority": 1,
+                "registry_version": "outcome-domain-registry-1.0.0",
+                "revision": "1",
+                "target_source": "user_explicit"
+              }
+            ],
+            "sets": [
+              {
+                "load_basis": "external_total_kg",
+                "load_unit": "kg",
+                "load_value": 60.0,
+                "reps_max": 12,
+                "reps_min": 8
+              }
+            ]
+          }
+        },
+        {
+          "condition": {
+            "comparability_status": "user_confirmed",
+            "condition_key": "5916730661ae84e3692b720daaf85dae56224d75848ebe5dda1fbd2358837303",
+            "definition_version": 1,
+            "equipment_instance_id": "synthetic-judgment-dumbbell",
+            "equipment_type": "dumbbell",
+            "exercise_id": "psa.ex.dumbbell_incline_press",
+            "load_basis": "per_dumbbell_kg",
+            "load_basis_confirmed": true,
+            "measurement_mode": "repetitions",
+            "missing_comparability_fields": [],
+            "reference_protocol": {
+              "effort_protocol": "self_reported_RIR",
+              "protocol_id": "standard",
+              "reference_policy_id": "first_work_set",
+              "rest_protocol": "180s",
+              "tempo": "controlled",
+              "version": "1"
+            },
+            "repetition_semantics": "simultaneous",
+            "rom_protocol": "full",
+            "settings": {
+              "bench_angle": 30,
+              "grip": "neutral"
+            },
+            "settings_confirmed": true,
+            "side": "both",
+            "user_id": "local"
+          },
+          "definition_version": 1,
+          "exercise_id": "psa.ex.dumbbell_incline_press",
+          "exercise_snapshot": {
+            "active": true,
+            "aliases_zh": [
+              "哑铃上斜卧推"
+            ],
+            "comparability_dimensions": [
+              "exercise_definition_version",
+              "equipment_instance_id",
+              "load_basis",
+              "laterality_and_rep_semantics",
+              "rom_protocol",
+              "mechanically_relevant_settings",
+              "bench_angle"
+            ],
+            "contraction_or_task_type": "dynamic",
+            "custom": false,
+            "default_load_basis": "per_dumbbell_kg",
+            "definition_version": 1,
+            "display_regions": [
+              "chest"
+            ],
+            "e1rm_policy": "not_authorized_by_catalog; route through measurement eligibility contract",
+            "equipment_type": "dumbbell",
+            "exercise_id": "psa.ex.dumbbell_incline_press",
+            "history_display_policy": "preserve raw records; compare only within reviewed or explicit user-confirmed measurement conditions",
+            "laterality": "paired",
+            "load_basis_must_be_user_confirmed": true,
+            "load_fields": [
+              "load_value",
+              "load_unit",
+              "load_basis"
+            ],
+            "media": [],
+            "movement_patterns": [
+              "horizontal_push"
+            ],
+            "muscle_participation_proposals": [
+              {
+                "muscle_id": "pectoralis_major",
+                "proposed_role": "direct",
+                "quantitative_use_allowed": false,
+                "review_status": "unreviewed",
+                "source_ids": []
+              },
+              {
+                "muscle_id": "triceps_brachii",
+                "proposed_role": "indirect",
+                "quantitative_use_allowed": false,
+                "review_status": "unreviewed",
+                "source_ids": []
+              },
+              {
+                "muscle_id": "anterior_deltoid",
+                "proposed_role": "indirect",
+                "quantitative_use_allowed": false,
+                "review_status": "unreviewed",
+                "source_ids": []
+              }
+            ],
+            "name": "上斜哑铃卧推",
+            "name_zh": "上斜哑铃卧推",
+            "optional_actual_fields": [
+              "rir",
+              "rpe_with_scale",
+              "stop_reason",
+              "quality_note",
+              "pain_flag",
+              "actual_rest_s"
+            ],
+            "owner_id": "public",
+            "recording_mode": "repetitions",
+            "required_actual_fields": [
+              "reps",
+              "completion_state"
+            ],
+            "revision": 1,
+            "scientific_review": {
+              "reviewed_at": null,
+              "reviewer": null,
+              "source_ids": [],
+              "status": "unreviewed"
+            },
+            "technique_cues": []
+          },
+          "targets": {
+            "muscle_target_ids": [
+              "muscle.pectoralis_major"
+            ],
+            "outcome_selections": [
+              {
+                "domain_evidence_status": "not_yet_supported",
+                "domain_id": "local_muscular_endurance",
+                "effective_from": "2026-10-01T00:00:00+08:00",
+                "effective_to": null,
+                "numeric_advice_scope": null,
+                "registry_version": "outcome-domain-registry-1.0.0",
+                "revision": "1",
+                "target_source": "user_explicit"
+              }
+            ],
+            "sets": [
+              {
+                "load_basis": "per_dumbbell_kg",
+                "load_unit": "kg",
+                "load_value": 20.0,
+                "reps_max": 12,
+                "reps_min": 8
+              }
+            ]
+          }
+        },
+        {
+          "condition": {
+            "comparability_status": "user_confirmed",
+            "condition_key": "a91aeb39505cbf5fc216cc8f9057edfd216efce46d1ac2f65cd06826c9acbf14",
+            "definition_version": 1,
+            "equipment_instance_id": "synthetic-judgment-cables",
+            "equipment_type": "cable",
+            "exercise_id": "psa.ex.cable_chest_fly",
+            "load_basis": "machine_setting",
+            "load_basis_confirmed": true,
+            "measurement_mode": "repetitions",
+            "missing_comparability_fields": [],
+            "reference_protocol": {
+              "effort_protocol": "self_reported_RIR",
+              "protocol_id": "standard",
+              "reference_policy_id": "first_work_set",
+              "rest_protocol": "180s",
+              "tempo": "controlled",
+              "version": "1"
+            },
+            "repetition_semantics": "simultaneous",
+            "rom_protocol": "full",
+            "settings": {
+              "bench_angle": 0,
+              "grip": "neutral"
+            },
+            "settings_confirmed": true,
+            "side": "both",
+            "user_id": "local"
+          },
+          "definition_version": 1,
+          "exercise_id": "psa.ex.cable_chest_fly",
+          "exercise_snapshot": {
+            "active": true,
+            "aliases_zh": [
+              "龙门架夹胸"
+            ],
+            "comparability_dimensions": [
+              "exercise_definition_version",
+              "equipment_instance_id",
+              "load_basis",
+              "laterality_and_rep_semantics",
+              "rom_protocol",
+              "mechanically_relevant_settings",
+              "pulley_configuration",
+              "attachment",
+              "cable_height"
+            ],
+            "contraction_or_task_type": "dynamic",
+            "custom": false,
+            "default_load_basis": "machine_setting",
+            "definition_version": 1,
+            "display_regions": [
+              "chest"
+            ],
+            "e1rm_policy": "not_authorized_by_catalog; route through measurement eligibility contract",
+            "equipment_type": "cable",
+            "exercise_id": "psa.ex.cable_chest_fly",
+            "history_display_policy": "preserve raw records; compare only within reviewed or explicit user-confirmed measurement conditions",
+            "laterality": "bilateral",
+            "load_basis_must_be_user_confirmed": true,
+            "load_fields": [
+              "load_value",
+              "load_unit",
+              "load_basis"
+            ],
+            "media": [],
+            "movement_patterns": [
+              "shoulder_adduction"
+            ],
+            "muscle_participation_proposals": [
+              {
+                "muscle_id": "pectoralis_major",
+                "proposed_role": "direct",
+                "quantitative_use_allowed": false,
+                "review_status": "unreviewed",
+                "source_ids": []
+              }
+            ],
+            "name": "绳索夹胸",
+            "name_zh": "绳索夹胸",
+            "optional_actual_fields": [
+              "rir",
+              "rpe_with_scale",
+              "stop_reason",
+              "quality_note",
+              "pain_flag",
+              "actual_rest_s"
+            ],
+            "owner_id": "public",
+            "recording_mode": "repetitions",
+            "required_actual_fields": [
+              "reps",
+              "completion_state"
+            ],
+            "revision": 1,
+            "scientific_review": {
+              "reviewed_at": null,
+              "reviewer": null,
+              "source_ids": [],
+              "status": "unreviewed"
+            },
+            "technique_cues": []
+          },
+          "targets": {
+            "muscle_target_ids": [
+              "muscle.pectoralis_major"
+            ],
+            "outcome_selections": [
+              {
+                "domain_evidence_status": "not_yet_supported",
+                "domain_id": "local_muscular_endurance",
+                "effective_from": "2026-10-01T00:00:00+08:00",
+                "effective_to": null,
+                "numeric_advice_scope": null,
+                "registry_version": "outcome-domain-registry-1.0.0",
+                "revision": "1",
+                "target_source": "user_explicit"
+              }
+            ],
+            "sets": [
+              {
+                "load_basis": "machine_setting",
+                "load_unit": "level",
+                "load_value": 4.0,
+                "reps_max": 12,
+                "reps_min": 8
+              }
+            ]
+          }
+        }
+      ],
+      "items_json": "{\"items\":[{\"condition\":{\"comparability_status\":\"user_confirmed\",\"condition_key\":\"d608034925e4628ce083ce2811055d6b3e47b0b4f1dfa2ca4eb5a9e3ec84b3da\",\"definition_version\":1,\"equipment_instance_id\":\"synthetic-judgment-barbell\",\"equipment_type\":\"barbell\",\"exercise_id\":\"psa.ex.barbell_bench_press\",\"load_basis\":\"external_total_kg\",\"load_basis_confirmed\":true,\"measurement_mode\":\"repetitions\",\"missing_comparability_fields\":[],\"reference_protocol\":{\"effort_protocol\":\"self_reported_RIR\",\"protocol_id\":\"standard\",\"reference_policy_id\":\"first_work_set\",\"rest_protocol\":\"180s\",\"tempo\":\"controlled\",\"version\":\"1\"},\"repetition_semantics\":\"simultaneous\",\"rom_protocol\":\"full\",\"settings\":{\"bench_angle\":0,\"grip\":\"overhand\"},\"settings_confirmed\":true,\"side\":\"both\",\"user_id\":\"local\"},\"definition_version\":1,\"exercise_id\":\"psa.ex.barbell_bench_press\",\"exercise_snapshot\":{\"active\":true,\"aliases_zh\":[\"平板杠铃卧推\",\"卧推\"],\"comparability_dimensions\":[\"exercise_definition_version\",\"equipment_instance_id\",\"load_basis\",\"laterality_and_rep_semantics\",\"rom_protocol\",\"mechanically_relevant_settings\"],\"contraction_or_task_type\":\"dynamic\",\"custom\":false,\"default_load_basis\":\"external_total_kg\",\"definition_version\":1,\"display_regions\":[\"chest\"],\"e1rm_policy\":\"not_authorized_by_catalog; route through measurement eligibility contract\",\"equipment_type\":\"barbell\",\"exercise_id\":\"psa.ex.barbell_bench_press\",\"history_display_policy\":\"preserve raw records; compare only within reviewed or explicit user-confirmed measurement conditions\",\"laterality\":\"bilateral\",\"load_basis_must_be_user_confirmed\":true,\"load_fields\":[\"load_value\",\"load_unit\",\"load_basis\"],\"media\":[],\"movement_patterns\":[\"horizontal_push\"],\"muscle_participation_proposals\":[{\"muscle_id\":\"pectoralis_major\",\"proposed_role\":\"direct\",\"quantitative_use_allowed\":false,\"review_status\":\"unreviewed\",\"source_ids\":[]},{\"muscle_id\":\"triceps_brachii\",\"proposed_role\":\"direct\",\"quantitative_use_allowed\":false,\"review_status\":\"unreviewed\",\"source_ids\":[]},{\"muscle_id\":\"anterior_deltoid\",\"proposed_role\":\"indirect\",\"quantitative_use_allowed\":false,\"review_status\":\"unreviewed\",\"source_ids\":[]}],\"name\":\"杠铃平板卧推\",\"name_zh\":\"杠铃平板卧推\",\"optional_actual_fields\":[\"rir\",\"rpe_with_scale\",\"stop_reason\",\"quality_note\",\"pain_flag\",\"actual_rest_s\"],\"owner_id\":\"public\",\"recording_mode\":\"repetitions\",\"required_actual_fields\":[\"reps\",\"completion_state\"],\"revision\":1,\"scientific_review\":{\"reviewed_at\":null,\"reviewer\":null,\"source_ids\":[],\"status\":\"unreviewed\"},\"technique_cues\":[]},\"targets\":{\"muscle_target_ids\":[\"muscle.pectoralis_major\"],\"outcome_selections\":[{\"domain_evidence_status\":\"not_yet_supported\",\"domain_id\":\"local_muscular_endurance\",\"effective_from\":\"2026-10-01T00:00:00+08:00\",\"effective_to\":null,\"numeric_advice_scope\":null,\"priority\":1,\"registry_version\":\"outcome-domain-registry-1.0.0\",\"revision\":\"1\",\"target_source\":\"user_explicit\"}],\"sets\":[{\"load_basis\":\"external_total_kg\",\"load_unit\":\"kg\",\"load_value\":60.0,\"reps_max\":12,\"reps_min\":8}]}},{\"condition\":{\"comparability_status\":\"user_confirmed\",\"condition_key\":\"5916730661ae84e3692b720daaf85dae56224d75848ebe5dda1fbd2358837303\",\"definition_version\":1,\"equipment_instance_id\":\"synthetic-judgment-dumbbell\",\"equipment_type\":\"dumbbell\",\"exercise_id\":\"psa.ex.dumbbell_incline_press\",\"load_basis\":\"per_dumbbell_kg\",\"load_basis_confirmed\":true,\"measurement_mode\":\"repetitions\",\"missing_comparability_fields\":[],\"reference_protocol\":{\"effort_protocol\":\"self_reported_RIR\",\"protocol_id\":\"standard\",\"reference_policy_id\":\"first_work_set\",\"rest_protocol\":\"180s\",\"tempo\":\"controlled\",\"version\":\"1\"},\"repetition_semantics\":\"simultaneous\",\"rom_protocol\":\"full\",\"settings\":{\"bench_angle\":30,\"grip\":\"neutral\"},\"settings_confirmed\":true,\"side\":\"both\",\"user_id\":\"local\"},\"definition_version\":1,\"exercise_id\":\"psa.ex.dumbbell_incline_press\",\"exercise_snapshot\":{\"active\":true,\"aliases_zh\":[\"哑铃上斜卧推\"],\"comparability_dimensions\":[\"exercise_definition_version\",\"equipment_instance_id\",\"load_basis\",\"laterality_and_rep_semantics\",\"rom_protocol\",\"mechanically_relevant_settings\",\"bench_angle\"],\"contraction_or_task_type\":\"dynamic\",\"custom\":false,\"default_load_basis\":\"per_dumbbell_kg\",\"definition_version\":1,\"display_regions\":[\"chest\"],\"e1rm_policy\":\"not_authorized_by_catalog; route through measurement eligibility contract\",\"equipment_type\":\"dumbbell\",\"exercise_id\":\"psa.ex.dumbbell_incline_press\",\"history_display_policy\":\"preserve raw records; compare only within reviewed or explicit user-confirmed measurement conditions\",\"laterality\":\"paired\",\"load_basis_must_be_user_confirmed\":true,\"load_fields\":[\"load_value\",\"load_unit\",\"load_basis\"],\"media\":[],\"movement_patterns\":[\"horizontal_push\"],\"muscle_participation_proposals\":[{\"muscle_id\":\"pectoralis_major\",\"proposed_role\":\"direct\",\"quantitative_use_allowed\":false,\"review_status\":\"unreviewed\",\"source_ids\":[]},{\"muscle_id\":\"triceps_brachii\",\"proposed_role\":\"indirect\",\"quantitative_use_allowed\":false,\"review_status\":\"unreviewed\",\"source_ids\":[]},{\"muscle_id\":\"anterior_deltoid\",\"proposed_role\":\"indirect\",\"quantitative_use_allowed\":false,\"review_status\":\"unreviewed\",\"source_ids\":[]}],\"name\":\"上斜哑铃卧推\",\"name_zh\":\"上斜哑铃卧推\",\"optional_actual_fields\":[\"rir\",\"rpe_with_scale\",\"stop_reason\",\"quality_note\",\"pain_flag\",\"actual_rest_s\"],\"owner_id\":\"public\",\"recording_mode\":\"repetitions\",\"required_actual_fields\":[\"reps\",\"completion_state\"],\"revision\":1,\"scientific_review\":{\"reviewed_at\":null,\"reviewer\":null,\"source_ids\":[],\"status\":\"unreviewed\"},\"technique_cues\":[]},\"targets\":{\"muscle_target_ids\":[\"muscle.pectoralis_major\"],\"outcome_selections\":[{\"domain_evidence_status\":\"not_yet_supported\",\"domain_id\":\"local_muscular_endurance\",\"effective_from\":\"2026-10-01T00:00:00+08:00\",\"effective_to\":null,\"numeric_advice_scope\":null,\"registry_version\":\"outcome-domain-registry-1.0.0\",\"revision\":\"1\",\"target_source\":\"user_explicit\"}],\"sets\":[{\"load_basis\":\"per_dumbbell_kg\",\"load_unit\":\"kg\",\"load_value\":20.0,\"reps_max\":12,\"reps_min\":8}]}},{\"condition\":{\"comparability_status\":\"user_confirmed\",\"condition_key\":\"a91aeb39505cbf5fc216cc8f9057edfd216efce46d1ac2f65cd06826c9acbf14\",\"definition_version\":1,\"equipment_instance_id\":\"synthetic-judgment-cables\",\"equipment_type\":\"cable\",\"exercise_id\":\"psa.ex.cable_chest_fly\",\"load_basis\":\"machine_setting\",\"load_basis_confirmed\":true,\"measurement_mode\":\"repetitions\",\"missing_comparability_fields\":[],\"reference_protocol\":{\"effort_protocol\":\"self_reported_RIR\",\"protocol_id\":\"standard\",\"reference_policy_id\":\"first_work_set\",\"rest_protocol\":\"180s\",\"tempo\":\"controlled\",\"version\":\"1\"},\"repetition_semantics\":\"simultaneous\",\"rom_protocol\":\"full\",\"settings\":{\"bench_angle\":0,\"grip\":\"neutral\"},\"settings_confirmed\":true,\"side\":\"both\",\"user_id\":\"local\"},\"definition_version\":1,\"exercise_id\":\"psa.ex.cable_chest_fly\",\"exercise_snapshot\":{\"active\":true,\"aliases_zh\":[\"龙门架夹胸\"],\"comparability_dimensions\":[\"exercise_definition_version\",\"equipment_instance_id\",\"load_basis\",\"laterality_and_rep_semantics\",\"rom_protocol\",\"mechanically_relevant_settings\",\"pulley_configuration\",\"attachment\",\"cable_height\"],\"contraction_or_task_type\":\"dynamic\",\"custom\":false,\"default_load_basis\":\"machine_setting\",\"definition_version\":1,\"display_regions\":[\"chest\"],\"e1rm_policy\":\"not_authorized_by_catalog; route through measurement eligibility contract\",\"equipment_type\":\"cable\",\"exercise_id\":\"psa.ex.cable_chest_fly\",\"history_display_policy\":\"preserve raw records; compare only within reviewed or explicit user-confirmed measurement conditions\",\"laterality\":\"bilateral\",\"load_basis_must_be_user_confirmed\":true,\"load_fields\":[\"load_value\",\"load_unit\",\"load_basis\"],\"media\":[],\"movement_patterns\":[\"shoulder_adduction\"],\"muscle_participation_proposals\":[{\"muscle_id\":\"pectoralis_major\",\"proposed_role\":\"direct\",\"quantitative_use_allowed\":false,\"review_status\":\"unreviewed\",\"source_ids\":[]}],\"name\":\"绳索夹胸\",\"name_zh\":\"绳索夹胸\",\"optional_actual_fields\":[\"rir\",\"rpe_with_scale\",\"stop_reason\",\"quality_note\",\"pain_flag\",\"actual_rest_s\"],\"owner_id\":\"public\",\"recording_mode\":\"repetitions\",\"required_actual_fields\":[\"reps\",\"completion_state\"],\"revision\":1,\"scientific_review\":{\"reviewed_at\":null,\"reviewer\":null,\"source_ids\":[],\"status\":\"unreviewed\"},\"technique_cues\":[]},\"targets\":{\"muscle_target_ids\":[\"muscle.pectoralis_major\"],\"outcome_selections\":[{\"domain_evidence_status\":\"not_yet_supported\",\"domain_id\":\"local_muscular_endurance\",\"effective_from\":\"2026-10-01T00:00:00+08:00\",\"effective_to\":null,\"numeric_advice_scope\":null,\"registry_version\":\"outcome-domain-registry-1.0.0\",\"revision\":\"1\",\"target_source\":\"user_explicit\"}],\"sets\":[{\"load_basis\":\"machine_setting\",\"load_unit\":\"level\",\"load_value\":4.0,\"reps_max\":12,\"reps_min\":8}]}}],\"template_goals\":{\"muscle_target_ids\":[\"muscle.pectoralis_major\"]}}",
+      "name": "合成胸部训练",
+      "revision": 1,
+      "template_goals": {
+        "muscle_target_ids": [
+          "muscle.pectoralis_major"
+        ]
+      },
+      "template_id": "synthetic-judgment-chest",
+      "user_id": "local",
+      "version": 1
+    },
+    "feedback": null,
+    "exercises": [
+      {
+        "id": "23e3f5bf-3831-512b-9f34-72a04f1b65ca",
+        "session_id": 5,
+        "user_id": "local",
+        "position": 0,
+        "catalog_id": "psa.ex.barbell_bench_press",
+        "definition_version": 1,
+        "condition_json": "{\"comparability_status\":\"user_confirmed\",\"condition_key\":\"d608034925e4628ce083ce2811055d6b3e47b0b4f1dfa2ca4eb5a9e3ec84b3da\",\"definition_version\":1,\"equipment_instance_id\":\"synthetic-judgment-barbell\",\"equipment_type\":\"barbell\",\"exercise_id\":\"psa.ex.barbell_bench_press\",\"load_basis\":\"external_total_kg\",\"load_basis_confirmed\":true,\"measurement_mode\":\"repetitions\",\"missing_comparability_fields\":[],\"reference_protocol\":{\"effort_protocol\":\"self_reported_RIR\",\"protocol_id\":\"standard\",\"reference_policy_id\":\"first_work_set\",\"rest_protocol\":\"180s\",\"tempo\":\"controlled\",\"version\":\"1\"},\"repetition_semantics\":\"simultaneous\",\"rom_protocol\":\"full\",\"settings\":{\"bench_angle\":0,\"grip\":\"overhand\"},\"settings_confirmed\":true,\"side\":\"both\",\"user_id\":\"local\"}",
+        "condition_key": "d608034925e4628ce083ce2811055d6b3e47b0b4f1dfa2ca4eb5a9e3ec84b3da",
+        "comparability_status": "user_confirmed",
+        "planned_json": "{\"muscle_target_ids\":[\"muscle.pectoralis_major\"],\"outcome_selections\":[{\"domain_evidence_status\":\"not_yet_supported\",\"domain_id\":\"local_muscular_endurance\",\"effective_from\":\"2026-10-01T00:00:00+08:00\",\"effective_to\":null,\"numeric_advice_scope\":null,\"priority\":1,\"registry_version\":\"outcome-domain-registry-1.0.0\",\"revision\":\"1\",\"target_source\":\"user_explicit\"}],\"sets\":[{\"load_basis\":\"external_total_kg\",\"load_unit\":\"kg\",\"load_value\":60.0,\"reps_max\":12,\"reps_min\":8}]}",
+        "replaced_from_exercise_id": null,
+        "replacement_reason": null,
+        "revision": 1,
+        "deleted_at": null,
+        "replaced_by_instance_id": null,
+        "definition_snapshot_json": "{\"active\":true,\"aliases_zh\":[\"平板杠铃卧推\",\"卧推\"],\"comparability_dimensions\":[\"exercise_definition_version\",\"equipment_instance_id\",\"load_basis\",\"laterality_and_rep_semantics\",\"rom_protocol\",\"mechanically_relevant_settings\"],\"contraction_or_task_type\":\"dynamic\",\"custom\":false,\"default_load_basis\":\"external_total_kg\",\"definition_version\":1,\"display_regions\":[\"chest\"],\"e1rm_policy\":\"not_authorized_by_catalog; route through measurement eligibility contract\",\"equipment_type\":\"barbell\",\"exercise_id\":\"psa.ex.barbell_bench_press\",\"history_display_policy\":\"preserve raw records; compare only within reviewed or explicit user-confirmed measurement conditions\",\"laterality\":\"bilateral\",\"load_basis_must_be_user_confirmed\":true,\"load_fields\":[\"load_value\",\"load_unit\",\"load_basis\"],\"media\":[],\"movement_patterns\":[\"horizontal_push\"],\"muscle_participation_proposals\":[{\"muscle_id\":\"pectoralis_major\",\"proposed_role\":\"direct\",\"quantitative_use_allowed\":false,\"review_status\":\"unreviewed\",\"source_ids\":[]},{\"muscle_id\":\"triceps_brachii\",\"proposed_role\":\"direct\",\"quantitative_use_allowed\":false,\"review_status\":\"unreviewed\",\"source_ids\":[]},{\"muscle_id\":\"anterior_deltoid\",\"proposed_role\":\"indirect\",\"quantitative_use_allowed\":false,\"review_status\":\"unreviewed\",\"source_ids\":[]}],\"name\":\"杠铃平板卧推\",\"name_zh\":\"杠铃平板卧推\",\"optional_actual_fields\":[\"rir\",\"rpe_with_scale\",\"stop_reason\",\"quality_note\",\"pain_flag\",\"actual_rest_s\"],\"owner_id\":\"public\",\"recording_mode\":\"repetitions\",\"required_actual_fields\":[\"reps\",\"completion_state\"],\"revision\":1,\"scientific_review\":{\"reviewed_at\":null,\"reviewer\":null,\"source_ids\":[],\"status\":\"unreviewed\"},\"technique_cues\":[]}",
+        "condition": {
+          "comparability_status": "user_confirmed",
+          "condition_key": "d608034925e4628ce083ce2811055d6b3e47b0b4f1dfa2ca4eb5a9e3ec84b3da",
+          "definition_version": 1,
+          "equipment_instance_id": "synthetic-judgment-barbell",
+          "equipment_type": "barbell",
+          "exercise_id": "psa.ex.barbell_bench_press",
+          "load_basis": "external_total_kg",
+          "load_basis_confirmed": true,
+          "measurement_mode": "repetitions",
+          "missing_comparability_fields": [],
+          "reference_protocol": {
+            "effort_protocol": "self_reported_RIR",
+            "protocol_id": "standard",
+            "reference_policy_id": "first_work_set",
+            "rest_protocol": "180s",
+            "tempo": "controlled",
+            "version": "1"
+          },
+          "repetition_semantics": "simultaneous",
+          "rom_protocol": "full",
+          "settings": {
+            "bench_angle": 0,
+            "grip": "overhand"
+          },
+          "settings_confirmed": true,
+          "side": "both",
+          "user_id": "local"
+        },
+        "planned": {
+          "muscle_target_ids": [
+            "muscle.pectoralis_major"
+          ],
+          "outcome_selections": [
+            {
+              "domain_evidence_status": "not_yet_supported",
+              "domain_id": "local_muscular_endurance",
+              "effective_from": "2026-10-01T00:00:00+08:00",
+              "effective_to": null,
+              "numeric_advice_scope": null,
+              "priority": 1,
+              "registry_version": "outcome-domain-registry-1.0.0",
+              "revision": "1",
+              "target_source": "user_explicit"
+            }
+          ],
+          "sets": [
+            {
+              "load_basis": "external_total_kg",
+              "load_unit": "kg",
+              "load_value": 60.0,
+              "reps_max": 12,
+              "reps_min": 8
+            }
+          ]
+        },
+        "definition_snapshot": {
+          "active": true,
+          "aliases_zh": [
+            "平板杠铃卧推",
+            "卧推"
+          ],
+          "comparability_dimensions": [
+            "exercise_definition_version",
+            "equipment_instance_id",
+            "load_basis",
+            "laterality_and_rep_semantics",
+            "rom_protocol",
+            "mechanically_relevant_settings"
+          ],
+          "contraction_or_task_type": "dynamic",
+          "custom": false,
+          "default_load_basis": "external_total_kg",
+          "definition_version": 1,
+          "display_regions": [
+            "chest"
+          ],
+          "e1rm_policy": "not_authorized_by_catalog; route through measurement eligibility contract",
+          "equipment_type": "barbell",
+          "exercise_id": "psa.ex.barbell_bench_press",
+          "history_display_policy": "preserve raw records; compare only within reviewed or explicit user-confirmed measurement conditions",
+          "laterality": "bilateral",
+          "load_basis_must_be_user_confirmed": true,
+          "load_fields": [
+            "load_value",
+            "load_unit",
+            "load_basis"
+          ],
+          "media": [],
+          "movement_patterns": [
+            "horizontal_push"
+          ],
+          "muscle_participation_proposals": [
+            {
+              "muscle_id": "pectoralis_major",
+              "proposed_role": "direct",
+              "quantitative_use_allowed": false,
+              "review_status": "unreviewed",
+              "source_ids": []
+            },
+            {
+              "muscle_id": "triceps_brachii",
+              "proposed_role": "direct",
+              "quantitative_use_allowed": false,
+              "review_status": "unreviewed",
+              "source_ids": []
+            },
+            {
+              "muscle_id": "anterior_deltoid",
+              "proposed_role": "indirect",
+              "quantitative_use_allowed": false,
+              "review_status": "unreviewed",
+              "source_ids": []
+            }
+          ],
+          "name": "杠铃平板卧推",
+          "name_zh": "杠铃平板卧推",
+          "optional_actual_fields": [
+            "rir",
+            "rpe_with_scale",
+            "stop_reason",
+            "quality_note",
+            "pain_flag",
+            "actual_rest_s"
+          ],
+          "owner_id": "public",
+          "recording_mode": "repetitions",
+          "required_actual_fields": [
+            "reps",
+            "completion_state"
+          ],
+          "revision": 1,
+          "scientific_review": {
+            "reviewed_at": null,
+            "reviewer": null,
+            "source_ids": [],
+            "status": "unreviewed"
+          },
+          "technique_cues": []
+        },
+        "reviewed_anatomy_snapshot": null,
+        "exercise": {
+          "active": true,
+          "aliases_zh": [
+            "平板杠铃卧推",
+            "卧推"
+          ],
+          "comparability_dimensions": [
+            "exercise_definition_version",
+            "equipment_instance_id",
+            "load_basis",
+            "laterality_and_rep_semantics",
+            "rom_protocol",
+            "mechanically_relevant_settings"
+          ],
+          "contraction_or_task_type": "dynamic",
+          "custom": false,
+          "default_load_basis": "external_total_kg",
+          "definition_version": 1,
+          "display_regions": [
+            "chest"
+          ],
+          "e1rm_policy": "not_authorized_by_catalog; route through measurement eligibility contract",
+          "equipment_type": "barbell",
+          "exercise_id": "psa.ex.barbell_bench_press",
+          "history_display_policy": "preserve raw records; compare only within reviewed or explicit user-confirmed measurement conditions",
+          "laterality": "bilateral",
+          "load_basis_must_be_user_confirmed": true,
+          "load_fields": [
+            "load_value",
+            "load_unit",
+            "load_basis"
+          ],
+          "media": [],
+          "movement_patterns": [
+            "horizontal_push"
+          ],
+          "muscle_participation_proposals": [
+            {
+              "muscle_id": "pectoralis_major",
+              "proposed_role": "direct",
+              "quantitative_use_allowed": false,
+              "review_status": "unreviewed",
+              "source_ids": []
+            },
+            {
+              "muscle_id": "triceps_brachii",
+              "proposed_role": "direct",
+              "quantitative_use_allowed": false,
+              "review_status": "unreviewed",
+              "source_ids": []
+            },
+            {
+              "muscle_id": "anterior_deltoid",
+              "proposed_role": "indirect",
+              "quantitative_use_allowed": false,
+              "review_status": "unreviewed",
+              "source_ids": []
+            }
+          ],
+          "name": "杠铃平板卧推",
+          "name_zh": "杠铃平板卧推",
+          "optional_actual_fields": [
+            "rir",
+            "rpe_with_scale",
+            "stop_reason",
+            "quality_note",
+            "pain_flag",
+            "actual_rest_s"
+          ],
+          "owner_id": "public",
+          "recording_mode": "repetitions",
+          "required_actual_fields": [
+            "reps",
+            "completion_state"
+          ],
+          "revision": 1,
+          "scientific_review": {
+            "reviewed_at": null,
+            "reviewer": null,
+            "source_ids": [],
+            "status": "unreviewed"
+          },
+          "technique_cues": []
+        },
+        "catalog_active": true,
+        "sets": [
+          {
+            "id": 13,
+            "fingerprint": "v13:cc0b9a1d-90fd-5ced-b410-17d890fe2415",
+            "session_id": 5,
+            "set_date": "2026-12-05",
+            "started_at": null,
+            "exercise_id": "psa.ex.barbell_bench_press",
+            "exercise_name": "杠铃平板卧推",
+            "equipment": "barbell",
+            "variation": null,
+            "side": "both",
+            "set_number": 1,
+            "weight_kg": null,
+            "reps": null,
+            "rir": null,
+            "rpe": null,
+            "warmup": 0,
+            "range_of_motion": "full",
+            "notes": null,
+            "import_batch_id": null,
+            "set_uuid": "cc0b9a1d-90fd-5ced-b410-17d890fe2415",
+            "user_id": "local",
+            "revision": 2,
+            "catalog_id": "psa.ex.barbell_bench_press",
+            "definition_version": 1,
+            "catalog_mapping_status": "user_confirmed",
+            "session_exercise_id": "23e3f5bf-3831-512b-9f34-72a04f1b65ca",
+            "condition_json": "{\"comparability_status\":\"user_confirmed\",\"condition_key\":\"d608034925e4628ce083ce2811055d6b3e47b0b4f1dfa2ca4eb5a9e3ec84b3da\",\"definition_version\":1,\"equipment_instance_id\":\"synthetic-judgment-barbell\",\"equipment_type\":\"barbell\",\"exercise_id\":\"psa.ex.barbell_bench_press\",\"load_basis\":\"external_total_kg\",\"load_basis_confirmed\":true,\"measurement_mode\":\"repetitions\",\"missing_comparability_fields\":[],\"reference_protocol\":{\"effort_protocol\":\"self_reported_RIR\",\"protocol_id\":\"standard\",\"reference_policy_id\":\"first_work_set\",\"rest_protocol\":\"180s\",\"tempo\":\"controlled\",\"version\":\"1\"},\"repetition_semantics\":\"simultaneous\",\"rom_protocol\":\"full\",\"settings\":{\"bench_angle\":0,\"grip\":\"overhand\"},\"settings_confirmed\":true,\"side\":\"both\",\"user_id\":\"local\"}",
+            "condition_key": "d608034925e4628ce083ce2811055d6b3e47b0b4f1dfa2ca4eb5a9e3ec84b3da",
+            "comparability_status": "user_confirmed",
+            "planned_json": "{\"load_basis\":\"external_total_kg\",\"load_unit\":\"kg\",\"load_value\":65.0,\"reps_max\":12,\"reps_min\":8}",
+            "completion_state": "draft",
+            "set_type": "work",
+            "load_value": null,
+            "load_unit": null,
+            "load_basis": "external_total_kg",
+            "legacy_raw_value": null,
+            "body_mass_kg": null,
+            "added_load_kg": null,
+            "assistance_value": null,
+            "duration_s": null,
+            "distance_m": null,
+            "rir_qualifier": null,
+            "rpe_scale": null,
+            "stop_reason": null,
+            "repetition_semantics": "simultaneous",
+            "rest_actual_s": null,
+            "rest_derivation_json": null,
+            "rest_recorded_s": null,
+            "rest_recorded_method": null,
+            "ended_at": null,
+            "recorded_at": "2026-12-05T17:00:00+08:00",
+            "available_at": "2026-12-05T17:01:00+08:00",
+            "source_method": "manual",
+            "source_record_id": null,
+            "pain_flag": null,
+            "quality_note": null,
+            "quality_status": null,
+            "relation_kind": null,
+            "relation_group_id": null,
+            "parent_set_uuid": null,
+            "reference_set": null,
+            "reference_declared_at": null,
+            "reference_selection_json": null,
+            "deleted_at": null,
+            "condition": {
+              "comparability_status": "user_confirmed",
+              "condition_key": "d608034925e4628ce083ce2811055d6b3e47b0b4f1dfa2ca4eb5a9e3ec84b3da",
+              "definition_version": 1,
+              "equipment_instance_id": "synthetic-judgment-barbell",
+              "equipment_type": "barbell",
+              "exercise_id": "psa.ex.barbell_bench_press",
+              "load_basis": "external_total_kg",
+              "load_basis_confirmed": true,
+              "measurement_mode": "repetitions",
+              "missing_comparability_fields": [],
+              "reference_protocol": {
+                "effort_protocol": "self_reported_RIR",
+                "protocol_id": "standard",
+                "reference_policy_id": "first_work_set",
+                "rest_protocol": "180s",
+                "tempo": "controlled",
+                "version": "1"
+              },
+              "repetition_semantics": "simultaneous",
+              "rom_protocol": "full",
+              "settings": {
+                "bench_angle": 0,
+                "grip": "overhand"
+              },
+              "settings_confirmed": true,
+              "side": "both",
+              "user_id": "local"
+            },
+            "planned": {
+              "load_basis": "external_total_kg",
+              "load_unit": "kg",
+              "load_value": 65.0,
+              "reps_max": 12,
+              "reps_min": 8
+            },
+            "rest_derivation": null,
+            "reference_selection": null,
+            "reviewed_anatomy_snapshot": null
+          }
+        ]
+      },
+      {
+        "id": "7c8c8f37-8e68-5108-a109-aa01ce080b92",
+        "session_id": 5,
+        "user_id": "local",
+        "position": 1,
+        "catalog_id": "psa.ex.dumbbell_incline_press",
+        "definition_version": 1,
+        "condition_json": "{\"comparability_status\":\"user_confirmed\",\"condition_key\":\"5916730661ae84e3692b720daaf85dae56224d75848ebe5dda1fbd2358837303\",\"definition_version\":1,\"equipment_instance_id\":\"synthetic-judgment-dumbbell\",\"equipment_type\":\"dumbbell\",\"exercise_id\":\"psa.ex.dumbbell_incline_press\",\"load_basis\":\"per_dumbbell_kg\",\"load_basis_confirmed\":true,\"measurement_mode\":\"repetitions\",\"missing_comparability_fields\":[],\"reference_protocol\":{\"effort_protocol\":\"self_reported_RIR\",\"protocol_id\":\"standard\",\"reference_policy_id\":\"first_work_set\",\"rest_protocol\":\"180s\",\"tempo\":\"controlled\",\"version\":\"1\"},\"repetition_semantics\":\"simultaneous\",\"rom_protocol\":\"full\",\"settings\":{\"bench_angle\":30,\"grip\":\"neutral\"},\"settings_confirmed\":true,\"side\":\"both\",\"user_id\":\"local\"}",
+        "condition_key": "5916730661ae84e3692b720daaf85dae56224d75848ebe5dda1fbd2358837303",
+        "comparability_status": "user_confirmed",
+        "planned_json": "{\"muscle_target_ids\":[\"muscle.pectoralis_major\"],\"outcome_selections\":[{\"domain_evidence_status\":\"not_yet_supported\",\"domain_id\":\"local_muscular_endurance\",\"effective_from\":\"2026-10-01T00:00:00+08:00\",\"effective_to\":null,\"numeric_advice_scope\":null,\"registry_version\":\"outcome-domain-registry-1.0.0\",\"revision\":\"1\",\"target_source\":\"user_explicit\"}],\"sets\":[{\"load_basis\":\"per_dumbbell_kg\",\"load_unit\":\"kg\",\"load_value\":20.0,\"reps_max\":12,\"reps_min\":8}]}",
+        "replaced_from_exercise_id": null,
+        "replacement_reason": null,
+        "revision": 1,
+        "deleted_at": null,
+        "replaced_by_instance_id": null,
+        "definition_snapshot_json": "{\"active\":true,\"aliases_zh\":[\"哑铃上斜卧推\"],\"comparability_dimensions\":[\"exercise_definition_version\",\"equipment_instance_id\",\"load_basis\",\"laterality_and_rep_semantics\",\"rom_protocol\",\"mechanically_relevant_settings\",\"bench_angle\"],\"contraction_or_task_type\":\"dynamic\",\"custom\":false,\"default_load_basis\":\"per_dumbbell_kg\",\"definition_version\":1,\"display_regions\":[\"chest\"],\"e1rm_policy\":\"not_authorized_by_catalog; route through measurement eligibility contract\",\"equipment_type\":\"dumbbell\",\"exercise_id\":\"psa.ex.dumbbell_incline_press\",\"history_display_policy\":\"preserve raw records; compare only within reviewed or explicit user-confirmed measurement conditions\",\"laterality\":\"paired\",\"load_basis_must_be_user_confirmed\":true,\"load_fields\":[\"load_value\",\"load_unit\",\"load_basis\"],\"media\":[],\"movement_patterns\":[\"horizontal_push\"],\"muscle_participation_proposals\":[{\"muscle_id\":\"pectoralis_major\",\"proposed_role\":\"direct\",\"quantitative_use_allowed\":false,\"review_status\":\"unreviewed\",\"source_ids\":[]},{\"muscle_id\":\"triceps_brachii\",\"proposed_role\":\"indirect\",\"quantitative_use_allowed\":false,\"review_status\":\"unreviewed\",\"source_ids\":[]},{\"muscle_id\":\"anterior_deltoid\",\"proposed_role\":\"indirect\",\"quantitative_use_allowed\":false,\"review_status\":\"unreviewed\",\"source_ids\":[]}],\"name\":\"上斜哑铃卧推\",\"name_zh\":\"上斜哑铃卧推\",\"optional_actual_fields\":[\"rir\",\"rpe_with_scale\",\"stop_reason\",\"quality_note\",\"pain_flag\",\"actual_rest_s\"],\"owner_id\":\"public\",\"recording_mode\":\"repetitions\",\"required_actual_fields\":[\"reps\",\"completion_state\"],\"revision\":1,\"scientific_review\":{\"reviewed_at\":null,\"reviewer\":null,\"source_ids\":[],\"status\":\"unreviewed\"},\"technique_cues\":[]}",
+        "condition": {
+          "comparability_status": "user_confirmed",
+          "condition_key": "5916730661ae84e3692b720daaf85dae56224d75848ebe5dda1fbd2358837303",
+          "definition_version": 1,
+          "equipment_instance_id": "synthetic-judgment-dumbbell",
+          "equipment_type": "dumbbell",
+          "exercise_id": "psa.ex.dumbbell_incline_press",
+          "load_basis": "per_dumbbell_kg",
+          "load_basis_confirmed": true,
+          "measurement_mode": "repetitions",
+          "missing_comparability_fields": [],
+          "reference_protocol": {
+            "effort_protocol": "self_reported_RIR",
+            "protocol_id": "standard",
+            "reference_policy_id": "first_work_set",
+            "rest_protocol": "180s",
+            "tempo": "controlled",
+            "version": "1"
+          },
+          "repetition_semantics": "simultaneous",
+          "rom_protocol": "full",
+          "settings": {
+            "bench_angle": 30,
+            "grip": "neutral"
+          },
+          "settings_confirmed": true,
+          "side": "both",
+          "user_id": "local"
+        },
+        "planned": {
+          "muscle_target_ids": [
+            "muscle.pectoralis_major"
+          ],
+          "outcome_selections": [
+            {
+              "domain_evidence_status": "not_yet_supported",
+              "domain_id": "local_muscular_endurance",
+              "effective_from": "2026-10-01T00:00:00+08:00",
+              "effective_to": null,
+              "numeric_advice_scope": null,
+              "registry_version": "outcome-domain-registry-1.0.0",
+              "revision": "1",
+              "target_source": "user_explicit"
+            }
+          ],
+          "sets": [
+            {
+              "load_basis": "per_dumbbell_kg",
+              "load_unit": "kg",
+              "load_value": 20.0,
+              "reps_max": 12,
+              "reps_min": 8
+            }
+          ]
+        },
+        "definition_snapshot": {
+          "active": true,
+          "aliases_zh": [
+            "哑铃上斜卧推"
+          ],
+          "comparability_dimensions": [
+            "exercise_definition_version",
+            "equipment_instance_id",
+            "load_basis",
+            "laterality_and_rep_semantics",
+            "rom_protocol",
+            "mechanically_relevant_settings",
+            "bench_angle"
+          ],
+          "contraction_or_task_type": "dynamic",
+          "custom": false,
+          "default_load_basis": "per_dumbbell_kg",
+          "definition_version": 1,
+          "display_regions": [
+            "chest"
+          ],
+          "e1rm_policy": "not_authorized_by_catalog; route through measurement eligibility contract",
+          "equipment_type": "dumbbell",
+          "exercise_id": "psa.ex.dumbbell_incline_press",
+          "history_display_policy": "preserve raw records; compare only within reviewed or explicit user-confirmed measurement conditions",
+          "laterality": "paired",
+          "load_basis_must_be_user_confirmed": true,
+          "load_fields": [
+            "load_value",
+            "load_unit",
+            "load_basis"
+          ],
+          "media": [],
+          "movement_patterns": [
+            "horizontal_push"
+          ],
+          "muscle_participation_proposals": [
+            {
+              "muscle_id": "pectoralis_major",
+              "proposed_role": "direct",
+              "quantitative_use_allowed": false,
+              "review_status": "unreviewed",
+              "source_ids": []
+            },
+            {
+              "muscle_id": "triceps_brachii",
+              "proposed_role": "indirect",
+              "quantitative_use_allowed": false,
+              "review_status": "unreviewed",
+              "source_ids": []
+            },
+            {
+              "muscle_id": "anterior_deltoid",
+              "proposed_role": "indirect",
+              "quantitative_use_allowed": false,
+              "review_status": "unreviewed",
+              "source_ids": []
+            }
+          ],
+          "name": "上斜哑铃卧推",
+          "name_zh": "上斜哑铃卧推",
+          "optional_actual_fields": [
+            "rir",
+            "rpe_with_scale",
+            "stop_reason",
+            "quality_note",
+            "pain_flag",
+            "actual_rest_s"
+          ],
+          "owner_id": "public",
+          "recording_mode": "repetitions",
+          "required_actual_fields": [
+            "reps",
+            "completion_state"
+          ],
+          "revision": 1,
+          "scientific_review": {
+            "reviewed_at": null,
+            "reviewer": null,
+            "source_ids": [],
+            "status": "unreviewed"
+          },
+          "technique_cues": []
+        },
+        "reviewed_anatomy_snapshot": null,
+        "exercise": {
+          "active": true,
+          "aliases_zh": [
+            "哑铃上斜卧推"
+          ],
+          "comparability_dimensions": [
+            "exercise_definition_version",
+            "equipment_instance_id",
+            "load_basis",
+            "laterality_and_rep_semantics",
+            "rom_protocol",
+            "mechanically_relevant_settings",
+            "bench_angle"
+          ],
+          "contraction_or_task_type": "dynamic",
+          "custom": false,
+          "default_load_basis": "per_dumbbell_kg",
+          "definition_version": 1,
+          "display_regions": [
+            "chest"
+          ],
+          "e1rm_policy": "not_authorized_by_catalog; route through measurement eligibility contract",
+          "equipment_type": "dumbbell",
+          "exercise_id": "psa.ex.dumbbell_incline_press",
+          "history_display_policy": "preserve raw records; compare only within reviewed or explicit user-confirmed measurement conditions",
+          "laterality": "paired",
+          "load_basis_must_be_user_confirmed": true,
+          "load_fields": [
+            "load_value",
+            "load_unit",
+            "load_basis"
+          ],
+          "media": [],
+          "movement_patterns": [
+            "horizontal_push"
+          ],
+          "muscle_participation_proposals": [
+            {
+              "muscle_id": "pectoralis_major",
+              "proposed_role": "direct",
+              "quantitative_use_allowed": false,
+              "review_status": "unreviewed",
+              "source_ids": []
+            },
+            {
+              "muscle_id": "triceps_brachii",
+              "proposed_role": "indirect",
+              "quantitative_use_allowed": false,
+              "review_status": "unreviewed",
+              "source_ids": []
+            },
+            {
+              "muscle_id": "anterior_deltoid",
+              "proposed_role": "indirect",
+              "quantitative_use_allowed": false,
+              "review_status": "unreviewed",
+              "source_ids": []
+            }
+          ],
+          "name": "上斜哑铃卧推",
+          "name_zh": "上斜哑铃卧推",
+          "optional_actual_fields": [
+            "rir",
+            "rpe_with_scale",
+            "stop_reason",
+            "quality_note",
+            "pain_flag",
+            "actual_rest_s"
+          ],
+          "owner_id": "public",
+          "recording_mode": "repetitions",
+          "required_actual_fields": [
+            "reps",
+            "completion_state"
+          ],
+          "revision": 1,
+          "scientific_review": {
+            "reviewed_at": null,
+            "reviewer": null,
+            "source_ids": [],
+            "status": "unreviewed"
+          },
+          "technique_cues": []
+        },
+        "catalog_active": true,
+        "sets": [
+          {
+            "id": 14,
+            "fingerprint": "v13:3015880b-c5b4-5404-9fd9-5368f4eca7d6",
+            "session_id": 5,
+            "set_date": "2026-12-05",
+            "started_at": null,
+            "exercise_id": "psa.ex.dumbbell_incline_press",
+            "exercise_name": "上斜哑铃卧推",
+            "equipment": "dumbbell",
+            "variation": null,
+            "side": "both",
+            "set_number": 1,
+            "weight_kg": null,
+            "reps": null,
+            "rir": null,
+            "rpe": null,
+            "warmup": 0,
+            "range_of_motion": "full",
+            "notes": null,
+            "import_batch_id": null,
+            "set_uuid": "3015880b-c5b4-5404-9fd9-5368f4eca7d6",
+            "user_id": "local",
+            "revision": 1,
+            "catalog_id": "psa.ex.dumbbell_incline_press",
+            "definition_version": 1,
+            "catalog_mapping_status": "user_confirmed",
+            "session_exercise_id": "7c8c8f37-8e68-5108-a109-aa01ce080b92",
+            "condition_json": "{\"comparability_status\":\"user_confirmed\",\"condition_key\":\"5916730661ae84e3692b720daaf85dae56224d75848ebe5dda1fbd2358837303\",\"definition_version\":1,\"equipment_instance_id\":\"synthetic-judgment-dumbbell\",\"equipment_type\":\"dumbbell\",\"exercise_id\":\"psa.ex.dumbbell_incline_press\",\"load_basis\":\"per_dumbbell_kg\",\"load_basis_confirmed\":true,\"measurement_mode\":\"repetitions\",\"missing_comparability_fields\":[],\"reference_protocol\":{\"effort_protocol\":\"self_reported_RIR\",\"protocol_id\":\"standard\",\"reference_policy_id\":\"first_work_set\",\"rest_protocol\":\"180s\",\"tempo\":\"controlled\",\"version\":\"1\"},\"repetition_semantics\":\"simultaneous\",\"rom_protocol\":\"full\",\"settings\":{\"bench_angle\":30,\"grip\":\"neutral\"},\"settings_confirmed\":true,\"side\":\"both\",\"user_id\":\"local\"}",
+            "condition_key": "5916730661ae84e3692b720daaf85dae56224d75848ebe5dda1fbd2358837303",
+            "comparability_status": "user_confirmed",
+            "planned_json": "{\"load_basis\":\"per_dumbbell_kg\",\"load_unit\":\"kg\",\"load_value\":20.0,\"reps_max\":12,\"reps_min\":8}",
+            "completion_state": "draft",
+            "set_type": "work",
+            "load_value": null,
+            "load_unit": null,
+            "load_basis": "per_dumbbell_kg",
+            "legacy_raw_value": null,
+            "body_mass_kg": null,
+            "added_load_kg": null,
+            "assistance_value": null,
+            "duration_s": null,
+            "distance_m": null,
+            "rir_qualifier": null,
+            "rpe_scale": null,
+            "stop_reason": null,
+            "repetition_semantics": "simultaneous",
+            "rest_actual_s": null,
+            "rest_derivation_json": null,
+            "rest_recorded_s": null,
+            "rest_recorded_method": null,
+            "ended_at": null,
+            "recorded_at": "2026-12-05T17:00:00+08:00",
+            "available_at": "2026-12-05T17:00:00+08:00",
+            "source_method": "manual",
+            "source_record_id": null,
+            "pain_flag": null,
+            "quality_note": null,
+            "quality_status": null,
+            "relation_kind": null,
+            "relation_group_id": null,
+            "parent_set_uuid": null,
+            "reference_set": null,
+            "reference_declared_at": null,
+            "reference_selection_json": null,
+            "deleted_at": null,
+            "condition": {
+              "comparability_status": "user_confirmed",
+              "condition_key": "5916730661ae84e3692b720daaf85dae56224d75848ebe5dda1fbd2358837303",
+              "definition_version": 1,
+              "equipment_instance_id": "synthetic-judgment-dumbbell",
+              "equipment_type": "dumbbell",
+              "exercise_id": "psa.ex.dumbbell_incline_press",
+              "load_basis": "per_dumbbell_kg",
+              "load_basis_confirmed": true,
+              "measurement_mode": "repetitions",
+              "missing_comparability_fields": [],
+              "reference_protocol": {
+                "effort_protocol": "self_reported_RIR",
+                "protocol_id": "standard",
+                "reference_policy_id": "first_work_set",
+                "rest_protocol": "180s",
+                "tempo": "controlled",
+                "version": "1"
+              },
+              "repetition_semantics": "simultaneous",
+              "rom_protocol": "full",
+              "settings": {
+                "bench_angle": 30,
+                "grip": "neutral"
+              },
+              "settings_confirmed": true,
+              "side": "both",
+              "user_id": "local"
+            },
+            "planned": {
+              "load_basis": "per_dumbbell_kg",
+              "load_unit": "kg",
+              "load_value": 20.0,
+              "reps_max": 12,
+              "reps_min": 8
+            },
+            "rest_derivation": null,
+            "reference_selection": null,
+            "reviewed_anatomy_snapshot": null
+          }
+        ]
+      },
+      {
+        "id": "48ba2e10-e4da-56ef-975f-8ff23b080264",
+        "session_id": 5,
+        "user_id": "local",
+        "position": 2,
+        "catalog_id": "psa.ex.cable_chest_fly",
+        "definition_version": 1,
+        "condition_json": "{\"comparability_status\":\"user_confirmed\",\"condition_key\":\"a91aeb39505cbf5fc216cc8f9057edfd216efce46d1ac2f65cd06826c9acbf14\",\"definition_version\":1,\"equipment_instance_id\":\"synthetic-judgment-cables\",\"equipment_type\":\"cable\",\"exercise_id\":\"psa.ex.cable_chest_fly\",\"load_basis\":\"machine_setting\",\"load_basis_confirmed\":true,\"measurement_mode\":\"repetitions\",\"missing_comparability_fields\":[],\"reference_protocol\":{\"effort_protocol\":\"self_reported_RIR\",\"protocol_id\":\"standard\",\"reference_policy_id\":\"first_work_set\",\"rest_protocol\":\"180s\",\"tempo\":\"controlled\",\"version\":\"1\"},\"repetition_semantics\":\"simultaneous\",\"rom_protocol\":\"full\",\"settings\":{\"bench_angle\":0,\"grip\":\"neutral\"},\"settings_confirmed\":true,\"side\":\"both\",\"user_id\":\"local\"}",
+        "condition_key": "a91aeb39505cbf5fc216cc8f9057edfd216efce46d1ac2f65cd06826c9acbf14",
+        "comparability_status": "user_confirmed",
+        "planned_json": "{\"muscle_target_ids\":[\"muscle.pectoralis_major\"],\"outcome_selections\":[{\"domain_evidence_status\":\"not_yet_supported\",\"domain_id\":\"local_muscular_endurance\",\"effective_from\":\"2026-10-01T00:00:00+08:00\",\"effective_to\":null,\"numeric_advice_scope\":null,\"registry_version\":\"outcome-domain-registry-1.0.0\",\"revision\":\"1\",\"target_source\":\"user_explicit\"}],\"sets\":[{\"load_basis\":\"machine_setting\",\"load_unit\":\"level\",\"load_value\":4.0,\"reps_max\":12,\"reps_min\":8}]}",
+        "replaced_from_exercise_id": null,
+        "replacement_reason": null,
+        "revision": 1,
+        "deleted_at": null,
+        "replaced_by_instance_id": null,
+        "definition_snapshot_json": "{\"active\":true,\"aliases_zh\":[\"龙门架夹胸\"],\"comparability_dimensions\":[\"exercise_definition_version\",\"equipment_instance_id\",\"load_basis\",\"laterality_and_rep_semantics\",\"rom_protocol\",\"mechanically_relevant_settings\",\"pulley_configuration\",\"attachment\",\"cable_height\"],\"contraction_or_task_type\":\"dynamic\",\"custom\":false,\"default_load_basis\":\"machine_setting\",\"definition_version\":1,\"display_regions\":[\"chest\"],\"e1rm_policy\":\"not_authorized_by_catalog; route through measurement eligibility contract\",\"equipment_type\":\"cable\",\"exercise_id\":\"psa.ex.cable_chest_fly\",\"history_display_policy\":\"preserve raw records; compare only within reviewed or explicit user-confirmed measurement conditions\",\"laterality\":\"bilateral\",\"load_basis_must_be_user_confirmed\":true,\"load_fields\":[\"load_value\",\"load_unit\",\"load_basis\"],\"media\":[],\"movement_patterns\":[\"shoulder_adduction\"],\"muscle_participation_proposals\":[{\"muscle_id\":\"pectoralis_major\",\"proposed_role\":\"direct\",\"quantitative_use_allowed\":false,\"review_status\":\"unreviewed\",\"source_ids\":[]}],\"name\":\"绳索夹胸\",\"name_zh\":\"绳索夹胸\",\"optional_actual_fields\":[\"rir\",\"rpe_with_scale\",\"stop_reason\",\"quality_note\",\"pain_flag\",\"actual_rest_s\"],\"owner_id\":\"public\",\"recording_mode\":\"repetitions\",\"required_actual_fields\":[\"reps\",\"completion_state\"],\"revision\":1,\"scientific_review\":{\"reviewed_at\":null,\"reviewer\":null,\"source_ids\":[],\"status\":\"unreviewed\"},\"technique_cues\":[]}",
+        "condition": {
+          "comparability_status": "user_confirmed",
+          "condition_key": "a91aeb39505cbf5fc216cc8f9057edfd216efce46d1ac2f65cd06826c9acbf14",
+          "definition_version": 1,
+          "equipment_instance_id": "synthetic-judgment-cables",
+          "equipment_type": "cable",
+          "exercise_id": "psa.ex.cable_chest_fly",
+          "load_basis": "machine_setting",
+          "load_basis_confirmed": true,
+          "measurement_mode": "repetitions",
+          "missing_comparability_fields": [],
+          "reference_protocol": {
+            "effort_protocol": "self_reported_RIR",
+            "protocol_id": "standard",
+            "reference_policy_id": "first_work_set",
+            "rest_protocol": "180s",
+            "tempo": "controlled",
+            "version": "1"
+          },
+          "repetition_semantics": "simultaneous",
+          "rom_protocol": "full",
+          "settings": {
+            "bench_angle": 0,
+            "grip": "neutral"
+          },
+          "settings_confirmed": true,
+          "side": "both",
+          "user_id": "local"
+        },
+        "planned": {
+          "muscle_target_ids": [
+            "muscle.pectoralis_major"
+          ],
+          "outcome_selections": [
+            {
+              "domain_evidence_status": "not_yet_supported",
+              "domain_id": "local_muscular_endurance",
+              "effective_from": "2026-10-01T00:00:00+08:00",
+              "effective_to": null,
+              "numeric_advice_scope": null,
+              "registry_version": "outcome-domain-registry-1.0.0",
+              "revision": "1",
+              "target_source": "user_explicit"
+            }
+          ],
+          "sets": [
+            {
+              "load_basis": "machine_setting",
+              "load_unit": "level",
+              "load_value": 4.0,
+              "reps_max": 12,
+              "reps_min": 8
+            }
+          ]
+        },
+        "definition_snapshot": {
+          "active": true,
+          "aliases_zh": [
+            "龙门架夹胸"
+          ],
+          "comparability_dimensions": [
+            "exercise_definition_version",
+            "equipment_instance_id",
+            "load_basis",
+            "laterality_and_rep_semantics",
+            "rom_protocol",
+            "mechanically_relevant_settings",
+            "pulley_configuration",
+            "attachment",
+            "cable_height"
+          ],
+          "contraction_or_task_type": "dynamic",
+          "custom": false,
+          "default_load_basis": "machine_setting",
+          "definition_version": 1,
+          "display_regions": [
+            "chest"
+          ],
+          "e1rm_policy": "not_authorized_by_catalog; route through measurement eligibility contract",
+          "equipment_type": "cable",
+          "exercise_id": "psa.ex.cable_chest_fly",
+          "history_display_policy": "preserve raw records; compare only within reviewed or explicit user-confirmed measurement conditions",
+          "laterality": "bilateral",
+          "load_basis_must_be_user_confirmed": true,
+          "load_fields": [
+            "load_value",
+            "load_unit",
+            "load_basis"
+          ],
+          "media": [],
+          "movement_patterns": [
+            "shoulder_adduction"
+          ],
+          "muscle_participation_proposals": [
+            {
+              "muscle_id": "pectoralis_major",
+              "proposed_role": "direct",
+              "quantitative_use_allowed": false,
+              "review_status": "unreviewed",
+              "source_ids": []
+            }
+          ],
+          "name": "绳索夹胸",
+          "name_zh": "绳索夹胸",
+          "optional_actual_fields": [
+            "rir",
+            "rpe_with_scale",
+            "stop_reason",
+            "quality_note",
+            "pain_flag",
+            "actual_rest_s"
+          ],
+          "owner_id": "public",
+          "recording_mode": "repetitions",
+          "required_actual_fields": [
+            "reps",
+            "completion_state"
+          ],
+          "revision": 1,
+          "scientific_review": {
+            "reviewed_at": null,
+            "reviewer": null,
+            "source_ids": [],
+            "status": "unreviewed"
+          },
+          "technique_cues": []
+        },
+        "reviewed_anatomy_snapshot": null,
+        "exercise": {
+          "active": true,
+          "aliases_zh": [
+            "龙门架夹胸"
+          ],
+          "comparability_dimensions": [
+            "exercise_definition_version",
+            "equipment_instance_id",
+            "load_basis",
+            "laterality_and_rep_semantics",
+            "rom_protocol",
+            "mechanically_relevant_settings",
+            "pulley_configuration",
+            "attachment",
+            "cable_height"
+          ],
+          "contraction_or_task_type": "dynamic",
+          "custom": false,
+          "default_load_basis": "machine_setting",
+          "definition_version": 1,
+          "display_regions": [
+            "chest"
+          ],
+          "e1rm_policy": "not_authorized_by_catalog; route through measurement eligibility contract",
+          "equipment_type": "cable",
+          "exercise_id": "psa.ex.cable_chest_fly",
+          "history_display_policy": "preserve raw records; compare only within reviewed or explicit user-confirmed measurement conditions",
+          "laterality": "bilateral",
+          "load_basis_must_be_user_confirmed": true,
+          "load_fields": [
+            "load_value",
+            "load_unit",
+            "load_basis"
+          ],
+          "media": [],
+          "movement_patterns": [
+            "shoulder_adduction"
+          ],
+          "muscle_participation_proposals": [
+            {
+              "muscle_id": "pectoralis_major",
+              "proposed_role": "direct",
+              "quantitative_use_allowed": false,
+              "review_status": "unreviewed",
+              "source_ids": []
+            }
+          ],
+          "name": "绳索夹胸",
+          "name_zh": "绳索夹胸",
+          "optional_actual_fields": [
+            "rir",
+            "rpe_with_scale",
+            "stop_reason",
+            "quality_note",
+            "pain_flag",
+            "actual_rest_s"
+          ],
+          "owner_id": "public",
+          "recording_mode": "repetitions",
+          "required_actual_fields": [
+            "reps",
+            "completion_state"
+          ],
+          "revision": 1,
+          "scientific_review": {
+            "reviewed_at": null,
+            "reviewer": null,
+            "source_ids": [],
+            "status": "unreviewed"
+          },
+          "technique_cues": []
+        },
+        "catalog_active": true,
+        "sets": [
+          {
+            "id": 15,
+            "fingerprint": "v13:7c96e73b-4c01-54f7-8e30-c71086461066",
+            "session_id": 5,
+            "set_date": "2026-12-05",
+            "started_at": null,
+            "exercise_id": "psa.ex.cable_chest_fly",
+            "exercise_name": "绳索夹胸",
+            "equipment": "cable",
+            "variation": null,
+            "side": "both",
+            "set_number": 1,
+            "weight_kg": null,
+            "reps": null,
+            "rir": null,
+            "rpe": null,
+            "warmup": 0,
+            "range_of_motion": "full",
+            "notes": null,
+            "import_batch_id": null,
+            "set_uuid": "7c96e73b-4c01-54f7-8e30-c71086461066",
+            "user_id": "local",
+            "revision": 1,
+            "catalog_id": "psa.ex.cable_chest_fly",
+            "definition_version": 1,
+            "catalog_mapping_status": "user_confirmed",
+            "session_exercise_id": "48ba2e10-e4da-56ef-975f-8ff23b080264",
+            "condition_json": "{\"comparability_status\":\"user_confirmed\",\"condition_key\":\"a91aeb39505cbf5fc216cc8f9057edfd216efce46d1ac2f65cd06826c9acbf14\",\"definition_version\":1,\"equipment_instance_id\":\"synthetic-judgment-cables\",\"equipment_type\":\"cable\",\"exercise_id\":\"psa.ex.cable_chest_fly\",\"load_basis\":\"machine_setting\",\"load_basis_confirmed\":true,\"measurement_mode\":\"repetitions\",\"missing_comparability_fields\":[],\"reference_protocol\":{\"effort_protocol\":\"self_reported_RIR\",\"protocol_id\":\"standard\",\"reference_policy_id\":\"first_work_set\",\"rest_protocol\":\"180s\",\"tempo\":\"controlled\",\"version\":\"1\"},\"repetition_semantics\":\"simultaneous\",\"rom_protocol\":\"full\",\"settings\":{\"bench_angle\":0,\"grip\":\"neutral\"},\"settings_confirmed\":true,\"side\":\"both\",\"user_id\":\"local\"}",
+            "condition_key": "a91aeb39505cbf5fc216cc8f9057edfd216efce46d1ac2f65cd06826c9acbf14",
+            "comparability_status": "user_confirmed",
+            "planned_json": "{\"load_basis\":\"machine_setting\",\"load_unit\":\"level\",\"load_value\":4.0,\"reps_max\":12,\"reps_min\":8}",
+            "completion_state": "draft",
+            "set_type": "work",
+            "load_value": null,
+            "load_unit": null,
+            "load_basis": "machine_setting",
+            "legacy_raw_value": null,
+            "body_mass_kg": null,
+            "added_load_kg": null,
+            "assistance_value": null,
+            "duration_s": null,
+            "distance_m": null,
+            "rir_qualifier": null,
+            "rpe_scale": null,
+            "stop_reason": null,
+            "repetition_semantics": "simultaneous",
+            "rest_actual_s": null,
+            "rest_derivation_json": null,
+            "rest_recorded_s": null,
+            "rest_recorded_method": null,
+            "ended_at": null,
+            "recorded_at": "2026-12-05T17:00:00+08:00",
+            "available_at": "2026-12-05T17:00:00+08:00",
+            "source_method": "manual",
+            "source_record_id": null,
+            "pain_flag": null,
+            "quality_note": null,
+            "quality_status": null,
+            "relation_kind": null,
+            "relation_group_id": null,
+            "parent_set_uuid": null,
+            "reference_set": null,
+            "reference_declared_at": null,
+            "reference_selection_json": null,
+            "deleted_at": null,
+            "condition": {
+              "comparability_status": "user_confirmed",
+              "condition_key": "a91aeb39505cbf5fc216cc8f9057edfd216efce46d1ac2f65cd06826c9acbf14",
+              "definition_version": 1,
+              "equipment_instance_id": "synthetic-judgment-cables",
+              "equipment_type": "cable",
+              "exercise_id": "psa.ex.cable_chest_fly",
+              "load_basis": "machine_setting",
+              "load_basis_confirmed": true,
+              "measurement_mode": "repetitions",
+              "missing_comparability_fields": [],
+              "reference_protocol": {
+                "effort_protocol": "self_reported_RIR",
+                "protocol_id": "standard",
+                "reference_policy_id": "first_work_set",
+                "rest_protocol": "180s",
+                "tempo": "controlled",
+                "version": "1"
+              },
+              "repetition_semantics": "simultaneous",
+              "rom_protocol": "full",
+              "settings": {
+                "bench_angle": 0,
+                "grip": "neutral"
+              },
+              "settings_confirmed": true,
+              "side": "both",
+              "user_id": "local"
+            },
+            "planned": {
+              "load_basis": "machine_setting",
+              "load_unit": "level",
+              "load_value": 4.0,
+              "reps_max": 12,
+              "reps_min": 8
+            },
+            "rest_derivation": null,
+            "reference_selection": null,
+            "reviewed_anatomy_snapshot": null
+          }
+        ]
+      }
+    ],
+    "sets": [
+      {
+        "id": 13,
+        "fingerprint": "v13:cc0b9a1d-90fd-5ced-b410-17d890fe2415",
+        "session_id": 5,
+        "set_date": "2026-12-05",
+        "started_at": null,
+        "exercise_id": "psa.ex.barbell_bench_press",
+        "exercise_name": "杠铃平板卧推",
+        "equipment": "barbell",
+        "variation": null,
+        "side": "both",
+        "set_number": 1,
+        "weight_kg": null,
+        "reps": null,
+        "rir": null,
+        "rpe": null,
+        "warmup": 0,
+        "range_of_motion": "full",
+        "notes": null,
+        "import_batch_id": null,
+        "set_uuid": "cc0b9a1d-90fd-5ced-b410-17d890fe2415",
+        "user_id": "local",
+        "revision": 2,
+        "catalog_id": "psa.ex.barbell_bench_press",
+        "definition_version": 1,
+        "catalog_mapping_status": "user_confirmed",
+        "session_exercise_id": "23e3f5bf-3831-512b-9f34-72a04f1b65ca",
+        "condition_json": "{\"comparability_status\":\"user_confirmed\",\"condition_key\":\"d608034925e4628ce083ce2811055d6b3e47b0b4f1dfa2ca4eb5a9e3ec84b3da\",\"definition_version\":1,\"equipment_instance_id\":\"synthetic-judgment-barbell\",\"equipment_type\":\"barbell\",\"exercise_id\":\"psa.ex.barbell_bench_press\",\"load_basis\":\"external_total_kg\",\"load_basis_confirmed\":true,\"measurement_mode\":\"repetitions\",\"missing_comparability_fields\":[],\"reference_protocol\":{\"effort_protocol\":\"self_reported_RIR\",\"protocol_id\":\"standard\",\"reference_policy_id\":\"first_work_set\",\"rest_protocol\":\"180s\",\"tempo\":\"controlled\",\"version\":\"1\"},\"repetition_semantics\":\"simultaneous\",\"rom_protocol\":\"full\",\"settings\":{\"bench_angle\":0,\"grip\":\"overhand\"},\"settings_confirmed\":true,\"side\":\"both\",\"user_id\":\"local\"}",
+        "condition_key": "d608034925e4628ce083ce2811055d6b3e47b0b4f1dfa2ca4eb5a9e3ec84b3da",
+        "comparability_status": "user_confirmed",
+        "planned_json": "{\"load_basis\":\"external_total_kg\",\"load_unit\":\"kg\",\"load_value\":65.0,\"reps_max\":12,\"reps_min\":8}",
+        "completion_state": "draft",
+        "set_type": "work",
+        "load_value": null,
+        "load_unit": null,
+        "load_basis": "external_total_kg",
+        "legacy_raw_value": null,
+        "body_mass_kg": null,
+        "added_load_kg": null,
+        "assistance_value": null,
+        "duration_s": null,
+        "distance_m": null,
+        "rir_qualifier": null,
+        "rpe_scale": null,
+        "stop_reason": null,
+        "repetition_semantics": "simultaneous",
+        "rest_actual_s": null,
+        "rest_derivation_json": null,
+        "rest_recorded_s": null,
+        "rest_recorded_method": null,
+        "ended_at": null,
+        "recorded_at": "2026-12-05T17:00:00+08:00",
+        "available_at": "2026-12-05T17:01:00+08:00",
+        "source_method": "manual",
+        "source_record_id": null,
+        "pain_flag": null,
+        "quality_note": null,
+        "quality_status": null,
+        "relation_kind": null,
+        "relation_group_id": null,
+        "parent_set_uuid": null,
+        "reference_set": null,
+        "reference_declared_at": null,
+        "reference_selection_json": null,
+        "deleted_at": null,
+        "condition": {
+          "comparability_status": "user_confirmed",
+          "condition_key": "d608034925e4628ce083ce2811055d6b3e47b0b4f1dfa2ca4eb5a9e3ec84b3da",
+          "definition_version": 1,
+          "equipment_instance_id": "synthetic-judgment-barbell",
+          "equipment_type": "barbell",
+          "exercise_id": "psa.ex.barbell_bench_press",
+          "load_basis": "external_total_kg",
+          "load_basis_confirmed": true,
+          "measurement_mode": "repetitions",
+          "missing_comparability_fields": [],
+          "reference_protocol": {
+            "effort_protocol": "self_reported_RIR",
+            "protocol_id": "standard",
+            "reference_policy_id": "first_work_set",
+            "rest_protocol": "180s",
+            "tempo": "controlled",
+            "version": "1"
+          },
+          "repetition_semantics": "simultaneous",
+          "rom_protocol": "full",
+          "settings": {
+            "bench_angle": 0,
+            "grip": "overhand"
+          },
+          "settings_confirmed": true,
+          "side": "both",
+          "user_id": "local"
+        },
+        "planned": {
+          "load_basis": "external_total_kg",
+          "load_unit": "kg",
+          "load_value": 65.0,
+          "reps_max": 12,
+          "reps_min": 8
+        },
+        "rest_derivation": null,
+        "reference_selection": null,
+        "reviewed_anatomy_snapshot": null
+      },
+      {
+        "id": 14,
+        "fingerprint": "v13:3015880b-c5b4-5404-9fd9-5368f4eca7d6",
+        "session_id": 5,
+        "set_date": "2026-12-05",
+        "started_at": null,
+        "exercise_id": "psa.ex.dumbbell_incline_press",
+        "exercise_name": "上斜哑铃卧推",
+        "equipment": "dumbbell",
+        "variation": null,
+        "side": "both",
+        "set_number": 1,
+        "weight_kg": null,
+        "reps": null,
+        "rir": null,
+        "rpe": null,
+        "warmup": 0,
+        "range_of_motion": "full",
+        "notes": null,
+        "import_batch_id": null,
+        "set_uuid": "3015880b-c5b4-5404-9fd9-5368f4eca7d6",
+        "user_id": "local",
+        "revision": 1,
+        "catalog_id": "psa.ex.dumbbell_incline_press",
+        "definition_version": 1,
+        "catalog_mapping_status": "user_confirmed",
+        "session_exercise_id": "7c8c8f37-8e68-5108-a109-aa01ce080b92",
+        "condition_json": "{\"comparability_status\":\"user_confirmed\",\"condition_key\":\"5916730661ae84e3692b720daaf85dae56224d75848ebe5dda1fbd2358837303\",\"definition_version\":1,\"equipment_instance_id\":\"synthetic-judgment-dumbbell\",\"equipment_type\":\"dumbbell\",\"exercise_id\":\"psa.ex.dumbbell_incline_press\",\"load_basis\":\"per_dumbbell_kg\",\"load_basis_confirmed\":true,\"measurement_mode\":\"repetitions\",\"missing_comparability_fields\":[],\"reference_protocol\":{\"effort_protocol\":\"self_reported_RIR\",\"protocol_id\":\"standard\",\"reference_policy_id\":\"first_work_set\",\"rest_protocol\":\"180s\",\"tempo\":\"controlled\",\"version\":\"1\"},\"repetition_semantics\":\"simultaneous\",\"rom_protocol\":\"full\",\"settings\":{\"bench_angle\":30,\"grip\":\"neutral\"},\"settings_confirmed\":true,\"side\":\"both\",\"user_id\":\"local\"}",
+        "condition_key": "5916730661ae84e3692b720daaf85dae56224d75848ebe5dda1fbd2358837303",
+        "comparability_status": "user_confirmed",
+        "planned_json": "{\"load_basis\":\"per_dumbbell_kg\",\"load_unit\":\"kg\",\"load_value\":20.0,\"reps_max\":12,\"reps_min\":8}",
+        "completion_state": "draft",
+        "set_type": "work",
+        "load_value": null,
+        "load_unit": null,
+        "load_basis": "per_dumbbell_kg",
+        "legacy_raw_value": null,
+        "body_mass_kg": null,
+        "added_load_kg": null,
+        "assistance_value": null,
+        "duration_s": null,
+        "distance_m": null,
+        "rir_qualifier": null,
+        "rpe_scale": null,
+        "stop_reason": null,
+        "repetition_semantics": "simultaneous",
+        "rest_actual_s": null,
+        "rest_derivation_json": null,
+        "rest_recorded_s": null,
+        "rest_recorded_method": null,
+        "ended_at": null,
+        "recorded_at": "2026-12-05T17:00:00+08:00",
+        "available_at": "2026-12-05T17:00:00+08:00",
+        "source_method": "manual",
+        "source_record_id": null,
+        "pain_flag": null,
+        "quality_note": null,
+        "quality_status": null,
+        "relation_kind": null,
+        "relation_group_id": null,
+        "parent_set_uuid": null,
+        "reference_set": null,
+        "reference_declared_at": null,
+        "reference_selection_json": null,
+        "deleted_at": null,
+        "condition": {
+          "comparability_status": "user_confirmed",
+          "condition_key": "5916730661ae84e3692b720daaf85dae56224d75848ebe5dda1fbd2358837303",
+          "definition_version": 1,
+          "equipment_instance_id": "synthetic-judgment-dumbbell",
+          "equipment_type": "dumbbell",
+          "exercise_id": "psa.ex.dumbbell_incline_press",
+          "load_basis": "per_dumbbell_kg",
+          "load_basis_confirmed": true,
+          "measurement_mode": "repetitions",
+          "missing_comparability_fields": [],
+          "reference_protocol": {
+            "effort_protocol": "self_reported_RIR",
+            "protocol_id": "standard",
+            "reference_policy_id": "first_work_set",
+            "rest_protocol": "180s",
+            "tempo": "controlled",
+            "version": "1"
+          },
+          "repetition_semantics": "simultaneous",
+          "rom_protocol": "full",
+          "settings": {
+            "bench_angle": 30,
+            "grip": "neutral"
+          },
+          "settings_confirmed": true,
+          "side": "both",
+          "user_id": "local"
+        },
+        "planned": {
+          "load_basis": "per_dumbbell_kg",
+          "load_unit": "kg",
+          "load_value": 20.0,
+          "reps_max": 12,
+          "reps_min": 8
+        },
+        "rest_derivation": null,
+        "reference_selection": null,
+        "reviewed_anatomy_snapshot": null
+      },
+      {
+        "id": 15,
+        "fingerprint": "v13:7c96e73b-4c01-54f7-8e30-c71086461066",
+        "session_id": 5,
+        "set_date": "2026-12-05",
+        "started_at": null,
+        "exercise_id": "psa.ex.cable_chest_fly",
+        "exercise_name": "绳索夹胸",
+        "equipment": "cable",
+        "variation": null,
+        "side": "both",
+        "set_number": 1,
+        "weight_kg": null,
+        "reps": null,
+        "rir": null,
+        "rpe": null,
+        "warmup": 0,
+        "range_of_motion": "full",
+        "notes": null,
+        "import_batch_id": null,
+        "set_uuid": "7c96e73b-4c01-54f7-8e30-c71086461066",
+        "user_id": "local",
+        "revision": 1,
+        "catalog_id": "psa.ex.cable_chest_fly",
+        "definition_version": 1,
+        "catalog_mapping_status": "user_confirmed",
+        "session_exercise_id": "48ba2e10-e4da-56ef-975f-8ff23b080264",
+        "condition_json": "{\"comparability_status\":\"user_confirmed\",\"condition_key\":\"a91aeb39505cbf5fc216cc8f9057edfd216efce46d1ac2f65cd06826c9acbf14\",\"definition_version\":1,\"equipment_instance_id\":\"synthetic-judgment-cables\",\"equipment_type\":\"cable\",\"exercise_id\":\"psa.ex.cable_chest_fly\",\"load_basis\":\"machine_setting\",\"load_basis_confirmed\":true,\"measurement_mode\":\"repetitions\",\"missing_comparability_fields\":[],\"reference_protocol\":{\"effort_protocol\":\"self_reported_RIR\",\"protocol_id\":\"standard\",\"reference_policy_id\":\"first_work_set\",\"rest_protocol\":\"180s\",\"tempo\":\"controlled\",\"version\":\"1\"},\"repetition_semantics\":\"simultaneous\",\"rom_protocol\":\"full\",\"settings\":{\"bench_angle\":0,\"grip\":\"neutral\"},\"settings_confirmed\":true,\"side\":\"both\",\"user_id\":\"local\"}",
+        "condition_key": "a91aeb39505cbf5fc216cc8f9057edfd216efce46d1ac2f65cd06826c9acbf14",
+        "comparability_status": "user_confirmed",
+        "planned_json": "{\"load_basis\":\"machine_setting\",\"load_unit\":\"level\",\"load_value\":4.0,\"reps_max\":12,\"reps_min\":8}",
+        "completion_state": "draft",
+        "set_type": "work",
+        "load_value": null,
+        "load_unit": null,
+        "load_basis": "machine_setting",
+        "legacy_raw_value": null,
+        "body_mass_kg": null,
+        "added_load_kg": null,
+        "assistance_value": null,
+        "duration_s": null,
+        "distance_m": null,
+        "rir_qualifier": null,
+        "rpe_scale": null,
+        "stop_reason": null,
+        "repetition_semantics": "simultaneous",
+        "rest_actual_s": null,
+        "rest_derivation_json": null,
+        "rest_recorded_s": null,
+        "rest_recorded_method": null,
+        "ended_at": null,
+        "recorded_at": "2026-12-05T17:00:00+08:00",
+        "available_at": "2026-12-05T17:00:00+08:00",
+        "source_method": "manual",
+        "source_record_id": null,
+        "pain_flag": null,
+        "quality_note": null,
+        "quality_status": null,
+        "relation_kind": null,
+        "relation_group_id": null,
+        "parent_set_uuid": null,
+        "reference_set": null,
+        "reference_declared_at": null,
+        "reference_selection_json": null,
+        "deleted_at": null,
+        "condition": {
+          "comparability_status": "user_confirmed",
+          "condition_key": "a91aeb39505cbf5fc216cc8f9057edfd216efce46d1ac2f65cd06826c9acbf14",
+          "definition_version": 1,
+          "equipment_instance_id": "synthetic-judgment-cables",
+          "equipment_type": "cable",
+          "exercise_id": "psa.ex.cable_chest_fly",
+          "load_basis": "machine_setting",
+          "load_basis_confirmed": true,
+          "measurement_mode": "repetitions",
+          "missing_comparability_fields": [],
+          "reference_protocol": {
+            "effort_protocol": "self_reported_RIR",
+            "protocol_id": "standard",
+            "reference_policy_id": "first_work_set",
+            "rest_protocol": "180s",
+            "tempo": "controlled",
+            "version": "1"
+          },
+          "repetition_semantics": "simultaneous",
+          "rom_protocol": "full",
+          "settings": {
+            "bench_angle": 0,
+            "grip": "neutral"
+          },
+          "settings_confirmed": true,
+          "side": "both",
+          "user_id": "local"
+        },
+        "planned": {
+          "load_basis": "machine_setting",
+          "load_unit": "level",
+          "load_value": 4.0,
+          "reps_max": 12,
+          "reps_min": 8
+        },
+        "rest_derivation": null,
+        "reference_selection": null,
+        "reviewed_anatomy_snapshot": null
+      }
+    ],
+    "completed_sets": 0,
+    "rest_timer": null
+  },
+  "writes": [
+    [
+      65,
+      11
+    ],
+    [
+      20,
+      10
+    ]
+  ],
+  "rir": 2,
+  "fly": "untouched",
+  "next_cutoff": "2026-12-06T23:59:59+08:00"
+}

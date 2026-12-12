@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>HealthZIP · 从上周看到下一组</title>
+<style>
+*{box-sizing:border-box} body{margin:0 auto;max-width:1200px;background:#f1f4f2;color:#192a31;
+ font:16px/1.6 system-ui,sans-serif;padding:clamp(12px,3vw,36px)}
+header{border-bottom:1px solid #c1cece;margin-bottom:1rem}
+small{color:#48616a;letter-spacing:.06em}h1{margin:.2rem 0 .3rem;font-size:clamp(24px,4vw,36px)}
+h2{font-size:18px;margin:.2rem 0 .7rem}
+p{margin:0 0 1rem}a{color:#005e66;text-underline-offset:3px}a:hover{color:#b33917}
+.controls,main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.2rem}
+select{display:block;width:100%;max-width:100%;min-height:46px;padding:8px;background:white;color:#18383e;font:inherit;
+ border:1px solid #648287;border-radius:8px;margin-top:4px}
+#hint{margin:1rem 0;padding:.7rem 1rem;border-left:4px solid #068179;background:#dcece8}
+article{background:white;border:1px solid #dae1e2;padding:clamp(10px,2vw,18px);border-radius:12px}
+article+article{border-top:3px solid #0c897f}
+img{display:block;max-width:100%;margin:auto}
+nav{display:flex;gap:.4rem 1rem;flex-wrap:wrap;margin:.7rem 0}
+nav a{padding:4px 0}
+footer{padding-top:1rem}
+@media(max-width:750px){.controls,main{grid-template-columns:minmax(0,1fr);gap:.7rem}}
+</style>
+<header>
+<small>HealthZIP / 4.19 → 4.20 · 离线核查</small>
+<h1>从上周看到下一组</h1>
+<p>选择一场合成训练和一个操作，比较同一输入的工作台实拍。点图可查看原尺寸。</p>
+</header>
+<div class="controls">
+<label>合成训练<select id="case"></select></label>
+<label>截图与操作<select id="step"></select></label>
+</div>
+<p id="hint" aria-live="polite"></p>
+<main id="pair"></main>
+<footer>
+<p>每个版本都在独立的临时库中生成，以组号、动作实例、组标识和修订核对。宽度和字号属于同一场景的重复查看。手机宽度为浏览器模拟。</p>
+<nav><a href="README.md">阅读记录与复现说明</a><a href="verify.py">离线核验程序</a><a href="checks/verification.log">核验结果</a></nav>
+</footer>
+<script>
+'use strict';
+const cases = {
+ dropTrue:['平板改为 65 kg，上斜待观察','先核对新负荷。查看原组应指向上斜，记录入口仍指向平板。只存平板后，再查上斜是否仍待观察。'],
+ drop_original:['平板维持 60 kg，上斜待观察','对照计划没换重时的查看和记录入口。两者对应不同动作。'],
+ bench_lower:['计划 10–12 次，下限高 2 次','最近三次都是 8 次。先读今天的下限差，再从原组核对这三次。'],
+ bench_ok:['计划 7–9 次，近期在范围内','和上一例只差今天的范围。无需按较高的目标解释上次实绩。'],
+ triple:['三组平板 · 手机保存','首组从 10 次到 12 次。后两组各从 7 次到 6 次和 5 次。保存第 1 组后，核对下一份周报是否保留后两组。'],
+ 'triple-desktop':['三组平板 · 桌面保存','重复三组平板的操作，周报、点击和保存使用 1440 × 900 视口。'],
+ draft:['已有草稿 · 上斜第 1 组','第 3 项输入 11 次后重开。查看草稿焦点，再点原顺序返回平板，核对数据库未变。'],
+ manual:['明确手选 · 上斜第 1 组','手动切到第 3 项后，查看当前记录位置和原顺序。'],
+ pain:['有相关不适','先读不适限制。检查状态入口的顺序，查看实绩不会写入本场。'],
+ fatigue:['自评疲劳','先读疲劳提示。只验证导航和只读边界，不填写实绩。']
+};
+const loops=['dropTrue','drop_original','triple','triple-desktop'];
+const common=[
+ ['review-390','训前 · 390 × 844'],['review-1440','训前 · 1440 × 900'],
+ ['review-320','训前 · 320 × 844'],['review-390-150','训前 · 390 宽字号 150%'],
+ ['controls','首卡 · 滚到操作区']
+];
+const scenario=document.querySelector('#case'), step=document.querySelector('#step'), pair=document.querySelector('#pair');
+function options(select, values, current) {
+ select.replaceChildren(...values.map(([v,label])=>new Option(label,v)));
+ if (values.some(([v])=>v===current)) select.value=current;
+}
+function node(tag,text) {
+ const n=document.createElement(tag); n.textContent=text; return n;
+}
+function link(path,label) {
+ const a=node('a',label); a.href=path; return a;
+}
+function render() {
+ const [who,...parts]=location.hash.slice(1).split("/"), requested=parts.join("/");
+ options(scenario,Object.entries(cases).map(([id,v])=>[id,v[0]]),who);
+ const id=scenario.value, save=loops.includes(id), alternate=['draft','manual'].includes(id);
+ const stages=common.slice();
+ if(save) stages.unshift(['prior/entry','上周 · 生成前'],['prior/generated','上周 · 生成周报'],['prior/history','上周 · 历史重开']);
+ if(id==='dropTrue') stages.push(['plan','核对本场安排']);
+ stages.push(['history','查看最近实绩与修订'],['record','点击记录 · 输入位置']);
+ if(alternate) stages.push(['record-plan','点击原顺序 · 平板第 1 组']);
+ if(save||id.startsWith('bench')) stages.push(['record-320','记录位置 · 320 宽'],['record-390-150','记录位置 · 字号 150%']);
+ if(save) stages.push(['handoff-entry','实填前 · 第 1 组'],['saved','实填后 · 首组锁定'],['locked-next','下一组 · 不填写'],['finished','结束本次训练'],['next/entry','下周 · 生成前'],['next/generated','下周 · 生成周报'],['next/history','下周 · 历史重开']);
+ options(step,stages,stages.some(([v])=>v===requested)?requested:'review-390');
+ document.querySelector('#hint').textContent=cases[id][1];
+ pair.replaceChildren();
+ for(const [side,title] of [['before','4.19 · 修复前'],['after','4.20 · 修复后']]) {
+   const base=side+'/'+id+'/', url=base+step.value+'.png';
+   const a=node('article',''), full=link(url,''), img=new Image();
+   img.src=url; img.alt=title+' / '+cases[id][0]+' / '+step.selectedOptions[0].text;
+   full.append(img); a.append(node('h2',title),full);
+   const proof=node('nav','');
+   const items=[['inputs.json','输入'],['review.txt','首卡文字'],['history.txt','原组文字'],['signed.json','训前摘要'],['issue.json.gz','签发原件'],['geometry.json','页面尺寸'],['receipt.json','点击与数据库']];
+   if(save) items.push(['prior/report.md','上周报告'],['prior/signature.json','上周签发'],['prior/after-save.md','保存后重下旧报'],['recorded.json','保存实绩'],['next/report.md','下周报告'],['next/signature.json','下周签发']);
+   for(const [file,label] of items) proof.append(link(base+file,label));
+   if(side==='before' && (id.startsWith('drop')||id.startsWith('bench'))) proof.append(link('checks/replay-'+id+'.txt','回放包原文'));
+   a.append(proof); pair.append(a);
+ }
+}
+scenario.onchange=()=>{location.hash=scenario.value+'/'+step.value};
+step.onchange=()=>{location.hash=scenario.value+'/'+step.value};
+window.addEventListener('hashchange',render);
+render();
+</script>
+</html>

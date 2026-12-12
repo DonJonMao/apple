@@ -1,0 +1,18 @@
+..F...F...................................................               [100%]
+=================================== FAILURES ===================================
+____ test_current_target_is_bound_to_the_working_set[bounds2-above-terms2] _____
+$HOME/apple/tests/integration/test_training_decision_420.py:117: in test_current_target_is_bound_to_the_working_set
+    assert all(t in line for t in ("60 kg", "第 1 组", "今天", "8 次", *terms)), line
+E   AssertionError: 胸大肌｜3 项动作末两次都持平近 30 天，杠铃平板卧推 合计外重 60 kg，第 1 组 8→8→8 次。上斜哑铃卧推 每只 20 kg，第 1 组 11→11→11 次。绳索夹胸 第 4 档，第 1 组 11→11→11 次。杠铃平板卧推，热身正常且状态未变时，第 1 组今天计划 4–6 次，上次 8 次，超出上限 2 次。先核对本场范围，不自行加量。只核对计划中已有的进阶条件，不据此增加目标。
+E   assert False
+E    +  where False = all(<generator object test_current_target_is_bound_to_the_working_set.<locals>.<genexpr> at 0xffff80e40900>)
+____ test_current_target_is_bound_to_the_working_set[bounds6-above-terms6] _____
+$HOME/apple/tests/integration/test_training_decision_420.py:117: in test_current_target_is_bound_to_the_working_set
+    assert all(t in line for t in ("60 kg", "第 1 组", "今天", "8 次", *terms)), line
+E   AssertionError: 胸大肌｜3 项动作末两次都持平近 30 天，杠铃平板卧推 合计外重 60 kg，第 1 组 8→8→8 次。上斜哑铃卧推 每只 20 kg，第 1 组 11→11→11 次。绳索夹胸 第 4 档，第 1 组 11→11→11 次。杠铃平板卧推，热身正常且状态未变时，第 1 组今天计划上限 7 次，上次 8 次，超出上限 1 次。先核对本场范围，不自行加量。只核对计划中已有的进阶条件，不据此增加目标。
+E   assert False
+E    +  where False = all(<generator object test_current_target_is_bound_to_the_working_set.<locals>.<genexpr> at 0xffff841f4d60>)
+=========================== short test summary info ============================
+FAILED tests/integration/test_training_decision_420.py::test_current_target_is_bound_to_the_working_set[bounds2-above-terms2]
+FAILED tests/integration/test_training_decision_420.py::test_current_target_is_bound_to_the_working_set[bounds6-above-terms6]
+2 failed, 56 passed in 39.63s

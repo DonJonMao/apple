@@ -128,7 +128,11 @@ def test_week_month_deduplication_and_repeat_refresh(tmp_path, monkeypatch):
         data = scenario(repo, "both")
         initial = data["review"]["today_reading"]
         assert initial["source_question_ids"] == [data["reports"][-1]["report_id"]]
-        assert initial["followup"].count("10→8") == 1
+        # The same numeric pair also occurs earlier in the third set.
+        assert initial["followup"].count("待观察") == 1
+        for position, series in enumerate(("12→10→8", "11→9→7", "10→8→6"), 1):
+            assert initial["followup"].count(f"第 {position} 组 {series} 次") == 1
+            assert initial["followup"].count(f"第 {position} 组") == 1
         assert initial == sign(repo, data["session"], "2026-12-05T17:11:00+08:00", "refresh")["today_reading"]
 
 
@@ -137,7 +141,8 @@ def test_sleep_is_context_with_its_own_coverage_and_units(run):
     baseline = short["body"]["review_baselines"]["main_sleep"]
     text = short["today_reading"].get("body", "")
     assert baseline["value"] == 225 and baseline["baseline_daily_n"] == 3
-    assert all(s in text for s in ("07:00", "3 小时 45 分", "3 晚", "7 小时 30 分", "自评", "完整", "热身"))
+    assert all(s in text for s in ("07:00", "3 小时 45 分", "3 晚", "7 小时 30 分", "自评", "热身"))
+    assert baseline["episode_complete"] is True and "完整" not in text
     for name in ("sleep480", "sleep_missing", "sleep_late", "sleep_other", "sleep_unknown"):
         other = run(name)["today_reading"]
         assert other["headline"] == short["today_reading"]["headline"]

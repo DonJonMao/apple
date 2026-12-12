@@ -1,0 +1,16 @@
+......FF...                                                              [100%]
+=================================== FAILURES ===================================
+_______ test_earlier_load_is_not_a_reference_for_the_flat_tail[report0] ________
+$HOME/apple/tests/integration/test_training_decision_420.py:350: in test_earlier_load_is_not_a_reference_for_the_flat_tail
+    assert "6→6" in visible(today)
+E   AssertionError: assert '6→6' in '胸大肌｜杠铃平板卧推条件有变，按原组分别看，上斜哑铃卧推持平，绳索夹胸持平近 30 天，杠铃平板卧推 第 1 组 合计外重 55 kg 12 次、合计外重 60 kg 6 次、合计外重 60 kg 6 次，只对照相邻同条件原组。上斜哑铃卧推 每只 20 kg，第 1 组 8→8→8 次。绳索夹胸 第 4 档，第 1 组 8→8→8 次。杠铃平板卧推，热身正常且状态未变时，暂无表现证据支持调整，按计划常规记录即可。若负荷、努力程度或任务改变，按新条件另比。'
+E    +  where '胸大肌｜杠铃平板卧推条件有变，按原组分别看，上斜哑铃卧推持平，绳索夹胸持平近 30 天，杠铃平板卧推 第 1 组 合计外重 55 kg 12 次、合计外重 60 kg 6 次、合计外重 60 kg 6 次，只对照相邻同条件原组。上斜哑铃卧推 每只 20 kg，第 1 组 8→8→8 次。绳索夹胸 第 4 档，第 1 组 8→8→8 次。杠铃平板卧推，热身正常且状态未变时，暂无表现证据支持调整，按计划常规记录即可。若负荷、努力程度或任务改变，按新条件另比。' = visible({'version': 'pretraining-reading-3', 'headline': '胸大肌｜杠铃平板卧推条件有变，按原组分别看，上斜哑铃卧推持平，绳索夹胸持平', 'brief': '近 30 天，杠铃平板卧推 第 1 ...合计外重 60 kg 6 次、合计外重 60 kg 6 次，只对照相邻同条件原组。上斜哑铃卧推 每只 20 kg，第 1 组 8→8→8 次。绳索夹胸 第 4 档，第 1 组 8→8→8 次。', 'followup': '', ...})
+_______ test_earlier_load_is_not_a_reference_for_the_flat_tail[report1] ________
+$HOME/apple/tests/integration/test_training_decision_420.py:351: in test_earlier_load_is_not_a_reference_for_the_flat_tail
+    assert all(p["id"] != old["set_uuid"] for p in today["plan_comparison"]["records"])
+                                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: 'NoneType' object is not subscriptable
+=========================== short test summary info ============================
+FAILED tests/integration/test_training_decision_420.py::test_earlier_load_is_not_a_reference_for_the_flat_tail[report0]
+FAILED tests/integration/test_training_decision_420.py::test_earlier_load_is_not_a_reference_for_the_flat_tail[report1]
+2 failed, 9 passed, 91 deselected in 10.03s

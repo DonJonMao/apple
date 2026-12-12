@@ -1,0 +1,75 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>离线核验和复现 · HealthZIP 4.20</title><style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5f0;color:#162e2b;font:16px/1.65 system-ui,"PingFang SC",sans-serif}a{color:#086356;text-underline-offset:4px;overflow-wrap:anywhere}a:hover{color:#b34216}header{background:#102e2b;color:#f6fcf6}header a{color:#adf0d6}header a:hover{color:white}main,.wrap{max-width:1190px;margin:auto;padding:22px 32px}.bar,.links,.menu{display:flex;align-items:center;flex-wrap:wrap;gap:8px 20px}.bar{justify-content:space-between}.bar b{font-size:20px;letter-spacing:.5px}small,.kicker{font:600 13px/1.7 ui-monospace,monospace;letter-spacing:.05em}.kicker{color:#8edcbd}h1{font-size:clamp(26px,3.2vw,40px);letter-spacing:-.03em;margin:18px 0 4px;line-height:1.35}h2{font-size:22px;line-height:1.45;margin:24px 0 12px}h3{font-size:18px}button,select{color:inherit;font:inherit;border:1px solid #c4d5cc;border-radius:9px;background:white;padding:9px 14px;cursor:pointer;max-width:100%}select{font-weight:600}button[aria-pressed=true]{background:#115947;color:white;border-color:#115947}.menu{gap:8px;margin-bottom:18px}.menu button{flex:1;white-space:nowrap}.menu span{opacity:.72;font:13px monospace;margin-right:9px}.cards{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px}.card,article,.panel{background:white;border:1px solid #d5dfd9;border-radius:16px;padding:22px;min-width:0}.card.new{border-top:4px solid #128669}.card.old{border-top:4px solid #af9a75}.card img{display:block;width:100%;max-width:390px;margin:auto;border-radius:10px}.card .links{font-size:14px;margin:12px 0 16px;gap:6px 14px}.muted{color:#536c63}p{margin:9px 0 14px}.info{font-weight:630;font-size:17px}.card{display:flex;flex-direction:column}.media{display:flex;flex-direction:column;margin-top:auto}.panel{margin-top:20px}blockquote{border-left:3px solid #16a283;padding:2px 16px;margin:16px 0;background:#f2f8f4}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#142c2a;color:#e0fff2;padding:16px;border-radius:10px}article{max-width:940px;margin:auto;overflow-wrap:anywhere}article img{max-width:100%}table{border-collapse:collapse;display:block;overflow:auto}td,th{border:1px solid #dae5dd;padding:10px 14px;text-align:left;vertical-align:top}td:first-child{min-width:7em}th{background:#eef5f1}article h2{padding-top:8px;border-top:1px solid #d5dfd9;margin-top:28px}article h1{font-size:28px}.pair{display:grid;grid-template-columns:1fr 1fr;gap:18px}.pair a{font-weight:600}footer{margin:24px 0 12px;color:#536c63;font-size:14px}
+@media(max-width:830px){main,.wrap{padding:16px}.cards,.pair{grid-template-columns:1fr}.card,article,.panel{padding:14px}.card.new{grid-row:1}.menu button{font-size:14px;padding:9px 7px}.links{gap:7px 13px}h1{margin-top:12px}body{font-size:15px}article ul,article ol{padding-left:21px}}
+</style><body><header><div class="wrap bar"><a href="index.html">← HealthZIP 4.20 · 手机对照</a><a href="replay.md">Markdown</a></div></header><main><article><h1>离线核验和复现</h1>
+<h2>直接看交付</h2>
+<p>解压后打开 <a href="index.html">index.html</a>，可按问题切换修前、修后、允许通过的对照、计划和原组。无需启动 HealthZIP。工作台的 <a href="flow/index.html">125 对截图</a>按案例和步骤切换。原始 JSON 压缩件为 gzip，解压后可按 <code>review.today_reading</code>、<code>review.actions</code> 查找组 UUID、发生日期、修订与来源事件。睡眠专项直接保存 review 对象。</p>
+<p>安装 Python 3.11 或以上后，在本目录使用标准库离线核验。不要用 <code>python -O</code> 关闭断言。可选参数 <code>--zip /path/to/HealthZIP_419_Replay.zip</code> 会另验用户原始包及本地基线。</p>
+<pre><code class="language-bash">sha256sum -c SHA256SUMS
+python scripts/audit.py
+python flow/verify.py
+python weekly/check_archive.py
+python sleep/verify.py
+</code></pre>
+<p><a href="checks/input.json">输入指纹</a>记录原 ZIP、4.19 补丁和本地 HEAD 的逐路径核验。原包内的 <code>verify.py</code> 只验证原先的现象。<a href="scripts/audit.py">新核查</a>独立核对本场计划、原组修订、签发文案、界面文字和点击落点。复用 <code>fresh/paired.py</code>、<code>signals/phone.py</code>、<code>extras/holdout.py</code>、<code>extras/check_ui.py</code> 四个输入脚本。未经改写的副本已保留在 before 和 after。另两份脚本只扩展界面运行名单。</p>
+<h2>从基线还原</h2>
+<p>下面命令在已有 HealthZIP Git 仓库根目录执行。使用已配置的项目虚拟环境和本机 Playwright Chromium。归档目录与临时库均为新建，不切换分支，不改原工作树。未携带生产数据库、密钥或完整仓库。若使用离线包，请把 <code>proof</code> 改为解压所得的绝对目录。</p>
+<pre><code class="language-bash">set -euo pipefail
+root="$PWD"
+proof="$root/artifacts/decision_420"
+work="$(mktemp -d "$root/.local/replay420-XXXXXXXX")"
+echo "$work"
+export PATH="$root/.venv/bin:$PATH" TMPDIR="$work/tmp" OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+export NO_PROXY=localhost,127.0.0.1 no_proxy=localhost,127.0.0.1
+unset PYTHONPATH PYTHONOPTIMIZE PYTEST_ADDOPTS
+for key in $(compgen -v | grep '^HEALTHZIP_' || true); do unset "$key"; done
+mkdir "$TMPDIR" "$work/base" "$work/current"
+git archive 355e8f2f83738563b36279895a7133a9a7c84bf1 -- . ':!artifacts' | tar -xf - -C "$work/base"
+git archive 355e8f2f -- artifacts/v14/knowledge artifacts/v171_phase1 artifacts/v171_phase2 | tar -xf - -C "$work/base"
+cp -a "$work/base/." "$work/current/"
+for dir in base current; do ln -s "$root/.venv" "$work/$dir/.venv"; done
+(cd "$work/current" &amp;&amp; GIT_CEILING_DIRECTORIES="$work" git apply --whitespace=error "$proof/healthzip-4.20.patch")
+export CHROME="$HOME/.cache/ms-playwright/chromium_headless_shell-1255/chrome-headless-shell-linux-arm64/chrome-headless-shell"
+export LD_LIBRARY_PATH="/tmp/healthzip-browser-libs/extracted/usr/lib/aarch64-linux-gnu:${LD_LIBRARY_PATH:-}"
+for side in base current; do
+  export ROOT="$work/$side" PYTHONPATH="$work/$side/src:$work/$side:$work/$side/tools:$work/$side/tests/training"
+  dest="$work/rebuilt-$side"
+  bash "$proof/scripts/replay.sh" "$ROOT" "$proof/before" "$dest"
+  (cd "$ROOT" &amp;&amp; python "$proof/scripts/more_phones.py" "$dest" "$CHROME")
+  (cd "$ROOT" &amp;&amp; python "$proof/scripts/extra_views.py" "$dest" "$CHROME")
+done
+</code></pre>
+<p>其他操作系统需指定相应浏览器路径，系统库完备时无需上述本机动态库路径。统一上海时区，11 月 29 日 23:59:59 截止，12 月 5 日 17:00 开场、17:05 自评、17:10 读首卡。每次开新库，核对同输入的可读事实和记录绑定，不将 UUID 跨库相等当作通过标准。保留基线和生成物，重复执行请使用新的临时目录。</p>
+<h2>实际执行的验证</h2>
+<p>继续在上一步的 shell 运行。规模测试单独执行，不能与全量分片同时计时。原验收复用了 4.19 规模脚本已生成的两份合成输入副本。这里给出从种子重新生成的方法。</p>
+<pre><code class="language-bash">cd "$work/current"
+python "$proof/scripts/verify_projection.py"
+ruff check src tests tools app.py
+node --check src/healthzip/ui/strength_component/workbench.js
+node --test tests/training/strength_*check.cjs
+python -m compileall -q src tests tools app.py
+python tools/monthly_pytest_shards.py --root "$PWD" --output "$work/full" --workers 12
+python tools/decision_replay_419.py generate "$work/reports" --cases ordinary load W02 W05 M01 M06
+python tools/decision_replay_419.py training "$work/training"
+python tools/pretraining_replay_419.py --output "$work/signed"
+python tests/training/pretraining_cases_browser_419.py --chromium "$CHROME" --output "$work/history"
+python tests/training/record_navigation_browser.py --chromium "$CHROME" --output "$work/navigation"
+python tests/training/pretraining_explanation_browser.py --chromium "$CHROME" --output "$work/controlled"
+python tests/training/flow_420_browser.py --output "$work/flow"
+python "$proof/followup/run.py" "$work/followup"
+mkdir "$work/scale" "$work/source"
+cp "$proof"/scale/{*.py,run.sh} "$work/scale/"
+python tools/repair_personal_fixture.py --output "$work/source/personal.sqlite3"
+python tools/monthly_report_v3_scale.py --source "$work/source/personal.sqlite3" --output "$work/source/targets.sqlite3"
+bash "$work/scale/run.sh" "$work/source"
+</code></pre>
+<p><a href="flow/README.html">工作台</a>、<a href="weekly/README.html">周报</a>、<a href="sleep/README.html">睡眠</a>、<a href="followup/README.html">后续回升</a>含分项步骤。下列兼容测试需仓库中已有三个历史对象。只读取合成签发及其临时副本。</p>
+<pre><code class="language-bash">for commit in 8be21816 d1210885 355e8f2f; do
+  old="$work/old-$commit"
+  mkdir "$old"
+  git -C "$root" archive "$commit" -- src app.py pyproject.toml .streamlit | tar -xf - -C "$old"
+  PYTHONPATH="$old/src:$PWD:$PWD/tools:$PWD/tests/training" python tools/decision_compat_419.py "$work/signed-$commit" "$work/db-$commit"
+  python tools/decision_compat_419.py "$work/read-$commit" "$work/db-$commit" --previous "$work/signed-$commit"
+done
+</code></pre>
+<p>4.20 补丁只包含 <a href="files.html">27 个文件</a>，不包含离线验收目录。已在独立临时目录正向和反向验证每个文件的 SHA-256。要复核实际分片执行和异常，见 <a href="checks/full-02/all-nodeids.json">完整清单</a>、<a href="checks/full-02/summary.json">汇总</a>、<a href="checks/interrupted.json">中断轮次</a>、<a href="checks/nav-launch-full-chrome.txt">浏览器首次启动错误</a>及<a href="checks/nav.txt">重试</a>。</p></article></main></body></html>

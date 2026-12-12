@@ -3,7 +3,7 @@ from collections import defaultdict
 from datetime import date, timedelta
 from zoneinfo import ZoneInfo
 
-from healthzip.analytics.report_observations import load_label
+from healthzip.analytics.report_observations import direct_rir_series, load_label
 from healthzip.science.contracts import instant
 
 from .observation_prose import _duration, _names, current_points
@@ -19,13 +19,51 @@ def week_label(window, sessions, last):
     return f"{span} · {progress} · 已记 {sessions} 场" + (" · 最近 " + last[5:] if last else "")
 
 
+def bind_level_readings(facts, records):
+    """Project equal endings from the qualified run, never from a loose lookback.
+
+    Facts here are the reader's private copies. Keep the compact two-point
+    wording on an unchanged secondary task, but retain any earlier change or
+    movement of directly reported reserve in the signed comparison.
+    """
+    active = [f for f in facts if f["week"]["latest_variant"]]
+    all_level = all(f["week"]["direction"] == "level" for f in active)
+    for fact in active:
+        w = fact["week"]
+        if w["direction"] != "level":
+            continue
+        refs = w["connected_refs"]
+        count = len(w["recent"]) + 1
+        # Include the single transition into the level run when available.
+        before = records[refs[-count - 1]] if len(refs) > count else None
+        change = w["pair"]["after"] - before["value"] if before else None
+        reserve = ()
+        if fact["unit"] == "repetitions":
+            values = direct_rir_series([records[r] for r in refs[-min(3, count):]])
+            if len(set(values)) > 1:
+                reserve = values
+        if all_level or change or reserve:
+            fact["level"] = {"refs": refs[-count:], "before": before, "change": change, "reserve": reserve}
+
+
+def _level_question(f):
+    level = f.get("level") or {}
+    if (level.get("change") or 0) < 0:
+        return "below"
+    if level.get("reserve"):
+        return "reserve"
+    return "above" if level.get("change") else ""
+
+
 def priority(fact):
     week = fact["week"]
     movement = week["direction"]
     changed = week["barrier"] in ("order", "conditions", "prior_work")
     last = fact["points"][-1]
+    question = _level_question(fact)
     return (not week["latest_variant"], not (changed and movement != "level"),
             movement != "fall", not changed, not movement, movement == "level",
+            question != "below", question != "reserve", not question,
             (last.get("attribution") or {}).get("priority") != 1, not fact.get("planned"),
             not last.get("is_reference"),
             last.get("exercise_position") or 0, fact["set_position"] or 0, instant(last["occurred_at"]))
@@ -48,6 +86,24 @@ def _reference_date(point, w, when):
     if w["previous_progress"]["start"][:10] <= point["date"] < w["current"]["start"][:10]:
         return "上周 " + label
     return label
+
+
+def _level_reading(f, records):
+    level = f.get("level")
+    unit = outcome_unit_label(f["unit"])
+    value = f"{f['week']['pair']['after']:g} {unit}"
+    if not level:
+        return f"持平（{value}）"
+    text = f"最近 {len(level['refs'])} 场均为 {value}"
+    if before := level["before"]:
+        when = _when([before, *(records[r] for r in level["refs"])])
+        earlier = _reference_date(before, f["week"], when)
+        comparison = "低于" if level["change"] < 0 else "高于"
+        text += f"，{comparison}{earlier}的 {before['value']:g} {unit}"
+    if values := level["reserve"]:
+        which = "最近 3 场" if len(level["refs"]) > len(values) else ""
+        text += "，" + which + "自报余力 " + "→".join(f"{v:g}" for v in values) + " 次"
+    return text
 
 
 def _course(f, records, *, compact=False, shared=False):
@@ -161,7 +217,7 @@ def _change(group, records, *, show_dates=True, show_task=False, compact=False, 
     if show_task and load not in name and (pair or w["barrier"] != "conditions" or _restriction(last)):
         qualifiers.append(load)
     task = "（" + "，".join(qualifiers) + "）" if qualifiers else ""
-    if order:
+    if order and not f.get("level"):
         name += " " + order + "，"
     if not pair:
         if not f["in_period"]["latest_ref"] or "ambiguous_time" in last["limitations"]:
@@ -192,7 +248,17 @@ def _change(group, records, *, show_dates=True, show_task=False, compact=False, 
     span = f"{when(left)}到 {when(right)}，" if show_dates else ""
     change = pair["delta"]
     if change == 0:
-        return f"{name}{span}持平（{pair['after']:g} {unit}）{task}"
+        if f.get("level"):
+            if show_dates:
+                left = records[f["level"]["refs"][0]]
+                when = _when([left, right])
+                span = f"{when(left)}到 {when(right)}，"
+            if not task and f["set_position"] and f"第 {f['set_position']} 组" not in name:
+                task = "（" + ("均为" if len(group) > 1 else "") + f"第 {f['set_position']} 组）"
+            if order:
+                span = order + "，" + span
+            return f"{name}{task}，{span}" + _level_reading(f, records)
+        return f"{name}{span}" + _level_reading(f, records) + task
     verb = "多" if change > 0 else "少"
     each = "各" if len(group) > 1 else ""
     text = (f"{name} {span}{pair['before']:g}→{pair['after']:g} {unit}{task}，"
@@ -247,7 +313,14 @@ def _group_key(f, records):
     if not w["pair"]:
         return (f["series_id"],)
     refs = [w["pair"]["from_ref"], w["pair"]["to_ref"]]
-    if w["direction"] != "level":
+    level = f.get("level")
+    if level:
+        refs = list(level["refs"])
+        if level["before"]:
+            refs.insert(0, level["before"]["id"])
+        if len({records[r]["date"] for r in refs}) < len(refs):
+            return (f["series_id"],)
+    elif w["direction"] != "level":
         refs.extend(p["from_ref"] for p in w["recent"][:-1])
         if w.get("preceding"):
             refs.append(w["preceding"]["from_ref"])
@@ -258,7 +331,7 @@ def _group_key(f, records):
         # timestamps. A shared clock label would be false for the other lift.
         return (f["series_id"],)
     return (tuple((records[r]["session_id"], records[r]["date"], records[r]["value"]) for r in refs),
-            f["set_position"], f["unit"], w["barrier"], w["delta"], f["in_period"]["pattern"],
+            level and level["reserve"], f["set_position"], f["unit"], w["barrier"], w["delta"], f["in_period"]["pattern"],
             tuple((p["direction"], p["length"]) for p in f["in_period"]["runs"]))
 
 
@@ -299,7 +372,7 @@ def _work_positions(active, records, claims):
     for group in groups.values():
         for i, f in enumerate(group):
             pair = f["week"]["pair"]
-            movement = (f"持平于 {pair['after']:g} {unit}" if not pair["delta"]
+            movement = (_level_reading(f, records) if not pair["delta"]
                         else f"{pair['before']:g}→{pair['after']:g} {unit}")
             add(("，" if i else "") + f"第 {f['set_position']} 组 {movement}", [f])
         course = _course(group[0], records, compact=True, shared=len(group) > 1)
@@ -333,6 +406,8 @@ def target_week(facts, records, *, claims=None):
         wk = f["week"]
         pair = wk["pair"]
         start = pair["from_ref"] if pair else wk["stopped_ref"]
+        if f.get("level"):
+            start = f["level"]["refs"][0]
         if start:
             visits.append((records[start], f["points"][-1]))
     same_visits = len(visits) == len(active) and len({
@@ -373,6 +448,10 @@ def week_primary_refs(f):
         return selected
     if pair := w["pair"]:
         selected.append(pair["from_ref"])
+        if level := f.get("level"):
+            selected.extend(level["refs"])
+            if level["before"]:
+                selected.append(level["before"]["id"])
         if w["direction"] in {"rise", "fall"}:
             selected.extend(p["from_ref"] for p in w["recent"])
             if w.get("preceding"):
@@ -508,6 +587,8 @@ def _next_step(relevant, focus, plans):
         task = _order_task(lead, plans.get(lead["series_id"], {}))
         if lead["week"]["barrier"] == "prior_work":
             return task, "补记每组开始时刻，确认前序完成量后再对照。"
+        if lead["week"]["direction"] != "fall":
+            return task, "顺序一致时再看同组实绩，不能据此确定原因。"
         return task, "同顺序下再看是否回升，一次变化不能确定原因。"
     if focus == "overall":
         return ("先核对当天感受、热身和整体安排，再分别观察",
@@ -523,6 +604,22 @@ def _next_step(relevant, focus, plans):
         return ("看同条件下的增加能否保持，记录休息和努力程度",
                 "持续保持后按计划核对进阶条件，单次回落分开看。")
     if direction == "level":
+        question = _level_question(lead)
+        if question == "below":
+            return ("看同条件下是否回升，记录实际休息和动作执行",
+                    "若回升，持续偏低的判断就会减弱。不必追平旧记录。")
+        if question == "above":
+            return ("看增加后能否保持，记录实际休息和动作执行",
+                    "同条件下再回落时，先核对执行差异。")
+        if question == "reserve":
+            series = [f["level"]["reserve"] for f in relevant]
+            change = "变化"
+            if all(v == tuple(sorted(v)) for v in series):
+                change = "增加"
+            elif all(v == tuple(sorted(v, reverse=True)) for v in series):
+                change = "减少"
+            return ("一起记录自报余力和实际休息",
+                    f"看余力{change}是否重复。自报不能证明实际努力相同。")
         return ("近期持平，暂无需要调整的表现依据，常规记录即可",
                 "负荷、努力程度或任务改变时另作比较。")
     repeated = any(len(f["week"]["recent"]) >= 2 for f in relevant)
@@ -641,7 +738,12 @@ def week_brief(targets, actions, overall, facts, training, historical, body_over
     # Separate the lifts whose conditions need checking from the performance
     # question. A load change never erases a different lift's valid pair.
     changed = [f for f in active if not f["week"]["pair"] and f["week"]["barrier"] == "conditions"]
-    relevant = falling or rising or (active if all(f["week"]["direction"] == "level" for f in active) else [lead])
+    level_questions = [f for f in active if _level_question(f)]
+    if level_questions:
+        question = _level_question(level_questions[0])
+        level_questions = [f for f in level_questions if _level_question(f) == question]
+    relevant = (falling or rising or level_questions or
+                (active if all(f["week"]["direction"] == "level" for f in active) else [lead]))
     focus = primary["priority"]
     if overall.get("pairs") and focus not in {"conditions", "order"}:
         focus = "overall"

@@ -1,0 +1,21 @@
+........................................................................ [ 28%]
+.F..........F........................................................... [ 57%]
+........................................................................ [ 86%]
+.................................                                        [100%]
+=================================== FAILURES ===================================
+_______________ test_one_condition_at_a_time[repeated-required3] _______________
+$HOME/apple/tests/integration/test_pretraining_reading_419.py:104: in test_one_condition_at_a_time
+    assert all(word in text for word in required), text
+E   AssertionError: 胸大肌｜杠铃平板卧推末两次持平  杠铃平板卧推，热身正常且状态未变时，第 2 组今天计划 8–12 次，下限比上次的 7 次多 1 次。先核对本场目标，不勉强追次数。最近两次均为 7 次，低于 11 月 21 日的 9 次，看第 2 组能否回升，记录实际休息和动作执行。 杠铃平板卧推 合计外重 60 kg，第 1 组 8→8 次，仍低于此前高点，第 2 组 7→7 次，仍低于此前高点，第 3 组 6→6 次，仍低于此前高点。 
+E   assert False
+E    +  where False = all(<generator object test_one_condition_at_a_time.<locals>.<genexpr> at 0xffff8275eea0>)
+_______________ test_week_month_deduplication_and_repeat_refresh _______________
+$HOME/apple/tests/integration/test_pretraining_reading_419.py:131: in test_week_month_deduplication_and_repeat_refresh
+    assert initial["followup"].count("10→8") == 1
+E   AssertionError: assert 2 == 1
+E    +  where 2 = <built-in method count of str object at 0xffff827db4b0>('10→8')
+E    +    where <built-in method count of str object at 0xffff827db4b0> = '杠铃平板卧推 合计外重 60 kg，第 1 组 12→10→8 次，第 2 组 11→9→7 次，第 3 组 10→8→6 次，待观察。'.count
+=========================== short test summary info ============================
+FAILED tests/integration/test_pretraining_reading_419.py::test_one_condition_at_a_time[repeated-required3]
+FAILED tests/integration/test_pretraining_reading_419.py::test_week_month_deduplication_and_repeat_refresh
+2 failed, 247 passed in 204.43s (0:03:24)

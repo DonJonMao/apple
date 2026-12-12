@@ -28,7 +28,7 @@ from healthzip.training.service import TrainingService
 
 from .longitudinal import ordinary_review
 
-VERSION = "calendar-multi-period-1.6"
+VERSION = "calendar-multi-period-1.7"
 # A chart/request revision cannot rename a physical track. Historical model
 # packets use its stable ID to bind the same original groups and positions.
 SERIES_IDENTITY = "calendar-multi-period-1.4"

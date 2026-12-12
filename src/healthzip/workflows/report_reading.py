@@ -349,6 +349,7 @@ def build_observation_summary(cases, window, *, body_series=(), period="month", 
         title_groups,
     )
     from .weekly_reading import (
+        bind_level_readings,
         priority,
         target_week,
         week_brief,
@@ -392,6 +393,7 @@ def build_observation_summary(cases, window, *, body_series=(), period="month", 
                        if a["plan_status"] in {"selected", "conditions_changed"}}
             for f in current:
                 f["planned"] = f["series_id"] in planned
+            bind_level_readings(current, inventory)
             current.sort(key=priority)
         label_tracks(current)
         tid = case["target_id"]
@@ -576,7 +578,7 @@ def build_observation_summary(cases, window, *, body_series=(), period="month", 
     if weekly or ordinary:
         extra["action_groups"] = [t for t in targets if t["target_id"] is None]
         targets = [t for t in targets if t["target_id"] is not None]
-    return {"version": "observation-reading-5", "period": period, "window": window, "targets": targets,
+    return {"version": "observation-reading-6", "period": period, "window": window, "targets": targets,
             **extra, "brief": brief, "review_focus": focus, "evidence": evidence,
             "body": body, "actions": actions, "records": ordered,
             "overall_review": overall,

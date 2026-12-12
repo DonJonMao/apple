@@ -1,0 +1,93 @@
+FFFFF.....FFFFF.F.F..                                                    [100%]
+=================================== FAILURES ===================================
+___ test_duration_alone_does_not_change_completeness_or_training_decision[3] ___
+$ROOT/tests/integration/test_pretraining_sleep_420.py:88: in test_duration_alone_does_not_change_completeness_or_training_decision
+    assert all(word not in text for word in ("完整", "缺段", "缺失", "降载", "恢复充分", "进阶", "11 月"))
+E   assert False
+E    +  where False = all(<generator object test_duration_alone_does_not_change_completeness_or_training_decision.<locals>.<genexpr> at 0xffffb5e49c40>)
+___ test_duration_alone_does_not_change_completeness_or_training_decision[4] ___
+$ROOT/tests/integration/test_pretraining_sleep_420.py:88: in test_duration_alone_does_not_change_completeness_or_training_decision
+    assert all(word not in text for word in ("完整", "缺段", "缺失", "降载", "恢复充分", "进阶", "11 月"))
+E   assert False
+E    +  where False = all(<generator object test_duration_alone_does_not_change_completeness_or_training_decision.<locals>.<genexpr> at 0xffffb5e49c40>)
+________ test_declared_incomplete_and_unknown_completeness_are_distinct ________
+$ROOT/tests/integration/test_pretraining_sleep_420.py:102: in test_declared_incomplete_and_unknown_completeness_are_distinct
+    assert TIMES[225] in text and row["episode_complete"] is complete
+E   AssertionError: assert ('3 小时 45 分' in '主睡眠记录不完整，先核对记录。')
+_ test_different_or_unknown_stream_has_no_comparison[other-insufficient_same_stream_days] _
+$ROOT/tests/integration/test_pretraining_sleep_420.py:117: in test_different_or_unknown_stream_has_no_comparison
+    assert TIMES[225] in text and TIMES[450] not in text and "完整" not in text and "核对记录" not in text
+E   AssertionError: assert ('3 小时 45 分' in '今天 07:00 结束的主睡眠记录为 3 小时 45 分。同来源和协议的可比记录不足，先核对记录。' and '7 小时 30 分' not in '今天 07:00 结束...比记录不足，先核对记录。'
+E     
+E     '7 小时 30 分' is contained here:
+E       记录不足，先核对记录。 and '完整' not in '今天 07:00 结束...比记录不足，先核对记录。'
+E     
+E     '完整' is contained here:
+E       记录不足，先核对记录。 and '核对记录' not in '今天 07:00 结束...比记录不足，先核对记录。'
+E     
+E     '核对记录' is contained here:
+E       议的可比记录不足，先核对记录。
+E     ?           ++++)
+_ test_different_or_unknown_stream_has_no_comparison[protocol-unknown_protocol] _
+$ROOT/tests/integration/test_pretraining_sleep_420.py:117: in test_different_or_unknown_stream_has_no_comparison
+    assert TIMES[225] in text and TIMES[450] not in text and "完整" not in text and "核对记录" not in text
+E   AssertionError: assert ('3 小时 45 分' in '今天 07:00 结束的主睡眠记录为 3 小时 45 分。同来源和协议的可比记录不足，先核对记录。' and '7 小时 30 分' not in '今天 07:00 结束...比记录不足，先核对记录。'
+E     
+E     '7 小时 30 分' is contained here:
+E       记录不足，先核对记录。 and '完整' not in '今天 07:00 结束...比记录不足，先核对记录。'
+E     
+E     '完整' is contained here:
+E       记录不足，先核对记录。 and '核对记录' not in '今天 07:00 结束...比记录不足，先核对记录。'
+E     
+E     '核对记录' is contained here:
+E       议的可比记录不足，先核对记录。
+E     ?           ++++)
+_____________ test_status_and_sleep_have_separate_effects[fatigue] _____________
+$ROOT/tests/integration/test_pretraining_sleep_420.py:134: in test_status_and_sleep_have_separate_effects
+    assert not any(word in reading["body"] for word in ("完整", "不疲劳", "恢复充分", "继续训练"))
+E   assert not True
+E    +  where True = any(<generator object test_status_and_sleep_have_separate_effects.<locals>.<genexpr> at 0xffffb90989e0>)
+______________ test_status_and_sleep_have_separate_effects[pain] _______________
+$ROOT/tests/integration/test_pretraining_sleep_420.py:134: in test_status_and_sleep_have_separate_effects
+    assert not any(word in reading["body"] for word in ("完整", "不疲劳", "恢复充分", "继续训练"))
+E   assert not True
+E    +  where True = any(<generator object test_status_and_sleep_have_separate_effects.<locals>.<genexpr> at 0xffffb5e49b60>)
+__________ test_status_and_sleep_have_separate_effects[state_missing] __________
+$ROOT/tests/integration/test_pretraining_sleep_420.py:134: in test_status_and_sleep_have_separate_effects
+    assert not any(word in reading["body"] for word in ("完整", "不疲劳", "恢复充分", "继续训练"))
+E   assert not True
+E    +  where True = any(<generator object test_status_and_sleep_have_separate_effects.<locals>.<genexpr> at 0xffffb5e49b60>)
+__________ test_status_and_sleep_have_separate_effects[state_unknown] __________
+$ROOT/tests/integration/test_pretraining_sleep_420.py:134: in test_status_and_sleep_have_separate_effects
+    assert not any(word in reading["body"] for word in ("完整", "不疲劳", "恢复充分", "继续训练"))
+E   assert not True
+E    +  where True = any(<generator object test_status_and_sleep_have_separate_effects.<locals>.<genexpr> at 0xffffb5e49b60>)
+__________ test_future_fragment_does_not_leak_into_an_earlier_review ___________
+$ROOT/tests/integration/test_pretraining_sleep_420.py:144: in test_future_fragment_does_not_leak_into_an_earlier_review
+    assert not _today_body(review, review["actions"][0])
+E   AssertionError: assert not '主睡眠记录不完整，先核对记录。'
+E    +  where '主睡眠记录不完整，先核对记录。' = _today_body({'actions': [{'version': 'session-review-action-1.2.0', 'cutoff_time': '2026-12-05T09:10:00+00:00', 'session_id': 4, '...nspecified', 'outcome_scope': None, ...}, 'cutoff_time': '2026-12-05T17:10:00+08:00', 'timezone': 'Asia/Shanghai', ...}, {'version': 'session-review-action-1.2.0', 'cutoff_time': '2026-12-05T09:10:00+00:00', 'session_id': 4, 'session_exercise_id': '63410dd9-3a4d-51f0-b176-6dc1ab5b0b8d', ...})
+_ test_old_sleep_projection_and_current_review_keep_first_work_boundary[True-False] _
+$ROOT/tests/integration/test_pretraining_sleep_420.py:166: in test_old_sleep_projection_and_current_review_keep_first_work_boundary
+    assert ("episode_complete" in _sleep(saved)) != legacy
+E   AssertionError: assert ('episode_complete' in {'status': 'available', 'value': 449.0, 'date': '2026-12-05', 'at': '2026-12-04T23:00:00+00:00', ...}) != False
+E    +  where {'status': 'available', 'value': 449.0, 'date': '2026-12-05', 'at': '2026-12-04T23:00:00+00:00', ...} = _sleep({'actions': [{'version': 'session-review-action-1.2.0', 'cutoff_time': '2026-12-05T09:10:00+00:00', 'session_id': 4, '...nspecified', 'outcome_scope': None, ...}, 'cutoff_time': '2026-12-05T17:10:00+08:00', 'timezone': 'Asia/Shanghai', ...})
+_ test_old_sleep_projection_and_current_review_keep_first_work_boundary[False-False] _
+$ROOT/tests/integration/test_pretraining_sleep_420.py:166: in test_old_sleep_projection_and_current_review_keep_first_work_boundary
+    assert ("episode_complete" in _sleep(saved)) != legacy
+E   AssertionError: assert ('episode_complete' in {'status': 'available', 'value': 449.0, 'date': '2026-12-05', 'at': '2026-12-04T23:00:00+00:00', ...}) != False
+E    +  where {'status': 'available', 'value': 449.0, 'date': '2026-12-05', 'at': '2026-12-04T23:00:00+00:00', ...} = _sleep({'actions': [{'version': 'session-review-action-1.2.0', 'cutoff_time': '2026-12-05T09:10:00+00:00', 'session_id': 4, '...nspecified', 'outcome_scope': None, ...}, 'cutoff_time': '2026-12-05T17:10:00+08:00', 'timezone': 'Asia/Shanghai', ...})
+=========================== short test summary info ============================
+FAILED tests/integration/test_pretraining_sleep_420.py::test_duration_alone_does_not_change_completeness_or_training_decision[3]
+FAILED tests/integration/test_pretraining_sleep_420.py::test_duration_alone_does_not_change_completeness_or_training_decision[4]
+FAILED tests/integration/test_pretraining_sleep_420.py::test_declared_incomplete_and_unknown_completeness_are_distinct
+FAILED tests/integration/test_pretraining_sleep_420.py::test_different_or_unknown_stream_has_no_comparison[other-insufficient_same_stream_days]
+FAILED tests/integration/test_pretraining_sleep_420.py::test_different_or_unknown_stream_has_no_comparison[protocol-unknown_protocol]
+FAILED tests/integration/test_pretraining_sleep_420.py::test_status_and_sleep_have_separate_effects[fatigue]
+FAILED tests/integration/test_pretraining_sleep_420.py::test_status_and_sleep_have_separate_effects[pain]
+FAILED tests/integration/test_pretraining_sleep_420.py::test_status_and_sleep_have_separate_effects[state_missing]
+FAILED tests/integration/test_pretraining_sleep_420.py::test_status_and_sleep_have_separate_effects[state_unknown]
+FAILED tests/integration/test_pretraining_sleep_420.py::test_future_fragment_does_not_leak_into_an_earlier_review
+FAILED tests/integration/test_pretraining_sleep_420.py::test_old_sleep_projection_and_current_review_keep_first_work_boundary[True-False]
+FAILED tests/integration/test_pretraining_sleep_420.py::test_old_sleep_projection_and_current_review_keep_first_work_boundary[False-False]
+12 failed, 9 passed in 8.70s

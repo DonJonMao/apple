@@ -352,3 +352,24 @@ test('live explanation distinguishes the planned start from the observation; sel
   assert.doesNotMatch(h.html(), /按计划先记录|轮到弯举/);
   assert.equal(h.commands().length, 0);
 });
+
+test('a changed plan retains a read-only link to the later observation and keeps the first record target', () => {
+  const h=planned([['b','平板',[['first']]],['i','上斜',[['next'],['last']]]],'b');
+  const today=h.snapshot.session_review.review.today_reading;
+  Object.assign(today,{plan_check:true,action:'先核对平板',later_observation:{instance_id:'i',set_position:2}});
+  h.render();
+  assert.match(h.html(),/data-action="locate-action"[^>]*data-id="b"/);
+  const controls=h.html().match(/data-testid="record-controls"[^]*?<\/div>/)[0];
+  assert.match(controls,/data-action="recent-sets"[^>]*data-id="i"[^>]*>查看上斜 · 计划第 2 项/);
+  recordEntry(h,'b','first',/平板第 1 组/);
+  h.click('recent-sets','i');
+  assert.match(h.html(),/data-testid="recent-originals" data-instance-id="i"/);
+  h.click('history-back');
+  assert.equal(h.commands().length,0);
+  recordEntry(h,'b','first',/平板第 1 组/);
+  h.snapshot.session_review.status='locked';
+  h.render();
+  assert.match(h.html(),/开练时的提示 · 先核对平板/);
+  assert.doesNotMatch(h.html(),/data-testid="review-action"|>核对本场安排<|>查看上斜 · 计划第 2 项/);
+  assert.equal(h.commands().length,0);
+});

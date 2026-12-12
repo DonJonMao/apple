@@ -254,7 +254,7 @@ def body_context(repo, cutoff_time, request, selection=None):
     This creates no training/reference record. The caller labels the actual
     time being described; product lookback is not a recovery threshold.
     """
-    return report_value(repo, "body_context", [cutoff_time, request["mode"], request["timezone"],
+    return report_value(repo, "body_context_v2", [cutoff_time, request["mode"], request["timezone"],
         request.get("baseline_days", 28), selection, request.get("review_baselines", False)],
         lambda: _body_context(repo, cutoff_time, request, selection))
 
@@ -318,11 +318,16 @@ def _review_baselines(repo, rows, window, context):
         reference = _reference(episode, episodes, window.timezone, days)
         points = reference.get("daily_points", [])
         known = all(episode["protocol"]) and not str(episode["protocol"][0]).startswith("unknown_source:")
-        enough = episode["episode_complete"] is True and known and len(points) >= 2
+        # Saving a main-sleep fragment identifies it, but does not establish
+        # whether the source missed part of the night.
+        complete = (None if episode.get("completeness_basis") == "user_confirmation_identifies_fragment_not_complete_night"
+                    else episode["episode_complete"])
+        enough = complete is True and known and len(points) >= 2
         sleep = {"status": "available" if enough else
-                 "incomplete_episode" if episode["episode_complete"] is not True else
+                 "incomplete_episode" if complete is not True else
                  "unknown_protocol" if not known else "insufficient_same_stream_days",
                  "value": episode["value"], "date": episode["date"], "at": episode["event_end"],
+                 "episode_complete": complete,
                  "protocol": episode["protocol"], "current_source_ids": episode["source_record_ids"],
                  "baseline_median": reference["value"] if enough else None,
                  "baseline_dates": [point["date"] for point in points], "baseline_daily_n": len(points),

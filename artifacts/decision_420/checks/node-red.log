@@ -1,0 +1,100 @@
+TAP version 13
+# Subtest: ordinary history keeps previous conditions and effort boundaries while advice shows signed body facts
+ok 1 - ordinary history keeps previous conditions and effort boundaries while advice shows signed body facts
+  ---
+  duration_ms: 48.532152
+  ...
+# Subtest: one selection returns to training, expands the acknowledged action and preserves inputs
+ok 2 - one selection returns to training, expands the acknowledged action and preserves inputs
+  ---
+  duration_ms: 9.42508
+  ...
+# Subtest: closing without selecting cancels queued search and preserves all existing fields
+ok 3 - closing without selecting cancels queued search and preserves all existing fields
+  ---
+  duration_ms: 3.706042
+  ...
+# Subtest: failed addition stays in picker, accepts retry and makes repeated action explicit
+ok 4 - failed addition stays in picker, accepts retry and makes repeated action explicit
+  ---
+  duration_ms: 5.296983
+  ...
+# Subtest: observation follows incline in either plan order, recording follows the first input item
+ok 5 - observation follows incline in either plan order, recording follows the first input item
+  ---
+  duration_ms: 15.616016
+  ...
+# Subtest: work-position history does not skip earlier work or warmup rows
+ok 6 - work-position history does not skip earlier work or warmup rows
+  ---
+  duration_ms: 6.665463
+  ...
+# Subtest: the first in-progress, local or saved draft takes priority over an untouched earlier row
+ok 7 - the first in-progress, local or saved draft takes priority over an untouched earlier row
+  ---
+  duration_ms: 15.981451
+  ...
+# Subtest: deleted/replaced actions and terminal sets are never recording targets
+ok 8 - deleted/replaced actions and terminal sets are never recording targets
+  ---
+  duration_ms: 7.22277
+  ...
+# Subtest: manual selection resolves the exact same-name instance but keeps a plan-order way back
+ok 9 - manual selection resolves the exact same-name instance but keeps a plan-order way back
+  ---
+  duration_ms: 5.155931
+  ...
+# Subtest: unplanned empty draft has no implied category or unit, new draft is explicit and separate
+ok 10 - unplanned empty draft has no implied category or unit, new draft is explicit and separate
+  ---
+  duration_ms: 3.515948
+  ...
+# Subtest: machine levels read as settings in the plan and history, actual unit awaits confirmation
+ok 11 - machine levels read as settings in the plan and history, actual unit awaits confirmation
+  ---
+  duration_ms: 3.900554
+  ...
+# Subtest: live explanation distinguishes the planned start from the observation; selected rows are respected
+ok 12 - live explanation distinguishes the planned start from the observation; selected rows are respected
+  ---
+  duration_ms: 7.675137
+  ...
+# Subtest: a changed plan retains a read-only link to the later observation and keeps the first record target
+not ok 13 - a changed plan retains a read-only link to the later observation and keeps the first record target
+  ---
+  duration_ms: 6.780804
+  location: '$HOME/apple/tests/training/strength_picker_events_check.cjs:356:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input did not match the regular expression /data-action="recent-sets"[^>]*data-id="i"[^>]*>查看上斜 · 计划第 2 项/. Input:
+    
+    'data-testid="record-controls">\n' +
+      '      <button type="button" class="primary" data-action="locate-action" data-id="b">核对本场安排</button><button type="button" class="secondary" data-action="record-next" data-id="b" data-set-id="first" data-scope="[&quot;session-1&quot;,&quot;plan-1&quot;]">如实记录平板第 1 组</button>\n' +
+      '      <button type="button" class="secondary" data-action="recent-sets" data-id="b">查看最近实绩</button><button type="button" class="quiet" data-action="pre-state" >核对今日状态</button></div>'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: |-
+    data-testid="record-controls">
+          <button type="button" class="primary" data-action="locate-action" data-id="b">核对本场安排</button><button type="button" class="secondary" data-action="record-next" data-id="b" data-set-id="first" data-scope="[&quot;session-1&quot;,&quot;plan-1&quot;]">如实记录平板第 1 组</button>
+          <button type="button" class="secondary" data-action="recent-sets" data-id="b">查看最近实绩</button><button type="button" class="quiet" data-action="pre-state" >核对今日状态</button></div>
+  operator: 'match'
+  stack: |-
+    TestContext.<anonymous> ($HOME/apple/tests/training/strength_picker_events_check.cjs:363:10)
+    Test.runInAsyncScope (node:async_hooks:206:9)
+    Test.run (node:internal/test_runner/test:796:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:526:18)
+    Test.postRun (node:internal/test_runner/test:889:19)
+    Test.run (node:internal/test_runner/test:835:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:526:7)
+  ...
+1..13
+# tests 13
+# suites 0
+# pass 12
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 250.962433

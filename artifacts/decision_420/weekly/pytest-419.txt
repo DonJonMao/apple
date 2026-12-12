@@ -1,0 +1,96 @@
+FFFFFFFFFFF........F.FFFFF.                                              [100%]
+=================================== FAILURES ===================================
+_ test_level_keeps_the_change_into_the_last_equal_run[values0-\u4f4e\u4e8e-\u56de\u5347] _
+tests/integration/test_weekly_420.py:76: in test_level_keeps_the_change_into_the_last_equal_run
+    assert "最近 2 场" in finding and f"{values[-1]} 次" in finding
+E   AssertionError: assert ('最近 2 场' in '胸大肌｜本周 1 场，无周内走势。21 日到 25 日，杠铃平板卧推、上斜哑铃卧推、绳索夹胸持平（6 次）。')
+_ test_level_keeps_the_change_into_the_last_equal_run[values1-\u9ad8\u4e8e-\u4fdd\u6301] _
+tests/integration/test_weekly_420.py:76: in test_level_keeps_the_change_into_the_last_equal_run
+    assert "最近 2 场" in finding and f"{values[-1]} 次" in finding
+E   AssertionError: assert ('最近 2 场' in '胸大肌｜本周 1 场，无周内走势。21 日到 25 日，杠铃平板卧推、上斜哑铃卧推、绳索夹胸持平（12 次）。')
+_ test_level_keeps_the_change_into_the_last_equal_run[values2-\u4f4e\u4e8e-\u56de\u5347] _
+tests/integration/test_weekly_420.py:76: in test_level_keeps_the_change_into_the_last_equal_run
+    assert "最近 2 场" in finding and f"{values[-1]} 次" in finding
+E   AssertionError: assert ('最近 2 场' in '胸大肌｜本周 1 场，无周内走势。21 日到 25 日，杠铃平板卧推、上斜哑铃卧推、绳索夹胸持平（8 次）。')
+__________ test_equal_records_do_not_invent_a_preceding_slope[reps0] ___________
+tests/integration/test_weekly_420.py:90: in test_equal_records_do_not_invent_a_preceding_slope
+    assert f"{len(reps)} 场" in brief["finding"] and "6 次" in brief["finding"]
+E   AssertionError: assert ('2 场' in '胸大肌｜本周 1 场，无周内走势。21 日到 25 日，杠铃平板卧推、上斜哑铃卧推、绳索夹胸持平（6 次）。')
+__________ test_equal_records_do_not_invent_a_preceding_slope[reps1] ___________
+tests/integration/test_weekly_420.py:90: in test_equal_records_do_not_invent_a_preceding_slope
+    assert f"{len(reps)} 场" in brief["finding"] and "6 次" in brief["finding"]
+E   AssertionError: assert ('3 场' in '胸大肌｜本周 1 场，无周内走势。21 日到 25 日，杠铃平板卧推、上斜哑铃卧推、绳索夹胸持平（6 次）。')
+____________ test_same_last_pair_does_not_merge_different_histories ____________
+tests/integration/test_weekly_420.py:101: in test_same_last_pair_does_not_merge_different_histories
+    matching, = [c for c in claims if condition in c["text"]]
+    ^^^^^^^^^
+E   ValueError: not enough values to unpack (expected 1, got 0)
+___ test_same_counts_show_self_reported_reserve_and_its_signed_rows[values0] ___
+tests/integration/test_weekly_420.py:114: in test_same_counts_show_self_reported_reserve_and_its_signed_rows
+    assert "3 场" in card["finding"] and "8 次" in card["finding"]
+E   AssertionError: assert ('3 场' in '胸大肌｜本周 1 场，无周内走势。21 日到 25 日，杠铃平板卧推、上斜哑铃卧推、绳索夹胸持平（8 次）。')
+___ test_same_counts_show_self_reported_reserve_and_its_signed_rows[values1] ___
+tests/integration/test_weekly_420.py:114: in test_same_counts_show_self_reported_reserve_and_its_signed_rows
+    assert "3 场" in card["finding"] and "8 次" in card["finding"]
+E   AssertionError: assert ('3 场' in '胸大肌｜本周 1 场，无周内走势。21 日到 25 日，杠铃平板卧推、上斜哑铃卧推、绳索夹胸持平（8 次）。')
+___ test_same_counts_show_self_reported_reserve_and_its_signed_rows[values2] ___
+tests/integration/test_weekly_420.py:114: in test_same_counts_show_self_reported_reserve_and_its_signed_rows
+    assert "3 场" in card["finding"] and "8 次" in card["finding"]
+E   AssertionError: assert ('3 场' in '胸大肌｜本周 1 场，无周内走势。21 日到 25 日，杠铃平板卧推、上斜哑铃卧推、绳索夹胸持平（8 次）。')
+______________ test_only_the_changing_lift_gets_the_rir_question _______________
+tests/integration/test_weekly_420.py:129: in test_only_the_changing_lift_gets_the_rir_question
+    _verify_refs(repo, report, summary, [rows[day][INCLINE] for day in DAYS])
+tests/integration/test_weekly_420.py:57: in _verify_refs
+    assert point["record_group"] in {"current", "comparison"}
+E   AssertionError: assert 'context' in {'comparison', 'current'}
+_____________ test_reserve_changes_are_bound_to_one_work_position ______________
+tests/integration/test_weekly_420.py:152: in test_reserve_changes_are_bound_to_one_work_position
+    _verify_refs(repo, report, summary, rows, position=2)
+tests/integration/test_weekly_420.py:57: in _verify_refs
+    assert point["record_group"] in {"current", "comparison"}
+E   AssertionError: assert 'context' in {'comparison', 'current'}
+_ test_a_disqualified_or_late_first_set_cannot_be_the_earlier_comparison[late] _
+tests/integration/test_weekly_420.py:183: in test_a_disqualified_or_late_first_set_cannot_be_the_earlier_comparison
+    assert "12 次" in card["finding"] and "30 次" not in card["finding"]
+E   AssertionError: assert ('12 次' in '胸大肌｜本周 1 场，无周内走势。21 日到 25 日，杠铃平板卧推、绳索夹胸持平（6 次）。上斜哑铃卧推持平（6 次）。')
+______________ test_only_exact_self_reported_rir_can_be_compared _______________
+tests/integration/test_weekly_420.py:198: in test_only_exact_self_reported_rir_can_be_compared
+    from healthzip.analytics.report_observations import direct_rir_series
+E   ImportError: cannot import name 'direct_rir_series' from 'healthzip.analytics.report_observations' ($HOME/apple/.local/hz420/base/src/healthzip/analytics/report_observations.py)
+____________ test_opposite_rir_changes_do_not_become_a_shared_score ____________
+tests/integration/test_weekly_420.py:215: in test_opposite_rir_changes_do_not_become_a_shared_score
+    claim, = [c for c in summary["brief_claims"] if value in c["text"]]
+    ^^^^^^
+E   ValueError: not enough values to unpack (expected 1, got 0)
+_________ test_reserve_comparison_uses_only_the_equal_part_of_the_run __________
+tests/integration/test_weekly_420.py:225: in test_reserve_comparison_uses_only_the_equal_part_of_the_run
+    assert "低于" in card["finding"] and "自报余力 2→0 次" in card["finding"]
+E   AssertionError: assert ('低于' in '胸大肌｜本周 1 场，无周内走势。21 日到 25 日，杠铃平板卧推、上斜哑铃卧推、绳索夹胸持平（6 次）。')
+_________ test_rir_does_not_override_equipment_change_on_another_lift __________
+tests/integration/test_weekly_420.py:233: in test_rir_does_not_override_equipment_change_on_another_lift
+    task, = [c for c in summary["brief_claims"] if c["role"] == "action" and "余力" in c["text"]]
+    ^^^^^
+E   ValueError: not enough values to unpack (expected 1, got 0)
+_____________ test_rir_after_position_change_keeps_order_priority ______________
+tests/integration/test_weekly_420.py:249: in test_rir_after_position_change_keeps_order_priority
+    assert "自报余力 2→0 次" in card["finding"] and "3→2" not in card["finding"]
+E   AssertionError: assert ('自报余力 2→0 次' in '胸大肌｜本周 1 场，无周内走势。21 日到 25 日，绳索夹胸、上斜哑铃卧推 21 日起顺序改变，持平（8 次）。16 日原位置 8 次另看。杠铃平板卧推持平（8 次）。')
+=========================== short test summary info ============================
+FAILED tests/integration/test_weekly_420.py::test_level_keeps_the_change_into_the_last_equal_run[values0-\u4f4e\u4e8e-\u56de\u5347]
+FAILED tests/integration/test_weekly_420.py::test_level_keeps_the_change_into_the_last_equal_run[values1-\u9ad8\u4e8e-\u4fdd\u6301]
+FAILED tests/integration/test_weekly_420.py::test_level_keeps_the_change_into_the_last_equal_run[values2-\u4f4e\u4e8e-\u56de\u5347]
+FAILED tests/integration/test_weekly_420.py::test_equal_records_do_not_invent_a_preceding_slope[reps0]
+FAILED tests/integration/test_weekly_420.py::test_equal_records_do_not_invent_a_preceding_slope[reps1]
+FAILED tests/integration/test_weekly_420.py::test_same_last_pair_does_not_merge_different_histories
+FAILED tests/integration/test_weekly_420.py::test_same_counts_show_self_reported_reserve_and_its_signed_rows[values0]
+FAILED tests/integration/test_weekly_420.py::test_same_counts_show_self_reported_reserve_and_its_signed_rows[values1]
+FAILED tests/integration/test_weekly_420.py::test_same_counts_show_self_reported_reserve_and_its_signed_rows[values2]
+FAILED tests/integration/test_weekly_420.py::test_only_the_changing_lift_gets_the_rir_question
+FAILED tests/integration/test_weekly_420.py::test_reserve_changes_are_bound_to_one_work_position
+FAILED tests/integration/test_weekly_420.py::test_a_disqualified_or_late_first_set_cannot_be_the_earlier_comparison[late]
+FAILED tests/integration/test_weekly_420.py::test_only_exact_self_reported_rir_can_be_compared
+FAILED tests/integration/test_weekly_420.py::test_opposite_rir_changes_do_not_become_a_shared_score
+FAILED tests/integration/test_weekly_420.py::test_reserve_comparison_uses_only_the_equal_part_of_the_run
+FAILED tests/integration/test_weekly_420.py::test_rir_does_not_override_equipment_change_on_another_lift
+FAILED tests/integration/test_weekly_420.py::test_rir_after_position_change_keeps_order_priority
+17 failed, 10 passed in 14.89s
