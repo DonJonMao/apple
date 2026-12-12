@@ -1,0 +1,104 @@
+FFFFFFFFFFFFFFFFF                                                        [100%]
+=================================== FAILURES ===================================
+_ test_ordered_segments_keep_previous_and_recent_runs[values0-fall-2-phrases0] _
+tests/integration/test_monthly_reading_revision.py:27: in test_ordered_segments_keep_previous_and_recent_runs
+    assert series["recent_direction"] == direction
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'recent_direction'
+_ test_ordered_segments_keep_previous_and_recent_runs[values1-level-1-phrases1] _
+tests/integration/test_monthly_reading_revision.py:27: in test_ordered_segments_keep_previous_and_recent_runs
+    assert series["recent_direction"] == direction
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'recent_direction'
+_ test_ordered_segments_keep_previous_and_recent_runs[values2-rise-1-phrases2] _
+tests/integration/test_monthly_reading_revision.py:27: in test_ordered_segments_keep_previous_and_recent_runs
+    assert series["recent_direction"] == direction
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'recent_direction'
+_ test_ordered_segments_keep_previous_and_recent_runs[values3-fall-1-phrases3] _
+tests/integration/test_monthly_reading_revision.py:27: in test_ordered_segments_keep_previous_and_recent_runs
+    assert series["recent_direction"] == direction
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'recent_direction'
+_ test_ordered_segments_keep_previous_and_recent_runs[values4-rise-1-phrases4] _
+tests/integration/test_monthly_reading_revision.py:27: in test_ordered_segments_keep_previous_and_recent_runs
+    assert series["recent_direction"] == direction
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'recent_direction'
+_ test_ordered_segments_keep_previous_and_recent_runs[values5-level-1-phrases5] _
+tests/integration/test_monthly_reading_revision.py:27: in test_ordered_segments_keep_previous_and_recent_runs
+    assert series["recent_direction"] == direction
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'recent_direction'
+_ test_ordered_segments_keep_previous_and_recent_runs[values6-rise-3-phrases6] _
+tests/integration/test_monthly_reading_revision.py:27: in test_ordered_segments_keep_previous_and_recent_runs
+    assert series["recent_direction"] == direction
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'recent_direction'
+_ test_ordered_segments_keep_previous_and_recent_runs[values7-fall-1-phrases7] _
+tests/integration/test_monthly_reading_revision.py:27: in test_ordered_segments_keep_previous_and_recent_runs
+    assert series["recent_direction"] == direction
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'recent_direction'
+______ test_time_tie_has_no_invented_order_and_invalid_end_is_not_skipped ______
+tests/integration/test_monthly_reading_revision.py:42: in test_time_tie_has_no_invented_order_and_invalid_end_is_not_skipped
+    assert result["last"] is None and result["latest_ref"] is None
+E   assert (7 is None)
+_ test_signed_brief_explains_scope_and_updates_the_observation[M01-execution-words0] _
+tests/integration/test_monthly_reading_revision.py:71: in test_signed_brief_explains_scope_and_updates_the_observation
+    brief = summary["brief"]
+            ^^^^^^^^^^^^^^^^
+E   KeyError: 'brief'
+_ test_signed_brief_explains_scope_and_updates_the_observation[M04-divergent-words1] _
+tests/integration/test_monthly_reading_revision.py:71: in test_signed_brief_explains_scope_and_updates_the_observation
+    brief = summary["brief"]
+            ^^^^^^^^^^^^^^^^
+E   KeyError: 'brief'
+_ test_signed_brief_explains_scope_and_updates_the_observation[M06-order-words2] _
+tests/integration/test_monthly_reading_revision.py:71: in test_signed_brief_explains_scope_and_updates_the_observation
+    brief = summary["brief"]
+            ^^^^^^^^^^^^^^^^
+E   KeyError: 'brief'
+_ test_signed_brief_explains_scope_and_updates_the_observation[M07-missing-words3] _
+tests/integration/test_monthly_reading_revision.py:71: in test_signed_brief_explains_scope_and_updates_the_observation
+    brief = summary["brief"]
+            ^^^^^^^^^^^^^^^^
+E   KeyError: 'brief'
+_ test_signed_brief_explains_scope_and_updates_the_observation[M08-heart_rate-words4] _
+tests/integration/test_monthly_reading_revision.py:71: in test_signed_brief_explains_scope_and_updates_the_observation
+    brief = summary["brief"]
+            ^^^^^^^^^^^^^^^^
+E   KeyError: 'brief'
+_ test_signed_brief_explains_scope_and_updates_the_observation[M09-execution-words5] _
+tests/integration/test_monthly_reading_revision.py:71: in test_signed_brief_explains_scope_and_updates_the_observation
+    brief = summary["brief"]
+            ^^^^^^^^^^^^^^^^
+E   KeyError: 'brief'
+__________ test_same_training_with_short_sleep_changes_what_to_verify __________
+tests/integration/test_monthly_reading_revision.py:103: in test_same_training_with_short_sleep_changes_what_to_verify
+    assert summary["review_focus"] == "sleep"
+           ^^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'review_focus'
+___ test_explanation_cannot_attach_to_different_selection_or_revised_inputs ____
+tests/integration/test_monthly_reading_revision.py:116: in test_explanation_cannot_attach_to_different_selection_or_revised_inputs
+    with pytest.raises(ValueError, match="preceding_fact_report_"):
+E   Failed: DID NOT RAISE ValueError
+=========================== short test summary info ============================
+FAILED tests/integration/test_monthly_reading_revision.py::test_ordered_segments_keep_previous_and_recent_runs[values0-fall-2-phrases0]
+FAILED tests/integration/test_monthly_reading_revision.py::test_ordered_segments_keep_previous_and_recent_runs[values1-level-1-phrases1]
+FAILED tests/integration/test_monthly_reading_revision.py::test_ordered_segments_keep_previous_and_recent_runs[values2-rise-1-phrases2]
+FAILED tests/integration/test_monthly_reading_revision.py::test_ordered_segments_keep_previous_and_recent_runs[values3-fall-1-phrases3]
+FAILED tests/integration/test_monthly_reading_revision.py::test_ordered_segments_keep_previous_and_recent_runs[values4-rise-1-phrases4]
+FAILED tests/integration/test_monthly_reading_revision.py::test_ordered_segments_keep_previous_and_recent_runs[values5-level-1-phrases5]
+FAILED tests/integration/test_monthly_reading_revision.py::test_ordered_segments_keep_previous_and_recent_runs[values6-rise-3-phrases6]
+FAILED tests/integration/test_monthly_reading_revision.py::test_ordered_segments_keep_previous_and_recent_runs[values7-fall-1-phrases7]
+FAILED tests/integration/test_monthly_reading_revision.py::test_time_tie_has_no_invented_order_and_invalid_end_is_not_skipped
+FAILED tests/integration/test_monthly_reading_revision.py::test_signed_brief_explains_scope_and_updates_the_observation[M01-execution-words0]
+FAILED tests/integration/test_monthly_reading_revision.py::test_signed_brief_explains_scope_and_updates_the_observation[M04-divergent-words1]
+FAILED tests/integration/test_monthly_reading_revision.py::test_signed_brief_explains_scope_and_updates_the_observation[M06-order-words2]
+FAILED tests/integration/test_monthly_reading_revision.py::test_signed_brief_explains_scope_and_updates_the_observation[M07-missing-words3]
+FAILED tests/integration/test_monthly_reading_revision.py::test_signed_brief_explains_scope_and_updates_the_observation[M08-heart_rate-words4]
+FAILED tests/integration/test_monthly_reading_revision.py::test_signed_brief_explains_scope_and_updates_the_observation[M09-execution-words5]
+FAILED tests/integration/test_monthly_reading_revision.py::test_same_training_with_short_sleep_changes_what_to_verify
+FAILED tests/integration/test_monthly_reading_revision.py::test_explanation_cannot_attach_to_different_selection_or_revised_inputs
+17 failed in 9.10s

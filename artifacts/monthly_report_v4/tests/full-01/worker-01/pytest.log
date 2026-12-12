@@ -1,0 +1,52 @@
+........................................................................ [ 21%]
+........................................................................ [ 43%]
+........................................................................ [ 65%]
+...........................................................F............ [ 87%]
+..........................................                               [100%]
+=================================== FAILURES ===================================
+_ test_new_signed_body_and_reading_omit_internal_values_but_audit_keeps_them[month] _
+
+tmp_path = PosixPath('$RUN/full-01/worker-01/pytest-base/test_new_signed_body_and_readi1')
+period = 'month'
+
+    @pytest.mark.parametrize("period", ["week", "month"])
+    def test_new_signed_body_and_reading_omit_internal_values_but_audit_keeps_them(tmp_path, period):
+        path = tmp_path / "ordinary.sqlite3"
+        original_sets(path, period=period)
+        with closing(Repository(path)) as repo:
+            report = create_report(repo, {"cutoff_time": "2026-11-29T23:00:00+08:00", "timezone": "Asia/Shanghai"},
+                period=period, knowledge_root=tmp_path / "missing", include_details=True)
+            body = repo.one("SELECT markdown FROM joint_period_report WHERE report_id=?", (report["report_id"],))[0]
+            internal = [report["version"], report["report_id"], report["content_signature"], report["freeze_request_id"],
+                report["analysis_run_id"], report["current"]["algorithm_version"], report["multi_period"]["version"],
+                report["multi_period"]["fact_id"], report["multi_period"]["focus_fact"]["fact_id"],
+                *[item["series_id"] for item in report["multi_period"]["strength"]]]
+            assert all(value not in body for value in internal)
+            assert not any(label in body for label in ("冻结格式", "事实快照", "多期算法", "测试信息"))
+            assert body == report["markdown"] == load_report(repo, report["report_id"])["markdown"]
+            assert "30 kg" in body and "RIR" in body and "未填" in body and "实际" in body
+            audit = json.dumps(audit_bundle(repo, report["report_id"]), ensure_ascii=False)
+            assert all(value in audit for value in internal)
+            identity = report["report_id"]
+        script = ("from healthzip.db.repository import Repository\n"
+            "from healthzip.workflows.period_report import load_report\n"
+            "from healthzip.ui.review_page import _render_readable_report\n"
+            f"repo=Repository({str(path)!r})\nreport=load_report(repo,{identity!r})\n"
+            "_render_readable_report(report,'prose',repo=repo)\nrepo.close()")
+        app = AppTest.from_string(script).run(timeout=30)
+        assert not app.exception
+        # Hidden receipt attributes deliberately carry identities for provenance.
+        visible = "\n".join(item.value for item in app.markdown if 'style="display:none"' not in item.value
+            and "<span hidden" not in item.value)
+>       assert all(value not in visible for value in internal)
+E       assert False
+E        +  where False = all(<generator object test_new_signed_body_and_reading_omit_internal_values_but_audit_keeps_them.<locals>.<genexpr> at 0xffff9435a180>)
+
+tests/integration/test_report_prose_20261201.py:120: AssertionError
+----------------------------- Captured stderr call -----------------------------
+2026-12-12 12:27:05.202 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call -------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+=========================== short test summary info ============================
+FAILED tests/integration/test_report_prose_20261201.py::test_new_signed_body_and_reading_omit_internal_values_but_audit_keeps_them[month]
+1 failed, 329 passed in 98.73s (0:01:38)

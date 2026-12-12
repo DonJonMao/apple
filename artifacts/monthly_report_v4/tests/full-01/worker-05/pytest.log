@@ -1,0 +1,151 @@
+........................................................................ [ 21%]
+........................................................................ [ 43%]
+.................................................FFF.................... [ 65%]
+........................................................................ [ 87%]
+.........................................                                [100%]
+=================================== FAILURES ===================================
+_ test_conditional_fourth_batch_consumes_the_first_ui_entry_without_retry[False] _
+
+tmp_path = PosixPath('$RUN/full-01/worker-05/pytest-base/test_conditional_fourth_batch_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xffff63c39210>
+ui_failure = False
+
+    @pytest.mark.parametrize("ui_failure", [False, True])
+    def test_conditional_fourth_batch_consumes_the_first_ui_entry_without_retry(tmp_path, monkeypatch, ui_failure):
+        import sys
+    
+        from tests.training.test_monthly_report_v3_acceptance import _complete_probe, _reserve_probe
+        from tools import monthly_report_v3_acceptance as runner
+        from tools import monthly_report_v3_real_browser as ui
+    
+>       ledger, entries, config, authorization_path, _, execution, probe, reservation = _reserve_probe(tmp_path, monkeypatch)
+                                                                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/training/test_monthly_report_v3_real_browser.py:248: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/training/test_monthly_report_v3_acceptance.py:206: in _reserve_probe
+    reservation = runner.reserve_requests(ledger, "compatibility_probe", [("M01", 1)], 0,
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+ledger = PosixPath('$RUN/full-01/worker-05/pytest-base/test_conditional_fourth_batch_0/ledger.json')
+mode = 'compatibility_probe', entries = [('M01', 1)], batch = 0
+additional_authorization = None
+staged_authorization = {'version': 'monthly-v3-probe-formal4-budget-2', 'authorization_source': 'explicit_user_instruction', 'scope': 'probe_then_formal4', 'probe_case': 'M01', ...}
+execution = {'source_tree_sha256': 'synthetic-source-digest', 'ai_contract_sha256': 'a4e10649b02384fb72acbe8c3cd1a08174f2427e5b465...bb755d71b25013f905b8480b27b', 'model': 'controlled-no-network', 'temperature': 0.1, 'timeout_seconds': 20.0, ...}, ...}
+probe_output = PosixPath('$RUN/full-01/worker-05/pytest-base/test_conditional_fourth_batch_0/probe')
+probe_review = None
+
+    def reserve_requests(ledger, mode, entries, batch, *, additional_authorization=None,
+                         staged_authorization=None, execution=None, probe_output=None, probe_review=None):
+        if mode not in {"facts", "diagnostic", "formal", "compatibility_probe"}:
+            raise ValueError("Unknown model budget mode")
+        if staged_authorization is not None:
+            _validate_staged_authorization(staged_authorization)
+            if additional_authorization is not None or not (mode == "compatibility_probe" or mode == "formal" and batch == 4):
+                raise ValueError("The staged instruction applies only to one probe and conditional formal4")
+            if (staged_authorization["ai_contract_sha256"] != ai_contract_digest()
+                    or staged_authorization["prompt_version"] != PROMPT_VERSION
+                    or not execution or execution != {
+                        **_execution_sources(), "model": execution.get("model"),
+                        "public_sources": _public_source_snapshot(Path(execution["public_sources"]["directory"]))}):
+>               raise ValueError("The user instruction must match the current AI contract")
+E               ValueError: The user instruction must match the current AI contract
+
+tools/monthly_report_v3_acceptance.py:377: ValueError
+_ test_conditional_fourth_batch_consumes_the_first_ui_entry_without_retry[True] _
+
+tmp_path = PosixPath('$RUN/full-01/worker-05/pytest-base/test_conditional_fourth_batch_1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xffff621ed550>
+ui_failure = True
+
+    @pytest.mark.parametrize("ui_failure", [False, True])
+    def test_conditional_fourth_batch_consumes_the_first_ui_entry_without_retry(tmp_path, monkeypatch, ui_failure):
+        import sys
+    
+        from tests.training.test_monthly_report_v3_acceptance import _complete_probe, _reserve_probe
+        from tools import monthly_report_v3_acceptance as runner
+        from tools import monthly_report_v3_real_browser as ui
+    
+>       ledger, entries, config, authorization_path, _, execution, probe, reservation = _reserve_probe(tmp_path, monkeypatch)
+                                                                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/training/test_monthly_report_v3_real_browser.py:248: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/training/test_monthly_report_v3_acceptance.py:206: in _reserve_probe
+    reservation = runner.reserve_requests(ledger, "compatibility_probe", [("M01", 1)], 0,
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+ledger = PosixPath('$RUN/full-01/worker-05/pytest-base/test_conditional_fourth_batch_1/ledger.json')
+mode = 'compatibility_probe', entries = [('M01', 1)], batch = 0
+additional_authorization = None
+staged_authorization = {'version': 'monthly-v3-probe-formal4-budget-2', 'authorization_source': 'explicit_user_instruction', 'scope': 'probe_then_formal4', 'probe_case': 'M01', ...}
+execution = {'source_tree_sha256': 'synthetic-source-digest', 'ai_contract_sha256': 'a4e10649b02384fb72acbe8c3cd1a08174f2427e5b465...bb755d71b25013f905b8480b27b', 'model': 'controlled-no-network', 'temperature': 0.1, 'timeout_seconds': 20.0, ...}, ...}
+probe_output = PosixPath('$RUN/full-01/worker-05/pytest-base/test_conditional_fourth_batch_1/probe')
+probe_review = None
+
+    def reserve_requests(ledger, mode, entries, batch, *, additional_authorization=None,
+                         staged_authorization=None, execution=None, probe_output=None, probe_review=None):
+        if mode not in {"facts", "diagnostic", "formal", "compatibility_probe"}:
+            raise ValueError("Unknown model budget mode")
+        if staged_authorization is not None:
+            _validate_staged_authorization(staged_authorization)
+            if additional_authorization is not None or not (mode == "compatibility_probe" or mode == "formal" and batch == 4):
+                raise ValueError("The staged instruction applies only to one probe and conditional formal4")
+            if (staged_authorization["ai_contract_sha256"] != ai_contract_digest()
+                    or staged_authorization["prompt_version"] != PROMPT_VERSION
+                    or not execution or execution != {
+                        **_execution_sources(), "model": execution.get("model"),
+                        "public_sources": _public_source_snapshot(Path(execution["public_sources"]["directory"]))}):
+>               raise ValueError("The user instruction must match the current AI contract")
+E               ValueError: The user instruction must match the current AI contract
+
+tools/monthly_report_v3_acceptance.py:377: ValueError
+__________ test_formal4_ui_rechecks_the_review_sha_after_reservation ___________
+
+tmp_path = PosixPath('$RUN/full-01/worker-05/pytest-base/test_formal4_ui_rechecks_the_r0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xffff6226f790>
+
+    def test_formal4_ui_rechecks_the_review_sha_after_reservation(tmp_path, monkeypatch):
+        from tests.training.test_monthly_report_v3_acceptance import _complete_probe, _reserve_probe
+        from tools import monthly_report_v3_acceptance as runner
+        from tools import monthly_report_v3_real_browser as ui
+    
+>       ledger, entries, config, _, authorization, execution, probe, reservation = _reserve_probe(tmp_path, monkeypatch)
+                                                                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/training/test_monthly_report_v3_real_browser.py:296: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/training/test_monthly_report_v3_acceptance.py:206: in _reserve_probe
+    reservation = runner.reserve_requests(ledger, "compatibility_probe", [("M01", 1)], 0,
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+ledger = PosixPath('$RUN/full-01/worker-05/pytest-base/test_formal4_ui_rechecks_the_r0/ledger.json')
+mode = 'compatibility_probe', entries = [('M01', 1)], batch = 0
+additional_authorization = None
+staged_authorization = {'version': 'monthly-v3-probe-formal4-budget-2', 'authorization_source': 'explicit_user_instruction', 'scope': 'probe_then_formal4', 'probe_case': 'M01', ...}
+execution = {'source_tree_sha256': 'synthetic-source-digest', 'ai_contract_sha256': 'a4e10649b02384fb72acbe8c3cd1a08174f2427e5b465...bb755d71b25013f905b8480b27b', 'model': 'controlled-no-network', 'temperature': 0.1, 'timeout_seconds': 20.0, ...}, ...}
+probe_output = PosixPath('$RUN/full-01/worker-05/pytest-base/test_formal4_ui_rechecks_the_r0/probe')
+probe_review = None
+
+    def reserve_requests(ledger, mode, entries, batch, *, additional_authorization=None,
+                         staged_authorization=None, execution=None, probe_output=None, probe_review=None):
+        if mode not in {"facts", "diagnostic", "formal", "compatibility_probe"}:
+            raise ValueError("Unknown model budget mode")
+        if staged_authorization is not None:
+            _validate_staged_authorization(staged_authorization)
+            if additional_authorization is not None or not (mode == "compatibility_probe" or mode == "formal" and batch == 4):
+                raise ValueError("The staged instruction applies only to one probe and conditional formal4")
+            if (staged_authorization["ai_contract_sha256"] != ai_contract_digest()
+                    or staged_authorization["prompt_version"] != PROMPT_VERSION
+                    or not execution or execution != {
+                        **_execution_sources(), "model": execution.get("model"),
+                        "public_sources": _public_source_snapshot(Path(execution["public_sources"]["directory"]))}):
+>               raise ValueError("The user instruction must match the current AI contract")
+E               ValueError: The user instruction must match the current AI contract
+
+tools/monthly_report_v3_acceptance.py:377: ValueError
+=========================== short test summary info ============================
+FAILED tests/training/test_monthly_report_v3_real_browser.py::test_conditional_fourth_batch_consumes_the_first_ui_entry_without_retry[False]
+FAILED tests/training/test_monthly_report_v3_real_browser.py::test_conditional_fourth_batch_consumes_the_first_ui_entry_without_retry[True]
+FAILED tests/training/test_monthly_report_v3_real_browser.py::test_formal4_ui_rechecks_the_review_sha_after_reservation
+3 failed, 326 passed in 85.96s (0:01:25)

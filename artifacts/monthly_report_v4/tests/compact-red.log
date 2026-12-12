@@ -1,0 +1,28 @@
+FFF                                                                      [100%]
+=================================== FAILURES ===================================
+_____ test_reopen_compact_headline_retains_complete_signed_trajectory[M01] _____
+tests/integration/test_monthly_semantic_contract.py:271: in test_reopen_compact_headline_retains_complete_signed_trajectory
+    assert headline(preview) == result["semantic"]["headline"]
+E   AssertionError: assert '胸大肌 · 杠铃平板卧推...多日记录相近（有一定把握）' == '胸大肌 · 杠铃平板卧推...为 12 次（有一定把握）'
+E     
+E     - 胸大肌 · 杠铃平板卧推 16 日达到高点 12 次，连续 2 次回落至 10、8 次，回到月初记录。上斜哑铃卧推 16 日达到高点 12 次，连续 2 次回落至 10、8 次，回到月初记录。绳索夹胸 6 场均为 12 次（有一定把握）
+E     + 胸大肌 · 杠铃平板卧推 所引记录有升有降。上斜哑铃卧推 所引记录有升有降。绳索夹胸 多日记录相近（有一定把握）
+_____ test_reopen_compact_headline_retains_complete_signed_trajectory[M04] _____
+tests/integration/test_monthly_semantic_contract.py:271: in test_reopen_compact_headline_retains_complete_signed_trajectory
+    assert headline(preview) == result["semantic"]["headline"]
+E   AssertionError: assert '胸大肌 · 动作表现分化...多日记录相近（有一定把握）' == '胸大肌 · 动作表现分化...为 12 次（有一定把握）'
+E     
+E     - 胸大肌 · 动作表现分化，杠铃平板卧推 1 日至25 日，从 8 次增加到 12 次。上斜哑铃卧推 1 日至25 日，从 12 次回落到 8 次。绳索夹胸 6 场均为 12 次（有一定把握）
+E     + 胸大肌 · 动作表现分化，杠铃平板卧推 末次高于首次。上斜哑铃卧推 末次低于首次。绳索夹胸 多日记录相近（有一定把握）
+_____ test_reopen_compact_headline_retains_complete_signed_trajectory[M06] _____
+tests/integration/test_monthly_semantic_contract.py:271: in test_reopen_compact_headline_retains_complete_signed_trajectory
+    assert headline(preview) == result["semantic"]["headline"]
+E   AssertionError: assert '胸大肌 · 上斜哑铃卧推...需分条件核对（有一定把握）' == '胸大肌 · 上斜哑铃卧推...作顺序有变）（有一定把握）'
+E     
+E     - 胸大肌 · 上斜哑铃卧推 1 日至25 日，从 12 次回落到 8 次（动作顺序有变）。杠铃平板卧推 6 场均为 9 次。绳索夹胸 6 场均为 12 次（动作顺序有变）（有一定把握）
+E     + 胸大肌 · 上斜哑铃卧推 需分条件核对。杠铃平板卧推 多日记录相近。绳索夹胸 需分条件核对（有一定把握）
+=========================== short test summary info ============================
+FAILED tests/integration/test_monthly_semantic_contract.py::test_reopen_compact_headline_retains_complete_signed_trajectory[M01]
+FAILED tests/integration/test_monthly_semantic_contract.py::test_reopen_compact_headline_retains_complete_signed_trajectory[M04]
+FAILED tests/integration/test_monthly_semantic_contract.py::test_reopen_compact_headline_retains_complete_signed_trajectory[M06]
+3 failed, 19 deselected in 4.73s

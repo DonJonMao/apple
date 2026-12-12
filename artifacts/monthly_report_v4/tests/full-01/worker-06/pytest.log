@@ -1,0 +1,126 @@
+........................................................................ [ 21%]
+........................................................................ [ 43%]
+........................................................................ [ 65%]
+.....................................................F.F................ [ 87%]
+.........................................                                [100%]
+=================================== FAILURES ===================================
+_ test_normal_frozen_report_page_and_signed_download_keep_each_target_source[revoked-month] _
+
+library = <healthzip.knowledge.workbench.KnowledgeWorkbench object at 0xffff700d0490>
+tmp_path = PosixPath('$RUN/full-01/worker-06/pytest-base/test_normal_frozen_report_page1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xffff951c1d90>
+period = 'month', change = 'revoked'
+
+    @pytest.mark.parametrize('period', ['week', 'month'])
+    @pytest.mark.parametrize('change', ['revoked', 'rights'])
+    def test_normal_frozen_report_page_and_signed_download_keep_each_target_source(library, tmp_path, monkeypatch, period, change):
+        import json
+        from contextlib import closing
+    
+        from streamlit.testing.v1 import AppTest
+    
+        from healthzip.db.repository import Repository
+        from healthzip.workflows.period_report import create_report, load_report
+        from healthzip.workflows.report_objects import audit_bundle, reconstruct_report
+        from tests.sleep_strength_fixture import make_sleep_strength
+    
+        sid = multi_target_source(library)
+        original = KnowledgeWorkbench
+        monkeypatch.setattr('healthzip.knowledge.KnowledgeWorkbench', lambda *a, **kw:
+            original(*a, **{**kw, 'environment_kind': 'synthetic_test'}))
+        path = tmp_path / 'sentence-health.sqlite3'
+        fields = make_sleep_strength(path)
+        with closing(Repository(path)) as repo:
+            report = create_report(repo, fields, period=period, knowledge_root=library.root)
+            receipt = report['sleep_strength_evidence']['sleep_strength']
+            assert_exact_sentence_rows(receipt, sid)
+            for sentence in receipt['statements']:
+                assert report['markdown'].count(sentence['statement']) == 1
+            assert report['markdown'].count('Synthetic applicable explanation one-reviewed-source.') == 1
+            signed = repo.one('SELECT markdown FROM joint_period_report WHERE report_id=?', (report['report_id'],))[0].encode()
+            assert signed == report['markdown'].encode()
+            assert load_report(repo, report['report_id'])['markdown'].encode() == signed
+            detailed = load_report(repo, report['report_id'], include_details=True)
+            assert reconstruct_report(json.loads(json.dumps(audit_bundle(repo, report['report_id'])))) == detailed
+        script = f'''from contextlib import closing
+    from healthzip.db.repository import Repository
+    from healthzip.workflows.period_report import load_report
+    from healthzip.ui.review_page import _render_readable_report
+    with closing(Repository({str(path)!r})) as repo:
+        report=load_report(repo,{report['report_id']!r})
+        _render_readable_report(report,'final-sentence',repo=repo)
+    '''
+        app = AppTest.from_string(script).run(timeout=60)
+        assert not app.exception
+        body = '\n'.join(m.value for m in app.markdown)
+        for sentence in receipt['statements']:
+>           assert sentence['statement'] in body
+E           assert '来源反驳命题“急性睡眠丢失研究使用明确的干预及对照睡眠口径，个人相对较短的设备主睡眠不能自动等同该实验暴露。”；完整覆盖。（出处：Synthetic original one-reviewed-source，Independent methods，第 4 页）' in '<article class="hz-month" data-hz-monthly-summary="observation-reading-3" data-hz-report-id="a416fbf7a295662e3ec3c29e...对动作与训练部位的对应关系。</p><p data-hz-brief="safety"></p></section><p data-hz-brief="update">同条件下再有一场记录，就能开始核对变化。</p></article>'
+
+tests/knowledge/test_final_sentence_bindings.py:165: AssertionError
+----------------------------- Captured stderr call -----------------------------
+2026-12-12 12:26:54.408 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call -------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+_ test_normal_frozen_report_page_and_signed_download_keep_each_target_source[rights-month] _
+
+library = <healthzip.knowledge.workbench.KnowledgeWorkbench object at 0xffff70447ad0>
+tmp_path = PosixPath('$RUN/full-01/worker-06/pytest-base/test_normal_frozen_report_page3')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xffff6f0dac90>
+period = 'month', change = 'rights'
+
+    @pytest.mark.parametrize('period', ['week', 'month'])
+    @pytest.mark.parametrize('change', ['revoked', 'rights'])
+    def test_normal_frozen_report_page_and_signed_download_keep_each_target_source(library, tmp_path, monkeypatch, period, change):
+        import json
+        from contextlib import closing
+    
+        from streamlit.testing.v1 import AppTest
+    
+        from healthzip.db.repository import Repository
+        from healthzip.workflows.period_report import create_report, load_report
+        from healthzip.workflows.report_objects import audit_bundle, reconstruct_report
+        from tests.sleep_strength_fixture import make_sleep_strength
+    
+        sid = multi_target_source(library)
+        original = KnowledgeWorkbench
+        monkeypatch.setattr('healthzip.knowledge.KnowledgeWorkbench', lambda *a, **kw:
+            original(*a, **{**kw, 'environment_kind': 'synthetic_test'}))
+        path = tmp_path / 'sentence-health.sqlite3'
+        fields = make_sleep_strength(path)
+        with closing(Repository(path)) as repo:
+            report = create_report(repo, fields, period=period, knowledge_root=library.root)
+            receipt = report['sleep_strength_evidence']['sleep_strength']
+            assert_exact_sentence_rows(receipt, sid)
+            for sentence in receipt['statements']:
+                assert report['markdown'].count(sentence['statement']) == 1
+            assert report['markdown'].count('Synthetic applicable explanation one-reviewed-source.') == 1
+            signed = repo.one('SELECT markdown FROM joint_period_report WHERE report_id=?', (report['report_id'],))[0].encode()
+            assert signed == report['markdown'].encode()
+            assert load_report(repo, report['report_id'])['markdown'].encode() == signed
+            detailed = load_report(repo, report['report_id'], include_details=True)
+            assert reconstruct_report(json.loads(json.dumps(audit_bundle(repo, report['report_id'])))) == detailed
+        script = f'''from contextlib import closing
+    from healthzip.db.repository import Repository
+    from healthzip.workflows.period_report import load_report
+    from healthzip.ui.review_page import _render_readable_report
+    with closing(Repository({str(path)!r})) as repo:
+        report=load_report(repo,{report['report_id']!r})
+        _render_readable_report(report,'final-sentence',repo=repo)
+    '''
+        app = AppTest.from_string(script).run(timeout=60)
+        assert not app.exception
+        body = '\n'.join(m.value for m in app.markdown)
+        for sentence in receipt['statements']:
+>           assert sentence['statement'] in body
+E           assert '来源反驳命题“急性睡眠丢失研究使用明确的干预及对照睡眠口径，个人相对较短的设备主睡眠不能自动等同该实验暴露。”；完整覆盖。（出处：Synthetic original one-reviewed-source，Independent methods，第 4 页）' in '<article class="hz-month" data-hz-monthly-summary="observation-reading-3" data-hz-report-id="cb47092c81871d99956acf84...对动作与训练部位的对应关系。</p><p data-hz-brief="safety"></p></section><p data-hz-brief="update">同条件下再有一场记录，就能开始核对变化。</p></article>'
+
+tests/knowledge/test_final_sentence_bindings.py:165: AssertionError
+----------------------------- Captured stderr call -----------------------------
+2026-12-12 12:26:59.269 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call -------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+=========================== short test summary info ============================
+FAILED tests/knowledge/test_final_sentence_bindings.py::test_normal_frozen_report_page_and_signed_download_keep_each_target_source[revoked-month]
+FAILED tests/knowledge/test_final_sentence_bindings.py::test_normal_frozen_report_page_and_signed_download_keep_each_target_source[rights-month]
+2 failed, 327 passed in 128.42s (0:02:08)

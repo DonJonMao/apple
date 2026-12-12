@@ -1,0 +1,44 @@
+FFFFF                                                                    [100%]
+=================================== FAILURES ===================================
+_ test_first_action_and_body_link_land_on_the_primary_task_and_current_evidence[M01] _
+tests/integration/test_monthly_reading_revision.py:162: in test_first_action_and_body_link_land_on_the_primary_task_and_current_evidence
+    assert first["observations"][0]["record_ref"] == ref
+E   AssertionError: assert '238f8ca3-080...-aca103a436cf' == '08ff60b4-f64...-d3199176f721'
+E     
+E     - 08ff60b4-f647-5fe0-9bf1-d3199176f721
+E     + 238f8ca3-080b-5c22-8ea9-aca103a436cf
+_ test_first_action_and_body_link_land_on_the_primary_task_and_current_evidence[M04] _
+tests/integration/test_monthly_reading_revision.py:162: in test_first_action_and_body_link_land_on_the_primary_task_and_current_evidence
+    assert first["observations"][0]["record_ref"] == ref
+E   AssertionError: assert '238f8ca3-080...-aca103a436cf' == '7762b786-070...-c0a4e6852c8e'
+E     
+E     - 7762b786-070d-56cd-be46-c0a4e6852c8e
+E     + 238f8ca3-080b-5c22-8ea9-aca103a436cf
+_ test_first_action_and_body_link_land_on_the_primary_task_and_current_evidence[M06] _
+tests/integration/test_monthly_reading_revision.py:162: in test_first_action_and_body_link_land_on_the_primary_task_and_current_evidence
+    assert first["observations"][0]["record_ref"] == ref
+E   AssertionError: assert 'bf5a81c5-181...-247b1c66eac3' == '7762b786-070...-c0a4e6852c8e'
+E     
+E     - 7762b786-070d-56cd-be46-c0a4e6852c8e
+E     + bf5a81c5-1814-570f-b1b6-247b1c66eac3
+_ test_first_action_and_body_link_land_on_the_primary_task_and_current_evidence[M08] _
+tests/integration/test_monthly_reading_revision.py:162: in test_first_action_and_body_link_land_on_the_primary_task_and_current_evidence
+    assert first["observations"][0]["record_ref"] == ref
+E   AssertionError: assert '238f8ca3-080...-aca103a436cf' == '08ff60b4-f64...-d3199176f721'
+E     
+E     - 08ff60b4-f647-5fe0-9bf1-d3199176f721
+E     + 238f8ca3-080b-5c22-8ea9-aca103a436cf
+_ test_first_action_and_body_link_land_on_the_primary_task_and_current_evidence[M09] _
+tests/integration/test_monthly_reading_revision.py:162: in test_first_action_and_body_link_land_on_the_primary_task_and_current_evidence
+    assert first["observations"][0]["record_ref"] == ref
+E   AssertionError: assert '238f8ca3-080...-aca103a436cf' == '08ff60b4-f64...-d3199176f721'
+E     
+E     - 08ff60b4-f647-5fe0-9bf1-d3199176f721
+E     + 238f8ca3-080b-5c22-8ea9-aca103a436cf
+=========================== short test summary info ============================
+FAILED tests/integration/test_monthly_reading_revision.py::test_first_action_and_body_link_land_on_the_primary_task_and_current_evidence[M01]
+FAILED tests/integration/test_monthly_reading_revision.py::test_first_action_and_body_link_land_on_the_primary_task_and_current_evidence[M04]
+FAILED tests/integration/test_monthly_reading_revision.py::test_first_action_and_body_link_land_on_the_primary_task_and_current_evidence[M06]
+FAILED tests/integration/test_monthly_reading_revision.py::test_first_action_and_body_link_land_on_the_primary_task_and_current_evidence[M08]
+FAILED tests/integration/test_monthly_reading_revision.py::test_first_action_and_body_link_land_on_the_primary_task_and_current_evidence[M09]
+5 failed, 18 deselected in 6.09s

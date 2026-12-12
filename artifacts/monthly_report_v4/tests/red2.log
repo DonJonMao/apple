@@ -1,0 +1,50 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+__ test_signed_prior_question_invalidates_future_month_cache_and_explanation ___
+
+tmp_path = PosixPath('/tmp/pytest-user/pytest-1654/test_signed_prior_question_inv0')
+
+    def test_signed_prior_question_invalidates_future_month_cache_and_explanation(tmp_path):
+        from tests.monthly_report_v3_fixture import append_monthly_v3_followup
+    
+        with closing(Repository(tmp_path / "history.db")) as repo:
+            analysis = seed_monthly_v3(repo)["analysis"]
+            append_monthly_v3_followup(repo, bench=10)
+            next_month = {**analysis, "cutoff_time": "2026-12-03T00:00:00+08:00"}
+    
+            def december(**options):
+                return create_report(repo, next_month, period="month", report_month="2026-12",
+                                     knowledge_root=repo.path.parent / "missing", **options)
+    
+            first = december()
+            previous = issue(repo, analysis)
+>           with pytest.raises(ValueError, match="preceding_fact_report_"):
+E           Failed: DID NOT RAISE ValueError
+
+tests/integration/test_monthly_reading_revision.py:139: Failed
+______ test_duplicate_measurement_in_same_source_does_not_select_a_winner ______
+
+    def test_duplicate_measurement_in_same_source_does_not_select_a_winner():
+        from healthzip.analytics.muscle_judgment import _physiology
+        from healthzip.analytics.report_observations import body_observations
+        from tests.unit.test_report_observations import rows
+    
+        context = [{"id": str(i), "known_before_training": True, "metric": "resting_heart_rate_bpm",
+                    "value": v, "source_identity": ["clock", "morning"], "event_end": "2026-11-02T08:00:00+08:00"}
+                   for i, v in enumerate((60, 72))]
+        points = rows([9, 8])
+        for ordered in (context, context[::-1]):
+            points[0]["physiology"] = _physiology({"physiology": [{**ordered[0], "value": 64, "id": "previous"}]}, {})
+            observed = _physiology({"physiology": ordered}, {})
+>           assert {o["record_ref"] for o in observed} == {"0", "1"}
+E           AssertionError: assert {'1'} == {'0', '1'}
+E             
+E             Extra items in the right set:
+E             '0'
+E             Use -v to get more diff
+
+tests/integration/test_monthly_combined_evidence.py:94: AssertionError
+=========================== short test summary info ============================
+FAILED tests/integration/test_monthly_reading_revision.py::test_signed_prior_question_invalidates_future_month_cache_and_explanation
+FAILED tests/integration/test_monthly_combined_evidence.py::test_duplicate_measurement_in_same_source_does_not_select_a_winner
+2 failed, 23 deselected in 2.39s
