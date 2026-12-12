@@ -1,0 +1,4005 @@
+{
+  "synthetic_only": true,
+  "model_calls": 0,
+  "browser": "159.0.8154.6",
+  "baseline": false,
+  "clock": "2026-12-05T17:10:00+08:00",
+  "cases": {
+    "interruption": {
+      "case": "interruption",
+      "review_id": "bed60ede8bb4a130e971c9cdb3861906a3b11592b0c85e3e464668f0cdab40ab",
+      "version": "session-pretraining-review-1.5.0",
+      "elapsed_ready_s": 1.008112408220768,
+      "text": "训练前回顾\n记录截止 · 2026/12/5 17:10\n胸大肌｜先看最近实绩，条件待核对\n\n杠铃平板卧推，先核对疲劳、不适和热身反应。按本场安排记录实绩和休息，确认执行条件。\n\n近 30 天，杠铃平板卧推 合计外重60 kg 8 次、合计外重65 kg 10 次、合计外重60 kg 11 次，只对照相邻同条件原组。\n\n记录本组\n查看最近实绩\n核对今日状态\n其他动作、状态与依据\n刷新本场回顾",
+      "actuals": [
+        {
+          "exercise_id": "psa.ex.barbell_bench_press",
+          "session_id": 1,
+          "record_ref": "a47316d8-fb50-573e-8a1b-eb3550d2ea1c",
+          "row_id": 1,
+          "revision": 1,
+          "position": 1,
+          "at": "2026-11-26T18:00:00+08:00",
+          "load": 60,
+          "value": 8
+        },
+        {
+          "exercise_id": "psa.ex.barbell_bench_press",
+          "session_id": 2,
+          "record_ref": "03ed9da6-9206-55c2-805a-ce678ab16141",
+          "row_id": 2,
+          "revision": 1,
+          "position": 1,
+          "at": "2026-11-29T18:00:00+08:00",
+          "load": 65,
+          "value": 10
+        },
+        {
+          "exercise_id": "psa.ex.barbell_bench_press",
+          "session_id": 3,
+          "record_ref": "aba2c597-3057-55d6-98ef-edecdeb0fa43",
+          "row_id": 3,
+          "revision": 1,
+          "position": 1,
+          "at": "2026-12-02T18:00:00+08:00",
+          "load": 60,
+          "value": 11
+        }
+      ],
+      "issues_before": 1,
+      "target": {
+        "attribution_basis": "declared_training_target",
+        "brief": "杠铃平板卧推 合计外重60 kg 8 次、合计外重65 kg 10 次、合计外重60 kg 11 次，只对照相邻同条件原组",
+        "comparable_exercise_count": 0,
+        "declared_exercise_count": 1,
+        "direction": "insufficient",
+        "exercises": [
+          {
+            "declared_scopes": [
+              "exercise"
+            ],
+            "direction": "insufficient",
+            "exercise_id": "psa.ex.barbell_bench_press",
+            "exercise_name": "杠铃平板卧推",
+            "has_history": true,
+            "instance_ids": [
+              "0a3b2c6d-5ebe-5089-bbe0-b886c24a941f"
+            ],
+            "planned_sides": [
+              "both"
+            ],
+            "tracks": [
+              {
+                "comparable_day_count": 2,
+                "comparable_session_count": 2,
+                "comparison_limitations": [
+                  "review_interrupted_sequence",
+                  "distinct_training_days_insufficient"
+                ],
+                "direction": "insufficient",
+                "equipment_instance_id": "synthetic-f4-bar",
+                "limitations": [],
+                "load_basis": "external_total_kg",
+                "measurement_mode": "repetitions",
+                "observed_session_count": 2,
+                "points": [
+                  {
+                    "available_at": "2026-11-26T18:00:30+08:00",
+                    "comparison_eligible": true,
+                    "comparison_limitations": [],
+                    "date": "2026-11-26",
+                    "distance_m": null,
+                    "duration_s": null,
+                    "exercise_position": 0,
+                    "id": "a47316d8-fb50-573e-8a1b-eb3550d2ea1c",
+                    "local_time": "18:00",
+                    "occurred_at": "2026-11-26T18:00:30+08:00",
+                    "pain_flag": false,
+                    "position": 1,
+                    "previous_actual_ref": null,
+                    "previous_actual_time": null,
+                    "prior_completed_work_sets": 0,
+                    "quality_status": "acceptable",
+                    "record_refs": [
+                      "a47316d8-fb50-573e-8a1b-eb3550d2ea1c"
+                    ],
+                    "recorded_load": "60",
+                    "recorded_unit": "kg",
+                    "reps": 8.0,
+                    "revision": 1,
+                    "rir": 2.0,
+                    "rir_interval": null,
+                    "rpe": null,
+                    "rpe_scale": null,
+                    "session_exercise_id": "6b2b9588-9546-52bb-bcb0-4bffdc95aa34",
+                    "session_id": 1,
+                    "set_position": 1,
+                    "side": "both",
+                    "source_event_id": "3ff3c580-90da-421e-a197-3226bf24e372",
+                    "source_record_id": 1,
+                    "target_change": null,
+                    "unit": "次",
+                    "value": 8.0
+                  },
+                  {
+                    "available_at": "2026-12-02T18:00:30+08:00",
+                    "comparison_eligible": true,
+                    "comparison_limitations": [],
+                    "date": "2026-12-02",
+                    "distance_m": null,
+                    "duration_s": null,
+                    "exercise_position": 0,
+                    "id": "aba2c597-3057-55d6-98ef-edecdeb0fa43",
+                    "local_time": "18:00",
+                    "occurred_at": "2026-12-02T18:00:30+08:00",
+                    "pain_flag": false,
+                    "position": 1,
+                    "previous_actual_ref": "03ed9da6-9206-55c2-805a-ce678ab16141",
+                    "previous_actual_time": "2026-11-29T18:00:30+08:00",
+                    "prior_completed_work_sets": 0,
+                    "quality_status": "acceptable",
+                    "record_refs": [
+                      "aba2c597-3057-55d6-98ef-edecdeb0fa43"
+                    ],
+                    "recorded_load": "60",
+                    "recorded_unit": "kg",
+                    "reps": 11.0,
+                    "revision": 1,
+                    "rir": 2.0,
+                    "rir_interval": null,
+                    "rpe": null,
+                    "rpe_scale": null,
+                    "session_exercise_id": "14dc25b1-f1a1-57c5-b62e-7f420112aa9a",
+                    "session_id": 3,
+                    "set_position": 1,
+                    "side": "both",
+                    "source_event_id": "7aaac137-7356-4513-879c-bf0fc3b14fed",
+                    "source_record_id": 3,
+                    "target_change": null,
+                    "unit": "次",
+                    "value": 11.0
+                  }
+                ],
+                "position": 1,
+                "qualified_segment": {
+                  "ambiguous_refs": [],
+                  "dates": [
+                    "2026-12-02"
+                  ],
+                  "excluded_transitions": [],
+                  "first": 11.0,
+                  "last": 11.0,
+                  "last_eligible_ref": "aba2c597-3057-55d6-98ef-edecdeb0fa43",
+                  "latest_ref": "aba2c597-3057-55d6-98ef-edecdeb0fa43",
+                  "max": 11.0,
+                  "max_refs": [
+                    "aba2c597-3057-55d6-98ef-edecdeb0fa43"
+                  ],
+                  "median": 11.0,
+                  "min": 11.0,
+                  "min_refs": [
+                    "aba2c597-3057-55d6-98ef-edecdeb0fa43"
+                  ],
+                  "pattern": "insufficient",
+                  "recent": [],
+                  "recent_direction": null,
+                  "records": 1,
+                  "runs": [],
+                  "sessions": 1,
+                  "tail": [],
+                  "trailing_decreases": 0,
+                  "transitions": []
+                },
+                "qualified_start": 1,
+                "series_id": "cc1a3cd0fd922ba0e5f5ce0380435decb9e12b0c28bf75b3576e3f18f53f8861",
+                "title": "杠铃平板卧推（合计外重 60 kg，原第 1 组） · 节奏 regular",
+                "training_protocol": {
+                  "effort_protocol": "rir-2",
+                  "protocol_id": "synthetic-f4",
+                  "reference_policy_id": "first_work_set",
+                  "rest_protocol": "synthetic-180s",
+                  "tempo": "regular",
+                  "version": "1"
+                },
+                "unit": "次"
+              },
+              {
+                "comparable_day_count": 1,
+                "comparable_session_count": 1,
+                "comparison_limitations": [
+                  "distinct_training_days_insufficient"
+                ],
+                "direction": "insufficient",
+                "equipment_instance_id": "synthetic-f4-bar",
+                "limitations": [],
+                "load_basis": "external_total_kg",
+                "measurement_mode": "repetitions",
+                "observed_session_count": 1,
+                "points": [
+                  {
+                    "available_at": "2026-11-29T18:00:30+08:00",
+                    "comparison_eligible": true,
+                    "comparison_limitations": [],
+                    "date": "2026-11-29",
+                    "distance_m": null,
+                    "duration_s": null,
+                    "exercise_position": 0,
+                    "id": "03ed9da6-9206-55c2-805a-ce678ab16141",
+                    "local_time": "18:00",
+                    "occurred_at": "2026-11-29T18:00:30+08:00",
+                    "pain_flag": false,
+                    "position": 1,
+                    "previous_actual_ref": "a47316d8-fb50-573e-8a1b-eb3550d2ea1c",
+                    "previous_actual_time": "2026-11-26T18:00:30+08:00",
+                    "prior_completed_work_sets": 0,
+                    "quality_status": "acceptable",
+                    "record_refs": [
+                      "03ed9da6-9206-55c2-805a-ce678ab16141"
+                    ],
+                    "recorded_load": "65",
+                    "recorded_unit": "kg",
+                    "reps": 10.0,
+                    "revision": 1,
+                    "rir": 2.0,
+                    "rir_interval": null,
+                    "rpe": null,
+                    "rpe_scale": null,
+                    "session_exercise_id": "0fd55647-3058-5dcc-a62b-b975c5b77487",
+                    "session_id": 2,
+                    "set_position": 1,
+                    "side": "both",
+                    "source_event_id": "aafdaabc-7ee1-44af-b0d3-87c213f372be",
+                    "source_record_id": 2,
+                    "target_change": null,
+                    "unit": "次",
+                    "value": 10.0
+                  }
+                ],
+                "position": 1,
+                "qualified_segment": {
+                  "ambiguous_refs": [],
+                  "dates": [
+                    "2026-11-29"
+                  ],
+                  "excluded_transitions": [],
+                  "first": 10.0,
+                  "last": 10.0,
+                  "last_eligible_ref": "03ed9da6-9206-55c2-805a-ce678ab16141",
+                  "latest_ref": "03ed9da6-9206-55c2-805a-ce678ab16141",
+                  "max": 10.0,
+                  "max_refs": [
+                    "03ed9da6-9206-55c2-805a-ce678ab16141"
+                  ],
+                  "median": 10.0,
+                  "min": 10.0,
+                  "min_refs": [
+                    "03ed9da6-9206-55c2-805a-ce678ab16141"
+                  ],
+                  "pattern": "insufficient",
+                  "recent": [],
+                  "recent_direction": null,
+                  "records": 1,
+                  "runs": [],
+                  "sessions": 1,
+                  "tail": [],
+                  "trailing_decreases": 0,
+                  "transitions": []
+                },
+                "qualified_start": 0,
+                "series_id": "74b5a514524800cefb481197feaf5368cd6e8b5ff6bf1c2843c244ce9d0ff854",
+                "title": "杠铃平板卧推（合计外重 65 kg，原第 1 组） · 节奏 regular",
+                "training_protocol": {
+                  "effort_protocol": "rir-2",
+                  "protocol_id": "synthetic-f4",
+                  "reference_policy_id": "first_work_set",
+                  "rest_protocol": "synthetic-180s",
+                  "tempo": "regular",
+                  "version": "1"
+                },
+                "unit": "次"
+              }
+            ]
+          }
+        ],
+        "headline": "胸大肌｜先看最近实绩，条件待核对",
+        "historical_exercise_count": 1,
+        "status": "insufficient",
+        "target_id": "muscle.pectoralis_major"
+      },
+      "issued_reading": {
+        "action": "杠铃平板卧推，先核对疲劳、不适和热身反应。按本场安排记录实绩和休息，确认执行条件。",
+        "brief": "近 30 天，杠铃平板卧推 合计外重60 kg 8 次、合计外重65 kg 10 次、合计外重60 kg 11 次，只对照相邻同条件原组。",
+        "followup": "",
+        "headline": "胸大肌｜先看最近实绩，条件待核对",
+        "instance_id": "0a3b2c6d-5ebe-5089-bbe0-b886c24a941f",
+        "set_position": 1,
+        "source_question_ids": [],
+        "target_id": "muscle.pectoralis_major",
+        "version": "pretraining-reading-1"
+      },
+      "reloads": [
+        {
+          "elapsed_reopen_s": 0.8418787866830826,
+          "same_issue": true,
+          "same_text": true,
+          "text_before_reload": "训练前回顾\n记录截止 · 2026/12/5 17:10\n胸大肌｜先看最近实绩，条件待核对\n\n杠铃平板卧推，先核对疲劳、不适和热身反应。按本场安排记录实绩和休息，确认执行条件。\n\n近 30 天，杠铃平板卧推 合计外重60 kg 8 次、合计外重65 kg 10 次、合计外重60 kg 11 次，只对照相邻同条件原组。\n\n记录本组\n查看最近实绩\n核对今日状态\n其他动作、状态与依据\n刷新本场回顾",
+          "issues_after": 1,
+          "screen": {
+            "width": 358,
+            "scroll": 358,
+            "boxes": {
+              "[data-testid=\"session-review\"]": {
+                "top": 313,
+                "bottom": 682.046875,
+                "left": 0,
+                "right": 358,
+                "text": "训练前回顾\n记录截止 · 2026/12/5 17:10\n胸大肌｜先看最近实绩，条件待核对\n\n杠铃平板卧推，先核对疲劳、不适和热身反应。按本场安排记录实绩和休息，确认执行条件。\n\n近 30 天，杠铃平板卧推 合计外重60 kg 8 次、合计外重65 kg 10 次、合计外重60 kg 11 次，只对照相邻同条件原组。\n\n记录本组\n查看最近实绩\n核对今日状态\n其他动作、状态与依据\n刷新本场回顾",
+                "disclosure": false,
+                "rendered": true,
+                "font": "15px"
+              },
+              "[data-testid=\"review-headline\"]": {
+                "top": 361.796875,
+                "bottom": 388.796875,
+                "left": 15,
+                "right": 343,
+                "text": "胸大肌｜先看最近实绩，条件待核对",
+                "disclosure": false,
+                "rendered": true,
+                "font": "18px"
+              },
+              "[data-testid=\"review-action\"]": {
+                "top": 395.796875,
+                "bottom": 442.296875,
+                "left": 15,
+                "right": 343,
+                "text": "杠铃平板卧推，先核对疲劳、不适和热身反应。按本场安排记录实绩和休息，确认执行条件。",
+                "disclosure": false,
+                "rendered": true,
+                "font": "15px"
+              },
+              "[data-testid=\"review-brief\"]": {
+                "top": 449.296875,
+                "bottom": 519.046875,
+                "left": 15,
+                "right": 343,
+                "text": "近 30 天，杠铃平板卧推 合计外重60 kg 8 次、合计外重65 kg 10 次、合计外重60 kg 11 次，只对照相邻同条件原组。",
+                "disclosure": false,
+                "rendered": true,
+                "font": "15px"
+              },
+              "[data-testid=\"review-today\"]": {
+                "top": 629.046875,
+                "bottom": 677.046875,
+                "left": 15,
+                "right": 343,
+                "text": "",
+                "disclosure": true,
+                "rendered": false,
+                "font": "15px"
+              },
+              "[data-testid=\"review-target-performance\"]": {
+                "top": 794.9375,
+                "bottom": 929.4375,
+                "left": 15,
+                "right": 343,
+                "text": "",
+                "disclosure": true,
+                "rendered": false,
+                "font": "12px"
+              },
+              "[data-action=\"record-next\"]": {
+                "top": 531.046875,
+                "bottom": 575.046875,
+                "left": 15,
+                "right": 100.328125,
+                "text": "记录本组",
+                "disclosure": false,
+                "rendered": true,
+                "font": "15px"
+              },
+              "[data-action=\"recent-sets\"]": {
+                "top": 531.046875,
+                "bottom": 575.046875,
+                "left": 106.328125,
+                "right": 221.671875,
+                "text": "查看最近实绩",
+                "disclosure": false,
+                "rendered": true,
+                "font": "15px"
+              },
+              "[data-action=\"pre-state\"]": {
+                "top": 531.046875,
+                "bottom": 575.046875,
+                "left": 227.671875,
+                "right": 343,
+                "text": "核对今日状态",
+                "disclosure": false,
+                "rendered": true,
+                "font": "15px"
+              },
+              "[data-testid=\"review-no-candidate\"]": {
+                "top": 1070.4375,
+                "bottom": 1106.4375,
+                "left": 15,
+                "right": 343,
+                "text": "",
+                "disclosure": true,
+                "rendered": false,
+                "font": "12px"
+              },
+              "[data-action=\"complete-set\"]": {
+                "top": 1327.4375,
+                "bottom": 1371.4375,
+                "left": 45,
+                "right": 344.984375,
+                "text": "",
+                "disclosure": false,
+                "rendered": true,
+                "font": "15px"
+              }
+            },
+            "badControls": [],
+            "page_width": 390,
+            "page_scroll": 390,
+            "viewport": {
+              "width": 390,
+              "height": 844
+            },
+            "sha256": "b4123d17e56199b9bf76a0fa8341fe4f7e92b43dc56d489909f505f68411f54d",
+            "file": "reopen-390.png"
+          }
+        },
+        {
+          "elapsed_reopen_s": 0.9387288317084312,
+          "same_issue": true,
+          "same_text": true,
+          "text_before_reload": "训练前回顾\n记录截止 · 2026/12/5 17:10\n胸大肌｜先看最近实绩，条件待核对\n\n杠铃平板卧推，先核对疲劳、不适和热身反应。按本场安排记录实绩和休息，确认执行条件。\n\n近 30 天，杠铃平板卧推 合计外重60 kg 8 次、合计外重65 kg 10 次、合计外重60 kg 11 次，只对照相邻同条件原组。\n\n记录本组\n查看最近实绩\n核对今日状态\n其他动作、状态与依据\n 刷新本场回顾",
+          "issues_after": 1,
+          "screen": {
+            "width": 1248,
+            "scroll": 1248,
+            "boxes": {
+              "[data-testid=\"session-review\"]": {
+                "top": 332,
+                "bottom": 596.046875,
+                "left": 0,
+                "right": 1248,
+                "text": "训练前回顾\n记录截止 · 2026/12/5 17:10\n胸大肌｜先看最近实绩，条件待核对\n\n杠铃平板卧推，先核对疲劳、不适和热身反应。按本场安排记录实绩和休息，确认执行条件。\n\n近 30 天，杠铃平板卧推 合计外重60 kg 8 次、合计外重65 kg 10 次、合计外重60 kg 11 次，只对照相邻同条件原组。\n\n记录本组\n查看最近实绩\n核对今日状态\n其他动作、状态与依据\n 刷新本场回顾",
+                "disclosure": false,
+                "rendered": true,
+                "font": "15px"
+              },
+              "[data-testid=\"review-headline\"]": {
+                "top": 384.796875,
+                "bottom": 411.796875,
+                "left": 19,
+                "right": 1229,
+                "text": "胸大肌｜先看最近实绩，条件待核对",
+                "disclosure": false,
+                "rendered": true,
+                "font": "18px"
+              },
+              "[data-testid=\"review-action\"]": {
+                "top": 418.796875,
+                "bottom": 442.046875,
+                "left": 19,
+                "right": 1229,
+                "text": "杠铃平板卧推，先核对疲劳、不适和热身反应。按本场安排记录实绩和休息，确认执行条件。",
+                "disclosure": false,
+                "rendered": true,
+                "font": "15px"
+              },
+              "[data-testid=\"review-brief\"]": {
+                "top": 449.046875,
+                "bottom": 472.296875,
+                "left": 19,
+                "right": 1229,
+                "text": "近 30 天，杠铃平板卧推 合计外重60 kg 8 次、合计外重65 kg 10 次、合计外重60 kg 11 次，只对照相邻同条件原组。",
+                "disclosure": false,
+                "rendered": true,
+                "font": "15px"
+              },
+              "[data-testid=\"review-today\"]": {
+                "top": 583.046875,
+                "bottom": 679.046875,
+                "left": 19,
+                "right": 184.890625,
+                "text": "",
+                "disclosure": true,
+                "rendered": false,
+                "font": "15px"
+              },
+              "[data-testid=\"review-target-performance\"]": {
+                "top": 846.4375,
+                "bottom": 1060.4375,
+                "left": 19,
+                "right": 184.890625,
+                "text": "",
+                "disclosure": true,
+                "rendered": false,
+                "font": "12px"
+              },
+              "[data-action=\"record-next\"]": {
+                "top": 484.296875,
+                "bottom": 528.296875,
+                "left": 19,
+                "right": 101,
+                "text": "记录本组",
+                "disclosure": false,
+                "rendered": true,
+                "font": "15px"
+              },
+              "[data-action=\"recent-sets\"]": {
+                "top": 484.296875,
+                "bottom": 528.296875,
+                "left": 107,
+                "right": 219,
+                "text": "查看最近实绩",
+                "disclosure": false,
+                "rendered": true,
+                "font": "15px"
+              },
+              "[data-action=\"pre-state\"]": {
+                "top": 484.296875,
+                "bottom": 528.296875,
+                "left": 225,
+                "right": 337,
+                "text": "核对今日状态",
+                "disclosure": false,
+                "rendered": true,
+                "font": "15px"
+              },
+              "[data-testid=\"review-no-candidate\"]": {
+                "top": 1237.4375,
+                "bottom": 1291.4375,
+                "left": 19,
+                "right": 184.890625,
+                "text": "",
+                "disclosure": true,
+                "rendered": false,
+                "font": "12px"
+              },
+              "[data-action=\"complete-set\"]": {
+                "top": 1074.9375,
+                "bottom": 1118.9375,
+                "left": 1179,
+                "right": 1223,
+                "text": "",
+                "disclosure": false,
+                "rendered": true,
+                "font": "15px"
+              }
+            },
+            "badControls": [],
+            "page_width": 1440,
+            "page_scroll": 1440,
+            "viewport": {
+              "width": 1440,
+              "height": 900
+            },
+            "sha256": "8e9755246b546f9cee9c65c780073e902abc0c5be1e76a159558a63b228f0f3f",
+            "file": "reopen-1440.png"
+          }
+        }
+      ],
+      "checks": {
+        "scoped_direction": true,
+        "both_loads": true,
+        "no_spurious_rise": true,
+        "actuals_visible": true
+      },
+      "first_jump": "最近实绩\n杠铃平板卧推 · 本场第 1 个动作\n杠铃平板卧推｜条件有变，暂不可比\n\n合计外重60 kg 8 次、合计外重65 kg 10 次、合计外重60 kg 11 次，只对照相邻同条件原组\n\n2026/12/2 18:00 · 原第 1 个工作组\n\n60 kg × 11 次 · RIR 2\n\n外部总重 · 原器械 synthetic-f4-bar\n\n场次 3 · 原组修订 1\n\n原组 aba2c597-3057-55d6-98ef-edecdeb0fa43\n\n2026/11/29 18:00 · 原第 1 个工作组\n\n65 kg × 10 次 · RIR 2\n\n外部总重 · 原器械 synthetic-f4-bar\n\n场次 2 · 原组修订 1\n\n原组 03ed9da6-9206-55c2-805a-ce678ab16141\n\n2026/11/26 18:00 · 原第 1 个工作组\n\n60 kg × 8 次 · RIR 2\n\n外部总重 · 原器械 synthetic-f4-bar\n\n场次 1 · 原组修订 1\n\n原组 a47316d8-fb50-573e-8a1b-eb3550d2ea1c\n\n返回继续记录",
+      "jump_ids": [
+        [
+          "aba2c597-3057-55d6-98ef-edecdeb0fa43",
+          "1"
+        ],
+        [
+          "03ed9da6-9206-55c2-805a-ce678ab16141",
+          "1"
+        ],
+        [
+          "a47316d8-fb50-573e-8a1b-eb3550d2ea1c",
+          "1"
+        ]
+      ],
+      "jump_screen": {
+        "width": 358,
+        "scroll": 358,
+        "boxes": {},
+        "badControls": [],
+        "page_width": 390,
+        "page_scroll": 390,
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "sha256": "2b7d9a9809a34a714f6a92194b55f54f91446afc95b0d54f2b5a788f9f5c5c9c",
+        "file": "first-jump-390.png"
+      }
+    },
+    "new-pair": {
+      "case": "new-pair",
+      "review_id": "df5746d8d173272c4647396dce93a3199a2c96b7456a7041c0d47b30afe4f9b1",
+      "version": "session-pretraining-review-1.5.0",
+      "elapsed_ready_s": 1.0269261077046394,
+      "text": "训练前回顾\n记录截止 · 2026/12/5 17:10\n胸大肌｜杠铃平板卧推条件有变，较上次少\n\n杠铃平板卧推，先核对疲劳、不适和热身反应。状态如常再按计划记录，看是否仍回落。\n\n近 30 天，杠铃平板卧推 合计外重65 kg 10 次、合计外重60 kg 11 次、合计外重60 kg 9 次，只对照相邻同条件原组。\n\n记录本组\n查看最近实绩\n核对今日状态\n其他动作、状态与依据\n刷新本场回顾",
+      "actuals": [
+        {
+          "exercise_id": "psa.ex.barbell_bench_press",
+          "session_id": 1,
+          "record_ref": "a9ae912c-c684-55af-9589-40e1e1fcb816",
+          "row_id": 1,
+          "revision": 1,
+          "position": 1,
+          "at": "2026-11-26T18:00:00+08:00",
+          "load": 60,
+          "value": 8
+        },
+        {
+          "exercise_id": "psa.ex.barbell_bench_press",
+          "session_id": 2,
+          "record_ref": "6c225dc7-46f2-550b-962c-ef2e8c8d2cdf",
+          "row_id": 2,
+          "revision": 1,
+          "position": 1,
+          "at": "2026-11-29T18:00:00+08:00",
+          "load": 65,
+          "value": 10
+        },
+        {
+          "exercise_id": "psa.ex.barbell_bench_press",
+          "session_id": 3,
+          "record_ref": "9d2b621e-fed4-5b4a-b896-b79f150a13d5",
+          "row_id": 3,
+          "revision": 1,
+          "position": 1,
+          "at": "2026-12-02T18:00:00+08:00",
+          "load": 60,
+          "value": 11
+        },
+        {
+          "exercise_id": "psa.ex.barbell_bench_press",
+          "session_id": 4,
+          "record_ref": "99abf006-1155-57ab-a96f-c6f46a79090e",
+          "row_id": 4,
+          "revision": 1,
+          "position": 1,
+          "at": "2026-12-04T18:00:00+08:00",
+          "load": 60,
+          "value": 9
+        }
+      ],
+      "issues_before": 1,
+      "target": {
+        "attribution_basis": "declared_training_target",
+        "brief": "杠铃平板卧推 合计外重65 kg 10 次、合计外重60 kg 11 次、合计外重60 kg 9 次，只对照相邻同条件原组",
+        "comparable_exercise_count": 1,
+        "declared_exercise_count": 1,
+        "direction": "lower",
+        "exercises": [
+          {
+            "declared_scopes": [
+              "exercise"
+            ],
+            "direction": "lower",
+            "exercise_id": "psa.ex.barbell_bench_press",
+            "exercise_name": "杠铃平板卧推",
+            "has_history": true,
+            "instance_ids": [
+              "617eaa73-5d12-5635-bdc1-b4b97354eafa"
+            ],
+            "planned_sides": [
+              "both"
+            ],
+            "tracks": [
+              {
+                "comparable_day_count": 3,
+                "comparable_session_count": 3,
+                "comparison_limitations": [
+                  "review_interrupted_sequence"
+                ],
+                "direction": "lower",
+                "equipment_instance_id": "synthetic-f4-bar",
+                "limitations": [],
+                "load_basis": "external_total_kg",
+                "measurement_mode": "repetitions",
+                "observed_session_count": 3,
+                "points": [
+                  {
+                    "available_at": "2026-11-26T18:00:30+08:00",
+                    "comparison_eligible": true,
+                    "comparison_limitations": [],
+                    "date": "2026-11-26",
+                    "distance_m": null,
+                    "duration_s": null,
+                    "exercise_position": 0,
+                    "id": "a9ae912c-c684-55af-9589-40e1e1fcb816",
+                    "local_time": "18:00",
+                    "occurred_at": "2026-11-26T18:00:30+08:00",
+                    "pain_flag": false,
+                    "position": 1,
+                    "previous_actual_ref": null,
+                    "previous_actual_time": null,
+                    "prior_completed_work_sets": 0,
+                    "quality_status": "acceptable",
+                    "record_refs": [
+                      "a9ae912c-c684-55af-9589-40e1e1fcb816"
+                    ],
+                    "recorded_load": "60",
+                    "recorded_unit": "kg",
+                    "reps": 8.0,
+                    "revision": 1,
+                    "rir": 2.0,
+                    "rir_interval": null,
+                    "rpe": null,
+                    "rpe_scale": null,
+                    "session_exercise_id": "6af21b00-c755-5b91-b4bf-232e701c1927",
+                    "session_id": 1,
+                    "set_position": 1,
+                    "side": "both",
+                    "source_event_id": "e72ac982-d75b-41f5-a5e6-2abcbd476b88",
+                    "source_record_id": 1,
+                    "target_change": null,
+                    "unit": "次",
+                    "value": 8.0
+                  },
+                  {
+                    "available_at": "2026-12-02T18:00:30+08:00",
+                    "comparison_eligible": true,
+                    "comparison_limitations": [],
+                    "date": "2026-12-02",
+                    "distance_m": null,
+                    "duration_s": null,
+                    "exercise_position": 0,
+                    "id": "9d2b621e-fed4-5b4a-b896-b79f150a13d5",
+                    "local_time": "18:00",
+                    "occurred_at": "2026-12-02T18:00:30+08:00",
+                    "pain_flag": false,
+                    "position": 1,
+                    "previous_actual_ref": "6c225dc7-46f2-550b-962c-ef2e8c8d2cdf",
+                    "previous_actual_time": "2026-11-29T18:00:30+08:00",
+                    "prior_completed_work_sets": 0,
+                    "quality_status": "acceptable",
+                    "record_refs": [
+                      "9d2b621e-fed4-5b4a-b896-b79f150a13d5"
+                    ],
+                    "recorded_load": "60",
+                    "recorded_unit": "kg",
+                    "reps": 11.0,
+                    "revision": 1,
+                    "rir": 2.0,
+                    "rir_interval": null,
+                    "rpe": null,
+                    "rpe_scale": null,
+                    "session_exercise_id": "96e03b8a-cfe7-5b18-81a1-8a717a8a01d6",
+                    "session_id": 3,
+                    "set_position": 1,
+                    "side": "both",
+                    "source_event_id": "b5e7e8e7-5e63-4a43-88f7-18f8bf276786",
+                    "source_record_id": 3,
+                    "target_change": null,
+                    "unit": "次",
+                    "value": 11.0
+                  },
+                  {
+                    "available_at": "2026-12-04T18:00:30+08:00",
+                    "comparison_eligible": true,
+                    "comparison_limitations": [],
+                    "date": "2026-12-04",
+                    "distance_m": null,
+                    "duration_s": null,
+                    "exercise_position": 0,
+                    "id": "99abf006-1155-57ab-a96f-c6f46a79090e",
+                    "local_time": "18:00",
+                    "occurred_at": "2026-12-04T18:00:30+08:00",
+                    "pain_flag": false,
+                    "position": 1,
+                    "previous_actual_ref": "9d2b621e-fed4-5b4a-b896-b79f150a13d5",
+                    "previous_actual_time": "2026-12-02T18:00:30+08:00",
+                    "prior_completed_work_sets": 0,
+                    "quality_status": "acceptable",
+                    "record_refs": [
+                      "99abf006-1155-57ab-a96f-c6f46a79090e"
+                    ],
+                    "recorded_load": "60",
+                    "recorded_unit": "kg",
+                    "reps": 9.0,
+                    "revision": 1,
+                    "rir": 2.0,
+                    "rir_interval": null,
+                    "rpe": null,
+                    "rpe_scale": null,
+                    "session_exercise_id": "9d8e2498-9018-5075-8dec-f6af6322a090",
+                    "session_id": 4,
+                    "set_position": 1,
+                    "side": "both",
+                    "source_event_id": "0c441929-0f63-4d9f-9aec-52df5e42f687",
+                    "source_record_id": 4,
+                    "target_change": null,
+                    "unit": "次",
+                    "value": 9.0
+                  }
+                ],
+                "position": 1,
+                "qualified_segment": {
+                  "ambiguous_refs": [],
+                  "dates": [
+                    "2026-12-02",
+                    "2026-12-04"
+                  ],
+                  "excluded_transitions": [],
+                  "first": 11.0,
+                  "last": 9.0,
+                  "last_eligible_ref": "99abf006-1155-57ab-a96f-c6f46a79090e",
+                  "latest_ref": "99abf006-1155-57ab-a96f-c6f46a79090e",
+                  "max": 11.0,
+                  "max_refs": [
+                    "9d2b621e-fed4-5b4a-b896-b79f150a13d5"
+                  ],
+                  "median": 10.0,
+                  "min": 9.0,
+                  "min_refs": [
+                    "99abf006-1155-57ab-a96f-c6f46a79090e"
+                  ],
+                  "pattern": "falling",
+                  "recent": [
+                    {
+                      "after": 9.0,
+                      "before": 11.0,
+                      "delta": -2.0,
+                      "from_date": "2026-12-02",
+                      "from_ref": "9d2b621e-fed4-5b4a-b896-b79f150a13d5",
+                      "to_date": "2026-12-04",
+                      "to_ref": "99abf006-1155-57ab-a96f-c6f46a79090e"
+                    }
+                  ],
+                  "recent_direction": "fall",
+                  "records": 2,
+                  "runs": [
+                    {
+                      "direction": "fall",
+                      "end": "99abf006-1155-57ab-a96f-c6f46a79090e",
+                      "length": 1,
+                      "start": "9d2b621e-fed4-5b4a-b896-b79f150a13d5"
+                    }
+                  ],
+                  "sessions": 2,
+                  "tail": [
+                    {
+                      "after": 9.0,
+                      "before": 11.0,
+                      "delta": -2.0,
+                      "from_date": "2026-12-02",
+                      "from_ref": "9d2b621e-fed4-5b4a-b896-b79f150a13d5",
+                      "to_date": "2026-12-04",
+                      "to_ref": "99abf006-1155-57ab-a96f-c6f46a79090e"
+                    }
+                  ],
+                  "trailing_decreases": 1,
+                  "transitions": [
+                    {
+                      "after": 9.0,
+                      "before": 11.0,
+                      "delta": -2.0,
+                      "from_date": "2026-12-02",
+                      "from_ref": "9d2b621e-fed4-5b4a-b896-b79f150a13d5",
+                      "to_date": "2026-12-04",
+                      "to_ref": "99abf006-1155-57ab-a96f-c6f46a79090e"
+                    }
+                  ]
+                },
+                "qualified_start": 1,
+                "series_id": "cc1a3cd0fd922ba0e5f5ce0380435decb9e12b0c28bf75b3576e3f18f53f8861",
+                "title": "杠铃平板卧推（合计外重 60 kg，原第 1 组） · 节奏 regular",
+                "training_protocol": {
+                  "effort_protocol": "rir-2",
+                  "protocol_id": "synthetic-f4",
+                  "reference_policy_id": "first_work_set",
+                  "rest_protocol": "synthetic-180s",
+                  "tempo": "regular",
+                  "version": "1"
+                },
+                "unit": "次"
+              },
+              {
+                "comparable_day_count": 1,
+                "comparable_session_count": 1,
+                "comparison_limitations": [
+                  "distinct_training_days_insufficient"
+                ],
+                "direction": "insufficient",
+                "equipment_instance_id": "synthetic-f4-bar",
+                "limitations": [],
+                "load_basis": "external_total_kg",
+                "measurement_mode": "repetitions",
+                "observed_session_count": 1,
+                "points": [
+                  {
+                    "available_at": "2026-11-29T18:00:30+08:00",
+                    "comparison_eligible": true,
+                    "comparison_limitations": [],
+                    "date": "2026-11-29",
+                    "distance_m": null,
+                    "duration_s": null,
+                    "exercise_position": 0,
+                    "id": "6c225dc7-46f2-550b-962c-ef2e8c8d2cdf",
+                    "local_time": "18:00",
+                    "occurred_at": "2026-11-29T18:00:30+08:00",
+                    "pain_flag": false,
+                    "position": 1,
+                    "previous_actual_ref": "a9ae912c-c684-55af-9589-40e1e1fcb816",
+                    "previous_actual_time": "2026-11-26T18:00:30+08:00",
+                    "prior_completed_work_sets": 0,
+                    "quality_status": "acceptable",
+                    "record_refs": [
+                      "6c225dc7-46f2-550b-962c-ef2e8c8d2cdf"
+                    ],
+                    "recorded_load": "65",
+                    "recorded_unit": "kg",
+                    "reps": 10.0,
+                    "revision": 1,
+                    "rir": 2.0,
+                    "rir_interval": null,
+                    "rpe": null,
+                    "rpe_scale": null,
+                    "session_exercise_id": "7d37c815-3f52-56e3-8054-28f28890c7a8",
+                    "session_id": 2,
+                    "set_position": 1,
+                    "side": "both",
+                    "source_event_id": "a2a65685-bab9-48b3-a207-c5c5c4e7f784",
+                    "source_record_id": 2,
+                    "target_change": null,
+                    "unit": "次",
+                    "value": 10.0
+                  }
+                ],
+                "position": 1,
+                "qualified_segment": {
+                  "ambiguous_refs": [],
+                  "dates": [
+                    "2026-11-29"
+                  ],
+                  "excluded_transitions": [],
+                  "first": 10.0,
+                  "last": 10.0,
+                  "last_eligible_ref": "6c225dc7-46f2-550b-962c-ef2e8c8d2cdf",
+                  "latest_ref": "6c225dc7-46f2-550b-962c-ef2e8c8d2cdf",
+                  "max": 10.0,
+                  "max_refs": [
+                    "6c225dc7-46f2-550b-962c-ef2e8c8d2cdf"
+                  ],
+                  "median": 10.0,
+                  "min": 10.0,
+                  "min_refs": [
+                    "6c225dc7-46f2-550b-962c-ef2e8c8d2cdf"
+                  ],
+                  "pattern": "insufficient",
+                  "recent": [],
+                  "recent_direction": null,
+                  "records": 1,
+                  "runs": [],
+                  "sessions": 1,
+                  "tail": [],
+                  "trailing_decreases": 0,
+                  "transitions": []
+                },
+                "qualified_start": 0,
+                "series_id": "74b5a514524800cefb481197feaf5368cd6e8b5ff6bf1c2843c244ce9d0ff854",
+                "title": "杠铃平板卧推（合计外重 65 kg，原第 1 组） · 节奏 regular",
+                "training_protocol": {
+                  "effort_protocol": "rir-2",
+                  "protocol_id": "synthetic-f4",
+                  "reference_policy_id": "first_work_set",
+                  "rest_protocol": "synthetic-180s",
+                  "tempo": "regular",
+                  "version": "1"
+                },
+                "unit": "次"
+              }
+            ]
+          }
+        ],
+        "headline": "胸大肌｜杠铃平板卧推条件有变，较上次少",
+        "historical_exercise_count": 1,
+        "status": "single_exercise_only",
+        "target_id": "muscle.pectoralis_major"
+      },
+      "issued_reading": {
+        "action": "杠铃平板卧推，先核对疲劳、不适和热身反应。状态如常再按计划记录，看是否仍回落。",
+        "brief": "近 30 天，杠铃平板卧推 合计外重65 kg 10 次、合计外重60 kg 11 次、合计外重60 kg 9 次，只对照相邻同条件原组。",
+        "followup": "",
+        "headline": "胸大肌｜杠铃平板卧推条件有变，较上次少",
+        "instance_id": "617eaa73-5d12-5635-bdc1-b4b97354eafa",
+        "set_position": 1,
+        "source_question_ids": [],
+        "target_id": "muscle.pectoralis_major",
+        "version": "pretraining-reading-1"
+      },
+      "reloads": [
+        {
+          "elapsed_reopen_s": 0.878862202167511,
+          "same_issue": true,
+          "same_text": true,
+          "text_before_reload": "训练前回顾\n记录截止 · 2026/12/5 17:10\n胸大肌｜杠铃平板卧推条件有变，较上次少\n\n杠铃平板卧推，先核对疲劳、不适和热身反应。状态如常再按计划记录，看是否仍回落。\n\n近 30 天，杠铃平板卧推 合计外重65 kg 10 次、合计外重60 kg 11 次、合计外重60 kg 9 次，只对照相邻同条件原组。\n\n记录本组\n查看最近实绩\n核对今日状态\n其他动作、状态与依据\n刷新本场回顾",
+          "issues_after": 1,
+          "screen": {
+            "width": 358,
+            "scroll": 358,
+            "boxes": {
+              "[data-testid=\"session-review\"]": {
+                "top": 313,
+                "bottom": 709.046875,
+                "left": 0,
+                "right": 358,
+                "text": "训练前回顾\n记录截止 · 2026/12/5 17:10\n胸大肌｜杠铃平板卧推条件有变，较上次少\n\n杠铃平板卧推，先核对疲劳、不适和热身反应。状态如常再按计划记录，看是否仍回落。\n\n近 30 天，杠铃平板卧推 合计外重65 kg 10 次、合计外重60 kg 11 次、合计外重60 kg 9 次，只对照相邻同条件原组。\n\n记录本组\n查看最近实绩\n核对今日状态\n其他动作、状态与依据\n刷新本场回顾",
+                "disclosure": false,
+                "rendered": true,
+                "font": "15px"
+              },
+              "[data-testid=\"review-headline\"]": {
+                "top": 361.796875,
+                "bottom": 415.796875,
+                "left": 15,
+                "right": 343,
+                "text": "胸大肌｜杠铃平板卧推条件有变，较上次少",
+                "disclosure": false,
+                "rendered": true,
+                "font": "18px"
+              },
+              "[data-testid=\"review-action\"]": {
+                "top": 422.796875,
+                "bottom": 469.296875,
+                "left": 15,
+                "right": 343,
+                "text": "杠铃平板卧推，先核对疲劳、不适和热身反应。状态如常再按计划记录，看是否仍回落。",
+                "disclosure": false,
+                "rendered": true,
+                "font": "15px"
+              },
+              "[data-testid=\"review-brief\"]": {
+                "top": 476.296875,
+                "bottom": 546.046875,
+                "left": 15,
+                "right": 343,
+                "text": "近 30 天，杠铃平板卧推 合计外重65 kg 10 次、合计外重60 kg 11 次、合计外重60 kg 9 次，只对照相邻同条件原组。",
+                "disclosure": false,
+                "rendered": true,
+                "font": "15px"
+              },
+              "[data-testid=\"review-today\"]": {
+                "top": 656.046875,
+                "bottom": 704.046875,
+                "left": 15,
+                "right": 343,
+                "text": "",
+                "disclosure": true,
+                "rendered": false,
+                "font": "15px"
+              },
+              "[data-testid=\"review-target-performance\"]": {
+                "top": 839.9375,
+                "bottom": 974.4375,
+                "left": 15,
+                "right": 343,
+                "text": "",
+                "disclosure": true,
+                "rendered": false,
+                "font": "12px"
+              },
+              "[data-action=\"record-next\"]": {
+                "top": 558.046875,
+                "bottom": 602.046875,
+                "left": 15,
+                "right": 100.328125,
+                "text": "记录本组",
+                "disclosure": false,
+                "rendered": true,
+                "font": "15px"
+              },
+              "[data-action=\"recent-sets\"]": {
+                "top": 558.046875,
+                "bottom": 602.046875,
+                "left": 106.328125,
+                "right": 221.671875,
+                "text": "查看最近实绩",
+                "disclosure": false,
+                "rendered": true,
+                "font": "15px"
+              },
+              "[data-action=\"pre-state\"]": {
+                "top": 558.046875,
+                "bottom": 602.046875,
+                "left": 227.671875,
+                "right": 343,
+                "text": "核对今日状态",
+                "disclosure": false,
+                "rendered": true,
+                "font": "15px"
+              },
+              "[data-testid=\"review-no-candidate\"]": {
+                "top": 1115.4375,
+                "bottom": 1151.4375,
+                "left": 15,
+                "right": 343,
+                "text": "",
+                "disclosure": true,
+                "rendered": false,
+                "font": "12px"
+              },
+              "[data-action=\"complete-set\"]": {
+                "top": 1354.4375,
+                "bottom": 1398.4375,
+                "left": 45,
+                "right": 344.984375,
+                "text": "",
+                "disclosure": false,
+                "rendered": true,
+                "font": "15px"
+              }
+            },
+            "badControls": [],
+            "page_width": 390,
+            "page_scroll": 390,
+            "viewport": {
+              "width": 390,
+              "height": 844
+            },
+            "sha256": "96bc1c284134631a8d0735c3a47cc9bfd391a405bf1940337145672372528957",
+            "file": "reopen-390.png"
+          }
+        },
+        {
+          "elapsed_reopen_s": 0.814853623509407,
+          "same_issue": true,
+          "same_text": true,
+          "text_before_reload": "训练前回顾\n记录截止 · 2026/12/5 17:10\n胸大肌｜杠铃平板卧推条件有变，较上次少\n\n杠铃平板卧推，先核对疲劳、不适和热身反应。状态如常再按计划记录，看是否仍回落。\n\n近 30 天，杠铃平板卧推 合计外重65 kg 10 次、合计外重60 kg 11 次、合计外重60 kg 9 次，只对照相邻同条件原组。\n\n记录本组\n查看最近实绩\n核对今日状态\n其他动作、状态与依据\n 刷新本场回顾",
+          "issues_after": 1,
+          "screen": {
+            "width": 1248,
+            "scroll": 1248,
+            "boxes": {
+              "[data-testid=\"session-review\"]": {
+                "top": 332,
+                "bottom": 596.046875,
+                "left": 0,
+                "right": 1248,
+                "text": "训练前回顾\n记录截止 · 2026/12/5 17:10\n胸大肌｜杠铃平板卧推条件有变，较上次少\n\n杠铃平板卧推，先核对疲劳、不适和热身反应。状态如常再按计划记录，看是否仍回落。\n\n近 30 天，杠铃平板卧推 合计外重65 kg 10 次、合计外重60 kg 11 次、合计外重60 kg 9 次，只对照相邻同条件原组。\n\n记录本组\n查看最近实绩\n核对今日状态\n其他动作、状态与依据\n 刷新本场回顾",
+                "disclosure": false,
+                "rendered": true,
+                "font": "15px"
+              },
+              "[data-testid=\"review-headline\"]": {
+                "top": 384.796875,
+                "bottom": 411.796875,
+                "left": 19,
+                "right": 1229,
+                "text": "胸大肌｜杠铃平板卧推条件有变，较上次少",
+                "disclosure": false,
+                "rendered": true,
+                "font": "18px"
+              },
+              "[data-testid=\"review-action\"]": {
+                "top": 418.796875,
+                "bottom": 442.046875,
+                "left": 19,
+                "right": 1229,
+                "text": "杠铃平板卧推，先核对疲劳、不适和热身反应。状态如常再按计划记录，看是否仍回落。",
+                "disclosure": false,
+                "rendered": true,
+                "font": "15px"
+              },
+              "[data-testid=\"review-brief\"]": {
+                "top": 449.046875,
+                "bottom": 472.296875,
+                "left": 19,
+                "right": 1229,
+                "text": "近 30 天，杠铃平板卧推 合计外重65 kg 10 次、合计外重60 kg 11 次、合计外重60 kg 9 次，只对照相邻同条件原组。",
+                "disclosure": false,
+                "rendered": true,
+                "font": "15px"
+              },
+              "[data-testid=\"review-today\"]": {
+                "top": 583.046875,
+                "bottom": 679.046875,
+                "left": 19,
+                "right": 184.890625,
+                "text": "",
+                "disclosure": true,
+                "rendered": false,
+                "font": "15px"
+              },
+              "[data-testid=\"review-target-performance\"]": {
+                "top": 882.4375,
+                "bottom": 1139.9375,
+                "left": 19,
+                "right": 184.890625,
+                "text": "",
+                "disclosure": true,
+                "rendered": false,
+                "font": "12px"
+              },
+              "[data-action=\"record-next\"]": {
+                "top": 484.296875,
+                "bottom": 528.296875,
+                "left": 19,
+                "right": 101,
+                "text": "记录本组",
+                "disclosure": false,
+                "rendered": true,
+                "font": "15px"
+              },
+              "[data-action=\"recent-sets\"]": {
+                "top": 484.296875,
+                "bottom": 528.296875,
+                "left": 107,
+                "right": 219,
+                "text": "查看最近实绩",
+                "disclosure": false,
+                "rendered": true,
+                "font": "15px"
+              },
+              "[data-action=\"pre-state\"]": {
+                "top": 484.296875,
+                "bottom": 528.296875,
+                "left": 225,
+                "right": 337,
+                "text": "核对今日状态",
+                "disclosure": false,
+                "rendered": true,
+                "font": "15px"
+              },
+              "[data-testid=\"review-no-candidate\"]": {
+                "top": 1316.9375,
+                "bottom": 1370.9375,
+                "left": 19,
+                "right": 184.890625,
+                "text": "",
+                "disclosure": true,
+                "rendered": false,
+                "font": "12px"
+              },
+              "[data-action=\"complete-set\"]": {
+                "top": 1074.9375,
+                "bottom": 1118.9375,
+                "left": 1179,
+                "right": 1223,
+                "text": "",
+                "disclosure": false,
+                "rendered": true,
+                "font": "15px"
+              }
+            },
+            "badControls": [],
+            "page_width": 1440,
+            "page_scroll": 1440,
+            "viewport": {
+              "width": 1440,
+              "height": 900
+            },
+            "sha256": "449cfcfe70afd24f0e557b0a11b17a1b1085384fa5fd8b771cc9dabb1415e44e",
+            "file": "reopen-1440.png"
+          }
+        }
+      ],
+      "checks": {
+        "scoped_direction": true,
+        "both_loads": true,
+        "no_spurious_rise": true,
+        "actuals_visible": true
+      },
+      "first_jump": "最近实绩\n杠铃平板卧推 · 本场第 1 个动作\n杠铃平板卧推｜条件有变，较上次少\n\n合计外重65 kg 10 次、合计外重60 kg 11 次、合计外重60 kg 9 次，只对照相邻同条件原组\n\n2026/12/4 18:00 · 原第 1 个工作组\n\n60 kg × 9 次 · RIR 2\n\n外部总重 · 原器械 synthetic-f4-bar\n\n场次 4 · 原组修订 1\n\n原组 99abf006-1155-57ab-a96f-c6f46a79090e\n\n2026/12/2 18:00 · 原第 1 个工作组\n\n60 kg × 11 次 · RIR 2\n\n外部总重 · 原器械 synthetic-f4-bar\n\n场次 3 · 原组修订 1\n\n原组 9d2b621e-fed4-5b4a-b896-b79f150a13d5\n\n2026/11/29 18:00 · 原第 1 个工作组\n\n65 kg × 10 次 · RIR 2\n\n外部总重 · 原器械 synthetic-f4-bar\n\n场次 2 · 原组修订 1\n\n原组 6c225dc7-46f2-550b-962c-ef2e8c8d2cdf\n\n2026/11/26 18:00 · 原第 1 个工作组\n\n60 kg × 8 次 · RIR 2\n\n外部总重 · 原器械 synthetic-f4-bar\n\n场次 1 · 原组修订 1\n\n原组 a9ae912c-c684-55af-9589-40e1e1fcb816\n\n返回继续记录",
+      "jump_ids": [
+        [
+          "99abf006-1155-57ab-a96f-c6f46a79090e",
+          "1"
+        ],
+        [
+          "9d2b621e-fed4-5b4a-b896-b79f150a13d5",
+          "1"
+        ],
+        [
+          "6c225dc7-46f2-550b-962c-ef2e8c8d2cdf",
+          "1"
+        ],
+        [
+          "a9ae912c-c684-55af-9589-40e1e1fcb816",
+          "1"
+        ]
+      ],
+      "jump_screen": {
+        "width": 358,
+        "scroll": 358,
+        "boxes": {},
+        "badControls": [],
+        "page_width": 390,
+        "page_scroll": 390,
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "sha256": "b2f7d35f92431add0fcd7f72eb23425389e6a69fcf2ffc93e74e0aa382244215",
+        "file": "first-jump-390.png"
+      }
+    },
+    "with-prior": {
+      "case": "with-prior",
+      "review_id": "cd5acb7d550d9cf9d5196708f0ebbeace92e7dedfb573700528327effd2b3831",
+      "version": "session-pretraining-review-1.5.0",
+      "elapsed_ready_s": 1.0717170163989067,
+      "text": "训练前回顾\n记录截止 · 2026/12/5 17:10\n胸大肌｜3 项中 2 项可比，动作分化，上斜哑铃卧推先升后回落，绳索夹胸持平\n\n上斜哑铃卧推，先核对疲劳、不适和热身反应。状态如常再按计划记录，看是否仍回落。\n\n往期跟进 · 杠铃平板卧推中途更换过条件，回到原条件后另行观察。上斜哑铃卧推还没有新实绩，待观察。\n\n记录本组\n查看最近实绩\n核对今日状态\n其他动作、状态与依据\n刷新本场回顾",
+      "actuals": [],
+      "issues_before": 1,
+      "target": {
+        "attribution_basis": "declared_training_target",
+        "brief": "杠铃平板卧推 合计外重60 kg 10 次、合计外重65 kg 5 次、合计外重60 kg 11 次，只对照相邻同条件原组。上斜哑铃卧推 9、12、8 次。绳索夹胸 12、12、12 次",
+        "comparable_exercise_count": 2,
+        "declared_exercise_count": 3,
+        "direction": "mixed",
+        "exercises": [
+          {
+            "declared_scopes": [
+              "exercise"
+            ],
+            "direction": "insufficient",
+            "exercise_id": "psa.ex.barbell_bench_press",
+            "exercise_name": "杠铃平板卧推",
+            "has_history": true,
+            "instance_ids": [
+              "46f11ec6-005d-56e2-8d1c-314f50aecb9c"
+            ],
+            "planned_sides": [
+              "both"
+            ],
+            "tracks": [
+              {
+                "comparable_day_count": 5,
+                "comparable_session_count": 5,
+                "comparison_limitations": [
+                  "review_interrupted_sequence",
+                  "distinct_training_days_insufficient"
+                ],
+                "direction": "insufficient",
+                "equipment_instance_id": "synthetic-judgment-barbell",
+                "limitations": [],
+                "load_basis": "external_total_kg",
+                "measurement_mode": "repetitions",
+                "observed_session_count": 5,
+                "points": [
+                  {
+                    "available_at": "2026-11-09T18:03:40+08:00",
+                    "comparison_eligible": true,
+                    "comparison_limitations": [],
+                    "date": "2026-11-09",
+                    "distance_m": null,
+                    "duration_s": null,
+                    "exercise_position": 0,
+                    "id": "b918908b-8e8a-5b53-a548-c153af98742c",
+                    "local_time": "18:03",
+                    "occurred_at": "2026-11-09T18:03:40+08:00",
+                    "pain_flag": false,
+                    "position": 1,
+                    "previous_actual_ref": null,
+                    "previous_actual_time": null,
+                    "prior_completed_work_sets": 0,
+                    "quality_status": "acceptable",
+                    "record_refs": [
+                      "b918908b-8e8a-5b53-a548-c153af98742c"
+                    ],
+                    "recorded_load": "60",
+                    "recorded_unit": "kg",
+                    "reps": 9.0,
+                    "revision": 2,
+                    "rir": 2.0,
+                    "rir_interval": null,
+                    "rpe": null,
+                    "rpe_scale": null,
+                    "session_exercise_id": "c4c1ef4e-6ae2-5195-b064-030f09c94c23",
+                    "session_id": 4,
+                    "set_position": 1,
+                    "side": "both",
+                    "source_event_id": "judgment-completed-2026-11-09-psa.ex.barbell_bench_press",
+                    "source_record_id": 10,
+                    "target_change": null,
+                    "unit": "次",
+                    "value": 9.0
+                  },
+                  {
+                    "available_at": "2026-11-16T18:03:40+08:00",
+                    "comparison_eligible": true,
+                    "comparison_limitations": [],
+                    "date": "2026-11-16",
+                    "distance_m": null,
+                    "duration_s": null,
+                    "exercise_position": 0,
+                    "id": "d504735f-eb38-50f4-861f-cf7acafe5dd3",
+                    "local_time": "18:03",
+                    "occurred_at": "2026-11-16T18:03:40+08:00",
+                    "pain_flag": false,
+                    "position": 1,
+                    "previous_actual_ref": "b918908b-8e8a-5b53-a548-c153af98742c",
+                    "previous_actual_time": "2026-11-09T18:03:40+08:00",
+                    "prior_completed_work_sets": 0,
+                    "quality_status": "acceptable",
+                    "record_refs": [
+                      "d504735f-eb38-50f4-861f-cf7acafe5dd3"
+                    ],
+                    "recorded_load": "60",
+                    "recorded_unit": "kg",
+                    "reps": 12.0,
+                    "revision": 2,
+                    "rir": 2.0,
+                    "rir_interval": null,
+                    "rpe": null,
+                    "rpe_scale": null,
+                    "session_exercise_id": "bc7215ba-a483-5ff9-87bf-f9fc654cb727",
+                    "session_id": 5,
+                    "set_position": 1,
+                    "side": "both",
+                    "source_event_id": "judgment-completed-2026-11-16-psa.ex.barbell_bench_press",
+                    "source_record_id": 13,
+                    "target_change": null,
+                    "unit": "次",
+                    "value": 12.0
+                  },
+                  {
+                    "available_at": "2026-11-23T18:03:40+08:00",
+                    "comparison_eligible": true,
+                    "comparison_limitations": [],
+                    "date": "2026-11-23",
+                    "distance_m": null,
+                    "duration_s": null,
+                    "exercise_position": 0,
+                    "id": "ab363f61-dbf2-5cd7-8b77-bf7d5e2b0980",
+                    "local_time": "18:03",
+                    "occurred_at": "2026-11-23T18:03:40+08:00",
+                    "pain_flag": false,
+                    "position": 1,
+                    "previous_actual_ref": "d504735f-eb38-50f4-861f-cf7acafe5dd3",
+                    "previous_actual_time": "2026-11-16T18:03:40+08:00",
+                    "prior_completed_work_sets": 0,
+                    "quality_status": "acceptable",
+                    "record_refs": [
+                      "ab363f61-dbf2-5cd7-8b77-bf7d5e2b0980"
+                    ],
+                    "recorded_load": "60",
+                    "recorded_unit": "kg",
+                    "reps": 8.0,
+                    "revision": 2,
+                    "rir": 2.0,
+                    "rir_interval": null,
+                    "rpe": null,
+                    "rpe_scale": null,
+                    "session_exercise_id": "06170bb5-e66f-54a2-8bdb-64762722e636",
+                    "session_id": 6,
+                    "set_position": 1,
+                    "side": "both",
+                    "source_event_id": "judgment-completed-2026-11-23-psa.ex.barbell_bench_press",
+                    "source_record_id": 16,
+                    "target_change": null,
+                    "unit": "次",
+                    "value": 8.0
+                  },
+                  {
+                    "available_at": "2026-12-02T18:03:40+08:00",
+                    "comparison_eligible": true,
+                    "comparison_limitations": [],
+                    "date": "2026-12-02",
+                    "distance_m": null,
+                    "duration_s": null,
+                    "exercise_position": 0,
+                    "id": "ad13f6da-a8e4-55e9-8140-5337bd1f418a",
+                    "local_time": "18:03",
+                    "occurred_at": "2026-12-02T18:03:40+08:00",
+                    "pain_flag": false,
+                    "position": 1,
+                    "previous_actual_ref": "ab363f61-dbf2-5cd7-8b77-bf7d5e2b0980",
+                    "previous_actual_time": "2026-11-23T18:03:40+08:00",
+                    "prior_completed_work_sets": 0,
+                    "quality_status": "acceptable",
+                    "record_refs": [
+                      "ad13f6da-a8e4-55e9-8140-5337bd1f418a"
+                    ],
+                    "recorded_load": "60",
+                    "recorded_unit": "kg",
+                    "reps": 10.0,
+                    "revision": 2,
+                    "rir": 2.0,
+                    "rir_interval": null,
+                    "rpe": null,
+                    "rpe_scale": null,
+                    "session_exercise_id": "41825564-86dd-5bf2-9de7-1265b05bb354",
+                    "session_id": 7,
+                    "set_position": 1,
+                    "side": "both",
+                    "source_event_id": "judgment-completed-2026-12-02-psa.ex.barbell_bench_press",
+                    "source_record_id": 19,
+                    "target_change": null,
+                    "unit": "次",
+                    "value": 10.0
+                  },
+                  {
+                    "available_at": "2026-12-04T18:03:40+08:00",
+                    "comparison_eligible": true,
+                    "comparison_limitations": [],
+                    "date": "2026-12-04",
+                    "distance_m": null,
+                    "duration_s": null,
+                    "exercise_position": 0,
+                    "id": "c0ac2f96-2209-5e55-a9f3-7136c70740fb",
+                    "local_time": "18:03",
+                    "occurred_at": "2026-12-04T18:03:40+08:00",
+                    "pain_flag": false,
+                    "position": 1,
+                    "previous_actual_ref": "5d58950e-ed61-5c8e-bfa8-6ac861ae3eed",
+                    "previous_actual_time": "2026-12-03T18:03:40+08:00",
+                    "prior_completed_work_sets": 0,
+                    "quality_status": "acceptable",
+                    "record_refs": [
+                      "c0ac2f96-2209-5e55-a9f3-7136c70740fb"
+                    ],
+                    "recorded_load": "60",
+                    "recorded_unit": "kg",
+                    "reps": 11.0,
+                    "revision": 2,
+                    "rir": 2.0,
+                    "rir_interval": null,
+                    "rpe": null,
+                    "rpe_scale": null,
+                    "session_exercise_id": "dd7a9531-3722-5c7b-849d-af4766a98917",
+                    "session_id": 10,
+                    "set_position": 1,
+                    "side": "both",
+                    "source_event_id": "judgment-completed-2026-12-04-psa.ex.barbell_bench_press",
+                    "source_record_id": 24,
+                    "target_change": null,
+                    "unit": "次",
+                    "value": 11.0
+                  }
+                ],
+                "position": 1,
+                "qualified_segment": {
+                  "ambiguous_refs": [],
+                  "dates": [
+                    "2026-12-04"
+                  ],
+                  "excluded_transitions": [],
+                  "first": 11.0,
+                  "last": 11.0,
+                  "last_eligible_ref": "c0ac2f96-2209-5e55-a9f3-7136c70740fb",
+                  "latest_ref": "c0ac2f96-2209-5e55-a9f3-7136c70740fb",
+                  "max": 11.0,
+                  "max_refs": [
+                    "c0ac2f96-2209-5e55-a9f3-7136c70740fb"
+                  ],
+                  "median": 11.0,
+                  "min": 11.0,
+                  "min_refs": [
+                    "c0ac2f96-2209-5e55-a9f3-7136c70740fb"
+                  ],
+                  "pattern": "insufficient",
+                  "recent": [],
+                  "recent_direction": null,
+                  "records": 1,
+                  "runs": [],
+                  "sessions": 1,
+                  "tail": [],
+                  "trailing_decreases": 0,
+                  "transitions": []
+                },
+                "qualified_start": 4,
+                "series_id": "ec1713af24a534f583ca7902b670ed8e9091acee66ca669bb71fad96f8fe4321",
+                "title": "杠铃平板卧推（合计外重 60 kg，原第 1 组） · 节奏 controlled",
+                "training_protocol": {
+                  "effort_protocol": "self_reported_RIR",
+                  "protocol_id": "standard",
+                  "reference_policy_id": "first_work_set",
+                  "rest_protocol": "180s",
+                  "tempo": "controlled",
+                  "version": "1"
+                },
+                "unit": "次"
+              },
+              {
+                "comparable_day_count": 1,
+                "comparable_session_count": 1,
+                "comparison_limitations": [
+                  "distinct_training_days_insufficient"
+                ],
+                "direction": "insufficient",
+                "equipment_instance_id": "synthetic-judgment-barbell",
+                "limitations": [],
+                "load_basis": "external_total_kg",
+                "measurement_mode": "repetitions",
+                "observed_session_count": 1,
+                "points": [
+                  {
+                    "available_at": "2026-12-03T19:00:00+08:00",
+                    "comparison_eligible": true,
+                    "comparison_limitations": [],
+                    "date": "2026-12-03",
+                    "distance_m": null,
+                    "duration_s": null,
+                    "exercise_position": 0,
+                    "id": "5d58950e-ed61-5c8e-bfa8-6ac861ae3eed",
+                    "local_time": "18:03",
+                    "occurred_at": "2026-12-03T18:03:40+08:00",
+                    "pain_flag": false,
+                    "position": 1,
+                    "previous_actual_ref": "ad13f6da-a8e4-55e9-8140-5337bd1f418a",
+                    "previous_actual_time": "2026-12-02T18:03:40+08:00",
+                    "prior_completed_work_sets": 0,
+                    "quality_status": "acceptable",
+                    "record_refs": [
+                      "5d58950e-ed61-5c8e-bfa8-6ac861ae3eed"
+                    ],
+                    "recorded_load": "65",
+                    "recorded_unit": "kg",
+                    "reps": 5.0,
+                    "revision": 3,
+                    "rir": 2.0,
+                    "rir_interval": null,
+                    "rpe": null,
+                    "rpe_scale": null,
+                    "session_exercise_id": "d0fa795b-132c-52a9-ac50-51b963ccb062",
+                    "session_id": 9,
+                    "set_position": 1,
+                    "side": "both",
+                    "source_event_id": "39d7a9b5-11b2-4974-afaa-c24078d0add9",
+                    "source_record_id": 23,
+                    "target_change": null,
+                    "unit": "次",
+                    "value": 5.0
+                  }
+                ],
+                "position": 1,
+                "qualified_segment": {
+                  "ambiguous_refs": [],
+                  "dates": [
+                    "2026-12-03"
+                  ],
+                  "excluded_transitions": [],
+                  "first": 5.0,
+                  "last": 5.0,
+                  "last_eligible_ref": "5d58950e-ed61-5c8e-bfa8-6ac861ae3eed",
+                  "latest_ref": "5d58950e-ed61-5c8e-bfa8-6ac861ae3eed",
+                  "max": 5.0,
+                  "max_refs": [
+                    "5d58950e-ed61-5c8e-bfa8-6ac861ae3eed"
+                  ],
+                  "median": 5.0,
+                  "min": 5.0,
+                  "min_refs": [
+                    "5d58950e-ed61-5c8e-bfa8-6ac861ae3eed"
+                  ],
+                  "pattern": "insufficient",
+                  "recent": [],
+                  "recent_direction": null,
+                  "records": 1,
+                  "runs": [],
+                  "sessions": 1,
+                  "tail": [],
+                  "trailing_decreases": 0,
+                  "transitions": []
+                },
+                "qualified_start": 0,
+                "series_id": "c1c05112412fc6b929ab01e7031d13009dad4bca088ba7597340612a4173f324",
+                "title": "杠铃平板卧推（合计外重 65 kg，原第 1 组） · 节奏 controlled",
+                "training_protocol": {
+                  "effort_protocol": "self_reported_RIR",
+                  "protocol_id": "standard",
+                  "reference_policy_id": "first_work_set",
+                  "rest_protocol": "180s",
+                  "tempo": "controlled",
+                  "version": "1"
+                },
+                "unit": "次"
+              }
+            ]
+          },
+          {
+            "declared_scopes": [
+              "exercise"
+            ],
+            "direction": "mixed",
+            "exercise_id": "psa.ex.dumbbell_incline_press",
+            "exercise_name": "上斜哑铃卧推",
+            "has_history": true,
+            "instance_ids": [
+              "61963b00-0f32-5cc6-9af3-5943377105f2"
+            ],
+            "planned_sides": [
+              "both"
+            ],
+            "tracks": [
+              {
+                "comparable_day_count": 3,
+                "comparable_session_count": 3,
+                "comparison_limitations": [],
+                "direction": "mixed",
+                "equipment_instance_id": "synthetic-judgment-dumbbell",
+                "limitations": [],
+                "load_basis": "per_dumbbell_kg",
+                "measurement_mode": "repetitions",
+                "observed_session_count": 3,
+                "points": [
+                  {
+                    "available_at": "2026-11-09T18:08:40+08:00",
+                    "comparison_eligible": true,
+                    "comparison_limitations": [],
+                    "date": "2026-11-09",
+                    "distance_m": null,
+                    "duration_s": null,
+                    "exercise_position": 1,
+                    "id": "0393dc75-e684-5026-91e8-7563ffaa3fd6",
+                    "local_time": "18:08",
+                    "occurred_at": "2026-11-09T18:08:40+08:00",
+                    "pain_flag": false,
+                    "position": 1,
+                    "previous_actual_ref": null,
+                    "previous_actual_time": null,
+                    "prior_completed_work_sets": 1,
+                    "quality_status": "acceptable",
+                    "record_refs": [
+                      "0393dc75-e684-5026-91e8-7563ffaa3fd6"
+                    ],
+                    "recorded_load": "20",
+                    "recorded_unit": "kg",
+                    "reps": 9.0,
+                    "revision": 2,
+                    "rir": 2.0,
+                    "rir_interval": null,
+                    "rpe": null,
+                    "rpe_scale": null,
+                    "session_exercise_id": "5a28c9ac-e09d-5cfa-9165-5fee0dd49379",
+                    "session_id": 4,
+                    "set_position": 1,
+                    "side": "both",
+                    "source_event_id": "judgment-completed-2026-11-09-psa.ex.dumbbell_incline_press",
+                    "source_record_id": 11,
+                    "target_change": null,
+                    "unit": "次",
+                    "value": 9.0
+                  },
+                  {
+                    "available_at": "2026-11-16T18:08:40+08:00",
+                    "comparison_eligible": true,
+                    "comparison_limitations": [],
+                    "date": "2026-11-16",
+                    "distance_m": null,
+                    "duration_s": null,
+                    "exercise_position": 1,
+                    "id": "6380044a-4a5e-5f1f-90f5-bc234c7525df",
+                    "local_time": "18:08",
+                    "occurred_at": "2026-11-16T18:08:40+08:00",
+                    "pain_flag": false,
+                    "position": 1,
+                    "previous_actual_ref": "0393dc75-e684-5026-91e8-7563ffaa3fd6",
+                    "previous_actual_time": "2026-11-09T18:08:40+08:00",
+                    "prior_completed_work_sets": 1,
+                    "quality_status": "acceptable",
+                    "record_refs": [
+                      "6380044a-4a5e-5f1f-90f5-bc234c7525df"
+                    ],
+                    "recorded_load": "20",
+                    "recorded_unit": "kg",
+                    "reps": 12.0,
+                    "revision": 2,
+                    "rir": 2.0,
+                    "rir_interval": null,
+                    "rpe": null,
+                    "rpe_scale": null,
+                    "session_exercise_id": "72e23720-2a85-520e-a155-e72a996bcf46",
+                    "session_id": 5,
+                    "set_position": 1,
+                    "side": "both",
+                    "source_event_id": "judgment-completed-2026-11-16-psa.ex.dumbbell_incline_press",
+                    "source_record_id": 14,
+                    "target_change": null,
+                    "unit": "次",
+                    "value": 12.0
+                  },
+                  {
+                    "available_at": "2026-11-23T18:08:40+08:00",
+                    "comparison_eligible": true,
+                    "comparison_limitations": [],
+                    "date": "2026-11-23",
+                    "distance_m": null,
+                    "duration_s": null,
+                    "exercise_position": 1,
+                    "id": "84d0eb22-2a5c-5c28-ae4a-2fa5ad567701",
+                    "local_time": "18:08",
+                    "occurred_at": "2026-11-23T18:08:40+08:00",
+                    "pain_flag": false,
+                    "position": 1,
+                    "previous_actual_ref": "6380044a-4a5e-5f1f-90f5-bc234c7525df",
+                    "previous_actual_time": "2026-11-16T18:08:40+08:00",
+                    "prior_completed_work_sets": 1,
+                    "quality_status": "acceptable",
+                    "record_refs": [
+                      "84d0eb22-2a5c-5c28-ae4a-2fa5ad567701"
+                    ],
+                    "recorded_load": "20",
+                    "recorded_unit": "kg",
+                    "reps": 8.0,
+                    "revision": 2,
+                    "rir": 2.0,
+                    "rir_interval": null,
+                    "rpe": null,
+                    "rpe_scale": null,
+                    "session_exercise_id": "76c3b584-3036-5804-b11d-cb19e6bcd900",
+                    "session_id": 6,
+                    "set_position": 1,
+                    "side": "both",
+                    "source_event_id": "judgment-completed-2026-11-23-psa.ex.dumbbell_incline_press",
+                    "source_record_id": 17,
+                    "target_change": null,
+                    "unit": "次",
+                    "value": 8.0
+                  }
+                ],
+                "position": 1,
+                "qualified_segment": {
+                  "ambiguous_refs": [],
+                  "dates": [
+                    "2026-11-09",
+                    "2026-11-16",
+                    "2026-11-23"
+                  ],
+                  "excluded_transitions": [],
+                  "first": 9.0,
+                  "last": 8.0,
+                  "last_eligible_ref": "84d0eb22-2a5c-5c28-ae4a-2fa5ad567701",
+                  "latest_ref": "84d0eb22-2a5c-5c28-ae4a-2fa5ad567701",
+                  "max": 12.0,
+                  "max_refs": [
+                    "6380044a-4a5e-5f1f-90f5-bc234c7525df"
+                  ],
+                  "median": 9.0,
+                  "min": 8.0,
+                  "min_refs": [
+                    "84d0eb22-2a5c-5c28-ae4a-2fa5ad567701"
+                  ],
+                  "pattern": "fluctuating",
+                  "recent": [
+                    {
+                      "after": 8.0,
+                      "before": 12.0,
+                      "delta": -4.0,
+                      "from_date": "2026-11-16",
+                      "from_ref": "6380044a-4a5e-5f1f-90f5-bc234c7525df",
+                      "to_date": "2026-11-23",
+                      "to_ref": "84d0eb22-2a5c-5c28-ae4a-2fa5ad567701"
+                    }
+                  ],
+                  "recent_direction": "fall",
+                  "records": 3,
+                  "runs": [
+                    {
+                      "direction": "rise",
+                      "end": "6380044a-4a5e-5f1f-90f5-bc234c7525df",
+                      "length": 1,
+                      "start": "0393dc75-e684-5026-91e8-7563ffaa3fd6"
+                    },
+                    {
+                      "direction": "fall",
+                      "end": "84d0eb22-2a5c-5c28-ae4a-2fa5ad567701",
+                      "length": 1,
+                      "start": "6380044a-4a5e-5f1f-90f5-bc234c7525df"
+                    }
+                  ],
+                  "sessions": 3,
+                  "tail": [
+                    {
+                      "after": 8.0,
+                      "before": 12.0,
+                      "delta": -4.0,
+                      "from_date": "2026-11-16",
+                      "from_ref": "6380044a-4a5e-5f1f-90f5-bc234c7525df",
+                      "to_date": "2026-11-23",
+                      "to_ref": "84d0eb22-2a5c-5c28-ae4a-2fa5ad567701"
+                    }
+                  ],
+                  "trailing_decreases": 1,
+                  "transitions": [
+                    {
+                      "after": 12.0,
+                      "before": 9.0,
+                      "delta": 3.0,
+                      "from_date": "2026-11-09",
+                      "from_ref": "0393dc75-e684-5026-91e8-7563ffaa3fd6",
+                      "to_date": "2026-11-16",
+                      "to_ref": "6380044a-4a5e-5f1f-90f5-bc234c7525df"
+                    },
+                    {
+                      "after": 8.0,
+                      "before": 12.0,
+                      "delta": -4.0,
+                      "from_date": "2026-11-16",
+                      "from_ref": "6380044a-4a5e-5f1f-90f5-bc234c7525df",
+                      "to_date": "2026-11-23",
+                      "to_ref": "84d0eb22-2a5c-5c28-ae4a-2fa5ad567701"
+                    }
+                  ]
+                },
+                "qualified_start": 0,
+                "series_id": "0473f2a95e7250b767c57fba6b252c9f08c8d470b39ded9a1c8f0243c00d9fa1",
+                "title": "上斜哑铃卧推（per_dumbbell_kg 20 kg，原第 1 组） · 节奏 controlled",
+                "training_protocol": {
+                  "effort_protocol": "self_reported_RIR",
+                  "protocol_id": "standard",
+                  "reference_policy_id": "first_work_set",
+                  "rest_protocol": "180s",
+                  "tempo": "controlled",
+                  "version": "1"
+                },
+                "unit": "次"
+              }
+            ]
+          },
+          {
+            "declared_scopes": [
+              "exercise"
+            ],
+            "direction": "stable",
+            "exercise_id": "psa.ex.cable_chest_fly",
+            "exercise_name": "绳索夹胸",
+            "has_history": true,
+            "instance_ids": [
+              "36376f1c-8795-5c0b-8d6a-2a5c6e413bb4"
+            ],
+            "planned_sides": [
+              "both"
+            ],
+            "tracks": [
+              {
+                "comparable_day_count": 3,
+                "comparable_session_count": 3,
+                "comparison_limitations": [],
+                "direction": "stable",
+                "equipment_instance_id": "synthetic-judgment-cables",
+                "limitations": [],
+                "load_basis": "machine_setting",
+                "measurement_mode": "repetitions",
+                "observed_session_count": 3,
+                "points": [
+                  {
+                    "available_at": "2026-11-09T18:13:40+08:00",
+                    "comparison_eligible": true,
+                    "comparison_limitations": [],
+                    "date": "2026-11-09",
+                    "distance_m": null,
+                    "duration_s": null,
+                    "exercise_position": 2,
+                    "id": "cb97b221-f307-5057-8d0a-a97a5cb0ec81",
+                    "local_time": "18:13",
+                    "occurred_at": "2026-11-09T18:13:40+08:00",
+                    "pain_flag": false,
+                    "position": 1,
+                    "previous_actual_ref": null,
+                    "previous_actual_time": null,
+                    "prior_completed_work_sets": 2,
+                    "quality_status": "acceptable",
+                    "record_refs": [
+                      "cb97b221-f307-5057-8d0a-a97a5cb0ec81"
+                    ],
+                    "recorded_load": "4",
+                    "recorded_unit": "level",
+                    "reps": 12.0,
+                    "revision": 2,
+                    "rir": 2.0,
+                    "rir_interval": null,
+                    "rpe": null,
+                    "rpe_scale": null,
+                    "session_exercise_id": "a1d4a9b2-7936-5fe9-a6cc-d7532152b161",
+                    "session_id": 4,
+                    "set_position": 1,
+                    "side": "both",
+                    "source_event_id": "judgment-completed-2026-11-09-psa.ex.cable_chest_fly",
+                    "source_record_id": 12,
+                    "target_change": null,
+                    "unit": "次",
+                    "value": 12.0
+                  },
+                  {
+                    "available_at": "2026-11-16T18:13:40+08:00",
+                    "comparison_eligible": true,
+                    "comparison_limitations": [],
+                    "date": "2026-11-16",
+                    "distance_m": null,
+                    "duration_s": null,
+                    "exercise_position": 2,
+                    "id": "7c4c7b8c-a1f3-54e9-a3e4-a872a9bff1b4",
+                    "local_time": "18:13",
+                    "occurred_at": "2026-11-16T18:13:40+08:00",
+                    "pain_flag": false,
+                    "position": 1,
+                    "previous_actual_ref": "cb97b221-f307-5057-8d0a-a97a5cb0ec81",
+                    "previous_actual_time": "2026-11-09T18:13:40+08:00",
+                    "prior_completed_work_sets": 2,
+                    "quality_status": "acceptable",
+                    "record_refs": [
+                      "7c4c7b8c-a1f3-54e9-a3e4-a872a9bff1b4"
+                    ],
+                    "recorded_load": "4",
+                    "recorded_unit": "level",
+                    "reps": 12.0,
+                    "revision": 2,
+                    "rir": 2.0,
+                    "rir_interval": null,
+                    "rpe": null,
+                    "rpe_scale": null,
+                    "session_exercise_id": "c0883462-a8c4-5c50-b298-0910a6901191",
+                    "session_id": 5,
+                    "set_position": 1,
+                    "side": "both",
+                    "source_event_id": "judgment-completed-2026-11-16-psa.ex.cable_chest_fly",
+                    "source_record_id": 15,
+                    "target_change": null,
+                    "unit": "次",
+                    "value": 12.0
+                  },
+                  {
+                    "available_at": "2026-11-23T18:13:40+08:00",
+                    "comparison_eligible": true,
+                    "comparison_limitations": [],
+                    "date": "2026-11-23",
+                    "distance_m": null,
+                    "duration_s": null,
+                    "exercise_position": 2,
+                    "id": "16847ae6-b3ab-5071-a3b8-50860315bf1c",
+                    "local_time": "18:13",
+                    "occurred_at": "2026-11-23T18:13:40+08:00",
+                    "pain_flag": false,
+                    "position": 1,
+                    "previous_actual_ref": "7c4c7b8c-a1f3-54e9-a3e4-a872a9bff1b4",
+                    "previous_actual_time": "2026-11-16T18:13:40+08:00",
+                    "prior_completed_work_sets": 2,
+                    "quality_status": "acceptable",
+                    "record_refs": [
+                      "16847ae6-b3ab-5071-a3b8-50860315bf1c"
+                    ],
+                    "recorded_load": "4",
+                    "recorded_unit": "level",
+                    "reps": 12.0,
+                    "revision": 2,
+                    "rir": 2.0,
+                    "rir_interval": null,
+                    "rpe": null,
+                    "rpe_scale": null,
+                    "session_exercise_id": "208afd75-f3e5-5ec6-9b19-b51564b672e9",
+                    "session_id": 6,
+                    "set_position": 1,
+                    "side": "both",
+                    "source_event_id": "judgment-completed-2026-11-23-psa.ex.cable_chest_fly",
+                    "source_record_id": 18,
+                    "target_change": null,
+                    "unit": "次",
+                    "value": 12.0
+                  }
+                ],
+                "position": 1,
+                "qualified_segment": {
+                  "ambiguous_refs": [],
+                  "dates": [
+                    "2026-11-09",
+                    "2026-11-16",
+                    "2026-11-23"
+                  ],
+                  "excluded_transitions": [],
+                  "first": 12.0,
+                  "last": 12.0,
+                  "last_eligible_ref": "16847ae6-b3ab-5071-a3b8-50860315bf1c",
+                  "latest_ref": "16847ae6-b3ab-5071-a3b8-50860315bf1c",
+                  "max": 12.0,
+                  "max_refs": [
+                    "cb97b221-f307-5057-8d0a-a97a5cb0ec81",
+                    "7c4c7b8c-a1f3-54e9-a3e4-a872a9bff1b4",
+                    "16847ae6-b3ab-5071-a3b8-50860315bf1c"
+                  ],
+                  "median": 12.0,
+                  "min": 12.0,
+                  "min_refs": [
+                    "cb97b221-f307-5057-8d0a-a97a5cb0ec81",
+                    "7c4c7b8c-a1f3-54e9-a3e4-a872a9bff1b4",
+                    "16847ae6-b3ab-5071-a3b8-50860315bf1c"
+                  ],
+                  "pattern": "recorded_equal",
+                  "recent": [
+                    {
+                      "after": 12.0,
+                      "before": 12.0,
+                      "delta": 0.0,
+                      "from_date": "2026-11-09",
+                      "from_ref": "cb97b221-f307-5057-8d0a-a97a5cb0ec81",
+                      "to_date": "2026-11-16",
+                      "to_ref": "7c4c7b8c-a1f3-54e9-a3e4-a872a9bff1b4"
+                    },
+                    {
+                      "after": 12.0,
+                      "before": 12.0,
+                      "delta": 0.0,
+                      "from_date": "2026-11-16",
+                      "from_ref": "7c4c7b8c-a1f3-54e9-a3e4-a872a9bff1b4",
+                      "to_date": "2026-11-23",
+                      "to_ref": "16847ae6-b3ab-5071-a3b8-50860315bf1c"
+                    }
+                  ],
+                  "recent_direction": "level",
+                  "records": 3,
+                  "runs": [
+                    {
+                      "direction": "level",
+                      "end": "16847ae6-b3ab-5071-a3b8-50860315bf1c",
+                      "length": 2,
+                      "start": "cb97b221-f307-5057-8d0a-a97a5cb0ec81"
+                    }
+                  ],
+                  "sessions": 3,
+                  "tail": [],
+                  "trailing_decreases": 0,
+                  "transitions": [
+                    {
+                      "after": 12.0,
+                      "before": 12.0,
+                      "delta": 0.0,
+                      "from_date": "2026-11-09",
+                      "from_ref": "cb97b221-f307-5057-8d0a-a97a5cb0ec81",
+                      "to_date": "2026-11-16",
+                      "to_ref": "7c4c7b8c-a1f3-54e9-a3e4-a872a9bff1b4"
+                    },
+                    {
+                      "after": 12.0,
+                      "before": 12.0,
+                      "delta": 0.0,
+                      "from_date": "2026-11-16",
+                      "from_ref": "7c4c7b8c-a1f3-54e9-a3e4-a872a9bff1b4",
+                      "to_date": "2026-11-23",
+                      "to_ref": "16847ae6-b3ab-5071-a3b8-50860315bf1c"
+                    }
+                  ]
+                },
+                "qualified_start": 0,
+                "series_id": "07040fafb970a60bdd5cb8c6f8c79a0288a494a861567d6f81531a5d8f5b0e47",
+                "title": "绳索夹胸（第 4 档，原第 1 组） · 节奏 controlled",
+                "training_protocol": {
+                  "effort_protocol": "self_reported_RIR",
+                  "protocol_id": "standard",
+                  "reference_policy_id": "first_work_set",
+                  "rest_protocol": "180s",
+                  "tempo": "controlled",
+                  "version": "1"
+                },
+                "unit": "次"
+              }
+            ]
+          }
+        ],
+        "headline": "胸大肌｜3 项中 2 项可比，动作分化，上斜哑铃卧推先升后回落，绳索夹胸持平",
+        "historical_exercise_count": 3,
+        "status": "within_exercise_mixed",
+        "target_id": "muscle.pectoralis_major"
+      },
+      "issued_reading": {
+        "action": "上斜哑铃卧推，先核对疲劳、不适和热身反应。状态如常再按计划记录，看是否仍回落。",
+        "brief": "",
+        "followup": "杠铃平板卧推中途更换过条件，回到原条件后另行观察。上斜哑铃卧推还没有新实绩，待观察。",
+        "headline": "胸大肌｜3 项中 2 项可比，动作分化，上斜哑铃卧推先升后回落，绳索夹胸持平",
+        "instance_id": "61963b00-0f32-5cc6-9af3-5943377105f2",
+        "set_position": 1,
+        "source_question_ids": [
+          "4133ff9a80620abb85b363d2318d0688cb6aedc3a6576a12830706c520477818"
+        ],
+        "target_id": "muscle.pectoralis_major",
+        "version": "pretraining-reading-1"
+      },
+      "reloads": [
+        {
+          "elapsed_reopen_s": 0.9773493558168411,
+          "same_issue": true,
+          "same_text": true,
+          "text_before_reload": "训练前回顾\n记录截止 · 2026/12/5 17:10\n胸大肌｜3 项中 2 项可比，动作分化，上斜哑铃卧推先升后回落，绳索夹胸持平\n\n上斜哑铃卧推，先核对疲劳、不适和热身反应。状态如常再按计划记录，看是否仍回落。\n\n往期跟进 · 杠铃平板卧推中途更换过条件，回到原条件后另行观察。上斜哑铃卧推还没有新实绩，待观察。\n\n记录本组\n查看最近实绩\n核对今日状态\n其他动作、状态与依据\n刷新本场回顾",
+          "issues_after": 1,
+          "screen": {
+            "width": 358,
+            "scroll": 358,
+            "boxes": {
+              "[data-testid=\"session-review\"]": {
+                "top": 300,
+                "bottom": 696.046875,
+                "left": 0,
+                "right": 358,
+                "text": "训练前回顾\n记录截止 · 2026/12/5 17:10\n胸大肌｜3 项中 2 项可比，动作分化，上斜哑铃卧推先升后回落，绳索夹胸持平\n\n上斜哑铃卧推，先核对疲劳、不适和热身反应。状态如常再按计划记录，看是否仍回落。\n\n往期跟进 · 杠铃平板卧推中途更换过条件，回到原条件后另行观察。上斜哑铃卧推还没有新实绩，待观察。\n\n记录本组\n查看最近实绩\n核对今日状态\n其他动作、状态与依据\n刷新本场回顾",
+                "disclosure": false,
+                "rendered": true,
+                "font": "15px"
+              },
+              "[data-testid=\"review-headline\"]": {
+                "top": 348.796875,
+                "bottom": 402.796875,
+                "left": 15,
+                "right": 343,
+                "text": "胸大肌｜3 项中 2 项可比，动作分化，上斜哑铃卧推先升后回落，绳索夹胸持平",
+                "disclosure": false,
+                "rendered": true,
+                "font": "18px"
+              },
+              "[data-testid=\"review-action\"]": {
+                "top": 409.796875,
+                "bottom": 456.296875,
+                "left": 15,
+                "right": 343,
+                "text": "上斜哑铃卧推，先核对疲劳、不适和热身反应。状态如常再按计划记录，看是否仍回落。",
+                "disclosure": false,
+                "rendered": true,
+                "font": "15px"
+              },
+              "[data-testid=\"review-followup\"]": {
+                "top": 463.296875,
+                "bottom": 533.046875,
+                "left": 15,
+                "right": 343,
+                "text": "往期跟进 · 杠铃平板卧推中途更换过条件，回到原条件后另行观察。上斜哑铃卧推还没有新实绩，待观察。",
+                "disclosure": false,
+                "rendered": true,
+                "font": "15px"
+              },
+              "[data-testid=\"review-today\"]": {
+                "top": 643.046875,
+                "bottom": 691.046875,
+                "left": 15,
+                "right": 343,
+                "text": "",
+                "disclosure": true,
+                "rendered": false,
+                "font": "15px"
+              },
+              "[data-testid=\"review-target-performance\"]": {
+                "top": 946.328125,
+                "bottom": 1124.328125,
+                "left": 15,
+                "right": 343,
+                "text": "",
+                "disclosure": true,
+                "rendered": false,
+                "font": "12px"
+              },
+              "[data-action=\"record-next\"]": {
+                "top": 545.046875,
+                "bottom": 589.046875,
+                "left": 15,
+                "right": 100.328125,
+                "text": "记录本组",
+                "disclosure": false,
+                "rendered": true,
+                "font": "15px"
+              },
+              "[data-action=\"recent-sets\"]": {
+                "top": 545.046875,
+                "bottom": 589.046875,
+                "left": 106.328125,
+                "right": 221.671875,
+                "text": "查看最近实绩",
+                "disclosure": false,
+                "rendered": true,
+                "font": "15px"
+              },
+              "[data-action=\"pre-state\"]": {
+                "top": 545.046875,
+                "bottom": 589.046875,
+                "left": 227.671875,
+                "right": 343,
+                "text": "核对今日状态",
+                "disclosure": false,
+                "rendered": true,
+                "font": "15px"
+              },
+              "[data-testid=\"review-no-candidate\"]": {
+                "top": 1265.328125,
+                "bottom": 1301.328125,
+                "left": 15,
+                "right": 343,
+                "text": "",
+                "disclosure": true,
+                "rendered": false,
+                "font": "12px"
+              },
+              "[data-action=\"complete-set\"]": {
+                "top": 1414.9375,
+                "bottom": 1458.9375,
+                "left": 45,
+                "right": 344.984375,
+                "text": "",
+                "disclosure": false,
+                "rendered": true,
+                "font": "15px"
+              }
+            },
+            "badControls": [],
+            "page_width": 390,
+            "page_scroll": 390,
+            "viewport": {
+              "width": 390,
+              "height": 844
+            },
+            "sha256": "21aeabf17db12142023bdf0269635bd41c3de94e75d27febb1996e2f4a6bd2bb",
+            "file": "reopen-390.png"
+          }
+        },
+        {
+          "elapsed_reopen_s": 1.0060527548193932,
+          "same_issue": true,
+          "same_text": true,
+          "text_before_reload": "训练前回顾\n记录截止 · 2026/12/5 17:10\n胸大肌｜3 项中 2 项可比，动作分化，上斜哑铃卧推先升后回落，绳索夹胸持平\n\n上斜哑铃卧推，先核对疲劳、不适和热身反应。状态如常再按计划记录，看是否仍回落。\n\n往期跟进 · 杠铃平板卧推中途更换过条件，回到原条件后另行观察。上斜哑铃卧推还没有新实绩，待观察。\n\n记录本组\n查看最近实绩\n核对今日状态\n其他动作、状态与依据\n 刷新本场回顾",
+          "issues_after": 1,
+          "screen": {
+            "width": 1248,
+            "scroll": 1248,
+            "boxes": {
+              "[data-testid=\"session-review\"]": {
+                "top": 332,
+                "bottom": 596.046875,
+                "left": 0,
+                "right": 1248,
+                "text": "训练前回顾\n记录截止 · 2026/12/5 17:10\n胸大肌｜3 项中 2 项可比，动作分化，上斜哑铃卧推先升后回落，绳索夹胸持平\n\n上斜哑铃卧推，先核对疲劳、不适和热身反应。状态如常再按计划记录，看是否仍回落。\n\n往期跟进 · 杠铃平板卧推中途更换过条件，回到原条件后另行观察。上斜哑铃卧推还没有新实绩，待观察。\n\n记录本组\n查看最近实绩\n核对今日状态\n其他动作、状态与依据\n 刷新本场回顾",
+                "disclosure": false,
+                "rendered": true,
+                "font": "15px"
+              },
+              "[data-testid=\"review-headline\"]": {
+                "top": 384.796875,
+                "bottom": 411.796875,
+                "left": 19,
+                "right": 1229,
+                "text": "胸大肌｜3 项中 2 项可比，动作分化，上斜哑铃卧推先升后回落，绳索夹胸持平",
+                "disclosure": false,
+                "rendered": true,
+                "font": "18px"
+              },
+              "[data-testid=\"review-action\"]": {
+                "top": 418.796875,
+                "bottom": 442.046875,
+                "left": 19,
+                "right": 1229,
+                "text": "上斜哑铃卧推，先核对疲劳、不适和热身反应。状态如常再按计划记录，看是否仍回落。",
+                "disclosure": false,
+                "rendered": true,
+                "font": "15px"
+              },
+              "[data-testid=\"review-followup\"]": {
+                "top": 449.046875,
+                "bottom": 472.296875,
+                "left": 19,
+                "right": 1229,
+                "text": "往期跟进 · 杠铃平板卧推中途更换过条件，回到原条件后另行观察。上斜哑铃卧推还没有新实绩，待观察。",
+                "disclosure": false,
+                "rendered": true,
+                "font": "15px"
+              },
+              "[data-testid=\"review-today\"]": {
+                "top": 583.046875,
+                "bottom": 679.046875,
+                "left": 19,
+                "right": 184.890625,
+                "text": "",
+                "disclosure": true,
+                "rendered": false,
+                "font": "15px"
+              },
+              "[data-testid=\"review-target-performance\"]": {
+                "top": 1006.328125,
+                "bottom": 1325.328125,
+                "left": 19,
+                "right": 184.890625,
+                "text": "",
+                "disclosure": true,
+                "rendered": false,
+                "font": "12px"
+              },
+              "[data-action=\"record-next\"]": {
+                "top": 484.296875,
+                "bottom": 528.296875,
+                "left": 19,
+                "right": 101,
+                "text": "记录本组",
+                "disclosure": false,
+                "rendered": true,
+                "font": "15px"
+              },
+              "[data-action=\"recent-sets\"]": {
+                "top": 484.296875,
+                "bottom": 528.296875,
+                "left": 107,
+                "right": 219,
+                "text": "查看最近实绩",
+                "disclosure": false,
+                "rendered": true,
+                "font": "15px"
+              },
+              "[data-action=\"pre-state\"]": {
+                "top": 484.296875,
+                "bottom": 528.296875,
+                "left": 225,
+                "right": 337,
+                "text": "核对今日状态",
+                "disclosure": false,
+                "rendered": true,
+                "font": "15px"
+              },
+              "[data-testid=\"review-no-candidate\"]": {
+                "top": 1520.328125,
+                "bottom": 1574.328125,
+                "left": 19,
+                "right": 184.890625,
+                "text": "",
+                "disclosure": true,
+                "rendered": false,
+                "font": "12px"
+              },
+              "[data-action=\"complete-set\"]": {
+                "top": 1125.1875,
+                "bottom": 1169.1875,
+                "left": 1179,
+                "right": 1223,
+                "text": "",
+                "disclosure": false,
+                "rendered": true,
+                "font": "15px"
+              }
+            },
+            "badControls": [],
+            "page_width": 1440,
+            "page_scroll": 1440,
+            "viewport": {
+              "width": 1440,
+              "height": 900
+            },
+            "sha256": "322260a5928547095b2b82c90545e4a10a791a9723420187dabae406448f7cce",
+            "file": "reopen-1440.png"
+          }
+        }
+      ],
+      "checks": {
+        "no_skip": true,
+        "prior_preserved": true,
+        "midpoint_preserved": true,
+        "interruption_visible": true
+      },
+      "prior": "4133ff9a80620abb85b363d2318d0688cb6aedc3a6576a12830706c520477818",
+      "observation": {
+        "baseline": {
+          "comparison_eligible": true,
+          "date": "2026-11-23",
+          "exercise_position": 0,
+          "id": "ab363f61-dbf2-5cd7-8b77-bf7d5e2b0980",
+          "occurred_at": "2026-11-23T18:03:40+08:00",
+          "prior_completed_work_sets": 0,
+          "rest_seconds": null,
+          "revision": 2,
+          "rir": 2.0,
+          "rir_interval": null,
+          "session_id": 6,
+          "unit": "repetitions",
+          "value": 8.0
+        },
+        "comparison_condition": {
+          "assistance_method": null,
+          "definition_version": 1,
+          "effective_bar_mass_kg": null,
+          "equipment_instance_id": "synthetic-judgment-barbell",
+          "equipment_type": "barbell",
+          "implement_count": null,
+          "load_basis": "external_total_kg",
+          "measurement_mode": "repetitions",
+          "protocol": {
+            "effort_protocol": "self_reported_RIR",
+            "protocol_id": "standard",
+            "reference_policy_id": "first_work_set",
+            "rest_protocol": "180s",
+            "tempo": "controlled",
+            "version": "1"
+          },
+          "repetition_semantics": "simultaneous",
+          "rom_protocol": "full",
+          "settings": {
+            "bench_angle": 0,
+            "grip": "overhand"
+          },
+          "side": "both",
+          "symmetric_loading": null,
+          "variant_id": null
+        },
+        "condition_key": "4256e22d2b9911f6868a7d651176ab886137e0ce959bced050041231d0b72620",
+        "conditions": [
+          "usual_state_and_no_discomfort",
+          "fatigue_or_unusual_warmup",
+          "discomfort",
+          "unknown_state",
+          "not_scheduled"
+        ],
+        "exercise": "杠铃平板卧推",
+        "exercise_id": "psa.ex.barbell_bench_press",
+        "finding_refs": [
+          "fd70bdc2-50f7-523d-a7da-600b39eac20b",
+          "1889aacf-6f2c-512c-a427-5e4979272f5d",
+          "b918908b-8e8a-5b53-a548-c153af98742c",
+          "d504735f-eb38-50f4-861f-cf7acafe5dd3",
+          "ab363f61-dbf2-5cd7-8b77-bf7d5e2b0980",
+          "ad13f6da-a8e4-55e9-8140-5337bd1f418a",
+          "c0ac2f96-2209-5e55-a9f3-7136c70740fb"
+        ],
+        "id": "8952aa1f85bcd62d3e2d4c4017c9831c37696e3906aeaedeed1711b65859763c",
+        "interrupted": true,
+        "latest_actual": {
+          "available_at": "2026-12-04T18:03:40+08:00",
+          "comparison_eligible": true,
+          "condition": {
+            "assistance_method": null,
+            "definition_version": 1,
+            "effective_bar_mass_kg": null,
+            "equipment_instance_id": "synthetic-judgment-barbell",
+            "equipment_type": "barbell",
+            "implement_count": null,
+            "load_basis": "external_total_kg",
+            "measurement_mode": "repetitions",
+            "protocol": {
+              "effort_protocol": "self_reported_RIR",
+              "protocol_id": "standard",
+              "reference_policy_id": "first_work_set",
+              "rest_protocol": "180s",
+              "tempo": "controlled",
+              "version": "1"
+            },
+            "repetition_semantics": "simultaneous",
+            "rom_protocol": "full",
+            "settings": {
+              "bench_angle": 0,
+              "grip": "overhand"
+            },
+            "side": "both",
+            "symmetric_loading": null,
+            "variant_id": null
+          },
+          "date": "2026-12-04",
+          "exercise_id": "psa.ex.barbell_bench_press",
+          "exercise_position": 0,
+          "id": "c0ac2f96-2209-5e55-a9f3-7136c70740fb",
+          "limitations": [],
+          "load": 60.0,
+          "load_basis": "external_total_kg",
+          "load_unit": "kg",
+          "mode": "repetitions",
+          "occurred_at": "2026-12-04T18:03:40+08:00",
+          "prior_completed_work_sets": 0,
+          "rest_seconds": null,
+          "revision": 2,
+          "rir": 2.0,
+          "rir_interval": null,
+          "session_exercise_id": "dd7a9531-3722-5c7b-849d-af4766a98917",
+          "session_id": 10,
+          "set_position": 1,
+          "unit": "repetitions",
+          "value": 11.0
+        },
+        "local_applicability": {
+          "action_scopes": [
+            "chest",
+            "muscle.pectoralis_major"
+          ],
+          "action_side": "both",
+          "candidate_permitted": true,
+          "checks": [],
+          "instance_id": "46f11ec6-005d-56e2-8d1c-314f50aecb9c",
+          "limitations": [],
+          "observations": [],
+          "pending": [],
+          "record_refs": [],
+          "recordable": true,
+          "status": "verify",
+          "version": "training-state-scope-1"
+        },
+        "new_actuals": [
+          {
+            "available_at": "2026-12-02T18:03:40+08:00",
+            "comparison_eligible": true,
+            "condition": {
+              "assistance_method": null,
+              "definition_version": 1,
+              "effective_bar_mass_kg": null,
+              "equipment_instance_id": "synthetic-judgment-barbell",
+              "equipment_type": "barbell",
+              "implement_count": null,
+              "load_basis": "external_total_kg",
+              "measurement_mode": "repetitions",
+              "protocol": {
+                "effort_protocol": "self_reported_RIR",
+                "protocol_id": "standard",
+                "reference_policy_id": "first_work_set",
+                "rest_protocol": "180s",
+                "tempo": "controlled",
+                "version": "1"
+              },
+              "repetition_semantics": "simultaneous",
+              "rom_protocol": "full",
+              "settings": {
+                "bench_angle": 0,
+                "grip": "overhand"
+              },
+              "side": "both",
+              "symmetric_loading": null,
+              "variant_id": null
+            },
+            "date": "2026-12-02",
+            "exercise_id": "psa.ex.barbell_bench_press",
+            "exercise_position": 0,
+            "id": "ad13f6da-a8e4-55e9-8140-5337bd1f418a",
+            "limitations": [],
+            "load": 60.0,
+            "load_basis": "external_total_kg",
+            "load_unit": "kg",
+            "mode": "repetitions",
+            "occurred_at": "2026-12-02T18:03:40+08:00",
+            "prior_completed_work_sets": 0,
+            "rest_seconds": null,
+            "revision": 2,
+            "rir": 2.0,
+            "rir_interval": null,
+            "session_exercise_id": "41825564-86dd-5bf2-9de7-1265b05bb354",
+            "session_id": 7,
+            "set_position": 1,
+            "unit": "repetitions",
+            "value": 10.0
+          },
+          {
+            "available_at": "2026-12-03T19:00:00+08:00",
+            "comparison_eligible": true,
+            "condition": {
+              "assistance_method": null,
+              "definition_version": 1,
+              "effective_bar_mass_kg": null,
+              "equipment_instance_id": "synthetic-judgment-barbell",
+              "equipment_type": "barbell",
+              "implement_count": null,
+              "load_basis": "external_total_kg",
+              "measurement_mode": "repetitions",
+              "protocol": {
+                "effort_protocol": "self_reported_RIR",
+                "protocol_id": "standard",
+                "reference_policy_id": "first_work_set",
+                "rest_protocol": "180s",
+                "tempo": "controlled",
+                "version": "1"
+              },
+              "repetition_semantics": "simultaneous",
+              "rom_protocol": "full",
+              "settings": {
+                "bench_angle": 0,
+                "grip": "overhand"
+              },
+              "side": "both",
+              "symmetric_loading": null,
+              "variant_id": null
+            },
+            "date": "2026-12-03",
+            "exercise_id": "psa.ex.barbell_bench_press",
+            "exercise_position": 0,
+            "id": "5d58950e-ed61-5c8e-bfa8-6ac861ae3eed",
+            "limitations": [],
+            "load": 65.0,
+            "load_basis": "external_total_kg",
+            "load_unit": "kg",
+            "mode": "repetitions",
+            "occurred_at": "2026-12-03T18:03:40+08:00",
+            "prior_completed_work_sets": 0,
+            "rest_seconds": null,
+            "revision": 3,
+            "rir": 2.0,
+            "rir_interval": null,
+            "session_exercise_id": "d0fa795b-132c-52a9-ac50-51b963ccb062",
+            "session_id": 9,
+            "set_position": 1,
+            "unit": "repetitions",
+            "value": 5.0
+          },
+          {
+            "available_at": "2026-12-04T18:03:40+08:00",
+            "comparison_eligible": true,
+            "condition": {
+              "assistance_method": null,
+              "definition_version": 1,
+              "effective_bar_mass_kg": null,
+              "equipment_instance_id": "synthetic-judgment-barbell",
+              "equipment_type": "barbell",
+              "implement_count": null,
+              "load_basis": "external_total_kg",
+              "measurement_mode": "repetitions",
+              "protocol": {
+                "effort_protocol": "self_reported_RIR",
+                "protocol_id": "standard",
+                "reference_policy_id": "first_work_set",
+                "rest_protocol": "180s",
+                "tempo": "controlled",
+                "version": "1"
+              },
+              "repetition_semantics": "simultaneous",
+              "rom_protocol": "full",
+              "settings": {
+                "bench_angle": 0,
+                "grip": "overhand"
+              },
+              "side": "both",
+              "symmetric_loading": null,
+              "variant_id": null
+            },
+            "date": "2026-12-04",
+            "exercise_id": "psa.ex.barbell_bench_press",
+            "exercise_position": 0,
+            "id": "c0ac2f96-2209-5e55-a9f3-7136c70740fb",
+            "limitations": [],
+            "load": 60.0,
+            "load_basis": "external_total_kg",
+            "load_unit": "kg",
+            "mode": "repetitions",
+            "occurred_at": "2026-12-04T18:03:40+08:00",
+            "prior_completed_work_sets": 0,
+            "rest_seconds": null,
+            "revision": 2,
+            "rir": 2.0,
+            "rir_interval": null,
+            "session_exercise_id": "dd7a9531-3722-5c7b-849d-af4766a98917",
+            "session_id": 10,
+            "set_position": 1,
+            "unit": "repetitions",
+            "value": 11.0
+          }
+        ],
+        "order_changed": false,
+        "plan": {
+          "applicability": "included_in_current_plan",
+          "condition": {
+            "assistance_method": null,
+            "definition_version": 1,
+            "effective_bar_mass_kg": null,
+            "equipment_instance_id": "synthetic-judgment-barbell",
+            "equipment_type": "barbell",
+            "implement_count": null,
+            "load_basis": "external_total_kg",
+            "measurement_mode": "repetitions",
+            "protocol": {
+              "effort_protocol": "self_reported_RIR",
+              "protocol_id": "standard",
+              "reference_policy_id": "first_work_set",
+              "rest_protocol": "180s",
+              "tempo": "controlled",
+              "version": "1"
+            },
+            "repetition_semantics": "simultaneous",
+            "rom_protocol": "full",
+            "settings": {
+              "bench_angle": 0,
+              "grip": "overhand"
+            },
+            "side": "both",
+            "symmetric_loading": null,
+            "variant_id": null
+          },
+          "exercise": "杠铃平板卧推",
+          "exercise_id": "psa.ex.barbell_bench_press",
+          "has_explicit_targets": true,
+          "instance_id": "46f11ec6-005d-56e2-8d1c-314f50aecb9c",
+          "local_applicability": {
+            "action_scopes": [
+              "chest",
+              "muscle.pectoralis_major"
+            ],
+            "action_side": "both",
+            "candidate_permitted": true,
+            "checks": [],
+            "instance_id": "46f11ec6-005d-56e2-8d1c-314f50aecb9c",
+            "limitations": [],
+            "observations": [],
+            "pending": [],
+            "record_refs": [],
+            "recordable": true,
+            "status": "verify",
+            "version": "training-state-scope-1"
+          },
+          "plan_recorded_at": null,
+          "position": 0,
+          "session_id": 8,
+          "session_revision": 1,
+          "target_version": "c875e8d543f564688d00cc55f97e1cad5a380d16259585e0fc7d5925f4442210",
+          "targets": {
+            "muscle_target_ids": [
+              "muscle.pectoralis_major"
+            ],
+            "outcome_selections": [
+              {
+                "domain_evidence_status": "not_yet_supported",
+                "domain_id": "local_muscular_endurance",
+                "effective_from": "2026-10-01T00:00:00+08:00",
+                "effective_to": null,
+                "numeric_advice_scope": null,
+                "priority": 1,
+                "registry_version": "outcome-domain-registry-1.0.0",
+                "revision": "1",
+                "target_source": "user_explicit"
+              }
+            ],
+            "sets": [
+              {
+                "load_basis": "external_total_kg",
+                "load_unit": "kg",
+                "load_value": 60.0,
+                "reps_max": 12,
+                "reps_min": 8,
+                "rir": 2.0
+              }
+            ]
+          },
+          "template_id": "6e43b308-89f0-57e3-80ab-650c0b0023ba",
+          "template_version": 1,
+          "work_sets": [
+            {
+              "completion_state": "draft",
+              "revision": 1,
+              "set_number": 1,
+              "set_uuid": "b8791515-a26f-559c-8685-048df67a8746"
+            }
+          ]
+        },
+        "plan_condition_changes": [],
+        "plan_status": "selected",
+        "prior_observation": {
+          "baseline": {
+            "comparison_eligible": true,
+            "date": "2026-11-23",
+            "exercise_position": 0,
+            "id": "ab363f61-dbf2-5cd7-8b77-bf7d5e2b0980",
+            "occurred_at": "2026-11-23T18:03:40+08:00",
+            "prior_completed_work_sets": 0,
+            "rest_seconds": null,
+            "revision": 2,
+            "rir": 2.0,
+            "rir_interval": null,
+            "session_id": 6,
+            "unit": "repetitions",
+            "value": 8.0
+          },
+          "cutoff_time": "2026-12-01T00:00:00+08:00",
+          "id": "1b7bb9547c9e40cfbd6f10452ad1f5fd7907e7bf417b0ff5e91f077e0b5e291c",
+          "kind": "month",
+          "source_id": "4133ff9a80620abb85b363d2318d0688cb6aedc3a6576a12830706c520477818"
+        },
+        "recorded_load": 60.0,
+        "recorded_load_unit": "kg",
+        "restart": {
+          "available_at": "2026-12-04T18:03:40+08:00",
+          "comparison_eligible": true,
+          "condition": {
+            "assistance_method": null,
+            "definition_version": 1,
+            "effective_bar_mass_kg": null,
+            "equipment_instance_id": "synthetic-judgment-barbell",
+            "equipment_type": "barbell",
+            "implement_count": null,
+            "load_basis": "external_total_kg",
+            "measurement_mode": "repetitions",
+            "protocol": {
+              "effort_protocol": "self_reported_RIR",
+              "protocol_id": "standard",
+              "reference_policy_id": "first_work_set",
+              "rest_protocol": "180s",
+              "tempo": "controlled",
+              "version": "1"
+            },
+            "repetition_semantics": "simultaneous",
+            "rom_protocol": "full",
+            "settings": {
+              "bench_angle": 0,
+              "grip": "overhand"
+            },
+            "side": "both",
+            "symmetric_loading": null,
+            "variant_id": null
+          },
+          "date": "2026-12-04",
+          "exercise_id": "psa.ex.barbell_bench_press",
+          "exercise_position": 0,
+          "id": "c0ac2f96-2209-5e55-a9f3-7136c70740fb",
+          "limitations": [],
+          "load": 60.0,
+          "load_basis": "external_total_kg",
+          "load_unit": "kg",
+          "mode": "repetitions",
+          "occurred_at": "2026-12-04T18:03:40+08:00",
+          "prior_completed_work_sets": 0,
+          "rest_seconds": null,
+          "revision": 2,
+          "rir": 2.0,
+          "rir_interval": null,
+          "session_exercise_id": "dd7a9531-3722-5c7b-849d-af4766a98917",
+          "session_id": 10,
+          "set_position": 1,
+          "unit": "repetitions",
+          "value": 11.0
+        },
+        "series_id": "ec1713af24a534f583ca7902b670ed8e9091acee66ca669bb71fad96f8fe4321",
+        "set_position": 1,
+        "status": "incompatible_conditions",
+        "updates": [
+          "rise",
+          "level_below_prior_high",
+          "fall",
+          "divergent",
+          "no_new_record",
+          "incompatible_conditions"
+        ]
+      }
+    },
+    "follow": {
+      "case": "follow",
+      "review_id": "7fa082ccd9a24cd90cc27d5d191db8e944cde0c31bfb77d8a99871561127349b",
+      "version": "session-pretraining-review-1.5.0",
+      "elapsed_ready_s": 1.0964782759547234,
+      "text": "训练前回顾\n记录截止 · 2026/12/5 17:10\n胸大肌｜动作分化，杠铃平板卧推波动后末次回升，上斜哑铃卧推先升后回落，绳索夹胸持平\n\n今天先看上斜哑铃卧推。热身正常且状态未变时，按计划记实绩，不追历史次数。\n\n往期跟进 · 杠铃平板卧推 合计外重60 kg 8→10 次，一次回升仍需观察。上斜哑铃卧推还没有新实绩，待观察。\n\n记录本组\n查看最近实绩\n核对今日状态\n其他动作、状态与依据\n刷新本场回顾",
+      "actuals": [],
+      "issues_before": 1,
+      "target": {
+        "attribution_basis": "declared_training_target",
+        "brief": "杠铃平板卧推 12、8、10 次。上斜哑铃卧推 9、12、8 次。绳索夹胸 12、12、12 次",
+        "comparable_exercise_count": 3,
+        "declared_exercise_count": 3,
+        "direction": "mixed",
+        "exercises": [
+          {
+            "declared_scopes": [
+              "exercise"
+            ],
+            "direction": "mixed",
+            "exercise_id": "psa.ex.barbell_bench_press",
+            "exercise_name": "杠铃平板卧推",
+            "has_history": true,
+            "instance_ids": [
+              "fc60cdf7-685b-5d53-90dc-a1a83c792d48"
+            ],
+            "planned_sides": [
+              "both"
+            ],
+            "tracks": [
+              {
+                "comparable_day_count": 4,
+                "comparable_session_count": 4,
+                "comparison_limitations": [],
+                "direction": "mixed",
+                "equipment_instance_id": "synthetic-judgment-barbell",
+                "limitations": [],
+                "load_basis": "external_total_kg",
+                "measurement_mode": "repetitions",
+                "observed_session_count": 4,
+                "points": [
+                  {
+                    "available_at": "2026-11-09T18:03:40+08:00",
+                    "comparison_eligible": true,
+                    "comparison_limitations": [],
+                    "date": "2026-11-09",
+                    "distance_m": null,
+                    "duration_s": null,
+                    "exercise_position": 0,
+                    "id": "b918908b-8e8a-5b53-a548-c153af98742c",
+                    "local_time": "18:03",
+                    "occurred_at": "2026-11-09T18:03:40+08:00",
+                    "pain_flag": false,
+                    "position": 1,
+                    "previous_actual_ref": null,
+                    "previous_actual_time": null,
+                    "prior_completed_work_sets": 0,
+                    "quality_status": "acceptable",
+                    "record_refs": [
+                      "b918908b-8e8a-5b53-a548-c153af98742c"
+                    ],
+                    "recorded_load": "60",
+                    "recorded_unit": "kg",
+                    "reps": 9.0,
+                    "revision": 2,
+                    "rir": 2.0,
+                    "rir_interval": null,
+                    "rpe": null,
+                    "rpe_scale": null,
+                    "session_exercise_id": "c4c1ef4e-6ae2-5195-b064-030f09c94c23",
+                    "session_id": 4,
+                    "set_position": 1,
+                    "side": "both",
+                    "source_event_id": "judgment-completed-2026-11-09-psa.ex.barbell_bench_press",
+                    "source_record_id": 10,
+                    "target_change": null,
+                    "unit": "次",
+                    "value": 9.0
+                  },
+                  {
+                    "available_at": "2026-11-16T18:03:40+08:00",
+                    "comparison_eligible": true,
+                    "comparison_limitations": [],
+                    "date": "2026-11-16",
+                    "distance_m": null,
+                    "duration_s": null,
+                    "exercise_position": 0,
+                    "id": "d504735f-eb38-50f4-861f-cf7acafe5dd3",
+                    "local_time": "18:03",
+                    "occurred_at": "2026-11-16T18:03:40+08:00",
+                    "pain_flag": false,
+                    "position": 1,
+                    "previous_actual_ref": "b918908b-8e8a-5b53-a548-c153af98742c",
+                    "previous_actual_time": "2026-11-09T18:03:40+08:00",
+                    "prior_completed_work_sets": 0,
+                    "quality_status": "acceptable",
+                    "record_refs": [
+                      "d504735f-eb38-50f4-861f-cf7acafe5dd3"
+                    ],
+                    "recorded_load": "60",
+                    "recorded_unit": "kg",
+                    "reps": 12.0,
+                    "revision": 2,
+                    "rir": 2.0,
+                    "rir_interval": null,
+                    "rpe": null,
+                    "rpe_scale": null,
+                    "session_exercise_id": "bc7215ba-a483-5ff9-87bf-f9fc654cb727",
+                    "session_id": 5,
+                    "set_position": 1,
+                    "side": "both",
+                    "source_event_id": "judgment-completed-2026-11-16-psa.ex.barbell_bench_press",
+                    "source_record_id": 13,
+                    "target_change": null,
+                    "unit": "次",
+                    "value": 12.0
+                  },
+                  {
+                    "available_at": "2026-11-23T18:03:40+08:00",
+                    "comparison_eligible": true,
+                    "comparison_limitations": [],
+                    "date": "2026-11-23",
+                    "distance_m": null,
+                    "duration_s": null,
+                    "exercise_position": 0,
+                    "id": "ab363f61-dbf2-5cd7-8b77-bf7d5e2b0980",
+                    "local_time": "18:03",
+                    "occurred_at": "2026-11-23T18:03:40+08:00",
+                    "pain_flag": false,
+                    "position": 1,
+                    "previous_actual_ref": "d504735f-eb38-50f4-861f-cf7acafe5dd3",
+                    "previous_actual_time": "2026-11-16T18:03:40+08:00",
+                    "prior_completed_work_sets": 0,
+                    "quality_status": "acceptable",
+                    "record_refs": [
+                      "ab363f61-dbf2-5cd7-8b77-bf7d5e2b0980"
+                    ],
+                    "recorded_load": "60",
+                    "recorded_unit": "kg",
+                    "reps": 8.0,
+                    "revision": 2,
+                    "rir": 2.0,
+                    "rir_interval": null,
+                    "rpe": null,
+                    "rpe_scale": null,
+                    "session_exercise_id": "06170bb5-e66f-54a2-8bdb-64762722e636",
+                    "session_id": 6,
+                    "set_position": 1,
+                    "side": "both",
+                    "source_event_id": "judgment-completed-2026-11-23-psa.ex.barbell_bench_press",
+                    "source_record_id": 16,
+                    "target_change": null,
+                    "unit": "次",
+                    "value": 8.0
+                  },
+                  {
+                    "available_at": "2026-12-02T18:03:40+08:00",
+                    "comparison_eligible": true,
+                    "comparison_limitations": [],
+                    "date": "2026-12-02",
+                    "distance_m": null,
+                    "duration_s": null,
+                    "exercise_position": 0,
+                    "id": "ad13f6da-a8e4-55e9-8140-5337bd1f418a",
+                    "local_time": "18:03",
+                    "occurred_at": "2026-12-02T18:03:40+08:00",
+                    "pain_flag": false,
+                    "position": 1,
+                    "previous_actual_ref": "ab363f61-dbf2-5cd7-8b77-bf7d5e2b0980",
+                    "previous_actual_time": "2026-11-23T18:03:40+08:00",
+                    "prior_completed_work_sets": 0,
+                    "quality_status": "acceptable",
+                    "record_refs": [
+                      "ad13f6da-a8e4-55e9-8140-5337bd1f418a"
+                    ],
+                    "recorded_load": "60",
+                    "recorded_unit": "kg",
+                    "reps": 10.0,
+                    "revision": 2,
+                    "rir": 2.0,
+                    "rir_interval": null,
+                    "rpe": null,
+                    "rpe_scale": null,
+                    "session_exercise_id": "41825564-86dd-5bf2-9de7-1265b05bb354",
+                    "session_id": 7,
+                    "set_position": 1,
+                    "side": "both",
+                    "source_event_id": "judgment-completed-2026-12-02-psa.ex.barbell_bench_press",
+                    "source_record_id": 19,
+                    "target_change": null,
+                    "unit": "次",
+                    "value": 10.0
+                  }
+                ],
+                "position": 1,
+                "qualified_segment": {
+                  "ambiguous_refs": [],
+                  "dates": [
+                    "2026-11-09",
+                    "2026-11-16",
+                    "2026-11-23",
+                    "2026-12-02"
+                  ],
+                  "excluded_transitions": [],
+                  "first": 9.0,
+                  "last": 10.0,
+                  "last_eligible_ref": "ad13f6da-a8e4-55e9-8140-5337bd1f418a",
+                  "latest_ref": "ad13f6da-a8e4-55e9-8140-5337bd1f418a",
+                  "max": 12.0,
+                  "max_refs": [
+                    "d504735f-eb38-50f4-861f-cf7acafe5dd3"
+                  ],
+                  "median": 9.5,
+                  "min": 8.0,
+                  "min_refs": [
+                    "ab363f61-dbf2-5cd7-8b77-bf7d5e2b0980"
+                  ],
+                  "pattern": "fluctuating",
+                  "recent": [
+                    {
+                      "after": 10.0,
+                      "before": 8.0,
+                      "delta": 2.0,
+                      "from_date": "2026-11-23",
+                      "from_ref": "ab363f61-dbf2-5cd7-8b77-bf7d5e2b0980",
+                      "to_date": "2026-12-02",
+                      "to_ref": "ad13f6da-a8e4-55e9-8140-5337bd1f418a"
+                    }
+                  ],
+                  "recent_direction": "rise",
+                  "records": 4,
+                  "runs": [
+                    {
+                      "direction": "rise",
+                      "end": "d504735f-eb38-50f4-861f-cf7acafe5dd3",
+                      "length": 1,
+                      "start": "b918908b-8e8a-5b53-a548-c153af98742c"
+                    },
+                    {
+                      "direction": "fall",
+                      "end": "ab363f61-dbf2-5cd7-8b77-bf7d5e2b0980",
+                      "length": 1,
+                      "start": "d504735f-eb38-50f4-861f-cf7acafe5dd3"
+                    },
+                    {
+                      "direction": "rise",
+                      "end": "ad13f6da-a8e4-55e9-8140-5337bd1f418a",
+                      "length": 1,
+                      "start": "ab363f61-dbf2-5cd7-8b77-bf7d5e2b0980"
+                    }
+                  ],
+                  "sessions": 4,
+                  "tail": [],
+                  "trailing_decreases": 0,
+                  "transitions": [
+                    {
+                      "after": 12.0,
+                      "before": 9.0,
+                      "delta": 3.0,
+                      "from_date": "2026-11-09",
+                      "from_ref": "b918908b-8e8a-5b53-a548-c153af98742c",
+                      "to_date": "2026-11-16",
+                      "to_ref": "d504735f-eb38-50f4-861f-cf7acafe5dd3"
+                    },
+                    {
+                      "after": 8.0,
+                      "before": 12.0,
+                      "delta": -4.0,
+                      "from_date": "2026-11-16",
+                      "from_ref": "d504735f-eb38-50f4-861f-cf7acafe5dd3",
+                      "to_date": "2026-11-23",
+                      "to_ref": "ab363f61-dbf2-5cd7-8b77-bf7d5e2b0980"
+                    },
+                    {
+                      "after": 10.0,
+                      "before": 8.0,
+                      "delta": 2.0,
+                      "from_date": "2026-11-23",
+                      "from_ref": "ab363f61-dbf2-5cd7-8b77-bf7d5e2b0980",
+                      "to_date": "2026-12-02",
+                      "to_ref": "ad13f6da-a8e4-55e9-8140-5337bd1f418a"
+                    }
+                  ]
+                },
+                "qualified_start": 0,
+                "series_id": "ec1713af24a534f583ca7902b670ed8e9091acee66ca669bb71fad96f8fe4321",
+                "title": "杠铃平板卧推（合计外重 60 kg，原第 1 组） · 节奏 controlled",
+                "training_protocol": {
+                  "effort_protocol": "self_reported_RIR",
+                  "protocol_id": "standard",
+                  "reference_policy_id": "first_work_set",
+                  "rest_protocol": "180s",
+                  "tempo": "controlled",
+                  "version": "1"
+                },
+                "unit": "次"
+              }
+            ]
+          },
+          {
+            "declared_scopes": [
+              "exercise"
+            ],
+            "direction": "mixed",
+            "exercise_id": "psa.ex.dumbbell_incline_press",
+            "exercise_name": "上斜哑铃卧推",
+            "has_history": true,
+            "instance_ids": [
+              "c1bbfb6d-9e90-5cee-abbf-2b6f6d426f36"
+            ],
+            "planned_sides": [
+              "both"
+            ],
+            "tracks": [
+              {
+                "comparable_day_count": 3,
+                "comparable_session_count": 3,
+                "comparison_limitations": [],
+                "direction": "mixed",
+                "equipment_instance_id": "synthetic-judgment-dumbbell",
+                "limitations": [],
+                "load_basis": "per_dumbbell_kg",
+                "measurement_mode": "repetitions",
+                "observed_session_count": 3,
+                "points": [
+                  {
+                    "available_at": "2026-11-09T18:08:40+08:00",
+                    "comparison_eligible": true,
+                    "comparison_limitations": [],
+                    "date": "2026-11-09",
+                    "distance_m": null,
+                    "duration_s": null,
+                    "exercise_position": 1,
+                    "id": "0393dc75-e684-5026-91e8-7563ffaa3fd6",
+                    "local_time": "18:08",
+                    "occurred_at": "2026-11-09T18:08:40+08:00",
+                    "pain_flag": false,
+                    "position": 1,
+                    "previous_actual_ref": null,
+                    "previous_actual_time": null,
+                    "prior_completed_work_sets": 1,
+                    "quality_status": "acceptable",
+                    "record_refs": [
+                      "0393dc75-e684-5026-91e8-7563ffaa3fd6"
+                    ],
+                    "recorded_load": "20",
+                    "recorded_unit": "kg",
+                    "reps": 9.0,
+                    "revision": 2,
+                    "rir": 2.0,
+                    "rir_interval": null,
+                    "rpe": null,
+                    "rpe_scale": null,
+                    "session_exercise_id": "5a28c9ac-e09d-5cfa-9165-5fee0dd49379",
+                    "session_id": 4,
+                    "set_position": 1,
+                    "side": "both",
+                    "source_event_id": "judgment-completed-2026-11-09-psa.ex.dumbbell_incline_press",
+                    "source_record_id": 11,
+                    "target_change": null,
+                    "unit": "次",
+                    "value": 9.0
+                  },
+                  {
+                    "available_at": "2026-11-16T18:08:40+08:00",
+                    "comparison_eligible": true,
+                    "comparison_limitations": [],
+                    "date": "2026-11-16",
+                    "distance_m": null,
+                    "duration_s": null,
+                    "exercise_position": 1,
+                    "id": "6380044a-4a5e-5f1f-90f5-bc234c7525df",
+                    "local_time": "18:08",
+                    "occurred_at": "2026-11-16T18:08:40+08:00",
+                    "pain_flag": false,
+                    "position": 1,
+                    "previous_actual_ref": "0393dc75-e684-5026-91e8-7563ffaa3fd6",
+                    "previous_actual_time": "2026-11-09T18:08:40+08:00",
+                    "prior_completed_work_sets": 1,
+                    "quality_status": "acceptable",
+                    "record_refs": [
+                      "6380044a-4a5e-5f1f-90f5-bc234c7525df"
+                    ],
+                    "recorded_load": "20",
+                    "recorded_unit": "kg",
+                    "reps": 12.0,
+                    "revision": 2,
+                    "rir": 2.0,
+                    "rir_interval": null,
+                    "rpe": null,
+                    "rpe_scale": null,
+                    "session_exercise_id": "72e23720-2a85-520e-a155-e72a996bcf46",
+                    "session_id": 5,
+                    "set_position": 1,
+                    "side": "both",
+                    "source_event_id": "judgment-completed-2026-11-16-psa.ex.dumbbell_incline_press",
+                    "source_record_id": 14,
+                    "target_change": null,
+                    "unit": "次",
+                    "value": 12.0
+                  },
+                  {
+                    "available_at": "2026-11-23T18:08:40+08:00",
+                    "comparison_eligible": true,
+                    "comparison_limitations": [],
+                    "date": "2026-11-23",
+                    "distance_m": null,
+                    "duration_s": null,
+                    "exercise_position": 1,
+                    "id": "84d0eb22-2a5c-5c28-ae4a-2fa5ad567701",
+                    "local_time": "18:08",
+                    "occurred_at": "2026-11-23T18:08:40+08:00",
+                    "pain_flag": false,
+                    "position": 1,
+                    "previous_actual_ref": "6380044a-4a5e-5f1f-90f5-bc234c7525df",
+                    "previous_actual_time": "2026-11-16T18:08:40+08:00",
+                    "prior_completed_work_sets": 1,
+                    "quality_status": "acceptable",
+                    "record_refs": [
+                      "84d0eb22-2a5c-5c28-ae4a-2fa5ad567701"
+                    ],
+                    "recorded_load": "20",
+                    "recorded_unit": "kg",
+                    "reps": 8.0,
+                    "revision": 2,
+                    "rir": 2.0,
+                    "rir_interval": null,
+                    "rpe": null,
+                    "rpe_scale": null,
+                    "session_exercise_id": "76c3b584-3036-5804-b11d-cb19e6bcd900",
+                    "session_id": 6,
+                    "set_position": 1,
+                    "side": "both",
+                    "source_event_id": "judgment-completed-2026-11-23-psa.ex.dumbbell_incline_press",
+                    "source_record_id": 17,
+                    "target_change": null,
+                    "unit": "次",
+                    "value": 8.0
+                  }
+                ],
+                "position": 1,
+                "qualified_segment": {
+                  "ambiguous_refs": [],
+                  "dates": [
+                    "2026-11-09",
+                    "2026-11-16",
+                    "2026-11-23"
+                  ],
+                  "excluded_transitions": [],
+                  "first": 9.0,
+                  "last": 8.0,
+                  "last_eligible_ref": "84d0eb22-2a5c-5c28-ae4a-2fa5ad567701",
+                  "latest_ref": "84d0eb22-2a5c-5c28-ae4a-2fa5ad567701",
+                  "max": 12.0,
+                  "max_refs": [
+                    "6380044a-4a5e-5f1f-90f5-bc234c7525df"
+                  ],
+                  "median": 9.0,
+                  "min": 8.0,
+                  "min_refs": [
+                    "84d0eb22-2a5c-5c28-ae4a-2fa5ad567701"
+                  ],
+                  "pattern": "fluctuating",
+                  "recent": [
+                    {
+                      "after": 8.0,
+                      "before": 12.0,
+                      "delta": -4.0,
+                      "from_date": "2026-11-16",
+                      "from_ref": "6380044a-4a5e-5f1f-90f5-bc234c7525df",
+                      "to_date": "2026-11-23",
+                      "to_ref": "84d0eb22-2a5c-5c28-ae4a-2fa5ad567701"
+                    }
+                  ],
+                  "recent_direction": "fall",
+                  "records": 3,
+                  "runs": [
+                    {
+                      "direction": "rise",
+                      "end": "6380044a-4a5e-5f1f-90f5-bc234c7525df",
+                      "length": 1,
+                      "start": "0393dc75-e684-5026-91e8-7563ffaa3fd6"
+                    },
+                    {
+                      "direction": "fall",
+                      "end": "84d0eb22-2a5c-5c28-ae4a-2fa5ad567701",
+                      "length": 1,
+                      "start": "6380044a-4a5e-5f1f-90f5-bc234c7525df"
+                    }
+                  ],
+                  "sessions": 3,
+                  "tail": [
+                    {
+                      "after": 8.0,
+                      "before": 12.0,
+                      "delta": -4.0,
+                      "from_date": "2026-11-16",
+                      "from_ref": "6380044a-4a5e-5f1f-90f5-bc234c7525df",
+                      "to_date": "2026-11-23",
+                      "to_ref": "84d0eb22-2a5c-5c28-ae4a-2fa5ad567701"
+                    }
+                  ],
+                  "trailing_decreases": 1,
+                  "transitions": [
+                    {
+                      "after": 12.0,
+                      "before": 9.0,
+                      "delta": 3.0,
+                      "from_date": "2026-11-09",
+                      "from_ref": "0393dc75-e684-5026-91e8-7563ffaa3fd6",
+                      "to_date": "2026-11-16",
+                      "to_ref": "6380044a-4a5e-5f1f-90f5-bc234c7525df"
+                    },
+                    {
+                      "after": 8.0,
+                      "before": 12.0,
+                      "delta": -4.0,
+                      "from_date": "2026-11-16",
+                      "from_ref": "6380044a-4a5e-5f1f-90f5-bc234c7525df",
+                      "to_date": "2026-11-23",
+                      "to_ref": "84d0eb22-2a5c-5c28-ae4a-2fa5ad567701"
+                    }
+                  ]
+                },
+                "qualified_start": 0,
+                "series_id": "0473f2a95e7250b767c57fba6b252c9f08c8d470b39ded9a1c8f0243c00d9fa1",
+                "title": "上斜哑铃卧推（per_dumbbell_kg 20 kg，原第 1 组） · 节奏 controlled",
+                "training_protocol": {
+                  "effort_protocol": "self_reported_RIR",
+                  "protocol_id": "standard",
+                  "reference_policy_id": "first_work_set",
+                  "rest_protocol": "180s",
+                  "tempo": "controlled",
+                  "version": "1"
+                },
+                "unit": "次"
+              }
+            ]
+          },
+          {
+            "declared_scopes": [
+              "exercise"
+            ],
+            "direction": "stable",
+            "exercise_id": "psa.ex.cable_chest_fly",
+            "exercise_name": "绳索夹胸",
+            "has_history": true,
+            "instance_ids": [
+              "106c0a23-6410-5b22-8e92-7cfee9bf1f5e"
+            ],
+            "planned_sides": [
+              "both"
+            ],
+            "tracks": [
+              {
+                "comparable_day_count": 3,
+                "comparable_session_count": 3,
+                "comparison_limitations": [],
+                "direction": "stable",
+                "equipment_instance_id": "synthetic-judgment-cables",
+                "limitations": [],
+                "load_basis": "machine_setting",
+                "measurement_mode": "repetitions",
+                "observed_session_count": 3,
+                "points": [
+                  {
+                    "available_at": "2026-11-09T18:13:40+08:00",
+                    "comparison_eligible": true,
+                    "comparison_limitations": [],
+                    "date": "2026-11-09",
+                    "distance_m": null,
+                    "duration_s": null,
+                    "exercise_position": 2,
+                    "id": "cb97b221-f307-5057-8d0a-a97a5cb0ec81",
+                    "local_time": "18:13",
+                    "occurred_at": "2026-11-09T18:13:40+08:00",
+                    "pain_flag": false,
+                    "position": 1,
+                    "previous_actual_ref": null,
+                    "previous_actual_time": null,
+                    "prior_completed_work_sets": 2,
+                    "quality_status": "acceptable",
+                    "record_refs": [
+                      "cb97b221-f307-5057-8d0a-a97a5cb0ec81"
+                    ],
+                    "recorded_load": "4",
+                    "recorded_unit": "level",
+                    "reps": 12.0,
+                    "revision": 2,
+                    "rir": 2.0,
+                    "rir_interval": null,
+                    "rpe": null,
+                    "rpe_scale": null,
+                    "session_exercise_id": "a1d4a9b2-7936-5fe9-a6cc-d7532152b161",
+                    "session_id": 4,
+                    "set_position": 1,
+                    "side": "both",
+                    "source_event_id": "judgment-completed-2026-11-09-psa.ex.cable_chest_fly",
+                    "source_record_id": 12,
+                    "target_change": null,
+                    "unit": "次",
+                    "value": 12.0
+                  },
+                  {
+                    "available_at": "2026-11-16T18:13:40+08:00",
+                    "comparison_eligible": true,
+                    "comparison_limitations": [],
+                    "date": "2026-11-16",
+                    "distance_m": null,
+                    "duration_s": null,
+                    "exercise_position": 2,
+                    "id": "7c4c7b8c-a1f3-54e9-a3e4-a872a9bff1b4",
+                    "local_time": "18:13",
+                    "occurred_at": "2026-11-16T18:13:40+08:00",
+                    "pain_flag": false,
+                    "position": 1,
+                    "previous_actual_ref": "cb97b221-f307-5057-8d0a-a97a5cb0ec81",
+                    "previous_actual_time": "2026-11-09T18:13:40+08:00",
+                    "prior_completed_work_sets": 2,
+                    "quality_status": "acceptable",
+                    "record_refs": [
+                      "7c4c7b8c-a1f3-54e9-a3e4-a872a9bff1b4"
+                    ],
+                    "recorded_load": "4",
+                    "recorded_unit": "level",
+                    "reps": 12.0,
+                    "revision": 2,
+                    "rir": 2.0,
+                    "rir_interval": null,
+                    "rpe": null,
+                    "rpe_scale": null,
+                    "session_exercise_id": "c0883462-a8c4-5c50-b298-0910a6901191",
+                    "session_id": 5,
+                    "set_position": 1,
+                    "side": "both",
+                    "source_event_id": "judgment-completed-2026-11-16-psa.ex.cable_chest_fly",
+                    "source_record_id": 15,
+                    "target_change": null,
+                    "unit": "次",
+                    "value": 12.0
+                  },
+                  {
+                    "available_at": "2026-11-23T18:13:40+08:00",
+                    "comparison_eligible": true,
+                    "comparison_limitations": [],
+                    "date": "2026-11-23",
+                    "distance_m": null,
+                    "duration_s": null,
+                    "exercise_position": 2,
+                    "id": "16847ae6-b3ab-5071-a3b8-50860315bf1c",
+                    "local_time": "18:13",
+                    "occurred_at": "2026-11-23T18:13:40+08:00",
+                    "pain_flag": false,
+                    "position": 1,
+                    "previous_actual_ref": "7c4c7b8c-a1f3-54e9-a3e4-a872a9bff1b4",
+                    "previous_actual_time": "2026-11-16T18:13:40+08:00",
+                    "prior_completed_work_sets": 2,
+                    "quality_status": "acceptable",
+                    "record_refs": [
+                      "16847ae6-b3ab-5071-a3b8-50860315bf1c"
+                    ],
+                    "recorded_load": "4",
+                    "recorded_unit": "level",
+                    "reps": 12.0,
+                    "revision": 2,
+                    "rir": 2.0,
+                    "rir_interval": null,
+                    "rpe": null,
+                    "rpe_scale": null,
+                    "session_exercise_id": "208afd75-f3e5-5ec6-9b19-b51564b672e9",
+                    "session_id": 6,
+                    "set_position": 1,
+                    "side": "both",
+                    "source_event_id": "judgment-completed-2026-11-23-psa.ex.cable_chest_fly",
+                    "source_record_id": 18,
+                    "target_change": null,
+                    "unit": "次",
+                    "value": 12.0
+                  }
+                ],
+                "position": 1,
+                "qualified_segment": {
+                  "ambiguous_refs": [],
+                  "dates": [
+                    "2026-11-09",
+                    "2026-11-16",
+                    "2026-11-23"
+                  ],
+                  "excluded_transitions": [],
+                  "first": 12.0,
+                  "last": 12.0,
+                  "last_eligible_ref": "16847ae6-b3ab-5071-a3b8-50860315bf1c",
+                  "latest_ref": "16847ae6-b3ab-5071-a3b8-50860315bf1c",
+                  "max": 12.0,
+                  "max_refs": [
+                    "cb97b221-f307-5057-8d0a-a97a5cb0ec81",
+                    "7c4c7b8c-a1f3-54e9-a3e4-a872a9bff1b4",
+                    "16847ae6-b3ab-5071-a3b8-50860315bf1c"
+                  ],
+                  "median": 12.0,
+                  "min": 12.0,
+                  "min_refs": [
+                    "cb97b221-f307-5057-8d0a-a97a5cb0ec81",
+                    "7c4c7b8c-a1f3-54e9-a3e4-a872a9bff1b4",
+                    "16847ae6-b3ab-5071-a3b8-50860315bf1c"
+                  ],
+                  "pattern": "recorded_equal",
+                  "recent": [
+                    {
+                      "after": 12.0,
+                      "before": 12.0,
+                      "delta": 0.0,
+                      "from_date": "2026-11-09",
+                      "from_ref": "cb97b221-f307-5057-8d0a-a97a5cb0ec81",
+                      "to_date": "2026-11-16",
+                      "to_ref": "7c4c7b8c-a1f3-54e9-a3e4-a872a9bff1b4"
+                    },
+                    {
+                      "after": 12.0,
+                      "before": 12.0,
+                      "delta": 0.0,
+                      "from_date": "2026-11-16",
+                      "from_ref": "7c4c7b8c-a1f3-54e9-a3e4-a872a9bff1b4",
+                      "to_date": "2026-11-23",
+                      "to_ref": "16847ae6-b3ab-5071-a3b8-50860315bf1c"
+                    }
+                  ],
+                  "recent_direction": "level",
+                  "records": 3,
+                  "runs": [
+                    {
+                      "direction": "level",
+                      "end": "16847ae6-b3ab-5071-a3b8-50860315bf1c",
+                      "length": 2,
+                      "start": "cb97b221-f307-5057-8d0a-a97a5cb0ec81"
+                    }
+                  ],
+                  "sessions": 3,
+                  "tail": [],
+                  "trailing_decreases": 0,
+                  "transitions": [
+                    {
+                      "after": 12.0,
+                      "before": 12.0,
+                      "delta": 0.0,
+                      "from_date": "2026-11-09",
+                      "from_ref": "cb97b221-f307-5057-8d0a-a97a5cb0ec81",
+                      "to_date": "2026-11-16",
+                      "to_ref": "7c4c7b8c-a1f3-54e9-a3e4-a872a9bff1b4"
+                    },
+                    {
+                      "after": 12.0,
+                      "before": 12.0,
+                      "delta": 0.0,
+                      "from_date": "2026-11-16",
+                      "from_ref": "7c4c7b8c-a1f3-54e9-a3e4-a872a9bff1b4",
+                      "to_date": "2026-11-23",
+                      "to_ref": "16847ae6-b3ab-5071-a3b8-50860315bf1c"
+                    }
+                  ]
+                },
+                "qualified_start": 0,
+                "series_id": "07040fafb970a60bdd5cb8c6f8c79a0288a494a861567d6f81531a5d8f5b0e47",
+                "title": "绳索夹胸（第 4 档，原第 1 组） · 节奏 controlled",
+                "training_protocol": {
+                  "effort_protocol": "self_reported_RIR",
+                  "protocol_id": "standard",
+                  "reference_policy_id": "first_work_set",
+                  "rest_protocol": "180s",
+                  "tempo": "controlled",
+                  "version": "1"
+                },
+                "unit": "次"
+              }
+            ]
+          }
+        ],
+        "headline": "胸大肌｜动作分化，杠铃平板卧推波动后末次回升，上斜哑铃卧推先升后回落，绳索夹胸持平",
+        "historical_exercise_count": 3,
+        "status": "within_exercise_mixed",
+        "target_id": "muscle.pectoralis_major"
+      },
+      "issued_reading": {
+        "action": "今天先看上斜哑铃卧推。热身正常且状态未变时，按计划记实绩，不追历史次数。",
+        "brief": "",
+        "followup": "杠铃平板卧推 合计外重60 kg 8→10 次，一次回升仍需观察。上斜哑铃卧推还没有新实绩，待观察。",
+        "headline": "胸大肌｜动作分化，杠铃平板卧推波动后末次回升，上斜哑铃卧推先升后回落，绳索夹胸持平",
+        "instance_id": "c1bbfb6d-9e90-5cee-abbf-2b6f6d426f36",
+        "set_position": 1,
+        "source_question_ids": [
+          "a2fecb4bde061490e0f3f8f3dfbf2007f9a997530e956e3d09cf827d0f341ec0"
+        ],
+        "target_id": "muscle.pectoralis_major",
+        "version": "pretraining-reading-1"
+      },
+      "reloads": [
+        {
+          "elapsed_reopen_s": 0.9059362486004829,
+          "same_issue": true,
+          "same_text": true,
+          "text_before_reload": "训练前回顾\n记录截止 · 2026/12/5 17:10\n胸大肌｜动作分化，杠铃平板卧推波动后末次回升，上斜哑铃卧推先升后回落，绳索夹胸持平\n\n今天先看上斜哑铃卧推。热身正常且状态未变时，按计划记实绩，不追历史次数。\n\n往期跟进 · 杠铃平板卧推 合计外重60 kg 8→10 次，一次回升仍需观察。上斜哑铃卧推还没有新实绩，待观察。\n\n记录本组\n查看最近实绩\n核对今日状态\n其他动作、状态与依据\n刷新本场回顾",
+          "issues_after": 1,
+          "screen": {
+            "width": 358,
+            "scroll": 358,
+            "boxes": {
+              "[data-testid=\"session-review\"]": {
+                "top": 300,
+                "bottom": 723.046875,
+                "left": 0,
+                "right": 358,
+                "text": "训练前回顾\n记录截止 · 2026/12/5 17:10\n胸大肌｜动作分化，杠铃平板卧推波动后末次回升，上斜哑铃卧推先升后回落，绳索夹胸持平\n\n今天先看上斜哑铃卧推。热身正常且状态未变时，按计划记实绩，不追历史次数。\n\n往期跟进 · 杠铃平板卧推 合计外重60 kg 8→10 次，一次回升仍需观察。上斜哑铃卧推还没有新实绩，待观察。\n\n记录本组\n查看最近实绩\n核对今日状态\n其他动作、状态与依据\n刷新本场回顾",
+                "disclosure": false,
+                "rendered": true,
+                "font": "15px"
+              },
+              "[data-testid=\"review-headline\"]": {
+                "top": 348.796875,
+                "bottom": 429.796875,
+                "left": 15,
+                "right": 343,
+                "text": "胸大肌｜动作分化，杠铃平板卧推波动后末次回升，上斜哑铃卧推先升后回落，绳索夹胸持平",
+                "disclosure": false,
+                "rendered": true,
+                "font": "18px"
+              },
+              "[data-testid=\"review-action\"]": {
+                "top": 436.796875,
+                "bottom": 483.296875,
+                "left": 15,
+                "right": 343,
+                "text": "今天先看上斜哑铃卧推。热身正常且状态未变时，按计划记实绩，不追历史次数。",
+                "disclosure": false,
+                "rendered": true,
+                "font": "15px"
+              },
+              "[data-testid=\"review-followup\"]": {
+                "top": 490.296875,
+                "bottom": 560.046875,
+                "left": 15,
+                "right": 343,
+                "text": "往期跟进 · 杠铃平板卧推 合计外重60 kg 8→10 次，一次回升仍需观察。上斜哑铃卧推还没有新实绩，待观察。",
+                "disclosure": false,
+                "rendered": true,
+                "font": "15px"
+              },
+              "[data-testid=\"review-today\"]": {
+                "top": 670.046875,
+                "bottom": 718.046875,
+                "left": 15,
+                "right": 343,
+                "text": "",
+                "disclosure": true,
+                "rendered": false,
+                "font": "15px"
+              },
+              "[data-testid=\"review-target-performance\"]": {
+                "top": 997.328125,
+                "bottom": 1182.828125,
+                "left": 15,
+                "right": 343,
+                "text": "",
+                "disclosure": true,
+                "rendered": false,
+                "font": "12px"
+              },
+              "[data-action=\"record-next\"]": {
+                "top": 572.046875,
+                "bottom": 616.046875,
+                "left": 15,
+                "right": 100.328125,
+                "text": "记录本组",
+                "disclosure": false,
+                "rendered": true,
+                "font": "15px"
+              },
+              "[data-action=\"recent-sets\"]": {
+                "top": 572.046875,
+                "bottom": 616.046875,
+                "left": 106.328125,
+                "right": 221.671875,
+                "text": "查看最近实绩",
+                "disclosure": false,
+                "rendered": true,
+                "font": "15px"
+              },
+              "[data-action=\"pre-state\"]": {
+                "top": 572.046875,
+                "bottom": 616.046875,
+                "left": 227.671875,
+                "right": 343,
+                "text": "核对今日状态",
+                "disclosure": false,
+                "rendered": true,
+                "font": "15px"
+              },
+              "[data-testid=\"review-no-candidate\"]": {
+                "top": 1323.828125,
+                "bottom": 1359.828125,
+                "left": 15,
+                "right": 343,
+                "text": "",
+                "disclosure": true,
+                "rendered": false,
+                "font": "12px"
+              },
+              "[data-action=\"complete-set\"]": {
+                "top": 1419.4375,
+                "bottom": 1463.4375,
+                "left": 45,
+                "right": 344.984375,
+                "text": "",
+                "disclosure": false,
+                "rendered": true,
+                "font": "15px"
+              }
+            },
+            "badControls": [],
+            "page_width": 390,
+            "page_scroll": 390,
+            "viewport": {
+              "width": 390,
+              "height": 844
+            },
+            "sha256": "8b6f7aec91d7ea4e08da522f4522de19e88f1421f64ca6092d92d5116cf5c9b5",
+            "file": "reopen-390.png"
+          }
+        },
+        {
+          "elapsed_reopen_s": 0.966716431081295,
+          "same_issue": true,
+          "same_text": true,
+          "text_before_reload": "训练前回顾\n记录截止 · 2026/12/5 17:10\n胸大肌｜动作分化，杠铃平板卧推波动后末次回升，上斜哑铃卧推先升后回落，绳索夹胸持平\n\n今天先看上斜哑铃卧推。热身正常且状态未变时，按计划记实绩，不追历史次数。\n\n往期跟进 · 杠铃平板卧推 合计外重60 kg 8→10 次，一次回升仍需观察。上斜哑铃卧推还没有新实绩，待观察。\n\n记录本组\n查看最近实绩\n核对今日状态\n其他动作、状态与依据\n 刷新本场回顾",
+          "issues_after": 1,
+          "screen": {
+            "width": 1248,
+            "scroll": 1248,
+            "boxes": {
+              "[data-testid=\"session-review\"]": {
+                "top": 332,
+                "bottom": 596.046875,
+                "left": 0,
+                "right": 1248,
+                "text": "训练前回顾\n记录截止 · 2026/12/5 17:10\n胸大肌｜动作分化，杠铃平板卧推波动后末次回升，上斜哑铃卧推先升后回落，绳索夹胸持平\n\n今天先看上斜哑铃卧推。热身正常且状态未变时，按计划记实绩，不追历史次数。\n\n往期跟进 · 杠铃平板卧推 合计外重60 kg 8→10 次，一次回升仍需观察。上斜哑铃卧推还没有新实绩，待观察。\n\n记录本组\n查看最近实绩\n核对今日状态\n其他动作、状态与依据\n 刷新本场回顾",
+                "disclosure": false,
+                "rendered": true,
+                "font": "15px"
+              },
+              "[data-testid=\"review-headline\"]": {
+                "top": 384.796875,
+                "bottom": 411.796875,
+                "left": 19,
+                "right": 1229,
+                "text": "胸大肌｜动作分化，杠铃平板卧推波动后末次回升，上斜哑铃卧推先升后回落，绳索夹胸持平",
+                "disclosure": false,
+                "rendered": true,
+                "font": "18px"
+              },
+              "[data-testid=\"review-action\"]": {
+                "top": 418.796875,
+                "bottom": 442.046875,
+                "left": 19,
+                "right": 1229,
+                "text": "今天先看上斜哑铃卧推。热身正常且状态未变时，按计划记实绩，不追历史次数。",
+                "disclosure": false,
+                "rendered": true,
+                "font": "15px"
+              },
+              "[data-testid=\"review-followup\"]": {
+                "top": 449.046875,
+                "bottom": 472.296875,
+                "left": 19,
+                "right": 1229,
+                "text": "往期跟进 · 杠铃平板卧推 合计外重60 kg 8→10 次，一次回升仍需观察。上斜哑铃卧推还没有新实绩，待观察。",
+                "disclosure": false,
+                "rendered": true,
+                "font": "15px"
+              },
+              "[data-testid=\"review-today\"]": {
+                "top": 583.046875,
+                "bottom": 679.046875,
+                "left": 19,
+                "right": 184.890625,
+                "text": "",
+                "disclosure": true,
+                "rendered": false,
+                "font": "15px"
+              },
+              "[data-testid=\"review-target-performance\"]": {
+                "top": 1054.328125,
+                "bottom": 1344.828125,
+                "left": 19,
+                "right": 184.890625,
+                "text": "",
+                "disclosure": true,
+                "rendered": false,
+                "font": "12px"
+              },
+              "[data-action=\"record-next\"]": {
+                "top": 484.296875,
+                "bottom": 528.296875,
+                "left": 19,
+                "right": 101,
+                "text": "记录本组",
+                "disclosure": false,
+                "rendered": true,
+                "font": "15px"
+              },
+              "[data-action=\"recent-sets\"]": {
+                "top": 484.296875,
+                "bottom": 528.296875,
+                "left": 107,
+                "right": 219,
+                "text": "查看最近实绩",
+                "disclosure": false,
+                "rendered": true,
+                "font": "15px"
+              },
+              "[data-action=\"pre-state\"]": {
+                "top": 484.296875,
+                "bottom": 528.296875,
+                "left": 225,
+                "right": 337,
+                "text": "核对今日状态",
+                "disclosure": false,
+                "rendered": true,
+                "font": "15px"
+              },
+              "[data-testid=\"review-no-candidate\"]": {
+                "top": 1539.828125,
+                "bottom": 1593.828125,
+                "left": 19,
+                "right": 184.890625,
+                "text": "",
+                "disclosure": true,
+                "rendered": false,
+                "font": "12px"
+              },
+              "[data-action=\"complete-set\"]": {
+                "top": 1125.1875,
+                "bottom": 1169.1875,
+                "left": 1179,
+                "right": 1223,
+                "text": "",
+                "disclosure": false,
+                "rendered": true,
+                "font": "15px"
+              }
+            },
+            "badControls": [],
+            "page_width": 1440,
+            "page_scroll": 1440,
+            "viewport": {
+              "width": 1440,
+              "height": 900
+            },
+            "sha256": "63dd28494a8d297678ac967ee36b759f554565b5f41079638a62a4ad0f3c71cb",
+            "file": "reopen-1440.png"
+          }
+        }
+      ],
+      "checks": {}
+    }
+  }
+}

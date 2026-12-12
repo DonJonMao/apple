@@ -1,0 +1,40 @@
+........................................................................ [ 21%]
+..........................................................F............. [ 42%]
+........................................................................ [ 63%]
+........................................................................ [ 84%]
+.....................................................                    [100%]
+=================================== FAILURES ===================================
+___ test_new_load_has_its_own_track_and_does_not_replace_pending_observation ___
+
+tmp_path = PosixPath('$RUN/full-02/worker-03/pytest-base/test_new_load_has_its_own_trac0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xffff7f57ce10>
+
+    def test_new_load_has_its_own_track_and_does_not_replace_pending_observation(tmp_path, monkeypatch):
+        monkeypatch.chdir(tmp_path)
+        with closing(Repository(tmp_path / "tracks.db")) as repo:
+            seed_monthly_v3(repo, "M07", with_plan=False)
+            original = _report(repo)
+            old = _action(original)
+            changed = append_monthly_v3_followup(repo, bench=7)["records"][BENCH]
+            with training_clock("2026-12-02T20:00:00+08:00"):
+                TrainingService(repo).edit_set(changed["set_uuid"], {"load_value": 65},
+                                               base_revision=changed["revision"])
+            other = _report(repo, cutoff="2026-12-03T00:00:00+08:00", month="2026-12")
+            by_load = {a["recorded_load"]: a for a in other["multi_period"]["observation_summary"]["actions"]
+                       if a["exercise_id"] == BENCH}
+            assert by_load[65]["baseline"]["id"] == changed["set_uuid"]
+            assert by_load[60]["baseline"]["id"] == old["baseline"]["id"]
+            assert by_load[60]["status"] == "incompatible_conditions" and "followup" not in by_load[60]
+            assert "原条件仍待观察" in other["markdown"]
+            actual = append_monthly_v3_followup(repo, day="2026-12-04", bench=10)["records"][BENCH]
+            new = _report(repo, cutoff=CHECK, month="2026-12")
+            by_load = {a["recorded_load"]: a for a in new["multi_period"]["observation_summary"]["actions"]
+                       if a["exercise_id"] == BENCH}
+>           assert by_load[60]["followup"]["record_ids"] == [actual["set_uuid"]]
+                   ^^^^^^^^^^^^^^^^^^^^^^^
+E           KeyError: 'followup'
+
+$REPO/tests/integration/test_monthly_followup_handoff.py:435: KeyError
+=========================== short test summary info ============================
+FAILED tests/integration/test_monthly_followup_handoff.py::test_new_load_has_its_own_track_and_does_not_replace_pending_observation
+1 failed, 340 passed in 148.99s (0:02:28)

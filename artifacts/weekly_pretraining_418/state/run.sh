@@ -1,0 +1,1 @@
+python -m pytest -q --tb=short tests/integration/test_pretraining_state_418.py tests/integration/test_v171_phase3_workbench_review.py::test_candidate_confirmation_revalidates_review_and_writes_only_the_plan

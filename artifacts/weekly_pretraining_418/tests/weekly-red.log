@@ -1,0 +1,140 @@
+FFFFFF.FFF                                                               [100%]
+=================================== FAILURES ===================================
+_________________________ test_dst_and_explicit_monday _________________________
+
+    def test_dst_and_explicit_monday():
+        args = ("2026-03-08T18:00:00-04:00", "America/New_York", "week")
+        prev, this = calendar_windows(*args, 2)
+        assert this["start"] == "2026-03-02T00:00:00-05:00"
+        assert prev["fair_end"] == "2026-03-01T18:00:00-05:00"
+>       prior = calendar_windows(*args, 2, week_start="2026-02-23")[-1]
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: calendar_windows() got an unexpected keyword argument 'week_start'
+
+tests/integration/test_weekly_reading.py:21: TypeError
+____________________ test_sunday_does_not_leak_into_monday _____________________
+
+tmp_path = PosixPath('/tmp/pytest-user/pytest-1669/test_sunday_does_not_leak_into0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xffffad223050>
+
+    def test_sunday_does_not_leak_into_monday(tmp_path, monkeypatch):
+        monkeypatch.chdir(tmp_path)
+        database = tmp_path / "week.db"
+        opts = dict(timezone_name=ZONE, period="week", context_id=None, display_count=4)
+        key = report_jobs.submit_report(database, **opts, cutoff_time=END, revision={})
+        assert wait_for_report(database, key, None)["status"] == "ready"
+        with patch("healthzip.analytics.workspaces.datetime") as clock:
+            clock.now.return_value = datetime.fromisoformat("2026-11-30T08:00:00+08:00")
+>           assert not report_jobs.recent_report_job(database, **opts)
+E           AssertionError: assert not {'key': 'period-report:5cd4a809fac26b4d0aa43ea6c0cf4590e56393a24d1ec57bf40e3931489b41c6', 'revision': {}, 'attempt': 0...hifang/pytest-1669/test_sunday_does_not_leak_into0/.local/knowledge', ('sources', 'missing'), ('theories', 'missing')]}
+E            +  where {'key': 'period-report:5cd4a809fac26b4d0aa43ea6c0cf4590e56393a24d1ec57bf40e3931489b41c6', 'revision': {}, 'attempt': 0...hifang/pytest-1669/test_sunday_does_not_leak_into0/.local/knowledge', ('sources', 'missing'), ('theories', 'missing')]} = <function recent_report_job at 0xffffb016a700>(PosixPath('/tmp/pytest-user/pytest-1669/test_sunday_does_not_leak_into0/week.db'), **{'timezone_name': 'Asia/Shanghai', 'period': 'week', 'context_id': None, 'display_count': 4})
+E            +    where <function recent_report_job at 0xffffb016a700> = report_jobs.recent_report_job
+
+$REPO/tests/integration/test_weekly_reading.py:36: AssertionError
+_______ test_earlier_signature_invalidates_cache_and_continuation[week] ________
+
+tmp_path = PosixPath('/tmp/pytest-user/pytest-1669/test_earlier_signature_invalid0')
+case = 'week'
+
+    @pytest.mark.parametrize("case", ["week", "month", "order", "load", "copy"])
+    def test_earlier_signature_invalidates_cache_and_continuation(tmp_path, case):
+        with closing(Repository(tmp_path / "cache.db")) as repo:
+            result = probe(repo, case)
+>           assert result["same"] and result["cold"]
+E           assert (False)
+
+tests/integration/test_weekly_reading.py:52: AssertionError
+_______ test_earlier_signature_invalidates_cache_and_continuation[month] _______
+
+tmp_path = PosixPath('/tmp/pytest-user/pytest-1669/test_earlier_signature_invalid1')
+case = 'month'
+
+    @pytest.mark.parametrize("case", ["week", "month", "order", "load", "copy"])
+    def test_earlier_signature_invalidates_cache_and_continuation(tmp_path, case):
+        with closing(Repository(tmp_path / "cache.db")) as repo:
+            result = probe(repo, case)
+>           assert result["same"] and result["cold"]
+E           assert (False)
+
+tests/integration/test_weekly_reading.py:52: AssertionError
+_______ test_earlier_signature_invalidates_cache_and_continuation[order] _______
+
+tmp_path = PosixPath('/tmp/pytest-user/pytest-1669/test_earlier_signature_invalid2')
+case = 'order'
+
+    @pytest.mark.parametrize("case", ["week", "month", "order", "load", "copy"])
+    def test_earlier_signature_invalidates_cache_and_continuation(tmp_path, case):
+        with closing(Repository(tmp_path / "cache.db")) as repo:
+            result = probe(repo, case)
+>           assert result["same"] and result["cold"]
+E           assert (False)
+
+tests/integration/test_weekly_reading.py:52: AssertionError
+_______ test_earlier_signature_invalidates_cache_and_continuation[load] ________
+
+tmp_path = PosixPath('/tmp/pytest-user/pytest-1669/test_earlier_signature_invalid3')
+case = 'load'
+
+    @pytest.mark.parametrize("case", ["week", "month", "order", "load", "copy"])
+    def test_earlier_signature_invalidates_cache_and_continuation(tmp_path, case):
+        with closing(Repository(tmp_path / "cache.db")) as repo:
+            result = probe(repo, case)
+>           assert result["same"] and result["cold"]
+E           assert (False)
+
+tests/integration/test_weekly_reading.py:52: AssertionError
+____________________ test_three_weekly_comparisons[W01-12] _____________________
+
+tmp_path = PosixPath('/tmp/pytest-user/pytest-1669/test_three_weekly_comparisons_0')
+case = 'W01', median = 12
+
+    @pytest.mark.parametrize("case,median", [("W01", 12), ("W02", 11)])
+    def test_three_weekly_comparisons(tmp_path, case, median):
+        with closing(Repository(tmp_path / "data.db")) as repo:
+            analysis = seed_week(repo, case)
+            for count in (2, 8, 52):
+                result = issue(repo, analysis, display_count=count)
+>               summary = read_multi_period(repo, result, fields=("observation_summary",))["observation_summary"]
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E               KeyError: 'observation_summary'
+
+tests/integration/test_weekly_reading.py:64: KeyError
+____________________ test_three_weekly_comparisons[W02-11] _____________________
+
+tmp_path = PosixPath('/tmp/pytest-user/pytest-1669/test_three_weekly_comparisons_1')
+case = 'W02', median = 11
+
+    @pytest.mark.parametrize("case,median", [("W01", 12), ("W02", 11)])
+    def test_three_weekly_comparisons(tmp_path, case, median):
+        with closing(Repository(tmp_path / "data.db")) as repo:
+            analysis = seed_week(repo, case)
+            for count in (2, 8, 52):
+                result = issue(repo, analysis, display_count=count)
+>               summary = read_multi_period(repo, result, fields=("observation_summary",))["observation_summary"]
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E               KeyError: 'observation_summary'
+
+tests/integration/test_weekly_reading.py:64: KeyError
+_______________________ test_monthly_target_title_signed _______________________
+
+tmp_path = PosixPath('/tmp/pytest-user/pytest-1669/test_monthly_target_title_sign0')
+
+    def test_monthly_target_title_signed(tmp_path):
+        with closing(Repository(tmp_path / "data.db")) as repo:
+            result = issue(repo, seed_week(repo), "month")
+            summary = result["multi_period"]["observation_summary"]
+>           assert "2 项先升后回落" in summary["brief"]["finding"]
+E           AssertionError: assert '2 项先升后回落' in '胸大肌相关动作 · 杠铃平板卧推、上斜哑铃卧推 16 日达到高点 12 次，连续 2 次回落至 10、8 次，回到月初记录。绳索夹胸 6 场均为 12 次。'
+
+tests/integration/test_weekly_reading.py:84: AssertionError
+=========================== short test summary info ============================
+FAILED tests/integration/test_weekly_reading.py::test_dst_and_explicit_monday
+FAILED tests/integration/test_weekly_reading.py::test_sunday_does_not_leak_into_monday
+FAILED tests/integration/test_weekly_reading.py::test_earlier_signature_invalidates_cache_and_continuation[week]
+FAILED tests/integration/test_weekly_reading.py::test_earlier_signature_invalidates_cache_and_continuation[month]
+FAILED tests/integration/test_weekly_reading.py::test_earlier_signature_invalidates_cache_and_continuation[order]
+FAILED tests/integration/test_weekly_reading.py::test_earlier_signature_invalidates_cache_and_continuation[load]
+FAILED tests/integration/test_weekly_reading.py::test_three_weekly_comparisons[W01-12]
+FAILED tests/integration/test_weekly_reading.py::test_three_weekly_comparisons[W02-11]
+FAILED tests/integration/test_weekly_reading.py::test_monthly_target_title_signed
+9 failed, 1 passed in 13.97s

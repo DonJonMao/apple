@@ -1,0 +1,23 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>阅读练习</title><style>
+:root{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;color:#1b3635;background:#f6f6f0;line-height:1.6;--green:#006a5d}
+*{box-sizing:border-box}body{margin:0}main{max-width:1210px;margin:auto;padding:32px clamp(14px,4vw,54px) 60px}
+header{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #cdd7d3;padding-bottom:15px;gap:12px;flex-wrap:wrap}
+strong{font-weight:650}a{color:var(--green);text-underline-offset:4px}a:hover{color:#a64b10}nav{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:15px}
+h1{font-size:clamp(25px,3.5vw,43px);line-height:1.28;letter-spacing:-.03em;margin:30px 0 10px}p{margin:10px 0 16px;color:#485e5b}
+form{display:flex;gap:12px;flex-wrap:wrap;margin:22px 0 12px}label{font-size:14px;color:#486661;flex:1;min-width:136px;max-width:100%}label:nth-of-type(2){flex:2;min-width:min(100%,242px)}
+select,button{display:block;border-radius:9px;font:inherit;font-size:16px;background:#fff;color:inherit;border:1px solid #acbfba;padding:11px;width:100%;margin-top:4px;min-height:47px}
+button{cursor:pointer;background:var(--green);color:white;width:auto;padding:10px 22px}section{border-top:1px solid #cdd7d3;margin-top:24px;padding-top:12px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+article{padding:16px;background:white;border:1px solid #dce2dc;border-radius:15px;min-width:0}h2{font-size:20px;margin:10px 0}article h2{margin:0 0 10px}
+article:last-child h2{color:var(--green)}article nav{margin:12px auto 0}img{display:block;max-width:100%;height:auto;border-radius:8px;margin:auto}.band{padding:14px 18px;background:#dfefe8;color:#164f46;border-radius:10px}
+small{font-size:14px;color:#5c6d67}ul{padding-left:19px}li{margin:6px 0}
+@media(max-width:760px){.grid{grid-template-columns:1fr}article{padding:11px}main{padding-top:16px}header nav{font-size:14px}}
+</style><main>
+<header><strong>阅读练习</strong><span id="counter"></span></header>
+<p>请按页面上看到的内容回答。找不到答案时可以直接说明。按下一张后记录上一张的回答和用时。</p>
+<div class="grid"><img id="card" alt="待阅读的页面"><div><h2>请用自己的话说明</h2><ol><li>哪个部位、哪个动作变了？</li><li>和哪次比，相差多少？</li><li>今天或下次先核对什么？</li><li>看到什么结果，你会改变原先的判断？</li></ol><p id="nonce"></p><button id="next">开始</button></div></div>
+</main><script>
+const cards=["506f79e4d5c5.png", "704582050fc9.png", "2e96df8990a0.png", "cd2165ece13f.png", "ae6fd619f585.png", "b4b9e64dc955.png", "d0f4236e8baa.png", "71d1ee5c29a4.png", "48e8f4c8f98f.png", "89890d5069fd.png", "7aa0306dbd6d.png", "e4aada451849.png", "0dcbb9784447.png", "a751cd1261d5.png"]; for(let i=cards.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[cards[i],cards[j]]=[cards[j],cards[i]]}
+let n=0;const next=document.getElementById("next");next.onclick=()=>{if(n===cards.length){next.disabled=true;next.textContent="已结束";return}
+document.getElementById("card").src=cards[n];document.getElementById("nonce").innerText="图号 "+cards[n].split(".")[0];document.getElementById("counter").innerText=(++n)+" / "+cards.length;next.textContent="下一张";scrollTo(0,0)}
+</script></html>

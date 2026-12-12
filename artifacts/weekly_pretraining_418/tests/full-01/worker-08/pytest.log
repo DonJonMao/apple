@@ -1,0 +1,257 @@
+........................................................................ [ 21%]
+........................................................................ [ 42%]
+........................................................................ [ 63%]
+....................F.FF.FFFFFFF........................................ [ 85%]
+..................................................                       [100%]
+=================================== FAILURES ===================================
+_ test_historical_first_response_replay_keeps_latest_facts_and_unambiguous_updates[M01] _
+
+monthly_case = <function monthly_case.<locals>.build at 0xffff9f0f4b80>
+name = 'M01'
+
+    @pytest.mark.parametrize("name", ["M01", "M06", "M08", "M09"])
+    def test_historical_first_response_replay_keeps_latest_facts_and_unambiguous_updates(monthly_case, name):
+        manifest = json.loads((HISTORICAL / "manifest.json").read_text())
+        expected = next(row for row in manifest["responses"] if row["case"] == name)
+        raw = (HISTORICAL / expected["file"]).read_bytes()
+        assert sha256(raw).hexdigest() == expected["sha256"]
+        result = _judge(monthly_case(name), lambda *_:raw.decode())
+        if name == "M06":
+            assert result["status"] == "unavailable"
+            assert "selection_recent_must_cover_latest_primary_findings" in result["audit"]["attempts"][0]["validation_errors"]
+            return
+>       assert result["status"] == "completed", result.get("audit")
+E       AssertionError: {'model': {'endpoint_sha256': '80d0210f943dad25cebeb4fe814e699756bcd90ffd33b19e264808b8226a6471', 'model': 'controlled...y', ...}], 'payload_sha256': 'e390dbfca6040e5137ff4b76da2f2b53014e1793543b424133e2c2b8193abe33', 'model_calls': 1, ...}
+E       assert 'unavailable' == 'completed'
+E         
+E         - completed
+E         + unavailable
+
+tests/integration/test_monthly_selection_baselines.py:73: AssertionError
+_ test_historical_first_response_replay_keeps_latest_facts_and_unambiguous_updates[M08] _
+
+monthly_case = <function monthly_case.<locals>.build at 0xffff9f3adb20>
+name = 'M08'
+
+    @pytest.mark.parametrize("name", ["M01", "M06", "M08", "M09"])
+    def test_historical_first_response_replay_keeps_latest_facts_and_unambiguous_updates(monthly_case, name):
+        manifest = json.loads((HISTORICAL / "manifest.json").read_text())
+        expected = next(row for row in manifest["responses"] if row["case"] == name)
+        raw = (HISTORICAL / expected["file"]).read_bytes()
+        assert sha256(raw).hexdigest() == expected["sha256"]
+        result = _judge(monthly_case(name), lambda *_:raw.decode())
+        if name == "M06":
+            assert result["status"] == "unavailable"
+            assert "selection_recent_must_cover_latest_primary_findings" in result["audit"]["attempts"][0]["validation_errors"]
+            return
+>       assert result["status"] == "completed", result.get("audit")
+E       AssertionError: {'model': {'endpoint_sha256': '80d0210f943dad25cebeb4fe814e699756bcd90ffd33b19e264808b8226a6471', 'model': 'controlled...y', ...}], 'payload_sha256': 'f63fdff4131f3d87d23c9656783c35ce7bf5d606470c2972165d2836603364eb', 'model_calls': 1, ...}
+E       assert 'unavailable' == 'completed'
+E         
+E         - completed
+E         + unavailable
+
+tests/integration/test_monthly_selection_baselines.py:73: AssertionError
+_ test_historical_first_response_replay_keeps_latest_facts_and_unambiguous_updates[M09] _
+
+monthly_case = <function monthly_case.<locals>.build at 0xffff9f3adf80>
+name = 'M09'
+
+    @pytest.mark.parametrize("name", ["M01", "M06", "M08", "M09"])
+    def test_historical_first_response_replay_keeps_latest_facts_and_unambiguous_updates(monthly_case, name):
+        manifest = json.loads((HISTORICAL / "manifest.json").read_text())
+        expected = next(row for row in manifest["responses"] if row["case"] == name)
+        raw = (HISTORICAL / expected["file"]).read_bytes()
+        assert sha256(raw).hexdigest() == expected["sha256"]
+        result = _judge(monthly_case(name), lambda *_:raw.decode())
+        if name == "M06":
+            assert result["status"] == "unavailable"
+            assert "selection_recent_must_cover_latest_primary_findings" in result["audit"]["attempts"][0]["validation_errors"]
+            return
+>       assert result["status"] == "completed", result.get("audit")
+E       AssertionError: {'model': {'endpoint_sha256': '80d0210f943dad25cebeb4fe814e699756bcd90ffd33b19e264808b8226a6471', 'model': 'controlled...y', ...}], 'payload_sha256': 'fbea6e92f308fcf2fe52d0af2bd9c11768f5a006597afb5aa167b8a8159270ef', 'model_calls': 1, ...}
+E       assert 'unavailable' == 'completed'
+E         
+E         - completed
+E         + unavailable
+
+tests/integration/test_monthly_selection_baselines.py:73: AssertionError
+_ test_formal_rejections_replay_all_independent_direction_scope_and_turn_errors[M02-1-1] _
+
+monthly_case = <function monthly_case.<locals>.build at 0xffff9f3af4c0>
+run = 'M02-1', attempt = 1
+
+    @pytest.mark.parametrize("run,attempt", [(run, attempt) for run in ("M02-1", "M05-2", "M08-1") for attempt in (1, 2)])
+    def test_formal_rejections_replay_all_independent_direction_scope_and_turn_errors(monthly_case, run, attempt):
+        manifest = json.loads((FORMAL_REJECTIONS / "manifest.json").read_text())
+        expected = next(row for row in manifest["responses"] if row["run"] == run and row["attempt"] == attempt)
+        raw = (FORMAL_REJECTIONS / expected["file"]).read_bytes()
+        assert sha256(raw).hexdigest() == expected["sha256"]
+        result = _judge(monthly_case(expected["case"]), lambda *_: raw.decode())
+        assert result["status"] == "unavailable" and "direction" not in result
+        assert result["audit"]["model_calls"] == 1
+        audit = result["audit"]["attempts"][0]
+        assert audit["response_raw"] == raw.decode() and audit["publication_valid"] is False
+        errors = audit["validation_errors"]
+        by_code = {error["code"]: error for error in errors if isinstance(error, dict) and "code" in error}
+>       secondary = by_code["selection_target_tasks_secondary_direction_mismatch"]
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'selection_target_tasks_secondary_direction_mismatch'
+
+tests/integration/test_monthly_selection_baselines.py:125: KeyError
+_ test_formal_rejections_replay_all_independent_direction_scope_and_turn_errors[M02-1-2] _
+
+monthly_case = <function monthly_case.<locals>.build at 0xffff9f3adda0>
+run = 'M02-1', attempt = 2
+
+    @pytest.mark.parametrize("run,attempt", [(run, attempt) for run in ("M02-1", "M05-2", "M08-1") for attempt in (1, 2)])
+    def test_formal_rejections_replay_all_independent_direction_scope_and_turn_errors(monthly_case, run, attempt):
+        manifest = json.loads((FORMAL_REJECTIONS / "manifest.json").read_text())
+        expected = next(row for row in manifest["responses"] if row["run"] == run and row["attempt"] == attempt)
+        raw = (FORMAL_REJECTIONS / expected["file"]).read_bytes()
+        assert sha256(raw).hexdigest() == expected["sha256"]
+        result = _judge(monthly_case(expected["case"]), lambda *_: raw.decode())
+        assert result["status"] == "unavailable" and "direction" not in result
+        assert result["audit"]["model_calls"] == 1
+        audit = result["audit"]["attempts"][0]
+        assert audit["response_raw"] == raw.decode() and audit["publication_valid"] is False
+        errors = audit["validation_errors"]
+        by_code = {error["code"]: error for error in errors if isinstance(error, dict) and "code" in error}
+>       secondary = by_code["selection_target_tasks_secondary_direction_mismatch"]
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'selection_target_tasks_secondary_direction_mismatch'
+
+tests/integration/test_monthly_selection_baselines.py:125: KeyError
+_ test_formal_rejections_replay_all_independent_direction_scope_and_turn_errors[M05-2-1] _
+
+monthly_case = <function monthly_case.<locals>.build at 0xffff9f3af1a0>
+run = 'M05-2', attempt = 1
+
+    @pytest.mark.parametrize("run,attempt", [(run, attempt) for run in ("M02-1", "M05-2", "M08-1") for attempt in (1, 2)])
+    def test_formal_rejections_replay_all_independent_direction_scope_and_turn_errors(monthly_case, run, attempt):
+        manifest = json.loads((FORMAL_REJECTIONS / "manifest.json").read_text())
+        expected = next(row for row in manifest["responses"] if row["run"] == run and row["attempt"] == attempt)
+        raw = (FORMAL_REJECTIONS / expected["file"]).read_bytes()
+        assert sha256(raw).hexdigest() == expected["sha256"]
+        result = _judge(monthly_case(expected["case"]), lambda *_: raw.decode())
+        assert result["status"] == "unavailable" and "direction" not in result
+        assert result["audit"]["model_calls"] == 1
+        audit = result["audit"]["attempts"][0]
+        assert audit["response_raw"] == raw.decode() and audit["publication_valid"] is False
+        errors = audit["validation_errors"]
+        by_code = {error["code"]: error for error in errors if isinstance(error, dict) and "code" in error}
+>       secondary = by_code["selection_target_tasks_secondary_direction_mismatch"]
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'selection_target_tasks_secondary_direction_mismatch'
+
+tests/integration/test_monthly_selection_baselines.py:125: KeyError
+_ test_formal_rejections_replay_all_independent_direction_scope_and_turn_errors[M05-2-2] _
+
+monthly_case = <function monthly_case.<locals>.build at 0xffff9f3d1580>
+run = 'M05-2', attempt = 2
+
+    @pytest.mark.parametrize("run,attempt", [(run, attempt) for run in ("M02-1", "M05-2", "M08-1") for attempt in (1, 2)])
+    def test_formal_rejections_replay_all_independent_direction_scope_and_turn_errors(monthly_case, run, attempt):
+        manifest = json.loads((FORMAL_REJECTIONS / "manifest.json").read_text())
+        expected = next(row for row in manifest["responses"] if row["run"] == run and row["attempt"] == attempt)
+        raw = (FORMAL_REJECTIONS / expected["file"]).read_bytes()
+        assert sha256(raw).hexdigest() == expected["sha256"]
+        result = _judge(monthly_case(expected["case"]), lambda *_: raw.decode())
+        assert result["status"] == "unavailable" and "direction" not in result
+        assert result["audit"]["model_calls"] == 1
+        audit = result["audit"]["attempts"][0]
+        assert audit["response_raw"] == raw.decode() and audit["publication_valid"] is False
+        errors = audit["validation_errors"]
+        by_code = {error["code"]: error for error in errors if isinstance(error, dict) and "code" in error}
+>       secondary = by_code["selection_target_tasks_secondary_direction_mismatch"]
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'selection_target_tasks_secondary_direction_mismatch'
+
+tests/integration/test_monthly_selection_baselines.py:125: KeyError
+_ test_formal_rejections_replay_all_independent_direction_scope_and_turn_errors[M08-1-1] _
+
+monthly_case = <function monthly_case.<locals>.build at 0xffff9f3d0fe0>
+run = 'M08-1', attempt = 1
+
+    @pytest.mark.parametrize("run,attempt", [(run, attempt) for run in ("M02-1", "M05-2", "M08-1") for attempt in (1, 2)])
+    def test_formal_rejections_replay_all_independent_direction_scope_and_turn_errors(monthly_case, run, attempt):
+        manifest = json.loads((FORMAL_REJECTIONS / "manifest.json").read_text())
+        expected = next(row for row in manifest["responses"] if row["run"] == run and row["attempt"] == attempt)
+        raw = (FORMAL_REJECTIONS / expected["file"]).read_bytes()
+        assert sha256(raw).hexdigest() == expected["sha256"]
+        result = _judge(monthly_case(expected["case"]), lambda *_: raw.decode())
+        assert result["status"] == "unavailable" and "direction" not in result
+        assert result["audit"]["model_calls"] == 1
+        audit = result["audit"]["attempts"][0]
+        assert audit["response_raw"] == raw.decode() and audit["publication_valid"] is False
+        errors = audit["validation_errors"]
+        by_code = {error["code"]: error for error in errors if isinstance(error, dict) and "code" in error}
+>       secondary = by_code["selection_target_tasks_secondary_direction_mismatch"]
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'selection_target_tasks_secondary_direction_mismatch'
+
+tests/integration/test_monthly_selection_baselines.py:125: KeyError
+_ test_formal_rejections_replay_all_independent_direction_scope_and_turn_errors[M08-1-2] _
+
+monthly_case = <function monthly_case.<locals>.build at 0xffff9f3aeca0>
+run = 'M08-1', attempt = 2
+
+    @pytest.mark.parametrize("run,attempt", [(run, attempt) for run in ("M02-1", "M05-2", "M08-1") for attempt in (1, 2)])
+    def test_formal_rejections_replay_all_independent_direction_scope_and_turn_errors(monthly_case, run, attempt):
+        manifest = json.loads((FORMAL_REJECTIONS / "manifest.json").read_text())
+        expected = next(row for row in manifest["responses"] if row["run"] == run and row["attempt"] == attempt)
+        raw = (FORMAL_REJECTIONS / expected["file"]).read_bytes()
+        assert sha256(raw).hexdigest() == expected["sha256"]
+        result = _judge(monthly_case(expected["case"]), lambda *_: raw.decode())
+        assert result["status"] == "unavailable" and "direction" not in result
+        assert result["audit"]["model_calls"] == 1
+        audit = result["audit"]["attempts"][0]
+        assert audit["response_raw"] == raw.decode() and audit["publication_valid"] is False
+        errors = audit["validation_errors"]
+        by_code = {error["code"]: error for error in errors if isinstance(error, dict) and "code" in error}
+>       secondary = by_code["selection_target_tasks_secondary_direction_mismatch"]
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'selection_target_tasks_secondary_direction_mismatch'
+
+tests/integration/test_monthly_selection_baselines.py:125: KeyError
+_ test_only_repair_receives_all_independent_errors_and_must_return_its_own_valid_choice _
+
+monthly_case = <function monthly_case.<locals>.build at 0xffff9f3ae8e0>
+
+    def test_only_repair_receives_all_independent_errors_and_must_return_its_own_valid_choice(monthly_case):
+        raw = json.loads((FORMAL_REJECTIONS / "M02-1-response-1.json").read_text())
+        raw.update(recent=[], body_explanation="H999", observe={"choice": "V999", "alternative": None})
+        sent = []
+    
+        def respond(_, __, wire, ___):
+            sent.append(deepcopy(wire))
+            return deepcopy(raw) if len(sent) == 1 else controlled_response(wire, direction="indeterminate")
+    
+        budget = JudgmentBudget(20)
+        result = _judge(monthly_case("M02"), respond, budget=budget)
+        assert result["status"] == "completed" and result["direction"] == "indeterminate"
+        assert len(sent) == 2 and budget.repairs_used == 1
+        errors = result["audit"]["attempts"][0]["validation_errors"]
+        codes = {error["code"] for error in errors if isinstance(error, dict) and "code" in error}
+>       assert {"selection_primary_direction_pattern_mismatch", "selection_target_tasks_secondary_direction_mismatch",
+                "selection_month_turning_point_not_in_primary", "selection_transition_must_match_a_supplied_ordered_turn",
+                "selection_recent_must_cover_latest_primary_findings", "selection_observation_must_match_supplied_option",
+                "selection_body_context_must_use_a_supplied_option"} <= codes
+E       AssertionError: assert {'selection_b...ismatch', ...} <= {'selection_b...records', ...}
+E         
+E         Extra items in the left set:
+E         'selection_target_tasks_secondary_direction_mismatch'
+
+tests/integration/test_monthly_selection_baselines.py:166: AssertionError
+=========================== short test summary info ============================
+FAILED tests/integration/test_monthly_selection_baselines.py::test_historical_first_response_replay_keeps_latest_facts_and_unambiguous_updates[M01]
+FAILED tests/integration/test_monthly_selection_baselines.py::test_historical_first_response_replay_keeps_latest_facts_and_unambiguous_updates[M08]
+FAILED tests/integration/test_monthly_selection_baselines.py::test_historical_first_response_replay_keeps_latest_facts_and_unambiguous_updates[M09]
+FAILED tests/integration/test_monthly_selection_baselines.py::test_formal_rejections_replay_all_independent_direction_scope_and_turn_errors[M02-1-1]
+FAILED tests/integration/test_monthly_selection_baselines.py::test_formal_rejections_replay_all_independent_direction_scope_and_turn_errors[M02-1-2]
+FAILED tests/integration/test_monthly_selection_baselines.py::test_formal_rejections_replay_all_independent_direction_scope_and_turn_errors[M05-2-1]
+FAILED tests/integration/test_monthly_selection_baselines.py::test_formal_rejections_replay_all_independent_direction_scope_and_turn_errors[M05-2-2]
+FAILED tests/integration/test_monthly_selection_baselines.py::test_formal_rejections_replay_all_independent_direction_scope_and_turn_errors[M08-1-1]
+FAILED tests/integration/test_monthly_selection_baselines.py::test_formal_rejections_replay_all_independent_direction_scope_and_turn_errors[M08-1-2]
+FAILED tests/integration/test_monthly_selection_baselines.py::test_only_repair_receives_all_independent_errors_and_must_return_its_own_valid_choice
+10 failed, 328 passed in 131.71s (0:02:11)

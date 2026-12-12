@@ -1,0 +1,19 @@
+FFF                                                                      [100%]
+=================================== FAILURES ===================================
+_ test_today_distinguishes_positions_without_suggesting_an_unscheduled_retest[True] _
+$REPO/tests/integration/test_daily_reading_418.py:346: in test_today_distinguishes_positions_without_suggesting_an_unscheduled_retest
+    assert "第 1 个工作组" in today["followup"] and "第 3 个工作组" in today["followup"]
+E   AssertionError: assert ('第 1 个工作组' in '杠铃平板卧推还没有新实绩，待观察。上斜哑铃卧推待观察，本场未安排，不加练。杠铃平板卧推还没有新实绩，待观察。')
+_ test_today_distinguishes_positions_without_suggesting_an_unscheduled_retest[False] _
+$REPO/tests/integration/test_daily_reading_418.py:346: in test_today_distinguishes_positions_without_suggesting_an_unscheduled_retest
+    assert "第 1 个工作组" in today["followup"] and "第 3 个工作组" in today["followup"]
+E   AssertionError: assert ('第 1 个工作组' in '杠铃平板卧推还没有新实绩，待观察。上斜哑铃卧推待观察，本场未安排，不加练。杠铃平板卧推待观察，本场未安排，不加练。')
+______ test_prior_actual_does_not_choose_between_repeated_plan_instances _______
+$REPO/tests/integration/test_daily_reading_418.py:362: in test_prior_actual_does_not_choose_between_repeated_plan_instances
+    assert "本场有多个" in signed["today_reading"]["followup"]
+E   AssertionError: assert '本场有多个' in '杠铃平板卧推 合计外重60 kg 8→10 次，一次回升仍需观察。上斜哑铃卧推还没有新实绩，待观察。'
+=========================== short test summary info ============================
+FAILED tests/integration/test_daily_reading_418.py::test_today_distinguishes_positions_without_suggesting_an_unscheduled_retest[True]
+FAILED tests/integration/test_daily_reading_418.py::test_today_distinguishes_positions_without_suggesting_an_unscheduled_retest[False]
+FAILED tests/integration/test_daily_reading_418.py::test_prior_actual_does_not_choose_between_repeated_plan_instances
+3 failed, 25 deselected in 4.92s

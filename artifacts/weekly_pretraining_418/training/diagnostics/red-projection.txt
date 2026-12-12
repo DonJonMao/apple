@@ -1,0 +1,23 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_______ test_shown_review_keeps_instance_record_and_separates_questions ________
+
+tmp_path = PosixPath('/tmp/pytest-user/pytest-1675/test_shown_review_keeps_instan0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xffff7c02abd0>
+
+    def test_shown_review_keeps_instance_record_and_separates_questions(tmp_path, monkeypatch):
+        monkeypatch.chdir(tmp_path)
+        with closing(Repository(tmp_path / "reader.db")) as repo:
+            old, new = _ready(repo)
+            with training_clock(CHECK), patch("healthzip.training.session_review.timestamp", return_value=CHECK):
+                req = capture_request(repo, new["id"], request_id="read-back")
+                signed = issue_review(repo, req)["review"]
+                shown = _session_review_reading(repo, new, {})["review"]
+>               assert signed["today_reading"] == shown["today_reading"]
+                       ^^^^^^^^^^^^^^^^^^^^^^^
+E               KeyError: 'today_reading'
+
+$REPO/tests/integration/test_training_reading_projection.py:20: KeyError
+=========================== short test summary info ============================
+FAILED tests/integration/test_training_reading_projection.py::test_shown_review_keeps_instance_record_and_separates_questions
+1 failed in 2.14s

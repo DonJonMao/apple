@@ -1,0 +1,326 @@
+{
+  "head": "39379cdf09e58dd7069a54d98abb978f7778c9cb",
+  "implementation_base": "9b0b3a0ca457fdc44e60ca51150895555ada3954",
+  "branch": "feat/healthzip-monthly-v3",
+  "baseline": "uncommitted 4.17 verified against previously delivered patch and source manifest",
+  "baseline_files_checked": 47,
+  "forward_application_verified": true,
+  "reverse_application_verified": true,
+  "git_diff_check": true,
+  "files_before": 889,
+  "files_after": 907,
+  "paths": [
+    "src",
+    "tools",
+    "tests",
+    "app.py",
+    "pyproject.toml",
+    ".streamlit"
+  ],
+  "before_sha256": "c49ba9a511307a29f01ddbdbe62ebeebb9caff39508afac7892afcb71b887798",
+  "after_sha256": "5e3659fd3f7fac6e96ab5733aeeed8c10c4f27bb2b7b2efe8d0dda25d1980e3b",
+  "base_patch_sha256": "0ba7e8ccf26a2e218f03cd350e46957b0135dee519007d5c3e3ecbf153e28410",
+  "patch_sha256": "e34c6e7284eb8293c4cf25840e6c1d137e9413ea0ff5dc96c656c663001a45c3",
+  "files": [
+    {
+      "path": "src/healthzip/analytics/cross_target_report.py",
+      "before": "a3f59b85dbe8d0343b55d15d0bc2c35308e79eec6a23b487e04c2d76427ce866",
+      "after": "af07157fa2a05b3e132ca1677e49d93f9e2364c158d0e5e6dcf8d19ffb560542"
+    },
+    {
+      "path": "src/healthzip/analytics/muscle_judgment.py",
+      "before": "59f15f8b40936c034b42d1b4c7b1310cf805c01ad51ef2b251a1e1c0bed835bf",
+      "after": "86e45daf1cb7dddf4f7c8accafda6e6be91835c827b5c4e644b88ced1d33e4a7"
+    },
+    {
+      "path": "src/healthzip/analytics/report_observations.py",
+      "before": "e2f936ba45f8e30a6dde45d78d7dfa529380cc647f95fb6119385d844e639efd",
+      "after": "b60c609dc5d3254d7ffe77b067e22ebe3826565b903b5bf5cb64259a619e03e1"
+    },
+    {
+      "path": "src/healthzip/analytics/weekly_observations.py",
+      "before": null,
+      "after": "fdb44a88926df55797d54f9f67adab64d7844a83c187c1df30cd052ea02807ae"
+    },
+    {
+      "path": "src/healthzip/analytics/workspace_summary.py",
+      "before": "629002603b9f9f52a69c73276d609d3b67d8e47554f01ac12ffd45e2856b4060",
+      "after": "70cec05379e0e71ee66764202063fee70e89246271b76ab8f73b7dbe41e85777"
+    },
+    {
+      "path": "src/healthzip/science/state.py",
+      "before": "59044df8ec2ee2ad44a14ab7f0eaf37b2696bf84774a0171478fe6c749631437",
+      "after": "cf2b9fda8b70cf2965d89ab897779d2a8376a91ccf6ca79564eac94b0adf0b03"
+    },
+    {
+      "path": "src/healthzip/state_log.py",
+      "before": "8297020aa6d3fb4e4b338233d99282ef1f715d017271e9e0cee805a549f98933",
+      "after": "e0f804ae789a078ce6d81e635b588b1bf0bcaf268552ac28609221c89eac4479"
+    },
+    {
+      "path": "src/healthzip/training/current.py",
+      "before": "c39e915da830bd6e14405d0a8edfaacffa195c138afeced86c227b0dc10fa350",
+      "after": "8301bd098dc2f33c6c880e86a545f7828a1ece8c248603532089e269c80a4a69"
+    },
+    {
+      "path": "src/healthzip/training/daily_decisions.py",
+      "before": "3cae893d6291675535adc642dbaa875d327649247c64a5bb0a930721cc0b84fa",
+      "after": "ca009ba858f7c22694ecc813f103ff5b368d17118570593d91f1a4296f61d436"
+    },
+    {
+      "path": "src/healthzip/training/review_binding.py",
+      "before": "8b06db483885efc7494e28173689e77bd787d330aecd56052229827451056d87",
+      "after": "582982c99fe1ef7dc1585fdbad2be7c64e6f07f4e9446fac0e57520cc67d63d7"
+    },
+    {
+      "path": "src/healthzip/training/review_option.py",
+      "before": null,
+      "after": "0ab1c8afe4a0c2370d835d88b5669449e9cb7611d1856136c505e3ed838fe385"
+    },
+    {
+      "path": "src/healthzip/training/service.py",
+      "before": "340b7ac6bd909452fab89cf8f224c98cefd1d71b1828262802b3ff7750789479",
+      "after": "46bca1c3f5f47712abe9f64038b289a2026b7e300ff4a6c375fa8ae16ce2e693"
+    },
+    {
+      "path": "src/healthzip/training/session_review.py",
+      "before": "77caf586e4f681a742d04d8f581208bef46d2804d1c30f2e189d8c72202e2c1a",
+      "after": "5629fcd208f09a91fed9dd602ce3565d2718e1b500540f7fb202d757f9ce8c69"
+    },
+    {
+      "path": "src/healthzip/training/session_review_facts.py",
+      "before": "1c7180b3893096a927872542aa1f9577dc1639201484be4bbea2df2c18652acb",
+      "after": "5b1246c8f872a1209fabd7c2593c970adae283433bdd0a760100410f452a1451"
+    },
+    {
+      "path": "src/healthzip/training/session_review_reading.py",
+      "before": null,
+      "after": "f1f3097c9561b61ed4857cfbdf41eb2addfe1d00b7c04d4c42a2b8500b43c168"
+    },
+    {
+      "path": "src/healthzip/training/state_scope.py",
+      "before": null,
+      "after": "33049ee5d0d06611a4a1cd0259243554fd1d6262a7faa2ec1da069b5e23f1356"
+    },
+    {
+      "path": "src/healthzip/ui/assets/theme.css",
+      "before": "b5d36faab4943a313b181978379c003c6e77e95e4644d7e4a93dea46bb5c8889",
+      "after": "b8551dc0fb8fee0d729872f3ed4ad2e51901c81ba515b7170b554a78e8906ce7"
+    },
+    {
+      "path": "src/healthzip/ui/current_training.py",
+      "before": "05405207b26d10df4d365d0702f460b0975eb68749c3177f4ffdc8553b150036",
+      "after": "511cc280d7b0cd72c78fce35ba5fe22079ccb141e2ef5191821fbd648167bca5"
+    },
+    {
+      "path": "src/healthzip/ui/overview.py",
+      "before": "5127de9c07d9bd1b562c0935b1abac14a1773d89241bc9c09b6049cef74e32d1",
+      "after": "a5381478640e570ff6287ba5c37c26907de2a2bd55a89df781c910ec5853c7b2"
+    },
+    {
+      "path": "src/healthzip/ui/phase4_report.py",
+      "before": "de326d9d35bed35776f81ab7c48040fa5749a946275155614864573b2acfd9ab",
+      "after": "3ea8871fe365d43d96ee6205e12e7c4287f0c8478d4f05b9e36426bbb7ab5fae"
+    },
+    {
+      "path": "src/healthzip/ui/report_jobs.py",
+      "before": "87cf49eb21a1ef179932749f38f69262114b4e59818d90f62eb0f9fc535d3343",
+      "after": "d5cd532108f0fbd33a110fb6cd1f485ead36f83d2d0eea9f0c2a1ed52ef824ab"
+    },
+    {
+      "path": "src/healthzip/ui/report_observations.py",
+      "before": "706eae578bb636a2d8adccfc734f40fb71f79c64d56fb73314f774b09135b7f2",
+      "after": "5bff37c517d23608cb49725c01c40debd30c32325466fe4484766a47cf1ab23d"
+    },
+    {
+      "path": "src/healthzip/ui/review_page.py",
+      "before": "036276ee9e6128adeb2f2773a4004dc5c68c4a203233607ad9c923b8e80c15e5",
+      "after": "e3abae2f15cc08df6442501855b5123d555939e2e5ebabca22d42254547e6354"
+    },
+    {
+      "path": "src/healthzip/ui/strength_component/workbench.css",
+      "before": "58b0f3d75759d07b8f62a4598603673de2d0577055e5ce95a690c9072eef58da",
+      "after": "a1f22d138d71e3b7d4b4345ea48933ff4fb4c9fcf837183804528c465671462c"
+    },
+    {
+      "path": "src/healthzip/ui/strength_component/workbench.js",
+      "before": "9bedd64350db770ba114ff89cb393f76c0becffea5328034e5fe2bc99550c0a9",
+      "after": "b356afb3bcbda94f0e5744276a939af0a7553600ec913abbaa9522bc44c2aaca"
+    },
+    {
+      "path": "src/healthzip/ui/training_bridge.py",
+      "before": "46be57d921e77bfb81907fee30f2cbbb6830d78283136521e4eec6a0cd4f21ce",
+      "after": "2cc33c660960acbfee68fa01345a6e2c8991b96e17b59114de456d63c8143658"
+    },
+    {
+      "path": "src/healthzip/ui/training_workbench.py",
+      "before": "dd3967baab6c9da73f8bd2754dc50937b71850c31cb5099b89330abb00b0a821",
+      "after": "450b1495e2bf4bfb8ce66e3c29b6607f26e4a05f1d7c39e33f5d167d72d89446"
+    },
+    {
+      "path": "src/healthzip/workflows/multi_period.py",
+      "before": "e2fbf8f5e3888637ec88a449f030991f120b808c149783c1336b1fc328d5d5b7",
+      "after": "9cd700e04bee8aff5a1e44b9abbcd645d02fa64d4028d8d5ffdc47b26a69a14d"
+    },
+    {
+      "path": "src/healthzip/workflows/muscle_judgment.py",
+      "before": "ad2e996537d0f8a97b29cd98c561de99b55dde42d4e6ea5b6b73ea75b5c7676a",
+      "after": "508b49af3394fcb43cee0117a921ff792c02a18c9a7953e0cd358a26173c8e2a"
+    },
+    {
+      "path": "src/healthzip/workflows/muscle_judgment_reading.py",
+      "before": "eed07f8467da2d9c39f14127dda5054524168ae1b4a49688e90b24d116768f0a",
+      "after": "a048bde7cb52685bda4fb5cee0a045a167287a1f383e96aebe5461ba39e808c3"
+    },
+    {
+      "path": "src/healthzip/workflows/observation_followup.py",
+      "before": "91f8bcc3d9ac12ab6f1719f95d63a843810e738292c6d8c917e59e3239444bed",
+      "after": "ed4e5c39d78e86a30fefb5627a05d63b1a7daf357795a159589dbb8d19c2c043"
+    },
+    {
+      "path": "src/healthzip/workflows/observation_prose.py",
+      "before": "2c9242b645fcd8c544ff3e665d797f18be08cb52be7703469d2940908571980b",
+      "after": "548f6567f7eac4abc67a4ee37175e94aaddcb92b094628ba0d71de6eb1a95f2d"
+    },
+    {
+      "path": "src/healthzip/workflows/period_report.py",
+      "before": "f4581cbf5cdf58a25625138cb8a7af3289e1ad2f423fe20aad98b14061be8f9d",
+      "after": "129c619e26968c040b877dcb03f8706f933ab6e78075ce7dad0a4ba2bc113207"
+    },
+    {
+      "path": "src/healthzip/workflows/report_catalog.py",
+      "before": "3aa5cc6c96deaadeaf60d9c69fa5b40442eccb0db99d52f3d6e1953d0c53cb81",
+      "after": "c5ff11f54721bad7bc319c785fbd7a39536e039390e79eae4e42f6f43b6ff140"
+    },
+    {
+      "path": "src/healthzip/workflows/report_objects.py",
+      "before": "b3650af5b4dccd01fd55bbff70592bcdc04f191a174c7ae4c2d9259d54a17e57",
+      "after": "e656564ce4968e4dc9c393324d728318186b934573d068955f062c814f859426"
+    },
+    {
+      "path": "src/healthzip/workflows/report_reading.py",
+      "before": "86a6d03b6311052bbd3fa5717041ca21b580852660fed832d34439a68379e3e7",
+      "after": "25ce0d21cfcec287d49848d1717483b17c4ced64a9293b20a1a9d05b7a7bdb3a"
+    },
+    {
+      "path": "src/healthzip/workflows/weekly_reading.py",
+      "before": null,
+      "after": "2aea1bcb0899a317d3bab7d721a6d872b00866b95de14a2006a49c70377a609a"
+    },
+    {
+      "path": "tests/integration/test_daily_reading_418.py",
+      "before": null,
+      "after": "600fca30528493cc0bd457dc3a74d91abd27571ae595306cfc0bce1c25f721f7"
+    },
+    {
+      "path": "tests/integration/test_f1f4_target_coverage.py",
+      "before": "efb0c8aefc74220efd17fd75ea4fca0e41a2c791d7339cf43ccadd0815f4d72a",
+      "after": "78c492bb6e45b2bec450f3708d2b75887f277cfdbe7393d89a67962fc24a89ab"
+    },
+    {
+      "path": "tests/integration/test_final_sleep_zip.py",
+      "before": "022fcef64546276eb15018444d5ba266870e99190c626c95208477b72c4424ed",
+      "after": "04c7824e7ff99c6f3791fc6bb334873f87d73e858d9199367c29b55475d7e0fd"
+    },
+    {
+      "path": "tests/integration/test_pretraining_state_418.py",
+      "before": null,
+      "after": "2f2235e25f3ac6ab8d29b331bbe26fc72d5b1c891cdbc7bc43f438d6344a5461"
+    },
+    {
+      "path": "tests/integration/test_report_daily_reading_projection.py",
+      "before": "a49f0745adafa6b1fc183906bf4ba8ee743c25038b08d122705d098017a43730",
+      "after": "f182df58943ed1c0834637a4d8d00f8678201020042af088100c5701b89ee298"
+    },
+    {
+      "path": "tests/integration/test_training_reading_projection.py",
+      "before": null,
+      "after": "98903834bfedf78c11e30d833d25795456285a06e1296df3d29a5dbc7acbecfc"
+    },
+    {
+      "path": "tests/integration/test_weekly_counterexamples.py",
+      "before": null,
+      "after": "9798735ac8d384ff63e3f3e6c94d34cf67835b3c3f5d699b4d86beaa81e46984"
+    },
+    {
+      "path": "tests/integration/test_weekly_reading.py",
+      "before": null,
+      "after": "80f8a9c9cfc1615b71935b65200a2d82e3cdfbad125732eb51ea645302f94f1c"
+    },
+    {
+      "path": "tests/training/equipment_review_browser.py",
+      "before": "eb73686e4d5a00322297aec5d714805079bdc793d3248105961c8433fe42b4b8",
+      "after": "b419bc00a5022ae9f76283a2f2054abe6f792db6b58b60e98a471335da722a87"
+    },
+    {
+      "path": "tests/training/f1f4_target_browser.py",
+      "before": "85a7c7200ddf32004fcd41a1e9fc8b5a632b201295ae6433caced359e86a8189",
+      "after": "4c7cb6dba937b65f9ad1bb18d9c613303703f435609dcb8eb9a1c6a7ac13d3d0"
+    },
+    {
+      "path": "tests/training/monthly_handoff_browser.py",
+      "before": "f664f372a6dc5228a8400c28d0a3a635aca895e9abaa6c3c2425196a6eb41b89",
+      "after": "ff1692850212d4f5861bbbd8e8e188f3a23a2e46a9ac4d2d3557bdf9804b6523"
+    },
+    {
+      "path": "tests/training/phase3_session_review_browser.py",
+      "before": "ec644d067d85980e9795c3b988cfd4a696fda73771553173ebcb7b20affae813",
+      "after": "12f6b0d188f5ffa9a26030804a22a97adf587980d144c38fa4c122d38dacd5aa"
+    },
+    {
+      "path": "tests/training/phase5_single_action_review_browser.py",
+      "before": "f4e3fb71f46823d54e6ca93f681c28d5009c637690317f454d742cfe35041f5c",
+      "after": "b218d6a7f72b1fc2679ea1d3a7f64cd8580a12b07405d5bd4caaf098d6fc0f57"
+    },
+    {
+      "path": "tests/training/pretraining_explanation_browser.py",
+      "before": null,
+      "after": "18916b54e56a4cff717b2a6d972f3dd04ecdf5b8aa58203c1929f08ad17b0327"
+    },
+    {
+      "path": "tests/training/strength_picker_events_check.cjs",
+      "before": "5f0508c3913824d59e6777461f73bc8a90311eefb22c525ec89dbd916c16ec53",
+      "after": "60f9c05d1f6f4f2ecf0eea4a17349d6f959ae513d380e3e06e280ed1b112c32d"
+    },
+    {
+      "path": "tests/training/training_option_browser.py",
+      "before": null,
+      "after": "eb7e2770ecc1faedc91348c4053a5c5a53194df208c9b8c1d81bcc848eb932a2"
+    },
+    {
+      "path": "tests/training/training_reader_browser.py",
+      "before": null,
+      "after": "61d531b2381e5ab69beb6b523e5f783a2c1cd9178195d04c577f5797a3b3ac6d"
+    },
+    {
+      "path": "tests/weekly_fixture.py",
+      "before": null,
+      "after": "dcf1976f1d4f979e66d0d41182c6085ebda6600f7330489643d0961cba2f3d4f"
+    },
+    {
+      "path": "tools/monthly_reader_browser.py",
+      "before": "2ee7e41ad6e3be2d98094cf5b58473b1fff7737271e96d7c4e057afdfe630bef",
+      "after": "512726321b9f0b0b410cd7b1eb38f468aa7ceed6eb51b5b7fa57fdf9e091a20a"
+    },
+    {
+      "path": "tools/pretraining_replay.py",
+      "before": null,
+      "after": "5fc654da7ea79705bd8728a41557339a09e08b796bbf7426f1aee99121b53be7"
+    },
+    {
+      "path": "tools/pretraining_state_replay.py",
+      "before": null,
+      "after": "2e7a2a5f758f1349dc646fb6c78956976f4f845947d22a0f4816eb1d181d19a3"
+    },
+    {
+      "path": "tools/weekly_browser.py",
+      "before": null,
+      "after": "46105f7b17ccb75c04d4dcc2d31ceaeaf406a09c2e9dbd2e6fe0a074add8508a"
+    },
+    {
+      "path": "tools/weekly_replay.py",
+      "before": null,
+      "after": "6bd8277b1bddd7efa81bc0d91d2ef80eb804e01cf1a83dc6fd2f6c525a06ab2b"
+    }
+  ]
+}

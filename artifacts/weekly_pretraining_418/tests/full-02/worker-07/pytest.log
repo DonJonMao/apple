@@ -1,0 +1,158 @@
+........................................................................ [ 21%]
+........................................................................ [ 42%]
+........................................................................ [ 63%]
+..............................FF........................................ [ 84%]
+..........................FF.........................                    [100%]
+=================================== FAILURES ===================================
+_ test_equipment_review_keeps_opposite_condition_directions_and_sleep_sources_separate[equipment] _
+
+tmp_path = PosixPath('$RUN/full-02/worker-07/pytest-base/test_equipment_review_keeps_op0')
+protocol_only = False
+
+    @pytest.mark.parametrize("protocol_only", [False, True], ids=["equipment", "tempo-with-same-equipment"])
+    def test_equipment_review_keeps_opposite_condition_directions_and_sleep_sources_separate(tmp_path, protocol_only):
+        fixture, reviews = _signed_orders(tmp_path, b=(12, 9), protocol_only=protocol_only)
+        expected = {tuple(row["record_ref"] for row in fixture["originals"][side]): direction
+                    for side, direction in {"A": "higher", "B": "lower"}.items()}
+        for order, review in reviews.items():
+>           exercise = _target(review, (1, 1, 1, "single_exercise_only"))
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/integration/test_v171_equipment_review.py:120: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+review = {'actions': [{'version': 'session-review-action-1.2.0', 'cutoff_time': '2026-11-22T14:00:00+00:00', 'session_id': 5, '...nspecified', 'outcome_scope': None, ...}, 'cutoff_time': '2026-11-22T22:00:00+08:00', 'timezone': 'Asia/Shanghai', ...}
+expected = (1, 1, 1, 'single_exercise_only')
+
+    def _target(review, expected):
+        target, = review["target_performance"]["targets"]
+        assert target["target_id"] == CHEST
+        assert target["attribution_basis"] == "declared_training_target"
+        actual = tuple(target[key] for key in ("declared_exercise_count", "historical_exercise_count",
+                                               "comparable_exercise_count", "status"))
+>       assert actual == expected
+E       AssertionError: assert (1, 1, 0, 'insufficient') == (1, 1, 1, 'si...xercise_only')
+E         
+E         At index 2 diff: 0 != 1
+E         Use -v to get more diff
+
+tests/integration/test_v171_equipment_review.py:32: AssertionError
+_ test_equipment_review_keeps_opposite_condition_directions_and_sleep_sources_separate[tempo-with-same-equipment] _
+
+tmp_path = PosixPath('$RUN/full-02/worker-07/pytest-base/test_equipment_review_keeps_op1')
+protocol_only = True
+
+    @pytest.mark.parametrize("protocol_only", [False, True], ids=["equipment", "tempo-with-same-equipment"])
+    def test_equipment_review_keeps_opposite_condition_directions_and_sleep_sources_separate(tmp_path, protocol_only):
+        fixture, reviews = _signed_orders(tmp_path, b=(12, 9), protocol_only=protocol_only)
+        expected = {tuple(row["record_ref"] for row in fixture["originals"][side]): direction
+                    for side, direction in {"A": "higher", "B": "lower"}.items()}
+        for order, review in reviews.items():
+>           exercise = _target(review, (1, 1, 1, "single_exercise_only"))
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/integration/test_v171_equipment_review.py:120: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+review = {'actions': [{'version': 'session-review-action-1.2.0', 'cutoff_time': '2026-11-22T14:00:00+00:00', 'session_id': 5, '...nspecified', 'outcome_scope': None, ...}, 'cutoff_time': '2026-11-22T22:00:00+08:00', 'timezone': 'Asia/Shanghai', ...}
+expected = (1, 1, 1, 'single_exercise_only')
+
+    def _target(review, expected):
+        target, = review["target_performance"]["targets"]
+        assert target["target_id"] == CHEST
+        assert target["attribution_basis"] == "declared_training_target"
+        actual = tuple(target[key] for key in ("declared_exercise_count", "historical_exercise_count",
+                                               "comparable_exercise_count", "status"))
+>       assert actual == expected
+E       AssertionError: assert (1, 1, 0, 'insufficient') == (1, 1, 1, 'si...xercise_only')
+E         
+E         At index 2 diff: 0 != 1
+E         Use -v to get more diff
+
+tests/integration/test_v171_equipment_review.py:32: AssertionError
+_ test_observation_history_remains_independent_of_completed_model_preview_api[completed] _
+
+tmp_path = PosixPath('$RUN/full-02/worker-07/pytest-base/test_observation_history_remai0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xffffa5548ed0>
+status = 'completed'
+
+    @pytest.mark.parametrize("status", ["completed", "unavailable"])
+    def test_observation_history_remains_independent_of_completed_model_preview_api(tmp_path, monkeypatch, status):
+        with closing(Repository(tmp_path / "pretraining.db")) as repo:
+            earlier = _observation_entry(status)
+            _save_observation_review(repo, "earlier-observation", earlier)
+            for identity, user in (("stale-own", "local"), ("foreign", "other")):
+                other = deepcopy(earlier)
+                other["scope"]["cutoff_time"] = "2026-12-01T18:00:00+08:00"
+                _save_observation_review(repo, identity, other, ready=user != "local", user=user,
+                                         at="2026-12-01T19:00:00+08:00")
+            headers = list(session_review.judgment_previews_as_of(repo, "2026-12-03T18:00:00+08:00", targets=[CHEST]))
+            assert len(headers) == (1 if status == "completed" else 0)
+            if headers:
+                assert json.loads(headers[0]["entry"])["target_id"] == CHEST
+            # The model-only stream deliberately omits unavailable judgments. Its
+            # shape or filter must not discard valid model-free observations.
+            monkeypatch.setattr(session_review, "judgment_previews_as_of",
+                                lambda *args, **kwargs: (_ for _ in ()).throw(AssertionError("model prior API used")))
+            case = deepcopy(earlier)
+            case["scope"]["cutoff_time"] = "2026-12-03T18:00:00+08:00"
+            new = {**case["descriptive_facts"][0]["points"][0], "id": "new-set", "date": "2026-12-02",
+                   "session_id": 2, "occurred_at": "2026-12-02T18:00:00+08:00", "value": 10}
+            case["descriptive_facts"][0]["points"].append(new)
+            case["observation_actions"][0]["baseline"] = {key: new[key] for key in ("id", "revision", "session_id", "date", "value")}
+            bind_observation_followups(repo, [case])
+            action, = case["observation_actions"]
+            assert action["prior_observation"]["source_id"] == "earlier-observation"
+>           assert action["status"] == "observed_rise" and action["followup"]["before"] == 8
+E           AssertionError: assert ('awaiting_observation' == 'observed_rise'
+E             
+E             - observed_rise
+E             + awaiting_observation)
+
+tests/integration/test_observation_followup_index.py:160: AssertionError
+_ test_observation_history_remains_independent_of_completed_model_preview_api[unavailable] _
+
+tmp_path = PosixPath('$RUN/full-02/worker-07/pytest-base/test_observation_history_remai1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xffffa53a7b90>
+status = 'unavailable'
+
+    @pytest.mark.parametrize("status", ["completed", "unavailable"])
+    def test_observation_history_remains_independent_of_completed_model_preview_api(tmp_path, monkeypatch, status):
+        with closing(Repository(tmp_path / "pretraining.db")) as repo:
+            earlier = _observation_entry(status)
+            _save_observation_review(repo, "earlier-observation", earlier)
+            for identity, user in (("stale-own", "local"), ("foreign", "other")):
+                other = deepcopy(earlier)
+                other["scope"]["cutoff_time"] = "2026-12-01T18:00:00+08:00"
+                _save_observation_review(repo, identity, other, ready=user != "local", user=user,
+                                         at="2026-12-01T19:00:00+08:00")
+            headers = list(session_review.judgment_previews_as_of(repo, "2026-12-03T18:00:00+08:00", targets=[CHEST]))
+            assert len(headers) == (1 if status == "completed" else 0)
+            if headers:
+                assert json.loads(headers[0]["entry"])["target_id"] == CHEST
+            # The model-only stream deliberately omits unavailable judgments. Its
+            # shape or filter must not discard valid model-free observations.
+            monkeypatch.setattr(session_review, "judgment_previews_as_of",
+                                lambda *args, **kwargs: (_ for _ in ()).throw(AssertionError("model prior API used")))
+            case = deepcopy(earlier)
+            case["scope"]["cutoff_time"] = "2026-12-03T18:00:00+08:00"
+            new = {**case["descriptive_facts"][0]["points"][0], "id": "new-set", "date": "2026-12-02",
+                   "session_id": 2, "occurred_at": "2026-12-02T18:00:00+08:00", "value": 10}
+            case["descriptive_facts"][0]["points"].append(new)
+            case["observation_actions"][0]["baseline"] = {key: new[key] for key in ("id", "revision", "session_id", "date", "value")}
+            bind_observation_followups(repo, [case])
+            action, = case["observation_actions"]
+            assert action["prior_observation"]["source_id"] == "earlier-observation"
+>           assert action["status"] == "observed_rise" and action["followup"]["before"] == 8
+E           AssertionError: assert ('awaiting_observation' == 'observed_rise'
+E             
+E             - observed_rise
+E             + awaiting_observation)
+
+tests/integration/test_observation_followup_index.py:160: AssertionError
+=========================== short test summary info ============================
+FAILED tests/integration/test_v171_equipment_review.py::test_equipment_review_keeps_opposite_condition_directions_and_sleep_sources_separate[equipment]
+FAILED tests/integration/test_v171_equipment_review.py::test_equipment_review_keeps_opposite_condition_directions_and_sleep_sources_separate[tempo-with-same-equipment]
+FAILED tests/integration/test_observation_followup_index.py::test_observation_history_remains_independent_of_completed_model_preview_api[completed]
+FAILED tests/integration/test_observation_followup_index.py::test_observation_history_remains_independent_of_completed_model_preview_api[unavailable]
+4 failed, 337 passed in 165.77s (0:02:45)

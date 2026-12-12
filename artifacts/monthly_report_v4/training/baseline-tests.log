@@ -1,0 +1,223 @@
+$RUN/base/src/healthzip/__init__.py
+.FFFFFFFFFFFFFFFFFFFFFFFFFFF.                                            [100%]
+=================================== FAILURES ===================================
+_ test_signed_anchor_must_still_belong_and_be_comparable[restricted-baseline_ineligible] _
+$RUN/training-review/test_monthly_followup_handoff.py:97: in test_signed_anchor_must_still_belong_and_be_comparable
+    assert action["status"] == expected
+E   AssertionError: assert 'observed_rise' == 'baseline_ineligible'
+E     
+E     - baseline_ineligible
+E     + observed_rise
+_ test_signed_anchor_must_still_belong_and_be_comparable[quality_only-baseline_ineligible] _
+$RUN/training-review/test_monthly_followup_handoff.py:97: in test_signed_anchor_must_still_belong_and_be_comparable
+    assert action["status"] == expected
+E   AssertionError: assert 'observed_rise' == 'baseline_ineligible'
+E     
+E     - baseline_ineligible
+E     + observed_rise
+_ test_signed_anchor_must_still_belong_and_be_comparable[deleted-baseline_not_in_current_evidence] _
+$RUN/training-review/test_monthly_followup_handoff.py:104: in test_signed_anchor_must_still_belong_and_be_comparable
+    assert action["latest_actual"]["id"] == actual["set_uuid"]
+           ^^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'latest_actual'
+_ test_signed_anchor_must_still_belong_and_be_comparable[moved-baseline_not_in_current_evidence] _
+$RUN/training-review/test_monthly_followup_handoff.py:104: in test_signed_anchor_must_still_belong_and_be_comparable
+    assert action["latest_actual"]["id"] == actual["set_uuid"]
+           ^^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'latest_actual'
+_ test_signed_anchor_must_still_belong_and_be_comparable[new_restricted-new_record_ineligible] _
+$RUN/training-review/test_monthly_followup_handoff.py:97: in test_signed_anchor_must_still_belong_and_be_comparable
+    assert action["status"] == expected
+E   AssertionError: assert 'awaiting_observation' == 'new_record_ineligible'
+E     
+E     - new_record_ineligible
+E     + awaiting_observation
+__ test_signed_followup_retains_intermediate_points_and_previous_observation ___
+$RUN/training-review/test_monthly_followup_handoff.py:125: in test_signed_followup_retains_intermediate_points_and_previous_observation
+    assert [p["value"] for p in action["followup"]["points"]] == [10, 7]
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'points'
+_________ test_local_pain_and_real_plan_reach_ready_workbench[True-65] _________
+$RUN/training-review/test_monthly_followup_handoff.py:195: in test_local_pain_and_real_plan_reach_ready_workbench
+    assert {o["metric"] for o in case["body"]} >= {"STATE-PAIN", "STATE-FATIGUE"}
+E   AssertionError: assert set() >= {'STATE-FATIG... 'STATE-PAIN'}
+E     
+E     Extra items in the right set:
+E     'STATE-PAIN'
+E     'STATE-FATIGUE'
+_________ test_local_pain_and_real_plan_reach_ready_workbench[True-60] _________
+$RUN/training-review/test_monthly_followup_handoff.py:195: in test_local_pain_and_real_plan_reach_ready_workbench
+    assert {o["metric"] for o in case["body"]} >= {"STATE-PAIN", "STATE-FATIGUE"}
+E   AssertionError: assert set() >= {'STATE-FATIG... 'STATE-PAIN'}
+E     
+E     Extra items in the right set:
+E     'STATE-PAIN'
+E     'STATE-FATIGUE'
+________ test_local_pain_and_real_plan_reach_ready_workbench[False-60] _________
+$RUN/training-review/test_monthly_followup_handoff.py:195: in test_local_pain_and_real_plan_reach_ready_workbench
+    assert {o["metric"] for o in case["body"]} >= {"STATE-PAIN", "STATE-FATIGUE"}
+E   AssertionError: assert set() >= {'STATE-FATIG... 'STATE-PAIN'}
+E     
+E     Extra items in the right set:
+E     'STATE-PAIN'
+E     'STATE-FATIGUE'
+___________ test_local_state_is_timed_and_scoped[denied-conditional] ___________
+$RUN/training-review/test_monthly_followup_handoff.py:234: in test_local_state_is_timed_and_scoped
+    assert bench["local_applicability"]["status"] == status
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'local_applicability'
+_____________ test_local_state_is_timed_and_scoped[unknown-verify] _____________
+$RUN/training-review/test_monthly_followup_handoff.py:234: in test_local_state_is_timed_and_scoped
+    assert bench["local_applicability"]["status"] == status
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'local_applicability'
+______________ test_local_state_is_timed_and_scoped[none-verify] _______________
+$RUN/training-review/test_monthly_followup_handoff.py:234: in test_local_state_is_timed_and_scoped
+    assert bench["local_applicability"]["status"] == status
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'local_applicability'
+____________ test_local_state_is_timed_and_scoped[fatigue-fatigue] _____________
+$RUN/training-review/test_monthly_followup_handoff.py:234: in test_local_state_is_timed_and_scoped
+    assert bench["local_applicability"]["status"] == status
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'local_applicability'
+_____________ test_local_state_is_timed_and_scoped[expired-verify] _____________
+$RUN/training-review/test_monthly_followup_handoff.py:234: in test_local_state_is_timed_and_scoped
+    assert bench["local_applicability"]["status"] == status
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'local_applicability'
+_________ test_local_state_is_timed_and_scoped[superseded-conditional] _________
+$RUN/training-review/test_monthly_followup_handoff.py:234: in test_local_state_is_timed_and_scoped
+    assert bench["local_applicability"]["status"] == status
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'local_applicability'
+______________ test_local_state_is_timed_and_scoped[other-verify] ______________
+$RUN/training-review/test_monthly_followup_handoff.py:234: in test_local_state_is_timed_and_scoped
+    assert bench["local_applicability"]["status"] == status
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'local_applicability'
+_ test_duplicate_and_omitted_plan_instances[repeat-psa.ex.barbell_bench_press-ambiguous_instances] _
+$RUN/training-review/test_monthly_followup_handoff.py:248: in test_duplicate_and_omitted_plan_instances
+    assert {p["instance_id"] for p in plan} == {e["id"] for e in new["exercises"]}
+E   AssertionError: assert {'04f2b21c-85...3ea570527e14'} == {'04f2b21c-85...34f97f596aec'}
+E     
+E     Extra items in the right set:
+E     'e1aa2223-5e8b-5580-bb42-34f97f596aec'
+E     Use -v to get more diff
+_ test_duplicate_and_omitted_plan_instances[omit-psa.ex.dumbbell_incline_press-not_scheduled] _
+$RUN/training-review/test_monthly_followup_handoff.py:251: in test_duplicate_and_omitted_plan_instances
+    text = json.dumps(ui["observation_actions"], ensure_ascii=False)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'observation_actions'
+__________ test_blocked_baseline_cannot_reappear_after_another_report __________
+$RUN/training-review/test_monthly_followup_handoff.py:266: in test_blocked_baseline_cannot_reappear_after_another_report
+    assert _action(first)["status"] == "baseline_ineligible"
+E   AssertionError: assert 'observed_rise' == 'baseline_ineligible'
+E     
+E     - baseline_ineligible
+E     + observed_rise
+_____ test_previous_session_answers_expire_without_changing_signed_review ______
+$RUN/training-review/test_monthly_followup_handoff.py:294: in test_previous_session_answers_expire_without_changing_signed_review
+    assert status["status"] == "stale"
+E   AssertionError: assert 'ready' == 'stale'
+E     
+E     - stale
+E     + ready
+_____ test_signed_third_work_set_cannot_claim_a_slot_in_two_set_plan[True] _____
+$RUN/training-review/test_monthly_followup_handoff.py:354: in test_signed_third_work_set_cannot_claim_a_slot_in_two_set_plan
+    assert third["plan"] is None
+E   AssertionError: assert {'exercise_id': 'psa.ex.barbell_bench_press', 'exercise': '杠铃平板卧推', 'instance_id': '5dbc94ab-7fb1-5386-abee-d1f24a6f5e5e', 'position': 0, ...} is None
+____ test_signed_third_work_set_cannot_claim_a_slot_in_two_set_plan[False] _____
+$RUN/training-review/test_monthly_followup_handoff.py:354: in test_signed_third_work_set_cannot_claim_a_slot_in_two_set_plan
+    assert third["plan"] is None
+E   AssertionError: assert {'exercise_id': 'psa.ex.barbell_bench_press', 'exercise': '杠铃平板卧推', 'instance_id': 'f1e9a07f-5b8d-5aa8-af11-c8975e3eff67', 'position': 0, ...} is None
+_______ test_state_reading_requires_original_time_source_scope_and_scale _______
+../training-review/test_monthly_followup_handoff.py:362: in test_state_reading_requires_original_time_source_scope_and_scale
+    from healthzip.training.daily_decisions import session_applicability, session_state_observations
+E   ImportError: cannot import name 'session_applicability' from 'healthzip.training.daily_decisions' ($RUN/base/src/healthzip/training/daily_decisions.py)
+______ test_permissions_withdrawn_still_show_followup_without_candidates _______
+$RUN/training-review/test_monthly_followup_handoff.py:388: in test_permissions_withdrawn_still_show_followup_without_candidates
+    assert "8→10" in json.dumps(ui["muscle_judgment_reading"], ensure_ascii=False)
+E   assert '8→10' in '[{"target_id": "muscle.pectoralis_major", "headline": "胸大肌 · 本次研判未完成。本版保留事实，未请求模型解释。", "status": "unavailable", "cove...-05T17:10:00+08:00", "partial_period": false, "period_end": null, "period_start": null, "timezone": "Asia/Shanghai"}}]'
+E    +  where '[{"target_id": "muscle.pectoralis_major", "headline": "胸大肌 · 本次研判未完成。本版保留事实，未请求模型解释。", "status": "unavailable", "cove...-05T17:10:00+08:00", "partial_period": false, "period_end": null, "period_start": null, "timezone": "Asia/Shanghai"}}]' = <function dumps at 0xffff9d0ffec0>([{'target_id': 'muscle.pectoralis_major', 'headline': '胸大肌 · 本次研判未完成。本版保留事实，未请求模型解释。', 'status': 'unavailable', 'cover...1-16', '2026-11-23', '2026-12-02'], 'denominator': 'distinct_sessions_and_local_days_not_independent_sets', ...}, ...}], ensure_ascii=False)
+E    +    where <function dumps at 0xffff9d0ffec0> = json.dumps
+__ test_local_state_stops_inapplicable_judgment_before_transport[reported-0] ___
+../training-review/test_monthly_followup_handoff.py:406: in test_local_state_stops_inapplicable_judgment_before_transport
+    result = issue_review(repo, request, judgment_request=runtime)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/healthzip/training/session_review.py:508: in issue_review
+    return _issue_review(repo, request, build, judgment_request)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/healthzip/training/session_review.py:553: in _issue_review
+    facts["muscle_judgments"] = run_muscle_judgments(repo, cases, request=judgment_request,
+src/healthzip/workflows/muscle_judgment.py:394: in run_muscle_judgments
+    entry = cached(repo, "muscle-judgment", scope, adjudicate, dependencies=(),
+src/healthzip/analytics/cache.py:80: in cached
+    value = compute()
+            ^^^^^^^^^
+src/healthzip/workflows/muscle_judgment.py:387: in adjudicate
+    entry = request.client.judge(enriched, sources, allow_network=request.grant,
+src/healthzip/ai/muscle_judgment.py:1068: in judge
+    completion = self._transport(self.endpoint, self.config, payload, remaining)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../training-review/test_monthly_followup_handoff.py:398: in transport
+    pytest.fail("A current local restriction must prevent any network request.")
+E   Failed: A current local restriction must prevent any network request.
+___ test_local_state_stops_inapplicable_judgment_before_transport[denied-3] ____
+../training-review/test_monthly_followup_handoff.py:406: in test_local_state_stops_inapplicable_judgment_before_transport
+    result = issue_review(repo, request, judgment_request=runtime)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/healthzip/training/session_review.py:508: in issue_review
+    return _issue_review(repo, request, build, judgment_request)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/healthzip/training/session_review.py:553: in _issue_review
+    facts["muscle_judgments"] = run_muscle_judgments(repo, cases, request=judgment_request,
+src/healthzip/workflows/muscle_judgment.py:394: in run_muscle_judgments
+    entry = cached(repo, "muscle-judgment", scope, adjudicate, dependencies=(),
+src/healthzip/analytics/cache.py:80: in cached
+    value = compute()
+            ^^^^^^^^^
+src/healthzip/workflows/muscle_judgment.py:387: in adjudicate
+    entry = request.client.judge(enriched, sources, allow_network=request.grant,
+src/healthzip/ai/muscle_judgment.py:1068: in judge
+    completion = self._transport(self.endpoint, self.config, payload, remaining)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../training-review/test_monthly_followup_handoff.py:398: in transport
+    pytest.fail("A current local restriction must prevent any network request.")
+E   Failed: A current local restriction must prevent any network request.
+___ test_new_load_has_its_own_track_and_does_not_replace_pending_observation ___
+$RUN/training-review/test_monthly_followup_handoff.py:429: in test_new_load_has_its_own_track_and_does_not_replace_pending_observation
+    assert by_load[60]["status"] == "incompatible_conditions" and "followup" not in by_load[60]
+E   AssertionError: assert ('awaiting_observation' == 'incompatible_conditions'
+E     
+E     - incompatible_conditions
+E     + awaiting_observation)
+=========================== short test summary info ============================
+FAILED ::test_signed_anchor_must_still_belong_and_be_comparable[restricted-baseline_ineligible]
+FAILED ::test_signed_anchor_must_still_belong_and_be_comparable[quality_only-baseline_ineligible]
+FAILED ::test_signed_anchor_must_still_belong_and_be_comparable[deleted-baseline_not_in_current_evidence]
+FAILED ::test_signed_anchor_must_still_belong_and_be_comparable[moved-baseline_not_in_current_evidence]
+FAILED ::test_signed_anchor_must_still_belong_and_be_comparable[new_restricted-new_record_ineligible]
+FAILED ::test_signed_followup_retains_intermediate_points_and_previous_observation
+FAILED ::test_local_pain_and_real_plan_reach_ready_workbench[True-65] - Asser...
+FAILED ::test_local_pain_and_real_plan_reach_ready_workbench[True-60] - Asser...
+FAILED ::test_local_pain_and_real_plan_reach_ready_workbench[False-60] - Asse...
+FAILED ::test_local_state_is_timed_and_scoped[denied-conditional] - KeyError:...
+FAILED ::test_local_state_is_timed_and_scoped[unknown-verify] - KeyError: 'lo...
+FAILED ::test_local_state_is_timed_and_scoped[none-verify] - KeyError: 'local...
+FAILED ::test_local_state_is_timed_and_scoped[fatigue-fatigue] - KeyError: 'l...
+FAILED ::test_local_state_is_timed_and_scoped[expired-verify] - KeyError: 'lo...
+FAILED ::test_local_state_is_timed_and_scoped[superseded-conditional] - KeyEr...
+FAILED ::test_local_state_is_timed_and_scoped[other-verify] - KeyError: 'loca...
+FAILED ::test_duplicate_and_omitted_plan_instances[repeat-psa.ex.barbell_bench_press-ambiguous_instances]
+FAILED ::test_duplicate_and_omitted_plan_instances[omit-psa.ex.dumbbell_incline_press-not_scheduled]
+FAILED ::test_blocked_baseline_cannot_reappear_after_another_report - Asserti...
+FAILED ::test_previous_session_answers_expire_without_changing_signed_review
+FAILED ::test_signed_third_work_set_cannot_claim_a_slot_in_two_set_plan[True]
+FAILED ::test_signed_third_work_set_cannot_claim_a_slot_in_two_set_plan[False]
+FAILED ::test_state_reading_requires_original_time_source_scope_and_scale - I...
+FAILED ::test_permissions_withdrawn_still_show_followup_without_candidates - ...
+FAILED ::test_local_state_stops_inapplicable_judgment_before_transport[reported-0]
+FAILED ::test_local_state_stops_inapplicable_judgment_before_transport[denied-3]
+FAILED ::test_new_load_has_its_own_track_and_does_not_replace_pending_observation
+27 failed, 2 passed in 40.58s

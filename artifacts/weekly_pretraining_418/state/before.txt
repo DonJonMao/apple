@@ -1,0 +1,184 @@
+FFFFFFFFFFFFFFFFFFFF....FFF...F...                                       [100%]
+=================================== FAILURES ===================================
+__ test_legacy_combined_answer_keeps_fatigue_global_and_soreness_local[None] ___
+tests/integration/test_pretraining_state_418.py:42: in test_legacy_combined_answer_keeps_fatigue_global_and_soreness_local
+    assert [r["metric"] for r in chest["observations"]] == ["STATE-FATIGUE", "STATE-SORENESS"]
+E   AssertionError: assert ['STATE-FATIGUE'] == ['STATE-FATIG...ATE-SORENESS']
+E     
+E     Right contains one more item: 'STATE-SORENESS'
+E     Use -v to get more diff
+__ test_legacy_combined_answer_keeps_fatigue_global_and_soreness_local[chest] __
+tests/integration/test_pretraining_state_418.py:41: in test_legacy_combined_answer_keeps_fatigue_global_and_soreness_local
+    assert back["status"] == "fatigue"
+E   AssertionError: assert 'verify' == 'fatigue'
+E     
+E     - fatigue
+E     + verify
+_ test_legacy_combined_answer_keeps_fatigue_global_and_soreness_local[\u5de6\u80f8] _
+tests/integration/test_pretraining_state_418.py:39: in test_legacy_combined_answer_keeps_fatigue_global_and_soreness_local
+    assert chest["status"] == "fatigue"
+E   AssertionError: assert 'verify' == 'fatigue'
+E     
+E     - fatigue
+E     + verify
+_ test_legacy_combined_answer_keeps_fatigue_global_and_soreness_local[\u80f8\u90e8] _
+tests/integration/test_pretraining_state_418.py:39: in test_legacy_combined_answer_keeps_fatigue_global_and_soreness_local
+    assert chest["status"] == "fatigue"
+E   AssertionError: assert 'verify' == 'fatigue'
+E     
+E     - fatigue
+E     + verify
+_ test_legacy_combined_answer_keeps_fatigue_global_and_soreness_local[muscle.pectoralis_major] _
+tests/integration/test_pretraining_state_418.py:39: in test_legacy_combined_answer_keeps_fatigue_global_and_soreness_local
+    assert chest["status"] == "fatigue"
+E   AssertionError: assert 'verify' == 'fatigue'
+E     
+E     - fatigue
+E     + verify
+_ test_legacy_combined_answer_keeps_fatigue_global_and_soreness_local[\u5de6\u80f8\u9644\u8fd1\u4e0d\u6e05\u695a] _
+tests/integration/test_pretraining_state_418.py:39: in test_legacy_combined_answer_keeps_fatigue_global_and_soreness_local
+    assert chest["status"] == "fatigue"
+E   AssertionError: assert 'verify' == 'fatigue'
+E     
+E     - fatigue
+E     + verify
+_ test_checked_scope_decides_restriction_with_explicit_targets[\u5de6\u80f8-chest-left] _
+$REPO/tests/integration/test_pretraining_state_418.py:62: in test_checked_scope_decides_restriction_with_explicit_targets
+    assert local["status"] == ("restricted" if resolved else "fatigue")
+E   AssertionError: assert 'verify' == 'restricted'
+E     
+E     - restricted
+E     + verify
+_ test_checked_scope_decides_restriction_with_explicit_targets[\u80f8\u90e8-chest-None] _
+$REPO/tests/integration/test_pretraining_state_418.py:62: in test_checked_scope_decides_restriction_with_explicit_targets
+    assert local["status"] == ("restricted" if resolved else "fatigue")
+E   AssertionError: assert 'verify' == 'restricted'
+E     
+E     - restricted
+E     + verify
+_ test_checked_scope_decides_restriction_with_explicit_targets[\u80f8\u5927\u808c-muscle.pectoralis_major-None] _
+$REPO/tests/integration/test_pretraining_state_418.py:62: in test_checked_scope_decides_restriction_with_explicit_targets
+    assert local["status"] == ("restricted" if resolved else "fatigue")
+E   AssertionError: assert 'verify' == 'restricted'
+E     
+E     - restricted
+E     + verify
+_ test_checked_scope_decides_restriction_with_explicit_targets[muscle.pectoralis_major-muscle.pectoralis_major-None] _
+$REPO/tests/integration/test_pretraining_state_418.py:62: in test_checked_scope_decides_restriction_with_explicit_targets
+    assert local["status"] == ("restricted" if resolved else "fatigue")
+E   AssertionError: assert 'verify' == 'restricted'
+E     
+E     - restricted
+E     + verify
+_ test_checked_scope_decides_restriction_with_explicit_targets[\u53f3\u4fa7\u80f8\u5927\u808c-muscle.pectoralis_major-right] _
+$REPO/tests/integration/test_pretraining_state_418.py:62: in test_checked_scope_decides_restriction_with_explicit_targets
+    assert local["status"] == ("restricted" if resolved else "fatigue")
+E   AssertionError: assert 'verify' == 'restricted'
+E     
+E     - restricted
+E     + verify
+_ test_checked_scope_decides_restriction_with_explicit_targets[\u5de6\u80f8\u90e8\u9644\u8fd1-None-None] _
+$REPO/tests/integration/test_pretraining_state_418.py:62: in test_checked_scope_decides_restriction_with_explicit_targets
+    assert local["status"] == ("restricted" if resolved else "fatigue")
+E   AssertionError: assert 'verify' == 'fatigue'
+E     
+E     - fatigue
+E     + verify
+_ test_checked_scope_decides_restriction_with_explicit_targets[\u80f8\u5927\u808c\uff1f-None-None] _
+$REPO/tests/integration/test_pretraining_state_418.py:62: in test_checked_scope_decides_restriction_with_explicit_targets
+    assert local["status"] == ("restricted" if resolved else "fatigue")
+E   AssertionError: assert 'verify' == 'fatigue'
+E     
+E     - fatigue
+E     + verify
+______ test_unrecognized_pain_and_side_disagreement_require_clarification ______
+tests/integration/test_pretraining_state_418.py:89: in test_unrecognized_pain_and_side_disagreement_require_clarification
+    assert verdict["pending"] and not verdict["candidate_permitted"]
+           ^^^^^^^^^^^^^^^^^^
+E   KeyError: 'pending'
+________________ test_local_sides_do_not_move_to_other_instance ________________
+tests/integration/test_pretraining_state_418.py:95: in test_local_sides_do_not_move_to_other_instance
+    assert session_applicability(readings, [], ["chest"], action_side="left")["status"] == "restricted"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: session_applicability() got an unexpected keyword argument 'action_side'
+_____________ test_legacy_pain_does_not_inherit_soreness_location ______________
+tests/integration/test_pretraining_state_418.py:106: in test_legacy_pain_does_not_inherit_soreness_location
+    assert not verdict["candidate_permitted"] and verdict["pending"]
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'candidate_permitted'
+_______ test_independent_answer_scopes_are_atomic_idempotent_and_frozen ________
+$REPO/tests/integration/test_pretraining_state_418.py:119: in test_independent_answer_scopes_are_atomic_idempotent_and_frozen
+    saved = save_state(repo, **answers)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: save_state() got an unexpected keyword argument 'soreness_muscle'
+_ test_adoption_is_bound_to_real_target_state_and_keeps_actual_draft[session] __
+$REPO/tests/integration/test_pretraining_state_418.py:178: in test_adoption_is_bound_to_real_target_state_and_keeps_actual_draft
+    assert result["status"] == ("saved" if change == "none" else "error")
+E   AssertionError: assert 'saved' == 'error'
+E     
+E     - error
+E     + saved
+___ test_adoption_is_bound_to_real_target_state_and_keeps_actual_draft[set] ____
+$REPO/tests/integration/test_pretraining_state_418.py:178: in test_adoption_is_bound_to_real_target_state_and_keeps_actual_draft
+    assert result["status"] == ("saved" if change == "none" else "error")
+E   AssertionError: assert 'saved' == 'error'
+E     
+E     - error
+E     + saved
+__ test_adoption_is_bound_to_real_target_state_and_keeps_actual_draft[repeat] __
+$REPO/tests/integration/test_pretraining_state_418.py:178: in test_adoption_is_bound_to_real_target_state_and_keeps_actual_draft
+    assert result["status"] == ("saved" if change == "none" else "error")
+E   AssertionError: assert 'saved' == 'error'
+E     
+E     - error
+E     + saved
+___ test_adoption_is_bound_to_real_target_state_and_keeps_actual_draft[none] ___
+$REPO/tests/integration/test_pretraining_state_418.py:185: in test_adoption_is_bound_to_real_target_state_and_keeps_actual_draft
+    assert result["data"]["adoption"]["review_id"] == review["review_id"]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'adoption'
+_____ test_write_service_rechecks_even_when_source_version_did_not_change ______
+$REPO/tests/integration/test_pretraining_state_418.py:207: in test_write_service_rechecks_even_when_source_version_did_not_change
+    svc.apply_session_review_option({**command["payload"], "set_id": row["set_uuid"]},
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: 'TrainingService' object has no attribute 'apply_session_review_option'
+_ test_real_synthetic_rules_and_numeric_gate_across_scopes[\u5de6\u80f8-None-3-fatigue] _
+$REPO/tests/integration/test_pretraining_state_418.py:228: in test_real_synthetic_rules_and_numeric_gate_across_scopes
+    assert local["status"] == expected
+E   AssertionError: assert 'verify' == 'fatigue'
+E     
+E     - fatigue
+E     + verify
+_ test_real_synthetic_rules_and_numeric_gate_across_scopes[\u5de6\u80f8-reported-0-restricted] _
+$REPO/tests/integration/test_pretraining_state_418.py:228: in test_real_synthetic_rules_and_numeric_gate_across_scopes
+    assert local["status"] == expected
+E   AssertionError: assert 'verify' == 'restricted'
+E     
+E     - restricted
+E     + verify
+=========================== short test summary info ============================
+FAILED tests/integration/test_pretraining_state_418.py::test_legacy_combined_answer_keeps_fatigue_global_and_soreness_local[None]
+FAILED tests/integration/test_pretraining_state_418.py::test_legacy_combined_answer_keeps_fatigue_global_and_soreness_local[chest]
+FAILED tests/integration/test_pretraining_state_418.py::test_legacy_combined_answer_keeps_fatigue_global_and_soreness_local[\u5de6\u80f8]
+FAILED tests/integration/test_pretraining_state_418.py::test_legacy_combined_answer_keeps_fatigue_global_and_soreness_local[\u80f8\u90e8]
+FAILED tests/integration/test_pretraining_state_418.py::test_legacy_combined_answer_keeps_fatigue_global_and_soreness_local[muscle.pectoralis_major]
+FAILED tests/integration/test_pretraining_state_418.py::test_legacy_combined_answer_keeps_fatigue_global_and_soreness_local[\u5de6\u80f8\u9644\u8fd1\u4e0d\u6e05\u695a]
+FAILED tests/integration/test_pretraining_state_418.py::test_checked_scope_decides_restriction_with_explicit_targets[\u5de6\u80f8-chest-left]
+FAILED tests/integration/test_pretraining_state_418.py::test_checked_scope_decides_restriction_with_explicit_targets[\u80f8\u90e8-chest-None]
+FAILED tests/integration/test_pretraining_state_418.py::test_checked_scope_decides_restriction_with_explicit_targets[\u80f8\u5927\u808c-muscle.pectoralis_major-None]
+FAILED tests/integration/test_pretraining_state_418.py::test_checked_scope_decides_restriction_with_explicit_targets[muscle.pectoralis_major-muscle.pectoralis_major-None]
+FAILED tests/integration/test_pretraining_state_418.py::test_checked_scope_decides_restriction_with_explicit_targets[\u53f3\u4fa7\u80f8\u5927\u808c-muscle.pectoralis_major-right]
+FAILED tests/integration/test_pretraining_state_418.py::test_checked_scope_decides_restriction_with_explicit_targets[\u5de6\u80f8\u90e8\u9644\u8fd1-None-None]
+FAILED tests/integration/test_pretraining_state_418.py::test_checked_scope_decides_restriction_with_explicit_targets[\u80f8\u5927\u808c\uff1f-None-None]
+FAILED tests/integration/test_pretraining_state_418.py::test_unrecognized_pain_and_side_disagreement_require_clarification
+FAILED tests/integration/test_pretraining_state_418.py::test_local_sides_do_not_move_to_other_instance
+FAILED tests/integration/test_pretraining_state_418.py::test_legacy_pain_does_not_inherit_soreness_location
+FAILED tests/integration/test_pretraining_state_418.py::test_independent_answer_scopes_are_atomic_idempotent_and_frozen
+FAILED tests/integration/test_pretraining_state_418.py::test_adoption_is_bound_to_real_target_state_and_keeps_actual_draft[session]
+FAILED tests/integration/test_pretraining_state_418.py::test_adoption_is_bound_to_real_target_state_and_keeps_actual_draft[set]
+FAILED tests/integration/test_pretraining_state_418.py::test_adoption_is_bound_to_real_target_state_and_keeps_actual_draft[repeat]
+FAILED tests/integration/test_pretraining_state_418.py::test_adoption_is_bound_to_real_target_state_and_keeps_actual_draft[none]
+FAILED tests/integration/test_pretraining_state_418.py::test_write_service_rechecks_even_when_source_version_did_not_change
+FAILED tests/integration/test_pretraining_state_418.py::test_real_synthetic_rules_and_numeric_gate_across_scopes[\u5de6\u80f8-None-3-fatigue]
+FAILED tests/integration/test_pretraining_state_418.py::test_real_synthetic_rules_and_numeric_gate_across_scopes[\u5de6\u80f8-reported-0-restricted]
+24 failed, 10 passed in 18.75s

@@ -1,0 +1,158 @@
+........................................................................ [ 21%]
+........................................................................ [ 42%]
+........................................................................ [ 63%]
+..............................FF........................................ [ 85%]
+..................................................                       [100%]
+=================================== FAILURES ===================================
+_ test_explicit_report_generation_uses_click_clock_after_a_cached_preview[week] _
+
+tmp_path = PosixPath('$RUN/full-01/worker-06/pytest-base/test_explicit_report_generatio0')
+period = 'week'
+
+    @pytest.mark.parametrize("period", ["week", "month"])
+    def test_explicit_report_generation_uses_click_clock_after_a_cached_preview(tmp_path, period):
+        from streamlit.testing.v1 import AppTest
+    
+        repo, _, _ = populated(tmp_path)
+        path = repo.path
+        repo.close()
+        script = (
+            "from datetime import datetime\nfrom unittest.mock import patch\nimport streamlit as st\n"
+            "from healthzip.db.repository import Repository\n"
+            "from healthzip.analytics.workspace_summary import workspace_summary\n"
+            "from healthzip.ui.review_page import _render_period_preview\n"
+            "class PreviewClock(datetime):\n @classmethod\n def now(cls,tz=None):\n"
+            "  value=datetime.fromisoformat('2026-11-17T18:05:00+08:00')\n"
+            "  return value.astimezone(tz) if tz else value.replace(tzinfo=None)\n"
+            "class ClickClock(datetime):\n @classmethod\n def now(cls,tz=None):\n"
+            "  value=datetime.fromisoformat('2026-11-17T18:11:00+08:00')\n"
+            "  return value.astimezone(tz) if tz else value.replace(tzinfo=None)\n"
+            "def capture(database,**kwargs):\n st.session_state['submitted_cutoff']=kwargs['cutoff_time']\n"
+            " st.session_state['submit_count']=st.session_state.get('submit_count',0)+1\n return 'isolated-submit-probe'\n"
+            f"st.session_state.setdefault('review_period',{'本周' if period == 'week' else '本月'!r})\n"
+            f"repo=Repository({str(path)!r})\n"
+            "with patch('healthzip.analytics.workspace_summary.datetime',PreviewClock), "
+            "patch('healthzip.analytics.workspaces.datetime',ClickClock), "
+            "patch('healthzip.ui.report_jobs.submit_report',side_effect=capture), "
+            "patch('healthzip.ui.report_jobs.poll_report',return_value={'status':'pending','elapsed_seconds':0}):\n"
+            " _render_period_preview(repo,'Asia/Shanghai','周月复盘')\nrepo.close()"
+        )
+        app = AppTest.from_string(script).run(timeout=30)
+        app.button(key="generate_period_report").click().run(timeout=30)
+        assert not app.exception
+        assert app.session_state["submitted_cutoff"] == "2026-11-17T10:11:00+00:00"
+        app.run(timeout=30)
+>       assert app.button(key="generate_period_report").disabled
+E       AssertionError: assert False
+E        +  where False = Button(key='generate_period_report', label='生成当前周期复盘').disabled
+E        +    where Button(key='generate_period_report', label='生成当前周期复盘') = WidgetList(_list=[Button(key='generate_period_report', label='生成当前周期复盘')])(key='generate_period_report')
+E        +      where WidgetList(_list=[Button(key='generate_period_report', label='生成当前周期复盘')]) = AppTest(\n    _script_path='$RUN/full-01/worker-06/tmp/tmppc11koov/4ef83d11c9e90b...SpecialBlock(\n            type='sidebar'\n        ),\n        2: SpecialBlock(\n            type='event'\n        )\n    }\n).button
+
+tests/integration/test_final_sleep_zip.py:340: AssertionError
+----------------------------- Captured stderr call -----------------------------
+2026-12-12 15:19:19.411 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-12 15:19:20.426 Please replace `use_container_width` with `width`.
+
+`use_container_width` will be removed after 2025-12-31.
+
+For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'`.
+------------------------------ Captured log call -------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+WARNING  streamlit.deprecation_util:deprecation_util.py:81 Please replace `use_container_width` with `width`.
+
+`use_container_width` will be removed after 2025-12-31.
+
+For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'`.
+_ test_explicit_report_generation_uses_click_clock_after_a_cached_preview[month] _
+
+tmp_path = PosixPath('$RUN/full-01/worker-06/pytest-base/test_explicit_report_generatio1')
+period = 'month'
+
+    @pytest.mark.parametrize("period", ["week", "month"])
+    def test_explicit_report_generation_uses_click_clock_after_a_cached_preview(tmp_path, period):
+        from streamlit.testing.v1 import AppTest
+    
+        repo, _, _ = populated(tmp_path)
+        path = repo.path
+        repo.close()
+        script = (
+            "from datetime import datetime\nfrom unittest.mock import patch\nimport streamlit as st\n"
+            "from healthzip.db.repository import Repository\n"
+            "from healthzip.analytics.workspace_summary import workspace_summary\n"
+            "from healthzip.ui.review_page import _render_period_preview\n"
+            "class PreviewClock(datetime):\n @classmethod\n def now(cls,tz=None):\n"
+            "  value=datetime.fromisoformat('2026-11-17T18:05:00+08:00')\n"
+            "  return value.astimezone(tz) if tz else value.replace(tzinfo=None)\n"
+            "class ClickClock(datetime):\n @classmethod\n def now(cls,tz=None):\n"
+            "  value=datetime.fromisoformat('2026-11-17T18:11:00+08:00')\n"
+            "  return value.astimezone(tz) if tz else value.replace(tzinfo=None)\n"
+            "def capture(database,**kwargs):\n st.session_state['submitted_cutoff']=kwargs['cutoff_time']\n"
+            " st.session_state['submit_count']=st.session_state.get('submit_count',0)+1\n return 'isolated-submit-probe'\n"
+            f"st.session_state.setdefault('review_period',{'本周' if period == 'week' else '本月'!r})\n"
+            f"repo=Repository({str(path)!r})\n"
+            "with patch('healthzip.analytics.workspace_summary.datetime',PreviewClock), "
+            "patch('healthzip.analytics.workspaces.datetime',ClickClock), "
+            "patch('healthzip.ui.report_jobs.submit_report',side_effect=capture), "
+            "patch('healthzip.ui.report_jobs.poll_report',return_value={'status':'pending','elapsed_seconds':0}):\n"
+            " _render_period_preview(repo,'Asia/Shanghai','周月复盘')\nrepo.close()"
+        )
+        app = AppTest.from_string(script).run(timeout=30)
+        app.button(key="generate_period_report").click().run(timeout=30)
+        assert not app.exception
+        assert app.session_state["submitted_cutoff"] == "2026-11-17T10:11:00+00:00"
+        app.run(timeout=30)
+>       assert app.button(key="generate_period_report").disabled
+E       AssertionError: assert False
+E        +  where False = Button(key='generate_period_report', label='生成 2026-11 月报').disabled
+E        +    where Button(key='generate_period_report', label='生成 2026-11 月报') = WidgetList(_list=[Button(key='generate_period_report', label='生成 2026-11 月报')])(key='generate_period_report')
+E        +      where WidgetList(_list=[Button(key='generate_period_report', label='生成 2026-11 月报')]) = AppTest(\n    _script_path='$RUN/full-01/worker-06/tmp/tmppc11koov/22e8df09f98d6a...SpecialBlock(\n            type='sidebar'\n        ),\n        2: SpecialBlock(\n            type='event'\n        )\n    }\n).button
+
+tests/integration/test_final_sleep_zip.py:340: AssertionError
+----------------------------- Captured stderr call -----------------------------
+2026-12-12 15:19:20.707 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-12 15:19:21.697 Please replace `use_container_width` with `width`.
+
+`use_container_width` will be removed after 2025-12-31.
+
+For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'`.
+2026-12-12 15:19:21.735 Please replace `use_container_width` with `width`.
+
+`use_container_width` will be removed after 2025-12-31.
+
+For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'`.
+2026-12-12 15:19:21.772 Please replace `use_container_width` with `width`.
+
+`use_container_width` will be removed after 2025-12-31.
+
+For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'`.
+2026-12-12 15:19:21.809 Please replace `use_container_width` with `width`.
+
+`use_container_width` will be removed after 2025-12-31.
+
+For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'`.
+------------------------------ Captured log call -------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+WARNING  streamlit.deprecation_util:deprecation_util.py:81 Please replace `use_container_width` with `width`.
+
+`use_container_width` will be removed after 2025-12-31.
+
+For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'`.
+WARNING  streamlit.deprecation_util:deprecation_util.py:81 Please replace `use_container_width` with `width`.
+
+`use_container_width` will be removed after 2025-12-31.
+
+For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'`.
+WARNING  streamlit.deprecation_util:deprecation_util.py:81 Please replace `use_container_width` with `width`.
+
+`use_container_width` will be removed after 2025-12-31.
+
+For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'`.
+WARNING  streamlit.deprecation_util:deprecation_util.py:81 Please replace `use_container_width` with `width`.
+
+`use_container_width` will be removed after 2025-12-31.
+
+For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'`.
+=========================== short test summary info ============================
+FAILED tests/integration/test_final_sleep_zip.py::test_explicit_report_generation_uses_click_clock_after_a_cached_preview[week]
+FAILED tests/integration/test_final_sleep_zip.py::test_explicit_report_generation_uses_click_clock_after_a_cached_preview[month]
+2 failed, 336 passed in 93.84s (0:01:33)

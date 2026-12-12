@@ -1,0 +1,36 @@
+FFFF                                                                     [100%]
+=================================== FAILURES ===================================
+____ test_different_load_interrupts_adjacency_then_allows_a_new_pair[False] ____
+tests/integration/test_daily_reading_418.py:378: in test_different_load_interrupts_adjacency_then_allows_a_new_pair
+    assert target["direction"] == ("lower" if repeat else "insufficient")
+E   AssertionError: assert 'higher' == 'insufficient'
+E     
+E     - insufficient
+E     + higher
+____ test_different_load_interrupts_adjacency_then_allows_a_new_pair[True] _____
+tests/integration/test_daily_reading_418.py:378: in test_different_load_interrupts_adjacency_then_allows_a_new_pair
+    assert target["direction"] == ("lower" if repeat else "insufficient")
+E   AssertionError: assert 'mixed' == 'lower'
+E     
+E     - lower
+E     + mixed
+__________ test_retest_never_jumps_over_a_different_load[pretraining] __________
+$REPO/tests/integration/test_daily_reading_418.py:404: in test_retest_never_jumps_over_a_different_load
+    assert observed["status"] == "incompatible_conditions"
+E   AssertionError: assert 'observed_rise' == 'incompatible_conditions'
+E     
+E     - incompatible_conditions
+E     + observed_rise
+_____________ test_retest_never_jumps_over_a_different_load[month] _____________
+$REPO/tests/integration/test_daily_reading_418.py:404: in test_retest_never_jumps_over_a_different_load
+    assert observed["status"] == "incompatible_conditions"
+E   AssertionError: assert 'observed_rise' == 'incompatible_conditions'
+E     
+E     - incompatible_conditions
+E     + observed_rise
+=========================== short test summary info ============================
+FAILED tests/integration/test_daily_reading_418.py::test_different_load_interrupts_adjacency_then_allows_a_new_pair[False]
+FAILED tests/integration/test_daily_reading_418.py::test_different_load_interrupts_adjacency_then_allows_a_new_pair[True]
+FAILED tests/integration/test_daily_reading_418.py::test_retest_never_jumps_over_a_different_load[pretraining]
+FAILED tests/integration/test_daily_reading_418.py::test_retest_never_jumps_over_a_different_load[month]
+4 failed, 29 deselected in 4.44s

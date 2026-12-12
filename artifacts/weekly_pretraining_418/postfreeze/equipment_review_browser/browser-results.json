@@ -1,0 +1,3750 @@
+{
+  "app_commit": "39379cdf09e58dd7069a54d98abb978f7778c9cb",
+  "working_source_dirty": true,
+  "baseline": false,
+  "entrypoint": "app.py",
+  "synthetic_only": true,
+  "chromium": "159.0.8154.6",
+  "fixed_issuance_cutoff": "2026-11-22T22:00:00+08:00",
+  "viewports": [
+    1440,
+    390
+  ],
+  "scenarios": {
+    "a-only": {
+      "1440": {
+        "AB": {
+          "review_id": "1a8f2f2c7ee4141057ad8ca24c85198b562f7dadae3858a8d3e318faf8bdd17b",
+          "cutoff": "2026-11-22T14:00:00+00:00",
+          "cutoff_text": "记录截止 · 2026/11/22 22:00",
+          "schema_version": "session-pretraining-review-1.5.0",
+          "plan_order": "AB",
+          "target": {
+            "counts": [
+              1,
+              1,
+              1
+            ],
+            "status": "single_exercise_only",
+            "text": "胸大肌 · 仅有一个可比动作，肌群层面的证据有限 · 1 个计划动作 · 1 个有历史 · 1 个能比较方向",
+            "exercise_direction": "higher",
+            "tracks": [
+              {
+                "title": "杠铃平板卧推（合计外重 60 kg，原第 1 组） · 节奏 regular",
+                "text": "同条件次数上升 · 原第 1 组 · 2 场实际 · 2 场符合比较条件",
+                "direction": "higher",
+                "readings": [
+                  {
+                    "reading": "60 kg × 8 次",
+                    "ref": "65d62eed-bfe3-5f9d-be2e-72efae3969ca",
+                    "revision": 1,
+                    "date": "2026-11-17T18:00:00+08:00",
+                    "eligible": true
+                  },
+                  {
+                    "reading": "60 kg × 10 次",
+                    "ref": "1a74cea2-6636-5e27-a94d-345aebe0ec03",
+                    "revision": 1,
+                    "date": "2026-11-20T18:00:00+08:00",
+                    "eligible": true
+                  }
+                ],
+                "equipment_id": "synthetic-f4-bar",
+                "tempo": "regular"
+              }
+            ]
+          },
+          "cards": {
+            "A": {
+              "instance_id": "ad1830db-6fa4-548a-89e4-c5a09194dce2",
+              "plan_position": 0,
+              "equipment_id": "synthetic-f4-bar",
+              "equipment_text": "杠铃 · 外部总重\n0 / 1 组完成",
+              "card_tracks": [
+                {
+                  "title": "杠铃平板卧推（合计外重 60 kg，原第 1 组） · 节奏 regular",
+                  "text": "同条件次数上升 · 原第 1 组 · 2 场实际 · 2 场符合比较条件",
+                  "direction": "higher",
+                  "readings": [
+                    {
+                      "reading": "60 kg × 8 次",
+                      "ref": "65d62eed-bfe3-5f9d-be2e-72efae3969ca",
+                      "revision": 1,
+                      "date": "2026-11-17T18:00:00+08:00",
+                      "eligible": true
+                    },
+                    {
+                      "reading": "60 kg × 10 次",
+                      "ref": "1a74cea2-6636-5e27-a94d-345aebe0ec03",
+                      "revision": 1,
+                      "date": "2026-11-20T18:00:00+08:00",
+                      "eligible": true
+                    }
+                  ],
+                  "equipment_id": "synthetic-f4-bar",
+                  "tempo": "regular"
+                }
+              ],
+              "tempo": "regular",
+              "comparable_sessions": 2,
+              "sleep_pair_count": 2,
+              "sleep_summary_text": "可回查 2 场训练的前置主睡眠和实际完成记录。",
+              "pairs": [
+                {
+                  "training_date": "2026-11-17",
+                  "load_kg": 60,
+                  "repetitions": 8,
+                  "original_group": "65d62eed-bfe3-5f9d-be2e-72efae3969ca",
+                  "training_storage_row": 1,
+                  "training_revision": 1,
+                  "training_session": 1,
+                  "sleep_minutes": 450,
+                  "sleep_episode": "observed-sleep:4c82c2f3f8b3b547e4ebfbe707f90ba95237f9f9abb8da3911d6a190402ef555",
+                  "sleep_source": {
+                    "available_at": "2026-11-17T07:05:00+08:00",
+                    "record_ref": "health_sample:1",
+                    "revision_sha256": "4e5faadf7e0d5c11fe3ffd6a311dae1f015327aa9c8de18eea899f53910cd8cc",
+                    "source_record_id": "synthetic-sleep-exporter:sleep-2026-11-17"
+                  },
+                  "expanded_drilldown": {
+                    "original": "",
+                    "source": "",
+                    "summary": "2026/11/17训练 · 60 kg × 8 次 · RIR 2 · 此前主睡眠 450 分钟"
+                  }
+                },
+                {
+                  "training_date": "2026-11-20",
+                  "load_kg": 60,
+                  "repetitions": 10,
+                  "original_group": "1a74cea2-6636-5e27-a94d-345aebe0ec03",
+                  "training_storage_row": 2,
+                  "training_revision": 1,
+                  "training_session": 2,
+                  "sleep_minutes": 450,
+                  "sleep_episode": "observed-sleep:e381bf113d5b1e343a834bf4d4a81f347c7e7718e20927e943d03bff5a7ffaf5",
+                  "sleep_source": {
+                    "available_at": "2026-11-20T07:05:00+08:00",
+                    "record_ref": "health_sample:2",
+                    "revision_sha256": "4ac533a21ae1f1a1fc41faa87c19763b8ee0063f2cfe8f63eee31f47a1761238",
+                    "source_record_id": "synthetic-sleep-exporter:sleep-2026-11-20"
+                  },
+                  "expanded_drilldown": {
+                    "original": "",
+                    "source": "",
+                    "summary": "2026/11/20训练 · 60 kg × 10 次 · RIR 2 · 此前主睡眠 450 分钟"
+                  }
+                }
+              ],
+              "comparison_limitations": []
+            },
+            "B": {
+              "instance_id": "8fd5710e-e8ef-5797-893c-97c793c60f66",
+              "plan_position": 1,
+              "equipment_id": "synthetic-equipment-review-bar-b",
+              "equipment_text": "杠铃 · 外部总重\n0 / 1 组完成",
+              "card_tracks": [
+                {
+                  "title": "杠铃平板卧推（合计外重 60 kg，原第 1 组） · 节奏 regular",
+                  "text": "可比较的场次不足 · 原第 1 组 · 2 场实际 · 0 场符合比较条件",
+                  "direction": "insufficient",
+                  "readings": [
+                    {
+                      "reading": "60 kg × 8 次",
+                      "ref": "65d62eed-bfe3-5f9d-be2e-72efae3969ca",
+                      "revision": 1,
+                      "date": "2026-11-17T18:00:00+08:00",
+                      "eligible": false
+                    },
+                    {
+                      "reading": "60 kg × 10 次",
+                      "ref": "1a74cea2-6636-5e27-a94d-345aebe0ec03",
+                      "revision": 1,
+                      "date": "2026-11-20T18:00:00+08:00",
+                      "eligible": false
+                    }
+                  ],
+                  "equipment_id": "synthetic-f4-bar",
+                  "tempo": "regular"
+                }
+              ],
+              "tempo": "regular",
+              "comparable_sessions": 0,
+              "sleep_pair_count": 0,
+              "sleep_summary_text": null,
+              "pairs": [],
+              "comparison_limitations": [
+                "distinct_training_days_insufficient",
+                "review_interrupted_sequence",
+                "review_physical_condition_incompatible"
+              ],
+              "unpaired_original_history": {
+                "ref": "1a74cea2-6636-5e27-a94d-345aebe0ec03",
+                "source_session": 2,
+                "text": "1\n60 kg × 10 次 · RIR 2\n2026/11/20 18:00 · 外部总重\n查看条件差异\n\n此组用于回查实际记录，不作为量化比较。\n\n器械 · 历史 synthetic-f4-bar · 本次 synthetic-equipment-review-bar-b"
+              }
+            }
+          },
+          "subsequent_training_save": null
+        },
+        "BA": {
+          "review_id": "ea3444a956dbe049777fb662fc780d6e277ca481aab43c8c5cd8b109ea26a1f3",
+          "cutoff": "2026-11-22T14:00:00+00:00",
+          "cutoff_text": "记录截止 · 2026/11/22 22:00",
+          "schema_version": "session-pretraining-review-1.5.0",
+          "plan_order": "BA",
+          "target": {
+            "counts": [
+              1,
+              1,
+              1
+            ],
+            "status": "single_exercise_only",
+            "text": "胸大肌 · 仅有一个可比动作，肌群层面的证据有限 · 1 个计划动作 · 1 个有历史 · 1 个能比较方向",
+            "exercise_direction": "higher",
+            "tracks": [
+              {
+                "title": "杠铃平板卧推（合计外重 60 kg，原第 1 组） · 节奏 regular",
+                "text": "同条件次数上升 · 原第 1 组 · 2 场实际 · 2 场符合比较条件",
+                "direction": "higher",
+                "readings": [
+                  {
+                    "reading": "60 kg × 8 次",
+                    "ref": "65d62eed-bfe3-5f9d-be2e-72efae3969ca",
+                    "revision": 1,
+                    "date": "2026-11-17T18:00:00+08:00",
+                    "eligible": true
+                  },
+                  {
+                    "reading": "60 kg × 10 次",
+                    "ref": "1a74cea2-6636-5e27-a94d-345aebe0ec03",
+                    "revision": 1,
+                    "date": "2026-11-20T18:00:00+08:00",
+                    "eligible": true
+                  }
+                ],
+                "equipment_id": "synthetic-f4-bar",
+                "tempo": "regular"
+              }
+            ]
+          },
+          "cards": {
+            "B": {
+              "instance_id": "9edbd298-3bce-50c2-abe8-4385ddaefe2b",
+              "plan_position": 0,
+              "equipment_id": "synthetic-equipment-review-bar-b",
+              "equipment_text": "杠铃 · 外部总重\n0 / 1 组完成",
+              "card_tracks": [
+                {
+                  "title": "杠铃平板卧推（合计外重 60 kg，原第 1 组） · 节奏 regular",
+                  "text": "可比较的场次不足 · 原第 1 组 · 2 场实际 · 0 场符合比较条件",
+                  "direction": "insufficient",
+                  "readings": [
+                    {
+                      "reading": "60 kg × 8 次",
+                      "ref": "65d62eed-bfe3-5f9d-be2e-72efae3969ca",
+                      "revision": 1,
+                      "date": "2026-11-17T18:00:00+08:00",
+                      "eligible": false
+                    },
+                    {
+                      "reading": "60 kg × 10 次",
+                      "ref": "1a74cea2-6636-5e27-a94d-345aebe0ec03",
+                      "revision": 1,
+                      "date": "2026-11-20T18:00:00+08:00",
+                      "eligible": false
+                    }
+                  ],
+                  "equipment_id": "synthetic-f4-bar",
+                  "tempo": "regular"
+                }
+              ],
+              "tempo": "regular",
+              "comparable_sessions": 0,
+              "sleep_pair_count": 0,
+              "sleep_summary_text": null,
+              "pairs": [],
+              "comparison_limitations": [
+                "distinct_training_days_insufficient",
+                "review_interrupted_sequence",
+                "review_physical_condition_incompatible"
+              ],
+              "unpaired_original_history": {
+                "ref": "1a74cea2-6636-5e27-a94d-345aebe0ec03",
+                "source_session": 2,
+                "text": "1\n60 kg × 10 次 · RIR 2\n2026/11/20 18:00 · 外部总重\n查看条件差异\n\n此组用于回查实际记录，不作为量化比较。\n\n器械 · 历史 synthetic-f4-bar · 本次 synthetic-equipment-review-bar-b"
+              }
+            },
+            "A": {
+              "instance_id": "6127d8fb-43d9-5ca8-994d-5f967b98408b",
+              "plan_position": 1,
+              "equipment_id": "synthetic-f4-bar",
+              "equipment_text": "杠铃 · 外部总重\n0 / 1 组完成",
+              "card_tracks": [
+                {
+                  "title": "杠铃平板卧推（合计外重 60 kg，原第 1 组） · 节奏 regular",
+                  "text": "同条件次数上升 · 原第 1 组 · 2 场实际 · 2 场符合比较条件",
+                  "direction": "higher",
+                  "readings": [
+                    {
+                      "reading": "60 kg × 8 次",
+                      "ref": "65d62eed-bfe3-5f9d-be2e-72efae3969ca",
+                      "revision": 1,
+                      "date": "2026-11-17T18:00:00+08:00",
+                      "eligible": true
+                    },
+                    {
+                      "reading": "60 kg × 10 次",
+                      "ref": "1a74cea2-6636-5e27-a94d-345aebe0ec03",
+                      "revision": 1,
+                      "date": "2026-11-20T18:00:00+08:00",
+                      "eligible": true
+                    }
+                  ],
+                  "equipment_id": "synthetic-f4-bar",
+                  "tempo": "regular"
+                }
+              ],
+              "tempo": "regular",
+              "comparable_sessions": 2,
+              "sleep_pair_count": 2,
+              "sleep_summary_text": "可回查 2 场训练的前置主睡眠和实际完成记录。",
+              "pairs": [
+                {
+                  "training_date": "2026-11-17",
+                  "load_kg": 60,
+                  "repetitions": 8,
+                  "original_group": "65d62eed-bfe3-5f9d-be2e-72efae3969ca",
+                  "training_storage_row": 1,
+                  "training_revision": 1,
+                  "training_session": 1,
+                  "sleep_minutes": 450,
+                  "sleep_episode": "observed-sleep:4c82c2f3f8b3b547e4ebfbe707f90ba95237f9f9abb8da3911d6a190402ef555",
+                  "sleep_source": {
+                    "available_at": "2026-11-17T07:05:00+08:00",
+                    "record_ref": "health_sample:1",
+                    "revision_sha256": "4e5faadf7e0d5c11fe3ffd6a311dae1f015327aa9c8de18eea899f53910cd8cc",
+                    "source_record_id": "synthetic-sleep-exporter:sleep-2026-11-17"
+                  },
+                  "expanded_drilldown": {
+                    "original": "",
+                    "source": "",
+                    "summary": "2026/11/17训练 · 60 kg × 8 次 · RIR 2 · 此前主睡眠 450 分钟"
+                  }
+                },
+                {
+                  "training_date": "2026-11-20",
+                  "load_kg": 60,
+                  "repetitions": 10,
+                  "original_group": "1a74cea2-6636-5e27-a94d-345aebe0ec03",
+                  "training_storage_row": 2,
+                  "training_revision": 1,
+                  "training_session": 2,
+                  "sleep_minutes": 450,
+                  "sleep_episode": "observed-sleep:e381bf113d5b1e343a834bf4d4a81f347c7e7718e20927e943d03bff5a7ffaf5",
+                  "sleep_source": {
+                    "available_at": "2026-11-20T07:05:00+08:00",
+                    "record_ref": "health_sample:2",
+                    "revision_sha256": "4ac533a21ae1f1a1fc41faa87c19763b8ee0063f2cfe8f63eee31f47a1761238",
+                    "source_record_id": "synthetic-sleep-exporter:sleep-2026-11-20"
+                  },
+                  "expanded_drilldown": {
+                    "original": "",
+                    "source": "",
+                    "summary": "2026/11/20训练 · 60 kg × 10 次 · RIR 2 · 此前主睡眠 450 分钟"
+                  }
+                }
+              ],
+              "comparison_limitations": []
+            }
+          },
+          "subsequent_training_save": null
+        }
+      },
+      "390": {
+        "AB": {
+          "review_id": "5f470ec8206d7d8dd91c0764348425240b967fa1eec5f5f2c203f8b6d9c3bea8",
+          "cutoff": "2026-11-22T14:00:00+00:00",
+          "cutoff_text": "记录截止 · 2026/11/22 22:00",
+          "schema_version": "session-pretraining-review-1.5.0",
+          "plan_order": "AB",
+          "target": {
+            "counts": [
+              1,
+              1,
+              1
+            ],
+            "status": "single_exercise_only",
+            "text": "胸大肌 · 仅有一个可比动作，肌群层面的证据有限 · 1 个计划动作 · 1 个有历史 · 1 个能比较方向",
+            "exercise_direction": "higher",
+            "tracks": [
+              {
+                "title": "杠铃平板卧推（合计外重 60 kg，原第 1 组） · 节奏 regular",
+                "text": "同条件次数上升 · 原第 1 组 · 2 场实际 · 2 场符合比较条件",
+                "direction": "higher",
+                "readings": [
+                  {
+                    "reading": "60 kg × 8 次",
+                    "ref": "65d62eed-bfe3-5f9d-be2e-72efae3969ca",
+                    "revision": 1,
+                    "date": "2026-11-17T18:00:00+08:00",
+                    "eligible": true
+                  },
+                  {
+                    "reading": "60 kg × 10 次",
+                    "ref": "1a74cea2-6636-5e27-a94d-345aebe0ec03",
+                    "revision": 1,
+                    "date": "2026-11-20T18:00:00+08:00",
+                    "eligible": true
+                  }
+                ],
+                "equipment_id": "synthetic-f4-bar",
+                "tempo": "regular"
+              }
+            ]
+          },
+          "cards": {
+            "A": {
+              "instance_id": "bac95692-5f56-5e23-b44d-840bbcd7dc5a",
+              "plan_position": 0,
+              "equipment_id": "synthetic-f4-bar",
+              "equipment_text": "杠铃 · 外部总重\n0 / 1 组完成",
+              "card_tracks": [
+                {
+                  "title": "杠铃平板卧推（合计外重 60 kg，原第 1 组） · 节奏 regular",
+                  "text": "同条件次数上升 · 原第 1 组 · 2 场实际 · 2 场符合比较条件",
+                  "direction": "higher",
+                  "readings": [
+                    {
+                      "reading": "60 kg × 8 次",
+                      "ref": "65d62eed-bfe3-5f9d-be2e-72efae3969ca",
+                      "revision": 1,
+                      "date": "2026-11-17T18:00:00+08:00",
+                      "eligible": true
+                    },
+                    {
+                      "reading": "60 kg × 10 次",
+                      "ref": "1a74cea2-6636-5e27-a94d-345aebe0ec03",
+                      "revision": 1,
+                      "date": "2026-11-20T18:00:00+08:00",
+                      "eligible": true
+                    }
+                  ],
+                  "equipment_id": "synthetic-f4-bar",
+                  "tempo": "regular"
+                }
+              ],
+              "tempo": "regular",
+              "comparable_sessions": 2,
+              "sleep_pair_count": 2,
+              "sleep_summary_text": "可回查 2 场训练的前置主睡眠和实际完成记录。",
+              "pairs": [
+                {
+                  "training_date": "2026-11-17",
+                  "load_kg": 60,
+                  "repetitions": 8,
+                  "original_group": "65d62eed-bfe3-5f9d-be2e-72efae3969ca",
+                  "training_storage_row": 1,
+                  "training_revision": 1,
+                  "training_session": 1,
+                  "sleep_minutes": 450,
+                  "sleep_episode": "observed-sleep:4c82c2f3f8b3b547e4ebfbe707f90ba95237f9f9abb8da3911d6a190402ef555",
+                  "sleep_source": {
+                    "available_at": "2026-11-17T07:05:00+08:00",
+                    "record_ref": "health_sample:1",
+                    "revision_sha256": "4e5faadf7e0d5c11fe3ffd6a311dae1f015327aa9c8de18eea899f53910cd8cc",
+                    "source_record_id": "synthetic-sleep-exporter:sleep-2026-11-17"
+                  },
+                  "expanded_drilldown": {
+                    "original": "",
+                    "source": "",
+                    "summary": "2026/11/17训练 · 60 kg × 8 次 · RIR 2 · 此前主睡眠 450 分钟"
+                  }
+                },
+                {
+                  "training_date": "2026-11-20",
+                  "load_kg": 60,
+                  "repetitions": 10,
+                  "original_group": "1a74cea2-6636-5e27-a94d-345aebe0ec03",
+                  "training_storage_row": 2,
+                  "training_revision": 1,
+                  "training_session": 2,
+                  "sleep_minutes": 450,
+                  "sleep_episode": "observed-sleep:e381bf113d5b1e343a834bf4d4a81f347c7e7718e20927e943d03bff5a7ffaf5",
+                  "sleep_source": {
+                    "available_at": "2026-11-20T07:05:00+08:00",
+                    "record_ref": "health_sample:2",
+                    "revision_sha256": "4ac533a21ae1f1a1fc41faa87c19763b8ee0063f2cfe8f63eee31f47a1761238",
+                    "source_record_id": "synthetic-sleep-exporter:sleep-2026-11-20"
+                  },
+                  "expanded_drilldown": {
+                    "original": "",
+                    "source": "",
+                    "summary": "2026/11/20训练 · 60 kg × 10 次 · RIR 2 · 此前主睡眠 450 分钟"
+                  }
+                }
+              ],
+              "comparison_limitations": []
+            },
+            "B": {
+              "instance_id": "10c83656-01c9-5751-a356-77e8cdf06ddf",
+              "plan_position": 1,
+              "equipment_id": "synthetic-equipment-review-bar-b",
+              "equipment_text": "杠铃 · 外部总重\n0 / 1 组完成",
+              "card_tracks": [
+                {
+                  "title": "杠铃平板卧推（合计外重 60 kg，原第 1 组） · 节奏 regular",
+                  "text": "可比较的场次不足 · 原第 1 组 · 2 场实际 · 0 场符合比较条件",
+                  "direction": "insufficient",
+                  "readings": [
+                    {
+                      "reading": "60 kg × 8 次",
+                      "ref": "65d62eed-bfe3-5f9d-be2e-72efae3969ca",
+                      "revision": 1,
+                      "date": "2026-11-17T18:00:00+08:00",
+                      "eligible": false
+                    },
+                    {
+                      "reading": "60 kg × 10 次",
+                      "ref": "1a74cea2-6636-5e27-a94d-345aebe0ec03",
+                      "revision": 1,
+                      "date": "2026-11-20T18:00:00+08:00",
+                      "eligible": false
+                    }
+                  ],
+                  "equipment_id": "synthetic-f4-bar",
+                  "tempo": "regular"
+                }
+              ],
+              "tempo": "regular",
+              "comparable_sessions": 0,
+              "sleep_pair_count": 0,
+              "sleep_summary_text": null,
+              "pairs": [],
+              "comparison_limitations": [
+                "distinct_training_days_insufficient",
+                "review_interrupted_sequence",
+                "review_physical_condition_incompatible"
+              ],
+              "unpaired_original_history": {
+                "ref": "1a74cea2-6636-5e27-a94d-345aebe0ec03",
+                "source_session": 2,
+                "text": "1\n60 kg × 10 次 · RIR 2\n2026/11/20 18:00 · 外部总重\n查看条件差异\n\n此组用于回查实际记录，不作为量化比较。\n\n器械 · 历史 synthetic-f4-bar · 本次 synthetic-equipment-review-bar-b"
+              }
+            }
+          },
+          "subsequent_training_save": null
+        },
+        "BA": {
+          "review_id": "dc80d683e436333f1fbd8a812ed5880836e9a20e42a1b06b0f64e19b150a5bab",
+          "cutoff": "2026-11-22T14:00:00+00:00",
+          "cutoff_text": "记录截止 · 2026/11/22 22:00",
+          "schema_version": "session-pretraining-review-1.5.0",
+          "plan_order": "BA",
+          "target": {
+            "counts": [
+              1,
+              1,
+              1
+            ],
+            "status": "single_exercise_only",
+            "text": "胸大肌 · 仅有一个可比动作，肌群层面的证据有限 · 1 个计划动作 · 1 个有历史 · 1 个能比较方向",
+            "exercise_direction": "higher",
+            "tracks": [
+              {
+                "title": "杠铃平板卧推（合计外重 60 kg，原第 1 组） · 节奏 regular",
+                "text": "同条件次数上升 · 原第 1 组 · 2 场实际 · 2 场符合比较条件",
+                "direction": "higher",
+                "readings": [
+                  {
+                    "reading": "60 kg × 8 次",
+                    "ref": "65d62eed-bfe3-5f9d-be2e-72efae3969ca",
+                    "revision": 1,
+                    "date": "2026-11-17T18:00:00+08:00",
+                    "eligible": true
+                  },
+                  {
+                    "reading": "60 kg × 10 次",
+                    "ref": "1a74cea2-6636-5e27-a94d-345aebe0ec03",
+                    "revision": 1,
+                    "date": "2026-11-20T18:00:00+08:00",
+                    "eligible": true
+                  }
+                ],
+                "equipment_id": "synthetic-f4-bar",
+                "tempo": "regular"
+              }
+            ]
+          },
+          "cards": {
+            "B": {
+              "instance_id": "6500a3a0-9710-586c-b060-9010f467280f",
+              "plan_position": 0,
+              "equipment_id": "synthetic-equipment-review-bar-b",
+              "equipment_text": "杠铃 · 外部总重\n0 / 1 组完成",
+              "card_tracks": [
+                {
+                  "title": "杠铃平板卧推（合计外重 60 kg，原第 1 组） · 节奏 regular",
+                  "text": "可比较的场次不足 · 原第 1 组 · 2 场实际 · 0 场符合比较条件",
+                  "direction": "insufficient",
+                  "readings": [
+                    {
+                      "reading": "60 kg × 8 次",
+                      "ref": "65d62eed-bfe3-5f9d-be2e-72efae3969ca",
+                      "revision": 1,
+                      "date": "2026-11-17T18:00:00+08:00",
+                      "eligible": false
+                    },
+                    {
+                      "reading": "60 kg × 10 次",
+                      "ref": "1a74cea2-6636-5e27-a94d-345aebe0ec03",
+                      "revision": 1,
+                      "date": "2026-11-20T18:00:00+08:00",
+                      "eligible": false
+                    }
+                  ],
+                  "equipment_id": "synthetic-f4-bar",
+                  "tempo": "regular"
+                }
+              ],
+              "tempo": "regular",
+              "comparable_sessions": 0,
+              "sleep_pair_count": 0,
+              "sleep_summary_text": null,
+              "pairs": [],
+              "comparison_limitations": [
+                "distinct_training_days_insufficient",
+                "review_interrupted_sequence",
+                "review_physical_condition_incompatible"
+              ],
+              "unpaired_original_history": {
+                "ref": "1a74cea2-6636-5e27-a94d-345aebe0ec03",
+                "source_session": 2,
+                "text": "1\n60 kg × 10 次 · RIR 2\n2026/11/20 18:00 · 外部总重\n查看条件差异\n\n此组用于回查实际记录，不作为量化比较。\n\n器械 · 历史 synthetic-f4-bar · 本次 synthetic-equipment-review-bar-b"
+              }
+            },
+            "A": {
+              "instance_id": "4af4e9b7-7250-5a84-983a-b8ffe1317b4e",
+              "plan_position": 1,
+              "equipment_id": "synthetic-f4-bar",
+              "equipment_text": "杠铃 · 外部总重\n0 / 1 组完成",
+              "card_tracks": [
+                {
+                  "title": "杠铃平板卧推（合计外重 60 kg，原第 1 组） · 节奏 regular",
+                  "text": "同条件次数上升 · 原第 1 组 · 2 场实际 · 2 场符合比较条件",
+                  "direction": "higher",
+                  "readings": [
+                    {
+                      "reading": "60 kg × 8 次",
+                      "ref": "65d62eed-bfe3-5f9d-be2e-72efae3969ca",
+                      "revision": 1,
+                      "date": "2026-11-17T18:00:00+08:00",
+                      "eligible": true
+                    },
+                    {
+                      "reading": "60 kg × 10 次",
+                      "ref": "1a74cea2-6636-5e27-a94d-345aebe0ec03",
+                      "revision": 1,
+                      "date": "2026-11-20T18:00:00+08:00",
+                      "eligible": true
+                    }
+                  ],
+                  "equipment_id": "synthetic-f4-bar",
+                  "tempo": "regular"
+                }
+              ],
+              "tempo": "regular",
+              "comparable_sessions": 2,
+              "sleep_pair_count": 2,
+              "sleep_summary_text": "可回查 2 场训练的前置主睡眠和实际完成记录。",
+              "pairs": [
+                {
+                  "training_date": "2026-11-17",
+                  "load_kg": 60,
+                  "repetitions": 8,
+                  "original_group": "65d62eed-bfe3-5f9d-be2e-72efae3969ca",
+                  "training_storage_row": 1,
+                  "training_revision": 1,
+                  "training_session": 1,
+                  "sleep_minutes": 450,
+                  "sleep_episode": "observed-sleep:4c82c2f3f8b3b547e4ebfbe707f90ba95237f9f9abb8da3911d6a190402ef555",
+                  "sleep_source": {
+                    "available_at": "2026-11-17T07:05:00+08:00",
+                    "record_ref": "health_sample:1",
+                    "revision_sha256": "4e5faadf7e0d5c11fe3ffd6a311dae1f015327aa9c8de18eea899f53910cd8cc",
+                    "source_record_id": "synthetic-sleep-exporter:sleep-2026-11-17"
+                  },
+                  "expanded_drilldown": {
+                    "original": "",
+                    "source": "",
+                    "summary": "2026/11/17训练 · 60 kg × 8 次 · RIR 2 · 此前主睡眠 450 分钟"
+                  }
+                },
+                {
+                  "training_date": "2026-11-20",
+                  "load_kg": 60,
+                  "repetitions": 10,
+                  "original_group": "1a74cea2-6636-5e27-a94d-345aebe0ec03",
+                  "training_storage_row": 2,
+                  "training_revision": 1,
+                  "training_session": 2,
+                  "sleep_minutes": 450,
+                  "sleep_episode": "observed-sleep:e381bf113d5b1e343a834bf4d4a81f347c7e7718e20927e943d03bff5a7ffaf5",
+                  "sleep_source": {
+                    "available_at": "2026-11-20T07:05:00+08:00",
+                    "record_ref": "health_sample:2",
+                    "revision_sha256": "4ac533a21ae1f1a1fc41faa87c19763b8ee0063f2cfe8f63eee31f47a1761238",
+                    "source_record_id": "synthetic-sleep-exporter:sleep-2026-11-20"
+                  },
+                  "expanded_drilldown": {
+                    "original": "",
+                    "source": "",
+                    "summary": "2026/11/20训练 · 60 kg × 10 次 · RIR 2 · 此前主睡眠 450 分钟"
+                  }
+                }
+              ],
+              "comparison_limitations": []
+            }
+          },
+          "subsequent_training_save": {
+            "first_completed_work_set": "d1239e14-2fbf-5406-b301-f0fb12ce5f85",
+            "actual": "61 kg × 9 次",
+            "bound_review": "dc80d683e436333f1fbd8a812ed5880836e9a20e42a1b06b0f64e19b150a5bab",
+            "same_frozen_data_after_save": true,
+            "training_status": "completed",
+            "binding": {
+              "boundary": {
+                "actual_boundary_at": "2026-11-22T14:02:00+00:00",
+                "ended_at": "2026-11-22T14:02:00+00:00",
+                "event_id": "9400c6e6-d302-5b62-b525-647aa3927d7a",
+                "kind": "first_recorded_completed_work_set",
+                "recorded_at": "2026-11-22T14:02:00+00:00",
+                "review_id": "dc80d683e436333f1fbd8a812ed5880836e9a20e42a1b06b0f64e19b150a5bab",
+                "session_id": 6,
+                "session_status": null,
+                "session_uuid": "9f727943-e3a3-55e2-906c-4225206dbb99",
+                "set_uuid": "d1239e14-2fbf-5406-b301-f0fb12ce5f85",
+                "source_action": "edit_set",
+                "started_at": null,
+                "time_basis": "work_end_known_upper_bound",
+                "user_id": "local"
+              },
+              "candidates": [
+                {
+                  "cutoff_time": "2026-11-22T14:00:00+00:00",
+                  "generated_at": "2026-11-22T14:00:00+00:00",
+                  "issued_at": "2026-11-22T14:00:00+00:00",
+                  "reason_codes": [],
+                  "review_id": "dc80d683e436333f1fbd8a812ed5880836e9a20e42a1b06b0f64e19b150a5bab"
+                }
+              ],
+              "original_review_id": "dc80d683e436333f1fbd8a812ed5880836e9a20e42a1b06b0f64e19b150a5bab",
+              "reason_codes": [],
+              "receipt_event_id": "dfef4d5c7c734713d7dbb9954ac638f509a58d815178af2e14f3dae7c1fb4cb1",
+              "review_id": "dc80d683e436333f1fbd8a812ed5880836e9a20e42a1b06b0f64e19b150a5bab",
+              "schema_version": "pretraining-review-binding-1.0.0",
+              "status": "locked"
+            }
+          }
+        }
+      }
+    },
+    "b-only": {
+      "1440": {
+        "AB": {
+          "review_id": "d2101195ccaaaa70d500e4b86d6514b187b58a54ad91aab6e23b5c818086624a",
+          "cutoff": "2026-11-22T14:00:00+00:00",
+          "cutoff_text": "记录截止 · 2026/11/22 22:00",
+          "schema_version": "session-pretraining-review-1.5.0",
+          "plan_order": "AB",
+          "target": {
+            "counts": [
+              1,
+              1,
+              1
+            ],
+            "status": "single_exercise_only",
+            "text": "胸大肌 · 仅有一个可比动作，肌群层面的证据有限 · 1 个计划动作 · 1 个有历史 · 1 个能比较方向",
+            "exercise_direction": "higher",
+            "tracks": [
+              {
+                "title": "杠铃平板卧推（合计外重 60 kg，原第 1 组） · 节奏 regular",
+                "text": "同条件次数上升 · 原第 1 组 · 2 场实际 · 2 场符合比较条件",
+                "direction": "higher",
+                "readings": [
+                  {
+                    "reading": "60 kg × 8 次",
+                    "ref": "690e38cb-58a1-5148-9947-b613a7d9f4bc",
+                    "revision": 1,
+                    "date": "2026-11-18T18:00:00+08:00",
+                    "eligible": true
+                  },
+                  {
+                    "reading": "60 kg × 10 次",
+                    "ref": "b573d972-4bd8-5744-9a9b-d3468dc85e37",
+                    "revision": 1,
+                    "date": "2026-11-21T18:00:00+08:00",
+                    "eligible": true
+                  }
+                ],
+                "equipment_id": "synthetic-equipment-review-bar-b",
+                "tempo": "regular"
+              }
+            ]
+          },
+          "cards": {
+            "A": {
+              "instance_id": "9cca9c3a-d01c-5193-bc01-893031fac463",
+              "plan_position": 0,
+              "equipment_id": "synthetic-f4-bar",
+              "equipment_text": "杠铃 · 外部总重\n0 / 1 组完成",
+              "card_tracks": [
+                {
+                  "title": "杠铃平板卧推（合计外重 60 kg，原第 1 组） · 节奏 regular",
+                  "text": "可比较的场次不足 · 原第 1 组 · 2 场实际 · 0 场符合比较条件",
+                  "direction": "insufficient",
+                  "readings": [
+                    {
+                      "reading": "60 kg × 8 次",
+                      "ref": "690e38cb-58a1-5148-9947-b613a7d9f4bc",
+                      "revision": 1,
+                      "date": "2026-11-18T18:00:00+08:00",
+                      "eligible": false
+                    },
+                    {
+                      "reading": "60 kg × 10 次",
+                      "ref": "b573d972-4bd8-5744-9a9b-d3468dc85e37",
+                      "revision": 1,
+                      "date": "2026-11-21T18:00:00+08:00",
+                      "eligible": false
+                    }
+                  ],
+                  "equipment_id": "synthetic-equipment-review-bar-b",
+                  "tempo": "regular"
+                }
+              ],
+              "tempo": "regular",
+              "comparable_sessions": 0,
+              "sleep_pair_count": 0,
+              "sleep_summary_text": null,
+              "pairs": [],
+              "comparison_limitations": [
+                "distinct_training_days_insufficient",
+                "review_interrupted_sequence",
+                "review_physical_condition_incompatible"
+              ],
+              "unpaired_original_history": {
+                "ref": "b573d972-4bd8-5744-9a9b-d3468dc85e37",
+                "source_session": 2,
+                "text": "1\n60 kg × 10 次 · RIR 2\n2026/11/21 18:00 · 外部总重\n查看条件差异\n\n此组用于回查实际记录，不作为量化比较。\n\n器械 · 历史 synthetic-equipment-review-bar-b · 本次 synthetic-f4-bar"
+              }
+            },
+            "B": {
+              "instance_id": "8b16ac95-f6d9-5e6d-9120-881c25c9f09f",
+              "plan_position": 1,
+              "equipment_id": "synthetic-equipment-review-bar-b",
+              "equipment_text": "杠铃 · 外部总重\n0 / 1 组完成",
+              "card_tracks": [
+                {
+                  "title": "杠铃平板卧推（合计外重 60 kg，原第 1 组） · 节奏 regular",
+                  "text": "同条件次数上升 · 原第 1 组 · 2 场实际 · 2 场符合比较条件",
+                  "direction": "higher",
+                  "readings": [
+                    {
+                      "reading": "60 kg × 8 次",
+                      "ref": "690e38cb-58a1-5148-9947-b613a7d9f4bc",
+                      "revision": 1,
+                      "date": "2026-11-18T18:00:00+08:00",
+                      "eligible": true
+                    },
+                    {
+                      "reading": "60 kg × 10 次",
+                      "ref": "b573d972-4bd8-5744-9a9b-d3468dc85e37",
+                      "revision": 1,
+                      "date": "2026-11-21T18:00:00+08:00",
+                      "eligible": true
+                    }
+                  ],
+                  "equipment_id": "synthetic-equipment-review-bar-b",
+                  "tempo": "regular"
+                }
+              ],
+              "tempo": "regular",
+              "comparable_sessions": 2,
+              "sleep_pair_count": 2,
+              "sleep_summary_text": "可回查 2 场训练的前置主睡眠和实际完成记录。",
+              "pairs": [
+                {
+                  "training_date": "2026-11-18",
+                  "load_kg": 60,
+                  "repetitions": 8,
+                  "original_group": "690e38cb-58a1-5148-9947-b613a7d9f4bc",
+                  "training_storage_row": 1,
+                  "training_revision": 1,
+                  "training_session": 1,
+                  "sleep_minutes": 480,
+                  "sleep_episode": "observed-sleep:06eb319572a23bc4f5cb478d6fc6c0c44521524aea64f0fa141899622f9f3fa3",
+                  "sleep_source": {
+                    "available_at": "2026-11-18T07:05:00+08:00",
+                    "record_ref": "health_sample:1",
+                    "revision_sha256": "be35fb4edd1d575b4e739adea3fcb44f86ea1926cbe0a9ed4bf2952e1162fefa",
+                    "source_record_id": "synthetic-sleep-exporter:sleep-2026-11-18"
+                  },
+                  "expanded_drilldown": {
+                    "original": "",
+                    "source": "",
+                    "summary": "2026/11/18训练 · 60 kg × 8 次 · RIR 2 · 此前主睡眠 480 分钟"
+                  }
+                },
+                {
+                  "training_date": "2026-11-21",
+                  "load_kg": 60,
+                  "repetitions": 10,
+                  "original_group": "b573d972-4bd8-5744-9a9b-d3468dc85e37",
+                  "training_storage_row": 2,
+                  "training_revision": 1,
+                  "training_session": 2,
+                  "sleep_minutes": 500,
+                  "sleep_episode": "observed-sleep:3d7cc6121a6a67da4dbfd7612988c86354d99d7fa769d77811f4bdc31c2bb1a5",
+                  "sleep_source": {
+                    "available_at": "2026-11-21T07:05:00+08:00",
+                    "record_ref": "health_sample:2",
+                    "revision_sha256": "132d11c766e9a3c2ae99934b71a8beafcec568c8f7ade06c1291d96bb28dd885",
+                    "source_record_id": "synthetic-sleep-exporter:sleep-2026-11-21"
+                  },
+                  "expanded_drilldown": {
+                    "original": "",
+                    "source": "",
+                    "summary": "2026/11/21训练 · 60 kg × 10 次 · RIR 2 · 此前主睡眠 500 分钟"
+                  }
+                }
+              ],
+              "comparison_limitations": []
+            }
+          },
+          "subsequent_training_save": null
+        },
+        "BA": {
+          "review_id": "c65584435353fb5dacb755910a6d792ea9c3662ce9f013f73b3a34d6f7580b38",
+          "cutoff": "2026-11-22T14:00:00+00:00",
+          "cutoff_text": "记录截止 · 2026/11/22 22:00",
+          "schema_version": "session-pretraining-review-1.5.0",
+          "plan_order": "BA",
+          "target": {
+            "counts": [
+              1,
+              1,
+              1
+            ],
+            "status": "single_exercise_only",
+            "text": "胸大肌 · 仅有一个可比动作，肌群层面的证据有限 · 1 个计划动作 · 1 个有历史 · 1 个能比较方向",
+            "exercise_direction": "higher",
+            "tracks": [
+              {
+                "title": "杠铃平板卧推（合计外重 60 kg，原第 1 组） · 节奏 regular",
+                "text": "同条件次数上升 · 原第 1 组 · 2 场实际 · 2 场符合比较条件",
+                "direction": "higher",
+                "readings": [
+                  {
+                    "reading": "60 kg × 8 次",
+                    "ref": "690e38cb-58a1-5148-9947-b613a7d9f4bc",
+                    "revision": 1,
+                    "date": "2026-11-18T18:00:00+08:00",
+                    "eligible": true
+                  },
+                  {
+                    "reading": "60 kg × 10 次",
+                    "ref": "b573d972-4bd8-5744-9a9b-d3468dc85e37",
+                    "revision": 1,
+                    "date": "2026-11-21T18:00:00+08:00",
+                    "eligible": true
+                  }
+                ],
+                "equipment_id": "synthetic-equipment-review-bar-b",
+                "tempo": "regular"
+              }
+            ]
+          },
+          "cards": {
+            "B": {
+              "instance_id": "7031d095-1f89-57bf-b86f-ee1b703addcd",
+              "plan_position": 0,
+              "equipment_id": "synthetic-equipment-review-bar-b",
+              "equipment_text": "杠铃 · 外部总重\n0 / 1 组完成",
+              "card_tracks": [
+                {
+                  "title": "杠铃平板卧推（合计外重 60 kg，原第 1 组） · 节奏 regular",
+                  "text": "同条件次数上升 · 原第 1 组 · 2 场实际 · 2 场符合比较条件",
+                  "direction": "higher",
+                  "readings": [
+                    {
+                      "reading": "60 kg × 8 次",
+                      "ref": "690e38cb-58a1-5148-9947-b613a7d9f4bc",
+                      "revision": 1,
+                      "date": "2026-11-18T18:00:00+08:00",
+                      "eligible": true
+                    },
+                    {
+                      "reading": "60 kg × 10 次",
+                      "ref": "b573d972-4bd8-5744-9a9b-d3468dc85e37",
+                      "revision": 1,
+                      "date": "2026-11-21T18:00:00+08:00",
+                      "eligible": true
+                    }
+                  ],
+                  "equipment_id": "synthetic-equipment-review-bar-b",
+                  "tempo": "regular"
+                }
+              ],
+              "tempo": "regular",
+              "comparable_sessions": 2,
+              "sleep_pair_count": 2,
+              "sleep_summary_text": "可回查 2 场训练的前置主睡眠和实际完成记录。",
+              "pairs": [
+                {
+                  "training_date": "2026-11-18",
+                  "load_kg": 60,
+                  "repetitions": 8,
+                  "original_group": "690e38cb-58a1-5148-9947-b613a7d9f4bc",
+                  "training_storage_row": 1,
+                  "training_revision": 1,
+                  "training_session": 1,
+                  "sleep_minutes": 480,
+                  "sleep_episode": "observed-sleep:06eb319572a23bc4f5cb478d6fc6c0c44521524aea64f0fa141899622f9f3fa3",
+                  "sleep_source": {
+                    "available_at": "2026-11-18T07:05:00+08:00",
+                    "record_ref": "health_sample:1",
+                    "revision_sha256": "be35fb4edd1d575b4e739adea3fcb44f86ea1926cbe0a9ed4bf2952e1162fefa",
+                    "source_record_id": "synthetic-sleep-exporter:sleep-2026-11-18"
+                  },
+                  "expanded_drilldown": {
+                    "original": "",
+                    "source": "",
+                    "summary": "2026/11/18训练 · 60 kg × 8 次 · RIR 2 · 此前主睡眠 480 分钟"
+                  }
+                },
+                {
+                  "training_date": "2026-11-21",
+                  "load_kg": 60,
+                  "repetitions": 10,
+                  "original_group": "b573d972-4bd8-5744-9a9b-d3468dc85e37",
+                  "training_storage_row": 2,
+                  "training_revision": 1,
+                  "training_session": 2,
+                  "sleep_minutes": 500,
+                  "sleep_episode": "observed-sleep:3d7cc6121a6a67da4dbfd7612988c86354d99d7fa769d77811f4bdc31c2bb1a5",
+                  "sleep_source": {
+                    "available_at": "2026-11-21T07:05:00+08:00",
+                    "record_ref": "health_sample:2",
+                    "revision_sha256": "132d11c766e9a3c2ae99934b71a8beafcec568c8f7ade06c1291d96bb28dd885",
+                    "source_record_id": "synthetic-sleep-exporter:sleep-2026-11-21"
+                  },
+                  "expanded_drilldown": {
+                    "original": "",
+                    "source": "",
+                    "summary": "2026/11/21训练 · 60 kg × 10 次 · RIR 2 · 此前主睡眠 500 分钟"
+                  }
+                }
+              ],
+              "comparison_limitations": []
+            },
+            "A": {
+              "instance_id": "a7f90f5d-cf62-55a9-a472-ae473a7ba3b0",
+              "plan_position": 1,
+              "equipment_id": "synthetic-f4-bar",
+              "equipment_text": "杠铃 · 外部总重\n0 / 1 组完成",
+              "card_tracks": [
+                {
+                  "title": "杠铃平板卧推（合计外重 60 kg，原第 1 组） · 节奏 regular",
+                  "text": "可比较的场次不足 · 原第 1 组 · 2 场实际 · 0 场符合比较条件",
+                  "direction": "insufficient",
+                  "readings": [
+                    {
+                      "reading": "60 kg × 8 次",
+                      "ref": "690e38cb-58a1-5148-9947-b613a7d9f4bc",
+                      "revision": 1,
+                      "date": "2026-11-18T18:00:00+08:00",
+                      "eligible": false
+                    },
+                    {
+                      "reading": "60 kg × 10 次",
+                      "ref": "b573d972-4bd8-5744-9a9b-d3468dc85e37",
+                      "revision": 1,
+                      "date": "2026-11-21T18:00:00+08:00",
+                      "eligible": false
+                    }
+                  ],
+                  "equipment_id": "synthetic-equipment-review-bar-b",
+                  "tempo": "regular"
+                }
+              ],
+              "tempo": "regular",
+              "comparable_sessions": 0,
+              "sleep_pair_count": 0,
+              "sleep_summary_text": null,
+              "pairs": [],
+              "comparison_limitations": [
+                "distinct_training_days_insufficient",
+                "review_interrupted_sequence",
+                "review_physical_condition_incompatible"
+              ],
+              "unpaired_original_history": {
+                "ref": "b573d972-4bd8-5744-9a9b-d3468dc85e37",
+                "source_session": 2,
+                "text": "1\n60 kg × 10 次 · RIR 2\n2026/11/21 18:00 · 外部总重\n查看条件差异\n\n此组用于回查实际记录，不作为量化比较。\n\n器械 · 历史 synthetic-equipment-review-bar-b · 本次 synthetic-f4-bar"
+              }
+            }
+          },
+          "subsequent_training_save": null
+        }
+      },
+      "390": {
+        "AB": {
+          "review_id": "3ffb27389cae4c6ac992b6cb40a3c467b647c90f26ba069d07fd2e7357970781",
+          "cutoff": "2026-11-22T14:00:00+00:00",
+          "cutoff_text": "记录截止 · 2026/11/22 22:00",
+          "schema_version": "session-pretraining-review-1.5.0",
+          "plan_order": "AB",
+          "target": {
+            "counts": [
+              1,
+              1,
+              1
+            ],
+            "status": "single_exercise_only",
+            "text": "胸大肌 · 仅有一个可比动作，肌群层面的证据有限 · 1 个计划动作 · 1 个有历史 · 1 个能比较方向",
+            "exercise_direction": "higher",
+            "tracks": [
+              {
+                "title": "杠铃平板卧推（合计外重 60 kg，原第 1 组） · 节奏 regular",
+                "text": "同条件次数上升 · 原第 1 组 · 2 场实际 · 2 场符合比较条件",
+                "direction": "higher",
+                "readings": [
+                  {
+                    "reading": "60 kg × 8 次",
+                    "ref": "690e38cb-58a1-5148-9947-b613a7d9f4bc",
+                    "revision": 1,
+                    "date": "2026-11-18T18:00:00+08:00",
+                    "eligible": true
+                  },
+                  {
+                    "reading": "60 kg × 10 次",
+                    "ref": "b573d972-4bd8-5744-9a9b-d3468dc85e37",
+                    "revision": 1,
+                    "date": "2026-11-21T18:00:00+08:00",
+                    "eligible": true
+                  }
+                ],
+                "equipment_id": "synthetic-equipment-review-bar-b",
+                "tempo": "regular"
+              }
+            ]
+          },
+          "cards": {
+            "A": {
+              "instance_id": "56f8bf3f-81e0-5410-bb9a-6b96b1468988",
+              "plan_position": 0,
+              "equipment_id": "synthetic-f4-bar",
+              "equipment_text": "杠铃 · 外部总重\n0 / 1 组完成",
+              "card_tracks": [
+                {
+                  "title": "杠铃平板卧推（合计外重 60 kg，原第 1 组） · 节奏 regular",
+                  "text": "可比较的场次不足 · 原第 1 组 · 2 场实际 · 0 场符合比较条件",
+                  "direction": "insufficient",
+                  "readings": [
+                    {
+                      "reading": "60 kg × 8 次",
+                      "ref": "690e38cb-58a1-5148-9947-b613a7d9f4bc",
+                      "revision": 1,
+                      "date": "2026-11-18T18:00:00+08:00",
+                      "eligible": false
+                    },
+                    {
+                      "reading": "60 kg × 10 次",
+                      "ref": "b573d972-4bd8-5744-9a9b-d3468dc85e37",
+                      "revision": 1,
+                      "date": "2026-11-21T18:00:00+08:00",
+                      "eligible": false
+                    }
+                  ],
+                  "equipment_id": "synthetic-equipment-review-bar-b",
+                  "tempo": "regular"
+                }
+              ],
+              "tempo": "regular",
+              "comparable_sessions": 0,
+              "sleep_pair_count": 0,
+              "sleep_summary_text": null,
+              "pairs": [],
+              "comparison_limitations": [
+                "distinct_training_days_insufficient",
+                "review_interrupted_sequence",
+                "review_physical_condition_incompatible"
+              ],
+              "unpaired_original_history": {
+                "ref": "b573d972-4bd8-5744-9a9b-d3468dc85e37",
+                "source_session": 2,
+                "text": "1\n60 kg × 10 次 · RIR 2\n2026/11/21 18:00 · 外部总重\n查看条件差异\n\n此组用于回查实际记录，不作为量化比较。\n\n器械 · 历史 synthetic-equipment-review-bar-b · 本次 synthetic-f4-bar"
+              }
+            },
+            "B": {
+              "instance_id": "02b0e1ee-5d92-59c9-9f91-96926827d927",
+              "plan_position": 1,
+              "equipment_id": "synthetic-equipment-review-bar-b",
+              "equipment_text": "杠铃 · 外部总重\n0 / 1 组完成",
+              "card_tracks": [
+                {
+                  "title": "杠铃平板卧推（合计外重 60 kg，原第 1 组） · 节奏 regular",
+                  "text": "同条件次数上升 · 原第 1 组 · 2 场实际 · 2 场符合比较条件",
+                  "direction": "higher",
+                  "readings": [
+                    {
+                      "reading": "60 kg × 8 次",
+                      "ref": "690e38cb-58a1-5148-9947-b613a7d9f4bc",
+                      "revision": 1,
+                      "date": "2026-11-18T18:00:00+08:00",
+                      "eligible": true
+                    },
+                    {
+                      "reading": "60 kg × 10 次",
+                      "ref": "b573d972-4bd8-5744-9a9b-d3468dc85e37",
+                      "revision": 1,
+                      "date": "2026-11-21T18:00:00+08:00",
+                      "eligible": true
+                    }
+                  ],
+                  "equipment_id": "synthetic-equipment-review-bar-b",
+                  "tempo": "regular"
+                }
+              ],
+              "tempo": "regular",
+              "comparable_sessions": 2,
+              "sleep_pair_count": 2,
+              "sleep_summary_text": "可回查 2 场训练的前置主睡眠和实际完成记录。",
+              "pairs": [
+                {
+                  "training_date": "2026-11-18",
+                  "load_kg": 60,
+                  "repetitions": 8,
+                  "original_group": "690e38cb-58a1-5148-9947-b613a7d9f4bc",
+                  "training_storage_row": 1,
+                  "training_revision": 1,
+                  "training_session": 1,
+                  "sleep_minutes": 480,
+                  "sleep_episode": "observed-sleep:06eb319572a23bc4f5cb478d6fc6c0c44521524aea64f0fa141899622f9f3fa3",
+                  "sleep_source": {
+                    "available_at": "2026-11-18T07:05:00+08:00",
+                    "record_ref": "health_sample:1",
+                    "revision_sha256": "be35fb4edd1d575b4e739adea3fcb44f86ea1926cbe0a9ed4bf2952e1162fefa",
+                    "source_record_id": "synthetic-sleep-exporter:sleep-2026-11-18"
+                  },
+                  "expanded_drilldown": {
+                    "original": "",
+                    "source": "",
+                    "summary": "2026/11/18训练 · 60 kg × 8 次 · RIR 2 · 此前主睡眠 480 分钟"
+                  }
+                },
+                {
+                  "training_date": "2026-11-21",
+                  "load_kg": 60,
+                  "repetitions": 10,
+                  "original_group": "b573d972-4bd8-5744-9a9b-d3468dc85e37",
+                  "training_storage_row": 2,
+                  "training_revision": 1,
+                  "training_session": 2,
+                  "sleep_minutes": 500,
+                  "sleep_episode": "observed-sleep:3d7cc6121a6a67da4dbfd7612988c86354d99d7fa769d77811f4bdc31c2bb1a5",
+                  "sleep_source": {
+                    "available_at": "2026-11-21T07:05:00+08:00",
+                    "record_ref": "health_sample:2",
+                    "revision_sha256": "132d11c766e9a3c2ae99934b71a8beafcec568c8f7ade06c1291d96bb28dd885",
+                    "source_record_id": "synthetic-sleep-exporter:sleep-2026-11-21"
+                  },
+                  "expanded_drilldown": {
+                    "original": "",
+                    "source": "",
+                    "summary": "2026/11/21训练 · 60 kg × 10 次 · RIR 2 · 此前主睡眠 500 分钟"
+                  }
+                }
+              ],
+              "comparison_limitations": []
+            }
+          },
+          "subsequent_training_save": null
+        },
+        "BA": {
+          "review_id": "e13f507c97102f95bc0fd9ec0bef9f2c5e54325919fb716b3fbd53b608206925",
+          "cutoff": "2026-11-22T14:00:00+00:00",
+          "cutoff_text": "记录截止 · 2026/11/22 22:00",
+          "schema_version": "session-pretraining-review-1.5.0",
+          "plan_order": "BA",
+          "target": {
+            "counts": [
+              1,
+              1,
+              1
+            ],
+            "status": "single_exercise_only",
+            "text": "胸大肌 · 仅有一个可比动作，肌群层面的证据有限 · 1 个计划动作 · 1 个有历史 · 1 个能比较方向",
+            "exercise_direction": "higher",
+            "tracks": [
+              {
+                "title": "杠铃平板卧推（合计外重 60 kg，原第 1 组） · 节奏 regular",
+                "text": "同条件次数上升 · 原第 1 组 · 2 场实际 · 2 场符合比较条件",
+                "direction": "higher",
+                "readings": [
+                  {
+                    "reading": "60 kg × 8 次",
+                    "ref": "690e38cb-58a1-5148-9947-b613a7d9f4bc",
+                    "revision": 1,
+                    "date": "2026-11-18T18:00:00+08:00",
+                    "eligible": true
+                  },
+                  {
+                    "reading": "60 kg × 10 次",
+                    "ref": "b573d972-4bd8-5744-9a9b-d3468dc85e37",
+                    "revision": 1,
+                    "date": "2026-11-21T18:00:00+08:00",
+                    "eligible": true
+                  }
+                ],
+                "equipment_id": "synthetic-equipment-review-bar-b",
+                "tempo": "regular"
+              }
+            ]
+          },
+          "cards": {
+            "B": {
+              "instance_id": "a62328cc-4b11-5cc4-b014-a61aa4f405d6",
+              "plan_position": 0,
+              "equipment_id": "synthetic-equipment-review-bar-b",
+              "equipment_text": "杠铃 · 外部总重\n0 / 1 组完成",
+              "card_tracks": [
+                {
+                  "title": "杠铃平板卧推（合计外重 60 kg，原第 1 组） · 节奏 regular",
+                  "text": "同条件次数上升 · 原第 1 组 · 2 场实际 · 2 场符合比较条件",
+                  "direction": "higher",
+                  "readings": [
+                    {
+                      "reading": "60 kg × 8 次",
+                      "ref": "690e38cb-58a1-5148-9947-b613a7d9f4bc",
+                      "revision": 1,
+                      "date": "2026-11-18T18:00:00+08:00",
+                      "eligible": true
+                    },
+                    {
+                      "reading": "60 kg × 10 次",
+                      "ref": "b573d972-4bd8-5744-9a9b-d3468dc85e37",
+                      "revision": 1,
+                      "date": "2026-11-21T18:00:00+08:00",
+                      "eligible": true
+                    }
+                  ],
+                  "equipment_id": "synthetic-equipment-review-bar-b",
+                  "tempo": "regular"
+                }
+              ],
+              "tempo": "regular",
+              "comparable_sessions": 2,
+              "sleep_pair_count": 2,
+              "sleep_summary_text": "可回查 2 场训练的前置主睡眠和实际完成记录。",
+              "pairs": [
+                {
+                  "training_date": "2026-11-18",
+                  "load_kg": 60,
+                  "repetitions": 8,
+                  "original_group": "690e38cb-58a1-5148-9947-b613a7d9f4bc",
+                  "training_storage_row": 1,
+                  "training_revision": 1,
+                  "training_session": 1,
+                  "sleep_minutes": 480,
+                  "sleep_episode": "observed-sleep:06eb319572a23bc4f5cb478d6fc6c0c44521524aea64f0fa141899622f9f3fa3",
+                  "sleep_source": {
+                    "available_at": "2026-11-18T07:05:00+08:00",
+                    "record_ref": "health_sample:1",
+                    "revision_sha256": "be35fb4edd1d575b4e739adea3fcb44f86ea1926cbe0a9ed4bf2952e1162fefa",
+                    "source_record_id": "synthetic-sleep-exporter:sleep-2026-11-18"
+                  },
+                  "expanded_drilldown": {
+                    "original": "",
+                    "source": "",
+                    "summary": "2026/11/18训练 · 60 kg × 8 次 · RIR 2 · 此前主睡眠 480 分钟"
+                  }
+                },
+                {
+                  "training_date": "2026-11-21",
+                  "load_kg": 60,
+                  "repetitions": 10,
+                  "original_group": "b573d972-4bd8-5744-9a9b-d3468dc85e37",
+                  "training_storage_row": 2,
+                  "training_revision": 1,
+                  "training_session": 2,
+                  "sleep_minutes": 500,
+                  "sleep_episode": "observed-sleep:3d7cc6121a6a67da4dbfd7612988c86354d99d7fa769d77811f4bdc31c2bb1a5",
+                  "sleep_source": {
+                    "available_at": "2026-11-21T07:05:00+08:00",
+                    "record_ref": "health_sample:2",
+                    "revision_sha256": "132d11c766e9a3c2ae99934b71a8beafcec568c8f7ade06c1291d96bb28dd885",
+                    "source_record_id": "synthetic-sleep-exporter:sleep-2026-11-21"
+                  },
+                  "expanded_drilldown": {
+                    "original": "",
+                    "source": "",
+                    "summary": "2026/11/21训练 · 60 kg × 10 次 · RIR 2 · 此前主睡眠 500 分钟"
+                  }
+                }
+              ],
+              "comparison_limitations": []
+            },
+            "A": {
+              "instance_id": "ee3479c5-ce10-5ca0-93c2-06e4872557b3",
+              "plan_position": 1,
+              "equipment_id": "synthetic-f4-bar",
+              "equipment_text": "杠铃 · 外部总重\n0 / 1 组完成",
+              "card_tracks": [
+                {
+                  "title": "杠铃平板卧推（合计外重 60 kg，原第 1 组） · 节奏 regular",
+                  "text": "可比较的场次不足 · 原第 1 组 · 2 场实际 · 0 场符合比较条件",
+                  "direction": "insufficient",
+                  "readings": [
+                    {
+                      "reading": "60 kg × 8 次",
+                      "ref": "690e38cb-58a1-5148-9947-b613a7d9f4bc",
+                      "revision": 1,
+                      "date": "2026-11-18T18:00:00+08:00",
+                      "eligible": false
+                    },
+                    {
+                      "reading": "60 kg × 10 次",
+                      "ref": "b573d972-4bd8-5744-9a9b-d3468dc85e37",
+                      "revision": 1,
+                      "date": "2026-11-21T18:00:00+08:00",
+                      "eligible": false
+                    }
+                  ],
+                  "equipment_id": "synthetic-equipment-review-bar-b",
+                  "tempo": "regular"
+                }
+              ],
+              "tempo": "regular",
+              "comparable_sessions": 0,
+              "sleep_pair_count": 0,
+              "sleep_summary_text": null,
+              "pairs": [],
+              "comparison_limitations": [
+                "distinct_training_days_insufficient",
+                "review_interrupted_sequence",
+                "review_physical_condition_incompatible"
+              ],
+              "unpaired_original_history": {
+                "ref": "b573d972-4bd8-5744-9a9b-d3468dc85e37",
+                "source_session": 2,
+                "text": "1\n60 kg × 10 次 · RIR 2\n2026/11/21 18:00 · 外部总重\n查看条件差异\n\n此组用于回查实际记录，不作为量化比较。\n\n器械 · 历史 synthetic-equipment-review-bar-b · 本次 synthetic-f4-bar"
+              }
+            }
+          },
+          "subsequent_training_save": null
+        }
+      }
+    },
+    "both": {
+      "1440": {
+        "AB": {
+          "review_id": "0f4bbec50ab1b09fc025776a48e9fd2e92bb6cd9f080a013d02648ed57fd95b4",
+          "cutoff": "2026-11-22T14:00:00+00:00",
+          "cutoff_text": "记录截止 · 2026/11/22 22:00",
+          "schema_version": "session-pretraining-review-1.5.0",
+          "plan_order": "AB",
+          "target": {
+            "counts": [
+              1,
+              1,
+              1
+            ],
+            "status": "single_exercise_only",
+            "text": "胸大肌 · 仅有一个可比动作，肌群层面的证据有限 · 1 个计划动作 · 1 个有历史 · 1 个能比较方向",
+            "exercise_direction": "mixed",
+            "tracks": [
+              {
+                "title": "杠铃平板卧推（合计外重 60 kg，原第 1 组） · 节奏 regular",
+                "text": "同条件次数上升 · 原第 1 组 · 2 场实际 · 2 场符合比较条件",
+                "direction": "higher",
+                "readings": [
+                  {
+                    "reading": "60 kg × 8 次",
+                    "ref": "c3680324-8d1d-5703-8be8-acfa4a71dcec",
+                    "revision": 1,
+                    "date": "2026-11-17T18:00:00+08:00",
+                    "eligible": true
+                  },
+                  {
+                    "reading": "60 kg × 10 次",
+                    "ref": "7f808f42-fc81-5a77-8f12-936a6ac75c92",
+                    "revision": 1,
+                    "date": "2026-11-20T18:00:00+08:00",
+                    "eligible": true
+                  }
+                ],
+                "equipment_id": "synthetic-f4-bar",
+                "tempo": "regular"
+              },
+              {
+                "title": "杠铃平板卧推（合计外重 60 kg，原第 1 组） · 节奏 regular",
+                "text": "同条件次数下降 · 原第 1 组 · 2 场实际 · 2 场符合比较条件",
+                "direction": "lower",
+                "readings": [
+                  {
+                    "reading": "60 kg × 12 次",
+                    "ref": "787baf8d-26d9-5ddb-984d-361360cf7afc",
+                    "revision": 1,
+                    "date": "2026-11-18T18:00:00+08:00",
+                    "eligible": true
+                  },
+                  {
+                    "reading": "60 kg × 9 次",
+                    "ref": "ffbbe07f-3624-5c5f-b283-e45ad8ca3e70",
+                    "revision": 1,
+                    "date": "2026-11-21T18:00:00+08:00",
+                    "eligible": true
+                  }
+                ],
+                "equipment_id": "synthetic-equipment-review-bar-b",
+                "tempo": "regular"
+              }
+            ]
+          },
+          "cards": {
+            "A": {
+              "instance_id": "526e09d0-ca28-5eb9-8b98-833b15c2b9d2",
+              "plan_position": 0,
+              "equipment_id": "synthetic-f4-bar",
+              "equipment_text": "杠铃 · 外部总重\n0 / 1 组完成",
+              "card_tracks": [
+                {
+                  "title": "杠铃平板卧推（合计外重 60 kg，原第 1 组） · 节奏 regular",
+                  "text": "同条件次数上升 · 原第 1 组 · 2 场实际 · 2 场符合比较条件",
+                  "direction": "higher",
+                  "readings": [
+                    {
+                      "reading": "60 kg × 8 次",
+                      "ref": "c3680324-8d1d-5703-8be8-acfa4a71dcec",
+                      "revision": 1,
+                      "date": "2026-11-17T18:00:00+08:00",
+                      "eligible": true
+                    },
+                    {
+                      "reading": "60 kg × 10 次",
+                      "ref": "7f808f42-fc81-5a77-8f12-936a6ac75c92",
+                      "revision": 1,
+                      "date": "2026-11-20T18:00:00+08:00",
+                      "eligible": true
+                    }
+                  ],
+                  "equipment_id": "synthetic-f4-bar",
+                  "tempo": "regular"
+                },
+                {
+                  "title": "杠铃平板卧推（合计外重 60 kg，原第 1 组） · 节奏 regular",
+                  "text": "可比较的场次不足 · 原第 1 组 · 2 场实际 · 0 场符合比较条件",
+                  "direction": "insufficient",
+                  "readings": [
+                    {
+                      "reading": "60 kg × 12 次",
+                      "ref": "787baf8d-26d9-5ddb-984d-361360cf7afc",
+                      "revision": 1,
+                      "date": "2026-11-18T18:00:00+08:00",
+                      "eligible": false
+                    },
+                    {
+                      "reading": "60 kg × 9 次",
+                      "ref": "ffbbe07f-3624-5c5f-b283-e45ad8ca3e70",
+                      "revision": 1,
+                      "date": "2026-11-21T18:00:00+08:00",
+                      "eligible": false
+                    }
+                  ],
+                  "equipment_id": "synthetic-equipment-review-bar-b",
+                  "tempo": "regular"
+                }
+              ],
+              "tempo": "regular",
+              "comparable_sessions": 2,
+              "sleep_pair_count": 2,
+              "sleep_summary_text": "可回查 2 场训练的前置主睡眠和实际完成记录。",
+              "pairs": [
+                {
+                  "training_date": "2026-11-17",
+                  "load_kg": 60,
+                  "repetitions": 8,
+                  "original_group": "c3680324-8d1d-5703-8be8-acfa4a71dcec",
+                  "training_storage_row": 1,
+                  "training_revision": 1,
+                  "training_session": 1,
+                  "sleep_minutes": 450,
+                  "sleep_episode": "observed-sleep:4c82c2f3f8b3b547e4ebfbe707f90ba95237f9f9abb8da3911d6a190402ef555",
+                  "sleep_source": {
+                    "available_at": "2026-11-17T07:05:00+08:00",
+                    "record_ref": "health_sample:1",
+                    "revision_sha256": "ecdb15b3ad1224c6dad53e55c1c7db0099e7b7632aca352b6abd8dd02add8a77",
+                    "source_record_id": "synthetic-sleep-exporter:sleep-2026-11-17"
+                  },
+                  "expanded_drilldown": {
+                    "original": "",
+                    "source": "",
+                    "summary": "2026/11/17训练 · 60 kg × 8 次 · RIR 2 · 此前主睡眠 450 分钟"
+                  }
+                },
+                {
+                  "training_date": "2026-11-20",
+                  "load_kg": 60,
+                  "repetitions": 10,
+                  "original_group": "7f808f42-fc81-5a77-8f12-936a6ac75c92",
+                  "training_storage_row": 2,
+                  "training_revision": 1,
+                  "training_session": 2,
+                  "sleep_minutes": 450,
+                  "sleep_episode": "observed-sleep:e381bf113d5b1e343a834bf4d4a81f347c7e7718e20927e943d03bff5a7ffaf5",
+                  "sleep_source": {
+                    "available_at": "2026-11-20T07:05:00+08:00",
+                    "record_ref": "health_sample:2",
+                    "revision_sha256": "701ae5bac581f6ff0ccc24c5515bca0aaf464ed48c000c40dd0c6f1b74f15d57",
+                    "source_record_id": "synthetic-sleep-exporter:sleep-2026-11-20"
+                  },
+                  "expanded_drilldown": {
+                    "original": "",
+                    "source": "",
+                    "summary": "2026/11/20训练 · 60 kg × 10 次 · RIR 2 · 此前主睡眠 450 分钟"
+                  }
+                }
+              ],
+              "comparison_limitations": [
+                "distinct_training_days_insufficient",
+                "review_interrupted_sequence",
+                "review_physical_condition_incompatible"
+              ]
+            },
+            "B": {
+              "instance_id": "256deeca-eea8-5bfd-9424-bce9c63dbf87",
+              "plan_position": 1,
+              "equipment_id": "synthetic-equipment-review-bar-b",
+              "equipment_text": "杠铃 · 外部总重\n0 / 1 组完成",
+              "card_tracks": [
+                {
+                  "title": "杠铃平板卧推（合计外重 60 kg，原第 1 组） · 节奏 regular",
+                  "text": "可比较的场次不足 · 原第 1 组 · 2 场实际 · 0 场符合比较条件",
+                  "direction": "insufficient",
+                  "readings": [
+                    {
+                      "reading": "60 kg × 8 次",
+                      "ref": "c3680324-8d1d-5703-8be8-acfa4a71dcec",
+                      "revision": 1,
+                      "date": "2026-11-17T18:00:00+08:00",
+                      "eligible": false
+                    },
+                    {
+                      "reading": "60 kg × 10 次",
+                      "ref": "7f808f42-fc81-5a77-8f12-936a6ac75c92",
+                      "revision": 1,
+                      "date": "2026-11-20T18:00:00+08:00",
+                      "eligible": false
+                    }
+                  ],
+                  "equipment_id": "synthetic-f4-bar",
+                  "tempo": "regular"
+                },
+                {
+                  "title": "杠铃平板卧推（合计外重 60 kg，原第 1 组） · 节奏 regular",
+                  "text": "同条件次数下降 · 原第 1 组 · 2 场实际 · 2 场符合比较条件",
+                  "direction": "lower",
+                  "readings": [
+                    {
+                      "reading": "60 kg × 12 次",
+                      "ref": "787baf8d-26d9-5ddb-984d-361360cf7afc",
+                      "revision": 1,
+                      "date": "2026-11-18T18:00:00+08:00",
+                      "eligible": true
+                    },
+                    {
+                      "reading": "60 kg × 9 次",
+                      "ref": "ffbbe07f-3624-5c5f-b283-e45ad8ca3e70",
+                      "revision": 1,
+                      "date": "2026-11-21T18:00:00+08:00",
+                      "eligible": true
+                    }
+                  ],
+                  "equipment_id": "synthetic-equipment-review-bar-b",
+                  "tempo": "regular"
+                }
+              ],
+              "tempo": "regular",
+              "comparable_sessions": 2,
+              "sleep_pair_count": 2,
+              "sleep_summary_text": "可回查 2 场训练的前置主睡眠和实际完成记录。",
+              "pairs": [
+                {
+                  "training_date": "2026-11-18",
+                  "load_kg": 60,
+                  "repetitions": 12,
+                  "original_group": "787baf8d-26d9-5ddb-984d-361360cf7afc",
+                  "training_storage_row": 3,
+                  "training_revision": 1,
+                  "training_session": 3,
+                  "sleep_minutes": 480,
+                  "sleep_episode": "observed-sleep:85371e9a54515883f84da14274a48db3d161607d733dbf4a7bebba090cc44c0f",
+                  "sleep_source": {
+                    "available_at": "2026-11-18T07:05:00+08:00",
+                    "record_ref": "health_sample:3",
+                    "revision_sha256": "6f02dab8b45d35d03e2dc7de2e01be7d25108815f94b70a220850e6300399d34",
+                    "source_record_id": "synthetic-sleep-exporter:sleep-2026-11-18"
+                  },
+                  "expanded_drilldown": {
+                    "original": "",
+                    "source": "",
+                    "summary": "2026/11/18训练 · 60 kg × 12 次 · RIR 2 · 此前主睡眠 480 分钟"
+                  }
+                },
+                {
+                  "training_date": "2026-11-21",
+                  "load_kg": 60,
+                  "repetitions": 9,
+                  "original_group": "ffbbe07f-3624-5c5f-b283-e45ad8ca3e70",
+                  "training_storage_row": 4,
+                  "training_revision": 1,
+                  "training_session": 4,
+                  "sleep_minutes": 500,
+                  "sleep_episode": "observed-sleep:e709f2f487a62dbb4b304953f9d65c976c6956c48d972e4db1b69f7a7e5e3148",
+                  "sleep_source": {
+                    "available_at": "2026-11-21T07:05:00+08:00",
+                    "record_ref": "health_sample:4",
+                    "revision_sha256": "d9b14a402793c97ff4363c2d458dc56df0a2687e5a157ea5ebf07bf32395b12e",
+                    "source_record_id": "synthetic-sleep-exporter:sleep-2026-11-21"
+                  },
+                  "expanded_drilldown": {
+                    "original": "",
+                    "source": "",
+                    "summary": "2026/11/21训练 · 60 kg × 9 次 · RIR 2 · 此前主睡眠 500 分钟"
+                  }
+                }
+              ],
+              "comparison_limitations": [
+                "distinct_training_days_insufficient",
+                "review_interrupted_sequence",
+                "review_physical_condition_incompatible"
+              ]
+            }
+          },
+          "subsequent_training_save": null
+        },
+        "BA": {
+          "review_id": "8e314c9214a28aa0fef331b390d3761eb8517fbf72e941e81b73d8e6915571e4",
+          "cutoff": "2026-11-22T14:00:00+00:00",
+          "cutoff_text": "记录截止 · 2026/11/22 22:00",
+          "schema_version": "session-pretraining-review-1.5.0",
+          "plan_order": "BA",
+          "target": {
+            "counts": [
+              1,
+              1,
+              1
+            ],
+            "status": "single_exercise_only",
+            "text": "胸大肌 · 仅有一个可比动作，肌群层面的证据有限 · 1 个计划动作 · 1 个有历史 · 1 个能比较方向",
+            "exercise_direction": "mixed",
+            "tracks": [
+              {
+                "title": "杠铃平板卧推（合计外重 60 kg，原第 1 组） · 节奏 regular",
+                "text": "同条件次数上升 · 原第 1 组 · 2 场实际 · 2 场符合比较条件",
+                "direction": "higher",
+                "readings": [
+                  {
+                    "reading": "60 kg × 8 次",
+                    "ref": "c3680324-8d1d-5703-8be8-acfa4a71dcec",
+                    "revision": 1,
+                    "date": "2026-11-17T18:00:00+08:00",
+                    "eligible": true
+                  },
+                  {
+                    "reading": "60 kg × 10 次",
+                    "ref": "7f808f42-fc81-5a77-8f12-936a6ac75c92",
+                    "revision": 1,
+                    "date": "2026-11-20T18:00:00+08:00",
+                    "eligible": true
+                  }
+                ],
+                "equipment_id": "synthetic-f4-bar",
+                "tempo": "regular"
+              },
+              {
+                "title": "杠铃平板卧推（合计外重 60 kg，原第 1 组） · 节奏 regular",
+                "text": "同条件次数下降 · 原第 1 组 · 2 场实际 · 2 场符合比较条件",
+                "direction": "lower",
+                "readings": [
+                  {
+                    "reading": "60 kg × 12 次",
+                    "ref": "787baf8d-26d9-5ddb-984d-361360cf7afc",
+                    "revision": 1,
+                    "date": "2026-11-18T18:00:00+08:00",
+                    "eligible": true
+                  },
+                  {
+                    "reading": "60 kg × 9 次",
+                    "ref": "ffbbe07f-3624-5c5f-b283-e45ad8ca3e70",
+                    "revision": 1,
+                    "date": "2026-11-21T18:00:00+08:00",
+                    "eligible": true
+                  }
+                ],
+                "equipment_id": "synthetic-equipment-review-bar-b",
+                "tempo": "regular"
+              }
+            ]
+          },
+          "cards": {
+            "B": {
+              "instance_id": "cab3f055-61b9-5da6-a969-80dc156860a2",
+              "plan_position": 0,
+              "equipment_id": "synthetic-equipment-review-bar-b",
+              "equipment_text": "杠铃 · 外部总重\n0 / 1 组完成",
+              "card_tracks": [
+                {
+                  "title": "杠铃平板卧推（合计外重 60 kg，原第 1 组） · 节奏 regular",
+                  "text": "可比较的场次不足 · 原第 1 组 · 2 场实际 · 0 场符合比较条件",
+                  "direction": "insufficient",
+                  "readings": [
+                    {
+                      "reading": "60 kg × 8 次",
+                      "ref": "c3680324-8d1d-5703-8be8-acfa4a71dcec",
+                      "revision": 1,
+                      "date": "2026-11-17T18:00:00+08:00",
+                      "eligible": false
+                    },
+                    {
+                      "reading": "60 kg × 10 次",
+                      "ref": "7f808f42-fc81-5a77-8f12-936a6ac75c92",
+                      "revision": 1,
+                      "date": "2026-11-20T18:00:00+08:00",
+                      "eligible": false
+                    }
+                  ],
+                  "equipment_id": "synthetic-f4-bar",
+                  "tempo": "regular"
+                },
+                {
+                  "title": "杠铃平板卧推（合计外重 60 kg，原第 1 组） · 节奏 regular",
+                  "text": "同条件次数下降 · 原第 1 组 · 2 场实际 · 2 场符合比较条件",
+                  "direction": "lower",
+                  "readings": [
+                    {
+                      "reading": "60 kg × 12 次",
+                      "ref": "787baf8d-26d9-5ddb-984d-361360cf7afc",
+                      "revision": 1,
+                      "date": "2026-11-18T18:00:00+08:00",
+                      "eligible": true
+                    },
+                    {
+                      "reading": "60 kg × 9 次",
+                      "ref": "ffbbe07f-3624-5c5f-b283-e45ad8ca3e70",
+                      "revision": 1,
+                      "date": "2026-11-21T18:00:00+08:00",
+                      "eligible": true
+                    }
+                  ],
+                  "equipment_id": "synthetic-equipment-review-bar-b",
+                  "tempo": "regular"
+                }
+              ],
+              "tempo": "regular",
+              "comparable_sessions": 2,
+              "sleep_pair_count": 2,
+              "sleep_summary_text": "可回查 2 场训练的前置主睡眠和实际完成记录。",
+              "pairs": [
+                {
+                  "training_date": "2026-11-18",
+                  "load_kg": 60,
+                  "repetitions": 12,
+                  "original_group": "787baf8d-26d9-5ddb-984d-361360cf7afc",
+                  "training_storage_row": 3,
+                  "training_revision": 1,
+                  "training_session": 3,
+                  "sleep_minutes": 480,
+                  "sleep_episode": "observed-sleep:85371e9a54515883f84da14274a48db3d161607d733dbf4a7bebba090cc44c0f",
+                  "sleep_source": {
+                    "available_at": "2026-11-18T07:05:00+08:00",
+                    "record_ref": "health_sample:3",
+                    "revision_sha256": "6f02dab8b45d35d03e2dc7de2e01be7d25108815f94b70a220850e6300399d34",
+                    "source_record_id": "synthetic-sleep-exporter:sleep-2026-11-18"
+                  },
+                  "expanded_drilldown": {
+                    "original": "",
+                    "source": "",
+                    "summary": "2026/11/18训练 · 60 kg × 12 次 · RIR 2 · 此前主睡眠 480 分钟"
+                  }
+                },
+                {
+                  "training_date": "2026-11-21",
+                  "load_kg": 60,
+                  "repetitions": 9,
+                  "original_group": "ffbbe07f-3624-5c5f-b283-e45ad8ca3e70",
+                  "training_storage_row": 4,
+                  "training_revision": 1,
+                  "training_session": 4,
+                  "sleep_minutes": 500,
+                  "sleep_episode": "observed-sleep:e709f2f487a62dbb4b304953f9d65c976c6956c48d972e4db1b69f7a7e5e3148",
+                  "sleep_source": {
+                    "available_at": "2026-11-21T07:05:00+08:00",
+                    "record_ref": "health_sample:4",
+                    "revision_sha256": "d9b14a402793c97ff4363c2d458dc56df0a2687e5a157ea5ebf07bf32395b12e",
+                    "source_record_id": "synthetic-sleep-exporter:sleep-2026-11-21"
+                  },
+                  "expanded_drilldown": {
+                    "original": "",
+                    "source": "",
+                    "summary": "2026/11/21训练 · 60 kg × 9 次 · RIR 2 · 此前主睡眠 500 分钟"
+                  }
+                }
+              ],
+              "comparison_limitations": [
+                "distinct_training_days_insufficient",
+                "review_interrupted_sequence",
+                "review_physical_condition_incompatible"
+              ]
+            },
+            "A": {
+              "instance_id": "c58716fe-73f4-55d0-8a7a-232ea519e966",
+              "plan_position": 1,
+              "equipment_id": "synthetic-f4-bar",
+              "equipment_text": "杠铃 · 外部总重\n0 / 1 组完成",
+              "card_tracks": [
+                {
+                  "title": "杠铃平板卧推（合计外重 60 kg，原第 1 组） · 节奏 regular",
+                  "text": "同条件次数上升 · 原第 1 组 · 2 场实际 · 2 场符合比较条件",
+                  "direction": "higher",
+                  "readings": [
+                    {
+                      "reading": "60 kg × 8 次",
+                      "ref": "c3680324-8d1d-5703-8be8-acfa4a71dcec",
+                      "revision": 1,
+                      "date": "2026-11-17T18:00:00+08:00",
+                      "eligible": true
+                    },
+                    {
+                      "reading": "60 kg × 10 次",
+                      "ref": "7f808f42-fc81-5a77-8f12-936a6ac75c92",
+                      "revision": 1,
+                      "date": "2026-11-20T18:00:00+08:00",
+                      "eligible": true
+                    }
+                  ],
+                  "equipment_id": "synthetic-f4-bar",
+                  "tempo": "regular"
+                },
+                {
+                  "title": "杠铃平板卧推（合计外重 60 kg，原第 1 组） · 节奏 regular",
+                  "text": "可比较的场次不足 · 原第 1 组 · 2 场实际 · 0 场符合比较条件",
+                  "direction": "insufficient",
+                  "readings": [
+                    {
+                      "reading": "60 kg × 12 次",
+                      "ref": "787baf8d-26d9-5ddb-984d-361360cf7afc",
+                      "revision": 1,
+                      "date": "2026-11-18T18:00:00+08:00",
+                      "eligible": false
+                    },
+                    {
+                      "reading": "60 kg × 9 次",
+                      "ref": "ffbbe07f-3624-5c5f-b283-e45ad8ca3e70",
+                      "revision": 1,
+                      "date": "2026-11-21T18:00:00+08:00",
+                      "eligible": false
+                    }
+                  ],
+                  "equipment_id": "synthetic-equipment-review-bar-b",
+                  "tempo": "regular"
+                }
+              ],
+              "tempo": "regular",
+              "comparable_sessions": 2,
+              "sleep_pair_count": 2,
+              "sleep_summary_text": "可回查 2 场训练的前置主睡眠和实际完成记录。",
+              "pairs": [
+                {
+                  "training_date": "2026-11-17",
+                  "load_kg": 60,
+                  "repetitions": 8,
+                  "original_group": "c3680324-8d1d-5703-8be8-acfa4a71dcec",
+                  "training_storage_row": 1,
+                  "training_revision": 1,
+                  "training_session": 1,
+                  "sleep_minutes": 450,
+                  "sleep_episode": "observed-sleep:4c82c2f3f8b3b547e4ebfbe707f90ba95237f9f9abb8da3911d6a190402ef555",
+                  "sleep_source": {
+                    "available_at": "2026-11-17T07:05:00+08:00",
+                    "record_ref": "health_sample:1",
+                    "revision_sha256": "ecdb15b3ad1224c6dad53e55c1c7db0099e7b7632aca352b6abd8dd02add8a77",
+                    "source_record_id": "synthetic-sleep-exporter:sleep-2026-11-17"
+                  },
+                  "expanded_drilldown": {
+                    "original": "",
+                    "source": "",
+                    "summary": "2026/11/17训练 · 60 kg × 8 次 · RIR 2 · 此前主睡眠 450 分钟"
+                  }
+                },
+                {
+                  "training_date": "2026-11-20",
+                  "load_kg": 60,
+                  "repetitions": 10,
+                  "original_group": "7f808f42-fc81-5a77-8f12-936a6ac75c92",
+                  "training_storage_row": 2,
+                  "training_revision": 1,
+                  "training_session": 2,
+                  "sleep_minutes": 450,
+                  "sleep_episode": "observed-sleep:e381bf113d5b1e343a834bf4d4a81f347c7e7718e20927e943d03bff5a7ffaf5",
+                  "sleep_source": {
+                    "available_at": "2026-11-20T07:05:00+08:00",
+                    "record_ref": "health_sample:2",
+                    "revision_sha256": "701ae5bac581f6ff0ccc24c5515bca0aaf464ed48c000c40dd0c6f1b74f15d57",
+                    "source_record_id": "synthetic-sleep-exporter:sleep-2026-11-20"
+                  },
+                  "expanded_drilldown": {
+                    "original": "",
+                    "source": "",
+                    "summary": "2026/11/20训练 · 60 kg × 10 次 · RIR 2 · 此前主睡眠 450 分钟"
+                  }
+                }
+              ],
+              "comparison_limitations": [
+                "distinct_training_days_insufficient",
+                "review_interrupted_sequence",
+                "review_physical_condition_incompatible"
+              ]
+            }
+          },
+          "subsequent_training_save": null
+        }
+      },
+      "390": {
+        "AB": {
+          "review_id": "ef7489ed0c8d82caa8a26f51557960d35fb3f4130a2dd841da61544b34b48268",
+          "cutoff": "2026-11-22T14:00:00+00:00",
+          "cutoff_text": "记录截止 · 2026/11/22 22:00",
+          "schema_version": "session-pretraining-review-1.5.0",
+          "plan_order": "AB",
+          "target": {
+            "counts": [
+              1,
+              1,
+              1
+            ],
+            "status": "single_exercise_only",
+            "text": "胸大肌 · 仅有一个可比动作，肌群层面的证据有限 · 1 个计划动作 · 1 个有历史 · 1 个能比较方向",
+            "exercise_direction": "mixed",
+            "tracks": [
+              {
+                "title": "杠铃平板卧推（合计外重 60 kg，原第 1 组） · 节奏 regular",
+                "text": "同条件次数上升 · 原第 1 组 · 2 场实际 · 2 场符合比较条件",
+                "direction": "higher",
+                "readings": [
+                  {
+                    "reading": "60 kg × 8 次",
+                    "ref": "c3680324-8d1d-5703-8be8-acfa4a71dcec",
+                    "revision": 1,
+                    "date": "2026-11-17T18:00:00+08:00",
+                    "eligible": true
+                  },
+                  {
+                    "reading": "60 kg × 10 次",
+                    "ref": "7f808f42-fc81-5a77-8f12-936a6ac75c92",
+                    "revision": 1,
+                    "date": "2026-11-20T18:00:00+08:00",
+                    "eligible": true
+                  }
+                ],
+                "equipment_id": "synthetic-f4-bar",
+                "tempo": "regular"
+              },
+              {
+                "title": "杠铃平板卧推（合计外重 60 kg，原第 1 组） · 节奏 regular",
+                "text": "同条件次数下降 · 原第 1 组 · 2 场实际 · 2 场符合比较条件",
+                "direction": "lower",
+                "readings": [
+                  {
+                    "reading": "60 kg × 12 次",
+                    "ref": "787baf8d-26d9-5ddb-984d-361360cf7afc",
+                    "revision": 1,
+                    "date": "2026-11-18T18:00:00+08:00",
+                    "eligible": true
+                  },
+                  {
+                    "reading": "60 kg × 9 次",
+                    "ref": "ffbbe07f-3624-5c5f-b283-e45ad8ca3e70",
+                    "revision": 1,
+                    "date": "2026-11-21T18:00:00+08:00",
+                    "eligible": true
+                  }
+                ],
+                "equipment_id": "synthetic-equipment-review-bar-b",
+                "tempo": "regular"
+              }
+            ]
+          },
+          "cards": {
+            "A": {
+              "instance_id": "af63cf39-3000-5a4a-b3c2-2cc79f39e0ca",
+              "plan_position": 0,
+              "equipment_id": "synthetic-f4-bar",
+              "equipment_text": "杠铃 · 外部总重\n0 / 1 组完成",
+              "card_tracks": [
+                {
+                  "title": "杠铃平板卧推（合计外重 60 kg，原第 1 组） · 节奏 regular",
+                  "text": "同条件次数上升 · 原第 1 组 · 2 场实际 · 2 场符合比较条件",
+                  "direction": "higher",
+                  "readings": [
+                    {
+                      "reading": "60 kg × 8 次",
+                      "ref": "c3680324-8d1d-5703-8be8-acfa4a71dcec",
+                      "revision": 1,
+                      "date": "2026-11-17T18:00:00+08:00",
+                      "eligible": true
+                    },
+                    {
+                      "reading": "60 kg × 10 次",
+                      "ref": "7f808f42-fc81-5a77-8f12-936a6ac75c92",
+                      "revision": 1,
+                      "date": "2026-11-20T18:00:00+08:00",
+                      "eligible": true
+                    }
+                  ],
+                  "equipment_id": "synthetic-f4-bar",
+                  "tempo": "regular"
+                },
+                {
+                  "title": "杠铃平板卧推（合计外重 60 kg，原第 1 组） · 节奏 regular",
+                  "text": "可比较的场次不足 · 原第 1 组 · 2 场实际 · 0 场符合比较条件",
+                  "direction": "insufficient",
+                  "readings": [
+                    {
+                      "reading": "60 kg × 12 次",
+                      "ref": "787baf8d-26d9-5ddb-984d-361360cf7afc",
+                      "revision": 1,
+                      "date": "2026-11-18T18:00:00+08:00",
+                      "eligible": false
+                    },
+                    {
+                      "reading": "60 kg × 9 次",
+                      "ref": "ffbbe07f-3624-5c5f-b283-e45ad8ca3e70",
+                      "revision": 1,
+                      "date": "2026-11-21T18:00:00+08:00",
+                      "eligible": false
+                    }
+                  ],
+                  "equipment_id": "synthetic-equipment-review-bar-b",
+                  "tempo": "regular"
+                }
+              ],
+              "tempo": "regular",
+              "comparable_sessions": 2,
+              "sleep_pair_count": 2,
+              "sleep_summary_text": "可回查 2 场训练的前置主睡眠和实际完成记录。",
+              "pairs": [
+                {
+                  "training_date": "2026-11-17",
+                  "load_kg": 60,
+                  "repetitions": 8,
+                  "original_group": "c3680324-8d1d-5703-8be8-acfa4a71dcec",
+                  "training_storage_row": 1,
+                  "training_revision": 1,
+                  "training_session": 1,
+                  "sleep_minutes": 450,
+                  "sleep_episode": "observed-sleep:4c82c2f3f8b3b547e4ebfbe707f90ba95237f9f9abb8da3911d6a190402ef555",
+                  "sleep_source": {
+                    "available_at": "2026-11-17T07:05:00+08:00",
+                    "record_ref": "health_sample:1",
+                    "revision_sha256": "ecdb15b3ad1224c6dad53e55c1c7db0099e7b7632aca352b6abd8dd02add8a77",
+                    "source_record_id": "synthetic-sleep-exporter:sleep-2026-11-17"
+                  },
+                  "expanded_drilldown": {
+                    "original": "",
+                    "source": "",
+                    "summary": "2026/11/17训练 · 60 kg × 8 次 · RIR 2 · 此前主睡眠 450 分钟"
+                  }
+                },
+                {
+                  "training_date": "2026-11-20",
+                  "load_kg": 60,
+                  "repetitions": 10,
+                  "original_group": "7f808f42-fc81-5a77-8f12-936a6ac75c92",
+                  "training_storage_row": 2,
+                  "training_revision": 1,
+                  "training_session": 2,
+                  "sleep_minutes": 450,
+                  "sleep_episode": "observed-sleep:e381bf113d5b1e343a834bf4d4a81f347c7e7718e20927e943d03bff5a7ffaf5",
+                  "sleep_source": {
+                    "available_at": "2026-11-20T07:05:00+08:00",
+                    "record_ref": "health_sample:2",
+                    "revision_sha256": "701ae5bac581f6ff0ccc24c5515bca0aaf464ed48c000c40dd0c6f1b74f15d57",
+                    "source_record_id": "synthetic-sleep-exporter:sleep-2026-11-20"
+                  },
+                  "expanded_drilldown": {
+                    "original": "",
+                    "source": "",
+                    "summary": "2026/11/20训练 · 60 kg × 10 次 · RIR 2 · 此前主睡眠 450 分钟"
+                  }
+                }
+              ],
+              "comparison_limitations": [
+                "distinct_training_days_insufficient",
+                "review_interrupted_sequence",
+                "review_physical_condition_incompatible"
+              ]
+            },
+            "B": {
+              "instance_id": "573f5934-4120-56cd-9472-42b821e259c2",
+              "plan_position": 1,
+              "equipment_id": "synthetic-equipment-review-bar-b",
+              "equipment_text": "杠铃 · 外部总重\n0 / 1 组完成",
+              "card_tracks": [
+                {
+                  "title": "杠铃平板卧推（合计外重 60 kg，原第 1 组） · 节奏 regular",
+                  "text": "可比较的场次不足 · 原第 1 组 · 2 场实际 · 0 场符合比较条件",
+                  "direction": "insufficient",
+                  "readings": [
+                    {
+                      "reading": "60 kg × 8 次",
+                      "ref": "c3680324-8d1d-5703-8be8-acfa4a71dcec",
+                      "revision": 1,
+                      "date": "2026-11-17T18:00:00+08:00",
+                      "eligible": false
+                    },
+                    {
+                      "reading": "60 kg × 10 次",
+                      "ref": "7f808f42-fc81-5a77-8f12-936a6ac75c92",
+                      "revision": 1,
+                      "date": "2026-11-20T18:00:00+08:00",
+                      "eligible": false
+                    }
+                  ],
+                  "equipment_id": "synthetic-f4-bar",
+                  "tempo": "regular"
+                },
+                {
+                  "title": "杠铃平板卧推（合计外重 60 kg，原第 1 组） · 节奏 regular",
+                  "text": "同条件次数下降 · 原第 1 组 · 2 场实际 · 2 场符合比较条件",
+                  "direction": "lower",
+                  "readings": [
+                    {
+                      "reading": "60 kg × 12 次",
+                      "ref": "787baf8d-26d9-5ddb-984d-361360cf7afc",
+                      "revision": 1,
+                      "date": "2026-11-18T18:00:00+08:00",
+                      "eligible": true
+                    },
+                    {
+                      "reading": "60 kg × 9 次",
+                      "ref": "ffbbe07f-3624-5c5f-b283-e45ad8ca3e70",
+                      "revision": 1,
+                      "date": "2026-11-21T18:00:00+08:00",
+                      "eligible": true
+                    }
+                  ],
+                  "equipment_id": "synthetic-equipment-review-bar-b",
+                  "tempo": "regular"
+                }
+              ],
+              "tempo": "regular",
+              "comparable_sessions": 2,
+              "sleep_pair_count": 2,
+              "sleep_summary_text": "可回查 2 场训练的前置主睡眠和实际完成记录。",
+              "pairs": [
+                {
+                  "training_date": "2026-11-18",
+                  "load_kg": 60,
+                  "repetitions": 12,
+                  "original_group": "787baf8d-26d9-5ddb-984d-361360cf7afc",
+                  "training_storage_row": 3,
+                  "training_revision": 1,
+                  "training_session": 3,
+                  "sleep_minutes": 480,
+                  "sleep_episode": "observed-sleep:85371e9a54515883f84da14274a48db3d161607d733dbf4a7bebba090cc44c0f",
+                  "sleep_source": {
+                    "available_at": "2026-11-18T07:05:00+08:00",
+                    "record_ref": "health_sample:3",
+                    "revision_sha256": "6f02dab8b45d35d03e2dc7de2e01be7d25108815f94b70a220850e6300399d34",
+                    "source_record_id": "synthetic-sleep-exporter:sleep-2026-11-18"
+                  },
+                  "expanded_drilldown": {
+                    "original": "",
+                    "source": "",
+                    "summary": "2026/11/18训练 · 60 kg × 12 次 · RIR 2 · 此前主睡眠 480 分钟"
+                  }
+                },
+                {
+                  "training_date": "2026-11-21",
+                  "load_kg": 60,
+                  "repetitions": 9,
+                  "original_group": "ffbbe07f-3624-5c5f-b283-e45ad8ca3e70",
+                  "training_storage_row": 4,
+                  "training_revision": 1,
+                  "training_session": 4,
+                  "sleep_minutes": 500,
+                  "sleep_episode": "observed-sleep:e709f2f487a62dbb4b304953f9d65c976c6956c48d972e4db1b69f7a7e5e3148",
+                  "sleep_source": {
+                    "available_at": "2026-11-21T07:05:00+08:00",
+                    "record_ref": "health_sample:4",
+                    "revision_sha256": "d9b14a402793c97ff4363c2d458dc56df0a2687e5a157ea5ebf07bf32395b12e",
+                    "source_record_id": "synthetic-sleep-exporter:sleep-2026-11-21"
+                  },
+                  "expanded_drilldown": {
+                    "original": "",
+                    "source": "",
+                    "summary": "2026/11/21训练 · 60 kg × 9 次 · RIR 2 · 此前主睡眠 500 分钟"
+                  }
+                }
+              ],
+              "comparison_limitations": [
+                "distinct_training_days_insufficient",
+                "review_interrupted_sequence",
+                "review_physical_condition_incompatible"
+              ]
+            }
+          },
+          "subsequent_training_save": null
+        },
+        "BA": {
+          "review_id": "72bae6f01bd3c9f2cfd576ba5d27e95e2574505580dcbff15df88356e65feae6",
+          "cutoff": "2026-11-22T14:00:00+00:00",
+          "cutoff_text": "记录截止 · 2026/11/22 22:00",
+          "schema_version": "session-pretraining-review-1.5.0",
+          "plan_order": "BA",
+          "target": {
+            "counts": [
+              1,
+              1,
+              1
+            ],
+            "status": "single_exercise_only",
+            "text": "胸大肌 · 仅有一个可比动作，肌群层面的证据有限 · 1 个计划动作 · 1 个有历史 · 1 个能比较方向",
+            "exercise_direction": "mixed",
+            "tracks": [
+              {
+                "title": "杠铃平板卧推（合计外重 60 kg，原第 1 组） · 节奏 regular",
+                "text": "同条件次数上升 · 原第 1 组 · 2 场实际 · 2 场符合比较条件",
+                "direction": "higher",
+                "readings": [
+                  {
+                    "reading": "60 kg × 8 次",
+                    "ref": "c3680324-8d1d-5703-8be8-acfa4a71dcec",
+                    "revision": 1,
+                    "date": "2026-11-17T18:00:00+08:00",
+                    "eligible": true
+                  },
+                  {
+                    "reading": "60 kg × 10 次",
+                    "ref": "7f808f42-fc81-5a77-8f12-936a6ac75c92",
+                    "revision": 1,
+                    "date": "2026-11-20T18:00:00+08:00",
+                    "eligible": true
+                  }
+                ],
+                "equipment_id": "synthetic-f4-bar",
+                "tempo": "regular"
+              },
+              {
+                "title": "杠铃平板卧推（合计外重 60 kg，原第 1 组） · 节奏 regular",
+                "text": "同条件次数下降 · 原第 1 组 · 2 场实际 · 2 场符合比较条件",
+                "direction": "lower",
+                "readings": [
+                  {
+                    "reading": "60 kg × 12 次",
+                    "ref": "787baf8d-26d9-5ddb-984d-361360cf7afc",
+                    "revision": 1,
+                    "date": "2026-11-18T18:00:00+08:00",
+                    "eligible": true
+                  },
+                  {
+                    "reading": "60 kg × 9 次",
+                    "ref": "ffbbe07f-3624-5c5f-b283-e45ad8ca3e70",
+                    "revision": 1,
+                    "date": "2026-11-21T18:00:00+08:00",
+                    "eligible": true
+                  }
+                ],
+                "equipment_id": "synthetic-equipment-review-bar-b",
+                "tempo": "regular"
+              }
+            ]
+          },
+          "cards": {
+            "B": {
+              "instance_id": "8794d1d8-155a-565b-b39a-43705cf27723",
+              "plan_position": 0,
+              "equipment_id": "synthetic-equipment-review-bar-b",
+              "equipment_text": "杠铃 · 外部总重\n0 / 1 组完成",
+              "card_tracks": [
+                {
+                  "title": "杠铃平板卧推（合计外重 60 kg，原第 1 组） · 节奏 regular",
+                  "text": "可比较的场次不足 · 原第 1 组 · 2 场实际 · 0 场符合比较条件",
+                  "direction": "insufficient",
+                  "readings": [
+                    {
+                      "reading": "60 kg × 8 次",
+                      "ref": "c3680324-8d1d-5703-8be8-acfa4a71dcec",
+                      "revision": 1,
+                      "date": "2026-11-17T18:00:00+08:00",
+                      "eligible": false
+                    },
+                    {
+                      "reading": "60 kg × 10 次",
+                      "ref": "7f808f42-fc81-5a77-8f12-936a6ac75c92",
+                      "revision": 1,
+                      "date": "2026-11-20T18:00:00+08:00",
+                      "eligible": false
+                    }
+                  ],
+                  "equipment_id": "synthetic-f4-bar",
+                  "tempo": "regular"
+                },
+                {
+                  "title": "杠铃平板卧推（合计外重 60 kg，原第 1 组） · 节奏 regular",
+                  "text": "同条件次数下降 · 原第 1 组 · 2 场实际 · 2 场符合比较条件",
+                  "direction": "lower",
+                  "readings": [
+                    {
+                      "reading": "60 kg × 12 次",
+                      "ref": "787baf8d-26d9-5ddb-984d-361360cf7afc",
+                      "revision": 1,
+                      "date": "2026-11-18T18:00:00+08:00",
+                      "eligible": true
+                    },
+                    {
+                      "reading": "60 kg × 9 次",
+                      "ref": "ffbbe07f-3624-5c5f-b283-e45ad8ca3e70",
+                      "revision": 1,
+                      "date": "2026-11-21T18:00:00+08:00",
+                      "eligible": true
+                    }
+                  ],
+                  "equipment_id": "synthetic-equipment-review-bar-b",
+                  "tempo": "regular"
+                }
+              ],
+              "tempo": "regular",
+              "comparable_sessions": 2,
+              "sleep_pair_count": 2,
+              "sleep_summary_text": "可回查 2 场训练的前置主睡眠和实际完成记录。",
+              "pairs": [
+                {
+                  "training_date": "2026-11-18",
+                  "load_kg": 60,
+                  "repetitions": 12,
+                  "original_group": "787baf8d-26d9-5ddb-984d-361360cf7afc",
+                  "training_storage_row": 3,
+                  "training_revision": 1,
+                  "training_session": 3,
+                  "sleep_minutes": 480,
+                  "sleep_episode": "observed-sleep:85371e9a54515883f84da14274a48db3d161607d733dbf4a7bebba090cc44c0f",
+                  "sleep_source": {
+                    "available_at": "2026-11-18T07:05:00+08:00",
+                    "record_ref": "health_sample:3",
+                    "revision_sha256": "6f02dab8b45d35d03e2dc7de2e01be7d25108815f94b70a220850e6300399d34",
+                    "source_record_id": "synthetic-sleep-exporter:sleep-2026-11-18"
+                  },
+                  "expanded_drilldown": {
+                    "original": "",
+                    "source": "",
+                    "summary": "2026/11/18训练 · 60 kg × 12 次 · RIR 2 · 此前主睡眠 480 分钟"
+                  }
+                },
+                {
+                  "training_date": "2026-11-21",
+                  "load_kg": 60,
+                  "repetitions": 9,
+                  "original_group": "ffbbe07f-3624-5c5f-b283-e45ad8ca3e70",
+                  "training_storage_row": 4,
+                  "training_revision": 1,
+                  "training_session": 4,
+                  "sleep_minutes": 500,
+                  "sleep_episode": "observed-sleep:e709f2f487a62dbb4b304953f9d65c976c6956c48d972e4db1b69f7a7e5e3148",
+                  "sleep_source": {
+                    "available_at": "2026-11-21T07:05:00+08:00",
+                    "record_ref": "health_sample:4",
+                    "revision_sha256": "d9b14a402793c97ff4363c2d458dc56df0a2687e5a157ea5ebf07bf32395b12e",
+                    "source_record_id": "synthetic-sleep-exporter:sleep-2026-11-21"
+                  },
+                  "expanded_drilldown": {
+                    "original": "",
+                    "source": "",
+                    "summary": "2026/11/21训练 · 60 kg × 9 次 · RIR 2 · 此前主睡眠 500 分钟"
+                  }
+                }
+              ],
+              "comparison_limitations": [
+                "distinct_training_days_insufficient",
+                "review_interrupted_sequence",
+                "review_physical_condition_incompatible"
+              ]
+            },
+            "A": {
+              "instance_id": "c2a24463-57ac-5c1d-8eee-c30e4df34a89",
+              "plan_position": 1,
+              "equipment_id": "synthetic-f4-bar",
+              "equipment_text": "杠铃 · 外部总重\n0 / 1 组完成",
+              "card_tracks": [
+                {
+                  "title": "杠铃平板卧推（合计外重 60 kg，原第 1 组） · 节奏 regular",
+                  "text": "同条件次数上升 · 原第 1 组 · 2 场实际 · 2 场符合比较条件",
+                  "direction": "higher",
+                  "readings": [
+                    {
+                      "reading": "60 kg × 8 次",
+                      "ref": "c3680324-8d1d-5703-8be8-acfa4a71dcec",
+                      "revision": 1,
+                      "date": "2026-11-17T18:00:00+08:00",
+                      "eligible": true
+                    },
+                    {
+                      "reading": "60 kg × 10 次",
+                      "ref": "7f808f42-fc81-5a77-8f12-936a6ac75c92",
+                      "revision": 1,
+                      "date": "2026-11-20T18:00:00+08:00",
+                      "eligible": true
+                    }
+                  ],
+                  "equipment_id": "synthetic-f4-bar",
+                  "tempo": "regular"
+                },
+                {
+                  "title": "杠铃平板卧推（合计外重 60 kg，原第 1 组） · 节奏 regular",
+                  "text": "可比较的场次不足 · 原第 1 组 · 2 场实际 · 0 场符合比较条件",
+                  "direction": "insufficient",
+                  "readings": [
+                    {
+                      "reading": "60 kg × 12 次",
+                      "ref": "787baf8d-26d9-5ddb-984d-361360cf7afc",
+                      "revision": 1,
+                      "date": "2026-11-18T18:00:00+08:00",
+                      "eligible": false
+                    },
+                    {
+                      "reading": "60 kg × 9 次",
+                      "ref": "ffbbe07f-3624-5c5f-b283-e45ad8ca3e70",
+                      "revision": 1,
+                      "date": "2026-11-21T18:00:00+08:00",
+                      "eligible": false
+                    }
+                  ],
+                  "equipment_id": "synthetic-equipment-review-bar-b",
+                  "tempo": "regular"
+                }
+              ],
+              "tempo": "regular",
+              "comparable_sessions": 2,
+              "sleep_pair_count": 2,
+              "sleep_summary_text": "可回查 2 场训练的前置主睡眠和实际完成记录。",
+              "pairs": [
+                {
+                  "training_date": "2026-11-17",
+                  "load_kg": 60,
+                  "repetitions": 8,
+                  "original_group": "c3680324-8d1d-5703-8be8-acfa4a71dcec",
+                  "training_storage_row": 1,
+                  "training_revision": 1,
+                  "training_session": 1,
+                  "sleep_minutes": 450,
+                  "sleep_episode": "observed-sleep:4c82c2f3f8b3b547e4ebfbe707f90ba95237f9f9abb8da3911d6a190402ef555",
+                  "sleep_source": {
+                    "available_at": "2026-11-17T07:05:00+08:00",
+                    "record_ref": "health_sample:1",
+                    "revision_sha256": "ecdb15b3ad1224c6dad53e55c1c7db0099e7b7632aca352b6abd8dd02add8a77",
+                    "source_record_id": "synthetic-sleep-exporter:sleep-2026-11-17"
+                  },
+                  "expanded_drilldown": {
+                    "original": "",
+                    "source": "",
+                    "summary": "2026/11/17训练 · 60 kg × 8 次 · RIR 2 · 此前主睡眠 450 分钟"
+                  }
+                },
+                {
+                  "training_date": "2026-11-20",
+                  "load_kg": 60,
+                  "repetitions": 10,
+                  "original_group": "7f808f42-fc81-5a77-8f12-936a6ac75c92",
+                  "training_storage_row": 2,
+                  "training_revision": 1,
+                  "training_session": 2,
+                  "sleep_minutes": 450,
+                  "sleep_episode": "observed-sleep:e381bf113d5b1e343a834bf4d4a81f347c7e7718e20927e943d03bff5a7ffaf5",
+                  "sleep_source": {
+                    "available_at": "2026-11-20T07:05:00+08:00",
+                    "record_ref": "health_sample:2",
+                    "revision_sha256": "701ae5bac581f6ff0ccc24c5515bca0aaf464ed48c000c40dd0c6f1b74f15d57",
+                    "source_record_id": "synthetic-sleep-exporter:sleep-2026-11-20"
+                  },
+                  "expanded_drilldown": {
+                    "original": "",
+                    "source": "",
+                    "summary": "2026/11/20训练 · 60 kg × 10 次 · RIR 2 · 此前主睡眠 450 分钟"
+                  }
+                }
+              ],
+              "comparison_limitations": [
+                "distinct_training_days_insufficient",
+                "review_interrupted_sequence",
+                "review_physical_condition_incompatible"
+              ]
+            }
+          },
+          "subsequent_training_save": null
+        }
+      }
+    },
+    "protocol": {
+      "1440": {
+        "AB": {
+          "review_id": "f87e376a9c08865c4c5806e48d776c86ac5cfdb99d2edabf15cc036a347b011e",
+          "cutoff": "2026-11-22T14:00:00+00:00",
+          "cutoff_text": "记录截止 · 2026/11/22 22:00",
+          "schema_version": "session-pretraining-review-1.5.0",
+          "plan_order": "AB",
+          "target": {
+            "counts": [
+              1,
+              1,
+              1
+            ],
+            "status": "single_exercise_only",
+            "text": "胸大肌 · 仅有一个可比动作，肌群层面的证据有限 · 1 个计划动作 · 1 个有历史 · 1 个能比较方向",
+            "exercise_direction": "mixed",
+            "tracks": [
+              {
+                "title": "杠铃平板卧推（合计外重 60 kg，原第 1 组） · 节奏 synthetic-3-1-2",
+                "text": "同条件次数下降 · 原第 1 组 · 2 场实际 · 2 场符合比较条件",
+                "direction": "lower",
+                "readings": [
+                  {
+                    "reading": "60 kg × 12 次",
+                    "ref": "6fc6d693-365a-5180-9289-947a05a2790b",
+                    "revision": 1,
+                    "date": "2026-11-18T18:00:00+08:00",
+                    "eligible": true
+                  },
+                  {
+                    "reading": "60 kg × 9 次",
+                    "ref": "ba11518d-3908-522b-aa86-72a3fdfbab46",
+                    "revision": 1,
+                    "date": "2026-11-21T18:00:00+08:00",
+                    "eligible": true
+                  }
+                ],
+                "equipment_id": "synthetic-f4-bar",
+                "tempo": "synthetic-3-1-2"
+              },
+              {
+                "title": "杠铃平板卧推（合计外重 60 kg，原第 1 组） · 节奏 regular",
+                "text": "同条件次数上升 · 原第 1 组 · 2 场实际 · 2 场符合比较条件",
+                "direction": "higher",
+                "readings": [
+                  {
+                    "reading": "60 kg × 8 次",
+                    "ref": "527f6e15-c367-56c0-a754-2c1740fa8bad",
+                    "revision": 1,
+                    "date": "2026-11-17T18:00:00+08:00",
+                    "eligible": true
+                  },
+                  {
+                    "reading": "60 kg × 10 次",
+                    "ref": "ba580617-ee3a-5689-be4e-293ae090298c",
+                    "revision": 1,
+                    "date": "2026-11-20T18:00:00+08:00",
+                    "eligible": true
+                  }
+                ],
+                "equipment_id": "synthetic-f4-bar",
+                "tempo": "regular"
+              }
+            ]
+          },
+          "cards": {
+            "A": {
+              "instance_id": "362e80cc-203a-5095-bd71-87db33ea377f",
+              "plan_position": 0,
+              "equipment_id": "synthetic-f4-bar",
+              "equipment_text": "杠铃 · 外部总重\n0 / 1 组完成",
+              "card_tracks": [
+                {
+                  "title": "杠铃平板卧推（合计外重 60 kg，原第 1 组） · 节奏 synthetic-3-1-2",
+                  "text": "可比较的场次不足 · 原第 1 组 · 2 场实际 · 0 场符合比较条件",
+                  "direction": "insufficient",
+                  "readings": [
+                    {
+                      "reading": "60 kg × 12 次",
+                      "ref": "6fc6d693-365a-5180-9289-947a05a2790b",
+                      "revision": 1,
+                      "date": "2026-11-18T18:00:00+08:00",
+                      "eligible": false
+                    },
+                    {
+                      "reading": "60 kg × 9 次",
+                      "ref": "ba11518d-3908-522b-aa86-72a3fdfbab46",
+                      "revision": 1,
+                      "date": "2026-11-21T18:00:00+08:00",
+                      "eligible": false
+                    }
+                  ],
+                  "equipment_id": "synthetic-f4-bar",
+                  "tempo": "synthetic-3-1-2"
+                },
+                {
+                  "title": "杠铃平板卧推（合计外重 60 kg，原第 1 组） · 节奏 regular",
+                  "text": "同条件次数上升 · 原第 1 组 · 2 场实际 · 2 场符合比较条件",
+                  "direction": "higher",
+                  "readings": [
+                    {
+                      "reading": "60 kg × 8 次",
+                      "ref": "527f6e15-c367-56c0-a754-2c1740fa8bad",
+                      "revision": 1,
+                      "date": "2026-11-17T18:00:00+08:00",
+                      "eligible": true
+                    },
+                    {
+                      "reading": "60 kg × 10 次",
+                      "ref": "ba580617-ee3a-5689-be4e-293ae090298c",
+                      "revision": 1,
+                      "date": "2026-11-20T18:00:00+08:00",
+                      "eligible": true
+                    }
+                  ],
+                  "equipment_id": "synthetic-f4-bar",
+                  "tempo": "regular"
+                }
+              ],
+              "tempo": "regular",
+              "comparable_sessions": 2,
+              "sleep_pair_count": 2,
+              "sleep_summary_text": "可回查 2 场训练的前置主睡眠和实际完成记录。",
+              "pairs": [
+                {
+                  "training_date": "2026-11-17",
+                  "load_kg": 60,
+                  "repetitions": 8,
+                  "original_group": "527f6e15-c367-56c0-a754-2c1740fa8bad",
+                  "training_storage_row": 1,
+                  "training_revision": 1,
+                  "training_session": 1,
+                  "sleep_minutes": 450,
+                  "sleep_episode": "observed-sleep:4c82c2f3f8b3b547e4ebfbe707f90ba95237f9f9abb8da3911d6a190402ef555",
+                  "sleep_source": {
+                    "available_at": "2026-11-17T07:05:00+08:00",
+                    "record_ref": "health_sample:1",
+                    "revision_sha256": "877b849fcb5dbc877513bae8b5a8638de17b63432c36645b8f7efad3266c9f9f",
+                    "source_record_id": "synthetic-sleep-exporter:sleep-2026-11-17"
+                  },
+                  "expanded_drilldown": {
+                    "original": "",
+                    "source": "",
+                    "summary": "2026/11/17训练 · 60 kg × 8 次 · RIR 2 · 此前主睡眠 450 分钟"
+                  }
+                },
+                {
+                  "training_date": "2026-11-20",
+                  "load_kg": 60,
+                  "repetitions": 10,
+                  "original_group": "ba580617-ee3a-5689-be4e-293ae090298c",
+                  "training_storage_row": 2,
+                  "training_revision": 1,
+                  "training_session": 2,
+                  "sleep_minutes": 450,
+                  "sleep_episode": "observed-sleep:e381bf113d5b1e343a834bf4d4a81f347c7e7718e20927e943d03bff5a7ffaf5",
+                  "sleep_source": {
+                    "available_at": "2026-11-20T07:05:00+08:00",
+                    "record_ref": "health_sample:2",
+                    "revision_sha256": "edec7274d20865479ddb84b1f984e6e2d77237ca6673d6e8867f3c85b733bd34",
+                    "source_record_id": "synthetic-sleep-exporter:sleep-2026-11-20"
+                  },
+                  "expanded_drilldown": {
+                    "original": "",
+                    "source": "",
+                    "summary": "2026/11/20训练 · 60 kg × 10 次 · RIR 2 · 此前主睡眠 450 分钟"
+                  }
+                }
+              ],
+              "comparison_limitations": [
+                "distinct_training_days_insufficient",
+                "review_interrupted_sequence",
+                "review_training_protocol_incompatible"
+              ]
+            },
+            "B": {
+              "instance_id": "51edbde6-2e7c-5e01-827a-6ec1db2abb54",
+              "plan_position": 1,
+              "equipment_id": "synthetic-f4-bar",
+              "equipment_text": "杠铃 · 外部总重\n0 / 1 组完成",
+              "card_tracks": [
+                {
+                  "title": "杠铃平板卧推（合计外重 60 kg，原第 1 组） · 节奏 synthetic-3-1-2",
+                  "text": "同条件次数下降 · 原第 1 组 · 2 场实际 · 2 场符合比较条件",
+                  "direction": "lower",
+                  "readings": [
+                    {
+                      "reading": "60 kg × 12 次",
+                      "ref": "6fc6d693-365a-5180-9289-947a05a2790b",
+                      "revision": 1,
+                      "date": "2026-11-18T18:00:00+08:00",
+                      "eligible": true
+                    },
+                    {
+                      "reading": "60 kg × 9 次",
+                      "ref": "ba11518d-3908-522b-aa86-72a3fdfbab46",
+                      "revision": 1,
+                      "date": "2026-11-21T18:00:00+08:00",
+                      "eligible": true
+                    }
+                  ],
+                  "equipment_id": "synthetic-f4-bar",
+                  "tempo": "synthetic-3-1-2"
+                },
+                {
+                  "title": "杠铃平板卧推（合计外重 60 kg，原第 1 组） · 节奏 regular",
+                  "text": "可比较的场次不足 · 原第 1 组 · 2 场实际 · 0 场符合比较条件",
+                  "direction": "insufficient",
+                  "readings": [
+                    {
+                      "reading": "60 kg × 8 次",
+                      "ref": "527f6e15-c367-56c0-a754-2c1740fa8bad",
+                      "revision": 1,
+                      "date": "2026-11-17T18:00:00+08:00",
+                      "eligible": false
+                    },
+                    {
+                      "reading": "60 kg × 10 次",
+                      "ref": "ba580617-ee3a-5689-be4e-293ae090298c",
+                      "revision": 1,
+                      "date": "2026-11-20T18:00:00+08:00",
+                      "eligible": false
+                    }
+                  ],
+                  "equipment_id": "synthetic-f4-bar",
+                  "tempo": "regular"
+                }
+              ],
+              "tempo": "synthetic-3-1-2",
+              "comparable_sessions": 2,
+              "sleep_pair_count": 2,
+              "sleep_summary_text": "可回查 2 场训练的前置主睡眠和实际完成记录。",
+              "pairs": [
+                {
+                  "training_date": "2026-11-18",
+                  "load_kg": 60,
+                  "repetitions": 12,
+                  "original_group": "6fc6d693-365a-5180-9289-947a05a2790b",
+                  "training_storage_row": 3,
+                  "training_revision": 1,
+                  "training_session": 3,
+                  "sleep_minutes": 480,
+                  "sleep_episode": "observed-sleep:85371e9a54515883f84da14274a48db3d161607d733dbf4a7bebba090cc44c0f",
+                  "sleep_source": {
+                    "available_at": "2026-11-18T07:05:00+08:00",
+                    "record_ref": "health_sample:3",
+                    "revision_sha256": "36da7d5fc96504940931737d2dbf97bf5d71cd813eb01aa47af9183f81721be5",
+                    "source_record_id": "synthetic-sleep-exporter:sleep-2026-11-18"
+                  },
+                  "expanded_drilldown": {
+                    "original": "",
+                    "source": "",
+                    "summary": "2026/11/18训练 · 60 kg × 12 次 · RIR 2 · 此前主睡眠 480 分钟"
+                  }
+                },
+                {
+                  "training_date": "2026-11-21",
+                  "load_kg": 60,
+                  "repetitions": 9,
+                  "original_group": "ba11518d-3908-522b-aa86-72a3fdfbab46",
+                  "training_storage_row": 4,
+                  "training_revision": 1,
+                  "training_session": 4,
+                  "sleep_minutes": 500,
+                  "sleep_episode": "observed-sleep:e709f2f487a62dbb4b304953f9d65c976c6956c48d972e4db1b69f7a7e5e3148",
+                  "sleep_source": {
+                    "available_at": "2026-11-21T07:05:00+08:00",
+                    "record_ref": "health_sample:4",
+                    "revision_sha256": "11ae300bb1b180c024eac1e80afa471c0dd85f3afed150526c26a1086b71b053",
+                    "source_record_id": "synthetic-sleep-exporter:sleep-2026-11-21"
+                  },
+                  "expanded_drilldown": {
+                    "original": "",
+                    "source": "",
+                    "summary": "2026/11/21训练 · 60 kg × 9 次 · RIR 2 · 此前主睡眠 500 分钟"
+                  }
+                }
+              ],
+              "comparison_limitations": [
+                "distinct_training_days_insufficient",
+                "review_interrupted_sequence",
+                "review_training_protocol_incompatible"
+              ]
+            }
+          },
+          "subsequent_training_save": null
+        },
+        "BA": {
+          "review_id": "d4d23c4c445165c24af2c5b3244f1834a2ebf8164b01b6f6fb801be00532c517",
+          "cutoff": "2026-11-22T14:00:00+00:00",
+          "cutoff_text": "记录截止 · 2026/11/22 22:00",
+          "schema_version": "session-pretraining-review-1.5.0",
+          "plan_order": "BA",
+          "target": {
+            "counts": [
+              1,
+              1,
+              1
+            ],
+            "status": "single_exercise_only",
+            "text": "胸大肌 · 仅有一个可比动作，肌群层面的证据有限 · 1 个计划动作 · 1 个有历史 · 1 个能比较方向",
+            "exercise_direction": "mixed",
+            "tracks": [
+              {
+                "title": "杠铃平板卧推（合计外重 60 kg，原第 1 组） · 节奏 synthetic-3-1-2",
+                "text": "同条件次数下降 · 原第 1 组 · 2 场实际 · 2 场符合比较条件",
+                "direction": "lower",
+                "readings": [
+                  {
+                    "reading": "60 kg × 12 次",
+                    "ref": "6fc6d693-365a-5180-9289-947a05a2790b",
+                    "revision": 1,
+                    "date": "2026-11-18T18:00:00+08:00",
+                    "eligible": true
+                  },
+                  {
+                    "reading": "60 kg × 9 次",
+                    "ref": "ba11518d-3908-522b-aa86-72a3fdfbab46",
+                    "revision": 1,
+                    "date": "2026-11-21T18:00:00+08:00",
+                    "eligible": true
+                  }
+                ],
+                "equipment_id": "synthetic-f4-bar",
+                "tempo": "synthetic-3-1-2"
+              },
+              {
+                "title": "杠铃平板卧推（合计外重 60 kg，原第 1 组） · 节奏 regular",
+                "text": "同条件次数上升 · 原第 1 组 · 2 场实际 · 2 场符合比较条件",
+                "direction": "higher",
+                "readings": [
+                  {
+                    "reading": "60 kg × 8 次",
+                    "ref": "527f6e15-c367-56c0-a754-2c1740fa8bad",
+                    "revision": 1,
+                    "date": "2026-11-17T18:00:00+08:00",
+                    "eligible": true
+                  },
+                  {
+                    "reading": "60 kg × 10 次",
+                    "ref": "ba580617-ee3a-5689-be4e-293ae090298c",
+                    "revision": 1,
+                    "date": "2026-11-20T18:00:00+08:00",
+                    "eligible": true
+                  }
+                ],
+                "equipment_id": "synthetic-f4-bar",
+                "tempo": "regular"
+              }
+            ]
+          },
+          "cards": {
+            "B": {
+              "instance_id": "3456c895-da08-53a0-874b-840b951f100d",
+              "plan_position": 0,
+              "equipment_id": "synthetic-f4-bar",
+              "equipment_text": "杠铃 · 外部总重\n0 / 1 组完成",
+              "card_tracks": [
+                {
+                  "title": "杠铃平板卧推（合计外重 60 kg，原第 1 组） · 节奏 synthetic-3-1-2",
+                  "text": "同条件次数下降 · 原第 1 组 · 2 场实际 · 2 场符合比较条件",
+                  "direction": "lower",
+                  "readings": [
+                    {
+                      "reading": "60 kg × 12 次",
+                      "ref": "6fc6d693-365a-5180-9289-947a05a2790b",
+                      "revision": 1,
+                      "date": "2026-11-18T18:00:00+08:00",
+                      "eligible": true
+                    },
+                    {
+                      "reading": "60 kg × 9 次",
+                      "ref": "ba11518d-3908-522b-aa86-72a3fdfbab46",
+                      "revision": 1,
+                      "date": "2026-11-21T18:00:00+08:00",
+                      "eligible": true
+                    }
+                  ],
+                  "equipment_id": "synthetic-f4-bar",
+                  "tempo": "synthetic-3-1-2"
+                },
+                {
+                  "title": "杠铃平板卧推（合计外重 60 kg，原第 1 组） · 节奏 regular",
+                  "text": "可比较的场次不足 · 原第 1 组 · 2 场实际 · 0 场符合比较条件",
+                  "direction": "insufficient",
+                  "readings": [
+                    {
+                      "reading": "60 kg × 8 次",
+                      "ref": "527f6e15-c367-56c0-a754-2c1740fa8bad",
+                      "revision": 1,
+                      "date": "2026-11-17T18:00:00+08:00",
+                      "eligible": false
+                    },
+                    {
+                      "reading": "60 kg × 10 次",
+                      "ref": "ba580617-ee3a-5689-be4e-293ae090298c",
+                      "revision": 1,
+                      "date": "2026-11-20T18:00:00+08:00",
+                      "eligible": false
+                    }
+                  ],
+                  "equipment_id": "synthetic-f4-bar",
+                  "tempo": "regular"
+                }
+              ],
+              "tempo": "synthetic-3-1-2",
+              "comparable_sessions": 2,
+              "sleep_pair_count": 2,
+              "sleep_summary_text": "可回查 2 场训练的前置主睡眠和实际完成记录。",
+              "pairs": [
+                {
+                  "training_date": "2026-11-18",
+                  "load_kg": 60,
+                  "repetitions": 12,
+                  "original_group": "6fc6d693-365a-5180-9289-947a05a2790b",
+                  "training_storage_row": 3,
+                  "training_revision": 1,
+                  "training_session": 3,
+                  "sleep_minutes": 480,
+                  "sleep_episode": "observed-sleep:85371e9a54515883f84da14274a48db3d161607d733dbf4a7bebba090cc44c0f",
+                  "sleep_source": {
+                    "available_at": "2026-11-18T07:05:00+08:00",
+                    "record_ref": "health_sample:3",
+                    "revision_sha256": "36da7d5fc96504940931737d2dbf97bf5d71cd813eb01aa47af9183f81721be5",
+                    "source_record_id": "synthetic-sleep-exporter:sleep-2026-11-18"
+                  },
+                  "expanded_drilldown": {
+                    "original": "",
+                    "source": "",
+                    "summary": "2026/11/18训练 · 60 kg × 12 次 · RIR 2 · 此前主睡眠 480 分钟"
+                  }
+                },
+                {
+                  "training_date": "2026-11-21",
+                  "load_kg": 60,
+                  "repetitions": 9,
+                  "original_group": "ba11518d-3908-522b-aa86-72a3fdfbab46",
+                  "training_storage_row": 4,
+                  "training_revision": 1,
+                  "training_session": 4,
+                  "sleep_minutes": 500,
+                  "sleep_episode": "observed-sleep:e709f2f487a62dbb4b304953f9d65c976c6956c48d972e4db1b69f7a7e5e3148",
+                  "sleep_source": {
+                    "available_at": "2026-11-21T07:05:00+08:00",
+                    "record_ref": "health_sample:4",
+                    "revision_sha256": "11ae300bb1b180c024eac1e80afa471c0dd85f3afed150526c26a1086b71b053",
+                    "source_record_id": "synthetic-sleep-exporter:sleep-2026-11-21"
+                  },
+                  "expanded_drilldown": {
+                    "original": "",
+                    "source": "",
+                    "summary": "2026/11/21训练 · 60 kg × 9 次 · RIR 2 · 此前主睡眠 500 分钟"
+                  }
+                }
+              ],
+              "comparison_limitations": [
+                "distinct_training_days_insufficient",
+                "review_interrupted_sequence",
+                "review_training_protocol_incompatible"
+              ]
+            },
+            "A": {
+              "instance_id": "e0476744-f92f-598f-842d-f4ac059d3e9a",
+              "plan_position": 1,
+              "equipment_id": "synthetic-f4-bar",
+              "equipment_text": "杠铃 · 外部总重\n0 / 1 组完成",
+              "card_tracks": [
+                {
+                  "title": "杠铃平板卧推（合计外重 60 kg，原第 1 组） · 节奏 synthetic-3-1-2",
+                  "text": "可比较的场次不足 · 原第 1 组 · 2 场实际 · 0 场符合比较条件",
+                  "direction": "insufficient",
+                  "readings": [
+                    {
+                      "reading": "60 kg × 12 次",
+                      "ref": "6fc6d693-365a-5180-9289-947a05a2790b",
+                      "revision": 1,
+                      "date": "2026-11-18T18:00:00+08:00",
+                      "eligible": false
+                    },
+                    {
+                      "reading": "60 kg × 9 次",
+                      "ref": "ba11518d-3908-522b-aa86-72a3fdfbab46",
+                      "revision": 1,
+                      "date": "2026-11-21T18:00:00+08:00",
+                      "eligible": false
+                    }
+                  ],
+                  "equipment_id": "synthetic-f4-bar",
+                  "tempo": "synthetic-3-1-2"
+                },
+                {
+                  "title": "杠铃平板卧推（合计外重 60 kg，原第 1 组） · 节奏 regular",
+                  "text": "同条件次数上升 · 原第 1 组 · 2 场实际 · 2 场符合比较条件",
+                  "direction": "higher",
+                  "readings": [
+                    {
+                      "reading": "60 kg × 8 次",
+                      "ref": "527f6e15-c367-56c0-a754-2c1740fa8bad",
+                      "revision": 1,
+                      "date": "2026-11-17T18:00:00+08:00",
+                      "eligible": true
+                    },
+                    {
+                      "reading": "60 kg × 10 次",
+                      "ref": "ba580617-ee3a-5689-be4e-293ae090298c",
+                      "revision": 1,
+                      "date": "2026-11-20T18:00:00+08:00",
+                      "eligible": true
+                    }
+                  ],
+                  "equipment_id": "synthetic-f4-bar",
+                  "tempo": "regular"
+                }
+              ],
+              "tempo": "regular",
+              "comparable_sessions": 2,
+              "sleep_pair_count": 2,
+              "sleep_summary_text": "可回查 2 场训练的前置主睡眠和实际完成记录。",
+              "pairs": [
+                {
+                  "training_date": "2026-11-17",
+                  "load_kg": 60,
+                  "repetitions": 8,
+                  "original_group": "527f6e15-c367-56c0-a754-2c1740fa8bad",
+                  "training_storage_row": 1,
+                  "training_revision": 1,
+                  "training_session": 1,
+                  "sleep_minutes": 450,
+                  "sleep_episode": "observed-sleep:4c82c2f3f8b3b547e4ebfbe707f90ba95237f9f9abb8da3911d6a190402ef555",
+                  "sleep_source": {
+                    "available_at": "2026-11-17T07:05:00+08:00",
+                    "record_ref": "health_sample:1",
+                    "revision_sha256": "877b849fcb5dbc877513bae8b5a8638de17b63432c36645b8f7efad3266c9f9f",
+                    "source_record_id": "synthetic-sleep-exporter:sleep-2026-11-17"
+                  },
+                  "expanded_drilldown": {
+                    "original": "",
+                    "source": "",
+                    "summary": "2026/11/17训练 · 60 kg × 8 次 · RIR 2 · 此前主睡眠 450 分钟"
+                  }
+                },
+                {
+                  "training_date": "2026-11-20",
+                  "load_kg": 60,
+                  "repetitions": 10,
+                  "original_group": "ba580617-ee3a-5689-be4e-293ae090298c",
+                  "training_storage_row": 2,
+                  "training_revision": 1,
+                  "training_session": 2,
+                  "sleep_minutes": 450,
+                  "sleep_episode": "observed-sleep:e381bf113d5b1e343a834bf4d4a81f347c7e7718e20927e943d03bff5a7ffaf5",
+                  "sleep_source": {
+                    "available_at": "2026-11-20T07:05:00+08:00",
+                    "record_ref": "health_sample:2",
+                    "revision_sha256": "edec7274d20865479ddb84b1f984e6e2d77237ca6673d6e8867f3c85b733bd34",
+                    "source_record_id": "synthetic-sleep-exporter:sleep-2026-11-20"
+                  },
+                  "expanded_drilldown": {
+                    "original": "",
+                    "source": "",
+                    "summary": "2026/11/20训练 · 60 kg × 10 次 · RIR 2 · 此前主睡眠 450 分钟"
+                  }
+                }
+              ],
+              "comparison_limitations": [
+                "distinct_training_days_insufficient",
+                "review_interrupted_sequence",
+                "review_training_protocol_incompatible"
+              ]
+            }
+          },
+          "subsequent_training_save": null
+        }
+      },
+      "390": {
+        "AB": {
+          "review_id": "c678a98bedcb360571e71d2a11b78a5501dd8acd1af979092c84ee08ab2c98c9",
+          "cutoff": "2026-11-22T14:00:00+00:00",
+          "cutoff_text": "记录截止 · 2026/11/22 22:00",
+          "schema_version": "session-pretraining-review-1.5.0",
+          "plan_order": "AB",
+          "target": {
+            "counts": [
+              1,
+              1,
+              1
+            ],
+            "status": "single_exercise_only",
+            "text": "胸大肌 · 仅有一个可比动作，肌群层面的证据有限 · 1 个计划动作 · 1 个有历史 · 1 个能比较方向",
+            "exercise_direction": "mixed",
+            "tracks": [
+              {
+                "title": "杠铃平板卧推（合计外重 60 kg，原第 1 组） · 节奏 synthetic-3-1-2",
+                "text": "同条件次数下降 · 原第 1 组 · 2 场实际 · 2 场符合比较条件",
+                "direction": "lower",
+                "readings": [
+                  {
+                    "reading": "60 kg × 12 次",
+                    "ref": "6fc6d693-365a-5180-9289-947a05a2790b",
+                    "revision": 1,
+                    "date": "2026-11-18T18:00:00+08:00",
+                    "eligible": true
+                  },
+                  {
+                    "reading": "60 kg × 9 次",
+                    "ref": "ba11518d-3908-522b-aa86-72a3fdfbab46",
+                    "revision": 1,
+                    "date": "2026-11-21T18:00:00+08:00",
+                    "eligible": true
+                  }
+                ],
+                "equipment_id": "synthetic-f4-bar",
+                "tempo": "synthetic-3-1-2"
+              },
+              {
+                "title": "杠铃平板卧推（合计外重 60 kg，原第 1 组） · 节奏 regular",
+                "text": "同条件次数上升 · 原第 1 组 · 2 场实际 · 2 场符合比较条件",
+                "direction": "higher",
+                "readings": [
+                  {
+                    "reading": "60 kg × 8 次",
+                    "ref": "527f6e15-c367-56c0-a754-2c1740fa8bad",
+                    "revision": 1,
+                    "date": "2026-11-17T18:00:00+08:00",
+                    "eligible": true
+                  },
+                  {
+                    "reading": "60 kg × 10 次",
+                    "ref": "ba580617-ee3a-5689-be4e-293ae090298c",
+                    "revision": 1,
+                    "date": "2026-11-20T18:00:00+08:00",
+                    "eligible": true
+                  }
+                ],
+                "equipment_id": "synthetic-f4-bar",
+                "tempo": "regular"
+              }
+            ]
+          },
+          "cards": {
+            "A": {
+              "instance_id": "31b84101-fa93-506f-ac4b-725b7cf393dd",
+              "plan_position": 0,
+              "equipment_id": "synthetic-f4-bar",
+              "equipment_text": "杠铃 · 外部总重\n0 / 1 组完成",
+              "card_tracks": [
+                {
+                  "title": "杠铃平板卧推（合计外重 60 kg，原第 1 组） · 节奏 synthetic-3-1-2",
+                  "text": "可比较的场次不足 · 原第 1 组 · 2 场实际 · 0 场符合比较条件",
+                  "direction": "insufficient",
+                  "readings": [
+                    {
+                      "reading": "60 kg × 12 次",
+                      "ref": "6fc6d693-365a-5180-9289-947a05a2790b",
+                      "revision": 1,
+                      "date": "2026-11-18T18:00:00+08:00",
+                      "eligible": false
+                    },
+                    {
+                      "reading": "60 kg × 9 次",
+                      "ref": "ba11518d-3908-522b-aa86-72a3fdfbab46",
+                      "revision": 1,
+                      "date": "2026-11-21T18:00:00+08:00",
+                      "eligible": false
+                    }
+                  ],
+                  "equipment_id": "synthetic-f4-bar",
+                  "tempo": "synthetic-3-1-2"
+                },
+                {
+                  "title": "杠铃平板卧推（合计外重 60 kg，原第 1 组） · 节奏 regular",
+                  "text": "同条件次数上升 · 原第 1 组 · 2 场实际 · 2 场符合比较条件",
+                  "direction": "higher",
+                  "readings": [
+                    {
+                      "reading": "60 kg × 8 次",
+                      "ref": "527f6e15-c367-56c0-a754-2c1740fa8bad",
+                      "revision": 1,
+                      "date": "2026-11-17T18:00:00+08:00",
+                      "eligible": true
+                    },
+                    {
+                      "reading": "60 kg × 10 次",
+                      "ref": "ba580617-ee3a-5689-be4e-293ae090298c",
+                      "revision": 1,
+                      "date": "2026-11-20T18:00:00+08:00",
+                      "eligible": true
+                    }
+                  ],
+                  "equipment_id": "synthetic-f4-bar",
+                  "tempo": "regular"
+                }
+              ],
+              "tempo": "regular",
+              "comparable_sessions": 2,
+              "sleep_pair_count": 2,
+              "sleep_summary_text": "可回查 2 场训练的前置主睡眠和实际完成记录。",
+              "pairs": [
+                {
+                  "training_date": "2026-11-17",
+                  "load_kg": 60,
+                  "repetitions": 8,
+                  "original_group": "527f6e15-c367-56c0-a754-2c1740fa8bad",
+                  "training_storage_row": 1,
+                  "training_revision": 1,
+                  "training_session": 1,
+                  "sleep_minutes": 450,
+                  "sleep_episode": "observed-sleep:4c82c2f3f8b3b547e4ebfbe707f90ba95237f9f9abb8da3911d6a190402ef555",
+                  "sleep_source": {
+                    "available_at": "2026-11-17T07:05:00+08:00",
+                    "record_ref": "health_sample:1",
+                    "revision_sha256": "877b849fcb5dbc877513bae8b5a8638de17b63432c36645b8f7efad3266c9f9f",
+                    "source_record_id": "synthetic-sleep-exporter:sleep-2026-11-17"
+                  },
+                  "expanded_drilldown": {
+                    "original": "",
+                    "source": "",
+                    "summary": "2026/11/17训练 · 60 kg × 8 次 · RIR 2 · 此前主睡眠 450 分钟"
+                  }
+                },
+                {
+                  "training_date": "2026-11-20",
+                  "load_kg": 60,
+                  "repetitions": 10,
+                  "original_group": "ba580617-ee3a-5689-be4e-293ae090298c",
+                  "training_storage_row": 2,
+                  "training_revision": 1,
+                  "training_session": 2,
+                  "sleep_minutes": 450,
+                  "sleep_episode": "observed-sleep:e381bf113d5b1e343a834bf4d4a81f347c7e7718e20927e943d03bff5a7ffaf5",
+                  "sleep_source": {
+                    "available_at": "2026-11-20T07:05:00+08:00",
+                    "record_ref": "health_sample:2",
+                    "revision_sha256": "edec7274d20865479ddb84b1f984e6e2d77237ca6673d6e8867f3c85b733bd34",
+                    "source_record_id": "synthetic-sleep-exporter:sleep-2026-11-20"
+                  },
+                  "expanded_drilldown": {
+                    "original": "",
+                    "source": "",
+                    "summary": "2026/11/20训练 · 60 kg × 10 次 · RIR 2 · 此前主睡眠 450 分钟"
+                  }
+                }
+              ],
+              "comparison_limitations": [
+                "distinct_training_days_insufficient",
+                "review_interrupted_sequence",
+                "review_training_protocol_incompatible"
+              ]
+            },
+            "B": {
+              "instance_id": "5e4a9deb-7cb7-57a3-9261-a7ec9b05f183",
+              "plan_position": 1,
+              "equipment_id": "synthetic-f4-bar",
+              "equipment_text": "杠铃 · 外部总重\n0 / 1 组完成",
+              "card_tracks": [
+                {
+                  "title": "杠铃平板卧推（合计外重 60 kg，原第 1 组） · 节奏 synthetic-3-1-2",
+                  "text": "同条件次数下降 · 原第 1 组 · 2 场实际 · 2 场符合比较条件",
+                  "direction": "lower",
+                  "readings": [
+                    {
+                      "reading": "60 kg × 12 次",
+                      "ref": "6fc6d693-365a-5180-9289-947a05a2790b",
+                      "revision": 1,
+                      "date": "2026-11-18T18:00:00+08:00",
+                      "eligible": true
+                    },
+                    {
+                      "reading": "60 kg × 9 次",
+                      "ref": "ba11518d-3908-522b-aa86-72a3fdfbab46",
+                      "revision": 1,
+                      "date": "2026-11-21T18:00:00+08:00",
+                      "eligible": true
+                    }
+                  ],
+                  "equipment_id": "synthetic-f4-bar",
+                  "tempo": "synthetic-3-1-2"
+                },
+                {
+                  "title": "杠铃平板卧推（合计外重 60 kg，原第 1 组） · 节奏 regular",
+                  "text": "可比较的场次不足 · 原第 1 组 · 2 场实际 · 0 场符合比较条件",
+                  "direction": "insufficient",
+                  "readings": [
+                    {
+                      "reading": "60 kg × 8 次",
+                      "ref": "527f6e15-c367-56c0-a754-2c1740fa8bad",
+                      "revision": 1,
+                      "date": "2026-11-17T18:00:00+08:00",
+                      "eligible": false
+                    },
+                    {
+                      "reading": "60 kg × 10 次",
+                      "ref": "ba580617-ee3a-5689-be4e-293ae090298c",
+                      "revision": 1,
+                      "date": "2026-11-20T18:00:00+08:00",
+                      "eligible": false
+                    }
+                  ],
+                  "equipment_id": "synthetic-f4-bar",
+                  "tempo": "regular"
+                }
+              ],
+              "tempo": "synthetic-3-1-2",
+              "comparable_sessions": 2,
+              "sleep_pair_count": 2,
+              "sleep_summary_text": "可回查 2 场训练的前置主睡眠和实际完成记录。",
+              "pairs": [
+                {
+                  "training_date": "2026-11-18",
+                  "load_kg": 60,
+                  "repetitions": 12,
+                  "original_group": "6fc6d693-365a-5180-9289-947a05a2790b",
+                  "training_storage_row": 3,
+                  "training_revision": 1,
+                  "training_session": 3,
+                  "sleep_minutes": 480,
+                  "sleep_episode": "observed-sleep:85371e9a54515883f84da14274a48db3d161607d733dbf4a7bebba090cc44c0f",
+                  "sleep_source": {
+                    "available_at": "2026-11-18T07:05:00+08:00",
+                    "record_ref": "health_sample:3",
+                    "revision_sha256": "36da7d5fc96504940931737d2dbf97bf5d71cd813eb01aa47af9183f81721be5",
+                    "source_record_id": "synthetic-sleep-exporter:sleep-2026-11-18"
+                  },
+                  "expanded_drilldown": {
+                    "original": "",
+                    "source": "",
+                    "summary": "2026/11/18训练 · 60 kg × 12 次 · RIR 2 · 此前主睡眠 480 分钟"
+                  }
+                },
+                {
+                  "training_date": "2026-11-21",
+                  "load_kg": 60,
+                  "repetitions": 9,
+                  "original_group": "ba11518d-3908-522b-aa86-72a3fdfbab46",
+                  "training_storage_row": 4,
+                  "training_revision": 1,
+                  "training_session": 4,
+                  "sleep_minutes": 500,
+                  "sleep_episode": "observed-sleep:e709f2f487a62dbb4b304953f9d65c976c6956c48d972e4db1b69f7a7e5e3148",
+                  "sleep_source": {
+                    "available_at": "2026-11-21T07:05:00+08:00",
+                    "record_ref": "health_sample:4",
+                    "revision_sha256": "11ae300bb1b180c024eac1e80afa471c0dd85f3afed150526c26a1086b71b053",
+                    "source_record_id": "synthetic-sleep-exporter:sleep-2026-11-21"
+                  },
+                  "expanded_drilldown": {
+                    "original": "",
+                    "source": "",
+                    "summary": "2026/11/21训练 · 60 kg × 9 次 · RIR 2 · 此前主睡眠 500 分钟"
+                  }
+                }
+              ],
+              "comparison_limitations": [
+                "distinct_training_days_insufficient",
+                "review_interrupted_sequence",
+                "review_training_protocol_incompatible"
+              ]
+            }
+          },
+          "subsequent_training_save": null
+        },
+        "BA": {
+          "review_id": "db26cb1e72f928a608567ec4a64cca7904e460593c61c7b33be841c34ded8e0a",
+          "cutoff": "2026-11-22T14:00:00+00:00",
+          "cutoff_text": "记录截止 · 2026/11/22 22:00",
+          "schema_version": "session-pretraining-review-1.5.0",
+          "plan_order": "BA",
+          "target": {
+            "counts": [
+              1,
+              1,
+              1
+            ],
+            "status": "single_exercise_only",
+            "text": "胸大肌 · 仅有一个可比动作，肌群层面的证据有限 · 1 个计划动作 · 1 个有历史 · 1 个能比较方向",
+            "exercise_direction": "mixed",
+            "tracks": [
+              {
+                "title": "杠铃平板卧推（合计外重 60 kg，原第 1 组） · 节奏 synthetic-3-1-2",
+                "text": "同条件次数下降 · 原第 1 组 · 2 场实际 · 2 场符合比较条件",
+                "direction": "lower",
+                "readings": [
+                  {
+                    "reading": "60 kg × 12 次",
+                    "ref": "6fc6d693-365a-5180-9289-947a05a2790b",
+                    "revision": 1,
+                    "date": "2026-11-18T18:00:00+08:00",
+                    "eligible": true
+                  },
+                  {
+                    "reading": "60 kg × 9 次",
+                    "ref": "ba11518d-3908-522b-aa86-72a3fdfbab46",
+                    "revision": 1,
+                    "date": "2026-11-21T18:00:00+08:00",
+                    "eligible": true
+                  }
+                ],
+                "equipment_id": "synthetic-f4-bar",
+                "tempo": "synthetic-3-1-2"
+              },
+              {
+                "title": "杠铃平板卧推（合计外重 60 kg，原第 1 组） · 节奏 regular",
+                "text": "同条件次数上升 · 原第 1 组 · 2 场实际 · 2 场符合比较条件",
+                "direction": "higher",
+                "readings": [
+                  {
+                    "reading": "60 kg × 8 次",
+                    "ref": "527f6e15-c367-56c0-a754-2c1740fa8bad",
+                    "revision": 1,
+                    "date": "2026-11-17T18:00:00+08:00",
+                    "eligible": true
+                  },
+                  {
+                    "reading": "60 kg × 10 次",
+                    "ref": "ba580617-ee3a-5689-be4e-293ae090298c",
+                    "revision": 1,
+                    "date": "2026-11-20T18:00:00+08:00",
+                    "eligible": true
+                  }
+                ],
+                "equipment_id": "synthetic-f4-bar",
+                "tempo": "regular"
+              }
+            ]
+          },
+          "cards": {
+            "B": {
+              "instance_id": "a763d383-dd68-57d1-9d49-da9184907016",
+              "plan_position": 0,
+              "equipment_id": "synthetic-f4-bar",
+              "equipment_text": "杠铃 · 外部总重\n0 / 1 组完成",
+              "card_tracks": [
+                {
+                  "title": "杠铃平板卧推（合计外重 60 kg，原第 1 组） · 节奏 synthetic-3-1-2",
+                  "text": "同条件次数下降 · 原第 1 组 · 2 场实际 · 2 场符合比较条件",
+                  "direction": "lower",
+                  "readings": [
+                    {
+                      "reading": "60 kg × 12 次",
+                      "ref": "6fc6d693-365a-5180-9289-947a05a2790b",
+                      "revision": 1,
+                      "date": "2026-11-18T18:00:00+08:00",
+                      "eligible": true
+                    },
+                    {
+                      "reading": "60 kg × 9 次",
+                      "ref": "ba11518d-3908-522b-aa86-72a3fdfbab46",
+                      "revision": 1,
+                      "date": "2026-11-21T18:00:00+08:00",
+                      "eligible": true
+                    }
+                  ],
+                  "equipment_id": "synthetic-f4-bar",
+                  "tempo": "synthetic-3-1-2"
+                },
+                {
+                  "title": "杠铃平板卧推（合计外重 60 kg，原第 1 组） · 节奏 regular",
+                  "text": "可比较的场次不足 · 原第 1 组 · 2 场实际 · 0 场符合比较条件",
+                  "direction": "insufficient",
+                  "readings": [
+                    {
+                      "reading": "60 kg × 8 次",
+                      "ref": "527f6e15-c367-56c0-a754-2c1740fa8bad",
+                      "revision": 1,
+                      "date": "2026-11-17T18:00:00+08:00",
+                      "eligible": false
+                    },
+                    {
+                      "reading": "60 kg × 10 次",
+                      "ref": "ba580617-ee3a-5689-be4e-293ae090298c",
+                      "revision": 1,
+                      "date": "2026-11-20T18:00:00+08:00",
+                      "eligible": false
+                    }
+                  ],
+                  "equipment_id": "synthetic-f4-bar",
+                  "tempo": "regular"
+                }
+              ],
+              "tempo": "synthetic-3-1-2",
+              "comparable_sessions": 2,
+              "sleep_pair_count": 2,
+              "sleep_summary_text": "可回查 2 场训练的前置主睡眠和实际完成记录。",
+              "pairs": [
+                {
+                  "training_date": "2026-11-18",
+                  "load_kg": 60,
+                  "repetitions": 12,
+                  "original_group": "6fc6d693-365a-5180-9289-947a05a2790b",
+                  "training_storage_row": 3,
+                  "training_revision": 1,
+                  "training_session": 3,
+                  "sleep_minutes": 480,
+                  "sleep_episode": "observed-sleep:85371e9a54515883f84da14274a48db3d161607d733dbf4a7bebba090cc44c0f",
+                  "sleep_source": {
+                    "available_at": "2026-11-18T07:05:00+08:00",
+                    "record_ref": "health_sample:3",
+                    "revision_sha256": "36da7d5fc96504940931737d2dbf97bf5d71cd813eb01aa47af9183f81721be5",
+                    "source_record_id": "synthetic-sleep-exporter:sleep-2026-11-18"
+                  },
+                  "expanded_drilldown": {
+                    "original": "",
+                    "source": "",
+                    "summary": "2026/11/18训练 · 60 kg × 12 次 · RIR 2 · 此前主睡眠 480 分钟"
+                  }
+                },
+                {
+                  "training_date": "2026-11-21",
+                  "load_kg": 60,
+                  "repetitions": 9,
+                  "original_group": "ba11518d-3908-522b-aa86-72a3fdfbab46",
+                  "training_storage_row": 4,
+                  "training_revision": 1,
+                  "training_session": 4,
+                  "sleep_minutes": 500,
+                  "sleep_episode": "observed-sleep:e709f2f487a62dbb4b304953f9d65c976c6956c48d972e4db1b69f7a7e5e3148",
+                  "sleep_source": {
+                    "available_at": "2026-11-21T07:05:00+08:00",
+                    "record_ref": "health_sample:4",
+                    "revision_sha256": "11ae300bb1b180c024eac1e80afa471c0dd85f3afed150526c26a1086b71b053",
+                    "source_record_id": "synthetic-sleep-exporter:sleep-2026-11-21"
+                  },
+                  "expanded_drilldown": {
+                    "original": "",
+                    "source": "",
+                    "summary": "2026/11/21训练 · 60 kg × 9 次 · RIR 2 · 此前主睡眠 500 分钟"
+                  }
+                }
+              ],
+              "comparison_limitations": [
+                "distinct_training_days_insufficient",
+                "review_interrupted_sequence",
+                "review_training_protocol_incompatible"
+              ]
+            },
+            "A": {
+              "instance_id": "f7a984d7-0c54-5dab-a6f3-18e290cac89b",
+              "plan_position": 1,
+              "equipment_id": "synthetic-f4-bar",
+              "equipment_text": "杠铃 · 外部总重\n0 / 1 组完成",
+              "card_tracks": [
+                {
+                  "title": "杠铃平板卧推（合计外重 60 kg，原第 1 组） · 节奏 synthetic-3-1-2",
+                  "text": "可比较的场次不足 · 原第 1 组 · 2 场实际 · 0 场符合比较条件",
+                  "direction": "insufficient",
+                  "readings": [
+                    {
+                      "reading": "60 kg × 12 次",
+                      "ref": "6fc6d693-365a-5180-9289-947a05a2790b",
+                      "revision": 1,
+                      "date": "2026-11-18T18:00:00+08:00",
+                      "eligible": false
+                    },
+                    {
+                      "reading": "60 kg × 9 次",
+                      "ref": "ba11518d-3908-522b-aa86-72a3fdfbab46",
+                      "revision": 1,
+                      "date": "2026-11-21T18:00:00+08:00",
+                      "eligible": false
+                    }
+                  ],
+                  "equipment_id": "synthetic-f4-bar",
+                  "tempo": "synthetic-3-1-2"
+                },
+                {
+                  "title": "杠铃平板卧推（合计外重 60 kg，原第 1 组） · 节奏 regular",
+                  "text": "同条件次数上升 · 原第 1 组 · 2 场实际 · 2 场符合比较条件",
+                  "direction": "higher",
+                  "readings": [
+                    {
+                      "reading": "60 kg × 8 次",
+                      "ref": "527f6e15-c367-56c0-a754-2c1740fa8bad",
+                      "revision": 1,
+                      "date": "2026-11-17T18:00:00+08:00",
+                      "eligible": true
+                    },
+                    {
+                      "reading": "60 kg × 10 次",
+                      "ref": "ba580617-ee3a-5689-be4e-293ae090298c",
+                      "revision": 1,
+                      "date": "2026-11-20T18:00:00+08:00",
+                      "eligible": true
+                    }
+                  ],
+                  "equipment_id": "synthetic-f4-bar",
+                  "tempo": "regular"
+                }
+              ],
+              "tempo": "regular",
+              "comparable_sessions": 2,
+              "sleep_pair_count": 2,
+              "sleep_summary_text": "可回查 2 场训练的前置主睡眠和实际完成记录。",
+              "pairs": [
+                {
+                  "training_date": "2026-11-17",
+                  "load_kg": 60,
+                  "repetitions": 8,
+                  "original_group": "527f6e15-c367-56c0-a754-2c1740fa8bad",
+                  "training_storage_row": 1,
+                  "training_revision": 1,
+                  "training_session": 1,
+                  "sleep_minutes": 450,
+                  "sleep_episode": "observed-sleep:4c82c2f3f8b3b547e4ebfbe707f90ba95237f9f9abb8da3911d6a190402ef555",
+                  "sleep_source": {
+                    "available_at": "2026-11-17T07:05:00+08:00",
+                    "record_ref": "health_sample:1",
+                    "revision_sha256": "877b849fcb5dbc877513bae8b5a8638de17b63432c36645b8f7efad3266c9f9f",
+                    "source_record_id": "synthetic-sleep-exporter:sleep-2026-11-17"
+                  },
+                  "expanded_drilldown": {
+                    "original": "",
+                    "source": "",
+                    "summary": "2026/11/17训练 · 60 kg × 8 次 · RIR 2 · 此前主睡眠 450 分钟"
+                  }
+                },
+                {
+                  "training_date": "2026-11-20",
+                  "load_kg": 60,
+                  "repetitions": 10,
+                  "original_group": "ba580617-ee3a-5689-be4e-293ae090298c",
+                  "training_storage_row": 2,
+                  "training_revision": 1,
+                  "training_session": 2,
+                  "sleep_minutes": 450,
+                  "sleep_episode": "observed-sleep:e381bf113d5b1e343a834bf4d4a81f347c7e7718e20927e943d03bff5a7ffaf5",
+                  "sleep_source": {
+                    "available_at": "2026-11-20T07:05:00+08:00",
+                    "record_ref": "health_sample:2",
+                    "revision_sha256": "edec7274d20865479ddb84b1f984e6e2d77237ca6673d6e8867f3c85b733bd34",
+                    "source_record_id": "synthetic-sleep-exporter:sleep-2026-11-20"
+                  },
+                  "expanded_drilldown": {
+                    "original": "",
+                    "source": "",
+                    "summary": "2026/11/20训练 · 60 kg × 10 次 · RIR 2 · 此前主睡眠 450 分钟"
+                  }
+                }
+              ],
+              "comparison_limitations": [
+                "distinct_training_days_insufficient",
+                "review_interrupted_sequence",
+                "review_training_protocol_incompatible"
+              ]
+            }
+          },
+          "subsequent_training_save": null
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,90 @@
+........................................................................ [ 21%]
+........................................................................ [ 42%]
+........................................................................ [ 63%]
+........................................................................ [ 84%]
+..........................FF.........................                    [100%]
+=================================== FAILURES ===================================
+_ test_observation_history_remains_independent_of_completed_model_preview_api[completed] _
+
+tmp_path = PosixPath('$RUN/full-03/worker-07/pytest-base/test_observation_history_remai0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xffff5d1a6bd0>
+status = 'completed'
+
+    @pytest.mark.parametrize("status", ["completed", "unavailable"])
+    def test_observation_history_remains_independent_of_completed_model_preview_api(tmp_path, monkeypatch, status):
+        with closing(Repository(tmp_path / "pretraining.db")) as repo:
+            earlier = _observation_entry(status)
+            _save_observation_review(repo, "earlier-observation", earlier)
+            for identity, user in (("stale-own", "local"), ("foreign", "other")):
+                other = deepcopy(earlier)
+                other["scope"]["cutoff_time"] = "2026-12-01T18:00:00+08:00"
+                _save_observation_review(repo, identity, other, ready=user != "local", user=user,
+                                         at="2026-12-01T19:00:00+08:00")
+            headers = list(session_review.judgment_previews_as_of(repo, "2026-12-03T18:00:00+08:00", targets=[CHEST]))
+            assert len(headers) == (1 if status == "completed" else 0)
+            if headers:
+                assert json.loads(headers[0]["entry"])["target_id"] == CHEST
+            # The model-only stream deliberately omits unavailable judgments. Its
+            # shape or filter must not discard valid model-free observations.
+            monkeypatch.setattr(session_review, "judgment_previews_as_of",
+                                lambda *args, **kwargs: (_ for _ in ()).throw(AssertionError("model prior API used")))
+            case = deepcopy(earlier)
+            case["scope"]["cutoff_time"] = "2026-12-03T18:00:00+08:00"
+            new = {**case["descriptive_facts"][0]["points"][0], "id": "new-set", "date": "2026-12-02",
+                   "session_id": 2, "occurred_at": "2026-12-02T18:00:00+08:00", "value": 10}
+            case["descriptive_facts"][0]["points"].append(new)
+            case["observation_actions"][0]["baseline"] = {key: new[key] for key in ("id", "revision", "session_id", "date", "value")}
+            bind_observation_followups(repo, [case])
+            action, = case["observation_actions"]
+            assert action["prior_observation"]["source_id"] == "earlier-observation"
+>           assert action["status"] == "observed_rise" and action["followup"]["before"] == 8
+E           AssertionError: assert ('awaiting_observation' == 'observed_rise'
+E             
+E             - observed_rise
+E             + awaiting_observation)
+
+tests/integration/test_observation_followup_index.py:160: AssertionError
+_ test_observation_history_remains_independent_of_completed_model_preview_api[unavailable] _
+
+tmp_path = PosixPath('$RUN/full-03/worker-07/pytest-base/test_observation_history_remai1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xffff5cdc1e10>
+status = 'unavailable'
+
+    @pytest.mark.parametrize("status", ["completed", "unavailable"])
+    def test_observation_history_remains_independent_of_completed_model_preview_api(tmp_path, monkeypatch, status):
+        with closing(Repository(tmp_path / "pretraining.db")) as repo:
+            earlier = _observation_entry(status)
+            _save_observation_review(repo, "earlier-observation", earlier)
+            for identity, user in (("stale-own", "local"), ("foreign", "other")):
+                other = deepcopy(earlier)
+                other["scope"]["cutoff_time"] = "2026-12-01T18:00:00+08:00"
+                _save_observation_review(repo, identity, other, ready=user != "local", user=user,
+                                         at="2026-12-01T19:00:00+08:00")
+            headers = list(session_review.judgment_previews_as_of(repo, "2026-12-03T18:00:00+08:00", targets=[CHEST]))
+            assert len(headers) == (1 if status == "completed" else 0)
+            if headers:
+                assert json.loads(headers[0]["entry"])["target_id"] == CHEST
+            # The model-only stream deliberately omits unavailable judgments. Its
+            # shape or filter must not discard valid model-free observations.
+            monkeypatch.setattr(session_review, "judgment_previews_as_of",
+                                lambda *args, **kwargs: (_ for _ in ()).throw(AssertionError("model prior API used")))
+            case = deepcopy(earlier)
+            case["scope"]["cutoff_time"] = "2026-12-03T18:00:00+08:00"
+            new = {**case["descriptive_facts"][0]["points"][0], "id": "new-set", "date": "2026-12-02",
+                   "session_id": 2, "occurred_at": "2026-12-02T18:00:00+08:00", "value": 10}
+            case["descriptive_facts"][0]["points"].append(new)
+            case["observation_actions"][0]["baseline"] = {key: new[key] for key in ("id", "revision", "session_id", "date", "value")}
+            bind_observation_followups(repo, [case])
+            action, = case["observation_actions"]
+            assert action["prior_observation"]["source_id"] == "earlier-observation"
+>           assert action["status"] == "observed_rise" and action["followup"]["before"] == 8
+E           AssertionError: assert ('awaiting_observation' == 'observed_rise'
+E             
+E             - observed_rise
+E             + awaiting_observation)
+
+tests/integration/test_observation_followup_index.py:160: AssertionError
+=========================== short test summary info ============================
+FAILED tests/integration/test_observation_followup_index.py::test_observation_history_remains_independent_of_completed_model_preview_api[completed]
+FAILED tests/integration/test_observation_followup_index.py::test_observation_history_remains_independent_of_completed_model_preview_api[unavailable]
+2 failed, 339 passed in 185.70s (0:03:05)

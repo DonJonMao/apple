@@ -1,0 +1,9 @@
+Traceback (most recent call last):
+  File "$RUN/scripts/controlled_week.py", line 402, in <module>
+    main()
+  File "$RUN/scripts/controlled_week.py", line 390, in main
+    browser_reading(browser, base, work, db, out, width, result)
+  File "$RUN/scripts/controlled_week.py", line 240, in browser_reading
+    assert audit["contract_satisfiable"] and audit["attempts"][0]["publication_valid"]
+           ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+KeyError: 'contract_satisfiable'

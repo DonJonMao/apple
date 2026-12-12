@@ -1,0 +1,18 @@
+session-pretraining-review-1.4.0 session-review-action-1.1.0
+{} verify 3 3 尚待核对。先确认不适、疲劳和热身反应。有相关不适时不为复测继续。
+{'pain': 'denied', 'fatigue': 0, 'muscle': 'chest'} conditional 3 3 已记录无相关不适、无疲劳。热身正常、状态未变且计划允许时才观察。
+{'fatigue': 3, 'soreness': 2, 'muscle': None} fatigue 0 0 已记录明显疲劳，先核对当天状态和热身反应，按已有规则调整，不为复测硬做。
+{'fatigue': 3, 'soreness': 2, 'muscle': 'chest'} fatigue 0 0 已记录明显疲劳，先核对当天状态和热身反应，按已有规则调整，不为复测硬做。
+{'fatigue': 3, 'soreness': 2, 'muscle': '左胸'} verify 3 3 尚待核对。先确认不适、疲劳和热身反应。有相关不适时不为复测继续。
+{'fatigue': 3, 'soreness': 2, 'muscle': '胸大肌'} verify 3 3 尚待核对。先确认不适、疲劳和热身反应。有相关不适时不为复测继续。
+{'fatigue': 3, 'soreness': 2, 'muscle': '位置不清'} verify 3 3 尚待核对。先确认不适、疲劳和热身反应。有相关不适时不为复测继续。
+{'pain': 'reported', 'fatigue': 3, 'muscle': '左胸'} verify 0 0 尚待核对。已有状态记录需确认，先核对是否仍有相关不适或明显疲劳。
+{'pain': 'reported', 'fatigue': 3, 'muscle': '胸部'} verify 0 0 尚待核对。已有状态记录需确认，先核对是否仍有相关不适或明显疲劳。
+{'pain': 'reported', 'fatigue': 3, 'muscle': '位置不清'} verify 0 0 尚待核对。已有状态记录需确认，先核对是否仍有相关不适或明显疲劳。
+unchanged saved False True
+switch_session saved False True
+switch_group saved False True
+switch_instance saved False True
+pain error True True
+revoked error True True
+locked error True True

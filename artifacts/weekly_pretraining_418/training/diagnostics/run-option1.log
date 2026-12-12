@@ -1,0 +1,11 @@
+changed {'set_uuid': 'de1ddf3e-b5e5-5607-addc-fc8b6fecb130', 'load_value': '45', 'reps': 9, 'rir': 1.0, 'revision': 2, 'completion_state': 'completed'}
+Traceback (most recent call last):
+  File "$REPO/tests/training/training_option_browser.py", line 163, in <module>
+    main()
+  File "$REPO/tests/training/training_option_browser.py", line 155, in main
+    result = verify(browser, output / mode, mode)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "$REPO/tests/training/training_option_browser.py", line 127, in verify
+    assert saved["completion_state"] == "completed" and float(saved["load_value"]) == 45 and saved["reps"] == 9
+                                                                                             ^^^^^^^^^^^^^^^^^^
+AssertionError

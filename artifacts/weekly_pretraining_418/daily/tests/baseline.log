@@ -1,0 +1,229 @@
+$RUN/base417/src/healthzip/training/session_review.py session-pretraining-review-1.4.0
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF                                       [100%]
+=================================== FAILURES ===================================
+_ test_signed_direction_and_all_original_revisions_without_prior_report[trajectory0-higher-3 \u9879\u52a8\u4f5c\u90fd\u63d0\u9ad8] _
+/tmp/tmp.V2s8byD67S/test_daily_reading_418.py:63: in test_signed_direction_and_all_original_revisions_without_prior_report
+    assert target["direction"] == direction
+           ^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'direction'
+_ test_signed_direction_and_all_original_revisions_without_prior_report[trajectory1-lower-3 \u9879\u52a8\u4f5c\u90fd\u56de\u843d] _
+/tmp/tmp.V2s8byD67S/test_daily_reading_418.py:63: in test_signed_direction_and_all_original_revisions_without_prior_report
+    assert target["direction"] == direction
+           ^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'direction'
+_ test_signed_direction_and_all_original_revisions_without_prior_report[trajectory2-stable-3 \u9879\u52a8\u4f5c\u90fd\u6301\u5e73] _
+/tmp/tmp.V2s8byD67S/test_daily_reading_418.py:63: in test_signed_direction_and_all_original_revisions_without_prior_report
+    assert target["direction"] == direction
+           ^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'direction'
+_ test_signed_direction_and_all_original_revisions_without_prior_report[trajectory3-mixed-\u5148\u5347\u540e\u56de\u843d] _
+/tmp/tmp.V2s8byD67S/test_daily_reading_418.py:63: in test_signed_direction_and_all_original_revisions_without_prior_report
+    assert target["direction"] == direction
+           ^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'direction'
+_ test_signed_direction_and_all_original_revisions_without_prior_report[trajectory4-lower-\u672b\u4e24\u6b21\u6301\u5e73] _
+/tmp/tmp.V2s8byD67S/test_daily_reading_418.py:63: in test_signed_direction_and_all_original_revisions_without_prior_report
+    assert target["direction"] == direction
+           ^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'direction'
+____ test_opposing_actuals_change_focus_and_only_partial_coverage_is_named _____
+/tmp/tmp.V2s8byD67S/test_daily_reading_418.py:82: in test_opposing_actuals_change_focus_and_only_partial_coverage_is_named
+    assert "分化" in mixed["today_reading"]["headline"]
+                   ^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'today_reading'
+_ test_different_positions_and_same_day_do_not_manufacture_votes[histories0-\u7ec4\u4f4d\u5206\u5316] _
+/tmp/tmp.V2s8byD67S/test_daily_reading_418.py:113: in test_different_positions_and_same_day_do_not_manufacture_votes
+    assert expected in target["headline"] + target["brief"]
+                       ^^^^^^^^^^^^^^^^^^
+E   KeyError: 'headline'
+_ test_different_positions_and_same_day_do_not_manufacture_votes[histories1-\u540c\u65e5] _
+/tmp/tmp.V2s8byD67S/test_daily_reading_418.py:113: in test_different_positions_and_same_day_do_not_manufacture_votes
+    assert expected in target["headline"] + target["brief"]
+                       ^^^^^^^^^^^^^^^^^^
+E   KeyError: 'headline'
+_ test_different_positions_and_same_day_do_not_manufacture_votes[histories2-\u540c\u65f6] _
+/tmp/tmp.V2s8byD67S/test_daily_reading_418.py:113: in test_different_positions_and_same_day_do_not_manufacture_votes
+    assert expected in target["headline"] + target["brief"]
+                       ^^^^^^^^^^^^^^^^^^
+E   KeyError: 'headline'
+_______ test_protocol_missing_retains_raw_m01_even_without_period_report _______
+/tmp/tmp.V2s8byD67S/test_daily_reading_418.py:125: in test_protocol_missing_retains_raw_m01_even_without_period_report
+    assert "12、10、8 次" in signed["today_reading"]["brief"]
+                          ^^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'today_reading'
+_ test_refresh_rechecks_original_question_instead_of_replacing_the_baseline[refresh] _
+/tmp/tmp.V2s8byD67S/test_daily_reading_418.py:161: in test_refresh_rechecks_original_question_instead_of_replacing_the_baseline
+    assert now["prior_observation"]["source_id"] == old["report_id"]
+E   AssertionError: assert '5745228f610b...2f98d803b41cf' == 'd02a1d01f667...ab5126ee9aa2d'
+E     
+E     - d02a1d01f667317704ebc03a31b4923c57637f9f88d55a071a2ab5126ee9aa2d
+E     + 5745228f610b1eb8c3c478d4948f54059946737930e594e67542f98d803b41cf
+_ test_refresh_rechecks_original_question_instead_of_replacing_the_baseline[state] _
+/tmp/tmp.V2s8byD67S/test_daily_reading_418.py:161: in test_refresh_rechecks_original_question_instead_of_replacing_the_baseline
+    assert now["prior_observation"]["source_id"] == old["report_id"]
+E   AssertionError: assert '5745228f610b...2f98d803b41cf' == 'ac0d0968ec09...742280baa5af5'
+E     
+E     - ac0d0968ec0941c0c39e8980c1c3ebaeac31cc15967d77fc0e0742280baa5af5
+E     + 5745228f610b1eb8c3c478d4948f54059946737930e594e67542f98d803b41cf
+_ test_refresh_rechecks_original_question_instead_of_replacing_the_baseline[plan] _
+/tmp/tmp.V2s8byD67S/test_daily_reading_418.py:161: in test_refresh_rechecks_original_question_instead_of_replacing_the_baseline
+    assert now["prior_observation"]["source_id"] == old["report_id"]
+E   AssertionError: assert '5745228f610b...2f98d803b41cf' == '4d7d36cf1884...f73fb4e26a58a'
+E     
+E     - 4d7d36cf18849c910e5e399c256387caa7ba4a24d7ebf89dd49f73fb4e26a58a
+E     + 5745228f610b1eb8c3c478d4948f54059946737930e594e67542f98d803b41cf
+_ test_refresh_rechecks_original_question_instead_of_replacing_the_baseline[corrected] _
+/tmp/tmp.V2s8byD67S/test_daily_reading_418.py:161: in test_refresh_rechecks_original_question_instead_of_replacing_the_baseline
+    assert now["prior_observation"]["source_id"] == old["report_id"]
+E   AssertionError: assert '5745228f610b...2f98d803b41cf' == '5b80530d1861...8f84f84700c1f'
+E     
+E     - 5b80530d18613a891ed15cbb4c6fcffdcc717fa160bf549103e8f84f84700c1f
+E     + 5745228f610b1eb8c3c478d4948f54059946737930e594e67542f98d803b41cf
+_ test_refresh_rechecks_original_question_instead_of_replacing_the_baseline[omitted] _
+/tmp/tmp.V2s8byD67S/test_daily_reading_418.py:161: in test_refresh_rechecks_original_question_instead_of_replacing_the_baseline
+    assert now["prior_observation"]["source_id"] == old["report_id"]
+E   AssertionError: assert '5745228f610b...2f98d803b41cf' == 'd85c95bb06b1...be3364b9142c1'
+E     
+E     - d85c95bb06b1a7cddcdde7fcf4208670f9cc245982adbe9979abe3364b9142c1
+E     + 5745228f610b1eb8c3c478d4948f54059946737930e594e67542f98d803b41cf
+_ test_local_facts_readable_before_controlled_transport_and_late_answer_never_activates[complete] _
+/tmp/tmp.V2s8byD67S/test_daily_reading_418.py:198: in test_local_facts_readable_before_controlled_transport_and_late_answer_never_activates
+    receipt, pending = review.issue_live_review(repo, request, judgment_request=runtime)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'healthzip.training.session_review' has no attribute 'issue_live_review'
+_ test_local_facts_readable_before_controlled_transport_and_late_answer_never_activates[first_work] _
+/tmp/tmp.V2s8byD67S/test_daily_reading_418.py:198: in test_local_facts_readable_before_controlled_transport_and_late_answer_never_activates
+    receipt, pending = review.issue_live_review(repo, request, judgment_request=runtime)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'healthzip.training.session_review' has no attribute 'issue_live_review'
+_ test_local_facts_readable_before_controlled_transport_and_late_answer_never_activates[revoked] _
+/tmp/tmp.V2s8byD67S/test_daily_reading_418.py:198: in test_local_facts_readable_before_controlled_transport_and_late_answer_never_activates
+    receipt, pending = review.issue_live_review(repo, request, judgment_request=runtime)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'healthzip.training.session_review' has no attribute 'issue_live_review'
+_ test_local_facts_readable_before_controlled_transport_and_late_answer_never_activates[plan] _
+/tmp/tmp.V2s8byD67S/test_daily_reading_418.py:198: in test_local_facts_readable_before_controlled_transport_and_late_answer_never_activates
+    receipt, pending = review.issue_live_review(repo, request, judgment_request=runtime)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'healthzip.training.session_review' has no attribute 'issue_live_review'
+_ test_local_facts_readable_before_controlled_transport_and_late_answer_never_activates[revision] _
+/tmp/tmp.V2s8byD67S/test_daily_reading_418.py:198: in test_local_facts_readable_before_controlled_transport_and_late_answer_never_activates
+    receipt, pending = review.issue_live_review(repo, request, judgment_request=runtime)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'healthzip.training.session_review' has no attribute 'issue_live_review'
+_ test_local_facts_readable_before_controlled_transport_and_late_answer_never_activates[superseded] _
+/tmp/tmp.V2s8byD67S/test_daily_reading_418.py:198: in test_local_facts_readable_before_controlled_transport_and_late_answer_never_activates
+    receipt, pending = review.issue_live_review(repo, request, judgment_request=runtime)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'healthzip.training.session_review' has no attribute 'issue_live_review'
+_ test_local_facts_readable_before_controlled_transport_and_late_answer_never_activates[offline] _
+/tmp/tmp.V2s8byD67S/test_daily_reading_418.py:198: in test_local_facts_readable_before_controlled_transport_and_late_answer_never_activates
+    receipt, pending = review.issue_live_review(repo, request, judgment_request=runtime)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'healthzip.training.session_review' has no attribute 'issue_live_review'
+___ test_locked_training_supplies_the_next_sessions_new_actual_not_a_rewrite ___
+/tmp/tmp.V2s8byD67S/test_daily_reading_418.py:247: in test_locked_training_supplies_the_next_sessions_new_actual_not_a_rewrite
+    assert old["followup"]["before"] == 8 and old["followup"]["after"] == 10
+           ^^^^^^^^^^^^^^^
+E   KeyError: 'followup'
+_ test_corrected_target_cannot_retain_the_same_headline_as_three_eligible_exercises _
+/tmp/tmp.V2s8byD67S/test_daily_reading_418.py:279: in test_corrected_target_cannot_retain_the_same_headline_as_three_eligible_exercises
+    assert "3 项动作都回落" in old["today_reading"]["headline"]
+                         ^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'today_reading'
+_____________ test_side_specific_proof_cannot_fill_the_other_side ______________
+/tmp/tmp.V2s8byD67S/test_daily_reading_418.py:313: in test_side_specific_proof_cannot_fill_the_other_side
+    assert len(right["recent_reading"]["records"]) == 3
+               ^^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'recent_reading'
+___ test_live_worker_exposes_current_signed_facts_while_optional_reply_waits ___
+/tmp/tmp.V2s8byD67S/test_daily_reading_418.py:336: in test_live_worker_exposes_current_signed_facts_while_optional_reply_waits
+    receipt = future.result(timeout=10)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../anaconda3/lib/python3.11/concurrent/futures/_base.py:458: in result
+    raise TimeoutError()
+E   TimeoutError
+----------------------------- Captured stderr call -----------------------------
+2026-12-12 15:34:17.329 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+_ test_today_distinguishes_positions_without_suggesting_an_unscheduled_retest[True] _
+/tmp/tmp.V2s8byD67S/test_daily_reading_418.py:356: in test_today_distinguishes_positions_without_suggesting_an_unscheduled_retest
+    today = signed["today_reading"]
+            ^^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'today_reading'
+_ test_today_distinguishes_positions_without_suggesting_an_unscheduled_retest[False] _
+/tmp/tmp.V2s8byD67S/test_daily_reading_418.py:356: in test_today_distinguishes_positions_without_suggesting_an_unscheduled_retest
+    today = signed["today_reading"]
+            ^^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'today_reading'
+______ test_prior_actual_does_not_choose_between_repeated_plan_instances _______
+/tmp/tmp.V2s8byD67S/test_daily_reading_418.py:372: in test_prior_actual_does_not_choose_between_repeated_plan_instances
+    assert "8→10" in signed["today_reading"]["followup"]
+                     ^^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'today_reading'
+____ test_different_load_interrupts_adjacency_then_allows_a_new_pair[False] ____
+/tmp/tmp.V2s8byD67S/test_daily_reading_418.py:386: in test_different_load_interrupts_adjacency_then_allows_a_new_pair
+    assert target["direction"] == ("lower" if repeat else "insufficient")
+           ^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'direction'
+____ test_different_load_interrupts_adjacency_then_allows_a_new_pair[True] _____
+/tmp/tmp.V2s8byD67S/test_daily_reading_418.py:386: in test_different_load_interrupts_adjacency_then_allows_a_new_pair
+    assert target["direction"] == ("lower" if repeat else "insufficient")
+           ^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'direction'
+__________ test_retest_never_jumps_over_a_different_load[pretraining] __________
+/tmp/tmp.V2s8byD67S/test_daily_reading_418.py:412: in test_retest_never_jumps_over_a_different_load
+    assert observed["status"] == "incompatible_conditions"
+E   AssertionError: assert 'observed_rise' == 'incompatible_conditions'
+E     
+E     - incompatible_conditions
+E     + observed_rise
+_____________ test_retest_never_jumps_over_a_different_load[month] _____________
+/tmp/tmp.V2s8byD67S/test_daily_reading_418.py:412: in test_retest_never_jumps_over_a_different_load
+    assert observed["status"] == "incompatible_conditions"
+E   AssertionError: assert 'observed_rise' == 'incompatible_conditions'
+E     
+E     - incompatible_conditions
+E     + observed_rise
+_ test_already_signed_different_load_remains_a_separate_trace_not_a_last_session_claim _
+/tmp/tmp.V2s8byD67S/test_daily_reading_418.py:437: in test_already_signed_different_load_remains_a_separate_trace_not_a_last_session_claim
+    assert observed["status"] == "descriptive_difference"
+E   AssertionError: assert 'observed_rise' == 'descriptive_difference'
+E     
+E     - descriptive_difference
+E     + observed_rise
+=========================== short test summary info ============================
+FAILED ../../../../../../tmp/tmp.V2s8byD67S/test_daily_reading_418.py::test_signed_direction_and_all_original_revisions_without_prior_report[trajectory0-higher-3 \u9879\u52a8\u4f5c\u90fd\u63d0\u9ad8]
+FAILED ../../../../../../tmp/tmp.V2s8byD67S/test_daily_reading_418.py::test_signed_direction_and_all_original_revisions_without_prior_report[trajectory1-lower-3 \u9879\u52a8\u4f5c\u90fd\u56de\u843d]
+FAILED ../../../../../../tmp/tmp.V2s8byD67S/test_daily_reading_418.py::test_signed_direction_and_all_original_revisions_without_prior_report[trajectory2-stable-3 \u9879\u52a8\u4f5c\u90fd\u6301\u5e73]
+FAILED ../../../../../../tmp/tmp.V2s8byD67S/test_daily_reading_418.py::test_signed_direction_and_all_original_revisions_without_prior_report[trajectory3-mixed-\u5148\u5347\u540e\u56de\u843d]
+FAILED ../../../../../../tmp/tmp.V2s8byD67S/test_daily_reading_418.py::test_signed_direction_and_all_original_revisions_without_prior_report[trajectory4-lower-\u672b\u4e24\u6b21\u6301\u5e73]
+FAILED ../../../../../../tmp/tmp.V2s8byD67S/test_daily_reading_418.py::test_opposing_actuals_change_focus_and_only_partial_coverage_is_named
+FAILED ../../../../../../tmp/tmp.V2s8byD67S/test_daily_reading_418.py::test_different_positions_and_same_day_do_not_manufacture_votes[histories0-\u7ec4\u4f4d\u5206\u5316]
+FAILED ../../../../../../tmp/tmp.V2s8byD67S/test_daily_reading_418.py::test_different_positions_and_same_day_do_not_manufacture_votes[histories1-\u540c\u65e5]
+FAILED ../../../../../../tmp/tmp.V2s8byD67S/test_daily_reading_418.py::test_different_positions_and_same_day_do_not_manufacture_votes[histories2-\u540c\u65f6]
+FAILED ../../../../../../tmp/tmp.V2s8byD67S/test_daily_reading_418.py::test_protocol_missing_retains_raw_m01_even_without_period_report
+FAILED ../../../../../../tmp/tmp.V2s8byD67S/test_daily_reading_418.py::test_refresh_rechecks_original_question_instead_of_replacing_the_baseline[refresh]
+FAILED ../../../../../../tmp/tmp.V2s8byD67S/test_daily_reading_418.py::test_refresh_rechecks_original_question_instead_of_replacing_the_baseline[state]
+FAILED ../../../../../../tmp/tmp.V2s8byD67S/test_daily_reading_418.py::test_refresh_rechecks_original_question_instead_of_replacing_the_baseline[plan]
+FAILED ../../../../../../tmp/tmp.V2s8byD67S/test_daily_reading_418.py::test_refresh_rechecks_original_question_instead_of_replacing_the_baseline[corrected]
+FAILED ../../../../../../tmp/tmp.V2s8byD67S/test_daily_reading_418.py::test_refresh_rechecks_original_question_instead_of_replacing_the_baseline[omitted]
+FAILED ../../../../../../tmp/tmp.V2s8byD67S/test_daily_reading_418.py::test_local_facts_readable_before_controlled_transport_and_late_answer_never_activates[complete]
+FAILED ../../../../../../tmp/tmp.V2s8byD67S/test_daily_reading_418.py::test_local_facts_readable_before_controlled_transport_and_late_answer_never_activates[first_work]
+FAILED ../../../../../../tmp/tmp.V2s8byD67S/test_daily_reading_418.py::test_local_facts_readable_before_controlled_transport_and_late_answer_never_activates[revoked]
+FAILED ../../../../../../tmp/tmp.V2s8byD67S/test_daily_reading_418.py::test_local_facts_readable_before_controlled_transport_and_late_answer_never_activates[plan]
+FAILED ../../../../../../tmp/tmp.V2s8byD67S/test_daily_reading_418.py::test_local_facts_readable_before_controlled_transport_and_late_answer_never_activates[revision]
+FAILED ../../../../../../tmp/tmp.V2s8byD67S/test_daily_reading_418.py::test_local_facts_readable_before_controlled_transport_and_late_answer_never_activates[superseded]
+FAILED ../../../../../../tmp/tmp.V2s8byD67S/test_daily_reading_418.py::test_local_facts_readable_before_controlled_transport_and_late_answer_never_activates[offline]
+FAILED ../../../../../../tmp/tmp.V2s8byD67S/test_daily_reading_418.py::test_locked_training_supplies_the_next_sessions_new_actual_not_a_rewrite
+FAILED ../../../../../../tmp/tmp.V2s8byD67S/test_daily_reading_418.py::test_corrected_target_cannot_retain_the_same_headline_as_three_eligible_exercises
+FAILED ../../../../../../tmp/tmp.V2s8byD67S/test_daily_reading_418.py::test_side_specific_proof_cannot_fill_the_other_side
+FAILED ../../../../../../tmp/tmp.V2s8byD67S/test_daily_reading_418.py::test_live_worker_exposes_current_signed_facts_while_optional_reply_waits
+FAILED ../../../../../../tmp/tmp.V2s8byD67S/test_daily_reading_418.py::test_today_distinguishes_positions_without_suggesting_an_unscheduled_retest[True]
+FAILED ../../../../../../tmp/tmp.V2s8byD67S/test_daily_reading_418.py::test_today_distinguishes_positions_without_suggesting_an_unscheduled_retest[False]
+FAILED ../../../../../../tmp/tmp.V2s8byD67S/test_daily_reading_418.py::test_prior_actual_does_not_choose_between_repeated_plan_instances
+FAILED ../../../../../../tmp/tmp.V2s8byD67S/test_daily_reading_418.py::test_different_load_interrupts_adjacency_then_allows_a_new_pair[False]
+FAILED ../../../../../../tmp/tmp.V2s8byD67S/test_daily_reading_418.py::test_different_load_interrupts_adjacency_then_allows_a_new_pair[True]
+FAILED ../../../../../../tmp/tmp.V2s8byD67S/test_daily_reading_418.py::test_retest_never_jumps_over_a_different_load[pretraining]
+FAILED ../../../../../../tmp/tmp.V2s8byD67S/test_daily_reading_418.py::test_retest_never_jumps_over_a_different_load[month]
+FAILED ../../../../../../tmp/tmp.V2s8byD67S/test_daily_reading_418.py::test_already_signed_different_load_remains_a_separate_trace_not_a_last_session_claim
+34 failed in 39.11s

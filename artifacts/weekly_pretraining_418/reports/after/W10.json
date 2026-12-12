@@ -1,0 +1,265 @@
+{
+  "inputs": {
+    "cutoff_time": "2026-11-29T23:59:59+08:00",
+    "timezone": "Asia/Shanghai",
+    "selection_context": {}
+  },
+  "id": "29aa413259c53348f3437ab47e75724afcd32acb52e822cfa301ec8f69db68e5",
+  "version": "joint-period-report-4.18.0",
+  "view": "report-reading-view-6",
+  "seconds": 0.11554781347513199,
+  "synthetic": true,
+  "model_calls": 0,
+  "sha256": "a197554c6d18e50cc291400ee237cca254c0ef12c30d6fdf0b57b85a0abd0f95",
+  "summary": {
+    "actions": [
+      {
+        "baseline": {
+          "comparison_eligible": true,
+          "date": "2026-11-25",
+          "exercise_position": 0,
+          "id": "08ff60b4-f647-5fe0-9bf1-d3199176f721",
+          "occurred_at": "2026-11-25T18:03:40+08:00",
+          "prior_completed_work_sets": 0,
+          "rest_seconds": null,
+          "revision": 2,
+          "rir": 2.0,
+          "rir_interval": null,
+          "session_id": 1,
+          "unit": "repetitions",
+          "value": 8.0
+        },
+        "body_evidence": [],
+        "comparison_condition": {
+          "assistance_method": null,
+          "definition_version": 1,
+          "effective_bar_mass_kg": null,
+          "equipment_instance_id": "synthetic-judgment-barbell",
+          "equipment_type": "barbell",
+          "implement_count": null,
+          "load_basis": "external_total_kg",
+          "measurement_mode": "repetitions",
+          "protocol": {
+            "effort_protocol": "self_reported_RIR",
+            "protocol_id": "standard",
+            "reference_policy_id": "first_work_set",
+            "rest_protocol": null,
+            "tempo": "controlled",
+            "version": "1"
+          },
+          "repetition_semantics": "simultaneous",
+          "rom_protocol": "full",
+          "settings": {
+            "bench_angle": 0,
+            "grip": "overhand"
+          },
+          "side": "both",
+          "symmetric_loading": null,
+          "variant_id": null
+        },
+        "condition_key": "5c8edae3c9f9c61b6c409931f03fcd7ad0bc91016749d6e355aa73606c804613",
+        "conditions": [
+          "usual_state_and_no_discomfort",
+          "fatigue_or_unusual_warmup",
+          "discomfort",
+          "unknown_state",
+          "not_scheduled"
+        ],
+        "display_exercise": "杠铃平板卧推",
+        "exercise": "杠铃平板卧推",
+        "exercise_id": "psa.ex.barbell_bench_press",
+        "finding_refs": [
+          "08ff60b4-f647-5fe0-9bf1-d3199176f721"
+        ],
+        "id": "3664f16cb11da5c65909b8f3043d608dc218ef6a4e441320fbd25c5ab544831a",
+        "order_changed": false,
+        "plan": null,
+        "plan_condition_changes": [],
+        "plan_status": "not_selected",
+        "reading_version": 3,
+        "recorded_load": 60.0,
+        "recorded_load_unit": "kg",
+        "review_focus": "start",
+        "series_id": "6e2a9f05594881708f6956758013a3e68a0ffe410cc0f9d4b7bb31bd474927b7",
+        "set_position": 1,
+        "status": "awaiting_observation",
+        "target_id": "muscle.pectoralis_major",
+        "updates": [
+          "rise",
+          "level_below_prior_high",
+          "fall",
+          "divergent",
+          "no_new_record",
+          "incompatible_conditions"
+        ]
+      }
+    ],
+    "body": [
+      "杠铃平板卧推第 1 个工作组：没有可用的练前身体配对，先核对已记录执行条件，并在训练当天确认状态。",
+      "身体与表现的共同变化不证明原因。睡眠质量、未测生活因素和实际努力仍可能影响解释。"
+    ],
+    "brief": {
+      "action": "下次有安排时，针对杠铃平板卧推，先确认器械、负荷与组位，再记录实际完成量。",
+      "body": "缺少可比的练前身体配对，不能据此判断恢复。",
+      "finding": "胸大肌｜杠铃平板卧推 8 次，先作起点。",
+      "safety": "状态如常、无相关不适且热身正常时再对照。有不适或明显疲劳先处理状态，不为复测硬做。",
+      "update": "下次按相同条件记录，再看各项能否保持。"
+    },
+    "coverage": {
+      "distinct_main_sleep_nights": 0,
+      "recorded_work_sets": 1,
+      "sessions": 1
+    },
+    "evidence": [
+      {
+        "refs": [
+          "08ff60b4-f647-5fe0-9bf1-d3199176f721"
+        ],
+        "role": "finding",
+        "series_id": "6e2a9f05594881708f6956758013a3e68a0ffe410cc0f9d4b7bb31bd474927b7",
+        "target_id": "muscle.pectoralis_major",
+        "text": "杠铃平板卧推 · 合计外重60 kg · 原第 1 组。周内记录 25 日 8 次。周内只有一场，尚无周内走势。杠铃平板卧推 8 次，先作起点。本周 [2026-11-23T00:00:00+08:00, 2026-11-29T23:59:59+08:00)，1 场可比，中位数 8 次。上周同期 [2026-11-16T00:00:00+08:00, 2026-11-22T23:59:59+08:00)，0 场可比，没有可比值。"
+      },
+      {
+        "refs": [
+          "08ff60b4-f647-5fe0-9bf1-d3199176f721"
+        ],
+        "role": "action",
+        "series_id": "6e2a9f05594881708f6956758013a3e68a0ffe410cc0f9d4b7bb31bd474927b7",
+        "target_id": "muscle.pectoralis_major",
+        "text": "杠铃平板卧推第 1 个工作组，2026-11-25 实际记录为 8 次。未选择适用的当前计划，先核对下一次安排。"
+      }
+    ],
+    "last_training_date": "2026-11-25",
+    "overall_review": {
+      "exercise_ids": [],
+      "limitations": [
+        "不同部位关联的同一身体记录仍是同一次观察，不增加独立身体样本。",
+        "共同变化不能确定原因，也不证明全身或局部恢复异常；各动作及相反观察仍需分别核对。"
+      ],
+      "pairs": [],
+      "priority": "individual_task_review",
+      "reading": [],
+      "status": "not_established",
+      "target_ids": [],
+      "version": "cross-target-body-observations-1"
+    },
+    "period": "week",
+    "period_label": "2026-11-23 至 11-29 · 截至周日23:59 · 已记 1 场 · 最近 11-25",
+    "records": [
+      {
+        "available_at": "2026-11-25T18:03:40+08:00",
+        "comparison_eligible": true,
+        "condition": {
+          "assistance_method": null,
+          "definition_version": 1,
+          "effective_bar_mass_kg": null,
+          "equipment_instance_id": "synthetic-judgment-barbell",
+          "equipment_type": "barbell",
+          "implement_count": null,
+          "load_basis": "external_total_kg",
+          "measurement_mode": "repetitions",
+          "protocol": {
+            "effort_protocol": "self_reported_RIR",
+            "protocol_id": "standard",
+            "reference_policy_id": "first_work_set",
+            "rest_protocol": null,
+            "tempo": "controlled",
+            "version": "1"
+          },
+          "repetition_semantics": "simultaneous",
+          "rom_protocol": "full",
+          "settings": {
+            "bench_angle": 0,
+            "grip": "overhand"
+          },
+          "side": "both",
+          "symmetric_loading": null,
+          "variant_id": null
+        },
+        "date": "2026-11-25",
+        "display_exercise": "杠铃平板卧推",
+        "exercise": "杠铃平板卧推",
+        "exercise_id": "psa.ex.barbell_bench_press",
+        "exercise_position": 0,
+        "id": "08ff60b4-f647-5fe0-9bf1-d3199176f721",
+        "late_body": [],
+        "limitations": [],
+        "load": 60.0,
+        "load_basis": "external_total_kg",
+        "load_unit": "kg",
+        "local_time": "18:03",
+        "mode": "repetitions",
+        "occurred_at": "2026-11-25T18:03:40+08:00",
+        "pain_flag": false,
+        "phase": "in_period",
+        "physiology": [],
+        "prior_completed_work_sets": 0,
+        "quality": "acceptable",
+        "rest_seconds": null,
+        "revision": 2,
+        "rir": 2.0,
+        "series_id": "6e2a9f05594881708f6956758013a3e68a0ffe410cc0f9d4b7bb31bd474927b7",
+        "session_exercise_id": "6f5b8617-6af6-50e6-9e40-01448f96e44a",
+        "session_id": 1,
+        "set_position": 1,
+        "sleep": null,
+        "source_event_id": "v3-complete-2026-11-25-psa.ex.barbell_bench_press",
+        "unit": "repetitions",
+        "value": 8.0
+      }
+    ],
+    "review_focus": "start",
+    "targets": [
+      {
+        "conclusion": "杠铃平板卧推 8 次，先作起点。",
+        "findings": [
+          "杠铃平板卧推 · 合计外重60 kg · 原第 1 组。周内记录 25 日 8 次。周内只有一场，尚无周内走势。杠铃平板卧推 8 次，先作起点。本周 [2026-11-23T00:00:00+08:00, 2026-11-29T23:59:59+08:00)，1 场可比，中位数 8 次。上周同期 [2026-11-16T00:00:00+08:00, 2026-11-22T23:59:59+08:00)，0 场可比，没有可比值。"
+        ],
+        "headline": "胸大肌｜杠铃平板卧推 8 次，先作起点。",
+        "label": "胸大肌",
+        "limitation": "以上是动作实绩。缺少可靠的局部测量，不能据此判断肌肉增长、流失或局部恢复。缺少实际休息记录，无法确认休息是否相同。RIR 是自报还能做几次，不能排除实际努力波动。已标记参考组的动作有杠铃平板卧推，不能代替其他动作。",
+        "priority": "",
+        "series_ids": [
+          "6e2a9f05594881708f6956758013a3e68a0ffe410cc0f9d4b7bb31bd474927b7"
+        ],
+        "shared_target_ids": [
+          "muscle.pectoralis_major"
+        ],
+        "target_id": "muscle.pectoralis_major"
+      }
+    ],
+    "version": "observation-reading-4",
+    "window": {
+      "calendar_days": 7,
+      "complete": false,
+      "end": "2026-11-30T00:00:00+08:00",
+      "fair_end": "2026-11-29T23:59:59+08:00",
+      "fair_observable_days": 7,
+      "observable_days": 7,
+      "observed_end": "2026-11-29T23:59:59+08:00",
+      "start": "2026-11-23T00:00:00+08:00",
+      "timezone": "Asia/Shanghai",
+      "training": {
+        "actual_training_dates": [
+          "2026-11-25"
+        ],
+        "completed_sessions": 1,
+        "completed_sessions_per_observable_day": 0.14285714285714285,
+        "completed_work_sets": 1,
+        "fair_completed_sessions": 1,
+        "fair_completed_work_sets": 1,
+        "scope": "recorded_actual_opportunities_unknown_missing_days_not_rest",
+        "session_refs": [
+          1
+        ],
+        "started_sessions": 1,
+        "work_dates": [
+          "2026-11-25"
+        ],
+        "work_sessions": 1
+      }
+    }
+  },
+  "reopened_equal": true
+}

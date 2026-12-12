@@ -1,0 +1,58 @@
+FFF                                                                      [100%]
+=================================== FAILURES ===================================
+__________ test_latest_body_link_keeps_its_own_revision_and_protocol ___________
+
+tmp_path = PosixPath('/tmp/pytest-user/pytest-1698/test_latest_body_link_keeps_it0')
+
+    def test_latest_body_link_keeps_its_own_revision_and_protocol(tmp_path):
+        with closing(Repository(tmp_path / "link.db")) as repo:
+            r = issue(repo, seed_week(repo))
+            s = _full(repo, r)
+            link = next(e for e in report_finding_links(repo, r) if e.get("observation_role") == "body")
+            first, earlier = link["observations"]
+>           assert [first["date"], earlier["date"]] == ["2026-11-25", "2026-11-21"]
+E           AssertionError: assert ['2026-11-21', '2026-11-25'] == ['2026-11-25', '2026-11-21']
+E             
+E             At index 0 diff: '2026-11-21' != '2026-11-25'
+E             Use -v to get more diff
+
+tests/integration/test_weekly_counterexamples.py:161: AssertionError
+_____________ test_counterexample_to_increased_pulse_is_not_a_fall _____________
+
+    def test_counterexample_to_increased_pulse_is_not_a_fall():
+        from healthzip.workflows.weekly_reading import _body
+    
+        pair = {"from_date": "2026-12-31", "to_date": "2027-01-01", "body_before": 60,
+                "body_after": 70, "outcome_before": 9, "outcome_after": 10}
+        physiology = [{"metric": "resting_heart_rate_bpm", "pairs": [pair], "support": [], "counterexamples": [pair]}]
+        focus, text = _body([{"week": {"body": {"sleep": {"pairs": []}, "physiology": physiology}}}])
+>       assert focus == "execution" and "60→70" in text and "未升高" not in text and "没有减少" in text
+E       AssertionError: assert ('execution' == 'execution'
+E         
+E           execution and '60→70' in '2026-12-31 和 2027-01-01，练前静息心率 60→70 bpm，回落时心率未升高。' and '未升高' not in '2026-12-31 ...pm，回落时心率未升高。'
+E         
+E         '未升高' is contained here:
+E            bpm，回落时心率未升高。
+E         ?           +++)
+
+tests/integration/test_weekly_counterexamples.py:173: AssertionError
+_____ test_different_conditions_at_identical_instant_cannot_anchor_action ______
+
+tmp_path = PosixPath('/tmp/pytest-user/pytest-1698/test_different_conditions_at_i0')
+
+    def test_different_conditions_at_identical_instant_cannot_anchor_action(tmp_path):
+        with closing(Repository(tmp_path / "ambiguous.db")) as repo:
+            first, second = _bench(repo, [("2026-11-25T18:00", 9), ("2026-11-25T18:00", 8)])
+            with training_clock(END):
+                TrainingService(repo).edit_set(first["set_uuid"], {"load_value": 65}, base_revision=first["revision"])
+            s = _full(repo, issue(repo, {"cutoff_time": END, "timezone": ZONE}))
+            assert {p["id"] for p in s["records"]} == {first["set_uuid"], second["set_uuid"]}
+>           assert "先后不明" in s["brief"]["finding"] and not s["actions"]
+E           AssertionError: assert ('先后不明' in '胸大肌｜杠铃平板卧推（合计外重65 kg）同刻有多条实绩，先后不明。杠铃平板卧推（合计外重60 kg）同刻有多条实绩，先后不明。' and not [{'baseline': {'comparison_eligible': False, 'date': '2026-11-25', 'exercise_position': 0, 'id': 'ac7f2706-80ec-56ef-8...tic-judgment-barbell', ...}, 'condition_key': '5c8edae3c9f9c61b6c409931f03fcd7ad0bc91016749d6e355aa73606c804613', ...}])
+
+tests/integration/test_weekly_counterexamples.py:184: AssertionError
+=========================== short test summary info ============================
+FAILED tests/integration/test_weekly_counterexamples.py::test_latest_body_link_keeps_its_own_revision_and_protocol
+FAILED tests/integration/test_weekly_counterexamples.py::test_counterexample_to_increased_pulse_is_not_a_fall
+FAILED tests/integration/test_weekly_counterexamples.py::test_different_conditions_at_identical_instant_cannot_anchor_action
+3 failed, 30 deselected in 1.63s

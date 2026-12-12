@@ -1,0 +1,12 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_already_signed_different_load_remains_a_separate_trace_not_a_last_session_claim _
+$REPO/tests/integration/test_daily_reading_418.py:437: in test_already_signed_different_load_remains_a_separate_trace_not_a_last_session_claim
+    assert observed["status"] == "descriptive_difference"
+E   AssertionError: assert 'incompatible_conditions' == 'descriptive_difference'
+E     
+E     - descriptive_difference
+E     + incompatible_conditions
+=========================== short test summary info ============================
+FAILED tests/integration/test_daily_reading_418.py::test_already_signed_different_load_remains_a_separate_trace_not_a_last_session_claim
+1 failed, 33 deselected in 2.10s

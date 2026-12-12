@@ -1,0 +1,44 @@
+........................................................................ [ 21%]
+........................................................................ [ 42%]
+..........................................F............................. [ 64%]
+........................................................................ [ 85%]
+.................................................                        [100%]
+=================================== FAILURES ===================================
+__ test_new_report_has_five_sections_without_actions_and_frozen_raw_revisions __
+
+tmp_path = PosixPath('$RUN/full-01/worker-10/pytest-base/test_new_report_has_five_secti0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xffff97b61d90>
+
+    def test_new_report_has_five_sections_without_actions_and_frozen_raw_revisions(tmp_path, monkeypatch):
+        import healthzip.workflows.actions as actions
+    
+        with closing(Repository(tmp_path / "synthetic.sqlite3")) as repo:
+            independent_records(repo)
+            # Existing history remains untouched and is never needed to generate.
+            repo.conn.execute("INSERT INTO review_action(action_id,user_id,question_id,selected_at,review_due,action_text,baseline_json,source_filter_json) VALUES(?,?,?,?,?,?,?,?)",
+                ("old", "local", "W4", CUTOFF, CUTOFF, "历史行动原文", '{"original":"old"}', "[]"))
+            repo.conn.commit()
+            history = tuple(repo.one("SELECT * FROM review_action WHERE action_id='old'"))
+            def forbidden(*args, **kwargs):
+                raise AssertionError("default report loaded action history")
+            monkeypatch.setattr(actions, "list_actions", forbidden)
+            monkeypatch.setattr(actions, "followup", forbidden)
+            report = create_report(repo, {"cutoff_time": CUTOFF, "timezone": "Asia/Shanghai"},
+                period="week", knowledge_root=tmp_path / "missing")
+>           assert [line[3:] for line in report["markdown"].splitlines() if line.startswith("## ")] == list(REPORT_SECTIONS)
+E           AssertionError: assert ['本周判断 · 2024...量训练怎样变化', ...] == ['本期主要发现', '力...察与反例', '下期关注']
+E             
+E             At index 0 diff: '本周判断 · 2024-09-09 至 09-15 · 截至周四00:00 · 已记 0 场' != '本期主要发现'
+E             Left contains 4 more items, first extra item: '力量训练怎样变化'
+E             Use -v to get more diff
+
+tests/integration/test_product_report_contract.py:30: AssertionError
+=============================== warnings summary ===============================
+tests/integration/test_current_training_three_repairs.py::test_real_app_ordinary_plan_update_and_deleted_history
+  tests/integration/test_current_training_three_repairs.py:232: PytestWarning: record_property is incompatible with junit_family 'xunit2' (use 'legacy' or 'xunit1')
+    def test_real_app_ordinary_plan_update_and_deleted_history(tmp_path, monkeypatch, record_property):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/integration/test_product_report_contract.py::test_new_report_has_five_sections_without_actions_and_frozen_raw_revisions
+1 failed, 336 passed, 1 warning in 163.08s (0:02:43)

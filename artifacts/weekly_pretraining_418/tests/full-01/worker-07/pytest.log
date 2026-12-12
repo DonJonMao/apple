@@ -1,0 +1,144 @@
+........................................................................ [ 21%]
+........................................................................ [ 42%]
+..............................F......................................... [ 63%]
+..............F......................................................... [ 85%]
+..................................................                       [100%]
+=================================== FAILURES ===================================
+___ test_safe_referenced_decoder_covers_all_objects_and_keeps_hint_internal ____
+
+tmp_path = PosixPath('$RUN/full-01/worker-07/pytest-base/test_safe_referenced_decoder_c0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xffff6da849d0>
+
+    def test_safe_referenced_decoder_covers_all_objects_and_keeps_hint_internal(tmp_path, monkeypatch):
+        from healthzip.workflows import period_report
+        from healthzip.workflows.report_objects import read_content
+    
+        repo = Repository(tmp_path / "decoder-safe.sqlite")
+        boundary = {"unicode": "合成🧪", "values": [-2**63, 2**64-1, 5e-324, 1.7976931348623157e308, -0.0, None, True]}
+        payload, manifest = _small_frozen_report(repo, boundary, "current")
+        assert manifest["content_decoder"] == "orjson-compatible-1"
+        calls, original = [], period_report._decode_content
+    
+        def decode(encoded, fast_compatible):
+            calls.append(fast_compatible)
+            return original(encoded, fast_compatible)
+    
+        monkeypatch.setattr(period_report, "_decode_content", decode)
+        actual = read_content(repo, manifest)
+        assert calls == [True] * 5
+        assert actual == payload
+        assert math.copysign(1, actual["current"]["boundary"]["values"][4]) == -1
+        actual["current"]["boundary"]["values"].clear()
+        assert read_content(repo, manifest) == payload
+        saved = {**manifest, "report_id": "decoder-report"}
+        repo.conn.execute("INSERT INTO joint_period_report VALUES(?,?,?,?,?)",
+                          ("decoder-report", "local", CUTOFF, json.dumps(saved), "Synthetic frozen report"))
+        repo.conn.commit()
+        expected = {**payload, "report_id": "decoder-report", "markdown": "Synthetic frozen report"}
+>       assert load_report(repo, "decoder-report", include_details=True) == expected
+E       AssertionError: assert {'analysis_ru...nary'}}], ...} == {'version': '..., ...]}}, ...}
+E         
+E         Omitting 10 identical items, use -vv to show
+E         Left contains 1 more item:
+E         {'history': {'completed_judgments': 0,
+E                      'cutoff_time': None,
+E                      'first_training_date': None,
+E                      'last_training_date': None,...
+E         
+E         ...Full output truncated, use '-vv' to show
+
+tests/integration/test_repair_report_review.py:339: AssertionError
+_____ test_late_same_window_actuals_and_corrections_respect_signed_cutoffs _____
+
+seeded = (PosixPath('$RUN/full-01/worker-07/pytest-base/test_late_same_window_actuals_0/s...ion_id': 4, ...}}, ...}, 'week_cutoff': '2026-11-29T23:59:59+08:00', 'month_cutoff': '2026-11-30T23:59:59+08:00', ...})
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xffff8fa6bd90>
+
+    def test_late_same_window_actuals_and_corrections_respect_signed_cutoffs(seeded, monkeypatch):
+        calls = []
+    
+        def transport(_endpoint, _config, request, _timeout):
+            calls.append(request)
+            return _checked(request, direction="indeterminate")
+    
+        runtime = _runtime(transport)
+        database, knowledge, fixture = seeded
+    
+        def historical_session(service, at, exercise, target):
+            session = service.start_session("合成迟录", started_at=at.isoformat(),
+                                            session_goals={"muscle_target_ids": [target]})
+            action = service.add_exercise(session["id"], exercise, _condition(exercise), _selection(target, 1),
+                                          populate_sets=False)
+            service.end_session(session["id"], ended_at=(at + timedelta(minutes=25)).isoformat())
+            return action
+    
+        def log_historical_actual(service, action, at, exercise):
+            _, _, _, unit, load = EQUIPMENT[exercise]
+            return service.add_set(action["id"], {"set_type": "work", "completion_state": "completed",
+                "started_at": (at + timedelta(minutes=3)).isoformat(), "ended_at": (at + timedelta(minutes=4)).isoformat(),
+                "load_value": load, "load_unit": unit, "reps": 11, "rir": 2, "quality_status": "acceptable",
+                "pain_flag": False}, allow_completed_session=True)
+    
+        late_day = datetime.fromisoformat("2026-11-27T18:00:00+08:00")
+        with closing(Repository(database)) as repo:
+            for day, reps in zip(("2026-10-27", "2026-11-03", "2026-11-10", "2026-11-17", "2026-11-24"),
+                                 (8, 8, 9, 10, 11), strict=True):
+                _session(repo, day, {PULLDOWN: reps, ROW: reps}, order=(PULLDOWN, ROW), target=BACK,
+                         representative=PULLDOWN)
+            with training_clock(late_day):
+                late_action = historical_session(TrainingService(repo), late_day, BENCH, CHEST)
+    
+        frozen, original = _make_report(seeded, runtime, identity="late-initial-week")
+        assert original["status"] == "completed" and len(calls) == 2
+        old = fixture["records"]["2026-11-23"][BENCH]
+        old_refs = {row["id"]: row["revision"] for row in original["input_record_refs"].values() if row.get("revision")}
+        assert old_refs[old["set_uuid"]] == old["revision"]
+    
+        first_arrival = "2026-12-01T12:00:00+08:00"
+        with closing(Repository(database)) as repo, training_clock(first_arrival):
+            service = TrainingService(repo)
+            late = log_historical_actual(service, late_action, late_day, BENCH)
+            assert late["ended_at"].startswith("2026-11-27") and late["available_at"] == first_arrival
+            assert load_report(repo, frozen["report_id"])["markdown"].encode() == frozen["markdown"].encode()
+        assert late["set_uuid"] not in old_refs and len(calls) == 2
+    
+        def latest(identity):
+            with closing(Repository(database)) as repo:
+                report = create_report(repo, {"cutoff_time": SESSION_CUTOFF, "timezone": ZONE}, period="week",
+                                       knowledge_root=knowledge, judgment_request=runtime, request_id=identity)
+                return report, {target: read_muscle_judgment(repo, report, target) for target in (CHEST, BACK)}
+    
+        later, before = latest("late-visible-week")
+        assert all(row["status"] == "completed" for row in before.values()) and len(calls) == 4
+        assert any(row["id"] == late["set_uuid"] for row in before[CHEST]["input_record_refs"].values())
+    
+        correction_time = "2026-12-01T12:05:00+08:00"
+        with closing(Repository(database)) as repo, training_clock(correction_time):
+            service = TrainingService(repo)
+            with pytest.raises(TrainingError, match="组条件不能"):
+                service.edit_set(old["set_uuid"], {"muscle_target_ids": ["muscle.deltoid"]}, base_revision=old["revision"])
+            corrected = service.edit_set(old["set_uuid"], {"reps": 12}, base_revision=old["revision"],
+                                         event_id="j08-correct-original-completed-group")
+            orphan_day = datetime.fromisoformat("2026-10-01T18:00:00+08:00")
+            orphan_action = historical_session(service, orphan_day, PULLDOWN, BACK)
+            orphan = log_historical_actual(service, orphan_action, orphan_day, PULLDOWN)
+            assert corrected["revision"] > old["revision"] and corrected["available_at"] == correction_time
+    
+        with closing(Repository(database)) as repo:
+            before_publish = _ledger(repo)[0]
+    
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            futures = [pool.submit(latest, "late-corrected-week") for _ in range(2)]
+            first, second = [future.result(timeout=90) for future in futures]
+        revised, after = first
+        assert revised["report_id"] == second[0]["report_id"] != later["report_id"]
+        assert all(row["status"] == "completed" for row in after.values()), {
+            target: (row.get("reason_code"), row.get("audit", {}).get("fact_conflict")) for target, row in after.items()}
+>       assert len(calls) == 5 and after[BACK]["input_record_refs"] == before[BACK]["input_record_refs"]
+E       assert (6 == 5)
+E        +  where 6 = len([{'model': 'controlled', 'temperature': 0.1, 'messages': [{'role': 'system', 'content': '只返回机器合同中的完整 JSON 对象。原文、动作与实绩都...pplicable_outcomes":["fixed_load_repetitions"]}}},"study":"R4"}}}'}], 'response_format': {'type': 'json_object'}, ...}])
+
+tests/integration/test_muscle_judgment_issuance.py:318: AssertionError
+=========================== short test summary info ============================
+FAILED tests/integration/test_repair_report_review.py::test_safe_referenced_decoder_covers_all_objects_and_keeps_hint_internal
+FAILED tests/integration/test_muscle_judgment_issuance.py::test_late_same_window_actuals_and_corrections_respect_signed_cutoffs
+2 failed, 336 passed in 247.41s (0:04:07)

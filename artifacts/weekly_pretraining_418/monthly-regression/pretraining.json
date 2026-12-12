@@ -1,0 +1,535 @@
+[
+  {
+    "synthetic_only": true,
+    "rest_protocol_assigned": false,
+    "app_state": {
+      "STATE-PAIN": [
+        "reported"
+      ],
+      "STATE-FATIGUE": [
+        3.0
+      ]
+    },
+    "prepared_body": [
+      {
+        "metric": "STATE-FATIGUE",
+        "value": 3.0,
+        "unit": "ordinal",
+        "record_refs": [
+          "subjective_log:1"
+        ],
+        "observed_at": "2026-12-05T09:05:00+00:00",
+        "available_at": "2026-12-05T09:05:00.000Z",
+        "source_revision_id": 9,
+        "scale_version": "healthzip_original_ordinal_5_v1",
+        "anchors": "{\"0\": \"无\", \"1\": \"轻微\", \"2\": \"中等\", \"3\": \"明显\", \"4\": \"很强\"}",
+        "movement_impact": null,
+        "response_label": "明显",
+        "local_only": true,
+        "raw_scope": {
+          "muscle": null,
+          "side": null,
+          "location": null
+        },
+        "muscle": null,
+        "side": null,
+        "location": null,
+        "scope_kind": "overall",
+        "scope_status": "matched"
+      },
+      {
+        "metric": "STATE-PAIN",
+        "value": "reported",
+        "unit": "categorical",
+        "record_refs": [
+          "subjective_log:2"
+        ],
+        "observed_at": "2026-12-05T09:05:00+00:00",
+        "available_at": "2026-12-05T09:05:00.000Z",
+        "source_revision_id": 10,
+        "scale_version": "healthzip_original_ordinal_5_v1",
+        "anchors": "{\"0\": \"无\", \"1\": \"轻微\", \"2\": \"中等\", \"3\": \"明显\", \"4\": \"很强\"}",
+        "movement_impact": null,
+        "response_label": null,
+        "local_only": true,
+        "raw_scope": {
+          "muscle": "chest",
+          "side": null,
+          "location": null
+        },
+        "muscle": "chest",
+        "side": null,
+        "location": null,
+        "scope_kind": "region",
+        "scope_status": "matched"
+      }
+    ],
+    "plan_source": [
+      {
+        "load_basis": "external_total_kg",
+        "load_unit": "kg",
+        "load_value": 60.0,
+        "reps_max": 12,
+        "reps_min": 8
+      }
+    ],
+    "plan_targets": [
+      {
+        "muscle_target_ids": [
+          "muscle.pectoralis_major"
+        ],
+        "outcome_selections": [
+          {
+            "domain_evidence_status": "not_yet_supported",
+            "domain_id": "local_muscular_endurance",
+            "effective_from": "2026-10-01T00:00:00+08:00",
+            "effective_to": null,
+            "numeric_advice_scope": null,
+            "priority": 1,
+            "registry_version": "outcome-domain-registry-1.0.0",
+            "revision": "1",
+            "target_source": "user_explicit"
+          }
+        ],
+        "sets": [
+          {
+            "load_basis": "external_total_kg",
+            "load_unit": "kg",
+            "load_value": 60.0,
+            "reps_max": 12,
+            "reps_min": 8
+          }
+        ]
+      },
+      {
+        "muscle_target_ids": [
+          "muscle.pectoralis_major"
+        ],
+        "outcome_selections": [
+          {
+            "domain_evidence_status": "not_yet_supported",
+            "domain_id": "local_muscular_endurance",
+            "effective_from": "2026-10-01T00:00:00+08:00",
+            "effective_to": null,
+            "numeric_advice_scope": null,
+            "registry_version": "outcome-domain-registry-1.0.0",
+            "revision": "1",
+            "target_source": "user_explicit"
+          }
+        ],
+        "sets": [
+          {
+            "load_basis": "per_dumbbell_kg",
+            "load_unit": "kg",
+            "load_value": 20.0,
+            "reps_max": 12,
+            "reps_min": 8
+          }
+        ]
+      },
+      {
+        "muscle_target_ids": [
+          "muscle.pectoralis_major"
+        ],
+        "outcome_selections": [
+          {
+            "domain_evidence_status": "not_yet_supported",
+            "domain_id": "local_muscular_endurance",
+            "effective_from": "2026-10-01T00:00:00+08:00",
+            "effective_to": null,
+            "numeric_advice_scope": null,
+            "registry_version": "outcome-domain-registry-1.0.0",
+            "revision": "1",
+            "target_source": "user_explicit"
+          }
+        ],
+        "sets": [
+          {
+            "load_basis": "machine_setting",
+            "load_unit": "level",
+            "load_value": 4.0,
+            "reps_max": 12,
+            "reps_min": 8
+          }
+        ]
+      }
+    ],
+    "latest_limits": [
+      "review_training_protocol_incompatible"
+    ],
+    "review_status": "ready",
+    "model_status": "unavailable",
+    "old_month_linked": true,
+    "bench_status": "descriptive_difference",
+    "plan_status": "selected",
+    "followup": [
+      8.0,
+      10.0
+    ],
+    "ui_status": "ready",
+    "ui_muscle_keys": [
+      "coverage",
+      "headline",
+      "observation_actions",
+      "scope",
+      "status",
+      "target_id"
+    ],
+    "ui_contains_observed_rise": false,
+    "ui_contains_observation_actions": true
+  },
+  {
+    "synthetic_only": true,
+    "rest_protocol_assigned": true,
+    "app_state": {
+      "STATE-PAIN": [
+        "reported"
+      ],
+      "STATE-FATIGUE": [
+        3.0
+      ]
+    },
+    "prepared_body": [
+      {
+        "metric": "STATE-FATIGUE",
+        "value": 3.0,
+        "unit": "ordinal",
+        "record_refs": [
+          "subjective_log:1"
+        ],
+        "observed_at": "2026-12-05T09:05:00+00:00",
+        "available_at": "2026-12-05T09:05:00.000Z",
+        "source_revision_id": 7,
+        "scale_version": "healthzip_original_ordinal_5_v1",
+        "anchors": "{\"0\": \"无\", \"1\": \"轻微\", \"2\": \"中等\", \"3\": \"明显\", \"4\": \"很强\"}",
+        "movement_impact": null,
+        "response_label": "明显",
+        "local_only": true,
+        "raw_scope": {
+          "muscle": null,
+          "side": null,
+          "location": null
+        },
+        "muscle": null,
+        "side": null,
+        "location": null,
+        "scope_kind": "overall",
+        "scope_status": "matched"
+      },
+      {
+        "metric": "STATE-PAIN",
+        "value": "reported",
+        "unit": "categorical",
+        "record_refs": [
+          "subjective_log:2"
+        ],
+        "observed_at": "2026-12-05T09:05:00+00:00",
+        "available_at": "2026-12-05T09:05:00.000Z",
+        "source_revision_id": 8,
+        "scale_version": "healthzip_original_ordinal_5_v1",
+        "anchors": "{\"0\": \"无\", \"1\": \"轻微\", \"2\": \"中等\", \"3\": \"明显\", \"4\": \"很强\"}",
+        "movement_impact": null,
+        "response_label": null,
+        "local_only": true,
+        "raw_scope": {
+          "muscle": "chest",
+          "side": null,
+          "location": null
+        },
+        "muscle": "chest",
+        "side": null,
+        "location": null,
+        "scope_kind": "region",
+        "scope_status": "matched"
+      }
+    ],
+    "plan_source": [
+      {
+        "load_basis": "external_total_kg",
+        "load_unit": "kg",
+        "load_value": 60.0,
+        "reps_max": 12,
+        "reps_min": 8
+      }
+    ],
+    "plan_targets": [
+      {
+        "muscle_target_ids": [
+          "muscle.pectoralis_major"
+        ],
+        "outcome_selections": [
+          {
+            "domain_evidence_status": "not_yet_supported",
+            "domain_id": "local_muscular_endurance",
+            "effective_from": "2026-10-01T00:00:00+08:00",
+            "effective_to": null,
+            "numeric_advice_scope": null,
+            "priority": 1,
+            "registry_version": "outcome-domain-registry-1.0.0",
+            "revision": "1",
+            "target_source": "user_explicit"
+          }
+        ],
+        "sets": [
+          {
+            "load_basis": "external_total_kg",
+            "load_unit": "kg",
+            "load_value": 60.0,
+            "reps_max": 12,
+            "reps_min": 8
+          }
+        ]
+      },
+      {
+        "muscle_target_ids": [
+          "muscle.pectoralis_major"
+        ],
+        "outcome_selections": [
+          {
+            "domain_evidence_status": "not_yet_supported",
+            "domain_id": "local_muscular_endurance",
+            "effective_from": "2026-10-01T00:00:00+08:00",
+            "effective_to": null,
+            "numeric_advice_scope": null,
+            "registry_version": "outcome-domain-registry-1.0.0",
+            "revision": "1",
+            "target_source": "user_explicit"
+          }
+        ],
+        "sets": [
+          {
+            "load_basis": "per_dumbbell_kg",
+            "load_unit": "kg",
+            "load_value": 20.0,
+            "reps_max": 12,
+            "reps_min": 8
+          }
+        ]
+      },
+      {
+        "muscle_target_ids": [
+          "muscle.pectoralis_major"
+        ],
+        "outcome_selections": [
+          {
+            "domain_evidence_status": "not_yet_supported",
+            "domain_id": "local_muscular_endurance",
+            "effective_from": "2026-10-01T00:00:00+08:00",
+            "effective_to": null,
+            "numeric_advice_scope": null,
+            "registry_version": "outcome-domain-registry-1.0.0",
+            "revision": "1",
+            "target_source": "user_explicit"
+          }
+        ],
+        "sets": [
+          {
+            "load_basis": "machine_setting",
+            "load_unit": "level",
+            "load_value": 4.0,
+            "reps_max": 12,
+            "reps_min": 8
+          }
+        ]
+      }
+    ],
+    "latest_limits": [],
+    "review_status": "ready",
+    "model_status": "unavailable",
+    "old_month_linked": true,
+    "bench_status": "observed_rise",
+    "plan_status": "selected",
+    "followup": [
+      8.0,
+      10.0
+    ],
+    "ui_status": "ready",
+    "ui_muscle_keys": [
+      "coverage",
+      "headline",
+      "observation_actions",
+      "scope",
+      "status",
+      "target_id"
+    ],
+    "ui_contains_observed_rise": true,
+    "ui_contains_observation_actions": true
+  },
+  {
+    "synthetic_only": true,
+    "rest_protocol_assigned": true,
+    "app_state": {
+      "STATE-PAIN": [
+        "reported"
+      ],
+      "STATE-FATIGUE": [
+        3.0
+      ]
+    },
+    "prepared_body": [
+      {
+        "metric": "STATE-FATIGUE",
+        "value": 3.0,
+        "unit": "ordinal",
+        "record_refs": [
+          "subjective_log:1"
+        ],
+        "observed_at": "2026-12-05T09:05:00+00:00",
+        "available_at": "2026-12-05T09:05:00.000Z",
+        "source_revision_id": 7,
+        "scale_version": "healthzip_original_ordinal_5_v1",
+        "anchors": "{\"0\": \"无\", \"1\": \"轻微\", \"2\": \"中等\", \"3\": \"明显\", \"4\": \"很强\"}",
+        "movement_impact": null,
+        "response_label": "明显",
+        "local_only": true,
+        "raw_scope": {
+          "muscle": null,
+          "side": null,
+          "location": null
+        },
+        "muscle": null,
+        "side": null,
+        "location": null,
+        "scope_kind": "overall",
+        "scope_status": "matched"
+      },
+      {
+        "metric": "STATE-PAIN",
+        "value": "reported",
+        "unit": "categorical",
+        "record_refs": [
+          "subjective_log:2"
+        ],
+        "observed_at": "2026-12-05T09:05:00+00:00",
+        "available_at": "2026-12-05T09:05:00.000Z",
+        "source_revision_id": 8,
+        "scale_version": "healthzip_original_ordinal_5_v1",
+        "anchors": "{\"0\": \"无\", \"1\": \"轻微\", \"2\": \"中等\", \"3\": \"明显\", \"4\": \"很强\"}",
+        "movement_impact": null,
+        "response_label": null,
+        "local_only": true,
+        "raw_scope": {
+          "muscle": "chest",
+          "side": null,
+          "location": null
+        },
+        "muscle": "chest",
+        "side": null,
+        "location": null,
+        "scope_kind": "region",
+        "scope_status": "matched"
+      }
+    ],
+    "plan_source": [
+      {
+        "load_basis": "external_total_kg",
+        "load_unit": "kg",
+        "load_value": 65.0,
+        "reps_max": 12,
+        "reps_min": 8
+      }
+    ],
+    "plan_targets": [
+      {
+        "muscle_target_ids": [
+          "muscle.pectoralis_major"
+        ],
+        "outcome_selections": [
+          {
+            "domain_evidence_status": "not_yet_supported",
+            "domain_id": "local_muscular_endurance",
+            "effective_from": "2026-10-01T00:00:00+08:00",
+            "effective_to": null,
+            "numeric_advice_scope": null,
+            "priority": 1,
+            "registry_version": "outcome-domain-registry-1.0.0",
+            "revision": "1",
+            "target_source": "user_explicit"
+          }
+        ],
+        "sets": [
+          {
+            "load_basis": "external_total_kg",
+            "load_unit": "kg",
+            "load_value": 65.0,
+            "reps_max": 12,
+            "reps_min": 8
+          }
+        ]
+      },
+      {
+        "muscle_target_ids": [
+          "muscle.pectoralis_major"
+        ],
+        "outcome_selections": [
+          {
+            "domain_evidence_status": "not_yet_supported",
+            "domain_id": "local_muscular_endurance",
+            "effective_from": "2026-10-01T00:00:00+08:00",
+            "effective_to": null,
+            "numeric_advice_scope": null,
+            "registry_version": "outcome-domain-registry-1.0.0",
+            "revision": "1",
+            "target_source": "user_explicit"
+          }
+        ],
+        "sets": [
+          {
+            "load_basis": "per_dumbbell_kg",
+            "load_unit": "kg",
+            "load_value": 20.0,
+            "reps_max": 12,
+            "reps_min": 8
+          }
+        ]
+      },
+      {
+        "muscle_target_ids": [
+          "muscle.pectoralis_major"
+        ],
+        "outcome_selections": [
+          {
+            "domain_evidence_status": "not_yet_supported",
+            "domain_id": "local_muscular_endurance",
+            "effective_from": "2026-10-01T00:00:00+08:00",
+            "effective_to": null,
+            "numeric_advice_scope": null,
+            "registry_version": "outcome-domain-registry-1.0.0",
+            "revision": "1",
+            "target_source": "user_explicit"
+          }
+        ],
+        "sets": [
+          {
+            "load_basis": "machine_setting",
+            "load_unit": "level",
+            "load_value": 4.0,
+            "reps_max": 12,
+            "reps_min": 8
+          }
+        ]
+      }
+    ],
+    "latest_limits": [],
+    "review_status": "ready",
+    "model_status": "unavailable",
+    "old_month_linked": true,
+    "bench_status": "observed_rise",
+    "plan_status": "conditions_changed",
+    "followup": [
+      8.0,
+      10.0
+    ],
+    "ui_status": "ready",
+    "ui_muscle_keys": [
+      "coverage",
+      "headline",
+      "observation_actions",
+      "scope",
+      "status",
+      "target_id"
+    ],
+    "ui_contains_observed_rise": true,
+    "ui_contains_observation_actions": true
+  }
+]

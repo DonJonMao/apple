@@ -1,0 +1,219 @@
+{
+  "version": "monthly-pytest-shards-1",
+  "started_at": "2026-12-12T07:31:18.073815+00:00",
+  "finished_at": "2026-12-12T07:34:18.499351+00:00",
+  "root": "$REPO",
+  "python": "$REPO/.venv/bin/python",
+  "requested_workers": 12,
+  "host_load_before": [
+    32.23876953125,
+    24.62939453125,
+    22.31201171875
+  ],
+  "model_environment_removed": true,
+  "balancing": "greedy by collected-node count, whole files preserved",
+  "all_passed": false,
+  "collection": {
+    "command": [
+      "$REPO/.venv/bin/python",
+      "-m",
+      "pytest",
+      "-q",
+      "-p",
+      "tools.monthly_pytest_shard_plugin",
+      "-o",
+      "cache_dir=$RUN/full-02/collection/pytest-cache",
+      "--basetemp",
+      "$RUN/full-02/collection/pytest-base",
+      "--rootdir",
+      "$REPO",
+      "--collect-only"
+    ],
+    "started_at": "2026-12-12T07:31:18.074502+00:00",
+    "finished_at": "2026-12-12T07:31:24.666928+00:00",
+    "returncode": 0,
+    "log": "collection/pytest.log"
+  },
+  "actual_workers": 12,
+  "worker_results": [
+    {
+      "index": 0,
+      "pid": 540835,
+      "started_at": "2026-12-12T07:31:24.684976+00:00",
+      "assigned_nodes": 342,
+      "assigned_files": 21,
+      "finished_at": "2026-12-12T07:32:41.710705+00:00",
+      "returncode": 0,
+      "receipt_present": true,
+      "log": "worker-00/pytest.log",
+      "junit": "worker-00/junit.xml"
+    },
+    {
+      "index": 1,
+      "pid": 540836,
+      "started_at": "2026-12-12T07:31:24.686914+00:00",
+      "assigned_nodes": 342,
+      "assigned_files": 23,
+      "finished_at": "2026-12-12T07:33:35.169128+00:00",
+      "returncode": 0,
+      "receipt_present": true,
+      "log": "worker-01/pytest.log",
+      "junit": "worker-01/junit.xml"
+    },
+    {
+      "index": 2,
+      "pid": 540837,
+      "started_at": "2026-12-12T07:31:24.689061+00:00",
+      "assigned_nodes": 342,
+      "assigned_files": 24,
+      "finished_at": "2026-12-12T07:32:37.946100+00:00",
+      "returncode": 0,
+      "receipt_present": true,
+      "log": "worker-02/pytest.log",
+      "junit": "worker-02/junit.xml"
+    },
+    {
+      "index": 3,
+      "pid": 540838,
+      "started_at": "2026-12-12T07:31:24.691517+00:00",
+      "assigned_nodes": 341,
+      "assigned_files": 25,
+      "finished_at": "2026-12-12T07:33:55.243779+00:00",
+      "returncode": 1,
+      "receipt_present": true,
+      "log": "worker-03/pytest.log",
+      "junit": "worker-03/junit.xml"
+    },
+    {
+      "index": 4,
+      "pid": 540839,
+      "started_at": "2026-12-12T07:31:24.693799+00:00",
+      "assigned_nodes": 341,
+      "assigned_files": 25,
+      "finished_at": "2026-12-12T07:33:13.331519+00:00",
+      "returncode": 0,
+      "receipt_present": true,
+      "log": "worker-04/pytest.log",
+      "junit": "worker-04/junit.xml"
+    },
+    {
+      "index": 5,
+      "pid": 540840,
+      "started_at": "2026-12-12T07:31:24.696012+00:00",
+      "assigned_nodes": 341,
+      "assigned_files": 25,
+      "finished_at": "2026-12-12T07:34:08.281182+00:00",
+      "returncode": 0,
+      "receipt_present": true,
+      "log": "worker-05/pytest.log",
+      "junit": "worker-05/junit.xml"
+    },
+    {
+      "index": 6,
+      "pid": 540841,
+      "started_at": "2026-12-12T07:31:24.698512+00:00",
+      "assigned_nodes": 341,
+      "assigned_files": 25,
+      "finished_at": "2026-12-12T07:34:18.333230+00:00",
+      "returncode": 0,
+      "receipt_present": true,
+      "log": "worker-06/pytest.log",
+      "junit": "worker-06/junit.xml"
+    },
+    {
+      "index": 7,
+      "pid": 540842,
+      "started_at": "2026-12-12T07:31:24.700902+00:00",
+      "assigned_nodes": 341,
+      "assigned_files": 26,
+      "finished_at": "2026-12-12T07:34:12.293242+00:00",
+      "returncode": 1,
+      "receipt_present": true,
+      "log": "worker-07/pytest.log",
+      "junit": "worker-07/junit.xml"
+    },
+    {
+      "index": 8,
+      "pid": 540843,
+      "started_at": "2026-12-12T07:31:24.703458+00:00",
+      "assigned_nodes": 341,
+      "assigned_files": 26,
+      "finished_at": "2026-12-12T07:33:36.676196+00:00",
+      "returncode": 0,
+      "receipt_present": true,
+      "log": "worker-08/pytest.log",
+      "junit": "worker-08/junit.xml"
+    },
+    {
+      "index": 9,
+      "pid": 540844,
+      "started_at": "2026-12-12T07:31:24.705513+00:00",
+      "assigned_nodes": 341,
+      "assigned_files": 26,
+      "finished_at": "2026-12-12T07:33:44.207551+00:00",
+      "returncode": 0,
+      "receipt_present": true,
+      "log": "worker-09/pytest.log",
+      "junit": "worker-09/junit.xml"
+    },
+    {
+      "index": 10,
+      "pid": 540845,
+      "started_at": "2026-12-12T07:31:24.707635+00:00",
+      "assigned_nodes": 341,
+      "assigned_files": 26,
+      "finished_at": "2026-12-12T07:33:18.601709+00:00",
+      "returncode": 0,
+      "receipt_present": true,
+      "log": "worker-10/pytest.log",
+      "junit": "worker-10/junit.xml"
+    },
+    {
+      "index": 11,
+      "pid": 540846,
+      "started_at": "2026-12-12T07:31:24.709826+00:00",
+      "assigned_nodes": 341,
+      "assigned_files": 26,
+      "finished_at": "2026-12-12T07:33:46.465969+00:00",
+      "returncode": 0,
+      "receipt_present": true,
+      "log": "worker-11/pytest.log",
+      "junit": "worker-11/junit.xml"
+    }
+  ],
+  "coverage": {
+    "expected_count": 4095,
+    "executed_count": 4095,
+    "finished_count": 4095,
+    "missing_nodeids": [],
+    "unexpected_nodeids": [],
+    "duplicate_execution_nodeids": [],
+    "collection_missing_nodeids": [],
+    "collection_unexpected_nodeids": [],
+    "duplicate_collection_nodeids": [],
+    "unfinished_nodeids": [],
+    "duplicate_finish_nodeids": [],
+    "exact_identity_match": true
+  },
+  "outcome_counts": {
+    "passed": 4090,
+    "failed": 5
+  },
+  "collection_reports": [],
+  "xfailed_phase_reports": 0,
+  "xpassed_phase_reports": 0,
+  "code_unchanged": false,
+  "changed_code_files": [
+    "src/healthzip/training/session_review_reading.py",
+    "src/healthzip/workflows/observation_followup.py",
+    "tests/integration/test_daily_reading_418.py"
+  ],
+  "source_before_sha256": "0971b7ff89d886d176ca5d2e2ede58051acae729f40834d4dcf32a902404e8d6",
+  "source_after_sha256": "4825fee9c59ad04378dee72577eeab0e048fa10628b9563782116acb8bed0865",
+  "host_load_after": [
+    37.51611328125,
+    32.44873046875,
+    25.92822265625
+  ],
+  "verification_ok": false
+}

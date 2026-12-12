@@ -1,0 +1,98 @@
+........................................................................ [ 21%]
+........................................................................ [ 42%]
+........................................................................ [ 63%]
+................................................................F....... [ 85%]
+.......................F..........................                       [100%]
+=================================== FAILURES ===================================
+_____ test_overview_and_health_reruns_are_readonly_while_writer_holds_lock _____
+
+isolated_workspace = PosixPath('$RUN/full-01/worker-05/pytest-base/test_overview_and_health_rerun0/.local/healthzip.sqlite3')
+
+    def test_overview_and_health_reruns_are_readonly_while_writer_holds_lock(isolated_workspace):
+        app = AppTest.from_file(str(APP), default_timeout=30).run()
+        assert_page_ok(app)
+        writer = sqlite3.connect(isolated_workspace)
+        try:
+            writer.execute("BEGIN IMMEDIATE")
+            writer.execute("INSERT INTO schema_meta VALUES('synthetic_pending_edit','not_committed')")
+            for page in ("总览", "心率", "睡眠", "体重", "有氧", "运动", "复盘"):
+>               go(app, page, timeout=3)
+
+$REPO/tests/integration/test_workspace_switching.py:85: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+$REPO/tests/app_navigation.py:12: in go
+    app.radio(key="main_workspace").set_value(main).run(**arguments)
+$REPO/.venv/lib/python3.11/site-packages/streamlit/testing/v1/element_tree.py:486: in run
+    return self.root.run(timeout=timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+$REPO/.venv/lib/python3.11/site-packages/streamlit/testing/v1/element_tree.py:4251: in run
+    result = self._runner._run(widget_states, timeout=timeout)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+$REPO/.venv/lib/python3.11/site-packages/streamlit/testing/v1/app_test.py:698: in _run
+    self._tree = script_runner.run(
+$REPO/.venv/lib/python3.11/site-packages/streamlit/testing/v1/local_script_runner.py:198: in run
+    require_widgets_deltas(self, timeout)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+runner = LocalScriptRunner(forward_msg_queue=<streamlit.runtime.forward_msg_queue.ForwardMsgQueue object at 0xffff80544890>, sc..._ids=())}, {'client_state': query_string: "workspace=workouts"
+page_script_hash: "b5be0b9bacd61d0d89a0226b0a9aef94"
+}])
+timeout = 3
+
+    def require_widgets_deltas(runner: LocalScriptRunner, timeout: float = 3) -> None:
+        """Wait for the given ScriptRunner to emit a completion event. If the timeout
+        is reached, the runner will be shutdown and an error will be thrown.
+        """
+    
+        t0 = time.time()
+        while time.time() - t0 < timeout:
+            time.sleep(0.001)
+            if runner.script_stopped():
+                return
+    
+        # If we get here, the runner hasn't yet completed before our
+        # timeout. Create an error string for debugging.
+        err_string = f"AppTest script run timed out after {timeout}(s)"
+    
+        # Shutdown the runner before throwing an error, so that the script
+        # doesn't hang forever.
+        runner.request_stop()
+        runner.join()
+    
+>       raise RuntimeError(err_string)
+E       RuntimeError: AppTest script run timed out after 3(s)
+
+$REPO/.venv/lib/python3.11/site-packages/streamlit/testing/v1/local_script_runner.py:266: RuntimeError
+----------------------------- Captured stderr call -----------------------------
+2026-12-12 15:20:00.946 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-12 15:20:02.445 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call -------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+______ test_existing_body_facts_do_not_invent_a_previously_selected_goal _______
+
+tmp_path = PosixPath('$RUN/full-01/worker-05/pytest-base/test_existing_body_facts_do_no0')
+
+    def test_existing_body_facts_do_not_invent_a_previously_selected_goal(tmp_path):
+        with closing(Repository(tmp_path / 'synthetic.sqlite3')) as repo:
+            record(repo, 'body_mass_kg', 72, unit='kg')
+            record(repo, 'high_hr_event', 1, identity=2)
+            view = questions(repo)['W4']
+            assert view['topic_status']['has_primary_records']
+            assert not view['topic_status']['has_goal']
+            assert not view['action_reviews']
+            assert '先前选择' not in ' '.join(view['steps'])
+            assert any('体重' in step and '来源' in step for step in view['steps'])
+            report = create_report(repo, {'cutoff_time': END, 'timezone': 'Asia/Shanghai'},
+                period='week', knowledge_root=tmp_path / 'missing')
+            assert '先前选择的动作和目标尺度' not in report['markdown']
+            final_steps = report['markdown'].split('## 下期关注\n', 1)[1]
+>           assert all(text in final_steps for text in ('体重', '同来源日期', '完整日覆盖', '测量条件'))
+E           assert False
+E            +  where False = all(<generator object test_existing_body_facts_do_not_invent_a_previously_selected_goal.<locals>.<genexpr> at 0xffff8a285540>)
+
+tests/integration/test_followup_topic_applicability.py:112: AssertionError
+=========================== short test summary info ============================
+FAILED tests/integration/test_workspace_switching.py::test_overview_and_health_reruns_are_readonly_while_writer_holds_lock
+FAILED tests/integration/test_followup_topic_applicability.py::test_existing_body_facts_do_not_invent_a_previously_selected_goal
+2 failed, 336 passed in 153.93s (0:02:33)

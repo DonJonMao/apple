@@ -1,0 +1,670 @@
+{
+  "synthetic_only": true,
+  "external_calls": 0,
+  "cases": {
+    "one_session_per_day_control": {
+      "rows_day_hour_exercise_reps": [
+        [
+          1,
+          8,
+          "psa.ex.barbell_bench_press",
+          8
+        ],
+        [
+          2,
+          8,
+          "psa.ex.barbell_bench_press",
+          9
+        ],
+        [
+          3,
+          8,
+          "psa.ex.barbell_bench_press",
+          10
+        ]
+      ],
+      "fact_target": [
+        {
+          "conclusion": "杠铃平板卧推 1 日至3 日，从 8 次增加到 10 次。",
+          "findings": [
+            "杠铃平板卧推（合计外重60 kg，第 1 个工作组）：2026-11-01至2026-11-03，从 8 次增加到 10 次，各次记录逐次增加。 本期中位数 9 次。"
+          ],
+          "headline": "胸大肌｜1 项提高",
+          "label": "胸大肌",
+          "limitation": "以上是动作实绩。缺少可靠的局部测量，不能据此判断肌肉增长、流失或局部恢复。缺少实际休息记录，无法确认休息是否相同。RIR 是自报还能做几次，不能排除实际努力波动。已标记参考组的动作有杠铃平板卧推，不能代替其他动作。",
+          "priority": "",
+          "series_ids": [
+            "6e2a9f05594881708f6956758013a3e68a0ffe410cc0f9d4b7bb31bd474927b7"
+          ],
+          "shared_target_ids": [
+            "muscle.pectoralis_major"
+          ],
+          "target_id": "muscle.pectoralis_major"
+        }
+      ],
+      "runs": [
+        {
+          "mode": "all_required",
+          "inputs": [
+            {
+              "allowed_recent": [
+                "P3"
+              ],
+              "required_recent": [
+                "P3"
+              ],
+              "required_outside_allowed": [],
+              "comparisons": {
+                "T1": {
+                  "track": "G1",
+                  "scope": "whole_track",
+                  "exercise": "E1",
+                  "independent_days": 3,
+                  "weight_options": [
+                    "representative",
+                    "matched",
+                    "limited"
+                  ],
+                  "matched": true,
+                  "pattern_options": [
+                    "up",
+                    "continuous_up"
+                  ],
+                  "order_changed": false,
+                  "setup_changed": false,
+                  "effort_changed": false,
+                  "in_period_only": true,
+                  "complete_period": true
+                }
+              },
+              "response": {
+                "evidence": {
+                  "primary": {
+                    "comparison": "T1",
+                    "pattern": "up",
+                    "weight": "representative",
+                    "method": "M1"
+                  },
+                  "secondary": [],
+                  "exception": null
+                },
+                "recent": [
+                  "P3"
+                ],
+                "transition": null,
+                "change": null,
+                "sensitivity": "T1",
+                "direction": "improving",
+                "confidence": "moderate",
+                "observe": {
+                  "choice": "V2",
+                  "alternative": null
+                },
+                "body_explanation": "H1",
+                "judgment_scope": "single_action"
+              },
+              "schema_errors": []
+            }
+          ],
+          "headline": "胸大肌 · 仅看杠铃平板卧推，1 日至3 日，从 8 次增加到 10 次（有一定把握）",
+          "status": "completed",
+          "summary": {
+            "text": "杠铃平板卧推末次实绩高于首次。这项观察只适用于该动作与所引条件。所引实绩的实际 RIR 均为 2。部分或全部休息时长未知。",
+            "records": [
+              "P1",
+              "P2",
+              "P3"
+            ],
+            "sources": [
+              "M1",
+              "M2"
+            ]
+          },
+          "recent": {
+            "text": "杠铃平板卧推 2026-11-03 10 次。",
+            "records": [
+              "P3"
+            ],
+            "sources": []
+          },
+          "action": "尚未选择当前计划，先确认后续是否安排该动作及当日状态；历史负荷仅作为核对记录。下次可先补记练前疲劳感。参照 2026-11-03 的实际训练。最近实际基线为杠铃平板卧推 2026-11-03 10 次，用于核对后续记录。",
+          "audit": [
+            {
+              "validation_errors": [],
+              "publication_valid": true
+            }
+          ]
+        }
+      ]
+    },
+    "same_day_reversal": {
+      "rows_day_hour_exercise_reps": [
+        [
+          1,
+          8,
+          "psa.ex.barbell_bench_press",
+          8
+        ],
+        [
+          2,
+          8,
+          "psa.ex.barbell_bench_press",
+          9
+        ],
+        [
+          3,
+          8,
+          "psa.ex.barbell_bench_press",
+          10
+        ],
+        [
+          3,
+          18,
+          "psa.ex.barbell_bench_press",
+          7
+        ]
+      ],
+      "fact_target": [
+        {
+          "conclusion": "杠铃平板卧推 3 日 08:03达到高点 10 次，末次从 10 次回落至 7 次（3 日 18:03）。",
+          "findings": [
+            "杠铃平板卧推（合计外重60 kg，第 1 个工作组）：月内有升有降，2026-11-03 08:03达到高点 10 次，末次从 10 次回落至 7 次。 本期中位数 8.5 次。"
+          ],
+          "headline": "胸大肌｜1 项先升后回落",
+          "label": "胸大肌",
+          "limitation": "以上是动作实绩。缺少可靠的局部测量，不能据此判断肌肉增长、流失或局部恢复。缺少实际休息记录，无法确认休息是否相同。RIR 是自报还能做几次，不能排除实际努力波动。已标记参考组的动作有杠铃平板卧推，不能代替其他动作。",
+          "priority": "",
+          "series_ids": [
+            "6e2a9f05594881708f6956758013a3e68a0ffe410cc0f9d4b7bb31bd474927b7"
+          ],
+          "shared_target_ids": [
+            "muscle.pectoralis_major"
+          ],
+          "target_id": "muscle.pectoralis_major"
+        }
+      ],
+      "runs": [
+        {
+          "mode": "all_required",
+          "inputs": [
+            {
+              "allowed_recent": [
+                "P4"
+              ],
+              "required_recent": [
+                "P4"
+              ],
+              "required_outside_allowed": [],
+              "comparisons": {
+                "T1": {
+                  "track": "G1",
+                  "scope": "whole_track",
+                  "exercise": "E1",
+                  "independent_days": 3,
+                  "weight_options": [
+                    "representative",
+                    "matched",
+                    "limited"
+                  ],
+                  "matched": true,
+                  "pattern_options": [
+                    "down",
+                    "mixed"
+                  ],
+                  "order_changed": false,
+                  "setup_changed": false,
+                  "effort_changed": false,
+                  "in_period_only": true,
+                  "complete_period": true,
+                  "turning_points": [
+                    {
+                      "points": [
+                        "P1",
+                        "P3",
+                        "P4"
+                      ],
+                      "kind": "peak"
+                    }
+                  ]
+                }
+              },
+              "response": {
+                "evidence": {
+                  "primary": {
+                    "comparison": "T1",
+                    "pattern": "mixed",
+                    "weight": "representative",
+                    "method": "M1"
+                  },
+                  "secondary": [],
+                  "exception": null
+                },
+                "recent": [
+                  "P4"
+                ],
+                "transition": {
+                  "points": [
+                    "P1",
+                    "P3",
+                    "P4"
+                  ],
+                  "kind": "peak"
+                },
+                "change": null,
+                "sensitivity": "T1",
+                "direction": "improving",
+                "confidence": "moderate",
+                "observe": {
+                  "choice": "V2",
+                  "alternative": null
+                },
+                "body_explanation": "H1",
+                "judgment_scope": "single_action"
+              },
+              "schema_errors": [
+                "{'evidence': {'primary': {'comparison': 'T1', 'pattern': 'mixed', 'weight': 'representative', 'method': 'M1'}, 'secondary': [], 'exception': None}, 'recent': ['P4'], 'transition': {'points': ['P1', 'P3', 'P4'], 'kind': 'peak'}, 'change': None, 'sensitivity': 'T1', 'direction': 'improving', 'confidence': 'moderate', 'observe': {'choice': 'V2', 'alternative': None}, 'body_explanation': 'H1', 'judgment_scope': 'single_action'} is not valid under any of the given schemas"
+              ]
+            }
+          ],
+          "headline": "胸大肌 · 本次研判未完成。模型输出未通过依据核验。",
+          "status": "unavailable",
+          "summary": null,
+          "recent": null,
+          "action": null,
+          "audit": [
+            {
+              "validation_errors": [
+                {
+                  "comparison": "T1",
+                  "assertion": "improving",
+                  "allowed_patterns": [
+                    "down",
+                    "mixed"
+                  ],
+                  "originals": [
+                    {
+                      "original": "P1",
+                      "value": 8.0,
+                      "unit": "repetitions"
+                    },
+                    {
+                      "original": "P2",
+                      "value": 9.0,
+                      "unit": "repetitions"
+                    },
+                    {
+                      "original": "P3",
+                      "value": 10.0,
+                      "unit": "repetitions"
+                    },
+                    {
+                      "original": "P4",
+                      "value": 7.0,
+                      "unit": "repetitions"
+                    }
+                  ]
+                },
+                {
+                  "code": "selection_primary_direction_pattern_mismatch",
+                  "role": "primary",
+                  "direction": "improving",
+                  "judgment_scope": "single_action",
+                  "selected_pattern": "mixed",
+                  "matched": true,
+                  "required_patterns": [
+                    "continuous_up",
+                    "up"
+                  ],
+                  "comparison": "T1",
+                  "assertion": "improving",
+                  "allowed_patterns": [
+                    "down",
+                    "mixed"
+                  ],
+                  "originals": [
+                    {
+                      "original": "P1",
+                      "value": 8.0,
+                      "unit": "repetitions"
+                    },
+                    {
+                      "original": "P2",
+                      "value": 9.0,
+                      "unit": "repetitions"
+                    },
+                    {
+                      "original": "P3",
+                      "value": 10.0,
+                      "unit": "repetitions"
+                    },
+                    {
+                      "original": "P4",
+                      "value": 7.0,
+                      "unit": "repetitions"
+                    }
+                  ]
+                }
+              ],
+              "publication_valid": false
+            }
+          ]
+        }
+      ]
+    },
+    "staggered_exercises": {
+      "rows_day_hour_exercise_reps": [
+        [
+          1,
+          8,
+          "psa.ex.barbell_bench_press",
+          8
+        ],
+        [
+          2,
+          8,
+          "psa.ex.barbell_bench_press",
+          9
+        ],
+        [
+          3,
+          8,
+          "psa.ex.barbell_bench_press",
+          10
+        ],
+        [
+          17,
+          8,
+          "psa.ex.dumbbell_incline_press",
+          8
+        ],
+        [
+          22,
+          8,
+          "psa.ex.dumbbell_incline_press",
+          9
+        ],
+        [
+          27,
+          8,
+          "psa.ex.dumbbell_incline_press",
+          10
+        ]
+      ],
+      "fact_target": [
+        {
+          "conclusion": "杠铃平板卧推 1 日至3 日，从 8 次增加到 10 次。上斜哑铃卧推 17 日至27 日，从 8 次增加到 10 次。",
+          "findings": [
+            "杠铃平板卧推（合计外重60 kg，第 1 个工作组）：2026-11-01至2026-11-03，从 8 次增加到 10 次，各次记录逐次增加。 本期中位数 9 次。",
+            "上斜哑铃卧推（每只20 kg，第 1 个工作组）：2026-11-17至2026-11-27，从 8 次增加到 10 次，各次记录逐次增加。 本期中位数 9 次。"
+          ],
+          "headline": "胸大肌｜2 项提高",
+          "label": "胸大肌",
+          "limitation": "以上是动作实绩。缺少可靠的局部测量，不能据此判断肌肉增长、流失或局部恢复。缺少实际休息记录，无法确认休息是否相同。RIR 是自报还能做几次，不能排除实际努力波动。已标记参考组的动作有杠铃平板卧推，不能代替其他动作。",
+          "priority": "",
+          "series_ids": [
+            "6e2a9f05594881708f6956758013a3e68a0ffe410cc0f9d4b7bb31bd474927b7",
+            "6affe698d71163daa48719727996c01c925f384c0c3fe3648274c9d2df1c446d"
+          ],
+          "shared_target_ids": [
+            "muscle.pectoralis_major"
+          ],
+          "target_id": "muscle.pectoralis_major"
+        }
+      ],
+      "runs": [
+        {
+          "mode": "all_required",
+          "inputs": [
+            {
+              "allowed_recent": [
+                "P3",
+                "P6"
+              ],
+              "required_recent": [
+                "P3",
+                "P6"
+              ],
+              "required_outside_allowed": [],
+              "comparisons": {
+                "T1": {
+                  "track": "G1",
+                  "scope": "whole_track",
+                  "exercise": "E1",
+                  "independent_days": 3,
+                  "weight_options": [
+                    "representative",
+                    "matched",
+                    "limited"
+                  ],
+                  "matched": true,
+                  "pattern_options": [
+                    "up",
+                    "continuous_up"
+                  ],
+                  "order_changed": false,
+                  "setup_changed": false,
+                  "effort_changed": false,
+                  "in_period_only": true,
+                  "complete_period": true
+                },
+                "T2": {
+                  "track": "G2",
+                  "scope": "whole_track",
+                  "exercise": "E2",
+                  "independent_days": 3,
+                  "weight_options": [
+                    "matched",
+                    "limited"
+                  ],
+                  "matched": true,
+                  "pattern_options": [
+                    "up",
+                    "continuous_up"
+                  ],
+                  "order_changed": false,
+                  "setup_changed": false,
+                  "effort_changed": false,
+                  "in_period_only": true,
+                  "complete_period": true
+                }
+              },
+              "response": {
+                "evidence": {
+                  "primary": {
+                    "comparison": "T1",
+                    "pattern": "up",
+                    "weight": "representative",
+                    "method": "M1"
+                  },
+                  "secondary": [
+                    {
+                      "comparison": "T2",
+                      "pattern": "up",
+                      "weight": "matched",
+                      "method": "M1"
+                    }
+                  ],
+                  "exception": null
+                },
+                "recent": [
+                  "P3",
+                  "P6"
+                ],
+                "transition": null,
+                "change": null,
+                "sensitivity": "T1",
+                "direction": "improving",
+                "confidence": "moderate",
+                "observe": {
+                  "choice": "V2",
+                  "alternative": "V4"
+                },
+                "body_explanation": "H1",
+                "judgment_scope": "target_tasks"
+              },
+              "schema_errors": []
+            }
+          ],
+          "headline": "胸大肌 · 杠铃平板卧推 1 日至3 日，从 8 次增加到 10 次。上斜哑铃卧推 17 日至27 日，从 8 次增加到 10 次（有一定把握）",
+          "status": "completed",
+          "summary": {
+            "text": "杠铃平板卧推末次实绩高于首次，上斜哑铃卧推末次实绩高于首次。所引实绩的实际 RIR 均为 2。部分或全部休息时长未知。",
+            "records": [
+              "P1",
+              "P2",
+              "P3",
+              "P4",
+              "P5",
+              "P6"
+            ],
+            "sources": [
+              "M1",
+              "M2"
+            ]
+          },
+          "recent": {
+            "text": "杠铃平板卧推 2026-11-03 10 次、上斜哑铃卧推 2026-11-27 10 次。",
+            "records": [
+              "P3",
+              "P6"
+            ],
+            "sources": []
+          },
+          "action": "尚未选择当前计划，先确认后续是否安排该动作及当日状态；历史负荷仅作为核对记录。下次可先补记练前疲劳感。参照 2026-11-03 的实际训练。最近实际基线为杠铃平板卧推 2026-11-03 10 次，用于核对后续记录。",
+          "audit": [
+            {
+              "validation_errors": [],
+              "publication_valid": true
+            }
+          ]
+        },
+        {
+          "mode": "only_allowed",
+          "inputs": [
+            {
+              "allowed_recent": [
+                "P3",
+                "P6"
+              ],
+              "required_recent": [
+                "P3",
+                "P6"
+              ],
+              "required_outside_allowed": [],
+              "comparisons": {
+                "T1": {
+                  "track": "G1",
+                  "scope": "whole_track",
+                  "exercise": "E1",
+                  "independent_days": 3,
+                  "weight_options": [
+                    "representative",
+                    "matched",
+                    "limited"
+                  ],
+                  "matched": true,
+                  "pattern_options": [
+                    "up",
+                    "continuous_up"
+                  ],
+                  "order_changed": false,
+                  "setup_changed": false,
+                  "effort_changed": false,
+                  "in_period_only": true,
+                  "complete_period": true
+                },
+                "T2": {
+                  "track": "G2",
+                  "scope": "whole_track",
+                  "exercise": "E2",
+                  "independent_days": 3,
+                  "weight_options": [
+                    "matched",
+                    "limited"
+                  ],
+                  "matched": true,
+                  "pattern_options": [
+                    "up",
+                    "continuous_up"
+                  ],
+                  "order_changed": false,
+                  "setup_changed": false,
+                  "effort_changed": false,
+                  "in_period_only": true,
+                  "complete_period": true
+                }
+              },
+              "response": {
+                "evidence": {
+                  "primary": {
+                    "comparison": "T1",
+                    "pattern": "up",
+                    "weight": "representative",
+                    "method": "M1"
+                  },
+                  "secondary": [
+                    {
+                      "comparison": "T2",
+                      "pattern": "up",
+                      "weight": "matched",
+                      "method": "M1"
+                    }
+                  ],
+                  "exception": null
+                },
+                "recent": [
+                  "P3",
+                  "P6"
+                ],
+                "transition": null,
+                "change": null,
+                "sensitivity": "T1",
+                "direction": "improving",
+                "confidence": "moderate",
+                "observe": {
+                  "choice": "V2",
+                  "alternative": "V4"
+                },
+                "body_explanation": "H1",
+                "judgment_scope": "target_tasks"
+              },
+              "schema_errors": []
+            }
+          ],
+          "headline": "胸大肌 · 杠铃平板卧推 1 日至3 日，从 8 次增加到 10 次。上斜哑铃卧推 17 日至27 日，从 8 次增加到 10 次（有一定把握）",
+          "status": "completed",
+          "summary": {
+            "text": "杠铃平板卧推末次实绩高于首次，上斜哑铃卧推末次实绩高于首次。所引实绩的实际 RIR 均为 2。部分或全部休息时长未知。",
+            "records": [
+              "P1",
+              "P2",
+              "P3",
+              "P4",
+              "P5",
+              "P6"
+            ],
+            "sources": [
+              "M1",
+              "M2"
+            ]
+          },
+          "recent": {
+            "text": "杠铃平板卧推 2026-11-03 10 次、上斜哑铃卧推 2026-11-27 10 次。",
+            "records": [
+              "P3",
+              "P6"
+            ],
+            "sources": []
+          },
+          "action": "尚未选择当前计划，先确认后续是否安排该动作及当日状态；历史负荷仅作为核对记录。下次可先补记练前疲劳感。参照 2026-11-03 的实际训练。最近实际基线为杠铃平板卧推 2026-11-03 10 次，用于核对后续记录。",
+          "audit": [
+            {
+              "validation_errors": [],
+              "publication_valid": true
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

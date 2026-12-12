@@ -1,0 +1,1991 @@
+{
+  "source_version": "session-pretraining-review-1.5.0",
+  "action_version": "session-review-action-1.2.0",
+  "synthetic_only": true,
+  "model_calls": 0,
+  "questionnaire": [
+    {
+      "input": {},
+      "status": "verify",
+      "reading": "尚待核对。先确认不适、疲劳和热身反应。有相关不适时不为复测继续。",
+      "review_id": "444bd20f414797662975f2af5fc50cc6e907eb46fcb708d472ef008fb8e12c4e",
+      "decision": {
+        "action_scopes": [
+          "chest"
+        ],
+        "action_side": "both",
+        "candidate_permitted": true,
+        "checks": [],
+        "instance_id": "ed2f0460-1092-562e-9838-250fcf962dd1",
+        "limitations": [],
+        "observations": [],
+        "pending": [],
+        "record_refs": [],
+        "recordable": true,
+        "status": "verify",
+        "version": "training-state-scope-1"
+      },
+      "sources": [],
+      "signed_options": 3,
+      "individual_options": 3
+    },
+    {
+      "input": {
+        "pain": "denied",
+        "fatigue": 0,
+        "muscle": "chest"
+      },
+      "status": "conditional",
+      "reading": "已记录无相关不适、无疲劳。热身正常、状态未变且计划允许时才观察。",
+      "review_id": "444bd20f414797662975f2af5fc50cc6e907eb46fcb708d472ef008fb8e12c4e",
+      "decision": {
+        "action_scopes": [
+          "chest"
+        ],
+        "action_side": "both",
+        "candidate_permitted": true,
+        "checks": [
+          {
+            "applicable": true,
+            "group": "body_self_report",
+            "observations": {
+              "available_at": "2026-12-12T07:18:01.380Z",
+              "location": null,
+              "movement_impact": null,
+              "muscle": "chest",
+              "observed_at": "2026-12-12T07:18:01.380188+00:00",
+              "pain": "denied",
+              "raw_scope": {
+                "location": null,
+                "muscle": "chest",
+                "side": null
+              },
+              "scope_kind": "region",
+              "side": null,
+              "source_revision_id": 2
+            },
+            "reason_codes": [],
+            "record_id": "subjective_log:2",
+            "scope_status": "matched"
+          }
+        ],
+        "instance_id": "bb57affd-2d6e-5720-a47e-68014384db0a",
+        "limitations": [],
+        "observations": [
+          {
+            "anchors": "{\"0\": \"无\", \"1\": \"轻微\", \"2\": \"中等\", \"3\": \"明显\", \"4\": \"很强\"}",
+            "available_at": "2026-12-12T07:18:01.380Z",
+            "local_only": true,
+            "location": null,
+            "metric": "STATE-FATIGUE",
+            "movement_impact": null,
+            "muscle": null,
+            "observed_at": "2026-12-12T07:18:01.380188+00:00",
+            "raw_scope": {
+              "location": null,
+              "muscle": null,
+              "side": null
+            },
+            "record_refs": [
+              "subjective_log:1"
+            ],
+            "response_label": "无",
+            "scale_version": "healthzip_original_ordinal_5_v1",
+            "scope_kind": "overall",
+            "scope_status": "matched",
+            "side": null,
+            "source_revision_id": 1,
+            "unit": "ordinal",
+            "value": 0.0
+          },
+          {
+            "anchors": "{\"0\": \"无\", \"1\": \"轻微\", \"2\": \"中等\", \"3\": \"明显\", \"4\": \"很强\"}",
+            "available_at": "2026-12-12T07:18:01.380Z",
+            "local_only": true,
+            "location": null,
+            "metric": "STATE-PAIN",
+            "movement_impact": null,
+            "muscle": "chest",
+            "observed_at": "2026-12-12T07:18:01.380188+00:00",
+            "raw_scope": {
+              "location": null,
+              "muscle": "chest",
+              "side": null
+            },
+            "record_refs": [
+              "subjective_log:2"
+            ],
+            "response_label": null,
+            "scale_version": "healthzip_original_ordinal_5_v1",
+            "scope_kind": "region",
+            "scope_status": "matched",
+            "side": null,
+            "source_revision_id": 2,
+            "unit": "categorical",
+            "value": "denied"
+          }
+        ],
+        "pending": [],
+        "record_refs": [
+          "subjective_log:1",
+          "subjective_log:2"
+        ],
+        "recordable": true,
+        "status": "conditional",
+        "version": "training-state-scope-1"
+      },
+      "sources": [
+        {
+          "id": 1,
+          "fatigue": 0.0,
+          "soreness": null,
+          "pain": null,
+          "muscle": null,
+          "side": null,
+          "location": null,
+          "observed_at": "2026-12-12T07:18:01.380188+00:00",
+          "available_at": "2026-12-12T07:18:01.380188+00:00"
+        },
+        {
+          "id": 2,
+          "fatigue": null,
+          "soreness": null,
+          "pain": "denied",
+          "muscle": "chest",
+          "side": null,
+          "location": null,
+          "observed_at": "2026-12-12T07:18:01.380188+00:00",
+          "available_at": "2026-12-12T07:18:01.380188+00:00"
+        }
+      ],
+      "signed_options": 3,
+      "individual_options": 3
+    },
+    {
+      "input": {
+        "fatigue": 3,
+        "soreness": 2,
+        "muscle": null
+      },
+      "status": "fatigue",
+      "reading": "已记录明显疲劳、酸痛中等，部位待核对。先核对当天状态和热身反应，不为复测硬做。",
+      "review_id": "444bd20f414797662975f2af5fc50cc6e907eb46fcb708d472ef008fb8e12c4e",
+      "decision": {
+        "action_scopes": [
+          "chest"
+        ],
+        "action_side": "both",
+        "candidate_permitted": false,
+        "checks": [
+          {
+            "applicable": false,
+            "group": "body_self_report",
+            "observations": {
+              "anchors": "{\"0\": \"无\", \"1\": \"轻微\", \"2\": \"中等\", \"3\": \"明显\", \"4\": \"很强\"}",
+              "available_at": "2026-12-12T07:18:01.852Z",
+              "local_only": true,
+              "location": null,
+              "metric": "STATE-FATIGUE",
+              "movement_impact": null,
+              "muscle": null,
+              "observed_at": "2026-12-12T07:18:01.851489+00:00",
+              "raw_scope": {
+                "location": null,
+                "muscle": null,
+                "side": null
+              },
+              "record_refs": [
+                "subjective_log:1"
+              ],
+              "response_label": "明显",
+              "scale_version": "healthzip_original_ordinal_5_v1",
+              "scope_kind": "overall",
+              "scope_status": "matched",
+              "side": null,
+              "source_revision_id": 1,
+              "unit": "ordinal",
+              "value": 3.0
+            },
+            "reason_codes": [
+              "fatigue_requires_current_review"
+            ],
+            "record_id": "subjective_log:1"
+          },
+          {
+            "applicable": null,
+            "group": "body_self_report",
+            "observations": {
+              "anchors": "{\"0\": \"无\", \"1\": \"轻微\", \"2\": \"中等\", \"3\": \"明显\", \"4\": \"很强\"}",
+              "available_at": "2026-12-12T07:18:01.852Z",
+              "local_only": true,
+              "location": null,
+              "metric": "STATE-SORENESS",
+              "movement_impact": null,
+              "muscle": null,
+              "observed_at": "2026-12-12T07:18:01.851489+00:00",
+              "raw_scope": {
+                "location": null,
+                "muscle": null,
+                "side": null
+              },
+              "record_refs": [
+                "subjective_log:2"
+              ],
+              "response_label": "中等",
+              "scale_version": "healthzip_original_ordinal_5_v1",
+              "scope_kind": "unlocated",
+              "scope_status": "matched",
+              "side": null,
+              "source_revision_id": 2,
+              "unit": "ordinal",
+              "value": 2.0
+            },
+            "reason_codes": [
+              "soreness_scope_or_scale_unknown"
+            ],
+            "record_id": "subjective_log:2"
+          }
+        ],
+        "instance_id": "cb74afef-1655-5fd9-95a3-48a7adc20b1f",
+        "limitations": [
+          "已记录明显疲劳"
+        ],
+        "observations": [
+          {
+            "anchors": "{\"0\": \"无\", \"1\": \"轻微\", \"2\": \"中等\", \"3\": \"明显\", \"4\": \"很强\"}",
+            "available_at": "2026-12-12T07:18:01.852Z",
+            "local_only": true,
+            "location": null,
+            "metric": "STATE-FATIGUE",
+            "movement_impact": null,
+            "muscle": null,
+            "observed_at": "2026-12-12T07:18:01.851489+00:00",
+            "raw_scope": {
+              "location": null,
+              "muscle": null,
+              "side": null
+            },
+            "record_refs": [
+              "subjective_log:1"
+            ],
+            "response_label": "明显",
+            "scale_version": "healthzip_original_ordinal_5_v1",
+            "scope_kind": "overall",
+            "scope_status": "matched",
+            "side": null,
+            "source_revision_id": 1,
+            "unit": "ordinal",
+            "value": 3.0
+          },
+          {
+            "anchors": "{\"0\": \"无\", \"1\": \"轻微\", \"2\": \"中等\", \"3\": \"明显\", \"4\": \"很强\"}",
+            "available_at": "2026-12-12T07:18:01.852Z",
+            "local_only": true,
+            "location": null,
+            "metric": "STATE-SORENESS",
+            "movement_impact": null,
+            "muscle": null,
+            "observed_at": "2026-12-12T07:18:01.851489+00:00",
+            "raw_scope": {
+              "location": null,
+              "muscle": null,
+              "side": null
+            },
+            "record_refs": [
+              "subjective_log:2"
+            ],
+            "response_label": "中等",
+            "scale_version": "healthzip_original_ordinal_5_v1",
+            "scope_kind": "unlocated",
+            "scope_status": "matched",
+            "side": null,
+            "source_revision_id": 2,
+            "unit": "ordinal",
+            "value": 2.0
+          }
+        ],
+        "pending": [
+          "酸痛中等，部位待核对"
+        ],
+        "record_refs": [
+          "subjective_log:1",
+          "subjective_log:2"
+        ],
+        "recordable": true,
+        "status": "fatigue",
+        "version": "training-state-scope-1"
+      },
+      "sources": [
+        {
+          "id": 1,
+          "fatigue": 3.0,
+          "soreness": null,
+          "pain": null,
+          "muscle": null,
+          "side": null,
+          "location": null,
+          "observed_at": "2026-12-12T07:18:01.851489+00:00",
+          "available_at": "2026-12-12T07:18:01.851489+00:00"
+        },
+        {
+          "id": 2,
+          "fatigue": null,
+          "soreness": 2.0,
+          "pain": null,
+          "muscle": null,
+          "side": null,
+          "location": null,
+          "observed_at": "2026-12-12T07:18:01.851489+00:00",
+          "available_at": "2026-12-12T07:18:01.851489+00:00"
+        }
+      ],
+      "signed_options": 0,
+      "individual_options": 0
+    },
+    {
+      "input": {
+        "fatigue": 3,
+        "soreness": 2,
+        "muscle": "chest"
+      },
+      "status": "fatigue",
+      "reading": "已记录明显疲劳、胸酸痛中等。先核对当天状态和热身反应，不为复测硬做。",
+      "review_id": "444bd20f414797662975f2af5fc50cc6e907eb46fcb708d472ef008fb8e12c4e",
+      "decision": {
+        "action_scopes": [
+          "chest"
+        ],
+        "action_side": "both",
+        "candidate_permitted": false,
+        "checks": [
+          {
+            "applicable": false,
+            "group": "body_self_report",
+            "observations": {
+              "anchors": "{\"0\": \"无\", \"1\": \"轻微\", \"2\": \"中等\", \"3\": \"明显\", \"4\": \"很强\"}",
+              "available_at": "2026-12-12T07:18:02.353Z",
+              "local_only": true,
+              "location": null,
+              "metric": "STATE-FATIGUE",
+              "movement_impact": null,
+              "muscle": null,
+              "observed_at": "2026-12-12T07:18:02.353012+00:00",
+              "raw_scope": {
+                "location": null,
+                "muscle": null,
+                "side": null
+              },
+              "record_refs": [
+                "subjective_log:1"
+              ],
+              "response_label": "明显",
+              "scale_version": "healthzip_original_ordinal_5_v1",
+              "scope_kind": "overall",
+              "scope_status": "matched",
+              "side": null,
+              "source_revision_id": 1,
+              "unit": "ordinal",
+              "value": 3.0
+            },
+            "reason_codes": [
+              "fatigue_requires_current_review"
+            ],
+            "record_id": "subjective_log:1"
+          }
+        ],
+        "instance_id": "be192f22-82b5-5fe0-b710-17166832da77",
+        "limitations": [
+          "已记录明显疲劳",
+          "胸酸痛中等"
+        ],
+        "observations": [
+          {
+            "anchors": "{\"0\": \"无\", \"1\": \"轻微\", \"2\": \"中等\", \"3\": \"明显\", \"4\": \"很强\"}",
+            "available_at": "2026-12-12T07:18:02.353Z",
+            "local_only": true,
+            "location": null,
+            "metric": "STATE-FATIGUE",
+            "movement_impact": null,
+            "muscle": null,
+            "observed_at": "2026-12-12T07:18:02.353012+00:00",
+            "raw_scope": {
+              "location": null,
+              "muscle": null,
+              "side": null
+            },
+            "record_refs": [
+              "subjective_log:1"
+            ],
+            "response_label": "明显",
+            "scale_version": "healthzip_original_ordinal_5_v1",
+            "scope_kind": "overall",
+            "scope_status": "matched",
+            "side": null,
+            "source_revision_id": 1,
+            "unit": "ordinal",
+            "value": 3.0
+          },
+          {
+            "anchors": "{\"0\": \"无\", \"1\": \"轻微\", \"2\": \"中等\", \"3\": \"明显\", \"4\": \"很强\"}",
+            "available_at": "2026-12-12T07:18:02.353Z",
+            "local_only": true,
+            "location": null,
+            "metric": "STATE-SORENESS",
+            "movement_impact": null,
+            "muscle": "chest",
+            "observed_at": "2026-12-12T07:18:02.353012+00:00",
+            "raw_scope": {
+              "location": null,
+              "muscle": "chest",
+              "side": null
+            },
+            "record_refs": [
+              "subjective_log:2"
+            ],
+            "response_label": "中等",
+            "scale_version": "healthzip_original_ordinal_5_v1",
+            "scope_kind": "region",
+            "scope_status": "matched",
+            "side": null,
+            "source_revision_id": 2,
+            "unit": "ordinal",
+            "value": 2.0
+          }
+        ],
+        "pending": [],
+        "record_refs": [
+          "subjective_log:1",
+          "subjective_log:2"
+        ],
+        "recordable": true,
+        "status": "fatigue",
+        "version": "training-state-scope-1"
+      },
+      "sources": [
+        {
+          "id": 1,
+          "fatigue": 3.0,
+          "soreness": null,
+          "pain": null,
+          "muscle": null,
+          "side": null,
+          "location": null,
+          "observed_at": "2026-12-12T07:18:02.353012+00:00",
+          "available_at": "2026-12-12T07:18:02.353012+00:00"
+        },
+        {
+          "id": 2,
+          "fatigue": null,
+          "soreness": 2.0,
+          "pain": null,
+          "muscle": "chest",
+          "side": null,
+          "location": null,
+          "observed_at": "2026-12-12T07:18:02.353012+00:00",
+          "available_at": "2026-12-12T07:18:02.353012+00:00"
+        }
+      ],
+      "signed_options": 0,
+      "individual_options": 0
+    },
+    {
+      "input": {
+        "fatigue": 3,
+        "soreness": 2,
+        "muscle": "左胸"
+      },
+      "status": "fatigue",
+      "reading": "已记录明显疲劳、左胸酸痛中等。先核对当天状态和热身反应，不为复测硬做。",
+      "review_id": "444bd20f414797662975f2af5fc50cc6e907eb46fcb708d472ef008fb8e12c4e",
+      "decision": {
+        "action_scopes": [
+          "chest"
+        ],
+        "action_side": "both",
+        "candidate_permitted": false,
+        "checks": [
+          {
+            "applicable": false,
+            "group": "body_self_report",
+            "observations": {
+              "anchors": "{\"0\": \"无\", \"1\": \"轻微\", \"2\": \"中等\", \"3\": \"明显\", \"4\": \"很强\"}",
+              "available_at": "2026-12-12T07:18:02.835Z",
+              "local_only": true,
+              "location": null,
+              "metric": "STATE-FATIGUE",
+              "movement_impact": null,
+              "muscle": null,
+              "observed_at": "2026-12-12T07:18:02.834732+00:00",
+              "raw_scope": {
+                "location": null,
+                "muscle": null,
+                "side": null
+              },
+              "record_refs": [
+                "subjective_log:1"
+              ],
+              "response_label": "明显",
+              "scale_version": "healthzip_original_ordinal_5_v1",
+              "scope_kind": "overall",
+              "scope_status": "matched",
+              "side": null,
+              "source_revision_id": 1,
+              "unit": "ordinal",
+              "value": 3.0
+            },
+            "reason_codes": [
+              "fatigue_requires_current_review"
+            ],
+            "record_id": "subjective_log:1"
+          }
+        ],
+        "instance_id": "b0c9d228-1610-5831-ba87-5d3a932406d5",
+        "limitations": [
+          "已记录明显疲劳",
+          "左胸酸痛中等"
+        ],
+        "observations": [
+          {
+            "anchors": "{\"0\": \"无\", \"1\": \"轻微\", \"2\": \"中等\", \"3\": \"明显\", \"4\": \"很强\"}",
+            "available_at": "2026-12-12T07:18:02.835Z",
+            "local_only": true,
+            "location": null,
+            "metric": "STATE-FATIGUE",
+            "movement_impact": null,
+            "muscle": null,
+            "observed_at": "2026-12-12T07:18:02.834732+00:00",
+            "raw_scope": {
+              "location": null,
+              "muscle": null,
+              "side": null
+            },
+            "record_refs": [
+              "subjective_log:1"
+            ],
+            "response_label": "明显",
+            "scale_version": "healthzip_original_ordinal_5_v1",
+            "scope_kind": "overall",
+            "scope_status": "matched",
+            "side": null,
+            "source_revision_id": 1,
+            "unit": "ordinal",
+            "value": 3.0
+          },
+          {
+            "anchors": "{\"0\": \"无\", \"1\": \"轻微\", \"2\": \"中等\", \"3\": \"明显\", \"4\": \"很强\"}",
+            "available_at": "2026-12-12T07:18:02.835Z",
+            "local_only": true,
+            "location": null,
+            "metric": "STATE-SORENESS",
+            "movement_impact": null,
+            "muscle": "chest",
+            "observed_at": "2026-12-12T07:18:02.834732+00:00",
+            "raw_scope": {
+              "location": null,
+              "muscle": "左胸",
+              "side": null
+            },
+            "record_refs": [
+              "subjective_log:2"
+            ],
+            "response_label": "中等",
+            "scale_version": "healthzip_original_ordinal_5_v1",
+            "scope_kind": "region",
+            "scope_status": "matched",
+            "side": "left",
+            "source_revision_id": 2,
+            "unit": "ordinal",
+            "value": 2.0
+          }
+        ],
+        "pending": [],
+        "record_refs": [
+          "subjective_log:1",
+          "subjective_log:2"
+        ],
+        "recordable": true,
+        "status": "fatigue",
+        "version": "training-state-scope-1"
+      },
+      "sources": [
+        {
+          "id": 1,
+          "fatigue": 3.0,
+          "soreness": null,
+          "pain": null,
+          "muscle": null,
+          "side": null,
+          "location": null,
+          "observed_at": "2026-12-12T07:18:02.834732+00:00",
+          "available_at": "2026-12-12T07:18:02.834732+00:00"
+        },
+        {
+          "id": 2,
+          "fatigue": null,
+          "soreness": 2.0,
+          "pain": null,
+          "muscle": "左胸",
+          "side": null,
+          "location": null,
+          "observed_at": "2026-12-12T07:18:02.834732+00:00",
+          "available_at": "2026-12-12T07:18:02.834732+00:00"
+        }
+      ],
+      "signed_options": 0,
+      "individual_options": 0
+    },
+    {
+      "input": {
+        "fatigue": 3,
+        "soreness": 2,
+        "muscle": "胸大肌"
+      },
+      "status": "fatigue",
+      "reading": "已记录明显疲劳、胸大肌酸痛中等，部位待核对。先核对当天状态和热身反应，不为复测硬做。",
+      "review_id": "444bd20f414797662975f2af5fc50cc6e907eb46fcb708d472ef008fb8e12c4e",
+      "decision": {
+        "action_scopes": [
+          "chest"
+        ],
+        "action_side": "both",
+        "candidate_permitted": false,
+        "checks": [
+          {
+            "applicable": false,
+            "group": "body_self_report",
+            "observations": {
+              "anchors": "{\"0\": \"无\", \"1\": \"轻微\", \"2\": \"中等\", \"3\": \"明显\", \"4\": \"很强\"}",
+              "available_at": "2026-12-12T07:18:03.305Z",
+              "local_only": true,
+              "location": null,
+              "metric": "STATE-FATIGUE",
+              "movement_impact": null,
+              "muscle": null,
+              "observed_at": "2026-12-12T07:18:03.305156+00:00",
+              "raw_scope": {
+                "location": null,
+                "muscle": null,
+                "side": null
+              },
+              "record_refs": [
+                "subjective_log:1"
+              ],
+              "response_label": "明显",
+              "scale_version": "healthzip_original_ordinal_5_v1",
+              "scope_kind": "overall",
+              "scope_status": "matched",
+              "side": null,
+              "source_revision_id": 1,
+              "unit": "ordinal",
+              "value": 3.0
+            },
+            "reason_codes": [
+              "fatigue_requires_current_review"
+            ],
+            "record_id": "subjective_log:1"
+          },
+          {
+            "applicable": null,
+            "group": "body_self_report",
+            "observations": {
+              "anchors": "{\"0\": \"无\", \"1\": \"轻微\", \"2\": \"中等\", \"3\": \"明显\", \"4\": \"很强\"}",
+              "available_at": "2026-12-12T07:18:03.305Z",
+              "local_only": true,
+              "location": null,
+              "metric": "STATE-SORENESS",
+              "movement_impact": null,
+              "muscle": "muscle.pectoralis_major",
+              "observed_at": "2026-12-12T07:18:03.305156+00:00",
+              "raw_scope": {
+                "location": null,
+                "muscle": "胸大肌",
+                "side": null
+              },
+              "record_refs": [
+                "subjective_log:2"
+              ],
+              "response_label": "中等",
+              "scale_version": "healthzip_original_ordinal_5_v1",
+              "scope_kind": "target",
+              "scope_status": "unresolved",
+              "side": null,
+              "source_revision_id": 2,
+              "unit": "ordinal",
+              "value": 2.0
+            },
+            "reason_codes": [
+              "soreness_scope_or_scale_unknown"
+            ],
+            "record_id": "subjective_log:2"
+          }
+        ],
+        "instance_id": "69a5355f-eb59-5025-b8e4-0d1d83c75e25",
+        "limitations": [
+          "已记录明显疲劳"
+        ],
+        "observations": [
+          {
+            "anchors": "{\"0\": \"无\", \"1\": \"轻微\", \"2\": \"中等\", \"3\": \"明显\", \"4\": \"很强\"}",
+            "available_at": "2026-12-12T07:18:03.305Z",
+            "local_only": true,
+            "location": null,
+            "metric": "STATE-FATIGUE",
+            "movement_impact": null,
+            "muscle": null,
+            "observed_at": "2026-12-12T07:18:03.305156+00:00",
+            "raw_scope": {
+              "location": null,
+              "muscle": null,
+              "side": null
+            },
+            "record_refs": [
+              "subjective_log:1"
+            ],
+            "response_label": "明显",
+            "scale_version": "healthzip_original_ordinal_5_v1",
+            "scope_kind": "overall",
+            "scope_status": "matched",
+            "side": null,
+            "source_revision_id": 1,
+            "unit": "ordinal",
+            "value": 3.0
+          },
+          {
+            "anchors": "{\"0\": \"无\", \"1\": \"轻微\", \"2\": \"中等\", \"3\": \"明显\", \"4\": \"很强\"}",
+            "available_at": "2026-12-12T07:18:03.305Z",
+            "local_only": true,
+            "location": null,
+            "metric": "STATE-SORENESS",
+            "movement_impact": null,
+            "muscle": "muscle.pectoralis_major",
+            "observed_at": "2026-12-12T07:18:03.305156+00:00",
+            "raw_scope": {
+              "location": null,
+              "muscle": "胸大肌",
+              "side": null
+            },
+            "record_refs": [
+              "subjective_log:2"
+            ],
+            "response_label": "中等",
+            "scale_version": "healthzip_original_ordinal_5_v1",
+            "scope_kind": "target",
+            "scope_status": "unresolved",
+            "side": null,
+            "source_revision_id": 2,
+            "unit": "ordinal",
+            "value": 2.0
+          }
+        ],
+        "pending": [
+          "胸大肌酸痛中等，部位待核对"
+        ],
+        "record_refs": [
+          "subjective_log:1",
+          "subjective_log:2"
+        ],
+        "recordable": true,
+        "status": "fatigue",
+        "version": "training-state-scope-1"
+      },
+      "sources": [
+        {
+          "id": 1,
+          "fatigue": 3.0,
+          "soreness": null,
+          "pain": null,
+          "muscle": null,
+          "side": null,
+          "location": null,
+          "observed_at": "2026-12-12T07:18:03.305156+00:00",
+          "available_at": "2026-12-12T07:18:03.305156+00:00"
+        },
+        {
+          "id": 2,
+          "fatigue": null,
+          "soreness": 2.0,
+          "pain": null,
+          "muscle": "胸大肌",
+          "side": null,
+          "location": null,
+          "observed_at": "2026-12-12T07:18:03.305156+00:00",
+          "available_at": "2026-12-12T07:18:03.305156+00:00"
+        }
+      ],
+      "signed_options": 0,
+      "individual_options": 0
+    },
+    {
+      "input": {
+        "fatigue": 3,
+        "soreness": 2,
+        "muscle": "位置不清"
+      },
+      "status": "fatigue",
+      "reading": "已记录明显疲劳、酸痛中等，部位待核对。先核对当天状态和热身反应，不为复测硬做。",
+      "review_id": "444bd20f414797662975f2af5fc50cc6e907eb46fcb708d472ef008fb8e12c4e",
+      "decision": {
+        "action_scopes": [
+          "chest"
+        ],
+        "action_side": "both",
+        "candidate_permitted": false,
+        "checks": [
+          {
+            "applicable": false,
+            "group": "body_self_report",
+            "observations": {
+              "anchors": "{\"0\": \"无\", \"1\": \"轻微\", \"2\": \"中等\", \"3\": \"明显\", \"4\": \"很强\"}",
+              "available_at": "2026-12-12T07:18:03.779Z",
+              "local_only": true,
+              "location": null,
+              "metric": "STATE-FATIGUE",
+              "movement_impact": null,
+              "muscle": null,
+              "observed_at": "2026-12-12T07:18:03.779294+00:00",
+              "raw_scope": {
+                "location": null,
+                "muscle": null,
+                "side": null
+              },
+              "record_refs": [
+                "subjective_log:1"
+              ],
+              "response_label": "明显",
+              "scale_version": "healthzip_original_ordinal_5_v1",
+              "scope_kind": "overall",
+              "scope_status": "matched",
+              "side": null,
+              "source_revision_id": 1,
+              "unit": "ordinal",
+              "value": 3.0
+            },
+            "reason_codes": [
+              "fatigue_requires_current_review"
+            ],
+            "record_id": "subjective_log:1"
+          },
+          {
+            "applicable": null,
+            "group": "body_self_report",
+            "observations": {
+              "anchors": "{\"0\": \"无\", \"1\": \"轻微\", \"2\": \"中等\", \"3\": \"明显\", \"4\": \"很强\"}",
+              "available_at": "2026-12-12T07:18:03.779Z",
+              "local_only": true,
+              "location": null,
+              "metric": "STATE-SORENESS",
+              "movement_impact": null,
+              "muscle": null,
+              "observed_at": "2026-12-12T07:18:03.779294+00:00",
+              "raw_scope": {
+                "location": null,
+                "muscle": "位置不清",
+                "side": null
+              },
+              "record_refs": [
+                "subjective_log:2"
+              ],
+              "response_label": "中等",
+              "scale_version": "healthzip_original_ordinal_5_v1",
+              "scope_kind": "unresolved",
+              "scope_status": "unresolved",
+              "side": null,
+              "source_revision_id": 2,
+              "unit": "ordinal",
+              "value": 2.0
+            },
+            "reason_codes": [
+              "soreness_scope_or_scale_unknown"
+            ],
+            "record_id": "subjective_log:2"
+          }
+        ],
+        "instance_id": "ba24545c-8f93-5f22-9c55-50f187776e77",
+        "limitations": [
+          "已记录明显疲劳"
+        ],
+        "observations": [
+          {
+            "anchors": "{\"0\": \"无\", \"1\": \"轻微\", \"2\": \"中等\", \"3\": \"明显\", \"4\": \"很强\"}",
+            "available_at": "2026-12-12T07:18:03.779Z",
+            "local_only": true,
+            "location": null,
+            "metric": "STATE-FATIGUE",
+            "movement_impact": null,
+            "muscle": null,
+            "observed_at": "2026-12-12T07:18:03.779294+00:00",
+            "raw_scope": {
+              "location": null,
+              "muscle": null,
+              "side": null
+            },
+            "record_refs": [
+              "subjective_log:1"
+            ],
+            "response_label": "明显",
+            "scale_version": "healthzip_original_ordinal_5_v1",
+            "scope_kind": "overall",
+            "scope_status": "matched",
+            "side": null,
+            "source_revision_id": 1,
+            "unit": "ordinal",
+            "value": 3.0
+          },
+          {
+            "anchors": "{\"0\": \"无\", \"1\": \"轻微\", \"2\": \"中等\", \"3\": \"明显\", \"4\": \"很强\"}",
+            "available_at": "2026-12-12T07:18:03.779Z",
+            "local_only": true,
+            "location": null,
+            "metric": "STATE-SORENESS",
+            "movement_impact": null,
+            "muscle": null,
+            "observed_at": "2026-12-12T07:18:03.779294+00:00",
+            "raw_scope": {
+              "location": null,
+              "muscle": "位置不清",
+              "side": null
+            },
+            "record_refs": [
+              "subjective_log:2"
+            ],
+            "response_label": "中等",
+            "scale_version": "healthzip_original_ordinal_5_v1",
+            "scope_kind": "unresolved",
+            "scope_status": "unresolved",
+            "side": null,
+            "source_revision_id": 2,
+            "unit": "ordinal",
+            "value": 2.0
+          }
+        ],
+        "pending": [
+          "酸痛中等，部位待核对"
+        ],
+        "record_refs": [
+          "subjective_log:1",
+          "subjective_log:2"
+        ],
+        "recordable": true,
+        "status": "fatigue",
+        "version": "training-state-scope-1"
+      },
+      "sources": [
+        {
+          "id": 1,
+          "fatigue": 3.0,
+          "soreness": null,
+          "pain": null,
+          "muscle": null,
+          "side": null,
+          "location": null,
+          "observed_at": "2026-12-12T07:18:03.779294+00:00",
+          "available_at": "2026-12-12T07:18:03.779294+00:00"
+        },
+        {
+          "id": 2,
+          "fatigue": null,
+          "soreness": 2.0,
+          "pain": null,
+          "muscle": "位置不清",
+          "side": null,
+          "location": null,
+          "observed_at": "2026-12-12T07:18:03.779294+00:00",
+          "available_at": "2026-12-12T07:18:03.779294+00:00"
+        }
+      ],
+      "signed_options": 0,
+      "individual_options": 0
+    },
+    {
+      "input": {
+        "pain": "reported",
+        "fatigue": 3,
+        "muscle": "左胸"
+      },
+      "status": "restricted",
+      "reading": "已记录明显疲劳、已记录相关不适（左胸）。先处理不适，不为复测继续或追次数。",
+      "review_id": "444bd20f414797662975f2af5fc50cc6e907eb46fcb708d472ef008fb8e12c4e",
+      "decision": {
+        "action_scopes": [
+          "chest"
+        ],
+        "action_side": "both",
+        "candidate_permitted": false,
+        "checks": [
+          {
+            "applicable": false,
+            "group": "body_self_report",
+            "observations": {
+              "available_at": "2026-12-12T07:18:04.257Z",
+              "location": null,
+              "movement_impact": null,
+              "muscle": "chest",
+              "observed_at": "2026-12-12T07:18:04.256489+00:00",
+              "pain": "reported",
+              "raw_scope": {
+                "location": null,
+                "muscle": "左胸",
+                "side": null
+              },
+              "scope_kind": "region",
+              "side": "left",
+              "source_revision_id": 2
+            },
+            "reason_codes": [
+              "latest_body_pain_report_requires_current_review"
+            ],
+            "record_id": "subjective_log:2",
+            "scope_status": "matched"
+          },
+          {
+            "applicable": false,
+            "group": "body_self_report",
+            "observations": {
+              "anchors": "{\"0\": \"无\", \"1\": \"轻微\", \"2\": \"中等\", \"3\": \"明显\", \"4\": \"很强\"}",
+              "available_at": "2026-12-12T07:18:04.256Z",
+              "local_only": true,
+              "location": null,
+              "metric": "STATE-FATIGUE",
+              "movement_impact": null,
+              "muscle": null,
+              "observed_at": "2026-12-12T07:18:04.256489+00:00",
+              "raw_scope": {
+                "location": null,
+                "muscle": null,
+                "side": null
+              },
+              "record_refs": [
+                "subjective_log:1"
+              ],
+              "response_label": "明显",
+              "scale_version": "healthzip_original_ordinal_5_v1",
+              "scope_kind": "overall",
+              "scope_status": "matched",
+              "side": null,
+              "source_revision_id": 1,
+              "unit": "ordinal",
+              "value": 3.0
+            },
+            "reason_codes": [
+              "fatigue_requires_current_review"
+            ],
+            "record_id": "subjective_log:1"
+          }
+        ],
+        "instance_id": "22f159a2-0900-5138-bf5f-c40656c872be",
+        "limitations": [
+          "已记录明显疲劳",
+          "已记录相关不适（左胸）"
+        ],
+        "observations": [
+          {
+            "anchors": "{\"0\": \"无\", \"1\": \"轻微\", \"2\": \"中等\", \"3\": \"明显\", \"4\": \"很强\"}",
+            "available_at": "2026-12-12T07:18:04.256Z",
+            "local_only": true,
+            "location": null,
+            "metric": "STATE-FATIGUE",
+            "movement_impact": null,
+            "muscle": null,
+            "observed_at": "2026-12-12T07:18:04.256489+00:00",
+            "raw_scope": {
+              "location": null,
+              "muscle": null,
+              "side": null
+            },
+            "record_refs": [
+              "subjective_log:1"
+            ],
+            "response_label": "明显",
+            "scale_version": "healthzip_original_ordinal_5_v1",
+            "scope_kind": "overall",
+            "scope_status": "matched",
+            "side": null,
+            "source_revision_id": 1,
+            "unit": "ordinal",
+            "value": 3.0
+          },
+          {
+            "anchors": "{\"0\": \"无\", \"1\": \"轻微\", \"2\": \"中等\", \"3\": \"明显\", \"4\": \"很强\"}",
+            "available_at": "2026-12-12T07:18:04.257Z",
+            "local_only": true,
+            "location": null,
+            "metric": "STATE-PAIN",
+            "movement_impact": null,
+            "muscle": "chest",
+            "observed_at": "2026-12-12T07:18:04.256489+00:00",
+            "raw_scope": {
+              "location": null,
+              "muscle": "左胸",
+              "side": null
+            },
+            "record_refs": [
+              "subjective_log:2"
+            ],
+            "response_label": null,
+            "scale_version": "healthzip_original_ordinal_5_v1",
+            "scope_kind": "region",
+            "scope_status": "matched",
+            "side": "left",
+            "source_revision_id": 2,
+            "unit": "categorical",
+            "value": "reported"
+          }
+        ],
+        "pending": [],
+        "record_refs": [
+          "subjective_log:1",
+          "subjective_log:2"
+        ],
+        "recordable": true,
+        "status": "restricted",
+        "version": "training-state-scope-1"
+      },
+      "sources": [
+        {
+          "id": 1,
+          "fatigue": 3.0,
+          "soreness": null,
+          "pain": null,
+          "muscle": null,
+          "side": null,
+          "location": null,
+          "observed_at": "2026-12-12T07:18:04.256489+00:00",
+          "available_at": "2026-12-12T07:18:04.256489+00:00"
+        },
+        {
+          "id": 2,
+          "fatigue": null,
+          "soreness": null,
+          "pain": "reported",
+          "muscle": "左胸",
+          "side": null,
+          "location": null,
+          "observed_at": "2026-12-12T07:18:04.256489+00:00",
+          "available_at": "2026-12-12T07:18:04.256489+00:00"
+        }
+      ],
+      "signed_options": 0,
+      "individual_options": 0
+    },
+    {
+      "input": {
+        "pain": "reported",
+        "fatigue": 3,
+        "muscle": "胸部"
+      },
+      "status": "restricted",
+      "reading": "已记录明显疲劳、已记录相关不适（胸）。先处理不适，不为复测继续或追次数。",
+      "review_id": "444bd20f414797662975f2af5fc50cc6e907eb46fcb708d472ef008fb8e12c4e",
+      "decision": {
+        "action_scopes": [
+          "chest"
+        ],
+        "action_side": "both",
+        "candidate_permitted": false,
+        "checks": [
+          {
+            "applicable": false,
+            "group": "body_self_report",
+            "observations": {
+              "available_at": "2026-12-12T07:18:04.780Z",
+              "location": null,
+              "movement_impact": null,
+              "muscle": "chest",
+              "observed_at": "2026-12-12T07:18:04.780158+00:00",
+              "pain": "reported",
+              "raw_scope": {
+                "location": null,
+                "muscle": "胸部",
+                "side": null
+              },
+              "scope_kind": "region",
+              "side": null,
+              "source_revision_id": 2
+            },
+            "reason_codes": [
+              "latest_body_pain_report_requires_current_review"
+            ],
+            "record_id": "subjective_log:2",
+            "scope_status": "matched"
+          },
+          {
+            "applicable": false,
+            "group": "body_self_report",
+            "observations": {
+              "anchors": "{\"0\": \"无\", \"1\": \"轻微\", \"2\": \"中等\", \"3\": \"明显\", \"4\": \"很强\"}",
+              "available_at": "2026-12-12T07:18:04.780Z",
+              "local_only": true,
+              "location": null,
+              "metric": "STATE-FATIGUE",
+              "movement_impact": null,
+              "muscle": null,
+              "observed_at": "2026-12-12T07:18:04.780158+00:00",
+              "raw_scope": {
+                "location": null,
+                "muscle": null,
+                "side": null
+              },
+              "record_refs": [
+                "subjective_log:1"
+              ],
+              "response_label": "明显",
+              "scale_version": "healthzip_original_ordinal_5_v1",
+              "scope_kind": "overall",
+              "scope_status": "matched",
+              "side": null,
+              "source_revision_id": 1,
+              "unit": "ordinal",
+              "value": 3.0
+            },
+            "reason_codes": [
+              "fatigue_requires_current_review"
+            ],
+            "record_id": "subjective_log:1"
+          }
+        ],
+        "instance_id": "a49c4b8a-1b6e-5c93-96a0-4e01f668b90c",
+        "limitations": [
+          "已记录明显疲劳",
+          "已记录相关不适（胸）"
+        ],
+        "observations": [
+          {
+            "anchors": "{\"0\": \"无\", \"1\": \"轻微\", \"2\": \"中等\", \"3\": \"明显\", \"4\": \"很强\"}",
+            "available_at": "2026-12-12T07:18:04.780Z",
+            "local_only": true,
+            "location": null,
+            "metric": "STATE-FATIGUE",
+            "movement_impact": null,
+            "muscle": null,
+            "observed_at": "2026-12-12T07:18:04.780158+00:00",
+            "raw_scope": {
+              "location": null,
+              "muscle": null,
+              "side": null
+            },
+            "record_refs": [
+              "subjective_log:1"
+            ],
+            "response_label": "明显",
+            "scale_version": "healthzip_original_ordinal_5_v1",
+            "scope_kind": "overall",
+            "scope_status": "matched",
+            "side": null,
+            "source_revision_id": 1,
+            "unit": "ordinal",
+            "value": 3.0
+          },
+          {
+            "anchors": "{\"0\": \"无\", \"1\": \"轻微\", \"2\": \"中等\", \"3\": \"明显\", \"4\": \"很强\"}",
+            "available_at": "2026-12-12T07:18:04.780Z",
+            "local_only": true,
+            "location": null,
+            "metric": "STATE-PAIN",
+            "movement_impact": null,
+            "muscle": "chest",
+            "observed_at": "2026-12-12T07:18:04.780158+00:00",
+            "raw_scope": {
+              "location": null,
+              "muscle": "胸部",
+              "side": null
+            },
+            "record_refs": [
+              "subjective_log:2"
+            ],
+            "response_label": null,
+            "scale_version": "healthzip_original_ordinal_5_v1",
+            "scope_kind": "region",
+            "scope_status": "matched",
+            "side": null,
+            "source_revision_id": 2,
+            "unit": "categorical",
+            "value": "reported"
+          }
+        ],
+        "pending": [],
+        "record_refs": [
+          "subjective_log:1",
+          "subjective_log:2"
+        ],
+        "recordable": true,
+        "status": "restricted",
+        "version": "training-state-scope-1"
+      },
+      "sources": [
+        {
+          "id": 1,
+          "fatigue": 3.0,
+          "soreness": null,
+          "pain": null,
+          "muscle": null,
+          "side": null,
+          "location": null,
+          "observed_at": "2026-12-12T07:18:04.780158+00:00",
+          "available_at": "2026-12-12T07:18:04.780158+00:00"
+        },
+        {
+          "id": 2,
+          "fatigue": null,
+          "soreness": null,
+          "pain": "reported",
+          "muscle": "胸部",
+          "side": null,
+          "location": null,
+          "observed_at": "2026-12-12T07:18:04.780158+00:00",
+          "available_at": "2026-12-12T07:18:04.780158+00:00"
+        }
+      ],
+      "signed_options": 0,
+      "individual_options": 0
+    },
+    {
+      "input": {
+        "pain": "reported",
+        "fatigue": 3,
+        "muscle": "位置不清"
+      },
+      "status": "fatigue",
+      "reading": "已记录明显疲劳、已记录不适，部位待确认。先核对当天状态和热身反应，不为复测硬做。",
+      "review_id": "444bd20f414797662975f2af5fc50cc6e907eb46fcb708d472ef008fb8e12c4e",
+      "decision": {
+        "action_scopes": [
+          "chest"
+        ],
+        "action_side": "both",
+        "candidate_permitted": false,
+        "checks": [
+          {
+            "applicable": null,
+            "group": "body_self_report",
+            "observations": {
+              "available_at": "2026-12-12T07:18:05.240Z",
+              "location": null,
+              "movement_impact": null,
+              "muscle": null,
+              "observed_at": "2026-12-12T07:18:05.240349+00:00",
+              "pain": "reported",
+              "raw_scope": {
+                "location": null,
+                "muscle": "位置不清",
+                "side": null
+              },
+              "scope_kind": "unresolved",
+              "side": null,
+              "source_revision_id": 2
+            },
+            "reason_codes": [
+              "body_pain_scope_or_status_requires_clarification"
+            ],
+            "record_id": "subjective_log:2",
+            "scope_status": "unresolved"
+          },
+          {
+            "applicable": false,
+            "group": "body_self_report",
+            "observations": {
+              "anchors": "{\"0\": \"无\", \"1\": \"轻微\", \"2\": \"中等\", \"3\": \"明显\", \"4\": \"很强\"}",
+              "available_at": "2026-12-12T07:18:05.240Z",
+              "local_only": true,
+              "location": null,
+              "metric": "STATE-FATIGUE",
+              "movement_impact": null,
+              "muscle": null,
+              "observed_at": "2026-12-12T07:18:05.240349+00:00",
+              "raw_scope": {
+                "location": null,
+                "muscle": null,
+                "side": null
+              },
+              "record_refs": [
+                "subjective_log:1"
+              ],
+              "response_label": "明显",
+              "scale_version": "healthzip_original_ordinal_5_v1",
+              "scope_kind": "overall",
+              "scope_status": "matched",
+              "side": null,
+              "source_revision_id": 1,
+              "unit": "ordinal",
+              "value": 3.0
+            },
+            "reason_codes": [
+              "fatigue_requires_current_review"
+            ],
+            "record_id": "subjective_log:1"
+          }
+        ],
+        "instance_id": "36e00375-3984-50e5-a94e-fbed6e8e4871",
+        "limitations": [
+          "已记录明显疲劳"
+        ],
+        "observations": [
+          {
+            "anchors": "{\"0\": \"无\", \"1\": \"轻微\", \"2\": \"中等\", \"3\": \"明显\", \"4\": \"很强\"}",
+            "available_at": "2026-12-12T07:18:05.240Z",
+            "local_only": true,
+            "location": null,
+            "metric": "STATE-FATIGUE",
+            "movement_impact": null,
+            "muscle": null,
+            "observed_at": "2026-12-12T07:18:05.240349+00:00",
+            "raw_scope": {
+              "location": null,
+              "muscle": null,
+              "side": null
+            },
+            "record_refs": [
+              "subjective_log:1"
+            ],
+            "response_label": "明显",
+            "scale_version": "healthzip_original_ordinal_5_v1",
+            "scope_kind": "overall",
+            "scope_status": "matched",
+            "side": null,
+            "source_revision_id": 1,
+            "unit": "ordinal",
+            "value": 3.0
+          },
+          {
+            "anchors": "{\"0\": \"无\", \"1\": \"轻微\", \"2\": \"中等\", \"3\": \"明显\", \"4\": \"很强\"}",
+            "available_at": "2026-12-12T07:18:05.240Z",
+            "local_only": true,
+            "location": null,
+            "metric": "STATE-PAIN",
+            "movement_impact": null,
+            "muscle": null,
+            "observed_at": "2026-12-12T07:18:05.240349+00:00",
+            "raw_scope": {
+              "location": null,
+              "muscle": "位置不清",
+              "side": null
+            },
+            "record_refs": [
+              "subjective_log:2"
+            ],
+            "response_label": null,
+            "scale_version": "healthzip_original_ordinal_5_v1",
+            "scope_kind": "unresolved",
+            "scope_status": "unresolved",
+            "side": null,
+            "source_revision_id": 2,
+            "unit": "categorical",
+            "value": "reported"
+          }
+        ],
+        "pending": [
+          "已记录不适，部位待确认"
+        ],
+        "record_refs": [
+          "subjective_log:1",
+          "subjective_log:2"
+        ],
+        "recordable": true,
+        "status": "fatigue",
+        "version": "training-state-scope-1"
+      },
+      "sources": [
+        {
+          "id": 1,
+          "fatigue": 3.0,
+          "soreness": null,
+          "pain": null,
+          "muscle": null,
+          "side": null,
+          "location": null,
+          "observed_at": "2026-12-12T07:18:05.240349+00:00",
+          "available_at": "2026-12-12T07:18:05.240349+00:00"
+        },
+        {
+          "id": 2,
+          "fatigue": null,
+          "soreness": null,
+          "pain": "reported",
+          "muscle": "位置不清",
+          "side": null,
+          "location": null,
+          "observed_at": "2026-12-12T07:18:05.240349+00:00",
+          "available_at": "2026-12-12T07:18:05.240349+00:00"
+        }
+      ],
+      "signed_options": 0,
+      "individual_options": 0
+    }
+  ],
+  "adoption": [
+    {
+      "change": "unchanged",
+      "status": "saved",
+      "message": null,
+      "adoption": {
+        "review_id": "5745228f610b1eb8c3c478d4948f54059946737930e594e67542f98d803b41cf",
+        "plan_revision": "7a78f36d23801571980893121587f259205549f4b37d9abbf73b7cad961cdcb1",
+        "source_revision": 1,
+        "revision_before": 2,
+        "state_versions": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "candidate_id": "7b0863edeecfcfa3dd4cd73dd704ad79dfa3ba8fb5ec5c3fb07b16a20ff36cc8",
+        "source_set_id": "44574a8f-57d9-515d-9a25-282492711e33",
+        "instance_id": "2e893d8f-fe17-5b55-bc6a-ad13ccd3ec55",
+        "target_set_uuid": "1d85930c-c3f6-5c53-ab73-b4a53f7685a9",
+        "recorded_at": "2026-12-12T07:18:05.854145+00:00",
+        "target_event_id": "700a362e-8418-55b8-a1f4-3a8d5402c84c",
+        "revision_after": 3
+      },
+      "selector": {
+        "session_id": 2,
+        "instance_id": "2e893d8f-fe17-5b55-bc6a-ad13ccd3ec55",
+        "review_id": "5745228f610b1eb8c3c478d4948f54059946737930e594e67542f98d803b41cf",
+        "plan_revision": "7a78f36d23801571980893121587f259205549f4b37d9abbf73b7cad961cdcb1",
+        "base_revision": 2,
+        "group_index": 0,
+        "option_index": 1,
+        "set_id": "1d85930c-c3f6-5c53-ab73-b4a53f7685a9"
+      },
+      "before": [
+        {
+          "set_uuid": "1d85930c-c3f6-5c53-ab73-b4a53f7685a9",
+          "planned_json": "{\"reps_max\":12,\"reps_min\":8,\"rir\":2.0}",
+          "load_value": "44",
+          "reps": 3,
+          "revision": 2
+        },
+        {
+          "set_uuid": "5b287ba5-ed9a-5a76-aa3a-7d47baa5ac3f",
+          "planned_json": "{\"reps_max\":12,\"reps_min\":8,\"rir\":2.0}",
+          "load_value": null,
+          "reps": null,
+          "revision": 1
+        },
+        {
+          "set_uuid": "f05573fe-a2dc-5baa-9f36-2aac49135ac5",
+          "planned_json": "{\"reps_max\":12,\"reps_min\":8,\"rir\":2.0}",
+          "load_value": null,
+          "reps": null,
+          "revision": 1
+        }
+      ],
+      "after": [
+        {
+          "set_uuid": "1d85930c-c3f6-5c53-ab73-b4a53f7685a9",
+          "planned_json": "{\"load_unit\":\"kg\",\"load_value\":60.0,\"reps_max\":8,\"reps_min\":8,\"rir\":2.0}",
+          "load_value": "44",
+          "reps": 3,
+          "revision": 3
+        },
+        {
+          "set_uuid": "5b287ba5-ed9a-5a76-aa3a-7d47baa5ac3f",
+          "planned_json": "{\"reps_max\":12,\"reps_min\":8,\"rir\":2.0}",
+          "load_value": null,
+          "reps": null,
+          "revision": 1
+        },
+        {
+          "set_uuid": "f05573fe-a2dc-5baa-9f36-2aac49135ac5",
+          "planned_json": "{\"reps_max\":12,\"reps_min\":8,\"rir\":2.0}",
+          "load_value": null,
+          "reps": null,
+          "revision": 1
+        }
+      ],
+      "unchanged": false,
+      "frozen": true
+    },
+    {
+      "change": "switch_session",
+      "status": "error",
+      "message": "当前训练已切换，请回到对应训练核对本组；输入已保留",
+      "adoption": null,
+      "selector": {
+        "session_id": 2,
+        "instance_id": "b87207ec-ffa9-59ed-a563-8b79d7901e44",
+        "review_id": "5745228f610b1eb8c3c478d4948f54059946737930e594e67542f98d803b41cf",
+        "plan_revision": "8846bf65fdccb2899519b96252929e2bd93888edf746ba7d3199cd6bdafcee54",
+        "base_revision": 2,
+        "group_index": 0,
+        "option_index": 1,
+        "set_id": "e45d9193-5480-5fea-8b3c-32c5d5e1b10d"
+      },
+      "before": [
+        {
+          "set_uuid": "e45d9193-5480-5fea-8b3c-32c5d5e1b10d",
+          "planned_json": "{\"reps_max\":12,\"reps_min\":8,\"rir\":2.0}",
+          "load_value": "44",
+          "reps": 3,
+          "revision": 2
+        },
+        {
+          "set_uuid": "bc006d69-0635-5d5d-821d-52541555ba51",
+          "planned_json": "{\"reps_max\":12,\"reps_min\":8,\"rir\":2.0}",
+          "load_value": null,
+          "reps": null,
+          "revision": 1
+        },
+        {
+          "set_uuid": "7ac1a10b-c541-5b1a-839f-85abd5495aed",
+          "planned_json": "{\"reps_max\":12,\"reps_min\":8,\"rir\":2.0}",
+          "load_value": null,
+          "reps": null,
+          "revision": 1
+        }
+      ],
+      "after": [
+        {
+          "set_uuid": "e45d9193-5480-5fea-8b3c-32c5d5e1b10d",
+          "planned_json": "{\"reps_max\":12,\"reps_min\":8,\"rir\":2.0}",
+          "load_value": "44",
+          "reps": 3,
+          "revision": 2
+        },
+        {
+          "set_uuid": "bc006d69-0635-5d5d-821d-52541555ba51",
+          "planned_json": "{\"reps_max\":12,\"reps_min\":8,\"rir\":2.0}",
+          "load_value": null,
+          "reps": null,
+          "revision": 1
+        },
+        {
+          "set_uuid": "7ac1a10b-c541-5b1a-839f-85abd5495aed",
+          "planned_json": "{\"reps_max\":12,\"reps_min\":8,\"rir\":2.0}",
+          "load_value": null,
+          "reps": null,
+          "revision": 1
+        }
+      ],
+      "unchanged": true,
+      "frozen": true
+    },
+    {
+      "change": "switch_group",
+      "status": "error",
+      "message": "目标动作或组位已改变，请重新核对本组；输入已保留",
+      "adoption": null,
+      "selector": {
+        "session_id": 2,
+        "instance_id": "ceb02a93-94a9-5bf0-bb41-edb25c1ed95f",
+        "review_id": "5745228f610b1eb8c3c478d4948f54059946737930e594e67542f98d803b41cf",
+        "plan_revision": "05150c940d101d437d1f2b261bc4399cbc42d1a4c574601695ed171fe5cf6877",
+        "base_revision": 1,
+        "group_index": 1,
+        "option_index": 1,
+        "set_id": "8c6b577f-7425-56b9-822e-46a02ede22d1"
+      },
+      "before": [
+        {
+          "set_uuid": "8c6b577f-7425-56b9-822e-46a02ede22d1",
+          "planned_json": "{\"reps_max\":12,\"reps_min\":8,\"rir\":2.0}",
+          "load_value": "44",
+          "reps": 3,
+          "revision": 2
+        },
+        {
+          "set_uuid": "6742a27d-39cf-5e1c-9ee9-34ebb6a2816f",
+          "planned_json": "{\"reps_max\":12,\"reps_min\":8,\"rir\":2.0}",
+          "load_value": null,
+          "reps": null,
+          "revision": 1
+        },
+        {
+          "set_uuid": "c20b83f8-b2a2-5eea-86de-60e00ef509cd",
+          "planned_json": "{\"reps_max\":12,\"reps_min\":8,\"rir\":2.0}",
+          "load_value": null,
+          "reps": null,
+          "revision": 1
+        }
+      ],
+      "after": [
+        {
+          "set_uuid": "8c6b577f-7425-56b9-822e-46a02ede22d1",
+          "planned_json": "{\"reps_max\":12,\"reps_min\":8,\"rir\":2.0}",
+          "load_value": "44",
+          "reps": 3,
+          "revision": 2
+        },
+        {
+          "set_uuid": "6742a27d-39cf-5e1c-9ee9-34ebb6a2816f",
+          "planned_json": "{\"reps_max\":12,\"reps_min\":8,\"rir\":2.0}",
+          "load_value": null,
+          "reps": null,
+          "revision": 1
+        },
+        {
+          "set_uuid": "c20b83f8-b2a2-5eea-86de-60e00ef509cd",
+          "planned_json": "{\"reps_max\":12,\"reps_min\":8,\"rir\":2.0}",
+          "load_value": null,
+          "reps": null,
+          "revision": 1
+        }
+      ],
+      "unchanged": true,
+      "frozen": true
+    },
+    {
+      "change": "switch_instance",
+      "status": "error",
+      "message": "目标动作或组位已改变，请重新核对本组；输入已保留",
+      "adoption": null,
+      "selector": {
+        "session_id": 2,
+        "instance_id": "dd137782-2726-5bec-92ec-13a6ea612c4e",
+        "review_id": "5745228f610b1eb8c3c478d4948f54059946737930e594e67542f98d803b41cf",
+        "plan_revision": "453b98069beff9193824238008b029a8f3092fa171dfd644eda96f8bd1d0b7a4",
+        "base_revision": 1,
+        "group_index": 0,
+        "option_index": 1,
+        "set_id": "87de9cfa-7b5a-5d5f-a0ce-9255ee97ac88"
+      },
+      "before": [
+        {
+          "set_uuid": "87de9cfa-7b5a-5d5f-a0ce-9255ee97ac88",
+          "planned_json": "{\"reps_max\":12,\"reps_min\":8,\"rir\":2.0}",
+          "load_value": "44",
+          "reps": 3,
+          "revision": 2
+        },
+        {
+          "set_uuid": "0f097c9c-549f-505a-8f9c-6b7401cf1af6",
+          "planned_json": "{\"reps_max\":12,\"reps_min\":8,\"rir\":2.0}",
+          "load_value": null,
+          "reps": null,
+          "revision": 1
+        },
+        {
+          "set_uuid": "2a6189d0-fdfb-5e8a-b371-e211b6e16c7b",
+          "planned_json": "{\"reps_max\":12,\"reps_min\":8,\"rir\":2.0}",
+          "load_value": null,
+          "reps": null,
+          "revision": 1
+        }
+      ],
+      "after": [
+        {
+          "set_uuid": "87de9cfa-7b5a-5d5f-a0ce-9255ee97ac88",
+          "planned_json": "{\"reps_max\":12,\"reps_min\":8,\"rir\":2.0}",
+          "load_value": "44",
+          "reps": 3,
+          "revision": 2
+        },
+        {
+          "set_uuid": "0f097c9c-549f-505a-8f9c-6b7401cf1af6",
+          "planned_json": "{\"reps_max\":12,\"reps_min\":8,\"rir\":2.0}",
+          "load_value": null,
+          "reps": null,
+          "revision": 1
+        },
+        {
+          "set_uuid": "2a6189d0-fdfb-5e8a-b371-e211b6e16c7b",
+          "planned_json": "{\"reps_max\":12,\"reps_min\":8,\"rir\":2.0}",
+          "load_value": null,
+          "reps": null,
+          "revision": 1
+        }
+      ],
+      "unchanged": true,
+      "frozen": true
+    },
+    {
+      "change": "pain",
+      "status": "error",
+      "message": "训练已开始或回顾已更新，请重新核对状态和本次计划；输入已保留",
+      "adoption": null,
+      "selector": {
+        "session_id": 2,
+        "instance_id": "4cdc4e97-8690-55d6-983c-8d418ae8cd64",
+        "review_id": "5745228f610b1eb8c3c478d4948f54059946737930e594e67542f98d803b41cf",
+        "plan_revision": "fcd509d605d1dbd8190121cf0343492794e5598dbb73f7a2bb7a3ea83afe0b99",
+        "base_revision": 2,
+        "group_index": 0,
+        "option_index": 1,
+        "set_id": "fa40da14-3b98-53e5-8969-82440ed4b22c"
+      },
+      "before": [
+        {
+          "set_uuid": "fa40da14-3b98-53e5-8969-82440ed4b22c",
+          "planned_json": "{\"reps_max\":12,\"reps_min\":8,\"rir\":2.0}",
+          "load_value": "44",
+          "reps": 3,
+          "revision": 2
+        },
+        {
+          "set_uuid": "01ab37fe-e824-5b23-96d1-ea174332d6fa",
+          "planned_json": "{\"reps_max\":12,\"reps_min\":8,\"rir\":2.0}",
+          "load_value": null,
+          "reps": null,
+          "revision": 1
+        },
+        {
+          "set_uuid": "510c2f34-cdbc-59e9-a25b-b274ff00fafb",
+          "planned_json": "{\"reps_max\":12,\"reps_min\":8,\"rir\":2.0}",
+          "load_value": null,
+          "reps": null,
+          "revision": 1
+        }
+      ],
+      "after": [
+        {
+          "set_uuid": "fa40da14-3b98-53e5-8969-82440ed4b22c",
+          "planned_json": "{\"reps_max\":12,\"reps_min\":8,\"rir\":2.0}",
+          "load_value": "44",
+          "reps": 3,
+          "revision": 2
+        },
+        {
+          "set_uuid": "01ab37fe-e824-5b23-96d1-ea174332d6fa",
+          "planned_json": "{\"reps_max\":12,\"reps_min\":8,\"rir\":2.0}",
+          "load_value": null,
+          "reps": null,
+          "revision": 1
+        },
+        {
+          "set_uuid": "510c2f34-cdbc-59e9-a25b-b274ff00fafb",
+          "planned_json": "{\"reps_max\":12,\"reps_min\":8,\"rir\":2.0}",
+          "load_value": null,
+          "reps": null,
+          "revision": 1
+        }
+      ],
+      "unchanged": true,
+      "frozen": true
+    },
+    {
+      "change": "revoked",
+      "status": "error",
+      "message": "训练已开始或回顾已更新，请重新核对状态和本次计划；输入已保留",
+      "adoption": null,
+      "selector": {
+        "session_id": 2,
+        "instance_id": "82f5a099-5267-5b54-a3e2-559169dde88d",
+        "review_id": "5745228f610b1eb8c3c478d4948f54059946737930e594e67542f98d803b41cf",
+        "plan_revision": "d9fc95c536701f7730ec9391e21e760f901b17270e0acd0188f6820de90589e7",
+        "base_revision": 2,
+        "group_index": 0,
+        "option_index": 1,
+        "set_id": "d82a2bef-0acd-55c2-b360-3a41b04a05bd"
+      },
+      "before": [
+        {
+          "set_uuid": "d82a2bef-0acd-55c2-b360-3a41b04a05bd",
+          "planned_json": "{\"reps_max\":12,\"reps_min\":8,\"rir\":2.0}",
+          "load_value": "44",
+          "reps": 3,
+          "revision": 2
+        },
+        {
+          "set_uuid": "3609965c-1f9e-52f3-ad5e-af2b7f5c735d",
+          "planned_json": "{\"reps_max\":12,\"reps_min\":8,\"rir\":2.0}",
+          "load_value": null,
+          "reps": null,
+          "revision": 1
+        },
+        {
+          "set_uuid": "f5fb1338-dbd0-5769-8ca6-65fc8b41377a",
+          "planned_json": "{\"reps_max\":12,\"reps_min\":8,\"rir\":2.0}",
+          "load_value": null,
+          "reps": null,
+          "revision": 1
+        }
+      ],
+      "after": [
+        {
+          "set_uuid": "d82a2bef-0acd-55c2-b360-3a41b04a05bd",
+          "planned_json": "{\"reps_max\":12,\"reps_min\":8,\"rir\":2.0}",
+          "load_value": "44",
+          "reps": 3,
+          "revision": 2
+        },
+        {
+          "set_uuid": "3609965c-1f9e-52f3-ad5e-af2b7f5c735d",
+          "planned_json": "{\"reps_max\":12,\"reps_min\":8,\"rir\":2.0}",
+          "load_value": null,
+          "reps": null,
+          "revision": 1
+        },
+        {
+          "set_uuid": "f5fb1338-dbd0-5769-8ca6-65fc8b41377a",
+          "planned_json": "{\"reps_max\":12,\"reps_min\":8,\"rir\":2.0}",
+          "load_value": null,
+          "reps": null,
+          "revision": 1
+        }
+      ],
+      "unchanged": true,
+      "frozen": true
+    },
+    {
+      "change": "locked",
+      "status": "error",
+      "message": "训练已开始或回顾已更新，请重新核对状态和本次计划；输入已保留",
+      "adoption": null,
+      "selector": {
+        "session_id": 2,
+        "instance_id": "621fa775-2d4e-57a6-90dc-933f11d4b9d2",
+        "review_id": "5745228f610b1eb8c3c478d4948f54059946737930e594e67542f98d803b41cf",
+        "plan_revision": "70d2d8a9c361b702c5d4ead843c3db5f06dc9cf9054d0c30f16622517ae4fbdf",
+        "base_revision": 2,
+        "group_index": 0,
+        "option_index": 1,
+        "set_id": "c3ee85bf-ab50-5a39-bc08-586ff5cce8bf"
+      },
+      "before": [
+        {
+          "set_uuid": "c3ee85bf-ab50-5a39-bc08-586ff5cce8bf",
+          "planned_json": "{\"reps_max\":12,\"reps_min\":8,\"rir\":2.0}",
+          "load_value": "44",
+          "reps": 3,
+          "revision": 2
+        },
+        {
+          "set_uuid": "c3047e22-8f7d-5f53-9b3c-5a274136fd5c",
+          "planned_json": "{\"reps_max\":12,\"reps_min\":8,\"rir\":2.0}",
+          "load_value": null,
+          "reps": null,
+          "revision": 1
+        },
+        {
+          "set_uuid": "28768d9b-67e7-5aa3-bb72-18350524f5da",
+          "planned_json": "{\"reps_max\":12,\"reps_min\":8,\"rir\":2.0}",
+          "load_value": null,
+          "reps": null,
+          "revision": 1
+        },
+        {
+          "set_uuid": "4edb7b0c-bcc4-5e8c-9ff6-2a50b51e103c",
+          "planned_json": "{}",
+          "load_value": null,
+          "reps": 4,
+          "revision": 1
+        }
+      ],
+      "after": [
+        {
+          "set_uuid": "c3ee85bf-ab50-5a39-bc08-586ff5cce8bf",
+          "planned_json": "{\"reps_max\":12,\"reps_min\":8,\"rir\":2.0}",
+          "load_value": "44",
+          "reps": 3,
+          "revision": 2
+        },
+        {
+          "set_uuid": "c3047e22-8f7d-5f53-9b3c-5a274136fd5c",
+          "planned_json": "{\"reps_max\":12,\"reps_min\":8,\"rir\":2.0}",
+          "load_value": null,
+          "reps": null,
+          "revision": 1
+        },
+        {
+          "set_uuid": "28768d9b-67e7-5aa3-bb72-18350524f5da",
+          "planned_json": "{\"reps_max\":12,\"reps_min\":8,\"rir\":2.0}",
+          "load_value": null,
+          "reps": null,
+          "revision": 1
+        },
+        {
+          "set_uuid": "4edb7b0c-bcc4-5e8c-9ff6-2a50b51e103c",
+          "planned_json": "{}",
+          "load_value": null,
+          "reps": 4,
+          "revision": 1
+        }
+      ],
+      "unchanged": true,
+      "frozen": true
+    }
+  ]
+}

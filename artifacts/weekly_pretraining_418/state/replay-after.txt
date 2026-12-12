@@ -1,0 +1,18 @@
+session-pretraining-review-1.5.0 session-review-action-1.2.0
+{} verify 3 3 尚待核对。先确认不适、疲劳和热身反应。有相关不适时不为复测继续。
+{'pain': 'denied', 'fatigue': 0, 'muscle': 'chest'} conditional 3 3 已记录无相关不适、无疲劳。热身正常、状态未变且计划允许时才观察。
+{'fatigue': 3, 'soreness': 2, 'muscle': None} fatigue 0 0 已记录明显疲劳、酸痛中等，部位待核对。先核对当天状态和热身反应，不为复测硬做。
+{'fatigue': 3, 'soreness': 2, 'muscle': 'chest'} fatigue 0 0 已记录明显疲劳、胸酸痛中等。先核对当天状态和热身反应，不为复测硬做。
+{'fatigue': 3, 'soreness': 2, 'muscle': '左胸'} fatigue 0 0 已记录明显疲劳、左胸酸痛中等。先核对当天状态和热身反应，不为复测硬做。
+{'fatigue': 3, 'soreness': 2, 'muscle': '胸大肌'} fatigue 0 0 已记录明显疲劳、胸大肌酸痛中等，部位待核对。先核对当天状态和热身反应，不为复测硬做。
+{'fatigue': 3, 'soreness': 2, 'muscle': '位置不清'} fatigue 0 0 已记录明显疲劳、酸痛中等，部位待核对。先核对当天状态和热身反应，不为复测硬做。
+{'pain': 'reported', 'fatigue': 3, 'muscle': '左胸'} restricted 0 0 已记录明显疲劳、已记录相关不适（左胸）。先处理不适，不为复测继续或追次数。
+{'pain': 'reported', 'fatigue': 3, 'muscle': '胸部'} restricted 0 0 已记录明显疲劳、已记录相关不适（胸）。先处理不适，不为复测继续或追次数。
+{'pain': 'reported', 'fatigue': 3, 'muscle': '位置不清'} fatigue 0 0 已记录明显疲劳、已记录不适，部位待确认。先核对当天状态和热身反应，不为复测硬做。
+unchanged saved False True
+switch_session error True True
+switch_group error True True
+switch_instance error True True
+pain error True True
+revoked error True True
+locked error True True

@@ -1,0 +1,17 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_________________ test_week_history_is_not_mislabeled_as_month _________________
+
+    def test_week_history_is_not_mislabeled_as_month():
+        from healthzip.ui.review_page import report_history_labels
+    
+        row = {"period": "week", "report_date": "2026-11-23", "report_id": "a" * 64, "created_at": END,
+               "history": {"completed_judgments": 0, "cutoff_time": END}}
+        label = report_history_labels([row], ZONE)[row["report_id"]]
+>       assert "2026-11-23 周报" in label and "本周暂无" in label and "月报" not in label
+E       AssertionError: assert ('2026-11-23 周报' in '2026-11-23 月报 · 事实版 · 资料截至 2026-11-29 23:59 · 本月暂无训练实绩 · 生成于 2026-11-29 23:59 · 版本 aaaaaaaa')
+
+tests/integration/test_weekly_reading.py:94: AssertionError
+=========================== short test summary info ============================
+FAILED tests/integration/test_weekly_reading.py::test_week_history_is_not_mislabeled_as_month
+1 failed, 10 deselected in 0.98s
