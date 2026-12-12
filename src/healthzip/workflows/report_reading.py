@@ -250,8 +250,10 @@ def build_training_report_summary(calendar, windows, longitudinal, strength):
 
 def build_observation_summary(cases, window, *, body_series=()):
     """Freeze a readable projection of the same full facts sent for explanation."""
+    from healthzip.analytics.cross_target_report import cross_target_review
     from healthzip.analytics.report_observations import body_reading, fact_reading
 
+    cases = tuple(cases)
     targets, actions, body, records, seen, sleep_nights = [], [], [], {}, set(), set()
     body_scopes = defaultdict(list)
     for case in cases:
@@ -297,8 +299,9 @@ def build_observation_summary(cases, window, *, body_series=()):
         body.append("身体与表现的共同变化不证明原因；睡眠质量、未测生活因素和实际努力仍可能影响解释。")
     dates = sorted({p["date"] for p in records.values()})
     training = window.get("training") or {}
-    return {"version": "observation-reading-1", "window": window, "targets": targets,
+    return {"version": "observation-reading-2", "window": window, "targets": targets,
             "body": body, "actions": actions, "records": sorted(records.values(), key=lambda p: (p["date"], p["exercise_id"], p["set_position"] or 0)),
+            "overall_review": cross_target_review(cases),
             "last_training_date": (training.get("actual_training_dates") or dates or [None])[-1],
             "coverage": {"sessions": training.get("completed_sessions", len({p["session_id"] for p in records.values()})),
                          "recorded_work_sets": training.get("completed_work_sets", len(records)),
@@ -380,7 +383,8 @@ def observation_summary_lines(summary):
     lines += ["", "## 身体背景", "", *("- " + s for s in summary["body"])]
     if not summary["body"]:
         lines.append("本期没有足以配对的身体记录；缺失不等于状态正常。")
-    lines += ["", "## 下一步", "", *("- " + observation_action_reading(a) for a in summary["actions"])]
+    lines += ["", "## 下一步", "", *("- " + line for line in (summary.get("overall_review") or {}).get("reading", ())),
+              *("- " + observation_action_reading(a) for a in summary["actions"])]
     if summary["actions"]:
         lines += ["", "训练当天感受接近平常、无相关不适且热身无明显异常时，在已有计划和规则内观察；"
                   "明显疲劳或热身异常时按已有调整规则处理，没有合法数值候选就不给减量比例；"

@@ -12,7 +12,8 @@ def render_observation_report(repo, report, summary, key, *, original_records=No
         observation_load_label,
     )
 
-    st.markdown('<span hidden data-hz-monthly-summary="observation-reading-1" data-hz-report-id="'
+    st.markdown('<span hidden data-hz-monthly-summary="' + escape(summary.get("version", "observation-reading-1"), quote=True)
+                + '" data-hz-report-id="'
                 + escape(report["report_id"], quote=True) + '" data-reading-view="'
                 + escape((report.get("reading_view") or {}).get("version", "legacy"), quote=True) + '"></span>', unsafe_allow_html=True)
     st.caption(f"{report.get('report_month') or summary['window']['start'][:7]} 月报 · "
@@ -46,6 +47,8 @@ def render_observation_report(repo, report, summary, key, *, original_records=No
     if not summary["body"]:
         st.write("没有足以配对的身体记录，缺失不等于状态正常。")
     st.markdown("### 下一步")
+    for line in (summary.get("overall_review") or {}).get("reading", ()):
+        st.write(line)
     for action in summary["actions"]:
         st.write(observation_action_reading(action))
     if summary["actions"]:
