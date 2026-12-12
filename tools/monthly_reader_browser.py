@@ -252,7 +252,9 @@ def drill(page, identity, database, output, width):
     page.screenshot(path=f"{stem}-records.png")
     first.click()
     settled(page)
-    section = page.get_by_text(summary["targets"][0]["label"] + " · 动作变化和对照条件", exact=True)
+    target = summary["targets"][0]
+    title = target.get("headline") or (target["label"] + " · 动作变化和对照条件")
+    section = page.get_by_test_id("stExpander").get_by_text(title, exact=True).first
     section.click()
     expect(page.get_by_test_id("stPlotlyChart").first).to_be_visible()
     settled(page)
@@ -418,7 +420,7 @@ def exercise(browser, base, output, database, width, month, select_plan, legacy_
                 view["button_seconds"] = perf_counter() - started
                 view["generated"] = read(page, database, output, width, generated=True)
                 identity = view["generated"]["id"]
-                if view["generated"]["version"] == "observation-reading-3":
+                if view["generated"]["version"] in {"observation-reading-3", "observation-reading-4"}:
                     page.reload()
                     expect(page.locator(f'[data-hz-report-id="{identity}"]').first).to_be_attached(timeout=30000)
                     settled(page)
@@ -442,7 +444,7 @@ def exercise(browser, base, output, database, width, month, select_plan, legacy_
         page.reload()
         expect(page.locator(f'[data-hz-report-id="{identity}"]').first).to_be_attached(timeout=90000)
         settled(page)
-        if view["history"]["version"] == "observation-reading-3":
+        if view["history"]["version"] in {"observation-reading-3", "observation-reading-4"}:
             if width == 1440 and output.name == "M01":
                 page.locator(".st-key-desktop_navigation").get_by_text("总览", exact=True).click()
                 expect(page.locator('[data-hz-render][data-workspace=overview]')).to_have_count(1)

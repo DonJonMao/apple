@@ -37,7 +37,7 @@ BODY = ("STATE-SLEEP-MAIN", "STATE-SLEEP-24H", "STATE-SLEEP-COVERAGE", "STATE-SL
         "ENERGY-RECORD-COVERAGE", "ENERGY-IDENTIFIABILITY")
 
 
-REPORT_VERSION = "joint-period-report-4.17.0"
+REPORT_VERSION = "joint-period-report-4.18.0"
 DAY_REPORT_VERSION = "joint-period-report-4.12.0"
 
 
@@ -102,11 +102,17 @@ def _report_for_request(repo, identity, signature, *, include_details):
 
 
 def create_report(repo, analysis, *, period, knowledge_root=".local/knowledge", progress=None, include_details=False,
-                  display_count=None, report_date=None, report_month=None, request_id=None, judgment_request=None,
+                  display_count=None, report_date=None, report_month=None, week_start=None, request_id=None, judgment_request=None,
                   preceding_fact_report_id=None, request_owner=None, request_scope=None):
     """Freeze a fresh version per explicit request; share its verified content."""
     if period not in {"day", "week", "month"}:
         raise ValueError("calendar_day_week_or_month_required")
+    if period == "week":
+        from .multi_period import selected_monday
+
+        week_start = selected_monday(analysis["cutoff_time"], analysis["timezone"], week_start).isoformat()
+    elif week_start is not None:
+        raise ValueError("week_start_only_for_week")
     if preceding_fact_report_id is not None:
         previous_fact = load_report(repo, preceding_fact_report_id)
         if previous_fact["period"] != period or instant(previous_fact["cutoff_time"]) != instant(analysis["cutoff_time"]):
@@ -142,6 +148,8 @@ def create_report(repo, analysis, *, period, knowledge_root=".local/knowledge", 
     request_authority = judgment_request.identity() if judgment_request else None
     identity = report_identity_for_request(request_id) if request_id is not None else None
     inputs = [period, report_date, display_count, fields, str(Path(knowledge_root).resolve())]
+    if week_start:
+        inputs.append({"week_start": week_start})
     if report_month is not None:
         inputs.append({"report_month": report_month})
     if preceding_fact_report_id is not None:
@@ -184,7 +192,7 @@ def create_report(repo, analysis, *, period, knowledge_root=".local/knowledge", 
     from .multi_period import VERSION as MULTI_PERIOD_VERSION
     version = DAY_REPORT_VERSION if period == "day" else REPORT_VERSION
     key = {"version": version, "period": period, "display_count": display_count, "report_date": report_date,
-           "report_month": report_month, "preceding_fact_report_id": preceding_fact_report_id,
+           "report_month": report_month, "week_start": week_start, "preceding_fact_report_id": preceding_fact_report_id,
            "selection": fields, "inputs": before,
            "mapping_review_revision": mapping_revision,
            "knowledge": knowledge_before, "cycle_enabled": cycle_enabled,
@@ -201,7 +209,7 @@ def create_report(repo, analysis, *, period, knowledge_root=".local/knowledge", 
             AND json_extract(payload_json,'$.period') IN ('week','month') ORDER BY rowid""")
         return canonical_hash([rid for rid, when in rows if when and instant(when) < cutoff])
 
-    if period == "month":
+    if period != "day":
         key["prior_issues"] = prior_issues()
     # Compare the complete input authority before any optional transport.
     # Per-request identity and the explanation itself do not alter the facts.
@@ -215,7 +223,7 @@ def create_report(repo, analysis, *, period, knowledge_root=".local/knowledge", 
 
     def inputs_current(*, for_judgment=False):
         options = {**input_options, "include_target_attribution": period != "day" and not for_judgment}
-        return ((period != "month" or prior_issues() == key["prior_issues"])
+        return ((period == "day" or prior_issues() == key["prior_issues"])
                 and input_version(repo, context_id, **options) == (common_before if for_judgment else before)
                 and _knowledge_identity(knowledge_root) == knowledge_before and anatomy_review.revision() == mapping_revision
                 and bool(load_preferences(repo.path).get("cycle_enabled")) == cycle_enabled)
@@ -282,7 +290,7 @@ def create_report(repo, analysis, *, period, knowledge_root=".local/knowledge", 
             with shared_report_inputs(repo), report_evidence(knowledge_root):
                 payload, text, temporarily_unavailable = _assemble_for_freeze(
                     repo, analysis, period, knowledge_root, before, knowledge_before, notify, cycle_enabled, display_count,
-                    report_date=report_date, report_month=report_month, preceding_fact_report_id=preceding_fact_report_id,
+                    report_date=report_date, report_month=report_month, week_start=week_start, preceding_fact_report_id=preceding_fact_report_id,
                     judgment_request=judgment_request,
                     preceding_evidence=previous_fact.get("fact_evidence") if preceding_fact_report_id else None,
                     judgment_inputs_current=lambda: inputs_current(for_judgment=True), _freeze_owner=freeze_owner)
@@ -351,7 +359,7 @@ def _assemble_for_freeze(*args, _freeze_owner, **kwargs):
 
 
 def _assemble(repo, analysis, period, knowledge_root, before, knowledge_before, notify, cycle_enabled, display_count,
-              *, report_date=None, report_month=None, preceding_fact_report_id=None,
+              *, report_date=None, report_month=None, week_start=None, preceding_fact_report_id=None,
               judgment_request=None, judgment_inputs_current=lambda: True, _freeze_owner=None, preceding_evidence=None):
     context_id = (analysis.get("selection_context") or {}).get("workflow_context_id")
     notify("读取本期事实")
@@ -363,6 +371,14 @@ def _assemble(repo, analysis, period, knowledge_root, before, knowledge_before, 
 
         window = day_window(report_date, analysis["cutoff_time"], analysis["timezone"])
         scope = {"window_start": window["start"], "window_end": window["end"]}
+    elif period == "week":
+        from .multi_period import calendar_windows
+
+        prior, window = calendar_windows(analysis["cutoff_time"], analysis["timezone"], period, 2, week_start=week_start)
+        scope = ({"window_start": window["start"], "window_end": window["end"]}
+                 if window["complete"] else {"period": period})
+        if instant(prior["fair_end"]) > instant(prior["start"]):
+            selected_context.setdefault("comparison_window", {"start": prior["start"], "end": prior["fair_end"]})
     elif period == "month" and report_month is not None:
         from .calendar_facts import month_window
         from .multi_period import calendar_windows
@@ -389,7 +405,7 @@ def _assemble(repo, analysis, period, knowledge_root, before, knowledge_before, 
         freeze_args = {"_freeze_owner": _freeze_owner} if _freeze_owner is not None else {}
         multi_period = multi_builder(repo, current, period=period, display_count=display_count,
                                           knowledge_root=knowledge_root, with_calendar_facts=True, with_judgment_history=True,
-                                          report_month=report_month, **freeze_args)
+                                          report_month=report_month, week_start=week_start, **freeze_args)
         calendar_facts = multi_period.pop("calendar_facts")
     notify("分析本期实际问题与适用说明")
     from .reports import report_question_sources
@@ -416,17 +432,20 @@ def _assemble(repo, analysis, period, knowledge_root, before, knowledge_before, 
         "workflow_run_ids": [], "historical_run_ids": [], "objective_comparisons": [],
         "period_identity": "local_calendar_multi_period_as_of", "input_revision": before,
         "knowledge_signature": knowledge_before[0], "knowledge_signature_algorithm": knowledge_before[1]}
-    if period == "month":
+    if period != "day":
         period_window = multi_period["periods"][-1]
         coverage = period_window["training"]["actual_training_dates"]
-        payload["report_month"] = period_window["start"][:7]
+        if period == "week":
+            payload["week_start"] = week_start
+        else:
+            payload["report_month"] = period_window["start"][:7]
         payload["report_window"] = {"start": period_window["start"], "end": period_window["end"],
             "observed_end": period_window["observed_end"], "timezone": current["timezone"],
             "closure": "[start,end)", "complete": period_window["complete"]}
         payload["record_coverage"] = {"training_dates": coverage,
             "first_training_date": coverage[0] if coverage else None,
             "last_training_date": coverage[-1] if coverage else None}
-        payload["period_identity"] = "selected_local_calendar_month_as_of"
+        payload["period_identity"] = f"selected_local_calendar_{period}_as_of"
     if multi_period:
         from healthzip.analytics.muscle_judgment import prepare_report_judgments
         from healthzip.analytics.report_observations import attach_report_plan
@@ -456,14 +475,16 @@ def _assemble(repo, analysis, period, knowledge_root, before, knowledge_before, 
                 selection=selected_context, case_is_current=attribution_current)
         # Reports with actuals but no declared/reviewed muscle scope keep the
         # ordinary trajectory and claim-by-claim reader (and its citations).
-        if period == "month" and (cases or not period_window["training"]["completed_work_sets"]):
+        if cases or not period_window["training"]["completed_work_sets"]:
             from .report_reading import build_observation_summary
 
             multi_period["observation_summary"] = build_observation_summary(cases, multi_period["periods"][-1],
-                                                                           body_series=multi_period.get("body", ()))
+                                                                           body_series=multi_period.get("body", ()), period=period)
             summary = multi_period["observation_summary"]
             if summary["targets"]:
                 multi_period["findings"] = [t["conclusion"] for t in summary["targets"]]
+            if period == "week" and not summary["targets"] and (multi_period.get("focus_fact") or {}).get("kind") == "body_record":
+                summary["brief"]["action"] = multi_period["focus"]
             if summary["actions"] or not summary["coverage"]["recorded_work_sets"]:
                 multi_period["focus"] = summary["brief"]["action"]
         payload["multi_period"] = multi_period
@@ -1307,6 +1328,8 @@ def render_report(repo, report, *, runs=None):
             + (f"本月实际训练记录覆盖 {coverage['first_training_date']} 至 {coverage['last_training_date']}。"
                if coverage.get("last_training_date") else "本月尚无已完成工作组记录。")
             + "时间范围完整不表示每天都有记录。"]
+    if report.get("week_start"):
+        lines[2:2] = [f"所选自然周 [{period_window['start']}, {period_window['end']}) · 资料可见截止 {report['cutoff_time']}"]
     observation_summary = multi.get("observation_summary")
     if observation_summary:
         from .report_reading import observation_reference_lines, observation_summary_lines
@@ -1329,7 +1352,7 @@ def render_report(repo, report, *, runs=None):
     lines += _calendar_coverage_lines(multi)
     lines += ["", "## " + REPORT_SECTIONS[1], ""]
     if observation_summary and observation_summary.get("targets"):
-        lines.append("下表比较期间代表值。跨月原组有订正或换条件时，请以上方逐组复核为准。")
+        lines.append("下表比较期间代表值。跨期原组有订正或换条件时，请以上方逐组复核为准。")
     lines += _series_lines(multi.get("strength") or [], "当前范围内没有可唯一配对的完成训练；已开始的场次和草稿不计实际完成量。", source_bindings)
     lines.extend("- " + str(item.get("summary") or item) for item in multi.get("load_transitions", []))
     lines += ["", "## " + REPORT_SECTIONS[2], ""]
@@ -1389,7 +1412,7 @@ def render_report(repo, report, *, runs=None):
     if evidence_states & {"not_configured", "service_failure", "no_applicable_sources", "conflicting", "partial_conflict"}:
         lines.append("部分问题未取得当前适用且可用的已审核资料；实际记录、比较及缺失配对仍保留。撤销、冲突与未命中原因见冻结依据，不能据此补推个人原因。")
     lines += ["", "## " + REPORT_SECTIONS[4], ""]
-    if not observation_summary:
+    if not observation_summary or (multi.get("focus_fact") or {}).get("kind") == "body_record":
         lines.append(str(multi.get("focus") or "下次查看同条件记录的实际值与日期，确认目前观察是否再次出现。"))
     if training_summary.get("focus") and not observation_summary:
         lines.append(training_summary["focus"])

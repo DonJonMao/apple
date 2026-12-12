@@ -11,7 +11,7 @@ from statistics import median
 
 from healthzip.science.contracts import canonical_hash, instant
 
-VERSION = "report-observations-3"
+VERSION = "report-observations-4"
 
 
 def _n(value):
@@ -26,6 +26,14 @@ def ambiguity(points):
             for p in points if times[instant(p["occurred_at"])] > 1 or sessions[p["session_id"]] > 1}
 
 
+def _connected(before, after):
+    if "previous_actual_ref" not in after:
+        return True
+    return (after["previous_actual_ref"] == before["id"] and not after.get("previous_uncertain")
+            and all(before.get(key) == after.get(key) for key in (
+                "exercise_position", "prior_completed_work_sets", "condition", "load", "load_unit", "load_basis")))
+
+
 def segment(points):
     points = sorted(points, key=lambda p: instant(p["occurred_at"]))
     ambiguous = ambiguity(points)
@@ -35,7 +43,7 @@ def segment(points):
     transitions, excluded, runs = [], [], []
     for before, after in zip(points, points[1:]):
         refs = {"from_ref": before["id"], "to_ref": after["id"]}
-        if before["id"] not in usable or after["id"] not in usable:
+        if before["id"] not in usable or after["id"] not in usable or not _connected(before, after):
             excluded.append({**refs, "reason": "ambiguous_or_ineligible_conditions"})
             continue
         delta = after["value"] - before["value"]
@@ -80,7 +88,7 @@ def _paired_changes(points, observations):
     for before, after in zip(points, points[1:]):
         if before["session_id"] == after["session_id"] or before["date"] == after["date"]:
             continue
-        if (not before.get("comparison_eligible", True) or not after.get("comparison_eligible", True)
+        if (not _connected(before, after) or not before.get("comparison_eligible", True) or not after.get("comparison_eligible", True)
                 or before["id"] in ambiguous or after["id"] in ambiguous
                 or before.get("value") is None or after.get("value") is None):
             missing.append({"from_ref": before["id"], "to_ref": after["id"], "reason": "conditions_not_eligible"})
@@ -91,7 +99,8 @@ def _paired_changes(points, observations):
             continue
         a, b = left[0], right[0]
         left_protocol, right_protocol = a.get("source_protocol") or a.get("protocol"), b.get("source_protocol") or b.get("protocol")
-        if not left_protocol or not right_protocol or left_protocol != right_protocol:
+        if (not left_protocol or not right_protocol or left_protocol != right_protocol
+                or a.get("unit") != b.get("unit")):
             missing.append({"from_ref": before["id"], "to_ref": after["id"], "reason": "source_protocol_changed"})
             continue
         if len(left_protocol) == 4 and not _known_protocol(left_protocol):
@@ -222,6 +231,10 @@ def describe_case(rows, plan, scope):
             "body": body_observations(selected),
             "order_changed": len({p["exercise_position"] for p in selected if p["exercise_position"] is not None}) > 1,
             "limitations": sorted({r for p in selected for r in p["limitations"]})})
+    if scope["kind"] == "week" and scope.get("previous_progress"):
+        from .weekly_observations import add_week_comparisons
+
+        add_week_comparisons(facts, rows, scope)
     active = [f for f in facts if f["in_period"]["records"]]
     # Keep improving and declining tasks when they diverge. A moved but
     # unchanged auxiliary task cannot displace the task whose values changed.
@@ -243,11 +256,14 @@ def describe_case(rows, plan, scope):
                 if instant(fact["points"][-1]["occurred_at"]) == newest and (
                         len(variants) > 1 or not changed or fact in changed):
                     focus.append(fact)
+    if scope["kind"] == "week":
+        focus = [f for f in active if f.get("week", {}).get("latest_variant", True)]
     actions = []
     for fact in focus:
         points = [p for p in fact["points"] if p["phase"] == "in_period"] or fact["points"]
         last = points[-1]
-        if fact["in_period"]["latest_ref"] is None or last["id"] in fact["in_period"]["ambiguous_refs"]:
+        if (fact["in_period"]["latest_ref"] is None or last["id"] in fact["in_period"]["ambiguous_refs"]
+                or (scope["kind"] == "week" and {"ambiguous_time", "repeated_session_instance"} & set(last["limitations"]))):
             continue
         action = {"id": canonical_hash([VERSION, fact["condition_key"], last["id"], last["revision"]]),
             "exercise_id": fact["exercise_id"], "exercise": fact["exercise"], "series_id": fact["series_id"],

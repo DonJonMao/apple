@@ -3124,6 +3124,24 @@ class TrainingService:
             return isolated_copy(result)
         return result
 
+    def apply_session_review_option(self, payload, *, current_session_id, context_id=None, event_id=None):
+        """Confirm a frozen selector; never accept client-supplied load or repetitions."""
+        from .review_option import resolve_review_option
+
+        def apply(_, eid, now):
+            row, planned, adoption = resolve_review_option(
+                self, payload, current_session_id=current_session_id, context_id=context_id)
+            updated = self.update_set_target(row["set_uuid"], planned, base_revision=row["revision"],
+                                             event_id=_uuid(eid, "planned-target"))
+            if updated["status"] != "saved":
+                raise TrainingError("本组已更新，请重新核对")
+            return {**updated, "adoption": {**adoption, "recorded_at": now,
+                    "target_event_id": updated["event_id"], "revision_after": updated["revision"]}}
+
+        return self._mutate("apply_session_review_option", "session_review_adoption", payload["review_id"],
+                            {"selector": payload, "context_id": context_id, "session_id": current_session_id},
+                            apply, event_id=event_id, invalidates=False)
+
     def update_set_target(
         self, set_id, planned: dict, *, base_revision: int, event_id=None
     ) -> dict:

@@ -25,7 +25,7 @@ def overview_data(repo, timezone_name="Asia/Shanghai"):
 def _select_cards(facts):
     groups = [
         ("完成训练", ("已完成训练次数", "已完成训练", "完成训练场次")),
-        ("有效工作组", ("已完成工作组", "有效工作组")),
+        ("已记录工作组", ("已完成工作组", "已记录工作组")),
         ("睡眠中位数", ("已观察睡眠",)),
         ("静息心率", ("静息心率",)),
         ("体重", ("体重",)),
@@ -45,7 +45,7 @@ def _trend(item):
         values = [(row["date"], row.get("completed_work_sets", row.get("work_sets", 0))) for row in strength]
         fig = go.Figure(go.Bar(x=[p[0] for p in values], y=[p[1] for p in values], marker_color="#38BFA3", width=43200000))
         fig.update_xaxes(type="date", tickformat="%m/%d", tickmode="array", tickvals=[p[0] for p in values])
-        title, unit = "本期已完成工作组", "组"
+        title, unit = "本期已记录工作组", "组"
     else:
         series = []
         for identity, title, unit in (("STATE-RHR", "静息心率日值", "bpm"),
@@ -113,7 +113,7 @@ def render_overview(repo, *, timezone_name="Asia/Shanghai", **_unused):
             delta = (f"{value - previous['value']:+.1f} {fact.get('unit', '')} · "
                      + comparison.get("label", "上期同期")) if previous and comparable_days else None
             column.metric(title, f"{number} {fact.get('unit', '')}", delta=delta, delta_color="off")
-            if fact.get("source") and title not in {"完成训练", "有效工作组"}:
+            if fact.get("source") and title not in {"完成训练", "已记录工作组"}:
                 column.caption(fact["source"])
             destination = {"睡眠中位数": "睡眠", "静息心率": "心率", "体重": "体重"}.get(title, "训练")
             column.button("查看" + title, key="overview_fact:" + title, on_click=_open_fact, args=(destination, label))

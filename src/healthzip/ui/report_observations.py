@@ -142,6 +142,7 @@ def _brief(report, summary, *, preview=False):
     month = report.get("report_month") or summary["window"]["start"][:7]
     until = summary.get("last_training_date")
     last = f"实绩截至 {until}" if until else "本月暂无实绩"
+    meta = summary.get("period_label") or (month + " 月报　·　" + last)
     version = (report.get("reading_view") or {}).get("version", "legacy")
     identity = "data-hz-fact-preview" if preview else "data-hz-report-id"
     roles = {e["role"] for e in summary["evidence"] if e["refs"]}
@@ -155,7 +156,7 @@ def _brief(report, summary, *, preview=False):
     st.markdown(
         f'<article class="hz-month" data-hz-monthly-summary="{escape(summary["version"])}" '
         f'{identity}="{escape(report["report_id"])}" data-reading-view="{escape(version)}">'
-        f'<div class="hz-month-meta">{escape(month)} 月报　·　{escape(last)}</div>'
+        f'<div class="hz-month-meta">{escape(meta)}</div>'
         f'<h2 data-hz-monthly-first-finding="true" data-hz-brief="finding">{content("finding")}</h2>'
         f'<p data-hz-brief="body">{content("body")}</p>'
         '<section><h3>下一步</h3>'
@@ -226,7 +227,9 @@ def _details(repo, report, summary, key):
                 for i, item in enumerate(summary["evidence"]) if item["role"] == "finding"}
     records = None
     for n, target in enumerate(summary["targets"]):
-        panel = st.expander(target["label"] + " · 动作变化和对照条件", key=f"{key}:muscle:{n}", on_change="rerun")
+        title = (target["label"] + " · 展开上次实绩、周内与上周同期对照" if summary.get("period") == "week"
+                 else target.get("headline") or (target["label"] + " · 动作变化和对照条件"))
+        panel = st.expander(title, key=f"{key}:muscle:{n}", on_change="rerun")
         if not panel.open:
             continue
         with panel:
@@ -333,7 +336,8 @@ def render_evidence(repo, report, key, selection):
     summary = report["multi_period"]["observation_summary"]
     links = [link for link in report.get("finding_links", ()) if link.get("observation_role")]
     by_category = selection in {"finding", "body", "action"}
-    st.markdown(_anchor(report, None, "← 返回月报概览"), unsafe_allow_html=True)
+    label = "周报" if summary.get("period") == "week" else "月报"
+    st.markdown(_anchor(report, None, f"← 返回{label}概览"), unsafe_allow_html=True)
     if by_category:
         selected = [link for link in links if link["observation_role"] == selection]
     elif selection.isascii() and selection.isdecimal() and len(selection) <= 8 and int(selection) < len(links):
@@ -341,7 +345,7 @@ def render_evidence(repo, report, key, selection):
     else:
         selected = []
     if not selected:
-        st.info("这份月报没有保存所选结论的原始依据。")
+        st.info(f"这份{label}没有保存所选结论的原始依据。")
         return
     role = selected[0]["observation_role"]
     st.subheader({"finding": "动作实绩", "body": "身体配对与反例", "action": "观察依据"}[role])

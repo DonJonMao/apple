@@ -53,6 +53,10 @@ REASON_LABELS = {
     "explicit_positive_integer_user_repetition_upper_target_required": "次数试验需要用户明确的正整数目标上限。",
     "target_rir_unspecified_not_effort_matched": "目标 RIR 未指定，不能声称余力匹配。",
     "latest_body_pain_report_requires_current_review": "相关部位最近一次明确疼痛自评需要当前复核。",
+    "body_pain_scope_or_status_requires_clarification": "先核对不适部位和当前状态。",
+    "fatigue_requires_current_review": "已记录明显疲劳，先确认当天状态。",
+    "fatigue_scale_unknown": "总体疲劳量表需核对。",
+    "soreness_scope_or_scale_unknown": "酸痛程度或部位待确认。",
     "latest_body_pain_report_unknown": "相关部位最近一次疼痛自评不明确。",
     "pain_reported": "相关实际记录包含疼痛。",
     "quality_restricted": "相关实际记录包含动作质量限制。",
@@ -194,6 +198,10 @@ def render_current_training(repo, instance, *, source_report_id=None):
             window_days=int(st.session_state.get("analysis_window_days", 30)),
             timezone_name=st.session_state.get("analysis_timezone", "Asia/Shanghai"), source_report_id=source_report_id)
         st.caption(f"本次建议的数据截止：{result['created_at']}。目标与实际记录分别保存。")
+        if check := result.get("local_applicability"):
+            from healthzip.workflows.muscle_judgment_reading import state_reading
+
+            st.write(state_reading(check))
         _render_daily_history(result)
         _render_daily_decisions(result)
         for excluded in result.get("reference_exclusions", []) if "daily_history" not in result else []:
@@ -252,7 +260,7 @@ def render_current_training(repo, instance, *, source_report_id=None):
                         st.write("来源与版本", rule.get("rule_id", rule.get("theory_id")), rule["version"], rule["evidence_spans"])
                     st.write(option["limitations"])
         if not available:
-            st.info("当前尚未形成获许可的数值选项。你可以继续原计划或自由记录实际训练；下方列出本次具体缺项。")
+            st.info("当前尚未形成获许可的数值选项。仍可自由记录实际训练。")
         for message in result["unknown"]:
             st.info(message)
         with st.expander("近期表现、长期复核与具体缺项"):

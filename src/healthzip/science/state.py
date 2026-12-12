@@ -636,6 +636,7 @@ def state_metric(metric_id: str, rows: list[dict], window: Window, context: dict
             out["safety_protocol_id"] = context.get("reviewed_symptom_protocol_id")
             out["clinical_interpretation"] = None
         return emit(out if values else None, "valid" if values else "insufficient", evidence_status="observed",
+                    records=[r for r in rows if r.get(field) is not None],
                     reasons=["ordinal_observations_not_combined_recovery_score"])
     if metric_id.startswith("LOAD-"):
         sessions = context.get("sessions", [])

@@ -9,7 +9,16 @@ ANCHORS = {"0": "无", "1": "轻微", "2": "中等", "3": "明显", "4": "很强
 
 
 def save_state(repo, *, observed_at=None, fatigue=None, soreness=None, pain=None,
-               muscle=None, side=None, location=None, movement_impact=None, event_id=None):
+               muscle=None, side=None, location=None, movement_impact=None, event_id=None,
+               soreness_muscle=None, soreness_side=None, soreness_location=None,
+               pain_muscle=None, pain_side=None, pain_location=None):
+    """Store each answered metric with its own scope in one ledger transaction.
+
+    The old UI labelled the single free-text field as soreness. Never copy
+    that field to a second answer. A single pain answer can still use the old
+    API's explicit muscle, side and location. The first answer ID remains the
+    submission receipt; each answer has a traceable source revision.
+    """
     now = datetime.now(timezone.utc).isoformat()
     observed = observed_at or now
     point = datetime.fromisoformat(observed.replace("Z", "+00:00"))
@@ -23,17 +32,52 @@ def save_state(repo, *, observed_at=None, fatigue=None, soreness=None, pain=None
     if fatigue is None and soreness is None and pain is None:
         raise ValueError("no_answer_recorded")
     identity = event_id or str(uuid4())
-    data = {"fingerprint": "state-event:"+identity, "day": point.date().isoformat(),
-            "observed_at": observed, "available_at": now, "temporal_provenance": "locally_observed",
-            "fatigue": fatigue, "soreness": soreness, "pain": pain,
-            "scale_version": SCALE_VERSION, "anchors": json.dumps(ANCHORS, ensure_ascii=False),
-            "muscle": muscle, "side": side, "location": location, "movement_impact": movement_impact}
-    old = repo.one("SELECT * FROM subjective_log WHERE fingerprint=?", (data["fingerprint"],))
-    if old:
-        if observed_at is not None and old["observed_at"] != observed_at:
-            raise ValueError("event_id_reused_with_different_observation_time")
-        if any(old[k] != value for k, value in data.items() if k not in {"available_at", "observed_at", "day"}):
-            raise ValueError("event_id_reused_with_different_state")
-        return int(old["id"])
-    repo.insert_external("subjective_log", data, list(data))
-    return int(repo.one("SELECT id FROM subjective_log WHERE fingerprint=?", (data["fingerprint"],))[0])
+    legacy = (muscle, side, location)
+    soreness_scope = (soreness_muscle, soreness_side, soreness_location)
+    pain_scope = (pain_muscle, pain_side, pain_location)
+    empty = (None, None, None)
+    if legacy != empty:
+        if soreness is not None and soreness_scope == empty:
+            soreness_scope = legacy
+        elif pain is not None and soreness is None and pain_scope == empty:
+            pain_scope = legacy
+        elif soreness is not None or pain is not None:
+            raise ValueError("conflicting_state_scope")
+    common = {"day": point.date().isoformat(), "observed_at": observed, "available_at": now,
+              "temporal_provenance": "locally_observed", "scale_version": SCALE_VERSION,
+              "anchors": json.dumps(ANCHORS, ensure_ascii=False)}
+    primary = "state-event:" + identity
+    entries = []
+    for key, value, scope in (("fatigue", fatigue, legacy if soreness is None and pain is None else empty),
+                              ("soreness", soreness, soreness_scope), ("pain", pain, pain_scope)):
+        if value is None:
+            continue
+        label, laterality, detail = scope
+        entries.append({**common, "fingerprint": primary if not entries else f"state-{key}:" + identity,
+                        "fatigue": None, "soreness": None, "pain": None, key: value,
+                        "muscle": label, "side": laterality, "location": detail,
+                        "movement_impact": movement_impact if key == "pain" else None})
+    with repo.transaction():
+        if not repo.conn.in_transaction:
+            repo.conn.execute("BEGIN IMMEDIATE")
+        previous = {row["fingerprint"]: row for row in repo.rows(
+            "SELECT * FROM subjective_log WHERE fingerprint IN (?,?,?)",
+            (primary, "state-soreness:" + identity, "state-pain:" + identity))}
+        if previous:
+            if observed_at is not None and any(row["observed_at"] != observed_at for row in previous.values()):
+                raise ValueError("event_id_reused_with_different_observation_time")
+            if (len(previous) == 1 and primary in previous and len(entries) > 1
+                    and not any((soreness_muscle, soreness_side, soreness_location, pain_muscle, pain_side, pain_location))):
+                # A retry of a pre-4.18 combined submission returns its original ID.
+                entries = [{**common, "fingerprint": primary, "fatigue": fatigue, "soreness": soreness, "pain": pain,
+                            "muscle": muscle, "side": side, "location": location, "movement_impact": movement_impact}]
+            if len(previous) != len(entries) or any(
+                entry["fingerprint"] not in previous or any(
+                    previous[entry["fingerprint"]][k] != v for k, v in entry.items()
+                    if k not in {"available_at", "observed_at", "day"}) for entry in entries):
+                raise ValueError("event_id_reused_with_different_state")
+            return int(previous[primary]["id"])
+        columns = list(entries[0])
+        repo.conn.executemany(
+            f"INSERT INTO subjective_log({','.join(columns)}) VALUES ({','.join(':' + c for c in columns)})", entries)
+        return int(repo.one("SELECT id FROM subjective_log WHERE fingerprint=?", (primary,))[0])

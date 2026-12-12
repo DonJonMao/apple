@@ -8,7 +8,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from zoneinfo import ZoneInfo
 
-from phase3_session_review_browser import open_plan
+from phase3_session_review_browser import open_plan, open_review_details
 from playwright.sync_api import expect, sync_playwright
 from strength_workbench_browser_check import BrowserCheck, isolated_app
 
@@ -56,6 +56,7 @@ def verify(check, template, originals, *, baseline):
             "仅有一个可比动作，肌群层面的证据有限 · 2 个计划动作 · 2 个有历史 · 1 个能比较方向")
         expect(row.locator("p").first).to_contain_text(expected)
         expect(check.testid("review-action-order")).to_have_text("动作顺序 · 杠铃平板卧推 → 合成第二个动作")
+        open_review_details(check)
         open_details(details)
         if not baseline:
             expect(details.get_by_text("动作内的观察方向分化", exact=False)).to_be_visible()

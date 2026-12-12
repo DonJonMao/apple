@@ -250,7 +250,7 @@ def build_training_report_summary(calendar, windows, longitudinal, strength):
             "findings": findings}
 
 
-def build_observation_summary(cases, window, *, body_series=()):
+def build_observation_summary(cases, window, *, body_series=(), period="month"):
     """Freeze a readable projection of the same full facts sent for explanation."""
     from healthzip.analytics.cross_target_report import cross_target_review
     from healthzip.analytics.display_format import format_measurement
@@ -262,10 +262,30 @@ def build_observation_summary(cases, window, *, body_series=()):
         current_points,
         label_tracks,
         target_reading,
+        title_groups,
     )
+    from .weekly_reading import (
+        priority,
+        target_week,
+        week_brief,
+        week_details,
+        week_label,
+        week_refs,
+    )
+
+    weekly = period == "week"
 
     cases = tuple(cases)
     overall = cross_target_review(cases)
+    inventory = {p["id"]: p for case in cases for f in case["descriptive_facts"] for p in f["points"]}
+    historical = [f["exercise"] for case in cases for f in case["descriptive_facts"] if f["reference"]["records"]]
+    overview = []
+    if weekly:
+        for series in body_series:
+            value = (series.get("periods") or [{}])[-1].get("value")
+            if value is not None:
+                measured = format_measurement(value, series["unit"], kind=series["metric"])
+                overview.append(f"本周{series['title']}代表值 {measured}（{series['source']}）。")
     targets, body, records, evidence, sleep_nights = [], [], {}, [], set()
     body_scopes, actions, all_facts = defaultdict(list), {}, {}
     for case in cases:
@@ -275,10 +295,16 @@ def build_observation_summary(cases, window, *, body_series=()):
             f["in_period"]["pattern"] in ("recorded_equal", "insufficient"),
             not f["order_changed"], not any(p.get("is_reference") for p in current_points(f)),
             instant(current_points(f)[0]["occurred_at"]), f["set_position"] or 0))
+        if weekly:
+            planned = {a["series_id"] for a in case.get("observation_actions", ())
+                       if a["plan_status"] in {"selected", "conditions_changed"}}
+            for f in current:
+                f["planned"] = f["series_id"] in planned
+            current.sort(key=priority)
         label_tracks(current)
         tid = case["target_id"]
         if current:
-            conclusion, priority = target_reading(current)
+            conclusion, issue = target_week(current, inventory) if weekly else target_reading(current)
             points = [p for f in current for p in current_points(f)]
             limitation = "以上是动作实绩。缺少可靠的局部测量，不能据此判断肌肉增长、流失或局部恢复。"
             if any(p.get("rest_seconds") is None for p in points):
@@ -288,21 +314,29 @@ def build_observation_summary(cases, window, *, body_series=()):
             representatives = list(dict.fromkeys(p["exercise"] for p in points if p.get("is_reference")))
             if representatives:
                 limitation += "已标记参考组的动作有" + "、".join(representatives) + "，不能代替其他动作。"
+            findings = [week_details(f, inventory) if weekly else fact_reading(f) for f in current]
             targets.append({"target_id": tid, "label": case["target_label"], "conclusion": conclusion,
-                            "priority": priority, "series_ids": [f["series_id"] for f in current],
-                            "findings": [fact_reading(f) for f in current], "limitation": limitation})
-        for fact in current:
+                            "priority": issue, "series_ids": [f["series_id"] for f in current],
+                            "findings": findings, "limitation": limitation})
+        for fact, line in zip(current, findings if current else (), strict=True):
             sid = fact["series_id"]
             points = current_points(fact)
             name = f"{fact['display_exercise']}第 {fact['set_position']} 个工作组"
-            finding = {"target_id": tid, "series_id": sid, "role": "finding",
-                       "text": fact_reading(fact), "refs": [p["id"] for p in points]}
+            refs = week_refs(fact) if weekly else [p["id"] for p in points]
+            if weekly:
+                refs.sort(key=lambda ref: instant(inventory[ref]["occurred_at"]), reverse=True)
+            finding = {"target_id": tid, "series_id": sid, "role": "finding", "text": line, "refs": refs}
             evidence.append(finding)
+            paired = fact["body"]
+            if weekly:
+                previous = fact["week"]["body"]
+                if fact["week"]["pair"] and not fact["week"]["pair"]["within_week"]:
+                    paired = previous
             if sid not in all_facts:
-                for line in body_reading(fact):
+                for line in body_reading({**fact, "body": paired}):
                     body_scopes[line].append(name)
                 all_facts[sid] = fact
-            for item in (fact["body"]["sleep"], *fact["body"]["physiology"]):
+            for item in (paired["sleep"], *paired["physiology"]):
                 metric = item.get("metric", "main_sleep_minutes")
                 label = {"main_sleep_minutes": "主睡眠", "resting_heart_rate_bpm": "静息心率",
                          "hrv_sdnn_ms": "SDNN"}.get(metric, "身体记录")
@@ -312,21 +346,27 @@ def build_observation_summary(cases, window, *, body_series=()):
                         "text": (f"{name} · {label}{relation} · {pair['from_date']} 至 {pair['to_date']}，"
                                  f"{number(pair['body_before'])}→{number(pair['body_after'])}"),
                         "refs": [pair["from_ref"], pair["to_ref"]], "body_refs": pair["body_refs"]})
-            for p in points:
+            for ref in refs:
+                p = inventory[ref]
                 sleep_nights.update(instant(s["ended_at"]).astimezone(ZoneInfo(window["timezone"])).date().isoformat()
-                                    for s in p.get("sleep") or () if s.get("ended_at"))
+                                    for s in p.get("sleep") or () if p["phase"] == "in_period" and s.get("ended_at"))
                 records[p["id"]] = {**{k: p.get(k) for k in (
                     "id", "revision", "date", "occurred_at", "local_time", "session_id", "session_exercise_id",
                     "exercise_id", "exercise", "exercise_position", "prior_completed_work_sets", "set_position",
                     "value", "unit", "load", "load_unit", "load_basis", "rir", "rest_seconds", "sleep", "physiology",
-                    "comparison_eligible", "limitations", "late_body")}, "series_id": sid,
-                    "display_exercise": fact["display_exercise"]}
+                    "comparison_eligible", "limitations", "late_body", "mode", "phase", "source_event_id",
+                    "available_at", "condition", "quality", "pain_flag")}, "series_id": p["series_id"],
+                    "display_exercise": fact["display_exercise"] if p["series_id"] == sid else p["exercise"]}
         for action in case.get("observation_actions", ()):
             actions.setdefault(action["id"], {**action, "reading_version": 3, "target_id": tid})
     targets.sort(key=lambda t: (not t["priority"], not any(
         all_facts[sid]["in_period"]["recent_direction"] == "fall" for sid in t["series_ids"]),
         not any(p.get("is_reference") for sid in t["series_ids"] for p in current_points(all_facts[sid])),
         min(instant(current_points(all_facts[sid])[0]["occurred_at"]) for sid in t["series_ids"])))
+    if weekly:
+        targets.sort(key=lambda t: priority(all_facts[t["series_ids"][0]]))
+        body.extend(overview)
+    title_groups(targets, all_facts, period=period)
     body.extend("、".join(dict.fromkeys(scopes)) + "：" + line for line, scopes in body_scopes.items())
     for series in body_series:
         if series.get("metric") not in {"body_mass_kg", "body_fat_fraction", "lean_body_mass_kg"}:
@@ -358,7 +398,17 @@ def build_observation_summary(cases, window, *, body_series=()):
                 action["baseline"].get("exercise_position") or 0, action["set_position"] or 0)
 
     actions.sort(key=action_order)
-    focus, brief = brief_reading(targets, actions, overall, all_facts, training)
+    if weekly:
+        actions.sort(key=lambda a: (a["series_id"] not in all_facts,
+            priority(all_facts[a["series_id"]]) if a["series_id"] in all_facts else ()))
+        focus, brief = week_brief(targets, actions, overall, all_facts, training, historical, next(iter(overview), ""))
+    else:
+        focus, brief = brief_reading(targets, actions, overall, all_facts, training)
+        if targets:
+            header = targets[0]["headline"]
+            if focus == "followup":
+                header += " · 跨期核对"
+            brief["finding"] = header + "。" + brief["finding"].removeprefix(targets[0]["label"] + "相关动作 · ")
     action_ids = [a["series_id"] for a in actions if a["series_id"] in all_facts]
     first = action_ids[0] if action_ids else None
     preferred_metric = (shared.get("metric") if focus == "overall" else
@@ -366,7 +416,7 @@ def build_observation_summary(cases, window, *, body_series=()):
 
     def pair_order(item):
         if item["role"] != "body":
-            return (False,)
+            return (False, weekly and item["series_id"] != first)
         return (True, item["series_id"] != first, bool(preferred_metric and item["metric"] != preferred_metric),
                 item["metric"] not in {"main_sleep_minutes", "resting_heart_rate_bpm"},
                 -instant(records[item["refs"][-1]]["occurred_at"]).timestamp())
@@ -383,16 +433,27 @@ def build_observation_summary(cases, window, *, body_series=()):
             action["body_evidence"] = [i for i, item in enumerate(evidence)
                                        if item["series_id"] == sid and item["role"] == "body"
                                        and item["target_id"] == action["target_id"]]
+            if weekly:
+                action["review_focus"] = focus if sid == first else action["review_focus"]
             evidence.append({"target_id": action["target_id"], "series_id": sid, "role": "action",
                              "text": observation_action_reading(action),
                              "refs": [p["id"] for p in reversed(current_points(fact))]})
-    return {"version": "observation-reading-3", "window": window, "targets": targets,
+            if weekly:
+                evidence[-1]["refs"] = sorted(week_refs(fact), key=lambda ref: instant(records[ref]["occurred_at"]), reverse=True)
+    sessions = training.get("completed_sessions", len({p["session_id"] for p in records.values()}))
+    last_date = (training.get("actual_training_dates") or dates or [None])[-1]
+    if weekly:
+        sessions = training.get("work_sessions", sessions)
+        if "work_dates" in training:
+            last_date = (training["work_dates"] or [None])[-1]
+    return {"version": "observation-reading-4", "period": period, "window": window, "targets": targets,
+            **({"period_label": week_label(window, sessions, last_date)} if weekly else {}),
             "brief": brief, "review_focus": focus, "evidence": evidence,
             "body": body, "actions": actions, "records": sorted(records.values(), key=lambda p: (
                 instant(p["occurred_at"]), p["exercise_position"] or 0, p["set_position"] or 0)),
             "overall_review": overall,
-            "last_training_date": (training.get("actual_training_dates") or dates or [None])[-1],
-            "coverage": {"sessions": training.get("completed_sessions", len({p["session_id"] for p in records.values()})),
+            "last_training_date": last_date,
+            "coverage": {"sessions": sessions,
                          "recorded_work_sets": training.get("completed_work_sets", len(records)),
                          "distinct_main_sleep_nights": len(sleep_nights)}}
 
@@ -490,7 +551,12 @@ def observation_summary_lines(summary):
     if not summary.get("brief"):
         return _legacy_summary_lines(summary)
     brief, coverage = summary["brief"], summary["coverage"]
-    lines = ["## 本月判断", "", brief["finding"], "", brief["body"], "",
+    opening = "## 本周判断 · " + summary["period_label"] if summary.get("period") == "week" else "## 本月判断"
+    if summary.get("period") == "week" and not summary["targets"] and not summary["actions"]:
+        return ["### " + opening[3:], "", brief["finding"], brief["body"], "",
+                "### 下一步", "", brief["action"], brief["safety"], brief["update"],
+                *("- " + item for item in summary["body"] if item != brief["body"])]
+    lines = [opening, "", brief["finding"], "", brief["body"], "",
              "## 下一步", "", brief["action"], brief["safety"], brief["update"], ""]
     lines.extend((summary.get("overall_review") or {}).get("reading", ()))
     if summary["actions"]:
@@ -501,7 +567,7 @@ def observation_summary_lines(summary):
                   f"本期 {coverage['sessions']} 场、{coverage['recorded_work_sets']} 个已记录工作组。"
                   "工作组数不等于局部有效组数，也不能单独说明耐受情况。"]
     for target in summary["targets"]:
-        lines += ["", "### " + target["label"], ""]
+        lines += ["", "### " + target.get("headline", target["label"]), ""]
         if not brief["finding"].endswith(target["conclusion"]):
             lines.append(target["conclusion"])
         lines += [*("- " + line for line in target["findings"]), target["limitation"]]

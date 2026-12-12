@@ -8,7 +8,7 @@ from zoneinfo import ZoneInfo
 from healthzip.science.contracts import Window, canonical_hash, finite, instant
 from healthzip.training.ontology import muscle_target_registry
 
-VERSION = "muscle-judgment-facts-1.3.0"
+VERSION = "muscle-judgment-facts-1.4.0"
 BACKGROUND_DAYS = 42
 MAX_TRACKS = 12
 MAX_POINTS = 96
@@ -472,6 +472,8 @@ def _case(meta, scope, rows, plan, declarations, *, body=(), priority_missing=Fa
                           "rest_seconds", "quality", "pain_flag", "limitations", "comparison_eligible", "available_at", "date", "value", "rir",
                           "exercise_position", "prior_completed_work_sets", "attribution", "sleep", "physiology", "late_body",
                           "same_task_repeatability")
+    if scope["kind"] == "week":
+        fingerprint_fields += ("previous_actual_ref", "previous_actual_time", "previous_uncertain")
     case = {"version": VERSION, "target_id": meta["target_id"], "target_label": meta["label_zh"], "scope": scope,
             "attribution": {"basis": sorted(bases),
                             "declarations": [unique[key] for key in sorted(unique)],
@@ -568,14 +570,35 @@ def prepare_report_judgments(multi, *, with_observed_ids=False):
     # The calendar report already loaded this complete visible history. A
     # separate 42-day model convenience bound must not erase October records.
     scope["background_start"] = min(scope["background_start"], window["start"], key=instant)
+    if scope["kind"] == "week":
+        prior = windows[-2]
+        scope["previous_progress"] = {"start": prior["start"], "end": prior["fair_end"]}
+
     profile = multi["training_longitudinal_profile"]
     history = multi.get("judgment_history") or multi
     earlier = history.get("extended_bindings") or {}
     refs = {str(row["set_uuid"]): row for row in (*profile["source_bindings"]["training_records"],
                                                   *earlier.get("training_records", ()))}
-    rows = _rows(history["strength"], scope, refs)
-    _apply_context(rows.values(), history.get("sleep_strength"), multi.get("context"), multi.get("body_source_revisions"),
-                   multi.get("body", ()))
+    lookup = scope
+    if scope["kind"] == "week" and history.get("start"):
+        lookup = {**scope, "background_start": history["start"]}
+    rows = _rows(history["strength"], lookup, refs)
+    if scope["kind"] == "week":
+        from .weekly_observations import bind_neighbors
+
+        bind_neighbors(rows, multi.get("raw_training_records", ()), end=scope["observed_end"])
+        # A distant predecessor is needed only for an actual this week. Do
+        # not add an unrelated late import to another target's model input.
+        lower = instant(scope["background_start"])
+        needed = {row["previous_actual_ref"] for row in rows.values() if row["phase"] == "in_period"}
+        rows = {ref: row for ref, row in rows.items() if ref in needed or instant(row["occurred_at"]) >= lower}
+        for row in rows.values():
+            if row["phase"] != "in_period" and row["previous_actual_ref"] not in rows:
+                row.update(previous_actual_ref=None, previous_actual_time=None)
+                row.pop("previous_uncertain", None)
+    _apply_context(rows.values(), history.get("sleep_strength"), history.get("context", multi.get("context")),
+                   history.get("body_source_revisions", multi.get("body_source_revisions")),
+                   history.get("body", multi.get("body", ())))
     _apply_same_task_repeatability(rows, profile)
     memberships = _report_membership(profile)
     memberships.update(_report_membership(earlier))
@@ -597,7 +620,12 @@ def prepare_report_judgments(multi, *, with_observed_ids=False):
         if has_current or priority or changes[target]:
             declarations = [p["attribution"] for p in observations] or historical[target]
             plan = (multi.get("report_plan") or {}).get("actions")
-            output.append(_case(meta[target], scope, observations, plan or _observed_actions(observations),
+            target_scope = scope
+            if scope["kind"] == "week" and observations:
+                oldest = min((p["occurred_at"] for p in observations), key=instant)
+                if instant(oldest) < instant(scope["background_start"]):
+                    target_scope = {**scope, "background_start": oldest}
+            output.append(_case(meta[target], target_scope, observations, plan or _observed_actions(observations),
                                 declarations, priority_missing=priority and not has_current, corrections=changes[target]))
     return (output, set(rows)) if with_observed_ids else output
 
@@ -677,8 +705,13 @@ def prepare_session_judgments(*, cutoff_time, timezone_name, actions, series_by_
     for target in sorted(plans):
         points = list(by_target[target].values())
         _apply_context(points, sleep)
-        refs = {ref for p in plans[target].values() for ref in (p.get("local_applicability") or {}).get("record_refs", ())}
-        relevant = [r for r in reading if not r.get("local_only") or refs.intersection(r["record_refs"])]
+        # A legacy source can contain several answers. Do not bring a
+        # different body area's answer into this target via a shared row ID.
+        relevant = [r for r in reading if not r.get("local_only")]
+        local = {(r["metric"], tuple(r["record_refs"])): r
+                 for p in plans[target].values()
+                 for r in (p.get("local_applicability") or {}).get("observations", ())}
+        relevant.extend(local.values())
         summaries.append(_case(meta[target], scope, points, list(plans[target].values()), declarations[target],
                                body=relevant, corrections=correction_by_target[target].values()))
     return summaries

@@ -68,7 +68,7 @@ function harness() {
   }
   function openPicker() { click('open-catalog'); acknowledge('catalog', snapshot.catalog); }
   render(); click('workbench');
-  return { click, input, state, commands, acknowledge, openPicker, snapshot,
+  return { click, input, state, commands, acknowledge, openPicker, snapshot, render,
     html: () => app.innerHTML,
     flushTimers: () => { const callbacks = [...timers.values()]; timers.clear(); callbacks.forEach(fn => fn()); },
     search: value => appEvents.input({ target: { dataset: { search: 'catalog' }, value } }),
@@ -98,7 +98,10 @@ test('ordinary history keeps previous conditions and effort boundaries while adv
   assert.match(h.html(), /30 kg × 9 次 · RIR ≥5/);
   assert.match(h.html(), /30 kg × 10 次 · RIR 0/);
   assert.match(h.html(), /更早的全部同动作场次（1 场）/);
-  h.click('history-back'); h.click('advice', 'original-instance');
+  h.click('history-back');
+  const count = h.commands().length;
+  h.click('advice', 'original-instance');
+  assert.equal(h.commands().length, count); // A local view transition never issues another review.
   h.snapshot.advice = {instance_id: 'original-instance', issuance_phase: 'in_training_update',
     selected_exercise_phase: 'before_first_recorded_set',
     issuance_context_text: '本场训练已开始，动作 B 的首组尚未开始。',
@@ -109,20 +112,25 @@ test('ordinary history keeps previous conditions and effort boundaries while adv
     groups: [], body_reading: [{title: '向前 24 小时已观察睡眠', unit: 'min', valid_n: 1, total_n: 1,
       source_record_ids: ['health_sample:synthetic-1'], observations: [{value: 420, at: null,
         description: '区间并集；不能当作已确认的完整主睡眠'}]}]};
-  h.acknowledge('advice');
+  h.render(); // A restored historical receipt arrives with the component snapshot.
+  assert.doesNotMatch(h.html(), /apply-review-option/);
   assert.match(h.html(), /训练中更新/);
   assert.match(h.html(), /本场训练已开始，动作 B 的首组尚未开始/);
-  assert.match(h.html(), /当前这次动作已开始 0 组；本场训练已开始 1 组/);
+  assert.match(h.html(), /当前这次动作已开始 0 组。本场训练已开始 1 组/);
   assert.match(h.html(), /data-selected-record-ids="" data-session-record-ids="other-instance-set"/);
   assert.match(h.html(), /420 min/);
   assert.match(h.html(), /health_sample:synthetic-1/);
   h.snapshot.advice.observation_scope.unassigned_same_action_record_ids = ['legacy-unassigned-set'];
   h.snapshot.advice.selected_exercise_phase = 'unknown_instance_assignment';
   h.snapshot.advice.issuance_context_text = '当前这次暂无可确认的已开始组，部分同动作记录的实例归属未知。';
-  h.acknowledge('advice');
+  h.render(); // A restored historical receipt arrives with the component snapshot.
+  assert.doesNotMatch(h.html(), /apply-review-option/);
   assert.match(h.html(), /当前这次动作可确认已开始 0 组/);
   assert.match(h.html(), /另有 1 条同动作记录缺少实例身份/);
   assert.doesNotMatch(h.html(), /首组尚未开始/);
+  h.snapshot.advice.instance_id = 'other-instance';
+  h.render();
+  assert.doesNotMatch(h.html(), /health_sample:synthetic-1/);
 });
 
 test('one selection returns to training, expands the acknowledged action and preserves inputs', () => {

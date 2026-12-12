@@ -88,6 +88,12 @@ def open_plan(check, template_id):
                "persisted whole-session review")
 
 
+def open_review_details(check):
+    detail = check.testid("review-detail")
+    if detail.count() and detail.get_attribute("open") is None:
+        detail.locator("summary").first.click()
+
+
 def verify(check, template_id, history_id, history_rows, history_date):
     open_plan(check, template_id)
     session = check.active()
@@ -95,9 +101,13 @@ def verify(check, template_id, history_id, history_rows, history_date):
     summary = check.testid("session-review")
     review_id = summary.get_attribute("data-review-id")
     assert review_id
+    assert "核对今日状态" in summary.inner_text() and "记录本组" in summary.inner_text()
+    open_review_details(check)
     assert check.testid("review-muscle-coverage").count() == 1
-    assert "肌群映射尚未审核，暂不能计算直接组和间接组" in check.testid("review-muscle-coverage").inner_text()
-    assert "可沿用原计划" in check.testid("review-no-candidate").inner_text()
+    coverage = check.testid("review-muscle-coverage").inner_text()
+    assert "肌群映射尚未审核，暂不能计算直接组和间接组" in coverage, coverage
+    no_candidate = check.testid("review-no-candidate").inner_text()
+    assert "可继续记录实际情况" in no_candidate and "可沿用原计划" not in no_candidate
     assert "60 kg × 8 次 × 3 组" in check.testid(f"original-plan-{bench['id']}").inner_text()
     assert "20 kg × 8 次 × 1 组" in check.testid(f"original-plan-{new['id']}").inner_text()
     previous = check.testid(f"previous-actual-{bench['id']}").inner_text()
@@ -118,7 +128,8 @@ def verify(check, template_id, history_id, history_rows, history_date):
     assert "60 kg × 7 次" in history.locator("[data-history-set-id]").nth(2).inner_text()
     check.click("history-back")
     check.click("advice", bench["id"])
-    assert check.frame.get_by_text("当前没有获许可的数值选项", exact=True).is_visible()
+    assert check.testid("no-numeric-option").is_visible()
+    assert "当前没有获许可的数值选项" in check.testid("no-numeric-option").inner_text()
     assert not check.action("apply-review-option").count()
     check.click("history-back")
     actual = bench["sets"][0]["set_uuid"]

@@ -117,11 +117,13 @@ def test_f4_review_schema_upgrade_retains_request_replay_and_first_work_binding(
             return session_review.capture_request(repo, session_id, request_id=identity, knowledge_root=root)
 
         version = session_review.VERSION
-        assert version == "session-pretraining-review-1.4.0"
+        assert version == "session-pretraining-review-1.5.0"
         with patch.object(session_review, "VERSION", "session-pretraining-review-1.0.0"):
             request = capture("original-request")
             old = session_review.issue_review(repo, request)["review"]
-        assert session_review.review_state(repo, session["id"], knowledge_root=root)["review"] == old
+        upgraded = session_review.review_state(repo, session["id"], knowledge_root=root)
+        assert upgraded["status"] == "stale" and upgraded["previous_review_id"] == old["review_id"]
+        assert session_review.load_review(repo, session["id"], old["review_id"]) == old
         assert capture("original-request") == request
         assert session_review.issue_review(repo, request)["review"] == old
         clock += timedelta(minutes=1)

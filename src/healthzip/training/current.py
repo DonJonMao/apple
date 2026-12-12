@@ -24,8 +24,8 @@ from healthzip.training.service import TrainingError, TrainingService
 from healthzip.workflows import WorkflowRequest, run_workflow
 from healthzip.workflows.dependencies import input_version
 
-VERSION = "current-training-2.1.3"
-SESSION_ACTION_VERSION = "session-review-action-1.1.0"
+VERSION = "current-training-2.2.0"
+SESSION_ACTION_VERSION = "session-review-action-1.2.0"
 STRATEGIES = ("double_progression", "heavier_lower_reps", "repetition_progression")
 _KNOWLEDGE_SIGNATURES = OrderedDict()
 _KNOWLEDGE_SIGNATURE_LOCK = RLock()
@@ -180,16 +180,15 @@ def prepare_action_review(repo, *, cutoff_time, knowledge_root=".local/knowledge
                           baseline_days=28, user_id="local", knowledge_signature_override=_READ_KNOWLEDGE_SIGNATURE,
                           review_baselines=False):
     """Read one cutoff-visible body, profile and training fact set per request."""
-    from healthzip.db.temporal_schema import samples_as_of
     from healthzip.training.daily_decisions import (
         latest_symptom_reports,
         session_state_observations,
     )
     from healthzip.training.daily_history import session_review_history_facts
+    from healthzip.training.state_scope import visible_answers
     from healthzip.workflows.longitudinal import body_context
 
     cutoff_time = instant(cutoff_time).isoformat()
-    cutoff = instant(cutoff_time)
     svc = TrainingService(repo, user_id=user_id, initialize=False)
     knowledge = None if knowledge_signature_override is _READ_KNOWLEDGE_SIGNATURE else knowledge_signature_override
     knowledge_reason = None
@@ -203,15 +202,14 @@ def prepare_action_review(repo, *, cutoff_time, knowledge_root=".local/knowledge
             knowledge_reason = "knowledge_authority_unavailable"
     elif knowledge is None:
         knowledge_reason = "knowledge_authority_unavailable"
-    symptom_reports = latest_symptom_reports([{**r, "id": "subjective_log:" + str(r["id"]),
-        "record_kind": "subjective_log"} for r in samples_as_of(repo, cutoff_time, "subjective_log")
-        if r.get("observed_at") and instant(r["observed_at"]) <= cutoff])
+    answers = visible_answers(repo, cutoff_time)
+    symptom_reports = latest_symptom_reports(answers)
     body = body_context(repo, cutoff_time, {"mode": "prospective", "timezone": timezone_name,
                                            "baseline_days": baseline_days, "review_baselines": review_baselines})
     return {**session_review_history_facts(svc, cutoff_time=cutoff_time),
             "cutoff_time": cutoff_time, "timezone": timezone_name, "user_id": user_id,
             "body": body, "symptom_reports": symptom_reports, "knowledge_root": knowledge_root,
-            "state_observations": session_state_observations(body, cutoff_time, timezone_name),
+            "state_observations": session_state_observations(body, cutoff_time, timezone_name, sources=answers),
             "knowledge_reason": knowledge_reason, "knowledge_signature": knowledge,
             "profile": profile(repo, user_id, cutoff_time=cutoff_time)}
 
@@ -264,6 +262,7 @@ def evaluate_action_review(repo, session, instance, *, prepared, goals=None):
         session_review_observations,
     )
     from healthzip.training.daily_history import select_session_review_history
+    from healthzip.training.state_scope import action_scopes
 
     cutoff_time = prepared["cutoff_time"]
     effective = TrainingService.targets_from_instance(instance, session=session)
@@ -284,10 +283,12 @@ def evaluate_action_review(repo, session, instance, *, prepared, goals=None):
                "profile_revision": personal["revision"], "profile_provenance": personal["provenance"],
                "generation_origin": "automatic_training", "user_choice": None,
                "body_context": prepared["body"], "body_observations": prepared["symptom_reports"],
-               "body_action_scopes": instance["exercise"].get("display_regions") or [],
+               "body_action_scopes": action_scopes(repo, instance, goals, cutoff_time, prepared["knowledge_root"],
+                                                   user_id=prepared["user_id"]),
                "equipment_load_unit": settings["load_unit"], "current_session_observations": observed}
     context["local_applicability"] = session_applicability(
-        prepared["state_observations"], prepared["symptom_reports"], context["body_action_scopes"])
+        prepared["state_observations"], prepared["symptom_reports"], context["body_action_scopes"],
+        action_side=instance["condition"].get("side"), instance_id=instance["id"])
     refusals = []
     if goal_status != "selected":
         refusals.append("session_outcome_" + goal_status)
@@ -441,13 +442,17 @@ def current_advice(repo, instance_id, *, context_id=None, window_days=30, baseli
     records, _ = snapshot(repo, cutoff, window_start=(instant(cutoff)-timedelta(days=baseline_days)).isoformat(),
         window_end=cutoff, canonical_types=["sleep_stage", "resting_heart_rate_bpm", "hrv_sdnn_ms", "body_mass_kg"])
     background = [r for r in records if r.get("record_kind") != "strength_set"]
-    from healthzip.db.temporal_schema import samples_as_of
     from healthzip.training.daily_decisions import latest_symptom_reports
+    from healthzip.training.state_scope import visible_answers
     # Categorical symptom state has no product-defined expiry. Its latest
     # dated reports are independent of metric/display lookback windows.
-    symptom_reports = latest_symptom_reports([{**r, "id": "subjective_log:" + str(r["id"]),
-        "record_kind": "subjective_log"} for r in samples_as_of(repo, cutoff, "subjective_log")
-        if r.get("observed_at") and instant(r["observed_at"]) <= instant(cutoff)])
+    answers = visible_answers(repo, cutoff)
+    symptom_reports = latest_symptom_reports(answers)
+    from healthzip.training.ontology import resolve_review_goals
+    from healthzip.training.state_scope import action_scopes
+
+    selected = resolve_review_goals(advice["session"], instance, {}, cutoff_time=cutoff)
+    scopes = action_scopes(repo, instance, selected, cutoff, knowledge_root)
     recent_training = _recent_related_training(svc, instance, cutoff, window_days)
     knowledge = knowledge_signature(knowledge_root)
     # Relative age and cutoff are presentation facts, not a new observation.
@@ -461,7 +466,7 @@ def current_advice(repo, instance_id, *, context_id=None, window_days=30, baseli
         goals["outcome_progression_refusal"] = progression_domain_refusal(goals, as_of=cutoff)
     current_context.update(goals)
     signature = canonical_hash({"version": VERSION, "instance": instance, "session": _session_state(advice["session"]), "history": history_dependency,
-        "body": background, "symptom_reports": symptom_reports,
+        "body": background, "symptom_reports": symptom_reports, "action_scopes": scopes,
         "recent_training": recent_training, "context": current_context,
         "session_started_records": session_started_records, "settings": settings, "context_id": context_id,
         "context_revision": {k: v for k, v in revision.items() if k.startswith("context")},
@@ -493,12 +498,12 @@ def current_advice(repo, instance_id, *, context_id=None, window_days=30, baseli
     advice["context"].update(body_context=review["supplements"].get("current_body_context"),
                              recent_related_training=recent_training,
                              body_observations=symptom_reports, equipment_load_unit=settings.get("load_unit"),
-                             body_action_scopes=instance["exercise"].get("display_regions") or [])
+                             body_action_scopes=scopes)
     from healthzip.training.daily_decisions import session_applicability, session_state_observations
 
     advice["context"]["local_applicability"] = session_applicability(
-        session_state_observations(advice["context"]["body_context"], cutoff, timezone_name),
-        symptom_reports, advice["context"]["body_action_scopes"])
+        session_state_observations(advice["context"]["body_context"], cutoff, timezone_name, sources=answers),
+        symptom_reports, scopes, action_side=instance["condition"].get("side"), instance_id=instance["id"])
     # A historical report is a navigation reference only. Its cutoff, selected
     # declaration and comparison windows never replace this current request.
     from healthzip.knowledge import KnowledgeWorkbench
@@ -555,7 +560,7 @@ def current_advice(repo, instance_id, *, context_id=None, window_days=30, baseli
         "daily_history": history, "daily_decisions": decisions(history, groups),
         "recent_training": recent_training,
         "review_run_id": review["run_id"], "body": review["supplements"].get("current_body_context"),
-        "dated_symptom_observations": symptom_reports,
+        "dated_symptom_observations": symptom_reports, "local_applicability": advice["context"]["local_applicability"],
         "source_report_id": source_report_id, "source_report_mapping": source_report_mapping,
         "settings": settings, "knowledge_signature": knowledge,
         **goals,

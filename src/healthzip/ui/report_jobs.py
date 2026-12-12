@@ -29,30 +29,51 @@ def _owner(database, authority):
 
 
 def request_scope(timezone_name, period, context_id, display_count=None, report_date=None,
-                  report_month=None, plan_session_id=None):
-    return _digest((timezone_name, period, context_id, display_count, report_date, report_month, plan_session_id))
+                  report_month=None, plan_session_id=None, week_start=None):
+    from healthzip.workflows.period_report import DAY_REPORT_VERSION, REPORT_VERSION
+
+    if period == "week":
+        if week_start is None:
+            from healthzip.analytics import workspaces
+            from healthzip.workflows.multi_period import selected_monday
+
+            week_start = selected_monday(workspaces.datetime.now(workspaces.timezone.utc).isoformat(),
+                                         timezone_name).isoformat()
+        if display_count is None:
+            display_count = 8
+    version = DAY_REPORT_VERSION if period == "day" else REPORT_VERSION
+    return _digest((version, timezone_name, period, context_id, display_count, report_date, report_month,
+                    plan_session_id, week_start))
+
+
+def report_slot(database, authority, scope):
+    return "period_report_job:" + _digest((_owner(database, authority), scope))
 
 
 def recent_report_job(database, *, timezone_name, period, context_id, display_count=None, report_date=None,
-                      judgment_authority=None, report_month=None, plan_session_id=None):
+                      judgment_authority=None, report_month=None, plan_session_id=None, week_start=None):
     """Recover the latest report task in this local workspace after a page reload."""
     if not Path(database).is_file():
         return None
-    scope = request_scope(timezone_name, period, context_id, display_count, report_date, report_month, plan_session_id)
+    scope = request_scope(timezone_name, period, context_id, display_count, report_date, report_month, plan_session_id, week_start)
     with _LOCK:
         job = _RECENT.get((_owner(database, judgment_authority), scope))
         return dict(job) if job else None
 
 
 def submit_report(database, *, cutoff_time, timezone_name, period, context_id, revision, attempt=0,
-                  display_count=None, report_date=None, judgment_request=None, report_month=None, plan_session_id=None):
+                  display_count=None, report_date=None, judgment_request=None, report_month=None, plan_session_id=None, week_start=None):
     if period == "day":
         judgment_request = None
     authority = judgment_request.identity() if judgment_request else None
     if not Path(database).is_file():
         Repository(database).close()
     owner = _owner(database, authority)
-    scope = request_scope(timezone_name, period, context_id, display_count, report_date, report_month, plan_session_id)
+    if period == "week":
+        from healthzip.workflows.multi_period import selected_monday
+
+        week_start = selected_monday(cutoff_time, timezone_name, week_start).isoformat()
+    scope = request_scope(timezone_name, period, context_id, display_count, report_date, report_month, plan_session_id, week_start)
     ownership = {"request_owner": owner, "request_scope": scope}
     knowledge = knowledge_clock(".local/knowledge")
     key = "period-report:" + _digest({**ownership, "cutoff": cutoff_time,
@@ -81,7 +102,7 @@ def submit_report(database, *, cutoff_time, timezone_name, period, context_id, r
             fact_preview = None
             if judgment_request is not None and judgment_request.allowed():
                 fact_preview = create_report(repo, analysis, period=period, progress=progress,
-                    display_count=display_count, report_date=report_date, report_month=report_month,
+                    display_count=display_count, report_date=report_date, report_month=report_month, week_start=week_start,
                     request_id=key + ":facts", **ownership)
                 fact_preview["job_fact_elapsed_seconds"] = perf_counter() - started
                 with _LOCK:
@@ -91,7 +112,7 @@ def submit_report(database, *, cutoff_time, timezone_name, period, context_id, r
                         _FACT_PREVIEWS.popitem(last=False)
                 progress("事实版已保存，正在生成综合解释")
             result = create_report(repo, analysis, period=period, progress=progress, display_count=display_count,
-                                   report_date=report_date, report_month=report_month, request_id=key,
+                                   report_date=report_date, report_month=report_month, week_start=week_start, request_id=key,
                                    preceding_fact_report_id=fact_preview["report_id"] if fact_preview else None, **ownership, **options)
             if fact_preview is not None:
                 result["fact_preview_report_id"] = fact_preview["report_id"]

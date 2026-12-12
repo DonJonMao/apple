@@ -282,7 +282,13 @@ def _catalog_version(svc):
 
 def advice_body_reading(advice):
     """Small display projection of signed body facts; never query newer records."""
+    from healthzip.training.state_scope import scope_labels
+
     metrics = (advice.get("body") or {}).get("metrics") or {}
+    local = {(row["metric"], ref): row for action in advice.get("actions", [advice])
+             for row in (action.get("local_applicability") or {}).get("observations", ())
+             for ref in row["record_refs"]}
+    labels = scope_labels()
     cards = []
     for mid, title in (("STATE-SLEEP-24H", "向前 24 小时已观察睡眠"),
             ("STATE-RHR", "日静息心率"), ("STATE-SDNN", "心率变异性 SDNN"),
@@ -304,8 +310,28 @@ def advice_body_reading(advice):
                         "description": " / ".join(str(p) if p is not None else "未知" for p in point["protocol"])})
         elif value:
             for point in value.get("observations", []):
+                answer = local.get((mid, point.get("id")), {})
+                details = [answer.get("response_label")]
+                if mid == "STATE-FATIGUE":
+                    details.append("总体疲劳")
+                elif answer.get("scope_kind") == "unresolved":
+                    details.extend(["部位待确认", point.get("muscle"), point.get("side")])
+                else:
+                    region = answer.get("muscle") or point.get("muscle")
+                    side = answer.get("side") or point.get("side")
+                    details.extend([labels.get(region, region),
+                                    {"left": "左侧", "right": "右侧", "both": "双侧"}.get(side, side)])
+                if mid != "STATE-FATIGUE":
+                    details.append(point.get("location"))
+                if mid == "STATE-PAIN":
+                    details.append(point.get("movement_impact"))
+                details.extend([point.get("scale_version"), point.get("id")])
+                if revision := answer.get("source_revision_id"):
+                    details.append(f"来源修订 {revision}")
+                if arrived := point.get("available_at"):
+                    details.append(f"记录到达 {arrived}")
                 observations.append({"value": point["value"], "at": point.get("observed_at"),
-                    "description": " · ".join(str(point[k]) for k in ("scale_version", "muscle", "side") if point.get(k))})
+                    "description": " · ".join(str(x) for x in details if x)})
         cards.append({"metric_id": mid, "title": title, "unit": metric.get("unit"),
             "observations": observations, "valid_n": metric.get("valid_n"),
             "total_n": metric.get("total_n"), "window": metric.get("window"),
@@ -378,8 +404,24 @@ def _review_registry_labels():
     }
 
 
+def _review_observations(entries):
+    """Keep each actual comparison once, even when several targets share its groups."""
+    rows = [a for entry in entries for a in entry.get("observation_actions", ())]
+    sections = {"followup": [], "direct": []}
+    seen = set()
+    for row in sorted(rows, key=lambda item: not item.get("prior_source_id")):
+        records = tuple((p["id"], p["revision"]) for p in row["records"])
+        key = (row["exercise_id"], row["plan_status"], records or row["id"])
+        if key in seen:
+            continue
+        seen.add(key)
+        sections["followup" if row["prior_source_id"] else "direct"].append(row)
+    return sections
+
+
 def _session_review_reading(repo, session, state):
     """Project the persisted review without evaluating or issuing advice."""
+    from healthzip.ai.muscle_judgment import existing_candidates
     from healthzip.training.session_review import load_review, review_reading_status, review_state
     from healthzip.workflows.muscle_judgment_reading import state_reading, workbench_reading
 
@@ -392,6 +434,7 @@ def _session_review_reading(repo, session, state):
         if not value:
             return None
         permission = review_reading_status(value)
+        active = permission == "permitted" and saved["status"] == "ready" and value is review
         actions = []
         for action in value.get("actions", []):
             history = action.get("history") or {}
@@ -402,13 +445,31 @@ def _session_review_reading(repo, session, state):
                 action["state_reading"] = state_reading(check)
             if permission != "permitted":
                 action.update(groups=[], daily_decisions={}, rule_authority={}, comparison_trajectories=[])
+            # Only project selectors that the service recognizes. The actual
+            # write validates the entire snapshot again in its transaction.
+            action["option_selectors"] = existing_candidates([action]) if (
+                active and check and check.get("candidate_permitted") is True
+                and check.get("instance_id") == action["instance_id"]) else []
             actions.append(action)
         coverage = value.get("muscle_coverage") if permission == "permitted" else None
-        judgment = workbench_reading(value.get("muscle_judgments"), value.get("knowledge_root", ".local/knowledge"),
-            active=permission == "permitted" and saved["status"] == "ready" and value is review)
+        extra = None
+        if active and state.get("session_explanation"):
+            from healthzip.training.session_review import live_explanation
+
+            extra = live_explanation(value, state["session_explanation"])
+        root = value.get("knowledge_root", ".local/knowledge")
+        judgment = workbench_reading(value.get("muscle_judgments"), root, active=active and not extra)
+        # Use only the issued local version as the source for today's observation tasks.
+        # An optional explanation cannot replace those tasks or create a new candidate.
+        observations = _review_observations(judgment)
+        if extra:
+            judgment = workbench_reading(extra, root, active=False)
         projected = {key: field for key, field in value.items() if key != "muscle_judgments"}
+        if permission != "permitted":
+            projected.pop("today_reading", None)
         return {**projected, "actions": actions, "body_reading": _session_body_reading(value),
-                "muscle_judgment_reading": judgment,
+                "muscle_judgment_reading": judgment, "observations": observations,
+                "explanation_attached": bool(extra),
                 "muscle_coverage": coverage,
                 "target_performance": value.get("target_performance") if permission == "permitted" else None,
                 "reading_permission": permission,
@@ -594,33 +655,13 @@ def _save_set(svc, payload, event_id):
 
 
 def _apply_session_review_option(svc, payload, state, event_id):
-    """Resolve the option under the same write transaction as its plan edit."""
-    from healthzip.training.session_review import review_reading_status, review_state
-
-    view = review_state(svc.repo, payload["session_id"], context_id=state.get("context_id"))
-    review = view.get("review") or {}
-    if (view.get("status") != "ready" or review.get("review_id") != payload.get("review_id")
-            or view.get("plan_revision") != payload.get("plan_revision") or review_reading_status(review) != "permitted"):
-        raise TrainingError("训练已开始或回顾已更新，请重新核对本次计划")
-    group_index, option_index = payload.get("group_index"), payload.get("option_index")
-    if any(type(index) is not int or index < 0 for index in (group_index, option_index)):
-        raise TrainingError("可选安排身份无效")
-    action = next((item for item in review.get("actions", []) if item["instance_id"] == payload["instance_id"]), None)
-    groups = action.get("groups", []) if action else []
-    group = groups[group_index] if group_index < len(groups) else {}
-    options = group.get("options", [])
-    choice = options[option_index] if option_index < len(options) else {}
-    identity = group.get("set_uuid")
-    if (not identity or choice.get("load") is None or choice.get("reps") is None
-            or choice.get("load_unit") is None or (choice.get("basis") or {}).get("target_set_uuid") != identity):
-        raise TrainingError("该安排没有可写入的授权数值")
-    row = svc.get_set(identity)
-    if (row.get("deleted_at") or row.get("started_at") or row.get("ended_at") or row.get("set_type") != "work"
-            or row.get("completion_state") != "draft" or row["session_exercise_id"] != action["instance_id"]):
-        raise TrainingError("这组已开始或不可编辑")
-    plan = {**(row.get("planned") or {}), "load_value": choice["load"], "load_unit": choice["load_unit"],
-            "reps_min": choice["reps"], "reps_max": choice["reps"], "rir": choice.get("rir")}
-    return svc.update_set_target(identity, plan, base_revision=_revision(payload), event_id=event_id)
+    """Bind the active browser session; the write service rechecks the signed option."""
+    current = state.get("session_id")
+    if not current or svc._session(current)["id"] != svc._session(payload["session_id"])["id"]:
+        raise TrainingError("当前训练已切换，请回到对应训练核对本组")
+    _revision(payload)
+    return svc.apply_session_review_option(payload, current_session_id=current,
+                                            context_id=state.get("context_id"), event_id=event_id)
 
 
 def _dispatch(svc, action, p, state, event_id):

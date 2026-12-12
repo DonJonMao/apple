@@ -246,7 +246,7 @@ def _strength_summary(rows, output, start, cutoff, zone):
         {**common, "label": "有完成组的动作实例", "value": len(exercises), "unit": "个"},
         {**common, "label": "已完成训练", "value": len(completed_sessions), "unit": "次",
          "limitations": ["整场状态已结束且本期至少有一组实际完成；空会话与进行中训练不计为完成训练。"]},
-        {**common, "label": "有效工作组", "value": len(work_sets), "unit": "组",
+        {**common, "label": "已记录工作组", "value": len(work_sets), "unit": "组",
          "limitations": ["仅已完成、明确标为工作组的实际记录；未知组类型不猜测为工作组。"]}])
     output["conclusions"].append(f"力量训练：{len(dates)} 个日期记录了 {len(valid)} 个完成组，涉及 {len(sessions)} 场训练、{len(exercises)} 个动作实例；草稿、跳过与删除记录未计入。")
 

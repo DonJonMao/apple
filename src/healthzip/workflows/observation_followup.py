@@ -132,7 +132,7 @@ def _session_candidates(repo, cases, *, user_id="local"):
     from healthzip.training.session_review import _ISSUE, _KIND
 
     cutoff = max((case["scope"]["cutoff_time"] for case in cases), key=instant)
-    cursor = repo.conn.execute("""SELECT event.event_id,event.recorded_at,member.key AS member_index,
+    cursor = repo.conn.execute("""SELECT event.event_id,event.entity_id,event.recorded_at,member.key AS member_index,
         json_extract(member.value,'$.target_id') AS target_id,
         json_extract(member.value,'$.scope') AS scope,json_extract(member.value,'$.outcomes') AS outcomes,
         json_extract(member.value,'$.attribution') AS attribution,
@@ -152,7 +152,8 @@ def _session_candidates(repo, cases, *, user_id="local"):
                      "outcomes": json.loads(row["outcomes"] or "[]"),
                      "attribution": json.loads(row["attribution"] or "{}")}
             yield row["event_id"], {**observation_entry_index(entry, action_count=row["action_count"]),
-                                     "available_at": row["recorded_at"], "member_index": row["member_index"]}
+                                     "session_uuid": row["entity_id"], "available_at": row["recorded_at"],
+                                     "member_index": row["member_index"]}
 
 
 def _read_selected(repo, kind, identity, index, *, user_id="local"):
@@ -239,6 +240,10 @@ def bind_observation_followups(repo, cases, *, selection=None, context_id=None, 
     def consider(kind, candidates):
         for identity, index in candidates:
             for number, case in by_target.get(index.get("target_id"), ()):
+                # A refresh, state edit or plan change is another reading of
+                # this session. It cannot itself supply a training baseline.
+                if kind == "pretraining" and index.get("session_uuid") == case.get("_session_uuid"):
+                    continue
                 # Selecting an older report month later must not displace an
                 # observation with a more recent business/evidence horizon.
                 # For the same horizon, later-visible revisions remain useful.
@@ -258,12 +263,12 @@ def bind_observation_followups(repo, cases, *, selection=None, context_id=None, 
         current = {a["condition_key"]: a for a in case.get("observation_actions", ())}
         facts = {f["condition_key"]: f for f in case.get("descriptive_facts", ())}
         old = {f["condition_key"]: f for f in previous.get("descriptive_facts", ())}
-        known = {p["id"] for f in old.values() for p in f["points"]}
+        known = {p["id"]: p for f in old.values() for p in f["points"]}
         for original in previous["observation_actions"]:
             key = original["condition_key"]
             action = deepcopy(current.get(key) or original)
             for field in ("followup", "baseline_revision_change", "followup_condition_changes",
-                          "latest_actual", "new_actuals", "baseline_issue", "prior_observation", "restart"):
+                          "latest_actual", "new_actuals", "baseline_issue", "prior_observation", "restart", "interrupted"):
                 action.pop(field, None)
             bind_action_plan(action, case.get("plan") or [])
             action["prior_observation"] = {"source_id": identity, "cutoff_time": index["cutoff_time"],
@@ -297,8 +302,24 @@ def _update_action(action, previous, fact, known, case, index):
     if anchor and anchor["revision"] != baseline["revision"]:
         action["baseline_revision_change"] = {"previous": baseline, "current": _point_ref(anchor)}
     origin = (old or baseline).get("occurred_at")
-    new = [p for p in points if p["id"] not in known and origin and instant(p["occurred_at"]) > instant(origin)]
-    ambiguous = ambiguity(points)
+    # Check chronology before selecting a load, equipment or protocol. A
+    # second side or a different set position is an independent task.
+    side = (action.get("comparison_condition") or {}).get("side")
+    # Older facts bind the set position in the signed condition key and
+    # action only. A different key must supply its own explicit position.
+    def same_position(other):
+        position = other.get("set_position")
+        if position is None and other["condition_key"] == action["condition_key"]:
+            position = action["set_position"]
+        return position is not None and position == action["set_position"]
+
+    peers = sorted((p for other in case.get("descriptive_facts", ())
+                    if other["exercise_id"] == action["exercise_id"] and same_position(other)
+                    for p in other["points"] if (p.get("condition") or {}).get("side") == side),
+                   key=lambda p: instant(p["occurred_at"]))
+    later = [p for p in peers if origin and instant(p["occurred_at"]) > instant(origin)]
+    new = [p for p in later if p["id"] not in known]
+    ambiguous = ambiguity(peers)
     if new:
         action["new_actuals"] = [_point_ref(p) for p in new]
         if ambiguous.get(new[-1]["id"]) != "ambiguous_time":
@@ -324,15 +345,24 @@ def _update_action(action, previous, fact, known, case, index):
     # A correction can replace the measurement only after eligibility checks.
     action["baseline"] = action.get("baseline_revision_change", {}).get("current", baseline)
     if not new:
-        different = any(
-            p["id"] not in known and instant(p["occurred_at"]) > instant(anchor["occurred_at"])
-            for other in case.get("descriptive_facts", ())
-            if other["condition_key"] != action["condition_key"]
-            and other["exercise_id"] == action["exercise_id"] and other.get("set_position") == action["set_position"]
-            for p in other["points"]
-        )
-        action["status"] = "incompatible_conditions" if different else "awaiting_observation"
+        action["status"] = "awaiting_observation"
         return
+    intervening = [p for p in later if not _same_fields(anchor, p, _IDENTITY)]
+    if intervening:
+        action["status"] = "incompatible_conditions"
+        last = later[-1]
+        if not _same_fields(anchor, last, _IDENTITY):
+            return
+        action["interrupted"] = True
+        # An already signed separate condition can retain the references
+        # for the original question. It never establishes an adjacent pair.
+        trace = (*_IDENTITY, *_EXECUTION, "session_id", "session_exercise_id", "occurred_at", "revision", "value")
+        if (last["id"] in known or any(p["id"] not in known or not _same_fields(known[p["id"]], p, trace)
+                or _record_status(p, ambiguous) == "ineligible" or _record_status(known[p["id"]], ambiguous) == "ineligible"
+                for p in intervening)):
+            if _record_status(last, ambiguous) == "eligible":
+                action["restart"] = _point_ref(last)
+            return
     statuses = [_record_status(p, ambiguous) for p in new]
     if "ineligible" in statuses or any(not _same_fields(anchor, point, _IDENTITY) for point in new):
         action["status"] = "new_record_ineligible"
@@ -344,6 +374,10 @@ def _update_action(action, previous, fact, known, case, index):
               "points": action.pop("new_actuals"), "from_ref": _point_ref(anchor),
               "late_arrivals": [p["id"] for p in new if instant(p["occurred_at"]) < instant(index["observed_end"])]}
     action["followup"] = result
+    if intervening:
+        result["intervening_actuals"] = [_point_ref(p) for p in intervening]
+        action.update(status="descriptive_difference", baseline=_point_ref(last))
+        return
     if changes:
         action.update(status="observed_under_changed_conditions", followup_condition_changes=changes)
         return
@@ -358,7 +392,7 @@ def _update_action(action, previous, fact, known, case, index):
         if higher:
             result["prior_higher_record"] = higher
     # Limit any interpretation of a reversal to a currently valid predecessor.
-    prior_points = [p for p in points if instant(p["occurred_at"]) < instant(anchor["occurred_at"])]
+    prior_points = [p for p in peers if instant(p["occurred_at"]) < instant(anchor["occurred_at"])]
     if prior_points:
         before = prior_points[-1]
         if (_record_status(before, ambiguous) == "eligible"
@@ -401,12 +435,17 @@ def followup_reading(action):
         return text + "下次先核对原组与执行条件。"
     followup = action.get("followup")
     if not followup:
+        if action.get("interrupted"):
+            return prefix + "中途更换过条件，不跨段判升降。回到原条件后另行观察。"
         return prefix + ("新条件另记，原条件仍待观察。" if status == "incompatible_conditions" else
                          "还没有新记录，仍待观察。")
     points = followup["points"]
     values = [followup["before"], *(p["value"] for p in points)]
     if followup["late_arrivals"]:
         prefix += "含事后补录，按实际训练时间核对。"
+    if followup.get("intervening_actuals"):
+        return (prefix + f"上次同条件 {followup['from_date']} 记录 {values[0]:g} {unit}，"
+                f"这次 {followup['to_date']} 记录 {values[-1]:g} {unit}。中途更换过条件，不跨段判升降。")
     text = prefix + f"{followup['from_date']} 至 {followup['to_date']}，" + "→".join(f"{v:g}" for v in values) + f" {unit}。"
     if status == "observed_under_changed_conditions":
         changed = action["followup_condition_changes"]

@@ -83,7 +83,8 @@ def report_history_page(repo, *, query="", date_from=None, date_to=None, timezon
     scope = "CASE WHEN json_valid(payload_json) THEN json_extract(payload_json,'$.report_date') END"
     month_scope = "CASE WHEN json_valid(payload_json) THEN json_extract(payload_json,'$.report_month') END"
     period_field = "CASE WHEN json_valid(payload_json) THEN json_extract(payload_json,'$.period') END"
-    day = f"COALESCE({scope},{month_scope} || '-01',report_local_day(created_at))"
+    week = "CASE WHEN json_valid(payload_json) THEN json_extract(payload_json,'$.week_start') END"
+    day = f"COALESCE({scope},{week},{month_scope} || '-01',report_local_day(created_at))"
     repo.conn.create_function("report_local_day", 1, lambda value: _local_date(value, zone), deterministic=True)
     repo.conn.create_function("report_text_fold", 1, lambda value: (value or "").casefold(), deterministic=True)
     filters, parameters = ["user_id=?"], [user_id]
@@ -300,7 +301,7 @@ def build_trajectory_directory(multi, save=None, *, daily_activities=(), judgmen
     zone = ZoneInfo((multi.get("window") or {}).get("timezone") or "Asia/Shanghai")
     cited = defaultdict(dict)
     if save:
-        for point in judgment_records:
+        for point in (*judgment_records, *(multi.get("observation_summary") or {}).get("records", ())):
             if point.get("record_kind") != "body" and point.get("series_id") and point.get("id") and point.get("revision"):
                 cited[point["series_id"]][str(point["id"])] = point
     entries = []
@@ -581,6 +582,8 @@ def _observation_links(summary):
             observations.append({**location, "record_ref": ref})
             labels[point["series_id"]] = point.get("display_exercise") or point["exercise"]
         if observations:
+            if summary.get("period") == "week" and evidence["role"] == "body":
+                observations.reverse()
             yield {"statement": evidence["text"], "observation_role": evidence["role"],
                    "series_ids": list(labels), "series_labels": labels, "observations": observations}
 

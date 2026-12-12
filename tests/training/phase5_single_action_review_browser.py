@@ -12,7 +12,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from zoneinfo import ZoneInfo
 
-from phase3_session_review_browser import open_plan
+from phase3_session_review_browser import open_plan, open_review_details
 from playwright.sync_api import expect, sync_playwright
 from strength_workbench_browser_check import BrowserCheck, isolated_app
 
@@ -72,6 +72,7 @@ def verify(check, template_id, history, *, baseline):
     summary = check.testid("session-review")
     review_id = summary.get_attribute("data-review-id")
     expect(summary.get_by_text("训练前回顾", exact=True)).to_be_visible()
+    open_review_details(check)
     summary.get_by_text("本场训练目标", exact=True).click()
     expect(summary.get_by_text("目标肌群 · 胸大肌（模板）", exact=True)).to_be_visible()
     expect(check.testid("review-muscle-coverage")).to_contain_text("肌群映射尚未审核")

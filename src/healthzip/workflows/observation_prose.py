@@ -274,3 +274,55 @@ def brief_reading(targets, actions, overall, facts, training):
         elif focus != "conditions":
             action = "先确认下一次安排，不直接沿用历史负荷。" + action
     return focus, {"finding": finding, "body": body, "action": action, "update": update, "safety": safety}
+
+
+def monthly_direction(f):
+    """One recorded trajectory, including the distinction between a turn and a level."""
+    s = f["in_period"]
+    if f["condition_split"]:
+        return "条件已变"
+    if f["order_note"]:
+        return "顺序已变"
+    if s["excluded_transitions"] or not s["recent"]:
+        return "待核对"
+    direction = s["recent_direction"]
+    if s["pattern"] == "recorded_equal":
+        return "持平"
+    if direction == "level":
+        return "近期持平"
+    if s["pattern"] == "fluctuating":
+        return "先升后回落" if direction == "fall" else "回升"
+    if len(s["transitions"]) == 1:
+        return "较上次减少" if direction == "fall" else "较上次增加"
+    if len(s["recent"]) == 1:
+        return "末次回落" if direction == "fall" else "末次增加"
+    return "下降" if direction == "fall" else "提高" if f["unit"] == "repetitions" else "记录值增加"
+
+
+def monthly_title(facts):
+    by_exercise = defaultdict(list)
+    for f in facts:
+        by_exercise[f["exercise_id"]].append(f)
+    counts = defaultdict(int)
+    for variants in by_exercise.values():
+        changes = {monthly_direction(f) for f in variants}
+        change = next(iter(changes)) if len(changes) == 1 else "组位分化"
+        counts[change] += 1
+    mixed = any(_direction(f) == "rise" and _direction(g) == "fall" and f["exercise_id"] != g["exercise_id"]
+                for f in facts for g in facts)
+    return ("动作分化，" if mixed else "") + "，".join(f"{n} 项{change}" for change, n in counts.items())
+
+
+def title_groups(targets, facts, *, period):
+    """Merge the visible labels only. All member IDs and attributions stay signed."""
+    groups = defaultdict(list)
+    for t in targets:
+        groups[frozenset(t["series_ids"])].append(t)
+    for group in groups.values():
+        first = group[0]
+        label = "、".join(t["label"] for t in group)
+        title = (first["conclusion"] if period == "week" else
+                 monthly_title([facts[sid] for sid in first["series_ids"]]))
+        for t in group:
+            t["headline"] = label + "｜" + title
+            t["shared_target_ids"] = [item["target_id"] for item in group]

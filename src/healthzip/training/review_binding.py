@@ -165,6 +165,11 @@ def dependency_reasons(svc, session, events, review, at):
     original_plan, actual_plan = _plan_source(before_events), _plan_source(after_events)
     authority = (review.get("dependencies") or {}).get("authority") or {}
     reasons = []
+    if "questionnaire_versions" in authority:
+        from .state_scope import visible_answer_versions
+
+        if visible_answer_versions(svc.repo, at.isoformat()) != authority["questionnaire_versions"]:
+            reasons.append("questionnaire_changed_before_boundary")
     if (plan_revision(starting) != review["plan_revision"] or plan_revision(ending) != review["plan_revision"]
             or original_plan != actual_plan or authority.get("plan_source") != original_plan):
         reasons.append("plan_revision_changed_before_boundary")

@@ -7,6 +7,7 @@ from __future__ import annotations
 
 from bisect import bisect_left, bisect_right
 from collections import defaultdict
+from datetime import date as calendar_date
 from datetime import timedelta
 from statistics import median
 from zoneinfo import ZoneInfo
@@ -27,7 +28,10 @@ from healthzip.training.service import TrainingService
 
 from .longitudinal import ordinary_review
 
-VERSION = "calendar-multi-period-1.4"
+VERSION = "calendar-multi-period-1.5"
+# A chart/request revision cannot rename a physical track. Historical model
+# packets use its stable ID to bind the same original groups and positions.
+SERIES_IDENTITY = "calendar-multi-period-1.4"
 
 
 def _shift(start, period, count):
@@ -37,7 +41,19 @@ def _shift(start, period, count):
     return start.replace(year=ordinal // 12, month=ordinal % 12 + 1, day=1)
 
 
-def calendar_windows(cutoff_time, timezone_name, period, display_count=None, *, report_month=None):
+def selected_monday(cutoff_time, timezone_name, week_start=None):
+    today = instant(cutoff_time).astimezone(ZoneInfo(timezone_name)).date()
+    if week_start is None:
+        return today - timedelta(days=today.weekday())
+    if not isinstance(week_start, str):
+        raise ValueError("week_start_requires_iso_monday")
+    monday = calendar_date.fromisoformat(week_start)
+    if monday.isoformat() != week_start or monday.weekday() or monday > today:
+        raise ValueError("week_start_requires_visible_monday")
+    return monday
+
+
+def calendar_windows(cutoff_time, timezone_name, period, display_count=None, *, report_month=None, week_start=None):
     """Include this calendar period and a fair elapsed-length prior window."""
     if period not in {"week", "month"}:
         raise ValueError("calendar_week_or_month_required")
@@ -48,7 +64,13 @@ def calendar_windows(cutoff_time, timezone_name, period, display_count=None, *, 
         raise ValueError("display_count_outside_calendar_range")
     cutoff = instant(cutoff_time).astimezone(ZoneInfo(timezone_name))
     start = cutoff.replace(hour=0, minute=0, second=0, microsecond=0)
-    start = start - timedelta(days=start.weekday()) if period == "week" else start.replace(day=1)
+    if period == "week":
+        monday = selected_monday(cutoff_time, timezone_name, week_start)
+        start = start.replace(year=monday.year, month=monday.month, day=monday.day, fold=0)
+    else:
+        if week_start is not None:
+            raise ValueError("week_start_only_for_week")
+        start = start.replace(day=1)
     if report_month is not None:
         from .calendar_facts import month_window
 
@@ -61,7 +83,7 @@ def calendar_windows(cutoff_time, timezone_name, period, display_count=None, *, 
     for offset in range(1 - count, 1):
         a, b = _shift(start, period, offset), _shift(start, period, offset + 1)
         observed_end = min(b, cutoff)
-        fair_end = min(b, a + elapsed)
+        fair_end = observed_end if offset == 0 else min(b, a + elapsed)
         windows.append({"start": a.isoformat(), "end": b.isoformat(),
             "observed_end": observed_end.isoformat(), "fair_end": fair_end.isoformat(),
             "timezone": timezone_name, "complete": b <= cutoff,
@@ -383,7 +405,7 @@ def strength_facts(rows, events, windows, cutoff_time, *, separate_protocols=Fal
                 summary += "本期只有 1 场可比训练，这个值只代表该场，不能概括整期水平。"
             if not eligible and mode == "repetitions":
                 summary = f"{label}保留 {len(points)} 条真实记录；器械、条件或同场组位未能唯一配对，不判断长期方向。"
-            output.append({"series_id": canonical_hash([VERSION, group["series_id"], load, unit]),
+            output.append({"series_id": canonical_hash([SERIES_IDENTITY, group["series_id"], load, unit]),
                 "title": label, "exercise": group["exercise"], "exercise_id": group["exercise_id"], "condition_key": group["condition_key"],
                 "position": group["position"], "set_type": group["set_type"], "load": load,
                 "load_basis": group["load_basis"], "unit": outcome_unit, "summary": summary,
@@ -452,7 +474,7 @@ def body_facts(rows, windows, cutoff_time, *, workouts=()):
                 summary += f"本期仅有 {current_days} 个完整记录日用于比较，不代表其余日期。"
             if spec["kind"] == "estimate":
                 summary = f"{spec['title']}保留实际发布/记录点及支持窗口；重复或重叠窗口不构成新增独立测量。" + _period_text(comparison, spec["unit"], kind=key)
-            output.append({"series_id": canonical_hash([VERSION, key, identity]), "metric": key,
+            output.append({"series_id": canonical_hash([SERIES_IDENTITY, key, identity]), "metric": key,
                 "title": spec["title"], "unit": spec["unit"], "source": identity[0],
                 "source_identity": list(identity), "kind": spec["kind"],
                 "measurement_condition": recorded_sleep_condition(original),
@@ -635,10 +657,10 @@ def common_context(strength, episodes, subjective, timezone_name, *, body=(), se
 
 
 def build_multi_period(repo, current, *, period, display_count=None, knowledge_root=None, with_calendar_facts=False,
-                       with_judgment_history=False, report_month=None):
+                       with_judgment_history=False, week_start=None, report_month=None):
     return _build_multi_period(repo, current, period=period, display_count=display_count,
         knowledge_root=knowledge_root, with_calendar_facts=with_calendar_facts,
-        with_judgment_history=with_judgment_history, report_month=report_month)
+        with_judgment_history=with_judgment_history, report_month=report_month, week_start=week_start)
 
 
 def _build_multi_period_for_freeze(repo, current, *, _freeze_owner, **kwargs):
@@ -647,12 +669,24 @@ def _build_multi_period_for_freeze(repo, current, *, _freeze_owner, **kwargs):
 
 
 def _build_multi_period(repo, current, *, period, display_count=None, knowledge_root=None, with_calendar_facts=False,
-                        with_judgment_history=False, report_month=None, _freeze_owner=None):
+                        with_judgment_history=False, week_start=None, report_month=None, _freeze_owner=None):
     windows = calendar_windows(current["cutoff_time"], current["timezone"], period, display_count,
-                               report_month=report_month)
+                               report_month=report_month, week_start=week_start)
     start, end, cutoff = instant(windows[0]["start"]), instant(windows[-1]["observed_end"]), current["cutoff_time"]
     observed_end = windows[-1]["observed_end"]
     history_start = min(start, end - timedelta(days=42)) if with_judgment_history else start
+    if period == "week" and with_judgment_history:
+        # Calendar chart length is not a search limit for the last visit.
+        # Nominate using event metadata, then replay all visible revisions as
+        # usual. Do not infer the prior visit from today's mutable set table.
+        earliest = repo.one("""SELECT COALESCE(json_extract(after_json,'$.ended_at'),
+            json_extract(after_json,'$.started_at')) AS at FROM training_event
+            WHERE user_id='local' AND entity_type='set' AND status='applied'
+            AND julianday(recorded_at)<=julianday(?) AND julianday(at) IS NOT NULL
+            ORDER BY julianday(at) LIMIT 1""", (cutoff,))
+        if earliest:
+            history_start = min(history_start, instant(earliest[0]).astimezone(
+                ZoneInfo(current["timezone"])).replace(hour=0, minute=0, second=0, microsecond=0))
     sources = current.get("source_filter") or current.get("selection_context", {}).get("source_filter") or ()
     rows = []
     for table in ("health_sample", "body_measurement"):
@@ -688,6 +722,9 @@ def _build_multi_period(repo, current, *, period, display_count=None, knowledge_
         fair_sessions = [s for s in completed if instant(s["ended_at"]) < fair]
         bounds["training"] = {"started_sessions": len(active), "completed_sessions": len(completed),
             "completed_work_sets": sum(r.get("set_type") == "work" for r in actuals),
+            "work_sessions": len({r["session_id"] for r in actuals if r.get("set_type") == "work"}),
+            "work_dates": sorted({instant(r["ended_at"]).astimezone(ZoneInfo(current["timezone"])).date().isoformat()
+                                  for r in actuals if r.get("set_type") == "work"}),
             "actual_training_dates": sorted({instant(r["ended_at"]).astimezone(ZoneInfo(current["timezone"])).date().isoformat() for r in actuals}),
             "fair_completed_sessions": len(fair_sessions), "fair_completed_work_sets": sum(r.get("set_type") == "work" for r in fair_actuals),
             "completed_sessions_per_observable_day": len(completed) / bounds["observable_days"] if bounds["observable_days"] else None,
@@ -799,6 +836,18 @@ def _build_multi_period(repo, current, *, period, display_count=None, knowledge_
 
         extended = extended_judgment_bindings(service, history, events, window_start=history_start.isoformat(),
             window_end=start.isoformat(), cutoff_time=cutoff, timezone_name=current["timezone"], knowledge_root=knowledge_root)
-        payload["judgment_history"] = {"strength": earlier_strength, "sleep_strength": earlier_sleep,
-                                       "extended_bindings": extended}
+        extra = {"strength": earlier_strength, "sleep_strength": earlier_sleep,
+                 "start": history_start.isoformat(), "extended_bindings": extended}
+        if period == "week":
+            # Preserve pre-session observations for visits preceding the
+            # display window. Keep them out of the displayed calendar counts.
+            earlier_rows = _rows(repo, "health_sample", ("resting_heart_rate_bpm", "hrv_sdnn_ms"),
+                                 history_start, start, cutoff, sources, include_revision_ids=True)
+            extended_body, _, _ = body_facts(earlier_rows, [evidence_window], cutoff)
+            extra["body_source_revisions"] = {**payload["body_source_revisions"], **{
+                str(row["id"]): row["source_revision_id"] for row in earlier_rows if row.get("source_revision_id")}}
+            extra["body"] = [*extended_body, *body]
+            extra["context"] = common_context(earlier_strength, episodes, subjective, current["timezone"],
+                                              body=extra["body"], sessions=sessions)
+        payload["judgment_history"] = extra
     return payload

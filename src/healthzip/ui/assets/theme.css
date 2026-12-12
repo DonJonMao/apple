@@ -92,6 +92,7 @@ button:focus-visible,input:focus-visible,summary:focus-visible {outline:2px soli
 
 /* Signed month reader. Flow is natural even when text is enlarged. */
 .hz-month {max-width:60rem;overflow-wrap:anywhere;}
+.hz-month [data-hz-brief="finding"] {white-space:pre-line;}
 .hz-month .hz-month-meta {font-size:1rem;color:var(--hz-accent);font-weight:600;}
 [data-testid="stMain"] .hz-month h2 {padding:0;margin:.65rem 0;font-size:1.25rem;line-height:1.55;letter-spacing:0;}
 [data-testid="stMain"] .hz-month h3 {padding:0;margin:0 0 .35rem;color:var(--hz-accent);font-size:1.125rem;}

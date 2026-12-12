@@ -1,0 +1,139 @@
+"""Independent elapsed-week, within-week and nearest-actual comparisons."""
+from collections import defaultdict
+from statistics import median
+
+from healthzip.science.contracts import instant
+from healthzip.science.semantics import flatten_record
+
+from .report_observations import ambiguity, body_observations, segment
+
+
+def bind_neighbors(rows, inventory, *, end=None):
+    """Find *actual* predecessors before selecting a load, device or attribution.
+
+    A missing or disputed instance is a barrier, including an aborted intermediate
+    attempt absent from the comparable series. Never step over a removed target.
+    """
+    tracks = defaultdict(list)
+    for row in rows.values():
+        tracks[row["exercise_id"], row["set_position"]].append(row)
+    for raw in inventory:
+        if str(raw.get("set_uuid")) in rows or raw.get("set_type") != "work":
+            continue
+        when = raw.get("ended_at") or raw.get("started_at")
+        if not when or (end and instant(when) >= instant(end)) or raw.get("completion_state") in {"skipped", "deleted"}:
+            continue
+        row = flatten_record(raw)
+        task = (row.get("exercise_id"), row.get("set_position"))
+        if task in tracks:
+            tracks[task].append({"id": str(raw["set_uuid"]), "session_id": raw["session_id"],
+                                 "occurred_at": when, "absent": True})
+    for track in tracks.values():
+        track.sort(key=lambda p: instant(p["occurred_at"]))
+        ambiguous = ambiguity(track)
+        previous = None
+        for point in track:
+            if not point.get("absent"):
+                if point["id"] in ambiguous:
+                    point["comparison_eligible"] = False
+                    point["limitations"] = sorted(set(point["limitations"]) | {ambiguous[point["id"]]})
+                point["previous_actual_ref"] = previous and previous["id"]
+                point["previous_actual_time"] = previous and previous["occurred_at"]
+                if previous and previous["id"] in ambiguous:
+                    point["previous_uncertain"] = True
+            previous = point
+
+
+def _barrier(before, after):
+    if after.get("previous_uncertain") or before is None or after["previous_actual_ref"] != before["id"]:
+        return "interrupted"
+    if before["series_id"] != after["series_id"] or any(
+            before.get(k) != after.get(k) for k in ("condition", "load", "load_unit", "load_basis", "unit", "mode")):
+        return "conditions"
+    if not all(p.get("comparison_eligible") and p.get("revision") and p.get("session_exercise_id")
+               and p.get("set_position") and p.get("value") is not None for p in (before, after)):
+        return "eligibility"
+    if before["exercise_position"] != after["exercise_position"]:
+        return "order"
+    if before["prior_completed_work_sets"] != after["prior_completed_work_sets"]:
+        return "prior_work"
+    return None
+
+
+def _level(points, start, end):
+    rows = [p for p in points if instant(start) <= instant(p["occurred_at"]) < instant(end)]
+    eligible = [p for p in rows if p["comparison_eligible"] and p["value"] is not None and p.get("revision")]
+    return {"start": start, "end": end, "sessions": len({p["session_id"] for p in eligible}),
+            "observed_sessions": len({p["session_id"] for p in rows}),
+            "median": median(p["value"] for p in eligible) if eligible else None,
+            "refs": [p["id"] for p in eligible]}
+
+
+def add_week_comparisons(facts, rows, scope):
+    by_id = {p["id"]: p for p in rows}
+    window = scope["previous_progress"]
+    for fact in facts:
+        current = [p for p in fact["points"] if p["phase"] == "in_period"]
+        if not current:
+            continue
+        points = fact["points"]
+        last = current[-1]
+        # Only the latest observed variant can claim an action's last comparison.
+        # The previous variant still has its own week segment and originals.
+        end = instant(last["occurred_at"])
+        latest = not any(p["exercise_id"] == last["exercise_id"] and p["set_position"] == last["set_position"]
+                         and instant(p["occurred_at"]) > end for p in rows)
+        past = _level(points, window["start"], window["end"])
+        now = _level(points, scope["period_start"], scope["observed_end"])
+        chain = [last]
+        barrier, stopped = None, None
+        while chain[-1].get("previous_actual_ref"):
+            p = by_id.get(chain[-1]["previous_actual_ref"])
+            barrier = _barrier(p, chain[-1])
+            if barrier:
+                stopped = p
+                break
+            chain.append(p)
+        chain.reverse()
+        run = segment(chain)
+        pair = run["transitions"][-1] if run["transitions"] else None
+        recent = chain[-2:] if pair else []
+        if recent:
+            pair.update(from_revision=recent[0]["revision"], to_revision=recent[1]["revision"],
+                        from_time=recent[0]["occurred_at"], to_time=recent[1]["occurred_at"],
+                        within_week=recent[0]["phase"] == "in_period")
+        changed = barrier in {"order", "prior_work", "conditions"}
+        # An old change outside either comparison is not today's question.
+        relevant = bool(barrier and (not pair or (stopped and instant(chain[0]["occurred_at"]) >= instant(window["start"]))))
+        connected = {p["id"] for p in chain}
+        usable_levels = all(x["median"] is not None and x["observed_sessions"] == x["sessions"]
+                            for x in (past, now)) and all(ref in connected
+                                                         for ref in past["refs"] + now["refs"])
+        # The last two in-period observations already have a signed body
+        # comparison. Reuse just that pair, never borrow an earlier exposure.
+        if pair and pair["within_week"]:
+            def endpoints(item):
+                fields = ("pairs", "support", "counterexamples", "missing")
+                return {**item, **{field: [p for p in item[field] if p["from_ref"] == pair["from_ref"]
+                                          and p["to_ref"] == pair["to_ref"]] for field in fields}}
+
+            body = {"sleep": endpoints(fact["body"]["sleep"]),
+                    "physiology": [endpoints(p) for p in fact["body"]["physiology"]]}
+            for item in (body["sleep"], *body["physiology"]):
+                item["status"] = ("missing_or_unpaired" if not item["pairs"] else
+                                  "cochange_observed" if item["support"] else
+                                  "not_supported_by_pairs" if item["counterexamples"] else "observed_pairs")
+        else:
+            body = body_observations(recent)
+        fact["week"] = {
+            "latest_variant": latest, "pair": pair,
+            "connected_refs": [p["id"] for p in chain],
+            "direction": run["recent_direction"], "recent": run["recent"],
+            "barrier": barrier if relevant else None,
+            "stopped_ref": stopped["id"] if stopped and relevant else None,
+            "current": now, "previous_progress": past,
+            "delta": now["median"] - past["median"] if usable_levels else None,
+            "body": body,
+        }
+        if changed and relevant and barrier in {"order", "prior_work"}:
+            fact["order_changed"] = True

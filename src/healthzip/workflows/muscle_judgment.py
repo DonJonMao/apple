@@ -155,6 +155,8 @@ def _prior_judgments(repo, cases, comparison_scope, *, legacy_scope=None, user_i
         entry = loads(row["entry"])
         target = entry["target_id"]
         case = by_target[target]
+        if row["kind"] == "pretraining" and row["session_uuid"] == case.get("_session_uuid"):
+            continue
         try:
             as_of = instant(case["scope"]["cutoff_time"])
             evidence_at = instant(entry["scope"]["cutoff_time"])

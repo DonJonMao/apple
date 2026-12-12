@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import sqlite3
+from dataclasses import dataclass, field
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -13,7 +14,7 @@ from .schema import EVENT_SESSION_SQL
 from .semantics import TrainingError, json_text, timestamp
 from .service import TrainingService
 
-VERSION = "session-pretraining-review-1.4.0"
+VERSION = "session-pretraining-review-1.5.0"
 _EVENT_ID_VERSION = "session-pretraining-review-1.0.0"
 ACTIVE = {"draft", "in_progress", "paused"}
 _KIND = "session_pretraining_review"
@@ -83,7 +84,7 @@ def judgment_previews_as_of(repo, cutoff_time, *, targets, user_id="local"):
     from healthzip.workflows.muscle_judgment import judgment_prior_projection
 
     return repo.conn.execute(
-        f"""SELECT e.event_id AS identity,e.recorded_at,'pretraining' AS kind,
+        f"""SELECT e.event_id AS identity,e.entity_id AS session_uuid,e.recorded_at,'pretraining' AS kind,
                    {judgment_prior_projection('j.value')} AS entry
             FROM training_event e CROSS JOIN json_each(e.result_json,'$.review.muscle_judgments') j
             WHERE e.user_id=? AND e.entity_type=? AND e.action=? AND e.status='applied'
@@ -330,6 +331,7 @@ def _dependency_state(svc, session, at, *, knowledge_root, context_id, window_da
     from .anatomy import AnatomyReview
     from .current import equipment_settings_signature, knowledge_signature
     from .ontology import resolve_review_goals
+    from .state_scope import visible_answer_versions
 
     versions = input_version(svc.repo, context_id, include_sleep_selection=True)
     try:
@@ -344,6 +346,7 @@ def _dependency_state(svc, session, at, *, knowledge_root, context_id, window_da
     # the new actual row already exists but its event is not yet visible here.
     events = svc.events_as_of(cutoff_time=at, _session_ids=[session["id"]], _share_report_readonly=True)
     authority = {"plan_source": _plan_source(events),
+                 "questionnaire_versions": visible_answer_versions(svc.repo, at),
                  "profile": versions.get("advice_profile_version"),
                  "catalog": versions.get("catalog_data_version"),
                  "review_actions": versions.get("review_action_version"),
@@ -368,6 +371,10 @@ def _fact_revisions(svc, session_id, versions, *, attribution=()):
 
 
 def _usable(review, revision, dependencies, context_id, knowledge_root, at):
+    if review.get("schema_version") != VERSION:
+        # An older signature is still readable and remains bound at first
+        # work, but it cannot authorize a current candidate after an upgrade.
+        return False
     # Same-day self-reports cannot be carried as an active state into the
     # next local day. Locked reviews remain readable at their signed time.
     if any((a.get("local_applicability") or {}).get("observations") for a in review.get("actions", ())):
@@ -514,7 +521,111 @@ def issue_review(repo, request, *, build=None, judgment_request=None):
         return _issue_review(repo, request, build, judgment_request)
 
 
-def _issue_review(repo, request, build, judgment_request):
+@dataclass(frozen=True)
+class _PendingExplanation:
+    """Process-local handoff only. The revocable grant never enters the ledger."""
+    session_id: int
+    request_event_id: str
+    review_id: str
+    snapshot: str
+    cases: str = field(repr=False)
+    runtime: object = field(repr=False)
+    knowledge_root: str
+    context_id: str | None
+
+
+@dataclass(frozen=True)
+class _Explanation:
+    review_id: str
+    snapshot: str
+    entries: str = field(repr=False)
+    grant: object = field(repr=False)
+
+
+def issue_live_review(repo, request, *, judgment_request=None):
+    """Commit one local review before any optional transport is scheduled.
+
+    The synchronous issue_review API remains available to batch callers.
+    The live workbench may add a read-only explanation to its own browser
+    session. No new request, candidate or review event is issued for it.
+    """
+    from healthzip.workflows.muscle_judgment import issuance_guard
+
+    deferred = []
+    with issuance_guard(repo, request["request_event_id"]):
+        result = _issue_review(repo, request, None, judgment_request, deferred=deferred)
+    signed = result.get("review")
+    if not deferred or result["status"] != "ready" or result.get("replayed") or not signed:
+        return result, None
+    cases, = deferred
+    if (not judgment_request.allowed() or judgment_request.identity() != signed.get("judgment_request")
+            or signed.get("explanation_input") != canonical_hash(cases)):
+        return result, None
+    pending = _PendingExplanation(signed["session_id"], request["request_event_id"], signed["review_id"], canonical_hash(signed),
+                                  json_text(cases), judgment_request, signed["knowledge_root"], signed.get("context_id"))
+    return result, pending
+
+
+def explain_live_review(repo, pending):
+    """Run on a separate connection. An expired grant or changed snapshot discards the result."""
+    from healthzip.workflows.muscle_judgment import run_muscle_judgments
+
+    runtime = pending.runtime
+    cases = json.loads(pending.cases)
+    fingerprints = {c["target_id"]: canonical_hash(c) for c in cases}
+
+    def current():
+        if not runtime.allowed():
+            return False
+        state = review_state(repo, pending.session_id, knowledge_root=pending.knowledge_root,
+                             context_id=pending.context_id)
+        signed = state.get("review")
+        if (state["status"] != "ready" or not signed or signed["review_id"] != pending.review_id
+                or runtime.identity() != signed.get("judgment_request")
+                or canonical_hash(signed) != pending.snapshot or review_reading_status(signed) != "permitted"):
+            return False
+        # A refresh may already be queued while the previous local facts are
+        # still readable. Its pending explanation no longer belongs to this request.
+        latest = repo.one(
+            "SELECT event_id FROM training_event WHERE user_id=? AND entity_type=? AND entity_id=? AND action=? "
+            "AND status='applied' AND json_extract(result_json,'$.request.status')='queued' ORDER BY rowid DESC LIMIT 1",
+            (signed["user_id"], _KIND, signed["session_uuid"], _REQUEST),
+        )
+        return latest is not None and latest[0] == pending.request_event_id
+
+    if not current():
+        return None
+    signed = load_review(repo, pending.session_id, pending.review_id)
+    if canonical_hash(cases) != signed.get("explanation_input"):
+        return None
+    entries = run_muscle_judgments(repo, cases, request=runtime, knowledge_root=pending.knowledge_root,
+        context_id=pending.context_id, still_current=current,
+        case_is_current=lambda case: fingerprints[case["target_id"]] == canonical_hash(case))
+    if not current() or any(fingerprints[case["target_id"]] != canonical_hash(case) for case in cases):
+        return None
+    # Even a successful explanation can only annotate the signed observations.
+    # Never return a model-selected numeric candidate to the live workbench.
+    original = {entry["target_id"]: entry for entry in signed["muscle_judgments"]}
+    if len(entries) != len(original):
+        return None
+    for entry in entries:
+        local = original.get(entry["target_id"])
+        if (not local or (entry.get("next_step") or {}).get("candidate")
+                or any(local.get(key) != entry.get(key) for key in (
+                    "evidence_digest", "scope", "observation_actions", "descriptive_facts"))):
+            return None
+    return _Explanation(pending.review_id, pending.snapshot, json_text(entries), runtime.grant)
+
+
+def live_explanation(signed, attachment):
+    """Only called for the live, readable review after review_state validation."""
+    if (isinstance(attachment, _Explanation) and signed["review_id"] == attachment.review_id
+            and canonical_hash(signed) == attachment.snapshot and attachment.grant()):
+        return json.loads(attachment.entries)
+    return None
+
+
+def _issue_review(repo, request, build, judgment_request, *, deferred=None):
     from healthzip.workflows.muscle_judgment import run_muscle_judgments, withhold_judgments
 
     svc = TrainingService(repo)
@@ -556,9 +667,20 @@ def _issue_review(repo, request, build, judgment_request):
                                             context_id=request["context_id"], window_days=request["window_days"])
                 return all(current[k] == request["dependencies"][k] for k in ("authority", "facts"))
 
-            facts["muscle_judgments"] = run_muscle_judgments(repo, cases, request=judgment_request,
+            postpone = deferred is not None and judgment_request is not None and judgment_request.allowed()
+            facts["muscle_judgments"] = run_muscle_judgments(repo, cases, request=None if postpone else judgment_request,
                 knowledge_root=request["knowledge_root"], still_current=still_current, context_id=request["context_id"],
                 user_id=svc.user_id)
+            if postpone:
+                # Preserve the exact locally bound task and observation
+                # references. This extra channel cannot select an option.
+                readonly = [{**case, "candidates": []} for case in cases]
+                facts["explanation_input"] = canonical_hash(readonly)
+                deferred.append(readonly)
+        if facts.get("target_performance"):
+            from .session_review_reading import today_reading
+
+            facts["today_reading"] = today_reading(facts, request["window_days"])
 
     def apply(_, __, generated_at):
         session = svc.get_session(session_id)

@@ -10,7 +10,7 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from phase3_session_review_browser import open_plan
+from phase3_session_review_browser import open_plan, open_review_details
 from playwright.sync_api import expect, sync_playwright
 from strength_workbench_browser_check import BrowserCheck, isolated_app
 
@@ -267,6 +267,7 @@ def verify_plan(check, data, order, *, baseline, save_clock=None):
     cards = check.frame.locator("article.exercise-card")
     assert cards.evaluate_all("nodes => nodes.map(n => n.getAttribute('data-testid'))") == [
         f"exercise-card-{action['instance_id']}" for action in review["actions"]]
+    open_review_details(check)
     target = verify_target(check, review, order, data, baseline=baseline)
     actions = {key: verify_card(check, action, key, data, baseline=baseline)
                for key, action in zip(order, review["actions"])}

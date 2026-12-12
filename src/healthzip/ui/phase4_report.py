@@ -873,7 +873,7 @@ def _trajectory_records(repo, report, state, key, series_id):
 def _audit(repo, report, key):
     from healthzip.ui.review_page import _audit_download
 
-    metadata = {name: report[name] for name in ("version", "report_id", "period", "report_month", "report_window",
+    metadata = {name: report[name] for name in ("version", "report_id", "period", "report_month", "week_start", "report_window",
                 "record_coverage", "cutoff_time", "created_at",
                 "analysis_run_id", "source_run_id", "content_signature", "input_revision", "knowledge_signature",
                 "current_claim_refs", "reading_evidence_bindings") if name in report}

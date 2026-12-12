@@ -330,3 +330,40 @@ small{font-size:12px}
 
 .set-context{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));width:100%;gap:8px}
 .set-context select{font-size:16px}
+
+/* A short, signed reading stays beside the day's actions. Audit trails expand in place. */
+.session-review,.advice-summary,.recent-set,.action-recent,.action-check,.card-body{overflow-wrap:anywhere}
+.session-review h2{color:var(--muted);font-weight:500}
+.today-reading h3,.action-recent strong{display:block;font-size:18px;margin-top:10px}
+.today-reading p,.advice-summary [data-testid="review-today"]{margin-top:7px;line-height:1.55}
+.today-reading [data-testid="review-action"]{font-weight:600}
+.today-reading [data-testid="review-followup"] strong{color:var(--muted);font-weight:500}
+.review-links{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 4px}
+.review-links button{padding:9px 11px;max-width:100%;overflow-wrap:anywhere}
+.review-links .quiet{color:var(--green)}
+.session-review > details > summary,.advice-summary + details > summary{min-height:44px;padding:10px 0;cursor:pointer}
+.session-review > details[open] > summary{color:var(--text)}
+.session-review > .quiet{color:var(--green);padding:10px 0}
+.session-review details summary{overflow-wrap:anywhere}
+.observation-section{margin:14px 0}
+.observation-section h3{margin:9px 0}
+.action-check{margin-bottom:10px;line-height:1.55}
+.action-recent{margin-bottom:12px}
+.action-recent p{margin-top:4px}
+.advice-summary h3{color:var(--muted);font-weight:500;font-size:15px}
+.recent-set{border:1px solid var(--line);border-radius:14px;padding:14px;margin:14px 0;background:var(--panel)}
+.recent-set p{margin-top:5px}
+.recent-set .helper{font-size:13px}
+.exercise-name{display:block;overflow:visible;overflow-wrap:anywhere}
+.session-review > .row small{font-size:13px}
+.topbar .session-name{white-space:normal;overflow-wrap:anywhere;text-align:left}
+@media(max-width:430px){
+  .session-review,.advice-summary{padding:14px}
+  .review-links button{flex:1 0 auto}
+  .session-review .row{gap:4px}
+  .review-columns section,.set-main label,.exercise-caption span{overflow-wrap:anywhere}
+}
+@media(min-width:630px){
+  .session-review > details:not([open]){display:inline-block;margin-right:22px}
+  .session-review > .quiet{vertical-align:baseline}
+}

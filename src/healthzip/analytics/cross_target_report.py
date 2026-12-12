@@ -59,7 +59,9 @@ def cross_target_review(cases):
         for fact in case.get("descriptive_facts") or ():
             latest = next((point["id"] for point in reversed(fact.get("points") or ())
                            if point.get("phase") == "in_period"), None)
-            body = fact.get("body") or {}
+            if not fact.get("week", {}).get("latest_variant", True):
+                continue
+            body = fact.get("week", {}).get("body") or fact.get("body") or {}
             observations = [("main_sleep_minutes", body.get("sleep") or {})]
             observations.extend((item["metric"], item) for item in body.get("physiology") or ()
                                 if item["metric"] == "resting_heart_rate_bpm")

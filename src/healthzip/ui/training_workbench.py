@@ -32,6 +32,9 @@ _ADVICE_EXECUTOR = ThreadPoolExecutor(max_workers=2, thread_name_prefix="strengt
 _ADVICE_SLOTS = BoundedSemaphore(4)
 _REVIEW_EXECUTOR = ThreadPoolExecutor(max_workers=2, thread_name_prefix="strength-session-review")
 _REVIEW_SLOTS = BoundedSemaphore(4)
+# Optional network work cannot occupy the local fact queue or block refresh.
+_EXPLANATION_EXECUTOR = ThreadPoolExecutor(max_workers=2, thread_name_prefix="strength-review-explanation")
+_EXPLANATION_SLOTS = BoundedSemaphore(4)
 
 
 def _advice_worker(database, command, context):
@@ -86,24 +89,47 @@ def _start_advice(repo, command, state):
     return {"id": command["id"], "action": "advice", "status": "saved", "data": {"queued": True}}
 
 
-def _review_worker(database, request, judgment_request=None):
-    from healthzip.training.session_review import issue_review
+def _explanation_worker(database, pending):
+    from healthzip.training.session_review import explain_live_review
 
     try:
         with closing(Repository(database)) as repo:
-            options = {"judgment_request": judgment_request} if judgment_request else {}
-            return issue_review(repo, request, **options)
+            return explain_live_review(repo, pending)
+    finally:
+        _EXPLANATION_SLOTS.release()
+
+
+def _review_worker(database, request, judgment_request=None):
+    from healthzip.training.session_review import issue_live_review, issue_review
+
+    try:
+        with closing(Repository(database)) as repo:
+            if not judgment_request:
+                return issue_review(repo, request)
+            receipt, pending = issue_live_review(repo, request, judgment_request=judgment_request)
+        if not pending:
+            return receipt
+        if not _EXPLANATION_SLOTS.acquire(blocking=False):
+            return {**receipt, "message": "可选解释服务繁忙，可先看本地记录。"}
+        try:
+            worker = _EXPLANATION_EXECUTOR.submit(_explanation_worker, database, pending)
+        except RuntimeError:
+            _EXPLANATION_SLOTS.release()
+            return {**receipt, "message": "可选解释服务已关闭，本地回顾已保留。"}
+        return {**receipt, "explanation_future": worker}
     finally:
         _REVIEW_SLOTS.release()
 
 
 def _collect_session_review(state):
     job = state.get("session_review_job")
-    if not job:
-        return
-    future = job["future"]
-    out = {"session_id": job["session_id"]}
-    if future.done():
+    if job:
+        future = job["future"]
+        out = {"session_id": job["session_id"]}
+        if not future.done():
+            if time.monotonic() - job["started"] > 20:
+                state["session_review_job_public"] = {**out, "status": "slow"}
+            return
         try:
             response = future.result()
             out["status"] = response["status"]
@@ -111,13 +137,26 @@ def _collect_session_review(state):
                 "plan_changed": "计划已更新。可重新核对本场，或直接记录。",
                 "dependencies_changed": "相关记录或依据已更新。可重新核对本场。",
                 "started": "本场已开始训练，可继续记录。",
-            }.get(response["status"])
-        except Exception:
+            }.get(response["status"], response.get("message"))
+            if worker := response.get("explanation_future"):
+                state["session_explanation_job"] = {"session_id": job["session_id"], "future": worker}
+        except (OSError, ValueError, KeyError, RuntimeError, sqlite3.Error):
             out.update(status="error", message="训练前回顾暂不可用，可继续记录。")
         state["session_review_job_public"] = out
         state.pop("session_review_job", None)
-    elif time.monotonic() - job["started"] > 20:
-        state["session_review_job_public"] = {**out, "status": "slow"}
+
+    if extra := state.get("session_explanation_job"):
+        future = extra["future"]
+        out = {"session_id": extra["session_id"], "phase": "explanation", "status": "ready"}
+        if future.done():
+            state.pop("session_explanation_job")
+            try:
+                state["session_explanation"] = future.result()
+            except (OSError, ValueError, KeyError, RuntimeError, sqlite3.Error):
+                out["message"] = "可选解释未完成，已保留本地回顾。"
+        else:
+            out.update(status="running", message="本地回顾已可读，正在核对可选解释。")
+        state["session_review_job_public"] = out
 
 
 def _start_session_review(repo, command, state, session, review, *, refresh):
@@ -148,6 +187,8 @@ def _start_session_review(repo, command, state, session, review, *, refresh):
         message = "暂未生成训练前回顾。可重新核对本场，或继续记录。"
         state["session_review_job_public"] = {"session_id": session["id"], "status": "error", "message": message}
         return {**ack, "status": "error", "message": message}
+    state.pop("session_explanation_job", None)
+    state.pop("session_explanation", None)
     state["session_review_job"] = {"session_id": session["id"], "request_id": identity,
                                    "future": future, "started": time.monotonic()}
     state["session_review_job_public"] = {"session_id": session["id"], "status": "running"}
@@ -358,21 +399,33 @@ def _instance_order(svc, instance):
 
 def _pre_state(repo):
     from healthzip.state_log import ANCHORS, save_state
+    from healthzip.training.state_scope import scope_labels
     from healthzip.ui.training_page import _act
 
+    labels = scope_labels()
+    sides = {None: "未区分", "left": "左侧", "right": "右侧", "both": "双侧"}
+
+    def scope(title, prefix):
+        area = st.selectbox(title + "部位", [None, *labels],
+                            format_func=lambda k: labels.get(k, "未定位"))
+        side = st.selectbox(title + "侧别", list(sides), format_func=sides.get)
+        detail = st.text_input(title + "部位补充（可选）")
+        return {prefix + "_muscle": area, prefix + "_side": side, prefix + "_location": detail or None}
+
     st.subheader("训练前状态（可选）")
-    st.caption("这是本产品的记录问卷。留空表示未记录，不是临床诊断或恢复总分。")
+    st.caption("总体疲劳适用于本场。酸痛和不适各自选择部位，留空表示未记录。")
     fatigue = st.selectbox("当前总体疲劳", [None, 0, 1, 2, 3, 4],
                            format_func=lambda x: "未回答" if x is None else ANCHORS[str(x)])
     soreness = st.selectbox("当前酸痛", [None, 0, 1, 2, 3, 4],
                             format_func=lambda x: "未回答" if x is None else ANCHORS[str(x)])
-    muscle = st.text_input("酸痛部位 / 侧别")
+    soreness_scope = scope("酸痛", "soreness") if soreness is not None else {}
     pain = st.selectbox("疼痛或不适", [None, "reported", "denied", "unknown"],
                         format_func=lambda x: {None: "未回答", "reported": "有", "denied": "明确没有", "unknown": "不确定"}[x])
-    impact = st.text_input("不适对动作的影响")
+    pain_scope = scope("不适", "pain") if pain is not None else {}
+    impact = st.text_input("不适对动作的影响") if pain in ("reported", "unknown") else None
     if st.button("保存当前状态"):
         if _act(save_state, repo, fatigue=fatigue, soreness=soreness, pain=pain,
-                muscle=muscle or None, movement_impact=impact or None):
+                **soreness_scope, **pain_scope, movement_impact=impact or None):
             st.success("已保存。")
 
 

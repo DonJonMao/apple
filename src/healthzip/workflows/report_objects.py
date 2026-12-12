@@ -46,7 +46,7 @@ def reading_view(payload, *, multi_preview=None):
     )
     if payload.get("multi_period"):
         multi = multi_preview if multi_preview is not None else compact_multi_period(payload["multi_period"])
-        return {"version": "report-reading-view-5" if multi.get("observation_summary") else READING_VERSION,
+        return {"version": "report-reading-view-6" if multi.get("observation_summary") else READING_VERSION,
             "window": multi.get("window", {}),
             "findings": multi.get("findings", []), "multi_period": multi, "charts": [],
             "global_metric_count": len(payload["current"].get("metrics", {}))}
@@ -490,7 +490,7 @@ def save_content(repo, payload, *, commit=True):
         # Compute once from the verified complete evidence. The compact view
         # intentionally omits personal_refs and the detailed trajectories.
         for preview, entry in zip(small["muscle_judgments"], judgments, strict=True):
-            if (payload["period"] == "month" and preview.get("details_ref")
+            if (payload["period"] in {"month", "week"} and preview.get("details_ref")
                     and entry.get("scope_inventory") and entry.get("status") == "completed"):
                 preview["signed_headline"] = headline(entry)
     if calendar:
@@ -519,11 +519,12 @@ def save_content(repo, payload, *, commit=True):
         "completed_judgments": sum(entry.get("status") == "completed" for entry in judgments),
         "total_judgments": len(judgments), "preceding_fact_report_id": payload.get("preceding_fact_report_id")}
     return {"storage_format": FORMAT, "content_ref": identity,
-            **({"history": history} if payload.get("period") == "month" else {}),
+            **({"history": history} if payload.get("period") == "month" or payload.get("week_start") else {}),
             "reading_ref": reading,
             "observation_index": report_observation_index(judgments, content.get("muscle_judgments", ())),
             "version": payload["version"], "period": payload["period"],
             **({"report_date": payload["report_date"]} if payload.get("report_date") else {}),
+            **({"week_start": payload["week_start"]} if payload.get("week_start") else {}),
             **({"report_month": payload["report_month"]} if payload.get("report_month") else {}),
             "content_decoder": "orjson-compatible-1" if fast_compatible else "stdlib"}
 

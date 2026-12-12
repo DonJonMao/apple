@@ -323,7 +323,7 @@ def test_explicit_report_generation_uses_click_clock_after_a_cached_preview(tmp_
         "  value=datetime.fromisoformat('2026-11-17T18:11:00+08:00')\n"
         "  return value.astimezone(tz) if tz else value.replace(tzinfo=None)\n"
         "def capture(database,**kwargs):\n st.session_state['submitted_cutoff']=kwargs['cutoff_time']\n"
-        " st.session_state['submit_count']=st.session_state.get('submit_count',0)+1\n return 'isolated-submit-probe'\n"
+        " st.session_state['submit_count']=st.session_state.get('submit_count',0)+1\n return 'period-report:'+'a'*64\n"
         f"st.session_state.setdefault('review_period',{'本周' if period == 'week' else '本月'!r})\n"
         f"repo=Repository({str(path)!r})\n"
         "with patch('healthzip.analytics.workspace_summary.datetime',PreviewClock), "

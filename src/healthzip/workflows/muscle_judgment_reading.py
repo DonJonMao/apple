@@ -255,6 +255,16 @@ def state_reading(check):
     if not check:
         return ""
     status = check["status"]
+    concerns = [*check.get("limitations", ()), *check.get("pending", ())]
+    if concerns:
+        what = "、".join(dict.fromkeys(concerns))
+        if status == "restricted":
+            return what + "。先处理不适，不为复测继续或追次数。"
+        if status == "fatigue":
+            return what + "。先核对当天状态和热身反应，不为复测硬做。"
+        if check.get("candidate_permitted") is False:
+            return what + "。先确认是否影响这个动作，不为复测继续。"
+        return what + "。先核对动作感受、疲劳和热身反应。"
     if status == "restricted":
         return "已记录相关不适，不为复测继续或追平历史次数。"
     if status == "fatigue":

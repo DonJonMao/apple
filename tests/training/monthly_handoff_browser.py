@@ -56,7 +56,14 @@ def _verify(root, browser, output, name, *, strict, load, state, variant=None):
                 check.wait(lambda: check.testid("session-review").get_attribute("data-review-status") == "ready",
                            "real asynchronous review", timeout=14000)
                 review_id = check.testid("session-review").get_attribute("data-review-id")
+                summary = check.testid("session-review").inner_text()
+                detail = check.testid("review-detail").locator("summary").first
+                assert "记录本组" in summary and "查看最近实绩" in summary
+                if not third:
+                    assert "8→10" in summary and "待观察" in summary and "上斜" in summary
+                detail.click()
                 text = check.testid("session-review").inner_text()
+                detail.click()
                 if third:
                     assert "第 3 个工作组" in text
                     if variant == "no-plan":
@@ -84,6 +91,7 @@ def _verify(root, browser, output, name, *, strict, load, state, variant=None):
                     widths[width] = check.frame.evaluate(
                         "({width: document.documentElement.clientWidth, scroll: document.documentElement.scrollWidth})")
                     assert widths[width]["width"] >= widths[width]["scroll"]
+                detail.click()
                 row = check.testid("review-observation").filter(has_text="第 3 个工作组" if third else "平板").first
                 row.locator("summary").focus()
                 page.keyboard.press("Enter")
@@ -105,9 +113,17 @@ def _verify(root, browser, output, name, *, strict, load, state, variant=None):
                     if not third:
                         expected.append(bench["latest_actual"]["id"])
                     assert records == expected, (records, expected)
+                if variant == "no-plan":
+                    assert "按计划记录" not in summary and "第 3" in summary
+                    check.click("record-next")
+                    check.wait(lambda: check.frame.evaluate("Boolean(document.activeElement.dataset.set)"), "new draft")
+                    created = check.active()["exercises"][0]["sets"]
+                    assert len(created) == 1 and created[0]["completion_state"] == "draft"
+                    assert all(created[0].get(k) is None for k in ("load_value", "reps", "rir"))
+                    check.screenshot("new-draft.png")
                 assert not errors
                 return {"case": name, "widths": widths, "report": old["report_id"], "review": review_id,
-                        "reload_same_review": True, "issues": len(issues), "set_ids": records, "text": text,
+                        "reload_same_review": True, "issues": len(issues), "set_ids": records, "text": text, "summary": summary,
                         "errors": errors, "model_status": saved["muscle_judgments"][0]["status"]}
             except Exception:
                 page.screenshot(path=str(output / f"{name}-failure.png"))

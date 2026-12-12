@@ -4,18 +4,23 @@ Selection is separate from strict research reference sampling. Arithmetic and
 reviewed-rule gates are shared with STR-25/26; these business results have their
 own identity and do not claim to be those unchanged scientific metrics.
 """
-import json
-from zoneinfo import ZoneInfo
 
 from healthzip.science.applicability import candidate_applicability
-from healthzip.science.contracts import finite, instant
 from healthzip.science.semantics import flatten_record
 from healthzip.science.strength import _completed, progression_candidate
-from healthzip.state_log import ANCHORS, SCALE_VERSION
 
 from .ontology import progression_domain_refusal
+from .state_scope import (
+    _body_checks,
+    latest_symptom_reports,
+    session_applicability,
+    session_state_observations,
+)
 
-VERSION = "daily-set-options-1.1.0"
+__all__ = ["latest_symptom_reports", "session_applicability", "session_state_observations", "decisions", "option",
+           "session_review_observations", "session_review_conflicted_targets", "observation"]
+
+VERSION = "daily-set-options-1.2.0"
 STRATEGIES = ("double_progression", "heavier_lower_reps", "repetition_progression")
 
 
@@ -38,125 +43,6 @@ def observation(record):
         "set_type", "completion_state", "started_at", "ended_at", "available_at", "revision", "deleted_at",
         "exercise_name", "load_value", "load_unit", "load_basis", "reps", "rir", "rir_interval", "rir_qualifier",
         "quality_status", "pain_flag", "stop_reason", "conflicted", "condition", "daily_comparability")}
-
-
-def latest_symptom_reports(records):
-    """Keep all reports at the latest actual time per exact recorded scope."""
-    latest = {}
-    for row in records:
-        if row.get("record_kind") != "subjective_log" or row.get("pain") is None or not row.get("observed_at"):
-            continue
-        key = (row.get("source_name"), row.get("muscle"), row.get("side"), row.get("location"))
-        previous = latest.get(key, [])
-        if not previous or instant(row["observed_at"]) > instant(previous[0]["observed_at"]):
-            latest[key] = [row]
-        elif instant(row["observed_at"]) == instant(previous[0]["observed_at"]) and row not in previous:
-            previous.append(row)
-    return sorted([row for group in latest.values() for row in group], key=lambda row: str(row.get("id")))
-
-
-def _body_checks(records, action_scopes):
-    """Latest explicit pain self-report per recorded scope, without expiry.
-
-    Reported symptoms require current review, not a diagnosis or a load mapping.
-    No report creates no prerequisite. Dates and scope stay in the frozen check.
-    """
-    checks = []
-    for row in latest_symptom_reports(records):
-        scope_known = not row.get("muscle") or row["muscle"] in action_scopes
-        checks.append({"group": "body_self_report", "record_id": row["id"],
-            "applicable": True if row["pain"] == "denied" else False if row["pain"] == "reported" and scope_known else None,
-            "reason_codes": [] if row["pain"] == "denied" else
-                ["latest_body_pain_report_requires_current_review"] if row["pain"] == "reported" and scope_known else
-                ["body_pain_scope_or_status_requires_clarification"],
-            "scope_status": "general_or_matching_recorded_region" if scope_known else "free_text_scope_not_inferred",
-            "observations": {k: row.get(k) for k in ("observed_at", "available_at", "pain", "muscle", "side", "location", "movement_impact")}})
-    return checks
-
-
-def session_state_observations(body, cutoff_time, timezone_name):
-    """Return the latest dated local self-reports per metric and exact scope.
-
-    A same-day answer describes its observation time, never a clearance for
-    the rest of the day. Older symptoms remain in the separate safety ledger.
-    """
-    cutoff = instant(cutoff_time)
-    zone = ZoneInfo(timezone_name)
-    latest = {}
-    for metric_id in ("STATE-PAIN", "STATE-FATIGUE"):
-        metric = ((body or {}).get("metrics") or {}).get(metric_id) or {}
-        value = metric.get("value")
-        if not isinstance(value, dict):
-            continue
-        sources = set(metric.get("source_record_ids") or ())
-        for row in value.get("observations") or ():
-            if not isinstance(row, dict) or not isinstance(row.get("id"), str) or row["id"] not in sources:
-                continue
-            if (not row["id"].startswith("subjective_log:") or row.get("quality") in ("invalid", "restricted")
-                    or not row.get("observed_at") or not row.get("available_at")):
-                continue
-            try:
-                at, visible = instant(row["observed_at"]), instant(row["available_at"])
-            except (ValueError, TypeError, AttributeError):
-                continue
-            if at > cutoff or visible > cutoff or at.astimezone(zone).date() != cutoff.astimezone(zone).date():
-                continue
-            raw = row.get("value")
-            label = None
-            if metric_id == "STATE-PAIN":
-                if raw not in ("reported", "denied", "unknown"):
-                    continue
-            else:
-                number = finite(raw)
-                if number is None or isinstance(raw, bool):
-                    continue
-                anchors = row.get("anchors")
-                if isinstance(anchors, str):
-                    try:
-                        anchors = json.loads(anchors)
-                    except ValueError:
-                        anchors = None
-                if row.get("scale_version") == SCALE_VERSION and anchors == ANCHORS and number in range(5):
-                    label = ANCHORS[str(int(number))]
-            scope = tuple(row.get(k) for k in ("muscle", "side", "location"))
-            if any(v is not None and not isinstance(v, str) for v in scope):
-                continue
-            key = (metric_id, *scope)
-            item = {"metric": metric_id, "value": raw, "unit": metric.get("unit"),
-                    "record_refs": [row["id"]], "observed_at": row["observed_at"],
-                    "available_at": row["available_at"], "muscle": row.get("muscle"), "side": row.get("side"),
-                    "scale_version": row.get("scale_version"), "response_label": label, "local_only": True}
-            if key not in latest or at > latest[key][0]:
-                latest[key] = (at, [item])
-            elif at == latest[key][0] and item not in latest[key][1]:
-                latest[key][1].append(item)
-    return sorted([item for _, group in latest.values() for item in group],
-                  key=lambda item: (instant(item["observed_at"]), item["metric"], item["record_refs"]))
-
-
-def session_applicability(observations, symptoms, action_scopes):
-    """Use the existing pain check and the questionnaire's own fatigue labels."""
-    checks = _body_checks(symptoms, action_scopes)
-    rows = [r for r in observations if not r.get("muscle") or r["muscle"] in action_scopes]
-    pain = [r for r in rows if r["metric"] == "STATE-PAIN"]
-    fatigue = [r for r in rows if r["metric"] == "STATE-FATIGUE"]
-    for row in fatigue:
-        label = row.get("response_label")
-        if label in ("明显", "很强") or not label:
-            checks.append({"group": "body_self_report", "record_id": row["record_refs"][0],
-                           "applicable": False if label else None, "observations": row,
-                           "reason_codes": ["fatigue_requires_current_review" if label else "fatigue_scale_unknown"]})
-    status = "verify"
-    if any(r["value"] == "reported" for r in pain):
-        status = "restricted"
-    elif any(r["response_label"] in ("明显", "很强") for r in fatigue):
-        status = "fatigue"
-    elif (pain and fatigue and all(r["value"] == "denied" for r in pain)
-          and all(r["response_label"] == "无" for r in fatigue)
-          and all(check["applicable"] is True for check in checks)):
-        status = "conditional"
-    return {"status": status, "record_refs": sorted({ref for r in rows for ref in r["record_refs"]}),
-            "checks": checks, "observations": rows}
 
 
 def option(record, history, target, loads, strategy, authority, context, *, target_set_uuid=None):
