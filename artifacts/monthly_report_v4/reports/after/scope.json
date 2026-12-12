@@ -1,0 +1,802 @@
+{
+  "synthetic_only": true,
+  "external_calls": 0,
+  "fixture": "M04",
+  "fact_target": [
+    {
+      "conclusion": "近期方向不同。杠铃平板卧推 1 日至25 日，从 8 次增加到 12 次。上斜哑铃卧推 1 日至25 日，从 12 次回落到 8 次。绳索夹胸 6 场均为 12 次。",
+      "findings": [
+        "杠铃平板卧推（合计外重60 kg，第 1 个工作组）：2026-11-01至2026-11-25，从 8 次增加到 12 次，最近连续 2 次增加。 本期中位数 10 次。 历史 2 条参照中位数 8 次，本期高 2 次，不能代替近期走势，不代表完整上月能力。",
+        "上斜哑铃卧推（每只20 kg，第 1 个工作组）：2026-11-01至2026-11-25，从 12 次回落到 8 次，最近连续 2 次减少。 本期中位数 10 次。 历史 2 条参照中位数 8 次，本期高 2 次，不能代替近期走势，不代表完整上月能力。",
+        "绳索夹胸（第 4 档，第 1 个工作组）：6 场均为 12 次，记录值未变不等于已测出能力持平。 本期中位数 12 次。 历史 2 条参照中位数 12 次，不代表完整上月能力。"
+      ],
+      "label": "胸大肌",
+      "limitation": "以上是动作实绩。缺少可靠的局部测量，不能据此判断肌肉增长、流失或局部恢复。缺少实际休息记录，无法确认休息是否相同。RIR 是自报还能做几次，不能排除实际努力波动。已标记参考组的动作有杠铃平板卧推，不能代替其他动作。",
+      "priority": "divergent",
+      "series_ids": [
+        "6e2a9f05594881708f6956758013a3e68a0ffe410cc0f9d4b7bb31bd474927b7",
+        "6affe698d71163daa48719727996c01c925f384c0c3fe3648274c9d2df1c446d",
+        "a892ce6fbe2e78cd49f54a2b2d4f0459d73e5180b7579315ac1d6e5c96bca0ea"
+      ],
+      "target_id": "muscle.pectoralis_major"
+    }
+  ],
+  "checks": {
+    "target_improving_omitted_decline": {
+      "case_scope": "target_tasks",
+      "direction": "improving",
+      "requested_body_exercise": null,
+      "inputs": [
+        {
+          "body_choices": {
+            "H1": {
+              "exercise": "E2",
+              "track": "G2",
+              "set_position": 1,
+              "metric": "previous_main_sleep",
+              "status": "mixed_observations",
+              "records": [
+                "P8",
+                "P11",
+                "P14",
+                "P17",
+                "P20",
+                "P23"
+              ],
+              "pairs": [
+                [
+                  "P11",
+                  "P14",
+                  "support",
+                  "51b3cec27ffc5fc2608863684b695b4b4ad941756ae569ef57e5e204c1747319"
+                ],
+                [
+                  "P20",
+                  "P23",
+                  "counterexamples",
+                  "51b3cec27ffc5fc2608863684b695b4b4ad941756ae569ef57e5e204c1747319"
+                ],
+                [
+                  "P17",
+                  "P20",
+                  "counterexamples",
+                  "51b3cec27ffc5fc2608863684b695b4b4ad941756ae569ef57e5e204c1747319"
+                ],
+                [
+                  "P8",
+                  "P11",
+                  "counterexamples",
+                  "51b3cec27ffc5fc2608863684b695b4b4ad941756ae569ef57e5e204c1747319"
+                ]
+              ],
+              "cited_changes": 4,
+              "paired_changes": 5,
+              "supporting_changes": 1,
+              "contrary_changes": 3,
+              "followup_focus": "day_state_and_overall_arrangement"
+            },
+            "H2": {
+              "exercise": "E1",
+              "track": "G1",
+              "set_position": 1,
+              "metric": "previous_main_sleep",
+              "status": "not_supported_by_pairs",
+              "records": [
+                "P7",
+                "P10",
+                "P13",
+                "P16",
+                "P19",
+                "P22"
+              ],
+              "pairs": [
+                [
+                  "P10",
+                  "P13",
+                  "counterexamples",
+                  "51b3cec27ffc5fc2608863684b695b4b4ad941756ae569ef57e5e204c1747319"
+                ],
+                [
+                  "P19",
+                  "P22",
+                  "pairs",
+                  "51b3cec27ffc5fc2608863684b695b4b4ad941756ae569ef57e5e204c1747319"
+                ],
+                [
+                  "P16",
+                  "P19",
+                  "pairs",
+                  "51b3cec27ffc5fc2608863684b695b4b4ad941756ae569ef57e5e204c1747319"
+                ],
+                [
+                  "P7",
+                  "P10",
+                  "pairs",
+                  "51b3cec27ffc5fc2608863684b695b4b4ad941756ae569ef57e5e204c1747319"
+                ]
+              ],
+              "cited_changes": 4,
+              "paired_changes": 5,
+              "supporting_changes": 0,
+              "contrary_changes": 1,
+              "followup_focus": "execution_conditions_and_day_state"
+            }
+          },
+          "body_exercises": {
+            "H1": [
+              "psa.ex.dumbbell_incline_press"
+            ],
+            "H2": [
+              "psa.ex.barbell_bench_press"
+            ]
+          },
+          "response": {
+            "evidence": {
+              "primary": {
+                "comparison": "T4",
+                "pattern": "up",
+                "weight": "representative",
+                "method": "M1"
+              },
+              "secondary": [
+                {
+                  "comparison": "T6",
+                  "pattern": "steady",
+                  "weight": "matched",
+                  "method": "M1"
+                }
+              ],
+              "exception": null
+            },
+            "recent": [
+              "P22",
+              "P23"
+            ],
+            "transition": null,
+            "change": null,
+            "sensitivity": "T4",
+            "direction": "improving",
+            "confidence": "moderate",
+            "observe": {
+              "choice": "V3",
+              "alternative": "V6"
+            },
+            "body_explanation": "H2",
+            "judgment_scope": "target_tasks"
+          },
+          "schema_errors": [
+            "{'evidence': {'primary': {'comparison': 'T4', 'pattern': 'up', 'weight': 'representative', 'method': 'M1'}, 'secondary': [{'comparison': 'T6', 'pattern': 'steady', 'weight': 'matched', 'method': 'M1'}], 'exception': None}, 'recent': ['P22', 'P23'], 'transition': None, 'change': None, 'sensitivity': 'T4', 'direction': 'improving', 'confidence': 'moderate', 'observe': {'choice': 'V3', 'alternative': 'V6'}, 'body_explanation': 'H2', 'judgment_scope': 'target_tasks'} is not valid under any of the given schemas"
+          ]
+        }
+      ],
+      "headline": "胸大肌 · 本次研判未完成。模型输出未通过依据核验。",
+      "status": "unavailable",
+      "published_exercises": {},
+      "summary": null,
+      "body_explanation": null,
+      "counterevidence": null,
+      "action": null,
+      "audit": [
+        {
+          "validation_errors": [
+            "selection_scope_requires_distinct_directional_support",
+            {
+              "code": "selection_target_tasks_secondary_direction_mismatch",
+              "role": "secondary",
+              "direction": "improving",
+              "judgment_scope": "target_tasks",
+              "selected_pattern": "steady",
+              "matched": true,
+              "required_patterns": [
+                "continuous_up",
+                "up"
+              ],
+              "comparison": "T6",
+              "assertion": "improving",
+              "allowed_patterns": [
+                "steady"
+              ],
+              "originals": [
+                {
+                  "original": "P9",
+                  "value": 12.0,
+                  "unit": "repetitions"
+                },
+                {
+                  "original": "P12",
+                  "value": 12.0,
+                  "unit": "repetitions"
+                },
+                {
+                  "original": "P15",
+                  "value": 12.0,
+                  "unit": "repetitions"
+                },
+                {
+                  "original": "P18",
+                  "value": 12.0,
+                  "unit": "repetitions"
+                },
+                {
+                  "original": "P21",
+                  "value": 12.0,
+                  "unit": "repetitions"
+                },
+                {
+                  "original": "P24",
+                  "value": 12.0,
+                  "unit": "repetitions"
+                }
+              ]
+            }
+          ],
+          "publication_valid": false
+        }
+      ]
+    },
+    "target_declining_omitted_improvement": {
+      "case_scope": "target_tasks",
+      "direction": "declining",
+      "requested_body_exercise": null,
+      "inputs": [
+        {
+          "body_choices": {
+            "H1": {
+              "exercise": "E2",
+              "track": "G2",
+              "set_position": 1,
+              "metric": "previous_main_sleep",
+              "status": "mixed_observations",
+              "records": [
+                "P8",
+                "P11",
+                "P14",
+                "P17",
+                "P20",
+                "P23"
+              ],
+              "pairs": [
+                [
+                  "P11",
+                  "P14",
+                  "support",
+                  "51b3cec27ffc5fc2608863684b695b4b4ad941756ae569ef57e5e204c1747319"
+                ],
+                [
+                  "P20",
+                  "P23",
+                  "counterexamples",
+                  "51b3cec27ffc5fc2608863684b695b4b4ad941756ae569ef57e5e204c1747319"
+                ],
+                [
+                  "P17",
+                  "P20",
+                  "counterexamples",
+                  "51b3cec27ffc5fc2608863684b695b4b4ad941756ae569ef57e5e204c1747319"
+                ],
+                [
+                  "P8",
+                  "P11",
+                  "counterexamples",
+                  "51b3cec27ffc5fc2608863684b695b4b4ad941756ae569ef57e5e204c1747319"
+                ]
+              ],
+              "cited_changes": 4,
+              "paired_changes": 5,
+              "supporting_changes": 1,
+              "contrary_changes": 3,
+              "followup_focus": "day_state_and_overall_arrangement"
+            },
+            "H2": {
+              "exercise": "E1",
+              "track": "G1",
+              "set_position": 1,
+              "metric": "previous_main_sleep",
+              "status": "not_supported_by_pairs",
+              "records": [
+                "P7",
+                "P10",
+                "P13",
+                "P16",
+                "P19",
+                "P22"
+              ],
+              "pairs": [
+                [
+                  "P10",
+                  "P13",
+                  "counterexamples",
+                  "51b3cec27ffc5fc2608863684b695b4b4ad941756ae569ef57e5e204c1747319"
+                ],
+                [
+                  "P19",
+                  "P22",
+                  "pairs",
+                  "51b3cec27ffc5fc2608863684b695b4b4ad941756ae569ef57e5e204c1747319"
+                ],
+                [
+                  "P16",
+                  "P19",
+                  "pairs",
+                  "51b3cec27ffc5fc2608863684b695b4b4ad941756ae569ef57e5e204c1747319"
+                ],
+                [
+                  "P7",
+                  "P10",
+                  "pairs",
+                  "51b3cec27ffc5fc2608863684b695b4b4ad941756ae569ef57e5e204c1747319"
+                ]
+              ],
+              "cited_changes": 4,
+              "paired_changes": 5,
+              "supporting_changes": 0,
+              "contrary_changes": 1,
+              "followup_focus": "execution_conditions_and_day_state"
+            }
+          },
+          "body_exercises": {
+            "H1": [
+              "psa.ex.dumbbell_incline_press"
+            ],
+            "H2": [
+              "psa.ex.barbell_bench_press"
+            ]
+          },
+          "response": {
+            "evidence": {
+              "primary": {
+                "comparison": "T5",
+                "pattern": "down",
+                "weight": "matched",
+                "method": "M1"
+              },
+              "secondary": [
+                {
+                  "comparison": "T6",
+                  "pattern": "steady",
+                  "weight": "matched",
+                  "method": "M1"
+                }
+              ],
+              "exception": null
+            },
+            "recent": [
+              "P22",
+              "P23"
+            ],
+            "transition": null,
+            "change": null,
+            "sensitivity": "T5",
+            "direction": "declining",
+            "confidence": "moderate",
+            "observe": {
+              "choice": "V3",
+              "alternative": "V6"
+            },
+            "body_explanation": "H1",
+            "judgment_scope": "target_tasks"
+          },
+          "schema_errors": [
+            "{'evidence': {'primary': {'comparison': 'T5', 'pattern': 'down', 'weight': 'matched', 'method': 'M1'}, 'secondary': [{'comparison': 'T6', 'pattern': 'steady', 'weight': 'matched', 'method': 'M1'}], 'exception': None}, 'recent': ['P22', 'P23'], 'transition': None, 'change': None, 'sensitivity': 'T5', 'direction': 'declining', 'confidence': 'moderate', 'observe': {'choice': 'V3', 'alternative': 'V6'}, 'body_explanation': 'H1', 'judgment_scope': 'target_tasks'} is not valid under any of the given schemas"
+          ]
+        }
+      ],
+      "headline": "胸大肌 · 本次研判未完成。模型输出未通过依据核验。",
+      "status": "unavailable",
+      "published_exercises": {},
+      "summary": null,
+      "body_explanation": null,
+      "counterevidence": null,
+      "action": null,
+      "audit": [
+        {
+          "validation_errors": [
+            "selection_scope_requires_distinct_directional_support",
+            {
+              "code": "selection_target_tasks_secondary_direction_mismatch",
+              "role": "secondary",
+              "direction": "declining",
+              "judgment_scope": "target_tasks",
+              "selected_pattern": "steady",
+              "matched": true,
+              "required_patterns": [
+                "continuous_down",
+                "down"
+              ],
+              "comparison": "T6",
+              "assertion": "declining",
+              "allowed_patterns": [
+                "steady"
+              ],
+              "originals": [
+                {
+                  "original": "P9",
+                  "value": 12.0,
+                  "unit": "repetitions"
+                },
+                {
+                  "original": "P12",
+                  "value": 12.0,
+                  "unit": "repetitions"
+                },
+                {
+                  "original": "P15",
+                  "value": 12.0,
+                  "unit": "repetitions"
+                },
+                {
+                  "original": "P18",
+                  "value": 12.0,
+                  "unit": "repetitions"
+                },
+                {
+                  "original": "P21",
+                  "value": 12.0,
+                  "unit": "repetitions"
+                },
+                {
+                  "original": "P24",
+                  "value": 12.0,
+                  "unit": "repetitions"
+                }
+              ]
+            }
+          ],
+          "publication_valid": false
+        }
+      ]
+    },
+    "bench_with_bench_body_control": {
+      "case_scope": "single_action",
+      "direction": "improving",
+      "requested_body_exercise": "psa.ex.barbell_bench_press",
+      "inputs": [
+        {
+          "body_choices": {
+            "H1": {
+              "exercise": "E2",
+              "track": "G2",
+              "set_position": 1,
+              "metric": "previous_main_sleep",
+              "status": "mixed_observations",
+              "records": [
+                "P8",
+                "P11",
+                "P14",
+                "P17",
+                "P20",
+                "P23"
+              ],
+              "pairs": [
+                [
+                  "P11",
+                  "P14",
+                  "support",
+                  "51b3cec27ffc5fc2608863684b695b4b4ad941756ae569ef57e5e204c1747319"
+                ],
+                [
+                  "P20",
+                  "P23",
+                  "counterexamples",
+                  "51b3cec27ffc5fc2608863684b695b4b4ad941756ae569ef57e5e204c1747319"
+                ],
+                [
+                  "P17",
+                  "P20",
+                  "counterexamples",
+                  "51b3cec27ffc5fc2608863684b695b4b4ad941756ae569ef57e5e204c1747319"
+                ],
+                [
+                  "P8",
+                  "P11",
+                  "counterexamples",
+                  "51b3cec27ffc5fc2608863684b695b4b4ad941756ae569ef57e5e204c1747319"
+                ]
+              ],
+              "cited_changes": 4,
+              "paired_changes": 5,
+              "supporting_changes": 1,
+              "contrary_changes": 3,
+              "followup_focus": "day_state_and_overall_arrangement"
+            },
+            "H2": {
+              "exercise": "E1",
+              "track": "G1",
+              "set_position": 1,
+              "metric": "previous_main_sleep",
+              "status": "not_supported_by_pairs",
+              "records": [
+                "P7",
+                "P10",
+                "P13",
+                "P16",
+                "P19",
+                "P22"
+              ],
+              "pairs": [
+                [
+                  "P10",
+                  "P13",
+                  "counterexamples",
+                  "51b3cec27ffc5fc2608863684b695b4b4ad941756ae569ef57e5e204c1747319"
+                ],
+                [
+                  "P19",
+                  "P22",
+                  "pairs",
+                  "51b3cec27ffc5fc2608863684b695b4b4ad941756ae569ef57e5e204c1747319"
+                ],
+                [
+                  "P16",
+                  "P19",
+                  "pairs",
+                  "51b3cec27ffc5fc2608863684b695b4b4ad941756ae569ef57e5e204c1747319"
+                ],
+                [
+                  "P7",
+                  "P10",
+                  "pairs",
+                  "51b3cec27ffc5fc2608863684b695b4b4ad941756ae569ef57e5e204c1747319"
+                ]
+              ],
+              "cited_changes": 4,
+              "paired_changes": 5,
+              "supporting_changes": 0,
+              "contrary_changes": 1,
+              "followup_focus": "execution_conditions_and_day_state"
+            }
+          },
+          "body_exercises": {
+            "H1": [
+              "psa.ex.dumbbell_incline_press"
+            ],
+            "H2": [
+              "psa.ex.barbell_bench_press"
+            ]
+          },
+          "response": {
+            "evidence": {
+              "primary": {
+                "comparison": "T4",
+                "pattern": "up",
+                "weight": "representative",
+                "method": "M1"
+              },
+              "secondary": [
+                {
+                  "comparison": "T6",
+                  "pattern": "steady",
+                  "weight": "matched",
+                  "method": "M1"
+                }
+              ],
+              "exception": null
+            },
+            "recent": [
+              "P22",
+              "P23"
+            ],
+            "transition": null,
+            "change": null,
+            "sensitivity": "T4",
+            "direction": "improving",
+            "confidence": "moderate",
+            "observe": {
+              "choice": "V3",
+              "alternative": "V6"
+            },
+            "body_explanation": "H2",
+            "judgment_scope": "single_action"
+          },
+          "schema_errors": []
+        }
+      ],
+      "headline": "胸大肌 · 仅看杠铃平板卧推，1 日至25 日，从 8 次增加到 12 次（有一定把握）",
+      "status": "completed",
+      "published_exercises": {
+        "summary": [
+          "psa.ex.barbell_bench_press"
+        ],
+        "body_explanation": [
+          "psa.ex.barbell_bench_press"
+        ]
+      },
+      "summary": {
+        "text": "杠铃平板卧推末次实绩高于首次。这项观察只适用于该动作与所引条件。所引实绩的实际 RIR 均为 2。部分或全部休息时长未知。",
+        "records": [
+          "P7",
+          "P10",
+          "P13",
+          "P16",
+          "P19",
+          "P22"
+        ],
+        "sources": [
+          "M1",
+          "M2"
+        ]
+      },
+      "body_explanation": {
+        "text": "就杠铃平板卧推而言，主睡眠配对中的相反观察限制了时长缩短的解释；现有记录不支持直接将这些表现差异归因于前夜睡眠时长减少。其他身体配对及相反观察见完整证据。2026-11-05 9 次 至 2026-11-10 10 次，练前记录为 450→405 分钟。",
+        "records": [
+          "P7",
+          "P10",
+          "P13",
+          "P16",
+          "P19",
+          "P22"
+        ],
+        "sources": []
+      },
+      "counterevidence": [],
+      "action": "训练当天状态接近平常、无相关不适且热身无明显异常，并且计划允许时，沿用可比记录中的器械、设置、组位和执行方式复测。先核对实际休息时长、动作执行和练前感受。参照 2026-11-25 的实际训练。最近实际基线为杠铃平板卧推 2026-11-25 12 次，用于核对后续记录。",
+      "audit": [
+        {
+          "validation_errors": [],
+          "publication_valid": true
+        }
+      ]
+    },
+    "bench_with_incline_body": {
+      "case_scope": "single_action",
+      "direction": "improving",
+      "requested_body_exercise": "psa.ex.dumbbell_incline_press",
+      "inputs": [
+        {
+          "body_choices": {
+            "H1": {
+              "exercise": "E2",
+              "track": "G2",
+              "set_position": 1,
+              "metric": "previous_main_sleep",
+              "status": "mixed_observations",
+              "records": [
+                "P8",
+                "P11",
+                "P14",
+                "P17",
+                "P20",
+                "P23"
+              ],
+              "pairs": [
+                [
+                  "P11",
+                  "P14",
+                  "support",
+                  "51b3cec27ffc5fc2608863684b695b4b4ad941756ae569ef57e5e204c1747319"
+                ],
+                [
+                  "P20",
+                  "P23",
+                  "counterexamples",
+                  "51b3cec27ffc5fc2608863684b695b4b4ad941756ae569ef57e5e204c1747319"
+                ],
+                [
+                  "P17",
+                  "P20",
+                  "counterexamples",
+                  "51b3cec27ffc5fc2608863684b695b4b4ad941756ae569ef57e5e204c1747319"
+                ],
+                [
+                  "P8",
+                  "P11",
+                  "counterexamples",
+                  "51b3cec27ffc5fc2608863684b695b4b4ad941756ae569ef57e5e204c1747319"
+                ]
+              ],
+              "cited_changes": 4,
+              "paired_changes": 5,
+              "supporting_changes": 1,
+              "contrary_changes": 3,
+              "followup_focus": "day_state_and_overall_arrangement"
+            },
+            "H2": {
+              "exercise": "E1",
+              "track": "G1",
+              "set_position": 1,
+              "metric": "previous_main_sleep",
+              "status": "not_supported_by_pairs",
+              "records": [
+                "P7",
+                "P10",
+                "P13",
+                "P16",
+                "P19",
+                "P22"
+              ],
+              "pairs": [
+                [
+                  "P10",
+                  "P13",
+                  "counterexamples",
+                  "51b3cec27ffc5fc2608863684b695b4b4ad941756ae569ef57e5e204c1747319"
+                ],
+                [
+                  "P19",
+                  "P22",
+                  "pairs",
+                  "51b3cec27ffc5fc2608863684b695b4b4ad941756ae569ef57e5e204c1747319"
+                ],
+                [
+                  "P16",
+                  "P19",
+                  "pairs",
+                  "51b3cec27ffc5fc2608863684b695b4b4ad941756ae569ef57e5e204c1747319"
+                ],
+                [
+                  "P7",
+                  "P10",
+                  "pairs",
+                  "51b3cec27ffc5fc2608863684b695b4b4ad941756ae569ef57e5e204c1747319"
+                ]
+              ],
+              "cited_changes": 4,
+              "paired_changes": 5,
+              "supporting_changes": 0,
+              "contrary_changes": 1,
+              "followup_focus": "execution_conditions_and_day_state"
+            }
+          },
+          "body_exercises": {
+            "H1": [
+              "psa.ex.dumbbell_incline_press"
+            ],
+            "H2": [
+              "psa.ex.barbell_bench_press"
+            ]
+          },
+          "response": {
+            "evidence": {
+              "primary": {
+                "comparison": "T4",
+                "pattern": "up",
+                "weight": "representative",
+                "method": "M1"
+              },
+              "secondary": [
+                {
+                  "comparison": "T6",
+                  "pattern": "steady",
+                  "weight": "matched",
+                  "method": "M1"
+                }
+              ],
+              "exception": null
+            },
+            "recent": [
+              "P22",
+              "P23"
+            ],
+            "transition": null,
+            "change": null,
+            "sensitivity": "T4",
+            "direction": "improving",
+            "confidence": "moderate",
+            "observe": {
+              "choice": "V3",
+              "alternative": "V6"
+            },
+            "body_explanation": "H1",
+            "judgment_scope": "single_action"
+          },
+          "schema_errors": []
+        }
+      ],
+      "headline": "胸大肌 · 本次研判未完成。模型输出未通过依据核验。",
+      "status": "unavailable",
+      "published_exercises": {},
+      "summary": null,
+      "body_explanation": null,
+      "counterevidence": null,
+      "action": null,
+      "audit": [
+        {
+          "validation_errors": [
+            "selection_body_outside_supported_task_or_window"
+          ],
+          "publication_valid": false
+        }
+      ]
+    }
+  }
+}

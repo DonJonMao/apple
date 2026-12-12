@@ -1,0 +1,448 @@
+F.FFFFFFFFF.FFFF                                                         [100%]
+=================================== FAILURES ===================================
+__ test_evening_reversal_rejects_false_improvement_and_binds_the_actual_peak ___
+
+tmp_path = PosixPath('/tmp/pytest-user/pytest-1623/test_evening_reversal_rejects_0')
+
+    def test_evening_reversal_rejects_false_improvement_and_binds_the_actual_peak(tmp_path):
+        case = case_from_service(tmp_path, rows=REVERSAL)
+        invalid = _judge(case, _transport("improving", validate=False))
+>       assert invalid["status"] == "unavailable" and "direction" not in invalid
+E       AssertionError: assert ('completed' == 'unavailable'
+E         
+E         - unavailable
+E         + completed)
+
+tests/integration/test_monthly_semantic_contract.py:69: AssertionError
+__________ test_staggered_tasks_have_different_latest_actuals[False] ___________
+
+tmp_path = PosixPath('/tmp/pytest-user/pytest-1623/test_staggered_tasks_have_diff0')
+reverse = False
+
+    @pytest.mark.parametrize("reverse", [False, True])
+    def test_staggered_tasks_have_different_latest_actuals(tmp_path, reverse):
+        case = case_from_service(tmp_path, rows=STAGGERED)
+        if reverse:
+            case["points"].reverse()
+            for track in case["tracks"]:
+                track["point_ids"].reverse()
+    
+        def current(packet, response):
+            required = packet["required_recent_originals"]
+            assert set(required) <= set(packet["recent_originals"])
+            assert {expand_timeline_records(packet)[ref]["value"] for ref in required} == {10}
+            response["recent"] = required
+    
+>       result = _judge(case, _transport("improving", override=current))
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/integration/test_monthly_semantic_contract.py:104: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/integration/test_monthly_selection_baselines.py:59: in _judge
+    return client.judge(case, _sources(), allow_network=NetworkConsent(True).grant(), **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/healthzip/ai/muscle_judgment.py:1068: in judge
+    completion = self._transport(self.endpoint, self.config, payload, remaining)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/integration/test_monthly_semantic_contract.py:59: in inject
+    override(packet, response)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+packet = {'entry': 'month', 'target': '胸大肌', 'outcomes': ['fixed_load_repetitions', 'local_muscular_endurance'], 'comparisons':...dent_days': 3, ...}, 'T2': {'track': 'G2', 'scope': 'whole_track', 'exercise': 'E2', 'independent_days': 3, ...}}, ...}
+response = {'evidence': {'primary': {'comparison': 'T2', 'pattern': 'up', 'weight': 'matched', 'method': 'M1'}, 'secondary': [{'c...ht': 'representative', 'method': 'M1'}], 'exception': None}, 'recent': ['P6'], 'transition': None, 'change': None, ...}
+
+    def current(packet, response):
+        required = packet["required_recent_originals"]
+>       assert set(required) <= set(packet["recent_originals"])
+E       AssertionError: assert {'P3', 'P6'} <= {'P5', 'P6'}
+E         
+E         Extra items in the left set:
+E         'P3'
+
+tests/integration/test_monthly_semantic_contract.py:100: AssertionError
+___________ test_staggered_tasks_have_different_latest_actuals[True] ___________
+
+tmp_path = PosixPath('/tmp/pytest-user/pytest-1623/test_staggered_tasks_have_diff1')
+reverse = True
+
+    @pytest.mark.parametrize("reverse", [False, True])
+    def test_staggered_tasks_have_different_latest_actuals(tmp_path, reverse):
+        case = case_from_service(tmp_path, rows=STAGGERED)
+        if reverse:
+            case["points"].reverse()
+            for track in case["tracks"]:
+                track["point_ids"].reverse()
+    
+        def current(packet, response):
+            required = packet["required_recent_originals"]
+            assert set(required) <= set(packet["recent_originals"])
+            assert {expand_timeline_records(packet)[ref]["value"] for ref in required} == {10}
+            response["recent"] = required
+    
+>       result = _judge(case, _transport("improving", override=current))
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/integration/test_monthly_semantic_contract.py:104: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/integration/test_monthly_selection_baselines.py:59: in _judge
+    return client.judge(case, _sources(), allow_network=NetworkConsent(True).grant(), **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/healthzip/ai/muscle_judgment.py:1068: in judge
+    completion = self._transport(self.endpoint, self.config, payload, remaining)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/integration/test_monthly_semantic_contract.py:59: in inject
+    override(packet, response)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+packet = {'entry': 'month', 'target': '胸大肌', 'outcomes': ['fixed_load_repetitions', 'local_muscular_endurance'], 'comparisons':...dent_days': 3, ...}, 'T2': {'track': 'G1', 'scope': 'whole_track', 'exercise': 'E1', 'independent_days': 3, ...}}, ...}
+response = {'evidence': {'primary': {'comparison': 'T2', 'pattern': 'up', 'weight': 'matched', 'method': 'M1'}, 'secondary': [{'c...ht': 'representative', 'method': 'M1'}], 'exception': None}, 'recent': ['P1'], 'transition': None, 'change': None, ...}
+
+    def current(packet, response):
+        required = packet["required_recent_originals"]
+>       assert set(required) <= set(packet["recent_originals"])
+E       AssertionError: assert {'P1', 'P4'} <= {'P1', 'P2'}
+E         
+E         Extra items in the left set:
+E         'P4'
+
+tests/integration/test_monthly_semantic_contract.py:100: AssertionError
+_________ test_steady_second_task_cannot_hide_opposite_task[improving] _________
+
+divergent = {'version': 'muscle-judgment-facts-1.2.2', 'target_id': 'muscle.pectoralis_major', 'target_label': '胸大肌', 'scope': {'k...-01T00:00:00+08:00', 'period_end': '2026-12-01T00:00:00+08:00', 'observed_end': '2026-12-01T00:00:00+08:00', ...}, ...}
+direction = 'improving'
+
+    @pytest.mark.parametrize("direction", ["improving", "declining"])
+    def test_steady_second_task_cannot_hide_opposite_task(divergent, direction):
+        def omit(packet, reply):
+            reply["evidence"]["exception"] = None
+            assert reply["evidence"]["secondary"][0]["pattern"] == "steady"
+            reply["judgment_scope"] = "target_tasks"
+    
+        result = _judge(divergent, _transport(direction, override=omit, validate=False))
+>       assert result["status"] == "unavailable" and "summary" not in result
+E       AssertionError: assert ('completed' == 'unavailable'
+E         
+E         - unavailable
+E         + completed)
+
+tests/integration/test_monthly_semantic_contract.py:125: AssertionError
+_________ test_steady_second_task_cannot_hide_opposite_task[declining] _________
+
+divergent = {'version': 'muscle-judgment-facts-1.2.2', 'target_id': 'muscle.pectoralis_major', 'target_label': '胸大肌', 'scope': {'k...-01T00:00:00+08:00', 'period_end': '2026-12-01T00:00:00+08:00', 'observed_end': '2026-12-01T00:00:00+08:00', ...}, ...}
+direction = 'declining'
+
+    @pytest.mark.parametrize("direction", ["improving", "declining"])
+    def test_steady_second_task_cannot_hide_opposite_task(divergent, direction):
+        def omit(packet, reply):
+            reply["evidence"]["exception"] = None
+            assert reply["evidence"]["secondary"][0]["pattern"] == "steady"
+            reply["judgment_scope"] = "target_tasks"
+    
+        result = _judge(divergent, _transport(direction, override=omit, validate=False))
+>       assert result["status"] == "unavailable" and "summary" not in result
+E       AssertionError: assert ('completed' == 'unavailable'
+E         
+E         - unavailable
+E         + completed)
+
+tests/integration/test_monthly_semantic_contract.py:125: AssertionError
+_ test_single_task_requires_its_own_body_pairing[improving-psa.ex.barbell_bench_press-psa.ex.barbell_bench_press-True] _
+
+divergent = {'version': 'muscle-judgment-facts-1.2.2', 'target_id': 'muscle.pectoralis_major', 'target_label': '胸大肌', 'scope': {'k...-01T00:00:00+08:00', 'period_end': '2026-12-01T00:00:00+08:00', 'observed_end': '2026-12-01T00:00:00+08:00', ...}, ...}
+direction = 'improving', exercise = 'psa.ex.barbell_bench_press'
+body = 'psa.ex.barbell_bench_press', accepted = True
+
+    @pytest.mark.parametrize("direction,exercise,body,accepted", [
+        ("improving", BENCH, BENCH, True), ("declining", INCLINE, INCLINE, True),
+        ("improving", BENCH, INCLINE, False), ("declining", INCLINE, BENCH, False),
+    ])
+    def test_single_task_requires_its_own_body_pairing(divergent, direction, exercise, body, accepted):
+        owners = {f"P{index}": p["exercise_id"] for index, p in enumerate(divergent["points"], 1)}
+    
+        def choose(packet, reply):
+            reply["judgment_scope"] = "single_action"
+            reply["evidence"]["exception"] = None
+            reply["body_explanation"] = next(ref for ref, option in packet["body_options"].items()
+                                             if {owners[p] for p in option["records"]} == {body})
+    
+        result = _judge(divergent, _transport(direction, override=choose))
+        if not accepted:
+            assert result["status"] == "unavailable" and "next_step" not in result
+            assert "selection_body" in str(result["audit"]["attempts"][0]["validation_errors"])
+            return
+        assert result["status"] == "completed", result["audit"]
+        assert {owners[p] for p in result["summary"]["records"]} == {exercise}
+        assert {owners[p] for p in result["body_explanation"]["records"]} == {exercise}
+        assert result["body_selection"]["paired_changes"] == 5
+        assert result["body_selection"]["valid_option_count"] >= 2
+>       assert "胸大肌" in headline(result) and result["personal_refs"][result["summary"]["records"][0]]["exercise"] in headline(result)
+E       AssertionError: assert ('胸大肌' in '胸大肌 · 倾向进步（仅该动作，有一定把握）' and '杠铃平板卧推' in '胸大肌 · 倾向进步（仅该动作，有一定把握）')
+E        +  where '胸大肌 · 倾向进步（仅该动作，有一定把握）' = headline({'target_id': 'muscle.pectoralis_major', 'target_label': '胸大肌', 'scope': {'kind': 'month', 'period_start': '2026-11-01...3, ...}, 'dates': ['2026-10-19', '2026-10-26', '2026-11-01', '2026-11-05', '2026-11-10', '2026-11-16', ...], ...}, ...})
+E        +  and   '胸大肌 · 倾向进步（仅该动作，有一定把握）' = headline({'target_id': 'muscle.pectoralis_major', 'target_label': '胸大肌', 'scope': {'kind': 'month', 'period_start': '2026-11-01...3, ...}, 'dates': ['2026-10-19', '2026-10-26', '2026-11-01', '2026-11-05', '2026-11-10', '2026-11-16', ...], ...}, ...})
+
+tests/integration/test_monthly_semantic_contract.py:152: AssertionError
+_ test_single_task_requires_its_own_body_pairing[declining-psa.ex.dumbbell_incline_press-psa.ex.dumbbell_incline_press-True] _
+
+divergent = {'version': 'muscle-judgment-facts-1.2.2', 'target_id': 'muscle.pectoralis_major', 'target_label': '胸大肌', 'scope': {'k...-01T00:00:00+08:00', 'period_end': '2026-12-01T00:00:00+08:00', 'observed_end': '2026-12-01T00:00:00+08:00', ...}, ...}
+direction = 'declining', exercise = 'psa.ex.dumbbell_incline_press'
+body = 'psa.ex.dumbbell_incline_press', accepted = True
+
+    @pytest.mark.parametrize("direction,exercise,body,accepted", [
+        ("improving", BENCH, BENCH, True), ("declining", INCLINE, INCLINE, True),
+        ("improving", BENCH, INCLINE, False), ("declining", INCLINE, BENCH, False),
+    ])
+    def test_single_task_requires_its_own_body_pairing(divergent, direction, exercise, body, accepted):
+        owners = {f"P{index}": p["exercise_id"] for index, p in enumerate(divergent["points"], 1)}
+    
+        def choose(packet, reply):
+            reply["judgment_scope"] = "single_action"
+            reply["evidence"]["exception"] = None
+            reply["body_explanation"] = next(ref for ref, option in packet["body_options"].items()
+                                             if {owners[p] for p in option["records"]} == {body})
+    
+        result = _judge(divergent, _transport(direction, override=choose))
+        if not accepted:
+            assert result["status"] == "unavailable" and "next_step" not in result
+            assert "selection_body" in str(result["audit"]["attempts"][0]["validation_errors"])
+            return
+        assert result["status"] == "completed", result["audit"]
+        assert {owners[p] for p in result["summary"]["records"]} == {exercise}
+        assert {owners[p] for p in result["body_explanation"]["records"]} == {exercise}
+        assert result["body_selection"]["paired_changes"] == 5
+        assert result["body_selection"]["valid_option_count"] >= 2
+>       assert "胸大肌" in headline(result) and result["personal_refs"][result["summary"]["records"][0]]["exercise"] in headline(result)
+E       AssertionError: assert ('胸大肌' in '胸大肌 · 倾向退步（仅该动作，有一定把握）' and '上斜哑铃卧推' in '胸大肌 · 倾向退步（仅该动作，有一定把握）')
+E        +  where '胸大肌 · 倾向退步（仅该动作，有一定把握）' = headline({'target_id': 'muscle.pectoralis_major', 'target_label': '胸大肌', 'scope': {'kind': 'month', 'period_start': '2026-11-01...3, ...}, 'dates': ['2026-10-19', '2026-10-26', '2026-11-01', '2026-11-05', '2026-11-10', '2026-11-16', ...], ...}, ...})
+E        +  and   '胸大肌 · 倾向退步（仅该动作，有一定把握）' = headline({'target_id': 'muscle.pectoralis_major', 'target_label': '胸大肌', 'scope': {'kind': 'month', 'period_start': '2026-11-01...3, ...}, 'dates': ['2026-10-19', '2026-10-26', '2026-11-01', '2026-11-05', '2026-11-10', '2026-11-16', ...], ...}, ...})
+
+tests/integration/test_monthly_semantic_contract.py:152: AssertionError
+_ test_single_task_requires_its_own_body_pairing[improving-psa.ex.barbell_bench_press-psa.ex.dumbbell_incline_press-False] _
+
+divergent = {'version': 'muscle-judgment-facts-1.2.2', 'target_id': 'muscle.pectoralis_major', 'target_label': '胸大肌', 'scope': {'k...-01T00:00:00+08:00', 'period_end': '2026-12-01T00:00:00+08:00', 'observed_end': '2026-12-01T00:00:00+08:00', ...}, ...}
+direction = 'improving', exercise = 'psa.ex.barbell_bench_press'
+body = 'psa.ex.dumbbell_incline_press', accepted = False
+
+    @pytest.mark.parametrize("direction,exercise,body,accepted", [
+        ("improving", BENCH, BENCH, True), ("declining", INCLINE, INCLINE, True),
+        ("improving", BENCH, INCLINE, False), ("declining", INCLINE, BENCH, False),
+    ])
+    def test_single_task_requires_its_own_body_pairing(divergent, direction, exercise, body, accepted):
+        owners = {f"P{index}": p["exercise_id"] for index, p in enumerate(divergent["points"], 1)}
+    
+        def choose(packet, reply):
+            reply["judgment_scope"] = "single_action"
+            reply["evidence"]["exception"] = None
+            reply["body_explanation"] = next(ref for ref, option in packet["body_options"].items()
+                                             if {owners[p] for p in option["records"]} == {body})
+    
+        result = _judge(divergent, _transport(direction, override=choose))
+        if not accepted:
+>           assert result["status"] == "unavailable" and "next_step" not in result
+E           AssertionError: assert ('completed' == 'unavailable'
+E             
+E             - unavailable
+E             + completed)
+
+tests/integration/test_monthly_semantic_contract.py:144: AssertionError
+_ test_single_task_requires_its_own_body_pairing[declining-psa.ex.dumbbell_incline_press-psa.ex.barbell_bench_press-False] _
+
+divergent = {'version': 'muscle-judgment-facts-1.2.2', 'target_id': 'muscle.pectoralis_major', 'target_label': '胸大肌', 'scope': {'k...-01T00:00:00+08:00', 'period_end': '2026-12-01T00:00:00+08:00', 'observed_end': '2026-12-01T00:00:00+08:00', ...}, ...}
+direction = 'declining', exercise = 'psa.ex.dumbbell_incline_press'
+body = 'psa.ex.barbell_bench_press', accepted = False
+
+    @pytest.mark.parametrize("direction,exercise,body,accepted", [
+        ("improving", BENCH, BENCH, True), ("declining", INCLINE, INCLINE, True),
+        ("improving", BENCH, INCLINE, False), ("declining", INCLINE, BENCH, False),
+    ])
+    def test_single_task_requires_its_own_body_pairing(divergent, direction, exercise, body, accepted):
+        owners = {f"P{index}": p["exercise_id"] for index, p in enumerate(divergent["points"], 1)}
+    
+        def choose(packet, reply):
+            reply["judgment_scope"] = "single_action"
+            reply["evidence"]["exception"] = None
+            reply["body_explanation"] = next(ref for ref, option in packet["body_options"].items()
+                                             if {owners[p] for p in option["records"]} == {body})
+    
+        result = _judge(divergent, _transport(direction, override=choose))
+        if not accepted:
+>           assert result["status"] == "unavailable" and "next_step" not in result
+E           AssertionError: assert ('completed' == 'unavailable'
+E             
+E             - unavailable
+E             + completed)
+
+tests/integration/test_monthly_semantic_contract.py:144: AssertionError
+__________________ test_divergence_preserves_both_directions ___________________
+
+divergent = {'version': 'muscle-judgment-facts-1.2.2', 'target_id': 'muscle.pectoralis_major', 'target_label': '胸大肌', 'scope': {'k...-01T00:00:00+08:00', 'period_end': '2026-12-01T00:00:00+08:00', 'observed_end': '2026-12-01T00:00:00+08:00', ...}, ...}
+
+    def test_divergence_preserves_both_directions(divergent):
+        result = _judge(divergent, _transport("indeterminate"))
+        assert result["status"] == "completed", result["audit"]
+>       assert "分化" in headline(result)
+E       AssertionError: assert '分化' in '胸大肌 · 暂无法判定（目标相关任务，有一定把握）'
+E        +  where '胸大肌 · 暂无法判定（目标相关任务，有一定把握）' = headline({'target_id': 'muscle.pectoralis_major', 'target_label': '胸大肌', 'scope': {'kind': 'month', 'period_start': '2026-11-01...3, ...}, 'dates': ['2026-10-19', '2026-10-26', '2026-11-01', '2026-11-05', '2026-11-10', '2026-11-16', ...], ...}, ...})
+
+tests/integration/test_monthly_semantic_contract.py:158: AssertionError
+_ test_public_target_label_is_independent_of_plan_and_private_notes[selected] __
+
+divergent = {'version': 'muscle-judgment-facts-1.2.2', 'target_id': 'muscle.pectoralis_major', 'target_label': '胸大肌', 'scope': {'k...-01T00:00:00+08:00', 'period_end': '2026-12-01T00:00:00+08:00', 'observed_end': '2026-12-01T00:00:00+08:00', ...}, ...}
+plan = 'selected'
+
+    @pytest.mark.parametrize("plan", ["none", "selected", "duplicate"])
+    def test_public_target_label_is_independent_of_plan_and_private_notes(divergent, plan):
+        case = deepcopy(divergent)
+        if plan == "none":
+            case["plan"] = []
+        if plan == "duplicate":
+            case["plan"].append({**case["plan"][0], "instance_id": "private-test-instance"})
+        for row in case["plan"]:
+            row["targets"]["note"] = "private-test-note"
+            row["local_applicability"] = {"reason": "private-test-status"}
+    
+        def inspect(packet, response):
+            assert packet["target"] == "胸大肌"
+            assert "private-test" not in json.dumps(packet)
+    
+>       result = _judge(case, _transport("indeterminate", override=inspect))
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/integration/test_monthly_semantic_contract.py:177: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/integration/test_monthly_selection_baselines.py:59: in _judge
+    return client.judge(case, _sources(), allow_network=NetworkConsent(True).grant(), **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/healthzip/ai/muscle_judgment.py:1068: in judge
+    completion = self._transport(self.endpoint, self.config, payload, remaining)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/integration/test_monthly_semantic_contract.py:59: in inject
+    override(packet, response)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+packet = {'entry': 'month', 'target': '用户本次声明或经核对的训练目标', 'outcomes': ['fixed_load_repetitions', 'local_muscular_endurance'], 'c... 'G1', 'scope': 'in_period', 'originals': ['P7', 'P10', 'P13', 'P16', 'P19', 'P22'], 'exercise': 'E1', ...}, ...}, ...}
+response = {'evidence': {'primary': {'comparison': 'T4', 'pattern': 'up', 'weight': 'representative', 'method': 'M1'}, 'secondary...t': 'matched', 'method': 'M1'}], 'exception': None}, 'recent': ['P22', 'P23'], 'transition': None, 'change': None, ...}
+
+    def inspect(packet, response):
+>       assert packet["target"] == "胸大肌"
+E       AssertionError: assert '用户本次声明或经核对的训练目标' == '胸大肌'
+E         
+E         - 胸大肌
+E         + 用户本次声明或经核对的训练目标
+
+tests/integration/test_monthly_semantic_contract.py:174: AssertionError
+_ test_public_target_label_is_independent_of_plan_and_private_notes[duplicate] _
+
+divergent = {'version': 'muscle-judgment-facts-1.2.2', 'target_id': 'muscle.pectoralis_major', 'target_label': '胸大肌', 'scope': {'k...-01T00:00:00+08:00', 'period_end': '2026-12-01T00:00:00+08:00', 'observed_end': '2026-12-01T00:00:00+08:00', ...}, ...}
+plan = 'duplicate'
+
+    @pytest.mark.parametrize("plan", ["none", "selected", "duplicate"])
+    def test_public_target_label_is_independent_of_plan_and_private_notes(divergent, plan):
+        case = deepcopy(divergent)
+        if plan == "none":
+            case["plan"] = []
+        if plan == "duplicate":
+            case["plan"].append({**case["plan"][0], "instance_id": "private-test-instance"})
+        for row in case["plan"]:
+            row["targets"]["note"] = "private-test-note"
+            row["local_applicability"] = {"reason": "private-test-status"}
+    
+        def inspect(packet, response):
+            assert packet["target"] == "胸大肌"
+            assert "private-test" not in json.dumps(packet)
+    
+>       result = _judge(case, _transport("indeterminate", override=inspect))
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/integration/test_monthly_semantic_contract.py:177: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/integration/test_monthly_selection_baselines.py:59: in _judge
+    return client.judge(case, _sources(), allow_network=NetworkConsent(True).grant(), **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/healthzip/ai/muscle_judgment.py:1068: in judge
+    completion = self._transport(self.endpoint, self.config, payload, remaining)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/integration/test_monthly_semantic_contract.py:59: in inject
+    override(packet, response)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+packet = {'entry': 'month', 'target': '用户本次声明或经核对的训练目标', 'outcomes': ['fixed_load_repetitions', 'local_muscular_endurance'], 'c... 'G1', 'scope': 'in_period', 'originals': ['P7', 'P10', 'P13', 'P16', 'P19', 'P22'], 'exercise': 'E1', ...}, ...}, ...}
+response = {'evidence': {'primary': {'comparison': 'T4', 'pattern': 'up', 'weight': 'representative', 'method': 'M1'}, 'secondary...t': 'matched', 'method': 'M1'}], 'exception': None}, 'recent': ['P22', 'P23'], 'transition': None, 'change': None, ...}
+
+    def inspect(packet, response):
+>       assert packet["target"] == "胸大肌"
+E       AssertionError: assert '用户本次声明或经核对的训练目标' == '胸大肌'
+E         
+E         - 胸大肌
+E         + 用户本次声明或经核对的训练目标
+
+tests/integration/test_monthly_semantic_contract.py:174: AssertionError
+________ test_two_matching_supports_cannot_hide_a_third_counterexample _________
+
+tmp_path = PosixPath('/tmp/pytest-user/pytest-1623/test_two_matching_supports_can0')
+
+    def test_two_matching_supports_cannot_hide_a_third_counterexample(tmp_path):
+        rows = [*MORNING,
+                *((day, 10, INCLINE, reps) for day, reps in enumerate((8, 9, 10), 1)),
+                *((day, 13, FLY, reps) for day, reps in enumerate((12, 11, 10), 1))]
+        case = case_from_service(tmp_path, rows=rows)
+    
+        def omit(packet, reply):
+            reply["evidence"]["exception"] = None
+            assert reply["judgment_scope"] == "target_tasks"
+            assert reply["evidence"]["secondary"][0]["pattern"] == "up"
+    
+        result = _judge(case, _transport("improving", override=omit, validate=False))
+>       assert result["status"] == "unavailable" and "direction" not in result
+E       AssertionError: assert ('completed' == 'unavailable'
+E         
+E         - unavailable
+E         + completed)
+
+tests/integration/test_monthly_semantic_contract.py:193: AssertionError
+_______ test_oversize_complete_request_never_spends_transport_or_repair ________
+
+divergent = {'version': 'muscle-judgment-facts-1.2.2', 'target_id': 'muscle.pectoralis_major', 'target_label': '胸大肌', 'scope': {'k...-01T00:00:00+08:00', 'period_end': '2026-12-01T00:00:00+08:00', 'observed_end': '2026-12-01T00:00:00+08:00', ...}, ...}
+
+    def test_oversize_complete_request_never_spends_transport_or_repair(divergent):
+        from tests.integration.test_monthly_selection_baselines import _sources
+        from tests.unit.test_muscle_judgment_model import _client
+        from healthzip.ai.consent import NetworkConsent
+    
+        sources = _sources()
+        # Keep the compact packet under the limit while pushing the full request over it.
+        sources[0]["context"] = ["测" * 13000]
+        budget = JudgmentBudget(20)
+>       result = _client(lambda *_: pytest.fail("Oversize request should not be sent"), selection=True).judge(
+            divergent, sources, allow_network=NetworkConsent(True).grant(), budget=budget)
+
+tests/integration/test_monthly_semantic_contract.py:206: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/healthzip/ai/muscle_judgment.py:1068: in judge
+    completion = self._transport(self.endpoint, self.config, payload, remaining)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+_ = ('https://controlled.invalid/v1/chat/completions', AIConfig(base_url='https://controlled.invalid', model='controlled-m...lanation', 'direction', 'confidence', 'judgment_scope', 'recent', ...], 'additionalProperties': False, ...}}}, ...}, 5)
+
+>   result = _client(lambda *_: pytest.fail("Oversize request should not be sent"), selection=True).judge(
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        divergent, sources, allow_network=NetworkConsent(True).grant(), budget=budget)
+E   Failed: Oversize request should not be sent
+
+tests/integration/test_monthly_semantic_contract.py:206: Failed
+=========================== short test summary info ============================
+FAILED tests/integration/test_monthly_semantic_contract.py::test_evening_reversal_rejects_false_improvement_and_binds_the_actual_peak
+FAILED tests/integration/test_monthly_semantic_contract.py::test_staggered_tasks_have_different_latest_actuals[False]
+FAILED tests/integration/test_monthly_semantic_contract.py::test_staggered_tasks_have_different_latest_actuals[True]
+FAILED tests/integration/test_monthly_semantic_contract.py::test_steady_second_task_cannot_hide_opposite_task[improving]
+FAILED tests/integration/test_monthly_semantic_contract.py::test_steady_second_task_cannot_hide_opposite_task[declining]
+FAILED tests/integration/test_monthly_semantic_contract.py::test_single_task_requires_its_own_body_pairing[improving-psa.ex.barbell_bench_press-psa.ex.barbell_bench_press-True]
+FAILED tests/integration/test_monthly_semantic_contract.py::test_single_task_requires_its_own_body_pairing[declining-psa.ex.dumbbell_incline_press-psa.ex.dumbbell_incline_press-True]
+FAILED tests/integration/test_monthly_semantic_contract.py::test_single_task_requires_its_own_body_pairing[improving-psa.ex.barbell_bench_press-psa.ex.dumbbell_incline_press-False]
+FAILED tests/integration/test_monthly_semantic_contract.py::test_single_task_requires_its_own_body_pairing[declining-psa.ex.dumbbell_incline_press-psa.ex.barbell_bench_press-False]
+FAILED tests/integration/test_monthly_semantic_contract.py::test_divergence_preserves_both_directions
+FAILED tests/integration/test_monthly_semantic_contract.py::test_public_target_label_is_independent_of_plan_and_private_notes[selected]
+FAILED tests/integration/test_monthly_semantic_contract.py::test_public_target_label_is_independent_of_plan_and_private_notes[duplicate]
+FAILED tests/integration/test_monthly_semantic_contract.py::test_two_matching_supports_cannot_hide_a_third_counterexample
+FAILED tests/integration/test_monthly_semantic_contract.py::test_oversize_complete_request_never_spends_transport_or_repair
+14 failed, 2 passed in 4.92s

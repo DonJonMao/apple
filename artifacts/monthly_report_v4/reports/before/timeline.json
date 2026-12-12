@@ -1,0 +1,543 @@
+{
+  "synthetic_only": true,
+  "external_calls": 0,
+  "cases": {
+    "one_session_per_day_control": {
+      "rows_day_hour_exercise_reps": [
+        [
+          1,
+          8,
+          "psa.ex.barbell_bench_press",
+          8
+        ],
+        [
+          2,
+          8,
+          "psa.ex.barbell_bench_press",
+          9
+        ],
+        [
+          3,
+          8,
+          "psa.ex.barbell_bench_press",
+          10
+        ]
+      ],
+      "fact_target": [
+        {
+          "findings": [
+            "杠铃平板卧推（合计外重60 kg，第 1 个工作组）：2026-11-01 至 2026-11-03，8→10 次，各次记录逐次增加。 本期中位数 9 次。"
+          ],
+          "label": "胸大肌",
+          "limitation": "以上描述相关动作的记录表现；当前没有适用局部形态测量，不能据此定位肌肉增长、流失或局部恢复状态。实际休息未记录；相同自报 RIR 不排除实际努力波动。",
+          "target_id": "muscle.pectoralis_major"
+        }
+      ],
+      "runs": [
+        {
+          "mode": "all_required",
+          "inputs": [
+            {
+              "allowed_recent": [
+                "P2",
+                "P3"
+              ],
+              "required_recent": [
+                "P3"
+              ],
+              "required_outside_allowed": [],
+              "comparisons": {
+                "T1": {
+                  "track": "G1",
+                  "scope": "whole_track",
+                  "exercise": "E1",
+                  "independent_days": 3,
+                  "weight_options": [
+                    "representative",
+                    "matched",
+                    "limited"
+                  ],
+                  "matched": true,
+                  "pattern_options": [
+                    "up",
+                    "continuous_up"
+                  ],
+                  "order_changed": false,
+                  "setup_changed": false,
+                  "effort_changed": false,
+                  "in_period_only": true
+                }
+              },
+              "response": {
+                "evidence": {
+                  "primary": {
+                    "comparison": "T1",
+                    "pattern": "up",
+                    "weight": "representative",
+                    "method": "M1"
+                  },
+                  "secondary": [],
+                  "exception": null
+                },
+                "recent": [
+                  "P3"
+                ],
+                "transition": null,
+                "change": null,
+                "sensitivity": "T1",
+                "direction": "improving",
+                "confidence": "moderate",
+                "observe": {
+                  "choice": "V2",
+                  "alternative": null
+                },
+                "body_explanation": "H1",
+                "judgment_scope": "single_action"
+              },
+              "schema_errors": []
+            }
+          ],
+          "headline": "胸大肌 · 倾向进步（仅该动作，有一定把握）",
+          "status": "completed",
+          "summary": {
+            "text": "杠铃平板卧推，末次实绩高于首次。这是事先指定的代表动作。所引实绩的实际 RIR 均为 2。部分或全部休息时长未知。原组对照为2026-11-01 8 次和2026-11-03 10 次。",
+            "records": [
+              "P1",
+              "P2",
+              "P3"
+            ],
+            "sources": [
+              "M1",
+              "M2"
+            ]
+          },
+          "recent": {
+            "text": "所引实绩为杠铃平板卧推 2026-11-03 10 次。",
+            "records": [
+              "P3"
+            ],
+            "sources": []
+          },
+          "action": "尚未选择当前计划，先确认后续是否安排该动作及当日状态；历史负荷仅作为核对记录。先核对已记录执行条件与当日感受。参照 2026-11-03 的实际训练。最近实际基线为杠铃平板卧推 2026-11-03 10 次，用于核对后续记录。",
+          "audit": [
+            {
+              "validation_errors": [],
+              "publication_valid": true
+            }
+          ]
+        }
+      ]
+    },
+    "same_day_reversal": {
+      "rows_day_hour_exercise_reps": [
+        [
+          1,
+          8,
+          "psa.ex.barbell_bench_press",
+          8
+        ],
+        [
+          2,
+          8,
+          "psa.ex.barbell_bench_press",
+          9
+        ],
+        [
+          3,
+          8,
+          "psa.ex.barbell_bench_press",
+          10
+        ],
+        [
+          3,
+          18,
+          "psa.ex.barbell_bench_press",
+          7
+        ]
+      ],
+      "fact_target": [
+        {
+          "findings": [
+            "杠铃平板卧推（合计外重60 kg，第 1 个工作组）：月内有升有降，2026-11-03 达到记录最高值 10 次；2026-11-03 至 2026-11-03 连续 1 次相邻减少，最近记录为 7 次。 本期中位数 8.5 次。"
+          ],
+          "label": "胸大肌",
+          "limitation": "以上描述相关动作的记录表现；当前没有适用局部形态测量，不能据此定位肌肉增长、流失或局部恢复状态。实际休息未记录；相同自报 RIR 不排除实际努力波动。",
+          "target_id": "muscle.pectoralis_major"
+        }
+      ],
+      "runs": [
+        {
+          "mode": "all_required",
+          "inputs": [
+            {
+              "allowed_recent": [
+                "P2",
+                "P3",
+                "P4"
+              ],
+              "required_recent": [
+                "P4"
+              ],
+              "required_outside_allowed": [],
+              "comparisons": {
+                "T1": {
+                  "track": "G1",
+                  "scope": "whole_track",
+                  "exercise": "E1",
+                  "independent_days": 3,
+                  "weight_options": [
+                    "representative",
+                    "matched",
+                    "limited"
+                  ],
+                  "matched": true,
+                  "pattern_options": [
+                    "up",
+                    "continuous_up"
+                  ],
+                  "order_changed": false,
+                  "setup_changed": false,
+                  "effort_changed": false,
+                  "in_period_only": true
+                }
+              },
+              "response": {
+                "evidence": {
+                  "primary": {
+                    "comparison": "T1",
+                    "pattern": "up",
+                    "weight": "representative",
+                    "method": "M1"
+                  },
+                  "secondary": [],
+                  "exception": null
+                },
+                "recent": [
+                  "P4"
+                ],
+                "transition": null,
+                "change": null,
+                "sensitivity": "T1",
+                "direction": "improving",
+                "confidence": "moderate",
+                "observe": {
+                  "choice": "V2",
+                  "alternative": null
+                },
+                "body_explanation": "H1",
+                "judgment_scope": "single_action"
+              },
+              "schema_errors": []
+            }
+          ],
+          "headline": "胸大肌 · 倾向进步（仅该动作，有一定把握）",
+          "status": "completed",
+          "summary": {
+            "text": "杠铃平板卧推，末次实绩高于首次。这是事先指定的代表动作。所引实绩的实际 RIR 均为 2。部分或全部休息时长未知。原组对照为2026-11-01 8 次和2026-11-03 10 次。",
+            "records": [
+              "P1",
+              "P2",
+              "P4"
+            ],
+            "sources": [
+              "M1",
+              "M2"
+            ]
+          },
+          "recent": {
+            "text": "所引实绩为杠铃平板卧推 2026-11-03 7 次。",
+            "records": [
+              "P4"
+            ],
+            "sources": []
+          },
+          "action": "尚未选择当前计划，先确认后续是否安排该动作及当日状态；历史负荷仅作为核对记录。先核对已记录执行条件与当日感受。参照 2026-11-03 的实际训练。最近实际基线为杠铃平板卧推 2026-11-03 7 次，用于核对后续记录。",
+          "audit": [
+            {
+              "validation_errors": [],
+              "publication_valid": true
+            }
+          ]
+        }
+      ]
+    },
+    "staggered_exercises": {
+      "rows_day_hour_exercise_reps": [
+        [
+          1,
+          8,
+          "psa.ex.barbell_bench_press",
+          8
+        ],
+        [
+          2,
+          8,
+          "psa.ex.barbell_bench_press",
+          9
+        ],
+        [
+          3,
+          8,
+          "psa.ex.barbell_bench_press",
+          10
+        ],
+        [
+          17,
+          8,
+          "psa.ex.dumbbell_incline_press",
+          8
+        ],
+        [
+          22,
+          8,
+          "psa.ex.dumbbell_incline_press",
+          9
+        ],
+        [
+          27,
+          8,
+          "psa.ex.dumbbell_incline_press",
+          10
+        ]
+      ],
+      "fact_target": [
+        {
+          "findings": [
+            "杠铃平板卧推（合计外重60 kg，第 1 个工作组）：2026-11-01 至 2026-11-03，8→10 次，各次记录逐次增加。 本期中位数 9 次。",
+            "上斜哑铃卧推（每只20 kg，第 1 个工作组）：2026-11-17 至 2026-11-27，8→10 次，各次记录逐次增加。 本期中位数 9 次。"
+          ],
+          "label": "胸大肌",
+          "limitation": "以上描述相关动作的记录表现；当前没有适用局部形态测量，不能据此定位肌肉增长、流失或局部恢复状态。实际休息未记录；相同自报 RIR 不排除实际努力波动。",
+          "target_id": "muscle.pectoralis_major"
+        }
+      ],
+      "runs": [
+        {
+          "mode": "all_required",
+          "inputs": [
+            {
+              "allowed_recent": [
+                "P5",
+                "P6"
+              ],
+              "required_recent": [
+                "P3",
+                "P6"
+              ],
+              "required_outside_allowed": [
+                "P3"
+              ],
+              "comparisons": {
+                "T1": {
+                  "track": "G1",
+                  "scope": "whole_track",
+                  "exercise": "E1",
+                  "independent_days": 3,
+                  "weight_options": [
+                    "representative",
+                    "matched",
+                    "limited"
+                  ],
+                  "matched": true,
+                  "pattern_options": [
+                    "up",
+                    "continuous_up"
+                  ],
+                  "order_changed": false,
+                  "setup_changed": false,
+                  "effort_changed": false,
+                  "in_period_only": true
+                },
+                "T2": {
+                  "track": "G2",
+                  "scope": "whole_track",
+                  "exercise": "E2",
+                  "independent_days": 3,
+                  "weight_options": [
+                    "matched",
+                    "limited"
+                  ],
+                  "matched": true,
+                  "pattern_options": [
+                    "up",
+                    "continuous_up"
+                  ],
+                  "order_changed": false,
+                  "setup_changed": false,
+                  "effort_changed": false,
+                  "in_period_only": true
+                }
+              },
+              "response": {
+                "evidence": {
+                  "primary": {
+                    "comparison": "T2",
+                    "pattern": "up",
+                    "weight": "matched",
+                    "method": "M1"
+                  },
+                  "secondary": [
+                    {
+                      "comparison": "T1",
+                      "pattern": "up",
+                      "weight": "representative",
+                      "method": "M1"
+                    }
+                  ],
+                  "exception": null
+                },
+                "recent": [
+                  "P3",
+                  "P6"
+                ],
+                "transition": null,
+                "change": null,
+                "sensitivity": "T2",
+                "direction": "improving",
+                "confidence": "moderate",
+                "observe": {
+                  "choice": "V2",
+                  "alternative": "V4"
+                },
+                "body_explanation": "H1",
+                "judgment_scope": "target_tasks"
+              },
+              "schema_errors": []
+            }
+          ],
+          "headline": "胸大肌 · 本次研判未完成。模型输出未通过依据核验。",
+          "status": "unavailable",
+          "summary": null,
+          "recent": null,
+          "action": null,
+          "audit": [
+            {
+              "validation_errors": [
+                "selection_recent_records",
+                {
+                  "code": "selection_recent_records"
+                }
+              ],
+              "publication_valid": false
+            }
+          ]
+        },
+        {
+          "mode": "only_allowed",
+          "inputs": [
+            {
+              "allowed_recent": [
+                "P5",
+                "P6"
+              ],
+              "required_recent": [
+                "P3",
+                "P6"
+              ],
+              "required_outside_allowed": [
+                "P3"
+              ],
+              "comparisons": {
+                "T1": {
+                  "track": "G1",
+                  "scope": "whole_track",
+                  "exercise": "E1",
+                  "independent_days": 3,
+                  "weight_options": [
+                    "representative",
+                    "matched",
+                    "limited"
+                  ],
+                  "matched": true,
+                  "pattern_options": [
+                    "up",
+                    "continuous_up"
+                  ],
+                  "order_changed": false,
+                  "setup_changed": false,
+                  "effort_changed": false,
+                  "in_period_only": true
+                },
+                "T2": {
+                  "track": "G2",
+                  "scope": "whole_track",
+                  "exercise": "E2",
+                  "independent_days": 3,
+                  "weight_options": [
+                    "matched",
+                    "limited"
+                  ],
+                  "matched": true,
+                  "pattern_options": [
+                    "up",
+                    "continuous_up"
+                  ],
+                  "order_changed": false,
+                  "setup_changed": false,
+                  "effort_changed": false,
+                  "in_period_only": true
+                }
+              },
+              "response": {
+                "evidence": {
+                  "primary": {
+                    "comparison": "T2",
+                    "pattern": "up",
+                    "weight": "matched",
+                    "method": "M1"
+                  },
+                  "secondary": [
+                    {
+                      "comparison": "T1",
+                      "pattern": "up",
+                      "weight": "representative",
+                      "method": "M1"
+                    }
+                  ],
+                  "exception": null
+                },
+                "recent": [
+                  "P6"
+                ],
+                "transition": null,
+                "change": null,
+                "sensitivity": "T2",
+                "direction": "improving",
+                "confidence": "moderate",
+                "observe": {
+                  "choice": "V2",
+                  "alternative": "V4"
+                },
+                "body_explanation": "H1",
+                "judgment_scope": "target_tasks"
+              },
+              "schema_errors": [
+                "['P6'] is too short",
+                "{'evidence': {'primary': {'comparison': 'T2', 'pattern': 'up', 'weight': 'matched', 'method': 'M1'}, 'secondary': [{'comparison': 'T1', 'pattern': 'up', 'weight': 'representative', 'method': 'M1'}], 'exception': None}, 'recent': ['P6'], 'transition': None, 'change': None, 'sensitivity': 'T2', 'direction': 'improving', 'confidence': 'moderate', 'observe': {'choice': 'V2', 'alternative': 'V4'}, 'body_explanation': 'H1', 'judgment_scope': 'target_tasks'} is not valid under any of the given schemas"
+              ]
+            }
+          ],
+          "headline": "胸大肌 · 本次研判未完成。模型输出未通过依据核验。",
+          "status": "unavailable",
+          "summary": null,
+          "recent": null,
+          "action": null,
+          "audit": [
+            {
+              "validation_errors": [
+                "selection_recent_must_cover_latest_primary_findings",
+                {
+                  "code": "selection_recent_must_cover_latest_primary_findings",
+                  "missing_originals": [
+                    "P3"
+                  ]
+                }
+              ],
+              "publication_valid": false
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
