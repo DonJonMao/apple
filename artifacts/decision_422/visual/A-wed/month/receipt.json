@@ -1,0 +1,1724 @@
+{
+  "browser": "159.0.8154.6",
+  "period": "month",
+  "errors": [],
+  "console": [],
+  "external": [],
+  "before": {
+    "joint_period_report": 2,
+    "analysis_run": 2,
+    "workflow_run": 0,
+    "report_content_object": 291,
+    "strength_set": 27,
+    "training_event": 105,
+    "source_revision": 9,
+    "frozen_sha256": "24121a93fe4f2cf60ab8fe6061ddbe37ae7d8537b7873fef2191ea1a12ee437f"
+  },
+  "views": {
+    "390": {
+      "width": 390,
+      "height": 844,
+      "scroll": 390,
+      "material": "saturate(1.4) blur(18px)",
+      "bar": "rgba(246, 251, 255, 0.88)",
+      "scheme": "light",
+      "colors": {
+        "text": "#102439",
+        "card": "#fff",
+        "control": "#eef4f8",
+        "accent": "#007569",
+        "button": "#006e65",
+        "on": "#fff",
+        "selected": "#d5f5ed",
+        "muted": "#455c72",
+        "purple": "#5838ae",
+        "old": "#607891",
+        "warn": "#a53d0a",
+        "glass": "#f6fbffe0",
+        "focus": "#075ca7",
+        "bg": "#ecf3fa"
+      },
+      "boxes": {
+        "hz-headline": {
+          "x": 16,
+          "y": 161.171875,
+          "width": 358,
+          "height": 29.15625,
+          "bottom": 190.328125,
+          "font": 23.52,
+          "visible": true
+        },
+        "hz-plot": {
+          "x": 12,
+          "y": 223.515625,
+          "width": 366,
+          "height": 367.421875,
+          "bottom": 590.9375,
+          "font": 16,
+          "visible": true
+        },
+        "hz-pair": {
+          "x": 12,
+          "y": 598.125,
+          "width": 366,
+          "height": 97.0625,
+          "bottom": 695.1875,
+          "font": 16,
+          "visible": true
+        },
+        "hz-step": {
+          "x": 27.875,
+          "y": 741.25,
+          "width": 334.25,
+          "height": 22.71875,
+          "bottom": 763.96875,
+          "font": 16,
+          "visible": true
+        },
+        "hz-safety": {
+          "x": 27.875,
+          "y": 767.15625,
+          "width": 334.25,
+          "height": 46.0625,
+          "bottom": 813.21875,
+          "font": 16,
+          "visible": true
+        },
+        "hz-update": {
+          "x": 27.875,
+          "y": 817.21875,
+          "width": 334.25,
+          "height": 20.875,
+          "bottom": 838.09375,
+          "font": 14.4,
+          "visible": true
+        }
+      },
+      "bad": [],
+      "ratios": {
+        "text-card": 15.748,
+        "text-selected": 13.583,
+        "muted-card": 6.938,
+        "muted-control": 6.254,
+        "purple-selected": 6.989,
+        "warn-card": 6.419,
+        "on-button": 6.143,
+        "accent-card": 5.602,
+        "old-card": 4.572,
+        "old-selected": 3.944,
+        "focus-card": 6.779,
+        "focus-selected": 5.847,
+        "accent-selected": 4.832,
+        "text-glass-on-0": 11.464,
+        "muted-glass-on-0": 5.051,
+        "focus-glass-on-0": 4.935,
+        "text-glass-on-1": 15.195,
+        "muted-glass-on-1": 6.694,
+        "focus-glass-on-1": 6.541
+      }
+    },
+    "dark-390": {
+      "width": 390,
+      "height": 844,
+      "scroll": 390,
+      "material": "saturate(1.4) blur(18px)",
+      "bar": "rgba(16, 35, 51, 0.93)",
+      "scheme": "dark",
+      "colors": {
+        "text": "#eef5ff",
+        "card": "#142535",
+        "control": "#1c3246",
+        "accent": "#54e0c4",
+        "button": "#53dfc4",
+        "on": "#062b30",
+        "selected": "#10443f",
+        "muted": "#b6c9dc",
+        "purple": "#c6b6ff",
+        "old": "#95abc5",
+        "warn": "#ffb386",
+        "glass": "#102333ed",
+        "focus": "#96d1ff",
+        "bg": "#0c1724"
+      },
+      "boxes": {
+        "hz-headline": {
+          "x": 16,
+          "y": 161.171875,
+          "width": 358,
+          "height": 29.15625,
+          "bottom": 190.328125,
+          "font": 23.52,
+          "visible": true
+        },
+        "hz-plot": {
+          "x": 12,
+          "y": 223.515625,
+          "width": 366,
+          "height": 367.421875,
+          "bottom": 590.9375,
+          "font": 16,
+          "visible": true
+        },
+        "hz-pair": {
+          "x": 12,
+          "y": 598.125,
+          "width": 366,
+          "height": 97.0625,
+          "bottom": 695.1875,
+          "font": 16,
+          "visible": true
+        },
+        "hz-step": {
+          "x": 27.875,
+          "y": 741.25,
+          "width": 334.25,
+          "height": 22.71875,
+          "bottom": 763.96875,
+          "font": 16,
+          "visible": true
+        },
+        "hz-safety": {
+          "x": 27.875,
+          "y": 767.15625,
+          "width": 334.25,
+          "height": 46.0625,
+          "bottom": 813.21875,
+          "font": 16,
+          "visible": true
+        },
+        "hz-update": {
+          "x": 27.875,
+          "y": 817.21875,
+          "width": 334.25,
+          "height": 20.875,
+          "bottom": 838.09375,
+          "font": 14.4,
+          "visible": true
+        }
+      },
+      "bad": [],
+      "ratios": {
+        "text-card": 14.223,
+        "text-selected": 9.966,
+        "muted-card": 9.197,
+        "muted-control": 7.765,
+        "purple-selected": 6.006,
+        "warn-card": 8.95,
+        "on-button": 9.112,
+        "accent-card": 9.538,
+        "old-card": 6.62,
+        "old-selected": 4.639,
+        "focus-card": 9.557,
+        "focus-selected": 6.696,
+        "accent-selected": 6.683,
+        "text-glass-on-0": 15.022,
+        "muted-glass-on-0": 9.714,
+        "focus-glass-on-0": 10.094,
+        "text-glass-on-1": 11.912,
+        "muted-glass-on-1": 7.703,
+        "focus-glass-on-1": 8.004
+      }
+    },
+    "dark-1440": {
+      "width": 1440,
+      "height": 900,
+      "scroll": 1440,
+      "material": "saturate(1.4) blur(18px)",
+      "bar": "rgba(16, 35, 51, 0.93)",
+      "scheme": "dark",
+      "colors": {
+        "text": "#eef5ff",
+        "card": "#142535",
+        "control": "#1c3246",
+        "accent": "#54e0c4",
+        "button": "#53dfc4",
+        "on": "#062b30",
+        "selected": "#10443f",
+        "muted": "#b6c9dc",
+        "purple": "#c6b6ff",
+        "old": "#95abc5",
+        "warn": "#ffb386",
+        "glass": "#102333ed",
+        "focus": "#96d1ff",
+        "bg": "#0c1724"
+      },
+      "boxes": {
+        "hz-headline": {
+          "x": 148,
+          "y": 170.828125,
+          "width": 1144,
+          "height": 36.6875,
+          "bottom": 207.515625,
+          "font": 29.6,
+          "visible": true
+        },
+        "hz-plot": {
+          "x": 144,
+          "y": 243.578125,
+          "width": 666.578125,
+          "height": 471.09375,
+          "bottom": 714.671875,
+          "font": 16,
+          "visible": true
+        },
+        "hz-pair": {
+          "x": 826.578125,
+          "y": 243.578125,
+          "width": 469.40625,
+          "height": 97.6875,
+          "bottom": 341.265625,
+          "font": 16,
+          "visible": true
+        },
+        "hz-step": {
+          "x": 849.171875,
+          "y": 408.9375,
+          "width": 424.21875,
+          "height": 25.890625,
+          "bottom": 434.828125,
+          "font": 18.24,
+          "visible": true
+        },
+        "hz-safety": {
+          "x": 849.171875,
+          "y": 440.09375,
+          "width": 424.21875,
+          "height": 46.0625,
+          "bottom": 486.15625,
+          "font": 16,
+          "visible": true
+        },
+        "hz-update": {
+          "x": 849.171875,
+          "y": 492.234375,
+          "width": 424.21875,
+          "height": 20.875,
+          "bottom": 513.109375,
+          "font": 14.4,
+          "visible": true
+        }
+      },
+      "bad": [],
+      "ratios": {
+        "text-card": 14.223,
+        "text-selected": 9.966,
+        "muted-card": 9.197,
+        "muted-control": 7.765,
+        "purple-selected": 6.006,
+        "warn-card": 8.95,
+        "on-button": 9.112,
+        "accent-card": 9.538,
+        "old-card": 6.62,
+        "old-selected": 4.639,
+        "focus-card": 9.557,
+        "focus-selected": 6.696,
+        "accent-selected": 6.683,
+        "text-glass-on-0": 15.022,
+        "muted-glass-on-0": 9.714,
+        "focus-glass-on-0": 10.094,
+        "text-glass-on-1": 11.912,
+        "muted-glass-on-1": 7.703,
+        "focus-glass-on-1": 8.004
+      }
+    },
+    "dark-320": {
+      "width": 320,
+      "height": 844,
+      "scroll": 320,
+      "material": "saturate(1.4) blur(18px)",
+      "bar": "rgba(16, 35, 51, 0.93)",
+      "scheme": "dark",
+      "colors": {
+        "text": "#eef5ff",
+        "card": "#142535",
+        "control": "#1c3246",
+        "accent": "#54e0c4",
+        "button": "#53dfc4",
+        "on": "#062b30",
+        "selected": "#10443f",
+        "muted": "#b6c9dc",
+        "purple": "#c6b6ff",
+        "old": "#95abc5",
+        "warn": "#ffb386",
+        "glass": "#102333ed",
+        "focus": "#96d1ff",
+        "bg": "#0c1724"
+      },
+      "boxes": {
+        "hz-headline": {
+          "x": 16,
+          "y": 161.171875,
+          "width": 288,
+          "height": 58.3125,
+          "bottom": 219.484375,
+          "font": 23.52,
+          "visible": true
+        },
+        "hz-plot": {
+          "x": 12,
+          "y": 252.671875,
+          "width": 296,
+          "height": 565.71875,
+          "bottom": 818.390625,
+          "font": 16,
+          "visible": true
+        },
+        "hz-pair": {
+          "x": 12,
+          "y": 825.578125,
+          "width": 296,
+          "height": 97.0625,
+          "bottom": 922.640625,
+          "font": 16,
+          "visible": false
+        },
+        "hz-step": {
+          "x": 27.875,
+          "y": 968.703125,
+          "width": 264.25,
+          "height": 45.4375,
+          "bottom": 1014.140625,
+          "font": 16,
+          "visible": false
+        },
+        "hz-safety": {
+          "x": 27.875,
+          "y": 1017.328125,
+          "width": 264.25,
+          "height": 46.0625,
+          "bottom": 1063.390625,
+          "font": 16,
+          "visible": false
+        },
+        "hz-update": {
+          "x": 27.875,
+          "y": 1067.390625,
+          "width": 264.25,
+          "height": 20.875,
+          "bottom": 1088.265625,
+          "font": 14.4,
+          "visible": false
+        }
+      },
+      "bad": [],
+      "ratios": {
+        "text-card": 14.223,
+        "text-selected": 9.966,
+        "muted-card": 9.197,
+        "muted-control": 7.765,
+        "purple-selected": 6.006,
+        "warn-card": 8.95,
+        "on-button": 9.112,
+        "accent-card": 9.538,
+        "old-card": 6.62,
+        "old-selected": 4.639,
+        "focus-card": 9.557,
+        "focus-selected": 6.696,
+        "accent-selected": 6.683,
+        "text-glass-on-0": 15.022,
+        "muted-glass-on-0": 9.714,
+        "focus-glass-on-0": 10.094,
+        "text-glass-on-1": 11.912,
+        "muted-glass-on-1": 7.703,
+        "focus-glass-on-1": 8.004
+      }
+    },
+    "dark-844": {
+      "width": 844,
+      "height": 390,
+      "scroll": 844,
+      "material": "saturate(1.4) blur(18px)",
+      "bar": "rgba(16, 35, 51, 0.93)",
+      "scheme": "dark",
+      "colors": {
+        "text": "#eef5ff",
+        "card": "#142535",
+        "control": "#1c3246",
+        "accent": "#54e0c4",
+        "button": "#53dfc4",
+        "on": "#062b30",
+        "selected": "#10443f",
+        "muted": "#b6c9dc",
+        "purple": "#c6b6ff",
+        "old": "#95abc5",
+        "warn": "#ffb386",
+        "glass": "#102333ed",
+        "focus": "#96d1ff",
+        "bg": "#0c1724"
+      },
+      "boxes": {
+        "hz-headline": {
+          "x": 29.59375,
+          "y": 170.828125,
+          "width": 784.8125,
+          "height": 29.15625,
+          "bottom": 199.984375,
+          "font": 23.52,
+          "visible": true
+        },
+        "hz-plot": {
+          "x": 25.59375,
+          "y": 236.046875,
+          "width": 792.8125,
+          "height": 393.65625,
+          "bottom": 629.703125,
+          "font": 16,
+          "visible": false
+        },
+        "hz-pair": {
+          "x": 25.59375,
+          "y": 640.09375,
+          "width": 792.8125,
+          "height": 74.5,
+          "bottom": 714.59375,
+          "font": 16,
+          "visible": false
+        },
+        "hz-step": {
+          "x": 42.59375,
+          "y": 769.9375,
+          "width": 758.8125,
+          "height": 22.71875,
+          "bottom": 792.65625,
+          "font": 16,
+          "visible": false
+        },
+        "hz-safety": {
+          "x": 42.59375,
+          "y": 797.921875,
+          "width": 758.8125,
+          "height": 23.03125,
+          "bottom": 820.953125,
+          "font": 16,
+          "visible": false
+        },
+        "hz-update": {
+          "x": 42.59375,
+          "y": 827.03125,
+          "width": 758.8125,
+          "height": 20.875,
+          "bottom": 847.90625,
+          "font": 14.4,
+          "visible": false
+        }
+      },
+      "bad": [],
+      "ratios": {
+        "text-card": 14.223,
+        "text-selected": 9.966,
+        "muted-card": 9.197,
+        "muted-control": 7.765,
+        "purple-selected": 6.006,
+        "warn-card": 8.95,
+        "on-button": 9.112,
+        "accent-card": 9.538,
+        "old-card": 6.62,
+        "old-selected": 4.639,
+        "focus-card": 9.557,
+        "focus-selected": 6.696,
+        "accent-selected": 6.683,
+        "text-glass-on-0": 15.022,
+        "muted-glass-on-0": 9.714,
+        "focus-glass-on-0": 10.094,
+        "text-glass-on-1": 11.912,
+        "muted-glass-on-1": 7.703,
+        "focus-glass-on-1": 8.004
+      }
+    },
+    "light-390": {
+      "width": 390,
+      "height": 844,
+      "scroll": 390,
+      "material": "saturate(1.4) blur(18px)",
+      "bar": "rgba(246, 251, 255, 0.88)",
+      "scheme": "light",
+      "colors": {
+        "text": "#102439",
+        "card": "#fff",
+        "control": "#eef4f8",
+        "accent": "#007569",
+        "button": "#006e65",
+        "on": "#fff",
+        "selected": "#d5f5ed",
+        "muted": "#455c72",
+        "purple": "#5838ae",
+        "old": "#607891",
+        "warn": "#a53d0a",
+        "glass": "#f6fbffe0",
+        "focus": "#075ca7",
+        "bg": "#ecf3fa"
+      },
+      "boxes": {
+        "hz-headline": {
+          "x": 16,
+          "y": 161.171875,
+          "width": 358,
+          "height": 29.15625,
+          "bottom": 190.328125,
+          "font": 23.52,
+          "visible": true
+        },
+        "hz-plot": {
+          "x": 12,
+          "y": 223.515625,
+          "width": 366,
+          "height": 367.421875,
+          "bottom": 590.9375,
+          "font": 16,
+          "visible": true
+        },
+        "hz-pair": {
+          "x": 12,
+          "y": 598.125,
+          "width": 366,
+          "height": 97.0625,
+          "bottom": 695.1875,
+          "font": 16,
+          "visible": true
+        },
+        "hz-step": {
+          "x": 27.875,
+          "y": 741.25,
+          "width": 334.25,
+          "height": 22.71875,
+          "bottom": 763.96875,
+          "font": 16,
+          "visible": true
+        },
+        "hz-safety": {
+          "x": 27.875,
+          "y": 767.15625,
+          "width": 334.25,
+          "height": 46.0625,
+          "bottom": 813.21875,
+          "font": 16,
+          "visible": true
+        },
+        "hz-update": {
+          "x": 27.875,
+          "y": 817.21875,
+          "width": 334.25,
+          "height": 20.875,
+          "bottom": 838.09375,
+          "font": 14.4,
+          "visible": true
+        }
+      },
+      "bad": [],
+      "ratios": {
+        "text-card": 15.748,
+        "text-selected": 13.583,
+        "muted-card": 6.938,
+        "muted-control": 6.254,
+        "purple-selected": 6.989,
+        "warn-card": 6.419,
+        "on-button": 6.143,
+        "accent-card": 5.602,
+        "old-card": 4.572,
+        "old-selected": 3.944,
+        "focus-card": 6.779,
+        "focus-selected": 5.847,
+        "accent-selected": 4.832,
+        "text-glass-on-0": 11.464,
+        "muted-glass-on-0": 5.051,
+        "focus-glass-on-0": 4.935,
+        "text-glass-on-1": 15.195,
+        "muted-glass-on-1": 6.694,
+        "focus-glass-on-1": 6.541
+      }
+    },
+    "light-1440": {
+      "width": 1440,
+      "height": 900,
+      "scroll": 1440,
+      "material": "saturate(1.4) blur(18px)",
+      "bar": "rgba(246, 251, 255, 0.88)",
+      "scheme": "light",
+      "colors": {
+        "text": "#102439",
+        "card": "#fff",
+        "control": "#eef4f8",
+        "accent": "#007569",
+        "button": "#006e65",
+        "on": "#fff",
+        "selected": "#d5f5ed",
+        "muted": "#455c72",
+        "purple": "#5838ae",
+        "old": "#607891",
+        "warn": "#a53d0a",
+        "glass": "#f6fbffe0",
+        "focus": "#075ca7",
+        "bg": "#ecf3fa"
+      },
+      "boxes": {
+        "hz-headline": {
+          "x": 148,
+          "y": 170.828125,
+          "width": 1144,
+          "height": 36.6875,
+          "bottom": 207.515625,
+          "font": 29.6,
+          "visible": true
+        },
+        "hz-plot": {
+          "x": 144,
+          "y": 243.578125,
+          "width": 666.578125,
+          "height": 471.09375,
+          "bottom": 714.671875,
+          "font": 16,
+          "visible": true
+        },
+        "hz-pair": {
+          "x": 826.578125,
+          "y": 243.578125,
+          "width": 469.40625,
+          "height": 97.6875,
+          "bottom": 341.265625,
+          "font": 16,
+          "visible": true
+        },
+        "hz-step": {
+          "x": 849.171875,
+          "y": 408.9375,
+          "width": 424.21875,
+          "height": 25.890625,
+          "bottom": 434.828125,
+          "font": 18.24,
+          "visible": true
+        },
+        "hz-safety": {
+          "x": 849.171875,
+          "y": 440.09375,
+          "width": 424.21875,
+          "height": 46.0625,
+          "bottom": 486.15625,
+          "font": 16,
+          "visible": true
+        },
+        "hz-update": {
+          "x": 849.171875,
+          "y": 492.234375,
+          "width": 424.21875,
+          "height": 20.875,
+          "bottom": 513.109375,
+          "font": 14.4,
+          "visible": true
+        }
+      },
+      "bad": [],
+      "ratios": {
+        "text-card": 15.748,
+        "text-selected": 13.583,
+        "muted-card": 6.938,
+        "muted-control": 6.254,
+        "purple-selected": 6.989,
+        "warn-card": 6.419,
+        "on-button": 6.143,
+        "accent-card": 5.602,
+        "old-card": 4.572,
+        "old-selected": 3.944,
+        "focus-card": 6.779,
+        "focus-selected": 5.847,
+        "accent-selected": 4.832,
+        "text-glass-on-0": 11.464,
+        "muted-glass-on-0": 5.051,
+        "focus-glass-on-0": 4.935,
+        "text-glass-on-1": 15.195,
+        "muted-glass-on-1": 6.694,
+        "focus-glass-on-1": 6.541
+      }
+    },
+    "light-320": {
+      "width": 320,
+      "height": 844,
+      "scroll": 320,
+      "material": "saturate(1.4) blur(18px)",
+      "bar": "rgba(246, 251, 255, 0.88)",
+      "scheme": "light",
+      "colors": {
+        "text": "#102439",
+        "card": "#fff",
+        "control": "#eef4f8",
+        "accent": "#007569",
+        "button": "#006e65",
+        "on": "#fff",
+        "selected": "#d5f5ed",
+        "muted": "#455c72",
+        "purple": "#5838ae",
+        "old": "#607891",
+        "warn": "#a53d0a",
+        "glass": "#f6fbffe0",
+        "focus": "#075ca7",
+        "bg": "#ecf3fa"
+      },
+      "boxes": {
+        "hz-headline": {
+          "x": 16,
+          "y": 161.171875,
+          "width": 288,
+          "height": 58.3125,
+          "bottom": 219.484375,
+          "font": 23.52,
+          "visible": true
+        },
+        "hz-plot": {
+          "x": 12,
+          "y": 252.671875,
+          "width": 296,
+          "height": 565.71875,
+          "bottom": 818.390625,
+          "font": 16,
+          "visible": true
+        },
+        "hz-pair": {
+          "x": 12,
+          "y": 825.578125,
+          "width": 296,
+          "height": 97.0625,
+          "bottom": 922.640625,
+          "font": 16,
+          "visible": false
+        },
+        "hz-step": {
+          "x": 27.875,
+          "y": 968.703125,
+          "width": 264.25,
+          "height": 45.4375,
+          "bottom": 1014.140625,
+          "font": 16,
+          "visible": false
+        },
+        "hz-safety": {
+          "x": 27.875,
+          "y": 1017.328125,
+          "width": 264.25,
+          "height": 46.0625,
+          "bottom": 1063.390625,
+          "font": 16,
+          "visible": false
+        },
+        "hz-update": {
+          "x": 27.875,
+          "y": 1067.390625,
+          "width": 264.25,
+          "height": 20.875,
+          "bottom": 1088.265625,
+          "font": 14.4,
+          "visible": false
+        }
+      },
+      "bad": [],
+      "ratios": {
+        "text-card": 15.748,
+        "text-selected": 13.583,
+        "muted-card": 6.938,
+        "muted-control": 6.254,
+        "purple-selected": 6.989,
+        "warn-card": 6.419,
+        "on-button": 6.143,
+        "accent-card": 5.602,
+        "old-card": 4.572,
+        "old-selected": 3.944,
+        "focus-card": 6.779,
+        "focus-selected": 5.847,
+        "accent-selected": 4.832,
+        "text-glass-on-0": 11.464,
+        "muted-glass-on-0": 5.051,
+        "focus-glass-on-0": 4.935,
+        "text-glass-on-1": 15.195,
+        "muted-glass-on-1": 6.694,
+        "focus-glass-on-1": 6.541
+      }
+    },
+    "light-844": {
+      "width": 844,
+      "height": 390,
+      "scroll": 844,
+      "material": "saturate(1.4) blur(18px)",
+      "bar": "rgba(246, 251, 255, 0.88)",
+      "scheme": "light",
+      "colors": {
+        "text": "#102439",
+        "card": "#fff",
+        "control": "#eef4f8",
+        "accent": "#007569",
+        "button": "#006e65",
+        "on": "#fff",
+        "selected": "#d5f5ed",
+        "muted": "#455c72",
+        "purple": "#5838ae",
+        "old": "#607891",
+        "warn": "#a53d0a",
+        "glass": "#f6fbffe0",
+        "focus": "#075ca7",
+        "bg": "#ecf3fa"
+      },
+      "boxes": {
+        "hz-headline": {
+          "x": 29.59375,
+          "y": 170.828125,
+          "width": 784.8125,
+          "height": 29.15625,
+          "bottom": 199.984375,
+          "font": 23.52,
+          "visible": true
+        },
+        "hz-plot": {
+          "x": 25.59375,
+          "y": 236.046875,
+          "width": 792.8125,
+          "height": 393.65625,
+          "bottom": 629.703125,
+          "font": 16,
+          "visible": false
+        },
+        "hz-pair": {
+          "x": 25.59375,
+          "y": 640.09375,
+          "width": 792.8125,
+          "height": 74.5,
+          "bottom": 714.59375,
+          "font": 16,
+          "visible": false
+        },
+        "hz-step": {
+          "x": 42.59375,
+          "y": 769.9375,
+          "width": 758.8125,
+          "height": 22.71875,
+          "bottom": 792.65625,
+          "font": 16,
+          "visible": false
+        },
+        "hz-safety": {
+          "x": 42.59375,
+          "y": 797.921875,
+          "width": 758.8125,
+          "height": 23.03125,
+          "bottom": 820.953125,
+          "font": 16,
+          "visible": false
+        },
+        "hz-update": {
+          "x": 42.59375,
+          "y": 827.03125,
+          "width": 758.8125,
+          "height": 20.875,
+          "bottom": 847.90625,
+          "font": 14.4,
+          "visible": false
+        }
+      },
+      "bad": [],
+      "ratios": {
+        "text-card": 15.748,
+        "text-selected": 13.583,
+        "muted-card": 6.938,
+        "muted-control": 6.254,
+        "purple-selected": 6.989,
+        "warn-card": 6.419,
+        "on-button": 6.143,
+        "accent-card": 5.602,
+        "old-card": 4.572,
+        "old-selected": 3.944,
+        "focus-card": 6.779,
+        "focus-selected": 5.847,
+        "accent-selected": 4.832,
+        "text-glass-on-0": 11.464,
+        "muted-glass-on-0": 5.051,
+        "focus-glass-on-0": 4.935,
+        "text-glass-on-1": 15.195,
+        "muted-glass-on-1": 6.694,
+        "focus-glass-on-1": 6.541
+      }
+    },
+    "large-320": {
+      "width": 320,
+      "height": 844,
+      "scroll": 320,
+      "material": "saturate(1.4) blur(18px)",
+      "bar": "rgba(246, 251, 255, 0.88)",
+      "scheme": "light",
+      "colors": {
+        "text": "#102439",
+        "card": "#fff",
+        "control": "#eef4f8",
+        "accent": "#007569",
+        "button": "#006e65",
+        "on": "#fff",
+        "selected": "#d5f5ed",
+        "muted": "#455c72",
+        "purple": "#5838ae",
+        "old": "#607891",
+        "warn": "#a53d0a",
+        "glass": "#f6fbffe0",
+        "focus": "#075ca7",
+        "bg": "#ecf3fa"
+      },
+      "boxes": {
+        "hz-headline": {
+          "x": 18,
+          "y": 303.921875,
+          "width": 284,
+          "height": 87.46875,
+          "bottom": 391.390625,
+          "font": 35.28,
+          "visible": true
+        },
+        "hz-plot": {
+          "x": 12,
+          "y": 472.453125,
+          "width": 296,
+          "height": 926.78125,
+          "bottom": 1399.234375,
+          "font": 24,
+          "visible": false
+        },
+        "hz-pair": {
+          "x": 12,
+          "y": 1410.03125,
+          "width": 296,
+          "height": 256.390625,
+          "bottom": 1666.421875,
+          "font": 24,
+          "visible": false
+        },
+        "hz-step": {
+          "x": 35.3125,
+          "y": 1735.078125,
+          "width": 249.375,
+          "height": 68.15625,
+          "bottom": 1803.234375,
+          "font": 24,
+          "visible": false
+        },
+        "hz-safety": {
+          "x": 35.3125,
+          "y": 1808.03125,
+          "width": 249.375,
+          "height": 138.1875,
+          "bottom": 1946.21875,
+          "font": 24,
+          "visible": false
+        },
+        "hz-update": {
+          "x": 35.3125,
+          "y": 1952.21875,
+          "width": 249.375,
+          "height": 62.59375,
+          "bottom": 2014.8125,
+          "font": 21.6,
+          "visible": false
+        }
+      },
+      "bad": [],
+      "ratios": {
+        "text-card": 15.748,
+        "text-selected": 13.583,
+        "muted-card": 6.938,
+        "muted-control": 6.254,
+        "purple-selected": 6.989,
+        "warn-card": 6.419,
+        "on-button": 6.143,
+        "accent-card": 5.602,
+        "old-card": 4.572,
+        "old-selected": 3.944,
+        "focus-card": 6.779,
+        "focus-selected": 5.847,
+        "accent-selected": 4.832,
+        "text-glass-on-0": 11.464,
+        "muted-glass-on-0": 5.051,
+        "focus-glass-on-0": 4.935,
+        "text-glass-on-1": 15.195,
+        "muted-glass-on-1": 6.694,
+        "focus-glass-on-1": 6.541
+      }
+    },
+    "large-390": {
+      "width": 390,
+      "height": 844,
+      "scroll": 390,
+      "material": "saturate(1.4) blur(18px)",
+      "bar": "rgba(246, 251, 255, 0.88)",
+      "scheme": "light",
+      "colors": {
+        "text": "#102439",
+        "card": "#fff",
+        "control": "#eef4f8",
+        "accent": "#007569",
+        "button": "#006e65",
+        "on": "#fff",
+        "selected": "#d5f5ed",
+        "muted": "#455c72",
+        "purple": "#5838ae",
+        "old": "#607891",
+        "warn": "#a53d0a",
+        "glass": "#f6fbffe0",
+        "focus": "#075ca7",
+        "bg": "#ecf3fa"
+      },
+      "boxes": {
+        "hz-headline": {
+          "x": 18,
+          "y": 278.984375,
+          "width": 354,
+          "height": 87.46875,
+          "bottom": 366.453125,
+          "font": 35.28,
+          "visible": true
+        },
+        "hz-plot": {
+          "x": 12,
+          "y": 447.515625,
+          "width": 366,
+          "height": 802.625,
+          "bottom": 1250.140625,
+          "font": 24,
+          "visible": false
+        },
+        "hz-pair": {
+          "x": 12,
+          "y": 1260.9375,
+          "width": 366,
+          "height": 180.421875,
+          "bottom": 1441.359375,
+          "font": 24,
+          "visible": false
+        },
+        "hz-step": {
+          "x": 35.3125,
+          "y": 1510.015625,
+          "width": 319.375,
+          "height": 68.15625,
+          "bottom": 1578.171875,
+          "font": 24,
+          "visible": false
+        },
+        "hz-safety": {
+          "x": 35.3125,
+          "y": 1582.96875,
+          "width": 319.375,
+          "height": 103.640625,
+          "bottom": 1686.609375,
+          "font": 24,
+          "visible": false
+        },
+        "hz-update": {
+          "x": 35.3125,
+          "y": 1692.609375,
+          "width": 319.375,
+          "height": 62.59375,
+          "bottom": 1755.203125,
+          "font": 21.6,
+          "visible": false
+        }
+      },
+      "bad": [],
+      "ratios": {
+        "text-card": 15.748,
+        "text-selected": 13.583,
+        "muted-card": 6.938,
+        "muted-control": 6.254,
+        "purple-selected": 6.989,
+        "warn-card": 6.419,
+        "on-button": 6.143,
+        "accent-card": 5.602,
+        "old-card": 4.572,
+        "old-selected": 3.944,
+        "focus-card": 6.779,
+        "focus-selected": 5.847,
+        "accent-selected": 4.832,
+        "text-glass-on-0": 11.464,
+        "muted-glass-on-0": 5.051,
+        "focus-glass-on-0": 4.935,
+        "text-glass-on-1": 15.195,
+        "muted-glass-on-1": 6.694,
+        "focus-glass-on-1": 6.541
+      }
+    },
+    "contrast": {
+      "width": 390,
+      "height": 844,
+      "scroll": 390,
+      "material": "none",
+      "bar": "rgb(255, 255, 255)",
+      "scheme": "light",
+      "colors": {
+        "text": "#102439",
+        "card": "#fff",
+        "control": "#eef4f8",
+        "accent": "#007569",
+        "button": "#006e65",
+        "on": "#fff",
+        "selected": "#d5f5ed",
+        "muted": "#455c72",
+        "purple": "#5838ae",
+        "old": "#607891",
+        "warn": "#a53d0a",
+        "glass": "#f6fbffe0",
+        "focus": "#075ca7",
+        "bg": "#ecf3fa"
+      },
+      "boxes": {
+        "hz-headline": {
+          "x": 16,
+          "y": 161.171875,
+          "width": 358,
+          "height": 29.15625,
+          "bottom": 190.328125,
+          "font": 23.52,
+          "visible": true
+        },
+        "hz-plot": {
+          "x": 12,
+          "y": 223.515625,
+          "width": 366,
+          "height": 367.421875,
+          "bottom": 590.9375,
+          "font": 16,
+          "visible": true
+        },
+        "hz-pair": {
+          "x": 12,
+          "y": 598.125,
+          "width": 366,
+          "height": 97.0625,
+          "bottom": 695.1875,
+          "font": 16,
+          "visible": true
+        },
+        "hz-step": {
+          "x": 27.875,
+          "y": 741.25,
+          "width": 334.25,
+          "height": 22.71875,
+          "bottom": 763.96875,
+          "font": 16,
+          "visible": true
+        },
+        "hz-safety": {
+          "x": 27.875,
+          "y": 767.15625,
+          "width": 334.25,
+          "height": 46.0625,
+          "bottom": 813.21875,
+          "font": 16,
+          "visible": true
+        },
+        "hz-update": {
+          "x": 27.875,
+          "y": 817.21875,
+          "width": 334.25,
+          "height": 20.875,
+          "bottom": 838.09375,
+          "font": 14.4,
+          "visible": true
+        }
+      },
+      "bad": [],
+      "ratios": {
+        "text-card": 15.748,
+        "text-selected": 13.583,
+        "muted-card": 6.938,
+        "muted-control": 6.254,
+        "purple-selected": 6.989,
+        "warn-card": 6.419,
+        "on-button": 6.143,
+        "accent-card": 5.602,
+        "old-card": 4.572,
+        "old-selected": 3.944,
+        "focus-card": 6.779,
+        "focus-selected": 5.847,
+        "accent-selected": 4.832,
+        "text-glass-on-0": 11.464,
+        "muted-glass-on-0": 5.051,
+        "focus-glass-on-0": 4.935,
+        "text-glass-on-1": 15.195,
+        "muted-glass-on-1": 6.694,
+        "focus-glass-on-1": 6.541
+      }
+    },
+    "forced": {
+      "width": 390,
+      "height": 844,
+      "scroll": 390,
+      "material": "none",
+      "bar": "rgb(255, 255, 255)",
+      "scheme": "light dark",
+      "colors": {
+        "text": "#102439",
+        "card": "#fff",
+        "control": "#eef4f8",
+        "accent": "#007569",
+        "button": "#006e65",
+        "on": "#fff",
+        "selected": "#d5f5ed",
+        "muted": "#455c72",
+        "purple": "#5838ae",
+        "old": "#607891",
+        "warn": "#a53d0a",
+        "glass": "#f6fbffe0",
+        "focus": "#075ca7",
+        "bg": "#ecf3fa"
+      },
+      "boxes": {
+        "hz-headline": {
+          "x": 16,
+          "y": 161.171875,
+          "width": 358,
+          "height": 29.15625,
+          "bottom": 190.328125,
+          "font": 23.52,
+          "visible": true
+        },
+        "hz-plot": {
+          "x": 12,
+          "y": 223.515625,
+          "width": 366,
+          "height": 367.421875,
+          "bottom": 590.9375,
+          "font": 16,
+          "visible": true
+        },
+        "hz-pair": {
+          "x": 12,
+          "y": 598.125,
+          "width": 366,
+          "height": 97.0625,
+          "bottom": 695.1875,
+          "font": 16,
+          "visible": true
+        },
+        "hz-step": {
+          "x": 27.875,
+          "y": 741.25,
+          "width": 334.25,
+          "height": 22.71875,
+          "bottom": 763.96875,
+          "font": 16,
+          "visible": true
+        },
+        "hz-safety": {
+          "x": 27.875,
+          "y": 767.15625,
+          "width": 334.25,
+          "height": 46.0625,
+          "bottom": 813.21875,
+          "font": 16,
+          "visible": true
+        },
+        "hz-update": {
+          "x": 27.875,
+          "y": 817.21875,
+          "width": 334.25,
+          "height": 20.875,
+          "bottom": 838.09375,
+          "font": 14.4,
+          "visible": true
+        }
+      },
+      "bad": [],
+      "ratios": {
+        "text-card": 15.748,
+        "text-selected": 13.583,
+        "muted-card": 6.938,
+        "muted-control": 6.254,
+        "purple-selected": 6.989,
+        "warn-card": 6.419,
+        "on-button": 6.143,
+        "accent-card": 5.602,
+        "old-card": 4.572,
+        "old-selected": 3.944,
+        "focus-card": 6.779,
+        "focus-selected": 5.847,
+        "accent-selected": 4.832,
+        "text-glass-on-0": 11.464,
+        "muted-glass-on-0": 5.051,
+        "focus-glass-on-0": 4.935,
+        "text-glass-on-1": 15.195,
+        "muted-glass-on-1": 6.694,
+        "focus-glass-on-1": 6.541
+      }
+    },
+    "no-filter": {
+      "width": 390,
+      "height": 844,
+      "scroll": 390,
+      "material": "none",
+      "bar": "rgba(246, 251, 255, 0.88)",
+      "scheme": "light",
+      "colors": {
+        "text": "#102439",
+        "card": "#fff",
+        "control": "#eef4f8",
+        "accent": "#007569",
+        "button": "#006e65",
+        "on": "#fff",
+        "selected": "#d5f5ed",
+        "muted": "#455c72",
+        "purple": "#5838ae",
+        "old": "#607891",
+        "warn": "#a53d0a",
+        "glass": "#f6fbffe0",
+        "focus": "#075ca7",
+        "bg": "#ecf3fa"
+      },
+      "boxes": {
+        "hz-headline": {
+          "x": 16,
+          "y": 161.171875,
+          "width": 358,
+          "height": 29.15625,
+          "bottom": 190.328125,
+          "font": 23.52,
+          "visible": true
+        },
+        "hz-plot": {
+          "x": 12,
+          "y": 223.515625,
+          "width": 366,
+          "height": 367.421875,
+          "bottom": 590.9375,
+          "font": 16,
+          "visible": true
+        },
+        "hz-pair": {
+          "x": 12,
+          "y": 598.125,
+          "width": 366,
+          "height": 97.0625,
+          "bottom": 695.1875,
+          "font": 16,
+          "visible": true
+        },
+        "hz-step": {
+          "x": 27.875,
+          "y": 741.25,
+          "width": 334.25,
+          "height": 22.71875,
+          "bottom": 763.96875,
+          "font": 16,
+          "visible": true
+        },
+        "hz-safety": {
+          "x": 27.875,
+          "y": 767.15625,
+          "width": 334.25,
+          "height": 46.0625,
+          "bottom": 813.21875,
+          "font": 16,
+          "visible": true
+        },
+        "hz-update": {
+          "x": 27.875,
+          "y": 817.21875,
+          "width": 334.25,
+          "height": 20.875,
+          "bottom": 838.09375,
+          "font": 14.4,
+          "visible": true
+        }
+      },
+      "bad": [],
+      "ratios": {
+        "text-card": 15.748,
+        "text-selected": 13.583,
+        "muted-card": 6.938,
+        "muted-control": 6.254,
+        "purple-selected": 6.989,
+        "warn-card": 6.419,
+        "on-button": 6.143,
+        "accent-card": 5.602,
+        "old-card": 4.572,
+        "old-selected": 3.944,
+        "focus-card": 6.779,
+        "focus-selected": 5.847,
+        "accent-selected": 4.832,
+        "text-glass-on-0": 11.464,
+        "muted-glass-on-0": 5.051,
+        "focus-glass-on-0": 4.935,
+        "text-glass-on-1": 15.195,
+        "muted-glass-on-1": 6.694,
+        "focus-glass-on-1": 6.541
+      }
+    },
+    "solid": {
+      "width": 390,
+      "height": 844,
+      "scroll": 390,
+      "material": "none",
+      "bar": "rgb(28, 50, 70)",
+      "scheme": "dark",
+      "colors": {
+        "text": "#eef5ff",
+        "card": "#142535",
+        "control": "#1c3246",
+        "accent": "#54e0c4",
+        "button": "#53dfc4",
+        "on": "#062b30",
+        "selected": "#10443f",
+        "muted": "#b6c9dc",
+        "purple": "#c6b6ff",
+        "old": "#95abc5",
+        "warn": "#ffb386",
+        "glass": "#102333ed",
+        "focus": "#96d1ff",
+        "bg": "#0c1724"
+      },
+      "boxes": {
+        "hz-headline": {
+          "x": 16,
+          "y": 161.171875,
+          "width": 358,
+          "height": 29.15625,
+          "bottom": 190.328125,
+          "font": 23.52,
+          "visible": true
+        },
+        "hz-plot": {
+          "x": 12,
+          "y": 223.515625,
+          "width": 366,
+          "height": 367.421875,
+          "bottom": 590.9375,
+          "font": 16,
+          "visible": true
+        },
+        "hz-pair": {
+          "x": 12,
+          "y": 598.125,
+          "width": 366,
+          "height": 97.0625,
+          "bottom": 695.1875,
+          "font": 16,
+          "visible": true
+        },
+        "hz-step": {
+          "x": 27.875,
+          "y": 741.25,
+          "width": 334.25,
+          "height": 22.71875,
+          "bottom": 763.96875,
+          "font": 16,
+          "visible": true
+        },
+        "hz-safety": {
+          "x": 27.875,
+          "y": 767.15625,
+          "width": 334.25,
+          "height": 46.0625,
+          "bottom": 813.21875,
+          "font": 16,
+          "visible": true
+        },
+        "hz-update": {
+          "x": 27.875,
+          "y": 817.21875,
+          "width": 334.25,
+          "height": 20.875,
+          "bottom": 838.09375,
+          "font": 14.4,
+          "visible": true
+        }
+      },
+      "bad": [],
+      "ratios": {
+        "text-card": 14.223,
+        "text-selected": 9.966,
+        "muted-card": 9.197,
+        "muted-control": 7.765,
+        "purple-selected": 6.006,
+        "warn-card": 8.95,
+        "on-button": 9.112,
+        "accent-card": 9.538,
+        "old-card": 6.62,
+        "old-selected": 4.639,
+        "focus-card": 9.557,
+        "focus-selected": 6.696,
+        "accent-selected": 6.683,
+        "text-glass-on-0": 15.022,
+        "muted-glass-on-0": 9.714,
+        "focus-glass-on-0": 10.094,
+        "text-glass-on-1": 11.912,
+        "muted-glass-on-1": 7.703,
+        "focus-glass-on-1": 8.004
+      }
+    }
+  },
+  "open_s": 1.512281395494938,
+  "switches": {
+    "2026-11-16": {
+      "seconds": 0.032458819448947906,
+      "body": "11/16 · 练前主睡眠 7:30\n看配对 ›\n杠铃平板卧推 第 1 组 · 11/10 10 次 → 11/16 12 次。上斜哑铃卧推 第 1 组 · 11/10 10 次 → 11/16 12 次。绳索夹胸 第 1 组 · 11/10 12 次 → 11/16 12 次",
+      "selected": "16 日，杠铃平板卧推第 1 组、上斜哑铃卧推第 1 组 各 12 次，绳索夹胸第 1 组 各 12 次，主睡眠 450 分钟"
+    },
+    "2026-11-10": {
+      "seconds": 0.027163580060005188,
+      "body": "11/10 · 练前主睡眠 6:45\n看配对 ›\n杠铃平板卧推 第 1 组 · 11/5 9 次 → 11/10 10 次。上斜哑铃卧推 第 1 组 · 11/5 9 次 → 11/10 10 次。绳索夹胸 第 1 组 · 11/5 12 次 → 11/10 12 次",
+      "selected": "10 日，杠铃平板卧推第 1 组、上斜哑铃卧推第 1 组 各 10 次，绳索夹胸第 1 组 各 12 次，主睡眠 405 分钟"
+    },
+    "2026-11-25": {
+      "seconds": 0.04291129857301712,
+      "body": "11/25 · 练前主睡眠 7:30\n看配对 ›\n杠铃平板卧推 第 1 组 · 11/21 10 次 → 11/25 8 次。上斜哑铃卧推 第 1 组 · 11/21 10 次 → 11/25 8 次。绳索夹胸 第 1 组 · 11/21 12 次 → 11/25 12 次",
+      "selected": "25 日，杠铃平板卧推第 1 组、上斜哑铃卧推第 1 组 各 8 次，绳索夹胸第 1 组 各 12 次，主睡眠 450 分钟"
+    }
+  },
+  "columns": [
+    [
+      8,
+      39.859375
+    ],
+    [
+      9,
+      44.84375
+    ],
+    [
+      10,
+      49.828125
+    ],
+    [
+      12,
+      59.796875
+    ],
+    [
+      10,
+      49.828125
+    ],
+    [
+      8,
+      39.859375
+    ]
+  ],
+  "2026-11-16-sets": {
+    "seconds": 0.03012263774871826,
+    "refs": [
+      "bc5b5120-1c48-5af5-8893-d3eac740c578",
+      "64870c17-f522-56f8-81c7-58e230770f22",
+      "534c8202-7ad3-5a69-923f-3a24fcae03a2"
+    ],
+    "text": "看当天 3 组\n关闭 ×\n10 次 → 12 次 · 练前睡眠 450 分钟\n2026-11-16 18:03\n12 次\n杠铃平板卧推 · 第 1 组 · 合计外重60 kg\n实际休息 未填 · 自报余力 2 次\n练前主睡眠 7:30（450 分钟）\n原组与修订\n原组修订 2 · bc5b5120-1c48-5af5-8893-d3eac740c578\n实例 d7785432-2106-535b-a959-859fada15470\n训练场次 6\n2026-11-16T18:03:40+08:00 · 可见于 2026-11-16T18:03:40+08:00\nexternal_total_kg · kg\n04a2282a-282a-4d5f-aacf-14cfad428ee3\n睡眠 2026-11-15T23:00:00+00:00\n合成主睡眠手表 · synthetic-watch · synthetic-confirmed-main-v1 · synthetic-v1\nhealth_sample:4\n5151f377aecbc3311d6ee436ee0a890983d6da9c304a56d923128eb6be59e644\n2026-11-16 18:07\n12 次\n上斜哑铃卧推 · 第 1 组 · 每只20 kg\n实际休息 未填 · 自报余力 2 次\n练前主睡眠 7:30（450 分钟）\n原组与修订\n原组修订 2 · 64870c17-f522-56f8-81c7-58e230770f22\n实例 71e9eb3b-5c2a-56ec-8331-6ed73bf27166\n训练场次 6\n2026-11-16T18:07:40+08:00 · 可见于 2026-11-16T18:07:40+08:00\nper_dumbbell_kg · kg\n9d4abeca-745c-41d1-88fe-d3e3be7f105e\n睡眠 2026-11-15T23:00:00+00:00\n合成主睡眠手表 · synthetic-watch · synthetic-confirmed-main-v1 · synthetic-v1\nhealth_sample:4\n5151f377aecbc3311d6ee436ee0a890983d6da9c304a56d923128eb6be59e644\n2026-11-16 18:11\n12 次\n绳索夹胸 · 第 1 组 · 第 4 档\n实际休息 未填 · 自报余力 2 次\n练前主睡眠 7:30（450 分钟）\n原组与修订\n原组修订 2 · 534c8202-7ad3-5a69-923f-3a24fcae03a2\n实例 10ff4909-4f68-57e9-bf0f-0be9b99bce6c\n训练场次 6\n2026-11-16T18:11:40+08:00 · 可见于 2026-11-16T18:11:40+08:00\nmachine_setting · level\nec18ef4d-cefd-419d-ade8-f9f29c6f661a\n睡眠 2026-11-15T23:00:00+00:00\n合成主睡眠手表 · synthetic-watch · synthetic-confirmed-main-v1 · synthetic-v1\nhealth_sample:4\n5151f377aecbc3311d6ee436ee0a890983d6da9c304a56d923128eb6be59e644",
+    "focus_returned": true
+  },
+  "2026-11-16-sleep": {
+    "seconds": 0.025931671261787415,
+    "refs": [
+      "a6da94e3-f2db-5e3f-8421-4f64ba25fc01",
+      "bc5b5120-1c48-5af5-8893-d3eac740c578",
+      "2f806fa3-9298-5d86-bde0-374b82c5e017",
+      "64870c17-f522-56f8-81c7-58e230770f22",
+      "f83b6dc7-e451-5cb1-a9af-30247681a578",
+      "534c8202-7ad3-5a69-923f-3a24fcae03a2"
+    ],
+    "text": "看配对 · 11/16\n关闭 ×\n杠铃平板卧推 第 1 组 · 11/10 10 次 → 11/16 12 次。上斜哑铃卧推 第 1 组 · 11/10 10 次 → 11/16 12 次。绳索夹胸 第 1 组 · 11/10 12 次 → 11/16 12 次\n2026-11-10 18:03\n10 次\n杠铃平板卧推 · 第 1 组 · 合计外重60 kg\n实际休息 未填 · 自报余力 2 次\n练前主睡眠 6:45（405 分钟）\n原组与修订\n原组修订 2 · a6da94e3-f2db-5e3f-8421-4f64ba25fc01\n实例 b5d28f9b-ff09-5b04-ba72-925b8ffedfb5\n训练场次 5\n2026-11-10T18:03:40+08:00 · 可见于 2026-11-10T18:03:40+08:00\nexternal_total_kg · kg\nd6389555-abe1-4784-baa1-75b8d4f0b580\n睡眠 2026-11-09T23:00:00+00:00\n合成主睡眠手表 · synthetic-watch · synthetic-confirmed-main-v1 · synthetic-v1\nhealth_sample:3\n6baf07d4d6e41604ddd9ba1cb79f08297286d238f81944b92e308ccd06f2293b\n2026-11-16 18:03\n12 次\n杠铃平板卧推 · 第 1 组 · 合计外重60 kg\n实际休息 未填 · 自报余力 2 次\n练前主睡眠 7:30（450 分钟）\n原组与修订\n原组修订 2 · bc5b5120-1c48-5af5-8893-d3eac740c578\n实例 d7785432-2106-535b-a959-859fada15470\n训练场次 6\n2026-11-16T18:03:40+08:00 · 可见于 2026-11-16T18:03:40+08:00\nexternal_total_kg · kg\n04a2282a-282a-4d5f-aacf-14cfad428ee3\n睡眠 2026-11-15T23:00:00+00:00\n合成主睡眠手表 · synthetic-watch · synthetic-confirmed-main-v1 · synthetic-v1\nhealth_sample:4\n5151f377aecbc3311d6ee436ee0a890983d6da9c304a56d923128eb6be59e644\n2026-11-10 18:07\n10 次\n上斜哑铃卧推 · 第 1 组 · 每只20 kg\n实际休息 未填 · 自报余力 2 次\n练前主睡眠 6:45（405 分钟）\n原组与修订\n原组修订 2 · 2f806fa3-9298-5d86-bde0-374b82c5e017\n实例 c4da8fb9-e64d-50a1-9b11-eaade5606279\n训练场次 5\n2026-11-10T18:07:40+08:00 · 可见于 2026-11-10T18:07:40+08:00\nper_dumbbell_kg · kg\n1f116651-dd40-4cfa-b114-4af9ca1a90de\n睡眠 2026-11-09T23:00:00+00:00\n合成主睡眠手表 · synthetic-watch · synthetic-confirmed-main-v1 · synthetic-v1\nhealth_sample:3\n6baf07d4d6e41604ddd9ba1cb79f08297286d238f81944b92e308ccd06f2293b\n2026-11-16 18:07\n12 次\n上斜哑铃卧推 · 第 1 组 · 每只20 kg\n实际休息 未填 · 自报余力 2 次\n练前主睡眠 7:30（450 分钟）\n原组与修订\n原组修订 2 · 64870c17-f522-56f8-81c7-58e230770f22\n实例 71e9eb3b-5c2a-56ec-8331-6ed73bf27166\n训练场次 6\n2026-11-16T18:07:40+08:00 · 可见于 2026-11-16T18:07:40+08:00\nper_dumbbell_kg · kg\n9d4abeca-745c-41d1-88fe-d3e3be7f105e\n睡眠 2026-11-15T23:00:00+00:00\n合成主睡眠手表 · synthetic-watch · synthetic-confirmed-main-v1 · synthetic-v1\nhealth_sample:4\n5151f377aecbc3311d6ee436ee0a890983d6da9c304a56d923128eb6be59e644\n2026-11-10 18:11\n12 次\n绳索夹胸 · 第 1 组 · 第 4 档\n实际休息 未填 · 自报余力 2 次\n练前主睡眠 6:45（405 分钟）\n原组与修订\n原组修订 2 · f83b6dc7-e451-5cb1-a9af-30247681a578\n实例 afd01d62-ae44-5c01-ba8d-951fe0eedbaa\n训练场次 5\n2026-11-10T18:11:40+08:00 · 可见于 2026-11-10T18:11:40+08:00\nmachine_setting · level\nf9006d42-7840-4281-8268-73b0feb2589f\n睡眠 2026-11-09T23:00:00+00:00\n合成主睡眠手表 · synthetic-watch · synthetic-confirmed-main-v1 · synthetic-v1\nhealth_sample:3\n6baf07d4d6e41604ddd9ba1cb79f08297286d238f81944b92e308ccd06f2293b\n2026-11-16 18:11\n12 次\n绳索夹胸 · 第 1 组 · 第 4 档\n实际休息 未填 · 自报余力 2 次\n练前主睡眠 7:30（450 分钟）\n原组与修订\n原组修订 2 · 534c8202-7ad3-5a69-923f-3a24fcae03a2\n实例 10ff4909-4f68-57e9-bf0f-0be9b99bce6c\n训练场次 6\n2026-11-16T18:11:40+08:00 · 可见于 2026-11-16T18:11:40+08:00\nmachine_setting · level\nec18ef4d-cefd-419d-ade8-f9f29c6f661a\n睡眠 2026-11-15T23:00:00+00:00\n合成主睡眠手表 · synthetic-watch · synthetic-confirmed-main-v1 · synthetic-v1\nhealth_sample:4\n5151f377aecbc3311d6ee436ee0a890983d6da9c304a56d923128eb6be59e644",
+    "focus_returned": true
+  },
+  "2026-11-10-sets": {
+    "seconds": 0.023241065442562103,
+    "refs": [
+      "a6da94e3-f2db-5e3f-8421-4f64ba25fc01",
+      "2f806fa3-9298-5d86-bde0-374b82c5e017",
+      "f83b6dc7-e451-5cb1-a9af-30247681a578"
+    ],
+    "text": "看当天 3 组\n关闭 ×\n9 次 → 10 次 · 练前睡眠 405 分钟\n2026-11-10 18:03\n10 次\n杠铃平板卧推 · 第 1 组 · 合计外重60 kg\n实际休息 未填 · 自报余力 2 次\n练前主睡眠 6:45（405 分钟）\n原组与修订\n原组修订 2 · a6da94e3-f2db-5e3f-8421-4f64ba25fc01\n实例 b5d28f9b-ff09-5b04-ba72-925b8ffedfb5\n训练场次 5\n2026-11-10T18:03:40+08:00 · 可见于 2026-11-10T18:03:40+08:00\nexternal_total_kg · kg\nd6389555-abe1-4784-baa1-75b8d4f0b580\n睡眠 2026-11-09T23:00:00+00:00\n合成主睡眠手表 · synthetic-watch · synthetic-confirmed-main-v1 · synthetic-v1\nhealth_sample:3\n6baf07d4d6e41604ddd9ba1cb79f08297286d238f81944b92e308ccd06f2293b\n2026-11-10 18:07\n10 次\n上斜哑铃卧推 · 第 1 组 · 每只20 kg\n实际休息 未填 · 自报余力 2 次\n练前主睡眠 6:45（405 分钟）\n原组与修订\n原组修订 2 · 2f806fa3-9298-5d86-bde0-374b82c5e017\n实例 c4da8fb9-e64d-50a1-9b11-eaade5606279\n训练场次 5\n2026-11-10T18:07:40+08:00 · 可见于 2026-11-10T18:07:40+08:00\nper_dumbbell_kg · kg\n1f116651-dd40-4cfa-b114-4af9ca1a90de\n睡眠 2026-11-09T23:00:00+00:00\n合成主睡眠手表 · synthetic-watch · synthetic-confirmed-main-v1 · synthetic-v1\nhealth_sample:3\n6baf07d4d6e41604ddd9ba1cb79f08297286d238f81944b92e308ccd06f2293b\n2026-11-10 18:11\n12 次\n绳索夹胸 · 第 1 组 · 第 4 档\n实际休息 未填 · 自报余力 2 次\n练前主睡眠 6:45（405 分钟）\n原组与修订\n原组修订 2 · f83b6dc7-e451-5cb1-a9af-30247681a578\n实例 afd01d62-ae44-5c01-ba8d-951fe0eedbaa\n训练场次 5\n2026-11-10T18:11:40+08:00 · 可见于 2026-11-10T18:11:40+08:00\nmachine_setting · level\nf9006d42-7840-4281-8268-73b0feb2589f\n睡眠 2026-11-09T23:00:00+00:00\n合成主睡眠手表 · synthetic-watch · synthetic-confirmed-main-v1 · synthetic-v1\nhealth_sample:3\n6baf07d4d6e41604ddd9ba1cb79f08297286d238f81944b92e308ccd06f2293b",
+    "focus_returned": true
+  },
+  "2026-11-10-sleep": {
+    "seconds": 0.027869679033756256,
+    "refs": [
+      "478f3667-000b-53db-b9ef-2fb0d384daef",
+      "a6da94e3-f2db-5e3f-8421-4f64ba25fc01",
+      "4661bf89-3096-5b61-a3a2-d82ea6213fa8",
+      "2f806fa3-9298-5d86-bde0-374b82c5e017",
+      "784869a6-f3c2-5772-8b60-6d781d9075aa",
+      "f83b6dc7-e451-5cb1-a9af-30247681a578"
+    ],
+    "text": "看配对 · 11/10\n关闭 ×\n杠铃平板卧推 第 1 组 · 11/5 9 次 → 11/10 10 次。上斜哑铃卧推 第 1 组 · 11/5 9 次 → 11/10 10 次。绳索夹胸 第 1 组 · 11/5 12 次 → 11/10 12 次\n2026-11-05 18:03\n9 次\n杠铃平板卧推 · 第 1 组 · 合计外重60 kg\n实际休息 未填 · 自报余力 2 次\n练前主睡眠 7:30（450 分钟）\n原组与修订\n原组修订 2 · 478f3667-000b-53db-b9ef-2fb0d384daef\n实例 99817d76-f860-5842-b997-8cf2f9b57e53\n训练场次 4\n2026-11-05T18:03:40+08:00 · 可见于 2026-11-05T18:03:40+08:00\nexternal_total_kg · kg\n938c6d20-0e8f-4552-b86e-f24c9d7ca71e\n睡眠 2026-11-04T23:00:00+00:00\n合成主睡眠手表 · synthetic-watch · synthetic-confirmed-main-v1 · synthetic-v1\nhealth_sample:2\ne0705fd60fd0d476ec0616ff23e487e7b635a879257523c89648f23b9a91791e\n2026-11-10 18:03\n10 次\n杠铃平板卧推 · 第 1 组 · 合计外重60 kg\n实际休息 未填 · 自报余力 2 次\n练前主睡眠 6:45（405 分钟）\n原组与修订\n原组修订 2 · a6da94e3-f2db-5e3f-8421-4f64ba25fc01\n实例 b5d28f9b-ff09-5b04-ba72-925b8ffedfb5\n训练场次 5\n2026-11-10T18:03:40+08:00 · 可见于 2026-11-10T18:03:40+08:00\nexternal_total_kg · kg\nd6389555-abe1-4784-baa1-75b8d4f0b580\n睡眠 2026-11-09T23:00:00+00:00\n合成主睡眠手表 · synthetic-watch · synthetic-confirmed-main-v1 · synthetic-v1\nhealth_sample:3\n6baf07d4d6e41604ddd9ba1cb79f08297286d238f81944b92e308ccd06f2293b\n2026-11-05 18:07\n9 次\n上斜哑铃卧推 · 第 1 组 · 每只20 kg\n实际休息 未填 · 自报余力 2 次\n练前主睡眠 7:30（450 分钟）\n原组与修订\n原组修订 2 · 4661bf89-3096-5b61-a3a2-d82ea6213fa8\n实例 80d457b4-c752-5b52-ae73-e0547a76d5e2\n训练场次 4\n2026-11-05T18:07:40+08:00 · 可见于 2026-11-05T18:07:40+08:00\nper_dumbbell_kg · kg\n7fb7dc0e-40b0-4184-9040-94c90967d619\n睡眠 2026-11-04T23:00:00+00:00\n合成主睡眠手表 · synthetic-watch · synthetic-confirmed-main-v1 · synthetic-v1\nhealth_sample:2\ne0705fd60fd0d476ec0616ff23e487e7b635a879257523c89648f23b9a91791e\n2026-11-10 18:07\n10 次\n上斜哑铃卧推 · 第 1 组 · 每只20 kg\n实际休息 未填 · 自报余力 2 次\n练前主睡眠 6:45（405 分钟）\n原组与修订\n原组修订 2 · 2f806fa3-9298-5d86-bde0-374b82c5e017\n实例 c4da8fb9-e64d-50a1-9b11-eaade5606279\n训练场次 5\n2026-11-10T18:07:40+08:00 · 可见于 2026-11-10T18:07:40+08:00\nper_dumbbell_kg · kg\n1f116651-dd40-4cfa-b114-4af9ca1a90de\n睡眠 2026-11-09T23:00:00+00:00\n合成主睡眠手表 · synthetic-watch · synthetic-confirmed-main-v1 · synthetic-v1\nhealth_sample:3\n6baf07d4d6e41604ddd9ba1cb79f08297286d238f81944b92e308ccd06f2293b\n2026-11-05 18:11\n12 次\n绳索夹胸 · 第 1 组 · 第 4 档\n实际休息 未填 · 自报余力 2 次\n练前主睡眠 7:30（450 分钟）\n原组与修订\n原组修订 2 · 784869a6-f3c2-5772-8b60-6d781d9075aa\n实例 0e16132b-a8aa-51f2-9939-13e1cc1bc99e\n训练场次 4\n2026-11-05T18:11:40+08:00 · 可见于 2026-11-05T18:11:40+08:00\nmachine_setting · level\nf7d1a874-c0ce-4b5b-9aaf-bd20ee5ac720\n睡眠 2026-11-04T23:00:00+00:00\n合成主睡眠手表 · synthetic-watch · synthetic-confirmed-main-v1 · synthetic-v1\nhealth_sample:2\ne0705fd60fd0d476ec0616ff23e487e7b635a879257523c89648f23b9a91791e\n2026-11-10 18:11\n12 次\n绳索夹胸 · 第 1 组 · 第 4 档\n实际休息 未填 · 自报余力 2 次\n练前主睡眠 6:45（405 分钟）\n原组与修订\n原组修订 2 · f83b6dc7-e451-5cb1-a9af-30247681a578\n实例 afd01d62-ae44-5c01-ba8d-951fe0eedbaa\n训练场次 5\n2026-11-10T18:11:40+08:00 · 可见于 2026-11-10T18:11:40+08:00\nmachine_setting · level\nf9006d42-7840-4281-8268-73b0feb2589f\n睡眠 2026-11-09T23:00:00+00:00\n合成主睡眠手表 · synthetic-watch · synthetic-confirmed-main-v1 · synthetic-v1\nhealth_sample:3\n6baf07d4d6e41604ddd9ba1cb79f08297286d238f81944b92e308ccd06f2293b",
+    "focus_returned": true
+  },
+  "2026-11-25-sets": {
+    "seconds": 0.023814260959625244,
+    "refs": [
+      "72a6e864-9ca8-5f36-ab29-1148434d3455",
+      "197aeb10-8c95-5868-abe5-129df008e530",
+      "25ff5df1-0ef9-5ebc-973d-bf4c9de2f74b"
+    ],
+    "text": "看当天 3 组\n关闭 ×\n10 次 → 8 次 · 练前睡眠 450 分钟\n2026-11-25 18:03\n8 次\n杠铃平板卧推 · 第 1 组 · 合计外重60 kg\n实际休息 未填 · 自报余力 2 次\n练前主睡眠 7:30（450 分钟）\n原组与修订\n原组修订 2 · 72a6e864-9ca8-5f36-ab29-1148434d3455\n实例 3f94ec15-7225-501d-b3ab-fb9086107274\n训练场次 8\n2026-11-25T18:03:40+08:00 · 可见于 2026-11-25T18:03:40+08:00\nexternal_total_kg · kg\nf7460365-b1f7-46cd-8df7-00c662511621\n睡眠 2026-11-24T23:00:00+00:00\n合成主睡眠手表 · synthetic-watch · synthetic-confirmed-main-v1 · synthetic-v1\nhealth_sample:6\na9629af57ce4a978fe8e6ed3103712215a3ee37fa7b720f20ade00be275888b6\n2026-11-25 18:07\n8 次\n上斜哑铃卧推 · 第 1 组 · 每只20 kg\n实际休息 未填 · 自报余力 2 次\n练前主睡眠 7:30（450 分钟）\n原组与修订\n原组修订 2 · 197aeb10-8c95-5868-abe5-129df008e530\n实例 3e14a0a0-9990-54d8-a551-56b4a1bd8d35\n训练场次 8\n2026-11-25T18:07:40+08:00 · 可见于 2026-11-25T18:07:40+08:00\nper_dumbbell_kg · kg\n58c73679-0356-4367-9cee-5a4bb057da90\n睡眠 2026-11-24T23:00:00+00:00\n合成主睡眠手表 · synthetic-watch · synthetic-confirmed-main-v1 · synthetic-v1\nhealth_sample:6\na9629af57ce4a978fe8e6ed3103712215a3ee37fa7b720f20ade00be275888b6\n2026-11-25 18:11\n12 次\n绳索夹胸 · 第 1 组 · 第 4 档\n实际休息 未填 · 自报余力 2 次\n练前主睡眠 7:30（450 分钟）\n原组与修订\n原组修订 2 · 25ff5df1-0ef9-5ebc-973d-bf4c9de2f74b\n实例 e8e5404c-69f4-57f5-a2fc-e72baa3a4c14\n训练场次 8\n2026-11-25T18:11:40+08:00 · 可见于 2026-11-25T18:11:40+08:00\nmachine_setting · level\n477f3909-6497-4f19-aca3-a7dfa8d654d0\n睡眠 2026-11-24T23:00:00+00:00\n合成主睡眠手表 · synthetic-watch · synthetic-confirmed-main-v1 · synthetic-v1\nhealth_sample:6\na9629af57ce4a978fe8e6ed3103712215a3ee37fa7b720f20ade00be275888b6",
+    "focus_returned": true
+  },
+  "2026-11-25-sleep": {
+    "seconds": 0.02698887139558792,
+    "refs": [
+      "4545cfa5-74c0-5a54-a5d5-0bc3df4536ff",
+      "72a6e864-9ca8-5f36-ab29-1148434d3455",
+      "28edb06b-2a21-55f6-8448-21cf40abfe4e",
+      "197aeb10-8c95-5868-abe5-129df008e530",
+      "b16c7cab-1558-503b-9d0c-626279f51f9f",
+      "25ff5df1-0ef9-5ebc-973d-bf4c9de2f74b"
+    ],
+    "text": "看配对 · 11/25\n关闭 ×\n杠铃平板卧推 第 1 组 · 11/21 10 次 → 11/25 8 次。上斜哑铃卧推 第 1 组 · 11/21 10 次 → 11/25 8 次。绳索夹胸 第 1 组 · 11/21 12 次 → 11/25 12 次\n2026-11-21 18:03\n10 次\n杠铃平板卧推 · 第 1 组 · 合计外重60 kg\n实际休息 未填 · 自报余力 2 次\n练前主睡眠 7:30（450 分钟）\n原组与修订\n原组修订 2 · 4545cfa5-74c0-5a54-a5d5-0bc3df4536ff\n实例 db107a34-a30b-5782-8896-f0f93880e699\n训练场次 7\n2026-11-21T18:03:40+08:00 · 可见于 2026-11-21T18:03:40+08:00\nexternal_total_kg · kg\n8e5c051e-98c1-4dee-8914-8f811d34382f\n睡眠 2026-11-20T23:00:00+00:00\n合成主睡眠手表 · synthetic-watch · synthetic-confirmed-main-v1 · synthetic-v1\nhealth_sample:5\n6fbe388eb586d74d8c471301b7f19dd0709a15bce536c968780eb7be1b062d3d\n2026-11-25 18:03\n8 次\n杠铃平板卧推 · 第 1 组 · 合计外重60 kg\n实际休息 未填 · 自报余力 2 次\n练前主睡眠 7:30（450 分钟）\n原组与修订\n原组修订 2 · 72a6e864-9ca8-5f36-ab29-1148434d3455\n实例 3f94ec15-7225-501d-b3ab-fb9086107274\n训练场次 8\n2026-11-25T18:03:40+08:00 · 可见于 2026-11-25T18:03:40+08:00\nexternal_total_kg · kg\nf7460365-b1f7-46cd-8df7-00c662511621\n睡眠 2026-11-24T23:00:00+00:00\n合成主睡眠手表 · synthetic-watch · synthetic-confirmed-main-v1 · synthetic-v1\nhealth_sample:6\na9629af57ce4a978fe8e6ed3103712215a3ee37fa7b720f20ade00be275888b6\n2026-11-21 18:07\n10 次\n上斜哑铃卧推 · 第 1 组 · 每只20 kg\n实际休息 未填 · 自报余力 2 次\n练前主睡眠 7:30（450 分钟）\n原组与修订\n原组修订 2 · 28edb06b-2a21-55f6-8448-21cf40abfe4e\n实例 71565977-b7e9-59cd-8e73-439d84dae6ff\n训练场次 7\n2026-11-21T18:07:40+08:00 · 可见于 2026-11-21T18:07:40+08:00\nper_dumbbell_kg · kg\n6f7b3b19-80bc-4897-abdb-da72dcd73d35\n睡眠 2026-11-20T23:00:00+00:00\n合成主睡眠手表 · synthetic-watch · synthetic-confirmed-main-v1 · synthetic-v1\nhealth_sample:5\n6fbe388eb586d74d8c471301b7f19dd0709a15bce536c968780eb7be1b062d3d\n2026-11-25 18:07\n8 次\n上斜哑铃卧推 · 第 1 组 · 每只20 kg\n实际休息 未填 · 自报余力 2 次\n练前主睡眠 7:30（450 分钟）\n原组与修订\n原组修订 2 · 197aeb10-8c95-5868-abe5-129df008e530\n实例 3e14a0a0-9990-54d8-a551-56b4a1bd8d35\n训练场次 8\n2026-11-25T18:07:40+08:00 · 可见于 2026-11-25T18:07:40+08:00\nper_dumbbell_kg · kg\n58c73679-0356-4367-9cee-5a4bb057da90\n睡眠 2026-11-24T23:00:00+00:00\n合成主睡眠手表 · synthetic-watch · synthetic-confirmed-main-v1 · synthetic-v1\nhealth_sample:6\na9629af57ce4a978fe8e6ed3103712215a3ee37fa7b720f20ade00be275888b6\n2026-11-21 18:11\n12 次\n绳索夹胸 · 第 1 组 · 第 4 档\n实际休息 未填 · 自报余力 2 次\n练前主睡眠 7:30（450 分钟）\n原组与修订\n原组修订 2 · b16c7cab-1558-503b-9d0c-626279f51f9f\n实例 b6e6a9c3-8bab-52d7-9afe-93bb27e9c6b5\n训练场次 7\n2026-11-21T18:11:40+08:00 · 可见于 2026-11-21T18:11:40+08:00\nmachine_setting · level\nfb348c08-8159-47ce-b2f0-a4b79ef95ef2\n睡眠 2026-11-20T23:00:00+00:00\n合成主睡眠手表 · synthetic-watch · synthetic-confirmed-main-v1 · synthetic-v1\nhealth_sample:5\n6fbe388eb586d74d8c471301b7f19dd0709a15bce536c968780eb7be1b062d3d\n2026-11-25 18:11\n12 次\n绳索夹胸 · 第 1 组 · 第 4 档\n实际休息 未填 · 自报余力 2 次\n练前主睡眠 7:30（450 分钟）\n原组与修订\n原组修订 2 · 25ff5df1-0ef9-5ebc-973d-bf4c9de2f74b\n实例 e8e5404c-69f4-57f5-a2fc-e72baa3a4c14\n训练场次 8\n2026-11-25T18:11:40+08:00 · 可见于 2026-11-25T18:11:40+08:00\nmachine_setting · level\n477f3909-6497-4f19-aca3-a7dfa8d654d0\n睡眠 2026-11-24T23:00:00+00:00\n合成主睡眠手表 · synthetic-watch · synthetic-confirmed-main-v1 · synthetic-v1\nhealth_sample:6\na9629af57ce4a978fe8e6ed3103712215a3ee37fa7b720f20ade00be275888b6",
+    "focus_returned": true
+  },
+  "median-0": {
+    "seconds": 0.029492385685443878,
+    "refs": [
+      "b15df152-7155-5b9f-8939-ac7775010a67",
+      "421c2633-3081-54ae-b667-2c2a308cd141",
+      "7f2d17fe-76fd-5a40-b5d1-6330794890cb",
+      "478f3667-000b-53db-b9ef-2fb0d384daef",
+      "a6da94e3-f2db-5e3f-8421-4f64ba25fc01",
+      "bc5b5120-1c48-5af5-8893-d3eac740c578",
+      "4545cfa5-74c0-5a54-a5d5-0bc3df4536ff",
+      "72a6e864-9ca8-5f36-ab29-1148434d3455"
+    ],
+    "text": "杠铃平板卧推 第 1 组 · 合计外重60 kg 中位数 · 历史 10/19 至 10/26 · 2 场 8 次 → 本月 6 场 9.5 次，+1.5 次。升幅未维持到末次（8 次）\n关闭 ×\n历史 10/19 至 10/26 · 2 场 8 次 → 本月 6 场 9.5 次，+1.5 次。升幅未维持到末次（8 次）\n2026-10-19 18:03\n8 次\n杠铃平板卧推 · 第 1 组 · 合计外重60 kg\n实际休息 未填 · 自报余力 2 次\n原组与修订\n原组修订 2 · b15df152-7155-5b9f-8939-ac7775010a67\n实例 568d752c-babd-5abf-ac97-36f03a8970c4\n训练场次 1\n2026-10-19T18:03:40+08:00 · 可见于 2026-10-19T18:03:40+08:00\nexternal_total_kg · kg\nfa10f4f8-8099-4eb5-97b8-66cc68500b6a\n2026-10-26 18:03\n8 次\n杠铃平板卧推 · 第 1 组 · 合计外重60 kg\n实际休息 未填 · 自报余力 2 次\n原组与修订\n原组修订 2 · 421c2633-3081-54ae-b667-2c2a308cd141\n实例 36c1119f-93f5-5338-a356-27f10b16baf9\n训练场次 2\n2026-10-26T18:03:40+08:00 · 可见于 2026-10-26T18:03:40+08:00\nexternal_total_kg · kg\nc8617bb6-8934-41c4-af17-e9eeb16f55ce\n2026-11-01 18:03\n8 次\n杠铃平板卧推 · 第 1 组 · 合计外重60 kg\n实际休息 未填 · 自报余力 2 次\n练前主睡眠 7:30（450 分钟）\n原组与修订\n原组修订 2 · 7f2d17fe-76fd-5a40-b5d1-6330794890cb\n实例 822444d3-f083-5bc0-bc21-4fabe5b32e6c\n训练场次 3\n2026-11-01T18:03:40+08:00 · 可见于 2026-11-01T18:03:40+08:00\nexternal_total_kg · kg\n95ae8e36-45c4-475b-bd6a-cf9514e4c5f7\n睡眠 2026-10-31T23:00:00+00:00\n合成主睡眠手表 · synthetic-watch · synthetic-confirmed-main-v1 · synthetic-v1\nhealth_sample:1\n94ccc3a909f657147bf3c024864c944c4d37ce6d81fc0eea00d0a0dd6e8be90c\n2026-11-05 18:03\n9 次\n杠铃平板卧推 · 第 1 组 · 合计外重60 kg\n实际休息 未填 · 自报余力 2 次\n练前主睡眠 7:30（450 分钟）\n原组与修订\n原组修订 2 · 478f3667-000b-53db-b9ef-2fb0d384daef\n实例 99817d76-f860-5842-b997-8cf2f9b57e53\n训练场次 4\n2026-11-05T18:03:40+08:00 · 可见于 2026-11-05T18:03:40+08:00\nexternal_total_kg · kg\n938c6d20-0e8f-4552-b86e-f24c9d7ca71e\n睡眠 2026-11-04T23:00:00+00:00\n合成主睡眠手表 · synthetic-watch · synthetic-confirmed-main-v1 · synthetic-v1\nhealth_sample:2\ne0705fd60fd0d476ec0616ff23e487e7b635a879257523c89648f23b9a91791e\n2026-11-10 18:03\n10 次\n杠铃平板卧推 · 第 1 组 · 合计外重60 kg\n实际休息 未填 · 自报余力 2 次\n练前主睡眠 6:45（405 分钟）\n原组与修订\n原组修订 2 · a6da94e3-f2db-5e3f-8421-4f64ba25fc01\n实例 b5d28f9b-ff09-5b04-ba72-925b8ffedfb5\n训练场次 5\n2026-11-10T18:03:40+08:00 · 可见于 2026-11-10T18:03:40+08:00\nexternal_total_kg · kg\nd6389555-abe1-4784-baa1-75b8d4f0b580\n睡眠 2026-11-09T23:00:00+00:00\n合成主睡眠手表 · synthetic-watch · synthetic-confirmed-main-v1 · synthetic-v1\nhealth_sample:3\n6baf07d4d6e41604ddd9ba1cb79f08297286d238f81944b92e308ccd06f2293b\n2026-11-16 18:03\n12 次\n杠铃平板卧推 · 第 1 组 · 合计外重60 kg\n实际休息 未填 · 自报余力 2 次\n练前主睡眠 7:30（450 分钟）\n原组与修订\n原组修订 2 · bc5b5120-1c48-5af5-8893-d3eac740c578\n实例 d7785432-2106-535b-a959-859fada15470\n训练场次 6\n2026-11-16T18:03:40+08:00 · 可见于 2026-11-16T18:03:40+08:00\nexternal_total_kg · kg\n04a2282a-282a-4d5f-aacf-14cfad428ee3\n睡眠 2026-11-15T23:00:00+00:00\n合成主睡眠手表 · synthetic-watch · synthetic-confirmed-main-v1 · synthetic-v1\nhealth_sample:4\n5151f377aecbc3311d6ee436ee0a890983d6da9c304a56d923128eb6be59e644\n2026-11-21 18:03\n10 次\n杠铃平板卧推 · 第 1 组 · 合计外重60 kg\n实际休息 未填 · 自报余力 2 次\n练前主睡眠 7:30（450 分钟）\n原组与修订\n原组修订 2 · 4545cfa5-74c0-5a54-a5d5-0bc3df4536ff\n实例 db107a34-a30b-5782-8896-f0f93880e699\n训练场次 7\n2026-11-21T18:03:40+08:00 · 可见于 2026-11-21T18:03:40+08:00\nexternal_total_kg · kg\n8e5c051e-98c1-4dee-8914-8f811d34382f\n睡眠 2026-11-20T23:00:00+00:00\n合成主睡眠手表 · synthetic-watch · synthetic-confirmed-main-v1 · synthetic-v1\nhealth_sample:5\n6fbe388eb586d74d8c471301b7f19dd0709a15bce536c968780eb7be1b062d3d\n2026-11-25 18:03\n8 次\n杠铃平板卧推 · 第 1 组 · 合计外重60 kg\n实际休息 未填 · 自报余力 2 次\n练前主睡眠 7:30（450 分钟）\n原组与修订\n原组修订 2 · 72a6e864-9ca8-5f36-ab29-1148434d3455\n实例 3f94ec15-7225-501d-b3ab-fb9086107274\n训练场次 8\n2026-11-25T18:03:40+08:00 · 可见于 2026-11-25T18:03:40+08:00\nexternal_total_kg · kg\nf7460365-b1f7-46cd-8df7-00c662511621\n睡眠 2026-11-24T23:00:00+00:00\n合成主睡眠手表 · synthetic-watch · synthetic-confirmed-main-v1 · synthetic-v1\nhealth_sample:6\na9629af57ce4a978fe8e6ed3103712215a3ee37fa7b720f20ade00be275888b6",
+    "focus_returned": true
+  },
+  "median-1": {
+    "seconds": 0.02714664489030838,
+    "refs": [
+      "fd719902-4449-5250-862a-8ccb902c85db",
+      "07685e8a-afd0-53e2-8893-d20e2e229e5e",
+      "03caa1b0-ec4b-5831-9bd2-d201ac67851a",
+      "4661bf89-3096-5b61-a3a2-d82ea6213fa8",
+      "2f806fa3-9298-5d86-bde0-374b82c5e017",
+      "64870c17-f522-56f8-81c7-58e230770f22",
+      "28edb06b-2a21-55f6-8448-21cf40abfe4e",
+      "197aeb10-8c95-5868-abe5-129df008e530"
+    ],
+    "text": "上斜哑铃卧推 第 1 组 · 每只20 kg 中位数 · 历史 10/19 至 10/26 · 2 场 8 次 → 本月 6 场 9.5 次，+1.5 次。升幅未维持到末次（8 次）\n关闭 ×\n历史 10/19 至 10/26 · 2 场 8 次 → 本月 6 场 9.5 次，+1.5 次。升幅未维持到末次（8 次）\n2026-10-19 18:07\n8 次\n上斜哑铃卧推 · 第 1 组 · 每只20 kg\n实际休息 未填 · 自报余力 2 次\n原组与修订\n原组修订 2 · fd719902-4449-5250-862a-8ccb902c85db\n实例 6c7eb713-7932-53d0-8758-02f76bd63c06\n训练场次 1\n2026-10-19T18:07:40+08:00 · 可见于 2026-10-19T18:07:40+08:00\nper_dumbbell_kg · kg\n2659b088-9678-4ce5-82ee-a0c428eb8abd\n2026-10-26 18:07\n8 次\n上斜哑铃卧推 · 第 1 组 · 每只20 kg\n实际休息 未填 · 自报余力 2 次\n原组与修订\n原组修订 2 · 07685e8a-afd0-53e2-8893-d20e2e229e5e\n实例 631b53d6-360e-5c17-b410-c274582d2eb9\n训练场次 2\n2026-10-26T18:07:40+08:00 · 可见于 2026-10-26T18:07:40+08:00\nper_dumbbell_kg · kg\nd852b830-feba-43a2-9c42-470e60379636\n2026-11-01 18:07\n8 次\n上斜哑铃卧推 · 第 1 组 · 每只20 kg\n实际休息 未填 · 自报余力 2 次\n练前主睡眠 7:30（450 分钟）\n原组与修订\n原组修订 2 · 03caa1b0-ec4b-5831-9bd2-d201ac67851a\n实例 66506a5c-66a1-55ae-a2f8-e4a536f4ee21\n训练场次 3\n2026-11-01T18:07:40+08:00 · 可见于 2026-11-01T18:07:40+08:00\nper_dumbbell_kg · kg\n92c1f997-1a81-4aa8-a45b-c30e10eed0ab\n睡眠 2026-10-31T23:00:00+00:00\n合成主睡眠手表 · synthetic-watch · synthetic-confirmed-main-v1 · synthetic-v1\nhealth_sample:1\n94ccc3a909f657147bf3c024864c944c4d37ce6d81fc0eea00d0a0dd6e8be90c\n2026-11-05 18:07\n9 次\n上斜哑铃卧推 · 第 1 组 · 每只20 kg\n实际休息 未填 · 自报余力 2 次\n练前主睡眠 7:30（450 分钟）\n原组与修订\n原组修订 2 · 4661bf89-3096-5b61-a3a2-d82ea6213fa8\n实例 80d457b4-c752-5b52-ae73-e0547a76d5e2\n训练场次 4\n2026-11-05T18:07:40+08:00 · 可见于 2026-11-05T18:07:40+08:00\nper_dumbbell_kg · kg\n7fb7dc0e-40b0-4184-9040-94c90967d619\n睡眠 2026-11-04T23:00:00+00:00\n合成主睡眠手表 · synthetic-watch · synthetic-confirmed-main-v1 · synthetic-v1\nhealth_sample:2\ne0705fd60fd0d476ec0616ff23e487e7b635a879257523c89648f23b9a91791e\n2026-11-10 18:07\n10 次\n上斜哑铃卧推 · 第 1 组 · 每只20 kg\n实际休息 未填 · 自报余力 2 次\n练前主睡眠 6:45（405 分钟）\n原组与修订\n原组修订 2 · 2f806fa3-9298-5d86-bde0-374b82c5e017\n实例 c4da8fb9-e64d-50a1-9b11-eaade5606279\n训练场次 5\n2026-11-10T18:07:40+08:00 · 可见于 2026-11-10T18:07:40+08:00\nper_dumbbell_kg · kg\n1f116651-dd40-4cfa-b114-4af9ca1a90de\n睡眠 2026-11-09T23:00:00+00:00\n合成主睡眠手表 · synthetic-watch · synthetic-confirmed-main-v1 · synthetic-v1\nhealth_sample:3\n6baf07d4d6e41604ddd9ba1cb79f08297286d238f81944b92e308ccd06f2293b\n2026-11-16 18:07\n12 次\n上斜哑铃卧推 · 第 1 组 · 每只20 kg\n实际休息 未填 · 自报余力 2 次\n练前主睡眠 7:30（450 分钟）\n原组与修订\n原组修订 2 · 64870c17-f522-56f8-81c7-58e230770f22\n实例 71e9eb3b-5c2a-56ec-8331-6ed73bf27166\n训练场次 6\n2026-11-16T18:07:40+08:00 · 可见于 2026-11-16T18:07:40+08:00\nper_dumbbell_kg · kg\n9d4abeca-745c-41d1-88fe-d3e3be7f105e\n睡眠 2026-11-15T23:00:00+00:00\n合成主睡眠手表 · synthetic-watch · synthetic-confirmed-main-v1 · synthetic-v1\nhealth_sample:4\n5151f377aecbc3311d6ee436ee0a890983d6da9c304a56d923128eb6be59e644\n2026-11-21 18:07\n10 次\n上斜哑铃卧推 · 第 1 组 · 每只20 kg\n实际休息 未填 · 自报余力 2 次\n练前主睡眠 7:30（450 分钟）\n原组与修订\n原组修订 2 · 28edb06b-2a21-55f6-8448-21cf40abfe4e\n实例 71565977-b7e9-59cd-8e73-439d84dae6ff\n训练场次 7\n2026-11-21T18:07:40+08:00 · 可见于 2026-11-21T18:07:40+08:00\nper_dumbbell_kg · kg\n6f7b3b19-80bc-4897-abdb-da72dcd73d35\n睡眠 2026-11-20T23:00:00+00:00\n合成主睡眠手表 · synthetic-watch · synthetic-confirmed-main-v1 · synthetic-v1\nhealth_sample:5\n6fbe388eb586d74d8c471301b7f19dd0709a15bce536c968780eb7be1b062d3d\n2026-11-25 18:07\n8 次\n上斜哑铃卧推 · 第 1 组 · 每只20 kg\n实际休息 未填 · 自报余力 2 次\n练前主睡眠 7:30（450 分钟）\n原组与修订\n原组修订 2 · 197aeb10-8c95-5868-abe5-129df008e530\n实例 3e14a0a0-9990-54d8-a551-56b4a1bd8d35\n训练场次 8\n2026-11-25T18:07:40+08:00 · 可见于 2026-11-25T18:07:40+08:00\nper_dumbbell_kg · kg\n58c73679-0356-4367-9cee-5a4bb057da90\n睡眠 2026-11-24T23:00:00+00:00\n合成主睡眠手表 · synthetic-watch · synthetic-confirmed-main-v1 · synthetic-v1\nhealth_sample:6\na9629af57ce4a978fe8e6ed3103712215a3ee37fa7b720f20ade00be275888b6",
+    "focus_returned": true
+  },
+  "median-2": {
+    "seconds": 0.029927179217338562,
+    "refs": [
+      "0a46ce80-7aad-58f0-bbb6-ab75f7928ccb",
+      "0f492235-d689-5568-91eb-1ec7b883429c",
+      "edaf9b14-38d5-5ee4-845b-2d6493bdca49",
+      "784869a6-f3c2-5772-8b60-6d781d9075aa",
+      "f83b6dc7-e451-5cb1-a9af-30247681a578",
+      "534c8202-7ad3-5a69-923f-3a24fcae03a2",
+      "b16c7cab-1558-503b-9d0c-626279f51f9f",
+      "25ff5df1-0ef9-5ebc-973d-bf4c9de2f74b"
+    ],
+    "text": "绳索夹胸 第 1 组 · 第 4 档 中位数 · 历史 10/19 至 10/26 · 2 场 12 次 → 本月 6 场 12 次，持平\n关闭 ×\n历史 10/19 至 10/26 · 2 场 12 次 → 本月 6 场 12 次，持平\n2026-10-19 18:11\n12 次\n绳索夹胸 · 第 1 组 · 第 4 档\n实际休息 未填 · 自报余力 2 次\n原组与修订\n原组修订 2 · 0a46ce80-7aad-58f0-bbb6-ab75f7928ccb\n实例 4819c9ba-4e30-5b91-9a2d-9d81a89ff3fd\n训练场次 1\n2026-10-19T18:11:40+08:00 · 可见于 2026-10-19T18:11:40+08:00\nmachine_setting · level\nc3de0923-cbeb-4e79-91ca-8b3d69e1f8b8\n2026-10-26 18:11\n12 次\n绳索夹胸 · 第 1 组 · 第 4 档\n实际休息 未填 · 自报余力 2 次\n原组与修订\n原组修订 2 · 0f492235-d689-5568-91eb-1ec7b883429c\n实例 ba069cb5-dd6b-5c09-8980-409d97771bab\n训练场次 2\n2026-10-26T18:11:40+08:00 · 可见于 2026-10-26T18:11:40+08:00\nmachine_setting · level\n8939de07-1713-48b3-8546-fa1535658d20\n2026-11-01 18:11\n12 次\n绳索夹胸 · 第 1 组 · 第 4 档\n实际休息 未填 · 自报余力 2 次\n练前主睡眠 7:30（450 分钟）\n原组与修订\n原组修订 2 · edaf9b14-38d5-5ee4-845b-2d6493bdca49\n实例 0673d2d2-f9af-5cd6-8c6e-3f5f38412b0f\n训练场次 3\n2026-11-01T18:11:40+08:00 · 可见于 2026-11-01T18:11:40+08:00\nmachine_setting · level\n0bf545e7-9212-492e-81d6-0f2cda0fd780\n睡眠 2026-10-31T23:00:00+00:00\n合成主睡眠手表 · synthetic-watch · synthetic-confirmed-main-v1 · synthetic-v1\nhealth_sample:1\n94ccc3a909f657147bf3c024864c944c4d37ce6d81fc0eea00d0a0dd6e8be90c\n2026-11-05 18:11\n12 次\n绳索夹胸 · 第 1 组 · 第 4 档\n实际休息 未填 · 自报余力 2 次\n练前主睡眠 7:30（450 分钟）\n原组与修订\n原组修订 2 · 784869a6-f3c2-5772-8b60-6d781d9075aa\n实例 0e16132b-a8aa-51f2-9939-13e1cc1bc99e\n训练场次 4\n2026-11-05T18:11:40+08:00 · 可见于 2026-11-05T18:11:40+08:00\nmachine_setting · level\nf7d1a874-c0ce-4b5b-9aaf-bd20ee5ac720\n睡眠 2026-11-04T23:00:00+00:00\n合成主睡眠手表 · synthetic-watch · synthetic-confirmed-main-v1 · synthetic-v1\nhealth_sample:2\ne0705fd60fd0d476ec0616ff23e487e7b635a879257523c89648f23b9a91791e\n2026-11-10 18:11\n12 次\n绳索夹胸 · 第 1 组 · 第 4 档\n实际休息 未填 · 自报余力 2 次\n练前主睡眠 6:45（405 分钟）\n原组与修订\n原组修订 2 · f83b6dc7-e451-5cb1-a9af-30247681a578\n实例 afd01d62-ae44-5c01-ba8d-951fe0eedbaa\n训练场次 5\n2026-11-10T18:11:40+08:00 · 可见于 2026-11-10T18:11:40+08:00\nmachine_setting · level\nf9006d42-7840-4281-8268-73b0feb2589f\n睡眠 2026-11-09T23:00:00+00:00\n合成主睡眠手表 · synthetic-watch · synthetic-confirmed-main-v1 · synthetic-v1\nhealth_sample:3\n6baf07d4d6e41604ddd9ba1cb79f08297286d238f81944b92e308ccd06f2293b\n2026-11-16 18:11\n12 次\n绳索夹胸 · 第 1 组 · 第 4 档\n实际休息 未填 · 自报余力 2 次\n练前主睡眠 7:30（450 分钟）\n原组与修订\n原组修订 2 · 534c8202-7ad3-5a69-923f-3a24fcae03a2\n实例 10ff4909-4f68-57e9-bf0f-0be9b99bce6c\n训练场次 6\n2026-11-16T18:11:40+08:00 · 可见于 2026-11-16T18:11:40+08:00\nmachine_setting · level\nec18ef4d-cefd-419d-ade8-f9f29c6f661a\n睡眠 2026-11-15T23:00:00+00:00\n合成主睡眠手表 · synthetic-watch · synthetic-confirmed-main-v1 · synthetic-v1\nhealth_sample:4\n5151f377aecbc3311d6ee436ee0a890983d6da9c304a56d923128eb6be59e644\n2026-11-21 18:11\n12 次\n绳索夹胸 · 第 1 组 · 第 4 档\n实际休息 未填 · 自报余力 2 次\n练前主睡眠 7:30（450 分钟）\n原组与修订\n原组修订 2 · b16c7cab-1558-503b-9d0c-626279f51f9f\n实例 b6e6a9c3-8bab-52d7-9afe-93bb27e9c6b5\n训练场次 7\n2026-11-21T18:11:40+08:00 · 可见于 2026-11-21T18:11:40+08:00\nmachine_setting · level\nfb348c08-8159-47ce-b2f0-a4b79ef95ef2\n睡眠 2026-11-20T23:00:00+00:00\n合成主睡眠手表 · synthetic-watch · synthetic-confirmed-main-v1 · synthetic-v1\nhealth_sample:5\n6fbe388eb586d74d8c471301b7f19dd0709a15bce536c968780eb7be1b062d3d\n2026-11-25 18:11\n12 次\n绳索夹胸 · 第 1 组 · 第 4 档\n实际休息 未填 · 自报余力 2 次\n练前主睡眠 7:30（450 分钟）\n原组与修订\n原组修订 2 · 25ff5df1-0ef9-5ebc-973d-bf4c9de2f74b\n实例 e8e5404c-69f4-57f5-a2fc-e72baa3a4c14\n训练场次 8\n2026-11-25T18:11:40+08:00 · 可见于 2026-11-25T18:11:40+08:00\nmachine_setting · level\n477f3909-6497-4f19-aca3-a7dfa8d654d0\n睡眠 2026-11-24T23:00:00+00:00\n合成主睡眠手表 · synthetic-watch · synthetic-confirmed-main-v1 · synthetic-v1\nhealth_sample:6\na9629af57ce4a978fe8e6ed3103712215a3ee37fa7b720f20ade00be275888b6",
+    "focus_returned": true
+  },
+  "download": {
+    "seconds": 0.04846984148025513,
+    "bytes": 52098,
+    "sha256": "f8c96af9917b91a88cbf024f85af8cc7c69108d5ec9f9cf39a72844baf785f83",
+    "frozen_exact": true
+  },
+  "after": {
+    "joint_period_report": 2,
+    "analysis_run": 2,
+    "workflow_run": 0,
+    "report_content_object": 291,
+    "strength_set": 27,
+    "training_event": 105,
+    "source_revision": 9,
+    "frozen_sha256": "24121a93fe4f2cf60ab8fe6061ddbe37ae7d8537b7873fef2191ea1a12ee437f"
+  },
+  "model_attempts": 0
+}
