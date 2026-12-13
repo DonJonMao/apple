@@ -3,10 +3,11 @@ from collections import defaultdict
 from datetime import date, timedelta
 from zoneinfo import ZoneInfo
 
-from healthzip.analytics.report_observations import direct_rir_series, load_label
+from healthzip.analytics.report_observations import direct_rir_series, effort_direction, load_label
 from healthzip.science.contracts import instant
 
-from .observation_prose import _duration, _names, current_points
+from .observation_handoff import handoff
+from .observation_prose import _duration, _names, current_points, preceding_work
 from .report_reading import outcome_unit_label
 
 
@@ -102,7 +103,7 @@ def _level_reading(f, records):
         text += f"，{comparison}{earlier}的 {before['value']:g} {unit}"
     if values := level["reserve"]:
         which = "最近 3 场" if len(level["refs"]) > len(values) else ""
-        text += "，" + which + "自报余力 " + "→".join(f"{v:g}" for v in values) + " 次"
+        text += "，" + which + "自报余力 " + "→".join(f"{v:g}" for v in values) + " 次，" + effort_direction(values)
     return text
 
 
@@ -111,7 +112,7 @@ def _course(f, records, *, compact=False, shared=False):
     w, segment = f["week"], f["in_period"]
     run, pair = w["recent"], w["pair"]
     direction, prior = w["direction"], w.get("preceding")
-    if not run or direction not in {"rise", "fall"}:
+    if f.get("descriptive_only") or not run or direction not in {"rise", "fall"}:
         return ""
     unit = outcome_unit_label(f["unit"])
     high = records.get(w.get("high_ref"))
@@ -159,18 +160,6 @@ def _course(f, records, *, compact=False, shared=False):
     return "，".join(parts)
 
 
-def _progress(w, unit, each=""):
-    delta = w["delta"]
-    if delta is None:
-        return ""
-    if delta == 0:
-        return "本周中位数与上周同期相同"
-    verb = "高" if delta > 0 else "低"
-    if w["pair"] and delta * w["pair"]["delta"] < 0:
-        return f"本周中位数却较上周同期{verb} {abs(delta):g} {unit}"
-    return f"本周中位数较上周同期{each}{verb} {abs(delta):g} {unit}"
-
-
 def _restriction(point):
     limits = set(point.get("limitations") or ())
     if "pain_or_quality_restriction" in limits:
@@ -189,7 +178,7 @@ def _restriction(point):
 def _execution_barrier(w, before, after):
     order = w["barrier"] == "order"
     field = "exercise_position" if order else "prior_completed_work_sets"
-    name = "顺序" if order else "前序完成量"
+    name = "顺序" if order else "此前完成的工作组数"
     return name + ("待确认" if None in (before.get(field), after.get(field)) else "已变")
 
 
@@ -267,11 +256,6 @@ def _change(group, records, *, show_dates=True, show_task=False, compact=False, 
         text += "，只看换条件后的记录"
     if course := _course(f, records, compact=compact):
         text += "，" + course
-    # In a mixed headline the last actual is always readable. Keep conflicting
-    # medians in view, with every same-progress comparison in the detail.
-    if not compact or (w["delta"] is not None and w["delta"] * change < 0):
-        if progress := _progress(w, unit, each):
-            text += "。" + progress
     return text
 
 
@@ -310,7 +294,7 @@ def _original_position(fact, records):
 def _group_key(f, records):
     """The last two equal numbers can conceal opposite preceding runs."""
     w = f["week"]
-    if not w["pair"]:
+    if not w["pair"] or f.get("descriptive_only"):
         return (f["series_id"],)
     refs = [w["pair"]["from_ref"], w["pair"]["to_ref"]]
     level = f.get("level")
@@ -363,7 +347,7 @@ def _work_positions(active, records, claims):
         w = f["week"]
         run = w["recent"]
         start = records[run[0]["from_ref"]]
-        if (len(run) > 1 and f["in_period"]["pattern"] != "fluctuating"
+        if (not f.get("descriptive_only") and len(run) > 1 and f["in_period"]["pattern"] != "fluctuating"
                 and w["direction"] != "level" and w.get("high_ref") in (None, start["id"])):
             key = (w["direction"], len(run), start["session_id"], start["date"], bool(w.get("high_ref")))
         else:
@@ -458,8 +442,6 @@ def week_primary_refs(f):
                 selected.append(w["preceding"]["from_ref"])
             if w.get("high_ref"):
                 selected.append(w["high_ref"])
-            if w["delta"] is not None:
-                selected.extend(w["previous_progress"]["refs"])
     if w["stopped_ref"] and (not w["pair"] or w["barrier"] in {"conditions", "prior_work", "order"}):
         selected.extend([w["stopped_ref"], w["connected_refs"][0]])
     return list(dict.fromkeys(selected))
@@ -493,7 +475,9 @@ def week_details(f, records):
         value = f"中位数 {x['median']:g} {unit}" if x["median"] is not None else "没有可比值"
         lines.append(f"{label} [{x['start']}, {x['end']})，{x['sessions']} 场可比，{value}。")
     if w["delta"] is not None:
-        lines.append(f"同期中位数相差 {abs(w['delta']):g} {unit}。")
+        direction = "高" if w["delta"] > 0 else "低"
+        lines.append(f"本周中位数较上周同期{direction} {abs(w['delta']):g} {unit}。" if w["delta"]
+                     else "本周中位数与上周同期相同。")
     elif w["previous_progress"]["observed_sessions"]:
         lines.append("同期条件或组位不连续，不能直接比较两个中位数。")
     return "".join(lines)
@@ -516,7 +500,7 @@ def _body(facts, references=None, *, named=False, claims=None):
                     text += "，睡得更短与记录减少同时出现，不能确定原因"
                     priorities.add("sleep")
                 elif left <= right and item["counterexamples"]:
-                    text += "，这次没有睡得更短"
+                    text += "，这次没有睡得更短，时长缩短解释不了这次回落"
                 elif item["counterexamples"]:
                     text += "，睡得更短时实绩没有减少"
             elif metric == "resting_heart_rate_bpm":
@@ -567,11 +551,11 @@ def _order_task(f, plan):
     w = f["week"]
     earlier = next((p for p in f["points"] if p["id"] == w["stopped_ref"]), None)
     if not earlier or w["barrier"] != "order":
-        return "先核对顺序和前序完成量，只比较相同安排下的实绩"
+        return "先核对顺序和此前完成的工作组数，只比较相同安排下的实绩"
     later = f["points"][-1]
     before, after = earlier.get("exercise_position"), later.get("exercise_position")
     if before is None or after is None or after <= before:
-        return "先核对实际顺序和前序完成量，原位置与新位置分开观察"
+        return "先核对实际顺序和此前完成的工作组数，原位置与新位置分开观察"
     selected = (plan.get("plan") or {}).get("position")
     text = "继续后置只与后置记录比"
     if selected in (None, before):
@@ -586,7 +570,7 @@ def _next_step(relevant, focus, plans):
     if focus == "order":
         task = _order_task(lead, plans.get(lead["series_id"], {}))
         if lead["week"]["barrier"] == "prior_work":
-            return task, "补记每组开始时刻，确认前序完成量后再对照。"
+            return task, "补记每组开始时刻，确认此前完成的工作组数后再对照。"
         if lead["week"]["direction"] != "fall":
             return task, "顺序一致时再看同组实绩，不能据此确定原因。"
         return task, "同顺序下再看是否回升，一次变化不能确定原因。"
@@ -631,18 +615,18 @@ def _next_step(relevant, focus, plans):
         task = "核对练前感受、热身和近期安排，记录静息心率"
         update += "心率接近平常而仍回落时，心率解释会减弱。"
     elif focus == "sleep":
-        task = "核对睡眠与练前感受，再看同条件实绩"
+        task = "睡眠接近平常时，再看同条件实绩是否仍低"
         update += "睡眠接近平常而仍回落时，睡眠解释会减弱。"
     elif focus == "combined":
         task = "核对练前感受与热身，分开看睡眠和静息心率"
     elif focus == "missing":
-        task = "先记一项练前疲劳感受，再核对实际休息和执行"
+        task = "先记一项练前疲劳感受，再看同条件实绩"
     else:
         task = "先核对实际休息和动作执行"
     if repeated:
-        task += "，复核计划范围"
-        if any(f["points"][-1].get("prior_completed_work_sets") != 0 for f in relevant):
-            task += "和前序完成量"
+        task += "，看能否" + ("分别" if len(relevant) > 1 else "") + "回升"
+        if focus not in {"missing", "sleep", "heart_rate", "combined"}:
+            task += preceding_work(relevant)
     else:
         task += "，确认回落是否重复"
     return task, update
@@ -675,14 +659,36 @@ def _action_reading(relevant, changed, focus, actions, plan_date, refs):
     prefix = _plan_label(plan_date) + "中，" if statuses - {"not_selected"} else "下次有安排时，"
     constraints = defaultdict(list)
     for sid, fact in subjects.items():
-        if reason := _plan_constraint(fact, plans.get(sid, {}), focus):
+        plan = plans.get(sid, {})
+        if reason := _plan_constraint(fact, plan, focus):
             constraints[reason].append(fact)
+        elif fact.get("descriptive_only"):
+            changes = plan.get("followup_condition_changes", ())
+            if plan.get("historical_additions"):
+                constraints["等有新实绩再核对，补录不算新一场"].append(fact)
+            elif "rest_seconds" in changes:
+                constraints["先记下实际休息，休息可比后再看表现"].append(fact)
+            elif not (fact["week"]["direction"] == "level" and _level_question(fact) == "reserve"):
+                constraints["先确认执行和休息约定，再看同条件实绩"].append(fact)
     blocked = {f["series_id"] for group in constraints.values() for f in group}
     allowed = [f for f in relevant if f["series_id"] not in blocked]
     sentences = []
 
+    pending = {(a["exercise_id"], a["set_position"]) for a in actions
+               if a.get("prior_observation") and a["status"] == "awaiting_observation"}
+
     def add(group, text):
-        name = _names(group)
+        # Only one group may have been filled. Scope the recommendation to
+        # its original position even when there is no second current track.
+        labels = []
+        for fact in group:
+            name = fact.get("display_exercise") or fact["exercise"]
+            slot = fact["set_position"]
+            if (slot and f"第 {slot} 组" not in name
+                    and any(key == fact["exercise_id"] and other != slot for key, other in pending)):
+                name += f"第 {slot} 组"
+            labels.append(name)
+        name = "、".join(dict.fromkeys(labels))
         if _one_exercise(group):
             positions = sorted(f["set_position"] for f in group)
             name = group[0]["exercise"] + "、".join(f"第 {position} 组" for position in positions)
@@ -703,7 +709,7 @@ def _action_reading(relevant, changed, focus, actions, plan_date, refs):
     for f in changed:
         if f["series_id"] not in blocked and f not in allowed:
             order = f["week"]["barrier"] in {"order", "prior_work"}
-            separate["顺序与前序完成量" if order else "器械和负荷"].append(f)
+            separate["顺序与此前完成的工作组数" if order else "器械和负荷"].append(f)
     for reason, group in separate.items():
         add(group, "另核对" + reason)
     return "".join(sentences), update
@@ -712,24 +718,25 @@ def _action_reading(relevant, changed, focus, actions, plan_date, refs):
 def week_brief(targets, actions, overall, facts, training, historical, body_overview, *, plan_date=None, claims=None):
     safety = "状态如常、无相关不适且热身正常才对照。有不适或明显疲劳先处理，不勉强复测。"
     refs = {"finding": [], "body": [], "action": [], "claims": claims if claims is not None else []}
+    prior = handoff(actions, claims=refs["claims"])
+    prior_ids = [a["series_id"] for a in actions if a.get("prior_observation")]
     if not targets:
         recorded = bool(training.get("completed_work_sets"))
         finding = ("本周已有工作组，部位归属待核对。" if recorded else
                    "本周尚无工作组实绩。缺记录不等于没训练。")
-        prior = [a for a in actions if a.get("status") == "awaiting_observation"
-                 and (a.get("prior_observation") or {}).get("source_id")]
         if prior:
-            finding += "上次关注的" + _names(prior) + "仍待观察。"
-            refs["finding"] = [a["series_id"] for a in prior]
+            finding = prior + finding
+            refs["finding"] = prior_ids
         elif historical and not recorded:
             finding += "历史有" + "、".join(dict.fromkeys(historical)) + "的记录。"
         return "start", {"finding": finding, "body": body_overview or "身体记录不足，不能据此推断状态。",
                          "action": "下次有安排时，记录器械、负荷和实际完成量。未安排不加练。",
                          "safety": safety, "update": "同条件下再有实绩，才可核对变化。", "references": refs}
 
-    finding = "\n".join(dict.fromkeys(t["headline"] for t in targets))
+    finding = prior + "\n".join(dict.fromkeys(t["headline"] for t in targets))
     refs["finding"] = list(dict.fromkeys(s for t in targets for s in t["series_ids"]
                                          if facts[s]["week"]["latest_variant"]))
+    refs["finding"] = list(dict.fromkeys(prior_ids + refs["finding"]))
     primary = targets[0]
     active = [facts[s] for s in primary["series_ids"] if facts[s]["week"]["latest_variant"]]
     lead = active[0]
@@ -763,4 +770,6 @@ def week_brief(targets, actions, overall, facts, training, historical, body_over
         focus = "start"
     focus = focus or body_focus
     action, update = _action_reading(relevant, changed, focus, actions, plan_date, refs)
+    if any(a.get("prior_observation") and a["status"] == "awaiting_observation" for a in actions):
+        update += "未安排的组不加练。"
     return focus, dict(finding=finding, body=body, action=action, safety=safety, update=update, references=refs)

@@ -1,0 +1,3493 @@
+{
+  "each_version": {
+    "opened": 28,
+    "clicked_without_changes": 13,
+    "opened_only": 15,
+    "weekly": 14
+  },
+  "scripts_sha256": {
+    "fresh/paired.py": "a7f039dd29d1f520e7bd1c9dd59c97d93bd969bf34b9ada6c88fad5fd9f1c027",
+    "extras/holdout.py": "490cf1a40fc2649216fbf47e1fc20d00b757156851a7bb82eb96a72065648236",
+    "signals/phone.py": "dd9477c130ea35e75f8be04ba5d9792884180a195ad42b906c98f34ee90e7279",
+    "extras/check_ui.py": "f2adcc15b7e34d1576cee71a7b33311df3253668991390b355e7dfef0dc78bb5"
+  },
+  "cases": {
+    "level_after_drop": {
+      "inputs": {
+        "days": [
+          "2026-11-16",
+          "2026-11-21",
+          "2026-11-25"
+        ],
+        "reps_each": [
+          12,
+          6,
+          6
+        ],
+        "plan": [
+          8,
+          12
+        ],
+        "sleep": null,
+        "rir": [
+          2,
+          2,
+          2
+        ],
+        "with_week": true
+      },
+      "matched_420": [
+        "action",
+        "body",
+        "brief",
+        "reason",
+        "followup",
+        "headline",
+        "reassess"
+      ],
+      "before": {
+        "receipt": "before/original/signals/receipt.json",
+        "image": "before/original/signals/level_after_drop/review-390.png",
+        "entry": "如实记录杠铃平板卧推第 1 组",
+        "bottom": 681.796875,
+        "browser_row": "043eac96-ad20-506d-9256-abd31ce711cc",
+        "focused": "043eac96-ad20-506d-9256-abd31ce711cc",
+        "unchanged": true,
+        "review_id": "56527f84ca4d9fcc8f810ff02e11cc0a5125e899ed7be6c3108ad49b8a29db45",
+        "sha256": "1fc8229157f1b871a136cfd02cd351a1d2d0343833b651804b399c002cf927be",
+        "history_refs": [
+          [
+            "d504735f-eb38-50f4-861f-cf7acafe5dd3",
+            "955e4928-1284-5072-a16a-323a8ba97094",
+            "54ce4e55-c326-5449-8ac0-4f1ffbc1423e"
+          ],
+          [
+            "6380044a-4a5e-5f1f-90f5-bc234c7525df",
+            "891377ea-9f68-5c54-8bf9-7e045a59daaa",
+            "cdff86eb-e04a-52ed-8042-525ccc485f63"
+          ],
+          [
+            "7c4c7b8c-a1f3-54e9-a3e4-a872a9bff1b4",
+            "9d131ba4-6bfa-5233-8d74-34cc17a2fc84",
+            "a643a0f3-ef10-5cd3-8e71-c0d884f3160c"
+          ]
+        ],
+        "first_plan": {
+          "completion_state": "draft",
+          "revision": 1,
+          "set_number": 1,
+          "set_uuid": "1e2eab1c-2f72-506e-a3a9-d612201cb663",
+          "target": {
+            "load_basis": "external_total_kg",
+            "load_unit": "kg",
+            "load_value": 60.0,
+            "reps_max": 12,
+            "reps_min": 8
+          }
+        }
+      },
+      "after": {
+        "receipt": "after/original/signals/receipt.json",
+        "image": "after/original/signals/level_after_drop/review-390.png",
+        "entry": "如实记录杠铃平板卧推第 1 组",
+        "bottom": 628.296875,
+        "browser_row": "ab69723b-be53-53b9-b3e1-de3dbd79d25d",
+        "focused": "ab69723b-be53-53b9-b3e1-de3dbd79d25d",
+        "unchanged": true,
+        "review_id": "56527f84ca4d9fcc8f810ff02e11cc0a5125e899ed7be6c3108ad49b8a29db45",
+        "sha256": "413e6f92751bd10a52c2de778dd1c1612fb71f0958d624c6b2d2cee37794c18a",
+        "history_refs": [
+          [
+            "d504735f-eb38-50f4-861f-cf7acafe5dd3",
+            "955e4928-1284-5072-a16a-323a8ba97094",
+            "54ce4e55-c326-5449-8ac0-4f1ffbc1423e"
+          ],
+          [
+            "6380044a-4a5e-5f1f-90f5-bc234c7525df",
+            "891377ea-9f68-5c54-8bf9-7e045a59daaa",
+            "cdff86eb-e04a-52ed-8042-525ccc485f63"
+          ],
+          [
+            "7c4c7b8c-a1f3-54e9-a3e4-a872a9bff1b4",
+            "9d131ba4-6bfa-5233-8d74-34cc17a2fc84",
+            "a643a0f3-ef10-5cd3-8e71-c0d884f3160c"
+          ]
+        ],
+        "first_plan": {
+          "completion_state": "draft",
+          "revision": 1,
+          "set_number": 1,
+          "set_uuid": "ae58e058-27e9-5936-a44e-72ea3cb7fc03",
+          "target": {
+            "load_basis": "external_total_kg",
+            "load_unit": "kg",
+            "load_value": 60.0,
+            "reps_max": 12,
+            "reps_min": 8
+          }
+        }
+      }
+    },
+    "level_alone": {
+      "inputs": {
+        "days": [
+          "2026-11-16",
+          "2026-11-21",
+          "2026-11-25"
+        ],
+        "reps_each": [
+          6,
+          6,
+          6
+        ],
+        "plan": [
+          8,
+          12
+        ],
+        "sleep": null,
+        "rir": [
+          2,
+          2,
+          2
+        ],
+        "with_week": true
+      },
+      "matched_420": [
+        "action",
+        "body",
+        "brief",
+        "reason",
+        "followup",
+        "headline",
+        "reassess"
+      ],
+      "before": {
+        "receipt": "before/original/signals/receipt.json",
+        "image": "before/original/signals/level_alone/review-390.png",
+        "entry": "如实记录杠铃平板卧推第 1 组",
+        "bottom": 658.546875,
+        "browser_row": "cea0994e-d6cd-58bf-96e1-a10f00ce9dad",
+        "focused": "cea0994e-d6cd-58bf-96e1-a10f00ce9dad",
+        "unchanged": true,
+        "review_id": "ce4565af0023feaee63892fa246b84dd48b352e760576767905a07200e0a383f",
+        "sha256": "a6f996fdd6599b7630923de3d281041c4665d09ee780945a55050a89a438817f",
+        "history_refs": [
+          [
+            "d504735f-eb38-50f4-861f-cf7acafe5dd3",
+            "955e4928-1284-5072-a16a-323a8ba97094",
+            "54ce4e55-c326-5449-8ac0-4f1ffbc1423e"
+          ],
+          [
+            "6380044a-4a5e-5f1f-90f5-bc234c7525df",
+            "891377ea-9f68-5c54-8bf9-7e045a59daaa",
+            "cdff86eb-e04a-52ed-8042-525ccc485f63"
+          ],
+          [
+            "7c4c7b8c-a1f3-54e9-a3e4-a872a9bff1b4",
+            "9d131ba4-6bfa-5233-8d74-34cc17a2fc84",
+            "a643a0f3-ef10-5cd3-8e71-c0d884f3160c"
+          ]
+        ],
+        "first_plan": {
+          "completion_state": "draft",
+          "revision": 1,
+          "set_number": 1,
+          "set_uuid": "b6bac84f-c8ca-5c25-9415-27b75333a86c",
+          "target": {
+            "load_basis": "external_total_kg",
+            "load_unit": "kg",
+            "load_value": 60.0,
+            "reps_max": 12,
+            "reps_min": 8
+          }
+        }
+      },
+      "after": {
+        "receipt": "after/original/signals/receipt.json",
+        "image": "after/original/signals/level_alone/review-390.png",
+        "entry": "如实记录杠铃平板卧推第 1 组",
+        "bottom": 581.796875,
+        "browser_row": "70941b3d-f510-563a-9c28-050dcae2c08d",
+        "focused": "70941b3d-f510-563a-9c28-050dcae2c08d",
+        "unchanged": true,
+        "review_id": "ce4565af0023feaee63892fa246b84dd48b352e760576767905a07200e0a383f",
+        "sha256": "a11a03ed090390ff8e90dd2678dae927faa50acc1c98af6b0a9f083141cb8112",
+        "history_refs": [
+          [
+            "d504735f-eb38-50f4-861f-cf7acafe5dd3",
+            "955e4928-1284-5072-a16a-323a8ba97094",
+            "54ce4e55-c326-5449-8ac0-4f1ffbc1423e"
+          ],
+          [
+            "6380044a-4a5e-5f1f-90f5-bc234c7525df",
+            "891377ea-9f68-5c54-8bf9-7e045a59daaa",
+            "cdff86eb-e04a-52ed-8042-525ccc485f63"
+          ],
+          [
+            "7c4c7b8c-a1f3-54e9-a3e4-a872a9bff1b4",
+            "9d131ba4-6bfa-5233-8d74-34cc17a2fc84",
+            "a643a0f3-ef10-5cd3-8e71-c0d884f3160c"
+          ]
+        ],
+        "first_plan": {
+          "completion_state": "draft",
+          "revision": 1,
+          "set_number": 1,
+          "set_uuid": "3ed8923d-7fb6-5052-ba6f-5c1c4c46b4b3",
+          "target": {
+            "load_basis": "external_total_kg",
+            "load_unit": "kg",
+            "load_value": 60.0,
+            "reps_max": 12,
+            "reps_min": 8
+          }
+        }
+      }
+    },
+    "level_after_drop_unissued": {
+      "inputs": {
+        "days": [
+          "2026-11-16",
+          "2026-11-21",
+          "2026-11-25"
+        ],
+        "reps_each": [
+          12,
+          6,
+          6
+        ],
+        "plan": [
+          8,
+          12
+        ],
+        "sleep": null,
+        "rir": [
+          2,
+          2,
+          2
+        ],
+        "with_week": false
+      },
+      "matched_420": [
+        "action",
+        "body",
+        "brief",
+        "reason",
+        "followup",
+        "headline",
+        "reassess"
+      ],
+      "before": {
+        "receipt": "before/original/signals/receipt.json",
+        "image": "before/original/signals/level_after_drop_unissued/review-390.png",
+        "entry": "如实记录杠铃平板卧推第 1 组",
+        "bottom": 658.546875,
+        "browser_row": "07729334-ddf3-515e-84d1-4bf51257970f",
+        "focused": "07729334-ddf3-515e-84d1-4bf51257970f",
+        "unchanged": true,
+        "review_id": "e2af7cce447e419058d65ed8cfd4f12a14945d0b4dc0170e24b333dfbb1008c5",
+        "sha256": "5c5eff85a6c587c48f9ff4c4687d5f8db0878584ab4b3ab26f7ae133a43fb6f9",
+        "history_refs": [
+          [
+            "d504735f-eb38-50f4-861f-cf7acafe5dd3",
+            "955e4928-1284-5072-a16a-323a8ba97094",
+            "54ce4e55-c326-5449-8ac0-4f1ffbc1423e"
+          ],
+          [
+            "6380044a-4a5e-5f1f-90f5-bc234c7525df",
+            "891377ea-9f68-5c54-8bf9-7e045a59daaa",
+            "cdff86eb-e04a-52ed-8042-525ccc485f63"
+          ],
+          [
+            "7c4c7b8c-a1f3-54e9-a3e4-a872a9bff1b4",
+            "9d131ba4-6bfa-5233-8d74-34cc17a2fc84",
+            "a643a0f3-ef10-5cd3-8e71-c0d884f3160c"
+          ]
+        ],
+        "first_plan": {
+          "completion_state": "draft",
+          "revision": 1,
+          "set_number": 1,
+          "set_uuid": "08122209-4751-57cf-80a9-d12991d7364d",
+          "target": {
+            "load_basis": "external_total_kg",
+            "load_unit": "kg",
+            "load_value": 60.0,
+            "reps_max": 12,
+            "reps_min": 8
+          }
+        }
+      },
+      "after": {
+        "receipt": "after/original/signals/receipt.json",
+        "image": "after/original/signals/level_after_drop_unissued/review-390.png",
+        "entry": "如实记录杠铃平板卧推第 1 组",
+        "bottom": 628.296875,
+        "browser_row": "40447c2b-4ccf-5316-a5a1-ed2e10e2d869",
+        "focused": "40447c2b-4ccf-5316-a5a1-ed2e10e2d869",
+        "unchanged": true,
+        "review_id": "e2af7cce447e419058d65ed8cfd4f12a14945d0b4dc0170e24b333dfbb1008c5",
+        "sha256": "0d64ffb40c3af9ac6be96850ba072602df59c54df6e9f7b51224faef1601a3e6",
+        "history_refs": [
+          [
+            "d504735f-eb38-50f4-861f-cf7acafe5dd3",
+            "955e4928-1284-5072-a16a-323a8ba97094",
+            "54ce4e55-c326-5449-8ac0-4f1ffbc1423e"
+          ],
+          [
+            "6380044a-4a5e-5f1f-90f5-bc234c7525df",
+            "891377ea-9f68-5c54-8bf9-7e045a59daaa",
+            "cdff86eb-e04a-52ed-8042-525ccc485f63"
+          ],
+          [
+            "7c4c7b8c-a1f3-54e9-a3e4-a872a9bff1b4",
+            "9d131ba4-6bfa-5233-8d74-34cc17a2fc84",
+            "a643a0f3-ef10-5cd3-8e71-c0d884f3160c"
+          ]
+        ],
+        "first_plan": {
+          "completion_state": "draft",
+          "revision": 1,
+          "set_number": 1,
+          "set_uuid": "65daaee3-8dea-582a-9cca-d6591056d220",
+          "target": {
+            "load_basis": "external_total_kg",
+            "load_unit": "kg",
+            "load_value": 60.0,
+            "reps_max": 12,
+            "reps_min": 8
+          }
+        }
+      }
+    },
+    "lower_range": {
+      "inputs": {
+        "days": [
+          "2026-11-16",
+          "2026-11-21",
+          "2026-11-25"
+        ],
+        "reps_each": [
+          12,
+          6,
+          6
+        ],
+        "plan": [
+          5,
+          7
+        ],
+        "sleep": null,
+        "rir": [
+          2,
+          2,
+          2
+        ],
+        "with_week": true
+      },
+      "matched_420": [
+        "action",
+        "body",
+        "brief",
+        "reason",
+        "followup",
+        "headline",
+        "reassess"
+      ],
+      "before": {
+        "receipt": "before/original/more-phones/receipt.json",
+        "image": "before/original/more-phones/lower_range/review-390.png",
+        "entry": "记录杠铃平板卧推第 1 组",
+        "bottom": 608.546875,
+        "browser_row": "4d3ff9e8-f190-547b-acce-05bf33e0a6a1",
+        "focused": "4d3ff9e8-f190-547b-acce-05bf33e0a6a1",
+        "unchanged": true,
+        "review_id": "ea4b3d65185ec9d3bbe3d595c145b88e0d8b251e2e96c7ccda5f4a3bfc61f79f",
+        "sha256": "886fba45878cd25600697a7890d80124d61519afc194903f425699c49dd6d4cf",
+        "history_refs": [
+          [
+            "d504735f-eb38-50f4-861f-cf7acafe5dd3",
+            "955e4928-1284-5072-a16a-323a8ba97094",
+            "54ce4e55-c326-5449-8ac0-4f1ffbc1423e"
+          ],
+          [
+            "6380044a-4a5e-5f1f-90f5-bc234c7525df",
+            "891377ea-9f68-5c54-8bf9-7e045a59daaa",
+            "cdff86eb-e04a-52ed-8042-525ccc485f63"
+          ],
+          [
+            "7c4c7b8c-a1f3-54e9-a3e4-a872a9bff1b4",
+            "9d131ba4-6bfa-5233-8d74-34cc17a2fc84",
+            "a643a0f3-ef10-5cd3-8e71-c0d884f3160c"
+          ]
+        ],
+        "first_plan": {
+          "completion_state": "draft",
+          "revision": 1,
+          "set_number": 1,
+          "set_uuid": "c7dd5ea3-3a62-509a-a149-da449f799971",
+          "target": {
+            "load_basis": "external_total_kg",
+            "load_unit": "kg",
+            "load_value": 60.0,
+            "reps_max": 7,
+            "reps_min": 5
+          }
+        }
+      },
+      "after": {
+        "receipt": "after/original/more-phones/receipt.json",
+        "image": "after/original/more-phones/lower_range/review-390.png",
+        "entry": "记录杠铃平板卧推第 1 组",
+        "bottom": 555.046875,
+        "browser_row": "55ae15f5-8e54-5f19-853d-dcbc0bab0a43",
+        "focused": "55ae15f5-8e54-5f19-853d-dcbc0bab0a43",
+        "unchanged": true,
+        "review_id": "ea4b3d65185ec9d3bbe3d595c145b88e0d8b251e2e96c7ccda5f4a3bfc61f79f",
+        "sha256": "1426712378a167b7071dd5e82f4b548190ed07d0e6cec4d48566d32b8f16441b",
+        "history_refs": [
+          [
+            "d504735f-eb38-50f4-861f-cf7acafe5dd3",
+            "955e4928-1284-5072-a16a-323a8ba97094",
+            "54ce4e55-c326-5449-8ac0-4f1ffbc1423e"
+          ],
+          [
+            "6380044a-4a5e-5f1f-90f5-bc234c7525df",
+            "891377ea-9f68-5c54-8bf9-7e045a59daaa",
+            "cdff86eb-e04a-52ed-8042-525ccc485f63"
+          ],
+          [
+            "7c4c7b8c-a1f3-54e9-a3e4-a872a9bff1b4",
+            "9d131ba4-6bfa-5233-8d74-34cc17a2fc84",
+            "a643a0f3-ef10-5cd3-8e71-c0d884f3160c"
+          ]
+        ],
+        "first_plan": {
+          "completion_state": "draft",
+          "revision": 1,
+          "set_number": 1,
+          "set_uuid": "558f039c-2095-56d7-b9ad-b6fe417690c0",
+          "target": {
+            "load_basis": "external_total_kg",
+            "load_unit": "kg",
+            "load_value": 60.0,
+            "reps_max": 7,
+            "reps_min": 5
+          }
+        }
+      }
+    },
+    "at_floor": {
+      "inputs": {
+        "days": [
+          "2026-11-16",
+          "2026-11-21",
+          "2026-11-25"
+        ],
+        "reps_each": [
+          8,
+          8,
+          8
+        ],
+        "plan": [
+          8,
+          12
+        ],
+        "sleep": null,
+        "rir": [
+          2,
+          2,
+          2
+        ],
+        "with_week": true
+      },
+      "matched_420": [
+        "action",
+        "body",
+        "brief",
+        "reason",
+        "followup",
+        "headline",
+        "reassess"
+      ],
+      "before": {
+        "receipt": "before/original/more-phones/receipt.json",
+        "image": "before/original/more-phones/at_floor/review-390.png",
+        "entry": "记录杠铃平板卧推第 1 组",
+        "bottom": 585.296875,
+        "browser_row": "bf63314e-e075-5ff6-a4ad-9a3a0cbdef85",
+        "focused": "bf63314e-e075-5ff6-a4ad-9a3a0cbdef85",
+        "unchanged": true,
+        "review_id": "e7152e214af8abc43be47127aa29d61586a6d024a7420fe7579e5d2797a99911",
+        "sha256": "0c70b2beecb7f7d55fab26f45bd152fbb8a5301eedeab1b8c5e985eab1946b5e",
+        "history_refs": [
+          [
+            "d504735f-eb38-50f4-861f-cf7acafe5dd3",
+            "955e4928-1284-5072-a16a-323a8ba97094",
+            "54ce4e55-c326-5449-8ac0-4f1ffbc1423e"
+          ],
+          [
+            "6380044a-4a5e-5f1f-90f5-bc234c7525df",
+            "891377ea-9f68-5c54-8bf9-7e045a59daaa",
+            "cdff86eb-e04a-52ed-8042-525ccc485f63"
+          ],
+          [
+            "7c4c7b8c-a1f3-54e9-a3e4-a872a9bff1b4",
+            "9d131ba4-6bfa-5233-8d74-34cc17a2fc84",
+            "a643a0f3-ef10-5cd3-8e71-c0d884f3160c"
+          ]
+        ],
+        "first_plan": {
+          "completion_state": "draft",
+          "revision": 1,
+          "set_number": 1,
+          "set_uuid": "90461af4-56ec-509e-98d7-f686164e2cf5",
+          "target": {
+            "load_basis": "external_total_kg",
+            "load_unit": "kg",
+            "load_value": 60.0,
+            "reps_max": 12,
+            "reps_min": 8
+          }
+        }
+      },
+      "after": {
+        "receipt": "after/original/more-phones/receipt.json",
+        "image": "after/original/more-phones/at_floor/review-390.png",
+        "entry": "记录杠铃平板卧推第 1 组",
+        "bottom": 531.796875,
+        "browser_row": "252a1be5-787b-5a72-af05-bf0a78db998b",
+        "focused": "252a1be5-787b-5a72-af05-bf0a78db998b",
+        "unchanged": true,
+        "review_id": "e7152e214af8abc43be47127aa29d61586a6d024a7420fe7579e5d2797a99911",
+        "sha256": "f03fc24040a0553304f527201f23dc552a465749b405bdfea665712acf671fcf",
+        "history_refs": [
+          [
+            "d504735f-eb38-50f4-861f-cf7acafe5dd3",
+            "955e4928-1284-5072-a16a-323a8ba97094",
+            "54ce4e55-c326-5449-8ac0-4f1ffbc1423e"
+          ],
+          [
+            "6380044a-4a5e-5f1f-90f5-bc234c7525df",
+            "891377ea-9f68-5c54-8bf9-7e045a59daaa",
+            "cdff86eb-e04a-52ed-8042-525ccc485f63"
+          ],
+          [
+            "7c4c7b8c-a1f3-54e9-a3e4-a872a9bff1b4",
+            "9d131ba4-6bfa-5233-8d74-34cc17a2fc84",
+            "a643a0f3-ef10-5cd3-8e71-c0d884f3160c"
+          ]
+        ],
+        "first_plan": {
+          "completion_state": "draft",
+          "revision": 1,
+          "set_number": 1,
+          "set_uuid": "bc919caa-2571-5025-9d9b-c3fe2d2b59f3",
+          "target": {
+            "load_basis": "external_total_kg",
+            "load_unit": "kg",
+            "load_value": 60.0,
+            "reps_max": 12,
+            "reps_min": 8
+          }
+        }
+      }
+    },
+    "at_ceiling": {
+      "inputs": {
+        "days": [
+          "2026-11-16",
+          "2026-11-21",
+          "2026-11-25"
+        ],
+        "reps_each": [
+          8,
+          8,
+          8
+        ],
+        "plan": [
+          5,
+          8
+        ],
+        "sleep": null,
+        "rir": [
+          2,
+          2,
+          2
+        ],
+        "with_week": true
+      },
+      "matched_420": [
+        "action",
+        "body",
+        "brief",
+        "reason",
+        "followup",
+        "headline",
+        "reassess"
+      ],
+      "before": {
+        "receipt": "before/original/more-phones/receipt.json",
+        "image": "before/original/more-phones/at_ceiling/review-390.png",
+        "entry": "记录杠铃平板卧推第 1 组",
+        "bottom": 585.296875,
+        "browser_row": "804965a9-39f1-5bd2-8f1d-f13dee6a7961",
+        "focused": "804965a9-39f1-5bd2-8f1d-f13dee6a7961",
+        "unchanged": true,
+        "review_id": "3af06256784a32c9dcc87fb70a1e121bfeeab4d3e26dd30cd200ef063c7262ce",
+        "sha256": "64c8bd30e3b918dfdb9bf93c124764f7f6cd3431d5f3a4fa4a76dfb3bdcc1f3c",
+        "history_refs": [
+          [
+            "d504735f-eb38-50f4-861f-cf7acafe5dd3",
+            "955e4928-1284-5072-a16a-323a8ba97094",
+            "54ce4e55-c326-5449-8ac0-4f1ffbc1423e"
+          ],
+          [
+            "6380044a-4a5e-5f1f-90f5-bc234c7525df",
+            "891377ea-9f68-5c54-8bf9-7e045a59daaa",
+            "cdff86eb-e04a-52ed-8042-525ccc485f63"
+          ],
+          [
+            "7c4c7b8c-a1f3-54e9-a3e4-a872a9bff1b4",
+            "9d131ba4-6bfa-5233-8d74-34cc17a2fc84",
+            "a643a0f3-ef10-5cd3-8e71-c0d884f3160c"
+          ]
+        ],
+        "first_plan": {
+          "completion_state": "draft",
+          "revision": 1,
+          "set_number": 1,
+          "set_uuid": "7f861204-0b44-5422-896c-1e743c8590cc",
+          "target": {
+            "load_basis": "external_total_kg",
+            "load_unit": "kg",
+            "load_value": 60.0,
+            "reps_max": 8,
+            "reps_min": 5
+          }
+        }
+      },
+      "after": {
+        "receipt": "after/original/more-phones/receipt.json",
+        "image": "after/original/more-phones/at_ceiling/review-390.png",
+        "entry": "记录杠铃平板卧推第 1 组",
+        "bottom": 531.796875,
+        "browser_row": "20d6faf7-a5c9-5f4e-8332-bf9392ca4e7f",
+        "focused": "20d6faf7-a5c9-5f4e-8332-bf9392ca4e7f",
+        "unchanged": true,
+        "review_id": "3af06256784a32c9dcc87fb70a1e121bfeeab4d3e26dd30cd200ef063c7262ce",
+        "sha256": "a4524253571f3f04aada3f4a73f901c840ab3a4bf9566832a1c509131423d3f6",
+        "history_refs": [
+          [
+            "d504735f-eb38-50f4-861f-cf7acafe5dd3",
+            "955e4928-1284-5072-a16a-323a8ba97094",
+            "54ce4e55-c326-5449-8ac0-4f1ffbc1423e"
+          ],
+          [
+            "6380044a-4a5e-5f1f-90f5-bc234c7525df",
+            "891377ea-9f68-5c54-8bf9-7e045a59daaa",
+            "cdff86eb-e04a-52ed-8042-525ccc485f63"
+          ],
+          [
+            "7c4c7b8c-a1f3-54e9-a3e4-a872a9bff1b4",
+            "9d131ba4-6bfa-5233-8d74-34cc17a2fc84",
+            "a643a0f3-ef10-5cd3-8e71-c0d884f3160c"
+          ]
+        ],
+        "first_plan": {
+          "completion_state": "draft",
+          "revision": 1,
+          "set_number": 1,
+          "set_uuid": "cd877632-fbef-50e9-a8b5-4e7826fab483",
+          "target": {
+            "load_basis": "external_total_kg",
+            "load_unit": "kg",
+            "load_value": 60.0,
+            "reps_max": 8,
+            "reps_min": 5
+          }
+        }
+      }
+    },
+    "under_target": {
+      "inputs": {
+        "days": [
+          "2026-11-16",
+          "2026-11-21",
+          "2026-11-25"
+        ],
+        "reps_each": [
+          8,
+          8,
+          8
+        ],
+        "plan": [
+          10,
+          12
+        ],
+        "sleep": null,
+        "rir": [
+          2,
+          2,
+          2
+        ],
+        "with_week": true
+      },
+      "matched_420": [
+        "action",
+        "body",
+        "brief",
+        "reason",
+        "followup",
+        "headline",
+        "reassess"
+      ],
+      "before": {
+        "receipt": "before/original/more-phones/receipt.json",
+        "image": "before/original/more-phones/under_target/review-390.png",
+        "entry": "如实记录杠铃平板卧推第 1 组",
+        "bottom": 658.546875,
+        "browser_row": "958ab6d8-e78f-579d-abc2-b528d70463f9",
+        "focused": "958ab6d8-e78f-579d-abc2-b528d70463f9",
+        "unchanged": true,
+        "review_id": "a22f090e02aca187bd657959be49a959564575c858b5871a2b635f3d208eb008",
+        "sha256": "2a6cca752baaf14b4b6cc106e9f4df54ef27b23e8ffd31a3eaac7cbff026520c",
+        "history_refs": [
+          [
+            "d504735f-eb38-50f4-861f-cf7acafe5dd3",
+            "955e4928-1284-5072-a16a-323a8ba97094",
+            "54ce4e55-c326-5449-8ac0-4f1ffbc1423e"
+          ],
+          [
+            "6380044a-4a5e-5f1f-90f5-bc234c7525df",
+            "891377ea-9f68-5c54-8bf9-7e045a59daaa",
+            "cdff86eb-e04a-52ed-8042-525ccc485f63"
+          ],
+          [
+            "7c4c7b8c-a1f3-54e9-a3e4-a872a9bff1b4",
+            "9d131ba4-6bfa-5233-8d74-34cc17a2fc84",
+            "a643a0f3-ef10-5cd3-8e71-c0d884f3160c"
+          ]
+        ],
+        "first_plan": {
+          "completion_state": "draft",
+          "revision": 1,
+          "set_number": 1,
+          "set_uuid": "f9115d7b-f40e-57a2-80f8-44b9c1a43509",
+          "target": {
+            "load_basis": "external_total_kg",
+            "load_unit": "kg",
+            "load_value": 60.0,
+            "reps_max": 12,
+            "reps_min": 10
+          }
+        }
+      },
+      "after": {
+        "receipt": "after/original/more-phones/receipt.json",
+        "image": "after/original/more-phones/under_target/review-390.png",
+        "entry": "如实记录杠铃平板卧推第 1 组",
+        "bottom": 581.796875,
+        "browser_row": "c2bfee13-8047-5ffd-9b23-b68e4b33ebc1",
+        "focused": "c2bfee13-8047-5ffd-9b23-b68e4b33ebc1",
+        "unchanged": true,
+        "review_id": "a22f090e02aca187bd657959be49a959564575c858b5871a2b635f3d208eb008",
+        "sha256": "6e960749ad0fded0e8ac929dd751a623f3256380ef7dc5e68ecf54c841e1b4d1",
+        "history_refs": [
+          [
+            "d504735f-eb38-50f4-861f-cf7acafe5dd3",
+            "955e4928-1284-5072-a16a-323a8ba97094",
+            "54ce4e55-c326-5449-8ac0-4f1ffbc1423e"
+          ],
+          [
+            "6380044a-4a5e-5f1f-90f5-bc234c7525df",
+            "891377ea-9f68-5c54-8bf9-7e045a59daaa",
+            "cdff86eb-e04a-52ed-8042-525ccc485f63"
+          ],
+          [
+            "7c4c7b8c-a1f3-54e9-a3e4-a872a9bff1b4",
+            "9d131ba4-6bfa-5233-8d74-34cc17a2fc84",
+            "a643a0f3-ef10-5cd3-8e71-c0d884f3160c"
+          ]
+        ],
+        "first_plan": {
+          "completion_state": "draft",
+          "revision": 1,
+          "set_number": 1,
+          "set_uuid": "a1243eb2-56ba-54a5-a5b5-2494e232f10a",
+          "target": {
+            "load_basis": "external_total_kg",
+            "load_unit": "kg",
+            "load_value": 60.0,
+            "reps_max": 12,
+            "reps_min": 10
+          }
+        }
+      }
+    },
+    "steady_effort": {
+      "inputs": {
+        "days": [
+          "2026-11-16",
+          "2026-11-21",
+          "2026-11-25"
+        ],
+        "reps_each": [
+          8,
+          8,
+          8
+        ],
+        "plan": [
+          8,
+          12
+        ],
+        "sleep": null,
+        "rir": [
+          3,
+          3,
+          3
+        ],
+        "with_week": true
+      },
+      "matched_420": [
+        "action",
+        "body",
+        "brief",
+        "reason",
+        "followup",
+        "headline",
+        "reassess"
+      ],
+      "before": {
+        "receipt": "before/original/signals/receipt.json",
+        "image": "before/original/signals/steady_effort/review-390.png",
+        "entry": "记录杠铃平板卧推第 1 组",
+        "bottom": 585.296875,
+        "browser_row": "cd774698-8eb6-5fc3-82a2-dcee3f21cc33",
+        "focused": "cd774698-8eb6-5fc3-82a2-dcee3f21cc33",
+        "unchanged": true,
+        "review_id": "ea2acb5224004fafe0a379e95545ea8714b33bdc2061c8d03803c9061288d9b8",
+        "sha256": "a676e9e00f816b4e550a19b80666e4abfdb1a93c409bca9cdce0b1eb80b2562e",
+        "history_refs": [
+          [
+            "d504735f-eb38-50f4-861f-cf7acafe5dd3",
+            "955e4928-1284-5072-a16a-323a8ba97094",
+            "54ce4e55-c326-5449-8ac0-4f1ffbc1423e"
+          ],
+          [
+            "6380044a-4a5e-5f1f-90f5-bc234c7525df",
+            "891377ea-9f68-5c54-8bf9-7e045a59daaa",
+            "cdff86eb-e04a-52ed-8042-525ccc485f63"
+          ],
+          [
+            "7c4c7b8c-a1f3-54e9-a3e4-a872a9bff1b4",
+            "9d131ba4-6bfa-5233-8d74-34cc17a2fc84",
+            "a643a0f3-ef10-5cd3-8e71-c0d884f3160c"
+          ]
+        ],
+        "first_plan": {
+          "completion_state": "draft",
+          "revision": 1,
+          "set_number": 1,
+          "set_uuid": "99919072-fd62-55f5-a957-571d00b3aa49",
+          "target": {
+            "load_basis": "external_total_kg",
+            "load_unit": "kg",
+            "load_value": 60.0,
+            "reps_max": 12,
+            "reps_min": 8
+          }
+        }
+      },
+      "after": {
+        "receipt": "after/original/signals/receipt.json",
+        "image": "after/original/signals/steady_effort/review-390.png",
+        "entry": "记录杠铃平板卧推第 1 组",
+        "bottom": 531.796875,
+        "browser_row": "6fe8a422-5270-5cf6-a236-4d957d03e90c",
+        "focused": "6fe8a422-5270-5cf6-a236-4d957d03e90c",
+        "unchanged": true,
+        "review_id": "ea2acb5224004fafe0a379e95545ea8714b33bdc2061c8d03803c9061288d9b8",
+        "sha256": "7adda1a51435081106a64a0d0588c418b19840712a1b7a7b2298a902c9d614c8",
+        "history_refs": [
+          [
+            "d504735f-eb38-50f4-861f-cf7acafe5dd3",
+            "955e4928-1284-5072-a16a-323a8ba97094",
+            "54ce4e55-c326-5449-8ac0-4f1ffbc1423e"
+          ],
+          [
+            "6380044a-4a5e-5f1f-90f5-bc234c7525df",
+            "891377ea-9f68-5c54-8bf9-7e045a59daaa",
+            "cdff86eb-e04a-52ed-8042-525ccc485f63"
+          ],
+          [
+            "7c4c7b8c-a1f3-54e9-a3e4-a872a9bff1b4",
+            "9d131ba4-6bfa-5233-8d74-34cc17a2fc84",
+            "a643a0f3-ef10-5cd3-8e71-c0d884f3160c"
+          ]
+        ],
+        "first_plan": {
+          "completion_state": "draft",
+          "revision": 1,
+          "set_number": 1,
+          "set_uuid": "c6c20990-11eb-52df-b6c6-f73d68bfb6ff",
+          "target": {
+            "load_basis": "external_total_kg",
+            "load_unit": "kg",
+            "load_value": 60.0,
+            "reps_max": 12,
+            "reps_min": 8
+          }
+        }
+      }
+    },
+    "more_effort": {
+      "inputs": {
+        "days": [
+          "2026-11-16",
+          "2026-11-21",
+          "2026-11-25"
+        ],
+        "reps_each": [
+          8,
+          8,
+          8
+        ],
+        "plan": [
+          8,
+          12
+        ],
+        "sleep": null,
+        "rir": [
+          3,
+          2,
+          0
+        ],
+        "with_week": true
+      },
+      "matched_420": [
+        "action",
+        "body",
+        "brief",
+        "reason",
+        "followup",
+        "headline",
+        "reassess"
+      ],
+      "before": {
+        "receipt": "before/original/signals/receipt.json",
+        "image": "before/original/signals/more_effort/review-390.png",
+        "entry": "记录杠铃平板卧推第 1 组",
+        "bottom": 631.796875,
+        "browser_row": "e1047843-6f04-51f8-b85d-3d38551ef26d",
+        "focused": "e1047843-6f04-51f8-b85d-3d38551ef26d",
+        "unchanged": true,
+        "review_id": "0abcaf8a7012eb5ad66a5cd78a3fcfe6d16a1864ddcdea9d790fd5520841cdd8",
+        "sha256": "0522f1d1e8f42c46743f1ea870d5b951f06304b57e4e7bf14c8990fbfe74724c",
+        "history_refs": [
+          [
+            "d504735f-eb38-50f4-861f-cf7acafe5dd3",
+            "955e4928-1284-5072-a16a-323a8ba97094",
+            "54ce4e55-c326-5449-8ac0-4f1ffbc1423e"
+          ],
+          [
+            "6380044a-4a5e-5f1f-90f5-bc234c7525df",
+            "891377ea-9f68-5c54-8bf9-7e045a59daaa",
+            "cdff86eb-e04a-52ed-8042-525ccc485f63"
+          ],
+          [
+            "7c4c7b8c-a1f3-54e9-a3e4-a872a9bff1b4",
+            "9d131ba4-6bfa-5233-8d74-34cc17a2fc84",
+            "a643a0f3-ef10-5cd3-8e71-c0d884f3160c"
+          ]
+        ],
+        "first_plan": {
+          "completion_state": "draft",
+          "revision": 1,
+          "set_number": 1,
+          "set_uuid": "0153ac81-0ccc-517e-ab97-0e1dd295a9a6",
+          "target": {
+            "load_basis": "external_total_kg",
+            "load_unit": "kg",
+            "load_value": 60.0,
+            "reps_max": 12,
+            "reps_min": 8
+          }
+        }
+      },
+      "after": {
+        "receipt": "after/original/signals/receipt.json",
+        "image": "after/original/signals/more_effort/review-390.png",
+        "entry": "记录杠铃平板卧推第 1 组",
+        "bottom": 648.046875,
+        "browser_row": "3b039267-ca88-56fc-bb8e-f16efb28bb56",
+        "focused": "3b039267-ca88-56fc-bb8e-f16efb28bb56",
+        "unchanged": true,
+        "review_id": "0abcaf8a7012eb5ad66a5cd78a3fcfe6d16a1864ddcdea9d790fd5520841cdd8",
+        "sha256": "a7c2c251617cd3c609de92395c385abbaa749020c74916094a83cb40c31d7e3e",
+        "history_refs": [
+          [
+            "d504735f-eb38-50f4-861f-cf7acafe5dd3",
+            "955e4928-1284-5072-a16a-323a8ba97094",
+            "54ce4e55-c326-5449-8ac0-4f1ffbc1423e"
+          ],
+          [
+            "6380044a-4a5e-5f1f-90f5-bc234c7525df",
+            "891377ea-9f68-5c54-8bf9-7e045a59daaa",
+            "cdff86eb-e04a-52ed-8042-525ccc485f63"
+          ],
+          [
+            "7c4c7b8c-a1f3-54e9-a3e4-a872a9bff1b4",
+            "9d131ba4-6bfa-5233-8d74-34cc17a2fc84",
+            "a643a0f3-ef10-5cd3-8e71-c0d884f3160c"
+          ]
+        ],
+        "first_plan": {
+          "completion_state": "draft",
+          "revision": 1,
+          "set_number": 1,
+          "set_uuid": "49ed05ad-be06-54fc-948e-d158cafd5b70",
+          "target": {
+            "load_basis": "external_total_kg",
+            "load_unit": "kg",
+            "load_value": 60.0,
+            "reps_max": 12,
+            "reps_min": 8
+          }
+        }
+      }
+    },
+    "less_effort": {
+      "inputs": {
+        "days": [
+          "2026-11-16",
+          "2026-11-21",
+          "2026-11-25"
+        ],
+        "reps_each": [
+          8,
+          8,
+          8
+        ],
+        "plan": [
+          8,
+          12
+        ],
+        "sleep": null,
+        "rir": [
+          0,
+          2,
+          3
+        ],
+        "with_week": true
+      },
+      "matched_420": [
+        "action",
+        "body",
+        "brief",
+        "reason",
+        "followup",
+        "headline",
+        "reassess"
+      ],
+      "before": {
+        "receipt": "before/original/signals/receipt.json",
+        "image": "before/original/signals/less_effort/review-390.png",
+        "entry": "记录杠铃平板卧推第 1 组",
+        "bottom": 631.796875,
+        "browser_row": "f42f0cf1-4866-5608-ba18-844d912ac8a4",
+        "focused": "f42f0cf1-4866-5608-ba18-844d912ac8a4",
+        "unchanged": true,
+        "review_id": "d8ba37f529f7a9c5a475e324b9e592111cac2d444d500034e31d8862de27953b",
+        "sha256": "74e3a960bcdf07587d5fb85b5daf8edb39f1af45aecb5604339ed1e8fb8e7166",
+        "history_refs": [
+          [
+            "d504735f-eb38-50f4-861f-cf7acafe5dd3",
+            "955e4928-1284-5072-a16a-323a8ba97094",
+            "54ce4e55-c326-5449-8ac0-4f1ffbc1423e"
+          ],
+          [
+            "6380044a-4a5e-5f1f-90f5-bc234c7525df",
+            "891377ea-9f68-5c54-8bf9-7e045a59daaa",
+            "cdff86eb-e04a-52ed-8042-525ccc485f63"
+          ],
+          [
+            "7c4c7b8c-a1f3-54e9-a3e4-a872a9bff1b4",
+            "9d131ba4-6bfa-5233-8d74-34cc17a2fc84",
+            "a643a0f3-ef10-5cd3-8e71-c0d884f3160c"
+          ]
+        ],
+        "first_plan": {
+          "completion_state": "draft",
+          "revision": 1,
+          "set_number": 1,
+          "set_uuid": "1bf7f4c8-4b33-5f33-961c-528e955785bd",
+          "target": {
+            "load_basis": "external_total_kg",
+            "load_unit": "kg",
+            "load_value": 60.0,
+            "reps_max": 12,
+            "reps_min": 8
+          }
+        }
+      },
+      "after": {
+        "receipt": "after/original/signals/receipt.json",
+        "image": "after/original/signals/less_effort/review-390.png",
+        "entry": "记录杠铃平板卧推第 1 组",
+        "bottom": 648.046875,
+        "browser_row": "d2d0e758-9b2e-5114-a0cb-aa68e1e8af4e",
+        "focused": "d2d0e758-9b2e-5114-a0cb-aa68e1e8af4e",
+        "unchanged": true,
+        "review_id": "d8ba37f529f7a9c5a475e324b9e592111cac2d444d500034e31d8862de27953b",
+        "sha256": "e04e5ddfd4d7643f7fac0b4d82d988f234f50eff8a4bfdc984066265bbbb9f5a",
+        "history_refs": [
+          [
+            "d504735f-eb38-50f4-861f-cf7acafe5dd3",
+            "955e4928-1284-5072-a16a-323a8ba97094",
+            "54ce4e55-c326-5449-8ac0-4f1ffbc1423e"
+          ],
+          [
+            "6380044a-4a5e-5f1f-90f5-bc234c7525df",
+            "891377ea-9f68-5c54-8bf9-7e045a59daaa",
+            "cdff86eb-e04a-52ed-8042-525ccc485f63"
+          ],
+          [
+            "7c4c7b8c-a1f3-54e9-a3e4-a872a9bff1b4",
+            "9d131ba4-6bfa-5233-8d74-34cc17a2fc84",
+            "a643a0f3-ef10-5cd3-8e71-c0d884f3160c"
+          ]
+        ],
+        "first_plan": {
+          "completion_state": "draft",
+          "revision": 1,
+          "set_number": 1,
+          "set_uuid": "94d2c16f-becc-59c8-bffe-a2311e99d429",
+          "target": {
+            "load_basis": "external_total_kg",
+            "load_unit": "kg",
+            "load_value": 60.0,
+            "reps_max": 12,
+            "reps_min": 8
+          }
+        }
+      }
+    },
+    "short_one_min": {
+      "inputs": {
+        "days": [
+          "2026-11-16",
+          "2026-11-21",
+          "2026-11-25"
+        ],
+        "reps_each": [
+          12,
+          10,
+          8
+        ],
+        "plan": [
+          8,
+          12
+        ],
+        "sleep": 449,
+        "rir": [
+          2,
+          2,
+          2
+        ],
+        "with_week": false
+      },
+      "matched_420": [
+        "action",
+        "body",
+        "brief",
+        "reason",
+        "followup",
+        "headline",
+        "reassess"
+      ],
+      "before": {
+        "receipt": "before/original/signals/receipt.json",
+        "image": "before/original/signals/short_one_min/review-390.png",
+        "entry": "记录杠铃平板卧推第 1 组",
+        "bottom": 662.046875,
+        "browser_row": "9aa7fc53-0e3d-509a-9de0-c841501b7fa0",
+        "focused": "9aa7fc53-0e3d-509a-9de0-c841501b7fa0",
+        "unchanged": true,
+        "review_id": "57033260e00b13df3726e86952ac18013ce247118faeb5506b547ef20cfb772f",
+        "sha256": "dd1f38b92b2a8aee5b6ff808af40f8ca5b24c4c583eb2d83b44bf81123ca5480",
+        "history_refs": [
+          [
+            "d504735f-eb38-50f4-861f-cf7acafe5dd3",
+            "955e4928-1284-5072-a16a-323a8ba97094",
+            "54ce4e55-c326-5449-8ac0-4f1ffbc1423e"
+          ],
+          [
+            "6380044a-4a5e-5f1f-90f5-bc234c7525df",
+            "891377ea-9f68-5c54-8bf9-7e045a59daaa",
+            "cdff86eb-e04a-52ed-8042-525ccc485f63"
+          ],
+          [
+            "7c4c7b8c-a1f3-54e9-a3e4-a872a9bff1b4",
+            "9d131ba4-6bfa-5233-8d74-34cc17a2fc84",
+            "a643a0f3-ef10-5cd3-8e71-c0d884f3160c"
+          ]
+        ],
+        "first_plan": {
+          "completion_state": "draft",
+          "revision": 1,
+          "set_number": 1,
+          "set_uuid": "de9cda82-80d3-5796-aabd-8adff38ddb9c",
+          "target": {
+            "load_basis": "external_total_kg",
+            "load_unit": "kg",
+            "load_value": 60.0,
+            "reps_max": 12,
+            "reps_min": 8
+          }
+        }
+      },
+      "after": {
+        "receipt": "after/original/signals/receipt.json",
+        "image": "after/original/signals/short_one_min/review-390.png",
+        "entry": "记录杠铃平板卧推第 1 组",
+        "bottom": 678.296875,
+        "browser_row": "a513bd1b-335a-5597-8864-28f2934e9797",
+        "focused": "a513bd1b-335a-5597-8864-28f2934e9797",
+        "unchanged": true,
+        "review_id": "57033260e00b13df3726e86952ac18013ce247118faeb5506b547ef20cfb772f",
+        "sha256": "d6331c81d1d49f0a2edc4d81ac4d262070c70c2003af945798c9d84d9d912ad0",
+        "history_refs": [
+          [
+            "d504735f-eb38-50f4-861f-cf7acafe5dd3",
+            "955e4928-1284-5072-a16a-323a8ba97094",
+            "54ce4e55-c326-5449-8ac0-4f1ffbc1423e"
+          ],
+          [
+            "6380044a-4a5e-5f1f-90f5-bc234c7525df",
+            "891377ea-9f68-5c54-8bf9-7e045a59daaa",
+            "cdff86eb-e04a-52ed-8042-525ccc485f63"
+          ],
+          [
+            "7c4c7b8c-a1f3-54e9-a3e4-a872a9bff1b4",
+            "9d131ba4-6bfa-5233-8d74-34cc17a2fc84",
+            "a643a0f3-ef10-5cd3-8e71-c0d884f3160c"
+          ]
+        ],
+        "first_plan": {
+          "completion_state": "draft",
+          "revision": 1,
+          "set_number": 1,
+          "set_uuid": "4ff5a911-79b0-5aae-b87f-9b59cacba87d",
+          "target": {
+            "load_basis": "external_total_kg",
+            "load_unit": "kg",
+            "load_value": 60.0,
+            "reps_max": 12,
+            "reps_min": 8
+          }
+        }
+      }
+    },
+    "normal_min": {
+      "inputs": {
+        "days": [
+          "2026-11-16",
+          "2026-11-21",
+          "2026-11-25"
+        ],
+        "reps_each": [
+          12,
+          10,
+          8
+        ],
+        "plan": [
+          8,
+          12
+        ],
+        "sleep": 450,
+        "rir": [
+          2,
+          2,
+          2
+        ],
+        "with_week": false
+      },
+      "matched_420": [
+        "action",
+        "body",
+        "brief",
+        "reason",
+        "followup",
+        "headline",
+        "reassess"
+      ],
+      "before": {
+        "receipt": "before/original/signals/receipt.json",
+        "image": "before/original/signals/normal_min/review-390.png",
+        "entry": "记录杠铃平板卧推第 1 组",
+        "bottom": 662.046875,
+        "browser_row": "71766f9d-5b44-5111-97bf-924909716178",
+        "focused": "71766f9d-5b44-5111-97bf-924909716178",
+        "unchanged": true,
+        "review_id": "3fbfd41f8f89bd23876887f976efa7937e207b02302ffb39af23bc5f3c886ef7",
+        "sha256": "e8728dc5fcbc89212b10cebb57c9810315c170a443e9d1a7904da5f2a95d1009",
+        "history_refs": [
+          [
+            "d504735f-eb38-50f4-861f-cf7acafe5dd3",
+            "955e4928-1284-5072-a16a-323a8ba97094",
+            "54ce4e55-c326-5449-8ac0-4f1ffbc1423e"
+          ],
+          [
+            "6380044a-4a5e-5f1f-90f5-bc234c7525df",
+            "891377ea-9f68-5c54-8bf9-7e045a59daaa",
+            "cdff86eb-e04a-52ed-8042-525ccc485f63"
+          ],
+          [
+            "7c4c7b8c-a1f3-54e9-a3e4-a872a9bff1b4",
+            "9d131ba4-6bfa-5233-8d74-34cc17a2fc84",
+            "a643a0f3-ef10-5cd3-8e71-c0d884f3160c"
+          ]
+        ],
+        "first_plan": {
+          "completion_state": "draft",
+          "revision": 1,
+          "set_number": 1,
+          "set_uuid": "34f4579e-99a0-5bc6-8170-efe735163f3b",
+          "target": {
+            "load_basis": "external_total_kg",
+            "load_unit": "kg",
+            "load_value": 60.0,
+            "reps_max": 12,
+            "reps_min": 8
+          }
+        }
+      },
+      "after": {
+        "receipt": "after/original/signals/receipt.json",
+        "image": "after/original/signals/normal_min/review-390.png",
+        "entry": "记录杠铃平板卧推第 1 组",
+        "bottom": 678.296875,
+        "browser_row": "3df8d3c4-1348-5cc9-b802-e0707b479e8d",
+        "focused": "3df8d3c4-1348-5cc9-b802-e0707b479e8d",
+        "unchanged": true,
+        "review_id": "3fbfd41f8f89bd23876887f976efa7937e207b02302ffb39af23bc5f3c886ef7",
+        "sha256": "f8e9bd30630f6dbc72ec566dcc2519f47f94db5ce1954fd50b0bcad82c0f8531",
+        "history_refs": [
+          [
+            "d504735f-eb38-50f4-861f-cf7acafe5dd3",
+            "955e4928-1284-5072-a16a-323a8ba97094",
+            "54ce4e55-c326-5449-8ac0-4f1ffbc1423e"
+          ],
+          [
+            "6380044a-4a5e-5f1f-90f5-bc234c7525df",
+            "891377ea-9f68-5c54-8bf9-7e045a59daaa",
+            "cdff86eb-e04a-52ed-8042-525ccc485f63"
+          ],
+          [
+            "7c4c7b8c-a1f3-54e9-a3e4-a872a9bff1b4",
+            "9d131ba4-6bfa-5233-8d74-34cc17a2fc84",
+            "a643a0f3-ef10-5cd3-8e71-c0d884f3160c"
+          ]
+        ],
+        "first_plan": {
+          "completion_state": "draft",
+          "revision": 1,
+          "set_number": 1,
+          "set_uuid": "104eafcf-a912-5529-8186-b906d3e8df42",
+          "target": {
+            "load_basis": "external_total_kg",
+            "load_unit": "kg",
+            "load_value": 60.0,
+            "reps_max": 12,
+            "reps_min": 8
+          }
+        }
+      }
+    },
+    "short_many_min": {
+      "inputs": {
+        "days": [
+          "2026-11-16",
+          "2026-11-21",
+          "2026-11-25"
+        ],
+        "reps_each": [
+          12,
+          10,
+          8
+        ],
+        "plan": [
+          8,
+          12
+        ],
+        "sleep": 225,
+        "rir": [
+          2,
+          2,
+          2
+        ],
+        "with_week": false
+      },
+      "matched_420": [
+        "action",
+        "body",
+        "brief",
+        "reason",
+        "followup",
+        "headline",
+        "reassess"
+      ],
+      "before": {
+        "receipt": "before/original/signals/receipt.json",
+        "image": "before/original/signals/short_many_min/review-390.png",
+        "entry": "记录杠铃平板卧推第 1 组",
+        "bottom": 662.046875,
+        "browser_row": "236b062c-da9c-59d8-8a9e-4e588ff2d256",
+        "focused": "236b062c-da9c-59d8-8a9e-4e588ff2d256",
+        "unchanged": true,
+        "review_id": "917b2ba9bfe3fa46c48367d7c56053feae30fdb3fe43d28ebc47ee3d16a7d307",
+        "sha256": "b2384e721352846336a238c4ed50acf29569a5e3c7f48b53448e0e41623eff44",
+        "history_refs": [
+          [
+            "d504735f-eb38-50f4-861f-cf7acafe5dd3",
+            "955e4928-1284-5072-a16a-323a8ba97094",
+            "54ce4e55-c326-5449-8ac0-4f1ffbc1423e"
+          ],
+          [
+            "6380044a-4a5e-5f1f-90f5-bc234c7525df",
+            "891377ea-9f68-5c54-8bf9-7e045a59daaa",
+            "cdff86eb-e04a-52ed-8042-525ccc485f63"
+          ],
+          [
+            "7c4c7b8c-a1f3-54e9-a3e4-a872a9bff1b4",
+            "9d131ba4-6bfa-5233-8d74-34cc17a2fc84",
+            "a643a0f3-ef10-5cd3-8e71-c0d884f3160c"
+          ]
+        ],
+        "first_plan": {
+          "completion_state": "draft",
+          "revision": 1,
+          "set_number": 1,
+          "set_uuid": "4eb147ca-e01d-5f88-aee2-8133d590d26b",
+          "target": {
+            "load_basis": "external_total_kg",
+            "load_unit": "kg",
+            "load_value": 60.0,
+            "reps_max": 12,
+            "reps_min": 8
+          }
+        }
+      },
+      "after": {
+        "receipt": "after/original/signals/receipt.json",
+        "image": "after/original/signals/short_many_min/review-390.png",
+        "entry": "记录杠铃平板卧推第 1 组",
+        "bottom": 678.296875,
+        "browser_row": "c24a8d84-6631-560a-8f0a-5a80a2eb712a",
+        "focused": "c24a8d84-6631-560a-8f0a-5a80a2eb712a",
+        "unchanged": true,
+        "review_id": "917b2ba9bfe3fa46c48367d7c56053feae30fdb3fe43d28ebc47ee3d16a7d307",
+        "sha256": "7116676aa8eb59ea351d2520e17801d2101c14ac762b59f68180854541a77a38",
+        "history_refs": [
+          [
+            "d504735f-eb38-50f4-861f-cf7acafe5dd3",
+            "955e4928-1284-5072-a16a-323a8ba97094",
+            "54ce4e55-c326-5449-8ac0-4f1ffbc1423e"
+          ],
+          [
+            "6380044a-4a5e-5f1f-90f5-bc234c7525df",
+            "891377ea-9f68-5c54-8bf9-7e045a59daaa",
+            "cdff86eb-e04a-52ed-8042-525ccc485f63"
+          ],
+          [
+            "7c4c7b8c-a1f3-54e9-a3e4-a872a9bff1b4",
+            "9d131ba4-6bfa-5233-8d74-34cc17a2fc84",
+            "a643a0f3-ef10-5cd3-8e71-c0d884f3160c"
+          ]
+        ],
+        "first_plan": {
+          "completion_state": "draft",
+          "revision": 1,
+          "set_number": 1,
+          "set_uuid": "e90bf17b-699e-5faa-81e6-b376a1cb31cf",
+          "target": {
+            "load_basis": "external_total_kg",
+            "load_unit": "kg",
+            "load_value": 60.0,
+            "reps_max": 12,
+            "reps_min": 8
+          }
+        }
+      }
+    },
+    "plateauFalse": {
+      "inputs": {
+        "dates": [
+          "2026-11-10",
+          "2026-11-16",
+          "2026-11-21",
+          "2026-11-25"
+        ],
+        "reps": [
+          [
+            12,
+            11,
+            8,
+            8
+          ],
+          [
+            12,
+            11,
+            8,
+            8
+          ],
+          [
+            12,
+            11,
+            8,
+            8
+          ]
+        ],
+        "prior_report": false,
+        "changed_plan": null,
+        "sleep": null
+      },
+      "matched_420": [
+        "action",
+        "body",
+        "brief",
+        "reason",
+        "followup",
+        "headline",
+        "reassess"
+      ],
+      "before": {
+        "receipt": "before/original/other-views/browser/plateauFalse/meta.json",
+        "image": "before/original/other-views/browser/plateauFalse/review-390.png",
+        "entry": "记录杠铃平板卧推第 1 组",
+        "bottom": 585.296875,
+        "browser_row": "c01ea521-f7ea-5efb-b656-9696b7ee6b07",
+        "focused": null,
+        "unchanged": null,
+        "review_id": "c0cb004252151373383b63389d58dd53efbc353c95eaa814c8eef0ab2f269dec",
+        "sha256": "283eb7b8067b2c820224f6d78cc3202d6df995ba5afcebaf1d2448b10d5bb912",
+        "history_refs": [
+          [
+            "79584368-69dc-5c6b-87d2-b8f7fd606ab9",
+            "d504735f-eb38-50f4-861f-cf7acafe5dd3",
+            "955e4928-1284-5072-a16a-323a8ba97094",
+            "54ce4e55-c326-5449-8ac0-4f1ffbc1423e"
+          ],
+          [
+            "754c8f79-a8c4-5ea7-9450-e1abf55e7cf2",
+            "6380044a-4a5e-5f1f-90f5-bc234c7525df",
+            "891377ea-9f68-5c54-8bf9-7e045a59daaa",
+            "cdff86eb-e04a-52ed-8042-525ccc485f63"
+          ],
+          [
+            "a5470627-b8c4-56b8-b460-066c435d970e",
+            "7c4c7b8c-a1f3-54e9-a3e4-a872a9bff1b4",
+            "9d131ba4-6bfa-5233-8d74-34cc17a2fc84",
+            "a643a0f3-ef10-5cd3-8e71-c0d884f3160c"
+          ]
+        ],
+        "first_plan": {
+          "completion_state": "draft",
+          "revision": 1,
+          "set_number": 1,
+          "set_uuid": "7e6cd229-faa7-5320-8ef5-46cbeaf2a65e",
+          "target": {
+            "load_basis": "external_total_kg",
+            "load_unit": "kg",
+            "load_value": 60.0,
+            "reps_max": 12,
+            "reps_min": 8
+          }
+        }
+      },
+      "after": {
+        "receipt": "after/original/other-views/browser/plateauFalse/meta.json",
+        "image": "after/original/other-views/browser/plateauFalse/review-390.png",
+        "entry": "记录杠铃平板卧推第 1 组",
+        "bottom": 555.046875,
+        "browser_row": "7eeda81e-e698-5723-86c3-dda6e4804652",
+        "focused": null,
+        "unchanged": null,
+        "review_id": "c0cb004252151373383b63389d58dd53efbc353c95eaa814c8eef0ab2f269dec",
+        "sha256": "07fd8bccfcb88def451e34fbc128b472810872599dfb8f7209e2199b9249d6e6",
+        "history_refs": [
+          [
+            "79584368-69dc-5c6b-87d2-b8f7fd606ab9",
+            "d504735f-eb38-50f4-861f-cf7acafe5dd3",
+            "955e4928-1284-5072-a16a-323a8ba97094",
+            "54ce4e55-c326-5449-8ac0-4f1ffbc1423e"
+          ],
+          [
+            "754c8f79-a8c4-5ea7-9450-e1abf55e7cf2",
+            "6380044a-4a5e-5f1f-90f5-bc234c7525df",
+            "891377ea-9f68-5c54-8bf9-7e045a59daaa",
+            "cdff86eb-e04a-52ed-8042-525ccc485f63"
+          ],
+          [
+            "a5470627-b8c4-56b8-b460-066c435d970e",
+            "7c4c7b8c-a1f3-54e9-a3e4-a872a9bff1b4",
+            "9d131ba4-6bfa-5233-8d74-34cc17a2fc84",
+            "a643a0f3-ef10-5cd3-8e71-c0d884f3160c"
+          ]
+        ],
+        "first_plan": {
+          "completion_state": "draft",
+          "revision": 1,
+          "set_number": 1,
+          "set_uuid": "bd3e6b5b-a3cf-5d5c-8b0e-722fb76488e1",
+          "target": {
+            "load_basis": "external_total_kg",
+            "load_unit": "kg",
+            "load_value": 60.0,
+            "reps_max": 12,
+            "reps_min": 8
+          }
+        }
+      }
+    },
+    "plateauTrue": {
+      "inputs": {
+        "dates": [
+          "2026-11-10",
+          "2026-11-16",
+          "2026-11-21",
+          "2026-11-25"
+        ],
+        "reps": [
+          [
+            12,
+            11,
+            8,
+            8
+          ],
+          [
+            12,
+            11,
+            8,
+            8
+          ],
+          [
+            12,
+            11,
+            8,
+            8
+          ]
+        ],
+        "prior_report": true,
+        "changed_plan": null,
+        "sleep": null
+      },
+      "matched_420": [
+        "action",
+        "body",
+        "brief",
+        "reason",
+        "followup",
+        "headline",
+        "reassess"
+      ],
+      "before": {
+        "receipt": "before/original/other-views/browser/plateauTrue/meta.json",
+        "image": "before/original/other-views/browser/plateauTrue/review-390.png",
+        "entry": "记录杠铃平板卧推第 1 组",
+        "bottom": 608.546875,
+        "browser_row": "4fe33051-32e1-57c9-8d20-b3a02c4cef73",
+        "focused": null,
+        "unchanged": null,
+        "review_id": "69fe9a04253b412c0c3b12c2bf2aaadcf53996e12e4bb2be8b56e40f89ce64d9",
+        "sha256": "776e7a097d6dbc77c02b67fd0124c88730a7c17e359c015930ad07627a4511ca",
+        "history_refs": [
+          [
+            "79584368-69dc-5c6b-87d2-b8f7fd606ab9",
+            "d504735f-eb38-50f4-861f-cf7acafe5dd3",
+            "955e4928-1284-5072-a16a-323a8ba97094",
+            "54ce4e55-c326-5449-8ac0-4f1ffbc1423e"
+          ],
+          [
+            "754c8f79-a8c4-5ea7-9450-e1abf55e7cf2",
+            "6380044a-4a5e-5f1f-90f5-bc234c7525df",
+            "891377ea-9f68-5c54-8bf9-7e045a59daaa",
+            "cdff86eb-e04a-52ed-8042-525ccc485f63"
+          ],
+          [
+            "a5470627-b8c4-56b8-b460-066c435d970e",
+            "7c4c7b8c-a1f3-54e9-a3e4-a872a9bff1b4",
+            "9d131ba4-6bfa-5233-8d74-34cc17a2fc84",
+            "a643a0f3-ef10-5cd3-8e71-c0d884f3160c"
+          ]
+        ],
+        "first_plan": {
+          "completion_state": "draft",
+          "revision": 1,
+          "set_number": 1,
+          "set_uuid": "8c2edcad-0625-538c-a117-49a84488421b",
+          "target": {
+            "load_basis": "external_total_kg",
+            "load_unit": "kg",
+            "load_value": 60.0,
+            "reps_max": 12,
+            "reps_min": 8
+          }
+        }
+      },
+      "after": {
+        "receipt": "after/original/other-views/browser/plateauTrue/meta.json",
+        "image": "after/original/other-views/browser/plateauTrue/review-390.png",
+        "entry": "记录杠铃平板卧推第 1 组",
+        "bottom": 555.046875,
+        "browser_row": "13bed8e4-d17c-5c4f-8a5d-e2adfa951e06",
+        "focused": null,
+        "unchanged": null,
+        "review_id": "69fe9a04253b412c0c3b12c2bf2aaadcf53996e12e4bb2be8b56e40f89ce64d9",
+        "sha256": "235f99582ec24db231c85d8888368b0ec2400b0b86c6b14c4a61d32b72bec438",
+        "history_refs": [
+          [
+            "79584368-69dc-5c6b-87d2-b8f7fd606ab9",
+            "d504735f-eb38-50f4-861f-cf7acafe5dd3",
+            "955e4928-1284-5072-a16a-323a8ba97094",
+            "54ce4e55-c326-5449-8ac0-4f1ffbc1423e"
+          ],
+          [
+            "754c8f79-a8c4-5ea7-9450-e1abf55e7cf2",
+            "6380044a-4a5e-5f1f-90f5-bc234c7525df",
+            "891377ea-9f68-5c54-8bf9-7e045a59daaa",
+            "cdff86eb-e04a-52ed-8042-525ccc485f63"
+          ],
+          [
+            "a5470627-b8c4-56b8-b460-066c435d970e",
+            "7c4c7b8c-a1f3-54e9-a3e4-a872a9bff1b4",
+            "9d131ba4-6bfa-5233-8d74-34cc17a2fc84",
+            "a643a0f3-ef10-5cd3-8e71-c0d884f3160c"
+          ]
+        ],
+        "first_plan": {
+          "completion_state": "draft",
+          "revision": 1,
+          "set_number": 1,
+          "set_uuid": "155a0d2e-636f-5df2-a367-8c58e7cdba0a",
+          "target": {
+            "load_basis": "external_total_kg",
+            "load_unit": "kg",
+            "load_value": 60.0,
+            "reps_max": 12,
+            "reps_min": 8
+          }
+        }
+      }
+    },
+    "turnFalse": {
+      "inputs": {
+        "dates": [
+          "2026-11-10",
+          "2026-11-16",
+          "2026-11-21",
+          "2026-11-25"
+        ],
+        "reps": [
+          [
+            6,
+            7,
+            12,
+            10
+          ],
+          [
+            11,
+            7,
+            12,
+            10
+          ],
+          [
+            11,
+            11,
+            11,
+            10
+          ]
+        ],
+        "prior_report": false,
+        "changed_plan": null,
+        "sleep": null
+      },
+      "matched_420": [
+        "action",
+        "body",
+        "brief",
+        "reason",
+        "followup",
+        "headline",
+        "reassess"
+      ],
+      "before": {
+        "receipt": "before/original/other-views/browser/turnFalse/meta.json",
+        "image": "before/original/other-views/browser/turnFalse/review-390.png",
+        "entry": "记录杠铃平板卧推第 1 组",
+        "bottom": 631.796875,
+        "browser_row": "391a6775-488e-55f4-bde7-8f2782aa0615",
+        "focused": null,
+        "unchanged": null,
+        "review_id": "28504036862c0d5d9e6624fd4700536b62a0279c7efb97364d0e38786950ae2e",
+        "sha256": "5246a2ad1ac8dbf52ecb356f2fa274c4d6c6ef3c4c9b85ea6468144aca651390",
+        "history_refs": [
+          [
+            "79584368-69dc-5c6b-87d2-b8f7fd606ab9",
+            "d504735f-eb38-50f4-861f-cf7acafe5dd3",
+            "955e4928-1284-5072-a16a-323a8ba97094",
+            "54ce4e55-c326-5449-8ac0-4f1ffbc1423e"
+          ],
+          [
+            "754c8f79-a8c4-5ea7-9450-e1abf55e7cf2",
+            "6380044a-4a5e-5f1f-90f5-bc234c7525df",
+            "891377ea-9f68-5c54-8bf9-7e045a59daaa",
+            "cdff86eb-e04a-52ed-8042-525ccc485f63"
+          ],
+          [
+            "a5470627-b8c4-56b8-b460-066c435d970e",
+            "7c4c7b8c-a1f3-54e9-a3e4-a872a9bff1b4",
+            "9d131ba4-6bfa-5233-8d74-34cc17a2fc84",
+            "a643a0f3-ef10-5cd3-8e71-c0d884f3160c"
+          ]
+        ],
+        "first_plan": {
+          "completion_state": "draft",
+          "revision": 1,
+          "set_number": 1,
+          "set_uuid": "631a536b-dd65-56d0-9116-e6597b788976",
+          "target": {
+            "load_basis": "external_total_kg",
+            "load_unit": "kg",
+            "load_value": 60.0,
+            "reps_max": 12,
+            "reps_min": 8
+          }
+        }
+      },
+      "after": {
+        "receipt": "after/original/other-views/browser/turnFalse/meta.json",
+        "image": "after/original/other-views/browser/turnFalse/review-390.png",
+        "entry": "记录杠铃平板卧推第 1 组",
+        "bottom": 578.296875,
+        "browser_row": "2b69635e-5557-5a1b-bd5f-11e426b716e5",
+        "focused": null,
+        "unchanged": null,
+        "review_id": "28504036862c0d5d9e6624fd4700536b62a0279c7efb97364d0e38786950ae2e",
+        "sha256": "94431a64d2a108c158203ecd2a2127df4c3c005a0c1eba2d1cd0ae41294473c9",
+        "history_refs": [
+          [
+            "79584368-69dc-5c6b-87d2-b8f7fd606ab9",
+            "d504735f-eb38-50f4-861f-cf7acafe5dd3",
+            "955e4928-1284-5072-a16a-323a8ba97094",
+            "54ce4e55-c326-5449-8ac0-4f1ffbc1423e"
+          ],
+          [
+            "754c8f79-a8c4-5ea7-9450-e1abf55e7cf2",
+            "6380044a-4a5e-5f1f-90f5-bc234c7525df",
+            "891377ea-9f68-5c54-8bf9-7e045a59daaa",
+            "cdff86eb-e04a-52ed-8042-525ccc485f63"
+          ],
+          [
+            "a5470627-b8c4-56b8-b460-066c435d970e",
+            "7c4c7b8c-a1f3-54e9-a3e4-a872a9bff1b4",
+            "9d131ba4-6bfa-5233-8d74-34cc17a2fc84",
+            "a643a0f3-ef10-5cd3-8e71-c0d884f3160c"
+          ]
+        ],
+        "first_plan": {
+          "completion_state": "draft",
+          "revision": 1,
+          "set_number": 1,
+          "set_uuid": "6601a355-9d3e-5b29-9383-b702881b86a1",
+          "target": {
+            "load_basis": "external_total_kg",
+            "load_unit": "kg",
+            "load_value": 60.0,
+            "reps_max": 12,
+            "reps_min": 8
+          }
+        }
+      }
+    },
+    "turnTrue": {
+      "inputs": {
+        "dates": [
+          "2026-11-10",
+          "2026-11-16",
+          "2026-11-21",
+          "2026-11-25"
+        ],
+        "reps": [
+          [
+            6,
+            7,
+            12,
+            10
+          ],
+          [
+            11,
+            7,
+            12,
+            10
+          ],
+          [
+            11,
+            11,
+            11,
+            10
+          ]
+        ],
+        "prior_report": true,
+        "changed_plan": null,
+        "sleep": null
+      },
+      "matched_420": [
+        "action",
+        "body",
+        "brief",
+        "reason",
+        "followup",
+        "headline",
+        "reassess"
+      ],
+      "before": {
+        "receipt": "before/original/other-views/browser/turnTrue/meta.json",
+        "image": "before/original/other-views/browser/turnTrue/review-390.png",
+        "entry": "记录杠铃平板卧推第 1 组",
+        "bottom": 631.796875,
+        "browser_row": "1151ee3b-62a1-54f8-a456-a6394fa967b9",
+        "focused": null,
+        "unchanged": null,
+        "review_id": "df10e92b0fc48c08376d247e221f5dcb11cd022be4e4ca52f187bfff0b33cd77",
+        "sha256": "68845c0c3ef29f66e592187cd068d9627c54778bd8ab344c8771600529b7cede",
+        "history_refs": [
+          [
+            "79584368-69dc-5c6b-87d2-b8f7fd606ab9",
+            "d504735f-eb38-50f4-861f-cf7acafe5dd3",
+            "955e4928-1284-5072-a16a-323a8ba97094",
+            "54ce4e55-c326-5449-8ac0-4f1ffbc1423e"
+          ],
+          [
+            "754c8f79-a8c4-5ea7-9450-e1abf55e7cf2",
+            "6380044a-4a5e-5f1f-90f5-bc234c7525df",
+            "891377ea-9f68-5c54-8bf9-7e045a59daaa",
+            "cdff86eb-e04a-52ed-8042-525ccc485f63"
+          ],
+          [
+            "a5470627-b8c4-56b8-b460-066c435d970e",
+            "7c4c7b8c-a1f3-54e9-a3e4-a872a9bff1b4",
+            "9d131ba4-6bfa-5233-8d74-34cc17a2fc84",
+            "a643a0f3-ef10-5cd3-8e71-c0d884f3160c"
+          ]
+        ],
+        "first_plan": {
+          "completion_state": "draft",
+          "revision": 1,
+          "set_number": 1,
+          "set_uuid": "58826f2c-e080-5def-8087-05fb893dd3c7",
+          "target": {
+            "load_basis": "external_total_kg",
+            "load_unit": "kg",
+            "load_value": 60.0,
+            "reps_max": 12,
+            "reps_min": 8
+          }
+        }
+      },
+      "after": {
+        "receipt": "after/original/other-views/browser/turnTrue/meta.json",
+        "image": "after/original/other-views/browser/turnTrue/review-390.png",
+        "entry": "记录杠铃平板卧推第 1 组",
+        "bottom": 578.296875,
+        "browser_row": "2ffe8295-ab38-554b-ae6d-28fa99b9cdbe",
+        "focused": null,
+        "unchanged": null,
+        "review_id": "df10e92b0fc48c08376d247e221f5dcb11cd022be4e4ca52f187bfff0b33cd77",
+        "sha256": "a8a7f21a3318b3a819eeb4b84cb1686336afd655a97828983873e9d2f87ba617",
+        "history_refs": [
+          [
+            "79584368-69dc-5c6b-87d2-b8f7fd606ab9",
+            "d504735f-eb38-50f4-861f-cf7acafe5dd3",
+            "955e4928-1284-5072-a16a-323a8ba97094",
+            "54ce4e55-c326-5449-8ac0-4f1ffbc1423e"
+          ],
+          [
+            "754c8f79-a8c4-5ea7-9450-e1abf55e7cf2",
+            "6380044a-4a5e-5f1f-90f5-bc234c7525df",
+            "891377ea-9f68-5c54-8bf9-7e045a59daaa",
+            "cdff86eb-e04a-52ed-8042-525ccc485f63"
+          ],
+          [
+            "a5470627-b8c4-56b8-b460-066c435d970e",
+            "7c4c7b8c-a1f3-54e9-a3e4-a872a9bff1b4",
+            "9d131ba4-6bfa-5233-8d74-34cc17a2fc84",
+            "a643a0f3-ef10-5cd3-8e71-c0d884f3160c"
+          ]
+        ],
+        "first_plan": {
+          "completion_state": "draft",
+          "revision": 1,
+          "set_number": 1,
+          "set_uuid": "2edebe64-1226-5525-912d-614b583c36a0",
+          "target": {
+            "load_basis": "external_total_kg",
+            "load_unit": "kg",
+            "load_value": 60.0,
+            "reps_max": 12,
+            "reps_min": 8
+          }
+        }
+      }
+    },
+    "dropFalse": {
+      "inputs": {
+        "dates": [
+          "2026-11-10",
+          "2026-11-16",
+          "2026-11-21",
+          "2026-11-25"
+        ],
+        "reps": [
+          [
+            8,
+            9,
+            10,
+            11
+          ],
+          [
+            13,
+            12,
+            10,
+            8
+          ],
+          [
+            10,
+            10,
+            10,
+            10
+          ]
+        ],
+        "prior_report": false,
+        "changed_plan": {
+          "load_value": 65
+        },
+        "sleep": null
+      },
+      "matched_420": [
+        "action",
+        "body",
+        "brief",
+        "reason",
+        "followup",
+        "headline",
+        "reassess"
+      ],
+      "before": {
+        "receipt": "before/original/other-views/browser/dropFalse/meta.json",
+        "image": "before/original/other-views/browser/dropFalse/review-390.png",
+        "entry": "如实记录杠铃平板卧推第 1 组",
+        "bottom": 708.796875,
+        "browser_row": "54e0ab98-66d0-598e-933f-80bb091a8f04",
+        "focused": null,
+        "unchanged": null,
+        "review_id": "4bd9b849d6d79fc45bc5765b4624d39fa14cfe9baba79a0d4398592ae8886510",
+        "sha256": "edff0c808793448e52db0ebb3c61a79b608aafa153e2656c3647e216c717ff22",
+        "history_refs": [
+          [
+            "79584368-69dc-5c6b-87d2-b8f7fd606ab9",
+            "d504735f-eb38-50f4-861f-cf7acafe5dd3",
+            "955e4928-1284-5072-a16a-323a8ba97094",
+            "54ce4e55-c326-5449-8ac0-4f1ffbc1423e"
+          ],
+          [
+            "754c8f79-a8c4-5ea7-9450-e1abf55e7cf2",
+            "6380044a-4a5e-5f1f-90f5-bc234c7525df",
+            "891377ea-9f68-5c54-8bf9-7e045a59daaa",
+            "cdff86eb-e04a-52ed-8042-525ccc485f63"
+          ],
+          [
+            "a5470627-b8c4-56b8-b460-066c435d970e",
+            "7c4c7b8c-a1f3-54e9-a3e4-a872a9bff1b4",
+            "9d131ba4-6bfa-5233-8d74-34cc17a2fc84",
+            "a643a0f3-ef10-5cd3-8e71-c0d884f3160c"
+          ]
+        ],
+        "first_plan": {
+          "completion_state": "draft",
+          "revision": 2,
+          "set_number": 1,
+          "set_uuid": "c1b7e1f6-389e-5417-99ff-5c205e58a94f",
+          "target": {
+            "load_basis": "external_total_kg",
+            "load_unit": "kg",
+            "load_value": 65.0,
+            "reps_max": 12,
+            "reps_min": 8
+          }
+        }
+      },
+      "after": {
+        "receipt": "after/original/other-views/browser/dropFalse/meta.json",
+        "image": "after/original/other-views/browser/dropFalse/review-390.png",
+        "entry": "如实记录杠铃平板卧推第 1 组",
+        "bottom": 708.796875,
+        "browser_row": "b49c29f9-8931-5c67-bc44-0f2bab260ee1",
+        "focused": null,
+        "unchanged": null,
+        "review_id": "4bd9b849d6d79fc45bc5765b4624d39fa14cfe9baba79a0d4398592ae8886510",
+        "sha256": "489fedd2026e46a5accbdf52240b210f9f633bd067efef5e150bef49e335b408",
+        "history_refs": [
+          [
+            "79584368-69dc-5c6b-87d2-b8f7fd606ab9",
+            "d504735f-eb38-50f4-861f-cf7acafe5dd3",
+            "955e4928-1284-5072-a16a-323a8ba97094",
+            "54ce4e55-c326-5449-8ac0-4f1ffbc1423e"
+          ],
+          [
+            "754c8f79-a8c4-5ea7-9450-e1abf55e7cf2",
+            "6380044a-4a5e-5f1f-90f5-bc234c7525df",
+            "891377ea-9f68-5c54-8bf9-7e045a59daaa",
+            "cdff86eb-e04a-52ed-8042-525ccc485f63"
+          ],
+          [
+            "a5470627-b8c4-56b8-b460-066c435d970e",
+            "7c4c7b8c-a1f3-54e9-a3e4-a872a9bff1b4",
+            "9d131ba4-6bfa-5233-8d74-34cc17a2fc84",
+            "a643a0f3-ef10-5cd3-8e71-c0d884f3160c"
+          ]
+        ],
+        "first_plan": {
+          "completion_state": "draft",
+          "revision": 2,
+          "set_number": 1,
+          "set_uuid": "f0059ded-7892-50bc-8c8d-f8d87d143b44",
+          "target": {
+            "load_basis": "external_total_kg",
+            "load_unit": "kg",
+            "load_value": 65.0,
+            "reps_max": 12,
+            "reps_min": 8
+          }
+        }
+      }
+    },
+    "dropTrue": {
+      "inputs": {
+        "dates": [
+          "2026-11-10",
+          "2026-11-16",
+          "2026-11-21",
+          "2026-11-25"
+        ],
+        "reps": [
+          [
+            8,
+            9,
+            10,
+            11
+          ],
+          [
+            13,
+            12,
+            10,
+            8
+          ],
+          [
+            10,
+            10,
+            10,
+            10
+          ]
+        ],
+        "prior_report": true,
+        "changed_plan": {
+          "load_value": 65
+        },
+        "sleep": null
+      },
+      "matched_420": [
+        "action",
+        "body",
+        "brief",
+        "reason",
+        "followup",
+        "headline",
+        "reassess"
+      ],
+      "before": {
+        "receipt": "before/original/extras/browser/dropTrue/meta.json",
+        "image": "before/original/extras/browser/dropTrue/review-390.png",
+        "entry": "如实记录杠铃平板卧推第 1 组",
+        "bottom": 708.796875,
+        "browser_row": "979ea583-42d3-5f46-952c-d7a3519bcf9c",
+        "focused": null,
+        "unchanged": null,
+        "review_id": "438f345242dc20cb6506dfe5c043cb1244fc555064713d1eab34b508877d20de",
+        "sha256": "54d794ae6ee4fec537bb6002b78933de3397d5cafb56ac8e3473b234ad429d88",
+        "history_refs": [
+          [
+            "79584368-69dc-5c6b-87d2-b8f7fd606ab9",
+            "d504735f-eb38-50f4-861f-cf7acafe5dd3",
+            "955e4928-1284-5072-a16a-323a8ba97094",
+            "54ce4e55-c326-5449-8ac0-4f1ffbc1423e"
+          ],
+          [
+            "754c8f79-a8c4-5ea7-9450-e1abf55e7cf2",
+            "6380044a-4a5e-5f1f-90f5-bc234c7525df",
+            "891377ea-9f68-5c54-8bf9-7e045a59daaa",
+            "cdff86eb-e04a-52ed-8042-525ccc485f63"
+          ],
+          [
+            "a5470627-b8c4-56b8-b460-066c435d970e",
+            "7c4c7b8c-a1f3-54e9-a3e4-a872a9bff1b4",
+            "9d131ba4-6bfa-5233-8d74-34cc17a2fc84",
+            "a643a0f3-ef10-5cd3-8e71-c0d884f3160c"
+          ]
+        ],
+        "first_plan": {
+          "completion_state": "draft",
+          "revision": 2,
+          "set_number": 1,
+          "set_uuid": "9d379f11-c858-50b0-a401-bc61ccd93c32",
+          "target": {
+            "load_basis": "external_total_kg",
+            "load_unit": "kg",
+            "load_value": 65.0,
+            "reps_max": 12,
+            "reps_min": 8
+          }
+        }
+      },
+      "after": {
+        "receipt": "after/original/extras/browser/dropTrue/meta.json",
+        "image": "after/original/extras/browser/dropTrue/review-390.png",
+        "entry": "如实记录杠铃平板卧推第 1 组",
+        "bottom": 708.796875,
+        "browser_row": "46e4b045-4635-5973-a94e-70ad75a4fd6c",
+        "focused": null,
+        "unchanged": null,
+        "review_id": "438f345242dc20cb6506dfe5c043cb1244fc555064713d1eab34b508877d20de",
+        "sha256": "18fff3f93f67452ca18a16ea133c987e76096209d0ed1f3e6d754c8d9925cccf",
+        "history_refs": [
+          [
+            "79584368-69dc-5c6b-87d2-b8f7fd606ab9",
+            "d504735f-eb38-50f4-861f-cf7acafe5dd3",
+            "955e4928-1284-5072-a16a-323a8ba97094",
+            "54ce4e55-c326-5449-8ac0-4f1ffbc1423e"
+          ],
+          [
+            "754c8f79-a8c4-5ea7-9450-e1abf55e7cf2",
+            "6380044a-4a5e-5f1f-90f5-bc234c7525df",
+            "891377ea-9f68-5c54-8bf9-7e045a59daaa",
+            "cdff86eb-e04a-52ed-8042-525ccc485f63"
+          ],
+          [
+            "a5470627-b8c4-56b8-b460-066c435d970e",
+            "7c4c7b8c-a1f3-54e9-a3e4-a872a9bff1b4",
+            "9d131ba4-6bfa-5233-8d74-34cc17a2fc84",
+            "a643a0f3-ef10-5cd3-8e71-c0d884f3160c"
+          ]
+        ],
+        "first_plan": {
+          "completion_state": "draft",
+          "revision": 2,
+          "set_number": 1,
+          "set_uuid": "9d82ae73-5588-55f4-95ec-c2e1db0a85ea",
+          "target": {
+            "load_basis": "external_total_kg",
+            "load_unit": "kg",
+            "load_value": 65.0,
+            "reps_max": 12,
+            "reps_min": 8
+          }
+        }
+      }
+    },
+    "below_range": {
+      "inputs": {
+        "dates": [
+          "2026-11-10",
+          "2026-11-16",
+          "2026-11-21",
+          "2026-11-25"
+        ],
+        "reps": [
+          [
+            7,
+            6,
+            6,
+            6
+          ],
+          [
+            7,
+            6,
+            6,
+            6
+          ],
+          [
+            7,
+            6,
+            6,
+            6
+          ]
+        ],
+        "prior_report": false,
+        "changed_plan": {
+          "reps_min": 10,
+          "reps_max": 12
+        },
+        "sleep": null
+      },
+      "matched_420": [
+        "action",
+        "body",
+        "brief",
+        "reason",
+        "followup",
+        "headline",
+        "reassess"
+      ],
+      "before": {
+        "receipt": "before/original/other-views/browser/below_range/meta.json",
+        "image": "before/original/other-views/browser/below_range/review-390.png",
+        "entry": "如实记录杠铃平板卧推第 1 组",
+        "bottom": 635.296875,
+        "browser_row": "309d4caa-2b25-51da-94b2-3005e5ce8b02",
+        "focused": null,
+        "unchanged": null,
+        "review_id": "867c51d630ec3a12bfed31598d37de432ef6e6159a42bc961039379d85b53d3c",
+        "sha256": "beefe523b82adec2bf3ccedaa1e9b31dfc865ce2bd4f41bed104a7014095a3e7",
+        "history_refs": [
+          [
+            "79584368-69dc-5c6b-87d2-b8f7fd606ab9",
+            "d504735f-eb38-50f4-861f-cf7acafe5dd3",
+            "955e4928-1284-5072-a16a-323a8ba97094",
+            "54ce4e55-c326-5449-8ac0-4f1ffbc1423e"
+          ],
+          [
+            "754c8f79-a8c4-5ea7-9450-e1abf55e7cf2",
+            "6380044a-4a5e-5f1f-90f5-bc234c7525df",
+            "891377ea-9f68-5c54-8bf9-7e045a59daaa",
+            "cdff86eb-e04a-52ed-8042-525ccc485f63"
+          ],
+          [
+            "a5470627-b8c4-56b8-b460-066c435d970e",
+            "7c4c7b8c-a1f3-54e9-a3e4-a872a9bff1b4",
+            "9d131ba4-6bfa-5233-8d74-34cc17a2fc84",
+            "a643a0f3-ef10-5cd3-8e71-c0d884f3160c"
+          ]
+        ],
+        "first_plan": {
+          "completion_state": "draft",
+          "revision": 2,
+          "set_number": 1,
+          "set_uuid": "de88a961-d26a-5a58-8fb0-904f8b1fff6b",
+          "target": {
+            "load_basis": "external_total_kg",
+            "load_unit": "kg",
+            "load_value": 60.0,
+            "reps_max": 12,
+            "reps_min": 10
+          }
+        }
+      },
+      "after": {
+        "receipt": "after/original/other-views/browser/below_range/meta.json",
+        "image": "after/original/other-views/browser/below_range/review-390.png",
+        "entry": "如实记录杠铃平板卧推第 1 组",
+        "bottom": 581.796875,
+        "browser_row": "49f03712-b6aa-5d8e-aceb-4f2edb25f1bb",
+        "focused": null,
+        "unchanged": null,
+        "review_id": "867c51d630ec3a12bfed31598d37de432ef6e6159a42bc961039379d85b53d3c",
+        "sha256": "2bbb1f780a2fd8c07b9b93fc619b761a9149cfa5e520285370ee9bba44d24110",
+        "history_refs": [
+          [
+            "79584368-69dc-5c6b-87d2-b8f7fd606ab9",
+            "d504735f-eb38-50f4-861f-cf7acafe5dd3",
+            "955e4928-1284-5072-a16a-323a8ba97094",
+            "54ce4e55-c326-5449-8ac0-4f1ffbc1423e"
+          ],
+          [
+            "754c8f79-a8c4-5ea7-9450-e1abf55e7cf2",
+            "6380044a-4a5e-5f1f-90f5-bc234c7525df",
+            "891377ea-9f68-5c54-8bf9-7e045a59daaa",
+            "cdff86eb-e04a-52ed-8042-525ccc485f63"
+          ],
+          [
+            "a5470627-b8c4-56b8-b460-066c435d970e",
+            "7c4c7b8c-a1f3-54e9-a3e4-a872a9bff1b4",
+            "9d131ba4-6bfa-5233-8d74-34cc17a2fc84",
+            "a643a0f3-ef10-5cd3-8e71-c0d884f3160c"
+          ]
+        ],
+        "first_plan": {
+          "completion_state": "draft",
+          "revision": 2,
+          "set_number": 1,
+          "set_uuid": "0f51d949-bc66-53ee-8c10-873b66b2890a",
+          "target": {
+            "load_basis": "external_total_kg",
+            "load_unit": "kg",
+            "load_value": 60.0,
+            "reps_max": 12,
+            "reps_min": 10
+          }
+        }
+      }
+    },
+    "above_range": {
+      "inputs": {
+        "dates": [
+          "2026-11-10",
+          "2026-11-16",
+          "2026-11-21",
+          "2026-11-25"
+        ],
+        "reps": [
+          [
+            9,
+            10,
+            12,
+            13
+          ],
+          [
+            9,
+            10,
+            12,
+            13
+          ],
+          [
+            9,
+            10,
+            12,
+            13
+          ]
+        ],
+        "prior_report": false,
+        "changed_plan": {
+          "reps_min": 6,
+          "reps_max": 8
+        },
+        "sleep": null
+      },
+      "matched_420": [
+        "action",
+        "body",
+        "brief",
+        "reason",
+        "followup",
+        "headline",
+        "reassess"
+      ],
+      "before": {
+        "receipt": "before/original/other-views/browser/above_range/meta.json",
+        "image": "before/original/other-views/browser/above_range/review-390.png",
+        "entry": "如实记录杠铃平板卧推第 1 组",
+        "bottom": 635.296875,
+        "browser_row": "6a60cdc0-845c-5b2f-ba15-c4b2f9803e26",
+        "focused": null,
+        "unchanged": null,
+        "review_id": "e69b001a1c46c45b6b54eb990e1b2d74c52b57dd28df70edbd6659537dc4ae33",
+        "sha256": "6c628ae9bec038b4b59ac6f1a9ce69e5405544809f53c37b90bb4a486f575907",
+        "history_refs": [
+          [
+            "79584368-69dc-5c6b-87d2-b8f7fd606ab9",
+            "d504735f-eb38-50f4-861f-cf7acafe5dd3",
+            "955e4928-1284-5072-a16a-323a8ba97094",
+            "54ce4e55-c326-5449-8ac0-4f1ffbc1423e"
+          ],
+          [
+            "754c8f79-a8c4-5ea7-9450-e1abf55e7cf2",
+            "6380044a-4a5e-5f1f-90f5-bc234c7525df",
+            "891377ea-9f68-5c54-8bf9-7e045a59daaa",
+            "cdff86eb-e04a-52ed-8042-525ccc485f63"
+          ],
+          [
+            "a5470627-b8c4-56b8-b460-066c435d970e",
+            "7c4c7b8c-a1f3-54e9-a3e4-a872a9bff1b4",
+            "9d131ba4-6bfa-5233-8d74-34cc17a2fc84",
+            "a643a0f3-ef10-5cd3-8e71-c0d884f3160c"
+          ]
+        ],
+        "first_plan": {
+          "completion_state": "draft",
+          "revision": 2,
+          "set_number": 1,
+          "set_uuid": "a7918f81-af91-5e47-8972-52e1975babfc",
+          "target": {
+            "load_basis": "external_total_kg",
+            "load_unit": "kg",
+            "load_value": 60.0,
+            "reps_max": 8,
+            "reps_min": 6
+          }
+        }
+      },
+      "after": {
+        "receipt": "after/original/other-views/browser/above_range/meta.json",
+        "image": "after/original/other-views/browser/above_range/review-390.png",
+        "entry": "如实记录杠铃平板卧推第 1 组",
+        "bottom": 605.046875,
+        "browser_row": "e543131b-7d2d-57b1-94e5-00dcc21ff647",
+        "focused": null,
+        "unchanged": null,
+        "review_id": "e69b001a1c46c45b6b54eb990e1b2d74c52b57dd28df70edbd6659537dc4ae33",
+        "sha256": "7245dc8a0cd9be7df5e29de507564ace0f9b86b0c92f5dfda34b3548bd31e80a",
+        "history_refs": [
+          [
+            "79584368-69dc-5c6b-87d2-b8f7fd606ab9",
+            "d504735f-eb38-50f4-861f-cf7acafe5dd3",
+            "955e4928-1284-5072-a16a-323a8ba97094",
+            "54ce4e55-c326-5449-8ac0-4f1ffbc1423e"
+          ],
+          [
+            "754c8f79-a8c4-5ea7-9450-e1abf55e7cf2",
+            "6380044a-4a5e-5f1f-90f5-bc234c7525df",
+            "891377ea-9f68-5c54-8bf9-7e045a59daaa",
+            "cdff86eb-e04a-52ed-8042-525ccc485f63"
+          ],
+          [
+            "a5470627-b8c4-56b8-b460-066c435d970e",
+            "7c4c7b8c-a1f3-54e9-a3e4-a872a9bff1b4",
+            "9d131ba4-6bfa-5233-8d74-34cc17a2fc84",
+            "a643a0f3-ef10-5cd3-8e71-c0d884f3160c"
+          ]
+        ],
+        "first_plan": {
+          "completion_state": "draft",
+          "revision": 2,
+          "set_number": 1,
+          "set_uuid": "ca1a2618-1979-53d7-a2c7-a98d382fd91d",
+          "target": {
+            "load_basis": "external_total_kg",
+            "load_unit": "kg",
+            "load_value": 60.0,
+            "reps_max": 8,
+            "reps_min": 6
+          }
+        }
+      }
+    },
+    "one_minute": {
+      "inputs": {
+        "dates": [
+          "2026-11-10",
+          "2026-11-16",
+          "2026-11-21",
+          "2026-11-25"
+        ],
+        "reps": [
+          [
+            12,
+            11,
+            10,
+            8
+          ],
+          [
+            12,
+            11,
+            10,
+            8
+          ],
+          [
+            12,
+            11,
+            10,
+            8
+          ]
+        ],
+        "prior_report": false,
+        "changed_plan": null,
+        "sleep": 449
+      },
+      "matched_420": [
+        "action",
+        "body",
+        "brief",
+        "reason",
+        "followup",
+        "headline",
+        "reassess"
+      ],
+      "before": {
+        "receipt": "before/original/extras/browser/one_minute/meta.json",
+        "image": "before/original/extras/browser/one_minute/review-390.png",
+        "entry": "记录杠铃平板卧推第 1 组",
+        "bottom": 662.046875,
+        "browser_row": "c9e50736-269d-5ccc-9b42-bf630ec16195",
+        "focused": null,
+        "unchanged": null,
+        "review_id": "e04a0d1ac19472a3584395c7fc562db45f733f922360aa2601f6172c8667c3d0",
+        "sha256": "efcf85a14871980edd351ef96395f12e6c7915b725cc0f498008d29ad7604c23",
+        "history_refs": [
+          [
+            "79584368-69dc-5c6b-87d2-b8f7fd606ab9",
+            "d504735f-eb38-50f4-861f-cf7acafe5dd3",
+            "955e4928-1284-5072-a16a-323a8ba97094",
+            "54ce4e55-c326-5449-8ac0-4f1ffbc1423e"
+          ],
+          [
+            "754c8f79-a8c4-5ea7-9450-e1abf55e7cf2",
+            "6380044a-4a5e-5f1f-90f5-bc234c7525df",
+            "891377ea-9f68-5c54-8bf9-7e045a59daaa",
+            "cdff86eb-e04a-52ed-8042-525ccc485f63"
+          ],
+          [
+            "a5470627-b8c4-56b8-b460-066c435d970e",
+            "7c4c7b8c-a1f3-54e9-a3e4-a872a9bff1b4",
+            "9d131ba4-6bfa-5233-8d74-34cc17a2fc84",
+            "a643a0f3-ef10-5cd3-8e71-c0d884f3160c"
+          ]
+        ],
+        "first_plan": {
+          "completion_state": "draft",
+          "revision": 1,
+          "set_number": 1,
+          "set_uuid": "786b7410-2ca3-5e39-87a9-25a53b0101fc",
+          "target": {
+            "load_basis": "external_total_kg",
+            "load_unit": "kg",
+            "load_value": 60.0,
+            "reps_max": 12,
+            "reps_min": 8
+          }
+        }
+      },
+      "after": {
+        "receipt": "after/original/extras/browser/one_minute/meta.json",
+        "image": "after/original/extras/browser/one_minute/review-390.png",
+        "entry": "记录杠铃平板卧推第 1 组",
+        "bottom": 678.296875,
+        "browser_row": "95017554-b7c4-5011-99ca-ff5e301543ac",
+        "focused": null,
+        "unchanged": null,
+        "review_id": "e04a0d1ac19472a3584395c7fc562db45f733f922360aa2601f6172c8667c3d0",
+        "sha256": "3c902752ed05d86180ab3f33327e914ee627fd359dc3426af3b297990ebd924e",
+        "history_refs": [
+          [
+            "79584368-69dc-5c6b-87d2-b8f7fd606ab9",
+            "d504735f-eb38-50f4-861f-cf7acafe5dd3",
+            "955e4928-1284-5072-a16a-323a8ba97094",
+            "54ce4e55-c326-5449-8ac0-4f1ffbc1423e"
+          ],
+          [
+            "754c8f79-a8c4-5ea7-9450-e1abf55e7cf2",
+            "6380044a-4a5e-5f1f-90f5-bc234c7525df",
+            "891377ea-9f68-5c54-8bf9-7e045a59daaa",
+            "cdff86eb-e04a-52ed-8042-525ccc485f63"
+          ],
+          [
+            "a5470627-b8c4-56b8-b460-066c435d970e",
+            "7c4c7b8c-a1f3-54e9-a3e4-a872a9bff1b4",
+            "9d131ba4-6bfa-5233-8d74-34cc17a2fc84",
+            "a643a0f3-ef10-5cd3-8e71-c0d884f3160c"
+          ]
+        ],
+        "first_plan": {
+          "completion_state": "draft",
+          "revision": 1,
+          "set_number": 1,
+          "set_uuid": "8255af85-dbf4-5183-9593-3f6818247f0f",
+          "target": {
+            "load_basis": "external_total_kg",
+            "load_unit": "kg",
+            "load_value": 60.0,
+            "reps_max": 12,
+            "reps_min": 8
+          }
+        }
+      }
+    },
+    "in_range": {
+      "inputs": {
+        "dates": [
+          "2026-11-10",
+          "2026-11-16",
+          "2026-11-21",
+          "2026-11-25"
+        ],
+        "reps": [
+          [
+            7,
+            6,
+            6,
+            6
+          ],
+          [
+            7,
+            6,
+            6,
+            6
+          ],
+          [
+            7,
+            6,
+            6,
+            6
+          ]
+        ],
+        "prior_report": false,
+        "changed_plan": {
+          "reps_min": 5,
+          "reps_max": 7
+        },
+        "sleep": null
+      },
+      "matched_420": [
+        "action",
+        "body",
+        "brief",
+        "reason",
+        "followup",
+        "headline",
+        "reassess"
+      ],
+      "before": {
+        "receipt": "before/original/other-views/browser/in_range/meta.json",
+        "image": "before/original/other-views/browser/in_range/review-390.png",
+        "entry": "如实记录杠铃平板卧推第 1 组",
+        "bottom": 658.546875,
+        "browser_row": "974c58d6-335e-5a5e-9043-d84d317f2571",
+        "focused": null,
+        "unchanged": null,
+        "review_id": "647a9d8aade0ae41842fe0cf169f33c33f94225960d545fc9459c10540d5cb21",
+        "sha256": "ededb1ad0fbe353b4a077592ebc787c694a3f4ecaaa16792e57d9f8aa7c93fd0",
+        "history_refs": [
+          [
+            "79584368-69dc-5c6b-87d2-b8f7fd606ab9",
+            "d504735f-eb38-50f4-861f-cf7acafe5dd3",
+            "955e4928-1284-5072-a16a-323a8ba97094",
+            "54ce4e55-c326-5449-8ac0-4f1ffbc1423e"
+          ],
+          [
+            "754c8f79-a8c4-5ea7-9450-e1abf55e7cf2",
+            "6380044a-4a5e-5f1f-90f5-bc234c7525df",
+            "891377ea-9f68-5c54-8bf9-7e045a59daaa",
+            "cdff86eb-e04a-52ed-8042-525ccc485f63"
+          ],
+          [
+            "a5470627-b8c4-56b8-b460-066c435d970e",
+            "7c4c7b8c-a1f3-54e9-a3e4-a872a9bff1b4",
+            "9d131ba4-6bfa-5233-8d74-34cc17a2fc84",
+            "a643a0f3-ef10-5cd3-8e71-c0d884f3160c"
+          ]
+        ],
+        "first_plan": {
+          "completion_state": "draft",
+          "revision": 2,
+          "set_number": 1,
+          "set_uuid": "630e9910-db26-51f2-acec-9904147d2297",
+          "target": {
+            "load_basis": "external_total_kg",
+            "load_unit": "kg",
+            "load_value": 60.0,
+            "reps_max": 7,
+            "reps_min": 5
+          }
+        }
+      },
+      "after": {
+        "receipt": "after/original/other-views/browser/in_range/meta.json",
+        "image": "after/original/other-views/browser/in_range/review-390.png",
+        "entry": "如实记录杠铃平板卧推第 1 组",
+        "bottom": 681.796875,
+        "browser_row": "12c9a00d-06bd-5628-a223-5c9d918a14ec",
+        "focused": null,
+        "unchanged": null,
+        "review_id": "647a9d8aade0ae41842fe0cf169f33c33f94225960d545fc9459c10540d5cb21",
+        "sha256": "5c58d6de8b742958cb8ee683ec25059d764213663ae4e0a08cd07f0963e7911e",
+        "history_refs": [
+          [
+            "79584368-69dc-5c6b-87d2-b8f7fd606ab9",
+            "d504735f-eb38-50f4-861f-cf7acafe5dd3",
+            "955e4928-1284-5072-a16a-323a8ba97094",
+            "54ce4e55-c326-5449-8ac0-4f1ffbc1423e"
+          ],
+          [
+            "754c8f79-a8c4-5ea7-9450-e1abf55e7cf2",
+            "6380044a-4a5e-5f1f-90f5-bc234c7525df",
+            "891377ea-9f68-5c54-8bf9-7e045a59daaa",
+            "cdff86eb-e04a-52ed-8042-525ccc485f63"
+          ],
+          [
+            "a5470627-b8c4-56b8-b460-066c435d970e",
+            "7c4c7b8c-a1f3-54e9-a3e4-a872a9bff1b4",
+            "9d131ba4-6bfa-5233-8d74-34cc17a2fc84",
+            "a643a0f3-ef10-5cd3-8e71-c0d884f3160c"
+          ]
+        ],
+        "first_plan": {
+          "completion_state": "draft",
+          "revision": 2,
+          "set_number": 1,
+          "set_uuid": "4a123328-1778-5e80-b7db-4af8dd5a9560",
+          "target": {
+            "load_basis": "external_total_kg",
+            "load_unit": "kg",
+            "load_value": 60.0,
+            "reps_max": 7,
+            "reps_min": 5
+          }
+        }
+      }
+    },
+    "unchanged_sleep": {
+      "inputs": {
+        "dates": [
+          "2026-11-10",
+          "2026-11-16",
+          "2026-11-21",
+          "2026-11-25"
+        ],
+        "reps": [
+          [
+            12,
+            11,
+            10,
+            8
+          ],
+          [
+            12,
+            11,
+            10,
+            8
+          ],
+          [
+            12,
+            11,
+            10,
+            8
+          ]
+        ],
+        "prior_report": false,
+        "changed_plan": null,
+        "sleep": 450
+      },
+      "matched_420": [
+        "action",
+        "body",
+        "brief",
+        "reason",
+        "followup",
+        "headline",
+        "reassess"
+      ],
+      "before": {
+        "receipt": "before/original/extras/browser/unchanged_sleep/meta.json",
+        "image": "before/original/extras/browser/unchanged_sleep/review-390.png",
+        "entry": "记录杠铃平板卧推第 1 组",
+        "bottom": 662.046875,
+        "browser_row": "34df999b-d308-5b78-a46e-9637ecad2230",
+        "focused": null,
+        "unchanged": null,
+        "review_id": "1ae61376491f0e9a37314c01b70d5b209b7d632f7ab70aa977a0b1fa9b5c5118",
+        "sha256": "9b55de8afdbf8d6f118dd8de8fc65c3ec94969d5ace5adf47f700da92429664b",
+        "history_refs": [
+          [
+            "79584368-69dc-5c6b-87d2-b8f7fd606ab9",
+            "d504735f-eb38-50f4-861f-cf7acafe5dd3",
+            "955e4928-1284-5072-a16a-323a8ba97094",
+            "54ce4e55-c326-5449-8ac0-4f1ffbc1423e"
+          ],
+          [
+            "754c8f79-a8c4-5ea7-9450-e1abf55e7cf2",
+            "6380044a-4a5e-5f1f-90f5-bc234c7525df",
+            "891377ea-9f68-5c54-8bf9-7e045a59daaa",
+            "cdff86eb-e04a-52ed-8042-525ccc485f63"
+          ],
+          [
+            "a5470627-b8c4-56b8-b460-066c435d970e",
+            "7c4c7b8c-a1f3-54e9-a3e4-a872a9bff1b4",
+            "9d131ba4-6bfa-5233-8d74-34cc17a2fc84",
+            "a643a0f3-ef10-5cd3-8e71-c0d884f3160c"
+          ]
+        ],
+        "first_plan": {
+          "completion_state": "draft",
+          "revision": 1,
+          "set_number": 1,
+          "set_uuid": "46a8ec9a-ee52-5523-8619-f2f3fa29fee9",
+          "target": {
+            "load_basis": "external_total_kg",
+            "load_unit": "kg",
+            "load_value": 60.0,
+            "reps_max": 12,
+            "reps_min": 8
+          }
+        }
+      },
+      "after": {
+        "receipt": "after/original/extras/browser/unchanged_sleep/meta.json",
+        "image": "after/original/extras/browser/unchanged_sleep/review-390.png",
+        "entry": "记录杠铃平板卧推第 1 组",
+        "bottom": 678.296875,
+        "browser_row": "ecbfd22f-10cc-5c4a-ac9d-2e9943efc2ec",
+        "focused": null,
+        "unchanged": null,
+        "review_id": "1ae61376491f0e9a37314c01b70d5b209b7d632f7ab70aa977a0b1fa9b5c5118",
+        "sha256": "9449c7dad26debe08a4df496c6018249c90003bce2c2013fefdb449a927e12d3",
+        "history_refs": [
+          [
+            "79584368-69dc-5c6b-87d2-b8f7fd606ab9",
+            "d504735f-eb38-50f4-861f-cf7acafe5dd3",
+            "955e4928-1284-5072-a16a-323a8ba97094",
+            "54ce4e55-c326-5449-8ac0-4f1ffbc1423e"
+          ],
+          [
+            "754c8f79-a8c4-5ea7-9450-e1abf55e7cf2",
+            "6380044a-4a5e-5f1f-90f5-bc234c7525df",
+            "891377ea-9f68-5c54-8bf9-7e045a59daaa",
+            "cdff86eb-e04a-52ed-8042-525ccc485f63"
+          ],
+          [
+            "a5470627-b8c4-56b8-b460-066c435d970e",
+            "7c4c7b8c-a1f3-54e9-a3e4-a872a9bff1b4",
+            "9d131ba4-6bfa-5233-8d74-34cc17a2fc84",
+            "a643a0f3-ef10-5cd3-8e71-c0d884f3160c"
+          ]
+        ],
+        "first_plan": {
+          "completion_state": "draft",
+          "revision": 1,
+          "set_number": 1,
+          "set_uuid": "7ae55b9d-2b50-5c60-8fd0-2f0060d39e01",
+          "target": {
+            "load_basis": "external_total_kg",
+            "load_unit": "kg",
+            "load_value": 60.0,
+            "reps_max": 12,
+            "reps_min": 8
+          }
+        }
+      }
+    },
+    "steadyTrue": {
+      "inputs": {
+        "dates": [
+          "2026-11-10",
+          "2026-11-16",
+          "2026-11-21",
+          "2026-11-25"
+        ],
+        "reps": [
+          [
+            8,
+            8,
+            8,
+            8
+          ],
+          [
+            8,
+            8,
+            8,
+            8
+          ],
+          [
+            8,
+            8,
+            8,
+            8
+          ]
+        ],
+        "prior_report": true,
+        "changed_plan": null,
+        "sleep": null
+      },
+      "matched_420": [
+        "action",
+        "body",
+        "brief",
+        "reason",
+        "followup",
+        "headline",
+        "reassess"
+      ],
+      "before": {
+        "receipt": "before/original/other-views/browser/steadyTrue/meta.json",
+        "image": "before/original/other-views/browser/steadyTrue/review-390.png",
+        "entry": "记录杠铃平板卧推第 1 组",
+        "bottom": 585.296875,
+        "browser_row": "1358515a-30c7-5545-81e2-101d0c786f49",
+        "focused": null,
+        "unchanged": null,
+        "review_id": "2c6e24fa479627ea85eb8aa40f4c96a051dca6220c4afb6ff951c78c140f8b38",
+        "sha256": "fb68cd83719c300f2f7cb1763358d55a8004dd49494d4079e86b0c3ebf3ce04c",
+        "history_refs": [
+          [
+            "79584368-69dc-5c6b-87d2-b8f7fd606ab9",
+            "d504735f-eb38-50f4-861f-cf7acafe5dd3",
+            "955e4928-1284-5072-a16a-323a8ba97094",
+            "54ce4e55-c326-5449-8ac0-4f1ffbc1423e"
+          ],
+          [
+            "754c8f79-a8c4-5ea7-9450-e1abf55e7cf2",
+            "6380044a-4a5e-5f1f-90f5-bc234c7525df",
+            "891377ea-9f68-5c54-8bf9-7e045a59daaa",
+            "cdff86eb-e04a-52ed-8042-525ccc485f63"
+          ],
+          [
+            "a5470627-b8c4-56b8-b460-066c435d970e",
+            "7c4c7b8c-a1f3-54e9-a3e4-a872a9bff1b4",
+            "9d131ba4-6bfa-5233-8d74-34cc17a2fc84",
+            "a643a0f3-ef10-5cd3-8e71-c0d884f3160c"
+          ]
+        ],
+        "first_plan": {
+          "completion_state": "draft",
+          "revision": 1,
+          "set_number": 1,
+          "set_uuid": "1af8f9e0-26ca-5286-9749-c4564a5bc64e",
+          "target": {
+            "load_basis": "external_total_kg",
+            "load_unit": "kg",
+            "load_value": 60.0,
+            "reps_max": 12,
+            "reps_min": 8
+          }
+        }
+      },
+      "after": {
+        "receipt": "after/original/other-views/browser/steadyTrue/meta.json",
+        "image": "after/original/other-views/browser/steadyTrue/review-390.png",
+        "entry": "记录杠铃平板卧推第 1 组",
+        "bottom": 531.796875,
+        "browser_row": "f4254684-476c-5519-a484-1df31d47b0f1",
+        "focused": null,
+        "unchanged": null,
+        "review_id": "2c6e24fa479627ea85eb8aa40f4c96a051dca6220c4afb6ff951c78c140f8b38",
+        "sha256": "579cb459bb307fadd86364f10a7c7cd2f302b4e02f3ee5f864e77b432e474b7a",
+        "history_refs": [
+          [
+            "79584368-69dc-5c6b-87d2-b8f7fd606ab9",
+            "d504735f-eb38-50f4-861f-cf7acafe5dd3",
+            "955e4928-1284-5072-a16a-323a8ba97094",
+            "54ce4e55-c326-5449-8ac0-4f1ffbc1423e"
+          ],
+          [
+            "754c8f79-a8c4-5ea7-9450-e1abf55e7cf2",
+            "6380044a-4a5e-5f1f-90f5-bc234c7525df",
+            "891377ea-9f68-5c54-8bf9-7e045a59daaa",
+            "cdff86eb-e04a-52ed-8042-525ccc485f63"
+          ],
+          [
+            "a5470627-b8c4-56b8-b460-066c435d970e",
+            "7c4c7b8c-a1f3-54e9-a3e4-a872a9bff1b4",
+            "9d131ba4-6bfa-5233-8d74-34cc17a2fc84",
+            "a643a0f3-ef10-5cd3-8e71-c0d884f3160c"
+          ]
+        ],
+        "first_plan": {
+          "completion_state": "draft",
+          "revision": 1,
+          "set_number": 1,
+          "set_uuid": "30c3d17b-ccd7-5901-9d24-70616287b5b5",
+          "target": {
+            "load_basis": "external_total_kg",
+            "load_unit": "kg",
+            "load_value": 60.0,
+            "reps_max": 12,
+            "reps_min": 8
+          }
+        }
+      }
+    },
+    "drop_original": {
+      "inputs": {
+        "dates": [
+          "2026-11-10",
+          "2026-11-16",
+          "2026-11-21",
+          "2026-11-25"
+        ],
+        "reps": [
+          [
+            8,
+            9,
+            10,
+            11
+          ],
+          [
+            13,
+            12,
+            10,
+            8
+          ],
+          [
+            10,
+            10,
+            10,
+            10
+          ]
+        ],
+        "prior_report": true,
+        "changed_plan": null,
+        "sleep": null
+      },
+      "matched_420": [
+        "action",
+        "body",
+        "brief",
+        "reason",
+        "followup",
+        "headline",
+        "reassess"
+      ],
+      "before": {
+        "receipt": "before/original/extras/browser/drop_original/meta.json",
+        "image": "before/original/extras/browser/drop_original/review-390.png",
+        "entry": "记录杠铃平板卧推第 1 组",
+        "bottom": 658.796875,
+        "browser_row": "6e693e79-7166-549c-a197-975eeb130a3a",
+        "focused": null,
+        "unchanged": null,
+        "review_id": "74992b8f102dc3d6b7c89633d8ec51892e89209b28cb90604c80ae56c4cc6ce5",
+        "sha256": "3408b7b7583181321b5ee5b2fdfb5c56c9b1f43502cbee0be8912bcdd4843dee",
+        "history_refs": [
+          [
+            "79584368-69dc-5c6b-87d2-b8f7fd606ab9",
+            "d504735f-eb38-50f4-861f-cf7acafe5dd3",
+            "955e4928-1284-5072-a16a-323a8ba97094",
+            "54ce4e55-c326-5449-8ac0-4f1ffbc1423e"
+          ],
+          [
+            "754c8f79-a8c4-5ea7-9450-e1abf55e7cf2",
+            "6380044a-4a5e-5f1f-90f5-bc234c7525df",
+            "891377ea-9f68-5c54-8bf9-7e045a59daaa",
+            "cdff86eb-e04a-52ed-8042-525ccc485f63"
+          ],
+          [
+            "a5470627-b8c4-56b8-b460-066c435d970e",
+            "7c4c7b8c-a1f3-54e9-a3e4-a872a9bff1b4",
+            "9d131ba4-6bfa-5233-8d74-34cc17a2fc84",
+            "a643a0f3-ef10-5cd3-8e71-c0d884f3160c"
+          ]
+        ],
+        "first_plan": {
+          "completion_state": "draft",
+          "revision": 1,
+          "set_number": 1,
+          "set_uuid": "cc98a8c0-aba7-5365-bdac-82c1cf13c78b",
+          "target": {
+            "load_basis": "external_total_kg",
+            "load_unit": "kg",
+            "load_value": 60.0,
+            "reps_max": 12,
+            "reps_min": 8
+          }
+        }
+      },
+      "after": {
+        "receipt": "after/original/extras/browser/drop_original/meta.json",
+        "image": "after/original/extras/browser/drop_original/review-390.png",
+        "entry": "记录杠铃平板卧推第 1 组",
+        "bottom": 712.296875,
+        "browser_row": "e55567a4-8679-5cd2-8c64-8a42c4e214ad",
+        "focused": null,
+        "unchanged": null,
+        "review_id": "74992b8f102dc3d6b7c89633d8ec51892e89209b28cb90604c80ae56c4cc6ce5",
+        "sha256": "beb830ccb868dc4be62216690032486b3fc8460ccbbdca8bad69658c53e4042c",
+        "history_refs": [
+          [
+            "79584368-69dc-5c6b-87d2-b8f7fd606ab9",
+            "d504735f-eb38-50f4-861f-cf7acafe5dd3",
+            "955e4928-1284-5072-a16a-323a8ba97094",
+            "54ce4e55-c326-5449-8ac0-4f1ffbc1423e"
+          ],
+          [
+            "754c8f79-a8c4-5ea7-9450-e1abf55e7cf2",
+            "6380044a-4a5e-5f1f-90f5-bc234c7525df",
+            "891377ea-9f68-5c54-8bf9-7e045a59daaa",
+            "cdff86eb-e04a-52ed-8042-525ccc485f63"
+          ],
+          [
+            "a5470627-b8c4-56b8-b460-066c435d970e",
+            "7c4c7b8c-a1f3-54e9-a3e4-a872a9bff1b4",
+            "9d131ba4-6bfa-5233-8d74-34cc17a2fc84",
+            "a643a0f3-ef10-5cd3-8e71-c0d884f3160c"
+          ]
+        ],
+        "first_plan": {
+          "completion_state": "draft",
+          "revision": 1,
+          "set_number": 1,
+          "set_uuid": "036e16da-291b-5232-a052-b95e038fcdd0",
+          "target": {
+            "load_basis": "external_total_kg",
+            "load_unit": "kg",
+            "load_value": 60.0,
+            "reps_max": 12,
+            "reps_min": 8
+          }
+        }
+      }
+    },
+    "bench_lower": {
+      "inputs": {
+        "dates": [
+          "2026-11-10",
+          "2026-11-16",
+          "2026-11-21",
+          "2026-11-25"
+        ],
+        "reps": [
+          [
+            9,
+            8,
+            8,
+            8
+          ],
+          [
+            11,
+            11,
+            11,
+            11
+          ],
+          [
+            11,
+            11,
+            11,
+            11
+          ]
+        ],
+        "prior_report": false,
+        "changed_plan": {
+          "reps_min": 10,
+          "reps_max": 12
+        },
+        "sleep": null
+      },
+      "matched_420": [
+        "action",
+        "body",
+        "brief",
+        "reason",
+        "followup",
+        "headline",
+        "reassess"
+      ],
+      "before": {
+        "receipt": "before/original/extras/browser/bench_lower/meta.json",
+        "image": "before/original/extras/browser/bench_lower/review-390.png",
+        "entry": "如实记录杠铃平板卧推第 1 组",
+        "bottom": 681.796875,
+        "browser_row": "529e66be-4443-51de-ab88-2c29e77d49d7",
+        "focused": null,
+        "unchanged": null,
+        "review_id": "58f70c5e8dbece48099c82c50cccaeeac7577e66a5a36d992c0646fa5a87be47",
+        "sha256": "8a0fe6551a13e0dd6da002fd95d872a180792f48a25ee7d928a3fd4e93f5f0f8",
+        "history_refs": [
+          [
+            "79584368-69dc-5c6b-87d2-b8f7fd606ab9",
+            "d504735f-eb38-50f4-861f-cf7acafe5dd3",
+            "955e4928-1284-5072-a16a-323a8ba97094",
+            "54ce4e55-c326-5449-8ac0-4f1ffbc1423e"
+          ],
+          [
+            "754c8f79-a8c4-5ea7-9450-e1abf55e7cf2",
+            "6380044a-4a5e-5f1f-90f5-bc234c7525df",
+            "891377ea-9f68-5c54-8bf9-7e045a59daaa",
+            "cdff86eb-e04a-52ed-8042-525ccc485f63"
+          ],
+          [
+            "a5470627-b8c4-56b8-b460-066c435d970e",
+            "7c4c7b8c-a1f3-54e9-a3e4-a872a9bff1b4",
+            "9d131ba4-6bfa-5233-8d74-34cc17a2fc84",
+            "a643a0f3-ef10-5cd3-8e71-c0d884f3160c"
+          ]
+        ],
+        "first_plan": {
+          "completion_state": "draft",
+          "revision": 2,
+          "set_number": 1,
+          "set_uuid": "e778ad3e-599e-5442-89bc-b900a5e334b7",
+          "target": {
+            "load_basis": "external_total_kg",
+            "load_unit": "kg",
+            "load_value": 60.0,
+            "reps_max": 12,
+            "reps_min": 10
+          }
+        }
+      },
+      "after": {
+        "receipt": "after/original/extras/browser/bench_lower/meta.json",
+        "image": "after/original/extras/browser/bench_lower/review-390.png",
+        "entry": "如实记录杠铃平板卧推第 1 组",
+        "bottom": 581.796875,
+        "browser_row": "f91f0570-9ec9-58ab-9974-0a4e7c3bbcfe",
+        "focused": null,
+        "unchanged": null,
+        "review_id": "58f70c5e8dbece48099c82c50cccaeeac7577e66a5a36d992c0646fa5a87be47",
+        "sha256": "8478bf684612351e177196f47870a2838c65ae1090cc28ec0d8a17a31027d948",
+        "history_refs": [
+          [
+            "79584368-69dc-5c6b-87d2-b8f7fd606ab9",
+            "d504735f-eb38-50f4-861f-cf7acafe5dd3",
+            "955e4928-1284-5072-a16a-323a8ba97094",
+            "54ce4e55-c326-5449-8ac0-4f1ffbc1423e"
+          ],
+          [
+            "754c8f79-a8c4-5ea7-9450-e1abf55e7cf2",
+            "6380044a-4a5e-5f1f-90f5-bc234c7525df",
+            "891377ea-9f68-5c54-8bf9-7e045a59daaa",
+            "cdff86eb-e04a-52ed-8042-525ccc485f63"
+          ],
+          [
+            "a5470627-b8c4-56b8-b460-066c435d970e",
+            "7c4c7b8c-a1f3-54e9-a3e4-a872a9bff1b4",
+            "9d131ba4-6bfa-5233-8d74-34cc17a2fc84",
+            "a643a0f3-ef10-5cd3-8e71-c0d884f3160c"
+          ]
+        ],
+        "first_plan": {
+          "completion_state": "draft",
+          "revision": 2,
+          "set_number": 1,
+          "set_uuid": "24d4ef5a-ea2a-5a09-82cb-47e747177747",
+          "target": {
+            "load_basis": "external_total_kg",
+            "load_unit": "kg",
+            "load_value": 60.0,
+            "reps_max": 12,
+            "reps_min": 10
+          }
+        }
+      }
+    },
+    "bench_ok": {
+      "inputs": {
+        "dates": [
+          "2026-11-10",
+          "2026-11-16",
+          "2026-11-21",
+          "2026-11-25"
+        ],
+        "reps": [
+          [
+            9,
+            8,
+            8,
+            8
+          ],
+          [
+            11,
+            11,
+            11,
+            11
+          ],
+          [
+            11,
+            11,
+            11,
+            11
+          ]
+        ],
+        "prior_report": false,
+        "changed_plan": {
+          "reps_min": 7,
+          "reps_max": 9
+        },
+        "sleep": null
+      },
+      "matched_420": [
+        "action",
+        "body",
+        "brief",
+        "reason",
+        "followup",
+        "headline",
+        "reassess"
+      ],
+      "before": {
+        "receipt": "before/original/extras/browser/bench_ok/meta.json",
+        "image": "before/original/extras/browser/bench_ok/review-390.png",
+        "entry": "记录杠铃平板卧推第 1 组",
+        "bottom": 608.546875,
+        "browser_row": "33f8d460-f066-5922-8ef2-6bc8dff5a6c7",
+        "focused": null,
+        "unchanged": null,
+        "review_id": "6a758a0dd35435d4c1522cb83feaf89a7059f440346786dc722d065c4edc8832",
+        "sha256": "c6c3c3519f7858a5eb2a5a5c00e80c60eb140f54fe6cfa87823eae18bd89788b",
+        "history_refs": [
+          [
+            "79584368-69dc-5c6b-87d2-b8f7fd606ab9",
+            "d504735f-eb38-50f4-861f-cf7acafe5dd3",
+            "955e4928-1284-5072-a16a-323a8ba97094",
+            "54ce4e55-c326-5449-8ac0-4f1ffbc1423e"
+          ],
+          [
+            "754c8f79-a8c4-5ea7-9450-e1abf55e7cf2",
+            "6380044a-4a5e-5f1f-90f5-bc234c7525df",
+            "891377ea-9f68-5c54-8bf9-7e045a59daaa",
+            "cdff86eb-e04a-52ed-8042-525ccc485f63"
+          ],
+          [
+            "a5470627-b8c4-56b8-b460-066c435d970e",
+            "7c4c7b8c-a1f3-54e9-a3e4-a872a9bff1b4",
+            "9d131ba4-6bfa-5233-8d74-34cc17a2fc84",
+            "a643a0f3-ef10-5cd3-8e71-c0d884f3160c"
+          ]
+        ],
+        "first_plan": {
+          "completion_state": "draft",
+          "revision": 2,
+          "set_number": 1,
+          "set_uuid": "717ad4b5-1174-5051-9886-8b0e325a8cd3",
+          "target": {
+            "load_basis": "external_total_kg",
+            "load_unit": "kg",
+            "load_value": 60.0,
+            "reps_max": 9,
+            "reps_min": 7
+          }
+        }
+      },
+      "after": {
+        "receipt": "after/original/extras/browser/bench_ok/meta.json",
+        "image": "after/original/extras/browser/bench_ok/review-390.png",
+        "entry": "记录杠铃平板卧推第 1 组",
+        "bottom": 531.796875,
+        "browser_row": "ba8653be-2a5a-544d-947e-d8d5517f026a",
+        "focused": null,
+        "unchanged": null,
+        "review_id": "6a758a0dd35435d4c1522cb83feaf89a7059f440346786dc722d065c4edc8832",
+        "sha256": "31aa42e88a0842db7e1d039abc561b09904e1f0823643204d298bd6e7c379778",
+        "history_refs": [
+          [
+            "79584368-69dc-5c6b-87d2-b8f7fd606ab9",
+            "d504735f-eb38-50f4-861f-cf7acafe5dd3",
+            "955e4928-1284-5072-a16a-323a8ba97094",
+            "54ce4e55-c326-5449-8ac0-4f1ffbc1423e"
+          ],
+          [
+            "754c8f79-a8c4-5ea7-9450-e1abf55e7cf2",
+            "6380044a-4a5e-5f1f-90f5-bc234c7525df",
+            "891377ea-9f68-5c54-8bf9-7e045a59daaa",
+            "cdff86eb-e04a-52ed-8042-525ccc485f63"
+          ],
+          [
+            "a5470627-b8c4-56b8-b460-066c435d970e",
+            "7c4c7b8c-a1f3-54e9-a3e4-a872a9bff1b4",
+            "9d131ba4-6bfa-5233-8d74-34cc17a2fc84",
+            "a643a0f3-ef10-5cd3-8e71-c0d884f3160c"
+          ]
+        ],
+        "first_plan": {
+          "completion_state": "draft",
+          "revision": 2,
+          "set_number": 1,
+          "set_uuid": "c21c7e28-a71b-52f0-84b2-c5c17f48bdc8",
+          "target": {
+            "load_basis": "external_total_kg",
+            "load_unit": "kg",
+            "load_value": 60.0,
+            "reps_max": 9,
+            "reps_min": 7
+          }
+        }
+      }
+    }
+  }
+}

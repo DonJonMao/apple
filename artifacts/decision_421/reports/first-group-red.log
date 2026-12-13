@@ -1,0 +1,9 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+________ test_first_group_only_does_not_clear_the_other_work_positions _________
+/home/sn_maozhifang/apple/tests/integration/test_reports_421.py:234: in test_first_group_only_does_not_clear_the_other_work_positions
+    assert "第 1 组，近期持平" in s["brief"]["action"]
+E   AssertionError: assert '第 1 组，近期持平' in '下次有安排时，杠铃平板卧推，近期持平，暂无需要调整的表现依据，常规记录即可。'
+=========================== short test summary info ============================
+FAILED tests/integration/test_reports_421.py::test_first_group_only_does_not_clear_the_other_work_positions
+1 failed, 11 deselected in 1.22s

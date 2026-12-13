@@ -12,11 +12,26 @@ from zoneinfo import ZoneInfo
 
 from healthzip.science.contracts import canonical_hash, finite, instant
 
-VERSION = "report-observations-6"
+VERSION = "report-observations-7"
 
 
 def _n(value):
     return f"{value:g}" if isinstance(value, (int, float)) else str(value)
+
+
+def effort_direction(values):
+    if len(values) == 3:
+        first, middle, last = values
+        turn = ""
+        if middle < min(first, last):
+            turn = "先降后回升"
+        if middle > max(first, last):
+            turn = "先升后回落"
+        if turn:
+            return turn + (
+                "，仍低于起点" if last < first else "，仍高于起点" if last > first else "，回到起点"
+            )
+    return "增加" if values[-1] > values[0] else "减少" if values[-1] < values[0] else "有波动"
 
 
 def direct_rir_series(points):
@@ -387,6 +402,9 @@ def change_reading(fact, *, short=False):
             parts.append(f"{when(peaks[0])}、{when(peaks[-1])} 等并列最高 {_n(high)} {unit}"
                          if len(peaks) > 2 else f"{when(peaks[0])}、{when(peaks[-1])} 并列最高 {_n(high)} {unit}")
         elif motion == "fall" and start["id"] == peaks[0]["id"]:
+            if short and s["first"] < high:
+                origin = "月初" if points[0]["date"].endswith("-01") else when(points[0])
+                parts.append(f"{origin} {_n(s['first'])} {unit}")
             parts.append(f"{when(start)}达到高点 {_n(high)} {unit}")
     if motion == "level":
         if s["pattern"] == "falling":

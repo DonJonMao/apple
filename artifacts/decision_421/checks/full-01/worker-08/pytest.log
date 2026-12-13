@@ -1,0 +1,79 @@
+....F..F................................................................ [ 19%]
+........................................................................ [ 39%]
+........................................................................ [ 59%]
+........................................................................ [ 79%]
+........................................................................ [ 99%]
+...                                                                      [100%]
+=================================== FAILURES ===================================
+___ test_current_target_is_bound_to_the_working_set[bounds4-ceiling-terms4] ____
+
+build = <function build.<locals>.run at 0xffff85eaff60>, bounds = (6, 8)
+relation = 'ceiling', terms = ('6–8 次', '上限')
+
+    @pytest.mark.parametrize(
+        ("bounds", "relation", "terms"),
+        [
+            ((7, 9), "inside", ("7–9 次", "范围内")),
+            ((10, 12), "below", ("10–12 次", "下限", "多 2 次", "有意进阶")),
+            ((4, 6), "above", ("4–6 次", "上限", "超出上限 2 次")),
+            ((8, 12), "floor", ("8–12 次", "下限")),
+            ((6, 8), "ceiling", ("6–8 次", "上限")),
+            ((10, None), "below", ("下限 10 次", "多 2 次")),
+            ((None, 7), "above", ("上限 7 次", "超出上限 1 次")),
+            ((8, 8), "exact", ("今天计划 合计外重 60 kg × 8 次", "相同")),
+        ],
+    )
+    def test_current_target_is_bound_to_the_working_set(build, bounds, relation, terms):
+        review, records, session = build((9, 8, 8, 8), bounds=bounds, incline=(11,) * 4, fly=(11,) * 4)
+        today = review["today_reading"]
+        line = visible(today)
+        assert all(t in line for t in ("60 kg", "第 1 组", "今天", "8 次", *terms)), line
+>       assert "未达标" not in line and "自动加" not in line
+E       AssertionError: assert ('未达标' not in '胸大肌｜3 项动作末两...，进阶只看本组已有条件。'
+E         
+E         '未达标' is contained here:
+E           进阶只看本组已有条件。 and '自动加' not in '胸大肌｜3 项动作末两...，进阶只看本组已有条件。'
+E         
+E         '自动加' is contained here:
+E           记录即可。达到上限不自动加量，进阶只看本组已有条件。
+E         ?           +++)
+
+/home/sn_maozhifang/apple/.local/hz421/candidate01/tests/integration/test_training_decision_420.py:118: AssertionError
+____ test_current_target_is_bound_to_the_working_set[bounds7-exact-terms7] _____
+
+build = <function build.<locals>.run at 0xffff806e3ce0>, bounds = (8, 8)
+relation = 'exact', terms = ('今天计划 合计外重 60 kg × 8 次', '相同')
+
+    @pytest.mark.parametrize(
+        ("bounds", "relation", "terms"),
+        [
+            ((7, 9), "inside", ("7–9 次", "范围内")),
+            ((10, 12), "below", ("10–12 次", "下限", "多 2 次", "有意进阶")),
+            ((4, 6), "above", ("4–6 次", "上限", "超出上限 2 次")),
+            ((8, 12), "floor", ("8–12 次", "下限")),
+            ((6, 8), "ceiling", ("6–8 次", "上限")),
+            ((10, None), "below", ("下限 10 次", "多 2 次")),
+            ((None, 7), "above", ("上限 7 次", "超出上限 1 次")),
+            ((8, 8), "exact", ("今天计划 合计外重 60 kg × 8 次", "相同")),
+        ],
+    )
+    def test_current_target_is_bound_to_the_working_set(build, bounds, relation, terms):
+        review, records, session = build((9, 8, 8, 8), bounds=bounds, incline=(11,) * 4, fly=(11,) * 4)
+        today = review["today_reading"]
+        line = visible(today)
+        assert all(t in line for t in ("60 kg", "第 1 组", "今天", "8 次", *terms)), line
+>       assert "未达标" not in line and "自动加" not in line
+E       AssertionError: assert ('未达标' not in '胸大肌｜3 项动作末两...，进阶只看本组已有条件。'
+E         
+E         '未达标' is contained here:
+E           进阶只看本组已有条件。 and '自动加' not in '胸大肌｜3 项动作末两...，进阶只看本组已有条件。'
+E         
+E         '自动加' is contained here:
+E           记录即可。达到上限不自动加量，进阶只看本组已有条件。
+E         ?           +++)
+
+/home/sn_maozhifang/apple/.local/hz421/candidate01/tests/integration/test_training_decision_420.py:118: AssertionError
+=========================== short test summary info ============================
+FAILED tests/integration/test_training_decision_420.py::test_current_target_is_bound_to_the_working_set[bounds4-ceiling-terms4]
+FAILED tests/integration/test_training_decision_420.py::test_current_target_is_bound_to_the_working_set[bounds7-exact-terms7]
+2 failed, 361 passed in 106.70s (0:01:46)

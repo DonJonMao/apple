@@ -1,0 +1,247 @@
+FFFFFFFFFFFFFFFFFFFFFFFF.FFFFFFFFFFF                                     [100%]
+=================================== FAILURES ===================================
+___________ test_positions_keep_revision_and_review_scope[base-week] ___________
+tests/integration/test_training_decision_421.py:42: in test_positions_keep_revision_and_review_scope
+    assert [g["set_uuid"] for g in groups] == [r["set_uuid"] for r in rows]
+E   AssertionError: assert [] == ['9ba7d18d-83...89a3b1c85622']
+E     
+E     Right contains 3 more items, first extra item: '9ba7d18d-83ab-5274-95cd-657804d7aed1'
+E     Use -v to get more diff
+__________ test_positions_keep_revision_and_review_scope[base-plain] ___________
+tests/integration/test_training_decision_421.py:42: in test_positions_keep_revision_and_review_scope
+    assert [g["set_uuid"] for g in groups] == [r["set_uuid"] for r in rows]
+E   AssertionError: assert [] == ['2de4d31c-2c...e7c0a5ae7f0a']
+E     
+E     Right contains 3 more items, first extra item: '2de4d31c-2ce0-5449-8e7d-dba7f1daa818'
+E     Use -v to get more diff
+__________ test_positions_keep_revision_and_review_scope[base-month] ___________
+tests/integration/test_training_decision_421.py:42: in test_positions_keep_revision_and_review_scope
+    assert [g["set_uuid"] for g in groups] == [r["set_uuid"] for r in rows]
+E   AssertionError: assert [] == ['2d93909f-81...80648aeceb09']
+E     
+E     Right contains 3 more items, first extra item: '2d93909f-8187-5a16-9d5e-82966633eeb8'
+E     Use -v to get more diff
+___________ test_positions_keep_revision_and_review_scope[base-both] ___________
+tests/integration/test_training_decision_421.py:42: in test_positions_keep_revision_and_review_scope
+    assert [g["set_uuid"] for g in groups] == [r["set_uuid"] for r in rows]
+E   AssertionError: assert [] == ['766aa36c-dd...297e3583b48a']
+E     
+E     Right contains 3 more items, first extra item: '766aa36c-dd02-5503-b37c-c757de1e097c'
+E     Use -v to get more diff
+__________ test_positions_keep_revision_and_review_scope[first-week] ___________
+tests/integration/test_training_decision_421.py:42: in test_positions_keep_revision_and_review_scope
+    assert [g["set_uuid"] for g in groups] == [r["set_uuid"] for r in rows]
+E   AssertionError: assert [] == ['04cce632-6f...7f88ee1261f5']
+E     
+E     Right contains 3 more items, first extra item: '04cce632-6fb4-5cdc-a26d-1c042f0c5d6e'
+E     Use -v to get more diff
+__________ test_positions_keep_revision_and_review_scope[first-plain] __________
+tests/integration/test_training_decision_421.py:42: in test_positions_keep_revision_and_review_scope
+    assert [g["set_uuid"] for g in groups] == [r["set_uuid"] for r in rows]
+E   AssertionError: assert [] == ['560fefe0-50...a7105f8d83aa']
+E     
+E     Right contains 3 more items, first extra item: '560fefe0-502e-5db7-9cd1-9f07ef9f0eae'
+E     Use -v to get more diff
+__________ test_positions_keep_revision_and_review_scope[first-month] __________
+tests/integration/test_training_decision_421.py:42: in test_positions_keep_revision_and_review_scope
+    assert [g["set_uuid"] for g in groups] == [r["set_uuid"] for r in rows]
+E   AssertionError: assert [] == ['fa7c64b7-c5...8af88b0cbecc']
+E     
+E     Right contains 3 more items, first extra item: 'fa7c64b7-c58e-57b0-bfd3-38d6b57f7b28'
+E     Use -v to get more diff
+__________ test_positions_keep_revision_and_review_scope[first-both] ___________
+tests/integration/test_training_decision_421.py:42: in test_positions_keep_revision_and_review_scope
+    assert [g["set_uuid"] for g in groups] == [r["set_uuid"] for r in rows]
+E   AssertionError: assert [] == ['ae22792b-93...1db319dd73a3']
+E     
+E     Right contains 3 more items, first extra item: 'ae22792b-93a0-587a-a2fb-5cff8662a71d'
+E     Use -v to get more diff
+__________ test_positions_keep_revision_and_review_scope[third-week] ___________
+tests/integration/test_training_decision_421.py:42: in test_positions_keep_revision_and_review_scope
+    assert [g["set_uuid"] for g in groups] == [r["set_uuid"] for r in rows]
+E   AssertionError: assert [] == ['0fe57d71-d5...7c71fa517e93']
+E     
+E     Right contains 3 more items, first extra item: '0fe57d71-d5e0-5e9f-b8fe-83efee7b6774'
+E     Use -v to get more diff
+__________ test_positions_keep_revision_and_review_scope[third-plain] __________
+tests/integration/test_training_decision_421.py:42: in test_positions_keep_revision_and_review_scope
+    assert [g["set_uuid"] for g in groups] == [r["set_uuid"] for r in rows]
+E   AssertionError: assert [] == ['d11d70e2-c5...1380f828b49b']
+E     
+E     Right contains 3 more items, first extra item: 'd11d70e2-c538-5b62-b11a-d2e6e1932313'
+E     Use -v to get more diff
+__________ test_positions_keep_revision_and_review_scope[third-month] __________
+tests/integration/test_training_decision_421.py:42: in test_positions_keep_revision_and_review_scope
+    assert [g["set_uuid"] for g in groups] == [r["set_uuid"] for r in rows]
+E   AssertionError: assert [] == ['b58dee2b-2c...87ef8fed29df']
+E     
+E     Right contains 3 more items, first extra item: 'b58dee2b-2c37-58e9-b831-8fd5a5a04d41'
+E     Use -v to get more diff
+__________ test_positions_keep_revision_and_review_scope[third-both] ___________
+tests/integration/test_training_decision_421.py:42: in test_positions_keep_revision_and_review_scope
+    assert [g["set_uuid"] for g in groups] == [r["set_uuid"] for r in rows]
+E   AssertionError: assert [] == ['a359ac7c-6c...b0dcc73d2c6f']
+E     
+E     Right contains 3 more items, first extra item: 'a359ac7c-6cac-5acd-bdd6-7f8b88ce394a'
+E     Use -v to get more diff
+___________ test_positions_keep_revision_and_review_scope[two-week] ____________
+tests/integration/test_training_decision_421.py:42: in test_positions_keep_revision_and_review_scope
+    assert [g["set_uuid"] for g in groups] == [r["set_uuid"] for r in rows]
+E   AssertionError: assert [] == ['14102cf7-e3...2d736f7ee9f6']
+E     
+E     Right contains 3 more items, first extra item: '14102cf7-e3f1-50b4-b26e-e5122dfaf57a'
+E     Use -v to get more diff
+___________ test_positions_keep_revision_and_review_scope[two-plain] ___________
+tests/integration/test_training_decision_421.py:42: in test_positions_keep_revision_and_review_scope
+    assert [g["set_uuid"] for g in groups] == [r["set_uuid"] for r in rows]
+E   AssertionError: assert [] == ['c35c14b7-77...43ab1224fad7']
+E     
+E     Right contains 3 more items, first extra item: 'c35c14b7-7777-51e2-bf69-866cb84e63e4'
+E     Use -v to get more diff
+___________ test_positions_keep_revision_and_review_scope[two-month] ___________
+tests/integration/test_training_decision_421.py:42: in test_positions_keep_revision_and_review_scope
+    assert [g["set_uuid"] for g in groups] == [r["set_uuid"] for r in rows]
+E   AssertionError: assert [] == ['dcfe340b-c6...80a898c768a6']
+E     
+E     Right contains 3 more items, first extra item: 'dcfe340b-c6fa-5e49-8611-cf59e544c7eb'
+E     Use -v to get more diff
+___________ test_positions_keep_revision_and_review_scope[two-both] ____________
+tests/integration/test_training_decision_421.py:42: in test_positions_keep_revision_and_review_scope
+    assert [g["set_uuid"] for g in groups] == [r["set_uuid"] for r in rows]
+E   AssertionError: assert [] == ['4f9c9875-c7...f376b0357b1d']
+E     
+E     Right contains 3 more items, first extra item: '4f9c9875-c774-58f4-9f74-1c4d5ec9d18b'
+E     Use -v to get more diff
+___________ test_positions_keep_revision_and_review_scope[gap-week] ____________
+tests/integration/test_training_decision_421.py:42: in test_positions_keep_revision_and_review_scope
+    assert [g["set_uuid"] for g in groups] == [r["set_uuid"] for r in rows]
+E   AssertionError: assert [] == ['f83a5037-f6...31deb1f34fc7']
+E     
+E     Right contains 3 more items, first extra item: 'f83a5037-f6af-53e9-bd29-e12055f518bf'
+E     Use -v to get more diff
+___________ test_positions_keep_revision_and_review_scope[gap-plain] ___________
+tests/integration/test_training_decision_421.py:42: in test_positions_keep_revision_and_review_scope
+    assert [g["set_uuid"] for g in groups] == [r["set_uuid"] for r in rows]
+E   AssertionError: assert [] == ['73da8568-54...2a3b1c0e0f90']
+E     
+E     Right contains 3 more items, first extra item: '73da8568-54d9-5cec-9de0-a96dae5d7d3b'
+E     Use -v to get more diff
+___________ test_positions_keep_revision_and_review_scope[gap-month] ___________
+tests/integration/test_training_decision_421.py:42: in test_positions_keep_revision_and_review_scope
+    assert [g["set_uuid"] for g in groups] == [r["set_uuid"] for r in rows]
+E   AssertionError: assert [] == ['140c494d-62...d91b62900a23']
+E     
+E     Right contains 3 more items, first extra item: '140c494d-621d-5a7d-8996-3d889a749150'
+E     Use -v to get more diff
+___________ test_positions_keep_revision_and_review_scope[gap-both] ____________
+tests/integration/test_training_decision_421.py:42: in test_positions_keep_revision_and_review_scope
+    assert [g["set_uuid"] for g in groups] == [r["set_uuid"] for r in rows]
+E   AssertionError: assert [] == ['fc2d4341-6a...7d8a18a0936e']
+E     
+E     Right contains 3 more items, first extra item: 'fc2d4341-6aec-5348-b58c-5fbf3b995e2d'
+E     Use -v to get more diff
+____________________ test_restriction_wins[third_pain-week] ____________________
+tests/integration/test_training_decision_421.py:81: in test_restriction_wins
+    assert "第 3 组" in visible(card)
+E   AssertionError: assert '第 3 组' in '杠铃平板卧推，已记录相关不适（胸）。先处理当天状态，不为复测追次数。计划改为合计外重 55 kg，按新负荷另记。核对不适、疲劳和热身反应后再评估安排，如实记录调整。'
+E    +  where '杠铃平板卧推，已记录相关不适（胸）。先处理当天状态，不为复测追次数。计划改为合计外重 55 kg，按新负荷另记。核对不适、疲劳和热身反应后再评估安排，如实记录调整。' = visible({'version': 'pretraining-reading-3', 'headline': '胸大肌｜杠铃平板卧推各组变化不一', 'brief': '', 'followup': '杠铃平板卧推 合计外重 60 kg，第 1 个工作组 10→10→10 次，第 2 个工作组 10→9→8 次，第 3 个工作组 8→8→8 次，未更新的组待观察。', ...})
+___________________ test_restriction_wins[third_tired-week] ____________________
+tests/integration/test_training_decision_421.py:81: in test_restriction_wins
+    assert "第 3 组" in visible(card)
+E   AssertionError: assert '第 3 组' in '杠铃平板卧推，已记录明显疲劳。先处理当天状态，不为复测追次数。计划改为合计外重 55 kg，按新负荷另记。核对不适、疲劳和热身反应后再评估安排，如实记录调整。'
+E    +  where '杠铃平板卧推，已记录明显疲劳。先处理当天状态，不为复测追次数。计划改为合计外重 55 kg，按新负荷另记。核对不适、疲劳和热身反应后再评估安排，如实记录调整。' = visible({'version': 'pretraining-reading-3', 'headline': '胸大肌｜杠铃平板卧推各组变化不一', 'brief': '', 'followup': '杠铃平板卧推 合计外重 60 kg，第 1 个工作组 10→10→10 次，第 2 个工作组 10→9→8 次，第 3 个工作组 8→8→8 次，未更新的组待观察。', ...})
+___________________ test_restriction_wins[third_pain-plain] ____________________
+tests/integration/test_training_decision_421.py:81: in test_restriction_wins
+    assert "第 3 组" in visible(card)
+E   AssertionError: assert '第 3 组' in '杠铃平板卧推，已记录相关不适（胸）。先处理当天状态，不为复测追次数。核对不适、疲劳和热身反应后再评估安排，如实记录调整。'
+E    +  where '杠铃平板卧推，已记录相关不适（胸）。先处理当天状态，不为复测追次数。核对不适、疲劳和热身反应后再评估安排，如实记录调整。' = visible({'version': 'pretraining-reading-3', 'headline': '胸大肌｜杠铃平板卧推各组变化不一', 'brief': '近 30 天，杠铃平板卧推 合计外重 60 kg，第 1 组 10→10→10 次，第 2 组 10→9→8 次，第 3 组 8→8→8 次。', 'followup': '', ...})
+___________________ test_restriction_wins[third_tired-plain] ___________________
+tests/integration/test_training_decision_421.py:81: in test_restriction_wins
+    assert "第 3 组" in visible(card)
+E   AssertionError: assert '第 3 组' in '杠铃平板卧推，已记录明显疲劳。先处理当天状态，不为复测追次数。核对不适、疲劳和热身反应后再评估安排，如实记录调整。'
+E    +  where '杠铃平板卧推，已记录明显疲劳。先处理当天状态，不为复测追次数。核对不适、疲劳和热身反应后再评估安排，如实记录调整。' = visible({'version': 'pretraining-reading-3', 'headline': '胸大肌｜杠铃平板卧推各组变化不一', 'brief': '近 30 天，杠铃平板卧推 合计外重 60 kg，第 1 组 10→10→10 次，第 2 组 10→9→8 次，第 3 组 8→8→8 次。', 'followup': '', ...})
+____ test_direct_reserve_keeps_opposing_groups_and_turns[opposed-expected1] ____
+tests/integration/test_training_decision_421.py:110: in test_direct_reserve_keeps_opposing_groups_and_turns
+    assert row["exercise"]["name"] in text and "→".join(map(str, values)) in text
+E   AssertionError: assert ('上斜哑铃卧推' in '杠铃平板卧推，热身正常且状态未变时，第 1 组今天计划 8–12 次，上次 8 次恰到下限。杠铃平板卧推第 1 组次数没变，自报余力增加（0→2→3 次）。一起记余力和实际休息，看变化是否重复。同条件下余力变化若重复，再核对执行和休息，不自动改计划。')
+____ test_direct_reserve_keeps_opposing_groups_and_turns[swapped-expected2] ____
+tests/integration/test_training_decision_421.py:110: in test_direct_reserve_keeps_opposing_groups_and_turns
+    assert row["exercise"]["name"] in text and "→".join(map(str, values)) in text
+E   AssertionError: assert ('上斜哑铃卧推' in '杠铃平板卧推，热身正常且状态未变时，第 1 组今天计划 8–12 次，上次 8 次恰到下限。杠铃平板卧推第 1 组次数没变，自报余力减少（3→2→0 次）。一起记余力和实际休息，看变化是否重复。同条件下余力变化若重复，再核对执行和休息，不自动改计划。')
+___ test_direct_reserve_keeps_opposing_groups_and_turns[last_two-expected3] ____
+tests/integration/test_training_decision_421.py:110: in test_direct_reserve_keeps_opposing_groups_and_turns
+    assert row["exercise"]["name"] in text and "→".join(map(str, values)) in text
+E   AssertionError: assert ('绳索夹胸' in '上斜哑铃卧推，热身正常且状态未变时，第 1 组今天计划 8–12 次，上次 8 次恰到下限。上斜哑铃卧推第 1 组次数没变，自报余力增加（0→2→3 次）。一起记余力和实际休息，看变化是否重复。同条件下余力变化若重复，再核对执行和休息，不自动改计划。')
+_ test_direct_reserve_keeps_opposing_groups_and_turns[reverse-order-expected4] _
+tests/integration/test_training_decision_421.py:110: in test_direct_reserve_keeps_opposing_groups_and_turns
+    assert row["exercise"]["name"] in text and "→".join(map(str, values)) in text
+E   AssertionError: assert ('杠铃平板卧推' in '上斜哑铃卧推，热身正常且状态未变时，第 1 组今天计划 8–12 次，上次 8 次恰到下限。上斜哑铃卧推第 1 组次数没变，自报余力减少（3→2→0 次）。一起记余力和实际休息，看变化是否重复。同条件下余力变化若重复，再核对执行和休息，不自动改计划。')
+______ test_direct_reserve_keeps_opposing_groups_and_turns[dip-expected5] ______
+tests/integration/test_training_decision_421.py:112: in test_direct_reserve_keeps_opposing_groups_and_turns
+    assert "先降后回升" in text and "仍低于起点" in text
+E   AssertionError: assert ('先降后回升' in '杠铃平板卧推，热身正常且状态未变时，第 1 组今天计划 8–12 次，上次 8 次恰到下限。杠铃平板卧推第 1 组次数没变，自报余力减少（3→0→2 次）。一起记余力和实际休息，看变化是否重复。同条件下余力变化若重复，再核对执行和休息，不自动改计划。')
+_____ test_direct_reserve_keeps_opposing_groups_and_turns[peak-expected6] ______
+tests/integration/test_training_decision_421.py:114: in test_direct_reserve_keeps_opposing_groups_and_turns
+    assert "先升后回落" in text and "仍高于起点" in text
+E   AssertionError: assert ('先升后回落' in '杠铃平板卧推，热身正常且状态未变时，第 1 组今天计划 8–12 次，上次 8 次恰到下限。杠铃平板卧推第 1 组次数没变，自报余力增加（1→4→2 次）。一起记余力和实际休息，看变化是否重复。同条件下余力变化若重复，再核对执行和休息，不自动改计划。')
+_____ test_direct_reserve_keeps_opposing_groups_and_turns[tail-expected7] ______
+tests/integration/test_training_decision_421.py:116: in test_direct_reserve_keeps_opposing_groups_and_turns
+    assert "回升" in card["reassess"] and "偏低" in card["reassess"]
+E   AssertionError: assert ('回升' in '同条件下余力变化若重复，再核对执行和休息，不自动改计划。')
+____________ test_rest_is_not_an_actual_or_an_inferred_interval[A] _____________
+tests/integration/test_training_decision_421.py:125: in test_rest_is_not_an_actual_or_an_inferred_interval
+    assert all(k in text for k in ("第 1 组", "60 kg", "8–12 次", "8 次", "11 月 25 日"))
+E   assert False
+E    +  where False = all(<generator object test_rest_is_not_an_actual_or_an_inferred_interval.<locals>.<genexpr> at 0xffff8703f3e0>)
+____________ test_rest_is_not_an_actual_or_an_inferred_interval[B] _____________
+tests/integration/test_training_decision_421.py:125: in test_rest_is_not_an_actual_or_an_inferred_interval
+    assert all(k in text for k in ("第 1 组", "60 kg", "8–12 次", "8 次", "11 月 25 日"))
+E   assert False
+E    +  where False = all(<generator object test_rest_is_not_an_actual_or_an_inferred_interval.<locals>.<genexpr> at 0xffff85f80820>)
+____________ test_rest_is_not_an_actual_or_an_inferred_interval[C] _____________
+tests/integration/test_training_decision_421.py:125: in test_rest_is_not_an_actual_or_an_inferred_interval
+    assert all(k in text for k in ("第 1 组", "60 kg", "8–12 次", "8 次", "11 月 25 日"))
+E   assert False
+E    +  where False = all(<generator object test_rest_is_not_an_actual_or_an_inferred_interval.<locals>.<genexpr> at 0xffff85f817e0>)
+_________________ test_non_chest_dates_and_irrelevant_session __________________
+tests/integration/test_training_decision_421.py:149: in test_non_chest_dates_and_irrelevant_session
+    group = card["groups"][i]
+            ^^^^^^^^^^^^^^
+E   KeyError: 'groups'
+=========================== short test summary info ============================
+FAILED tests/integration/test_training_decision_421.py::test_positions_keep_revision_and_review_scope[base-week]
+FAILED tests/integration/test_training_decision_421.py::test_positions_keep_revision_and_review_scope[base-plain]
+FAILED tests/integration/test_training_decision_421.py::test_positions_keep_revision_and_review_scope[base-month]
+FAILED tests/integration/test_training_decision_421.py::test_positions_keep_revision_and_review_scope[base-both]
+FAILED tests/integration/test_training_decision_421.py::test_positions_keep_revision_and_review_scope[first-week]
+FAILED tests/integration/test_training_decision_421.py::test_positions_keep_revision_and_review_scope[first-plain]
+FAILED tests/integration/test_training_decision_421.py::test_positions_keep_revision_and_review_scope[first-month]
+FAILED tests/integration/test_training_decision_421.py::test_positions_keep_revision_and_review_scope[first-both]
+FAILED tests/integration/test_training_decision_421.py::test_positions_keep_revision_and_review_scope[third-week]
+FAILED tests/integration/test_training_decision_421.py::test_positions_keep_revision_and_review_scope[third-plain]
+FAILED tests/integration/test_training_decision_421.py::test_positions_keep_revision_and_review_scope[third-month]
+FAILED tests/integration/test_training_decision_421.py::test_positions_keep_revision_and_review_scope[third-both]
+FAILED tests/integration/test_training_decision_421.py::test_positions_keep_revision_and_review_scope[two-week]
+FAILED tests/integration/test_training_decision_421.py::test_positions_keep_revision_and_review_scope[two-plain]
+FAILED tests/integration/test_training_decision_421.py::test_positions_keep_revision_and_review_scope[two-month]
+FAILED tests/integration/test_training_decision_421.py::test_positions_keep_revision_and_review_scope[two-both]
+FAILED tests/integration/test_training_decision_421.py::test_positions_keep_revision_and_review_scope[gap-week]
+FAILED tests/integration/test_training_decision_421.py::test_positions_keep_revision_and_review_scope[gap-plain]
+FAILED tests/integration/test_training_decision_421.py::test_positions_keep_revision_and_review_scope[gap-month]
+FAILED tests/integration/test_training_decision_421.py::test_positions_keep_revision_and_review_scope[gap-both]
+FAILED tests/integration/test_training_decision_421.py::test_restriction_wins[third_pain-week]
+FAILED tests/integration/test_training_decision_421.py::test_restriction_wins[third_tired-week]
+FAILED tests/integration/test_training_decision_421.py::test_restriction_wins[third_pain-plain]
+FAILED tests/integration/test_training_decision_421.py::test_restriction_wins[third_tired-plain]
+FAILED tests/integration/test_training_decision_421.py::test_direct_reserve_keeps_opposing_groups_and_turns[opposed-expected1]
+FAILED tests/integration/test_training_decision_421.py::test_direct_reserve_keeps_opposing_groups_and_turns[swapped-expected2]
+FAILED tests/integration/test_training_decision_421.py::test_direct_reserve_keeps_opposing_groups_and_turns[last_two-expected3]
+FAILED tests/integration/test_training_decision_421.py::test_direct_reserve_keeps_opposing_groups_and_turns[reverse-order-expected4]
+FAILED tests/integration/test_training_decision_421.py::test_direct_reserve_keeps_opposing_groups_and_turns[dip-expected5]
+FAILED tests/integration/test_training_decision_421.py::test_direct_reserve_keeps_opposing_groups_and_turns[peak-expected6]
+FAILED tests/integration/test_training_decision_421.py::test_direct_reserve_keeps_opposing_groups_and_turns[tail-expected7]
+FAILED tests/integration/test_training_decision_421.py::test_rest_is_not_an_actual_or_an_inferred_interval[A]
+FAILED tests/integration/test_training_decision_421.py::test_rest_is_not_an_actual_or_an_inferred_interval[B]
+FAILED tests/integration/test_training_decision_421.py::test_rest_is_not_an_actual_or_an_inferred_interval[C]
+FAILED tests/integration/test_training_decision_421.py::test_non_chest_dates_and_irrelevant_session
+35 failed, 1 passed in 28.89s

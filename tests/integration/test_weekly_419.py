@@ -43,7 +43,10 @@ def test_lone_session_has_two_distinct_comparisons(tmp_path, case, delta):
         assert "1 场" in text and "无周内走势" in text
         assert "比上次各少 2 次" in text and "21 日" in text and "25 日" in text
         assert "跨周连续 2 次回落" in text and "上周 16 日" in text and "高点" in text
-        assert f"中位数较上周同期各低 {delta} 次" in text
+        assert "中位数" not in text
+        details = summary["targets"][0]["findings"]
+        assert sum(f"中位数较上周同期低 {delta} 次" in line and
+                   f"{1 if case == 'W01' else 2} 场可比，中位数 {8+delta} 次" in line for line in details) == 2
         assert "夹胸" in text and "持平" in text
         assert summary["coverage"]["distinct_main_sleep_nights"] == 1
         assert summary["brief"]["body"].count("7 小时 30 分钟") == 1
@@ -57,7 +60,7 @@ def test_recently_identical_pairs_require_different_decisions(tmp_path):
     for case in ("drop", "turn", "short", "interrupted"):
         assert "比上次各少 2 次" in reports[case]["finding"]
     assert "跨周连续 2 次回落" in reports["drop"]["finding"]
-    assert "前序完成量" in reports["drop"]["action"]
+    assert "做到上斜哑铃卧推前，已完成 1 个工作组" in reports["drop"]["action"]
     turn = reports["turn"]
     assert "回到" in turn["finding"] and "16 日" in turn["finding"] and "一次下降" in turn["finding"]
     assert "是否重复" in turn["action"] and "原水平" in turn["update"]
@@ -166,7 +169,7 @@ def test_unrecorded_prior_count_does_not_prove_that_the_count_changed():
 
     facts, actions, text, issue = _feedback_week()
     assert facts[0]["week"]["pair"] is None and facts[0]["week"]["delta"] is None
-    assert "8→10" not in text and "前序" in text and "待确认" in text and "已变" not in text
+    assert "8→10" not in text and "此前完成的工作组数" in text and "待确认" in text and "已变" not in text
     assert "改变" not in text and "第 1 组" in text
     actions[0]["plan_status"] = "selected"
     targets = [{"series_ids": ["work1"], "headline": text, "priority": issue}]

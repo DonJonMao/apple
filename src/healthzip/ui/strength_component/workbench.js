@@ -169,10 +169,15 @@
     if(unit==='level'||unit==='stack_level')return (unit==='stack_level'?'配重':'')+'第 '+value+' 档';
     return value+' '+(unit||'单位未知');
   }
+  function targetQuantity(target) {
+    const {reps_min:min,reps_max:max}=target;
+    if(min!=null&&max!=null)return `${min}${min===max?'':'–'+max} 次`;
+    if(min!=null)return `至少 ${min} 次`;
+    if(max!=null)return `至多 ${max} 次`;
+    return target.duration_s!=null?`${target.duration_s} 秒`:target.distance_m!=null?`${target.distance_m} 米`:'';
+  }
   function targetText(target={}) {
-    const min=target.reps_min??target.reps_max, max=target.reps_max;
-    const measure=min!=null?`${min}${max!=null&&max!==min?`–${max}`:''} 次`:
-      target.duration_s!=null?`${target.duration_s} 秒`:target.distance_m!=null?`${target.distance_m} 米`:'';
+    const measure=targetQuantity(target);
     const load=target.load_value!=null?loadReading(target.load_value,target.load_unit):'';
     return [load,measure].filter(Boolean).join(' × ') +
       (target.rir!=null?`${load||measure?' · ':''}RIR ${target.rir}`:'');
@@ -192,13 +197,18 @@
     return entries.map(row=>`<p>第 ${esc(row.number)} 组 · ${esc(row.label)}</p>`).join('');
   }
   function reviewOptions(action) {
-    return (action?.option_selectors||[]).flatMap(selector=>{
+    const view=reviewState(),review=view.review,check=action?.local_applicability,inst=instance(action?.instance_id);
+    if(view.status!=='ready'||review?.reading_permission!=='permitted'||!activeSession(current())||
+       review.session_uuid!==current().session_uuid||review.plan_revision!==view.plan_revision||
+       !inst||check?.candidate_permitted!==true||check.instance_id!==inst.id)return [];
+    return (action.option_selectors||[]).flatMap(selector=>{
       const {group_index:groupIndex,option_index:optionIndex,target_set_uuid:id}=selector;
       const row=rowById(id),group=action.groups?.[groupIndex],option=group?.options?.[optionIndex];
-      if(!row||group?.set_uuid!==id||!option||row.revision!==group.original_target?.revision||
-         row.started_at||row.ended_at||row.completion_state!=='draft'||row.set_type!=='work'||
-         String(row.session_exercise_id)!==String(action.instance_id))return [];
-      return [{group,groupIndex,option,optionIndex,row}];
+      if(!row||!recordable(inst,row)||selector.instance_id!==inst.id||row.session_exercise_id!==inst.id||
+         group?.set_uuid!==id||group.original_target?.set_uuid!==id||row.revision!==group.original_target.revision||
+         !option||option.basis?.target_set_uuid!==id||row.started_at||row.completion_state!=='draft'||
+         row.set_type!=='work'||roleOf(row)!=='work')return [];
+      return [{group,groupIndex,option,optionIndex,row,selector}];
     });
   }
   function historyLabel(history) {
@@ -342,8 +352,7 @@
     const planned=(action?.original_plan||rows).map(row=>({...row,target:row.target||row.planned}));
     const equipment=action?.condition?.equipment_instance_id;
     const assigned=Boolean(action?.goals?.muscle_target_ids?.length);
-    const permitted=view.status==='ready'&&view.review?.reading_permission==='permitted';
-    const available=permitted?reviewOptions(action).length:0;
+    const available=reviewOptions(action).length;
     return `${view.status==='ready'&&action?.state_reading&&view.review.today_reading?.instance_id!==inst.id?`<p class="action-check">${esc(action.state_reading)}</p>`:''}
       ${actionReading(action)}
       <div class="review-columns" data-testid="review-action-${esc(inst.id)}" data-equipment-instance-id="${esc(equipment)}">
@@ -456,9 +465,12 @@
     const note=locked?(status==='locked'?'已锁定 · 仅回看开练时的记录。':'已锁定 · 本场未生成有效的训练前建议。'):
       status==='unavailable'?'训练前回顾暂不可用，可继续记录。':
       busy&&job.phase!=='explanation'?'回顾准备中，可直接记录。':
+      status==='stale'&&view.change==='state'?'状态记录已变化，请核对当前感受后再看建议。':
+      status==='stale'&&view.change==='plan'?'本次计划已修改，原回顾已过期。':
       status==='stale'?'计划、状态或依据已更新，原回顾已过期。':
       job?.message||(status==='not_generated'?'本场尚未生成回顾，可直接记录。':'');
-    return {locked,canRefresh,note};
+    const refusal=notice?.kind==='error'&&ui.lastError?.action==='apply_session_review_option';
+    return {locked,canRefresh,note:refusal&&status==='stale'?'':note};
   }
   // A signed observation describes history. Only the current live session,
   // in service order (exercise position, then set number), can supply a form.
@@ -550,7 +562,8 @@
     const subject=later&&focusInstance(later);
     const history=subject?reviewAction(subject.id):action;
     let caption='查看最近实绩';
-    if(subject)caption='查看'+displayName(subject)+' · '+itemPosition(subject);
+    if(subject===inst&&later?.set_position)caption='查看'+itemTitle(subject)+' · 原第 '+later.set_position+' 个工作组';
+    else if(subject)caption='查看'+displayName(subject)+' · '+itemPosition(subject);
     else if(inst&&target){
       if(inst!==target.inst)caption='查看'+displayName(inst)+' · '+itemPosition(inst);
       else if(position&&(roleOf(target.row)!=='work'||roleNumber(inst,target.row)!==position))
@@ -559,8 +572,16 @@
     const other=first&&target?.row!==first.row?recordLink(first,true,limited):'';
     const create=empty?button('new-draft',esc('为'+itemTitle(empty)+'新建空白草稿'),'secondary',
       `data-id="${esc(empty.id)}" data-scope="${esc(recordScope())}" ${pending?'disabled':''}`):'';
+    // A warm-up stays first for recording. It may precede, but cannot
+    // itself receive, a choice issued for the next work set.
+    const optionRow=target&&roleOf(target.row)==='warmup'?
+      sets(target.inst).find(row=>roleOf(row)==='work'&&recordable(target.inst,row)):target?.row;
+    const optionLink=ui.view!=='advice'&&optionRow&&!stateFirst&&
+      reviewOptions(reviewAction(target.inst.id)).some(c=>c.row===optionRow)?
+      button('view-review-options',esc(itemTitle(target.inst)+setLabel(target.inst,optionRow)+' · 本组有可选进阶'),
+        'secondary',`data-id="${esc(target.inst.id)}" data-set-id="${esc(optionRow.set_uuid)}"`):'';
     return `<div class="review-links" data-testid="record-controls">
-      ${stateFirst?stateLink:''}${planLink}${recordLink(target,false,limited)}${other}${create}
+      ${stateFirst?stateLink:''}${planLink}${recordLink(target,false,limited)}${other}${create}${optionLink}
       ${recentLink(history,caption)}${stateFirst?'':stateLink}</div>`;
   }
   function focusInstance(today) {
@@ -588,13 +609,37 @@
   }
   function reviewReasons(today,live=false) {
     if(!today?.reason&&!today?.reassess)return '';
-    const order=live?recordOrder(today):'';
     const update=today.reassess?`<p data-testid="review-reassessment">${esc(today.reassess)}</p>`:'';
-    const record=live?`<p data-testid="record-order" ${order?'':'hidden'}>${esc(order)}</p>`:'';
-    return `${record}${live?update:''}
+    return `${live?update:''}
       <details class="review-reasons"><summary>为何先看这个动作</summary>
       ${today.reason?`<p>${esc(today.reason)}</p>`:''}
       ${live?'':update}</details>`;
+  }
+  function recordedRest(point) {
+    if(!Object.hasOwn(point,'rest_recorded_s'))return '';
+    const method=point.rest_recorded_method?'（'+point.rest_recorded_method+'）':'';
+    return point.rest_recorded_s==null?' · 实际休息未填':' · 实际休息 '+point.rest_recorded_s+' 秒'+method;
+  }
+  function groupEvidence(groups) {
+    if(!groups?.length)return '';
+    return `<details data-testid="review-groups"><summary>逐组核对计划与原记录</summary>
+      ${groups.map(group=>`<details class="tight" data-testid="review-group"
+        data-instance-id="${esc(group.instance_id)}" data-position="${esc(group.set_position)}"
+        data-set-id="${esc(group.set_uuid)}" data-revision="${esc(group.revision)}">
+        <summary>${esc(group.label)}</summary>
+        ${[group.plan,group.comparison,group.change,group.course,group.effort,group.previous]
+          .filter(Boolean).map(line=>`<p>${esc(line)}</p>`).join('')}
+        ${(group.points||[]).map(point=>{
+          const id=point.id||point.record_refs?.[0];
+          const row={...point,load_value:point.recorded_load,load_unit:point.recorded_unit};
+          return `<article class="recent-set" data-source-id="${esc(id)}" data-revision="${esc(point.revision)}">
+            <p>${point.occurred_at?date(point.occurred_at,true):esc(point.date)} · 原第 ${esc(point.position??group.set_position)} 个工作组</p>
+            <p>${observation(row)}${esc(recordedRest(point))}</p>
+            <p class="helper evidence-refs">场次 ${esc(point.session_id)} · 原组 ${esc(id)} · 修订 ${esc(point.revision)}</p>
+          </article>`;
+        }).join('')}
+      </details>`).join('')}
+    </details>`;
   }
   function todayReading(view) {
     const review=view.review,today=review?.today_reading,inst=focusInstance(today);
@@ -602,16 +647,28 @@
     const check=reviewAction(inst?.id)?.local_applicability;
     const limited=Boolean(check?.limitations?.length||check?.pending?.length||check?.candidate_permitted===false||today.plan_check);
     const ready=view.status==='ready';
+    const order=ready?recordOrder(today):'';
+    // With two recording routes, distinguish their recent sets before
+    // asking the user to choose. Restrictions and the actual plan stay first.
+    const {target,first}=recordChoices();
+    const compareRoutes=ready&&!limited&&first&&target&&first.row!==target.row;
+    const brief=today.brief?`<p data-testid="review-brief">${esc(today.brief)}</p>`:'';
     const action=ready&&today.action?`<p data-testid="review-action">${esc(today.action)}</p>`:'';
     return `<div class="today-reading" data-testid="today-reading" data-instance-id="${esc(inst?.id)}">
       ${limited?action:''}
+      ${ready?`<p data-testid="record-order" ${order?'':'hidden'}>${esc(order)}</p>`:''}
       <h3 data-testid="review-headline">${esc(today.headline)}</h3>
       ${limited?'':action}
-      ${today.brief?`<p data-testid="review-brief">${esc(today.brief)}</p>`:''}
-      ${today.followup?`<p data-testid="review-followup"><strong>往期跟进</strong> · ${esc(today.followup)}</p>`:''}
+      ${today.current_plan?`<p data-testid="review-current-plan">${esc(today.current_plan)}</p>`:''}
+      ${today.group_changes?`<p data-testid="review-group-changes">${esc(today.group_changes)}</p>`:''}
       ${ready&&today.body?`<p data-testid="review-body">${esc(today.body)}</p>`:''}
+      ${compareRoutes?brief:''}
       ${reviewLinks(view,inst,today.set_position)}
+      ${compareRoutes?'':brief}
+      ${today.other_evidence?`<p data-testid="review-other-evidence">${esc(today.other_evidence)}</p>`:''}
+      ${today.followup?`<p data-testid="review-followup"><strong>往期跟进</strong> · ${esc(today.followup)}</p>`:''}
       ${ready?reviewReasons(today,true):''}
+      ${groupEvidence(today.groups)}
       </div>`;
   }
   function observationSections(review) {
@@ -666,7 +723,7 @@
           <p>${esc(historical.today_reading.brief)}</p><p>${esc(historical.today_reading.followup)}</p>
           <p>原签发提示 · ${esc(historical.today_reading.action)}</p>
           ${historical.today_reading.body?`<p>原签发身体记录 · ${esc(historical.today_reading.body)}</p>`:''}
-          ${reviewReasons(historical.today_reading)}`:''}
+          ${reviewReasons(historical.today_reading)}${groupEvidence(historical.today_reading.groups)}`:''}
         ${trainingState(historical.actions)}
         ${muscleJudgmentReading(historical.muscle_judgment_reading,true)}
         ${(historical.actions||[]).map(action=>`<h3>${esc(action.exercise_name)}</h3>${planReading(action.original_plan)}
@@ -719,9 +776,9 @@
     const ordinal=roleNumber(inst,row),type=roleOf(row);
     const rowName=type==='work'?'第'+ordinal+'组':(setTypes[type]||'组')+ordinal;
     const input=(f,label,type='decimal')=>`<label><span class="field-label">${label}</span><input type="text" inputmode="${type}" autocomplete="off" data-set="${esc(row.set_uuid)}" data-field="${f}" value="${esc(val(row,f))}" aria-label="${label}${esc(rowName)}" ${context?`aria-describedby="record-context-${esc(row.set_uuid)}"`:''} placeholder="—" ${readOnly?'readonly':''}></label>`;
-    const planned=row.planned||{},pqty=planned.reps_min!=null?`${planned.reps_min}${planned.reps_max!=null&&planned.reps_max!==planned.reps_min?'–'+planned.reps_max:''} 次`:planned.duration_s!=null?`${planned.duration_s} 秒`:planned.distance_m!=null?`${planned.distance_m} 米`:'';
+    const planned=row.planned||{},pqty=targetQuantity(planned);
     const unit=val(row,'load_unit');
-    return `<div class="set-block ${completed?'completed':''}" id="set-row-${esc(row.set_uuid)}" data-testid="set-row-${esc(row.set_uuid)}" data-set-id="${esc(row.set_uuid)}">${context}<div class="set-main"><span class="set-number ${type==='warmup'?'warmup':''}" title="${setTypes[type] || '组类型未知'}">${type==='warmup'?'热':ordinal}</span>${input('load_value',loadLabel(inst))}${input(field,measureLabel(inst),field==='reps'?'numeric':'decimal')}${input('rir','RIR')}<button type="button" class="complete-button ${completed?'saved':''} ${editing?'correction':''}" data-action="${readOnly?'completed-noop':'complete-set'}" data-id="${esc(row.set_uuid)}" data-instance="${esc(inst.id)}" data-state-label="${readOnly?(completed?'已完成':'未完成草稿'):editing?'保存更正':'完成本组'}" aria-label="${readOnly?(completed?'已完成':'未完成草稿'):editing?'保存更正':'完成'}${esc(rowName)}" ${pending?.command.payload.set_id===row.set_uuid?'disabled':''}>${editing?'更正':I(completed||!detail?'check':'clock')}</button></div><div class="set-subline"><div class="row"><select data-set="${esc(row.set_uuid)}" data-field="load_unit" aria-label="重量单位${esc(rowName)}" ${readOnly?'disabled':''}><option value="">单位未知</option>${['kg','lb','level','stack_level'].map(u=>`<option value="${u}" ${unit===u?'selected':''}>${({level:'刻度',stack_level:'配重刻度'})[u]||u}</option>`).join('')}</select><span class="set-state ${d.dirty?'dirty':''}" data-draft-state="${esc(row.set_uuid)}">${d.dirty?'仅存于本机，待同步':completed?'✓ 已完成':row.completion_state==='draft'?'已存草稿':stateNames[row.completion_state]||'未知'}</span></div>${button('set-menu',I('more')+' 更多','set-menu-button',`data-id="${esc(row.set_uuid)}" aria-label="${esc(rowName)}更多"`)}</div>${(row.pain_flag===true||row.pain_flag===1)||row.quality_status==='technique_limited'?`<div class="warning-line">${(row.pain_flag===true||row.pain_flag===1)?'有不适记录 ':''}${row.quality_status==='technique_limited'?'动作技术受限':''}</div>`:''}${relationLine(row)}${pqty||planned.load_value!=null?`<div class="plan-line">本组计划：${planned.load_value!=null?esc(loadReading(planned.load_value,planned.load_unit))+' · ':''}${esc(pqty)}${planned.rir!=null?' · 目标 RIR '+esc(planned.rir):''}</div>`:''}${ui.menus[row.set_uuid]?`<div class="row-menu"><div class="set-context">${setContextOption(row,'set_type','组类型',setTypes,readOnly)}${setContextOption(row,'stop_reason','停止原因（可选）',stopReasons,readOnly)}</div>${(completed||detail)&&!editing?button('edit-completed','更正本组','secondary',`data-id="${esc(row.set_uuid)}"`):!completed?button('save-draft','保存草稿','secondary',`data-id="${esc(row.set_uuid)}" data-instance="${esc(inst.id)}"`):button('cancel-correction','取消更正','quiet',`data-id="${esc(row.set_uuid)}"`)}${button('set-details','组的详细记录 · 休息与时间','quiet',`data-id="${esc(row.set_uuid)}"`)}${!detail?button('copy-row','复制为新草稿','quiet',`data-id="${esc(row.set_uuid)}" data-instance="${esc(inst.id)}"`):''}${button('delete-set',I('trash')+' 删除','danger',`data-id="${esc(row.set_uuid)}"`)}</div>`:''}${hasError?`<div class="row-error" role="alert">${esc(ui.lastError.message)}。输入已保留。${ui.lastError.conflicted?button('review-conflict','核对最新记录','secondary full tight',`data-id="${esc(row.set_uuid)}"`):''}</div>`:''}${ui.conflictReview?.[row.set_uuid]?`<div class="conflict-panel"><strong>保存前，请核对两个版本</strong><p>最新已保存：${observation(ui.conflictReview[row.set_uuid].server)}</p><p>本地待保存：${observation({...row,...d.values})}</p><p class="helper">高级记录保留后端最新内容。确认后仅更新本地的保存版本；仍需点击完成或更正。</p>${button('rebase-draft','保留本地输入，使用当前版本','secondary full tight',`data-id="${esc(row.set_uuid)}"`)}</div>`:''}</div>`;
+    return `<div class="set-block ${completed?'completed':''}" id="set-row-${esc(row.set_uuid)}" data-testid="set-row-${esc(row.set_uuid)}" data-set-id="${esc(row.set_uuid)}">${context}<div class="set-main"><span class="set-number ${type==='warmup'?'warmup':''}" title="${setTypes[type] || '组类型未知'}">${type==='warmup'?'热':ordinal}</span>${input('load_value',loadLabel(inst))}${input(field,measureLabel(inst),field==='reps'?'numeric':'decimal')}${input('rir','RIR')}<button type="button" class="complete-button ${completed?'saved':''} ${editing?'correction':''}" data-action="${readOnly?'completed-noop':'complete-set'}" data-id="${esc(row.set_uuid)}" data-instance="${esc(inst.id)}" data-state-label="${readOnly?(completed?'已完成':'未完成草稿'):editing?'保存更正':'完成本组'}" aria-label="${readOnly?(completed?'已完成':'未完成草稿'):editing?'保存更正':'完成'}${esc(rowName)}" ${pending?.command.payload.set_id===row.set_uuid?'disabled':''}>${editing?'更正':I(completed||!detail?'check':'clock')}</button></div><div class="set-subline"><div class="row"><select data-set="${esc(row.set_uuid)}" data-field="load_unit" aria-label="重量单位${esc(rowName)}" ${readOnly?'disabled':''}><option value="">选单位</option>${['kg','lb','level','stack_level'].map(u=>`<option value="${u}" ${unit===u?'selected':''}>${({level:'刻度',stack_level:'配重刻度'})[u]||u}</option>`).join('')}</select><span class="set-state ${d.dirty?'dirty':''}" data-draft-state="${esc(row.set_uuid)}">${d.dirty?'仅存于本机，待同步':completed?'✓ 已完成':row.completion_state==='draft'?'已存草稿':stateNames[row.completion_state]||'未知'}</span></div>${button('set-menu',I('more')+' 更多','set-menu-button',`data-id="${esc(row.set_uuid)}" aria-label="${esc(rowName)}更多"`)}</div>${(row.pain_flag===true||row.pain_flag===1)||row.quality_status==='technique_limited'?`<div class="warning-line">${(row.pain_flag===true||row.pain_flag===1)?'有不适记录 ':''}${row.quality_status==='technique_limited'?'动作技术受限':''}</div>`:''}${relationLine(row)}${pqty||planned.load_value!=null?`<div class="plan-line">本组计划：${planned.load_value!=null?esc(loadReading(planned.load_value,planned.load_unit))+' · ':''}${esc(pqty)}${planned.rir!=null?' · 目标 RIR '+esc(planned.rir):''}</div>`:''}${ui.menus[row.set_uuid]?`<div class="row-menu"><div class="set-context">${setContextOption(row,'set_type','组类型',setTypes,readOnly)}${setContextOption(row,'stop_reason','停止原因（可选）',stopReasons,readOnly)}</div>${(completed||detail)&&!editing?button('edit-completed','更正本组','secondary',`data-id="${esc(row.set_uuid)}"`):!completed?button('save-draft','保存草稿','secondary',`data-id="${esc(row.set_uuid)}" data-instance="${esc(inst.id)}"`):button('cancel-correction','取消更正','quiet',`data-id="${esc(row.set_uuid)}"`)}${button('set-details','组的详细记录 · 休息与时间','quiet',`data-id="${esc(row.set_uuid)}"`)}${!detail?button('copy-row','复制为新草稿','quiet',`data-id="${esc(row.set_uuid)}" data-instance="${esc(inst.id)}"`):''}${button('delete-set',I('trash')+' 删除','danger',`data-id="${esc(row.set_uuid)}"`)}</div>`:''}${hasError?`<div class="row-error" role="alert">${esc(ui.lastError.message)}。输入已保留。${ui.lastError.conflicted?button('review-conflict','核对最新记录','secondary full tight',`data-id="${esc(row.set_uuid)}"`):''}</div>`:''}${ui.conflictReview?.[row.set_uuid]?`<div class="conflict-panel"><strong>保存前，请核对两个版本</strong><p>最新已保存：${observation(ui.conflictReview[row.set_uuid].server)}</p><p>本地待保存：${observation({...row,...d.values})}</p><p class="helper">高级记录保留后端最新内容。确认后仅更新本地的保存版本；仍需点击完成或更正。</p>${button('rebase-draft','保留本地输入，使用当前版本','secondary full tight',`data-id="${esc(row.set_uuid)}"`)}</div>`:''}</div>`;
   }
   function catalogResults(){
     const raw=snap.catalog||{};
@@ -836,7 +893,9 @@
     const observed=today?.later_observation?.instance_id===ui.historyInstance?today.later_observation:today;
     const position=String(observed?.instance_id)===String(ui.historyInstance)&&observed?.set_position||reading?.focus_position;
     const rows=[...(reading?.records||[])].reverse();
-    const records=position?[...rows.filter(p=>p.position===position),...rows.filter(p=>p.position!==position)]:rows;
+    const linked=new Set((observed?.records||[]).map(point=>point.id).filter(Boolean));
+    const rank=p=>p.position!==position?2:linked.has(p.id||p.record_refs?.[0])?0:1;
+    const records=position?rows.sort((a,b)=>rank(a)-rank(b)):rows;
     const unit={repetitions:'次',reps:'次',m:'米',s:'秒',distance:'米',duration:'秒'};
     return {top:`${back('history-back')}<div class="title"><h1>最近实绩</h1>
         <div class="caption">${esc(action?.exercise_name||'')} · 本场第 ${esc((action?.position??0)+1)} 个动作</div></div>`,
@@ -846,7 +905,7 @@
             data-revision="${esc(row.revision)}">
           <h3>${row.occurred_at?date(row.occurred_at,true):esc(row.date)} · 原第 ${esc(row.position)} 个工作组</h3>
           <p>${row.recorded_load!=null?`${esc(loadReading(row.recorded_load,row.recorded_unit))} × `:''}${esc(row.value??'未记录')} ${esc(unit[row.unit]||row.unit)}
-            ${row.rir!=null?' · RIR '+esc(row.rir):''}</p>
+            · ${effortLabel(row)}${esc(recordedRest(row))}</p>
           ${row.ambiguous?'<p>记录同时发生，无法确定先后。</p>':!row.comparison_eligible?'<p>保留原始记录，严格对照条件不足。</p>':''}
           <p class="helper">${esc(loadBasisLabels[row.load_basis]||row.load_basis||'负荷口径待核对')}
             ${row.equipment_instance_id?' · 原器械 '+esc(row.equipment_instance_id):''}</p>
@@ -881,7 +940,7 @@
   function advice() {
     const view=reviewState(),review=view.review,action=reviewAction(ui.historyInstance),inst=instance(ui.historyInstance);
     const {canRefresh,note,locked}=reviewStatus(view);
-    const options=view.status==='ready'&&review?.reading_permission==='permitted'?reviewOptions(action):[];
+    const options=reviewOptions(action).filter(({row})=>!ui.optionSet||row.set_uuid===ui.optionSet);
     const plan=action?.original_plan||(inst?sets(inst):[]);
     return {top:`${back('history-back')}<div class="title"><h1>系统可选建议</h1>
         <div class="caption">${esc(action?.exercise_name||(inst?displayName(inst):''))}
@@ -889,27 +948,40 @@
       body:`${note?`<p role="status">${esc(note)}</p>`:''}
       <section class="form-panel advice-summary">
         ${!locked?trainingState(action?[action]:[]):''}
-        ${actionReading(action)}
-        ${plan.length?`<section class="tight"><h3>${locked?'开练时计划':'本次计划'}</h3>${planReading(plan)}</section>`:''}
+        ${options.length?`<p>仅修改你确认的工作组。可保留原计划，实际完成情况另填。</p>
+          ${button('keep-plan','暂不采纳，保留原计划','secondary full tight')}`:actionReading(action)}
+        ${!options.length&&plan.length?`<section class="tight"><h3>${locked?'开练时计划':'本次计划'}</h3>${planReading(plan)}</section>`:''}
         ${!options.length&&view.status==='ready'?`<p class="tight" data-testid="no-numeric-option">当前没有获许可的数值选项。${esc(noCandidateReading(action?[action]:[]))}</p>`:''}
-        ${reviewLinks(view,inst,action?.recent_reading?.focus_position)}
+        ${!options.length?reviewLinks(view,inst,action?.recent_reading?.focus_position):''}
         ${review?.cutoff_time?`<p class="helper">记录截止 · ${date(review.cutoff_time,true)}</p>`:''}
       </section>
-      ${options.map(({row,groupIndex,option,optionIndex})=>{const basis=option.basis||{};
-        const source=basis.source_observation||{};
-        return `<div class="form-panel spaced"><h3>第 ${esc(row?.set_number??groupIndex+1)} 组 · ${esc(optionLabels[option.strategy]||'可选安排')}</h3>
-          <p>${esc(loadReading(option.load,option.load_unit))} × ${esc(option.reps)} 次 · RIR ${esc(option.rir??'未指定')}</p>
-          <details class="tight"><summary>理由与适用范围</summary>
+      ${options.map(({group,row,groupIndex,option,optionIndex,selector})=>{
+        const basis=option.basis,source=basis.source_observation||{};
+        const unit=loadBasisLabels[action.condition?.load_basis]||'负荷口径待核对';
+        const original=action.recent_reading?.records?.find(r=>r.record_refs?.includes(basis.source_set_id));
+        const sourceLabel=original?.position?'原第 '+original.position+' 个工作组':'原记录第 '+source.set_number+' 组';
+        const candidate=targetText({load_value:option.load,load_unit:option.load_unit,reps_min:option.reps,
+          reps_max:option.reps,rir:option.rir});
+        return `<section class="form-panel spaced" data-candidate-id="${esc(selector.id)}"
+            data-source-id="${esc(basis.source_set_id)}" data-source-revision="${esc(source.revision)}">
+          <h3>${esc(setLabel(inst,row,true))} · ${esc(optionLabels[option.strategy]||'可选安排')}</h3>
+          <p>原计划 · ${esc(unit)} ${esc(targetText(group.original_target.target))}</p>
+          <p><strong>可选进阶 · ${esc(unit)} ${esc(candidate)}</strong></p>
+          <p>依据 · ${date(source.ended_at||source.started_at)} ${esc(sourceLabel)} · ${observation(source)}</p>
+          <p>${option.strategy==='repetition_progression'?'沿用这组的实绩负荷，次数取计划上限。':
+            '按这台器械已登记的档位选重，次数取计划下限。'}</p>
+          <details class="tight advice-summary"><summary>原组、许可与适用范围</summary>
+            <p class="helper evidence-refs">原组 ${esc(basis.source_set_id)} · 修订 ${esc(source.revision)}</p>
             <p class="helper">${esc([basis.weight_origin,basis.repetitions_origin,basis.rir_origin].filter(Boolean).join('。'))}</p>
-            ${basis.source_set_id?`<p class="helper">参考组 · ${date(source.ended_at||source.started_at)} · ${observation(source)}</p>`:''}
             ${(basis.rules||[]).map(rule=>`<p class="helper">${esc(rule.application_logic||rule.rule_id||'')} ${esc(rule.version||'')}</p>`).join('')}
             ${(option.limitations||[]).map(limit=>`<p class="helper">${esc(limit)}</p>`).join('')}
           </details>
           ${button('apply-review-option','确认写入本组计划','secondary tight',
             `data-id="${esc(row.set_uuid)}" data-group-index="${groupIndex}" data-option-index="${optionIndex}"
               data-control="${groupIndex}-${optionIndex}"`)}
-        </div>`;
+        </section>`;
       }).join('')}
+      ${options.length?reviewLinks(view,inst,action?.recent_reading?.focus_position):''}
       ${action?.goals?`<details class="tight"><summary>本动作的目标与来源</summary>${goalReading(action.goals,review.labels)}</details>`:''}
       ${adviceRefusals(action)}
       ${archivedAdvice(inst)}
@@ -936,6 +1008,9 @@
   function nodeKey(node){
     if(node.nodeType!==1)return null;
     if(node.id)return `id:${node.id}`;
+    // Each disclosure keeps its own expanded state across iframe updates.
+    if(node.dataset.testid==='review-group')return `group:${JSON.stringify([node.dataset.instanceId,node.dataset.position])}`;
+    if(node.dataset.candidateId)return `candidate:${node.dataset.candidateId}`;
     if(node.hasAttribute('data-testid'))return `test:${node.getAttribute('data-testid')}`;
     if(node.dataset.set)return `field:${node.dataset.set}:${node.dataset.field}`;
     // Calendar dates and alternate controls for one action have their own
@@ -1117,13 +1192,25 @@
       app.querySelector('.topbar')?.scrollIntoView({block:'start'});
       return;
     }
-    if(a==='review-history'||a==='advice'||a==='advice-from-more'){ui.historyInstance=id||ui.moreInstance;returnView=activeSession(s)?'workbench':'detail';navigate(a==='review-history'?'review-history':'advice');return;}
-    if(a==='history-back'){navigate(s?(activeSession(s)?'workbench':'detail'):returnView);return;}
+    if(['review-history','advice','advice-from-more','view-review-options'].includes(a)){
+      ui.historyInstance=id||ui.moreInstance;
+      ui.optionSet=a==='view-review-options'?el.dataset.setId:null;
+      returnView=activeSession(s)?'workbench':'detail';
+      navigate(a==='review-history'?'review-history':'advice');
+      app.querySelector('.topbar')?.scrollIntoView({block:'start'});
+      return;
+    }
+    if(a==='history-back'||a==='keep-plan'){navigate(s?(activeSession(s)?'workbench':'detail'):returnView);return;}
     if(a==='copy-history'){const inst=instance(ui.historyInstance);begin('copy_history',{instance_id:inst.id,base_revision:inst.revision,source_set_id:id});return;}
     if(a==='refresh-advice'){if(s&&reviewState().plan_revision)begin('session_review',{session_id:s.id,plan_revision:reviewState().plan_revision});return;}
     if(a==='apply-review-option'){
-      const r=rowById(id),view=reviewState();
-      if(r&&view.status==='ready'&&view.review)begin('apply_session_review_option',{session_id:sid(),
+      const view=reviewState();
+      const selected=reviewOptions(reviewAction(ui.historyInstance)).find(({row,groupIndex,optionIndex})=>
+        row.set_uuid===id&&(!ui.optionSet||ui.optionSet===id)&&groupIndex===Number(el.dataset.groupIndex)&&
+        optionIndex===Number(el.dataset.optionIndex));
+      if(!selected)return;
+      const r=selected.row;
+      begin('apply_session_review_option',{session_id:sid(),
         set_id:r.set_uuid,instance_id:ui.historyInstance,review_id:view.review.review_id,plan_revision:view.plan_revision,
         base_revision:r.revision,group_index:Number(el.dataset.groupIndex),option_index:Number(el.dataset.optionIndex)},
         {nextView:'workbench'});

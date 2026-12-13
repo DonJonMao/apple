@@ -286,7 +286,8 @@ def drill(page, identity, database, output, width):
                      "X06": (405, 375), "third_target_counterexample": (68, 70)}.get(output.name)
     if expected_pair:
         open_category("body")
-        pairs = [link for link in links if link["observation_role"] == "body"]
+        pairs = ([links[i] for i in summary["brief_links"]["body"]] if "brief_links" in summary else
+                 [link for link in links if link["observation_role"] == "body"])
         pair = pairs[0]["observations"]
         verify(pair[0])
         left, right = (points[location["record_ref"]] for location in pair)
@@ -330,7 +331,8 @@ def drill(page, identity, database, output, width):
         back()
     if summary["actions"]:
         open_category("action")
-        actions = [item for item in links if item["observation_role"] == "action"]
+        actions = ([links[i] for i in summary["brief_links"]["action"]] if "brief_links" in summary else
+                   [item for item in links if item["observation_role"] == "action"])
         link = actions[0]
         receipt["action"] = verify(link["observations"][0])
         point = points[receipt["action"]["ref"]]
@@ -420,7 +422,7 @@ def exercise(browser, base, output, database, width, month, select_plan, legacy_
                 view["button_seconds"] = perf_counter() - started
                 view["generated"] = read(page, database, output, width, generated=True)
                 identity = view["generated"]["id"]
-                if view["generated"]["version"] in {"observation-reading-3", "observation-reading-4", "observation-reading-5", "observation-reading-6"}:
+                if view["generated"]["version"] in {"observation-reading-3", "observation-reading-4", "observation-reading-5", "observation-reading-6", "observation-reading-7"}:
                     page.reload()
                     expect(page.locator(f'[data-hz-report-id="{identity}"]').first).to_be_attached(timeout=30000)
                     settled(page)
@@ -444,7 +446,7 @@ def exercise(browser, base, output, database, width, month, select_plan, legacy_
         page.reload()
         expect(page.locator(f'[data-hz-report-id="{identity}"]').first).to_be_attached(timeout=90000)
         settled(page)
-        if view["history"]["version"] in {"observation-reading-3", "observation-reading-4", "observation-reading-5", "observation-reading-6"}:
+        if view["history"]["version"] in {"observation-reading-3", "observation-reading-4", "observation-reading-5", "observation-reading-6", "observation-reading-7"}:
             if width == 1440 and output.name == "M01":
                 page.locator(".st-key-desktop_navigation").get_by_text("总览", exact=True).click()
                 expect(page.locator('[data-hz-render][data-workspace=overview]')).to_have_count(1)

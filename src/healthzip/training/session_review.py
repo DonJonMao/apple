@@ -14,7 +14,7 @@ from .schema import EVENT_SESSION_SQL
 from .semantics import TrainingError, json_text, timestamp
 from .service import TrainingService
 
-VERSION = "session-pretraining-review-1.7.0"
+VERSION = "session-pretraining-review-1.8.0"
 _EVENT_ID_VERSION = "session-pretraining-review-1.0.0"
 ACTIVE = {"draft", "in_progress", "paused"}
 _KIND = "session_pretraining_review"
@@ -418,7 +418,16 @@ def review_state(repo, session_id, *, knowledge_root=".local/knowledge", context
                                      window_days=latest.get("window_days", 30))
     if _usable(latest, revision, dependencies, context_id, root, at):
         return _state("ready", revision, review=latest)
-    return _state("stale", revision, previous_review_id=prior)
+    stale = _state("stale", revision, previous_review_id=prior)
+    # Describe only observed changes. A stale review can have other causes
+    # (such as its age), so never infer a symptom from a failed eligibility check.
+    prior_authority = (latest.get("dependencies") or {}).get("authority") or {}
+    if latest.get("plan_revision") != revision:
+        stale["change"] = "plan"
+    elif ("questionnaire_versions" in prior_authority and
+          prior_authority["questionnaire_versions"] != dependencies["authority"]["questionnaire_versions"]):
+        stale["change"] = "state"
+    return stale
 
 
 def capture_request(repo, session_id, *, expected_plan_revision=None, request_id, refresh=False,

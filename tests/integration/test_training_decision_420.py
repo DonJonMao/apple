@@ -107,7 +107,7 @@ def visible(reading):
         ((6, 8), "ceiling", ("6–8 次", "上限")),
         ((10, None), "below", ("下限 10 次", "多 2 次")),
         ((None, 7), "above", ("上限 7 次", "超出上限 1 次")),
-        ((8, 8), "exact", ("计划 8 次", "相同")),
+        ((8, 8), "exact", ("今天计划 合计外重 60 kg × 8 次", "相同")),
     ],
 )
 def test_current_target_is_bound_to_the_working_set(build, bounds, relation, terms):
@@ -211,7 +211,7 @@ def test_two_independent_subjects(build, new_load):
     line = visible(today)
     assert all(
         s in line
-        for s in ("上斜", "每只 20 kg", "第 1 组", "10→8", "前序完成量", "实际休息", "回升")
+        for s in ("上斜", "每只 20 kg", "第 1 组", "10→8", "上次做到这里前，已完成 1 个工作组", "实际休息", "回升")
     ), line
     if new_load:
         assert (

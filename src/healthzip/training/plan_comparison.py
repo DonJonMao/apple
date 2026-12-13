@@ -1,6 +1,6 @@
 """Read-only links between this plan revision and already qualified observations."""
 
-from healthzip.analytics.report_observations import direct_rir_series
+from healthzip.analytics.report_observations import direct_rir_series, effort_direction
 from healthzip.science.contracts import finite
 
 
@@ -11,7 +11,9 @@ def _evidence(action, selection, track):
         selection["ambiguous"]
         or position not in selection["allowed"]
         or track["measurement_mode"] != "repetitions"
-        or track["direction"] == "insufficient"
+        or position in selection.get("changes", {})
+        # A lone valid set anchors a range, never a direction or a write.
+        or (track["direction"] == "insufficient" and len(track["points"]) != 1)
         or track["load_basis"] in (None, "", "unknown", "assistance_setting")
     ):
         return None
@@ -50,7 +52,7 @@ def _evidence(action, selection, track):
     ):
         return None
     points = track["points"][track["qualified_start"] :][-3:]
-    if len(points) < 2 or any(
+    if not points or any(
         p.get("ambiguous")
         or not p["comparison_eligible"]
         or p.get("target_change")
@@ -71,6 +73,7 @@ def _evidence(action, selection, track):
         "revision": row["revision"],
         "series_id": track["series_id"],
         "equipment_instance_id": track["equipment_instance_id"],
+        "side": condition.get("side"),
         "load_basis": track["load_basis"],
         "load_unit": unit,
         "load_value": load,
@@ -86,6 +89,8 @@ def _evidence(action, selection, track):
                     "occurred_at",
                     "value",
                     "rir",
+                    "rest_recorded_s",
+                    "rest_recorded_method",
                     "rir_interval",
                     "rir_qualifier",
                 )
@@ -135,7 +140,7 @@ def plan_comparison(evidence):
     return {**evidence, "relation": relation}
 
 
-def range_text(comparison):
+def range_text(comparison, *, plan=None):
     lo, hi = comparison["lower"], comparison["upper"]
     value = comparison["records"][-1]["value"]
     if lo is None:
@@ -147,18 +152,23 @@ def range_text(comparison):
     else:
         bounds = f" {lo:g}–{hi:g} 次"
     prefix = f"第 {comparison['set_position']} 组今天计划{bounds}，"
+    date = ""
+    if plan:
+        day = comparison["records"][-1]["date"]
+        prefix = f"第 {comparison['set_position']} 组今天计划 {plan}。"
+        date = f"（{int(day[5:7])} 月 {int(day[-2:])} 日）"
     relation = comparison["relation"]
     if relation == "below":
-        return prefix + f"下限比上次的 {value:g} 次多 {lo - value:g} 次。"
+        return prefix + f"下限比上次的 {value:g} 次多 {lo - value:g} 次{date}。"
     if relation == "above":
-        return prefix + f"上次 {value:g} 次，超出上限 {value - hi:g} 次。"
+        return prefix + f"上次 {value:g} 次，超出上限 {value - hi:g} 次{date}。"
     phrase = {
         "exact": "与计划相同",
         "floor": "恰到下限",
         "ceiling": "恰到上限",
         "inside": "在范围内",
     }
-    return prefix + f"上次 {value:g} 次{phrase[relation]}。"
+    return prefix + f"上次 {value:g} 次{phrase[relation]}{date}。"
 
 
 def changed_efforts(comparisons):
@@ -175,21 +185,18 @@ def changed_efforts(comparisons):
     return result
 
 
-def effort_text(efforts):
-    first = efforts[0]
-    values = first["values"]
-    same = [
-        e
-        for e in efforts
-        if e["values"] == values
-        and e["set_position"] == first["set_position"]
-        and e["records"][-1]["value"] == first["records"][-1]["value"]
-    ]
-    label = "、".join(e["exercise"] for e in same)
-    direction = "增加" if values[-1] > values[0] else "减少" if values[-1] < values[0] else "有波动"
-    sequence = "→".join(f"{v:g}" for v in values)
-    scope = "各项的" if len(same) > 1 else ""
-    return (
-        f"{label}第 {first['set_position']} 组次数没变，{scope}自报余力{direction}（{sequence} 次）。"
-        "一起记余力和实际休息，看变化是否重复。"
-    )
+def effort_text(efforts, *, reminder=True):
+    """Name each task, even when the other tasks move in the opposite direction."""
+    lines = []
+    for item in efforts:
+        values = item["values"]
+        reps = item["records"][-1]["value"]
+        sequence = "→".join(f"{v:g}" for v in values)
+        label = item.get("label", item["exercise"])
+        lines.append(
+            f"{label}第 {item['set_position']} 组次数没变（均为 {reps:g} 次），"
+            f"自报余力{effort_direction(values)}（{sequence} 次）。"
+        )
+    if reminder:
+        lines.append("一起记余力和实际休息，看变化是否重复。")
+    return "".join(lines)

@@ -1,0 +1,18 @@
+FF.                                                                      [100%]
+=================================== FAILURES ===================================
+_________ test_a_late_entry_never_supplies_a_new_answer[before_anchor] _________
+/home/sn_maozhifang/apple/tests/integration/test_reports_421.py:182: in test_a_late_entry_never_supplies_a_new_answer
+    assert item["historical_additions"][0]["id"] == uid
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'historical_additions'
+_______ test_a_late_entry_never_supplies_a_new_answer[before_signature] ________
+/home/sn_maozhifang/apple/tests/integration/test_reports_421.py:181: in test_a_late_entry_never_supplies_a_new_answer
+    assert item["status"] == "awaiting_observation"
+E   AssertionError: assert 'observed_rise' == 'awaiting_observation'
+E     
+E     - awaiting_observation
+E     + observed_rise
+=========================== short test summary info ============================
+FAILED tests/integration/test_reports_421.py::test_a_late_entry_never_supplies_a_new_answer[before_anchor]
+FAILED tests/integration/test_reports_421.py::test_a_late_entry_never_supplies_a_new_answer[before_signature]
+2 failed, 1 passed, 8 deselected in 6.06s

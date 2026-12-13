@@ -1,0 +1,19 @@
+...................F.................................................... [ 36%]
+..............................................F......................... [ 73%]
+....................................................                     [100%]
+=================================== FAILURES ===================================
+_________________ test_one_condition_at_a_time[one-required7] __________________
+/home/sn_maozhifang/apple/tests/integration/test_pretraining_reading_419.py:104: in test_one_condition_at_a_time
+    assert all(word in text for word in required), text
+E   AssertionError: 杠铃平板卧推｜有一次实绩，尚不能判断趋势 近 30 天，杠铃平板卧推 合计外重 60 kg，第 1 组 8 次，可比训练日不足，第 2 组 7 次，可比训练日不足，第 3 组 6 次，可比训练日不足。 杠铃平板卧推，热身正常且状态未变时，第 2 组今天计划 8–12 次，下限比上次的 7 次多 1 次。先确认是否有意进阶，按实际完成情况记录。  
+E   assert False
+E    +  where False = all(<generator object test_one_condition_at_a_time.<locals>.<genexpr> at 0xffff99f1c200>)
+___________ test_invalid_secondary_task_does_not_leak_a_retest[both] ___________
+/home/sn_maozhifang/apple/tests/integration/test_training_decision_420.py:242: in test_invalid_secondary_task_does_not_leak_a_retest
+    assert {"both": "22 kg", "omitted": "不加练", "pain": "不适"}[variant] in visible(today)
+E   AssertionError: assert '22 kg' in '胸大肌｜动作分化，杠铃平板卧推提高，上斜哑铃卧推回落，绳索夹胸持平杠铃平板卧推，第 1 组改为合计外重 65 kg，按新负荷另记。先核对安排，热身正常且状态未变时，如实记录。杠铃平板卧推 合计外重 60 kg，第 1 个工作组 9→10→11 次。上斜哑铃卧推 每只 20 kg，第 1 个工作组 12→10→8 次。绳索夹胸 第 4 档，第 1 组 10→10→10 次，待观察。只用当前条件下的实绩继续比较，另记实际调整。'
+E    +  where '胸大肌｜动作分化，杠铃平板卧推提高，上斜哑铃卧推回落，绳索夹胸持平杠铃平板卧推，第 1 组改为合计外重 65 kg，按新负荷另记。先核对安排，热身正常且状态未变时，如实记录。杠铃平板卧推 合计外重 60 kg，第 1 个工作组 9→10→11 次。上斜哑铃卧推 每只 20 kg，第 1 个工作组 12→10→8 次。绳索夹胸 第 4 档，第 1 组 10→10→10 次，待观察。只用当前条件下的实绩继续比较，另记实际调整。' = visible({'version': 'pretraining-reading-4', 'headline': '胸大肌｜动作分化，杠铃平板卧推提高，上斜哑铃卧推回落，绳索夹胸持平', 'brief': '', 'followup': '杠铃平板卧推 合计外重 60 kg，第 1 个工作组 9→10→11 次。上斜哑铃卧推 每只 20 kg，第 1 个工作组 12→10→8 次。绳索夹胸 第 4 档，第 1 组 10→10→10 次，待观察。', ...})
+=========================== short test summary info ============================
+FAILED tests/integration/test_pretraining_reading_419.py::test_one_condition_at_a_time[one-required7]
+FAILED tests/integration/test_training_decision_420.py::test_invalid_secondary_task_does_not_leak_a_retest[both]
+2 failed, 194 passed in 152.56s (0:02:32)

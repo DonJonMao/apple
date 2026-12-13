@@ -329,14 +329,30 @@ def _update_action(action, previous, fact, known, case, index):
                    key=lambda p: instant(p["occurred_at"]))
     later = [p for p in peers if origin and instant(p["occurred_at"]) > instant(origin)]
     new = [p for p in later if p["id"] not in known]
-    if prior.get("issued_at"):
-        issued = instant(prior["issued_at"])
+    # Keep the cutoff and the actual signature separate. A refreshed closed
+    # month still folds late entries into that month's history, but a later
+    # period must not count a workout before publication as a retest.
+    scope = case["scope"]
+    issued = instant(prior["issued_at"]) if prior.get("issued_at") else None
+    if (scope["kind"] != "pretraining" and index.get("observed_end")
+            and instant(index["observed_end"]) < instant(_observed_end(scope))):
+        issued = instant(prior["cutoff_time"])
+        publication = index.get("report_created_at")
+        if publication and issued < instant(publication) <= instant(scope["cutoff_time"]):
+            issued = instant(publication)
+            prior["issued_at"] = publication
+    if issued:
         # A newly visible old workout belongs in history, never among retests.
         # In a pretraining → next-session chain the first work set may begin
         # after its own session was opened, so use its actual occurrence.
         starts = case.get("_training_starts", {}) if index.get("report_created_at") else {}
         additions = [p for p in new if instant(p["occurred_at"]) <= issued or
                      ((start := starts.get(str(p["session_id"]))) and instant(start) <= issued)]
+        if not new and scope["kind"] == "week":
+            # An older, newly visible set cannot replace the signed anchor.
+            additions = [p for p in points if p["id"] not in known and p.get("available_at")
+                         and instant(p["available_at"]) > instant(prior["cutoff_time"])
+                         and instant(p["occurred_at"]) <= issued]
         if additions:
             action["historical_additions"] = [_point_ref(p) for p in additions]
             new = [p for p in new if p not in additions]
@@ -367,6 +383,25 @@ def _update_action(action, previous, fact, known, case, index):
     action["baseline"] = action.get("baseline_revision_change", {}).get("current", baseline)
     if not new:
         action["status"] = "awaiting_observation"
+        # The preceding report may already contain a newer set that did
+        # not replace its baseline. Show it as a receipt, not a new retest.
+        if (scope["kind"] == "pretraining" and later and not action.get("historical_additions")
+                and not action.get("baseline_revision_change") and eligibility == "eligible"):
+            latest = later[-1]
+            recorded = known.get(latest["id"])
+            if (recorded and _same_fields(anchor, latest, _IDENTITY)
+                    and _same_fields(recorded, latest, (*_IDENTITY, *_EXECUTION, "revision", "value",
+                                                           "session_id", "session_exercise_id", "occurred_at"))
+                    and _record_status(latest, ambiguous) == "eligible"
+                    and _record_status(recorded, {}) == "eligible"):
+                fields = [key for key in _EXECUTION if anchor.get(key) != latest.get(key)]
+                if fields:
+                    prior["separate_actual"] = _point_ref(latest)
+                    prior["execution_differences"] = fields
+        if (case["scope"]["kind"] == "week" and eligibility == "eligible"
+                and not action.get("baseline_revision_change") and not prior.get("retired_baseline")):
+            if before := _previous_record(anchor, peers, ambiguous, earlier):
+                prior["preceding_record"] = before
         return
     # Never erase an interrupted sequence by filtering out a backfill.
     if action.get("historical_additions"):
@@ -419,14 +454,20 @@ def _update_action(action, previous, fact, known, case, index):
         higher = _prior_higher_record(earlier, points, last)
         if higher:
             result["prior_higher_record"] = higher
-    # Limit any interpretation of a reversal to a currently valid predecessor.
+    if before := _previous_record(anchor, peers, ambiguous, earlier):
+        result["preceding_record"] = before
+
+
+def _previous_record(anchor, peers, ambiguous, earlier):
+    """A reversal needs the unchanged, eligible group immediately before the anchor."""
     prior_points = [p for p in peers if instant(p["occurred_at"]) < instant(anchor["occurred_at"])]
     if prior_points:
         before = prior_points[-1]
         if (_record_status(before, ambiguous) == "eligible"
                 and _same_fields(anchor, before, (*_IDENTITY, *_EXECUTION))
                 and any((p["id"], p["revision"]) == (before["id"], before["revision"]) for p in earlier)):
-            result["preceding_record"] = _point_ref(before)
+            return _point_ref(before)
+    return None
 
 
 def execution_change(action):
@@ -485,6 +526,8 @@ def followup_reading(action):
     points = followup["points"]
     values = [followup["before"], *(p["value"] for p in points)]
     if followup["late_arrivals"]:
+        if set(followup["record_ids"]) == set(followup["late_arrivals"]):
+            return prefix + "旧训练补录只更新历史，不是签发后的新训练。"
         prefix += "含事后补录，按实际训练时间核对。"
     if followup.get("intervening_actuals"):
         return (prefix + f"上次同条件 {followup['from_date']} 记录 {values[0]:g} {unit}，"

@@ -16,6 +16,10 @@ def resolve_review_option(svc, payload, *, current_session_id, context_id):
     if (view.get("status") != "ready" or review.get("review_id") != payload.get("review_id")
             or review.get("context_id") != context_id or review["session_uuid"] != session["session_uuid"]
             or view["plan_revision"] != payload.get("plan_revision")):
+        if view.get("change") == "plan":
+            raise TrainingError("本次计划已修改，未采纳原选项。请确认回顾已更新后再选择")
+        if view.get("change") == "state":
+            raise TrainingError("状态记录已变化，未采纳原选项。请先核对不适和疲劳情况")
         raise TrainingError("训练已开始或回顾已更新，请重新核对状态和本次计划")
     if review_reading_status(review) != "permitted":
         raise TrainingError("原安排的资料权限已变化，请重新核对")

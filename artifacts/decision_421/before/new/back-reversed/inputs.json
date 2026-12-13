@@ -1,0 +1,168 @@
+{
+  "history": [
+    {
+      "day": "2026-11-16",
+      "sleep": 450,
+      "sets": {
+        "psa.ex.lat_pulldown": [
+          {
+            "reps": 8,
+            "rir": 2
+          }
+        ],
+        "psa.ex.seated_cable_row": [
+          {
+            "reps": 8,
+            "rir": 2
+          }
+        ]
+      }
+    },
+    {
+      "day": "2026-11-21",
+      "sleep": 450,
+      "sets": {
+        "psa.ex.lat_pulldown": [
+          {
+            "reps": 9,
+            "rir": 2
+          }
+        ],
+        "psa.ex.seated_cable_row": [
+          {
+            "reps": 8,
+            "rir": 2
+          }
+        ]
+      }
+    },
+    {
+      "day": "2026-11-25",
+      "sleep": 450,
+      "sets": {
+        "psa.ex.lat_pulldown": [
+          {
+            "reps": 11,
+            "rir": 2
+          }
+        ],
+        "psa.ex.seated_cable_row": [
+          {
+            "reps": 8,
+            "rir": 2
+          }
+        ]
+      }
+    }
+  ],
+  "history_rest": "180s",
+  "plan": [
+    {
+      "exercise_id": "psa.ex.lat_pulldown",
+      "condition": {
+        "equipment_instance_id": "synthetic-judgment-pulldown",
+        "equipment_type": "cable",
+        "load_basis": "machine_setting",
+        "load_basis_confirmed": true,
+        "settings_confirmed": true,
+        "side": "both",
+        "repetition_semantics": "simultaneous",
+        "rom_protocol": "full",
+        "settings": {
+          "bench_angle": 0,
+          "grip": "neutral"
+        },
+        "reference_protocol": {
+          "protocol_id": "standard",
+          "version": "1",
+          "reference_policy_id": "first_work_set",
+          "effort_protocol": "self_reported_RIR",
+          "tempo": "controlled",
+          "rest_protocol": "180s"
+        }
+      },
+      "targets": {
+        "muscle_target_ids": [
+          "muscle.latissimus_dorsi"
+        ],
+        "outcome_selections": [
+          {
+            "domain_id": "local_muscular_endurance",
+            "revision": "1",
+            "target_source": "user_explicit",
+            "effective_from": "2026-10-01T00:00:00+08:00",
+            "priority": 1
+          }
+        ],
+        "sets": [
+          {
+            "load_value": 5,
+            "load_unit": "level",
+            "load_basis": "machine_setting",
+            "reps_min": 8,
+            "reps_max": 12
+          }
+        ]
+      }
+    },
+    {
+      "exercise_id": "psa.ex.seated_cable_row",
+      "condition": {
+        "equipment_instance_id": "synthetic-judgment-row",
+        "equipment_type": "cable",
+        "load_basis": "machine_setting",
+        "load_basis_confirmed": true,
+        "settings_confirmed": true,
+        "side": "both",
+        "repetition_semantics": "simultaneous",
+        "rom_protocol": "full",
+        "settings": {
+          "bench_angle": 0,
+          "grip": "neutral"
+        },
+        "reference_protocol": {
+          "protocol_id": "standard",
+          "version": "1",
+          "reference_policy_id": "first_work_set",
+          "effort_protocol": "self_reported_RIR",
+          "tempo": "controlled",
+          "rest_protocol": "180s"
+        }
+      },
+      "targets": {
+        "muscle_target_ids": [
+          "muscle.latissimus_dorsi"
+        ],
+        "outcome_selections": [
+          {
+            "domain_id": "local_muscular_endurance",
+            "revision": "1",
+            "target_source": "user_explicit",
+            "effective_from": "2026-10-01T00:00:00+08:00"
+          }
+        ],
+        "sets": [
+          {
+            "load_value": 4,
+            "load_unit": "level",
+            "load_basis": "machine_setting",
+            "reps_min": 8,
+            "reps_max": 12
+          }
+        ]
+      }
+    }
+  ],
+  "target": "muscle.latissimus_dorsi",
+  "state": {
+    "fatigue": 0,
+    "pain": "denied",
+    "muscle": "back"
+  },
+  "publications": [
+    "week"
+  ],
+  "sleep": null,
+  "unrelated": false,
+  "start": "2026-12-05T17:00:00+08:00"
+}

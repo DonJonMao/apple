@@ -1,0 +1,11 @@
++ node --version
+v20.19.5
++ python --version
+Python 3.11.7
++ ruff --version
+ruff 0.17.4
++ node --check src/healthzip/ui/strength_component/workbench.js
++ python -m compileall -q src tests tools app.py
++ git diff --check -- src tests tools app.py
++ echo OK
+OK

@@ -39,3 +39,12 @@ test('session, exercise and set controls remain tied to real entity and field id
   assert.notEqual(nodeKey(element({set: 'row-a', field: 'rir'})), nodeKey(element({set: 'row-b', field: 'rir'})));
   assert.equal(nodeKey({nodeType: 3}), null);
 });
+
+test('group disclosures survive refresh without borrowing another position or action', () => {
+  const key=(instanceId,position,extra={})=>nodeKey(element(
+    {testid:'review-group',instanceId,position},{'data-testid':'review-group',...extra}));
+  const groups=[key('rack-a','1'),key('rack-a','2'),key('rack-b','1')];
+  assert.equal(new Set(groups).size,3);
+  assert.equal(key('rack-a','1',{open:''}),groups[0]);
+  assert.notEqual(nodeKey(element({candidateId:'a'})),nodeKey(element({candidateId:'b'})));
+});

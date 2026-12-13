@@ -373,3 +373,73 @@ test('a changed plan retains a read-only link to the later observation and keeps
   assert.doesNotMatch(h.html(),/data-testid="review-action"|>核对本场安排<|>查看上斜 · 计划第 2 项/);
   assert.equal(h.commands().length,0);
 });
+
+test('issued group details preserve original ordinals, recorded zero and missing rest without writing', () => {
+  const h = planned([['a','划船',[['a1'],['a2']]],['b','划船',[['b1']]]], 'a', 2);
+  const reading = h.snapshot.session_review.review.today_reading;
+  Object.assign(reading, {
+    current_plan:'今天划船第 1 组目标 8–10 次', group_changes:'第 2 组已换档', other_evidence:'另一台仍按旧档记录',
+    groups:[{label:'划船 · 计划第 1 项第 2 组', instance_id:'a', set_position:2,
+      plan:'本次约定休息 180 秒', points:[
+        {id:'old2',position:2,revision:5,date:'2026-11-07',recorded_load:4,recorded_unit:'level',reps:8,rir:0,rest_recorded_s:null},
+        {id:'later2',position:2,revision:1,date:'2026-11-10',recorded_load:4,recorded_unit:'level',reps:8,
+          rir:2, rest_recorded_s:0, rest_recorded_method:'手填'},
+      ]},
+      {label:'划船 · 计划第 2 项第 1 组', instance_id:'b', set_position:1,
+        points:[{id:'other',revision:4,position:1,rest_recorded_s:150,rir:3,reps:10}]},
+    ],
+  });
+  h.input('reps','9','b1');
+  h.render();
+  const detail = h.html();
+  for (const value of [reading.current_plan,reading.group_changes,reading.other_evidence]) assert.ok(detail.includes(value));
+  assert.match(detail, /<details data-testid="review-groups"><summary>逐组核对计划与原记录/);
+  assert.match(detail, /data-instance-id="a" data-position="2"[\s\S]*?data-source-id="old2" data-revision="5"/);
+  assert.match(detail, /第 4 档 × 8 次 · RIR 0 · 实际休息未填/);
+  assert.match(detail, /第 4 档 × 8 次 · RIR 2 · 实际休息 0 秒（手填）/);
+  assert.match(detail, /data-instance-id="b" data-position="1"[\s\S]*?data-source-id="other" data-revision="4"/);
+  assert.match(detail, /10 次 · RIR 3 · 实际休息 150 秒/);
+  assert.doesNotMatch(detail, /实际休息 180 秒/);
+  recordEntry(h,'b','b1',/第 2 项/);
+  assert.deepEqual(h.state().drafts['session-1:b1'].values,{reps:'9'});
+  assert.equal(h.commands().length,0);
+});
+
+test('a reached upper bound cannot produce a progression action without a live selector', () => {
+  const h = planned([['bench','卧推',[['first']]]],'bench');
+  const view = h.snapshot.session_review;
+  Object.assign(view.review,{reading_permission:'permitted',plan_revision:view.plan_revision,session_uuid:'session-1'});
+  view.review.today_reading.current_plan = '上次 12 次，达到上限';
+  const action = view.review.actions[0];
+  action.local_applicability = {instance_id:'bench',candidate_permitted:true};
+  action.option_selectors = [];
+  h.input('rir','0','first');
+  h.render();
+  assert.doesNotMatch(h.html(),/本组有可选进阶/);
+  h.click('advice','bench');
+  assert.match(h.html(),/当前没有获许可的数值选项/);
+  h.click('apply-review-option','first',{groupIndex:'0',optionIndex:'1'});
+  h.click('history-back');
+  assert.deepEqual(h.state().drafts['session-1:first'].values,{rir:'0'});
+  assert.equal(h.commands().length,0);
+});
+
+test('later observation on the same exercise opens the linked original work set before any other position', () => {
+  const h=planned([['bench','卧推',[['first'],['next'],['last']]]],'bench',3);
+  const review=h.snapshot.session_review.review;
+  Object.assign(review.today_reading,{plan_check:true,later_observation:{
+    instance_id:'bench',set_position:2,records:[{id:'original2'}]}});
+  review.actions[0].recent_reading.records=[
+    {position:2,record_refs:['original2'],revision:3,value:8,unit:'次',rir:0,rest_recorded_s:100},
+    {position:2,record_refs:['unknown2'],revision:1,value:10,unit:'次'},
+    {position:3,record_refs:['original3'],revision:1,value:12,unit:'次'},
+  ];
+  h.render();
+  assert.match(h.html(),/查看卧推 · 原第 2 个工作组/);
+  h.click('recent-sets','bench');
+  assert.equal(h.html().match(/data-source-id="([^"]+)"/)[1],'original2');
+  assert.match(h.html(),/RIR 0 · 实际休息 100 秒/);
+  h.click('history-back');
+  recordEntry(h,'bench','first',/卧推第 1 组/);
+  assert.equal(h.commands().length,0);
+});

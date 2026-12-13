@@ -280,6 +280,34 @@ def _brief_links(evidence, references):
     return links
 
 
+def _monthly_links(evidence, claims, facts, shared, focus):
+    """Keep the month graph complete while linking the decision only to the tasks it describes."""
+    roles = {claim["role"]: set(claim["series_ids"]) for claim in claims if claim["role"] != "finding"}
+    links = {"finding": [], "body": [], "action": []}
+    for i, entry in enumerate(evidence):
+        sid, role = entry["series_id"], entry["role"]
+        if role != "finding" and sid not in roles.get(role, ()):
+            continue
+        if role == "body":
+            if focus == "overall":
+                if entry["metric"] != shared["metric"] or entry["body_refs"] != shared["body_refs"]:
+                    continue
+            else:
+                fact = facts[sid]
+                trail = {p["to_ref"] for p in fact["in_period"]["tail"]}
+                sleep = fact["body"]["sleep"]
+                items = [sleep, *fact["body"]["physiology"]]
+                selected = next((p for p in items if p.get("metric", "main_sleep_minutes") == entry["metric"]), None)
+                if not selected or entry["metric"] not in {"main_sleep_minutes", "resting_heart_rate_bpm"}:
+                    continue
+                if entry["refs"][-1] not in trail and not any(
+                        p["outcome_after"] > p["outcome_before"] and p["to_ref"] == entry["refs"][-1]
+                        for p in selected["counterexamples"]):
+                    continue
+        links[role].append(i)
+    return links
+
+
 def _record(p, display):
     return {**{k: p.get(k) for k in (
         "id", "revision", "date", "occurred_at", "local_time", "session_id", "session_exercise_id",
@@ -307,6 +335,35 @@ def _history_evidence(groups, records, evidence):
                 evidence.append({"role": "finding", "target_id": group["target_id"], "series_id": sid,
                                  "text": f"历史实绩 · {fact['exercise']}第 {fact['set_position']} 个工作组。",
                                  "refs": refs})
+
+
+def _question_evidence(actions, inventory, records, evidence, primary_refs):
+    """A prior group may have no current variant, or its only result may be under a new load."""
+    findings = {(e["target_id"], e["series_id"]): e for e in evidence if e["role"] == "finding"}
+    for action in actions:
+        previous = action.get("prior_observation")
+        if not previous:
+            continue
+        pair = action.get("followup") or {}
+        points = [previous["baseline"], previous.get("preceding_record"), pair.get("preceding_record"), pair.get("prior_higher_record"),
+                  *pair.get("points", ()), *action.get("new_actuals", ()), *action.get("historical_additions", ())]
+        refs = {p["id"] for p in points if p and p["id"] in inventory}
+        if not refs:
+            continue
+        primary_refs.update(refs)
+        for ref in refs:
+            if ref not in records:
+                point = inventory[ref]
+                records[ref] = _record(point, point["exercise"])
+        key = action["target_id"], action["series_id"]
+        finding = findings.get(key)
+        if finding is None:
+            finding = {"target_id": key[0], "series_id": key[1], "role": "finding",
+                       "text": observation_action_reading(action), "refs": []}
+            evidence.append(finding)
+            findings[key] = finding
+        finding["refs"] = sorted(refs.union(finding["refs"]),
+                                 key=lambda ref: (instant(records[ref]["occurred_at"]), ref), reverse=True)
 
 
 def _scoped_tracks(groups):
@@ -391,14 +448,19 @@ def build_observation_summary(cases, window, *, body_series=(), period="month", 
         if weekly:
             planned = {a["series_id"] for a in case.get("observation_actions", ())
                        if a["plan_status"] in {"selected", "conditions_changed"}}
+            questions = {a["series_id"]: a for a in case.get("observation_actions", ()) if a.get("prior_observation")}
             for f in current:
                 f["planned"] = f["series_id"] in planned
+                prior = questions.get(f["series_id"])
+                if prior and (prior.get("historical_additions") or prior["status"] in {
+                        "observed_under_changed_conditions", "descriptive_difference"}):
+                    f["descriptive_only"] = True
             bind_level_readings(current, inventory)
             current.sort(key=priority)
         label_tracks(current)
         tid = case["target_id"]
         if current:
-            conclusion, issue = target_week(current, inventory, claims=claims) if weekly else target_reading(current)
+            conclusion, issue = target_week(current, inventory, claims=claims) if weekly else target_reading(current, claims=claims)
             points = [p for f in current for p in current_points(f)]
             limitation = "以上是动作实绩。缺少可靠的局部测量，不能据此判断肌肉增长、流失或局部恢复。"
             if any(p.get("rest_seconds") is None for p in points):
@@ -503,12 +565,12 @@ def build_observation_summary(cases, window, *, body_series=(), period="month", 
             if not references["finding"]:
                 references["finding"] = [item["series_id"] for item in evidence]
     else:
-        focus, brief = brief_reading(targets, actions, overall, all_facts, training)
+        focus, brief = brief_reading(targets, actions, overall, all_facts, training, claims=claims)
         if targets:
             header = targets[0]["headline"]
-            if focus == "followup":
-                header += " · 跨期核对"
             brief["finding"] = header + "。" + brief["finding"].removeprefix(targets[0]["label"] + "相关动作 · ")
+    if weekly:
+        _question_evidence(actions, inventory, records, evidence, primary_refs)
     action_ids = [a["series_id"] for a in actions if a["series_id"] in all_facts]
     first = action_ids[0] if action_ids else None
     preferred_metric = (shared.get("metric") if focus == "overall" else
@@ -553,14 +615,20 @@ def build_observation_summary(cases, window, *, body_series=(), period="month", 
     extra = {}
     ordered = sorted(records.values(), key=lambda p: (
         instant(p["occurred_at"]), p["exercise_position"] or 0, p["set_position"] or 0))
-    if weekly:
-        links = _brief_links(evidence, references)
+    if weekly or targets:
+        if weekly:
+            links = _brief_links(evidence, references)
+        else:
+            links = _monthly_links(evidence, claims, all_facts, shared, focus)
         bound_claims = []
-        for claim in references.get("claims", ()):
+        for claim in claims:
             role = claim["role"]
             matches = [i for i in links[role] if evidence[i]["series_id"] in claim["series_ids"]
                        and (not claim.get("metric") or evidence[i].get("metric") == claim["metric"])]
-            bound_claims.append({**claim, "evidence": matches})
+            if weekly or (matches and claim["text"] in brief[role]):
+                bound_claims.append({**claim, "evidence": matches})
+        extra.update(brief_links=links, brief_claims=bound_claims)
+    if weekly:
         pair_dates = {instant(sleep["ended_at"]).astimezone(ZoneInfo(window["timezone"])).date()
                       for i in links["body"] if evidence[i]["metric"] == "main_sleep_minutes"
                       for ref in evidence[i]["refs"] for sleep in records[ref].get("sleep") or ()
@@ -573,12 +641,11 @@ def build_observation_summary(cases, window, *, body_series=(), period="month", 
             item["series_id"] = sources.get(item["series_id"], item["series_id"])
         for item in [*targets, *bound_claims]:
             item["series_ids"] = [sources.get(sid, sid) for sid in item["series_ids"]]
-        extra = {"period_label": week_label(window, sessions, last_date), "brief_links": links,
-                 "brief_claims": bound_claims, "comparison_sleep_nights": len(pair_dates)}
+        extra.update(period_label=week_label(window, sessions, last_date), comparison_sleep_nights=len(pair_dates))
     if weekly or ordinary:
         extra["action_groups"] = [t for t in targets if t["target_id"] is None]
         targets = [t for t in targets if t["target_id"] is not None]
-    return {"version": "observation-reading-6", "period": period, "window": window, "targets": targets,
+    return {"version": "observation-reading-7", "period": period, "window": window, "targets": targets,
             **extra, "brief": brief, "review_focus": focus, "evidence": evidence,
             "body": body, "actions": actions, "records": ordered,
             "overall_review": overall,
@@ -603,7 +670,7 @@ def observation_action_reading(action):
         if baseline.get("comparison_eligible") is False:
             text += "这条记录不用于判断升降，先核对动作质量与条件。"
         if action["order_changed"]:
-            text += "先核对实际顺序和前序负担。"
+            text += "先核对实际顺序和此前做过哪些组。"
     status = action.get("plan_status")
     plan = action.get("plan")
     if plan:
@@ -732,7 +799,14 @@ def observation_summary_lines(summary):
             lines.append(f"首屏对照共用 {paired} 个不同主睡眠夜，多个动作同晚只计一次。")
     lines.extend((summary.get("overall_review") or {}).get("reading", ()))
     if summary["actions"]:
-        lines.extend("- " + observation_action_reading(a) for a in summary["actions"])
+        for action in summary["actions"]:
+            if (not weekly and action.get("prior_observation") and action["status"] == "awaiting_observation"
+                    and action.get("plan_status") == "not_selected" and not action.get("baseline_revision_change")
+                    and not action.get("historical_additions")):
+                # The shared pending sentence is already in the opening. The
+                # individual signed anchors remain in the source appendix.
+                continue
+            lines.append("- " + observation_action_reading(action))
         lines.append("历史高点和自报余力不自动成为计划目标。未安排的动作不额外加练。")
     if summary["targets"]:
         lines += ["", "## 任务表现与训练负担", "",
@@ -740,7 +814,7 @@ def observation_summary_lines(summary):
                   "工作组数不等于局部有效组数，也不能单独说明耐受情况。"]
     for target in groups:
         lines += ["", "### " + (target["label"] if weekly else target.get("headline", target["label"])), ""]
-        if not brief["finding"].endswith(target["conclusion"]):
+        if target["conclusion"] not in brief["finding"]:
             lines.append(target["conclusion"])
         lines += [*("- " + line for line in target["findings"]), target["limitation"]]
     if summary["body"]:

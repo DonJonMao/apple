@@ -108,6 +108,9 @@ def _phase2_series(service, history, events, instances, start, cutoff, timezone_
                 points.append({**point, "comparison_eligible": not reasons,
                     "session_exercise_id": raw.get("session_exercise_id"), "available_at": raw.get("available_at"),
                     "set_number": raw.get("set_number"),
+                    "rest_recorded_s": raw.get("rest_recorded_s"),
+                    "rest_recorded_method": raw.get("rest_recorded_method"),
+                    "set_started_at": raw.get("started_at"),
                     "source_event_id": raw.get("source_training_event_id"),
                     "local_time": instant(point["occurred_at"]).astimezone(ZoneInfo(timezone_name)).strftime("%H:%M"),
                     "comparison_limitations": list(dict.fromkeys(reasons)),
@@ -153,6 +156,7 @@ def _trajectory_tracks(series):
         "date", "occurred_at", "value", "reps", "duration_s", "distance_m", "recorded_load", "recorded_unit",
         "rir", "rir_interval", "rir_qualifier", "rpe", "rpe_scale", "exercise_position", "prior_completed_work_sets", "record_refs", "session_id",
         "session_exercise_id", "set_number", "source_record_id", "source_event_id", "available_at", "revision",
+        "rest_recorded_s", "rest_recorded_method", "set_started_at",
         "quality_status", "pain_flag", "comparison_eligible", "comparison_limitations", "local_time", "target_change",
     )
     # Bind actual neighbors across conditions before projecting each series.

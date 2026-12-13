@@ -32,7 +32,7 @@ def _fact(repo, report, exercise=BENCH):
 
 
 @pytest.mark.parametrize("case,expected", [
-    ("W03", "较上周同期高"), ("W04", "分化"), ("W05", "移到绳索夹胸之后"), ("W06", "背阔肌"),
+    ("W03", "比上次各少 2 次"), ("W04", "分化"), ("W05", "移到绳索夹胸之后"), ("W06", "背阔肌"),
     ("W07", "历史"), ("W08", "历史"), ("W09", "尚无工作组实绩"), ("W10", "先作起点"),
     ("W11", "68→70 bpm"), ("W12", "先记一项"), ("flat", "60→60 bpm"), ("body", "睡眠"),
     ("load", "65 kg→合计外重60 kg")])
@@ -42,6 +42,9 @@ def test_public_weekly_writer(tmp_path, case, expected):
         s = _full(repo, r)
         brief = s["brief"]
         assert expected in "".join(brief.values())
+        if case == "W03":
+            assert "中位数" not in brief["finding"]
+            assert sum("较上周同期高 1 次" in line for line in s["targets"][0]["findings"]) == 2
         assert all(line in r["markdown"] for line in brief.values())
         assert not any(word in str(brief) for word in ("本月", "月初", "返回月报"))
         if case in ("W07", "W08", "W09", "body"):
