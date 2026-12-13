@@ -17,6 +17,12 @@ def _settings(app):
 
 
 def _report_id(app):
+    # The interactive signed reader uses st.html. Previews carry a separate
+    # marker and cannot satisfy this check for a completed report.
+    for item in app.get("html"):
+        if match := re.search(r'data-hz-report-id="([^"]+)"', item.proto.body):
+            assert "data-hz-view=" in item.proto.body
+            return match[1]
     return next((match[1] for item in app.markdown
                  if (match := re.search(r'data-hz-report-id="([^\"]+)"', item.value))), None)
 

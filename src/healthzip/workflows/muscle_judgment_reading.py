@@ -144,6 +144,9 @@ def headline(entry):
         return f"{target} · 本次研判未完成。{unavailable_message(entry)}。"
     if entry.get("details_ref") and entry.get("signed_headline") and "descriptive_facts" not in entry:
         return entry["signed_headline"]
+    if entry.get("weekly_action_label") and entry.get("judgment_scope") == "single_action":
+        return (f"{target} · 仅看{entry['weekly_action_label']}，{DIRECTION[entry['direction']]}"
+                f"（{CONFIDENCE[entry['confidence']]}）")
     inventory = entry.get("scope_inventory")
     if inventory and entry.get("scope", {}).get("kind") == "month":
         from healthzip.analytics.report_observations import change_reading, load_label

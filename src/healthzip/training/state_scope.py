@@ -13,7 +13,7 @@ from healthzip.state_log import ANCHORS, SCALE_VERSION
 
 from .ontology import muscle_target_registry
 
-VERSION = "training-state-scope-1"
+VERSION = "training-state-scope-2"
 _METRICS = {"STATE-PAIN": "pain", "STATE-FATIGUE": "fatigue", "STATE-SORENESS": "soreness"}
 _SIDE_LABEL = {"left": "左", "right": "右", "both": "双侧"}
 _SIDES = {**{side: side for side in _SIDE_LABEL}, "左": "left", "左侧": "left",
@@ -265,7 +265,9 @@ def session_applicability(observations, symptoms, action_scopes, *, action_side=
     for check in checks:
         if check["record_id"] not in current and check["applicable"] is not True:
             pending.append("上次" + _label(check["observations"]) + "不适记录待核对")
-    allowed = all(c["applicable"] is True for c in checks)
+    # A reported limitation (including scoped soreness) needs a current
+    # check before a direct plan change. Silence alone is not a restriction.
+    allowed = not limits and not pending and all(c["applicable"] is True for c in checks)
     pain = [r for r in rows if r["metric"] == "STATE-PAIN"]
     fatigue = [r for r in rows if r["metric"] == "STATE-FATIGUE"]
     status = "verify"

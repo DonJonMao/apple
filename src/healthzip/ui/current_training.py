@@ -229,16 +229,25 @@ def render_current_training(repo, instance, *, source_report_id=None):
                 if metric:
                     st.markdown("\n".join(metric_lines(metric)))
         available = 0
-        history_order = {record.get("set_uuid"): number for number, record in
-                         enumerate((result.get("daily_history") or {}).get("records", []), 1)}
-        for index, group in enumerate(result["groups"], 1):
+        held = set()
+        for group in result["groups"]:
             for option in group["options"]:
                 if option["load"] is None:
                     continue
+                access = option.get("confirmation") or {}
+                status = access.get("status")
+                if status not in ("direct", "check_plan"):
+                    held.add({"already_planned": "已有方案在计划中，无需重复采纳。",
+                              "state_review": "先核对今天的状态，仍可记录实绩。",
+                              "other_group": "其他组的记录只供参考，不能用来改写本组计划。"}.get(
+                                  status, "来源组位或条件待核对，仅保留计算依据。"))
+                    continue
                 available += 1
                 source_id = option["basis"].get("source_set_id")
-                source_label = f"根据历史记录 {history_order.get(source_id, '详情所列组')} 给出的单组可选试验；" if source_id else ""
-                st.write(f"待开始目标组 {index}：{source_label}{LABELS[option['strategy']]}；"
+                if status == "check_plan":
+                    st.write("今天已换负荷，请先核对本组计划是否适合调整。")
+                index = access["target_position"]
+                st.write(f"第 {index} 工作组 · 依据上次第 {access['source_position']} 工作组 · {LABELS[option['strategy']]} · "
                          f"{option['load']} {option['load_unit']} × {option['reps']} 次；"
                          f"目标 RIR {option['rir'] if option['rir'] is not None else '未指定'}。")
                 st.caption(option["basis"]["weight_origin"] + "；" + option["basis"]["repetitions_origin"] + "；" + option["basis"]["rir_origin"])
@@ -259,7 +268,9 @@ def render_current_training(repo, instance, *, source_report_id=None):
                         st.write("策略依据", rule.get("application_logic") or rule.get("permitted_actions"))
                         st.write("来源与版本", rule.get("rule_id", rule.get("theory_id")), rule["version"], rule["evidence_spans"])
                     st.write(option["limitations"])
-        if not available:
+        for message in sorted(held):
+            st.caption(message)
+        if not available and not held:
             st.info("当前尚未形成获许可的数值选项。仍可自由记录实际训练。")
         for message in result["unknown"]:
             st.info(message)

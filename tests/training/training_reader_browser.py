@@ -87,6 +87,46 @@ def read_issues(db):
             "SELECT result_json FROM training_event WHERE action='issue_session_pretraining_review' ORDER BY rowid")]
 
 
+def verify_review(check, saved):
+    """Read both the actual entry target and the complete signed disclosure."""
+    card = check.testid("session-review")
+    today = saved["today_reading"]
+    detail = card.get_by_test_id("review-signed")
+    fields = ("headline", "action", "brief", "followup", "reason", "body")
+    if not detail.count():
+        return all(today[k] in card.inner_text() for k in fields if k != "reason" and today.get(k))
+    summary = detail.locator(":scope > summary")
+    summary.focus()
+    check.page.keyboard.press("Enter")
+    assert detail.evaluate("n=>n.open")
+    signed = {k: detail.locator(f'[data-reading-key="{k}"]').inner_text() for k in fields if today.get(k)}
+    check.page.keyboard.press("Enter")
+    assert not detail.evaluate("n=>n.open")
+    assert all(today[k] == v for k, v in signed.items())
+    assert not today.get("reassess") or today["reassess"] in card.inner_text()
+    first = card.locator('[data-action="record-next"]').first
+    active = first.get_attribute("data-set-id") if first.count() else None
+    groups = {g["set_uuid"]: g for g in today.get("groups", ())}
+    main = groups.get(active)
+    pair = card.get_by_test_id("review-pair")
+    if main and main.get("panel") and main["points"]:
+        assert pair.is_visible() and pair.get_attribute("data-instance-id") == main["instance_id"]
+        assert pair.get_attribute("data-set-id") == active
+        assert pair.get_attribute("data-revision") == str(main["revision"])
+        prev = main["panel"]["previous"]
+        if prev:
+            assert pair.get_attribute("data-previous") == prev["id"]
+            assert f'{prev["value"]:g} {prev["unit"]}' in pair.inner_text()
+    for task in today.get("checks", ()):
+        if task["set_uuid"] == active:
+            assert task["sequence"] in card.inner_text()
+            continue
+        tile = card.locator(f'[data-testid="review-later"][data-set-id="{task["set_uuid"]}"]')
+        assert tile.is_visible() and tile.get_attribute("data-instance-id") == task["instance_id"]
+        assert task["sequence"] in tile.inner_text() and task["prompt"] in tile.inner_text()
+    return True
+
+
 def picture(check, name, width, zoom=False):
     page = check.page
     height = 900 if width > 600 else 844
@@ -115,11 +155,12 @@ def picture(check, name, width, zoom=False):
       const rect = el => {
         const r = el.getBoundingClientRect();
         return {top:top+r.top, bottom:top+r.bottom, left:r.left, right:r.right, text:el.innerText,
-                disclosure:!!el.closest('details'), rendered:!el.closest('details:not([open])'),
+                disclosure:!!el.closest('details'), rendered:!!r.width && !!r.height,
                 font:getComputedStyle(el).fontSize};
       };
       const selectors = ['[data-testid="session-review"]','[data-testid="review-headline"]',
-         '[data-testid="review-action"]','[data-testid="review-brief"]','[data-testid="review-followup"]',
+         '[data-testid="review-pair"]','[data-testid="review-range"]','[data-testid="review-later"]',
+         '[data-testid="review-alert"]','[data-testid="review-safety"]','[data-testid="review-action"]','[data-testid="review-brief"]','[data-testid="review-followup"]',
          '[data-testid="review-body"]','[data-action="locate-action"]','[data-action="new-draft"]',
          '[data-testid="record-order"]','[data-testid="review-reassessment"]',
          '[data-testid="review-today"]','[data-testid="review-target-performance"]',
@@ -186,7 +227,9 @@ def test_case(root, browser, out, case):
                           "errors": errors}
                 text = review().inner_text()
                 result["review"] = text
-                checks["specific_reading"] = EXPECT[case] in text
+                checks["signed"] = verify_review(check, saved)
+                signed_text = review().text_content()
+                checks["specific_reading"] = EXPECT[case] in signed_text
                 if case in {"unclear", "pain"}:
                     checks["no_conflicting_copy"] = "可沿用原计划" not in text and "疲劳" in text and "不适" in text
                 (out / "reading.txt").write_text(check.frame.locator("body").inner_text())
@@ -198,14 +241,20 @@ def test_case(root, browser, out, case):
                 }, ensure_ascii=False, indent=2))
                 screens = result["review_screens"] = [picture(check, "review", w) for w in (390, 1440, 320)]
                 screens.append(picture(check, "review", 390, True))
+                visible = ['[data-action="record-next"]', '[data-testid="review-headline"]']
+                if check.testid("review-signed").count():
+                    if check.testid("review-pair").count():
+                        visible.append('[data-testid="review-pair"]')
+                    if check.testid("review-alert").count():
+                        visible.append('[data-testid="review-alert"]')
+                else:
+                    visible.extend(['[data-testid="review-action"]', '[data-testid="review-followup"]'
+                                    if saved["today_reading"].get("followup") else '[data-testid="review-brief"]'])
                 checks["first_screen"] = all(
                     screen["boxes"].get(selector, {}).get("rendered")
                     and 0 <= screen["boxes"][selector]["top"] < screen["boxes"][selector]["bottom"]
                     <= screen["viewport"]["height"]
-                    for screen in screens[:2] for selector in ('[data-action="record-next"]',
-                    '[data-testid="review-action"]', '[data-testid="review-headline"]',
-                    '[data-testid="review-followup"]' if (saved.get("today_reading") or {}).get("followup")
-                    else '[data-testid="review-brief"]'))
+                    for screen in screens[:2] for selector in visible)
                 page.set_viewport_size({"width": 390, "height": 844})
                 page.reload()
                 check.wait(lambda: ready() and review().get_attribute("data-review-id") == old_id, "same signed review")
@@ -254,7 +303,12 @@ def test_case(root, browser, out, case):
                     check.wait(lambda: ready() and review().get_attribute("data-review-id") != old_id, "refresh")
                     result["refreshed"] = review().inner_text()
                     result["refresh_screen"] = picture(check, "refresh", 390)
-                    checks["followup_retained"] = "8→10" in result["refreshed"] and "待观察" in result["refreshed"]
+                    refreshed = read_issues(db)[-1]
+                    checks["followup_retained"] = (
+                        verify_review(check, refreshed)
+                        and refreshed["today_reading"]["followup"] == saved["today_reading"]["followup"]
+                        and "8→10" in review().text_content()
+                    )
                     assert read_issues(db)[0] == saved
                 if check.testid("review-detail").count():
                     detail = check.testid("review-detail")

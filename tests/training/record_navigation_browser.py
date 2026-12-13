@@ -18,7 +18,7 @@ from unittest.mock import patch
 
 from playwright.sync_api import sync_playwright
 from strength_workbench_browser_check import BrowserCheck, isolated_app
-from training_reader_browser import clocked, picture, read_issues
+from training_reader_browser import clocked, picture, read_issues, verify_review
 
 import healthzip
 from healthzip.db.repository import Repository
@@ -288,8 +288,15 @@ def rest_entry(check, out, exp, before, checks):
     checks["same-set-on-return"] = snapshot(check) == saved
 
 
-def verify_card(pic, saved):
+def verify_card(check, pic, saved):
     today = saved["today_reading"]
+    if check.testid("review-signed").count():
+        verify_review(check, saved)
+        on_screen = ('[data-testid="review-headline"]', '[data-action="record-next"]')
+        if not check.action("record-next").count():
+            on_screen = (on_screen[0], '[data-action="new-draft"]')
+        return all(0 <= pic["boxes"][k]["top"] < pic["boxes"][k]["bottom"] <= pic["viewport"]["height"]
+                   for k in on_screen)
     for field in ("headline", "action", "brief", "followup", "body"):
         if not today.get(field):
             continue
@@ -365,7 +372,7 @@ def exercise(root, browser, out, case):
                 result["review"] = pic = picture(check, "review", 390)
                 checks["initial-reflow"] = pic["width"] >= pic["scroll"] and not pic["badControls"]
                 if issues:
-                    checks["headline-and-action"] = verify_card(pic, saved)
+                    checks["headline-and-action"] = verify_card(check, pic, saved)
                     why = check.frame.locator(".today-reading .review-reasons")
                     if case in {"swapped", "usual", "manual", "draft", "signed", "pain", "fatigue", "load"}:
                         checks["order-explained"] = False
@@ -400,6 +407,8 @@ def exercise(root, browser, out, case):
                         checks["reason"] = False
                 if case in {"sleep225", "sleep480", "sleep_missing"}:
                     body = check.testid("review-body")
+                    if body.locator("details > summary").count():
+                        body.locator("details > summary").click()
                     checks["sleep"] = (not body.count() if case == "sleep_missing" else
                         (body.count() == 1 and ("3 小时 45 分" if case == "sleep225" else "8 小时") in body.inner_text()
                          and "7 小时 30 分" in body.inner_text()))
@@ -477,7 +486,7 @@ def exercise(root, browser, out, case):
                             pic = picture(check, "review", width, zoom)
                             suffix = f"{width}" + ("-150" if zoom else "")
                             if width == 1440 and issues:
-                                checks["desktop-card"] = verify_card(pic, saved)
+                                checks["desktop-card"] = verify_card(check, pic, saved)
                             checks["reflow-" + suffix] = (pic["width"] >= pic["scroll"] and pic["page_width"] >=
                                                           pic["page_scroll"] and not pic["badControls"])
                             focus = landing(check, "record-next", "record-" + suffix, exp, checks, zoom=zoom)

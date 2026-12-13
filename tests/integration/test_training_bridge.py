@@ -461,3 +461,31 @@ def test_real_pillow_preview_guard_does_not_block_recording(workbench, monkeypat
     assert result["status"] == "saved", result
     assert svc.get_session(session["id"])["completed_sets"] == 1
     assert build_snapshot(repo, state)["session"]["completed_sets"] == 1
+
+
+@pytest.mark.parametrize("value", [None, 0, 185])
+def test_direct_manual_rest_is_optional_and_requires_an_explicit_edit(workbench, value):
+    _, svc, _ = workbench
+    _, _, row = start(workbench)
+    uid = row["set_uuid"]
+    proposed = {"rest_recorded_s": value, "load_value": "20", "load_unit": "kg", "rir": 0}
+    draft = send(workbench, "save_set", set_id=uid, base_revision=row["revision"], changes=proposed)
+    assert draft["status"] == "saved"
+    row = svc.get_set(uid)
+    assert row["completion_state"] == "draft" and row["rest_recorded_s"] == value
+    assert row["rest_recorded_method"] == (None if value is None else "manual")
+    assert row.get("rest_actual_s") is None
+    assert send(workbench, "save_set", set_id=uid, base_revision=row["revision"],
+                changes={"rest_recorded_method": "timer"})["status"] == "error"
+    result = send(workbench, "save_set", set_id=uid, base_revision=row["revision"], complete=True,
+                  changes={"reps": 8})
+    assert result["status"] == "saved"
+    saved = svc.get_set(uid)
+    assert saved["rir"] == 0 and saved["rest_recorded_s"] == value
+    assert saved["rest_recorded_method"] == row["rest_recorded_method"]
+    retry = send(workbench, "save_set", set_id=uid, base_revision=row["revision"],
+                 complete=True, changes=proposed)
+    assert retry["status"] == "saved" and retry["data"]["already_completed"]
+    conflict = send(workbench, "save_set", set_id=uid, base_revision=row["revision"],
+                    complete=True, changes={"rest_recorded_s": 120})
+    assert conflict["status"] == "conflicted" and svc.get_set(uid) == saved

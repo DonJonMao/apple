@@ -15,7 +15,7 @@ from healthzip.science.strength import _completed
 from .semantics import condition_snapshot, timestamp
 
 MATCH_VERSION = "daily-exercise-history-1.0.0"
-SESSION_REVIEW_MATCH_VERSION = "session-review-exercise-history-1.0.0"
+SESSION_REVIEW_MATCH_VERSION = "session-review-exercise-history-1.1.0"
 
 
 def daily_identity(record):
@@ -320,9 +320,27 @@ def select_session_review_history(instance, prepared):
         occurred = max(instant(row["ended_at"]) for row in records)
         matched = [row for row in records if row["daily_comparability"]["comparable"]]
         candidates.append((bool(matched), occurred, str(session_id), str(instance_id), records, matched))
+    from .option_scope import work_positions
+
     selected = max(candidates, key=lambda item: item[:4], default=None)
+    source_info = {}
     if selected:
         matches, when, _, _, records, matched = selected
+        # Keep evaluation over the chosen history, but a tie must never be
+        # resolved by an arbitrary ID for adoption. Include incomplete slots
+        # when assigning work positions, e.g. an unrecorded warm-up.
+        source = records[0].get("session_exercise_id")
+        source_info = {
+            "work_positions": work_positions([
+                row for row in prepared["history_by_exercise"].get(exercise_id, [])
+                if row.get("session_exercise_id") == source
+            ]),
+            "instance_position": instances.get(source, {}).get("position"),
+            "ambiguous_source": any(
+                other is not selected and other[0] and (other[1] == when or other[2] == selected[2])
+                for other in candidates
+            ),
+        }
         historical = sessions.get(records[0]["session_id"], {})
         latest = {**{key: historical.get(key) for key in (
             "id", "session_uuid", "session_status", "revision", "started_at", "ended_at", "available_at",
@@ -342,7 +360,7 @@ def select_session_review_history(instance, prepared):
                              default=None)
     restriction_records = [row for row in restrictions if not _time(row.get("ended_at") or row.get("started_at"))
                            or latest_restriction and latest_restriction["session_id"] == row["session_id"]]
-    return {"match_version": SESSION_REVIEW_MATCH_VERSION, "status": status, "latest_session": latest,
+    return {**source_info, "match_version": SESSION_REVIEW_MATCH_VERSION, "status": status, "latest_session": latest,
             "records": records, "comparable_set_uuids": [row["set_uuid"] for row in matched],
             "reason_codes": sorted({r for row in records for r in row["daily_comparability"]["reason_codes"]}),
             "unranked_records": unranked, "restriction_records": restriction_records,

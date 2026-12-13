@@ -20,7 +20,7 @@ from .state_scope import (
 __all__ = ["latest_symptom_reports", "session_applicability", "session_state_observations", "decisions", "option",
            "session_review_observations", "session_review_conflicted_targets", "observation"]
 
-VERSION = "daily-set-options-1.2.0"
+VERSION = "daily-set-options-1.3.0"
 STRATEGIES = ("double_progression", "heavier_lower_reps", "repetition_progression")
 
 

@@ -12,7 +12,7 @@ from zoneinfo import ZoneInfo
 
 from healthzip.science.contracts import canonical_hash, finite, instant
 
-VERSION = "report-observations-7"
+VERSION = "report-observations-8"
 
 
 def _n(value):
@@ -277,7 +277,8 @@ def describe_case(rows, plan, scope):
     active = [f for f in facts if f["in_period"]["records"]]
     # Keep improving and declining tasks when they diverge. A moved but
     # unchanged auxiliary task cannot displace the task whose values changed.
-    changed = [f for f in active if f["in_period"]["pattern"] not in {"recorded_equal", "insufficient"}]
+    changed = [f for f in active if f["in_period"]["pattern"] not in {"recorded_equal", "insufficient"}
+               and f["in_period"]["min"] != f["in_period"]["max"]]
     focus = changed or active
     # A previous load or device stays readable but does not generate a
     # competing instruction for the same position when conditions changed.

@@ -2,6 +2,7 @@
 
 from collections import defaultdict
 
+from .observation_execution import backfill_note, comparison_note, execution_note
 from .observation_followup import execution_change
 
 
@@ -31,14 +32,21 @@ def _outcome(action, *, monthly):
     if (action.get("historical_additions") and not action.get("new_actuals")) or (
         pair.get("late_arrivals") and set(pair["record_ids"]) == set(pair["late_arrivals"])
     ):
-        return "只有旧训练补录，仅作历史"
+        return "，" + backfill_note(action, monthly=monthly)
     if action.get("interrupted") or pair.get("intervening_actuals"):
         return "中途条件改变，分开看"
     if status == "incompatible_conditions":
         return "按新条件另记，原条件待观察"
     if status == "observed_under_changed_conditions":
+        if pair.get("history"):
+            lead = (
+                comparison_note(action) + "。" if not monthly and len(pair["history"]) > 1 else ""
+            )
+            return "，" + lead + execution_note(action)
         return "".join(execution_change(action)) + "，不更新原判断"
     if status == "new_record_ineligible":
+        if action.get("restart"):
+            return "中间有受限或先后不明的记录，从本次另看"
         return "新记录的执行或先后受限，暂不能比较"
     if status == "descriptive_difference":
         return "有新实绩，执行和休息约定仍待核对"
@@ -51,9 +59,23 @@ def _outcome(action, *, monthly):
             and previous > prior["baseline"]["value"]
         ):
             return "没有新记录，是否回升仍待观察"
+        if (
+            not monthly
+            and previous is not None
+            and previous == prior["baseline"].get("value")
+            and prior["baseline"].get("comparison_eligible")
+            and prior["preceding_record"].get("comparison_eligible")
+        ):
+            return "此前持平，本次没有新记录"
         return "没有新记录，仍待观察"
     if monthly:
         return "有新实绩"
+    if len(pair.get("history", ())) > 1:
+        if all(p["value"] == pair["before"] for p in pair["history"]):
+            return "持平"
+        movement = comparison_note(action)
+        note = execution_note(action)
+        return "，" + movement + ("。" + note if note else "")
     if len(pair["points"]) > 1:
         return "有多场新实绩，分场看变化"
     before = (pair.get("preceding_record") or {}).get("value")
@@ -63,10 +85,13 @@ def _outcome(action, *, monthly):
         and before > pair["before"]
     )
     if status == "observed_rise":
-        return "已回升，持续回落的判断减弱，再看能否保持" if was_lower else "增加，再看能否保持"
-    if status == "observed_level":
-        return "没再降，尚未看到回升" if was_lower or pair.get("prior_higher_record") else "持平"
-    return "再次回落" if was_lower else "比上次减少"
+        result = "已回升，持续回落的判断减弱，再看能否保持" if was_lower else "增加，再看能否保持"
+    elif status == "observed_level":
+        result = "没再降，尚未看到回升" if was_lower or pair.get("prior_higher_record") else "持平"
+    else:
+        result = "再次回落" if was_lower else "比上次减少"
+    note = execution_note(action) if pair.get("history") else ""
+    return result + ("。" + note if note else "")
 
 
 def handoff(actions, *, monthly=False, claims=None):

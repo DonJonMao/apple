@@ -1,0 +1,51 @@
+"""Display the frozen working-set projection without access to the live training service."""
+
+import json
+from datetime import datetime, timedelta
+from functools import lru_cache
+from html import escape
+from pathlib import Path
+
+import streamlit as st
+
+from healthzip.workflows.report_graph import VERSION
+
+
+@lru_cache(maxsize=1)
+def reader_script():
+    return Path(__file__).with_name("report_graph.js").read_text(encoding="utf-8")
+
+
+def graph_html(report, summary, *, preview=False):
+    graph = summary.get("graph")
+    if not graph or graph["version"] != VERSION:
+        return ""
+    window = summary["window"]
+    data = dict(
+        **graph,
+        period=summary["period"],
+        start=window["start"][:10],
+        end=(datetime.fromisoformat(window["observed_end"]) - timedelta(microseconds=1))
+        .date()
+        .isoformat(),
+        last=summary["last_training_date"],
+        coverage=summary["coverage"],
+        brief=summary["brief"],
+    )
+    payload = escape(json.dumps(data, ensure_ascii=False, allow_nan=False, separators=(",", ":")))
+    identity = "data-hz-fact-preview" if preview else "data-hz-report-id"
+    version = (report.get("reading_view") or {}).get("version", "preview")
+    # Only bundled code runs. All signed data, including names, is an inert
+    # HTML-escaped attribute. The reader uses text nodes and no network APIs.
+    return (
+        f'<article class="hz-decisions" {identity}="{escape(report["report_id"])}" '
+        f'data-hz-monthly-summary="{escape(summary["version"])}" data-reading-view="{escape(version)}" '
+        f'data-hz-view="{payload}"></article><script>{reader_script()}</script>'
+    )
+
+
+def render_graph(report, summary, *, preview=False):
+    html = graph_html(report, summary, preview=preview)
+    if html:
+        st.html(html, unsafe_allow_javascript=True)
+    return bool(html)

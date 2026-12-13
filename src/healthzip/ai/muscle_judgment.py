@@ -157,10 +157,19 @@ def _days_from_cutoff(scope):
     return {field: relative(scope.get(field)) for field in ("period_start", "period_end", "observed_end", "background_start")}
 
 
-def _candidate_rows(actions):
+def _candidate_rows(actions, *, include_plan_checks=False):
     for action in actions:
+        check = action.get("local_applicability")
+        if check and (check.get("candidate_permitted") is not True or check.get("limitations") or check.get("pending")):
+            continue
         for group_index, group in enumerate(action.get("groups", ())):
             for option_index, option in enumerate(group.get("options", ())):
+                # Signed groups require the service decision. Projected model
+                # packets carry no plan authority and cannot be submitted.
+                if "original_target" in group:
+                    access = (option.get("confirmation") or {}).get("status")
+                    if access != "direct" and not (include_plan_checks and access == "check_plan"):
+                        continue
                 basis = option.get("basis") or {}
                 metric = option.get("metric") or {}
                 scope_ok = group.get("set_uuid") and basis.get("target_set_uuid") == group["set_uuid"]
@@ -175,9 +184,9 @@ def _candidate_rows(actions):
                            **_selected(option, ("strategy","load","load_unit","reps","rir"))}
 
 
-def existing_candidates(actions):
+def existing_candidates(actions, *, include_plan_checks=False):
     """Index existing frozen work-option selectors without granting write access."""
-    return [row | {"id": canonical_hash(row)} for row in _candidate_rows(actions)]
+    return [row | {"id": canonical_hash(row)} for row in _candidate_rows(actions, include_plan_checks=include_plan_checks)]
 
 
 def _numeric_row(row, fields):

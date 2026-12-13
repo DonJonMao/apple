@@ -4,6 +4,7 @@ from collections import defaultdict
 from healthzip.analytics.report_observations import change_reading, load_label
 from healthzip.science.contracts import instant
 
+from .observation_execution import next_check
 from .observation_handoff import handoff
 
 
@@ -302,6 +303,16 @@ def brief_reading(targets, actions, overall, facts, training, *, claims=None):
                 update += "只回升一项就分开看。"
     if targets and followups:
         finding += handoff(followups, monthly=True, claims=claims)
+        # A later run can answer its own question, even when a missing
+        # execution detail keeps the earlier question open.
+        if focus in {"missing", "execution", "start"} and len(moving) == 1:
+            actual = moving[0]
+            prior = next((a for a in followups if a["series_id"] == actual["series_id"]
+                          and a["status"] == "observed_under_changed_conditions"
+                          and (a.get("followup") or {}).get("history")), None)
+            if prior and prior["plan_status"] in {"selected", "not_selected"}:
+                action = f"下次轮到{_name(actual)}时，{next_check(prior)}。"
+                update = "下一场条件可比时，单独更新这一组。早先的实绩不作目标。"
     if actions and not any(a.get("plan_status") == "selected" for a in actions):
         statuses = {a.get("plan_status") for a in actions}
         if "conditions_changed" in statuses:

@@ -11,7 +11,14 @@ from time import perf_counter
 
 from playwright.sync_api import sync_playwright
 from pytest import MonkeyPatch
-from training_reader_browser import BrowserCheck, clocked, isolated_app, picture, read_issues
+from training_reader_browser import (
+    BrowserCheck,
+    clocked,
+    isolated_app,
+    picture,
+    read_issues,
+    verify_review,
+)
 
 from healthzip.db.repository import Repository
 from healthzip.training.service import TrainingService
@@ -112,7 +119,7 @@ def exercise(root, browser, destination, *, first_work, baseline=False, handoff=
                 result = {"first_work": first_work, "facts_visible_seconds": visible,
                           "id": original["review_id"], "reading": original["today_reading"],
                           "pending": [picture(check, "pending", width) for width in (390, 1440)]}
-                assert original["today_reading"]["action"] in check.testid("session-review").inner_text()
+                assert verify_review(check, original)
                 assert not check.action("apply-review-option").count()
                 uid = session["exercises"][0]["sets"][0]["set_uuid"]
                 selected = check.action("record-next").first.get_attribute("data-set-id")

@@ -637,6 +637,10 @@ def resolve_selection(response, *, choices, comparisons, exception_weights, prim
     body_domain = [*support, *counter] if scope == "target_tasks" and direction == "indeterminate" else support
     body, body_selection = selected_body(response["body_explanation"], body_options or {}, records,
                                          support=body_domain, action=observation)
+    if kind == "week" and body_selection["status"] in {"recorded_unpaired_context", "missing_or_unpaired"}:
+        body["text"] = ("本段只核对所选任务在本周内的身体配对，跨周相邻场次另看。"
+                        + ("已有练前记录，本周内尚无可用的跨场配对。" if body_selection["status"] == "recorded_unpaired_context"
+                           else "缺少可用的练前身体配对，缺记录不能说明状态正常。"))
     if observation["focus"] == "order":
         action["condition"] += "同时记录此前已完成的工作组和休息时长。"
     else:
@@ -661,6 +665,8 @@ def resolve_selection(response, *, choices, comparisons, exception_weights, prim
                          focus_actions=focus_actions if kind == "month" else ())
     if result is not None:
         result["body_selection"] = body_selection
+        if kind == "week" and scope == "single_action":
+            result["weekly_action_label"] = _label(records[support[0]["points"][0]])
         result["scope_inventory"] = inventory
         result["primary_comparison"] = primary
         for ref in {ref for row in inventory for ref in row["records"]}:

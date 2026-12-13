@@ -13,7 +13,7 @@ from healthzip.ai.consent import ConsentGrant
 from healthzip.analytics.cache import cached
 from healthzip.science.contracts import canonical_hash, instant
 
-VERSION = "muscle-judgment-issuance-8"
+VERSION = "muscle-judgment-issuance-9"
 _ISSUANCE_LOCK = Lock()
 _PENDING_ISSUANCE = {}
 

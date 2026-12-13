@@ -41,7 +41,7 @@ else:
             render_overview(repo, timezone_name=timezone_name)
         elif page == "训练":
             st.session_state.setdefault("training_section", "本次训练")
-            section = st.radio("训练内容", ["本次训练", "动作进展", "运动记录"], horizontal=True, key="training_section")
+            section = st.radio("训练内容", ["本次训练", "动作进展", "运动记录"], horizontal=True, key="training_section", label_visibility="collapsed")
             if section == "本次训练":
                 from healthzip.ui.training_page import render_training
                 render_training(repo)

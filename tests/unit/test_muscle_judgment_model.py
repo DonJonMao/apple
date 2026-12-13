@@ -874,3 +874,16 @@ def test_direction_boundaries_and_same_direction_confidence_are_distinct(before,
     assert same["status"] == status and same["confidence_change"] == "decreased"
     different = direction_change(prior, after, "limited", scope="single_action", exercise_ids=[INCLINE])
     assert different["status"] == "incomparable" and different["confidence_change"] is None
+
+
+def test_weekly_interpretation_distinguishes_in_week_pairing_from_cross_week_chart():
+    from healthzip.workflows.muscle_judgment_reading import headline
+
+    case = _case(kind="week")
+    case["points"][0]["physiology"] = [{"metric": "resting_heart_rate_bpm", "value": 68}]
+    result = _judge(lambda _, __, wire, ___: controlled_response(wire), case=case)
+    assert result["status"] == "completed"
+    assert "本周内" in result["body_explanation"]["text"]
+    assert "跨周相邻场次另看" in result["body_explanation"]["text"]
+    assert result["judgment_scope"] == "single_action"
+    assert "仅看杠铃平板卧推" in headline(result)

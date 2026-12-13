@@ -1,5 +1,7 @@
 # HealthZIP v1.4
 
+2026-12-13 · [4.22 从上次的问题到今天第一组](docs/training_decision_422.md)　周报可切换上次与同期，月报可按场查证，练前并排看计划与实绩。[离线对照与工作台实录](artifacts/decision_422/index.html)
+
 2026-12-13 · [4.21 从上次的问题到今天第一组](docs/training_decision_421.md) 周报回答上次的关注项有没有新结果，月报保留月中转折与身体反例。练前逐组核对计划、实绩和余力，能查看已有许可的进阶选项。[离线样例](artifacts/decision_421/index.html) · [实际验证](artifacts/decision_421/acceptance.md)
 
 2026-12-12 · [4.20 读完周报，今天第一组怎么记](docs/training_decision_420.md) 将今天的次数范围与可比原组对照。换重时仍能查看另一动作的复核任务。周报与训前保留持平前的变化和自报余力，单晚时长与记录完整性分开说明。可打开[离线前后对照](artifacts/decision_420/index.html)或[逐项验收](artifacts/decision_420/acceptance.md)。

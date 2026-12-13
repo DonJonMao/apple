@@ -109,6 +109,9 @@ def _phase2_series(service, history, events, instances, start, cutoff, timezone_
                     "session_exercise_id": raw.get("session_exercise_id"), "available_at": raw.get("available_at"),
                     "set_number": raw.get("set_number"),
                     "rest_recorded_s": raw.get("rest_recorded_s"),
+                    "rest_protocol": recorded_protocol.get("rest_protocol"),
+                    "rest_actual_s": raw.get("rest_actual_s") if raw.get("rest_derivation") else None,
+                    "rest_derivation": raw.get("rest_derivation"),
                     "rest_recorded_method": raw.get("rest_recorded_method"),
                     "set_started_at": raw.get("started_at"),
                     "source_event_id": raw.get("source_training_event_id"),
@@ -157,6 +160,7 @@ def _trajectory_tracks(series):
         "rir", "rir_interval", "rir_qualifier", "rpe", "rpe_scale", "exercise_position", "prior_completed_work_sets", "record_refs", "session_id",
         "session_exercise_id", "set_number", "source_record_id", "source_event_id", "available_at", "revision",
         "rest_recorded_s", "rest_recorded_method", "set_started_at",
+        "rest_protocol", "rest_actual_s", "rest_derivation",
         "quality_status", "pain_flag", "comparison_eligible", "comparison_limitations", "local_time", "target_change",
     )
     # Bind actual neighbors across conditions before projecting each series.

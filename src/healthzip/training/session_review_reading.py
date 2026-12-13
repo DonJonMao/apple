@@ -15,7 +15,7 @@ from .plan_comparison import (
     range_text,
 )
 
-VERSION = "pretraining-reading-4"
+VERSION = "pretraining-reading-5"
 _UNITS = {"repetitions": "次", "s": "秒", "m": "米"}
 _SIDE = {"left": "左侧", "right": "右侧"}
 
@@ -385,7 +385,7 @@ def _followup(observation, tracks, *, distinguish=False):
     if observation.get("interrupted"):
         return group + "中途更换过条件，回到原条件后另行观察" + context
     if update := observation.get("followup"):
-        values = [update["before"], *(p["value"] for p in update["points"])]
+        values = [update["before"], *(p["value"] for p in (update.get("history") or update["points"]))]
         unit = _unit(update["from_ref"].get("unit"))
         text = group + " " + "→".join(f"{v:g}" for v in values) + " " + unit
         if status == "observed_under_changed_conditions":
@@ -435,7 +435,7 @@ def _history(issues, facts):
         distinguish = any(o.get("plan_status") != "selected" for o in items)
         lines = [_followup(o, tracks, distinguish=distinguish) for o in items]
         waiting = [o for o in items if o["status"] == "awaiting_observation" and o["plan_status"] == "selected"
-                   and not o.get("historical_additions")]
+                   and not o.get("historical_additions") and not (o.get("prior_observation") or {}).get("separate_actual")]
         pending = ""
         if waiting:
             pending = "，待观察" if len(waiting) == len(items) else "，未更新的组待观察"
@@ -552,6 +552,35 @@ def _previous(track):
     return f"上次做到这里前，已完成 {count} 个工作组。"
 
 
+def _panel(item, target, track, comparison):
+    """Freeze only the display operands. No chart can qualify an observation."""
+    previous = None
+    if track:
+        point = track["points"][-1]
+        if not point.get("target_change") and not point.get("ambiguous") and point.get("value") is not None:
+            exact = not point.get("rir_interval") and point.get("rir_qualifier") in (None, "exact")
+            previous = {"id": point["id"], "revision": point["revision"], "date": point["date"],
+                        "occurred_at": point["occurred_at"], "value": point["value"], "unit": _unit(track["unit"]),
+                        "load": _track_load(track), "rir": point.get("rir") if exact else None}
+    relation, caption = None, ""
+    if comparison and previous and not _state_limited(item):
+        value = previous["value"]
+        relation = comparison["relation"]
+        if relation == "below":
+            caption = f"今天下限比上次多 {comparison['lower'] - value:g} 次，先确认是否有意进阶。"
+        elif relation == "above":
+            caption = f"上次高于今天上限 {value - comparison['upper']:g} 次，先核对安排。"
+        else:
+            caption = {"exact": "上次与今天目标相同。", "inside": "上次在今天计划范围内。",
+                       "floor": "上次刚到今天计划下限。", "ceiling": "上次达到今天计划上限。"}[relation]
+    return {
+        "target": {k: target.get(k) for k in ("reps_min", "reps_max", "duration_s", "distance_m", "rir",
+                                               "load_value", "load_unit", "load_basis")},
+        "load": load_label(target.get("load_value"), target.get("load_unit"), target.get("load_basis")),
+        "relation": relation, "caption": caption, "previous": previous,
+    }
+
+
 def _group_rows(item, selection):
     rest = _rest(item["condition"].get("reference_protocol"))
     for pos, row in selection["plans"].items():
@@ -571,6 +600,7 @@ def _group_rows(item, selection):
                "set_uuid": row["set_uuid"], "revision": row["revision"],
                "plan": "本场计划 " + plan + ("，约定休息 " + rest if rest else "，未约定组间休息") + "。",
                "current": f"{name}，今天计划 {plan}。{last}",
+               "panel": _panel(item, row["target"], track, comparison),
                "comparison": range_text(comparison) if comparison else "",
                "change": selection["changes"].get(pos, ""),
                "course": _sequence(track) if track else "没有可确认归属的原组。",
@@ -794,25 +824,101 @@ def _select_all(actions, observations):
     return selections
 
 
-def _later_check(actions, selections, focus, position, plan_check):
+def _watch_item(item, selection, track):
+    """Carry each eligible question, not a guessed task from the display order."""
+    pos = track["position"]
+    evidence = selection["comparisons"].get(pos)
+    if not evidence or len(evidence["records"]) < 2 or not _recent(track):
+        return None
+    points = evidence["records"]
+    values = [point["value"] for point in points]
+    direction = _recent(track)
+    linked = [o for o in selection["observations"] if o["set_position"] == pos and o.get("prior_observation")]
+    limited = next((o["prior_observation"] for o in linked if o["prior_observation"].get("separate_actual")), None)
+    kind, prompt = "", ""
+    if limited:
+        latest = limited["separate_actual"]
+        if (latest["id"], latest["revision"]) != (points[-1]["id"], points[-1]["revision"]):
+            return None
+        # The original comparison is still limited. A later signed segment
+        # may stand on its own only with the same original IDs and revisions.
+        recent = limited.get("recent") or []
+        suffix = recent[-min(len(recent), len(points)):]
+        aligned = len(suffix) >= 2 and [(p["id"], p["revision"]) for p in suffix] == [
+            (p["id"], p["revision"]) for p in points[-len(suffix):]]
+        if not aligned:
+            kind = "execution"
+            from healthzip.workflows.observation_execution import execution_note, next_check
+
+            action = {"followup": limited, "followup_condition_changes": limited["execution_differences"]}
+            prompt = execution_note(action, pretraining=True) + "。" + next_check(action, pretraining=True) + "。"
+        else:
+            points = points[-len(suffix):]
+            values = values[-len(suffix):]
+    if not kind:
+        if direction == "fall" or direction == "level" and values[-1] < values[0]:
+            kind, prompt = "fall", "记录实际休息，看能否回升。"
+        elif direction == "rise" and linked and (
+            track["qualified_segment"]["pattern"] == "fluctuating"
+            or any(o["status"] == "observed_rise" for o in linked)
+        ):
+            kind, prompt = "rebound", "看这次回升能否保持，记录实际休息。"
+            points = points[-2:]
+        elif limited:
+            kind, prompt = "new_segment", "在新条件下继续对照，旧问题仍待核对。"
+        else:
+            return None
+    if limited and kind not in {"execution", "new_segment"}:
+        prompt += "只看最近一段，原判断未更新。"
+    if any(n < pos for n in selection["changes"]):
+        prompt = "前面组的计划已变，看实际执行后再判断能否同条件比较。" + prompt
+    sequence = ("、" if kind == "execution" else "→").join(f"{p['value']:g}" for p in points) + " 次"
+    return {**evidence, "records": points, "kind": kind, "sequence": sequence,
+            "load": _track_load(track), "label": selection["label"], "prompt": prompt,
+            "previous": _previous(track), "exercise_position": item["position"]}
+
+
+def _checks(actions, selections):
+    checks = []
     for item in actions:
-        other = selections[item["instance_id"]]
-        if _state_limited(item) or other["ambiguous"]:
+        selected = selections[item["instance_id"]]
+        if _state_limited(item) or selected["ambiguous"]:
             continue
-        for track in sorted(other["falling"], key=lambda t: t["position"]):
-            pos = track["position"]
-            if item is focus and (not plan_check or pos == position):
-                continue
-            evidence = other["comparisons"][pos]
-            label = other["label"] if item is not focus else ""
-            earlier = item is focus and any(n < pos for n in other["changes"])
-            precondition = "前面组的计划已变，看实际执行后再判断能否同条件比较。" if earlier else ""
-            sequence = f"（最近 {_sequence(track)}）" if plan_check and len(evidence["records"]) > 1 else ""
-            reminder = f"轮到{label}第 {pos} 组时{sequence}，记录实际休息，看能否回升。"
-            if item is not focus and plan_check:
-                reminder += _previous(track)
-            return evidence, precondition + reminder
+        for track in selected["tracks"]:
+            if task := _watch_item(item, selected, track):
+                task["preceding_change"] = any(
+                    prior["position"] < item["position"] and selections[prior["instance_id"]]["changes"]
+                    for prior in actions
+                )
+                checks.append(task)
+    return sorted(checks, key=lambda t: (t["kind"] != "fall", t["exercise_position"], t["set_position"]))
+
+
+def _later_check(checks, first_id, focus_id, position, plan_check):
+    # The priority observation can be the second exercise. Keep the first
+    # record button independent, even when there is no plan change.
+    for evidence in checks:
+        if evidence["set_uuid"] == first_id:
+            continue
+        pos = evidence["set_position"]
+        same = evidence["instance_id"] == focus_id
+        if same and pos == position and not plan_check:
+            return evidence, ""
+        label = "" if same else evidence["label"]
+        reminder = f"轮到{label}第 {pos} 组时（最近 {evidence['sequence']}），{evidence['prompt']}"
+        if not same and plan_check:
+            reminder += evidence["previous"]
+        return evidence, reminder
     return None, ""
+
+
+def _summary_alert(focus, selection, selections, action):
+    state = focus.get("local_applicability") or {}
+    if state.get("limitations") or state.get("pending") or state.get("candidate_permitted") is False:
+        return action
+    if selection["ambiguous"] or not selection["allowed"]:
+        return action
+    return "".join(_changes(s) for s in selections.values() if s["changes"])
 
 
 def today_reading(facts, window_days):
@@ -862,7 +968,7 @@ def today_reading(facts, window_days):
         brief = ""
     action, reason, reassess = _today_action(focus, selection, position)
     comparison = plan_comparison(selection["comparisons"].get(position))
-    opening, later, efforts = None, None, []
+    opening, later, efforts, checks = None, None, [], []
     check = bool(selection["changes"] or selection["ambiguous"] or not selection["allowed"])
     changes = ""
     for other in selections.values():
@@ -885,11 +991,19 @@ def today_reading(facts, window_days):
                 if opening["relation"] == "below":
                     action = "先确认首组是否有意进阶。" + action
         if not selection["ambiguous"] and selection["allowed"]:
-            later, reminder = _later_check(actions, selections, focus, position, check)
-            if later:
+            checks = _checks(actions, selections)
+            first_id = first["groups"][0]["set_uuid"] if first["groups"] else None
+            later, reminder = _later_check(checks, first_id, identity, position, check)
+            if reminder:
                 action += reminder
-                reassess = "同条件回升会削弱回落判断。哪组回升就只更新哪组。"
-                reason += "其他组有独立的同条件回落记录。"
+                if later["kind"] == "fall":
+                    reassess = "同条件回升会削弱回落判断。哪组回升就只更新哪组。"
+                    reason += "其他组有独立的同条件回落记录。"
+                elif later["kind"] == "rebound":
+                    reassess = "回升后再看能否保持，若又回落就核对执行和休息。"
+                    reason += "另一组已有回升，仍需观察能否保持。"
+                else:
+                    reassess = "只在同一执行条件下核对这一组，不能替其他组作答。"
             efforts = [e for s in selections.values() for e in s["efforts"]]
             if efforts:
                 action += effort_text(efforts)
@@ -904,8 +1018,17 @@ def today_reading(facts, window_days):
         headline = selection["label"] + "｜一次实绩只作起点"
         if len(selection["tracks"]) == 1 and len(selection["tracks"][0]["points"]) == 1:
             brief = ""
+    body = _today_body(facts, focus)
+    sleep = ((facts.get("body") or {}).get("review_baselines") or {}).get("main_sleep") or {}
+    if not body or sleep.get("status") != "available" or sleep.get("date") != instant(
+            facts["cutoff_time"]).astimezone(ZoneInfo(facts["timezone"])).date().isoformat():
+        sleep = None
     return {"version": VERSION, "headline": headline, "brief": brief, "followup": history,
-            "action": action, "reason": reason, "reassess": reassess, "body": _today_body(facts, focus),
+            "checks": checks, "sleep": sleep,
+            "history_notice": history if any(o.get("historical_additions") for o in ordered) else "",
+            "alert": _summary_alert(focus, selection, selections, action),
+            "state": (focus.get("local_applicability") or {}).get("status"),
+            "action": action, "reason": reason, "reassess": reassess, "body": body,
             "current_plan": current, "group_changes": changes,
             "groups": [g for s in selections.values() for g in s["groups"]],
             "plan_check": check, "plan_comparison": comparison, "later_observation": later,

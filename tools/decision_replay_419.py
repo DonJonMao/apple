@@ -11,7 +11,13 @@ from pathlib import Path
 from time import perf_counter
 
 import monthly_report_v3_browser as web
-from monthly_reader_browser import failure_receipt, geometry, inject_failure
+from monthly_reader_browser import (
+    check_chart,
+    failure_receipt,
+    geometry,
+    inject_failure,
+    signed_prose,
+)
 from playwright.sync_api import sync_playwright
 from strength_workbench_browser_check import BrowserCheck
 from training_reader_browser import clocked, picture, read_issues
@@ -94,7 +100,12 @@ def history(browser, base, db, out, report, *, before, drill=True):
             page.wait_for_timeout(160)
             name = f"history-{width}" + ("-150" if scale != 100 else "")
             measure = result[name] = screen(page, out, name)
-            if not before:
+            if not before and report["multi_period"]["observation_summary"].get("graph"):
+                check_chart(page, report["multi_period"]["observation_summary"],report["markdown"])
+                assert measure["overflow"] <= 1
+                measure["step_px"]=page.locator(".hz-step").evaluate("e=>parseFloat(getComputedStyle(e).fontSize)")
+                assert measure["step_px"]>=(23 if scale>100 else 16)
+            elif not before:
                 brief = report["multi_period"]["observation_summary"]["brief"]
                 assert measure["overflow"] <= 1
                 for part, text in brief.items():
@@ -104,7 +115,7 @@ def history(browser, base, db, out, report, *, before, drill=True):
                     assert box["text"] == text and text in report["markdown"], (part, box)
                     if width >= 390 and part != "update":
                         assert box["visible"] and box["font_px"] >= 16, (part, box)
-        if not before:
+        if not before and not report["multi_period"]["observation_summary"].get("graph"):
             assert result["history-320-150"]["boxes"]["action"]["font_px"] >= 23
         page.set_viewport_size({"width": 390, "height": 844})
         open_summary(page, url, identity)
@@ -112,6 +123,7 @@ def history(browser, base, db, out, report, *, before, drill=True):
         if drill:
             for role in ("finding", "body", "action"):
                 open_summary(page, url, identity)
+                signed_prose(page)
                 target = page.locator(f'[data-hz-brief="{role}"] a.hz-observation-link')
                 if not target.count():
                     continue
@@ -130,6 +142,7 @@ def history(browser, base, db, out, report, *, before, drill=True):
                 for title, exercise in [("平板", "psa.ex.barbell_bench_press"), ("上斜", "psa.ex.dumbbell_incline_press"),
                                         ("夹胸", "psa.ex.cable_chest_fly")]:
                     open_summary(page, url, identity)
+                    signed_prose(page)
                     item = page.locator('[data-hz-brief="finding"] a.hz-observation-claim').filter(has_text=title)
                     item.click()
                     page.get_by_text("原组修订", exact=False).first.wait_for()
@@ -193,7 +206,9 @@ def report_case(browser, folder, database, name, out, before, generate, archive)
                     report = load_report(repo, identity)
                     save_report(repo, report, out)
                 if name != "failure":
-                    if not before:
+                    if not before and report["multi_period"]["observation_summary"].get("graph"):
+                        check_chart(page,report["multi_period"]["observation_summary"], report["markdown"])
+                    elif not before:
                         for role in ("finding", "body", "action", "safety"):
                             line = report["multi_period"]["observation_summary"]["brief"][role]
                             box = data["generated"]["boxes"][role]

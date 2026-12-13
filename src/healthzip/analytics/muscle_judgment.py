@@ -8,7 +8,7 @@ from zoneinfo import ZoneInfo
 from healthzip.science.contracts import Window, canonical_hash, finite, instant
 from healthzip.training.ontology import muscle_target_registry
 
-VERSION = "muscle-judgment-facts-1.7.0"
+VERSION = "muscle-judgment-facts-1.8.0"
 BACKGROUND_DAYS = 42
 MAX_TRACKS = 12
 MAX_POINTS = 96
@@ -89,6 +89,7 @@ def _point(row, track, scope, lower, upper, day_zero, zone, event_bindings):
             "normalized_load": finite(row.get("load")), "normalized_unit": row.get("unit"), "load_basis": track.get("load_basis"),
             "rir": row.get("rir"), "rir_interval": row.get("rir_interval"), "rpe": row.get("rpe"),
             "rpe_scale": row.get("rpe_scale"), "rest_seconds": row.get("rest_seconds"), "quality": quality,
+            "rest_recorded_method": row.get("rest_recorded_method"), "rir_qualifier": row.get("rir_qualifier"),
             "pain_flag": bool(pain) if pain is not None else None, "stop_reason": row.get("stop_reason"),
             "is_reference": row.get("reference_set") is True, "comparison_eligible": not restrictions,
             "limitations": restrictions, "sleep": None, "physiology": []}
@@ -473,10 +474,11 @@ def _case(meta, scope, rows, plan, declarations, *, body=(), priority_missing=Fa
         bases.add("reviewed_anatomical_participation")
     fingerprint_fields = ("id", "revision", "series_id", "session_id", "session_exercise_id", "occurred_at",
                           "exercise_id", "set_position", "condition", "mode", "load", "load_unit", "unit",
-                          "rest_seconds", "quality", "pain_flag", "limitations", "comparison_eligible", "available_at", "date", "value", "rir",
+                          "rest_seconds", "rest_recorded_method", "rir_qualifier", "rir_interval",
+                          "quality", "pain_flag", "limitations", "comparison_eligible", "available_at", "date", "value", "rir",
                           "exercise_position", "prior_completed_work_sets", "attribution", "sleep", "physiology", "late_body",
                           "same_task_repeatability")
-    if scope["kind"] == "week":
+    if scope["kind"] in {"week", "month"}:
         fingerprint_fields += ("previous_actual_ref", "previous_actual_time", "previous_uncertain")
     case = {"version": VERSION, "target_id": meta["target_id"], "target_label": meta["label_zh"], "scope": scope,
             "attribution": {"basis": sorted(bases),
@@ -593,12 +595,13 @@ def prepare_report_inputs(multi, *, include_ordinary=True):
     if scope["kind"] == "week" and history.get("start"):
         lookup = {**scope, "background_start": history["start"]}
     rows = _rows(history["strength"], lookup, refs)
-    if scope["kind"] == "week":
+    if scope["kind"] in {"week", "month"}:
         from healthzip.workflows.longitudinal import with_work_positions
 
         from .weekly_observations import bind_neighbors
 
         bind_neighbors(rows, with_work_positions(multi.get("raw_training_records", ())), end=scope["observed_end"])
+    if scope["kind"] == "week":
         # A distant predecessor is needed only for an actual this week. Do
         # not add an unrelated late import to another target's model input.
         lower = instant(scope["background_start"])

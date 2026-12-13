@@ -41,7 +41,7 @@ LOAD_LABELS = {
 }
 COPY_FIELDS = ("load_value", "load_unit", "reps", "duration_s", "distance_m")
 TEXT_FIELDS = {"load_unit", "stop_reason", "set_type"}
-MAIN_FIELDS = {*COPY_FIELDS, *TEXT_FIELDS, "body_mass_kg", "added_load_kg", "assistance_value", "rir"}
+MAIN_FIELDS = {*COPY_FIELDS, *TEXT_FIELDS, "body_mass_kg", "added_load_kg", "assistance_value", "rir", "rest_recorded_s"}
 
 
 def _event(command_id, purpose):
@@ -452,7 +452,7 @@ def _session_review_reading(repo, session, state):
                 action.update(groups=[], daily_decisions={}, rule_authority={}, comparison_trajectories=[])
             # Only project selectors that the service recognizes. The actual
             # write validates the entire snapshot again in its transaction.
-            action["option_selectors"] = existing_candidates([action]) if (
+            action["option_selectors"] = existing_candidates([action], include_plan_checks=True) if (
                 active and check and check.get("candidate_permitted") is True
                 and check.get("instance_id") == action["instance_id"]) else []
             actions.append(action)
@@ -633,12 +633,16 @@ def _save_set(svc, payload, event_id):
     changes = deepcopy(payload.get("changes") or {})
     if set(changes) - MAIN_FIELDS:
         raise TrainingError("该字段请在组详情中保存")
+    # The workbench accepts only a direct manual entry. Never source this
+    # value from the timer, elapsed timestamps, a protocol or a previous set.
+    if "rest_recorded_s" in changes:
+        changes["rest_recorded_method"] = "manual" if changes["rest_recorded_s"] is not None else None
     if current.get("completion_state") == "completed":
         if not payload.get("correction"):
             # A second completion is read-only, including after a lost receipt.
             if payload.get("complete"):
                 equivalent = all(
-                    (current.get(key) or None) == (value or None) if key in TEXT_FIELDS
+                    (current.get(key) or None) == (value or None) if key in TEXT_FIELDS or key == "rest_recorded_method"
                     else numeric(current.get(key), key, integer=key == "reps") == numeric(value, key, integer=key == "reps")
                     for key, value in changes.items()
                 )

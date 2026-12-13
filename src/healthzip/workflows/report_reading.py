@@ -275,7 +275,7 @@ def _brief_links(evidence, references):
         for ref in references[role]:
             key = ((role, ref["series_id"], ref["metric"], ref["from_ref"], ref["to_ref"])
                    if role == "body" else (role, ref))
-            matches.extend(index.get(key, ()))
+            matches.extend(index.get(key) or (index.get(("finding", ref), ()) if role == "action" else ()))
         links[role] = list(dict.fromkeys(matches))
     return links
 
@@ -312,7 +312,7 @@ def _record(p, display):
     return {**{k: p.get(k) for k in (
         "id", "revision", "date", "occurred_at", "local_time", "session_id", "session_exercise_id",
         "exercise_id", "exercise", "exercise_position", "prior_completed_work_sets", "set_position",
-        "value", "unit", "load", "load_unit", "load_basis", "rir", "rir_interval", "rest_seconds", "sleep",
+        "value", "unit", "load", "load_unit", "load_basis", "rir", "rir_interval", "rest_seconds", "rest_recorded_method", "sleep",
         "physiology", "comparison_eligible", "limitations", "late_body", "mode", "phase", "source_event_id",
         "available_at", "condition", "quality", "pain_flag", "series_id")}, "display_exercise": display}
 
@@ -346,7 +346,7 @@ def _question_evidence(actions, inventory, records, evidence, primary_refs):
             continue
         pair = action.get("followup") or {}
         points = [previous["baseline"], previous.get("preceding_record"), pair.get("preceding_record"), pair.get("prior_higher_record"),
-                  *pair.get("points", ()), *action.get("new_actuals", ()), *action.get("historical_additions", ())]
+                  *pair.get("history", ()), *pair.get("points", ()), *action.get("new_actuals", ()), *action.get("historical_additions", ())]
         refs = {p["id"] for p in points if p and p["id"] in inventory}
         if not refs:
             continue
@@ -628,6 +628,17 @@ def build_observation_summary(cases, window, *, body_series=(), period="month", 
             if weekly or (matches and claim["text"] in brief[role]):
                 bound_claims.append({**claim, "evidence": matches})
         extra.update(brief_links=links, brief_claims=bound_claims)
+    from .report_graph import project
+    if graph := project(targets, all_facts, inventory, actions, weekly, focus):
+        if len(graph["scopes"]) > 1:
+            for scope, target in zip(graph["scopes"], targets, strict=True):
+                selected = [a for a in actions if a["target_id"] == target["target_id"] and
+                            (a["target_id"] is not None or a["series_id"] in target["series_ids"])]
+                args = ([target], selected, {"pairs": []}, all_facts, training)
+                _, local = (week_brief(*args, [], "", plan_date=plan_date)
+                            if weekly else brief_reading(*args))
+                scope["brief"] = {k: local[k] for k in ("action", "safety", "body", "update")}
+        extra["graph"] = graph
     if weekly:
         pair_dates = {instant(sleep["ended_at"]).astimezone(ZoneInfo(window["timezone"])).date()
                       for i in links["body"] if evidence[i]["metric"] == "main_sleep_minutes"
@@ -645,7 +656,7 @@ def build_observation_summary(cases, window, *, body_series=(), period="month", 
     if weekly or ordinary:
         extra["action_groups"] = [t for t in targets if t["target_id"] is None]
         targets = [t for t in targets if t["target_id"] is not None]
-    return {"version": "observation-reading-7", "period": period, "window": window, "targets": targets,
+    return {"version": "observation-reading-8", "period": period, "window": window, "targets": targets,
             **extra, "brief": brief, "review_focus": focus, "evidence": evidence,
             "body": body, "actions": actions, "records": ordered,
             "overall_review": overall,
@@ -844,6 +855,8 @@ def observation_reference_lines(summary):
     lines = ["### 关键记录来源（按表中顺序）", ""] if summary["records"] else []
     index = {}
     sources = {}
+    for attempt in summary.get("stopped_sets", ()):
+        lines.append(f"- 中止组 · {attempt['ended_at']} · 原组 {attempt['set_uuid']} · 修订 {attempt['revision']} · 0 次")
     for i, p in enumerate(summary["records"], 1):
         index[p["id"]] = i
         rest = "休息未记录" if p["rest_seconds"] is None else f"休息 {number(p['rest_seconds'])} 秒"
@@ -852,6 +865,8 @@ def observation_reference_lines(summary):
         for obs in [*(p["sleep"] or []), *(p["physiology"] or [])]:
             refs = tuple(obs.get("record_refs") or [obs.get("record_ref")])
             sources.setdefault(refs, obs)
+    from .report_graph import graph_lines
+    lines.extend(graph_lines(summary.get("graph"), summary.get("period")=="week"))
     for action in summary["actions"]:
         prior = action.get("prior_observation")
         if not prior:
@@ -859,11 +874,13 @@ def observation_reference_lines(summary):
         followup = action.get("followup") or {}
         revision = action.get("baseline_revision_change") or {}
         new = action.get("new_actuals") or followup.get("points") or []
+        old_path=[pt for pt in followup.get("history", ()) if pt["id"] not in {p["id"] for p in new}]
         lines += ["", f"### {action['exercise']}第 {action['set_position']} 个工作组 · 跨期核对", "",
                   f"上次签发 {prior['source_id']} · 资料截止 {prior['cutoff_time']}"]
         for role, point in [("上次依据", prior["baseline"]), ("已停用", prior.get("retired_baseline")),
                             ("本次订正", revision.get("current")), ("此前高点", followup.get("prior_higher_record")),
-                            ("上次之前", followup.get("preceding_record")), *(("新增实绩", p) for p in new)]:
+                            ("上次之前", followup.get("preceding_record")), *(("此前已见", p) for p in old_path),
+                            *(("新增实绩", p) for p in new)]:
             if point:
                 actual = ("未记录" if point.get("value") is None else
                           f"{number(point['value'])} {outcome_unit_label(point.get('unit') or 'repetitions')}")

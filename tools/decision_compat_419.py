@@ -60,7 +60,13 @@ def run(browser, work, name, out, archive, previous):
             open_summary(page, base + "/?workspace=review&report=" + uid, uid)
             screen(page, directory, prefix)
             if previous:
-                assert (directory / (prefix + ".txt")).read_bytes() == (previous / name / (prefix + ".txt")).read_bytes()
+                # Compare the entire report workspace after the site header.
+                # 4.22 adds a theme popover and replaces the old logo.
+                def workspace(path):
+                    _, marker, body = path.read_bytes().partition("返回当前周期复盘".encode())
+                    assert marker and body
+                    return marker+body
+                assert workspace(directory / (prefix + ".txt")) == workspace(previous / name / (prefix + ".txt"))
             state[prefix] = web.download_report(page, report["markdown"], directory / (prefix + ".md"))
             assert state[prefix]["sha256"] == proof["sha256"]
             assert page.locator("[data-hz-review-model-calls]").get_attribute("data-hz-review-model-calls") == "0"

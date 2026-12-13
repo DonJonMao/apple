@@ -6,6 +6,7 @@ from zoneinfo import ZoneInfo
 from healthzip.analytics.report_observations import direct_rir_series, effort_direction, load_label
 from healthzip.science.contracts import instant
 
+from .observation_execution import next_check
 from .observation_handoff import handoff
 from .observation_prose import _duration, _names, current_points, preceding_work
 from .report_reading import outcome_unit_label
@@ -666,6 +667,8 @@ def _action_reading(relevant, changed, focus, actions, plan_date, refs):
             changes = plan.get("followup_condition_changes", ())
             if plan.get("historical_additions"):
                 constraints["等有新实绩再核对，补录不算新一场"].append(fact)
+            elif changes and (plan.get("followup") or {}).get("history"):
+                constraints["，" + next_check(plan)].append(fact)
             elif "rest_seconds" in changes:
                 constraints["先记下实际休息，休息可比后再看表现"].append(fact)
             elif not (fact["week"]["direction"] == "level" and _level_question(fact) == "reserve"):
@@ -712,6 +715,20 @@ def _action_reading(relevant, changed, focus, actions, plan_date, refs):
             separate["顺序与此前完成的工作组数" if order else "器械和负荷"].append(f)
     for reason, group in separate.items():
         add(group, "另核对" + reason)
+    # A stable first set does not close a second set's earlier decline.
+    for plan in actions:
+        sid = plan["series_id"]
+        old = plan.get("prior_observation") or {}
+        before = (old.get("preceding_record") or {}).get("value")
+        previous = (old.get("baseline") or {}).get("value")
+        if (sid in subjects or plan["status"] != "awaiting_observation" or before is None
+                or previous is None or before <= previous or not plan.get("set_position")
+                or plan.get("plan_status") not in {"selected", "not_selected"}):
+            continue
+        line = f"有安排时，轮到{plan['exercise']}第 {plan['set_position']} 组再看是否回升。"
+        refs["action"].append(sid)
+        refs["claims"].append({"role": "action", "text": line, "series_ids": [sid]})
+        sentences.append(line)
     return "".join(sentences), update
 
 

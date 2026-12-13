@@ -19,7 +19,7 @@ from flow_420_browser import DAYS, DROP, NEXT, clock_app, show_card, state, week
 from playwright.sync_api import sync_playwright
 from record_navigation_browser import expected, landing, snapshot, write
 from strength_workbench_browser_check import BrowserCheck, isolated_app
-from training_reader_browser import picture, read_issues
+from training_reader_browser import picture, read_issues, verify_review
 
 import healthzip
 from healthzip.db.repository import Repository
@@ -446,7 +446,7 @@ def route(check, base, folder, result, spec):
         and signed["session_id"] != session2["id"] == current_card["session_id"]
         and current_card["review_id"]
         == check.testid("session-review").get_attribute("data-review-id")
-        and current_card["today_reading"]["headline"] in current_text
+        and verify_review(check, current_card)
         and result["next_week"] in json.dumps(current_card)
     )
     group_details(check, result, current_card, "return")

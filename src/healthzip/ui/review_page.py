@@ -201,13 +201,13 @@ def render_review(repo, *, timezone_name="Asia/Shanghai"):
 
     opened_key = "opened_report:" + str(repo.path.resolve())
     if st.session_state.get(opened_key) or st.query_params.get("report"):
-        toolbar = st.container(horizontal=True, gap="xsmall")
+        toolbar = st.container(horizontal=True, gap="xsmall", key="report_tools")
         toolbar.button("返回当前周期复盘", key="close_saved_report", on_click=_set_history_report, args=(opened_key,))
         _history(repo, toolbar=toolbar)
         return
     compact = (st.query_params.get("report_job") and st.query_params.get("report_mode") in {"month", "week"}
                and st.session_state.get("review_section", "周月复盘") in {"周月复盘", "报告"})
-    toolbar = st.container(horizontal=True, gap="xsmall") if compact else None
+    toolbar = st.container(horizontal=True, gap="xsmall", key="generated_tools") if compact else None
     if not compact:
         st.subheader("复盘")
     if st.session_state.get("review_section") == "行动复评":
@@ -220,7 +220,8 @@ def render_review(repo, *, timezone_name="Asia/Shanghai"):
         return
     if "review_section" not in st.session_state and st.query_params.get("report_mode") == "day":
         st.session_state["review_section"] = "训练日"
-    with toolbar.popover("复盘") if toolbar else nullcontext():
+    options = toolbar.popover("复盘") if toolbar else None
+    with options if options else nullcontext():
         section = st.radio("复盘内容", ["周月复盘", "训练日", "问题分析", "报告"], horizontal=True, key="review_section")
     if section == "问题分析":
         from healthzip.ui.question_page import render_questions
@@ -231,7 +232,7 @@ def render_review(repo, *, timezone_name="Asia/Shanghai"):
     if section == "训练日":
         _render_day_entry(repo, timezone_name)
     else:
-        _render_period_preview(repo, timezone_name, section, toolbar=toolbar)
+        _render_period_preview(repo, timezone_name, section, toolbar=toolbar, options=options)
     if section == "报告" and st.toggle("导出自定义分析窗口", key="review_custom_export"):
         render_legacy_review(repo, timezone_name=timezone_name, section="报告", show_history=False)
     _history(repo)
@@ -258,7 +259,7 @@ def _render_day_entry(repo, timezone_name):
         _render_calendar_job(repo, timezone_name, "day", report_date=selected.isoformat())
 
 
-def _render_period_preview(repo, timezone_name, section, *, toolbar=None):
+def _render_period_preview(repo, timezone_name, section, *, toolbar=None, options=None):
     from datetime import date
 
     from healthzip.analytics import workspaces
@@ -313,7 +314,7 @@ def _render_period_preview(repo, timezone_name, section, *, toolbar=None):
                             report_month=report_month, plan_session_id=plan_session_id, week_start=week_start)
     compact = current[2] and (current[2]["status"] in {"pending", "ready"} or bool(current[2].get("fact_preview")))
     settings_key = "report_settings:" + str(repo.path.resolve()) + ":" + str((current[1] or {}).get("key", "select"))
-    with st.expander("报告设置", expanded=not compact, key=settings_key):
+    with (options or st).expander("报告设置", expanded=not compact, key=settings_key):
         label = st.radio("复盘范围", ["本周", "本月"], horizontal=True, key="review_period",
                          on_change=_clear_report_job_location)
         period = "week" if label == "本周" else "month"
@@ -517,7 +518,7 @@ def _render_report_progress(slot, database, context_id, *, status=None, toolbar=
     pending = status["status"] == "pending"
     if from_fragment and not pending:
         st.rerun()
-    if pending:
+    if pending and not status.get("fact_preview"):
         st.info(f"{report_progress(job['key'])} · 已用 {status['elapsed_seconds']:.0f} 秒。可以切页，返回后继续查看。")
     if status["status"] != "ready":
         if preview := status.get("fact_preview"):

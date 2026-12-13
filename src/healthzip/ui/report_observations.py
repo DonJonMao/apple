@@ -179,6 +179,9 @@ def _claim_links(report, summary, role):
 
 def _brief(report, summary, *, preview=False):
     """One signed first screen, also used while the explanation is pending."""
+    from .report_graph import render_graph
+
+    chart = render_graph(report, summary, preview=preview)
     brief = summary["brief"]
     month = report.get("report_month") or summary["window"]["start"][:7]
     until = summary.get("last_training_date")
@@ -195,9 +198,10 @@ def _brief(report, summary, *, preview=False):
 
     # Only escaped, signed strings are interpolated. The group links are also
     # ordinary keyboard-accessible URLs to the exact frozen version.
-    st.markdown(
-        f'<article class="hz-month" data-hz-monthly-summary="{escape(summary["version"])}" '
-        f'{identity}="{escape(report["report_id"])}" data-reading-view="{escape(version)}">'
+    marker = "" if chart else (f'data-hz-monthly-summary="{escape(summary["version"])}" '
+                                f'{identity}="{escape(report["report_id"])}" data-reading-view="{escape(version)}"')
+    original = (
+        f'<article class="hz-month" {marker}>'
         f'<div class="hz-month-meta">{escape(meta)}</div>'
         f'<h2 data-hz-monthly-first-finding="true" data-hz-brief="finding">{content("finding")}</h2>'
         f'<p data-hz-brief="body">{content("body")}</p>'
@@ -205,7 +209,10 @@ def _brief(report, summary, *, preview=False):
         f'<p data-hz-brief="action">{content("action")}</p>'
         f'<p data-hz-brief="safety">{escape(brief["safety"])}</p></section>'
         f'<p data-hz-brief="update">{escape(brief["update"])}</p>'
-        '</article>', unsafe_allow_html=True)
+        '</article>')
+    if chart:
+        original = '<details class="hz-signed-text"><summary>阅读签发原文与逐句依据</summary>' + original + '</details>'
+    st.markdown(original, unsafe_allow_html=True)
 
 
 def render_fact_preview(preview, *, pending):

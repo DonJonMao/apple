@@ -24,8 +24,8 @@ from healthzip.training.service import TrainingError, TrainingService
 from healthzip.workflows import WorkflowRequest, run_workflow
 from healthzip.workflows.dependencies import input_version
 
-VERSION = "current-training-2.2.0"
-SESSION_ACTION_VERSION = "session-review-action-1.2.0"
+VERSION = "current-training-2.3.0"
+SESSION_ACTION_VERSION = "session-review-action-1.3.0"
 STRATEGIES = ("double_progression", "heavier_lower_reps", "repetition_progression")
 _KNOWLEDGE_SIGNATURES = OrderedDict()
 _KNOWLEDGE_SIGNATURE_LOCK = RLock()
@@ -237,6 +237,7 @@ def _action_review_authorities(prepared, context, settings, refusals):
 
 def _daily_groups(advice, history, settings, authorities, *, work_only=False, conflicted_targets=()):
     from healthzip.training.daily_decisions import option
+    from healthzip.training.option_scope import bind_confirmations
 
     instance = advice["instance"]
     remaining = {s["set_uuid"] for s in instance["sets"] if s.get("completion_state") == "draft"
@@ -244,12 +245,14 @@ def _daily_groups(advice, history, settings, authorities, *, work_only=False, co
                  and (not work_only or s.get("set_type") == "work")
                  and s["set_uuid"] not in conflicted_targets
                  and advice["session"].get("session_status") in {"draft", "in_progress", "paused"}}
-    return [{"set_uuid": selected["set_uuid"], "original_target": selected,
+    groups = [{"set_uuid": selected["set_uuid"], "original_target": selected,
              "options": [option(record, history, selected["target"], settings["available_loads"], strategy,
                           authorities.get(strategy, {"principles": [], "excluded": [{"reason": "local_knowledge_store_missing"}]}),
                           advice["context"], target_set_uuid=selected["set_uuid"])
                          for record in history["records"] or [None] for strategy in STRATEGIES]}
             for selected in advice["effective_targets"]["sets"] if selected["set_uuid"] in remaining]
+    bind_confirmations(groups, instance, advice["session"], history, advice["context"]["local_applicability"])
+    return groups
 
 
 def evaluate_action_review(repo, session, instance, *, prepared, goals=None):

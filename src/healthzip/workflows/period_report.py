@@ -37,7 +37,7 @@ BODY = ("STATE-SLEEP-MAIN", "STATE-SLEEP-24H", "STATE-SLEEP-COVERAGE", "STATE-SL
         "ENERGY-RECORD-COVERAGE", "ENERGY-IDENTIFIABILITY")
 
 
-REPORT_VERSION = "joint-period-report-4.21.0"
+REPORT_VERSION = "joint-period-report-4.22.0"
 DAY_REPORT_VERSION = "joint-period-report-4.12.0"
 
 
@@ -481,6 +481,9 @@ def _assemble(repo, analysis, period, knowledge_root, before, knowledge_before, 
                 cases, period_window, body_series=multi_period.get("body", ()), period=period,
                 ordinary=ordinary, plan_date=(multi_period.get("report_plan") or {}).get("local_date"))
             summary = multi_period["observation_summary"]
+            from .report_graph import annotate_stopped_sets
+
+            annotate_stopped_sets(summary, multi_period.get("raw_training_records", ()))
             if summary["targets"]:
                 multi_period["findings"] = [t["conclusion"] for t in summary["targets"]]
             if period == "week" and not summary["coverage"]["recorded_work_sets"] and (multi_period.get("focus_fact") or {}).get("kind") == "body_record":

@@ -186,9 +186,10 @@ def _read_selected(repo, kind, identity, index, *, user_id="local"):
 
 
 _IDENTITY = ("exercise_id", "set_position", "condition", "load", "load_unit", "load_basis", "mode", "unit")
-_EXECUTION = ("exercise_position", "prior_completed_work_sets", "rir", "rir_interval", "rest_seconds")
+_EXECUTION = ("exercise_position", "prior_completed_work_sets", "rir", "rir_interval", "rir_qualifier",
+              "rest_seconds", "rest_recorded_method")
 _POINT_FIELDS = ("id", "revision", "date", "occurred_at", "available_at", "value", "session_id",
-                 "session_exercise_id", "comparison_eligible", "limitations", *_IDENTITY, *_EXECUTION)
+                 "session_exercise_id", "comparison_eligible", "limitations", "phase", "local_time", *_IDENTITY, *_EXECUTION)
 
 
 def _point_ref(point):
@@ -197,6 +198,20 @@ def _point_ref(point):
 
 def _same_fields(left, right, fields):
     return all(left.get(k) == right.get(k) for k in fields)
+
+
+def _matches_signed(point, current, *, recheck=False):
+    """A pre-4.22 signature did not carry rest method or reserve qualifier."""
+    if instant(point["occurred_at"]) != instant(current["occurred_at"]):
+        return False
+    fields = (*_IDENTITY, *_EXECUTION, "session_id", "session_exercise_id")
+    if point["revision"] == current["revision"]:
+        fields = (*fields, "value")
+        # Only the same original revision can supply a newly frozen field.
+        fields = tuple(k for k in fields if k in point or k not in {"rest_recorded_method", "rir_qualifier"})
+    elif not recheck:
+        return False
+    return _same_fields(point, current, fields)
 
 
 def _record_status(point, ambiguous):
@@ -210,6 +225,31 @@ def _record_status(point, ambiguous):
     if set(point.get("limitations", ())) == {"review_training_protocol_incompatible"}:
         return "descriptive"
     return "ineligible"
+
+
+def _adjacent(before, after):
+    # A disputed/moved/aborted actual can be absent from a selected series.
+    # Its original position in the complete weekly inventory still breaks it.
+    return ("previous_actual_ref" not in after or
+            (after.get("previous_actual_ref") == before["id"] and not after.get("previous_uncertain")))
+
+
+def _recent(points, ambiguous):
+    """Keep the latest uninterrupted execution separately from the old question."""
+    end = points[-1]
+    if _record_status(end, ambiguous) != "eligible":
+        return []
+    run = [end]
+    for p in reversed(points[:-1]):
+        if (not _adjacent(p, run[-1]) or _record_status(p, ambiguous) != "eligible"
+                or not _same_fields(end, p, (*_IDENTITY, *_EXECUTION))):
+            break
+        run.append(p)
+    return [_point_ref(p) for p in reversed(run)]
+
+
+def _execution_changes(anchor, later):
+    return [field for field in _EXECUTION if any(anchor.get(field) != point.get(field) for point in later)]
 
 
 def _prior_higher_record(earlier, current, latest):
@@ -312,6 +352,7 @@ def _update_action(action, previous, fact, known, case, index):
     if anchor and anchor["revision"] != baseline["revision"]:
         action["baseline_revision_change"] = {"previous": baseline, "current": _point_ref(anchor)}
     origin = (old or baseline).get("occurred_at")
+    prior["timezone"] = case["scope"].get("timezone")
     # Check chronology before selecting a load, equipment or protocol. A
     # second side or a different set position is an independent task.
     side = (action.get("comparison_condition") or {}).get("side")
@@ -374,11 +415,15 @@ def _update_action(action, previous, fact, known, case, index):
             ) else "not_visible_under_original_conditions"
         return
     eligibility = _record_status(anchor, ambiguous)
-    if (eligibility == "ineligible" or instant(anchor["occurred_at"]) != instant(old["occurred_at"])
-            or not _same_fields(old, anchor, (*_IDENTITY, *_EXECUTION, "session_id", "session_exercise_id"))
+    if (eligibility == "ineligible" or not _matches_signed(old, anchor, recheck=True)
             or (baseline["revision"] == anchor["revision"] and baseline["value"] != anchor["value"])):
         action.update(status="baseline_ineligible", baseline=baseline)
         return
+    # Already published groups constrain a comparison even if only the final
+    # actual is newly visible. Never join around an omitted or withdrawn group.
+    path = [anchor, *later]
+    missing = {p["id"] for p in earlier if instant(p["occurred_at"]) > instant(origin)} - {p["id"] for p in later}
+    interrupted = bool(missing) or any(not _adjacent(a, b) for a, b in zip(path, later))
     # A correction can replace the measurement only after eligibility checks.
     action["baseline"] = action.get("baseline_revision_change", {}).get("current", baseline)
     if not new:
@@ -388,23 +433,24 @@ def _update_action(action, previous, fact, known, case, index):
         if (scope["kind"] == "pretraining" and later and not action.get("historical_additions")
                 and not action.get("baseline_revision_change") and eligibility == "eligible"):
             latest = later[-1]
-            recorded = known.get(latest["id"])
-            if (recorded and _same_fields(anchor, latest, _IDENTITY)
-                    and _same_fields(recorded, latest, (*_IDENTITY, *_EXECUTION, "revision", "value",
-                                                           "session_id", "session_exercise_id", "occurred_at"))
-                    and _record_status(latest, ambiguous) == "eligible"
-                    and _record_status(recorded, {}) == "eligible"):
-                fields = [key for key in _EXECUTION if anchor.get(key) != latest.get(key)]
+            if not interrupted and all(
+                    _same_fields(anchor, p, _IDENTITY) and _record_status(p, ambiguous) == "eligible"
+                    and p["id"] in known and _record_status(known[p["id"]], {}) == "eligible"
+                    and _matches_signed(known[p["id"]], p) for p in later):
+                fields = _execution_changes(anchor, later)
                 if fields:
                     prior["separate_actual"] = _point_ref(latest)
                     prior["execution_differences"] = fields
-        if (case["scope"]["kind"] == "week" and eligibility == "eligible"
+                    prior["from_ref"] = _point_ref(anchor)
+                    prior["history"] = [_point_ref(p) for p in later]
+                    prior["recent"] = _recent(path, ambiguous)
+        if (scope["kind"] in {"week", "pretraining"} and eligibility == "eligible" and not later
                 and not action.get("baseline_revision_change") and not prior.get("retired_baseline")):
             if before := _previous_record(anchor, peers, ambiguous, earlier):
                 prior["preceding_record"] = before
         return
     # Never erase an interrupted sequence by filtering out a backfill.
-    if action.get("historical_additions"):
+    if action.get("historical_additions") or interrupted:
         action["status"] = "incompatible_conditions"
         action["interrupted"] = True
         if _record_status(new[-1], ambiguous) == "eligible":
@@ -426,15 +472,18 @@ def _update_action(action, previous, fact, known, case, index):
             if _record_status(last, ambiguous) == "eligible":
                 action["restart"] = _point_ref(last)
             return
-    statuses = [_record_status(p, ambiguous) for p in new]
+    statuses = [_record_status(p, ambiguous) for p in later]
     if "ineligible" in statuses or any(not _same_fields(anchor, point, _IDENTITY) for point in new):
         action["status"] = "new_record_ineligible"
+        if statuses[-1] == "eligible":
+            action["restart"] = _point_ref(later[-1])
         return
-    last = new[-1]
-    changes = [field for field in _EXECUTION if any(anchor.get(field) != point.get(field) for point in new)]
+    last = later[-1]
+    changes = _execution_changes(anchor, later)
     result = {"record_ids": [p["id"] for p in new], "from_date": anchor["date"], "to_date": last["date"],
               "before": anchor["value"], "after": last["value"], "first_new_ref": new[0]["id"],
               "points": action.pop("new_actuals"), "from_ref": _point_ref(anchor),
+              "history": [_point_ref(p) for p in later], "recent": _recent(path, ambiguous),
               "late_arrivals": [p["id"] for p in new if instant(p["occurred_at"]) < instant(index["observed_end"])]}
     action["followup"] = result
     if intervening:
@@ -451,7 +500,7 @@ def _update_action(action, previous, fact, known, case, index):
     delta = last["value"] - anchor["value"]
     action["status"] = "observed_rise" if delta > 0 else "observed_fall" if delta < 0 else "observed_level"
     if action["status"] == "observed_level":
-        higher = _prior_higher_record(earlier, points, last)
+        higher = _prior_higher_record(earlier, _recent(peers, ambiguous), last)
         if higher:
             result["prior_higher_record"] = higher
     if before := _previous_record(anchor, peers, ambiguous, earlier):
@@ -463,9 +512,10 @@ def _previous_record(anchor, peers, ambiguous, earlier):
     prior_points = [p for p in peers if instant(p["occurred_at"]) < instant(anchor["occurred_at"])]
     if prior_points:
         before = prior_points[-1]
-        if (_record_status(before, ambiguous) == "eligible"
+        if (_record_status(before, ambiguous) == "eligible" and _adjacent(before, anchor)
                 and _same_fields(anchor, before, (*_IDENTITY, *_EXECUTION))
-                and any((p["id"], p["revision"]) == (before["id"], before["revision"]) for p in earlier)):
+                and any(p["id"] == before["id"] and p.get("comparison_eligible")
+                        and _matches_signed(p, before) for p in earlier)):
             return _point_ref(before)
     return None
 
@@ -474,13 +524,15 @@ def execution_change(action):
     """A missing measurement cannot establish a different execution."""
     changes = action["followup_condition_changes"]
     followup = action["followup"]
-    affected = next(field for field in ("exercise_position", "prior_completed_work_sets", "rest_seconds",
-                                        "rir", "rir_interval") if field in changes)
-    name = {"exercise_position": "动作顺序", "prior_completed_work_sets": "前序工作组数",
-            "rest_seconds": "休息"}.get(affected, "自报余力")
+    labels = {"exercise_position": "动作顺序", "prior_completed_work_sets": "前序工作组数",
+              "rest_seconds": "休息", "rest_recorded_method": "休息记录方式",
+              "rir": "自报余力", "rir_interval": "自报余力", "rir_qualifier": "自报余力"}
     origin = followup.get("from_ref") or (action.get("prior_observation") or {}).get("baseline") or {}
-    missing = any(p.get(affected) is None for p in (origin, *followup["points"]))
-    return name, "待确认" if missing else "已变"
+    points = [origin, *(followup.get("history") or followup["points"])]
+    fields = [field for field in labels if field in changes
+              and not (field == "rest_recorded_method" and "rest_seconds" in changes)]
+    missing = any(p.get(field) is None for field in fields for p in points)
+    return "和".join(dict.fromkeys(labels[field] for field in fields)), "待确认" if missing else "已变"
 
 
 def followup_reading(action):
@@ -507,7 +559,7 @@ def followup_reading(action):
             reason = ("上次有不适或动作质量限制" if "pain_or_quality_restriction" in (current or old).get("limitations", ())
                       else "上次原组的比较条件不再成立")
         else:
-            reason = "新增记录中有资格受限或顺序不明的组"
+            reason = "原组之后有资格受限或顺序不明的组"
         text = prefix + reason + "，不能直接比较。"
         actual = action.get("latest_actual")
         if actual and actual.get("value") is not None:
@@ -523,7 +575,7 @@ def followup_reading(action):
             return prefix + "中途更换过条件，不跨段判升降。回到原条件后另行观察。"
         return prefix + ("新条件另记，原条件仍待观察。" if status == "incompatible_conditions" else
                          "还没有新记录，仍待观察。")
-    points = followup["points"]
+    points = followup.get("history") or followup["points"]
     values = [followup["before"], *(p["value"] for p in points)]
     if followup["late_arrivals"]:
         if set(followup["record_ids"]) == set(followup["late_arrivals"]):
@@ -534,6 +586,13 @@ def followup_reading(action):
                 f"这次 {followup['to_date']} 记录 {values[-1]:g} {unit}。中途更换过条件，不跨段判升降。")
     text = prefix + f"{followup['from_date']} 至 {followup['to_date']}，" + "→".join(f"{v:g}" for v in values) + f" {unit}。"
     if status == "observed_under_changed_conditions":
+        if followup.get("history"):
+            from .observation_execution import execution_note, next_check
+
+            if {"exercise_position", "prior_completed_work_sets"}.intersection(action["followup_condition_changes"]):
+                text = (prefix + f"原组 {followup['from_date']} 记录 {values[0]:g} {unit}，"
+                        f"末次 {followup['to_date']} 记录 {values[-1]:g} {unit}。")
+            return text + execution_note(action, detail=True) + "。" + next_check(action) + "。"
         cause, state = execution_change(action)
         return text + f"{cause}{state}，不直接更新原条件走势。下次记录{cause}，再看表现能否重现，单次变化不能确认原因。"
     if status == "descriptive_difference":

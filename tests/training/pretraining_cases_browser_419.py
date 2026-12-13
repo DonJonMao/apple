@@ -75,7 +75,7 @@ def capture(root, browser, folder, out, name):
             text = review().inner_text()
             (out / "reading.txt").write_text(text)
             pic = details["screen"] = picture(check, "review", 390)
-            checks["first-screen"] = verify_card(pic, saved)
+            checks["first-screen"] = verify_card(check, pic, saved)
             checks["width"] = pic["width"] >= pic["scroll"] and not pic["badControls"]
             if name in ORDINARY:
                 checks["facts"] = all(s in text for s in ("12、10、8 次", "60 kg", "休息")) and "胸大肌" not in text
@@ -91,7 +91,12 @@ def capture(root, browser, folder, out, name):
             if name == "only_first":
                 checks["partial"] = all(s in text for s in ("8→10", "9→7", "8→6"))
             if name == "swapped":
-                checks["incline"] = "上斜" in text and "回落" in text
+                later = check.testid("review-later")
+                if later.count():
+                    assert later.get_attribute("data-instance-id") == session["exercises"][2]["id"]
+                    checks["incline"] = all(v in later.inner_text() for v in ("上斜", "12→10→8 次", "回升"))
+                else:
+                    checks["incline"] = "上斜" in text and "回落" in text
             why = check.frame.locator(".today-reading .review-reasons")
             checks["why"] = bool(why.count())
             if checks["why"]:

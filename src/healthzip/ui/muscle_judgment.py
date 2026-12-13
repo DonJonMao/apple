@@ -90,7 +90,9 @@ def render_report_judgments(repo, report, key, *, include_unavailable=True, deta
         if transition := entry.get("transition"):
             st.write("期内转折 · " + transition["text"])
         step = step_reading(entry["next_step"])
-        st.write(f"{'下月' if report['period'] == 'month' else '下周'}优先关注 · {step['exercise']} · {step['condition']}")
+        title = "下月" if report["period"] == "month" else "下周"
+        context = "这项解释可复核" if entry.get("weekly_action_label") else "优先关注"
+        st.write(f"{title}{context} · {step['exercise']} · {step['condition']}")
         for field in ("reason", "alternative"):
             if step.get(field):
                 st.caption(step[field])

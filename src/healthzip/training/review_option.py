@@ -1,6 +1,8 @@
 """Validate a voluntary plan edit inside the training write transaction."""
 from healthzip.ai.muscle_judgment import existing_candidates
 
+from .daily_history import _review_comparability
+from .option_scope import option_plan, same_plan, work_positions
 from .semantics import TrainingError
 from .session_review import review_reading_status, review_state
 
@@ -26,7 +28,21 @@ def resolve_review_option(svc, payload, *, current_session_id, context_id):
     group_index, option_index = payload.get("group_index"), payload.get("option_index")
     if any(type(index) is not int or index < 0 for index in (group_index, option_index)):
         raise TrainingError("可选安排身份无效")
-    candidates = existing_candidates(review.get("actions", ()))
+    action = next((item for item in review["actions"] if item["instance_id"] == payload.get("instance_id")), None)
+    if (not action or group_index >= len(action["groups"])
+            or option_index >= len(action["groups"][group_index]["options"])):
+        raise TrainingError("可选安排身份无效")
+    group = action["groups"][group_index]
+    option = group["options"][option_index]
+    access = option.get("confirmation") or {}
+    check = action["local_applicability"]
+    if check.get("candidate_permitted") is not True or check.get("instance_id") != action["instance_id"]:
+        raise TrainingError("请先核对今日状态，暂不能采用这个安排")
+    if access.get("status") == "other_group":
+        raise TrainingError("依据来自其他工作组，不能改写本组计划")
+    if access.get("status") == "already_planned":
+        raise TrainingError("这项安排已在计划中，无需重复采纳")
+    candidates = existing_candidates(review.get("actions", ()), include_plan_checks=True)
     choice = next((candidate for candidate in candidates
                    if candidate["instance_id"] == payload.get("instance_id")
                    and candidate["group_index"] == group_index and candidate["option_index"] == option_index), None)
@@ -38,11 +54,8 @@ def resolve_review_option(svc, payload, *, current_session_id, context_id):
     if payload.get("set_id") != identity and (
             "set_id" in payload or len({c["target_set_uuid"] for c in candidates}) != 1):
         raise TrainingError("目标动作或组位已改变，请重新核对本组")
-    action = next(a for a in review["actions"] if a["instance_id"] == choice["instance_id"])
-    check = action["local_applicability"]
-    if check.get("candidate_permitted") is not True or check.get("instance_id") != action["instance_id"]:
-        raise TrainingError("不适或疲劳状态待核对，暂不能采用这个安排")
-    group = action["groups"][group_index]
+    if access["status"] == "check_plan" and payload.get("checked_plan_candidate_id") != choice["id"]:
+        raise TrainingError("本次计划与历史负荷不同，请先核对原计划是否适合修改")
     original = group["original_target"]
     row = svc.get_set(identity)
     if (row.get("deleted_at") or row.get("started_at") or row.get("ended_at") or row.get("set_type") != "work"
@@ -51,12 +64,30 @@ def resolve_review_option(svc, payload, *, current_session_id, context_id):
             or original["target"] != row["planned"] or original["revision"] != row["revision"]
             or type(payload.get("base_revision")) is not int or payload["base_revision"] != row["revision"]):
         raise TrainingError("本组记录或计划已改变，请重新核对")
-    source = group["options"][option_index]["basis"]["source_observation"]
+    source = option["basis"]["source_observation"]
+    original_row = svc.get_set(choice["source_set_id"])
+    source_instance = svc.get_session_exercise(original_row["session_exercise_id"])
+    target_instance = svc.get_session_exercise(action["instance_id"])
+    position = work_positions(source_instance["sets"]).get(source["set_uuid"])
+    if (not position or position != work_positions(target_instance["sets"]).get(identity)
+            or position != access["source_position"] or position != access["target_position"]
+            or original_row.get("deleted_at") or original_row["completion_state"] != "completed"
+            or source["session_exercise_id"] != source_instance["id"]
+            or source_instance.get("deleted_at") or target_instance.get("deleted_at")
+            or svc._session(original_row["session_id"]).get("deleted_at")
+            or original_row["session_id"] == row["session_id"]
+            or any(original_row.get(key) != source.get(key) for key in (
+                "set_uuid", "session_id", "revision", "completion_state", "set_type", "ended_at"))
+            or not _review_comparability(original_row, target_instance["condition"])["comparable"]):
+        raise TrainingError("原组记录或适用条件已变化，请重新核对")
+    target = option_plan(row["planned"], choice, target_instance["condition"])
+    if same_plan(row["planned"], target):
+        raise TrainingError("这项安排已在计划中，无需重复采纳")
     adoption = {"review_id": review["review_id"], "plan_revision": review["plan_revision"],
                 "source_revision": source["revision"], "revision_before": row["revision"],
                 "state_versions": review["dependencies"]["authority"]["questionnaire_versions"],
                 "candidate_id": choice["id"], "source_set_id": choice["source_set_id"],
                 "instance_id": action["instance_id"], "target_set_uuid": identity}
-    target = {**row["planned"], "load_value": choice["load"], "load_unit": choice["load_unit"],
-              "reps_min": choice["reps"], "reps_max": choice["reps"], "rir": choice.get("rir")}
+    adoption.update(source_work_position=position, target_work_position=position,
+                    strategy=option["strategy"], plan_checked=access["status"] == "check_plan")
     return row, target, adoption

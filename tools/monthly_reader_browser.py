@@ -85,6 +85,26 @@ def seed(database, case):
     return month, cutoff, select_plan
 
 
+def signed_prose(page):
+    if page.locator(".hz-signed-text:not([open])").count():
+        page.locator(".hz-signed-text > summary").click()
+
+
+def check_chart(page, summary, markdown):
+    article=page.locator("article.hz-decisions")
+    raw=json.loads(article.get_attribute("data-hz-view"))
+    assert all(raw[k]==value for k,value in summary["graph"].items())
+    assert raw["brief"]==summary["brief"]
+    for part,line in raw["brief"].items():
+        assert page.locator(f'[data-hz-brief="{part}"]').text_content()==line and line in markdown
+    scope=raw["scopes"][0]
+    mode="last" if raw["period"]=="week" else "month"
+    assert article.locator("h2").inner_text()==scope["titles"][mode]
+    assert article.locator(".hz-safety").is_visible() and article.locator(".hz-step").is_visible()
+    assert article.locator(".hz-week-row" if mode=="last" else ".hz-track").count()==len(scope["rows"] if mode=="last" else scope["tracks"])
+    assert article.evaluate("e=>e.scrollWidth<=e.clientWidth+1")
+
+
 def geometry(page):
     page.get_by_test_id("stMain").evaluate("e=>e.scrollTo(0,0)")
     page.evaluate("()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))")
@@ -121,7 +141,9 @@ def read(page, database, output, width, *, generated=False):
     path = output / f"{width}-{'generated' if generated else 'first-screen'}.png"
     page.screenshot(path=path)
     path.with_suffix(".txt").write_text(page.get_by_test_id("stMain").inner_text())
-    if brief := summary.get("brief"):
+    if summary.get("graph"):
+        check_chart(page, summary, signed["markdown"])
+    elif brief := summary.get("brief"):
         boxes = details["geometry"]["boxes"]
         assert details["geometry"]["overflow"] <= 1
         for part, line in brief.items():
@@ -175,8 +197,12 @@ def failure_receipt(page, database, output, width, started):
             settled(page)
         else:
             expect(page.get_by_text("事实版已保存，正在生成综合解释。", exact=True)).to_be_visible()
-        for part, line in report["multi_period"]["observation_summary"]["brief"].items():
-            assert preview.locator(f'[data-hz-brief="{part}"]').inner_text() == line
+        summary=report["multi_period"]["observation_summary"]
+        if summary.get("graph"):
+            check_chart(page, summary, report["markdown"])
+        else:
+            for part, line in summary["brief"].items():
+                assert preview.locator(f'[data-hz-brief="{part}"]').inner_text() == line
         receipt[stage] = geometry(page)
         page.screenshot(path=output / f"{width}-{stage}.png")
         download = page.get_by_role("button", name="下载已保存的事实版", exact=True)
@@ -211,6 +237,7 @@ def drill(page, identity, database, output, width):
     stem = output / str(width)
 
     def open_category(kind):
+        signed_prose(page)
         anchor = page.locator(f'[data-hz-brief="{kind}"] a.hz-observation-link')
         anchor.focus()
         assert anchor.evaluate("e=>document.activeElement===e")
@@ -221,7 +248,7 @@ def drill(page, identity, database, output, width):
 
     def back():
         page.get_by_role("link", name="← 返回月报概览").click()
-        page.locator("[data-hz-brief=finding]").wait_for()
+        page.locator("[data-hz-brief=finding]").wait_for(state="attached")
         settled(page)
         assert page.locator("[data-hz-report-id]").first.get_attribute("data-hz-report-id") == identity
 
@@ -422,7 +449,7 @@ def exercise(browser, base, output, database, width, month, select_plan, legacy_
                 view["button_seconds"] = perf_counter() - started
                 view["generated"] = read(page, database, output, width, generated=True)
                 identity = view["generated"]["id"]
-                if view["generated"]["version"] in {"observation-reading-3", "observation-reading-4", "observation-reading-5", "observation-reading-6", "observation-reading-7"}:
+                if view["generated"]["version"] in {"observation-reading-3", "observation-reading-4", "observation-reading-5", "observation-reading-6", "observation-reading-7", "observation-reading-8"}:
                     page.reload()
                     expect(page.locator(f'[data-hz-report-id="{identity}"]').first).to_be_attached(timeout=30000)
                     settled(page)
@@ -446,7 +473,7 @@ def exercise(browser, base, output, database, width, month, select_plan, legacy_
         page.reload()
         expect(page.locator(f'[data-hz-report-id="{identity}"]').first).to_be_attached(timeout=90000)
         settled(page)
-        if view["history"]["version"] in {"observation-reading-3", "observation-reading-4", "observation-reading-5", "observation-reading-6", "observation-reading-7"}:
+        if view["history"]["version"] in {"observation-reading-3", "observation-reading-4", "observation-reading-5", "observation-reading-6", "observation-reading-7", "observation-reading-8"}:
             if width == 1440 and output.name == "M01":
                 page.locator(".st-key-desktop_navigation").get_by_text("总览", exact=True).click()
                 expect(page.locator('[data-hz-render][data-workspace=overview]')).to_have_count(1)

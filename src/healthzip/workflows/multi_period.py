@@ -28,7 +28,7 @@ from healthzip.training.service import TrainingService
 
 from .longitudinal import ordinary_review
 
-VERSION = "calendar-multi-period-1.8"
+VERSION = "calendar-multi-period-1.9"
 # A chart/request revision cannot rename a physical track. Historical model
 # packets use its stable ID to bind the same original groups and positions.
 SERIES_IDENTITY = "calendar-multi-period-1.4"
@@ -357,7 +357,7 @@ def strength_facts(rows, events, windows, cutoff_time, *, separate_protocols=Fal
             mode = p["physical_condition"].get("measurement_mode") or "repetitions"
             field, _ = ENDPOINTS.get(mode, (None, None))
             point = {**p, **{key: raw_point.get(key) for key in ("rpe", "rpe_scale", "effort_protocol",
-                "condition", "revision", "stop_reason", "quality_status")},
+                "condition", "revision", "stop_reason", "quality_status", "rest_recorded_method", "rir_qualifier")},
                 **context.get(p["record_id"], {}), "occurred_at": p["date"],
                 "date": instant(p["date"]).astimezone(ZoneInfo(windows[0]["timezone"])).date().isoformat(),
                 "value": finite(p.get(field)), "record_refs": [p["record_id"]],

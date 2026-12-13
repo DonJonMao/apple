@@ -18,7 +18,7 @@ from decision_replay_419 import open_summary, save_report, screen
 from playwright.sync_api import sync_playwright
 from record_navigation_browser import expected, landing, snapshot, write
 from strength_workbench_browser_check import BrowserCheck, isolated_app
-from training_reader_browser import clocked, picture, read_issues
+from training_reader_browser import clocked, picture, read_issues, verify_review
 
 import healthzip
 from healthzip.db.repository import Repository
@@ -190,9 +190,16 @@ def week(check, base, folder, output, at):
         page.locator("[data-hz-review-model-calls]").get_attribute("data-hz-review-model-calls")
         == "0"
     )
+    disclosure = page.locator(".hz-signed-text > summary")
+    if disclosure.count():
+        assert page.locator("article.hz-decisions").is_visible()
+        disclosure.click()
     for part, text in issued["observation_summary"]["brief"].items():
         if text:
-            assert frame["boxes"][part]["text"] == text and text in report["markdown"]
+            original = page.locator(f'[data-hz-brief="{part}"]')
+            assert original.is_visible() and original.text_content() == text and text in report["markdown"]
+    if disclosure.count():
+        disclosure.click()
     assert frame["overflow"] <= 1
     ledger = reports.ledger(check.database)
     download = reports.download_report(page, report["markdown"], output / "generated.md")
@@ -250,12 +257,7 @@ def show_card(check, result, name):
         },
     )
     checks = result["checks"]
-    action = signed["today_reading"]
-    checks["visible-signed-copy"] = all(
-        action.get(k, "") in text
-        for k in ("headline", "action", "brief", "followup", "reassess", "body")
-        if action.get(k)
-    )
+    checks["visible-signed-copy"] = verify_review(check, signed)
     if name in RANGES:
         low, high = RANGES[name]
         checks["range"] = f"{low}–{high}" in text and "8" in text and "60 kg" in text
@@ -271,7 +273,8 @@ def show_card(check, result, name):
             checks["plan-first"] = (
                 "65 kg" in text
                 and "核对本场安排" in text
-                and text.index("65 kg") < text.index("核对本场安排")
+                and text.index("65 kg") < text.index("\n核对本场安排")
+                and check.testid("record-controls").locator("button").first.inner_text() == "核对本场安排"
                 and check.testid("record-controls")
                 .locator("button")
                 .first.get_attribute("data-action")
@@ -299,10 +302,16 @@ def show_card(check, result, name):
             box
             for key, box in pic["boxes"].items()
             if box["rendered"]
+            and not (key == '[data-action="pre-state"]' and
+                     check.testid("review-body").locator('[data-action="pre-state"]').count())
             and any(
                 s in key
                 for s in (
                     "review-headline",
+                    "review-pair",
+                    "review-later",
+                    "review-safety",
+                    "review-alert",
                     "review-action",
                     "review-brief",
                     "review-followup",
@@ -351,7 +360,7 @@ def inspect_history(check, result, session, name):
         )
         checks["locate-read-only"] = result["before"] == state(check.database)
         check.screenshot("plan.png")
-    control = check.testid("record-controls").locator('[data-action="recent-sets"]')
+    control = check.testid("session-review").locator('[data-action="recent-sets"]')
     if name.startswith("drop"):
         checks["view-caption"] = (
             "上斜" in control.inner_text() and "第 2 项" in control.inner_text()

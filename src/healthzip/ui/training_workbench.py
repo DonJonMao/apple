@@ -226,6 +226,7 @@ def open_recorded_session(repo, session_uuid):
 
 
 def render_workbench(repo):
+    from healthzip.ui.theme import appearance
     from healthzip.ui.training_bridge import build_snapshot, handle_command
 
     scope = _scope(repo)
@@ -251,7 +252,7 @@ def render_workbench(repo):
         return
     _maybe_start_session_review(repo, state, snapshot)
     command = _component(
-        snapshot=snapshot, open_record=state.get("open_record"), receipt=state.get("receipt"), key="strength_component_" + scope,
+        appearance=appearance(), snapshot=snapshot, open_record=state.get("open_record"), receipt=state.get("receipt"), key="strength_component_" + scope,
         default=None,
     )
     if not isinstance(command, dict) or not command.get("id"):

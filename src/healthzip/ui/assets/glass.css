@@ -1,0 +1,148 @@
+/* Materials belong to controls. The data has a stable opaque surface. */
+:root {
+  --hz-bg:#ecf3fa; --hz-card:#fff; --hz-border:#c9d8e3; --hz-muted:#455c72;
+  --hz-text:#102439; --hz-accent:#007569; --hz-button:#006e65; --hz-on:#fff;
+  --hz-control:#eef4f8; --hz-selected:#d5f5ed; --hz-rim:#ffffffc9; --hz-highlight:#ffffffed;
+  --hz-glass:#f6fbffe0; --hz-shadow:#21395413; --hz-old:#607891; --hz-warn:#a53d0a;
+  --hz-purple:#5838ae; --hz-focus:#075ca7; --hz-grid:#dae3ec; --hz-soft:#edeaff;
+  --hz-aurora:radial-gradient(ellipse 76% 24rem at 3% 1%,#acf2e5,transparent),
+    radial-gradient(ellipse 78% 30rem at 95% 0%,#ccd4ff,transparent);
+  color-scheme:light;
+}
+:root:has([data-hz-theme="dark"]) {
+  --hz-bg:#0c1724; --hz-card:#142535; --hz-border:#344b5f; --hz-muted:#b6c9dc;
+  --hz-text:#eef5ff; --hz-accent:#54e0c4; --hz-button:#53dfc4; --hz-on:#062b30;
+  --hz-control:#1c3246; --hz-selected:#10443f; --hz-rim:#ffffff30; --hz-highlight:#ffffff18;
+  --hz-glass:#102333ed; --hz-shadow:#0002; --hz-old:#95abc5; --hz-warn:#ffb386;
+  --hz-purple:#c6b6ff; --hz-focus:#96d1ff; --hz-grid:#38536a; --hz-soft:#332d58;
+  --hz-aurora:radial-gradient(ellipse 68% 24rem at 3% 1%,#104040,transparent),
+    radial-gradient(ellipse 78% 30rem at 95% 0%,#202c50,transparent);
+  color-scheme:dark;
+}
+@media (prefers-color-scheme:dark){:root:has([data-hz-theme="system"]) {
+  --hz-bg:#0c1724; --hz-card:#142535; --hz-border:#344b5f; --hz-muted:#b6c9dc;
+  --hz-text:#eef5ff; --hz-accent:#54e0c4; --hz-button:#53dfc4; --hz-on:#062b30;
+  --hz-control:#1c3246; --hz-selected:#10443f; --hz-rim:#ffffff30; --hz-highlight:#ffffff18;
+  --hz-glass:#102333ed; --hz-shadow:#0002; --hz-old:#95abc5; --hz-warn:#ffb386;
+  --hz-purple:#c6b6ff; --hz-focus:#96d1ff; --hz-grid:#38536a; --hz-soft:#332d58;
+  --hz-aurora:radial-gradient(ellipse 68% 24rem at 3% 1%,#104040,transparent),
+    radial-gradient(ellipse 78% 30rem at 95% 0%,#202c50,transparent);
+  color-scheme:dark;
+}}
+body [data-testid=stApp] {
+  color:var(--hz-text);background:var(--hz-aurora),var(--hz-bg);background-attachment:fixed;
+  font:1rem/1.45 var(--hz-font);font-variant-numeric:tabular-nums;
+}
+body [data-testid=stMainBlockContainer] {max-width:1240px;padding: max(env(safe-area-inset-top),.6rem) 1.6rem 3rem}
+body [data-testid=stVerticalBlock] {gap:.75rem}
+body :is([data-testid=stWidgetLabel], [data-testid=stMarkdownContainer], [data-testid=stExpander], [data-testid=stRadioOption], [data-testid=stHeading]) {color:var(--hz-text)}
+body [data-testid=stMarkdownContainer] :is(p,h1,h2,h3,h4,li),body [data-testid=stWidgetLabel] p {color:inherit}
+body :is([data-testid=stApp], [data-testid=stPopoverBody]) button:not([kind=primary]):not([data-hz-chart]) {
+  color:var(--hz-text);background:var(--hz-card);border-color:var(--hz-border);
+}
+body :is([data-testid=stApp], [data-testid=stPopoverBody]) button[kind=primary] {
+  color:var(--hz-on);background:var(--hz-button);border-color:var(--hz-button)
+}
+body button [data-testid=stMarkdownContainer],body button p {color:inherit!important}
+body :is([data-testid=stApp],[data-testid=stPopoverBody]) button:disabled {opacity:1!important;color:var(--hz-muted)!important;background:var(--hz-control)!important;border-style:dashed}
+body [data-testid=stApp] :where(a) {color:var(--hz-accent)}
+body [data-testid=stMain] :is(button,input,select,summary,a,[tabindex]):focus-visible,body [data-testid=stPopoverBody] :focus-visible {
+  outline:3px solid var(--hz-focus)!important;outline-offset:2px;scroll-margin-block:6rem
+}
+body [data-testid=stMain] {scroll-padding-top:5rem;scroll-padding-bottom:max(1rem,env(safe-area-inset-bottom))}
+body [data-testid=stMain] button:active:not(:disabled) {box-shadow:inset 0 0 0 2px var(--hz-accent)}
+body :is([data-testid=stPopoverBody],[data-baseweb=popover]>div,[data-baseweb=menu],[role=listbox],[role=option],
+  [data-baseweb=calendar],[data-testid=stDialog] [role=dialog],[data-testid=stExpander] details,
+  [data-baseweb=input],[data-baseweb=base-input],[data-baseweb=select]>div,[data-baseweb=textarea],
+  [data-testid=stAlertContainer]) {background:var(--hz-card)!important;color:var(--hz-text)!important;border-color:var(--hz-border)}
+body :is([data-baseweb=select], [data-baseweb=input], [data-baseweb=textarea],[data-testid=stPopoverBody]) :is(input,textarea,svg,[role=combobox]) {color:var(--hz-text);-webkit-text-fill-color:var(--hz-text)}
+body :is(input,textarea)::placeholder {color:var(--hz-muted);-webkit-text-fill-color:var(--hz-muted)}
+body [data-baseweb=select] > div > div {color:var(--hz-text)}
+body :is([role=option]:hover,[role=option][aria-selected=true]) {background:var(--hz-selected)!important;color:var(--hz-accent)!important}
+body [data-testid=stExpander] summary {color:var(--hz-text)}
+body [data-testid=stExpander] summary:hover {color:var(--hz-accent);background:var(--hz-control)}
+body [data-testid=stPopoverBody] {border-radius:1.25rem;box-shadow:0 8px 25px var(--hz-shadow)}
+body :is(.st-key-app_header,.hz-glass) {
+  background:var(--hz-control);border:1px solid var(--hz-rim);color:var(--hz-text);
+  border-radius:1.7rem;box-shadow:inset 0 1px 1px var(--hz-highlight),0 6px 18px var(--hz-shadow)
+}
+body .st-key-app_header {padding:.24rem .48rem .24rem .7rem;position:sticky;top:max(.4rem,env(safe-area-inset-top));z-index:40;margin:0}
+body .st-key-app_header [data-testid=stHorizontalBlock] {gap:.35rem;flex-wrap:nowrap;align-items:center}
+body .st-key-app_header [data-testid=stColumn] {min-width:0;width:auto;flex:0 0 auto}
+body .st-key-app_header [data-testid=stColumn]:nth-child(2) {flex:1 1 auto}
+body .st-key-app_header [data-testid=stColumn]:last-child {flex:0 0 auto}
+body .st-key-app_header .app-brand {display:flex;align-items:center;gap:.4rem;color:var(--hz-text);font-size:1.125rem}
+.app-brand svg {border-radius:32%;background:linear-gradient(145deg,#009882,#005669);box-shadow:0 2px 6px #00556524}
+body .st-key-app_header [data-testid=stPopover] button {padding:0 .65rem;border:0;border-radius:2rem!important;font-weight:600}
+body .st-key-app_header [data-testid=stPopover] button p {font-size:.95rem}
+body .st-key-app_header [data-testid=stPopover] button svg {color:inherit}
+body .st-key-app_header [data-testid=stColumn] [data-testid=stVerticalBlock] {gap:0}
+body .st-key-desktop_navigation [role=radiogroup] {justify-content:center}
+body :is(.st-key-training_section,.st-key-desktop_navigation) [role=radiogroup] {gap:.25rem}
+body :is(.st-key-training_section,.st-key-desktop_navigation) [data-testid=stRadioOption] {
+  padding:.4rem 1rem;margin:0;min-height:44px;align-items:center;justify-content:center;border-radius:2rem;cursor:pointer;
+}
+body :is(.st-key-training_section,.st-key-desktop_navigation) [data-testid=stRadioOption]>div:first-child:not([data-testid=stMarkdownContainer]),
+body :is(.st-key-training_section,.st-key-desktop_navigation) [data-testid=stRadioOption]>div>div:first-child:not([data-testid=stMarkdownContainer]) {display:none}
+body :is(.st-key-training_section,.st-key-desktop_navigation) [data-testid=stRadioOption]:has(input:checked) {
+  background:var(--hz-card);box-shadow:0 3px 10px var(--hz-shadow);font-weight:700
+}
+body [data-testid=stRadioOption]:has(input:checked) p {font-weight:700;color:var(--hz-accent)}
+body [data-testid=stRadioOption]:has(input:focus-visible) {outline:3px solid var(--hz-focus);outline-offset:1px}
+body .st-key-training_section [data-testid=stRadioOption] {padding:.25rem .65rem}
+body .st-key-training_section [data-testid=stRadioOption] p {font-size:.94rem}
+body :is(.st-key-report_tools,.st-key-generated_tools) {justify-content:flex-start;align-items:center}
+body [data-testid=stMain] :is(.st-key-report_tools,.st-key-generated_tools) button {border-radius:1.6rem;padding:.4rem .8rem}
+body .js-plotly-plot :is(.xtick,.ytick,.g-xtitle,.g-ytitle,.legend,.hoverlayer,.gtitle) text,
+body .js-plotly-plot .hoverlayer tspan {fill:var(--hz-text)!important}
+body .js-plotly-plot .hoverlayer path {fill:var(--hz-card)!important;stroke:var(--hz-old)!important}
+body .js-plotly-plot .gridlayer path {stroke:var(--hz-grid)!important}
+body .js-plotly-plot .scatterlayer .trace:only-child .point {fill:var(--hz-accent)!important}
+@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) {
+  body:has([data-material=glass]) :is(.st-key-app_header,.hz-glass) {
+    background:var(--hz-glass);backdrop-filter:saturate(140%) blur(18px);-webkit-backdrop-filter:saturate(140%) blur(18px)
+  }
+}
+@media(max-width:900px) {
+  body .st-key-app_header [data-testid=stColumn]:nth-child(2) {max-width:12rem;margin-left:auto}
+}
+@media(max-width:600px) {
+  body [data-testid=stMainBlockContainer]{padding:.44rem max(12px,env(safe-area-inset-right)) 2rem max(12px,env(safe-area-inset-left))}
+  body [data-testid=stVerticalBlock] {gap:.45rem}
+  body .st-key-app_header {padding:.2rem .3rem .2rem .55rem}
+  body .st-key-app_header [data-testid=stColumn]:nth-child(2) {max-width:8rem}
+  body .st-key-app_header [data-testid=stPopover] button {padding:0 .44rem}
+  body [data-testid=stMain] :is(.st-key-report_tools,.st-key-generated_tools) button {padding:.3rem .57rem}
+}
+@media(max-width:22rem) {
+  body .st-key-app_header .app-brand b {display:none}
+  body .st-key-app_header [data-testid=stColumn]:nth-child(2) {max-width:none}
+  body .st-key-app_header {position:static}
+}
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more),(forced-colors:active) {
+  body:has([data-material]) :is(.st-key-app_header,.hz-glass) {background:var(--hz-card);backdrop-filter:none;-webkit-backdrop-filter:none;border-color:currentColor}
+}
+@media(prefers-reduced-motion:reduce) {* {transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+@media(max-height:500px) {body .st-key-app_header {position:static}}
+body .app-brand .hz-logo {display:block;width:2rem;height:2rem;margin:0;flex:none;border-radius:.7rem;
+ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M3 17h6l4-10 6 18 4-12 2 4h4' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"),linear-gradient(145deg,#008c78,#005669)}
+/* Streamlit uses React Aria for inputs and comboboxes on recent hosts. */
+body :is([data-testid$="InputRootElement"],[data-testid=stTextArea] textarea,
+  .react-aria-ComboBox>div,.react-aria-DatePicker>div,.react-aria-DateInput,
+  .react-aria-NumberField>div,.react-aria-Popover,.react-aria-ListBox) {
+  background:var(--hz-card)!important;border-color:var(--hz-old);color:var(--hz-text)!important
+}
+body :is([data-testid=stPopoverBody],[data-testid=stApp]) :is(input,textarea,[role=combobox],[role=spinbutton]) {color:var(--hz-text);-webkit-text-fill-color:var(--hz-text)}
+body :is([data-testid=stPopoverBody],[data-testid=stApp]) :is(input,textarea)::placeholder {color:var(--hz-muted);-webkit-text-fill-color:var(--hz-muted)}
+body [data-testid=stCaptionContainer] p {color:var(--hz-muted)!important}
+body :is([data-testid=stApp],[data-testid=stPopoverBody]) :is([role=combobox],button,[data-testid$="InputRootElement"]) {min-height:44px}
+/* The host can set its own scheme on the application or a portal. */
+:root {--hz-scheme:light}
+:root:has([data-hz-theme=dark]) {--hz-scheme:dark}
+@media(prefers-color-scheme:dark){:root:has([data-hz-theme=system]) {--hz-scheme:dark}}
+html:root,body,body [data-testid=stApp],body [data-testid=stMain],body [data-testid=stPopoverBody],body .hz-decisions {color-scheme:var(--hz-scheme)!important}
+body .st-key-app_header {container-type:inline-size;container-name:navigation}
+@container navigation (max-width:20rem) {
+  body .st-key-app_header .app-brand b {display:none}
+  body .st-key-app_header [data-testid=stColumn]:nth-child(2) {max-width:none}
+}
