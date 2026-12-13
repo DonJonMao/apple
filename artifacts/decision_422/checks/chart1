@@ -1,0 +1,650 @@
+.....FFFF.....F.FF...F...F                                               [100%]
+=================================== FAILURES ===================================
+_______ test_earlier_signature_invalidates_cache_and_continuation[week] ________
+
+tmp_path = PosixPath('/home/sn_maozhifang/apple/.local/hz422/tmp/pytest-of-sn_maozhifang/pytest-4/test_earlier_signature_invalid0')
+case = 'week'
+
+    @pytest.mark.parametrize("case", ["week", "month", "order", "load", "copy"])
+    def test_earlier_signature_invalidates_cache_and_continuation(tmp_path, case):
+        with closing(Repository(tmp_path / "cache.db")) as repo:
+>           result = probe(repo, case)
+                     ^^^^^^^^^^^^^^^^^
+
+tests/integration/test_weekly_reading.py:51: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tools/weekly_replay.py:32: in probe
+    hot = issue(repo, inputs)
+          ^^^^^^^^^^^^^^^^^^^
+tools/weekly_replay.py:18: in issue
+    return create_report(repo, analysis, period=period, knowledge_root=repo.path.parent / "missing",
+src/healthzip/workflows/period_report.py:325: in create_report
+    publish_cached()
+src/healthzip/workflows/period_report.py:316: in publish_cached
+    verified = cached(repo, "full-calendar-report", cache_key, assemble, knowledge_root=knowledge_root)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/healthzip/analytics/cache.py:80: in cached
+    value = compute()
+            ^^^^^^^^^
+src/healthzip/workflows/period_report.py:291: in assemble
+    payload, text, temporarily_unavailable = _assemble_for_freeze(
+src/healthzip/workflows/period_report.py:358: in _assemble_for_freeze
+    return _assemble(*args, _freeze_owner=_freeze_owner, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/healthzip/workflows/period_report.py:480: in _assemble
+    multi_period["observation_summary"] = build_observation_summary(
+src/healthzip/workflows/report_reading.py:632: in build_observation_summary
+    if graph := project(targets, all_facts, inventory, actions, weekly):
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+targets = [{'target_id': 'muscle.pectoralis_major', 'label': '胸大肌', 'conclusion': '本周 1 场，无周内走势。21 日到 25 日，杠铃平板卧推（合计外重60 kg）、上斜哑铃卧推（每只20 kg） 10→8 次（均为第 1 组），比上次各少 2 次，从上周 16 日高点 12 次起跨周连续 2 次回落。绳索夹胸持平（12 次）。', 'priority': '', ...}]
+facts = {'6e2a9f05594881708f6956758013a3e68a0ffe410cc0f9d4b7bb31bd474927b7': {'series_id': '6e2a9f05594881708f6956758013a3e68a...73e5180b7579315ac1d6e5c96bca0ea', 'exercise_id': 'psa.ex.cable_chest_fly', 'exercise': '绳索夹胸', 'set_position': 1, ...}}
+inventory = {'30fcd235-972e-5aa3-b2c4-45dc0904b4b5': {'id': '30fcd235-972e-5aa3-b2c4-45dc0904b4b5', 'revision': 2, 'source_record_...sion': 2, 'source_record_id': 11, 'source_event_id': 'v3-complete-2026-11-05-psa.ex.dumbbell_incline_press', ...}, ...}
+actions = [{'id': '1d5c763e8fc7e0622ebdd736b343cc21ea13e8c0f17021ba255d4e6f0d615da5', 'exercise_id': 'psa.ex.barbell_bench_press..._chest_fly', 'exercise': '绳索夹胸', 'series_id': 'a892ce6fbe2e78cd49f54a2b2d4f0459d73e5180b7579315ac1d6e5c96bca0ea', ...}]
+weekly = True
+
+    def project(targets, facts, inventory, actions, weekly):
+        """One record per visible UUID, one episode per paired sleep. No database lookups."""
+        if not targets:
+            return None
+        marks, sleep, paired, scopes = {}, {}, {}, []
+        questions = {(a["target_id"], a["series_id"]): a for a in actions if a.get("prior_observation")}
+        for target in targets:
+            rows = []
+            for sid in target["series_ids"]:
+                f = facts[sid]
+                points = [p for p in f["points"] if p["phase"] == "in_period"]
+                row = _row(f, points, f["week"] if weekly else None, inventory, sleep, paired)
+                question = questions.get((target["target_id"], sid))
+                previous = (question or {}).get("followup") or {}
+                refs = [*row["refs"], *row["last"]["refs"], *row["aligned"]["refs"]]
+>               if previous and previous.get("from_ref") in inventory:
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E               TypeError: unhashable type: 'dict'
+
+src/healthzip/workflows/report_graph.py:218: TypeError
+_______ test_earlier_signature_invalidates_cache_and_continuation[month] _______
+
+tmp_path = PosixPath('/home/sn_maozhifang/apple/.local/hz422/tmp/pytest-of-sn_maozhifang/pytest-4/test_earlier_signature_invalid1')
+case = 'month'
+
+    @pytest.mark.parametrize("case", ["week", "month", "order", "load", "copy"])
+    def test_earlier_signature_invalidates_cache_and_continuation(tmp_path, case):
+        with closing(Repository(tmp_path / "cache.db")) as repo:
+>           result = probe(repo, case)
+                     ^^^^^^^^^^^^^^^^^
+
+tests/integration/test_weekly_reading.py:51: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tools/weekly_replay.py:32: in probe
+    hot = issue(repo, inputs)
+          ^^^^^^^^^^^^^^^^^^^
+tools/weekly_replay.py:18: in issue
+    return create_report(repo, analysis, period=period, knowledge_root=repo.path.parent / "missing",
+src/healthzip/workflows/period_report.py:325: in create_report
+    publish_cached()
+src/healthzip/workflows/period_report.py:316: in publish_cached
+    verified = cached(repo, "full-calendar-report", cache_key, assemble, knowledge_root=knowledge_root)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/healthzip/analytics/cache.py:80: in cached
+    value = compute()
+            ^^^^^^^^^
+src/healthzip/workflows/period_report.py:291: in assemble
+    payload, text, temporarily_unavailable = _assemble_for_freeze(
+src/healthzip/workflows/period_report.py:358: in _assemble_for_freeze
+    return _assemble(*args, _freeze_owner=_freeze_owner, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/healthzip/workflows/period_report.py:480: in _assemble
+    multi_period["observation_summary"] = build_observation_summary(
+src/healthzip/workflows/report_reading.py:632: in build_observation_summary
+    if graph := project(targets, all_facts, inventory, actions, weekly):
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+targets = [{'target_id': 'muscle.pectoralis_major', 'label': '胸大肌', 'conclusion': '本周 1 场，无周内走势。21 日到 25 日，杠铃平板卧推（合计外重60 kg）、上斜哑铃卧推（每只20 kg） 10→8 次（均为第 1 组），比上次各少 2 次，从上周 16 日高点 12 次起跨周连续 2 次回落。绳索夹胸持平（12 次）。', 'priority': '', ...}]
+facts = {'6e2a9f05594881708f6956758013a3e68a0ffe410cc0f9d4b7bb31bd474927b7': {'series_id': '6e2a9f05594881708f6956758013a3e68a...73e5180b7579315ac1d6e5c96bca0ea', 'exercise_id': 'psa.ex.cable_chest_fly', 'exercise': '绳索夹胸', 'set_position': 1, ...}}
+inventory = {'30fcd235-972e-5aa3-b2c4-45dc0904b4b5': {'id': '30fcd235-972e-5aa3-b2c4-45dc0904b4b5', 'revision': 2, 'source_record_...sion': 2, 'source_record_id': 11, 'source_event_id': 'v3-complete-2026-11-05-psa.ex.dumbbell_incline_press', ...}, ...}
+actions = [{'id': '1d5c763e8fc7e0622ebdd736b343cc21ea13e8c0f17021ba255d4e6f0d615da5', 'exercise_id': 'psa.ex.barbell_bench_press..._chest_fly', 'exercise': '绳索夹胸', 'series_id': 'a892ce6fbe2e78cd49f54a2b2d4f0459d73e5180b7579315ac1d6e5c96bca0ea', ...}]
+weekly = True
+
+    def project(targets, facts, inventory, actions, weekly):
+        """One record per visible UUID, one episode per paired sleep. No database lookups."""
+        if not targets:
+            return None
+        marks, sleep, paired, scopes = {}, {}, {}, []
+        questions = {(a["target_id"], a["series_id"]): a for a in actions if a.get("prior_observation")}
+        for target in targets:
+            rows = []
+            for sid in target["series_ids"]:
+                f = facts[sid]
+                points = [p for p in f["points"] if p["phase"] == "in_period"]
+                row = _row(f, points, f["week"] if weekly else None, inventory, sleep, paired)
+                question = questions.get((target["target_id"], sid))
+                previous = (question or {}).get("followup") or {}
+                refs = [*row["refs"], *row["last"]["refs"], *row["aligned"]["refs"]]
+>               if previous and previous.get("from_ref") in inventory:
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E               TypeError: unhashable type: 'dict'
+
+src/healthzip/workflows/report_graph.py:218: TypeError
+_______ test_earlier_signature_invalidates_cache_and_continuation[order] _______
+
+tmp_path = PosixPath('/home/sn_maozhifang/apple/.local/hz422/tmp/pytest-of-sn_maozhifang/pytest-4/test_earlier_signature_invalid2')
+case = 'order'
+
+    @pytest.mark.parametrize("case", ["week", "month", "order", "load", "copy"])
+    def test_earlier_signature_invalidates_cache_and_continuation(tmp_path, case):
+        with closing(Repository(tmp_path / "cache.db")) as repo:
+>           result = probe(repo, case)
+                     ^^^^^^^^^^^^^^^^^
+
+tests/integration/test_weekly_reading.py:51: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tools/weekly_replay.py:32: in probe
+    hot = issue(repo, inputs)
+          ^^^^^^^^^^^^^^^^^^^
+tools/weekly_replay.py:18: in issue
+    return create_report(repo, analysis, period=period, knowledge_root=repo.path.parent / "missing",
+src/healthzip/workflows/period_report.py:325: in create_report
+    publish_cached()
+src/healthzip/workflows/period_report.py:316: in publish_cached
+    verified = cached(repo, "full-calendar-report", cache_key, assemble, knowledge_root=knowledge_root)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/healthzip/analytics/cache.py:80: in cached
+    value = compute()
+            ^^^^^^^^^
+src/healthzip/workflows/period_report.py:291: in assemble
+    payload, text, temporarily_unavailable = _assemble_for_freeze(
+src/healthzip/workflows/period_report.py:358: in _assemble_for_freeze
+    return _assemble(*args, _freeze_owner=_freeze_owner, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/healthzip/workflows/period_report.py:480: in _assemble
+    multi_period["observation_summary"] = build_observation_summary(
+src/healthzip/workflows/report_reading.py:632: in build_observation_summary
+    if graph := project(targets, all_facts, inventory, actions, weekly):
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+targets = [{'target_id': 'muscle.pectoralis_major', 'label': '胸大肌', 'conclusion': '本周 1 场，无周内走势。上斜哑铃卧推 21 日起移到绳索夹胸之后， 21 日到 25 日...。16 日原位置 12 次另看。绳索夹胸21 日到 25 日，持平（12 次）。杠铃平板卧推（第 1 组），1 日到 25 日，最近 6 场均为 9 次，高于10-26的 8 次。', 'priority': 'order', ...}]
+facts = {'6affe698d71163daa48719727996c01c925f384c0c3fe3648274c9d2df1c446d': {'series_id': '6affe698d71163daa48719727996c01c92...10cc0f9d4b7bb31bd474927b7', 'exercise_id': 'psa.ex.barbell_bench_press', 'exercise': '杠铃平板卧推', 'set_position': 1, ...}}
+inventory = {'30fcd235-972e-5aa3-b2c4-45dc0904b4b5': {'id': '30fcd235-972e-5aa3-b2c4-45dc0904b4b5', 'revision': 2, 'source_record_...sion': 2, 'source_record_id': 11, 'source_event_id': 'v3-complete-2026-11-05-psa.ex.dumbbell_incline_press', ...}, ...}
+actions = [{'id': '91b1014abab051553f2919fe95dbe3d60325c07e88c868b84b33e1ad5bbe6796', 'exercise_id': 'psa.ex.dumbbell_incline_pr...ch_press', 'exercise': '杠铃平板卧推', 'series_id': '6e2a9f05594881708f6956758013a3e68a0ffe410cc0f9d4b7bb31bd474927b7', ...}]
+weekly = True
+
+    def project(targets, facts, inventory, actions, weekly):
+        """One record per visible UUID, one episode per paired sleep. No database lookups."""
+        if not targets:
+            return None
+        marks, sleep, paired, scopes = {}, {}, {}, []
+        questions = {(a["target_id"], a["series_id"]): a for a in actions if a.get("prior_observation")}
+        for target in targets:
+            rows = []
+            for sid in target["series_ids"]:
+                f = facts[sid]
+                points = [p for p in f["points"] if p["phase"] == "in_period"]
+                row = _row(f, points, f["week"] if weekly else None, inventory, sleep, paired)
+                question = questions.get((target["target_id"], sid))
+                previous = (question or {}).get("followup") or {}
+                refs = [*row["refs"], *row["last"]["refs"], *row["aligned"]["refs"]]
+>               if previous and previous.get("from_ref") in inventory:
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E               TypeError: unhashable type: 'dict'
+
+src/healthzip/workflows/report_graph.py:218: TypeError
+_______ test_earlier_signature_invalidates_cache_and_continuation[load] ________
+
+tmp_path = PosixPath('/home/sn_maozhifang/apple/.local/hz422/tmp/pytest-of-sn_maozhifang/pytest-4/test_earlier_signature_invalid3')
+case = 'load'
+
+    @pytest.mark.parametrize("case", ["week", "month", "order", "load", "copy"])
+    def test_earlier_signature_invalidates_cache_and_continuation(tmp_path, case):
+        with closing(Repository(tmp_path / "cache.db")) as repo:
+>           result = probe(repo, case)
+                     ^^^^^^^^^^^^^^^^^
+
+tests/integration/test_weekly_reading.py:51: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tools/weekly_replay.py:32: in probe
+    hot = issue(repo, inputs)
+          ^^^^^^^^^^^^^^^^^^^
+tools/weekly_replay.py:18: in issue
+    return create_report(repo, analysis, period=period, knowledge_root=repo.path.parent / "missing",
+src/healthzip/workflows/period_report.py:325: in create_report
+    publish_cached()
+src/healthzip/workflows/period_report.py:316: in publish_cached
+    verified = cached(repo, "full-calendar-report", cache_key, assemble, knowledge_root=knowledge_root)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/healthzip/analytics/cache.py:80: in cached
+    value = compute()
+            ^^^^^^^^^
+src/healthzip/workflows/period_report.py:291: in assemble
+    payload, text, temporarily_unavailable = _assemble_for_freeze(
+src/healthzip/workflows/period_report.py:358: in _assemble_for_freeze
+    return _assemble(*args, _freeze_owner=_freeze_owner, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/healthzip/workflows/period_report.py:480: in _assemble
+    multi_period["observation_summary"] = build_observation_summary(
+src/healthzip/workflows/report_reading.py:632: in build_observation_summary
+    if graph := project(targets, all_facts, inventory, actions, weekly):
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+targets = [{'target_id': 'muscle.pectoralis_major', 'label': '胸大肌', 'conclusion': '本周 1 场，无周内走势。21 日到 25 日，杠铃平板卧推 合计外重65 kg→合计外重... 8 次另看。上斜哑铃卧推 10→8 次（第 1 组，每只20 kg），比上次少 2 次，从上周 16 日高点 12 次起跨周连续 2 次回落。绳索夹胸持平（12 次）。', 'priority': 'conditions', ...}]
+facts = {'6e2a9f05594881708f6956758013a3e68a0ffe410cc0f9d4b7bb31bd474927b7': {'series_id': '6e2a9f05594881708f6956758013a3e68a...73e5180b7579315ac1d6e5c96bca0ea', 'exercise_id': 'psa.ex.cable_chest_fly', 'exercise': '绳索夹胸', 'set_position': 1, ...}}
+inventory = {'3dc8bfe3-d44b-53ff-b552-db52f0c8a8d2': {'id': '3dc8bfe3-d44b-53ff-b552-db52f0c8a8d2', 'revision': 3, 'source_record_...ision': 2, 'source_record_id': 8, 'source_event_id': 'v3-complete-2026-11-01-psa.ex.dumbbell_incline_press', ...}, ...}
+actions = [{'id': '1d5c763e8fc7e0622ebdd736b343cc21ea13e8c0f17021ba255d4e6f0d615da5', 'exercise_id': 'psa.ex.barbell_bench_press...: ['usual_state_and_no_discomfort', 'fatigue_or_unusual_warmup', 'discomfort', 'unknown_state', 'not_scheduled'], ...}]
+weekly = True
+
+    def project(targets, facts, inventory, actions, weekly):
+        """One record per visible UUID, one episode per paired sleep. No database lookups."""
+        if not targets:
+            return None
+        marks, sleep, paired, scopes = {}, {}, {}, []
+        questions = {(a["target_id"], a["series_id"]): a for a in actions if a.get("prior_observation")}
+        for target in targets:
+            rows = []
+            for sid in target["series_ids"]:
+                f = facts[sid]
+                points = [p for p in f["points"] if p["phase"] == "in_period"]
+                row = _row(f, points, f["week"] if weekly else None, inventory, sleep, paired)
+                question = questions.get((target["target_id"], sid))
+                previous = (question or {}).get("followup") or {}
+                refs = [*row["refs"], *row["last"]["refs"], *row["aligned"]["refs"]]
+>               if previous and previous.get("from_ref") in inventory:
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E               TypeError: unhashable type: 'dict'
+
+src/healthzip/workflows/report_graph.py:218: TypeError
+___________ test_identical_month_survives_different_signature_times ____________
+
+tmp_path = PosixPath('/home/sn_maozhifang/apple/.local/hz422/tmp/pytest-of-sn_maozhifang/pytest-4/test_identical_month_survives_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xffff9ee7f590>
+
+    def test_identical_month_survives_different_signature_times(tmp_path, monkeypatch):
+        monkeypatch.chdir(tmp_path)
+>       months = {
+            case: _reports(tmp_path, case)[1][MONTH_CUTOFF] for case in ("main", "midweek", "none")
+        }
+
+/home/sn_maozhifang/apple/tests/integration/test_reports_421.py:33: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/home/sn_maozhifang/apple/tests/integration/test_reports_421.py:34: in <dictcomp>
+    case: _reports(tmp_path, case)[1][MONTH_CUTOFF] for case in ("main", "midweek", "none")
+          ^^^^^^^^^^^^^^^^^^^^^^^^
+/home/sn_maozhifang/apple/tests/integration/test_reports_421.py:24: in _reports
+    inputs, docs = replay(repo, case)
+                   ^^^^^^^^^^^^^^^^^^
+/home/sn_maozhifang/apple/tests/report_fixture_421.py:127: in replay
+    docs[MONTH_CUTOFF] = issue(repo, MONTH_CUTOFF)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^
+/home/sn_maozhifang/apple/tests/report_fixture_421.py:60: in issue
+    doc = create_report(
+/home/sn_maozhifang/apple/src/healthzip/workflows/period_report.py:325: in create_report
+    publish_cached()
+/home/sn_maozhifang/apple/src/healthzip/workflows/period_report.py:316: in publish_cached
+    verified = cached(repo, "full-calendar-report", cache_key, assemble, knowledge_root=knowledge_root)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/home/sn_maozhifang/apple/src/healthzip/analytics/cache.py:80: in cached
+    value = compute()
+            ^^^^^^^^^
+/home/sn_maozhifang/apple/src/healthzip/workflows/period_report.py:291: in assemble
+    payload, text, temporarily_unavailable = _assemble_for_freeze(
+/home/sn_maozhifang/apple/src/healthzip/workflows/period_report.py:358: in _assemble_for_freeze
+    return _assemble(*args, _freeze_owner=_freeze_owner, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/home/sn_maozhifang/apple/src/healthzip/workflows/period_report.py:480: in _assemble
+    multi_period["observation_summary"] = build_observation_summary(
+/home/sn_maozhifang/apple/src/healthzip/workflows/report_reading.py:632: in build_observation_summary
+    if graph := project(targets, all_facts, inventory, actions, weekly):
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+targets = [{'target_id': 'muscle.pectoralis_major', 'label': '胸大肌', 'conclusion': '杠铃平板卧推、上斜哑铃卧推第 1 组，月初 8 次，16 日达到高点 12 次，连续 2 次回落至 10、8 次，回到月初记录。绳索夹胸第 1 组，6 场均为 12 次。', 'priority': '', ...}]
+facts = {'ec1713af24a534f583ca7902b670ed8e9091acee66ca669bb71fad96f8fe4321': {'series_id': 'ec1713af24a534f583ca7902b670ed8e90...8a494a861567d6f81531a5d8f5b0e47', 'exercise_id': 'psa.ex.cable_chest_fly', 'exercise': '绳索夹胸', 'set_position': 1, ...}}
+inventory = {'008e17b4-4242-5e40-b423-593f7ea5d129': {'id': '008e17b4-4242-5e40-b423-593f7ea5d129', 'revision': 2, 'source_record_...2, 'source_record_id': 11, 'source_event_id': 'judgment-completed-2026-11-05-psa.ex.dumbbell_incline_press', ...}, ...}
+actions = [{'id': '5079b0fd18093514ad6813937c7ec299766a134437f23a4d00d662df678d8d4a', 'exercise_id': 'psa.ex.barbell_bench_press...: ['usual_state_and_no_discomfort', 'fatigue_or_unusual_warmup', 'discomfort', 'unknown_state', 'not_scheduled'], ...}]
+weekly = False
+
+    def project(targets, facts, inventory, actions, weekly):
+        """One record per visible UUID, one episode per paired sleep. No database lookups."""
+        if not targets:
+            return None
+        marks, sleep, paired, scopes = {}, {}, {}, []
+        questions = {(a["target_id"], a["series_id"]): a for a in actions if a.get("prior_observation")}
+        for target in targets:
+            rows = []
+            for sid in target["series_ids"]:
+                f = facts[sid]
+                points = [p for p in f["points"] if p["phase"] == "in_period"]
+                row = _row(f, points, f["week"] if weekly else None, inventory, sleep, paired)
+                question = questions.get((target["target_id"], sid))
+                previous = (question or {}).get("followup") or {}
+                refs = [*row["refs"], *row["last"]["refs"], *row["aligned"]["refs"]]
+>               if previous and previous.get("from_ref") in inventory:
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E               TypeError: unhashable type: 'dict'
+
+/home/sn_maozhifang/apple/src/healthzip/workflows/report_graph.py:218: TypeError
+_ test_previous_question_and_fresh_record_are_linked_independently[rise-expected1] _
+
+tmp_path = PosixPath('/home/sn_maozhifang/apple/.local/hz422/tmp/pytest-of-sn_maozhifang/pytest-4/test_previous_question_and_fre1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xffff9dede410>
+case = 'rise', expected = ('65 kg', '11 次', '8→10 次', '回升', '减弱', '保持')
+
+    @pytest.mark.parametrize(
+        "case,expected",
+        [
+            ("partial", ("65 kg", "9 次", "另记", "没有新记录")),
+            ("rise", ("65 kg", "11 次", "8→10 次", "回升", "减弱", "保持")),
+            ("level", ("没再降", "未看到回升", "10 次")),
+            ("corrected", ("订正", "不能直接")),
+            ("late", ("补录", "历史")),
+        ],
+    )
+    def test_previous_question_and_fresh_record_are_linked_independently(
+        tmp_path, monkeypatch, case, expected
+    ):
+        monkeypatch.chdir(tmp_path)
+>       data, docs = _reports(tmp_path, case)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^
+
+/home/sn_maozhifang/apple/tests/integration/test_reports_421.py:98: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/home/sn_maozhifang/apple/tests/integration/test_reports_421.py:24: in _reports
+    inputs, docs = replay(repo, case)
+                   ^^^^^^^^^^^^^^^^^^
+/home/sn_maozhifang/apple/tests/report_fixture_421.py:174: in replay
+    docs[NEXT] = issue(repo, NEXT)
+                 ^^^^^^^^^^^^^^^^^
+/home/sn_maozhifang/apple/tests/report_fixture_421.py:60: in issue
+    doc = create_report(
+/home/sn_maozhifang/apple/src/healthzip/workflows/period_report.py:325: in create_report
+    publish_cached()
+/home/sn_maozhifang/apple/src/healthzip/workflows/period_report.py:316: in publish_cached
+    verified = cached(repo, "full-calendar-report", cache_key, assemble, knowledge_root=knowledge_root)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/home/sn_maozhifang/apple/src/healthzip/analytics/cache.py:80: in cached
+    value = compute()
+            ^^^^^^^^^
+/home/sn_maozhifang/apple/src/healthzip/workflows/period_report.py:291: in assemble
+    payload, text, temporarily_unavailable = _assemble_for_freeze(
+/home/sn_maozhifang/apple/src/healthzip/workflows/period_report.py:358: in _assemble_for_freeze
+    return _assemble(*args, _freeze_owner=_freeze_owner, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/home/sn_maozhifang/apple/src/healthzip/workflows/period_report.py:480: in _assemble
+    multi_period["observation_summary"] = build_observation_summary(
+/home/sn_maozhifang/apple/src/healthzip/workflows/report_reading.py:632: in build_observation_summary
+    if graph := project(targets, all_facts, inventory, actions, weekly):
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+targets = [{'target_id': 'muscle.pectoralis_major', 'label': '胸大肌', 'conclusion': '本周 1 场，无周内走势。11-25到 12-05，杠铃平板卧推 合计外重60 kg→合计外重65 kg，本次 11 次另看。上斜哑铃卧推 8→10 次（第 1 组，每只20 kg），比上次多 2 次，末次回升，未回到11-10高点 13 次。', 'priority': 'conditions', ...}]
+facts = {'c1c05112412fc6b929ab01e7031d13009dad4bca088ba7597340612a4173f324': {'series_id': 'c1c05112412fc6b929ab01e7031d13009d...9ded9a1c8f0243c00d9fa1', 'exercise_id': 'psa.ex.dumbbell_incline_press', 'exercise': '上斜哑铃卧推', 'set_position': 1, ...}}
+inventory = {'754c8f79-a8c4-5ea7-9450-e1abf55e7cf2': {'id': '754c8f79-a8c4-5ea7-9450-e1abf55e7cf2', 'revision': 2, 'source_record_...2, 'source_record_id': 11, 'source_event_id': 'judgment-completed-2026-11-25-psa.ex.dumbbell_incline_press', ...}, ...}
+actions = [{'id': '6b75d65758e8f3faa9ce73b2a1e5b34d8408661143e3d382ab78e53880cf8e3d', 'exercise_id': 'psa.ex.barbell_bench_press...: ['usual_state_and_no_discomfort', 'fatigue_or_unusual_warmup', 'discomfort', 'unknown_state', 'not_scheduled'], ...}]
+weekly = True
+
+    def project(targets, facts, inventory, actions, weekly):
+        """One record per visible UUID, one episode per paired sleep. No database lookups."""
+        if not targets:
+            return None
+        marks, sleep, paired, scopes = {}, {}, {}, []
+        questions = {(a["target_id"], a["series_id"]): a for a in actions if a.get("prior_observation")}
+        for target in targets:
+            rows = []
+            for sid in target["series_ids"]:
+                f = facts[sid]
+                points = [p for p in f["points"] if p["phase"] == "in_period"]
+                row = _row(f, points, f["week"] if weekly else None, inventory, sleep, paired)
+                question = questions.get((target["target_id"], sid))
+                previous = (question or {}).get("followup") or {}
+                refs = [*row["refs"], *row["last"]["refs"], *row["aligned"]["refs"]]
+>               if previous and previous.get("from_ref") in inventory:
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E               TypeError: unhashable type: 'dict'
+
+/home/sn_maozhifang/apple/src/healthzip/workflows/report_graph.py:218: TypeError
+_ test_previous_question_and_fresh_record_are_linked_independently[level-expected2] _
+
+tmp_path = PosixPath('/home/sn_maozhifang/apple/.local/hz422/tmp/pytest-of-sn_maozhifang/pytest-4/test_previous_question_and_fre2')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xffffa8243b10>
+case = 'level', expected = ('没再降', '未看到回升', '10 次')
+
+    @pytest.mark.parametrize(
+        "case,expected",
+        [
+            ("partial", ("65 kg", "9 次", "另记", "没有新记录")),
+            ("rise", ("65 kg", "11 次", "8→10 次", "回升", "减弱", "保持")),
+            ("level", ("没再降", "未看到回升", "10 次")),
+            ("corrected", ("订正", "不能直接")),
+            ("late", ("补录", "历史")),
+        ],
+    )
+    def test_previous_question_and_fresh_record_are_linked_independently(
+        tmp_path, monkeypatch, case, expected
+    ):
+        monkeypatch.chdir(tmp_path)
+>       data, docs = _reports(tmp_path, case)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^
+
+/home/sn_maozhifang/apple/tests/integration/test_reports_421.py:98: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/home/sn_maozhifang/apple/tests/integration/test_reports_421.py:24: in _reports
+    inputs, docs = replay(repo, case)
+                   ^^^^^^^^^^^^^^^^^^
+/home/sn_maozhifang/apple/tests/report_fixture_421.py:174: in replay
+    docs[NEXT] = issue(repo, NEXT)
+                 ^^^^^^^^^^^^^^^^^
+/home/sn_maozhifang/apple/tests/report_fixture_421.py:60: in issue
+    doc = create_report(
+/home/sn_maozhifang/apple/src/healthzip/workflows/period_report.py:325: in create_report
+    publish_cached()
+/home/sn_maozhifang/apple/src/healthzip/workflows/period_report.py:316: in publish_cached
+    verified = cached(repo, "full-calendar-report", cache_key, assemble, knowledge_root=knowledge_root)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/home/sn_maozhifang/apple/src/healthzip/analytics/cache.py:80: in cached
+    value = compute()
+            ^^^^^^^^^
+/home/sn_maozhifang/apple/src/healthzip/workflows/period_report.py:291: in assemble
+    payload, text, temporarily_unavailable = _assemble_for_freeze(
+/home/sn_maozhifang/apple/src/healthzip/workflows/period_report.py:358: in _assemble_for_freeze
+    return _assemble(*args, _freeze_owner=_freeze_owner, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/home/sn_maozhifang/apple/src/healthzip/workflows/period_report.py:480: in _assemble
+    multi_period["observation_summary"] = build_observation_summary(
+/home/sn_maozhifang/apple/src/healthzip/workflows/report_reading.py:632: in build_observation_summary
+    if graph := project(targets, all_facts, inventory, actions, weekly):
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+targets = [{'target_id': 'muscle.pectoralis_major', 'label': '胸大肌', 'conclusion': '本周 1 场，无周内走势。11-25到 12-05，杠铃平板卧推（第 1 组，合计外重60 kg），最近 2 场均为 8 次，低于11-21的 10 次。', 'priority': '', ...}]
+facts = {'ec1713af24a534f583ca7902b670ed8e9091acee66ca669bb71fad96f8fe4321': {'series_id': 'ec1713af24a534f583ca7902b670ed8e90...e66ca669bb71fad96f8fe4321', 'exercise_id': 'psa.ex.barbell_bench_press', 'exercise': '杠铃平板卧推', 'set_position': 1, ...}}
+inventory = {'008e17b4-4242-5e40-b423-593f7ea5d129': {'id': '008e17b4-4242-5e40-b423-593f7ea5d129', 'revision': 2, 'source_record_...2, 'source_record_id': 11, 'source_event_id': 'judgment-completed-2026-11-05-psa.ex.dumbbell_incline_press', ...}, ...}
+actions = [{'id': '644d6a7fe3abed7cc70047b36554b1b1db429371856f187c19a23d84275cedcf', 'exercise_id': 'psa.ex.barbell_bench_press...: ['usual_state_and_no_discomfort', 'fatigue_or_unusual_warmup', 'discomfort', 'unknown_state', 'not_scheduled'], ...}]
+weekly = True
+
+    def project(targets, facts, inventory, actions, weekly):
+        """One record per visible UUID, one episode per paired sleep. No database lookups."""
+        if not targets:
+            return None
+        marks, sleep, paired, scopes = {}, {}, {}, []
+        questions = {(a["target_id"], a["series_id"]): a for a in actions if a.get("prior_observation")}
+        for target in targets:
+            rows = []
+            for sid in target["series_ids"]:
+                f = facts[sid]
+                points = [p for p in f["points"] if p["phase"] == "in_period"]
+                row = _row(f, points, f["week"] if weekly else None, inventory, sleep, paired)
+                question = questions.get((target["target_id"], sid))
+                previous = (question or {}).get("followup") or {}
+                refs = [*row["refs"], *row["last"]["refs"], *row["aligned"]["refs"]]
+>               if previous and previous.get("from_ref") in inventory:
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E               TypeError: unhashable type: 'dict'
+
+/home/sn_maozhifang/apple/src/healthzip/workflows/report_graph.py:218: TypeError
+___________________ test_new_rest_was_not_an_old_measurement ___________________
+
+tmp_path = PosixPath('/home/sn_maozhifang/apple/.local/hz422/tmp/pytest-of-sn_maozhifang/pytest-4/test_new_rest_was_not_an_old_m0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xffffa8616610>
+
+    def test_new_rest_was_not_an_old_measurement(tmp_path, monkeypatch):
+        monkeypatch.chdir(tmp_path)
+>       _, docs = _reports(tmp_path, "rest_changed")
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+/home/sn_maozhifang/apple/tests/integration/test_reports_421.py:162: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/home/sn_maozhifang/apple/tests/integration/test_reports_421.py:24: in _reports
+    inputs, docs = replay(repo, case)
+                   ^^^^^^^^^^^^^^^^^^
+/home/sn_maozhifang/apple/tests/report_fixture_421.py:174: in replay
+    docs[NEXT] = issue(repo, NEXT)
+                 ^^^^^^^^^^^^^^^^^
+/home/sn_maozhifang/apple/tests/report_fixture_421.py:60: in issue
+    doc = create_report(
+/home/sn_maozhifang/apple/src/healthzip/workflows/period_report.py:325: in create_report
+    publish_cached()
+/home/sn_maozhifang/apple/src/healthzip/workflows/period_report.py:316: in publish_cached
+    verified = cached(repo, "full-calendar-report", cache_key, assemble, knowledge_root=knowledge_root)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/home/sn_maozhifang/apple/src/healthzip/analytics/cache.py:80: in cached
+    value = compute()
+            ^^^^^^^^^
+/home/sn_maozhifang/apple/src/healthzip/workflows/period_report.py:291: in assemble
+    payload, text, temporarily_unavailable = _assemble_for_freeze(
+/home/sn_maozhifang/apple/src/healthzip/workflows/period_report.py:358: in _assemble_for_freeze
+    return _assemble(*args, _freeze_owner=_freeze_owner, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/home/sn_maozhifang/apple/src/healthzip/workflows/period_report.py:480: in _assemble
+    multi_period["observation_summary"] = build_observation_summary(
+/home/sn_maozhifang/apple/src/healthzip/workflows/report_reading.py:632: in build_observation_summary
+    if graph := project(targets, all_facts, inventory, actions, weekly):
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+targets = [{'target_id': 'muscle.pectoralis_major', 'label': '胸大肌', 'conclusion': '本周 1 场，无周内走势。11-25到 12-05，杠铃平板卧推 合计外重60 kg→合计外重65 kg，本次 11 次另看。上斜哑铃卧推 8→10 次（第 1 组，每只20 kg），比上次多 2 次。', 'priority': 'conditions', ...}]
+facts = {'c1c05112412fc6b929ab01e7031d13009dad4bca088ba7597340612a4173f324': {'series_id': 'c1c05112412fc6b929ab01e7031d13009d...9ded9a1c8f0243c00d9fa1', 'exercise_id': 'psa.ex.dumbbell_incline_press', 'exercise': '上斜哑铃卧推', 'set_position': 1, ...}}
+inventory = {'754c8f79-a8c4-5ea7-9450-e1abf55e7cf2': {'id': '754c8f79-a8c4-5ea7-9450-e1abf55e7cf2', 'revision': 2, 'source_record_...2, 'source_record_id': 11, 'source_event_id': 'judgment-completed-2026-11-25-psa.ex.dumbbell_incline_press', ...}, ...}
+actions = [{'id': '27bc8d4d89e52b0768db93c4f01a055de0fbdc8e804071da9d3db4beb9424a50', 'exercise_id': 'psa.ex.barbell_bench_press...: ['usual_state_and_no_discomfort', 'fatigue_or_unusual_warmup', 'discomfort', 'unknown_state', 'not_scheduled'], ...}]
+weekly = True
+
+    def project(targets, facts, inventory, actions, weekly):
+        """One record per visible UUID, one episode per paired sleep. No database lookups."""
+        if not targets:
+            return None
+        marks, sleep, paired, scopes = {}, {}, {}, []
+        questions = {(a["target_id"], a["series_id"]): a for a in actions if a.get("prior_observation")}
+        for target in targets:
+            rows = []
+            for sid in target["series_ids"]:
+                f = facts[sid]
+                points = [p for p in f["points"] if p["phase"] == "in_period"]
+                row = _row(f, points, f["week"] if weekly else None, inventory, sleep, paired)
+                question = questions.get((target["target_id"], sid))
+                previous = (question or {}).get("followup") or {}
+                refs = [*row["refs"], *row["last"]["refs"], *row["aligned"]["refs"]]
+>               if previous and previous.get("from_ref") in inventory:
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E               TypeError: unhashable type: 'dict'
+
+/home/sn_maozhifang/apple/src/healthzip/workflows/report_graph.py:218: TypeError
+________ test_first_group_only_does_not_clear_the_other_work_positions _________
+
+tmp_path = PosixPath('/home/sn_maozhifang/apple/.local/hz422/tmp/pytest-of-sn_maozhifang/pytest-4/test_first_group_only_does_not0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xffff9ece0990>
+
+    def test_first_group_only_does_not_clear_the_other_work_positions(tmp_path, monkeypatch):
+        from healthzip.training.service import TrainingService
+        from tests.decision_fixture_421 import build
+        from tests.muscle_judgment_fixture import training_clock
+        from tests.report_fixture_421 import issue
+    
+        monkeypatch.chdir(tmp_path)
+        with closing(Repository(tmp_path / "partial-set.db")) as repo:
+            service = TrainingService(repo)
+            session = build(repo, "third-week", issue=False)["session"]
+            first = session["exercises"][0]["sets"][0]
+            with training_clock("2026-12-05T17:14:40+08:00"):
+                saved = service.edit_set(
+                    first["set_uuid"],
+                    dict(
+                        completion_state="completed",
+                        load_value=60,
+                        load_unit="kg",
+                        reps=10,
+                        rir=2,
+                        quality_status="acceptable",
+                        pain_flag=False,
+                        started_at="2026-12-05T17:14:00+08:00",
+                        ended_at="2026-12-05T17:14:40+08:00",
+                    ),
+                    base_revision=first["revision"],
+                )
+            with training_clock("2026-12-05T17:25:00+08:00"):
+                service.end_session(session["id"])
+>           _, s = issue(repo, NEXT)
+                   ^^^^^^^^^^^^^^^^^
+
+/home/sn_maozhifang/apple/tests/integration/test_reports_421.py:232: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/home/sn_maozhifang/apple/tests/report_fixture_421.py:60: in issue
+    doc = create_report(
+/home/sn_maozhifang/apple/src/healthzip/workflows/period_report.py:325: in create_report
+    publish_cached()
+/home/sn_maozhifang/apple/src/healthzip/workflows/period_report.py:316: in publish_cached
+    verified = cached(repo, "full-calendar-report", cache_key, assemble, knowledge_root=knowledge_root)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/home/sn_maozhifang/apple/src/healthzip/analytics/cache.py:80: in cached
+    value = compute()
+            ^^^^^^^^^
+/home/sn_maozhifang/apple/src/healthzip/workflows/period_report.py:291: in assemble
+    payload, text, temporarily_unavailable = _assemble_for_freeze(
+/home/sn_maozhifang/apple/src/healthzip/workflows/period_report.py:358: in _assemble_for_freeze
+    return _assemble(*args, _freeze_owner=_freeze_owner, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/home/sn_maozhifang/apple/src/healthzip/workflows/period_report.py:480: in _assemble
+    multi_period["observation_summary"] = build_observation_summary(
+/home/sn_maozhifang/apple/src/healthzip/workflows/report_reading.py:632: in build_observation_summary
+    if graph := project(targets, all_facts, inventory, actions, weekly):
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+targets = [{'target_id': 'muscle.pectoralis_major', 'label': '胸大肌', 'conclusion': '本周 1 场，无周内走势。11-16到 12-05，杠铃平板卧推（第 1 组，合计外重60 kg），最近 4 场均为 10 次。', 'priority': '', ...}]
+facts = {'ec1713af24a534f583ca7902b670ed8e9091acee66ca669bb71fad96f8fe4321': {'series_id': 'ec1713af24a534f583ca7902b670ed8e90...e66ca669bb71fad96f8fe4321', 'exercise_id': 'psa.ex.barbell_bench_press', 'exercise': '杠铃平板卧推', 'set_position': 1, ...}}
+inventory = {'d36dfda2-d8bc-526b-94e4-33afde8f25d9': {'id': 'd36dfda2-d8bc-526b-94e4-33afde8f25d9', 'revision': 2, 'source_record_...88ebd6f9c', 'revision': 2, 'source_record_id': 3, 'source_event_id': '42ac1ea9-3622-4591-9737-49b576bff832', ...}, ...}
+actions = [{'id': '0e1461b203cd8d11fe61038510885e9be6fd8f619b799f44f90a513faad8621a', 'exercise_id': 'psa.ex.barbell_bench_press...: ['usual_state_and_no_discomfort', 'fatigue_or_unusual_warmup', 'discomfort', 'unknown_state', 'not_scheduled'], ...}]
+weekly = True
+
+    def project(targets, facts, inventory, actions, weekly):
+        """One record per visible UUID, one episode per paired sleep. No database lookups."""
+        if not targets:
+            return None
+        marks, sleep, paired, scopes = {}, {}, {}, []
+        questions = {(a["target_id"], a["series_id"]): a for a in actions if a.get("prior_observation")}
+        for target in targets:
+            rows = []
+            for sid in target["series_ids"]:
+                f = facts[sid]
+                points = [p for p in f["points"] if p["phase"] == "in_period"]
+                row = _row(f, points, f["week"] if weekly else None, inventory, sleep, paired)
+                question = questions.get((target["target_id"], sid))
+                previous = (question or {}).get("followup") or {}
+                refs = [*row["refs"], *row["last"]["refs"], *row["aligned"]["refs"]]
+>               if previous and previous.get("from_ref") in inventory:
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E               TypeError: unhashable type: 'dict'
+
+/home/sn_maozhifang/apple/src/healthzip/workflows/report_graph.py:218: TypeError
+=========================== short test summary info ============================
+FAILED tests/integration/test_weekly_reading.py::test_earlier_signature_invalidates_cache_and_continuation[week]
+FAILED tests/integration/test_weekly_reading.py::test_earlier_signature_invalidates_cache_and_continuation[month]
+FAILED tests/integration/test_weekly_reading.py::test_earlier_signature_invalidates_cache_and_continuation[order]
+FAILED tests/integration/test_weekly_reading.py::test_earlier_signature_invalidates_cache_and_continuation[load]
+FAILED tests/integration/test_reports_421.py::test_identical_month_survives_different_signature_times
+FAILED tests/integration/test_reports_421.py::test_previous_question_and_fresh_record_are_linked_independently[rise-expected1]
+FAILED tests/integration/test_reports_421.py::test_previous_question_and_fresh_record_are_linked_independently[level-expected2]
+FAILED tests/integration/test_reports_421.py::test_new_rest_was_not_an_old_measurement
+FAILED tests/integration/test_reports_421.py::test_first_group_only_does_not_clear_the_other_work_positions
+9 failed, 17 passed in 39.60s

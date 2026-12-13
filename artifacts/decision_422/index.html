@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HealthZIP 4.22 · 从上次的问题到今天第一组</title>
+<style>
+*{box-sizing:border-box}body{font:16px/1.58 system-ui,-apple-system,"PingFang SC",sans-serif;color:#142e42;background:radial-gradient(ellipse 68% 29rem at 4% 0,#bdf3ea,transparent),radial-gradient(ellipse 65% 26rem at 98% 1%,#d5dfff,transparent),#edf4f9;margin:0;overflow-wrap:anywhere}main{max-width:1160px;margin:auto;padding:clamp(10px,2.8vw,34px)}header,nav,.links,.choices{display:flex;align-items:center;flex-wrap:wrap;gap:.45rem 1rem}header{justify-content:space-between}h1,h2,h3,p{margin:.5rem 0}h1{font-size:clamp(1.58rem,3.8vw,2.35rem);letter-spacing:-.03em;line-height:1.25}h2{font-size:1.43rem}h3{font-size:1.13rem}a{color:#005c57;text-underline-offset:.23em}header b,.eyebrow{font-weight:750;font-size:.95rem;letter-spacing:.05em;color:#005c57}button{color:#112e41;background:#fff;cursor:pointer;font:inherit;padding:.43rem 1rem;border-radius:2rem;border:1px solid #b7c9d8;min-height:44px}button[aria-pressed=true]{color:white;background:#00695e;border-color:#00695e;font-weight:680}.choices{gap:.42rem;margin:.75rem 0}.group{display:flex;gap:.3rem;flex-wrap:wrap}section{margin:1.2rem 0;padding:clamp(12px,2.15vw,24px);background:#ffffffeb;border-radius:23px;box-shadow:0 5px 24px #20385809}.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}.pair>*{min-width:0}figure{margin:0;text-align:center}figure img{display:block;margin:.6rem auto;width:min(100%,390px);height:auto;border-radius:16px;border:1px solid #d7e4ec}.desk img{width:100%}figcaption,.minor{color:#405c70;font-size:.92rem}blockquote{margin:.55rem 0;padding:.15rem .8rem;text-align:left;border-left:4px solid #9bdcd1}details{margin-top:.7rem}summary{cursor:pointer;color:#005c57;font-weight:650;padding:.6rem 0}summary:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #1462c7;outline-offset:2px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:.8rem}.grid a{background:#ecf6f5;border-radius:18px;text-decoration:none;padding:1rem;font-weight:700}.grid span{display:block;color:#364f60;font-size:.92rem;font-weight:400;margin-top:.36rem}#steps img{max-height:620px;width:auto;max-width:100%;object-fit:contain}.action{font-weight:650}hr{border:0;border-top:1px solid #dae3ed;margin:1.4rem 0}.tags{margin:.4rem 0 1rem}.guide{background:#e7f7f2;border-radius:14px;padding:.65rem 1rem;margin-top:.6rem}
+@media(max-width:680px){.pair{grid-template-columns:1fr}.choices{gap:.6rem}nav{font-size:.92rem}button{padding:.38rem .72rem}main{padding-block:18px}}@media(prefers-reduced-motion:no-preference){button{transition:background-color .14s}}
+</style>
+<main>
+<header><b>HealthZIP　/　4.22</b><nav><a href="#questions">四组复测</a><a href="#steps">操作回放</a><a href="#receipts">验收与代码</a></nav></header>
+<h1>从上次的问题到今天第一组</h1>
+<p>真实产品截图 · 同一组合成数据 · 2026 年 12 月 13 日 · 只读离线对照</p>
+<section id="case">
+<div class="eyebrow">A　11 月六场训练 → 12 月 5 日开场</div>
+<div class="choices">
+<div class="group" id="view"><button value="week">周报</button><button value="month">月报</button><button value="review">练前</button></div>
+<div class="group" id="width"><button value="390">390 × 844</button><button value="1440">1440 × 900</button></div>
+<div class="group" id="tone"><button value="light">浅色</button><button value="dark">深色</button></div>
+</div>
+<h2 id="reading" aria-live="polite"></h2>
+<p id="hint"></p>
+<div class="pair" id="pictures"></div>
+<div class="links guide"><a class="action" id="open"></a><a id="receipt">交互与几何</a><a href="visual/A/inputs.json">查看输入</a><a href="visual/A/revision.json">同一组跨三份签发</a></div>
+<p class="minor">点击截图可看原图。旧版只有固定深色。两版各自独立建库，跨库核对业务输入。新周报和月报另在原组订正后重开，保留当时的 8 次。离线交互使用签发快照，练前按实际点击步骤回看。</p>
+<details><summary>直接查证数字与比较窗口</summary>
+<p>周报上斜 <a href="visual/A/week/incline-last.png">上次 10 → 本次 8</a>，<a href="visual/A/week/incline-aligned.png">上周两场中位数 11 → 本周 8</a>。截止周三时 <a href="visual/A-wed/wed/aligned.png">同期仅一场 12 → 8</a>。<a href="visual/A/week/sleep-pair.txt">六组共用两晚</a>。</p>
+<p>月报可查 <a href="visual/A/month/2026-11-16-sets.png">16 日高点</a>、<a href="visual/A/month/2026-11-10-sleep.png">10 日反例</a>、<a href="visual/A/month/2026-11-25-sets.png">25 日三组</a>、<a href="visual/A/month/median-1.txt">上斜 8 个中位数样本</a>。<a href="visual/A/month/table.txt">逐组数据</a></p>
+<p>练前 <a href="training/A/after/check-state.png">看状态</a>、<a href="training/A/after/sleep.png">425 与 450 分钟</a>、<a href="training/A/after/review-later.png">约定 180 秒与时刻推算 200 秒</a>。<a href="training/A/after/reading.txt">完整文字</a></p></details>
+</section>
+<section id="questions"><div class="eyebrow">四组优先复核</div><h2>同样的训练，判断和写入会改变吗？</h2>
+<div class="choices" id="pick"><button value="history">中间签周报</button><button value="rest">连续填休息</button><button value="group">两组一高一低</button><button value="same">计划已相同</button></div>
+<p id="question" aria-live="polite"></p><div class="pair" id="proof"></div>
+<p class="guide" id="rule"></p><div class="links" id="more"></div>
+</section>
+<section id="steps"><div class="eyebrow">A　工作台实录</div>
+<h2>只保存平板，下一份周报怎么说？</h2>
+<p>选择实际操作步骤。下方另有独立分支，验证轮到上斜时填写休息与余力的结果。</p>
+<div id="walk" class="choices"></div>
+<div class="pair"><figure id="stage"></figure><div><h3 id="action" aria-live="polite"></h3><p id="detail"></p>
+<a href="training/A/after/actual-0.json">已保存原组</a> · <a href="training/A/after/next/report.md">下一份周报</a> · <a href="training/A/after/next/receipt.json">下载核对</a>
+<hr><h3>另一次，连上斜也记了</h3>
+<blockquote>上次实际休息未填，本次手记 185 秒，休息待确认，自报余力 2→0 次，不更新原判断。</blockquote>
+<p><a href="training/A/rest/rest185.png">实际输入</a> · <a href="training/A/rest/actual-1.json">原组字段</a> · <a href="training/A/rest/next/report.md">新周报</a></p>
+<p><a href="training/index.html">更多实录、草稿和手动选择</a></p></div></div>
+</section>
+<section id="receipts"><h2>核对材料</h2><div class="grid">
+<a href="history/index.html">多周跟进<span>11 条训练史，14 个短对照</span></a>
+<a href="options/index.html">采纳权限<span>9 个场景，两条连续确认，失效与双标签</span></a>
+<a href="original/index.html">原包复测<span>49 组输入，26 个手机页面，20 次落点</span></a>
+<a href="branches/index.html">多部位和缺项<span>18 条分支，含换序、换重、同日早晚和零次</span></a>
+<a href="training/index.html">练前与保存<span>实际录入、上次值、草稿、下一次开场</span></a>
+<a href="explanation/index.html">可选解释<span>等候时打开原组，完成后分别重开两个版本</span></a>
+<a href="acceptance.md">完整验收<span>覆盖分母、历史兼容、性能及未测范围</span></a>
+<a href="review.md">独立评审<span>盲读题与空表，未联系真人</span></a>
+</div><div class="links tags"><a href="replay.md">复现与回滚</a><a href="files.md">修改清单</a><a href="healthzip-4.22.patch">增量补丁</a><a href="checks/files.json">文件摘要</a><a href="manifest.sha256">全部材料校验</a><a href="reference/HealthZIP_422_Decision_Prompt.md">原任务书</a></div>
+<p class="minor">合成 SQLite 与本机 Chromium 模拟视口。受控响应仅验证产品流程。真实模型、实体设备及真人试用均为 0。未提交、推送或部署。</p></section>
+</main>
+<script>
+const el=id=>document.getElementById(id);
+const link=(url,text)=>'<a href="'+url+'">'+text+'</a>';
+const image=(path,label)=>link(path,'<img alt="'+label+'" src="'+path+'">');
+const state={view:"week",width:"390",tone:"light",pick:"history",walk:"0"};
+const caption={week:["两项卧推各少 2 次，绳索夹胸持平","切到上周同期，中位数变成 11 次，差距变成 3 次。点上斜可逐一核对每只 20 kg 的原组。"],
+ month:["卧推见顶后回落，绳索夹胸持平","点 10 日看较短睡眠后的反例。打开月代表值，可查 10 月两场与 11 月六场。"],
+ review:["先记杠铃平板卧推，稍后看上斜哑铃卧推","上次的 8 次刚到今天计划下限。状态与热身仍要核对，只有明确保存才产生实绩。"]};
+function render(){
+ const {view,width,tone}=state, isReview=view==="review", root="visual/A/"+view+"/", earlier="before/main/A/"+view+"/";
+ el("reading").textContent=caption[view][0];el("hint").textContent=caption[view][1];
+ el("pictures").classList.toggle("desk",width==="1440");
+ el("pictures").innerHTML=["4.21","4.22"].map((label,i)=>{
+   const path=isReview?"training/A/"+(i?"after/":"before/"):i?root:earlier;
+   const file=isReview?(i&&tone==="dark"?"dark":"review")+"-"+width:i?(tone==="light"&&width==="390"?"390":tone+"-"+width):"history-"+width;
+   return "<figure><b>"+label+"　"+(i&&tone==="light"?"浅色":"深色")+"</b>"+image(path+file+".png",label+caption[view][0])+"<figcaption>"+link(path+(isReview?"review.json.gz":"report.md"),"签发原件")+" · "+link(path+(isReview?"reading.txt":file+".txt"),"页面文字")+"</figcaption></figure>";
+ }).join("");
+ el("open").textContent=isReview?"回放工作台实录":"打开可交互的"+(view==="week"?"周报":"月报");
+ el("open").href=isReview?"#steps":root+"replay.html";el("receipt").href=isReview?"training/A/after/receipt.json":root+"receipt.json";
+}
+const pairs={
+ history:["B　上斜 11→9 次，旧问题的起点是 11 月 25 日的 8 次。中间生成两份周报会改变结论吗？","fall_after_omit","已回升，持续回落的判断减弱，再看能否保持。","12 月 12 日到 12 月 19 日，11→9 次，末次少 2 次。对照 11 月 25 日的 8 次，多 1 次。","旧版跳过中间两报才说休息待确认。新版两条路径都保留前两次手记 185 秒，末次未填。下次看回落是否重复。"],
+ rest:["B　只改末次实际休息，三场均手记 185 秒。","fall_after_gain","上斜哑铃卧推先记下实际休息","最近 3 场（12 月 5 日至 12 月 19 日）10→11→9 次，末次少 2 次。","按最近的执行条件看能否回升，与早先原组分开看。旧记录没有休息值，不能用约定的 180 秒补齐。"],
+ group:["受控双进阶许可　上次第 1 组 6 次，第 2 组 12 次。两组今天原计划都为 60 kg × 8–12 次。","last_met_only","杠铃平板卧推第 1 组 · 本组有可选进阶","杠铃平板卧推第 2 组 · 上次 12 次达到上限，查看这组方案","旧版可错改第 1 组。新版本人确认后，仅第 2 组改为 65 kg × 8 次。第 1 组计划、草稿与所有实绩不变。"],
+ same:["受控双进阶许可　当前计划和建议均为 65 kg × 8 次、余力 2。","same_trial","杠铃平板卧推第 1 组 · 本组有可选进阶","第 1 组 · 方案已在计划中，无需重复采纳。","三次复签，旧版产生三次采纳。新版无修改入口，成功事件 0，修订不变。首次确实变更后再次打开也只累计一次。"]};
+function question(){
+ const [title,name,a,b,rule]=pairs[state.pick],history=name.startsWith("fall");
+ el("question").textContent=title;el("rule").textContent=rule;
+ el("proof").innerHTML=[a,b].map((q,i)=>{
+   const base=history?"history/browser-"+(i?"after":"before")+"/"+name+"/week/":"options/"+(i?"after":"before")+"/ui/"+name+"/";
+   return "<figure><b>"+(i?"4.22":"4.21")+"</b><blockquote>"+q+"</blockquote>"+image(base+(history?"390":i?"review-390":"summary")+".png",name)+"<figcaption>"+link(base+(history?"download.md":"ui.json"),history?"签发原文":"点击前后与事件")+" · "+link(base+(history?"raw.json":i?"advice-390.png":"advice.png"),history?"原组":"查看方案")+"</figcaption></figure>";
+ }).join("");
+ el("more").innerHTML=history?[link("history/index.html#"+name,"逐场时间线"),link("history/after/chain/"+name+"/timeline.json","实际输入"),link("history/browser-after/"+name+"/week/question.png","旧题原组"),link("history/browser-after/fall_after_omit_no_intermediate_week/week/download.md","跳过中间周报"),link("history/browser-before/fall_after_omit_no_intermediate_week/week/download.md","跳过时的旧版")].join(" "):[link("options/index.html#"+name,"来源、目标和复签"),link("options/index.html#first_met_only","对调两组次数"),link("options/after/repeat_same.json","等价计划"),link("options/after/repeat_normal.json","只修改一次")].join(" ");
+}
+const steps=[["看周报","week","先比较 11 月 21 日和 25 日，平板和上斜各少 2 次。"],["查上斜","original","每只 20 kg，点中的是上斜第 1 组。可展开原组和修订。"],["看练前","review-390","今天先记录平板，稍后轮到上斜再复核。"],["记录本组","record","实填区从空值开始，上次实绩只用于核对。"],["保留草稿","partial","输入 60 kg 和 10 次，切换主题与展开依据都没有写入。"],["明确保存","pre-save","填写自报余力 2 后确认。此分支没有输入实际休息。"],["下一组","next-0","下一入口是上斜。本次没有继续填写。"],["新周报","next/generated","平板回升到 10 次，持续回落的判断减弱。上斜仍需复核。夹胸此前持平，本次没有新记录。"]];
+el("walk").innerHTML=steps.map(([name],i)=>'<button value="'+i+'">'+(i+1)+"　"+name+"</button>").join("");
+function step(){
+ const [title,path,detail]=steps[+state.walk];
+ const file=path==="week"?"visual/A/week/390":path==="original"?"visual/A/week/incline-last":"training/A/after/"+path;
+ el("action").textContent=title;el("detail").textContent=detail;el("stage").innerHTML=image(file+".png",title);
+}
+for(const id of Object.keys(state)){
+ const buttons=[...el(id).querySelectorAll("button")];
+ const sync=()=>{buttons.forEach(b=>b.setAttribute("aria-pressed",String(b.value===state[id])));(id==="walk"?step:id==="pick"?question:render)()};
+ for(const b of buttons)b.onclick=()=>{state[id]=b.value;sync()};
+ sync();
+}
+</script></html>

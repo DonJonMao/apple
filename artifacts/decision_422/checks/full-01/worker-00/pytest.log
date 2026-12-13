@@ -1,0 +1,227 @@
+........................................................................ [ 19%]
+........................................................................ [ 39%]
+........................................................................ [ 58%]
+........................................................................ [ 78%]
+.....................................................FFFFF.............. [ 97%]
+........                                                                 [100%]
+=================================== FAILURES ===================================
+____ test_initial_pending_ready_and_regenerate_use_one_existing_job_result _____
+
+report_app = (AppTest(
+    _script_path='/home/sn_maozhifang/apple/.local/hz422/full-01/worker-00/tmp/tmp94h0a_cd/7f70cec5999e7090f...ba07f8e6147b89c926613bc593ed36c1ae924c9f31c2af607812f2c60c1f7d00', ...], <threading.Event at 0xffffacc4e310: set>, ...)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xffff8ebfd510>
+
+    def test_initial_pending_ready_and_regenerate_use_one_existing_job_result(report_app, monkeypatch):
+        from healthzip.workflows import period_report
+    
+        app, database, _, calls, polls, hold, release = report_app
+        assert _settings(app).proto.expanded and not calls
+        assert app.date_input(key="review_report_month").value == date(2026, 11, 1)
+        hold.set()
+        app.button(key="generate_period_report").click().run()
+        assert not app.exception and not _settings(app).proto.expanded
+        assert app.button(key="generate_period_report").disabled
+        assert len(calls) == 1
+        release.set()
+>       first = _ready(app)
+                ^^^^^^^^^^^
+
+/home/sn_maozhifang/apple/.local/hz422/candidate01/tests/integration/test_report_generation_settings.py:109: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+app = AppTest(
+    _script_path='/home/sn_maozhifang/apple/.local/hz422/full-01/worker-00/tmp/tmp94h0a_cd/7f70cec5999e7090f1...SpecialBlock(
+            type='sidebar'
+        ),
+        2: SpecialBlock(
+            type='event'
+        )
+    }
+)
+
+    def _ready(app):
+        for _ in range(100):
+            app.run()
+            assert not app.exception, [item.message for item in app.exception]
+            if identity := _report_id(app):
+                return identity
+            time.sleep(.02)
+>       raise AssertionError("The isolated actual report job did not finish")
+E       AssertionError: The isolated actual report job did not finish
+
+/home/sn_maozhifang/apple/.local/hz422/candidate01/tests/integration/test_report_generation_settings.py:31: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-13 16:09:45.146 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log setup ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+______ test_settings_changes_do_not_reconnect_the_previous_job_url[month] ______
+
+report_app = (AppTest(
+    _script_path='/home/sn_maozhifang/apple/.local/hz422/full-01/worker-00/tmp/tmp94h0a_cd/6f311c8f9862d4e23...09d34ae474578731b43ca68619a7b608984c1e9250c0c3b6acbf2d49cc1270', ...], <threading.Event at 0xffffab31d490: unset>, ...)
+changed = 'month'
+
+    @pytest.mark.parametrize("changed", ["month", "plan", "comparison", "period"])
+    def test_settings_changes_do_not_reconnect_the_previous_job_url(report_app, changed):
+        app, _, fixture, calls, _, _, _ = report_app
+        app.button(key="generate_period_report").click().run()
+>       first = _ready(app)
+                ^^^^^^^^^^^
+
+/home/sn_maozhifang/apple/.local/hz422/candidate01/tests/integration/test_report_generation_settings.py:136: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+app = AppTest(
+    _script_path='/home/sn_maozhifang/apple/.local/hz422/full-01/worker-00/tmp/tmp94h0a_cd/6f311c8f9862d4e232...SpecialBlock(
+            type='sidebar'
+        ),
+        2: SpecialBlock(
+            type='event'
+        )
+    }
+)
+
+    def _ready(app):
+        for _ in range(100):
+            app.run()
+            assert not app.exception, [item.message for item in app.exception]
+            if identity := _report_id(app):
+                return identity
+            time.sleep(.02)
+>       raise AssertionError("The isolated actual report job did not finish")
+E       AssertionError: The isolated actual report job did not finish
+
+/home/sn_maozhifang/apple/.local/hz422/candidate01/tests/integration/test_report_generation_settings.py:31: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-13 16:09:54.508 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log setup ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+______ test_settings_changes_do_not_reconnect_the_previous_job_url[plan] _______
+
+report_app = (AppTest(
+    _script_path='/home/sn_maozhifang/apple/.local/hz422/full-01/worker-00/tmp/tmp94h0a_cd/3eb3efe40766e7924...88aecb78a0a68a6dc35f564d421c57e7d96d48bcd0755ae7291bc40a329713', ...], <threading.Event at 0xffffacc372d0: unset>, ...)
+changed = 'plan'
+
+    @pytest.mark.parametrize("changed", ["month", "plan", "comparison", "period"])
+    def test_settings_changes_do_not_reconnect_the_previous_job_url(report_app, changed):
+        app, _, fixture, calls, _, _, _ = report_app
+        app.button(key="generate_period_report").click().run()
+>       first = _ready(app)
+                ^^^^^^^^^^^
+
+/home/sn_maozhifang/apple/.local/hz422/candidate01/tests/integration/test_report_generation_settings.py:136: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+app = AppTest(
+    _script_path='/home/sn_maozhifang/apple/.local/hz422/full-01/worker-00/tmp/tmp94h0a_cd/3eb3efe40766e79248...SpecialBlock(
+            type='sidebar'
+        ),
+        2: SpecialBlock(
+            type='event'
+        )
+    }
+)
+
+    def _ready(app):
+        for _ in range(100):
+            app.run()
+            assert not app.exception, [item.message for item in app.exception]
+            if identity := _report_id(app):
+                return identity
+            time.sleep(.02)
+>       raise AssertionError("The isolated actual report job did not finish")
+E       AssertionError: The isolated actual report job did not finish
+
+/home/sn_maozhifang/apple/.local/hz422/candidate01/tests/integration/test_report_generation_settings.py:31: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-13 16:10:03.786 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log setup ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+___ test_settings_changes_do_not_reconnect_the_previous_job_url[comparison] ____
+
+report_app = (AppTest(
+    _script_path='/home/sn_maozhifang/apple/.local/hz422/full-01/worker-00/tmp/tmp94h0a_cd/c5a1bed374c4a900b...23aea452f64402ce52c9f183ffefc10c5b893c190dc8c018f87e2fd25a2f73', ...], <threading.Event at 0xffffab5077d0: unset>, ...)
+changed = 'comparison'
+
+    @pytest.mark.parametrize("changed", ["month", "plan", "comparison", "period"])
+    def test_settings_changes_do_not_reconnect_the_previous_job_url(report_app, changed):
+        app, _, fixture, calls, _, _, _ = report_app
+        app.button(key="generate_period_report").click().run()
+>       first = _ready(app)
+                ^^^^^^^^^^^
+
+/home/sn_maozhifang/apple/.local/hz422/candidate01/tests/integration/test_report_generation_settings.py:136: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+app = AppTest(
+    _script_path='/home/sn_maozhifang/apple/.local/hz422/full-01/worker-00/tmp/tmp94h0a_cd/c5a1bed374c4a900be...SpecialBlock(
+            type='sidebar'
+        ),
+        2: SpecialBlock(
+            type='event'
+        )
+    }
+)
+
+    def _ready(app):
+        for _ in range(100):
+            app.run()
+            assert not app.exception, [item.message for item in app.exception]
+            if identity := _report_id(app):
+                return identity
+            time.sleep(.02)
+>       raise AssertionError("The isolated actual report job did not finish")
+E       AssertionError: The isolated actual report job did not finish
+
+/home/sn_maozhifang/apple/.local/hz422/candidate01/tests/integration/test_report_generation_settings.py:31: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-13 16:10:13.417 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log setup ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+_____ test_settings_changes_do_not_reconnect_the_previous_job_url[period] ______
+
+report_app = (AppTest(
+    _script_path='/home/sn_maozhifang/apple/.local/hz422/full-01/worker-00/tmp/tmp94h0a_cd/0bf22aae3dae1348b...4810e872de29f553c3353203c4eae17860f309b666fdc8e87acd3ca1be040f', ...], <threading.Event at 0xffffa8e8b0d0: unset>, ...)
+changed = 'period'
+
+    @pytest.mark.parametrize("changed", ["month", "plan", "comparison", "period"])
+    def test_settings_changes_do_not_reconnect_the_previous_job_url(report_app, changed):
+        app, _, fixture, calls, _, _, _ = report_app
+        app.button(key="generate_period_report").click().run()
+>       first = _ready(app)
+                ^^^^^^^^^^^
+
+/home/sn_maozhifang/apple/.local/hz422/candidate01/tests/integration/test_report_generation_settings.py:136: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+app = AppTest(
+    _script_path='/home/sn_maozhifang/apple/.local/hz422/full-01/worker-00/tmp/tmp94h0a_cd/0bf22aae3dae1348b2...SpecialBlock(
+            type='sidebar'
+        ),
+        2: SpecialBlock(
+            type='event'
+        )
+    }
+)
+
+    def _ready(app):
+        for _ in range(100):
+            app.run()
+            assert not app.exception, [item.message for item in app.exception]
+            if identity := _report_id(app):
+                return identity
+            time.sleep(.02)
+>       raise AssertionError("The isolated actual report job did not finish")
+E       AssertionError: The isolated actual report job did not finish
+
+/home/sn_maozhifang/apple/.local/hz422/candidate01/tests/integration/test_report_generation_settings.py:31: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-13 16:10:23.119 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log setup ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+=========================== short test summary info ============================
+FAILED tests/integration/test_report_generation_settings.py::test_initial_pending_ready_and_regenerate_use_one_existing_job_result
+FAILED tests/integration/test_report_generation_settings.py::test_settings_changes_do_not_reconnect_the_previous_job_url[month]
+FAILED tests/integration/test_report_generation_settings.py::test_settings_changes_do_not_reconnect_the_previous_job_url[plan]
+FAILED tests/integration/test_report_generation_settings.py::test_settings_changes_do_not_reconnect_the_previous_job_url[comparison]
+FAILED tests/integration/test_report_generation_settings.py::test_settings_changes_do_not_reconnect_the_previous_job_url[period]
+5 failed, 363 passed in 123.45s (0:02:03)

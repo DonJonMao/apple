@@ -1,0 +1,34 @@
+........................................................................ [ 19%]
+........................................................................ [ 39%]
+........................................................................ [ 58%]
+......................................................F................. [ 78%]
+........................................................................ [ 97%]
+........                                                                 [100%]
+=================================== FAILURES ===================================
+__ test_order_probe_binds_latest_result_and_separate_original_order_reference __
+
+monthly_case = <function monthly_case.<locals>.build at 0xffff85d134c0>
+
+    def test_order_probe_binds_latest_result_and_separate_original_order_reference(monthly_case):
+        case = monthly_case("M06")
+        sent = []
+    
+        def choose(_, __, wire, ___):
+            packet = json.loads(wire["messages"][1]["content"])
+            sent.append(packet["case"])
+            return controlled_response(wire, direction="indeterminate")
+    
+        result = _judge(case, choose)
+        assert result["status"] == "completed", result.get("audit")
+        wire = sent[0]
+        incline = next(ref for ref, action in wire["action_options"].items() if action["exercise"] == "E2")
+        assert wire["action_options"][incline]["monthly_order_probe"] is True
+>       assert all(option["focus"] == "order" and option["action_ref"] == incline
+                   for option in wire["observation_options"].values())
+E       assert False
+E        +  where False = all(<generator object test_order_probe_binds_latest_result_and_separate_original_order_reference.<locals>.<genexpr> at 0xffffa137e180>)
+
+tests/integration/test_monthly_selection_baselines.py:98: AssertionError
+=========================== short test summary info ============================
+FAILED tests/integration/test_monthly_selection_baselines.py::test_order_probe_binds_latest_result_and_separate_original_order_reference
+1 failed, 367 passed in 178.28s (0:02:58)

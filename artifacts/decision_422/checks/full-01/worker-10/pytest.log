@@ -1,0 +1,39 @@
+........................................................................ [ 19%]
+........................................................................ [ 39%]
+........................................................................ [ 58%]
+........................................................................ [ 78%]
+...........................F............................................ [ 97%]
+........                                                                 [100%]
+=================================== FAILURES ===================================
+___ test_reserved_combination_order_change_aligned_signals_and_extra_source ____
+
+tmp_path = PosixPath('/home/sn_maozhifang/apple/.local/hz422/full-01/worker-10/pytest-base/test_reserved_combination_orde0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xffff9fce5950>
+
+    def test_reserved_combination_order_change_aligned_signals_and_extra_source(tmp_path, monkeypatch):
+        """Prespecified holdout. Execution before co-occurrence, separate night counts."""
+        from tests.monthly_report_v3_fixture import CASES, INCLINE
+    
+        monkeypatch.setitem(CASES, "M07", {**CASES["M06"], "sleep": False})
+        with closing(Repository(tmp_path / "holdout.db")) as repo:
+            analysis = mixed_input(repo, "aligned")
+            options = dict(period="month", report_month="2026-11", knowledge_root=tmp_path / "none", include_details=True)
+            first = create_report(repo, analysis, **options)
+            import_sleep(repo, datetime.fromisoformat(DAYS[-1] + "T18:00:00+08:00"), 375,
+                         source="second device", namespace="second-exporter", device="another-watch")
+            second = create_report(repo, analysis, **options)
+        for report in (first, second):
+            summary = report["multi_period"]["observation_summary"]
+            assert summary["review_focus"] == "order" and "原顺序" in summary["brief"]["action"]
+            assert "夹胸之后" in summary["brief"]["finding"]
+>           assert {a["exercise_id"] for a in summary["actions"]} == {INCLINE}
+E           AssertionError: assert {'psa.ex.cabl...ncline_press'} == {'psa.ex.dumb...ncline_press'}
+E             
+E             Extra items in the left set:
+E             'psa.ex.cable_chest_fly'
+E             Use -v to get more diff
+
+tests/integration/test_monthly_combined_evidence.py:115: AssertionError
+=========================== short test summary info ============================
+FAILED tests/integration/test_monthly_combined_evidence.py::test_reserved_combination_order_change_aligned_signals_and_extra_source
+1 failed, 367 passed in 99.58s (0:01:39)

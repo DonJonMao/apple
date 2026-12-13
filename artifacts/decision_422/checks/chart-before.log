@@ -1,0 +1,56 @@
+FFF                                                                      [100%]
+=================================== FAILURES ===================================
+___________ test_two_week_comparisons_survive_compaction[A-week-11] ____________
+
+tmp_path = PosixPath('/home/sn_maozhifang/apple/.local/hz422/tmp/pytest-of-sn_maozhifang/pytest-0/test_two_week_comparisons_surv0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xffff8087f150>
+case = 'A', week = 'week', reference = 11
+
+    @pytest.mark.parametrize("case,week,reference", [("A", "week", 11), ("A-wed", "wed", 12)])
+    def test_two_week_comparisons_survive_compaction(tmp_path, monkeypatch, case, week, reference):
+        monkeypatch.chdir(tmp_path)
+        with closing(Repository(tmp_path / "test.db")) as repo:
+            data = build(repo, case, issue=False)
+            report = data["reports"][week]
+>           view = report["multi_period"]["observation_summary"]["graph"]
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           KeyError: 'graph'
+
+/home/sn_maozhifang/apple/tests/integration/test_report_graphs_422.py:17: KeyError
+__________ test_two_week_comparisons_survive_compaction[A-wed-wed-12] __________
+
+tmp_path = PosixPath('/home/sn_maozhifang/apple/.local/hz422/tmp/pytest-of-sn_maozhifang/pytest-0/test_two_week_comparisons_surv1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xffff798d6650>
+case = 'A-wed', week = 'wed', reference = 12
+
+    @pytest.mark.parametrize("case,week,reference", [("A", "week", 11), ("A-wed", "wed", 12)])
+    def test_two_week_comparisons_survive_compaction(tmp_path, monkeypatch, case, week, reference):
+        monkeypatch.chdir(tmp_path)
+        with closing(Repository(tmp_path / "test.db")) as repo:
+            data = build(repo, case, issue=False)
+            report = data["reports"][week]
+>           view = report["multi_period"]["observation_summary"]["graph"]
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           KeyError: 'graph'
+
+/home/sn_maozhifang/apple/tests/integration/test_report_graphs_422.py:17: KeyError
+_____ test_month_marks_include_peak_counterexample_last_and_prior_samples ______
+
+tmp_path = PosixPath('/home/sn_maozhifang/apple/.local/hz422/tmp/pytest-of-sn_maozhifang/pytest-0/test_month_marks_include_peak_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xffff773fbe90>
+
+    def test_month_marks_include_peak_counterexample_last_and_prior_samples(tmp_path, monkeypatch):
+        monkeypatch.chdir(tmp_path)
+        with closing(Repository(tmp_path / "test.db")) as repo:
+            data = build(repo,"A",issue=False)
+            report=data["reports"]["month"]
+>           view=load_report(repo,report["report_id"])["multi_period"]["observation_summary"]["graph"]
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           KeyError: 'graph'
+
+/home/sn_maozhifang/apple/tests/integration/test_report_graphs_422.py:38: KeyError
+=========================== short test summary info ============================
+FAILED tests/integration/test_report_graphs_422.py::test_two_week_comparisons_survive_compaction[A-week-11]
+FAILED tests/integration/test_report_graphs_422.py::test_two_week_comparisons_survive_compaction[A-wed-wed-12]
+FAILED tests/integration/test_report_graphs_422.py::test_month_marks_include_peak_counterexample_last_and_prior_samples
+3 failed in 5.74s
