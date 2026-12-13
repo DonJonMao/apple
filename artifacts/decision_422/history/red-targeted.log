@@ -1,0 +1,470 @@
+/home/sn_maozhifang/apple/.local/hz422/base/src/healthzip/__init__.py
+FFFFFFFFFFF..FF                                                          [100%]
+=================================== FAILURES ===================================
+_ test_same_problem_same_actuals_same_directions_with_or_without_middle_reports[None] _
+
+tmp_path = PosixPath('/home/sn_maozhifang/apple/.local/hz422/tmp/pytest-of-sn_maozhifang/pytest-11/test_same_problem_same_actuals0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xffffb978a090>
+rest = None
+
+    @pytest.mark.parametrize("rest", [None, 185])
+    def test_same_problem_same_actuals_same_directions_with_or_without_middle_reports(
+        tmp_path, monkeypatch, rest
+    ):
+        monkeypatch.chdir(tmp_path)
+        answers = []
+        for publish in (True, False):
+            with closing(Repository(tmp_path / f"case-{publish}.db")) as repo:
+                anchor, doc = _baseline(repo)
+                actuals = []
+                for day, reps, pause, cutoff in [
+                    ("12-05", 10, 185, NEXT),
+                    ("12-12", 11, 185, MIDDLE),
+                    ("12-19", 9, rest, FINAL),
+                ]:
+                    actuals.append(_add(repo, day, reps, pause))
+                    if publish and cutoff != FINAL:
+                        issue(repo, cutoff)
+                question, report = _summary(repo)
+                pair = question["followup"]
+                expected = [(p["set_uuid"], p["revision"]) for p in actuals]
+>               assert question["status"] == "observed_under_changed_conditions"
+E               AssertionError: assert 'observed_rise' == 'observed_und...ed_conditions'
+E                 
+E                 - observed_under_changed_conditions
+E                 + observed_rise
+
+/home/sn_maozhifang/apple/.local/hz422/test_history_red.py:101: AssertionError
+_ test_same_problem_same_actuals_same_directions_with_or_without_middle_reports[185] _
+
+tmp_path = PosixPath('/home/sn_maozhifang/apple/.local/hz422/tmp/pytest-of-sn_maozhifang/pytest-11/test_same_problem_same_actuals1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xffffb9a54d10>
+rest = 185
+
+    @pytest.mark.parametrize("rest", [None, 185])
+    def test_same_problem_same_actuals_same_directions_with_or_without_middle_reports(
+        tmp_path, monkeypatch, rest
+    ):
+        monkeypatch.chdir(tmp_path)
+        answers = []
+        for publish in (True, False):
+            with closing(Repository(tmp_path / f"case-{publish}.db")) as repo:
+                anchor, doc = _baseline(repo)
+                actuals = []
+                for day, reps, pause, cutoff in [
+                    ("12-05", 10, 185, NEXT),
+                    ("12-12", 11, 185, MIDDLE),
+                    ("12-19", 9, rest, FINAL),
+                ]:
+                    actuals.append(_add(repo, day, reps, pause))
+                    if publish and cutoff != FINAL:
+                        issue(repo, cutoff)
+                question, report = _summary(repo)
+                pair = question["followup"]
+                expected = [(p["set_uuid"], p["revision"]) for p in actuals]
+                assert question["status"] == "observed_under_changed_conditions"
+                assert question["baseline"]["id"] == anchor["set_uuid"]
+>               assert [_revision(p) for p in pair["history"]] == expected
+                                              ^^^^^^^^^^^^^^^
+E               KeyError: 'history'
+
+/home/sn_maozhifang/apple/.local/hz422/test_history_red.py:103: KeyError
+_ test_method_and_reserve_are_independent_conditions[None-None-manual-2-terms0] _
+
+tmp_path = PosixPath('/home/sn_maozhifang/apple/.local/hz422/tmp/pytest-of-sn_maozhifang/pytest-11/test_method_and_reserve_are_in0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xffffb9d2a290>
+before = None, after = None, method = 'manual', reserve = 2
+terms = ('约定 180 秒', '实际休息均未填')
+
+    @pytest.mark.parametrize(
+        "before,after,method,reserve,terms",
+        [
+            (None, None, "manual", 2, ("约定 180 秒", "实际休息均未填")),
+            (180, None, "manual", 2, ("手记 180 秒", "本次未填")),
+            (None, 185, "manual", 0, ("休息未填", "185 秒", "自报余力 2→0")),
+            (180, 180, "timer", 2, ("手记 180 秒", "计时器 180 秒", "记录方式不同")),
+            (180, 185, "manual", 2, ("手记 180 秒", "手记 185 秒")),
+            (180, 180, "manual", 2, ("两次实际休息均为手记 180 秒",)),
+        ],
+    )
+    def test_method_and_reserve_are_independent_conditions(
+        tmp_path, monkeypatch, before, after, method, reserve, terms
+    ):
+        monkeypatch.chdir(tmp_path)
+        with closing(Repository(tmp_path / "effort.db")) as repo:
+            _baseline(repo, before)
+            _add(repo, "12-05", 10, after, method=method, reserve=reserve)
+            question, report = _summary(repo, NEXT)
+            x = question["followup"]
+            assert (x["before"], x["after"]) == (8, 10)
+            assert x["from_ref"]["rest_seconds"] == before
+>           assert x["history"][0]["rest_seconds"] == after
+                   ^^^^^^^^^^^^
+E           KeyError: 'history'
+
+/home/sn_maozhifang/apple/.local/hz422/test_history_red.py:155: KeyError
+_ test_method_and_reserve_are_independent_conditions[180-None-manual-2-terms1] _
+
+tmp_path = PosixPath('/home/sn_maozhifang/apple/.local/hz422/tmp/pytest-of-sn_maozhifang/pytest-11/test_method_and_reserve_are_in1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xffffb9c03650>
+before = 180, after = None, method = 'manual', reserve = 2
+terms = ('手记 180 秒', '本次未填')
+
+    @pytest.mark.parametrize(
+        "before,after,method,reserve,terms",
+        [
+            (None, None, "manual", 2, ("约定 180 秒", "实际休息均未填")),
+            (180, None, "manual", 2, ("手记 180 秒", "本次未填")),
+            (None, 185, "manual", 0, ("休息未填", "185 秒", "自报余力 2→0")),
+            (180, 180, "timer", 2, ("手记 180 秒", "计时器 180 秒", "记录方式不同")),
+            (180, 185, "manual", 2, ("手记 180 秒", "手记 185 秒")),
+            (180, 180, "manual", 2, ("两次实际休息均为手记 180 秒",)),
+        ],
+    )
+    def test_method_and_reserve_are_independent_conditions(
+        tmp_path, monkeypatch, before, after, method, reserve, terms
+    ):
+        monkeypatch.chdir(tmp_path)
+        with closing(Repository(tmp_path / "effort.db")) as repo:
+            _baseline(repo, before)
+            _add(repo, "12-05", 10, after, method=method, reserve=reserve)
+            question, report = _summary(repo, NEXT)
+            x = question["followup"]
+            assert (x["before"], x["after"]) == (8, 10)
+            assert x["from_ref"]["rest_seconds"] == before
+>           assert x["history"][0]["rest_seconds"] == after
+                   ^^^^^^^^^^^^
+E           KeyError: 'history'
+
+/home/sn_maozhifang/apple/.local/hz422/test_history_red.py:155: KeyError
+_ test_method_and_reserve_are_independent_conditions[None-185-manual-0-terms2] _
+
+tmp_path = PosixPath('/home/sn_maozhifang/apple/.local/hz422/tmp/pytest-of-sn_maozhifang/pytest-11/test_method_and_reserve_are_in2')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xffffb97c2b50>
+before = None, after = 185, method = 'manual', reserve = 0
+terms = ('休息未填', '185 秒', '自报余力 2→0')
+
+    @pytest.mark.parametrize(
+        "before,after,method,reserve,terms",
+        [
+            (None, None, "manual", 2, ("约定 180 秒", "实际休息均未填")),
+            (180, None, "manual", 2, ("手记 180 秒", "本次未填")),
+            (None, 185, "manual", 0, ("休息未填", "185 秒", "自报余力 2→0")),
+            (180, 180, "timer", 2, ("手记 180 秒", "计时器 180 秒", "记录方式不同")),
+            (180, 185, "manual", 2, ("手记 180 秒", "手记 185 秒")),
+            (180, 180, "manual", 2, ("两次实际休息均为手记 180 秒",)),
+        ],
+    )
+    def test_method_and_reserve_are_independent_conditions(
+        tmp_path, monkeypatch, before, after, method, reserve, terms
+    ):
+        monkeypatch.chdir(tmp_path)
+        with closing(Repository(tmp_path / "effort.db")) as repo:
+            _baseline(repo, before)
+            _add(repo, "12-05", 10, after, method=method, reserve=reserve)
+            question, report = _summary(repo, NEXT)
+            x = question["followup"]
+            assert (x["before"], x["after"]) == (8, 10)
+            assert x["from_ref"]["rest_seconds"] == before
+>           assert x["history"][0]["rest_seconds"] == after
+                   ^^^^^^^^^^^^
+E           KeyError: 'history'
+
+/home/sn_maozhifang/apple/.local/hz422/test_history_red.py:155: KeyError
+__ test_method_and_reserve_are_independent_conditions[180-180-timer-2-terms3] __
+
+tmp_path = PosixPath('/home/sn_maozhifang/apple/.local/hz422/tmp/pytest-of-sn_maozhifang/pytest-11/test_method_and_reserve_are_in3')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xffffb99fbc90>
+before = 180, after = 180, method = 'timer', reserve = 2
+terms = ('手记 180 秒', '计时器 180 秒', '记录方式不同')
+
+    @pytest.mark.parametrize(
+        "before,after,method,reserve,terms",
+        [
+            (None, None, "manual", 2, ("约定 180 秒", "实际休息均未填")),
+            (180, None, "manual", 2, ("手记 180 秒", "本次未填")),
+            (None, 185, "manual", 0, ("休息未填", "185 秒", "自报余力 2→0")),
+            (180, 180, "timer", 2, ("手记 180 秒", "计时器 180 秒", "记录方式不同")),
+            (180, 185, "manual", 2, ("手记 180 秒", "手记 185 秒")),
+            (180, 180, "manual", 2, ("两次实际休息均为手记 180 秒",)),
+        ],
+    )
+    def test_method_and_reserve_are_independent_conditions(
+        tmp_path, monkeypatch, before, after, method, reserve, terms
+    ):
+        monkeypatch.chdir(tmp_path)
+        with closing(Repository(tmp_path / "effort.db")) as repo:
+            _baseline(repo, before)
+            _add(repo, "12-05", 10, after, method=method, reserve=reserve)
+            question, report = _summary(repo, NEXT)
+            x = question["followup"]
+            assert (x["before"], x["after"]) == (8, 10)
+            assert x["from_ref"]["rest_seconds"] == before
+>           assert x["history"][0]["rest_seconds"] == after
+                   ^^^^^^^^^^^^
+E           KeyError: 'history'
+
+/home/sn_maozhifang/apple/.local/hz422/test_history_red.py:155: KeyError
+_ test_method_and_reserve_are_independent_conditions[180-185-manual-2-terms4] __
+
+tmp_path = PosixPath('/home/sn_maozhifang/apple/.local/hz422/tmp/pytest-of-sn_maozhifang/pytest-11/test_method_and_reserve_are_in4')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xffffb966ad90>
+before = 180, after = 185, method = 'manual', reserve = 2
+terms = ('手记 180 秒', '手记 185 秒')
+
+    @pytest.mark.parametrize(
+        "before,after,method,reserve,terms",
+        [
+            (None, None, "manual", 2, ("约定 180 秒", "实际休息均未填")),
+            (180, None, "manual", 2, ("手记 180 秒", "本次未填")),
+            (None, 185, "manual", 0, ("休息未填", "185 秒", "自报余力 2→0")),
+            (180, 180, "timer", 2, ("手记 180 秒", "计时器 180 秒", "记录方式不同")),
+            (180, 185, "manual", 2, ("手记 180 秒", "手记 185 秒")),
+            (180, 180, "manual", 2, ("两次实际休息均为手记 180 秒",)),
+        ],
+    )
+    def test_method_and_reserve_are_independent_conditions(
+        tmp_path, monkeypatch, before, after, method, reserve, terms
+    ):
+        monkeypatch.chdir(tmp_path)
+        with closing(Repository(tmp_path / "effort.db")) as repo:
+            _baseline(repo, before)
+            _add(repo, "12-05", 10, after, method=method, reserve=reserve)
+            question, report = _summary(repo, NEXT)
+            x = question["followup"]
+            assert (x["before"], x["after"]) == (8, 10)
+            assert x["from_ref"]["rest_seconds"] == before
+>           assert x["history"][0]["rest_seconds"] == after
+                   ^^^^^^^^^^^^
+E           KeyError: 'history'
+
+/home/sn_maozhifang/apple/.local/hz422/test_history_red.py:155: KeyError
+_ test_method_and_reserve_are_independent_conditions[180-180-manual-2-terms5] __
+
+tmp_path = PosixPath('/home/sn_maozhifang/apple/.local/hz422/tmp/pytest-of-sn_maozhifang/pytest-11/test_method_and_reserve_are_in5')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xffffb987af90>
+before = 180, after = 180, method = 'manual', reserve = 2
+terms = ('两次实际休息均为手记 180 秒',)
+
+    @pytest.mark.parametrize(
+        "before,after,method,reserve,terms",
+        [
+            (None, None, "manual", 2, ("约定 180 秒", "实际休息均未填")),
+            (180, None, "manual", 2, ("手记 180 秒", "本次未填")),
+            (None, 185, "manual", 0, ("休息未填", "185 秒", "自报余力 2→0")),
+            (180, 180, "timer", 2, ("手记 180 秒", "计时器 180 秒", "记录方式不同")),
+            (180, 185, "manual", 2, ("手记 180 秒", "手记 185 秒")),
+            (180, 180, "manual", 2, ("两次实际休息均为手记 180 秒",)),
+        ],
+    )
+    def test_method_and_reserve_are_independent_conditions(
+        tmp_path, monkeypatch, before, after, method, reserve, terms
+    ):
+        monkeypatch.chdir(tmp_path)
+        with closing(Repository(tmp_path / "effort.db")) as repo:
+            _baseline(repo, before)
+            _add(repo, "12-05", 10, after, method=method, reserve=reserve)
+            question, report = _summary(repo, NEXT)
+            x = question["followup"]
+            assert (x["before"], x["after"]) == (8, 10)
+            assert x["from_ref"]["rest_seconds"] == before
+>           assert x["history"][0]["rest_seconds"] == after
+                   ^^^^^^^^^^^^
+E           KeyError: 'history'
+
+/home/sn_maozhifang/apple/.local/hz422/test_history_red.py:155: KeyError
+_____ test_same_day_workouts_sorted_by_occurrence_not_insertion_or_set_id ______
+
+tmp_path = PosixPath('/home/sn_maozhifang/apple/.local/hz422/tmp/pytest-of-sn_maozhifang/pytest-11/test_same_day_workouts_sorted_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xffffbcd0ed50>
+
+    def test_same_day_workouts_sorted_by_occurrence_not_insertion_or_set_id(tmp_path, monkeypatch):
+        monkeypatch.chdir(tmp_path)
+        with closing(Repository(tmp_path / "same-day.db")) as repo:
+            _baseline(repo)
+            evening = _add(repo, "12-05", 9, hour=19)
+            _session(repo, "2026-12-05", {BENCH: 6}, order=[BENCH], target=CHEST)
+            morning = _add(repo, "12-05", 11, hour=7)
+            question, report = _summary(repo, NEXT)
+            pair = question["followup"]
+            assert pair["record_ids"] == [morning["set_uuid"], evening["set_uuid"]]
+>           assert [_revision(p) for p in pair["history"]] == [
+                                          ^^^^^^^^^^^^^^^
+                (r["set_uuid"], r["revision"]) for r in (morning, evening)
+            ]
+E           KeyError: 'history'
+
+/home/sn_maozhifang/apple/.local/hz422/test_history_red.py:177: KeyError
+____ test_intermediate_invalid_or_ambiguous_record_cannot_be_skipped[pain] _____
+
+tmp_path = PosixPath('/home/sn_maozhifang/apple/.local/hz422/tmp/pytest-of-sn_maozhifang/pytest-11/test_intermediate_invalid_or_a0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xffffb99c0450>
+change = 'pain'
+
+    @pytest.mark.parametrize("change", ["pain", "withdraw", "same_time", "load", "order"])
+    def test_intermediate_invalid_or_ambiguous_record_cannot_be_skipped(tmp_path, monkeypatch, change):
+        monkeypatch.chdir(tmp_path)
+        with closing(Repository(tmp_path / "gap.db")) as repo:
+            _baseline(repo)
+            row = _add(repo, "12-05", 11, 185)
+            issue(repo, NEXT)
+            if change == "withdraw":
+                with training_clock("2026-12-11T12:00:00+08:00"):
+                    TrainingService(repo).delete_set(row["set_uuid"], base_revision=row["revision"])
+            elif change == "pain":
+                with training_clock("2026-12-11T12:00:00+08:00"):
+                    TrainingService(repo).edit_set(
+                        row["set_uuid"], dict(pain_flag=True), base_revision=row["revision"]
+                    )
+            elif change == "order":
+                _session(
+                    repo, "2026-12-12", {PULLDOWN: 12, BENCH: 6}, order=(BENCH, PULLDOWN), target=BACK
+                )
+            else:
+                _add(
+                    repo,
+                    "12-05" if change == "same_time" else "12-12",
+                    12,
+                    load=6 if change == "load" else 5,
+                )
+            _add(repo, "12-19", 9)
+            question, report = _summary(repo)
+>           assert question["status"] in {
+                "new_record_ineligible",
+                "incompatible_conditions",
+                "observed_under_changed_conditions",
+            }
+E           AssertionError: assert 'observed_rise' in {'incompatible_conditions', 'new_record_ineligible', 'observed_under_changed_conditions'}
+
+/home/sn_maozhifang/apple/.local/hz422/test_history_red.py:213: AssertionError
+__ test_intermediate_invalid_or_ambiguous_record_cannot_be_skipped[withdraw] ___
+
+tmp_path = PosixPath('/home/sn_maozhifang/apple/.local/hz422/tmp/pytest-of-sn_maozhifang/pytest-11/test_intermediate_invalid_or_a1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xffffb99373d0>
+change = 'withdraw'
+
+    @pytest.mark.parametrize("change", ["pain", "withdraw", "same_time", "load", "order"])
+    def test_intermediate_invalid_or_ambiguous_record_cannot_be_skipped(tmp_path, monkeypatch, change):
+        monkeypatch.chdir(tmp_path)
+        with closing(Repository(tmp_path / "gap.db")) as repo:
+            _baseline(repo)
+            row = _add(repo, "12-05", 11, 185)
+            issue(repo, NEXT)
+            if change == "withdraw":
+                with training_clock("2026-12-11T12:00:00+08:00"):
+                    TrainingService(repo).delete_set(row["set_uuid"], base_revision=row["revision"])
+            elif change == "pain":
+                with training_clock("2026-12-11T12:00:00+08:00"):
+                    TrainingService(repo).edit_set(
+                        row["set_uuid"], dict(pain_flag=True), base_revision=row["revision"]
+                    )
+            elif change == "order":
+                _session(
+                    repo, "2026-12-12", {PULLDOWN: 12, BENCH: 6}, order=(BENCH, PULLDOWN), target=BACK
+                )
+            else:
+                _add(
+                    repo,
+                    "12-05" if change == "same_time" else "12-12",
+                    12,
+                    load=6 if change == "load" else 5,
+                )
+            _add(repo, "12-19", 9)
+            question, report = _summary(repo)
+>           assert question["status"] in {
+                "new_record_ineligible",
+                "incompatible_conditions",
+                "observed_under_changed_conditions",
+            }
+E           AssertionError: assert 'observed_rise' in {'incompatible_conditions', 'new_record_ineligible', 'observed_under_changed_conditions'}
+
+/home/sn_maozhifang/apple/.local/hz422/test_history_red.py:213: AssertionError
+____ test_intermediate_invalid_or_ambiguous_record_cannot_be_skipped[order] ____
+
+tmp_path = PosixPath('/home/sn_maozhifang/apple/.local/hz422/tmp/pytest-of-sn_maozhifang/pytest-11/test_intermediate_invalid_or_a4')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xffffb9b64810>
+change = 'order'
+
+    @pytest.mark.parametrize("change", ["pain", "withdraw", "same_time", "load", "order"])
+    def test_intermediate_invalid_or_ambiguous_record_cannot_be_skipped(tmp_path, monkeypatch, change):
+        monkeypatch.chdir(tmp_path)
+        with closing(Repository(tmp_path / "gap.db")) as repo:
+            _baseline(repo)
+            row = _add(repo, "12-05", 11, 185)
+            issue(repo, NEXT)
+            if change == "withdraw":
+                with training_clock("2026-12-11T12:00:00+08:00"):
+                    TrainingService(repo).delete_set(row["set_uuid"], base_revision=row["revision"])
+            elif change == "pain":
+                with training_clock("2026-12-11T12:00:00+08:00"):
+                    TrainingService(repo).edit_set(
+                        row["set_uuid"], dict(pain_flag=True), base_revision=row["revision"]
+                    )
+            elif change == "order":
+                _session(
+                    repo, "2026-12-12", {PULLDOWN: 12, BENCH: 6}, order=(BENCH, PULLDOWN), target=BACK
+                )
+            else:
+                _add(
+                    repo,
+                    "12-05" if change == "same_time" else "12-12",
+                    12,
+                    load=6 if change == "load" else 5,
+                )
+            _add(repo, "12-19", 9)
+            question, report = _summary(repo)
+            assert question["status"] in {
+                "new_record_ineligible",
+                "incompatible_conditions",
+                "observed_under_changed_conditions",
+            }
+            assert "已回升" not in report["brief"]["finding"]
+            if change == "order":
+                assert "exercise_position" in question["followup_condition_changes"]
+>               assert [p["value"] for p in question["followup"]["recent"]] == [9]
+                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E               KeyError: 'recent'
+
+/home/sn_maozhifang/apple/.local/hz422/test_history_red.py:221: KeyError
+___________ test_signature_after_actual_is_not_training_in_response ____________
+
+tmp_path = PosixPath('/home/sn_maozhifang/apple/.local/hz422/tmp/pytest-of-sn_maozhifang/pytest-11/test_signature_after_actual_is0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xffffb9a14250>
+
+    def test_signature_after_actual_is_not_training_in_response(tmp_path, monkeypatch):
+        monkeypatch.chdir(tmp_path)
+        with closing(Repository(tmp_path / "late.db")) as repo:
+            _, docs = replay(repo, "before_signature")
+            doc, summary = docs[NEXT]
+            assert summary["coverage"]["sessions"] == 1
+            text = summary["brief"]["finding"]
+>           assert all(
+                word in text
+                for word in (
+                    "12 月 1 日",
+                    "计入本周",
+                    "12 月 2 日",
+                    "12 月 5 日",
+                    "补录",
+                    "不能用来验证",
+                )
+            )
+E           assert False
+E            +  where False = all(<generator object test_signature_after_actual_is_not_training_in_response.<locals>.<genexpr> at 0xffffb9cdcd60>)
+
+/home/sn_maozhifang/apple/.local/hz422/test_history_red.py:233: AssertionError
+=========================== short test summary info ============================
+FAILED ::test_same_problem_same_actuals_same_directions_with_or_without_middle_reports[None]
+FAILED ::test_same_problem_same_actuals_same_directions_with_or_without_middle_reports[185]
+FAILED ::test_method_and_reserve_are_independent_conditions[None-None-manual-2-terms0]
+FAILED ::test_method_and_reserve_are_independent_conditions[180-None-manual-2-terms1]
+FAILED ::test_method_and_reserve_are_independent_conditions[None-185-manual-0-terms2]
+FAILED ::test_method_and_reserve_are_independent_conditions[180-180-timer-2-terms3]
+FAILED ::test_method_and_reserve_are_independent_conditions[180-185-manual-2-terms4]
+FAILED ::test_method_and_reserve_are_independent_conditions[180-180-manual-2-terms5]
+FAILED ::test_same_day_workouts_sorted_by_occurrence_not_insertion_or_set_id
+FAILED ::test_intermediate_invalid_or_ambiguous_record_cannot_be_skipped[pain]
+FAILED ::test_intermediate_invalid_or_ambiguous_record_cannot_be_skipped[withdraw]
+FAILED ::test_intermediate_invalid_or_ambiguous_record_cannot_be_skipped[order]
+FAILED ::test_signature_after_actual_is_not_training_in_response - assert False
+13 failed, 2 passed in 9.56s

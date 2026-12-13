@@ -1,0 +1,27 @@
+........................................................................ [ 28%]
+........................................................................ [ 56%]
+..............................................F......................... [ 84%]
+.........................................                                [100%]
+=================================== FAILURES ===================================
+_ test_restoring_order_records_new_conditions_without_claiming_same_condition_recovery _
+
+tmp_path = PosixPath('/home/sn_maozhifang/apple/.local/hz422/tmp/pytest-of-sn_maozhifang/pytest-2/test_restoring_order_records_n0')
+
+    def test_restoring_order_records_new_conditions_without_claiming_same_condition_recovery(tmp_path):
+        with closing(Repository(tmp_path / "order-followup.db")) as repo:
+            seeded = seed_monthly_v3(repo, "M06")
+            original = generate(repo, seeded)
+            append_monthly_v3_followup(repo, bench=9, incline=10)
+            analysis = {**seeded["analysis"], "cutoff_time": "2026-12-03T00:00:00+08:00"}
+            later = create_report(repo, analysis, period="month", report_month="2026-12", knowledge_root=tmp_path / "no-knowledge")
+            action, = [a for a in later["multi_period"]["observation_summary"]["actions"] if a["exercise_id"] == INCLINE]
+            assert action["status"] == "observed_under_changed_conditions"
+            assert "exercise_position" in action["followup_condition_changes"]
+            assert action["followup"]["before"] == 8 and action["followup"]["after"] == 10
+>           assert "不直接更新原条件走势" in later["markdown"]
+E           AssertionError: assert '不直接更新原条件走势' in '# 身体与力量联合月报\n\n报告月份 2026-12；统计窗口 [2026-12-01 00:00, 2027-01-01 00:00)；本月观察尚未结束。\n资料可见截止 2026-12-03 00:00；本月实际训练记录覆盖 2...、月长和实际记录机会均保留。\n\n后续周报和月报直接使用新增实际数据；这条关注不创建任务，也不要求打卡。\n原始组、来源修订、完整问题与适用依据保存在冻结明细；再次生成另存独立版本，后续更正不会改写此正文。\n\n</details>'
+
+tests/integration/test_monthly_observation_summary.py:143: AssertionError
+=========================== short test summary info ============================
+FAILED tests/integration/test_monthly_observation_summary.py::test_restoring_order_records_new_conditions_without_claiming_same_condition_recovery
+1 failed, 256 passed in 241.91s (0:04:01)

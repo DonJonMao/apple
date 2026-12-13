@@ -1,0 +1,285 @@
+{
+  "scripts": {
+    "chain/longitudinal.py": "99a93ac1a17e1df691b6c7513027ac4f72e51eedc9b3032b146fb17ba260b9d4",
+    "follow/experiment.py": "29ca3c9b576d07e30bdee32c3f08aa0d79a8bbe17d4fc0e9b48d2fb3127cbf0e"
+  },
+  "short": [
+    "blank",
+    "now180",
+    "now185",
+    "before180",
+    "both180",
+    "changed185",
+    "same_value_different_method",
+    "rir_and_rest",
+    "rir_only",
+    "front65",
+    "front50",
+    "rebound_lost",
+    "rebound_held",
+    "rebound_again"
+  ],
+  "chains": {
+    "all_blank_fall": {
+      "status": "observed_fall",
+      "history": [
+        "2026-12-19"
+      ],
+      "new": [
+        "2026-12-19"
+      ],
+      "recent": [
+        11.0,
+        9.0
+      ]
+    },
+    "always_blank": {
+      "status": "observed_rise",
+      "history": [
+        "2026-12-19"
+      ],
+      "new": [
+        "2026-12-19"
+      ],
+      "recent": [
+        11.0,
+        12.0
+      ]
+    },
+    "consistently_filled": {
+      "status": "observed_under_changed_conditions",
+      "history": [
+        "2026-12-05",
+        "2026-12-12",
+        "2026-12-19"
+      ],
+      "new": [
+        "2026-12-19"
+      ],
+      "recent": [
+        10.0,
+        11.0,
+        12.0
+      ]
+    },
+    "fall_after_gain": {
+      "status": "observed_under_changed_conditions",
+      "history": [
+        "2026-12-05",
+        "2026-12-12",
+        "2026-12-19"
+      ],
+      "new": [
+        "2026-12-19"
+      ],
+      "recent": [
+        10.0,
+        11.0,
+        9.0
+      ]
+    },
+    "fall_after_gain_no_intermediate_week": {
+      "status": "observed_under_changed_conditions",
+      "history": [
+        "2026-12-05",
+        "2026-12-12",
+        "2026-12-19"
+      ],
+      "new": [
+        "2026-12-05",
+        "2026-12-12",
+        "2026-12-19"
+      ],
+      "recent": [
+        10.0,
+        11.0,
+        9.0
+      ]
+    },
+    "fall_after_omit": {
+      "status": "observed_under_changed_conditions",
+      "history": [
+        "2026-12-05",
+        "2026-12-12",
+        "2026-12-19"
+      ],
+      "new": [
+        "2026-12-19"
+      ],
+      "recent": [
+        9.0
+      ]
+    },
+    "fall_after_omit_no_intermediate_week": {
+      "status": "observed_under_changed_conditions",
+      "history": [
+        "2026-12-05",
+        "2026-12-12",
+        "2026-12-19"
+      ],
+      "new": [
+        "2026-12-05",
+        "2026-12-12",
+        "2026-12-19"
+      ],
+      "recent": [
+        9.0
+      ]
+    },
+    "fill_then_omit": {
+      "status": "observed_under_changed_conditions",
+      "history": [
+        "2026-12-05",
+        "2026-12-12",
+        "2026-12-19"
+      ],
+      "new": [
+        "2026-12-19"
+      ],
+      "recent": [
+        12.0
+      ]
+    },
+    "filled_no_intermediate_week": {
+      "status": "observed_under_changed_conditions",
+      "history": [
+        "2026-12-05",
+        "2026-12-12",
+        "2026-12-19"
+      ],
+      "new": [
+        "2026-12-05",
+        "2026-12-12",
+        "2026-12-19"
+      ],
+      "recent": [
+        10.0,
+        11.0,
+        12.0
+      ]
+    },
+    "rir_alone": {
+      "status": "observed_under_changed_conditions",
+      "history": [
+        "2026-12-05",
+        "2026-12-12",
+        "2026-12-19"
+      ],
+      "new": [
+        "2026-12-19"
+      ],
+      "recent": [
+        10.0,
+        11.0,
+        12.0
+      ]
+    },
+    "rise_then_hold": {
+      "status": "observed_under_changed_conditions",
+      "history": [
+        "2026-12-05",
+        "2026-12-12",
+        "2026-12-19"
+      ],
+      "new": [
+        "2026-12-19"
+      ],
+      "recent": [
+        10.0,
+        10.0,
+        10.0
+      ]
+    }
+  },
+  "ui": {
+    "november_seed_sha256": "ebafebed2205a1699bd8a89f967ee23cda54cec3692cd49eb48969329e65ef49",
+    "dialogs": 21,
+    "rows_including_repeats": 57,
+    "downloads": [
+      {
+        "case": "fall_after_omit",
+        "period": "week",
+        "version": "before",
+        "open_s": 1.079,
+        "sha256": "1a37c7b1df2bce33d579982c17c233ed046b07f5aa492a07cf1b20b82c9bf6ac"
+      },
+      {
+        "case": "fall_after_omit",
+        "period": "month",
+        "version": "before",
+        "open_s": 0.652,
+        "sha256": "030759ed957aadf739191bdf7ecaff0117aae205dade42eabacf4b4e6cc878a0"
+      },
+      {
+        "case": "fall_after_omit",
+        "period": "week",
+        "version": "after",
+        "open_s": 1.478,
+        "sha256": "031248d321b346b7fa340733de9145b91b11d67747040dd4fb59233e3c185bb2"
+      },
+      {
+        "case": "fall_after_omit",
+        "period": "month",
+        "version": "after",
+        "open_s": 0.737,
+        "sha256": "9c98c6228884900ec26b1191eec87cea9add4aebfeb1d474514a056660e5c300"
+      },
+      {
+        "case": "fall_after_omit_no_intermediate_week",
+        "period": "week",
+        "version": "before",
+        "open_s": 1.023,
+        "sha256": "bbd80dab3ada0b565fe94debcde1f6a41da25298656fc6edfdfa51568b9832d3"
+      },
+      {
+        "case": "fall_after_omit_no_intermediate_week",
+        "period": "month",
+        "version": "before",
+        "open_s": 0.658,
+        "sha256": "fbdfefc58d8ea48499a3416e685de984a9a37f3e0857e384574ce3ff14d37166"
+      },
+      {
+        "case": "fall_after_omit_no_intermediate_week",
+        "period": "week",
+        "version": "after",
+        "open_s": 1.379,
+        "sha256": "f6e4822e3f1fad5aa2697598d6e9ad76cc61612957dd6bffacb9321909d17914"
+      },
+      {
+        "case": "fall_after_omit_no_intermediate_week",
+        "period": "month",
+        "version": "after",
+        "open_s": 0.829,
+        "sha256": "2f0e8bdb64c465b038e2fae4ab3d7037378ab1088d3aa8eab45edc66a198d159"
+      },
+      {
+        "case": "fall_after_gain",
+        "period": "week",
+        "version": "before",
+        "open_s": 1.047,
+        "sha256": "bbe799cb03cd47b24bb424cd72464e83b20022137f72bb946519c563f6488bdb"
+      },
+      {
+        "case": "fall_after_gain",
+        "period": "month",
+        "version": "before",
+        "open_s": 0.704,
+        "sha256": "f9d15cd394e4a2884a544d38a72df8100a3b8104850db30374fe00f35d3e6a2e"
+      },
+      {
+        "case": "fall_after_gain",
+        "period": "week",
+        "version": "after",
+        "open_s": 1.393,
+        "sha256": "37ce5d56cfef905f893eacab0c7c35906909a0a51d6e49e0232406cbc2b8fd85"
+      },
+      {
+        "case": "fall_after_gain",
+        "period": "month",
+        "version": "after",
+        "open_s": 0.73,
+        "sha256": "5a84a9211f3980cd85ab24795a11e1d73a3c4d6e7fdb80bc37ce5596d2467a30"
+      }
+    ]
+  }
+}

@@ -1,0 +1,124 @@
+FFFFF......                                                              [100%]
+=================================== FAILURES ===================================
+__ test_all_records_inform_rules_but_only_matching_position_can_be_adopted[0] __
+
+service = <healthzip.training.service.TrainingService object at 0xffff87e5b050>
+eligible = 0
+
+    @pytest.mark.parametrize("eligible", [0, 1])
+    def test_all_records_inform_rules_but_only_matching_position_can_be_adopted(service, eligible):
+        svc = service
+        src, rows = seed(svc, (12, 6) if eligible == 0 else (6, 12), [PLAN, PLAN])
+        review = issue(svc, rows[0])
+        action, = review["actions"]
+        assert action["daily_decisions"]["input_record_ids"] == [item["set_uuid"] for item in src]
+        options = [next((idx, opt) for idx, opt in enumerate(g["options"]) if opt["load"] is not None)
+                   for g in action["groups"]]
+        assert all(o["basis"]["source_set_id"] == src[eligible]["set_uuid"] for _, o in options)
+>       choice, = existing_candidates(review["actions"])
+        ^^^^^^^
+E       ValueError: too many values to unpack (expected 1)
+
+/home/sn_maozhifang/apple/.local/hz422/option-before/test_option_scope_422.py:104: ValueError
+__ test_all_records_inform_rules_but_only_matching_position_can_be_adopted[1] __
+
+service = <healthzip.training.service.TrainingService object at 0xffff87dc64d0>
+eligible = 1
+
+    @pytest.mark.parametrize("eligible", [0, 1])
+    def test_all_records_inform_rules_but_only_matching_position_can_be_adopted(service, eligible):
+        svc = service
+        src, rows = seed(svc, (12, 6) if eligible == 0 else (6, 12), [PLAN, PLAN])
+        review = issue(svc, rows[0])
+        action, = review["actions"]
+        assert action["daily_decisions"]["input_record_ids"] == [item["set_uuid"] for item in src]
+        options = [next((idx, opt) for idx, opt in enumerate(g["options"]) if opt["load"] is not None)
+                   for g in action["groups"]]
+        assert all(o["basis"]["source_set_id"] == src[eligible]["set_uuid"] for _, o in options)
+>       choice, = existing_candidates(review["actions"])
+        ^^^^^^^
+E       ValueError: too many values to unpack (expected 1)
+
+/home/sn_maozhifang/apple/.local/hz422/option-before/test_option_scope_422.py:104: ValueError
+_ test_new_requests_and_refreshes_cannot_duplicate_a_successful_plan_edit[False] _
+
+service = <healthzip.training.service.TrainingService object at 0xffff8536ca90>
+fixed = False
+
+    @pytest.mark.parametrize("fixed", [False, True])
+    def test_new_requests_and_refreshes_cannot_duplicate_a_successful_plan_edit(service, fixed):
+        svc = service
+        _, (row,) = seed(svc, plan=[{**PLAN, "load_value": 65, "reps_max": 8} if fixed else PLAN])
+        versions = []
+        for attempt in range(3):
+            review = issue(svc, row)
+            versions.append(review["review_id"])
+            request = command(review)
+            if not fixed and not attempt:
+                saved = send(svc, request)
+                assert saved["status"] == "saved"
+                replay = send(svc, request)
+                assert replay["replayed"] and replay["data"]["adoption"] == saved["data"]["adoption"]
+                assert send(svc, {**request, "id": str(uuid4())})["status"] == "error"
+            else:
+>               assert not existing_candidates(review["actions"])
+E               AssertionError: assert not [{'instance_id': 'dc81f9c4-6792-535c-a4d3-b515c54783b8', 'exercise_id': 'psa.ex.barbell_bench_press', 'group_index': 0, 'option_index': 0, ...}]
+E                +  where [{'instance_id': 'dc81f9c4-6792-535c-a4d3-b515c54783b8', 'exercise_id': 'psa.ex.barbell_bench_press', 'group_index': 0, 'option_index': 0, ...}] = existing_candidates([{'version': 'session-review-action-1.2.0', 'cutoff_time': '2026-12-13T07:48:26.259657+00:00', 'session_id': 2, 'session_exercise_id': 'dc81f9c4-6792-535c-a4d3-b515c54783b8', ...}])
+
+/home/sn_maozhifang/apple/.local/hz422/option-before/test_option_scope_422.py:140: AssertionError
+_ test_new_requests_and_refreshes_cannot_duplicate_a_successful_plan_edit[True] _
+
+service = <healthzip.training.service.TrainingService object at 0xffff87ccc910>
+fixed = True
+
+    @pytest.mark.parametrize("fixed", [False, True])
+    def test_new_requests_and_refreshes_cannot_duplicate_a_successful_plan_edit(service, fixed):
+        svc = service
+        _, (row,) = seed(svc, plan=[{**PLAN, "load_value": 65, "reps_max": 8} if fixed else PLAN])
+        versions = []
+        for attempt in range(3):
+            review = issue(svc, row)
+            versions.append(review["review_id"])
+            request = command(review)
+            if not fixed and not attempt:
+                saved = send(svc, request)
+                assert saved["status"] == "saved"
+                replay = send(svc, request)
+                assert replay["replayed"] and replay["data"]["adoption"] == saved["data"]["adoption"]
+                assert send(svc, {**request, "id": str(uuid4())})["status"] == "error"
+            else:
+>               assert not existing_candidates(review["actions"])
+E               AssertionError: assert not [{'instance_id': '7d4c09e4-3093-5fb4-a7be-eea1ab64a637', 'exercise_id': 'psa.ex.barbell_bench_press', 'group_index': 0, 'option_index': 0, ...}]
+E                +  where [{'instance_id': '7d4c09e4-3093-5fb4-a7be-eea1ab64a637', 'exercise_id': 'psa.ex.barbell_bench_press', 'group_index': 0, 'option_index': 0, ...}] = existing_candidates([{'version': 'session-review-action-1.2.0', 'cutoff_time': '2026-12-13T07:48:26.530792+00:00', 'session_id': 2, 'session_exercise_id': '7d4c09e4-3093-5fb4-a7be-eea1ab64a637', ...}])
+
+/home/sn_maozhifang/apple/.local/hz422/option-before/test_option_scope_422.py:140: AssertionError
+_ test_same_confirmation_scope_in_home_detail_explanation_and_transaction[answer0-False] _
+
+service = <healthzip.training.service.TrainingService object at 0xffff87cd7bd0>
+answer = {'muscle': '胸', 'soreness': 4}, permitted = False
+
+    @pytest.mark.parametrize("answer, permitted", [
+        ({"muscle": "胸", "soreness": 4}, False), ({"muscle": "胸", "pain": "reported"}, False),
+        ({"muscle": "背", "soreness": 4}, True), ({"muscle": "背", "pain": "reported"}, True),
+        ({"muscle": "背", "fatigue": 3}, False), ({"fatigue": 0, "pain": "denied"}, True), ({}, True),
+    ])
+    def test_same_confirmation_scope_in_home_detail_explanation_and_transaction(service, answer, permitted):
+        svc = service
+        _, (row,) = seed(svc)
+        if answer:
+            save_state(svc.repo, **answer)
+        review = issue(svc, row)
+        screen = _session_review_reading(svc.repo, svc.get_session(row["session_id"]), {})
+>       assert bool(existing_candidates(review["actions"])) is permitted
+E       AssertionError: assert True is False
+E        +  where True = bool([{'instance_id': 'd5dc8c90-7932-5ccd-bb1f-6cedb00b3073', 'exercise_id': 'psa.ex.barbell_bench_press', 'group_index': 0, 'option_index': 0, ...}])
+E        +    where [{'instance_id': 'd5dc8c90-7932-5ccd-bb1f-6cedb00b3073', 'exercise_id': 'psa.ex.barbell_bench_press', 'group_index': 0, 'option_index': 0, ...}] = existing_candidates([{'version': 'session-review-action-1.2.0', 'cutoff_time': '2026-12-13T07:48:26.797683+00:00', 'session_id': 2, 'session_exercise_id': 'd5dc8c90-7932-5ccd-bb1f-6cedb00b3073', ...}])
+
+/home/sn_maozhifang/apple/.local/hz422/option-before/test_option_scope_422.py:178: AssertionError
+=========================== short test summary info ============================
+FAILED ::test_all_records_inform_rules_but_only_matching_position_can_be_adopted[0]
+FAILED ::test_all_records_inform_rules_but_only_matching_position_can_be_adopted[1]
+FAILED ::test_new_requests_and_refreshes_cannot_duplicate_a_successful_plan_edit[False]
+FAILED ::test_new_requests_and_refreshes_cannot_duplicate_a_successful_plan_edit[True]
+FAILED ::test_same_confirmation_scope_in_home_detail_explanation_and_transaction[answer0-False]
+5 failed, 6 passed, 10 deselected in 3.69s

@@ -1,0 +1,17 @@
+last_met_only PASS
+above_candidate PASS
+same_trial PASS
+sore PASS
+Traceback (most recent call last):
+  File "/home/sn_maozhifang/apple/artifacts/decision_422/options/after/ui.py", line 248, in <module>
+    record(browser,k,verify)
+  File "/home/sn_maozhifang/apple/artifacts/decision_422/options/after/ui.py", line 228, in record
+    run(check,out,inst['id'],targets,sources,result,name,context,db,base,inst['session_id'])
+  File "/home/sn_maozhifang/apple/artifacts/decision_422/options/after/ui.py", line 124, in verify
+    tab=open_tab(context,db,out,base,str(sid))
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/sn_maozhifang/apple/artifacts/decision_422/options/after/ui.py", line 43, in open_tab
+    check.wait(lambda:check.action('open-session',sid).first.is_visible(),'open group editor')
+  File "/home/sn_maozhifang/apple/tests/training/strength_workbench_browser_check.py", line 159, in wait
+    raise AssertionError(f"Timed out waiting for {message}; last error: {last}")
+AssertionError: Timed out waiting for open group editor; last error: The real strength component iframe is not mounted

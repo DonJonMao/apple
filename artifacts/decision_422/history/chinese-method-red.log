@@ -1,0 +1,127 @@
+.....FFF.                                                                [100%]
+=================================== FAILURES ===================================
+_ test_method_and_reserve_are_independent_conditions[None-185-\u79d2\u8868-2-terms5] _
+
+tmp_path = PosixPath('/home/sn_maozhifang/apple/.local/hz422/tmp/pytest-of-sn_maozhifang/pytest-17/test_method_and_reserve_are_in5')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xffff916a0610>
+before = None, after = 185, method = '秒表', reserve = 2
+terms = ('休息未填', '本次秒表 185 秒')
+
+    @pytest.mark.parametrize(
+        "before,after,method,reserve,terms",
+        [
+            (None, None, "manual", 2, ("约定 180 秒", "实际休息均未填")),
+            (180, None, "manual", 2, ("手记 180 秒", "本次未填")),
+            (None, 185, "manual", 0, ("休息未填", "185 秒", "自报余力 2→0")),
+            (180, 180, "timer", 2, ("手记 180 秒", "计时器 180 秒", "记录方式不同")),
+            (180, 185, "manual", 2, ("手记 180 秒", "手记 185 秒")),
+            (None, 185, "秒表", 2, ("休息未填", "本次秒表 185 秒")),
+            (None, 185, "手记", 2, ("休息未填", "本次手记 185 秒")),
+            (None, 185, "计时器", 2, ("休息未填", "本次计时器 185 秒")),
+            (180, 180, "manual", 2, ("两次实际休息均为手记 180 秒",)),
+        ],
+    )
+    def test_method_and_reserve_are_independent_conditions(
+        tmp_path, monkeypatch, before, after, method, reserve, terms
+    ):
+        monkeypatch.chdir(tmp_path)
+        with closing(Repository(tmp_path / "effort.db")) as repo:
+            _baseline(repo, before)
+            _add(repo, "12-05", 10, after, method=method, reserve=reserve)
+            question, report = _summary(repo, NEXT)
+            x = question["followup"]
+            assert (x["before"], x["after"]) == (8, 10)
+            assert x["from_ref"]["rest_seconds"] == before
+            assert x["history"][0]["rest_seconds"] == after
+            assert x["history"][0]["rest_recorded_method"] == (method if after is not None else None)
+            finding = report["brief"]["finding"]
+>           assert all(word in finding for word in terms)
+E           assert False
+E            +  where False = all(<generator object test_method_and_reserve_are_independent_conditions.<locals>.<genexpr> at 0xffff916775a0>)
+
+/home/sn_maozhifang/apple/tests/integration/test_observation_history_422.py:161: AssertionError
+_ test_method_and_reserve_are_independent_conditions[None-185-\u624b\u8bb0-2-terms6] _
+
+tmp_path = PosixPath('/home/sn_maozhifang/apple/.local/hz422/tmp/pytest-of-sn_maozhifang/pytest-17/test_method_and_reserve_are_in6')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xffff916d67d0>
+before = None, after = 185, method = '手记', reserve = 2
+terms = ('休息未填', '本次手记 185 秒')
+
+    @pytest.mark.parametrize(
+        "before,after,method,reserve,terms",
+        [
+            (None, None, "manual", 2, ("约定 180 秒", "实际休息均未填")),
+            (180, None, "manual", 2, ("手记 180 秒", "本次未填")),
+            (None, 185, "manual", 0, ("休息未填", "185 秒", "自报余力 2→0")),
+            (180, 180, "timer", 2, ("手记 180 秒", "计时器 180 秒", "记录方式不同")),
+            (180, 185, "manual", 2, ("手记 180 秒", "手记 185 秒")),
+            (None, 185, "秒表", 2, ("休息未填", "本次秒表 185 秒")),
+            (None, 185, "手记", 2, ("休息未填", "本次手记 185 秒")),
+            (None, 185, "计时器", 2, ("休息未填", "本次计时器 185 秒")),
+            (180, 180, "manual", 2, ("两次实际休息均为手记 180 秒",)),
+        ],
+    )
+    def test_method_and_reserve_are_independent_conditions(
+        tmp_path, monkeypatch, before, after, method, reserve, terms
+    ):
+        monkeypatch.chdir(tmp_path)
+        with closing(Repository(tmp_path / "effort.db")) as repo:
+            _baseline(repo, before)
+            _add(repo, "12-05", 10, after, method=method, reserve=reserve)
+            question, report = _summary(repo, NEXT)
+            x = question["followup"]
+            assert (x["before"], x["after"]) == (8, 10)
+            assert x["from_ref"]["rest_seconds"] == before
+            assert x["history"][0]["rest_seconds"] == after
+            assert x["history"][0]["rest_recorded_method"] == (method if after is not None else None)
+            finding = report["brief"]["finding"]
+>           assert all(word in finding for word in terms)
+E           assert False
+E            +  where False = all(<generator object test_method_and_reserve_are_independent_conditions.<locals>.<genexpr> at 0xffff916775a0>)
+
+/home/sn_maozhifang/apple/tests/integration/test_observation_history_422.py:161: AssertionError
+_ test_method_and_reserve_are_independent_conditions[None-185-\u8ba1\u65f6\u5668-2-terms7] _
+
+tmp_path = PosixPath('/home/sn_maozhifang/apple/.local/hz422/tmp/pytest-of-sn_maozhifang/pytest-17/test_method_and_reserve_are_in7')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xffff94956b90>
+before = None, after = 185, method = '计时器', reserve = 2
+terms = ('休息未填', '本次计时器 185 秒')
+
+    @pytest.mark.parametrize(
+        "before,after,method,reserve,terms",
+        [
+            (None, None, "manual", 2, ("约定 180 秒", "实际休息均未填")),
+            (180, None, "manual", 2, ("手记 180 秒", "本次未填")),
+            (None, 185, "manual", 0, ("休息未填", "185 秒", "自报余力 2→0")),
+            (180, 180, "timer", 2, ("手记 180 秒", "计时器 180 秒", "记录方式不同")),
+            (180, 185, "manual", 2, ("手记 180 秒", "手记 185 秒")),
+            (None, 185, "秒表", 2, ("休息未填", "本次秒表 185 秒")),
+            (None, 185, "手记", 2, ("休息未填", "本次手记 185 秒")),
+            (None, 185, "计时器", 2, ("休息未填", "本次计时器 185 秒")),
+            (180, 180, "manual", 2, ("两次实际休息均为手记 180 秒",)),
+        ],
+    )
+    def test_method_and_reserve_are_independent_conditions(
+        tmp_path, monkeypatch, before, after, method, reserve, terms
+    ):
+        monkeypatch.chdir(tmp_path)
+        with closing(Repository(tmp_path / "effort.db")) as repo:
+            _baseline(repo, before)
+            _add(repo, "12-05", 10, after, method=method, reserve=reserve)
+            question, report = _summary(repo, NEXT)
+            x = question["followup"]
+            assert (x["before"], x["after"]) == (8, 10)
+            assert x["from_ref"]["rest_seconds"] == before
+            assert x["history"][0]["rest_seconds"] == after
+            assert x["history"][0]["rest_recorded_method"] == (method if after is not None else None)
+            finding = report["brief"]["finding"]
+>           assert all(word in finding for word in terms)
+E           assert False
+E            +  where False = all(<generator object test_method_and_reserve_are_independent_conditions.<locals>.<genexpr> at 0xffff94950f20>)
+
+/home/sn_maozhifang/apple/tests/integration/test_observation_history_422.py:161: AssertionError
+=========================== short test summary info ============================
+FAILED tests/integration/test_observation_history_422.py::test_method_and_reserve_are_independent_conditions[None-185-\u79d2\u8868-2-terms5]
+FAILED tests/integration/test_observation_history_422.py::test_method_and_reserve_are_independent_conditions[None-185-\u624b\u8bb0-2-terms6]
+FAILED tests/integration/test_observation_history_422.py::test_method_and_reserve_are_independent_conditions[None-185-\u8ba1\u65f6\u5668-2-terms7]
+3 failed, 6 passed, 9 deselected in 4.33s

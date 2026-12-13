@@ -1,0 +1,11 @@
+first_met_only expected [(1, 1)] actual [(1, 1), (1, 2)]
+last_met_only expected [(2, 2)] actual [(2, 1), (2, 2)]
+normal expected [(1, 1)] actual [(1, 1)]
+same_trial expected [] actual [(1, 1)]
+sore expected [] actual [(1, 1)]
+no_upper expected [] actual []
+unlicensed expected [] actual []
+Traceback (most recent call last):
+  File "/home/sn_maozhifang/apple/artifacts/decision_422/options/before/../expect.py", line 29, in <module>
+    assert not failed, failed
+AssertionError: ['first_met_only', 'last_met_only', 'same_trial', 'sore']
