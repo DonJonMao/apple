@@ -1,0 +1,9 @@
+Traceback (most recent call last):
+  File "/home/sn_maozhifang/apple/artifacts/decision_422/original/audit.py", line 434, in <module>
+    render(cohort())
+           ^^^^^^^^
+  File "/home/sn_maozhifang/apple/artifacts/decision_422/original/audit.py", line 326, in cohort
+    for name, issued, ui in phone(stage):
+  File "/home/sn_maozhifang/apple/artifacts/decision_422/original/audit.py", line 253, in phone
+    assert not re.search(r"第 (\d+) 组第 \1 组", screen), (name, "duplicate position")
+AssertionError: ('fresh/level_after_drop', 'duplicate position')
