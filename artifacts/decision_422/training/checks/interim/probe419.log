@@ -1,0 +1,22 @@
+ordinary ['facts', 'protocol']
+warmup ['facts', 'protocol']
+no_protocol ['facts', 'protocol']
+new_load ['facts', 'protocol']
+diverge passed
+swapped ['incline']
+only_first passed
+diverge-unmarked passed
+bounce passed
+backfill passed
+revised passed
+ineligible passed
+late_report passed
+both passed
+Traceback (most recent call last):
+  File "/home/sn_maozhifang/apple/tests/training/pretraining_cases_browser_419.py", line 167, in <module>
+    if not args.baseline:
+^^^^^^
+  File "/home/sn_maozhifang/apple/tests/training/pretraining_cases_browser_419.py", line 163, in main
+    print(name, failures[name] or "passed", flush=True)
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: {'ordinary': ['facts', 'protocol'], 'warmup': ['facts', 'protocol'], 'no_protocol': ['facts', 'protocol'], 'new_load': ['facts', 'protocol'], 'diverge': [], 'swapped': ['incline'], 'only_first': [], 'diverge-unmarked': [], 'bounce': [], 'backfill': [], 'revised': [], 'ineligible': [], 'late_report': [], 'both': []}
