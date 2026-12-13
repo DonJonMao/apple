@@ -1,0 +1,22 @@
+W09 captured
+body captured
+W08 captured
+W10 captured
+Traceback (most recent call last):
+  File "/home/sn_maozhifang/apple/artifacts/decision_422/branches/real.py", line 206, in capture
+    check_charts(page, out, graph, raw, meta)
+  File "/home/sn_maozhifang/apple/artifacts/decision_422/branches/real.py", line 117, in check_charts
+    proof(btn, "row-" + str(j), row["last"]["refs"])
+  File "/home/sn_maozhifang/apple/artifacts/decision_422/branches/real.py", line 105, in proof
+    assert str(sleep["minutes"]) + " 分钟" in x["text"]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+
+W02 failure
+ordinary captured
+no_rir captured
+zero_rir captured
+Traceback (most recent call last):
+  File "/home/sn_maozhifang/apple/artifacts/decision_422/branches/real.py", line 248, in <module>
+    assert all(results)
+AssertionError

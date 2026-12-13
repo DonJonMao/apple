@@ -1,0 +1,20 @@
+Traceback (most recent call last):
+  File "/home/sn_maozhifang/apple/artifacts/decision_422/branches/real.py", line 206, in capture
+    check_charts(page, out, graph, raw, meta)
+  File "/home/sn_maozhifang/apple/artifacts/decision_422/branches/real.py", line 117, in check_charts
+    proof(btn, "row-" + str(j), row["last"]["refs"])
+  File "/home/sn_maozhifang/apple/artifacts/decision_422/branches/real.py", line 105, in proof
+    assert str(sleep["minutes"]) + " 分钟" in x["text"]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+
+W06 failure
+third_target_counterexample captured
+pull_week captured
+pull_month captured
+squat captured
+same_day_reversal captured
+Traceback (most recent call last):
+  File "/home/sn_maozhifang/apple/artifacts/decision_422/branches/real.py", line 248, in <module>
+    assert all(results)
+AssertionError

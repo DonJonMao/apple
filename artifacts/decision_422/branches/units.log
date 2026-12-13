@@ -1,0 +1,28 @@
+W06 captured
+W02 captured
+Traceback (most recent call last):
+  File "/home/sn_maozhifang/apple/artifacts/decision_422/branches/real.py", line 206, in capture
+    check_charts(page, out, graph, raw, meta)
+  File "/home/sn_maozhifang/apple/artifacts/decision_422/branches/real.py", line 156, in check_charts
+    proof(article.locator(".hz-pair"), "sleep", pairs)
+  File "/home/sn_maozhifang/apple/artifacts/decision_422/branches/real.py", line 89, in proof
+    assert sorted(x["ref"] for x in actual) == sorted(set(refs)), (key, title, refs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ('sleep', '看配对 · 11/25', ['bf5a81c5-1814-570f-b1b6-247b1c66eac3', '58f0954c-a367-5cc4-8cc5-b2e93e917add', '58f0954c-a367-5cc4-8cc5-b2e93e917add', 'd0963ba8-4985-5375-b1fc-3958a940bb4c', 'd0963ba8-4985-5375-b1fc-3958a940bb4c', '5ea63741-ef69-5b57-bfaf-dc1a9f1a7e32', '572c1a1c-f14f-5200-ae59-8aa695ace065', '7762b786-070d-56cd-be46-c0a4e6852c8e', 'ed6fb913-eb4a-583f-8fad-e53d4170e687', '88cde575-02fe-5f1d-a91c-dccaf0a38b8a', '88cde575-02fe-5f1d-a91c-dccaf0a38b8a', '83c694cc-3b4d-512b-9bac-837b43f45a6e', '83c694cc-3b4d-512b-9bac-837b43f45a6e', '7417aa0e-fabc-52bc-a709-55a7e0ba0299', 'b0d9cccd-7585-52c6-a814-95badd372472', 'ceb00434-be89-5841-9583-9d014c59cb16', '238f8ca3-080b-5c22-8ea9-aca103a436cf', '9cb64dbc-e099-5b72-8abc-ffc99b3c0046', '9cb64dbc-e099-5b72-8abc-ffc99b3c0046', 'b9b9d53a-a9c3-5f8d-bdf3-88ce074559a0', 'b9b9d53a-a9c3-5f8d-bdf3-88ce074559a0', 'a4f5b0a5-fc29-5f2e-82a8-53fcc8f7f41c', 'a4f5b0a5-fc29-5f2e-82a8-53fcc8f7f41c', '3dc8bfe3-d44b-53ff-b552-db52f0c8a8d2', '3dc8bfe3-d44b-53ff-b552-db52f0c8a8d2', '08ff60b4-f647-5fe0-9bf1-d3199176f721'])
+
+M06 failure
+Traceback (most recent call last):
+  File "/home/sn_maozhifang/apple/artifacts/decision_422/branches/real.py", line 206, in capture
+    check_charts(page, out, graph, raw, meta)
+  File "/home/sn_maozhifang/apple/artifacts/decision_422/branches/real.py", line 156, in check_charts
+    proof(article.locator(".hz-pair"), "sleep", pairs)
+  File "/home/sn_maozhifang/apple/artifacts/decision_422/branches/real.py", line 89, in proof
+    assert sorted(x["ref"] for x in actual) == sorted(set(refs)), (key, title, refs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ('sleep', '看配对 · 11/25', ['238f8ca3-080b-5c22-8ea9-aca103a436cf', '9cb64dbc-e099-5b72-8abc-ffc99b3c0046', '9cb64dbc-e099-5b72-8abc-ffc99b3c0046', 'b9b9d53a-a9c3-5f8d-bdf3-88ce074559a0', 'b9b9d53a-a9c3-5f8d-bdf3-88ce074559a0', 'a4f5b0a5-fc29-5f2e-82a8-53fcc8f7f41c', 'bf5a81c5-1814-570f-b1b6-247b1c66eac3', '58f0954c-a367-5cc4-8cc5-b2e93e917add', '58f0954c-a367-5cc4-8cc5-b2e93e917add', 'd0963ba8-4985-5375-b1fc-3958a940bb4c', 'd0963ba8-4985-5375-b1fc-3958a940bb4c', '5ea63741-ef69-5b57-bfaf-dc1a9f1a7e32', '5ea63741-ef69-5b57-bfaf-dc1a9f1a7e32', '572c1a1c-f14f-5200-ae59-8aa695ace065', '572c1a1c-f14f-5200-ae59-8aa695ace065', '7762b786-070d-56cd-be46-c0a4e6852c8e', 'ed6fb913-eb4a-583f-8fad-e53d4170e687', '88cde575-02fe-5f1d-a91c-dccaf0a38b8a', '88cde575-02fe-5f1d-a91c-dccaf0a38b8a', '83c694cc-3b4d-512b-9bac-837b43f45a6e', '83c694cc-3b4d-512b-9bac-837b43f45a6e', '7417aa0e-fabc-52bc-a709-55a7e0ba0299', '7417aa0e-fabc-52bc-a709-55a7e0ba0299', 'b0d9cccd-7585-52c6-a814-95badd372472', 'b0d9cccd-7585-52c6-a814-95badd372472', 'ceb00434-be89-5841-9583-9d014c59cb16'])
+
+load failure
+Traceback (most recent call last):
+  File "/home/sn_maozhifang/apple/artifacts/decision_422/branches/real.py", line 248, in <module>
+    assert all(results)
+AssertionError
