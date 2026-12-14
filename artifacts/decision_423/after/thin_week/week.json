@@ -1,0 +1,236 @@
+{
+ "graph": {
+  "marks": {
+   "7b0eacf6-fead-5fd5-9338-9d15333b9ae5": {
+    "available_at": "2026-11-13T18:03:40+08:00",
+    "comparison_eligible": true,
+    "completion_state": null,
+    "date": "2026-11-13",
+    "equipment_instance_id": "synthetic-judgment-barbell",
+    "exercise": "杠铃平板卧推",
+    "exercise_id": "psa.ex.barbell_bench_press",
+    "exercise_position": 0,
+    "load": "合计外重60 kg",
+    "load_basis": "external_total_kg",
+    "load_unit": "kg",
+    "local_time": "18:03",
+    "night": "observed-sleep:84231d318050f5ad744b919ee7eae8b51ad44f90a9420451844619ff3e5fa1c4",
+    "observations": [],
+    "occurred_at": "2026-11-13T18:03:40+08:00",
+    "rest_inferred": null,
+    "rest_planned": null,
+    "rest_recorded_method": null,
+    "rest_seconds": null,
+    "revision": 2,
+    "rir": 2.0,
+    "session_exercise_id": "a5044198-70e0-51bb-b2f6-8ab847b5b755",
+    "session_id": 3,
+    "set_position": 1,
+    "side": "both",
+    "source_event_id": "fac26277-daea-48a0-9e29-2d7a94de00bf",
+    "status": "",
+    "unit": "次",
+    "value": 11.0
+   },
+   "9aae681c-690d-57a1-b9a7-101d8ae42e7a": {
+    "available_at": "2026-11-25T18:03:40+08:00",
+    "comparison_eligible": true,
+    "completion_state": null,
+    "date": "2026-11-25",
+    "equipment_instance_id": "synthetic-judgment-barbell",
+    "exercise": "杠铃平板卧推",
+    "exercise_id": "psa.ex.barbell_bench_press",
+    "exercise_position": 0,
+    "load": "合计外重60 kg",
+    "load_basis": "external_total_kg",
+    "load_unit": "kg",
+    "local_time": "18:03",
+    "night": "observed-sleep:7afd5ca68d8a00ad4518929639f10db5cfbc2c845626c7614fa6d1135b53854b",
+    "observations": [],
+    "occurred_at": "2026-11-25T18:03:40+08:00",
+    "rest_inferred": null,
+    "rest_planned": null,
+    "rest_recorded_method": null,
+    "rest_seconds": null,
+    "revision": 2,
+    "rir": 2.0,
+    "session_exercise_id": "0a034b06-9b88-5549-9340-d1b350ec6c86",
+    "session_id": 4,
+    "set_position": 1,
+    "side": "both",
+    "source_event_id": "618ccc07-818e-4ff7-ab2e-116c26bce61f",
+    "status": "",
+    "unit": "次",
+    "value": 8.0
+   }
+  },
+  "scopes": [
+   {
+    "body_label": "主睡眠",
+    "dates": [
+     "2026-11-25"
+    ],
+    "guide": {
+     "change": "同条件回升会减弱回落的判断。",
+     "next": "看杠铃平板卧推能否回升，记下实际休息。",
+     "safety": "有安排、状态如常且热身正常再对照。不适或明显疲劳先调整。",
+     "sleep": "两次一样长，少睡解释不了这次回落。"
+    },
+    "label": "胸大肌",
+    "partial_body": false,
+    "pending": [],
+    "rows": [
+     {
+      "aligned": {
+       "after": 8.0,
+       "before": null,
+       "delta": null,
+       "refs": [
+        "9aae681c-690d-57a1-b9a7-101d8ae42e7a"
+       ],
+       "sizes": [
+        0,
+        1
+       ],
+       "through": [
+        "2026-11-22",
+        "2026-11-29"
+       ],
+       "windows": [
+        [
+         "2026-11-16T00:00:00+08:00",
+         "2026-11-22T23:59:59+08:00"
+        ],
+        [
+         "2026-11-23T00:00:00+08:00",
+         "2026-11-29T23:59:59+08:00"
+        ]
+       ]
+      },
+      "ambiguous": [],
+      "breaks": {},
+      "context": "",
+      "course": "仅看记录",
+      "coverage": {
+       "falls": 1,
+       "paired_falls": 1,
+       "recent_missing": 0
+      },
+      "direction": "fall",
+      "evidence": [
+       {
+        "metric": "main_sleep_minutes",
+        "note": "杠铃平板卧推 · 11-13 至 11-25 · 主睡眠反例 450→450 分钟",
+        "refs": [
+         "7b0eacf6-fead-5fd5-9338-9d15333b9ae5",
+         "9aae681c-690d-57a1-b9a7-101d8ae42e7a"
+        ]
+       }
+      ],
+      "exercise_id": "psa.ex.barbell_bench_press",
+      "first": 8.0,
+      "label": "杠铃平板卧推",
+      "last": {
+       "after": 8.0,
+       "before": 11.0,
+       "delta": -3.0,
+       "reason": "",
+       "refs": [
+        "7b0eacf6-fead-5fd5-9338-9d15333b9ae5",
+        "9aae681c-690d-57a1-b9a7-101d8ae42e7a"
+       ]
+      },
+      "less_reserve": false,
+      "load": "合计外重60 kg",
+      "name": "杠铃平板卧推",
+      "not_sustained": false,
+      "pairs": [
+       [
+        "7b0eacf6-fead-5fd5-9338-9d15333b9ae5",
+        "9aae681c-690d-57a1-b9a7-101d8ae42e7a"
+       ]
+      ],
+      "peaks": [
+       "9aae681c-690d-57a1-b9a7-101d8ae42e7a"
+      ],
+      "position": 1,
+      "refs": [
+       "9aae681c-690d-57a1-b9a7-101d8ae42e7a"
+      ],
+      "rest_changed": false,
+      "series_id": "ec1713af24a534f583ca7902b670ed8e9091acee66ca669bb71fad96f8fe4321",
+      "sessions": [
+       4
+      ],
+      "unit": "次"
+     }
+    ],
+    "sessions": 1,
+    "target_id": "muscle.pectoralis_major",
+    "titles": {
+     "aligned": "杠铃平板卧推暂无同期对照",
+     "last": "杠铃平板卧推少 3 次"
+    },
+    "tracks": [
+     [
+      0
+     ]
+    ]
+   }
+  ],
+  "sleep": {
+   "observed-sleep:7afd5ca68d8a00ad4518929639f10db5cfbc2c845626c7614fa6d1135b53854b": {
+    "available_at": "2026-11-25T07:05:00+08:00",
+    "ended_at": "2026-11-24T23:00:00+00:00",
+    "minutes": 450.0,
+    "protocol": [
+     "合成主睡眠手表",
+     "synthetic-watch",
+     "synthetic-confirmed-main-v1",
+     "synthetic-v1"
+    ],
+    "refs": [
+     "health_sample:4"
+    ],
+    "revisions": [
+     {
+      "available_at": "2026-11-25T07:05:00+08:00",
+      "record_ref": "health_sample:4",
+      "revision_sha256": "889e96b1b893ea3b7a5ecb6c16f755b05335f70e1dea18b96bc3dc66d7e49252",
+      "source_record_id": "synthetic-sleep-exporter:sleep-2026-11-25"
+     }
+    ]
+   },
+   "observed-sleep:84231d318050f5ad744b919ee7eae8b51ad44f90a9420451844619ff3e5fa1c4": {
+    "available_at": "2026-11-13T07:05:00+08:00",
+    "ended_at": "2026-11-12T23:00:00+00:00",
+    "minutes": 450.0,
+    "protocol": [
+     "合成主睡眠手表",
+     "synthetic-watch",
+     "synthetic-confirmed-main-v1",
+     "synthetic-v1"
+    ],
+    "refs": [
+     "health_sample:3"
+    ],
+    "revisions": [
+     {
+      "available_at": "2026-11-13T07:05:00+08:00",
+      "record_ref": "health_sample:3",
+      "revision_sha256": "33d7af3ffaacaa1f52aec00fdb2aa330c5a5b892b6ed584a71afe7b3be072637",
+      "source_record_id": "synthetic-sleep-exporter:sleep-2026-11-13"
+     }
+    ]
+   }
+  },
+  "version": "working-set-graph-2"
+ },
+ "brief": {
+  "action": "下次有安排时，杠铃平板卧推，先核对实际休息和动作执行，确认回落是否重复。",
+  "body": "11-13 和 11-25，练前主睡眠均为 7 小时 30 分钟，这次没有睡得更短，时长缩短解释不了这次回落。",
+  "finding": "胸大肌｜本周 1 场，无周内走势。13 日到 25 日，杠铃平板卧推 11→8 次（第 1 组，合计外重60 kg），比上次少 3 次，暂见一次下降。",
+  "safety": "状态如常、无相关不适且热身正常才对照。有不适或明显疲劳先处理，不勉强复测。",
+  "update": "回到原水平会削弱持续下降的判断。"
+ }
+}

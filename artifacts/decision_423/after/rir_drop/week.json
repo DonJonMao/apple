@@ -1,0 +1,267 @@
+{
+ "graph": {
+  "marks": {
+   "047dd6d4-9217-5018-bd93-86d422e1eb68": {
+    "available_at": "2026-11-21T18:03:40+08:00",
+    "comparison_eligible": true,
+    "completion_state": null,
+    "date": "2026-11-21",
+    "equipment_instance_id": "synthetic-judgment-pulldown",
+    "exercise": "高位下拉",
+    "exercise_id": "psa.ex.lat_pulldown",
+    "exercise_position": 0,
+    "load": "第 5 档",
+    "load_basis": "machine_setting",
+    "load_unit": "level",
+    "local_time": "18:03",
+    "night": "observed-sleep:304b5a88bb16bfa80459019cd745d8ec8b5a335dedf2fa8c355ceb3c795dd3ae",
+    "observations": [],
+    "occurred_at": "2026-11-21T18:03:40+08:00",
+    "rest_inferred": null,
+    "rest_planned": null,
+    "rest_recorded_method": null,
+    "rest_seconds": null,
+    "revision": 2,
+    "rir": 1.0,
+    "session_exercise_id": "c560b1b8-e271-5401-9a2f-c23cb3c59fd4",
+    "session_id": 3,
+    "set_position": 1,
+    "side": "both",
+    "source_event_id": "0d07fe1b-932f-4467-967d-ab969a10ea7b",
+    "status": "",
+    "unit": "次",
+    "value": 10.0
+   },
+   "c82ccc1d-3a34-530a-ab5f-aeb3867589bb": {
+    "available_at": "2026-11-16T18:03:40+08:00",
+    "comparison_eligible": true,
+    "completion_state": null,
+    "date": "2026-11-16",
+    "equipment_instance_id": "synthetic-judgment-pulldown",
+    "exercise": "高位下拉",
+    "exercise_id": "psa.ex.lat_pulldown",
+    "exercise_position": 0,
+    "load": "第 5 档",
+    "load_basis": "machine_setting",
+    "load_unit": "level",
+    "local_time": "18:03",
+    "observations": [],
+    "occurred_at": "2026-11-16T18:03:40+08:00",
+    "rest_inferred": null,
+    "rest_planned": null,
+    "rest_recorded_method": null,
+    "rest_seconds": null,
+    "revision": 2,
+    "rir": 2.0,
+    "session_exercise_id": "862c29ea-0285-5405-9b15-6ea094779725",
+    "session_id": 2,
+    "set_position": 1,
+    "side": "both",
+    "source_event_id": "149a48ad-214a-48f1-a6ed-58c498f1c2c4",
+    "status": "",
+    "unit": "次",
+    "value": 9.0
+   },
+   "ee4b44dd-79df-562d-9180-913429e0bc1c": {
+    "available_at": "2026-11-25T18:03:40+08:00",
+    "comparison_eligible": true,
+    "completion_state": null,
+    "date": "2026-11-25",
+    "equipment_instance_id": "synthetic-judgment-pulldown",
+    "exercise": "高位下拉",
+    "exercise_id": "psa.ex.lat_pulldown",
+    "exercise_position": 0,
+    "load": "第 5 档",
+    "load_basis": "machine_setting",
+    "load_unit": "level",
+    "local_time": "18:03",
+    "night": "observed-sleep:7afd5ca68d8a00ad4518929639f10db5cfbc2c845626c7614fa6d1135b53854b",
+    "observations": [],
+    "occurred_at": "2026-11-25T18:03:40+08:00",
+    "rest_inferred": null,
+    "rest_planned": null,
+    "rest_recorded_method": null,
+    "rest_seconds": null,
+    "revision": 2,
+    "rir": 0.0,
+    "session_exercise_id": "6356da00-d436-58e9-83e7-93094432aeaa",
+    "session_id": 4,
+    "set_position": 1,
+    "side": "both",
+    "source_event_id": "f0108d29-a766-4f23-a1ed-dda5b2750218",
+    "status": "",
+    "unit": "次",
+    "value": 11.0
+   }
+  },
+  "scopes": [
+   {
+    "body_label": "主睡眠",
+    "dates": [
+     "2026-11-25"
+    ],
+    "guide": {
+     "change": "自报余力只作参考。条件不同，先保留实际次数。",
+     "execution_change": true,
+     "next": "高位下拉 · 自报余力 3→2→1→0 次，次数增加，同时自报余力减少。下次核对相近努力程度下能否保持。"
+    },
+    "label": "背阔肌",
+    "partial_body": false,
+    "pending": [],
+    "rows": [
+     {
+      "aligned": {
+       "after": 11.0,
+       "before": 9.5,
+       "delta": 1.5,
+       "refs": [
+        "c82ccc1d-3a34-530a-ab5f-aeb3867589bb",
+        "047dd6d4-9217-5018-bd93-86d422e1eb68",
+        "ee4b44dd-79df-562d-9180-913429e0bc1c"
+       ],
+       "sizes": [
+        2,
+        1
+       ],
+       "through": [
+        "2026-11-22",
+        "2026-11-29"
+       ],
+       "windows": [
+        [
+         "2026-11-16T00:00:00+08:00",
+         "2026-11-22T23:59:59+08:00"
+        ],
+        [
+         "2026-11-23T00:00:00+08:00",
+         "2026-11-29T23:59:59+08:00"
+        ]
+       ]
+      },
+      "ambiguous": [],
+      "breaks": {},
+      "context": "自报余力 3→2→1→0 次，次数增加，同时自报余力减少。下次核对相近努力程度下能否保持",
+      "course": "仅看记录",
+      "coverage": {
+       "falls": 0,
+       "paired_falls": 0,
+       "recent_missing": 0
+      },
+      "direction": "rise",
+      "evidence": [
+       {
+        "metric": "main_sleep_minutes",
+        "note": "高位下拉 · 11-21 至 11-25 · 主睡眠对照 450→450 分钟",
+        "refs": [
+         "047dd6d4-9217-5018-bd93-86d422e1eb68",
+         "ee4b44dd-79df-562d-9180-913429e0bc1c"
+        ]
+       }
+      ],
+      "exercise_id": "psa.ex.lat_pulldown",
+      "first": 11.0,
+      "label": "高位下拉",
+      "last": {
+       "after": 11.0,
+       "before": 10.0,
+       "delta": 1.0,
+       "reason": "",
+       "refs": [
+        "047dd6d4-9217-5018-bd93-86d422e1eb68",
+        "ee4b44dd-79df-562d-9180-913429e0bc1c"
+       ]
+      },
+      "less_reserve": true,
+      "load": "第 5 档",
+      "name": "高位下拉",
+      "not_sustained": false,
+      "pairs": [
+       [
+        "047dd6d4-9217-5018-bd93-86d422e1eb68",
+        "ee4b44dd-79df-562d-9180-913429e0bc1c"
+       ]
+      ],
+      "peaks": [
+       "ee4b44dd-79df-562d-9180-913429e0bc1c"
+      ],
+      "position": 1,
+      "refs": [
+       "ee4b44dd-79df-562d-9180-913429e0bc1c"
+      ],
+      "rest_changed": false,
+      "series_id": "0c698a55316a3751ea81c13af56c9ca9622a9b289e9889863d2448024b24895c",
+      "sessions": [
+       4
+      ],
+      "unit": "次"
+     }
+    ],
+    "sessions": 1,
+    "target_id": "muscle.latissimus_dorsi",
+    "titles": {
+     "aligned": "高位下拉高 1.5 次",
+     "last": "高位下拉多 1 次"
+    },
+    "tracks": [
+     [
+      0
+     ]
+    ]
+   }
+  ],
+  "sleep": {
+   "observed-sleep:304b5a88bb16bfa80459019cd745d8ec8b5a335dedf2fa8c355ceb3c795dd3ae": {
+    "available_at": "2026-11-21T07:05:00+08:00",
+    "ended_at": "2026-11-20T23:00:00+00:00",
+    "minutes": 450.0,
+    "protocol": [
+     "合成主睡眠手表",
+     "synthetic-watch",
+     "synthetic-confirmed-main-v1",
+     "synthetic-v1"
+    ],
+    "refs": [
+     "health_sample:3"
+    ],
+    "revisions": [
+     {
+      "available_at": "2026-11-21T07:05:00+08:00",
+      "record_ref": "health_sample:3",
+      "revision_sha256": "f7303d22428eaed12940ffef3aad21c76c0b7d9b2b9bbb186a70ca67e72f9183",
+      "source_record_id": "synthetic-sleep-exporter:sleep-2026-11-21"
+     }
+    ]
+   },
+   "observed-sleep:7afd5ca68d8a00ad4518929639f10db5cfbc2c845626c7614fa6d1135b53854b": {
+    "available_at": "2026-11-25T07:05:00+08:00",
+    "ended_at": "2026-11-24T23:00:00+00:00",
+    "minutes": 450.0,
+    "protocol": [
+     "合成主睡眠手表",
+     "synthetic-watch",
+     "synthetic-confirmed-main-v1",
+     "synthetic-v1"
+    ],
+    "refs": [
+     "health_sample:4"
+    ],
+    "revisions": [
+     {
+      "available_at": "2026-11-25T07:05:00+08:00",
+      "record_ref": "health_sample:4",
+      "revision_sha256": "07b017a7bc9a355944f00b84aee799c0dd17501bb0631115be90988720c595fc",
+      "source_record_id": "synthetic-sleep-exporter:sleep-2026-11-25"
+     }
+    ]
+   }
+  },
+  "version": "working-set-graph-2"
+ },
+ "brief": {
+  "action": "高位下拉 · 自报余力 3→2→1→0 次，次数增加，同时自报余力减少。下次核对相近努力程度下能否保持。",
+  "body": "11-21 和 11-25，练前主睡眠均为 7 小时 30 分钟。",
+  "finding": "背阔肌｜本周 1 场，无周内走势。21 日到 25 日，高位下拉 10→11 次（第 1 组，第 5 档），比上次多 1 次，从10 日 8 次起跨周连续 3 次增加。",
+  "safety": "状态如常、无相关不适且热身正常才对照。有不适或明显疲劳先处理，不勉强复测。",
+  "update": "自报余力只作参考。条件不同，先保留实际次数。"
+ }
+}
