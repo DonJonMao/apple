@@ -1,0 +1,1889 @@
+{
+  "actions": [
+    {
+      "baseline": {
+        "comparison_eligible": true,
+        "date": "2026-11-25",
+        "exercise_position": 0,
+        "id": "04eb9a9c-3dd0-573a-bdf4-b72fa4e556ae",
+        "occurred_at": "2026-11-25T18:03:40+08:00",
+        "prior_completed_work_sets": 0,
+        "rest_seconds": null,
+        "revision": 2,
+        "rir": 2.0,
+        "rir_interval": null,
+        "session_id": 8,
+        "unit": "repetitions",
+        "value": 8.0
+      },
+      "body_evidence": [
+        2,
+        4,
+        6,
+        8,
+        10
+      ],
+      "comparison_condition": {
+        "assistance_method": null,
+        "definition_version": 1,
+        "effective_bar_mass_kg": null,
+        "equipment_instance_id": "synthetic-judgment-barbell",
+        "equipment_type": "barbell",
+        "implement_count": null,
+        "load_basis": "external_total_kg",
+        "measurement_mode": "repetitions",
+        "protocol": {
+          "effort_protocol": "self_reported_RIR",
+          "protocol_id": "standard",
+          "reference_policy_id": "first_work_set",
+          "rest_protocol": null,
+          "tempo": "controlled",
+          "version": "1"
+        },
+        "repetition_semantics": "simultaneous",
+        "rom_protocol": "full",
+        "settings": {
+          "bench_angle": 0,
+          "grip": "overhand"
+        },
+        "side": "both",
+        "symmetric_loading": null,
+        "variant_id": null
+      },
+      "condition_key": "5c8edae3c9f9c61b6c409931f03fcd7ad0bc91016749d6e355aa73606c804613",
+      "conditions": [
+        "usual_state_and_no_discomfort",
+        "fatigue_or_unusual_warmup",
+        "discomfort",
+        "unknown_state",
+        "not_scheduled"
+      ],
+      "display_exercise": "杠铃平板卧推",
+      "exercise": "杠铃平板卧推",
+      "exercise_id": "psa.ex.barbell_bench_press",
+      "finding_refs": [
+        "5efeda1c-44f2-5f21-bf14-eace8f569c56",
+        "9c244d87-7cae-5af0-85db-45270508a4e9",
+        "2dcf79d6-895d-5af5-9c55-6be0a784a60b",
+        "7e506f40-37fc-5f7a-98f3-99a99dc752bc",
+        "8582998d-3bde-5b9d-aac3-a18126d720f3",
+        "04eb9a9c-3dd0-573a-bdf4-b72fa4e556ae"
+      ],
+      "id": "a624995492261a390936ae805ac07a4d30893db3cf2fea23aadfe9434a3dc05d",
+      "order_changed": false,
+      "plan": {
+        "applicability": "included_in_current_plan",
+        "condition": {
+          "comparability_status": "user_confirmed",
+          "condition_key": "f7d860c756a5c06e76e95366a179ab9e571110883fee5b0ddcc2dd5e28049910",
+          "definition_version": 1,
+          "equipment_instance_id": "synthetic-judgment-barbell",
+          "equipment_type": "barbell",
+          "exercise_id": "psa.ex.barbell_bench_press",
+          "load_basis": "external_total_kg",
+          "load_basis_confirmed": true,
+          "measurement_mode": "repetitions",
+          "missing_comparability_fields": [],
+          "reference_protocol": {
+            "effort_protocol": "self_reported_RIR",
+            "protocol_id": "standard",
+            "reference_policy_id": "first_work_set",
+            "rest_protocol": null,
+            "tempo": "controlled",
+            "version": "1"
+          },
+          "repetition_semantics": "simultaneous",
+          "rom_protocol": "full",
+          "settings": {
+            "bench_angle": 0,
+            "grip": "overhand"
+          },
+          "settings_confirmed": true,
+          "side": "both",
+          "user_id": "local"
+        },
+        "exercise": "杠铃平板卧推",
+        "exercise_id": "psa.ex.barbell_bench_press",
+        "has_explicit_targets": true,
+        "instance_id": "7d7ddb27-ec12-52e4-affe-8bfe8913ab15",
+        "position": 0,
+        "session_id": 9,
+        "session_revision": 1,
+        "target_version": "2d86a1dfce7e5ee33eb16f0ec218a1b9029d9724fcce47906755e9451e7d5162",
+        "targets": {
+          "muscle_target_ids": [
+            "muscle.pectoralis_major",
+            "muscle.deltoid"
+          ],
+          "outcome_selections": [
+            {
+              "domain_evidence_status": "not_yet_supported",
+              "domain_id": "local_muscular_endurance",
+              "effective_from": "2026-10-01T00:00:00+08:00",
+              "effective_to": null,
+              "numeric_advice_scope": null,
+              "priority": 1,
+              "registry_version": "outcome-domain-registry-1.0.0",
+              "revision": "1",
+              "target_source": "user_explicit"
+            }
+          ],
+          "sets": [
+            {
+              "load_basis": "external_total_kg",
+              "load_unit": "kg",
+              "load_value": 60.0,
+              "reps_max": 12,
+              "reps_min": 8
+            }
+          ]
+        },
+        "template_id": "mb-plan",
+        "template_version": 1,
+        "work_sets": [
+          {
+            "completion_state": "draft",
+            "revision": 1,
+            "set_number": 1,
+            "set_uuid": "c8b638a2-9f8d-55f0-9a76-b96bfedee32e"
+          }
+        ]
+      },
+      "plan_condition_changes": [],
+      "plan_status": "selected",
+      "reading_version": 3,
+      "recorded_load": 60.0,
+      "recorded_load_unit": "kg",
+      "review_focus": "heart_rate",
+      "series_id": "6e2a9f05594881708f6956758013a3e68a0ffe410cc0f9d4b7bb31bd474927b7",
+      "set_position": 1,
+      "status": "awaiting_observation",
+      "target_id": "muscle.deltoid",
+      "updates": [
+        "rise",
+        "level_below_prior_high",
+        "fall",
+        "divergent",
+        "no_new_record",
+        "incompatible_conditions"
+      ]
+    }
+  ],
+  "body": [
+    "杠铃平板卧推第 1 个工作组：2 次回落中没有可比的睡眠对照。无法据此解释近期回落。",
+    "杠铃平板卧推第 1 个工作组：2026-11-21 练前静息心率 60→68 bpm 与次数减少共同出现；优先核对当日感受、热身及整体安排。",
+    "杠铃平板卧推第 1 个工作组：该时点此前同来源同协议有 4 个已记录日，个人参照中位数 60 bpm；参照覆盖不是恢复阈值。",
+    "杠铃平板卧推第 1 个工作组：2026-11-25 练前静息心率 68→70 bpm 与次数减少共同出现；优先核对当日感受、热身及整体安排。",
+    "杠铃平板卧推第 1 个工作组：该时点此前同来源同协议有 5 个已记录日，个人参照中位数 60 bpm；参照覆盖不是恢复阈值。",
+    "杠铃平板卧推第 1 个工作组：2026-11-16 静息心率 59→60 bpm、次数 12→12，限制了用该指标直接解释回落。",
+    "身体与表现的共同变化不证明原因。睡眠质量、未测生活因素和实际努力仍可能影响解释。"
+  ],
+  "brief": {
+    "action": "先核对当天感受、热身和近期安排，记录静息心率是否接近平常。",
+    "body": "近 2 次回落与练前静息心率升高共同出现（60→68→70 bpm），不能认定原因。",
+    "finding": "三角肌、胸大肌｜1 项先升后回落。杠铃平板卧推第 1 组，10 日、16 日 并列最高 12 次，连续 2 次回落至 10、8 次。",
+    "safety": "仅在计划有安排、状态如常且热身正常时观察。有不适就停，明显疲劳或热身异常按原规则调整。",
+    "update": "若心率接近平常而表现仍低，会削弱单一心率解释。"
+  },
+  "brief_claims": [
+    {
+      "evidence": [
+        0,
+        1
+      ],
+      "role": "finding",
+      "series_ids": [
+        "6e2a9f05594881708f6956758013a3e68a0ffe410cc0f9d4b7bb31bd474927b7"
+      ],
+      "text": "杠铃平板卧推第 1 组，10 日、16 日 并列最高 12 次，连续 2 次回落至 10、8 次。"
+    },
+    {
+      "evidence": [
+        0,
+        1
+      ],
+      "role": "finding",
+      "series_ids": [
+        "6e2a9f05594881708f6956758013a3e68a0ffe410cc0f9d4b7bb31bd474927b7"
+      ],
+      "text": "杠铃平板卧推第 1 组，10 日、16 日 并列最高 12 次，连续 2 次回落至 10、8 次。"
+    },
+    {
+      "evidence": [
+        12
+      ],
+      "role": "action",
+      "series_ids": [
+        "6e2a9f05594881708f6956758013a3e68a0ffe410cc0f9d4b7bb31bd474927b7"
+      ],
+      "text": "先核对当天感受、热身和近期安排，记录静息心率是否接近平常。"
+    },
+    {
+      "evidence": [
+        2,
+        3,
+        4,
+        5
+      ],
+      "role": "body",
+      "series_ids": [
+        "6e2a9f05594881708f6956758013a3e68a0ffe410cc0f9d4b7bb31bd474927b7"
+      ],
+      "text": "近 2 次回落与练前静息心率升高共同出现（60→68→70 bpm），不能认定原因。"
+    }
+  ],
+  "brief_links": {
+    "action": [
+      12
+    ],
+    "body": [
+      2,
+      3,
+      4,
+      5
+    ],
+    "finding": [
+      0,
+      1
+    ]
+  },
+  "coverage": {
+    "distinct_main_sleep_nights": 0,
+    "recorded_work_sets": 6,
+    "sessions": 6
+  },
+  "evidence": [
+    {
+      "refs": [
+        "5efeda1c-44f2-5f21-bf14-eace8f569c56",
+        "9c244d87-7cae-5af0-85db-45270508a4e9",
+        "2dcf79d6-895d-5af5-9c55-6be0a784a60b",
+        "7e506f40-37fc-5f7a-98f3-99a99dc752bc",
+        "8582998d-3bde-5b9d-aac3-a18126d720f3",
+        "04eb9a9c-3dd0-573a-bdf4-b72fa4e556ae"
+      ],
+      "role": "finding",
+      "series_id": "6e2a9f05594881708f6956758013a3e68a0ffe410cc0f9d4b7bb31bd474927b7",
+      "target_id": "muscle.deltoid",
+      "text": "杠铃平板卧推（合计外重60 kg，第 1 个工作组）：月内有升有降，2026-11-10、2026-11-16 并列最高 12 次，连续 2 次回落至 10、8 次。 本期中位数 10.5 次。 历史 2 条参照中位数 8 次，本期高 2.5 次，不能代替近期走势，不代表完整上月能力。"
+    },
+    {
+      "refs": [
+        "5efeda1c-44f2-5f21-bf14-eace8f569c56",
+        "9c244d87-7cae-5af0-85db-45270508a4e9",
+        "2dcf79d6-895d-5af5-9c55-6be0a784a60b",
+        "7e506f40-37fc-5f7a-98f3-99a99dc752bc",
+        "8582998d-3bde-5b9d-aac3-a18126d720f3",
+        "04eb9a9c-3dd0-573a-bdf4-b72fa4e556ae"
+      ],
+      "role": "finding",
+      "series_id": "6e2a9f05594881708f6956758013a3e68a0ffe410cc0f9d4b7bb31bd474927b7",
+      "target_id": "muscle.pectoralis_major",
+      "text": "杠铃平板卧推（合计外重60 kg，第 1 个工作组）：月内有升有降，2026-11-10、2026-11-16 并列最高 12 次，连续 2 次回落至 10、8 次。 本期中位数 10.5 次。 历史 2 条参照中位数 8 次，本期高 2.5 次，不能代替近期走势，不代表完整上月能力。"
+    },
+    {
+      "body_refs": [
+        [
+          "health_sample:5"
+        ],
+        [
+          "health_sample:6"
+        ]
+      ],
+      "body_revisions": [
+        [
+          5
+        ],
+        [
+          6
+        ]
+      ],
+      "metric": "resting_heart_rate_bpm",
+      "refs": [
+        "8582998d-3bde-5b9d-aac3-a18126d720f3",
+        "04eb9a9c-3dd0-573a-bdf4-b72fa4e556ae"
+      ],
+      "role": "body",
+      "series_id": "6e2a9f05594881708f6956758013a3e68a0ffe410cc0f9d4b7bb31bd474927b7",
+      "target_id": "muscle.deltoid",
+      "text": "杠铃平板卧推第 1 个工作组 · 静息心率共同变化 · 2026-11-21 至 2026-11-25，68→70 bpm"
+    },
+    {
+      "body_refs": [
+        [
+          "health_sample:5"
+        ],
+        [
+          "health_sample:6"
+        ]
+      ],
+      "body_revisions": [
+        [
+          5
+        ],
+        [
+          6
+        ]
+      ],
+      "metric": "resting_heart_rate_bpm",
+      "refs": [
+        "8582998d-3bde-5b9d-aac3-a18126d720f3",
+        "04eb9a9c-3dd0-573a-bdf4-b72fa4e556ae"
+      ],
+      "role": "body",
+      "series_id": "6e2a9f05594881708f6956758013a3e68a0ffe410cc0f9d4b7bb31bd474927b7",
+      "target_id": "muscle.pectoralis_major",
+      "text": "杠铃平板卧推第 1 个工作组 · 静息心率共同变化 · 2026-11-21 至 2026-11-25，68→70 bpm"
+    },
+    {
+      "body_refs": [
+        [
+          "health_sample:4"
+        ],
+        [
+          "health_sample:5"
+        ]
+      ],
+      "body_revisions": [
+        [
+          4
+        ],
+        [
+          5
+        ]
+      ],
+      "metric": "resting_heart_rate_bpm",
+      "refs": [
+        "7e506f40-37fc-5f7a-98f3-99a99dc752bc",
+        "8582998d-3bde-5b9d-aac3-a18126d720f3"
+      ],
+      "role": "body",
+      "series_id": "6e2a9f05594881708f6956758013a3e68a0ffe410cc0f9d4b7bb31bd474927b7",
+      "target_id": "muscle.deltoid",
+      "text": "杠铃平板卧推第 1 个工作组 · 静息心率共同变化 · 2026-11-16 至 2026-11-21，60→68 bpm"
+    },
+    {
+      "body_refs": [
+        [
+          "health_sample:4"
+        ],
+        [
+          "health_sample:5"
+        ]
+      ],
+      "body_revisions": [
+        [
+          4
+        ],
+        [
+          5
+        ]
+      ],
+      "metric": "resting_heart_rate_bpm",
+      "refs": [
+        "7e506f40-37fc-5f7a-98f3-99a99dc752bc",
+        "8582998d-3bde-5b9d-aac3-a18126d720f3"
+      ],
+      "role": "body",
+      "series_id": "6e2a9f05594881708f6956758013a3e68a0ffe410cc0f9d4b7bb31bd474927b7",
+      "target_id": "muscle.pectoralis_major",
+      "text": "杠铃平板卧推第 1 个工作组 · 静息心率共同变化 · 2026-11-16 至 2026-11-21，60→68 bpm"
+    },
+    {
+      "body_refs": [
+        [
+          "health_sample:3"
+        ],
+        [
+          "health_sample:4"
+        ]
+      ],
+      "body_revisions": [
+        [
+          3
+        ],
+        [
+          4
+        ]
+      ],
+      "metric": "resting_heart_rate_bpm",
+      "refs": [
+        "2dcf79d6-895d-5af5-9c55-6be0a784a60b",
+        "7e506f40-37fc-5f7a-98f3-99a99dc752bc"
+      ],
+      "role": "body",
+      "series_id": "6e2a9f05594881708f6956758013a3e68a0ffe410cc0f9d4b7bb31bd474927b7",
+      "target_id": "muscle.deltoid",
+      "text": "杠铃平板卧推第 1 个工作组 · 静息心率反例 · 2026-11-10 至 2026-11-16，59→60 bpm"
+    },
+    {
+      "body_refs": [
+        [
+          "health_sample:3"
+        ],
+        [
+          "health_sample:4"
+        ]
+      ],
+      "body_revisions": [
+        [
+          3
+        ],
+        [
+          4
+        ]
+      ],
+      "metric": "resting_heart_rate_bpm",
+      "refs": [
+        "2dcf79d6-895d-5af5-9c55-6be0a784a60b",
+        "7e506f40-37fc-5f7a-98f3-99a99dc752bc"
+      ],
+      "role": "body",
+      "series_id": "6e2a9f05594881708f6956758013a3e68a0ffe410cc0f9d4b7bb31bd474927b7",
+      "target_id": "muscle.pectoralis_major",
+      "text": "杠铃平板卧推第 1 个工作组 · 静息心率反例 · 2026-11-10 至 2026-11-16，59→60 bpm"
+    },
+    {
+      "body_refs": [
+        [
+          "health_sample:2"
+        ],
+        [
+          "health_sample:3"
+        ]
+      ],
+      "body_revisions": [
+        [
+          2
+        ],
+        [
+          3
+        ]
+      ],
+      "metric": "resting_heart_rate_bpm",
+      "refs": [
+        "9c244d87-7cae-5af0-85db-45270508a4e9",
+        "2dcf79d6-895d-5af5-9c55-6be0a784a60b"
+      ],
+      "role": "body",
+      "series_id": "6e2a9f05594881708f6956758013a3e68a0ffe410cc0f9d4b7bb31bd474927b7",
+      "target_id": "muscle.deltoid",
+      "text": "杠铃平板卧推第 1 个工作组 · 静息心率对照 · 2026-11-05 至 2026-11-10，60→59 bpm"
+    },
+    {
+      "body_refs": [
+        [
+          "health_sample:2"
+        ],
+        [
+          "health_sample:3"
+        ]
+      ],
+      "body_revisions": [
+        [
+          2
+        ],
+        [
+          3
+        ]
+      ],
+      "metric": "resting_heart_rate_bpm",
+      "refs": [
+        "9c244d87-7cae-5af0-85db-45270508a4e9",
+        "2dcf79d6-895d-5af5-9c55-6be0a784a60b"
+      ],
+      "role": "body",
+      "series_id": "6e2a9f05594881708f6956758013a3e68a0ffe410cc0f9d4b7bb31bd474927b7",
+      "target_id": "muscle.pectoralis_major",
+      "text": "杠铃平板卧推第 1 个工作组 · 静息心率对照 · 2026-11-05 至 2026-11-10，60→59 bpm"
+    },
+    {
+      "body_refs": [
+        [
+          "health_sample:1"
+        ],
+        [
+          "health_sample:2"
+        ]
+      ],
+      "body_revisions": [
+        [
+          1
+        ],
+        [
+          2
+        ]
+      ],
+      "metric": "resting_heart_rate_bpm",
+      "refs": [
+        "5efeda1c-44f2-5f21-bf14-eace8f569c56",
+        "9c244d87-7cae-5af0-85db-45270508a4e9"
+      ],
+      "role": "body",
+      "series_id": "6e2a9f05594881708f6956758013a3e68a0ffe410cc0f9d4b7bb31bd474927b7",
+      "target_id": "muscle.deltoid",
+      "text": "杠铃平板卧推第 1 个工作组 · 静息心率对照 · 2026-11-01 至 2026-11-05，60→60 bpm"
+    },
+    {
+      "body_refs": [
+        [
+          "health_sample:1"
+        ],
+        [
+          "health_sample:2"
+        ]
+      ],
+      "body_revisions": [
+        [
+          1
+        ],
+        [
+          2
+        ]
+      ],
+      "metric": "resting_heart_rate_bpm",
+      "refs": [
+        "5efeda1c-44f2-5f21-bf14-eace8f569c56",
+        "9c244d87-7cae-5af0-85db-45270508a4e9"
+      ],
+      "role": "body",
+      "series_id": "6e2a9f05594881708f6956758013a3e68a0ffe410cc0f9d4b7bb31bd474927b7",
+      "target_id": "muscle.pectoralis_major",
+      "text": "杠铃平板卧推第 1 个工作组 · 静息心率对照 · 2026-11-01 至 2026-11-05，60→60 bpm"
+    },
+    {
+      "refs": [
+        "04eb9a9c-3dd0-573a-bdf4-b72fa4e556ae",
+        "8582998d-3bde-5b9d-aac3-a18126d720f3",
+        "7e506f40-37fc-5f7a-98f3-99a99dc752bc",
+        "2dcf79d6-895d-5af5-9c55-6be0a784a60b",
+        "9c244d87-7cae-5af0-85db-45270508a4e9",
+        "5efeda1c-44f2-5f21-bf14-eace8f569c56"
+      ],
+      "role": "action",
+      "series_id": "6e2a9f05594881708f6956758013a3e68a0ffe410cc0f9d4b7bb31bd474927b7",
+      "target_id": "muscle.deltoid",
+      "text": "杠铃平板卧推第 1 个工作组，2026-11-25 实际记录为 8 次。已有计划为 8–12 次。"
+    }
+  ],
+  "graph": {
+    "marks": {
+      "04eb9a9c-3dd0-573a-bdf4-b72fa4e556ae": {
+        "available_at": "2026-11-25T18:03:40+08:00",
+        "comparison_eligible": true,
+        "completion_state": null,
+        "date": "2026-11-25",
+        "equipment_instance_id": "synthetic-judgment-barbell",
+        "exercise": "杠铃平板卧推",
+        "exercise_id": "psa.ex.barbell_bench_press",
+        "exercise_position": 0,
+        "load": "合计外重60 kg",
+        "load_basis": "external_total_kg",
+        "load_unit": "kg",
+        "local_time": "18:03",
+        "observations": [
+          {
+            "available_at": "2026-11-25T07:35:00+08:00",
+            "label": "静息心率",
+            "metric": "resting_heart_rate_bpm",
+            "protocol": [
+              "Synthetic same-source RHR",
+              "synthetic-watch",
+              "synthetic-morning-rhr-1",
+              "synthetic-v1"
+            ],
+            "refs": [
+              "health_sample:6"
+            ],
+            "revisions": [
+              "6"
+            ],
+            "source": "Synthetic same-source RHR",
+            "time": "2026-11-24T23:30:00Z",
+            "unit": "count/min",
+            "value": 70.0
+          }
+        ],
+        "occurred_at": "2026-11-25T18:03:40+08:00",
+        "rest_inferred": null,
+        "rest_planned": null,
+        "rest_recorded_method": null,
+        "rest_seconds": null,
+        "revision": 2,
+        "rir": 2.0,
+        "session_exercise_id": "3d68ceaa-cee9-5b9b-8ee6-c587e7844071",
+        "session_id": 8,
+        "set_position": 1,
+        "side": "both",
+        "source_event_id": "mb-complete-2026-11-25-psa.ex.barbell_bench_press",
+        "status": "",
+        "unit": "次",
+        "value": 8.0
+      },
+      "2dcf79d6-895d-5af5-9c55-6be0a784a60b": {
+        "available_at": "2026-11-10T18:03:40+08:00",
+        "comparison_eligible": true,
+        "completion_state": null,
+        "date": "2026-11-10",
+        "equipment_instance_id": "synthetic-judgment-barbell",
+        "exercise": "杠铃平板卧推",
+        "exercise_id": "psa.ex.barbell_bench_press",
+        "exercise_position": 0,
+        "load": "合计外重60 kg",
+        "load_basis": "external_total_kg",
+        "load_unit": "kg",
+        "local_time": "18:03",
+        "observations": [
+          {
+            "available_at": "2026-11-10T07:35:00+08:00",
+            "label": "静息心率",
+            "metric": "resting_heart_rate_bpm",
+            "protocol": [
+              "Synthetic same-source RHR",
+              "synthetic-watch",
+              "synthetic-morning-rhr-1",
+              "synthetic-v1"
+            ],
+            "refs": [
+              "health_sample:3"
+            ],
+            "revisions": [
+              "3"
+            ],
+            "source": "Synthetic same-source RHR",
+            "time": "2026-11-09T23:30:00Z",
+            "unit": "count/min",
+            "value": 59.0
+          }
+        ],
+        "occurred_at": "2026-11-10T18:03:40+08:00",
+        "rest_inferred": null,
+        "rest_planned": null,
+        "rest_recorded_method": null,
+        "rest_seconds": null,
+        "revision": 2,
+        "rir": 2.0,
+        "session_exercise_id": "e0aebbac-b7af-59f4-8cd7-4c54578cc90d",
+        "session_id": 5,
+        "set_position": 1,
+        "side": "both",
+        "source_event_id": "mb-complete-2026-11-10-psa.ex.barbell_bench_press",
+        "status": "",
+        "unit": "次",
+        "value": 12.0
+      },
+      "40ad3879-59b9-5416-befd-282d133a01e7": {
+        "available_at": "2026-10-26T18:03:40+08:00",
+        "comparison_eligible": true,
+        "completion_state": null,
+        "date": "2026-10-26",
+        "equipment_instance_id": "synthetic-judgment-barbell",
+        "exercise": "杠铃平板卧推",
+        "exercise_id": "psa.ex.barbell_bench_press",
+        "exercise_position": 0,
+        "load": "合计外重60 kg",
+        "load_basis": "external_total_kg",
+        "load_unit": "kg",
+        "local_time": "18:03",
+        "observations": [],
+        "occurred_at": "2026-10-26T18:03:40+08:00",
+        "rest_inferred": null,
+        "rest_planned": null,
+        "rest_recorded_method": null,
+        "rest_seconds": null,
+        "revision": 2,
+        "rir": 2.0,
+        "session_exercise_id": "8469ded6-b404-5a34-8f96-b1f2bb4fa9ac",
+        "session_id": 2,
+        "set_position": 1,
+        "side": "both",
+        "source_event_id": "mb-complete-2026-10-26-psa.ex.barbell_bench_press",
+        "status": "",
+        "unit": "次",
+        "value": 8.0
+      },
+      "5efeda1c-44f2-5f21-bf14-eace8f569c56": {
+        "available_at": "2026-11-01T18:03:40+08:00",
+        "comparison_eligible": true,
+        "completion_state": null,
+        "date": "2026-11-01",
+        "equipment_instance_id": "synthetic-judgment-barbell",
+        "exercise": "杠铃平板卧推",
+        "exercise_id": "psa.ex.barbell_bench_press",
+        "exercise_position": 0,
+        "load": "合计外重60 kg",
+        "load_basis": "external_total_kg",
+        "load_unit": "kg",
+        "local_time": "18:03",
+        "observations": [
+          {
+            "available_at": "2026-11-01T07:35:00+08:00",
+            "label": "静息心率",
+            "metric": "resting_heart_rate_bpm",
+            "protocol": [
+              "Synthetic same-source RHR",
+              "synthetic-watch",
+              "synthetic-morning-rhr-1",
+              "synthetic-v1"
+            ],
+            "refs": [
+              "health_sample:1"
+            ],
+            "revisions": [
+              "1"
+            ],
+            "source": "Synthetic same-source RHR",
+            "time": "2026-10-31T23:30:00Z",
+            "unit": "count/min",
+            "value": 60.0
+          }
+        ],
+        "occurred_at": "2026-11-01T18:03:40+08:00",
+        "rest_inferred": null,
+        "rest_planned": null,
+        "rest_recorded_method": null,
+        "rest_seconds": null,
+        "revision": 2,
+        "rir": 2.0,
+        "session_exercise_id": "0883e206-d3a0-5c66-b68e-078cf913592f",
+        "session_id": 3,
+        "set_position": 1,
+        "side": "both",
+        "source_event_id": "mb-complete-2026-11-01-psa.ex.barbell_bench_press",
+        "status": "",
+        "unit": "次",
+        "value": 10.0
+      },
+      "7e506f40-37fc-5f7a-98f3-99a99dc752bc": {
+        "available_at": "2026-11-16T18:03:40+08:00",
+        "comparison_eligible": true,
+        "completion_state": null,
+        "date": "2026-11-16",
+        "equipment_instance_id": "synthetic-judgment-barbell",
+        "exercise": "杠铃平板卧推",
+        "exercise_id": "psa.ex.barbell_bench_press",
+        "exercise_position": 0,
+        "load": "合计外重60 kg",
+        "load_basis": "external_total_kg",
+        "load_unit": "kg",
+        "local_time": "18:03",
+        "observations": [
+          {
+            "available_at": "2026-11-16T07:35:00+08:00",
+            "label": "静息心率",
+            "metric": "resting_heart_rate_bpm",
+            "protocol": [
+              "Synthetic same-source RHR",
+              "synthetic-watch",
+              "synthetic-morning-rhr-1",
+              "synthetic-v1"
+            ],
+            "refs": [
+              "health_sample:4"
+            ],
+            "revisions": [
+              "4"
+            ],
+            "source": "Synthetic same-source RHR",
+            "time": "2026-11-15T23:30:00Z",
+            "unit": "count/min",
+            "value": 60.0
+          }
+        ],
+        "occurred_at": "2026-11-16T18:03:40+08:00",
+        "rest_inferred": null,
+        "rest_planned": null,
+        "rest_recorded_method": null,
+        "rest_seconds": null,
+        "revision": 2,
+        "rir": 2.0,
+        "session_exercise_id": "84035664-2d66-5283-9c6a-6987d569f89e",
+        "session_id": 6,
+        "set_position": 1,
+        "side": "both",
+        "source_event_id": "mb-complete-2026-11-16-psa.ex.barbell_bench_press",
+        "status": "",
+        "unit": "次",
+        "value": 12.0
+      },
+      "8582998d-3bde-5b9d-aac3-a18126d720f3": {
+        "available_at": "2026-11-21T18:03:40+08:00",
+        "comparison_eligible": true,
+        "completion_state": null,
+        "date": "2026-11-21",
+        "equipment_instance_id": "synthetic-judgment-barbell",
+        "exercise": "杠铃平板卧推",
+        "exercise_id": "psa.ex.barbell_bench_press",
+        "exercise_position": 0,
+        "load": "合计外重60 kg",
+        "load_basis": "external_total_kg",
+        "load_unit": "kg",
+        "local_time": "18:03",
+        "observations": [
+          {
+            "available_at": "2026-11-21T07:35:00+08:00",
+            "label": "静息心率",
+            "metric": "resting_heart_rate_bpm",
+            "protocol": [
+              "Synthetic same-source RHR",
+              "synthetic-watch",
+              "synthetic-morning-rhr-1",
+              "synthetic-v1"
+            ],
+            "refs": [
+              "health_sample:5"
+            ],
+            "revisions": [
+              "5"
+            ],
+            "source": "Synthetic same-source RHR",
+            "time": "2026-11-20T23:30:00Z",
+            "unit": "count/min",
+            "value": 68.0
+          }
+        ],
+        "occurred_at": "2026-11-21T18:03:40+08:00",
+        "rest_inferred": null,
+        "rest_planned": null,
+        "rest_recorded_method": null,
+        "rest_seconds": null,
+        "revision": 2,
+        "rir": 2.0,
+        "session_exercise_id": "a3390cb5-775e-5d07-87c5-1cd75ad8fcdb",
+        "session_id": 7,
+        "set_position": 1,
+        "side": "both",
+        "source_event_id": "mb-complete-2026-11-21-psa.ex.barbell_bench_press",
+        "status": "",
+        "unit": "次",
+        "value": 10.0
+      },
+      "9c244d87-7cae-5af0-85db-45270508a4e9": {
+        "available_at": "2026-11-05T18:03:40+08:00",
+        "comparison_eligible": true,
+        "completion_state": null,
+        "date": "2026-11-05",
+        "equipment_instance_id": "synthetic-judgment-barbell",
+        "exercise": "杠铃平板卧推",
+        "exercise_id": "psa.ex.barbell_bench_press",
+        "exercise_position": 0,
+        "load": "合计外重60 kg",
+        "load_basis": "external_total_kg",
+        "load_unit": "kg",
+        "local_time": "18:03",
+        "observations": [
+          {
+            "available_at": "2026-11-05T07:35:00+08:00",
+            "label": "静息心率",
+            "metric": "resting_heart_rate_bpm",
+            "protocol": [
+              "Synthetic same-source RHR",
+              "synthetic-watch",
+              "synthetic-morning-rhr-1",
+              "synthetic-v1"
+            ],
+            "refs": [
+              "health_sample:2"
+            ],
+            "revisions": [
+              "2"
+            ],
+            "source": "Synthetic same-source RHR",
+            "time": "2026-11-04T23:30:00Z",
+            "unit": "count/min",
+            "value": 60.0
+          }
+        ],
+        "occurred_at": "2026-11-05T18:03:40+08:00",
+        "rest_inferred": null,
+        "rest_planned": null,
+        "rest_recorded_method": null,
+        "rest_seconds": null,
+        "revision": 2,
+        "rir": 2.0,
+        "session_exercise_id": "65f17a7c-514a-5c6b-b070-8194614c38a1",
+        "session_id": 4,
+        "set_position": 1,
+        "side": "both",
+        "source_event_id": "mb-complete-2026-11-05-psa.ex.barbell_bench_press",
+        "status": "",
+        "unit": "次",
+        "value": 11.0
+      },
+      "dfff274c-5489-5cc2-9979-943359eae5bd": {
+        "available_at": "2026-10-19T18:03:40+08:00",
+        "comparison_eligible": true,
+        "completion_state": null,
+        "date": "2026-10-19",
+        "equipment_instance_id": "synthetic-judgment-barbell",
+        "exercise": "杠铃平板卧推",
+        "exercise_id": "psa.ex.barbell_bench_press",
+        "exercise_position": 0,
+        "load": "合计外重60 kg",
+        "load_basis": "external_total_kg",
+        "load_unit": "kg",
+        "local_time": "18:03",
+        "observations": [],
+        "occurred_at": "2026-10-19T18:03:40+08:00",
+        "rest_inferred": null,
+        "rest_planned": null,
+        "rest_recorded_method": null,
+        "rest_seconds": null,
+        "revision": 2,
+        "rir": 2.0,
+        "session_exercise_id": "32da3d02-65cd-52f8-b6a5-436595784ee4",
+        "session_id": 1,
+        "set_position": 1,
+        "side": "both",
+        "source_event_id": "mb-complete-2026-10-19-psa.ex.barbell_bench_press",
+        "status": "",
+        "unit": "次",
+        "value": 8.0
+      }
+    },
+    "scopes": [
+      {
+        "body_label": "静息心率",
+        "brief": {
+          "action": "先核对当天感受、热身和近期安排，记录静息心率是否接近平常。",
+          "body": "近 2 次回落与练前静息心率升高共同出现（60→68→70 bpm），不能认定原因。",
+          "safety": "仅在计划有安排、状态如常且热身正常时观察。有不适就停，明显疲劳或热身异常按原规则调整。",
+          "update": "若心率接近平常而表现仍低，会削弱单一心率解释。"
+        },
+        "dates": [
+          "2026-11-01",
+          "2026-11-05",
+          "2026-11-10",
+          "2026-11-16",
+          "2026-11-21",
+          "2026-11-25"
+        ],
+        "guide": {},
+        "label": "三角肌",
+        "partial_body": false,
+        "pending": [],
+        "rows": [
+          {
+            "aligned": {
+              "after": 10.5,
+              "before": 8.0,
+              "delta": 2.5,
+              "refs": [
+                "dfff274c-5489-5cc2-9979-943359eae5bd",
+                "40ad3879-59b9-5416-befd-282d133a01e7",
+                "5efeda1c-44f2-5f21-bf14-eace8f569c56",
+                "9c244d87-7cae-5af0-85db-45270508a4e9",
+                "2dcf79d6-895d-5af5-9c55-6be0a784a60b",
+                "7e506f40-37fc-5f7a-98f3-99a99dc752bc",
+                "8582998d-3bde-5b9d-aac3-a18126d720f3",
+                "04eb9a9c-3dd0-573a-bdf4-b72fa4e556ae"
+              ],
+              "sizes": [
+                2,
+                6
+              ]
+            },
+            "ambiguous": [],
+            "breaks": {},
+            "context": "",
+            "course": "见顶后回落",
+            "coverage": {
+              "falls": 2,
+              "paired_falls": 0,
+              "recent_missing": 2
+            },
+            "direction": "fall",
+            "evidence": [
+              {
+                "metric": "resting_heart_rate_bpm",
+                "note": "杠铃平板卧推 · 11-01 至 11-05 · 静息心率对照 60→60 bpm",
+                "refs": [
+                  "5efeda1c-44f2-5f21-bf14-eace8f569c56",
+                  "9c244d87-7cae-5af0-85db-45270508a4e9"
+                ]
+              },
+              {
+                "metric": "resting_heart_rate_bpm",
+                "note": "杠铃平板卧推 · 11-05 至 11-10 · 静息心率对照 60→59 bpm",
+                "refs": [
+                  "9c244d87-7cae-5af0-85db-45270508a4e9",
+                  "2dcf79d6-895d-5af5-9c55-6be0a784a60b"
+                ]
+              },
+              {
+                "metric": "resting_heart_rate_bpm",
+                "note": "杠铃平板卧推 · 11-10 至 11-16 · 静息心率反例 59→60 bpm",
+                "refs": [
+                  "2dcf79d6-895d-5af5-9c55-6be0a784a60b",
+                  "7e506f40-37fc-5f7a-98f3-99a99dc752bc"
+                ]
+              },
+              {
+                "metric": "resting_heart_rate_bpm",
+                "note": "杠铃平板卧推 · 11-16 至 11-21 · 静息心率共同变化 60→68 bpm",
+                "refs": [
+                  "7e506f40-37fc-5f7a-98f3-99a99dc752bc",
+                  "8582998d-3bde-5b9d-aac3-a18126d720f3"
+                ]
+              },
+              {
+                "metric": "resting_heart_rate_bpm",
+                "note": "杠铃平板卧推 · 11-21 至 11-25 · 静息心率共同变化 68→70 bpm",
+                "refs": [
+                  "8582998d-3bde-5b9d-aac3-a18126d720f3",
+                  "04eb9a9c-3dd0-573a-bdf4-b72fa4e556ae"
+                ]
+              }
+            ],
+            "exercise_id": "psa.ex.barbell_bench_press",
+            "first": 10.0,
+            "label": "杠铃平板卧推",
+            "last": {
+              "after": 8.0,
+              "before": null,
+              "delta": null,
+              "reason": "",
+              "refs": [
+                "04eb9a9c-3dd0-573a-bdf4-b72fa4e556ae"
+              ]
+            },
+            "less_reserve": false,
+            "load": "合计外重60 kg",
+            "name": "杠铃平板卧推",
+            "not_sustained": true,
+            "pairs": [],
+            "peaks": [
+              "2dcf79d6-895d-5af5-9c55-6be0a784a60b",
+              "7e506f40-37fc-5f7a-98f3-99a99dc752bc"
+            ],
+            "position": 1,
+            "refs": [
+              "5efeda1c-44f2-5f21-bf14-eace8f569c56",
+              "9c244d87-7cae-5af0-85db-45270508a4e9",
+              "2dcf79d6-895d-5af5-9c55-6be0a784a60b",
+              "7e506f40-37fc-5f7a-98f3-99a99dc752bc",
+              "8582998d-3bde-5b9d-aac3-a18126d720f3",
+              "04eb9a9c-3dd0-573a-bdf4-b72fa4e556ae"
+            ],
+            "rest_changed": false,
+            "series_id": "6e2a9f05594881708f6956758013a3e68a0ffe410cc0f9d4b7bb31bd474927b7",
+            "sessions": [
+              3,
+              4,
+              5,
+              6,
+              7,
+              8
+            ],
+            "unit": "次"
+          }
+        ],
+        "sessions": 6,
+        "target_id": "muscle.deltoid",
+        "titles": {
+          "month": "杠铃平板卧推见顶后回落"
+        },
+        "tracks": [
+          [
+            0
+          ]
+        ]
+      },
+      {
+        "body_label": "静息心率",
+        "brief": {
+          "action": "先核对当天感受、热身和近期安排，记录静息心率是否接近平常。",
+          "body": "近 2 次回落与练前静息心率升高共同出现（60→68→70 bpm），不能认定原因。",
+          "safety": "仅在计划有安排、状态如常且热身正常时观察。有不适就停，明显疲劳或热身异常按原规则调整。",
+          "update": "若心率接近平常而表现仍低，会削弱单一心率解释。"
+        },
+        "dates": [
+          "2026-11-01",
+          "2026-11-05",
+          "2026-11-10",
+          "2026-11-16",
+          "2026-11-21",
+          "2026-11-25"
+        ],
+        "guide": {},
+        "label": "胸大肌",
+        "partial_body": false,
+        "pending": [],
+        "rows": [
+          {
+            "aligned": {
+              "after": 10.5,
+              "before": 8.0,
+              "delta": 2.5,
+              "refs": [
+                "dfff274c-5489-5cc2-9979-943359eae5bd",
+                "40ad3879-59b9-5416-befd-282d133a01e7",
+                "5efeda1c-44f2-5f21-bf14-eace8f569c56",
+                "9c244d87-7cae-5af0-85db-45270508a4e9",
+                "2dcf79d6-895d-5af5-9c55-6be0a784a60b",
+                "7e506f40-37fc-5f7a-98f3-99a99dc752bc",
+                "8582998d-3bde-5b9d-aac3-a18126d720f3",
+                "04eb9a9c-3dd0-573a-bdf4-b72fa4e556ae"
+              ],
+              "sizes": [
+                2,
+                6
+              ]
+            },
+            "ambiguous": [],
+            "breaks": {},
+            "context": "",
+            "course": "见顶后回落",
+            "coverage": {
+              "falls": 2,
+              "paired_falls": 0,
+              "recent_missing": 2
+            },
+            "direction": "fall",
+            "evidence": [
+              {
+                "metric": "resting_heart_rate_bpm",
+                "note": "杠铃平板卧推 · 11-01 至 11-05 · 静息心率对照 60→60 bpm",
+                "refs": [
+                  "5efeda1c-44f2-5f21-bf14-eace8f569c56",
+                  "9c244d87-7cae-5af0-85db-45270508a4e9"
+                ]
+              },
+              {
+                "metric": "resting_heart_rate_bpm",
+                "note": "杠铃平板卧推 · 11-05 至 11-10 · 静息心率对照 60→59 bpm",
+                "refs": [
+                  "9c244d87-7cae-5af0-85db-45270508a4e9",
+                  "2dcf79d6-895d-5af5-9c55-6be0a784a60b"
+                ]
+              },
+              {
+                "metric": "resting_heart_rate_bpm",
+                "note": "杠铃平板卧推 · 11-10 至 11-16 · 静息心率反例 59→60 bpm",
+                "refs": [
+                  "2dcf79d6-895d-5af5-9c55-6be0a784a60b",
+                  "7e506f40-37fc-5f7a-98f3-99a99dc752bc"
+                ]
+              },
+              {
+                "metric": "resting_heart_rate_bpm",
+                "note": "杠铃平板卧推 · 11-16 至 11-21 · 静息心率共同变化 60→68 bpm",
+                "refs": [
+                  "7e506f40-37fc-5f7a-98f3-99a99dc752bc",
+                  "8582998d-3bde-5b9d-aac3-a18126d720f3"
+                ]
+              },
+              {
+                "metric": "resting_heart_rate_bpm",
+                "note": "杠铃平板卧推 · 11-21 至 11-25 · 静息心率共同变化 68→70 bpm",
+                "refs": [
+                  "8582998d-3bde-5b9d-aac3-a18126d720f3",
+                  "04eb9a9c-3dd0-573a-bdf4-b72fa4e556ae"
+                ]
+              }
+            ],
+            "exercise_id": "psa.ex.barbell_bench_press",
+            "first": 10.0,
+            "label": "杠铃平板卧推",
+            "last": {
+              "after": 8.0,
+              "before": null,
+              "delta": null,
+              "reason": "",
+              "refs": [
+                "04eb9a9c-3dd0-573a-bdf4-b72fa4e556ae"
+              ]
+            },
+            "less_reserve": false,
+            "load": "合计外重60 kg",
+            "name": "杠铃平板卧推",
+            "not_sustained": true,
+            "pairs": [],
+            "peaks": [
+              "2dcf79d6-895d-5af5-9c55-6be0a784a60b",
+              "7e506f40-37fc-5f7a-98f3-99a99dc752bc"
+            ],
+            "position": 1,
+            "refs": [
+              "5efeda1c-44f2-5f21-bf14-eace8f569c56",
+              "9c244d87-7cae-5af0-85db-45270508a4e9",
+              "2dcf79d6-895d-5af5-9c55-6be0a784a60b",
+              "7e506f40-37fc-5f7a-98f3-99a99dc752bc",
+              "8582998d-3bde-5b9d-aac3-a18126d720f3",
+              "04eb9a9c-3dd0-573a-bdf4-b72fa4e556ae"
+            ],
+            "rest_changed": false,
+            "series_id": "6e2a9f05594881708f6956758013a3e68a0ffe410cc0f9d4b7bb31bd474927b7",
+            "sessions": [
+              3,
+              4,
+              5,
+              6,
+              7,
+              8
+            ],
+            "unit": "次"
+          }
+        ],
+        "sessions": 6,
+        "target_id": "muscle.pectoralis_major",
+        "titles": {
+          "month": "杠铃平板卧推见顶后回落"
+        },
+        "tracks": [
+          [
+            0
+          ]
+        ]
+      }
+    ],
+    "sleep": {},
+    "version": "working-set-graph-2"
+  },
+  "last_training_date": "2026-11-25",
+  "overall_review": {
+    "exercise_ids": [],
+    "limitations": [
+      "不同部位关联的同一身体记录仍是同一次观察，不增加独立身体样本。",
+      "共同变化不能确定原因，也不证明全身或局部恢复异常；各动作及相反观察仍需分别核对。"
+    ],
+    "pairs": [],
+    "priority": "individual_task_review",
+    "reading": [],
+    "status": "not_established",
+    "target_ids": [],
+    "version": "cross-target-body-observations-1"
+  },
+  "period": "month",
+  "records": [
+    {
+      "available_at": "2026-11-01T18:03:40+08:00",
+      "comparison_eligible": true,
+      "condition": {
+        "assistance_method": null,
+        "definition_version": 1,
+        "effective_bar_mass_kg": null,
+        "equipment_instance_id": "synthetic-judgment-barbell",
+        "equipment_type": "barbell",
+        "implement_count": null,
+        "load_basis": "external_total_kg",
+        "measurement_mode": "repetitions",
+        "protocol": {
+          "effort_protocol": "self_reported_RIR",
+          "protocol_id": "standard",
+          "reference_policy_id": "first_work_set",
+          "rest_protocol": null,
+          "tempo": "controlled",
+          "version": "1"
+        },
+        "repetition_semantics": "simultaneous",
+        "rom_protocol": "full",
+        "settings": {
+          "bench_angle": 0,
+          "grip": "overhand"
+        },
+        "side": "both",
+        "symmetric_loading": null,
+        "variant_id": null
+      },
+      "date": "2026-11-01",
+      "display_exercise": "杠铃平板卧推",
+      "exercise": "杠铃平板卧推",
+      "exercise_id": "psa.ex.barbell_bench_press",
+      "exercise_position": 0,
+      "id": "5efeda1c-44f2-5f21-bf14-eace8f569c56",
+      "late_body": [],
+      "limitations": [],
+      "load": 60.0,
+      "load_basis": "external_total_kg",
+      "load_unit": "kg",
+      "local_time": "18:03",
+      "mode": "repetitions",
+      "occurred_at": "2026-11-01T18:03:40+08:00",
+      "pain_flag": false,
+      "phase": "in_period",
+      "physiology": [
+        {
+          "available_at": "2026-11-01T07:35:00+08:00",
+          "date": "2026-11-01",
+          "metric": "resting_heart_rate_bpm",
+          "observed_at": "2026-10-31T23:30:00Z",
+          "personal_reference": {
+            "date_range": [],
+            "days": 0,
+            "fact_id": "eeabd08ba06fdba5fda708e6458952182d8be6cb997b2b3eb96d9a0fc4f2061b",
+            "kind": "prior_visible_recorded_days_same_source_protocol",
+            "median": null,
+            "source_record_count": 0
+          },
+          "record_ref": "health_sample:1",
+          "revision": 1,
+          "source_protocol": [
+            "Synthetic same-source RHR",
+            "synthetic-watch",
+            "synthetic-morning-rhr-1",
+            "synthetic-v1"
+          ],
+          "unit": "count/min",
+          "value": 60.0
+        }
+      ],
+      "prior_completed_work_sets": 0,
+      "quality": "acceptable",
+      "rest_recorded_method": null,
+      "rest_seconds": null,
+      "revision": 2,
+      "rir": 2.0,
+      "rir_interval": null,
+      "series_id": "6e2a9f05594881708f6956758013a3e68a0ffe410cc0f9d4b7bb31bd474927b7",
+      "session_exercise_id": "0883e206-d3a0-5c66-b68e-078cf913592f",
+      "session_id": 3,
+      "set_position": 1,
+      "sleep": null,
+      "source_event_id": "mb-complete-2026-11-01-psa.ex.barbell_bench_press",
+      "unit": "repetitions",
+      "value": 10.0
+    },
+    {
+      "available_at": "2026-11-05T18:03:40+08:00",
+      "comparison_eligible": true,
+      "condition": {
+        "assistance_method": null,
+        "definition_version": 1,
+        "effective_bar_mass_kg": null,
+        "equipment_instance_id": "synthetic-judgment-barbell",
+        "equipment_type": "barbell",
+        "implement_count": null,
+        "load_basis": "external_total_kg",
+        "measurement_mode": "repetitions",
+        "protocol": {
+          "effort_protocol": "self_reported_RIR",
+          "protocol_id": "standard",
+          "reference_policy_id": "first_work_set",
+          "rest_protocol": null,
+          "tempo": "controlled",
+          "version": "1"
+        },
+        "repetition_semantics": "simultaneous",
+        "rom_protocol": "full",
+        "settings": {
+          "bench_angle": 0,
+          "grip": "overhand"
+        },
+        "side": "both",
+        "symmetric_loading": null,
+        "variant_id": null
+      },
+      "date": "2026-11-05",
+      "display_exercise": "杠铃平板卧推",
+      "exercise": "杠铃平板卧推",
+      "exercise_id": "psa.ex.barbell_bench_press",
+      "exercise_position": 0,
+      "id": "9c244d87-7cae-5af0-85db-45270508a4e9",
+      "late_body": [],
+      "limitations": [],
+      "load": 60.0,
+      "load_basis": "external_total_kg",
+      "load_unit": "kg",
+      "local_time": "18:03",
+      "mode": "repetitions",
+      "occurred_at": "2026-11-05T18:03:40+08:00",
+      "pain_flag": false,
+      "phase": "in_period",
+      "physiology": [
+        {
+          "available_at": "2026-11-05T07:35:00+08:00",
+          "date": "2026-11-05",
+          "metric": "resting_heart_rate_bpm",
+          "observed_at": "2026-11-04T23:30:00Z",
+          "personal_reference": {
+            "date_range": [
+              "2026-11-01",
+              "2026-11-01"
+            ],
+            "days": 1,
+            "fact_id": "36fe8730ce497823e11e41d0dc964df1cb4fc7613fec28e165438528a700cabe",
+            "kind": "prior_visible_recorded_days_same_source_protocol",
+            "median": 60.0,
+            "source_record_count": 1
+          },
+          "record_ref": "health_sample:2",
+          "revision": 2,
+          "source_protocol": [
+            "Synthetic same-source RHR",
+            "synthetic-watch",
+            "synthetic-morning-rhr-1",
+            "synthetic-v1"
+          ],
+          "unit": "count/min",
+          "value": 60.0
+        }
+      ],
+      "prior_completed_work_sets": 0,
+      "quality": "acceptable",
+      "rest_recorded_method": null,
+      "rest_seconds": null,
+      "revision": 2,
+      "rir": 2.0,
+      "rir_interval": null,
+      "series_id": "6e2a9f05594881708f6956758013a3e68a0ffe410cc0f9d4b7bb31bd474927b7",
+      "session_exercise_id": "65f17a7c-514a-5c6b-b070-8194614c38a1",
+      "session_id": 4,
+      "set_position": 1,
+      "sleep": null,
+      "source_event_id": "mb-complete-2026-11-05-psa.ex.barbell_bench_press",
+      "unit": "repetitions",
+      "value": 11.0
+    },
+    {
+      "available_at": "2026-11-10T18:03:40+08:00",
+      "comparison_eligible": true,
+      "condition": {
+        "assistance_method": null,
+        "definition_version": 1,
+        "effective_bar_mass_kg": null,
+        "equipment_instance_id": "synthetic-judgment-barbell",
+        "equipment_type": "barbell",
+        "implement_count": null,
+        "load_basis": "external_total_kg",
+        "measurement_mode": "repetitions",
+        "protocol": {
+          "effort_protocol": "self_reported_RIR",
+          "protocol_id": "standard",
+          "reference_policy_id": "first_work_set",
+          "rest_protocol": null,
+          "tempo": "controlled",
+          "version": "1"
+        },
+        "repetition_semantics": "simultaneous",
+        "rom_protocol": "full",
+        "settings": {
+          "bench_angle": 0,
+          "grip": "overhand"
+        },
+        "side": "both",
+        "symmetric_loading": null,
+        "variant_id": null
+      },
+      "date": "2026-11-10",
+      "display_exercise": "杠铃平板卧推",
+      "exercise": "杠铃平板卧推",
+      "exercise_id": "psa.ex.barbell_bench_press",
+      "exercise_position": 0,
+      "id": "2dcf79d6-895d-5af5-9c55-6be0a784a60b",
+      "late_body": [],
+      "limitations": [],
+      "load": 60.0,
+      "load_basis": "external_total_kg",
+      "load_unit": "kg",
+      "local_time": "18:03",
+      "mode": "repetitions",
+      "occurred_at": "2026-11-10T18:03:40+08:00",
+      "pain_flag": false,
+      "phase": "in_period",
+      "physiology": [
+        {
+          "available_at": "2026-11-10T07:35:00+08:00",
+          "date": "2026-11-10",
+          "metric": "resting_heart_rate_bpm",
+          "observed_at": "2026-11-09T23:30:00Z",
+          "personal_reference": {
+            "date_range": [
+              "2026-11-01",
+              "2026-11-05"
+            ],
+            "days": 2,
+            "fact_id": "d458dcfdd8103576c39a0a3cbef667957690c63f3fcb3722394f25fb26652eb3",
+            "kind": "prior_visible_recorded_days_same_source_protocol",
+            "median": 60.0,
+            "source_record_count": 2
+          },
+          "record_ref": "health_sample:3",
+          "revision": 3,
+          "source_protocol": [
+            "Synthetic same-source RHR",
+            "synthetic-watch",
+            "synthetic-morning-rhr-1",
+            "synthetic-v1"
+          ],
+          "unit": "count/min",
+          "value": 59.0
+        }
+      ],
+      "prior_completed_work_sets": 0,
+      "quality": "acceptable",
+      "rest_recorded_method": null,
+      "rest_seconds": null,
+      "revision": 2,
+      "rir": 2.0,
+      "rir_interval": null,
+      "series_id": "6e2a9f05594881708f6956758013a3e68a0ffe410cc0f9d4b7bb31bd474927b7",
+      "session_exercise_id": "e0aebbac-b7af-59f4-8cd7-4c54578cc90d",
+      "session_id": 5,
+      "set_position": 1,
+      "sleep": null,
+      "source_event_id": "mb-complete-2026-11-10-psa.ex.barbell_bench_press",
+      "unit": "repetitions",
+      "value": 12.0
+    },
+    {
+      "available_at": "2026-11-16T18:03:40+08:00",
+      "comparison_eligible": true,
+      "condition": {
+        "assistance_method": null,
+        "definition_version": 1,
+        "effective_bar_mass_kg": null,
+        "equipment_instance_id": "synthetic-judgment-barbell",
+        "equipment_type": "barbell",
+        "implement_count": null,
+        "load_basis": "external_total_kg",
+        "measurement_mode": "repetitions",
+        "protocol": {
+          "effort_protocol": "self_reported_RIR",
+          "protocol_id": "standard",
+          "reference_policy_id": "first_work_set",
+          "rest_protocol": null,
+          "tempo": "controlled",
+          "version": "1"
+        },
+        "repetition_semantics": "simultaneous",
+        "rom_protocol": "full",
+        "settings": {
+          "bench_angle": 0,
+          "grip": "overhand"
+        },
+        "side": "both",
+        "symmetric_loading": null,
+        "variant_id": null
+      },
+      "date": "2026-11-16",
+      "display_exercise": "杠铃平板卧推",
+      "exercise": "杠铃平板卧推",
+      "exercise_id": "psa.ex.barbell_bench_press",
+      "exercise_position": 0,
+      "id": "7e506f40-37fc-5f7a-98f3-99a99dc752bc",
+      "late_body": [],
+      "limitations": [],
+      "load": 60.0,
+      "load_basis": "external_total_kg",
+      "load_unit": "kg",
+      "local_time": "18:03",
+      "mode": "repetitions",
+      "occurred_at": "2026-11-16T18:03:40+08:00",
+      "pain_flag": false,
+      "phase": "in_period",
+      "physiology": [
+        {
+          "available_at": "2026-11-16T07:35:00+08:00",
+          "date": "2026-11-16",
+          "metric": "resting_heart_rate_bpm",
+          "observed_at": "2026-11-15T23:30:00Z",
+          "personal_reference": {
+            "date_range": [
+              "2026-11-01",
+              "2026-11-10"
+            ],
+            "days": 3,
+            "fact_id": "156f1961e8acbbd4cdc1945e8602cb0d7675a24cbed7c0fc6f86b18ff793848e",
+            "kind": "prior_visible_recorded_days_same_source_protocol",
+            "median": 60.0,
+            "source_record_count": 3
+          },
+          "record_ref": "health_sample:4",
+          "revision": 4,
+          "source_protocol": [
+            "Synthetic same-source RHR",
+            "synthetic-watch",
+            "synthetic-morning-rhr-1",
+            "synthetic-v1"
+          ],
+          "unit": "count/min",
+          "value": 60.0
+        }
+      ],
+      "prior_completed_work_sets": 0,
+      "quality": "acceptable",
+      "rest_recorded_method": null,
+      "rest_seconds": null,
+      "revision": 2,
+      "rir": 2.0,
+      "rir_interval": null,
+      "series_id": "6e2a9f05594881708f6956758013a3e68a0ffe410cc0f9d4b7bb31bd474927b7",
+      "session_exercise_id": "84035664-2d66-5283-9c6a-6987d569f89e",
+      "session_id": 6,
+      "set_position": 1,
+      "sleep": null,
+      "source_event_id": "mb-complete-2026-11-16-psa.ex.barbell_bench_press",
+      "unit": "repetitions",
+      "value": 12.0
+    },
+    {
+      "available_at": "2026-11-21T18:03:40+08:00",
+      "comparison_eligible": true,
+      "condition": {
+        "assistance_method": null,
+        "definition_version": 1,
+        "effective_bar_mass_kg": null,
+        "equipment_instance_id": "synthetic-judgment-barbell",
+        "equipment_type": "barbell",
+        "implement_count": null,
+        "load_basis": "external_total_kg",
+        "measurement_mode": "repetitions",
+        "protocol": {
+          "effort_protocol": "self_reported_RIR",
+          "protocol_id": "standard",
+          "reference_policy_id": "first_work_set",
+          "rest_protocol": null,
+          "tempo": "controlled",
+          "version": "1"
+        },
+        "repetition_semantics": "simultaneous",
+        "rom_protocol": "full",
+        "settings": {
+          "bench_angle": 0,
+          "grip": "overhand"
+        },
+        "side": "both",
+        "symmetric_loading": null,
+        "variant_id": null
+      },
+      "date": "2026-11-21",
+      "display_exercise": "杠铃平板卧推",
+      "exercise": "杠铃平板卧推",
+      "exercise_id": "psa.ex.barbell_bench_press",
+      "exercise_position": 0,
+      "id": "8582998d-3bde-5b9d-aac3-a18126d720f3",
+      "late_body": [],
+      "limitations": [],
+      "load": 60.0,
+      "load_basis": "external_total_kg",
+      "load_unit": "kg",
+      "local_time": "18:03",
+      "mode": "repetitions",
+      "occurred_at": "2026-11-21T18:03:40+08:00",
+      "pain_flag": false,
+      "phase": "in_period",
+      "physiology": [
+        {
+          "available_at": "2026-11-21T07:35:00+08:00",
+          "date": "2026-11-21",
+          "metric": "resting_heart_rate_bpm",
+          "observed_at": "2026-11-20T23:30:00Z",
+          "personal_reference": {
+            "date_range": [
+              "2026-11-01",
+              "2026-11-16"
+            ],
+            "days": 4,
+            "fact_id": "0287a04f415934f21619376fee9d2ca0762b1189f425c7d7859fd0ee1cd27657",
+            "kind": "prior_visible_recorded_days_same_source_protocol",
+            "median": 60.0,
+            "source_record_count": 4
+          },
+          "record_ref": "health_sample:5",
+          "revision": 5,
+          "source_protocol": [
+            "Synthetic same-source RHR",
+            "synthetic-watch",
+            "synthetic-morning-rhr-1",
+            "synthetic-v1"
+          ],
+          "unit": "count/min",
+          "value": 68.0
+        }
+      ],
+      "prior_completed_work_sets": 0,
+      "quality": "acceptable",
+      "rest_recorded_method": null,
+      "rest_seconds": null,
+      "revision": 2,
+      "rir": 2.0,
+      "rir_interval": null,
+      "series_id": "6e2a9f05594881708f6956758013a3e68a0ffe410cc0f9d4b7bb31bd474927b7",
+      "session_exercise_id": "a3390cb5-775e-5d07-87c5-1cd75ad8fcdb",
+      "session_id": 7,
+      "set_position": 1,
+      "sleep": null,
+      "source_event_id": "mb-complete-2026-11-21-psa.ex.barbell_bench_press",
+      "unit": "repetitions",
+      "value": 10.0
+    },
+    {
+      "available_at": "2026-11-25T18:03:40+08:00",
+      "comparison_eligible": true,
+      "condition": {
+        "assistance_method": null,
+        "definition_version": 1,
+        "effective_bar_mass_kg": null,
+        "equipment_instance_id": "synthetic-judgment-barbell",
+        "equipment_type": "barbell",
+        "implement_count": null,
+        "load_basis": "external_total_kg",
+        "measurement_mode": "repetitions",
+        "protocol": {
+          "effort_protocol": "self_reported_RIR",
+          "protocol_id": "standard",
+          "reference_policy_id": "first_work_set",
+          "rest_protocol": null,
+          "tempo": "controlled",
+          "version": "1"
+        },
+        "repetition_semantics": "simultaneous",
+        "rom_protocol": "full",
+        "settings": {
+          "bench_angle": 0,
+          "grip": "overhand"
+        },
+        "side": "both",
+        "symmetric_loading": null,
+        "variant_id": null
+      },
+      "date": "2026-11-25",
+      "display_exercise": "杠铃平板卧推",
+      "exercise": "杠铃平板卧推",
+      "exercise_id": "psa.ex.barbell_bench_press",
+      "exercise_position": 0,
+      "id": "04eb9a9c-3dd0-573a-bdf4-b72fa4e556ae",
+      "late_body": [],
+      "limitations": [],
+      "load": 60.0,
+      "load_basis": "external_total_kg",
+      "load_unit": "kg",
+      "local_time": "18:03",
+      "mode": "repetitions",
+      "occurred_at": "2026-11-25T18:03:40+08:00",
+      "pain_flag": false,
+      "phase": "in_period",
+      "physiology": [
+        {
+          "available_at": "2026-11-25T07:35:00+08:00",
+          "date": "2026-11-25",
+          "metric": "resting_heart_rate_bpm",
+          "observed_at": "2026-11-24T23:30:00Z",
+          "personal_reference": {
+            "date_range": [
+              "2026-11-01",
+              "2026-11-21"
+            ],
+            "days": 5,
+            "fact_id": "4472b359734056ec143164285f2600d5d53446e5fa40a1ed8d8da27d23e7b073",
+            "kind": "prior_visible_recorded_days_same_source_protocol",
+            "median": 60.0,
+            "source_record_count": 5
+          },
+          "record_ref": "health_sample:6",
+          "revision": 6,
+          "source_protocol": [
+            "Synthetic same-source RHR",
+            "synthetic-watch",
+            "synthetic-morning-rhr-1",
+            "synthetic-v1"
+          ],
+          "unit": "count/min",
+          "value": 70.0
+        }
+      ],
+      "prior_completed_work_sets": 0,
+      "quality": "acceptable",
+      "rest_recorded_method": null,
+      "rest_seconds": null,
+      "revision": 2,
+      "rir": 2.0,
+      "rir_interval": null,
+      "series_id": "6e2a9f05594881708f6956758013a3e68a0ffe410cc0f9d4b7bb31bd474927b7",
+      "session_exercise_id": "3d68ceaa-cee9-5b9b-8ee6-c587e7844071",
+      "session_id": 8,
+      "set_position": 1,
+      "sleep": null,
+      "source_event_id": "mb-complete-2026-11-25-psa.ex.barbell_bench_press",
+      "unit": "repetitions",
+      "value": 8.0
+    }
+  ],
+  "review_focus": "heart_rate",
+  "targets": [
+    {
+      "conclusion": "杠铃平板卧推第 1 组，10 日、16 日 并列最高 12 次，连续 2 次回落至 10、8 次。",
+      "findings": [
+        "杠铃平板卧推（合计外重60 kg，第 1 个工作组）：月内有升有降，2026-11-10、2026-11-16 并列最高 12 次，连续 2 次回落至 10、8 次。 本期中位数 10.5 次。 历史 2 条参照中位数 8 次，本期高 2.5 次，不能代替近期走势，不代表完整上月能力。"
+      ],
+      "headline": "三角肌、胸大肌｜1 项先升后回落",
+      "label": "三角肌",
+      "limitation": "以上是动作实绩。缺少可靠的局部测量，不能据此判断肌肉增长、流失或局部恢复。缺少实际休息记录，无法确认休息是否相同。RIR 是自报还能做几次，不能排除实际努力波动。已标记参考组的动作有杠铃平板卧推，不能代替其他动作。",
+      "priority": "",
+      "series_ids": [
+        "6e2a9f05594881708f6956758013a3e68a0ffe410cc0f9d4b7bb31bd474927b7"
+      ],
+      "shared_target_ids": [
+        "muscle.deltoid",
+        "muscle.pectoralis_major"
+      ],
+      "target_id": "muscle.deltoid"
+    },
+    {
+      "conclusion": "杠铃平板卧推第 1 组，10 日、16 日 并列最高 12 次，连续 2 次回落至 10、8 次。",
+      "findings": [
+        "杠铃平板卧推（合计外重60 kg，第 1 个工作组）：月内有升有降，2026-11-10、2026-11-16 并列最高 12 次，连续 2 次回落至 10、8 次。 本期中位数 10.5 次。 历史 2 条参照中位数 8 次，本期高 2.5 次，不能代替近期走势，不代表完整上月能力。"
+      ],
+      "headline": "三角肌、胸大肌｜1 项先升后回落",
+      "label": "胸大肌",
+      "limitation": "以上是动作实绩。缺少可靠的局部测量，不能据此判断肌肉增长、流失或局部恢复。缺少实际休息记录，无法确认休息是否相同。RIR 是自报还能做几次，不能排除实际努力波动。已标记参考组的动作有杠铃平板卧推，不能代替其他动作。",
+      "priority": "",
+      "series_ids": [
+        "6e2a9f05594881708f6956758013a3e68a0ffe410cc0f9d4b7bb31bd474927b7"
+      ],
+      "shared_target_ids": [
+        "muscle.deltoid",
+        "muscle.pectoralis_major"
+      ],
+      "target_id": "muscle.pectoralis_major"
+    }
+  ],
+  "version": "observation-reading-9",
+  "window": {
+    "calendar_days": 30,
+    "complete": true,
+    "end": "2026-12-01T00:00:00+08:00",
+    "fair_end": "2026-12-01T00:00:00+08:00",
+    "fair_observable_days": 30,
+    "observable_days": 30,
+    "observed_end": "2026-12-01T00:00:00+08:00",
+    "start": "2026-11-01T00:00:00+08:00",
+    "timezone": "Asia/Shanghai",
+    "training": {
+      "actual_training_dates": [
+        "2026-11-01",
+        "2026-11-05",
+        "2026-11-10",
+        "2026-11-16",
+        "2026-11-21",
+        "2026-11-25"
+      ],
+      "completed_sessions": 6,
+      "completed_sessions_per_observable_day": 0.2,
+      "completed_work_sets": 6,
+      "fair_completed_sessions": 6,
+      "fair_completed_work_sets": 6,
+      "scope": "recorded_actual_opportunities_unknown_missing_days_not_rest",
+      "session_refs": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "started_sessions": 7,
+      "work_dates": [
+        "2026-11-01",
+        "2026-11-05",
+        "2026-11-10",
+        "2026-11-16",
+        "2026-11-21",
+        "2026-11-25"
+      ],
+      "work_sessions": 6
+    }
+  }
+}

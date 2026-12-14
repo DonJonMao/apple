@@ -1,0 +1,1036 @@
+<!doctype html><html lang="zh-CN"><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1">
+<title>图表、行动和限制 · 实测对照</title>
+<style>
+body{margin:auto;padding:1rem;max-width:62rem;font:1rem/1.5 system-ui,sans-serif;color:#102439;background:#ecf3fa;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+a{color:#006e65;font-weight:600;text-underline-offset:.2em}
+h1{font-size:1.6rem}
+h2{font-size:1.23rem}
+p{margin:.45rem 0}
+table{border-collapse:collapse;width:100%}
+th,td{padding:.42rem .12rem;border-bottom:1px solid #c9d8e3;text-align:left}
+summary{cursor:pointer;min-height:2.75rem;display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+summary:after{content:"展开";color:#006e65;margin-left:auto}
+details[open] summary:after{content:"收起"}
+details{margin:.6rem 0;background:#fff;padding:.45rem .8rem;border-radius:1.1rem}
+small{color:#455c72;font-size:.91rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(21rem,100%),1fr));gap:1.2rem}
+img{max-width:100%;aspect-ratio:390/844;border-radius:.75rem}
+@media(max-width:360px){body{padding:.6rem}details{padding:.45rem}td,th{font-size:.91rem}}
+</style><body>
+<a href=../index.html>返回总对照</a>
+<h1>哪一步需要滚动才能读完？</h1>
+<p>14 例图形报告的行动和限制，按文字下沿分别统计。四个纯文字分支和四个加测场景另列。下表两数依次为行动、限制。</p>
+<table><tr><th>视口</th><th>4.22</th><th>4.23</th></tr>
+<tr><td>390</td><td>9/14、7/14</td><td>14/14、14/14</td></tr>
+<tr><td>1440</td><td>14/14、14/14</td><td>14/14、14/14</td></tr>
+<tr><td>320</td><td>7/14、5/14</td><td>14/14、14/14</td></tr>
+<tr><td>320 大字</td><td>0/14、0/14</td><td>10/14、4/14</td></tr>
+</table>
+<p>手机高 844，桌面高 900。大字为 320 宽，根字号 150%。高度单位为 CSS 像素。下沿从视口顶部量到实际正文文字的下边缘，括号内为还需向下滚动的最小距离。按标题或卡片位置不能判断正文是否完整。</p>
+<p><a href="before/measurements.json">修前逐项读数</a> · <a href="after/measurements.json">修后逐项读数</a> · <a href="README.md">复测说明</a> · <a href="limitations.md">报告交叉审阅</a> · <a href="#bodies">额外身体证据</a></p>
+<h2>额外场景</h2>
+<details id="dense"><summary><strong>13 场 117 组</strong><small>dense</small></summary><div class=grid>
+<section><h2>4.22</h2><a href="before/dense/390.png"><img src="before/dense/390.png" loading="lazy" alt="4.22 13 场 117 组首屏"></a>
+<table><tr><th>视口</th><th>行动</th><th>限制</th></tr>
+<tr><td>390</td>
+<td>1871.4 (+1027.4)</td>
+<td>1944.3 (+1100.3)</td>
+</tr>
+<tr><td>1440</td>
+<td>549.0</td>
+<td>601.2</td>
+</tr>
+<tr><td>320</td>
+<td>1923.2 (+1079.2)</td>
+<td>1996.2 (+1152.2)</td>
+</tr>
+<tr><td>320 大字</td>
+<td>3588.4 (+2744.4)</td>
+<td>3765.5 (+2921.5)</td>
+</tr>
+</table>
+<p><small>视口</small>　<a href="before/dense/390.png">390</a> · <a href="before/dense/320.png">320</a> · <a href="before/dense/320-150.png">大字</a> · <a href="before/dense/1440.png">桌面</a></p>
+<p><small>证据</small>　<a href="before/dense/raw.json">原始组</a> · <a href="before/dense/screen.txt">页面文字</a> · <a href="before/dense/summary.json">冻结摘要</a> · <a href="before/dense/report.md">签发原文</a> · <a href="before/dense/download.md">实下原件</a> · <a href="before/dense/receipt.json">回执</a></p>
+<p><small>交互</small>　<a href="before/dense/large-proof.png">大字弹层</a> · <a href="before/dense/dense-1.png">选中</a> · <a href="before/dense/dense-2.png">缩窄</a> · <a href="before/dense/dense-3.png">返回</a> · <a href="before/dense/area-0-body.png">身体依据</a></p>
+</section>
+<section><h2>4.23</h2><a href="after/dense/390.png"><img src="after/dense/390.png" loading="lazy" alt="4.23 13 场 117 组首屏"></a>
+<table><tr><th>视口</th><th>行动</th><th>限制</th></tr>
+<tr><td>390</td>
+<td>489.9</td>
+<td>562.9</td>
+</tr>
+<tr><td>1440</td>
+<td>458.5</td>
+<td>510.7</td>
+</tr>
+<tr><td>320</td>
+<td>541.8</td>
+<td>614.7</td>
+</tr>
+<tr><td>320 大字</td>
+<td>1130.4 (+286.4)</td>
+<td>1307.5 (+463.5)</td>
+</tr>
+</table>
+<p><small>视口</small>　<a href="after/dense/390.png">390</a> · <a href="after/dense/320.png">320</a> · <a href="after/dense/320-150.png">大字</a> · <a href="after/dense/1440.png">桌面</a></p>
+<p><small>证据</small>　<a href="after/dense/raw.json">原始组</a> · <a href="after/dense/screen.txt">页面文字</a> · <a href="after/dense/summary.json">冻结摘要</a> · <a href="after/dense/report.md">签发原文</a> · <a href="after/dense/download.md">实下原件</a> · <a href="after/dense/receipt.json">回执</a></p>
+<p><small>交互</small>　<a href="after/dense/large-proof.png">大字弹层</a> · <a href="after/dense/dense-1.png">选中</a> · <a href="after/dense/dense-2.png">缩窄</a> · <a href="after/dense/dense-3.png">返回</a> · <a href="after/dense/area-0-body.png">身体依据</a></p>
+</section>
+</div></details>
+<details id="seven"><summary><strong>7 场 7 组</strong><small>seven</small></summary><div class=grid>
+<section><h2>4.22</h2><a href="before/seven/390.png"><img src="before/seven/390.png" loading="lazy" alt="4.22 7 场 7 组首屏"></a>
+<table><tr><th>视口</th><th>行动</th><th>限制</th></tr>
+<tr><td>390</td>
+<td>839.0</td>
+<td>889.0 (+45.0)</td>
+</tr>
+<tr><td>1440</td>
+<td>431.9</td>
+<td>484.1</td>
+</tr>
+<tr><td>320</td>
+<td>861.8 (+17.8)</td>
+<td>911.7 (+67.7)</td>
+</tr>
+<tr><td>320 大字</td>
+<td>1651.2 (+807.2)</td>
+<td>1793.7 (+949.7)</td>
+</tr>
+</table>
+<p><small>视口</small>　<a href="before/seven/390.png">390</a> · <a href="before/seven/320.png">320</a> · <a href="before/seven/320-150.png">大字</a> · <a href="before/seven/1440.png">桌面</a></p>
+<p><small>证据</small>　<a href="before/seven/raw.json">原始组</a> · <a href="before/seven/screen.txt">页面文字</a> · <a href="before/seven/summary.json">冻结摘要</a> · <a href="before/seven/report.md">签发原文</a> · <a href="before/seven/download.md">实下原件</a> · <a href="before/seven/receipt.json">回执</a></p>
+<p><small>交互</small>　<a href="before/seven/large-proof.png">大字弹层</a> · <a href="before/seven/area-0-body.png">身体依据</a></p>
+</section>
+<section><h2>4.23</h2><a href="after/seven/390.png"><img src="after/seven/390.png" loading="lazy" alt="4.23 7 场 7 组首屏"></a>
+<table><tr><th>视口</th><th>行动</th><th>限制</th></tr>
+<tr><td>390</td>
+<td>282.4</td>
+<td>332.3</td>
+</tr>
+<tr><td>1440</td>
+<td>318.2</td>
+<td>370.4</td>
+</tr>
+<tr><td>320</td>
+<td>305.1</td>
+<td>355.1</td>
+</tr>
+<tr><td>320 大字</td>
+<td>595.4</td>
+<td>737.9</td>
+</tr>
+</table>
+<p><small>视口</small>　<a href="after/seven/390.png">390</a> · <a href="after/seven/320.png">320</a> · <a href="after/seven/320-150.png">大字</a> · <a href="after/seven/1440.png">桌面</a></p>
+<p><small>证据</small>　<a href="after/seven/raw.json">原始组</a> · <a href="after/seven/screen.txt">页面文字</a> · <a href="after/seven/summary.json">冻结摘要</a> · <a href="after/seven/report.md">签发原文</a> · <a href="after/seven/download.md">实下原件</a> · <a href="after/seven/receipt.json">回执</a></p>
+<p><small>交互</small>　<a href="after/seven/large-proof.png">大字弹层</a> · <a href="after/seven/area-0-body.png">身体依据</a></p>
+</section>
+</div></details>
+<details id="equipment"><summary><strong>长中文、同名双器械</strong><small>equipment</small></summary><div class=grid>
+<section><h2>4.22</h2><a href="before/equipment/390.png"><img src="before/equipment/390.png" loading="lazy" alt="4.22 长中文、同名双器械首屏"></a>
+<table><tr><th>视口</th><th>行动</th><th>限制</th></tr>
+<tr><td>390</td>
+<td>989.0 (+145.1)</td>
+<td>1062.0 (+218.0)</td>
+</tr>
+<tr><td>1440</td>
+<td>459.9</td>
+<td>512.1</td>
+</tr>
+<tr><td>320</td>
+<td>1083.2 (+239.2)</td>
+<td>1156.1 (+312.1)</td>
+</tr>
+<tr><td>320 大字</td>
+<td>2302.7 (+1458.7)</td>
+<td>2479.7 (+1635.7)</td>
+</tr>
+</table>
+<p><small>视口</small>　<a href="before/equipment/390.png">390</a> · <a href="before/equipment/320.png">320</a> · <a href="before/equipment/320-150.png">大字</a> · <a href="before/equipment/1440.png">桌面</a></p>
+<p><small>证据</small>　<a href="before/equipment/raw.json">原始组</a> · <a href="before/equipment/screen.txt">页面文字</a> · <a href="before/equipment/summary.json">冻结摘要</a> · <a href="before/equipment/report.md">签发原文</a> · <a href="before/equipment/download.md">实下原件</a> · <a href="before/equipment/receipt.json">回执</a></p>
+<p><small>交互</small>　<a href="before/equipment/large-proof.png">大字弹层</a></p>
+</section>
+<section><h2>4.23</h2><a href="after/equipment/390.png"><img src="after/equipment/390.png" loading="lazy" alt="4.23 长中文、同名双器械首屏"></a>
+<table><tr><th>视口</th><th>行动</th><th>限制</th></tr>
+<tr><td>390</td>
+<td>450.9</td>
+<td>523.9</td>
+</tr>
+<tr><td>1440</td>
+<td>417.5</td>
+<td>469.7</td>
+</tr>
+<tr><td>320</td>
+<td>480.1</td>
+<td>553.0</td>
+</tr>
+<tr><td>320 大字</td>
+<td>1023.1 (+179.1)</td>
+<td>1200.1 (+356.1)</td>
+</tr>
+</table>
+<p><small>视口</small>　<a href="after/equipment/390.png">390</a> · <a href="after/equipment/320.png">320</a> · <a href="after/equipment/320-150.png">大字</a> · <a href="after/equipment/1440.png">桌面</a></p>
+<p><small>证据</small>　<a href="after/equipment/raw.json">原始组</a> · <a href="after/equipment/screen.txt">页面文字</a> · <a href="after/equipment/summary.json">冻结摘要</a> · <a href="after/equipment/report.md">签发原文</a> · <a href="after/equipment/download.md">实下原件</a> · <a href="after/equipment/receipt.json">回执</a></p>
+<p><small>交互</small>　<a href="after/equipment/large-proof.png">大字弹层</a> · <a href="after/equipment/area-0-body.png">身体依据</a></p>
+</section>
+</div></details>
+<details id="five"><summary><strong>两项各首升次降，夹胸持平</strong><small>five</small></summary><div class=grid>
+<section><h2>4.22</h2><a href="before/five/390.png"><img src="before/five/390.png" loading="lazy" alt="4.22 两项各首升次降，夹胸持平首屏"></a>
+<table><tr><th>视口</th><th>行动</th><th>限制</th></tr>
+<tr><td>390</td>
+<td>992.4 (+148.4)</td>
+<td>1065.4 (+221.4)</td>
+</tr>
+<tr><td>1440</td>
+<td>486.4</td>
+<td>538.6</td>
+</tr>
+<tr><td>320</td>
+<td>1015.2 (+171.2)</td>
+<td>1088.1 (+244.1)</td>
+</tr>
+<tr><td>320 大字</td>
+<td>2184.9 (+1340.9)</td>
+<td>2362.0 (+1518.0)</td>
+</tr>
+</table>
+<p><small>视口</small>　<a href="before/five/390.png">390</a> · <a href="before/five/320.png">320</a> · <a href="before/five/320-150.png">大字</a> · <a href="before/five/1440.png">桌面</a></p>
+<p><small>证据</small>　<a href="before/five/raw.json">原始组</a> · <a href="before/five/screen.txt">页面文字</a> · <a href="before/five/summary.json">冻结摘要</a> · <a href="before/five/report.md">签发原文</a> · <a href="before/five/download.md">实下原件</a> · <a href="before/five/receipt.json">回执</a></p>
+<p><small>交互</small>　<a href="before/five/large-proof.png">大字弹层</a> · <a href="before/five/area-0-body.png">身体依据</a></p>
+</section>
+<section><h2>4.23</h2><a href="after/five/390.png"><img src="after/five/390.png" loading="lazy" alt="4.23 两项各首升次降，夹胸持平首屏"></a>
+<table><tr><th>视口</th><th>行动</th><th>限制</th></tr>
+<tr><td>390</td>
+<td>363.4</td>
+<td>436.4</td>
+</tr>
+<tr><td>1440</td>
+<td>380.8</td>
+<td>433.0</td>
+</tr>
+<tr><td>320</td>
+<td>392.6</td>
+<td>465.6</td>
+</tr>
+<tr><td>320 大字</td>
+<td>838.5</td>
+<td>1015.5 (+171.6)</td>
+</tr>
+</table>
+<p><small>视口</small>　<a href="after/five/390.png">390</a> · <a href="after/five/320.png">320</a> · <a href="after/five/320-150.png">大字</a> · <a href="after/five/1440.png">桌面</a></p>
+<p><small>证据</small>　<a href="after/five/raw.json">原始组</a> · <a href="after/five/screen.txt">页面文字</a> · <a href="after/five/summary.json">冻结摘要</a> · <a href="after/five/report.md">签发原文</a> · <a href="after/five/download.md">实下原件</a> · <a href="after/five/receipt.json">回执</a></p>
+<p><small>交互</small>　<a href="after/five/large-proof.png">大字弹层</a> · <a href="after/five/area-0-body.png">身体依据</a></p>
+</section>
+</div></details>
+<h2>原图形分支</h2>
+<details id="W10"><summary><strong>仅一条本期实绩</strong><small>W10</small></summary><div class=grid>
+<section><h2>4.22</h2><a href="before/W10/390.png"><img src="before/W10/390.png" loading="lazy" alt="4.22 仅一条本期实绩首屏"></a>
+<table><tr><th>视口</th><th>行动</th><th>限制</th></tr>
+<tr><td>390</td>
+<td>573.0</td>
+<td>622.9</td>
+</tr>
+<tr><td>1440</td>
+<td>423.2</td>
+<td>475.4</td>
+</tr>
+<tr><td>320</td>
+<td>619.7</td>
+<td>692.7</td>
+</tr>
+<tr><td>320 大字</td>
+<td>1192.6 (+348.6)</td>
+<td>1369.7 (+525.7)</td>
+</tr>
+</table>
+<p><small>视口</small>　<a href="before/W10/390.png">390</a> · <a href="before/W10/320.png">320</a> · <a href="before/W10/320-150.png">大字</a> · <a href="before/W10/1440.png">桌面</a></p>
+<p><small>证据</small>　<a href="before/W10/raw.json">原始组</a> · <a href="before/W10/screen.txt">页面文字</a> · <a href="before/W10/summary.json">冻结摘要</a> · <a href="before/W10/report.md">签发原文</a> · <a href="before/W10/download.md">实下原件</a> · <a href="before/W10/receipt.json">回执</a></p>
+<p><small>交互</small>　<a href="before/W10/large-proof.png">大字弹层</a></p>
+</section>
+<section><h2>4.23</h2><a href="after/W10/390.png"><img src="after/W10/390.png" loading="lazy" alt="4.23 仅一条本期实绩首屏"></a>
+<table><tr><th>视口</th><th>行动</th><th>限制</th></tr>
+<tr><td>390</td>
+<td>305.1</td>
+<td>355.1</td>
+</tr>
+<tr><td>1440</td>
+<td>344.1</td>
+<td>396.3</td>
+</tr>
+<tr><td>320</td>
+<td>348.7</td>
+<td>421.7</td>
+</tr>
+<tr><td>320 大字</td>
+<td>663.5</td>
+<td>840.6</td>
+</tr>
+</table>
+<p><small>视口</small>　<a href="after/W10/390.png">390</a> · <a href="after/W10/320.png">320</a> · <a href="after/W10/320-150.png">大字</a> · <a href="after/W10/1440.png">桌面</a></p>
+<p><small>证据</small>　<a href="after/W10/raw.json">原始组</a> · <a href="after/W10/screen.txt">页面文字</a> · <a href="after/W10/summary.json">冻结摘要</a> · <a href="after/W10/report.md">签发原文</a> · <a href="after/W10/download.md">实下原件</a> · <a href="after/W10/receipt.json">回执</a></p>
+<p><small>交互</small>　<a href="after/W10/large-proof.png">大字弹层</a></p>
+</section>
+</div></details>
+<details id="W02"><summary><strong>未选下次计划</strong><small>W02</small></summary><div class=grid>
+<section><h2>4.22</h2><a href="before/W02/390.png"><img src="before/W02/390.png" loading="lazy" alt="4.22 未选下次计划首屏"></a>
+<table><tr><th>视口</th><th>行动</th><th>限制</th></tr>
+<tr><td>390</td>
+<td>689.4</td>
+<td>739.4</td>
+</tr>
+<tr><td>1440</td>
+<td>435.1</td>
+<td>487.3</td>
+</tr>
+<tr><td>320</td>
+<td>836.5</td>
+<td>886.5 (+42.5)</td>
+</tr>
+<tr><td>320 大字</td>
+<td>1582.9 (+738.9)</td>
+<td>1725.4 (+881.4)</td>
+</tr>
+</table>
+<p><small>视口</small>　<a href="before/W02/390.png">390</a> · <a href="before/W02/320.png">320</a> · <a href="before/W02/320-150.png">大字</a> · <a href="before/W02/1440.png">桌面</a></p>
+<p><small>证据</small>　<a href="before/W02/raw.json">原始组</a> · <a href="before/W02/screen.txt">页面文字</a> · <a href="before/W02/summary.json">冻结摘要</a> · <a href="before/W02/report.md">签发原文</a> · <a href="before/W02/download.md">实下原件</a> · <a href="before/W02/receipt.json">回执</a></p>
+<p><small>交互</small>　<a href="before/W02/large-proof.png">大字弹层</a> · <a href="before/W02/area-0-body.png">身体依据</a></p>
+</section>
+<section><h2>4.23</h2><a href="after/W02/390.png"><img src="after/W02/390.png" loading="lazy" alt="4.23 未选下次计划首屏"></a>
+<table><tr><th>视口</th><th>行动</th><th>限制</th></tr>
+<tr><td>390</td>
+<td>282.4</td>
+<td>332.3</td>
+</tr>
+<tr><td>1440</td>
+<td>318.2</td>
+<td>370.4</td>
+</tr>
+<tr><td>320</td>
+<td>355.1</td>
+<td>405.1</td>
+</tr>
+<tr><td>320 大字</td>
+<td>595.4</td>
+<td>737.9</td>
+</tr>
+</table>
+<p><small>视口</small>　<a href="after/W02/390.png">390</a> · <a href="after/W02/320.png">320</a> · <a href="after/W02/320-150.png">大字</a> · <a href="after/W02/1440.png">桌面</a></p>
+<p><small>证据</small>　<a href="after/W02/raw.json">原始组</a> · <a href="after/W02/screen.txt">页面文字</a> · <a href="after/W02/summary.json">冻结摘要</a> · <a href="after/W02/report.md">签发原文</a> · <a href="after/W02/download.md">实下原件</a> · <a href="after/W02/receipt.json">回执</a></p>
+<p><small>交互</small>　<a href="after/W02/large-proof.png">大字弹层</a> · <a href="after/W02/area-0-body.png">身体依据</a></p>
+</section>
+</div></details>
+<details id="ordinary"><summary><strong>未声明练哪个部位</strong><small>ordinary</small></summary><div class=grid>
+<section><h2>4.22</h2><a href="before/ordinary/390.png"><img src="before/ordinary/390.png" loading="lazy" alt="4.22 未声明练哪个部位首屏"></a>
+<table><tr><th>视口</th><th>行动</th><th>限制</th></tr>
+<tr><td>390</td>
+<td>552.1</td>
+<td>602.0</td>
+</tr>
+<tr><td>1440</td>
+<td>423.2</td>
+<td>475.4</td>
+</tr>
+<tr><td>320</td>
+<td>598.8</td>
+<td>671.8</td>
+</tr>
+<tr><td>320 大字</td>
+<td>1212.3 (+368.3)</td>
+<td>1389.4 (+545.4)</td>
+</tr>
+</table>
+<p><small>视口</small>　<a href="before/ordinary/390.png">390</a> · <a href="before/ordinary/320.png">320</a> · <a href="before/ordinary/320-150.png">大字</a> · <a href="before/ordinary/1440.png">桌面</a></p>
+<p><small>证据</small>　<a href="before/ordinary/raw.json">原始组</a> · <a href="before/ordinary/screen.txt">页面文字</a> · <a href="before/ordinary/summary.json">冻结摘要</a> · <a href="before/ordinary/report.md">签发原文</a> · <a href="before/ordinary/download.md">实下原件</a> · <a href="before/ordinary/receipt.json">回执</a></p>
+<p><small>交互</small>　<a href="before/ordinary/large-proof.png">大字弹层</a></p>
+</section>
+<section><h2>4.23</h2><a href="after/ordinary/390.png"><img src="after/ordinary/390.png" loading="lazy" alt="4.23 未声明练哪个部位首屏"></a>
+<table><tr><th>视口</th><th>行动</th><th>限制</th></tr>
+<tr><td>390</td>
+<td>305.1</td>
+<td>355.1</td>
+</tr>
+<tr><td>1440</td>
+<td>344.1</td>
+<td>396.3</td>
+</tr>
+<tr><td>320</td>
+<td>348.7</td>
+<td>421.7</td>
+</tr>
+<tr><td>320 大字</td>
+<td>663.5</td>
+<td>840.6</td>
+</tr>
+</table>
+<p><small>视口</small>　<a href="after/ordinary/390.png">390</a> · <a href="after/ordinary/320.png">320</a> · <a href="after/ordinary/320-150.png">大字</a> · <a href="after/ordinary/1440.png">桌面</a></p>
+<p><small>证据</small>　<a href="after/ordinary/raw.json">原始组</a> · <a href="after/ordinary/screen.txt">页面文字</a> · <a href="after/ordinary/summary.json">冻结摘要</a> · <a href="after/ordinary/report.md">签发原文</a> · <a href="after/ordinary/download.md">实下原件</a> · <a href="after/ordinary/receipt.json">回执</a></p>
+<p><small>交互</small>　<a href="after/ordinary/large-proof.png">大字弹层</a> · <a href="after/ordinary/area-0-body.png">身体依据</a></p>
+</section>
+</div></details>
+<details id="no_rir"><summary><strong>自报余力均未填</strong><small>no_rir</small></summary><div class=grid>
+<section><h2>4.22</h2><a href="before/no_rir/390.png"><img src="before/no_rir/390.png" loading="lazy" alt="4.22 自报余力均未填首屏"></a>
+<table><tr><th>视口</th><th>行动</th><th>限制</th></tr>
+<tr><td>390</td>
+<td>574.8</td>
+<td>624.8</td>
+</tr>
+<tr><td>1440</td>
+<td>423.2</td>
+<td>475.4</td>
+</tr>
+<tr><td>320</td>
+<td>598.8</td>
+<td>671.8</td>
+</tr>
+<tr><td>320 大字</td>
+<td>1246.4 (+402.4)</td>
+<td>1423.5 (+579.5)</td>
+</tr>
+</table>
+<p><small>视口</small>　<a href="before/no_rir/390.png">390</a> · <a href="before/no_rir/320.png">320</a> · <a href="before/no_rir/320-150.png">大字</a> · <a href="before/no_rir/1440.png">桌面</a></p>
+<p><small>证据</small>　<a href="before/no_rir/raw.json">原始组</a> · <a href="before/no_rir/screen.txt">页面文字</a> · <a href="before/no_rir/summary.json">冻结摘要</a> · <a href="before/no_rir/report.md">签发原文</a> · <a href="before/no_rir/download.md">实下原件</a> · <a href="before/no_rir/receipt.json">回执</a></p>
+<p><small>交互</small>　<a href="before/no_rir/large-proof.png">大字弹层</a></p>
+</section>
+<section><h2>4.23</h2><a href="after/no_rir/390.png"><img src="after/no_rir/390.png" loading="lazy" alt="4.23 自报余力均未填首屏"></a>
+<table><tr><th>视口</th><th>行动</th><th>限制</th></tr>
+<tr><td>390</td>
+<td>327.8</td>
+<td>377.8</td>
+</tr>
+<tr><td>1440</td>
+<td>344.1</td>
+<td>396.3</td>
+</tr>
+<tr><td>320</td>
+<td>348.7</td>
+<td>421.7</td>
+</tr>
+<tr><td>320 大字</td>
+<td>697.6</td>
+<td>874.7 (+30.7)</td>
+</tr>
+</table>
+<p><small>视口</small>　<a href="after/no_rir/390.png">390</a> · <a href="after/no_rir/320.png">320</a> · <a href="after/no_rir/320-150.png">大字</a> · <a href="after/no_rir/1440.png">桌面</a></p>
+<p><small>证据</small>　<a href="after/no_rir/raw.json">原始组</a> · <a href="after/no_rir/screen.txt">页面文字</a> · <a href="after/no_rir/summary.json">冻结摘要</a> · <a href="after/no_rir/report.md">签发原文</a> · <a href="after/no_rir/download.md">实下原件</a> · <a href="after/no_rir/receipt.json">回执</a></p>
+<p><small>交互</small>　<a href="after/no_rir/large-proof.png">大字弹层</a> · <a href="after/no_rir/area-0-body.png">身体依据</a></p>
+</section>
+</div></details>
+<details id="zero_rir"><summary><strong>最近一次自报余力为 0</strong><small>zero_rir</small></summary><div class=grid>
+<section><h2>4.22</h2><a href="before/zero_rir/390.png"><img src="before/zero_rir/390.png" loading="lazy" alt="4.22 最近一次自报余力为 0首屏"></a>
+<table><tr><th>视口</th><th>行动</th><th>限制</th></tr>
+<tr><td>390</td>
+<td>574.8</td>
+<td>624.8</td>
+</tr>
+<tr><td>1440</td>
+<td>423.2</td>
+<td>475.4</td>
+</tr>
+<tr><td>320</td>
+<td>598.8</td>
+<td>671.8</td>
+</tr>
+<tr><td>320 大字</td>
+<td>1246.4 (+402.4)</td>
+<td>1423.5 (+579.5)</td>
+</tr>
+</table>
+<p><small>视口</small>　<a href="before/zero_rir/390.png">390</a> · <a href="before/zero_rir/320.png">320</a> · <a href="before/zero_rir/320-150.png">大字</a> · <a href="before/zero_rir/1440.png">桌面</a></p>
+<p><small>证据</small>　<a href="before/zero_rir/raw.json">原始组</a> · <a href="before/zero_rir/screen.txt">页面文字</a> · <a href="before/zero_rir/summary.json">冻结摘要</a> · <a href="before/zero_rir/report.md">签发原文</a> · <a href="before/zero_rir/download.md">实下原件</a> · <a href="before/zero_rir/receipt.json">回执</a></p>
+<p><small>交互</small>　<a href="before/zero_rir/large-proof.png">大字弹层</a></p>
+</section>
+<section><h2>4.23</h2><a href="after/zero_rir/390.png"><img src="after/zero_rir/390.png" loading="lazy" alt="4.23 最近一次自报余力为 0首屏"></a>
+<table><tr><th>视口</th><th>行动</th><th>限制</th></tr>
+<tr><td>390</td>
+<td>327.8</td>
+<td>377.8</td>
+</tr>
+<tr><td>1440</td>
+<td>344.1</td>
+<td>396.3</td>
+</tr>
+<tr><td>320</td>
+<td>348.7</td>
+<td>421.7</td>
+</tr>
+<tr><td>320 大字</td>
+<td>697.6</td>
+<td>874.7 (+30.7)</td>
+</tr>
+</table>
+<p><small>视口</small>　<a href="after/zero_rir/390.png">390</a> · <a href="after/zero_rir/320.png">320</a> · <a href="after/zero_rir/320-150.png">大字</a> · <a href="after/zero_rir/1440.png">桌面</a></p>
+<p><small>证据</small>　<a href="after/zero_rir/raw.json">原始组</a> · <a href="after/zero_rir/screen.txt">页面文字</a> · <a href="after/zero_rir/summary.json">冻结摘要</a> · <a href="after/zero_rir/report.md">签发原文</a> · <a href="after/zero_rir/download.md">实下原件</a> · <a href="after/zero_rir/receipt.json">回执</a></p>
+<p><small>交互</small>　<a href="after/zero_rir/large-proof.png">大字弹层</a> · <a href="after/zero_rir/area-0-body.png">身体依据</a></p>
+</section>
+</div></details>
+<details id="M06"><summary><strong>上斜从第二项移到第三项</strong><small>M06</small></summary><div class=grid>
+<section><h2>4.22</h2><a href="before/M06/390.png"><img src="before/M06/390.png" loading="lazy" alt="4.22 上斜从第二项移到第三项首屏"></a>
+<table><tr><th>视口</th><th>行动</th><th>限制</th></tr>
+<tr><td>390</td>
+<td>1002.4 (+158.4)</td>
+<td>1075.4 (+231.4)</td>
+</tr>
+<tr><td>1440</td>
+<td>497.2</td>
+<td>549.4</td>
+</tr>
+<tr><td>320</td>
+<td>1287.4 (+443.4)</td>
+<td>1360.3 (+516.3)</td>
+</tr>
+<tr><td>320 大字</td>
+<td>2325.7 (+1481.7)</td>
+<td>2502.7 (+1658.7)</td>
+</tr>
+</table>
+<p><small>视口</small>　<a href="before/M06/390.png">390</a> · <a href="before/M06/320.png">320</a> · <a href="before/M06/320-150.png">大字</a> · <a href="before/M06/1440.png">桌面</a></p>
+<p><small>证据</small>　<a href="before/M06/raw.json">原始组</a> · <a href="before/M06/screen.txt">页面文字</a> · <a href="before/M06/summary.json">冻结摘要</a> · <a href="before/M06/report.md">签发原文</a> · <a href="before/M06/download.md">实下原件</a> · <a href="before/M06/receipt.json">回执</a></p>
+<p><small>交互</small>　<a href="before/M06/large-proof.png">大字弹层</a> · <a href="before/M06/area-0-body.png">身体依据</a></p>
+</section>
+<section><h2>4.23</h2><a href="after/M06/390.png"><img src="after/M06/390.png" loading="lazy" alt="4.23 上斜从第二项移到第三项首屏"></a>
+<table><tr><th>视口</th><th>行动</th><th>限制</th></tr>
+<tr><td>390</td>
+<td>386.1</td>
+<td>459.1</td>
+</tr>
+<tr><td>1440</td>
+<td>406.7</td>
+<td>458.9</td>
+</tr>
+<tr><td>320</td>
+<td>438.0</td>
+<td>511.0</td>
+</tr>
+<tr><td>320 大字</td>
+<td>906.6 (+62.6)</td>
+<td>1083.7 (+239.7)</td>
+</tr>
+</table>
+<p><small>视口</small>　<a href="after/M06/390.png">390</a> · <a href="after/M06/320.png">320</a> · <a href="after/M06/320-150.png">大字</a> · <a href="after/M06/1440.png">桌面</a></p>
+<p><small>证据</small>　<a href="after/M06/raw.json">原始组</a> · <a href="after/M06/screen.txt">页面文字</a> · <a href="after/M06/summary.json">冻结摘要</a> · <a href="after/M06/report.md">签发原文</a> · <a href="after/M06/download.md">实下原件</a> · <a href="after/M06/receipt.json">回执</a></p>
+<p><small>交互</small>　<a href="after/M06/large-proof.png">大字弹层</a> · <a href="after/M06/area-0-body.png">身体依据</a></p>
+</section>
+</div></details>
+<details id="load"><summary><strong>平板 60→65→60 kg</strong><small>load</small></summary><div class=grid>
+<section><h2>4.22</h2><a href="before/load/390.png"><img src="before/load/390.png" loading="lazy" alt="4.22 平板 60→65→60 kg首屏"></a>
+<table><tr><th>视口</th><th>行动</th><th>限制</th></tr>
+<tr><td>390</td>
+<td>1071.8 (+227.8)</td>
+<td>1144.8 (+300.8)</td>
+</tr>
+<tr><td>1440</td>
+<td>481.0</td>
+<td>533.2</td>
+</tr>
+<tr><td>320</td>
+<td>1360.4 (+516.4)</td>
+<td>1433.4 (+589.4)</td>
+</tr>
+<tr><td>320 大字</td>
+<td>2595.1 (+1751.1)</td>
+<td>2772.2 (+1928.2)</td>
+</tr>
+</table>
+<p><small>视口</small>　<a href="before/load/390.png">390</a> · <a href="before/load/320.png">320</a> · <a href="before/load/320-150.png">大字</a> · <a href="before/load/1440.png">桌面</a></p>
+<p><small>证据</small>　<a href="before/load/raw.json">原始组</a> · <a href="before/load/screen.txt">页面文字</a> · <a href="before/load/summary.json">冻结摘要</a> · <a href="before/load/report.md">签发原文</a> · <a href="before/load/download.md">实下原件</a> · <a href="before/load/receipt.json">回执</a></p>
+<p><small>交互</small>　<a href="before/load/large-proof.png">大字弹层</a> · <a href="before/load/area-0-body.png">身体依据</a></p>
+</section>
+<section><h2>4.23</h2><a href="after/load/390.png"><img src="after/load/390.png" loading="lazy" alt="4.23 平板 60→65→60 kg首屏"></a>
+<table><tr><th>视口</th><th>行动</th><th>限制</th></tr>
+<tr><td>390</td>
+<td>392.6</td>
+<td>465.6</td>
+</tr>
+<tr><td>1440</td>
+<td>380.8</td>
+<td>433.0</td>
+</tr>
+<tr><td>320</td>
+<td>421.7</td>
+<td>494.7</td>
+</tr>
+<tr><td>320 大字</td>
+<td>848.1 (+4.1)</td>
+<td>1025.2 (+181.2)</td>
+</tr>
+</table>
+<p><small>视口</small>　<a href="after/load/390.png">390</a> · <a href="after/load/320.png">320</a> · <a href="after/load/320-150.png">大字</a> · <a href="after/load/1440.png">桌面</a></p>
+<p><small>证据</small>　<a href="after/load/raw.json">原始组</a> · <a href="after/load/screen.txt">页面文字</a> · <a href="after/load/summary.json">冻结摘要</a> · <a href="after/load/report.md">签发原文</a> · <a href="after/load/download.md">实下原件</a> · <a href="after/load/receipt.json">回执</a></p>
+<p><small>交互</small>　<a href="after/load/large-proof.png">大字弹层</a> · <a href="after/load/area-0-body.png">身体依据</a></p>
+</section>
+</div></details>
+<details id="same_day_reversal"><summary><strong>同日早上 10 次，傍晚 7 次</strong><small>same_day_reversal</small></summary><div class=grid>
+<section><h2>4.22</h2><a href="before/same_day_reversal/390.png"><img src="before/same_day_reversal/390.png" loading="lazy" alt="4.22 同日早上 10 次，傍晚 7 次首屏"></a>
+<table><tr><th>视口</th><th>行动</th><th>限制</th></tr>
+<tr><td>390</td>
+<td>707.7</td>
+<td>780.7</td>
+</tr>
+<tr><td>1440</td>
+<td>449.1</td>
+<td>501.3</td>
+</tr>
+<tr><td>320</td>
+<td>838.2</td>
+<td>911.2 (+67.2)</td>
+</tr>
+<tr><td>320 大字</td>
+<td>1684.0 (+840.0)</td>
+<td>1861.1 (+1017.1)</td>
+</tr>
+</table>
+<p><small>视口</small>　<a href="before/same_day_reversal/390.png">390</a> · <a href="before/same_day_reversal/320.png">320</a> · <a href="before/same_day_reversal/320-150.png">大字</a> · <a href="before/same_day_reversal/1440.png">桌面</a></p>
+<p><small>证据</small>　<a href="before/same_day_reversal/raw.json">原始组</a> · <a href="before/same_day_reversal/screen.txt">页面文字</a> · <a href="before/same_day_reversal/summary.json">冻结摘要</a> · <a href="before/same_day_reversal/report.md">签发原文</a> · <a href="before/same_day_reversal/download.md">实下原件</a> · <a href="before/same_day_reversal/receipt.json">回执</a></p>
+<p><small>交互</small>　<a href="before/same_day_reversal/large-proof.png">大字弹层</a></p>
+</section>
+<section><h2>4.23</h2><a href="after/same_day_reversal/390.png"><img src="after/same_day_reversal/390.png" loading="lazy" alt="4.23 同日早上 10 次，傍晚 7 次首屏"></a>
+<table><tr><th>视口</th><th>行动</th><th>限制</th></tr>
+<tr><td>390</td>
+<td>350.6</td>
+<td>423.5</td>
+</tr>
+<tr><td>1440</td>
+<td>370.0</td>
+<td>422.2</td>
+</tr>
+<tr><td>320</td>
+<td>350.6</td>
+<td>423.5</td>
+</tr>
+<tr><td>320 大字</td>
+<td>765.8</td>
+<td>942.8 (+98.8)</td>
+</tr>
+</table>
+<p><small>视口</small>　<a href="after/same_day_reversal/390.png">390</a> · <a href="after/same_day_reversal/320.png">320</a> · <a href="after/same_day_reversal/320-150.png">大字</a> · <a href="after/same_day_reversal/1440.png">桌面</a></p>
+<p><small>证据</small>　<a href="after/same_day_reversal/raw.json">原始组</a> · <a href="after/same_day_reversal/screen.txt">页面文字</a> · <a href="after/same_day_reversal/summary.json">冻结摘要</a> · <a href="after/same_day_reversal/report.md">签发原文</a> · <a href="after/same_day_reversal/download.md">实下原件</a> · <a href="after/same_day_reversal/receipt.json">回执</a></p>
+<p><small>交互</small>　<a href="after/same_day_reversal/large-proof.png">大字弹层</a> · <a href="after/same_day_reversal/area-0-body.png">身体依据</a></p>
+</section>
+</div></details>
+<details id="W06"><summary><strong>胸背错峰，睡眠不能借用</strong><small>W06</small></summary><div class=grid>
+<section><h2>4.22</h2><a href="before/W06/390.png"><img src="before/W06/390.png" loading="lazy" alt="4.22 胸背错峰，睡眠不能借用首屏"></a>
+<table><tr><th>视口</th><th>行动</th><th>限制</th></tr>
+<tr><td>390</td>
+<td>979.5 (+135.6)</td>
+<td>1029.5 (+185.5)</td>
+</tr>
+<tr><td>1440</td>
+<td>593.9</td>
+<td>646.0</td>
+</tr>
+<tr><td>320</td>
+<td>1080.8 (+236.8)</td>
+<td>1153.7 (+309.7)</td>
+</tr>
+<tr><td>320 大字</td>
+<td>2221.9 (+1377.9)</td>
+<td>2399.0 (+1555.0)</td>
+</tr>
+</table>
+<p><small>视口</small>　<a href="before/W06/390.png">390</a> · <a href="before/W06/320.png">320</a> · <a href="before/W06/320-150.png">大字</a> · <a href="before/W06/1440.png">桌面</a></p>
+<p><small>证据</small>　<a href="before/W06/raw.json">原始组</a> · <a href="before/W06/screen.txt">页面文字</a> · <a href="before/W06/summary.json">冻结摘要</a> · <a href="before/W06/report.md">签发原文</a> · <a href="before/W06/download.md">实下原件</a> · <a href="before/W06/receipt.json">回执</a></p>
+<p><small>交互</small>　<a href="before/W06/large-proof.png">大字弹层</a> · <a href="before/W06/selected-dark.png">深色</a> · <a href="before/W06/area-0-body.png">身体依据</a> · <a href="before/W06/area-1.png">切部位</a></p>
+</section>
+<section><h2>4.23</h2><a href="after/W06/390.png"><img src="after/W06/390.png" loading="lazy" alt="4.23 胸背错峰，睡眠不能借用首屏"></a>
+<table><tr><th>视口</th><th>行动</th><th>限制</th></tr>
+<tr><td>390</td>
+<td>423.4</td>
+<td>473.4</td>
+</tr>
+<tr><td>1440</td>
+<td>422.0</td>
+<td>474.2</td>
+</tr>
+<tr><td>320</td>
+<td>452.6</td>
+<td>525.5</td>
+</tr>
+<tr><td>320 大字</td>
+<td>934.3 (+90.3)</td>
+<td>1111.4 (+267.4)</td>
+</tr>
+</table>
+<p><small>视口</small>　<a href="after/W06/390.png">390</a> · <a href="after/W06/320.png">320</a> · <a href="after/W06/320-150.png">大字</a> · <a href="after/W06/1440.png">桌面</a></p>
+<p><small>证据</small>　<a href="after/W06/raw.json">原始组</a> · <a href="after/W06/screen.txt">页面文字</a> · <a href="after/W06/summary.json">冻结摘要</a> · <a href="after/W06/report.md">签发原文</a> · <a href="after/W06/download.md">实下原件</a> · <a href="after/W06/receipt.json">回执</a></p>
+<p><small>交互</small>　<a href="after/W06/large-proof.png">大字弹层</a> · <a href="after/W06/selected-dark.png">深色</a> · <a href="after/W06/area-0-body.png">身体依据</a> · <a href="after/W06/area-1.png">切部位</a></p>
+</section>
+</div></details>
+<details id="third_target_counterexample"><summary><strong>胸背回落，肩部相反</strong><small>third_target_counterexample</small></summary><div class=grid>
+<section><h2>4.22</h2><a href="before/third_target_counterexample/390.png"><img src="before/third_target_counterexample/390.png" loading="lazy" alt="4.22 胸背回落，肩部相反首屏"></a>
+<table><tr><th>视口</th><th>行动</th><th>限制</th></tr>
+<tr><td>390</td>
+<td>929.7 (+85.7)</td>
+<td>1002.6 (+158.6)</td>
+</tr>
+<tr><td>1440</td>
+<td>529.8</td>
+<td>581.9</td>
+</tr>
+<tr><td>320</td>
+<td>1082.9 (+238.9)</td>
+<td>1155.8 (+311.8)</td>
+</tr>
+<tr><td>320 大字</td>
+<td>2107.8 (+1263.8)</td>
+<td>2284.8 (+1440.8)</td>
+</tr>
+</table>
+<p><small>视口</small>　<a href="before/third_target_counterexample/390.png">390</a> · <a href="before/third_target_counterexample/320.png">320</a> · <a href="before/third_target_counterexample/320-150.png">大字</a> · <a href="before/third_target_counterexample/1440.png">桌面</a></p>
+<p><small>证据</small>　<a href="before/third_target_counterexample/raw.json">原始组</a> · <a href="before/third_target_counterexample/screen.txt">页面文字</a> · <a href="before/third_target_counterexample/summary.json">冻结摘要</a> · <a href="before/third_target_counterexample/report.md">签发原文</a> · <a href="before/third_target_counterexample/download.md">实下原件</a> · <a href="before/third_target_counterexample/receipt.json">回执</a></p>
+<p><small>交互</small>　<a href="before/third_target_counterexample/large-proof.png">大字弹层</a> · <a href="before/third_target_counterexample/selected-dark.png">深色</a> · <a href="before/third_target_counterexample/area-1.png">切部位</a></p>
+</section>
+<section><h2>4.23</h2><a href="after/third_target_counterexample/390.png"><img src="after/third_target_counterexample/390.png" loading="lazy" alt="4.23 胸背回落，肩部相反首屏"></a>
+<table><tr><th>视口</th><th>行动</th><th>限制</th></tr>
+<tr><td>390</td>
+<td>415.5</td>
+<td>488.5</td>
+</tr>
+<tr><td>1440</td>
+<td>396.1</td>
+<td>448.3</td>
+</tr>
+<tr><td>320</td>
+<td>436.4</td>
+<td>509.3</td>
+</tr>
+<tr><td>320 大字</td>
+<td>840.1</td>
+<td>1017.2 (+173.2)</td>
+</tr>
+</table>
+<p><small>视口</small>　<a href="after/third_target_counterexample/390.png">390</a> · <a href="after/third_target_counterexample/320.png">320</a> · <a href="after/third_target_counterexample/320-150.png">大字</a> · <a href="after/third_target_counterexample/1440.png">桌面</a></p>
+<p><small>证据</small>　<a href="after/third_target_counterexample/raw.json">原始组</a> · <a href="after/third_target_counterexample/screen.txt">页面文字</a> · <a href="after/third_target_counterexample/summary.json">冻结摘要</a> · <a href="after/third_target_counterexample/report.md">签发原文</a> · <a href="after/third_target_counterexample/download.md">实下原件</a> · <a href="after/third_target_counterexample/receipt.json">回执</a></p>
+<p><small>交互</small>　<a href="after/third_target_counterexample/large-proof.png">大字弹层</a> · <a href="after/third_target_counterexample/selected-dark.png">深色</a> · <a href="after/third_target_counterexample/area-0-body.png">身体依据</a> · <a href="after/third_target_counterexample/area-1.png">切部位</a></p>
+</section>
+</div></details>
+<details id="duplicate_compound"><summary><strong>同一动作映射胸和肩，合计组数去重</strong><small>duplicate_compound</small></summary><div class=grid>
+<section><h2>4.22</h2><a href="before/duplicate_compound/390.png"><img src="before/duplicate_compound/390.png" loading="lazy" alt="4.22 同一动作映射胸和肩，合计组数去重首屏"></a>
+<table><tr><th>视口</th><th>行动</th><th>限制</th></tr>
+<tr><td>390</td>
+<td>837.9</td>
+<td>910.8 (+66.8)</td>
+</tr>
+<tr><td>1440</td>
+<td>529.8</td>
+<td>581.9</td>
+</tr>
+<tr><td>320</td>
+<td>991.1 (+147.1)</td>
+<td>1064.0 (+220.0)</td>
+</tr>
+<tr><td>320 大字</td>
+<td>1970.0 (+1126.0)</td>
+<td>2147.1 (+1303.1)</td>
+</tr>
+</table>
+<p><small>视口</small>　<a href="before/duplicate_compound/390.png">390</a> · <a href="before/duplicate_compound/320.png">320</a> · <a href="before/duplicate_compound/320-150.png">大字</a> · <a href="before/duplicate_compound/1440.png">桌面</a></p>
+<p><small>证据</small>　<a href="before/duplicate_compound/raw.json">原始组</a> · <a href="before/duplicate_compound/screen.txt">页面文字</a> · <a href="before/duplicate_compound/summary.json">冻结摘要</a> · <a href="before/duplicate_compound/report.md">签发原文</a> · <a href="before/duplicate_compound/download.md">实下原件</a> · <a href="before/duplicate_compound/receipt.json">回执</a></p>
+<p><small>交互</small>　<a href="before/duplicate_compound/large-proof.png">大字弹层</a> · <a href="before/duplicate_compound/area-1.png">切部位</a></p>
+</section>
+<section><h2>4.23</h2><a href="after/duplicate_compound/390.png"><img src="after/duplicate_compound/390.png" loading="lazy" alt="4.23 同一动作映射胸和肩，合计组数去重首屏"></a>
+<table><tr><th>视口</th><th>行动</th><th>限制</th></tr>
+<tr><td>390</td>
+<td>357.1</td>
+<td>430.1</td>
+</tr>
+<tr><td>1440</td>
+<td>396.1</td>
+<td>448.3</td>
+</tr>
+<tr><td>320</td>
+<td>378.0</td>
+<td>450.9</td>
+</tr>
+<tr><td>320 大字</td>
+<td>766.7</td>
+<td>943.8 (+99.8)</td>
+</tr>
+</table>
+<p><small>视口</small>　<a href="after/duplicate_compound/390.png">390</a> · <a href="after/duplicate_compound/320.png">320</a> · <a href="after/duplicate_compound/320-150.png">大字</a> · <a href="after/duplicate_compound/1440.png">桌面</a></p>
+<p><small>证据</small>　<a href="after/duplicate_compound/raw.json">原始组</a> · <a href="after/duplicate_compound/screen.txt">页面文字</a> · <a href="after/duplicate_compound/summary.json">冻结摘要</a> · <a href="after/duplicate_compound/report.md">签发原文</a> · <a href="after/duplicate_compound/download.md">实下原件</a> · <a href="after/duplicate_compound/receipt.json">回执</a></p>
+<p><small>交互</small>　<a href="after/duplicate_compound/large-proof.png">大字弹层</a> · <a href="after/duplicate_compound/area-0-body.png">身体依据</a> · <a href="after/duplicate_compound/area-1.png">切部位</a></p>
+</section>
+</div></details>
+<details id="pull_week"><summary><strong>下拉两组相反，周报</strong><small>pull_week</small></summary><div class=grid>
+<section><h2>4.22</h2><a href="before/pull_week/390.png"><img src="before/pull_week/390.png" loading="lazy" alt="4.22 下拉两组相反，周报首屏"></a>
+<table><tr><th>视口</th><th>行动</th><th>限制</th></tr>
+<tr><td>390</td>
+<td>824.7</td>
+<td>874.7 (+30.7)</td>
+</tr>
+<tr><td>1440</td>
+<td>471.8</td>
+<td>524.0</td>
+</tr>
+<tr><td>320</td>
+<td>943.5 (+99.5)</td>
+<td>1016.5 (+172.5)</td>
+</tr>
+<tr><td>320 大字</td>
+<td>1952.7 (+1108.7)</td>
+<td>2129.8 (+1285.8)</td>
+</tr>
+</table>
+<p><small>视口</small>　<a href="before/pull_week/390.png">390</a> · <a href="before/pull_week/320.png">320</a> · <a href="before/pull_week/320-150.png">大字</a> · <a href="before/pull_week/1440.png">桌面</a></p>
+<p><small>证据</small>　<a href="before/pull_week/raw.json">原始组</a> · <a href="before/pull_week/screen.txt">页面文字</a> · <a href="before/pull_week/summary.json">冻结摘要</a> · <a href="before/pull_week/report.md">签发原文</a> · <a href="before/pull_week/download.md">实下原件</a> · <a href="before/pull_week/receipt.json">回执</a></p>
+<p><small>交互</small>　<a href="before/pull_week/large-proof.png">大字弹层</a></p>
+</section>
+<section><h2>4.23</h2><a href="after/pull_week/390.png"><img src="after/pull_week/390.png" loading="lazy" alt="4.23 下拉两组相反，周报首屏"></a>
+<table><tr><th>视口</th><th>行动</th><th>限制</th></tr>
+<tr><td>390</td>
+<td>392.6</td>
+<td>442.5</td>
+</tr>
+<tr><td>1440</td>
+<td>380.8</td>
+<td>433.0</td>
+</tr>
+<tr><td>320</td>
+<td>413.4</td>
+<td>486.4</td>
+</tr>
+<tr><td>320 大字</td>
+<td>838.5</td>
+<td>1015.5 (+171.6)</td>
+</tr>
+</table>
+<p><small>视口</small>　<a href="after/pull_week/390.png">390</a> · <a href="after/pull_week/320.png">320</a> · <a href="after/pull_week/320-150.png">大字</a> · <a href="after/pull_week/1440.png">桌面</a></p>
+<p><small>证据</small>　<a href="after/pull_week/raw.json">原始组</a> · <a href="after/pull_week/screen.txt">页面文字</a> · <a href="after/pull_week/summary.json">冻结摘要</a> · <a href="after/pull_week/report.md">签发原文</a> · <a href="after/pull_week/download.md">实下原件</a> · <a href="after/pull_week/receipt.json">回执</a></p>
+<p><small>交互</small>　<a href="after/pull_week/large-proof.png">大字弹层</a> · <a href="after/pull_week/area-0-body.png">身体依据</a></p>
+</section>
+</div></details>
+<details id="pull_month"><summary><strong>下拉两组相反，月报</strong><small>pull_month</small></summary><div class=grid>
+<section><h2>4.22</h2><a href="before/pull_month/390.png"><img src="before/pull_month/390.png" loading="lazy" alt="4.22 下拉两组相反，月报首屏"></a>
+<table><tr><th>视口</th><th>行动</th><th>限制</th></tr>
+<tr><td>390</td>
+<td>954.7 (+110.7)</td>
+<td>1027.7 (+183.7)</td>
+</tr>
+<tr><td>1440</td>
+<td>449.1</td>
+<td>501.3</td>
+</tr>
+<tr><td>320</td>
+<td>1006.6 (+162.6)</td>
+<td>1079.6 (+235.6)</td>
+</tr>
+<tr><td>320 大字</td>
+<td>2147.5 (+1303.5)</td>
+<td>2324.6 (+1480.6)</td>
+</tr>
+</table>
+<p><small>视口</small>　<a href="before/pull_month/390.png">390</a> · <a href="before/pull_month/320.png">320</a> · <a href="before/pull_month/320-150.png">大字</a> · <a href="before/pull_month/1440.png">桌面</a></p>
+<p><small>证据</small>　<a href="before/pull_month/raw.json">原始组</a> · <a href="before/pull_month/screen.txt">页面文字</a> · <a href="before/pull_month/summary.json">冻结摘要</a> · <a href="before/pull_month/report.md">签发原文</a> · <a href="before/pull_month/download.md">实下原件</a> · <a href="before/pull_month/receipt.json">回执</a></p>
+<p><small>交互</small>　<a href="before/pull_month/large-proof.png">大字弹层</a></p>
+</section>
+<section><h2>4.23</h2><a href="after/pull_month/390.png"><img src="after/pull_month/390.png" loading="lazy" alt="4.23 下拉两组相反，月报首屏"></a>
+<table><tr><th>视口</th><th>行动</th><th>限制</th></tr>
+<tr><td>390</td>
+<td>421.7</td>
+<td>494.7</td>
+</tr>
+<tr><td>1440</td>
+<td>380.8</td>
+<td>433.0</td>
+</tr>
+<tr><td>320</td>
+<td>450.9</td>
+<td>523.9</td>
+</tr>
+<tr><td>320 大字</td>
+<td>969.7 (+125.7)</td>
+<td>1146.8 (+302.8)</td>
+</tr>
+</table>
+<p><small>视口</small>　<a href="after/pull_month/390.png">390</a> · <a href="after/pull_month/320.png">320</a> · <a href="after/pull_month/320-150.png">大字</a> · <a href="after/pull_month/1440.png">桌面</a></p>
+<p><small>证据</small>　<a href="after/pull_month/raw.json">原始组</a> · <a href="after/pull_month/screen.txt">页面文字</a> · <a href="after/pull_month/summary.json">冻结摘要</a> · <a href="after/pull_month/report.md">签发原文</a> · <a href="after/pull_month/download.md">实下原件</a> · <a href="after/pull_month/receipt.json">回执</a></p>
+<p><small>交互</small>　<a href="after/pull_month/large-proof.png">大字弹层</a> · <a href="after/pull_month/area-0-body.png">身体依据</a></p>
+</section>
+</div></details>
+<details id="squat"><summary><strong>未选部位的杠铃后蹲</strong><small>squat</small></summary><div class=grid>
+<section><h2>4.22</h2><a href="before/squat/390.png"><img src="before/squat/390.png" loading="lazy" alt="4.22 未选部位的杠铃后蹲首屏"></a>
+<table><tr><th>视口</th><th>行动</th><th>限制</th></tr>
+<tr><td>390</td>
+<td>552.1</td>
+<td>602.0</td>
+</tr>
+<tr><td>1440</td>
+<td>423.2</td>
+<td>475.4</td>
+</tr>
+<tr><td>320</td>
+<td>598.8</td>
+<td>671.8</td>
+</tr>
+<tr><td>320 大字</td>
+<td>1202.7 (+358.7)</td>
+<td>1379.7 (+535.7)</td>
+</tr>
+</table>
+<p><small>视口</small>　<a href="before/squat/390.png">390</a> · <a href="before/squat/320.png">320</a> · <a href="before/squat/320-150.png">大字</a> · <a href="before/squat/1440.png">桌面</a></p>
+<p><small>证据</small>　<a href="before/squat/raw.json">原始组</a> · <a href="before/squat/screen.txt">页面文字</a> · <a href="before/squat/summary.json">冻结摘要</a> · <a href="before/squat/report.md">签发原文</a> · <a href="before/squat/download.md">实下原件</a> · <a href="before/squat/receipt.json">回执</a></p>
+<p><small>交互</small>　<a href="before/squat/large-proof.png">大字弹层</a></p>
+</section>
+<section><h2>4.23</h2><a href="after/squat/390.png"><img src="after/squat/390.png" loading="lazy" alt="4.23 未选部位的杠铃后蹲首屏"></a>
+<table><tr><th>视口</th><th>行动</th><th>限制</th></tr>
+<tr><td>390</td>
+<td>305.1</td>
+<td>355.1</td>
+</tr>
+<tr><td>1440</td>
+<td>344.1</td>
+<td>396.3</td>
+</tr>
+<tr><td>320</td>
+<td>348.7</td>
+<td>421.7</td>
+</tr>
+<tr><td>320 大字</td>
+<td>653.9</td>
+<td>831.0</td>
+</tr>
+</table>
+<p><small>视口</small>　<a href="after/squat/390.png">390</a> · <a href="after/squat/320.png">320</a> · <a href="after/squat/320-150.png">大字</a> · <a href="after/squat/1440.png">桌面</a></p>
+<p><small>证据</small>　<a href="after/squat/raw.json">原始组</a> · <a href="after/squat/screen.txt">页面文字</a> · <a href="after/squat/summary.json">冻结摘要</a> · <a href="after/squat/report.md">签发原文</a> · <a href="after/squat/download.md">实下原件</a> · <a href="after/squat/receipt.json">回执</a></p>
+<p><small>交互</small>　<a href="after/squat/large-proof.png">大字弹层</a> · <a href="after/squat/area-0-body.png">身体依据</a></p>
+</section>
+</div></details>
+<h2>原文字分支</h2>
+<details id="W08"><summary><strong>仅历史训练</strong><small>W08</small></summary><div class=grid>
+<section><h2>4.22</h2><a href="before/W08/390.png"><img src="before/W08/390.png" loading="lazy" alt="4.22 仅历史训练首屏"></a>
+<p><small>视口</small>　<a href="before/W08/390.png">390</a> · <a href="before/W08/320.png">320</a> · <a href="before/W08/320-150.png">大字</a> · <a href="before/W08/1440.png">桌面</a></p>
+<p><small>证据</small>　<a href="before/W08/raw.json">原始组</a> · <a href="before/W08/screen.txt">页面文字</a> · <a href="before/W08/summary.json">冻结摘要</a> · <a href="before/W08/report.md">签发原文</a> · <a href="before/W08/download.md">实下原件</a> · <a href="before/W08/receipt.json">回执</a></p>
+</section>
+<section><h2>4.23</h2><a href="after/W08/390.png"><img src="after/W08/390.png" loading="lazy" alt="4.23 仅历史训练首屏"></a>
+<p><small>视口</small>　<a href="after/W08/390.png">390</a> · <a href="after/W08/320.png">320</a> · <a href="after/W08/320-150.png">大字</a> · <a href="after/W08/1440.png">桌面</a></p>
+<p><small>证据</small>　<a href="after/W08/raw.json">原始组</a> · <a href="after/W08/screen.txt">页面文字</a> · <a href="after/W08/summary.json">冻结摘要</a> · <a href="after/W08/report.md">签发原文</a> · <a href="after/W08/download.md">实下原件</a> · <a href="after/W08/receipt.json">回执</a></p>
+</section>
+</div></details>
+<details id="W09"><summary><strong>空库</strong><small>W09</small></summary><div class=grid>
+<section><h2>4.22</h2><a href="before/W09/390.png"><img src="before/W09/390.png" loading="lazy" alt="4.22 空库首屏"></a>
+<p><small>视口</small>　<a href="before/W09/390.png">390</a> · <a href="before/W09/320.png">320</a> · <a href="before/W09/320-150.png">大字</a> · <a href="before/W09/1440.png">桌面</a></p>
+<p><small>证据</small>　<a href="before/W09/raw.json">原始组</a> · <a href="before/W09/screen.txt">页面文字</a> · <a href="before/W09/summary.json">冻结摘要</a> · <a href="before/W09/report.md">签发原文</a> · <a href="before/W09/download.md">实下原件</a> · <a href="before/W09/receipt.json">回执</a></p>
+</section>
+<section><h2>4.23</h2><a href="after/W09/390.png"><img src="after/W09/390.png" loading="lazy" alt="4.23 空库首屏"></a>
+<p><small>视口</small>　<a href="after/W09/390.png">390</a> · <a href="after/W09/320.png">320</a> · <a href="after/W09/320-150.png">大字</a> · <a href="after/W09/1440.png">桌面</a></p>
+<p><small>证据</small>　<a href="after/W09/raw.json">原始组</a> · <a href="after/W09/screen.txt">页面文字</a> · <a href="after/W09/summary.json">冻结摘要</a> · <a href="after/W09/report.md">签发原文</a> · <a href="after/W09/download.md">实下原件</a> · <a href="after/W09/receipt.json">回执</a></p>
+</section>
+</div></details>
+<details id="body"><summary><strong>仅身体记录</strong><small>body</small></summary><div class=grid>
+<section><h2>4.22</h2><a href="before/body/390.png"><img src="before/body/390.png" loading="lazy" alt="4.22 仅身体记录首屏"></a>
+<p><small>视口</small>　<a href="before/body/390.png">390</a> · <a href="before/body/320.png">320</a> · <a href="before/body/320-150.png">大字</a> · <a href="before/body/1440.png">桌面</a></p>
+<p><small>证据</small>　<a href="before/body/raw.json">原始组</a> · <a href="before/body/screen.txt">页面文字</a> · <a href="before/body/summary.json">冻结摘要</a> · <a href="before/body/report.md">签发原文</a> · <a href="before/body/download.md">实下原件</a> · <a href="before/body/receipt.json">回执</a></p>
+</section>
+<section><h2>4.23</h2><a href="after/body/390.png"><img src="after/body/390.png" loading="lazy" alt="4.23 仅身体记录首屏"></a>
+<p><small>视口</small>　<a href="after/body/390.png">390</a> · <a href="after/body/320.png">320</a> · <a href="after/body/320-150.png">大字</a> · <a href="after/body/1440.png">桌面</a></p>
+<p><small>证据</small>　<a href="after/body/raw.json">原始组</a> · <a href="after/body/screen.txt">页面文字</a> · <a href="after/body/summary.json">冻结摘要</a> · <a href="after/body/report.md">签发原文</a> · <a href="after/body/download.md">实下原件</a> · <a href="after/body/receipt.json">回执</a></p>
+</section>
+</div></details>
+<details id="zero_reps"><summary><strong>实际 0 次，中止组</strong><small>zero_reps</small></summary><div class=grid>
+<section><h2>4.22</h2><a href="before/zero_reps/390.png"><img src="before/zero_reps/390.png" loading="lazy" alt="4.22 实际 0 次，中止组首屏"></a>
+<p><small>视口</small>　<a href="before/zero_reps/390.png">390</a> · <a href="before/zero_reps/320.png">320</a> · <a href="before/zero_reps/320-150.png">大字</a> · <a href="before/zero_reps/1440.png">桌面</a></p>
+<p><small>证据</small>　<a href="before/zero_reps/raw.json">原始组</a> · <a href="before/zero_reps/screen.txt">页面文字</a> · <a href="before/zero_reps/summary.json">冻结摘要</a> · <a href="before/zero_reps/report.md">签发原文</a> · <a href="before/zero_reps/download.md">实下原件</a> · <a href="before/zero_reps/receipt.json">回执</a></p>
+</section>
+<section><h2>4.23</h2><a href="after/zero_reps/390.png"><img src="after/zero_reps/390.png" loading="lazy" alt="4.23 实际 0 次，中止组首屏"></a>
+<p><small>视口</small>　<a href="after/zero_reps/390.png">390</a> · <a href="after/zero_reps/320.png">320</a> · <a href="after/zero_reps/320-150.png">大字</a> · <a href="after/zero_reps/1440.png">桌面</a></p>
+<p><small>证据</small>　<a href="after/zero_reps/raw.json">原始组</a> · <a href="after/zero_reps/screen.txt">页面文字</a> · <a href="after/zero_reps/summary.json">冻结摘要</a> · <a href="after/zero_reps/report.md">签发原文</a> · <a href="after/zero_reps/download.md">实下原件</a> · <a href="after/zero_reps/receipt.json">回执</a></p>
+</section>
+</div></details>
+<h2 id="bodies">额外身体证据 · 390 宽</h2>
+<p>原补测仅签发的五项另行重签并实际点击。另测两类心率变异性共存、睡眠缺口和心率共同出现。下方每项含六个原组，均核对键盘焦点、修订、下载及账本。</p>
+<p><a href="bodies/expected.md">预置条件</a> · <a href="bodies/inspect_cases.py">驱动</a> · <a href="bodies/initial.log">首次核验器错误</a></p>
+<h3>两次回落中只有一次睡眠对照，心率仍能核对</h3><p>
+<a href="bodies/partial_sleep/first.png">全月</a>　
+<a href="bodies/partial_sleep/day.png">点选</a>　
+<a href="bodies/partial_sleep/day.txt">点选文字</a>　
+<a href="bodies/partial_sleep/selected-popup.png">依据</a>　
+<a href="bodies/partial_sleep/originals.json">原组修订</a>　
+<a href="bodies/partial_sleep/samples.json">身体记录</a>　
+<a href="bodies/partial_sleep/raw.json">训练原组</a>　
+<a href="bodies/partial_sleep/return.png">返回</a>　
+<a href="bodies/partial_sleep/download.md">实下原件</a>　
+<a href="bodies/partial_sleep/report.md">签发</a>　
+<a href="bodies/partial_sleep/receipt.json">回执</a>　
+</p>
+<h3>心率两端缺失</h3><p>
+<a href="bodies/signals_missing/first.png">全月</a>　
+<a href="bodies/signals_missing/day.png">点选</a>　
+<a href="bodies/signals_missing/day.txt">点选文字</a>　
+<a href="bodies/signals_missing/selected-popup.png">依据</a>　
+<a href="bodies/signals_missing/originals.json">原组修订</a>　
+<a href="bodies/signals_missing/samples.json">身体记录</a>　
+<a href="bodies/signals_missing/raw.json">训练原组</a>　
+<a href="bodies/signals_missing/return.png">返回</a>　
+<a href="bodies/signals_missing/download.md">实下原件</a>　
+<a href="bodies/signals_missing/report.md">签发</a>　
+<a href="bodies/signals_missing/receipt.json">回执</a>　
+</p>
+<h3>心率晚到，训练前不可用</h3><p>
+<a href="bodies/signals_late/first.png">全月</a>　
+<a href="bodies/signals_late/day.png">点选</a>　
+<a href="bodies/signals_late/day.txt">点选文字</a>　
+<a href="bodies/signals_late/selected-popup.png">依据</a>　
+<a href="bodies/signals_late/originals.json">原组修订</a>　
+<a href="bodies/signals_late/samples.json">身体记录</a>　
+<a href="bodies/signals_late/raw.json">训练原组</a>　
+<a href="bodies/signals_late/return.png">返回</a>　
+<a href="bodies/signals_late/download.md">实下原件</a>　
+<a href="bodies/signals_late/report.md">签发</a>　
+<a href="bodies/signals_late/receipt.json">回执</a>　
+</p>
+<h3>心率换来源，保留单点</h3><p>
+<a href="bodies/signals_changed/first.png">全月</a>　
+<a href="bodies/signals_changed/day.png">点选</a>　
+<a href="bodies/signals_changed/day.txt">点选文字</a>　
+<a href="bodies/signals_changed/selected-popup.png">依据</a>　
+<a href="bodies/signals_changed/originals.json">原组修订</a>　
+<a href="bodies/signals_changed/samples.json">身体记录</a>　
+<a href="bodies/signals_changed/raw.json">训练原组</a>　
+<a href="bodies/signals_changed/return.png">返回</a>　
+<a href="bodies/signals_changed/download.md">实下原件</a>　
+<a href="bodies/signals_changed/report.md">签发</a>　
+<a href="bodies/signals_changed/receipt.json">回执</a>　
+</p>
+<h3>心率协议未确认</h3><p>
+<a href="bodies/signals_no_protocol/first.png">全月</a>　
+<a href="bodies/signals_no_protocol/day.png">点选</a>　
+<a href="bodies/signals_no_protocol/day.txt">点选文字</a>　
+<a href="bodies/signals_no_protocol/selected-popup.png">依据</a>　
+<a href="bodies/signals_no_protocol/originals.json">原组修订</a>　
+<a href="bodies/signals_no_protocol/samples.json">身体记录</a>　
+<a href="bodies/signals_no_protocol/raw.json">训练原组</a>　
+<a href="bodies/signals_no_protocol/return.png">返回</a>　
+<a href="bodies/signals_no_protocol/download.md">实下原件</a>　
+<a href="bodies/signals_no_protocol/report.md">签发</a>　
+<a href="bodies/signals_no_protocol/receipt.json">回执</a>　
+</p>
+<h3>70 bpm 发生在表现提高时</h3><p>
+<a href="bodies/rhr_M09/first.png">全月</a>　
+<a href="bodies/rhr_M09/day.png">点选</a>　
+<a href="bodies/rhr_M09/day.txt">点选文字</a>　
+<a href="bodies/rhr_M09/selected-popup.png">依据</a>　
+<a href="bodies/rhr_M09/originals.json">原组修订</a>　
+<a href="bodies/rhr_M09/samples.json">身体记录</a>　
+<a href="bodies/rhr_M09/raw.json">训练原组</a>　
+<a href="bodies/rhr_M09/return.png">返回</a>　
+<a href="bodies/rhr_M09/download.md">实下原件</a>　
+<a href="bodies/rhr_M09/report.md">签发</a>　
+<a href="bodies/rhr_M09/receipt.json">回执</a>　
+</p>
+<h3>两类心率变异性分源，月报日期弹层只展示 SDNN</h3><p>
+<a href="bodies/hrv_pair/first.png">全月</a>　
+<a href="bodies/hrv_pair/day.png">点选</a>　
+<a href="bodies/hrv_pair/day.txt">点选文字</a>　
+<a href="bodies/hrv_pair/selected-popup.png">依据</a>　
+<a href="bodies/hrv_pair/originals.json">原组修订</a>　
+<a href="bodies/hrv_pair/samples.json">身体记录</a>　
+<a href="bodies/hrv_pair/raw.json">训练原组</a>　
+<a href="bodies/hrv_pair/return.png">返回</a>　
+<a href="bodies/hrv_pair/download.md">实下原件</a>　
+<a href="bodies/hrv_pair/report.md">签发</a>　
+<a href="bodies/hrv_pair/receipt.json">回执</a>　
+</p>
+<h2 id="large">918 行月报的展开与重开</h2>
+<p>本月共 312 场、966 组，其中胸部图的三项动作各 306 组。打开逐组数据表才创建 918 行。收起再打开，仍为 918 行。键盘焦点和原始下载均保留。</p>
+<p><a href="scale/current/first.png">首屏</a> · <a href="scale/current/opened.png">展开</a> · <a href="scale/current/bottom.png">末行</a> · <a href="scale/current/rows.json">逐行核对</a> · <a href="scale/current/receipt.json">回执</a> · <a href="scale/current/download.md">下载原件</a></p>
+<p>模拟浏览器无法解压时，大图不可用。<a href="scale/fallback/fallback.png">提示</a> · <a href="scale/fallback/signed.png">阅读签发原文</a> · <a href="scale/fallback/receipt.json">下载回执</a> · <a href="scale/README.md">重放与边界</a></p>
+</body></html>

@@ -1,0 +1,69 @@
+partial_sleep Traceback (most recent call last):
+  File "/home/local-runner/apple/artifacts/decision_423/layout/bodies/inspect_cases.py", line 172, in <module>
+    run(browser,k)
+  File "/home/local-runner/apple/artifacts/decision_423/layout/bodies/inspect_cases.py", line 125, in run
+    sets={a['set_uuid']:a for a in raw if a['ended_at'][:10] in ('2026-11-21','2026-11-25')}
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/local-runner/apple/artifacts/decision_423/layout/bodies/inspect_cases.py", line 125, in <dictcomp>
+    sets={a['set_uuid']:a for a in raw if a['ended_at'][:10] in ('2026-11-21','2026-11-25')}
+                                          ~~~~~~~~~~~~~^^^^^
+TypeError: 'NoneType' object is not subscriptable
+
+hrv_pair Traceback (most recent call last):
+  File "/home/local-runner/apple/artifacts/decision_423/layout/bodies/inspect_cases.py", line 172, in <module>
+    run(browser,k)
+  File "/home/local-runner/apple/artifacts/decision_423/layout/bodies/inspect_cases.py", line 125, in run
+    sets={a['set_uuid']:a for a in raw if a['ended_at'][:10] in ('2026-11-21','2026-11-25')}
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/local-runner/apple/artifacts/decision_423/layout/bodies/inspect_cases.py", line 125, in <dictcomp>
+    sets={a['set_uuid']:a for a in raw if a['ended_at'][:10] in ('2026-11-21','2026-11-25')}
+                                          ~~~~~~~~~~~~~^^^^^
+TypeError: 'NoneType' object is not subscriptable
+
+signals_missing Traceback (most recent call last):
+  File "/home/local-runner/apple/artifacts/decision_423/layout/bodies/inspect_cases.py", line 172, in <module>
+    run(browser,k)
+  File "/home/local-runner/apple/artifacts/decision_423/layout/bodies/inspect_cases.py", line 125, in run
+    sets={a['set_uuid']:a for a in raw if a['ended_at'][:10] in ('2026-11-21','2026-11-25')}
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/local-runner/apple/artifacts/decision_423/layout/bodies/inspect_cases.py", line 125, in <dictcomp>
+    sets={a['set_uuid']:a for a in raw if a['ended_at'][:10] in ('2026-11-21','2026-11-25')}
+                                          ~~~~~~~~~~~~~^^^^^
+TypeError: 'NoneType' object is not subscriptable
+
+signals_changed Traceback (most recent call last):
+  File "/home/local-runner/apple/artifacts/decision_423/layout/bodies/inspect_cases.py", line 172, in <module>
+    run(browser,k)
+  File "/home/local-runner/apple/artifacts/decision_423/layout/bodies/inspect_cases.py", line 125, in run
+    sets={a['set_uuid']:a for a in raw if a['ended_at'][:10] in ('2026-11-21','2026-11-25')}
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/local-runner/apple/artifacts/decision_423/layout/bodies/inspect_cases.py", line 125, in <dictcomp>
+    sets={a['set_uuid']:a for a in raw if a['ended_at'][:10] in ('2026-11-21','2026-11-25')}
+                                          ~~~~~~~~~~~~~^^^^^
+TypeError: 'NoneType' object is not subscriptable
+
+signals_late Traceback (most recent call last):
+  File "/home/local-runner/apple/artifacts/decision_423/layout/bodies/inspect_cases.py", line 172, in <module>
+    try:
+        ^
+  File "/home/local-runner/apple/artifacts/decision_423/layout/bodies/inspect_cases.py", line 125, in run
+    raw=[a for a in raw if a["completion_state"]=="completed"]
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/local-runner/apple/artifacts/decision_423/layout/bodies/inspect_cases.py", line 125, in <dictcomp>
+    raw=[a for a in raw if a["completion_state"]=="completed"]
+                                          ^^^^^^^^^^^^^^^^^^
+TypeError: 'NoneType' object is not subscriptable
+
+signals_no_protocol Traceback (most recent call last):
+  File "/home/local-runner/apple/artifacts/decision_423/layout/bodies/inspect_cases.py", line 172, in <module>
+    try:
+        ^
+  File "/home/local-runner/apple/artifacts/decision_423/layout/bodies/inspect_cases.py", line 125, in run
+    raw=[a for a in raw if a["completion_state"]=="completed"]
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/local-runner/apple/artifacts/decision_423/layout/bodies/inspect_cases.py", line 125, in <dictcomp>
+    raw=[a for a in raw if a["completion_state"]=="completed"]
+                                          ^^^^^^^^^^^^^^^^^^
+TypeError: 'NoneType' object is not subscriptable
+
+rhr_M09 ok
