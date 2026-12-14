@@ -2,7 +2,7 @@
 
 from collections import Counter
 
-from healthzip.science.contracts import finite
+from healthzip.science.contracts import canonical_hash, finite
 
 from .semantics import numeric
 
@@ -65,6 +65,32 @@ def same_plan(left, right):
     return _normalized(left) == _normalized(right)
 
 
+def _plan_checks(target, proposed, source, source_instance, instance, historical_plan):
+    """Keep the ordinary earned step direct, flag changes to the agreed task."""
+    reasons = []
+    actual, planned = finite(source["load_value"]), finite(target.get("load_value"))
+    lo, hi = finite(target.get("reps_min")), finite(target.get("reps_max"))
+    reps = finite(source.get("reps"))
+    if planned is not None and planned != actual:
+        reasons.append("今天已换负荷")
+    if reps is not None and ((lo is not None and reps < lo) or (hi is not None and reps > hi)):
+        reasons.append("上次实绩在本次范围外")
+    if proposed["load_value"] == actual and (lo != proposed["reps_min"] or hi != proposed["reps_max"]):
+        reasons.append("次数要求改为固定值")
+    if source_instance is not None and source_instance != instance["position"]:
+        reasons.append("动作顺序有变")
+    for key, name in (("rir", "计划余力"), ("rest_seconds", "计划休息")):
+        if (historical_plan.get(key) is not None and historical_plan[key] != target.get(key)
+                or target.get(key) != proposed.get(key)):
+            reasons.append(name + "有变")
+    rest = target.get("rest_seconds")
+    agreement = (instance["condition"].get("reference_protocol") or {}).get("rest_protocol")
+    if (rest is not None and isinstance(agreement, str) and agreement.endswith("s")
+            and agreement[:-1].isdigit() and rest != int(agreement[:-1])):
+        reasons.append("计划休息与约定不一致")
+    return reasons
+
+
 def bind_confirmations(groups, instance, session, history, check):
     """Freeze an independent decision for each evaluated source → target pair."""
     source_slots = history.get("work_positions")
@@ -83,6 +109,7 @@ def bind_confirmations(groups, instance, session, history, check):
         }
         ambiguous = len(matching) != 1
         source_instance = next(iter(matching.values()), None)
+    prior_plans = {r["set_uuid"]: r.get("planned") or {} for r in history["records"]}
     target_slots = work_positions(instance["sets"])
     condition = instance["condition"]
     same_instances = [
@@ -113,6 +140,8 @@ def bind_confirmations(groups, instance, session, history, check):
                 or source.get("condition", {}).get("reference_protocol")
                 != condition.get("reference_protocol")
                 or source["load_basis"] != condition.get("load_basis")
+                or source["load_unit"] != option["load_unit"]
+                or condition.get("measurement_mode") != "repetitions"
                 or target.get("load_basis", source["load_basis"]) != source["load_basis"]
                 or target.get("set_type", "work") != "work"
                 or (
@@ -135,12 +164,19 @@ def bind_confirmations(groups, instance, session, history, check):
                     binding["status"] = "conditions_unconfirmed"
                     continue
                 upper, reps = finite(target.get("reps_max")), finite(source.get("reps"))
+                proposed = option_plan(target, option, condition)
+                reasons = _plan_checks(target, proposed, source, source_instance, instance,
+                                       prior_plans.get(source["set_uuid"], {}))
                 binding.update(
+                    plan_scope=canonical_hash(["plan-check-1", group["original_target"], proposed, condition,
+                                               source["revision"], source_position, position, reasons]),
+                    checks=reasons, proposed=proposed,
+                    reps_change=option["reps"] - reps if reps is not None else None,
                     reached_upper=planned == actual
                     and upper is not None
                     and reps is not None
                     and reps >= upper,
-                    status="check_plan" if planned is not None and planned != actual else "direct",
+                    status="check_plan" if reasons else "direct",
                     from_history=option["load"] - actual,
                     from_plan=option["load"] - planned if planned is not None else None,
                 )

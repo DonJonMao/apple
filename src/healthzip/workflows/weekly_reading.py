@@ -716,6 +716,7 @@ def _action_reading(relevant, changed, focus, actions, plan_date, refs):
     for reason, group in separate.items():
         add(group, "另核对" + reason)
     # A stable first set does not close a second set's earlier decline.
+    pending_falls = defaultdict(list)
     for plan in actions:
         sid = plan["series_id"]
         old = plan.get("prior_observation") or {}
@@ -725,9 +726,14 @@ def _action_reading(relevant, changed, focus, actions, plan_date, refs):
                 or previous is None or before <= previous or not plan.get("set_position")
                 or plan.get("plan_status") not in {"selected", "not_selected"}):
             continue
-        line = f"有安排时，轮到{plan['exercise']}第 {plan['set_position']} 组再看是否回升。"
-        refs["action"].append(sid)
-        refs["claims"].append({"role": "action", "text": line, "series_ids": [sid]})
+        if not plan.get("stopped_refs"):
+            pending_falls[plan["set_position"]].append(plan)
+    for position, group in pending_falls.items():
+        names = "、".join(p["exercise"] for p in group)
+        line = f"有安排时，轮到{names}第 {position} 组再看是否回升。"
+        ids = [p["series_id"] for p in group]
+        refs["action"].extend(ids)
+        refs["claims"].append({"role": "action", "text": line, "series_ids": ids})
         sentences.append(line)
     return "".join(sentences), update
 

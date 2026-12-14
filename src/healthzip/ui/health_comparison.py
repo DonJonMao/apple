@@ -72,9 +72,9 @@ def _chart(stream, title, unit, scale, key):
 
     figure = go.Figure()
     raw_count, displayed_count = 0, 0
-    for period, field, name, color in (("previous", "daily_points", "前期", "#94A7D6"),
-            ("current", "daily_points", "本期", "#38BFA3"),
-            ("current", "partial_daily_points", "本期未完整日期", "#D6B376")):
+    for period, field, name, color in (("previous", "daily_points", "前期", "#567ecd"),
+            ("current", "daily_points", "本期", "#128779"),
+            ("current", "partial_daily_points", "本期未完整日期", "#b66c13")):
         points = stream.get(period, {}).get(field, [])
         points = [point for point in points if point.get("value") is not None]
         if not points:
@@ -89,7 +89,8 @@ def _chart(stream, title, unit, scale, key):
         # Markers preserve real observations and never bridge a missing date.
         figure.add_trace(go.Scatter(x=[p["date"] for p in points],
             y=[p["value"] / scale for p in points], mode="markers", name=name,
-            marker={"color": color, "size": 8},
+            marker={"color": color, "size": 9, "symbol": "diamond" if field == "partial_daily_points" else
+                    "square" if period == "previous" else "circle"},
             customdata=[[p.get("n", p.get("raw_record_count", len(p.get("source_ids", [])))),
                          sampling_description(p)]
                         for p in points],
@@ -99,7 +100,7 @@ def _chart(stream, title, unit, scale, key):
         return
     current = stream.get("current", {}).get("window", {})
     if current.get("start") and current.get("end"):
-        figure.add_vrect(x0=current["start"], x1=current["end"], fillcolor="#38BFA3",
+        figure.add_vrect(x0=current["start"], x1=current["end"], fillcolor="#128779",
                          opacity=0.06, line_width=0, layer="below")
     figure.update_layout(height=260, margin={"t": 12, "b": 32, "l": 12, "r": 12},
         paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
@@ -107,7 +108,7 @@ def _chart(stream, title, unit, scale, key):
         legend={"orientation": "h", "y": -0.22},
         xaxis={"type": "date", "tickformat": "%m/%d", "showgrid": False},
         yaxis={"title": unit, "gridcolor": "#2B3543", "zeroline": False})
-    st.plotly_chart(figure, use_container_width=True, key=key,
+    st.plotly_chart(figure, theme=None, use_container_width=True, key=key,
                     config={"displayModeBar": False, "scrollZoom": False})
     if displayed_count < raw_count:
         st.caption(f"图表显示 {displayed_count}/{raw_count} 个真实日值，保留首末与局部高低点；统计仍使用全部日值。")

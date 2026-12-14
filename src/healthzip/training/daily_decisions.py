@@ -5,7 +5,10 @@ reviewed-rule gates are shared with STR-25/26; these business results have their
 own identity and do not claim to be those unchanged scientific metrics.
 """
 
-from healthzip.science.applicability import candidate_applicability
+from zoneinfo import ZoneInfo
+
+from healthzip.science.applicability import RESTRICTED_STOPS, candidate_applicability
+from healthzip.science.contracts import instant
 from healthzip.science.semantics import flatten_record
 from healthzip.science.strength import _completed, progression_candidate
 
@@ -20,7 +23,7 @@ from .state_scope import (
 __all__ = ["latest_symptom_reports", "session_applicability", "session_state_observations", "decisions", "option",
            "session_review_observations", "session_review_conflicted_targets", "observation"]
 
-VERSION = "daily-set-options-1.3.0"
+VERSION = "daily-set-options-1.4.0"
 STRATEGIES = ("double_progression", "heavier_lower_reps", "repetition_progression")
 
 
@@ -35,6 +38,41 @@ def session_review_conflicted_targets(rows, session_id):
     return {row["set_uuid"] for row in rows if row["session_id"] == session_id and row.get("conflicted")
             and row.get("planned") and row.get("set_type") == "work" and row.get("completion_state") == "draft"
             and not (row.get("deleted_at") or row.get("started_at") or row.get("ended_at"))}
+
+
+def account_for_attempts(decision, history, timezone_name):
+    """A stopped attempt can interrupt an otherwise eligible completed history."""
+    from .option_scope import work_positions
+
+    attempts = history.get("restriction_records", history["records"])
+    positions = work_positions(attempts)
+    for row in attempts:
+        if row.get("deleted_at") or row.get("set_type") != "work" or row.get("completion_state") not in {
+                "completed", "aborted"}:
+            continue
+        actual = flatten_record(row)
+        reasons = []
+        stopped = row["completion_state"] == "aborted"
+        if stopped:
+            reasons.append("中止")
+        if actual.get("pain_flag") is True or actual.get("stop_reason") in {"pain", "discomfort", "symptoms"}:
+            reasons.append("不适")
+        if (actual.get("quality") in {"restricted", "technique_limited", "invalid"}
+                or actual.get("stop_reason") in RESTRICTED_STOPS - {"pain", "discomfort", "symptoms"}):
+            reasons.append("动作质量受限")
+        if not reasons:
+            continue
+        ref = row["set_uuid"]
+        position = positions.get(ref)
+        stamp = row.get("ended_at") or row.get("started_at")
+        date = instant(stamp).astimezone(ZoneInfo(timezone_name)).strftime("%m/%d %H:%M") if stamp else "时间待核对"
+        label = f"第 {position} 组" if position else "工作组"
+        decision["limitations"].append(f"上次 {date} {label}{'、'.join(reasons)}，本动作暂停进阶")
+        decision["candidate_permitted"] = False
+        decision["record_refs"] = sorted({*decision["record_refs"], ref})
+        decision["checks"].append({"group": "recent_attempt", "record_id": ref, "applicable": False,
+                                    "reason_codes": ["recent_attempt_requires_review"],
+                                    "observations": {**observation(row), "work_position": position}})
 
 
 def observation(record):

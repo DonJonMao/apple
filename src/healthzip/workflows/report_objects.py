@@ -46,7 +46,7 @@ def reading_view(payload, *, multi_preview=None):
     )
     if payload.get("multi_period"):
         multi = multi_preview if multi_preview is not None else compact_multi_period(payload["multi_period"])
-        return {"version": "report-reading-view-10" if multi.get("observation_summary") else READING_VERSION,
+        return {"version": "report-reading-view-11" if multi.get("observation_summary") else READING_VERSION,
             "window": multi.get("window", {}),
             "findings": multi.get("findings", []), "multi_period": multi, "charts": [],
             "global_metric_count": len(payload["current"].get("metrics", {}))}
@@ -570,7 +570,22 @@ def read_content(repo, manifest):
     return {**content, "current": _decode_content(current[0], fast_compatible)}
 
 
-def read_reading(repo, manifest):
+def read_reading(repo, manifest, *, reading_cache=None):
+    if reading_cache is not None and manifest.get("reading_ref"):
+        # The history UI owns one read-only projection per Streamlit session.
+        # Always re-read the local object and require exact content equality.
+        # Metadata, user selection and Markdown never come from this cache.
+        ref = manifest["reading_ref"]
+        raw = _read_object_json(repo, {"$frozen_object": ref}, "local")
+        key = (str(repo.path.resolve()), ref, manifest.get("content_decoder"), raw)
+        if reading_cache.get("key") == key:
+            return reading_cache["view"]
+        from .period_report import _decode_content
+        reading_cache.clear()
+        decoded = _decode_content(raw, manifest.get("content_decoder") == "orjson-compatible-1")
+        if len(raw) > 512 * 1024:
+            reading_cache.update(key=key, view=decoded)
+        return decoded
     if manifest.get("reading_ref"):
         return read_object(repo, {"$frozen_object": manifest["reading_ref"]},
                            fast_compatible=manifest.get("content_decoder") == "orjson-compatible-1")

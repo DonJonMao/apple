@@ -134,7 +134,9 @@ def test_independent_answer_scopes_are_atomic_idempotent_and_frozen(tmp_path, mo
         assert first["status"] == "restricted" and second["status"] == "fatigue"
         assert second["instance_id"] == back["id"]
         assert {r["metric"] for r in first["observations"]} == {"STATE-PAIN", "STATE-FATIGUE"}
-        assert {r["metric"] for r in second["observations"]} == {"STATE-SORENESS", "STATE-FATIGUE"}
+        # An impact statement cannot be ruled out by a different display region.
+        assert {r["metric"] for r in second["observations"]} == {"STATE-SORENESS", "STATE-FATIGUE", "STATE-PAIN"}
+        assert second["pending"] and "推时不舒服" in second["pending"][0]
         assert current_advice(repo, instance["id"])["local_applicability"] == first
         displayed = _session_review_reading(repo, svc.get_session(instance["session_id"]), {})["review"]
         assert displayed["actions"][0]["state_reading"] != displayed["actions"][1]["state_reading"]

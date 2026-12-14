@@ -45,7 +45,7 @@ def _plot(points, title, unit, key):
             mode="markers", name=str(stream), text=[p["record_id"] for p in group],
             hovertemplate="%{x}<br>%{y}<br>记录 %{text}<extra>%{fullData.name}</extra>"))
     figure.update_layout(title=title, xaxis_title="实际记录日期", yaxis_title=unit, showlegend=True)
-    st.plotly_chart(figure, use_container_width=True, key=key)
+    st.plotly_chart(figure, theme=None, use_container_width=True, key=key)
     st.caption("只画已记录的点，缺失日期留空；来源或协议改变时分组，不插值。")
 
 

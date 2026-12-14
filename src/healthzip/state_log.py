@@ -8,10 +8,39 @@ SCALE_VERSION = "healthzip_original_ordinal_5_v1"
 ANCHORS = {"0": "无", "1": "轻微", "2": "中等", "3": "明显", "4": "很强"}
 
 
+def _action_scope(value):
+    """Validate the voluntary local mapping. Unselected does not mean unaffected."""
+    if not isinstance(value, dict) or set(value) - {"session_id", "affected", "unrelated", "other", "uncertain"}:
+        raise ValueError("本场动作选择无效，请重新选择")
+    session_id = value.get("session_id")
+    affected = value.get("affected", [])
+    unrelated = value.get("unrelated", [])
+    other = value.get("other", False)
+    uncertain = value.get("uncertain", False)
+    if (not session_id or not isinstance(session_id, (str, int)) or isinstance(session_id, bool)
+            or not all(type(x) is bool for x in (other, uncertain))
+            or not all(isinstance(group, list) and all(isinstance(x, str) and x for x in group)
+                       for group in (affected, unrelated))
+            or set(affected) & set(unrelated) or (uncertain and unrelated)):
+        raise ValueError("受影响、暂不确定与明确无关的选择有冲突，请重新核对")
+    return {"session_id": session_id, "affected": sorted(set(affected)), "unrelated": sorted(set(unrelated)),
+            "other": other, "uncertain": uncertain}
+
+
+def read_action_scope(raw):
+    if raw is None:
+        return None
+    try:
+        return _action_scope(json.loads(raw))
+    except (ValueError, TypeError):
+        # Damaged or unrecognized associations cannot clear an active symptom.
+        return {"uncertain": True}
+
+
 def save_state(repo, *, observed_at=None, fatigue=None, soreness=None, pain=None,
                muscle=None, side=None, location=None, movement_impact=None, event_id=None,
                soreness_muscle=None, soreness_side=None, soreness_location=None,
-               pain_muscle=None, pain_side=None, pain_location=None):
+               pain_muscle=None, pain_side=None, pain_location=None, pain_actions=None):
     """Store each answered metric with its own scope in one ledger transaction.
 
     The old UI labelled the single free-text field as soreness. Never copy
@@ -43,6 +72,9 @@ def save_state(repo, *, observed_at=None, fatigue=None, soreness=None, pain=None
             pain_scope = legacy
         elif soreness is not None or pain is not None:
             raise ValueError("conflicting_state_scope")
+    if pain_actions is not None and pain != "reported":
+        raise ValueError("仅在报告不适时关联动作")
+    association = _action_scope(pain_actions) if pain_actions is not None else None
     common = {"day": point.date().isoformat(), "observed_at": observed, "available_at": now,
               "temporal_provenance": "locally_observed", "scale_version": SCALE_VERSION,
               "anchors": json.dumps(ANCHORS, ensure_ascii=False)}
@@ -56,6 +88,7 @@ def save_state(repo, *, observed_at=None, fatigue=None, soreness=None, pain=None
         entries.append({**common, "fingerprint": primary if not entries else f"state-{key}:" + identity,
                         "fatigue": None, "soreness": None, "pain": None, key: value,
                         "muscle": label, "side": laterality, "location": detail,
+                        "action_scope_json": json.dumps(association, sort_keys=True) if key == "pain" and association else None,
                         "movement_impact": movement_impact if key == "pain" else None})
     with repo.transaction():
         if not repo.conn.in_transaction:
@@ -66,7 +99,7 @@ def save_state(repo, *, observed_at=None, fatigue=None, soreness=None, pain=None
         if previous:
             if observed_at is not None and any(row["observed_at"] != observed_at for row in previous.values()):
                 raise ValueError("event_id_reused_with_different_observation_time")
-            if (len(previous) == 1 and primary in previous and len(entries) > 1
+            if (association is None and len(previous) == 1 and primary in previous and len(entries) > 1
                     and not any((soreness_muscle, soreness_side, soreness_location, pain_muscle, pain_side, pain_location))):
                 # A retry of a pre-4.18 combined submission returns its original ID.
                 entries = [{**common, "fingerprint": primary, "fatigue": fatigue, "soreness": soreness, "pain": pain,
@@ -77,6 +110,16 @@ def save_state(repo, *, observed_at=None, fatigue=None, soreness=None, pain=None
                     if k not in {"available_at", "observed_at", "day"}) for entry in entries):
                 raise ValueError("event_id_reused_with_different_state")
             return int(previous[primary]["id"])
+        if association:
+            from healthzip.training.service import TrainingService
+
+            session = TrainingService(repo, initialize=False).get_session(association["session_id"])
+            live = {item["id"] for item in session["exercises"] if not item.get("deleted_at")
+                    and not item.get("replaced_by_instance_id")}
+            if (session.get("deleted_at") or session["session_status"] not in {"draft", "in_progress", "paused"}
+                    or association["session_id"] != session["id"]
+                    or not set(association["affected"] + association["unrelated"]).issubset(live)):
+                raise ValueError("本场动作已变化，请重新核对不适范围")
         columns = list(entries[0])
         repo.conn.executemany(
             f"INSERT INTO subjective_log({','.join(columns)}) VALUES ({','.join(':' + c for c in columns)})", entries)

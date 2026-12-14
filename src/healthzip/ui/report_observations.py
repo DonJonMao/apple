@@ -213,6 +213,13 @@ def _brief(report, summary, *, preview=False):
     if chart:
         original = '<details class="hz-signed-text"><summary>阅读签发原文与逐句依据</summary>' + original + '</details>'
     st.markdown(original, unsafe_allow_html=True)
+    # Include originals for text-only reports and attempts without a completed
+    # series. The immutable record is sufficient, including after a correction.
+    if summary.get("version") == "observation-reading-9" and summary.get("stopped_sets"):
+        with st.expander("中止尝试与原组修订"):
+            for item in summary["stopped_sets"]:
+                st.text(f"{item['date']} {item['local_time']} · {item['exercise']} · {item['status']}")
+                st.text(f"原组 {item['id']} · 修订 {item['revision']} · 实例 {item['session_exercise_id']}")
 
 
 def render_fact_preview(preview, *, pending):
@@ -257,12 +264,12 @@ def _chart(points, key):
         return
     labels = [p["date"][5:] + " " + p["local_time"] for p in points]
     figure = go.Figure(go.Scatter(x=[p["date"] + "T" + p["local_time"] for p in points], y=[p["value"] for p in points],
-                       mode="markers", marker={"color": "#38BFA3", "size": 9}, text=labels,
+                       mode="markers", marker={"color": "#128779", "size": 9}, text=labels,
                        hovertemplate="%{text} · %{y}<extra></extra>"))
     figure.update_layout(height=205, margin={"l": 8, "t": 8, "b": 8, "r": 8},
                          yaxis_title=outcome_unit_label(points[0]["unit"]),
                          xaxis={"tickformat": "%m/%d", "nticks": 5})
-    st.plotly_chart(figure, key=key, config={"displayModeBar": False, "scrollZoom": False})
+    st.plotly_chart(figure, theme=None, key=key, config={"displayModeBar": False, "scrollZoom": False})
 
 
 def _details(repo, report, summary, key):

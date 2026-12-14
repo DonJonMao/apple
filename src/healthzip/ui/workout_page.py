@@ -9,6 +9,7 @@ import streamlit as st
 
 from healthzip.analytics.workouts import _totals, scoped_workout_inventory, summarize_workouts
 from healthzip.ui.body_pages import _cards, _empty, _window
+from healthzip.ui.calendar_cards import resolve_card, return_button
 
 
 def _number(value, divisor=1):
@@ -17,6 +18,11 @@ def _number(value, divisor=1):
 
 def render_workouts(repo, timezone_name="Asia/Shanghai", *, period="30d", cutoff_time=None,
                     window_start=None, window_days=30, show_title=True):
+    card = resolve_card(repo, "运动", period, timezone_name)
+    if card is False:
+        return
+    if card:
+        cutoff_time = card["window"]["end"]
     inventory = scoped_workout_inventory(repo, timezone_name, period=period,
         cutoff_time=cutoff_time, window_start=window_start, window_days=window_days)
     rows = inventory["rows"]
@@ -32,6 +38,8 @@ def render_workouts(repo, timezone_name="Asia/Shanghai", *, period="30d", cutoff
             {"label": "已记录时长", "value": _number(totals["duration_seconds"], 60) + " 分钟"
              if totals["duration_seconds"] is not None else "未记录"},
             {"label": "运动日期", "value": f"{len({row['local_date'] for row in rows})} 天"}])
+    if card:
+        return_button(period)
     chart_labels = {"记录时长（分钟）": ("duration_seconds", 60), "运动次数": ("workout_count", 1),
                     "记录能量（kcal）": ("energy_kcal", 1)}
     chart = st.selectbox("趋势内容", list(chart_labels), key="workout_chart")
@@ -44,14 +52,14 @@ def render_workouts(repo, timezone_name="Asia/Shanghai", *, period="30d", cutoff
               for day, items in sorted(daily.items())]
     if any(row[chart] is not None for row in points):
         import plotly.express as px
-        figure = px.bar(points, x="日期", y=chart, color_discrete_sequence=["#38BFA3"])
+        figure = px.bar(points, x="日期", y=chart, color_discrete_sequence=["#128779"])
         figure.update_layout(height=290, margin={"t": 12, "b": 32, "l": 12, "r": 12},
                              paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
                              font={"color": "#F1F5F9", "family": "system-ui,sans-serif"},
                              xaxis={"title": None, "type": "date", "tickformat": "%m/%d"},
                              yaxis={"gridcolor": "#2B3543"})
         figure.update_traces(hovertemplate="%{x|%Y-%m-%d}<br>%{y:.1f}<extra></extra>")
-        st.plotly_chart(figure, use_container_width=True, config={"displayModeBar": False})
+        st.plotly_chart(figure, theme=None, use_container_width=True, config={"displayModeBar": False})
     else:
         st.info("所选范围没有可绘制的该项记录。")
     st.markdown("**本期关键记录**")

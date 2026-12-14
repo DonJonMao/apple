@@ -51,6 +51,8 @@ def _outcome(action, *, monthly):
     if status == "descriptive_difference":
         return "有新实绩，执行和休息约定仍待核对"
     if not pair:
+        if action.get("stopped_refs"):
+            return "有中止尝试，没有新完成组，原判断待核对"
         prior = action["prior_observation"]
         previous = (prior.get("preceding_record") or {}).get("value")
         if (

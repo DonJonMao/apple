@@ -5,7 +5,7 @@ from statistics import median
 from healthzip.science.contracts import instant
 from healthzip.science.semantics import flatten_record
 
-from .report_observations import ambiguity, body_observations, segment
+from .report_observations import ambiguity, bind_declines, body_observations, segment
 
 
 def bind_neighbors(rows, inventory, *, end=None):
@@ -131,6 +131,7 @@ def add_week_comparisons(facts, rows, scope):
             body = {"sleep": endpoints(fact["body"]["sleep"]),
                     "physiology": [endpoints(p) for p in fact["body"]["physiology"]]}
             for item in (body["sleep"], *body["physiology"]):
+                bind_declines(item, [pair])
                 item["status"] = ("missing_or_unpaired" if not item["pairs"] else
                                   "cochange_observed" if item["support"] else
                                   "not_supported_by_pairs" if item["counterexamples"] else "observed_pairs")

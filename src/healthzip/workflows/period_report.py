@@ -37,7 +37,7 @@ BODY = ("STATE-SLEEP-MAIN", "STATE-SLEEP-24H", "STATE-SLEEP-COVERAGE", "STATE-SL
         "ENERGY-RECORD-COVERAGE", "ENERGY-IDENTIFIABILITY")
 
 
-REPORT_VERSION = "joint-period-report-4.22.0"
+REPORT_VERSION = "joint-period-report-4.23.0"
 DAY_REPORT_VERSION = "joint-period-report-4.12.0"
 
 
@@ -459,7 +459,11 @@ def _assemble(repo, analysis, period, knowledge_root, before, knowledge_before, 
         captured = multi_period.pop("target_attribution_corrections", {})
         # Include plan instances and every original (also those outside the
         # model projection). Check actual evidence as well as revision clocks.
-        payload["fact_evidence"] = canonical_hash([
+        from .report_attempts import annotate_stopped_sets, stopped_sets
+        from .report_graph import _mark
+
+        attempts = list(stopped_sets(multi_period.get("raw_training_records", ()), payload["report_window"]))
+        payload["fact_evidence"] = canonical_hash([attempts,
             payload.get("report_window"), multi_period.get("report_plan"),
             [(case["target_id"], case["evidence_digest"]) for case in cases], ordinary])
         if preceding_fact_report_id and preceding_evidence != payload["fact_evidence"]:
@@ -479,14 +483,12 @@ def _assemble(repo, analysis, period, knowledge_root, before, knowledge_before, 
 
             multi_period["observation_summary"] = build_observation_summary(
                 cases, period_window, body_series=multi_period.get("body", ()), period=period,
-                ordinary=ordinary, plan_date=(multi_period.get("report_plan") or {}).get("local_date"))
+                ordinary=ordinary, attempts=attempts, plan_date=(multi_period.get("report_plan") or {}).get("local_date"))
             summary = multi_period["observation_summary"]
-            from .report_graph import annotate_stopped_sets
-
-            annotate_stopped_sets(summary, multi_period.get("raw_training_records", ()))
+            annotate_stopped_sets(summary, attempts, _mark)
             if summary["targets"]:
                 multi_period["findings"] = [t["conclusion"] for t in summary["targets"]]
-            if period == "week" and not summary["coverage"]["recorded_work_sets"] and (multi_period.get("focus_fact") or {}).get("kind") == "body_record":
+            if not attempts and period == "week" and not summary["coverage"]["recorded_work_sets"] and (multi_period.get("focus_fact") or {}).get("kind") == "body_record":
                 summary["brief"]["action"] = multi_period["focus"]
             if (summary["actions"] and summary["targets"]) or not summary["coverage"]["recorded_work_sets"]:
                 multi_period["focus"] = summary["brief"]["action"]
@@ -537,14 +539,14 @@ def _day_facts(repo, current, window, selection, knowledge_root):
         exposure_versions={key: exposure[key] for key in ("algorithm_version", "target_registry_version", "mapping_schema_version")})
 
 
-def load_report(repo, report_id, *, include_details=False):
+def load_report(repo, report_id, *, include_details=False, reading_cache=None):
     row = repo.conn.execute("SELECT payload_json,markdown FROM joint_period_report WHERE report_id=? AND user_id='local'", (report_id,)).fetchone()
     if row is None:
         raise ValueError("joint_report_not_found")
     saved = json.loads(row[0])
     if saved.get("storage_format") in {"frozen-report-references-1", "frozen-report-references-2"}:
         from .report_objects import read_content, read_reading, report_metadata
-        content = (read_content if include_details else read_reading)(repo, saved)
+        content = read_content(repo, saved) if include_details else read_reading(repo, saved, reading_cache=reading_cache)
         return {**content, **report_metadata(saved), "markdown": row[1]}
     return {**saved, "markdown": row[1]}
 

@@ -42,7 +42,30 @@ def latest_visible_source(repo, table, cutoff_time, *, canonical_types=(), befor
     return {**json.loads(rows[0]["payload_json"]), "available_at": rows[0]["available_at"]} if rows else None
 
 
+def _revision_triggers(conn, table, columns):
+    pairs = ",".join(f"'{key}',NEW.\"{key}\"" for key in columns)
+    for operation in ("INSERT", "UPDATE"):
+        name = f"ledger_{table}_{operation.lower()}"
+        conn.execute(f"DROP TRIGGER IF EXISTS {name}")
+        # Table changes are internal constants, never imported identifiers.
+        conn.execute(f"""CREATE TRIGGER IF NOT EXISTS {name} AFTER {operation} ON {table}
+            BEGIN
+              INSERT INTO source_revision(table_name,record_id,available_at,payload_json,temporal_provenance)
+              VALUES('{table}',NEW.id,strftime('%Y-%m-%dT%H:%M:%fZ','now'),
+                     json_object({pairs}),'locally_observed');
+              UPDATE analysis_run SET invalidated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now')
+                WHERE invalidated_at IS NULL;
+            END""")
+
+
 def migrate_temporal(conn: sqlite3.Connection) -> None:
+    # Extend only the subjective ledger. Signed payloads and old observations
+    # remain unmodified, with no implied exclusion of an exercise.
+    columns = [r[1] for r in conn.execute("PRAGMA table_info(subjective_log)")]
+    if "action_scope_json" not in columns:
+        conn.execute("ALTER TABLE subjective_log ADD COLUMN action_scope_json TEXT")
+        if "movement_impact" in columns:
+            _revision_triggers(conn, "subjective_log", [*columns, "action_scope_json"])
     marker = conn.execute("SELECT value FROM schema_meta WHERE key='temporal_query_projection'").fetchone()
     if marker and marker[0] == QUERY_PROJECTION_VERSION:
         return
@@ -83,19 +106,7 @@ def migrate_temporal(conn: sqlite3.Connection) -> None:
             FROM {table} AS source_row
             WHERE NOT EXISTS (SELECT 1 FROM source_revision r WHERE r.table_name=? AND r.record_id=source_row.id)
             """, (table, table))
-        pairs = ",".join(f"'{key}',NEW.\"{key}\"" for key in columns)
-        for operation in ("INSERT", "UPDATE"):
-            name = f"ledger_{table}_{operation.lower()}"
-            conn.execute(f"DROP TRIGGER IF EXISTS {name}")
-            # Table changes are internal constants, never imported identifiers.
-            conn.execute(f"""CREATE TRIGGER IF NOT EXISTS {name} AFTER {operation} ON {table}
-                BEGIN
-                  INSERT INTO source_revision(table_name,record_id,available_at,payload_json,temporal_provenance)
-                  VALUES('{table}',NEW.id,strftime('%Y-%m-%dT%H:%M:%fZ','now'),
-                         json_object({pairs}),'locally_observed');
-                  UPDATE analysis_run SET invalidated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now')
-                    WHERE invalidated_at IS NULL;
-                END""")
+        _revision_triggers(conn, table, columns)
 
     # Index expressions project immutable payloads inside SQLite. They remain
     # correct for old revisions and explicit availability corrections alike.

@@ -41,11 +41,16 @@ def initialize_navigation():
     elif "main_workspace" not in st.session_state:
         route = st.query_params.get("workspace", "overview")
         select_destination(next((page for page, slug in ROUTES.items() if slug == route), "总览"))
+        # A browser refresh creates a fresh session. The detail page still
+        # verifies the link against this workspace before showing any figure.
+        token = st.query_params.get("card", "").split(".")
+        if len(token) == 3 and token[0] == route and token[1] in {"week", "month"}:
+            st.session_state["body_period"] = "本周" if token[1] == "week" else "本月"
     elif st.session_state["main_workspace"] not in PAGES:
         select_destination(st.session_state["main_workspace"])
     # Streamlit otherwise removes the hidden subpage widgets on navigation.
     for key in list(st.session_state):
-        if key in {"body_section", "training_section", "body_period", "analysis_window_days", "body_long_days", "body_custom_dates", "body_use_custom_dates", "review_question", "review_section", "review_period", "review_report_period", "review_action_id", "overview_period_choice", "settings_section"} or key.startswith(("body_metric:", "report_display_count:")):
+        if key in {"body_overview_period", "body_section", "training_section", "body_period", "analysis_window_days", "body_long_days", "body_custom_dates", "body_use_custom_dates", "review_question", "review_section", "review_period", "review_report_period", "review_action_id", "overview_period_choice", "settings_section"} or key.startswith(("body_metric:", "report_display_count:")):
             st.session_state[key] = st.session_state[key]
 
 

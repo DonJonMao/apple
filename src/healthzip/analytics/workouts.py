@@ -160,7 +160,8 @@ def scoped_workout_inventory(repo, timezone_name="Asia/Shanghai", *, period="30d
             rows = []
             for workout in selected:
                 when = _instant(workout.get("start_utc"))
-                if when is None or not start <= when < cutoff:
+                end = _instant(workout.get("end_utc"))
+                if when is None or end is None or not start <= when < cutoff or end > cutoff:
                     continue
                 energy, energy_source, reason = _recorded_energy(workout, [])
                 local = when.astimezone(zone)
@@ -178,11 +179,11 @@ def scoped_workout_inventory(repo, timezone_name="Asia/Shanghai", *, period="30d
                     "undated_count": 0, "timezone": timezone_name,
                     "workspace_scope": {"window_start": start.isoformat(), "window_end": cutoff.isoformat(),
                         "cutoff_time": cutoff.isoformat(), "timezone": timezone_name, "period": period,
-                        "scope_version": "workout-page-2.0.0", "source": "latest_visible_workout_revision",
+                        "scope_version": "workout-page-2.1.0", "source": "latest_visible_workout_revision",
                         "limitations": ["能量使用本期运动记录自身的已保存字段；没有可追溯修订的附表不补作历史能量。"]}}
 
         try:
-            value = cached(repo, "workout-page-2.0.0", arguments, compute, dependencies=dependencies,
+            value = cached(repo, "workout-page-2.1.0", arguments, compute, dependencies=dependencies,
                            max_age_seconds=None if cutoff_time else WORKSPACE_CACHE_SECONDS)
         except WorkspaceInputsChanged:
             continue

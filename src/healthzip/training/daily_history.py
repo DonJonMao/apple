@@ -15,7 +15,7 @@ from healthzip.science.strength import _completed
 from .semantics import condition_snapshot, timestamp
 
 MATCH_VERSION = "daily-exercise-history-1.0.0"
-SESSION_REVIEW_MATCH_VERSION = "session-review-exercise-history-1.1.0"
+SESSION_REVIEW_MATCH_VERSION = "session-review-exercise-history-1.2.0"
 
 
 def daily_identity(record):
@@ -355,11 +355,13 @@ def select_session_review_history(instance, prepared):
     # Preserve the latest same-action safety observations even if their
     # conditions prevented selection as the user's historical comparison.
     known_restrictions = [row for row in restrictions if _time(row.get("ended_at") or row.get("started_at"))]
-    latest_restriction = max(known_restrictions,
-                             key=lambda row: (instant(row.get("ended_at") or row["started_at"]), row["set_uuid"]),
-                             default=None)
+    latest_time = max((instant(row.get("ended_at") or row["started_at"]) for row in known_restrictions),
+                      default=None)
+    # Keep tied attempts from separate sessions. UUID order is not chronology.
+    latest_sessions = {row["session_id"] for row in known_restrictions
+                       if instant(row.get("ended_at") or row["started_at"]) == latest_time}
     restriction_records = [row for row in restrictions if not _time(row.get("ended_at") or row.get("started_at"))
-                           or latest_restriction and latest_restriction["session_id"] == row["session_id"]]
+                           or row["session_id"] in latest_sessions]
     return {**source_info, "match_version": SESSION_REVIEW_MATCH_VERSION, "status": status, "latest_session": latest,
             "records": records, "comparable_set_uuids": [row["set_uuid"] for row in matched],
             "reason_codes": sorted({r for row in records for r in row["daily_comparability"]["reason_codes"]}),

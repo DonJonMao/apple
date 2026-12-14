@@ -9,6 +9,7 @@ import streamlit as st
 from healthzip.analytics.cache import WORKSPACE_CACHE_SECONDS, cached
 from healthzip.analytics.display_format import display_unit, display_value, format_measurement
 from healthzip.analytics.workspaces import workspace_window
+from healthzip.ui import calendar_cards as cards
 from healthzip.ui.body_pages import (
     render_cardio,
     render_heart,
@@ -57,6 +58,12 @@ def range_controls(timezone_name):
             "actual_start": start.isoformat(), "actual_end": end.isoformat(), "with_model": label == "长期"}
 
 
+def _remember_source(database, key, preference):
+    persist_widget(database, key, preference)
+    if "card" in st.query_params:
+        st.query_params["card_source"] = "manual"
+
+
 def _source_selection(repo, section, sources):
     key = "body_source_" + str(repo.path.resolve()) + "_" + section
     preference = "source:" + section
@@ -67,12 +74,17 @@ def _source_selection(repo, section, sources):
     if len(options) > 2 or selected is not None:
         return st.selectbox("记录来源", options, key=key, placeholder="全部来源（分别展示）",
             format_func=lambda value: "全部来源（分别展示）" if value is None else source_name(value) + (" · 当前范围未见记录" if value not in sources else ""),
-            on_change=persist_widget, args=(str(repo.path), key, preference))
+            on_change=_remember_source, args=(str(repo.path), key, preference))
     return selected
 
 
 def _special_detail(repo, section, scope, timezone_name):
     from healthzip.analytics.workspaces import analyze_workspace
+    card = cards.resolve_card(repo, section, scope["period"], timezone_name)
+    if card is False:
+        return
+    if card:
+        scope = {**scope, "cutoff_time": card["window"]["end"]}
     arguments = {key: scope[key] for key in ("period", "window_days", "window_start", "cutoff_time") if scope[key] is not None}
     if section == "睡眠" and scope["window_start"] is not None:
         arguments["sleep_window_end"] = arguments.pop("cutoff_time")
@@ -91,9 +103,26 @@ def _special_detail(repo, section, scope, timezone_name):
         name = source_name(night.get("source"))
         if name != "来源未注明":
             sources.add(name)
+    for point in analysis.get("weight", {}).get("daily", []):
+        sources.add(source_name(point["source"]))
+    for point in analysis.get("vo2", {}).get("points", []):
+        if point.get("source_name"):
+            sources.add(point["source_name"])
+    if card and st.session_state.pop("apply_card_source", False):
+        name = card["fact"]["source_identity"][0]
+        st.session_state["body_source_" + str(repo.path.resolve()) + "_" + section] = name if name in sources else None
     selected = _source_selection(repo, section, sources)
     if selected:
+        if card and selected == card["fact"]["source_identity"][0]:
+            arguments["card_stream"] = card["fact"]["source_identity"]
         analysis = analyze_workspace(repo, section, timezone_name=timezone_name, source_filter=[selected], **arguments)
+    if card:
+        identity = card["fact"]["source_identity"]
+        if selected is None or selected == identity[0]:
+            cards.render_card(card, analysis)
+        else:
+            st.caption(f"正在查看 {source_name(selected)}，原卡片来自 {card['fact']['source']}。")
+        cards.return_button(scope["period"])
     _SPECIAL[section](analysis, repo=repo, show_title=False)
     if scope["with_model"] and (section != "睡眠" or st.session_state.get("body_sleep_scope_" + str(repo.path.resolve()), "所选时期逐日总量") == "所选时期逐日总量"):
         kind = {"心率": "resting_heart_rate_bpm", "睡眠": "sleep_stage", "体重": "body_mass_kg", "有氧": "vo2_max_ml_kg_min"}[section]
@@ -143,30 +172,43 @@ def render_body(repo, *, timezone_name):
     if choice == default:
         _special_detail(repo, section, scope, timezone_name)
     elif choice:
+        cards.clear_card()
         render_metric(repo, choice, scope, timezone_name)
 
 
 def render_body_overview(repo, timezone_name):
     from healthzip.analytics.workspace_summary import workspace_summary
-    result = workspace_summary(repo, "总览", timezone_name=timezone_name, period="week")
-    item = next(row for row in result["periods"] if row["period"] == "week")
-    st.caption("本周已记录的身体变化。进入主题可选择指标、来源和时间范围。")
+    with st.container(key="overview_period"):
+        label = st.radio("身体范围", list(cards.PERIODS.values()), horizontal=True, key="body_overview_period",
+                         label_visibility="collapsed")
+    period = "week" if label == "本周" else "month"
+    result = workspace_summary(repo, "总览", timezone_name=timezone_name, period=period)
+    item = next(row for row in result["periods"] if row["period"] == period)
+    st.caption(label + "已记录的身体变化。进入主题可选择指标、来源和时间范围。")
     facts = item["facts"]
     for sections in (("心率", "睡眠"), ("有氧", "体重"), ("活动与行动能力", "夜间生理"), ("环境", "健康与安全事件")):
         for column, section in zip(st.columns(2), sections):
             labels = {"心率": {"静息心率"}, "睡眠": {"已观察睡眠"}, "体重": {"体重"}, "有氧": {"来源报告 VO₂max", "VO₂max"}}.get(section, set())
             rows = [row for row in facts if row.get("label") in labels and row.get("value") is not None]
-            with column.container(border=True):
+            with column.container(border=True, key="body_topic_" + section):
                 st.write(section)
                 if rows:
-                    row = rows[0]
+                    row = cards.primary_fact(rows)
                     st.markdown(f"**{row['value']:.1f} {row.get('unit', '')}**")
-                    st.caption(f"{row.get('observed_days', 0)} 个记录日期 · {row.get('source', '来源未注明')}")
+                    st.caption(f"{cards.statistic(row)} · {row['observed_days']} 天 · {row['source']}")
+                    st.button("查看" + section, key="open_body_" + section, on_click=cards.open_card,
+                              args=(cards.context(repo, section, item, timezone_name, row),), use_container_width=True)
                 else:
-                    st.caption({"活动与行动能力": "步数、距离、站立与步态", "夜间生理": "呼吸、血氧、腕温与呼吸紊乱", "环境": "日照与声音暴露", "健康与安全事件": "设备实际记录的通知和事件"}.get(section, "本周未见可用于摘要的记录"))
-                st.button("查看" + section, key="open_body_" + section, on_click=open_workspace, args=(section,), use_container_width=True)
+                    st.caption({"活动与行动能力": "步数、距离、站立与步态", "夜间生理": "呼吸、血氧、腕温与呼吸紊乱", "环境": "日照与声音暴露", "健康与安全事件": "设备实际记录的通知和事件"}.get(section, label + "未见可用于摘要的记录"))
+                    st.button("查看" + section, key="open_body_" + section, on_click=_open_topic,
+                              args=(section, label), use_container_width=True)
     if load_preferences(repo.path).get("cycle_enabled") or repo.one("SELECT 1 FROM cycle_event LIMIT 1"):
         st.button("周期与症状", on_click=open_workspace, args=("周期与症状",))
+
+
+def _open_topic(section, period):
+    st.session_state["body_period"] = period
+    open_workspace(section)
 
 
 def render_metric(repo, kind, scope, timezone_name, *, selected_source=None, model_only=False):
@@ -344,7 +386,7 @@ def _metric_chart(stream, unit, key, *, timezone_name="Asia/Shanghai", kind=None
         figure.update_xaxes(tickmode="array", tickvals=moments, ticktext=[value[:16].replace("T", " ") for value in moments])
     figure.update_layout(height=270, yaxis_title=display_unit(unit, kind), margin={"l": 12, "r": 12, "t": 16, "b": 32},
         clickmode="event+select", dragmode="pan")
-    selection = st.plotly_chart(figure, use_container_width=True, config={"displayModeBar": False},
+    selection = st.plotly_chart(figure, theme=None, use_container_width=True, config={"displayModeBar": False},
         key="body_metric_plot:" + key, on_select="rerun", selection_mode="points")
     selected = (selection.get("selection") or {}).get("points") or []
     selected_key = "opened_body_point:" + key + ":" + str(stream.get("fact_id", ""))

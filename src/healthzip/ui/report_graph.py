@@ -1,5 +1,7 @@
 """Display the frozen working-set projection without access to the live training service."""
 
+import base64
+import gzip
 import json
 from datetime import datetime, timedelta
 from functools import lru_cache
@@ -18,7 +20,7 @@ def reader_script():
 
 def graph_html(report, summary, *, preview=False):
     graph = summary.get("graph")
-    if not graph or graph["version"] != VERSION:
+    if not graph or graph["version"] not in {VERSION, "working-set-graph-1"}:
         return ""
     window = summary["window"]
     data = dict(
@@ -32,15 +34,25 @@ def graph_html(report, summary, *, preview=False):
         coverage=summary["coverage"],
         brief=summary["brief"],
     )
-    payload = escape(json.dumps(data, ensure_ascii=False, allow_nan=False, separators=(",", ":")))
+    raw = json.dumps(data, ensure_ascii=False, allow_nan=False, separators=(",", ":"))
+    compressed = len(raw) > 256 * 1024
+    payload = (
+        base64.b64encode(gzip.compress(raw.encode(), compresslevel=1, mtime=0)).decode()
+        if compressed
+        else escape(raw)
+    )
+    field = "data-hz-gzip" if compressed else "data-hz-view"
     identity = "data-hz-fact-preview" if preview else "data-hz-report-id"
+    if compressed:
+        # Publish the signed identity only once the chart and controls are usable.
+        identity += "-pending"
     version = (report.get("reading_view") or {}).get("version", "preview")
     # Only bundled code runs. All signed data, including names, is an inert
     # HTML-escaped attribute. The reader uses text nodes and no network APIs.
     return (
         f'<article class="hz-decisions" {identity}="{escape(report["report_id"])}" '
         f'data-hz-monthly-summary="{escape(summary["version"])}" data-reading-view="{escape(version)}" '
-        f'data-hz-view="{payload}"></article><script>{reader_script()}</script>'
+        f'{field}="{payload}"></article><script>{reader_script()}</script>'
     )
 
 

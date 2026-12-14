@@ -133,6 +133,7 @@ def _set_history_report(state_key, report_id=None):
              if name != "report" and name not in REPORT_LOCATION_PARAMS}
     if report_id is None:
         st.session_state.pop(state_key, None)
+        st.session_state.pop("_large_frozen_reading", None)
     else:
         st.session_state[state_key] = report_id
         st.session_state.pop("report_navigation:history:" + report_id, None)
@@ -188,7 +189,7 @@ def _history(repo, *, toolbar=None):
         from healthzip.workflows.period_report import load_report
 
         try:
-            report = load_report(repo, identity)
+            report = load_report(repo, identity, reading_cache=st.session_state.setdefault("_large_frozen_reading", {}))
         except ValueError:
             st.info("当前工作区没有可读取的这份报告。")
             return
@@ -844,7 +845,7 @@ def _render_multi_period_chart(multi, key, *, repo=None, report=None):
     import plotly.graph_objects as go
     fig = go.Figure(go.Scatter(x=[point["date"] for point in valid],
         y=[display_value(point["value"], series.get("unit"), series.get("metric")) for point in valid],
-        mode="markers", connectgaps=False, marker={"color": "#38BFA3", "size": 7},
+        mode="markers", connectgaps=False, marker={"color": "#128779", "size": 7},
         customdata=[rir_label(point) if kind == "strength" else
             point.get("sleep_observation_text", "睡眠分类与完整性未单列，见冻结原记录") for point in valid],
         hovertemplate="%{x}<br>%{y}<br>RIR %{customdata}<extra></extra>" if kind == "strength" else
@@ -855,12 +856,12 @@ def _render_multi_period_chart(multi, key, *, repo=None, report=None):
         fig.add_trace(go.Scatter(x=[point["date"] for point in line_points],
             y=[display_value(point["value"], series.get("unit"), series.get("metric"))
                if point["value"] is not None else None for point in line_points],
-            mode="lines", connectgaps=False, line={"color": "#38BFA3"},
+            mode="lines", connectgaps=False, line={"color": "#128779"},
             hoverinfo="skip", showlegend=False))
     fig.update_layout(height=240, margin={"l": 8, "r": 8, "t": 12, "b": 32},
         yaxis_title=display_unit(series.get("unit"), series.get("metric")) or ("实际次数" if kind == "strength" else None),
         xaxis_title=None, clickmode="event+select", dragmode="pan", showlegend=False)
-    selection = st.plotly_chart(fig, use_container_width=True, config={"displayModeBar": False},
+    selection = st.plotly_chart(fig, theme=None, use_container_width=True, config={"displayModeBar": False},
         key="multi_period_plot:" + key + ":" + series.get("series_id", str(selected)),
         on_select="rerun", selection_mode="points")
     if kind == "strength":

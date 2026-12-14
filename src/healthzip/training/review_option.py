@@ -1,4 +1,6 @@
 """Validate a voluntary plan edit inside the training write transaction."""
+import json
+
 from healthzip.ai.muscle_judgment import existing_candidates
 
 from .daily_history import _review_comparability
@@ -7,7 +9,7 @@ from .semantics import TrainingError
 from .session_review import review_reading_status, review_state
 
 
-def resolve_review_option(svc, payload, *, current_session_id, context_id):
+def resolve_review_option(svc, payload, *, current_session_id, context_id, checking=False):
     """All identifiers must belong to one current, applicable, unstarted group."""
     session = svc._session(current_session_id)
     if (session["id"] != svc._session(payload["session_id"])["id"]
@@ -48,14 +50,19 @@ def resolve_review_option(svc, payload, *, current_session_id, context_id):
                    and candidate["group_index"] == group_index and candidate["option_index"] == option_index), None)
     if not choice:
         raise TrainingError("该安排没有可写入的授权数值")
+    if "candidate_id" in payload and payload["candidate_id"] != choice["id"]:
+        raise TrainingError("进阶方案已变化，请重新核对")
     identity = choice["target_set_uuid"]
     # Legacy commands can name the group only by index. Require its UUID
     # whenever more than one target is capable of accepting a numeric option.
     if payload.get("set_id") != identity and (
             "set_id" in payload or len({c["target_set_uuid"] for c in candidates}) != 1):
         raise TrainingError("目标动作或组位已改变，请重新核对本组")
-    if access["status"] == "check_plan" and payload.get("checked_plan_candidate_id") != choice["id"]:
-        raise TrainingError("本次计划与历史负荷不同，请先核对原计划是否适合修改")
+    requires_check = access["status"] == "check_plan"
+    if checking and not requires_check:
+        raise TrainingError("这个安排无需额外核对")
+    if requires_check and payload.get("checked_plan_candidate_id") != choice["id"]:
+        raise TrainingError("请先核对原计划与调整后的目标")
     original = group["original_target"]
     row = svc.get_set(identity)
     if (row.get("deleted_at") or row.get("started_at") or row.get("ended_at") or row.get("set_type") != "work"
@@ -81,6 +88,8 @@ def resolve_review_option(svc, payload, *, current_session_id, context_id):
             or not _review_comparability(original_row, target_instance["condition"])["comparable"]):
         raise TrainingError("原组记录或适用条件已变化，请重新核对")
     target = option_plan(row["planned"], choice, target_instance["condition"])
+    if access.get("proposed") != target:
+        raise TrainingError("目标条件已变化，请重新核对")
     if same_plan(row["planned"], target):
         raise TrainingError("这项安排已在计划中，无需重复采纳")
     adoption = {"review_id": review["review_id"], "plan_revision": review["plan_revision"],
@@ -89,5 +98,15 @@ def resolve_review_option(svc, payload, *, current_session_id, context_id):
                 "candidate_id": choice["id"], "source_set_id": choice["source_set_id"],
                 "instance_id": action["instance_id"], "target_set_uuid": identity}
     adoption.update(source_work_position=position, target_work_position=position,
-                    strategy=option["strategy"], plan_checked=access["status"] == "check_plan")
+                    strategy=option["strategy"], plan_before=row["planned"], plan_after=target,
+                    check_reasons=access["checks"], plan_checked=requires_check)
+    if requires_check and not checking:
+        event_id = payload.get("check_event_id")
+        recorded = isinstance(event_id, str) and svc.conn.execute(
+            "SELECT result_json FROM training_event WHERE event_id=? AND user_id=? AND status='applied' "
+            "AND action='check_session_review_option' AND entity_type='session_review_check' AND entity_id=?",
+            (event_id, svc.user_id, review["review_id"])).fetchone()
+        if not recorded or json.loads(recorded[0]).get("checked_option") != adoption:
+            raise TrainingError("请先核对这组的原计划和采用后的目标，再单独确认写入")
+        adoption["check_event_id"] = event_id
     return row, target, adoption

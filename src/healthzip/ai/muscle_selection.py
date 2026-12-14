@@ -376,6 +376,11 @@ def _local_reading(result, records, response, observation, *, monthly_findings=(
         summary += "这项观察只适用于该动作与所引条件。"
     result["summary"]["text"] = summary + _observed_conditions(cited)
     body = result["body_selection"]
+    # As with dated examples below, numeric facts come from the validated
+    # selection, never from a free-form explanation.
+    scope = body.get("coverage") or {}
+    if scope.get("falls"):
+        result["body_explanation"]["text"] += f"所选任务 {scope['falls']} 次回落中有 {scope['paired_falls']} 次能核对该指标。"
     unit = {"previous_main_sleep":"分钟", "resting_heart_rate_bpm":"次/分"}.get(body["metric"])
     if unit and body.get("original_pairs"):
         examples = []

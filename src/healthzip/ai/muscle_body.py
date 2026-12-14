@@ -76,7 +76,7 @@ def body_options(case, records):
             identities.add(identity)
             options[f"H{len(options) + 1}"] = {
                 "exercise": fact["exercise_id"], "track": fact["series_id"], "set_position": fact.get("set_position"),
-                "metric":metric, "status":status, "records":[ref for ref in members if ref in refs],
+                "metric":metric, "status":status, "coverage":group.get("coverage", {}), "records":[ref for ref in members if ref in refs],
                 "pairs":pairs, "cited_changes":len(pairs), "paired_changes":group["pairs_total"], "supporting_changes":group.get("support_total", 0),
                 "contrary_changes":group.get("counterexamples_total", 0),
                 "followup_focus":"day_state_and_overall_arrangement" if group.get("support_total") else

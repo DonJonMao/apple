@@ -815,10 +815,10 @@ def _trajectory_records(repo, report, state, key, series_id):
             unit, metric = series.get("unit"), series.get("metric")
             fig = go.Figure(go.Scatter(x=[point["date"] for point in points],
                 y=[display_value(point["value"], unit, metric) for point in points], mode="markers",
-                marker={"color": "#38BFA3"}))
+                marker={"color": "#128779"}))
             fig.update_layout(height=240, margin={"l": 8, "r": 8, "t": 8, "b": 32},
                               yaxis_title=display_unit(unit, metric))
-            st.plotly_chart(fig, config={"displayModeBar": False}, key="full_trajectory:" + key + ":" + series_id)
+            st.plotly_chart(fig, theme=None, config={"displayModeBar": False}, key="full_trajectory:" + key + ":" + series_id)
     if detail.get("limitation"):
         st.caption(detail["limitation"])
     if series.get("summary"):

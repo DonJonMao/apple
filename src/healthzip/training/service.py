@@ -3133,6 +3133,27 @@ class TrainingService:
             return isolated_copy(result)
         return result
 
+    def check_session_review_option(self, payload, *, current_session_id, context_id=None, event_id=None):
+        """Record a deliberate review of one exact change, without writing any plan."""
+        from .review_option import resolve_review_option
+
+        def check(_, eid, now):
+            _, _, option = resolve_review_option(
+                self, payload, current_session_id=current_session_id, context_id=context_id, checking=True)
+            return {"checked_option": option, "checked_at": now}
+
+        return self._mutate("check_session_review_option", "session_review_check", payload["review_id"],
+                            {"selector": payload, "context_id": context_id, "session_id": current_session_id},
+                            check, event_id=event_id, invalidates=False)
+
+    def record_option_refusal(self, payload, event_id, reason):
+        """Store the rejected selector and reason, never an adoption or questionnaire text."""
+        scope = {key: payload.get(key) for key in ("session_id", "review_id", "set_id", "instance_id",
+                                                     "base_revision", "group_index", "option_index", "candidate_id")}
+        audit_id = _uuid(event_id or str(uuid4()), "review-refusal:" + json_text(scope))
+        self._mutate("reject_session_review_option", "session_review_refusal", scope["review_id"], scope,
+                     lambda *_: {"status": "rejected", "reason": reason}, event_id=audit_id, invalidates=False)
+
     def apply_session_review_option(self, payload, *, current_session_id, context_id=None, event_id=None):
         """Confirm a frozen selector; never accept client-supplied load or repetitions."""
         from .review_option import resolve_review_option
@@ -3147,9 +3168,14 @@ class TrainingService:
             return {**updated, "adoption": {**adoption, "recorded_at": now,
                     "target_event_id": updated["event_id"], "revision_after": updated["revision"]}}
 
-        return self._mutate("apply_session_review_option", "session_review_adoption", payload["review_id"],
-                            {"selector": payload, "context_id": context_id, "session_id": current_session_id},
-                            apply, event_id=event_id, invalidates=False)
+        try:
+            return self._mutate("apply_session_review_option", "session_review_adoption", payload["review_id"],
+                                {"selector": payload, "context_id": context_id, "session_id": current_session_id},
+                                apply, event_id=event_id, invalidates=False)
+        except TrainingError as exc:
+            if not self.conn.in_transaction:
+                self.record_option_refusal(payload, event_id, str(exc))
+            raise
 
     def update_set_target(
         self, set_id, planned: dict, *, base_revision: int, event_id=None

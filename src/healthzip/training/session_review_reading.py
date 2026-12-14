@@ -15,7 +15,7 @@ from .plan_comparison import (
     range_text,
 )
 
-VERSION = "pretraining-reading-5"
+VERSION = "pretraining-reading-6"
 _UNITS = {"repetitions": "次", "s": "秒", "m": "米"}
 _SIDE = {"left": "左侧", "right": "右侧"}
 

@@ -132,6 +132,13 @@
         notice={kind:'ok',text:p.options.keepNewInput?'提交的训练信息已保存；之后输入的内容仍待保存。':'训练信息已保存。'};
       }
       if(p.command.action==='save_set')notice={kind:'ok',text:p.options.keepNewInput?'提交的记录已保存；之后输入的内容仍待保存。':p.command.payload.complete?'本组实际记录已保存。':'草稿已保存，可稍后继续填写。'};
+      if(p.command.action==='check_session_review_option'){
+        const checked=r.data?.checked_option,body=p.command.payload;
+        if(checked&&checked.review_id===body.review_id&&checked.candidate_id===body.candidate_id&&r.data.event_id){
+          checkedTrial={key:checkedOption(body, {id:checked.candidate_id}),event:r.data.event_id};
+          queueMicrotask(()=>app.querySelector(`[data-action="apply-review-option"][data-control="${body.group_index}-${body.option_index}"]`)?.focus());
+        }
+      }
       if(p.command.action==='apply_session_review_option'){
         // This acknowledged edit changed only the plan. Carry that exact
         // revision forward, never an intervening change from another editor.
@@ -387,10 +394,11 @@
     const equipment=action?.condition?.equipment_instance_id;
     const assigned=Boolean(action?.goals?.muscle_target_ids?.length);
     const available=reviewOptions(action).length;
+    const planTitle=reviewStatus(view).locked?'开练时计划':rows.some(r=>r.adopted_from)||view.status==='stale'?'当前计划':'本次原计划';
     return `${view.status==='ready'&&action?.state_reading&&view.review.today_reading?.instance_id!==inst.id?`<p class="action-check">${esc(action.state_reading)}</p>`:''}
       ${actionReading(action)}
       <div class="review-columns" data-testid="review-action-${esc(inst.id)}" data-equipment-instance-id="${esc(equipment)}">
-      <section data-testid="original-plan-${esc(inst.id)}" id="review-plan-${esc(inst.id)}" tabindex="-1"><h3>本次原计划</h3>${planReading(planned)}<small>${esc(basis)}</small>
+      <section data-testid="original-plan-${esc(inst.id)}" id="review-plan-${esc(inst.id)}" tabindex="-1"><h3>${planTitle}</h3>${planReading(planned)}<small>${esc(basis)}</small>
         ${equipment?`<p class="helper evidence-refs">计划位置 ${esc(action.position+1)} · 器械 ${esc(equipment)}</p>`:''}</section>
       <section data-testid="previous-actual-${esc(inst.id)}"><h3>${action?historyLabel(history):'上次实际完成'}</h3>
         ${latest?`<p class="helper">${date(latest.occurred_at||latest.started_at)} · ${(history.records||[]).length} 个实际组</p>
@@ -591,7 +599,11 @@
     const planFirst=!locked&&inst&&view.review?.today_reading?.plan_check&&
       view.review.today_reading.instance_id===inst.id;
     const limited=stateFirst||planFirst||view.status==='stale';
-    const stateLink=locked?'':button('pre-state','核对今日状态',stateFirst?'primary':'quiet');
+    const clarify=check?.checks?.find(c=>c.group==='body_self_report'&&c.observations?.pain==='reported'&&
+      c.scope_status!=='unrelated'&&c.scope_status!=='affected'&&c.applicable!==true);
+    const answered=check?.observations?.some(o=>o.scope_status==='affected');
+    const stateLink=locked?'':button('pre-state',clarify?'核对受影响的动作':answered?'更新今日状态':'核对今日状态',
+      stateFirst&&!answered?'primary':'quiet',clarify?`data-id="${esc(clarify.record_id)}"`:'');
     const planLink=planFirst?button('locate-action','核对本场安排',stateFirst?'secondary':'primary',
       `data-id="${esc(inst.id)}"`):'';
     // A plan check and a later observation may have different subjects.
@@ -802,7 +814,8 @@
     const blocked=Boolean(state?.limitations?.length||state?.pending?.length||state?.candidate_permitted===false||
         ['restricted','fatigue'].includes(state?.status));
     const link=blocked?'':button('pre-state','核对今日状态','quiet');
-    const hint=blocked?'':today.state==='conditional'?'自评无相关不适、不疲劳，热身如常再对照。':'先核对疲劳、不适和热身反应。';
+    const unrelated=state?.observations?.some(o=>o.scope_status==='unrelated');
+    const hint=blocked?'':unrelated?'已确认所报不适与本动作无关，仍需核对疲劳与热身反应。':today.state==='conditional'?'自评无相关不适、不疲劳，热身如常再对照。':'先核对疲劳、不适和热身反应。';
     const order=recordOrder(today);
     const subject=itemTitle(target.inst);
     const label=other.length===1?(other[0].instance_id===target.inst.id?'第 '+other[0].set_position+' 组':other[0].label):'';
@@ -922,6 +935,11 @@
       ${boundary?.kind==='session_ended_without_work_boundary'
         ?`<p class="helper" data-testid="review-close-timing">实际结束 ${boundary.ended_at?date(boundary.ended_at,true):'时间未能核实'} · 记录保存 ${date(boundary.recorded_at,true)}</p>`:''}
       ${review?.reading_permission&&review.reading_permission!=='permitted'?'<p class="helper">当前权限限制了原回顾的建议与依据。</p>':''}
+      ${!locked?liveItems().flatMap(inst=>sets(inst).filter(r=>r.adopted_from).map(r=>
+        `<div class="decision-tile" data-testid="adopted-plan" data-set-id="${esc(r.set_uuid)}">
+          <h3>${esc(itemTitle(inst)+setLabel(inst,r))}</h3>
+          <p><strong>当前计划（已采纳）</strong> · ${esc(targetText(r.planned))}</p>
+          <p>采纳前 · ${esc(targetText(r.adopted_from))}</p></div>`)).join(''):''}
       ${canRefresh&&status==='stale'?button('refresh-advice','重新核对本场','primary tight'):''}
       ${todayReading(view)}
       ${detail?`<details data-testid="review-detail"><summary>其他动作、状态与依据</summary>${detail}</details>`:''}
@@ -944,7 +962,7 @@
   function workout(detail=false){const s=current();if(!s)return {top:`${back('home')}<h1>读取训练</h1>`,body:'<div class="empty">请选择一场训练，或回到首页开始。</div>'};
     const list=instances(), all=list.flatMap(sets),done=all.filter(x=>x.completion_state==='completed').length;
     if(!list.some(x=>String(x.id)===String(ui.expanded))&&list.length)ui.expanded=list[0].id;
-    return {top:`${back('home')}<div class="title">${detail?`<h1>${esc(s.name||'自由训练')}</h1>`:button('rename',esc(s.name||'自由训练')+' '+I('edit'),'session-name','aria-label="修改训练名称"')}<div class="caption"><span data-clock="session">${elapsed(s.started_at,s.ended_at)}</span> · 已记 ${done} 组 · ${list.length} 个动作</div></div>${detail?button('session-more',I('more'),'icon','aria-label="历史训练更多操作"'):button('open-finish','结束训练','end-button','data-testid="end-training"')}`,body:`${s.plan_snapshot?.copy_source?`<div class="readonly-note" data-testid="copied-source">沿用 ${esc(s.plan_snapshot.copy_source.name)} · ${date(s.plan_snapshot.copy_source.started_at)} 的逐组安排。${button('open-copy-source','查看上次训练','quiet',`data-id="${esc(s.plan_snapshot.copy_source.session_id)}"`)}<p class="helper">上次的实际 RIR 不带入今天；完成前不计入实际训练量。</p>${s.plan_snapshot.copy_source.relation_adjustments?.length?`<p class="helper">${s.plan_snapshot.copy_source.relation_adjustments.length} 条前序组引用已不在当前安排中，未带入副本；其余可见组间安排保留。</p>`:''}</div>`:''}${detail?`<div class="readonly-note">${stateNames[s.session_status]||'历史训练'} · ${date(s.started_at,true)}${s.deleted_at?' · 已删除':''}。实际记录保留原发生时间。</div>`:''}${detail&&!s.deleted_at?button('copy-session',`${I('copy')}复制到今天`,'primary full spaced',pending?'disabled':''):''}${list.length?reviewSummary():''}<div class="workout-summary"><span>${detail?'训练记录':'逐组记录本次实际'}</span><span>RIR 可留空，0 表示无剩余次数</span></div>${list.length?list.map(inst=>exerciseCard(inst,detail)).join(''):`<div class="empty">${I('dumbbell').replace('<svg','<svg class="empty-icon"')}<h3>准备好，开始第一组</h3><p>先添加今天想练的动作。新动作会准备一个空白草稿组。</p>${!detail?button('open-catalog',`${I('plus')}选择动作`,'primary'):''}</div>`}${sessionNotes(s)?`<div class="form-panel spaced"><h3>训练备注</h3><p class="helper">${esc(sessionNotes(s))}</p></div>`:''}`,footer:detail?`${button('home',`${I('calendar')}返回月历`,'secondary grow')}${button('session-more',I('more')+' 更多','quiet')}`:`${button('open-catalog',`${I('plus')}添加动作`,'primary','id="add-exercises-entry" data-testid="add-exercises"')}${button('notes',I('note')+'<span>训练备注</span>','icon-label')}${button('workout-more',I('more')+'<span>更多</span>','icon-label')}`,testid:detail?'training-detail':'training-workbench'};
+    return {top:`${back('home')}<div class="title">${detail?`<h1>${esc(s.name||'自由训练')}</h1>`:button('rename',esc(s.name||'自由训练')+' '+I('edit'),'session-name','aria-label="修改训练名称"')}<div class="caption"><span data-clock="session">${elapsed(s.started_at,s.ended_at)}</span> · 已记 ${done} 组 · ${list.length} 个动作</div></div>${detail?button('session-more',I('more'),'icon','aria-label="历史训练更多操作"'):button('open-finish','结束训练','end-button','data-testid="end-training"')}`,body:`${s.plan_snapshot?.copy_source?`<div class="readonly-note" data-testid="copied-source">沿用 ${esc(s.plan_snapshot.copy_source.name)} · ${date(s.plan_snapshot.copy_source.started_at)} 的逐组安排。${button('open-copy-source','查看上次训练','quiet',`data-id="${esc(s.plan_snapshot.copy_source.session_id)}"`)}<p class="helper">上次的实际 RIR 不带入今天；完成前不计入实际训练量。</p>${s.plan_snapshot.copy_source.relation_adjustments?.length?`<p class="helper">${s.plan_snapshot.copy_source.relation_adjustments.length} 条前序组引用已不在当前安排中，未带入副本；其余可见组间安排保留。</p>`:''}</div>`:''}${detail?`<div class="readonly-note">${stateNames[s.session_status]||'历史训练'} · ${date(s.started_at,true)}${s.deleted_at?' · 已删除':''}。实际记录保留原发生时间。</div>`:''}${detail&&!s.deleted_at?button('copy-session',`${I('copy')}复制到今天`,'primary full spaced',pending?'disabled':''):''}${list.length?reviewSummary():''}<div class="workout-summary"><span>${detail?'训练记录':'逐组记录本次实际'}</span><span>RIR 可留空，0 表示无剩余次数</span></div>${list.length?list.map(inst=>exerciseCard(inst,detail)).join(''):`<div class="empty">${I('dumbbell').replace('<svg','<svg class="empty-icon"')}<h3>准备好，开始第一组</h3><p>先添加今天想练的动作。新动作会准备一个空白草稿组。</p></div>`}${sessionNotes(s)?`<div class="form-panel spaced"><h3>训练备注</h3><p class="helper">${esc(sessionNotes(s))}</p></div>`:''}`,footer:detail?`${button('home',`${I('calendar')}返回月历`,'secondary grow')}${button('session-more',I('more')+' 更多','quiet')}`:`${button('open-catalog',`${I('plus')}添加动作`,'primary','id="add-exercises-entry" data-testid="add-exercises"')}${button('notes',I('note')+'<span>训练备注</span>','icon-label')}${button('workout-more',I('more')+'<span>更多</span>','icon-label')}`,testid:detail?'training-detail':'training-workbench'};
   }
   function exerciseCard(inst,detail){const rows=sets(inst),done=countComplete(inst),withPlan=rows.length&&rows.every(planned),open=!ui.collapsed?.[inst.id];const basis=inst.load_label||inst.condition?.load_label||({external_total_kg:'外部总重',plates_per_side_kg:'单边配重',per_dumbbell_kg:'每只哑铃',dumbbells_total_kg:'哑铃合计',single_implement_kg:'单件器械',machine_setting:'器械刻度',bodyweight_no_external:'自重',added_load_kg:'额外负重',assistance_setting:'助力大小',band_configuration:'弹力带设置'}[inst.condition?.load_basis]||'口径待确认');
     return `<article class="exercise-card ${open?'expanded':''}" data-testid="exercise-card-${esc(inst.id)}" id="exercise-card-${esc(inst.id)}"><div class="exercise-header"><button class="card-toggle" data-action="toggle-card" data-id="${esc(inst.id)}" aria-expanded="${open}" aria-label="${esc(displayName(inst))}，已记${done}组${withPlan?'，共'+rows.length+'组':''}">${thumbnail(inst)}<span class="grow"><span class="exercise-name">${esc(displayName(inst))}</span><span class="exercise-caption"><span>${esc(inst.equipment_label||'器械待确认')} · ${esc(basis)}</span><span>${withPlan?done+' / '+rows.length+' 组完成':'已记 '+done+' 组'}</span>${rows.some(r=>r.completion_state==='skipped')?`<span>${rows.filter(r=>r.completion_state==='skipped').length} 组跳过</span>`:''}${rows.some(r=>r.set_type==='warmup')?`<span>${rows.filter(r=>r.set_type==='warmup').length} 组热身</span>`:''}</span>${attribution(inst)}<span class="progress-dots">${rows.map(r=>`<i class="progress-dot ${esc(r.completion_state)}" title="${stateNames[r.completion_state]||'未知'}"></i>`).join('')}</span></span></button>${button('instance-more',I('more'),'icon',`data-id="${esc(inst.id)}" aria-label="${esc(displayName(inst))}设置"`)}</div>${open?`<div class="card-body" data-testid="expanded-exercise">${reviewCard(inst,rows,basis)}${inst.mapping_targets?.length?`<p class="helper" data-testid="exercise-anatomy-mapping">已采用审核映射 · ${esc(inst.mapping_targets.map(item=>item.label+"（版本 "+item.version+"）").join("、"))}</p>`:""}<div class="measurement-caption">本次实际 · ${esc(basis)}${!inst.catalog_active?' · 目录已停用，保留历史定义':''}</div><div class="sets-header"><span>组</span><span>${loadLabel(inst)}</span><span>${measureLabel(inst)}</span><span>RIR</span></div>${rows.map(r=>setRow(r,inst,detail)).join('')||'<p class="helper">还没有组记录。</p>'}${!detail?button('add-set',`${I('plus')}添加组`,'add-row',`data-id="${esc(inst.id)}"`):''}<div class="card-actions">${button('progress','动作进展','quiet',`data-id="${esc(inst.catalog_id)}"`)}${button('history',`${I('history')}动作历史`,'quiet',`data-id="${esc(inst.id)}"`)}${inst.media?.length?button('media-details','媒体与许可信息','quiet',`data-id="${esc(inst.catalog_id)}"`):''}${!detail?(reviewAction(inst.id)?.recent_reading?'':button('advice','查看可选建议','quiet',`data-id="${esc(inst.id)}"`)):button('comparison','历史建议与实际','quiet',`data-id="${esc(inst.id)}"`)}${!detail&&rows.length?button('copy-last','沿用上一组为草稿','quiet',`data-id="${esc(inst.id)}"`):''}</div>${!detail?`<div class="exercise-order">${button('move-up','上移','quiet',`data-id="${esc(inst.id)}" ${instances()[0]?.id===inst.id?'disabled':''}`)}${button('move-down','下移','quiet',`data-id="${esc(inst.id)}" ${instances().at(-1)?.id===inst.id?'disabled':''}`)}</div>`:''}</div>`:''}</article>`;
@@ -1156,8 +1174,8 @@
         ${missing.length?'另有 '+missing.length+' 条同动作记录缺少实例身份。':''}</p>
       ${bodyReading(receipt)}</details>`;
   }
-  // This local check never changes the plan. Scope it to one displayed
-  // selector in one review and require separate confirmation below.
+  // A server receipt binds one inspected plan to its signed candidate.
+  // The plan remains unchanged until a separate user confirmation.
   let checkedTrial=null;
   const checkedOption=(review,selector)=>review.review_id+'/'+selector.id;
   function optionChange(amount,unit) {
@@ -1168,7 +1186,8 @@
   function trialTarget(label,target,unit) {
     const value=targetText({...target,rir:null});
     return `<div><span>${esc(label)} · ${esc(unit)}</span><strong>${esc(value)}</strong>
-      <span>计划余力 ${target.rir==null?'未指定':esc(target.rir)+' 次'}</span></div>`;
+      <span>计划余力 ${target.rir==null?'未指定':esc(target.rir)+' 次'}</span>
+      ${target.rest_seconds==null?'':`<span>计划休息 ${esc(target.rest_seconds)} 秒</span>`}</div>`;
   }
   function advice() {
     const view=reviewState(),review=view.review,action=reviewAction(ui.historyInstance),inst=instance(ui.historyInstance);
@@ -1193,9 +1212,13 @@
         const unit=loadBasisLabels[action.condition?.load_basis]||'负荷口径待核对';
         const access=option.confirmation;
         const sourceLabel='原第 '+access.source_position+' 个工作组';
-        const checkPlan=access.status==='check_plan',mustCheck=checkPlan&&checkedTrial!==checkedOption(review,selector);
-        const candidate={load_value:option.load,load_unit:option.load_unit,reps_min:option.reps,
-          reps_max:option.reps,rir:option.rir};
+        const checkPlan=access.status==='check_plan',mustCheck=checkPlan&&checkedTrial?.key!==checkedOption(review,selector);
+        const candidate=access.proposed,base=group.original_target.target;
+        const difference=access.reps_change==null?'次数不可比':access.reps_change===0?'与上次实绩相同':
+          '比上次实绩'+(access.reps_change>0?'多 ':'少 ')+Math.abs(access.reps_change)+' 次';
+        const change=targetQuantity(base);
+        const summary=(change?'从 '+change+'改为':'改为')+'固定 '+candidate.reps_max+' 次，'+
+          basis.repetitions_origin+'，'+difference+'。';
         return `<section class="form-panel spaced hz-option" data-candidate-id="${esc(selector.id)}"
             data-source-id="${esc(basis.source_set_id)}" data-source-revision="${esc(source.revision)}">
           <h3>${esc(setLabel(inst,row,true))} · ${esc(optionLabels[option.strategy]||'可选安排')}</h3>
@@ -1204,11 +1227,13 @@
             ${trialTarget('当前计划',group.original_target.target,unit)}
             ${trialTarget('采用后',candidate,unit)}
           </div>
-          ${access.from_plan===access.from_history?
+          ${access.from_plan===0&&access.from_history===0?`<p>重量仍为 ${esc(loadReading(option.load,option.load_unit))}。</p>`:
+            access.from_plan===access.from_history?
             `<p>相比原计划和上次实绩${esc(optionChange(access.from_plan,option.load_unit))}。</p>`:
             `<p>相比上次实绩${esc(optionChange(access.from_history,option.load_unit))}。<br>
              ${access.from_plan==null?'当前计划未指定负荷':'相比今天计划'+esc(optionChange(access.from_plan,option.load_unit))}。</p>`}
-          ${checkPlan?'<p class="hz-option-check">今天已换负荷。请先核对本组是否适合调整。</p>':''}
+          <p>${esc(summary)}</p>
+          ${checkPlan?`<p class="hz-option-check">${mustCheck?esc(access.checks.join('，'))+'。请先核对本组是否适合调整。':'已核对，尚未改动计划。'}</p>`:''}
           <details class="tight advice-summary"><summary>原组、许可与适用范围</summary>
             <p>${option.strategy==='repetition_progression'?'沿用这组的实绩负荷，次数取计划上限。':
               '按这台器械已登记的档位选重，次数取计划下限。'}</p>
@@ -1461,20 +1486,18 @@
         optionIndex===Number(el.dataset.optionIndex));
       if(!selected)return;
       const r=selected.row,checkPlan=selected.option.confirmation.status==='check_plan';
-      if(a==='check-option-plan'){
-        if(!checkPlan)return;
-        checkedTrial=checkedOption(view.review,selected.selector);
-        render();
-        app.querySelector(`[data-action="apply-review-option"][data-control="${selected.groupIndex}-${selected.optionIndex}"]`)?.focus();
-        return;
-      }
-      if(checkPlan&&checkedTrial!==checkedOption(view.review,selected.selector))return;
+      const checking=a==='check-option-plan';
+      if(checking&&!checkPlan)return;
+      if(!checking&&checkPlan&&checkedTrial?.key!==checkedOption(view.review,selected.selector))return;
+      const checkId=checkedTrial?.event;
       checkedTrial=null;
-      begin('apply_session_review_option',{session_id:sid(),
+      begin(checking?'check_session_review_option':'apply_session_review_option',{session_id:sid(),
+        candidate_id:selected.selector.id,
         ...(checkPlan?{checked_plan_candidate_id:selected.selector.id}:{}),
+        ...(checkPlan&&!checking?{check_event_id:checkId}:{}),
         set_id:r.set_uuid,instance_id:ui.historyInstance,review_id:view.review.review_id,plan_revision:view.plan_revision,
         base_revision:r.revision,group_index:Number(el.dataset.groupIndex),option_index:Number(el.dataset.optionIndex)},
-        {nextView:'workbench'});
+        checking?{}:{nextView:'workbench'});
       return;
     }
     if(a==='history-details'){legacy('comparison',ui.historyInstance);return;}
@@ -1493,7 +1516,11 @@
     if(a==='instance-more'){ui.moreInstance=id;navigate('instance-more');return;}
     if(a==='instance-settings'){legacy('instance_settings',ui.moreInstance);return;}
     if(a==='comparison'||a==='comparison-from-more'){legacy('comparison',id||ui.moreInstance);return;}
-    if(a==='pre-state'){legacy('pre_state');return;}
+    if(a==='pre-state'){
+      if(id)begin('legacy',{view:'pre_state',session_id:sid(),symptom_id:id});
+      else legacy('pre_state');
+      return;
+    }
     if(a==='session-details'){legacy('session_details');return;}
     if(a==='progress'){begin('legacy',{view:'progress',catalog_id:id||null});return;}
     if(a==='management'){legacy('management');return;}

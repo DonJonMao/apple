@@ -9,11 +9,11 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 from healthzip.science.contracts import finite, instant
-from healthzip.state_log import ANCHORS, SCALE_VERSION
+from healthzip.state_log import ANCHORS, SCALE_VERSION, read_action_scope
 
 from .ontology import muscle_target_registry
 
-VERSION = "training-state-scope-2"
+VERSION = "training-state-scope-3"
 _METRICS = {"STATE-PAIN": "pain", "STATE-FATIGUE": "fatigue", "STATE-SORENESS": "soreness"}
 _SIDE_LABEL = {"left": "左", "right": "右", "both": "双侧"}
 _SIDES = {**{side: side for side in _SIDE_LABEL}, "左": "left", "左侧": "left",
@@ -140,6 +140,8 @@ def session_state_observations(body, cutoff_time, timezone_name, *, sources=()):
                     "scale_version": row.get("scale_version"), "anchors": row.get("anchors"),
                     "movement_impact": row.get("movement_impact") if metric_id == "STATE-PAIN" else None,
                     "response_label": label, "local_only": True, **scope}
+            if metric_id == "STATE-PAIN":
+                item["pain_actions"] = read_action_scope(original.get("action_scope_json"))
             if key not in latest or at > latest[key][0]:
                 latest[key] = (at, [item])
             elif at == latest[key][0] and item not in latest[key][1]:
@@ -198,33 +200,60 @@ def _label(item):
     return _SIDE_LABEL.get(item.get("side"), "") + _catalog()[1].get(item.get("muscle"), "")
 
 
-def _body_checks(records, action_scopes, action_side=None):
+def _symptom_match(row, scopes, side, instance_id, session_id):
+    """Anatomical attribution cannot establish absence of an impact."""
+    inferred = _match(row, scopes, side)
+    if row.get("pain", row.get("value")) not in ("reported", "unknown"):
+        return inferred
+    link = row.get("pain_actions")
+    if link is not None:
+        if session_id is None or link.get("session_id") != session_id:
+            return "unresolved"
+        if instance_id in link.get("affected", ()):
+            return "affected"
+        if instance_id in link.get("unrelated", ()):
+            return "unrelated"
+        return "unresolved"
+    if inferred != "other":
+        return inferred
+    # With no reported impact, an explicit opposite side is still a scope
+    # boundary. Free text can never be used to infer the named exercise.
+    if (not row.get("movement_impact") and side in ("left", "right")
+            and row.get("side") in ("left", "right") and row["side"] != side):
+        return "other"
+    return "unresolved"
+
+
+def _body_checks(records, action_scopes, action_side=None, instance_id=None, session_id=None):
     checks = []
     for row in latest_symptom_reports(records):
         scope = _scope(row, "STATE-PAIN", shared=row.get("soreness") is not None)
-        match = _match(scope, action_scopes, action_side)
+        scope.update(pain=row["pain"], movement_impact=row.get("movement_impact"),
+                     pain_actions=read_action_scope(row.get("action_scope_json")))
+        match = _symptom_match(scope, action_scopes, action_side, instance_id, session_id)
         if match == "other":
             continue
-        known = match == "matched" and scope["scope_kind"] != "unlocated"
-        denied = row["pain"] == "denied" and match == "matched"
+        known = match == "affected" or (match == "matched" and scope["scope_kind"] != "unlocated")
+        cleared = match == "unrelated" or (row["pain"] == "denied" and match == "matched")
         reported = row["pain"] == "reported" and known
         checks.append({"group": "body_self_report", "record_id": row["id"],
-            "applicable": True if denied else False if reported else None,
-            "reason_codes": [] if denied else ["latest_body_pain_report_requires_current_review"] if reported else
+            "applicable": True if cleared else False if reported else None,
+            "reason_codes": [] if cleared else ["latest_body_pain_report_requires_current_review"] if reported else
                             ["body_pain_scope_or_status_requires_clarification"],
             "scope_status": match, "observations": {**scope, **{k: row.get(k) for k in (
                 "observed_at", "available_at", "pain", "movement_impact", "source_revision_id")}}})
     return checks
 
 
-def session_applicability(observations, symptoms, action_scopes, *, action_side=None, instance_id=None):
+def session_applicability(observations, symptoms, action_scopes, *, action_side=None, instance_id=None, session_id=None):
     """One body decision per instance. Missing answers add no numeric gate."""
-    checks = _body_checks(symptoms, action_scopes, action_side)
+    checks = _body_checks(symptoms, action_scopes, action_side, instance_id, session_id)
     rows = []
     limits, pending = [], []
     restricted = exhausted = False
     for obs in observations:
-        match = _match(obs, action_scopes, action_side)
+        match = (_symptom_match(obs, action_scopes, action_side, instance_id, session_id)
+                 if obs["metric"] == "STATE-PAIN" else _match(obs, action_scopes, action_side))
         if match == "other":
             continue
         row = {**obs, "scope_status": match}
@@ -234,13 +263,20 @@ def session_applicability(observations, symptoms, action_scopes, *, action_side=
         location = _label(row)
         reason, applicable = None, None
         if metric == "STATE-PAIN":
-            if row["value"] == "reported" and match == "matched" and row["muscle"]:
+            if match == "unrelated":
+                continue
+            note = f"。你写了“{row['movement_impact']}”" if row.get("movement_impact") else ""
+            if match == "affected" or (row["value"] == "reported" and match == "matched" and row["muscle"]):
                 restricted = True
-                limits.append("已记录相关不适（" + location + "）")
+                detail = "（" + location + "）" if location else ""
+                limits.append(f"已记录相关不适{detail}{note}。本动作暂停进阶")
                 reason, applicable = "latest_body_pain_report_requires_current_review", False
             elif row["value"] != "denied" or match != "matched":
-                pending.append((location + "不适待确认") if location else
-                               "已记录不适，部位待确认" if row["value"] == "reported" else "不适状态待确认")
+                if row["value"] == "reported":
+                    what = location + "不适" if location else "已记录不适，部位待确认。"
+                    pending.append(what + "是否影响本动作尚待核对" + note + "。核对前暂停进阶")
+                else:
+                    pending.append(location + "不适状态待确认")
                 reason = "body_pain_scope_or_status_requires_clarification"
             if any(c["record_id"] == ref for c in checks):
                 continue
@@ -264,7 +300,9 @@ def session_applicability(observations, symptoms, action_scopes, *, action_side=
     current = {ref for row in rows for ref in row["record_refs"]}
     for check in checks:
         if check["record_id"] not in current and check["applicable"] is not True:
-            pending.append("上次" + _label(check["observations"]) + "不适记录待核对")
+            prior = check["observations"]
+            impact = f"。你写了“{prior['movement_impact']}”" if prior.get("movement_impact") else ""
+            pending.append("上次" + _label(prior) + "不适记录待核对" + impact + "。核对前暂停进阶")
     # A reported limitation (including scoped soreness) needs a current
     # check before a direct plan change. Silence alone is not a restriction.
     allowed = not limits and not pending and all(c["applicable"] is True for c in checks)
@@ -275,7 +313,7 @@ def session_applicability(observations, symptoms, action_scopes, *, action_side=
         status = "restricted"
     elif exhausted:
         status = "fatigue"
-    elif (allowed and not limits and pain and fatigue and all(r["value"] == "denied" for r in pain)
+    elif (allowed and not limits and pain and fatigue and all(r["value"] == "denied" or r["scope_status"] == "unrelated" for r in pain)
           and all(r["response_label"] == "无" for r in fatigue)):
         status = "conditional"
     return {"version": VERSION, "instance_id": instance_id, "status": status, "recordable": True,

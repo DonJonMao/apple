@@ -47,6 +47,7 @@ class ImportResult:
     date_min: Optional[str] = None
     date_max: Optional[str] = None
     exported_at: Optional[str] = None
+    skipped_by_reason: dict[str, int] = field(default_factory=dict)
 
     def as_dict(self) -> dict[str, Any]:
         return {
@@ -56,6 +57,7 @@ class ImportResult:
             "records_inserted": self.records_inserted,
             "records_deduplicated": self.records_deduplicated,
             "records_skipped": self.records_skipped,
+            "skipped_by_reason": self.skipped_by_reason,
             "errors_count": self.errors_count,
             "unknown_type_counts": self.unknown_type_counts,
             "error_samples": self.error_samples,
@@ -284,6 +286,8 @@ def _iter_export(
                                 f"invalid Record timestamp: {attrs.get('startDate', '')[:80]}"
                             )
                     result.records_skipped += 1
+                    key = reason or "other"
+                    result.skipped_by_reason[key] = result.skipped_by_reason.get(key, 0) + 1
                 else:
                     date = data.get("local_date")
                     if date and (result.date_min is None or date < result.date_min):

@@ -1,7 +1,7 @@
 """Project frozen task segments and their paired observations into the monthly reading."""
 from collections import defaultdict
 
-from healthzip.analytics.report_observations import change_reading, load_label
+from healthzip.analytics.report_observations import change_reading, load_label, sleep_coverage
 from healthzip.science.contracts import instant
 
 from .observation_execution import next_check
@@ -139,6 +139,8 @@ def _exposure_reading(item, metric, fact):
         if counter:
             text += f"此前也有{title}{change}而表现增加的反例。"
         return metric, text
+    elif sleep and len(paired) != len(tail):
+        return "execution", sleep_coverage(item)
     elif supports or len(paired) != len(tail):
         return "execution", f"近期回落与{title}变化并不完全对应，无法单独解释。"
     elif sleep:

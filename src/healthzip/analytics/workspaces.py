@@ -19,12 +19,17 @@ from healthzip.normalize import quantity_value
 from healthzip.science import evaluate
 from healthzip.science.contracts import Window, instant
 from healthzip.science.observations import evaluate as evaluate_observation
-from healthzip.science.state import comparison_windows, physiology_stream_key, record_conditions
+from healthzip.science.state import (
+    comparison_windows,
+    physiology_stream_key,
+    record_conditions,
+    stream_key,
+)
 
 from .cache import WORKSPACE_CACHE_SECONDS, cached, revision_identity
 from .v13 import metric_card
 
-SCOPE_VERSION = "body-workspace-scope-v3.0.0"
+SCOPE_VERSION = "body-workspace-scope-v3.1.0"
 _SPECS = {
     "心率": (("resting_heart_rate_bpm", "hrv_sdnn_ms", "heart_rate_bpm"), ("STATE-RHR", "STATE-SDNN")),
     "心率 / HRV": (("resting_heart_rate_bpm", "hrv_sdnn_ms", "heart_rate_bpm"), ("STATE-RHR", "STATE-SDNN")),
@@ -275,7 +280,8 @@ def _ordinary_heart_observations(records, start, cutoff, zone, *, display_limit=
 
 def analyze_workspace(repo, workspace, window_days=30, timezone_name="Asia/Shanghai", cutoff_time=None,
                       *, period=None, window_start=None, source_filter=None, baseline_days=DEFAULT_BASELINE_DAYS,
-                      comparison_start=None, comparison_end=None, sleep_window_end=None):
+                      comparison_start=None, comparison_end=None, sleep_window_end=None,
+                      card_stream=None):
     """Read only the page's scientific dependencies, using one committed snapshot.
 
     Ordinary browsing never initializes training, persists analysis, runs RAG or
@@ -328,8 +334,14 @@ def analyze_workspace(repo, workspace, window_days=30, timezone_name="Asia/Shang
     comparisons = (comparison_windows(Window(start.isoformat(), cutoff.isoformat(), visible_at.isoformat(), timezone_name),
                    previous=previous, baseline_days=baseline_days) if start < cutoff else None)
     source_filter = tuple(sorted(source_filter or ()))
+    if card_stream is not None:
+        card_stream = tuple(card_stream)
+        if (workspace not in {"心率", "睡眠", "体重", "有氧"} or len(card_stream) != 4
+                or card_stream[0] not in source_filter):
+            raise ValueError("card_stream_requires_matching_source")
     arguments = {"scope_version": SCOPE_VERSION, "workspace": workspace, "window_days": int(window_days),
                  "period": period, "window_start": window_start, "source_filter": source_filter,
+                 "card_stream": card_stream,
                  "baseline_days": baseline_days, "comparison_start": comparison_start, "comparison_end": comparison_end,
                  "timezone": timezone_name, "cutoff": cutoff.isoformat(),
                  "visible_at": visible_at.isoformat(),
@@ -350,6 +362,13 @@ def analyze_workspace(repo, workspace, window_days=30, timezone_name="Asia/Shang
             scientific_types = tuple(kind for kind in canonical_types if kind != "heart_rate_bpm")
             records, plan = _body_snapshot(repo, cutoff, query_start, scientific_types,
                                           source_filter=source_filter, timings=timings, visible_at=visible_at)
+            if card_stream is not None:
+                # A name alone can describe multiple devices or protocols. Scope
+                # the selected metric before evaluation, including its baseline.
+                target = {"心率": "resting_heart_rate_bpm", "睡眠": "sleep_stage",
+                          "体重": "body_mass_kg", "有氧": "vo2_max_ml_kg_min"}[workspace]
+                identity = physiology_stream_key if workspace == "心率" else stream_key
+                records = [r for r in records if r["canonical_type"] != target or identity(r) == card_stream]
             ordinary = {}
             ordinary_latest = None
             if "heart_rate_bpm" in canonical_types and start < cutoff:
@@ -389,6 +408,7 @@ def analyze_workspace(repo, workspace, window_days=30, timezone_name="Asia/Shang
                      "metrics": metrics, "comparisons": {key: value["comparison"] for key, value in metrics.items() if "comparison" in value}, "cutoff_time": visible_at.isoformat(), "cutoff_mode": arguments["cutoff_mode"],
                      "window_start": start.isoformat(), "window_end": cutoff.isoformat(), "timezone": timezone_name,
                      "data_version": data_version, "query_plan": plan, "source_filter": list(source_filter),
+                     "card_stream": card_stream,
                      "latest_observed_at": max([row["event_end"] for row in page_records
                          if instant(row["event_end"]) <= cutoff] + ([ordinary_latest] if ordinary_latest else []), key=instant, default=None),
                      "input_scope": "workspace_canonical_types_only",

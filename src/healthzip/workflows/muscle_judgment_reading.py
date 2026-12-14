@@ -272,6 +272,8 @@ def state_reading(check):
         return "已记录相关不适，不为复测继续或追平历史次数。"
     if status == "fatigue":
         return "已记录明显疲劳，先核对当天状态和热身反应，按已有规则调整，不为复测硬做。"
+    if any(obs.get("scope_status") == "unrelated" for obs in check.get("observations", ())):
+        return "本场已确认所报不适与此动作无关，仍需核对疲劳与热身反应。"
     if status == "conditional":
         return "已记录无相关不适、无疲劳。热身正常、状态未变且计划允许时才观察。"
     if any(row.get("applicable") is not True for row in check.get("checks", ())):

@@ -573,6 +573,8 @@ def followup_reading(action):
             return prefix + "签发前的补录仅作历史。另核对实际先后和条件，不作跟进判断。"
         if action.get("interrupted"):
             return prefix + "中途更换过条件，不跨段判升降。回到原条件后另行观察。"
+        if action.get("stopped_refs"):
+            return prefix + "有中止尝试，没有新完成组，暂不更新原判断。"
         return prefix + ("新条件另记，原条件仍待观察。" if status == "incompatible_conditions" else
                          "还没有新记录，仍待观察。")
     points = followup.get("history") or followup["points"]

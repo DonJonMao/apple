@@ -181,6 +181,7 @@ def _candidate_rows(actions, *, include_plan_checks=False):
                            "exercise_id":action.get("exercise_id", action.get("catalog_id")),
                            "group_index":group_index,"option_index":option_index,"target_set_uuid":group["set_uuid"],
                            "target_version":action.get("target_version"),"source_set_id":basis.get("source_set_id"),
+                           **_selected(option.get("confirmation") or {}, ("plan_scope",)),
                            **_selected(option, ("strategy","load","load_unit","reps","rir"))}
 
 
@@ -359,7 +360,7 @@ def _computed_projection(facts, point_ids, exercises, tracks, scope, allow_sensi
     zone = ZoneInfo(scope.get("timezone") or "UTC")
     cutoff_day = instant(scope["cutoff_time"]).astimezone(zone).date()
     scalar_keys = {"pattern", "status", "metric", "unit", "kind", "recent_direction"}
-    structural_keys = {"in_period", "reference", "body", "sleep", "physiology", "transitions", "pairs",
+    structural_keys = {"coverage", "falls", "paired_falls", "recent_missing", "in_period", "reference", "body", "sleep", "physiology", "transitions", "pairs",
                        "decline_pairs", "support", "counterexamples", "missing", "trailing_decreases",
                        "median", "first", "last", "max", "min", "value", "before", "after", "delta",
                        "count", "n", "sessions", "days", "records", "set_position", "load", "load_unit",

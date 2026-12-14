@@ -22,25 +22,67 @@ def _save_network_consent():
     set_network_consent(st.session_state["_setting_network_consent"])
 
 
-def import_summary(result, *, sync=False):
+def import_feedback(result, *, sync=False):
+    """Return a public receipt without paths, free-form exceptions or raw XML."""
+    if result.get("status") == "already_imported":
+        return "info", "此前已导入，未重复写入。"
     batches = result.get("batches", []) if sync else [result]
-    added = sum(int(row.get("new", row.get("records_inserted", 0)) or 0) for row in batches)
-    duplicate = sum(int(row.get("duplicate", row.get("records_deduplicated", 0)) or 0) for row in batches)
-    updated = sum(int(row.get("updated", 0) or 0) for row in batches)
-    deleted = sum(int(row.get("deleted", 0) or 0) for row in batches)
-    invalid = sum(int(row.get("invalid", row.get("errors_count", 0)) or 0) for row in batches)
-    errors = list(result.get("errors") or [])
-    details = errors + [message for row in batches for message in row.get("error_samples", [])]
-    if sync:
-        details += [message for row in batches for message in row.get("errors", [])]
-    message = f"新增 {added:,} 条，重复 {duplicate:,} 条，更新 {updated:,} 条，删除 {deleted:,} 条"
-    if errors or invalid or result.get("status") in {"partial_failed", "failed"}:
-        st.warning(f"本次导入部分未完成：{message}；{len(errors) + invalid} 项需要检查。")
-        with st.expander("查看本次导入问题"):
-            for error in dict.fromkeys(details):
-                st.write(str(error))
-    else:
-        st.success("本次同步完成：" + message if sync else "本次导入完成：" + message)
+
+    def total(key, fallback=None):
+        return sum(int(row.get(key, row.get(fallback, 0)) or 0) for row in batches)
+
+    added, duplicate = total("new", "records_inserted"), total("duplicate", "records_deduplicated")
+    updated, deleted = total("updated"), total("deleted")
+    seen, skipped = total("records_seen"), total("records_skipped")
+    issues = total("invalid", "errors_count") + len(result.get("errors") or [])
+    failed = issues or result.get("status") in {"partial_failed", "failed"}
+    if not seen and not added and not duplicate:
+        if failed:
+            cause = "文件解析未完成" if result.get("status") == "partial_failed" else "读取未完成"
+            return "warning", cause + "，未新增记录。请检查文件是否完整、可读，格式是否正确。"
+        if sync:
+            if not result.get("files_seen"):
+                return "info", "未找到可同步的 JSON 或 JSONL 文件。请检查所选目录。"
+            if batches and all(row.get("status") == "unchanged" for row in batches):
+                return "info", "文件未变化，未重复写入。"
+        return "info", "未读到数据记录。请确认导出内容和日期范围。"
+
+    parts = [f"读取 {seen:,} 条"] if seen else []
+    hints = []
+    if skipped:
+        # A backfill can retain historical unknown types. Count this read only.
+        reasons = result.get("skipped_by_reason", {})
+        unknown = reasons.get("unknown_type", 0)
+        if "skipped_by_reason" not in result:
+            unknown = min(skipped, sum(result.get("unknown_type_counts", {}).values()))
+        if unknown:
+            parts.append(f"暂不支持 {unknown:,} 条")
+            hints.append("请保留原包以便后续重新导入。")
+        cycle = reasons.get("cycle_disabled", 0)
+        if cycle:
+            parts.append(f"未选周期数据，跳过 {cycle:,} 条")
+        invalid = reasons.get("invalid_timestamp", 0)
+        if invalid:
+            parts.append(f"时间无效，跳过 {invalid:,} 条")
+        other = skipped - unknown - cycle - invalid
+        if other:
+            parts.append(f"另跳过 {other:,} 条")
+    parts.append(f"新增 {added:,} 条" if added else "未新增")
+    for field, label in ((duplicate, "重复"), (updated, "更新"), (deleted, "删除")):
+        if field:
+            parts.append(f"{label} {field:,} 条")
+    if failed:
+        parts.append(f"{issues} 项需要检查" if issues else "部分未完成")
+        hints.append("请检查数据格式、时间和文件完整性。")
+    message = "，".join(parts) + "。" + "".join(hints)
+    if failed:
+        return "warning", "本次读取未完成。" + message
+    return ("info" if skipped or not (added or updated or deleted) else "success"), message
+
+
+def import_summary(result, *, sync=False):
+    style, message = import_feedback(result, sync=sync)
+    getattr(st, style)(("增量同步 · " if sync else "Apple Health · ") + message)
 
 
 def render_settings():
@@ -85,6 +127,8 @@ def render_settings():
             except (ZoneInfoNotFoundError, ValueError, OSError, sqlite3.Error) as exc:
                 st.error(f"设置未保存：{exc}")
             else:
+                from healthzip.ui.calendar_cards import clear_card
+                clear_card()
                 st.session_state["database_path"] = database
                 st.session_state["analysis_timezone"] = zone
                 st.success("工作区与时区已保存；浏览器训练草稿按工作区隔离。")

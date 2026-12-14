@@ -21,7 +21,7 @@ from healthzip.training.service import TrainingService
 from .cache import WORKSPACE_CACHE_SECONDS, cached, revision_identity
 from .workouts import _nonnegative, _recorded_energy, _totals
 
-SUMMARY_VERSION = "workspace-calendar-summary-3.1.0"
+SUMMARY_VERSION = "workspace-calendar-summary-3.2.0"
 _DOMAINS = {
     "总览": ("heart", "sleep", "workout", "body", "strength"),
     "心率": ("heart",), "体重": ("weight",), "有氧": ("cardio",),
@@ -97,6 +97,8 @@ def _numeric_fact(label, items, unit, key, metric, *, value_key="value", id_key=
             "sample_count": sum(point.get("n", len(point.get(id_key, []))) for point in points),
             "observed_days": len(dates), "dates": dates, "source_record_ids": ids,
             "statistics": statistics, "metric_id": metric["metric_id"],
+            "points": [{"date": point["date"], "value": point[value_key],
+                        "ids": list(point.get(id_key, []))} for point in points],
             "metric_algorithm_version": metric["algorithm_version"],
             "data_status": metric["data_status"], "evidence_status": metric["evidence_status"],
             "limitations": metric.get("limitations", []), "aggregation": "equal_weight_recorded_daily_values"}
@@ -122,6 +124,7 @@ def _daily_summary(records, output, identity, label, unit, *, positive=False):
                 f"{'中位数' if fact['statistic_kind'] == 'median' else '平均'} {_number(fact['value'])} {unit}，范围 {_number(stats['minimum'])}–{_number(stats['maximum'])} {unit}。")
         if identity == "BODY-MASS-DAILY" and len(points) > 1:
             text += f"本期末次与首次日值相差 {stats['first_to_last_change']:+.1f} kg。"
+        fact["conclusion"] = text
         output["conclusions"].append(text)
 
 
@@ -154,9 +157,10 @@ def _sleep_summary(records, output):
                                "已观察时长不证明完整主睡眠；零时长与缺失日期不纳入均值。"]
         output["facts"].append(fact)
         stats = fact["statistics"]
-        output["conclusions"].append(
+        fact["conclusion"] = (
             f"{fact['source']}：{fact['observed_days']} 个有效结束日期的已观察睡眠，"
             f"中位数 {_number(stats['median'])} 小时，范围 {_number(stats['minimum'])}–{_number(stats['maximum'])} 小时；仅统计正时长记录。")
+        output["conclusions"].append(fact["conclusion"])
     output["limitations"].append("睡眠缺失与零时长不填为 0，不据此推断佩戴情况或没有睡眠。")
 
 
@@ -197,6 +201,13 @@ def _workout_summary(records, output, start, cutoff, zone):
         groups[stream_key(row)].append({"date": when.astimezone(zone).date().isoformat(), "id": row["id"],
             "duration_seconds": _nonnegative(row.get("duration_seconds")), "energy_kcal": energy,
             "suspected_duplicate": bool(row.get("suspected_duplicate"))})
+    if groups:
+        all_rows = [row for rows in groups.values() for row in rows]
+        # The activity detail uses this same aggregation over distinct visible
+        # Workout records. Keep per-device totals below for source inspection.
+        output["workouts"] = {
+            **_totals(all_rows), "source_record_ids": sorted(row["id"] for row in all_rows)
+        }
     for key, rows in groups.items():
         totals = _totals(rows)
         dates = sorted({row["date"] for row in rows})
@@ -275,14 +286,16 @@ def _compute(repo, service, domains, cutoff, zone, selected_period=None):
             if table == "body_measurement" and not {"body", "weight"}.intersection(domains):
                 continue
             selected = samples_as_of(repo, cutoff.isoformat(), table, window_start=earliest.isoformat(),
-                window_end=cutoff.isoformat(), canonical_types=types if table == "health_sample" else ["body_mass_kg"])
+                window_end=cutoff.isoformat(), include_revision_ids=True,
+                canonical_types=types if table == "health_sample" else ["body_mass_kg"])
             records.extend(_adapt(selected, table))
             source_counts[table] = len(selected)
     workouts = (_adapt(samples_as_of(repo, cutoff.isoformat(), "workout", window_start=earliest.isoformat(),
-                window_end=cutoff.isoformat()), "workout") if "workout" in domains and earliest < cutoff else [])
+                window_end=cutoff.isoformat(), include_revision_ids=True), "workout") if "workout" in domains and earliest < cutoff else [])
     strength = service.history_summary_as_of(cutoff_time=cutoff.isoformat(), window_start=earliest.isoformat(),
                window_end=cutoff.isoformat()) if "strength" in domains and earliest < cutoff else []
     labels = _source_labels(records + workouts)
+    revisions = {row["id"]: row["source_revision_id"] for row in records + workouts}
     output = []
     for period, label, local_start, selected_end in periods:
         start = instant(local_start)
@@ -315,6 +328,9 @@ def _compute(repo, service, domains, cutoff, zone, selected_period=None):
                 _strength_summary(strength, item, start, selected_end, zone)
             item.pop("_evaluation")
         item.pop("_source_labels")
+        for fact in item["facts"] + ([item["workouts"]] if "workouts" in item else []):
+            if "metric_id" in fact or "workout_count" in fact:
+                fact["source_revisions"] = {key: revisions[key] for key in fact["source_record_ids"]}
         if not item["conclusions"]:
             item["conclusions"] = [f"{label}截至当前暂无可用于此工作区摘要的有效记录；可继续查看历史或记录新的数据。"]
         dates = {day for fact in item["facts"] for day in fact.get("dates", [])}

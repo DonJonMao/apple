@@ -38,7 +38,7 @@ def apply_theme():
             "paper_bgcolor": "rgba(0,0,0,0)",
             "plot_bgcolor": "rgba(0,0,0,0)",
             "font": {"family": "system-ui, sans-serif", "color": "#A3AFBF", "size": 14},
-            "colorway": ["#38BFA3", "#89A9E8", "#D7B77B", "#BEA4CF"],
+            "colorway": ["#128779", "#567ecd", "#b66c13", "#ad58a3"],
             "xaxis": {"gridcolor": "#2B3543", "zeroline": False, "automargin": True},
             "yaxis": {"gridcolor": "#2B3543", "zeroline": False, "automargin": True},
             "margin": {"l": 12, "r": 12, "t": 20, "b": 12},

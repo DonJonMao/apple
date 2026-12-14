@@ -72,6 +72,9 @@ else:
                     f'data-server-ms="{st.session_state["page_timing"]["server_seconds"] * 1000:.3f}"></span>',
                     unsafe_allow_html=True)
 route = current_route(page)
+if "card" in st.query_params and not st.query_params["card"].startswith(route + "."):
+    from healthzip.ui.calendar_cards import clear_card
+    clear_card()
 if st.query_params.get("workspace") != route:
     st.query_params["workspace"] = route
 render_footer()

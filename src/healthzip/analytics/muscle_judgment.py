@@ -8,7 +8,7 @@ from zoneinfo import ZoneInfo
 from healthzip.science.contracts import Window, canonical_hash, finite, instant
 from healthzip.training.ontology import muscle_target_registry
 
-VERSION = "muscle-judgment-facts-1.8.0"
+VERSION = "muscle-judgment-facts-1.9.0"
 BACKGROUND_DAYS = 42
 MAX_TRACKS = 12
 MAX_POINTS = 96
@@ -89,6 +89,7 @@ def _point(row, track, scope, lower, upper, day_zero, zone, event_bindings):
             "normalized_load": finite(row.get("load")), "normalized_unit": row.get("unit"), "load_basis": track.get("load_basis"),
             "rir": row.get("rir"), "rir_interval": row.get("rir_interval"), "rpe": row.get("rpe"),
             "rpe_scale": row.get("rpe_scale"), "rest_seconds": row.get("rest_seconds"), "quality": quality,
+            "rest_planned": row.get("rest_planned"), "rest_inferred": row.get("rest_inferred"),
             "rest_recorded_method": row.get("rest_recorded_method"), "rir_qualifier": row.get("rir_qualifier"),
             "pain_flag": bool(pain) if pain is not None else None, "stop_reason": row.get("stop_reason"),
             "is_reference": row.get("reference_set") is True, "comparison_eligible": not restrictions,
@@ -479,7 +480,7 @@ def _case(meta, scope, rows, plan, declarations, *, body=(), priority_missing=Fa
                           "exercise_position", "prior_completed_work_sets", "attribution", "sleep", "physiology", "late_body",
                           "same_task_repeatability")
     if scope["kind"] in {"week", "month"}:
-        fingerprint_fields += ("previous_actual_ref", "previous_actual_time", "previous_uncertain")
+        fingerprint_fields += ("rest_planned", "rest_inferred", "stop_reason", "previous_actual_ref", "previous_actual_time", "previous_uncertain")
     case = {"version": VERSION, "target_id": meta["target_id"], "target_label": meta["label_zh"], "scope": scope,
             "attribution": {"basis": sorted(bases),
                             "declarations": [unique[key] for key in sorted(unique)],

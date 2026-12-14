@@ -134,7 +134,23 @@ def _session(svc, identity):
     session = svc.get_session(identity)
     equipment = {entry["id"]: entry["label"] for entry in svc.list_equipment()} if any(
         item["condition"].get("equipment_instance_id") for item in session["exercises"]) else {}
+    adoptions = {}
+    for record in svc.repo.rows(
+        "SELECT a.result_json FROM training_event a WHERE a.user_id=? AND a.entity_type='session_review_adoption' "
+        "AND a.action='apply_session_review_option' AND a.status='applied' AND json_extract(a.result_json,'$.session_id')=? "
+        "AND NOT EXISTS(SELECT 1 FROM training_event t WHERE t.user_id=a.user_id AND t.entity_type='set' "
+        "AND t.entity_id=json_extract(a.result_json,'$.set_uuid') AND t.action='update_set_target' "
+        "AND t.status='applied' AND t.rowid>a.rowid) ORDER BY a.rowid",
+        (svc.user_id, session["id"]),
+    ):
+        receipt = json.loads(record[0])["adoption"]
+        adoptions[receipt["target_set_uuid"]] = receipt
     for item in session["exercises"]:
+        for row in item["sets"]:
+            receipt = adoptions.get(row["set_uuid"])
+            if (receipt and receipt.get("plan_after") == row["planned"] and receipt["instance_id"] == item["id"]
+                    and receipt["revision_after"] <= row["revision"]):
+                row["adopted_from"] = receipt["plan_before"]
         item["equipment_instance_label"] = equipment.get(item["condition"].get("equipment_instance_id"))
         item["thumbnail"], item["media"] = _media(svc, item["catalog_id"])
         item["load_label"] = LOAD_LABELS.get(item["condition"].get("load_basis"), "口径待确认")
@@ -663,19 +679,19 @@ def _save_set(svc, payload, event_id):
     return svc.edit_set(current["set_uuid"], changes, base_revision=_revision(payload), event_id=event_id)
 
 
-def _apply_session_review_option(svc, payload, state, event_id):
+def _apply_session_review_option(svc, payload, state, event_id, *, checking):
     """Bind the active browser session; the write service rechecks the signed option."""
     current = state.get("session_id")
     if not current or svc._session(current)["id"] != svc._session(payload["session_id"])["id"]:
         raise TrainingError("当前训练已切换，请回到对应训练核对本组")
     _revision(payload)
-    return svc.apply_session_review_option(payload, current_session_id=current,
-                                            context_id=state.get("context_id"), event_id=event_id)
+    command = svc.check_session_review_option if checking else svc.apply_session_review_option
+    return command(payload, current_session_id=current, context_id=state.get("context_id"), event_id=event_id)
 
 
 def _dispatch(svc, action, p, state, event_id):
-    if action == "apply_session_review_option":
-        return _apply_session_review_option(svc, p, state, event_id)
+    if action in {"apply_session_review_option", "check_session_review_option"}:
+        return _apply_session_review_option(svc, p, state, event_id, checking=action == "check_session_review_option")
     if action == "start_session":
         # Never accept a selected calendar date as today's occurrence time.
         title = str(p.get("name") or "")
@@ -879,6 +895,8 @@ def handle_command(repo, command, state):
             return receipt
         receipt = {"id": identity, "action": action, "status": "saved", "data": data}
     except TrainingError as exc:
+        if action == "apply_session_review_option":
+            svc.record_option_refusal(p, identity, str(exc))
         message = str(exc)
         for raw, friendly in {"load_value": "重量/刻度", "load_unit": "负荷单位",
             "duration_s": "时长秒数", "distance_m": "距离米数", "reps": "次数",

@@ -212,7 +212,7 @@ def _chart(rows, value, title, *, observations=False):
     factory = px.scatter if observations or not contiguous or len(chart_rows) != len(rows) else px.line
     args = {} if factory is px.scatter else {"markers": True}
     figure = factory(chart_rows, x="日期", y=value, color="来源", **args,
-                     color_discrete_sequence=["#38BFA3", "#94A7D6", "#D6B376", "#C79FCB"])
+                     color_discrete_sequence=["#128779", "#567ecd", "#b66c13", "#ad58a3"])
     figure.update_traces(marker={"size": 7}, hovertemplate="%{x|%Y-%m-%d}<br>" + title + "：%{y:.2f}<extra>%{fullData.name}</extra>")
     figure.update_layout(height=280, margin={"t": 12, "b": 32, "l": 12, "r": 12},
                          font={"family": "system-ui, sans-serif", "color": "#F1F5F9"},
@@ -220,7 +220,7 @@ def _chart(rows, value, title, *, observations=False):
                          legend={"title_text": "", "orientation": "h", "y": -0.22},
                          xaxis={"title": None, "showgrid": False, "type": "date", "tickformat": "%m/%d"},
                          yaxis={"title": title, "gridcolor": "#2B3543", "zeroline": False})
-    st.plotly_chart(figure, use_container_width=True, config={"displayModeBar": False, "scrollZoom": False})
+    st.plotly_chart(figure, theme=None, use_container_width=True, config={"displayModeBar": False, "scrollZoom": False})
     if len(chart_rows) < len(rows):
         st.caption(f"图表保留各段高低观测点（{len(chart_rows)} / {len(rows)}）；统计仍使用全部有效记录。")
 
@@ -595,11 +595,11 @@ def _sleep_scope_selection(view, repo):
                 figure = go.Figure()
                 for number, interval in enumerate(intervals):
                     figure.add_trace(go.Scatter(x=[interval["start"], interval["end"]], y=[number + 1, number + 1],
-                        mode="lines+markers", line={"width": 10, "color": "#38BFA3"}, showlegend=False,
+                        mode="lines+markers", line={"width": 10, "color": "#128779"}, showlegend=False,
                         hovertemplate="%{x}<br>已观察睡眠区间<extra></extra>"))
                 figure.update_layout(height=240, margin={"t": 12, "b": 24, "l": 12, "r": 12},
                     xaxis={"type": "date", "title": "实际观测时间"}, yaxis={"visible": False})
-                st.plotly_chart(figure, use_container_width=True, key="sleep_selected_intervals")
+                st.plotly_chart(figure, theme=None, use_container_width=True, key="sleep_selected_intervals")
         st.caption("观测起止不直接等于实际入睡或起床；没有分期仍保留总时长，整夜完整性保持未确认。")
         _explanation(selected_view, repo)
         st.markdown("**下一步**")

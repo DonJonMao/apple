@@ -210,7 +210,11 @@ def test_distinguish_reps_range_from_fixed_target_and_check_changed_load(service
     assert send(svc, command(review))["status"] == "error"
     assert send(svc, command(review, checked_plan_candidate_id="other"))["status"] == "error"
     assert not events(svc)
-    result = send(svc, command(review, checked_plan_candidate_id=choice["id"]))
+    req = command(review, checked_plan_candidate_id=choice["id"])
+    assert send(svc, req)["status"] == "error"  # Knowing the candidate ID is not a plan review.
+    check = send(svc, {**req, "id": str(uuid4()), "action": "check_session_review_option"})
+    assert check["status"] == "saved" and not events(svc)
+    result = send(svc, command(review, checked_plan_candidate_id=choice["id"], check_event_id=check["data"]["event_id"]))
     assert result["status"] == "saved" and result["data"]["adoption"]["plan_checked"]
     assert svc.get_set(row["set_uuid"])["planned"] == {**PLAN, "load_value": 65, "reps_max": 8}
 
@@ -221,7 +225,7 @@ def test_distinguish_reps_range_from_fixed_target_and_check_changed_load(service
         ({"muscle": "胸", "soreness": 4}, False),
         ({"muscle": "胸", "pain": "reported"}, False),
         ({"muscle": "背", "soreness": 4}, True),
-        ({"muscle": "背", "pain": "reported"}, True),
+        ({"muscle": "背", "pain": "reported"}, False),  # No implicit clearance by region.
         ({"muscle": "背", "fatigue": 3}, False),
         ({"fatigue": 0, "pain": "denied"}, True),
         ({}, True),

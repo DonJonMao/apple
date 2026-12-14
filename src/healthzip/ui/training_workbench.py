@@ -334,7 +334,7 @@ def _secondary(repo, state):
                             [x.strip() for x in text.split(",") if x.strip()], load_unit=chosen):
                     st.success("档位已保存。")
     elif view == "pre_state":
-        _pre_state(repo)
+        _pre_state(repo, state.get("session_id"), target.get("symptom_id"))
     elif view == "catalog_detail":
         item = svc.get_exercise(target.get("exercise_id") or target.get("id"))
         st.subheader(item["name"])
@@ -401,9 +401,10 @@ def _instance_order(svc, instance):
                 st.rerun()
 
 
-def _pre_state(repo):
-    from healthzip.state_log import ANCHORS, save_state
-    from healthzip.training.state_scope import scope_labels
+def _pre_state(repo, session_id=None, symptom_id=None):
+    from healthzip.state_log import ANCHORS, read_action_scope, save_state
+    from healthzip.training.semantics import timestamp
+    from healthzip.training.state_scope import latest_symptom_reports, scope_labels, visible_answers
     from healthzip.ui.training_page import _act
 
     labels = scope_labels()
@@ -423,13 +424,58 @@ def _pre_state(repo):
     soreness = st.selectbox("当前酸痛", [None, 0, 1, 2, 3, 4],
                             format_func=lambda x: "未回答" if x is None else ANCHORS[str(x)])
     soreness_scope = scope("酸痛", "soreness") if soreness is not None else {}
-    pain = st.selectbox("疼痛或不适", [None, "reported", "denied", "unknown"],
+    prior = None
+    if symptom_id:
+        reports = latest_symptom_reports(visible_answers(repo, timestamp()))
+        prior = next((r for r in reports if r["id"] == symptom_id and r["pain"] == "reported"
+                      and r.get("soreness") is None and not r.get("source_name")), None)
+        if not prior:
+            st.warning("原不适记录可能已更新，请按当前情况重新填写。")
+    pain = st.selectbox("疼痛或不适", [None, "reported", "denied", "unknown"], index=1 if prior else 0,
                         format_func=lambda x: {None: "未回答", "reported": "有", "denied": "明确没有", "unknown": "不确定"}[x])
-    pain_scope = scope("不适", "pain") if pain is not None else {}
-    impact = st.text_input("不适对动作的影响") if pain in ("reported", "unknown") else None
+    if prior and pain is not None:
+        pain_scope = {"pain_" + k: prior[k] for k in ("muscle", "side", "location")}
+        location = labels.get(prior["muscle"], prior["muscle"] or "未定位")
+        st.text(f"核对此前报告 · {sides.get(prior['side'], '')}{location} {prior['location'] or ''}")
+        st.caption("保存将追加本次回答，原记录和原回顾保持不变。")
+    else:
+        pain_scope = scope("不适", "pain") if pain is not None else {}
+    impact = (st.text_input("不适对动作的影响", value=(prior or {}).get("movement_impact") or "")
+              if pain in ("reported", "unknown") else None)
+    association = None
+    if pain == "reported" and session_id:
+        svc = TrainingService(repo, initialize=False)
+        session = svc.get_session(session_id)
+        stations = {item["id"]: item["label"] for item in svc.list_equipment()}
+        choices = {}
+        for item in session["exercises"]:
+            if item.get("deleted_at") or item.get("replaced_by_instance_id"):
+                continue
+            condition = item["condition"]
+            name = item["exercise"].get("name") or item["exercise"].get("name_zh")
+            station = stations.get(condition.get("equipment_instance_id"))
+            side = sides.get(condition.get("side"))
+            choices[item["id"]] = " · ".join(filter(None, [f"第 {item['position'] + 1} 项 {name}", station, side]))
+        if choices and session["session_status"] in {"draft", "in_progress", "paused"}:
+            prior_actions = read_action_scope((prior or {}).get("action_scope_json")) or {}
+            if prior_actions.get("session_id") != session["id"]:
+                prior_actions = {}
+            affected = st.multiselect("本场哪些动作受影响（可选）", [*choices, "other", "uncertain"],
+                                      default=[k for k in prior_actions.get("affected", []) if k in choices],
+                                      format_func={**choices, "other": "其他动作", "uncertain": "暂时不确定"}.get,
+                                      placeholder="可多选，未选的动作仍待核对")
+            unrelated = [] if "uncertain" in affected else st.multiselect(
+                "已确认不受影响的动作（可选）", [key for key in choices if key not in affected],
+                default=[k for k in prior_actions.get("unrelated", []) if k in choices and k not in affected],
+                format_func=choices.get, placeholder="只选择本场已确认无关的动作")
+            st.caption("本场未确认的动作暂停进阶，仍可手记实际情况。")
+            if affected or unrelated:
+                association = {"session_id": session["id"], "affected": [k for k in affected if k in choices],
+                               "unrelated": unrelated, "other": "other" in affected,
+                               "uncertain": "uncertain" in affected}
     if st.button("保存当前状态"):
         if _act(save_state, repo, fatigue=fatigue, soreness=soreness, pain=pain,
-                **soreness_scope, **pain_scope, movement_impact=impact or None):
+                **soreness_scope, **pain_scope, movement_impact=impact or None, pain_actions=association):
             st.success("已保存。")
 
 

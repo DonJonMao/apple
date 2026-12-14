@@ -391,7 +391,7 @@ def _scoped_tracks(groups):
     return scoped, aliases
 
 
-def build_observation_summary(cases, window, *, body_series=(), period="month", ordinary=None, plan_date=None):
+def build_observation_summary(cases, window, *, body_series=(), period="month", ordinary=None, plan_date=None, attempts=()):
     """Freeze a readable projection of the same full facts sent for explanation."""
     from healthzip.analytics.cross_target_report import cross_target_review
     from healthzip.analytics.display_format import format_measurement
@@ -535,6 +535,22 @@ def build_observation_summary(cases, window, *, body_series=(), period="month", 
     dates = sorted({p["date"] for p in records.values()})
     training = window.get("training") or {}
     actions = list(actions.values())
+    # A stopped attempt is real activity but never a completed follow-up.
+    # Keep its identity on the local reading without changing the signed baseline.
+    if attempts:
+        for action in actions:
+            prior = action.get("prior_observation") or {}
+            if action["status"] != "awaiting_observation" or not prior.get("cutoff_time"):
+                continue
+            condition = action.get("comparison_condition") or {}
+            stopped = [p["id"] for p in attempts
+                       if p["exercise_id"] == action["exercise_id"]
+                       and p["set_position"] == action["set_position"]
+                       and instant(p["occurred_at"]) > instant(prior["cutoff_time"])
+                       and all(not condition.get(k) or condition[k] == p.get(k)
+                               for k in ("side", "equipment_instance_id"))]
+            if stopped:
+                action["stopped_refs"] = stopped
     # Follow the same question as the brief. Keep the actual chronology in
     # records and findings. Only the entry point of each drill-down differs.
     shared = overall["pairs"][-1] if overall["pairs"] else {}
@@ -638,6 +654,10 @@ def build_observation_summary(cases, window, *, body_series=(), period="month", 
                 _, local = (week_brief(*args, [], "", plan_date=plan_date)
                             if weekly else brief_reading(*args))
                 scope["brief"] = {k: local[k] for k in ("action", "safety", "body", "update")}
+        elif graph["scopes"][0].get("guide"):
+            guide = graph["scopes"][0]["guide"]
+            if guide.get("execution_change"):
+                brief.update(action=guide["next"], update=guide["change"])
         extra["graph"] = graph
     if weekly:
         pair_dates = {instant(sleep["ended_at"]).astimezone(ZoneInfo(window["timezone"])).date()
@@ -656,7 +676,7 @@ def build_observation_summary(cases, window, *, body_series=(), period="month", 
     if weekly or ordinary:
         extra["action_groups"] = [t for t in targets if t["target_id"] is None]
         targets = [t for t in targets if t["target_id"] is not None]
-    return {"version": "observation-reading-8", "period": period, "window": window, "targets": targets,
+    return {"version": "observation-reading-9", "period": period, "window": window, "targets": targets,
             **extra, "brief": brief, "review_focus": focus, "evidence": evidence,
             "body": body, "actions": actions, "records": ordered,
             "overall_review": overall,

@@ -191,7 +191,7 @@ def _association(association, namespace="period"):
                 text=[row["date"] for row in pairs], mode="markers", name="真实配对",
                 hovertemplate="%{text}<br>睡眠 %{x:.2f} 小时<br>SDNN %{y:.2f} ms<extra></extra>"))
             fig.update_layout(height=270, xaxis_title="测量前已观察睡眠（小时）", yaxis_title="同条件 SDNN 日代表值（ms）")
-            st.plotly_chart(fig, use_container_width=True, key="question_association:" + namespace + ":" + str(index), config={"displayModeBar": False})
+            st.plotly_chart(fig, theme=None, use_container_width=True, key="question_association:" + namespace + ":" + str(index), config={"displayModeBar": False})
             st.caption("图为原始配对散点，未扣除时间等因素；不是调整后的拟合效果图。")
         with st.expander("本组配对日期与适用性 " + str(index + 1)):
             if identity:
@@ -224,7 +224,7 @@ def _association(association, namespace="period"):
             fig.add_trace(go.Scatter(x=[row.get("end") or row.get("date") for row in records], y=[row.get("value") for row in records],
                 mode="markers", name=source + " / " + device))
         fig.update_layout(height=250, yaxis_title="实际 SDNN（ms）", xaxis_title="实际测量时刻")
-        st.plotly_chart(fig, use_container_width=True, key="question_association_raw:" + namespace, config={"displayModeBar": False})
+        st.plotly_chart(fig, theme=None, use_container_width=True, key="question_association_raw:" + namespace, config={"displayModeBar": False})
         with st.expander("原始 SDNN 与记录睡眠事件"):
             st.dataframe(raw, hide_index=True)
             if association.get("raw_sleep_events"):
@@ -282,7 +282,7 @@ def render_ordinary_training(review, *, show_summary=True, namespace="ordinary")
                     name=f"{load:g} {group['unit']}" if load is not None else "负荷未填写／自重"))
         if fig.data:
             fig.update_layout(height=260, xaxis_title="实际记录日期", yaxis_title="已完成次数")
-            st.plotly_chart(fig, use_container_width=True, key="ordinary_chart:" + namespace + ":" + selected, config={"displayModeBar": False})
+            st.plotly_chart(fig, theme=None, use_container_width=True, key="ordinary_chart:" + namespace + ":" + selected, config={"displayModeBar": False})
         st.dataframe([{"日期": p["date"], "原始重量": p["recorded_load"], "原始单位": p["recorded_unit"],
                        "次数": p["reps"], "RIR": p["rir"], "停止原因": p["stop_reason"],
                        "训练": p["session_id"], "动作实例": p["session_exercise_id"]} for p in points], hide_index=True)

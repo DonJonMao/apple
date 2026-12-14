@@ -12,7 +12,7 @@ from zoneinfo import ZoneInfo
 
 from healthzip.science.contracts import canonical_hash, finite, instant
 
-VERSION = "report-observations-8"
+VERSION = "report-observations-9"
 
 
 def _n(value):
@@ -126,6 +126,7 @@ def _paired_changes(points, observations):
     ambiguous = ambiguity(points)
     for before, after in zip(points, points[1:]):
         if before["session_id"] == after["session_id"] or before["date"] == after["date"]:
+            missing.append({"from_ref": before["id"], "to_ref": after["id"], "reason": "same_day"})
             continue
         if (not _connected(before, after) or not before.get("comparison_eligible", True) or not after.get("comparison_eligible", True)
                 or before["id"] in ambiguous or after["id"] in ambiguous
@@ -134,7 +135,9 @@ def _paired_changes(points, observations):
             continue
         left, right = observations(before), observations(after)
         if len(left) != 1 or len(right) != 1:
-            missing.append({"from_ref": before["id"], "to_ref": after["id"]})
+            reason = "ambiguous" if max(len(left), len(right)) > 1 else (
+                "both_missing" if not left and not right else "left_missing" if not left else "right_missing")
+            missing.append({"from_ref": before["id"], "to_ref": after["id"], "reason": reason})
             continue
         a, b = left[0], right[0]
         left_protocol, right_protocol = a.get("source_protocol") or a.get("protocol"), b.get("source_protocol") or b.get("protocol")
@@ -144,6 +147,10 @@ def _paired_changes(points, observations):
             continue
         if len(left_protocol) == 4 and not _known_protocol(left_protocol):
             missing.append({"from_ref": before["id"], "to_ref": after["id"], "reason": "protocol_unknown"})
+            continue
+        if (a.get("episode_id") and a.get("episode_id") == b.get("episode_id")) or (
+                a.get("record_ref") and a.get("record_ref") == b.get("record_ref")):
+            missing.append({"from_ref": before["id"], "to_ref": after["id"], "reason": "same_observation"})
             continue
         pairs.append({"from_ref": before["id"], "to_ref": after["id"],
                       "from_date": before["date"], "to_date": after["date"],
@@ -160,7 +167,42 @@ def _paired_changes(points, observations):
     return pairs, missing
 
 
-def body_observations(points):
+def bind_declines(item, transitions):
+    """The denominator belongs to performance, never to availability of body records."""
+    declines = [(p["from_ref"], p["to_ref"]) for p in transitions if p["delta"] < 0]
+    paired = {(p["from_ref"], p["to_ref"]) for p in item["pairs"]}
+    missing_tail = 0
+    for edge in reversed(declines):
+        if edge in paired:
+            break
+        missing_tail += 1
+    item["coverage"] = {"falls": len(declines), "paired_falls": sum(e in paired for e in declines),
+                        "recent_missing": missing_tail}
+
+
+def sleep_coverage(item):
+    """Describe a partial or absent comparison without extrapolating to the latest falls."""
+    coverage = item.get("coverage") or {}
+    n, k = coverage.get("falls"), coverage.get("paired_falls")
+    if not n or k == n:
+        return ""
+    text = f"{n} 次回落中" + (f"只有 {k} 次有睡眠对照。" if k else "没有可比的睡眠对照。")
+    if k and (unknown := coverage["recent_missing"]):
+        text += f"最近 {unknown} 次缺少可比记录。"
+    if k:
+        p = next(p for p in reversed(item["pairs"]) if p["outcome_after"] < p["outcome_before"])
+        def day(key):
+            _, month, date = map(int, p[key].split("-"))
+            return f"{month}/{date}"
+        text += f"{day('from_date')}→{day('to_date')} 睡眠 {_n(p['body_before'])}→{_n(p['body_after'])} 分钟。"
+    counter = next((p for p in reversed(item["counterexamples"]) if p["outcome_after"] > p["outcome_before"]), None)
+    if counter:
+        text += (f"{int(counter['to_date'][-2:])} 日睡眠缩至 {_n(counter['body_after'])} 分钟，"
+                 f"表现反而从 {_n(counter['outcome_before'])} 增至 {_n(counter['outcome_after'])}。")
+    return text + "无法据此解释近期回落。"
+
+
+def body_observations(points, *, transitions=None):
     points = sorted(points, key=lambda p: instant(p["occurred_at"]))
 
     def sleep(p):
@@ -196,6 +238,10 @@ def body_observations(points):
             "status": "missing_or_unpaired" if not pairs else "mixed_observations" if supporting and counter else
                       "cochange_observed" if supporting else "not_supported_by_pairs" if counter else "observed_pairs",
             "pairs": pairs, "support": supporting, "counterexamples": counter, "missing": absent})
+    if transitions is None:
+        transitions = segment(points)["transitions"]
+    for item in (result["sleep"], *result["physiology"]):
+        bind_declines(item, transitions)
     return result
 
 
@@ -261,13 +307,14 @@ def describe_case(rows, plan, scope):
         reference = [p for p in group if p["phase"] != "in_period"]
         selected = current if scope["kind"] != "pretraining" else group
         first = group[0]
+        trajectory = segment(selected)
         facts.append({"series_id": sid, "exercise_id": first["exercise_id"], "exercise": first["exercise"],
             "set_position": first["set_position"], "load": first["load"], "load_unit": first["load_unit"],
             "load_basis": first["load_basis"], "unit": first["unit"], "points": group,
             "condition_key": canonical_hash([first["exercise_id"], first["condition"], first["set_position"],
                                                first["load"], first["load_unit"], first.get("mode"), first["unit"]]),
-            "in_period": segment(selected), "reference": segment(reference),
-            "body": body_observations(selected),
+            "in_period": trajectory, "reference": segment(reference),
+            "body": body_observations(selected, transitions=trajectory["transitions"]),
             "order_changed": len({p["exercise_position"] for p in selected if p["exercise_position"] is not None}) > 1,
             "limitations": sorted({r for p in selected for r in p["limitations"]})})
     if scope["kind"] == "week" and scope.get("previous_progress"):
@@ -473,6 +520,8 @@ def body_reading(fact):
     lines = []
     outcome = "次数" if fact["unit"] == "repetitions" else "完成时长" if fact["unit"] == "s" else "完成距离" if fact["unit"] == "m" else "记录值"
     sleep = fact["body"]["sleep"]
+    if note := sleep_coverage(sleep):
+        lines.append(note)
     for pair in sleep["counterexamples"]:
         if pair["outcome_after"] < pair["outcome_before"]:
             lines.append(f"{pair['to_date']} {outcome}回落前主睡眠 {_n(pair['body_after'])} 分钟，未比前一场缩短。")

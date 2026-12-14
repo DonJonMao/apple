@@ -93,11 +93,28 @@ body .st-key-training_section [data-testid=stRadioOption] {padding:.25rem .65rem
 body .st-key-training_section [data-testid=stRadioOption] p {font-size:.94rem}
 body :is(.st-key-report_tools,.st-key-generated_tools) {justify-content:flex-start;align-items:center}
 body [data-testid=stMain] :is(.st-key-report_tools,.st-key-generated_tools) button {border-radius:1.6rem;padding:.4rem .8rem}
+/* Plotly draws the data, controls and hover layer in separate SVGs.
+   Only the paper and plot backgrounds should be opaque. */
+body .js-plotly-plot .svg-container > svg.main-svg:first-of-type {background:var(--hz-card)!important}
+body .js-plotly-plot :is(.bglayer .bg,.legend .bg) {fill:var(--hz-card)!important}
 body .js-plotly-plot :is(.xtick,.ytick,.g-xtitle,.g-ytitle,.legend,.hoverlayer,.gtitle) text,
 body .js-plotly-plot .hoverlayer tspan {fill:var(--hz-text)!important}
 body .js-plotly-plot .hoverlayer path {fill:var(--hz-card)!important;stroke:var(--hz-old)!important}
 body .js-plotly-plot .gridlayer path {stroke:var(--hz-grid)!important}
-body .js-plotly-plot .scatterlayer .trace:only-child .point {fill:var(--hz-accent)!important}
+body .js-plotly-plot .draglayer :focus-visible {outline:3px solid var(--hz-focus)}
+body [data-testid=stMetricDelta] {
+  color:var(--hz-text)!important;background:var(--hz-control)!important;border-radius:8px;
+  max-width:100%;padding:.125rem .375rem;line-height:1.5
+}
+body [data-testid=stMetricDelta] :is(p,svg) {color:inherit!important}
+body .st-key-calendar_fact,body .st-key-overview_workouts,body [class*="st-key-body_topic_"] {
+  background:var(--hz-card);border-color:var(--hz-border);border-radius:var(--hz-radius)
+}
+body .st-key-calendar_fact strong {font-size:1.45rem;font-variant-numeric:tabular-nums}
+@media(forced-colors:active) {
+  body .js-plotly-plot .point,body .js-plotly-plot .point path {fill:CanvasText!important}
+  body .js-plotly-plot .js-line {stroke:CanvasText!important}
+}
 @supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) {
   body:has([data-material=glass]) :is(.st-key-app_header,.hz-glass) {
     background:var(--hz-glass);backdrop-filter:saturate(140%) blur(18px);-webkit-backdrop-filter:saturate(140%) blur(18px)
@@ -135,6 +152,13 @@ body :is([data-testid$="InputRootElement"],[data-testid=stTextArea] textarea,
 body :is([data-testid=stPopoverBody],[data-testid=stApp]) :is(input,textarea,[role=combobox],[role=spinbutton]) {color:var(--hz-text);-webkit-text-fill-color:var(--hz-text)}
 body :is([data-testid=stPopoverBody],[data-testid=stApp]) :is(input,textarea)::placeholder {color:var(--hz-muted);-webkit-text-fill-color:var(--hz-muted)}
 body [data-testid=stCaptionContainer] p {color:var(--hz-muted)!important}
+body [data-testid=stText] > span {color:var(--hz-text)}
+body [data-testid=stMultiSelect] [data-tag] {
+  color:var(--hz-text);background:var(--hz-selected);height:auto;max-width:100%
+}
+body [data-testid=stMultiSelect] [data-tag] > span {
+  color:var(--hz-text);white-space:normal;overflow-wrap:anywhere
+}
 body :is([data-testid=stApp],[data-testid=stPopoverBody]) :is([role=combobox],button,[data-testid$="InputRootElement"]) {min-height:44px}
 /* The host can set its own scheme on the application or a portal. */
 :root {--hz-scheme:light}
@@ -145,4 +169,16 @@ body .st-key-app_header {container-type:inline-size;container-name:navigation}
 @container navigation (max-width:20rem) {
   body .st-key-app_header .app-brand b {display:none}
   body .st-key-app_header [data-testid=stColumn]:nth-child(2) {max-width:none}
+}
+/* Keep whole labels on small screens, including when the root font grows.
+   A column wraps as a unit before a measurement or its action would truncate. */
+@media(max-width:600px) {
+  body [data-testid=stMain]:has(.st-key-overview_period)
+    [data-testid=stHorizontalBlock]:has(> [data-testid=stColumn] [data-testid=stMetric]) > [data-testid=stColumn] {
+    flex:1 1 max(10rem,calc(50% - 12px))
+  }
+  body [data-testid=stMain]:has(.st-key-overview_period) [data-testid=stButton] button
+    :is([data-testid=stMarkdownContainer],p) {
+    white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere
+  }
 }

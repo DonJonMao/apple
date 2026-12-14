@@ -163,3 +163,70 @@ body [data-testid=stMain] .hz-decisions .hz-kicker {color:var(--hz-text)}
   .hz-grid,.hz-side {gap:.45rem}
   .hz-cell:first-child,.hz-cell-key.first {height:6.12rem}
 }
+
+/* Current issuances put the decision first. On desktop the chart and
+   decision share a row, with supporting facts beneath the decision. */
+.hz-current .hz-grid {
+  grid-template-areas:"task" "plot" "facts";
+}
+.hz-current .hz-side {grid-area:task}
+.hz-current .hz-plot {grid-area:plot}
+.hz-current .hz-body-facts {grid-area:facts}
+.hz-current .hz-body-facts:empty {display:none}
+.hz-current .hz-areas {display:flex;gap:.4rem;flex-wrap:wrap}
+body [data-testid=stMain] .hz-current button.hz-area {
+  padding:.38rem .72rem;gap:0;place-items:center;margin:0 0 .5rem;
+  border-radius:1.6rem;flex:1 1 auto
+}
+body [data-testid=stMain] .hz-current button.hz-area[aria-pressed=true] {
+  background:var(--hz-selected);color:var(--hz-accent)
+}
+.hz-others {padding:.05rem .58rem .1rem;display:grid;gap:.32rem}
+.hz-current .hz-condition,.hz-current .hz-compare {padding:.42rem 0}
+.hz-current .hz-condition {color:var(--hz-warn)}
+.hz-status {font-weight:700;color:var(--hz-warn)}
+.hz-current .hz-caption {text-wrap:pretty}
+.hz-current .hz-body-copy,.hz-day-copy {display:grid;gap:.32rem}
+.hz-measure {font-weight:650;color:var(--hz-purple)}
+.hz-measure .hz-note {font-weight:400}
+.hz-proof-list .hz-note {white-space:pre-line}
+.hz-current .hz-proof-row .hz-measure {margin-top:.35rem}
+body [data-testid=stMain] .hz-current button[data-hz-chart]:is(.hz-reference,.hz-attempt,.hz-day-body) {
+  display:block;width:100%;border-radius:1rem;padding:.7rem .8rem;margin:.45rem 0;
+  color:var(--hz-text);background:var(--hz-control)
+}
+body [data-testid=stMain] .hz-current button.hz-attempt[data-hz-chart] {
+  color:var(--hz-warn);background:var(--hz-control);box-shadow:inset .2rem 0 currentColor;font-weight:680;border-radius:.5rem
+}
+body [data-testid=stMain] .hz-current .hz-day-body .hz-note {color:var(--hz-text);font-size:1rem}
+body [data-testid=stMain] .hz-current button[data-hz-chart]:is(.hz-back-month,.hz-expand) {
+  display:block;min-height:44px;padding:.42rem .9rem;background:var(--hz-selected);
+  border-radius:1.6rem;color:var(--hz-accent);font-weight:680
+}
+body [data-testid=stMain] .hz-current button.hz-expand[data-hz-chart] {margin:.4rem 0}
+body [data-testid=stMain] .hz-current button.hz-back-month[data-hz-chart] {margin:auto}
+body [data-testid=stMain] .hz-current .hz-plot:not(.hz-expanded) .hz-secondary {display:none}
+.hz-current .hz-all-dates {margin:.35rem 0}
+.hz-current .hz-all-dates summary {padding:.6rem .35rem}
+.hz-current .hz-matrix+.hz-matrix {margin-top:.7rem}
+.hz-current .hz-proof-head {align-items:start;flex-wrap:nowrap}
+.hz-current .hz-proof-head .hz-close {flex:none}
+@media(max-width:939px) {
+  .hz-current .hz-grid.hz-facts-first {grid-template-areas:"task" "facts" "plot"}
+}
+@media(max-width:600px) {
+  body [data-testid=stMain] .hz-current .hz-plot:has(.hz-selection) {padding-bottom:.28rem}
+  .hz-current .hz-selection {margin-top:0}
+  body [data-testid=stMain] .hz-current .hz-body-facts button.hz-sheet[data-hz-chart] {padding-block:.46rem}
+}
+@media(min-width:940px) {
+  .hz-current .hz-grid {
+    grid-template-areas:"plot task" "plot facts";
+    grid-template-rows:auto 1fr
+  }
+  body [data-testid=stMain] .hz-current button.hz-area {flex:0 1 auto}
+}
+@container report (max-width:16rem) {
+  .hz-current .hz-toggle {display:grid;width:100%;border-radius:1rem}
+  body [data-testid=stMain] .hz-current .hz-toggle button[data-hz-chart] {border-radius:1rem}
+}
