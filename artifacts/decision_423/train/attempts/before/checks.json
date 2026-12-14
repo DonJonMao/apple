@@ -1,0 +1,76 @@
+{
+  "stop": {
+    "checks": {
+      "raw": true,
+      "history": true,
+      "date": true,
+      "released_set_ids": true,
+      "frozen": true,
+      "downloads": true,
+      "events": true,
+      "original_coverage": true,
+      "latest_attempt": false,
+      "paired_display": false,
+      "prior_id": true,
+      "next_coverage": true,
+      "blocked_before_next": false,
+      "stop_only": false,
+      "stop_notice": false
+    },
+    "failures": [
+      "latest_attempt",
+      "paired_display",
+      "blocked_before_next",
+      "stop_only",
+      "stop_notice"
+    ],
+    "passed": false
+  },
+  "recover": {
+    "checks": {
+      "raw": true,
+      "history": true,
+      "date": true,
+      "released_set_ids": true,
+      "frozen": true,
+      "downloads": true,
+      "events": true,
+      "original_coverage": true,
+      "latest_attempt": false,
+      "paired_display": false,
+      "prior_id": true,
+      "next_coverage": true,
+      "blocked_before_next": false,
+      "no_join": true
+    },
+    "failures": [
+      "latest_attempt",
+      "paired_display",
+      "blocked_before_next"
+    ],
+    "passed": false
+  },
+  "resume": {
+    "checks": {
+      "raw": true,
+      "history": true,
+      "date": true,
+      "released_set_ids": true,
+      "frozen": true,
+      "downloads": true,
+      "events": true,
+      "original_coverage": true,
+      "latest_attempt": false,
+      "paired_display": false,
+      "prior_id": true,
+      "next_coverage": true,
+      "restored": true,
+      "new_segment": true
+    },
+    "failures": [
+      "latest_attempt",
+      "paired_display"
+    ],
+    "passed": false
+  }
+}

@@ -1,0 +1,192 @@
+.........FFFFF................F..........................F.............  [100%]
+=================================== FAILURES ===================================
+_______ test_latest_attempt_cannot_license_previous_progression[aborted] _______
+
+service = <healthzip.training.service.TrainingService object at 0xffff871d7e50>
+reason = 'aborted'
+
+    @pytest.mark.parametrize("reason", ["aborted", "technique_limited", "pain"])
+    def test_latest_attempt_cannot_license_previous_progression(service, reason):
+        svc = service
+        _, (row,) = seed(svc)
+        when = datetime.now(timezone.utc) - timedelta(days=1)
+        with training_clock(when) as clock:
+            session = svc.start_session("后续尝试")
+            item = svc.add_exercise(session["id"], BENCH, svc.get_session_exercise(row["session_exercise_id"])["condition"])
+            clock[0] += timedelta(minutes=1)
+            barrier = svc.add_set(item["id"], dict(
+                completion_state="aborted" if reason == "aborted" else "completed", reps=0 if reason == "aborted" else 12,
+                load_value=60, load_unit="kg", rir=2, started_at=when.isoformat(), ended_at=clock[0].isoformat(),
+                quality_status="technique_limited" if reason == "technique_limited" else "acceptable",
+                pain_flag=reason == "pain", stop_reason="target_rir"))
+            svc.end_session(session["id"])
+        review = issue(svc, row)
+>       assert not existing_candidates(review["actions"], include_plan_checks=True)
+E       AssertionError: assert not [{'instance_id': '61f0c5e3-d9ba-598e-af36-8571a4aedf10', 'exercise_id': 'psa.ex.barbell_bench_press', 'group_index': 0, 'option_index': 0, ...}]
+E        +  where [{'instance_id': '61f0c5e3-d9ba-598e-af36-8571a4aedf10', 'exercise_id': 'psa.ex.barbell_bench_press', 'group_index': 0, 'option_index': 0, ...}] = existing_candidates([{'version': 'session-review-action-1.4.0', 'cutoff_time': '2026-12-14T02:35:20.621977+00:00', 'session_id': 2, 'session_exercise_id': '61f0c5e3-d9ba-598e-af36-8571a4aedf10', ...}], include_plan_checks=True)
+
+/home/local-runner/apple/tests/integration/test_action_scope_423.py:117: AssertionError
+__ test_latest_attempt_cannot_license_previous_progression[technique_limited] __
+
+service = <healthzip.training.service.TrainingService object at 0xffff87629850>
+reason = 'technique_limited'
+
+    @pytest.mark.parametrize("reason", ["aborted", "technique_limited", "pain"])
+    def test_latest_attempt_cannot_license_previous_progression(service, reason):
+        svc = service
+        _, (row,) = seed(svc)
+        when = datetime.now(timezone.utc) - timedelta(days=1)
+        with training_clock(when) as clock:
+            session = svc.start_session("后续尝试")
+            item = svc.add_exercise(session["id"], BENCH, svc.get_session_exercise(row["session_exercise_id"])["condition"])
+            clock[0] += timedelta(minutes=1)
+            barrier = svc.add_set(item["id"], dict(
+                completion_state="aborted" if reason == "aborted" else "completed", reps=0 if reason == "aborted" else 12,
+                load_value=60, load_unit="kg", rir=2, started_at=when.isoformat(), ended_at=clock[0].isoformat(),
+                quality_status="technique_limited" if reason == "technique_limited" else "acceptable",
+                pain_flag=reason == "pain", stop_reason="target_rir"))
+            svc.end_session(session["id"])
+        review = issue(svc, row)
+        assert not existing_candidates(review["actions"], include_plan_checks=True)
+>       assert {"technique_limited": "质量受限", "pain": "不适", "aborted": "中止"}[reason] in review["today_reading"]["action"]
+E       AssertionError: assert '质量受限' in '杠铃平板卧推，先核对疲劳、不适和热身反应。核对顺序与此前做完的组，按新条件另记起点。'
+
+/home/local-runner/apple/tests/integration/test_action_scope_423.py:118: AssertionError
+________ test_latest_attempt_cannot_license_previous_progression[pain] _________
+
+service = <healthzip.training.service.TrainingService object at 0xffff87058e90>
+reason = 'pain'
+
+    @pytest.mark.parametrize("reason", ["aborted", "technique_limited", "pain"])
+    def test_latest_attempt_cannot_license_previous_progression(service, reason):
+        svc = service
+        _, (row,) = seed(svc)
+        when = datetime.now(timezone.utc) - timedelta(days=1)
+        with training_clock(when) as clock:
+            session = svc.start_session("后续尝试")
+            item = svc.add_exercise(session["id"], BENCH, svc.get_session_exercise(row["session_exercise_id"])["condition"])
+            clock[0] += timedelta(minutes=1)
+            barrier = svc.add_set(item["id"], dict(
+                completion_state="aborted" if reason == "aborted" else "completed", reps=0 if reason == "aborted" else 12,
+                load_value=60, load_unit="kg", rir=2, started_at=when.isoformat(), ended_at=clock[0].isoformat(),
+                quality_status="technique_limited" if reason == "technique_limited" else "acceptable",
+                pain_flag=reason == "pain", stop_reason="target_rir"))
+            svc.end_session(session["id"])
+        review = issue(svc, row)
+        assert not existing_candidates(review["actions"], include_plan_checks=True)
+        assert {"technique_limited": "质量受限", "pain": "不适", "aborted": "中止"}[reason] in review["today_reading"]["action"]
+>       assert barrier["set_uuid"] in review["actions"][0]["local_applicability"]["record_refs"]
+E       AssertionError: assert '2f73e7ab-f24e-5f0f-b037-e8b50e16ba22' in []
+
+/home/local-runner/apple/tests/integration/test_action_scope_423.py:119: AssertionError
+______ test_repetition_check_requires_a_service_receipt_and_one_target[6] ______
+
+service = <healthzip.training.service.TrainingService object at 0xffff87003c50>
+reps = 6
+
+    @pytest.mark.parametrize("reps", [6, 10])
+    def test_repetition_check_requires_a_service_receipt_and_one_target(service, reps):
+        svc = service
+        _, (row,) = seed(svc, reps=(reps,))
+        review = issue(svc, row)
+        (choice,) = existing_candidates(review["actions"], include_plan_checks=True)
+>       assert not existing_candidates(review["actions"])
+E       AssertionError: assert not [{'instance_id': '148ed736-5546-5df9-ade5-7cbaa7a52766', 'exercise_id': 'psa.ex.barbell_bench_press', 'group_index': 0, 'option_index': 2, ...}]
+E        +  where [{'instance_id': '148ed736-5546-5df9-ade5-7cbaa7a52766', 'exercise_id': 'psa.ex.barbell_bench_press', 'group_index': 0, 'option_index': 2, ...}] = existing_candidates([{'version': 'session-review-action-1.4.0', 'cutoff_time': '2026-12-14T02:35:21.444718+00:00', 'session_id': 2, 'session_exercise_id': '148ed736-5546-5df9-ade5-7cbaa7a52766', ...}])
+
+/home/local-runner/apple/tests/integration/test_action_scope_423.py:128: AssertionError
+_____ test_repetition_check_requires_a_service_receipt_and_one_target[10] ______
+
+service = <healthzip.training.service.TrainingService object at 0xffff86f2c690>
+reps = 10
+
+    @pytest.mark.parametrize("reps", [6, 10])
+    def test_repetition_check_requires_a_service_receipt_and_one_target(service, reps):
+        svc = service
+        _, (row,) = seed(svc, reps=(reps,))
+        review = issue(svc, row)
+        (choice,) = existing_candidates(review["actions"], include_plan_checks=True)
+>       assert not existing_candidates(review["actions"])
+E       AssertionError: assert not [{'instance_id': '9f888e72-5b97-514b-bac4-76db92fc920a', 'exercise_id': 'psa.ex.barbell_bench_press', 'group_index': 0, 'option_index': 2, ...}]
+E        +  where [{'instance_id': '9f888e72-5b97-514b-bac4-76db92fc920a', 'exercise_id': 'psa.ex.barbell_bench_press', 'group_index': 0, 'option_index': 2, ...}] = existing_candidates([{'version': 'session-review-action-1.4.0', 'cutoff_time': '2026-12-14T02:35:21.682815+00:00', 'session_id': 2, 'session_exercise_id': '9f888e72-5b97-514b-bac4-76db92fc920a', ...}])
+
+/home/local-runner/apple/tests/integration/test_action_scope_423.py:128: AssertionError
+_______ test_independent_answer_scopes_are_atomic_idempotent_and_frozen ________
+
+tmp_path = PosixPath('/run/user/UID/hz423/tmp/pytest-of-local-runner/pytest-1/test_independent_answer_scopes0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xffff7d9aa190>
+
+    def test_independent_answer_scopes_are_atomic_idempotent_and_frozen(tmp_path, monkeypatch):
+        repo, svc, instance, *_ = ordinary_setup(tmp_path, monkeypatch)
+        with closing(repo):
+            back = svc.add_exercise(instance["session_id"], "psa.ex.barbell_bent_over_row", {})
+            answers = dict(fatigue=3, soreness=2, soreness_muscle="back", soreness_side="right",
+                           soreness_location="自由补充", pain="reported", pain_muscle="chest", pain_side="left",
+                           pain_location="靠近肩部", movement_impact="推时不舒服", event_id="synthetic")
+            saved = save_state(repo, **answers)
+            assert save_state(repo, **answers) == saved
+            with pytest.raises(ValueError, match="event_id_reused"):
+                save_state(repo, **{**answers, "pain_side": "right"})
+            with pytest.raises(ValueError, match="event_id_reused"):
+                save_state(repo, **{**answers, "pain": None})
+            rows = [dict(r) for r in repo.rows("SELECT * FROM subjective_log ORDER BY id")]
+            assert len(rows) == 3 and len({r["observed_at"] for r in rows}) == 1
+            assert all(sum(r[k] is not None for k in ("soreness", "pain", "fatigue")) == 1 for r in rows)
+            assert next(r for r in rows if r["fatigue"])["muscle"] is None
+            assert next(r for r in rows if r["soreness"])["location"] == "自由补充"
+            assert next(r for r in rows if r["pain"])["movement_impact"] == "推时不舒服"
+            req = capture_request(repo, instance["session_id"], request_id="state")
+            review = issue_review(repo, req)["review"]
+            first, second = (a["local_applicability"] for a in review["actions"])
+            assert first["status"] == "restricted" and second["status"] == "fatigue"
+            assert second["instance_id"] == back["id"]
+            assert {r["metric"] for r in first["observations"]} == {"STATE-PAIN", "STATE-FATIGUE"}
+>           assert {r["metric"] for r in second["observations"]} == {"STATE-SORENESS", "STATE-FATIGUE"}
+E           AssertionError: assert {'STATE-FATIG...ATE-SORENESS'} == {'STATE-FATIG...ATE-SORENESS'}
+E             
+E             Extra items in the left set:
+E             'STATE-PAIN'
+E             Use -v to get more diff
+
+/home/local-runner/apple/tests/integration/test_pretraining_state_418.py:137: AssertionError
+_ test_same_confirmation_scope_in_home_detail_explanation_and_transaction[answer3-True] _
+
+service = <healthzip.training.service.TrainingService object at 0xffff7dd18150>
+answer = {'muscle': '背', 'pain': 'reported'}, permitted = True
+
+    @pytest.mark.parametrize(
+        "answer, permitted",
+        [
+            ({"muscle": "胸", "soreness": 4}, False),
+            ({"muscle": "胸", "pain": "reported"}, False),
+            ({"muscle": "背", "soreness": 4}, True),
+            ({"muscle": "背", "pain": "reported"}, True),
+            ({"muscle": "背", "fatigue": 3}, False),
+            ({"fatigue": 0, "pain": "denied"}, True),
+            ({}, True),
+        ],
+    )
+    def test_same_confirmation_scope_in_home_detail_explanation_and_transaction(
+        service, answer, permitted
+    ):
+        svc = service
+        _, (row,) = seed(svc)
+        if answer:
+            save_state(svc.repo, **answer)
+        review = issue(svc, row)
+        screen = _session_review_reading(svc.repo, svc.get_session(row["session_id"]), {})
+>       assert bool(existing_candidates(review["actions"])) is permitted
+E       AssertionError: assert False is True
+E        +  where False = bool([])
+E        +    where [] = existing_candidates([{'version': 'session-review-action-1.4.0', 'cutoff_time': '2026-12-14T02:35:41.154969+00:00', 'session_id': 2, 'session_exercise_id': '3aaf2a27-c7b3-5d5c-abf7-9440d1242bd6', ...}])
+
+/home/local-runner/apple/tests/integration/test_option_scope_422.py:239: AssertionError
+=========================== short test summary info ============================
+FAILED tests/integration/test_action_scope_423.py::test_latest_attempt_cannot_license_previous_progression[aborted]
+FAILED tests/integration/test_action_scope_423.py::test_latest_attempt_cannot_license_previous_progression[technique_limited]
+FAILED tests/integration/test_action_scope_423.py::test_latest_attempt_cannot_license_previous_progression[pain]
+FAILED tests/integration/test_action_scope_423.py::test_repetition_check_requires_a_service_receipt_and_one_target[6]
+FAILED tests/integration/test_action_scope_423.py::test_repetition_check_requires_a_service_receipt_and_one_target[10]
+FAILED tests/integration/test_pretraining_state_418.py::test_independent_answer_scopes_are_atomic_idempotent_and_frozen
+FAILED tests/integration/test_option_scope_422.py::test_same_confirmation_scope_in_home_detail_explanation_and_transaction[answer3-True]
+7 failed, 64 passed in 29.83s

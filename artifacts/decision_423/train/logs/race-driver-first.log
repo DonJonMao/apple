@@ -1,0 +1,12 @@
+[{'instance_id': 'ba41aa36-7a99-54c7-983c-4c258eb786cd', 'exercise_id': 'psa.ex.barbell_bench_press', 'group_index': 1, 'option_index': 3, 'target_set_uuid': '8f963c95-31d2-556a-8796-8baac33edae1', 'target_version': '8f4b8bfb7e32ee0967b8b209c7630fdad96a95fa78b7fb638d5b3bf2694d1263', 'source_set_id': '196d6417-4a13-5937-9a0f-bcba63576368', 'plan_scope': 'fa160f8d6b85513dff93d5257465afc77c9bd010302dc5b02344c9ec075c9f5f', 'strategy': 'double_progression', 'load': 65.0, 'load_unit': 'kg', 'reps': 8, 'rir': 2.0, 'id': '2459e28a827f58fce8314eb8871347f19cc999fdd4b05d839474902dcbdb06f2'}]
+Traceback (most recent call last):
+  File "/home/local-runner/apple/artifacts/decision_423/train/scripts/race.py", line 61, in <module>
+    print(json.dumps([run(name) for name in ["same","different","stale"]],ensure_ascii=False,indent=2))
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/local-runner/apple/artifacts/decision_423/train/scripts/race.py", line 61, in <listcomp>
+    print(json.dumps([run(name) for name in ["same","different","stale"]],ensure_ascii=False,indent=2))
+                      ^^^^^^^^^
+  File "/home/local-runner/apple/artifacts/decision_423/train/scripts/race.py", line 47, in run
+    assert ledger==["update_set_target","apply_session_review_option"], calls
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: [{'id': '3febb74d-1b0a-4b7d-9b32-e6f3b6ffcc72', 'status': 'error', 'replayed': None, 'message': '该安排没有可写入的授权数值；输入已保留'}, {'id': '3febb74d-1b0a-4b7d-9b32-e6f3b6ffcc72', 'status': 'error', 'replayed': None, 'message': '该安排没有可写入的授权数值；输入已保留'}]

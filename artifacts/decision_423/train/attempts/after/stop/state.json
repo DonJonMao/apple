@@ -1,0 +1,166 @@
+{
+  "version": "training-state-scope-3",
+  "instance_id": "d3e1f9d0-dedf-52fb-ab84-e57db1d70f49",
+  "status": "conditional",
+  "recordable": true,
+  "action_side": "both",
+  "action_scopes": [
+    "chest",
+    "muscle.pectoralis_major"
+  ],
+  "candidate_permitted": false,
+  "limitations": [
+    "上次 11/27 18:03 第 1 组中止，本动作暂停进阶"
+  ],
+  "pending": [],
+  "checks": [
+    {
+      "group": "body_self_report",
+      "record_id": "subjective_log:2",
+      "applicable": true,
+      "reason_codes": [],
+      "scope_status": "matched",
+      "observations": {
+        "raw_scope": {
+          "muscle": null,
+          "side": null,
+          "location": null
+        },
+        "muscle": null,
+        "side": null,
+        "location": null,
+        "scope_kind": "unlocated",
+        "pain": "denied",
+        "movement_impact": null,
+        "pain_actions": null,
+        "observed_at": "2026-12-02T09:05:00+00:00",
+        "available_at": "2026-12-02T09:05:00.000Z",
+        "source_revision_id": 6
+      }
+    },
+    {
+      "group": "recent_attempt",
+      "record_id": "4486fdc9-cd3c-51b3-ac26-07dff37b18b8",
+      "applicable": false,
+      "reason_codes": [
+        "recent_attempt_requires_review"
+      ],
+      "observations": {
+        "set_uuid": "4486fdc9-cd3c-51b3-ac26-07dff37b18b8",
+        "session_id": 4,
+        "session_exercise_id": "b41811c1-df55-5a56-b3d4-59494fc819b3",
+        "set_number": 1,
+        "set_type": "work",
+        "completion_state": "aborted",
+        "started_at": "2026-11-27T18:03:00+08:00",
+        "ended_at": "2026-11-27T18:03:40+08:00",
+        "available_at": "2026-11-27T18:03:40+08:00",
+        "revision": 2,
+        "deleted_at": null,
+        "exercise_name": "杠铃平板卧推",
+        "load_value": "60",
+        "load_unit": "kg",
+        "load_basis": "external_total_kg",
+        "reps": 0,
+        "rir": 2.0,
+        "rir_interval": null,
+        "rir_qualifier": null,
+        "quality_status": "acceptable",
+        "pain_flag": false,
+        "stop_reason": null,
+        "conflicted": false,
+        "condition": {
+          "comparability_status": "user_confirmed",
+          "condition_key": "d608034925e4628ce083ce2811055d6b3e47b0b4f1dfa2ca4eb5a9e3ec84b3da",
+          "definition_version": 1,
+          "equipment_instance_id": "synthetic-judgment-barbell",
+          "equipment_type": "barbell",
+          "exercise_id": "psa.ex.barbell_bench_press",
+          "load_basis": "external_total_kg",
+          "load_basis_confirmed": true,
+          "measurement_mode": "repetitions",
+          "missing_comparability_fields": [],
+          "reference_protocol": {
+            "effort_protocol": "self_reported_RIR",
+            "protocol_id": "standard",
+            "reference_policy_id": "first_work_set",
+            "rest_protocol": "180s",
+            "tempo": "controlled",
+            "version": "1"
+          },
+          "repetition_semantics": "simultaneous",
+          "rom_protocol": "full",
+          "settings": {
+            "bench_angle": 0,
+            "grip": "overhand"
+          },
+          "settings_confirmed": true,
+          "side": "both",
+          "user_id": "local"
+        },
+        "daily_comparability": null,
+        "work_position": 1
+      }
+    }
+  ],
+  "observations": [
+    {
+      "metric": "STATE-FATIGUE",
+      "value": 0.0,
+      "unit": "ordinal",
+      "record_refs": [
+        "subjective_log:1"
+      ],
+      "observed_at": "2026-12-02T09:05:00+00:00",
+      "available_at": "2026-12-02T09:05:00.000Z",
+      "source_revision_id": 5,
+      "scale_version": "healthzip_original_ordinal_5_v1",
+      "anchors": "{\"0\": \"无\", \"1\": \"轻微\", \"2\": \"中等\", \"3\": \"明显\", \"4\": \"很强\"}",
+      "movement_impact": null,
+      "response_label": "无",
+      "local_only": true,
+      "raw_scope": {
+        "muscle": null,
+        "side": null,
+        "location": null
+      },
+      "muscle": null,
+      "side": null,
+      "location": null,
+      "scope_kind": "overall",
+      "scope_status": "matched"
+    },
+    {
+      "metric": "STATE-PAIN",
+      "value": "denied",
+      "unit": "categorical",
+      "record_refs": [
+        "subjective_log:2"
+      ],
+      "observed_at": "2026-12-02T09:05:00+00:00",
+      "available_at": "2026-12-02T09:05:00.000Z",
+      "source_revision_id": 6,
+      "scale_version": "healthzip_original_ordinal_5_v1",
+      "anchors": "{\"0\": \"无\", \"1\": \"轻微\", \"2\": \"中等\", \"3\": \"明显\", \"4\": \"很强\"}",
+      "movement_impact": null,
+      "response_label": null,
+      "local_only": true,
+      "raw_scope": {
+        "muscle": null,
+        "side": null,
+        "location": null
+      },
+      "muscle": null,
+      "side": null,
+      "location": null,
+      "scope_kind": "unlocated",
+      "pain_actions": null,
+      "scope_status": "matched"
+    }
+  ],
+  "record_refs": [
+    "4486fdc9-cd3c-51b3-ac26-07dff37b18b8",
+    "subjective_log:1",
+    "subjective_log:2"
+  ]
+}

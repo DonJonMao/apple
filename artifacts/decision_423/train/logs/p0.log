@@ -1,0 +1,39 @@
+............FF.......................................................... [ 88%]
+.........                                                                [100%]
+=================================== FAILURES ===================================
+______ test_repetition_check_requires_a_service_receipt_and_one_target[6] ______
+
+service = <healthzip.training.service.TrainingService object at 0xffff8ece4150>
+reps = 6
+
+    @pytest.mark.parametrize("reps", [6, 10])
+    def test_repetition_check_requires_a_service_receipt_and_one_target(service, reps):
+        svc = service
+        _, (row,) = seed(svc, reps=(reps,))
+        review = issue(svc, row)
+        (choice,) = existing_candidates(review["actions"], include_plan_checks=True)
+>       assert not existing_candidates(review["actions"])
+E       AssertionError: assert not [{'instance_id': '8cbbac34-dc03-5f73-add8-7cf01f706d73', 'exercise_id': 'psa.ex.barbell_bench_press', 'group_index': 0, 'option_index': 2, ...}]
+E        +  where [{'instance_id': '8cbbac34-dc03-5f73-add8-7cf01f706d73', 'exercise_id': 'psa.ex.barbell_bench_press', 'group_index': 0, 'option_index': 2, ...}] = existing_candidates([{'version': 'session-review-action-1.4.0', 'cutoff_time': '2026-12-14T02:36:29.462210+00:00', 'session_id': 2, 'session_exercise_id': '8cbbac34-dc03-5f73-add8-7cf01f706d73', ...}])
+
+/home/local-runner/apple/tests/integration/test_action_scope_423.py:128: AssertionError
+_____ test_repetition_check_requires_a_service_receipt_and_one_target[10] ______
+
+service = <healthzip.training.service.TrainingService object at 0xffff8ef127d0>
+reps = 10
+
+    @pytest.mark.parametrize("reps", [6, 10])
+    def test_repetition_check_requires_a_service_receipt_and_one_target(service, reps):
+        svc = service
+        _, (row,) = seed(svc, reps=(reps,))
+        review = issue(svc, row)
+        (choice,) = existing_candidates(review["actions"], include_plan_checks=True)
+>       assert not existing_candidates(review["actions"])
+E       AssertionError: assert not [{'instance_id': 'cb60027b-8b87-5e49-be28-d6e2f3bdd41f', 'exercise_id': 'psa.ex.barbell_bench_press', 'group_index': 0, 'option_index': 2, ...}]
+E        +  where [{'instance_id': 'cb60027b-8b87-5e49-be28-d6e2f3bdd41f', 'exercise_id': 'psa.ex.barbell_bench_press', 'group_index': 0, 'option_index': 2, ...}] = existing_candidates([{'version': 'session-review-action-1.4.0', 'cutoff_time': '2026-12-14T02:36:29.774447+00:00', 'session_id': 2, 'session_exercise_id': 'cb60027b-8b87-5e49-be28-d6e2f3bdd41f', ...}])
+
+/home/local-runner/apple/tests/integration/test_action_scope_423.py:128: AssertionError
+=========================== short test summary info ============================
+FAILED tests/integration/test_action_scope_423.py::test_repetition_check_requires_a_service_receipt_and_one_target[6]
+FAILED tests/integration/test_action_scope_423.py::test_repetition_check_requires_a_service_receipt_and_one_target[10]
+2 failed, 79 passed in 38.30s

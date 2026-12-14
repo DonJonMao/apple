@@ -1,0 +1,97 @@
+{
+  "version": "training-state-scope-2",
+  "instance_id": "efd99cc4-eb49-5074-9670-a46129bfa2c1",
+  "status": "conditional",
+  "recordable": true,
+  "action_side": "both",
+  "action_scopes": [
+    "chest",
+    "muscle.pectoralis_major"
+  ],
+  "candidate_permitted": true,
+  "limitations": [],
+  "pending": [],
+  "checks": [
+    {
+      "group": "body_self_report",
+      "record_id": "subjective_log:2",
+      "applicable": true,
+      "reason_codes": [],
+      "scope_status": "matched",
+      "observations": {
+        "raw_scope": {
+          "muscle": null,
+          "side": null,
+          "location": null
+        },
+        "muscle": null,
+        "side": null,
+        "location": null,
+        "scope_kind": "unlocated",
+        "observed_at": "2026-12-02T09:05:00+00:00",
+        "available_at": "2026-12-02T09:05:00.000Z",
+        "pain": "denied",
+        "movement_impact": null,
+        "source_revision_id": 6
+      }
+    }
+  ],
+  "observations": [
+    {
+      "metric": "STATE-FATIGUE",
+      "value": 0.0,
+      "unit": "ordinal",
+      "record_refs": [
+        "subjective_log:1"
+      ],
+      "observed_at": "2026-12-02T09:05:00+00:00",
+      "available_at": "2026-12-02T09:05:00.000Z",
+      "source_revision_id": 5,
+      "scale_version": "healthzip_original_ordinal_5_v1",
+      "anchors": "{\"0\": \"无\", \"1\": \"轻微\", \"2\": \"中等\", \"3\": \"明显\", \"4\": \"很强\"}",
+      "movement_impact": null,
+      "response_label": "无",
+      "local_only": true,
+      "raw_scope": {
+        "muscle": null,
+        "side": null,
+        "location": null
+      },
+      "muscle": null,
+      "side": null,
+      "location": null,
+      "scope_kind": "overall",
+      "scope_status": "matched"
+    },
+    {
+      "metric": "STATE-PAIN",
+      "value": "denied",
+      "unit": "categorical",
+      "record_refs": [
+        "subjective_log:2"
+      ],
+      "observed_at": "2026-12-02T09:05:00+00:00",
+      "available_at": "2026-12-02T09:05:00.000Z",
+      "source_revision_id": 6,
+      "scale_version": "healthzip_original_ordinal_5_v1",
+      "anchors": "{\"0\": \"无\", \"1\": \"轻微\", \"2\": \"中等\", \"3\": \"明显\", \"4\": \"很强\"}",
+      "movement_impact": null,
+      "response_label": null,
+      "local_only": true,
+      "raw_scope": {
+        "muscle": null,
+        "side": null,
+        "location": null
+      },
+      "muscle": null,
+      "side": null,
+      "location": null,
+      "scope_kind": "unlocated",
+      "scope_status": "matched"
+    }
+  ],
+  "record_refs": [
+    "subjective_log:1",
+    "subjective_log:2"
+  ]
+}

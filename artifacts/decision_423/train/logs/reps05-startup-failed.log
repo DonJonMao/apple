@@ -1,0 +1,42 @@
+reps_6 1 1 saved ['update_set_target', 'apply_session_review_option'] 先核对本场安排
+杠铃平板卧推
+看原组
+今天计划 · 第 1 组
+8–12 次
+合计外重 60 kg · 计划余力 2 次
+上次实绩 · 12/09
+6 次
+60 kg · 自报 RIR 2
+8
+12
+圆点为上次实绩，今天下限比上次多 2 次，先确认是否有意进阶。
+
+自评无相关不适、不疲劳，热身如常再对照。
+
+核对本场安排
+如实记录杠铃平板卧推第 1 组
+杠铃平板卧推第 1 组 · 核对本组调整
+核对今日状态
+
+同条件下再有记录时核对变化。
+
+查看最近实绩
+查看签发原文与判断依据
+逐组核对计划与原记录
+Traceback (most recent call last):
+  File "/run/user/UID/hz423/train/final05/after/reps.py", line 83, in <module>
+    for name in sys.argv[1:] or cases:test(b,name,**cases[name])
+                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/run/user/UID/hz423/train/final05/after/reps.py", line 26, in test
+    with isolated_app(Path(os.environ['ROOT']),folder) as base:
+  File "/home/local-runner/anaconda3/lib/python3.11/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/run/user/UID/hz423/candidate05/tests/training/strength_workbench_browser_check.py", line 84, in isolated_app
+    with _running_app(root, folder, script, address[1]) as base:
+  File "/home/local-runner/anaconda3/lib/python3.11/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/run/user/UID/hz423/candidate05/tests/training/strength_workbench_browser_check.py", line 105, in _running_app
+    raise RuntimeError("Synthetic Streamlit exited before becoming ready")
+RuntimeError: Synthetic Streamlit exited before becoming ready

@@ -1,0 +1,22 @@
+from healthzip.training import service, session_review, semantics
+from healthzip.ui import training_bridge
+from datetime import datetime
+from pathlib import Path
+def now(): return Path('instant.txt').read_text()
+class Clock(datetime):
+    @classmethod
+    def now(cls, tz=None): return datetime.fromisoformat(now()).astimezone(tz)
+training_bridge.datetime = Clock
+service.timestamp = session_review.timestamp = lambda v=None: semantics.timestamp(v) if v is not None else now()
+import runpy,importlib,streamlit as st
+for name in ('analytics.workspace_summary','analytics.workspaces','workflows.period_report'):
+    importlib.import_module('healthzip.'+name).datetime=Clock
+model=importlib.import_module('healthzip.ai.muscle_judgment')
+model._monthly_v3_read_calls=getattr(model,'_monthly_v3_read_calls',0)
+def deny_model_request(*args,**kwargs):
+ model._monthly_v3_read_calls+=1
+ raise RuntimeError('frozen_report_read_attempted_model_request')
+model._send=deny_model_request
+
+runpy.run_path('/run/user/UID/hz423/candidate04/app.py',run_name='__main__')
+st.markdown(f'<span hidden data-hz-review-model-calls="{model._monthly_v3_read_calls}"></span>',unsafe_allow_html=True)

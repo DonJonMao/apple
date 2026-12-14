@@ -1,0 +1,517 @@
+FFFFFFFFFFFFFFFFFFFFFF                                                   [100%]
+=================================== FAILURES ===================================
+____ test_later_symptom_transaction_scope_and_history[shoulders-None-False] ____
+
+service = <healthzip.training.service.TrainingService object at 0xffff88ddde50>
+area = 'shoulders', assignment = None, permitted = False
+
+    @pytest.mark.parametrize("area,assignment,permitted", [
+        ("shoulders", None, False), ("shoulders", "affected", False),
+        ("shoulders", "uncertain", False), ("shoulders", "other", False),
+        ("shoulders", "unrelated", True), ("chest", "unrelated", True),
+        ("chest", "affected", False), ("三角肌前束", "affected", False)])
+    def test_later_symptom_transaction_scope_and_history(service, area, assignment, permitted):
+        svc = service
+        _, (row,) = seed(svc)
+        sid, action = row["session_id"], row["session_exercise_id"]
+        save_state(svc.repo, fatigue=0, pain="denied")
+        old = issue(svc, row)
+        assert existing_candidates(old["actions"])
+        text = None if assignment == "uncertain" else "卧推过程中疼痛，无法完成动作"
+        extra = {}
+        if assignment:
+            extra["pain_actions"] = {"session_id": sid, assignment: True if assignment in ("other", "uncertain") else [action]}
+        with closing(Repository(svc.repo.path)) as other:
+            identity = save_state(other, pain="reported", pain_muscle=area, pain_side="right", movement_impact=text, **extra)
+        with pytest.raises(TrainingError):
+            svc.apply_session_review_option(command(old)["payload"], current_session_id=sid)
+        new = issue(svc, row)
+        state = new["actions"][0]["local_applicability"]
+        assert state == current_advice(svc.repo, action)["local_applicability"]
+>       assert state["candidate_permitted"] == permitted
+E       assert True == False
+
+/run/user/UID/hz423/train/basetest/test_action_scope_423.py:55: AssertionError
+__ test_later_symptom_transaction_scope_and_history[shoulders-affected-False] __
+
+service = <healthzip.training.service.TrainingService object at 0xffff88c8b690>
+area = 'shoulders', assignment = 'affected', permitted = False
+
+    @pytest.mark.parametrize("area,assignment,permitted", [
+        ("shoulders", None, False), ("shoulders", "affected", False),
+        ("shoulders", "uncertain", False), ("shoulders", "other", False),
+        ("shoulders", "unrelated", True), ("chest", "unrelated", True),
+        ("chest", "affected", False), ("三角肌前束", "affected", False)])
+    def test_later_symptom_transaction_scope_and_history(service, area, assignment, permitted):
+        svc = service
+        _, (row,) = seed(svc)
+        sid, action = row["session_id"], row["session_exercise_id"]
+        save_state(svc.repo, fatigue=0, pain="denied")
+        old = issue(svc, row)
+        assert existing_candidates(old["actions"])
+        text = None if assignment == "uncertain" else "卧推过程中疼痛，无法完成动作"
+        extra = {}
+        if assignment:
+            extra["pain_actions"] = {"session_id": sid, assignment: True if assignment in ("other", "uncertain") else [action]}
+        with closing(Repository(svc.repo.path)) as other:
+>           identity = save_state(other, pain="reported", pain_muscle=area, pain_side="right", movement_impact=text, **extra)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           TypeError: save_state() got an unexpected keyword argument 'pain_actions'
+
+/run/user/UID/hz423/train/basetest/test_action_scope_423.py:49: TypeError
+_ test_later_symptom_transaction_scope_and_history[shoulders-uncertain-False] __
+
+service = <healthzip.training.service.TrainingService object at 0xffff860bbbd0>
+area = 'shoulders', assignment = 'uncertain', permitted = False
+
+    @pytest.mark.parametrize("area,assignment,permitted", [
+        ("shoulders", None, False), ("shoulders", "affected", False),
+        ("shoulders", "uncertain", False), ("shoulders", "other", False),
+        ("shoulders", "unrelated", True), ("chest", "unrelated", True),
+        ("chest", "affected", False), ("三角肌前束", "affected", False)])
+    def test_later_symptom_transaction_scope_and_history(service, area, assignment, permitted):
+        svc = service
+        _, (row,) = seed(svc)
+        sid, action = row["session_id"], row["session_exercise_id"]
+        save_state(svc.repo, fatigue=0, pain="denied")
+        old = issue(svc, row)
+        assert existing_candidates(old["actions"])
+        text = None if assignment == "uncertain" else "卧推过程中疼痛，无法完成动作"
+        extra = {}
+        if assignment:
+            extra["pain_actions"] = {"session_id": sid, assignment: True if assignment in ("other", "uncertain") else [action]}
+        with closing(Repository(svc.repo.path)) as other:
+>           identity = save_state(other, pain="reported", pain_muscle=area, pain_side="right", movement_impact=text, **extra)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           TypeError: save_state() got an unexpected keyword argument 'pain_actions'
+
+/run/user/UID/hz423/train/basetest/test_action_scope_423.py:49: TypeError
+___ test_later_symptom_transaction_scope_and_history[shoulders-other-False] ____
+
+service = <healthzip.training.service.TrainingService object at 0xffff891af210>
+area = 'shoulders', assignment = 'other', permitted = False
+
+    @pytest.mark.parametrize("area,assignment,permitted", [
+        ("shoulders", None, False), ("shoulders", "affected", False),
+        ("shoulders", "uncertain", False), ("shoulders", "other", False),
+        ("shoulders", "unrelated", True), ("chest", "unrelated", True),
+        ("chest", "affected", False), ("三角肌前束", "affected", False)])
+    def test_later_symptom_transaction_scope_and_history(service, area, assignment, permitted):
+        svc = service
+        _, (row,) = seed(svc)
+        sid, action = row["session_id"], row["session_exercise_id"]
+        save_state(svc.repo, fatigue=0, pain="denied")
+        old = issue(svc, row)
+        assert existing_candidates(old["actions"])
+        text = None if assignment == "uncertain" else "卧推过程中疼痛，无法完成动作"
+        extra = {}
+        if assignment:
+            extra["pain_actions"] = {"session_id": sid, assignment: True if assignment in ("other", "uncertain") else [action]}
+        with closing(Repository(svc.repo.path)) as other:
+>           identity = save_state(other, pain="reported", pain_muscle=area, pain_side="right", movement_impact=text, **extra)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           TypeError: save_state() got an unexpected keyword argument 'pain_actions'
+
+/run/user/UID/hz423/train/basetest/test_action_scope_423.py:49: TypeError
+__ test_later_symptom_transaction_scope_and_history[shoulders-unrelated-True] __
+
+service = <healthzip.training.service.TrainingService object at 0xffff89312990>
+area = 'shoulders', assignment = 'unrelated', permitted = True
+
+    @pytest.mark.parametrize("area,assignment,permitted", [
+        ("shoulders", None, False), ("shoulders", "affected", False),
+        ("shoulders", "uncertain", False), ("shoulders", "other", False),
+        ("shoulders", "unrelated", True), ("chest", "unrelated", True),
+        ("chest", "affected", False), ("三角肌前束", "affected", False)])
+    def test_later_symptom_transaction_scope_and_history(service, area, assignment, permitted):
+        svc = service
+        _, (row,) = seed(svc)
+        sid, action = row["session_id"], row["session_exercise_id"]
+        save_state(svc.repo, fatigue=0, pain="denied")
+        old = issue(svc, row)
+        assert existing_candidates(old["actions"])
+        text = None if assignment == "uncertain" else "卧推过程中疼痛，无法完成动作"
+        extra = {}
+        if assignment:
+            extra["pain_actions"] = {"session_id": sid, assignment: True if assignment in ("other", "uncertain") else [action]}
+        with closing(Repository(svc.repo.path)) as other:
+>           identity = save_state(other, pain="reported", pain_muscle=area, pain_side="right", movement_impact=text, **extra)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           TypeError: save_state() got an unexpected keyword argument 'pain_actions'
+
+/run/user/UID/hz423/train/basetest/test_action_scope_423.py:49: TypeError
+____ test_later_symptom_transaction_scope_and_history[chest-unrelated-True] ____
+
+service = <healthzip.training.service.TrainingService object at 0xffff88e09290>
+area = 'chest', assignment = 'unrelated', permitted = True
+
+    @pytest.mark.parametrize("area,assignment,permitted", [
+        ("shoulders", None, False), ("shoulders", "affected", False),
+        ("shoulders", "uncertain", False), ("shoulders", "other", False),
+        ("shoulders", "unrelated", True), ("chest", "unrelated", True),
+        ("chest", "affected", False), ("三角肌前束", "affected", False)])
+    def test_later_symptom_transaction_scope_and_history(service, area, assignment, permitted):
+        svc = service
+        _, (row,) = seed(svc)
+        sid, action = row["session_id"], row["session_exercise_id"]
+        save_state(svc.repo, fatigue=0, pain="denied")
+        old = issue(svc, row)
+        assert existing_candidates(old["actions"])
+        text = None if assignment == "uncertain" else "卧推过程中疼痛，无法完成动作"
+        extra = {}
+        if assignment:
+            extra["pain_actions"] = {"session_id": sid, assignment: True if assignment in ("other", "uncertain") else [action]}
+        with closing(Repository(svc.repo.path)) as other:
+>           identity = save_state(other, pain="reported", pain_muscle=area, pain_side="right", movement_impact=text, **extra)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           TypeError: save_state() got an unexpected keyword argument 'pain_actions'
+
+/run/user/UID/hz423/train/basetest/test_action_scope_423.py:49: TypeError
+____ test_later_symptom_transaction_scope_and_history[chest-affected-False] ____
+
+service = <healthzip.training.service.TrainingService object at 0xffff88ba8190>
+area = 'chest', assignment = 'affected', permitted = False
+
+    @pytest.mark.parametrize("area,assignment,permitted", [
+        ("shoulders", None, False), ("shoulders", "affected", False),
+        ("shoulders", "uncertain", False), ("shoulders", "other", False),
+        ("shoulders", "unrelated", True), ("chest", "unrelated", True),
+        ("chest", "affected", False), ("三角肌前束", "affected", False)])
+    def test_later_symptom_transaction_scope_and_history(service, area, assignment, permitted):
+        svc = service
+        _, (row,) = seed(svc)
+        sid, action = row["session_id"], row["session_exercise_id"]
+        save_state(svc.repo, fatigue=0, pain="denied")
+        old = issue(svc, row)
+        assert existing_candidates(old["actions"])
+        text = None if assignment == "uncertain" else "卧推过程中疼痛，无法完成动作"
+        extra = {}
+        if assignment:
+            extra["pain_actions"] = {"session_id": sid, assignment: True if assignment in ("other", "uncertain") else [action]}
+        with closing(Repository(svc.repo.path)) as other:
+>           identity = save_state(other, pain="reported", pain_muscle=area, pain_side="right", movement_impact=text, **extra)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           TypeError: save_state() got an unexpected keyword argument 'pain_actions'
+
+/run/user/UID/hz423/train/basetest/test_action_scope_423.py:49: TypeError
+_ test_later_symptom_transaction_scope_and_history[\u4e09\u89d2\u808c\u524d\u675f-affected-False] _
+
+service = <healthzip.training.service.TrainingService object at 0xffff88bcb550>
+area = '三角肌前束', assignment = 'affected', permitted = False
+
+    @pytest.mark.parametrize("area,assignment,permitted", [
+        ("shoulders", None, False), ("shoulders", "affected", False),
+        ("shoulders", "uncertain", False), ("shoulders", "other", False),
+        ("shoulders", "unrelated", True), ("chest", "unrelated", True),
+        ("chest", "affected", False), ("三角肌前束", "affected", False)])
+    def test_later_symptom_transaction_scope_and_history(service, area, assignment, permitted):
+        svc = service
+        _, (row,) = seed(svc)
+        sid, action = row["session_id"], row["session_exercise_id"]
+        save_state(svc.repo, fatigue=0, pain="denied")
+        old = issue(svc, row)
+        assert existing_candidates(old["actions"])
+        text = None if assignment == "uncertain" else "卧推过程中疼痛，无法完成动作"
+        extra = {}
+        if assignment:
+            extra["pain_actions"] = {"session_id": sid, assignment: True if assignment in ("other", "uncertain") else [action]}
+        with closing(Repository(svc.repo.path)) as other:
+>           identity = save_state(other, pain="reported", pain_muscle=area, pain_side="right", movement_impact=text, **extra)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           TypeError: save_state() got an unexpected keyword argument 'pain_actions'
+
+/run/user/UID/hz423/train/basetest/test_action_scope_423.py:49: TypeError
+_______ test_association_scope_is_not_copied_by_name_or_across_sessions ________
+
+service = <healthzip.training.service.TrainingService object at 0xffff88bb6ad0>
+
+    def test_association_scope_is_not_copied_by_name_or_across_sessions(service):
+        svc = service
+        _, (row,) = seed(svc)
+        sid, uid = row["session_id"], row["session_exercise_id"]
+        instance = svc.get_session_exercise(uid)
+        next_one = svc.add_exercise(sid, BENCH, instance["condition"])
+        other = next_one["id"]
+        answers = dict(pain="reported", pain_muscle="肩", pain_side="right", event_id="one",
+                       pain_actions=dict(session_id=sid, affected=[other], unrelated=[uid]))
+>       identity = save_state(svc.repo, **answers)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: save_state() got an unexpected keyword argument 'pain_actions'
+
+/run/user/UID/hz423/train/basetest/test_action_scope_423.py:80: TypeError
+_______ test_latest_attempt_cannot_license_previous_progression[aborted] _______
+
+service = <healthzip.training.service.TrainingService object at 0xffff895caa50>
+reason = 'aborted'
+
+    @pytest.mark.parametrize("reason", ["aborted", "technique_limited", "pain"])
+    def test_latest_attempt_cannot_license_previous_progression(service, reason):
+        svc = service
+        _, (row,) = seed(svc)
+        when = datetime.now(timezone.utc) - timedelta(days=1)
+        with training_clock(when) as clock:
+            session = svc.start_session("后续尝试")
+            item = svc.add_exercise(session["id"], BENCH, svc.get_session_exercise(row["session_exercise_id"])["condition"])
+            clock[0] += timedelta(minutes=1)
+            barrier = svc.add_set(item["id"], dict(
+                completion_state="aborted" if reason == "aborted" else "completed", reps=0 if reason == "aborted" else 12,
+                load_value=60, load_unit="kg", rir=2, started_at=when.isoformat(), ended_at=clock[0].isoformat(),
+                quality_status="technique_limited" if reason == "technique_limited" else "acceptable",
+                pain_flag=reason == "pain", stop_reason="target_rir"))
+            svc.end_session(session["id"])
+        review = issue(svc, row)
+>       assert not existing_candidates(review["actions"], include_plan_checks=True)
+E       AssertionError: assert not [{'instance_id': 'a61eb16b-7716-5c50-88f5-cca0b4fe0d81', 'exercise_id': 'psa.ex.barbell_bench_press', 'group_index': 0, 'option_index': 0, ...}]
+E        +  where [{'instance_id': 'a61eb16b-7716-5c50-88f5-cca0b4fe0d81', 'exercise_id': 'psa.ex.barbell_bench_press', 'group_index': 0, 'option_index': 0, ...}] = existing_candidates([{'version': 'session-review-action-1.3.0', 'cutoff_time': '2026-12-14T02:46:23.370458+00:00', 'session_id': 2, 'session_exercise_id': 'a61eb16b-7716-5c50-88f5-cca0b4fe0d81', ...}], include_plan_checks=True)
+
+/run/user/UID/hz423/train/basetest/test_action_scope_423.py:117: AssertionError
+__ test_latest_attempt_cannot_license_previous_progression[technique_limited] __
+
+service = <healthzip.training.service.TrainingService object at 0xffff862bfcd0>
+reason = 'technique_limited'
+
+    @pytest.mark.parametrize("reason", ["aborted", "technique_limited", "pain"])
+    def test_latest_attempt_cannot_license_previous_progression(service, reason):
+        svc = service
+        _, (row,) = seed(svc)
+        when = datetime.now(timezone.utc) - timedelta(days=1)
+        with training_clock(when) as clock:
+            session = svc.start_session("后续尝试")
+            item = svc.add_exercise(session["id"], BENCH, svc.get_session_exercise(row["session_exercise_id"])["condition"])
+            clock[0] += timedelta(minutes=1)
+            barrier = svc.add_set(item["id"], dict(
+                completion_state="aborted" if reason == "aborted" else "completed", reps=0 if reason == "aborted" else 12,
+                load_value=60, load_unit="kg", rir=2, started_at=when.isoformat(), ended_at=clock[0].isoformat(),
+                quality_status="technique_limited" if reason == "technique_limited" else "acceptable",
+                pain_flag=reason == "pain", stop_reason="target_rir"))
+            svc.end_session(session["id"])
+        review = issue(svc, row)
+        assert not existing_candidates(review["actions"], include_plan_checks=True)
+>       assert {"technique_limited": "质量受限", "pain": "不适", "aborted": "中止"}[reason] in review["today_reading"]["action"]
+E       AssertionError: assert '质量受限' in '杠铃平板卧推，先核对疲劳、不适和热身反应。核对顺序与此前做完的组，按新条件另记起点。'
+
+/run/user/UID/hz423/train/basetest/test_action_scope_423.py:118: AssertionError
+________ test_latest_attempt_cannot_license_previous_progression[pain] _________
+
+service = <healthzip.training.service.TrainingService object at 0xffff895c9690>
+reason = 'pain'
+
+    @pytest.mark.parametrize("reason", ["aborted", "technique_limited", "pain"])
+    def test_latest_attempt_cannot_license_previous_progression(service, reason):
+        svc = service
+        _, (row,) = seed(svc)
+        when = datetime.now(timezone.utc) - timedelta(days=1)
+        with training_clock(when) as clock:
+            session = svc.start_session("后续尝试")
+            item = svc.add_exercise(session["id"], BENCH, svc.get_session_exercise(row["session_exercise_id"])["condition"])
+            clock[0] += timedelta(minutes=1)
+            barrier = svc.add_set(item["id"], dict(
+                completion_state="aborted" if reason == "aborted" else "completed", reps=0 if reason == "aborted" else 12,
+                load_value=60, load_unit="kg", rir=2, started_at=when.isoformat(), ended_at=clock[0].isoformat(),
+                quality_status="technique_limited" if reason == "technique_limited" else "acceptable",
+                pain_flag=reason == "pain", stop_reason="target_rir"))
+            svc.end_session(session["id"])
+        review = issue(svc, row)
+        assert not existing_candidates(review["actions"], include_plan_checks=True)
+        assert {"technique_limited": "质量受限", "pain": "不适", "aborted": "中止"}[reason] in review["today_reading"]["action"]
+>       assert barrier["set_uuid"] in review["actions"][0]["local_applicability"]["record_refs"]
+E       AssertionError: assert 'fd43067c-ae1d-50f2-8905-e5372c7ef225' in []
+
+/run/user/UID/hz423/train/basetest/test_action_scope_423.py:119: AssertionError
+______ test_repetition_check_requires_a_service_receipt_and_one_target[6] ______
+
+service = <healthzip.training.service.TrainingService object at 0xffff85f6ed50>
+reps = 6
+
+    @pytest.mark.parametrize("reps", [6, 10])
+    def test_repetition_check_requires_a_service_receipt_and_one_target(service, reps):
+        svc = service
+        _, (row,) = seed(svc, reps=(reps,))
+        review = issue(svc, row)
+        (choice,) = existing_candidates(review["actions"], include_plan_checks=True)
+>       assert not existing_candidates(review["actions"])
+E       AssertionError: assert not [{'instance_id': '32de5db6-69d1-5419-9b77-82d209104485', 'exercise_id': 'psa.ex.barbell_bench_press', 'group_index': 0, 'option_index': 2, ...}]
+E        +  where [{'instance_id': '32de5db6-69d1-5419-9b77-82d209104485', 'exercise_id': 'psa.ex.barbell_bench_press', 'group_index': 0, 'option_index': 2, ...}] = existing_candidates([{'version': 'session-review-action-1.3.0', 'cutoff_time': '2026-12-14T02:46:24.145825+00:00', 'session_id': 2, 'session_exercise_id': '32de5db6-69d1-5419-9b77-82d209104485', ...}])
+
+/run/user/UID/hz423/train/basetest/test_action_scope_423.py:128: AssertionError
+_____ test_repetition_check_requires_a_service_receipt_and_one_target[10] ______
+
+service = <healthzip.training.service.TrainingService object at 0xffff88c8a450>
+reps = 10
+
+    @pytest.mark.parametrize("reps", [6, 10])
+    def test_repetition_check_requires_a_service_receipt_and_one_target(service, reps):
+        svc = service
+        _, (row,) = seed(svc, reps=(reps,))
+        review = issue(svc, row)
+        (choice,) = existing_candidates(review["actions"], include_plan_checks=True)
+>       assert not existing_candidates(review["actions"])
+E       AssertionError: assert not [{'instance_id': '9f76dc25-a209-5d1c-b38c-7faa76151038', 'exercise_id': 'psa.ex.barbell_bench_press', 'group_index': 0, 'option_index': 2, ...}]
+E        +  where [{'instance_id': '9f76dc25-a209-5d1c-b38c-7faa76151038', 'exercise_id': 'psa.ex.barbell_bench_press', 'group_index': 0, 'option_index': 2, ...}] = existing_candidates([{'version': 'session-review-action-1.3.0', 'cutoff_time': '2026-12-14T02:46:24.393266+00:00', 'session_id': 2, 'session_exercise_id': '9f76dc25-a209-5d1c-b38c-7faa76151038', ...}])
+
+/run/user/UID/hz423/train/basetest/test_action_scope_423.py:128: AssertionError
+__ test_upgrade_preserves_unknown_old_associations_and_rolls_back_on_failure ___
+
+tmp_path = PosixPath('/run/user/UID/hz423/tmp/pytest-of-local-runner/pytest-14/test_upgrade_preserves_unknown0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xffff860c8210>
+
+    def test_upgrade_preserves_unknown_old_associations_and_rolls_back_on_failure(tmp_path, monkeypatch):
+        from healthzip.db import temporal_schema
+    
+        path = tmp_path / "synthetic.sqlite3"
+        with closing(Repository(path)) as repo:
+            repo.conn.execute("DROP TRIGGER ledger_subjective_log_update")
+            repo.conn.execute("DROP TRIGGER ledger_subjective_log_insert")
+>           repo.conn.execute("ALTER TABLE subjective_log DROP COLUMN action_scope_json")
+E           sqlite3.OperationalError: no such column: "action_scope_json"
+
+../train/basetest/test_action_scope_423.py:154: OperationalError
+_______ test_plan_check_replay_cannot_authorize_a_distinct_edit[refresh] _______
+
+service = <healthzip.training.service.TrainingService object at 0xffff86312e90>
+change = 'refresh'
+
+    @pytest.mark.parametrize("change", ["refresh", "state", "draft", "plan", "candidate"])
+    def test_plan_check_replay_cannot_authorize_a_distinct_edit(service, change):
+        svc = service
+        _, (row,) = seed(svc, reps=(10,))
+        review = issue(svc, row)
+        (choice,) = existing_candidates(review["actions"], include_plan_checks=True)
+        payload = command(review, option=choice["option_index"], checked_plan_candidate_id=choice["id"])["payload"]
+        sid = row["session_id"]
+>       check = svc.check_session_review_option(payload, current_session_id=sid)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'TrainingService' object has no attribute 'check_session_review_option'
+
+/run/user/UID/hz423/train/basetest/test_action_scope_423.py:190: AttributeError
+________ test_plan_check_replay_cannot_authorize_a_distinct_edit[state] ________
+
+service = <healthzip.training.service.TrainingService object at 0xffff88cd4550>
+change = 'state'
+
+    @pytest.mark.parametrize("change", ["refresh", "state", "draft", "plan", "candidate"])
+    def test_plan_check_replay_cannot_authorize_a_distinct_edit(service, change):
+        svc = service
+        _, (row,) = seed(svc, reps=(10,))
+        review = issue(svc, row)
+        (choice,) = existing_candidates(review["actions"], include_plan_checks=True)
+        payload = command(review, option=choice["option_index"], checked_plan_candidate_id=choice["id"])["payload"]
+        sid = row["session_id"]
+>       check = svc.check_session_review_option(payload, current_session_id=sid)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'TrainingService' object has no attribute 'check_session_review_option'
+
+/run/user/UID/hz423/train/basetest/test_action_scope_423.py:190: AttributeError
+________ test_plan_check_replay_cannot_authorize_a_distinct_edit[draft] ________
+
+service = <healthzip.training.service.TrainingService object at 0xffff8620d610>
+change = 'draft'
+
+    @pytest.mark.parametrize("change", ["refresh", "state", "draft", "plan", "candidate"])
+    def test_plan_check_replay_cannot_authorize_a_distinct_edit(service, change):
+        svc = service
+        _, (row,) = seed(svc, reps=(10,))
+        review = issue(svc, row)
+        (choice,) = existing_candidates(review["actions"], include_plan_checks=True)
+        payload = command(review, option=choice["option_index"], checked_plan_candidate_id=choice["id"])["payload"]
+        sid = row["session_id"]
+>       check = svc.check_session_review_option(payload, current_session_id=sid)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'TrainingService' object has no attribute 'check_session_review_option'
+
+/run/user/UID/hz423/train/basetest/test_action_scope_423.py:190: AttributeError
+________ test_plan_check_replay_cannot_authorize_a_distinct_edit[plan] _________
+
+service = <healthzip.training.service.TrainingService object at 0xffff860ae990>
+change = 'plan'
+
+    @pytest.mark.parametrize("change", ["refresh", "state", "draft", "plan", "candidate"])
+    def test_plan_check_replay_cannot_authorize_a_distinct_edit(service, change):
+        svc = service
+        _, (row,) = seed(svc, reps=(10,))
+        review = issue(svc, row)
+        (choice,) = existing_candidates(review["actions"], include_plan_checks=True)
+        payload = command(review, option=choice["option_index"], checked_plan_candidate_id=choice["id"])["payload"]
+        sid = row["session_id"]
+>       check = svc.check_session_review_option(payload, current_session_id=sid)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'TrainingService' object has no attribute 'check_session_review_option'
+
+/run/user/UID/hz423/train/basetest/test_action_scope_423.py:190: AttributeError
+______ test_plan_check_replay_cannot_authorize_a_distinct_edit[candidate] ______
+
+service = <healthzip.training.service.TrainingService object at 0xffff88cacb90>
+change = 'candidate'
+
+    @pytest.mark.parametrize("change", ["refresh", "state", "draft", "plan", "candidate"])
+    def test_plan_check_replay_cannot_authorize_a_distinct_edit(service, change):
+        svc = service
+        _, (row,) = seed(svc, reps=(10,))
+        review = issue(svc, row)
+        (choice,) = existing_candidates(review["actions"], include_plan_checks=True)
+        payload = command(review, option=choice["option_index"], checked_plan_candidate_id=choice["id"])["payload"]
+        sid = row["session_id"]
+>       check = svc.check_session_review_option(payload, current_session_id=sid)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'TrainingService' object has no attribute 'check_session_review_option'
+
+/run/user/UID/hz423/train/basetest/test_action_scope_423.py:190: AttributeError
+_______ test_draft_edit_keeps_adoption_provenance_until_next_plan_change _______
+
+service = <healthzip.training.service.TrainingService object at 0xffff88dd2390>
+
+    def test_draft_edit_keeps_adoption_provenance_until_next_plan_change(service):
+        from healthzip.ui.training_bridge import build_snapshot
+    
+        _, (row,) = seed(service)
+        sid = row["session_id"]
+    
+        def read():
+            return build_snapshot(service.repo, {"session_id": sid})["session"]["exercises"][0]["sets"][0]
+    
+        review = issue(service, row)
+        assert send(service, command(review))["status"] == "saved"
+        adopted = read()
+>       assert adopted["adopted_from"] == PLAN
+               ^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'adopted_from'
+
+/run/user/UID/hz423/train/basetest/test_action_scope_423.py:226: KeyError
+______ test_unknown_impact_in_another_region_does_not_restore_old_denial _______
+
+service = <healthzip.training.service.TrainingService object at 0xffff88e36c90>
+
+    def test_unknown_impact_in_another_region_does_not_restore_old_denial(service):
+        _, (row,) = seed(service)
+        save_state(service.repo, fatigue=0, pain="denied")
+        save_state(service.repo, pain="unknown", pain_muscle="肩", movement_impact="影响还不确定")
+        review = issue(service, row)
+>       assert not existing_candidates(review["actions"], include_plan_checks=True)
+E       AssertionError: assert not [{'instance_id': '579041c9-b58e-5d7b-ab42-2c2f03108426', 'exercise_id': 'psa.ex.barbell_bench_press', 'group_index': 0, 'option_index': 0, ...}]
+E        +  where [{'instance_id': '579041c9-b58e-5d7b-ab42-2c2f03108426', 'exercise_id': 'psa.ex.barbell_bench_press', 'group_index': 0, 'option_index': 0, ...}] = existing_candidates([{'version': 'session-review-action-1.3.0', 'cutoff_time': '2026-12-14T02:46:26.346132+00:00', 'session_id': 2, 'session_exercise_id': '579041c9-b58e-5d7b-ab42-2c2f03108426', ...}], include_plan_checks=True)
+
+/run/user/UID/hz423/train/basetest/test_action_scope_423.py:238: AssertionError
+=========================== short test summary info ============================
+FAILED ../train/basetest/test_action_scope_423.py::test_later_symptom_transaction_scope_and_history[shoulders-None-False]
+FAILED ../train/basetest/test_action_scope_423.py::test_later_symptom_transaction_scope_and_history[shoulders-affected-False]
+FAILED ../train/basetest/test_action_scope_423.py::test_later_symptom_transaction_scope_and_history[shoulders-uncertain-False]
+FAILED ../train/basetest/test_action_scope_423.py::test_later_symptom_transaction_scope_and_history[shoulders-other-False]
+FAILED ../train/basetest/test_action_scope_423.py::test_later_symptom_transaction_scope_and_history[shoulders-unrelated-True]
+FAILED ../train/basetest/test_action_scope_423.py::test_later_symptom_transaction_scope_and_history[chest-unrelated-True]
+FAILED ../train/basetest/test_action_scope_423.py::test_later_symptom_transaction_scope_and_history[chest-affected-False]
+FAILED ../train/basetest/test_action_scope_423.py::test_later_symptom_transaction_scope_and_history[\u4e09\u89d2\u808c\u524d\u675f-affected-False]
+FAILED ../train/basetest/test_action_scope_423.py::test_association_scope_is_not_copied_by_name_or_across_sessions
+FAILED ../train/basetest/test_action_scope_423.py::test_latest_attempt_cannot_license_previous_progression[aborted]
+FAILED ../train/basetest/test_action_scope_423.py::test_latest_attempt_cannot_license_previous_progression[technique_limited]
+FAILED ../train/basetest/test_action_scope_423.py::test_latest_attempt_cannot_license_previous_progression[pain]
+FAILED ../train/basetest/test_action_scope_423.py::test_repetition_check_requires_a_service_receipt_and_one_target[6]
+FAILED ../train/basetest/test_action_scope_423.py::test_repetition_check_requires_a_service_receipt_and_one_target[10]
+FAILED ../train/basetest/test_action_scope_423.py::test_upgrade_preserves_unknown_old_associations_and_rolls_back_on_failure
+FAILED ../train/basetest/test_action_scope_423.py::test_plan_check_replay_cannot_authorize_a_distinct_edit[refresh]
+FAILED ../train/basetest/test_action_scope_423.py::test_plan_check_replay_cannot_authorize_a_distinct_edit[state]
+FAILED ../train/basetest/test_action_scope_423.py::test_plan_check_replay_cannot_authorize_a_distinct_edit[draft]
+FAILED ../train/basetest/test_action_scope_423.py::test_plan_check_replay_cannot_authorize_a_distinct_edit[plan]
+FAILED ../train/basetest/test_action_scope_423.py::test_plan_check_replay_cannot_authorize_a_distinct_edit[candidate]
+FAILED ../train/basetest/test_action_scope_423.py::test_draft_edit_keeps_adoption_provenance_until_next_plan_change
+FAILED ../train/basetest/test_action_scope_423.py::test_unknown_impact_in_another_region_does_not_restore_old_denial
+22 failed in 7.08s

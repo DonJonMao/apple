@@ -1,0 +1,101 @@
+{
+  "case": "normal",
+  "version": "159.0.8154.6",
+  "model_calls": 0,
+  "input": {
+    "old_reps": [
+      12
+    ],
+    "new_loads": [
+      60
+    ]
+  },
+  "errors": [],
+  "sources": [
+    "d67a923b-dca8-505c-94f0-e70e4b64e5f5"
+  ],
+  "targets": [
+    "63a93536-8bd9-540c-88c4-8abc5cb96d1d"
+  ],
+  "before": {
+    "sets": [
+      {
+        "set_uuid": "63a93536-8bd9-540c-88c4-8abc5cb96d1d",
+        "revision": 1,
+        "planned": {
+          "load_basis": "external_total_kg",
+          "load_unit": "kg",
+          "load_value": 60.0,
+          "reps_max": 12,
+          "reps_min": 8,
+          "rir": 2.0
+        },
+        "completion_state": "draft",
+        "load_value": null,
+        "reps": null,
+        "rir": null
+      }
+    ],
+    "adoptions": [],
+    "updates": 0
+  },
+  "after": {
+    "sets": [
+      {
+        "set_uuid": "63a93536-8bd9-540c-88c4-8abc5cb96d1d",
+        "revision": 2,
+        "planned": {
+          "load_basis": "external_total_kg",
+          "load_unit": "kg",
+          "load_value": 65.0,
+          "reps_max": 8,
+          "reps_min": 8,
+          "rir": 2.0
+        },
+        "completion_state": "draft",
+        "load_value": null,
+        "reps": null,
+        "rir": null
+      }
+    ],
+    "adoptions": [
+      {
+        "candidate_id": "3f4b35772749dc922a6a7463bfe38595369596e3de682886fbdb8dbe64f2f71f",
+        "check_reasons": [],
+        "instance_id": "daa9354f-05fb-5b1d-96d1-4215c961ac1f",
+        "plan_after": {
+          "load_basis": "external_total_kg",
+          "load_unit": "kg",
+          "load_value": 65.0,
+          "reps_max": 8,
+          "reps_min": 8,
+          "rir": 2.0
+        },
+        "plan_before": {
+          "load_basis": "external_total_kg",
+          "load_unit": "kg",
+          "load_value": 60.0,
+          "reps_max": 12,
+          "reps_min": 8,
+          "rir": 2.0
+        },
+        "plan_checked": false,
+        "plan_revision": "9c60145ff975866695ce14d903191ff7bfeedffb70dc1f8503ac86b20fc1538e",
+        "recorded_at": "2026-12-14T03:16:33.378666+00:00",
+        "review_id": "e31885ddb295ae548f32967ac7198e8a44ccc28a4701e1bc27473a0471c83fb2",
+        "revision_after": 2,
+        "revision_before": 1,
+        "source_revision": 1,
+        "source_set_id": "d67a923b-dca8-505c-94f0-e70e4b64e5f5",
+        "source_work_position": 1,
+        "state_versions": "87f85182a872c7ea16e06386466af91b02c6a46706b5b93cee0ad88864632bd7",
+        "strategy": "double_progression",
+        "target_event_id": "632f9b9d-676f-5fb5-befe-65526f6c44db",
+        "target_set_uuid": "63a93536-8bd9-540c-88c4-8abc5cb96d1d",
+        "target_work_position": 1
+      }
+    ],
+    "updates": 1
+  },
+  "passed": true
+}

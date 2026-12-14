@@ -1,0 +1,4797 @@
+{
+  "pain肩": {
+    "name": "pain肩",
+    "inputs": {
+      "answers": [
+        {
+          "fatigue": 0,
+          "pain": "denied"
+        },
+        {
+          "pain": "reported",
+          "pain_muscle": "肩",
+          "movement_impact": "卧推过程中疼痛，无法完成动作"
+        }
+      ],
+      "sets": [
+        12
+      ],
+      "plans": null,
+      "patch": null,
+      "strategies": null
+    },
+    "state": {
+      "status": "conditional",
+      "action_scopes": [
+        "chest"
+      ],
+      "candidate_permitted": true,
+      "limitations": [],
+      "pending": []
+    },
+    "visible": [
+      {
+        "instance_id": "2b01d990-bfd0-511a-b3af-3911d5574b4b",
+        "exercise_id": "psa.ex.barbell_bench_press",
+        "group_index": 0,
+        "option_index": 0,
+        "target_set_uuid": "fea38701-048c-54d3-8ad5-162fd3ba645d",
+        "target_version": "daa432daf32c77cda96d11a5fbff05da5408ad53417b6e4a985c754c2262187e",
+        "source_set_id": "f7714503-828e-5912-878f-431d817ca402",
+        "strategy": "double_progression",
+        "load": 65.0,
+        "load_unit": "kg",
+        "reps": 8,
+        "rir": 2.0,
+        "id": "7c4bea444351709feb5a57e5705fff3189984e5543ab4b38a1d788b0cc586b6a"
+      }
+    ],
+    "today": {
+      "version": "pretraining-reading-5",
+      "headline": "杠铃平板卧推｜一次实绩只作起点",
+      "brief": "",
+      "followup": "",
+      "history_notice": "",
+      "alert": "",
+      "state": "conditional",
+      "action": "杠铃平板卧推第 1 组今天计划 合计外重 60 kg × 8–12 次，计划余力 2 次。上次 12 次恰到上限（12 月 9 日）。热身正常且状态未变时，按当前计划常规记录即可。",
+      "reason": "一次有效记录可核对今天的范围，只作起点，不能判断趋势。",
+      "reassess": "进阶只看本组已有条件，原计划仍保留。",
+      "body": "",
+      "current_plan": "",
+      "group_changes": "",
+      "instance_id": "2b01d990-bfd0-511a-b3af-3911d5574b4b"
+    },
+    "panels": [
+      [
+        "杠铃平板卧推第 1 组",
+        {
+          "target": {
+            "reps_min": 8,
+            "reps_max": 12,
+            "duration_s": null,
+            "distance_m": null,
+            "rir": 2.0,
+            "load_value": 60.0,
+            "load_unit": "kg",
+            "load_basis": "external_total_kg"
+          },
+          "load": "合计外重 60 kg",
+          "relation": "ceiling",
+          "caption": "上次达到今天计划上限。",
+          "previous": {
+            "id": "f7714503-828e-5912-878f-431d817ca402",
+            "revision": 1,
+            "date": "2026-12-09",
+            "occurred_at": "2026-12-09T02:48:00.024778+00:00",
+            "value": 12.0,
+            "unit": "次",
+            "load": "合计外重 60 kg",
+            "rir": 2.0
+          }
+        }
+      ]
+    ],
+    "accepted": [
+      [
+        1,
+        65.0,
+        8,
+        "saved",
+        null
+      ]
+    ],
+    "after_plan": [
+      {
+        "load_basis": "external_total_kg",
+        "load_unit": "kg",
+        "load_value": 65.0,
+        "reps_max": 8,
+        "reps_min": 8,
+        "rest_seconds": 180.0,
+        "rir": 2.0
+      }
+    ],
+    "events": [
+      "update_set_target",
+      "apply_session_review_option"
+    ]
+  },
+  "pain肘": {
+    "name": "pain肘",
+    "inputs": {
+      "answers": [
+        {
+          "fatigue": 0,
+          "pain": "denied"
+        },
+        {
+          "pain": "reported",
+          "pain_muscle": "肘",
+          "movement_impact": "卧推过程中疼痛，无法完成动作"
+        }
+      ],
+      "sets": [
+        12
+      ],
+      "plans": null,
+      "patch": null,
+      "strategies": null
+    },
+    "state": {
+      "status": "verify",
+      "action_scopes": [
+        "chest"
+      ],
+      "candidate_permitted": false,
+      "limitations": [],
+      "pending": [
+        "已记录不适，部位待确认"
+      ]
+    },
+    "visible": [],
+    "today": {
+      "version": "pretraining-reading-5",
+      "headline": "杠铃平板卧推｜已有实绩，尚不能判断趋势",
+      "brief": "近 30 天，合计外重 60 kg，第 1 组 12 次，仅有一次实绩。",
+      "followup": "",
+      "history_notice": "",
+      "alert": "杠铃平板卧推，已记录不适，部位待确认。先处理当天状态，不为复测追次数。",
+      "state": "verify",
+      "action": "杠铃平板卧推，已记录不适，部位待确认。先处理当天状态，不为复测追次数。",
+      "reason": "当天状态优先于历史表现。",
+      "reassess": "核对不适、疲劳和热身反应后再评估安排，如实记录调整。",
+      "body": "",
+      "current_plan": "杠铃平板卧推第 1 组，今天计划 合计外重 60 kg × 8–12 次，计划余力 2 次。12 月 9 日记录 合计外重 60 kg × 12 次。",
+      "group_changes": "",
+      "instance_id": "226d9261-36a0-5509-88d9-1e4cba59aebf"
+    },
+    "panels": [
+      [
+        "杠铃平板卧推第 1 组",
+        {
+          "target": {
+            "reps_min": 8,
+            "reps_max": 12,
+            "duration_s": null,
+            "distance_m": null,
+            "rir": 2.0,
+            "load_value": 60.0,
+            "load_unit": "kg",
+            "load_basis": "external_total_kg"
+          },
+          "load": "合计外重 60 kg",
+          "relation": null,
+          "caption": "",
+          "previous": {
+            "id": "08bd1db0-7875-5b0d-a50e-b5853ee417dc",
+            "revision": 1,
+            "date": "2026-12-09",
+            "occurred_at": "2026-12-09T02:48:00.573283+00:00",
+            "value": 12.0,
+            "unit": "次",
+            "load": "合计外重 60 kg",
+            "rir": 2.0
+          }
+        }
+      ]
+    ],
+    "accepted": [],
+    "after_plan": [
+      {
+        "load_basis": "external_total_kg",
+        "load_unit": "kg",
+        "load_value": 60.0,
+        "reps_max": 12,
+        "reps_min": 8,
+        "rest_seconds": 180.0,
+        "rir": 2.0
+      }
+    ],
+    "events": []
+  },
+  "pain胸": {
+    "name": "pain胸",
+    "inputs": {
+      "answers": [
+        {
+          "fatigue": 0,
+          "pain": "denied"
+        },
+        {
+          "pain": "reported",
+          "pain_muscle": "胸",
+          "movement_impact": "卧推过程中疼痛，无法完成动作"
+        }
+      ],
+      "sets": [
+        12
+      ],
+      "plans": null,
+      "patch": null,
+      "strategies": null
+    },
+    "state": {
+      "status": "restricted",
+      "action_scopes": [
+        "chest"
+      ],
+      "candidate_permitted": false,
+      "limitations": [
+        "已记录相关不适（胸）"
+      ],
+      "pending": []
+    },
+    "visible": [],
+    "today": {
+      "version": "pretraining-reading-5",
+      "headline": "杠铃平板卧推｜已有实绩，尚不能判断趋势",
+      "brief": "近 30 天，合计外重 60 kg，第 1 组 12 次，仅有一次实绩。",
+      "followup": "",
+      "history_notice": "",
+      "alert": "杠铃平板卧推，已记录相关不适（胸）。先处理当天状态，不为复测追次数。",
+      "state": "restricted",
+      "action": "杠铃平板卧推，已记录相关不适（胸）。先处理当天状态，不为复测追次数。",
+      "reason": "当天状态优先于历史表现。",
+      "reassess": "核对不适、疲劳和热身反应后再评估安排，如实记录调整。",
+      "body": "",
+      "current_plan": "杠铃平板卧推第 1 组，今天计划 合计外重 60 kg × 8–12 次，计划余力 2 次。12 月 9 日记录 合计外重 60 kg × 12 次。",
+      "group_changes": "",
+      "instance_id": "faff76bc-92dc-57b6-aa01-1a015a0424fa"
+    },
+    "panels": [
+      [
+        "杠铃平板卧推第 1 组",
+        {
+          "target": {
+            "reps_min": 8,
+            "reps_max": 12,
+            "duration_s": null,
+            "distance_m": null,
+            "rir": 2.0,
+            "load_value": 60.0,
+            "load_unit": "kg",
+            "load_basis": "external_total_kg"
+          },
+          "load": "合计外重 60 kg",
+          "relation": null,
+          "caption": "",
+          "previous": {
+            "id": "4a9632c7-298f-5a49-abeb-53f013d4d56e",
+            "revision": 1,
+            "date": "2026-12-09",
+            "occurred_at": "2026-12-09T02:48:00.870000+00:00",
+            "value": 12.0,
+            "unit": "次",
+            "load": "合计外重 60 kg",
+            "rir": 2.0
+          }
+        }
+      ]
+    ],
+    "accepted": [],
+    "after_plan": [
+      {
+        "load_basis": "external_total_kg",
+        "load_unit": "kg",
+        "load_value": 60.0,
+        "reps_max": 12,
+        "reps_min": 8,
+        "rest_seconds": 180.0,
+        "rir": 2.0
+      }
+    ],
+    "events": []
+  },
+  "pain左胸": {
+    "name": "pain左胸",
+    "inputs": {
+      "answers": [
+        {
+          "fatigue": 0,
+          "pain": "denied"
+        },
+        {
+          "pain": "reported",
+          "pain_muscle": "左胸",
+          "movement_impact": "卧推过程中疼痛，无法完成动作"
+        }
+      ],
+      "sets": [
+        12
+      ],
+      "plans": null,
+      "patch": null,
+      "strategies": null
+    },
+    "state": {
+      "status": "restricted",
+      "action_scopes": [
+        "chest"
+      ],
+      "candidate_permitted": false,
+      "limitations": [
+        "已记录相关不适（左胸）"
+      ],
+      "pending": []
+    },
+    "visible": [],
+    "today": {
+      "version": "pretraining-reading-5",
+      "headline": "杠铃平板卧推｜已有实绩，尚不能判断趋势",
+      "brief": "近 30 天，合计外重 60 kg，第 1 组 12 次，仅有一次实绩。",
+      "followup": "",
+      "history_notice": "",
+      "alert": "杠铃平板卧推，已记录相关不适（左胸）。先处理当天状态，不为复测追次数。",
+      "state": "restricted",
+      "action": "杠铃平板卧推，已记录相关不适（左胸）。先处理当天状态，不为复测追次数。",
+      "reason": "当天状态优先于历史表现。",
+      "reassess": "核对不适、疲劳和热身反应后再评估安排，如实记录调整。",
+      "body": "",
+      "current_plan": "杠铃平板卧推第 1 组，今天计划 合计外重 60 kg × 8–12 次，计划余力 2 次。12 月 9 日记录 合计外重 60 kg × 12 次。",
+      "group_changes": "",
+      "instance_id": "822c8b90-46eb-5f4b-9f79-c5fdf9cdeb53"
+    },
+    "panels": [
+      [
+        "杠铃平板卧推第 1 组",
+        {
+          "target": {
+            "reps_min": 8,
+            "reps_max": 12,
+            "duration_s": null,
+            "distance_m": null,
+            "rir": 2.0,
+            "load_value": 60.0,
+            "load_unit": "kg",
+            "load_basis": "external_total_kg"
+          },
+          "load": "合计外重 60 kg",
+          "relation": null,
+          "caption": "",
+          "previous": {
+            "id": "9a09e594-576e-563a-b609-f87527da6843",
+            "revision": 1,
+            "date": "2026-12-09",
+            "occurred_at": "2026-12-09T02:48:01.121317+00:00",
+            "value": 12.0,
+            "unit": "次",
+            "load": "合计外重 60 kg",
+            "rir": 2.0
+          }
+        }
+      ]
+    ],
+    "accepted": [],
+    "after_plan": [
+      {
+        "load_basis": "external_total_kg",
+        "load_unit": "kg",
+        "load_value": 60.0,
+        "reps_max": 12,
+        "reps_min": 8,
+        "rest_seconds": 180.0,
+        "rir": 2.0
+      }
+    ],
+    "events": []
+  },
+  "pain手臂": {
+    "name": "pain手臂",
+    "inputs": {
+      "answers": [
+        {
+          "fatigue": 0,
+          "pain": "denied"
+        },
+        {
+          "pain": "reported",
+          "pain_muscle": "手臂",
+          "movement_impact": "卧推过程中疼痛，无法完成动作"
+        }
+      ],
+      "sets": [
+        12
+      ],
+      "plans": null,
+      "patch": null,
+      "strategies": null
+    },
+    "state": {
+      "status": "verify",
+      "action_scopes": [
+        "chest"
+      ],
+      "candidate_permitted": false,
+      "limitations": [],
+      "pending": [
+        "已记录不适，部位待确认"
+      ]
+    },
+    "visible": [],
+    "today": {
+      "version": "pretraining-reading-5",
+      "headline": "杠铃平板卧推｜已有实绩，尚不能判断趋势",
+      "brief": "近 30 天，合计外重 60 kg，第 1 组 12 次，仅有一次实绩。",
+      "followup": "",
+      "history_notice": "",
+      "alert": "杠铃平板卧推，已记录不适，部位待确认。先处理当天状态，不为复测追次数。",
+      "state": "verify",
+      "action": "杠铃平板卧推，已记录不适，部位待确认。先处理当天状态，不为复测追次数。",
+      "reason": "当天状态优先于历史表现。",
+      "reassess": "核对不适、疲劳和热身反应后再评估安排，如实记录调整。",
+      "body": "",
+      "current_plan": "杠铃平板卧推第 1 组，今天计划 合计外重 60 kg × 8–12 次，计划余力 2 次。12 月 9 日记录 合计外重 60 kg × 12 次。",
+      "group_changes": "",
+      "instance_id": "15b60961-340a-503b-9983-465f2d4a0019"
+    },
+    "panels": [
+      [
+        "杠铃平板卧推第 1 组",
+        {
+          "target": {
+            "reps_min": 8,
+            "reps_max": 12,
+            "duration_s": null,
+            "distance_m": null,
+            "rir": 2.0,
+            "load_value": 60.0,
+            "load_unit": "kg",
+            "load_basis": "external_total_kg"
+          },
+          "load": "合计外重 60 kg",
+          "relation": null,
+          "caption": "",
+          "previous": {
+            "id": "babbad5f-f6e3-53d4-8b33-43fe03a1f1d6",
+            "revision": 1,
+            "date": "2026-12-09",
+            "occurred_at": "2026-12-09T02:48:01.374966+00:00",
+            "value": 12.0,
+            "unit": "次",
+            "load": "合计外重 60 kg",
+            "rir": 2.0
+          }
+        }
+      ]
+    ],
+    "accepted": [],
+    "after_plan": [
+      {
+        "load_basis": "external_total_kg",
+        "load_unit": "kg",
+        "load_value": 60.0,
+        "reps_max": 12,
+        "reps_min": 8,
+        "rest_seconds": 180.0,
+        "rir": 2.0
+      }
+    ],
+    "events": []
+  },
+  "pain腕": {
+    "name": "pain腕",
+    "inputs": {
+      "answers": [
+        {
+          "fatigue": 0,
+          "pain": "denied"
+        },
+        {
+          "pain": "reported",
+          "pain_muscle": "腕",
+          "movement_impact": "卧推过程中疼痛，无法完成动作"
+        }
+      ],
+      "sets": [
+        12
+      ],
+      "plans": null,
+      "patch": null,
+      "strategies": null
+    },
+    "state": {
+      "status": "verify",
+      "action_scopes": [
+        "chest"
+      ],
+      "candidate_permitted": false,
+      "limitations": [],
+      "pending": [
+        "已记录不适，部位待确认"
+      ]
+    },
+    "visible": [],
+    "today": {
+      "version": "pretraining-reading-5",
+      "headline": "杠铃平板卧推｜已有实绩，尚不能判断趋势",
+      "brief": "近 30 天，合计外重 60 kg，第 1 组 12 次，仅有一次实绩。",
+      "followup": "",
+      "history_notice": "",
+      "alert": "杠铃平板卧推，已记录不适，部位待确认。先处理当天状态，不为复测追次数。",
+      "state": "verify",
+      "action": "杠铃平板卧推，已记录不适，部位待确认。先处理当天状态，不为复测追次数。",
+      "reason": "当天状态优先于历史表现。",
+      "reassess": "核对不适、疲劳和热身反应后再评估安排，如实记录调整。",
+      "body": "",
+      "current_plan": "杠铃平板卧推第 1 组，今天计划 合计外重 60 kg × 8–12 次，计划余力 2 次。12 月 9 日记录 合计外重 60 kg × 12 次。",
+      "group_changes": "",
+      "instance_id": "8062ce5e-9564-5d0b-9813-84aaf59e27ab"
+    },
+    "panels": [
+      [
+        "杠铃平板卧推第 1 组",
+        {
+          "target": {
+            "reps_min": 8,
+            "reps_max": 12,
+            "duration_s": null,
+            "distance_m": null,
+            "rir": 2.0,
+            "load_value": 60.0,
+            "load_unit": "kg",
+            "load_basis": "external_total_kg"
+          },
+          "load": "合计外重 60 kg",
+          "relation": null,
+          "caption": "",
+          "previous": {
+            "id": "5a19c8c8-ad9d-57ad-ac35-168c169c1f9b",
+            "revision": 1,
+            "date": "2026-12-09",
+            "occurred_at": "2026-12-09T02:48:01.634064+00:00",
+            "value": 12.0,
+            "unit": "次",
+            "load": "合计外重 60 kg",
+            "rir": 2.0
+          }
+        }
+      ]
+    ],
+    "accepted": [],
+    "after_plan": [
+      {
+        "load_basis": "external_total_kg",
+        "load_unit": "kg",
+        "load_value": 60.0,
+        "reps_max": 12,
+        "reps_min": 8,
+        "rest_seconds": 180.0,
+        "rir": 2.0
+      }
+    ],
+    "events": []
+  },
+  "pain腹": {
+    "name": "pain腹",
+    "inputs": {
+      "answers": [
+        {
+          "fatigue": 0,
+          "pain": "denied"
+        },
+        {
+          "pain": "reported",
+          "pain_muscle": "腹",
+          "movement_impact": "卧推过程中疼痛，无法完成动作"
+        }
+      ],
+      "sets": [
+        12
+      ],
+      "plans": null,
+      "patch": null,
+      "strategies": null
+    },
+    "state": {
+      "status": "verify",
+      "action_scopes": [
+        "chest"
+      ],
+      "candidate_permitted": false,
+      "limitations": [],
+      "pending": [
+        "已记录不适，部位待确认"
+      ]
+    },
+    "visible": [],
+    "today": {
+      "version": "pretraining-reading-5",
+      "headline": "杠铃平板卧推｜已有实绩，尚不能判断趋势",
+      "brief": "近 30 天，合计外重 60 kg，第 1 组 12 次，仅有一次实绩。",
+      "followup": "",
+      "history_notice": "",
+      "alert": "杠铃平板卧推，已记录不适，部位待确认。先处理当天状态，不为复测追次数。",
+      "state": "verify",
+      "action": "杠铃平板卧推，已记录不适，部位待确认。先处理当天状态，不为复测追次数。",
+      "reason": "当天状态优先于历史表现。",
+      "reassess": "核对不适、疲劳和热身反应后再评估安排，如实记录调整。",
+      "body": "",
+      "current_plan": "杠铃平板卧推第 1 组，今天计划 合计外重 60 kg × 8–12 次，计划余力 2 次。12 月 9 日记录 合计外重 60 kg × 12 次。",
+      "group_changes": "",
+      "instance_id": "3252ce2f-770f-5a63-995b-44936bd888f5"
+    },
+    "panels": [
+      [
+        "杠铃平板卧推第 1 组",
+        {
+          "target": {
+            "reps_min": 8,
+            "reps_max": 12,
+            "duration_s": null,
+            "distance_m": null,
+            "rir": 2.0,
+            "load_value": 60.0,
+            "load_unit": "kg",
+            "load_basis": "external_total_kg"
+          },
+          "load": "合计外重 60 kg",
+          "relation": null,
+          "caption": "",
+          "previous": {
+            "id": "3b7c51da-36fb-586c-aa21-42a3efe57e89",
+            "revision": 1,
+            "date": "2026-12-09",
+            "occurred_at": "2026-12-09T02:48:01.891250+00:00",
+            "value": 12.0,
+            "unit": "次",
+            "load": "合计外重 60 kg",
+            "rir": 2.0
+          }
+        }
+      ]
+    ],
+    "accepted": [],
+    "after_plan": [
+      {
+        "load_basis": "external_total_kg",
+        "load_unit": "kg",
+        "load_value": 60.0,
+        "reps_max": 12,
+        "reps_min": 8,
+        "rest_seconds": 180.0,
+        "rir": 2.0
+      }
+    ],
+    "events": []
+  },
+  "pain前臂": {
+    "name": "pain前臂",
+    "inputs": {
+      "answers": [
+        {
+          "fatigue": 0,
+          "pain": "denied"
+        },
+        {
+          "pain": "reported",
+          "pain_muscle": "前臂",
+          "movement_impact": "卧推过程中疼痛，无法完成动作"
+        }
+      ],
+      "sets": [
+        12
+      ],
+      "plans": null,
+      "patch": null,
+      "strategies": null
+    },
+    "state": {
+      "status": "verify",
+      "action_scopes": [
+        "chest"
+      ],
+      "candidate_permitted": false,
+      "limitations": [],
+      "pending": [
+        "已记录不适，部位待确认"
+      ]
+    },
+    "visible": [],
+    "today": {
+      "version": "pretraining-reading-5",
+      "headline": "杠铃平板卧推｜已有实绩，尚不能判断趋势",
+      "brief": "近 30 天，合计外重 60 kg，第 1 组 12 次，仅有一次实绩。",
+      "followup": "",
+      "history_notice": "",
+      "alert": "杠铃平板卧推，已记录不适，部位待确认。先处理当天状态，不为复测追次数。",
+      "state": "verify",
+      "action": "杠铃平板卧推，已记录不适，部位待确认。先处理当天状态，不为复测追次数。",
+      "reason": "当天状态优先于历史表现。",
+      "reassess": "核对不适、疲劳和热身反应后再评估安排，如实记录调整。",
+      "body": "",
+      "current_plan": "杠铃平板卧推第 1 组，今天计划 合计外重 60 kg × 8–12 次，计划余力 2 次。12 月 9 日记录 合计外重 60 kg × 12 次。",
+      "group_changes": "",
+      "instance_id": "d81b4299-c4fb-53fe-a9ff-428b1fe95ff5"
+    },
+    "panels": [
+      [
+        "杠铃平板卧推第 1 组",
+        {
+          "target": {
+            "reps_min": 8,
+            "reps_max": 12,
+            "duration_s": null,
+            "distance_m": null,
+            "rir": 2.0,
+            "load_value": 60.0,
+            "load_unit": "kg",
+            "load_basis": "external_total_kg"
+          },
+          "load": "合计外重 60 kg",
+          "relation": null,
+          "caption": "",
+          "previous": {
+            "id": "00d274ef-d824-5105-a71a-82922d4669f1",
+            "revision": 1,
+            "date": "2026-12-09",
+            "occurred_at": "2026-12-09T02:48:02.150864+00:00",
+            "value": 12.0,
+            "unit": "次",
+            "load": "合计外重 60 kg",
+            "rir": 2.0
+          }
+        }
+      ]
+    ],
+    "accepted": [],
+    "after_plan": [
+      {
+        "load_basis": "external_total_kg",
+        "load_unit": "kg",
+        "load_value": 60.0,
+        "reps_max": 12,
+        "reps_min": 8,
+        "rest_seconds": 180.0,
+        "rir": 2.0
+      }
+    ],
+    "events": []
+  },
+  "pain下背": {
+    "name": "pain下背",
+    "inputs": {
+      "answers": [
+        {
+          "fatigue": 0,
+          "pain": "denied"
+        },
+        {
+          "pain": "reported",
+          "pain_muscle": "下背",
+          "movement_impact": "卧推过程中疼痛，无法完成动作"
+        }
+      ],
+      "sets": [
+        12
+      ],
+      "plans": null,
+      "patch": null,
+      "strategies": null
+    },
+    "state": {
+      "status": "verify",
+      "action_scopes": [
+        "chest"
+      ],
+      "candidate_permitted": false,
+      "limitations": [],
+      "pending": [
+        "已记录不适，部位待确认"
+      ]
+    },
+    "visible": [],
+    "today": {
+      "version": "pretraining-reading-5",
+      "headline": "杠铃平板卧推｜已有实绩，尚不能判断趋势",
+      "brief": "近 30 天，合计外重 60 kg，第 1 组 12 次，仅有一次实绩。",
+      "followup": "",
+      "history_notice": "",
+      "alert": "杠铃平板卧推，已记录不适，部位待确认。先处理当天状态，不为复测追次数。",
+      "state": "verify",
+      "action": "杠铃平板卧推，已记录不适，部位待确认。先处理当天状态，不为复测追次数。",
+      "reason": "当天状态优先于历史表现。",
+      "reassess": "核对不适、疲劳和热身反应后再评估安排，如实记录调整。",
+      "body": "",
+      "current_plan": "杠铃平板卧推第 1 组，今天计划 合计外重 60 kg × 8–12 次，计划余力 2 次。12 月 9 日记录 合计外重 60 kg × 12 次。",
+      "group_changes": "",
+      "instance_id": "b5c54049-cdad-5068-bc70-5a4995bbc812"
+    },
+    "panels": [
+      [
+        "杠铃平板卧推第 1 组",
+        {
+          "target": {
+            "reps_min": 8,
+            "reps_max": 12,
+            "duration_s": null,
+            "distance_m": null,
+            "rir": 2.0,
+            "load_value": 60.0,
+            "load_unit": "kg",
+            "load_basis": "external_total_kg"
+          },
+          "load": "合计外重 60 kg",
+          "relation": null,
+          "caption": "",
+          "previous": {
+            "id": "d804db54-8d3d-5c4a-8ac8-a9ce16a1ada8",
+            "revision": 1,
+            "date": "2026-12-09",
+            "occurred_at": "2026-12-09T02:48:02.409913+00:00",
+            "value": 12.0,
+            "unit": "次",
+            "load": "合计外重 60 kg",
+            "rir": 2.0
+          }
+        }
+      ]
+    ],
+    "accepted": [],
+    "after_plan": [
+      {
+        "load_basis": "external_total_kg",
+        "load_unit": "kg",
+        "load_value": 60.0,
+        "reps_max": 12,
+        "reps_min": 8,
+        "rest_seconds": 180.0,
+        "rir": 2.0
+      }
+    ],
+    "events": []
+  },
+  "pain右肩": {
+    "name": "pain右肩",
+    "inputs": {
+      "answers": [
+        {
+          "fatigue": 0,
+          "pain": "denied"
+        },
+        {
+          "pain": "reported",
+          "pain_muscle": "右肩",
+          "movement_impact": "卧推过程中疼痛，无法完成动作"
+        }
+      ],
+      "sets": [
+        12
+      ],
+      "plans": null,
+      "patch": null,
+      "strategies": null
+    },
+    "state": {
+      "status": "conditional",
+      "action_scopes": [
+        "chest"
+      ],
+      "candidate_permitted": true,
+      "limitations": [],
+      "pending": []
+    },
+    "visible": [
+      {
+        "instance_id": "48aef714-0aff-51b7-a258-bc8a8a441771",
+        "exercise_id": "psa.ex.barbell_bench_press",
+        "group_index": 0,
+        "option_index": 0,
+        "target_set_uuid": "956db30a-cb4b-5591-a1a6-5282294ef121",
+        "target_version": "931b0864d21fb7b121a27cdd50e725979f73afd4f673fba9b7bc2d9ac1afa8d3",
+        "source_set_id": "f6f76921-d73d-5379-be2b-d582827b31fd",
+        "strategy": "double_progression",
+        "load": 65.0,
+        "load_unit": "kg",
+        "reps": 8,
+        "rir": 2.0,
+        "id": "036fe95bb5564806d55c6f59cf5882621210c645c361050289ef54ac2a2cb706"
+      }
+    ],
+    "today": {
+      "version": "pretraining-reading-5",
+      "headline": "杠铃平板卧推｜一次实绩只作起点",
+      "brief": "",
+      "followup": "",
+      "history_notice": "",
+      "alert": "",
+      "state": "conditional",
+      "action": "杠铃平板卧推第 1 组今天计划 合计外重 60 kg × 8–12 次，计划余力 2 次。上次 12 次恰到上限（12 月 9 日）。热身正常且状态未变时，按当前计划常规记录即可。",
+      "reason": "一次有效记录可核对今天的范围，只作起点，不能判断趋势。",
+      "reassess": "进阶只看本组已有条件，原计划仍保留。",
+      "body": "",
+      "current_plan": "",
+      "group_changes": "",
+      "instance_id": "48aef714-0aff-51b7-a258-bc8a8a441771"
+    },
+    "panels": [
+      [
+        "杠铃平板卧推第 1 组",
+        {
+          "target": {
+            "reps_min": 8,
+            "reps_max": 12,
+            "duration_s": null,
+            "distance_m": null,
+            "rir": 2.0,
+            "load_value": 60.0,
+            "load_unit": "kg",
+            "load_basis": "external_total_kg"
+          },
+          "load": "合计外重 60 kg",
+          "relation": "ceiling",
+          "caption": "上次达到今天计划上限。",
+          "previous": {
+            "id": "f6f76921-d73d-5379-be2b-d582827b31fd",
+            "revision": 1,
+            "date": "2026-12-09",
+            "occurred_at": "2026-12-09T02:48:02.670130+00:00",
+            "value": 12.0,
+            "unit": "次",
+            "load": "合计外重 60 kg",
+            "rir": 2.0
+          }
+        }
+      ]
+    ],
+    "accepted": [
+      [
+        1,
+        65.0,
+        8,
+        "saved",
+        null
+      ]
+    ],
+    "after_plan": [
+      {
+        "load_basis": "external_total_kg",
+        "load_unit": "kg",
+        "load_value": 65.0,
+        "reps_max": 8,
+        "reps_min": 8,
+        "rest_seconds": 180.0,
+        "rir": 2.0
+      }
+    ],
+    "events": [
+      "update_set_target",
+      "apply_session_review_option"
+    ]
+  },
+  "pain左侧肩": {
+    "name": "pain左侧肩",
+    "inputs": {
+      "answers": [
+        {
+          "fatigue": 0,
+          "pain": "denied"
+        },
+        {
+          "pain": "reported",
+          "pain_muscle": "左侧肩",
+          "movement_impact": "卧推过程中疼痛，无法完成动作"
+        }
+      ],
+      "sets": [
+        12
+      ],
+      "plans": null,
+      "patch": null,
+      "strategies": null
+    },
+    "state": {
+      "status": "conditional",
+      "action_scopes": [
+        "chest"
+      ],
+      "candidate_permitted": true,
+      "limitations": [],
+      "pending": []
+    },
+    "visible": [
+      {
+        "instance_id": "c17c04f0-e943-5447-8c7d-23357d718162",
+        "exercise_id": "psa.ex.barbell_bench_press",
+        "group_index": 0,
+        "option_index": 0,
+        "target_set_uuid": "59ea486a-3b05-5d9d-a672-fa868b595ee1",
+        "target_version": "a69d25e10b27994e2aef4e1739154662785cb4d9cef58d23bc2b9dff39cf0570",
+        "source_set_id": "00cc47dc-ee27-5cea-9f69-07893ee96328",
+        "strategy": "double_progression",
+        "load": 65.0,
+        "load_unit": "kg",
+        "reps": 8,
+        "rir": 2.0,
+        "id": "1458a3ac958ae1df6aa24d93e1468372efb7540674dd9734f1638c755656796c"
+      }
+    ],
+    "today": {
+      "version": "pretraining-reading-5",
+      "headline": "杠铃平板卧推｜一次实绩只作起点",
+      "brief": "",
+      "followup": "",
+      "history_notice": "",
+      "alert": "",
+      "state": "conditional",
+      "action": "杠铃平板卧推第 1 组今天计划 合计外重 60 kg × 8–12 次，计划余力 2 次。上次 12 次恰到上限（12 月 9 日）。热身正常且状态未变时，按当前计划常规记录即可。",
+      "reason": "一次有效记录可核对今天的范围，只作起点，不能判断趋势。",
+      "reassess": "进阶只看本组已有条件，原计划仍保留。",
+      "body": "",
+      "current_plan": "",
+      "group_changes": "",
+      "instance_id": "c17c04f0-e943-5447-8c7d-23357d718162"
+    },
+    "panels": [
+      [
+        "杠铃平板卧推第 1 组",
+        {
+          "target": {
+            "reps_min": 8,
+            "reps_max": 12,
+            "duration_s": null,
+            "distance_m": null,
+            "rir": 2.0,
+            "load_value": 60.0,
+            "load_unit": "kg",
+            "load_basis": "external_total_kg"
+          },
+          "load": "合计外重 60 kg",
+          "relation": "ceiling",
+          "caption": "上次达到今天计划上限。",
+          "previous": {
+            "id": "00cc47dc-ee27-5cea-9f69-07893ee96328",
+            "revision": 1,
+            "date": "2026-12-09",
+            "occurred_at": "2026-12-09T02:48:02.957698+00:00",
+            "value": 12.0,
+            "unit": "次",
+            "load": "合计外重 60 kg",
+            "rir": 2.0
+          }
+        }
+      ]
+    ],
+    "accepted": [
+      [
+        1,
+        65.0,
+        8,
+        "saved",
+        null
+      ]
+    ],
+    "after_plan": [
+      {
+        "load_basis": "external_total_kg",
+        "load_unit": "kg",
+        "load_value": 65.0,
+        "reps_max": 8,
+        "reps_min": 8,
+        "rest_seconds": 180.0,
+        "rir": 2.0
+      }
+    ],
+    "events": [
+      "update_set_target",
+      "apply_session_review_option"
+    ]
+  },
+  "pain胸大肌": {
+    "name": "pain胸大肌",
+    "inputs": {
+      "answers": [
+        {
+          "fatigue": 0,
+          "pain": "denied"
+        },
+        {
+          "pain": "reported",
+          "pain_muscle": "胸大肌",
+          "movement_impact": "卧推过程中疼痛，无法完成动作"
+        }
+      ],
+      "sets": [
+        12
+      ],
+      "plans": null,
+      "patch": null,
+      "strategies": null
+    },
+    "state": {
+      "status": "verify",
+      "action_scopes": [
+        "chest"
+      ],
+      "candidate_permitted": false,
+      "limitations": [],
+      "pending": [
+        "胸大肌不适待确认"
+      ]
+    },
+    "visible": [],
+    "today": {
+      "version": "pretraining-reading-5",
+      "headline": "杠铃平板卧推｜已有实绩，尚不能判断趋势",
+      "brief": "近 30 天，合计外重 60 kg，第 1 组 12 次，仅有一次实绩。",
+      "followup": "",
+      "history_notice": "",
+      "alert": "杠铃平板卧推，胸大肌不适待确认。先处理当天状态，不为复测追次数。",
+      "state": "verify",
+      "action": "杠铃平板卧推，胸大肌不适待确认。先处理当天状态，不为复测追次数。",
+      "reason": "当天状态优先于历史表现。",
+      "reassess": "核对不适、疲劳和热身反应后再评估安排，如实记录调整。",
+      "body": "",
+      "current_plan": "杠铃平板卧推第 1 组，今天计划 合计外重 60 kg × 8–12 次，计划余力 2 次。12 月 9 日记录 合计外重 60 kg × 12 次。",
+      "group_changes": "",
+      "instance_id": "a23168cb-3726-5e98-aa64-14b07055a23a"
+    },
+    "panels": [
+      [
+        "杠铃平板卧推第 1 组",
+        {
+          "target": {
+            "reps_min": 8,
+            "reps_max": 12,
+            "duration_s": null,
+            "distance_m": null,
+            "rir": 2.0,
+            "load_value": 60.0,
+            "load_unit": "kg",
+            "load_basis": "external_total_kg"
+          },
+          "load": "合计外重 60 kg",
+          "relation": null,
+          "caption": "",
+          "previous": {
+            "id": "5bed1277-f2f9-5159-ad31-c87b723562e0",
+            "revision": 1,
+            "date": "2026-12-09",
+            "occurred_at": "2026-12-09T02:48:03.243172+00:00",
+            "value": 12.0,
+            "unit": "次",
+            "load": "合计外重 60 kg",
+            "rir": 2.0
+          }
+        }
+      ]
+    ],
+    "accepted": [],
+    "after_plan": [
+      {
+        "load_basis": "external_total_kg",
+        "load_unit": "kg",
+        "load_value": 60.0,
+        "reps_max": 12,
+        "reps_min": 8,
+        "rest_seconds": 180.0,
+        "rir": 2.0
+      }
+    ],
+    "events": []
+  },
+  "pain左胸肌": {
+    "name": "pain左胸肌",
+    "inputs": {
+      "answers": [
+        {
+          "fatigue": 0,
+          "pain": "denied"
+        },
+        {
+          "pain": "reported",
+          "pain_muscle": "左胸肌",
+          "movement_impact": "卧推过程中疼痛，无法完成动作"
+        }
+      ],
+      "sets": [
+        12
+      ],
+      "plans": null,
+      "patch": null,
+      "strategies": null
+    },
+    "state": {
+      "status": "verify",
+      "action_scopes": [
+        "chest"
+      ],
+      "candidate_permitted": false,
+      "limitations": [],
+      "pending": [
+        "已记录不适，部位待确认"
+      ]
+    },
+    "visible": [],
+    "today": {
+      "version": "pretraining-reading-5",
+      "headline": "杠铃平板卧推｜已有实绩，尚不能判断趋势",
+      "brief": "近 30 天，合计外重 60 kg，第 1 组 12 次，仅有一次实绩。",
+      "followup": "",
+      "history_notice": "",
+      "alert": "杠铃平板卧推，已记录不适，部位待确认。先处理当天状态，不为复测追次数。",
+      "state": "verify",
+      "action": "杠铃平板卧推，已记录不适，部位待确认。先处理当天状态，不为复测追次数。",
+      "reason": "当天状态优先于历史表现。",
+      "reassess": "核对不适、疲劳和热身反应后再评估安排，如实记录调整。",
+      "body": "",
+      "current_plan": "杠铃平板卧推第 1 组，今天计划 合计外重 60 kg × 8–12 次，计划余力 2 次。12 月 9 日记录 合计外重 60 kg × 12 次。",
+      "group_changes": "",
+      "instance_id": "4e1d2428-f15f-5374-8ccc-2dd7fe2007dd"
+    },
+    "panels": [
+      [
+        "杠铃平板卧推第 1 组",
+        {
+          "target": {
+            "reps_min": 8,
+            "reps_max": 12,
+            "duration_s": null,
+            "distance_m": null,
+            "rir": 2.0,
+            "load_value": 60.0,
+            "load_unit": "kg",
+            "load_basis": "external_total_kg"
+          },
+          "load": "合计外重 60 kg",
+          "relation": null,
+          "caption": "",
+          "previous": {
+            "id": "f92ac3a3-d003-5d59-8dc7-e97873dcf0ee",
+            "revision": 1,
+            "date": "2026-12-09",
+            "occurred_at": "2026-12-09T02:48:03.497382+00:00",
+            "value": 12.0,
+            "unit": "次",
+            "load": "合计外重 60 kg",
+            "rir": 2.0
+          }
+        }
+      ]
+    ],
+    "accepted": [],
+    "after_plan": [
+      {
+        "load_basis": "external_total_kg",
+        "load_unit": "kg",
+        "load_value": 60.0,
+        "reps_max": 12,
+        "reps_min": 8,
+        "rest_seconds": 180.0,
+        "rir": 2.0
+      }
+    ],
+    "events": []
+  },
+  "pain右胸部": {
+    "name": "pain右胸部",
+    "inputs": {
+      "answers": [
+        {
+          "fatigue": 0,
+          "pain": "denied"
+        },
+        {
+          "pain": "reported",
+          "pain_muscle": "右胸部",
+          "movement_impact": "卧推过程中疼痛，无法完成动作"
+        }
+      ],
+      "sets": [
+        12
+      ],
+      "plans": null,
+      "patch": null,
+      "strategies": null
+    },
+    "state": {
+      "status": "restricted",
+      "action_scopes": [
+        "chest"
+      ],
+      "candidate_permitted": false,
+      "limitations": [
+        "已记录相关不适（右胸）"
+      ],
+      "pending": []
+    },
+    "visible": [],
+    "today": {
+      "version": "pretraining-reading-5",
+      "headline": "杠铃平板卧推｜已有实绩，尚不能判断趋势",
+      "brief": "近 30 天，合计外重 60 kg，第 1 组 12 次，仅有一次实绩。",
+      "followup": "",
+      "history_notice": "",
+      "alert": "杠铃平板卧推，已记录相关不适（右胸）。先处理当天状态，不为复测追次数。",
+      "state": "restricted",
+      "action": "杠铃平板卧推，已记录相关不适（右胸）。先处理当天状态，不为复测追次数。",
+      "reason": "当天状态优先于历史表现。",
+      "reassess": "核对不适、疲劳和热身反应后再评估安排，如实记录调整。",
+      "body": "",
+      "current_plan": "杠铃平板卧推第 1 组，今天计划 合计外重 60 kg × 8–12 次，计划余力 2 次。12 月 9 日记录 合计外重 60 kg × 12 次。",
+      "group_changes": "",
+      "instance_id": "57a9f9ea-efed-5812-b597-4d8fdb41d9cd"
+    },
+    "panels": [
+      [
+        "杠铃平板卧推第 1 组",
+        {
+          "target": {
+            "reps_min": 8,
+            "reps_max": 12,
+            "duration_s": null,
+            "distance_m": null,
+            "rir": 2.0,
+            "load_value": 60.0,
+            "load_unit": "kg",
+            "load_basis": "external_total_kg"
+          },
+          "load": "合计外重 60 kg",
+          "relation": null,
+          "caption": "",
+          "previous": {
+            "id": "f4c85b27-5f9a-5d98-a184-11b5df3ebe3a",
+            "revision": 1,
+            "date": "2026-12-09",
+            "occurred_at": "2026-12-09T02:48:03.745930+00:00",
+            "value": 12.0,
+            "unit": "次",
+            "load": "合计外重 60 kg",
+            "rir": 2.0
+          }
+        }
+      ]
+    ],
+    "accepted": [],
+    "after_plan": [
+      {
+        "load_basis": "external_total_kg",
+        "load_unit": "kg",
+        "load_value": 60.0,
+        "reps_max": 12,
+        "reps_min": 8,
+        "rest_seconds": 180.0,
+        "rir": 2.0
+      }
+    ],
+    "events": []
+  },
+  "pain三角肌前束": {
+    "name": "pain三角肌前束",
+    "inputs": {
+      "answers": [
+        {
+          "fatigue": 0,
+          "pain": "denied"
+        },
+        {
+          "pain": "reported",
+          "pain_muscle": "三角肌前束",
+          "movement_impact": "卧推过程中疼痛，无法完成动作"
+        }
+      ],
+      "sets": [
+        12
+      ],
+      "plans": null,
+      "patch": null,
+      "strategies": null
+    },
+    "state": {
+      "status": "verify",
+      "action_scopes": [
+        "chest"
+      ],
+      "candidate_permitted": false,
+      "limitations": [],
+      "pending": [
+        "三角肌前束不适待确认"
+      ]
+    },
+    "visible": [],
+    "today": {
+      "version": "pretraining-reading-5",
+      "headline": "杠铃平板卧推｜已有实绩，尚不能判断趋势",
+      "brief": "近 30 天，合计外重 60 kg，第 1 组 12 次，仅有一次实绩。",
+      "followup": "",
+      "history_notice": "",
+      "alert": "杠铃平板卧推，三角肌前束不适待确认。先处理当天状态，不为复测追次数。",
+      "state": "verify",
+      "action": "杠铃平板卧推，三角肌前束不适待确认。先处理当天状态，不为复测追次数。",
+      "reason": "当天状态优先于历史表现。",
+      "reassess": "核对不适、疲劳和热身反应后再评估安排，如实记录调整。",
+      "body": "",
+      "current_plan": "杠铃平板卧推第 1 组，今天计划 合计外重 60 kg × 8–12 次，计划余力 2 次。12 月 9 日记录 合计外重 60 kg × 12 次。",
+      "group_changes": "",
+      "instance_id": "a1f7117f-3ea1-5c38-8461-37a2fefcf3e5"
+    },
+    "panels": [
+      [
+        "杠铃平板卧推第 1 组",
+        {
+          "target": {
+            "reps_min": 8,
+            "reps_max": 12,
+            "duration_s": null,
+            "distance_m": null,
+            "rir": 2.0,
+            "load_value": 60.0,
+            "load_unit": "kg",
+            "load_basis": "external_total_kg"
+          },
+          "load": "合计外重 60 kg",
+          "relation": null,
+          "caption": "",
+          "previous": {
+            "id": "a53e3f96-7f2e-5b29-81f2-07730eb16c01",
+            "revision": 1,
+            "date": "2026-12-09",
+            "occurred_at": "2026-12-09T02:48:03.996184+00:00",
+            "value": 12.0,
+            "unit": "次",
+            "load": "合计外重 60 kg",
+            "rir": 2.0
+          }
+        }
+      ]
+    ],
+    "accepted": [],
+    "after_plan": [
+      {
+        "load_basis": "external_total_kg",
+        "load_unit": "kg",
+        "load_value": 60.0,
+        "reps_max": 12,
+        "reps_min": 8,
+        "rest_seconds": 180.0,
+        "rir": 2.0
+      }
+    ],
+    "events": []
+  },
+  "sorest": {
+    "name": "sorest",
+    "inputs": {
+      "answers": [
+        {
+          "fatigue": 0,
+          "pain": "denied"
+        },
+        {
+          "soreness": 2,
+          "soreness_muscle": "胸"
+        },
+        {
+          "soreness": 0,
+          "soreness_muscle": "左胸"
+        }
+      ],
+      "sets": [
+        12
+      ],
+      "plans": null,
+      "patch": null,
+      "strategies": null
+    },
+    "state": {
+      "status": "verify",
+      "action_scopes": [
+        "chest"
+      ],
+      "candidate_permitted": false,
+      "limitations": [
+        "胸酸痛中等"
+      ],
+      "pending": []
+    },
+    "visible": [],
+    "today": {
+      "version": "pretraining-reading-5",
+      "headline": "杠铃平板卧推｜已有实绩，尚不能判断趋势",
+      "brief": "近 30 天，合计外重 60 kg，第 1 组 12 次，仅有一次实绩。",
+      "followup": "",
+      "history_notice": "",
+      "alert": "杠铃平板卧推，胸酸痛中等。先处理当天状态，不为复测追次数。",
+      "state": "verify",
+      "action": "杠铃平板卧推，胸酸痛中等。先处理当天状态，不为复测追次数。",
+      "reason": "当天状态优先于历史表现。",
+      "reassess": "核对不适、疲劳和热身反应后再评估安排，如实记录调整。",
+      "body": "",
+      "current_plan": "杠铃平板卧推第 1 组，今天计划 合计外重 60 kg × 8–12 次，计划余力 2 次。12 月 9 日记录 合计外重 60 kg × 12 次。",
+      "group_changes": "",
+      "instance_id": "28d633bb-b099-5142-9083-de60b87f2928"
+    },
+    "panels": [
+      [
+        "杠铃平板卧推第 1 组",
+        {
+          "target": {
+            "reps_min": 8,
+            "reps_max": 12,
+            "duration_s": null,
+            "distance_m": null,
+            "rir": 2.0,
+            "load_value": 60.0,
+            "load_unit": "kg",
+            "load_basis": "external_total_kg"
+          },
+          "load": "合计外重 60 kg",
+          "relation": null,
+          "caption": "",
+          "previous": {
+            "id": "43b874dc-5880-525a-a668-18de5dfadd97",
+            "revision": 1,
+            "date": "2026-12-09",
+            "occurred_at": "2026-12-09T02:48:04.253892+00:00",
+            "value": 12.0,
+            "unit": "次",
+            "load": "合计外重 60 kg",
+            "rir": 2.0
+          }
+        }
+      ]
+    ],
+    "accepted": [],
+    "after_plan": [
+      {
+        "load_basis": "external_total_kg",
+        "load_unit": "kg",
+        "load_value": 60.0,
+        "reps_max": 12,
+        "reps_min": 8,
+        "rest_seconds": 180.0,
+        "rir": 2.0
+      }
+    ],
+    "events": []
+  },
+  "soreness_unknown": {
+    "name": "soreness_unknown",
+    "inputs": {
+      "answers": [
+        {
+          "fatigue": 0,
+          "pain": "denied"
+        },
+        {
+          "soreness": 0,
+          "soreness_muscle": "左胸"
+        }
+      ],
+      "sets": [
+        12
+      ],
+      "plans": null,
+      "patch": null,
+      "strategies": null
+    },
+    "state": {
+      "status": "conditional",
+      "action_scopes": [
+        "chest"
+      ],
+      "candidate_permitted": true,
+      "limitations": [],
+      "pending": []
+    },
+    "visible": [
+      {
+        "instance_id": "ffcd4717-f65d-5c75-b216-16c8669004eb",
+        "exercise_id": "psa.ex.barbell_bench_press",
+        "group_index": 0,
+        "option_index": 0,
+        "target_set_uuid": "f91b18e1-9139-5c68-838a-dd118b486c22",
+        "target_version": "384a7501a79d355e5670f50f472d1b0d7dfad117035bea84bdc8cfc92b67c80c",
+        "source_set_id": "2bfbb485-5c5a-509f-9a49-7344660b504c",
+        "strategy": "double_progression",
+        "load": 65.0,
+        "load_unit": "kg",
+        "reps": 8,
+        "rir": 2.0,
+        "id": "9f2d2a170f90dfec664d13c5bbd16da78332996d9da7929b24745cb46354e712"
+      }
+    ],
+    "today": {
+      "version": "pretraining-reading-5",
+      "headline": "杠铃平板卧推｜一次实绩只作起点",
+      "brief": "",
+      "followup": "",
+      "history_notice": "",
+      "alert": "",
+      "state": "conditional",
+      "action": "杠铃平板卧推第 1 组今天计划 合计外重 60 kg × 8–12 次，计划余力 2 次。上次 12 次恰到上限（12 月 9 日）。热身正常且状态未变时，按当前计划常规记录即可。",
+      "reason": "一次有效记录可核对今天的范围，只作起点，不能判断趋势。",
+      "reassess": "进阶只看本组已有条件，原计划仍保留。",
+      "body": "",
+      "current_plan": "",
+      "group_changes": "",
+      "instance_id": "ffcd4717-f65d-5c75-b216-16c8669004eb"
+    },
+    "panels": [
+      [
+        "杠铃平板卧推第 1 组",
+        {
+          "target": {
+            "reps_min": 8,
+            "reps_max": 12,
+            "duration_s": null,
+            "distance_m": null,
+            "rir": 2.0,
+            "load_value": 60.0,
+            "load_unit": "kg",
+            "load_basis": "external_total_kg"
+          },
+          "load": "合计外重 60 kg",
+          "relation": "ceiling",
+          "caption": "上次达到今天计划上限。",
+          "previous": {
+            "id": "2bfbb485-5c5a-509f-9a49-7344660b504c",
+            "revision": 1,
+            "date": "2026-12-09",
+            "occurred_at": "2026-12-09T02:48:04.510178+00:00",
+            "value": 12.0,
+            "unit": "次",
+            "load": "合计外重 60 kg",
+            "rir": 2.0
+          }
+        }
+      ]
+    ],
+    "accepted": [
+      [
+        1,
+        65.0,
+        8,
+        "saved",
+        null
+      ]
+    ],
+    "after_plan": [
+      {
+        "load_basis": "external_total_kg",
+        "load_unit": "kg",
+        "load_value": 65.0,
+        "reps_max": 8,
+        "reps_min": 8,
+        "rest_seconds": 180.0,
+        "rir": 2.0
+      }
+    ],
+    "events": [
+      "update_set_target",
+      "apply_session_review_option"
+    ]
+  },
+  "denied_unknown": {
+    "name": "denied_unknown",
+    "inputs": {
+      "answers": [
+        {
+          "fatigue": 0,
+          "pain": "denied",
+          "pain_muscle": "胸肌"
+        }
+      ],
+      "sets": [
+        12
+      ],
+      "plans": null,
+      "patch": null,
+      "strategies": null
+    },
+    "state": {
+      "status": "verify",
+      "action_scopes": [
+        "chest"
+      ],
+      "candidate_permitted": false,
+      "limitations": [],
+      "pending": [
+        "不适状态待确认"
+      ]
+    },
+    "visible": [],
+    "today": {
+      "version": "pretraining-reading-5",
+      "headline": "杠铃平板卧推｜已有实绩，尚不能判断趋势",
+      "brief": "近 30 天，合计外重 60 kg，第 1 组 12 次，仅有一次实绩。",
+      "followup": "",
+      "history_notice": "",
+      "alert": "杠铃平板卧推，不适状态待确认。先处理当天状态，不为复测追次数。",
+      "state": "verify",
+      "action": "杠铃平板卧推，不适状态待确认。先处理当天状态，不为复测追次数。",
+      "reason": "当天状态优先于历史表现。",
+      "reassess": "核对不适、疲劳和热身反应后再评估安排，如实记录调整。",
+      "body": "",
+      "current_plan": "杠铃平板卧推第 1 组，今天计划 合计外重 60 kg × 8–12 次，计划余力 2 次。12 月 9 日记录 合计外重 60 kg × 12 次。",
+      "group_changes": "",
+      "instance_id": "bb81edb2-5451-5211-b570-5167d025337b"
+    },
+    "panels": [
+      [
+        "杠铃平板卧推第 1 组",
+        {
+          "target": {
+            "reps_min": 8,
+            "reps_max": 12,
+            "duration_s": null,
+            "distance_m": null,
+            "rir": 2.0,
+            "load_value": 60.0,
+            "load_unit": "kg",
+            "load_basis": "external_total_kg"
+          },
+          "load": "合计外重 60 kg",
+          "relation": null,
+          "caption": "",
+          "previous": {
+            "id": "11969d8c-8e38-535e-b800-bf3f5d0fcbd3",
+            "revision": 1,
+            "date": "2026-12-09",
+            "occurred_at": "2026-12-09T02:48:04.786248+00:00",
+            "value": 12.0,
+            "unit": "次",
+            "load": "合计外重 60 kg",
+            "rir": 2.0
+          }
+        }
+      ]
+    ],
+    "accepted": [],
+    "after_plan": [
+      {
+        "load_basis": "external_total_kg",
+        "load_unit": "kg",
+        "load_value": 60.0,
+        "reps_max": 12,
+        "reps_min": 8,
+        "rest_seconds": 180.0,
+        "rir": 2.0
+      }
+    ],
+    "events": []
+  },
+  "upper_arms": {
+    "name": "upper_arms",
+    "inputs": {
+      "answers": [
+        {
+          "fatigue": 0,
+          "pain": "denied",
+          "pain_muscle": "背"
+        }
+      ],
+      "sets": [
+        12
+      ],
+      "plans": null,
+      "patch": null,
+      "strategies": null
+    },
+    "state": {
+      "status": "verify",
+      "action_scopes": [
+        "chest"
+      ],
+      "candidate_permitted": true,
+      "limitations": [],
+      "pending": []
+    },
+    "visible": [
+      {
+        "instance_id": "8ff61744-288e-5435-ba40-58456a0c1227",
+        "exercise_id": "psa.ex.barbell_bench_press",
+        "group_index": 0,
+        "option_index": 0,
+        "target_set_uuid": "3e89e8c9-f6ef-5de1-9e00-a961d07a27b8",
+        "target_version": "8ac22f08847efc993228178be0228b64c21b509ee8a505a703379a0b2edd994e",
+        "source_set_id": "17e36457-38b3-5b7d-83d9-74aa8db51b54",
+        "strategy": "double_progression",
+        "load": 65.0,
+        "load_unit": "kg",
+        "reps": 8,
+        "rir": 2.0,
+        "id": "801a97a7a488092360cee7ba5f8a90dcfb17519924f688ed1b726ad7696aef18"
+      }
+    ],
+    "today": {
+      "version": "pretraining-reading-5",
+      "headline": "杠铃平板卧推｜已有实绩，尚不能判断趋势",
+      "brief": "近 30 天，合计外重 60 kg，第 1 组 12 次，仅有一次实绩。",
+      "followup": "",
+      "history_notice": "",
+      "alert": "",
+      "state": "verify",
+      "action": "杠铃平板卧推，先核对疲劳、不适和热身反应。记录实际负荷、完成量和休息，留下可比起点。",
+      "reason": "相同条件下的可比记录还不够。",
+      "reassess": "下次同条件下核对同一组位。",
+      "body": "",
+      "current_plan": "杠铃平板卧推第 1 组，今天计划 合计外重 60 kg × 8–12 次，计划余力 2 次。12 月 9 日记录 合计外重 60 kg × 12 次。",
+      "group_changes": "",
+      "instance_id": "8ff61744-288e-5435-ba40-58456a0c1227"
+    },
+    "panels": [
+      [
+        "杠铃平板卧推第 1 组",
+        {
+          "target": {
+            "reps_min": 8,
+            "reps_max": 12,
+            "duration_s": null,
+            "distance_m": null,
+            "rir": 2.0,
+            "load_value": 60.0,
+            "load_unit": "kg",
+            "load_basis": "external_total_kg"
+          },
+          "load": "合计外重 60 kg",
+          "relation": null,
+          "caption": "",
+          "previous": {
+            "id": "17e36457-38b3-5b7d-83d9-74aa8db51b54",
+            "revision": 1,
+            "date": "2026-12-09",
+            "occurred_at": "2026-12-09T02:48:05.039707+00:00",
+            "value": 12.0,
+            "unit": "次",
+            "load": "合计外重 60 kg",
+            "rir": 2.0
+          }
+        }
+      ]
+    ],
+    "accepted": [
+      [
+        1,
+        65.0,
+        8,
+        "saved",
+        null
+      ]
+    ],
+    "after_plan": [
+      {
+        "load_basis": "external_total_kg",
+        "load_unit": "kg",
+        "load_value": 65.0,
+        "reps_max": 8,
+        "reps_min": 8,
+        "rest_seconds": 180.0,
+        "rir": 2.0
+      }
+    ],
+    "events": [
+      "update_set_target",
+      "apply_session_review_option"
+    ]
+  },
+  "pain_impact": {
+    "name": "pain_impact",
+    "inputs": {
+      "answers": [
+        {
+          "fatigue": 0,
+          "pain": "denied"
+        },
+        {
+          "pain": "reported",
+          "pain_muscle": "背",
+          "movement_impact": "卧推过程中疼痛，无法完成动作"
+        }
+      ],
+      "sets": [
+        12
+      ],
+      "plans": null,
+      "patch": null,
+      "strategies": null
+    },
+    "state": {
+      "status": "conditional",
+      "action_scopes": [
+        "chest"
+      ],
+      "candidate_permitted": true,
+      "limitations": [],
+      "pending": []
+    },
+    "visible": [
+      {
+        "instance_id": "8c1e9a47-762f-54fe-83d0-66e92783d0df",
+        "exercise_id": "psa.ex.barbell_bench_press",
+        "group_index": 0,
+        "option_index": 0,
+        "target_set_uuid": "27a79904-d95e-52ea-bfc8-ae0148a922ff",
+        "target_version": "93c7dcbc1190701e9cc872d8b73a5f61adad3ed1c5cb95908c133073c5d53410",
+        "source_set_id": "38bcb7d0-66a4-5449-bff0-02aba06b8030",
+        "strategy": "double_progression",
+        "load": 65.0,
+        "load_unit": "kg",
+        "reps": 8,
+        "rir": 2.0,
+        "id": "55c9d44dd1f8b6728190216539e2db908f051e86e9b6a002218ccd522d8142b0"
+      }
+    ],
+    "today": {
+      "version": "pretraining-reading-5",
+      "headline": "杠铃平板卧推｜一次实绩只作起点",
+      "brief": "",
+      "followup": "",
+      "history_notice": "",
+      "alert": "",
+      "state": "conditional",
+      "action": "杠铃平板卧推第 1 组今天计划 合计外重 60 kg × 8–12 次，计划余力 2 次。上次 12 次恰到上限（12 月 9 日）。热身正常且状态未变时，按当前计划常规记录即可。",
+      "reason": "一次有效记录可核对今天的范围，只作起点，不能判断趋势。",
+      "reassess": "进阶只看本组已有条件，原计划仍保留。",
+      "body": "",
+      "current_plan": "",
+      "group_changes": "",
+      "instance_id": "8c1e9a47-762f-54fe-83d0-66e92783d0df"
+    },
+    "panels": [
+      [
+        "杠铃平板卧推第 1 组",
+        {
+          "target": {
+            "reps_min": 8,
+            "reps_max": 12,
+            "duration_s": null,
+            "distance_m": null,
+            "rir": 2.0,
+            "load_value": 60.0,
+            "load_unit": "kg",
+            "load_basis": "external_total_kg"
+          },
+          "load": "合计外重 60 kg",
+          "relation": "ceiling",
+          "caption": "上次达到今天计划上限。",
+          "previous": {
+            "id": "38bcb7d0-66a4-5449-bff0-02aba06b8030",
+            "revision": 1,
+            "date": "2026-12-09",
+            "occurred_at": "2026-12-09T02:48:05.317663+00:00",
+            "value": 12.0,
+            "unit": "次",
+            "load": "合计外重 60 kg",
+            "rir": 2.0
+          }
+        }
+      ]
+    ],
+    "accepted": [
+      [
+        1,
+        65.0,
+        8,
+        "saved",
+        null
+      ]
+    ],
+    "after_plan": [
+      {
+        "load_basis": "external_total_kg",
+        "load_unit": "kg",
+        "load_value": 65.0,
+        "reps_max": 8,
+        "reps_min": 8,
+        "rest_seconds": 180.0,
+        "rir": 2.0
+      }
+    ],
+    "events": [
+      "update_set_target",
+      "apply_session_review_option"
+    ]
+  },
+  "deny_after_known": {
+    "name": "deny_after_known",
+    "inputs": {
+      "answers": [
+        {
+          "pain": "reported",
+          "pain_muscle": "左胸"
+        },
+        {
+          "fatigue": 0,
+          "pain": "denied"
+        }
+      ],
+      "sets": [
+        12
+      ],
+      "plans": null,
+      "patch": null,
+      "strategies": null
+    },
+    "state": {
+      "status": "restricted",
+      "action_scopes": [
+        "chest"
+      ],
+      "candidate_permitted": false,
+      "limitations": [
+        "已记录相关不适（左胸）"
+      ],
+      "pending": []
+    },
+    "visible": [],
+    "today": {
+      "version": "pretraining-reading-5",
+      "headline": "杠铃平板卧推｜已有实绩，尚不能判断趋势",
+      "brief": "近 30 天，合计外重 60 kg，第 1 组 12 次，仅有一次实绩。",
+      "followup": "",
+      "history_notice": "",
+      "alert": "杠铃平板卧推，已记录相关不适（左胸）。先处理当天状态，不为复测追次数。",
+      "state": "restricted",
+      "action": "杠铃平板卧推，已记录相关不适（左胸）。先处理当天状态，不为复测追次数。",
+      "reason": "当天状态优先于历史表现。",
+      "reassess": "核对不适、疲劳和热身反应后再评估安排，如实记录调整。",
+      "body": "",
+      "current_plan": "杠铃平板卧推第 1 组，今天计划 合计外重 60 kg × 8–12 次，计划余力 2 次。12 月 9 日记录 合计外重 60 kg × 12 次。",
+      "group_changes": "",
+      "instance_id": "d730f8d5-4f3c-55f1-82b9-5aeb6fc58696"
+    },
+    "panels": [
+      [
+        "杠铃平板卧推第 1 组",
+        {
+          "target": {
+            "reps_min": 8,
+            "reps_max": 12,
+            "duration_s": null,
+            "distance_m": null,
+            "rir": 2.0,
+            "load_value": 60.0,
+            "load_unit": "kg",
+            "load_basis": "external_total_kg"
+          },
+          "load": "合计外重 60 kg",
+          "relation": null,
+          "caption": "",
+          "previous": {
+            "id": "b0447b7a-94ab-5e7e-bafb-a5724c1bf187",
+            "revision": 1,
+            "date": "2026-12-09",
+            "occurred_at": "2026-12-09T02:48:05.591983+00:00",
+            "value": 12.0,
+            "unit": "次",
+            "load": "合计外重 60 kg",
+            "rir": 2.0
+          }
+        }
+      ]
+    ],
+    "accepted": [],
+    "after_plan": [
+      {
+        "load_basis": "external_total_kg",
+        "load_unit": "kg",
+        "load_value": 60.0,
+        "reps_max": 12,
+        "reps_min": 8,
+        "rest_seconds": 180.0,
+        "rir": 2.0
+      }
+    ],
+    "events": []
+  },
+  "deny_same_known": {
+    "name": "deny_same_known",
+    "inputs": {
+      "answers": [
+        {
+          "pain": "reported",
+          "pain_muscle": "左胸"
+        },
+        {
+          "pain": "denied",
+          "pain_muscle": "左胸",
+          "fatigue": 0
+        }
+      ],
+      "sets": [
+        12
+      ],
+      "plans": null,
+      "patch": null,
+      "strategies": null
+    },
+    "state": {
+      "status": "conditional",
+      "action_scopes": [
+        "chest"
+      ],
+      "candidate_permitted": true,
+      "limitations": [],
+      "pending": []
+    },
+    "visible": [
+      {
+        "instance_id": "f01704fa-90d7-55eb-83d2-eb15ec6aecb6",
+        "exercise_id": "psa.ex.barbell_bench_press",
+        "group_index": 0,
+        "option_index": 0,
+        "target_set_uuid": "a9825d95-dc8e-5f61-a38f-1b7f6b5b7924",
+        "target_version": "7166a296eb9f9f108cc19718f22020c2dc2594d58833c97a6b4573ce92d922f1",
+        "source_set_id": "17ccecf9-e0dc-523f-9a8c-a146d45d8c8f",
+        "strategy": "double_progression",
+        "load": 65.0,
+        "load_unit": "kg",
+        "reps": 8,
+        "rir": 2.0,
+        "id": "96a4dd3659cd307690b51d081f250400dd22fccabdb97f456ccdb568cf1aecc9"
+      }
+    ],
+    "today": {
+      "version": "pretraining-reading-5",
+      "headline": "杠铃平板卧推｜一次实绩只作起点",
+      "brief": "",
+      "followup": "",
+      "history_notice": "",
+      "alert": "",
+      "state": "conditional",
+      "action": "杠铃平板卧推第 1 组今天计划 合计外重 60 kg × 8–12 次，计划余力 2 次。上次 12 次恰到上限（12 月 9 日）。热身正常且状态未变时，按当前计划常规记录即可。",
+      "reason": "一次有效记录可核对今天的范围，只作起点，不能判断趋势。",
+      "reassess": "进阶只看本组已有条件，原计划仍保留。",
+      "body": "",
+      "current_plan": "",
+      "group_changes": "",
+      "instance_id": "f01704fa-90d7-55eb-83d2-eb15ec6aecb6"
+    },
+    "panels": [
+      [
+        "杠铃平板卧推第 1 组",
+        {
+          "target": {
+            "reps_min": 8,
+            "reps_max": 12,
+            "duration_s": null,
+            "distance_m": null,
+            "rir": 2.0,
+            "load_value": 60.0,
+            "load_unit": "kg",
+            "load_basis": "external_total_kg"
+          },
+          "load": "合计外重 60 kg",
+          "relation": "ceiling",
+          "caption": "上次达到今天计划上限。",
+          "previous": {
+            "id": "17ccecf9-e0dc-523f-9a8c-a146d45d8c8f",
+            "revision": 1,
+            "date": "2026-12-09",
+            "occurred_at": "2026-12-09T02:48:05.840592+00:00",
+            "value": 12.0,
+            "unit": "次",
+            "load": "合计外重 60 kg",
+            "rir": 2.0
+          }
+        }
+      ]
+    ],
+    "accepted": [
+      [
+        1,
+        65.0,
+        8,
+        "saved",
+        null
+      ]
+    ],
+    "after_plan": [
+      {
+        "load_basis": "external_total_kg",
+        "load_unit": "kg",
+        "load_value": 65.0,
+        "reps_max": 8,
+        "reps_min": 8,
+        "rest_seconds": 180.0,
+        "rir": 2.0
+      }
+    ],
+    "events": [
+      "update_set_target",
+      "apply_session_review_option"
+    ]
+  },
+  "low_fatigue": {
+    "name": "low_fatigue",
+    "inputs": {
+      "answers": [
+        {
+          "fatigue": 0,
+          "pain": "denied"
+        },
+        {
+          "fatigue": 2
+        }
+      ],
+      "sets": [
+        12
+      ],
+      "plans": null,
+      "patch": null,
+      "strategies": null
+    },
+    "state": {
+      "status": "verify",
+      "action_scopes": [
+        "chest"
+      ],
+      "candidate_permitted": true,
+      "limitations": [],
+      "pending": []
+    },
+    "visible": [
+      {
+        "instance_id": "3ed1be94-a075-5b2d-9dfd-81aeaa7359eb",
+        "exercise_id": "psa.ex.barbell_bench_press",
+        "group_index": 0,
+        "option_index": 0,
+        "target_set_uuid": "0fde9001-5e11-5db7-bec9-c7d9b02b292c",
+        "target_version": "96473c6be21318c5d65719b3bdf9e88af629f291b1a99f15b25989b9b09716a9",
+        "source_set_id": "357cead0-e9e7-534b-8090-dfc8cebbb07e",
+        "strategy": "double_progression",
+        "load": 65.0,
+        "load_unit": "kg",
+        "reps": 8,
+        "rir": 2.0,
+        "id": "a85482206ee5c75a9629fcb00b2f22f0b47ad6e06042e31112159dfbb34c72f2"
+      }
+    ],
+    "today": {
+      "version": "pretraining-reading-5",
+      "headline": "杠铃平板卧推｜已有实绩，尚不能判断趋势",
+      "brief": "近 30 天，合计外重 60 kg，第 1 组 12 次，仅有一次实绩。",
+      "followup": "",
+      "history_notice": "",
+      "alert": "",
+      "state": "verify",
+      "action": "杠铃平板卧推，先核对疲劳、不适和热身反应。记录实际负荷、完成量和休息，留下可比起点。",
+      "reason": "相同条件下的可比记录还不够。",
+      "reassess": "下次同条件下核对同一组位。",
+      "body": "",
+      "current_plan": "杠铃平板卧推第 1 组，今天计划 合计外重 60 kg × 8–12 次，计划余力 2 次。12 月 9 日记录 合计外重 60 kg × 12 次。",
+      "group_changes": "",
+      "instance_id": "3ed1be94-a075-5b2d-9dfd-81aeaa7359eb"
+    },
+    "panels": [
+      [
+        "杠铃平板卧推第 1 组",
+        {
+          "target": {
+            "reps_min": 8,
+            "reps_max": 12,
+            "duration_s": null,
+            "distance_m": null,
+            "rir": 2.0,
+            "load_value": 60.0,
+            "load_unit": "kg",
+            "load_basis": "external_total_kg"
+          },
+          "load": "合计外重 60 kg",
+          "relation": null,
+          "caption": "",
+          "previous": {
+            "id": "357cead0-e9e7-534b-8090-dfc8cebbb07e",
+            "revision": 1,
+            "date": "2026-12-09",
+            "occurred_at": "2026-12-09T02:48:06.117109+00:00",
+            "value": 12.0,
+            "unit": "次",
+            "load": "合计外重 60 kg",
+            "rir": 2.0
+          }
+        }
+      ]
+    ],
+    "accepted": [
+      [
+        1,
+        65.0,
+        8,
+        "saved",
+        null
+      ]
+    ],
+    "after_plan": [
+      {
+        "load_basis": "external_total_kg",
+        "load_unit": "kg",
+        "load_value": 65.0,
+        "reps_max": 8,
+        "reps_min": 8,
+        "rest_seconds": 180.0,
+        "rir": 2.0
+      }
+    ],
+    "events": [
+      "update_set_target",
+      "apply_session_review_option"
+    ]
+  },
+  "stale_fatigue": {
+    "name": "stale_fatigue",
+    "inputs": {
+      "answers": [
+        {
+          "fatigue": 0,
+          "pain": "denied"
+        }
+      ],
+      "sets": [
+        12
+      ],
+      "plans": null,
+      "patch": null,
+      "strategies": null
+    },
+    "state": {
+      "status": "conditional",
+      "action_scopes": [
+        "chest"
+      ],
+      "candidate_permitted": true,
+      "limitations": [],
+      "pending": []
+    },
+    "visible": [
+      {
+        "instance_id": "25bc6f7f-2bcf-54f1-9a0e-3ba439e6f9d2",
+        "exercise_id": "psa.ex.barbell_bench_press",
+        "group_index": 0,
+        "option_index": 0,
+        "target_set_uuid": "7583f257-0267-5485-b6fb-168f893f5910",
+        "target_version": "12942ab90383a8d4e2af3db914da5239a458ed87edcbe7752a0f3c21277484fc",
+        "source_set_id": "e297c2ad-b58c-515d-af39-504f8d363739",
+        "strategy": "double_progression",
+        "load": 65.0,
+        "load_unit": "kg",
+        "reps": 8,
+        "rir": 2.0,
+        "id": "ca1423c8a500e65cbc43f3652fbf1d7e078b194be10fc9a79ef54be6498ef634"
+      }
+    ],
+    "today": {
+      "version": "pretraining-reading-5",
+      "headline": "杠铃平板卧推｜一次实绩只作起点",
+      "brief": "",
+      "followup": "",
+      "history_notice": "",
+      "alert": "",
+      "state": "conditional",
+      "action": "杠铃平板卧推第 1 组今天计划 合计外重 60 kg × 8–12 次，计划余力 2 次。上次 12 次恰到上限（12 月 9 日）。热身正常且状态未变时，按当前计划常规记录即可。",
+      "reason": "一次有效记录可核对今天的范围，只作起点，不能判断趋势。",
+      "reassess": "进阶只看本组已有条件，原计划仍保留。",
+      "body": "",
+      "current_plan": "",
+      "group_changes": "",
+      "instance_id": "25bc6f7f-2bcf-54f1-9a0e-3ba439e6f9d2"
+    },
+    "panels": [
+      [
+        "杠铃平板卧推第 1 组",
+        {
+          "target": {
+            "reps_min": 8,
+            "reps_max": 12,
+            "duration_s": null,
+            "distance_m": null,
+            "rir": 2.0,
+            "load_value": 60.0,
+            "load_unit": "kg",
+            "load_basis": "external_total_kg"
+          },
+          "load": "合计外重 60 kg",
+          "relation": "ceiling",
+          "caption": "上次达到今天计划上限。",
+          "previous": {
+            "id": "e297c2ad-b58c-515d-af39-504f8d363739",
+            "revision": 1,
+            "date": "2026-12-09",
+            "occurred_at": "2026-12-09T02:48:06.390718+00:00",
+            "value": 12.0,
+            "unit": "次",
+            "load": "合计外重 60 kg",
+            "rir": 2.0
+          }
+        }
+      ]
+    ],
+    "accepted": [
+      [
+        1,
+        65.0,
+        8,
+        "error",
+        "状态记录已变化，未采纳原选项。请先核对不适和疲劳情况；输入已保留"
+      ]
+    ],
+    "after_plan": [
+      {
+        "load_basis": "external_total_kg",
+        "load_unit": "kg",
+        "load_value": 60.0,
+        "reps_max": 12,
+        "reps_min": 8,
+        "rest_seconds": 180.0,
+        "rir": 2.0
+      }
+    ],
+    "events": []
+  },
+  "RIR_zero": {
+    "name": "RIR_zero",
+    "inputs": {
+      "answers": [
+        {
+          "fatigue": 0,
+          "pain": "denied"
+        }
+      ],
+      "sets": [
+        12
+      ],
+      "plans": null,
+      "patch": {
+        "rir": 0
+      },
+      "strategies": null
+    },
+    "state": {
+      "status": "conditional",
+      "action_scopes": [
+        "chest"
+      ],
+      "candidate_permitted": true,
+      "limitations": [],
+      "pending": []
+    },
+    "visible": [],
+    "today": {
+      "version": "pretraining-reading-5",
+      "headline": "杠铃平板卧推｜一次实绩只作起点",
+      "brief": "",
+      "followup": "",
+      "history_notice": "",
+      "alert": "",
+      "state": "conditional",
+      "action": "杠铃平板卧推第 1 组今天计划 合计外重 60 kg × 8–12 次，计划余力 2 次。上次 12 次恰到上限（12 月 9 日）。热身正常且状态未变时，按当前计划常规记录即可。",
+      "reason": "一次有效记录可核对今天的范围，只作起点，不能判断趋势。",
+      "reassess": "进阶只看本组已有条件，原计划仍保留。",
+      "body": "",
+      "current_plan": "",
+      "group_changes": "",
+      "instance_id": "edc95b30-8461-599c-a270-69a2b2e5d739"
+    },
+    "panels": [
+      [
+        "杠铃平板卧推第 1 组",
+        {
+          "target": {
+            "reps_min": 8,
+            "reps_max": 12,
+            "duration_s": null,
+            "distance_m": null,
+            "rir": 2.0,
+            "load_value": 60.0,
+            "load_unit": "kg",
+            "load_basis": "external_total_kg"
+          },
+          "load": "合计外重 60 kg",
+          "relation": "ceiling",
+          "caption": "上次达到今天计划上限。",
+          "previous": {
+            "id": "51f25749-04ef-5ae1-abf2-5173de9cc718",
+            "revision": 2,
+            "date": "2026-12-09",
+            "occurred_at": "2026-12-09T02:48:06.655996+00:00",
+            "value": 12.0,
+            "unit": "次",
+            "load": "合计外重 60 kg",
+            "rir": 0.0
+          }
+        }
+      ]
+    ],
+    "accepted": [],
+    "after_plan": [
+      {
+        "load_basis": "external_total_kg",
+        "load_unit": "kg",
+        "load_value": 60.0,
+        "reps_max": 12,
+        "reps_min": 8,
+        "rest_seconds": 180.0,
+        "rir": 2.0
+      }
+    ],
+    "events": []
+  },
+  "RIR_none": {
+    "name": "RIR_none",
+    "inputs": {
+      "answers": [
+        {
+          "fatigue": 0,
+          "pain": "denied"
+        }
+      ],
+      "sets": [
+        12
+      ],
+      "plans": null,
+      "patch": {
+        "rir": null
+      },
+      "strategies": null
+    },
+    "state": {
+      "status": "conditional",
+      "action_scopes": [
+        "chest"
+      ],
+      "candidate_permitted": true,
+      "limitations": [],
+      "pending": []
+    },
+    "visible": [],
+    "today": {
+      "version": "pretraining-reading-5",
+      "headline": "杠铃平板卧推｜一次实绩只作起点",
+      "brief": "",
+      "followup": "",
+      "history_notice": "",
+      "alert": "",
+      "state": "conditional",
+      "action": "杠铃平板卧推第 1 组今天计划 合计外重 60 kg × 8–12 次，计划余力 2 次。上次 12 次恰到上限（12 月 9 日）。热身正常且状态未变时，按当前计划常规记录即可。",
+      "reason": "一次有效记录可核对今天的范围，只作起点，不能判断趋势。",
+      "reassess": "进阶只看本组已有条件，原计划仍保留。",
+      "body": "",
+      "current_plan": "",
+      "group_changes": "",
+      "instance_id": "7094ec07-e669-58d2-91fa-60546cbeb1d7"
+    },
+    "panels": [
+      [
+        "杠铃平板卧推第 1 组",
+        {
+          "target": {
+            "reps_min": 8,
+            "reps_max": 12,
+            "duration_s": null,
+            "distance_m": null,
+            "rir": 2.0,
+            "load_value": 60.0,
+            "load_unit": "kg",
+            "load_basis": "external_total_kg"
+          },
+          "load": "合计外重 60 kg",
+          "relation": "ceiling",
+          "caption": "上次达到今天计划上限。",
+          "previous": {
+            "id": "47ab58c1-dd28-5e09-9cc6-d37c1c034581",
+            "revision": 2,
+            "date": "2026-12-09",
+            "occurred_at": "2026-12-09T02:48:06.906558+00:00",
+            "value": 12.0,
+            "unit": "次",
+            "load": "合计外重 60 kg",
+            "rir": null
+          }
+        }
+      ]
+    ],
+    "accepted": [],
+    "after_plan": [
+      {
+        "load_basis": "external_total_kg",
+        "load_unit": "kg",
+        "load_value": 60.0,
+        "reps_max": 12,
+        "reps_min": 8,
+        "rest_seconds": 180.0,
+        "rir": 2.0
+      }
+    ],
+    "events": []
+  },
+  "pain_past": {
+    "name": "pain_past",
+    "inputs": {
+      "answers": [
+        {
+          "fatigue": 0,
+          "pain": "denied"
+        }
+      ],
+      "sets": [
+        12
+      ],
+      "plans": null,
+      "patch": {
+        "pain_flag": true
+      },
+      "strategies": null
+    },
+    "state": {
+      "status": "conditional",
+      "action_scopes": [
+        "chest"
+      ],
+      "candidate_permitted": true,
+      "limitations": [],
+      "pending": []
+    },
+    "visible": [],
+    "today": {
+      "version": "pretraining-reading-5",
+      "headline": "杠铃平板卧推｜暂不可比",
+      "brief": "近 30 天，合计外重 60 kg，第 1 组 12 次，有不适或质量限制，不作严格对照。",
+      "followup": "",
+      "history_notice": "",
+      "alert": "",
+      "state": "conditional",
+      "action": "杠铃平板卧推，热身正常且状态未变时，记录实际负荷、完成量和休息，留下可比起点。",
+      "reason": "相同条件下的可比记录还不够。",
+      "reassess": "下次同条件下核对同一组位。",
+      "body": "",
+      "current_plan": "杠铃平板卧推第 1 组，今天计划 合计外重 60 kg × 8–12 次，计划余力 2 次。12 月 9 日记录 合计外重 60 kg × 12 次。",
+      "group_changes": "",
+      "instance_id": "5bc52769-ba74-5f71-be38-02dde567c8eb"
+    },
+    "panels": [
+      [
+        "杠铃平板卧推第 1 组",
+        {
+          "target": {
+            "reps_min": 8,
+            "reps_max": 12,
+            "duration_s": null,
+            "distance_m": null,
+            "rir": 2.0,
+            "load_value": 60.0,
+            "load_unit": "kg",
+            "load_basis": "external_total_kg"
+          },
+          "load": "合计外重 60 kg",
+          "relation": null,
+          "caption": "",
+          "previous": {
+            "id": "3d611f0a-2f31-5db5-9fe8-5ba7fe765170",
+            "revision": 2,
+            "date": "2026-12-09",
+            "occurred_at": "2026-12-09T02:48:07.165541+00:00",
+            "value": 12.0,
+            "unit": "次",
+            "load": "合计外重 60 kg",
+            "rir": 2.0
+          }
+        }
+      ]
+    ],
+    "accepted": [],
+    "after_plan": [
+      {
+        "load_basis": "external_total_kg",
+        "load_unit": "kg",
+        "load_value": 60.0,
+        "reps_max": 12,
+        "reps_min": 8,
+        "rest_seconds": 180.0,
+        "rir": 2.0
+      }
+    ],
+    "events": []
+  },
+  "unknown_past": {
+    "name": "unknown_past",
+    "inputs": {
+      "answers": [
+        {
+          "fatigue": 0,
+          "pain": "denied"
+        }
+      ],
+      "sets": [
+        12
+      ],
+      "plans": null,
+      "patch": {
+        "pain_flag": null
+      },
+      "strategies": null
+    },
+    "state": {
+      "status": "conditional",
+      "action_scopes": [
+        "chest"
+      ],
+      "candidate_permitted": true,
+      "limitations": [],
+      "pending": []
+    },
+    "visible": [],
+    "today": {
+      "version": "pretraining-reading-5",
+      "headline": "杠铃平板卧推｜一次实绩只作起点",
+      "brief": "",
+      "followup": "",
+      "history_notice": "",
+      "alert": "",
+      "state": "conditional",
+      "action": "杠铃平板卧推第 1 组今天计划 合计外重 60 kg × 8–12 次，计划余力 2 次。上次 12 次恰到上限（12 月 9 日）。热身正常且状态未变时，按当前计划常规记录即可。",
+      "reason": "一次有效记录可核对今天的范围，只作起点，不能判断趋势。",
+      "reassess": "进阶只看本组已有条件，原计划仍保留。",
+      "body": "",
+      "current_plan": "",
+      "group_changes": "",
+      "instance_id": "22403691-aa8f-5922-95c2-44e6c0525d9b"
+    },
+    "panels": [
+      [
+        "杠铃平板卧推第 1 组",
+        {
+          "target": {
+            "reps_min": 8,
+            "reps_max": 12,
+            "duration_s": null,
+            "distance_m": null,
+            "rir": 2.0,
+            "load_value": 60.0,
+            "load_unit": "kg",
+            "load_basis": "external_total_kg"
+          },
+          "load": "合计外重 60 kg",
+          "relation": "ceiling",
+          "caption": "上次达到今天计划上限。",
+          "previous": {
+            "id": "dd9bd3fb-ddac-5597-a1ac-803a7cf2d167",
+            "revision": 2,
+            "date": "2026-12-09",
+            "occurred_at": "2026-12-09T02:48:07.419002+00:00",
+            "value": 12.0,
+            "unit": "次",
+            "load": "合计外重 60 kg",
+            "rir": 2.0
+          }
+        }
+      ]
+    ],
+    "accepted": [],
+    "after_plan": [
+      {
+        "load_basis": "external_total_kg",
+        "load_unit": "kg",
+        "load_value": 60.0,
+        "reps_max": 12,
+        "reps_min": 8,
+        "rest_seconds": 180.0,
+        "rir": 2.0
+      }
+    ],
+    "events": []
+  },
+  "rest_200": {
+    "name": "rest_200",
+    "inputs": {
+      "answers": [
+        {
+          "fatigue": 0,
+          "pain": "denied"
+        }
+      ],
+      "sets": [
+        12
+      ],
+      "plans": null,
+      "patch": {
+        "rest_recorded_s": 200,
+        "rest_recorded_method": "manual"
+      },
+      "strategies": null
+    },
+    "state": {
+      "status": "conditional",
+      "action_scopes": [
+        "chest"
+      ],
+      "candidate_permitted": true,
+      "limitations": [],
+      "pending": []
+    },
+    "visible": [
+      {
+        "instance_id": "2102f9dd-b245-5b32-b958-1174885e2c8c",
+        "exercise_id": "psa.ex.barbell_bench_press",
+        "group_index": 0,
+        "option_index": 0,
+        "target_set_uuid": "e008495b-ed2d-57c5-a7d6-8c142664c131",
+        "target_version": "e760baafe697aa2f177595389d573098d9da434c332d428f19180851358d7d1d",
+        "source_set_id": "f9d2a956-af41-5396-87ae-24b1f4433ea4",
+        "strategy": "double_progression",
+        "load": 65.0,
+        "load_unit": "kg",
+        "reps": 8,
+        "rir": 2.0,
+        "id": "9bd516cf2a1060c918025b8cc8e03d138f5c92e81a05dfad6e49723d88291af7"
+      }
+    ],
+    "today": {
+      "version": "pretraining-reading-5",
+      "headline": "杠铃平板卧推｜一次实绩只作起点",
+      "brief": "",
+      "followup": "",
+      "history_notice": "",
+      "alert": "",
+      "state": "conditional",
+      "action": "杠铃平板卧推第 1 组今天计划 合计外重 60 kg × 8–12 次，计划余力 2 次。上次 12 次恰到上限（12 月 9 日）。热身正常且状态未变时，按当前计划常规记录即可。",
+      "reason": "一次有效记录可核对今天的范围，只作起点，不能判断趋势。",
+      "reassess": "进阶只看本组已有条件，原计划仍保留。",
+      "body": "",
+      "current_plan": "",
+      "group_changes": "",
+      "instance_id": "2102f9dd-b245-5b32-b958-1174885e2c8c"
+    },
+    "panels": [
+      [
+        "杠铃平板卧推第 1 组",
+        {
+          "target": {
+            "reps_min": 8,
+            "reps_max": 12,
+            "duration_s": null,
+            "distance_m": null,
+            "rir": 2.0,
+            "load_value": 60.0,
+            "load_unit": "kg",
+            "load_basis": "external_total_kg"
+          },
+          "load": "合计外重 60 kg",
+          "relation": "ceiling",
+          "caption": "上次达到今天计划上限。",
+          "previous": {
+            "id": "f9d2a956-af41-5396-87ae-24b1f4433ea4",
+            "revision": 2,
+            "date": "2026-12-09",
+            "occurred_at": "2026-12-09T02:48:07.669027+00:00",
+            "value": 12.0,
+            "unit": "次",
+            "load": "合计外重 60 kg",
+            "rir": 2.0
+          }
+        }
+      ]
+    ],
+    "accepted": [
+      [
+        1,
+        65.0,
+        8,
+        "saved",
+        null
+      ]
+    ],
+    "after_plan": [
+      {
+        "load_basis": "external_total_kg",
+        "load_unit": "kg",
+        "load_value": 65.0,
+        "reps_max": 8,
+        "reps_min": 8,
+        "rest_seconds": 180.0,
+        "rir": 2.0
+      }
+    ],
+    "events": [
+      "update_set_target",
+      "apply_session_review_option"
+    ]
+  },
+  "rest_455": {
+    "name": "rest_455",
+    "inputs": {
+      "answers": [
+        {
+          "fatigue": 0,
+          "pain": "denied"
+        }
+      ],
+      "sets": [
+        12
+      ],
+      "plans": [
+        {
+          "load_basis": "external_total_kg",
+          "load_unit": "kg",
+          "load_value": 60,
+          "reps_min": 8,
+          "reps_max": 12,
+          "rir": 2,
+          "rest_seconds": 455
+        }
+      ],
+      "patch": null,
+      "strategies": null
+    },
+    "state": {
+      "status": "conditional",
+      "action_scopes": [
+        "chest"
+      ],
+      "candidate_permitted": true,
+      "limitations": [],
+      "pending": []
+    },
+    "visible": [
+      {
+        "instance_id": "2514323c-4a11-5bf0-8f32-381db3c30a7d",
+        "exercise_id": "psa.ex.barbell_bench_press",
+        "group_index": 0,
+        "option_index": 0,
+        "target_set_uuid": "9007cb2c-f080-5562-9f21-9c8abe9bc18e",
+        "target_version": "11ca0c1eba097ac68030dcf84b5ef65bff52bffbf9d627f383021ae5e1fa04ad",
+        "source_set_id": "d332d9d8-4ac8-5ad7-bef8-06e85de5f7f0",
+        "strategy": "double_progression",
+        "load": 65.0,
+        "load_unit": "kg",
+        "reps": 8,
+        "rir": 2.0,
+        "id": "e463e953d3c16fbdbb3af66a3cb88183bea8ea8ff04bb516c6cbded2e5ccd77d"
+      }
+    ],
+    "today": {
+      "version": "pretraining-reading-5",
+      "headline": "杠铃平板卧推｜一次实绩只作起点",
+      "brief": "",
+      "followup": "",
+      "history_notice": "",
+      "alert": "",
+      "state": "conditional",
+      "action": "杠铃平板卧推第 1 组今天计划 合计外重 60 kg × 8–12 次，计划余力 2 次。上次 12 次恰到上限（12 月 9 日）。热身正常且状态未变时，按当前计划常规记录即可。",
+      "reason": "一次有效记录可核对今天的范围，只作起点，不能判断趋势。",
+      "reassess": "进阶只看本组已有条件，原计划仍保留。",
+      "body": "",
+      "current_plan": "",
+      "group_changes": "",
+      "instance_id": "2514323c-4a11-5bf0-8f32-381db3c30a7d"
+    },
+    "panels": [
+      [
+        "杠铃平板卧推第 1 组",
+        {
+          "target": {
+            "reps_min": 8,
+            "reps_max": 12,
+            "duration_s": null,
+            "distance_m": null,
+            "rir": 2.0,
+            "load_value": 60.0,
+            "load_unit": "kg",
+            "load_basis": "external_total_kg"
+          },
+          "load": "合计外重 60 kg",
+          "relation": "ceiling",
+          "caption": "上次达到今天计划上限。",
+          "previous": {
+            "id": "d332d9d8-4ac8-5ad7-bef8-06e85de5f7f0",
+            "revision": 1,
+            "date": "2026-12-09",
+            "occurred_at": "2026-12-09T02:48:07.946797+00:00",
+            "value": 12.0,
+            "unit": "次",
+            "load": "合计外重 60 kg",
+            "rir": 2.0
+          }
+        }
+      ]
+    ],
+    "accepted": [
+      [
+        1,
+        65.0,
+        8,
+        "saved",
+        null
+      ]
+    ],
+    "after_plan": [
+      {
+        "load_basis": "external_total_kg",
+        "load_unit": "kg",
+        "load_value": 65.0,
+        "reps_max": 8,
+        "reps_min": 8,
+        "rest_seconds": 455.0,
+        "rir": 2.0
+      }
+    ],
+    "events": [
+      "update_set_target",
+      "apply_session_review_option"
+    ]
+  },
+  "many_sources": {
+    "name": "many_sources",
+    "inputs": {
+      "answers": [
+        {
+          "fatigue": 0,
+          "pain": "denied"
+        }
+      ],
+      "sets": [
+        13,
+        14,
+        8,
+        16
+      ],
+      "plans": null,
+      "patch": null,
+      "strategies": [
+        "double_progression",
+        "heavier_lower_reps",
+        "repetition_progression"
+      ]
+    },
+    "state": {
+      "status": "conditional",
+      "action_scopes": [
+        "chest"
+      ],
+      "candidate_permitted": true,
+      "limitations": [],
+      "pending": []
+    },
+    "visible": [
+      {
+        "instance_id": "c9507226-d80d-52d7-8d46-c8e926a9bbb2",
+        "exercise_id": "psa.ex.barbell_bench_press",
+        "group_index": 0,
+        "option_index": 0,
+        "target_set_uuid": "d676c58c-727a-5ca7-bb21-8e0dc867ce0e",
+        "target_version": "4f4779284d2719193502a5b60d0f6f2e2adfba28c037b1c8c93ca6f3845fce27",
+        "source_set_id": "4076068d-95ce-5bdb-bbcf-fdf849c2171c",
+        "strategy": "double_progression",
+        "load": 65.0,
+        "load_unit": "kg",
+        "reps": 8,
+        "rir": 2.0,
+        "id": "b37d8a73817a23354e9dff498bb176b1e14d64b5c5fcad0154851181b371cbe2"
+      },
+      {
+        "instance_id": "c9507226-d80d-52d7-8d46-c8e926a9bbb2",
+        "exercise_id": "psa.ex.barbell_bench_press",
+        "group_index": 0,
+        "option_index": 1,
+        "target_set_uuid": "d676c58c-727a-5ca7-bb21-8e0dc867ce0e",
+        "target_version": "4f4779284d2719193502a5b60d0f6f2e2adfba28c037b1c8c93ca6f3845fce27",
+        "source_set_id": "4076068d-95ce-5bdb-bbcf-fdf849c2171c",
+        "strategy": "heavier_lower_reps",
+        "load": 65.0,
+        "load_unit": "kg",
+        "reps": 8,
+        "rir": 2.0,
+        "id": "7a8e014f960f79df48aef672b6e08f098eccccb000e4a1aa79cc27d976fa0f66"
+      },
+      {
+        "instance_id": "c9507226-d80d-52d7-8d46-c8e926a9bbb2",
+        "exercise_id": "psa.ex.barbell_bench_press",
+        "group_index": 1,
+        "option_index": 3,
+        "target_set_uuid": "48a61719-0aee-594c-8995-85c659e401d3",
+        "target_version": "4f4779284d2719193502a5b60d0f6f2e2adfba28c037b1c8c93ca6f3845fce27",
+        "source_set_id": "e55a1afb-3506-58b0-b493-0bc8cd87de1f",
+        "strategy": "double_progression",
+        "load": 65.0,
+        "load_unit": "kg",
+        "reps": 8,
+        "rir": 2.0,
+        "id": "557efb77cfb40e9fbfbf233961592c0b88219c7cba4ca0661f47f1320080c9e1"
+      },
+      {
+        "instance_id": "c9507226-d80d-52d7-8d46-c8e926a9bbb2",
+        "exercise_id": "psa.ex.barbell_bench_press",
+        "group_index": 1,
+        "option_index": 4,
+        "target_set_uuid": "48a61719-0aee-594c-8995-85c659e401d3",
+        "target_version": "4f4779284d2719193502a5b60d0f6f2e2adfba28c037b1c8c93ca6f3845fce27",
+        "source_set_id": "e55a1afb-3506-58b0-b493-0bc8cd87de1f",
+        "strategy": "heavier_lower_reps",
+        "load": 65.0,
+        "load_unit": "kg",
+        "reps": 8,
+        "rir": 2.0,
+        "id": "db0216c9c94c5612af71178ce0542f98dce611aec68782cea00aacbe313740bb"
+      },
+      {
+        "instance_id": "c9507226-d80d-52d7-8d46-c8e926a9bbb2",
+        "exercise_id": "psa.ex.barbell_bench_press",
+        "group_index": 2,
+        "option_index": 8,
+        "target_set_uuid": "41c88ef9-8f1d-5fcd-a146-61f2277fb918",
+        "target_version": "4f4779284d2719193502a5b60d0f6f2e2adfba28c037b1c8c93ca6f3845fce27",
+        "source_set_id": "885004e1-7bb0-5e73-9c94-f8191c982242",
+        "strategy": "repetition_progression",
+        "load": 60.0,
+        "load_unit": "kg",
+        "reps": 12,
+        "rir": 2.0,
+        "id": "8c4fcfb21229d21d2b0399ef55f4885d68b57179ffa2dbe78903523f554e6b65"
+      },
+      {
+        "instance_id": "c9507226-d80d-52d7-8d46-c8e926a9bbb2",
+        "exercise_id": "psa.ex.barbell_bench_press",
+        "group_index": 3,
+        "option_index": 9,
+        "target_set_uuid": "849e9531-b4a5-5983-8764-56ca395e4c43",
+        "target_version": "4f4779284d2719193502a5b60d0f6f2e2adfba28c037b1c8c93ca6f3845fce27",
+        "source_set_id": "5c0905d6-59e3-5a3a-800f-fca93f3c0903",
+        "strategy": "double_progression",
+        "load": 65.0,
+        "load_unit": "kg",
+        "reps": 8,
+        "rir": 2.0,
+        "id": "2b715c323fcab9fe15d72a86a60d8d9d16be462e3359c224051225755dd9e7f2"
+      },
+      {
+        "instance_id": "c9507226-d80d-52d7-8d46-c8e926a9bbb2",
+        "exercise_id": "psa.ex.barbell_bench_press",
+        "group_index": 3,
+        "option_index": 10,
+        "target_set_uuid": "849e9531-b4a5-5983-8764-56ca395e4c43",
+        "target_version": "4f4779284d2719193502a5b60d0f6f2e2adfba28c037b1c8c93ca6f3845fce27",
+        "source_set_id": "5c0905d6-59e3-5a3a-800f-fca93f3c0903",
+        "strategy": "heavier_lower_reps",
+        "load": 65.0,
+        "load_unit": "kg",
+        "reps": 8,
+        "rir": 2.0,
+        "id": "d6e978f87b1d1bf021e1f3ae549caae49ad54b395cd63cadd2ca8465b79f7d80"
+      }
+    ],
+    "today": {
+      "version": "pretraining-reading-5",
+      "headline": "杠铃平板卧推｜一次实绩只作起点",
+      "brief": "近 30 天，合计外重 60 kg，第 1 组 13 次，仅有一次实绩，第 2 组 14 次，仅有一次实绩，第 3 组 8 次，仅有一次实绩，其余组见最近实绩。",
+      "followup": "",
+      "history_notice": "",
+      "alert": "",
+      "state": "conditional",
+      "action": "杠铃平板卧推第 1 组今天计划 合计外重 60 kg × 8–12 次，计划余力 2 次。上次 13 次，超出上限 1 次（12 月 9 日）。热身正常且状态未变时，先核对本场范围，不自行加量。",
+      "reason": "一次有效记录可核对今天的范围，只作起点，不能判断趋势。",
+      "reassess": "同条件下再有记录时核对变化。",
+      "body": "",
+      "current_plan": "",
+      "group_changes": "",
+      "instance_id": "c9507226-d80d-52d7-8d46-c8e926a9bbb2"
+    },
+    "panels": [
+      [
+        "杠铃平板卧推第 1 组",
+        {
+          "target": {
+            "reps_min": 8,
+            "reps_max": 12,
+            "duration_s": null,
+            "distance_m": null,
+            "rir": 2.0,
+            "load_value": 60.0,
+            "load_unit": "kg",
+            "load_basis": "external_total_kg"
+          },
+          "load": "合计外重 60 kg",
+          "relation": "above",
+          "caption": "上次高于今天上限 1 次，先核对安排。",
+          "previous": {
+            "id": "4076068d-95ce-5bdb-bbcf-fdf849c2171c",
+            "revision": 1,
+            "date": "2026-12-09",
+            "occurred_at": "2026-12-09T02:48:08.223458+00:00",
+            "value": 13.0,
+            "unit": "次",
+            "load": "合计外重 60 kg",
+            "rir": 2.0
+          }
+        }
+      ],
+      [
+        "杠铃平板卧推第 2 组",
+        {
+          "target": {
+            "reps_min": 8,
+            "reps_max": 12,
+            "duration_s": null,
+            "distance_m": null,
+            "rir": 2.0,
+            "load_value": 60.0,
+            "load_unit": "kg",
+            "load_basis": "external_total_kg"
+          },
+          "load": "合计外重 60 kg",
+          "relation": "above",
+          "caption": "上次高于今天上限 2 次，先核对安排。",
+          "previous": {
+            "id": "e55a1afb-3506-58b0-b493-0bc8cd87de1f",
+            "revision": 1,
+            "date": "2026-12-09",
+            "occurred_at": "2026-12-09T02:51:08.223458+00:00",
+            "value": 14.0,
+            "unit": "次",
+            "load": "合计外重 60 kg",
+            "rir": 2.0
+          }
+        }
+      ],
+      [
+        "杠铃平板卧推第 3 组",
+        {
+          "target": {
+            "reps_min": 8,
+            "reps_max": 12,
+            "duration_s": null,
+            "distance_m": null,
+            "rir": 2.0,
+            "load_value": 60.0,
+            "load_unit": "kg",
+            "load_basis": "external_total_kg"
+          },
+          "load": "合计外重 60 kg",
+          "relation": "floor",
+          "caption": "上次刚到今天计划下限。",
+          "previous": {
+            "id": "885004e1-7bb0-5e73-9c94-f8191c982242",
+            "revision": 1,
+            "date": "2026-12-09",
+            "occurred_at": "2026-12-09T02:54:08.223458+00:00",
+            "value": 8.0,
+            "unit": "次",
+            "load": "合计外重 60 kg",
+            "rir": 2.0
+          }
+        }
+      ],
+      [
+        "杠铃平板卧推第 4 组",
+        {
+          "target": {
+            "reps_min": 8,
+            "reps_max": 12,
+            "duration_s": null,
+            "distance_m": null,
+            "rir": 2.0,
+            "load_value": 60.0,
+            "load_unit": "kg",
+            "load_basis": "external_total_kg"
+          },
+          "load": "合计外重 60 kg",
+          "relation": "above",
+          "caption": "上次高于今天上限 4 次，先核对安排。",
+          "previous": {
+            "id": "5c0905d6-59e3-5a3a-800f-fca93f3c0903",
+            "revision": 1,
+            "date": "2026-12-09",
+            "occurred_at": "2026-12-09T02:57:08.223458+00:00",
+            "value": 16.0,
+            "unit": "次",
+            "load": "合计外重 60 kg",
+            "rir": 2.0
+          }
+        }
+      ]
+    ],
+    "accepted": [
+      [
+        1,
+        65.0,
+        8,
+        "saved",
+        null
+      ],
+      [
+        1,
+        65.0,
+        8,
+        "error",
+        "本次计划已修改，未采纳原选项。请确认回顾已更新后再选择；输入已保留"
+      ],
+      [
+        2,
+        65.0,
+        8,
+        "error",
+        "本次计划已修改，未采纳原选项。请确认回顾已更新后再选择；输入已保留"
+      ],
+      [
+        2,
+        65.0,
+        8,
+        "error",
+        "本次计划已修改，未采纳原选项。请确认回顾已更新后再选择；输入已保留"
+      ],
+      [
+        3,
+        60.0,
+        12,
+        "error",
+        "本次计划已修改，未采纳原选项。请确认回顾已更新后再选择；输入已保留"
+      ],
+      [
+        4,
+        65.0,
+        8,
+        "error",
+        "本次计划已修改，未采纳原选项。请确认回顾已更新后再选择；输入已保留"
+      ],
+      [
+        4,
+        65.0,
+        8,
+        "error",
+        "本次计划已修改，未采纳原选项。请确认回顾已更新后再选择；输入已保留"
+      ]
+    ],
+    "after_plan": [
+      {
+        "load_basis": "external_total_kg",
+        "load_unit": "kg",
+        "load_value": 65.0,
+        "reps_max": 8,
+        "reps_min": 8,
+        "rest_seconds": 180.0,
+        "rir": 2.0
+      },
+      {
+        "load_basis": "external_total_kg",
+        "load_unit": "kg",
+        "load_value": 60.0,
+        "reps_max": 12,
+        "reps_min": 8,
+        "rest_seconds": 180.0,
+        "rir": 2.0
+      },
+      {
+        "load_basis": "external_total_kg",
+        "load_unit": "kg",
+        "load_value": 60.0,
+        "reps_max": 12,
+        "reps_min": 8,
+        "rest_seconds": 180.0,
+        "rir": 2.0
+      },
+      {
+        "load_basis": "external_total_kg",
+        "load_unit": "kg",
+        "load_value": 60.0,
+        "reps_max": 12,
+        "reps_min": 8,
+        "rest_seconds": 180.0,
+        "rir": 2.0
+      }
+    ],
+    "events": [
+      "update_set_target",
+      "apply_session_review_option"
+    ]
+  },
+  "many_sources_under": {
+    "name": "many_sources_under",
+    "inputs": {
+      "answers": [
+        {
+          "fatigue": 0,
+          "pain": "denied"
+        }
+      ],
+      "sets": [
+        6,
+        12,
+        4,
+        13
+      ],
+      "plans": null,
+      "patch": null,
+      "strategies": [
+        "double_progression",
+        "heavier_lower_reps",
+        "repetition_progression"
+      ]
+    },
+    "state": {
+      "status": "conditional",
+      "action_scopes": [
+        "chest"
+      ],
+      "candidate_permitted": true,
+      "limitations": [],
+      "pending": []
+    },
+    "visible": [
+      {
+        "instance_id": "94568959-076f-56e8-94b6-f8c2873dc5ce",
+        "exercise_id": "psa.ex.barbell_bench_press",
+        "group_index": 0,
+        "option_index": 2,
+        "target_set_uuid": "9d1820e4-8f42-5add-b309-af00303eefa6",
+        "target_version": "d7a0b97d21acd9b0ab6f9103ee18f3b6f6d4094b1a1b5d22994b584f7d8c4039",
+        "source_set_id": "2d058852-d886-58e0-9d6f-2fe0ed930e5a",
+        "strategy": "repetition_progression",
+        "load": 60.0,
+        "load_unit": "kg",
+        "reps": 12,
+        "rir": 2.0,
+        "id": "9eb11de7390ec4fdb94e02ec7f3de4c0ef4bbb4a6c2fb5edc6af9d8dba6d1dbe"
+      },
+      {
+        "instance_id": "94568959-076f-56e8-94b6-f8c2873dc5ce",
+        "exercise_id": "psa.ex.barbell_bench_press",
+        "group_index": 1,
+        "option_index": 3,
+        "target_set_uuid": "eafd3859-f127-5e1f-bb65-af67a44adb1b",
+        "target_version": "d7a0b97d21acd9b0ab6f9103ee18f3b6f6d4094b1a1b5d22994b584f7d8c4039",
+        "source_set_id": "c2f8c648-b881-5878-8cd1-bd99a5378123",
+        "strategy": "double_progression",
+        "load": 65.0,
+        "load_unit": "kg",
+        "reps": 8,
+        "rir": 2.0,
+        "id": "ca229b2601147136719cc1e2f7abdbac182537f8ec49dc38e050b65d1e53506e"
+      },
+      {
+        "instance_id": "94568959-076f-56e8-94b6-f8c2873dc5ce",
+        "exercise_id": "psa.ex.barbell_bench_press",
+        "group_index": 1,
+        "option_index": 4,
+        "target_set_uuid": "eafd3859-f127-5e1f-bb65-af67a44adb1b",
+        "target_version": "d7a0b97d21acd9b0ab6f9103ee18f3b6f6d4094b1a1b5d22994b584f7d8c4039",
+        "source_set_id": "c2f8c648-b881-5878-8cd1-bd99a5378123",
+        "strategy": "heavier_lower_reps",
+        "load": 65.0,
+        "load_unit": "kg",
+        "reps": 8,
+        "rir": 2.0,
+        "id": "6079a500630c08c5e23323bfdf26e4dadb8e52f75bddde37303b0c4cff57acc1"
+      },
+      {
+        "instance_id": "94568959-076f-56e8-94b6-f8c2873dc5ce",
+        "exercise_id": "psa.ex.barbell_bench_press",
+        "group_index": 2,
+        "option_index": 8,
+        "target_set_uuid": "d06e7327-8656-5f9f-855a-a37b9424374f",
+        "target_version": "d7a0b97d21acd9b0ab6f9103ee18f3b6f6d4094b1a1b5d22994b584f7d8c4039",
+        "source_set_id": "4c3c0141-7b65-55db-b43a-5e1eea85a715",
+        "strategy": "repetition_progression",
+        "load": 60.0,
+        "load_unit": "kg",
+        "reps": 12,
+        "rir": 2.0,
+        "id": "a404a4553907da6fa0ae659a02b6478fa0c2ff8fd9fe5bad304297bfaa11ad1f"
+      },
+      {
+        "instance_id": "94568959-076f-56e8-94b6-f8c2873dc5ce",
+        "exercise_id": "psa.ex.barbell_bench_press",
+        "group_index": 3,
+        "option_index": 9,
+        "target_set_uuid": "ee4da719-9088-5021-8b8b-04911fda3f68",
+        "target_version": "d7a0b97d21acd9b0ab6f9103ee18f3b6f6d4094b1a1b5d22994b584f7d8c4039",
+        "source_set_id": "8fafe17d-20c8-5a9a-8bc9-a85794ea4f84",
+        "strategy": "double_progression",
+        "load": 65.0,
+        "load_unit": "kg",
+        "reps": 8,
+        "rir": 2.0,
+        "id": "b50516d1e4e94b37762c4b6e4728704fcf84a273a526856b08d907eb21653f0d"
+      },
+      {
+        "instance_id": "94568959-076f-56e8-94b6-f8c2873dc5ce",
+        "exercise_id": "psa.ex.barbell_bench_press",
+        "group_index": 3,
+        "option_index": 10,
+        "target_set_uuid": "ee4da719-9088-5021-8b8b-04911fda3f68",
+        "target_version": "d7a0b97d21acd9b0ab6f9103ee18f3b6f6d4094b1a1b5d22994b584f7d8c4039",
+        "source_set_id": "8fafe17d-20c8-5a9a-8bc9-a85794ea4f84",
+        "strategy": "heavier_lower_reps",
+        "load": 65.0,
+        "load_unit": "kg",
+        "reps": 8,
+        "rir": 2.0,
+        "id": "72f20181eff6aad0ad7013769012949fe77d7aa6eebd20c95b987279d5b3c545"
+      }
+    ],
+    "today": {
+      "version": "pretraining-reading-5",
+      "headline": "杠铃平板卧推｜一次实绩只作起点",
+      "brief": "近 30 天，合计外重 60 kg，第 1 组 6 次，仅有一次实绩，第 2 组 12 次，仅有一次实绩，第 3 组 4 次，仅有一次实绩，其余组见最近实绩。",
+      "followup": "",
+      "history_notice": "",
+      "alert": "",
+      "state": "conditional",
+      "action": "杠铃平板卧推第 1 组今天计划 合计外重 60 kg × 8–12 次，计划余力 2 次。下限比上次的 6 次多 2 次（12 月 9 日）。热身正常且状态未变时，先确认是否有意进阶，按实际完成情况记录。",
+      "reason": "一次有效记录可核对今天的范围，只作起点，不能判断趋势。",
+      "reassess": "同条件下再有记录时核对变化。",
+      "body": "",
+      "current_plan": "",
+      "group_changes": "",
+      "instance_id": "94568959-076f-56e8-94b6-f8c2873dc5ce"
+    },
+    "panels": [
+      [
+        "杠铃平板卧推第 1 组",
+        {
+          "target": {
+            "reps_min": 8,
+            "reps_max": 12,
+            "duration_s": null,
+            "distance_m": null,
+            "rir": 2.0,
+            "load_value": 60.0,
+            "load_unit": "kg",
+            "load_basis": "external_total_kg"
+          },
+          "load": "合计外重 60 kg",
+          "relation": "below",
+          "caption": "今天下限比上次多 2 次，先确认是否有意进阶。",
+          "previous": {
+            "id": "2d058852-d886-58e0-9d6f-2fe0ed930e5a",
+            "revision": 1,
+            "date": "2026-12-09",
+            "occurred_at": "2026-12-09T02:48:08.891827+00:00",
+            "value": 6.0,
+            "unit": "次",
+            "load": "合计外重 60 kg",
+            "rir": 2.0
+          }
+        }
+      ],
+      [
+        "杠铃平板卧推第 2 组",
+        {
+          "target": {
+            "reps_min": 8,
+            "reps_max": 12,
+            "duration_s": null,
+            "distance_m": null,
+            "rir": 2.0,
+            "load_value": 60.0,
+            "load_unit": "kg",
+            "load_basis": "external_total_kg"
+          },
+          "load": "合计外重 60 kg",
+          "relation": "ceiling",
+          "caption": "上次达到今天计划上限。",
+          "previous": {
+            "id": "c2f8c648-b881-5878-8cd1-bd99a5378123",
+            "revision": 1,
+            "date": "2026-12-09",
+            "occurred_at": "2026-12-09T02:51:08.891827+00:00",
+            "value": 12.0,
+            "unit": "次",
+            "load": "合计外重 60 kg",
+            "rir": 2.0
+          }
+        }
+      ],
+      [
+        "杠铃平板卧推第 3 组",
+        {
+          "target": {
+            "reps_min": 8,
+            "reps_max": 12,
+            "duration_s": null,
+            "distance_m": null,
+            "rir": 2.0,
+            "load_value": 60.0,
+            "load_unit": "kg",
+            "load_basis": "external_total_kg"
+          },
+          "load": "合计外重 60 kg",
+          "relation": "below",
+          "caption": "今天下限比上次多 4 次，先确认是否有意进阶。",
+          "previous": {
+            "id": "4c3c0141-7b65-55db-b43a-5e1eea85a715",
+            "revision": 1,
+            "date": "2026-12-09",
+            "occurred_at": "2026-12-09T02:54:08.891827+00:00",
+            "value": 4.0,
+            "unit": "次",
+            "load": "合计外重 60 kg",
+            "rir": 2.0
+          }
+        }
+      ],
+      [
+        "杠铃平板卧推第 4 组",
+        {
+          "target": {
+            "reps_min": 8,
+            "reps_max": 12,
+            "duration_s": null,
+            "distance_m": null,
+            "rir": 2.0,
+            "load_value": 60.0,
+            "load_unit": "kg",
+            "load_basis": "external_total_kg"
+          },
+          "load": "合计外重 60 kg",
+          "relation": "above",
+          "caption": "上次高于今天上限 1 次，先核对安排。",
+          "previous": {
+            "id": "8fafe17d-20c8-5a9a-8bc9-a85794ea4f84",
+            "revision": 1,
+            "date": "2026-12-09",
+            "occurred_at": "2026-12-09T02:57:08.891827+00:00",
+            "value": 13.0,
+            "unit": "次",
+            "load": "合计外重 60 kg",
+            "rir": 2.0
+          }
+        }
+      ]
+    ],
+    "accepted": [
+      [
+        1,
+        60.0,
+        12,
+        "saved",
+        null
+      ],
+      [
+        2,
+        65.0,
+        8,
+        "error",
+        "本次计划已修改，未采纳原选项。请确认回顾已更新后再选择；输入已保留"
+      ],
+      [
+        2,
+        65.0,
+        8,
+        "error",
+        "本次计划已修改，未采纳原选项。请确认回顾已更新后再选择；输入已保留"
+      ],
+      [
+        3,
+        60.0,
+        12,
+        "error",
+        "本次计划已修改，未采纳原选项。请确认回顾已更新后再选择；输入已保留"
+      ],
+      [
+        4,
+        65.0,
+        8,
+        "error",
+        "本次计划已修改，未采纳原选项。请确认回顾已更新后再选择；输入已保留"
+      ],
+      [
+        4,
+        65.0,
+        8,
+        "error",
+        "本次计划已修改，未采纳原选项。请确认回顾已更新后再选择；输入已保留"
+      ]
+    ],
+    "after_plan": [
+      {
+        "load_basis": "external_total_kg",
+        "load_unit": "kg",
+        "load_value": 60.0,
+        "reps_max": 12,
+        "reps_min": 12,
+        "rest_seconds": 180.0,
+        "rir": 2.0
+      },
+      {
+        "load_basis": "external_total_kg",
+        "load_unit": "kg",
+        "load_value": 60.0,
+        "reps_max": 12,
+        "reps_min": 8,
+        "rest_seconds": 180.0,
+        "rir": 2.0
+      },
+      {
+        "load_basis": "external_total_kg",
+        "load_unit": "kg",
+        "load_value": 60.0,
+        "reps_max": 12,
+        "reps_min": 8,
+        "rest_seconds": 180.0,
+        "rir": 2.0
+      },
+      {
+        "load_basis": "external_total_kg",
+        "load_unit": "kg",
+        "load_value": 60.0,
+        "reps_max": 12,
+        "reps_min": 8,
+        "rest_seconds": 180.0,
+        "rir": 2.0
+      }
+    ],
+    "events": [
+      "update_set_target",
+      "apply_session_review_option"
+    ]
+  },
+  "multiple_near": {
+    "name": "multiple_near",
+    "inputs": {
+      "answers": [
+        {
+          "fatigue": 0,
+          "pain": "denied"
+        }
+      ],
+      "sets": [
+        8,
+        10,
+        12,
+        14
+      ],
+      "plans": null,
+      "patch": null,
+      "strategies": [
+        "double_progression",
+        "heavier_lower_reps",
+        "repetition_progression"
+      ]
+    },
+    "state": {
+      "status": "conditional",
+      "action_scopes": [
+        "chest"
+      ],
+      "candidate_permitted": true,
+      "limitations": [],
+      "pending": []
+    },
+    "visible": [
+      {
+        "instance_id": "50e9d8c0-eabb-555a-ad87-be67f7ad130d",
+        "exercise_id": "psa.ex.barbell_bench_press",
+        "group_index": 0,
+        "option_index": 2,
+        "target_set_uuid": "76f78de3-5368-5abe-8830-892be018aa9d",
+        "target_version": "c58684bbf85ea948eabdd9389cdc95a74c3162422740d118acac1e6fc830a573",
+        "source_set_id": "3625b1be-149b-5d89-bb50-e97ae9469c82",
+        "strategy": "repetition_progression",
+        "load": 60.0,
+        "load_unit": "kg",
+        "reps": 12,
+        "rir": 2.0,
+        "id": "0db51607015a0b7cd0147ac08a3b44d047b3156cabe2e170a9559d027abe5703"
+      },
+      {
+        "instance_id": "50e9d8c0-eabb-555a-ad87-be67f7ad130d",
+        "exercise_id": "psa.ex.barbell_bench_press",
+        "group_index": 1,
+        "option_index": 4,
+        "target_set_uuid": "b138245d-77b8-5944-b4e6-db3eac2c1fa5",
+        "target_version": "c58684bbf85ea948eabdd9389cdc95a74c3162422740d118acac1e6fc830a573",
+        "source_set_id": "1a34956b-3886-5e7f-b97c-720c8e10c868",
+        "strategy": "heavier_lower_reps",
+        "load": 65.0,
+        "load_unit": "kg",
+        "reps": 8,
+        "rir": 2.0,
+        "id": "457d720991d88e98d04b4a7e5356acf15549b30533107aa796b3326fec7bcfd4"
+      },
+      {
+        "instance_id": "50e9d8c0-eabb-555a-ad87-be67f7ad130d",
+        "exercise_id": "psa.ex.barbell_bench_press",
+        "group_index": 1,
+        "option_index": 5,
+        "target_set_uuid": "b138245d-77b8-5944-b4e6-db3eac2c1fa5",
+        "target_version": "c58684bbf85ea948eabdd9389cdc95a74c3162422740d118acac1e6fc830a573",
+        "source_set_id": "1a34956b-3886-5e7f-b97c-720c8e10c868",
+        "strategy": "repetition_progression",
+        "load": 60.0,
+        "load_unit": "kg",
+        "reps": 12,
+        "rir": 2.0,
+        "id": "f8510eca184fb6aaaf4a9ce00dd305a9cd284c16849db641c68dfd220927e158"
+      },
+      {
+        "instance_id": "50e9d8c0-eabb-555a-ad87-be67f7ad130d",
+        "exercise_id": "psa.ex.barbell_bench_press",
+        "group_index": 2,
+        "option_index": 6,
+        "target_set_uuid": "d0a4bf2a-5d6f-5e65-817c-09e7c1e5f683",
+        "target_version": "c58684bbf85ea948eabdd9389cdc95a74c3162422740d118acac1e6fc830a573",
+        "source_set_id": "c4925c2f-cce0-53b3-b0d2-8028abd4701e",
+        "strategy": "double_progression",
+        "load": 65.0,
+        "load_unit": "kg",
+        "reps": 8,
+        "rir": 2.0,
+        "id": "bcfb484ac898fa2ca3dc0a941c9684e1d0ecce1601a1f5db59bc8b0ecaf4bbb7"
+      },
+      {
+        "instance_id": "50e9d8c0-eabb-555a-ad87-be67f7ad130d",
+        "exercise_id": "psa.ex.barbell_bench_press",
+        "group_index": 2,
+        "option_index": 7,
+        "target_set_uuid": "d0a4bf2a-5d6f-5e65-817c-09e7c1e5f683",
+        "target_version": "c58684bbf85ea948eabdd9389cdc95a74c3162422740d118acac1e6fc830a573",
+        "source_set_id": "c4925c2f-cce0-53b3-b0d2-8028abd4701e",
+        "strategy": "heavier_lower_reps",
+        "load": 65.0,
+        "load_unit": "kg",
+        "reps": 8,
+        "rir": 2.0,
+        "id": "a98cfb3a1298e84d5575a9249fb26cf499670b2f826d6137b68e6ee286377f55"
+      },
+      {
+        "instance_id": "50e9d8c0-eabb-555a-ad87-be67f7ad130d",
+        "exercise_id": "psa.ex.barbell_bench_press",
+        "group_index": 3,
+        "option_index": 9,
+        "target_set_uuid": "f4cd1265-ab0e-59f9-a88b-a264c2f4d991",
+        "target_version": "c58684bbf85ea948eabdd9389cdc95a74c3162422740d118acac1e6fc830a573",
+        "source_set_id": "e8ad9a3f-eb06-5367-8d1a-3750c7b01f0c",
+        "strategy": "double_progression",
+        "load": 65.0,
+        "load_unit": "kg",
+        "reps": 8,
+        "rir": 2.0,
+        "id": "062cf201e6519ad008d58fe570a0de81a1970428ae61ff2cc6c0f22deaf0b349"
+      },
+      {
+        "instance_id": "50e9d8c0-eabb-555a-ad87-be67f7ad130d",
+        "exercise_id": "psa.ex.barbell_bench_press",
+        "group_index": 3,
+        "option_index": 10,
+        "target_set_uuid": "f4cd1265-ab0e-59f9-a88b-a264c2f4d991",
+        "target_version": "c58684bbf85ea948eabdd9389cdc95a74c3162422740d118acac1e6fc830a573",
+        "source_set_id": "e8ad9a3f-eb06-5367-8d1a-3750c7b01f0c",
+        "strategy": "heavier_lower_reps",
+        "load": 65.0,
+        "load_unit": "kg",
+        "reps": 8,
+        "rir": 2.0,
+        "id": "2d89278f3222c334330703e7b2d9f340ed3fcd65e7699848922cf1a7cb00a2ed"
+      }
+    ],
+    "today": {
+      "version": "pretraining-reading-5",
+      "headline": "杠铃平板卧推｜一次实绩只作起点",
+      "brief": "近 30 天，合计外重 60 kg，第 1 组 8 次，仅有一次实绩，第 2 组 10 次，仅有一次实绩，第 3 组 12 次，仅有一次实绩，其余组见最近实绩。",
+      "followup": "",
+      "history_notice": "",
+      "alert": "",
+      "state": "conditional",
+      "action": "杠铃平板卧推第 4 组今天计划 合计外重 60 kg × 8–12 次，计划余力 2 次。上次 14 次，超出上限 2 次（12 月 9 日）。热身正常且状态未变时，先核对本场范围，不自行加量。",
+      "reason": "一次有效记录可核对今天的范围，只作起点，不能判断趋势。",
+      "reassess": "同条件下再有记录时核对变化。",
+      "body": "",
+      "current_plan": "杠铃平板卧推第 1 组，今天计划 合计外重 60 kg × 8–12 次，计划余力 2 次。12 月 9 日记录 合计外重 60 kg × 8 次。",
+      "group_changes": "",
+      "instance_id": "50e9d8c0-eabb-555a-ad87-be67f7ad130d"
+    },
+    "panels": [
+      [
+        "杠铃平板卧推第 1 组",
+        {
+          "target": {
+            "reps_min": 8,
+            "reps_max": 12,
+            "duration_s": null,
+            "distance_m": null,
+            "rir": 2.0,
+            "load_value": 60.0,
+            "load_unit": "kg",
+            "load_basis": "external_total_kg"
+          },
+          "load": "合计外重 60 kg",
+          "relation": "floor",
+          "caption": "上次刚到今天计划下限。",
+          "previous": {
+            "id": "3625b1be-149b-5d89-bb50-e97ae9469c82",
+            "revision": 1,
+            "date": "2026-12-09",
+            "occurred_at": "2026-12-09T02:48:09.519678+00:00",
+            "value": 8.0,
+            "unit": "次",
+            "load": "合计外重 60 kg",
+            "rir": 2.0
+          }
+        }
+      ],
+      [
+        "杠铃平板卧推第 2 组",
+        {
+          "target": {
+            "reps_min": 8,
+            "reps_max": 12,
+            "duration_s": null,
+            "distance_m": null,
+            "rir": 2.0,
+            "load_value": 60.0,
+            "load_unit": "kg",
+            "load_basis": "external_total_kg"
+          },
+          "load": "合计外重 60 kg",
+          "relation": "inside",
+          "caption": "上次在今天计划范围内。",
+          "previous": {
+            "id": "1a34956b-3886-5e7f-b97c-720c8e10c868",
+            "revision": 1,
+            "date": "2026-12-09",
+            "occurred_at": "2026-12-09T02:51:09.519678+00:00",
+            "value": 10.0,
+            "unit": "次",
+            "load": "合计外重 60 kg",
+            "rir": 2.0
+          }
+        }
+      ],
+      [
+        "杠铃平板卧推第 3 组",
+        {
+          "target": {
+            "reps_min": 8,
+            "reps_max": 12,
+            "duration_s": null,
+            "distance_m": null,
+            "rir": 2.0,
+            "load_value": 60.0,
+            "load_unit": "kg",
+            "load_basis": "external_total_kg"
+          },
+          "load": "合计外重 60 kg",
+          "relation": "ceiling",
+          "caption": "上次达到今天计划上限。",
+          "previous": {
+            "id": "c4925c2f-cce0-53b3-b0d2-8028abd4701e",
+            "revision": 1,
+            "date": "2026-12-09",
+            "occurred_at": "2026-12-09T02:54:09.519678+00:00",
+            "value": 12.0,
+            "unit": "次",
+            "load": "合计外重 60 kg",
+            "rir": 2.0
+          }
+        }
+      ],
+      [
+        "杠铃平板卧推第 4 组",
+        {
+          "target": {
+            "reps_min": 8,
+            "reps_max": 12,
+            "duration_s": null,
+            "distance_m": null,
+            "rir": 2.0,
+            "load_value": 60.0,
+            "load_unit": "kg",
+            "load_basis": "external_total_kg"
+          },
+          "load": "合计外重 60 kg",
+          "relation": "above",
+          "caption": "上次高于今天上限 2 次，先核对安排。",
+          "previous": {
+            "id": "e8ad9a3f-eb06-5367-8d1a-3750c7b01f0c",
+            "revision": 1,
+            "date": "2026-12-09",
+            "occurred_at": "2026-12-09T02:57:09.519678+00:00",
+            "value": 14.0,
+            "unit": "次",
+            "load": "合计外重 60 kg",
+            "rir": 2.0
+          }
+        }
+      ]
+    ],
+    "accepted": [
+      [
+        1,
+        60.0,
+        12,
+        "saved",
+        null
+      ],
+      [
+        2,
+        65.0,
+        8,
+        "error",
+        "本次计划已修改，未采纳原选项。请确认回顾已更新后再选择；输入已保留"
+      ],
+      [
+        2,
+        60.0,
+        12,
+        "error",
+        "本次计划已修改，未采纳原选项。请确认回顾已更新后再选择；输入已保留"
+      ],
+      [
+        3,
+        65.0,
+        8,
+        "error",
+        "本次计划已修改，未采纳原选项。请确认回顾已更新后再选择；输入已保留"
+      ],
+      [
+        3,
+        65.0,
+        8,
+        "error",
+        "本次计划已修改，未采纳原选项。请确认回顾已更新后再选择；输入已保留"
+      ],
+      [
+        4,
+        65.0,
+        8,
+        "error",
+        "本次计划已修改，未采纳原选项。请确认回顾已更新后再选择；输入已保留"
+      ],
+      [
+        4,
+        65.0,
+        8,
+        "error",
+        "本次计划已修改，未采纳原选项。请确认回顾已更新后再选择；输入已保留"
+      ]
+    ],
+    "after_plan": [
+      {
+        "load_basis": "external_total_kg",
+        "load_unit": "kg",
+        "load_value": 60.0,
+        "reps_max": 12,
+        "reps_min": 12,
+        "rest_seconds": 180.0,
+        "rir": 2.0
+      },
+      {
+        "load_basis": "external_total_kg",
+        "load_unit": "kg",
+        "load_value": 60.0,
+        "reps_max": 12,
+        "reps_min": 8,
+        "rest_seconds": 180.0,
+        "rir": 2.0
+      },
+      {
+        "load_basis": "external_total_kg",
+        "load_unit": "kg",
+        "load_value": 60.0,
+        "reps_max": 12,
+        "reps_min": 8,
+        "rest_seconds": 180.0,
+        "rir": 2.0
+      },
+      {
+        "load_basis": "external_total_kg",
+        "load_unit": "kg",
+        "load_value": 60.0,
+        "reps_max": 12,
+        "reps_min": 8,
+        "rest_seconds": 180.0,
+        "rir": 2.0
+      }
+    ],
+    "events": [
+      "update_set_target",
+      "apply_session_review_option"
+    ]
+  },
+  "multiple_reps5": {
+    "name": "multiple_reps5",
+    "inputs": {
+      "answers": [
+        {
+          "fatigue": 0,
+          "pain": "denied"
+        }
+      ],
+      "sets": [
+        8,
+        10,
+        12,
+        14,
+        4
+      ],
+      "plans": null,
+      "patch": null,
+      "strategies": [
+        "double_progression",
+        "heavier_lower_reps",
+        "repetition_progression"
+      ]
+    },
+    "state": {
+      "status": "conditional",
+      "action_scopes": [
+        "chest"
+      ],
+      "candidate_permitted": true,
+      "limitations": [],
+      "pending": []
+    },
+    "visible": [
+      {
+        "instance_id": "ec803ce2-6d7a-5650-91b3-9dda0e5d11c0",
+        "exercise_id": "psa.ex.barbell_bench_press",
+        "group_index": 0,
+        "option_index": 2,
+        "target_set_uuid": "ced1311b-fafa-5420-9537-a29e78a32432",
+        "target_version": "6757541eb7f48f689e5647b3dad95c8d35d813cca0f003877078761a068db985",
+        "source_set_id": "f8e2da89-79d4-5f76-979a-ef1efc14e3ad",
+        "strategy": "repetition_progression",
+        "load": 60.0,
+        "load_unit": "kg",
+        "reps": 12,
+        "rir": 2.0,
+        "id": "2422888b60c6dc5582e01bad9678da0883940570d505ff646b16fd275db1da4c"
+      },
+      {
+        "instance_id": "ec803ce2-6d7a-5650-91b3-9dda0e5d11c0",
+        "exercise_id": "psa.ex.barbell_bench_press",
+        "group_index": 1,
+        "option_index": 4,
+        "target_set_uuid": "7a66497d-d7b5-5877-a691-57f3195a064c",
+        "target_version": "6757541eb7f48f689e5647b3dad95c8d35d813cca0f003877078761a068db985",
+        "source_set_id": "d7e68c31-17af-529c-92e2-e4461eb7cea6",
+        "strategy": "heavier_lower_reps",
+        "load": 65.0,
+        "load_unit": "kg",
+        "reps": 8,
+        "rir": 2.0,
+        "id": "0f7657429818007e33177cd7ef461e580141b0e7e99628a4248641939e5535ba"
+      },
+      {
+        "instance_id": "ec803ce2-6d7a-5650-91b3-9dda0e5d11c0",
+        "exercise_id": "psa.ex.barbell_bench_press",
+        "group_index": 1,
+        "option_index": 5,
+        "target_set_uuid": "7a66497d-d7b5-5877-a691-57f3195a064c",
+        "target_version": "6757541eb7f48f689e5647b3dad95c8d35d813cca0f003877078761a068db985",
+        "source_set_id": "d7e68c31-17af-529c-92e2-e4461eb7cea6",
+        "strategy": "repetition_progression",
+        "load": 60.0,
+        "load_unit": "kg",
+        "reps": 12,
+        "rir": 2.0,
+        "id": "6bf3189dd584d217f025534487a4cb04048056704472e448f18b31b1357f4ae0"
+      },
+      {
+        "instance_id": "ec803ce2-6d7a-5650-91b3-9dda0e5d11c0",
+        "exercise_id": "psa.ex.barbell_bench_press",
+        "group_index": 2,
+        "option_index": 6,
+        "target_set_uuid": "c11a4a5e-6fc5-54b4-91dd-55805ccaf403",
+        "target_version": "6757541eb7f48f689e5647b3dad95c8d35d813cca0f003877078761a068db985",
+        "source_set_id": "4cfcfdd0-4a7a-52d3-892e-57043091e991",
+        "strategy": "double_progression",
+        "load": 65.0,
+        "load_unit": "kg",
+        "reps": 8,
+        "rir": 2.0,
+        "id": "e9a21e8bf2d961b70bcb5140da15248330dde764732636b8b0b0894d59fe5930"
+      },
+      {
+        "instance_id": "ec803ce2-6d7a-5650-91b3-9dda0e5d11c0",
+        "exercise_id": "psa.ex.barbell_bench_press",
+        "group_index": 2,
+        "option_index": 7,
+        "target_set_uuid": "c11a4a5e-6fc5-54b4-91dd-55805ccaf403",
+        "target_version": "6757541eb7f48f689e5647b3dad95c8d35d813cca0f003877078761a068db985",
+        "source_set_id": "4cfcfdd0-4a7a-52d3-892e-57043091e991",
+        "strategy": "heavier_lower_reps",
+        "load": 65.0,
+        "load_unit": "kg",
+        "reps": 8,
+        "rir": 2.0,
+        "id": "3a2634494bf73010e4179209bd3ab4d4db2e7bb51a69888c4bca0e88ac3f42f7"
+      },
+      {
+        "instance_id": "ec803ce2-6d7a-5650-91b3-9dda0e5d11c0",
+        "exercise_id": "psa.ex.barbell_bench_press",
+        "group_index": 3,
+        "option_index": 9,
+        "target_set_uuid": "fcd87823-74ce-5216-93a0-6df3b2e62f06",
+        "target_version": "6757541eb7f48f689e5647b3dad95c8d35d813cca0f003877078761a068db985",
+        "source_set_id": "40375734-230b-58c1-813c-77c52ceb5502",
+        "strategy": "double_progression",
+        "load": 65.0,
+        "load_unit": "kg",
+        "reps": 8,
+        "rir": 2.0,
+        "id": "7492e6def3069682d087277b2533a5c274e5e008217970c0626571c9f18955b1"
+      },
+      {
+        "instance_id": "ec803ce2-6d7a-5650-91b3-9dda0e5d11c0",
+        "exercise_id": "psa.ex.barbell_bench_press",
+        "group_index": 3,
+        "option_index": 10,
+        "target_set_uuid": "fcd87823-74ce-5216-93a0-6df3b2e62f06",
+        "target_version": "6757541eb7f48f689e5647b3dad95c8d35d813cca0f003877078761a068db985",
+        "source_set_id": "40375734-230b-58c1-813c-77c52ceb5502",
+        "strategy": "heavier_lower_reps",
+        "load": 65.0,
+        "load_unit": "kg",
+        "reps": 8,
+        "rir": 2.0,
+        "id": "c3d2cc5c2315a86af223ad60d67532d80c48fbe2b74211990b4c9fc878091a08"
+      },
+      {
+        "instance_id": "ec803ce2-6d7a-5650-91b3-9dda0e5d11c0",
+        "exercise_id": "psa.ex.barbell_bench_press",
+        "group_index": 4,
+        "option_index": 14,
+        "target_set_uuid": "012dcd99-56e6-5e5f-858c-40368d18de3d",
+        "target_version": "6757541eb7f48f689e5647b3dad95c8d35d813cca0f003877078761a068db985",
+        "source_set_id": "cab9de9e-8235-5447-bf41-a33bddeb7beb",
+        "strategy": "repetition_progression",
+        "load": 60.0,
+        "load_unit": "kg",
+        "reps": 12,
+        "rir": 2.0,
+        "id": "d2062ab09cbfd3e8591a03680d15e500aad897b1f0357cca08e7b6253f244aee"
+      }
+    ],
+    "today": {
+      "version": "pretraining-reading-5",
+      "headline": "杠铃平板卧推｜一次实绩只作起点",
+      "brief": "近 30 天，合计外重 60 kg，第 1 组 8 次，仅有一次实绩，第 2 组 10 次，仅有一次实绩，第 3 组 12 次，仅有一次实绩，其余组见最近实绩。",
+      "followup": "",
+      "history_notice": "",
+      "alert": "",
+      "state": "conditional",
+      "action": "杠铃平板卧推第 4 组今天计划 合计外重 60 kg × 8–12 次，计划余力 2 次。上次 14 次，超出上限 2 次（12 月 9 日）。热身正常且状态未变时，先核对本场范围，不自行加量。",
+      "reason": "一次有效记录可核对今天的范围，只作起点，不能判断趋势。",
+      "reassess": "同条件下再有记录时核对变化。",
+      "body": "",
+      "current_plan": "杠铃平板卧推第 1 组，今天计划 合计外重 60 kg × 8–12 次，计划余力 2 次。12 月 9 日记录 合计外重 60 kg × 8 次。",
+      "group_changes": "",
+      "instance_id": "ec803ce2-6d7a-5650-91b3-9dda0e5d11c0"
+    },
+    "panels": [
+      [
+        "杠铃平板卧推第 1 组",
+        {
+          "target": {
+            "reps_min": 8,
+            "reps_max": 12,
+            "duration_s": null,
+            "distance_m": null,
+            "rir": 2.0,
+            "load_value": 60.0,
+            "load_unit": "kg",
+            "load_basis": "external_total_kg"
+          },
+          "load": "合计外重 60 kg",
+          "relation": "floor",
+          "caption": "上次刚到今天计划下限。",
+          "previous": {
+            "id": "f8e2da89-79d4-5f76-979a-ef1efc14e3ad",
+            "revision": 1,
+            "date": "2026-12-09",
+            "occurred_at": "2026-12-09T02:48:10.174050+00:00",
+            "value": 8.0,
+            "unit": "次",
+            "load": "合计外重 60 kg",
+            "rir": 2.0
+          }
+        }
+      ],
+      [
+        "杠铃平板卧推第 2 组",
+        {
+          "target": {
+            "reps_min": 8,
+            "reps_max": 12,
+            "duration_s": null,
+            "distance_m": null,
+            "rir": 2.0,
+            "load_value": 60.0,
+            "load_unit": "kg",
+            "load_basis": "external_total_kg"
+          },
+          "load": "合计外重 60 kg",
+          "relation": "inside",
+          "caption": "上次在今天计划范围内。",
+          "previous": {
+            "id": "d7e68c31-17af-529c-92e2-e4461eb7cea6",
+            "revision": 1,
+            "date": "2026-12-09",
+            "occurred_at": "2026-12-09T02:51:10.174050+00:00",
+            "value": 10.0,
+            "unit": "次",
+            "load": "合计外重 60 kg",
+            "rir": 2.0
+          }
+        }
+      ],
+      [
+        "杠铃平板卧推第 3 组",
+        {
+          "target": {
+            "reps_min": 8,
+            "reps_max": 12,
+            "duration_s": null,
+            "distance_m": null,
+            "rir": 2.0,
+            "load_value": 60.0,
+            "load_unit": "kg",
+            "load_basis": "external_total_kg"
+          },
+          "load": "合计外重 60 kg",
+          "relation": "ceiling",
+          "caption": "上次达到今天计划上限。",
+          "previous": {
+            "id": "4cfcfdd0-4a7a-52d3-892e-57043091e991",
+            "revision": 1,
+            "date": "2026-12-09",
+            "occurred_at": "2026-12-09T02:54:10.174050+00:00",
+            "value": 12.0,
+            "unit": "次",
+            "load": "合计外重 60 kg",
+            "rir": 2.0
+          }
+        }
+      ],
+      [
+        "杠铃平板卧推第 4 组",
+        {
+          "target": {
+            "reps_min": 8,
+            "reps_max": 12,
+            "duration_s": null,
+            "distance_m": null,
+            "rir": 2.0,
+            "load_value": 60.0,
+            "load_unit": "kg",
+            "load_basis": "external_total_kg"
+          },
+          "load": "合计外重 60 kg",
+          "relation": "above",
+          "caption": "上次高于今天上限 2 次，先核对安排。",
+          "previous": {
+            "id": "40375734-230b-58c1-813c-77c52ceb5502",
+            "revision": 1,
+            "date": "2026-12-09",
+            "occurred_at": "2026-12-09T02:57:10.174050+00:00",
+            "value": 14.0,
+            "unit": "次",
+            "load": "合计外重 60 kg",
+            "rir": 2.0
+          }
+        }
+      ],
+      [
+        "杠铃平板卧推第 5 组",
+        {
+          "target": {
+            "reps_min": 8,
+            "reps_max": 12,
+            "duration_s": null,
+            "distance_m": null,
+            "rir": 2.0,
+            "load_value": 60.0,
+            "load_unit": "kg",
+            "load_basis": "external_total_kg"
+          },
+          "load": "合计外重 60 kg",
+          "relation": "below",
+          "caption": "今天下限比上次多 4 次，先确认是否有意进阶。",
+          "previous": {
+            "id": "cab9de9e-8235-5447-bf41-a33bddeb7beb",
+            "revision": 1,
+            "date": "2026-12-09",
+            "occurred_at": "2026-12-09T03:00:10.174050+00:00",
+            "value": 4.0,
+            "unit": "次",
+            "load": "合计外重 60 kg",
+            "rir": 2.0
+          }
+        }
+      ]
+    ],
+    "accepted": [
+      [
+        1,
+        60.0,
+        12,
+        "saved",
+        null
+      ],
+      [
+        2,
+        65.0,
+        8,
+        "error",
+        "本次计划已修改，未采纳原选项。请确认回顾已更新后再选择；输入已保留"
+      ],
+      [
+        2,
+        60.0,
+        12,
+        "error",
+        "本次计划已修改，未采纳原选项。请确认回顾已更新后再选择；输入已保留"
+      ],
+      [
+        3,
+        65.0,
+        8,
+        "error",
+        "本次计划已修改，未采纳原选项。请确认回顾已更新后再选择；输入已保留"
+      ],
+      [
+        3,
+        65.0,
+        8,
+        "error",
+        "本次计划已修改，未采纳原选项。请确认回顾已更新后再选择；输入已保留"
+      ],
+      [
+        4,
+        65.0,
+        8,
+        "error",
+        "本次计划已修改，未采纳原选项。请确认回顾已更新后再选择；输入已保留"
+      ],
+      [
+        4,
+        65.0,
+        8,
+        "error",
+        "本次计划已修改，未采纳原选项。请确认回顾已更新后再选择；输入已保留"
+      ],
+      [
+        5,
+        60.0,
+        12,
+        "error",
+        "本次计划已修改，未采纳原选项。请确认回顾已更新后再选择；输入已保留"
+      ]
+    ],
+    "after_plan": [
+      {
+        "load_basis": "external_total_kg",
+        "load_unit": "kg",
+        "load_value": 60.0,
+        "reps_max": 12,
+        "reps_min": 12,
+        "rest_seconds": 180.0,
+        "rir": 2.0
+      },
+      {
+        "load_basis": "external_total_kg",
+        "load_unit": "kg",
+        "load_value": 60.0,
+        "reps_max": 12,
+        "reps_min": 8,
+        "rest_seconds": 180.0,
+        "rir": 2.0
+      },
+      {
+        "load_basis": "external_total_kg",
+        "load_unit": "kg",
+        "load_value": 60.0,
+        "reps_max": 12,
+        "reps_min": 8,
+        "rest_seconds": 180.0,
+        "rir": 2.0
+      },
+      {
+        "load_basis": "external_total_kg",
+        "load_unit": "kg",
+        "load_value": 60.0,
+        "reps_max": 12,
+        "reps_min": 8,
+        "rest_seconds": 180.0,
+        "rir": 2.0
+      },
+      {
+        "load_basis": "external_total_kg",
+        "load_unit": "kg",
+        "load_value": 60.0,
+        "reps_max": 12,
+        "reps_min": 8,
+        "rest_seconds": 180.0,
+        "rir": 2.0
+      }
+    ],
+    "events": [
+      "update_set_target",
+      "apply_session_review_option"
+    ]
+  },
+  "standing_off": {
+    "name": "standing_off",
+    "inputs": {
+      "answers": [
+        {
+          "fatigue": 0,
+          "pain": "denied"
+        }
+      ],
+      "sets": [
+        12
+      ],
+      "plans": [
+        {
+          "reps_max": 12,
+          "reps_min": 8
+        }
+      ],
+      "patch": null,
+      "strategies": null
+    },
+    "state": {
+      "status": "conditional",
+      "action_scopes": [
+        "chest"
+      ],
+      "candidate_permitted": true,
+      "limitations": [],
+      "pending": []
+    },
+    "visible": [],
+    "today": {
+      "version": "pretraining-reading-5",
+      "headline": "杠铃平板卧推｜已有实绩，尚不能判断趋势",
+      "brief": "近 30 天，合计外重 60 kg，第 1 组 12 次，仅有一次实绩。",
+      "followup": "",
+      "history_notice": "",
+      "alert": "",
+      "state": "conditional",
+      "action": "杠铃平板卧推，热身正常且状态未变时，记录实际负荷、完成量和休息，留下可比起点。",
+      "reason": "相同条件下的可比记录还不够。",
+      "reassess": "下次同条件下核对同一组位。",
+      "body": "",
+      "current_plan": "杠铃平板卧推第 1 组，今天计划 负荷未记录 × 8–12 次。12 月 9 日记录 合计外重 60 kg × 12 次。",
+      "group_changes": "",
+      "instance_id": "dc9efdc2-cd10-56c6-a55e-2eac7136b5f4"
+    },
+    "panels": [
+      [
+        "杠铃平板卧推第 1 组",
+        {
+          "target": {
+            "reps_min": 8,
+            "reps_max": 12,
+            "duration_s": null,
+            "distance_m": null,
+            "rir": null,
+            "load_value": null,
+            "load_unit": null,
+            "load_basis": null
+          },
+          "load": "负荷未记录",
+          "relation": null,
+          "caption": "",
+          "previous": {
+            "id": "1ce26154-2ae9-537d-9719-884929a96600",
+            "revision": 1,
+            "date": "2026-12-09",
+            "occurred_at": "2026-12-09T02:48:11.106613+00:00",
+            "value": 12.0,
+            "unit": "次",
+            "load": "合计外重 60 kg",
+            "rir": 2.0
+          }
+        }
+      ]
+    ],
+    "accepted": [],
+    "after_plan": [
+      {
+        "reps_max": 12,
+        "reps_min": 8
+      }
+    ],
+    "events": []
+  },
+  "one_end_upper": {
+    "name": "one_end_upper",
+    "inputs": {
+      "answers": [
+        {
+          "fatigue": 0,
+          "pain": "denied"
+        }
+      ],
+      "sets": [
+        12
+      ],
+      "plans": [
+        {
+          "load_basis": "external_total_kg",
+          "load_unit": "kg",
+          "load_value": 60,
+          "reps_max": 12,
+          "rir": 2,
+          "rest_seconds": 180
+        }
+      ],
+      "patch": null,
+      "strategies": null
+    },
+    "state": {
+      "status": "conditional",
+      "action_scopes": [
+        "chest"
+      ],
+      "candidate_permitted": true,
+      "limitations": [],
+      "pending": []
+    },
+    "visible": [],
+    "today": {
+      "version": "pretraining-reading-5",
+      "headline": "杠铃平板卧推｜一次实绩只作起点",
+      "brief": "",
+      "followup": "",
+      "history_notice": "",
+      "alert": "",
+      "state": "conditional",
+      "action": "杠铃平板卧推第 1 组今天计划 合计外重 60 kg，上限 12 次，计划余力 2 次。上次 12 次恰到上限（12 月 9 日）。热身正常且状态未变时，按当前计划常规记录即可。",
+      "reason": "一次有效记录可核对今天的范围，只作起点，不能判断趋势。",
+      "reassess": "进阶只看本组已有条件，原计划仍保留。",
+      "body": "",
+      "current_plan": "",
+      "group_changes": "",
+      "instance_id": "dbd175ec-77c5-5383-9308-b1c5aa634ff5"
+    },
+    "panels": [
+      [
+        "杠铃平板卧推第 1 组",
+        {
+          "target": {
+            "reps_min": null,
+            "reps_max": 12,
+            "duration_s": null,
+            "distance_m": null,
+            "rir": 2.0,
+            "load_value": 60.0,
+            "load_unit": "kg",
+            "load_basis": "external_total_kg"
+          },
+          "load": "合计外重 60 kg",
+          "relation": "ceiling",
+          "caption": "上次达到今天计划上限。",
+          "previous": {
+            "id": "1f03a53c-7bff-5e46-afd0-5a1e8d0b334c",
+            "revision": 1,
+            "date": "2026-12-09",
+            "occurred_at": "2026-12-09T02:48:11.350378+00:00",
+            "value": 12.0,
+            "unit": "次",
+            "load": "合计外重 60 kg",
+            "rir": 2.0
+          }
+        }
+      ]
+    ],
+    "accepted": [],
+    "after_plan": [
+      {
+        "load_basis": "external_total_kg",
+        "load_unit": "kg",
+        "load_value": 60.0,
+        "reps_max": 12,
+        "rest_seconds": 180.0,
+        "rir": 2.0
+      }
+    ],
+    "events": []
+  },
+  "one_end_lower": {
+    "name": "one_end_lower",
+    "inputs": {
+      "answers": [
+        {
+          "fatigue": 0,
+          "pain": "denied"
+        }
+      ],
+      "sets": [
+        12
+      ],
+      "plans": [
+        {
+          "load_basis": "external_total_kg",
+          "load_unit": "kg",
+          "load_value": 60,
+          "reps_min": 8,
+          "rir": 2,
+          "rest_seconds": 180
+        }
+      ],
+      "patch": null,
+      "strategies": null
+    },
+    "state": {
+      "status": "conditional",
+      "action_scopes": [
+        "chest"
+      ],
+      "candidate_permitted": true,
+      "limitations": [],
+      "pending": []
+    },
+    "visible": [],
+    "today": {
+      "version": "pretraining-reading-5",
+      "headline": "杠铃平板卧推｜一次实绩只作起点",
+      "brief": "",
+      "followup": "",
+      "history_notice": "",
+      "alert": "",
+      "state": "conditional",
+      "action": "杠铃平板卧推第 1 组今天计划 合计外重 60 kg，下限 8 次，计划余力 2 次。上次 12 次在范围内（12 月 9 日）。热身正常且状态未变时，按当前计划常规记录即可。",
+      "reason": "一次有效记录可核对今天的范围，只作起点，不能判断趋势。",
+      "reassess": "同条件下再有记录时核对变化。",
+      "body": "",
+      "current_plan": "",
+      "group_changes": "",
+      "instance_id": "71a4500b-1e65-5380-90e0-7e59f68fa59f"
+    },
+    "panels": [
+      [
+        "杠铃平板卧推第 1 组",
+        {
+          "target": {
+            "reps_min": 8,
+            "reps_max": null,
+            "duration_s": null,
+            "distance_m": null,
+            "rir": 2.0,
+            "load_value": 60.0,
+            "load_unit": "kg",
+            "load_basis": "external_total_kg"
+          },
+          "load": "合计外重 60 kg",
+          "relation": "inside",
+          "caption": "上次在今天计划范围内。",
+          "previous": {
+            "id": "84856dd2-40f6-5d04-b209-ff81fee0fc74",
+            "revision": 1,
+            "date": "2026-12-09",
+            "occurred_at": "2026-12-09T02:48:11.592180+00:00",
+            "value": 12.0,
+            "unit": "次",
+            "load": "合计外重 60 kg",
+            "rir": 2.0
+          }
+        }
+      ]
+    ],
+    "accepted": [],
+    "after_plan": [
+      {
+        "load_basis": "external_total_kg",
+        "load_unit": "kg",
+        "load_value": 60.0,
+        "reps_min": 8,
+        "rest_seconds": 180.0,
+        "rir": 2.0
+      }
+    ],
+    "events": []
+  }
+}

@@ -1,0 +1,101 @@
+{
+  "input": {
+    "old_reps": [
+      12
+    ],
+    "new_loads": [
+      60
+    ]
+  },
+  "case": "plan",
+  "browser": "159.0.8154.6",
+  "errors": [],
+  "model_calls": 0,
+  "session": 2,
+  "target": "0c95796c-241e-57a9-982d-5d20bdcea546",
+  "source": "1743b077-03e1-5194-882a-d50cf3293fd2",
+  "initial": {
+    "sets": [
+      {
+        "set_uuid": "0c95796c-241e-57a9-982d-5d20bdcea546",
+        "revision": 1,
+        "planned": {
+          "load_basis": "external_total_kg",
+          "load_unit": "kg",
+          "load_value": 60.0,
+          "reps_max": 12,
+          "reps_min": 8,
+          "rir": 2.0
+        },
+        "completion_state": "draft",
+        "load_value": null,
+        "reps": null,
+        "rir": null
+      }
+    ],
+    "adoptions": [],
+    "updates": 0
+  },
+  "review_id": "22b00b2b7c63c7ee3ca8639a0bcf406a980abb74e904cb2bc76ef5dff1fddc8d",
+  "before": {
+    "sets": [
+      {
+        "set_uuid": "0c95796c-241e-57a9-982d-5d20bdcea546",
+        "revision": 2,
+        "planned": {
+          "load_basis": "external_total_kg",
+          "load_unit": "kg",
+          "load_value": 70.0,
+          "reps_max": 12,
+          "reps_min": 8,
+          "rir": 2.0
+        },
+        "completion_state": "draft",
+        "load_value": null,
+        "reps": null,
+        "rir": null
+      }
+    ],
+    "adoptions": [],
+    "updates": 1
+  },
+  "response": "error",
+  "after": {
+    "sets": [
+      {
+        "set_uuid": "0c95796c-241e-57a9-982d-5d20bdcea546",
+        "revision": 2,
+        "planned": {
+          "load_basis": "external_total_kg",
+          "load_unit": "kg",
+          "load_value": 70.0,
+          "reps_max": 12,
+          "reps_min": 8,
+          "rir": 2.0
+        },
+        "completion_state": "draft",
+        "load_value": null,
+        "reps": null,
+        "rir": null
+      }
+    ],
+    "adoptions": [],
+    "updates": 1
+  },
+  "message": "系统可选建议\n杠铃平板卧推\n本次计划已修改，未采纳原选项。请确认回顾已更新后再选择；输入已保留\n本次计划\n\n70 kg × 8–12 次 · RIR 2 × 1 组\n\n如实记录杠铃平板卧推第 1 组\n核对今日状态\n重新核对本场 返回继续记录",
+  "refusals": [
+    {
+      "action": "reject_session_review_option",
+      "recorded_at": "2026-12-14T03:17:16.673069+00:00",
+      "payload_json": "{\"base_revision\":1,\"candidate_id\":\"9cd03ed18fb2de5b89cb2819faf146acf60284d8257eb58565a9696789a1e863\",\"group_index\":0,\"instance_id\":\"55575724-e39c-5ebf-89d8-15650d07c148\",\"option_index\":0,\"review_id\":\"22b00b2b7c63c7ee3ca8639a0bcf406a980abb74e904cb2bc76ef5dff1fddc8d\",\"session_id\":2,\"set_id\":\"0c95796c-241e-57a9-982d-5d20bdcea546\"}",
+      "result_json": "{\"event_id\":\"e6657b62-c533-574f-b281-575d293d6123\",\"reason\":\"本次计划已修改，未采纳原选项。请确认回顾已更新后再选择\",\"status\":\"rejected\"}"
+    }
+  ],
+  "draft": [
+    "54",
+    "11",
+    "0"
+  ],
+  "refreshed": "先核对本场安排\n\n杠铃平板卧推，第 1 组改为合计外重 70 kg，换重的组另记。\n\n杠铃平板卧推\n看原组\n今天计划 · 第 1 组\n8–12 次\n合计外重 70 kg · 计划余力 2 次\n上次实绩 · 12/08\n12 次\n合计外重 60 kg · 自报 RIR 2\n\n自评无相关不适、不疲劳，热身如常再对照。\n\n核对本场安排\n如实记录杠铃平板卧推第 1 组\n杠铃平板卧推第 1 组 · 核对本组调整\n核对今日状态\n\n只用当前条件下的实绩继续比较，另记实际调整。\n\n查看最近实绩\n查看签发原文与判断依据\n逐组核对计划与原记录",
+  "passed": true
+}
