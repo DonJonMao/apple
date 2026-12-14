@@ -1,0 +1,613 @@
+"""Update pending observations using new actuals, preserving old signed facts."""
+from __future__ import annotations
+
+import json
+from copy import deepcopy
+
+from healthzip.analytics.report_observations import ambiguity
+from healthzip.science.contracts import canonical_hash, instant
+
+INDEX_VERSION = "report-observation-index-2"
+_PAGE_SIZE = 64
+
+
+def _context(selection=None, context_id=None):
+    selection = selection or {}
+    return {"context_id": context_id, "source_filter": sorted(set(selection.get("source_filter") or ())),
+            **{key: selection[key] for key in ("sleep_selection", "reference_selection") if selection.get(key)}}
+
+
+def _goal_domains(attribution):
+    return sorted({(item.get("domain"), item.get("goal_revision"))
+                   for item in (attribution or {}).get("declarations", ())
+                   if item.get("basis") == "declared_training_target"
+                   and item.get("domain") not in (None, "unspecified")}, key=str)
+
+
+def _observed_end(scope):
+    """Keep the evidence horizon separate from the later visibility cutoff."""
+    cutoff = scope.get("cutoff_time")
+    end = scope.get("observed_end") or scope.get("period_end") or cutoff
+    return min((value for value in (end, cutoff) if value), key=instant, default=None)
+
+
+def observation_entry_index(entry, reference=None, *, fallback_context=None, action_count=None):
+    """Small immutable eligibility metadata, never a second observation store."""
+    scope = entry.get("scope") or {}
+    context = scope.get("observation_context", fallback_context)
+    return {"target_id": entry.get("target_id"), "cutoff_time": scope.get("cutoff_time"),
+            "observed_end": _observed_end(scope),
+            "timezone": scope.get("timezone"), "outcomes": sorted(entry.get("outcomes") or ()),
+            "goal_domains": [list(item) for item in _goal_domains(entry.get("attribution"))],
+            "context_fingerprint": canonical_hash(context) if context is not None else None,
+            "action_count": len(entry.get("observation_actions") or ()) if action_count is None else action_count,
+            **({"details_ref": reference} if reference else {})}
+
+
+def report_observation_index(entries, references):
+    return {"version": INDEX_VERSION, "entries": [observation_entry_index(
+            entry, reference if isinstance(reference, dict) and "$frozen_object" in reference else None)
+            for entry, reference in zip(entries, references, strict=True) if entry.get("observation_actions")]}
+
+
+def visible_before_session(case, issued_at):
+    """An earlier reporting period does not imply an earlier signature."""
+    started = case.get("_session_started_at")
+    return "_session_started_at" not in case or bool(started and issued_at and instant(issued_at) < instant(started))
+
+
+def _compatible(index, case):
+    when = index.get("cutoff_time")
+    observed_end, current_end = index.get("observed_end") or when, _observed_end(case["scope"])
+    return bool(index.get("action_count") and index.get("target_id") == case["target_id"] and when
+                and instant(when) < instant(case["scope"]["cutoff_time"])
+                and observed_end and current_end and instant(observed_end) <= instant(current_end)
+                and (not index.get("available_at") or instant(index["available_at"]) <= instant(case["scope"]["cutoff_time"]))
+                and (case["scope"]["kind"] != "pretraining" or not index.get("report_created_at")
+                     or (instant(index["report_created_at"]) <= instant(case["scope"]["cutoff_time"])
+                         and visible_before_session(case, index["report_created_at"])))
+                and index.get("timezone") == case["scope"].get("timezone")
+                and index.get("outcomes") == sorted(case.get("outcomes") or ())
+                and index.get("goal_domains") == [list(item) for item in _goal_domains(case.get("attribution"))]
+                and index.get("context_fingerprint") == canonical_hash(case["scope"]["observation_context"]))
+
+
+def _candidate_rank(index):
+    # Equal business/cutoff identities keep the existing newest-row tie order.
+    # Publication time remains a separate pretraining visibility gate.
+    return instant(index.get("observed_end") or index["cutoff_time"]), instant(index["cutoff_time"])
+
+
+def _legacy_report_indexes(repo, identity, *, user_id="local"):
+    """Project only header eligibility fields, resolving old references in SQL.
+
+    JSON1 visits legacy bytes without sending their full trajectories, Markdown
+    or source text to Python. An old report is never rewritten to add an index.
+    """
+    rows = repo.rows("""WITH header AS (
+        SELECT COALESCE(reading.payload_json, content.payload_json, report.payload_json) AS payload,report.user_id
+        FROM joint_period_report AS report
+        LEFT JOIN report_content_object AS reading ON reading.user_id=report.user_id
+          AND reading.object_id=json_extract(report.payload_json,'$.reading_ref')
+        LEFT JOIN report_content_object AS content ON content.user_id=report.user_id
+          AND content.object_id=json_extract(report.payload_json,'$.content_ref')
+        WHERE report.user_id=? AND report.report_id=?
+    ), members AS (
+        SELECT header.payload AS header_payload,
+          CASE WHEN json_type(member.value,'$.target_id') IS NOT NULL
+               THEN member.value ELSE original.payload_json END AS entry,
+          COALESCE(json_extract(member.value,'$.details_ref'),
+            CASE WHEN json_extract(member.value,'$."$frozen_object"') IS NOT NULL THEN member.value END) AS reference
+        FROM header, json_each(header.payload,'$.muscle_judgments') AS member
+        LEFT JOIN report_content_object AS original ON original.user_id=header.user_id
+          AND original.object_id=json_extract(member.value,'$."$frozen_object"')
+    ) SELECT json_extract(entry,'$.target_id') AS target_id,
+        json_extract(entry,'$.scope') AS scope, json_extract(entry,'$.outcomes') AS outcomes,
+        json_extract(entry,'$.attribution') AS attribution,
+        json_array_length(entry,'$.observation_actions') AS action_count, reference,
+        COALESCE(json_extract(header_payload,'$.multi_period.window.source_filter'),
+                 json_extract(header_payload,'$.reading_view.window.source_filter')) AS source_filter,
+        json_extract(header_payload,'$.declaration.context_id') AS context_id
+      FROM members WHERE json_array_length(entry,'$.observation_actions')>0""", (user_id, identity))
+    for row in rows:
+        entry = {"target_id": row["target_id"], "scope": json.loads(row["scope"] or "{}"),
+                 "outcomes": json.loads(row["outcomes"] or "[]"),
+                 "attribution": json.loads(row["attribution"] or "{}")}
+        fallback = (_context({"source_filter": json.loads(row["source_filter"])}, row["context_id"])
+                    if row["source_filter"] is not None else None)
+        yield observation_entry_index(entry, json.loads(row["reference"]) if row["reference"] else None,
+                                      fallback_context=fallback, action_count=row["action_count"])
+
+
+def _report_candidates(repo, *, user_id="local"):
+    cursor = repo.conn.execute("SELECT report_id,created_at,json_extract(payload_json,'$.observation_index') AS observation_index "
+        "FROM joint_period_report WHERE user_id=? AND json_valid(payload_json) "
+        "AND json_extract(payload_json,'$.period') IN ('week','month') ORDER BY rowid DESC", (user_id,))
+    while batch := cursor.fetchmany(_PAGE_SIZE):
+        for row in batch:
+            index = json.loads(row["observation_index"]) if row["observation_index"] else None
+            entries = (index["entries"] if index and index.get("version") == INDEX_VERSION else
+                       _legacy_report_indexes(repo, row["report_id"], user_id=user_id))
+            for entry in entries:
+                # Evidence can predate publication. Only a retrospective report
+                # may use an observation that had not yet been signed at cutoff.
+                yield row["report_id"], {**entry, "report_created_at": row["created_at"]}
+
+
+def _session_candidates(repo, cases, *, user_id="local"):
+    """Read eligible pretraining headers without the historical global top 12."""
+    from healthzip.training.session_review import _ISSUE, _KIND
+
+    cutoff = max((case["scope"]["cutoff_time"] for case in cases), key=instant)
+    cursor = repo.conn.execute("""SELECT event.event_id,event.entity_id,event.recorded_at,member.key AS member_index,
+        json_extract(member.value,'$.target_id') AS target_id,
+        json_extract(member.value,'$.scope') AS scope,json_extract(member.value,'$.outcomes') AS outcomes,
+        json_extract(member.value,'$.attribution') AS attribution,
+        json_array_length(member.value,'$.observation_actions') AS action_count
+        FROM training_event AS event,json_each(event.result_json,'$.review.muscle_judgments') AS member
+        WHERE event.user_id=? AND event.entity_type=? AND event.action=? AND event.status='applied'
+          AND json_extract(event.result_json,'$.status')='ready'
+          AND julianday(event.recorded_at)<=julianday(?)+0.001/86400
+          AND json_extract(member.value,'$.target_id') IN (SELECT value FROM json_each(?))
+          AND json_array_length(member.value,'$.observation_actions')>0
+        ORDER BY event.rowid DESC""", (user_id, _KIND, _ISSUE, cutoff, json.dumps(sorted({c["target_id"] for c in cases}))))
+    while batch := cursor.fetchmany(_PAGE_SIZE):
+        for row in batch:
+            if instant(row["recorded_at"]) > instant(cutoff):
+                continue
+            entry = {"target_id": row["target_id"], "scope": json.loads(row["scope"] or "{}"),
+                     "outcomes": json.loads(row["outcomes"] or "[]"),
+                     "attribution": json.loads(row["attribution"] or "{}")}
+            yield row["event_id"], {**observation_entry_index(entry, action_count=row["action_count"]),
+                                     "session_uuid": row["entity_id"], "available_at": row["recorded_at"],
+                                     "member_index": row["member_index"]}
+
+
+def _read_selected(repo, kind, identity, index, *, user_id="local"):
+    from .report_objects import read_muscle_judgment
+
+    if kind == "pretraining":
+        from healthzip.training.session_review import read_judgment_member
+
+        return read_judgment_member(repo, identity, index["target_id"], user_id=user_id)
+    if index.get("details_ref"):
+        header = {"muscle_judgments": [{"target_id": index["target_id"], "details_ref": index["details_ref"]}]}
+    else:
+        from .report_catalog import _report_header
+
+        header = _report_header(repo, identity, user_id)
+    if user_id != "local":
+        from .report_objects import read_object
+
+        member = next((entry for entry in header.get("muscle_judgments", ())
+                       if entry.get("target_id") == index["target_id"]), None)
+        return read_object(repo, member["details_ref"], user_id=user_id) if member and member.get("details_ref") else member
+    return read_muscle_judgment(repo, header, index["target_id"])
+
+
+_IDENTITY = ("exercise_id", "set_position", "condition", "load", "load_unit", "load_basis", "mode", "unit")
+_EXECUTION = ("exercise_position", "prior_completed_work_sets", "rir", "rir_interval", "rir_qualifier",
+              "rest_seconds", "rest_recorded_method")
+_POINT_FIELDS = ("id", "revision", "date", "occurred_at", "available_at", "value", "session_id",
+                 "session_exercise_id", "comparison_eligible", "limitations", "phase", "local_time", *_IDENTITY, *_EXECUTION)
+
+
+def _point_ref(point):
+    return {k: point[k] for k in _POINT_FIELDS if k in point}
+
+
+def _same_fields(left, right, fields):
+    return all(left.get(k) == right.get(k) for k in fields)
+
+
+def _matches_signed(point, current, *, recheck=False):
+    """A pre-4.22 signature did not carry rest method or reserve qualifier."""
+    if instant(point["occurred_at"]) != instant(current["occurred_at"]):
+        return False
+    fields = (*_IDENTITY, *_EXECUTION, "session_id", "session_exercise_id")
+    if point["revision"] == current["revision"]:
+        fields = (*fields, "value")
+        # Only the same original revision can supply a newly frozen field.
+        fields = tuple(k for k in fields if k in point or k not in {"rest_recorded_method", "rir_qualifier"})
+    elif not recheck:
+        return False
+    return _same_fields(point, current, fields)
+
+
+def _record_status(point, ambiguous):
+    if (not point or point.get("value") is None or point.get("revision") is None
+            or point["id"] in ambiguous):
+        return "ineligible"
+    if point.get("comparison_eligible"):
+        return "eligible"
+    # The training contract is stricter than a description of two recorded
+    # numbers. A missing reference protocol never becomes a qualified retest.
+    if set(point.get("limitations", ())) == {"review_training_protocol_incompatible"}:
+        return "descriptive"
+    return "ineligible"
+
+
+def _adjacent(before, after):
+    # A disputed/moved/aborted actual can be absent from a selected series.
+    # Its original position in the complete weekly inventory still breaks it.
+    return ("previous_actual_ref" not in after or
+            (after.get("previous_actual_ref") == before["id"] and not after.get("previous_uncertain")))
+
+
+def _recent(points, ambiguous):
+    """Keep the latest uninterrupted execution separately from the old question."""
+    end = points[-1]
+    if _record_status(end, ambiguous) != "eligible":
+        return []
+    run = [end]
+    for p in reversed(points[:-1]):
+        if (not _adjacent(p, run[-1]) or _record_status(p, ambiguous) != "eligible"
+                or not _same_fields(end, p, (*_IDENTITY, *_EXECUTION))):
+            break
+        run.append(p)
+    return [_point_ref(p) for p in reversed(run)]
+
+
+def _execution_changes(anchor, later):
+    return [field for field in _EXECUTION if any(anchor.get(field) != point.get(field) for point in later)]
+
+
+def _prior_higher_record(earlier, current, latest):
+    """Retain a still-valid original as context, never a recovery threshold."""
+    live = {(point["id"], point["revision"]): point for point in current}
+    ambiguous = ambiguity(current)
+    fields = (*_IDENTITY, *_EXECUTION)
+    candidates = [point for point in earlier if (point["id"], point["revision"]) in live
+                  and point.get("comparison_eligible") and point.get("value") is not None
+                  and live[point["id"], point["revision"]].get("comparison_eligible")
+                  and _same_fields(point, live[point["id"], point["revision"]], (*fields, "value", "session_id", "session_exercise_id"))
+                  and point["id"] not in ambiguous and latest["id"] not in ambiguous
+                  and point["value"] > latest["value"] and point["session_id"] != latest["session_id"]
+                  and instant(point["occurred_at"]) < instant(latest["occurred_at"])
+                  and all(point.get(field) == latest.get(field) for field in fields)]
+    if not candidates:
+        return None
+    point = max(candidates, key=lambda item: (item["value"], instant(item["occurred_at"]), item["id"]))
+    return {key: point.get(key) for key in ("id", "revision", "date", "occurred_at", "value", "unit", "session_id",
+                                          *fields)}
+
+
+def bind_observation_followups(repo, cases, *, selection=None, context_id=None, user_id="local"):
+    from healthzip.analytics.report_observations import bind_action_plan
+
+    if not cases:
+        return
+    for case in cases:
+        case["scope"]["observation_context"] = _context(selection, context_id)
+    prior = {}
+    by_target = {}
+    for number, case in enumerate(cases):
+        by_target.setdefault(case["target_id"], []).append((number, case))
+
+    def consider(kind, candidates):
+        for identity, index in candidates:
+            for number, case in by_target.get(index.get("target_id"), ()):
+                # A refresh, state edit or plan change is another reading of
+                # this session. It cannot itself supply a training baseline.
+                if kind == "pretraining" and index.get("session_uuid") == case.get("_session_uuid"):
+                    continue
+                # Selecting an older report month later must not displace an
+                # observation with a more recent business/evidence horizon.
+                # For the same horizon, later-visible revisions remain useful.
+                if _compatible(index, case) and (number not in prior or _candidate_rank(index) > _candidate_rank(prior[number][2])):
+                    prior[number] = kind, identity, index
+
+    consider("report", _report_candidates(repo, user_id=user_id))
+    if any(case["scope"]["kind"] == "pretraining" for case in cases):
+        consider("pretraining", _session_candidates(repo, cases, user_id=user_id))
+    for number, case in enumerate(cases):
+        if number not in prior:
+            continue
+        kind, identity, index = prior[number]
+        previous = _read_selected(repo, kind, identity, index, user_id=user_id)
+        if previous is None:
+            continue
+        current = {a["condition_key"]: a for a in case.get("observation_actions", ())}
+        facts = {f["condition_key"]: f for f in case.get("descriptive_facts", ())}
+        old = {f["condition_key"]: f for f in previous.get("descriptive_facts", ())}
+        known = {p["id"]: p for f in old.values() for p in f["points"]}
+        for original in previous["observation_actions"]:
+            key = original["condition_key"]
+            action = deepcopy(current.get(key) or original)
+            for field in ("followup", "baseline_revision_change", "followup_condition_changes",
+                          "latest_actual", "new_actuals", "baseline_issue", "prior_observation", "restart", "interrupted",
+                          "historical_additions"):
+                action.pop(field, None)
+            bind_action_plan(action, case.get("plan") or [])
+            action["prior_observation"] = {"source_id": identity, "cutoff_time": index["cutoff_time"],
+                "kind": previous["scope"]["kind"], "id": original["id"], "baseline": original["baseline"]}
+            if case["scope"]["kind"] == "pretraining":
+                action["prior_observation"]["issued_at"] = index.get("report_created_at") or index.get("available_at")
+            if original.get("restart"):
+                # A new, signed starting point has a separate question. Never
+                # compare against the retired group or describe it as recovery.
+                action["prior_observation"].update(retired_baseline=original["baseline"], baseline=original["restart"])
+            _update_action(action, old.get(key), facts.get(key), known, case, index)
+            if action["status"] == "observed_under_changed_conditions":
+                # The active question is still about the original execution.
+                # Plan order must be checked against that original, too.
+                bind_action_plan(action, case.get("plan") or [])
+            latest = action.get("latest_actual")
+            if (action["status"] in {"baseline_ineligible", "baseline_not_in_current_evidence"}
+                    and latest and latest.get("comparison_eligible") and latest.get("value") is not None
+                    and latest["id"] not in ambiguity(facts[key]["points"])):
+                action["restart"] = latest
+            current[key] = action
+        case["observation_actions"] = list(current.values())
+
+
+def _update_action(action, previous, fact, known, case, index):
+    """Compare original identities, separately retaining corrections and later work."""
+    prior = action["prior_observation"]
+    baseline = prior["baseline"]
+    earlier = (previous or {}).get("points", ())
+    points = sorted((fact or {}).get("points", ()), key=lambda p: instant(p["occurred_at"]))
+    old = next((p for p in earlier if p["id"] == baseline["id"] and p["revision"] == baseline["revision"]), None)
+    anchor = next((p for p in points if p["id"] == baseline["id"]), None)
+    if anchor and anchor["revision"] != baseline["revision"]:
+        action["baseline_revision_change"] = {"previous": baseline, "current": _point_ref(anchor)}
+    origin = (old or baseline).get("occurred_at")
+    prior["timezone"] = case["scope"].get("timezone")
+    # Check chronology before selecting a load, equipment or protocol. A
+    # second side or a different set position is an independent task.
+    side = (action.get("comparison_condition") or {}).get("side")
+    # Older facts bind the set position in the signed condition key and
+    # action only. A different key must supply its own explicit position.
+    def same_position(other):
+        position = other.get("set_position")
+        if position is None and other["condition_key"] == action["condition_key"]:
+            position = action["set_position"]
+        return position is not None and position == action["set_position"]
+
+    peers = sorted((p for other in case.get("descriptive_facts", ())
+                    if other["exercise_id"] == action["exercise_id"] and same_position(other)
+                    for p in other["points"] if (p.get("condition") or {}).get("side") == side),
+                   key=lambda p: instant(p["occurred_at"]))
+    later = [p for p in peers if origin and instant(p["occurred_at"]) > instant(origin)]
+    new = [p for p in later if p["id"] not in known]
+    # Keep the cutoff and the actual signature separate. A refreshed closed
+    # month still folds late entries into that month's history, but a later
+    # period must not count a workout before publication as a retest.
+    scope = case["scope"]
+    issued = instant(prior["issued_at"]) if prior.get("issued_at") else None
+    if (scope["kind"] != "pretraining" and index.get("observed_end")
+            and instant(index["observed_end"]) < instant(_observed_end(scope))):
+        issued = instant(prior["cutoff_time"])
+        publication = index.get("report_created_at")
+        if publication and issued < instant(publication) <= instant(scope["cutoff_time"]):
+            issued = instant(publication)
+            prior["issued_at"] = publication
+    if issued:
+        # A newly visible old workout belongs in history, never among retests.
+        # In a pretraining → next-session chain the first work set may begin
+        # after its own session was opened, so use its actual occurrence.
+        starts = case.get("_training_starts", {}) if index.get("report_created_at") else {}
+        additions = [p for p in new if instant(p["occurred_at"]) <= issued or
+                     ((start := starts.get(str(p["session_id"]))) and instant(start) <= issued)]
+        if not new and scope["kind"] == "week":
+            # An older, newly visible set cannot replace the signed anchor.
+            additions = [p for p in points if p["id"] not in known and p.get("available_at")
+                         and instant(p["available_at"]) > instant(prior["cutoff_time"])
+                         and instant(p["occurred_at"]) <= issued]
+        if additions:
+            action["historical_additions"] = [_point_ref(p) for p in additions]
+            new = [p for p in new if p not in additions]
+    ambiguous = ambiguity(peers)
+    if new:
+        action["new_actuals"] = [_point_ref(p) for p in new]
+        if ambiguous.get(new[-1]["id"]) != "ambiguous_time":
+            action["latest_actual"] = action["new_actuals"][-1]
+    # Only points already in the same target and condition can be anchors.
+    # A moved/deleted group must not silently fall back to a nearby original.
+    if not anchor or not old:
+        unscheduled = case["scope"]["kind"] == "pretraining" and action["plan_status"] == "not_scheduled"
+        action["status"] = "awaiting_observation" if unscheduled else "baseline_not_in_current_evidence"
+        action["baseline"] = baseline
+        if not unscheduled:
+            action["baseline_issue"] = "moved_out" if any(
+                row["set_uuid"] == baseline["id"] and row["change_kind"] == "moved_out"
+                for row in case.get("target_attribution_changes", ())
+            ) else "not_visible_under_original_conditions"
+        return
+    eligibility = _record_status(anchor, ambiguous)
+    if (eligibility == "ineligible" or not _matches_signed(old, anchor, recheck=True)
+            or (baseline["revision"] == anchor["revision"] and baseline["value"] != anchor["value"])):
+        action.update(status="baseline_ineligible", baseline=baseline)
+        return
+    # Already published groups constrain a comparison even if only the final
+    # actual is newly visible. Never join around an omitted or withdrawn group.
+    path = [anchor, *later]
+    missing = {p["id"] for p in earlier if instant(p["occurred_at"]) > instant(origin)} - {p["id"] for p in later}
+    interrupted = bool(missing) or any(not _adjacent(a, b) for a, b in zip(path, later))
+    # A correction can replace the measurement only after eligibility checks.
+    action["baseline"] = action.get("baseline_revision_change", {}).get("current", baseline)
+    if not new:
+        action["status"] = "awaiting_observation"
+        # The preceding report may already contain a newer set that did
+        # not replace its baseline. Show it as a receipt, not a new retest.
+        if (scope["kind"] == "pretraining" and later and not action.get("historical_additions")
+                and not action.get("baseline_revision_change") and eligibility == "eligible"):
+            latest = later[-1]
+            if not interrupted and all(
+                    _same_fields(anchor, p, _IDENTITY) and _record_status(p, ambiguous) == "eligible"
+                    and p["id"] in known and _record_status(known[p["id"]], {}) == "eligible"
+                    and _matches_signed(known[p["id"]], p) for p in later):
+                fields = _execution_changes(anchor, later)
+                if fields:
+                    prior["separate_actual"] = _point_ref(latest)
+                    prior["execution_differences"] = fields
+                    prior["from_ref"] = _point_ref(anchor)
+                    prior["history"] = [_point_ref(p) for p in later]
+                    prior["recent"] = _recent(path, ambiguous)
+        if (scope["kind"] in {"week", "pretraining"} and eligibility == "eligible" and not later
+                and not action.get("baseline_revision_change") and not prior.get("retired_baseline")):
+            if before := _previous_record(anchor, peers, ambiguous, earlier):
+                prior["preceding_record"] = before
+        return
+    # Never erase an interrupted sequence by filtering out a backfill.
+    if action.get("historical_additions") or interrupted:
+        action["status"] = "incompatible_conditions"
+        action["interrupted"] = True
+        if _record_status(new[-1], ambiguous) == "eligible":
+            action["restart"] = _point_ref(new[-1])
+        return
+    intervening = [p for p in later if not _same_fields(anchor, p, _IDENTITY)]
+    if intervening:
+        action["status"] = "incompatible_conditions"
+        last = later[-1]
+        if not _same_fields(anchor, last, _IDENTITY):
+            return
+        action["interrupted"] = True
+        # An already signed separate condition can retain the references
+        # for the original question. It never establishes an adjacent pair.
+        trace = (*_IDENTITY, *_EXECUTION, "session_id", "session_exercise_id", "occurred_at", "revision", "value")
+        if (last["id"] in known or any(p["id"] not in known or not _same_fields(known[p["id"]], p, trace)
+                or _record_status(p, ambiguous) == "ineligible" or _record_status(known[p["id"]], ambiguous) == "ineligible"
+                for p in intervening)):
+            if _record_status(last, ambiguous) == "eligible":
+                action["restart"] = _point_ref(last)
+            return
+    statuses = [_record_status(p, ambiguous) for p in later]
+    if "ineligible" in statuses or any(not _same_fields(anchor, point, _IDENTITY) for point in new):
+        action["status"] = "new_record_ineligible"
+        if statuses[-1] == "eligible":
+            action["restart"] = _point_ref(later[-1])
+        return
+    last = later[-1]
+    changes = _execution_changes(anchor, later)
+    result = {"record_ids": [p["id"] for p in new], "from_date": anchor["date"], "to_date": last["date"],
+              "before": anchor["value"], "after": last["value"], "first_new_ref": new[0]["id"],
+              "points": action.pop("new_actuals"), "from_ref": _point_ref(anchor),
+              "history": [_point_ref(p) for p in later], "recent": _recent(path, ambiguous),
+              "late_arrivals": [p["id"] for p in new if instant(p["occurred_at"]) < instant(index["observed_end"])]}
+    action["followup"] = result
+    if intervening:
+        result["intervening_actuals"] = [_point_ref(p) for p in intervening]
+        action.update(status="descriptive_difference", baseline=_point_ref(last))
+        return
+    if changes:
+        action.update(status="observed_under_changed_conditions", followup_condition_changes=changes)
+        return
+    action["baseline"] = _point_ref(last)
+    if eligibility == "descriptive" or "descriptive" in statuses:
+        action["status"] = "descriptive_difference"
+        return
+    delta = last["value"] - anchor["value"]
+    action["status"] = "observed_rise" if delta > 0 else "observed_fall" if delta < 0 else "observed_level"
+    if action["status"] == "observed_level":
+        higher = _prior_higher_record(earlier, _recent(peers, ambiguous), last)
+        if higher:
+            result["prior_higher_record"] = higher
+    if before := _previous_record(anchor, peers, ambiguous, earlier):
+        result["preceding_record"] = before
+
+
+def _previous_record(anchor, peers, ambiguous, earlier):
+    """A reversal needs the unchanged, eligible group immediately before the anchor."""
+    prior_points = [p for p in peers if instant(p["occurred_at"]) < instant(anchor["occurred_at"])]
+    if prior_points:
+        before = prior_points[-1]
+        if (_record_status(before, ambiguous) == "eligible" and _adjacent(before, anchor)
+                and _same_fields(anchor, before, (*_IDENTITY, *_EXECUTION))
+                and any(p["id"] == before["id"] and p.get("comparison_eligible")
+                        and _matches_signed(p, before) for p in earlier)):
+            return _point_ref(before)
+    return None
+
+
+def execution_change(action):
+    """A missing measurement cannot establish a different execution."""
+    changes = action["followup_condition_changes"]
+    followup = action["followup"]
+    labels = {"exercise_position": "动作顺序", "prior_completed_work_sets": "前序工作组数",
+              "rest_seconds": "休息", "rest_recorded_method": "休息记录方式",
+              "rir": "自报余力", "rir_interval": "自报余力", "rir_qualifier": "自报余力"}
+    origin = followup.get("from_ref") or (action.get("prior_observation") or {}).get("baseline") or {}
+    points = [origin, *(followup.get("history") or followup["points"])]
+    fields = [field for field in labels if field in changes
+              and not (field == "rest_recorded_method" and "rest_seconds" in changes)]
+    missing = any(p.get(field) is None for field in fields for p in points)
+    return "和".join(dict.fromkeys(labels[field] for field in fields)), "待确认" if missing else "已变"
+
+
+def followup_reading(action):
+    """One signed-evidence interpretation for the report and next-session views."""
+    prior = action.get("prior_observation")
+    if not prior:
+        return ""
+    old = prior["baseline"]
+    unit = {"repetitions": "次", "s": "秒", "m": "米"}.get(old.get("unit"), old.get("unit") or "")
+    exercise = action.get("display_exercise") or action["exercise"]
+    prefix = f"{exercise}第 {action['set_position']} 个工作组，"
+    if prior.get("retired_baseline"):
+        prefix += "旧记录不参与这次比较，另从新起点核对。"
+    current = (action.get("baseline_revision_change") or {}).get("current")
+    if current:
+        earlier = f" {old['value']:g} {unit}的" if old.get("value") is not None else ""
+        prefix += f"上次{earlier}记录已订正"
+        prefix += f"为 {current['value']:g} {unit}。" if current.get("value") != old["value"] and current.get("value") is not None else "。"
+    status = action["status"]
+    if status in {"baseline_ineligible", "baseline_not_in_current_evidence", "new_record_ineligible"}:
+        if status == "baseline_not_in_current_evidence":
+            reason = "上次原组已移出本部位" if action.get("baseline_issue") == "moved_out" else "本版找不到同条件下的上次原组"
+        elif status == "baseline_ineligible":
+            reason = ("上次有不适或动作质量限制" if "pain_or_quality_restriction" in (current or old).get("limitations", ())
+                      else "上次原组的比较条件不再成立")
+        else:
+            reason = "原组之后有资格受限或顺序不明的组"
+        text = prefix + reason + "，不能直接比较。"
+        actual = action.get("latest_actual")
+        if actual and actual.get("value") is not None:
+            text += f"这次 {actual['date']} 记录为 {actual['value']:g} {unit}。"
+        if action.get("restart"):
+            return text + "这条实绩另作观察起点，旧问题仍不能判定。"
+        return text + "下次先核对原组与执行条件。"
+    followup = action.get("followup")
+    if not followup:
+        if action.get("historical_additions"):
+            return prefix + "签发前的补录仅作历史。另核对实际先后和条件，不作跟进判断。"
+        if action.get("interrupted"):
+            return prefix + "中途更换过条件，不跨段判升降。回到原条件后另行观察。"
+        if action.get("stopped_refs"):
+            return prefix + "有中止尝试，没有新完成组，暂不更新原判断。"
+        return prefix + ("新条件另记，原条件仍待观察。" if status == "incompatible_conditions" else
+                         "还没有新记录，仍待观察。")
+    points = followup.get("history") or followup["points"]
+    values = [followup["before"], *(p["value"] for p in points)]
+    if followup["late_arrivals"]:
+        if set(followup["record_ids"]) == set(followup["late_arrivals"]):
+            return prefix + "旧训练补录只更新历史，不是签发后的新训练。"
+        prefix += "含事后补录，按实际训练时间核对。"
+    if followup.get("intervening_actuals"):
+        return (prefix + f"上次同条件 {followup['from_date']} 记录 {values[0]:g} {unit}，"
+                f"这次 {followup['to_date']} 记录 {values[-1]:g} {unit}。中途更换过条件，不跨段判升降。")
+    text = prefix + f"{followup['from_date']} 至 {followup['to_date']}，" + "→".join(f"{v:g}" for v in values) + f" {unit}。"
+    if status == "observed_under_changed_conditions":
+        if followup.get("history"):
+            from .observation_execution import execution_note, next_check
+
+            if {"exercise_position", "prior_completed_work_sets"}.intersection(action["followup_condition_changes"]):
+                text = (prefix + f"原组 {followup['from_date']} 记录 {values[0]:g} {unit}，"
+                        f"末次 {followup['to_date']} 记录 {values[-1]:g} {unit}。")
+            return text + execution_note(action, detail=True) + "。" + next_check(action) + "。"
+        cause, state = execution_change(action)
+        return text + f"{cause}{state}，不直接更新原条件走势。下次记录{cause}，再看表现能否重现，单次变化不能确认原因。"
+    if status == "descriptive_difference":
+        return text + "可核对记录值。严格复测还需核对执行和休息约定。"
+    delta = values[-1] - values[-2]
+    if len(values) > 2:
+        return text + ("末次减少" if delta < 0 else "末次增加" if delta > 0 else "最近两次相同") + "，继续分场观察。"
+    if higher := followup.get("prior_higher_record"):
+        return text + f"未再减少，仍低于 {higher['date']} 原组的实际 {higher['value']:g} {unit}，这个高点不是恢复门槛或计划目标。"
+    if delta == 0:
+        return text + "这次记录未变，继续看下一场能否保持。"
+    prior_value = (followup.get("preceding_record") or {}).get("value")
+    if not prior.get("retired_baseline") and prior_value is not None and prior_value > values[0]:
+        return text + ("这次回升削弱了继续下降的判断，一次变化还不能确认恢复。" if delta > 0
+                       else "又一次减少，先核对实际休息、动作执行和练前状态。")
+    return text + ("这次增加" if delta > 0 else "这次减少") + "，下次在相同条件下看是否重现。"

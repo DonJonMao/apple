@@ -1,0 +1,103 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>replay.md</title><style>
+    *{box-sizing:border-box}body{font:16px/1.72 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;background:#edf4f7;color:#112b3f;max-width:1020px;margin:auto;padding:0 3% 60px;overflow-wrap:anywhere}
+    nav{position:sticky;top:0;display:flex;flex-wrap:wrap;gap:16px;background:#edf4f7f5;backdrop-filter:blur(15px);padding:14px 0}a{color:#085f62;font-weight:600}
+    h1{font-size:clamp(22px,4vw,33px);line-height:1.3}pre,section{font:inherit;white-space:pre-wrap;background:white;border:1px solid #d3e1ed;border-radius:20px;padding:clamp(14px,3vw,32px);overflow-wrap:anywhere}
+    section{white-space:normal;margin-bottom:12px}h2{font-size:19px}input{width:100%;padding:12px;border-radius:12px;font:inherit;border:1px solid #459896}li{padding:8px 0}small{color:#416074}details{padding:8px}summary{cursor:pointer;font-weight:bold}
+    </style><nav><a href="../index.html">← 修前修后对照</a><a href="../library.html">原文库</a></nav><h1>replay.md</h1><p><a href="../replay.md" download>下载原文件</a>　<small>replay.md</small></p><pre># 在隔离环境复验 HealthZIP 4.23
+
+先用浏览器打开同目录的 [index.html](index.html)。静态页只读，原文库保留原始 Markdown 及下载链接。交互回放取自真实签发的图表对象，其余是 Chromium 实际操作截图。要核对签名、原组和文件内容，可在解压目录使用 Python 3.11 标准库执行以下命令。
+
+```bash
+python -B scripts/audit_delivery.py
+python -B scripts/assert_reading.py after
+python -B scripts/assert_reading.py before  # 正确行为在旧版的预期失败，返回 1
+sha256sum -c manifest.sha256
+```
+
+## 准备独立树
+
+要求本地 Git 已有指定历史，使用已安装项目依赖、pytest、ruff、Node 和 Playwright 的解释器。以下以 Bash 为例，先将当前目录切换到交付证据根。ROOT、BASE、D、R 均用绝对路径。P 需指向本地 Git 仓库。CHROME 指向可用 Chromium。快照基于 6560095c30386640405d8bb02d04144921d7c0a1，未带入原机的删除、PDF 或忽略文件。未运行 git pull、提交、推送、部署。整个流程不需要真实模型。目录中不得放真实用户数据库、许可包索引和凭证。
+
+```bash
+set -euo pipefail
+export D=&quot;$PWD&quot; P=/path/to/apple CHROME=/path/to/chromium
+export R=&quot;$(mktemp -d)&quot; BASE=&quot;&quot; ROOT=&quot;&quot;
+export BASE=&quot;$R/base&quot; ROOT=&quot;$R/candidate06&quot;
+export HOME=&quot;$R/home&quot; TMPDIR=&quot;$R/tmp&quot; PYTHONDONTWRITEBYTECODE=1
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 NO_PROXY=127.0.0.1,localhost no_proxy=127.0.0.1,localhost
+mkdir -p &quot;$HOME&quot; &quot;$TMPDIR&quot; &quot;$R/logs&quot;
+for key in $(compgen -A variable HEALTHZIP_ || true); do unset &quot;$key&quot;; done
+unset OPENAI_API_KEY ANTHROPIC_API_KEY
+for f in &quot;$BASE&quot; &quot;$ROOT&quot;; do
+  git clone --quiet --local --no-checkout &quot;$P&quot; &quot;$f&quot;
+  git -C &quot;$f&quot; checkout --detach 6560095c30386640405d8bb02d04144921d7c0a1
+done
+git -C &quot;$ROOT&quot; apply --check --whitespace=error &quot;$D/source/HealthZIP_4.23.patch&quot;
+git -C &quot;$ROOT&quot; apply --whitespace=error &quot;$D/source/HealthZIP_4.23.patch&quot;
+export OLD=&quot;$BASE/artifacts/decision_422&quot;
+export PYTHONPATH=&quot;$ROOT/src:$ROOT:$ROOT/tools:$ROOT/tests/training&quot;
+cp -r &quot;$D/scripts/HZ421&quot; &quot;$R/HZ421&quot;
+```
+
+实测为临时隔离树，复制当时所有受测产品、测试与工具文件及所需夹具，候选带独立 Git 元数据。完整树可用上面的命令重放。临时磁盘需供分片工作目录、规模副本和截图使用。若浏览器使用指定动态库，先配置运行机器自己的库搜索路径。
+
+## 先复现修前
+
+原附件解包后先在其根运行 SHA256SUMS 校验，进入 evidence 解包目录后另核对其 SHA256SUMS。旧 verify_review.py 用于确认旧证据，结果见 checks/old.json。包内新驱动由原 QA422 中 probe、live 与 inspect_cases 等改编。基线和候选都使用 scripts/assert_reading.py 的相同验收条件。原始时间、受控返回与真实写入分别留在各自的回执。
+
+```bash
+(
+  cd &quot;$BASE&quot;
+  export ROOT=&quot;$BASE&quot; PYTHONPATH=&quot;$BASE/src:$BASE:$BASE/tools:$BASE/tests/training&quot;
+  bash &quot;$D/scripts/reports.sh&quot; &quot;$R/baseline&quot;
+  python &quot;$D/scripts/assert_reading.py&quot; &quot;$R/baseline&quot; || test &quot;$?&quot; = 1
+  python &quot;$D/scripts/journey.py&quot; &quot;$R/before&quot; A B weight
+  python &quot;$D/scripts/visual.py&quot; &quot;$R/oldvisual&quot;
+  mkdir &quot;$R/follow06&quot;
+  ARCHIVE_FOLLOWUP=&quot;$R/follow06/next.sqlite3&quot; python &quot;$D/scripts/journey.py&quot; &quot;$R/follow06/old&quot; A
+  python &quot;$D/scripts/sealed_views.py&quot; &quot;$R/follow06&quot;
+)
+```
+
+基线中 6:45 在弹层显示 405 分钟。修前图没有新版中止入口和选日返回，驱动按实际存在的控件记录，另由独立判据识别失败。受影响与明确无关的动作选择仅新版提供。旧路径的问卷失败证据来自 train/before。
+
+## 复跑最终候选
+
+使用新的输出目录，不往交付原件写。scripts/old.sh 需要本地已有六个历史提交。用 D 的临时副本装它生成的基线签发，下面的命令通过复制脚本和签发材料分离运行目录。完整候选执行命令与返回状态保存在 checks/logs 及 checks/full。
+
+```bash
+cd &quot;$ROOT&quot;
+mkdir -p &quot;$R/verification&quot;
+cp -r &quot;$D/scripts&quot; &quot;$R/verification/&quot;
+(
+  export D=&quot;$R/verification&quot;
+  bash &quot;$D/scripts/old.sh&quot;
+)
+python &quot;$D/scripts/followup.py&quot; &quot;$R/follow06&quot;
+python &quot;$D/scripts/remove_sleep.py&quot; &quot;$R/removed06&quot;
+bash &quot;$R/verification/scripts/regression.sh&quot;
+```
+
+regression.sh 启动全量 20 分片，运行两条工作台、5 个同库流程入口、历史兼容、53 项跟进、受控失败与成功、布局和专项。完整命令见脚本。全量可单独执行 `(unset PYTHONPATH &amp;&amp; python tools/monthly_pytest_shards.py --root &quot;$ROOT&quot; --workers 20 --output &quot;$R/full-retry&quot;)`。检查实际收集、启动、结束与重复，不合并专项数字。旧 inspect_cases.py 会捕获异常继续运行，所以还要核对全部 13 份原文、8 份下载和回执内 errors。真实复跑中个别驱动失败另开新输出目录重新跑，保留原日志。
+
+训练、动作与状态写入见 [train/README.md](train/README.md)、[中止跟进](train/attempts/README.md) 和 [跨年输入](train/extra-history/README.md)。报告正文下沿、读图和焦点见 [layout/README.md](layout/README.md)。导入、模拟业务日期、实际 SVG 和自由记录见 [nav/README.md](nav/README.md)。每个入口使用隔离临时库。训练许可及受控回答只在夹具作用域中提供。问卷业务时钟和 SQLite 修订可用时间须一起固定，避免把测试回答写到截止之后。
+
+## 四组规模
+
+先结束全量和其他高并发回放。普通库和多目标库均从合成夹具创建。绝不将 source 参数指向已有个人工作区。与本次相同，可先在基线创建合成源库，再在候选运行以下规模脚本。
+
+```bash
+mkdir &quot;$R/scale&quot; &quot;$R/source&quot;
+cp &quot;$D&quot;/scale/{*.py,run.sh} &quot;$R/scale/&quot;
+(
+  cd &quot;$BASE&quot;
+  export PYTHONPATH=&quot;$BASE/src:$BASE:$BASE/tools:$BASE/tests/training&quot;
+  python tools/repair_personal_fixture.py --output &quot;$R/source/personal.sqlite3&quot;
+  python tools/monthly_report_v3_scale.py --source &quot;$R/source/personal.sqlite3&quot; --output &quot;$R/source/targets.sqlite3&quot;
+)
+cd &quot;$ROOT&quot;
+PYTHON=&quot;$(command -v python)&quot; bash &quot;$R/scale/run.sh&quot; &quot;$R/source&quot;
+```
+
+每库 31 份新签发，真实历史入口交替重开两份不同 ID，首次单列，其余 30 次升序第 29 个值为热 p95。计时到页面空闲且对应签发身份可见，下载在计时外，逐次检查内容和账本。系统缓存未清空。生成时间只记录。低层回执中的绝对路径均为当时临时目录，不是离线浏览依赖。上一次失败与调优预试另存 checks/interim。勿将重试累加为新样本。
+</pre></html>

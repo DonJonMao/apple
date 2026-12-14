@@ -1,0 +1,1669 @@
+[
+  {
+    "id": "01",
+    "priority": "P0",
+    "title": "右肩不适后，谁还能进阶",
+    "scene": "不适报告、动作适用范围与进阶写入",
+    "expected": "新不适不能被早先否认覆盖。受影响动作不能进阶，正常对照仍可采纳。",
+    "before": "先否认再填右肩疼痛，旧回顾仍说无相关不适。持受控许可手动确认后，计划从 60 kg × 8–12 改成 65 kg × 8。",
+    "after": "新版保留部位、原话和动作实例。未关联、暂不确定及明确受影响时均保留 60 kg × 8–12，成功采纳为 0，实绩三项均空。",
+    "reason": "旧部位匹配跳过后报，沿用了旧否认。问卷增加可选关联，回顾与候选共用适用性，事务内复算当前状态与许可。",
+    "control": "明确本项无关、其他条件成立时，仍能明确采纳 65 kg × 8 一次。7 种过期按钮均拒写，双连接竞争、双击与重放未重复写入。",
+    "limit": "不根据文字判断病情。旧记录没有关联时需澄清。",
+    "files": [
+      "src/healthzip/ui/training_workbench.py",
+      "src/healthzip/state_log.py",
+      "src/healthzip/training/state_scope.py",
+      "src/healthzip/training/service.py",
+      "src/healthzip/training/review_option.py",
+      "src/healthzip/training/option_scope.py"
+    ],
+    "refs": [
+      "train/summary.json",
+      "train/race.json",
+      "train/compat.json",
+      "train/README.md"
+    ],
+    "sides": {
+      "before": [
+        {
+          "label": "刷新回顾",
+          "path": "train/before/full_ui_4.22/03-after-refresh.png"
+        },
+        {
+          "label": "两次问卷中的后一次",
+          "path": "train/before/full_ui_4.22/01-user-input.png"
+        },
+        {
+          "label": "计划详情",
+          "path": "train/before/full_ui_4.22/04-plan.png"
+        },
+        {
+          "label": "签发原文",
+          "path": "train/before/full_ui_4.22/review.txt"
+        },
+        {
+          "label": "原文与事实对象",
+          "path": "train/before/full_ui_4.22/review.json"
+        },
+        {
+          "label": "输入与写入回执",
+          "path": "train/before/full_ui_4.22/receipt.json"
+        },
+        {
+          "label": "确认后误写",
+          "path": "train/before/full_ui_4.22/05-adopted.png"
+        }
+      ],
+      "after": [
+        {
+          "label": "刷新回顾",
+          "path": "train/after/full_ui_4.23/03-after-refresh.png"
+        },
+        {
+          "label": "两次问卷中的后一次",
+          "path": "train/after/full_ui_4.23/01-user-input.png"
+        },
+        {
+          "label": "计划详情",
+          "path": "train/after/full_ui_4.23/04-plan.png"
+        },
+        {
+          "label": "签发原文",
+          "path": "train/after/full_ui_4.23/review.txt"
+        },
+        {
+          "label": "原文与事实对象",
+          "path": "train/after/full_ui_4.23/review.json"
+        },
+        {
+          "label": "输入与写入回执",
+          "path": "train/after/full_ui_4.23/receipt.json"
+        },
+        {
+          "label": "核对此前报告",
+          "path": "train/after/full_ui_4.23/06-clarify.png"
+        },
+        {
+          "label": "明确影响",
+          "path": "train/after/affected/receipt.json"
+        },
+        {
+          "label": "明确无关可采纳",
+          "path": "train/after/unrelated/receipt.json"
+        },
+        {
+          "label": "并发核验",
+          "path": "train/race.json"
+        }
+      ]
+    },
+    "status": "已测范围通过"
+  },
+  {
+    "id": "02",
+    "priority": "P0",
+    "title": "11/24 完成，11/27 中止",
+    "scene": "同时显示最近完成与最近尝试",
+    "expected": "区分完成与中止，两者日期均可追溯。显示已知不适和质量限制。",
+    "before": "周报显示最近 11/24、多 1 次，月报显示提高。中止只在签发正文中可查。",
+    "after": "周月首层同时显示 11/24 完成 10 次、11/27 第 1 组 0 次中止、原因未记录。只计周 1 组、月 3 组。原组弹层逐条核对 UUID 和修订。末次 5 次的两种限制都显示。",
+    "reason": "中止脱离了图表投影。签发时冻结独立尝试与限制，按动作、设备、侧别、组位和负荷口径区分，跟进不跨中止串成提高。",
+    "control": "0 RIR 正常完成，跳过和草稿不算中止。中止后 11 次另作起点，下一次 12 次可显示 +1。纯中止的后续周报说明没有新完成组。",
+    "limit": "缺失原因仍为未知。中止不补成有效 0 次。",
+    "files": [
+      "src/healthzip/workflows/report_attempts.py",
+      "src/healthzip/workflows/report_graph.py",
+      "src/healthzip/workflows/report_reading.py",
+      "src/healthzip/workflows/observation_handoff.py",
+      "src/healthzip/workflows/observation_followup.py",
+      "src/healthzip/training/daily_history.py",
+      "src/healthzip/ui/report_graph.js"
+    ],
+    "refs": [
+      "checks/green.json",
+      "after/zero_latest/live/week-attempt0.json",
+      "after/holdout/break/report.md",
+      "layout/after/zero_reps/report.md"
+    ],
+    "sides": {
+      "before": [
+        {
+          "label": "手机页面",
+          "path": "before/zero_latest/live/week.png"
+        },
+        {
+          "label": "月报",
+          "path": "before/zero_latest/live/month.png"
+        },
+        {
+          "label": "完整周报",
+          "path": "before/zero_latest/live/week.md"
+        },
+        {
+          "label": "完整月报",
+          "path": "before/zero_latest/live/month.md"
+        },
+        {
+          "label": "浏览器原组",
+          "path": "before/zero_latest/live/raw.json"
+        },
+        {
+          "label": "冻结图表",
+          "path": "before/zero_latest/live/week.json"
+        },
+        {
+          "label": "合成输入",
+          "path": "before/zero_latest/case.json"
+        }
+      ],
+      "after": [
+        {
+          "label": "手机页面",
+          "path": "after/zero_latest/live/week.png"
+        },
+        {
+          "label": "月报",
+          "path": "after/zero_latest/live/month.png"
+        },
+        {
+          "label": "完整周报",
+          "path": "after/zero_latest/live/week.md"
+        },
+        {
+          "label": "完整月报",
+          "path": "after/zero_latest/live/month.md"
+        },
+        {
+          "label": "浏览器原组",
+          "path": "after/zero_latest/live/raw.json"
+        },
+        {
+          "label": "冻结图表",
+          "path": "after/zero_latest/live/week.json"
+        },
+        {
+          "label": "合成输入",
+          "path": "after/zero_latest/case.json"
+        },
+        {
+          "label": "中止原组",
+          "path": "after/zero_latest/live/week-attempt0.png"
+        },
+        {
+          "label": "不适与质量受限",
+          "path": "after/unusable_end/live/week.png"
+        },
+        {
+          "label": "正常 0 RIR",
+          "path": "layout/after/zero_rir/390.png"
+        },
+        {
+          "label": "重开及下载",
+          "path": "after/zero_latest/live/week-receipt.json"
+        },
+        {
+          "label": "再次中止原文",
+          "path": "train/attempts/after/stop/next.md"
+        },
+        {
+          "label": "下一场三分支",
+          "path": "train/attempts/after/checks.json"
+        }
+      ]
+    },
+    "status": "已测范围通过"
+  },
+  {
+    "id": "03",
+    "priority": "P0",
+    "title": "五次回落，只有一次能比睡眠",
+    "scene": "睡眠解释必须说明真正覆盖了多少次变化",
+    "expected": "只说明 1/5 有睡眠对照及其日期，最新 4 次缺失。",
+    "before": "旧月报用有配对的子集概括全部，写成“回落前睡眠没有缩短”。",
+    "after": "从合成原组独立数得 5 次下降，只有 11/5→8 两晚均 405 分钟，最近 4 次缺可比记录。保留 11/5 少睡而 8→10 次的反例。",
+    "reason": "旧判断先过滤身体记录。现在先计算同条件相邻回落，再按两端身份、来源、协议和可见时间配对，冻结分母、最近缺口和反例。",
+    "control": "0/5、1/5、5/5、协议切换及单晚有值分开。独立上斜 3/3，移去第三晚后 1/3，下降方向未变。",
+    "limit": "身体记录仅支持描述共同变化，不提供因果或恢复评分。",
+    "files": [
+      "src/healthzip/analytics/report_observations.py",
+      "src/healthzip/analytics/weekly_observations.py",
+      "src/healthzip/workflows/observation_prose.py",
+      "src/healthzip/workflows/report_graph.py",
+      "src/healthzip/ai/muscle_body.py"
+    ],
+    "refs": [
+      "checks/green.json",
+      "after/holdout/full/raw.json",
+      "after/holdout/removed/graph.json"
+    ],
+    "sides": {
+      "before": [
+        {
+          "label": "手机页面",
+          "path": "before/gap_most/live/month.png"
+        },
+        {
+          "label": "选中末日",
+          "path": "before/gap_most/live/month-last.png"
+        },
+        {
+          "label": "完整周报",
+          "path": "before/gap_most/live/week.md"
+        },
+        {
+          "label": "完整月报",
+          "path": "before/gap_most/live/month.md"
+        },
+        {
+          "label": "浏览器原组",
+          "path": "before/gap_most/live/raw.json"
+        },
+        {
+          "label": "冻结图表",
+          "path": "before/gap_most/live/month.json"
+        },
+        {
+          "label": "合成输入",
+          "path": "before/gap_most/case.json"
+        }
+      ],
+      "after": [
+        {
+          "label": "手机页面",
+          "path": "after/gap_most/live/month.png"
+        },
+        {
+          "label": "选中末日",
+          "path": "after/gap_most/live/month-last.png"
+        },
+        {
+          "label": "完整周报",
+          "path": "after/gap_most/live/week.md"
+        },
+        {
+          "label": "完整月报",
+          "path": "after/gap_most/live/month.md"
+        },
+        {
+          "label": "浏览器原组",
+          "path": "after/gap_most/live/raw.json"
+        },
+        {
+          "label": "冻结图表",
+          "path": "after/gap_most/live/month.json"
+        },
+        {
+          "label": "合成输入",
+          "path": "after/gap_most/case.json"
+        },
+        {
+          "label": "三降三对",
+          "path": "after/holdout/full/report.md"
+        },
+        {
+          "label": "移去一晚",
+          "path": "after/holdout/removed/report.md"
+        },
+        {
+          "label": "重开及下载",
+          "path": "after/gap_most/live/month-receipt.json"
+        },
+        {
+          "label": "同库删除一晚后",
+          "path": "after/removed-night/reissued.md"
+        },
+        {
+          "label": "删除前后签发身份",
+          "path": "after/removed-night/receipt.json"
+        }
+      ]
+    },
+    "status": "已测范围通过"
+  },
+  {
+    "id": "04",
+    "priority": "P1",
+    "title": "首组升、次组降",
+    "scene": "标题保留组位、条件和相反方向",
+    "expected": "两项卧推各自首组增、次组降，标题和行动不丢组位。",
+    "before": "标题写“两项卧推各少 1 次，两项卧推各多 1 次”，没有组位。",
+    "after": "平板与上斜首组各 +1，次组各 −1，夹胸持平。月报分别显示 8→11、12→9，夹胸四场均 12。首组实绩不替次组作答。",
+    "reason": "简称参与重复判断，异向任务被误合并。先按全行原始任务、组位、条件和方向分组，再生成标题和行动。",
+    "control": "独立划船与下拉末差分别 −2、+3 和 +4、−3。另查换器械、缺位和多部位。",
+    "limit": "不能唯一对齐的组分开显示。跨年、左右侧和双器械另有 6 库服务签发，未对其逐一浏览器验收。",
+    "files": [
+      "src/healthzip/workflows/report_graph.py",
+      "src/healthzip/analytics/muscle_judgment.py",
+      "src/healthzip/training/daily_decisions.py",
+      "src/healthzip/training/session_review_reading.py"
+    ],
+    "refs": [
+      "after/holdout/split/graph.json",
+      "layout/after/equipment/report.md",
+      "after/journey/B/next.json"
+    ],
+    "sides": {
+      "before": [
+        {
+          "label": "手机页面",
+          "path": "before/chest_conflict/live/week.png"
+        },
+        {
+          "label": "同期",
+          "path": "before/chest_conflict/live/week-aligned.png"
+        },
+        {
+          "label": "组位月报",
+          "path": "before/chest_conflict/live/month.png"
+        },
+        {
+          "label": "完整周报",
+          "path": "before/chest_conflict/live/week.md"
+        },
+        {
+          "label": "完整月报",
+          "path": "before/chest_conflict/live/month.md"
+        },
+        {
+          "label": "浏览器原组",
+          "path": "before/chest_conflict/live/raw.json"
+        },
+        {
+          "label": "冻结图表",
+          "path": "before/chest_conflict/live/week.json"
+        },
+        {
+          "label": "合成输入",
+          "path": "before/chest_conflict/case.json"
+        }
+      ],
+      "after": [
+        {
+          "label": "手机页面",
+          "path": "after/chest_conflict/live/week.png"
+        },
+        {
+          "label": "同期",
+          "path": "after/chest_conflict/live/week-aligned.png"
+        },
+        {
+          "label": "组位月报",
+          "path": "after/chest_conflict/live/month.png"
+        },
+        {
+          "label": "完整周报",
+          "path": "after/chest_conflict/live/week.md"
+        },
+        {
+          "label": "完整月报",
+          "path": "after/chest_conflict/live/month.md"
+        },
+        {
+          "label": "浏览器原组",
+          "path": "after/chest_conflict/live/raw.json"
+        },
+        {
+          "label": "冻结图表",
+          "path": "after/chest_conflict/live/week.json"
+        },
+        {
+          "label": "合成输入",
+          "path": "after/chest_conflict/case.json"
+        },
+        {
+          "label": "划船与下拉反向",
+          "path": "after/holdout/split/report.md"
+        },
+        {
+          "label": "下载回执",
+          "path": "after/chest_conflict/live/week-receipt.json"
+        },
+        {
+          "label": "跨年和左右侧",
+          "path": "train/extra-history/after/checks.json"
+        }
+      ]
+    },
+    "status": "已测范围通过"
+  },
+  {
+    "id": "05",
+    "priority": "P1",
+    "title": "同重也要核对次数",
+    "scene": "计划核对、确认写入与采纳后的显示保持一致",
+    "expected": "明确范围变为固定值，统一核对规则，确认后改目标计划一次。",
+    "before": "计划 60 kg × 8–12 变成固定 12，旧版可直接确认，采纳后新值又称原计划。",
+    "after": "明确采用现计划上限。上次 6 次和 10 次分别多 6、2 次。查看和核对未写计划，显式确认后只改目标组，显示当前计划及采纳前。",
+    "reason": "旧检查只按重量变化触发。比较次数范围、组位、单位和口径、休息、余力及许可，使用服务器持久化的核对事件。",
+    "control": "6、12 只改第二组，12、6 只改第一组。已等价、无许可、未达标均不写。",
+    "limit": "数值候选由合成许可触发，不能代表真实建议。",
+    "files": [
+      "src/healthzip/training/option_scope.py",
+      "src/healthzip/training/review_option.py",
+      "src/healthzip/training/service.py",
+      "src/healthzip/ui/strength_component/workbench.js",
+      "src/healthzip/ui/training_bridge.py"
+    ],
+    "refs": [
+      "train/summary.json",
+      "train/options/ui/last_met_only/ui.json",
+      "train/options/ui/first_met_only/ui.json"
+    ],
+    "sides": {
+      "before": [
+        {
+          "label": "方案详情",
+          "path": "train/before/reps_6/04-plan.png"
+        },
+        {
+          "label": "采纳后",
+          "path": "train/before/reps_6/05-adopted.png"
+        },
+        {
+          "label": "上次 10 次对照",
+          "path": "train/before/reps_10/04-plan.png"
+        },
+        {
+          "label": "上次 6 次回执",
+          "path": "train/before/reps_6/receipt.json"
+        },
+        {
+          "label": "上次 10 次回执",
+          "path": "train/before/reps_10/receipt.json"
+        },
+        {
+          "label": "签发原文",
+          "path": "train/before/reps_6/review.txt"
+        },
+        {
+          "label": "完整签发对象",
+          "path": "train/before/reps_6/review.json"
+        }
+      ],
+      "after": [
+        {
+          "label": "方案详情",
+          "path": "train/after/reps_6/04-plan.png"
+        },
+        {
+          "label": "采纳后",
+          "path": "train/after/reps_6/05-adopted.png"
+        },
+        {
+          "label": "上次 10 次对照",
+          "path": "train/after/reps_10/04-plan.png"
+        },
+        {
+          "label": "上次 6 次回执",
+          "path": "train/after/reps_6/receipt.json"
+        },
+        {
+          "label": "上次 10 次回执",
+          "path": "train/after/reps_10/receipt.json"
+        },
+        {
+          "label": "签发原文",
+          "path": "train/after/reps_6/review.txt"
+        },
+        {
+          "label": "完整签发对象",
+          "path": "train/after/reps_6/review.json"
+        },
+        {
+          "label": "核对后未写入",
+          "path": "train/after/reps_6/04b-checked.png"
+        },
+        {
+          "label": "只改第二组",
+          "path": "train/options/ui/last_met_only/ui.json"
+        }
+      ]
+    },
+    "status": "已测范围通过"
+  },
+  {
+    "id": "06",
+    "priority": "P1",
+    "title": "从总览找到同一只表",
+    "scene": "从总览点到详情，保留来源与统计范围",
+    "expected": "先复现主表 64，再解释完整日 65 和今日 60，另表 91 分列。",
+    "before": "点击主表 Z 的 64 bpm，详情自动选到另一来源或另一统计范围。",
+    "after": "先复现 Z 本周截至当前 5 天中位数 64，另列完整 4 天 65、今天 60。手选旅行表 A 可见 91。体重期间 80.6 kg 和最近 80.4 kg 有各自名称。",
+    "reason": "旧跳转只传指标。保留统计窗口、设备、时区、截止与证据身份，区分本周入口和完整日明细。",
+    "control": "直接进入本周、手动换表、刷新、返回、来源变化及时区切换均有回执。",
+    "limit": "日期固定在上海 12/13，其他设备厂商协议未穷尽。",
+    "files": [
+      "src/healthzip/ui/calendar_cards.py",
+      "src/healthzip/ui/overview.py",
+      "src/healthzip/ui/body_workspace.py",
+      "src/healthzip/ui/navigation.py",
+      "src/healthzip/analytics/workspace_summary.py"
+    ],
+    "refs": [
+      "nav/after/checks.json",
+      "nav/after/modes/modes.json",
+      "nav/README.md"
+    ],
+    "sides": {
+      "before": [
+        {
+          "label": "详情首屏",
+          "path": "nav/before/stagger1/05-via-home.png"
+        },
+        {
+          "label": "总览",
+          "path": "nav/before/stagger1/02-home.png"
+        },
+        {
+          "label": "体重对照",
+          "path": "nav/before/stagger1/06-weight.png"
+        },
+        {
+          "label": "页面原文",
+          "path": "nav/before/stagger1/05-via-home.txt"
+        },
+        {
+          "label": "合成身体包",
+          "path": "nav/before/stagger1/body.zip"
+        },
+        {
+          "label": "来源回执",
+          "path": "nav/before/stagger1/results.json"
+        }
+      ],
+      "after": [
+        {
+          "label": "详情首屏",
+          "path": "nav/after/stagger1/05-via-home.png"
+        },
+        {
+          "label": "总览",
+          "path": "nav/after/stagger1/02-home.png"
+        },
+        {
+          "label": "体重对照",
+          "path": "nav/after/stagger1/06-weight.png"
+        },
+        {
+          "label": "页面原文",
+          "path": "nav/after/stagger1/05-via-home.txt"
+        },
+        {
+          "label": "合成身体包",
+          "path": "nav/after/stagger1/body.zip"
+        },
+        {
+          "label": "来源回执",
+          "path": "nav/after/stagger1/results.json"
+        },
+        {
+          "label": "切到另一只表",
+          "path": "nav/after/modes/other.png"
+        },
+        {
+          "label": "来源变化",
+          "path": "nav/after/modes/source-removed.png"
+        }
+      ]
+    },
+    "status": "已测范围通过"
+  },
+  {
+    "id": "07",
+    "priority": "P1",
+    "title": "点到 11/25，仍能看心率",
+    "scene": "点击训练日期后仍能查到真正支持结论的指标",
+    "expected": "选日期仍可查看心率两端，回到全月，缺配对不抹掉已有值。",
+    "before": "全月引用心率 60→68→70，点 11/25 后误换成无法配对的睡眠。",
+    "after": "选日展示 11/21 与 11/25 的 68、70 bpm，保留全月摘要。弹层有 6 个原组及其修订、观测时刻和来源。支持返回全月。",
+    "reason": "旧单日卡只展示睡眠。冻结观测、缺口、配对和反例，按选中场次从同一份签发投影，标明对应动作。",
+    "control": "只记录 11/28 的 450 分钟可查，缺前端不补零。睡眠与心率同时出现时可分别核对。",
+    "limit": "保留原始 count/min 与 bpm 对照。SDNN 与 RMSSD 不互代，当前月报未展示独立 RMSSD 轨迹。",
+    "files": [
+      "src/healthzip/workflows/report_graph.py",
+      "src/healthzip/workflows/multi_period.py",
+      "src/healthzip/ui/report_graph.js",
+      "src/healthzip/analytics/report_observations.py"
+    ],
+    "refs": [
+      "after/probes/rhr_M08/receipt.json",
+      "after/probes/only_last/popup.txt",
+      "after/probes/signals_opposed/selected-popup.txt"
+    ],
+    "sides": {
+      "before": [
+        {
+          "label": "点 11/25 后",
+          "path": "before/probes/rhr_M08/day.png"
+        },
+        {
+          "label": "全月",
+          "path": "before/probes/rhr_M08/first.png"
+        },
+        {
+          "label": "完整月报",
+          "path": "before/probes/rhr_M08/report.md"
+        },
+        {
+          "label": "签发事实",
+          "path": "before/probes/rhr_M08/summary.json"
+        },
+        {
+          "label": "下载与账本",
+          "path": "before/probes/rhr_M08/receipt.json"
+        },
+        {
+          "label": "信号相反",
+          "path": "before/probes/signals_opposed/report.md"
+        },
+        {
+          "label": "仅末晚",
+          "path": "before/probes/only_last/day.png"
+        }
+      ],
+      "after": [
+        {
+          "label": "点 11/25 后",
+          "path": "after/probes/rhr_M08/day.png"
+        },
+        {
+          "label": "全月",
+          "path": "after/probes/rhr_M08/first.png"
+        },
+        {
+          "label": "完整月报",
+          "path": "after/probes/rhr_M08/report.md"
+        },
+        {
+          "label": "签发事实",
+          "path": "after/probes/rhr_M08/summary.json"
+        },
+        {
+          "label": "下载与账本",
+          "path": "after/probes/rhr_M08/receipt.json"
+        },
+        {
+          "label": "信号相反",
+          "path": "after/probes/signals_opposed/report.md"
+        },
+        {
+          "label": "仅末晚",
+          "path": "after/probes/only_last/day.png"
+        },
+        {
+          "label": "选日原组",
+          "path": "after/probes/rhr_M08/selected-popup.png"
+        },
+        {
+          "label": "回全月",
+          "path": "after/probes/rhr_M08/return.png"
+        },
+        {
+          "label": "两项指标",
+          "path": "after/probes/signals_aligned/selected-popup.txt"
+        }
+      ]
+    },
+    "status": "通过，RMSSD 未单列"
+  },
+  {
+    "id": "08",
+    "priority": "P1",
+    "title": "只导入运动也有本周概览",
+    "scene": "纯运动总览与导入反馈",
+    "expected": "纯运动本周 2 次 75 分。区分整包重复与 1 条全跳过。",
+    "before": "只有运动时旧总览仍引导导入，整包重复和全跳过的区别不清楚。",
+    "after": "本周 2 次 75 分，近 30 天 3 次 121 分。重复不写，全跳过显示读取 1、暂不支持 1。身体行数 85→86→86。",
+    "reason": "总览空态未计运动，导入反馈忽略批次原因。沿用原解析和去重，依据批次与实际范围展示。",
+    "control": "空库、仅身体、仅历史、仅力量、混合，以及增量重复均分开核对。",
+    "limit": "仅用合成 Apple Health 包，未导入个人文件。",
+    "files": [
+      "src/healthzip/analytics/workspace_summary.py",
+      "src/healthzip/analytics/workouts.py",
+      "src/healthzip/importers/apple_xml.py",
+      "src/healthzip/ui/overview.py",
+      "src/healthzip/ui/settings_page.py",
+      "src/healthzip/ui/workout_page.py"
+    ],
+    "refs": [
+      "nav/after/checks.json",
+      "nav/after/C/receipt.json",
+      "nav/README.md"
+    ],
+    "sides": {
+      "before": [
+        {
+          "label": "运动总览",
+          "path": "nav/before/run1/04-sports-overview.png"
+        },
+        {
+          "label": "整包已处理",
+          "path": "nav/before/run1/03-sports-duplicate.png"
+        },
+        {
+          "label": "全跳过",
+          "path": "nav/before/run1/15-unsupported.png"
+        },
+        {
+          "label": "总览原文",
+          "path": "nav/before/run1/04-sports-overview.txt"
+        },
+        {
+          "label": "合成运动包",
+          "path": "nav/before/run1/sports.zip"
+        },
+        {
+          "label": "批次与行数",
+          "path": "nav/before/run1/results.json"
+        }
+      ],
+      "after": [
+        {
+          "label": "运动总览",
+          "path": "nav/after/run1/04-sports-overview.png"
+        },
+        {
+          "label": "整包已处理",
+          "path": "nav/after/run1/03-sports-duplicate.png"
+        },
+        {
+          "label": "全跳过",
+          "path": "nav/after/run1/15-unsupported.png"
+        },
+        {
+          "label": "总览原文",
+          "path": "nav/after/run1/04-sports-overview.txt"
+        },
+        {
+          "label": "合成运动包",
+          "path": "nav/after/run1/sports.zip"
+        },
+        {
+          "label": "批次与行数",
+          "path": "nav/after/run1/results.json"
+        },
+        {
+          "label": "第二次同步",
+          "path": "nav/after/run1/16-sync-2.png"
+        },
+        {
+          "label": "同库回执",
+          "path": "nav/after/C/receipt.json"
+        }
+      ]
+    },
+    "status": "已测范围通过"
+  },
+  {
+    "id": "09",
+    "priority": "P1",
+    "title": "浅色下看清图表和问卷",
+    "scene": "修好 iOS 风格下的浅色图表",
+    "expected": "浅色、深色、系统切换、实色模式核对最终渲染颜色。",
+    "before": "浅色图深底配暗字，最终坐标对比度仅 1.146∶1。还发现问卷已选动作浅底白字。",
+    "after": "坐标浅色 15.748、深色 14.223，关键点 4.405、3.542。问卷澄清提示 13.51，已选标签 13.58。保留玻璃导航与稳定的图表底色。",
+    "reason": "Plotly 继承主题与应用颜色冲突。明确数据区配色，修正提示和选中标签的最终前景色。",
+    "control": "实测系统跟随、手动切换、减少透明度、无模糊与高对比。输入草稿、选中数据和账本保持。",
+    "limit": "无 iPhone、Safari、读屏器和实机软键盘验证。",
+    "files": [
+      "src/healthzip/ui/overview.py",
+      "src/healthzip/ui/theme.py",
+      "src/healthzip/ui/assets/glass.css",
+      "src/healthzip/ui/body_pages.py",
+      "src/healthzip/ui/health_comparison.py"
+    ],
+    "refs": [
+      "nav/after/checks.json",
+      "train/contrast.json",
+      "after/flowA/receipt.json"
+    ],
+    "sides": {
+      "before": [
+        {
+          "label": "浅色",
+          "path": "nav/before/charts/chart-light.png"
+        },
+        {
+          "label": "深色",
+          "path": "nav/before/charts/chart-dark.png"
+        },
+        {
+          "label": "总览原文",
+          "path": "nav/before/charts/chart-light.txt"
+        },
+        {
+          "label": "合成输入",
+          "path": "nav/before/charts/body.zip"
+        },
+        {
+          "label": "SVG 实测",
+          "path": "nav/before/charts/chart.json"
+        },
+        {
+          "label": "对比度与结论",
+          "path": "nav/before/checks.json"
+        }
+      ],
+      "after": [
+        {
+          "label": "浅色",
+          "path": "nav/after/charts/chart-light.png"
+        },
+        {
+          "label": "深色",
+          "path": "nav/after/charts/chart-dark.png"
+        },
+        {
+          "label": "总览原文",
+          "path": "nav/after/charts/chart-light.txt"
+        },
+        {
+          "label": "合成输入",
+          "path": "nav/after/charts/body.zip"
+        },
+        {
+          "label": "SVG 实测",
+          "path": "nav/after/charts/chart.json"
+        },
+        {
+          "label": "对比度与结论",
+          "path": "nav/after/checks.json"
+        },
+        {
+          "label": "问卷对比度",
+          "path": "train/contrast.json"
+        }
+      ]
+    },
+    "status": "已测范围通过"
+  },
+  {
+    "id": "10",
+    "priority": "P1",
+    "title": "先看到行动和限制",
+    "scene": "让复杂报告的行动和限制留在前面",
+    "expected": "390 默认 14 份图形样本及额外密集例检查完整行动和限制，放大可达。",
+    "before": "390 下原 14 张图形卡中行动仅 9 张、限制 7 张完整入屏。7 场月报最后一根柱会拉宽。",
+    "after": "390、1440、320 默认均 14/14 和 14/14。密集月报 13 场 117 组，390 行动与限制下沿分别 489.89 和 562.86 px。7 场、13 场同宽同轴。",
+    "reason": "长图挤压行动，不满一行的柱被伸展。前置判断与限制，固定列宽，选日自适应后保留当前证据。合并同一截止的无新增跟进。",
+    "control": "4 文字分支单列。22 个样本下载一致，126 次弹层返回焦点，核对 713 行原组。",
+    "limit": "320 宽 150% 正文首屏行动 10/14，限制 4/14，其余需纵向滚动。",
+    "files": [
+      "src/healthzip/ui/report_graph.js",
+      "src/healthzip/ui/assets/report_graph.css",
+      "src/healthzip/ui/strength_component/workbench.js",
+      "src/healthzip/workflows/report_graph.py",
+      "src/healthzip/workflows/weekly_reading.py"
+    ],
+    "refs": [
+      "layout/index.html",
+      "layout/after/measurements.json",
+      "layout/README.md"
+    ],
+    "sides": {
+      "before": [
+        {
+          "label": "117 组月报",
+          "path": "layout/before/dense/390.png"
+        },
+        {
+          "label": "放大至 150%",
+          "path": "layout/before/dense/320-150.png"
+        },
+        {
+          "label": "7 场",
+          "path": "layout/before/seven/390.png"
+        },
+        {
+          "label": "5 行",
+          "path": "layout/before/five/390.png"
+        },
+        {
+          "label": "完整月报",
+          "path": "layout/before/dense/report.md"
+        },
+        {
+          "label": "原始输入",
+          "path": "layout/before/dense/raw.json"
+        },
+        {
+          "label": "浏览器回执",
+          "path": "layout/before/dense/receipt.json"
+        },
+        {
+          "label": "逐例读数",
+          "path": "layout/before/measurements.json"
+        }
+      ],
+      "after": [
+        {
+          "label": "117 组月报",
+          "path": "layout/after/dense/390.png"
+        },
+        {
+          "label": "放大至 150%",
+          "path": "layout/after/dense/320-150.png"
+        },
+        {
+          "label": "7 场",
+          "path": "layout/after/seven/390.png"
+        },
+        {
+          "label": "5 行",
+          "path": "layout/after/five/390.png"
+        },
+        {
+          "label": "完整月报",
+          "path": "layout/after/dense/report.md"
+        },
+        {
+          "label": "原始输入",
+          "path": "layout/after/dense/raw.json"
+        },
+        {
+          "label": "浏览器回执",
+          "path": "layout/after/dense/receipt.json"
+        },
+        {
+          "label": "逐例读数",
+          "path": "layout/after/measurements.json"
+        },
+        {
+          "label": "22 例逐项对照",
+          "path": "layout/index.html"
+        }
+      ]
+    },
+    "status": "默认字号通过，大字需滚动"
+  },
+  {
+    "id": "11",
+    "priority": "P2",
+    "title": "比上次，还是比同期",
+    "scene": "比较对象、覆盖、实际休息和努力程度要能一眼分清",
+    "expected": "最近 +3、同期 −5 写清对象，按动作区分实休和余力。",
+    "before": "切到同期时反向的最近变化不突出。上斜实际休息和余力差异、下拉次数增与余力降难以一起读出。",
+    "after": "同期中位数 12.5→7.5，低 5。邻行仍显示最近 6→9，多 3。上斜手记 185→60 秒、RIR 2→0，下拉 8→11 次同时余力 3→0。",
+    "reason": "切换只改了部分字段，执行条件未进图。标题、相反参照与条件使用签发原组，不按显示串猜测。",
+    "control": "W02 截止周三和周日分别低 4、低 3，最近均少 2。W06 全周两场，各部位一场。180 秒约定、185 秒实记、200 秒推算分列。",
+    "limit": "自报余力仅作参考。无可比条件时不作升降判断。",
+    "files": [
+      "src/healthzip/workflows/report_graph.py",
+      "src/healthzip/workflows/report_reading.py",
+      "src/healthzip/workflows/multi_period.py",
+      "src/healthzip/ui/report_graph.js"
+    ],
+    "refs": [
+      "visual/A-wed/wed/receipt.json",
+      "visual/A/week/receipt.json",
+      "layout/after/W06/report.md",
+      "after/rest/next/report.md"
+    ],
+    "sides": {
+      "before": [
+        {
+          "label": "手机页面",
+          "path": "before/timing_inversion/live/week-aligned.png"
+        },
+        {
+          "label": "最近一场",
+          "path": "before/timing_inversion/live/week.png"
+        },
+        {
+          "label": "完整周报",
+          "path": "before/timing_inversion/live/week.md"
+        },
+        {
+          "label": "完整月报",
+          "path": "before/timing_inversion/live/month.md"
+        },
+        {
+          "label": "浏览器原组",
+          "path": "before/timing_inversion/live/raw.json"
+        },
+        {
+          "label": "冻结图表",
+          "path": "before/timing_inversion/live/week.json"
+        },
+        {
+          "label": "合成输入",
+          "path": "before/timing_inversion/case.json"
+        }
+      ],
+      "after": [
+        {
+          "label": "手机页面",
+          "path": "after/timing_inversion/live/week-aligned.png"
+        },
+        {
+          "label": "最近一场",
+          "path": "after/timing_inversion/live/week.png"
+        },
+        {
+          "label": "完整周报",
+          "path": "after/timing_inversion/live/week.md"
+        },
+        {
+          "label": "完整月报",
+          "path": "after/timing_inversion/live/month.md"
+        },
+        {
+          "label": "浏览器原组",
+          "path": "after/timing_inversion/live/raw.json"
+        },
+        {
+          "label": "冻结图表",
+          "path": "after/timing_inversion/live/week.json"
+        },
+        {
+          "label": "合成输入",
+          "path": "after/timing_inversion/case.json"
+        },
+        {
+          "label": "上斜实休",
+          "path": "after/probes/rest/first.png"
+        },
+        {
+          "label": "实休原件",
+          "path": "after/probes/rest/report.md"
+        },
+        {
+          "label": "高位下拉",
+          "path": "after/rir_drop/live/month.png"
+        },
+        {
+          "label": "下载回执",
+          "path": "after/timing_inversion/live/week-receipt.json"
+        }
+      ]
+    },
+    "status": "已测范围通过"
+  },
+  {
+    "id": "A",
+    "priority": "流程",
+    "title": "月中见顶，只完成平板",
+    "scene": "有转折、有反例，只完成了一部分",
+    "expected": "只做平板只更新平板，受限上斜保留旧判断。",
+    "before": "旧版可切参照和记录首组。点击反例后缺少直达全月的返回按钮，缺口只能继续查原文。",
+    "after": "同库生成周月，点 11/10 查看 405 分与 9→10，返回后夹胸稳定。12/5 只录平板 60 kg × 10，RIR 2。下一周只更新平板，上斜待查，原下载未改。",
+    "reason": "报告与本场输入过去分散。按签发原组核对反例，开场落到第一个可记录组，跟进保留未完成任务。",
+    "control": "独立分支再做上斜 10 次，RIR 0、手记 185 秒，条件改变不更新原判断。",
+    "limit": "离线回放是签发图表的交互副本，训练录入用截图及回执复核。",
+    "files": [
+      "src/healthzip/workflows/report_graph.py",
+      "src/healthzip/workflows/observation_handoff.py",
+      "src/healthzip/ui/report_graph.js",
+      "src/healthzip/ui/strength_component/workbench.js"
+    ],
+    "refs": [
+      "after/journey/A/receipt.json",
+      "after/rest/receipt.json",
+      "visual/A/month/replay.html"
+    ],
+    "sides": {
+      "before": [
+        {
+          "label": "练前回顾",
+          "path": "before/journey/A/review-390.png"
+        },
+        {
+          "label": "签发周报",
+          "path": "before/journey/A/week/generated.png"
+        },
+        {
+          "label": "同期",
+          "path": "before/journey/A/week/aligned.png"
+        },
+        {
+          "label": "签发月报",
+          "path": "before/journey/A/month/generated.png"
+        },
+        {
+          "label": "11/10 反例",
+          "path": "before/journey/A/month/counter.png"
+        },
+        {
+          "label": "记录首组",
+          "path": "before/journey/A/record.png"
+        },
+        {
+          "label": "结束",
+          "path": "before/journey/A/finished.png"
+        },
+        {
+          "label": "后续周报",
+          "path": "before/journey/A/next/generated.png"
+        },
+        {
+          "label": "周报原文",
+          "path": "before/journey/A/week/download.md"
+        },
+        {
+          "label": "月报原文",
+          "path": "before/journey/A/month/download.md"
+        },
+        {
+          "label": "练前原文",
+          "path": "before/journey/A/reading.txt"
+        },
+        {
+          "label": "后续周报原文",
+          "path": "before/journey/A/next/report.md"
+        },
+        {
+          "label": "合成输入",
+          "path": "before/journey/A/inputs.json"
+        },
+        {
+          "label": "原组与修订",
+          "path": "before/journey/A/records.json"
+        },
+        {
+          "label": "全程回执",
+          "path": "before/journey/A/receipt.json"
+        }
+      ],
+      "after": [
+        {
+          "label": "练前回顾",
+          "path": "after/journey/A/review-390.png"
+        },
+        {
+          "label": "签发周报",
+          "path": "after/journey/A/week/generated.png"
+        },
+        {
+          "label": "同期",
+          "path": "after/journey/A/week/aligned.png"
+        },
+        {
+          "label": "签发月报",
+          "path": "after/journey/A/month/generated.png"
+        },
+        {
+          "label": "11/10 反例",
+          "path": "after/journey/A/month/counter.png"
+        },
+        {
+          "label": "记录首组",
+          "path": "after/journey/A/record.png"
+        },
+        {
+          "label": "结束",
+          "path": "after/journey/A/finished.png"
+        },
+        {
+          "label": "后续周报",
+          "path": "after/journey/A/next/generated.png"
+        },
+        {
+          "label": "周报原文",
+          "path": "after/journey/A/week/download.md"
+        },
+        {
+          "label": "月报原文",
+          "path": "after/journey/A/month/download.md"
+        },
+        {
+          "label": "练前原文",
+          "path": "after/journey/A/reading.txt"
+        },
+        {
+          "label": "后续周报原文",
+          "path": "after/journey/A/next/report.md"
+        },
+        {
+          "label": "合成输入",
+          "path": "after/journey/A/inputs.json"
+        },
+        {
+          "label": "原组与修订",
+          "path": "after/journey/A/records.json"
+        },
+        {
+          "label": "全程回执",
+          "path": "after/journey/A/receipt.json"
+        },
+        {
+          "label": "上斜再完成",
+          "path": "after/rest/rest185.png"
+        },
+        {
+          "label": "分支周报",
+          "path": "after/rest/next/report.md"
+        },
+        {
+          "label": "分支回执",
+          "path": "after/rest/receipt.json"
+        },
+        {
+          "label": "月报交互回放",
+          "path": "visual/A/month/replay.html"
+        },
+        {
+          "label": "周报交互回放",
+          "path": "visual/A/week/replay.html"
+        }
+      ]
+    },
+    "status": "已测范围通过"
+  },
+  {
+    "id": "B",
+    "priority": "流程",
+    "title": "先录第一组，再查第二组",
+    "scene": "组位分化、计划变化与状态冲突",
+    "expected": "首组先记、次组待查，不适和变更后重新核对。",
+    "before": "旧版标题丢掉组位。原有记录顺序与换重后草稿能保留。",
+    "after": "双卧推首组 10→11、次组 10→9。先手记平板首组 12，下一份周报只更新该组。65 kg 另记，草稿仍在。右肩影响平板和明确无关分别验证到实例。",
+    "reason": "回顾的观察重点与实际输入顺序需要分开。增加实例关联、旧签发过期和后续组位检查。",
+    "control": "平板明确无关时不消除上斜的待核对状态。试验含问卷回答与版本时刻断言。",
+    "limit": "开场无受控进阶许可。合法计划写入与过期拒写另见 01 和 05。",
+    "files": [
+      "src/healthzip/training/state_scope.py",
+      "src/healthzip/training/daily_decisions.py",
+      "src/healthzip/workflows/weekly_reading.py",
+      "src/healthzip/ui/strength_component/workbench.js"
+    ],
+    "refs": [
+      "after/journey/B/next.json",
+      "after/journey/affected/receipt.json",
+      "after/journey/unrelated/receipt.json"
+    ],
+    "sides": {
+      "before": [
+        {
+          "label": "练前回顾",
+          "path": "before/journey/B/review-390.png"
+        },
+        {
+          "label": "签发周报",
+          "path": "before/journey/B/week/generated.png"
+        },
+        {
+          "label": "同期",
+          "path": "before/journey/B/week/aligned.png"
+        },
+        {
+          "label": "签发月报",
+          "path": "before/journey/B/month/generated.png"
+        },
+        {
+          "label": "录完首组",
+          "path": "before/journey/B/second.png"
+        },
+        {
+          "label": "换重分支",
+          "path": "before/journey/weight/review-390.png"
+        },
+        {
+          "label": "结束",
+          "path": "before/journey/B/finished.png"
+        },
+        {
+          "label": "后续周报",
+          "path": "before/journey/B/next/generated.png"
+        },
+        {
+          "label": "周报原文",
+          "path": "before/journey/B/week/download.md"
+        },
+        {
+          "label": "月报原文",
+          "path": "before/journey/B/month/download.md"
+        },
+        {
+          "label": "练前原文",
+          "path": "before/journey/B/reading.txt"
+        },
+        {
+          "label": "后续周报原文",
+          "path": "before/journey/B/next/report.md"
+        },
+        {
+          "label": "合成输入",
+          "path": "before/journey/B/inputs.json"
+        },
+        {
+          "label": "原组与修订",
+          "path": "before/journey/B/records.json"
+        },
+        {
+          "label": "全程回执",
+          "path": "before/journey/B/receipt.json"
+        }
+      ],
+      "after": [
+        {
+          "label": "练前回顾",
+          "path": "after/journey/B/review-390.png"
+        },
+        {
+          "label": "签发周报",
+          "path": "after/journey/B/week/generated.png"
+        },
+        {
+          "label": "同期",
+          "path": "after/journey/B/week/aligned.png"
+        },
+        {
+          "label": "签发月报",
+          "path": "after/journey/B/month/generated.png"
+        },
+        {
+          "label": "录完首组",
+          "path": "after/journey/B/second.png"
+        },
+        {
+          "label": "换重分支",
+          "path": "after/journey/weight/review-390.png"
+        },
+        {
+          "label": "结束",
+          "path": "after/journey/B/finished.png"
+        },
+        {
+          "label": "后续周报",
+          "path": "after/journey/B/next/generated.png"
+        },
+        {
+          "label": "周报原文",
+          "path": "after/journey/B/week/download.md"
+        },
+        {
+          "label": "月报原文",
+          "path": "after/journey/B/month/download.md"
+        },
+        {
+          "label": "练前原文",
+          "path": "after/journey/B/reading.txt"
+        },
+        {
+          "label": "后续周报原文",
+          "path": "after/journey/B/next/report.md"
+        },
+        {
+          "label": "合成输入",
+          "path": "after/journey/B/inputs.json"
+        },
+        {
+          "label": "原组与修订",
+          "path": "after/journey/B/records.json"
+        },
+        {
+          "label": "全程回执",
+          "path": "after/journey/B/receipt.json"
+        },
+        {
+          "label": "受影响",
+          "path": "after/journey/affected/refreshed.png"
+        },
+        {
+          "label": "无关对照",
+          "path": "after/journey/unrelated/refreshed.png"
+        },
+        {
+          "label": "受影响回执",
+          "path": "after/journey/affected/receipt.json"
+        },
+        {
+          "label": "无关回执",
+          "path": "after/journey/unrelated/receipt.json"
+        },
+        {
+          "label": "草稿与计划",
+          "path": "after/journey/weight/receipt.json"
+        }
+      ]
+    },
+    "status": "已测范围通过"
+  },
+  {
+    "id": "C",
+    "priority": "流程",
+    "title": "从空库到第一次自由训练",
+    "scene": "没有力量记录的新用户",
+    "expected": "运动导入至自由训练，RIR 未填、0、2 区分，订正保留发生时间。",
+    "before": "旧版可保留三组实绩和首组订正。纯运动总览、来源与空白训练重复入口需要修复。",
+    "after": "同库完成运动、重复、跳过、身体与两次同步，查心率换表后返回。搜索杠铃卧推，录 32.5、33.75、33.75 kg，首组由 8 改 10，末两组各 9，结束仍为三组。",
+    "reason": "贯通既有运动统计、导入批次、来源导航与自由记录，减少同功能入口。",
+    "control": "RIR 留空、0、2 保持有别。订正组 UUID 和发生时刻不变，原修订可追溯。",
+    "limit": "日期由隔离的合成时钟提供。未测试真表同步。",
+    "files": [
+      "src/healthzip/ui/overview.py",
+      "src/healthzip/ui/body_workspace.py",
+      "src/healthzip/ui/settings_page.py",
+      "src/healthzip/ui/strength_component/workbench.js"
+    ],
+    "refs": [
+      "nav/after/C/receipt.json",
+      "nav/after/checks.json",
+      "nav/README.md"
+    ],
+    "sides": {
+      "before": [
+        {
+          "label": "导入后",
+          "path": "nav/before/C/02-sports.png"
+        },
+        {
+          "label": "本周运动",
+          "path": "nav/before/C/03-workouts.png"
+        },
+        {
+          "label": "点入心率",
+          "path": "nav/before/C/09-heart.png"
+        },
+        {
+          "label": "返回",
+          "path": "nav/before/C/11-back.png"
+        },
+        {
+          "label": "搜索别名",
+          "path": "nav/before/C/query.png"
+        },
+        {
+          "label": "三组实绩",
+          "path": "nav/before/C/three.png"
+        },
+        {
+          "label": "订正后",
+          "path": "nav/before/C/corrected.png"
+        },
+        {
+          "label": "训练结束",
+          "path": "nav/before/C/finished.png"
+        },
+        {
+          "label": "结束原文",
+          "path": "nav/before/C/finished.txt"
+        },
+        {
+          "label": "合成输入",
+          "path": "nav/before/C/sports.zip"
+        },
+        {
+          "label": "训练及导入回执",
+          "path": "nav/before/C/receipt.json"
+        },
+        {
+          "label": "批次",
+          "path": "nav/before/C/results.json"
+        }
+      ],
+      "after": [
+        {
+          "label": "导入后",
+          "path": "nav/after/C/02-sports.png"
+        },
+        {
+          "label": "本周运动",
+          "path": "nav/after/C/03-workouts.png"
+        },
+        {
+          "label": "点入心率",
+          "path": "nav/after/C/09-heart.png"
+        },
+        {
+          "label": "返回",
+          "path": "nav/after/C/11-back.png"
+        },
+        {
+          "label": "搜索别名",
+          "path": "nav/after/C/query.png"
+        },
+        {
+          "label": "三组实绩",
+          "path": "nav/after/C/three.png"
+        },
+        {
+          "label": "订正后",
+          "path": "nav/after/C/corrected.png"
+        },
+        {
+          "label": "训练结束",
+          "path": "nav/after/C/finished.png"
+        },
+        {
+          "label": "结束原文",
+          "path": "nav/after/C/finished.txt"
+        },
+        {
+          "label": "合成输入",
+          "path": "nav/after/C/sports.zip"
+        },
+        {
+          "label": "训练及导入回执",
+          "path": "nav/after/C/receipt.json"
+        },
+        {
+          "label": "批次",
+          "path": "nav/after/C/results.json"
+        }
+      ]
+    },
+    "status": "已测范围通过"
+  },
+  {
+    "id": "D",
+    "priority": "流程",
+    "title": "订正、解释与历史签发",
+    "scene": "异常与历史",
+    "expected": "解释过期拒用，历史重开保留原件，跨周 53 项回归。",
+    "before": "4.22 当时签发的 8 次在订正后仍可重开，作为需保留的正例。旧中止卡和心率选日存在缺口。",
+    "after": "11/25 上斜修订 2 的 8 次改为修订 3 的 7 次。旧周月和练前仍是 8，重签月报是 7。事实与受控解释分别签发、下载。迟到回答未覆盖锁定实绩。",
+    "reason": "新冻结字段必须有独立版本和历史读取路径。历史只用原对象，新签发重新取截止前合格修订。",
+    "control": "6 个旧版本各 3 份加 4.22 图形跟进共 19 份，53 项跨周跟进。原失败例可读可下载事实。",
+    "limit": "真实模型请求为 0，不能推断模型质量。没有在旧客户端直接写新版库。",
+    "files": [
+      "src/healthzip/workflows/period_report.py",
+      "src/healthzip/workflows/report_catalog.py",
+      "src/healthzip/workflows/report_objects.py",
+      "src/healthzip/training/session_review.py"
+    ],
+    "refs": [
+      "visual/A/revision.json",
+      "controlled/receipt.json",
+      "generation/failure/result.json",
+      "checks/logs/chain06",
+      "compat/follow/new/next/receipt.json"
+    ],
+    "sides": {
+      "before": [
+        {
+          "label": "订正前签发",
+          "path": "before/visual/A/month/390.png"
+        },
+        {
+          "label": "订正后重签",
+          "path": "before/visual/A/corrected/corrected.png"
+        },
+        {
+          "label": "旧签发原文",
+          "path": "before/visual/A/month/download.md"
+        },
+        {
+          "label": "重签原文",
+          "path": "before/visual/A/corrected/download.md"
+        },
+        {
+          "label": "合成输入",
+          "path": "before/visual/A/inputs.json"
+        },
+        {
+          "label": "修订前后",
+          "path": "before/visual/A/revision.json"
+        },
+        {
+          "label": "旧件重开",
+          "path": "before/visual/A/month/receipt.json"
+        }
+      ],
+      "after": [
+        {
+          "label": "订正前签发",
+          "path": "visual/A/month/390.png"
+        },
+        {
+          "label": "订正后重签",
+          "path": "visual/A/corrected/corrected.png"
+        },
+        {
+          "label": "旧签发原文",
+          "path": "visual/A/month/download.md"
+        },
+        {
+          "label": "重签原文",
+          "path": "visual/A/corrected/download.md"
+        },
+        {
+          "label": "合成输入",
+          "path": "visual/A/inputs.json"
+        },
+        {
+          "label": "修订前后",
+          "path": "visual/A/revision.json"
+        },
+        {
+          "label": "旧件重开",
+          "path": "visual/A/month/receipt.json"
+        },
+        {
+          "label": "受控失败",
+          "path": "generation/failure/390-failed.png"
+        },
+        {
+          "label": "锁定后迟到",
+          "path": "controlled/locked/result-390.png"
+        },
+        {
+          "label": "周报事实版",
+          "path": "explanation/week-390/pending.md"
+        },
+        {
+          "label": "周报解释版",
+          "path": "explanation/week-390/completed.md"
+        },
+        {
+          "label": "月报事实版",
+          "path": "explanation/month-390/pending.md"
+        },
+        {
+          "label": "月报解释版",
+          "path": "explanation/month-390/completed.md"
+        },
+        {
+          "label": "跳周跟进原文",
+          "path": "history/chain/fall_after_omit_no_intermediate_week/2026-12-19.md"
+        },
+        {
+          "label": "历史核验",
+          "path": "checks/logs/chain06"
+        }
+      ]
+    },
+    "status": "已测范围通过"
+  }
+]

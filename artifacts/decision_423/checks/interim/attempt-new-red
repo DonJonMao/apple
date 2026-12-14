@@ -1,0 +1,48 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_________ test_followup_distinguishes_a_new_attempt_from_missing_data __________
+
+tmp_path = PosixPath('/run/user/UID/hz423/tmp/pytest-of-local-runner/pytest-27/test_followup_distinguishes_a_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xffff8e10d310>
+
+    def test_followup_distinguishes_a_new_attempt_from_missing_data(tmp_path, monkeypatch):
+        monkeypatch.chdir(tmp_path)
+        with closing(Repository(tmp_path / "followup.db")) as repo:
+            svc = TrainingService(repo)
+            equipment(svc)
+            for day, n in [(16, 8), (21, 9), (24, 10)]:
+                history_session(
+                    svc, dict(day=f"2026-11-{day}", sets={BENCH: [dict(reps=n, rir=2)]}), CHEST, "180s"
+                )
+            old, _ = issue(repo, "2026-11-29T23:59:59+08:00")
+            with training_clock("2026-12-02T18:00:00+08:00") as clock:
+                session = svc.start_session("合成尝试", session_goals={"muscle_target_ids": [CHEST]})
+                plan = plan_items((BENCH,), CHEST, "180s")[0]
+                inst = svc.add_exercise(
+                    session["id"], BENCH, plan["condition"], plan["targets"], populate_sets=False
+                )
+                draft = svc.add_set(inst["id"], dict(set_type="work", completion_state="draft"))
+                clock[0] = datetime.fromisoformat("2026-12-02T18:04:00+08:00")
+                svc.edit_set(
+                    draft["set_uuid"],
+                    dict(completion_state="aborted", reps=0, ended_at=clock[0].isoformat()),
+                    base_revision=draft["revision"],
+                )
+                svc.end_session(session["id"])
+            doc, summary = issue(repo, "2026-12-06T23:59:59+08:00")
+>           assert "没有新记录" not in doc["markdown"]
+E           AssertionError: assert '没有新记录' not in '# 身体与力量联合周报...\n</details>'
+E             
+E             '没有新记录' is contained here:
+E               铃平板卧推第 1 组没有新记录，仍待观察。本周尚无工作组实绩。缺记录不等于没训练。 12/2 杠铃平板卧推第 1 组，0 次，中止，原因未记录。中止不计入完成组或趋势。
+E             ?           +++++
+E               
+E               身体记录不足，不能据此推断状态。
+E               ...
+E             
+E             ...Full output truncated, use '-vv' to show
+
+/home/local-runner/apple/tests/integration/test_report_decisions_423.py:171: AssertionError
+=========================== short test summary info ============================
+FAILED tests/integration/test_report_decisions_423.py::test_followup_distinguishes_a_new_attempt_from_missing_data
+1 failed, 9 deselected in 1.27s

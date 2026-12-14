@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "/home/local-runner/apple/artifacts/decision_423/scripts/journey.py", line 189, in <module>
+    for kind in sys.argv[2:] or ['A','B','weight','affected','unrelated']:run(browser,kind)
+                                                                          ^^^^^^^^^^^^^^^^^
+  File "/home/local-runner/apple/artifacts/decision_423/scripts/journey.py", line 170, in run
+    publish(check,base,folder,data,kind,result)
+  File "/home/local-runner/apple/artifacts/decision_423/scripts/journey.py", line 91, in publish
+    assert '405' in rec['day'] and '9 次' in rec['day']
+                                   ^^^^^^^^^^^^^^^^^^^^
+AssertionError

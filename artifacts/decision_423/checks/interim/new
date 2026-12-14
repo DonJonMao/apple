@@ -1,0 +1,175 @@
+......FFF                                                                [100%]
+=================================== FAILURES ===================================
+________ test_attempt_does_not_become_a_completed_group[aborted-0-True] ________
+
+tmp_path = PosixPath('/run/user/UID/hz423/tmp/pytest-of-local-runner/pytest-16/test_attempt_does_not_become_a0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xffffb12d2150>
+state = 'aborted', reps = 0, alert = True
+
+    @pytest.mark.parametrize(
+        ("state", "reps", "alert"),
+        [("aborted", 0, True), ("aborted", 2, True), ("skipped", None, False)],
+    )
+    def test_attempt_does_not_become_a_completed_group(tmp_path, monkeypatch, state, reps, alert):
+        monkeypatch.chdir(tmp_path)
+        with closing(Repository(tmp_path / "attempt.db")) as repo:
+            svc = TrainingService(repo)
+            equipment(svc)
+            for day, n in [(21, 9), (24, 10)]:
+                history_session(
+                    svc, dict(day=f"2026-11-{day}", sets={BENCH: [dict(reps=n, rir=0)]}), CHEST, "180s"
+                )
+            with training_clock("2026-11-27T18:00:00+08:00") as clock:
+                session = svc.start_session("合成尝试", session_goals={"muscle_target_ids": [CHEST]})
+                plan = plan_items((BENCH,), CHEST, "180s")[0]
+                inst = svc.add_exercise(
+                    session["id"], BENCH, plan["condition"], plan["targets"], populate_sets=False
+                )
+                draft = svc.add_set(inst["id"], dict(set_type="work", completion_state="draft"))
+                clock[0] = datetime.fromisoformat("2026-11-27T18:03:00+08:00")
+                uid = draft["set_uuid"]
+                svc.edit_set(
+                    uid,
+                    dict(completion_state=state, reps=reps, ended_at=clock[0].isoformat()),
+                    base_revision=draft["revision"],
+                )
+                svc.end_session(session["id"])
+            doc, s = issue(repo, MONTH_CUTOFF)
+            scope = s["graph"]["scopes"][0]
+            assert s["coverage"]["recorded_work_sets"] == 2
+            assert uid not in scope["rows"][0]["refs"]
+            assert bool(scope.get("attempts")) == alert
+            if alert:
+                assert scope["attempts"][0]["refs"][0] == uid
+                assert "原因未记录" in doc["markdown"] and "11/24" in doc["markdown"]
+                assert s["graph"]["marks"][uid]["value"] == reps
+>           assert load_report(repo, doc["report_id"])["multi_period"]["observation_summary"] == s
+E           AssertionError: assert {'actions': [...努力程度。'}], ...} == {'actions': [...努力程度。'}], ...}
+E             
+E             Omitting 16 identical items, use -vv to show
+E             Left contains 1 more item:
+E             {'record_count': 2}
+E             Right contains 1 more item:
+E             {'records': [{'available_at': '2026-11-21T18:03:40+08:00',
+E                           'comparison_eligible': True,...
+E             
+E             ...Full output truncated, use '-vv' to show
+
+/home/local-runner/apple/tests/integration/test_report_decisions_423.py:138: AssertionError
+________ test_attempt_does_not_become_a_completed_group[aborted-2-True] ________
+
+tmp_path = PosixPath('/run/user/UID/hz423/tmp/pytest-of-local-runner/pytest-16/test_attempt_does_not_become_a1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xffffae7f3210>
+state = 'aborted', reps = 2, alert = True
+
+    @pytest.mark.parametrize(
+        ("state", "reps", "alert"),
+        [("aborted", 0, True), ("aborted", 2, True), ("skipped", None, False)],
+    )
+    def test_attempt_does_not_become_a_completed_group(tmp_path, monkeypatch, state, reps, alert):
+        monkeypatch.chdir(tmp_path)
+        with closing(Repository(tmp_path / "attempt.db")) as repo:
+            svc = TrainingService(repo)
+            equipment(svc)
+            for day, n in [(21, 9), (24, 10)]:
+                history_session(
+                    svc, dict(day=f"2026-11-{day}", sets={BENCH: [dict(reps=n, rir=0)]}), CHEST, "180s"
+                )
+            with training_clock("2026-11-27T18:00:00+08:00") as clock:
+                session = svc.start_session("合成尝试", session_goals={"muscle_target_ids": [CHEST]})
+                plan = plan_items((BENCH,), CHEST, "180s")[0]
+                inst = svc.add_exercise(
+                    session["id"], BENCH, plan["condition"], plan["targets"], populate_sets=False
+                )
+                draft = svc.add_set(inst["id"], dict(set_type="work", completion_state="draft"))
+                clock[0] = datetime.fromisoformat("2026-11-27T18:03:00+08:00")
+                uid = draft["set_uuid"]
+                svc.edit_set(
+                    uid,
+                    dict(completion_state=state, reps=reps, ended_at=clock[0].isoformat()),
+                    base_revision=draft["revision"],
+                )
+                svc.end_session(session["id"])
+            doc, s = issue(repo, MONTH_CUTOFF)
+            scope = s["graph"]["scopes"][0]
+            assert s["coverage"]["recorded_work_sets"] == 2
+            assert uid not in scope["rows"][0]["refs"]
+            assert bool(scope.get("attempts")) == alert
+            if alert:
+                assert scope["attempts"][0]["refs"][0] == uid
+                assert "原因未记录" in doc["markdown"] and "11/24" in doc["markdown"]
+                assert s["graph"]["marks"][uid]["value"] == reps
+>           assert load_report(repo, doc["report_id"])["multi_period"]["observation_summary"] == s
+E           AssertionError: assert {'actions': [...努力程度。'}], ...} == {'actions': [...努力程度。'}], ...}
+E             
+E             Omitting 16 identical items, use -vv to show
+E             Left contains 1 more item:
+E             {'record_count': 2}
+E             Right contains 1 more item:
+E             {'records': [{'available_at': '2026-11-21T18:03:40+08:00',
+E                           'comparison_eligible': True,...
+E             
+E             ...Full output truncated, use '-vv' to show
+
+/home/local-runner/apple/tests/integration/test_report_decisions_423.py:138: AssertionError
+______ test_attempt_does_not_become_a_completed_group[skipped-None-False] ______
+
+tmp_path = PosixPath('/run/user/UID/hz423/tmp/pytest-of-local-runner/pytest-16/test_attempt_does_not_become_a2')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xffffaea4fc50>
+state = 'skipped', reps = None, alert = False
+
+    @pytest.mark.parametrize(
+        ("state", "reps", "alert"),
+        [("aborted", 0, True), ("aborted", 2, True), ("skipped", None, False)],
+    )
+    def test_attempt_does_not_become_a_completed_group(tmp_path, monkeypatch, state, reps, alert):
+        monkeypatch.chdir(tmp_path)
+        with closing(Repository(tmp_path / "attempt.db")) as repo:
+            svc = TrainingService(repo)
+            equipment(svc)
+            for day, n in [(21, 9), (24, 10)]:
+                history_session(
+                    svc, dict(day=f"2026-11-{day}", sets={BENCH: [dict(reps=n, rir=0)]}), CHEST, "180s"
+                )
+            with training_clock("2026-11-27T18:00:00+08:00") as clock:
+                session = svc.start_session("合成尝试", session_goals={"muscle_target_ids": [CHEST]})
+                plan = plan_items((BENCH,), CHEST, "180s")[0]
+                inst = svc.add_exercise(
+                    session["id"], BENCH, plan["condition"], plan["targets"], populate_sets=False
+                )
+                draft = svc.add_set(inst["id"], dict(set_type="work", completion_state="draft"))
+                clock[0] = datetime.fromisoformat("2026-11-27T18:03:00+08:00")
+                uid = draft["set_uuid"]
+                svc.edit_set(
+                    uid,
+                    dict(completion_state=state, reps=reps, ended_at=clock[0].isoformat()),
+                    base_revision=draft["revision"],
+                )
+                svc.end_session(session["id"])
+            doc, s = issue(repo, MONTH_CUTOFF)
+            scope = s["graph"]["scopes"][0]
+            assert s["coverage"]["recorded_work_sets"] == 2
+            assert uid not in scope["rows"][0]["refs"]
+            assert bool(scope.get("attempts")) == alert
+            if alert:
+                assert scope["attempts"][0]["refs"][0] == uid
+                assert "原因未记录" in doc["markdown"] and "11/24" in doc["markdown"]
+                assert s["graph"]["marks"][uid]["value"] == reps
+>           assert load_report(repo, doc["report_id"])["multi_period"]["observation_summary"] == s
+E           AssertionError: assert {'actions': [...努力程度。'}], ...} == {'actions': [...努力程度。'}], ...}
+E             
+E             Omitting 15 identical items, use -vv to show
+E             Left contains 1 more item:
+E             {'record_count': 2}
+E             Right contains 1 more item:
+E             {'records': [{'available_at': '2026-11-21T18:03:40+08:00',
+E                           'comparison_eligible': True,...
+E             
+E             ...Full output truncated, use '-vv' to show
+
+/home/local-runner/apple/tests/integration/test_report_decisions_423.py:138: AssertionError
+=========================== short test summary info ============================
+FAILED tests/integration/test_report_decisions_423.py::test_attempt_does_not_become_a_completed_group[aborted-0-True]
+FAILED tests/integration/test_report_decisions_423.py::test_attempt_does_not_become_a_completed_group[aborted-2-True]
+FAILED tests/integration/test_report_decisions_423.py::test_attempt_does_not_become_a_completed_group[skipped-None-False]
+3 failed, 6 passed in 3.56s

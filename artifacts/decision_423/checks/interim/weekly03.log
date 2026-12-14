@@ -1,0 +1,98 @@
+........................................................................ [ 32%]
+...FFF.............FF................................................... [ 64%]
+........................................................................ [ 97%]
+......                                                                   [100%]
+=================================== FAILURES ===================================
+___ test_same_counts_show_self_reported_reserve_and_its_signed_rows[values0] ___
+
+tmp_path = PosixPath('/run/user/UID/hz423/full03/worker-16/pytest-base/test_same_counts_show_self_rep0')
+values = (3, 2, 0)
+
+    @pytest.mark.parametrize("values", [(3, 2, 0), (0, 2, 3), (3, 2, 3)])
+    def test_same_counts_show_self_reported_reserve_and_its_signed_rows(tmp_path, values):
+        with closing(Repository(tmp_path / "reserve.db")) as repo:
+            rows = _seed(repo, effort={movement: values for movement in (BENCH, INCLINE, FLY)})
+            report, summary = _issue(repo)
+            card = summary["brief"]
+            series = "→".join(map(str, values))
+            assert "3 场" in card["finding"] and "8 次" in card["finding"]
+            assert "自报余力" in card["finding"] and series in card["finding"]
+>           assert "余力" in card["action"] and "实际休息" in card["action"]
+E           AssertionError: assert ('余力' in '杠铃平板卧推 · 自报余力 3→2→0 次。上斜哑铃卧推 · 自报余力 3→2→0 次。绳索夹胸 · 自报余力 3→2→0 次。下次按相近的执行条件分别核对。' and '实际休息' in '杠铃平板卧推 · 自报余力 3→2→0 次。上斜哑铃卧推 · 自报余力 3→2→0 次。绳索夹胸 · 自报余力 3→2→0 次。下次按相近的执行条件分别核对。')
+
+tests/integration/test_weekly_420.py:116: AssertionError
+___ test_same_counts_show_self_reported_reserve_and_its_signed_rows[values1] ___
+
+tmp_path = PosixPath('/run/user/UID/hz423/full03/worker-16/pytest-base/test_same_counts_show_self_rep1')
+values = (0, 2, 3)
+
+    @pytest.mark.parametrize("values", [(3, 2, 0), (0, 2, 3), (3, 2, 3)])
+    def test_same_counts_show_self_reported_reserve_and_its_signed_rows(tmp_path, values):
+        with closing(Repository(tmp_path / "reserve.db")) as repo:
+            rows = _seed(repo, effort={movement: values for movement in (BENCH, INCLINE, FLY)})
+            report, summary = _issue(repo)
+            card = summary["brief"]
+            series = "→".join(map(str, values))
+            assert "3 场" in card["finding"] and "8 次" in card["finding"]
+            assert "自报余力" in card["finding"] and series in card["finding"]
+>           assert "余力" in card["action"] and "实际休息" in card["action"]
+E           AssertionError: assert ('余力' in '杠铃平板卧推 · 自报余力 0→2→3 次。上斜哑铃卧推 · 自报余力 0→2→3 次。绳索夹胸 · 自报余力 0→2→3 次。下次按相近的执行条件分别核对。' and '实际休息' in '杠铃平板卧推 · 自报余力 0→2→3 次。上斜哑铃卧推 · 自报余力 0→2→3 次。绳索夹胸 · 自报余力 0→2→3 次。下次按相近的执行条件分别核对。')
+
+tests/integration/test_weekly_420.py:116: AssertionError
+___ test_same_counts_show_self_reported_reserve_and_its_signed_rows[values2] ___
+
+tmp_path = PosixPath('/run/user/UID/hz423/full03/worker-16/pytest-base/test_same_counts_show_self_rep2')
+values = (3, 2, 3)
+
+    @pytest.mark.parametrize("values", [(3, 2, 0), (0, 2, 3), (3, 2, 3)])
+    def test_same_counts_show_self_reported_reserve_and_its_signed_rows(tmp_path, values):
+        with closing(Repository(tmp_path / "reserve.db")) as repo:
+            rows = _seed(repo, effort={movement: values for movement in (BENCH, INCLINE, FLY)})
+            report, summary = _issue(repo)
+            card = summary["brief"]
+            series = "→".join(map(str, values))
+            assert "3 场" in card["finding"] and "8 次" in card["finding"]
+            assert "自报余力" in card["finding"] and series in card["finding"]
+>           assert "余力" in card["action"] and "实际休息" in card["action"]
+E           AssertionError: assert ('余力' in '杠铃平板卧推 · 自报余力 3→2→3 次。上斜哑铃卧推 · 自报余力 3→2→3 次。绳索夹胸 · 自报余力 3→2→3 次。下次按相近的执行条件分别核对。' and '实际休息' in '杠铃平板卧推 · 自报余力 3→2→3 次。上斜哑铃卧推 · 自报余力 3→2→3 次。绳索夹胸 · 自报余力 3→2→3 次。下次按相近的执行条件分别核对。')
+
+tests/integration/test_weekly_420.py:116: AssertionError
+____________ test_opposite_rir_changes_do_not_become_a_shared_score ____________
+
+tmp_path = PosixPath('/run/user/UID/hz423/full03/worker-16/pytest-base/test_opposite_rir_changes_do_n0')
+
+    def test_opposite_rir_changes_do_not_become_a_shared_score(tmp_path):
+        with closing(Repository(tmp_path / "opposite.db")) as repo:
+            _seed(repo, effort={BENCH: (3, 2, 0), INCLINE: (0, 2, 3)})
+            _, summary = _issue(repo)
+            for key, value in (("平板", "3→2→0"), ("上斜", "0→2→3")):
+                claim, = [c for c in summary["brief_claims"] if value in c["text"]]
+                assert key in claim["text"] and len(claim["evidence"]) == 1
+>           assert "余力变化" in summary["brief"]["update"]
+E           AssertionError: assert '余力变化' in '自报余力只作参考。条件不同，先保留实际次数。'
+
+tests/integration/test_weekly_420.py:217: AssertionError
+_________ test_reserve_comparison_uses_only_the_equal_part_of_the_run __________
+
+tmp_path = PosixPath('/run/user/UID/hz423/full03/worker-16/pytest-base/test_reserve_comparison_uses_o0')
+
+    def test_reserve_comparison_uses_only_the_equal_part_of_the_run(tmp_path):
+        with closing(Repository(tmp_path / "change.db")) as repo:
+            _seed(repo, (12, 6, 6), effort={key: (3, 2, 0) for key in (BENCH, INCLINE, FLY)})
+            _, summary = _issue(repo)
+            card = summary["brief"]
+            assert "低于" in card["finding"] and "自报余力 2→0 次" in card["finding"]
+>           assert "3→2" not in card["finding"] and "回升" in card["action"]
+E           AssertionError: assert ('3→2' not in '胸大肌｜本周 1 场，...余力 2→0 次，减少。'
+E             
+E             '3→2' is contained here:
+E               力 2→0 次，减少。 and '回升' in '杠铃平板卧推 · 自报余力 2→0 次。上斜哑铃卧推 · 自报余力 2→0 次。绳索夹胸 · 自报余力 2→0 次。下次按相近的执行条件分别核对。')
+
+tests/integration/test_weekly_420.py:226: AssertionError
+=========================== short test summary info ============================
+FAILED tests/integration/test_weekly_420.py::test_same_counts_show_self_reported_reserve_and_its_signed_rows[values0]
+FAILED tests/integration/test_weekly_420.py::test_same_counts_show_self_reported_reserve_and_its_signed_rows[values1]
+FAILED tests/integration/test_weekly_420.py::test_same_counts_show_self_reported_reserve_and_its_signed_rows[values2]
+FAILED tests/integration/test_weekly_420.py::test_opposite_rir_changes_do_not_become_a_shared_score
+FAILED tests/integration/test_weekly_420.py::test_reserve_comparison_uses_only_the_equal_part_of_the_run
+5 failed, 217 passed in 114.65s (0:01:54)

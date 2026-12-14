@@ -1,0 +1,71 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark"><title>HealthZIP 4.23 · 开发与验收</title>
+<style>
+*{box-sizing:border-box}html{scroll-padding-top:76px}body{margin:0;font:16px/1.65 -apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans CJK SC",sans-serif;background:linear-gradient(145deg,#def2f4,transparent 520px),#f1f5fa;color:#10263c;--muted:#405972;--panel:#ffffffeb;--soft:#e8f2f5;--border:#cfdde6;--brand:#076861;--ink:#10263c;--old:#984511;--shadow:0 8px 28px #103b6110;--button:#095d59;overflow-wrap:anywhere}
+@media(prefers-color-scheme:dark){body{background:linear-gradient(145deg,#10303d,transparent 520px),#0b1621;color:#f3f7ff;--ink:#f3f7ff;--muted:#b5c9da;--panel:#132434f5;--soft:#233a50;--border:#36536c;--brand:#82e1d6;--old:#f8b87e;--button:#126960;--shadow:none}}
+main,header>div,footer{width:min(1120px,94%);margin:auto}a{color:var(--brand);font-weight:600;text-decoration-thickness:1px;text-underline-offset:.2em}button,select{font:inherit;border:none;cursor:pointer;background:var(--soft);color:var(--ink);border-radius:12px;min-height:44px;padding:7px 13px}button:focus-visible,a:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #3485ee;outline-offset:2px}
+header{position:sticky;top:0;z-index:4;background:var(--panel);backdrop-filter:saturate(150%) blur(20px);border-bottom:1px solid var(--border)}
+header>div,.flex{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header>div{min-height:62px;flex-wrap:nowrap;justify-content:space-between}header a{white-space:nowrap;text-decoration:none}header select{max-width:53%;min-width:0;font-size:15px}
+h1,h2,h3,p,figure{margin:0}h1{font-size:clamp(28px,4.7vw,55px);letter-spacing:-.025em;line-height:1.22;margin:10px 0}h2{line-height:1.36;font-size:clamp(22px,3.1vw,31px);margin:5px 0 10px}h3{font-size:18px;line-height:1.4}p+p{margin-top:10px}small,.small{font-size:14px;color:var(--muted)}.eyebrow{font-size:14px;font-weight:750;color:var(--brand);letter-spacing:.08em}
+.intro{padding:32px 6px 18px}.intro p{color:var(--muted);max-width:780px}.intro a,.links a,.sources a,.documents a,.foot a{display:inline-flex;align-items:center;min-height:44px;padding:5px 4px}.intro .flex{margin-top:10px}
+.deck{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin:10px 0 17px}.deck a,.box,article{background:var(--panel);border:1px solid var(--border);box-shadow:var(--shadow);border-radius:23px}.deck a{display:block;text-decoration:none;padding:18px}.deck span{font-size:14px}.deck b{display:block;font-size:21px;line-height:1.45;color:var(--ink);margin-top:6px}.deck p{font-weight:450;color:var(--muted);margin-top:6px;font-size:15px}.box{padding:14px 18px}.catalog{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px}.catalog a{display:block;padding:10px 0;min-height:44px;border-top:1px solid var(--border);text-decoration:none}.catalog em{font-style:normal;margin-right:8px;color:var(--muted)}.box h3{margin-bottom:10px}
+article{padding:clamp(13px,2.8vw,30px);margin:24px auto}.case-head{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:14px}.seg{display:flex;background:var(--soft);border-radius:15px;padding:4px;gap:2px}.seg button{flex:1;font-weight:700;white-space:nowrap}.seg [aria-pressed=true],.shots [aria-pressed=true]{background:var(--button);color:white}.seg .before[aria-pressed=true]{background:#914111}
+.reading{display:grid;grid-template-columns:minmax(0,1fr) minmax(270px,355px);align-items:start;gap:24px}.reason{margin:14px 0;color:var(--muted)}.lead{font-size:18px;font-weight:560;line-height:1.65}.lead b{color:var(--brand)}.old .lead b{color:var(--old)}.shots{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0}.shots button{font-size:15px}.documents{border-block:1px solid var(--border);padding:8px 0}.documents a{margin-right:10px;font-size:15px}.viewer{display:block;background:var(--soft);border:1px solid var(--border);border-radius:17px;overflow:hidden}.viewer img{display:block;width:100%;height:auto;max-height:690px;object-fit:contain}.caption{text-align:center;padding-top:6px;font-size:14px;color:var(--muted)}.foot{margin-top:12px;display:flex;gap:15px;justify-content:space-between;border-top:1px solid var(--border)}details{margin-top:10px}summary{color:var(--brand);cursor:pointer;min-height:44px;padding:9px 0;font-weight:620}.limit{border-left:3px solid var(--border);padding-left:12px;margin:16px 0 8px;color:var(--muted)}.reason strong,.limit strong{color:var(--ink)}.sources a{margin-right:12px;font-size:14px}footer{padding:12px 0 56px}
+@media(max-width:720px){.deck,.reading,.catalog{grid-template-columns:1fr}.deck{gap:9px}.deck a{padding:13px 16px}.deck b{margin-top:0;font-size:19px}.deck p{margin-top:2px}.intro{padding:20px 0 5px}.reading{gap:8px}.reading>div{display:contents}.reading figure{order:3}.lead{order:1}.shots{order:2}.documents,.reason,.limit,.sources{order:4}.seg{width:100%}.case-head{gap:4px}.lead{font-size:16px}article{margin:15px auto}.viewer img{max-height:none}.documents a,.shots button{font-size:14px}.shots button{padding:7px 9px}.intro .flex{gap:3px}figure{max-width:390px;width:100%;margin:auto}.eyebrow{font-size:13px}}
+</style>
+<header><div><a href="#home">HealthZIP　4.23</a><select aria-label="跳到验收项" id="jump"><option value="home">选择问题或流程</option></select></div></header>
+<main id="home"><section class="intro">
+<div class="eyebrow">产品验收　/　2026.12.14　·　离线版</div><h1>这次训练，先核对什么？</h1>
+<p>从问卷、原组和身体记录回看 11 项修改。每个案例可切换 4.22 和 4.23，核对实际手机页面、完整原文与写入结果。全部使用合成输入。</p>
+<div class="flex links"><a href="read/acceptance.html">验收报告</a><a href="read/review.html">独立试读</a><a href="layout/index.html">首屏实测</a><a href="library.html">报告原文库</a><a href="source/HealthZIP_4.23.patch">源码补丁</a></div></section>
+<div class="eyebrow">优先查看　/　P0</div>
+<div class="deck"><a href="#item01"><span>01　问卷与计划　↗</span><b>右肩不适，暂停进阶</b><p>旧版确认后改到 65 kg。新版未核实前保留原计划，仍可手记。</p></a>
+<a href="#item02"><span>02　完成与尝试　↗</span><b>10 次完成后，还有一次中止</b><p>11/24 的成绩保留。11/27 的中止和未知原因也能点开查证。</p></a>
+<a href="#item03"><span>03　睡眠证据　↗</span><b>5 次回落，只有 1 次能比</b><p>睡眠配对只覆盖 11/5 至 11/8。最近 4 次缺对照，不能外推。</p></a></div>
+<section class="box"><h3>其余修改与完整流程</h3><div class="catalog" id="catalog"></div></section>
+<div id="cases"></div>
+<section class="box"><h2>核对和复跑</h2><div class="flex links"><a href="acceptance.md">验收原文</a><a href="acceptance_423.csv">验收表</a><a href="validation.json">机器可读结果</a><a href="read/replay.html">复现步骤</a><a href="read/rollback.html">回滚说明</a><a href="checks/full/summary.json">全量回归</a><a href="scale/summary.json">规模计时</a><a href="source/changes.txt">变更清单</a><a href="source/proof.json">补丁验证</a><a href="layout/index.html#bodies">身体指标补测</a><a href="read/limits.html">审阅边界</a></div></section>
+</main><footer class="small">离线材料　·　真实模型请求 0　·　仅用于合成条件下的产品核验。截图可点开查看原尺寸。</footer>
+<script>
+const rows=__DATA__;
+const el=(name,cls='',content='')=>{let e=document.createElement(name);e.className=cls;e.textContent=content;return e};
+function link(text,path,cls=''){let a=el('a',cls,text);a.href=path;return a}
+const jump=document.getElementById('jump');
+for(const row of rows){
+ const {id,title,priority,before,after,reason,control,limit,sides}=row;
+ const href='#item'+id;
+ const option=el('option','',id+' · '+title);option.value='item'+id;jump.add(option);
+ if(priority!=='P0'){const a=link(title,href);a.prepend(el('em','',id));document.getElementById('catalog').append(a)}
+ const card=el('article');card.id='item'+id;
+ const head=el('div','case-head'),titles=el('div');titles.append(el('div','eyebrow',priority+'　/　'+id),el('h2','',title));
+ const controls=el('div','seg'),b=el('button','before','4.22 修前'),a=el('button','after','4.23 修后');
+ controls.append(b,a);head.append(titles,controls);card.append(head);
+ const reading=el('div','reading'),copy=el('div'),lead=el('div','lead'),shots=el('div','shots'),docs=el('div','documents'),figure=el('figure');
+ const frame=link('','#','viewer'),img=el('img'),caption=el('figcaption','caption');
+ img.loading='lazy';frame.append(img);figure.append(frame,caption);
+ const paragraph=(label,value,cls='reason')=>{const p=el('p',cls);p.append(el('strong','',label+'　'),value);return p};
+ copy.append(lead,shots,docs,paragraph('原因与改动',reason),paragraph('正常对照',control),paragraph('验证边界',limit,'limit'));
+ const extra=el('details','sources');extra.append(el('summary','','核验文件与相关代码'));
+ for(const f of row.files)extra.append(link(f.split('/').pop(),'source/files/'+f));
+ for(const path of row.refs)extra.append(link(path,path));
+ copy.append(extra);reading.append(copy,figure);card.append(reading);
+ const foot=el('div','foot');foot.append(link('↑ 返回目录','#home'),link('查看原文库','library.html'));card.append(foot);
+ const change=old=>{
+   card.classList.toggle('old',old);b.setAttribute('aria-pressed',old);a.setAttribute('aria-pressed',!old);
+   lead.replaceChildren(el('b','',old?'4.22　':'4.23　'),old?before:after);
+   shots.replaceChildren();docs.replaceChildren();
+   for(const f of sides[old?'before':'after']){
+      if(f.path.endsWith('.png')){
+         const item=el('button','',f.label);shots.append(item);
+         item.onclick=()=>{for(const k of shots.children)k.setAttribute('aria-pressed',item===k);
+           img.alt=id+' '+title+' '+item.textContent;img.src=f.path;frame.href=f.path;caption.textContent=(old?'4.22':'4.23')+' · '+item.textContent+'　查看原图 ↗'};
+         if(shots.children.length===1)item.click();
+      }else docs.append(link(f.label,f.reader||f.path));
+   }
+ };
+ b.onclick=()=>change(true);a.onclick=()=>change(false);change(false);
+ document.getElementById('cases').append(card);
+}
+jump.onchange=()=>{location.hash=jump.value};
+window.addEventListener('hashchange',()=>{jump.value=location.hash.slice(1)||'home'});
+</script></html>

@@ -1,0 +1,199 @@
+"""Explicit management actions; normal navigation never imports or writes analysis."""
+from __future__ import annotations
+
+import sqlite3
+import tempfile
+from pathlib import Path
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
+
+import streamlit as st
+
+from healthzip.ai.client import AIConfig
+from healthzip.config import DEFAULT_DB_PATH
+from healthzip.db.repository import Repository
+from healthzip.importers.apple_xml import import_apple_zip
+from healthzip.importers.apple_zip import inspect_zip
+from healthzip.importers.incremental import sync_folder
+
+
+def _save_network_consent():
+    from healthzip.ui.health_explanation import set_network_consent
+
+    set_network_consent(st.session_state["_setting_network_consent"])
+
+
+def import_feedback(result, *, sync=False):
+    """Return a public receipt without paths, free-form exceptions or raw XML."""
+    if result.get("status") == "already_imported":
+        return "info", "此前已导入，未重复写入。"
+    batches = result.get("batches", []) if sync else [result]
+
+    def total(key, fallback=None):
+        return sum(int(row.get(key, row.get(fallback, 0)) or 0) for row in batches)
+
+    added, duplicate = total("new", "records_inserted"), total("duplicate", "records_deduplicated")
+    updated, deleted = total("updated"), total("deleted")
+    seen, skipped = total("records_seen"), total("records_skipped")
+    issues = total("invalid", "errors_count") + len(result.get("errors") or [])
+    failed = issues or result.get("status") in {"partial_failed", "failed"}
+    if not seen and not added and not duplicate:
+        if failed:
+            cause = "文件解析未完成" if result.get("status") == "partial_failed" else "读取未完成"
+            return "warning", cause + "，未新增记录。请检查文件是否完整、可读，格式是否正确。"
+        if sync:
+            if not result.get("files_seen"):
+                return "info", "未找到可同步的 JSON 或 JSONL 文件。请检查所选目录。"
+            if batches and all(row.get("status") == "unchanged" for row in batches):
+                return "info", "文件未变化，未重复写入。"
+        return "info", "未读到数据记录。请确认导出内容和日期范围。"
+
+    parts = [f"读取 {seen:,} 条"] if seen else []
+    hints = []
+    if skipped:
+        # A backfill can retain historical unknown types. Count this read only.
+        reasons = result.get("skipped_by_reason", {})
+        unknown = reasons.get("unknown_type", 0)
+        if "skipped_by_reason" not in result:
+            unknown = min(skipped, sum(result.get("unknown_type_counts", {}).values()))
+        if unknown:
+            parts.append(f"暂不支持 {unknown:,} 条")
+            hints.append("请保留原包以便后续重新导入。")
+        cycle = reasons.get("cycle_disabled", 0)
+        if cycle:
+            parts.append(f"未选周期数据，跳过 {cycle:,} 条")
+        invalid = reasons.get("invalid_timestamp", 0)
+        if invalid:
+            parts.append(f"时间无效，跳过 {invalid:,} 条")
+        other = skipped - unknown - cycle - invalid
+        if other:
+            parts.append(f"另跳过 {other:,} 条")
+    parts.append(f"新增 {added:,} 条" if added else "未新增")
+    for field, label in ((duplicate, "重复"), (updated, "更新"), (deleted, "删除")):
+        if field:
+            parts.append(f"{label} {field:,} 条")
+    if failed:
+        parts.append(f"{issues} 项需要检查" if issues else "部分未完成")
+        hints.append("请检查数据格式、时间和文件完整性。")
+    message = "，".join(parts) + "。" + "".join(hints)
+    if failed:
+        return "warning", "本次读取未完成。" + message
+    return ("info" if skipped or not (added or updated or deleted) else "success"), message
+
+
+def import_summary(result, *, sync=False):
+    style, message = import_feedback(result, sync=sync)
+    getattr(st, style)(("增量同步 · " if sync else "Apple Health · ") + message)
+
+
+def render_settings():
+    st.subheader("设置")
+    st.caption("管理当前数据工作区、导入来源和可选解释服务。")
+    section = st.radio("设置内容", ["基础资料", "导入与同步", "模型与资料库", "数据诊断"], horizontal=True, key="settings_section")
+    if section == "基础资料":
+        from healthzip.ui.basic_profile import render_basic_profile
+        repo = Repository(st.session_state["database_path"])
+        try:
+            render_basic_profile(repo, st.session_state.get("analysis_timezone", "Asia/Shanghai"))
+        finally:
+            repo.close()
+        from healthzip.ui.preferences import load_preferences, persist_widget
+        workspace = st.session_state["database_path"]
+        key = "cycle_enabled:" + str(Path(workspace).resolve())
+        st.checkbox("在身体中显示周期与症状", value=bool(load_preferences(workspace).get("cycle_enabled")), key=key,
+                    on_change=persist_widget, args=(workspace, key, "cycle_enabled"))
+        return
+    if section == "数据诊断":
+        from healthzip.quality.coverage import inventory
+        repo = Repository(st.session_state["database_path"])
+        try:
+            st.json(inventory(repo))
+        finally:
+            repo.close()
+        return
+    if section == "模型与资料库":
+        _render_model_settings()
+        if st.toggle("打开本地资料库管理", key="settings_library"):
+            from healthzip.ui.knowledge_page import render_knowledge
+            render_knowledge()
+        return
+    with st.form("workspace_settings"):
+        database = st.text_input("SQLite 路径", st.session_state.get("database_path", str(DEFAULT_DB_PATH)))
+        zone = st.text_input("分析时区", st.session_state.get("analysis_timezone", "Asia/Shanghai"))
+        if st.form_submit_button("保存工作区设置", type="primary"):
+            try:
+                ZoneInfo(zone)
+                with_repository = Repository(database)
+                with_repository.close()
+            except (ZoneInfoNotFoundError, ValueError, OSError, sqlite3.Error) as exc:
+                st.error(f"设置未保存：{exc}")
+            else:
+                from healthzip.ui.calendar_cards import clear_card
+                clear_card()
+                st.session_state["database_path"] = database
+                st.session_state["analysis_timezone"] = zone
+                st.success("工作区与时区已保存；浏览器训练草稿按工作区隔离。")
+    st.write("导入与同步")
+    scope = str(Path(st.session_state["database_path"]).resolve())
+    results = st.session_state.setdefault("workspace_import_results", {}).setdefault(scope, {})
+    with st.form("apple_import"):
+        uploaded_archive = st.file_uploader("上传 Apple Health ZIP", type=["zip"], key="apple_import_upload")
+        archive = st.text_input("Apple Health ZIP 路径", "")
+        st.caption("可上传导出压缩包或填写本机路径；上传文件优先使用，沿用同一流式导入。")
+        include_cycle = st.checkbox("保留周期数据导入（可选）", value=False)
+        submitted = st.form_submit_button("流式导入")
+    if submitted:
+        results.pop("import", None)
+        try:
+            repo = Repository(st.session_state["database_path"])
+            try:
+                with st.spinner("正在导入；保留原始来源与时间…"):
+                    if uploaded_archive is not None:
+                        with tempfile.TemporaryDirectory(prefix="healthzip-upload-", dir=repo.path.parent) as folder:
+                            temporary = Path(folder) / "apple-health.zip"
+                            uploaded_archive.seek(0)
+                            with temporary.open("wb") as destination:
+                                while block := uploaded_archive.read(1024 * 1024):
+                                    destination.write(block)
+                            inspect_zip(temporary)
+                            results["import"] = import_apple_zip(temporary, repo, include_cycle=include_cycle).as_dict()
+                    else:
+                        inspect_zip(archive)
+                        results["import"] = import_apple_zip(archive, repo, include_cycle=include_cycle).as_dict()
+            finally:
+                repo.close()
+        except Exception as exc:
+            results["import"] = {"status": "failed", "errors": [str(exc)]}
+    if results.get("import"):
+        import_summary(results["import"])
+    with st.form("incremental_sync"):
+        folder = st.text_input("手机增量同步目录（JSON/JSONL）", "")
+        source = st.text_input("同步来源名称", "phone_export")
+        sync = st.form_submit_button("扫描增量数据")
+    if sync:
+        results.pop("sync", None)
+        repo = None
+        try:
+            repo = Repository(st.session_state["database_path"])
+            with st.spinner("正在检查增量文件…"):
+                results["sync"] = sync_folder(folder, repo, source_name=source or "phone_export")
+        except Exception as exc:
+            results["sync"] = {"status": "failed", "errors": [str(exc)]}
+        finally:
+            if repo is not None:
+                repo.close()
+    if results.get("sync"):
+        import_summary(results["sync"], sync=True)
+
+
+def _render_model_settings():
+    st.write("模型解释")
+    config = AIConfig.from_env()
+    st.caption("已配置模型服务。" if config else "尚未配置模型服务；事实、图表与训练记录均可正常使用。")
+    st.checkbox("允许将解释所需的最小结构化摘要发送到已配置模型服务",
+                value=st.session_state.get("health_explanation_network_consent", False),
+                key="_setting_network_consent", on_change=_save_network_consent)
+    with st.expander("配置说明"):
+        st.write("服务使用环境变量 HEALTHZIP_AI_BASE_URL、HEALTHZIP_AI_MODEL、HEALTHZIP_AI_API_KEY。"
+                 "端点支持 JSON Schema 时，可设置 HEALTHZIP_AI_MUSCLE_JUDGMENT_SCHEMA=selection，让模型选择可核对的比较依据。"
+                 "修改后重启本地服务。密钥不在页面回显或写入报告。")
+        st.caption("授权在当前浏览会话内持续有效，可随时取消。周报、月报和练前回顾只发送研判所需的去标识记录，以及在本地资料库中获准发往当前模型的段落。")

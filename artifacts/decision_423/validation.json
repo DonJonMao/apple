@@ -1,0 +1,5021 @@
+{
+  "version": "4.23",
+  "base": {
+    "branch": "feat/healthzip-monthly-v3",
+    "head": "6560095c30386640405d8bb02d04144921d7c0a1",
+    "files": [
+      "app.py",
+      "src/healthzip/ai/muscle_body.py",
+      "src/healthzip/ai/muscle_judgment.py",
+      "src/healthzip/ai/muscle_selection.py",
+      "src/healthzip/analytics/muscle_judgment.py",
+      "src/healthzip/analytics/report_observations.py",
+      "src/healthzip/analytics/weekly_observations.py",
+      "src/healthzip/analytics/workouts.py",
+      "src/healthzip/analytics/workspace_summary.py",
+      "src/healthzip/analytics/workspaces.py",
+      "src/healthzip/db/repository.py",
+      "src/healthzip/db/temporal_schema.py",
+      "src/healthzip/importers/apple_xml.py",
+      "src/healthzip/state_log.py",
+      "src/healthzip/training/current.py",
+      "src/healthzip/training/daily_decisions.py",
+      "src/healthzip/training/daily_history.py",
+      "src/healthzip/training/option_scope.py",
+      "src/healthzip/training/review_option.py",
+      "src/healthzip/training/service.py",
+      "src/healthzip/training/session_review.py",
+      "src/healthzip/training/session_review_reading.py",
+      "src/healthzip/training/state_scope.py",
+      "src/healthzip/ui/assets/glass.css",
+      "src/healthzip/ui/assets/report_graph.css",
+      "src/healthzip/ui/body_pages.py",
+      "src/healthzip/ui/body_workspace.py",
+      "src/healthzip/ui/calendar_cards.py",
+      "src/healthzip/ui/health_comparison.py",
+      "src/healthzip/ui/navigation.py",
+      "src/healthzip/ui/overview.py",
+      "src/healthzip/ui/phase4_report.py",
+      "src/healthzip/ui/question_page.py",
+      "src/healthzip/ui/report_graph.js",
+      "src/healthzip/ui/report_graph.py",
+      "src/healthzip/ui/report_observations.py",
+      "src/healthzip/ui/review_page.py",
+      "src/healthzip/ui/settings_page.py",
+      "src/healthzip/ui/strength_component/workbench.js",
+      "src/healthzip/ui/theme.py",
+      "src/healthzip/ui/training_bridge.py",
+      "src/healthzip/ui/training_workbench.py",
+      "src/healthzip/ui/workflow_page.py",
+      "src/healthzip/ui/workout_page.py",
+      "src/healthzip/workflows/multi_period.py",
+      "src/healthzip/workflows/muscle_judgment.py",
+      "src/healthzip/workflows/muscle_judgment_reading.py",
+      "src/healthzip/workflows/observation_followup.py",
+      "src/healthzip/workflows/observation_handoff.py",
+      "src/healthzip/workflows/observation_prose.py",
+      "src/healthzip/workflows/period_report.py",
+      "src/healthzip/workflows/report_attempts.py",
+      "src/healthzip/workflows/report_catalog.py",
+      "src/healthzip/workflows/report_graph.py",
+      "src/healthzip/workflows/report_objects.py",
+      "src/healthzip/workflows/report_reading.py",
+      "src/healthzip/workflows/weekly_reading.py",
+      "tests/integration/test_action_scope_423.py",
+      "tests/integration/test_calendar_cards_423.py",
+      "tests/integration/test_f1f4_target_coverage.py",
+      "tests/integration/test_option_scope_422.py",
+      "tests/integration/test_pretraining_state_418.py",
+      "tests/integration/test_report_daily_reading_projection.py",
+      "tests/integration/test_report_decisions_423.py",
+      "tests/integration/test_report_graph_interface_423.py"
+    ],
+    "changed": 65,
+    "base": "e8641516ca58cc0e266f345d6afd23d472f7fa4134b445168cf96094653c14e2",
+    "candidate": "1235ac29b60ffa0247936e0e2852799f88d200115f301e6f1fd3316ea8ca1e9f",
+    "patch_sha256": "004ca9a1b160627e31cd44f7f77a6d8dc59394c57662b0eeee09d894a61ac94e",
+    "roundtrip": [
+      {
+        "operation": "apply",
+        "ok": true,
+        "sha256": "1235ac29b60ffa0247936e0e2852799f88d200115f301e6f1fd3316ea8ca1e9f"
+      },
+      {
+        "operation": "undo",
+        "ok": true,
+        "sha256": "e8641516ca58cc0e266f345d6afd23d472f7fa4134b445168cf96094653c14e2"
+      }
+    ]
+  },
+  "results": {
+    "candidate": "1235ac29b60ffa0247936e0e2852799f88d200115f301e6f1fd3316ea8ca1e9f",
+    "pytest": {
+      "expected_count": 4456,
+      "executed_count": 4456,
+      "finished_count": 4456,
+      "missing_nodeids": [],
+      "unexpected_nodeids": [],
+      "duplicate_execution_nodeids": [],
+      "collection_missing_nodeids": [],
+      "collection_unexpected_nodeids": [],
+      "duplicate_collection_nodeids": [],
+      "unfinished_nodeids": [],
+      "duplicate_finish_nodeids": [],
+      "exact_identity_match": true
+    },
+    "outcomes": {
+      "passed": 4456
+    },
+    "skipped": 0,
+    "xfail": 0,
+    "xpass": 0,
+    "node": 20,
+    "reports": 54,
+    "report_browser": 30,
+    "probes": 13,
+    "probe_browser": 8,
+    "extra_body_browser": 7,
+    "layout": {
+      "390-100": {
+        "visible": [
+          14,
+          14
+        ],
+        "element_visible": [
+          14,
+          14
+        ]
+      },
+      "1440-100": {
+        "visible": [
+          14,
+          14
+        ],
+        "element_visible": [
+          14,
+          14
+        ]
+      },
+      "320-100": {
+        "visible": [
+          14,
+          14
+        ],
+        "element_visible": [
+          14,
+          14
+        ]
+      },
+      "320-150": {
+        "visible": [
+          10,
+          4
+        ],
+        "element_visible": [
+          10,
+          2
+        ]
+      }
+    },
+    "history_tasks": 53,
+    "old_reports": 19,
+    "scale": [
+      {
+        "period": "week",
+        "scenario": "targets",
+        "audit": {
+          "sessions": 71,
+          "work_sets": 213,
+          "scoped_current": 213,
+          "unassigned": 0,
+          "comparison_refs": 371,
+          "originals_verified": 584,
+          "runs": [
+            {
+              "exercise": "psa.ex.dumbbell_incline_press",
+              "direction": "level",
+              "transitions_verified": 80,
+              "first": "2026-11-22T08:08:40+08:00",
+              "last": "2026-11-29T14:53:40+08:00",
+              "first_id": "444b9df5-ce86-552c-a442-5b8b6931b473",
+              "first_revision": 2,
+              "last_id": "98b94741-59dc-5920-b86e-a24accf3fe46",
+              "last_revision": 2
+            },
+            {
+              "exercise": "psa.ex.barbell_bench_press",
+              "direction": "level",
+              "transitions_verified": 80,
+              "first": "2026-11-22T08:03:40+08:00",
+              "last": "2026-11-29T14:48:40+08:00",
+              "first_id": "d465222e-0beb-571e-a8e5-c2fc78f01a6c",
+              "first_revision": 2,
+              "last_id": "2ad91849-cc61-5431-adf7-4dfa48cc4d75",
+              "last_revision": 2
+            },
+            {
+              "exercise": "psa.ex.cable_chest_fly",
+              "direction": "level",
+              "transitions_verified": 297,
+              "first": "2026-10-19T18:13:40+08:00",
+              "last": "2026-11-29T14:58:40+08:00",
+              "first_id": "516dfc20-9551-520e-b31f-e7bc641c7d65",
+              "first_revision": 2,
+              "last_id": "808e078d-ea09-59d7-bdef-e0514a107efd",
+              "last_revision": 2
+            }
+          ]
+        },
+        "service_cold_generation_s": 24.632365077733994,
+        "service_hot_generation_p95_s": 0.08388051390647888,
+        "service_first_reopen_s": 0.03317371755838394,
+        "service_hot_reopen_p95_s": 0.08820293098688126,
+        "browser_first_reopen_s": 1.5302259847521782,
+        "browser_hot_reopen_p95_s": 0.36204105615615845,
+        "browser_pass": true,
+        "download_first_s": 0.04415412247180939,
+        "download_hot_p95_s": 0.07308169454336166,
+        "downloads_verified": 31,
+        "read_only": true
+      },
+      {
+        "period": "week",
+        "scenario": "personal",
+        "audit": {
+          "sessions": 2,
+          "work_sets": 16
+        },
+        "service_cold_generation_s": 10.094886638224125,
+        "service_hot_generation_p95_s": 0.04746995121240616,
+        "service_first_reopen_s": 0.009032443165779114,
+        "service_hot_reopen_p95_s": 0.07358382642269135,
+        "browser_first_reopen_s": 1.0866185650229454,
+        "browser_hot_reopen_p95_s": 0.4886878803372383,
+        "browser_pass": true,
+        "download_first_s": 0.06728139519691467,
+        "download_hot_p95_s": 0.11272523552179337,
+        "downloads_verified": 31,
+        "read_only": true
+      },
+      {
+        "period": "month",
+        "scenario": "targets",
+        "audit": {
+          "sessions": 312,
+          "work_sets": 966,
+          "scoped_current": 918,
+          "unassigned": 48,
+          "comparison_refs": 0,
+          "originals_verified": 918
+        },
+        "service_cold_generation_s": 23.010177113115788,
+        "service_hot_generation_p95_s": 0.18184849619865417,
+        "service_first_reopen_s": 0.1620221883058548,
+        "service_hot_reopen_p95_s": 0.20679591596126556,
+        "browser_first_reopen_s": 1.5389366745948792,
+        "browser_hot_reopen_p95_s": 0.4809269607067108,
+        "browser_pass": true,
+        "download_first_s": 0.09978996217250824,
+        "download_hot_p95_s": 0.1378333568572998,
+        "downloads_verified": 31,
+        "read_only": true
+      },
+      {
+        "period": "month",
+        "scenario": "personal",
+        "audit": {
+          "sessions": 6,
+          "work_sets": 48
+        },
+        "service_cold_generation_s": 6.438599161803722,
+        "service_hot_generation_p95_s": 0.11887792497873306,
+        "service_first_reopen_s": 0.02982090413570404,
+        "service_hot_reopen_p95_s": 0.1254199519753456,
+        "browser_first_reopen_s": 1.6844346523284912,
+        "browser_hot_reopen_p95_s": 0.5981606766581535,
+        "browser_pass": true,
+        "download_first_s": 0.06275462359189987,
+        "download_hot_p95_s": 0.06747828423976898,
+        "downloads_verified": 31,
+        "read_only": true
+      }
+    ],
+    "models": {
+      "real_requests": 0,
+      "controlled_report_successes": 4,
+      "controlled_opening_replies": 2,
+      "controlled_report_failure_before_transport": 1
+    }
+  },
+  "requirements": [
+    {
+      "id": "01",
+      "priority": "P0",
+      "title": "右肩不适后，谁还能进阶",
+      "scene": "不适报告、动作适用范围与进阶写入",
+      "expected": "新不适不能被早先否认覆盖。受影响动作不能进阶，正常对照仍可采纳。",
+      "before": "先否认再填右肩疼痛，旧回顾仍说无相关不适。持受控许可手动确认后，计划从 60 kg × 8–12 改成 65 kg × 8。",
+      "after": "新版保留部位、原话和动作实例。未关联、暂不确定及明确受影响时均保留 60 kg × 8–12，成功采纳为 0，实绩三项均空。",
+      "reason": "旧部位匹配跳过后报，沿用了旧否认。问卷增加可选关联，回顾与候选共用适用性，事务内复算当前状态与许可。",
+      "control": "明确本项无关、其他条件成立时，仍能明确采纳 65 kg × 8 一次。7 种过期按钮均拒写，双连接竞争、双击与重放未重复写入。",
+      "limit": "不根据文字判断病情。旧记录没有关联时需澄清。",
+      "files": [
+        "src/healthzip/ui/training_workbench.py",
+        "src/healthzip/state_log.py",
+        "src/healthzip/training/state_scope.py",
+        "src/healthzip/training/service.py",
+        "src/healthzip/training/review_option.py",
+        "src/healthzip/training/option_scope.py"
+      ],
+      "refs": [
+        "train/summary.json",
+        "train/race.json",
+        "train/compat.json",
+        "train/README.md"
+      ],
+      "sides": {
+        "before": [
+          {
+            "label": "刷新回顾",
+            "path": "train/before/full_ui_4.22/03-after-refresh.png"
+          },
+          {
+            "label": "两次问卷中的后一次",
+            "path": "train/before/full_ui_4.22/01-user-input.png"
+          },
+          {
+            "label": "计划详情",
+            "path": "train/before/full_ui_4.22/04-plan.png"
+          },
+          {
+            "label": "签发原文",
+            "path": "train/before/full_ui_4.22/review.txt"
+          },
+          {
+            "label": "原文与事实对象",
+            "path": "train/before/full_ui_4.22/review.json"
+          },
+          {
+            "label": "输入与写入回执",
+            "path": "train/before/full_ui_4.22/receipt.json"
+          },
+          {
+            "label": "确认后误写",
+            "path": "train/before/full_ui_4.22/05-adopted.png"
+          }
+        ],
+        "after": [
+          {
+            "label": "刷新回顾",
+            "path": "train/after/full_ui_4.23/03-after-refresh.png"
+          },
+          {
+            "label": "两次问卷中的后一次",
+            "path": "train/after/full_ui_4.23/01-user-input.png"
+          },
+          {
+            "label": "计划详情",
+            "path": "train/after/full_ui_4.23/04-plan.png"
+          },
+          {
+            "label": "签发原文",
+            "path": "train/after/full_ui_4.23/review.txt"
+          },
+          {
+            "label": "原文与事实对象",
+            "path": "train/after/full_ui_4.23/review.json"
+          },
+          {
+            "label": "输入与写入回执",
+            "path": "train/after/full_ui_4.23/receipt.json"
+          },
+          {
+            "label": "核对此前报告",
+            "path": "train/after/full_ui_4.23/06-clarify.png"
+          },
+          {
+            "label": "明确影响",
+            "path": "train/after/affected/receipt.json"
+          },
+          {
+            "label": "明确无关可采纳",
+            "path": "train/after/unrelated/receipt.json"
+          },
+          {
+            "label": "并发核验",
+            "path": "train/race.json"
+          }
+        ]
+      },
+      "status": "已测范围通过"
+    },
+    {
+      "id": "02",
+      "priority": "P0",
+      "title": "11/24 完成，11/27 中止",
+      "scene": "同时显示最近完成与最近尝试",
+      "expected": "区分完成与中止，两者日期均可追溯。显示已知不适和质量限制。",
+      "before": "周报显示最近 11/24、多 1 次，月报显示提高。中止只在签发正文中可查。",
+      "after": "周月首层同时显示 11/24 完成 10 次、11/27 第 1 组 0 次中止、原因未记录。只计周 1 组、月 3 组。原组弹层逐条核对 UUID 和修订。末次 5 次的两种限制都显示。",
+      "reason": "中止脱离了图表投影。签发时冻结独立尝试与限制，按动作、设备、侧别、组位和负荷口径区分，跟进不跨中止串成提高。",
+      "control": "0 RIR 正常完成，跳过和草稿不算中止。中止后 11 次另作起点，下一次 12 次可显示 +1。纯中止的后续周报说明没有新完成组。",
+      "limit": "缺失原因仍为未知。中止不补成有效 0 次。",
+      "files": [
+        "src/healthzip/workflows/report_attempts.py",
+        "src/healthzip/workflows/report_graph.py",
+        "src/healthzip/workflows/report_reading.py",
+        "src/healthzip/workflows/observation_handoff.py",
+        "src/healthzip/workflows/observation_followup.py",
+        "src/healthzip/training/daily_history.py",
+        "src/healthzip/ui/report_graph.js"
+      ],
+      "refs": [
+        "checks/green.json",
+        "after/zero_latest/live/week-attempt0.json",
+        "after/holdout/break/report.md",
+        "layout/after/zero_reps/report.md"
+      ],
+      "sides": {
+        "before": [
+          {
+            "label": "手机页面",
+            "path": "before/zero_latest/live/week.png"
+          },
+          {
+            "label": "月报",
+            "path": "before/zero_latest/live/month.png"
+          },
+          {
+            "label": "完整周报",
+            "path": "before/zero_latest/live/week.md"
+          },
+          {
+            "label": "完整月报",
+            "path": "before/zero_latest/live/month.md"
+          },
+          {
+            "label": "浏览器原组",
+            "path": "before/zero_latest/live/raw.json"
+          },
+          {
+            "label": "冻结图表",
+            "path": "before/zero_latest/live/week.json"
+          },
+          {
+            "label": "合成输入",
+            "path": "before/zero_latest/case.json"
+          }
+        ],
+        "after": [
+          {
+            "label": "手机页面",
+            "path": "after/zero_latest/live/week.png"
+          },
+          {
+            "label": "月报",
+            "path": "after/zero_latest/live/month.png"
+          },
+          {
+            "label": "完整周报",
+            "path": "after/zero_latest/live/week.md"
+          },
+          {
+            "label": "完整月报",
+            "path": "after/zero_latest/live/month.md"
+          },
+          {
+            "label": "浏览器原组",
+            "path": "after/zero_latest/live/raw.json"
+          },
+          {
+            "label": "冻结图表",
+            "path": "after/zero_latest/live/week.json"
+          },
+          {
+            "label": "合成输入",
+            "path": "after/zero_latest/case.json"
+          },
+          {
+            "label": "中止原组",
+            "path": "after/zero_latest/live/week-attempt0.png"
+          },
+          {
+            "label": "不适与质量受限",
+            "path": "after/unusable_end/live/week.png"
+          },
+          {
+            "label": "正常 0 RIR",
+            "path": "layout/after/zero_rir/390.png"
+          },
+          {
+            "label": "重开及下载",
+            "path": "after/zero_latest/live/week-receipt.json"
+          },
+          {
+            "label": "再次中止原文",
+            "path": "train/attempts/after/stop/next.md"
+          },
+          {
+            "label": "下一场三分支",
+            "path": "train/attempts/after/checks.json"
+          }
+        ]
+      },
+      "status": "已测范围通过"
+    },
+    {
+      "id": "03",
+      "priority": "P0",
+      "title": "五次回落，只有一次能比睡眠",
+      "scene": "睡眠解释必须说明真正覆盖了多少次变化",
+      "expected": "只说明 1/5 有睡眠对照及其日期，最新 4 次缺失。",
+      "before": "旧月报用有配对的子集概括全部，写成“回落前睡眠没有缩短”。",
+      "after": "从合成原组独立数得 5 次下降，只有 11/5→8 两晚均 405 分钟，最近 4 次缺可比记录。保留 11/5 少睡而 8→10 次的反例。",
+      "reason": "旧判断先过滤身体记录。现在先计算同条件相邻回落，再按两端身份、来源、协议和可见时间配对，冻结分母、最近缺口和反例。",
+      "control": "0/5、1/5、5/5、协议切换及单晚有值分开。独立上斜 3/3，移去第三晚后 1/3，下降方向未变。",
+      "limit": "身体记录仅支持描述共同变化，不提供因果或恢复评分。",
+      "files": [
+        "src/healthzip/analytics/report_observations.py",
+        "src/healthzip/analytics/weekly_observations.py",
+        "src/healthzip/workflows/observation_prose.py",
+        "src/healthzip/workflows/report_graph.py",
+        "src/healthzip/ai/muscle_body.py"
+      ],
+      "refs": [
+        "checks/green.json",
+        "after/holdout/full/raw.json",
+        "after/holdout/removed/graph.json"
+      ],
+      "sides": {
+        "before": [
+          {
+            "label": "手机页面",
+            "path": "before/gap_most/live/month.png"
+          },
+          {
+            "label": "选中末日",
+            "path": "before/gap_most/live/month-last.png"
+          },
+          {
+            "label": "完整周报",
+            "path": "before/gap_most/live/week.md"
+          },
+          {
+            "label": "完整月报",
+            "path": "before/gap_most/live/month.md"
+          },
+          {
+            "label": "浏览器原组",
+            "path": "before/gap_most/live/raw.json"
+          },
+          {
+            "label": "冻结图表",
+            "path": "before/gap_most/live/month.json"
+          },
+          {
+            "label": "合成输入",
+            "path": "before/gap_most/case.json"
+          }
+        ],
+        "after": [
+          {
+            "label": "手机页面",
+            "path": "after/gap_most/live/month.png"
+          },
+          {
+            "label": "选中末日",
+            "path": "after/gap_most/live/month-last.png"
+          },
+          {
+            "label": "完整周报",
+            "path": "after/gap_most/live/week.md"
+          },
+          {
+            "label": "完整月报",
+            "path": "after/gap_most/live/month.md"
+          },
+          {
+            "label": "浏览器原组",
+            "path": "after/gap_most/live/raw.json"
+          },
+          {
+            "label": "冻结图表",
+            "path": "after/gap_most/live/month.json"
+          },
+          {
+            "label": "合成输入",
+            "path": "after/gap_most/case.json"
+          },
+          {
+            "label": "三降三对",
+            "path": "after/holdout/full/report.md"
+          },
+          {
+            "label": "移去一晚",
+            "path": "after/holdout/removed/report.md"
+          },
+          {
+            "label": "重开及下载",
+            "path": "after/gap_most/live/month-receipt.json"
+          },
+          {
+            "label": "同库删除一晚后",
+            "path": "after/removed-night/reissued.md"
+          },
+          {
+            "label": "删除前后签发身份",
+            "path": "after/removed-night/receipt.json"
+          }
+        ]
+      },
+      "status": "已测范围通过"
+    },
+    {
+      "id": "04",
+      "priority": "P1",
+      "title": "首组升、次组降",
+      "scene": "标题保留组位、条件和相反方向",
+      "expected": "两项卧推各自首组增、次组降，标题和行动不丢组位。",
+      "before": "标题写“两项卧推各少 1 次，两项卧推各多 1 次”，没有组位。",
+      "after": "平板与上斜首组各 +1，次组各 −1，夹胸持平。月报分别显示 8→11、12→9，夹胸四场均 12。首组实绩不替次组作答。",
+      "reason": "简称参与重复判断，异向任务被误合并。先按全行原始任务、组位、条件和方向分组，再生成标题和行动。",
+      "control": "独立划船与下拉末差分别 −2、+3 和 +4、−3。另查换器械、缺位和多部位。",
+      "limit": "不能唯一对齐的组分开显示。跨年、左右侧和双器械另有 6 库服务签发，未对其逐一浏览器验收。",
+      "files": [
+        "src/healthzip/workflows/report_graph.py",
+        "src/healthzip/analytics/muscle_judgment.py",
+        "src/healthzip/training/daily_decisions.py",
+        "src/healthzip/training/session_review_reading.py"
+      ],
+      "refs": [
+        "after/holdout/split/graph.json",
+        "layout/after/equipment/report.md",
+        "after/journey/B/next.json"
+      ],
+      "sides": {
+        "before": [
+          {
+            "label": "手机页面",
+            "path": "before/chest_conflict/live/week.png"
+          },
+          {
+            "label": "同期",
+            "path": "before/chest_conflict/live/week-aligned.png"
+          },
+          {
+            "label": "组位月报",
+            "path": "before/chest_conflict/live/month.png"
+          },
+          {
+            "label": "完整周报",
+            "path": "before/chest_conflict/live/week.md"
+          },
+          {
+            "label": "完整月报",
+            "path": "before/chest_conflict/live/month.md"
+          },
+          {
+            "label": "浏览器原组",
+            "path": "before/chest_conflict/live/raw.json"
+          },
+          {
+            "label": "冻结图表",
+            "path": "before/chest_conflict/live/week.json"
+          },
+          {
+            "label": "合成输入",
+            "path": "before/chest_conflict/case.json"
+          }
+        ],
+        "after": [
+          {
+            "label": "手机页面",
+            "path": "after/chest_conflict/live/week.png"
+          },
+          {
+            "label": "同期",
+            "path": "after/chest_conflict/live/week-aligned.png"
+          },
+          {
+            "label": "组位月报",
+            "path": "after/chest_conflict/live/month.png"
+          },
+          {
+            "label": "完整周报",
+            "path": "after/chest_conflict/live/week.md"
+          },
+          {
+            "label": "完整月报",
+            "path": "after/chest_conflict/live/month.md"
+          },
+          {
+            "label": "浏览器原组",
+            "path": "after/chest_conflict/live/raw.json"
+          },
+          {
+            "label": "冻结图表",
+            "path": "after/chest_conflict/live/week.json"
+          },
+          {
+            "label": "合成输入",
+            "path": "after/chest_conflict/case.json"
+          },
+          {
+            "label": "划船与下拉反向",
+            "path": "after/holdout/split/report.md"
+          },
+          {
+            "label": "下载回执",
+            "path": "after/chest_conflict/live/week-receipt.json"
+          },
+          {
+            "label": "跨年和左右侧",
+            "path": "train/extra-history/after/checks.json"
+          }
+        ]
+      },
+      "status": "已测范围通过"
+    },
+    {
+      "id": "05",
+      "priority": "P1",
+      "title": "同重也要核对次数",
+      "scene": "计划核对、确认写入与采纳后的显示保持一致",
+      "expected": "明确范围变为固定值，统一核对规则，确认后改目标计划一次。",
+      "before": "计划 60 kg × 8–12 变成固定 12，旧版可直接确认，采纳后新值又称原计划。",
+      "after": "明确采用现计划上限。上次 6 次和 10 次分别多 6、2 次。查看和核对未写计划，显式确认后只改目标组，显示当前计划及采纳前。",
+      "reason": "旧检查只按重量变化触发。比较次数范围、组位、单位和口径、休息、余力及许可，使用服务器持久化的核对事件。",
+      "control": "6、12 只改第二组，12、6 只改第一组。已等价、无许可、未达标均不写。",
+      "limit": "数值候选由合成许可触发，不能代表真实建议。",
+      "files": [
+        "src/healthzip/training/option_scope.py",
+        "src/healthzip/training/review_option.py",
+        "src/healthzip/training/service.py",
+        "src/healthzip/ui/strength_component/workbench.js",
+        "src/healthzip/ui/training_bridge.py"
+      ],
+      "refs": [
+        "train/summary.json",
+        "train/options/ui/last_met_only/ui.json",
+        "train/options/ui/first_met_only/ui.json"
+      ],
+      "sides": {
+        "before": [
+          {
+            "label": "方案详情",
+            "path": "train/before/reps_6/04-plan.png"
+          },
+          {
+            "label": "采纳后",
+            "path": "train/before/reps_6/05-adopted.png"
+          },
+          {
+            "label": "上次 10 次对照",
+            "path": "train/before/reps_10/04-plan.png"
+          },
+          {
+            "label": "上次 6 次回执",
+            "path": "train/before/reps_6/receipt.json"
+          },
+          {
+            "label": "上次 10 次回执",
+            "path": "train/before/reps_10/receipt.json"
+          },
+          {
+            "label": "签发原文",
+            "path": "train/before/reps_6/review.txt"
+          },
+          {
+            "label": "完整签发对象",
+            "path": "train/before/reps_6/review.json"
+          }
+        ],
+        "after": [
+          {
+            "label": "方案详情",
+            "path": "train/after/reps_6/04-plan.png"
+          },
+          {
+            "label": "采纳后",
+            "path": "train/after/reps_6/05-adopted.png"
+          },
+          {
+            "label": "上次 10 次对照",
+            "path": "train/after/reps_10/04-plan.png"
+          },
+          {
+            "label": "上次 6 次回执",
+            "path": "train/after/reps_6/receipt.json"
+          },
+          {
+            "label": "上次 10 次回执",
+            "path": "train/after/reps_10/receipt.json"
+          },
+          {
+            "label": "签发原文",
+            "path": "train/after/reps_6/review.txt"
+          },
+          {
+            "label": "完整签发对象",
+            "path": "train/after/reps_6/review.json"
+          },
+          {
+            "label": "核对后未写入",
+            "path": "train/after/reps_6/04b-checked.png"
+          },
+          {
+            "label": "只改第二组",
+            "path": "train/options/ui/last_met_only/ui.json"
+          }
+        ]
+      },
+      "status": "已测范围通过"
+    },
+    {
+      "id": "06",
+      "priority": "P1",
+      "title": "从总览找到同一只表",
+      "scene": "从总览点到详情，保留来源与统计范围",
+      "expected": "先复现主表 64，再解释完整日 65 和今日 60，另表 91 分列。",
+      "before": "点击主表 Z 的 64 bpm，详情自动选到另一来源或另一统计范围。",
+      "after": "先复现 Z 本周截至当前 5 天中位数 64，另列完整 4 天 65、今天 60。手选旅行表 A 可见 91。体重期间 80.6 kg 和最近 80.4 kg 有各自名称。",
+      "reason": "旧跳转只传指标。保留统计窗口、设备、时区、截止与证据身份，区分本周入口和完整日明细。",
+      "control": "直接进入本周、手动换表、刷新、返回、来源变化及时区切换均有回执。",
+      "limit": "日期固定在上海 12/13，其他设备厂商协议未穷尽。",
+      "files": [
+        "src/healthzip/ui/calendar_cards.py",
+        "src/healthzip/ui/overview.py",
+        "src/healthzip/ui/body_workspace.py",
+        "src/healthzip/ui/navigation.py",
+        "src/healthzip/analytics/workspace_summary.py"
+      ],
+      "refs": [
+        "nav/after/checks.json",
+        "nav/after/modes/modes.json",
+        "nav/README.md"
+      ],
+      "sides": {
+        "before": [
+          {
+            "label": "详情首屏",
+            "path": "nav/before/stagger1/05-via-home.png"
+          },
+          {
+            "label": "总览",
+            "path": "nav/before/stagger1/02-home.png"
+          },
+          {
+            "label": "体重对照",
+            "path": "nav/before/stagger1/06-weight.png"
+          },
+          {
+            "label": "页面原文",
+            "path": "nav/before/stagger1/05-via-home.txt"
+          },
+          {
+            "label": "合成身体包",
+            "path": "nav/before/stagger1/body.zip"
+          },
+          {
+            "label": "来源回执",
+            "path": "nav/before/stagger1/results.json"
+          }
+        ],
+        "after": [
+          {
+            "label": "详情首屏",
+            "path": "nav/after/stagger1/05-via-home.png"
+          },
+          {
+            "label": "总览",
+            "path": "nav/after/stagger1/02-home.png"
+          },
+          {
+            "label": "体重对照",
+            "path": "nav/after/stagger1/06-weight.png"
+          },
+          {
+            "label": "页面原文",
+            "path": "nav/after/stagger1/05-via-home.txt"
+          },
+          {
+            "label": "合成身体包",
+            "path": "nav/after/stagger1/body.zip"
+          },
+          {
+            "label": "来源回执",
+            "path": "nav/after/stagger1/results.json"
+          },
+          {
+            "label": "切到另一只表",
+            "path": "nav/after/modes/other.png"
+          },
+          {
+            "label": "来源变化",
+            "path": "nav/after/modes/source-removed.png"
+          }
+        ]
+      },
+      "status": "已测范围通过"
+    },
+    {
+      "id": "07",
+      "priority": "P1",
+      "title": "点到 11/25，仍能看心率",
+      "scene": "点击训练日期后仍能查到真正支持结论的指标",
+      "expected": "选日期仍可查看心率两端，回到全月，缺配对不抹掉已有值。",
+      "before": "全月引用心率 60→68→70，点 11/25 后误换成无法配对的睡眠。",
+      "after": "选日展示 11/21 与 11/25 的 68、70 bpm，保留全月摘要。弹层有 6 个原组及其修订、观测时刻和来源。支持返回全月。",
+      "reason": "旧单日卡只展示睡眠。冻结观测、缺口、配对和反例，按选中场次从同一份签发投影，标明对应动作。",
+      "control": "只记录 11/28 的 450 分钟可查，缺前端不补零。睡眠与心率同时出现时可分别核对。",
+      "limit": "保留原始 count/min 与 bpm 对照。SDNN 与 RMSSD 不互代，当前月报未展示独立 RMSSD 轨迹。",
+      "files": [
+        "src/healthzip/workflows/report_graph.py",
+        "src/healthzip/workflows/multi_period.py",
+        "src/healthzip/ui/report_graph.js",
+        "src/healthzip/analytics/report_observations.py"
+      ],
+      "refs": [
+        "after/probes/rhr_M08/receipt.json",
+        "after/probes/only_last/popup.txt",
+        "after/probes/signals_opposed/selected-popup.txt"
+      ],
+      "sides": {
+        "before": [
+          {
+            "label": "点 11/25 后",
+            "path": "before/probes/rhr_M08/day.png"
+          },
+          {
+            "label": "全月",
+            "path": "before/probes/rhr_M08/first.png"
+          },
+          {
+            "label": "完整月报",
+            "path": "before/probes/rhr_M08/report.md"
+          },
+          {
+            "label": "签发事实",
+            "path": "before/probes/rhr_M08/summary.json"
+          },
+          {
+            "label": "下载与账本",
+            "path": "before/probes/rhr_M08/receipt.json"
+          },
+          {
+            "label": "信号相反",
+            "path": "before/probes/signals_opposed/report.md"
+          },
+          {
+            "label": "仅末晚",
+            "path": "before/probes/only_last/day.png"
+          }
+        ],
+        "after": [
+          {
+            "label": "点 11/25 后",
+            "path": "after/probes/rhr_M08/day.png"
+          },
+          {
+            "label": "全月",
+            "path": "after/probes/rhr_M08/first.png"
+          },
+          {
+            "label": "完整月报",
+            "path": "after/probes/rhr_M08/report.md"
+          },
+          {
+            "label": "签发事实",
+            "path": "after/probes/rhr_M08/summary.json"
+          },
+          {
+            "label": "下载与账本",
+            "path": "after/probes/rhr_M08/receipt.json"
+          },
+          {
+            "label": "信号相反",
+            "path": "after/probes/signals_opposed/report.md"
+          },
+          {
+            "label": "仅末晚",
+            "path": "after/probes/only_last/day.png"
+          },
+          {
+            "label": "选日原组",
+            "path": "after/probes/rhr_M08/selected-popup.png"
+          },
+          {
+            "label": "回全月",
+            "path": "after/probes/rhr_M08/return.png"
+          },
+          {
+            "label": "两项指标",
+            "path": "after/probes/signals_aligned/selected-popup.txt"
+          }
+        ]
+      },
+      "status": "通过，RMSSD 未单列"
+    },
+    {
+      "id": "08",
+      "priority": "P1",
+      "title": "只导入运动也有本周概览",
+      "scene": "纯运动总览与导入反馈",
+      "expected": "纯运动本周 2 次 75 分。区分整包重复与 1 条全跳过。",
+      "before": "只有运动时旧总览仍引导导入，整包重复和全跳过的区别不清楚。",
+      "after": "本周 2 次 75 分，近 30 天 3 次 121 分。重复不写，全跳过显示读取 1、暂不支持 1。身体行数 85→86→86。",
+      "reason": "总览空态未计运动，导入反馈忽略批次原因。沿用原解析和去重，依据批次与实际范围展示。",
+      "control": "空库、仅身体、仅历史、仅力量、混合，以及增量重复均分开核对。",
+      "limit": "仅用合成 Apple Health 包，未导入个人文件。",
+      "files": [
+        "src/healthzip/analytics/workspace_summary.py",
+        "src/healthzip/analytics/workouts.py",
+        "src/healthzip/importers/apple_xml.py",
+        "src/healthzip/ui/overview.py",
+        "src/healthzip/ui/settings_page.py",
+        "src/healthzip/ui/workout_page.py"
+      ],
+      "refs": [
+        "nav/after/checks.json",
+        "nav/after/C/receipt.json",
+        "nav/README.md"
+      ],
+      "sides": {
+        "before": [
+          {
+            "label": "运动总览",
+            "path": "nav/before/run1/04-sports-overview.png"
+          },
+          {
+            "label": "整包已处理",
+            "path": "nav/before/run1/03-sports-duplicate.png"
+          },
+          {
+            "label": "全跳过",
+            "path": "nav/before/run1/15-unsupported.png"
+          },
+          {
+            "label": "总览原文",
+            "path": "nav/before/run1/04-sports-overview.txt"
+          },
+          {
+            "label": "合成运动包",
+            "path": "nav/before/run1/sports.zip"
+          },
+          {
+            "label": "批次与行数",
+            "path": "nav/before/run1/results.json"
+          }
+        ],
+        "after": [
+          {
+            "label": "运动总览",
+            "path": "nav/after/run1/04-sports-overview.png"
+          },
+          {
+            "label": "整包已处理",
+            "path": "nav/after/run1/03-sports-duplicate.png"
+          },
+          {
+            "label": "全跳过",
+            "path": "nav/after/run1/15-unsupported.png"
+          },
+          {
+            "label": "总览原文",
+            "path": "nav/after/run1/04-sports-overview.txt"
+          },
+          {
+            "label": "合成运动包",
+            "path": "nav/after/run1/sports.zip"
+          },
+          {
+            "label": "批次与行数",
+            "path": "nav/after/run1/results.json"
+          },
+          {
+            "label": "第二次同步",
+            "path": "nav/after/run1/16-sync-2.png"
+          },
+          {
+            "label": "同库回执",
+            "path": "nav/after/C/receipt.json"
+          }
+        ]
+      },
+      "status": "已测范围通过"
+    },
+    {
+      "id": "09",
+      "priority": "P1",
+      "title": "浅色下看清图表和问卷",
+      "scene": "修好 iOS 风格下的浅色图表",
+      "expected": "浅色、深色、系统切换、实色模式核对最终渲染颜色。",
+      "before": "浅色图深底配暗字，最终坐标对比度仅 1.146∶1。还发现问卷已选动作浅底白字。",
+      "after": "坐标浅色 15.748、深色 14.223，关键点 4.405、3.542。问卷澄清提示 13.51，已选标签 13.58。保留玻璃导航与稳定的图表底色。",
+      "reason": "Plotly 继承主题与应用颜色冲突。明确数据区配色，修正提示和选中标签的最终前景色。",
+      "control": "实测系统跟随、手动切换、减少透明度、无模糊与高对比。输入草稿、选中数据和账本保持。",
+      "limit": "无 iPhone、Safari、读屏器和实机软键盘验证。",
+      "files": [
+        "src/healthzip/ui/overview.py",
+        "src/healthzip/ui/theme.py",
+        "src/healthzip/ui/assets/glass.css",
+        "src/healthzip/ui/body_pages.py",
+        "src/healthzip/ui/health_comparison.py"
+      ],
+      "refs": [
+        "nav/after/checks.json",
+        "train/contrast.json",
+        "after/flowA/receipt.json"
+      ],
+      "sides": {
+        "before": [
+          {
+            "label": "浅色",
+            "path": "nav/before/charts/chart-light.png"
+          },
+          {
+            "label": "深色",
+            "path": "nav/before/charts/chart-dark.png"
+          },
+          {
+            "label": "总览原文",
+            "path": "nav/before/charts/chart-light.txt"
+          },
+          {
+            "label": "合成输入",
+            "path": "nav/before/charts/body.zip"
+          },
+          {
+            "label": "SVG 实测",
+            "path": "nav/before/charts/chart.json"
+          },
+          {
+            "label": "对比度与结论",
+            "path": "nav/before/checks.json"
+          }
+        ],
+        "after": [
+          {
+            "label": "浅色",
+            "path": "nav/after/charts/chart-light.png"
+          },
+          {
+            "label": "深色",
+            "path": "nav/after/charts/chart-dark.png"
+          },
+          {
+            "label": "总览原文",
+            "path": "nav/after/charts/chart-light.txt"
+          },
+          {
+            "label": "合成输入",
+            "path": "nav/after/charts/body.zip"
+          },
+          {
+            "label": "SVG 实测",
+            "path": "nav/after/charts/chart.json"
+          },
+          {
+            "label": "对比度与结论",
+            "path": "nav/after/checks.json"
+          },
+          {
+            "label": "问卷对比度",
+            "path": "train/contrast.json"
+          }
+        ]
+      },
+      "status": "已测范围通过"
+    },
+    {
+      "id": "10",
+      "priority": "P1",
+      "title": "先看到行动和限制",
+      "scene": "让复杂报告的行动和限制留在前面",
+      "expected": "390 默认 14 份图形样本及额外密集例检查完整行动和限制，放大可达。",
+      "before": "390 下原 14 张图形卡中行动仅 9 张、限制 7 张完整入屏。7 场月报最后一根柱会拉宽。",
+      "after": "390、1440、320 默认均 14/14 和 14/14。密集月报 13 场 117 组，390 行动与限制下沿分别 489.89 和 562.86 px。7 场、13 场同宽同轴。",
+      "reason": "长图挤压行动，不满一行的柱被伸展。前置判断与限制，固定列宽，选日自适应后保留当前证据。合并同一截止的无新增跟进。",
+      "control": "4 文字分支单列。22 个样本下载一致，126 次弹层返回焦点，核对 713 行原组。",
+      "limit": "320 宽 150% 正文首屏行动 10/14，限制 4/14，其余需纵向滚动。",
+      "files": [
+        "src/healthzip/ui/report_graph.js",
+        "src/healthzip/ui/assets/report_graph.css",
+        "src/healthzip/ui/strength_component/workbench.js",
+        "src/healthzip/workflows/report_graph.py",
+        "src/healthzip/workflows/weekly_reading.py"
+      ],
+      "refs": [
+        "layout/index.html",
+        "layout/after/measurements.json",
+        "layout/README.md"
+      ],
+      "sides": {
+        "before": [
+          {
+            "label": "117 组月报",
+            "path": "layout/before/dense/390.png"
+          },
+          {
+            "label": "放大至 150%",
+            "path": "layout/before/dense/320-150.png"
+          },
+          {
+            "label": "7 场",
+            "path": "layout/before/seven/390.png"
+          },
+          {
+            "label": "5 行",
+            "path": "layout/before/five/390.png"
+          },
+          {
+            "label": "完整月报",
+            "path": "layout/before/dense/report.md"
+          },
+          {
+            "label": "原始输入",
+            "path": "layout/before/dense/raw.json"
+          },
+          {
+            "label": "浏览器回执",
+            "path": "layout/before/dense/receipt.json"
+          },
+          {
+            "label": "逐例读数",
+            "path": "layout/before/measurements.json"
+          }
+        ],
+        "after": [
+          {
+            "label": "117 组月报",
+            "path": "layout/after/dense/390.png"
+          },
+          {
+            "label": "放大至 150%",
+            "path": "layout/after/dense/320-150.png"
+          },
+          {
+            "label": "7 场",
+            "path": "layout/after/seven/390.png"
+          },
+          {
+            "label": "5 行",
+            "path": "layout/after/five/390.png"
+          },
+          {
+            "label": "完整月报",
+            "path": "layout/after/dense/report.md"
+          },
+          {
+            "label": "原始输入",
+            "path": "layout/after/dense/raw.json"
+          },
+          {
+            "label": "浏览器回执",
+            "path": "layout/after/dense/receipt.json"
+          },
+          {
+            "label": "逐例读数",
+            "path": "layout/after/measurements.json"
+          },
+          {
+            "label": "22 例逐项对照",
+            "path": "layout/index.html"
+          }
+        ]
+      },
+      "status": "默认字号通过，大字需滚动"
+    },
+    {
+      "id": "11",
+      "priority": "P2",
+      "title": "比上次，还是比同期",
+      "scene": "比较对象、覆盖、实际休息和努力程度要能一眼分清",
+      "expected": "最近 +3、同期 −5 写清对象，按动作区分实休和余力。",
+      "before": "切到同期时反向的最近变化不突出。上斜实际休息和余力差异、下拉次数增与余力降难以一起读出。",
+      "after": "同期中位数 12.5→7.5，低 5。邻行仍显示最近 6→9，多 3。上斜手记 185→60 秒、RIR 2→0，下拉 8→11 次同时余力 3→0。",
+      "reason": "切换只改了部分字段，执行条件未进图。标题、相反参照与条件使用签发原组，不按显示串猜测。",
+      "control": "W02 截止周三和周日分别低 4、低 3，最近均少 2。W06 全周两场，各部位一场。180 秒约定、185 秒实记、200 秒推算分列。",
+      "limit": "自报余力仅作参考。无可比条件时不作升降判断。",
+      "files": [
+        "src/healthzip/workflows/report_graph.py",
+        "src/healthzip/workflows/report_reading.py",
+        "src/healthzip/workflows/multi_period.py",
+        "src/healthzip/ui/report_graph.js"
+      ],
+      "refs": [
+        "visual/A-wed/wed/receipt.json",
+        "visual/A/week/receipt.json",
+        "layout/after/W06/report.md",
+        "after/rest/next/report.md"
+      ],
+      "sides": {
+        "before": [
+          {
+            "label": "手机页面",
+            "path": "before/timing_inversion/live/week-aligned.png"
+          },
+          {
+            "label": "最近一场",
+            "path": "before/timing_inversion/live/week.png"
+          },
+          {
+            "label": "完整周报",
+            "path": "before/timing_inversion/live/week.md"
+          },
+          {
+            "label": "完整月报",
+            "path": "before/timing_inversion/live/month.md"
+          },
+          {
+            "label": "浏览器原组",
+            "path": "before/timing_inversion/live/raw.json"
+          },
+          {
+            "label": "冻结图表",
+            "path": "before/timing_inversion/live/week.json"
+          },
+          {
+            "label": "合成输入",
+            "path": "before/timing_inversion/case.json"
+          }
+        ],
+        "after": [
+          {
+            "label": "手机页面",
+            "path": "after/timing_inversion/live/week-aligned.png"
+          },
+          {
+            "label": "最近一场",
+            "path": "after/timing_inversion/live/week.png"
+          },
+          {
+            "label": "完整周报",
+            "path": "after/timing_inversion/live/week.md"
+          },
+          {
+            "label": "完整月报",
+            "path": "after/timing_inversion/live/month.md"
+          },
+          {
+            "label": "浏览器原组",
+            "path": "after/timing_inversion/live/raw.json"
+          },
+          {
+            "label": "冻结图表",
+            "path": "after/timing_inversion/live/week.json"
+          },
+          {
+            "label": "合成输入",
+            "path": "after/timing_inversion/case.json"
+          },
+          {
+            "label": "上斜实休",
+            "path": "after/probes/rest/first.png"
+          },
+          {
+            "label": "实休原件",
+            "path": "after/probes/rest/report.md"
+          },
+          {
+            "label": "高位下拉",
+            "path": "after/rir_drop/live/month.png"
+          },
+          {
+            "label": "下载回执",
+            "path": "after/timing_inversion/live/week-receipt.json"
+          }
+        ]
+      },
+      "status": "已测范围通过"
+    },
+    {
+      "id": "A",
+      "priority": "流程",
+      "title": "月中见顶，只完成平板",
+      "scene": "有转折、有反例，只完成了一部分",
+      "expected": "只做平板只更新平板，受限上斜保留旧判断。",
+      "before": "旧版可切参照和记录首组。点击反例后缺少直达全月的返回按钮，缺口只能继续查原文。",
+      "after": "同库生成周月，点 11/10 查看 405 分与 9→10，返回后夹胸稳定。12/5 只录平板 60 kg × 10，RIR 2。下一周只更新平板，上斜待查，原下载未改。",
+      "reason": "报告与本场输入过去分散。按签发原组核对反例，开场落到第一个可记录组，跟进保留未完成任务。",
+      "control": "独立分支再做上斜 10 次，RIR 0、手记 185 秒，条件改变不更新原判断。",
+      "limit": "离线回放是签发图表的交互副本，训练录入用截图及回执复核。",
+      "files": [
+        "src/healthzip/workflows/report_graph.py",
+        "src/healthzip/workflows/observation_handoff.py",
+        "src/healthzip/ui/report_graph.js",
+        "src/healthzip/ui/strength_component/workbench.js"
+      ],
+      "refs": [
+        "after/journey/A/receipt.json",
+        "after/rest/receipt.json",
+        "visual/A/month/replay.html"
+      ],
+      "sides": {
+        "before": [
+          {
+            "label": "练前回顾",
+            "path": "before/journey/A/review-390.png"
+          },
+          {
+            "label": "签发周报",
+            "path": "before/journey/A/week/generated.png"
+          },
+          {
+            "label": "同期",
+            "path": "before/journey/A/week/aligned.png"
+          },
+          {
+            "label": "签发月报",
+            "path": "before/journey/A/month/generated.png"
+          },
+          {
+            "label": "11/10 反例",
+            "path": "before/journey/A/month/counter.png"
+          },
+          {
+            "label": "记录首组",
+            "path": "before/journey/A/record.png"
+          },
+          {
+            "label": "结束",
+            "path": "before/journey/A/finished.png"
+          },
+          {
+            "label": "后续周报",
+            "path": "before/journey/A/next/generated.png"
+          },
+          {
+            "label": "周报原文",
+            "path": "before/journey/A/week/download.md"
+          },
+          {
+            "label": "月报原文",
+            "path": "before/journey/A/month/download.md"
+          },
+          {
+            "label": "练前原文",
+            "path": "before/journey/A/reading.txt"
+          },
+          {
+            "label": "后续周报原文",
+            "path": "before/journey/A/next/report.md"
+          },
+          {
+            "label": "合成输入",
+            "path": "before/journey/A/inputs.json"
+          },
+          {
+            "label": "原组与修订",
+            "path": "before/journey/A/records.json"
+          },
+          {
+            "label": "全程回执",
+            "path": "before/journey/A/receipt.json"
+          }
+        ],
+        "after": [
+          {
+            "label": "练前回顾",
+            "path": "after/journey/A/review-390.png"
+          },
+          {
+            "label": "签发周报",
+            "path": "after/journey/A/week/generated.png"
+          },
+          {
+            "label": "同期",
+            "path": "after/journey/A/week/aligned.png"
+          },
+          {
+            "label": "签发月报",
+            "path": "after/journey/A/month/generated.png"
+          },
+          {
+            "label": "11/10 反例",
+            "path": "after/journey/A/month/counter.png"
+          },
+          {
+            "label": "记录首组",
+            "path": "after/journey/A/record.png"
+          },
+          {
+            "label": "结束",
+            "path": "after/journey/A/finished.png"
+          },
+          {
+            "label": "后续周报",
+            "path": "after/journey/A/next/generated.png"
+          },
+          {
+            "label": "周报原文",
+            "path": "after/journey/A/week/download.md"
+          },
+          {
+            "label": "月报原文",
+            "path": "after/journey/A/month/download.md"
+          },
+          {
+            "label": "练前原文",
+            "path": "after/journey/A/reading.txt"
+          },
+          {
+            "label": "后续周报原文",
+            "path": "after/journey/A/next/report.md"
+          },
+          {
+            "label": "合成输入",
+            "path": "after/journey/A/inputs.json"
+          },
+          {
+            "label": "原组与修订",
+            "path": "after/journey/A/records.json"
+          },
+          {
+            "label": "全程回执",
+            "path": "after/journey/A/receipt.json"
+          },
+          {
+            "label": "上斜再完成",
+            "path": "after/rest/rest185.png"
+          },
+          {
+            "label": "分支周报",
+            "path": "after/rest/next/report.md"
+          },
+          {
+            "label": "分支回执",
+            "path": "after/rest/receipt.json"
+          },
+          {
+            "label": "月报交互回放",
+            "path": "visual/A/month/replay.html"
+          },
+          {
+            "label": "周报交互回放",
+            "path": "visual/A/week/replay.html"
+          }
+        ]
+      },
+      "status": "已测范围通过"
+    },
+    {
+      "id": "B",
+      "priority": "流程",
+      "title": "先录第一组，再查第二组",
+      "scene": "组位分化、计划变化与状态冲突",
+      "expected": "首组先记、次组待查，不适和变更后重新核对。",
+      "before": "旧版标题丢掉组位。原有记录顺序与换重后草稿能保留。",
+      "after": "双卧推首组 10→11、次组 10→9。先手记平板首组 12，下一份周报只更新该组。65 kg 另记，草稿仍在。右肩影响平板和明确无关分别验证到实例。",
+      "reason": "回顾的观察重点与实际输入顺序需要分开。增加实例关联、旧签发过期和后续组位检查。",
+      "control": "平板明确无关时不消除上斜的待核对状态。试验含问卷回答与版本时刻断言。",
+      "limit": "开场无受控进阶许可。合法计划写入与过期拒写另见 01 和 05。",
+      "files": [
+        "src/healthzip/training/state_scope.py",
+        "src/healthzip/training/daily_decisions.py",
+        "src/healthzip/workflows/weekly_reading.py",
+        "src/healthzip/ui/strength_component/workbench.js"
+      ],
+      "refs": [
+        "after/journey/B/next.json",
+        "after/journey/affected/receipt.json",
+        "after/journey/unrelated/receipt.json"
+      ],
+      "sides": {
+        "before": [
+          {
+            "label": "练前回顾",
+            "path": "before/journey/B/review-390.png"
+          },
+          {
+            "label": "签发周报",
+            "path": "before/journey/B/week/generated.png"
+          },
+          {
+            "label": "同期",
+            "path": "before/journey/B/week/aligned.png"
+          },
+          {
+            "label": "签发月报",
+            "path": "before/journey/B/month/generated.png"
+          },
+          {
+            "label": "录完首组",
+            "path": "before/journey/B/second.png"
+          },
+          {
+            "label": "换重分支",
+            "path": "before/journey/weight/review-390.png"
+          },
+          {
+            "label": "结束",
+            "path": "before/journey/B/finished.png"
+          },
+          {
+            "label": "后续周报",
+            "path": "before/journey/B/next/generated.png"
+          },
+          {
+            "label": "周报原文",
+            "path": "before/journey/B/week/download.md"
+          },
+          {
+            "label": "月报原文",
+            "path": "before/journey/B/month/download.md"
+          },
+          {
+            "label": "练前原文",
+            "path": "before/journey/B/reading.txt"
+          },
+          {
+            "label": "后续周报原文",
+            "path": "before/journey/B/next/report.md"
+          },
+          {
+            "label": "合成输入",
+            "path": "before/journey/B/inputs.json"
+          },
+          {
+            "label": "原组与修订",
+            "path": "before/journey/B/records.json"
+          },
+          {
+            "label": "全程回执",
+            "path": "before/journey/B/receipt.json"
+          }
+        ],
+        "after": [
+          {
+            "label": "练前回顾",
+            "path": "after/journey/B/review-390.png"
+          },
+          {
+            "label": "签发周报",
+            "path": "after/journey/B/week/generated.png"
+          },
+          {
+            "label": "同期",
+            "path": "after/journey/B/week/aligned.png"
+          },
+          {
+            "label": "签发月报",
+            "path": "after/journey/B/month/generated.png"
+          },
+          {
+            "label": "录完首组",
+            "path": "after/journey/B/second.png"
+          },
+          {
+            "label": "换重分支",
+            "path": "after/journey/weight/review-390.png"
+          },
+          {
+            "label": "结束",
+            "path": "after/journey/B/finished.png"
+          },
+          {
+            "label": "后续周报",
+            "path": "after/journey/B/next/generated.png"
+          },
+          {
+            "label": "周报原文",
+            "path": "after/journey/B/week/download.md"
+          },
+          {
+            "label": "月报原文",
+            "path": "after/journey/B/month/download.md"
+          },
+          {
+            "label": "练前原文",
+            "path": "after/journey/B/reading.txt"
+          },
+          {
+            "label": "后续周报原文",
+            "path": "after/journey/B/next/report.md"
+          },
+          {
+            "label": "合成输入",
+            "path": "after/journey/B/inputs.json"
+          },
+          {
+            "label": "原组与修订",
+            "path": "after/journey/B/records.json"
+          },
+          {
+            "label": "全程回执",
+            "path": "after/journey/B/receipt.json"
+          },
+          {
+            "label": "受影响",
+            "path": "after/journey/affected/refreshed.png"
+          },
+          {
+            "label": "无关对照",
+            "path": "after/journey/unrelated/refreshed.png"
+          },
+          {
+            "label": "受影响回执",
+            "path": "after/journey/affected/receipt.json"
+          },
+          {
+            "label": "无关回执",
+            "path": "after/journey/unrelated/receipt.json"
+          },
+          {
+            "label": "草稿与计划",
+            "path": "after/journey/weight/receipt.json"
+          }
+        ]
+      },
+      "status": "已测范围通过"
+    },
+    {
+      "id": "C",
+      "priority": "流程",
+      "title": "从空库到第一次自由训练",
+      "scene": "没有力量记录的新用户",
+      "expected": "运动导入至自由训练，RIR 未填、0、2 区分，订正保留发生时间。",
+      "before": "旧版可保留三组实绩和首组订正。纯运动总览、来源与空白训练重复入口需要修复。",
+      "after": "同库完成运动、重复、跳过、身体与两次同步，查心率换表后返回。搜索杠铃卧推，录 32.5、33.75、33.75 kg，首组由 8 改 10，末两组各 9，结束仍为三组。",
+      "reason": "贯通既有运动统计、导入批次、来源导航与自由记录，减少同功能入口。",
+      "control": "RIR 留空、0、2 保持有别。订正组 UUID 和发生时刻不变，原修订可追溯。",
+      "limit": "日期由隔离的合成时钟提供。未测试真表同步。",
+      "files": [
+        "src/healthzip/ui/overview.py",
+        "src/healthzip/ui/body_workspace.py",
+        "src/healthzip/ui/settings_page.py",
+        "src/healthzip/ui/strength_component/workbench.js"
+      ],
+      "refs": [
+        "nav/after/C/receipt.json",
+        "nav/after/checks.json",
+        "nav/README.md"
+      ],
+      "sides": {
+        "before": [
+          {
+            "label": "导入后",
+            "path": "nav/before/C/02-sports.png"
+          },
+          {
+            "label": "本周运动",
+            "path": "nav/before/C/03-workouts.png"
+          },
+          {
+            "label": "点入心率",
+            "path": "nav/before/C/09-heart.png"
+          },
+          {
+            "label": "返回",
+            "path": "nav/before/C/11-back.png"
+          },
+          {
+            "label": "搜索别名",
+            "path": "nav/before/C/query.png"
+          },
+          {
+            "label": "三组实绩",
+            "path": "nav/before/C/three.png"
+          },
+          {
+            "label": "订正后",
+            "path": "nav/before/C/corrected.png"
+          },
+          {
+            "label": "训练结束",
+            "path": "nav/before/C/finished.png"
+          },
+          {
+            "label": "结束原文",
+            "path": "nav/before/C/finished.txt"
+          },
+          {
+            "label": "合成输入",
+            "path": "nav/before/C/sports.zip"
+          },
+          {
+            "label": "训练及导入回执",
+            "path": "nav/before/C/receipt.json"
+          },
+          {
+            "label": "批次",
+            "path": "nav/before/C/results.json"
+          }
+        ],
+        "after": [
+          {
+            "label": "导入后",
+            "path": "nav/after/C/02-sports.png"
+          },
+          {
+            "label": "本周运动",
+            "path": "nav/after/C/03-workouts.png"
+          },
+          {
+            "label": "点入心率",
+            "path": "nav/after/C/09-heart.png"
+          },
+          {
+            "label": "返回",
+            "path": "nav/after/C/11-back.png"
+          },
+          {
+            "label": "搜索别名",
+            "path": "nav/after/C/query.png"
+          },
+          {
+            "label": "三组实绩",
+            "path": "nav/after/C/three.png"
+          },
+          {
+            "label": "订正后",
+            "path": "nav/after/C/corrected.png"
+          },
+          {
+            "label": "训练结束",
+            "path": "nav/after/C/finished.png"
+          },
+          {
+            "label": "结束原文",
+            "path": "nav/after/C/finished.txt"
+          },
+          {
+            "label": "合成输入",
+            "path": "nav/after/C/sports.zip"
+          },
+          {
+            "label": "训练及导入回执",
+            "path": "nav/after/C/receipt.json"
+          },
+          {
+            "label": "批次",
+            "path": "nav/after/C/results.json"
+          }
+        ]
+      },
+      "status": "已测范围通过"
+    },
+    {
+      "id": "D",
+      "priority": "流程",
+      "title": "订正、解释与历史签发",
+      "scene": "异常与历史",
+      "expected": "解释过期拒用，历史重开保留原件，跨周 53 项回归。",
+      "before": "4.22 当时签发的 8 次在订正后仍可重开，作为需保留的正例。旧中止卡和心率选日存在缺口。",
+      "after": "11/25 上斜修订 2 的 8 次改为修订 3 的 7 次。旧周月和练前仍是 8，重签月报是 7。事实与受控解释分别签发、下载。迟到回答未覆盖锁定实绩。",
+      "reason": "新冻结字段必须有独立版本和历史读取路径。历史只用原对象，新签发重新取截止前合格修订。",
+      "control": "6 个旧版本各 3 份加 4.22 图形跟进共 19 份，53 项跨周跟进。原失败例可读可下载事实。",
+      "limit": "真实模型请求为 0，不能推断模型质量。没有在旧客户端直接写新版库。",
+      "files": [
+        "src/healthzip/workflows/period_report.py",
+        "src/healthzip/workflows/report_catalog.py",
+        "src/healthzip/workflows/report_objects.py",
+        "src/healthzip/training/session_review.py"
+      ],
+      "refs": [
+        "visual/A/revision.json",
+        "controlled/receipt.json",
+        "generation/failure/result.json",
+        "checks/logs/chain06",
+        "compat/follow/new/next/receipt.json"
+      ],
+      "sides": {
+        "before": [
+          {
+            "label": "订正前签发",
+            "path": "before/visual/A/month/390.png"
+          },
+          {
+            "label": "订正后重签",
+            "path": "before/visual/A/corrected/corrected.png"
+          },
+          {
+            "label": "旧签发原文",
+            "path": "before/visual/A/month/download.md"
+          },
+          {
+            "label": "重签原文",
+            "path": "before/visual/A/corrected/download.md"
+          },
+          {
+            "label": "合成输入",
+            "path": "before/visual/A/inputs.json"
+          },
+          {
+            "label": "修订前后",
+            "path": "before/visual/A/revision.json"
+          },
+          {
+            "label": "旧件重开",
+            "path": "before/visual/A/month/receipt.json"
+          }
+        ],
+        "after": [
+          {
+            "label": "订正前签发",
+            "path": "visual/A/month/390.png"
+          },
+          {
+            "label": "订正后重签",
+            "path": "visual/A/corrected/corrected.png"
+          },
+          {
+            "label": "旧签发原文",
+            "path": "visual/A/month/download.md"
+          },
+          {
+            "label": "重签原文",
+            "path": "visual/A/corrected/download.md"
+          },
+          {
+            "label": "合成输入",
+            "path": "visual/A/inputs.json"
+          },
+          {
+            "label": "修订前后",
+            "path": "visual/A/revision.json"
+          },
+          {
+            "label": "旧件重开",
+            "path": "visual/A/month/receipt.json"
+          },
+          {
+            "label": "受控失败",
+            "path": "generation/failure/390-failed.png"
+          },
+          {
+            "label": "锁定后迟到",
+            "path": "controlled/locked/result-390.png"
+          },
+          {
+            "label": "周报事实版",
+            "path": "explanation/week-390/pending.md"
+          },
+          {
+            "label": "周报解释版",
+            "path": "explanation/week-390/completed.md"
+          },
+          {
+            "label": "月报事实版",
+            "path": "explanation/month-390/pending.md"
+          },
+          {
+            "label": "月报解释版",
+            "path": "explanation/month-390/completed.md"
+          },
+          {
+            "label": "跳周跟进原文",
+            "path": "history/chain/fall_after_omit_no_intermediate_week/2026-12-19.md"
+          },
+          {
+            "label": "历史核验",
+            "path": "checks/logs/chain06"
+          }
+        ]
+      },
+      "status": "已测范围通过"
+    }
+  ],
+  "screen_positions": {
+    "totals": {
+      "390-100": {
+        "visible": [
+          14,
+          14
+        ],
+        "element_visible": [
+          14,
+          14
+        ]
+      },
+      "1440-100": {
+        "visible": [
+          14,
+          14
+        ],
+        "element_visible": [
+          14,
+          14
+        ]
+      },
+      "320-100": {
+        "visible": [
+          14,
+          14
+        ],
+        "element_visible": [
+          14,
+          14
+        ]
+      },
+      "320-150": {
+        "visible": [
+          10,
+          4
+        ],
+        "element_visible": [
+          10,
+          2
+        ]
+      }
+    },
+    "downloads": 22,
+    "modals": 126,
+    "raw_rows": 713,
+    "failed": [],
+    "cases": {
+      "W10": {
+        "pairs": 1,
+        "modals": 1,
+        "390-100": {
+          "hz-step": {
+            "bottom": 305.11,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 307.83,
+            "element_visible": true
+          },
+          "hz-safety": {
+            "bottom": 355.05,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 357.08,
+            "element_visible": true
+          }
+        },
+        "1440-100": {
+          "hz-step": {
+            "bottom": 344.14,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 347.03,
+            "element_visible": true
+          },
+          "hz-safety": {
+            "bottom": 396.33,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 398.36,
+            "element_visible": true
+          }
+        },
+        "320-100": {
+          "hz-step": {
+            "bottom": 348.7,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 351.42,
+            "element_visible": true
+          },
+          "hz-safety": {
+            "bottom": 421.67,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 423.7,
+            "element_visible": true
+          }
+        },
+        "320-150": {
+          "hz-step": {
+            "bottom": 663.55,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 666.62,
+            "element_visible": true
+          },
+          "hz-safety": {
+            "bottom": 840.61,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 844.16,
+            "element_visible": false
+          }
+        }
+      },
+      "W02": {
+        "pairs": 12,
+        "modals": 4,
+        "390-100": {
+          "hz-step": {
+            "bottom": 282.39,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 285.11,
+            "element_visible": true
+          },
+          "hz-safety": {
+            "bottom": 332.33,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 334.36,
+            "element_visible": true
+          }
+        },
+        "1440-100": {
+          "hz-step": {
+            "bottom": 318.25,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 321.14,
+            "element_visible": true
+          },
+          "hz-safety": {
+            "bottom": 370.44,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 372.47,
+            "element_visible": true
+          }
+        },
+        "320-100": {
+          "hz-step": {
+            "bottom": 355.14,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 357.86,
+            "element_visible": true
+          },
+          "hz-safety": {
+            "bottom": 405.08,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 407.11,
+            "element_visible": true
+          }
+        },
+        "320-150": {
+          "hz-step": {
+            "bottom": 595.39,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 598.47,
+            "element_visible": true
+          },
+          "hz-safety": {
+            "bottom": 737.91,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 741.45,
+            "element_visible": true
+          }
+        }
+      },
+      "ordinary": {
+        "pairs": 4,
+        "modals": 2,
+        "390-100": {
+          "hz-step": {
+            "bottom": 305.11,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 307.83,
+            "element_visible": true
+          },
+          "hz-safety": {
+            "bottom": 355.05,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 357.08,
+            "element_visible": true
+          }
+        },
+        "1440-100": {
+          "hz-step": {
+            "bottom": 344.14,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 347.03,
+            "element_visible": true
+          },
+          "hz-safety": {
+            "bottom": 396.33,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 398.36,
+            "element_visible": true
+          }
+        },
+        "320-100": {
+          "hz-step": {
+            "bottom": 348.7,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 351.42,
+            "element_visible": true
+          },
+          "hz-safety": {
+            "bottom": 421.67,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 423.7,
+            "element_visible": true
+          }
+        },
+        "320-150": {
+          "hz-step": {
+            "bottom": 663.55,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 666.62,
+            "element_visible": true
+          },
+          "hz-safety": {
+            "bottom": 840.61,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 844.16,
+            "element_visible": false
+          }
+        }
+      },
+      "no_rir": {
+        "pairs": 4,
+        "modals": 2,
+        "390-100": {
+          "hz-step": {
+            "bottom": 327.83,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 330.55,
+            "element_visible": true
+          },
+          "hz-safety": {
+            "bottom": 377.77,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 379.8,
+            "element_visible": true
+          }
+        },
+        "1440-100": {
+          "hz-step": {
+            "bottom": 344.14,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 347.03,
+            "element_visible": true
+          },
+          "hz-safety": {
+            "bottom": 396.33,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 398.36,
+            "element_visible": true
+          }
+        },
+        "320-100": {
+          "hz-step": {
+            "bottom": 348.7,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 351.42,
+            "element_visible": true
+          },
+          "hz-safety": {
+            "bottom": 421.67,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 423.7,
+            "element_visible": true
+          }
+        },
+        "320-150": {
+          "hz-step": {
+            "bottom": 697.62,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 700.7,
+            "element_visible": true
+          },
+          "hz-safety": {
+            "bottom": 874.69,
+            "scroll": 30.69,
+            "visible": false,
+            "element_bottom": 878.23,
+            "element_visible": false
+          }
+        }
+      },
+      "zero_rir": {
+        "pairs": 4,
+        "modals": 2,
+        "390-100": {
+          "hz-step": {
+            "bottom": 327.83,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 330.55,
+            "element_visible": true
+          },
+          "hz-safety": {
+            "bottom": 377.77,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 379.8,
+            "element_visible": true
+          }
+        },
+        "1440-100": {
+          "hz-step": {
+            "bottom": 344.14,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 347.03,
+            "element_visible": true
+          },
+          "hz-safety": {
+            "bottom": 396.33,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 398.36,
+            "element_visible": true
+          }
+        },
+        "320-100": {
+          "hz-step": {
+            "bottom": 348.7,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 351.42,
+            "element_visible": true
+          },
+          "hz-safety": {
+            "bottom": 421.67,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 423.7,
+            "element_visible": true
+          }
+        },
+        "320-150": {
+          "hz-step": {
+            "bottom": 697.62,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 700.7,
+            "element_visible": true
+          },
+          "hz-safety": {
+            "bottom": 874.69,
+            "scroll": 30.69,
+            "visible": false,
+            "element_bottom": 878.23,
+            "element_visible": false
+          }
+        }
+      },
+      "M06": {
+        "pairs": 56,
+        "modals": 10,
+        "390-100": {
+          "hz-step": {
+            "bottom": 386.14,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 388.86,
+            "element_visible": true
+          },
+          "hz-safety": {
+            "bottom": 459.11,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 461.14,
+            "element_visible": true
+          }
+        },
+        "1440-100": {
+          "hz-step": {
+            "bottom": 406.72,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 409.61,
+            "element_visible": true
+          },
+          "hz-safety": {
+            "bottom": 458.91,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 460.94,
+            "element_visible": true
+          }
+        },
+        "320-100": {
+          "hz-step": {
+            "bottom": 438.02,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 440.73,
+            "element_visible": true
+          },
+          "hz-safety": {
+            "bottom": 510.98,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 513.02,
+            "element_visible": true
+          }
+        },
+        "320-150": {
+          "hz-step": {
+            "bottom": 906.64,
+            "scroll": 62.64,
+            "visible": false,
+            "element_bottom": 909.72,
+            "element_visible": false
+          },
+          "hz-safety": {
+            "bottom": 1083.7,
+            "scroll": 239.7,
+            "visible": false,
+            "element_bottom": 1087.25,
+            "element_visible": false
+          }
+        }
+      },
+      "load": {
+        "pairs": 55,
+        "modals": 11,
+        "390-100": {
+          "hz-step": {
+            "bottom": 392.58,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 395.3,
+            "element_visible": true
+          },
+          "hz-safety": {
+            "bottom": 465.55,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 467.58,
+            "element_visible": true
+          }
+        },
+        "1440-100": {
+          "hz-step": {
+            "bottom": 380.83,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 383.72,
+            "element_visible": true
+          },
+          "hz-safety": {
+            "bottom": 433.02,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 435.05,
+            "element_visible": true
+          }
+        },
+        "320-100": {
+          "hz-step": {
+            "bottom": 421.73,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 424.45,
+            "element_visible": true
+          },
+          "hz-safety": {
+            "bottom": 494.7,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 496.73,
+            "element_visible": true
+          }
+        },
+        "320-150": {
+          "hz-step": {
+            "bottom": 848.14,
+            "scroll": 4.14,
+            "visible": false,
+            "element_bottom": 851.22,
+            "element_visible": false
+          },
+          "hz-safety": {
+            "bottom": 1025.2,
+            "scroll": 181.2,
+            "visible": false,
+            "element_bottom": 1028.75,
+            "element_visible": false
+          }
+        }
+      },
+      "same_day_reversal": {
+        "pairs": 14,
+        "modals": 6,
+        "390-100": {
+          "hz-step": {
+            "bottom": 350.55,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 353.27,
+            "element_visible": true
+          },
+          "hz-safety": {
+            "bottom": 423.52,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 425.55,
+            "element_visible": true
+          }
+        },
+        "1440-100": {
+          "hz-step": {
+            "bottom": 370.03,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 372.92,
+            "element_visible": true
+          },
+          "hz-safety": {
+            "bottom": 422.22,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 424.25,
+            "element_visible": true
+          }
+        },
+        "320-100": {
+          "hz-step": {
+            "bottom": 350.55,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 353.27,
+            "element_visible": true
+          },
+          "hz-safety": {
+            "bottom": 423.52,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 425.55,
+            "element_visible": true
+          }
+        },
+        "320-150": {
+          "hz-step": {
+            "bottom": 765.78,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 768.86,
+            "element_visible": true
+          },
+          "hz-safety": {
+            "bottom": 942.84,
+            "scroll": 98.84,
+            "visible": false,
+            "element_bottom": 946.39,
+            "element_visible": false
+          }
+        }
+      },
+      "W06": {
+        "pairs": 16,
+        "modals": 6,
+        "390-100": {
+          "hz-step": {
+            "bottom": 423.42,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 426.14,
+            "element_visible": true
+          },
+          "hz-safety": {
+            "bottom": 473.36,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 475.39,
+            "element_visible": true
+          }
+        },
+        "1440-100": {
+          "hz-step": {
+            "bottom": 422.03,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 424.92,
+            "element_visible": true
+          },
+          "hz-safety": {
+            "bottom": 474.22,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 476.25,
+            "element_visible": true
+          }
+        },
+        "320-100": {
+          "hz-step": {
+            "bottom": 452.58,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 455.3,
+            "element_visible": true
+          },
+          "hz-safety": {
+            "bottom": 525.55,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 527.58,
+            "element_visible": true
+          }
+        },
+        "320-150": {
+          "hz-step": {
+            "bottom": 934.3,
+            "scroll": 90.3,
+            "visible": false,
+            "element_bottom": 937.38,
+            "element_visible": false
+          },
+          "hz-safety": {
+            "bottom": 1111.36,
+            "scroll": 267.36,
+            "visible": false,
+            "element_bottom": 1114.91,
+            "element_visible": false
+          }
+        }
+      },
+      "third_target_counterexample": {
+        "pairs": 54,
+        "modals": 18,
+        "390-100": {
+          "hz-step": {
+            "bottom": 415.5,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 418.22,
+            "element_visible": true
+          },
+          "hz-safety": {
+            "bottom": 488.47,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 490.5,
+            "element_visible": true
+          }
+        },
+        "1440-100": {
+          "hz-step": {
+            "bottom": 396.14,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 399.03,
+            "element_visible": true
+          },
+          "hz-safety": {
+            "bottom": 448.33,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 450.36,
+            "element_visible": true
+          }
+        },
+        "320-100": {
+          "hz-step": {
+            "bottom": 436.38,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 439.09,
+            "element_visible": true
+          },
+          "hz-safety": {
+            "bottom": 509.34,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 511.38,
+            "element_visible": true
+          }
+        },
+        "320-150": {
+          "hz-step": {
+            "bottom": 840.09,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 843.17,
+            "element_visible": true
+          },
+          "hz-safety": {
+            "bottom": 1017.16,
+            "scroll": 173.16,
+            "visible": false,
+            "element_bottom": 1020.7,
+            "element_visible": false
+          }
+        }
+      },
+      "duplicate_compound": {
+        "pairs": 36,
+        "modals": 12,
+        "390-100": {
+          "hz-step": {
+            "bottom": 357.11,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 359.83,
+            "element_visible": true
+          },
+          "hz-safety": {
+            "bottom": 430.08,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 432.11,
+            "element_visible": true
+          }
+        },
+        "1440-100": {
+          "hz-step": {
+            "bottom": 396.14,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 399.03,
+            "element_visible": true
+          },
+          "hz-safety": {
+            "bottom": 448.33,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 450.36,
+            "element_visible": true
+          }
+        },
+        "320-100": {
+          "hz-step": {
+            "bottom": 377.98,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 380.7,
+            "element_visible": true
+          },
+          "hz-safety": {
+            "bottom": 450.95,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 452.98,
+            "element_visible": true
+          }
+        },
+        "320-150": {
+          "hz-step": {
+            "bottom": 766.69,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 769.77,
+            "element_visible": true
+          },
+          "hz-safety": {
+            "bottom": 943.75,
+            "scroll": 99.75,
+            "visible": false,
+            "element_bottom": 947.3,
+            "element_visible": false
+          }
+        }
+      },
+      "pull_week": {
+        "pairs": 16,
+        "modals": 5,
+        "390-100": {
+          "hz-step": {
+            "bottom": 392.58,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 395.3,
+            "element_visible": true
+          },
+          "hz-safety": {
+            "bottom": 442.52,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 444.55,
+            "element_visible": true
+          }
+        },
+        "1440-100": {
+          "hz-step": {
+            "bottom": 380.83,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 383.72,
+            "element_visible": true
+          },
+          "hz-safety": {
+            "bottom": 433.02,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 435.05,
+            "element_visible": true
+          }
+        },
+        "320-100": {
+          "hz-step": {
+            "bottom": 413.45,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 416.17,
+            "element_visible": true
+          },
+          "hz-safety": {
+            "bottom": 486.42,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 488.45,
+            "element_visible": true
+          }
+        },
+        "320-150": {
+          "hz-step": {
+            "bottom": 838.48,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 841.56,
+            "element_visible": true
+          },
+          "hz-safety": {
+            "bottom": 1015.55,
+            "scroll": 171.55,
+            "visible": false,
+            "element_bottom": 1019.09,
+            "element_visible": false
+          }
+        }
+      },
+      "pull_month": {
+        "pairs": 48,
+        "modals": 9,
+        "390-100": {
+          "hz-step": {
+            "bottom": 421.73,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 424.45,
+            "element_visible": true
+          },
+          "hz-safety": {
+            "bottom": 494.7,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 496.73,
+            "element_visible": true
+          }
+        },
+        "1440-100": {
+          "hz-step": {
+            "bottom": 380.83,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 383.72,
+            "element_visible": true
+          },
+          "hz-safety": {
+            "bottom": 433.02,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 435.05,
+            "element_visible": true
+          }
+        },
+        "320-100": {
+          "hz-step": {
+            "bottom": 450.89,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 453.61,
+            "element_visible": true
+          },
+          "hz-safety": {
+            "bottom": 523.86,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 525.89,
+            "element_visible": true
+          }
+        },
+        "320-150": {
+          "hz-step": {
+            "bottom": 969.69,
+            "scroll": 125.69,
+            "visible": false,
+            "element_bottom": 972.77,
+            "element_visible": false
+          },
+          "hz-safety": {
+            "bottom": 1146.75,
+            "scroll": 302.75,
+            "visible": false,
+            "element_bottom": 1150.3,
+            "element_visible": false
+          }
+        }
+      },
+      "squat": {
+        "pairs": 4,
+        "modals": 2,
+        "390-100": {
+          "hz-step": {
+            "bottom": 305.11,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 307.83,
+            "element_visible": true
+          },
+          "hz-safety": {
+            "bottom": 355.05,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 357.08,
+            "element_visible": true
+          }
+        },
+        "1440-100": {
+          "hz-step": {
+            "bottom": 344.14,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 347.03,
+            "element_visible": true
+          },
+          "hz-safety": {
+            "bottom": 396.33,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 398.36,
+            "element_visible": true
+          }
+        },
+        "320-100": {
+          "hz-step": {
+            "bottom": 348.7,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 351.42,
+            "element_visible": true
+          },
+          "hz-safety": {
+            "bottom": 421.67,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 423.7,
+            "element_visible": true
+          }
+        },
+        "320-150": {
+          "hz-step": {
+            "bottom": 653.89,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 656.97,
+            "element_visible": true
+          },
+          "hz-safety": {
+            "bottom": 830.95,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 834.5,
+            "element_visible": true
+          }
+        }
+      },
+      "W08": {
+        "pairs": 0,
+        "modals": 0
+      },
+      "W09": {
+        "pairs": 0,
+        "modals": 0
+      },
+      "body": {
+        "pairs": 0,
+        "modals": 0
+      },
+      "zero_reps": {
+        "pairs": 0,
+        "modals": 0
+      },
+      "dense": {
+        "pairs": 288,
+        "modals": 14,
+        "390-100": {
+          "hz-step": {
+            "bottom": 489.89,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 492.61,
+            "element_visible": true
+          },
+          "hz-safety": {
+            "bottom": 562.86,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 564.89,
+            "element_visible": true
+          },
+          "bar_width_range": [
+            27.234375,
+            27.25
+          ]
+        },
+        "1440-100": {
+          "hz-step": {
+            "bottom": 458.5,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 461.39,
+            "element_visible": true
+          },
+          "hz-safety": {
+            "bottom": 510.69,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 512.72,
+            "element_visible": true
+          },
+          "bar_width_range": [
+            39.4375,
+            39.453125
+          ]
+        },
+        "320-100": {
+          "hz-step": {
+            "bottom": 541.77,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 544.48,
+            "element_visible": true
+          },
+          "hz-safety": {
+            "bottom": 614.73,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 616.77,
+            "element_visible": true
+          },
+          "bar_width_range": [
+            25.265625,
+            25.28125
+          ]
+        },
+        "320-150": {
+          "hz-step": {
+            "bottom": 1130.42,
+            "scroll": 286.42,
+            "visible": false,
+            "element_bottom": 1133.5,
+            "element_visible": false
+          },
+          "hz-safety": {
+            "bottom": 1307.48,
+            "scroll": 463.48,
+            "visible": false,
+            "element_bottom": 1311.03,
+            "element_visible": false
+          },
+          "bar_width_range": [
+            55.828125,
+            55.84375
+          ]
+        },
+        "selection": [
+          true,
+          true,
+          true
+        ],
+        "return": true
+      },
+      "seven": {
+        "pairs": 20,
+        "modals": 6,
+        "390-100": {
+          "hz-step": {
+            "bottom": 282.39,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 285.11,
+            "element_visible": true
+          },
+          "hz-safety": {
+            "bottom": 332.33,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 334.36,
+            "element_visible": true
+          },
+          "bar_width_range": [
+            27.234375,
+            27.25
+          ]
+        },
+        "1440-100": {
+          "hz-step": {
+            "bottom": 318.25,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 321.14,
+            "element_visible": true
+          },
+          "hz-safety": {
+            "bottom": 370.44,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 372.47,
+            "element_visible": true
+          },
+          "bar_width_range": [
+            45.078125,
+            45.09375
+          ]
+        },
+        "320-100": {
+          "hz-step": {
+            "bottom": 305.11,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 307.83,
+            "element_visible": true
+          },
+          "hz-safety": {
+            "bottom": 355.05,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 357.08,
+            "element_visible": true
+          },
+          "bar_width_range": [
+            25.265625,
+            25.28125
+          ]
+        },
+        "320-150": {
+          "hz-step": {
+            "bottom": 595.39,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 598.47,
+            "element_visible": true
+          },
+          "hz-safety": {
+            "bottom": 737.91,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 741.45,
+            "element_visible": true
+          },
+          "bar_width_range": [
+            55.828125,
+            55.84375
+          ]
+        }
+      },
+      "equipment": {
+        "pairs": 11,
+        "modals": 8,
+        "390-100": {
+          "hz-step": {
+            "bottom": 450.89,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 453.61,
+            "element_visible": true
+          },
+          "hz-safety": {
+            "bottom": 523.86,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 525.89,
+            "element_visible": true
+          }
+        },
+        "1440-100": {
+          "hz-step": {
+            "bottom": 417.52,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 420.41,
+            "element_visible": true
+          },
+          "hz-safety": {
+            "bottom": 469.7,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 471.73,
+            "element_visible": true
+          }
+        },
+        "320-100": {
+          "hz-step": {
+            "bottom": 480.05,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 482.77,
+            "element_visible": true
+          },
+          "hz-safety": {
+            "bottom": 553.02,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 555.05,
+            "element_visible": true
+          }
+        },
+        "320-150": {
+          "hz-step": {
+            "bottom": 1023.08,
+            "scroll": 179.08,
+            "visible": false,
+            "element_bottom": 1026.16,
+            "element_visible": false
+          },
+          "hz-safety": {
+            "bottom": 1200.14,
+            "scroll": 356.14,
+            "visible": false,
+            "element_bottom": 1203.69,
+            "element_visible": false
+          }
+        }
+      },
+      "five": {
+        "pairs": 70,
+        "modals": 8,
+        "390-100": {
+          "hz-step": {
+            "bottom": 363.42,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 366.14,
+            "element_visible": true
+          },
+          "hz-safety": {
+            "bottom": 436.39,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 438.42,
+            "element_visible": true
+          }
+        },
+        "1440-100": {
+          "hz-step": {
+            "bottom": 380.83,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 383.72,
+            "element_visible": true
+          },
+          "hz-safety": {
+            "bottom": 433.02,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 435.05,
+            "element_visible": true
+          }
+        },
+        "320-100": {
+          "hz-step": {
+            "bottom": 392.58,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 395.3,
+            "element_visible": true
+          },
+          "hz-safety": {
+            "bottom": 465.55,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 467.58,
+            "element_visible": true
+          }
+        },
+        "320-150": {
+          "hz-step": {
+            "bottom": 838.48,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 841.56,
+            "element_visible": true
+          },
+          "hz-safety": {
+            "bottom": 1015.55,
+            "scroll": 171.55,
+            "visible": false,
+            "element_bottom": 1019.09,
+            "element_visible": false
+          }
+        }
+      }
+    }
+  },
+  "original_screen_positions": {
+    "totals": {
+      "390-100": {
+        "visible": [
+          9,
+          7
+        ],
+        "element_visible": [
+          9,
+          7
+        ]
+      },
+      "1440-100": {
+        "visible": [
+          14,
+          14
+        ],
+        "element_visible": [
+          14,
+          14
+        ]
+      },
+      "320-100": {
+        "visible": [
+          7,
+          5
+        ],
+        "element_visible": [
+          7,
+          5
+        ]
+      },
+      "320-150": {
+        "visible": [
+          0,
+          0
+        ],
+        "element_visible": [
+          0,
+          0
+        ]
+      }
+    },
+    "downloads": 22,
+    "modals": 94,
+    "raw_rows": 587,
+    "failed": [
+      "M06/390-100-hz-step",
+      "M06/390-100-hz-safety",
+      "load/390-100-hz-step",
+      "load/390-100-hz-safety",
+      "W06/390-100-hz-step",
+      "W06/390-100-hz-safety",
+      "W06/global",
+      "W06/scope",
+      "W06/global",
+      "W06/scope",
+      "third_target_counterexample/390-100-hz-step",
+      "third_target_counterexample/390-100-hz-safety",
+      "third_target_counterexample/area-switch",
+      "duplicate_compound/390-100-hz-safety",
+      "pull_week/390-100-hz-safety",
+      "pull_month/390-100-hz-step",
+      "pull_month/390-100-hz-safety",
+      "dense/390-100-hz-step",
+      "dense/390-100-hz-safety",
+      "dense/390-100-width",
+      "dense/1440-100-width",
+      "dense/320-100-width",
+      "dense/320-150-width",
+      "dense/resize",
+      "dense/return",
+      "seven/390-100-hz-safety",
+      "seven/390-100-width",
+      "seven/320-100-width",
+      "seven/320-150-width",
+      "equipment/390-100-hz-step",
+      "equipment/390-100-hz-safety",
+      "equipment/equipment",
+      "five/390-100-hz-step",
+      "five/390-100-hz-safety",
+      "five/title"
+    ],
+    "cases": {
+      "W10": {
+        "pairs": 1,
+        "modals": 1,
+        "390-100": {
+          "hz-step": {
+            "bottom": 572.98,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 575.7,
+            "element_visible": true
+          },
+          "hz-safety": {
+            "bottom": 622.92,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 624.95,
+            "element_visible": true
+          }
+        },
+        "1440-100": {
+          "hz-step": {
+            "bottom": 423.23,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 426.12,
+            "element_visible": true
+          },
+          "hz-safety": {
+            "bottom": 475.42,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 477.45,
+            "element_visible": true
+          }
+        },
+        "320-100": {
+          "hz-step": {
+            "bottom": 619.72,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 622.44,
+            "element_visible": true
+          },
+          "hz-safety": {
+            "bottom": 692.69,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 694.72,
+            "element_visible": true
+          }
+        },
+        "320-150": {
+          "hz-step": {
+            "bottom": 1192.59,
+            "scroll": 348.59,
+            "visible": false,
+            "element_bottom": 1195.67,
+            "element_visible": false
+          },
+          "hz-safety": {
+            "bottom": 1369.66,
+            "scroll": 525.66,
+            "visible": false,
+            "element_bottom": 1373.2,
+            "element_visible": false
+          }
+        }
+      },
+      "W02": {
+        "pairs": 12,
+        "modals": 4,
+        "390-100": {
+          "hz-step": {
+            "bottom": 689.42,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 692.14,
+            "element_visible": true
+          },
+          "hz-safety": {
+            "bottom": 739.36,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 741.39,
+            "element_visible": true
+          }
+        },
+        "1440-100": {
+          "hz-step": {
+            "bottom": 435.09,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 437.98,
+            "element_visible": true
+          },
+          "hz-safety": {
+            "bottom": 487.28,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 489.31,
+            "element_visible": true
+          }
+        },
+        "320-100": {
+          "hz-step": {
+            "bottom": 836.53,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 839.25,
+            "element_visible": true
+          },
+          "hz-safety": {
+            "bottom": 886.47,
+            "scroll": 42.47,
+            "visible": false,
+            "element_bottom": 888.5,
+            "element_visible": false
+          }
+        },
+        "320-150": {
+          "hz-step": {
+            "bottom": 1582.91,
+            "scroll": 738.91,
+            "visible": false,
+            "element_bottom": 1585.98,
+            "element_visible": false
+          },
+          "hz-safety": {
+            "bottom": 1725.42,
+            "scroll": 881.42,
+            "visible": false,
+            "element_bottom": 1728.97,
+            "element_visible": false
+          }
+        }
+      },
+      "ordinary": {
+        "pairs": 2,
+        "modals": 1,
+        "390-100": {
+          "hz-step": {
+            "bottom": 552.11,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 554.83,
+            "element_visible": true
+          },
+          "hz-safety": {
+            "bottom": 602.05,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 604.08,
+            "element_visible": true
+          }
+        },
+        "1440-100": {
+          "hz-step": {
+            "bottom": 423.23,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 426.12,
+            "element_visible": true
+          },
+          "hz-safety": {
+            "bottom": 475.42,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 477.45,
+            "element_visible": true
+          }
+        },
+        "320-100": {
+          "hz-step": {
+            "bottom": 598.84,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 601.56,
+            "element_visible": true
+          },
+          "hz-safety": {
+            "bottom": 671.81,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 673.84,
+            "element_visible": true
+          }
+        },
+        "320-150": {
+          "hz-step": {
+            "bottom": 1212.31,
+            "scroll": 368.31,
+            "visible": false,
+            "element_bottom": 1215.39,
+            "element_visible": false
+          },
+          "hz-safety": {
+            "bottom": 1389.38,
+            "scroll": 545.38,
+            "visible": false,
+            "element_bottom": 1392.92,
+            "element_visible": false
+          }
+        }
+      },
+      "no_rir": {
+        "pairs": 2,
+        "modals": 1,
+        "390-100": {
+          "hz-step": {
+            "bottom": 574.83,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 577.55,
+            "element_visible": true
+          },
+          "hz-safety": {
+            "bottom": 624.77,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 626.8,
+            "element_visible": true
+          }
+        },
+        "1440-100": {
+          "hz-step": {
+            "bottom": 423.23,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 426.12,
+            "element_visible": true
+          },
+          "hz-safety": {
+            "bottom": 475.42,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 477.45,
+            "element_visible": true
+          }
+        },
+        "320-100": {
+          "hz-step": {
+            "bottom": 598.84,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 601.56,
+            "element_visible": true
+          },
+          "hz-safety": {
+            "bottom": 671.81,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 673.84,
+            "element_visible": true
+          }
+        },
+        "320-150": {
+          "hz-step": {
+            "bottom": 1246.39,
+            "scroll": 402.39,
+            "visible": false,
+            "element_bottom": 1249.47,
+            "element_visible": false
+          },
+          "hz-safety": {
+            "bottom": 1423.45,
+            "scroll": 579.45,
+            "visible": false,
+            "element_bottom": 1427,
+            "element_visible": false
+          }
+        }
+      },
+      "zero_rir": {
+        "pairs": 2,
+        "modals": 1,
+        "390-100": {
+          "hz-step": {
+            "bottom": 574.83,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 577.55,
+            "element_visible": true
+          },
+          "hz-safety": {
+            "bottom": 624.77,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 626.8,
+            "element_visible": true
+          }
+        },
+        "1440-100": {
+          "hz-step": {
+            "bottom": 423.23,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 426.12,
+            "element_visible": true
+          },
+          "hz-safety": {
+            "bottom": 475.42,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 477.45,
+            "element_visible": true
+          }
+        },
+        "320-100": {
+          "hz-step": {
+            "bottom": 598.84,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 601.56,
+            "element_visible": true
+          },
+          "hz-safety": {
+            "bottom": 671.81,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 673.84,
+            "element_visible": true
+          }
+        },
+        "320-150": {
+          "hz-step": {
+            "bottom": 1246.39,
+            "scroll": 402.39,
+            "visible": false,
+            "element_bottom": 1249.47,
+            "element_visible": false
+          },
+          "hz-safety": {
+            "bottom": 1423.45,
+            "scroll": 579.45,
+            "visible": false,
+            "element_bottom": 1427,
+            "element_visible": false
+          }
+        }
+      },
+      "M06": {
+        "pairs": 52,
+        "modals": 10,
+        "390-100": {
+          "hz-step": {
+            "bottom": 1002.44,
+            "scroll": 158.44,
+            "visible": false,
+            "element_bottom": 1005.16,
+            "element_visible": false
+          },
+          "hz-safety": {
+            "bottom": 1075.41,
+            "scroll": 231.41,
+            "visible": false,
+            "element_bottom": 1077.44,
+            "element_visible": false
+          }
+        },
+        "1440-100": {
+          "hz-step": {
+            "bottom": 497.22,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 500.11,
+            "element_visible": true
+          },
+          "hz-safety": {
+            "bottom": 549.41,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 551.44,
+            "element_visible": true
+          }
+        },
+        "320-100": {
+          "hz-step": {
+            "bottom": 1287.38,
+            "scroll": 443.38,
+            "visible": false,
+            "element_bottom": 1290.09,
+            "element_visible": false
+          },
+          "hz-safety": {
+            "bottom": 1360.34,
+            "scroll": 516.34,
+            "visible": false,
+            "element_bottom": 1362.38,
+            "element_visible": false
+          }
+        },
+        "320-150": {
+          "hz-step": {
+            "bottom": 2325.66,
+            "scroll": 1481.66,
+            "visible": false,
+            "element_bottom": 2328.73,
+            "element_visible": false
+          },
+          "hz-safety": {
+            "bottom": 2502.72,
+            "scroll": 1658.72,
+            "visible": false,
+            "element_bottom": 2506.27,
+            "element_visible": false
+          }
+        }
+      },
+      "load": {
+        "pairs": 50,
+        "modals": 11,
+        "390-100": {
+          "hz-step": {
+            "bottom": 1071.78,
+            "scroll": 227.78,
+            "visible": false,
+            "element_bottom": 1074.5,
+            "element_visible": false
+          },
+          "hz-safety": {
+            "bottom": 1144.75,
+            "scroll": 300.75,
+            "visible": false,
+            "element_bottom": 1146.78,
+            "element_visible": false
+          }
+        },
+        "1440-100": {
+          "hz-step": {
+            "bottom": 481.02,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 483.91,
+            "element_visible": true
+          },
+          "hz-safety": {
+            "bottom": 533.2,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 535.23,
+            "element_visible": true
+          }
+        },
+        "320-100": {
+          "hz-step": {
+            "bottom": 1360.41,
+            "scroll": 516.41,
+            "visible": false,
+            "element_bottom": 1363.12,
+            "element_visible": false
+          },
+          "hz-safety": {
+            "bottom": 1433.38,
+            "scroll": 589.38,
+            "visible": false,
+            "element_bottom": 1435.41,
+            "element_visible": false
+          }
+        },
+        "320-150": {
+          "hz-step": {
+            "bottom": 2595.09,
+            "scroll": 1751.09,
+            "visible": false,
+            "element_bottom": 2598.17,
+            "element_visible": false
+          },
+          "hz-safety": {
+            "bottom": 2772.16,
+            "scroll": 1928.16,
+            "visible": false,
+            "element_bottom": 2775.7,
+            "element_visible": false
+          }
+        }
+      },
+      "same_day_reversal": {
+        "pairs": 6,
+        "modals": 3,
+        "390-100": {
+          "hz-step": {
+            "bottom": 707.7,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 710.42,
+            "element_visible": true
+          },
+          "hz-safety": {
+            "bottom": 780.67,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 782.7,
+            "element_visible": true
+          }
+        },
+        "1440-100": {
+          "hz-step": {
+            "bottom": 449.12,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 452.02,
+            "element_visible": true
+          },
+          "hz-safety": {
+            "bottom": 501.31,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 503.34,
+            "element_visible": true
+          }
+        },
+        "320-100": {
+          "hz-step": {
+            "bottom": 838.19,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 840.91,
+            "element_visible": true
+          },
+          "hz-safety": {
+            "bottom": 911.16,
+            "scroll": 67.16,
+            "visible": false,
+            "element_bottom": 913.19,
+            "element_visible": false
+          }
+        },
+        "320-150": {
+          "hz-step": {
+            "bottom": 1684.05,
+            "scroll": 840.05,
+            "visible": false,
+            "element_bottom": 1687.12,
+            "element_visible": false
+          },
+          "hz-safety": {
+            "bottom": 1861.11,
+            "scroll": 1017.11,
+            "visible": false,
+            "element_bottom": 1864.66,
+            "element_visible": false
+          }
+        }
+      },
+      "W06": {
+        "pairs": 14,
+        "modals": 5,
+        "390-100": {
+          "hz-step": {
+            "bottom": 979.55,
+            "scroll": 135.55,
+            "visible": false,
+            "element_bottom": 982.27,
+            "element_visible": false
+          },
+          "hz-safety": {
+            "bottom": 1029.48,
+            "scroll": 185.48,
+            "visible": false,
+            "element_bottom": 1031.52,
+            "element_visible": false
+          }
+        },
+        "1440-100": {
+          "hz-step": {
+            "bottom": 593.86,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 596.75,
+            "element_visible": true
+          },
+          "hz-safety": {
+            "bottom": 646.05,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 648.08,
+            "element_visible": true
+          }
+        },
+        "320-100": {
+          "hz-step": {
+            "bottom": 1080.75,
+            "scroll": 236.75,
+            "visible": false,
+            "element_bottom": 1083.47,
+            "element_visible": false
+          },
+          "hz-safety": {
+            "bottom": 1153.72,
+            "scroll": 309.72,
+            "visible": false,
+            "element_bottom": 1155.75,
+            "element_visible": false
+          }
+        },
+        "320-150": {
+          "hz-step": {
+            "bottom": 2221.91,
+            "scroll": 1377.91,
+            "visible": false,
+            "element_bottom": 2224.98,
+            "element_visible": false
+          },
+          "hz-safety": {
+            "bottom": 2398.97,
+            "scroll": 1554.97,
+            "visible": false,
+            "element_bottom": 2402.52,
+            "element_visible": false
+          }
+        }
+      },
+      "third_target_counterexample": {
+        "pairs": 24,
+        "modals": 9,
+        "390-100": {
+          "hz-step": {
+            "bottom": 929.66,
+            "scroll": 85.66,
+            "visible": false,
+            "element_bottom": 932.38,
+            "element_visible": false
+          },
+          "hz-safety": {
+            "bottom": 1002.62,
+            "scroll": 158.62,
+            "visible": false,
+            "element_bottom": 1004.66,
+            "element_visible": false
+          }
+        },
+        "1440-100": {
+          "hz-step": {
+            "bottom": 529.75,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 532.64,
+            "element_visible": true
+          },
+          "hz-safety": {
+            "bottom": 581.94,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 583.97,
+            "element_visible": true
+          }
+        },
+        "320-100": {
+          "hz-step": {
+            "bottom": 1082.86,
+            "scroll": 238.86,
+            "visible": false,
+            "element_bottom": 1085.58,
+            "element_visible": false
+          },
+          "hz-safety": {
+            "bottom": 1155.83,
+            "scroll": 311.83,
+            "visible": false,
+            "element_bottom": 1157.86,
+            "element_visible": false
+          }
+        },
+        "320-150": {
+          "hz-step": {
+            "bottom": 2107.75,
+            "scroll": 1263.75,
+            "visible": false,
+            "element_bottom": 2110.83,
+            "element_visible": false
+          },
+          "hz-safety": {
+            "bottom": 2284.81,
+            "scroll": 1440.81,
+            "visible": false,
+            "element_bottom": 2288.36,
+            "element_visible": false
+          }
+        }
+      },
+      "duplicate_compound": {
+        "pairs": 16,
+        "modals": 6,
+        "390-100": {
+          "hz-step": {
+            "bottom": 837.86,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 840.58,
+            "element_visible": true
+          },
+          "hz-safety": {
+            "bottom": 910.83,
+            "scroll": 66.83,
+            "visible": false,
+            "element_bottom": 912.86,
+            "element_visible": false
+          }
+        },
+        "1440-100": {
+          "hz-step": {
+            "bottom": 529.75,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 532.64,
+            "element_visible": true
+          },
+          "hz-safety": {
+            "bottom": 581.94,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 583.97,
+            "element_visible": true
+          }
+        },
+        "320-100": {
+          "hz-step": {
+            "bottom": 991.06,
+            "scroll": 147.06,
+            "visible": false,
+            "element_bottom": 993.78,
+            "element_visible": false
+          },
+          "hz-safety": {
+            "bottom": 1064.03,
+            "scroll": 220.03,
+            "visible": false,
+            "element_bottom": 1066.06,
+            "element_visible": false
+          }
+        },
+        "320-150": {
+          "hz-step": {
+            "bottom": 1970.03,
+            "scroll": 1126.03,
+            "visible": false,
+            "element_bottom": 1973.11,
+            "element_visible": false
+          },
+          "hz-safety": {
+            "bottom": 2147.09,
+            "scroll": 1303.09,
+            "visible": false,
+            "element_bottom": 2150.64,
+            "element_visible": false
+          }
+        }
+      },
+      "pull_week": {
+        "pairs": 8,
+        "modals": 4,
+        "390-100": {
+          "hz-step": {
+            "bottom": 824.72,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 827.44,
+            "element_visible": true
+          },
+          "hz-safety": {
+            "bottom": 874.66,
+            "scroll": 30.66,
+            "visible": false,
+            "element_bottom": 876.69,
+            "element_visible": false
+          }
+        },
+        "1440-100": {
+          "hz-step": {
+            "bottom": 471.84,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 474.73,
+            "element_visible": true
+          },
+          "hz-safety": {
+            "bottom": 524.03,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 526.06,
+            "element_visible": true
+          }
+        },
+        "320-100": {
+          "hz-step": {
+            "bottom": 943.5,
+            "scroll": 99.5,
+            "visible": false,
+            "element_bottom": 946.22,
+            "element_visible": false
+          },
+          "hz-safety": {
+            "bottom": 1016.47,
+            "scroll": 172.47,
+            "visible": false,
+            "element_bottom": 1018.5,
+            "element_visible": false
+          }
+        },
+        "320-150": {
+          "hz-step": {
+            "bottom": 1952.7,
+            "scroll": 1108.7,
+            "visible": false,
+            "element_bottom": 1955.78,
+            "element_visible": false
+          },
+          "hz-safety": {
+            "bottom": 2129.77,
+            "scroll": 1285.77,
+            "visible": false,
+            "element_bottom": 2133.31,
+            "element_visible": false
+          }
+        }
+      },
+      "pull_month": {
+        "pairs": 20,
+        "modals": 6,
+        "390-100": {
+          "hz-step": {
+            "bottom": 954.73,
+            "scroll": 110.73,
+            "visible": false,
+            "element_bottom": 957.45,
+            "element_visible": false
+          },
+          "hz-safety": {
+            "bottom": 1027.7,
+            "scroll": 183.7,
+            "visible": false,
+            "element_bottom": 1029.73,
+            "element_visible": false
+          }
+        },
+        "1440-100": {
+          "hz-step": {
+            "bottom": 449.12,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 452.02,
+            "element_visible": true
+          },
+          "hz-safety": {
+            "bottom": 501.31,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 503.34,
+            "element_visible": true
+          }
+        },
+        "320-100": {
+          "hz-step": {
+            "bottom": 1006.61,
+            "scroll": 162.61,
+            "visible": false,
+            "element_bottom": 1009.33,
+            "element_visible": false
+          },
+          "hz-safety": {
+            "bottom": 1079.58,
+            "scroll": 235.58,
+            "visible": false,
+            "element_bottom": 1081.61,
+            "element_visible": false
+          }
+        },
+        "320-150": {
+          "hz-step": {
+            "bottom": 2147.53,
+            "scroll": 1303.53,
+            "visible": false,
+            "element_bottom": 2150.61,
+            "element_visible": false
+          },
+          "hz-safety": {
+            "bottom": 2324.59,
+            "scroll": 1480.59,
+            "visible": false,
+            "element_bottom": 2328.14,
+            "element_visible": false
+          }
+        }
+      },
+      "squat": {
+        "pairs": 2,
+        "modals": 1,
+        "390-100": {
+          "hz-step": {
+            "bottom": 552.11,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 554.83,
+            "element_visible": true
+          },
+          "hz-safety": {
+            "bottom": 602.05,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 604.08,
+            "element_visible": true
+          }
+        },
+        "1440-100": {
+          "hz-step": {
+            "bottom": 423.23,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 426.12,
+            "element_visible": true
+          },
+          "hz-safety": {
+            "bottom": 475.42,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 477.45,
+            "element_visible": true
+          }
+        },
+        "320-100": {
+          "hz-step": {
+            "bottom": 598.84,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 601.56,
+            "element_visible": true
+          },
+          "hz-safety": {
+            "bottom": 671.81,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 673.84,
+            "element_visible": true
+          }
+        },
+        "320-150": {
+          "hz-step": {
+            "bottom": 1202.66,
+            "scroll": 358.66,
+            "visible": false,
+            "element_bottom": 1205.73,
+            "element_visible": false
+          },
+          "hz-safety": {
+            "bottom": 1379.72,
+            "scroll": 535.72,
+            "visible": false,
+            "element_bottom": 1383.27,
+            "element_visible": false
+          }
+        }
+      },
+      "W08": {
+        "pairs": 0,
+        "modals": 0
+      },
+      "W09": {
+        "pairs": 0,
+        "modals": 0
+      },
+      "body": {
+        "pairs": 0,
+        "modals": 0
+      },
+      "zero_reps": {
+        "pairs": 0,
+        "modals": 0
+      },
+      "dense": {
+        "pairs": 288,
+        "modals": 14,
+        "390-100": {
+          "hz-step": {
+            "bottom": 1871.38,
+            "scroll": 1027.38,
+            "visible": false,
+            "element_bottom": 1874.09,
+            "element_visible": false
+          },
+          "hz-safety": {
+            "bottom": 1944.34,
+            "scroll": 1100.34,
+            "visible": false,
+            "element_bottom": 1946.38,
+            "element_visible": false
+          },
+          "bar_width_range": [
+            27.234375,
+            163.484375
+          ]
+        },
+        "1440-100": {
+          "hz-step": {
+            "bottom": 549,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 551.89,
+            "element_visible": true
+          },
+          "hz-safety": {
+            "bottom": 601.19,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 603.22,
+            "element_visible": true
+          },
+          "bar_width_range": [
+            39.4375,
+            63.125
+          ]
+        },
+        "320-100": {
+          "hz-step": {
+            "bottom": 1923.25,
+            "scroll": 1079.25,
+            "visible": false,
+            "element_bottom": 1925.97,
+            "element_visible": false
+          },
+          "hz-safety": {
+            "bottom": 1996.22,
+            "scroll": 1152.22,
+            "visible": false,
+            "element_bottom": 1998.25,
+            "element_visible": false
+          },
+          "bar_width_range": [
+            25.265625,
+            42.125
+          ]
+        },
+        "320-150": {
+          "hz-step": {
+            "bottom": 3588.45,
+            "scroll": 2744.45,
+            "visible": false,
+            "element_bottom": 3591.53,
+            "element_visible": false
+          },
+          "hz-safety": {
+            "bottom": 3765.52,
+            "scroll": 2921.52,
+            "visible": false,
+            "element_bottom": 3769.06,
+            "element_visible": false
+          },
+          "bar_width_range": [
+            55.828125,
+            111.6875
+          ]
+        },
+        "selection": [
+          true,
+          false,
+          false
+        ],
+        "return": false
+      },
+      "seven": {
+        "pairs": 12,
+        "modals": 4,
+        "390-100": {
+          "hz-step": {
+            "bottom": 839.03,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 841.75,
+            "element_visible": true
+          },
+          "hz-safety": {
+            "bottom": 888.97,
+            "scroll": 44.97,
+            "visible": false,
+            "element_bottom": 891,
+            "element_visible": false
+          },
+          "bar_width_range": [
+            27.234375,
+            163.484375
+          ]
+        },
+        "1440-100": {
+          "hz-step": {
+            "bottom": 431.94,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 434.83,
+            "element_visible": true
+          },
+          "hz-safety": {
+            "bottom": 484.12,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 486.16,
+            "element_visible": true
+          },
+          "bar_width_range": [
+            45.078125,
+            45.09375
+          ]
+        },
+        "320-100": {
+          "hz-step": {
+            "bottom": 861.75,
+            "scroll": 17.75,
+            "visible": false,
+            "element_bottom": 864.47,
+            "element_visible": false
+          },
+          "hz-safety": {
+            "bottom": 911.69,
+            "scroll": 67.69,
+            "visible": false,
+            "element_bottom": 913.72,
+            "element_visible": false
+          },
+          "bar_width_range": [
+            25.265625,
+            63.1875
+          ]
+        },
+        "320-150": {
+          "hz-step": {
+            "bottom": 1651.2,
+            "scroll": 807.2,
+            "visible": false,
+            "element_bottom": 1654.28,
+            "element_visible": false
+          },
+          "hz-safety": {
+            "bottom": 1793.72,
+            "scroll": 949.72,
+            "visible": false,
+            "element_bottom": 1797.27,
+            "element_visible": false
+          },
+          "bar_width_range": [
+            55.828125,
+            111.6875
+          ]
+        }
+      },
+      "equipment": {
+        "pairs": 6,
+        "modals": 5,
+        "390-100": {
+          "hz-step": {
+            "bottom": 989.05,
+            "scroll": 145.05,
+            "visible": false,
+            "element_bottom": 991.77,
+            "element_visible": false
+          },
+          "hz-safety": {
+            "bottom": 1062.02,
+            "scroll": 218.02,
+            "visible": false,
+            "element_bottom": 1064.05,
+            "element_visible": false
+          }
+        },
+        "1440-100": {
+          "hz-step": {
+            "bottom": 459.92,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 462.81,
+            "element_visible": true
+          },
+          "hz-safety": {
+            "bottom": 512.11,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 514.14,
+            "element_visible": true
+          }
+        },
+        "320-100": {
+          "hz-step": {
+            "bottom": 1083.16,
+            "scroll": 239.16,
+            "visible": false,
+            "element_bottom": 1085.88,
+            "element_visible": false
+          },
+          "hz-safety": {
+            "bottom": 1156.12,
+            "scroll": 312.12,
+            "visible": false,
+            "element_bottom": 1158.16,
+            "element_visible": false
+          }
+        },
+        "320-150": {
+          "hz-step": {
+            "bottom": 2302.66,
+            "scroll": 1458.66,
+            "visible": false,
+            "element_bottom": 2305.73,
+            "element_visible": false
+          },
+          "hz-safety": {
+            "bottom": 2479.72,
+            "scroll": 1635.72,
+            "visible": false,
+            "element_bottom": 2483.27,
+            "element_visible": false
+          }
+        }
+      },
+      "five": {
+        "pairs": 70,
+        "modals": 8,
+        "390-100": {
+          "hz-step": {
+            "bottom": 992.44,
+            "scroll": 148.44,
+            "visible": false,
+            "element_bottom": 995.16,
+            "element_visible": false
+          },
+          "hz-safety": {
+            "bottom": 1065.41,
+            "scroll": 221.41,
+            "visible": false,
+            "element_bottom": 1067.44,
+            "element_visible": false
+          }
+        },
+        "1440-100": {
+          "hz-step": {
+            "bottom": 486.42,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 489.31,
+            "element_visible": true
+          },
+          "hz-safety": {
+            "bottom": 538.61,
+            "scroll": 0,
+            "visible": true,
+            "element_bottom": 540.64,
+            "element_visible": true
+          }
+        },
+        "320-100": {
+          "hz-step": {
+            "bottom": 1015.16,
+            "scroll": 171.16,
+            "visible": false,
+            "element_bottom": 1017.88,
+            "element_visible": false
+          },
+          "hz-safety": {
+            "bottom": 1088.12,
+            "scroll": 244.12,
+            "visible": false,
+            "element_bottom": 1090.16,
+            "element_visible": false
+          }
+        },
+        "320-150": {
+          "hz-step": {
+            "bottom": 2184.91,
+            "scroll": 1340.91,
+            "visible": false,
+            "element_bottom": 2187.98,
+            "element_visible": false
+          },
+          "hz-safety": {
+            "bottom": 2361.97,
+            "scroll": 1517.97,
+            "visible": false,
+            "element_bottom": 2365.52,
+            "element_visible": false
+          }
+        }
+      }
+    }
+  },
+  "nav": {
+    "checks": {
+      "06_overview": true,
+      "06_detail": true,
+      "06_body": true,
+      "06_weight": true,
+      "08_workouts": true,
+      "08_duplicate": true,
+      "08_unsupported": true,
+      "08_week": true,
+      "08_sync": true,
+      "08_batch": true,
+      "09_light": true,
+      "09_dark": true,
+      "06_reload": true,
+      "06_manual": true,
+      "06_month_back": true,
+      "06_revision": true,
+      "06_timezone": true,
+      "06_read_only": true,
+      "09_data": true,
+      "09_modes": true,
+      "09_hover": true,
+      "09_delta": true,
+      "09_all": true,
+      "C_initial": true,
+      "C_revision": true,
+      "C_batches": true,
+      "C_flow": true,
+      "no_page_error": true
+    },
+    "contrast": {
+      "light": {
+        ".xtick text": 15.748,
+        ".ytick text": 15.748,
+        ".point": 4.405
+      },
+      "dark": {
+        ".xtick text": 14.223,
+        ".ytick text": 14.223,
+        ".point": 3.542
+      }
+    },
+    "passed": 28,
+    "total": 28
+  },
+  "training": {
+    "before": {
+      "services": 37,
+      "browser": 9,
+      "assertions": 88,
+      "passed": 60,
+      "failed": [
+        "full_ui_4.22当前提示",
+        "full_ui_4.22写入",
+        "full_ui_4.22原话",
+        "shoulder_prev当前提示",
+        "shoulder_prev写入",
+        "shoulder_prev原话",
+        "shoulder_only写入",
+        "shoulder_only原话",
+        "chest_only原话",
+        "deltoid_only原话",
+        "shoulder_nopermit当前提示",
+        "shoulder_nopermit原话",
+        "shoulder_blank写入",
+        "reps_6先核对",
+        "reps_6文字",
+        "reps_6采用后",
+        "reps_10先核对",
+        "reps_10文字",
+        "reps_10采用后",
+        "pain肩影响未排除",
+        "pain右肩影响未排除",
+        "pain左侧肩影响未排除",
+        "pain_impact影响未排除",
+        "rest_455核对流程",
+        "many_sources核对流程",
+        "many_sources_under核对流程",
+        "multiple_near核对流程",
+        "multiple_reps5核对流程"
+      ],
+      "review_ids": {
+        "chest_only": [
+          "d027072a1a45b7023ae40a2f6f5fe108542d7388e75a94a2251549e08ea052a3",
+          "3a70060fe2dd67057f2c05b32adc4330c1fad5f6d31b40f0a83c581924aa30a3"
+        ],
+        "deltoid_only": [
+          "408933c345c2f3e060df8f72aa4fa5bf98e10ebdd04d50dbcfde6ba88fc9bf61",
+          "f82332578d3b8bbde70da4d4ea1254d7386f022f232c4e0e6a3824a4ef6ced3f"
+        ],
+        "full_ui_4.22": [
+          "f4ccdb7572018fefd13038b8a17e83a566d1d8edb38b4c8492182773730408d6",
+          "c45c049ecd9efd16450099dbfa03962eb360b48e343124ae9186c4c160d611a6",
+          "8abd346346ed3dae0ad148ffa28685213467951c3a399f53c0be70823deb0019"
+        ],
+        "reps_10": [
+          "88c69d935e60104210800bf66f313a5fe2bc3108b139bbeb6f8cfc2e2a611928"
+        ],
+        "reps_6": [
+          "a935c45f0c76b1ad9476e4fc647b8a113208e5ccaada4112f295bb15c12cece2"
+        ],
+        "shoulder_blank": [
+          "5960023ef01c67b79cbcac8876dec9befb9c39dd31cda7d8a6ba455c069e5442",
+          "2a18a9c1ad31e46b1efbf67b4a3818bdc62b4bd29a657592d53dc8fca7f4322a"
+        ],
+        "shoulder_nopermit": [
+          "bb023140937f838097a2dd1723e5f9f09bbc7d6eae6fc1d211c6629451fee80f",
+          "a10d3331071a9386fcd488fcf0601e3ecbe1581f2f6d53febb254c44528a82c8"
+        ],
+        "shoulder_only": [
+          "65e036a1757e79bda69550c88d1d827d262f0fa9367ae4d62c64ba0680f2d139",
+          "ff2c5fae460ae3e6ba3499c830852cfd09fd69719958d74e437dcb0f8b0b365b"
+        ],
+        "shoulder_prev": [
+          "149171b1a6ef85b4619bfcf2d7ac11da14804a8ed6dd83a78983b01efab2ab7c",
+          "17f8c6a69b9f129af1c0dbec833ae98061357aa70f6f7ed1442c5169ea69a27b"
+        ]
+      }
+    },
+    "after": {
+      "services": 37,
+      "browser": 12,
+      "assertions": 91,
+      "passed": 91,
+      "failed": [],
+      "review_ids": {
+        "affected": [
+          "ed62a438e56a669f5a20d7c7dffd3338a34d0cf348edc492fb661682ac4460a0",
+          "53e3e7ea71ae907db994d300cc42a8b7503703ab40fe07c5d5cfacfcf947b4ee",
+          "1841e1c305a4a792b90361a2ae38c7a9d228d31c2f1fdda6cf0fa85f638accf9"
+        ],
+        "chest_only": [
+          "1dc18197e53ca4ad964aa6fa1614c0565ab0f034b3d321815e50321ae3c3c5e6",
+          "b5b3a896fe1b5b44720ba69cbbf633d2b8a5e9d5a3ad4512313ec64b25d21b37"
+        ],
+        "deltoid_only": [
+          "437b828c3206273a2b7480562d2080382a08fde191336ec60e44b8cdb0cf46a3",
+          "91996b70aa41922ae227b3beb80e51957ce54eb48e520d5d371b0d4fabd735f1"
+        ],
+        "full_ui_4.23": [
+          "b12c8a5eb51700fd77675aa93f8e4fba0faad62254b71d3f8567f5d242c97b27",
+          "925d1ec32b41d171c17dac43f39d29ad86056b37bc4e1f704425b315d5288eec",
+          "164187fe38fd178fc6d2b5ce2ab7bd1d9a132e4fd2c42f1f42a21aeb63a34db6"
+        ],
+        "reps_10": [
+          "abfa7e8129bfa457fd227097c0ef83b9ddcbea6b97b396d028002655ac406ad0"
+        ],
+        "reps_6": [
+          "0cac3be70c3077bd1200dddb1b6f52d7a4c0ea7e4bad6b405f0d383fc32a382a"
+        ],
+        "shoulder_blank": [
+          "c48ae3bc0355cd0a5d022093fd00daefccd715d5f024691341ace6607aab33e3",
+          "8e95f261a465c88079d77e3fa8395536e9865c71f40b75b144568197f2793643"
+        ],
+        "shoulder_nopermit": [
+          "3aba19a0a9b27ab2be47dbbc821370911a8e3a42d53be4131c7e6e849503384d",
+          "0c059cdcc24b129655990e9845ff82a32ef96235be2d97d2f0dc6b582b2d12f8"
+        ],
+        "shoulder_only": [
+          "62b7cbd8f8a42327d20aa408277230d37f1479450811d399bbc555489b19817a",
+          "864ebe3c82ffbe04fba5b474d82b1ef13e4c81399aa24e9ac1d9e44508893717"
+        ],
+        "shoulder_prev": [
+          "7286931e1fdb97abe2fe0992281f0718e5ed27bdc6c60941cf369dfafc7eec2e",
+          "494c4afd3406e048477af691b1845ab9b0352eeadac4c2588087e4d08bb9e69a"
+        ],
+        "uncertain": [
+          "27288c5ec741c3d9ae1b04b8e23d9553b5ed886f72fe8398e303a6f0c50316d7",
+          "bd29e930aa9832ea9bb926048e90927b59cb51f5ed12b35fae8bec7a12118ed5",
+          "d238c55dd1e73ef40738e4ca38342c50ded5c7fded6b76e8e5ea1a69d89f8aba"
+        ],
+        "unrelated": [
+          "cfc237feed0485d6cafdf840b6cd9e11ef52e1fe04a3955218cd948c8ce5964d",
+          "c7e41cf820dbbbb0ff50c29d0f0e85d156537c112e0708b39ac1ef7edc7c3892",
+          "2ad6ef54a707b989293897b0e81e8428d8bd60938eea5a8f72ec6921c3e110c3"
+        ]
+      }
+    },
+    "options": {
+      "ui": [
+        "above_candidate",
+        "first_met_only",
+        "last_met_only",
+        "no_upper",
+        "normal",
+        "reduced_load",
+        "same_trial",
+        "sore",
+        "unlicensed"
+      ],
+      "stale": [
+        "corrected",
+        "fatigue",
+        "locked",
+        "plan",
+        "revoked",
+        "shoulder",
+        "sore"
+      ],
+      "repeat": [
+        "normal",
+        "same"
+      ]
+    },
+    "concurrent_commands": [
+      "same",
+      "different",
+      "stale"
+    ],
+    "browser_double_click": true,
+    "migration_and_restore": true
+  },
+  "before": {
+    "02-week": {
+      "case": "zero_latest",
+      "expected": "11/24 完成，11/27 中止可查，不进完成组",
+      "passed": false
+    },
+    "02-month": {
+      "case": "zero_latest",
+      "expected": "11/24 完成，11/27 中止可查，不进完成组",
+      "passed": false
+    },
+    "02-quality": {
+      "case": "unusable_end",
+      "expected": "两种限制",
+      "passed": false
+    },
+    "03": {
+      "case": "gap_most",
+      "expected": "5 次中只有 1 对，最近 4 次缺，反例独立",
+      "passed": false
+    },
+    "04-week": {
+      "case": "chest_conflict",
+      "expected": "首组增加次组回落、夹胸持平",
+      "passed": false
+    },
+    "04-month": {
+      "case": "chest_conflict",
+      "expected": "首组增加次组回落、夹胸持平",
+      "passed": false
+    },
+    "07": {
+      "case": "rhr_M08",
+      "expected": "选日保留心率及两端",
+      "passed": false
+    },
+    "07-single": {
+      "case": "only_last",
+      "expected": "单晚可查",
+      "passed": false
+    },
+    "07-both": {
+      "case": "signals_aligned",
+      "expected": "睡眠和心率都可查",
+      "passed": false
+    },
+    "11": {
+      "case": "timing_inversion",
+      "expected": "同期低 5，最近 6→9",
+      "passed": false
+    },
+    "11-rest": {
+      "case": "rest",
+      "expected": "上斜实记与余力",
+      "passed": false
+    },
+    "11-rir": {
+      "case": "rir_drop",
+      "expected": "下拉努力变化",
+      "passed": false
+    },
+    "control": {
+      "case": "two_sessions",
+      "expected": "同日早晚不合并",
+      "passed": true
+    },
+    "controls": {
+      "case": "zero_mid",
+      "expected": "中止阻断趋势",
+      "passed": true
+    }
+  },
+  "after": {
+    "02-week": {
+      "case": "zero_latest",
+      "expected": "11/24 完成，11/27 中止可查，不进完成组",
+      "passed": true
+    },
+    "02-month": {
+      "case": "zero_latest",
+      "expected": "11/24 完成，11/27 中止可查，不进完成组",
+      "passed": true
+    },
+    "02-quality": {
+      "case": "unusable_end",
+      "expected": "两种限制",
+      "passed": true
+    },
+    "03": {
+      "case": "gap_most",
+      "expected": "5 次中只有 1 对，最近 4 次缺，反例独立",
+      "passed": true
+    },
+    "04-week": {
+      "case": "chest_conflict",
+      "expected": "首组增加次组回落、夹胸持平",
+      "passed": true
+    },
+    "04-month": {
+      "case": "chest_conflict",
+      "expected": "首组增加次组回落、夹胸持平",
+      "passed": true
+    },
+    "07": {
+      "case": "rhr_M08",
+      "expected": "选日保留心率及两端",
+      "passed": true
+    },
+    "07-single": {
+      "case": "only_last",
+      "expected": "单晚可查",
+      "passed": true
+    },
+    "07-both": {
+      "case": "signals_aligned",
+      "expected": "睡眠和心率都可查",
+      "passed": true
+    },
+    "11": {
+      "case": "timing_inversion",
+      "expected": "同期低 5，最近 6→9",
+      "passed": true
+    },
+    "11-rest": {
+      "case": "rest",
+      "expected": "上斜实记与余力",
+      "passed": true
+    },
+    "11-rir": {
+      "case": "rir_drop",
+      "expected": "下拉努力变化",
+      "passed": true
+    },
+    "control": {
+      "case": "two_sessions",
+      "expected": "同日早晚不合并",
+      "passed": true
+    },
+    "controls": {
+      "case": "zero_mid",
+      "expected": "中止阻断趋势",
+      "passed": true
+    }
+  },
+  "interim": "checks/interim/",
+  "timing": "四组实测均在要求内",
+  "unverified": [
+    "iPhone / Safari / WebKit",
+    "原生软键盘和 VoiceOver",
+    "真人理解与训练成效",
+    "真实模型及生产环境"
+  ],
+  "known_limits": [
+    "大字有纵向滚动",
+    "月报不展示 RMSSD 独立轨迹",
+    "不支持 DecompressionStream 时大型图表不可用，正文与下载可用"
+  ]
+}
