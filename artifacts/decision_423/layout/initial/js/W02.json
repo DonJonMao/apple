@@ -1,0 +1,29 @@
+{
+  "case": "W02",
+  "title": [
+    "V07",
+    "未选下次计划"
+  ],
+  "engine": "159.0.8154.6",
+  "status": "failure",
+  "seed_and_issue_s": 0.9137708619236946,
+  "report_id": "2ea00e8ce5de2ddaba6ac9c72a7f60d2bd3e5d2cbc4c1d878ff51df90fa18f10",
+  "options": {
+    "cutoff_time": "2026-11-29T23:59:59+08:00",
+    "timezone": "Asia/Shanghai",
+    "selection_context": {}
+  },
+  "version": "report-reading-view-11",
+  "ledger_before": {
+    "joint_period_report": 1,
+    "analysis_run": 1,
+    "workflow_run": 0,
+    "report_content_object": 84,
+    "strength_set": 24,
+    "training_event": 99,
+    "source_revision": 8,
+    "frozen_sha256": "4c851f1902f27a065c401341a07357c681b556750c0f4e66a6f10883c732f75e"
+  },
+  "errors": [],
+  "detail": "Traceback (most recent call last):\n  File \"/home/local-runner/apple/artifacts/decision_423/layout/real.py\", line 255, in capture\n    page.locator(\"article.hz-decisions h2\").first.wait_for()\n  File \"/home/local-runner/apple/.venv/lib/python3.11/site-packages/playwright/sync_api/_generated.py\", line 13663, in wait_for\n    self._sync(\n  File \"/home/local-runner/apple/.venv/lib/python3.11/site-packages/playwright/_impl/_sync_base.py\", line 124, in _sync\n    return task.result()\n           ^^^^^^^^^^^^^\n  File \"/home/local-runner/apple/.venv/lib/python3.11/site-packages/playwright/_impl/locator.py\", line 943, in wait_for\n    await self._frame._channel.waitForSelector(\n  File \"/home/local-runner/apple/.venv/lib/python3.11/site-packages/playwright/_impl/channel_owner.py\", line 398, in _mapped\n    return mapper(await awaitable)\n                  ^^^^^^^^^^^^^^^\n  File \"/home/local-runner/apple/.venv/lib/python3.11/site-packages/playwright/_impl/channel_owner.py\", line 387, in finish\n    raise e from None\n  File \"/home/local-runner/apple/.venv/lib/python3.11/site-packages/playwright/_impl/channel_owner.py\", line 352, in finish\n    result = await zone.run_async(lambda: awaitable)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/local-runner/apple/.venv/lib/python3.11/site-packages/playwright/_impl/utils/zones.py\", line 58, in run_async\n    return await func()\n           ^^^^^^^^^^^^\nplaywright._impl._errors.TimeoutError: Locator.wait_for: Timeout 6000ms exceeded.\nCall log:\n  - waiting for locator(\"article.hz-decisions h2\").first to be visible\n\n"
+}

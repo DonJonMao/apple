@@ -1,0 +1,13 @@
+Traceback (most recent call last):
+  File "/home/local-runner/apple/artifacts/decision_423/layout/offline.py", line 22, in <module>
+    Links().feed((root / "index.html").read_text())
+  File "/home/local-runner/anaconda3/lib/python3.11/html/parser.py", line 110, in feed
+    self.goahead(0)
+  File "/home/local-runner/anaconda3/lib/python3.11/html/parser.py", line 170, in goahead
+    k = self.parse_starttag(i)
+        ^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/local-runner/anaconda3/lib/python3.11/html/parser.py", line 337, in parse_starttag
+    self.handle_starttag(tag, attrs)
+  File "/home/local-runner/apple/artifacts/decision_423/layout/offline.py", line 18, in handle_starttag
+    assert (root / path).is_file() and (root / path).resolve().is_relative_to(root)
+AssertionError
